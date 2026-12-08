@@ -1,7 +1,7 @@
 (library
  (name image_probe_fixtures)
  (modules image_probe_fixtures)
- (libraries gamepilot.wire))
+ (libraries gamepilot.wire gamepilot.table_test))
 
 (tests
  (names

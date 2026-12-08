@@ -34,24 +34,15 @@ let text probes =
 
 let probes_of name = List.assoc ("./" ^ name ^ ".png") fixtures
 let read name () = text (probes_of name)
-
-let unshifted image =
-  match String.split_on_char '/' image with
-  | [ "."; _; file ] -> "./" ^ file
-  | _ -> failwith ("no shift in " ^ image)
-
 let light image = List.mem "light" (String.split_on_char '-' image)
 
-let expected image =
+let override image =
   if String.starts_with ~prefix:"./bright110/" image && light image then
-    "no pad"
-  else text (List.assoc (unshifted image) fixtures)
+    Some "no pad"
+  else None
 
 let shifted_cases =
-  List.map
-    (fun (image, probes) ->
-      case ("shifted: " ^ image) (fun () -> text probes) (expected image))
-    shifted
+  Image_probe_fixtures.shifted_cases ~fixtures ~shifted ~override text
 
 let is_keys (id, _) = String.starts_with ~prefix:"number_keyboard.keys_" id
 

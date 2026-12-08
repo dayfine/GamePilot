@@ -26,22 +26,7 @@ let text probes =
   | None, _ | _, None -> "no status probe"
 
 let read name () = text (List.assoc ("./" ^ name ^ ".png") fixtures)
-
-(* "./<shift>/<image>" to "./<image>". *)
-let unshifted image =
-  match String.split_on_char '/' image with
-  | [ "."; _; file ] -> "./" ^ file
-  | _ -> failwith ("no shift in " ^ image)
-
-let shifted_cases =
-  List.map
-    (fun (image, probes) : Table_test.case ->
-      {
-        name = "shifted: " ^ image;
-        input = (fun () -> text probes);
-        expectation = text (List.assoc (unshifted image) fixtures);
-      })
-    shifted
+let shifted_cases = Image_probe_fixtures.shifted_cases ~fixtures ~shifted text
 
 let case name input expectation : Table_test.case =
   { name; input = read input; expectation }

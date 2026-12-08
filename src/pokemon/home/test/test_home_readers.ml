@@ -256,23 +256,13 @@ let capture_cases =
         readers)
     captures
 
-let unshifted image =
-  match String.split_on_char '/' image with
-  | [ "."; _; file ] -> "./" ^ file
-  | _ -> failwith ("no shift in " ^ image)
-
 let shifted_cases =
   List.concat_map
-    (fun (image, probes) ->
-      List.map
-        (fun (reader, read) : Table_test.case ->
-          {
-            name = Printf.sprintf "shifted: %s: %s" image reader;
-            input = (fun () -> read (frame probes));
-            expectation = read (frame (List.assoc (unshifted image) fixtures));
-          })
-        readers)
-    shifted
+    (fun (reader, read) ->
+      Image_probe_fixtures.shifted_cases
+        ~prefix:(Printf.sprintf "shifted: %s: " reader) ~fixtures ~shifted
+        (fun probes -> read (frame probes)))
+    readers
 
 (* The loading ball where the arrow shows, logging in and saving (console A,
    2026-12-05-01-dex-sync-testing-4's frames 26, 28 and 166, 640x360): each

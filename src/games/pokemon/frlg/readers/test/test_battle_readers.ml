@@ -87,12 +87,6 @@ let print_tally backend images =
         (List.length right) (List.length images) (List.length shown))
     readers
 
-(* The frame a shifted one comes from: its name less the "<shift>/". *)
-let unshifted image =
-  match String.index_opt image '/' with
-  | Some i -> String.sub image (i + 1) (String.length image - i - 1)
-  | None -> failwith ("no shift in " ^ image)
-
 let shifted_cases backend shifted =
   List.map
     (fun (image, probes) ->
@@ -102,7 +96,8 @@ let shifted_cases backend shifted =
         input =
           (fun () -> string_of_bool (Caught_mark.caught (measurements probes)));
         expectation =
-          string_of_bool (List.mem "caught" (tags (unshifted image)));
+          string_of_bool
+            (List.mem "caught" (tags (Image_probe_fixtures.unshifted image)));
       })
     shifted
 

@@ -43,27 +43,20 @@ let text probes =
   (if K.shown m then "keyboard, " else "no keyboard, ") ^ cursor
 
 let read name () = text (List.assoc ("./" ^ name ^ ".png") fixtures)
-
-let unshifted image =
-  match String.split_on_char '/' image with
-  | [ "."; _; file ] -> "./" ^ file
-  | _ -> failwith ("no shift in " ^ image)
-
 let is_keyboard image = String.ends_with ~suffix:"-cursor-on-1.png" image
 
-let expected image =
+let override image =
   (* A light keyboard's grey clips past 250 at 1.1 times as bright. *)
   if
     String.starts_with ~prefix:"./bright110/" image
     && List.mem "light" (String.split_on_char '-' image)
-  then "no keyboard, cursor (0, 0)"
-  else text (List.assoc (unshifted image) fixtures)
+  then Some "no keyboard, cursor (0, 0)"
+  else None
 
 let shifted_cases =
-  List.map
-    (fun (image, probes) ->
-      case ("shifted: " ^ image) (fun () -> text probes) (expected image))
-    (List.filter (fun (image, _) -> is_keyboard image) shifted)
+  Image_probe_fixtures.shifted_cases ~fixtures
+    ~shifted:(List.filter (fun (image, _) -> is_keyboard image) shifted)
+    ~override text
 
 let () =
   Table_test.run "code_keyboard"

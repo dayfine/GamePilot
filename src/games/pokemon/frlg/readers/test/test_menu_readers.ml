@@ -360,28 +360,16 @@ let shifted_cases backend images =
         images)
     shifts
 
-(* The frame a shifted one comes from: its name less the "<shift>/". *)
-let unshifted image =
-  match String.index_opt image '/' with
-  | Some i -> String.sub image (i + 1) (String.length image - i - 1)
-  | None -> failwith ("no shift in " ^ image)
-
 (* The readers checked on shifted frames. *)
 let shift_tested = [ "seagallop_row"; "shiny_star" ]
 
 let shifted_frame_cases backend images shifted =
   List.concat_map
     (fun r ->
-      List.map
-        (fun (image, probes) ->
-          let original = List.assoc (unshifted image) images in
-          {
-            Table_test.name =
-              Printf.sprintf "%s shifted %s: %s" backend r.reader image;
-            input = (fun () -> r.verdict (measurements probes));
-            expectation = r.verdict (measurements original);
-          })
-        shifted)
+      Image_probe_fixtures.shifted_cases
+        ~prefix:(Printf.sprintf "%s shifted %s: " backend r.reader)
+        ~fixtures:images ~shifted (fun probes ->
+          r.verdict (measurements probes)))
     (List.filter (fun r -> List.mem r.reader shift_tested) readers)
 
 let () =
