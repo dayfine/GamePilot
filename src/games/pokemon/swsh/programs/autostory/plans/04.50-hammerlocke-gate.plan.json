@@ -4,7 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts at the big rock up Dusty Bowl's slope, where 04.49 saves, facing it, on foot. A near-literal replay of the user's hand-played route on the Rotom Bike (padbridge recording wild-hammerlocke-2, 119.8-159.8 s): legs are their stick state merged into stretches of at least 150 ms, the left stick's net direction and, as a leg's third number, the right stick held with it, so the bike keeps moving while the camera turns. Their one standing stop, below Hammerlocke, stays two turn_camera events between walks. Wild Pokémon that charge the bike are cleared and the camera turned back by the interrupted leg's heading. Not yet passing: five testing runs (one with a battle, cleared) all reached the run up the hill below the gate and rode into Hammerlocke's castle wall; by then the camera looks at the wall where the user's looked along the hills, so the heading drifts during the long hill legs, not only at the end (turning the last legs 25 degrees left did not help). The replay leaves out the user's right-stick y (camera pitch), and a riding camera that follows the bike may make the heading depend on the path.",
+    "notes": "Starts at the big rock up Dusty Bowl's slope, where 04.49 saves, facing it, on foot. A near-literal replay of the user's hand-played route on the Rotom Bike (padbridge recording wild-hammerlocke-2, 119.8-159.8 s): legs are their stick state merged into stretches of at least 150 ms, the left stick's net direction and, as a leg's third and fourth numbers, the right stick's x and y held with it, so the bike keeps moving while the camera turns and tilts. Their standing turns stay turn_camera events, with their tilt. Wild Pok\u00e9mon that charge the bike are cleared and the camera turned back by the interrupted leg's heading. Not yet passing: with the camera's tilt replayed, a run with no battle before the hill follows the user's frames to the gate stairs; what still fails is a wild battle on the way (rain at night brings many), after which the turn-back and the cut leg leave the bike off the route, beside the stairs or into a wall.",
     "retries": 2
   },
   "checkpoint": {
@@ -18,31 +18,61 @@
         "args": {}
       },
       {
-        "id": "face_hammerlocke",
+        "id": "face_hammerlocke_1",
         "kind": "turn_camera",
-        "why": "The camera right off the big rock toward the open ground (the user's 1.4 s right turn).",
+        "why": "Camera right off the big rock toward the open ground, tilted as the user did (their turn 1 of 4, at 119.8 s).",
         "args": {
           "x": 1.0,
-          "hold_ms": 1395
+          "y": 0.18,
+          "hold_ms": 708
+        }
+      },
+      {
+        "id": "face_hammerlocke_2",
+        "kind": "turn_camera",
+        "why": "Camera right off the big rock toward the open ground, tilted as the user did (their turn 2 of 4, at 120.8 s).",
+        "args": {
+          "x": 1.0,
+          "y": -0.34,
+          "hold_ms": 239
+        }
+      },
+      {
+        "id": "face_hammerlocke_3",
+        "kind": "turn_camera",
+        "why": "Camera right off the big rock toward the open ground, tilted as the user did (their turn 3 of 4, at 121.4 s).",
+        "args": {
+          "x": 0.94,
+          "y": 1.0,
+          "hold_ms": 243
+        }
+      },
+      {
+        "id": "face_hammerlocke_4",
+        "kind": "turn_camera",
+        "why": "Camera right off the big rock toward the open ground, tilted as the user did (their turn 4 of 4, at 122.2 s).",
+        "args": {
+          "x": 1.0,
+          "y": 0.36,
+          "hold_ms": 223
         }
       },
       {
         "id": "past_rock",
         "kind": "walk_clearing_battles",
-        "why": "The user's ride, 122.9-129.4 s of the recording: past the rock, a swerve around a wild Pokémon and across the open ground, both sticks replayed together (a third number is the camera held with the leg). The user lets go at its end.",
+        "why": "The user's ride, 122.9-129.4 s of the recording: past the rock, a swerve around a wild Pok\u00e9mon and across the open ground, both sticks replayed together (a leg's third and fourth numbers are the camera x and y held with it). The user lets go at its end.",
         "args": {
           "legs": [
             [38, 354],
             [26, 528],
             [4, 256],
             [32, 735],
-            [318, 430],
-            [318, 163, -1],
-            [347, 193, -0.98],
+            [325, 434],
+            [325, 352, -1.0, -0.47],
             [357, 367],
-            [319, 481],
-            [319, 155, -1],
-            [319, 84],
+            [319, 488],
+            [319, 155, -1.0, 0.19],
+            [319, 77],
             [44, 1776],
             [355, 368],
             [341, 610]
@@ -57,7 +87,8 @@
         "why": "Standing, as the user stood: camera left toward the rocks below Hammerlocke (their first 0.55 s turn).",
         "args": {
           "x": -1.0,
-          "hold_ms": 553
+          "y": 0.26,
+          "hold_ms": 557
         }
       },
       {
@@ -66,7 +97,7 @@
         "why": "Their second, 0.3 s turn left.",
         "args": {
           "x": -1.0,
-          "hold_ms": 299
+          "hold_ms": 324
         }
       },
       {
@@ -77,20 +108,23 @@
           "legs": [
             [43, 1563],
             [18, 383],
-            [2, 3312],
-            [5, 738, -1],
+            [2, 3181],
+            [2, 68, -1],
+            [2, 63],
+            [5, 738, -1, 0.08],
             [5, 222],
             [45, 1824],
             [25, 432],
             [1, 719],
-            [9, 1601],
-            [4, 449, -0.98],
+            [9, 1559],
+            [9, 251, -1, 0.13],
+            [3, 240, -0.97, -0.2],
             [3, 592],
             [330, 525],
             [35, 626],
             [0, 207],
-            [350, 5073],
-            [352, 239, -0.98],
+            [350, 5054],
+            [350, 258, -1, 0.6],
             [359, 737],
             [347, 722],
             [347, 144, -1],
