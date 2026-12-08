@@ -7,6 +7,10 @@ Plans live in `src/games/pokemon/frlg/programs/birth_island/plans/` (unregistere
 now so they can be run directly with `gamepilot run` without touching `frlg_programs.ml` until
 console verification):
 
+- `00-to-birth-island.plan.json`: from `{"anywhere": "outdoors"}`, Flies to `VermilionCity`, walks
+  to the Vermilion Harbor sailor (`VermilionCity (23, 33)` facing east toward `(24, 33)`), takes the
+  Seagallop ferry to `BirthIsland_Harbor (8, 5)`, and steps north through `warp_0 (8, 2)` onto
+  `BirthIsland_Exterior (15, 24)` facing north.
 - `01-triangle-puzzle.plan.json`: solves the 10-move triangle puzzle from `BirthIsland_Exterior`
   `(15, 24)` to `(15, 11)` facing north, puts Parasect in slot 1, and lets `save-after-pass` save.
 - `02-deoxys.plan.json`: cures, saves, and runs `static_rng` for shiny Lv 30 Deoxys in a Luxury
@@ -14,16 +18,18 @@ console verification):
 
 ## 1. Arrival: AuroraTicket ferry from Vermilion Harbor
 
-- Prerequisite on the save: **AuroraTicket** in Key Items (no Sevii story required).
-- From `VermilionCity_Harbor` (talking to the sailor with AuroraTicket in the bag), the Seagallop
-  ferry sails to `BirthIsland_Harbor` (`sSeagallopSpawnLocations`, landing at `(8, 5)` facing
-  south).
+- Prerequisite on the save: **AuroraTicket** in Key Items (no Sevii story required) and a Fly user.
+- `00-to-birth-island.plan.json` starts at `{"anywhere": "outdoors"}`, Flies to `VermilionCity`
+  `(15, 7)`, and walks south to `VermilionCity (23, 33)` facing east toward
+  `LOCALID_VERMILION_FERRY_SAILOR` at `(24, 33)` (`VermilionCity_EventScript_FerrySailor`).
+- Taking the Seagallop ferry (`action: "ferry"`, `{"to": "BirthIsland"}`) sails to
+  `BirthIsland_Harbor` (`sSeagallopSpawnLocations`, landing at `(8, 5)` facing south).
 - Walking north through `BirthIsland_Harbor` to `warp_0` at `(8, 2)` (`cave_entrance`) enters
   `BirthIsland_Exterior` at `warp_0` `(15, 24)` facing north, where `01-triangle-puzzle` begins.
 - Current gap: `Frlg_actions.Seagallop` (`src/games/pokemon/frlg/actions/lib/overworld/seagallop.ml`)
   currently handles only the Sevii Islands 1–3 sailor list (`OneIsland_Harbor`,
   `TwoIsland_Harbor`). Extending `ferry` to support the Vermilion Harbor AuroraTicket /
-  MysticTicket menu will allow an automated `00-ferry-to-birth-island` checkpoint.
+  MysticTicket menu is required before running `00-to-birth-island` live.
 
 ## 2. Birth Island triangle puzzle (`BirthIsland_Exterior.json`)
 

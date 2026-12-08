@@ -42,6 +42,16 @@ postconditions:
 item retro-mail used 1
 marks mail, mail, mail, mail, mail, none
 no repeat
+== birth_island/plans/00-to-birth-island.plan.json
+frlg 00-to-birth-island from anywhere outdoors: 2 game_action, 2 route
+fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
+to_vermilion_harbor_sailor: [run] route to VermilionCity (23, 33) east
+sail_birth_island: [ferry] game_action {"to":"BirthIsland"} => BirthIsland_Harbor (8, 5) south
+to_birth_island_exterior: [run] route to BirthIsland_Exterior (15, 24) north
+retries 0
+postconditions:
+position BirthIsland_Exterior (15, 24) north
+no repeat
 == birth_island/plans/01-triangle-puzzle.plan.json
 frlg 01-triangle-puzzle from BirthIsland_Exterior (15, 24) north: 10 route, 10 talk, 3 step, 1 game_action
 to_triangle_0: [run] route to BirthIsland_Exterior (15, 13) north
