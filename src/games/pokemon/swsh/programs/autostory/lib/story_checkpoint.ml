@@ -114,15 +114,16 @@ let turn_camera_back steps (leg : Engine_rules.Stick_leg.t) =
       log_camera_back steps signed_deg;
       Ok (steps.walk.submit press)
 
+let clear_battle steps () =
+  steps.mash_until_overworld ~flee:true ~b_after_a:false ~timeout_ms:None
+
 let rec run_walk steps ~clear_battles walk battles_left sidesteps_left =
   match Screen_walk.run_step steps.walk walk with
   | Screen_walk.Done -> Ok ()
   | Screen_walk.Interrupted { remaining; stalled = false; cause; _ }
     when clear_battles && battles_left > 0 && is_battle_interrupt walk cause ->
       steps.log "SwSh walk: battle interrupted; clearing and resuming.";
-      let* () =
-        steps.mash_until_overworld ~flee:true ~b_after_a:false ~timeout_ms:None
-      in
+      let* () = clear_battle steps () in
       resume_after_clear steps ~clear_battles remaining (battles_left - 1)
   | Screen_walk.Interrupted
       { remaining; stalled = true; slide_heading_deg; cause } ->
@@ -188,9 +189,7 @@ and recover_stall_in_control steps ~clear_battles remaining ~slide_heading_deg
 
 and clear_and_resume steps ~clear_battles remaining battles_left =
   steps.log "SwSh walk: cutscene or trainer interrupted; clearing and resuming.";
-  let* () =
-    steps.mash_until_overworld ~flee:true ~b_after_a:false ~timeout_ms:None
-  in
+  let* () = clear_battle steps () in
   resume_after_clear steps ~clear_battles remaining (battles_left - 1)
 
 (* A trainer who spots the player stops them a moment before the "!" and the
@@ -233,7 +232,9 @@ let run_own steps _ : Swsh_rules.Action.t -> _ = function
   | Mash_until_overworld { b_after_a; timeout_ms } ->
       steps.mash_until_overworld ~flee:false ~b_after_a ~timeout_ms
   | Open_menu -> steps.open_menu ()
-  | Turn_camera { deg } -> Result.map steps.walk.submit (Camera_turn.turn ~deg)
+  | Turn_camera { deg } ->
+      Camera_turn.turn_in_control steps.walk ~clear_battle:(clear_battle steps)
+        ~battles:max_cleared_battles ~deg
   | Toggle_bike -> toggle_bike steps
   | Align_camera { landmark } -> steps.align_camera landmark
   | Herd_wooloo herd -> steps.herd_wooloo herd

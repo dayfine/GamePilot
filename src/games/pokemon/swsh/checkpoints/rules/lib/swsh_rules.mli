@@ -112,9 +112,9 @@ module Action : sig
             which one the player is. *)
     | Turn_camera of { deg : int }
         (** Turn the camera [deg] degrees (+ right, - left) with one continuous
-            right-stick hold: a free camera's next leg heading 0 points
-            somewhere new. The same total split into taps does not turn the
-            same. *)
+            right-stick hold (taps adding up do not turn the same): a free
+            camera's next leg heading 0 points somewhere new. A battle that
+            takes control during the turn is cleared and the turn made again. *)
     | Align_camera of { landmark : Camera_aim.landmark }
         (** Tap the right stick until the far landmark the plan declares sits
             where the next leg needs it: the closed-loop aim before a leg too
