@@ -53,16 +53,18 @@ let commands spin =
 
 let where = action_name ^ " args: "
 
+let direction_of_string = function
+  | "clockwise" -> Some Clockwise
+  | "anticlockwise" -> Some Anticlockwise
+  | _ -> None
+
+let direction_error name =
+  Printf.sprintf
+    "%sdirection must be \"clockwise\" or \"anticlockwise\", not %S." where name
+
 let direction_of_args args =
-  match Json_field.string ~where "direction" args with
-  | Ok "clockwise" -> Ok Clockwise
-  | Ok "anticlockwise" -> Ok Anticlockwise
-  | Ok other ->
-      Error
-        (Printf.sprintf
-           "%sdirection must be \"clockwise\" or \"anticlockwise\", not %S."
-           where other)
-  | Error _ as e -> e
+  let* name = Json_field.string ~where "direction" args in
+  Option.to_result ~none:(direction_error name) (direction_of_string name)
 
 let at_least least name n =
   if n >= least then Ok n

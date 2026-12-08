@@ -32,6 +32,12 @@ val mash_until_overworld :
     the battle menu up to twice before falling back to Fight (slot 0) for
     un-fleeable trainer battles. *)
 
+val control_free : game_steps -> (bool, Engine_run.Failure.cause) result
+(** One overworld probe, as {!mash_until_overworld} makes: presses X and looks
+    for the main menu; when it opened, closes it with B and answers [true].
+    Nothing else is pressed, so a screen where X opens nothing is left as it
+    was. *)
+
 val mash_until_battle :
   game_steps ->
   b_after_a:bool ->
