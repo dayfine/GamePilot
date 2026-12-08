@@ -12,6 +12,17 @@ val turn : deg:int -> (Wire.command, Engine_run.Failure.cause) result
     turn the camera [|deg|] degrees, a full turn about 3.9 s, then the settle.
 *)
 
+val turn_in_control :
+  Swsh_actions.Screen_walk.game_steps ->
+  clear_battle:(unit -> (unit, Engine_run.Failure.cause) result) ->
+  battles:int ->
+  deg:int ->
+  (unit, Engine_run.Failure.cause) result
+(** A standing {!turn}, then a control check: a battle that took control (one
+    starting as the walk before it ended) is cleared with [clear_battle] and the
+    whole turn made again, at most [battles] times. The check is the walk's
+    [confirm_control], a frame read where the Y-Comm icon shows. *)
+
 type turn_back = {
   signed_deg : float;  (** the leg's heading as -180..180 *)
   x : float;  (** the right stick's x, held all the way: -1 or 1 *)
