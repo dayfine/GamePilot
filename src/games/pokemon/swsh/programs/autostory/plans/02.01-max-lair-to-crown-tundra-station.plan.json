@@ -27,8 +27,7 @@
         "kind": "turn_camera",
         "why": "Turn the camera right so the station is far off in the middle.",
         "args": {
-          "x": 1,
-          "hold_ms": 370
+          "deg": 34
         }
       },
       {
@@ -48,8 +47,7 @@
         "kind": "turn_camera",
         "why": "Turn the camera left, toward the berry tree.",
         "args": {
-          "x": -1,
-          "hold_ms": 250
+          "deg": -23
         }
       },
       {
@@ -69,8 +67,7 @@
         "kind": "turn_camera",
         "why": "Turn the camera right, roughly toward the door.",
         "args": {
-          "x": 1,
-          "hold_ms": 450
+          "deg": 42
         }
       },
       {

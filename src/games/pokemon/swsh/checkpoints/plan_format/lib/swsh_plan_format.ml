@@ -193,23 +193,24 @@ let toggle_bike ~where args =
   let+ () = known_fields_only ~where [] args in
   T.Action.Toggle_bike
 
-let turn_axis ~where args name =
-  match F.find name args with
-  | None -> Ok 0.
-  | Some (`Float v) -> Ok v
-  | Some (`Int v) -> Ok (float_of_int v)
-  | _ -> F.error "%s%s must be a number." where name
+let tilt_y ~where args =
+  match F.find "y" args with
+  | Some (`Float y) when y <> 0. && Float.abs y <= 1. -> Ok y
+  | Some (`Int y) when abs y = 1 -> Ok (float_of_int y)
+  | _ -> F.error "%sgive deg to turn, or y in -1..1 (not 0) to tilt." where
 
 let turn_camera ~where args =
-  let* () = known_fields_only ~where [ "x"; "y"; "hold_ms" ] args in
-  let* x = turn_axis ~where args "x" in
-  let* y = turn_axis ~where args "y" in
-  let* hold_ms = F.int ~where "hold_ms" args in
-  let in_range v = v >= -1. && v <= 1. in
-  if (x = 0. && y = 0.) || not (in_range x && in_range y) then
-    F.error "%sx and y must be in -1..1 and not both 0." where
-  else if hold_ms <= 0 then F.error "%shold_ms must be positive." where
-  else Ok (T.Action.Turn_camera { x; y; hold_ms })
+  let* () = known_fields_only ~where [ "deg"; "y"; "hold_ms" ] args in
+  if F.has "deg" args then
+    let* deg = F.int ~where "deg" args in
+    if deg = 0 || F.has "y" args || F.has "hold_ms" args then
+      F.error "%sdeg must be nonzero, without y or hold_ms." where
+    else Ok (T.Action.Turn_camera { deg })
+  else
+    let* y = tilt_y ~where args in
+    let* hold_ms = F.int ~where "hold_ms" args in
+    if hold_ms <= 0 then F.error "%shold_ms must be positive." where
+    else Ok (T.Action.Tilt_camera { y; hold_ms })
 
 let landmark_fields =
   [ "template"; "area"; "target_x"; "tolerance_px"; "max_score" ]

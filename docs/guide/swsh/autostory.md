@@ -125,7 +125,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.43-motostoke-riverbank-bridge | Wild Area: east along Motostoke's wall and across the canal bridge into Motostoke Riverbank |
 | 04.44-riverbank-to-bridge-field | Wild Area: north up Motostoke Riverbank under the road into Bridge Field |
 
-<!-- plans: cea2182db92e -->
+<!-- plans: ccf313f5a924 -->
 <!-- /generated -->
 
 ## When it stops
@@ -149,5 +149,5 @@ and Box 1's first three columns empty; its plan names the party rows it boxes.
 ## Known limits
 
 - English UI at 1080p (`native` viewport); tested on Pokémon Shield (Avery's Wedgehurst Station scene and Zamazenta in Slumbering Weald).
-- Uses screen-observed endpoints (`dialog`, `fade_black`, `fade_white`, `battle_menu`, `station_menu`, and `area`, the area-name banner on entering a new area) and deterministic anchors (post-cutscene, doorway iris-wipe, station arrival) rather than an in-game minimap or grid reader. Free-camera walks turn the camera with timed right-stick holds (`turn_camera`); where a leg is too narrow for that, the camera is aimed at a far landmark first (`align_camera`, on a template the plan gives).
+- Uses screen-observed endpoints (`dialog`, `fade_black`, `fade_white`, `battle_menu`, `station_menu`, and `area`, the area-name banner on entering a new area) and deterministic anchors (post-cutscene, doorway iris-wipe, station arrival) rather than an in-game minimap or grid reader. Free-camera walks turn the camera by the angle the plan gives, as a timed right-stick hold (`turn_camera`); where a leg is too narrow for that, the camera is aimed at a far landmark first (`align_camera`, on a template the plan gives).
 - Supports `--mode testing` (once per checkpoint) and `--mode verification` (3 trials by default, reloading the in-game save from HOME between trials); each checkpoint saves at its end on the final passing trial unless `--no-save-after-pass` is passed.
