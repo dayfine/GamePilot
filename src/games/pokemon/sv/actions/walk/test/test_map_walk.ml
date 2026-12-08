@@ -205,6 +205,37 @@ let test_stuck_hold_steps_aside _ =
   assert_that (List.nth (List.rev !turns) 1) (equal_to 310.);
   assert_that (List.nth (List.rev !walks) 1) (equal_to Sv_walk.Sidestep.hold_ms)
 
+(* A ride pressed on a ledge: every read the same spot, sidesteps going
+   nowhere. The stall watch fails the leg before its corrections run out. *)
+let test_pressed_on_a_wall_fails_as_stalled _ =
+  let steps, _, _ =
+    fake_game_steps (List.init 40 (fun _ -> Some (pt 100. 100.)))
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Ride [ wp ~radius:5. "goal" 100. 40. ]
+  in
+  assert_that res
+    (is_error_and_holds
+       (matching
+          (fun (c : Engine_run.Failure.cause) -> Some c.code)
+          (equal_to "leg_stalled")))
+
+let test_stall_watch_resets_on_a_new_best _ =
+  let module SW = Sv_walk.Stall_watch in
+  let w = SW.create () in
+  let note (d, h) =
+    match SW.note w ~distance_px:d ~hold_ms:h with
+    | SW.Moving -> "moving"
+    | SW.Stalled _ -> "stalled"
+  in
+  (* List.map runs in order; a list literal of calls would not. *)
+  let seq =
+    List.map note
+      [ (50., 1000); (49., 3000); (40., 3000); (39., 3000); (39., 3000) ]
+  in
+  assert_that seq
+    (equal_to [ "moving"; "moving"; "moving"; "moving"; "stalled" ])
+
 let test_moving_hold_does_not_step_aside _ =
   let steps, _, walks =
     fake_game_steps
@@ -510,6 +541,10 @@ let () =
            "stuck after two corrections fails with leg_off_target"
            >:: test_off_target_after_corrections;
            "a stuck hold steps aside" >:: test_stuck_hold_steps_aside;
+           "a ride pressed on a wall fails as stalled"
+           >:: test_pressed_on_a_wall_fails_as_stalled;
+           "the stall watch resets on a new best"
+           >:: test_stall_watch_resets_on_a_new_best;
            "a moving hold does not step aside"
            >:: test_moving_hold_does_not_step_aside;
            "ride method uses faster measured physics"

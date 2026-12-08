@@ -176,12 +176,17 @@ let interrupted ~name (w : Leg.waypoint) ~resumes =
        "SV %s: %s interrupted %d times; something stops the walk there." name
        w.name resumes)
 
+let watch_stall ~name ~watch w ~hold_ms pos =
+  match Option.map (Stall_watch.check watch ~name w ~hold_ms) pos with
+  | Some (Error e) -> Error e
+  | _ -> Ok pos
+
 let resume ~name w ~resumes =
   if resumes >= max_resumes then Error (interrupted ~name w ~resumes)
   else Ok (resumes + 1)
 
-let rec after_walk steps ~name physics (w : Leg.waypoint) leg ~from ~heading
-    ~hold_ms ~correction ~reckoned ~resumes =
+let rec after_walk steps ~name ~watch physics (w : Leg.waypoint) leg ~from
+    ~heading ~hold_ms ~correction ~reckoned ~resumes =
   let* intr = steps.check_interrupt () in
   match intr with
   | Talk_started ->
@@ -196,7 +201,8 @@ let rec after_walk steps ~name physics (w : Leg.waypoint) leg ~from ~heading
       let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
       let* read = read_near steps ~name physics ~from ~hold_ms in
       let next_pos = after_battle steps ~name ~from read in
-      follow_leg steps ~name physics w fresh next_pos ~reckoned:0 ~resumes
+      follow_leg steps ~name ~watch physics w fresh next_pos ~reckoned:0
+        ~resumes
   | Continue ->
       let* next_pos, reckoned =
         read_or_reckon steps ~name physics ~from ~heading ~hold_ms ~reckoned
@@ -204,10 +210,11 @@ let rec after_walk steps ~name physics (w : Leg.waypoint) leg ~from ~heading
       let* next_pos =
         unstick steps ~name physics ~from ~heading ~hold_ms ~correction next_pos
       in
-      follow_leg steps ~name physics w leg next_pos ~reckoned ~resumes
+      let* next_pos = watch_stall ~name ~watch w ~hold_ms next_pos in
+      follow_leg steps ~name ~watch physics w leg next_pos ~reckoned ~resumes
 
-and follow_move steps ~name physics (w : Leg.waypoint) pos ~reckoned ~resumes =
-  function
+and follow_move steps ~name ~watch physics (w : Leg.waypoint) pos ~reckoned
+    ~resumes = function
   | _, Leg.Arrived ->
       log steps ~name
         (Printf.sprintf "arrived at %s %s." w.name (point_text pos));
@@ -218,14 +225,14 @@ and follow_move steps ~name physics (w : Leg.waypoint) pos ~reckoned ~resumes =
   | leg, Read_again ->
       steps.wait_ms Walk_reads.retry_wait_ms;
       let* next_pos = steps.read_position ~last:pos in
-      follow_leg steps ~name physics w leg next_pos ~reckoned ~resumes
+      follow_leg steps ~name ~watch physics w leg next_pos ~reckoned ~resumes
   | leg, Walk { heading; hold_ms; correction } ->
       let* () = move_step steps ~name w pos ~heading ~hold_ms ~correction in
-      after_walk steps ~name physics w leg ~from:pos ~heading ~hold_ms
+      after_walk steps ~name ~watch physics w leg ~from:pos ~heading ~hold_ms
         ~correction ~reckoned ~resumes
 
-and follow_leg steps ~name physics (w : Leg.waypoint) leg pos ~reckoned ~resumes
-    =
+and follow_leg steps ~name ~watch physics (w : Leg.waypoint) leg pos ~reckoned
+    ~resumes =
   let* intr = steps.check_interrupt () in
   match intr with
   | Talk_started ->
@@ -238,9 +245,10 @@ and follow_leg steps ~name physics (w : Leg.waypoint) leg pos ~reckoned ~resumes
       let* resumes = resume ~name w ~resumes in
       let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
       let* next_pos = steps.read_position ~last:pos in
-      follow_leg steps ~name physics w fresh next_pos ~reckoned:0 ~resumes
+      follow_leg steps ~name ~watch physics w fresh next_pos ~reckoned:0
+        ~resumes
   | Continue ->
-      follow_move steps ~name physics w pos ~reckoned ~resumes
+      follow_move steps ~name ~watch physics w pos ~reckoned ~resumes
         (Leg.next leg pos)
 
 let walk_waypoint steps ~name physics (pos, stopped, reckoned)
@@ -253,7 +261,8 @@ let walk_waypoint steps ~name physics (pos, stopped, reckoned)
       | Some p -> Ok p
       | None -> Walk_reads.start_read (reads steps ~name) w ~last:None
     in
-    follow_leg steps ~name physics w leg pos ~reckoned ~resumes:0
+    let watch = Stall_watch.create () in
+    follow_leg steps ~name ~watch physics w leg pos ~reckoned ~resumes:0
 
 let fold_waypoints steps ~name physics ~first waypoints =
   let step acc w =

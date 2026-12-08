@@ -188,8 +188,7 @@ let hold_steps steps ~name ~by ~until ~face_heading : Timed_hold.game_steps =
     log = log steps ~name;
   }
 
-(* Only a mounted leg is watched: on foot, legs go through doors and up
-   ladders, where the minimap goes and the stick must stay held. *)
+(* Mounted legs only: on foot, doors and ladders hide the map mid-hold. *)
 let play_leg steps ~name ~by ~until ({ angle_deg; walk_ms } : Walk.leg) =
   let face () =
     retry_on_wild_battle steps ~name (fun () ->
@@ -253,8 +252,7 @@ let walk_on steps ~name ~travel ~ends_on_foot
   if recenter then Camera_turn.recenter (turn_steps steps ~name);
   let* () = play_path steps ~name ~by ~until path in
   let* () = finish_walk steps ~name until in
-  (* Through a door the game puts the player on foot: no ride indoors. In a
-     battle, no Plus. *)
+  (* No ride indoors (a door puts the player on foot), nor Plus in a battle. *)
   let after : Walk.travel = if until = Some Enter_door then On_foot else by in
   let off = ends_on_foot && until <> Some Battle in
   let last : Walk.travel = if off then On_foot else after in
@@ -295,6 +293,8 @@ let mash_button steps ~button ~duration_ms ~wait_ms =
   Ok ()
 
 let ensure_overworld steps ~name =
-  Overworld_menu.ensure_overworld (menu_steps ~no_dialog:true steps ~name)
+  Walk_wild_battle.retry_over_battle (battle_steps steps ~name) ~battles:1
+    (fun () ->
+      Overworld_menu.ensure_overworld (menu_steps ~no_dialog:true steps ~name))
 
 let open_menu steps ~name = Overworld_menu.open_menu (menu_steps steps ~name)
