@@ -191,8 +191,13 @@ let race_mash_until_overworld ~race ~button ~b_after_a steps ~limit_ms ~message
 
 let mash_until_overworld ?(button = Wire.A) ?(b_after_a = false) ?race steps
     ~limit_ms =
+  let pressed =
+    if b_after_a then Wire.string_of_button button ^ " and B"
+    else Wire.string_of_button button
+  in
   let message =
-    Printf.sprintf "no overworld within %d s of mashing A." (seconds limit_ms)
+    Printf.sprintf "no overworld within %d s of mashing %s." (seconds limit_ms)
+      pressed
   in
   match race with
   | Some race ->

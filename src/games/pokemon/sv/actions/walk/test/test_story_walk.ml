@@ -263,6 +263,35 @@ let test_mash_race_timeout _ =
   assert_that res
     (is_error_and_holds (equal_to ~printer:Fun.id "overworld_failed"))
 
+(* The timeout's message names the button mashed, and B after it. *)
+let test_mash_timeout_names_button _ =
+  let clock = ref 0. in
+  let steps : SW.game_steps =
+    {
+      read_screen = (fun () -> { dialog = false; overworld = false });
+      submit = (fun _ -> ());
+      now = (fun () -> !clock);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let race _ ~stop:_ =
+    clock := !clock +. 5_000.;
+    false
+  in
+  let detail ~button ~b_after_a =
+    clock := 0.;
+    SW.mash_until_overworld ~button ~b_after_a ~race steps ~limit_ms:10_000
+    |> Result.fold
+         ~ok:(fun () -> "")
+         ~error:(fun (c : Engine_run.Failure.cause) -> c.detail)
+  in
+  assert_that
+    (detail ~button:Wire.B ~b_after_a:false)
+    (equal_to ~printer:Fun.id "no overworld within 10 s of mashing B.");
+  assert_that
+    (detail ~button:Wire.A ~b_after_a:true)
+    (equal_to ~printer:Fun.id "no overworld within 10 s of mashing A and B.")
+
 (* [talk]: A pressed one at a time until the dialog box shows (here after the
    second), then the race mash, which stops on the overworld. *)
 let test_talk_presses_a_until_dialog_then_races _ =
@@ -931,4 +960,6 @@ let () =
              >:: test_mash_race_skips_when_already_overworld;
              "mash_until_overworld with race returns overworld_failed on \
               timeout" >:: test_mash_race_timeout;
+             "mash_until_overworld's timeout names the button"
+             >:: test_mash_timeout_names_button;
            ])
