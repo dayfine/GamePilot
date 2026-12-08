@@ -211,6 +211,19 @@ let stony_wilderness =
     e8 = 0.94;
   }
 
+let dusty_bowl =
+  {
+    width = 0.279;
+    e1 = 1.39;
+    e2 = 0.86;
+    e3 = 1.08;
+    e4 = 0.99;
+    e5 = 0.58;
+    e6 = 1.09;
+    e7 = 0.84;
+    e8 = 1.17;
+  }
+
 let measured =
   [
     ("Wedgehurst", signature_of_eighths wedgehurst);
@@ -218,6 +231,7 @@ let measured =
     ("North Lake Miloch", signature_of_eighths north_lake_miloch);
     ("Motostoke Riverbank", signature_of_eighths motostoke_riverbank);
     ("Stony Wilderness", signature_of_eighths stony_wilderness);
+    ("Dusty Bowl", signature_of_eighths dusty_bowl);
   ]
 
 let max_width_gap = 0.015
