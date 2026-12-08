@@ -47,28 +47,6 @@
         "time_limit_s": 900
       },
       {
-        "id": "clear_tree_battle",
-        "kind": "walk_clearing_battles",
-        "why": "A wild Pok\u00e9mon (often a Hawlucha) charges as the ride to the tree ends, and its battle starts only after that ride is done. Wait for it and clear it here, so the standing turn after this is not lost in the battle's intro.",
-        "args": {
-          "legs": [
-            [0, 200]
-          ],
-          "end": "done",
-          "style": "free_camera",
-          "wait_before_ms": 2500
-        },
-        "time_limit_s": 900
-      },
-      {
-        "id": "face_dirt",
-        "kind": "turn_camera",
-        "why": "Standing turn left toward the dirt patch, which keeps the ride out of the tall grass on its left.",
-        "args": {
-          "deg": -25
-        }
-      },
-      {
         "id": "to_dirt",
         "kind": "walk_clearing_battles",
         "why": "Straight on onto the dirt patch.",
@@ -90,12 +68,12 @@
         }
       },
       {
-        "id": "to_gate_front",
+        "id": "to_staff",
         "kind": "walk_clearing_battles",
-        "why": "Straight on up the short grass, stopping short of the wall right of the stairs.",
+        "why": "Straight on toward the gate, stopping short of the dragon stairs.",
         "args": {
           "legs": [
-            [0, 6000]
+            [0, 7000]
           ],
           "end": "done",
           "style": "free_camera"
@@ -103,17 +81,31 @@
         "time_limit_s": 900
       },
       {
-        "id": "face_staff",
-        "kind": "turn_camera",
-        "why": "Standing turn left toward the League staff, who stands just left of the dragon stairs' foot (measured in the battle case, testing-38).",
+        "id": "clear_end_battle",
+        "kind": "walk_clearing_battles",
+        "why": "A wild Pok\u00e9mon (often a Vileplume) charges as the ride to the gate ends, and its battle starts only after that ride is done. Wait for it and clear it here, so the standing turn after this is not lost in the battle's intro.",
         "args": {
-          "deg": -14
+          "legs": [
+            [0, 200]
+          ],
+          "end": "done",
+          "style": "free_camera",
+          "wait_before_ms": 2500
+        },
+        "time_limit_s": 900
+      },
+      {
+        "id": "face_entrance",
+        "kind": "turn_camera",
+        "why": "Standing turn left toward the gate's entrance, the League staff on the dragon stairs. At -14 the ride met the staff left of the stairs head-on and at -17 it stalled on the stairs' right side (testing-8, testing-9); -20 rode in to the check (testing-10).",
+        "args": {
+          "deg": -20
         }
       },
       {
-        "id": "to_staff",
+        "id": "to_entrance",
         "kind": "walk_clearing_battles",
-        "why": "Straight on into the League staff, whose badge check starts with a black fade.",
+        "why": "Straight on in beside the League staff, whose badge check starts with a black fade.",
         "args": {
           "legs": [
             [0, 6000]
