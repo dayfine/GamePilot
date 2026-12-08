@@ -9,23 +9,20 @@
 
 #include <atomic>
 #include <csignal>
-#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
-#include <limits>
 #include <exception>
 #include <memory>
 #include <optional>
 #include <stdexcept>
 #include <string>
-#include <string_view>
 
 #include "board_session.h"
+#include "cli_flags.h"
 #include "fake_switch.h"
 #include "holder_watch.h"
 #include "mgba_backend.h"
 #include "net.h"
-#include "run_history.h"
 #include "server.h"
 #include "stop_grace.h"
 #include "switch_backend.h"
@@ -90,277 +87,7 @@ int usage() {
   return 2;
 }
 
-// A port; 0 asks for any free one.
-bool parse_port(const char* text, std::uint16_t& port) {
-  char* end = nullptr;
-  const long value = std::strtol(text, &end, 10);
-  if (end == text || *end != '\0' || value < 0 || value > 65535) {
-    return false;
-  }
-  port = static_cast<std::uint16_t>(value);
-  return true;
-}
-
-// A whole number in [low, high].
-bool parse_in_range(const char* text, long low, long high, long& value) {
-  char* end = nullptr;
-  value = std::strtol(text, &end, 10);
-  return end != text && *end == '\0' && value >= low && value <= high;
-}
-
-// A lockstep speed: a number from 0.25 to 16.
-bool parse_speed(const char* text, double& speed) {
-  constexpr double kMinSpeed = 0.25;
-  constexpr double kMaxSpeed = 16;
-  char* end = nullptr;
-  const double value = std::strtod(text, &end);
-  if (end == text || *end != '\0' || !(value >= kMinSpeed) ||
-      !(value <= kMaxSpeed)) {
-    return false;
-  }
-  speed = value;
-  return true;
-}
-
-struct Flags {
-  std::string backend;
-  std::uint16_t mgba_port = 0;
-  std::string replay;
-  std::string capture;
-  std::string serial;
-  bool set_controller_mode = false;
-  bool board_check = false;
-  std::string capture_check;
-  gamepilot::SwitchOptions switch_options;
-  gamepilot::ServerOptions server;
-  bool hub = false;
-  bool version = false;
-  std::int64_t holder_pid = 0;  // 0: none to watch
-  std::optional<gamepilot::RecordMode> record;  // default: by backend
-  std::optional<std::int64_t> record_max_mb;    // default: 500 for on-input
-  std::optional<double> keepawake_s;            // default: by backend
-  gamepilot::WindowCaptureConfig window;
-  gamepilot::ViewOptions view;
-};
-
-// Recording and keep-awake are on by default on the Switch only: mGBA's runs
-// are short and its frames come back from save states.
-constexpr double kSwitchKeepAwakeS = 180;
-constexpr std::int64_t kDefaultOnInputMaxMb = 500;
-constexpr std::int64_t kBytesPerMb = 1024LL * 1024LL;
-
-void backend_defaults(Flags& flags) {
-  const bool console = flags.backend == "switch";
-  flags.server.record = flags.record.value_or(
-      console ? gamepilot::RecordMode::kAlways : gamepilot::RecordMode::kOff);
-  const std::int64_t default_max_mb =
-      flags.server.record == gamepilot::RecordMode::kOnInput
-          ? kDefaultOnInputMaxMb
-          : 0;
-  flags.server.record_max_bytes =
-      flags.record_max_mb.value_or(default_max_mb) * kBytesPerMb;
-  flags.server.keepawake.idle_ms =
-      flags.keepawake_s.value_or(console ? kSwitchKeepAwakeS : 0) * 1000;
-}
-
-gamepilot::WatchOptions& watch_options(Flags& flags) {
-  return flags.server.watch.emplace(
-      flags.server.watch.value_or(gamepilot::WatchOptions{}));
-}
-
-// The view backend: one source (a window by pid or app, or a video), nothing
-// that drives a console.
-bool valid_view_flags(Flags& flags) {
-  const int sources = (flags.window.pid != 0 ? 1 : 0) +
-                      (flags.window.app_path.empty() ? 0 : 1) +
-                      (flags.replay.empty() ? 0 : 1);
-  if (flags.server.source.empty()) {
-    flags.server.source = flags.replay.empty() ? "window" : "video";
-  }
-  return sources == 1 && flags.capture.empty() && flags.serial.empty() &&
-         !flags.set_controller_mode && !flags.board_check &&
-         flags.capture_check.empty() && flags.server.keepawake.idle_ms == 0;
-}
-
-bool parse_flags(int argc, char** argv, Flags& flags) {
-  for (int i = 1; i < argc; i++) {
-    const std::string_view arg = argv[i];
-    const bool has_value = i + 1 < argc;
-    if (arg == "--backend" && has_value) {
-      flags.backend = argv[++i];
-    } else if (arg == "--mgba-port" && has_value) {
-      if (!parse_port(argv[++i], flags.mgba_port)) {
-        return false;
-      }
-    } else if (arg == "--replay" && has_value) {
-      flags.replay = argv[++i];
-    } else if (arg == "--capture" && has_value) {
-      flags.capture = argv[++i];
-    } else if (arg == "--serial" && has_value) {
-      flags.serial = argv[++i];
-    } else if (arg == "--set-controller-mode") {
-      flags.set_controller_mode = true;
-    } else if (arg == "--board-check") {
-      flags.board_check = true;
-    } else if (arg == "--capture-check" && has_value) {
-      flags.capture_check = argv[++i];
-    } else if (arg == "--viewport" && has_value) {
-      const std::optional<gamepilot::Viewport> viewport =
-          gamepilot::parse_viewport(argv[++i], flags.switch_options.viewport);
-      if (!viewport) {
-        return false;
-      }
-      flags.switch_options.viewport = *viewport;
-    } else if (arg == "--port" && has_value) {
-      if (!parse_port(argv[++i], flags.server.port)) {
-        return false;
-      }
-    } else if (arg == "--session-log" && has_value) {
-      flags.server.log_path = argv[++i];
-      flags.server.session_log = true;
-    } else if (arg == "--log" && has_value) {
-      flags.server.log_path = argv[++i];
-    } else if (arg == "--watch-port" && has_value) {
-      if (!parse_port(argv[++i], watch_options(flags).port)) {
-        return false;
-      }
-    } else if (arg == "--listen" && has_value) {
-      watch_options(flags).listen = argv[++i];
-    } else if (arg == "--watch-token" && has_value) {
-      watch_options(flags).token = argv[++i];
-      if (!gamepilot::valid_watch_token(watch_options(flags).token)) {
-        return false;
-      }
-    } else if (arg == "--stream-fps" && has_value) {
-      constexpr long kMaxStreamFps = 60;
-      long fps = 0;
-      if (!parse_in_range(argv[++i], 1, kMaxStreamFps, fps)) {
-        return false;
-      }
-      flags.server.stream.fps = static_cast<double>(fps);
-    } else if (arg == "--stream-width" && has_value) {
-      long width = 0;
-      if (!parse_in_range(argv[++i], gamepilot::kStreamMinWidth,
-                          gamepilot::kStreamMaxWidth, width)) {
-        return false;
-      }
-      flags.server.stream.width = static_cast<int>(width);
-    } else if (arg == "--registry" && has_value) {
-      flags.server.registry = argv[++i];
-    } else if (arg == "--checkpoint" && has_value) {
-      flags.server.checkpoint = argv[++i];
-    } else if (arg == "--run-folder" && has_value) {
-      flags.server.run_folder = argv[++i];
-    } else if (arg == "--record") {
-      flags.record = gamepilot::RecordMode::kAlways;
-    } else if (arg == "--record-on-input") {
-      flags.record = gamepilot::RecordMode::kOnInput;
-    } else if (arg == "--no-record") {
-      flags.record = gamepilot::RecordMode::kOff;
-    } else if (arg == "--record-max-mb" && has_value) {
-      constexpr long kMaxRecordMb = 100000;
-      long mb = 0;
-      if (!parse_in_range(argv[++i], 0, kMaxRecordMb, mb)) {
-        return false;
-      }
-      flags.record_max_mb = static_cast<std::int64_t>(mb);
-    } else if (arg == "--keepawake" && has_value) {
-      long seconds = 0;
-      if (!parse_in_range(argv[++i], 0, gamepilot::kMaxKeepAwakeS, seconds)) {
-        return false;
-      }
-      flags.keepawake_s = static_cast<double>(seconds);
-    } else if (arg == "--holder-pid" && has_value) {
-      long pid = 0;
-      if (!parse_in_range(argv[++i], 1, std::numeric_limits<long>::max(),
-                          pid)) {
-        return false;
-      }
-      flags.holder_pid = pid;
-    } else if (arg == "--keepawake-key" && has_value) {
-      flags.server.keepawake.key = argv[++i];
-      if (!gamepilot::keep_awake_key(flags.server.keepawake.key)) {
-        return false;
-      }
-    } else if (arg == "--window-pid" && has_value) {
-      long pid = 0;
-      if (!parse_in_range(argv[++i], 1, std::numeric_limits<int>::max(),
-                          pid)) {
-        return false;
-      }
-      flags.window.pid = pid;
-    } else if (arg == "--window-app" && has_value) {
-      flags.window.app_path = argv[++i];
-    } else if (arg == "--window-title" && has_value) {
-      flags.window.title = argv[++i];
-    } else if (arg == "--crop" && has_value) {
-      const std::string_view crop = argv[++i];
-      flags.view.find_crop = crop == "auto";
-      if (!flags.view.find_crop) {
-        flags.view.crop = gamepilot::parse_box(crop);
-        if (!flags.view.crop) {
-          return false;
-        }
-      }
-    } else if (arg == "--stale-s" && has_value) {
-      constexpr long kMaxStaleS = 3600;
-      long seconds = 0;
-      if (!parse_in_range(argv[++i], 1, kMaxStaleS, seconds)) {
-        return false;
-      }
-      flags.view.stale_after_ms = static_cast<double>(seconds) * 1000;
-    } else if (arg == "--name" && has_value) {
-      flags.server.name = argv[++i];
-      if (!gamepilot::valid_run_name(flags.server.name)) {
-        return false;
-      }
-    } else if (arg == "--source" && has_value) {
-      flags.server.source = argv[++i];
-    } else if (arg == "--tail-log" && has_value) {
-      flags.server.tail_log = argv[++i];
-    } else if (arg == "--hub") {
-      flags.hub = true;
-    } else if (arg == "--version") {
-      flags.version = true;
-    } else if (arg == "--fast") {
-      flags.server.fast = true;
-    } else if (arg == "--speed" && has_value) {
-      if (!parse_speed(argv[++i], flags.server.speed)) {
-        return false;
-      }
-    } else {
-      return false;
-    }
-  }
-  if (flags.version) {
-    return argc == 2;
-  }
-  if (flags.hub) {
-    return flags.backend.empty() && !flags.server.registry.empty();
-  }
-  backend_defaults(flags);
-  if (flags.backend == "mgba") {
-    return flags.mgba_port != 0 && !flags.set_controller_mode;
-  }
-  // A live backend runs at its own rate.
-  if (flags.server.speed != 1) {
-    return false;
-  }
-  if (flags.backend == "view") {
-    return valid_view_flags(flags);
-  }
-  if (flags.backend == "switch" && flags.board_check) {
-    return flags.capture.empty() && flags.replay.empty();
-  }
-  if (flags.backend == "switch" && !flags.capture_check.empty()) {
-    return flags.replay.empty() != flags.capture.empty() &&
-           flags.serial.empty() && !flags.set_controller_mode;
-  }
-  if (flags.backend == "switch") {
-    return flags.replay.empty() != flags.capture.empty();
-  }
-  return false;
-}
+using gamepilot::Flags;
 
 // How the frames are paced, for the "listening" line.
 std::string pace_note(const gamepilot::ServerOptions& options) {
@@ -556,10 +283,12 @@ int run_hub(const Flags& flags) {
 }  // namespace
 
 int main(int argc, char** argv) {
-  Flags flags;
-  if (!parse_flags(argc, argv, flags)) {
+  const std::optional<gamepilot::Flags> parsed =
+      gamepilot::parse_flags(argc, argv);
+  if (!parsed) {
     return usage();
   }
+  const gamepilot::Flags& flags = *parsed;
   if (flags.version) {
     std::printf("gamepilot_daemon %s\n", GAMEPILOT_VERSION);
     return 0;
