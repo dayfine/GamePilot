@@ -83,7 +83,8 @@ val run_step :
   Swsh_rules.walk ->
   progress
 (** Run [walk] once, returning {!Done} or {!Interrupted} with the remaining legs
-    and elapsed-time deduction, after the [area] check ({!Area_watch.guard}). *)
+    and elapsed-time deduction, after the [area] check ({!Area_watch.guard}). A
+    walk with [stop_on_area] ends as its area's banner shows. *)
 
 val run :
   ?motion:motion_config ->

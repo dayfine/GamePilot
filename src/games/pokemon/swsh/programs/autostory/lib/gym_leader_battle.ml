@@ -15,6 +15,7 @@ let walk_in walk_ms : Swsh_rules.walk =
     style = Steer;
     endpoint = None;
     stop_on_wall = false;
+    stop_on_area = false;
     stall_check = false;
     wait_before_ms = 0;
     earliest_end_ms = 0;
