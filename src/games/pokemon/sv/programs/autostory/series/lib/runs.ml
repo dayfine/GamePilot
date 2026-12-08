@@ -1,6 +1,7 @@
 open Live_run
 open Engine_series
 module Trials = Engine_run.Checkpoint_trials
+module Series = Sv_series.Checkpoint_series
 module Story = Sv_autostory.Story_checkpoint
 module New_game_event = Sv_autostory.New_game_event
 module Live_new_game = Sv_autostory.Live_new_game
@@ -10,36 +11,13 @@ module Live_pick_starter = Sv_autostory.Live_pick_starter
 module Live_walk_and_talk = Sv_walk.Live_walk_and_talk
 
 let ( let* ) = Result.bind
-
-let read_plan file =
-  let* plan = Sv_engine.Plan_decode.load file in
-  if plan.game = "sv" then Ok plan
-  else Error (file ^ ": expected an SV checkpoint")
-
-let load_plan ~plan_dir id =
-  let* plan = read_plan (Plan_folder.plan_file ~plan_dir id) in
-  if plan.checkpoint.checkpoint_id = id then Ok plan
-  else Error (id ^ ": checkpoint id differs from filename")
-
-let load_title ~plan_dir id =
-  let* plan = load_plan ~plan_dir id in
-  Ok (id, plan.checkpoint.title)
+let load_title = Series.load_title
 
 (* 00.00-new-game launches the game from HOME; the rest start in it. *)
 let start_screen (checkpoint : Sv_engine.Plan.checkpoint) =
   if New_game_event.starts_from_home checkpoint then
     Switch.Initial_screen.In_game_or_home
   else In_game_read_only
-
-let failed ~repeats ~at ~reason = Error Daemon_run.{ repeats; at; reason }
-
-let result_of =
-  Result.map_error (fun (f : Daemon_run.failed) -> (f.at, f.reason))
-
-let trial_of = function
-  | Ok () -> Trials.Passed
-  | Error (f : Daemon_run.failed) ->
-      Trials.Failed { at = f.at; repeats = f.repeats }
 
 let attempt_of = function
   | Ok () -> Trials.Attempt_passed
@@ -91,15 +69,8 @@ let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
            inputs.overworld)
       checkpoint
   in
-  match
-    Sv_engine.Plan_watch.run ~mode:(Trials.mode_to_string mode) report run
-  with
-  | Ok () -> Ok ()
-  | Error failure ->
-      failed
-        ~repeats:(Sv_engine.Failure.repeats failure)
-        ~at:failure.event_id
-        ~reason:(Sv_engine.Failure.reason_to_string failure.reason)
+  Series.of_engine_result
+    (Sv_engine.Plan_watch.run ~mode:(Trials.mode_to_string mode) report run)
 
 let watch_run_of (progress : Series_runner.progress) = function
   | None -> progress None
@@ -133,16 +104,18 @@ let run_trial ~mode ~policy ~save_after_pass ~retries_override ~runs_dir daemons
       ~expectation:(start_screen checkpoint) ?check_game ?reload_save
       ~create_report:(fun () ->
         Sv_engine.Plan_watch.create ~watch_run checkpoint)
-      ~failed ~result_of
+      ~failed:Series.failed ~result_of:Series.result_of
       (run_checkpoint ~mode inputs ~save_end checkpoint)
   in
   let verdict, _ = Series_chain.run_attempts ~retries ~attempt_of one in
   Ok
     (match verdict with
     | Trials.Run_passed -> Ok ()
-    | Trials.Run_failed { at; repeats; why } -> failed ~repeats ~at ~reason:why
+    | Trials.Run_failed { at; repeats; why } ->
+        Series.failed ~repeats ~at ~reason:why
     | Trials.Attempt_again ->
-        failed ~repeats:true ~at:"retry" ~reason:"retries loop ended early")
+        Series.failed ~repeats:true ~at:"retry"
+          ~reason:"retries loop ended early")
 
 let run_plans ~mode ~save_after_pass ~retries_override ~runs_dir ~policy inputs
     plans daemons =
@@ -153,7 +126,7 @@ let run_plans ~mode ~save_after_pass ~retries_override ~runs_dir ~policy inputs
       run_trial =
         run_trial ~mode ~policy ~save_after_pass ~retries_override ~runs_dir
           daemons inputs;
-      trial_of;
+      trial_of = Series.trial_of;
       verdict_note = (fun _ -> "");
       on_pass = (fun _ ~next:_ _ -> ());
     }
@@ -186,7 +159,7 @@ let check_opening_reloads ~mode ~policy ~retries_override
 
 (* The whole folder, for Ability_gate's run order; the selected ones kept. *)
 let load_selected ~plan_dir (range : Plan_folder.selection) =
-  let* all = Plan_folder.load_all ~load:load_plan ~plan_dir range.all in
+  let* all = Plan_folder.load_all ~load:Series.load_plan ~plan_dir range.all in
   let selected (p : Sv_engine.Plan.t) =
     List.mem p.checkpoint.checkpoint_id range.selected
   in
@@ -233,7 +206,7 @@ let replay_body ~reload ~save_end inputs checkpoint ~log
         ~picture:backend.viewport
     with
     | Ok () -> run ()
-    | Error reason -> failed ~repeats:true ~at:"reload" ~reason
+    | Error reason -> Series.failed ~repeats:true ~at:"reload" ~reason
 
 (* A live first attempt checks on HOME that the run's game runs, after the
    initial screen and unless it reloads (Switch_series.step_before). *)
@@ -252,7 +225,7 @@ let checked_replay_body ~reload ~save_end ~check_game inputs checkpoint ~log
     replay_check_game ~check_game ~reload inputs checkpoint ~log
       ~picture:backend.viewport
   with
-  | Error reason -> failed ~repeats:true ~at:"start" ~reason
+  | Error reason -> Series.failed ~repeats:true ~at:"start" ~reason
   | Ok () ->
       replay_body ~reload ~save_end inputs checkpoint ~log ~backend report
 
@@ -268,7 +241,7 @@ let replay_attempt ~reload ~save_end ~check_game ~dir inputs checkpoint
     match
       Switch.Initial_screen.check ~log ~picture:backend.viewport expectation
     with
-    | Error reason -> failed ~repeats:true ~at:"start" ~reason
+    | Error reason -> Series.failed ~repeats:true ~at:"start" ~reason
     | Ok () ->
         checked_replay_body ~reload ~save_end ~check_game inputs checkpoint ~log
           ~backend report
@@ -292,7 +265,7 @@ let replay ?(reload = false) ?(save_end = false) ?(check_game = false) wirelog
     Engine_expand.Table_decode.all_ok (List.map Run_options.pair args)
   in
   let* options = Run_options.check replay_decls pairs in
-  let* plan = read_plan file in
+  let* plan = Series.read_plan file in
   let* log = Replay.log_of_file wirelog in
   let* inputs = Sv_inputs.read ~options [ plan ] in
   Replay.check_with_backend log

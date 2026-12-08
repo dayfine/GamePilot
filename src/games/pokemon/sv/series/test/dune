@@ -1,0 +1,7 @@
+(test
+ (name test_sv_series)
+ (libraries
+  gamepilot.sv_series
+  gamepilot.sv_engine
+  gamepilot.engine_run
+  gamepilot.live_run))
