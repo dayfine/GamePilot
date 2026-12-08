@@ -3,7 +3,7 @@
   "game": "swsh",
   "execution": {},
   "metadata": {
-    "phase": "verified",
+    "phase": "testing",
     "notes": "Starts at the big rock up Dusty Bowl's slope, where 04.49 saves, facing it, on foot. Built from the user's hand recordings as standing camera turns and straight rides. Gets on the Rotom Bike, rides past the rock and down the path to den 1, then turns and rides straight up across the grass until the big rock with bushes just in front of den 2 stops the bike, den 2's pink stones straight ahead past it. Composed of two parts verified separately, and not rerun as a whole, since the save is past the rock. Den 1: by end frames (den's top edge at the bottom centre below the player) 3 of 4 testing runs and 1 of 3 verification runs matched the user's frame; the arrival is a timed ride whose stop varies by about a den width. The rides were then straightened to 0 deg with the offsets folded into the camera turns, and that version of the den 1 part is not yet run. Den 2: by end frames 3 of 4 testing runs and 3 of 3 verification runs stopped at the rock; the miss passed it on the right. Its aim window is narrow: about 10 deg right passes the rock on its right, no turn passes it on its left. Wild battles in the grass (often three or four) are fought through; each stops the ride and the leg resumes with its riding time left.",
     "retries": 2
   },
