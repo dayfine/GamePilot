@@ -1,3 +1,6 @@
+(* Scripted_walk arg decoding and walk execution: fake_game_steps records the
+   turns, single-tile taps, and warp waits in place of live Effects. *)
+
 open OUnit2
 open Matchers
 open Frlg_actions
