@@ -49,8 +49,7 @@ let prepend_sidestep ~attempt ~slide_heading_deg (walk : Swsh_rules.walk) =
       let dodge : Engine_rules.Stick_leg.t =
         { angle_deg; walk_ms = sidestep_duration_ms }
       in
-      let camera = if walk.camera = [] then [] else (0., 0.) :: walk.camera in
-      Some (angle_deg, { walk with legs = dodge :: walk.legs; camera })
+      Some (angle_deg, { walk with legs = dodge :: walk.legs })
 
 (* An unexpected dialog (such as a Wild Area item note) is cleared like a
    battle; a battle still ends a walk whose endpoint is its white fade, since
@@ -111,7 +110,7 @@ let turn_camera_back steps (leg : Engine_rules.Stick_leg.t) =
   match Camera_turn.back_from_heading leg.angle_deg with
   | None -> Ok ()
   | Some { Camera_turn.signed_deg; x; hold_ms } ->
-      let* press = Camera_turn.press ~x ~y:0. ~hold_ms in
+      let* press = Camera_turn.press ~x ~hold_ms in
       log_camera_back steps signed_deg;
       Ok (steps.walk.submit press)
 
@@ -235,8 +234,6 @@ let run_own steps _ : Swsh_rules.Action.t -> _ = function
       steps.mash_until_overworld ~flee:false ~b_after_a ~timeout_ms
   | Open_menu -> steps.open_menu ()
   | Turn_camera { deg } -> Result.map steps.walk.submit (Camera_turn.turn ~deg)
-  | Tilt_camera { y; hold_ms } ->
-      Result.map steps.walk.submit (Camera_turn.press ~x:0. ~y ~hold_ms)
   | Toggle_bike -> toggle_bike steps
   | Align_camera { landmark } -> steps.align_camera landmark
   | Herd_wooloo herd -> steps.herd_wooloo herd

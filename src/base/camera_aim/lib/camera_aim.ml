@@ -1,11 +1,20 @@
 type box = { x : int; y : int; w : int; h : int }
 
+type matcher =
+  | Colour_mse of { max_score : float }
+  | Grey_ncc of { min_score : float }
+
+let is_landmark matcher score =
+  match matcher with
+  | Colour_mse { max_score } -> score <= max_score
+  | Grey_ncc { min_score } -> score >= min_score
+
 type landmark = {
   template : string;
   area : box;
   target_x : int;
   tolerance_px : int;
-  max_score : float;
+  matcher : matcher;
 }
 
 type tap_rate = {
@@ -16,23 +25,34 @@ type tap_rate = {
   right_moves_scene_left : bool;
 }
 
+type sighting = { left_px : int; score : float }
+
 type game_steps = {
-  read_left_px : unit -> int option;
+  read_sighting : unit -> sighting option;
   turn : x:float -> hold_ms:int -> unit;
   log : string -> unit;
 }
 
-type error = Not_seen | Not_aimed of { x : int; taps : int }
+type error =
+  | Not_seen of { score : float option }
+  | Not_aimed of { x : int; taps : int }
 
 let max_taps = 10
 let hundred_px = 100
 
 let error_code = function
-  | Not_seen -> "landmark_not_seen"
+  | Not_seen _ -> "landmark_not_seen"
   | Not_aimed _ -> "camera_not_aimed"
 
+let needs = function
+  | Colour_mse { max_score } -> Printf.sprintf "at most %.4f" max_score
+  | Grey_ncc { min_score } -> Printf.sprintf "at least %.4f" min_score
+
 let error_detail landmark = function
-  | Not_seen -> landmark.template ^ " is not on screen"
+  | Not_seen { score = None } -> landmark.template ^ " is not on screen"
+  | Not_seen { score = Some score } ->
+      Printf.sprintf "%s is not on screen (best score %.4f, %s)"
+        landmark.template score (needs landmark.matcher)
   | Not_aimed { x; taps } ->
       Printf.sprintf "%s at %d after %d taps (target %d)" landmark.template x
         taps landmark.target_x
@@ -64,15 +84,19 @@ let tap steps rate landmark x =
   steps.turn ~x:(if right then 1. else -1.) ~hold_ms
 
 let rec loop steps rate landmark taps =
-  match steps.read_left_px () with
-  | None -> Error Not_seen
-  | Some x when abs (x - landmark.target_x) <= landmark.tolerance_px ->
+  match steps.read_sighting () with
+  | None -> Error (Not_seen { score = None })
+  | Some { score; _ } when not (is_landmark landmark.matcher score) ->
+      Error (Not_seen { score = Some score })
+  | Some { left_px = x; _ }
+    when abs (x - landmark.target_x) <= landmark.tolerance_px ->
       steps.log
         (Printf.sprintf "Camera aimed: %s at %d (target %d)." landmark.template
            x landmark.target_x);
       Ok ()
-  | Some x when taps >= max_taps -> Error (Not_aimed { x; taps })
-  | Some x ->
+  | Some { left_px = x; _ } when taps >= max_taps ->
+      Error (Not_aimed { x; taps })
+  | Some { left_px = x; _ } ->
       tap steps rate landmark x;
       loop steps rate landmark (taps + 1)
 

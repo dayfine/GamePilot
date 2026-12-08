@@ -2,13 +2,10 @@
     turn that brings it back behind the player after a battle. *)
 
 val press :
-  x:float ->
-  y:float ->
-  hold_ms:int ->
-  (Wire.command, Engine_run.Failure.cause) result
-(** The right stick held at ([x], [y]) (x -1 left to 1 right, y -1 down to 1 up)
-    for [hold_ms], then a 300 ms settle. [Error] (cause [turn_camera]) when it
-    is not a stick position. *)
+  x:float -> hold_ms:int -> (Wire.command, Engine_run.Failure.cause) result
+(** The right stick held sideways at [x] (-1 left to 1 right) for [hold_ms],
+    then a 300 ms settle. [Error] (cause [turn_camera]) when it is not a stick
+    position. *)
 
 val turn : deg:int -> (Wire.command, Engine_run.Failure.cause) result
 (** The right stick held all the way right ([deg] > 0) or left long enough to
@@ -20,7 +17,7 @@ type turn_back = {
   x : float;  (** the right stick's x, held all the way: -1 or 1 *)
   hold_ms : int;  (** how long the stick is held *)
 }
-(** A camera turn back by a leg's heading; {!press} with [y = 0.] makes it. *)
+(** A camera turn back by a leg's heading; {!press} makes it. *)
 
 val back_from_heading : float -> turn_back option
 (** The turn that undoes a leg's heading (degrees clockwise from straight ahead)

@@ -270,7 +270,6 @@ let test_walk_clearing_battles_dialog_on_the_way () =
       stop_on_wall = false;
       stop_on_area = false;
       stall_check = true;
-      camera = [];
       style = Free_camera;
     }
   in
@@ -350,7 +349,6 @@ let test_walk_clearing_battles_early_fade () =
       stop_on_wall = false;
       stop_on_area = false;
       stall_check = true;
-      camera = [];
       style = Free_camera;
     }
   in
@@ -420,7 +418,6 @@ let test_walk_clearing_battles_endpoint_during_stall () =
       stop_on_wall = false;
       stop_on_area = false;
       stall_check = true;
-      camera = [];
       style = Steer;
     }
   in
@@ -632,7 +629,6 @@ let test_wall_arrival () =
   let walk : Swsh_rules.walk =
     {
       legs = [ { angle_deg = 90.0; walk_ms = 8000 } ];
-      camera = [];
       style = Steer;
       endpoint = None;
       stop_on_wall = true;
@@ -714,7 +710,6 @@ let test_wall_walk_reads_y_comm_icon () =
   let walk : Swsh_rules.walk =
     {
       legs = [ { angle_deg = 90.0; walk_ms = 8000 } ];
-      camera = [];
       style = Steer;
       endpoint = None;
       stop_on_wall = true;
@@ -807,48 +802,27 @@ let () =
       | Ok (Swsh_rules.Action.Walk { style = Free_camera; _ }) -> ()
       | Ok _ -> failwith "expected free_camera walk style"
       | Error reason -> failwith reason));
-  (* A leg's third and fourth numbers are the camera x and y held with it,
-     free camera only. *)
+  (* A leg is [angle, ms]: a third or fourth number (the camera stick once
+     held with it) is refused. *)
   (match Swsh_plan_format.action_of_plan ~game:"swsh" "walk" with
   | None -> failwith "missing walk decoder"
-  | Some decode -> (
-      let camera_legs =
-        `List
-          [
-            `List [ `Int 0; `Int 300; `Float (-1.) ];
-            `List [ `Int 45; `Int 200 ];
-            `List [ `Int 90; `Int 100; `Int 0; `Float 0.5 ];
-          ]
-      in
-      let walk style =
-        decode ~where:"args."
-          [ ("legs", camera_legs); ("end", `String "done"); ("style", style) ]
-      in
-      (match walk (`String "free_camera") with
-      | Ok
-          (Swsh_rules.Action.Walk
-             ({ camera = [ (-1., 0.); (0., 0.); (0., 0.5) ]; _ } as w)) ->
-          assert (
-            Swsh_rules.Action.to_string (Walk w)
-            = "free-camera-walk [0, 300, -1] [45, 200] [90, 100, 0, 0.5] until \
-               done")
-      | Ok _ -> failwith "expected a camera leg"
-      | Error reason -> failwith reason);
-      (match walk (`String "steer") with
-      | Error reason -> assert (String.ends_with ~suffix:"free_camera." reason)
-      | Ok _ -> failwith "steer refuses camera legs");
-      let out_of_range = `List [ `List [ `Int 0; `Int 300; `Int 2 ] ] in
-      match
-        decode ~where:"args."
-          [
-            ("legs", out_of_range);
-            ("end", `String "done");
-            ("style", `String "free_camera");
-          ]
-      with
-      | Error reason -> assert (String.ends_with ~suffix:"-1..1." reason)
-      | Ok _ -> failwith "camera x 2 must be refused"));
-  (* turn_camera takes deg for a turn, or y and hold_ms for a tilt. *)
+  | Some decode ->
+      List.iter
+        (fun extra ->
+          let legs = `List [ `List ([ `Int 0; `Int 300 ] @ extra) ] in
+          match
+            decode ~where:"args."
+              [
+                ("legs", legs);
+                ("end", `String "done");
+                ("style", `String "free_camera");
+              ]
+          with
+          | Error reason ->
+              assert (String.ends_with ~suffix:"with turn_camera." reason)
+          | Ok _ -> failwith "a leg with a camera stick must be refused")
+        [ [ `Float (-1.) ]; [ `Int 0; `Float 0.5 ] ]);
+  (* turn_camera takes only deg; a tilt's y and hold_ms are refused. *)
   (match Swsh_plan_format.action_of_plan ~game:"swsh" "turn_camera" with
   | None -> failwith "missing turn_camera decoder"
   | Some decode -> (
@@ -858,7 +832,7 @@ let () =
       | Error reason -> failwith reason);
       (match decode ~where:"args." [ ("deg", `Int 0) ] with
       | Error reason ->
-          assert (String.ends_with ~suffix:"without y or hold_ms." reason)
+          assert (String.ends_with ~suffix:"deg must be nonzero." reason)
       | Ok _ -> failwith "a zero turn must be refused");
       (match decode ~where:"args." [ ("deg", `String "90") ] with
       | Error reason ->
@@ -870,12 +844,15 @@ let () =
       (match
          decode ~where:"args." [ ("y", `Float 0.7); ("hold_ms", `Int 200) ]
        with
-      | Ok (Swsh_rules.Action.Tilt_camera { y = 0.7; hold_ms = 200 }) -> ()
-      | Ok _ -> failwith "expected a camera tilt"
-      | Error reason -> failwith reason);
-      match decode ~where:"args." [ ("hold_ms", `Int 200) ] with
-      | Error reason -> assert (String.ends_with ~suffix:"to tilt." reason)
-      | Ok _ -> failwith "a turn with neither deg nor y must be refused"));
+      | Error reason ->
+          assert (String.ends_with ~suffix:"no longer tilts." reason)
+      | Ok _ -> failwith "a tilt must be refused");
+      match
+        decode ~where:"args." [ ("deg", `Int 30); ("hold_ms", `Int 200) ]
+      with
+      | Error reason ->
+          assert (String.ends_with ~suffix:"no longer tilts." reason)
+      | Ok _ -> failwith "deg with hold_ms must be refused"));
   (* mash_until_overworld: an optional timeout_ms, for long battle runs. *)
   (match
      Swsh_plan_format.action_of_plan ~game:"swsh" "mash_until_overworld"
@@ -935,9 +912,10 @@ let () =
   check_walk_args (("earliest_end_ms", `Int 201) :: args) "args.earliest_end_ms";
   check_walk_args [ ("legs", leg 0); ("end", `String "fade_black") ] "args.legs";
   check_walk_args [ ("legs", leg 200) ] "args.end";
-  (* align_camera: the plan declares its landmark; a tolerance under half the
-     shortest tap's movement, or a template outside the assets folder, is
-     refused. *)
+  (* align_camera: the plan declares its landmark, matched by colour difference
+     unless it says ncc with a min_score; a tolerance under half the shortest
+     tap's movement, a template outside the assets folder, or a score that does
+     not go with its match is refused. *)
   let landmark ?(template = "clock.png") ?(tolerance = 30) () =
     [
       ("template", `String template);
@@ -956,7 +934,17 @@ let () =
   in
   (match align_camera (landmark ()) with
   | Ok (Swsh_rules.Action.Align_camera { landmark }) ->
-      assert (landmark.target_x = 882 && landmark.max_score = 0.012)
+      assert (
+        landmark.target_x = 882
+        && landmark.matcher = Colour_mse { max_score = 0.012 })
+  | Ok _ -> failwith "expected align_camera"
+  | Error reason -> failwith reason);
+  (match
+     align_camera
+       (("match", `String "ncc") :: ("min_score", `Float 0.5) :: landmark ())
+   with
+  | Ok (Swsh_rules.Action.Align_camera { landmark }) ->
+      assert (landmark.matcher = Grey_ncc { min_score = 0.5 })
   | Ok _ -> failwith "expected align_camera"
   | Error reason -> failwith reason);
   List.iter
@@ -969,6 +957,14 @@ let () =
       landmark ~template:"../clock.png" ();
       landmark ~template:"clock.jpg" ();
       ("extra", `Int 1) :: landmark ();
+      ("match", `String "ncc") :: landmark ();
+      ("match", `String "ncc") :: ("min_score", `Float 1.5) :: landmark ();
+      ("match", `String "ncc")
+      :: ("min_score", `Float 0.5)
+      :: ("max_score", `Float 0.01)
+      :: landmark ();
+      ("min_score", `Float 0.5) :: landmark ();
+      ("match", `String "sad") :: landmark ();
     ];
   (* Obstacle stall recovery: leg 1 stalls on slice 2, confirm_control succeeds,
      Story_checkpoint prepends a 600 ms +60 deg sidestep and resumes the

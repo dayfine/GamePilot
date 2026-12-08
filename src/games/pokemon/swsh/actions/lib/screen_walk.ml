@@ -51,17 +51,15 @@ let ( let* ) = Result.bind
 
 type walk_tracker = {
   stall_check : bool;
-  camera : (float * float) list;
   arrives : motion_frame -> bool;
   mutable completed : int;
   mutable elapsed_ms : int;
   mutable slide_heading_deg : float option;
 }
 
-let make_tracker ?(arrives = fun _ -> false) ?(camera = []) ~stall_check () =
+let make_tracker ?(arrives = fun _ -> false) ~stall_check () =
   {
     stall_check;
-    camera;
     arrives;
     completed = 0;
     elapsed_ms = 0;
@@ -96,11 +94,8 @@ let finish_race ~stop_on_stall steps tracker monitor = function
       Ok ()
   | Stopped frame -> stall_error steps monitor frame
 
-let race_hold ~stop_on_stall steps tracker monitor ~leg_index ~degrees
-    duration_ms =
-  let* cmd =
-    Leg_press.press ~camera:tracker.camera ~leg_index ~degrees duration_ms
-  in
+let race_hold ~stop_on_stall steps tracker monitor ~degrees duration_ms =
+  let* cmd = Leg_press.press ~degrees duration_ms in
   let outcome =
     steps.race cmd ~stop:(Walk_monitor.step monitor) ~until_screen:false
   in
@@ -112,8 +107,7 @@ let hold_before_last ~stop_on_stall steps ~tracker ~motion ~style leg_index
     ~degrees duration_ms =
   let monitor = make_monitor tracker ~motion ~style ~leg_index ~degrees in
   let* () =
-    race_hold ~stop_on_stall steps tracker monitor ~leg_index ~degrees
-      duration_ms
+    race_hold ~stop_on_stall steps tracker monitor ~degrees duration_ms
   in
   tracker.completed <- leg_index + 1;
   tracker.elapsed_ms <- 0;
@@ -134,9 +128,9 @@ let check tracker expected earliest_end_ms screen ~held_ms =
   | Endpoint _ when held_ms >= earliest_end_ms -> Some (Ok ())
   | Overworld | Endpoint _ -> None
 
-let last_leg_steps steps tracker monitor ~leg_index degrees =
+let last_leg_steps steps tracker monitor degrees =
   let hold_direction =
-    race_hold ~stop_on_stall:false steps tracker monitor ~leg_index ~degrees
+    race_hold ~stop_on_stall:false steps tracker monitor ~degrees
   in
   Last_leg.
     {
@@ -166,12 +160,9 @@ let settled_check steps tracker endpoint ~held_ms =
    overworld, so the stick never lets go before its endpoint. Slicing it with
    screen reads in between lets the stick fall back to neutral, making the
    player stutter and cover less ground. *)
-let run_held_last steps ~tracker monitor ~leg_index endpoint
+let run_held_last steps ~tracker monitor endpoint
     (leg : Engine_rules.Stick_leg.t) =
-  let* cmd =
-    Leg_press.press ~camera:tracker.camera ~leg_index ~degrees:leg.angle_deg
-      leg.walk_ms
-  in
+  let* cmd = Leg_press.press ~degrees:leg.angle_deg leg.walk_ms in
   let outcome =
     steps.race cmd ~stop:(Walk_monitor.step monitor) ~until_screen:true
   in
@@ -192,12 +183,9 @@ let run_last steps ~tracker ~motion ~style ~leg_index endpoint earliest_end_ms
   let monitor =
     make_monitor tracker ~motion ~style ~leg_index ~degrees:leg.angle_deg
   in
-  if earliest_end_ms <= 0 then
-    run_held_last steps ~tracker monitor ~leg_index endpoint leg
+  if earliest_end_ms <= 0 then run_held_last steps ~tracker monitor endpoint leg
   else
-    let game_steps =
-      last_leg_steps steps tracker monitor ~leg_index leg.angle_deg
-    in
+    let game_steps = last_leg_steps steps tracker monitor leg.angle_deg in
     match
       Last_leg.play game_steps ~budget:Command_time ~duration_ms:leg.walk_ms
         ~check:(check tracker endpoint earliest_end_ms)
@@ -244,9 +232,7 @@ let interrupted_walk walk tracker cause =
 let run_step ?(motion = default_motion) ?(stop_on_stall = false) steps
     (walk : Swsh_rules.walk) =
   let arrives = Area_watch.arrives walk in
-  let tracker =
-    make_tracker ~arrives ~camera:walk.camera ~stall_check:walk.stall_check ()
-  in
+  let tracker = make_tracker ~arrives ~stall_check:walk.stall_check () in
   let walk_legs last preceding race =
     walk_legs ~stop_on_stall { steps with race } ~tracker ~motion walk last
       preceding
