@@ -85,7 +85,7 @@ Runs on: mGBA, the Switch (in its GBA app).
   `--options target=specific-list --options species=articuno`.
 
 <!-- generated:needs -->
-- 2 free party slots (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea, articuno in 32-articuno, pidgey in 33-switch-pidgey, rattata in 34-switch-rattata, caterpie in 35-switch-caterpie, metapod in 36-switch-metapod, weedle in 37-switch-weedle, kakuna in 38-switch-kakuna, nidoran-m in 39-switch-nidoran-m, nidoran-f in 40-switch-nidoran-f, mankey in 41-switch-mankey, zubat in 42-switch-zubat, geodude in 43-switch-geodude, spearow in 44-switch-spearow, abra in 45-switch-abra, electabuzz in 46-switch-electabuzz, gastly in 47-switch-gastly, haunter in 48-switch-haunter, cubone in 49-switch-cubone, doduo in 50-switch-doduo, venonat in 51-switch-venonat, gloom in 52-switch-gloom, pidgeotto in 53-switch-pidgeotto, ditto in 54-switch-ditto, porygon in 55-switch-porygon, fearow in 56-switch-fearow, raticate in 57-switch-raticate, arbok in 58-switch-arbok, golbat in 59-switch-golbat, machop in 60-switch-machop, machoke in 61-switch-machoke, onix in 62-switch-onix, marowak in 63-switch-marowak, primeape in 64-switch-primeape, magikarp in 65-switch-magikarp, poliwag in 66-switch-poliwag, poliwhirl in 67-switch-poliwhirl, gyarados in 68-switch-gyarados, seadra in 69-switch-seadra)
+- 2 free party slots (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea, articuno in 32-articuno, pidgey in 33-switch-pidgey, rattata in 34-switch-rattata, caterpie in 35-switch-caterpie, metapod in 36-switch-metapod, weedle in 37-switch-weedle, kakuna in 38-switch-kakuna, nidoran-m in 39-switch-nidoran-m, nidoran-f in 40-switch-nidoran-f, mankey in 41-switch-mankey, zubat in 42-switch-zubat, geodude in 43-switch-geodude, spearow in 44-switch-spearow, abra in 45-switch-abra, electabuzz in 46-switch-electabuzz, gastly in 47-switch-gastly, haunter in 48-switch-haunter, cubone in 49-switch-cubone, doduo in 50-switch-doduo, venonat in 51-switch-venonat, gloom in 52-switch-gloom, pidgeotto in 53-switch-pidgeotto, ditto in 54-switch-ditto, porygon in 55-switch-porygon, fearow in 56-switch-fearow, raticate in 57-switch-raticate, arbok in 58-switch-arbok, golbat in 59-switch-golbat, machop in 60-switch-machop, machoke in 61-switch-machoke, onix in 62-switch-onix, marowak in 63-switch-marowak, primeape in 64-switch-primeape, magikarp in 65-switch-magikarp, poliwag in 66-switch-poliwag, poliwhirl in 67-switch-poliwhirl, gyarados in 68-switch-gyarados, seadra in 69-switch-seadra, krabby in 71-switch-krabby)
 - blastoise in the party (party_swap)
 - parasect in the party (party_swap)
 - a member holds no Mail (pc_deposit)
@@ -102,7 +102,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - full-heal at least x2 (heal_party)
 - hyper-potion at least x2 (heal_party)
 - luxury-ball at least x129 (wild_rng)
-- poke-ball at least x1293 (wild_rng)
+- poke-ball at least x1307 (wild_rng)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -140,11 +140,11 @@ catch the target species (or claim a Game Corner prize) directly.
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 69-switch-seadra --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 71-switch-krabby --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 69-switch-seadra --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 69-switch-seadra
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 71-switch-krabby --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 71-switch-krabby
 ```
 <!-- /generated -->
 
@@ -222,8 +222,10 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 67-switch-poliwhirl | From anywhere outdoors: Poliwhirl on Route 22 (40% Super Rod, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 68-switch-gyarados | From anywhere outdoors: Gyarados on Route 22 (15% Super Rod, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 69-switch-seadra | From anywhere outdoors: Seadra in Pallet Town (4% Super Rod, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 70-good-rod | From anywhere outdoors: the Good Rod from Fuchsia City's Fishing Guru, registered on SELECT, outside his house |
+| 71-switch-krabby | From anywhere outdoors: Krabby in Pallet Town (20% Good Rod, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 
-<!-- plans: 120ee178c45b -->
+<!-- plans: 606ce7c444c3 -->
 <!-- /generated -->
 
 
@@ -301,6 +303,8 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 67-switch-poliwhirl | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 68-switch-gyarados | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 69-switch-seadra | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x45 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 70-good-rod | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 71-switch-krabby | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); good-rod at least x1 (promised before); poke-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## How many of each
