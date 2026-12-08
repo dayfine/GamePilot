@@ -133,7 +133,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.51-dusty-bowl-den-2 | Wild Area: by Rotom Bike from Dusty Bowl's den 1 up across the grass to the rock in front of den 2 |
 | 04.52-hammerlocke-gate | Wild Area: by Rotom Bike from Dusty Bowl's den 2 to Hammerlocke's gate and its badge check |
 
-<!-- plans: fe5b0fe08fcf -->
+<!-- plans: 261f3188d91b -->
 <!-- /generated -->
 
 ## When it stops
