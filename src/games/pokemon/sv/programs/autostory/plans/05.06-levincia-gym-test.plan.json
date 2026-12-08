@@ -1,0 +1,181 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "the fork's checkpoint 52 (AutoStory Segment 22, PokemonSV_AutoStory_Segment_22.cpp)",
+    "notes": "Starts where 05.05 ends: in the Levincia gym's lobby, at the receptionist. Registers, walks out to Iono's talk, and plays the hide-and-seek test: the stream view (the white triangle in Clavell's portrait) after each talk, the fork's cursor moves to each Clavell, A on him, and the battle with Iono's fan after the first two. Ends outside the gym after the test."
+  },
+  "checkpoint": {
+    "id": "05.06-levincia-gym-test",
+    "title": "Levincia Gym test: hide-and-seek with Clavell",
+    "events": [
+      {
+        "id": "talk_receptionist",
+        "kind": "walk",
+        "why": "forward pressing A to the receptionist, as the fork's walk_forward_until_dialog spamming A",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "receptionist_talk",
+        "kind": "mash_until_overworld",
+        "why": "the receptionist's talk to the overworld, with B: A on the last line starts the talk again",
+        "args": {
+          "button": "B"
+        }
+      },
+      {
+        "id": "leave_gym",
+        "kind": "walk",
+        "why": "back out of the gym building (4 s: the receptionist's talk leaves the player further in than the fork's 2.4 s reaches the door), then 10 s for the load outside (the fork waits 3 s; the load can take over 12 s, past the 20 s the next walk gives Iono's talk)",
+        "args": {
+          "sticks": [
+            ["back", 4000],
+            [0, 0, 10000]
+          ]
+        }
+      },
+      {
+        "id": "iono_appears",
+        "kind": "walk",
+        "why": "on backward until Iono's talk outside the gym starts, as the fork's walk_forward_until_dialog to (0, -1)",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "stick": [0, -1]
+        }
+      },
+      {
+        "id": "stream_starts",
+        "kind": "mash_until_white_triangle",
+        "why": "A through Iono's intro, Clavell's and the GYM TEST card to the hide-and-seek stream (the triangle in Clavell's portrait)",
+        "args": {
+          "button": "A"
+        }
+      },
+      {
+        "id": "find_clavell_1",
+        "kind": "walk",
+        "why": "the fork's cursor moves to Clavell 1 (up-right 2 s, down-left 0.8 s): they end on him, under the left umbrella of the caf\u00e9",
+        "args": {
+          "sticks": [
+            [1, 1, 2000],
+            [-0.922, -1, 800]
+          ]
+        }
+      },
+      {
+        "id": "pick_clavell_1",
+        "kind": "mash_button",
+        "why": "A on Clavell 1 for 1 s, as the fork's",
+        "args": {
+          "button": "A",
+          "duration_ms": 1000
+        }
+      },
+      {
+        "id": "reveal_clavell_1",
+        "kind": "mash_button",
+        "why": "B through the zoom onto the pick, Clavell's and Iono's talk, to the fan's battle, as the fork's B mash to the battle menu (the battle's own presses stall on these talks)",
+        "args": {
+          "button": "B",
+          "duration_ms": 60000
+        }
+      },
+      {
+        "id": "clavell_1_battle",
+        "kind": "trainer_battle",
+        "why": "Clavell's talk, then Iono's fan's battle (the fork mashes B to the battle menu, so no A runs past it); it ends at the talk after it, as the fork's STOP_DIALOG, since the stream that follows hides the minimap and shows no overworld",
+        "args": {
+          "confirm_intro": true,
+          "end_on_dialog": true
+        }
+      },
+      {
+        "id": "stream_2",
+        "kind": "mash_until_white_triangle",
+        "why": "B after the battle back to the stream (B, so no fan is picked by mistake)",
+        "args": {
+          "button": "B"
+        }
+      },
+      {
+        "id": "find_clavell_2",
+        "kind": "walk",
+        "why": "the fork's cursor moves to Clavell 2 (up-left 3 s, then down-right 0.8 s)",
+        "args": {
+          "sticks": [
+            [-1, 1, 3000],
+            [1, -0.961, 800]
+          ]
+        }
+      },
+      {
+        "id": "pick_clavell_2",
+        "kind": "mash_button",
+        "why": "A on Clavell 2 for 1 s, as the fork's",
+        "args": {
+          "button": "A",
+          "duration_ms": 1000
+        }
+      },
+      {
+        "id": "reveal_clavell_2",
+        "kind": "mash_button",
+        "why": "B through the zoom onto the pick, Clavell's and Iono's talk, to the fan's battle, as the fork's B mash to the battle menu (the battle's own presses stall on these talks)",
+        "args": {
+          "button": "B",
+          "duration_ms": 60000
+        }
+      },
+      {
+        "id": "clavell_2_battle",
+        "kind": "trainer_battle",
+        "why": "Clavell's talk, then Iono's fan's battle (the fork mashes B to the battle menu, so no A runs past it); it ends at the talk after it, as the fork's STOP_DIALOG, since the stream that follows hides the minimap and shows no overworld",
+        "args": {
+          "confirm_intro": true,
+          "end_on_dialog": true
+        }
+      },
+      {
+        "id": "stream_3",
+        "kind": "mash_until_white_triangle",
+        "why": "B after the battle back to the stream",
+        "args": {
+          "button": "B"
+        }
+      },
+      {
+        "id": "find_clavell_3",
+        "kind": "walk",
+        "why": "the fork's cursor moves to Clavell 3 (up-right 2 s, then down-left 0.64 s)",
+        "args": {
+          "sticks": [
+            [1, 1, 2000],
+            [-0.336, -1, 640]
+          ]
+        }
+      },
+      {
+        "id": "found_clavell_3",
+        "kind": "mash_until_overworld",
+        "why": "A on Clavell 3 through the talk that ends the test, to the overworld, as the fork's mash_button_till_overworld",
+        "args": {
+          "button": "A"
+        }
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control outside the gym after the test"
+      }
+    ]
+  }
+}
