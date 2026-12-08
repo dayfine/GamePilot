@@ -53,6 +53,8 @@ let all =
 let tags = List.map (fun l -> (info l).tag) all
 let of_tag tag = List.find_opt (fun l -> (info l).tag = tag) all
 
+module Shared = Pokemon_new_game.New_game_choices
+
 type t = { language : language; look : int; name : string }
 
 let default = { language = English; look = 1; name = "Kosmos" }
@@ -62,20 +64,10 @@ let by_hand_hint =
   "Make the new game's choices by hand up to \"Confirm Choices\", then start \
    the run at 01.01-to-the-platform."
 
-(* utf8_to_utf32's length: the bytes that do not continue a character. *)
-let continuation_mask = 0xC0
-let continuation = 0x80
-
-let characters name =
-  String.fold_left
-    (fun n ch ->
-      if Char.code ch land continuation_mask = continuation then n else n + 1)
-    0 name
-
 (* choices_problem. *)
 let choices_problem c =
   let i = info c.language in
-  let n = characters c.name in
+  let n = Shared.utf8_length c.name in
   if c.look < 1 || c.look > looks then
     Some
       (Printf.sprintf "AutoStory: the player look must be 1 to %d, not %d."

@@ -1,5 +1,5 @@
 (tests
- (names test_look_picker test_new_game_args)
+ (names test_look_picker test_new_game_args test_new_game_choices)
  (libraries
   ounit2
   matchers

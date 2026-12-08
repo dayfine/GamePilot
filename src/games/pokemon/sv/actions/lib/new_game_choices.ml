@@ -2,7 +2,15 @@ let tags = [ "en"; "es-ES"; "fr"; "de"; "it"; "ja"; "ko"; "zh-Hans"; "zh-Hant" ]
 let latin_page = [ "en"; "es-ES"; "fr"; "de"; "it"; "ja"; "zh-Hans"; "zh-Hant" ]
 let typed tag = List.mem tag latin_page
 
+module Shared = Pokemon_new_game.New_game_choices
+
 type t = { language : string; look : int; name : string }
+
+let to_shared (c : t) : string Shared.t =
+  { language = c.language; look = c.look; name = c.name }
+
+let of_shared (c : string Shared.t) : t =
+  { language = c.language; look = c.look; name = c.name }
 
 let default = { language = "en"; look = 1; name = "Kosmos" }
 let name_limit = 12
@@ -22,26 +30,13 @@ let language_problem tag =
          (String.concat ", " latin_page))
   else None
 
-(* Checked for keys first: every character with a key is one byte. *)
-let name_problem name =
-  let missing = Switch.Keyboard_typing.missing name in
-  if name = "" then Some "the name is empty"
-  else if missing <> "" then
-    Some
-      (Printf.sprintf "the keyboard's first page has no key for \"%s\"" missing)
-  else if String.length name > name_limit then
-    Some
-      (Printf.sprintf "the name \"%s\" has %d characters, over %d" name
-         (String.length name) name_limit)
-  else None
-
 let problem c =
   match language_problem c.language with
   | Some p -> Some p
-  | None ->
-      if c.look < 1 || c.look > looks then
-        Some (Printf.sprintf "look %d is not 1 to %d" c.look looks)
-      else name_problem c.name
+  | None -> (
+      match Shared.look_problem ~looks c.look with
+      | Some p -> Some p
+      | None -> Shared.name_problem ~limit:name_limit c.name)
 
 module Args = Pokemon_new_game.New_game_args
 
@@ -56,22 +51,13 @@ let decls =
       name_doc = "the player's name, typed on the Switch keyboard";
     }
 
-let over (given : string Args.t) c =
-  {
-    language = Option.value given.language ~default:c.language;
-    look = Option.value given.look ~default:c.look;
-    name = Option.value given.name ~default:c.name;
-  }
-
 let over_options options c =
-  Result.map
-    (fun given -> over given c)
-    (Args.of_run_options ~of_tag:Option.some options)
+  Result.map of_shared
+    (Shared.over_options ~of_tag:Option.some options (to_shared c))
 
 (* Any tag is read; {!problem} checks it against the list. *)
 let of_args args =
-  Result.map
-    (fun given -> over given default)
-    (Args.of_args ~language:Result.ok args)
+  Result.map of_shared
+    (Shared.of_args ~language:Result.ok ~default:(to_shared default) args)
 
-let describe c = Printf.sprintf "%s, look %d, \"%s\"" c.language c.look c.name
+let describe c = Shared.describe ~tag:Fun.id (to_shared c)
