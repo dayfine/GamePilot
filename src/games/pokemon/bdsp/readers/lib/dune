@@ -7,4 +7,5 @@
   gamepilot.screen_state
   gamepilot.switch
   gamepilot.grid_geometry
+  gamepilot.pokemon_shiny_timing
   gamepilot.bdsp_underground))

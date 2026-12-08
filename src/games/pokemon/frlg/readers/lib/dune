@@ -6,4 +6,5 @@
   gamepilot.wire
   gamepilot.effects
   gamepilot.screen_state
-  gamepilot.switch))
+  gamepilot.switch
+  gamepilot.pokemon_shiny_timing))

@@ -1,7 +1,9 @@
-type phase = Before_anything | Wild_animation | Your_animation | Post_entry
-type verdict = Shiny | Not_shiny | Unknown
+module T = Pokemon_shiny_timing.Shiny_timing
 
-type thresholds = {
+type phase = Before_anything | Wild_animation | Your_animation | Post_entry
+type verdict = T.verdict = Shiny | Not_shiny | Unknown
+
+type thresholds = T.thresholds = {
   shiny_delay_ms : float;
   min_margin_ms : float;
   max_margin_ms : float;
@@ -40,11 +42,7 @@ let init =
   }
 
 let is_finished s = s.finished
-
-let gap_since ~t_ms s =
-  match s.dialog_end_ms with
-  | Some start_ms when t_ms >= start_ms -> Some (t_ms -. start_ms)
-  | _ -> None
+let gap_since ~t_ms s = T.gap_since ~t_ms s.dialog_end_ms
 
 let push_end ~t_ms s =
   let gap = if s.dialog_on then None else gap_since ~t_ms s in
@@ -90,14 +88,7 @@ let step ~frame s =
 
 let classify ?(thresholds = default_thresholds) s =
   let verdict =
-    if not s.finished then Unknown
-    else
-      match s.wild_animation_ms with
-      | None -> Unknown
-      | Some ms ->
-          let lo = thresholds.shiny_delay_ms -. thresholds.min_margin_ms in
-          let hi = thresholds.shiny_delay_ms +. thresholds.max_margin_ms in
-          if ms >= lo && ms <= hi then Shiny else Not_shiny
+    T.classify_ms ~thresholds ~finished:s.finished s.wild_animation_ms
   in
   {
     verdict;
@@ -106,17 +97,10 @@ let classify ?(thresholds = default_thresholds) s =
     phase = s.phase;
   }
 
-let verdict_to_string = function
-  | Shiny -> "shiny"
-  | Not_shiny -> "not_shiny"
-  | Unknown -> "unknown"
-
-let format_ms = function
-  | None -> "none"
-  | Some ms -> Printf.sprintf "%.0fms" ms
+let verdict_to_string = T.verdict_to_string
 
 let format_reading r =
   Printf.sprintf "verdict=%s wild=%s your=%s"
     (verdict_to_string r.verdict)
-    (format_ms r.wild_animation_ms)
-    (format_ms r.your_animation_ms)
+    (T.format_ms r.wild_animation_ms)
+    (T.format_ms r.your_animation_ms)
