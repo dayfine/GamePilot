@@ -210,3 +210,51 @@ let () =
             (Frlg_actions.Skip_conditions.on_map_arg "on_map:Route10"))
         "Route10";
     ]
+
+let parse_result c () =
+  match Frlg_actions.Skip_condition_syntax.parse c with
+  | Error e -> "error: " ^ e
+  | Ok (Pokedex { species; want = Seen }) -> "pokedex:seen:" ^ species
+  | Ok (Pokedex { species; want = Not_seen }) -> "pokedex:not_seen:" ^ species
+  | Ok (Pokedex { species; want = Caught }) -> "pokedex:caught:" ^ species
+  | Ok (Party_mail slot) -> Printf.sprintf "party_mail:%d" slot
+  | Ok (Party_species slug) -> "party_species:" ^ slug
+  | Ok (Bag_item { slug; min_qty }) ->
+      Printf.sprintf "bag_item:%s:%d" slug min_qty
+  | Ok (Coins min) -> Printf.sprintf "coins:%d" min
+  | Ok Route12_snorlax_gone -> "route12_snorlax_gone"
+  | Ok Other -> "other"
+
+let () =
+  Table_test.run "skip_condition_syntax parse"
+    [
+      case "pokedex_seen"
+        (parse_result "pokedex_seen:magikarp")
+        "pokedex:seen:magikarp";
+      case "pokedex_not_seen"
+        (parse_result "pokedex_not_seen:eevee")
+        "pokedex:not_seen:eevee";
+      case "pokedex_caught"
+        (parse_result "pokedex_caught:cloyster")
+        "pokedex:caught:cloyster";
+      case "party_slot_holds_mail"
+        (parse_result "party_slot_holds_mail:3")
+        "party_mail:3";
+      case "party_has_species"
+        (parse_result "party_has_species:abra")
+        "party_species:abra";
+      case "bag_has_item"
+        (parse_result "bag_has_item:coin-case:2")
+        "bag_item:coin-case:2";
+      case "coins_at_least" (parse_result "coins_at_least:200") "coins:200";
+      case "route12_snorlax_gone"
+        (parse_result "route12_snorlax_gone")
+        "route12_snorlax_gone";
+      case "on_map is Other for evaluator"
+        (parse_result "on_map:CeladonCity")
+        "other";
+      case "unknown flag is Other" (parse_result "other_flag") "other";
+      case "invalid mail slot returns error"
+        (parse_result "party_slot_holds_mail:9")
+        "error: skip_if party_slot_holds_mail:9: 9 is not a party slot (1..6)";
+    ]
