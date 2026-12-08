@@ -126,6 +126,14 @@ class WatchHub {
 
   void read(Connection& connection);
   void respond(Connection& connection, const HttpRequest& request);
+  // A /runs/... request: redirects bare /runs/NAME, serves via respond_run, or
+  // passes through to the live run.
+  void respond_runs_prefix(Connection& connection, const HttpRequest& request,
+                           std::string_view rest);
+  // Top-level GET routes (/, assets, JSON feeds, /live).
+  std::string respond_get_route(const HttpRequest& request) const;
+  std::string respond_history_json() const;
+  std::string respond_live_redirect(const HttpRequest& request) const;
   // A /runs/NAME/... request; false when it goes on to the live run.
   bool respond_run(Connection& connection, const HttpRequest& request,
                    const std::string& name, std::string_view rest,

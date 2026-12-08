@@ -40,6 +40,7 @@ constexpr std::size_t kTimelinesKept = 8;
 constexpr std::string_view kRunsPrefix = "/runs/";
 constexpr std::string_view kSeriesPrefix = "/series/";
 constexpr std::string_view kLive = "/live";
+constexpr std::string_view kLivePrefix = "/live/";
 // The pages' scripts and styles change with the build: never kept stale.
 constexpr std::string_view kNoCache = "Cache-Control: no-cache\r\n";
 constexpr std::string_view kAnyOrigin = "Access-Control-Allow-Origin: *\r\n";
@@ -310,89 +311,114 @@ void WatchHub::read(Connection& connection) {
 
 void WatchHub::respond(Connection& connection, const HttpRequest& request) {
   const std::string_view path = request.path;
-  const bool get = request.method == "GET";
-  std::string response;
   if (path.starts_with(kRunsPrefix)) {
-    const std::string_view rest = path.substr(kRunsPrefix.size());
-    const std::size_t slash = rest.find('/');
-    const std::string name(rest.substr(0, slash));
-    if (slash == std::string_view::npos) {
-      response = redirect(with_query(std::string(path) + "/", request.query));
-    } else if (!valid_run_name(name)) {
-      response = http_response(404, "text/plain", "no such run\n");
-    } else {
-      const auto entries = live_entries(options_.registry);
-      const auto entry =
-          std::find_if(entries.begin(), entries.end(),
-                       [&](const RegistryEntry& e) {
-                         return hub_run_name(e) == name;
-                       });
-      const RegistryEntry* live = entry != entries.end() ? &*entry : nullptr;
-      if (respond_run(connection, request, name, rest.substr(slash), live)) {
-        return;
-      }
-      if (live != nullptr) {
-        pass_through(connection, *live, request, rest.substr(slash));
-        return;
-      }
-      response = http_response(404, "text/plain", "run not live\n");
-    }
-  } else if (path.starts_with(kSeriesPrefix)) {
+    respond_runs_prefix(connection, request, path.substr(kRunsPrefix.size()));
+    return;
+  }
+  if (path.starts_with(kSeriesPrefix)) {
     respond_series(connection, request, path.substr(kSeriesPrefix.size()));
     return;
-  } else if (!get) {
-    response = http_response(405, "text/plain", "method not allowed\n");
-  } else if (path == "/") {
-    response = redirect(control_hub_url(request));
-  } else if (const auto asset = watch_asset(path.substr(1))) {
-    response = http_response(200, asset->type, asset->bytes, kNoCache);
-  } else if (path == "/runs.json") {
-    response = http_response(200, "application/json",
-                             hub_runs_json(live_entries(options_.registry),
-                                           live_series(options_.registry)),
-                             kAnyOrigin);
-  } else if (path == "/series.json") {
-    response = http_response(200, "application/json",
-                             hub_series_json(live_series(options_.registry)),
-                             kAnyOrigin);
-  } else if (path == "/history.json") {
-    std::set<std::string> live;
-    for (const RegistryEntry& entry : live_entries(options_.registry)) {
-      live.insert(hub_run_name(entry));
-    }
-    response = http_response(
-        200, "application/json",
-        options_.runs.empty()
-            ? std::string("[]")
-            : run_rows_json(list_runs(options_.runs, results_text(), live)),
-        kAnyOrigin);
-  } else if (path == "/recent.json") {
+  }
+  const std::string response =
+      request.method == "GET"
+          ? respond_get_route(request)
+          : http_response(405, "text/plain", "method not allowed\n");
+  connection.client.send_all(response);
+  connection.client.close();
+}
+
+void WatchHub::respond_runs_prefix(Connection& connection,
+                                   const HttpRequest& request,
+                                   std::string_view rest) {
+  const std::size_t slash = rest.find('/');
+  const std::string name(rest.substr(0, slash));
+  std::string response;
+  if (slash == std::string_view::npos) {
     response =
-        http_response(200, "application/json",
-                      hub_recent_json(results_text(), kRecentRuns), kAnyOrigin);
-  } else if (path == kLive || path == std::string(kLive) + "/" ||
-             path.starts_with(std::string(kLive) + "/")) {
-    const std::string_view checkpoint =
-        path.size() > kLive.size() ? path.substr(kLive.size() + 1) : "";
-    const std::string live =
-        hub_live_path(live_entries(options_.registry),
-                      live_series(options_.registry), checkpoint);
-    response =
-        !live.empty()
-            ? redirect(with_query(live, request.query))
-            : http_response(404, "text/html; charset=utf-8",
-                            notice_page(checkpoint.empty()
-                                            ? "No live run yet. This page "
-                                              "looks again every few seconds."
-                                            : "No live run of that checkpoint "
-                                              "yet. This page looks again "
-                                              "every few seconds.",
-                                        /*refresh=*/true));
+        redirect(with_query(std::string(request.path) + "/", request.query));
+  } else if (!valid_run_name(name)) {
+    response = http_response(404, "text/plain", "no such run\n");
   } else {
-    response = http_response(404, "text/plain", "not found\n");
+    const auto entries = live_entries(options_.registry);
+    const auto entry = std::find_if(
+        entries.begin(), entries.end(),
+        [&](const RegistryEntry& e) { return hub_run_name(e) == name; });
+    const RegistryEntry* live = entry != entries.end() ? &*entry : nullptr;
+    if (respond_run(connection, request, name, rest.substr(slash), live)) {
+      return;
+    }
+    if (live != nullptr) {
+      pass_through(connection, *live, request, rest.substr(slash));
+      return;
+    }
+    response = http_response(404, "text/plain", "run not live\n");
   }
   connection.client.send_all(response);
   connection.client.close();
+}
+
+std::string WatchHub::respond_get_route(const HttpRequest& request) const {
+  const std::string_view path = request.path;
+  if (path == "/") {
+    return redirect(control_hub_url(request));
+  }
+  if (const auto asset = watch_asset(path.substr(1))) {
+    return http_response(200, asset->type, asset->bytes, kNoCache);
+  }
+  if (path == "/runs.json") {
+    return http_response(200, "application/json",
+                         hub_runs_json(live_entries(options_.registry),
+                                       live_series(options_.registry)),
+                         kAnyOrigin);
+  }
+  if (path == "/series.json") {
+    return http_response(200, "application/json",
+                         hub_series_json(live_series(options_.registry)),
+                         kAnyOrigin);
+  }
+  if (path == "/history.json") {
+    return respond_history_json();
+  }
+  if (path == "/recent.json") {
+    return http_response(200, "application/json",
+                         hub_recent_json(results_text(), kRecentRuns),
+                         kAnyOrigin);
+  }
+  if (path == kLive || path.starts_with(kLivePrefix)) {
+    return respond_live_redirect(request);
+  }
+  return http_response(404, "text/plain", "not found\n");
+}
+
+std::string WatchHub::respond_history_json() const {
+  std::set<std::string> live;
+  for (const RegistryEntry& entry : live_entries(options_.registry)) {
+    live.insert(hub_run_name(entry));
+  }
+  const std::string body =
+      options_.runs.empty()
+          ? std::string("[]")
+          : run_rows_json(list_runs(options_.runs, results_text(), live));
+  return http_response(200, "application/json", body, kAnyOrigin);
+}
+
+std::string WatchHub::respond_live_redirect(const HttpRequest& request) const {
+  const std::string_view path = request.path;
+  const std::string_view checkpoint =
+      path.size() > kLive.size() ? path.substr(kLive.size() + 1) : "";
+  const std::string live =
+      hub_live_path(live_entries(options_.registry),
+                    live_series(options_.registry), checkpoint);
+  if (!live.empty()) {
+    return redirect(with_query(live, request.query));
+  }
+  const std::string_view message =
+      checkpoint.empty()
+          ? "No live run yet. This page looks again every few seconds."
+          : "No live run of that checkpoint yet. This page looks again "
+            "every few seconds.";
+  return http_response(404, "text/html; charset=utf-8",
+                       notice_page(message, /*refresh=*/true));
 }
 
 // The series' page with its scripts and styles, its record, and the rest
