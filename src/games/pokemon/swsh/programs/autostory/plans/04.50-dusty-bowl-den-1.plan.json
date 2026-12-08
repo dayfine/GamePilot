@@ -31,10 +31,7 @@
         "why": "Ride 1.7 s straight on, past the rock.",
         "args": {
           "legs": [
-            [
-              0,
-              1660
-            ]
+            [0, 1660]
           ],
           "end": "done",
           "style": "free_camera"
@@ -54,22 +51,10 @@
         "why": "Ride down the path and stop beside den 1, which then lies just behind and to the left.",
         "args": {
           "legs": [
-            [
-              0,
-              3300
-            ]
+            [0, 3300]
           ],
           "end": "done",
           "style": "free_camera"
-        }
-      },
-      {
-        "id": "tilt_at_den_1",
-        "kind": "turn_camera",
-        "why": "The user's tilt at den 1, which also lets the bike come to rest.",
-        "args": {
-          "y": 1,
-          "hold_ms": 600
         }
       },
       {

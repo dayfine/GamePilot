@@ -17,38 +17,14 @@
         "why": "South off the trunk, left round the channel's south end, forward over the den, then along the left edge of the tall-grass slope (short left turns between straight legs, so a wild battle's camera reset keeps the heading) up onto the plateau until its brick walls by a dark recess stop the walk. The banner names Bridge Field on the low ground.",
         "args": {
           "legs": [
-            [
-              180,
-              1500
-            ],
-            [
-              270,
-              3000
-            ],
-            [
-              0,
-              4000
-            ],
-            [
-              330,
-              2500
-            ],
-            [
-              0,
-              3000
-            ],
-            [
-              345,
-              3000
-            ],
-            [
-              350,
-              3000
-            ],
-            [
-              0,
-              15000
-            ]
+            [180, 1500],
+            [270, 3000],
+            [0, 4000],
+            [330, 2500],
+            [0, 3000],
+            [345, 3000],
+            [350, 3000],
+            [0, 15000]
           ],
           "end": "wall",
           "earliest_end_ms": 1500,

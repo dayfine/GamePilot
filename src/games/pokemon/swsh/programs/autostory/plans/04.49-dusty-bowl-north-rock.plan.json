@@ -17,18 +17,9 @@
         "why": "Straight on for 3 s across open ground, left for 1.5 s, then straight on over the bowl and up the grassy slope until the big rock stops the walk; a dirt path with bare trees runs past its right side.",
         "args": {
           "legs": [
-            [
-              0,
-              3000
-            ],
-            [
-              270,
-              1500
-            ],
-            [
-              0,
-              30000
-            ]
+            [0, 3000],
+            [270, 1500],
+            [0, 30000]
           ],
           "end": "wall",
           "earliest_end_ms": 15000,

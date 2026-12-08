@@ -17,14 +17,8 @@
         "why": "Right for 2.5 s, which swings the camera off Dusty Bowl, then straight on past a glowing den on the right until the wide low rock stops the walk; a second den and the cliffs show beyond it.",
         "args": {
           "legs": [
-            [
-              90,
-              2500
-            ],
-            [
-              0,
-              15000
-            ]
+            [90, 2500],
+            [0, 15000]
           ],
           "end": "wall",
           "earliest_end_ms": 3000,
