@@ -4,7 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts at the rock in front of den 2, where 04.51 saves. Not yet passing. The bike first goes round the rock on its left, then one standing turn faces Hammerlocke's south-west corner and one straight ride crosses Hammerlocke Hills (wild battles fought through) to the foot of the gate stairs. A turn of about 134 deg stops the bike at the foot of the stairs; about 129 deg passes right of the League staff and under the stairs' arch, 137 deg or more passes left of the gate. The badge check has not started yet: the staff stands just left of the stair foot, and neither A at the stair foot nor a short left step reached him. The user's ride let go of the stick beside the staff, coming in from the left.",
+    "notes": "Starts at the rock in front of den 2, where 04.51 saves. Not yet passing. The badge check starts by itself, with a black fade, when the bike rides in on the League staff from the left of the gate stairs; A below the stone front of the stairs does nothing. The camera follows the bike, so only 0 deg legs ride straight: the route is standing turns and straight rides. A wild battle in the second ride (a wandering Hawlucha often charges there) turns the bike, so the last aim is a camera alignment on the gate's dragon-head lantern instead of a fixed turn. The lantern template has not matched yet: it is small and hazy in the rain, and the turn before it pushes it toward the right edge when no battle came.",
     "retries": 2
   },
   "checkpoint": {
@@ -28,28 +28,89 @@
       {
         "id": "face_gate",
         "kind": "turn_camera",
-        "why": "One standing turn left toward the gate stairs on Hammerlocke's south-west corner.",
+        "why": "One standing turn left toward the short grass in front of Hammerlocke's west wall.",
         "args": {
-          "deg": -134
+          "deg": -120
         }
       },
       {
-        "id": "to_gate",
+        "id": "to_tree",
         "kind": "walk_clearing_battles",
-        "why": "Straight across Hammerlocke Hills until the foot of the gate stairs stops the bike. Wild battles are fought through.",
+        "why": "Straight on toward the lone tree before the wall, in short grass. A straight leg keeps its heading through any wild battle.",
         "args": {
           "legs": [
-            [0, 32000]
+            [0, 2400]
           ],
-          "end": "wall",
+          "end": "done",
+          "style": "free_camera"
+        },
+        "time_limit_s": 900
+      },
+      {
+        "id": "face_dirt",
+        "kind": "turn_camera",
+        "why": "Standing turn left toward the dirt patch, which keeps the ride out of the tall grass on its left.",
+        "args": {
+          "deg": -25
+        }
+      },
+      {
+        "id": "to_dirt",
+        "kind": "walk_clearing_battles",
+        "why": "Straight on onto the dirt patch.",
+        "args": {
+          "legs": [
+            [0, 2000]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        },
+        "time_limit_s": 900
+      },
+      {
+        "id": "face_gate_corner",
+        "kind": "turn_camera",
+        "why": "Standing turn left so the gate's lantern is in view whether or not a wild battle turned the bike in the ride before.",
+        "args": {
+          "deg": -15
+        }
+      },
+      {
+        "id": "face_staff",
+        "kind": "align_camera",
+        "why": "Tap the camera until the gate's dragon-head lantern, on Hammerlocke's south-west corner, sits just right of centre, so the ride comes in on the League staff from the left of the stairs. A wild battle in the ride before turns the bike, so an open-loop turn cannot aim it.",
+        "args": {
+          "template": "hammerlocke-gate-eye.png",
+          "area": {
+            "x": 200,
+            "y": 40,
+            "w": 1700,
+            "h": 360
+          },
+          "target_x": 970,
+          "tolerance_px": 30
+        }
+      },
+      {
+        "id": "to_staff",
+        "kind": "walk_clearing_battles",
+        "why": "Straight on into the League staff, coming from the left of the stairs, whose badge check starts with a black fade.",
+        "args": {
+          "legs": [
+            [0, 12000]
+          ],
+          "end": "fade_black",
           "style": "free_camera"
         },
         "time_limit_s": 900
       },
       {
         "id": "badge_check",
-        "kind": "talk",
-        "why": "A on the League staff at the foot of the stairs, who checks the Gym Badges (\"Ah, a Gym Challenger! Allow me to check your Gym Badges!\"), and the dialog cleared."
+        "kind": "mash_until_overworld",
+        "why": "A through the League staff's badge check (\"Ah, a Gym Challenger! Allow me to check your Gym Badges!\") until control returns.",
+        "args": {
+          "b_after_a": false
+        }
       }
     ]
   }
