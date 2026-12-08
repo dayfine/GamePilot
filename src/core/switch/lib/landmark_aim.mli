@@ -21,4 +21,5 @@ val align :
   Camera_aim.landmark ->
   (unit, error) result
 (** Upload [template_png] (the landmark template's bytes), match it in the
-    landmark's area and tap the camera until it sits at its target. *)
+    landmark's area with its matcher's probe and tap the camera until it sits at
+    its target. *)

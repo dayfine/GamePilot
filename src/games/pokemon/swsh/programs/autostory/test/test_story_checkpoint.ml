@@ -912,9 +912,10 @@ let () =
   check_walk_args (("earliest_end_ms", `Int 201) :: args) "args.earliest_end_ms";
   check_walk_args [ ("legs", leg 0); ("end", `String "fade_black") ] "args.legs";
   check_walk_args [ ("legs", leg 200) ] "args.end";
-  (* align_camera: the plan declares its landmark; a tolerance under half the
-     shortest tap's movement, or a template outside the assets folder, is
-     refused. *)
+  (* align_camera: the plan declares its landmark, matched by colour difference
+     unless it says ncc with a min_score; a tolerance under half the shortest
+     tap's movement, a template outside the assets folder, or a score that does
+     not go with its match is refused. *)
   let landmark ?(template = "clock.png") ?(tolerance = 30) () =
     [
       ("template", `String template);
@@ -933,7 +934,17 @@ let () =
   in
   (match align_camera (landmark ()) with
   | Ok (Swsh_rules.Action.Align_camera { landmark }) ->
-      assert (landmark.target_x = 882 && landmark.max_score = 0.012)
+      assert (
+        landmark.target_x = 882
+        && landmark.matcher = Colour_mse { max_score = 0.012 })
+  | Ok _ -> failwith "expected align_camera"
+  | Error reason -> failwith reason);
+  (match
+     align_camera
+       (("match", `String "ncc") :: ("min_score", `Float 0.5) :: landmark ())
+   with
+  | Ok (Swsh_rules.Action.Align_camera { landmark }) ->
+      assert (landmark.matcher = Grey_ncc { min_score = 0.5 })
   | Ok _ -> failwith "expected align_camera"
   | Error reason -> failwith reason);
   List.iter
@@ -946,6 +957,14 @@ let () =
       landmark ~template:"../clock.png" ();
       landmark ~template:"clock.jpg" ();
       ("extra", `Int 1) :: landmark ();
+      ("match", `String "ncc") :: landmark ();
+      ("match", `String "ncc") :: ("min_score", `Float 1.5) :: landmark ();
+      ("match", `String "ncc")
+      :: ("min_score", `Float 0.5)
+      :: ("max_score", `Float 0.01)
+      :: landmark ();
+      ("min_score", `Float 0.5) :: landmark ();
+      ("match", `String "sad") :: landmark ();
     ];
   (* Obstacle stall recovery: leg 1 stalls on slice 2, confirm_control succeeds,
      Story_checkpoint prepends a 600 ms +60 deg sidestep and resumes the

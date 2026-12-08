@@ -181,50 +181,9 @@ let turn_camera ~where args =
     if deg = 0 then F.error "%sdeg must be nonzero." where
     else Ok (T.Action.Turn_camera { deg })
 
-let landmark_fields =
-  [ "template"; "area"; "target_x"; "tolerance_px"; "max_score" ]
-
-(* The template-match score the station clock showed on its runs was
-   0.001-0.006, frames facing elsewhere 0.02 or more. *)
-let default_max_score = 0.012
-
-let template_name ~where args =
-  let* name = F.string ~where "template" args in
-  if
-    Filename.check_suffix name ".png"
-    && (not (String.contains name '/'))
-    && not (String.contains name '\\')
-  then Ok name
-  else F.error "%stemplate must be a .png file name in the game's assets." where
-
-let area ~where args =
-  match F.find "area" args with
-  | Some (`Assoc box) ->
-      let where = where ^ "area." in
-      let* () = known_fields_only ~where [ "x"; "y"; "w"; "h" ] box in
-      let* x = F.int ~where "x" box in
-      let* y = F.int ~where "y" box in
-      let* w = F.int ~where "w" box in
-      let+ h = F.int ~where "h" box in
-      ({ x; y; w; h } : Camera_aim.box)
-  | _ -> F.error "%sarea must be an object {x, y, w, h}." where
-
-let max_score ~where args =
-  match F.find "max_score" args with
-  | None -> Ok default_max_score
-  | Some (`Float s) when s > 0. -> Ok s
-  | Some _ -> F.error "%smax_score must be a positive number." where
-
 let align_camera ~where args =
-  let* () = known_fields_only ~where landmark_fields args in
-  let* template = template_name ~where args in
-  let* area = area ~where args in
-  let* target_x = F.int ~where "target_x" args in
-  let* tolerance_px = F.int ~where "tolerance_px" args in
-  let* max_score = max_score ~where args in
-  let landmark : Camera_aim.landmark =
-    { template; area; target_x; tolerance_px; max_score }
-  in
+  let* () = known_fields_only ~where Landmark_decode.fields args in
+  let* landmark = Landmark_decode.landmark ~where args in
   match Camera_aim.check_tolerance T.camera_tap_rate landmark with
   | Ok () -> Ok (T.Action.Align_camera { landmark })
   | Error detail -> F.error "%s%s" where detail
