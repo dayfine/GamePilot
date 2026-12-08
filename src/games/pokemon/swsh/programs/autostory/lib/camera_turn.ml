@@ -1,7 +1,7 @@
 let settle_ms = 300
 
-let press ~x ~y ~hold_ms =
-  match Wire.stick x y with
+let press ~x ~hold_ms =
+  match Wire.stick x 0. with
   | Error detail -> Error (Engine_run.Failure.cause "turn_camera" detail)
   | Ok right_stick ->
       Ok (Wire.press ~right_stick ~hold_ms ~cooldown_ms:settle_ms [])
@@ -18,7 +18,7 @@ let stick_x_toward deg = if deg > 0. then 1. else -1.
 
 let turn ~deg =
   let deg = float_of_int deg in
-  press ~x:(stick_x_toward deg) ~y:0. ~hold_ms:(hold_ms_of_deg deg)
+  press ~x:(stick_x_toward deg) ~hold_ms:(hold_ms_of_deg deg)
 
 let signed_deg heading_deg =
   Float.rem (heading_deg +. half_turn_deg +. full_turn_deg) full_turn_deg

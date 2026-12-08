@@ -44,42 +44,21 @@ let duration ~where args name =
   let ms = Option.value ~default:0 value in
   if ms < 0 then F.error "%s%s must be nonnegative." where name else Ok ms
 
-(* A leg may add the right stick held with it: [angle, ms, x] or
-   [angle, ms, x, y]. *)
-let stick_axis ~where i name = function
-  | `Int v when abs v <= 1 -> Ok (float_of_int v)
-  | `Float v when Float.abs v <= 1. -> Ok v
-  | _ -> F.error "%slegs[%d]'s camera %s is not a number in -1..1." where i name
+(* A leg is [angle, ms]: the right stick is never held with it, so a free
+   camera turns only between legs, with turn_camera. *)
+let leg ~where i = function
+  | `List (_ :: _ :: _ :: _ as numbers) ->
+      F.error
+        "%slegs[%d] has %d numbers: a leg is [angle, ms]; turn the camera \
+         between legs with turn_camera."
+        where i (List.length numbers)
+  | row -> Stick_leg_decode.leg ~where i row
 
-let camera_stick ~where i = function
-  | [ x ] -> Result.map (fun x -> (x, 0.)) (stick_axis ~where i "x" x)
-  | [ x; y ] ->
-      let* x = stick_axis ~where i "x" x in
-      let+ y = stick_axis ~where i "y" y in
-      (x, y)
-  | _ -> F.error "%slegs[%d] has more than four numbers." where i
-
-let camera_leg ~where i = function
-  | `List (angle :: ms :: (_ :: _ as camera)) ->
-      let* leg = Stick_leg_decode.leg ~where i (`List [ angle; ms ]) in
-      Result.map (fun stick -> (leg, stick)) (camera_stick ~where i camera)
-  | row ->
-      Result.map
-        (fun leg -> (leg, (0., 0.)))
-        (Stick_leg_decode.leg ~where i row)
-
-let camera_legs ~where args =
+let walk_legs ~where args =
   let* legs = F.field ~where "legs" args in
   match legs with
-  | `List rows -> F.mapi_list (camera_leg ~where) rows
+  | `List rows -> F.mapi_list (leg ~where) rows
   | _ -> F.error "%slegs is not a list of legs." where
-
-let camera ~where ~style legs =
-  let sticks = List.map snd legs in
-  if List.for_all (fun stick -> stick = (0., 0.)) sticks then Ok []
-  else if style = T.Steer then
-    F.error "%sa leg's camera needs style free_camera." where
-  else Ok sticks
 
 let bounded_legs ~where legs ~earliest_end_ms =
   match List.rev legs with
@@ -129,12 +108,10 @@ let walk_args ~where args =
   let* wait_before_ms = duration ~where args "wait_before_ms" in
   let* earliest_end_ms = duration ~where args "earliest_end_ms" in
   let* area = area ~where args ~stop_on_area in
-  let* camera_legs = camera_legs ~where args in
-  let* legs = bounded_legs ~where (List.map fst camera_legs) ~earliest_end_ms in
-  let+ camera = camera ~where ~style camera_legs in
+  let* legs = walk_legs ~where args in
+  let+ legs = bounded_legs ~where legs ~earliest_end_ms in
   ({
      legs;
-     camera;
      style;
      endpoint;
      stop_on_wall;
@@ -193,24 +170,16 @@ let toggle_bike ~where args =
   let+ () = known_fields_only ~where [] args in
   T.Action.Toggle_bike
 
-let tilt_y ~where args =
-  match F.find "y" args with
-  | Some (`Float y) when y <> 0. && Float.abs y <= 1. -> Ok y
-  | Some (`Int y) when abs y = 1 -> Ok (float_of_int y)
-  | _ -> F.error "%sgive deg to turn, or y in -1..1 (not 0) to tilt." where
-
+(* A camera turn is only ever a yaw: a free camera's legs walk relative to
+   it, and its pitch only changes the view. *)
 let turn_camera ~where args =
-  let* () = known_fields_only ~where [ "deg"; "y"; "hold_ms" ] args in
-  if F.has "deg" args then
-    let* deg = F.int ~where "deg" args in
-    if deg = 0 || F.has "y" args || F.has "hold_ms" args then
-      F.error "%sdeg must be nonzero, without y or hold_ms." where
-    else Ok (T.Action.Turn_camera { deg })
+  if F.has "y" args || F.has "hold_ms" args then
+    F.error "%sturn_camera takes only deg: the camera no longer tilts." where
   else
-    let* y = tilt_y ~where args in
-    let* hold_ms = F.int ~where "hold_ms" args in
-    if hold_ms <= 0 then F.error "%shold_ms must be positive." where
-    else Ok (T.Action.Tilt_camera { y; hold_ms })
+    let* () = known_fields_only ~where [ "deg" ] args in
+    let* deg = F.int ~where "deg" args in
+    if deg = 0 then F.error "%sdeg must be nonzero." where
+    else Ok (T.Action.Turn_camera { deg })
 
 let landmark_fields =
   [ "template"; "area"; "target_x"; "tolerance_px"; "max_score" ]

@@ -4,7 +4,6 @@ type walk_style = Steer | Free_camera
 
 type walk = {
   legs : Engine_rules.Stick_leg.t list;
-  camera : (float * float) list;
   style : walk_style;
   endpoint : Engine_rules.Stick_endpoint.t option;
   stop_on_wall : bool;
@@ -55,7 +54,6 @@ module Action = struct
     | Open_menu
     | Toggle_bike
     | Turn_camera of { deg : int }
-    | Tilt_camera of { y : float; hold_ms : int }
     | Align_camera of { landmark : Camera_aim.landmark }
     | Herd_wooloo of herd
 
@@ -63,24 +61,9 @@ module Action = struct
     | Steer -> "walk"
     | Free_camera -> "free-camera-walk"
 
-  (* A leg held with the camera turning is written [[angle, ms, x]], or
-     [[angle, ms, x, y]] when the camera also tilts. *)
-  let leg_to_string (leg : Engine_rules.Stick_leg.t) = function
-    | 0., 0. -> Engine_rules.Stick_leg.to_string leg
-    | x, 0. -> Printf.sprintf "[%g, %d, %g]" leg.angle_deg leg.walk_ms x
-    | x, y -> Printf.sprintf "[%g, %d, %g, %g]" leg.angle_deg leg.walk_ms x y
-
-  let rec legs_to_string legs camera =
-    match (legs, camera) with
-    | [], _ -> []
-    | leg :: legs, [] -> leg_to_string leg (0., 0.) :: legs_to_string legs []
-    | leg :: legs, stick :: rest ->
-        leg_to_string leg stick :: legs_to_string legs rest
-
   let walk_to_string
       {
         legs;
-        camera;
         style;
         endpoint;
         stop_on_wall;
@@ -98,7 +81,7 @@ module Action = struct
       | None, false, false -> [ "until done" ]
     in
     String.concat " "
-      ((walk_prefix style :: legs_to_string legs camera)
+      ((walk_prefix style :: List.map Engine_rules.Stick_leg.to_string legs)
       @ (if wait_before_ms > 0 then
            [ Printf.sprintf "after %d ms" wait_before_ms ]
          else [])
@@ -127,8 +110,6 @@ module Action = struct
     | Open_menu -> "open menu"
     | Toggle_bike -> "press + (Rotom Bike on or off)"
     | Turn_camera { deg } -> Printf.sprintf "turn camera %+d deg" deg
-    | Tilt_camera { y; hold_ms } ->
-        Printf.sprintf "tilt camera y %g for %d ms" y hold_ms
     | Align_camera { landmark } ->
         Printf.sprintf "aim camera at %s (x %d, within %d px)" landmark.template
           landmark.target_x landmark.tolerance_px

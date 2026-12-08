@@ -125,7 +125,6 @@ let test_stall_stops_early _ =
           { Leg.angle_deg = 90.0; walk_ms = 2000 };
           { Leg.angle_deg = 0.0; walk_ms = 1000 };
         ];
-      camera = [];
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
@@ -166,7 +165,6 @@ let test_stall_persists_across_last_leg_slices _ =
   let walk : Rules.walk =
     {
       legs = [ { Leg.angle_deg = 0.0; walk_ms = 1000 } ];
-      camera = [];
       style = Steer;
       endpoint = Some Fade_black;
       stop_on_wall = false;
@@ -194,7 +192,6 @@ let test_last_leg_is_one_hold _ =
   let walk : Rules.walk =
     {
       legs = [ { Leg.angle_deg = 0.0; walk_ms = 1000 } ];
-      camera = [];
       style = Steer;
       endpoint = Some Fade_black;
       stop_on_wall = false;
@@ -225,7 +222,6 @@ let test_fade_does_not_trigger_false_stall _ =
   let walk : Rules.walk =
     {
       legs = [ { Leg.angle_deg = 0.0; walk_ms = 250 } ];
-      camera = [];
       style = Steer;
       endpoint = Some Fade_black;
       stop_on_wall = false;
@@ -252,7 +248,6 @@ let test_free_walking_completes_normally _ =
   let walk : Rules.walk =
     {
       legs = [ { Leg.angle_deg = 90.0; walk_ms = 750 } ];
-      camera = [];
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
@@ -282,7 +277,6 @@ let test_wall_slide_logs_on_steer_not_free_camera _ =
   let steer_walk : Rules.walk =
     {
       legs = [ { Leg.angle_deg = 0.0; walk_ms = 800 } ];
-      camera = [];
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
@@ -376,7 +370,6 @@ let test_stop_on_stall_advances_to_next_leg _ =
           { Leg.angle_deg = 90.0; walk_ms = 2000 };
           { Leg.angle_deg = 0.0; walk_ms = 400 };
         ];
-      camera = [];
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
@@ -474,7 +467,6 @@ let test_wall_slide_does_not_log_inside_stop _ =
   let walk : Rules.walk =
     {
       legs = [ { Leg.angle_deg = 0.0; walk_ms = 800 } ];
-      camera = [];
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
@@ -515,7 +507,6 @@ let test_run_step_deducts_elapsed_and_drops_completed _ =
           { Leg.angle_deg = 90.0; walk_ms = 500 };
           { Leg.angle_deg = 0.0; walk_ms = 2000 };
         ];
-      camera = [];
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
@@ -551,7 +542,6 @@ let test_run_step_records_slide_heading_before_stall _ =
   let walk : Rules.walk =
     {
       legs = [ { Leg.angle_deg = 0.0; walk_ms = 3000 } ];
-      camera = [];
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
@@ -594,7 +584,6 @@ let test_run_step_excludes_battle_intro_spin_and_stall _ =
   let walk : Rules.walk =
     {
       legs = [ { Leg.angle_deg = 90.0; walk_ms = 5500 } ];
-      camera = [];
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
@@ -621,7 +610,6 @@ let lobby_walk ~stall_check : Rules.walk =
         { Leg.angle_deg = 0.0; walk_ms = 1000 };
         { Leg.angle_deg = 90.0; walk_ms = 1000 };
       ];
-    camera = [];
     style = Steer;
     endpoint = Some Dialog;
     stop_on_wall = false;
@@ -676,7 +664,6 @@ let test_stall_check_off_still_stops_on_screens _ =
 let area_walk area : Rules.walk =
   {
     legs = [ { Leg.angle_deg = 0.0; walk_ms = 500 } ];
-    camera = [];
     style = Free_camera;
     endpoint = None;
     stop_on_wall = false;
@@ -813,46 +800,6 @@ let test_resume_after_banner_drops_area _ =
       assert_that remaining.area (equal_to None)
   | Interrupted _ | Done -> assert_failure "expected a stall"
 
-(* Camera legs: each leg's press carries its camera on the right stick, and
-   a walk stopped by a stall keeps the camera turns of the legs it has left. *)
-let camera_walk : Rules.walk =
-  {
-    (area_walk None) with
-    legs =
-      [
-        { Leg.angle_deg = 0.0; walk_ms = 1000 };
-        { Leg.angle_deg = 45.0; walk_ms = 1000 };
-        { Leg.angle_deg = 0.0; walk_ms = 1000 };
-      ];
-    camera = [ (0., 0.); (-1., 0.); (0.5, -0.5) ];
-  }
-
-let right_stick = function
-  | Wire.Press { right_stick = Some stick; _ } -> Some (stick :> float * float)
-  | Wire.Press { right_stick = None; _ } | Wire.Wait _ -> None
-
-let test_camera_legs_hold_right_stick _ =
-  let steps, _, _, _ = fake_game_steps ~race_batches:[] () in
-  let sent = ref [] in
-  let race cmd ~stop ~until_screen =
-    sent := right_stick cmd :: !sent;
-    steps.race cmd ~stop ~until_screen
-  in
-  assert_that (Walk.run { steps with race } camera_walk) is_ok;
-  assert_that (List.rev !sent)
-    (equal_to [ None; Some (-1., 0.); Some (0.5, -0.5) ])
-
-let test_stall_keeps_remaining_camera _ =
-  let stalled =
-    make_frames ~start_ms:0.0 ~step_ms:50.0 20 (fun _ -> stalled_flow ())
-  in
-  let steps, _, _, _ = fake_game_steps ~race_batches:[ []; stalled ] () in
-  match Walk.run_step steps camera_walk with
-  | Interrupted { remaining; stalled = true; _ } ->
-      assert_that remaining.camera (equal_to [ (-1., 0.); (0.5, -0.5) ]);
-      assert_that (List.length remaining.legs) (int 2)
-  | Interrupted _ | Done -> assert_failure "expected a stall"
-
 let suite =
   "Swsh_actions.Screen_walk"
   >::: [
@@ -868,10 +815,6 @@ let suite =
          "area end with no legs left fails" >:: test_area_end_out_of_legs;
          "resume after banner drops area"
          >:: test_resume_after_banner_drops_area;
-         "camera legs hold the right stick"
-         >:: test_camera_legs_hold_right_stick;
-         "a stall keeps the remaining camera turns"
-         >:: test_stall_keeps_remaining_camera;
          "stall persists across last-leg slices"
          >:: test_stall_persists_across_last_leg_slices;
          "last leg is one hold" >:: test_last_leg_is_one_hold;
