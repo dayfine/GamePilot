@@ -142,12 +142,20 @@ let move_slots ~where args =
 let trainer_battle ~where args =
   let* () =
     known_fields_only ~where
-      [ "heal_max_uses"; "terastallize"; "confirm_intro"; "double"; "moves" ]
+      [
+        "heal_max_uses";
+        "terastallize";
+        "confirm_intro";
+        "end_on_dialog";
+        "double";
+        "moves";
+      ]
       args
   in
   let* heal_max_uses = int_or ~where ~default:0 "heal_max_uses" args in
   let* terastallize = F.bool_or ~where ~default:false "terastallize" args in
   let* confirm_intro = F.bool_or ~where ~default:false "confirm_intro" args in
+  let* end_on_dialog = F.bool_or ~where ~default:false "end_on_dialog" args in
   let* double = F.bool_or ~where ~default:false "double" args in
   let* moves = move_slots ~where args in
   if heal_max_uses < 0 then
@@ -155,7 +163,14 @@ let trainer_battle ~where args =
   else
     Ok
       (T.Action.Trainer_battle
-         { heal_max_uses; terastallize; confirm_intro; double; moves })
+         {
+           heal_max_uses;
+           terastallize;
+           confirm_intro;
+           end_on_dialog;
+           double;
+           moves;
+         })
 
 let titan_end ~where args =
   let* name = F.string_opt ~where "end" args in

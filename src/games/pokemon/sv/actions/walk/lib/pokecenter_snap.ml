@@ -9,7 +9,7 @@ type game_steps = {
 type offset = { east : float; north : float }
 type limits = { reach_px : float; on_icon_px : float; moves : int }
 
-let limits = { reach_px = 80.; on_icon_px = 5.; moves = 5 }
+let limits = { reach_px = 120.; on_icon_px = 5.; moves = 5 }
 
 (* The map moves under a cursor fixed at the frame's centre; a map px at
    default zoom is 3 px of the 1080p frame (the fly places' 640-wide frame). *)

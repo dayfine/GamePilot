@@ -91,6 +91,7 @@ module Action = struct
         heal_max_uses : int;
         terastallize : bool;
         confirm_intro : bool;
+        end_on_dialog : bool;
         double : bool;
         moves : int list;
       }
