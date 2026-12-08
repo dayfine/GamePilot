@@ -7,18 +7,15 @@ let ( let* ) = Result.bind
 let usage =
   "  gamepilot doctor [--console ID] [--daemon PATH] [--config FILE]\n"
 
-type doctor_flags = {
-  console : string option;
-  daemon : string option;
-  config : string option;
-}
+type doctor_flags = { cli : Console_cli.t; config : string option }
 
 let rec parse_doctor f = function
   | [] -> Ok f
-  | "--console" :: id :: rest -> parse_doctor { f with console = Some id } rest
-  | "--daemon" :: p :: rest -> parse_doctor { f with daemon = Some p } rest
   | "--config" :: p :: rest -> parse_doctor { f with config = Some p } rest
-  | a :: _ -> Error ("doctor: unknown argument " ^ a)
+  | args -> (
+      match Console_cli.step ~console:true ~daemon:true f.cli args with
+      | Some (cli, rest) -> parse_doctor { f with cli } rest
+      | None -> Console_cli.unknown_arg ~cmd:"doctor" args)
 
 let check_line ~ok label detail =
   Printf.printf "[%s] %-16s %s\n" (if ok then "PASS" else "FAIL") label detail;
@@ -56,10 +53,10 @@ let selected_consoles consoles = function
       | None -> Error ("unknown console " ^ id))
 
 let main args =
-  let* f = parse_doctor { console = None; daemon = None; config = None } args in
+  let* f = parse_doctor { cli = Console_cli.empty; config = None } args in
   let path = Option.value f.config ~default:(Console_config.default_path ()) in
   let* consoles = Console_config.load ~path () in
-  let* targets = selected_consoles consoles f.console in
+  let* targets = selected_consoles consoles f.cli.console in
   let sample_plan =
     "src/games/pokemon/frlg/programs/supplies/plans/su-01.plan.json"
   in
@@ -71,9 +68,7 @@ let main args =
           "plans/assets not found (set GAMEPILOT_DATA or run from release \
            folder)"
   in
-  let daemon =
-    Option.value f.daemon ~default:(Repo_io.Repo_files.default_daemon ())
-  in
+  let daemon = Console_cli.daemon_or_default f.cli in
   let daemon_ok =
     if Sys.file_exists daemon then check_line ~ok:true "daemon" daemon
     else

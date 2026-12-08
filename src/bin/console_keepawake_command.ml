@@ -11,23 +11,19 @@ let usage =
   \  (KEY: a button, or RStickNudge; on with neither uses the last toggle's, \
    else RStickNudge after 180 s)\n"
 
-type flags = {
-  console : string option;
-  seconds : int option;
-  key : string option;
-  owner : string option;
-}
+type flags = { cli : Console_cli.t; seconds : int option; key : string option }
 
 let rec parse f = function
   | [] -> Ok f
-  | "--console" :: v :: rest -> parse { f with console = Some v } rest
   | "--seconds" :: v :: rest -> (
       match int_of_string_opt v with
       | Some s -> parse { f with seconds = Some s } rest
       | None -> Error ("keepawake: bad --seconds " ^ v))
   | "--key" :: v :: rest -> parse { f with key = Some v } rest
-  | "--owner" :: v :: rest -> parse { f with owner = Some v } rest
-  | a :: _ -> Error ("keepawake: unknown argument " ^ a)
+  | args -> (
+      match Console_cli.step ~console:true ~owner:true f.cli args with
+      | Some (cli, rest) -> parse { f with cli } rest
+      | None -> Console_cli.unknown_arg ~cmd:"keepawake" args)
 
 let on_of_word = function
   | "on" -> Ok true
@@ -36,14 +32,10 @@ let on_of_word = function
 
 let toggle on f =
   let ( let* ) = Result.bind in
-  let* id =
-    Option.to_result ~none:"keepawake: --console ID is required" f.console
-  in
-  let* key = Console_claim.Claim.key_of_console id in
-  let owner = Console_claim.Owner.current ?flag:f.owner () in
+  let* key, owner = Console_cli.require_console_owner ~cmd:"keepawake" f.cli in
   let* setting, told =
     Live_run.Keepawake_control.toggle
-      ~root:(Console_claim.Claim.default_root ())
+      ~root:(Console_cli.claim_root ())
       key ~owner ~on ?seconds:f.seconds ?key:f.key ()
   in
   Printf.printf "console %s keep-awake %s until the next run; %s\n" key
@@ -51,7 +43,7 @@ let toggle on f =
     (Live_run.Keepawake_control.describe_told told);
   Ok 0
 
-let no_flags = { console = None; seconds = None; key = None; owner = None }
+let no_flags = { cli = Console_cli.empty; seconds = None; key = None }
 
 let main = function
   | [] -> Error ("keepawake: on or off\n" ^ usage)

@@ -8,12 +8,11 @@
    --replay checks a video's first frame. Exit 1 when a check fails. *)
 
 type flags = {
-  daemon : string;
+  cli : Console_cli.t;
   serial : string option;
   frames : Daemon_process.frames option;
   program : string option;  (** a registry id: its viewport *)
   viewport : string option;  (** the daemon's --viewport (nso-gba, native) *)
-  runs_dir : string;
 }
 
 let usage =
@@ -22,7 +21,6 @@ let usage =
 
 let rec parse f = function
   | [] -> Ok f
-  | "--daemon" :: v :: rest -> parse { f with daemon = v } rest
   | "--serial" :: v :: rest -> parse { f with serial = Some v } rest
   | "--capture" :: v :: rest ->
       parse { f with frames = Some (Daemon_process.Capture v) } rest
@@ -30,8 +28,10 @@ let rec parse f = function
       parse { f with frames = Some (Daemon_process.Replay v) } rest
   | "--program" :: v :: rest -> parse { f with program = Some v } rest
   | "--viewport" :: v :: rest -> parse { f with viewport = Some v } rest
-  | "--runs-dir" :: v :: rest -> parse { f with runs_dir = v } rest
-  | a :: _ -> Error ("unknown argument " ^ a)
+  | args -> (
+      match Console_cli.step ~daemon:true ~runs_dir:true f.cli args with
+      | Some (cli, rest) -> parse { f with cli } rest
+      | None -> Console_cli.unknown_arg args)
 
 (* One check: the daemon run to its end, its output appended to [out];
    whether it exited 0. *)
@@ -56,9 +56,9 @@ let check ~daemon ~out args =
    own, its output in the run folder. It fails on the capture card's
    no-signal colour bars (Switch.No_signal), which the capture check's
    brightness test alone would pass. *)
-let resume f target ~dir =
+let resume ~daemon target ~dir =
   print_endline "[Bring-up] resume the game if HOME is on screen";
-  Console_park_command.with_daemon ~daemon:f.daemon ~target ~log_dir:dir `Resume
+  Console_park_command.with_daemon ~daemon ~target ~log_dir:dir `Resume
 
 let ending ~board ~resumed ~capture : Run_record.ending =
   match (board, resumed, capture) with
@@ -92,30 +92,33 @@ let viewport f =
 
 (* The board, the resume and the capture, in the run's folder. *)
 let checks f frames target ~viewport (run : Run_record.run) =
+  let daemon = Console_cli.daemon_or_default f.cli in
+  let runs_dir = Console_cli.runs_dir_or_default f.cli in
   let out = Run_record.path run.record "daemon.out" in
   print_endline ("[Bring-up] " ^ run.record.dir);
   let serial =
     Option.fold ~none:[] ~some:(fun s -> [ "--serial"; s ]) f.serial
   in
-  let board = check ~daemon:f.daemon ~out (serial @ [ "--board-check" ]) in
+  let board = check ~daemon ~out (serial @ [ "--board-check" ]) in
   let resumed =
-    if board then resume f target ~dir:run.record.dir
+    if board then resume ~daemon target ~dir:run.record.dir
     else Error "not tried (the board check failed)"
   in
   let capture =
     Result.is_ok resumed
-    && check ~daemon:f.daemon ~out
+    && check ~daemon ~out
          (Daemon_process.frames_args frames
          @ Option.fold ~none:[] ~some:(fun v -> [ "--viewport"; v ]) viewport
          @ [ "--capture-check"; Run_record.path run.record "frame.png" ])
   in
   let e = ending ~board ~resumed ~capture in
-  keep_frame run ~runs_dir:f.runs_dir ~passed:(e.result = "pass");
+  keep_frame run ~runs_dir ~passed:(e.result = "pass");
   print_endline ("[Bring-up] " ^ summary e);
-  Run_record.finish ~runs_dir:f.runs_dir run ~summary:(summary e) e;
+  Run_record.finish ~runs_dir run ~summary:(summary e) e;
   if e.result = "pass" then 0 else 1
 
 let run f frames ~viewport target =
+  let runs_dir = Console_cli.runs_dir_or_default f.cli in
   let info : Run_record.info =
     {
       kind = Bring_up;
@@ -128,18 +131,16 @@ let run f frames ~viewport target =
   in
   Result.map
     (checks f frames target ~viewport)
-    (Run_record.start ~runs_dir:f.runs_dir info ~checkpoint:"switch"
-       ~mode:"bring-up")
+    (Run_record.start ~runs_dir info ~checkpoint:"switch" ~mode:"bring-up")
 
 let main args =
   let defaults =
     {
-      daemon = Repo_io.Repo_files.default_daemon ();
+      cli = Console_cli.empty;
       serial = None;
       frames = None;
       program = None;
       viewport = None;
-      runs_dir = Run_record.default_runs_dir ();
     }
   in
   let ( let* ) = Result.bind in
