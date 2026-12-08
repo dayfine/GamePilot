@@ -17,8 +17,8 @@ val line : Frlg_text.Text_lines.t
 val shows : Effects.measurements -> bool
 (** The line reads as {!text}, with {!probes} subscribed. *)
 
-val probes : unit -> Wire.probe_spec list
-(** The line's template for {!text}. *)
+val probes : unit -> (Wire.probe_spec list, string) result
+(** The line's template for {!text}, or [Error] if it cannot be drawn. *)
 
 val read : unit -> bool
 (** {!shows} on the first frame within a second that carries the line's probe,

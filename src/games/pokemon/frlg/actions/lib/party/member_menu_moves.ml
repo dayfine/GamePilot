@@ -33,9 +33,9 @@ let read_name k =
       (Frlg_text.Member_menu_lines.row k)
       (List.map snd names)
   with
-  | Read { text; _ } ->
+  | Ok (Read { text; _ }) ->
       Option.map fst (List.find_opt (fun (_, n) -> n = text) names)
-  | No_match _ -> None
+  | Ok (No_match _) | Error _ -> None
 
 let read () =
   Option.map

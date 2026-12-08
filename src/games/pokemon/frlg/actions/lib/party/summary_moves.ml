@@ -13,9 +13,9 @@ let read_row i =
       (Text.Text_lines.summary_move i)
       (List.map snd moves)
   with
-  | Read { text; _ } ->
+  | Ok (Read { text; _ }) ->
       Option.map fst (List.find_opt (fun (_, name) -> name = text) moves)
-  | No_match _ -> None
+  | Ok (No_match _) | Error _ -> None
 
 let read_offered () = read_row offered_row
 let summary_timeout_ms = 5000

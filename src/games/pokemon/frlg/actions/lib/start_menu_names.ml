@@ -9,8 +9,8 @@ let read_row i =
       (Text.Text_lines.start_menu_row i)
       names
   with
-  | Read { text; _ } -> Some text
-  | No_match _ -> None
+  | Ok (Read { text; _ }) -> Some text
+  | Ok (No_match _) | Error _ -> None
 
 let read_rows () = List.init rows read_row
 

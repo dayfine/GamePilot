@@ -55,12 +55,12 @@ let look () = look_until (Effects.now () +. float look_timeout_ms) None
 let entry_on ~row ~name : Pokedex_entry.entry option =
   let line = Text.Text_lines.pokedex_list_name row in
   match Text.Line_reading.read (Text_data.glyphs ()) line [ name; "-----" ] with
-  | Read { text = "-----"; _ } -> Some Not_seen
-  | Read _ -> (
+  | Ok (Read { text = "-----"; _ }) -> Some Not_seen
+  | Ok (Read _) -> (
       match Effects.read () with
       | Some m when Pokedex_list.caught m row -> Some Caught
       | _ -> Some Seen)
-  | No_match _ -> None
+  | Ok (No_match _) | Error _ -> None
 
 let close_list ~log () =
   M.press Wire.B;

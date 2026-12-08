@@ -137,8 +137,8 @@ let read_nature glyphs =
     Line_reading.read ~max_score:nature_max_score glyphs nature_line
       nature_candidates
   with
-  | Line_reading.Read { text; _ } -> nature_index_of_candidate text
-  | Line_reading.No_match _ -> None
+  | Ok (Line_reading.Read { text; _ }) -> nature_index_of_candidate text
+  | Ok (Line_reading.No_match _) | Error _ -> None
 
 let read_gender () =
   let ready m = Option.is_some (gender_of_measurements m) in
@@ -157,7 +157,8 @@ let read_hp glyphs =
         Line_reading.read ~max_score:hp_max_score glyphs (hp_digit k)
           hp_candidates
       with
-      | Line_reading.Read { text; _ } when text <> "/" -> text :: from (k + 1)
+      | Ok (Line_reading.Read { text; _ }) when text <> "/" ->
+          text :: from (k + 1)
       | _ -> []
   in
   match List.rev (from 0) with

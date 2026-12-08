@@ -17,9 +17,8 @@ let frame image =
   | Some probes -> probes
   | None -> failwith ("no fixture " ^ image)
 
-(* [f], its reads answered by [probes] and its subscriptions granted. *)
-let on probes f =
-  let m : Effects.measurements = { seq = 1; t_ms = 0.; probes } in
+(* [f], its reads answered by [frame] and its subscriptions granted. *)
+let on_opt (frame : Effects.measurements option) f =
   Effect.Deep.match_with f ()
     {
       retc = Fun.id;
@@ -30,7 +29,7 @@ let on probes f =
           | Effects.Read ->
               Some
                 (fun (k : (a, _) Effect.Deep.continuation) ->
-                  Effect.Deep.continue k (Some m))
+                  Effect.Deep.continue k frame)
           | Effects.Subscribe ps ->
               Some
                 (fun (k : (a, _) Effect.Deep.continuation) ->
@@ -42,6 +41,10 @@ let on probes f =
                   Effect.Deep.continue k ids)
           | _ -> None);
     }
+
+let on probes f =
+  let m : Effects.measurements = { seq = 1; t_ms = 0.; probes } in
+  on_opt (Some m) f
 
 let whole_frame : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 
@@ -80,4 +83,12 @@ let () =
            reads "dialog" arrow "text_box" "yes";
            reads "dialog" arrow "advance_arrow" "yes";
            reads "dialog" corridor "text_box" "no";
+           ( "no frame from the daemon reports a frame field" >:: fun _ ->
+             let got =
+               on_opt None (fun () ->
+                   (reader "dialog").read ~picture:whole_frame)
+             in
+             assert_that
+               (List.assoc_opt "frame" got)
+               (is_some_and (text "none from the daemon")) );
          ])

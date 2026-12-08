@@ -7,8 +7,8 @@ let read_cells ?max_score ?ink glyphs cell ~max_cells =
     if k >= max_cells then []
     else
       match Line_reading.read ?max_score ?ink glyphs (cell k) digits with
-      | Read { text; _ } -> text :: from (k + 1)
-      | No_match _ -> []
+      | Ok (Read { text; _ }) -> text :: from (k + 1)
+      | Ok (No_match _) | Error _ -> []
   in
   from 0
 

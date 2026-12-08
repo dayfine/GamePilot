@@ -73,9 +73,12 @@ let read_page_species () =
   let awaited () =
     Effects.await ~timeout_ms:any_species_ms (fun m -> Option.is_some (shown m))
   in
-  match Effects.with_probes (opening_probes candidates) awaited with
-  | Holds m -> Option.bind (shown m) (fun text -> List.assoc_opt text lines)
-  | Timeout -> None
+  match opening_probes candidates with
+  | Error _ -> None
+  | Ok probes -> (
+      match Effects.with_probes probes awaited with
+      | Holds m -> Option.bind (shown m) (fun text -> List.assoc_opt text lines)
+      | Timeout -> None)
 
 (* The opening's page, waiting for its button, read with every species a
    candidate: a foe that is not one of the plan's (Route 3's Spearow and Pidgey)
@@ -96,16 +99,19 @@ let read_foe_species () =
   | Holds _ -> read_page_species ()
   | Timeout -> None
 
+let watch_opening candidates =
+  match opening_probes candidates with
+  | Error _ -> None
+  | Ok probes ->
+      Effects.with_probes probes (fun () ->
+          await_opening (reads_opening candidates))
+
 (* The opening message's line once it reads, its page waits (the arrow) or the
    action menu shows: whichever comes first. A page that waits without the
    plan's species on it is read again for any species. *)
 let read_opening species =
   let lines = opening_lines species in
-  let candidates = List.map fst lines in
-  match
-    Effects.with_probes (opening_probes candidates) (fun () ->
-        await_opening (reads_opening candidates))
-  with
+  match watch_opening (List.map fst lines) with
   | Some text -> List.assoc_opt text lines
   | None -> read_any_species ()
 

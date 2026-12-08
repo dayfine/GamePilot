@@ -36,8 +36,8 @@ let words () =
 
 let read_cell line candidates =
   match Text.Line_reading.read (Text_data.glyphs ()) line candidates with
-  | Read { text; _ } -> Some text
-  | No_match _ -> None
+  | Ok (Read { text; _ }) -> Some text
+  | Ok (No_match _) | Error _ -> None
 
 let no_cursor what = M.fail "easy_chat_no_cursor" ("no cursor on the " ^ what)
 
