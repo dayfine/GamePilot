@@ -54,14 +54,15 @@ let prepend_sidestep ~attempt ~slide_heading_deg (walk : Swsh_rules.walk) =
 
 (* An unexpected dialog (such as a Wild Area item note) is cleared like a
    battle; a battle still ends a walk whose endpoint is its white fade, since
-   that walk is Done before this is asked. *)
+   that walk is Done before this is asked. A screen event before the last leg
+   is a battle's opening fade or such a note, whatever the walk ends on. *)
 let is_battle_interrupt (walk : Swsh_rules.walk) (cause : Failure.cause) =
   let wrong_end suffix =
     cause.code = "walk_wrong_end" && String.ends_with ~suffix cause.detail
   in
   cause.code = "battle_on_screen"
   || cause.code = "menu_not_open"
-  || (walk.endpoint = None && cause.code = "walk_early_end")
+  || cause.code = "walk_early_end"
   || wrong_end "fade_white"
   || (walk.endpoint <> Some Dialog && wrong_end "dialog")
 

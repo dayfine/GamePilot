@@ -336,6 +336,79 @@ let test_walk_clearing_battles_dialog_on_the_way () =
   | Error f -> failwith (Story.failure_to_string f));
   assert (!mashed = 1)
 
+(* A wild battle's fade before the last leg of a walk that ends on a black
+   fade is cleared like a battle, and the walk goes on to its own fade. *)
+let test_walk_clearing_battles_early_fade () =
+  let leg = { Engine_rules.Stick_leg.angle_deg = 0.; walk_ms = 500 } in
+  let gate_walk : Swsh_rules.walk =
+    {
+      legs = [ leg; leg ];
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+      area = None;
+      endpoint = Some Fade_black;
+      stop_on_wall = false;
+      stop_on_area = false;
+      stall_check = true;
+      camera_x = [];
+      style = Free_camera;
+    }
+  in
+  let walk_event : Plan.event =
+    {
+      id = "to_gate";
+      kind = Plan.Game (Walk_clearing_battles gate_walk);
+      way = None;
+      why = "Ride to the gate.";
+      skip_if = [];
+      declared_after = None;
+      once_per_save = false;
+      time_limit_s = None;
+    }
+  in
+  let walk_plan : Swsh_engine.Plan.t =
+    {
+      plan with
+      checkpoint =
+        { plan.checkpoint with start = None; events = [ walk_event ] };
+      postconditions = None;
+    }
+  in
+  let mashed = ref 0 in
+  let read_screen () =
+    { Walk.at_ms = 0.; observation = Walk.Endpoint Fade_black }
+  in
+  let story_steps : Story.game_steps =
+    {
+      walk =
+        {
+          submit = ignore;
+          race = (fun _ ~stop:_ ~until_screen:_ -> Walk.Finished);
+          confirm_control = (fun () -> Ok ());
+          read_screen;
+          watch_area_banner = (fun walk -> walk ());
+          log = ignore;
+        };
+      mash_until_overworld =
+        (fun ~flee:_ ~b_after_a:_ ~timeout_ms:_ ->
+          incr mashed;
+          Ok ());
+      open_menu = (fun () -> Ok ());
+      align_camera = (fun _ -> Ok ());
+      herd_wooloo = (fun _ -> Ok ());
+      game_actions = [];
+      load_map = (fun _ -> Error "no maps");
+      read_position = (fun () -> None);
+      run_builtin = (fun _ -> Ok ());
+      save = (fun () -> Ok ());
+      log = ignore;
+    }
+  in
+  (match Story.run story_steps walk_plan with
+  | Ok () -> ()
+  | Error f -> failwith (Story.failure_to_string f));
+  assert (!mashed = 1)
+
 let test_walk_clearing_battles_endpoint_during_stall () =
   let dialog_walk : Swsh_rules.walk =
     {
@@ -899,6 +972,7 @@ let () =
   test_use_potion ();
   test_walk_clearing_battles_endpoint_during_stall ();
   test_walk_clearing_battles_dialog_on_the_way ();
+  test_walk_clearing_battles_early_fade ();
   test_wall_arrival ();
   test_wall_walk_reads_y_comm_icon ();
   test_stall_check_args ()
