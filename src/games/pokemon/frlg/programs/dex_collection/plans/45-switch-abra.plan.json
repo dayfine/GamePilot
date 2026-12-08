@@ -1,0 +1,27 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "45-switch-abra",
+    "title": "From anywhere outdoors: Abra prize at Celadon Game Corner (180 coins, avoids Teleport, FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "abra",
+        "fragment": "gift_rng_prize",
+        "args": {
+          "town": "celadon",
+          "counter": "celadon_prize_room_mon_clerk",
+          "end": "celadon_prize_room_outside",
+          "species": "abra",
+          "prize_row": "0"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}
