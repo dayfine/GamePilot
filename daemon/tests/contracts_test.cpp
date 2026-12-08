@@ -704,6 +704,13 @@ void check_errors() {
   CHECK(subscribe_error(
       (ncc_probe + R"(,"template":"t","skip_seams":true})")
           .c_str()));  // no skip_seams on template_ncc
+  CHECK(subscribe_error(
+      (std::string(R"({"id":"p","kind":"core.gray_pixels@1",)") + kBox +
+       R"(,"scale":0.25})")
+          .c_str()));  // unexpected field on gray_pixels
+  CHECK(subscribe_error(
+      (find + filter + R"(,"min_area":1,"unknown":true})")
+          .c_str()));  // unexpected field on find
 
   threw = false;
   try {

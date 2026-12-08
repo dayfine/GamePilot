@@ -1,8 +1,11 @@
 #include "rpc.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
+#include <initializer_list>
 #include <optional>
+#include <string_view>
 #include <type_traits>
 #include <variant>
 
@@ -270,8 +273,8 @@ FindSpec require_find(const pa::JsonObject& probe,
 }
 
 // core.motion_flow@1's optional settings.
-MotionFlowSpec decode_motion_flow(const pa::JsonObject& probe,
-                                  const std::string& probe_id) {
+MotionFlowSpec decode_motion_flow_spec(const pa::JsonObject& probe,
+                                       const std::string& probe_id) {
   MotionFlowSpec spec;
   if (probe.get_value("scale") != nullptr) {
     spec.scale = require_number(probe, "scale");
@@ -304,6 +307,99 @@ MotionFlowSpec decode_motion_flow(const pa::JsonObject& probe,
                      "include_cells must be a boolean: " + probe_id);
     }
     spec.include_cells = inc->to_boolean_default();
+  }
+  return spec;
+}
+
+// Refuses any key on a probe object that is not one of the four common keys
+// (`id`, `kind`, `box`, `delivery`) or listed in `allowed` for its kind.
+void reject_unknown_keys(const pa::JsonObject& probe,
+                         const std::string& probe_id, const std::string& kind,
+                         std::initializer_list<std::string_view> allowed) {
+  static constexpr std::array<std::string_view, 4> kCommonKeys = {
+      "id", "kind", "box", "delivery"};
+  for (const auto& entry : probe) {
+    const std::string& key = entry.first;
+    const bool is_common =
+        std::find(kCommonKeys.begin(), kCommonKeys.end(), key) !=
+        kCommonKeys.end();
+    const bool is_allowed =
+        std::find(allowed.begin(), allowed.end(), key) != allowed.end();
+    if (!is_common && !is_allowed) {
+      throw RpcError(kInvalidParams, "unexpected field '" + key + "' for " +
+                                         kind + ": " + probe_id);
+    }
+  }
+}
+
+void decode_template_match(const pa::JsonObject& probe, ProbeSpec& spec) {
+  reject_unknown_keys(probe, spec.id, spec.kind,
+                      {"template", "ink", "skip_seams"});
+  spec.template_hash = require_string(probe, "template");
+  if (const pa::JsonValue* ink = probe.get_value("ink")) {
+    spec.ink = require_color_range(require_object(*ink, "ink"), spec.id);
+  }
+  spec.skip_seams = optional_skip_seams(probe, spec);
+}
+
+void decode_template_ncc(const pa::JsonObject& probe, ProbeSpec& spec) {
+  reject_unknown_keys(probe, spec.id, spec.kind, {"template"});
+  spec.template_hash = require_string(probe, "template");
+}
+
+void decode_find(const pa::JsonObject& probe, ProbeSpec& spec) {
+  reject_unknown_keys(probe, spec.id, spec.kind,
+                      {"filters", "min_area", "max_area", "min_size",
+                       "max_size", "margin", "template", "shape", "masked"});
+  spec.find = require_find(probe, spec.id);
+}
+
+void decode_line_shares(const pa::JsonObject& probe, ProbeSpec& spec) {
+  reject_unknown_keys(probe, spec.id, spec.kind, {"test"});
+  spec.pixel_test = require_pixel_test(probe, spec.id);
+}
+
+void decode_color_count(const pa::JsonObject& probe, ProbeSpec& spec) {
+  reject_unknown_keys(probe, spec.id, spec.kind, {"min", "max"});
+  spec.color_range = require_color_range(probe, spec.id);
+}
+
+void decode_motion_flow(const pa::JsonObject& probe, ProbeSpec& spec) {
+  reject_unknown_keys(probe, spec.id, spec.kind,
+                      {"scale", "grid", "min_dt_ms", "include_cells"});
+  spec.motion_flow = decode_motion_flow_spec(probe, spec.id);
+}
+
+ProbeSpec decode_probe(const pa::JsonObject& probe) {
+  ProbeSpec spec;
+  spec.id = require_string(probe, "id");
+  spec.kind = require_string(probe, "kind");
+  const pa::JsonObject& box = require_object(require(probe, "box"), "box");
+  spec.box = Box{require_number(box, "x"), require_number(box, "y"),
+                 require_number(box, "w"), require_number(box, "h")};
+  if (!is_unit_box(spec.box)) {
+    throw RpcError(kInvalidParams,
+                   "box must lie in 0..1 with w, h > 0: " + spec.id);
+  }
+  spec.delivery = require_string(probe, "delivery");
+  if (spec.delivery != "every" && spec.delivery != "latest") {
+    throw RpcError(kInvalidParams,
+                   "delivery must be every or latest: " + spec.id);
+  }
+  if (spec.kind == kTemplateMatchKind) {
+    decode_template_match(probe, spec);
+  } else if (spec.kind == kTemplateNccKind) {
+    decode_template_ncc(probe, spec);
+  } else if (spec.kind == kFindKind) {
+    decode_find(probe, spec);
+  } else if (spec.kind == kLineSharesKind) {
+    decode_line_shares(probe, spec);
+  } else if (spec.kind == kColorCountKind) {
+    decode_color_count(probe, spec);
+  } else if (spec.kind == kMotionFlowKind) {
+    decode_motion_flow(probe, spec);
+  } else if (spec.kind == kColorStatsKind || spec.kind == kGrayPixelsKind) {
+    reject_unknown_keys(probe, spec.id, spec.kind, {});
   }
   return spec;
 }
@@ -499,84 +595,7 @@ UploadTemplateParams decode_upload_template(const pa::JsonObject& params) {
 SubscribeParams decode_subscribe(const pa::JsonObject& params) {
   SubscribeParams subscribe;
   for (const pa::JsonValue& item : require_array(params, "probes")) {
-    const pa::JsonObject& probe = require_object(item, "probe");
-    ProbeSpec spec;
-    spec.id = require_string(probe, "id");
-    spec.kind = require_string(probe, "kind");
-    const pa::JsonObject& box = require_object(require(probe, "box"), "box");
-    spec.box = Box{require_number(box, "x"), require_number(box, "y"),
-                   require_number(box, "w"), require_number(box, "h")};
-    if (!is_unit_box(spec.box)) {
-      throw RpcError(kInvalidParams,
-                     "box must lie in 0..1 with w, h > 0: " + spec.id);
-    }
-    spec.delivery = require_string(probe, "delivery");
-    if (spec.delivery != "every" && spec.delivery != "latest") {
-      throw RpcError(kInvalidParams,
-                     "delivery must be every or latest: " + spec.id);
-    }
-    const bool has_template = probe.get_value("template") != nullptr ||
-                              probe.get_value("ink") != nullptr ||
-                              probe.get_value("skip_seams") != nullptr;
-    if (spec.kind == kTemplateMatchKind) {
-      spec.template_hash = require_string(probe, "template");
-      if (const pa::JsonValue* ink = probe.get_value("ink")) {
-        spec.ink = require_color_range(require_object(*ink, "ink"), spec.id);
-      }
-      spec.skip_seams = optional_skip_seams(probe, spec);
-    } else if (spec.kind == kTemplateNccKind) {
-      if (probe.get_value("ink") != nullptr ||
-          probe.get_value("skip_seams") != nullptr) {
-        throw RpcError(
-            kInvalidParams,
-            "ink and skip_seams are only for core.template_match@1: " +
-                spec.id);
-      }
-      spec.template_hash = require_string(probe, "template");
-    } else if (spec.kind == kFindKind) {
-      if (probe.get_value("ink") != nullptr ||
-          probe.get_value("skip_seams") != nullptr) {
-        throw RpcError(
-            kInvalidParams,
-            "ink and skip_seams are only for core.template_match@1: " +
-                spec.id);
-      }
-      spec.find = require_find(probe, spec.id);
-    } else if (has_template) {
-      throw RpcError(kInvalidParams,
-                     "template, ink and skip_seams are only for "
-                     "core.template_match@1 "
-                     "(template also for core.find@1): " +
-                         spec.id);
-    }
-    if (spec.kind == kLineSharesKind) {
-      spec.pixel_test = require_pixel_test(probe, spec.id);
-    } else if (probe.get_value("test") != nullptr) {
-      throw RpcError(kInvalidParams,
-                     "test is only for core.line_shares@1: " + spec.id);
-    }
-    const bool has_range =
-        probe.get_value("min") != nullptr || probe.get_value("max") != nullptr;
-    if (spec.kind == kColorCountKind) {
-      spec.color_range = require_color_range(probe, spec.id);
-    } else if (has_range) {
-      throw RpcError(kInvalidParams,
-                     "min and max are only for core.color_count@1: " + spec.id);
-    }
-    const bool has_motion_flow =
-        probe.get_value("scale") != nullptr ||
-        probe.get_value("grid") != nullptr ||
-        probe.get_value("min_dt_ms") != nullptr ||
-        probe.get_value("include_cells") != nullptr;
-    if (spec.kind == kMotionFlowKind) {
-      spec.motion_flow = decode_motion_flow(probe, spec.id);
-    } else if (has_motion_flow) {
-      throw RpcError(kInvalidParams,
-                     "scale, grid, min_dt_ms and include_cells are only for "
-                     "core.motion_flow@1: " +
-                         spec.id);
-    }
-    subscribe.probes.push_back(std::move(spec));
+    subscribe.probes.push_back(decode_probe(require_object(item, "probe")));
   }
   return subscribe;
 }
