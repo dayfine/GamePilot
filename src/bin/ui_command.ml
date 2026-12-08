@@ -20,10 +20,10 @@ let backlog = 16
 let http_bad_request = 400
 
 type flags = {
+  cli : Console_cli.t;
   port : int;
   listen : string;
   config : string option;
-  runs_dir : string option;
   manual : Ui_hub.Manual_access.access option;
 }
 
@@ -35,11 +35,13 @@ let rec parse f = function
       | _ -> Error ("ui: bad --port " ^ p))
   | "--listen" :: addr :: rest -> parse { f with listen = addr } rest
   | "--config" :: p :: rest -> parse { f with config = Some p } rest
-  | "--runs-dir" :: d :: rest -> parse { f with runs_dir = Some d } rest
   | "--manual-control" :: a :: rest ->
       Result.bind (Ui_hub.Manual_access.access_of_string a) (fun a ->
           parse { f with manual = Some a } rest)
-  | a :: _ -> Error ("ui: unknown argument " ^ a)
+  | args -> (
+      match Console_cli.step ~runs_dir:true f.cli args with
+      | Some (cli, rest) -> parse { f with cli } rest
+      | None -> Console_cli.unknown_arg ~cmd:"ui" args)
 
 let write_all fd text =
   let len = String.length text in
@@ -148,8 +150,8 @@ let serve (f : flags) =
     Option.value f.config ~default:(Console_config.default_path ())
   in
   let st =
-    Ui_hub.Run_manager.create ~config_path ?runs_dir:f.runs_dir ~listen:f.listen
-      ()
+    Ui_hub.Run_manager.create ~config_path ?runs_dir:f.cli.runs_dir
+      ~listen:f.listen ()
   in
   let manual =
     Option.map
@@ -189,10 +191,10 @@ let serve (f : flags) =
 let main args =
   let defaults =
     {
+      cli = Console_cli.empty;
       port = default_port;
       listen = default_listen;
       config = None;
-      runs_dir = None;
       manual = None;
     }
   in

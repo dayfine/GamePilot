@@ -43,42 +43,37 @@ let usage =
     \    readers:\n" ^ readers_usage ()
 
 type flags = {
+  cli : Console_cli.t;
   port : int;
   explicit_port : bool;
   owner : string;
-  console : string option;
   session : Console_session.options;
 }
-
-let parse_nonneg ~flag p =
-  match int_of_string_opt p with
-  | Some n when n >= 0 -> Ok n
-  | _ -> Error ("bad " ^ flag ^ " " ^ p)
 
 let set_session f g = { f with session = g f.session }
 
 let set_watch_port f p =
   Result.map
     (fun wp -> set_session f (fun s -> { s with watch_port = Some wp }))
-    (parse_nonneg ~flag:"--watch-port" p)
+    (Console_cli.parse_nonneg ~flag:"--watch-port" p)
 
 let rec parse_flags f = function
   | "--port" :: p :: rest ->
-      Result.bind (parse_nonneg ~flag:"--port" p) (fun port ->
+      Result.bind (Console_cli.parse_nonneg ~flag:"--port" p) (fun port ->
           parse_flags { f with port; explicit_port = true } rest)
-  | "--owner" :: o :: rest -> parse_flags { f with owner = o } rest
-  | "--console" :: id :: rest -> parse_flags { f with console = Some id } rest
   | "--watch-port" :: p :: rest ->
       Result.bind (set_watch_port f p) (fun f -> parse_flags f rest)
   | "--listen" :: v :: rest ->
       parse_flags (set_session f (fun s -> { s with listen = Some v })) rest
-  | "--runs-dir" :: v :: rest ->
-      parse_flags (set_session f (fun s -> { s with runs_dir = v })) rest
-  | "--daemon" :: v :: rest ->
-      parse_flags (set_session f (fun s -> { s with daemon = v })) rest
   | "--config" :: v :: rest ->
       parse_flags (set_session f (fun s -> { s with config = Some v })) rest
-  | rest -> Ok (f, rest)
+  | rest -> (
+      match
+        Console_cli.step ~console:true ~owner:true ~runs_dir:true ~daemon:true
+          f.cli rest
+      with
+      | Some (cli, rest) -> parse_flags { f with cli } rest
+      | None -> Ok (f, rest))
 
 (* Script lines as (line number, text, step), blank and comment lines left
    out; the first line that does not parse is the error. *)
@@ -200,15 +195,24 @@ let run_with_console f id cmd =
 let main args =
   let defaults =
     {
+      cli = Console_cli.empty;
       port = Live.default_port;
       explicit_port = false;
       owner = default_owner;
-      console = None;
       session = Console_session.defaults ();
     }
   in
   match parse_flags defaults args with
   | Error e -> Error e
   | Ok (_, []) -> Error "ctl: no command"
-  | Ok (({ console = Some id; _ } as f), cmd) -> run_with_console f id cmd
-  | Ok (f, cmd) -> dispatch f cmd
+  | Ok (f, cmd) -> (
+      let f =
+        {
+          f with
+          owner = Option.value f.cli.owner ~default:f.owner;
+          session = Console_cli.apply_session f.cli f.session;
+        }
+      in
+      match f.cli.console with
+      | Some id -> run_with_console f id cmd
+      | None -> dispatch f cmd)

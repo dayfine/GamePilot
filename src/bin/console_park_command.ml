@@ -138,24 +138,16 @@ let with_daemon ~daemon ~target ~log_dir which =
         (fun () -> on_port_result ~port:d.port ~owner:(owner which) which)
 
 type flags = {
-  console : string option;
+  cli : Console_cli.t;
   foreground : bool;
   serial : string option;
   frames : Daemon_process.frames option;
   session : Console_session.options;
 }
 
-let parse_int ~flag v =
-  match int_of_string_opt v with
-  | Some n when n >= 0 -> Ok n
-  | _ -> Error ("bad " ^ flag ^ " " ^ v)
-
 let rec parse f = function
   | [] -> Ok f
-  | "--console" :: v :: rest -> parse { f with console = Some v } rest
   | "--foreground" :: rest -> parse { f with foreground = true } rest
-  | "--daemon" :: v :: rest ->
-      parse { f with session = { f.session with daemon = v } } rest
   | "--serial" :: v :: rest -> parse { f with serial = Some v } rest
   | "--capture" :: v :: rest ->
       parse { f with frames = Some (Daemon_process.Capture v) } rest
@@ -163,19 +155,22 @@ let rec parse f = function
       parse { f with frames = Some (Daemon_process.Replay v) } rest
   | "--log-dir" :: v :: rest ->
       parse { f with session = { f.session with log_dir = Some v } } rest
-  | "--runs-dir" :: v :: rest ->
-      parse { f with session = { f.session with runs_dir = v } } rest
   | "--config" :: v :: rest ->
       parse { f with session = { f.session with config = Some v } } rest
   | "--listen" :: v :: rest ->
       parse { f with session = { f.session with listen = Some v } } rest
   | "--port" :: v :: rest ->
-      Result.bind (parse_int ~flag:"--port" v) (fun port ->
+      Result.bind (Console_cli.parse_nonneg ~flag:"--port" v) (fun port ->
           parse { f with session = { f.session with port } } rest)
   | "--watch-port" :: v :: rest ->
-      Result.bind (parse_int ~flag:"--watch-port" v) (fun p ->
+      Result.bind (Console_cli.parse_nonneg ~flag:"--watch-port" v) (fun p ->
           parse { f with session = { f.session with watch_port = Some p } } rest)
-  | a :: _ -> Error ("unknown argument " ^ a)
+  | args -> (
+      match
+        Console_cli.step ~console:true ~daemon:true ~runs_dir:true f.cli args
+      with
+      | Some (cli, rest) -> parse { f with cli } rest
+      | None -> Console_cli.unknown_arg args)
 
 (* The step on a board and card given by flags, the console's claim held. *)
 let on_board (which : [ `Park | `Resume ]) f frames =
@@ -192,7 +187,7 @@ let on_board (which : [ `Park | `Resume ]) f frames =
     ~busy:Console_hold.busy_exit step
 
 let run_park_or_resume (which : [ `Park | `Resume ]) f =
-  match (f.console, f.frames) with
+  match (f.cli.console, f.frames) with
   | Some id, None ->
       Console_session.with_console f.session ~console_id:(Some id)
         ~checkpoint:(name which) (fun d ->
@@ -211,7 +206,7 @@ let main args =
   in
   let defaults =
     {
-      console = None;
+      cli = Console_cli.empty;
       foreground = false;
       serial = None;
       frames = None;
@@ -225,10 +220,14 @@ let main args =
        ^ usage)
   | _, Error e -> Error e
   | Some `Watch, Ok f when f.foreground ->
-      Console_session.watch_console f.session ~console_id:f.console ~flags
+      let session = Console_cli.apply_session f.cli f.session in
+      Console_session.watch_console session ~console_id:f.cli.console ~flags
   | Some `Watch, Ok f ->
-      Console_session.watch_detached f.session ~console_id:f.console ~flags
-  | Some ((`Park | `Resume) as w), Ok f -> run_park_or_resume w f
+      let session = Console_cli.apply_session f.cli f.session in
+      Console_session.watch_detached session ~console_id:f.cli.console ~flags
+  | Some ((`Park | `Resume) as w), Ok f ->
+      let session = Console_cli.apply_session f.cli f.session in
+      run_park_or_resume w { f with session }
 
 (* A step of another ctl command under the lease, as the ones above: in the
    effect context over the hello's game picture, its log lines printed and on

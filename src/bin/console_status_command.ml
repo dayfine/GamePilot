@@ -11,16 +11,17 @@ module R = Console_claim.Claim_record
 let usage = "  gamepilot console status [--console ID] [--history N]\n"
 let default_history = 0
 
-type flags = { console : string option; history : int }
+type flags = { cli : Console_cli.t; history : int }
 
 let rec parse f = function
   | [] -> Ok f
-  | "--console" :: v :: rest -> parse { f with console = Some v } rest
-  | "--history" :: v :: rest -> (
-      match int_of_string_opt v with
-      | Some n when n >= 0 -> parse { f with history = n } rest
-      | _ -> Error ("bad --history " ^ v))
-  | a :: _ -> Error ("unknown argument " ^ a)
+  | "--history" :: v :: rest ->
+      Result.bind (Console_cli.parse_nonneg ~flag:"--history" v) (fun history ->
+          parse { f with history } rest)
+  | args -> (
+      match Console_cli.step ~console:true f.cli args with
+      | Some (cli, rest) -> parse { f with cli } rest
+      | None -> Console_cli.unknown_arg args)
 
 let clock ms =
   let t = Unix.localtime (float_of_int ms /. 1000.) in
@@ -109,13 +110,12 @@ let keys ~root (consoles : Console_config.t) =
 
 let main args =
   let ( let* ) = Result.bind in
-  let* f = parse { console = None; history = default_history } args in
+  let* f = parse { cli = Console_cli.empty; history = default_history } args in
   let* consoles = Console_config.load () in
-  let root = Claim.default_root () in
-  let* chosen =
-    match f.console with
-    | Some id -> Result.map (fun k -> [ k ]) (Claim.key_of_console id)
-    | None -> Ok (keys ~root consoles)
+  let root = Console_cli.claim_root () in
+  let* chosen_opt = Console_cli.resolve_console_key_opt f.cli in
+  let chosen =
+    match chosen_opt with Some k -> [ k ] | None -> keys ~root consoles
   in
   if chosen = [] then print_endline "no consoles configured or claimed";
   let holders = Ui_hub.Console_occupant.probe consoles in

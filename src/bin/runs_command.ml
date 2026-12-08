@@ -139,28 +139,32 @@ let show runs_dir =
     (Watch_urls.url Watch_urls.local Watch_urls.hub_port);
   Ok 0
 
-type flags = { runs_dir : string; backfill : bool; apply : bool }
+type flags = { cli : Console_cli.t; backfill : bool; apply : bool }
 
 let rec parse f = function
   | [] -> Ok f
-  | "--runs-dir" :: dir :: rest -> parse { f with runs_dir = dir } rest
   | "--backfill" :: rest -> parse { f with backfill = true } rest
   | "--apply" :: rest -> parse { f with apply = true } rest
-  | a :: _ -> Error ("unknown argument " ^ a)
+  | args -> (
+      match Console_cli.step ~runs_dir:true f.cli args with
+      | Some (cli, rest) -> parse { f with cli } rest
+      | None -> Console_cli.unknown_arg args)
 
 (* --backfill: run.json for old run folders (Run_backfill). *)
 let runs args =
-  let runs_dir = Run_record.default_runs_dir () in
-  match parse { runs_dir; backfill = false; apply = false } args with
+  match
+    parse { cli = Console_cli.empty; backfill = false; apply = false } args
+  with
   | Error e -> Error e
   | Ok { apply = true; backfill = false; _ } -> Error "--apply needs --backfill"
-  | Ok { backfill = true; runs_dir; apply } ->
+  | Ok { backfill = true; cli; apply } ->
+      let runs_dir = Console_cli.runs_dir_or_default cli in
       let live =
         live_entries (Filename.concat runs_dir ".watch")
         |> List.map (fun (e : R.entry) -> Filename.basename e.run_folder)
       in
       Run_backfill.main ~apply ~live runs_dir
-  | Ok { runs_dir; _ } -> show runs_dir
+  | Ok { cli; _ } -> show (Console_cli.runs_dir_or_default cli)
 
 (* [frames]: a contact sheet of a run's frames (Runs_frames_command). *)
 let main = function

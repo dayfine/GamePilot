@@ -14,20 +14,16 @@ let usage =
   \  gamepilot console release --console ID [--owner NAME]\n\
   \  (--override on run or ctl uses a console reserved for someone else)\n"
 
-type flags = {
-  console : string option;
-  note : string;
-  for_owner : string option;
-  owner : string option;
-}
+type flags = { cli : Console_cli.t; note : string; for_owner : string option }
 
 let rec parse f = function
   | [] -> Ok f
-  | "--console" :: v :: rest -> parse { f with console = Some v } rest
   | "--note" :: v :: rest -> parse { f with note = v } rest
   | "--for" :: v :: rest -> parse { f with for_owner = Some v } rest
-  | "--owner" :: v :: rest -> parse { f with owner = Some v } rest
-  | a :: _ -> Error ("unknown argument " ^ a)
+  | args -> (
+      match Console_cli.step ~console:true ~owner:true f.cli args with
+      | Some (cli, rest) -> parse { f with cli } rest
+      | None -> Console_cli.unknown_arg args)
 
 let act ~root key ~owner f = function
   | "off" -> Access.turn_off ~root key ~owner ~note:f.note
@@ -48,15 +44,9 @@ let done_text key = function
 let main action args =
   let ( let* ) = Result.bind in
   let* f =
-    parse { console = None; note = ""; for_owner = None; owner = None } args
+    parse { cli = Console_cli.empty; note = ""; for_owner = None } args
   in
-  let* id =
-    Option.to_result ~none:(action ^ ": --console ID is required") f.console
-  in
-  let* key = Console_claim.Claim.key_of_console id in
-  let owner = Console_claim.Owner.current ?flag:f.owner () in
-  let* () =
-    act ~root:(Console_claim.Claim.default_root ()) key ~owner f action
-  in
+  let* key, owner = Console_cli.require_console_owner ~cmd:action f.cli in
+  let* () = act ~root:(Console_cli.claim_root ()) key ~owner f action in
   print_endline (done_text key action);
   Ok 0

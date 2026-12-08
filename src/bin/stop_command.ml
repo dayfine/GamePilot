@@ -8,25 +8,21 @@ module Claim = Console_claim.Claim
 
 let usage = "  gamepilot stop RUN_ID | --console ID [--force] [--owner NAME]\n"
 
-type flags = {
-  run : string option;
-  console : string option;
-  force : bool;
-  owner : string option;
-}
+type flags = { cli : Console_cli.t; run : string option; force : bool }
 
 let rec parse f = function
   | [] -> Ok f
-  | "--console" :: v :: rest -> parse { f with console = Some v } rest
   | "--force" :: rest -> parse { f with force = true } rest
-  | "--owner" :: v :: rest -> parse { f with owner = Some v } rest
   | id :: rest when f.run = None && not (String.starts_with ~prefix:"-" id) ->
       parse { f with run = Some id } rest
-  | a :: _ -> Error ("unknown argument " ^ a)
+  | args -> (
+      match Console_cli.step ~console:true ~owner:true f.cli args with
+      | Some (cli, rest) -> parse { f with cli } rest
+      | None -> Console_cli.unknown_arg args)
 
 (* The console's key: the one given, or the one whose claim names the run. *)
 let key ~root f =
-  match (f.run, f.console) with
+  match (f.run, f.cli.console) with
   | None, Some id -> Claim.key_of_console id
   | Some id, None ->
       Option.fold
@@ -37,12 +33,10 @@ let key ~root f =
 
 let main args =
   let ( let* ) = Result.bind in
-  let* f =
-    parse { run = None; console = None; force = false; owner = None } args
-  in
-  let root = Claim.default_root () in
+  let* f = parse { cli = Console_cli.empty; run = None; force = false } args in
+  let root = Console_cli.claim_root () in
   let* key = key ~root f in
-  let owner = Console_claim.Owner.current ?flag:f.owner () in
+  let owner = Console_cli.resolve_owner f.cli in
   let* outcome =
     Console_stop.stop ~root key ~owner ~force:f.force ~log:print_endline
   in
