@@ -63,7 +63,7 @@ The runner opens the main menu when saving after a checkpoint. With saving disab
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 05.05-levincia-gym-arrival --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 99.97-artazon-to-levincia --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -161,8 +161,11 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 05.03-ride-to-area-two | Ride to East Province (Area Two) Pokecenter |
 | 05.04-ride-to-levincia | Ride to Levincia (South) Pokecenter |
 | 05.05-levincia-gym-arrival | Walk through Levincia into the gym |
+| 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
+| 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
+| 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: d86e20c91f04 -->
+<!-- plans: 5848a65185f8 -->
 <!-- /generated -->
 
 ## When it stops

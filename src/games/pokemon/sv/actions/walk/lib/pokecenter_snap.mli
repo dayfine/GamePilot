@@ -31,8 +31,8 @@ type offset = { east : float; north : float }
 
 type limits = {
   reach_px : float;
-      (** 80: an icon farther is not taken (a long fly's pulses have ended up to
-          60 px off its target). *)
+      (** 120: an icon farther is not taken (a long fly's pulses have ended up
+          to 80 px off its target: Levincia to Artazon, 2026-12-07). *)
   on_icon_px : float;
       (** 5: an axis this close needs no move; the icon is 12 px across. *)
   moves : int;  (** 5 moves at most. *)

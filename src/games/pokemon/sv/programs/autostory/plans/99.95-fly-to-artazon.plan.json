@@ -1,0 +1,71 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own: the fork takes Artazon's gym before Levincia's",
+    "notes": "A detour for a save that reached Levincia (05.05) before beating Brassius: Starts where 05.05 ends: in the Levincia gym's lobby, before the receptionist, on a save that has seen Iono's stream outside: on one that has not, the walk out starts her gym test. Walks out, flies to Artazon (West) Pokecenter and heals at its counter, as 05.01 does at East Province's: the party arrives from the Levincia rides worn down, and the Artazon gym's Brassius comes before Iono's test. Ends at the counter."
+  },
+  "checkpoint": {
+    "id": "99.95-fly-to-artazon",
+    "title": "Fly from Levincia to Artazon and heal",
+    "events": [
+      {
+        "id": "leave_gym",
+        "kind": "walk",
+        "why": "back out of the gym's lobby (4 s) and 10 s for the load outside: the load took 12 s or more at night",
+        "args": {
+          "sticks": [
+            ["back", 4000],
+            [0, 0, 10000]
+          ]
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "the overworld outside the gym's door, where the fly starts"
+      },
+      {
+        "id": "fly_to_artazon",
+        "kind": "fly",
+        "why": "fly from outside Levincia Gym to Artazon (West) Pokecenter's flypoint",
+        "args": {
+          "from": "levincia_gym",
+          "to": "artazon_west_pokecenter"
+        }
+      },
+      {
+        "id": "to_nurse",
+        "kind": "walk",
+        "why": "up to the Pokecenter's counter, pressing A until the nurse talks: the fly lands facing the camera with the counter right behind the player, up the screen",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "A through the nurse's talk, its first choice (rest the Pokemon) and the heal: the lead comes from Levincia with 2 HP left",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "after_heal",
+        "kind": "mash_until_overworld",
+        "why": "A through the nurse's closing lines to the overworld, stopping on its first frame",
+        "args": {
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

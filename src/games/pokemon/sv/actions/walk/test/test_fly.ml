@@ -278,7 +278,7 @@ let test_on_icon_no_move _ =
 
 let test_icon_out_of_reach_left _ =
   let sticks = ref [] in
-  let steps, pressed, _ = snap_game ~sticks (120., 0.) in
+  let steps, pressed, _ = snap_game ~sticks (150., 0.) in
   assert_that
     (fly ~route:in_place steps)
     (is_error_and_holds (equal_to "fly_failed"));

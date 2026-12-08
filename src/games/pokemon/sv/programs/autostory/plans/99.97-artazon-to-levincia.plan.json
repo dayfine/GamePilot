@@ -1,0 +1,80 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "no fork checkpoint: a detour for a save that beat Brassius after reaching Levincia",
+    "notes": "Starts in Artazon Gym's lobby, where 04.05 ends, on a save that has already reached Levincia (05.05). Walks out of the gym (the game refuses to fly from its lobby after the win), flies to Levincia (South) Pokecenter, heals at its counter (Iono's battle comes next), then flies to the flypoint underfoot so the player stands where 05.04 lands and 05.05 starts."
+  },
+  "checkpoint": {
+    "id": "99.97-artazon-to-levincia",
+    "title": "Fly back from Artazon Gym to Levincia and heal",
+    "events": [
+      {
+        "id": "leave_gym",
+        "kind": "walk",
+        "why": "back out of the gym's lobby (4 s) and 10 s for the load outside: the game refuses to fly from the lobby after Brassius's win",
+        "args": {
+          "sticks": [
+            ["back", 4000],
+            [0, 0, 10000]
+          ]
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "mash_until_overworld",
+        "why": "the overworld outside the gym's door, where the fly starts; B waits out the rest of the load and never starts a talk",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "fly_to_levincia",
+        "kind": "fly",
+        "why": "fly from outside Artazon Gym (the map's cursor sits about where it does in the lobby) to Levincia (South) Pokecenter's flypoint, registered by 05.04",
+        "args": {
+          "from": "artazon_gym_door",
+          "to": "levincia_south_pokecenter"
+        }
+      },
+      {
+        "id": "to_nurse",
+        "kind": "walk",
+        "why": "up to the Pokecenter's counter, pressing A until the nurse talks: the fly lands facing the camera with the counter right behind the player, up the screen",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "A through the nurse's talk, its first choice (rest the Pokemon) and the heal: the lead comes from Levincia with 2 HP left",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "after_heal",
+        "kind": "mash_until_overworld",
+        "why": "A through the nurse's closing lines to the overworld, stopping on its first frame",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "land_at_pokecenter",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "the flypoint underfoot, so the player stands where 05.04 lands and 05.05's walk starts"
+      }
+    ]
+  }
+}

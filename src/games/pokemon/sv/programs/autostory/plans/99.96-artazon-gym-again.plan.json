@@ -1,0 +1,62 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "the fork's checkpoint 43 walk (PokemonSV_AutoStory_Segment_19.cpp), as 04.02 ports it",
+    "notes": "A detour for a save that reached Levincia (05.05) before beating Brassius: Starts where 99.95 ends: at Artazon (West) Pokecenter's counter after the heal. Flies to the flypoint underfoot so the walk starts where 04.02's does, walks 04.02's timed legs on foot to the gym building and on into its door (Nemona's battle there is over, so no talk stops the walk), and clears the lobby's banner. Ends in Artazon Gym's lobby, where 04.03 starts."
+  },
+  "checkpoint": {
+    "id": "99.96-artazon-gym-again",
+    "title": "Walk from Artazon (West) Pokecenter into the gym",
+    "events": [
+      {
+        "id": "land_at_pokecenter",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "fly to the flypoint the player stands by, so the walk starts on its landing spot, facing as 04.02's walk does"
+      },
+      {
+        "id": "walk_to_gym",
+        "kind": "walk",
+        "why": "04.02's timed walk on foot from the flypoint to the gym building's front",
+        "args": {
+          "legs": [
+            [4.9, 3200],
+            [91.1, 8000],
+            [115.0, 5600],
+            [225.9, 1600],
+            [301.3, 4800],
+            [115.9, 7200],
+            [185.2, 1600]
+          ]
+        }
+      },
+      {
+        "id": "into_gym",
+        "kind": "walk",
+        "why": "on into the gym's door until the minimap goes (side-steps to the door if a wall stops the walk)",
+        "args": {
+          "legs": [
+            [185.2, 400]
+          ],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "lobby_banner",
+        "kind": "mash_until_overworld",
+        "why": "B through the lobby's banner to the overworld",
+        "args": {
+          "button": "B"
+        }
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "free control in the lobby"
+      }
+    ]
+  }
+}

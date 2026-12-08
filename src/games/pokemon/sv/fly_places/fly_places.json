@@ -71,15 +71,30 @@
       "at": [686, -36],
       "note": "Artazon Gym, where the map's cursor sits when it is opened in the gym's lobby; placed from artazon_east_pokecenter by the offset measured on the map opened in Artazon Gym's lobby at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-07); the absolute position is scaled from the stitched mesagoza_artazon map (0.41 fly px per map px) and needs a console re-check against the Academy"
     },
+    "artazon_gym_door": {
+      "region": "paldea",
+      "at": [686, 14],
+      "note": "outside Artazon Gym's door, as the fly's start: artazon_gym set 50 px further north so a fly from the door stops about 50 px south of its target's icon. A fly from the door to levincia_south_pokecenter from artazon_gym stopped on that icon, where the cursor's ring hides it from the snap, which then took Levincia (North)'s icon 77 px north (console A, Scarlet, 2026-12-07)"
+    },
     "artazon_west_pokecenter": {
       "region": "paldea",
-      "at": [634, -64],
-      "note": "Artazon (West) Pokecenter's flypoint: 52 px west and 28 px north of the cursor on the map opened in Artazon Gym's lobby at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-07)"
+      "at": [634, -8],
+      "note": "Artazon (West) Pokecenter's flypoint: 52 px west and 28 px north of the cursor on the map opened in Artazon Gym's lobby at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-07); north is +y, as on the map opened in Levincia, where this icon shows 15 px south of the East one"
     },
     "artazon_east_pokecenter": {
       "region": "paldea",
-      "at": [739, -77],
-      "note": "Artazon (East) Pokecenter's flypoint (registered: the wing shows by its icon): 53 px east and 41 px north of the cursor on the map opened in Artazon Gym's lobby at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-07)"
+      "at": [739, 5],
+      "note": "Artazon (East) Pokecenter's flypoint (registered: the wing shows by its icon): 53 px east and 41 px north of the cursor on the map opened in Artazon Gym's lobby at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-07) North is +y."
+    },
+    "levincia_gym": {
+      "region": "paldea",
+      "at": [867, 432],
+      "note": "outside Levincia Gym's door, where the map's cursor sits after walking out of the gym's lobby: the fly's own pulses (5 x 131 ms west, 10 x 138 ms south) from here left artazon_west_pokecenter's icon 21 px west and 23 px north of the cursor at default zoom in a 640-wide frame (y 413). Set 19 px further north so the fly to that Pokecenter stops about 50 px south of its icon: two flies stopped 40 and 25 px short, and at 25 px the cursor's ring touches the icon and the snap does not see it (console A, Scarlet, 2026-12-07)"
+    },
+    "levincia_south_pokecenter": {
+      "region": "paldea",
+      "at": [857, 390],
+      "note": "Levincia (South) Pokecenter's flypoint (registered: the wing shows by its icon), where 05.04 lands: 10 px west and 42 px south of levincia_gym's measured point (y 413) on the map at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-07)"
     }
   }
 }
