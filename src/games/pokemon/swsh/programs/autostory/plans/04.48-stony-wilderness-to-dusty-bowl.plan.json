@@ -1,0 +1,36 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts at the wide low rock in Stony Wilderness, where 04.47 saves, facing it. Left past the rock's end, then straight on until the banner names Dusty Bowl.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.48-stony-wilderness-to-dusty-bowl",
+    "title": "Wild Area: from Stony Wilderness's wide low rock into Dusty Bowl",
+    "events": [
+      {
+        "id": "to_dusty_bowl",
+        "kind": "walk_clearing_battles",
+        "why": "Left for 1.5 s past the rock's end, then straight on across the rough ground; the walk stops when the settled banner names Dusty Bowl.",
+        "args": {
+          "legs": [
+            [
+              270,
+              1500
+            ],
+            [
+              0,
+              14000
+            ]
+          ],
+          "end": "area",
+          "style": "free_camera",
+          "area": "Dusty Bowl"
+        }
+      }
+    ]
+  }
+}
