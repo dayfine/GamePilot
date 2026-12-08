@@ -1,7 +1,8 @@
 (** Reader: a coarse print of the whole picture, the mean color of each cell of
-    a 3 by 3 grid, to tell one scene from another. It stands in for the fork's
-    whole-frame RMSD where a step must know the screen left a place: Fly's
-    [left_departure()] (Programs/AutoStory/PokemonFRLG_AutoStoryFlyLanding). *)
+    a 3 by 3 grid, to tell one scene from another. Where we differ: it stands in
+    for the fork's whole-frame RMSD where a step must know the screen left a
+    place, such as Fly departure
+    (Programs/AutoStory/PokemonFRLG_AutoStoryFlyLanding). *)
 
 val probes : Wire.probe_spec list
 

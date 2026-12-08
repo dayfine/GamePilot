@@ -1,9 +1,8 @@
 (** Readers: FireRed's white text box, its advance arrow, and the Yes/No box
     that comes with a question. Ported from the fork's
-    Inference/Dialogs/PokemonFRLG_DialogDetector (WhiteDialogDetector,
-    AdvanceWhiteDialogDetector, SelectionDialogDetector); the boxes are theirs.
-    The frame line above the box must not be white, so a white wall (the S.S.
-    Anne's hull) is not a box. *)
+    Inference/Dialogs/PokemonFRLG_DialogDetector; the boxes are theirs. The
+    frame line above the box must not be white, so a white wall (the S.S. Anne's
+    hull) is not a box. *)
 
 val probes : Wire.probe_spec list
 (** Every probe the three readers need. *)
@@ -41,13 +40,11 @@ val selection_dialog : Effects.measurements -> bool
     question. *)
 
 val yes_no_arrow : Effects.measurements -> bool option
-(** The fork's [yes_no_cursor] (AutoStory/PokemonFRLG_AutoStoryActions) as it
-    is: the Yes/No box's white right margin and its selection arrow, [Some true]
-    on YES and [Some false] on NO, over any text box (a battle's teal one too:
-    the caught Pokemon's nickname question). *)
+(** The Yes/No box's white right margin and selection arrow (ported from
+    AutoStory/PokemonFRLG_AutoStoryActions): [Some true] on YES and [Some false]
+    on NO, over any text box (including a battle's teal one). *)
 
 val yes_no_cursor : Effects.measurements -> bool option
 (** {!yes_no_arrow} over the white text box: a {!selection_dialog} whose arrow
     shows, [Some true] on YES and [Some false] on NO; [None] with no Yes/No box
-    or no clear arrow. Read in the fork's arrow boxes
-    (SelectionArrowDetector::arrow_box_for_position) by {!Cursor_column}. *)
+    or no clear arrow. Read in the fork's arrow boxes by {!Cursor_column}. *)

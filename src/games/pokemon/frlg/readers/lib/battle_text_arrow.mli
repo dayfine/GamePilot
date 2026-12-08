@@ -1,11 +1,9 @@
 (** Reader: the red arrow at the end of a battle message, which says the page is
     done and waits for A or B. Ported from the fork's
-    Dialogs/PokemonFRLG_BattleDialogs (AdvanceBattleDialogDetector): one
-    [core.color_count@1] probe over the text box, as the fork filters it to the
-    arrow's red; its box, relative to the game picture. The text box itself is
-    {!Battle_screen.battle_text_box}. Battle text is white with a grey shadow,
-    so nothing else in the box is in range. Not for Japanese, whose box sits
-    elsewhere (the fork has a second box for it). *)
+    Dialogs/PokemonFRLG_BattleDialogs: one [core.color_count@1] probe over the
+    text box, relative to the game picture. The text box itself is
+    {!Battle_screen.battle_text_box}. Not for Japanese, whose box sits elsewhere
+    (the fork has a second box for it). *)
 
 val probes : Wire.probe_spec list
 

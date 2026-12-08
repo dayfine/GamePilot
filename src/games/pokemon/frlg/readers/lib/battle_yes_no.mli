@@ -1,8 +1,8 @@
 (** Reader: the YES/NO box of a battle, over the right end of the teal text box.
-    Ported from the fork's Dialogs/PokemonFRLG_BattleDialogs
-    (BattleLearnDialogDetector) and PokemonFRLG_BattleScreenDetector
-    (battle_yes_no_shows: the box's slate frame, so a white battle background is
-    not taken for the box). It reads the box, not the question. *)
+    Ported from the fork's Dialogs/PokemonFRLG_BattleDialogs and
+    PokemonFRLG_BattleScreenDetector (using the box's slate frame so a white
+    battle background is not taken for the box). It reads the box, not the
+    question. *)
 
 val probes : Wire.probe_spec list
 

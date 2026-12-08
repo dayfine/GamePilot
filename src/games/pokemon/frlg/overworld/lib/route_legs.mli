@@ -1,7 +1,6 @@
 (** A planned leg as the walker walks it: the hold ({!Grid_walker.Leg_spec.t})
     with FireRed's tile times, or a turn on the spot. Ported from the fork's
-    Overworld/PokemonFRLG_OverworldWalk ([leg_spec()], [tile_time()],
-    [turns_first()]). Pure.
+    Overworld/PokemonFRLG_OverworldWalk. Pure.
 
     Where we differ: a ledge hop is timed by gait, not as two tiles at any gait,
     and a leg from water is surfed; the fork walks no water. *)

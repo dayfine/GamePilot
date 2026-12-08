@@ -1,8 +1,7 @@
 (** What a checkpoint promises, checked: one result per promise, passed, failed
     or not checked, with what was expected and read, and the log lines over
     them; the game-agnostic half a game's own checks build on. Ported from the
-    fork's [check_postconditions()] and [postcondition_log_lines()]
-    ([Pokemon/AutoStory/Pokemon_StoryPostconditionCheck.{h,cpp}], [frlg/lean]).
+    fork's [Pokemon/AutoStory/Pokemon_StoryPostconditionCheck.{h,cpp}].
 
     A promise the game cannot read is not checked, never passed. Counts (items,
     coins, {!Count}) and money ({!Money}) are checked as a value, a floor, a

@@ -1,11 +1,8 @@
-(** Reader: the Berry Pouch (opened from the bag's Key Items). The fork has no
-    reader for it: its Mail Glitch give step (Programs/MailGlitch/
-    PokemonFRLG_MailGlitchActions, [run_give_bag_item()]) waits 2 s after
-    opening it. This one is new: the list window's blue border left and right of
-    the berry list, and the light blue band across the top left, above the BERRY
-    POUCH title. Colors measured on mGBA: border (107, 156, 239), band (165,
-    206, 239); the bag draws yellow and orange there, the party teal. No Switch
-    capture of it yet. *)
+(** Reader: the Berry Pouch (opened from the bag's Key Items). Not in the fork
+    (Programs/MailGlitch/PokemonFRLG_MailGlitchActions waits 2 s after opening
+    it instead). Reads the list window's blue border left and right of the berry
+    list and the light blue band above the BERRY POUCH title (unverified on
+    Switch). *)
 
 val probes : Wire.probe_spec list
 

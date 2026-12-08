@@ -1,11 +1,11 @@
 (** FireRed's step model, on foot and surfing: what pressing a direction once
     does, over the maps joined by their warps and edges
     ({!Grid_maps.Connected_maps}). Ported from the fork's
-    Overworld/PokemonFRLG_OverworldRoute ([press()], [stops_at()]) and
-    PokemonFRLG_OverworldTileRules, for the leg planner. Where we differ: the
-    fork's [press()] has no water or holes; surfing ({!Surf_tiles}) and holes
-    are GamePilot's own, from pokefirered. Not modelled yet, so never planned
-    through: spin and ice floors, elevation on foot, story gates. *)
+    Overworld/PokemonFRLG_OverworldRoute and PokemonFRLG_OverworldTileRules, for
+    the leg planner. Where we differ: the fork has no water or holes; surfing
+    ({!Surf_tiles}) and holes are GamePilot's own, from pokefirered. Not
+    modelled yet, so never planned through: spin and ice floors, elevation on
+    foot, story gates. *)
 
 open Grid_maps
 open Grid_geometry
@@ -16,8 +16,8 @@ type costs = {
   wander : int;  (** A tile someone may wander onto. *)
   trainer_line : int;
       (** A tile in the line of a trainer who stands and looks one way: a battle
-          the walk would rather not start, if they are not beaten yet. The
-          fork's [LINE_TILE], as its story weighs it. *)
+          the walk would rather not start, if they are not beaten yet (same
+          weight as the fork). *)
 }
 
 val default_costs : costs
@@ -31,15 +31,13 @@ type world = {
   costs : costs;
   edge_stalls : bool;
       (** Whether the game holds the player up a tile on each step onto a
-          connected map while it loads the map (the fork's
-          [RouteStep::connection_steps]): on the Switch it does, on mGBA a step
-          over an edge takes no longer than one inside a map. *)
+          connected map while it loads the map: true on the Switch, false on
+          mGBA. *)
   rock_stairs : Rock_stairs.t;
       (** The tiles a step north off or south onto is slow ({!slow_step}). *)
   cut : Gate_state.t;
       (** The cut trees cut since the last map change ({!with_tree_cut}): their
-          gates open and their trees gone, as the fork's [tree_cut] opens them
-          in its run state. *)
+          gates are open and their trees gone. *)
   walked_up : Connected_maps.place list;
       (** Tiles a trainer who saw the player may have walked up to
           ({!with_walked_up}): nobody steps onto them, and they hold no one,
@@ -74,13 +72,13 @@ val with_walked_up : world -> Connected_maps.place list -> world
     Overworld/PokemonFRLG_OverworldReanchor walls their tile in. *)
 
 val with_tree_cut : world -> Connected_maps.place -> world option
-(** The world with the cut tree on that tile cut: the fork's [tree_cut]
-    (AutoStory/PokemonFRLG_AutoStoryBoulders) with [cut_gate_key]. [None] when
-    no cut tree's gate has the tile. *)
+(** The world with the cut tree on that tile cut (ported from
+    AutoStory/PokemonFRLG_AutoStoryBoulders). [None] when no cut tree's gate has
+    the tile. *)
 
 val trees_regrown : world -> world
 (** Every cut tree back: a cut tree's flag is temporary, so leaving its map
-    regrows it (the fork's [regrow_on_warp]). *)
+    regrows it. *)
 
 val with_boulder_pushed :
   world -> Connected_maps.place -> Direction.t -> int -> world

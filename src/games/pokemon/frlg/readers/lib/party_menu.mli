@@ -1,10 +1,10 @@
 (** Readers: the party menu, its selected slot, its empty slots, and the mark a
     member's sprite carries for a held item or for mail. Ported from the fork's
-    Menus/PokemonFRLG_PartyMenuDetector (with PartySlotDetector),
-    PokemonFRLG_PartyEmptySlotDetector and PokemonFRLG_PartyHeldItemDetector;
-    the boxes are theirs unless a reader says otherwise. Slots are 1 (the big
-    box on the left) to 6. A tall message box hides the screen from
-    {!party_menu}, as in the fork; the slot readers still read. *)
+    Menus/PokemonFRLG_PartyMenuDetector, PokemonFRLG_PartyEmptySlotDetector and
+    PokemonFRLG_PartyHeldItemDetector; the boxes are theirs unless a reader says
+    otherwise. Slots are 1 (the big box on the left) to 6. A tall message box
+    hides the screen from {!party_menu}, as in the fork; the slot readers still
+    read. *)
 
 type mark = No_mark | Held_item | Mail
 
