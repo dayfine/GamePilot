@@ -20,28 +20,13 @@
         }
       },
       {
-        "id": "tilt_to_gate",
-        "kind": "turn_camera",
-        "why": "The user's camera tilt up on the way to the gate (it was held together with the turn before turn_camera took degrees).",
-        "args": {
-          "y": 1,
-          "hold_ms": 1276
-        }
-      },
-      {
         "id": "to_gate",
         "kind": "walk_clearing_battles",
         "why": "The user's ride to the gate as two straight legs, up the hill and into the League staff on the stairs, whose badge check starts with a black fade.",
         "args": {
           "legs": [
-            [
-              45,
-              7700
-            ],
-            [
-              0,
-              9800
-            ]
+            [45, 7700],
+            [0, 9800]
           ],
           "end": "fade_black",
           "style": "free_camera"

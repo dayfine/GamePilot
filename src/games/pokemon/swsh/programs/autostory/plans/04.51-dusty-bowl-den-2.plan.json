@@ -25,10 +25,7 @@
         "why": "Straight on up across the grass until the rock just in front of den 2 stops the bike. Wild battles are fought through.",
         "args": {
           "legs": [
-            [
-              0,
-              16000
-            ]
+            [0, 16000]
           ],
           "end": "wall",
           "style": "free_camera"
