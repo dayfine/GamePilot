@@ -23,16 +23,7 @@ let timeout_code = "cup_ride_timeout"
 let default_timeout_ms = 120_000
 let ( let* ) = Result.bind
 let where = action_name ^ " args: "
-
-let at_least least name n =
-  if n >= least then Ok n
-  else Error (Printf.sprintf "%s%s must be at least %d." where name least)
-
-let int_or ~default ~least name args =
-  match Json_field.find name args with
-  | None -> Ok default
-  | Some _ ->
-      Result.bind (Json_field.int ~where name args) (at_least least name)
+let int_or = Cup_spin.int_or ~where
 
 let pair_error i =
   Printf.sprintf
