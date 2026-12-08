@@ -182,3 +182,17 @@ let read layout m =
   else if accepts layout slots scanned then
     Option.bind scanned (fun s -> s.selected)
   else None
+
+(* A row under no cursor: read, not yellow, and navy or dark and even. *)
+let is_plain_row layout = function
+  | Some s -> (not (is_selected s)) && is_unselected layout s
+  | None -> false
+
+let without_cursor layout m =
+  let slots =
+    Array.init layout.slot_count (fun slot ->
+        Switch.Solid_color.stats m (id_of layout slot))
+  in
+  Array.length slots > 0
+  && Array.for_all (is_plain_row layout) slots
+  && ((not layout.require_slot_0) || is_strict_row layout slots.(0))

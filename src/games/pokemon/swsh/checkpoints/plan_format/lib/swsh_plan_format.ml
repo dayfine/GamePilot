@@ -8,15 +8,28 @@ let ( let+ ) = F.( let+ )
 let pose_of_plan = Zone_pose_decode.pose_of_plan
 let start_of_plan = pose_of_plan
 
+(* How the walk ends: its last leg's event, a wall, its area's banner, or
+   running out of legs. *)
+type walk_end = {
+  endpoint : Engine_rules.Stick_endpoint.t option;
+  stop_on_wall : bool;
+  stop_on_area : bool;
+}
+
 let end_event ~where args =
   let* name = F.string ~where "end" args in
+  let ends ?(wall = false) ?(area = false) endpoint =
+    Ok { endpoint; stop_on_wall = wall; stop_on_area = area }
+  in
   match (name, Engine_rules.Stick_endpoint.of_name name) with
-  | "done", _ -> Ok (None, false)
-  | "wall", _ -> Ok (None, true)
-  | _, Some event -> Ok (Some event, false)
+  | "done", _ -> ends None
+  | "wall", _ -> ends ~wall:true None
+  | "area", _ -> ends ~area:true None
+  | _, Some event -> ends (Some event)
   | _, None ->
       F.error
-        "%send must be fade_white, fade_black, dialog, prompt, wall or done."
+        "%send must be fade_white, fade_black, dialog, prompt, wall, area or \
+         done."
         where
 
 let walk_style ~where args =
@@ -49,6 +62,17 @@ let stall_check ~where args ~stop_on_wall =
     F.error "%sstall_check cannot be false with end wall." where
   else Ok check
 
+(* An area is checked by its banner, so only a measured one is accepted. *)
+let area ~where args ~stop_on_area =
+  let* name = F.string_opt ~where "area" args in
+  match name with
+  | None when stop_on_area -> F.error "%send area needs an area." where
+  | None -> Ok None
+  | Some name -> (
+      match Swsh_readers.Area_banner.shows name with
+      | Ok _ -> Ok (Some name)
+      | Error reason -> F.error "%sarea: %s" where reason)
+
 let walk_args ~where args =
   let* () =
     known_fields_only ~where
@@ -59,23 +83,27 @@ let walk_args ~where args =
         "wait_before_ms";
         "earliest_end_ms";
         "stall_check";
+        "area";
       ]
       args
   in
   let* style = walk_style ~where args in
-  let* endpoint, stop_on_wall = end_event ~where args in
+  let* { endpoint; stop_on_wall; stop_on_area } = end_event ~where args in
   let* stall_check = stall_check ~where args ~stop_on_wall in
   let* wait_before_ms = duration ~where args "wait_before_ms" in
   let* earliest_end_ms = duration ~where args "earliest_end_ms" in
+  let* area = area ~where args ~stop_on_area in
   let+ legs = bounded_legs ~where args ~earliest_end_ms in
   ({
      legs;
      style;
      endpoint;
      stop_on_wall;
+     stop_on_area;
      stall_check;
      wait_before_ms;
      earliest_end_ms;
+     area;
    }
     : T.walk)
 

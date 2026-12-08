@@ -62,18 +62,30 @@ let natures =
 let nature_name nature =
   if nature >= 0 && nature < Array.length natures then natures.(nature) else "?"
 
-let half_mask = 0xFFFF
-let half_bits = 16
-let star_limit = 16
-let psv pid = (pid lsr half_bits) lxor (pid land half_mask)
+type pid_bits = {
+  half_mask : int;
+  half_bits : int;
+  star_limit : int;
+  unshiny_bit : int;
+}
+
+let pid_bits =
+  {
+    half_mask = 0xFFFF;
+    half_bits = 16;
+    star_limit = 16;
+    unshiny_bit = 0x1000_0000;
+  }
+
+let psv pid = (pid lsr pid_bits.half_bits) lxor (pid land pid_bits.half_mask)
 
 let shiny_of_pid ~pid ~tsv =
   let psv = psv pid in
   if psv = tsv then Square
-  else if tsv lxor psv < star_limit then Star
+  else if tsv lxor psv < pid_bits.star_limit then Star
   else Not_shiny
 
-let is_shiny ~pid ~tsv = tsv lxor psv pid < star_limit
+let is_shiny ~pid ~tsv = tsv lxor psv pid < pid_bits.star_limit
 
 type template = {
   species : string;
@@ -85,10 +97,8 @@ type template = {
 }
 
 (* The PID bit flipped to make a shiny PID not shiny. *)
-let unshiny_bit = 0x1000_0000
-
 let force_not_shiny pid ~tsv =
-  if is_shiny ~pid ~tsv then pid lxor unshiny_bit else pid
+  if is_shiny ~pid ~tsv then pid lxor pid_bits.unshiny_bit else pid
 
 (* The XOR between PSV and TSV that each kind of shiny is forced to. *)
 let forced_xor = function Square -> 0 | Star -> 1 | Not_shiny -> 2
@@ -96,9 +106,9 @@ let forced_xor = function Square -> 0 | Star -> 1 | Not_shiny -> 2
 let force_shiny pid ~tsv shiny =
   if shiny_of_pid ~pid ~tsv = shiny then pid
   else
-    let low = pid land half_mask in
-    let high = low lxor tsv lxor forced_xor shiny land half_mask in
-    (high lsl half_bits) lor low
+    let low = pid land pid_bits.half_mask in
+    let high = low lxor tsv lxor forced_xor shiny land pid_bits.half_mask in
+    (high lsl pid_bits.half_bits) lor low
 
 (* The PID re-rolled for this trainer: shiny (of the same kind) for exactly the
    rolls that were shiny for the generated trainer id [sidtid]. *)
@@ -116,21 +126,21 @@ let resolve_shiny pid ~sidtid ~tsv ~shiny_locked =
 type source = { next : unit -> int }
 
 let roll source modulo = source.next () mod modulo
-let stat_count = 6
-let perfect_iv = 31
-let iv_values = 32
-let unset_iv = -1
+
+type iv_roll = { stat_count : int; perfect : int; values : int; unset : int }
+
+let iv_roll = { stat_count = 6; perfect = 31; values = 32; unset = -1 }
 
 let roll_ivs source tmpl =
-  let ivs = Array.make stat_count unset_iv in
+  let ivs = Array.make iv_roll.stat_count iv_roll.unset in
   let placed = ref 0 in
   while !placed < tmpl.guaranteed_ivs do
-    let index = roll source stat_count in
-    if ivs.(index) = unset_iv then (
-      ivs.(index) <- perfect_iv;
+    let index = roll source iv_roll.stat_count in
+    if ivs.(index) = iv_roll.unset then (
+      ivs.(index) <- iv_roll.perfect;
       incr placed)
   done;
-  let fill iv = if iv = unset_iv then roll source iv_values else iv in
+  let fill iv = if iv = iv_roll.unset then roll source iv_roll.values else iv in
   (* In stat order: each unset IV takes the next roll. *)
   Array.iteri (fun c iv -> ivs.(c) <- fill iv) ivs;
   {
@@ -142,8 +152,24 @@ let roll_ivs source tmpl =
     speed = ivs.(5);
   }
 
-let hidden_ability = 2
-let ability_choices = 2
+type trait_rolls = {
+  hidden_ability : int;
+  ability_choices : int;
+  gender_range : int;
+  nature_count : int;
+  size_first : int;
+  size_second : int;
+}
+
+let trait_rolls =
+  {
+    hidden_ability = 2;
+    ability_choices = 2;
+    gender_range = 253;
+    nature_count = 25;
+    size_first = 129;
+    size_second = 128;
+  }
 
 let roll_ability source tmpl =
   match tmpl.ability_kind with
@@ -151,25 +177,20 @@ let roll_ability source tmpl =
   | 2 ->
       (* Hidden ability: the roll still happens, its value is ignored. *)
       ignore (source.next ());
-      hidden_ability
-  | _ -> roll source ability_choices
-
-let gender_roll_range = 253
+      trait_rolls.hidden_ability
+  | _ -> roll source trait_rolls.ability_choices
 
 let roll_gender source tmpl =
   match tmpl.gender_ratio with
   | 255 -> Genderless
   | 254 -> Female
   | 0 -> Male
-  | ratio -> if roll source gender_roll_range + 1 < ratio then Female else Male
-
-let nature_count = 25
-let size_first_roll = 129
-let size_second_roll = 128
+  | ratio ->
+      if roll source trait_rolls.gender_range + 1 < ratio then Female else Male
 
 let roll_size source =
-  let first = roll source size_first_roll in
-  first + roll source size_second_roll
+  let first = roll source trait_rolls.size_first in
+  first + roll source trait_rolls.size_second
 
 (* generate_static_impl: every roll in the game's order. *)
 let generate_from source tmpl ~tsv ~synchronize_nature =
@@ -185,7 +206,7 @@ let generate_from source tmpl ~tsv ~synchronize_nature =
   let nature =
     match synchronize_nature with
     | Some nature -> nature
-    | None -> roll source nature_count
+    | None -> roll source trait_rolls.nature_count
   in
   let height = roll_size source in
   let weight = roll_size source in

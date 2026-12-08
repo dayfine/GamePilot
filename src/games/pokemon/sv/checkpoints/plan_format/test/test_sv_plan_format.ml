@@ -60,6 +60,7 @@ type until = Sv_rules.Walk_args.until =
   | Dialog of mode
   | Dialog_race of { mode : mode; stick : float * float }
   | Enter_door
+  | Talk_probe
   | Battle
 [@@deriving show]
 
@@ -179,6 +180,7 @@ type action = Sv_rules.Action.t =
   | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
   | Fly_to_overlapping_flypoint
   | Remember_moves of { member : int; moves : remember_move list }
+  | Mash_until_white_triangle of { button : button; limit_ms : int }
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -417,6 +419,19 @@ let decode_cases =
                path = Legs [ { angle_deg = 0.; walk_ms = 3000 } ];
                until = Some Enter_door;
              });
+    "legs on foot, then a talk probe"
+    >:: decodes_to "walk" {|{"legs": [[225.0, 300]], "end": "talk_probe"}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               path = Legs [ { angle_deg = 225.; walk_ms = 300 } ];
+               until = Some Talk_probe;
+             });
+    "a talk probe takes no mode"
+    >:: refused "walk"
+          {|{"legs": [], "end": "talk_probe", "mode": "directional"}|}
+          "mode and stick do not belong with \"end\": \"talk_probe\".";
     "sticks by ride"
     >:: decodes_to "walk" {|{"by": "ride", "sticks": [["forward", 500]]}|}
           (Walk
@@ -460,8 +475,8 @@ let decode_cases =
           "mode needs an \"end\".";
     "an end other than a dialog"
     >:: refused "walk" {|{"legs": [[0, 0]], "end": "fade_white"}|}
-          "end must be \"dialog\", \"dialog_race\", \"enter_door\", or \
-           \"battle\".";
+          "end must be \"dialog\", \"dialog_race\", \"enter_door\", \
+           \"talk_probe\", or \"battle\".";
     "dialog_race with default stick"
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
           (Walk
@@ -1030,11 +1045,33 @@ let remember_cases =
           "moves[0].row must be 0 or more, or null.";
   ]
 
+let white_triangle_cases =
+  [
+    "mash A into the hide-and-seek: the fork's 200 s"
+    >:: decodes_to "mash_until_white_triangle" {|{"button": "A"}|}
+          (Mash_until_white_triangle { button = A; limit_ms = 200_000 });
+    "mash B after a battle: the fork's 100 s"
+    >:: decodes_to "mash_until_white_triangle" {|{"button": "B"}|}
+          (Mash_until_white_triangle { button = B; limit_ms = 100_000 });
+    "a limit of its own"
+    >:: decodes_to "mash_until_white_triangle"
+          {|{"button": "B", "limit_ms": 30000}|}
+          (Mash_until_white_triangle { button = B; limit_ms = 30_000 });
+    "no button refused"
+    >:: refused "mash_until_white_triangle" {|{}|} "button is missing.";
+    "a button other than A or B refused"
+    >:: refused "mash_until_white_triangle" {|{"button": "X"}|}
+          "button must be \"A\" or \"B\".";
+    "a zero limit refused"
+    >:: refused "mash_until_white_triangle" {|{"button": "A", "limit_ms": 0}|}
+          "limit_ms must be positive.";
+  ]
+
 let () =
   run_test_tt_main
     ("SV plan format"
     >::: decode_cases @ battle_cases @ titan_cases @ barrage_cases
-         @ remember_cases
+         @ remember_cases @ white_triangle_cases
          @ [
              enter_door_case;
              "01.06's plan: save, walk, mash, verify overworld"

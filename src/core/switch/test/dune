@@ -110,3 +110,12 @@
  (libraries ounit2 matchers gamepilot.wire gamepilot.switch)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_solid_color)
+ (modules test_solid_color)
+ (libraries
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.table_test
+  gamepilot.switch))

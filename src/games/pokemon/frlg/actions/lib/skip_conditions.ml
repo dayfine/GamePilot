@@ -1,162 +1,23 @@
-let pokedex_seen = "pokedex_seen"
-let pokedex_not_seen = "pokedex_not_seen"
-let pokedex_caught = "pokedex_caught"
-let party_slot_holds_mail = "party_slot_holds_mail"
-let party_has_species = "party_has_species"
-let bag_has_item = "bag_has_item"
-let coins_at_least = "coins_at_least"
-let on_map = "on_map"
-let route12_snorlax_gone = "route12_snorlax_gone"
-let max_party_slot = 6
+let pokedex_seen = Skip_condition_syntax.pokedex_seen
+let pokedex_not_seen = Skip_condition_syntax.pokedex_not_seen
+let pokedex_caught = Skip_condition_syntax.pokedex_caught
+let party_slot_holds_mail = Skip_condition_syntax.party_slot_holds_mail
+let party_has_species = Skip_condition_syntax.party_has_species
+let bag_has_item = Skip_condition_syntax.bag_has_item
+let coins_at_least = Skip_condition_syntax.coins_at_least
+let on_map = Skip_condition_syntax.on_map
+let route12_snorlax_gone = Skip_condition_syntax.route12_snorlax_gone
+let on_map_arg = Skip_condition_syntax.on_map_arg
+let check_on_map = Skip_condition_syntax.check_on_map
+let reads_pokedex = Skip_condition_syntax.reads_pokedex
+let reads_species = Skip_condition_syntax.reads_species
+let check_syntax = Skip_condition_syntax.check_syntax
+let check = Skip_condition_syntax.check
 
-let on_map_arg condition =
-  let prefix = on_map ^ ":" in
-  if String.starts_with ~prefix condition then
-    Some
-      (String.sub condition (String.length prefix)
-         (String.length condition - String.length prefix))
-  else None
-
-let unknown_map known m =
-  if List.mem m known then Ok ()
-  else Error (Printf.sprintf "skip_if on_map:%s: %s is no Fly destination" m m)
-
-let check_on_map ~fly_maps conditions =
-  match List.filter_map on_map_arg conditions with
-  | [] -> Ok ()
-  | named ->
-      let check known =
-        List.fold_left
-          (fun ok m -> Result.bind ok (fun () -> unknown_map known m))
-          (Ok ()) named
-      in
-      Result.bind (fly_maps ()) check
-
-type pokedex_want = Seen | Not_seen | Caught
-type pokedex = { species : string; want : pokedex_want }
-
-type parsed =
-  | Pokedex of pokedex
-  | Party_mail of int
-  | Party_species of string
-  | Bag_item of { slug : string; min_qty : int }
-  | Coins of int
-  | Route12_snorlax_gone
-
-let split_prefix condition =
-  match String.index_opt condition ':' with
-  | None -> None
-  | Some i ->
-      let kind = String.sub condition 0 i in
-      let arg =
-        String.sub condition (i + 1) (String.length condition - i - 1)
-      in
-      Some (kind, arg)
-
-(* The species a Pokédex condition names, and the entry it holds for. *)
-let pokedex_condition condition =
-  let want k =
-    if k = pokedex_seen then Some Seen
-    else if k = pokedex_not_seen then Some Not_seen
-    else if k = pokedex_caught then Some Caught
-    else None
-  in
-  match split_prefix condition with
-  | Some (k, species) -> Option.map (fun want -> { species; want }) (want k)
-  | None -> None
-
-let parse_slot arg =
-  match int_of_string_opt arg with
-  | Some n when 1 <= n && n <= max_party_slot -> Some n
-  | _ -> None
-
-let parse_positive arg =
-  match int_of_string_opt arg with Some n when n >= 1 -> Some n | _ -> None
-
-let parse_bag_arg arg =
-  match String.split_on_char ':' arg with
-  | [ slug; qty ] when slug <> "" ->
-      Option.map (fun min_qty -> (slug, min_qty)) (parse_positive qty)
-  | _ -> None
-
-let parse_condition condition =
-  match split_prefix condition with
-  | Some _ when pokedex_condition condition <> None ->
-      Option.map (fun p -> Pokedex p) (pokedex_condition condition)
-  | Some (k, arg) when k = party_slot_holds_mail ->
-      Option.map (fun s -> Party_mail s) (parse_slot arg)
-  | Some (k, slug) when k = party_has_species && slug <> "" ->
-      Some (Party_species slug)
-  | Some (k, arg) when k = bag_has_item ->
-      Option.map
-        (fun (slug, min_qty) -> Bag_item { slug; min_qty })
-        (parse_bag_arg arg)
-  | Some (k, arg) when k = coins_at_least ->
-      Option.map (fun n -> Coins n) (parse_positive arg)
-  | None when condition = route12_snorlax_gone -> Some Route12_snorlax_gone
-  | _ -> None
-
-let reads_pokedex condition = pokedex_condition condition <> None
-
-let reads_species condition =
-  match split_prefix condition with
-  | Some (k, _) -> reads_pokedex condition || k = party_has_species
-  | None -> false
-
-let unknown_pokedex condition slug =
-  Error
-    (Printf.sprintf "skip_if %s: %s is no Kanto Pokedex species" condition slug)
-
-let unknown_species condition slug =
-  Error (Printf.sprintf "skip_if %s: %s is no FireRed species" condition slug)
-
-let check_mail_syntax condition arg =
-  match parse_slot arg with
-  | Some _ -> Ok ()
-  | None ->
-      Error
-        (Printf.sprintf "skip_if %s: %s is not a party slot (1..%d)" condition
-           arg max_party_slot)
-
-let check_bag_syntax condition arg =
-  match parse_bag_arg arg with
-  | Some _ -> Ok ()
-  | None ->
-      Error
-        (Printf.sprintf "skip_if %s: expected <item-slug>:<min_qty>=1" condition)
-
-let check_coins_syntax condition arg =
-  match parse_positive arg with
-  | Some _ -> Ok ()
-  | None ->
-      Error
-        (Printf.sprintf "skip_if %s: %s is not a positive coin count" condition
-           arg)
-
-let check_syntax condition =
-  match split_prefix condition with
-  | Some (k, arg) when k = party_slot_holds_mail ->
-      check_mail_syntax condition arg
-  | Some (k, "") when k = party_has_species ->
-      Error (Printf.sprintf "skip_if %s: species slug is empty" condition)
-  | Some (k, arg) when k = bag_has_item -> check_bag_syntax condition arg
-  | Some (k, arg) when k = coins_at_least -> check_coins_syntax condition arg
-  | _ -> Ok ()
-
-let check_species species condition =
-  match split_prefix condition with
-  | Some (_, slug) when reads_pokedex condition ->
-      if Pokedex_entry.number_of species slug = None then
-        unknown_pokedex condition slug
-      else Ok ()
-  | Some (k, slug) when k = party_has_species ->
-      if List.assoc_opt slug species = None then unknown_species condition slug
-      else Ok ()
-  | _ -> Ok ()
-
-let check species condition =
-  Result.bind (check_syntax condition) (fun () ->
-      check_species species condition)
+type pokedex_want = Skip_condition_syntax.pokedex_want =
+  | Seen
+  | Not_seen
+  | Caught
 
 let not_read cause =
   ( "not read ("
@@ -248,18 +109,24 @@ type readers = {
 }
 
 let evaluate readers = function
-  | Pokedex p -> answer ~want:p.want (readers.entry p.species)
-  | Party_mail slot -> mail_answer ~slot (readers.marks ())
-  | Party_species species -> species_answer ~species (readers.party ())
-  | Bag_item { slug; min_qty } -> bag_answer ~min_qty (readers.bag slug)
-  | Coins min -> coins_answer ~min (readers.coins ())
-  | Route12_snorlax_gone -> readers.bridge ()
+  | Skip_condition_syntax.Pokedex p ->
+      Some (answer ~want:p.want (readers.entry p.species))
+  | Party_mail slot -> Some (mail_answer ~slot (readers.marks ()))
+  | Party_species species -> Some (species_answer ~species (readers.party ()))
+  | Bag_item { slug; min_qty } -> Some (bag_answer ~min_qty (readers.bag slug))
+  | Coins min -> Some (coins_answer ~min (readers.coins ()))
+  | Route12_snorlax_gone -> Some (readers.bridge ())
+  | Other -> None
 
 let condition_holds ~log readers condition =
-  match parse_condition condition with
+  let answer =
+    Option.bind
+      (Result.to_option (Skip_condition_syntax.parse condition))
+      (evaluate readers)
+  in
+  match answer with
   | None -> false
-  | Some parsed ->
-      let what, holds = evaluate readers parsed in
+  | Some (what, holds) ->
       log (Printf.sprintf "[Skip] %s: %s." condition what);
       holds
 

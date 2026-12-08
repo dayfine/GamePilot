@@ -4,7 +4,8 @@
     timed walks ({!Walk_args}), and a checkpoint promises what the screen shows
     where it ends. Over the engine alone, not the Pokémon rules. Pure; how a
     plan writes them is [Plza_plan_format], what a run keeps
-    [Plza_event_snapshot]; [Plza_engine] applies the engine to the three. *)
+    [Engine_event_snapshot.Zone_event_snapshot]; [Plza_engine] applies the
+    engine to the three. *)
 
 module Walk_args = Walk_args
 (** {!Walk_args}: a walk's legs and end. *)

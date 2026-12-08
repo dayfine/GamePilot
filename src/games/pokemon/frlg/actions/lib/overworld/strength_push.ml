@@ -100,7 +100,7 @@ let clear_interrupt ~flee ~log () =
   let s =
     if first.showing.battle then (
       log "Boulder: a wild battle stopped the push; running from it.";
-      flee ();
+      M.raise_error (flee ());
       wait_out_battle_exit ~log;
       wait_quiet ())
     else if first.showing.dialog then (

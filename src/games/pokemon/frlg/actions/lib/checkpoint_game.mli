@@ -11,7 +11,8 @@
 type config = Checkpoint_state.config = {
   world : Frlg_overworld.Frlg_steps.world;
   gait : Frlg_overworld.Route_legs.gait;
-  flee : unit -> unit;  (** Runs from a wild battle, back to the overworld. *)
+  flee : unit -> (unit, Pokemon_engine.Failure.cause) result;
+      (** Runs from a wild battle, back to the overworld. *)
   flags : string -> bool;
   party : Party_roster.t option;
       (** The party at the checkpoint's start; [None]: read from the game before

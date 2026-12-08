@@ -48,34 +48,36 @@ type under_way = {
   mutable caught : catch list;
 }
 
-exception Ended of end_
-
-let stop end_ = raise (Ended end_)
+let ( let* ) = Result.bind
 let target r = Capture_plan.target_name r.plan.target
 let species_name s = Option.value s ~default:"an unread species"
 
 let run_and_stop r end_ =
-  if r.game_steps.flee () then stop end_
-  else stop (Failed ("couldn't run from " ^ target r))
+  if r.game_steps.flee () then Error end_
+  else Error (Failed ("couldn't run from " ^ target r))
 
 let destination_name = function Party -> "party" | Pc -> "PC"
 
 let next_encounter r =
-  if r.encounters >= r.plan.max_encounters then stop Out_of_encounters;
-  if r.balls >= r.plan.max_balls then stop (Out_of_balls None);
-  if not (r.game_steps.find_encounter ()) then stop No_encounter;
-  r.encounters <- r.encounters + 1
+  if r.encounters >= r.plan.max_encounters then Error Out_of_encounters
+  else if r.balls >= r.plan.max_balls then Error (Out_of_balls None)
+  else if not (r.game_steps.find_encounter ()) then Error No_encounter
+  else (
+    r.encounters <- r.encounters + 1;
+    Ok ())
 
 (* To the party, or to the PC when the party is full. *)
 let caught r species =
   let destination = if r.party < party_size then Party else Pc in
   if not (r.game_steps.finish_catch destination) then
-    stop (Failed "the overworld didn't come back after the catch");
-  if destination = Party then r.party <- r.party + 1;
-  r.caught <- r.caught @ [ { species; destination } ];
-  r.game_steps.log
-    (Printf.sprintf "Capture: caught %s, to the %s." (species_name species)
-       (destination_name destination))
+    Error (Failed "the overworld didn't come back after the catch")
+  else (
+    if destination = Party then r.party <- r.party + 1;
+    r.caught <- r.caught @ [ { species; destination } ];
+    r.game_steps.log
+      (Printf.sprintf "Capture: caught %s, to the %s." (species_name species)
+         (destination_name destination));
+    Ok ())
 
 (* The target's battle, from the action menu: balls until caught. *)
 let rec target_battle r species turn =
@@ -92,9 +94,9 @@ let rec target_battle r species turn =
         target_battle r species (turn + 1)
     | No_balls ->
         run_and_stop r (Out_of_balls (Some ("the bag has no " ^ r.plan.ball)))
-    | Player_fainted -> stop Player_fainted
+    | Player_fainted -> Error Player_fainted
     | Throw_failed ->
-        stop (Failed "the throw didn't end in a catch or at the battle menu")
+        Error (Failed "the throw didn't end in a catch or at the battle menu")
 
 let is_target (plan : Capture_plan.t) (e : encounter) =
   match plan.target with
@@ -110,8 +112,8 @@ let log_encounter r (e : encounter) ending =
 
 let run_from r (e : encounter) =
   log_encounter r e ", running";
-  if not (r.game_steps.flee ()) then
-    stop (Failed ("couldn't run from " ^ species_name e.species))
+  if r.game_steps.flee () then Ok ()
+  else Error (Failed ("couldn't run from " ^ species_name e.species))
 
 let battle r =
   let e = r.game_steps.read_encounter () in
@@ -121,10 +123,11 @@ let battle r =
   else run_from r e
 
 let rec catches r =
-  if List.length r.caught < r.plan.catches then (
-    next_encounter r;
-    battle r;
-    catches r)
+  if List.length r.caught >= r.plan.catches then Ok ()
+  else
+    let* () = next_encounter r in
+    let* () = battle r in
+    catches r
 
 let run game_steps (plan : Capture_plan.t) ~party =
   game_steps.log
@@ -132,9 +135,7 @@ let run game_steps (plan : Capture_plan.t) ~party =
        (Capture_plan.target_name plan.target)
        plan.ball party);
   let r = { game_steps; plan; party; encounters = 0; balls = 0; caught = [] } in
-  let end_ =
-    match catches r with () -> All_caught | exception Ended end_ -> end_
-  in
+  let end_ = match catches r with Ok () -> All_caught | Error end_ -> end_ in
   { end_; encounters = r.encounters; balls_thrown = r.balls; caught = r.caught }
 
 let end_name = function

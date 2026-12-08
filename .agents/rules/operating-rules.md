@@ -158,14 +158,32 @@ The program never soft resets or goes back to the last save while a shiny target
 - Apply: a new checkpoint runs three passes on whichever edition is loaded first, then one on the
   other. Don't delete a save to re-verify old checkpoints; a planned wipe does that.
 
+### Inside a town, fly past it before planning a route through it
+
+- Why: the stitched colour map shows no town levels, walls, terraces or stairs, so planner routes
+  through Artazon stopped at a new wall on every try (ten console runs, 2026-12-07); flying to its
+  already-registered east Pokécenter and riding open ground passed first time.
+- Apply: before routing through an SV town, open the map (Y) and look for a registered flypoint
+  past it (a wing by the Pokécenter icon); measure it into `fly_places.json` and fly, outdoors only.
+  Plan rides on open ground; use `--avoid` for areas the map can't see into. After two failures
+  inside a town, ask the user for a recorded hand route.
+
+### A timed pass is not proof: check the story moved
+
+- Why: a gym-test checkpoint of timed walks "passed" while the player never left the lobby, and
+  another while its counter stayed at 0 (2026-12-07).
+- Apply: after a first pass of a checkpoint whose steps are timed, read its frames for the flag
+  that should move (a counter, a talk, a place) before running it three times.
+
 ## PR workflow
 
 ### Merge PRs one by one; don't let them pile up
 
 - Why: piled-up PRs go stale, conflict and hide progress (said in a working session, 2026-11-29).
 - Apply: when `sh dev/review/pr_gate_status.sh` shows green CI with no current verdict, start
-  qc-structural at once and merge on APPROVED (`sh dev/review/merge_pr.sh`), without waiting for
-  the owning agent.
+  qc-structural at once (Tier 0 PRs skip qc-structural per `.agents/rules/autosubmission-policy.md`)
+  and merge when the gate allows (`sh dev/review/merge_pr.sh`), without waiting for the owning
+  agent.
 
 ### Keep at most five open PRs per game, and label every PR
 
@@ -175,8 +193,9 @@ The program never soft resets or goes back to the last save while a shiny target
   (`gh pr list --label game:<game>`). At five, merge, finish or close one first. Label each PR at
   creation and keep the labels current:
   - `game:<game>` (`game:sv`, `game:swsh`, ...) for game code, plans or maps.
-  - `review:user` while it waits on the user (a design doc, a PR reworked twice, a design
-    question); remove it once the user has answered.
+  - `review:user` while it waits on the user (a design doc, a PR reworked twice, a `gate/policy`
+    change, or a design question; enforced as Tier 3 by `dev/review/gate_row.py`); remove it once
+    the user has answered.
   - `stacked` while its base is another open PR; remove it when it is retargeted to main.
   - `design` for a design doc or a PR whose main question is a design call.
   Briefs for agents that open PRs say which labels to set.

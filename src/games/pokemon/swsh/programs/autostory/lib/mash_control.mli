@@ -55,3 +55,16 @@ val talk :
     dialog or fade opens within [open_timeout_ms] (default 2.5 s). Then mashes A
     to free control ({!mash_until_overworld}) or, when [until_battle], to the
     battle menu ({!mash_until_battle}). *)
+
+val no_scene_code : string
+(** The failure code of {!await_scene} when nothing opens: [scene_no_text]. *)
+
+val await_scene :
+  ?until_battle:bool ->
+  open_timeout_ms:int ->
+  game_steps ->
+  timeout_ms:int ->
+  (unit, Engine_run.Failure.cause) result
+(** Like {!talk} without the A press: waits for a scene someone else starts,
+    such as a trainer walking up; [scene_no_text] unless a dialog or fade opens
+    within [open_timeout_ms]. *)

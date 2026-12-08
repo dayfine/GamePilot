@@ -31,6 +31,7 @@
   gamepilot.run_record
   gamepilot.engine_series
   gamepilot.frlg_ctl_readers
+  gamepilot.swsh_ctl_readers
   gamepilot.ctl_script
   gamepilot.switch
   gamepilot.pokemon_home

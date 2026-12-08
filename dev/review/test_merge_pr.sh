@@ -17,6 +17,13 @@ case "$1 $2" in
 "pr list") cat "$FAKE_GH/list" ;;
 "pr ready") echo "ready $3" >>"$FAKE_GH/log" ;;
 "api --paginate") cat "$FAKE_GH/files" ;;
+"api -H")
+    url=$4
+    path=${url#repos/*/contents/}
+    ref=${path#*?ref=}
+    path=${path%\?ref=*}
+    cat "$FAKE_GH/blobs/$ref/$path"
+    ;;
 "api -X")
     echo "$*" >>"$FAKE_GH/log"
     [ ! -e "$FAKE_GH/refuse" ] || { echo "Head branch was modified" >&2; exit 1; }
@@ -147,4 +154,46 @@ has "a merge with no verdict is listed" "3	2026-12-06T03:00:00Z	someone	pass	non
 files docs/a.md
 printf '3\n' >"$fake/list"
 lacks "a docs-only merge is not listed" "3	2026" "$(sh "$here/ungated_merges.sh")"
+
+# Tier 0: waiver-shrink merges without a qc-structural verdict and is not listed by ungated_merges.sh.
+printf '{"path": "dev/lint/ocaml_lint_exceptions.conf", "status": "modified", "additions": 0, "deletions": 3}\n' >"$fake/files"
+pr 7 "$green" "" "$open"
+has "a waiver-shrink PR merges with no verdict" "merged at $tip (merge (tier 0: waiver-shrink))" \
+    "$(merge 7 --message m)"
+pr 3 "$green" "" "$merged"
+printf '3\n' >"$fake/list"
+lacks "a waiver-shrink merge is not listed" "3	2026" "$(sh "$here/ungated_merges.sh")"
+
+# Tier 0: comment-only .ml merges without a qc-structural verdict via annotate_comment_only.py.
+cat >"$fake/comment_only_bin" <<'CHECKER'
+#!/bin/sh
+[ "$1" = "--comment-only" ] && [ -f "$2" ] && [ -f "$3" ] || exit 2
+[ -e "$FAKE_GH/comment_only_ok" ]
+CHECKER
+chmod +x "$fake/comment_only_bin"
+mkdir -p "$fake/blobs/$old/src" "$fake/blobs/$tip/src"
+printf '(* old *)\nlet x = 1\n' >"$fake/blobs/$old/src/a.ml"
+printf '(* new *)\nlet x = 1\n' >"$fake/blobs/$tip/src/a.ml"
+printf '{"path": "src/a.ml", "status": "modified", "additions": 1, "deletions": 1}\n' >"$fake/files"
+pr 7 "$green" "" "$open \"baseRefOid\": \"$old\","
+touch "$fake/comment_only_ok"
+has "a comment-only .ml PR merges with no verdict" "merged at $tip (merge (tier 0: comment-only))" \
+    "$(GAMEPILOT_COMMENT_ONLY_BIN="$fake/comment_only_bin" merge 7 --message m)"
+rm -f "$fake/comment_only_ok"
+got=$(GAMEPILOT_COMMENT_ONLY_BIN="$fake/comment_only_bin" merge 7 --message m)
+has "a non-comment-only .ml PR is refused without verdict" "exit 1" "$got"
+has "a non-comment-only .ml PR asks for qc-structural" "\"run qc-structural\"" "$got"
+got=$(GAMEPILOT_COMMENT_ONLY_BIN="$fake/missing_bin" merge 7 --message m)
+has "missing comment-only checker falls back conservatively" "exit 1" "$got"
+has "missing comment-only checker asks for qc-structural" "\"run qc-structural\"" "$got"
+
+# Tier 3: gate/policy and review:user are refused even when APPROVED.
+files dev/review/gate_row.py
+pr 7 "$green" "$(review "$tip" APPROVED)" "$open"
+refused "a gate/policy PR" "\"user review (gate/policy: dev/review/gate_row.py)\""
+
+files src/a.ml
+pr 7 "$green" "$(review "$tip" APPROVED)" "$open \"labels\": [{\"name\": \"review:user\"}],"
+refused "a review:user labeled PR" "\"user review (review:user label)\""
+
 exit $failures

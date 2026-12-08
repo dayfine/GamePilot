@@ -3,7 +3,7 @@ module Walk = Swsh_actions.Screen_walk
 
 let motion_frame_of_measurements (m : Effects.measurements) : Walk.motion_frame
     =
-  { at_ms = m.t_ms; flow = Overworld_flow.raw m }
+  { at_ms = m.t_ms; flow = Overworld_flow.raw m; area = Area_banner.area m }
 
 let classify_dialog m : Walk.observation =
   match Dialog_box.read m with

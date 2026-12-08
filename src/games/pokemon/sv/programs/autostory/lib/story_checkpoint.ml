@@ -20,7 +20,8 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
       ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
       | Open_menu | Ensure_overworld | Dismount | Trainer_battle _
       | Titan_battle _ | Olive_roll | Star_barrage _ | Fly _
-      | Fly_to_overlapping_flypoint | Remember_moves _ ) ->
+      | Fly_to_overlapping_flypoint | Remember_moves _
+      | Mash_until_white_triangle _ ) ->
       true
   | Talk -> true
   | Save | Answer _ | Scene | Named_action _ | Game Opening_movie -> false
@@ -78,6 +79,17 @@ let remember_moves ~(backend : Wire.backend) ~log ~member ~moves =
     (Engine_run.Failure.cause ~repeats:false "remember_moves")
     (Effects.with_probes (RM.probes ~picture:backend.viewport) (fun () ->
          RM.run (RM.live_game_steps ~log) ~member ~moves))
+
+(* The triangle's template is read from the repo when the event runs, as
+   Live_map_tutorial reads its own. *)
+let mash_until_white_triangle ~(backend : Wire.backend) ~button ~limit_ms =
+  match Repo_io.Repo_files.read_bytes Sv_readers.White_triangle.template with
+  | Error e -> Error (Engine_run.Failure.cause ~repeats:true "white_triangle" e)
+  | Ok template_png ->
+      Sv_actions.Mash_until_white_triangle.run ~picture:backend.viewport
+        ~template_png
+        ~button:(Sv_actions.Story_input.plan_button button)
+        ~limit_ms
 
 (* The barrage reads the minimap from the overworld's ball. *)
 let barrage_steps (steps : Walk_and_talk.game_steps) ~name =
@@ -145,6 +157,8 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
         Overworld_menu.fly_to_overlapping_flypoint
   | Remember_moves { member; moves } ->
       remember_moves ~backend ~log ~member ~moves
+  | Mash_until_white_triangle { button; limit_ms } ->
+      mash_until_white_triangle ~backend ~button ~limit_ms
 
 let run_builtin ~save ~walk_and_talk ~travel (event : Sv_engine.Plan.event) =
   after_other_event ~travel event;

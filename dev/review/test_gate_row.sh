@@ -139,4 +139,105 @@ late() { # merged at 03:00, with an APPROVED verdict at the tip posted at the ti
 check "a verdict posted before the merge counts" ok "$(late 2026-12-06T02:59:00Z | column 3)"
 check "a verdict posted after the merge does not" none "$(late 2026-12-06T04:00:00Z | column 3)"
 check "the title is the last column" t "$(pr "$code" "$green" "" | column 6)"
+
+# --- Tier 0: comment-only and waiver-shrink ---
+comment_file='{"path": "src/a.ml", "changeType": "MODIFIED", "additions": 5, "deletions": 3, "commentOnly": true}'
+check "comment-only .ml skips qc-structural" skip "$(pr "$comment_file" "$green" "" | column 3)"
+check "comment-only .ml merges as tier 0" "merge (tier 0: comment-only)" \
+    "$(pr "$comment_file" "$green" "" | column 4)"
+check "comment-only .ml is ready" ready "$(pr "$comment_file" "$green" "" | column 5)"
+
+make_files() { # count, extra json fields
+    python3 -I -c 'import json, sys
+n = int(sys.argv[1])
+extra = json.loads(sys.argv[2])
+items = []
+for i in range(n):
+    d = {"path": f"src/f{i}.ml", "changeType": "MODIFIED"}
+    d.update(extra)
+    items.append(json.dumps(d))
+print(", ".join(items))' "$1" "$2"
+}
+c18=$(make_files 18 '{"additions": 10, "deletions": 5, "commentOnly": true}')
+check "18 comment-only .ml files stay tier 0 (<=20 files, <=400 lines)" "merge (tier 0: comment-only)" \
+    "$(pr "$c18" "$green" "" | column 4)"
+c21=$(make_files 21 '{"additions": 2, "deletions": 2, "commentOnly": true}')
+check "21 comment-only .ml files exceed tier 0 and require qc-structural" "run qc-structural" \
+    "$(pr "$c21" "$green" "" | column 4)"
+check "21 comment-only .ml files when approved are large diff" \
+    "merge (structural: large diff: 21 files, 84 lines)" \
+    "$(pr "$c21" "$green" "$(review "$tip" APPROVED)" | column 4)"
+c_over_lines='{"path": "src/a.ml", "changeType": "MODIFIED", "additions": 201, "deletions": 200, "commentOnly": true}'
+check "comment-only .ml over 400 lines requires qc-structural" "run qc-structural" \
+    "$(pr "$c_over_lines" "$green" "" | column 4)"
+check "commentOnly false requires qc-structural" "run qc-structural" \
+    "$(pr '{"path": "src/a.ml", "changeType": "MODIFIED", "additions": 1, "deletions": 1, "commentOnly": false}' "$green" "" | column 4)"
+check "commentOnly on .mli is not tier 0" "run qc-structural" \
+    "$(pr '{"path": "src/a.mli", "changeType": "MODIFIED", "additions": 1, "deletions": 1, "commentOnly": true}' "$green" "" | column 4)"
+
+waiver_shrink='{"path": "dev/lint/ocaml_lint_exceptions.conf", "changeType": "MODIFIED", "additions": 0, "deletions": 4}'
+check "waiver-shrink skips qc-structural" skip "$(pr "$waiver_shrink" "$green" "" | column 3)"
+check "waiver-shrink merges as tier 0" "merge (tier 0: waiver-shrink)" \
+    "$(pr "$waiver_shrink" "$green" "" | column 4)"
+check "waiver-shrink is ready" ready "$(pr "$waiver_shrink" "$green" "" | column 5)"
+check "waiver file with additions requires qc-structural" "run qc-structural" \
+    "$(pr '{"path": "dev/lint/ocaml_lint_exceptions.conf", "changeType": "MODIFIED", "additions": 1, "deletions": 4}' "$green" "" | column 4)"
+check "waiver-shrink plus code requires qc-structural" "run qc-structural" \
+    "$(pr "$waiver_shrink, $code" "$green" "" | column 4)"
+
+rest2=$(mktemp)
+printf '%s\n' '{"path": "src/a.ml", "status": "modified", "additions": 3, "deletions": 2, "commentOnly": true}' >"$rest2"
+check "REST file list preserves commentOnly/additions/deletions" "merge (tier 0: comment-only)" \
+    "$(pr "$code" "$green" "" | python3 -I "$here/gate_row.py" "$rest2" | cut -f 4)"
+rm -f "$rest2"
+
+# --- Tier 1 vs Tier 2: src/engine/ shared .mli and large diff ---
+check "src/engine/ .mli is a shared interface (tier 2)" \
+    "merge (structural: shared interface: src/engine/run/lib/a.mli)" \
+    "$(pr '{"path": "src/engine/run/lib/a.mli", "changeType": "MODIFIED"}' "$green" "$(review "$tip" APPROVED)" | column 4)"
+f15=$(make_files 15 '{"additions": 10, "deletions": 10}')
+check "15 files / 300 lines stays tier 1" merge \
+    "$(pr "$f15" "$green" "$(review "$tip" APPROVED)" | column 4)"
+f16=$(make_files 16 '{"additions": 5, "deletions": 5}')
+check "16 files escalates to large diff (tier 2)" \
+    "merge (structural: large diff: 16 files, 160 lines)" \
+    "$(pr "$f16" "$green" "$(review "$tip" APPROVED)" | column 4)"
+check "401 changed lines escalates to large diff (tier 2)" \
+    "merge (structural: large diff: 1 files, 401 lines)" \
+    "$(pr '{"path": "src/a.ml", "additions": 201, "deletions": 200}' "$green" "$(review "$tip" APPROVED)" | column 4)"
+
+# --- Tier 3: gate/policy and review:user ---
+check "AGENTS.md goes to user review (gate/policy)" "user review (gate/policy: AGENTS.md)" \
+    "$(pr '{"path": "AGENTS.md"}' "$green" "" | column 4)"
+check "autosubmission-policy.md goes to user review (gate/policy)" \
+    "user review (gate/policy: .agents/rules/autosubmission-policy.md)" \
+    "$(pr '{"path": ".agents/rules/autosubmission-policy.md"}' "$green" "" | column 4)"
+check "dev/review/ goes to user review (gate/policy)" \
+    "user review (gate/policy: dev/review/gate_row.py)" \
+    "$(pr '{"path": "dev/review/gate_row.py"}' "$green" "$(review "$tip" APPROVED)" | column 4)"
+check ".github/workflows/ goes to user review (gate/policy)" \
+    "user review (gate/policy: .github/workflows/review-tools.yml)" \
+    "$(pr '{"path": ".github/workflows/review-tools.yml"}' "$green" "$(review "$tip" APPROVED)" | column 4)"
+check ".agents/checks/ goes to user review (gate/policy)" \
+    "user review (gate/policy: .agents/checks/agent-harness-check.sh)" \
+    "$(pr '{"path": ".agents/checks/agent-harness-check.sh"}' "$green" "$(review "$tip" APPROVED)" | column 4)"
+check "user:approved overrides gate/policy" "merge (structural: user approved)" \
+    "$(pr '{"path": "dev/review/gate_row.py"}' "$green" "$(review "$tip" APPROVED)" |
+        sed "s/^{/{\"labels\": [$approved], /" | column 4)"
+
+review_user='{"name": "review:user"}'
+check "review:user label forces user review on plain code" "user review (review:user label)" \
+    "$(pr "$code" "$green" "$(review "$tip" APPROVED)" |
+        sed "s/^{/{\"labels\": [$review_user], /" | column 4)"
+check "review:user label forces user review on tier 0" "user review (review:user label)" \
+    "$(pr "$comment_file" "$green" "" |
+        sed "s/^{/{\"labels\": [$review_user], /" | column 4)"
+check "user:approved overrides review:user label" "merge (structural: user approved)" \
+    "$(pr "$code" "$green" "$(review "$tip" APPROVED)" |
+        sed "s/^{/{\"labels\": [$review_user, $approved], /" | column 4)"
+comment_checker='{"path": "dev/lint/lib/comment_only.ml", "changeType": "MODIFIED"}'
+check "editing comment_only.ml requires user review (gate/policy)" \
+    "user review (gate/policy: dev/lint/lib/comment_only.ml)" \
+    "$(pr "$comment_checker" "$green" "$(review "$tip" APPROVED)" | column 4)"
+
 exit $failures

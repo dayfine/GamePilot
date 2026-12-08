@@ -1,0 +1,136 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts on the Motostoke Outskirts outside the Galar Mine No. 2 exit, where 04.33 saves. The Flying Taxi to Motostoke lands at the main road's Pokémon Center, where the nurse heals the party (Galar Mine No. 2 spent the lead's Psycho Cut); east onto the main road, north up it into the lift's rail, the lift's ride up to the stadium's tier, and a step north off it. Ends on the street in front of the stadium.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.34-motostoke-lift",
+    "title": "Motostoke Outskirts: Flying Taxi to Motostoke, a heal, up the lift",
+    "events": [
+      {
+        "id": "taxi",
+        "kind": "game_action",
+        "action": "fly_taxi",
+        "why": "The Flying Taxi from the Town Map to Motostoke, which lands at the door of the main road's Pokémon Center.",
+        "args": {
+          "from": "motostoke_outskirts",
+          "to": "motostoke"
+        }
+      },
+      {
+        "id": "enter_center",
+        "kind": "walk",
+        "why": "North from the taxi's landing through the Pokémon Center's door, to its black fade.",
+        "args": {
+          "legs": [
+            [
+              0,
+              2500
+            ]
+          ],
+          "end": "fade_black",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "settle_center",
+        "kind": "mash_until_overworld",
+        "why": "Wait out the fade into the Pokémon Center.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "walk_to_nurse",
+        "kind": "walk",
+        "why": "North along the carpet until the counter stops the player, facing the nurse.",
+        "args": {
+          "legs": [
+            [
+              0,
+              3000
+            ]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "talk",
+        "why": "A on the nurse, whose first A is yes to resting the party, through the heal.",
+        "args": {}
+      },
+      {
+        "id": "leave_center",
+        "kind": "walk",
+        "why": "South along the carpet and out of the door, to its black fade.",
+        "args": {
+          "legs": [
+            [
+              180,
+              4000
+            ]
+          ],
+          "end": "fade_black",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "settle_outside",
+        "kind": "mash_until_overworld",
+        "why": "Wait out the fade back to the door, where the taxi landed.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "walk_to_lift",
+        "kind": "walk",
+        "why": "East from the Pokémon Center's door onto the main road, then north up it, under the bridge, into the lift's rail, which starts the lift; the rail holds the player through the ride, so the walk keeps its time without the stall check. Released before the ride ends, the lift stays at the bottom.",
+        "args": {
+          "legs": [
+            [
+              90,
+              2500
+            ],
+            [
+              0,
+              16000
+            ]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "ride_lift",
+        "kind": "mash_until_overworld",
+        "why": "Wait out the lift's ride up to the stadium's tier (the X menu that checks control will not open until it stops).",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "step_off_lift",
+        "kind": "walk",
+        "why": "North off the lift onto the street. It is also the end check: on a lift still at the bottom, the step pushes into the rail and stalls.",
+        "args": {
+          "legs": [
+            [
+              0,
+              900
+            ]
+          ],
+          "end": "done",
+          "style": "steer"
+        }
+      }
+    ]
+  }
+}

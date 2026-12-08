@@ -1,25 +1,11 @@
-(** Reader: the Switch's HOME menu and the user select a launch shows, told from
-    a game's picture. Ported from the fork's NintendoSwitch_HomeMenuDetector.cpp
-    and NintendoSwitch_StartGameUserSelectDetector.cpp
-    (StartGameUserSelectDetector_Switch1), with their boxes and thresholds.
+(** Reader: the Switch HOME menu (lit or dimmed) and the user-select screen,
+    told from a game's picture. Ported from NintendoSwitch_HomeMenuDetector.cpp
+    and NintendoSwitch_StartGameUserSelectDetector.cpp.
 
-    The fork's boxes are in the whole frame; the daemon's probe boxes are
-    relative to the game picture its [hello] reports ({!Picture_box}). On the
-    native viewport they are the fork's; on the GBA app's ([nso-gba], the FRLG
-    game picture's box in the fork's PokemonFRLG_Settings.cpp) each is clipped
-    to the picture, and the HOME detector's user icon box, whose avatar lies
-    outside it, is left out. New here: which tile the cursor is on (its cyan
-    frame, above the tile, read through its pulse) and which tile shows a game's
-    colour, among the four whole tiles in view, and the dark theme's HOME dimmed
-    (its grey at about a sixth). The row scrolls a whole tile at a time, so the
-    four tiles sit at the same places scrolled or not; a part tile at either
-    edge of a scrolled row is outside the picture and not read. Unscrolled, the
-    leftmost tile is the game played last.
-
-    Another capture card may show the colors a little off. Every capture reads
-    the same with its brightness times 0.9 or 1.1, any one channel 12 up or
-    down, or every channel pulled 10% toward mid-grey (the shifted fixture in
-    [test_home_screen]). *)
+    Differs from the fork: probes are clipped to the daemon's game picture
+    ({!Picture_box}), omitting the user-icons box when it falls outside; adds
+    dimmed dark-theme HOME detection and cursor/game-tile identification across
+    the four whole tiles in view (tolerating capture-card colour shifts). *)
 
 type tile_color = { min : int * int * int; max : int * int * int }
 (** The colour range most of a game's tile art is in. *)

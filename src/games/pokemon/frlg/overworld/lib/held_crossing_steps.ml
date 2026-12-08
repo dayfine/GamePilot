@@ -3,7 +3,7 @@ module Failure = Pokemon_engine.Failure
 type config = {
   world : Frlg_steps.world;
   gait : Route_legs.gait;
-  flee : unit -> unit;
+  flee : unit -> (unit, Failure.cause) result;
   fight_trainer : unit -> (unit, Failure.cause) result;
   log : string -> unit;
 }

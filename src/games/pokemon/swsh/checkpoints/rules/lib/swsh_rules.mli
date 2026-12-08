@@ -23,6 +23,9 @@ type walk = {
   stop_on_wall : bool;
       (** Treat a stall with confirmed free control as wall arrival instead of
           sidestepping. *)
+  stop_on_area : bool;
+      (** End the walk once [area]'s banner shows; legs running out first fail
+          it. Needs [area]. *)
   stall_check : bool;
       (** Whether motion flow may stop a leg as a stall. [false] holds every leg
           its full time, for a fixed-camera room where the flow reads the
@@ -31,6 +34,9 @@ type walk = {
   wait_before_ms : int;  (** Delay before confirming free control. *)
   earliest_end_ms : int;
       (** Ignore an endpoint before this much of the last leg. *)
+  area : string option;
+      (** The area whose name banner the walk must see, by its name as the game
+          writes it (["Bridge Field"]), or [None] for no check. *)
 }
 (** A bounded SwSh walk. *)
 

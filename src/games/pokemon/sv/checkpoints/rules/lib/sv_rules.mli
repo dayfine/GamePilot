@@ -1,7 +1,7 @@
 (** SV's rules for the checkpoint engine ({!Engine_rules.GAME_RULES}). Pure, and
     each part prints itself: how a plan writes them is {!Sv_plan_format}, and
-    what a run keeps {!Sv_event_snapshot}; {!Sv_engine} applies the engine to
-    all three. *)
+    what a run keeps {!Engine_event_snapshot.Zone_event_snapshot}; {!Sv_engine}
+    applies the engine to all three. *)
 
 module Walk_args = Walk_args
 (** {!Walk_args}: a walk's legs and end. *)
@@ -187,6 +187,11 @@ module Action : sig
             Battle prep: the battles use the move slots in the order their
             plan's [moves] gives (default slot 0, the top move, first), so the
             slot a move takes matters. *)
+    | Mash_until_white_triangle of { button : button; limit_ms : int }
+        (** A plan's [mash_until_white_triangle]: mash [button] (["A"] or ["B"])
+            until the Levincia gym's hide-and-seek triangle shows at the top
+            right; fails after [limit_ms] (default 200000 for A, 100000 for B,
+            the fork's checkpoint 52). *)
 
   include Engine_rules.ACTION with type t := t
 end

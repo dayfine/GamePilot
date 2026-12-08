@@ -65,7 +65,7 @@ let walk_with ?react ~from:(map, x, y, facing) goal () =
     {
       world = w;
       gait = Walking;
-      flee = (fun () -> ());
+      flee = (fun () -> Ok ());
       fight_trainer =
         (fun () ->
           incr fought;

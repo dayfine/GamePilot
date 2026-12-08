@@ -1,7 +1,8 @@
 #!/bin/sh
 # Lists the recently merged PRs that had no gate at their merge: no APPROVED qc-structural
 # verdict for the merged head, posted before the merge (AGENTS.md, "PR gate loop"). A verdict
-# posted after the merge does not count. Docs-only PRs need none and are never listed.
+# posted after the merge does not count. Tier 0 PRs (docs-only, comment-only, waiver-shrink) need
+# none and are never listed.
 #   PR  MERGED  BY  CI  STRUCT  TITLE
 # STRUCT is the verdict as it stood at the merge: none / stale(<sha>) / rework. CI is the head's
 # checks as they stand now, for information.
@@ -24,9 +25,12 @@ printf 'PR\tMERGED\tBY\tCI\tSTRUCT\tTITLE\n'
 for pr in $(gh pr list --repo "$repo" --state merged --limit "$count" --json number \
     --jq '.[].number'); do
     gh api --paginate "repos/$repo/pulls/$pr/files?per_page=100" \
-        --jq '.[] | {path: .filename, status: .status}' >"$files"
+        --jq '.[] | {path: .filename, status: .status, additions: .additions, deletions: .deletions}' >"$files"
     gh pr view "$pr" --repo "$repo" \
-        --json number,title,headRefOid,reviews,statusCheckRollup,mergedAt,mergedBy >"$view"
+        --json number,title,baseRefOid,headRefOid,reviews,statusCheckRollup,mergedAt,mergedBy >"$view"
+    base_sha=$(field 'p.get("baseRefOid") or ""')
+    head_sha=$(field 'p.get("headRefOid") or ""')
+    python3 -I "$here/annotate_comment_only.py" "$repo" "$base_sha" "$head_sha" "$files"
     row=$(python3 -I "$here/gate_row.py" "$files" <"$view")
     struct=$(printf '%s\n' "$row" | cut -f 3)
     case $struct in ok | skip) continue ;; esac

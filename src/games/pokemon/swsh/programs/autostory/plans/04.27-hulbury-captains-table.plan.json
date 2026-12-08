@@ -1,0 +1,130 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts in front of Hulbury Stadium's doors after Oleana's reminder, where 04.26 saves. The Flying Taxi to Hulbury lands at the Pokémon Center; east along the street to the seafood restaurant, the Captain's Table, and north up its steps through its doors. Inside, north-east past the waiter and up the steps to the raised floor, where Chairman Rose, Oleana and Sonia start the dinner scene and Sonia gives TM79 Retaliate. Back down and out through the doors, where Hop is waiting and talks about the next badge. Ends in control on the restaurant's steps.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.27-hulbury-captains-table",
+    "title": "Dinner with Chairman Rose at Hulbury's seafood restaurant",
+    "events": [
+      {
+        "id": "taxi",
+        "kind": "game_action",
+        "action": "fly_taxi",
+        "why": "The Flying Taxi from the Town Map to Hulbury itself, which lands at the Pokémon Center's door.",
+        "args": {
+          "from": "hulbury",
+          "to": "hulbury"
+        }
+      },
+      {
+        "id": "to_restaurant",
+        "kind": "walk",
+        "why": "East along the street from the Pokémon Center to the restaurant, north-east to the foot of its steps and north up them through the doors, until the screen fades inside. The town's camera pans as the player walks, so the walk holds its time without the stall check.",
+        "args": {
+          "legs": [
+            [
+              90,
+              3000
+            ],
+            [
+              45,
+              900
+            ],
+            [
+              0,
+              2500
+            ]
+          ],
+          "end": "fade_black",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "to_dinner",
+        "kind": "walk",
+        "why": "North-east past the waiter to the foot of the steps up to the raised floor, then north-west onto them and north up them until Rose's scene starts, after the restaurant has loaded behind the doors' fade.",
+        "args": {
+          "legs": [
+            [
+              37,
+              1500
+            ],
+            [
+              323,
+              500
+            ],
+            [
+              0,
+              2500
+            ]
+          ],
+          "end": "dialog",
+          "style": "steer",
+          "stall_check": false,
+          "wait_before_ms": 4000
+        }
+      },
+      {
+        "id": "dinner",
+        "kind": "mash_until_overworld",
+        "why": "A through the dinner scene with Rose, Oleana and Sonia and TM79 Retaliate, until control returns at the foot of the raised floor's steps.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "to_front_wall",
+        "kind": "walk",
+        "why": "South-south-west from the steps until the wall beside the restaurant's entrance stops the player.",
+        "args": {
+          "legs": [
+            [
+              197,
+              3000
+            ]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "out_of_restaurant",
+        "kind": "walk",
+        "why": "South-west along the wall until its end at the entrance's east side snags the player, a short step west into the entrance's gap, then south out through it until the screen fades outside. Hand passes found the gap's middle 350 ms west of the snag.",
+        "args": {
+          "legs": [
+            [
+              225,
+              2500
+            ],
+            [
+              270,
+              350
+            ],
+            [
+              180,
+              2500
+            ]
+          ],
+          "end": "fade_black",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "hop",
+        "kind": "mash_until_overworld",
+        "why": "A through Hop's talk outside the doors, until control returns on the restaurant's steps. It is also the end check.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}

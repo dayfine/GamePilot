@@ -1,0 +1,8 @@
+(library
+ (name swsh_ctl_readers)
+ (public_name gamepilot.swsh_ctl_readers)
+ (libraries
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.ctl_script
+  gamepilot.swsh_readers))

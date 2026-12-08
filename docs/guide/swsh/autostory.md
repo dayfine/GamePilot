@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.25-hulbury-nessa --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.42-motostoke-stairs-bede --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -105,8 +105,25 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.23-hulbury-gym-third-switches | Press the Hulbury Gym mission's third switches |
 | 04.24-hulbury-mission-end | Leave the Hulbury Gym mission for the tunnel before Nessa's pitch |
 | 04.25-hulbury-nessa | Beat Gym Leader Nessa for the Water Badge |
+| 04.26-hulbury-stadium-exit | Leave Hulbury Stadium and get Rose's League Card from Oleana |
+| 04.27-hulbury-captains-table | Dinner with Chairman Rose at Hulbury's seafood restaurant |
+| 04.28-galar-mine-2-entrance | From the Captain's Table to Galar Mine No. 2 |
+| 04.29-galar-mine-2-bede | Galar Mine No. 2: Bede's battle |
+| 04.30-galar-mine-2-francis | Galar Mine No. 2: Worker Francis |
+| 04.31-galar-mine-2-team-yell | Galar Mine No. 2: Team Yell and Hop's double battle |
+| 04.32-galar-mine-2-vincent | Galar Mine No. 2: Rail Staff Vincent |
+| 04.33-galar-mine-2-kabu | Galar Mine No. 2: Kabu, out to the Motostoke Outskirts |
+| 04.34-motostoke-lift | Motostoke Outskirts: Flying Taxi to Motostoke, a heal, up the lift |
+| 04.35-budew-drop-inn-marnie | Budew Drop Inn: Marnie's battle, the night, Kabu's League Card |
+| 04.36-motostoke-stadium-hop | Motostoke Stadium: Hop at the door |
+| 04.37-motostoke-gym-reception | Motostoke Stadium: register for Kabu's gym mission |
+| 04.38-motostoke-gym-mission | Motostoke Stadium: catch the east patch's Sizzlipede in Kabu's gym mission |
+| 04.39-motostoke-gym-mission-west | Motostoke Stadium: catch the west patch's Vulpix in Kabu's gym mission |
+| 04.40-motostoke-gym-mission-north | Motostoke Stadium: catch the north patch's Litwick and clear Kabu's gym mission |
+| 04.41-motostoke-kabu | Beat Gym Leader Kabu for the Fire Badge |
+| 04.42-motostoke-stairs-bede | Out of Motostoke Stadium: Hop and Bede at the foot of Motostoke's stairs |
 
-<!-- plans: aef89c2b60c8 -->
+<!-- plans: d333ba214730 -->
 <!-- /generated -->
 
 ## When it stops
@@ -130,5 +147,5 @@ and Box 1's first three columns empty; its plan names the party rows it boxes.
 ## Known limits
 
 - English UI at 1080p (`native` viewport); tested on Pokémon Shield (Avery's Wedgehurst Station scene and Zamazenta in Slumbering Weald).
-- Uses screen-observed endpoints (`dialog`, `fade_black`, `fade_white`, `battle_menu`, `station_menu`) and deterministic anchors (post-cutscene, doorway iris-wipe, station arrival) rather than an in-game minimap or grid reader. Free-camera walks turn the camera with timed right-stick holds (`turn_camera`); where a leg is too narrow for that, the camera is aimed at a far landmark first (`align_camera`, on a template the plan gives).
+- Uses screen-observed endpoints (`dialog`, `fade_black`, `fade_white`, `battle_menu`, `station_menu`, and `area`, the area-name banner on entering a new area) and deterministic anchors (post-cutscene, doorway iris-wipe, station arrival) rather than an in-game minimap or grid reader. Free-camera walks turn the camera with timed right-stick holds (`turn_camera`); where a leg is too narrow for that, the camera is aimed at a far landmark first (`align_camera`, on a template the plan gives).
 - Supports `--mode testing` (once per checkpoint) and `--mode verification` (3 trials by default, reloading the in-game save from HOME between trials); each checkpoint saves at its end on the final passing trial unless `--no-save-after-pass` is passed.

@@ -216,6 +216,7 @@ let test_plan_runs_through_overworld _ =
       race = (fun _ ~stop:_ ~until_screen:_ -> Finished);
       confirm_control = (fun () -> Ok ());
       read_screen = (fun () -> { at_ms = 0.; observation = Overworld });
+      watch_area_banner = (fun walk -> walk ());
       log = ignore;
     }
   in

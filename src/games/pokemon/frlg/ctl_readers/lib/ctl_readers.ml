@@ -1,4 +1,4 @@
-(* The FRLG readers [gamepilot ctl read NAME] runs once on the current frame:
+(* The FRLG readers [gamepilot ctl read frlg_NAME] runs once on the current frame:
    the screen readers (games/pokemon/frlg/readers) and the text readers the actions
    use (Start_menu_names, Party_species, Summary_moves), each subscribed for
    one frame and printed as [field: value] lines. Nothing here presses a
@@ -10,7 +10,7 @@ module A = Frlg_actions
 type reader = Ctl_script.reader = {
   name : string;
   doc : string;
-  read : unit -> (string * string) list;
+  read : picture:Wire.box -> (string * string) list;
 }
 
 let latest () =
@@ -124,39 +124,54 @@ let trainer_card =
       ("read", fun m -> opt C.to_string (C.read m));
     ]
 
+(* The GBA readers' probes are the game's own pixels: the picture is unused. *)
+let on_any_picture read ~picture:_ = read ()
+
 let all =
   [
     {
       name = "start_menu";
       doc = "open, cursor row, the rows' names";
-      read = start_menu;
+      read = on_any_picture start_menu;
     };
     {
       name = "dialog";
       doc = "white text box, its arrow, Yes/No box and cursor";
-      read = dialog;
+      read = on_any_picture dialog;
     };
     {
       name = "party_menu";
       doc = "open, layout, members, selected slot, marks";
-      read = party_menu;
+      read = on_any_picture party_menu;
     };
     {
       name = "summary";
       doc = "page; species on the info page, moves on the moves page";
-      read = summary;
+      read = on_any_picture summary;
     };
-    { name = "battle"; doc = "battle screen boxes and menus"; read = battle };
+    {
+      name = "battle";
+      doc = "battle screen boxes and menus";
+      read = on_any_picture battle;
+    };
     {
       name = "yes_no";
       doc = "battle Yes/No box, move learn, cursor";
-      read = yes_no_reader;
+      read = on_any_picture yes_no_reader;
     };
-    { name = "load_menu"; doc = "the title's load menu"; read = load_menu };
-    { name = "bag"; doc = "open, item menu, pocket, cursor row"; read = bag };
+    {
+      name = "load_menu";
+      doc = "the title's load menu";
+      read = on_any_picture load_menu;
+    };
+    {
+      name = "bag";
+      doc = "open, item menu, pocket, cursor row";
+      read = on_any_picture bag;
+    };
     {
       name = "trainer_card";
       doc = "the card's front shown, its badges and stars";
-      read = trainer_card;
+      read = on_any_picture trainer_card;
     };
   ]

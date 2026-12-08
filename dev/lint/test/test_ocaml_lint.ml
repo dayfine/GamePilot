@@ -140,22 +140,38 @@ let () =
 
 (* --- complexity --- *)
 
-let branches =
-  lines 11 (fun i -> Printf.sprintf "  if x = %d then print_int %d;" i i)
+let branches n =
+  lines n (fun i -> Printf.sprintf "  if x = %d then print_int %d;" i i)
+
+let complexity_severities ?(changed = Changed_lines.all) n =
+  Complexity.check config ~changed
+    (parse ("let f x =\n" ^ branches n ^ "  ()\n"))
+  |> List.map (fun (f : Finding.t) ->
+         f.check ^ if f.severity = Advisory then " advisory" else " error")
+
+let changed_at text =
+  match Changed_lines.parse text with Ok c -> c | Error e -> failwith e
 
 let () =
-  let findings =
-    Complexity.check config (parse ("let f x =\n" ^ branches ^ "  ()\n"))
-  in
-  case "complexity: a branchy function is advisory, never an error"
+  case "complexity: whole-tree mode keeps 11..max as advisory"
     ~expect:[ "complexity advisory" ]
-    (List.map
-       (fun (f : Finding.t) ->
-         f.check ^ if f.severity = Advisory then " advisory" else " error")
-       findings);
+    (complexity_severities ~changed:Changed_lines.all 11);
+  case "complexity: whole-tree mode errors above max_complexity"
+    ~expect:[ "complexity error" ]
+    (complexity_severities ~changed:Changed_lines.all 20);
+  case "complexity: untouched function in 11..max stays advisory"
+    ~expect:[ "complexity advisory" ]
+    (complexity_severities ~changed:(changed_at "lib/other.ml 1\n") 11);
+  case "complexity: touched function above complexity_advisory is an error"
+    ~expect:[ "complexity error" ]
+    (complexity_severities ~changed:(changed_at "lib/m.ml 5\n") 11);
+  case "complexity: untouched function above max_complexity is an error"
+    ~expect:[ "complexity error" ]
+    (complexity_severities ~changed:(changed_at "lib/other.ml 1\n") 20);
   case "complexity: a flat enum-to-string match adds nothing" ~expect:[]
     (checks
        (Complexity.check config
+          ~changed:(changed_at "lib/m.ml 2\n")
           (parse
              ("let name = function\n"
              ^ lines 15 (fun i -> Printf.sprintf "  | C%d -> \"c%d\"" i i)))))
@@ -351,10 +367,92 @@ let () =
     | Error _ -> [ "error" ])
 
 let () =
+  case "config: max_complexity is read" ~expect:[ "25" ]
+    (match Config.parse "root .\nmax_complexity 25\n" with
+    | Ok c -> [ string_of_int c.max_complexity ]
+    | Error e -> [ e ]);
   case "config: no_exceptions roots are read" ~expect:[ "src"; "tools" ]
     (match Config.parse "root .\nno_exceptions src\nno_exceptions tools\n" with
     | Ok c -> c.no_exceptions_roots
-    | Error e -> [ e ])
+    | Error e -> [ e ]);
+  case "config: max_waivers caps are read"
+    ~expect:[ "no_exceptions=54"; "comment_provenance=0" ]
+    (match
+       Config.parse
+         "root .\n\
+          max_waivers no_exceptions 54\n\
+          max_waivers comment_provenance 0\n"
+     with
+    | Ok c -> List.map (fun (k, n) -> Printf.sprintf "%s=%d" k n) c.max_waivers
+    | Error e -> [ e ]);
+  case "config: negative max_waivers is rejected" ~expect:[ "error" ]
+    (match Config.parse "root .\nmax_waivers no_exceptions -1\n" with
+    | Ok _ -> [ "ok" ]
+    | Error _ -> [ "error" ]);
+  let ratchet_entries =
+    match
+      Lint_exceptions.parse
+        "no_exceptions src/a.ml debt\nno_exceptions src/b.ml debt\n"
+    with
+    | Ok e -> e
+    | Error e -> failwith e
+  in
+  let ratchet_findings =
+    [
+      Finding.error ~check:"no_exceptions" ~path:"src/a.ml" ~line:1 "raise";
+      Finding.error ~check:"no_exceptions" ~path:"src/b.ml" ~line:1 "raise";
+    ]
+  in
+  case "exceptions: max_waivers passes at ceiling" ~expect:[]
+    (checks
+       (Lint_exceptions.apply ~file:"exc"
+          ~max_waivers:[ ("no_exceptions", 2) ]
+          ratchet_entries ratchet_findings));
+  case "exceptions: max_waivers fails when exceeded" ~expect:[ "exceptions" ]
+    (checks
+       (Lint_exceptions.apply ~file:"exc"
+          ~max_waivers:[ ("no_exceptions", 1) ]
+          ratchet_entries ratchet_findings));
+  let doc_entries =
+    match Lint_exceptions.parse "interface_docs src/lib/m.mli debt\n" with
+    | Ok e -> e
+    | Error e -> failwith e
+  in
+  let doc_findings =
+    [
+      Finding.error ~check:"interface_docs" ~path:"src/lib/m.mli" ~line:3
+        "untouched";
+      Finding.error ~check:"interface_docs" ~path:"src/lib/m.mli" ~line:10
+        "touched";
+    ]
+  in
+  let touched_line_10 =
+    match Changed_lines.parse "src/lib/m.mli 10\n" with
+    | Ok c -> c
+    | Error e -> failwith e
+  in
+  case
+    "exceptions: touched interface_docs in waived .mli fails while untouched \
+     stays waived"
+    ~expect:[ "10" ]
+    (List.map
+       (fun (f : Finding.t) -> string_of_int f.line)
+       (Lint_exceptions.apply ~changed:touched_line_10 ~file:"exc" doc_entries
+          doc_findings));
+  case
+    "exceptions: waived .mli with only a touched interface_docs finding is not \
+     stale"
+    ~expect:[ "interface_docs" ]
+    (checks
+       (Lint_exceptions.apply ~changed:touched_line_10 ~file:"exc" doc_entries
+          [
+            Finding.error ~check:"interface_docs" ~path:"src/lib/m.mli" ~line:10
+              "touched";
+          ]));
+  case "exceptions: whole-tree mode still waives interface_docs" ~expect:[]
+    (checks
+       (Lint_exceptions.apply ~changed:Changed_lines.all ~file:"exc" doc_entries
+          doc_findings))
 
 (* --- doc_listing --- *)
 
@@ -703,5 +801,48 @@ let () =
     (classify "src/games/pokemon/frlg/actions/lib/rng/static_rng.ml");
   case "library checks do not reach a sibling test directory" ~expect:[]
     (classify "src/games/pokemon/frlg/actions/test/rng/test_static_rng.ml")
+
+let () =
+  let check before after =
+    [ string_of_bool (Comment_only.equal_code before after) ]
+  in
+  case "comment_only: single-line comment edit is equal" ~expect:[ "true" ]
+    (check "(* old *)\nlet x = 1\n" "(* new *)\nlet x = 1\n");
+  case "comment_only: multi-line comment shifting string lines is equal"
+    ~expect:[ "true" ]
+    (check "let s = \"hello\"\n"
+       "(* line 1\n   line 2\n   line 3 *)\nlet s = \"hello\"\n");
+  case "comment_only: nested comment edit is equal" ~expect:[ "true" ]
+    (check "(* outer (* inner *) *)\nlet x = 1\n" "let x = 1\n");
+  case "comment_only: doc comment edit is equal" ~expect:[ "true" ]
+    (check "(** old doc *)\nlet x = 1\n" "(** new doc *)\nlet x = 1\n");
+  case "comment_only: comment edit beside string containing comment delimiters"
+    ~expect:[ "true" ]
+    (check "(* a *)\nlet s = \"(* not a comment *)\"\n"
+       "(* b *)\nlet s = \"(* not a comment *)\"\n");
+  case "comment_only: editing inside string containing comment delimiters"
+    ~expect:[ "false" ]
+    (check "let s = \"(* old *)\"\n" "let s = \"(* new *)\"\n");
+  case "comment_only: comment edit beside raw string containing delimiters"
+    ~expect:[ "true" ]
+    (check "(* a *)\nlet s = {|(* raw *)|}\nlet t = {id|(* raw2 *)|id}\n"
+       "(* b *)\nlet s = {|(* raw *)|}\nlet t = {id|(* raw2 *)|id}\n");
+  case "comment_only: editing inside raw string" ~expect:[ "false" ]
+    (check "let s = {|(* old *)|}\n" "let s = {|(* new *)|}\n");
+  case "comment_only: comment edit beside quote char literal" ~expect:[ "true" ]
+    (check "(* a *)\nlet c = '\"'\nlet d = '\\\\'\n"
+       "(* b *)\nlet c = '\"'\nlet d = '\\\\'\n");
+  case "comment_only: attribute change is not comment-only" ~expect:[ "false" ]
+    (check "let x = 1 [@@warning \"-32\"]\n" "let x = 1\n");
+  case "comment_only: expression attribute change is not comment-only"
+    ~expect:[ "false" ]
+    (check "let f x = (x [@warning \"-32\"])\n" "let f x = (x)\n");
+  case "comment_only: code and comment change is not comment-only"
+    ~expect:[ "false" ]
+    (check "(* old *)\nlet x = 1\n" "(* new *)\nlet x = 2\n");
+  case "comment_only: lex error in before returns false" ~expect:[ "false" ]
+    (check "(* unclosed\nlet x = 1\n" "(* unclosed\nlet x = 1\n");
+  case "comment_only: lex error in after returns false" ~expect:[ "false" ]
+    (check "let s = \"ok\"\n" "let s = \"unclosed\n")
 
 let () = if !failures > 0 then exit 1

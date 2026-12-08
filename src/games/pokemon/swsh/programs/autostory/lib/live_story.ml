@@ -156,10 +156,7 @@ let face_tap_ms = 150
 let face_settle_ms = 300
 
 let face heading =
-  Switch.Stick_tilt.tilt ~degrees:heading ~duration_ms:face_tap_ms
-    ~release_ms:face_settle_ms ()
-  |> Result.map submit_one
-  |> Result.map_error (Engine_run.Failure.cause "face")
+  Live_stick.tilt ~code:"face" ~release_ms:face_settle_ms heading face_tap_ms
 
 let talk_to_battle mash_steps () : (Swsh_actions.Talk_facing.talk, _) result =
   match
@@ -177,6 +174,17 @@ let talk_until_battle ~log mash_steps _ args =
       Swsh_actions.Talk_facing.run
         { face; talk = talk_to_battle mash_steps; log }
         ~faces
+
+(* A scene can hold the camera for seconds before its first line; the plan
+   names the wait. *)
+let await_battle mash_steps _ args =
+  match Json_field.find "open_timeout_ms" args with
+  | Some (`Int open_timeout_ms) ->
+      Mash_control.await_scene ~until_battle:true ~open_timeout_ms mash_steps
+        ~timeout_ms:default_mash_timeout_ms
+  | _ ->
+      Error
+        (Engine_run.Failure.cause ~repeats:true "bad_args" "open_timeout_ms")
 
 let uniform_timeout_ms = 120_000
 
@@ -210,6 +218,8 @@ let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
     ("enter_uniform_number", run_uniform_number ~picture ~log);
     ("catch_wild", run_catch_wild mash_steps);
     ("talk_until_battle", talk_until_battle ~log mash_steps);
+    ("await_battle", await_battle mash_steps);
+    ("grass_battles", Live_grass.action mash_steps);
     ("fly_taxi", Live_taxi.action ~log menu_steps mash_steps);
     ( "verify_crown_tundra",
       crown_tundra_action Verify_crown_tundra.run station_steps );
@@ -247,6 +257,8 @@ let make_steps ~options ~picture ~log ~menu_steps ~dialogue :
       race = Live_walk_screen.race_one;
       confirm_control = (fun () -> Menu_control.confirm_control menu_steps);
       read_screen = Live_walk_screen.read_walk_screen;
+      watch_area_banner =
+        (fun walk -> Effects.with_probes (Area_banner.probes ~picture) walk);
       log;
     }
   in

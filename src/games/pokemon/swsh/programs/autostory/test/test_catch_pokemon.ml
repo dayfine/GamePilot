@@ -166,6 +166,24 @@ let test_catch_timeout _ =
   assert_that (error_code result)
     (is_error_and_holds (equal_to ~printer:Fun.id "catch_timeout"))
 
+let test_main_menu_ignored_before_first_throw _ =
+  let screens =
+    [
+      main_menu_screen;
+      battle_screen 0;
+      quiet_screen;
+      main_menu_screen;
+      quiet_screen;
+    ]
+  in
+  let steps, pressed = fake_game_steps screens in
+  let result =
+    Catch.run steps ~max_balls:default_max_balls ~timeout_ms:long_timeout_ms
+  in
+  assert_that result is_ok_unit;
+  assert_that (pressed ())
+    (equal_to ~printer:button_list_printer [ Wire.X; Wire.A; Wire.A; Wire.B ])
+
 let () =
   run_test_tt_main
     ("swsh_catch_pokemon"
@@ -177,4 +195,6 @@ let () =
            "no encounter" >:: test_no_encounter;
            "menu not closed" >:: test_menu_not_closed;
            "catch timeout" >:: test_catch_timeout;
+           "main menu ignored before first throw"
+           >:: test_main_menu_ignored_before_first_throw;
          ])

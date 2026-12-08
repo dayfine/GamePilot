@@ -65,6 +65,21 @@
       "region": "paldea",
       "at": [-439, 580],
       "note": "Cascarrafa (West) Pokecenter's flypoint, where PA 034 ends: 38 px west and 73 px north of cascarrafa_gym on the map at default zoom (640-wide frame)"
+    },
+    "artazon_gym": {
+      "region": "paldea",
+      "at": [686, -36],
+      "note": "Artazon Gym, where the map's cursor sits when it is opened in the gym's lobby; placed from artazon_east_pokecenter by the offset measured on the map opened in Artazon Gym's lobby at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-07); the absolute position is scaled from the stitched mesagoza_artazon map (0.41 fly px per map px) and needs a console re-check against the Academy"
+    },
+    "artazon_west_pokecenter": {
+      "region": "paldea",
+      "at": [634, -64],
+      "note": "Artazon (West) Pokecenter's flypoint: 52 px west and 28 px north of the cursor on the map opened in Artazon Gym's lobby at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-07)"
+    },
+    "artazon_east_pokecenter": {
+      "region": "paldea",
+      "at": [739, -77],
+      "note": "Artazon (East) Pokecenter's flypoint (registered: the wing shows by its icon): 53 px east and 41 px north of the cursor on the map opened in Artazon Gym's lobby at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-07)"
     }
   }
 }

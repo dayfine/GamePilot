@@ -13,6 +13,7 @@ type screen = { at_ms : float; observation : observation }
 type motion_frame = Walk_monitor.motion_frame = {
   at_ms : float;
   flow : Wire.Motion_flow.t option;
+  area : string option;
 }
 
 type race_outcome = Finished | Stopped of motion_frame
@@ -33,6 +34,7 @@ type game_steps = {
     race_outcome;
   confirm_control : unit -> (unit, Failure.cause) result;
   read_screen : unit -> screen;
+  watch_area_banner : Area_watch.watch_banner;
   log : string -> unit;
 }
 
@@ -46,23 +48,23 @@ type progress =
     }
 
 let ( let* ) = Result.bind
-let battle = Failure.cause "battle_on_screen" "battle interrupted the walk"
-
-let unknown =
-  Failure.cause "walk_unknown_screen" "unrecognised screen during walk"
-
-let early_end =
-  Failure.cause "walk_early_end" "screen event before the last leg"
 
 type walk_tracker = {
   stall_check : bool;
+  arrives : motion_frame -> bool;
   mutable completed : int;
   mutable elapsed_ms : int;
   mutable slide_heading_deg : float option;
 }
 
-let make_tracker ~stall_check =
-  { stall_check; completed = 0; elapsed_ms = 0; slide_heading_deg = None }
+let make_tracker ?(arrives = fun _ -> false) ~stall_check () =
+  {
+    stall_check;
+    arrives;
+    completed = 0;
+    elapsed_ms = 0;
+    slide_heading_deg = None;
+  }
 
 let make_monitor tracker ~motion ~style ~leg_index ~degrees =
   let detect_wall_slide = style = Swsh_rules.Steer in
@@ -82,8 +84,11 @@ let stall_error steps monitor frame =
   steps.log detail;
   Error (Failure.cause "walk_stalled" detail)
 
-let finish_race ~stop_on_stall steps monitor = function
+let finish_race ~stop_on_stall steps tracker monitor = function
   | Finished -> Ok ()
+  | Stopped frame when tracker.arrives frame ->
+      steps.log "SwSh walk: area banner showed; stopping walk.";
+      Error Area_watch.arrived
   | Stopped frame when stop_on_stall ->
       steps.log (Walk_monitor.format_stall ~label:"wall-arrival" monitor frame);
       Ok ()
@@ -99,7 +104,7 @@ let race_hold ~stop_on_stall steps tracker monitor ~degrees duration_ms =
   in
   Walk_monitor.flush_logs steps.log monitor;
   sync_tracker tracker monitor;
-  finish_race ~stop_on_stall steps monitor outcome
+  finish_race ~stop_on_stall steps tracker monitor outcome
 
 let hold_before_last ~stop_on_stall steps ~tracker ~motion ~style leg_index
     ~degrees duration_ms =
@@ -111,30 +116,20 @@ let hold_before_last ~stop_on_stall steps ~tracker ~motion ~style leg_index
   tracker.elapsed_ms <- 0;
   tracker.slide_heading_deg <- None;
   match (steps.read_screen ()).observation with
-  | Battle -> Error battle
-  | Unknown -> Error unknown
-  | Endpoint _ -> Error early_end
+  | Battle -> Error Walk_failure.battle
+  | Unknown -> Error Walk_failure.unknown
+  | Endpoint _ -> Error Walk_failure.early_end
   | Overworld -> Ok ()
-
-let wrong_endpoint endpoint =
-  Failure.cause "walk_wrong_end"
-    ("unexpected walk endpoint: " ^ Engine_rules.Stick_endpoint.name endpoint)
 
 let check tracker expected earliest_end_ms screen ~held_ms =
   tracker.elapsed_ms <- held_ms;
   match screen.observation with
-  | Battle -> Some (Error battle)
-  | Unknown -> Some (Error unknown)
+  | Battle -> Some (Error Walk_failure.battle)
+  | Unknown -> Some (Error Walk_failure.unknown)
   | Endpoint endpoint when endpoint <> expected ->
-      Some (Error (wrong_endpoint endpoint))
+      Some (Error (Walk_failure.wrong_endpoint endpoint))
   | Endpoint _ when held_ms >= earliest_end_ms -> Some (Ok ())
   | Overworld | Endpoint _ -> None
-
-let timed_out endpoint duration_ms =
-  Failure.cause "walk_no_end"
-    (Printf.sprintf "%s did not show within %d ms of the last leg"
-       (Engine_rules.Stick_endpoint.name endpoint)
-       duration_ms)
 
 let last_leg_steps steps tracker monitor degrees =
   let hold_direction =
@@ -187,7 +182,7 @@ let run_held_last steps ~tracker monitor endpoint
   in
   match (settled_check steps tracker endpoint ~held_ms, outcome) with
   | Some result, _ -> result
-  | None, Finished -> Error (timed_out endpoint leg.walk_ms)
+  | None, Finished -> Error (Walk_failure.timed_out endpoint leg.walk_ms)
   | None, Stopped frame -> stall_error steps monitor frame
 
 let run_last steps ~tracker ~motion ~style ~leg_index endpoint earliest_end_ms
@@ -204,7 +199,7 @@ let run_last steps ~tracker ~motion ~style ~leg_index endpoint earliest_end_ms
     with
     | Error cause -> Error cause
     | Ok (Ended outcome) -> outcome
-    | Ok (Spent _) -> Error (timed_out endpoint leg.walk_ms)
+    | Ok (Spent _) -> Error (Walk_failure.timed_out endpoint leg.walk_ms)
 
 let preceding_steps ~stop_on_stall steps ~tracker ~motion ~style current_leg =
   let before_leg index _ = current_leg := index in
@@ -241,27 +236,26 @@ let interrupted_walk walk tracker cause =
       cause;
     }
 
-let no_legs_interrupted walk =
-  let cause = Failure.cause ~repeats:true "walk_no_legs" "walk needs a leg" in
-  Interrupted
-    { remaining = walk; stalled = false; slide_heading_deg = None; cause }
-
 let run_step ?(motion = default_motion) ?(stop_on_stall = false) steps
     (walk : Swsh_rules.walk) =
+  let arrives = Area_watch.arrives walk in
+  let tracker = make_tracker ~arrives ~stall_check:walk.stall_check () in
+  let walk_legs last preceding race =
+    walk_legs ~stop_on_stall { steps with race } ~tracker ~motion walk last
+      preceding
+  in
   match List.rev walk.legs with
-  | [] -> no_legs_interrupted walk
-  | last :: preceding ->
-      let tracker = make_tracker ~stall_check:walk.stall_check in
-      let outcome =
-        walk_legs ~stop_on_stall steps ~tracker ~motion walk last preceding
-      in
-      Result.fold outcome
-        ~ok:(fun () -> Done)
-        ~error:(interrupted_walk walk tracker)
+  | [] -> interrupted_walk walk tracker Walk_failure.no_legs
+  | last :: preceding -> (
+      match
+        Area_watch.guard steps.race ~watch_banner:steps.watch_area_banner walk
+          (walk_legs last preceding)
+      with
+      | Ok (), _ -> Done
+      | Error cause, resumed -> interrupted_walk resumed tracker cause)
 
-let run ?(motion = default_motion) ?(stop_on_stall = false) steps
-    (walk : Swsh_rules.walk) =
-  match run_step ~motion ~stop_on_stall steps walk with
+let run ?motion ?stop_on_stall steps walk =
+  match run_step ?motion ?stop_on_stall steps walk with
   | Done -> Ok ()
   | Interrupted { cause; _ } -> Error cause
 
@@ -292,5 +286,5 @@ let run_waypoint_legs ?(motion = default_motion) ?(style = Swsh_rules.Steer)
       if wait_before_ms > 0 then
         steps.submit (Wire.Wait { wait_ms = wait_before_ms });
       let* () = steps.confirm_control () in
-      let tracker = make_tracker ~stall_check:true in
+      let tracker = make_tracker ~stall_check:true () in
       run_waypoint_seq steps ~tracker ~motion ~style 0 legs

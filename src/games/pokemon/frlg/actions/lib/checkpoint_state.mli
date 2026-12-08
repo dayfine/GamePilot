@@ -6,7 +6,7 @@
 type config = {
   world : Frlg_overworld.Frlg_steps.world;
   gait : Frlg_overworld.Route_legs.gait;
-  flee : unit -> unit;
+  flee : unit -> (unit, Pokemon_engine.Failure.cause) result;
   flags : string -> bool;
   party : Party_roster.t option;
   grind_cap : int option;

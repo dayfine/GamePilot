@@ -5,7 +5,8 @@
 
    Fakes: [fake_game_steps] plays a scripted list of screens, one per command
    batch submitted (the last one stays), recording each button pressed ("wait"
-   for a wait) and advancing a fake clock by each command's time. *)
+   for a wait) and advancing a fake clock by each command's time. A frame
+   [until_a] stays until a batch presses A. *)
 
 open OUnit2
 open Matchers
@@ -18,6 +19,8 @@ type frame = {
   move : int option;
   scene : Sv_readers.Evolution_scene.t;
   yes_no : bool;
+  until_a : bool;  (** stays until A is pressed, as a line the game waits on *)
+  until_b : bool;  (** stays until B is pressed, as a submenu B closes *)
 }
 
 let blank =
@@ -28,6 +31,8 @@ let blank =
     move = None;
     scene = Not_shown;
     yes_no = false;
+    until_a = false;
+    until_b = false;
   }
 
 let menu slot = { blank with battle = Some slot }
@@ -41,8 +46,11 @@ let fake_game_steps frames =
   let lines = ref [] in
   let clock = ref 0. in
   let current () = List.hd !frames in
-  let advance () =
-    match !frames with _ :: (_ :: _ as rest) -> frames := rest | _ -> ()
+  let advance ~a ~b =
+    match !frames with
+    | f :: (_ :: _ as rest) when (a || not f.until_a) && (b || not f.until_b) ->
+        frames := rest
+    | _ -> ()
   in
   let run = function
     | Wire.Wait { wait_ms } ->
@@ -54,9 +62,15 @@ let fake_game_steps frames =
           buttons;
         clock := !clock +. float_of_int (hold_ms + cooldown_ms)
   in
+  let pressed_button button = function
+    | Wire.Press { buttons; _ } -> List.mem button buttons
+    | Wire.Wait _ -> false
+  in
   let submit cs =
     List.iter run cs;
-    advance ()
+    advance
+      ~a:(List.exists (pressed_button Wire.A) cs)
+      ~b:(List.exists (pressed_button Wire.B) cs)
   in
   let log l = lines := l :: !lines in
   let level_screen () : Sv_actions.Battle_level_up_steps.screen =
@@ -99,6 +113,7 @@ let battle_over = is_ok_and_holds (equal_to Sv_walk.Map_walk.Battle_over)
 let buttons = equal_to ~printer:(String.concat " ")
 let first n l = List.filteri (fun i _ -> i < n) l
 let after n l = List.filteri (fun i _ -> i >= n) l
+let no_waits = List.filter (fun b -> b <> "wait")
 let logged line lines = assert_that (List.mem line lines) (equal_to true)
 
 let test_wins_in_one_turn _ =
@@ -109,9 +124,9 @@ let test_wins_in_one_turn _ =
   assert_that (first 5 pressed) (buttons [ "Up"; "A"; "A"; "wait"; "B" ]);
   logged "won wild battle in 1 turn(s); back in the overworld." lines
 
-(* A dialog over the overworld after the win: B on it, a wait on the blank
-   frame between (not B: it could be an evolution's start). *)
-let test_dialog_after_win_gets_b _ =
+(* A dialog over the overworld after the win: A on it (B could cancel an
+   evolution's first line), a wait on the blank frame between. *)
+let test_dialog_after_win_gets_a _ =
   let over_overworld = { overworld with dialog = true } in
   let res, pressed, _ =
     check
@@ -129,7 +144,7 @@ let test_dialog_after_win_gets_b _ =
   assert_that res battle_over;
   assert_that
     (List.filter (fun b -> b <> "wait") pressed)
-    (buttons [ "A"; "A"; "B"; "B"; "B" ])
+    (buttons [ "A"; "A"; "B"; "A"; "A" ])
 
 let before = { blank with scene = Before }
 let lit = { blank with scene = Lit }
@@ -170,6 +185,31 @@ let test_learn_prompt_after_win_declined _ =
     (buttons [ "A"; "A"; "B"; "B" ]);
   logged "Level up: slot 1: declined an unread move." lines
 
+(* 05.01 testing-4: a walk that ends in a talk meets a wild battle; 5.6 s
+   after the overworld is back, the lead's evolution starts in the field with
+   "Oh!?" (a dialog over the overworld the game waits on), plays 9 s with no
+   dialog after A, then says it evolved and learned a move. The clearing
+   after the win goes through all of it with A (never B, which would cancel
+   it), so the walk's next look sees the overworld, not a talk. *)
+let late_evolution =
+  let field n = List.init n (fun _ -> overworld) in
+  let line = { overworld with dialog = true; until_a = true } in
+  [ menu 0; moves; dialog ]
+  @ field 14 @ [ line ] @ field 22 @ [ line; line ] @ [ overworld ]
+
+let test_late_evolution_is_not_the_talk _ =
+  let steps, pressed, _ = fake_game_steps late_evolution in
+  let look () =
+    WB.check_interrupt steps ~ride:false ~expect_talk:true ()
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that (look ()) battle_over;
+  (* The resumed leg reads where it is and turns the camera: about 3 s. *)
+  List.iter steps.submit
+    (List.init 8 (fun _ -> [ Wire.Wait { wait_ms = 400 } ]));
+  assert_that (look ()) (is_ok_and_holds (equal_to Sv_walk.Map_walk.Continue));
+  assert_that (no_waits (pressed ())) (buttons [ "A"; "A"; "B"; "A"; "A"; "A" ])
+
 let attack_turn = [ menu 0; moves; dialog ]
 
 (* Fight, the first move, B on the dialog after it: one turn's presses. *)
@@ -187,13 +227,13 @@ let test_flees_after_three_turns _ =
   assert_that (after three_turns pressed) (buttons [ "Up"; "A" ]);
   logged "wild battle not won in 3 turns; fleeing." lines
 
-let test_dialog_on_the_walk_gets_b _ =
+let test_dialog_on_the_walk_gets_a _ =
   let over_overworld = { overworld with dialog = true } in
   let res, pressed, _ = check [ over_overworld; over_overworld; overworld ] in
   assert_that res battle_over;
   assert_that
     (List.filter (fun b -> b <> "wait") pressed)
-    (buttons [ "B"; "B" ])
+    (buttons [ "A"; "A" ])
 
 let test_dialog_uses_b _ =
   (* After the attack: the faint text, the exp text, "learn a new move?" and
@@ -216,7 +256,6 @@ let test_flee_backs_out_of_move_menu _ =
   (* Up to Run on the move menu does nothing: B backs out, then A runs. *)
   assert_that (after three_turns pressed) (buttons [ "Up"; "B"; "A" ])
 
-let no_waits = List.filter (fun b -> b <> "wait")
 let unknown = List.init 20 (fun _ -> blank)
 
 (* A move menu the reader misses (04.01 testing-5): after 5 s of a screen no
@@ -294,13 +333,27 @@ let test_clear_with_no_battle_fails _ =
   let res, _ = clear [ overworld ] in
   assert_that res (is_error_and_holds (equal_to "no_wild_battle"))
 
+(* A target choice left open as the battle began reads as no menu: the
+   fight's B on an unknown screen backs out to the command menu. *)
+let test_submenu_after_interrupt_gets_b _ =
+  let target_choice = { blank with until_b = true } in
+  let res, pressed, _ =
+    check ~ride:true [ target_choice; menu 0; moves; blank; dialog; overworld ]
+  in
+  assert_that res battle_over;
+  assert_that (first 3 (no_waits pressed)) (buttons [ "B"; "A"; "A" ])
+
+let test_no_menu_ever_fails _ =
+  let res, _, _ = check ~ride:true [ blank ] in
+  assert_that res (is_error_and_holds (equal_to "flee_failed"))
+
 let () =
   run_test_tt_main
     ("Sv_walk.Walk_wild_battle"
     >::: [
            "one attack wins the battle" >:: test_wins_in_one_turn;
-           "a dialog after the win gets B until quiet"
-           >:: test_dialog_after_win_gets_b;
+           "a dialog after the win gets A until quiet"
+           >:: test_dialog_after_win_gets_a;
            "an evolution after the win runs with A, never B"
            >:: test_evolution_after_win_runs;
            "a move to learn after the win is declined"
@@ -308,8 +361,10 @@ let () =
            "three turns not won fall back to fleeing"
            >:: test_flees_after_three_turns;
            "dialog after the attack gets B, never A" >:: test_dialog_uses_b;
-           "a dialog over the overworld on the walk gets B"
-           >:: test_dialog_on_the_walk_gets_b;
+           "a dialog over the overworld on the walk gets A"
+           >:: test_dialog_on_the_walk_gets_a;
+           "a late evolution after the win does not start the talk"
+           >:: test_late_evolution_is_not_the_talk;
            "a flee backs out of the move menu with B"
            >:: test_flee_backs_out_of_move_menu;
            "a screen no reader knows gets B after 5 s"
@@ -319,6 +374,9 @@ let () =
            "clear ends a battle that blocks the save"
            >:: test_clear_ends_a_battle_that_blocks_the_save;
            "clear with no battle fails" >:: test_clear_with_no_battle_fails;
+           "a submenu after the interrupt gets B back to the menu"
+           >:: test_submenu_after_interrupt_gets_b;
+           "a screen that never shows a menu fails" >:: test_no_menu_ever_fails;
            "a call on a ride is gone through with B"
            >:: test_call_is_gone_through_with_b;
            "a trapped flee ends the battle"

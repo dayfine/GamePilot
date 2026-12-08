@@ -12,6 +12,7 @@ type until =
   | Dialog of mode
   | Dialog_race of { mode : mode; stick : float * float }
   | Enter_door
+  | Talk_probe
   | Battle
 
 type t = { by : travel; recenter : bool; path : path; until : until option }
@@ -61,6 +62,7 @@ let until_words = function
   | Some (Dialog_race { mode; stick = x, y }) ->
       [ Printf.sprintf "until dialog_race(%.1f,%.1f)" x y; mode_name mode ]
   | Some Enter_door -> [ "until enter_door" ]
+  | Some Talk_probe -> [ "until talk_probe" ]
   | Some Battle -> [ "until battle" ]
 
 let waypoint_text (w : waypoint) =

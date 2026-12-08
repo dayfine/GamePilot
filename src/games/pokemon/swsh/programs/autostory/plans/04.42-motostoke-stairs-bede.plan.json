@@ -1,0 +1,39 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts in Motostoke Stadium's lobby after Kabu, where 04.41 saves. South out of the stadium, where the Town Map shows the next objective; then, on its own, Hop's scene with Milo, Nessa and Kabu, the Flying Taxi down to the Wild Area at the foot of Motostoke's stairs, Bede's taunt and Hop's battle with him. Ends in control there, by East Lake Axewell.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.42-motostoke-stairs-bede",
+    "title": "Out of Motostoke Stadium: Hop and Bede at the foot of Motostoke's stairs",
+    "events": [
+      {
+        "id": "out_of_stadium",
+        "kind": "walk",
+        "why": "South along the lobby's carpet and out of the door, to its black fade.",
+        "args": {
+          "legs": [
+            [
+              180,
+              9000
+            ]
+          ],
+          "end": "fade_black",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "riverbank_scenes",
+        "kind": "mash_until_overworld",
+        "why": "A past the Town Map's next objective and through the scene that follows on its own: Hop with Milo, Nessa and Kabu, the taxi down to the foot of Motostoke's stairs, Bede's taunt and Hop's battle with him, until control returns there. It is also the end check.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}

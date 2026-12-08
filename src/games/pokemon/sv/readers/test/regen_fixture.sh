@@ -81,16 +81,25 @@
 # no menu over Katy's floor and the sand, and two 1080p failure frames of
 # 2026-12-07: Scarlet's move menu over the sand (04.01 testing-5) and
 # Violet's action menu by Klawf's road whose Run row lies over the Pokémon's
-# outline (03.03 testing-3); PNG, each redacted to the probed
+# outline (03.03 testing-3), and Scarlet's move menu in Clive's battle with
+# the cursor on a move with 0 PP (05.01 testing-3); PNG, each redacted to the probed
 # boxes by redact_frame.py with KEEP 'sv\.battle_') probed with Battle_menu's
-# and Battle_move_menu's rows (write_probe_spec.exe battle-menu), shifted as
+# and Battle_move_menu's rows and PP pills (write_probe_spec.exe battle-menu), shifted as
 # the radar's. And fixtures/evolution.probes.jsonl and its
 # .shifted.probes.jsonl: images/evolution (console A's captures of the Exp.
 # Candy evolutions of 2026-12-05, Scarlet in Traditional Chinese and Violet in
 # English, and one cyan-sky cutscene run frame upscaled from 640x360; each
 # redacted to the probed boxes by redact_frame.py with KEEP 'sv\.' and saved as
 # optimized JPEG quality 75) probed with the evolution scene's readers
-# (write_probe_spec.exe evolution), shifted as the radar's.
+# (write_probe_spec.exe evolution), shifted as the radar's. And
+# fixtures/white-triangle.probes.jsonl and its .shifted.probes.jsonl:
+# images/white-triangle (console A's Violet at the Levincia gym, 2026-12-07:
+# Clavell's hide-and-seek portrait with the triangle, and the screens before
+# it: Iono's stream logo and dialog, Clavell's dialog, the loading black, the
+# street, the GYM TEST cards; PNG, each redacted to the probed box by
+# redact_frame.py with KEEP 'sv\.white_triangle') probed with
+# White_triangle's box (write_probe_spec.exe white-triangle), its template
+# beside the spec, shifted as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -308,3 +317,18 @@ cp "$here"/images/evolution/*.jpg "$ev"
   "$ev/shifted" $(ls *.jpg))
 (cd "$ev/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/evolution.shifted.probes.jsonl"
+
+wt="$work/white-triangle"
+mkdir -p "$wt/shifted"
+for dir in "$wt" "$wt/shifted"; do
+  cp games/pokemon/sv/assets/templates/white_triangle.png "$dir"
+  "_build/default/$here/write_probe_spec.exe" white-triangle > "$dir/spec.json"
+done
+cp "$here"/images/white-triangle/*.png "$wt"
+(cd "$wt" && "$tool" --spec spec.json --viewport native \
+  $(ls *.png | grep -v '^white_triangle.png$')) \
+  > "$here/fixtures/white-triangle.probes.jsonl"
+(cd "$here/images/white-triangle" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$wt/shifted" $(ls *.png))
+(cd "$wt/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/white-triangle.shifted.probes.jsonl"

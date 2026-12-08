@@ -1,10 +1,10 @@
-(** Color tests on a [core.color_stats@1] result, ported from
-    CommonTools/Images/SolidColorTest
-    (https://github.com/PokemonAutomation/Arduino-Source): is a box one flat
+(** Color tests on a [core.color_stats@1] result, delegating to
+    {!Switch.Solid_color} (ported from CommonTools/Images/SolidColorTest in
+    https://github.com/PokemonAutomation/Arduino-Source): is a box one flat
     color, white, grey? Readers combine these on several thin boxes along a
     window's edges. *)
 
-type stats = { mean : Wire.rgb; stddev : Wire.rgb }
+type stats = Switch.Solid_color.stats = { mean : Wire.rgb; stddev : Wire.rgb }
 (** A box's per-channel mean and stddev, 0..255. *)
 
 val probe : id:string -> Wire.box -> Wire.probe_spec

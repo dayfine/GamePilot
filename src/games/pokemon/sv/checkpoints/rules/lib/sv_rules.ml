@@ -115,6 +115,7 @@ module Action = struct
       }
     | Fly_to_overlapping_flypoint
     | Remember_moves of { member : int; moves : Remember_move.t list }
+    | Mash_until_white_triangle of { button : button; limit_ms : int }
 
   let list_text label words =
     match words with
@@ -163,6 +164,9 @@ module Action = struct
     | Remember_moves { member; moves } ->
         Printf.sprintf "remember_moves (member %d: %s)" member
           (String.concat ", " (List.map Remember_move.to_string moves))
+    | Mash_until_white_triangle { button; limit_ms } ->
+        Printf.sprintf "mash_until_white_triangle %s (limit %dms)"
+          (button_name button) limit_ms
 end
 
 module Postconditions = struct

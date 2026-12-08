@@ -76,7 +76,7 @@ let config ?(world = Frlg_world.pallet) () : Checkpoint_game.config =
   {
     world;
     gait = Walking;
-    flee = ignore;
+    flee = (fun () -> Ok ());
     flags = (fun _ -> false);
     party = Some (Party_roster.of_list []);
     grind_cap = None;

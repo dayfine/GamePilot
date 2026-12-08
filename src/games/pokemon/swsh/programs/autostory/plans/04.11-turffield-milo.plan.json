@@ -12,24 +12,12 @@
     "title": "Beat Gym Leader Milo for the Grass Badge",
     "events": [
       {
-        "id": "to_pitch",
-        "kind": "walk",
-        "why": "North along the tunnel out onto the pitch, until Milo's scene starts. The scene takes the camera mid-walk, so the walk holds its time without the stall check.",
-        "args": {
-          "legs": [
-            [0, 6000]
-          ],
-          "end": "done",
-          "stall_check": false
-        }
-      },
-      {
         "id": "beat_milo",
-        "kind": "mash_until_overworld",
+        "kind": "game_action",
+        "action": "gym_leader_battle",
         "time_limit_s": 600,
-        "why": "A through Milo's scene, the gym battle, the badge and the TM in the lobby, until control returns there. The battle and its scenes get ten minutes, past the default seven.",
+        "why": "North along the tunnel out onto the pitch, which starts Milo's scene, then A through the scene, the gym battle, the badge and the TM in the lobby, until control returns there. The scene takes the camera mid-walk, so the walk holds its time without the stall check. The battle and its scenes get ten minutes, past the default seven.",
         "args": {
-          "b_after_a": false,
           "timeout_ms": 600000
         }
       }

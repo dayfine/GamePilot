@@ -150,3 +150,20 @@
  (name test_herd_wooloo_plan)
  (modules test_herd_wooloo_plan)
  (libraries ounit2 matchers gamepilot.swsh_plan_format gamepilot.swsh_rules))
+
+(test
+ (name test_grass_battles)
+ (modules test_grass_battles)
+ (libraries ounit2 matchers gamepilot.swsh_autostory gamepilot.engine_run))
+
+(test
+ (name test_gym_leader_battle)
+ (modules test_gym_leader_battle)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.swsh_autostory
+  gamepilot.swsh_plan_format
+  gamepilot.swsh_rules
+  gamepilot.engine_rules
+  gamepilot.engine_run))

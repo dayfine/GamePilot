@@ -7,6 +7,7 @@ type t = {
   test_dirs : string list;
   library_dir : string;
   exceptions_file : string option;
+  max_waivers : (string * int) list;
   no_exceptions_roots : string list;
   interface_docs_roots : string list;
   max_function_lines : int;
@@ -16,6 +17,7 @@ type t = {
   max_file_lines : int;
   max_interface_lines : int;
   complexity_advisory : int;
+  max_complexity : int;
   flat_constants_max : int;
   layers : layer list;
   allowed : (string * string list) list;
@@ -37,6 +39,7 @@ let default =
     test_dirs = [];
     library_dir = "lib";
     exceptions_file = None;
+    max_waivers = [];
     no_exceptions_roots = [];
     interface_docs_roots = [];
     max_function_lines = 50;
@@ -46,6 +49,7 @@ let default =
     max_file_lines = 300;
     max_interface_lines = 300;
     complexity_advisory = 10;
+    max_complexity = 20;
     flat_constants_max = 15;
     layers = [];
     allowed = [];
@@ -99,6 +103,9 @@ let set_threshold c key v =
   | "complexity_advisory" ->
       let* n = int_value key v in
       Ok { c with complexity_advisory = n }
+  | "max_complexity" ->
+      let* n = int_value key v in
+      Ok { c with max_complexity = n }
   | "flat_constants_max" ->
       let* n = int_value key v in
       Ok { c with flat_constants_max = n }
@@ -119,6 +126,13 @@ let apply_line c = function
   | [ "test_dir"; name ] -> Ok { c with test_dirs = c.test_dirs @ [ name ] }
   | [ "library_dir"; name ] -> Ok { c with library_dir = name }
   | [ "exceptions"; file ] -> Ok { c with exceptions_file = Some file }
+  | [ "max_waivers"; check; v ] ->
+      let ( let* ) = Result.bind in
+      let* n = int_value ("max_waivers " ^ check) v in
+      if n < 0 then
+        Error
+          (Printf.sprintf "max_waivers %s: '%s' must be non-negative" check v)
+      else Ok { c with max_waivers = c.max_waivers @ [ (check, n) ] }
   | [ "no_exceptions"; dir ] ->
       Ok { c with no_exceptions_roots = c.no_exceptions_roots @ [ dir ] }
   | [ "interface_docs"; dir ] ->

@@ -7,9 +7,11 @@ type walk = {
   style : walk_style;
   endpoint : Engine_rules.Stick_endpoint.t option;
   stop_on_wall : bool;
+  stop_on_area : bool;
   stall_check : bool;
   wait_before_ms : int;
   earliest_end_ms : int;
+  area : string option;
 }
 
 module Route_stop = struct
@@ -64,15 +66,18 @@ module Action = struct
         style;
         endpoint;
         stop_on_wall;
+        stop_on_area;
         stall_check;
         wait_before_ms;
         earliest_end_ms;
+        area;
       } =
     let end_part =
-      match (endpoint, stop_on_wall) with
-      | Some e, _ -> [ "until " ^ Engine_rules.Stick_endpoint.name e ]
-      | None, true -> [ "until wall" ]
-      | None, false -> [ "until done" ]
+      match (endpoint, stop_on_wall, stop_on_area) with
+      | Some e, _, _ -> [ "until " ^ Engine_rules.Stick_endpoint.name e ]
+      | None, true, _ -> [ "until wall" ]
+      | None, false, true -> [ "until area" ]
+      | None, false, false -> [ "until done" ]
     in
     String.concat " "
       ((walk_prefix style :: List.map Engine_rules.Stick_leg.to_string legs)
@@ -83,7 +88,8 @@ module Action = struct
       @ (if earliest_end_ms > 0 then
            [ Printf.sprintf "not before %d ms" earliest_end_ms ]
          else [])
-      @ if stall_check then [] else [ "without stall check" ])
+      @ (if stall_check then [] else [ "without stall check" ])
+      @ match area with None -> [] | Some name -> [ "in " ^ name ])
 
   let walk_route_to_string { map; from_node; to_node; route_style; last_stop } =
     let last_part =
