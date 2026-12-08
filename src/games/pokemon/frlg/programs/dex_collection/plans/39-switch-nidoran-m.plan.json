@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "39-switch-nidoran-m",
+    "title": "From anywhere outdoors: Nidoran-M on Route 3 (14% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "nidoran_m",
+        "fragment": "wild_rng_grass_catch",
+        "args": {
+          "town": "pewter",
+          "spot": "route3_east_grass",
+          "location": "route_3",
+          "species": "nidoran-m"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}
