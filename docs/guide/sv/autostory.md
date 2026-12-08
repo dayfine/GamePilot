@@ -162,7 +162,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 05.04-ride-to-levincia | Ride to Levincia (South) Pokecenter |
 | 05.05-levincia-gym-arrival | Walk through Levincia into the gym |
 
-<!-- plans: 50f112094e64 -->
+<!-- plans: d86e20c91f04 -->
 <!-- /generated -->
 
 ## When it stops

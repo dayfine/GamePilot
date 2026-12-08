@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 044, PokemonSV_AutoStory_Segment_20.cpp (checkpoint_044, to Sunflora 5)",
-    "notes": "Starts inside the Artazon Gym building after Nemona's battle, where 04.02 ends. Talks to the receptionist, walks back out, starts the Sunflora hide-and-seek at its NPC, realigns on the wall and finds Sunflora 1 to 3 on foot and 4 and 5 on the ride, as the fork does. The fork's checkpoint 44 finds all ten in one go; this checkpoint ends after the fifth, on foot, so the retry cycle stays short. 04.04 starts from the save made here, in the middle of the test: whether the game saves there is not yet checked on the console. The fork's turns are its radians as headings (360 - rad x 180 / pi); a diagonal push after a turn is a leg 45 degrees left or right of it, the same way on the ground; a jump is B held with the stick ([\"forward\", ms, \"jump\"]); a pbf_wait is a centred stick ([0, 0, ms]). Legs release the stick 400 ms where the fork waits 800. The fork reads the Sunflora count after each one (check_num_sunflora_found: OCR of the number at the top left) and steps 240 ms forward and mashes again, up to 3 times, when it is wrong; GamePilot has no reader for it (no OCR, and no frame of that screen to cut digit templates from), so a missed Sunflora shows only at the end."
+    "notes": "Starts inside the Artazon Gym building after Nemona's battle, where 04.02 ends. Talks to the receptionist, walks back out, starts the Sunflora hide-and-seek at its NPC, realigns on the wall and finds Sunflora 1 to 3 on foot and 4 and 5 on the ride, as the fork does. The fork's checkpoint 44 finds all ten in one go; this checkpoint ends after the fifth, on foot, so the retry cycle stays short. 04.04 starts from the save made here, in the middle of the test: the game saves there and keeps the count on reload. The fork's turns are its radians as headings (360 - rad x 180 / pi); a diagonal push after a turn is a leg 45 degrees left or right of it, the same way on the ground; a jump is B held with the stick ([\"forward\", ms, \"jump\"]); a pbf_wait is a centred stick ([0, 0, ms]). Legs release the stick 400 ms where the fork waits 800. The fork reads the Sunflora count after each one (check_num_sunflora_found: OCR of the number at the top left) and steps 240 ms forward and mashes again, up to 3 times, when it is wrong; GamePilot has no reader for it (no OCR, and no frame of that screen to cut digit templates from), so a missed Sunflora shows only at the end."
   },
   "checkpoint": {
     "id": "04.03-sunflora-1-to-5",
@@ -26,7 +26,7 @@
       {
         "id": "receptionist_talk",
         "kind": "mash_until_overworld",
-        "why": "the receptionist's talk (about 20 lines) to the overworld, with B so it cannot start the talk again; stopping on the first overworld-looking frame left the talk open between lines on 2026-12-07 testing-1, and the walk out never moved",
+        "why": "the receptionist's talk (about 20 lines) to the overworld, with B so it cannot start the talk again; the talk pauses between lines on frames that look like the overworld, so it runs to its end",
         "args": {
           "button": "B"
         }
