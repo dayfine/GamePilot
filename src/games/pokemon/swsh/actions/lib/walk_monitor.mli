@@ -50,6 +50,11 @@ val progress_ms : t -> int option
     check, every millisecond held), or [None] if no frame has been observed yet.
 *)
 
+val ridden_ms : t -> int option
+(** Milliseconds the stick was held before the leg stopped, less the stall
+    window when a stall stopped it, or [None] before any frame. Unlike
+    {!progress_ms} it counts frames whose flow could not be read. *)
+
 val slide_heading_deg : t -> float option
 (** Observed movement heading from the most recent wall-slide event, if any. *)
 

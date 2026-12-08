@@ -788,6 +788,82 @@ let test_turn_after_walk_clears_battle () =
   assert (
     List.mem "SwSh turn: battle took control; clearing and turning again." logs)
 
+(* A Rotom Bike ride in rain: motion flow reads too faint to count progress
+   (response under r_min) for [ride_ms], then a wild battle's charge stops the
+   bike and the stall window (300 ms) runs out. *)
+let faint_then_stalled ~ride_ms =
+  let faint : Wire.Motion_flow.t =
+    {
+      dx = 0.0;
+      dy = 0.0;
+      speed = 0.0;
+      div = 0.0;
+      response = 0.1;
+      coherence = 0.0;
+      dt_ms = 60.0;
+      cells = None;
+    }
+  in
+  let faint_frames =
+    List.init (ride_ms / 50) (fun i ->
+        Walk.{ at_ms = Float.of_int (i * 50); flow = Some faint; area = None })
+  in
+  faint_frames @ stalled_frames ~start_ms:(Float.of_int ride_ms) 12
+
+let ride_walk legs : Swsh_rules.walk =
+  {
+    legs =
+      List.map
+        (fun walk_ms -> { Engine_rules.Stick_leg.angle_deg = 0.0; walk_ms })
+        legs;
+    style = Free_camera;
+    endpoint = None;
+    stop_on_wall = false;
+    stop_on_area = false;
+    stall_check = true;
+    wait_before_ms = 0;
+    earliest_end_ms = 0;
+    area = None;
+  }
+
+(* Issue #1112: a battle partway through a timed free-camera leg resumes with
+   only the time left of that leg, then the legs after it, not the whole leg
+   again. *)
+let test_battle_resumes_rest_of_leg () =
+  let ride ms = expected_hold ~degrees:0. ms in
+  let ride_with_battle ~ride_ms legs =
+    run_wall_walk ~clear_battles:true ~confirm_results:[ true; false; true ]
+      ~race_batches:[ faint_then_stalled ~ride_ms ]
+      (ride_walk legs)
+  in
+  (* The stall ends 300 ms after the bike stopped at 7950 ms: 1050 ms of the
+     9 s leg are left, then all of the 3 s one. *)
+  let result, calls, mashes, logs =
+    ride_with_battle ~ride_ms:8000 [ 9000; 3000 ]
+  in
+  assert (result = Ok ());
+  assert (calls = [ Confirm; ride 9000; Confirm; Confirm; ride 1050; ride 3000 ]);
+  assert (mashes = 1);
+  assert (
+    List.mem
+      "SwSh walk: cutscene or trainer interrupted; clearing and resuming." logs);
+  (* The charge comes as the leg's time runs out: nothing is left of it, so the
+     walk goes on with the next leg. *)
+  let result, calls, mashes, _ =
+    ride_with_battle ~ride_ms:2000 [ 2000; 3000 ]
+  in
+  assert (result = Ok ());
+  assert (calls = [ Confirm; ride 2000; Confirm; Confirm; ride 3000 ]);
+  assert (mashes = 1);
+  (* No battle: every leg ridden whole, once. *)
+  let result, calls, mashes, _ =
+    run_wall_walk ~clear_battles:true ~confirm_results:[] ~race_batches:[]
+      (ride_walk [ 9000; 3000 ])
+  in
+  assert (result = Ok ());
+  assert (calls = [ Confirm; ride 9000; ride 3000 ]);
+  assert (mashes = 0)
+
 let test_stall_check_args () =
   let leg = `List [ `List [ `Int 0; `Int 200 ] ] in
   let args = [ ("legs", leg); ("end", `String "dialog") ] in
@@ -1087,4 +1163,5 @@ let () =
   test_wall_arrival ();
   test_wall_walk_reads_y_comm_icon ();
   test_turn_after_walk_clears_battle ();
+  test_battle_resumes_rest_of_leg ();
   test_stall_check_args ()

@@ -519,7 +519,7 @@ let test_run_step_deducts_elapsed_and_drops_completed _ =
   in
   match Walk.run_step steps walk with
   | Walk.Done -> assert_failure "expected Interrupted on leg 1 stall"
-  | Walk.Interrupted { remaining; stalled; slide_heading_deg; cause } ->
+  | Walk.Interrupted { remaining; stalled; slide_heading_deg; cause; _ } ->
       assert_that stalled (equal_to true);
       assert_that slide_heading_deg (equal_to None);
       assert_that cause.code (equal_to "walk_stalled");
@@ -600,6 +600,49 @@ let test_run_step_excludes_battle_intro_spin_and_stall _ =
       assert_that stalled (equal_to true);
       assert_that remaining.legs
         (equal_to [ { Leg.angle_deg = 90.0; walk_ms = 4500 } ])
+
+(* A free-camera ride whose flow is too faint to read (rain) for 2 s on leg 1,
+   then stalls as a battle starts. [remaining] counts only 100 ms of startup
+   grace as progress; [ridden_ms] holds the 1950 ms the stick was held before
+   the stall began, so [Walk_remaining.after_battle] leaves 3050 ms. *)
+let test_run_step_reports_ridden_time _ =
+  let faint _ = make_flow ~response:0.1 ~coherence:0.0 () in
+  let leg1 =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 40 faint
+    @ make_frames ~start_ms:2000.0 ~step_ms:50.0 12 (fun _ -> stalled_flow ())
+  in
+  let steps, _, _, _ =
+    fake_game_steps ~race_batches:[ []; leg1 ] ~screens:[ Overworld ] ()
+  in
+  let walk : Rules.walk =
+    {
+      legs =
+        [
+          { Leg.angle_deg = 0.0; walk_ms = 1000 };
+          { Leg.angle_deg = 0.0; walk_ms = 5000 };
+        ];
+      style = Free_camera;
+      endpoint = None;
+      stop_on_wall = false;
+      stop_on_area = false;
+      stall_check = true;
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+      area = None;
+    }
+  in
+  match Walk.run_step steps walk with
+  | Walk.Done -> assert_failure "expected Interrupted on the stall"
+  | Walk.Interrupted { remaining; stopped_leg; ridden_ms; _ } ->
+      assert_that stopped_leg (equal_to ~printer:string_of_int 1);
+      assert_that ridden_ms (equal_to ~printer:string_of_int 1950);
+      assert_that
+        (Swsh_actions.Walk_remaining.after_battle walk ~remaining ~stopped_leg
+           ~ridden_ms)
+          .legs
+        (equal_to [ { Leg.angle_deg = 0.0; walk_ms = 3050 } ]);
+      assert_that remaining.legs
+        (equal_to [ { Leg.angle_deg = 0.0; walk_ms = 4900 } ])
 
 (* A fixed-camera room where only the player sprite moves: motion flow reads
    every frame as a stall while the player walks. *)
@@ -839,6 +882,7 @@ let suite =
          >:: test_run_step_records_slide_heading_before_stall;
          "run_step excludes battle-intro spin and stall from remaining"
          >:: test_run_step_excludes_battle_intro_spin_and_stall;
+         "run_step reports ridden time" >:: test_run_step_reports_ridden_time;
          "stall_check off holds every leg its full time"
          >:: test_stall_check_off_holds_full_time;
          "stall_check off still stops on battle, unknown, no end"

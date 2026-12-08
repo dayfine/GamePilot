@@ -71,10 +71,13 @@ type progress =
       stalled : bool;
       slide_heading_deg : float option;
       cause : Engine_run.Failure.cause;
+      stopped_leg : int;
+      ridden_ms : int;
     }
-      (** The walk stopped early; [remaining] holds the unspent legs and
-          [slide_heading_deg] records any wall-slide heading observed before the
-          stop. *)
+      (** The walk stopped early: [remaining] holds the legs left by flow
+          progress, [slide_heading_deg] any wall-slide heading seen, and
+          [stopped_leg] and [ridden_ms] the leg that was running and how long
+          its stick was held ({!Walk_monitor.ridden_ms}). *)
 
 val run_step :
   ?motion:motion_config ->
