@@ -4,6 +4,7 @@ type walk_style = Steer | Free_camera
 
 type walk = {
   legs : Engine_rules.Stick_leg.t list;
+  camera_x : float list;
   style : walk_style;
   endpoint : Engine_rules.Stick_endpoint.t option;
   stop_on_wall : bool;
@@ -61,9 +62,21 @@ module Action = struct
     | Steer -> "walk"
     | Free_camera -> "free-camera-walk"
 
+  (* A leg held with the camera turning is written [[angle, ms, camera x]]. *)
+  let leg_to_string (leg : Engine_rules.Stick_leg.t) = function
+    | 0. -> Engine_rules.Stick_leg.to_string leg
+    | x -> Printf.sprintf "[%g, %d, %g]" leg.angle_deg leg.walk_ms x
+
+  let rec legs_to_string legs camera_x =
+    match (legs, camera_x) with
+    | [], _ -> []
+    | leg :: legs, [] -> leg_to_string leg 0. :: legs_to_string legs []
+    | leg :: legs, x :: rest -> leg_to_string leg x :: legs_to_string legs rest
+
   let walk_to_string
       {
         legs;
+        camera_x;
         style;
         endpoint;
         stop_on_wall;
@@ -81,7 +94,7 @@ module Action = struct
       | None, false, false -> [ "until done" ]
     in
     String.concat " "
-      ((walk_prefix style :: List.map Engine_rules.Stick_leg.to_string legs)
+      ((walk_prefix style :: legs_to_string legs camera_x)
       @ (if wait_before_ms > 0 then
            [ Printf.sprintf "after %d ms" wait_before_ms ]
          else [])

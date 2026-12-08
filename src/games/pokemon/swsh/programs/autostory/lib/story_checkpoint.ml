@@ -49,7 +49,8 @@ let prepend_sidestep ~attempt ~slide_heading_deg (walk : Swsh_rules.walk) =
       let dodge : Engine_rules.Stick_leg.t =
         { angle_deg; walk_ms = sidestep_duration_ms }
       in
-      Some (angle_deg, { walk with legs = dodge :: walk.legs })
+      let camera_x = match walk.camera_x with [] -> [] | xs -> 0. :: xs in
+      Some (angle_deg, { walk with legs = dodge :: walk.legs; camera_x })
 
 (* An unexpected dialog (such as a Wild Area item note) is cleared like a
    battle; a battle still ends a walk whose endpoint is its white fade, since

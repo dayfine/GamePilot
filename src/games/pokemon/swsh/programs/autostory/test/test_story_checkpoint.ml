@@ -270,6 +270,7 @@ let test_walk_clearing_battles_dialog_on_the_way () =
       stop_on_wall = false;
       stop_on_area = false;
       stall_check = true;
+      camera_x = [];
       style = Free_camera;
     }
   in
@@ -346,6 +347,7 @@ let test_walk_clearing_battles_endpoint_during_stall () =
       stop_on_wall = false;
       stop_on_area = false;
       stall_check = true;
+      camera_x = [];
       style = Steer;
     }
   in
@@ -557,6 +559,7 @@ let test_wall_arrival () =
   let walk : Swsh_rules.walk =
     {
       legs = [ { angle_deg = 90.0; walk_ms = 8000 } ];
+      camera_x = [];
       style = Steer;
       endpoint = None;
       stop_on_wall = true;
@@ -638,6 +641,7 @@ let test_wall_walk_reads_y_comm_icon () =
   let walk : Swsh_rules.walk =
     {
       legs = [ { angle_deg = 90.0; walk_ms = 8000 } ];
+      camera_x = [];
       style = Steer;
       endpoint = None;
       stop_on_wall = true;
@@ -730,6 +734,42 @@ let () =
       | Ok (Swsh_rules.Action.Walk { style = Free_camera; _ }) -> ()
       | Ok _ -> failwith "expected free_camera walk style"
       | Error reason -> failwith reason));
+  (* A leg's third number is the camera x held with it, free camera only. *)
+  (match Swsh_plan_format.action_of_plan ~game:"swsh" "walk" with
+  | None -> failwith "missing walk decoder"
+  | Some decode -> (
+      let camera_legs =
+        `List
+          [
+            `List [ `Int 0; `Int 300; `Float (-1.) ];
+            `List [ `Int 45; `Int 200 ];
+          ]
+      in
+      let walk style =
+        decode ~where:"args."
+          [ ("legs", camera_legs); ("end", `String "done"); ("style", style) ]
+      in
+      (match walk (`String "free_camera") with
+      | Ok (Swsh_rules.Action.Walk ({ camera_x = [ -1.; 0. ]; _ } as w)) ->
+          assert (
+            Swsh_rules.Action.to_string (Walk w)
+            = "free-camera-walk [0, 300, -1] [45, 200] until done")
+      | Ok _ -> failwith "expected a camera leg"
+      | Error reason -> failwith reason);
+      (match walk (`String "steer") with
+      | Error reason -> assert (String.ends_with ~suffix:"free_camera." reason)
+      | Ok _ -> failwith "steer refuses camera legs");
+      let out_of_range = `List [ `List [ `Int 0; `Int 300; `Int 2 ] ] in
+      match
+        decode ~where:"args."
+          [
+            ("legs", out_of_range);
+            ("end", `String "done");
+            ("style", `String "free_camera");
+          ]
+      with
+      | Error reason -> assert (String.ends_with ~suffix:"-1..1." reason)
+      | Ok _ -> failwith "camera x 2 must be refused"));
   (* mash_until_overworld: an optional timeout_ms, for long battle runs. *)
   (match
      Swsh_plan_format.action_of_plan ~game:"swsh" "mash_until_overworld"

@@ -44,8 +44,31 @@ let duration ~where args name =
   let ms = Option.value ~default:0 value in
   if ms < 0 then F.error "%s%s must be nonnegative." where name else Ok ms
 
+(* A leg may add a third number, the right stick's x held with it. *)
+let camera_leg ~where i = function
+  | `List [ angle; ms; camera ] -> (
+      let* leg = Stick_leg_decode.leg ~where i (`List [ angle; ms ]) in
+      match camera with
+      | `Int x when abs x <= 1 -> Ok (leg, float_of_int x)
+      | `Float x when Float.abs x <= 1. -> Ok (leg, x)
+      | _ -> F.error "%slegs[%d]'s camera x is not a number in -1..1." where i)
+  | row -> Result.map (fun leg -> (leg, 0.)) (Stick_leg_decode.leg ~where i row)
+
+let camera_legs ~where args =
+  let* legs = F.field ~where "legs" args in
+  match legs with
+  | `List rows -> F.mapi_list (camera_leg ~where) rows
+  | _ -> F.error "%slegs is not a list of legs." where
+
+let camera_x ~where ~style legs =
+  let xs = List.map snd legs in
+  if List.for_all (fun x -> x = 0.) xs then Ok []
+  else if style = T.Steer then
+    F.error "%sa leg's camera x needs style free_camera." where
+  else Ok xs
+
 let bounded_legs ~where args ~earliest_end_ms =
-  let* legs = Stick_leg_decode.legs ~where args in
+  let* legs = Result.map (List.map fst) (camera_legs ~where args) in
   match List.rev legs with
   | [] -> F.error "%slegs must contain at least one leg." where
   | _ when List.exists (fun leg -> leg.Engine_rules.Stick_leg.walk_ms <= 0) legs
@@ -93,9 +116,13 @@ let walk_args ~where args =
   let* wait_before_ms = duration ~where args "wait_before_ms" in
   let* earliest_end_ms = duration ~where args "earliest_end_ms" in
   let* area = area ~where args ~stop_on_area in
-  let+ legs = bounded_legs ~where args ~earliest_end_ms in
+  let* legs = bounded_legs ~where args ~earliest_end_ms in
+  let+ camera_x =
+    Result.bind (camera_legs ~where args) (camera_x ~where ~style)
+  in
   ({
      legs;
+     camera_x;
      style;
      endpoint;
      stop_on_wall;

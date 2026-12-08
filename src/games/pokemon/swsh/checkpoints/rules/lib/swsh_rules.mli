@@ -16,6 +16,10 @@ type walk_style =
 type walk = {
   legs : Engine_rules.Stick_leg.t list;
       (** Screen-relative stick holds, in route order. *)
+  camera_x : float list;
+      (** The right stick's x (-1 left .. 1 right) held with each leg, in leg
+          order, turning a free camera while the player moves, as a hand run
+          does with both sticks; legs past the list's end hold it centred. *)
   style : walk_style;
       (** Whether the walk runs in a fixed-camera or free-camera zone. *)
   endpoint : Engine_rules.Stick_endpoint.t option;
