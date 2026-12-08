@@ -114,6 +114,7 @@ Give each as `--options KEY=VALUE`:
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
 | `sweeper` | text | default `blastoise` | party member that leads and sweeps battles (species slug) |
+| `shiny` | true \| false | default `true` | true: timed RNG shiny catch or claim (default); false: regular encounter and catch or direct gift claim, skipping RNG resets and shiny checks |
 | `ball` | poke-ball \| great-ball \| ultra-ball \| luxury-ball | optional | the ball to throw (overrides each catch plan's default) |
 | `balls` | 1 to 999 | optional | max balls to throw per catch attempt (overrides plan default) |
 | `catch_mode` | throw_only \| phase1 \| phase2 \| spore_ball | optional | wild catch strategy (overrides each plan's catch_mode) |
@@ -133,7 +134,8 @@ Give each as `--options KEY=VALUE`:
 Each Fly uses the member in party slot `fly_slot`, so give `--options fly_slot=N` (the slot of the
 member that knows Fly) with the commands below. Every Fly checks that the member's menu lists FLY and
 stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its first Fly
-(`fly_slot_unset`).
+(`fly_slot_unset`). Pass `--options shiny=false` to skip RNG resets and shiny checks on mGBA and
+catch the target species (or claim a Game Corner prize) directly.
 
 <!-- generated:commands -->
 ```sh

@@ -28,8 +28,22 @@ let wild_rng_plan extra =
   |> Plan_file.decode ~source:"w"
   |> Result.get_ok
 
-let needs ?(extra = "") () =
-  Result.get_ok (Preflight.needs stocks ~before:None (wild_rng_plan extra))
+let needs ?options ?(extra = "") () =
+  Result.get_ok
+    (Preflight.needs ?options stocks ~before:None (wild_rng_plan extra))
+
+let non_shiny_options =
+  let decl : Run_options.declared list =
+    [
+      {
+        key = "shiny";
+        value = One_of [ "true"; "false" ];
+        presence = Default "true";
+        doc = "";
+      };
+    ]
+  in
+  Result.get_ok (Run_options.check decl [ ("shiny", "false") ])
 
 let spore_need =
   Need.Lead_move { move = "spore"; move_slot = 1; for_ = "wild_rng" }
@@ -67,6 +81,10 @@ let tests =
     ( "a wild RNG on mGBA needs none: its misses are not caught" >:: fun _ ->
       assert_that
         (has_spore_need (needs ~extra:{|, "frame_model": "mgba"|} ()))
+        (equal_to false) );
+    ( "a wild RNG with shiny=false needs no Spore lead" >:: fun _ ->
+      assert_that
+        (has_spore_need (needs ~options:non_shiny_options ()))
         (equal_to false) );
     ( "Spore in move 1: ok" >:: fun _ ->
       assert_that

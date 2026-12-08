@@ -5,11 +5,13 @@ let catch_mode_arg args =
   | Some (`String s) -> Some s
   | _ -> None
 
-let mode action args =
-  match action with
-  | "wild_rng" | "static_rng" ->
-      A.Catch_ball_budget.catch_mode_of_string (catch_mode_arg args)
-  | _ -> A.Catch_ball_budget.Throw_only
+let mode ?(shiny = true) action args =
+  if not shiny then A.Catch_ball_budget.Throw_only
+  else
+    match action with
+    | "wild_rng" | "static_rng" ->
+        A.Catch_ball_budget.catch_mode_of_string (catch_mode_arg args)
+    | _ -> A.Catch_ball_budget.Throw_only
 
 let balls ~explicit_balls ~mode (plan : A.Capture_plan.t) =
   if explicit_balls then plan.max_balls
@@ -34,6 +36,7 @@ let may_run_on_switch args =
   | None | Some (`String "switch") -> true
   | Some _ -> false
 
-let spore_lead action args =
-  if action = "wild_rng" && may_run_on_switch args then Some (lead_spore action)
+let spore_lead ?(shiny = true) action args =
+  if shiny && action = "wild_rng" && may_run_on_switch args then
+    Some (lead_spore action)
   else None

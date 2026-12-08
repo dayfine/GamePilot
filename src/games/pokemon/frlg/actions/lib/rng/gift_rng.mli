@@ -69,6 +69,13 @@ val decode :
     row come from {!Gift_targets}; without it, from ["dialog"] (default
     ["prize_counter"]) and ["prize_row"]. *)
 
+val decode_non_shiny :
+  ?options:Run_options.t ->
+  Json_field.obj ->
+  (string * Gift_dialog.t * int, Pokemon_engine.Failure.cause) result
+(** Decodes only the species, dialog and prize row of a ["gift_rng"] action,
+    without requiring [tid], [sid] or RNG parameters. *)
+
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** Applies a persisted per-console Switch calibration entry to [plan]: its boot
     offset, seed shift and the in-game offset of the plan's dialog (else the
