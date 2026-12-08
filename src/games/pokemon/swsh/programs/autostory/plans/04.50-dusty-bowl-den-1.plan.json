@@ -1,0 +1,112 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts at the big rock up Dusty Bowl's slope, where 04.49 saves, facing it, on foot. Built from the user's clean hand recording as standing camera turns and straight rides. Ends beside den 1 with the camera looking back over the den, the den's top edge at the bottom centre below the player, as in the user's frame. The arrival is a timed ride, not a stop on the den's stones, and it varies by about a den width: by frames 3 of 4 testing runs and 1 of 3 verification runs matched the user's frame. The player faces screen left, where the user's faced the camera.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.50-dusty-bowl-den-1",
+    "title": "Wild Area: by Rotom Bike from Dusty Bowl's big rock to den 1 below the slope",
+    "events": [
+      {
+        "id": "get_on_bike",
+        "kind": "toggle_bike",
+        "why": "+ gets on the Rotom Bike, as the user did; the save stands on foot facing the big rock.",
+        "args": {}
+      },
+      {
+        "id": "turn_right_at_rock",
+        "kind": "turn_camera",
+        "why": "The user's first standing camera turn, about 117 deg right.",
+        "args": {
+          "x": 1,
+          "hold_ms": 1270
+        }
+      },
+      {
+        "id": "past_the_rock",
+        "kind": "walk_clearing_battles",
+        "why": "Ride 1.7 s nearly straight on, past the rock.",
+        "args": {
+          "legs": [
+            [
+              355,
+              1660
+            ]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "turn_left_to_den_1",
+        "kind": "turn_camera",
+        "why": "The user's second standing turn, about 98 deg left: den 1 shows down the path just ahead.",
+        "args": {
+          "x": -1,
+          "hold_ms": 1060
+        }
+      },
+      {
+        "id": "to_den_1",
+        "kind": "walk_clearing_battles",
+        "why": "Ride down the path and stop beside den 1, which then lies just behind and to the left.",
+        "args": {
+          "legs": [
+            [
+              353,
+              3300
+            ]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "tilt_at_den_1",
+        "kind": "turn_camera",
+        "why": "The user's tilt at den 1, which also lets the bike come to rest.",
+        "args": {
+          "y": 1,
+          "hold_ms": 600
+        }
+      },
+      {
+        "id": "face_den_1",
+        "kind": "walk",
+        "why": "A short tap back and left turns the player to face the den, as the user did.",
+        "args": {
+          "legs": [
+            [
+              230,
+              100
+            ]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "turn_right_at_den_1",
+        "kind": "turn_camera",
+        "why": "The user's standing turn at den 1, about 33 deg right: the camera looks back at the player over the den, as in the user's frame.",
+        "args": {
+          "x": 1,
+          "hold_ms": 350
+        }
+      },
+      {
+        "id": "end_view",
+        "kind": "turn_camera",
+        "why": "A 30 ms tilt nudge, so the run keeps a frame of the end view to check against the user's.",
+        "args": {
+          "y": 1,
+          "hold_ms": 30
+        }
+      }
+    ]
+  }
+}
