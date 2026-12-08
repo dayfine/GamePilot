@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "43-switch-geodude",
+    "title": "From anywhere outdoors: Geodude in Mt. Moon 1F (25% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "geodude",
+        "fragment": "wild_rng_grass_catch",
+        "args": {
+          "town": "route4",
+          "spot": "mt_moon_1f_floor",
+          "location": "mt_moon_1f",
+          "species": "geodude"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

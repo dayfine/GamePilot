@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "36-switch-metapod",
+    "title": "From anywhere outdoors: Metapod in Viridian Forest (5% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "metapod",
+        "fragment": "wild_rng_grass_catch",
+        "args": {
+          "town": "pewter",
+          "spot": "viridian_forest_grass",
+          "location": "viridian_forest",
+          "species": "metapod"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

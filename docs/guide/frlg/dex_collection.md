@@ -85,7 +85,7 @@ Runs on: mGBA, the Switch (in its GBA app).
   `--options target=specific-list --options species=articuno`.
 
 <!-- generated:needs -->
-- 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea, articuno in 32-articuno)
+- 2 free party slots (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea, articuno in 32-articuno, pidgey in 33-switch-pidgey, rattata in 34-switch-rattata, caterpie in 35-switch-caterpie, metapod in 36-switch-metapod, weedle in 37-switch-weedle, kakuna in 38-switch-kakuna, nidoran-m in 39-switch-nidoran-m, nidoran-f in 40-switch-nidoran-f, mankey in 41-switch-mankey, zubat in 42-switch-zubat, geodude in 43-switch-geodude, spearow in 44-switch-spearow)
 - blastoise in the party (party_swap)
 - parasect in the party (party_swap)
 - a member holds no Mail (pc_deposit)
@@ -98,11 +98,11 @@ Runs on: mGBA, the Switch (in its GBA app).
 - the rainbow badge (push_boulder)
 - money at least ¥24000 (all the purchases)
 - rare-candy at least x1 (mart_sell)
-- poke-ball at least x250 (wild_rng)
 - super-repel at least x4 (use_item)
 - full-heal at least x2 (heal_party)
 - hyper-potion at least x2 (heal_party)
 - luxury-ball at least x129 (wild_rng)
+- poke-ball at least x429 (wild_rng)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -140,11 +140,11 @@ catch the target species (or claim a Game Corner prize) directly.
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 32-articuno --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 44-switch-spearow --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 32-articuno --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 32-articuno
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 44-switch-spearow --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 44-switch-spearow
 ```
 <!-- /generated -->
 
@@ -185,8 +185,20 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 30-seafoam-b3f-boulders | From Seafoam Islands B3F where 29 dropped: both B3F Strength boulders that block B4F's current pushed into their holes, dropped to B4F with its current stopped, saved |
 | 31-seafoam-articuno-front | From Seafoam Islands B4F where 30 dropped: in front of Articuno, the Spore Parasect leading, saved |
 | 32-articuno | In front of Articuno on Seafoam Islands B4F: hard reset timed for a shiny Articuno, caught, summary star checked, saved |
+| 33-switch-pidgey | From anywhere outdoors: Pidgey on Route 1 (50% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 34-switch-rattata | From anywhere outdoors: Rattata on Route 1 (50% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 35-switch-caterpie | From anywhere outdoors: Caterpie in Viridian Forest (40% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 36-switch-metapod | From anywhere outdoors: Metapod in Viridian Forest (5% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 37-switch-weedle | From anywhere outdoors: Weedle in Viridian Forest (40% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 38-switch-kakuna | From anywhere outdoors: Kakuna in Viridian Forest (10% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 39-switch-nidoran-m | From anywhere outdoors: Nidoran-M on Route 3 (14% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 40-switch-nidoran-f | From anywhere outdoors: Nidoran-F on Route 3 (1% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 41-switch-mankey | From anywhere outdoors: Mankey on Route 22 (45% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 42-switch-zubat | From anywhere outdoors: Zubat in Mt. Moon 1F (69% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 43-switch-geodude | From anywhere outdoors: Geodude in Mt. Moon 1F (25% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 44-switch-spearow | From anywhere outdoors: Spearow on Route 10 (35% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 
-<!-- plans: 7299f56ae482 -->
+<!-- plans: abe666d295d6 -->
 <!-- /generated -->
 
 
@@ -227,6 +239,18 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 30-seafoam-b3f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); super-repel at least x1 (use_item); at the start, SeafoamIslands_B3F |
 | 31-seafoam-articuno-front | a free party slot; parasect in the party (party_swap); at the start, SeafoamIslands_B4F |
 | 32-articuno | a free party slot; full-heal at least x2 (heal_party); hyper-potion at least x2 (heal_party); luxury-ball at least x99 (static_rng); at the start, SeafoamIslands_B4F |
+| 33-switch-pidgey | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 34-switch-rattata | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 35-switch-caterpie | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 36-switch-metapod | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 37-switch-weedle | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 38-switch-kakuna | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 39-switch-nidoran-m | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 40-switch-nidoran-f | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 41-switch-mankey | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 42-switch-zubat | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 43-switch-geodude | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 44-switch-spearow | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## How many of each

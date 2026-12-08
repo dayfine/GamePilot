@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "34-switch-rattata",
+    "title": "From anywhere outdoors: Rattata on Route 1 (50% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "rattata",
+        "fragment": "wild_rng_grass_catch",
+        "args": {
+          "town": "viridian",
+          "spot": "route1_grass",
+          "location": "route_1",
+          "species": "rattata"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}
