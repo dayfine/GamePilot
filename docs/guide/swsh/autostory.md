@@ -131,7 +131,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.49-dusty-bowl-north-rock | Wild Area: across Dusty Bowl and up its slope to a big rock |
 | 04.50-hammerlocke-gate | Wild Area: by Rotom Bike from Dusty Bowl's big rock to Hammerlocke's gate and its badge check |
 
-<!-- plans: 78d192dfb795 -->
+<!-- plans: 50a4d9afde52 -->
 <!-- /generated -->
 
 ## When it stops
