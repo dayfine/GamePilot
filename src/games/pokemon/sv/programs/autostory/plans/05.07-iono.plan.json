@@ -1,0 +1,83 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "the fork's checkpoint 53 (AutoStory Segment 22, PokemonSV_AutoStory_Segment_22.cpp)",
+    "notes": "Starts where 05.06 ends: outside Levincia Gym's door after the test. Walks back into the gym, talks to the receptionist, beats Iono and clears the talk after, then walks back out, as the fork does. Where it differs: it ends outside the gym's door, where the fork flies on to Levincia (North) Pokecenter (the next checkpoint's start; no fly place is measured there yet). A pbf_wait is a centred stick ([0, 0, ms])."
+  },
+  "checkpoint": {
+    "id": "05.07-iono",
+    "title": "Beat Iono, the Levincia Gym Leader",
+    "events": [
+      {
+        "id": "realign_camera",
+        "kind": "press_button",
+        "why": "L recentres the camera behind the player, as the fork's",
+        "args": {
+          "button": "L",
+          "count": 1,
+          "wait_ms": 240
+        }
+      },
+      {
+        "id": "into_gym",
+        "kind": "walk",
+        "why": "backward into the gym building (the fork's 2.4 s down), then 3 s for the load",
+        "args": {
+          "sticks": [
+            [0, -1, 2400],
+            [0, 0, 3000]
+          ]
+        }
+      },
+      {
+        "id": "talk_receptionist",
+        "kind": "walk",
+        "why": "forward pressing A to the receptionist, as the fork's walk_forward_until_dialog spamming A",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "iono_battle",
+        "kind": "trainer_battle",
+        "why": "the receptionist's talk, its prompt (A) and Iono's battle, as the fork's clear_dialog to the battle and run_trainer_battle_press_A; it ends on the lobby's overworld, not at the first talk as the fork's STOP_DIALOG, since Iono talks mid-battle",
+        "args": {
+          "confirm_intro": true
+        }
+      },
+      {
+        "id": "after_iono",
+        "kind": "mash_until_overworld",
+        "why": "the overworld in the gym building after the battle's talks, as the fork's mash of A to the overworld",
+        "args": {}
+      },
+      {
+        "id": "leave_gym",
+        "kind": "walk",
+        "why": "backward out of the gym building (the fork's 2.4 s down), then 3 s for the load",
+        "args": {
+          "sticks": [
+            [0, -1, 2400],
+            [0, 0, 3000]
+          ]
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "mash_until_overworld",
+        "why": "the overworld outside the gym's door, as the fork's wait_for_overworld; B waits out the load and never starts a talk",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

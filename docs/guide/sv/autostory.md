@@ -161,11 +161,13 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 05.03-ride-to-area-two | Ride to East Province (Area Two) Pokecenter |
 | 05.04-ride-to-levincia | Ride to Levincia (South) Pokecenter |
 | 05.05-levincia-gym-arrival | Walk through Levincia into the gym |
+| 05.06-levincia-gym-test | Levincia Gym test: hide-and-seek with Clavell |
+| 05.07-iono | Beat Iono, the Levincia Gym Leader |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: d99d6eff6eb4 -->
+<!-- plans: a7829f993d21 -->
 <!-- /generated -->
 
 ## When it stops
