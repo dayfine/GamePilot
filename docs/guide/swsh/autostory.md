@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.47-stony-wilderness-big-rock --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.50-hammerlocke-gate --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -127,8 +127,11 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.45-bridge-field-to-plateau-wall | Wild Area: Bridge Field from the giant tree up to the plateau's brick walls |
 | 04.46-plateau-to-stony-wilderness | Wild Area: from Bridge Field's plateau between the bridge pillars into Stony Wilderness |
 | 04.47-stony-wilderness-big-rock | Wild Area: Stony Wilderness from the bridge pillars to the wide low rock |
+| 04.48-stony-wilderness-to-dusty-bowl | Wild Area: from Stony Wilderness's wide low rock into Dusty Bowl |
+| 04.49-dusty-bowl-north-rock | Wild Area: across Dusty Bowl and up its slope to a big rock |
+| 04.50-hammerlocke-gate | Wild Area: by Rotom Bike from Dusty Bowl's big rock to Hammerlocke's gate and its badge check |
 
-<!-- plans: 5893062972e7 -->
+<!-- plans: 3911822719ac -->
 <!-- /generated -->
 
 ## When it stops
