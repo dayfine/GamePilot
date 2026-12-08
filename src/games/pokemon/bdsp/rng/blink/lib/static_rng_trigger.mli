@@ -1,26 +1,11 @@
 (** Static legendary encounter target search and [submit_at]-timed trigger.
 
-    Given a {!Bdsp_rng.Static_targets.t} (such as Kyogre or Groudon), an
-    acceptance predicate over {!Bdsp_rng.Static_encounter.pokemon}, and a locked
-    {!In_chamber_reidentifier.anchor}:
-    - searches forward via {!Bdsp_rng.Static_encounter.searcher} for the
-      earliest reachable target advance within [min_wait_advances] and
-      [max_wait_advances], and no later than [max_target_advance];
-    - computes the confirm under the configured {!Static_trigger_model.t}:
-      [Reset] by {!Bdsp_rng.Static_press_schedule.schedule} on a timeline
-      restarted at the cry-dialog open, [Continuous] by
-      {!Static_trigger_model.find_chamber_confirm} on the chamber timeline kept
-      running from the anchor;
-    - waits until the cry-dialog open time while silently renewing the input
-      lease via {!Effects.renew_lease} every ~30 s;
-    - opens the cry dialog with [A] (for [Timeline_single_confirm] targets) and
-      schedules the final encounter confirm press at the exact monotonic daemon
-      timestamp via {!Effects.submit_at}.
-
-    Implements the static execution workflow from
-    [docs/design/BDSP-Static-Legendary-RNG.md] (§1.4,
-    https://github.com/dayfine/Arduino-Source/pull/782). Not a port of fork
-    code: the fork has no static trigger; GamePilot follows Project_Xs. *)
+    Given a {!Bdsp_rng.Static_targets.t}, an acceptance predicate, and a locked
+    {!In_chamber_reidentifier.anchor}, searches forward for the earliest
+    reachable advance under [Reset] or [Continuous] {!Static_trigger_model.t},
+    waits while renewing the input lease, opens the cry dialog if needed, and
+    schedules the final confirm press via {!Effects.submit_at}. Not a port of
+    fork code; implements [docs/design/BDSP-Static-Legendary-RNG.md] (§1.4). *)
 
 type search_config = {
   tsv : int;  (** Trainer Shiny Value (0 suffices for shiny/stat prediction). *)
@@ -65,11 +50,9 @@ val default_config :
   target:Bdsp_rng.Static_targets.t ->
   accept:(Bdsp_rng.Static_encounter.pokemon -> bool) ->
   config
-(** Default static trigger configuration: [tsv = 0], no Synchronize,
-    [min_wait_advances = 20], [max_wait_advances = 3000], no
-    [max_target_advance], {!Bdsp_rng.Static_press_schedule.default_timings},
-    zero calibration offset, 30 s lease renewal and the [Reset] trigger model.
-*)
+(** Default static trigger configuration: [tsv = 0], no Synchronize, wait window
+    [20..3000], {!Bdsp_rng.Static_press_schedule.default_timings}, zero offset,
+    30 s lease renewal, and the [Reset] trigger model. *)
 
 type plan = {
   hit : Bdsp_rng.Static_encounter.hit;  (** Selected target hit and Pokemon. *)
@@ -78,10 +61,9 @@ type plan = {
           [Continuous], the chamber timeline's advance at the open (blink phase
           at the low end of its window). *)
   schedule : Bdsp_rng.Static_press_schedule.t;
-      (** Exact press schedule from [timeline_start_advance] to [hit.advances].
-          Under [Continuous], [events_before_confirm] counts chamber events from
-          the open to the confirm and [gap_margin_seconds] is the confirm's
-          distance to the nearest event at either end of the blink window. *)
+      (** Exact press schedule from [timeline_start_advance] to [hit.advances]
+          (under [Continuous], counts chamber events from open to confirm and
+          records the minimum gap margin across the blink window). *)
   open_t_ms : float;
       (** Daemon clock timestamp in ms to begin the trigger timeline. *)
   confirm_t_ms : float;
@@ -103,23 +85,14 @@ type outcome = {
 
 val plan : config -> In_chamber_reidentifier.anchor -> (plan, string) result
 (** Purely searches forward from [anchor] and computes the earliest reachable
-    {!plan} without performing effects. Under [Continuous], a hit is reachable
-    when a confirm instant, at least the open lead plus ten ticks after the
-    anchor, has [hit.advances - target.advances_after_chamber_confirm] as its
-    advance at both ends of the blink-phase window with every modelled event at
-    least [timings.guard_seconds] away; the open press goes the dialog's
-    readiness, the guard and any positive [aim_offset_ms] before it. The
-    calibration offset does not move a [Continuous] confirm: the fitted delay
-    already absorbs the press latency. *)
+    {!plan} without performing effects, respecting guard margins and the
+    configured {!Static_trigger_model.t}. *)
 
 val run :
   ?log:(string -> unit) ->
   config ->
   In_chamber_reidentifier.anchor ->
   (outcome, string) result
-(** Computes {!plan}, waits until shortly before [open_t_ms] while renewing the
-    lease every [lease_renew_seconds], schedules the cry-dialog press at
-    [open_t_ms] (for [Timeline_single_confirm]), and submits the final encounter
-    confirm press at [confirm_t_ms] via {!Effects.submit_at}. When [log] is
-    provided, reports the opening frame and both input batch timings after the
-    confirm batch completes. *)
+(** Computes {!plan}, waits until [open_t_ms] while renewing the lease, opens
+    the cry dialog if required, and submits the timed confirm press at
+    [confirm_t_ms] via {!Effects.submit_at}. *)
