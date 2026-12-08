@@ -41,17 +41,31 @@ type push = {
   magnitude : float;  (** the first push's tilt *)
 }
 
-let max_pushes = 20
-let max_unread = 5
-let close_enough = 0.0105
-let near = 0.05
+type turn_limits = {
+  max_pushes : int;
+  max_unread : int;
+  close_enough : float;
+  near : float;
+}
+
+type stick_timing = {
+  min_push_ms : float;
+  min_magnitude : float;
+  release_ms : int;
+}
+
+type button_timing = { hold_ms : int; release_ms : int }
+
+let turn_limits =
+  { max_pushes = 20; max_unread = 5; close_enough = 0.0105; near = 0.05 }
+
 let fine = { scale = 320.; magnitude = 0.5 }
 let coarse = { scale = 640.; magnitude = 1. }
-let min_push_ms = 64.
-let min_magnitude = 0.117
-let release_ms = 800
-let probe_push_ms = 800
-let probe_release_ms = 160
+
+let stick_timing =
+  { min_push_ms = 64.; min_magnitude = 0.117; release_ms = 800 }
+
+let lock_probe = { hold_ms = 800; release_ms = 160 }
 
 let unread =
   Failure.cause "direction_unread"
@@ -68,25 +82,29 @@ let rec read_north_retry steps left =
 
 let definitely_locked steps =
   Sv_actions.Story_input.right_stick steps.submit (-1., 0.)
-    ~hold_ms:probe_push_ms ~release_ms:probe_release_ms;
-  match read_north_retry steps max_unread with
+    ~hold_ms:lock_probe.hold_ms ~release_ms:lock_probe.release_ms;
+  match read_north_retry steps turn_limits.max_unread with
   | Some d -> pointing_north d
   | None -> false
 
 let push_once steps ~push ~n d =
   let push =
-    if Float.abs d < near then
+    if Float.abs d < turn_limits.near then
       { fine with scale = Float.min push.scale fine.scale }
     else push
   in
   let hold_ms =
-    int_of_float (Float.max (Float.abs d *. push.scale) min_push_ms)
+    int_of_float
+      (Float.max (Float.abs d *. push.scale) stick_timing.min_push_ms)
   in
   let magnitude =
-    Float.max (push.magnitude /. float_of_int (n + 1)) min_magnitude
+    Float.max
+      (push.magnitude /. float_of_int (n + 1))
+      stick_timing.min_magnitude
   in
   let x = if d > 0. then -.magnitude else magnitude in
-  Sv_actions.Story_input.right_stick steps.submit (x, 0.) ~hold_ms ~release_ms;
+  Sv_actions.Story_input.right_stick steps.submit (x, 0.) ~hold_ms
+    ~release_ms:stick_timing.release_ms;
   push
 
 (* The N hides under an objective marker that sits in the target's direction
@@ -108,7 +126,7 @@ let hidden_north steps ~last ~hidden =
   | None when hidden = 0 ->
       log steps "the N is hidden (an objective marker?); nudging the camera.";
       Sv_actions.Story_input.right_stick steps.submit (-1., 0.)
-        ~hold_ms:hidden_n.nudge_ms ~release_ms:probe_release_ms;
+        ~hold_ms:hidden_n.nudge_ms ~release_ms:lock_probe.release_ms;
       `Retry
   | None when hidden <= hidden_n.waits ->
       log steps "the N is still hidden (a wild Pokémon's icon?); waiting.";
@@ -129,11 +147,12 @@ let north_by_map steps =
   n
 
 let rec turn steps target ~push ~n ~unlocked ~last ~hidden ~by_map =
-  if n >= max_pushes then (
-    log steps (Printf.sprintf "%d pushes; stopping where it is." max_pushes);
+  if n >= turn_limits.max_pushes then (
+    log steps
+      (Printf.sprintf "%d pushes; stopping where it is." turn_limits.max_pushes);
     Ok ())
   else
-    match read_north_retry steps max_unread with
+    match read_north_retry steps turn_limits.max_unread with
     | None when by_map -> map_north steps target ~push ~n
     | None -> unread_north steps target ~push ~n ~unlocked ~last ~hidden
     | Some current when (not unlocked) && pointing_north current ->
@@ -160,7 +179,8 @@ and turn_from steps target ~push ~n ~by_map current =
        (heading_of_north_angle current)
        (heading_of_north_angle target)
        (-.d /. full_turn *. degrees_per_turn));
-  if Float.abs d < if by_map then map_close_enough else close_enough then Ok ()
+  if Float.abs d < if by_map then map_close_enough else turn_limits.close_enough
+  then Ok ()
   else
     let push = push_once steps ~push ~n d in
     turn steps target ~push ~n:(n + 1) ~unlocked:true ~last:(Some current)
@@ -183,13 +203,12 @@ let face steps ~heading_deg =
     (north_angle_of_heading heading_deg)
     ~push:coarse ~n:0 ~unlocked:false ~last:None ~hidden:0 ~by_map:false
 
-let recenter_hold_ms = 160
-let recenter_release_ms = 800
+let recenter_timing = { hold_ms = 160; release_ms = 800 }
 
 let recenter steps =
   steps.log "recenter: L.";
   steps.submit
     [
-      Wire.press ~hold_ms:recenter_hold_ms ~cooldown_ms:recenter_release_ms
-        [ Wire.L ];
+      Wire.press ~hold_ms:recenter_timing.hold_ms
+        ~cooldown_ms:recenter_timing.release_ms [ Wire.L ];
     ]

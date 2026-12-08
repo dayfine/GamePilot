@@ -8,39 +8,65 @@ let br_id = "bdsp_mine_cnt_br"
 
 (* Normalized digit bounding box measured on 640x360 Console A captures:
    x = 272..280 (0.4250..0.4375), y = 302..316 (0.8389..0.8778). *)
-let digit_x = 0.4250
-let digit_y = 0.8389
-let half_w = 0.00625
-let third_h = 0.0130
-let tl_box : Wire.box = { x = digit_x; y = digit_y; w = half_w; h = third_h }
+type digit_grid = { x : float; y : float; half_w : float; third_h : float }
+
+let digit = { x = 0.4250; y = 0.8389; half_w = 0.00625; third_h = 0.0130 }
+
+let tl_box : Wire.box =
+  { x = digit.x; y = digit.y; w = digit.half_w; h = digit.third_h }
 
 let ml_box : Wire.box =
-  { x = digit_x; y = digit_y +. third_h; w = half_w; h = third_h }
+  {
+    x = digit.x;
+    y = digit.y +. digit.third_h;
+    w = digit.half_w;
+    h = digit.third_h;
+  }
 
 let bl_box : Wire.box =
-  { x = digit_x; y = digit_y +. (2. *. third_h); w = half_w; h = third_h }
+  {
+    x = digit.x;
+    y = digit.y +. (2. *. digit.third_h);
+    w = digit.half_w;
+    h = digit.third_h;
+  }
 
 let br_box : Wire.box =
   {
-    x = digit_x +. half_w;
-    y = digit_y +. (2. *. third_h);
-    w = half_w;
-    h = third_h;
+    x = digit.x +. digit.half_w;
+    y = digit.y +. (2. *. digit.third_h);
+    w = digit.half_w;
+    h = digit.third_h;
   }
 
-let ch_zero = 0
-let ink_max = 130
-let ink_min_rgb = (ch_zero, ch_zero, ch_zero)
-let ink_max_rgb = (ink_max, ink_max, ink_max)
-let min_ink_sum = 0.50
-let four_min_ml = 0.18
-let four_max_tl = 0.20
-let two_three_min_tl = 0.22
-let three_min_br = 0.25
-let two_min_bl_br_diff = 0.15
-let count_two = 2
-let count_three = 3
-let count_four = 4
+type ink_range = { min_ch : int; max_ch : int }
+
+let ink = { min_ch = 0; max_ch = 130 }
+let ink_min_rgb = (ink.min_ch, ink.min_ch, ink.min_ch)
+let ink_max_rgb = (ink.max_ch, ink.max_ch, ink.max_ch)
+
+type share_thresholds = {
+  min_ink_sum : float;
+  four_min_ml : float;
+  four_max_tl : float;
+  two_three_min_tl : float;
+  three_min_br : float;
+  two_min_bl_br_diff : float;
+}
+
+let thresholds =
+  {
+    min_ink_sum = 0.50;
+    four_min_ml = 0.18;
+    four_max_tl = 0.20;
+    two_three_min_tl = 0.22;
+    three_min_br = 0.25;
+    two_min_bl_br_diff = 0.15;
+  }
+
+type item_counts = { two : int; three : int; four : int }
+
+let counts = { two = 2; three = 3; four = 4 }
 
 let count_probe ~picture ~id box =
   Option.map
@@ -59,13 +85,16 @@ let probes ~picture =
     ]
 
 let classify_shares ~tl ~ml ~bl ~br =
-  if tl +. ml +. bl +. br < min_ink_sum then None
-  else if ml >= four_min_ml && tl <= four_max_tl then Some count_four
+  if tl +. ml +. bl +. br < thresholds.min_ink_sum then None
+  else if ml >= thresholds.four_min_ml && tl <= thresholds.four_max_tl then
+    Some counts.four
   else if
-    tl >= two_three_min_tl && br < three_min_br
-    && bl -. br >= two_min_bl_br_diff
-  then Some count_two
-  else if tl >= two_three_min_tl && br >= three_min_br then Some count_three
+    tl >= thresholds.two_three_min_tl
+    && br < thresholds.three_min_br
+    && bl -. br >= thresholds.two_min_bl_br_diff
+  then Some counts.two
+  else if tl >= thresholds.two_three_min_tl && br >= thresholds.three_min_br
+  then Some counts.three
   else None
 
 let read m =

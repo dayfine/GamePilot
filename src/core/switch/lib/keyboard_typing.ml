@@ -28,8 +28,9 @@ type move = { button : Wire.button; wraps : bool }
 
 (* keyboard_get_path: the twelve columns are a ring; a move past either side
    wraps. *)
-let ring = 12
-let short_way = 6
+type column_ring = { columns : int; short_way : int }
+
+let column_ring = { columns = 12; short_way = 6 }
 
 let vertical (from : K.key) (target : K.key) =
   let n = target.row - from.row in
@@ -40,30 +41,53 @@ let rec horizontal col target acc =
   if col = target then List.rev acc
   else
     let right =
-      if target > col then target - col <= short_way
-      else col - target > short_way
+      if target > col then target - col <= column_ring.short_way
+      else col - target > column_ring.short_way
     in
     let next = if right then col + 1 else col - 1 in
-    let wraps = next < 0 || next >= ring in
+    let wraps = next < 0 || next >= column_ring.columns in
     let move = { button = (if right then Wire.Right else Wire.Left); wraps } in
-    horizontal ((next + ring) mod ring) target (move :: acc)
+    horizontal
+      ((next + column_ring.columns) mod column_ring.columns)
+      target (move :: acc)
 
 let path ~(from : K.key) (target : K.key) =
   vertical from target @ horizontal from.col target.col []
 
 (* The fork's delays, and button_hold: the Switch 1 code entry hold (two of
    its 40 ms units). *)
-let hold_ms = 80
-let move_release_ms = 200
-let wrap_release_ms = 400
-let settle_ms = 300
-let shift_release_ms = 250
-let key_release_ms = 300
-let max_move_tries = 10
-let max_field_reads = 3
-let min_character_pixels = 10
-let press button release = Wire.press ~hold_ms ~cooldown_ms:release [ button ]
-let settle steps = steps.submit [ Wire.Wait { wait_ms = settle_ms } ]
+type press_timing = {
+  hold_ms : int;
+  move_release_ms : int;
+  wrap_release_ms : int;
+  settle_ms : int;
+  shift_release_ms : int;
+  key_release_ms : int;
+}
+
+let timing =
+  {
+    hold_ms = 80;
+    move_release_ms = 200;
+    wrap_release_ms = 400;
+    settle_ms = 300;
+    shift_release_ms = 250;
+    key_release_ms = 300;
+  }
+
+type typing_limits = {
+  max_move_tries : int;
+  max_field_reads : int;
+  min_character_pixels : int;
+}
+
+let limits =
+  { max_move_tries = 10; max_field_reads = 3; min_character_pixels = 10 }
+
+let press button release =
+  Wire.press ~hold_ms:timing.hold_ms ~cooldown_ms:release [ button ]
+
+let settle steps = steps.submit [ Wire.Wait { wait_ms = timing.settle_ms } ]
 
 let move_letter { button; wraps } =
   let letter =
@@ -79,7 +103,8 @@ let move_letter { button; wraps } =
 let moves_text moves = String.concat "" (List.map move_letter moves)
 
 let move_command m =
-  press m.button (if m.wraps then wrap_release_ms else move_release_ms)
+  press m.button
+    (if m.wraps then timing.wrap_release_ms else timing.move_release_ms)
 
 let cursor_failure (last : K.key option) (target : K.key) ch =
   let where =
@@ -92,7 +117,8 @@ let cursor_failure (last : K.key option) (target : K.key) ch =
           "the cursor could not be read while moving to '%c' at (%d, %d)" ch
           target.row target.col
   in
-  Printf.sprintf "System keyboard: %s, after %d tries." where max_move_tries
+  Printf.sprintf "System keyboard: %s, after %d tries." where
+    limits.max_move_tries
 
 let step_toward steps (cursor : K.key) (target : K.key) ch attempt =
   let moves = path ~from:cursor target in
@@ -114,7 +140,7 @@ let no_cursor steps attempt =
    (backspace, Return, OK) or the bottom row it reads as none, where the fork
    steps back onto the characters. Nothing types to there. *)
 let rec move_cursor steps (target : K.key) ch ~last attempt =
-  if attempt >= max_move_tries then Error (cursor_failure last target ch)
+  if attempt >= limits.max_move_tries then Error (cursor_failure last target ch)
   else
     match steps.read_cursor () with
     | None ->
@@ -129,8 +155,8 @@ let rec move_cursor steps (target : K.key) ch ~last attempt =
    [max_field_reads] times. *)
 let rec field_grew steps ~before read =
   let after = steps.read_text_pixels () in
-  if after >= before + min_character_pixels then Ok ()
-  else if read + 1 >= max_field_reads then Error after
+  if after >= before + limits.min_character_pixels then Ok ()
+  else if read + 1 >= limits.max_field_reads then Error after
   else (
     settle steps;
     field_grew steps ~before (read + 1))
@@ -140,9 +166,9 @@ let is_upper ch = ch >= 'A' && ch <= 'Z'
 let press_key steps ch =
   let before = steps.read_text_pixels () in
   let shift =
-    if is_upper ch then [ press Wire.LStick shift_release_ms ] else []
+    if is_upper ch then [ press Wire.LStick timing.shift_release_ms ] else []
   in
-  steps.submit (shift @ [ press Wire.A key_release_ms ]);
+  steps.submit (shift @ [ press Wire.A timing.key_release_ms ]);
   Result.map_error
     (fun after ->
       Printf.sprintf
@@ -174,20 +200,25 @@ let type_text steps text =
 (* system_keyboard_text_pixels' field, in frame fractions. *)
 let field_box : Wire.box = { x = 0.03; y = 0.17; w = 0.87; h = 0.105 }
 let text_id = "keyboard_typing.text"
-let white_above = 191
-let max_channel = 255
-let frame_width = 1920.
-let frame_height = 1080.
+
+type white_ink = { min_channel : int; max_channel : int }
+type frame_size = { width : float; height : float }
+
+let white_ink = { min_channel = 191; max_channel = 255 }
+let reference_frame = { width = 1920.; height = 1080. }
 
 let probes =
   K.probes
   @ [
       Wire.color_count_probe ~id:text_id ~box:field_box ~delivery:Every
-        ~min:(white_above, white_above, white_above)
-        ~max:(max_channel, max_channel, max_channel);
+        ~min:
+          (white_ink.min_channel, white_ink.min_channel, white_ink.min_channel)
+        ~max:
+          (white_ink.max_channel, white_ink.max_channel, white_ink.max_channel);
     ]
 
-let field_pixels = field_box.w *. frame_width *. field_box.h *. frame_height
+let field_pixels =
+  field_box.w *. reference_frame.width *. field_box.h *. reference_frame.height
 
 let text_pixels m =
   match Effects.probe m text_id with
