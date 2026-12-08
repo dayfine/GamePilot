@@ -6,3 +6,10 @@ val press :
 (** The right stick held at [x] (-1 left to 1 right) for [hold_ms], then a 300
     ms settle. [Error] (cause [turn_camera]) when [x] is not a stick position.
 *)
+
+val back_from_heading :
+  float -> (float * (Wire.command, Engine_run.Failure.cause) result) option
+(** The press that turns the camera back by a leg's heading (degrees clockwise
+    from straight ahead) after a battle left the camera behind the player: the
+    heading as -180..180 and the press, or [None] for a leg straight ahead. A
+    full turn is about 3.9 s of the stick held all the way. *)

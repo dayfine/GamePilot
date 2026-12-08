@@ -52,6 +52,7 @@ module Action = struct
     | Walk_route of walk_route
     | Mash_until_overworld of { b_after_a : bool; timeout_ms : int option }
     | Open_menu
+    | Toggle_bike
     | Turn_camera of { x : float; hold_ms : int }
     | Align_camera of { landmark : Camera_aim.landmark }
     | Herd_wooloo of herd
@@ -100,13 +101,17 @@ module Action = struct
     Printf.sprintf "%s-route %s: %s -> %s%s" (walk_prefix route_style) map
       from_node to_node last_part
 
+  let plain_to_string = function
+    | Toggle_bike -> "press + (Rotom Bike on or off)"
+    | _ -> "open menu"
+
   let to_string = function
     | Walk w -> walk_to_string w
     | Walk_clearing_battles w -> "battle-" ^ walk_to_string w
     | Walk_route r -> walk_route_to_string r
     | Mash_until_overworld { b_after_a = true; _ } -> "mash A/B until overworld"
     | Mash_until_overworld { b_after_a = false; _ } -> "mash A until overworld"
-    | Open_menu -> "open menu"
+    | (Open_menu | Toggle_bike) as plain -> plain_to_string plain
     | Turn_camera { x; hold_ms } ->
         Printf.sprintf "turn camera %s for %d ms"
           (if x > 0. then "right" else "left")

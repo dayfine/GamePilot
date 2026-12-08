@@ -106,6 +106,10 @@ module Action : sig
         (** Mash A (and B when [b_after_a]) until X confirms free control,
             giving up after [timeout_ms] (the step's default when [None]). *)
     | Open_menu  (** Press X until the main menu opens. *)
+    | Toggle_bike
+        (** Press + once: on foot it gets on the Rotom Bike, on the bike it gets
+            off. Nothing reads which, so a plan uses it where its start says
+            which one the player is. *)
     | Turn_camera of { x : float; hold_ms : int }
         (** Hold the right stick at [x] (-1 left .. 1 right) for [hold_ms]: in a
             free-camera zone this turns the camera around the player, so the

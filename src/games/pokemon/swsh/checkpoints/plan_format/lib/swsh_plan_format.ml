@@ -150,6 +150,10 @@ let open_menu ~where args =
   let+ () = known_fields_only ~where [] args in
   T.Action.Open_menu
 
+let toggle_bike ~where args =
+  let+ () = known_fields_only ~where [] args in
+  T.Action.Toggle_bike
+
 let turn_camera ~where args =
   let* () = known_fields_only ~where [ "x"; "hold_ms" ] args in
   let* x =
@@ -234,6 +238,7 @@ let action_of_plan ~game:_ = function
   | "mash_until_overworld" -> Some mash_until_overworld
   | "open_menu" -> Some open_menu
   | "turn_camera" -> Some turn_camera
+  | "toggle_bike" -> Some toggle_bike
   | "align_camera" -> Some align_camera
   | "herd_wooloo" -> Some herd_wooloo
   | _ -> None
