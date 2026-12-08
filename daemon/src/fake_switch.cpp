@@ -40,6 +40,52 @@ std::uint32_t read_u32(const std::uint8_t* bytes) {
   return value;
 }
 
+std::vector<std::uint8_t> encode_u32_reply(std::uint8_t id,
+                                           std::uint32_t value) {
+  PB2::Message_u32 reply{};
+  reply.message_bytes = sizeof(reply);
+  reply.opcode = PABB2_MESSAGE_OPCODE_RET_U32;
+  reply.id = id;
+  reply.data = value;
+  std::vector<std::uint8_t> out(sizeof(reply));
+  std::memcpy(out.data(), &reply, sizeof(reply));
+  return out;
+}
+
+std::vector<std::uint8_t> encode_data_reply(std::uint8_t id,
+                                            const void* payload,
+                                            std::size_t payload_bytes) {
+  PB2::MessageHeader head{};
+  head.message_bytes =
+      static_cast<std::uint16_t>(sizeof(head) + payload_bytes);
+  head.opcode = PABB2_MESSAGE_OPCODE_RET_DATA;
+  head.id = id;
+  std::vector<std::uint8_t> out(sizeof(head) + payload_bytes);
+  std::memcpy(out.data(), &head, sizeof(head));
+  if (payload_bytes > 0) {
+    std::memcpy(out.data() + sizeof(head), payload, payload_bytes);
+  }
+  return out;
+}
+
+std::vector<std::uint8_t> encode_u32_data_reply(std::uint8_t id,
+                                                std::uint32_t value,
+                                                const void* payload,
+                                                std::size_t payload_bytes) {
+  PB2::Message_u32 reply{};
+  reply.message_bytes =
+      static_cast<std::uint16_t>(sizeof(reply) + payload_bytes);
+  reply.opcode = PABB2_MESSAGE_OPCODE_RET_U32_DATA;
+  reply.id = id;
+  reply.data = value;
+  std::vector<std::uint8_t> out(sizeof(reply) + payload_bytes);
+  std::memcpy(out.data(), &reply, sizeof(reply));
+  if (payload_bytes > 0) {
+    std::memcpy(out.data() + sizeof(reply), payload, payload_bytes);
+  }
+  return out;
+}
+
 class FakeScreen : public FrameSource {
  public:
   FakeScreen(const FakeSwitch& board, const Clock& clock, double frame_rate,
@@ -309,62 +355,41 @@ std::uint32_t FakeSwitch::mode() const {
 
 // Called on the board thread, from Link.
 void FakeSwitch::on_message(const std::uint8_t* message, std::size_t bytes) {
+  std::optional<std::vector<std::uint8_t>> reply;
+  {
+    std::lock_guard<std::mutex> guard(lock_);
+    reply = handle_message_locked(message, bytes);
+  }
+  if (reply) {
+    link_->send_message(reply->data(), reply->size());
+  }
+}
+
+std::optional<std::vector<std::uint8_t>> FakeSwitch::handle_message_locked(
+    const std::uint8_t* message, std::size_t bytes) {
   PB2::MessageHeader header;
   std::memcpy(&header, message, sizeof(header));
-  std::unique_lock<std::mutex> guard(lock_);
   messages_.push_back(BoardMessage{header.opcode, header.id});
-  PB2::Message_u32 reply{};
-  reply.message_bytes = sizeof(reply);
-  reply.opcode = PABB2_MESSAGE_OPCODE_RET_U32;
-  reply.id = header.id;
-  std::vector<std::uint8_t> data;
   switch (header.opcode) {
     case PABB2_MESSAGE_OPCODE_PROTOCOL_VERSION:
-      reply.data = profile_.device_protocol;
-      break;
+      return encode_u32_reply(header.id, profile_.device_protocol);
     case PABB2_MESSAGE_OPCODE_FIRMWARE_VERSION:
-      reply.data = profile_.firmware_version;
-      break;
+      return encode_u32_reply(header.id, profile_.firmware_version);
     case PABB2_MESSAGE_OPCODE_DEVICE_IDENTIFIER:
-      reply.data = profile_.device_id;
-      break;
+      return encode_u32_reply(header.id, profile_.device_id);
     case PABB2_MESSAGE_OPCODE_CQ_CAPACITY:
-      reply.data = profile_.command_queue;
-      break;
+      return encode_u32_reply(header.id, profile_.command_queue);
     case PABB2_MESSAGE_OPCODE_READ_CONTROLLER_MODE:
-      reply.data = mode_;
-      break;
+      return encode_u32_reply(header.id, mode_);
     case PABB2_MESSAGE_OPCODE_REQUEST_STATUS:
-      if (!profile_.answers_status) {
-        return;
-      }
-      // The mode, then the Pro Controller's status (OemController_Status).
-      reply.opcode = PABB2_MESSAGE_OPCODE_RET_U32_DATA;
-      reply.data = mode_;
-      if (mode_ == kWiredProControllerMode) {
-        pa::NintendoSwitch::OemController_Status status{};
-        const bool ready =
-            profile_.console_sees_controller && unready_status_replies_ == 0;
-        if (unready_status_replies_ > 0) {
-          unready_status_replies_--;
-        }
-        status.status = ready
-                            ? (kStatusConnected | kStatusReady | kStatusPaired)
-                            : kStatusPaired;
-        status.player_lights = ready ? kPlayer1Light : 0;
-        data.resize(sizeof(status));
-        std::memcpy(data.data(), &status, sizeof(status));
-        reply.message_bytes =
-            static_cast<std::uint16_t>(sizeof(reply) + data.size());
-      }
-      break;
+      return handle_request_status_locked(header.id);
     case PABB2_MESSAGE_OPCODE_DEVICE_NAME:
-      data.assign(profile_.device_name.begin(), profile_.device_name.end());
-      break;
+      return encode_data_reply(header.id, profile_.device_name.data(),
+                               profile_.device_name.size());
     case PABB2_MESSAGE_OPCODE_CONTROLLER_LIST:
-      data.resize(profile_.controllers.size() * sizeof(std::uint32_t));
-      std::memcpy(data.data(), profile_.controllers.data(), data.size());
-      break;
+      return encode_data_reply(
+          header.id, profile_.controllers.data(),
+          profile_.controllers.size() * sizeof(std::uint32_t));
     case PABB2_MESSAGE_OPCODE_CHANGE_CONTROLLER_MODE:
     case PABB2_MESSAGE_OPCODE_RESET_TO_CONTROLLER:
       if (bytes >= sizeof(PB2::Message_u32)) {
@@ -372,52 +397,60 @@ void FakeSwitch::on_message(const std::uint8_t* message, std::size_t bytes) {
         unready_status_replies_ =
             profile_.unready_status_replies_after_mode_change;
       }
-      return;
+      return std::nullopt;
     case PABB2_MESSAGE_OPCODE_CQ_CANCEL:
       cancel_queued(clock_.now_ms());
-      return;
+      return std::nullopt;
     case PABB2_MESSAGE_OPCODE_CQ_REPLACE_ON_NEXT:
       replace_on_next_ = true;
-      return;
+      return std::nullopt;
     case PABB2_MESSAGE_CMD_NS1_OEM_CONTROLLER_BUTTONS:
-      if (bytes == sizeof(ProButtonsMessage) &&
-          mode_ == kWiredProControllerMode) {
-        ProButtonsMessage command;
-        std::memcpy(&command, message, sizeof(command));
-        const double now = clock_.now_ms();
-        if (replace_on_next_) {
-          // The firmware's replace: the running state ends as this one
-          // starts, the queued ones never run.
-          cancel_queued(now);
-          replace_on_next_ = false;
-        }
-        const double start =
-            commands_.empty() ? now : std::max(now, commands_.back().end_ms);
-        commands_.push_back(BoardCommand{
-            start, start + command.milliseconds, command.id, command});
-      }
-      return;
+      handle_button_command_locked(message, bytes);
+      return std::nullopt;
     default:  // SET_LOGGING_FLAG and the rest: no answer
-      return;
+      return std::nullopt;
   }
-  guard.unlock();
-  if (header.opcode == PABB2_MESSAGE_OPCODE_DEVICE_NAME ||
-      header.opcode == PABB2_MESSAGE_OPCODE_CONTROLLER_LIST) {
-    PB2::MessageHeader head{};
-    head.message_bytes =
-        static_cast<std::uint16_t>(sizeof(PB2::MessageHeader) + data.size());
-    head.opcode = PABB2_MESSAGE_OPCODE_RET_DATA;
-    head.id = header.id;
-    std::vector<std::uint8_t> out(sizeof(head));
-    std::memcpy(out.data(), &head, sizeof(head));
-    out.insert(out.end(), data.begin(), data.end());
-    link_->send_message(out.data(), out.size());
+}
+
+std::optional<std::vector<std::uint8_t>>
+FakeSwitch::handle_request_status_locked(std::uint8_t id) {
+  if (!profile_.answers_status) {
+    return std::nullopt;
+  }
+  // The mode, then the Pro Controller's status (OemController_Status).
+  if (mode_ != kWiredProControllerMode) {
+    return encode_u32_data_reply(id, mode_, nullptr, 0);
+  }
+  pa::NintendoSwitch::OemController_Status status{};
+  const bool ready =
+      profile_.console_sees_controller && unready_status_replies_ == 0;
+  if (unready_status_replies_ > 0) {
+    unready_status_replies_--;
+  }
+  status.status = ready ? (kStatusConnected | kStatusReady | kStatusPaired)
+                        : kStatusPaired;
+  status.player_lights = ready ? kPlayer1Light : 0;
+  return encode_u32_data_reply(id, mode_, &status, sizeof(status));
+}
+
+void FakeSwitch::handle_button_command_locked(const std::uint8_t* message,
+                                              std::size_t bytes) {
+  if (bytes != sizeof(ProButtonsMessage) || mode_ != kWiredProControllerMode) {
     return;
   }
-  std::vector<std::uint8_t> out(sizeof(reply));
-  std::memcpy(out.data(), &reply, sizeof(reply));
-  out.insert(out.end(), data.begin(), data.end());
-  link_->send_message(out.data(), out.size());
+  ProButtonsMessage command;
+  std::memcpy(&command, message, sizeof(command));
+  const double now = clock_.now_ms();
+  if (replace_on_next_) {
+    // The firmware's replace: the running state ends as this one starts, the
+    // queued ones never run.
+    cancel_queued(now);
+    replace_on_next_ = false;
+  }
+  const double start =
+      commands_.empty() ? now : std::max(now, commands_.back().end_ms);
+  commands_.push_back(BoardCommand{start, start + command.milliseconds,
+                                   command.id, command});
 }
 
 // The firmware's cancel: the running state stops now, the queued ones never
