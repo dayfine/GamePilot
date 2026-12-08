@@ -1,9 +1,8 @@
 (** Readers: a battle on screen. Ported from the fork's
     Inference/PokemonFRLG_BattleTextBoxDetector (the text box),
-    Dialogs/PokemonFRLG_BattleDialogs (BattleMenuDetector: the FIGHT / BAG /
-    POKEMON / RUN menu) and PokemonFRLG_BattlePokemonDetector (the two HP
-    boxes), and BattleLevelUpDetector; the boxes are theirs, relative to the
-    game picture, unless a reader says otherwise.
+    Dialogs/PokemonFRLG_BattleDialogs (the action menu and level-up stats box),
+    and PokemonFRLG_BattlePokemonDetector (the two HP boxes); the boxes are
+    theirs, relative to the game picture, unless a reader says otherwise.
 
     The battle text box is dark teal with a white line and a gold band above it.
     The menu is a white box on the right of a shorter teal box. *)
@@ -63,8 +62,8 @@ val move_menu : Effects.measurements -> bool
     measured on mGBA frames, singles and doubles. *)
 
 val level_up_box : Effects.measurements -> bool
-(** The stats box after a level up, which covers the text box's right end
-    (BattleLevelUpDetector, either page). *)
+(** The stats box after a level up (either page), which covers the text box's
+    right end. *)
 
 val battle_shows : Effects.measurements -> bool
 (** Any of the readers above: what the settle rule counts as a battle. *)

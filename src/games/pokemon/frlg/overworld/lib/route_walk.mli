@@ -1,7 +1,7 @@
 (** Walks planned legs on FireRed through the shared walker
     ({!Grid_walker.Leg_walker}), with FireRed's interrupts and warp fade-ins
     ({!Warp_fade_in}) waited out. Ported from the fork's
-    [walk_overworld_route()] (Overworld/PokemonFRLG_OverworldWalk).
+    Overworld/PokemonFRLG_OverworldWalk.
 
     The walk is dead reckoned (FireRed can't show where the player stands): each
     leg ends on its planned tile, or on a sign's or a trainer's stop it replans

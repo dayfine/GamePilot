@@ -1,13 +1,13 @@
 (** Where a leg held into a sign stops: FireRed reads a sign faced going north
     or south at every press, so a leg whose hold is interrupted at once, hold
     after hold, may stand before one the plan did not walk into. Ported from the
-    fork's [before_signs()] (Overworld/PokemonFRLG_OverworldHeldInPlace). *)
+    fork's Overworld/PokemonFRLG_OverworldHeldInPlace. *)
 
 open Grid_maps
 
 val open_leg_shortfall : int
-(** 2: the most tiles an open leg was seen to end short of, or past, its end
-    with nothing on screen (the fork's [OPEN_LEG_SHORTFALL]). *)
+(** 2: the most tiles an open leg can end short of, or past, its planned end
+    with nothing on screen (same threshold as the fork). *)
 
 val possible_starts :
   before:Connected_maps.place Grid_planning.Leg.t option ->

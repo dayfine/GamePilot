@@ -1,10 +1,10 @@
 (** Reader: what shows during a PC deposit, from one frame. Ported from the
-    fork's Inference/Box/PokemonFRLG_PcScreenReader ([read_pc_screen()]), the
-    same patches and thresholds. [Overworld] is any frame with none of the
-    screens, which a frame between two menus can look like: the caller confirms
-    it on a later frame. Where we differ: colour ranges are per channel (the
-    fork sums the three), the box chooser's patch avoids long box names, and
-    under WITHDRAW the Pokémon's menu reads {!withdraw_shift} pixels left. *)
+    fork's Inference/Box/PokemonFRLG_PcScreenReader, the same patches and
+    thresholds. [Overworld] is any frame with none of the screens, which a frame
+    between two menus can look like: the caller confirms it on a later frame.
+    Where we differ: colour ranges are per channel (the fork sums the three),
+    the box chooser's patch avoids long box names, and under WITHDRAW the
+    Pokémon's menu reads {!withdraw_shift} pixels left. *)
 
 type screen =
   | Overworld
@@ -36,7 +36,7 @@ val box_screen_shown : Effects.measurements -> bool
     grid. *)
 
 val screen_name : screen -> string
-(** ["storage menu"], as the fork's [pc_screen_name()]. *)
+(** Human-readable screen name (for example ["storage menu"]). *)
 
 val withdraw_shift : int
 (** 8: how far left of STORE's a box Pokémon's menu under WITHDRAW sits, since
