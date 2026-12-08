@@ -1,24 +1,10 @@
-(** Reader: the Pokémon Center icons on the map app (Y), each a red square with
-    a white Poké Ball and, once the Center is a flypoint, a blue feather badge
-    at its corner; ported from the fork's
-    Inference/Map/PokemonSV_MapPokeCenterIconDetector.cpp, which the fork's fly
-    to a Center (Programs/PokemonSV_WorldNavigation.cpp) uses to put the cursor
-    on the nearest Center.
+(** Reader: Pokémon Center icons on the map app (Y), ported from
+    Inference/Map/PokemonSV_MapPokeCenterIconDetector.cpp (used by
+    Programs/PokemonSV_WorldNavigation.cpp to snap the cursor to a Center).
 
-    In the fork's readable part of the map ({!box}), the blobs of red (red 100
-    to 255, green and blue 0 to 100) of {!min_area} pixels or more that the
-    fork's icon matcher takes: PokemonSV/Map/PokeCenterIcon-Template.png cut as
-    {!template}, aspect within 0.9 to 1.1 and fill within 0.6 to 1.2 of the
-    template's, a score under 100. The cursor's red ring is too thin for the
-    fill; a Tera Raid's red star scores 125 or more.
-
-    At 1080p the icons score 68 at most, colours shifted included; on blurred
-    640-wide run frames up to 81, a few lost. The cursor's pieces and the Tera
-    Raid star score 105 or more or fail the aspect or fill.
-
-    Where it differs: the fork's least blob is 350 pixels; this takes 200, so a
-    640-wide run frame's blurred icon reaches the matcher (the matcher, not the
-    area, tells icons apart). *)
+    Where it differs: accepts blobs down to {!min_area} (200 px) instead of the
+    fork's 350 px so blurred low-resolution frames still reach the template
+    matcher. *)
 
 type icon = { x : float; y : float }
 (** An icon's centre, pixels of the 1920x1080 frame. *)

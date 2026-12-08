@@ -1,24 +1,10 @@
-(** A battle against a Titan, as the fork's Titan checkpoints play it (Segment
-    14's Bombirdier, PokemonSV_AutoStory_Segment_14.cpp; Klawf, Great Tusk or
-    Iron Treads, Orthworm and Dondozo in Segments 19, 18, 24 and 27): the fork's
-    check of the Titan's HP bar (PokemonSV_AutoStoryTools.cpp), then each phase
-    by the fork's wild battle that presses A (PokemonSV_WorldNavigation.cpp),
-    stopping at a dialog box or at the overworld, and between two phases of one
-    battle the fork's dialog clearing, stopping at the battle menu: A on each
-    dialog box until the battle menu is back. A Titan is never fled.
+(** Titan battle, ported from PokemonSV_AutoStory_Segment_14.cpp,
+    PokemonSV_AutoStoryTools.cpp and PokemonSV_WorldNavigation.cpp: confirm the
+    Titan, play each phase without fleeing, and clear dialog between phases.
 
-    Where it differs:
-    - The fork checks the Titan's green HP bar (box (0.3948, 0.0890, 0.2208,
-      0.0210), 10 tries 2 s apart) before a battle's first phase; there is no
-      reader of it, so {!live_game_steps} logs that it is not checked. The check
-      is {!game_steps}' [confirm_titan].
-    - The fork presses A on the action menu and mashes A on the move menu (the
-      top move, the next after 3 refusals); this plays the trainer battle's
-      script ({!Trainer_battle.script}: the plan's move slots, default 0, 2, 3,
-      1, the next on a refusal, members 1 to 5 sent in after a faint), and
-      answers "Use next Pokemon?" Yes. The fork fails when its lead faints.
-    - The fork's phase after the talk also presses A on the battle's own text
-      arrow; the battle steps press B on text, as in a trainer battle. *)
+    Where it differs: no Titan HP-bar reader yet ([confirm_titan] logs and
+    passes); phases use {!Trainer_battle.script} and send in bench members on
+    faint rather than failing; battle text presses B instead of A. *)
 
 type game_steps = {
   confirm_titan : unit -> (unit, string) result;
@@ -40,11 +26,10 @@ val run :
   phases:int ->
   ends:Sv_rules.Action.titan_end ->
   (unit, string) result
-(** [confirm_titan], then [phases] phases (at least 1), each but the last to a
-    dialog box and then [resume_after_talk], the last to [ends]; the phases in
-    [double_phases] (default none) as double battles: a phase with a partner
-    beside the lead shows a target screen after each move, which a single
-    battle's steps read as a refused move. The first error stops the battle. *)
+(** Run [confirm_titan] then [phases] (>= 1) phases, each but the last ending at
+    a dialog and [resume_after_talk], the last at [ends]. Phases in
+    [double_phases] (default none) run as double battles; stops on first error.
+*)
 
 val clear_talk_wait_ms : int
 (** 30 s: the wait of the fork's dialog clearing for its next dialog box or the
@@ -52,10 +37,6 @@ val clear_talk_wait_ms : int
 
 val live_game_steps :
   moves:int list -> picture:Wire.box -> log:(string -> unit) -> game_steps
-(** The Switch's steps: each phase {!Pokemon_battle.Scripted_battle} on
-    {!Battle_steps} ([wild], and [end_on_dialog] as asked) with its probes; the
-    talk between phases read with {!Sv_readers.Dialog_box} and
-    {!Sv_readers.Battle_menu}: A (160 ms held, 840 ms after) on a dialog box
-    with its arrow, A blind after 25 s with none, failing after
-    {!clear_talk_wait_ms} with nothing seen or 5 min in all. [moves] are the
-    move slots each phase tries in order. *)
+(** Live Switch steps: runs each phase via {!Pokemon_battle.Scripted_battle} on
+    {!Battle_steps} trying [moves] in order, and clears between-phase dialog up
+    to {!clear_talk_wait_ms} per box. *)

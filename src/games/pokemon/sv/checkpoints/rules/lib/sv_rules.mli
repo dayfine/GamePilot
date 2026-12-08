@@ -93,21 +93,18 @@ module Action : sig
         b_after_a : bool;
         stop_on_overworld : bool;
       }
-        (** A plan's [mash_until_overworld]: [button] (default [A]) mashed until
-            the overworld; [b_after_a] (a plan's ["b_after_a": true]) B after
-            each 2 s; [stop_on_overworld] (a plan's ["stop_on_overworld": true])
-            races the mash batch and cancels on the first overworld frame
+        (** A plan's [mash_until_overworld]: mash [button] (default [A]) until
+            the overworld; [b_after_a] adds B after each batch;
+            [stop_on_overworld] cancels the batch on the first overworld frame
             without dialog. *)
     | Open_menu  (** A plan's [open_menu]: X until the main menu. *)
     | Ensure_overworld
         (** A plan's [ensure_overworld]: wait for the overworld without
             controller input. *)
     | Dismount
-        (** A plan's [dismount]: get off Koraidon or Miraidon (Plus, then 1.5
-            s), for a ride no walk started (01.20-treasure-hunt's first mount,
-            the story's ride tutorial), so the checkpoint ends on foot. Plus
-            whatever the walks' tracked travel holds; a walk's own ride is left
-            by a later walk on foot or by the checkpoint's last walk. *)
+        (** A plan's [dismount]: press Plus to get off Koraidon or Miraidon
+            after a ride no walk started (such as the ride tutorial), so the
+            checkpoint ends on foot. *)
     | Trainer_battle of {
         heal_max_uses : int;
         terastallize : bool;
@@ -127,20 +124,10 @@ module Action : sig
         unlocks : Walk_args.ability list;
         moves : int list;
       }
-        (** A plan's [titan_battle]: one battle against a Titan, played as the
-            fork's wild battle that presses A (PokemonSV_WorldNavigation.cpp) by
-            {!Pokemon_battle.Scripted_battle}, never fled. [phases] (a plan's
-            ["phases"], default 1) parts split by a talk inside the battle
-            (Bombirdier's 2: Arven's sandwich), each part to a dialog box, then
-            A until the battle menu is back; the last part to [ends] (a plan's
-            ["end"]). [double_phases] (a plan's ["double_phases"], default none)
-            are the phases fought as a double battle, each move confirmed on the
-            target screen: Bombirdier's second, where a partner fights beside
-            the lead. [unlocks] (a plan's ["unlocks"], default none) are the
-            ride abilities the Titan's win gives (Klawf's ["dash"], Bombirdier's
-            ["swim"]), on the last event of a Titan whose phases are separate
-            battles. A Titan whose phases are separate battles is one event per
-            battle. [moves] as {!Trainer_battle}'s, for every phase. *)
+        (** A plan's [titan_battle]: a Titan battle
+            (PokemonSV_WorldNavigation.cpp), never fled, with [phases] (default
+            1), [double_phases], last phase ending at [ends], [unlocks] ride
+            abilities, and [moves] as {!Trainer_battle}. *)
     | Olive_roll
         (** A plan's [olive_roll]: run the Cortondo Olive Roll minigame course
             inside the arena until the finish line cutscene starts. *)
@@ -149,14 +136,10 @@ module Action : sig
         lets_go_wait_ms : int;
         end_wait_ms : int;
       }
-        (** A plan's [star_barrage]: a Team Star base's Star Barrage, played as
-            the fork's script of walks, camera turns and Let's Go presses
-            (checkpoint 33 in PokemonSV_AutoStory_Segment_15.cpp), each Let's Go
-            followed by [lets_go_wait_ms] (a plan's ["lets_go_wait_ms"], default
-            6000), then [end_wait_ms] (default 20000). It ends when the minimap
-            goes (the barrage won, the boss's scene), as the fork's run under a
-            no-minimap watcher; a script played out with the minimap still up
-            fails. *)
+        (** A plan's [star_barrage]: a Team Star base's Star Barrage
+            (PokemonSV_AutoStory_Segment_15.cpp), running [steps] with
+            [lets_go_wait_ms] after each Let's Go and [end_wait_ms] at the end;
+            succeeds when the minimap disappears. *)
     | Fly of {
         from : string;  (** The fly place the player stands at. *)
         to_ : string;  (** The fly place to fly to. *)
@@ -167,19 +150,12 @@ module Action : sig
             not [from]'s, optionally zoom, move the cursor to [to_] ([route]),
             and confirm fast travel until back in the overworld. *)
     | Fly_to_overlapping_flypoint
-        (** A plan's [fly_to_overlapping_flypoint]: open the map, zoom out once
-            and fly to the flypoint under the cursor, the place the player
-            stands at (a Pokémon Center), until back in the overworld; fails
-            when the menu there has no "Fly here". The end proof of a walk that
-            ends at a Pokémon Center, as the fork's checkpoints end. *)
+        (** A plan's [fly_to_overlapping_flypoint]: open the map, zoom out once,
+            and fly to the flypoint under the player; fails if none is there. *)
     | Remember_moves of { member : int; moves : Remember_move.t list }
-        (** A plan's [remember_moves]: the party member in slot [member] (1 to
-            6) remembers [moves], in order, through the main menu's summary (its
-            moves page, A, "Remember"), each checked by its type icon before it
-            is picked and in its slot after; then B back to the overworld.
-            Battle prep: the battles use the move slots in the order their
-            plan's [moves] gives (default slot 0, the top move, first), so the
-            slot a move takes matters. *)
+        (** A plan's [remember_moves]: have party slot [member] (1 to 6)
+            remember [moves] in order through the summary menu, checking each
+            move's type icon, then return to the overworld. *)
     | Mash_until_white_triangle of { button : button; limit_ms : int }
         (** A plan's [mash_until_white_triangle]: mash [button] (["A"] or ["B"])
             until the Levincia gym's hide-and-seek triangle shows at the top

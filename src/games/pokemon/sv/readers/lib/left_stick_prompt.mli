@@ -28,6 +28,6 @@ type state =
   | Gone  (** The search found no matching glyph. *)
 
 val watcher : t -> state -> Effects.measurements -> bool
-(** A new WhiteButtonWatcher with the fork's 250 ms continuous hold. Missing
-    measurements satisfy neither state. The reader rejects glyphs clipped on any
-    of the four edges. *)
+(** Stateful watcher requiring a 250 ms continuous hold, as the fork's detector
+    does. Missing measurements satisfy neither state; glyphs clipped on any of
+    the four edges are rejected. *)

@@ -1,12 +1,8 @@
-(** An SV walk as a plan writes it: how the player travels ([by]: on foot or
-    riding), then timed legs (each a camera heading and a time with the stick
-    up), a waypoint route on a north-up reference map, or camera-relative stick
-    moves, then optionally forward until a dialog box. The timed legs and the
-    walk to the dialog are those of the fork's tutorial checkpoints
-    (PokemonSV_AutoStoryTools.cpp, PokemonSV_WorldNavigation.cpp); waypoint
-    routes extend that with closed-loop minimap positioning
-    (docs/design/Waypoint-Movement.md). Pure: [Sv_plan_format]'s [Walk_decode]
-    reads it from a plan. *)
+(** An SV walk as a plan writes it: travel mode ([by]), a path (timed legs,
+    waypoint route, or camera-relative stick moves), and an optional end
+    condition. Timed legs and dialog ends follow PokemonSV_AutoStoryTools.cpp
+    and PokemonSV_WorldNavigation.cpp; waypoint routes add closed-loop minimap
+    positioning (docs/design/Waypoint-Movement.md). *)
 
 type leg = Engine_rules.Stick_leg.t = { angle_deg : float; walk_ms : int }
 (** One timed leg of a walk: the camera turned, then the stick up. *)
@@ -29,11 +25,8 @@ type point = { x : float; y : float }
 type waypoint = { name : string; pin : point; stop_radius : float }
 (** One waypoint of a route: its label, map point, and optional stop radius. *)
 
-(** How the player travels on a walk: a plan's [by], on every path form. The
-    walk gets into it before it moves (Koraidon or Miraidon mounted with Plus,
-    or left with Plus); a plan presses no Plus for it. 01.20-treasure-hunt's
-    first mount, the story's ride tutorial, is mashed through its prompt
-    instead, and its plan gets off with a [dismount] event. *)
+(** How the player travels on a walk (a plan's [by]): the walk mounts or
+    dismounts Koraidon/Miraidon as needed before moving. *)
 type travel =
   | On_foot  (** A plan's ["on_foot"], the default. *)
   | Ride  (** A plan's ["ride"]: on Koraidon or Miraidon. *)
@@ -42,13 +35,9 @@ type travel =
           hold so the ride dashes ({!ability} [Dash]). A ride and a dash are
           both mounted: going from one to the other presses no Plus. *)
 
-(** What Koraidon's or Miraidon's other abilities add, each unlocked by a Path
-    of Legends titan (a plan's [titan_battle] with ["unlocks"]): [Dash] (Klawf)
-    is a travel ({!Ride_dash}); [Swim] (Bombirdier), [High_jump], [Glide] and
-    [Climb] have no movement yet, and a walk that names one is refused at
-    decode. A program's plans may name [Dash] only from the checkpoint after the
-    one that unlocks it on, in run order ([Sv_autostory_series.Ability_gate]).
-*)
+(** Ride abilities unlocked by Path of Legends titans: [Dash] is {!Ride_dash}
+    (gated after its unlocking checkpoint); [Swim], [High_jump], [Glide] and
+    [Climb] are not yet playable and refused at decode. *)
 type ability = Dash | Swim | High_jump | Glide | Climb
 
 type route = {
@@ -98,20 +87,16 @@ type until =
           [Enter_door] does: for a small thing to talk to (a base gate's bell)
           that a minimap read cannot put the player squarely in front of. *)
   | Battle
-      (** A plan's ["end": "battle"], after a [route] alone: the walk ends when
-          a battle's action menu shows, and no battle is fled (a Titan cannot
-          be). As the fork's overworld walk that stops at a battle
-          (PokemonSV_AutoStoryTools.cpp): the stick held forward (40 s at most)
-          until the minimap goes, then up to 60 s for the battle menu, A on each
-          dialog box on the way. The walk leaves the player in the battle, so no
-          Plus is pressed after it. *)
+      (** A plan's ["end": "battle"] (after a [route]): walks forward until a
+          battle action menu shows (PokemonSV_AutoStoryTools.cpp), without
+          fleeing or dismounting. *)
 
 type t = {
   by : travel;  (** How the whole walk travels. *)
   recenter : bool;
-      (** A plan's ["recenter": true]: L pressed once after getting into [by]
-          and before the path (the camera swung behind the player), as
-          02.05-olive-roll-trainer-1 pressed it by hand. Default [false]. *)
+      (** A plan's ["recenter": true]: press L once after entering [by] and
+          before the path to swing the camera behind the player. Default
+          [false]. *)
   path : path;  (** Timed legs, a waypoint route, or stick moves. *)
   until : until option;  (** [None]: the path alone. *)
 }
