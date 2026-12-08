@@ -39,12 +39,10 @@ val default_timeout_ms : int
 (** 120000 ms. *)
 
 val of_args : Json_field.obj -> (ride, string) result
-(** A [ride_cup] event's args: [pattern], a non-empty list of
-    [[direction, rounds]] pairs (direction "clockwise" or "anticlockwise",
-    rounds positive); optional [step_ms] (positive, default
-    {!Cup_spin.default_step_ms}), [settle_ms] (0 or more, default
-    {!Cup_spin.default_settle_ms}) and [timeout_ms] (positive, default
-    {!default_timeout_ms}). *)
+(** A [ride_cup] event's args: [pattern], non-empty [[direction, rounds]] pairs;
+    optional [step_ms], [settle_ms] and [timeout_ms], defaulting to
+    {!Cup_spin}'s step and settle and {!default_timeout_ms}. Bad args are
+    [Error]. *)
 
 val run : game_steps -> ride -> (unit, Engine_run.Failure.cause) result
 (** Spins pair after pair, cycling the pattern, and checks for control after
