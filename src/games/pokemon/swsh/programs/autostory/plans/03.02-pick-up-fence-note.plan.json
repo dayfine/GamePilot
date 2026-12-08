@@ -60,8 +60,7 @@
         "kind": "turn_camera",
         "why": "Turn the camera right, as played by hand, so north along the Meetup Spot is straight ahead.",
         "args": {
-          "x": 1,
-          "hold_ms": 150
+          "deg": 14
         }
       },
       {
@@ -81,8 +80,7 @@
         "kind": "turn_camera",
         "why": "Turn the camera left, as played by hand.",
         "args": {
-          "x": -1,
-          "hold_ms": 1200
+          "deg": -111
         }
       },
       {

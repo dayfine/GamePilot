@@ -14,10 +14,9 @@
       {
         "id": "face_onix",
         "kind": "turn_camera",
-        "why": "Turn the camera right, about 45\u00b0, toward the patch where the Onix stands.",
+        "why": "Turn the camera right, toward the patch where the Onix stands.",
         "args": {
-          "x": 1,
-          "hold_ms": 600
+          "deg": 56
         }
       },
       {

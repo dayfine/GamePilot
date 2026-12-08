@@ -210,10 +210,6 @@ and confirm_wall steps ~clear_battles remaining battles_left =
     steps.log "SwSh walk: wall reached.";
     Ok ())
 
-(* The camera keeps swinging a moment after the stick is let go. *)
-let turn_camera steps ~x ~y ~hold_ms =
-  Result.map steps.walk.submit (Camera_turn.press ~x ~y ~hold_ms)
-
 (* + gets on or off the Rotom Bike; the mount animation takes about a
    second before the stick steers the bike. *)
 let bike_press_ms = 100
@@ -238,7 +234,9 @@ let run_own steps _ : Swsh_rules.Action.t -> _ = function
   | Mash_until_overworld { b_after_a; timeout_ms } ->
       steps.mash_until_overworld ~flee:false ~b_after_a ~timeout_ms
   | Open_menu -> steps.open_menu ()
-  | Turn_camera { x; y; hold_ms } -> turn_camera steps ~x ~y ~hold_ms
+  | Turn_camera { deg } -> Result.map steps.walk.submit (Camera_turn.turn ~deg)
+  | Tilt_camera { y; hold_ms } ->
+      Result.map steps.walk.submit (Camera_turn.press ~x:0. ~y ~hold_ms)
   | Toggle_bike -> toggle_bike steps
   | Align_camera { landmark } -> steps.align_camera landmark
   | Herd_wooloo herd -> steps.herd_wooloo herd

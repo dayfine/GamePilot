@@ -28,8 +28,7 @@
         "kind": "turn_camera",
         "why": "Turn the camera left until the canal's bridge is ahead.",
         "args": {
-          "x": -1,
-          "hold_ms": 300
+          "deg": -28
         }
       },
       {
@@ -49,8 +48,7 @@
         "kind": "turn_camera",
         "why": "Turn the camera right, along the bank toward the bridge's east end.",
         "args": {
-          "x": 1,
-          "hold_ms": 300
+          "deg": 28
         }
       },
       {

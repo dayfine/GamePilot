@@ -115,11 +115,14 @@ module Action : sig
         (** Press + once: on foot it gets on the Rotom Bike, on the bike it gets
             off. Nothing reads which, so a plan uses it where its start says
             which one the player is. *)
-    | Turn_camera of { x : float; y : float; hold_ms : int }
-        (** Hold the right stick at ([x], [y]) for [hold_ms] (x -1 left..1
-            right, y -1 down..1 up): a free camera's next leg heading 0 points
-            somewhere new. One continuous hold turns the same amount each time;
-            the same total split into taps does not. *)
+    | Turn_camera of { deg : int }
+        (** Turn the camera [deg] degrees (+ right, - left) with one continuous
+            right-stick hold: a free camera's next leg heading 0 points
+            somewhere new. The same total split into taps does not turn the
+            same. *)
+    | Tilt_camera of { y : float; hold_ms : int }
+        (** Hold the right stick at y ([-1] down..[1] up) for [hold_ms]: the
+            camera's pitch, which stops at its limits. *)
     | Align_camera of { landmark : Camera_aim.landmark }
         (** Tap the right stick until the far landmark the plan declares sits
             where the next leg needs it: the closed-loop aim before a leg too
