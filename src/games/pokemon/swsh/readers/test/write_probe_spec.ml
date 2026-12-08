@@ -3,7 +3,8 @@
    the menu readers', with [wooloo] the Wooloo reader's, with [wooloo_mat] the
    mat's, with [hay_bales] the bales', or with [pens] all three; with [y_comm]
    the Y-Comm icon's; with [area_banner] the area-name banner's. With
-   [wooloo_board] the count board's dark blobs; with [wooloo_board_gray FILE
+   [wooloo_board] the count board's dark blobs; with [cup_lane] the
+   Stow-on-Side teacup's lane box; with [wooloo_board_gray FILE
    IMAGE] the grey probes of the board's candidates in IMAGE, from FILE, the
    blobs' fixture. *)
 
@@ -38,6 +39,7 @@ let () =
   | [| _; "y_comm" |] -> print (Swsh_readers.Y_comm_icon.probes ~picture:native)
   | [| _; "area_banner" |] ->
       print (Swsh_readers.Area_banner.probes ~picture:native)
+  | [| _; "cup_lane" |] -> print (Swsh_readers.Cup_lane.probes ~picture:native)
   | [| _; "hay_bales" |] ->
       print (Swsh_readers.Hay_bales.probes ~picture:native)
   | [| _; "pens" |] ->
