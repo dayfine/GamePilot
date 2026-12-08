@@ -1,0 +1,282 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "01-triangle-puzzle",
+    "title": "From Birth Island exterior entrance: solve the 10-move triangle puzzle to stop in front of the final red triangle with the Spore Parasect leading, saved",
+    "start": {
+      "map": "BirthIsland_Exterior",
+      "tiles": [
+        [15, 24]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "to_triangle_0",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "BirthIsland_Exterior",
+            "tiles": [
+              [15, 13]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "11 steps north from warp_0 (15, 24) up the rock stairs (15, 19)-(15, 17) to below the initial black triangle at (15, 12). No step cap on stage 0."
+      },
+      {
+        "id": "touch_triangle_0",
+        "kind": "talk",
+        "why": "Interaction 0: moves the triangle from (15, 12) to (11, 14) and sets VAR_DEOXYS_INTERACTION_NUM = 1 (pret src/field_specials.c: sDeoxysCoords[1])."
+      },
+      {
+        "id": "to_triangle_1",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "BirthIsland_Exterior",
+            "tiles": [
+              [11, 13]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "4 steps west (cap 4/4) to above the triangle at (11, 14)."
+      },
+      {
+        "id": "touch_triangle_1",
+        "kind": "talk",
+        "why": "Interaction 1: moves the triangle from (11, 14) to (15, 8) (sDeoxysCoords[2])."
+      },
+      {
+        "id": "to_triangle_2",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "BirthIsland_Exterior",
+            "tiles": [
+              [15, 9]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "8 steps (4 north, 4 east; cap 8/8) to below the triangle at (15, 8)."
+      },
+      {
+        "id": "touch_triangle_2",
+        "kind": "talk",
+        "why": "Interaction 2: moves the triangle from (15, 8) to (19, 14) (sDeoxysCoords[3])."
+      },
+      {
+        "id": "to_triangle_3",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "BirthIsland_Exterior",
+            "tiles": [
+              [19, 13]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "8 steps (4 south, 4 east; cap 8/8) to above the triangle at (19, 14)."
+      },
+      {
+        "id": "touch_triangle_3",
+        "kind": "talk",
+        "why": "Interaction 3: moves the triangle from (19, 14) to (12, 11) (sDeoxysCoords[4])."
+      },
+      {
+        "id": "to_triangle_4",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "BirthIsland_Exterior",
+            "tiles": [
+              [13, 11]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "8 steps (2 north, 6 west; cap 8/8) to east of the triangle at (12, 11)."
+      },
+      {
+        "id": "touch_triangle_4",
+        "kind": "talk",
+        "why": "Interaction 4: moves the triangle from (12, 11) to (18, 11) (sDeoxysCoords[5])."
+      },
+      {
+        "id": "to_triangle_5",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "BirthIsland_Exterior",
+            "tiles": [
+              [17, 11]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "4 steps east (cap 4/4) to west of the triangle at (18, 11)."
+      },
+      {
+        "id": "touch_triangle_5",
+        "kind": "talk",
+        "why": "Interaction 5: moves the triangle from (18, 11) to (15, 14) (sDeoxysCoords[6])."
+      },
+      {
+        "id": "to_triangle_6",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "BirthIsland_Exterior",
+            "tiles": [
+              [15, 13]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "4 steps (2 south, 2 west; cap 4/4) to above the triangle at (15, 14)."
+      },
+      {
+        "id": "touch_triangle_6",
+        "kind": "talk",
+        "why": "Interaction 6: moves the triangle from (15, 14) to (11, 14) (sDeoxysCoords[7])."
+      },
+      {
+        "id": "to_triangle_7",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "BirthIsland_Exterior",
+            "tiles": [
+              [12, 14]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "4 steps (1 south, 3 west; cap 4/4) to east of the triangle at (11, 14)."
+      },
+      {
+        "id": "touch_triangle_7",
+        "kind": "talk",
+        "why": "Interaction 7: moves the triangle from (11, 14) to (19, 14) (sDeoxysCoords[8])."
+      },
+      {
+        "id": "to_triangle_8",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "BirthIsland_Exterior",
+            "tiles": [
+              [18, 14]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "6 steps east (cap 6/6) to west of the triangle at (19, 14)."
+      },
+      {
+        "id": "touch_triangle_8",
+        "kind": "talk",
+        "why": "Interaction 8: moves the triangle from (19, 14) to (15, 15) (sDeoxysCoords[9])."
+      },
+      {
+        "id": "to_triangle_9",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "BirthIsland_Exterior",
+            "tiles": [
+              [15, 14]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "3 steps west (cap 3/3) to above the triangle at (15, 15)."
+      },
+      {
+        "id": "touch_triangle_9",
+        "kind": "talk",
+        "why": "Interaction 9: moves the triangle from (15, 15) to its final red position at (15, 10) (sDeoxysCoords[10], VAR_DEOXYS_INTERACTION_NUM = 10)."
+      },
+      {
+        "id": "step_final_1",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "declared_after": {
+          "map": "BirthIsland_Exterior",
+          "tiles": [
+            [15, 13]
+          ],
+          "facing": "north"
+        },
+        "why": "Final approach step 1/3 north from (15, 14) to (15, 13). Explicit step events are used for the final leg because BirthIsland_Exterior.json statically lists the meteorite NPC at (15, 12), which would cause a route to detour around it in 5 steps and exceed the 3-step cap."
+      },
+      {
+        "id": "step_final_2",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "declared_after": {
+          "map": "BirthIsland_Exterior",
+          "tiles": [
+            [15, 12]
+          ],
+          "facing": "north"
+        },
+        "why": "Final approach step 2/3 north onto (15, 12), vacated since interaction 0."
+      },
+      {
+        "id": "step_final_3",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "declared_after": {
+          "map": "BirthIsland_Exterior",
+          "tiles": [
+            [15, 11]
+          ],
+          "facing": "north"
+        },
+        "why": "Final approach step 3/3 north onto (15, 11), facing north directly in front of the final red triangle at (15, 10) within the 3/3 step cap."
+      },
+      {
+        "id": "catcher_leads",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "parasect",
+          "target_slot": 1
+        },
+        "why": "Put the Spore Parasect in slot 1 for 02-deoxys (takes 0 overworld steps). The series runner saves after a pass (save-after-pass), preserving VAR_DEOXYS_INTERACTION_NUM = 10, VAR_DEOXYS_INTERACTION_STEP_COUNTER = 3, and the triangle's template position at (15, 10)."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "draft",
+    "preconditions": {
+      "free_party_slots": 1
+    },
+    "notes": "Starts on BirthIsland_Exterior at warp_0 (15, 24) immediately after stepping north out of BirthIsland_Harbor (reached from Vermilion Harbor via the AuroraTicket Seagallop ferry). Every leg of the 10-move triangle puzzle has zero slack against sDeoxysStepCaps (4, 8, 8, 8, 4, 4, 4, 6, 3, 3); stages 0-9 stay strictly outside the triangle's current tile and (15, 12), while stage 10 uses three explicit north steps across (15, 12). Needs console/mGBA verification that Talk.talk settles cleanly after the 5-frame FLDEFF_MOVE_DEOXYS_ROCK glide (which opens no dialog box)."
+  }
+}

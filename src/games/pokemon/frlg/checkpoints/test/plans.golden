@@ -42,6 +42,45 @@ postconditions:
 item retro-mail used 1
 marks mail, mail, mail, mail, mail, none
 no repeat
+== birth_island/plans/01-triangle-puzzle.plan.json
+frlg 01-triangle-puzzle from BirthIsland_Exterior (15, 24) north: 10 route, 10 talk, 3 step, 1 game_action
+to_triangle_0: [run] route to BirthIsland_Exterior (15, 13) north
+touch_triangle_0: talk
+to_triangle_1: [run] route to BirthIsland_Exterior (11, 13) south
+touch_triangle_1: talk
+to_triangle_2: [run] route to BirthIsland_Exterior (15, 9) north
+touch_triangle_2: talk
+to_triangle_3: [run] route to BirthIsland_Exterior (19, 13) south
+touch_triangle_3: talk
+to_triangle_4: [run] route to BirthIsland_Exterior (13, 11) west
+touch_triangle_4: talk
+to_triangle_5: [run] route to BirthIsland_Exterior (17, 11) east
+touch_triangle_5: talk
+to_triangle_6: [run] route to BirthIsland_Exterior (15, 13) south
+touch_triangle_6: talk
+to_triangle_7: [run] route to BirthIsland_Exterior (12, 14) west
+touch_triangle_7: talk
+to_triangle_8: [run] route to BirthIsland_Exterior (18, 14) east
+touch_triangle_8: talk
+to_triangle_9: [run] route to BirthIsland_Exterior (15, 14) south
+touch_triangle_9: talk
+step_final_1: step north => BirthIsland_Exterior (15, 13) north
+step_final_2: step north => BirthIsland_Exterior (15, 12) north
+step_final_3: step north => BirthIsland_Exterior (15, 11) north
+catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
+retries 0
+postconditions:
+none
+no repeat
+== birth_island/plans/02-deoxys.plan.json
+frlg 02-deoxys from BirthIsland_Exterior (15, 11) north: 3 game_action
+cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
+save_cured: [save_game] game_action {}
+static_rng: [static_rng] game_action {"species":"deoxys","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25} time_limit_s 1800
+retries 0
+postconditions:
+none
+no repeat
 == catcher_prep/plans/01-catch-paras.plan.json
 frlg 01-catch-paras from anywhere outdoors: 3 game_action, 3 route, 1 heal
 fly_route4: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south
