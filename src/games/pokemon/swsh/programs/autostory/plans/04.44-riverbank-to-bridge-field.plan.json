@@ -4,7 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts on Motostoke Riverbank's grass just past the canal bridge, where 04.43 saves, the camera looking north with a sleeping Snorlax to the left. North through the tall grass and under the pillars of the road east of Motostoke into Bridge Field, to the foot of the giant tree there, a pond on its left.",
+    "notes": "Starts on Motostoke Riverbank's grass just past the canal bridge, where 04.43 saves, the camera looking north with a sleeping Snorlax to the left. North through the tall grass and under the pillars of the road east of Motostoke into Bridge Field, toward the giant tree there, a pond on its left. The walk fails unless Bridge Field's area banner shows; it ends at the first wall after 15 s (the tree's trunk in every run) or when its 30 s leg runs out, so the tree itself is not checked.",
     "retries": 2
   },
   "checkpoint": {
@@ -14,13 +14,14 @@
       {
         "id": "north_to_giant_tree",
         "kind": "walk_clearing_battles",
-        "why": "North through the grass, fleeing its wild battles, under the road's pillars into Bridge Field until the giant tree's trunk stops the walk. Stalls in the first half of the leg, when a wild battle's flash stops the player, are not taken for the trunk.",
+        "why": "North through the grass, fleeing its wild battles, under the road's pillars into Bridge Field until the giant tree's trunk stops the walk. Stalls in the first half of the leg, when a wild battle's flash stops the player, are not taken for the trunk. The walk fails unless Bridge Field's banner shows, which it does as the player nears the trunk.",
         "args": {
           "legs": [
             [0, 30000]
           ],
           "end": "wall",
           "earliest_end_ms": 15000,
+          "area": "Bridge Field",
           "style": "free_camera"
         }
       }

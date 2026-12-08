@@ -4,7 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts at the foot of Motostoke's stairs by East Lake Axewell, where 04.42 saves, the camera looking east along the city's wall. East along the wall to the river's bend, the camera turned left to the canal, east along its bank past the tree to the wooden bridge's stairs (a hiker stands beside them), up them and west along the deck across the canal into Motostoke Riverbank. Ends on the riverbank's grass just past the bridge, the first step of the Wild Area's way north to Hammerlocke.",
+    "notes": "Starts at the foot of Motostoke's stairs by East Lake Axewell, where 04.42 saves, the camera looking east along the city's wall. East along the wall to the river's bend, the camera turned left to the canal, east along its bank past the tree to the wooden bridge's stairs (a hiker stands beside them), up them and west along the deck across the canal into Motostoke Riverbank. The crossing fails unless Motostoke Riverbank's area banner shows during it (it shows near the deck's far end); the last timed legs then take the player down off the deck onto the grass, which the plan does not check.",
     "retries": 2
   },
   "checkpoint": {
@@ -70,7 +70,7 @@
       {
         "id": "cross_bridge",
         "kind": "walk",
-        "why": "Up the stairs, west along the deck across the canal to its far railing, and left down off it onto the grass, a sleeping Snorlax to the left. A walk that misses the stairs stalls under the bridge, which fails it.",
+        "why": "Up the stairs, west along the deck across the canal to its far railing, and left down off it onto the grass, a sleeping Snorlax to the left. A walk that misses the stairs stalls under the bridge, which fails it, and one that never shows Motostoke Riverbank's banner fails too. The banner shows near the deck's far end, before the last legs, so the walk does not end on it.",
         "args": {
           "legs": [
             [270, 400],
@@ -81,6 +81,7 @@
             [0, 2500]
           ],
           "end": "done",
+          "area": "Motostoke Riverbank",
           "style": "free_camera"
         }
       }

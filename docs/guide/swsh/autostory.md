@@ -125,7 +125,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.43-motostoke-riverbank-bridge | Wild Area: east along Motostoke's wall and across the canal bridge into Motostoke Riverbank |
 | 04.44-riverbank-to-bridge-field | Wild Area: north up Motostoke Riverbank under the road into Bridge Field |
 
-<!-- plans: afcc6b813209 -->
+<!-- plans: cea2182db92e -->
 <!-- /generated -->
 
 ## When it stops
