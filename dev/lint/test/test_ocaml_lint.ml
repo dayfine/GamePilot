@@ -935,4 +935,88 @@ let () =
   case "comment_only: lex error in after returns false" ~expect:[ "false" ]
     (check "let s = \"ok\"\n" "let s = \"unclosed\n")
 
+(* --- duplicate_functions --- *)
+
+let parse_at path text =
+  match Parsed_source.parse ~path text with
+  | Ok src -> src
+  | Error f -> failwith (Finding.to_string f)
+
+let clone_a =
+  "let compute_alpha x y =\n\
+  \  let step1 = x + 1 in\n\
+  \  let step2 = y + 2 in\n\
+  \  let step3 = step1 * step2 in\n\
+  \  let step4 = step3 - x in\n\
+  \  let step5 = step4 + y in\n\
+  \  let step6 = if step5 > 10 then step5 else step5 + 3 in\n\
+  \  let step7 = step6 * 2 in\n\
+  \  let step8 = step7 - 1 in\n\
+  \  let step9 = step8 + step1 in\n\
+  \  let step10 = step9 + step2 in\n\
+  \  (step10, step6)\n"
+
+let clone_b =
+  "let compute_beta a b =\n\
+  \  let s1 = a + 1 in\n\
+  \  let s2 = b + 2 in\n\
+  \  let s3 = s1 * s2 in\n\
+  \  let s4 = s3 - a in\n\
+  \  let s5 = s4 + b in\n\
+  \  let s6 = if s5 > 10 then s5 else s5 + 3 in\n\
+  \  let s7 = s6 * 2 in\n\
+  \  let s8 = s7 - 1 in\n\
+  \  let s9 = s8 + s1 in\n\
+  \  let s10 = s9 + s2 in\n\
+  \  (s10, s6)\n"
+
+let different_fn =
+  "let compute_gamma a b =\n\
+  \  let s1 = a + 1 in\n\
+  \  let s2 = b + 2 in\n\
+  \  let s3 = s1 + s2 in\n\
+  \  let s4 = s3 - a in\n\
+  \  let s5 = s4 + b in\n\
+  \  let s6 = if s5 > 10 then s5 else s5 + 3 in\n\
+  \  let s7 = s6 * 2 in\n\
+  \  let s8 = s7 - 1 in\n\
+  \  let s9 = s8 + s1 in\n\
+  \  let s10 = s9 + s2 in\n\
+  \  (s10, s6)\n"
+
+let small_fn_a = "let small_a x y =\n  let z = x + y in\n  z * 2\n"
+let small_fn_b = "let small_b a b =\n  let c = a + b in\n  c * 2\n"
+
+let dup_severities ~changed sources =
+  Duplicate_functions.check ~changed sources
+  |> List.map (fun (f : Finding.t) ->
+         f.check ^ if f.severity = Advisory then " advisory" else " error")
+
+let () =
+  let pair =
+    [ parse_at "src/a/lib/a.ml" clone_a; parse_at "src/b/lib/b.ml" clone_b ]
+  in
+  case "duplicate_functions: alpha-equivalent clones are advisory in whole-tree"
+    ~expect:[ "duplicate_functions advisory" ]
+    (dup_severities ~changed:Changed_lines.all pair);
+  case "duplicate_functions: touched clone is an error in diff mode"
+    ~expect:[ "duplicate_functions error" ]
+    (dup_severities ~changed:(changed_at "src/b/lib/b.ml 5\n") pair);
+  case "duplicate_functions: untouched clone pair is ignored in diff mode"
+    ~expect:[]
+    (dup_severities ~changed:(changed_at "src/other/lib/c.ml 1\n") pair);
+  case "duplicate_functions: small identical functions are ignored" ~expect:[]
+    (dup_severities ~changed:Changed_lines.all
+       [
+         parse_at "src/a/lib/a.ml" small_fn_a;
+         parse_at "src/b/lib/b.ml" small_fn_b;
+       ]);
+  case "duplicate_functions: structurally different functions are ignored"
+    ~expect:[]
+    (dup_severities ~changed:Changed_lines.all
+       [
+         parse_at "src/a/lib/a.ml" clone_a;
+         parse_at "src/b/lib/b.ml" different_fn;
+       ])
+
 let () = if !failures > 0 then exit 1
