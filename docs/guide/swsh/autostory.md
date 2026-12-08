@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.51-hammerlocke-gate --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.53-stow-on-side-center-out --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -131,8 +131,9 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.49-dusty-bowl-north-rock | Wild Area: across Dusty Bowl and up its slope to a big rock |
 | 04.50-dusty-bowl-to-den-2 | Wild Area: by Rotom Bike from Dusty Bowl's big rock past den 1 to the rock in front of den 2 |
 | 04.51-hammerlocke-gate | Wild Area: by Rotom Bike from Dusty Bowl's den 2 to the grass short of Hammerlocke's gate |
+| 04.53-stow-on-side-center-out | Stow-on-Side: out of the Pokémon Center onto the street |
 
-<!-- plans: a4d5fb9b6863 -->
+<!-- plans: 6b86dea2e281 -->
 <!-- /generated -->
 
 ## When it stops
