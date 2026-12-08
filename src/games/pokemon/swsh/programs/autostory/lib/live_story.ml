@@ -221,6 +221,7 @@ let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
     ("await_battle", await_battle mash_steps);
     ("grass_battles", Live_grass.action mash_steps);
     ("fly_taxi", Live_taxi.action ~log menu_steps mash_steps);
+    (Cup_spin.action_name, Cup_spin.action { submit = submit_cmds; log });
     ( "verify_crown_tundra",
       crown_tundra_action Verify_crown_tundra.run station_steps );
     ("board_crown_tundra", board "Crown Tundra Station");
