@@ -15,8 +15,8 @@ let max_chained_trainers = 4
 
 let rec fight_chain ~log ~play n =
   match play () with
-  | Error (e : Failure.cause)
-    when e.code = "battle" && n < max_chained_trainers ->
+  | Error (e : Failure.cause) when e.code = "battle" && n < max_chained_trainers
+    ->
       log
         (Printf.sprintf
            "Route: another trainer started a battle (%d/%d); fighting." (n + 1)
