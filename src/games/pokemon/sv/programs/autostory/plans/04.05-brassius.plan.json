@@ -1,0 +1,80 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 045, PokemonSV_AutoStory_Segment_20.cpp (checkpoint_045)",
+    "notes": "Starts by the Sunflora NPC after the test, where 04.04 ends. Rides the fork's legs to Brassius, jumping a bush, then talks to him pressing A, beats him and clears the talk after; the game ends it inside the gym building. The fork rides on into the talk; a ride here does not end in a dialog, so the last step is on foot, turned back to the fork's heading after its push up-left. Not ported: the fork's wiggle (up-left, up-right) when that walk stalls. The fork's turns are its radians as headings (360 - rad x 180 / pi); a diagonal push after a turn is a leg 45 degrees left or right of it, the same way on the ground; a jump is B held with the stick ([\"forward\", ms, \"jump\"]); a pbf_wait is a centred stick ([0, 0, ms]). Legs release the stick 400 ms where the fork waits 800."
+  },
+  "checkpoint": {
+    "id": "04.05-brassius",
+    "title": "Beat Brassius, the Artazon Gym Leader",
+    "events": [
+      {
+        "id": "toward_brassius",
+        "kind": "walk",
+        "why": "on the ride, as the fork's get_on_ride: two legs, then turn for the bush",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [272.9, 3200],
+            [209.9, 3200],
+            [235.1, 0]
+          ]
+        }
+      },
+      {
+        "id": "jump_bush",
+        "kind": "walk",
+        "why": "jump forward over the bush (B held 1.2 s), then on 3.2 s",
+        "args": {
+          "by": "ride",
+          "sticks": [
+            ["forward", 1200, "jump"],
+            ["forward", 3200]
+          ]
+        }
+      },
+      {
+        "id": "up_left",
+        "kind": "walk",
+        "why": "the fork's push up-left after turning (a leg 45 degrees left)",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [133.9, 800]
+          ]
+        }
+      },
+      {
+        "id": "talk_brassius",
+        "kind": "walk",
+        "why": "off the ride, turned back to the fork's heading, forward pressing A to Brassius (the fork's walk_forward_until_dialog spamming A, 20 s)",
+        "args": {
+          "legs": [
+            [178.9, 0]
+          ],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "brassius_battle",
+        "kind": "trainer_battle",
+        "why": "Brassius's battle, as the fork's clear_dialog to the battle (its prompt answered with A) and run_trainer_battle_press_A",
+        "args": {
+          "confirm_intro": true
+        }
+      },
+      {
+        "id": "after_brassius",
+        "kind": "mash_until_overworld",
+        "why": "the talk after the battle and the badge, as the fork's mash of A to the overworld, inside the gym building",
+        "args": {}
+      }
+    ]
+  }
+}
