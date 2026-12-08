@@ -4,7 +4,7 @@ type walk_style = Steer | Free_camera
 
 type walk = {
   legs : Engine_rules.Stick_leg.t list;
-  camera_x : float list;
+  camera : (float * float) list;
   style : walk_style;
   endpoint : Engine_rules.Stick_endpoint.t option;
   stop_on_wall : bool;
@@ -54,7 +54,7 @@ module Action = struct
     | Mash_until_overworld of { b_after_a : bool; timeout_ms : int option }
     | Open_menu
     | Toggle_bike
-    | Turn_camera of { x : float; hold_ms : int }
+    | Turn_camera of { x : float; y : float; hold_ms : int }
     | Align_camera of { landmark : Camera_aim.landmark }
     | Herd_wooloo of herd
 
@@ -62,21 +62,24 @@ module Action = struct
     | Steer -> "walk"
     | Free_camera -> "free-camera-walk"
 
-  (* A leg held with the camera turning is written [[angle, ms, camera x]]. *)
+  (* A leg held with the camera turning is written [[angle, ms, x]], or
+     [[angle, ms, x, y]] when the camera also tilts. *)
   let leg_to_string (leg : Engine_rules.Stick_leg.t) = function
-    | 0. -> Engine_rules.Stick_leg.to_string leg
-    | x -> Printf.sprintf "[%g, %d, %g]" leg.angle_deg leg.walk_ms x
+    | 0., 0. -> Engine_rules.Stick_leg.to_string leg
+    | x, 0. -> Printf.sprintf "[%g, %d, %g]" leg.angle_deg leg.walk_ms x
+    | x, y -> Printf.sprintf "[%g, %d, %g, %g]" leg.angle_deg leg.walk_ms x y
 
-  let rec legs_to_string legs camera_x =
-    match (legs, camera_x) with
+  let rec legs_to_string legs camera =
+    match (legs, camera) with
     | [], _ -> []
-    | leg :: legs, [] -> leg_to_string leg 0. :: legs_to_string legs []
-    | leg :: legs, x :: rest -> leg_to_string leg x :: legs_to_string legs rest
+    | leg :: legs, [] -> leg_to_string leg (0., 0.) :: legs_to_string legs []
+    | leg :: legs, stick :: rest ->
+        leg_to_string leg stick :: legs_to_string legs rest
 
   let walk_to_string
       {
         legs;
-        camera_x;
+        camera;
         style;
         endpoint;
         stop_on_wall;
@@ -94,7 +97,7 @@ module Action = struct
       | None, false, false -> [ "until done" ]
     in
     String.concat " "
-      ((walk_prefix style :: legs_to_string legs camera_x)
+      ((walk_prefix style :: legs_to_string legs camera)
       @ (if wait_before_ms > 0 then
            [ Printf.sprintf "after %d ms" wait_before_ms ]
          else [])
@@ -118,6 +121,12 @@ module Action = struct
     | Toggle_bike -> "press + (Rotom Bike on or off)"
     | _ -> "open menu"
 
+  let turn_to_string x y =
+    match (x, y) with
+    | 0., _ -> Printf.sprintf "y %g" y
+    | _, 0. -> if x > 0. then "right" else "left"
+    | _ -> Printf.sprintf "x %g y %g" x y
+
   let to_string = function
     | Walk w -> walk_to_string w
     | Walk_clearing_battles w -> "battle-" ^ walk_to_string w
@@ -125,10 +134,8 @@ module Action = struct
     | Mash_until_overworld { b_after_a = true; _ } -> "mash A/B until overworld"
     | Mash_until_overworld { b_after_a = false; _ } -> "mash A until overworld"
     | (Open_menu | Toggle_bike) as plain -> plain_to_string plain
-    | Turn_camera { x; hold_ms } ->
-        Printf.sprintf "turn camera %s for %d ms"
-          (if x > 0. then "right" else "left")
-          hold_ms
+    | Turn_camera { x; y; hold_ms } ->
+        Printf.sprintf "turn camera %s for %d ms" (turn_to_string x y) hold_ms
     | Align_camera { landmark } ->
         Printf.sprintf "aim camera at %s (x %d, within %d px)" landmark.template
           landmark.target_x landmark.tolerance_px

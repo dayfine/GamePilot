@@ -16,10 +16,11 @@ type walk_style =
 type walk = {
   legs : Engine_rules.Stick_leg.t list;
       (** Screen-relative stick holds, in route order. *)
-  camera_x : float list;
-      (** The right stick's x (-1 left .. 1 right) held with each leg, in leg
-          order, turning a free camera while the player moves, as a hand run
-          does with both sticks; legs past the list's end hold it centred. *)
+  camera : (float * float) list;
+      (** The right stick (x, y), each -1..1, held with each leg in leg order,
+          turning and tilting a free camera while the player moves, as a hand
+          run does with both sticks; legs past the list's end hold it centred.
+      *)
   style : walk_style;
       (** Whether the walk runs in a fixed-camera or free-camera zone. *)
   endpoint : Engine_rules.Stick_endpoint.t option;
@@ -114,12 +115,11 @@ module Action : sig
         (** Press + once: on foot it gets on the Rotom Bike, on the bike it gets
             off. Nothing reads which, so a plan uses it where its start says
             which one the player is. *)
-    | Turn_camera of { x : float; hold_ms : int }
-        (** Hold the right stick at [x] (-1 left .. 1 right) for [hold_ms]: in a
-            free-camera zone this turns the camera around the player, so the
-            next leg's heading 0 points somewhere new. One continuous hold turns
-            the same amount each time; the same total split into taps does not.
-        *)
+    | Turn_camera of { x : float; y : float; hold_ms : int }
+        (** Hold the right stick at ([x], [y]) for [hold_ms] (x -1 left .. 1
+            right, y tilts): in a free-camera zone the next leg's heading 0
+            points somewhere new. One continuous hold turns the same amount each
+            time; the same total split into taps does not. *)
     | Align_camera of { landmark : Camera_aim.landmark }
         (** Tap the right stick until the far landmark the plan declares sits
             where the next leg needs it: the closed-loop aim before a leg too

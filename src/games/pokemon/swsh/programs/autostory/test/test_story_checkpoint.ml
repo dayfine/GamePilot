@@ -270,7 +270,7 @@ let test_walk_clearing_battles_dialog_on_the_way () =
       stop_on_wall = false;
       stop_on_area = false;
       stall_check = true;
-      camera_x = [];
+      camera = [];
       style = Free_camera;
     }
   in
@@ -350,7 +350,7 @@ let test_walk_clearing_battles_early_fade () =
       stop_on_wall = false;
       stop_on_area = false;
       stall_check = true;
-      camera_x = [];
+      camera = [];
       style = Free_camera;
     }
   in
@@ -420,7 +420,7 @@ let test_walk_clearing_battles_endpoint_during_stall () =
       stop_on_wall = false;
       stop_on_area = false;
       stall_check = true;
-      camera_x = [];
+      camera = [];
       style = Steer;
     }
   in
@@ -632,7 +632,7 @@ let test_wall_arrival () =
   let walk : Swsh_rules.walk =
     {
       legs = [ { angle_deg = 90.0; walk_ms = 8000 } ];
-      camera_x = [];
+      camera = [];
       style = Steer;
       endpoint = None;
       stop_on_wall = true;
@@ -714,7 +714,7 @@ let test_wall_walk_reads_y_comm_icon () =
   let walk : Swsh_rules.walk =
     {
       legs = [ { angle_deg = 90.0; walk_ms = 8000 } ];
-      camera_x = [];
+      camera = [];
       style = Steer;
       endpoint = None;
       stop_on_wall = true;
@@ -807,7 +807,8 @@ let () =
       | Ok (Swsh_rules.Action.Walk { style = Free_camera; _ }) -> ()
       | Ok _ -> failwith "expected free_camera walk style"
       | Error reason -> failwith reason));
-  (* A leg's third number is the camera x held with it, free camera only. *)
+  (* A leg's third and fourth numbers are the camera x and y held with it,
+     free camera only. *)
   (match Swsh_plan_format.action_of_plan ~game:"swsh" "walk" with
   | None -> failwith "missing walk decoder"
   | Some decode -> (
@@ -816,6 +817,7 @@ let () =
           [
             `List [ `Int 0; `Int 300; `Float (-1.) ];
             `List [ `Int 45; `Int 200 ];
+            `List [ `Int 90; `Int 100; `Int 0; `Float 0.5 ];
           ]
       in
       let walk style =
@@ -823,10 +825,13 @@ let () =
           [ ("legs", camera_legs); ("end", `String "done"); ("style", style) ]
       in
       (match walk (`String "free_camera") with
-      | Ok (Swsh_rules.Action.Walk ({ camera_x = [ -1.; 0. ]; _ } as w)) ->
+      | Ok
+          (Swsh_rules.Action.Walk
+             ({ camera = [ (-1., 0.); (0., 0.); (0., 0.5) ]; _ } as w)) ->
           assert (
             Swsh_rules.Action.to_string (Walk w)
-            = "free-camera-walk [0, 300, -1] [45, 200] until done")
+            = "free-camera-walk [0, 300, -1] [45, 200] [90, 100, 0, 0.5] until \
+               done")
       | Ok _ -> failwith "expected a camera leg"
       | Error reason -> failwith reason);
       (match walk (`String "steer") with
@@ -843,6 +848,20 @@ let () =
       with
       | Error reason -> assert (String.ends_with ~suffix:"-1..1." reason)
       | Ok _ -> failwith "camera x 2 must be refused"));
+  (* turn_camera takes an optional y, the camera's tilt. *)
+  (match Swsh_plan_format.action_of_plan ~game:"swsh" "turn_camera" with
+  | None -> failwith "missing turn_camera decoder"
+  | Some decode -> (
+      (match
+         decode ~where:"args." [ ("y", `Float 0.7); ("hold_ms", `Int 200) ]
+       with
+      | Ok (Swsh_rules.Action.Turn_camera { x = 0.; y = 0.7; hold_ms = 200 }) ->
+          ()
+      | Ok _ -> failwith "expected a camera tilt"
+      | Error reason -> failwith reason);
+      match decode ~where:"args." [ ("hold_ms", `Int 200) ] with
+      | Error reason -> assert (String.ends_with ~suffix:"not both 0." reason)
+      | Ok _ -> failwith "a centred turn must be refused"));
   (* mash_until_overworld: an optional timeout_ms, for long battle runs. *)
   (match
      Swsh_plan_format.action_of_plan ~game:"swsh" "mash_until_overworld"

@@ -1,7 +1,7 @@
 let settle_ms = 300
 
-let press ~x ~hold_ms =
-  match Wire.stick x 0. with
+let press ~x ~y ~hold_ms =
+  match Wire.stick x y with
   | Error detail -> Error (Engine_run.Failure.cause "turn_camera" detail)
   | Ok right_stick ->
       Ok (Wire.press ~right_stick ~hold_ms ~cooldown_ms:settle_ms [])
@@ -23,4 +23,4 @@ let back_from_heading heading_deg =
   else
     Option.map
       (fun press -> (signed, Ok press))
-      (Result.to_option (press ~x ~hold_ms))
+      (Result.to_option (press ~x ~y:0. ~hold_ms))

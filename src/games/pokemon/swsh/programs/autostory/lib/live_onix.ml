@@ -7,7 +7,7 @@ let read_onix_x () =
   Option.bind (Switch.Fresh_frame.read ()) Onix_finder.center_x
 
 let turn_camera_by ~x ~hold_ms =
-  Result.map submit_one (Camera_turn.press ~x ~hold_ms)
+  Result.map submit_one (Camera_turn.press ~x ~y:0. ~hold_ms)
 
 let walk_ahead ms =
   match Switch.Stick_tilt.tilt ~degrees:0. ~duration_ms:ms ~release_ms:0 () with

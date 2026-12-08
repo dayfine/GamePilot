@@ -49,8 +49,8 @@ let prepend_sidestep ~attempt ~slide_heading_deg (walk : Swsh_rules.walk) =
       let dodge : Engine_rules.Stick_leg.t =
         { angle_deg; walk_ms = sidestep_duration_ms }
       in
-      let camera_x = match walk.camera_x with [] -> [] | xs -> 0. :: xs in
-      Some (angle_deg, { walk with legs = dodge :: walk.legs; camera_x })
+      let camera = if walk.camera = [] then [] else (0., 0.) :: walk.camera in
+      Some (angle_deg, { walk with legs = dodge :: walk.legs; camera })
 
 (* An unexpected dialog (such as a Wild Area item note) is cleared like a
    battle; a battle still ends a walk whose endpoint is its white fade, since
@@ -211,8 +211,8 @@ and confirm_wall steps ~clear_battles remaining battles_left =
     Ok ())
 
 (* The camera keeps swinging a moment after the stick is let go. *)
-let turn_camera steps ~x ~hold_ms =
-  Result.map steps.walk.submit (Camera_turn.press ~x ~hold_ms)
+let turn_camera steps ~x ~y ~hold_ms =
+  Result.map steps.walk.submit (Camera_turn.press ~x ~y ~hold_ms)
 
 (* + gets on or off the Rotom Bike; the mount animation takes about a
    second before the stick steers the bike. *)
@@ -238,7 +238,7 @@ let run_own steps _ : Swsh_rules.Action.t -> _ = function
   | Mash_until_overworld { b_after_a; timeout_ms } ->
       steps.mash_until_overworld ~flee:false ~b_after_a ~timeout_ms
   | Open_menu -> steps.open_menu ()
-  | Turn_camera { x; hold_ms } -> turn_camera steps ~x ~hold_ms
+  | Turn_camera { x; y; hold_ms } -> turn_camera steps ~x ~y ~hold_ms
   | Toggle_bike -> toggle_bike steps
   | Align_camera { landmark } -> steps.align_camera landmark
   | Herd_wooloo herd -> steps.herd_wooloo herd
