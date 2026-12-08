@@ -12,6 +12,8 @@ type pair = { direction : Cup_spin.direction; rounds : int }
 
 type ride = {
   pattern : pair list;  (** cycled from the first pair; never empty *)
+  right_lane : pair option;
+      (** spun instead while the cup is in the course's right lane *)
   step_ms : int;  (** how long each stick position is held *)
   settle_ms : int;  (** the wait after each pair, before the control check *)
   timeout_ms : int;  (** how long the whole ride may take *)
@@ -23,6 +25,9 @@ type game_steps = {
       (** Turns the stick for one spin and waits its settle time. *)
   control_free : unit -> (bool, Engine_run.Failure.cause) result;
       (** Whether X opens the main menu (then closed again). *)
+  in_right_lane : unit -> bool;
+      (** Whether the cup rolls in the course's right lane
+          ({!Swsh_readers.Cup_lane}). *)
   now : unit -> float;  (** Current monotonic time in ms. *)
   log : string -> unit;
 }
@@ -40,9 +45,9 @@ val default_timeout_ms : int
 
 val of_args : Json_field.obj -> (ride, string) result
 (** A [ride_cup] event's args: [pattern], non-empty [[direction, rounds]] pairs;
-    optional [step_ms], [settle_ms] and [timeout_ms], defaulting to
-    {!Cup_spin}'s step and settle and {!default_timeout_ms}. Bad args are
-    [Error]. *)
+    optional [right_lane] (one pair), [step_ms], [settle_ms] and [timeout_ms],
+    defaulting to {!Cup_spin}'s step and settle and {!default_timeout_ms}. Bad
+    args are [Error]. *)
 
 val run : game_steps -> ride -> (unit, Engine_run.Failure.cause) result
 (** Spins pair after pair, cycling the pattern, and checks for control after

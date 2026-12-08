@@ -228,7 +228,7 @@ let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
     (Live_dialogue.talk_action, Live_dialogue.talk_to_choice dialogue);
   ]
   @ Live_switch.actions mash_steps
-  @ Live_cup.actions ~log mash_steps
+  @ Live_cup.actions ~picture ~log mash_steps
 
 let mk_options_steps ~log : Set_options.game_steps =
   {
