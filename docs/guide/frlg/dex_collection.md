@@ -85,7 +85,7 @@ Runs on: mGBA, the Switch (in its GBA app).
   `--options target=specific-list --options species=articuno`.
 
 <!-- generated:needs -->
-- 2 free party slots (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea, articuno in 32-articuno, pidgey in 33-switch-pidgey, rattata in 34-switch-rattata, caterpie in 35-switch-caterpie, metapod in 36-switch-metapod, weedle in 37-switch-weedle, kakuna in 38-switch-kakuna, nidoran-m in 39-switch-nidoran-m, nidoran-f in 40-switch-nidoran-f, mankey in 41-switch-mankey, zubat in 42-switch-zubat, geodude in 43-switch-geodude, spearow in 44-switch-spearow)
+- 2 free party slots (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea, articuno in 32-articuno, pidgey in 33-switch-pidgey, rattata in 34-switch-rattata, caterpie in 35-switch-caterpie, metapod in 36-switch-metapod, weedle in 37-switch-weedle, kakuna in 38-switch-kakuna, nidoran-m in 39-switch-nidoran-m, nidoran-f in 40-switch-nidoran-f, mankey in 41-switch-mankey, zubat in 42-switch-zubat, geodude in 43-switch-geodude, spearow in 44-switch-spearow, abra in 45-switch-abra, electabuzz in 46-switch-electabuzz, gastly in 47-switch-gastly, haunter in 48-switch-haunter, cubone in 49-switch-cubone, doduo in 50-switch-doduo, venonat in 51-switch-venonat, gloom in 52-switch-gloom, pidgeotto in 53-switch-pidgeotto, ditto in 54-switch-ditto, porygon in 55-switch-porygon)
 - blastoise in the party (party_swap)
 - parasect in the party (party_swap)
 - a member holds no Mail (pc_deposit)
@@ -102,7 +102,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - full-heal at least x2 (heal_party)
 - hyper-potion at least x2 (heal_party)
 - luxury-ball at least x129 (wild_rng)
-- poke-ball at least x429 (wild_rng)
+- poke-ball at least x763 (wild_rng)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -140,11 +140,11 @@ catch the target species (or claim a Game Corner prize) directly.
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 44-switch-spearow --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 55-switch-porygon --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 44-switch-spearow --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 44-switch-spearow
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 55-switch-porygon --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 55-switch-porygon
 ```
 <!-- /generated -->
 
@@ -197,8 +197,19 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 42-switch-zubat | From anywhere outdoors: Zubat in Mt. Moon 1F (69% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 43-switch-geodude | From anywhere outdoors: Geodude in Mt. Moon 1F (25% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 44-switch-spearow | From anywhere outdoors: Spearow on Route 10 (35% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 45-switch-abra | From anywhere outdoors: Abra prize at Celadon Game Corner (180 coins, avoids Teleport, FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited |
+| 46-switch-electabuzz | From anywhere outdoors: Electabuzz in the Power Plant (5% floor, FireRed exclusive), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 47-switch-gastly | From anywhere outdoors: Gastly in Pokemon Tower 3F (90% floor, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 48-switch-haunter | From anywhere outdoors: Haunter in Pokemon Tower 7F (15% floor, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 49-switch-cubone | From anywhere outdoors: Cubone in Pokemon Tower 7F (10% floor, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 50-switch-doduo | From anywhere outdoors: Doduo on Route 18 (35% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 51-switch-venonat | From anywhere outdoors: Venonat on Route 15 (30% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 52-switch-gloom | From anywhere outdoors: Gloom on Route 15 (5% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 53-switch-pidgeotto | From anywhere outdoors: Pidgeotto on Route 15 (5% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 54-switch-ditto | From anywhere outdoors: Ditto on Route 15 (5% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 55-switch-porygon | From anywhere outdoors: Porygon prize at Celadon Game Corner (9999 coins, FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited |
 
-<!-- plans: abe666d295d6 -->
+<!-- plans: eb4944ee8ae5 -->
 <!-- /generated -->
 
 
@@ -251,6 +262,17 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 42-switch-zubat | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 43-switch-geodude | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 44-switch-spearow | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 45-switch-abra | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 46-switch-electabuzz | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 47-switch-gastly | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 48-switch-haunter | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 49-switch-cubone | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 50-switch-doduo | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 51-switch-venonat | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 52-switch-gloom | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 53-switch-pidgeotto | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 54-switch-ditto | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x99 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 55-switch-porygon | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## How many of each

@@ -1,0 +1,27 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "55-switch-porygon",
+    "title": "From anywhere outdoors: Porygon prize at Celadon Game Corner (9999 coins, FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "porygon",
+        "fragment": "gift_rng_prize",
+        "args": {
+          "town": "celadon",
+          "counter": "celadon_prize_room_mon_clerk",
+          "end": "celadon_prize_room_outside",
+          "species": "porygon",
+          "prize_row": "4"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}
