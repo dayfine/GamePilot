@@ -1,25 +1,11 @@
 (** Pure visual-only state machine for BDSP battle-intro shiny detection.
 
-    Ported from upstream
-    {{:https://github.com/PokemonAutomation/Arduino-Source/blob/main/SerialPrograms/Source/VideoGames/PokemonSwSh/Inference/Battles/PokemonSwSh_BattleDialogTracker.h}PokemonSwSh_BattleDialogTracker.h},
-    {{:https://github.com/PokemonAutomation/Arduino-Source/blob/main/SerialPrograms/Source/VideoGames/PokemonSwSh/Inference/Battles/PokemonSwSh_BattleDialogTracker.cpp}PokemonSwSh_BattleDialogTracker.cpp},
-    {{:https://github.com/PokemonAutomation/Arduino-Source/blob/main/SerialPrograms/Source/PokemonBDSP/Inference/ShinyDetection/PokemonBDSP_ShinyEncounterDetector.h}PokemonBDSP_ShinyEncounterDetector.h},
-    and
-    {{:https://github.com/PokemonAutomation/Arduino-Source/blob/main/SerialPrograms/Source/PokemonBDSP/Inference/ShinyDetection/PokemonBDSP_ShinyEncounterDetector.cpp}PokemonBDSP_ShinyEncounterDetector.cpp}.
-
-    Difference from the fork: GamePilot's daemon is video-only, so this module
-    uses dialog-gap timing alone with no audio detector and no per-frame
-    sparkle-template aggregator. It therefore reports [Shiny] (rather than
-    distinguishing star vs. square sparkles) when the wild-animation gap falls
-    within the shiny timing window.
-
-    Weather-ability banners such as Kyogre's Drizzle ("It started to rain!") and
-    Groudon's Drought ("The sunlight turned harsh!") appear as battle dialogs
-    after the player send-out animation (or immediately after the wild
-    animation). The first dialog-on edge after the wild animation ends closes
-    the wild-animation timing window, and any subsequent post-entry weather or
-    ability dialogs remain in [Post_entry] until the battle menu appears, so
-    weather banners never corrupt the wild-animation duration. *)
+    Ported from [PokemonSwSh_BattleDialogTracker.{h,cpp}] and
+    [PokemonBDSP_ShinyEncounterDetector.{h,cpp}]. Where we differ: GamePilot is
+    video-only, so this classifies from the wild-animation dialog gap alone (no
+    audio or sparkle-template aggregator, reporting [Shiny] without star vs.
+    square). Post-entry weather or ability banners stay in [Post_entry] so they
+    never corrupt the wild-animation duration. *)
 
 (** Phase of a BDSP battle opening tracked from dialog transitions. *)
 type phase =

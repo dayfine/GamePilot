@@ -1,9 +1,8 @@
 (** Reader: BDSP wild-battle main menu (Fight / Pokémon / Bag / Run).
 
-    Ported from the fork's
-    [SerialPrograms/Source/PokemonBDSP/Inference/Battles/PokemonBDSP_BattleMenuDetector.cpp]
-    ([BattleMenuDetector::is_battle_button]): checks the red Fight button at
-    [(0.817, 0.585, 0.150, 0.070)]. *)
+    Ported from
+    [SerialPrograms/Source/PokemonBDSP/Inference/Battles/PokemonBDSP_BattleMenuDetector.cpp]:
+    checks the red Fight button on the battle menu. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** The probe {!shown} needs, relative to [picture]. *)

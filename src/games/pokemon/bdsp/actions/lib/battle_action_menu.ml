@@ -1,14 +1,10 @@
 module Hud = Bdsp_readers.Battle_hud
 
 (* TODO(test): only the action menu's row is read back. Battle_catch_steps
-   still counts presses in the sub-menus it opens:
+   still counts presses in two sub-menus:
    - use_move: the move row, from Cursor.last_move (needs a move-cursor
      reader and captures of each row highlighted);
-   - select_party_row: the party row, from the cursor model;
-   - Heal_active: the Bag pocket and heal_row, so a wrong heal_row uses
-     whatever item sits there (Battle_medicine's prompt check only proves
-     some item reached it);
-   - throw_ball: the ball carousel steps, with the ball's name not read. *)
+   - select_party_row: the party row, from the cursor model. *)
 
 let await_row timeout_ms accept =
   let selected m =

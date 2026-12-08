@@ -1,31 +1,11 @@
 (** BDSP battle adapter for {!Pokemon_catch.Catch_runner}.
 
     GamePilot's own module (not in the fork): implements
-    {!Pokemon_catch.Catch_runner.game_steps} over {!Effects} using
-    {!Bdsp_readers.Battle_hud}, {!Battle_foe_status} (the foe's Sleep and
-    Paralysis pills both count as statused, so either status move works),
-    {!Bdsp_readers.Battle_detector}, {!Bdsp_readers.Dialog_detector},
-    {!Bdsp_readers.Battle_move_list} (the chosen move's PP on the move list),
-    {!Ball_cursor} (the X-button ball carousel read onto the ball before each
-    throw) and {!Switch.Black_screen}. The EXP panel
-    ({!Bdsp_readers.Battle_exp_panel}), the caught Pokémon's screen
-    ({!Bdsp_readers.Receive_pokemon_screen}) or a black screen after a ball end
-    the battle: {!Battle_catch_end} presses B through what follows and reports
-    {!Pokemon_catch.Catch_runner.Caught} only if the caught Pokémon's screen
-    showed, {!Pokemon_catch.Catch_runner.Foe_fainted} after an EXP panel without
-    it. A black screen or an EXP panel is never a catch on its own: a foe's
-    Memento or Healing Wish faints it after a ball as well.
-
-    A move whose PP reads 0, or whose A leaves the move list up for 2 s, is
-    backed out of with B and reported as
-    {!Pokemon_catch.Catch_runner.Move_refused}: BDSP does nothing on A for a
-    move with no PP left, and waiting there only times out
-    (battle-catch-testing-13, Synthesis at 0/5). When the list cannot be read,
-    the move is confirmed unread, and that 2 s check still backs out.
-
-    Safety invariant: this adapter never selects the Run button (row 3 of the
-    BDSP battle menu) and pauses cleanly on any timeout or unrecognized
-    transition. *)
+    {!Pokemon_catch.Catch_runner.game_steps} over {!Effects}. Delegates battle
+    endings to {!Battle_catch_end} (reporting [Caught] only when the received
+    screen showed, never on a black screen or EXP panel alone) and backs out of
+    zero-PP moves as {!Pokemon_catch.Catch_runner.Move_refused}. Never selects
+    Run and pauses cleanly on any timeout or unrecognized transition. *)
 
 type bag_layout = {
   ball_pocket_steps : int;
@@ -44,11 +24,9 @@ type bag_layout = {
           moved from the row it was left on in this battle (the Bag remembers
           it), the top at first. *)
   medicines : Medicine_pocket_rows.t;
-      (** Where the named medicines of {!Pokemon_catch.Catch_state.Use_medicine}
-          sit in the Medicine pocket, and how many there are: the one count of
-          them, given to the policy at each action menu as [medicines_left]. The
-          rows only say which way to look first: the cursor is moved onto a
-          medicine by reading the list ({!Medicine_cursor}). *)
+      (** Named medicines for {!Pokemon_catch.Catch_state.Use_medicine}, their
+          pocket row hints, and remaining counts (the cursor is positioned by
+          reading the list via {!Medicine_cursor}). *)
   medicine_icons : (string * string) list;
       (** Each named medicine's icon template, the PNG's bytes
           ({!Bdsp_readers.Medicine_list.icon_asset}); a medicine without one is

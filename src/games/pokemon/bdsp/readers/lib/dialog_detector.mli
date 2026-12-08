@@ -1,8 +1,8 @@
 (** Reader: the BDSP overworld short white dialog box.
 
-    Ported from the fork's
-    [SerialPrograms/Source/PokemonBDSP/Inference/PokemonBDSP_DialogDetector.cpp]
-    ([ShortDialogDetector]). *)
+    Ported from
+    [SerialPrograms/Source/PokemonBDSP/Inference/PokemonBDSP_DialogDetector.cpp].
+*)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** The five probes {!shown} needs, relative to [picture]. *)

@@ -1,35 +1,20 @@
-(** Cuts the player's open-eye template at run time from a capture of the pixels
-    around the eye ([core.gray_pixels@1]) that includes blinks
-    ({!Eye_blink_frames}), so the blink readers work in any room and for any
-    player look without a hand-cut crop.
+(** Cuts the player's open-eye template at run time from a capture of pixels
+    around the eye ([core.gray_pixels@1]) containing blinks
+    ({!Eye_blink_frames}), so blink readers work without a hand-cut crop.
 
-    The window is where the blinks change the pixels most for how much they
-    change between blinks: for each template size, the few windows with the
-    largest mean change over the closed frames less the mean change over open
-    frames, each frame's change lined up on the frame the template is cut from
-    (the player sways), each window centred on the change it holds and kept
-    clear of the capture's edges (where his other eye may sit, cut off). Each is
-    cut from an open frame shortly before the first blink and scored as the
-    daemon's [core.template_ncc@1] would on the frames it was cut from, the
-    template searched within a few pixels of its window: it must score well on
-    the open frames and dip on two blinks. The best such window wins if its own
-    dips, over every frame, fall on the 1.017 s tick
-    ({!Eye_blink_frames.check_rolls}): the change maps miss the first half of a
-    double or long blink, the template does not, and something else that dips (a
-    Pokémon's idle animation) does not keep the tick.
-
-    Not a port: the fork cuts its player-eye templates by hand
-    ([PokemonBDSP_StaticRng] resources); issue #423. *)
+    Picks the candidate window whose open-frame template scores highest while
+    dipping cleanly on the 1.017 s blink tick ({!Eye_blink_frames.check_rolls}).
+    Not a port: the fork uses hand-cut player-eye templates. *)
 
 type cut = {
-  x : int;  (** the template's top-left corner in the frames' pixels *)
-  y : int;
-  template : Gray_image.t;
+  x : int;  (** Template top-left x in the capture pixels. *)
+  y : int;  (** Template top-left y in the capture pixels. *)
+  template : Gray_image.t;  (** Cut open-eye grayscale template. *)
   open_score : float;
-      (** the 10th percentile of its best score on open frames *)
+      (** The 10th percentile of its best score on open frames. *)
   closed_score : float;
-      (** the highest of each blink's lowest score: the shallowest dip *)
-  rolls : float list;  (** the blinks it was cut on, seconds *)
+      (** Highest of each blink's lowest score (the shallowest dip). *)
+  rolls : float list;  (** Blink timestamps it was cut on, in seconds. *)
 }
 (** A template cut from a capture, where it was cut and how it scored there. *)
 

@@ -1,31 +1,33 @@
-(** The provisional RNG state a blink recovery holds until a later solve, over
-    more blinks, repeats it; and the rule that drops a held state whose solves
-    keep failing (https://github.com/dayfine/Arduino-Source, PR #816).
+(** Provisional RNG state held during blink recovery until a later solve over
+    more blinks confirms it, or dropped after consecutive failed solves.
 
-    Port of [ProvisionalState] and [update_provisional] from
-    [PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkRecovery.{h,cpp}]
-    (https://github.com/PokemonAutomation/Arduino-Source; R21: same
-    transitions). The C++'s [held] flag with a state and roll count beside it
-    becomes an option. *)
+    Ported from
+    [PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkRecovery.{h,cpp}].
+    Where we differ: the C++ boolean flag plus state and roll count are
+    represented as an option. *)
 
 type held = {
-  state : Xorshift128.state;
-  events : int;  (** Rolls it was solved from. *)
+  state : Xorshift128.state;  (** Candidate RNG state held for confirmation. *)
+  events : int;  (** Number of rolls it was solved from. *)
 }
+(** A candidate RNG state awaiting confirmation. *)
 
-type t = { held : held option; failed_solves : int }
-(** [ProvisionalState]. [failed_solves] counts failed solves in a row while a
-    state is held. *)
+type t = {
+  held : held option;  (** Currently held candidate state, if any. *)
+  failed_solves : int;  (** Consecutive failed solves while a state is held. *)
+}
+(** Provisional confirmation tracker state. *)
 
 val empty : t
 (** No state held, no failed solves: where a recovery starts. *)
 
+(** Outcome of applying one solve to the provisional tracker. *)
 type step =
-  | Keep_collecting
-  | Provisional
-  | Changed
-  | Dropped
-  | Confirmed  (** [ProvisionalStep]. *)
+  | Keep_collecting  (** No state held and solve failed; keep collecting. *)
+  | Provisional  (** First solved state; now held for confirmation. *)
+  | Changed  (** A different solved state replaced the held one. *)
+  | Dropped  (** Too many consecutive failed solves; held state dropped. *)
+  | Confirmed  (** Solve repeated the held state; recovery confirmed. *)
 
 val update :
   t ->
@@ -33,9 +35,7 @@ val update :
   events:int ->
   confirmation_events:int ->
   t * step
-(** [update_provisional]: takes one solve over [events] rolls ([None] when it
-    failed). A repeat of the held state confirms it; another state replaces it
-    ([Changed]). A held state is dropped after [confirmation_events] failed
-    solves in a row: while one is held the blink window stops sliding, so a
-    misread blink among its rolls fails every later solve until the attempt
-    gives up; dropping it lets the window slide past. *)
+(** Applies one solve over [events] rolls ([None] on failure). A repeat confirms
+    the held state, a different state replaces it, and [confirmation_events]
+    consecutive failures drop it so the blink window can slide past a misread.
+*)

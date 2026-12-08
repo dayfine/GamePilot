@@ -1,27 +1,9 @@
 (** Reader: the in-battle Bag's Medicine pocket list, which row is highlighted
     and which row shows a given medicine.
 
-    GamePilot's own reader (not in the fork, which never heals from the Bag in
-    BDSP). The list shows seven rows, 81 pixels apart, the icons at x 872 to
-    908, y 231 + 81 k to 278 + 81 k. The list wraps: Down on its last item goes
-    to the top.
-
-    - The highlighted row has an outline, red while the list waits for a choice
-      and grey under the item's Use / Cancel menu. Its left edge crosses the
-      strip (824, 240 + 81 k, 20, 36) of row k: 0.30 to 0.50 of it is outline
-      (green and blue 170 or under) there (0.22 at least shifted as another
-      capture card might show it), 0.00 on every other row, where the list is
-      cream (green and blue over 220). Highlighted is 0.15 or more, the others
-      0.05 or less.
-    - A medicine's icon (left of its name) is found by a [core.template_match@1]
-      probe of its icon's middle, 22x26 (assets/medicine-icon-*.png, cut from a
-      1080p capture), in each row's window (858, 218 + 81 k, 66, 76). The icon's
-      own row scores 0.0172 at most, every other row 0.0296 at least, shifts and
-      scaled-up 640x360 run frames included; the limit is 0.020. The templates
-      are cut at 1080p. Icons do not depend on the game language.
-
-    The description pane below the list names the item too, but in the game's
-    language and font, so it is not read. *)
+    GamePilot's own reader (not in the fork). Reads the 7-row wrapping list via
+    each row's highlight outline and language-independent medicine icon
+    templates; the description pane text is not read. *)
 
 val rows : int
 (** 7: the rows the list shows. *)
