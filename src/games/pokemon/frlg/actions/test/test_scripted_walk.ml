@@ -45,7 +45,8 @@ let walks_turns_taps_and_warps _ =
       { direction = East; tiles = 2; warp = false };
     ];
   assert_that (List.rev !events)
-    (equal_to [ "tile north"; "wait_warp"; "turn east"; "tile east"; "tile east" ])
+    (equal_to
+       [ "tile north"; "wait_warp"; "turn east"; "tile east"; "tile east" ])
 
 let () =
   run_test_tt_main

@@ -2,21 +2,17 @@
     room not modelled in PokemonSimulation (e.g. Fuchsia City's Fishing Guru
     house). GamePilot's own; no C++ counterpart. *)
 
+type step = { direction : Grid_geometry.Direction.t; tiles : int; warp : bool }
 (** One directional leg of counted single-tile walk taps, optionally followed by
     a room-transition fade wait. *)
-type step = {
-  direction : Grid_geometry.Direction.t;
-  tiles : int;
-  warp : bool;
-}
 
-(** Primitives {!walk} uses to drive the overworld (real effects or test fakes).
-*)
 type game_steps = {
   turn : Grid_geometry.Direction.t -> unit;
   walk_tile : Grid_geometry.Direction.t -> unit;
   wait_warp : unit -> unit;
 }
+(** Primitives {!walk} uses to drive the overworld (real effects or test fakes).
+*)
 
 val steps_of_args :
   Json_field.obj -> (step list, Pokemon_engine.Failure.cause) result

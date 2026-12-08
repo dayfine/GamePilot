@@ -2,11 +2,7 @@ open Frlg_overworld
 module J = Json_field
 module M = Menu_input
 
-type step = {
-  direction : Grid_geometry.Direction.t;
-  tiles : int;
-  warp : bool;
-}
+type step = { direction : Grid_geometry.Direction.t; tiles : int; warp : bool }
 
 type game_steps = {
   turn : Grid_geometry.Direction.t -> unit;
@@ -29,7 +25,8 @@ let decode_steps ~where args =
   if steps = [] then J.error "%ssteps is empty: name one step or more." where
   else Ok steps
 
-let steps_of_args args = Action_args.decode ~action:"scripted_walk" decode_steps args
+let steps_of_args args =
+  Action_args.decode ~action:"scripted_walk" decode_steps args
 
 let rec repeat_walk walk_tile direction n =
   if n > 0 then (
