@@ -46,6 +46,9 @@ let confirm_switch_in ~seen_battle =
       `Event B.Switch_in
   | _ -> `Retry
 
+(* A move list left open by a stray A (an intro press that lands as the action
+   menu fades in) is backed out of with B: the action menu then chooses the
+   move, where the fork's press-A battle would press A on the list. *)
 let poll_menu ~seen_battle =
   match read_frame () with
   | Some m when Option.is_some (Battle_menu.read m) ->
@@ -53,6 +56,10 @@ let poll_menu ~seen_battle =
       `Event B.Action_menu
   | Some m when Option.is_some (Battle_party_menu.read m) ->
       confirm_switch_in ~seen_battle
+  | Some m when Option.is_some (Battle_move_menu.read m) ->
+      seen_battle := true;
+      press ~cooldown_ms:settle_ms Wire.B;
+      `Retry
   | _ -> `Advance
 
 (* A talk the battle ends at (the fork's dialog-advance check): a dialog box
