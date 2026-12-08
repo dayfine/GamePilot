@@ -14,6 +14,12 @@
       "stand": [11, 2],
       "facing": "north"
     },
+    "celadon_city_shore": {
+      "map": "CeladonCity",
+      "object": {"not_in_maps": "the south shore of Celadon City's pond (x 24 to 29, y 24), facing north into water for fishing"},
+      "stand": [26, 24],
+      "facing": "north"
+    },
     "celadon_dept_store_1f_save": {
       "map": "CeladonCity_DepartmentStore_1F",
       "object": {"not_in_maps": "a save spot below the lift door, where su-01 ends and tt-01 starts"},
@@ -62,6 +68,24 @@
       "stand": [2, 2],
       "facing": "west"
     },
+    "cerulean_center_outside": {
+      "map": "CeruleanCity",
+      "object": {"warp": "warp_3", "to_map": "CeruleanCity_PokemonCenter_1F"},
+      "stand": [22, 20],
+      "facing": "south"
+    },
+    "cerulean_center_pc": {
+      "map": "CeruleanCity_PokemonCenter_1F",
+      "object": {"not_in_maps": "the Pokemon Center's PC, at the counter's east end"},
+      "stand": [11, 2],
+      "facing": "north"
+    },
+    "cerulean_city_shore": {
+      "map": "CeruleanCity",
+      "object": {"not_in_maps": "the west bank of Cerulean City's river outside Cerulean Cave (x 3, y 14), facing east into water for fishing"},
+      "stand": [3, 14],
+      "facing": "east"
+    },
     "cerulean_nurse": {
       "map": "CeruleanCity_PokemonCenter_1F",
       "object": {"npc": "CeruleanCity_PokemonCenter_1F_EventScript_Nurse"},
@@ -73,6 +97,18 @@
       "object": {"npc": "CinnabarIsland_PokemonCenter_1F_EventScript_Bill"},
       "stand": [10, 5],
       "facing": "east"
+    },
+    "cinnabar_center_outside": {
+      "map": "CinnabarIsland",
+      "object": {"warp": "warp_3", "to_map": "CinnabarIsland_PokemonCenter_1F"},
+      "stand": [14, 12],
+      "facing": "south"
+    },
+    "cinnabar_center_pc": {
+      "map": "CinnabarIsland_PokemonCenter_1F",
+      "object": {"not_in_maps": "the Pokemon Center's PC, at the counter's east end"},
+      "stand": [11, 2],
+      "facing": "north"
     },
     "cinnabar_nurse": {
       "map": "CinnabarIsland_PokemonCenter_1F",
@@ -86,10 +122,34 @@
       "stand": [25, 32],
       "facing": "south"
     },
+    "fuchsia_center_pc": {
+      "map": "FuchsiaCity_PokemonCenter_1F",
+      "object": {"not_in_maps": "the Pokemon Center's PC, at the counter's east end"},
+      "stand": [11, 2],
+      "facing": "north"
+    },
+    "fuchsia_city_shore": {
+      "map": "FuchsiaCity",
+      "object": {"not_in_maps": "the south shore of Fuchsia City's backyard pond (x 35 to 41, y 26), facing north into water for fishing"},
+      "stand": [38, 26],
+      "facing": "north"
+    },
     "fuchsia_nurse": {
       "map": "FuchsiaCity_PokemonCenter_1F",
       "object": {"npc": "FuchsiaCity_PokemonCenter_1F_EventScript_Nurse"},
       "stand": [7, 4],
+      "facing": "north"
+    },
+    "indigo_plateau_center_outside": {
+      "map": "IndigoPlateau_Exterior",
+      "object": {"warp": "warp_0", "to_map": "IndigoPlateau_PokemonCenter_1F"},
+      "stand": [11, 7],
+      "facing": "south"
+    },
+    "indigo_plateau_center_pc": {
+      "map": "IndigoPlateau_PokemonCenter_1F",
+      "object": {"not_in_maps": "Indigo Plateau Pokemon Center's PC (17, 9), at the counter's east end"},
+      "stand": [17, 10],
       "facing": "north"
     },
     "indigo_plateau_mart_clerk": {
@@ -134,6 +194,12 @@
       "stand": [7, 4],
       "facing": "north"
     },
+    "mt_moon_1f_floor": {
+      "map": "MtMoon_1F",
+      "object": {"not_in_maps": "the first encounter floor tile north of Mt. Moon 1F's Route 4 entrance warp (18, 37)"},
+      "stand": [18, 36],
+      "facing": "north"
+    },
     "mt_moon_b1f_paras": {
       "map": "MtMoon_B1F",
       "object": {"not_in_maps": "encounter floor one step south-west of Mt. Moon B1F's east ladder (43, 21), where 100% of wild encounters are Paras"},
@@ -146,11 +212,47 @@
       "stand": [8, 5],
       "facing": "south"
     },
+    "pallet_town_shore": {
+      "map": "PalletTown",
+      "object": {"not_in_maps": "the north shore of Pallet Town's south water (x 7 to 10, y 16), facing south into water for fishing or surfing"},
+      "stand": [8, 16],
+      "facing": "south"
+    },
+    "pewter_center_outside": {
+      "map": "PewterCity",
+      "object": {"warp": "warp_5", "to_map": "PewterCity_PokemonCenter_1F"},
+      "stand": [17, 26],
+      "facing": "south"
+    },
+    "pewter_center_pc": {
+      "map": "PewterCity_PokemonCenter_1F",
+      "object": {"not_in_maps": "the Pokemon Center's PC, at the counter's east end"},
+      "stand": [11, 2],
+      "facing": "north"
+    },
     "pewter_nurse": {
       "map": "PewterCity_PokemonCenter_1F",
       "object": {"npc": "PewterCity_PokemonCenter_1F_EventScript_Nurse"},
       "stand": [7, 4],
       "facing": "north"
+    },
+    "pokemon_mansion_b1f_floor": {
+      "map": "PokemonMansion_B1F",
+      "object": {"not_in_maps": "the first encounter floor tile west of Pokemon Mansion B1F's stairs from 1F (34, 29)"},
+      "stand": [33, 29],
+      "facing": "west"
+    },
+    "pokemon_tower_3f_floor": {
+      "map": "PokemonTower_3F",
+      "object": {"not_in_maps": "the first encounter floor tile east of Pokemon Tower 3F's stairs from 2F (4, 10)"},
+      "stand": [5, 10],
+      "facing": "east"
+    },
+    "pokemon_tower_7f_floor": {
+      "map": "PokemonTower_7F",
+      "object": {"not_in_maps": "the first encounter floor tile east of Pokemon Tower 7F's stairs from 6F (11, 16)"},
+      "stand": [12, 16],
+      "facing": "east"
     },
     "power_plant_floor": {
       "map": "PowerPlant",
@@ -212,10 +314,40 @@
       "stand": [12, 87],
       "facing": "south"
     },
+    "route12_grass": {
+      "map": "Route12",
+      "object": {"not_in_maps": "the north-east tile of Route 12's south grass patch (x 8 to 11, y 112 to 118), behind the Cut tree at (12, 111)"},
+      "stand": [11, 112],
+      "facing": "south"
+    },
+    "route13_grass": {
+      "map": "Route13",
+      "object": {"not_in_maps": "the north-west tile of Route 13's grass patch (x 49 to 58, y 5 to 8), east of the Cut tree at (44, 5)"},
+      "stand": [49, 5],
+      "facing": "east"
+    },
+    "route14_grass": {
+      "map": "Route14",
+      "object": {"not_in_maps": "the south-west tile of Route 14's grass patch (x 7 to 11, y 19 to 24), north of the Cut tree at (7, 26)"},
+      "stand": [7, 24],
+      "facing": "north"
+    },
+    "route16_grass": {
+      "map": "Route16",
+      "object": {"not_in_maps": "the south-west tile of Route 16's grass patch (x 33 to 41, y 5 to 7), north of the Cut tree at (41, 11)"},
+      "stand": [33, 7],
+      "facing": "north"
+    },
     "route19_beach_north_shore": {
       "map": "Route19",
       "object": {"not_in_maps": "the beach path's east column (x 16, y 0 to 8) where it meets the water (16, 9), north of Swimmers Reece (15, 10) and Richard (10, 9) and out of their sight, where a Surf south onto Route 19's sea starts"},
       "stand": [16, 8],
+      "facing": "south"
+    },
+    "route1_grass": {
+      "map": "Route1",
+      "object": {"not_in_maps": "the north-west tile of Route 1's north grass patch (x 10 to 21, y 6 to 10), reached from Viridian City with no ledges crossed"},
+      "stand": [16, 6],
       "facing": "south"
     },
     "route20_seafoam_west_landing": {
@@ -223,6 +355,36 @@
       "object": {"not_in_maps": "the east edge of the plateau west of Seafoam Islands (x 66 to 77, y 3 to 9, elevation 3), where a surf west along y 6 steps off the water at (78, 6)"},
       "stand": [77, 6],
       "facing": "west"
+    },
+    "route21_grass": {
+      "map": "Route21_North",
+      "object": {"not_in_maps": "the north-west tile of Route 21 North's grass island (x 11 to 16, y 5 to 10), reached by surfing south from Pallet Town"},
+      "stand": [11, 5],
+      "facing": "east"
+    },
+    "route22_grass": {
+      "map": "Route22",
+      "object": {"not_in_maps": "the south-east tile of Route 22's east grass patch (x 34 to 39, y 9 to 13), one step north of the open path from Viridian City"},
+      "stand": [39, 13],
+      "facing": "north"
+    },
+    "route22_shore": {
+      "map": "Route22",
+      "object": {"not_in_maps": "the north shore of Route 22's pond (x 22 to 27, y 7), facing south into water for fishing"},
+      "stand": [25, 7],
+      "facing": "south"
+    },
+    "route23_grass": {
+      "map": "Route23",
+      "object": {"not_in_maps": "the south-east tile of Route 23's north grass patch (x 13 to 15, y 42 to 44), south of Victory Road's entrance"},
+      "stand": [15, 44],
+      "facing": "north"
+    },
+    "route24_grass": {
+      "map": "Route24",
+      "object": {"not_in_maps": "the north-west tile of Route 24's west grass patch (x 3 to 5, y 19 to 31), one step south of the open path"},
+      "stand": [3, 19],
+      "facing": "south"
     },
     "route3_east_grass": {
       "map": "Route3",
@@ -368,6 +530,18 @@
       "stand": [15, 11],
       "facing": "south"
     },
+    "victory_road_1f_floor": {
+      "map": "VictoryRoad_1F",
+      "object": {"not_in_maps": "the first encounter floor tile north of Victory Road 1F's Route 23 entrance warp (11, 20)"},
+      "stand": [11, 19],
+      "facing": "north"
+    },
+    "victory_road_2f_floor": {
+      "map": "VictoryRoad_2F",
+      "object": {"not_in_maps": "encounter floor in Victory Road 2F three tiles west of the Route 23 exit, out of every trainer's sight"},
+      "stand": [45, 10],
+      "facing": "west"
+    },
     "viridian_center_outside": {
       "map": "ViridianCity",
       "object": {"warp": "warp_0", "to_map": "ViridianCity_PokemonCenter_1F"},
@@ -379,6 +553,12 @@
       "object": {"not_in_maps": "the Pokemon Center's PC, at the counter's east end"},
       "stand": [11, 2],
       "facing": "north"
+    },
+    "viridian_forest_grass": {
+      "map": "ViridianForest",
+      "object": {"not_in_maps": "the north edge of Viridian Forest's north-west grass patch (x 3 to 7, y 13 to 22), four steps south of the north entrance warp (5, 9)"},
+      "stand": [5, 13],
+      "facing": "south"
     },
     "viridian_nurse": {
       "map": "ViridianCity_PokemonCenter_1F",
@@ -395,12 +575,12 @@
   },
   "towns": {
     "celadon": {"nurse": "celadon_nurse", "fly": "CeladonCity", "pc": "celadon_center_pc", "outside": "celadon_center_outside"},
-    "cerulean": {"nurse": "cerulean_nurse", "fly": "CeruleanCity"},
-    "cinnabar": {"nurse": "cinnabar_nurse", "fly": "CinnabarIsland"},
-    "fuchsia": {"nurse": "fuchsia_nurse", "fly": "FuchsiaCity", "outside": "fuchsia_center_outside"},
-    "indigo_plateau": {"nurse": "indigo_plateau_nurse", "fly": "IndigoPlateau", "mart": "indigo_plateau_mart_clerk"},
+    "cerulean": {"nurse": "cerulean_nurse", "fly": "CeruleanCity", "pc": "cerulean_center_pc", "outside": "cerulean_center_outside"},
+    "cinnabar": {"nurse": "cinnabar_nurse", "fly": "CinnabarIsland", "pc": "cinnabar_center_pc", "outside": "cinnabar_center_outside"},
+    "fuchsia": {"nurse": "fuchsia_nurse", "fly": "FuchsiaCity", "pc": "fuchsia_center_pc", "outside": "fuchsia_center_outside"},
+    "indigo_plateau": {"nurse": "indigo_plateau_nurse", "fly": "IndigoPlateau", "mart": "indigo_plateau_mart_clerk", "pc": "indigo_plateau_center_pc", "outside": "indigo_plateau_center_outside"},
     "lavender": {"nurse": "lavender_nurse", "fly": "LavenderTown", "mart": "lavender_mart_clerk", "pc": "lavender_center_pc", "outside": "lavender_center_outside"},
-    "pewter": {"nurse": "pewter_nurse", "fly": "PewterCity"},
+    "pewter": {"nurse": "pewter_nurse", "fly": "PewterCity", "pc": "pewter_center_pc", "outside": "pewter_center_outside"},
     "route10": {"nurse": "route10_nurse", "fly": "Route10", "pc": "route10_center_pc", "outside": "route10_center_outside"},
     "route4": {"nurse": "route4_nurse", "fly": "Route4", "pc": "route4_center_pc", "outside": "route4_center_outside"},
     "saffron": {"nurse": "saffron_nurse", "fly": "SaffronCity", "pc": "saffron_center_pc", "outside": "saffron_center_outside"},
