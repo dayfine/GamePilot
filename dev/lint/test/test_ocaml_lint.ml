@@ -719,12 +719,12 @@ let () =
          \  assert (status_text s <> \"bad\");\n\
          \  assert (x = 1)\n")
   in
-  case "text_assertions: formatted text vs string literal is advisory"
+  case "text_assertions: formatted text vs string literal is error"
     ~expect:
       [
-        "text_assertions advisory";
-        "text_assertions advisory";
-        "text_assertions advisory";
+        "text_assertions error";
+        "text_assertions error";
+        "text_assertions error";
       ]
     (List.map
        (fun (f : Finding.t) ->

@@ -47,7 +47,7 @@ let check (src : Parsed_source.t) =
     if is_text_assertion e then
       let line = e.pexp_loc.loc_start.pos_lnum in
       let f =
-        Finding.advisory ~check:"text_assertions" ~path:src.path ~line
+        Finding.error ~check:"text_assertions" ~path:src.path ~line
           "asserting formatted text against a string literal; prefer \
            structural assertions (R28)"
       in
