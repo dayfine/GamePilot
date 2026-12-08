@@ -1,0 +1,31 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts in Stony Wilderness just past the Route 5 bridge pillars, where 04.46 saves, the camera looking on along 04.46's last leg (rough ground ahead, a long leaning rock on the left, a low rock on the right). Straight on enters Dusty Bowl within 5 s, so the walk turns right first. Right, then straight on past a glowing den on the right, to a wide low rock with a second den and the cliffs beyond it. A wild battle during the right turn resets the camera mid-turn and sends the walk into Dusty Bowl, which the area check fails. An anchor for the climb to Giant's Mirror; past the rock's left end a dirt path runs on along the cliff face.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.47-stony-wilderness-big-rock",
+    "title": "Wild Area: Stony Wilderness from the bridge pillars to the wide low rock",
+    "events": [
+      {
+        "id": "to_big_rock",
+        "kind": "walk_clearing_battles",
+        "why": "Right for 2.5 s, which swings the camera off Dusty Bowl, then straight on past a glowing den on the right until the wide low rock stops the walk; a second den and the cliffs show beyond it.",
+        "args": {
+          "legs": [
+            [90, 2500],
+            [0, 15000]
+          ],
+          "end": "wall",
+          "earliest_end_ms": 3000,
+          "style": "free_camera",
+          "area": "Stony Wilderness"
+        }
+      }
+    ]
+  }
+}
