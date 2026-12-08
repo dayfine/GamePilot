@@ -1,23 +1,9 @@
 (** Reader: the player's position on a north-up reference map, read from the map
-    app (Y) in its fixed view at its closest zoom (one ZR), where the map opens
-    with its cursor on the player
-    (docs/design/SV-Walk-Compass-And-Map-Check.md).
+    app (Y) in its fixed view at closest zoom (one ZR), where the cursor opens
+    on the player (docs/design/SV-Walk-Compass-And-Map-Check.md).
 
-    At that zoom the map is the reference map's artwork at 1/{!scale} of its
-    size (dev/maps/README.md). The reader takes [core.gray_pixels@1] over
-    {!box}, a part of the map's window clear of the zoom pill, the app's left
-    column, the area's name and the view's toast; shrinks it by {!scale} (each
-    pixel the mean of the native pixels it covers, as OpenCV's [INTER_AREA]);
-    leaves out the cursor (x 800 to 1120, y 400 to 640, as the map stitch masks
-    it); and finds it on the reference by zero-mean normalized
-    cross-correlation, coarse then fine, near a hint. The player is the cursor's
-    centre, (959, 539) of the frame.
-
-    Not in the fork, which never reads the player's place on the map: its
-    nearest is a check that the cursor sits on a Pokémon Center
-    (Programs/AutoStory/PokemonSV_AutoStoryTools.cpp), with its box centred on
-    the same spot. The correlation is {!Minimap_position}'s, written again over
-    a rectangle instead of a de-rotated ring. *)
+    Not in the fork: Programs/AutoStory/PokemonSV_AutoStoryTools.cpp only checks
+    whether the cursor sits on a Pokémon Center. *)
 
 val id : string
 (** Probe id (["sv.map_window_pixels"]). *)

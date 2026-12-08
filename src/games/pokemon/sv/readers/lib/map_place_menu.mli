@@ -1,22 +1,10 @@
-(** Reader: the menu A opens on the map at the cursor, ported from
-    Inference/Map/PokemonSV_MapMenuDetector.cpp (the fork's fly-menu and
-    destination-menu detectors). The menu opens beside the cursor, at the
-    screen's centre, as white rows: at a flypoint three ("Fly here", "Set as
-    destination", "Never mind"), elsewhere two ("Set as destination" or "Clear
-    destination", then "Never mind"). Three strips across the rows, as the fork
-    places them (x 0.523 to 0.603 of the frame): y 0.680 (height 0.010) and
-    0.744 (height 0.020) for the fly menu, y 0.670 (height 0.020) and the same
-    0.744 for the other. A strip is white as the fork's white test in
-    CommonTools/Images/SolidColorTest.cpp tests it with the limits the fork
-    passes for the menu's slightly translucent white: channels summing to 500
-    up, stddevs summing to 25 at most, shares within 0.08 of a third.
+(** Reader: the menu A opens at the map cursor, ported from
+    Inference/Map/PokemonSV_MapMenuDetector.cpp (white-strip test from
+    CommonTools/Images/SolidColorTest.cpp).
 
-    With colours shifted as another capture card might show them, the menus'
-    white strips still sum to 653 up, stddevs 20 at most, shares within 0.025 of
-    a third; the two-row menu's 0.744 strip, over the map, has stddevs summing
-    to 49 up. As the fork notes, a white map (Kitakami's Crystal Pool) reads as
-    a fly menu too: read it only once the map's own frame has gone
-    ({!Map_screen.Not_shown}), as it does while a menu is open. *)
+    Caller contract: read only once the map frame is gone
+    ({!Map_screen.Not_shown}); bright white map terrain otherwise reads as a fly
+    menu. *)
 
 (** The menu at the map's cursor. *)
 type t =

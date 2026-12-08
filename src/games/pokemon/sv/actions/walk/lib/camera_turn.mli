@@ -1,25 +1,11 @@
-(** The fork's camera turn by the minimap's N
-    (Inference/Overworld/PokemonSV_DirectionDetector.cpp): turn the camera with
-    the right stick until the minimap's N ({!Sv_readers.Radar_north}) puts the
-    camera within 0.0105 rad of a heading. At most 20 pushes: each sideways
-    (left to turn clockwise), held the gap times 640 ms per radian (320 once
-    within 0.05), 64 ms at least, then 800 ms centred, pushed 1 over the push's
-    number (0.5 over once within 0.05), 0.117 at least. When the N first reads
-    within 0.1 of north, the minimap may be locked north-up: a push left 800 ms,
-    and if it still reads north, the minimap is unlocked ([unlock_minimap]) and
-    the count starts again. After 20 pushes it stops where it is, as the fork's
-    does.
+(** Camera turn by the minimap's N, ported from
+    Inference/Overworld/PokemonSV_DirectionDetector.cpp: turns the camera with
+    the right stick until {!Sv_readers.Radar_north} matches the target heading,
+    unlocking a north-locked minimap if needed.
 
-    Where it differs: a heading is given in compass degrees, clockwise from
-    north (90 east, 270 west), as PLZA's turns take theirs; the fork gives the
-    N's angle in radians, which runs the other way (0.40 there is 337.08 here).
-    The pushes are the fork's, worked out from the N's angle. The fork stops
-    when the N does not read; here an objective marker in the target's direction
-    may hide it (the Academy's, facing north from its flypoint): a turn whose N
-    vanishes right after a push toward the target has arrived, and a turn whose
-    N never read nudges the camera clockwise once (400 ms) and reads again. A
-    wild Pokémon's icon on the N turns with it, so an N still hidden after the
-    nudge is read again after 1 s, up to 3 times, before the turn fails. *)
+    Where it differs: headings are compass degrees clockwise from north (the
+    fork uses radians running the opposite way), and a hidden N is nudged or
+    retried instead of failing immediately. *)
 
 type game_steps = {
   read_north : unit -> float option;

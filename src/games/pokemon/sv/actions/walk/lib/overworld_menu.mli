@@ -42,11 +42,9 @@ val ensure_overworld : game_steps -> (unit, Engine_run.Failure.cause) result
 *)
 
 val open_menu : game_steps -> (unit, Engine_run.Failure.cause) result
-(** X, then the menu open within 10 s. Else, as the fork's
-    [enter_menu_from_overworld] (PokemonSV_MenuNavigation.cpp): for up to a
-    minute, X each time the overworld shows (looked for 3 s at a time), until
-    the menu; else [menu_failed]. The fork loops this way from the start; here
-    the first X gets a 10 s wait. *)
+(** Open the main menu with X, retrying from the overworld as
+    PokemonSV_MenuNavigation.cpp does (here with a longer first wait); fails
+    with [menu_failed]. *)
 
 (** What showed after X. *)
 type opened =
@@ -82,24 +80,11 @@ val fly :
   zoom:Sv_rules.Action.map_zoom ->
   route:Sv_rules.Fly_route.t ->
   (unit, Engine_run.Failure.cause) result
-(** Map fast travel, adapted from PokemonSV_AutoStoryTools.cpp and
-    PokemonSV_WorldNavigation.cpp in the fork. Deliberately simplified: opens
-    the map with Y, watches it 2.5 s for the "Switching between Maps" tutorial
-    page (the first map opened with two regions unlocked shows it about 2 s in,
-    and a press then is dropped) and presses A on each page (at most 4, else
-    [map_failed]). When the route switches region, presses R (2 s for the other
-    map to show) until {!Sv_readers.Map_region} reads the region, at most twice
-    as R cycles three maps (else [map_failed]). Then applies at most one ZR/ZL
-    zoom press, moves the cursor in the route's stick pulses
-    ({!Sv_rules.Fly_route}; 250 ms released between pulses, 800 ms after the
-    last), then puts it on the nearest Pokémon Center icon
-    ({!Pokecenter_snap.run}, as the fork's fly to a Center in
-    PokemonSV_WorldNavigation.cpp), then flies from the menu at the cursor
-    ({!Fly_from_map.fly}): a menu with no "Fly here" is closed with B, the
-    cursor snapped again and the menu opened once more before [fly_failed]. Only
-    Pokémon Center icons are read, as the fork's fly to a Center: a flypoint
-    shown as a blue feather alone is not, so a fly aimed at one with a Center
-    within reach is pulled onto the Center. The fork's fly stays on one map. *)
+(** Fast travel via the map (adapted from PokemonSV_AutoStoryTools.cpp and
+    PokemonSV_WorldNavigation.cpp): opens the map, clears map tutorials,
+    switches region if needed, zooms, moves the cursor, snaps to the nearest
+    Pokémon Center icon, and flies. Unlike the fork, supports region switching.
+*)
 
 val fly_here : game_steps -> (unit, Engine_run.Failure.cause) result
 (** On the map, flies to the flypoint under the cursor ({!Fly_from_map.fly}): a
@@ -107,13 +92,7 @@ val fly_here : game_steps -> (unit, Engine_run.Failure.cause) result
 
 val fly_to_overlapping_flypoint :
   game_steps -> (unit, Engine_run.Failure.cause) result
-(** As the fork's fly to the flypoint the player stands on
-    (PokemonSV_WorldNavigation.cpp), which its AutoStory segments use to prove a
-    walk ended at a Pokémon Center: opens the map with Y (the cursor on the
-    player), clears its "Switching between Maps" page as {!fly} does, zooms out
-    once with ZL (320 ms, 800 ms after), then {!fly_here}. A menu with no "Fly
-    here" (no flypoint under the player) fails as [fly_failed], where the fork
-    fails with "Failed to reset to overlapping Pokecenter.". The fork's map
-    opening also waits for the overworld and fixes a rotating map, and a wild
-    battle that starts is played out and the fly tried again; here the event
-    before it ends in the overworld, and a battle fails the fly. *)
+(** Open the map, zoom out once, and fly to the flypoint under the player
+    (PokemonSV_WorldNavigation.cpp); fails with [fly_failed] if none is there.
+    Unlike the fork, expects the overworld at start and does not recover from
+    wild battles. *)
