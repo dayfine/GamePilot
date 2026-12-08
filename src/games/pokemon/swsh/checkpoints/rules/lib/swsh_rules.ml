@@ -55,7 +55,6 @@ module Action = struct
     | Open_menu
     | Toggle_bike
     | Turn_camera of { deg : int }
-    | Tilt_camera of { y : float; hold_ms : int }
     | Align_camera of { landmark : Camera_aim.landmark }
     | Herd_wooloo of herd
 
@@ -127,8 +126,6 @@ module Action = struct
     | Open_menu -> "open menu"
     | Toggle_bike -> "press + (Rotom Bike on or off)"
     | Turn_camera { deg } -> Printf.sprintf "turn camera %+d deg" deg
-    | Tilt_camera { y; hold_ms } ->
-        Printf.sprintf "tilt camera y %g for %d ms" y hold_ms
     | Align_camera { landmark } ->
         Printf.sprintf "aim camera at %s (x %d, within %d px)" landmark.template
           landmark.target_x landmark.tolerance_px

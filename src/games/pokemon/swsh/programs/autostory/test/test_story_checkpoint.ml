@@ -848,7 +848,7 @@ let () =
       with
       | Error reason -> assert (String.ends_with ~suffix:"-1..1." reason)
       | Ok _ -> failwith "camera x 2 must be refused"));
-  (* turn_camera takes deg for a turn, or y and hold_ms for a tilt. *)
+  (* turn_camera takes only deg; a tilt's y and hold_ms are refused. *)
   (match Swsh_plan_format.action_of_plan ~game:"swsh" "turn_camera" with
   | None -> failwith "missing turn_camera decoder"
   | Some decode -> (
@@ -858,7 +858,7 @@ let () =
       | Error reason -> failwith reason);
       (match decode ~where:"args." [ ("deg", `Int 0) ] with
       | Error reason ->
-          assert (String.ends_with ~suffix:"without y or hold_ms." reason)
+          assert (String.ends_with ~suffix:"deg must be nonzero." reason)
       | Ok _ -> failwith "a zero turn must be refused");
       (match decode ~where:"args." [ ("deg", `String "90") ] with
       | Error reason ->
@@ -870,12 +870,15 @@ let () =
       (match
          decode ~where:"args." [ ("y", `Float 0.7); ("hold_ms", `Int 200) ]
        with
-      | Ok (Swsh_rules.Action.Tilt_camera { y = 0.7; hold_ms = 200 }) -> ()
-      | Ok _ -> failwith "expected a camera tilt"
-      | Error reason -> failwith reason);
-      match decode ~where:"args." [ ("hold_ms", `Int 200) ] with
-      | Error reason -> assert (String.ends_with ~suffix:"to tilt." reason)
-      | Ok _ -> failwith "a turn with neither deg nor y must be refused"));
+      | Error reason ->
+          assert (String.ends_with ~suffix:"no longer tilts." reason)
+      | Ok _ -> failwith "a tilt must be refused");
+      match
+        decode ~where:"args." [ ("deg", `Int 30); ("hold_ms", `Int 200) ]
+      with
+      | Error reason ->
+          assert (String.ends_with ~suffix:"no longer tilts." reason)
+      | Ok _ -> failwith "deg with hold_ms must be refused"));
   (* mash_until_overworld: an optional timeout_ms, for long battle runs. *)
   (match
      Swsh_plan_format.action_of_plan ~game:"swsh" "mash_until_overworld"

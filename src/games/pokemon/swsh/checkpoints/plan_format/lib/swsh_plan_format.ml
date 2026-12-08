@@ -193,24 +193,16 @@ let toggle_bike ~where args =
   let+ () = known_fields_only ~where [] args in
   T.Action.Toggle_bike
 
-let tilt_y ~where args =
-  match F.find "y" args with
-  | Some (`Float y) when y <> 0. && Float.abs y <= 1. -> Ok y
-  | Some (`Int y) when abs y = 1 -> Ok (float_of_int y)
-  | _ -> F.error "%sgive deg to turn, or y in -1..1 (not 0) to tilt." where
-
+(* A camera turn is only ever a yaw: a free camera's legs walk relative to
+   it, and its pitch only changes the view. *)
 let turn_camera ~where args =
-  let* () = known_fields_only ~where [ "deg"; "y"; "hold_ms" ] args in
-  if F.has "deg" args then
-    let* deg = F.int ~where "deg" args in
-    if deg = 0 || F.has "y" args || F.has "hold_ms" args then
-      F.error "%sdeg must be nonzero, without y or hold_ms." where
-    else Ok (T.Action.Turn_camera { deg })
+  if F.has "y" args || F.has "hold_ms" args then
+    F.error "%sturn_camera takes only deg: the camera no longer tilts." where
   else
-    let* y = tilt_y ~where args in
-    let* hold_ms = F.int ~where "hold_ms" args in
-    if hold_ms <= 0 then F.error "%shold_ms must be positive." where
-    else Ok (T.Action.Tilt_camera { y; hold_ms })
+    let* () = known_fields_only ~where [ "deg" ] args in
+    let* deg = F.int ~where "deg" args in
+    if deg = 0 then F.error "%sdeg must be nonzero." where
+    else Ok (T.Action.Turn_camera { deg })
 
 let landmark_fields =
   [ "template"; "area"; "target_x"; "tolerance_px"; "max_score" ]
