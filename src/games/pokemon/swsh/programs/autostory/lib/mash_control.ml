@@ -92,21 +92,56 @@ let handle_battle_slot inp ~flee ~slot ~flee_tries ~picked_move =
   in
   (flee_tries, picked_move)
 
-(* After picking a move, suppress [nudge_stuck] for the first
-   [max_move_select_nudges] quiet probes so Turn 1 move-select does not drift
-   with [Down; A], then allow [nudge_stuck] to recover a faint-switch party
-   screen. *)
-let nudge_after_failed_probe inp ~btn ~nudges ~picked_move =
-  if picked_move && nudges < max_move_select_nudges then
-    Input.press inp Wire.A mash_release_ms
-  else nudge_stuck inp ~btn ~nudges
-
 type mash_state = {
   quiet : int;
   nudges : int;
   flee_tries : int;
   picked_move : bool;
+  dialog_reads : int;
+      (** Dialog or fade reads since the last A sent to the move list. *)
+  refusals : int;
+      (** A presses on a move in a row, each answered by a short dialog only. *)
 }
+
+(* A move out of PP: A on it brings up one short "no PP left" box and the
+   battle does not go on, so the next A lands on the same move. A real turn
+   shows more than [max_dialog_reads] reads of narration. After
+   [before_next_move] such refusals in a row, Down moves the list's cursor (which
+   starts on the move used last) to the next move before A; refused again, it
+   goes on down, round all four. *)
+type refusal_rule = { max_dialog_reads : int; before_next_move : int }
+
+let refusal_rule = { max_dialog_reads = 3; before_next_move = 2 }
+
+let refusals_after state =
+  if state.dialog_reads = 0 then state.refusals
+  else if state.dialog_reads <= refusal_rule.max_dialog_reads then
+    state.refusals + 1
+  else 0
+
+let press_move steps inp state =
+  let refusals = refusals_after state in
+  if refusals >= refusal_rule.before_next_move then (
+    steps.log
+      "SwSh battle: A on the move did nothing (no PP left?): Down to the next \
+       move.";
+    Input.press inp Wire.Down mash_release_ms;
+    Input.press inp Wire.A mash_release_ms;
+    { state with refusals = 0; dialog_reads = 0 })
+  else (
+    Input.press inp Wire.A mash_release_ms;
+    { state with refusals; dialog_reads = 0 })
+
+(* After picking a move, suppress [nudge_stuck] for the first
+   [max_move_select_nudges] quiet probes so Turn 1 move-select does not drift
+   with [Down; A] (but see [press_move] for a move out of PP), then allow
+   [nudge_stuck] to recover a faint-switch party screen. *)
+let nudge_after_failed_probe steps inp ~btn state =
+  if state.picked_move && state.nudges < max_move_select_nudges then
+    press_move steps inp state
+  else (
+    nudge_stuck inp ~btn ~nudges:state.nudges;
+    state)
 
 type step_outcome =
   | Done of (unit, Failure.cause) result
@@ -140,26 +175,37 @@ let probe_overworld steps inp ~stop_at_battle ~btn state =
   let screen = probe_screen steps inp ~stop_at_battle in
   if screen.main_menu then Done (finish_at_overworld steps ~stop_at_battle)
   else if stop_at_battle && Option.is_some screen.battle_slot then Done (Ok ())
-  else (
+  else
     (* Not free control yet (move-select, faint-switch party screen, or cutscene). *)
-    nudge_after_failed_probe inp ~btn ~nudges:state.nudges
-      ~picked_move:state.picked_move;
-    Continue { state with quiet = 0; nudges = state.nudges + 1 })
+    let state = nudge_after_failed_probe steps inp ~btn state in
+    Continue { state with quiet = 0; nudges = state.nudges + 1 }
+
+let on_battle_menu inp ~flee ~slot state =
+  let flee_tries, picked_move =
+    handle_battle_slot inp ~flee ~slot ~flee_tries:state.flee_tries
+      ~picked_move:state.picked_move
+  in
+  (* Picking the first move is an A on a move: count from there. *)
+  let dialog_reads =
+    if picked_move && not state.picked_move then 0 else state.dialog_reads
+  in
+  { state with quiet = 0; nudges = 0; flee_tries; picked_move; dialog_reads }
 
 let step_screen steps inp ~flee ~stop_at_battle ~btn state (s : screen) =
   match s.battle_slot with
   | Some _ when stop_at_battle -> Done (Ok ())
-  | Some slot ->
-      let flee_tries, picked_move =
-        handle_battle_slot inp ~flee ~slot ~flee_tries:state.flee_tries
-          ~picked_move:state.picked_move
-      in
-      Continue { quiet = 0; nudges = 0; flee_tries; picked_move }
+  | Some slot -> Continue (on_battle_menu inp ~flee ~slot state)
   | None when s.dialog <> No_dialog || s.fade <> None ->
       (* Reset [nudges] on dialog or fade so cutscene ticks do not accumulate
          and open Pokémon Summary right as battle or free control begins. *)
       Input.press inp btn mash_release_ms;
-      Continue { state with quiet = 0; nudges = 0 }
+      Continue
+        {
+          state with
+          quiet = 0;
+          nudges = 0;
+          dialog_reads = state.dialog_reads + 1;
+        }
   | None when state.quiet >= quiet_before_x ->
       probe_overworld steps inp ~stop_at_battle ~btn state
   | None ->
@@ -182,7 +228,15 @@ let mash ~flee ~stop_at_battle steps ~b_after_a ~timeout_ms =
       | Done result -> result
       | Continue next -> loop next
   in
-  loop { quiet = 0; nudges = 0; flee_tries = 0; picked_move = false }
+  loop
+    {
+      quiet = 0;
+      nudges = 0;
+      flee_tries = 0;
+      picked_move = false;
+      dialog_reads = 0;
+      refusals = 0;
+    }
 
 let mash_until_overworld ?(flee = false) steps ~b_after_a ~timeout_ms =
   mash ~flee ~stop_at_battle:false steps ~b_after_a ~timeout_ms

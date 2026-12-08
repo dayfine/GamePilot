@@ -396,6 +396,131 @@ let test_await_scene_fails_without_text _ =
   assert_failure_code "scene_no_text" result;
   assert_that (pressed ()) (equal_to ~printer:button_list_printer [])
 
+(* A battle against a lead whose moves may be out of PP. [read_screen] shows
+   the battle menu on Fight, the move list (no reader: a quiet screen), the
+   game's "no PP left" box, a turn's narration or, once the foe is down, the
+   overworld. A opens the list on the move used last, picks the move under the
+   cursor (refused when it has no PP) or closes the box, back to the list or,
+   when [refusal_to_menu], to the battle menu; Down moves the cursor. *)
+type battle_phase = Menu | Moves | No_pp | Narration of int | Won | X_menu
+
+let move_count = 4
+let narration_reads = 6
+
+type battle = {
+  mutable phase : battle_phase;
+  mutable cursor : int;
+  mutable last_used : int;
+  mutable turns_left : int;
+  mutable tried : int list;
+  has_pp : bool array;
+  refusal_to_menu : bool;
+}
+
+let battle_read b () =
+  match b.phase with
+  | Menu -> battle_screen 0
+  | Moves | Won -> quiet_screen
+  | No_pp -> dialog_screen
+  | X_menu -> main_menu_screen
+  | Narration n ->
+      b.phase <-
+        (if n > 1 then Narration (n - 1)
+         else if b.turns_left > 0 then Menu
+         else Won);
+      { quiet_screen with dialog = Dialog.Black_dialog }
+
+let pick_move b =
+  b.tried <- b.cursor :: b.tried;
+  if b.has_pp.(b.cursor) then (
+    b.last_used <- b.cursor;
+    b.turns_left <- b.turns_left - 1;
+    b.phase <- Narration narration_reads)
+  else b.phase <- No_pp
+
+let battle_press b = function
+  | Wire.A -> (
+      match b.phase with
+      | Menu ->
+          b.cursor <- b.last_used;
+          b.phase <- Moves
+      | Moves -> pick_move b
+      | No_pp -> b.phase <- (if b.refusal_to_menu then Menu else Moves)
+      | _ -> ())
+  | Wire.Down when b.phase = Moves -> b.cursor <- (b.cursor + 1) mod move_count
+  | Wire.X when b.phase = Won -> b.phase <- X_menu
+  | _ -> ()
+
+let battle_steps ?(refusal_to_menu = false) ?(turns = 1) ~last_used has_pp =
+  let b =
+    {
+      phase = Menu;
+      cursor = last_used;
+      last_used;
+      turns_left = turns;
+      tried = [];
+      has_pp;
+      refusal_to_menu;
+    }
+  in
+  let steps, pressed, closed = fake_game_steps [] in
+  let submit cmds =
+    steps.submit cmds;
+    List.iter
+      (function
+        | Wire.Press { buttons; _ } -> List.iter (battle_press b) buttons
+        | Wire.Wait _ -> ())
+      cmds
+  in
+  ( { steps with read_screen = battle_read b; submit },
+    (fun () -> List.rev b.tried),
+    pressed,
+    closed )
+
+let int_list_printer l = String.concat ", " (List.map string_of_int l)
+
+let assert_battle_won ~tried ~expected (result, closed) =
+  assert_that result is_ok_unit;
+  assert_that (closed ()) (equal_to ~printer:string_of_int 1);
+  assert_that (tried ()) (equal_to ~printer:int_list_printer expected)
+
+(* The first pick (two down from the move used last) and the one after it are
+   out of PP, and the list stays up after each refusal: the mash steps down
+   past both, wrapping round, to the first move. *)
+let test_no_pp_move_list_stays _ =
+  let steps, tried, _pressed, closed =
+    battle_steps ~last_used:0 [| true; true; false; false |]
+  in
+  let result =
+    Mash.mash_until_overworld steps ~b_after_a:false ~timeout_ms:long_timeout_ms
+  in
+  assert_battle_won ~tried ~expected:[ 2; 2; 3; 3; 0 ] (result, closed)
+
+(* The refusal goes back to the battle menu and Fight opens the list on the
+   move used last, itself out of PP: one Down reaches a move with PP. *)
+let test_no_pp_back_to_battle_menu _ =
+  let steps, tried, _pressed, closed =
+    battle_steps ~refusal_to_menu:true ~last_used:0
+      [| false; true; false; true |]
+  in
+  let result =
+    Mash.mash_until_overworld steps ~b_after_a:false ~timeout_ms:long_timeout_ms
+  in
+  assert_battle_won ~tried ~expected:[ 2; 0; 1 ] (result, closed)
+
+(* Turns with full narration are not refusals: the move picked first is kept. *)
+let test_moves_with_pp_keep_cursor _ =
+  let steps, tried, pressed, closed =
+    battle_steps ~turns:3 ~last_used:0 [| true; true; true; true |]
+  in
+  let result =
+    Mash.mash_until_overworld steps ~b_after_a:false ~timeout_ms:long_timeout_ms
+  in
+  assert_battle_won ~tried ~expected:[ 2; 2; 2 ] (result, closed);
+  assert_that
+    (List.length (List.filter (( = ) Wire.Down) (pressed ())))
+    (equal_to ~printer:string_of_int ~msg:"only the first pick's two Downs" 2)
+
 (* Gym_switch's steps over [fake_game_steps]: [tilt] stands in for the stick and
    records each (heading, ms) tilt instead of moving the player. *)
 let switch_steps mash =
@@ -479,6 +604,9 @@ let () =
            >:: test_faint_switch_recovery_after_picked_move;
            "flee wild battle" >:: test_flee_wild_battle;
            "flee trainer fallback" >:: test_flee_trainer_fallback;
+           "no-PP move, list stays" >:: test_no_pp_move_list_stays;
+           "no-PP move, back to battle menu" >:: test_no_pp_back_to_battle_menu;
+           "moves with PP keep the cursor" >:: test_moves_with_pp_keep_cursor;
            "talk until battle stops at battle"
            >:: test_talk_until_battle_stops_at_battle;
            "await_scene presses nothing before text"
