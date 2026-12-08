@@ -25,9 +25,40 @@ let line name text expectation =
     expectation;
   }
 
+(* Two games' readers in one table, each under its game's prefix. *)
+let readers =
+  let reader name : Ctl_script.reader =
+    { name; doc = name; read = (fun ~picture:_ -> []) }
+  in
+  Ctl_script.game_readers ~game:"frlg" [ reader "battle"; reader "dialog" ]
+  @ Ctl_script.game_readers ~game:"swsh"
+      [ reader "battle_menu"; reader "dialog" ]
+
+let find name expectation =
+  {
+    Table_test.name = "find_reader " ^ name;
+    input =
+      (fun () ->
+        match Ctl_script.find_reader readers name with
+        | Ok r -> r.name
+        | Error e -> "error: " ^ e);
+    expectation;
+  }
+
 let () =
   Table_test.run "ctl_script"
     [
+      find "swsh_battle_menu" "swsh_battle_menu";
+      find "frlg_battle" "frlg_battle";
+      find "battle"
+        "error: unknown reader battle; each reader names its game: frlg_battle";
+      find "dialog"
+        "error: unknown reader dialog; each reader names its game: \
+         frlg_dialog, swsh_dialog";
+      find "battle_menu"
+        "error: unknown reader battle_menu; each reader names its game: \
+         swsh_battle_menu";
+      find "nothing" "error: unknown reader nothing";
       line "labB press: button, hold, wait" "press A 100 800"
         "press A hold 100 wait 800 x1";
       line "labB dpad: direction, hold, wait" "dpad DOWN 160 800"

@@ -141,10 +141,10 @@ The daemon in one terminal, `gamepilot ctl` in another:
 
     daemon/build/gamepilot_daemon --backend switch --serial PORT --capture INDEX --log wire.jsonl
     gamepilot ctl --owner bring-up press START --hold 100 --wait 500
-    gamepilot ctl read start_menu
+    gamepilot ctl read frlg_start_menu
     gamepilot ctl --owner bring-up press B --hold 100 --wait 500
 
-Expect `start_menu` to report the open menu and its rows. Stop the daemon with Ctrl-C.
+Expect `frlg_start_menu` to report the open menu and its rows. Stop the daemon with Ctrl-C.
 
 ## 7. Pre-flight
 
@@ -250,7 +250,7 @@ person holds it.
 
     gamepilot ctl --port 47920 status                 # health and who holds the lease
     gamepilot ctl --port 47920 shot now.png           # the current frame
-    gamepilot ctl --port 47920 read start_menu        # open, cursor row, the rows' names
+    gamepilot ctl --port 47920 read frlg_start_menu   # open, cursor row, the rows' names
     gamepilot ctl --port 47920 --owner me press A --hold 100 --wait 500
     gamepilot ctl --port 47920 dpad DOWN 2
     gamepilot ctl --port 47920 --owner me stick 0 1 --hold 3000   # walk forward 3 s (left stick)
@@ -261,9 +261,14 @@ person holds it.
 `read READER`, `# comment`). It holds the lease for the whole file, prints `ok N LINE` per line and
 stops at the first error. Every press is in the daemon's wire log with its owner.
 
-The readers (`gamepilot` with no arguments lists them): `start_menu`, `dialog`, `party_menu`,
-`summary` (species on the info page, moves on the moves page), `battle`, `yes_no`, `load_menu`,
-`bag`. `sh run/test_ctl.sh` checks all of it against the fake board and a replayed capture.
+The readers (`gamepilot` with no arguments lists them) are named after their game, since ctl does
+not know which game the console runs: FireRed's `frlg_start_menu`, `frlg_dialog`,
+`frlg_party_menu`, `frlg_summary` (species on the info page, moves on the moves page),
+`frlg_battle`, `frlg_yes_no`, `frlg_load_menu`, `frlg_bag`, `frlg_trainer_card`; Sword and
+Shield's `swsh_battle_menu` (shown, selected pill), `swsh_main_menu` (the X menu),
+`swsh_overworld` (the Y-Comm icon: free control), `swsh_area_banner` (the area's name) and
+`swsh_dialog`. A name without its game (`read battle`) is an error naming the readers it could
+mean. `sh run/test_ctl.sh` checks all of it against the fake board and a replayed capture.
 
 ### Recording
 

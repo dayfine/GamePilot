@@ -43,13 +43,17 @@ let on probes f =
           | _ -> None);
     }
 
+let whole_frame : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
+
 let reader name =
   match List.find_opt (fun (r : C.reader) -> r.name = name) C.all with
   | Some r -> r
   | None -> failwith ("no reader " ^ name)
 
 (* Reader [name]'s fields on fixture [image]. *)
-let fields name image = on (frame image) (reader name).read
+let fields name image =
+  on (frame image) (fun () -> (reader name).read ~picture:whole_frame)
+
 let names = List.map (fun (r : C.reader) -> r.name) C.all
 let text = equal_to ~printer:Fun.id
 let arrow = "AdvanceWhiteDialogDetector/English-Bulba_True__dialog-arrow.png"
