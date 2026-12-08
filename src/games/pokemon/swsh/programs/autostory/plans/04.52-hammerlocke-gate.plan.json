@@ -4,7 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts at the rock in front of den 2, where 04.51 saves. Not yet passing. The badge check starts by itself, with a black fade, when the bike rides in on the League staff from the left of the gate stairs; A below the stone front of the stairs does nothing. The camera follows the bike, so only 0 deg legs ride straight: the route is standing turns and straight rides. A wild battle in the second ride (a wandering Hawlucha often charges there) turns the bike, so the last aim is a camera alignment on the gate's dragon-head lantern instead of a fixed turn. The lantern template has not matched yet: it is small and hazy in the rain, and the turn before it pushes it toward the right edge when no battle came.",
+    "notes": "Starts at the rock in front of den 2, where 04.51 saves. Testing, not yet passing. The badge check starts by itself, with a black fade, when the bike rides in on the League staff, who stands just left of the gate's dragon stairs. The camera follows the bike, so only 0 deg legs ride straight: the route is standing turns and straight rides. A wild Pok\u00e9mon (often a Hawlucha) charges as the ride to the tree ends; its battle starts after that leg is done and used to eat the next standing turn (issue #1107), so clear_tree_battle waits for it and clears it first. Even so, the heading after that battle is about 12 deg left of the no-battle heading (testing-39 vs testing-41), so the fixed turns below, measured in the battle case (testing-38), miss in the other. The planned fix is a closed-loop aim on the dragon's eye from the stop short of the gate, once align_camera can match by normalised correlation: plain colour MSE cannot tell the eye from rain haze (all frames 0.0005-0.004).",
     "retries": 2
   },
   "checkpoint": {
@@ -47,6 +47,20 @@
         "time_limit_s": 900
       },
       {
+        "id": "clear_tree_battle",
+        "kind": "walk_clearing_battles",
+        "why": "A wild Pok\u00e9mon (often a Hawlucha) charges as the ride to the tree ends, and its battle starts only after that ride is done. Wait for it and clear it here, so the standing turn after this is not lost in the battle's intro.",
+        "args": {
+          "legs": [
+            [0, 200]
+          ],
+          "end": "done",
+          "style": "free_camera",
+          "wait_before_ms": 2500
+        },
+        "time_limit_s": 900
+      },
+      {
         "id": "face_dirt",
         "kind": "turn_camera",
         "why": "Standing turn left toward the dirt patch, which keeps the ride out of the tall grass on its left.",
@@ -68,36 +82,41 @@
         "time_limit_s": 900
       },
       {
-        "id": "face_gate_corner",
+        "id": "face_gate_front",
         "kind": "turn_camera",
-        "why": "Standing turn left so the gate's lantern is in view whether or not a wild battle turned the bike in the ride before.",
+        "why": "Standing turn left toward the gate's dragon stairs.",
         "args": {
-          "deg": -15
+          "deg": -11
         }
       },
       {
-        "id": "face_staff",
-        "kind": "align_camera",
-        "why": "Tap the camera until the gate's dragon-head lantern, on Hammerlocke's south-west corner, sits just right of centre, so the ride comes in on the League staff from the left of the stairs. A wild battle in the ride before turns the bike, so an open-loop turn cannot aim it.",
+        "id": "to_gate_front",
+        "kind": "walk_clearing_battles",
+        "why": "Straight on up the short grass, stopping short of the wall right of the stairs.",
         "args": {
-          "template": "hammerlocke-gate-eye.png",
-          "area": {
-            "x": 200,
-            "y": 40,
-            "w": 1700,
-            "h": 360
-          },
-          "target_x": 970,
-          "tolerance_px": 30
+          "legs": [
+            [0, 6000]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        },
+        "time_limit_s": 900
+      },
+      {
+        "id": "face_staff",
+        "kind": "turn_camera",
+        "why": "Standing turn left toward the League staff, who stands just left of the dragon stairs' foot (measured in the battle case, testing-38).",
+        "args": {
+          "deg": -14
         }
       },
       {
         "id": "to_staff",
         "kind": "walk_clearing_battles",
-        "why": "Straight on into the League staff, coming from the left of the stairs, whose badge check starts with a black fade.",
+        "why": "Straight on into the League staff, whose badge check starts with a black fade.",
         "args": {
           "legs": [
-            [0, 12000]
+            [0, 6000]
           ],
           "end": "fade_black",
           "style": "free_camera"
