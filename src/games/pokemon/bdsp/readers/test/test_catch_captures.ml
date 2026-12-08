@@ -24,18 +24,14 @@ let shown probes =
 
 let image name = List.assoc ("./" ^ name ^ ".png") fixtures
 
-(* "./<shift>/<image>" to "./<image>". *)
-let unshifted image =
-  match String.split_on_char '/' image with
-  | [ "."; _; file ] -> "./" ^ file
-  | _ -> failwith ("no shift in " ^ image)
-
 let case name input expected =
   name >:: fun _ ->
   assert_that (shown (image input)) (equal_to ~printer:string_of_bool expected)
 
 let shifted_case (image, probes) =
-  let expected = shown (List.assoc (unshifted image) fixtures) in
+  let expected =
+    shown (List.assoc (Image_probe_fixtures.unshifted image) fixtures)
+  in
   "shifted: " ^ image >:: fun _ ->
   assert_that (shown probes) (equal_to ~printer:string_of_bool expected)
 

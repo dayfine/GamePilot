@@ -35,13 +35,6 @@ let show_reading (shown, outs) =
           outs))
 
 let image name = List.assoc ("./" ^ name ^ ".png") fixtures
-
-(* "./<shift>/<image>" to "./<image>". *)
-let unshifted image =
-  match String.split_on_char '/' image with
-  | [ "."; _; file ] -> "./" ^ file
-  | _ -> failwith ("no shift in " ^ image)
-
 let not_shown = (false, [ None; None; None; None ])
 let out_first = (true, [ Some true; Some false; Some false; Some false ])
 let all_pp = (true, [ Some false; Some false; Some false; Some false ])
@@ -53,10 +46,11 @@ let case name input expected =
 let fading_in = "./list-fading-in.png"
 
 let shifted_case (image, probes) =
-  let expected = reading (List.assoc (unshifted image) fixtures) in
+  let orig = Image_probe_fixtures.unshifted image in
+  let expected = reading (List.assoc orig fixtures) in
   "shifted: " ^ image >:: fun _ ->
   let actual = reading probes in
-  if unshifted image = fading_in && fst actual then
+  if orig = fading_in && fst actual then
     assert_that actual (equal_to ~printer:show_reading all_pp)
   else assert_that actual (equal_to ~printer:show_reading expected)
 

@@ -44,16 +44,12 @@ let case input name expected =
   Printf.sprintf "%s: %s" input name >:: fun _ ->
   assert_that (read (image input) name) (equal_to ~printer:show expected)
 
-(* "./<shift>/<image>" to "./<image>". *)
-let unshifted image =
-  match String.split_on_char '/' image with
-  | [ "."; _; file ] -> "./" ^ file
-  | _ -> failwith ("no shift in " ^ image)
-
 let shifted_cases (image, probes) =
   List.map
     (fun name ->
-      let expected = read (List.assoc (unshifted image) fixtures) name in
+      let expected =
+        read (List.assoc (Image_probe_fixtures.unshifted image) fixtures) name
+      in
       Printf.sprintf "shifted: %s: %s" image name >:: fun _ ->
       assert_that (read probes name) (equal_to ~printer:show expected))
     [ full_restore; max_potion ]

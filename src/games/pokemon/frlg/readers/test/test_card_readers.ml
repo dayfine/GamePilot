@@ -60,23 +60,11 @@ let cases backend images =
       })
     images
 
-(* The frame a shifted one comes from: its name less the "<shift>/". *)
-let unshifted image =
-  match String.index_opt image '/' with
-  | Some i -> String.sub image (i + 1) (String.length image - i - 1)
-  | None -> failwith ("no shift in " ^ image)
-
 let shifted_cases backend images shifted =
-  List.map
-    (fun (image, probes) ->
-      let original = List.assoc (unshifted image) images in
-      {
-        Table_test.name = Printf.sprintf "%s shifted card: %s" backend image;
-        input =
-          (fun () -> verdict (Trainer_card_front.read (measurements probes)));
-        expectation = verdict (Trainer_card_front.read (measurements original));
-      })
-    shifted
+  Image_probe_fixtures.shifted_cases
+    ~prefix:(Printf.sprintf "%s shifted card: " backend)
+    ~fixtures:images ~shifted (fun probes ->
+      verdict (Trainer_card_front.read (measurements probes)))
 
 let backend_cases backend =
   let fixture kind =
