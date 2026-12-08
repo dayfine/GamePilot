@@ -8,7 +8,7 @@ local test build and are not merged yet; the PRs for them are listed under "Next
 
 | Game | Language | Saved at | Badges |
 |---|---|---|---|
-| Scarlet | zh-Hant | the start of 05.10-ride-to-orthworm once its 05.08 and 05.09 reruns save (until then, outside Levincia Gym after Iono) | Brassius (grass), Iono (electric) |
+| Scarlet | zh-Hant | outside Levincia Gym after Iono (its 05.08 and 05.09 passes did not save) | Brassius (grass), Iono (electric) |
 | Violet | en | the start of 05.10-ride-to-orthworm (the end of 05.09) | Iono, Brassius |
 
 Neither game has reached Orthworm. Autosave is off on Violet; Scarlet's Options are not
@@ -28,8 +28,8 @@ before Iono, Violet did Iono first.
 | back to Artazon Gym | the old 05.06/05.07 plans | probe plans 99.95/99.96 |
 | 04.03-04.05 Sunflora 1-10, Brassius | saved | saved (04.03 and 04.04 in parts) |
 | 99.97 Artazon to Levincia | saved | saved |
-| 05.08 fly to Levincia (North) Pokecenter | passed twice, not saved; rerun with a save | a probe fly from Levincia (South) Pokecenter, where 99.97 ends |
-| 05.09 ride north of Levincia | passed once, not saved; rerun with a save | saved |
+| 05.08 fly to Levincia (North) Pokecenter | passed twice, not saved | a probe fly from Levincia (South) Pokecenter, where 99.97 ends |
+| 05.09 ride north of Levincia | passed once, not saved | saved |
 
 Violet reached some spots through probe plans rather than numbered checkpoints, so a replay
 from a new game would not follow the same files. Before 04.01 the records cannot tell the two
