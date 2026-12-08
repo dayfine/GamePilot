@@ -112,21 +112,14 @@ module Action : sig
         heal_max_uses : int;
         terastallize : bool;
         confirm_intro : bool;
+        end_on_dialog : bool;
         double : bool;
         moves : int list;
       }
-        (** A plan's [trainer_battle]: play a trainer battle through
-            {!Pokemon_battle.Scripted_battle}, rotating past refused moves
-            (Disable / 0 PP) and sending in party backups on faint. When
-            [heal_max_uses > 0], heals reactively from Medicine row 0 when
-            active HP is low. When [terastallize] is [true], presses [R] before
-            the first move confirmation to Terastallize the active Pokémon.
-            [confirm_intro] advances the pre-battle dialogue with A. [double] is
-            a double battle: each move is confirmed on the target screen.
-            [moves] (a plan's ["moves"], default {!default_move_slots}) are the
-            move slots (0 to 3) tried in order, the next once the game refuses
-            one; a slot left out is never used, so a plan keeps a resisted move
-            out of a fight. *)
+        (** A plan's [trainer_battle]: a trainer battle through
+            {!Pokemon_battle.Scripted_battle}, its fields as
+            {!Sv_actions.Trainer_battle.run}'s arguments; [moves] (default
+            {!default_move_slots}) are the move slots tried in order. *)
     | Titan_battle of {
         phases : int;
         ends : titan_end;

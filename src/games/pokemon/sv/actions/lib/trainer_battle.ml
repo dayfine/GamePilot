@@ -33,14 +33,22 @@ let finish ~log = function
         (Printf.sprintf "SV trainer battle: %s"
            (SB.describe (SB.Failed { why; summary })))
 
+(* Heals reactively from Medicine row 0 when [heal_max_uses] > 0; confirms an
+   intro line only while no battle screen shows ({!Battle_intro}); with
+   [end_on_dialog] ends at the talk after the battle, as the fork's
+   [BattleStopCondition::STOP_DIALOG], where no overworld follows (Levincia's
+   Hide-and-Seek hides the minimap); tries [moves] in order, the next once the
+   game refuses one. *)
 let run ?(heal_max_uses = 0) ?(terastallize = false) ?(confirm_intro = false)
-    ?(double = false) ?(moves = Sv_rules.Action.default_move_slots) ~picture
-    ~log () =
+    ?(end_on_dialog = false) ?(double = false)
+    ?(moves = Sv_rules.Action.default_move_slots) ~picture ~log () =
   let with_hp = heal_max_uses > 0 in
   let script = script_for ~heal_max_uses ~moves in
   Effects.with_probes
-    (Battle_steps.probes ~with_hp ~confirm_intro ~double ~picture ()) (fun () ->
+    (Battle_steps.probes ~with_hp ~confirm_intro ~end_on_dialog ~double ~picture
+       ()) (fun () ->
       let steps =
-        Battle_steps.make ~terastallize ~confirm_intro ~double ~picture ~log ()
+        Battle_steps.make ~terastallize ~confirm_intro ~end_on_dialog ~double
+          ~picture ~log ()
       in
       finish ~log (SB.run ~log steps script))

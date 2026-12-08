@@ -110,6 +110,51 @@ let after_other_event ~travel (event : Sv_engine.Plan.event) =
   | Game (Walk _) -> ()
   | _ -> travel := Travel_change.after_other_event !travel
 
+let trainer_battle ~(backend : Wire.backend) ~log ~heal_max_uses ~terastallize
+    ~confirm_intro ~end_on_dialog ~double ~moves =
+  Result.map_error
+    (Engine_run.Failure.cause ~repeats:false "trainer_battle")
+    (Sv_actions.Trainer_battle.run ~heal_max_uses ~terastallize ~confirm_intro
+       ~end_on_dialog ~double ~moves ~picture:backend.viewport ~log ())
+
+(* The game's own actions past walking and talking: battles, the Olive roll,
+   Star barrages, flights and move reminders. *)
+let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
+    ~name : Sv_rules.Action.t -> _ = function
+  | Trainer_battle
+      {
+        heal_max_uses;
+        terastallize;
+        confirm_intro;
+        end_on_dialog;
+        double;
+        moves;
+      } ->
+      trainer_battle ~backend ~log ~heal_max_uses ~terastallize ~confirm_intro
+        ~end_on_dialog ~double ~moves
+  | Titan_battle { phases; ends; double_phases; moves; _ } ->
+      titan_battle ~backend ~log ~phases ~ends ~double_phases ~moves
+  | Olive_roll ->
+      walk_and_talk
+        (Live_walk_and_talk.olive_roll ~picture:backend.viewport ~name)
+  | Star_barrage { steps; lets_go_wait_ms; end_wait_ms } ->
+      walk_and_talk (star_barrage ~name ~steps ~lets_go_wait_ms ~end_wait_ms)
+  | Fly { zoom; route; _ } ->
+      tracked_fly ~backend ~walk_and_talk ~travel ~name (fun steps ->
+          Overworld_menu.fly steps ~zoom ~route)
+  | Fly_to_overlapping_flypoint ->
+      tracked_fly ~backend ~walk_and_talk ~travel ~name
+        Overworld_menu.fly_to_overlapping_flypoint
+  | Remember_moves { member; moves } ->
+      remember_moves ~backend ~log ~member ~moves
+  | Mash_until_white_triangle { button; limit_ms } ->
+      mash_until_white_triangle ~backend ~button ~limit_ms
+  | Opening_movie | Walk _ | Press_button _ | Mash_button _
+  | Mash_until_overworld _ | Open_menu | Ensure_overworld | Dismount ->
+      Error
+        (Engine_run.Failure.cause ~repeats:false "dispatch"
+           "a walk or talk action reached the battle and travel dispatch")
+
 (* The game's own actions; a {!Walk_and_talk} step's lines start with the
    event's id. *)
 let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
@@ -136,29 +181,8 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
       let result = walk_and_talk (Walk_and_talk.dismount ~name) in
       if Result.is_ok result then travel := Travel_change.Known On_foot;
       result
-  | Trainer_battle { heal_max_uses; terastallize; confirm_intro; double; moves }
-    ->
-      Result.map_error
-        (Engine_run.Failure.cause ~repeats:false "trainer_battle")
-        (Sv_actions.Trainer_battle.run ~heal_max_uses ~terastallize
-           ~confirm_intro ~double ~moves ~picture:backend.viewport ~log ())
-  | Titan_battle { phases; ends; double_phases; moves; _ } ->
-      titan_battle ~backend ~log ~phases ~ends ~double_phases ~moves
-  | Olive_roll ->
-      walk_and_talk
-        (Live_walk_and_talk.olive_roll ~picture:backend.viewport ~name)
-  | Star_barrage { steps; lets_go_wait_ms; end_wait_ms } ->
-      walk_and_talk (star_barrage ~name ~steps ~lets_go_wait_ms ~end_wait_ms)
-  | Fly { zoom; route; _ } ->
-      tracked_fly ~backend ~walk_and_talk ~travel ~name (fun steps ->
-          Overworld_menu.fly steps ~zoom ~route)
-  | Fly_to_overlapping_flypoint ->
-      tracked_fly ~backend ~walk_and_talk ~travel ~name
-        Overworld_menu.fly_to_overlapping_flypoint
-  | Remember_moves { member; moves } ->
-      remember_moves ~backend ~log ~member ~moves
-  | Mash_until_white_triangle { button; limit_ms } ->
-      mash_until_white_triangle ~backend ~button ~limit_ms
+  | other ->
+      run_battle_or_travel ~log ~backend ~walk_and_talk ~travel ~name other
 
 let run_builtin ~save ~walk_and_talk ~travel (event : Sv_engine.Plan.event) =
   after_other_event ~travel event;

@@ -12,20 +12,14 @@ val run :
   ?heal_max_uses:int ->
   ?terastallize:bool ->
   ?confirm_intro:bool ->
+  ?end_on_dialog:bool ->
   ?double:bool ->
   ?moves:int list ->
   picture:Wire.box ->
   log:(string -> unit) ->
   unit ->
   (unit, string) result
-(** Subscribes {!Battle_steps.probes} and plays the trainer battle to completion
-    using {!script} with [moves]. When [heal_max_uses] (default [0]) is
-    positive, also subscribes {!Sv_readers.Battle_hp} and heals reactively from
-    Medicine row 0 onto party slot 0 up to [heal_max_uses] times. When
-    [terastallize] (default [false]) is [true], presses [R] before [A] on the
-    first move confirmation to Terastallize the active Pokémon. [confirm_intro]
-    presses [A] only on an intro line (a dialog box or the boxless intro arrow)
-    while no battle screen shows, until a battle menu is seen ({!Battle_intro}).
-    [double] (default [false]) plays a double battle: A again on the target
-    screen after each move. [moves] (default
-    {!Sv_rules.Action.default_move_slots}) are the move slots tried in order. *)
+(** Plays the trainer battle to completion with {!script} over [moves], healing
+    ([heal_max_uses]), Terastallizing, confirming the intro, ending at the talk
+    after it ([end_on_dialog]) or playing a double as asked; each option's how
+    is at its definition. *)
