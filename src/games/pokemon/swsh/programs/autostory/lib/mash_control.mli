@@ -27,9 +27,11 @@ val mash_until_overworld :
   b_after_a:bool ->
   timeout_ms:int ->
   (unit, Engine_run.Failure.cause) result
-(** Mashes A (B when [b_after_a]) until X opens the main menu, then closes it.
-    [flee] tries Run (slot 3) twice before Fight (slot 0) for trainer battles. A
-    move the game refuses (out of PP) is skipped with Down. *)
+(** Mashes A (and B when [b_after_a]) until pressing X opens the main menu, then
+    closes the menu with B. When [flee] is true, navigates to Run (slot 3) on
+    the battle menu up to twice before falling back to Fight (slot 0) for
+    un-fleeable trainer battles. A move the game refuses (out of PP) is skipped
+    with Down. *)
 
 val mash_until_battle :
   game_steps ->
