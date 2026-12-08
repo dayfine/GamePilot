@@ -10,18 +10,6 @@ let error_detail (landmark : Camera_aim.landmark) = function
   | Not_png -> landmark.template ^ " is not a PNG"
   | Aim e -> Camera_aim.error_detail landmark e
 
-(* A PNG starts with its 8-byte signature, then the IHDR chunk: length, type,
-   and the width as a big-endian 32-bit number at byte 16. *)
-let png_signature = "\x89PNG\r\n\x1a\n"
-let png_width_at = 16
-
-let png_width png =
-  if
-    String.length png >= png_width_at + 4
-    && String.starts_with ~prefix:png_signature png
-  then Some (Int32.to_int (String.get_int32_be png png_width_at))
-  else None
-
 (* The camera keeps swinging a moment after the stick is let go. *)
 let camera_settle_ms = 300
 
@@ -81,7 +69,8 @@ let probe (landmark : Camera_aim.landmark) ~box ~template scale =
 
 let align ~picture ~log ~template_png rate (landmark : Camera_aim.landmark) =
   match
-    (Native_box.probe_box ~picture (area landmark), png_width template_png)
+    ( Native_box.probe_box ~picture (area landmark),
+      Png_encoding.width template_png )
   with
   | None, _ -> Error Off_picture
   | _, None -> Error Not_png

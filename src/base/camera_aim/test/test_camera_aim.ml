@@ -3,6 +3,7 @@
    SwSh. *)
 
 open OUnit2
+open Matchers
 
 let rate : Camera_aim.tap_rate =
   {
@@ -126,24 +127,38 @@ let staff ~scale ~score left_px : Camera_aim.sighting =
     score;
   }
 
+type sighting = Camera_aim.sighting = {
+  scale : float;
+  left_px : int;
+  width_px : int;
+  score : float;
+}
+[@@deriving show]
+
+let aim_x_is want = equal_to ~printer:string_of_int want
+
 let test_aim_x_keeps_the_centre _ =
   (* 85 px wide at 0.85: centre 942.5, so a 100 px template would start at
      892.5, rounded away from the left edge's 900. *)
-  assert_equal ~printer:string_of_int 892
-    (Camera_aim.aim_x (staff ~scale:0.85 ~score:0.9 900));
-  assert_equal ~printer:string_of_int 908
-    (Camera_aim.aim_x (staff ~scale:1.15 ~score:0.9 900));
-  assert_equal ~printer:string_of_int 900
-    (Camera_aim.aim_x (staff ~scale:1. ~score:0.9 900))
+  assert_that
+    (Camera_aim.aim_x (staff ~scale:0.85 ~score:0.9 900))
+    (aim_x_is 892);
+  assert_that
+    (Camera_aim.aim_x (staff ~scale:1.15 ~score:0.9 900))
+    (aim_x_is 908);
+  assert_that (Camera_aim.aim_x (staff ~scale:1. ~score:0.9 900)) (aim_x_is 900)
+
+let best_is want = equal_to ~printer:[%show: sighting option] want
 
 let test_best_by_matcher _ =
   let low = staff ~scale:1. ~score:0.47 880 in
   let high = staff ~scale:0.85 ~score:0.93 900 in
   let ncc = scaled_landmark.matcher in
-  assert_equal (Some high) (Camera_aim.best ncc [ low; high ]);
-  assert_equal (Some low)
-    (Camera_aim.best (Colour_mse { max_score = 0.6 }) [ low; high ]);
-  assert_equal None (Camera_aim.best ncc [])
+  assert_that (Camera_aim.best ncc [ low; high ]) (best_is (Some high));
+  assert_that
+    (Camera_aim.best (Colour_mse { max_score = 0.6 }) [ low; high ])
+    (best_is (Some low));
+  assert_that (Camera_aim.best ncc []) (best_is None)
 
 (* Only the 0.85x placement scores as the landmark; the aim follows it and
    counts its centre, so it stops with the 85 px box's left edge at
@@ -166,26 +181,32 @@ let test_aims_on_the_best_scale _ =
       log = (fun line -> logs := line :: !logs);
     }
   in
-  assert_equal "ok" (code (Camera_aim.align steps rate scaled_landmark));
-  assert_bool "the 0.85x box lands within tolerance of target_x + 8"
-    (Float.abs (!x -. 890.) <= 30.);
-  assert_bool "logs the scale"
-    (String.starts_with ~prefix:"Camera aimed: clock.png at scale 0.85"
-       (List.hd !logs))
+  assert_that
+    (code (Camera_aim.align steps rate scaled_landmark))
+    (equal_to ~printer:Fun.id "ok");
+  (* The 0.85x box lands within tolerance of target_x + 8. *)
+  assert_that !x (float_equal ~epsilon:30. 890.);
+  assert_that (List.hd !logs)
+    (contains_substring "Camera aimed: clock.png at scale 0.85")
 
 let test_scaled_low_score_is_not_seen _ =
+  let taps = ref 0 in
   let steps : Camera_aim.game_steps =
     {
       read_sightings =
         (fun () ->
           [ staff ~scale:0.85 ~score:0.52 900; staff ~scale:1. ~score:0.47 900 ]);
-      turn = (fun ~x:_ ~hold_ms:_ -> assert_failure "turned on a low score");
+      turn = (fun ~x:_ ~hold_ms:_ -> incr taps);
       log = ignore;
     }
   in
-  match Camera_aim.align steps rate scaled_landmark with
-  | Error (Not_seen { score = Some 0.52 }) -> ()
-  | _ -> assert_failure "expected not seen with the best score, 0.52"
+  assert_that
+    (Camera_aim.align steps rate scaled_landmark)
+    (is_error_and_holds
+       (equal_to
+          ~printer:(Camera_aim.error_detail scaled_landmark)
+          (Not_seen { score = Some 0.52 })));
+  assert_that !taps (equal_to ~printer:string_of_int 0)
 
 let test_gives_up_when_it_does_not_move _ =
   let steps, _, taps = fake_game_steps ~px_per_ms:0. 1000 in

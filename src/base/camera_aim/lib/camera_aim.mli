@@ -72,9 +72,7 @@ val best : matcher -> sighting list -> sighting option
     correlation); the first of equals. *)
 
 val aim_x : sighting -> int
-(** Where the sighting's left edge would be at scale 1.0 with the same centre:
-    [left_px + (width_px - width_px / scale) / 2], each step rounded (half away
-    from zero). [left_px] at scale 1.0. *)
+(** The left edge a scale-1.0 template with the sighting's centre would have. *)
 
 type game_steps = {
   read_sightings : unit -> sighting list;

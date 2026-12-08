@@ -5,4 +5,5 @@
   gamepilot.camera_aim
   gamepilot.wire
   gamepilot.effects
+  gamepilot.png_encoding
   gamepilot.screen_graph))

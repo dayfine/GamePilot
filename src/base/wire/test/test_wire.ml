@@ -468,7 +468,6 @@ let test_v1_24 dir _ =
                     (4, 3, "\x0c\x28\xc8\xd2\x0f\x2c\xbe\xcd\x12\x3c\x78\x82")));
           ]))
 
-(* v1.27: core.motion_flow@1. *)
 (* A template_ncc probe resized by [scale]: one per scale aims at a landmark
    seen nearer or farther. *)
 let test_template_ncc_scale dir _ =
@@ -484,6 +483,7 @@ let test_template_ncc_scale dir _ =
                  ~box ~delivery:Latest ~template:(golden_hash dir) ());
           ]))
 
+(* v1.27: core.motion_flow@1. *)
 let test_v1_27 dir _ =
   let ground_box = { Wire.x = 0.05; y = 0.55; w = 0.9; h = 0.35 } in
   let sky_box = { Wire.x = 0.05; y = 0.1; w = 0.9; h = 0.25 } in
