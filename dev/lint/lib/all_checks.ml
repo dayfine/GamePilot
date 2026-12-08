@@ -5,18 +5,29 @@ let library_code_checks c path src =
     @ Variant_with_suffix.check_implementation src
     @ if Direct_io.in_scope path then Direct_io.check src else []
 
-let code_checks c ~changed path text =
+let code_checks_parsed c ~changed path src =
+  Function_length.check c src
+  @ Nesting.check c src
+  @ Complexity.check c ~changed src
+  @ library_code_checks c path src
+  @
+  if Source_tree.under_no_exceptions_root c path then No_exceptions.check src
+  else []
+
+let ml_findings c ~changed path =
+  let text = Source_tree.read path in
+  let text_findings =
+    File_length.check c ~path text
+    @ Comment_provenance.check ~changed c ~path text
+    @ Comment_length.check c ~changed ~path text
+  in
   match Parsed_source.parse ~path text with
-  | Error f -> [ f ]
+  | Error f -> (text_findings @ [ f ], None)
   | Ok src ->
-      Function_length.check c src
-      @ Nesting.check c src
-      @ Complexity.check c ~changed src
-      @ library_code_checks c path src
-      @
-      if Source_tree.under_no_exceptions_root c path then
-        No_exceptions.check src
-      else []
+      let lib_src =
+        if Source_tree.in_library_dir c path then Some src else None
+      in
+      (text_findings @ code_checks_parsed c ~changed path src, lib_src)
 
 let interface_checks c path text =
   if not (Source_tree.in_library_dir c path) then []
@@ -38,23 +49,24 @@ let test_checks path text =
 
 let file_findings (c : Config.t) changed path =
   if Source_tree.in_test_dir c path then
-    if Filename.check_suffix path ".ml" then
-      test_checks path (Source_tree.read path)
-    else []
-  else if Filename.check_suffix path ".ml" then
-    let text = Source_tree.read path in
-    File_length.check c ~path text
-    @ Comment_provenance.check ~changed c ~path text
-    @ Comment_length.check c ~changed ~path text
-    @ code_checks c ~changed path text
+    let findings =
+      if Filename.check_suffix path ".ml" then
+        test_checks path (Source_tree.read path)
+      else []
+    in
+    (findings, None)
+  else if Filename.check_suffix path ".ml" then ml_findings c ~changed path
   else if Filename.check_suffix path ".mli" then
     let text = Source_tree.read path in
-    File_length.check c ~path text
-    @ Comment_provenance.check ~changed c ~path text
-    @ Comment_length.check c ~changed ~path text
-    @ Doc_listing.check c ~path text
-    @ interface_checks c path text
-  else []
+    let findings =
+      File_length.check c ~path text
+      @ Comment_provenance.check ~changed c ~path text
+      @ Comment_length.check c ~changed ~path text
+      @ Doc_listing.check c ~path text
+      @ interface_checks c path text
+    in
+    (findings, None)
+  else ([], None)
 
 let exceptions (c : Config.t) =
   match c.exceptions_file with
@@ -76,8 +88,13 @@ let run ?(changed = Changed_lines.all) (c : Config.t) =
     List.filter (fun f -> Filename.basename f = "dune") files
     |> List.map (fun f -> (f, Source_tree.read f))
   in
+  let file_finding_lists, lib_source_opts =
+    List.map (file_findings c changed) files |> List.split
+  in
+  let lib_sources = List.filter_map Fun.id lib_source_opts in
   let findings =
-    List.concat_map (file_findings c changed) files
+    List.concat file_finding_lists
+    @ Duplicate_functions.check ~changed lib_sources
     @ Mli_coverage.check c code_files
     @ Layers.check c dune_files
     @ Never_links.check c dune_files
