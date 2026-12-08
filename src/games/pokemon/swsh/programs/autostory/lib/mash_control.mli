@@ -30,8 +30,7 @@ val mash_until_overworld :
 (** Mashes A (and B when [b_after_a]) until pressing X opens the main menu, then
     closes the menu with B. When [flee] is true, navigates to Run (slot 3) on
     the battle menu up to twice before falling back to Fight (slot 0) for
-    un-fleeable trainer battles. A move the game refuses (out of PP) is skipped
-    with Down. *)
+    un-fleeable trainer battles. *)
 
 val mash_until_battle :
   game_steps ->
