@@ -171,6 +171,16 @@ let progress_ms monitor =
     Option.map (fun _ -> Float.to_int monitor.moved_ms) monitor.last_elapsed_ms
   else monitor.last_elapsed_ms
 
+(* A battle's charge stops the bike a stall window before the stall is called:
+   that window was not ridden. *)
+let ridden_ms monitor =
+  match (monitor.stall_check, monitor.stalled) with
+  | true, Some info ->
+      Option.map
+        (fun _ -> Float.to_int (info.elapsed_ms -. info.stalled_ms))
+        monitor.last_elapsed_ms
+  | _ -> monitor.last_elapsed_ms
+
 let slide_heading_deg monitor = monitor.slide_heading_deg
 
 let flush_logs log monitor =
