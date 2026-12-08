@@ -121,9 +121,12 @@ let test_action_submits_one_batch _ =
 
 let test_action_bad_args _ =
   let steps : Spin.game_steps = { submit = (fun _ -> ()); log = ignore } in
-  match Spin.action steps () [ ("rounds", `Int 3) ] with
-  | Error cause -> assert_that cause.code (equal_to "bad_args")
-  | Ok () -> assert_failure "expected bad_args"
+  assert_that
+    (Spin.action steps () [ ("rounds", `Int 3) ])
+    (is_error_and_holds
+       (matching
+          (fun (cause : Engine_run.Failure.cause) -> Some cause.code)
+          (equal_to "bad_args")))
 
 let () =
   run_test_tt_main
