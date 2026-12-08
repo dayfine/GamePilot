@@ -45,10 +45,15 @@ val wild_battle :
   Grid_walker.Leg_interrupt.t
 (** A wild battle's screen, when its flashes were missed; cleared by [flee]. *)
 
-val message : unit -> Grid_walker.Leg_interrupt.t
+val message :
+  ?fight_trainer:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
+  unit ->
+  Grid_walker.Leg_interrupt.t
 (** The white text box (a sign, someone speaking, a trainer who saw the player):
-    B until it closes, then a watch for a trainer's battle. Raises
-    {!Message_stuck} or {!Trainer_battle}. *)
+    B until it closes, then a watch for a trainer's battle. With
+    [fight_trainer], fights the trainer (raising its failure if it fails); else
+    raises {!Trainer_battle}. Raises {!Message_stuck} if the box does not close.
+*)
 
 val for_leg :
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
@@ -56,6 +61,14 @@ val for_leg :
   Grid_walker.Leg_interrupt.t list
 (** A battle's flashes, its screen, then a message, on a leg where a wild battle
     can start; else only a message. *)
+
+val for_leg_fighting :
+  flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
+  fight_trainer:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
+  wild:bool ->
+  Grid_walker.Leg_interrupt.t list
+(** As {!for_leg}, but a trainer's battle after a message is fought with
+    [fight_trainer] instead of raising {!Trainer_battle}. *)
 
 val watched : (unit -> 'a) -> ('a, Pokemon_engine.Failure.cause) result
 (** Runs the holds in [f] with {!probes} subscribed: what [f] returns, or the

@@ -97,12 +97,13 @@ let mover ~running ~wild direction hold_ms =
   else []
 
 let walker t ~running ~wild : Grid_walker.Leg_walker.t =
-  {
-    mover = mover ~running ~wild;
-    interrupts = Walk_interrupts.for_leg ~flee:t.flee ~wild;
-    log = t.log;
-    tracer = None;
-  }
+  let interrupts =
+    if t.watch_trainers then
+      Walk_interrupts.for_leg_fighting ~flee:t.flee
+        ~fight_trainer:t.fight_trainer ~wild
+    else Walk_interrupts.for_leg ~flee:t.flee ~wild
+  in
+  { mover = mover ~running ~wild; interrupts; log = t.log; tracer = None }
 
 (* Holds a leg; raises [Leg_blocked] when something on the way, like a sign,
    interrupted hold after hold. *)

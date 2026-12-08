@@ -8,12 +8,31 @@ let route_from w (at : Pokemon_engine.Pose.observed) target =
       Route_target.plan w ~from ~facing:at.faces target
       |> Result.map (fun legs -> (from, legs)))
 
+(* A walk tile where two trainers see the player (e.g. Kindle Road's joggers)
+   can start a second battle before the first settles to a quiet overworld;
+   keep fighting until the overworld goes quiet (capped so a loop fails). *)
+let max_chained_trainers = 4
+
+let rec fight_chain ~log ~play n =
+  match play () with
+  | Error (e : Failure.cause)
+    when e.code = "battle" && n < max_chained_trainers ->
+      log
+        (Printf.sprintf
+           "Route: another trainer started a battle (%d/%d); fighting." (n + 1)
+           max_chained_trainers);
+      fight_chain ~log ~play (n + 1)
+  | res -> res
+
 (* A trainer battle on the walk: the attackers chosen from the party read
    before it ([party]), or, with none read, the lead's moves in slot order. *)
 let fight_trainer t party () =
   let fight script =
-    Trainer_battles.play ?script ~log:t.config.log ~fight:(battle t) ~battles:1
-      ()
+    let play () =
+      Trainer_battles.play ?script ~log:t.config.log ~fight:(battle t)
+        ~battles:1 ()
+    in
+    fight_chain ~log:t.config.log ~play 1
   in
   match party with
   | None -> fight None
