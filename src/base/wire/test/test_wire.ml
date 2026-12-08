@@ -406,7 +406,7 @@ let test_v1_21 dir _ =
             equal_to ~printer:spec_text
               ~msg:"template_ncc subscribe differs from constructor"
               (Wire.template_ncc_probe ~id:"eye.player" ~box ~delivery:Every
-                 ~template:(golden_hash dir));
+                 ~template:(golden_hash dir) ());
           ]));
   assert_that
     (golden_message dir "57-frame.template_ncc.notification.json")
@@ -469,6 +469,21 @@ let test_v1_24 dir _ =
           ]))
 
 (* v1.27: core.motion_flow@1. *)
+(* A template_ncc probe resized by [scale]: one per scale aims at a landmark
+   seen nearer or farther. *)
+let test_template_ncc_scale dir _ =
+  let box = { Wire.x = 0.3; y = 0.2; w = 0.4; h = 0.5 } in
+  assert_that
+    (golden_message dir "75-subscribe.template_ncc.scale.request.json")
+    (matching ~msg:"template_ncc scale subscribe decoded wrong" subscribed
+       (elements_are
+          [
+            equal_to ~printer:spec_text
+              ~msg:"template_ncc scale subscribe differs from constructor"
+              (Wire.template_ncc_probe ~scale:0.85 ~id:"landmark:staff.png@0.85"
+                 ~box ~delivery:Latest ~template:(golden_hash dir) ());
+          ]))
+
 let test_v1_27 dir _ =
   let ground_box = { Wire.x = 0.05; y = 0.55; w = 0.9; h = 0.35 } in
   let sky_box = { Wire.x = 0.05; y = 0.1; w = 0.9; h = 0.25 } in
@@ -648,5 +663,6 @@ let () =
            "v1.21 template_ncc, gap, start_at_t_ms" >:: test_v1_21 dir;
            "v1.24 gray_pixels" >:: test_v1_24 dir;
            "v1.27 motion_flow" >:: test_v1_27 dir;
+           "template_ncc scale" >:: test_template_ncc_scale dir;
            "watch.counters with and without until_ms" >:: test_watch_counters;
          ])

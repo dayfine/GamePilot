@@ -5,7 +5,8 @@ type target = { id : string; box : Wire.box; template : Effects.template_hash }
 let probe_of_target ~picture t =
   Option.map
     (fun box ->
-      Wire.template_ncc_probe ~id:t.id ~box ~delivery:Every ~template:t.template)
+      Wire.template_ncc_probe ~id:t.id ~box ~delivery:Every ~template:t.template
+        ())
     (PB.clipped ~picture t.box)
 
 let probes ~picture targets = List.filter_map (probe_of_target ~picture) targets

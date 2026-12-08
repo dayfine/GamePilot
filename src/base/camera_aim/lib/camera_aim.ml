@@ -2,12 +2,16 @@ type box = { x : int; y : int; w : int; h : int }
 
 type matcher =
   | Colour_mse of { max_score : float }
-  | Grey_ncc of { min_score : float }
+  | Grey_ncc of { min_score : float; scales : float list }
 
 let is_landmark matcher score =
   match matcher with
   | Colour_mse { max_score } -> score <= max_score
-  | Grey_ncc { min_score } -> score >= min_score
+  | Grey_ncc { min_score; _ } -> score >= min_score
+
+let scales = function
+  | Colour_mse _ -> [ 1. ]
+  | Grey_ncc { scales; _ } -> scales
 
 type landmark = {
   template : string;
@@ -25,10 +29,29 @@ type tap_rate = {
   right_moves_scene_left : bool;
 }
 
-type sighting = { left_px : int; score : float }
+type sighting = { scale : float; left_px : int; width_px : int; score : float }
+
+let better matcher a b =
+  match matcher with
+  | Colour_mse _ -> b.score < a.score
+  | Grey_ncc _ -> b.score > a.score
+
+let keep_better matcher best s =
+  match best with Some b when not (better matcher b s) -> best | _ -> Some s
+
+let best matcher sightings = List.fold_left (keep_better matcher) None sightings
+
+(* The centre stays put: the scale-1.0 template is [width_px / scale] wide,
+   rounded first so 115 / 1.15 is 100, not a hair over. *)
+let aim_x s =
+  if s.scale = 1. then s.left_px
+  else
+    let width = float_of_int s.width_px in
+    let base = Float.round (width /. s.scale) in
+    s.left_px + int_of_float (Float.round ((width -. base) /. 2.))
 
 type game_steps = {
-  read_sighting : unit -> sighting option;
+  read_sightings : unit -> sighting list;
   turn : x:float -> hold_ms:int -> unit;
   log : string -> unit;
 }
@@ -46,7 +69,7 @@ let error_code = function
 
 let needs = function
   | Colour_mse { max_score } -> Printf.sprintf "at most %.4f" max_score
-  | Grey_ncc { min_score } -> Printf.sprintf "at least %.4f" min_score
+  | Grey_ncc { min_score; _ } -> Printf.sprintf "at least %.4f" min_score
 
 let error_detail landmark = function
   | Not_seen { score = None } -> landmark.template ^ " is not on screen"
@@ -83,21 +106,22 @@ let tap steps rate landmark x =
        hold_ms);
   steps.turn ~x:(if right then 1. else -1.) ~hold_ms
 
+let scale_note s =
+  if s.scale = 1. then "" else Printf.sprintf " at scale %g" s.scale
+
 let rec loop steps rate landmark taps =
-  match steps.read_sighting () with
+  match best landmark.matcher (steps.read_sightings ()) with
   | None -> Error (Not_seen { score = None })
   | Some { score; _ } when not (is_landmark landmark.matcher score) ->
       Error (Not_seen { score = Some score })
-  | Some { left_px = x; _ }
-    when abs (x - landmark.target_x) <= landmark.tolerance_px ->
+  | Some s when abs (aim_x s - landmark.target_x) <= landmark.tolerance_px ->
       steps.log
-        (Printf.sprintf "Camera aimed: %s at %d (target %d)." landmark.template
-           x landmark.target_x);
+        (Printf.sprintf "Camera aimed: %s%s at %d (target %d)."
+           landmark.template (scale_note s) (aim_x s) landmark.target_x);
       Ok ()
-  | Some { left_px = x; _ } when taps >= max_taps ->
-      Error (Not_aimed { x; taps })
-  | Some { left_px = x; _ } ->
-      tap steps rate landmark x;
+  | Some s when taps >= max_taps -> Error (Not_aimed { x = aim_x s; taps })
+  | Some s ->
+      tap steps rate landmark (aim_x s);
       loop steps rate landmark (taps + 1)
 
 let align steps rate landmark = loop steps rate landmark 0

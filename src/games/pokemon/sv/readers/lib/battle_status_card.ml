@@ -14,7 +14,7 @@ let target_probe ~picture t =
   | Some box ->
       [
         Wire.template_ncc_probe ~id:(target_probe_id t) ~box ~delivery:Every
-          ~template:t.template;
+          ~template:t.template ();
       ]
 
 let probes ~picture ~targets =

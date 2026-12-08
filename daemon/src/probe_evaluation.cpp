@@ -106,9 +106,16 @@ FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
     // scaled after: a seam pixel then blends the masks, not the colors.
     game_pixels = probe.ink ? ink_mask(*image, *probe.ink) : *image;
   }
-  mapped.template_image = scale_template(
-      game_pixels,
-      template_size_in_frame(viewport, image->size(), width, height));
+  cv::Size size =
+      template_size_in_frame(viewport, image->size(), width, height);
+  if (probe.kind == kTemplateNccKind && probe.template_scale != 1.0) {
+    const auto scaled = [&probe](int side) {
+      return std::max(
+          1, static_cast<int>(std::lround(side * probe.template_scale)));
+    };
+    size = cv::Size(scaled(size.width), scaled(size.height));
+  }
+  mapped.template_image = scale_template(game_pixels, size);
   if (mapped.template_image.cols > mapped.pixels.width ||
       mapped.template_image.rows > mapped.pixels.height) {
     throw RpcError(kInvalidParams,

@@ -115,6 +115,9 @@ type probe_spec = Probe.probe_spec = {
   test : Line_shares.test;  (** [core.line_shares@1] only; else [[]] *)
   find : Blob_find.params option;  (** [core.find@1] only *)
   motion_flow : Motion_flow.params option;  (** [core.motion_flow@1] only *)
+  template_scale : float option;
+      (** [core.template_ncc@1] only: the template's size, as a multiple of its
+          size in frame pixels ([scale] on the wire); [None] is 1.0. *)
 }
 (** [kind] is an open set, e.g. ["core.color_stats@1"]. Programs build specs
     with the constructors below. *)
@@ -138,9 +141,16 @@ val template_match_probe :
     colour; [skip_seams] (needs [ink]) only the scaled mask's whole pixels. *)
 
 val template_ncc_probe :
-  id:string -> box:box -> delivery:delivery -> template:string -> probe_spec
+  ?scale:float ->
+  id:string ->
+  box:box ->
+  delivery:delivery ->
+  template:string ->
+  unit ->
+  probe_spec
 (** [core.template_ncc@1]: grayscale zero-mean normalized cross-correlation
-    ([-1..1], higher is better) of an uploaded template inside [box]. *)
+    ([-1..1], higher is better) of an uploaded template inside [box], resized by
+    [scale] (default 1.0; a far landmark seen nearer or farther). *)
 
 val color_count_probe :
   id:string ->

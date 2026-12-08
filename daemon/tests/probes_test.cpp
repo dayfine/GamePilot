@@ -90,6 +90,52 @@ void check_template_match() {
   CHECK(is_known_probe_kind("core.template_match@1"));
 }
 
+// core.template_ncc@1 with a scale: a pattern drawn at twice the template's
+// size matches exactly at scale 2, and only partly at 1.
+void check_template_ncc_scale() {
+  cv::Mat pattern(8, 8, CV_8UC3, cv::Scalar(40, 40, 40));
+  pattern(cv::Rect(0, 0, 4, 4)).setTo(cv::Scalar(180, 180, 180));
+  pattern(cv::Rect(4, 4, 4, 4)).setTo(cv::Scalar(120, 120, 120));
+  pattern(cv::Rect(1, 5, 2, 2)).setTo(cv::Scalar(220, 220, 220));
+  TemplateStore templates;
+  std::vector<uchar> png;
+  cv::imencode(".png", pattern, png);
+  const auto hash = templates.add_png(std::string(png.begin(), png.end()));
+  CHECK(hash.has_value());
+  if (!hash) {
+    return;
+  }
+  cv::Mat big;
+  cv::resize(pattern, big, cv::Size(16, 16), 0, 0, cv::INTER_NEAREST);
+  cv::Mat hd(1080, 1920, CV_8UC3, cv::Scalar(90, 90, 90));
+  big.copyTo(hd(cv::Rect(960, 540, 16, 16)));
+  const auto score_at = [&](double scale, double* x) {
+    ProbeSpec spec{.id = "landmark",
+                   .kind = std::string(kTemplateNccKind),
+                   .box = Box{0.45, 0.45, 0.1, 0.1},
+                   .delivery = "latest",
+                   .template_hash = *hash,
+                   .template_scale = scale};
+    FrameProbe mapped =
+        map_probe(spec, templates, native_switch_viewport(), 1920, 1080);
+    CHECK(mapped.template_image.cols == static_cast<int>(8 * scale));
+    const std::optional<ProbeResult> res = evaluate_probe(mapped, hd);
+    const auto* ncc = res ? std::get_if<TemplateNcc>(&*res) : nullptr;
+    CHECK(ncc != nullptr);
+    if (ncc == nullptr) {
+      return 0.0;
+    }
+    *x = ncc->x;
+    return ncc->score;
+  };
+  double x_at_2 = 0;
+  double x_at_1 = 0;
+  const double at_2 = score_at(2.0, &x_at_2);
+  const double at_1 = score_at(1.0, &x_at_1);
+  CHECK(std::abs(at_2 - 1.0) < 1e-5 && near(x_at_2, 960.0 / 1920));
+  CHECK(at_1 < 0.95);
+}
+
 void check_template_ncc() {
   // Grayscale zero-mean normalized cross-correlation (TM_CCOEFF_NORMED):
   // invariant to uniform brightness shift, -1 on inverted contrast, 0 on flat.
@@ -148,6 +194,7 @@ void check_template_ncc() {
     CHECK(ncc != nullptr && std::abs(ncc->score - 1.0) < 1e-5 &&
           near(ncc->x, 960.0 / 1920) && near(ncc->y, 540.0 / 1080));
   }
+  check_template_ncc_scale();
 }
 
 void check_mask_match() {

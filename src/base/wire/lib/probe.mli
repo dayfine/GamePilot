@@ -47,6 +47,9 @@ type probe_spec = {
   test : Line_shares.test;  (** [core.line_shares@1] only; else [[]] *)
   find : Blob_find.params option;  (** [core.find@1] only *)
   motion_flow : Motion_flow.params option;  (** [core.motion_flow@1] only *)
+  template_scale : float option;
+      (** [core.template_ncc@1] only: the template's size, as a multiple of its
+          size in frame pixels ([scale] on the wire); [None] is 1.0. *)
 }
 (** One probe a client subscribes: its [id] (which names its results), its
     [kind], its [box] and [delivery], and the settings of its kind; the other
@@ -94,10 +97,17 @@ val template_match_probe :
     [skip_seams] (needs [ink]) only the scaled mask's whole pixels. *)
 
 val template_ncc_probe :
-  id:string -> box:box -> delivery:delivery -> template:string -> probe_spec
+  ?scale:float ->
+  id:string ->
+  box:box ->
+  delivery:delivery ->
+  template:string ->
+  unit ->
+  probe_spec
 (** A [core.template_ncc@1] probe: grayscale zero-mean normalized
     cross-correlation ([-1..1], higher is better) of the uploaded template whose
-    hash is [template] inside [box]. *)
+    hash is [template] inside [box], resized by [scale] (default 1.0) after its
+    scaling to frame pixels. *)
 
 val color_count_probe :
   id:string ->
