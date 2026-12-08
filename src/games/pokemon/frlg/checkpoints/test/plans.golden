@@ -933,6 +933,150 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/56-switch-fearow.plan.json
+frlg 56-switch-fearow from anywhere outdoors: 5 game_action, 4 route, 1 heal
+fearow.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
+fearow.to_spot: [run] route to Route18 (44, 16) south
+fearow.save_before: [save_game] game_action {}
+fearow.catch: [wild_rng] game_action {"method":"grass","species":"fearow","location":"route_18"} time_limit_s 3600
+fearow.save_catch: [save_game] game_action {}
+fearow.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
+fearow.deposit: [pc_deposit] game_action {"species":["fearow"]}
+fearow.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
+fearow.heal: heal
+fearow.outside: [run] route to FuchsiaCity (25, 32) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/57-switch-raticate.plan.json
+frlg 57-switch-raticate from anywhere outdoors: 5 game_action, 4 route, 1 heal
+raticate.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
+raticate.to_spot: [run] route to Route18 (44, 16) south
+raticate.save_before: [save_game] game_action {}
+raticate.catch: [wild_rng] game_action {"method":"grass","species":"raticate","location":"route_18"} time_limit_s 3600
+raticate.save_catch: [save_game] game_action {}
+raticate.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
+raticate.deposit: [pc_deposit] game_action {"species":["raticate"]}
+raticate.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
+raticate.heal: heal
+raticate.outside: [run] route to FuchsiaCity (25, 32) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/58-switch-arbok.plan.json
+frlg 58-switch-arbok from anywhere outdoors: 5 game_action, 4 route, 1 heal
+arbok.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
+arbok.to_spot: [run] route to VictoryRoad_2F (45, 10) west
+arbok.save_before: [save_game] game_action {}
+arbok.catch: [wild_rng] game_action {"method":"grass","species":"arbok","location":"victory_road_2f"} time_limit_s 3600
+arbok.save_catch: [save_game] game_action {}
+arbok.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north
+arbok.deposit: [pc_deposit] game_action {"species":["arbok"]}
+arbok.to_nurse: [run] route to IndigoPlateau_PokemonCenter_1F (13, 12) north
+arbok.heal: heal
+arbok.outside: [run] route to IndigoPlateau_Exterior (11, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/59-switch-golbat.plan.json
+frlg 59-switch-golbat from anywhere outdoors: 5 game_action, 4 route, 1 heal
+golbat.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
+golbat.to_spot: [run] route to VictoryRoad_2F (45, 10) west
+golbat.save_before: [save_game] game_action {}
+golbat.catch: [wild_rng] game_action {"method":"grass","species":"golbat","location":"victory_road_2f"} time_limit_s 3600
+golbat.save_catch: [save_game] game_action {}
+golbat.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north
+golbat.deposit: [pc_deposit] game_action {"species":["golbat"]}
+golbat.to_nurse: [run] route to IndigoPlateau_PokemonCenter_1F (13, 12) north
+golbat.heal: heal
+golbat.outside: [run] route to IndigoPlateau_Exterior (11, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/60-switch-machop.plan.json
+frlg 60-switch-machop from anywhere outdoors: 5 game_action, 4 route, 1 heal
+machop.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
+machop.to_spot: [run] route to VictoryRoad_2F (45, 10) west
+machop.save_before: [save_game] game_action {}
+machop.catch: [wild_rng] game_action {"method":"grass","species":"machop","location":"victory_road_2f"} time_limit_s 3600
+machop.save_catch: [save_game] game_action {}
+machop.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north
+machop.deposit: [pc_deposit] game_action {"species":["machop"]}
+machop.to_nurse: [run] route to IndigoPlateau_PokemonCenter_1F (13, 12) north
+machop.heal: heal
+machop.outside: [run] route to IndigoPlateau_Exterior (11, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/61-switch-machoke.plan.json
+frlg 61-switch-machoke from anywhere outdoors: 5 game_action, 4 route, 1 heal
+machoke.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
+machoke.to_spot: [run] route to VictoryRoad_2F (45, 10) west
+machoke.save_before: [save_game] game_action {}
+machoke.catch: [wild_rng] game_action {"method":"grass","species":"machoke","location":"victory_road_2f"} time_limit_s 3600
+machoke.save_catch: [save_game] game_action {}
+machoke.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north
+machoke.deposit: [pc_deposit] game_action {"species":["machoke"]}
+machoke.to_nurse: [run] route to IndigoPlateau_PokemonCenter_1F (13, 12) north
+machoke.heal: heal
+machoke.outside: [run] route to IndigoPlateau_Exterior (11, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/62-switch-onix.plan.json
+frlg 62-switch-onix from anywhere outdoors: 5 game_action, 4 route, 1 heal
+onix.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
+onix.to_spot: [run] route to VictoryRoad_2F (45, 10) west
+onix.save_before: [save_game] game_action {}
+onix.catch: [wild_rng] game_action {"method":"grass","species":"onix","location":"victory_road_2f"} time_limit_s 3600
+onix.save_catch: [save_game] game_action {}
+onix.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north
+onix.deposit: [pc_deposit] game_action {"species":["onix"]}
+onix.to_nurse: [run] route to IndigoPlateau_PokemonCenter_1F (13, 12) north
+onix.heal: heal
+onix.outside: [run] route to IndigoPlateau_Exterior (11, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/63-switch-marowak.plan.json
+frlg 63-switch-marowak from anywhere outdoors: 5 game_action, 4 route, 1 heal
+marowak.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
+marowak.to_spot: [run] route to VictoryRoad_2F (45, 10) west
+marowak.save_before: [save_game] game_action {}
+marowak.catch: [wild_rng] game_action {"method":"grass","species":"marowak","location":"victory_road_2f"} time_limit_s 3600
+marowak.save_catch: [save_game] game_action {}
+marowak.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north
+marowak.deposit: [pc_deposit] game_action {"species":["marowak"]}
+marowak.to_nurse: [run] route to IndigoPlateau_PokemonCenter_1F (13, 12) north
+marowak.heal: heal
+marowak.outside: [run] route to IndigoPlateau_Exterior (11, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/64-switch-primeape.plan.json
+frlg 64-switch-primeape from anywhere outdoors: 5 game_action, 4 route, 1 heal
+primeape.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
+primeape.to_spot: [run] route to VictoryRoad_2F (45, 10) west
+primeape.save_before: [save_game] game_action {}
+primeape.catch: [wild_rng] game_action {"method":"grass","species":"primeape","location":"victory_road_2f"} time_limit_s 3600
+primeape.save_catch: [save_game] game_action {}
+primeape.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north
+primeape.deposit: [pc_deposit] game_action {"species":["primeape"]}
+primeape.to_nurse: [run] route to IndigoPlateau_PokemonCenter_1F (13, 12) north
+primeape.heal: heal
+primeape.outside: [run] route to IndigoPlateau_Exterior (11, 7) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolve.plan.json
 frlg 01-evolve from (no start): 1 game_action
 evolve: [evolve_member] game_action {} time_limit_s 1200
