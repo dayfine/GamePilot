@@ -270,6 +270,53 @@ class TimelineBuilder {
   std::map<std::string, ProbeSeries> series_;
 };
 
+void apply_run_name(RunRow& row, std::string_view name) {
+  if (const auto parsed = parse_run_name(name)) {
+    row.checkpoint = parsed->checkpoint;
+    row.mode = parsed->mode;
+  }
+}
+
+void apply_results_row(RunRow& row, const ResultRows& results,
+                       const std::string& name) {
+  const auto result = results.find(name);
+  if (result == results.end()) {
+    return;
+  }
+  const auto field = [&](const char* key) {
+    const auto it = result->second.find(key);
+    return it == result->second.end() ? std::string() : it->second;
+  };
+  row.result = field("result");
+  row.at = field("at");
+  row.reason = field("reason");
+  if (!field("checkpoint").empty()) {
+    row.checkpoint = field("checkpoint");
+  }
+  if (!field("mode").empty()) {
+    row.mode = field("mode");
+  }
+  row.ended_ms = local_time_ms(field("time"));
+}
+
+void apply_summary_result(RunRow& row, const std::string& dir) {
+  if (row.result.empty()) {
+    row.result = result_of_summary(text_of(dir + "/summary.txt"));
+  }
+}
+
+void apply_daemon_metadata(RunRow& row, const std::string& dir) {
+  const pa::JsonValue daemon = pa::parse_json(text_of(dir + "/daemon.json"));
+  if (const pa::JsonObject* object = daemon.to_object()) {
+    row.backend = string_field(*object, "backend");
+    row.started_ms = static_cast<std::int64_t>(
+        object->get_double_default("clock_zero_unix_ms", 0));
+  }
+  if (row.backend.empty()) {
+    row.backend = backend_of_output(head_of(dir + "/daemon.out", kHeadBytes));
+  }
+}
+
 // The start and end from the wire log where the notes gave none: with the
 // clock's zero, its last line; else its span back from its last write (or
 // from RESULTS.tsv's end).
@@ -296,6 +343,33 @@ void apply_wire_times(RunRow& row, const std::string& wire) {
     row.started_ms = row.ended_ms - static_cast<std::int64_t>(
                                         last - wire_log_start_ms(wire));
   }
+}
+
+void apply_run_json_file(RunRow& row, const std::string& path) {
+  const pa::JsonValue run = pa::parse_json(text_of(path));
+  if (const pa::JsonObject* object = run.to_object()) {
+    apply_run_json(row, *object);
+  }
+}
+
+void apply_defaults_and_flags(RunRow& row, const std::string& dir) {
+  if (row.started_ms == 0) {
+    row.started_ms = mtime_ms(dir);
+  }
+  if (row.kind.empty()) {
+    row.kind = row.mode == "preflight"  ? "preflight"
+               : row.checkpoint.empty() ? "daemon"
+                                        : "checkpoints";
+  }
+  if (row.result.empty()) {
+    row.result = "unknown";
+  }
+  if (row.from.empty()) {
+    row.from = row.checkpoint;
+    row.to = row.checkpoint;
+  }
+  row.recorded = fs::exists(dir + "/frames/index.jsonl");
+  row.failure_frame = fs::exists(dir + "/failure.png");
 }
 
 }  // namespace
@@ -461,61 +535,13 @@ RunRow read_run(const std::string& runs_dir, const std::string& name,
   const std::string dir = runs_dir + "/" + name;
   RunRow row;
   row.run = name;
-  if (const auto parsed = parse_run_name(name)) {
-    row.checkpoint = parsed->checkpoint;
-    row.mode = parsed->mode;
-  }
-  const auto result = results.find(name);
-  if (result != results.end()) {
-    const auto field = [&](const char* key) {
-      const auto it = result->second.find(key);
-      return it == result->second.end() ? std::string() : it->second;
-    };
-    row.result = field("result");
-    row.at = field("at");
-    row.reason = field("reason");
-    if (!field("checkpoint").empty()) {
-      row.checkpoint = field("checkpoint");
-    }
-    if (!field("mode").empty()) {
-      row.mode = field("mode");
-    }
-    row.ended_ms = local_time_ms(field("time"));
-  }
-  if (row.result.empty()) {
-    row.result = result_of_summary(text_of(dir + "/summary.txt"));
-  }
-  const pa::JsonValue daemon = pa::parse_json(text_of(dir + "/daemon.json"));
-  if (const pa::JsonObject* object = daemon.to_object()) {
-    row.backend = string_field(*object, "backend");
-    row.started_ms = static_cast<std::int64_t>(
-        object->get_double_default("clock_zero_unix_ms", 0));
-  }
-  if (row.backend.empty()) {
-    row.backend = backend_of_output(head_of(dir + "/daemon.out", kHeadBytes));
-  }
+  apply_run_name(row, name);
+  apply_results_row(row, results, name);
+  apply_summary_result(row, dir);
+  apply_daemon_metadata(row, dir);
   apply_wire_times(row, dir + "/wire.jsonl");
-  const pa::JsonValue run = pa::parse_json(text_of(dir + "/run.json"));
-  if (const pa::JsonObject* object = run.to_object()) {
-    apply_run_json(row, *object);
-  }
-  if (row.started_ms == 0) {
-    row.started_ms = mtime_ms(dir);
-  }
-  if (row.kind.empty()) {
-    row.kind = row.mode == "preflight"  ? "preflight"
-               : row.checkpoint.empty() ? "daemon"
-                                        : "checkpoints";
-  }
-  if (row.result.empty()) {
-    row.result = "unknown";
-  }
-  if (row.from.empty()) {
-    row.from = row.checkpoint;
-    row.to = row.checkpoint;
-  }
-  row.recorded = fs::exists(dir + "/frames/index.jsonl");
-  row.failure_frame = fs::exists(dir + "/failure.png");
+  apply_run_json_file(row, dir + "/run.json");
+  apply_defaults_and_flags(row, dir);
   return row;
 }
 
