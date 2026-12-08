@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.46-plateau-to-stony-wilderness --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.47-stony-wilderness-big-rock --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -126,8 +126,9 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.44-riverbank-to-bridge-field | Wild Area: north up Motostoke Riverbank under the road into Bridge Field |
 | 04.45-bridge-field-to-plateau-wall | Wild Area: Bridge Field from the giant tree up to the plateau's brick walls |
 | 04.46-plateau-to-stony-wilderness | Wild Area: from Bridge Field's plateau between the bridge pillars into Stony Wilderness |
+| 04.47-stony-wilderness-big-rock | Wild Area: Stony Wilderness from the bridge pillars to the wide low rock |
 
-<!-- plans: 1be97b7e1418 -->
+<!-- plans: 5893062972e7 -->
 <!-- /generated -->
 
 ## When it stops
