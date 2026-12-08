@@ -28,8 +28,8 @@ let menu_rows =
 
 let text ?ink line candidates =
   match Text.Line_reading.read ?ink (Text_data.glyphs ()) line candidates with
-  | Read { text; _ } -> Some text
-  | No_match _ -> None
+  | Ok (Read { text; _ }) -> Some text
+  | Ok (No_match _) | Error _ -> None
 
 let species_shown () =
   let names = Text_data.species_names () in

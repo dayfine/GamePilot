@@ -99,8 +99,8 @@ let level_reads level =
     Text.Line_reading.read ~ink:Text.Line_reading.light_ink
       (Text_data.glyphs ()) Text.Text_lines.pc_data_level [ digits ]
   with
-  | Read _ -> true
-  | No_match _ -> false
+  | Ok (Read _) -> true
+  | Ok (No_match _) | Error _ -> false
 
 type box_view = {
   panel_occupied : bool option;

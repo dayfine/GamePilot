@@ -13,30 +13,38 @@ type reader = Ctl_script.reader = {
   read : picture:Wire.box -> (string * string) list;
 }
 
-let latest () =
-  match Effects.read () with
-  | Some m -> m
-  | None -> failwith "no frame from the daemon"
+let no_frame = [ ("frame", "none from the daemon") ]
 
-(* The reader's probes for one frame, then [f] on it. *)
-let on_frame probes f = Effects.with_probes probes (fun () -> f (latest ()))
+(* The reader's probes for one frame, then [f] on it; [None] when the daemon
+   has no frame yet. *)
+let on_frame probes f =
+  Effects.with_probes probes (fun () -> Option.map f (Effects.read ()))
+
 let yes_no = function true -> "yes" | false -> "no"
 let opt f = function Some v -> f v | None -> "none"
 let names rows = String.concat " | " (List.map (Option.value ~default:"-") rows)
 
 let start_menu () =
-  let shown, row =
+  match
     on_frame R.Start_menu.probes (fun m ->
         (R.Start_menu.start_menu_open m, R.Start_menu.cursor_row m))
-  in
-  [ ("open", yes_no shown); ("cursor_row", opt string_of_int row) ]
-  @ if shown then [ ("rows", names (A.Start_menu_names.read_rows ())) ] else []
+  with
+  | None -> no_frame
+  | Some (shown, row) ->
+      [ ("open", yes_no shown); ("cursor_row", opt string_of_int row) ]
+      @
+      if shown then [ ("rows", names (A.Start_menu_names.read_rows ())) ]
+      else []
 
 let yes_no_cursor = opt (function true -> "YES" | false -> "NO")
 
 (* A reader made of fields, each a function of one frame. *)
 let fields probes table () =
-  on_frame probes (fun m -> List.map (fun (field, f) -> (field, f m)) table)
+  match
+    on_frame probes (fun m -> List.map (fun (field, f) -> (field, f m)) table)
+  with
+  | Some pairs -> pairs
+  | None -> no_frame
 
 let flag f m = yes_no (f m)
 
@@ -71,17 +79,17 @@ let party_menu =
 
 let info_page = 1
 
+let summary_text = function
+  | Some p when p = info_page ->
+      [ ("species", opt Fun.id (A.Party_species.read_shown ())) ]
+  | Some p when p = A.Summary_moves.moves_page ->
+      [ ("moves", names (List.init 4 A.Summary_moves.read_row)) ]
+  | _ -> []
+
 let summary () =
-  let page = on_frame R.Summary_screen.probes R.Summary_screen.page in
-  let text =
-    match page with
-    | Some p when p = info_page ->
-        [ ("species", opt Fun.id (A.Party_species.read_shown ())) ]
-    | Some p when p = A.Summary_moves.moves_page ->
-        [ ("moves", names (List.init 4 A.Summary_moves.read_row)) ]
-    | _ -> []
-  in
-  ("page", opt string_of_int page) :: text
+  match on_frame R.Summary_screen.probes R.Summary_screen.page with
+  | None -> no_frame
+  | Some page -> ("page", opt string_of_int page) :: summary_text page
 
 let battle =
   fields R.Battle_screen.probes

@@ -66,23 +66,37 @@ let pick_preferring ?max_score line candidates ~fallback m =
   | No_match _ -> pick ?max_score line fallback m
 
 let upload ?ink glyphs line text =
-  match template ?ink glyphs line text with
-  | Ok png -> probe ?ink line text ~template:(Effects.upload_template png)
-  | Error why -> invalid_arg why
+  Result.map
+    (fun png -> probe ?ink line text ~template:(Effects.upload_template png))
+    (template ?ink glyphs line text)
 
 let probes ?ink glyphs line candidates =
-  List.map (upload ?ink glyphs line) candidates
+  let rec go acc = function
+    | [] -> Ok (List.rev acc)
+    | text :: rest -> (
+        match upload ?ink glyphs line text with
+        | Ok p -> go (p :: acc) rest
+        | Error _ as err -> err)
+  in
+  go [] candidates
 
-let read_preferring ?max_score ?ink glyphs line candidates ~fallback =
-  let probes = probes ?ink glyphs line (candidates @ fallback) in
+let await_probes line probes =
   let ids = List.map (fun (p : Wire.probe_spec) -> p.id) probes in
   let all_there m = List.for_all (fun id -> Effects.probe m id <> None) ids in
   match
     Effects.with_probes probes (fun () ->
         Effects.await ~timeout_ms:frame_timeout_ms all_there)
   with
-  | Holds m -> pick_preferring ?max_score line candidates ~fallback m
-  | Timeout -> failwith ("no frame with the probes of " ^ line.id)
+  | Holds m -> Ok m
+  | Timeout -> Error ("no frame with the probes of " ^ line.Text_lines.id)
+
+let read_preferring ?max_score ?ink glyphs line candidates ~fallback =
+  Result.bind
+    (probes ?ink glyphs line (candidates @ fallback))
+    (fun ps ->
+      Result.map
+        (pick_preferring ?max_score line candidates ~fallback)
+        (await_probes line ps))
 
 let read ?max_score ?ink glyphs line candidates =
   read_preferring ?max_score ?ink glyphs line candidates ~fallback:[]

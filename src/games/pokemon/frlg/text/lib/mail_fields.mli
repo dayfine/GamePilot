@@ -14,24 +14,27 @@ val unknown_word : string
 val gap : int
 (** The blank pixels after a word: 17. *)
 
-val line : Glyph_table.t -> string -> Text_lines.t
-(** Field 1's line for this candidate: its width plus {!gap}. Raises
-    [Invalid_argument] for a character the font lacks. *)
+val line : Glyph_table.t -> string -> (Text_lines.t, string) result
+(** Field 1's line for this candidate: its width plus {!gap}. [Error] for a
+    character the font lacks. *)
 
 val pick :
   Glyph_table.t -> string list -> Effects.measurements -> Line_reading.reading
 (** The best of the candidates, each scored on its own {!line}. *)
 
-val read : Glyph_table.t -> string list -> Line_reading.reading
+val read : Glyph_table.t -> string list -> (Line_reading.reading, string) result
 (** Uploads each candidate's template, subscribes them, picks from the first
-    frame with them all, and unsubscribes. Raises [Failure] if no such frame
-    comes within a second. *)
+    frame with them all, and unsubscribes. [Error] for a character the font
+    lacks or no such frame within a second. *)
 
 val await_read :
-  Glyph_table.t -> string list -> timeout_ms:int -> Line_reading.reading
+  Glyph_table.t ->
+  string list ->
+  timeout_ms:int ->
+  (Line_reading.reading, string) result
 (** As {!read}, but from the first frame on which a candidate reads, for an
     editor still opening; after [timeout_ms], the last frame's reading (or
-    [No_match] when no frame had the probes). *)
+    [No_match] when no frame had the probes). [Error] if a candidate fails. *)
 
 (** {1 Any field} *)
 

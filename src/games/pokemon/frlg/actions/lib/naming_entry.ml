@@ -178,8 +178,8 @@ let read_cell ~max_chars i =
       (List.filter (fun c -> c <> blank) K.charset)
       ~fallback:[ blank ]
   with
-  | Read { text; _ } -> Some text
-  | No_match _ -> None
+  | Ok (Read { text; _ }) -> Some text
+  | Ok (No_match _) | Error _ -> None
 
 let screen_game_steps ~max_chars =
   { read_page; read_key; read_cell = read_cell ~max_chars; press }

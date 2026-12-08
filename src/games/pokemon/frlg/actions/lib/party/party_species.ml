@@ -6,9 +6,9 @@ let read_shown () =
     Text.Line_reading.read (Text_data.glyphs ()) Text.Text_lines.summary_species
       (List.map snd species)
   with
-  | Read { text; _ } ->
+  | Ok (Read { text; _ }) ->
       Option.map fst (List.find_opt (fun (_, name) -> name = text) species)
-  | No_match _ -> None
+  | Ok (No_match _) | Error _ -> None
 
 let read_member ~log slot =
   let species = Summary_paging.settled read_shown in

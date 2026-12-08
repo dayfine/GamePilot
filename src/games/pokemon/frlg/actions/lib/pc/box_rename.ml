@@ -105,8 +105,8 @@ let press b =
 
 let label line candidates =
   match Text.Line_reading.read (Text_data.glyphs ()) line candidates with
-  | Read { text; _ } -> Some text
-  | No_match _ -> None
+  | Ok (Read { text; _ }) -> Some text
+  | Ok (No_match _) | Error _ -> None
 
 (* The walk to the box screen and back out is Pc_box's, on Pc_screen's
    probes. *)

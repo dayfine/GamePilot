@@ -20,7 +20,10 @@ let look_timeout_ms = 1000
 let has_line m = Effects.probe m (Text.Line_reading.probe_id line text) <> None
 
 let read () =
-  Effects.with_probes (probes ()) (fun () ->
-      match Effects.await ~timeout_ms:look_timeout_ms has_line with
-      | Holds m -> shows m
-      | Timeout -> false)
+  match probes () with
+  | Error _ -> false
+  | Ok ps ->
+      Effects.with_probes ps (fun () ->
+          match Effects.await ~timeout_ms:look_timeout_ms has_line with
+          | Holds m -> shows m
+          | Timeout -> false)

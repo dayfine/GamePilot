@@ -40,13 +40,18 @@ let counted plan ~before ~after =
 (* Not in the C++ (its "Detect '???' screen?" TODO): field 1 must read the
    expected word before PLUS. *)
 let check_editor ~frame ~word =
-  let reading =
+  let result =
     Text.Mail_fields.await_read (Text_data.glyphs ())
       [ word; Text.Mail_fields.unknown_word; Text.Mail_fields.blank ]
       ~timeout_ms:wait_ms
   in
   Effects.save_run_frame frame;
-  Option.iter (M.fail "mail_glitch_not_active") (editor_verdict ~word reading)
+  match result with
+  | Ok reading ->
+      Option.iter
+        (M.fail "mail_glitch_not_active")
+        (editor_verdict ~word reading)
+  | Error why -> M.fail "mail_glitch_not_active" why
 
 let mail_on_top m = Bag_screen.cursor_row m = Some 0
 

@@ -147,8 +147,8 @@ let looking f =
 
 let text line candidates =
   match Text.Line_reading.read (Text_data.glyphs ()) line candidates with
-  | Read { text; _ } -> Some text
-  | No_match _ -> None
+  | Ok (Read { text; _ }) -> Some text
+  | Ok (No_match _) | Error _ -> None
 
 (* The walk to WITHDRAW ITEM's list is Pc_box's, on the PC's and item
    storage's probes. *)

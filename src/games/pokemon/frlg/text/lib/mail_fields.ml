@@ -3,17 +3,18 @@ let unknown_word = "???"
 let gap = 17
 
 let line glyphs text =
-  match Text_drawing.text_width glyphs text with
-  | Ok width -> Text_lines.mail_field_one ~width:(width + gap)
-  | Error why -> invalid_arg why
+  Result.map
+    (fun width -> Text_lines.mail_field_one ~width:(width + gap))
+    (Text_drawing.text_width glyphs text)
 
 (* The candidate's score on its own line, whatever it is. *)
 let score glyphs m text =
-  match
-    Line_reading.pick ~max_score:Float.infinity (line glyphs text) [ text ] m
-  with
-  | Read { score; _ } -> Some (text, score)
-  | No_match _ -> None
+  match line glyphs text with
+  | Error _ -> None
+  | Ok l -> (
+      match Line_reading.pick ~max_score:Float.infinity l [ text ] m with
+      | Read { score; _ } -> Some (text, score)
+      | No_match _ -> None)
 
 let pick glyphs candidates m : Line_reading.reading =
   let scored = List.filter_map (score glyphs m) candidates in
@@ -25,44 +26,60 @@ let pick glyphs candidates m : Line_reading.reading =
 
 let frame_timeout_ms = 1000
 
-let upload glyphs text =
-  let line = line glyphs text in
-  match Line_reading.template glyphs line text with
-  | Ok png ->
-      Line_reading.probe line text ~template:(Effects.upload_template png)
-  | Error why -> invalid_arg why
+let upload_on glyphs text l =
+  let make png =
+    Line_reading.probe l text ~template:(Effects.upload_template png)
+  in
+  Result.map make (Line_reading.template glyphs l text)
+
+let upload glyphs text = Result.bind (line glyphs text) (upload_on glyphs text)
+
+let collect_ok f items =
+  let rec go acc = function
+    | [] -> Ok (List.rev acc)
+    | x :: rest -> (
+        match f x with Ok v -> go (v :: acc) rest | Error _ as err -> err)
+  in
+  go [] items
 
 let uploaded glyphs candidates =
-  let probes = List.map (upload glyphs) candidates in
-  let ids = List.map (fun (p : Wire.probe_spec) -> p.id) probes in
-  (probes, fun m -> List.for_all (fun id -> Effects.probe m id <> None) ids)
+  Result.map
+    (fun probes ->
+      let ids = List.map (fun (p : Wire.probe_spec) -> p.id) probes in
+      (probes, fun m -> List.for_all (fun id -> Effects.probe m id <> None) ids))
+    (collect_ok (upload glyphs) candidates)
+
+let read_with glyphs candidates (probes, all_there) =
+  let await () = Effects.await ~timeout_ms:frame_timeout_ms all_there in
+  match Effects.with_probes probes await with
+  | Holds m -> Ok (pick glyphs candidates m)
+  | Timeout -> Error "no frame with the mail field's probes"
 
 let read glyphs candidates =
-  let probes, all_there = uploaded glyphs candidates in
-  match
-    Effects.with_probes probes (fun () ->
-        Effects.await ~timeout_ms:frame_timeout_ms all_there)
-  with
-  | Holds m -> pick glyphs candidates m
-  | Timeout -> failwith "no frame with the mail field's probes"
+  Result.bind (uploaded glyphs candidates) (read_with glyphs candidates)
 
 let nothing : Line_reading.reading =
   No_match { best = None; score = Float.infinity }
 
-let await_read glyphs candidates ~timeout_ms =
-  let probes, all_there = uploaded glyphs candidates in
-  let reads m =
-    all_there m
-    &&
-    match pick glyphs candidates m with Read _ -> true | No_match _ -> false
+let is_read glyphs candidates all_there m =
+  all_there m
+  && match pick glyphs candidates m with Read _ -> true | No_match _ -> false
+
+let await_with glyphs candidates ~timeout_ms (probes, all_there) =
+  let await () =
+    Effects.await ~timeout_ms (is_read glyphs candidates all_there)
   in
-  Effects.with_probes probes (fun () ->
-      match Effects.await ~timeout_ms reads with
-      | Holds m -> pick glyphs candidates m
-      | Timeout -> (
-          match Effects.read () with
-          | Some m when all_there m -> pick glyphs candidates m
-          | _ -> nothing))
+  match Effects.with_probes probes await with
+  | Holds m -> pick glyphs candidates m
+  | Timeout -> (
+      match Effects.read () with
+      | Some m when all_there m -> pick glyphs candidates m
+      | _ -> nothing)
+
+let await_read glyphs candidates ~timeout_ms =
+  Result.map
+    (await_with glyphs candidates ~timeout_ms)
+    (uploaded glyphs candidates)
 
 let first_left = 41
 

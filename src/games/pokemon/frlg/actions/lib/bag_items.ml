@@ -118,8 +118,8 @@ let read_row candidates row =
       (Text.Text_lines.bag_row row)
       candidates
   with
-  | Read { text; _ } -> Some text
-  | No_match _ -> None
+  | Ok (Read { text; _ }) -> Some text
+  | Ok (No_match _) | Error _ -> None
 
 type found = Found of { index : int; row : int } | Absent | Unread
 

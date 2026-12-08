@@ -182,7 +182,9 @@ let mail_candidates = [ "ABRA"; Mail_fields.unknown_word; Mail_fields.blank ]
 let mail_probes dir screen =
   List.concat_map
     (fun text ->
-      line_probes dir screen glyphs dark (Mail_fields.line glyphs text) [ text ])
+      match Mail_fields.line glyphs text with
+      | Ok line -> line_probes dir screen glyphs dark line [ text ]
+      | Error why -> failwith why)
     mail_candidates
 
 (* The box title: each candidate on its own line, centred as the game

@@ -119,8 +119,8 @@ let menu_top () =
       (Text.Item_pc_lines.menu_row 0)
       player_pc_menu_tops
   with
-  | Read { text; _ } -> Some text
-  | No_match _ -> None
+  | Ok (Read { text; _ }) -> Some text
+  | Ok (No_match _) | Error _ -> None
 
 let item_list_shown () =
   match Effects.read () with

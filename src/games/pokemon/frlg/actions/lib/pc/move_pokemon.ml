@@ -175,8 +175,8 @@ let read_row0_line line =
   match
     Text.Line_reading.read (Text_data.glyphs ()) line mon_menu_candidates
   with
-  | Read { text; _ } -> Some text
-  | No_match _ -> None
+  | Ok (Read { text; _ }) -> Some text
+  | Ok (No_match _) | Error _ -> None
 
 (* PC Pokémon menus are bottom-aligned: MOVE/SHIFT have 6 rows (top at row -1
    relative to 5-row WITHDRAW), PLACE/CANCEL has 2 rows (top at row 3). *)

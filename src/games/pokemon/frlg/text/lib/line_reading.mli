@@ -74,10 +74,10 @@ val probes :
   Glyph_table.t ->
   Text_lines.t ->
   string list ->
-  Wire.probe_spec list
+  (Wire.probe_spec list, string) result
 (** One probe per candidate, its template uploaded (the handler sends each
     distinct PNG once per connection); the caller subscribes them and {!pick}s.
-    Raises [Invalid_argument] if a candidate cannot be drawn on the line. *)
+    [Error] if a candidate cannot be drawn on the line. *)
 
 val read_preferring :
   ?max_score:float ->
@@ -86,7 +86,7 @@ val read_preferring :
   Text_lines.t ->
   string list ->
   fallback:string list ->
-  reading
+  (reading, string) result
 (** {!read}, picked with {!pick_preferring}: one frame for both lists. *)
 
 val read :
@@ -95,7 +95,7 @@ val read :
   Glyph_table.t ->
   Text_lines.t ->
   string list ->
-  reading
+  (reading, string) result
 (** Subscribes {!probes} and {!pick}s from the first frame that has them all,
-    then unsubscribes them. Raises [Invalid_argument] if a candidate cannot be
-    drawn on the line, and [Failure] if no such frame comes within a second. *)
+    then unsubscribes them. [Error] if a candidate cannot be drawn on the line
+    or no such frame comes within a second. *)
