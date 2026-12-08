@@ -19,16 +19,21 @@ let landmark : Camera_aim.landmark =
     area = { x = 400; y = 40; w = 1100; h = 360 };
     target_x = 882;
     tolerance_px = 30;
-    max_score = 0.012;
+    matcher = Colour_mse { max_score = 0.012 };
   }
 
-let fake_game_steps ?(seen = true) ?(px_per_ms = 2.0) ?(sign = 1.) start =
+(* [score] is what every frame's best placement scores: 0.003 is the clock
+   under colour difference. *)
+let fake_game_steps ?(seen = true) ?(score = 0.003) ?(px_per_ms = 2.0)
+    ?(sign = 1.) start =
   let x = ref (float_of_int start) in
   let taps = ref [] in
   let steps : Camera_aim.game_steps =
     {
-      read_left_px =
-        (fun () -> if seen then Some (int_of_float (Float.round !x)) else None);
+      read_sighting =
+        (fun () ->
+          if seen then Some { left_px = int_of_float (Float.round !x); score }
+          else None);
       turn =
         (fun ~x:dir ~hold_ms ->
           taps := (dir, hold_ms) :: !taps;
@@ -69,6 +74,33 @@ let test_landmark_not_seen _ =
   let steps, _, _ = fake_game_steps ~seen:false 900 in
   assert_equal "landmark_not_seen" (code (Camera_aim.align steps rate landmark))
 
+let test_colour_score_too_high _ =
+  let steps, _, taps = fake_game_steps ~score:0.02 1066 in
+  assert_equal "landmark_not_seen" (code (Camera_aim.align steps rate landmark));
+  assert_equal [] !taps
+
+(* Grey correlation in haze: the target scores 0.61-0.67, elsewhere 0.30-0.42. *)
+let ncc_landmark = { landmark with matcher = Grey_ncc { min_score = 0.5 } }
+
+let test_ncc_aims_on_a_high_score _ =
+  let steps, x, _ = fake_game_steps ~score:0.64 1066 in
+  assert_equal "ok" (code (Camera_aim.align steps rate ncc_landmark));
+  assert_bool "lands within tolerance" (Float.abs (!x -. 882.) <= 30.)
+
+let test_ncc_low_score_is_not_the_landmark _ =
+  let steps, _, taps = fake_game_steps ~score:0.38 1066 in
+  match Camera_aim.align steps rate ncc_landmark with
+  | Error (Not_seen { score = Some 0.38 }) -> assert_equal [] !taps
+  | _ -> assert_failure "a 0.38 correlation counted as the landmark"
+
+let test_is_landmark _ =
+  let mse = Camera_aim.Colour_mse { max_score = 0.012 } in
+  let ncc = Camera_aim.Grey_ncc { min_score = 0.5 } in
+  assert_bool "low mse" (Camera_aim.is_landmark mse 0.012);
+  assert_bool "high mse" (not (Camera_aim.is_landmark mse 0.6));
+  assert_bool "high ncc" (Camera_aim.is_landmark ncc 0.5);
+  assert_bool "low ncc" (not (Camera_aim.is_landmark ncc 0.004))
+
 let test_gives_up_when_it_does_not_move _ =
   let steps, _, taps = fake_game_steps ~px_per_ms:0. 1000 in
   assert_equal "camera_not_aimed" (code (Camera_aim.align steps rate landmark));
@@ -96,6 +128,11 @@ let () =
            "other stick sign turns the other way"
            >:: test_other_sign_turns_the_other_way;
            "landmark not seen" >:: test_landmark_not_seen;
+           "colour score too high" >:: test_colour_score_too_high;
+           "ncc aims on a high score" >:: test_ncc_aims_on_a_high_score;
+           "ncc low score is not the landmark"
+           >:: test_ncc_low_score_is_not_the_landmark;
+           "is_landmark" >:: test_is_landmark;
            "gives up after max taps" >:: test_gives_up_when_it_does_not_move;
            "tap ms bounds" >:: test_tap_ms_bounds;
            "tolerance under half a tap" >:: test_check_tolerance;

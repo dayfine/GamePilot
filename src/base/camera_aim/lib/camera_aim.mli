@@ -12,6 +12,18 @@
 type box = { x : int; y : int; w : int; h : int }
 (** A rectangle in 1920x1080 pixels. *)
 
+(** How a template placement is scored, and which scores are the landmark. *)
+type matcher =
+  | Colour_mse of { max_score : float }
+      (** Mean squared colour difference ([core.template_match@1], 0 best): the
+          landmark scores [max_score] or less. *)
+  | Grey_ncc of { min_score : float }
+      (** Grey normalized cross-correlation ([core.template_ncc@1], -1..1, 1
+          best): the landmark scores [min_score] or more. Holds in haze. *)
+
+val is_landmark : matcher -> float -> bool
+(** Whether a placement scoring that much is the landmark. *)
+
 type landmark = {
   template : string;
       (** The template PNG's file name, in the game's assets folder. *)
@@ -20,9 +32,7 @@ type landmark = {
       (** The template's left edge, in 1920-wide pixels, when the camera is
           aimed. *)
   tolerance_px : int;  (** How far off [target_x] still counts as aimed. *)
-  max_score : float;
-      (** The worst template-match score (mean squared error, 0 best) that is
-          still the landmark. *)
+  matcher : matcher;  (** How the template is matched and scored. *)
 }
 (** A far landmark a plan aims the camera at. *)
 
@@ -40,21 +50,28 @@ type tap_rate = {
 }
 (** How a game's camera answers right-stick taps. *)
 
+type sighting = {
+  left_px : int;  (** The placement's left edge, in 1920-wide pixels. *)
+  score : float;  (** Its score, under the landmark's {!matcher}. *)
+}
+(** The template's best placement in the landmark's area on one frame. *)
+
 type game_steps = {
-  read_left_px : unit -> int option;
-      (** The landmark's left edge on a fresh frame, 1920-wide pixels, or [None]
-          when it is not on screen. *)
+  read_sighting : unit -> sighting option;
+      (** The template's best placement on a fresh frame, whatever its score, or
+          [None] when there is no frame or result. *)
   turn : x:float -> hold_ms:int -> unit;
       (** Hold the right stick at [x] for [hold_ms], then let the camera settle.
       *)
   log : string -> unit;
 }
-(** What aiming reads and does in the game: the landmark's place on a fresh
-    frame, and a right-stick hold. *)
+(** What aiming reads and does in the game: the template's best placement on a
+    fresh frame, and a right-stick hold. *)
 
 (** Why the camera is not aimed. *)
 type error =
-  | Not_seen  (** The landmark is not on screen. *)
+  | Not_seen of { score : float option }
+      (** No placement scores as the landmark; [score] is the best one read. *)
   | Not_aimed of { x : int; taps : int }
       (** Still at [x] after [taps] taps, the most allowed. *)
 
