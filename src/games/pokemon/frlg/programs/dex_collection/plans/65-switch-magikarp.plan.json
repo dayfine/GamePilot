@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "65-switch-magikarp",
+    "title": "From anywhere outdoors: Magikarp in Celadon City (99% Super Rod, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "magikarp",
+        "fragment": "wild_rng_fish_catch",
+        "args": {
+          "town": "celadon",
+          "shore": "celadon_city_shore",
+          "location": "celadon_city",
+          "species": "magikarp"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}
