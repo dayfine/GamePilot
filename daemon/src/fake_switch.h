@@ -18,6 +18,7 @@
 #include <memory>
 #include <mutex>
 #include <opencv2/core.hpp>
+#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -104,6 +105,12 @@ class FakeSwitch : public BoardPort {
   class Link;
   void board_loop();
   void on_message(const std::uint8_t* message, std::size_t bytes);
+  std::optional<std::vector<std::uint8_t>> handle_message_locked(
+      const std::uint8_t* message, std::size_t bytes);
+  std::optional<std::vector<std::uint8_t>> handle_request_status_locked(
+      std::uint8_t id);
+  void handle_button_command_locked(const std::uint8_t* message,
+                                    std::size_t bytes);
   void finish_due_commands(double now);
   void cancel_queued(double now);
   bool replace_on_next_ = false;  // the next state replaces the running one
