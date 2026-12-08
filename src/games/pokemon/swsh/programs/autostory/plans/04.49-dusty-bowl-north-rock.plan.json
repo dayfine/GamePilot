@@ -4,7 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts just inside Dusty Bowl, where 04.48 saves, tall grass on the left. Straight on first, since turning at once walks into that grass and a battle resets the camera; then left, across the bowl and up a grassy slope to a big rock beside a dirt path lined with bare trees. A small rock lower on the slope, in front of the big one, can stop the walk early (one of three verification runs); a wild battle in the slope's grass restarts the legs from where it ends, which still reached the big rock.",
+    "notes": "Starts just inside Dusty Bowl, where 04.48 saves, tall grass on the left. Straight on first, since turning at once walks into that grass and a battle resets the camera; then left, across the bowl and up a grassy slope to a big rock beside a dirt path lined with bare trees. A small rock lower on the slope, in front of the big one, can stop the walk early; a wild battle in the slope's grass restarts the legs from where it ends.",
     "retries": 2
   },
   "checkpoint": {
