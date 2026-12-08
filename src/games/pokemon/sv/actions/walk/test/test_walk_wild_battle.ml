@@ -256,6 +256,17 @@ let test_flee_backs_out_of_move_menu _ =
   (* Up to Run on the move menu does nothing: B backs out, then A runs. *)
   assert_that (after three_turns pressed) (buttons [ "Up"; "B"; "A" ])
 
+(* A move with no PP left: A on it changes nothing. After 8 s on the move menu B backs out and the
+   battle is fled, instead of pressing A until the 90 s limit. *)
+let test_no_pp_move_flees _ =
+  let no_pp = { moves with until_b = true } in
+  let res, pressed, lines = check [ menu 0; no_pp; menu 3; overworld ] in
+  assert_that res battle_over;
+  logged "the move menu stayed up (no PP left?); fleeing." lines;
+  assert_that
+    (List.length (List.filter (fun b -> b = "A") pressed))
+    (le (module Int_ord) 60)
+
 let unknown = List.init 20 (fun _ -> blank)
 
 (* A move menu the reader misses (04.01 testing-5): after 5 s of a screen no
@@ -367,6 +378,7 @@ let () =
            >:: test_late_evolution_is_not_the_talk;
            "a flee backs out of the move menu with B"
            >:: test_flee_backs_out_of_move_menu;
+           "a move with no PP is fled after 8 s" >:: test_no_pp_move_flees;
            "a screen no reader knows gets B after 5 s"
            >:: test_unknown_screen_gets_b;
            "a flee backs out of a screen no reader knows"

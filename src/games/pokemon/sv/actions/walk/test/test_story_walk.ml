@@ -364,7 +364,8 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_screen;
     read_position =
       (fun ~map:_ ~last:_ -> assert_failure "unexpected position read");
-    read_battle_slot = (fun () -> assert_failure "unexpected battle read");
+    (* No battle on screen: ensure_overworld looks for one first. *)
+    read_battle_slot = (fun () -> None);
     read_map_position = (fun ~map:_ ~around:_ -> None);
     read_north_by_map = (fun () -> None);
     read_move_slot = (fun () -> assert_failure "unexpected move read");
