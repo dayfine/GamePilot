@@ -1,0 +1,4 @@
+(library
+ (name pokemon_shiny_timing)
+ (public_name gamepilot.pokemon_shiny_timing)
+ (libraries gamepilot.wire gamepilot.effects))
