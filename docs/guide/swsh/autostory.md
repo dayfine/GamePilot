@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.42-motostoke-stairs-bede --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.44-riverbank-to-bridge-field --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -122,8 +122,10 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.40-motostoke-gym-mission-north | Motostoke Stadium: catch the north patch's Litwick and clear Kabu's gym mission |
 | 04.41-motostoke-kabu | Beat Gym Leader Kabu for the Fire Badge |
 | 04.42-motostoke-stairs-bede | Out of Motostoke Stadium: Hop and Bede at the foot of Motostoke's stairs |
+| 04.43-motostoke-riverbank-bridge | Wild Area: east along Motostoke's wall and across the canal bridge into Motostoke Riverbank |
+| 04.44-riverbank-to-bridge-field | Wild Area: north up Motostoke Riverbank under the road into Bridge Field |
 
-<!-- plans: d333ba214730 -->
+<!-- plans: cea2182db92e -->
 <!-- /generated -->
 
 ## When it stops
