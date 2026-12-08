@@ -135,18 +135,22 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
 
 ## PR gate loop
 
-Each PR goes through, in order: **CI green → qc-structural at the tip → squash merge**. A design
-doc, or a PR reworked twice, waits for the user's review instead; once the user approves it (in chat
-or on GitHub), the main session adds the `user:approved` label and the gate merges it like any
-other at an APPROVED verdict. A PR that changes structure merges
-on its APPROVED verdict like any other (user, 2026-11-24); the main session holds one now and then
-for the user to spot check.
+PRs follow the risk-based autosubmission policy in `.agents/rules/autosubmission-policy.md`
+(Tiers 0–3). Each PR goes through, in order: **CI green → qc-structural at the tip (skipped for
+Tier 0) → squash merge**. A Tier 3 PR — a design doc (`docs/design/`), a PR reworked twice, a
+`gate/policy` change (`AGENTS.md`, `dev/review/`, `.agents/checks/`, `.github/workflows/`, or gate
+rule files), or a PR labeled `review:user` — waits for the user's review instead; once the user
+approves it (in chat or on GitHub), the main session adds the `user:approved` label and the gate
+merges it like any other at an APPROVED verdict. A Tier 2 PR that changes structure merges on its
+APPROVED verdict like any other (user, 2026-11-24); the main session holds one now and then for
+the user to spot check.
 
-- A PR changes structure when it adds, deletes or renames a library module or a `dune` file under
-  `src/`; changes the `.mli` of a library shared across games (`src/base`, `src/core`,
-  `src/pokemon`); changes a format (the plan, goal or places format, `protocol/`, a `*_decode.ml`);
-  or has had two NEEDS_REWORK verdicts. Rename-only PRs count, and so do design docs (`docs/design/`).
-  The gate marks these `merge (structural: <reason>)`, so they are easy to pick for a spot check.
+- A PR is Tier 2 (changes structure) when it adds, deletes or renames a library module or a `dune`
+  file under `src/`; changes the `.mli` of a library shared across games (`src/base`, `src/core`,
+  `src/engine`, `src/pokemon`); changes a format (the plan, goal or places format, `protocol/`, a
+  `*_decode.ml`); or exceeds Tier 1 size (`> 15` files or `> 400` changed lines). Rename-only PRs
+  count. The gate marks these `merge (structural: <reason>)`, so they are easy to pick for a spot
+  check.
 
 - qc-structural (`.agents/agents/qc-structural.md`, rows in
   `.agents/rules/qc-structural-authority.md`) runs only on green CI. It posts its verdict as a
@@ -160,21 +164,29 @@ for the user to spot check.
   checking after each merge that the next one still merges cleanly.
 - **An agent merges only with `sh dev/review/merge_pr.sh N --message "<body>"`**, never with
   `gh pr merge`, the merge API or the web page. It reads the gate at the PR's head and merges only
-  on `merge` or `merge (structural: <reason>)`, marking a draft ready itself; it passes that head's
-  SHA to GitHub, so a push in between fails the merge, and it sets the squash title
-  (`<PR title> (#N)`, or `--title`) and message. Anything else it refuses with the reason;
-  `--dry-run` only reports. Don't mark a PR ready in order to merge it. The user's own merges on
-  GitHub do not go through it and nothing blocks them: there is no required check or branch
-  protection. `sh dev/review/ungated_merges.sh [COUNT]` lists the recent merges that had no
+  on `merge`, `merge (tier 0: <reason>)`, or `merge (structural: <reason>)`, marking a draft ready
+  itself; it passes that head's SHA to GitHub, so a push in between fails the merge, and it sets
+  the squash title (`<PR title> (#N)`, or `--title`) and message. Anything else it refuses with the
+  reason; `--dry-run` only reports. Don't mark a PR ready in order to merge it. The user's own
+  merges on GitHub do not go through it and nothing blocks them: there is no required check or
+  branch protection. `sh dev/review/ungated_merges.sh [COUNT]` lists the recent merges that had no
   APPROVED verdict at their head when they merged (on 2026-12-06, #801 and #807 merged that way
   seconds after being marked ready).
-- Docs-only PRs (every file `.md` or under `docs/`) skip qc-structural. CI is still required, but
-  a PR of prose only (every file a `.md` added or changed in place, outside `docs/guide/` and
-  `.agents/`) needs only the `review-tools` check: no build reads such a file's text (user,
-  2026-11-25). A guide page waits for the builds (`gamepilot guide --check`), an agent's rules for
-  Harness Check, and a deleted or renamed page for the builds (the registry's docs must exist).
+- **Tier 0 PRs skip qc-structural** (CI is still required):
+  1. **Docs-only** (every file `.md` or under `docs/`, excluding `docs/design/` and `gate/policy`
+     files). A PR of prose only (every file a `.md` added or changed in place, outside
+     `docs/guide/` and `.agents/`) needs only the `review-tools` check: no build reads such a
+     file's text (user, 2026-11-25). A guide page waits for the builds (`gamepilot guide --check`),
+     an agent's rules for Harness Check, and a deleted or renamed page for the builds (the
+     registry's docs must exist).
+  2. **`.ml` comment-only** (every file modified `.ml`, `<= 20` files, `<= 400` changed lines,
+     verified identical outside comments by `dev/lint/lib/comment_only.ml` via
+     `dev/review/annotate_comment_only.py`; OCaml attributes `[@...]` count as code).
+  3. **Waiver-shrink-only** (modifies only `dev/lint/ocaml_lint_exceptions.conf`, `additions == 0`,
+     `deletions > 0`).
 - `sh dev/review/pr_gate_status.sh [PR...]` prints each open PR's CI, verdict (ok / rework /
-  stale(<sha>) / none / skip) and next step (`merge`, `merge (structural: <reason>)`, or `user review (<reason>)`).
+  stale(<sha>) / none / skip) and next step (`merge`, `merge (tier 0: <reason>)`,
+  `merge (structural: <reason>)`, or `user review (<reason>)`).
   `--sync-draft` also sets each PR's draft flag from its DRAFT column, so GitHub's ready PRs are
   the merge and review queue.
   `sh dev/review/format_only_changes.sh` lists files changed only in formatting; CI prints the same list as warnings.

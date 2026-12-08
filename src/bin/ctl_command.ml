@@ -12,7 +12,7 @@ let readers_usage () =
   String.concat ""
     (List.map
        (fun (r : Ctl_script.reader) ->
-         Printf.sprintf "    %-11s %s\n" r.name r.doc)
+         Printf.sprintf "    %-18s %s\n" r.name r.doc)
        Checkpoint_families.ctl_readers)
 
 (* The game resume goes back to, as the usage names it. *)
@@ -101,7 +101,7 @@ let print_fields =
   List.iter (fun (field, value) -> Printf.printf "%s: %s\n%!" field value)
 
 (* Runs one step on the connection; [Error] stops the script. *)
-let exec port (step : Ctl_script.step) =
+let exec port ~picture (step : Ctl_script.step) =
   match step with
   | Press _ | Stick _ | Wait _ ->
       ignore (Effects.submit (Ctl_script.commands step) : Wire.batch_done);
@@ -109,12 +109,11 @@ let exec port (step : Ctl_script.step) =
   | Shot file ->
       ignore (Effects.save_frame (absolute file) : int);
       Ok ()
-  | Read name -> (
-      match Checkpoint_families.ctl_reader name with
-      | None -> Error ("unknown reader " ^ name)
-      | Some reader ->
-          print_fields (reader.read ());
-          Ok ())
+  | Read name ->
+      Result.map
+        (fun (reader : Ctl_script.reader) ->
+          print_fields (reader.read ~picture))
+        (Checkpoint_families.ctl_reader name)
   | Status -> Result.map ignore (Status_command.show port)
 
 let describe_error = function
@@ -125,9 +124,9 @@ let describe_error = function
   | e -> Printexc.to_string e
 
 (* One step and its line: [ok N LINE], or [error N LINE: why] and [false]. *)
-let step_line port (n, text, step) =
+let step_line port ~picture (n, text, step) =
   let outcome =
-    match exec port step with
+    match exec port ~picture step with
     | result -> result
     | exception e -> Error (describe_error e)
   in
@@ -142,10 +141,12 @@ let step_line port (n, text, step) =
 (* Runs the steps in order and stops at the first error; exit code 0 or 1.
    The lease is taken first when any step presses. *)
 let run_steps f steps =
-  let all_ok () = List.for_all (step_line f.port) steps in
+  let all_ok (backend : Wire.backend) =
+    List.for_all (step_line f.port ~picture:backend.viewport) steps
+  in
   let input = List.exists (fun (_, _, s) -> Ctl_script.sends_input s) steps in
   let lease = if input then Some (f.owner, None) else None in
-  match Live.run ~port:f.port ~client ?lease all_ok with
+  match Live.run_with_backend ~port:f.port ~client ?lease all_ok with
   | true -> 0
   | false -> 1
   | exception e ->

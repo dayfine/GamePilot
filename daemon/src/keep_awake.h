@@ -2,9 +2,7 @@
 // presses a harmless key (B by default) as a batch of its own. It never
 // presses while a client's batch is queued or running, while a client holds
 // the input lease (input_lease.h), nor within `idle_ms` of a client's submit,
-// so it cannot land inside a program's or a person's input. It
-// replaces a second client that pressed B (gp_keepawake.py), which the
-// daemon's old one-client rule locked out.
+// so it cannot land inside a program's or a person's input.
 //
 // The rule is here, the press is the server's: it asks `due` each loop pass
 // and, when it says yes, submits the press and calls `pressed`.
@@ -20,15 +18,9 @@
 
 namespace gamepilot {
 
-// The key: a button, or kRightStickKey, a nudge of the right stick up then
-// down (the Switch only). PLZA's daemons use the stick: a button is not
-// harmless in every PLZA state (B backs out of the new game's menus, A
-// answers), while the right stick only moves the camera in the field and does
-// nothing in a dialogue, a menu or a battle's HUD; and a console left idle
-// with no keep-awake dims its screen, which then reads as nothing (console B,
-// 2026-11-25, 01.03's run 2). Up and down, not sideways: a sideways nudge
-// turned the camera, and PLZA's walk legs are aimed from where it looks
-// (02.01's run 1 walked into the alley's crates).
+// The keep-awake input: a button, or kRightStickKey, a brief vertical right-
+// stick nudge (up then down, Switch only) that prevents screen dimming without
+// pressing menu/dialogue buttons or rotating the horizontal camera angle.
 struct KeepAwakeOptions {
   double idle_ms = 0;  // 0 = off
   std::string key = "B";

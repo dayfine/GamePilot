@@ -3,9 +3,9 @@
 # agent merges: never `gh pr merge` or the merge API by hand.
 #   sh dev/review/merge_pr.sh N --message TEXT [--title TEXT] [--dry-run]
 # It reads the PR once, computes its gate row (dev/review/gate_row.py, as pr_gate_status.sh does)
-# and goes on only when the PR is open and its next step is `merge` or `merge (structural: ...)`:
-# CI green and an APPROVED qc-structural verdict at exactly that head, or the docs-only and
-# prose-only rules. Anything else (`run qc-structural`, `wait for CI`, `user review (...)`, ...)
+# and goes on only when the PR is open and its next step is `merge`, `merge (tier 0: ...)` or
+# `merge (structural: ...)`: CI green and an APPROVED qc-structural verdict at exactly that head,
+# or the Tier 0 (docs-only, comment-only, waiver-shrink) and prose-only rules. Anything else (`run qc-structural`, `wait for CI`, `user review (...)`, ...)
 # is refused with the row's reason, exit 1. Then it marks a draft ready and merges with the head
 # SHA it judged, so a push in between makes GitHub refuse the merge (409) rather than merge a
 # commit nobody reviewed.
@@ -50,18 +50,20 @@ field() { # name: one top-level field of the PR as read
 # The PR first, then its files: the head judged is the one this read names, and the merge below
 # names it too, so files of a later push cannot be merged under this head's verdict.
 gh pr view "$pr" --repo "$repo" \
-    --json number,title,state,isDraft,headRefOid,reviews,statusCheckRollup,mergeable,labels >"$view"
+    --json number,title,state,isDraft,baseRefOid,headRefOid,reviews,statusCheckRollup,mergeable,labels >"$view"
 gh api --paginate "repos/$repo/pulls/$pr/files?per_page=100" \
-    --jq '.[] | {path: .filename, status: .status}' >"$files"
+    --jq '.[] | {path: .filename, status: .status, additions: .additions, deletions: .deletions}' >"$files"
 state=$(field state)
 sha=$(field headRefOid)
 [ "$state" = OPEN ] || refuse "it is $state"
+base_sha=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1])).get("baseRefOid") or "")' "$view")
+python3 -I "$here/annotate_comment_only.py" "$repo" "$base_sha" "$sha" "$files"
 row=$(python3 -I "$here/gate_row.py" "$files" <"$view")
 ci=$(printf '%s\n' "$row" | cut -f 2)
 struct=$(printf '%s\n' "$row" | cut -f 3)
 next=$(printf '%s\n' "$row" | cut -f 4)
 case $next in
-merge | "merge (structural: "*) ;;
+merge | "merge (structural: "* | "merge (tier 0: "*) ;;
 *) refuse "the gate's next step at $sha is \"$next\" (CI $ci, qc-structural $struct)" ;;
 esac
 [ -n "$title" ] || title="$(field title) (#$pr)"

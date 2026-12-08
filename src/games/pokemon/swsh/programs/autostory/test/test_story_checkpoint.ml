@@ -268,6 +268,7 @@ let test_walk_clearing_battles_dialog_on_the_way () =
       area = None;
       endpoint = Some Fade_white;
       stop_on_wall = false;
+      stop_on_area = false;
       stall_check = true;
       style = Free_camera;
     }
@@ -343,6 +344,7 @@ let test_walk_clearing_battles_endpoint_during_stall () =
       area = None;
       endpoint = Some Dialog;
       stop_on_wall = false;
+      stop_on_area = false;
       stall_check = true;
       style = Steer;
     }
@@ -558,6 +560,7 @@ let test_wall_arrival () =
       style = Steer;
       endpoint = None;
       stop_on_wall = true;
+      stop_on_area = false;
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
@@ -638,6 +641,7 @@ let test_wall_walk_reads_y_comm_icon () =
       style = Steer;
       endpoint = None;
       stop_on_wall = true;
+      stop_on_area = false;
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
@@ -755,6 +759,32 @@ let () =
       | Ok _ -> failwith "expected a Bridge Field walk"
       | Error reason -> failwith reason));
   check_walk_args (("area", `String "Hammerlocke") :: args) "args.area";
+  (* end area: the walk stops on its area's banner, so it needs an area. *)
+  (match Swsh_plan_format.action_of_plan ~game:"swsh" "walk" with
+  | None -> failwith "missing walk decoder"
+  | Some decode -> (
+      match
+        decode ~where:"args."
+          [
+            ("legs", leg 200);
+            ("end", `String "area");
+            ("area", `String "Bridge Field");
+          ]
+      with
+      | Ok
+          (Swsh_rules.Action.Walk
+             { endpoint = None; stop_on_wall = false; stop_on_area = true; _ })
+        ->
+          ()
+      | Ok _ -> failwith "expected a walk that ends at its area"
+      | Error reason -> failwith reason));
+  check_walk_args
+    [ ("legs", leg 200); ("end", `String "area") ]
+    "args.end area needs an area";
+  check_walk_args
+    [ ("legs", leg 200); ("end", `String "town") ]
+    "args.end must be fade_white, fade_black, dialog, prompt, wall, area or \
+     done";
   check_walk_args (("style", `String "face_then_walk") :: args) "args.style";
   check_walk_args (("earliest_end_ms", `Int 201) :: args) "args.earliest_end_ms";
   check_walk_args [ ("legs", leg 0); ("end", `String "fade_black") ] "args.legs";

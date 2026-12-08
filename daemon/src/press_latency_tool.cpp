@@ -10,10 +10,9 @@
 // frame. With --serial and --capture it runs on the console: the board's
 // session (board_session.h, as a Pro Controller in the board's NS1 Wired Pro
 // Controller mode, which it never changes) and the capture card. It presses
-// Start by default, in the FRLG overworld: the start menu opens and closes at
-// once, and the harness looks at the menu's side of the GBA picture. Exits 0
-// when nothing was missed and the spread (p99 - median) is under --gate-ms (PR
-// #44, F4).
+// Start by default and watches the right third of the GBA picture for an
+// immediate menu open/close. Exits 0 when nothing was missed and the spread
+// (p99 - median) is under --gate-ms.
 
 #include <cstdio>
 #include <cstdlib>
@@ -49,7 +48,7 @@ bool parse_number(const char* text, double& value) {
 constexpr gamepilot::KeyMask kGbaA = 1u << 0;
 constexpr gamepilot::KeyMask kGbaStart = 1u << 3;
 
-// The right third of the GBA picture, where FRLG's start menu opens.
+// The right third of the GBA picture, where a start menu opens.
 constexpr gamepilot::Box kStartMenuSide{0.7, 0, 0.3, 1};
 
 int report(const gamepilot::PressLatencyPlan& plan,

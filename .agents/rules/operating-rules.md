@@ -181,8 +181,9 @@ The program never soft resets or goes back to the last save while a shiny target
 
 - Why: piled-up PRs go stale, conflict and hide progress (said in a working session, 2026-11-29).
 - Apply: when `sh dev/review/pr_gate_status.sh` shows green CI with no current verdict, start
-  qc-structural at once and merge on APPROVED (`sh dev/review/merge_pr.sh`), without waiting for
-  the owning agent.
+  qc-structural at once (Tier 0 PRs skip qc-structural per `.agents/rules/autosubmission-policy.md`)
+  and merge when the gate allows (`sh dev/review/merge_pr.sh`), without waiting for the owning
+  agent.
 
 ### Keep at most five open PRs per game, and label every PR
 
@@ -192,8 +193,9 @@ The program never soft resets or goes back to the last save while a shiny target
   (`gh pr list --label game:<game>`). At five, merge, finish or close one first. Label each PR at
   creation and keep the labels current:
   - `game:<game>` (`game:sv`, `game:swsh`, ...) for game code, plans or maps.
-  - `review:user` while it waits on the user (a design doc, a PR reworked twice, a design
-    question); remove it once the user has answered.
+  - `review:user` while it waits on the user (a design doc, a PR reworked twice, a `gate/policy`
+    change, or a design question; enforced as Tier 3 by `dev/review/gate_row.py`); remove it once
+    the user has answered.
   - `stacked` while its base is another open PR; remove it when it is retargeted to main.
   - `design` for a design doc or a PR whose main question is a design call.
   Briefs for agents that open PRs say which labels to set.

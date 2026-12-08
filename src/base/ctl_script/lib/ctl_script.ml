@@ -146,5 +146,27 @@ let commands = function
 type reader = {
   name : string;
   doc : string;
-  read : unit -> (string * string) list;
+  read : picture:Wire.box -> (string * string) list;
 }
+
+let game_readers ~game readers =
+  List.map (fun r -> { r with name = game ^ "_" ^ r.name }) readers
+
+(* The readers whose name is [name] after a game's prefix. *)
+let prefixed_as name readers =
+  let suffix = "_" ^ name in
+  List.filter (fun r -> String.ends_with ~suffix r.name) readers
+
+(* Why [name] names no reader, with the game-named readers it could mean. *)
+let unknown_reader name readers =
+  let named = List.map (fun r -> r.name) (prefixed_as name readers) in
+  let hint =
+    if named = [] then ""
+    else "; each reader names its game: " ^ String.concat ", " named
+  in
+  "unknown reader " ^ name ^ hint
+
+let find_reader readers name =
+  match List.find_opt (fun r -> r.name = name) readers with
+  | Some r -> Ok r
+  | None -> Error (unknown_reader name readers)

@@ -1,4 +1,4 @@
-// The capture ring between the two Switch daemon threads (design: PR #44, 5.3):
+// The capture ring between the two Switch daemon threads:
 // the capture thread pushes stamped frames, the server thread takes them in
 // order. Bounded; when full, a push drops the oldest frame, and the reader sees
 // the hole as a jump in `seq` (a gap). The ring is the only state the two

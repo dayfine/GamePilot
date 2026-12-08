@@ -116,14 +116,14 @@ let rec run_walk steps ~clear_battles walk battles_left sidesteps_left =
 (* A cleared battle leaves the player somewhere new, so the sidesteps spent
    before it no longer say anything about the obstacles ahead. *)
 and resume_after_clear steps ~clear_battles remaining battles_left =
-  if remaining.legs = [] then Ok ()
+  if remaining.legs = [] then Swsh_actions.Area_watch.out_of_legs remaining
   else run_walk steps ~clear_battles remaining battles_left max_stall_sidesteps
 
 and try_sidestep steps ~clear_battles (remaining : Swsh_rules.walk)
     ~slide_heading_deg ~cause battles_left sidesteps_left =
   let attempt = max_stall_sidesteps - sidesteps_left in
   match (remaining.legs, sidesteps_left <= 0) with
-  | [], _ -> Ok ()
+  | [], _ -> Swsh_actions.Area_watch.out_of_legs remaining
   | _, true -> Error cause
   | _, false -> (
       match prepend_sidestep ~attempt ~slide_heading_deg remaining with

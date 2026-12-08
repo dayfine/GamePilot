@@ -13,7 +13,7 @@ module Fade = Swsh_readers.Fade
 
 let long_timeout_ms = 60_000
 let short_timeout_ms = 1_000
-let reads_per_failed_probe = 4
+let reads_per_failed_probe = 5
 let nudges_before_reset = 5
 let total_stuck_nudges = 10
 let move_select_nudges = 3
@@ -136,6 +136,19 @@ let test_dialog_and_fade_reset_nudges _ =
   assert_that (List.mem Wire.B buttons)
     (equal_to ~printer:string_of_bool ~msg:"B never pressed when nudges reset"
        false)
+
+(* The X menu drawn only after the probe's first read: no A goes into it. *)
+let test_late_menu_after_x _ =
+  let screens =
+    [ quiet_screen; quiet_screen; quiet_screen; quiet_screen; main_menu_screen ]
+  in
+  let steps, pressed, closed = fake_game_steps screens in
+  let result =
+    Mash.mash_until_overworld steps ~b_after_a:false ~timeout_ms:long_timeout_ms
+  in
+  assert_that result is_ok_unit;
+  assert_that (closed ()) (equal_to ~printer:string_of_int 1);
+  assert_that (pressed ()) (equal_to ~printer:button_list_printer [ Wire.X ])
 
 let test_stuck_nudge_schedule _ =
   let screens = failed_probes total_stuck_nudges @ open_menu_probe in
@@ -457,6 +470,7 @@ let () =
     >::: [
            "dialog to overworld" >:: test_dialog_to_overworld;
            "dialog and fade reset nudges" >:: test_dialog_and_fade_reset_nudges;
+           "late menu after X" >:: test_late_menu_after_x;
            "stuck nudge schedule" >:: test_stuck_nudge_schedule;
            "timeout" >:: test_timeout;
            "closed-loop move 3 and battle nudge suppression"

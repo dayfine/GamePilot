@@ -63,7 +63,7 @@ The runner opens the main menu when saving after a checkpoint. With saving disab
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 05.05-levincia-gym-arrival --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 99.97-artazon-to-levincia --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -152,14 +152,20 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 03.05-klawf-titan | Klawf, the Stony Cliff Titan |
 | 04.01-ride-to-artazon | Ride to Artazon |
 | 04.02-artazon-nemona | Walk into Artazon Gym (Nemona's talk) |
+| 04.03-sunflora-1-to-5 | Artazon Gym test: Sunflora 1 to 5 |
+| 04.04-sunflora-6-to-10 | Artazon Gym test: Sunflora 6 to 10 |
+| 04.05-brassius | Beat Brassius, the Artazon Gym Leader |
 | 04.06-ride-to-east-province | Ride to East Province (Area One) Pokecenter |
 | 05.01-fire-base-clive | Ride to the Schedar Squad's base (Clive and Cassiopeia) |
 | 05.02-fire-base-barrage-mela | Fire base: Star Barrage and Mela |
 | 05.03-ride-to-area-two | Ride to East Province (Area Two) Pokecenter |
 | 05.04-ride-to-levincia | Ride to Levincia (South) Pokecenter |
 | 05.05-levincia-gym-arrival | Walk through Levincia into the gym |
+| 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
+| 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
+| 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 02654b58e9ee -->
+<!-- plans: d99d6eff6eb4 -->
 <!-- /generated -->
 
 ## When it stops

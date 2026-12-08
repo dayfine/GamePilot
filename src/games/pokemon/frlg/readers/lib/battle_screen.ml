@@ -7,26 +7,26 @@ let foe_sand : Wire.rgb = { r = 0.4663; g = 0.3716; b = 0.1621 }
 
 (* The fork's tolerances: teal within 0.25 and stddev sum 20, gold within 0.1
    and 40, the white line up to stddev sum 20, sand within 0.25 and 20. *)
-let teal_distance = 0.25
-let teal_stddev = 20.
-let gold_distance = 0.1
-let gold_stddev = 40.
+type solid_tolerance = { max_distance : float; max_stddev : float }
+
+let teal_tol = { max_distance = 0.25; max_stddev = 20. }
+let gold_tol = { max_distance = 0.1; max_stddev = 40. }
 let line_white_stddev = 20.
 
 (* The level-up box's slate border, (120, 115, 140), as channel shares. *)
 let level_up_slate : Wire.rgb = { r = 0.320; g = 0.307; b = 0.373 }
 
 (* The move menu's frame is (41, 49, 49): a channel sum of 139. *)
-let divider_max_sum = 200.
-let divider_stddev = 20.
+type dark_band = { max_sum : float; max_stddev : float }
+
+let divider_band = { max_sum = 200.; max_stddev = 20. }
 
 (* An HP box's off-white edge (255, 255, 235) and dark teal edge (72, 106,
    98), as channel sum ranges. *)
-let light_edge_min = 680.
-let light_edge_max = 770.
-let dark_edge_min = 220.
-let dark_edge_max = 320.
-let edge_stddev = 20.
+type sum_band = { min_sum : float; max_sum : float; max_stddev : float }
+
+let light_edge = { min_sum = 680.; max_sum = 770.; max_stddev = 20. }
+let dark_edge = { min_sum = 220.; max_sum = 320.; max_stddev = 20. }
 let text_box_top_id = "battle.box.top"
 
 let boxes : (string * Wire.box) list =
@@ -110,11 +110,14 @@ let holds = Solid_color.holds
    white (Pokemon Tower 5F's purified zone) would read as the action menu. *)
 let teal_max_sum = 400.
 
+let is_solid ~ratio tol =
+  Solid_color.is_solid ~ratio ~max_distance:tol.max_distance
+    ~max_stddev_sum:tol.max_stddev
+
 let teal m id =
   holds m id (fun s ->
       Solid_color.sum s.mean <= teal_max_sum
-      && Solid_color.is_solid ~ratio:box_teal ~max_distance:teal_distance
-           ~max_stddev_sum:teal_stddev s)
+      && is_solid ~ratio:box_teal teal_tol s)
 
 let teal_box = teal
 let white m id = holds m id (fun s -> Solid_color.is_white s)
@@ -123,9 +126,7 @@ let battle_text_box m =
   teal m text_box_top_id && teal m "battle.box.right"
   && holds m "battle.box.line"
        (Solid_color.is_white ~max_stddev_sum:line_white_stddev)
-  && holds m "battle.box.gold"
-       (Solid_color.is_solid ~ratio:frame_gold ~max_distance:gold_distance
-          ~max_stddev_sum:gold_stddev)
+  && holds m "battle.box.gold" (is_solid ~ratio:frame_gold gold_tol)
 
 (* The Japanese menu's right edge is the other languages' one. *)
 let menu_beside m ~prefix =
@@ -139,16 +140,13 @@ let battle_menu m =
   menu_beside m ~prefix:"battle.menu" || menu_beside m ~prefix:"battle.menu_jpn"
 
 let edge m id ~light =
-  let min_sum, max_sum =
-    if light then (light_edge_min, light_edge_max)
-    else (dark_edge_min, dark_edge_max)
-  in
-  holds m id (Solid_color.is_grey ~min_sum ~max_sum ~max_stddev_sum:edge_stddev)
+  let band = if light then light_edge else dark_edge in
+  holds m id
+    (Solid_color.is_grey ~min_sum:band.min_sum ~max_sum:band.max_sum
+       ~max_stddev_sum:band.max_stddev)
 
 let sand_or_white ~sand s =
-  Solid_color.is_white s
-  || Solid_color.is_solid ~ratio:sand ~max_distance:teal_distance
-       ~max_stddev_sum:teal_stddev s
+  Solid_color.is_white s || is_solid ~ratio:sand teal_tol s
 
 let plain_background m id ~sand =
   holds m id (fun s -> not (sand_or_white ~sand s))
@@ -172,12 +170,12 @@ let foe_box m =
 
 (* The boxes' edge is a dark olive ((33, 57, 0) on mGBA), a channel sum near
    90; their body a pale cream ((255, 255, 222)). *)
-let ally_edge_max_sum = 150.
+let ally_edge_band = { max_sum = 150.; max_stddev = 20. }
 
 let ally_edge m id =
   holds m id (fun s ->
-      Solid_color.sum s.mean <= ally_edge_max_sum
-      && Solid_color.sum s.stddev <= edge_stddev)
+      Solid_color.sum s.mean <= ally_edge_band.max_sum
+      && Solid_color.sum s.stddev <= ally_edge_band.max_stddev)
 
 let ally_box m ~edge ~body = ally_edge m edge && white m body
 
@@ -195,8 +193,7 @@ let slate_max_sum = 500.
 let slate m id =
   holds m id (fun s ->
       Solid_color.sum s.mean <= slate_max_sum
-      && Solid_color.is_solid ~ratio:level_up_slate ~max_distance:teal_distance
-           ~max_stddev_sum:teal_stddev s)
+      && is_solid ~ratio:level_up_slate teal_tol s)
 
 let level_up_box m =
   slate m "battle.level_up.border_top"
@@ -208,8 +205,8 @@ let move_menu m =
   white m "battle.moves.top"
   && white m "battle.moves.pp_top"
   && holds m "battle.moves.divider" (fun s ->
-         Solid_color.sum s.mean <= divider_max_sum
-         && Solid_color.sum s.stddev <= divider_stddev)
+         Solid_color.sum s.mean <= divider_band.max_sum
+         && Solid_color.sum s.stddev <= divider_band.max_stddev)
 
 let battle_shows m =
   battle_menu m || battle_text_box m || move_menu m || level_up_box m

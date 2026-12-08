@@ -1,12 +1,10 @@
 // Ends the daemon when a stop signal does not: once `stop` is set (SIGTERM,
 // SIGINT), the daemon has `grace_ms` to finish on its own, then `expire` runs
-// (the daemon logs why and exits at once). A loop that is stuck in a call that
-// never returns would otherwise ignore the signal: a controller board that
-// stops answering (its link logging checksum mismatches) leaves its command
-// queue full, and the next press blocks in send_state (board_session.h) with
-// no timeout, keep-awake's included (console B, 2026-12-01: SIGTERM ignored
-// for 15+ s). The holder's stop (Daemon_process.terminate) sends SIGKILL 5 s
-// after SIGTERM, so the grace is shorter than that.
+// (the daemon logs why and exits at once). A loop stuck in a blocking call
+// (such as send_state in board_session.h when a controller board stops
+// answering and its command queue fills) would otherwise ignore the signal.
+// The holder's stop (Daemon_process.terminate) sends SIGKILL 5 s after
+// SIGTERM, so the grace period is shorter than that.
 
 #pragma once
 

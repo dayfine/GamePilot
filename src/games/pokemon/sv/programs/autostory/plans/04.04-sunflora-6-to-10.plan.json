@@ -1,0 +1,306 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 044, PokemonSV_AutoStory_Segment_20.cpp (checkpoint_044, from Sunflora 6)",
+    "notes": "Starts at Sunflora 5, on foot, where 04.03 ends. Rides to Sunflora 6 to 10 (on foot for the stretch before 9, as the fork does), then back to the Sunflora NPC until the scene that ends the test takes the minimap away (the fork's 30 s walk under its no-minimap watcher: a 30 s leg ending as a door does, which fails if the minimap stays), and clears the talk. The fork's turns are its radians as headings (360 - rad x 180 / pi); a diagonal push after a turn is a leg 45 degrees left or right of it, the same way on the ground; a jump is B held with the stick ([\"forward\", ms, \"jump\"]); a pbf_wait is a centred stick ([0, 0, ms]). Legs release the stick 400 ms where the fork waits 800. The fork reads the Sunflora count after each one (check_num_sunflora_found: OCR of the number at the top left) and steps 240 ms forward and mashes again, up to 3 times, when it is wrong; GamePilot has no reader for it (no OCR, and no frame of that screen to cut digit templates from), so a missed Sunflora shows only at the end."
+  },
+  "checkpoint": {
+    "id": "04.04-sunflora-6-to-10",
+    "title": "Artazon Gym test: Sunflora 6 to 10",
+    "events": [
+      {
+        "id": "to_sunflora_6",
+        "kind": "walk",
+        "why": "corner 6.1, then to Sunflora 6, turning to face it",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [119.4, 1600],
+            [64.0, 5600],
+            [305.0, 2000],
+            [63.8, 400],
+            [138.8, 0]
+          ]
+        }
+      },
+      {
+        "id": "sunflora_6",
+        "kind": "mash_button",
+        "why": "A for 4 s at Sunflora 6, as the fork's mash before check_num_sunflora_found(6) (the count is not read: no reader yet)",
+        "args": {
+          "button": "A",
+          "duration_ms": 4000
+        }
+      },
+      {
+        "id": "to_bush_7_5",
+        "kind": "walk",
+        "why": "corners 7.1 to 7.4 (a bush, the lamp-post, a wall corner), then turn to the bush at 7.5",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [242.0, 640],
+            [90.7, 800],
+            [72.9, 12800],
+            [225.9, 5600],
+            [164.0, 3200],
+            [0.0, 960],
+            [259.7, 3200],
+            [191.0, 2400],
+            [232.8, 3200],
+            [302.1, 2400],
+            [148.0, 3200],
+            [114.8, 3200],
+            [157.2, 4800],
+            [181.8, 0]
+          ]
+        }
+      },
+      {
+        "id": "jump_bush_7_5",
+        "kind": "walk",
+        "why": "jump forward over the bush (B held 1.2 s), then on 0.48 s",
+        "args": {
+          "by": "ride",
+          "sticks": [
+            ["forward", 1200, "jump"],
+            ["forward", 480]
+          ]
+        }
+      },
+      {
+        "id": "to_sunflora_7",
+        "kind": "walk",
+        "why": "to Sunflora 7",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [114.8, 1600],
+            [153.7, 3200],
+            [293.0, 1040]
+          ]
+        }
+      },
+      {
+        "id": "sunflora_7",
+        "kind": "mash_button",
+        "why": "A for 4 s at Sunflora 7, as the fork's mash before check_num_sunflora_found(7) (the count is not read: no reader yet)",
+        "args": {
+          "button": "A",
+          "duration_ms": 4000
+        }
+      },
+      {
+        "id": "to_bush_8_1",
+        "kind": "walk",
+        "why": "toward the bush at 8.1",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [99.9, 1600]
+          ]
+        }
+      },
+      {
+        "id": "jump_bush_8_1",
+        "kind": "walk",
+        "why": "jump forward over the bush (B held 1.2 s), then on 1.6 s",
+        "args": {
+          "by": "ride",
+          "sticks": [
+            ["forward", 1200, "jump"],
+            ["forward", 1600]
+          ]
+        }
+      },
+      {
+        "id": "to_sunflora_8",
+        "kind": "walk",
+        "why": "to Sunflora 8",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [153.7, 3200],
+            [266.0, 2800],
+            [110.2, 800]
+          ]
+        }
+      },
+      {
+        "id": "sunflora_8",
+        "kind": "press_button",
+        "why": "A three times at Sunflora 8 (one extra in case one drops), as the fork does here instead of a mash",
+        "args": {
+          "button": "A",
+          "count": 2,
+          "wait_ms": 400
+        }
+      },
+      {
+        "id": "sunflora_8_last_a",
+        "kind": "press_button",
+        "why": "the third A, then the fork's 2 s wait",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 2400
+        }
+      },
+      {
+        "id": "after_sunflora_8",
+        "kind": "mash_until_overworld",
+        "why": "B back to the overworld, as the fork's press_Bs_to_back_to_overworld (the count is not read: no reader yet)",
+        "args": {
+          "button": "B"
+        }
+      },
+      {
+        "id": "back_from_8",
+        "kind": "walk",
+        "why": "the fork's 3 s wait, then back 1.6 s",
+        "args": {
+          "by": "ride",
+          "sticks": [
+            [0, 0, 3000],
+            ["back", 1600]
+          ]
+        }
+      },
+      {
+        "id": "to_bush_9_1",
+        "kind": "walk",
+        "why": "toward the bush at 9.1",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [79.8, 2800]
+          ]
+        }
+      },
+      {
+        "id": "jump_bush_9_1",
+        "kind": "walk",
+        "why": "jump forward over the bush (B held 1.44 s)",
+        "args": {
+          "by": "ride",
+          "sticks": [
+            ["forward", 1440, "jump"]
+          ]
+        }
+      },
+      {
+        "id": "past_bush_9_1",
+        "kind": "walk",
+        "why": "off the ride, as the fork's get_off_ride, and on foot round the bush",
+        "args": {
+          "legs": [
+            [153.7, 4800],
+            [275.2, 400],
+            [181.8, 1440],
+            [87.8, 800]
+          ]
+        }
+      },
+      {
+        "id": "to_sunflora_9",
+        "kind": "walk",
+        "why": "back on the ride, as the fork's get_on_ride, to Sunflora 9",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [43.2, 4800]
+          ]
+        }
+      },
+      {
+        "id": "sunflora_9",
+        "kind": "mash_button",
+        "why": "A for 4 s at Sunflora 9, as the fork's mash before check_num_sunflora_found(9) (the count is not read: no reader yet)",
+        "args": {
+          "button": "A",
+          "duration_ms": 4000
+        }
+      },
+      {
+        "id": "left_from_9",
+        "kind": "walk",
+        "why": "left 1.6 s (bush 10.1)",
+        "args": {
+          "by": "ride",
+          "sticks": [
+            ["left", 1600]
+          ]
+        }
+      },
+      {
+        "id": "to_sunflora_10",
+        "kind": "walk",
+        "why": "to Sunflora 10",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [129.7, 2000]
+          ]
+        }
+      },
+      {
+        "id": "sunflora_10",
+        "kind": "mash_button",
+        "why": "A for 4 s at Sunflora 10, as the fork's mash before check_num_sunflora_found(10) (the count is not read: no reader yet)",
+        "args": {
+          "button": "A",
+          "duration_ms": 4000
+        }
+      },
+      {
+        "id": "to_bush_11_1",
+        "kind": "walk",
+        "why": "toward the bush at 11.1",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [322.8, 1600]
+          ]
+        }
+      },
+      {
+        "id": "jump_bush_11_1",
+        "kind": "walk",
+        "why": "jump forward over the bush (B held 1.2 s), then on 6.4 s",
+        "args": {
+          "by": "ride",
+          "sticks": [
+            ["forward", 1200, "jump"],
+            ["forward", 6400]
+          ]
+        }
+      },
+      {
+        "id": "back_to_npc",
+        "kind": "walk",
+        "why": "to the Sunflora NPC until the test's closing scene takes the minimap away, as the fork's 30 s walk under its no-minimap watcher",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [102.7, 800],
+            [43.2, 30000]
+          ],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "test_done",
+        "kind": "mash_until_overworld",
+        "why": "the NPC's talk at the test's end, as the fork's clear_dialog to the overworld, with B: A talks to the NPC again and replays the line, so an A mash ends only if the overworld shows in the gap between talks",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

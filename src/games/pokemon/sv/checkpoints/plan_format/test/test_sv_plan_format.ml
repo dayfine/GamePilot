@@ -161,6 +161,7 @@ type action = Sv_rules.Action.t =
       heal_max_uses : int;
       terastallize : bool;
       confirm_intro : bool;
+      end_on_dialog : bool;
       double : bool;
       moves : int list;
     }
@@ -640,6 +641,7 @@ let decode_cases =
                heal_max_uses = 0;
                terastallize = false;
                confirm_intro = false;
+               end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
              });
@@ -650,6 +652,7 @@ let decode_cases =
                heal_max_uses = 5;
                terastallize = false;
                confirm_intro = false;
+               end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
              });
@@ -660,6 +663,7 @@ let decode_cases =
                heal_max_uses = 0;
                terastallize = true;
                confirm_intro = false;
+               end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
              });
@@ -671,6 +675,7 @@ let decode_cases =
                heal_max_uses = 5;
                terastallize = true;
                confirm_intro = false;
+               end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
              });
@@ -681,6 +686,19 @@ let decode_cases =
                heal_max_uses = 0;
                terastallize = false;
                confirm_intro = true;
+               end_on_dialog = false;
+               double = false;
+               moves = [ 0; 2; 3; 1 ];
+             });
+    "trainer battle can end at the talk after it"
+    >:: decodes_to "trainer_battle"
+          {|{"confirm_intro": true, "end_on_dialog": true}|}
+          (Trainer_battle
+             {
+               heal_max_uses = 0;
+               terastallize = false;
+               confirm_intro = true;
+               end_on_dialog = true;
                double = false;
                moves = [ 0; 2; 3; 1 ];
              });
@@ -691,6 +709,7 @@ let decode_cases =
                heal_max_uses = 0;
                terastallize = false;
                confirm_intro = true;
+               end_on_dialog = false;
                double = true;
                moves = [ 0; 2; 3; 1 ];
              });
@@ -701,6 +720,7 @@ let decode_cases =
                heal_max_uses = 0;
                terastallize = false;
                confirm_intro = false;
+               end_on_dialog = false;
                double = false;
                moves = [ 1; 0 ];
              });

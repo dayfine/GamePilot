@@ -126,9 +126,10 @@ let signature_to_string s =
   Printf.sprintf "width %.3f profile %s" s.width
     (String.concat " " (List.map (Printf.sprintf "%.2f") s.profile))
 
-(* The mean of each area's frames in test/images/area_banner (Shield), a
-   field per eighth of the name so each value is named. *)
+(* The mean of each area's frames in test/images/area_banner (Shield): the
+   name's width, then a field per eighth of the name so each value is named. *)
 type eighths = {
+  width : float;
   e1 : float;
   e2 : float;
   e3 : float;
@@ -139,13 +140,15 @@ type eighths = {
   e8 : float;
 }
 
-let signature_of_eighths width e =
-  { width; profile = [ e.e1; e.e2; e.e3; e.e4; e.e5; e.e6; e.e7; e.e8 ] }
-
-let wedgehurst_width = 0.304
+let signature_of_eighths (e : eighths) : signature =
+  {
+    width = e.width;
+    profile = [ e.e1; e.e2; e.e3; e.e4; e.e5; e.e6; e.e7; e.e8 ];
+  }
 
 let wedgehurst =
   {
+    width = 0.304;
     e1 = 1.15;
     e2 = 1.14;
     e3 = 1.00;
@@ -156,10 +159,9 @@ let wedgehurst =
     e8 = 0.90;
   }
 
-let bridge_field_width = 0.307
-
 let bridge_field =
   {
+    width = 0.307;
     e1 = 1.35;
     e2 = 0.87;
     e3 = 1.25;
@@ -170,10 +172,9 @@ let bridge_field =
     e8 = 1.17;
   }
 
-let north_lake_miloch_width = 0.475
-
 let north_lake_miloch =
   {
+    width = 0.475;
     e1 = 1.23;
     e2 = 0.88;
     e3 = 0.97;
@@ -184,10 +185,9 @@ let north_lake_miloch =
     e8 = 0.95;
   }
 
-let motostoke_riverbank_width = 0.546
-
 let motostoke_riverbank =
   {
+    width = 0.546;
     e1 = 1.22;
     e2 = 0.95;
     e3 = 0.94;
@@ -198,20 +198,46 @@ let motostoke_riverbank =
     e8 = 1.03;
   }
 
+let stony_wilderness =
+  {
+    width = 0.439;
+    e1 = 1.04;
+    e2 = 0.95;
+    e3 = 0.70;
+    e4 = 1.18;
+    e5 = 1.09;
+    e6 = 1.18;
+    e7 = 0.91;
+    e8 = 0.94;
+  }
+
+let dusty_bowl =
+  {
+    width = 0.279;
+    e1 = 1.39;
+    e2 = 0.86;
+    e3 = 1.08;
+    e4 = 0.99;
+    e5 = 0.58;
+    e6 = 1.09;
+    e7 = 0.84;
+    e8 = 1.17;
+  }
+
 let measured =
   [
-    ("Wedgehurst", signature_of_eighths wedgehurst_width wedgehurst);
-    ("Bridge Field", signature_of_eighths bridge_field_width bridge_field);
-    ( "North Lake Miloch",
-      signature_of_eighths north_lake_miloch_width north_lake_miloch );
-    ( "Motostoke Riverbank",
-      signature_of_eighths motostoke_riverbank_width motostoke_riverbank );
+    ("Wedgehurst", signature_of_eighths wedgehurst);
+    ("Bridge Field", signature_of_eighths bridge_field);
+    ("North Lake Miloch", signature_of_eighths north_lake_miloch);
+    ("Motostoke Riverbank", signature_of_eighths motostoke_riverbank);
+    ("Stony Wilderness", signature_of_eighths stony_wilderness);
+    ("Dusty Bowl", signature_of_eighths dusty_bowl);
   ]
 
 let max_width_gap = 0.015
 let max_profile_gap = 0.3
 
-let matches seen expected =
+let matches (seen : signature) (expected : signature) =
   Float.abs (seen.width -. expected.width) <= max_width_gap
   && List.for_all2
        (fun a b -> Float.abs (a -. b) <= max_profile_gap)

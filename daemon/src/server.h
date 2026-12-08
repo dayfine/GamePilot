@@ -135,11 +135,9 @@ struct WatchCost {
 
 class Server {
  public:
-  // `clock` is the daemon's one clock: a live backend stamps its frames on
-  // it, and the server stamps batch ends, the wire log and the lease on it, so
-  // a frame's t_ms and a batch_done's compare (console B, 2026-11-23: a clock
-  // of the server's own started 524 ms after the backend's, and every wait
-  // after a batch lost that much).
+  // `clock` is the daemon's single clock: live backends stamp frames on it,
+  // and the server stamps batch ends, wire log entries, and leases on it so
+  // frame and batch_done timestamps are directly comparable.
   Server(Backend& backend, ServerOptions options, const Clock& clock);
 
   // Serves until `stop` turns true. Throws BackendError if the backend fails
@@ -251,7 +249,7 @@ class Server {
   std::int64_t loads_ = 0;  // successful backend.load_state calls
   // After backend.reset, no frame is stepped until the next submit (or a
   // cancel, a load, the holder gone), so that batch starts on the reset's
-  // own frame: the FRLG seed is the frame the title screen's A lands on.
+  // own frame for frame-accurate startup timing.
   bool held_for_input_ = false;
   // A client asked the daemon to shut down (the shutdown method): the server
   // loop ends after the reply, as on SIGTERM.

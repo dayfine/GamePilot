@@ -72,7 +72,8 @@ let grid =
     replay_checkpoint = Grid.Plan_command.replay;
     guide = grid_guide;
     chain_needs = Grid.Chain_needs.needs;
-    ctl_readers = Frlg_ctl_readers.Ctl_readers.all;
+    ctl_readers =
+      Ctl_script.game_readers ~game:"frlg" Frlg_ctl_readers.Ctl_readers.all;
   }
 
 let checkpoint_rows ~load_title ~plan_dir ids =
@@ -173,7 +174,12 @@ let swsh =
     switch_only_family ~game:"SwSh" ~load_title:Runs.load_title
       ~run_series:Runs.run_series ()
   in
-  { family with replay_checkpoint = Runs.replay }
+  {
+    family with
+    replay_checkpoint = Runs.replay;
+    ctl_readers =
+      Ctl_script.game_readers ~game:"swsh" Swsh_ctl_readers.Ctl_readers.all;
+  }
 
 let bdsp_underground =
   switch_only_family ~game:"BDSP" ~load_title:bdsp_load_title
@@ -235,8 +241,8 @@ let checkpoint plan args = (of_plan_file plan).run_checkpoint plan args
 let replay_checkpoint wirelog plan args =
   (of_plan_file plan).replay_checkpoint wirelog plan args
 
-(* Every family's readers: gamepilot ctl names no program. *)
+(* Every family's readers, each named after its game (frlg_battle,
+   swsh_battle_menu): gamepilot ctl names no program and does not know the
+   console's game, so the reader's name says it. *)
 let ctl_readers = List.concat_map (fun f -> f.ctl_readers) all
-
-let ctl_reader name =
-  List.find_opt (fun (r : Ctl_script.reader) -> r.name = name) ctl_readers
+let ctl_reader name = Ctl_script.find_reader ctl_readers name

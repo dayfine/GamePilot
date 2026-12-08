@@ -56,7 +56,7 @@ let counts _ =
   let positives =
     List.filter (fun (p, _) -> Option.is_some (expected p)) frames
   in
-  assert_that (List.length positives) (equal_to ~printer:string_of_int 12);
+  assert_that (List.length positives) (equal_to ~printer:string_of_int 18);
   assert_that
     (List.length frames - List.length positives)
     (equal_to ~printer:string_of_int 11);
@@ -158,7 +158,7 @@ let bar_headroom _ =
        band)
     (high spread band);
   assert_that (List.length bar)
-    (equal_to ~printer:string_of_int ((shifts + 1) * 12))
+    (equal_to ~printer:string_of_int ((shifts + 1) * 18))
 
 let () =
   run_test_tt_main

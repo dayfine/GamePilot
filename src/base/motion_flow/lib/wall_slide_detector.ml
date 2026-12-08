@@ -30,8 +30,7 @@ type status =
 type t = {
   config : config;
   expected_heading_deg : float;
-  start_t_ms : float option;
-  prev_t_ms : float option;
+  clock : Grace_clock.t;
   sliding_ms : float;
 }
 
@@ -58,8 +57,7 @@ let create config ~expected_heading_deg =
   {
     config;
     expected_heading_deg = Reader.normalize_deg expected_heading_deg;
-    start_t_ms = None;
-    prev_t_ms = None;
+    clock = Grace_clock.create ~grace_ms:config.startup_grace_ms;
     sliding_ms = zero;
   }
 
@@ -72,19 +70,13 @@ let reset ?expected_heading_deg t =
   {
     t with
     expected_heading_deg;
-    start_t_ms = None;
-    prev_t_ms = None;
+    clock = Grace_clock.reset t.clock;
     sliding_ms = zero;
   }
 
 let expected_heading_deg t = t.expected_heading_deg
 let sliding_ms t = t.sliding_ms
 let is_sliding = function Sliding _ -> true | _ -> false
-
-let elapsed_after_grace ~start_t ~prev_t ~grace_ms ~t_ms =
-  let grace_end = start_t +. grace_ms in
-  let effective_prev = Float.max prev_t grace_end in
-  Float.max zero (t_ms -. effective_prev)
 
 let record_drift t ~dt_ms ~angle_error_deg sample =
   let sliding_ms = t.sliding_ms +. dt_ms in
@@ -115,16 +107,11 @@ let eval_reading t ~dt_ms = function
   | Reader.Valid sample -> eval_sample t ~dt_ms sample
 
 let step t ~t_ms reading =
-  let start_t = Option.value t.start_t_ms ~default:t_ms in
-  let prev_t = Option.value t.prev_t_ms ~default:t_ms in
-  let base = { t with start_t_ms = Some start_t; prev_t_ms = Some t_ms } in
-  if t_ms -. start_t < t.config.startup_grace_ms then (base, Grace)
-  else
-    let dt_ms =
-      elapsed_after_grace ~start_t ~prev_t ~grace_ms:t.config.startup_grace_ms
-        ~t_ms
-    in
-    eval_reading base ~dt_ms reading
+  let clock, tick = Grace_clock.step t.clock ~t_ms in
+  let base = { t with clock } in
+  match tick with
+  | Grace_clock.Grace -> (base, Grace)
+  | Grace_clock.Elapsed dt_ms -> eval_reading base ~dt_ms reading
 
 let update t ~probe_id (frame : Wire.frame) =
   let reading = Reader.read ~r_min:t.config.r_min frame probe_id in

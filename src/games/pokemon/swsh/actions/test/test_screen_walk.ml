@@ -128,6 +128,7 @@ let test_stall_stops_early _ =
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
+      stop_on_area = false;
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
@@ -167,6 +168,7 @@ let test_stall_persists_across_last_leg_slices _ =
       style = Steer;
       endpoint = Some Fade_black;
       stop_on_wall = false;
+      stop_on_area = false;
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 1;
@@ -193,6 +195,7 @@ let test_last_leg_is_one_hold _ =
       style = Steer;
       endpoint = Some Fade_black;
       stop_on_wall = false;
+      stop_on_area = false;
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
@@ -222,6 +225,7 @@ let test_fade_does_not_trigger_false_stall _ =
       style = Steer;
       endpoint = Some Fade_black;
       stop_on_wall = false;
+      stop_on_area = false;
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
@@ -247,6 +251,7 @@ let test_free_walking_completes_normally _ =
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
+      stop_on_area = false;
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
@@ -275,6 +280,7 @@ let test_wall_slide_logs_on_steer_not_free_camera _ =
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
+      stop_on_area = false;
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
@@ -367,6 +373,7 @@ let test_stop_on_stall_advances_to_next_leg _ =
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
+      stop_on_area = false;
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
@@ -463,6 +470,7 @@ let test_wall_slide_does_not_log_inside_stop _ =
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
+      stop_on_area = false;
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
@@ -502,6 +510,7 @@ let test_run_step_deducts_elapsed_and_drops_completed _ =
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
+      stop_on_area = false;
       stall_check = true;
       wait_before_ms = 500;
       earliest_end_ms = 0;
@@ -536,6 +545,7 @@ let test_run_step_records_slide_heading_before_stall _ =
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
+      stop_on_area = false;
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
@@ -577,6 +587,7 @@ let test_run_step_excludes_battle_intro_spin_and_stall _ =
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
+      stop_on_area = false;
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
@@ -602,6 +613,7 @@ let lobby_walk ~stall_check : Rules.walk =
     style = Steer;
     endpoint = Some Dialog;
     stop_on_wall = false;
+    stop_on_area = false;
     stall_check;
     wait_before_ms = 0;
     earliest_end_ms = 0;
@@ -655,6 +667,7 @@ let area_walk area : Rules.walk =
     style = Free_camera;
     endpoint = None;
     stop_on_wall = false;
+    stop_on_area = false;
     stall_check = true;
     wait_before_ms = 0;
     earliest_end_ms = 0;
@@ -728,6 +741,54 @@ let test_no_area_field_ignores_banner _ =
   assert_that races (int 1);
   assert_that watched (int 0)
 
+(* An area-end walk: two legs, ended by the banner, never by time. *)
+let area_end_walk : Rules.walk =
+  {
+    (area_walk (Some "Bridge Field")) with
+    legs =
+      [
+        { Leg.angle_deg = 0.0; walk_ms = 500 };
+        { Leg.angle_deg = 90.0; walk_ms = 500 };
+      ];
+    stop_on_area = true;
+  }
+
+let test_area_end_stops_at_banner _ =
+  let frames =
+    banner_frames ~start_ms:0.0 4
+    @ banner_frames ~area:"Bridge Field" ~start_ms:200.0 6
+  in
+  let steps, race_calls, frames_seen, logs =
+    fake_game_steps ~race_batches:[ frames; banner_frames ~start_ms:0.0 10 ] ()
+  in
+  assert_that (Walk.run steps area_end_walk) is_ok;
+  assert_that !race_calls (int 1);
+  assert_that !frames_seen (int 5);
+  assert_that (String.concat "\n" !logs) (has_substring "area banner showed")
+
+let test_area_end_fails_when_legs_run_out _ =
+  let steps, race_calls, _, _ =
+    fake_game_steps
+      ~race_batches:
+        [
+          banner_frames ~start_ms:0.0 10;
+          banner_frames ~start_ms:500.0 10;
+          banner_frames ~area:"Bridge Field" ~start_ms:1000.0 2;
+        ]
+      ()
+  in
+  assert_that (Walk.run steps area_end_walk) (is_error_code "no_area_banner");
+  assert_that !race_calls (int 2)
+
+let test_area_end_out_of_legs _ =
+  assert_that
+    (Swsh_actions.Area_watch.out_of_legs { area_end_walk with legs = [] })
+    (is_error_code "no_area_banner");
+  assert_that
+    (Swsh_actions.Area_watch.out_of_legs
+       { area_end_walk with legs = []; stop_on_area = false })
+    is_ok
+
 let test_resume_after_banner_drops_area _ =
   let frames =
     banner_frames ~area:"Bridge Field" ~start_ms:0.0 4
@@ -748,6 +809,10 @@ let suite =
          "other area fails" >:: test_other_area_fails;
          "no area banner fails" >:: test_no_area_banner_fails;
          "no area field ignores banner" >:: test_no_area_field_ignores_banner;
+         "area end stops at the banner" >:: test_area_end_stops_at_banner;
+         "area end fails when legs run out"
+         >:: test_area_end_fails_when_legs_run_out;
+         "area end with no legs left fails" >:: test_area_end_out_of_legs;
          "resume after banner drops area"
          >:: test_resume_after_banner_drops_area;
          "stall persists across last-leg slices"

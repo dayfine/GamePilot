@@ -107,9 +107,10 @@ let selected_item m =
 (* The menu's first row spans the list's second item's strip too. *)
 let gift_menu m = holds m menu_row_id (fun s -> s > min_white) && white_item m 1
 
-(* The list under a question with its cursor on the first item reads as
-   white on the header, but its top edge is blue; a white fade is white
-   below the header too, where the card's body is dark. *)
+(* The list under a question with its cursor on the first item reads white on
+   the header, but its top edge is blue; a white fade is white below the header
+   too, where the card's body is dark. Item 0's strip is skipped because the
+   Japanese card's white title bar covers it. *)
 let card m =
   holds m header_id (fun s -> s > min_white)
   && holds m card_top_id (fun s -> s > min_white)

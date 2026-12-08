@@ -75,9 +75,15 @@ to the PR's branch: a review only reports.
 
 ## When the gate is skipped
 
-A **docs-only** PR (every file is a `.md` or under `docs/`) skips this review; CI is still
-required. `dev/review/pr_gate_status.sh` shows it as `skip`. A PR to dev tools (`dev/`,
-`.agents/`, workflows) is not docs-only: review every row.
+A **Tier 0** PR (`.agents/rules/autosubmission-policy.md`) skips this review; CI is still required
+and `dev/review/pr_gate_status.sh` shows it as `skip`:
+
+- **Docs-only**: every file is a `.md` or under `docs/`.
+- **`.ml` comment-only**: every file is a modified `.ml`, `<= 20` files, `<= 400` changed lines,
+  verified by `dev/lint/lib/comment_only.ml` (via `dev/review/annotate_comment_only.py`).
+- **Waiver-shrink-only**: modifies only `dev/lint/ocaml_lint_exceptions.conf` with deletions only.
+
+A PR to dev tools (`dev/`, `.agents/`, workflows) is not Tier 0: review every row.
 
 ---
 
@@ -175,9 +181,10 @@ APPROVED | NEEDS_REWORK
 Structural change: yes (<reason>) | no
 
 (Yes when the PR adds, deletes or renames a library module or dune file under src/, changes the
-.mli of a library in src/base, src/core or src/pokemon, or changes a format: the plan, goal or
-places format, protocol/, a *_decode.ml. `dev/review/pr_gate_status.sh` decides the same from the
-file list; say so in a FLAG when you disagree with it.)
+.mli of a library in src/base, src/core, src/engine or src/pokemon, changes a format: the plan,
+goal or places format, protocol/, a *_decode.ml, or exceeds Tier 1 size: > 15 files or > 400
+changed lines. `dev/review/pr_gate_status.sh` decides the same from the file list; say so in a
+FLAG when you disagree with it.)
 
 (APPROVED only when every applicable row is PASS or FLAG. Any FAIL → NEEDS_REWORK.)
 
