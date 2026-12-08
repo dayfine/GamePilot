@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "68-switch-gyarados",
+    "title": "From anywhere outdoors: Gyarados on Route 22 (15% Super Rod, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "gyarados",
+        "fragment": "wild_rng_fish_catch",
+        "args": {
+          "town": "viridian",
+          "shore": "route22_shore",
+          "location": "route_22",
+          "species": "gyarados"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}
