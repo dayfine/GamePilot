@@ -44,42 +44,21 @@ let duration ~where args name =
   let ms = Option.value ~default:0 value in
   if ms < 0 then F.error "%s%s must be nonnegative." where name else Ok ms
 
-(* A leg may add the right stick held with it: [angle, ms, x] or
-   [angle, ms, x, y]. *)
-let stick_axis ~where i name = function
-  | `Int v when abs v <= 1 -> Ok (float_of_int v)
-  | `Float v when Float.abs v <= 1. -> Ok v
-  | _ -> F.error "%slegs[%d]'s camera %s is not a number in -1..1." where i name
+(* A leg is [angle, ms]: the right stick is never held with it, so a free
+   camera turns only between legs, with turn_camera. *)
+let leg ~where i = function
+  | `List (_ :: _ :: _ :: _ as numbers) ->
+      F.error
+        "%slegs[%d] has %d numbers: a leg is [angle, ms]; turn the camera \
+         between legs with turn_camera."
+        where i (List.length numbers)
+  | row -> Stick_leg_decode.leg ~where i row
 
-let camera_stick ~where i = function
-  | [ x ] -> Result.map (fun x -> (x, 0.)) (stick_axis ~where i "x" x)
-  | [ x; y ] ->
-      let* x = stick_axis ~where i "x" x in
-      let+ y = stick_axis ~where i "y" y in
-      (x, y)
-  | _ -> F.error "%slegs[%d] has more than four numbers." where i
-
-let camera_leg ~where i = function
-  | `List (angle :: ms :: (_ :: _ as camera)) ->
-      let* leg = Stick_leg_decode.leg ~where i (`List [ angle; ms ]) in
-      Result.map (fun stick -> (leg, stick)) (camera_stick ~where i camera)
-  | row ->
-      Result.map
-        (fun leg -> (leg, (0., 0.)))
-        (Stick_leg_decode.leg ~where i row)
-
-let camera_legs ~where args =
+let walk_legs ~where args =
   let* legs = F.field ~where "legs" args in
   match legs with
-  | `List rows -> F.mapi_list (camera_leg ~where) rows
+  | `List rows -> F.mapi_list (leg ~where) rows
   | _ -> F.error "%slegs is not a list of legs." where
-
-let camera ~where ~style legs =
-  let sticks = List.map snd legs in
-  if List.for_all (fun stick -> stick = (0., 0.)) sticks then Ok []
-  else if style = T.Steer then
-    F.error "%sa leg's camera needs style free_camera." where
-  else Ok sticks
 
 let bounded_legs ~where legs ~earliest_end_ms =
   match List.rev legs with
@@ -129,12 +108,10 @@ let walk_args ~where args =
   let* wait_before_ms = duration ~where args "wait_before_ms" in
   let* earliest_end_ms = duration ~where args "earliest_end_ms" in
   let* area = area ~where args ~stop_on_area in
-  let* camera_legs = camera_legs ~where args in
-  let* legs = bounded_legs ~where (List.map fst camera_legs) ~earliest_end_ms in
-  let+ camera = camera ~where ~style camera_legs in
+  let* legs = walk_legs ~where args in
+  let+ legs = bounded_legs ~where legs ~earliest_end_ms in
   ({
      legs;
-     camera;
      style;
      endpoint;
      stop_on_wall;
