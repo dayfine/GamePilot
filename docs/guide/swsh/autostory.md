@@ -131,7 +131,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.49-dusty-bowl-north-rock | Wild Area: across Dusty Bowl and up its slope to a big rock |
 | 04.50-dusty-bowl-den-1 | Wild Area: by Rotom Bike from Dusty Bowl's big rock to den 1 below the slope |
 
-<!-- plans: 5f6ec47a3294 -->
+<!-- plans: 9ea35be8a1a4 -->
 <!-- /generated -->
 
 ## When it stops

@@ -17,14 +17,8 @@
         "why": "Left for 1.5 s past the rock's end, then straight on across the rough ground; the walk stops when the settled banner names Dusty Bowl.",
         "args": {
           "legs": [
-            [
-              270,
-              1500
-            ],
-            [
-              0,
-              14000
-            ]
+            [270, 1500],
+            [0, 14000]
           ],
           "end": "area",
           "style": "free_camera",
