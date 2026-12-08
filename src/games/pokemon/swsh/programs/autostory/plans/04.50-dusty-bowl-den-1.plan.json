@@ -22,8 +22,7 @@
         "kind": "turn_camera",
         "why": "The user's first standing camera turn, about 112 deg right, so the ride past the rock goes straight ahead.",
         "args": {
-          "x": 1,
-          "hold_ms": 1220
+          "deg": 113
         }
       },
       {
@@ -46,8 +45,7 @@
         "kind": "turn_camera",
         "why": "The user's second standing turn, about 100 deg left: den 1 shows down the path just ahead.",
         "args": {
-          "x": -1,
-          "hold_ms": 1080
+          "deg": -100
         }
       },
       {
@@ -79,8 +77,7 @@
         "kind": "turn_camera",
         "why": "The user's standing turn at den 1, about 40 deg right: the camera looks back at the player over the den, as in the user's frame.",
         "args": {
-          "x": 1,
-          "hold_ms": 430
+          "deg": 40
         }
       }
     ]
