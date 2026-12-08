@@ -106,6 +106,7 @@ add_library(gamepilot_core STATIC
   src/base64.cpp
   src/blob_find.cpp
   src/board_session.cpp
+  src/cli_flags.cpp
   src/fake_switch.cpp
   src/frame_stream.cpp
   src/frame_ring.cpp
@@ -187,7 +188,8 @@ target_link_libraries(press_latency PRIVATE gamepilot_core)
 gamepilot_warnings(press_latency)
 
 enable_testing()
-foreach(test blob_find_test board_session_test contracts_test holder_watch_test
+foreach(test blob_find_test board_session_test cli_flags_test contracts_test
+             holder_watch_test
              input_lease_test input_record_test keep_awake_test
              lockstep_speed_test probes_test
              run_history_test run_scope_test stop_grace_test
