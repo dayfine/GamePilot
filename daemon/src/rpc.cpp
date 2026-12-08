@@ -343,8 +343,14 @@ void decode_template_match(const pa::JsonObject& probe, ProbeSpec& spec) {
 }
 
 void decode_template_ncc(const pa::JsonObject& probe, ProbeSpec& spec) {
-  reject_unknown_keys(probe, spec.id, spec.kind, {"template"});
+  reject_unknown_keys(probe, spec.id, spec.kind, {"template", "scale"});
   spec.template_hash = require_string(probe, "template");
+  if (probe.get_value("scale") != nullptr) {
+    spec.template_scale = require_number(probe, "scale");
+    if (!std::isfinite(spec.template_scale) || !(spec.template_scale > 0.0)) {
+      throw RpcError(kInvalidParams, "scale must be positive: " + spec.id);
+    }
+  }
 }
 
 void decode_find(const pa::JsonObject& probe, ProbeSpec& spec) {

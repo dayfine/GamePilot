@@ -106,3 +106,16 @@ let encode_rgb ~width ~height pixels =
 
 let encode_gray ~width ~height pixels =
   encode ~width ~height ~color_type:color_type_gray ~channels:1 pixels
+
+(* The IHDR chunk follows the signature: its length and type, then the width
+   as a big-endian 32-bit number. *)
+let ihdr_type_at = 12
+let width_at = 16
+
+let width png =
+  if
+    String.length png >= width_at + 4
+    && String.starts_with ~prefix:signature png
+    && String.sub png ihdr_type_at 4 = "IHDR"
+  then Some (Int32.to_int (String.get_int32_be png width_at) land crc_bits)
+  else None

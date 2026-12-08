@@ -69,9 +69,19 @@ let test_refused _ =
   assert_that (Png_encoding.encode_gray ~width:2 ~height:2 "abc") is_error;
   assert_that (Png_encoding.encode_rgb ~width:0 ~height:1 "") is_error
 
+let test_width _ =
+  let png = encoded (Png_encoding.encode_gray ~width:3 ~height:2 "abcdef") in
+  assert_that (Png_encoding.width png)
+    (is_some_and (equal_to ~printer:string_of_int 3));
+  assert_that (Png_encoding.width (String.sub png 0 19)) is_none;
+  assert_that (Png_encoding.width ("GIF89a" ^ String.make 20 '\000')) is_none
+
 let () =
   run_test_tt_main
     ("png_encoding"
     >::: [
-           "gray" >:: test_gray; "rgb" >:: test_rgb; "refused" >:: test_refused;
+           "gray" >:: test_gray;
+           "rgb" >:: test_rgb;
+           "refused" >:: test_refused;
+           "width" >:: test_width;
          ])

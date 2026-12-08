@@ -964,7 +964,8 @@ let () =
   check_walk_args [ ("legs", leg 0); ("end", `String "fade_black") ] "args.legs";
   check_walk_args [ ("legs", leg 200) ] "args.end";
   (* align_camera: the plan declares its landmark, matched by colour difference
-     unless it says ncc with a min_score; a tolerance under half the shortest
+     unless it says ncc with a min_score (and optional scales, each 0.5-2.0,
+     none repeated, ncc only); a tolerance under half the shortest
      tap's movement, a template outside the assets folder, or a score that does
      not go with its match is refused. *)
   let landmark ?(template = "clock.png") ?(tolerance = 30) () =
@@ -995,7 +996,20 @@ let () =
        (("match", `String "ncc") :: ("min_score", `Float 0.5) :: landmark ())
    with
   | Ok (Swsh_rules.Action.Align_camera { landmark }) ->
-      assert (landmark.matcher = Grey_ncc { min_score = 0.5 })
+      assert (landmark.matcher = Grey_ncc { min_score = 0.5; scales = [ 1. ] })
+  | Ok _ -> failwith "expected align_camera"
+  | Error reason -> failwith reason);
+  (match
+     align_camera
+       (("match", `String "ncc")
+       :: ("min_score", `Float 0.5)
+       :: ("scales", `List [ `Float 0.85; `Int 1; `Float 1.15 ])
+       :: landmark ())
+   with
+  | Ok (Swsh_rules.Action.Align_camera { landmark }) ->
+      assert (
+        landmark.matcher
+        = Grey_ncc { min_score = 0.5; scales = [ 0.85; 1.; 1.15 ] })
   | Ok _ -> failwith "expected align_camera"
   | Error reason -> failwith reason);
   List.iter
@@ -1016,6 +1030,23 @@ let () =
       :: landmark ();
       ("min_score", `Float 0.5) :: landmark ();
       ("match", `String "sad") :: landmark ();
+      ("scales", `List [ `Float 0.85 ]) :: landmark ();
+      ("match", `String "ncc")
+      :: ("min_score", `Float 0.5)
+      :: ("scales", `List [])
+      :: landmark ();
+      ("match", `String "ncc")
+      :: ("min_score", `Float 0.5)
+      :: ("scales", `List [ `Float 0.3 ])
+      :: landmark ();
+      ("match", `String "ncc")
+      :: ("min_score", `Float 0.5)
+      :: ("scales", `List [ `Float 1.; `Int 1 ])
+      :: landmark ();
+      ("match", `String "ncc")
+      :: ("min_score", `Float 0.5)
+      :: ("scales", `Float 1.)
+      :: landmark ();
     ];
   (* Obstacle stall recovery: leg 1 stalls on slice 2, confirm_control succeeds,
      Story_checkpoint prepends a 600 ms +60 deg sidestep and resumes the
