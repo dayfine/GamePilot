@@ -4,7 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts at the big rock up Dusty Bowl's slope, where 04.49 saves, facing it, on foot. Built from the user's hand recording (padbridge wild-hammerlocke-3) simplified, at the user's request, to one net standing camera turn per step and a few straight legs snapped to 45 deg; the near-literal replay turned too much and drifted (it depended on the user bumping a tree). Each step ends against a den so the next starts from a known place. Not yet passing: step 1 (toggle, turn, legs, two aims at den 1, ride into it) stopped against den 1 in 2 of 7 testing runs with the den aim; the others passed beside it into the grass (the den is a small target), did not see the den behind a tree, or the aim could not settle. Steps 2 and 3 with the simplified legs are untested on the console.",
+    "notes": "Starts at the big rock up Dusty Bowl's slope, where 04.49 saves, facing it, on foot. Built from the user's clean hand recording (padbridge wild-hammerlocke-4) as standing camera turns and straight rides, in three steps anchored on dens. Step 1 (to den 1) reached den 1 in 6 of 6 testing runs: the user's 3.4 s ride overshot it into the grass, so it rides 2.8 s and then left into the den's stones; the den's Pokemon Dens card (A) is not read as a dialog, so no talk check. The den-1 template aim did not settle (the match jumps), so it is not used. Step 2 (den 1 to den 2) does not pass yet: the recording's y tilt is the camera's opposite (inverted here); 16 deg for 2.5 s then a 430 ms right turn hit a rock left of den 2 or the cliff (testing-23, -24): the turn needs to be larger and the first ride shorter. Step 3 (den 2 to the gate) is the earlier simplified version, untested.",
     "retries": 2
   },
   "checkpoint": {
@@ -18,28 +18,23 @@
         "args": {}
       },
       {
-        "id": "face_den_1",
+        "id": "turn_right_at_rock",
         "kind": "turn_camera",
-        "why": "One standing turn, the net of the user's turns at the rock (about 38 deg right, tilted up).",
+        "why": "The user's first standing camera turn, about 117 deg right.",
         "args": {
           "x": 1,
-          "hold_ms": 412,
-          "y": 1
+          "hold_ms": 1270
         }
       },
       {
-        "id": "toward_den_1",
+        "id": "past_the_rock",
         "kind": "walk_clearing_battles",
-        "why": "The user's ride to den 1 as two straight legs (net direction snapped to 45 deg), far enough that den 1 is in view past the trees.",
+        "why": "Ride 1.7 s nearly straight on, past the rock.",
         "args": {
           "legs": [
             [
-              45,
-              1500
-            ],
-            [
-              0,
-              1500
+              355,
+              1660
             ]
           ],
           "end": "done",
@@ -47,63 +42,38 @@
         }
       },
       {
-        "id": "aim_at_den_1",
-        "kind": "align_camera",
-        "why": "Tap the camera until den 1 is straight ahead.",
+        "id": "turn_left_to_den_1",
+        "kind": "turn_camera",
+        "why": "The user's second standing turn, about 98 deg left: den 1 shows down the path just left of ahead.",
         "args": {
-          "template": "dusty-bowl-den-1.png",
-          "area": {
-            "x": 300,
-            "y": 150,
-            "w": 1500,
-            "h": 450
-          },
-          "target_x": 960,
-          "tolerance_px": 30,
-          "max_score": 0.04
+          "x": -1,
+          "hold_ms": 1060
         }
       },
       {
-        "id": "on_to_den_1",
+        "id": "to_den_1",
         "kind": "walk_clearing_battles",
-        "why": "Straight at den 1 for a while.",
+        "why": "Ride 2.8 s straight on down the path, short of den 1, which then lies ahead and to the left (the user's 3.4 s ride passed it).",
         "args": {
           "legs": [
             [
               0,
-              1200
+              2800
             ]
           ],
           "end": "done",
           "style": "free_camera"
-        }
-      },
-      {
-        "id": "aim_again_at_den_1",
-        "kind": "align_camera",
-        "why": "Aim again from closer, so the bike rides into the den rather than past it.",
-        "args": {
-          "template": "dusty-bowl-den-1.png",
-          "area": {
-            "x": 300,
-            "y": 150,
-            "w": 1500,
-            "h": 450
-          },
-          "target_x": 960,
-          "tolerance_px": 30,
-          "max_score": 0.04
         }
       },
       {
         "id": "into_den_1",
         "kind": "walk_clearing_battles",
-        "why": "Straight into den 1 until it stops the bike: the den re-anchors the route.",
+        "why": "Ride left and a little ahead into den 1 until its stones stop the bike, facing it.",
         "args": {
           "legs": [
             [
-              0,
-              5000
+              300,
+              2500
             ]
           ],
           "end": "wall",
@@ -111,27 +81,91 @@
         }
       },
       {
-        "id": "face_den_2",
+        "id": "turn_right_at_den_1",
         "kind": "turn_camera",
-        "why": "One standing turn, the net of the user's at den 1.",
+        "why": "The user's standing turn at den 1, about 52 deg right.",
         "args": {
           "x": 1,
-          "hold_ms": 200
+          "hold_ms": 570
+        }
+      },
+      {
+        "id": "tilt_at_den_1",
+        "kind": "turn_camera",
+        "why": "The user's tilt at den 1 (the recording's y sign is the camera's opposite).",
+        "args": {
+          "y": -1,
+          "hold_ms": 1250
+        }
+      },
+      {
+        "id": "into_the_grass",
+        "kind": "walk_clearing_battles",
+        "why": "Ride 2 s at 15 deg to the grass edge. Wild battles are fought through.",
+        "args": {
+          "legs": [
+            [
+              15,
+              1980
+            ]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        },
+        "time_limit_s": 900
+      },
+      {
+        "id": "turn_left_at_grass",
+        "kind": "turn_camera",
+        "why": "The user's standing turn at the grass edge, about 69 deg left.",
+        "args": {
+          "x": -1,
+          "hold_ms": 750
+        }
+      },
+      {
+        "id": "tilt_at_grass",
+        "kind": "turn_camera",
+        "why": "The user's tilt at the grass edge.",
+        "args": {
+          "y": 1,
+          "hold_ms": 420
+        }
+      },
+      {
+        "id": "up_from_the_grass",
+        "kind": "walk_clearing_battles",
+        "why": "Ride 2.5 s at 16 deg out of the grass onto open ground, short of the cliff ahead. Wild battles are fought through.",
+        "args": {
+          "legs": [
+            [
+              16,
+              2500
+            ]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        },
+        "time_limit_s": 900
+      },
+      {
+        "id": "turn_right_to_den_2",
+        "kind": "turn_camera",
+        "why": "The turn right the user's ride made: den 2 (pink, on open ground past rocks) then lies straight ahead.",
+        "args": {
+          "x": 1,
+          "hold_ms": 430
         }
       },
       {
         "id": "to_den_2",
         "kind": "walk_clearing_battles",
-        "why": "The user's ride through the grass to den 2 as two straight legs. Wild battles here are expected and fought through (time limit 900 s); the walk resumes after each. Den 2 stops it.",
+        "why": "Straight on to den 2 until its stones stop the bike. Wild battles here are fought through (time limit 900 s).",
         "args": {
           "legs": [
             [
-              45,
-              2650
-            ],
-            [
               0,
-              4200
+              6000
             ]
           ],
           "end": "wall",
