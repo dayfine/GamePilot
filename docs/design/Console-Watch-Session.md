@@ -94,6 +94,8 @@ Disconnecting ends the run's records. This is protocol v1.29, with golden messag
 **Console-wide settings.** Viewport and the keep-awake key are daemon flags today, set per game.
 One slot means one user at a time, so they become settings the slot's holder pushes at its start
 (`viewport.set`, beside `keepawake.set`). The session puts its defaults back when the slot frees.
+Checked in phase 3: the daemon reads the viewport only when it answers `hello` and when a client
+subscribes (each probe keeps the mapping it got), so a new viewport applies from the next of those.
 
 **The stale daemon rule** matters because per-run daemons always ran the newest build and a
 long-lived one will not. The claim records the daemon's build; `run --keep-session` skips the
@@ -161,7 +163,10 @@ The session's daemon serves the page for its whole life, on the console's `watch
 
 - **Replay is the gate.** A run's wire log must replay as it does today. `t_ms` and `seq` no longer
   start near zero in a run's log; replay already takes its clock from the log. CI's wire-log replay
-  of a console run proves it before any run attaches.
+  of a console run proves it before any run attaches. Checked in phase 3: CI's replay fixtures are
+  already slices from mid-run, and a routed log at `t_ms` 36,000,000 and `seq` 2,000,000 replays
+  (`test_replay.ml`). `Effects.now` is 0 until the first frame, live and in replay alike, so a
+  program must not time anything from a `now` taken before its first frame.
 - #978's `--record-on-input` and `--record-max-mb` become the `on_input` record mode of a hand
   connection. Its file shapes do not change. #978 can merge first as it is.
 - Rejected: **the client writes its own wire log.** The log's `t_ms` is the daemon's clock at
@@ -193,9 +198,10 @@ in wire logs, and 483 logs were never gzipped. A session that never ends must no
 | The hub | Nothing. |
 | The machine | The hub's login item, or the first run, starts sessions again. |
 
-Two more guards: a session that starts reads the stale `claim.json` and ends the daemon it names if
-that PID is still a `gamepilot_daemon`; and "port in use" names the process holding it (`lsof`, as
-`Console_occupant` does). `--holder-pid` also covers per-run daemons (mGBA) and lands first.
+Two more guards: any holder that takes the claim (a session or a run) reads the `claim.json` a dead
+holder left and ends the daemon it names if that PID is still a `gamepilot_daemon`; and "port in
+use" names the process holding it (`lsof`, as `Console_occupant` does; neither on Windows, which has
+no `lsof`). `--holder-pid` also covers per-run daemons (mGBA) and lands first.
 
 ## Migration
 
