@@ -1,0 +1,51 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "04-lugia",
+    "title": "In front of Lugia at Navel Rock Base: hard reset timed for a shiny Lugia, caught, summary star checked, saved",
+    "events": [
+      {
+        "id": "cure",
+        "fragment": "cure_party",
+        "args": {
+          "item": "full-heal"
+        }
+      },
+      {
+        "id": "save_cured",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Each RNG attempt resets the console and boots this save: the cure must be in it."
+      },
+      {
+        "id": "static_rng",
+        "time_limit_s": 1800,
+        "kind": "game_action",
+        "action": "static_rng",
+        "args": {
+          "species": "lugia",
+          "advances": [900, 4000],
+          "ball": "luxury-ball",
+          "balls": 99,
+          "catch_mode": "phase1",
+          "visual_shiny_check": true,
+          "cal_ball_row": 1,
+          "attempts": 25
+        },
+        "why": "Hard-reset and time the title screen and Start-menu wait for the soonest shiny Method 1 Lugia (Lv 70, pret NavelRock_Base/scripts.inc: setwildbattle SPECIES_LUGIA, 70) matching the save's TID/SID (--options tid/sid, GAMEPILOT_FRLG_TID/SID or trainer_ids.json). Lugia is a standard A-press (Talk) static encounter when standing directly in front of it at NavelRock_Base (10, 16) facing north. Moveset note: Lv 70 Lugia knows Recover, Hydro Pump, Rain Dance, and Swift \u2014 Recover undoes False Swipe progress on wakeup, and Rain Dance-boosted Hydro Pump hits Scyther hard (Parasect resists Water)."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "draft",
+    "preconditions": {
+      "free_party_slots": 1
+    },
+    "notes": "Draft plan for Navel Rock Base Lugia (MysticTicket). Omit start pose until NavelRock_* maps are exported in third_party/PokemonSimulation/data/games/frlg/maps/base/. Save at NavelRock_Base (10, 16) facing north (directly in front of Lugia at (10, 15)) with at least one free party slot, sound set to Mono, and button mode Help. Because Lv 70 Lugia has Recover, Hydro Pump, Rain Dance, and Swift, Recover can heal back False Swipe damage and Rain Dance + Hydro Pump threatens Scyther; see docs/roadmap/frlg-navel-rock.md for catcher notes. static_rng's time_limit_s, 30 min: matches 32-articuno and 01-static-rng."
+  }
+}
