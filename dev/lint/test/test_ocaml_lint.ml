@@ -494,8 +494,11 @@ let provenance_config =
     provenance_phrases = [ "console A"; "(user," ];
   }
 
-let provenance ?(path = "src/lib/m.ml") text =
-  Comment_provenance.check provenance_config ~path text
+let touched text =
+  match Changed_lines.parse text with Ok c -> c | Error e -> failwith e
+
+let provenance ?(changed = Changed_lines.all) ?(path = "src/lib/m.ml") text =
+  Comment_provenance.check ~changed provenance_config ~path text
 
 let () =
   case "comment_provenance: a dated measurement in a doc comment is caught"
@@ -534,7 +537,94 @@ let () =
           provenance_phrase (user,\n"
      with
     | Ok c -> c.comment_provenance_roots @ c.provenance_phrases
-    | Error e -> [ e ])
+    | Error e -> [ e ]);
+  case "comment_provenance: diff-scoped R32 extras are caught when touched"
+    ~expect:
+      [
+        "comment_provenance";
+        "comment_provenance";
+        "comment_provenance";
+        "comment_provenance";
+        "comment_provenance";
+        "comment_provenance";
+        "comment_provenance";
+      ]
+    (let lines = touched "src/lib/m.ml 1\n" in
+     List.concat_map
+       (fun s -> checks (provenance ~changed:lines s))
+       [
+         "(* Fixed in PR #44 *)\n";
+         "(* Seen in (#123) *)\n";
+         "(* Measured on 640p frames *)\n";
+         "(* From a console run *)\n";
+         "(* Verified with 3/3 passes *)\n";
+         "(* Clean across 10/10 runs *)\n";
+         "(* Needed by 01.20-treasure-hunt *)\n";
+       ]);
+  case "comment_provenance: TODO issue links and non-matching text pass"
+    ~expect:[]
+    (let lines = touched "src/lib/m.ml 1\n" in
+     List.concat_map
+       (fun s -> checks (provenance ~changed:lines s))
+       [
+         "(* TODO (#123) clean up *)\n";
+         "(* TODO(scope): (#123) clean up *)\n";
+         "(* TODO(scope) (#123) clean up *)\n";
+         "(* TODO: (#123) clean up *)\n";
+         "(* Refused to match 3/3 items or PR #abc or 101.20-foo *)\n";
+       ]);
+  case "comment_provenance: R34 changelog wording is caught when touched"
+    ~expect:
+      [
+        "comment_provenance";
+        "comment_provenance";
+        "comment_provenance";
+        "comment_provenance";
+        "comment_provenance";
+      ]
+    (let lines = touched "src/lib/m.ml 1\n" in
+     List.concat_map
+       (fun s -> checks (provenance ~changed:lines s))
+       [
+         "(* No longer needed *)\n";
+         "(* This used to retry *)\n";
+         "(* Not required anymore *)\n";
+         "(* Previously capped at 4 *)\n";
+         "(* Changed before #99 *)\n";
+       ]);
+  case "comment_provenance: R9 retired lab scripts are caught when touched"
+    ~expect:[ "comment_provenance"; "comment_provenance"; "comment_provenance" ]
+    (let lines = touched "src/lib/m.ml 1\n" in
+     List.concat_map
+       (fun s -> checks (provenance ~changed:lines s))
+       [
+         "(* Mirrors plza_claim_and_bank.sh *)\n";
+         "(* Replaces delete_save.sh *)\n";
+         "(* From BDSPLab *)\n";
+       ]);
+  case "comment_provenance: untouched diff-scoped comments pass" ~expect:[]
+    (let lines = touched "src/lib/m.ml 9\n" in
+     List.concat_map
+       (fun s -> checks (provenance ~changed:lines s))
+       [
+         "(* Fixed in PR #44 *)\n";
+         "(* Measured on 640p frames *)\n";
+         "(* Needed by 01.20-treasure-hunt *)\n";
+         "(* No longer needed *)\n";
+         "(* From BDSPLab *)\n";
+       ]);
+  case "comment_provenance: dates and configured phrases fail even untouched"
+    ~expect:[ "comment_provenance"; "comment_provenance" ]
+    (let lines = touched "src/lib/m.ml 9\n" in
+     checks (provenance ~changed:lines "(* seen 2026-12-01 *)\n")
+     @ checks (provenance ~changed:lines "(* seen on console A *)\n"));
+  case "comment_provenance: multi-line touched comment reports first line"
+    ~expect:[ "2" ]
+    (List.map
+       (fun (f : Finding.t) -> string_of_int f.line)
+       (provenance
+          ~changed:(touched "src/lib/m.ml 3\n")
+          "let x = 1\n(* line one\n   no longer used *)\n"))
 
 (* --- interface_docs --- *)
 
