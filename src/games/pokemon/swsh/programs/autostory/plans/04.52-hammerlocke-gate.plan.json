@@ -1,0 +1,60 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts at den 2, where 04.51 saves: the bike stopped against the big rock just in front of the den, den 2 straight ahead past it. The user's ride from den 2 to the gate, as one standing turn and two straight legs; not yet run from this start, and the turn was measured from the den, not the rock.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.52-hammerlocke-gate",
+    "title": "Wild Area: by Rotom Bike from Dusty Bowl's den 2 to Hammerlocke's gate and its badge check",
+    "events": [
+      {
+        "id": "face_gate",
+        "kind": "turn_camera",
+        "why": "One standing turn, the net of the user's at den 2 and on the way (about 118 deg left).",
+        "args": {
+          "deg": -118
+        }
+      },
+      {
+        "id": "tilt_to_gate",
+        "kind": "turn_camera",
+        "why": "The user's camera tilt up on the way to the gate (it was held together with the turn before turn_camera took degrees).",
+        "args": {
+          "y": 1,
+          "hold_ms": 1276
+        }
+      },
+      {
+        "id": "to_gate",
+        "kind": "walk_clearing_battles",
+        "why": "The user's ride to the gate as two straight legs, up the hill and into the League staff on the stairs, whose badge check starts with a black fade.",
+        "args": {
+          "legs": [
+            [
+              45,
+              7700
+            ],
+            [
+              0,
+              9800
+            ]
+          ],
+          "end": "fade_black",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "badge_check",
+        "kind": "mash_until_overworld",
+        "why": "A through the staff's badge check (\"Ah, a Gym Challenger! Allow me to check your Gym Badges!\") until control returns at the foot of the stairs. It is also the end check.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}

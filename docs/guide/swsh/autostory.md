@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.50-dusty-bowl-den-1 --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.52-hammerlocke-gate --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -130,6 +130,8 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.48-stony-wilderness-to-dusty-bowl | Wild Area: from Stony Wilderness's wide low rock into Dusty Bowl |
 | 04.49-dusty-bowl-north-rock | Wild Area: across Dusty Bowl and up its slope to a big rock |
 | 04.50-dusty-bowl-den-1 | Wild Area: by Rotom Bike from Dusty Bowl's big rock to den 1 below the slope |
+| 04.51-dusty-bowl-den-2 | Wild Area: by Rotom Bike from Dusty Bowl's den 1 up across the grass to the rock in front of den 2 |
+| 04.52-hammerlocke-gate | Wild Area: by Rotom Bike from Dusty Bowl's den 2 to Hammerlocke's gate and its badge check |
 
 <!-- plans: 9ea35be8a1a4 -->
 <!-- /generated -->

@@ -1,0 +1,40 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "verified",
+    "notes": "Starts beside den 1, where 04.50 saves, on the bike, the camera looking back over the den. One small standing turn right, then one straight ride up across the grass. A big rock with bushes stands just in front of den 2 on that line, so the ride ends when the rock stops the bike, with den 2's pink stones straight ahead just past it. Wild battles in the grass (often three or four) are fought through: each stops the ride and the leg resumes with its riding time left. The aim window is narrow: about 10 deg right passes the rock on its right, no turn passes it on its left. A wall end passes on any stall, so the arrival is judged by the end frame: by frames 3 of 4 testing runs and 3 of 3 verification runs stopped at the rock; the miss passed it on the right.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.51-dusty-bowl-den-2",
+    "title": "Wild Area: by Rotom Bike from Dusty Bowl's den 1 up across the grass to the rock in front of den 2",
+    "events": [
+      {
+        "id": "turn_to_den_2",
+        "kind": "turn_camera",
+        "why": "A small standing turn right at den 1, about 5 deg, so den 2 and the rock in front of it lie straight ahead.",
+        "args": {
+          "deg": 5
+        }
+      },
+      {
+        "id": "to_den_2",
+        "kind": "walk_clearing_battles",
+        "why": "Straight on up across the grass until the rock just in front of den 2 stops the bike. Wild battles are fought through.",
+        "args": {
+          "legs": [
+            [
+              0,
+              16000
+            ]
+          ],
+          "end": "wall",
+          "style": "free_camera"
+        },
+        "time_limit_s": 900
+      }
+    ]
+  }
+}
