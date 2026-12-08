@@ -1077,6 +1077,86 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/65-switch-magikarp.plan.json
+frlg 65-switch-magikarp from anywhere outdoors: 5 game_action, 4 route, 1 heal
+magikarp.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
+magikarp.to_shore: [run] route to CeladonCity (26, 24) north
+magikarp.save_before: [save_game] game_action {}
+magikarp.catch: [wild_rng] game_action {"method":"super_rod","species":"magikarp","location":"celadon_city","advances":[1400,4000]} time_limit_s 3600
+magikarp.save_catch: [save_game] game_action {}
+magikarp.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
+magikarp.deposit: [pc_deposit] game_action {"species":["magikarp"]}
+magikarp.to_nurse: [run] route to CeladonCity_PokemonCenter_1F (7, 4) north
+magikarp.heal: heal
+magikarp.outside: [run] route to CeladonCity (48, 12) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/66-switch-poliwag.plan.json
+frlg 66-switch-poliwag from anywhere outdoors: 5 game_action, 4 route, 1 heal
+poliwag.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
+poliwag.to_shore: [run] route to Route22 (25, 7) south
+poliwag.save_before: [save_game] game_action {}
+poliwag.catch: [wild_rng] game_action {"method":"super_rod","species":"poliwag","location":"route_22","advances":[1400,4000]} time_limit_s 3600
+poliwag.save_catch: [save_game] game_action {}
+poliwag.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
+poliwag.deposit: [pc_deposit] game_action {"species":["poliwag"]}
+poliwag.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
+poliwag.heal: heal
+poliwag.outside: [run] route to ViridianCity (26, 27) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/67-switch-poliwhirl.plan.json
+frlg 67-switch-poliwhirl from anywhere outdoors: 5 game_action, 4 route, 1 heal
+poliwhirl.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
+poliwhirl.to_shore: [run] route to Route22 (25, 7) south
+poliwhirl.save_before: [save_game] game_action {}
+poliwhirl.catch: [wild_rng] game_action {"method":"super_rod","species":"poliwhirl","location":"route_22","advances":[1400,4000]} time_limit_s 3600
+poliwhirl.save_catch: [save_game] game_action {}
+poliwhirl.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
+poliwhirl.deposit: [pc_deposit] game_action {"species":["poliwhirl"]}
+poliwhirl.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
+poliwhirl.heal: heal
+poliwhirl.outside: [run] route to ViridianCity (26, 27) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/68-switch-gyarados.plan.json
+frlg 68-switch-gyarados from anywhere outdoors: 5 game_action, 4 route, 1 heal
+gyarados.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
+gyarados.to_shore: [run] route to Route22 (25, 7) south
+gyarados.save_before: [save_game] game_action {}
+gyarados.catch: [wild_rng] game_action {"method":"super_rod","species":"gyarados","location":"route_22","advances":[1400,4000]} time_limit_s 3600
+gyarados.save_catch: [save_game] game_action {}
+gyarados.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
+gyarados.deposit: [pc_deposit] game_action {"species":["gyarados"]}
+gyarados.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
+gyarados.heal: heal
+gyarados.outside: [run] route to ViridianCity (26, 27) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/69-switch-seadra.plan.json
+frlg 69-switch-seadra from anywhere outdoors: 5 game_action, 4 route, 1 heal
+seadra.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
+seadra.to_shore: [run] route to PalletTown (8, 16) south
+seadra.save_before: [save_game] game_action {}
+seadra.catch: [wild_rng] game_action {"method":"super_rod","species":"seadra","location":"pallet_town","advances":[1400,4000]} time_limit_s 3600
+seadra.save_catch: [save_game] game_action {}
+seadra.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
+seadra.deposit: [pc_deposit] game_action {"species":["seadra"]}
+seadra.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
+seadra.heal: heal
+seadra.outside: [run] route to ViridianCity (26, 27) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolve.plan.json
 frlg 01-evolve from (no start): 1 game_action
 evolve: [evolve_member] game_action {} time_limit_s 1200
