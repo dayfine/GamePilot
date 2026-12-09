@@ -82,8 +82,7 @@ postconditions:
 position PalletTown_ProfessorOaksLab (9, 5) north
 no repeat
 == autostory/plans/00.04b.plan.json
-frlg 00.04b from PalletTown_ProfessorOaksLab (9, 5) north: 1 talk, 2 answer, 1 scene, 1 route, 1 step, 1 battle
-squirtle_ball: talk
+frlg 00.04b from PalletTown_ProfessorOaksLab (9, 5) north: 2 answer, 1 scene, 1 route, 1 step, 1 battle
 choose_squirtle: answer yes
 no_nickname: answer no
 rival_takes_bulbasaur: scene => PalletTown_ProfessorOaksLab (9, 5) north
@@ -214,9 +213,8 @@ postconditions:
 position Route25_SeaCottage (7, 8) north
 no repeat
 == autostory/plans/00.18.plan.json
-frlg 00.18 from Route25_SeaCottage (7, 8) north: 3 route, 3 talk, 1 answer, 3 scene, 2 legs
+frlg 00.18 from Route25_SeaCottage (7, 8) north: 3 route, 1 answer, 3 scene, 2 talk, 2 legs
 below_bill_clefairy: [run] route to Route25_SeaCottage (10, 7) north
-bill_clefairy: talk
 help_bill: answer yes
 bill_into_teleporter: scene => Route25_SeaCottage (10, 7) north
 pc_front: [run] route to Route25_SeaCottage (4, 6) north
