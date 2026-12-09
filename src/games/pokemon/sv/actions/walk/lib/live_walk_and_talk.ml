@@ -250,6 +250,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
       read_move_slot = read_move_slot_live ~picture;
       level_up = Sv_actions.Live_battle_level_up.game_steps ~picture ~log;
       read_pokecenter_icons = read_pokecenter_icons_live ~picture t;
+      read_fast_travel_icons = Live_overworld.read_fast_travel_icons ~picture t;
       read_ride = read_ride_live ~picture;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
       race =

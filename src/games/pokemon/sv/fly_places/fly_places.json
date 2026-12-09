@@ -95,6 +95,12 @@
       "region": "paldea",
       "at": [857, 390],
       "note": "Levincia (South) Pokecenter's flypoint (registered: the wing shows by its icon), where 05.04 lands: 10 px west and 42 px south of levincia_gym's point (432), so it carries that point's 19 px shift north of the measured door (413), on the map at default zoom in a 640-wide frame (console A, Scarlet)"
+    },
+    "area_three_watchtower": {
+      "region": "paldea",
+      "at": [716, 547],
+      "flypoint": "fast_travel",
+      "note": "East Province (Area Three) Watchtower's flypoint (a blue feather, no Pokecenter): 102 px west and 61 px south of the cursor on the map opened in Orthworm's arena after 05.18, at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-09)"
     }
   }
 }

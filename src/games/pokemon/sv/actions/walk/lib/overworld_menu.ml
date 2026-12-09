@@ -12,6 +12,7 @@ type screen = {
 type game_steps = {
   read_screen : unit -> screen;
   read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
+  read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
   submit : Wire.command list -> unit;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
@@ -236,21 +237,23 @@ let press_pulses steps pulses =
       Input.stick_with steps.submit stick ~hold_ms ~release_ms)
     pulses
 
-let snap_to_pokecenter steps =
+let snap_to_flypoint steps (flypoint : Sv_rules.Fly_route.flypoint) =
+  let icon_name, read_icons =
+    match flypoint with
+    | Pokecenter -> ("Pokémon Center icon", steps.read_pokecenter_icons)
+    | Fast_travel -> ("fast-travel icon", steps.read_fast_travel_icons)
+  in
   Pokecenter_snap.run
-    {
-      read_icons = steps.read_pokecenter_icons;
-      move = press_pulses steps;
-      log = steps.log;
-    }
+    { icon_name; read_icons; move = press_pulses steps; log = steps.log }
 
-let fly_steps steps : Fly_from_map.game_steps =
+let fly_steps ?(flypoint = Sv_rules.Fly_route.Pokecenter) steps :
+    Fly_from_map.game_steps =
   {
     read_screen =
       (fun () ->
         let { overworld; map; place_menu; _ } = steps.read_screen () in
         { overworld; map; place_menu });
-    snap_to_pokecenter = (fun () -> snap_to_pokecenter steps);
+    snap_to_flypoint = (fun () -> snap_to_flypoint steps flypoint);
     submit = steps.submit;
     now = steps.now;
     failed = steps.failed;
@@ -265,8 +268,8 @@ let fly steps ~zoom ~(route : Sv_rules.Fly_route.t) =
   let* () = switch_map steps route.switch_to in
   apply_zoom steps zoom;
   press_pulses steps route.pulses;
-  snap_to_pokecenter steps;
-  Fly_from_map.fly (fly_steps steps) ~snap_again:true
+  snap_to_flypoint steps route.snap_to;
+  Fly_from_map.fly (fly_steps ~flypoint:route.snap_to steps) ~snap_again:true
 
 (* The fork's ZL before its fly to the flypoint the player stands on. *)
 let overlap_zoom_out = { Input.hold = 320; release = 800 }
