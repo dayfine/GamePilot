@@ -118,12 +118,24 @@ let is_tinted_dark_row layout = function
       && s.mean.r +. s.mean.b -. (2. *. s.mean.g) > fade.tint_max
   | None -> false
 
+(* A row in navy's hue order (blue over green over red, as {!is_lit_navy}) is
+   the menu's own: the tinted floor's rows have green under red. A steady menu
+   over a dark forest can look textured and tinted, but keeps a navy row. *)
+let has_navy_hue_row layout slots =
+  Array.exists
+    (function
+      | Some s ->
+          (not (is_selected s)) && is_navy_row layout s && is_lit_navy s.mean
+      | None -> false)
+    slots
+
 let is_fading_over_floor layout slots slot =
   match slots.(slot) with
   | Some s ->
       layout.dark_even_rows
       && (not (is_steady s))
       && Array.exists (is_tinted_dark_row layout) slots
+      && not (has_navy_hue_row layout slots)
   | None -> false
 
 (* Slot 0 of the move menu sits on the floor above the action menu, so it
