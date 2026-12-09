@@ -279,7 +279,7 @@ let test_visual_shiny_and_reset_loop () =
   check_eq ~show:string_of_int "all misses summary checks" 0
     (List.length slots3);
 
-  (* Catch pause stops immediately without retrying. *)
+  (* A shiny's catch that pauses resets and tries again, every attempt. *)
   let r4, finds4, _, catches4, _ =
     run_policy_case ~verdicts:[| Shiny |]
       ~catch_outcome:
@@ -288,10 +288,10 @@ let test_visual_shiny_and_reset_loop () =
   in
   check_eq
     ~show:(Option.value ~default:"ok")
-    "a shiny's catch pause hands it over" (Some "needs_takeover")
+    "a shiny's catch pause is tried again" (Some "static_rng_shiny_got_away")
     (Static_rng.failure_code r4.end_);
-  check_eq ~show:string_of_int "pause finds" 1 finds4;
-  check_eq ~show:string_of_int "pause catches" 1 catches4;
+  check_eq ~show:string_of_int "pause finds" 3 finds4;
+  check_eq ~show:string_of_int "pause catches" 3 catches4;
 
   (* Party full fails before the first reset. *)
   let r5, finds5, _, catches5, _ =

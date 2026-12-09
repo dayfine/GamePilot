@@ -526,30 +526,27 @@ let policy_decisions =
     case "policy catch without visual check catches and checks summary"
       (decide_policy ~catch_outcome:(Caught caught_summary) ~shiny:true ~party:4)
       "find, catch_battle, finish_catch, summary 5 => passes (balls=2)";
-    case "a shiny's catch pause hands it over, nothing reset"
+    case "a shiny's catch pause: it got away, the next attempt resets"
       (decide_policy ~intro_verdict:Shiny
          ~catch_outcome:
            (Paused { reason = "max turns reached"; summary = caught_summary })
          ~shiny:true ~party:5)
-      "find, intro shiny, catch_battle, hand_over: the catch paused: max turns \
-       reached => needs_takeover (balls=none)";
-    case "a shiny's catch out of balls hands it over"
+      "find, intro shiny, catch_battle => wild_rng_shiny_got_away (balls=none)";
+    case "a shiny's catch out of balls: it got away"
       (decide_policy ~intro_verdict:Shiny
          ~catch_outcome:(No_balls caught_summary) ~shiny:true ~party:5)
-      "find, intro shiny, catch_battle, hand_over: out of the plan's balls => \
-       needs_takeover (balls=none)";
-    case "an unknown intro's failed catch hands it over"
+      "find, intro shiny, catch_battle => wild_rng_shiny_got_away (balls=none)";
+    case "an unknown intro's failed catch: it got away"
       (decide_policy ~intro_verdict:Unknown
          ~catch_outcome:
            (Failed { reason = "could not heal"; summary = caught_summary })
          ~shiny:true ~party:5)
-      "find, intro unknown, catch_battle, hand_over: the catch failed: could \
-       not heal => needs_takeover (balls=none)";
-    case "a shiny's battle that ended uncaught is handed over too (console B)"
+      "find, intro unknown, catch_battle => wild_rng_shiny_got_away \
+       (balls=none)";
+    case "a shiny's battle that ended uncaught: it got away"
       (decide_policy ~intro_verdict:Shiny
          ~catch_outcome:(Foe_fainted caught_summary) ~shiny:true ~party:5)
-      "find, intro shiny, catch_battle, hand_over: the battle ended with no \
-       nickname question => needs_takeover (balls=none)";
+      "find, intro shiny, catch_battle => wild_rng_shiny_got_away (balls=none)";
     case "a caught shiny whose dialogs did not end is handed over"
       (decide_policy ~intro_verdict:Shiny ~catch_outcome:(Caught caught_summary)
          ~finish_ok:false ~shiny:true ~party:5)
