@@ -1,0 +1,133 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts on the lane south of Ballonlea's Pokémon Center, where 04.63 saves. North to the Center, west along its front and up the steps past the houses, east to the bridge and north across it to the stadium's terrace, east off its sign stand and in through the doors, where Marnie talks to the player. North along the lobby's carpet to the gym's doors, where A starts the registration and the change into the gym uniform. Ends in control backstage at the mission's start.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.64-ballonlea-gym-entry",
+    "title": "Ballonlea's stadium and the gym's registration",
+    "events": [
+      {
+        "id": "to_center",
+        "kind": "walk",
+        "why": "North up the lane past the Pokémon Center's sign, short of its door.",
+        "args": {
+          "legs": [
+            [
+              0,
+              2200
+            ]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "to_bridge",
+        "kind": "walk",
+        "why": "West along the Center's front to the steps by the houses, up them, then east along the houses to the bridge.",
+        "args": {
+          "legs": [
+            [
+              270,
+              2200
+            ],
+            [
+              17,
+              2000
+            ],
+            [
+              79,
+              3000
+            ]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "to_sign_stand",
+        "kind": "walk",
+        "why": "North across the bridge and up to the stadium's terrace until its sign stand, west of the doors, stops the player.",
+        "args": {
+          "legs": [
+            [
+              0,
+              9000
+            ]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "into_stadium",
+        "kind": "walk",
+        "why": "East off the sign stand to the doors, then north through them into the lobby.",
+        "args": {
+          "legs": [
+            [
+              90,
+              700
+            ],
+            [
+              0,
+              4000
+            ]
+          ],
+          "end": "fade_black",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "marnie_scene",
+        "kind": "mash_until_overworld",
+        "why": "Marnie's talk just inside the lobby, until control returns.",
+        "args": {
+          "b_after_a": false,
+          "timeout_ms": 120000
+        }
+      },
+      {
+        "id": "to_gym_doors",
+        "kind": "walk",
+        "why": "North along the lobby's carpet to the gym's doors.",
+        "args": {
+          "legs": [
+            [
+              0,
+              5000
+            ]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false,
+          "wait_before_ms": 1000
+        }
+      },
+      {
+        "id": "talk_receptionist",
+        "kind": "talk",
+        "why": "A at the gym's doors to start the registration.",
+        "args": {}
+      },
+      {
+        "id": "register",
+        "kind": "mash_until_overworld",
+        "why": "Through the registration, the change into the uniform and Opal's rules until control returns backstage. It is also the end check.",
+        "args": {
+          "b_after_a": false,
+          "timeout_ms": 120000
+        }
+      }
+    ]
+  }
+}

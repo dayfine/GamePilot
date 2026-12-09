@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts in the tunnel before Opal's pitch, where 04.65 saves. North onto the pitch for Opal's scene and battle against her Weezing, Mawile, Togekiss and Alcremie, which Gigantamaxes and can faint the lead; the mash then sends in the next Pok\u00e9mon. Opal's questions take the first answer. After the battle she hands over the Fairy Badge and control returns in the stadium's lobby.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.66-ballonlea-opal",
+    "title": "Opal's gym battle",
+    "events": [
+      {
+        "id": "beat_opal",
+        "kind": "game_action",
+        "action": "gym_leader_battle",
+        "time_limit_s": 900,
+        "why": "North along the tunnel onto the pitch, which starts Opal's scene, then A through it, the battle with her questions, the badge and what follows, until control returns in the lobby. The battle and its scenes get fifteen minutes.",
+        "args": {
+          "timeout_ms": 900000
+        }
+      }
+    ]
+  }
+}
