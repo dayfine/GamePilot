@@ -79,3 +79,8 @@ let read m =
   | Some s when teal s -> state (shows m arrow_id min_arrow_fraction)
   | Some s when grey_band s -> state (shows m navy_arrow_id min_navy_fraction)
   | _ -> No_dialog
+
+let grey_box m =
+  match Switch.Solid_color.stats m band_id with
+  | Some s -> grey_band s
+  | None -> false
