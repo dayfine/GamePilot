@@ -175,6 +175,21 @@ type heal_rule = Heal_policy.Heal_rule.t = {
 }
 [@@deriving show]
 
+type mart_buy = Sv_rules.Mart_order.buy = {
+  row : int;
+  item : string;
+  quantity : int;
+  price : int;
+}
+[@@deriving show]
+
+type mart_order = Sv_rules.Mart_order.t = {
+  badges : int;
+  budget : int option;
+  buys : mart_buy list;
+}
+[@@deriving show]
+
 type action = Sv_rules.Action.t =
   | Opening_movie
   | Walk of walk
@@ -215,6 +230,7 @@ type action = Sv_rules.Action.t =
   | Lead_with of { moves : move_type list }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
   | Mash_until_prompt of { settle_ms : int; limit_ms : int }
+  | Mart of mart_order
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -914,6 +930,34 @@ let decode_cases =
     "fly with the old stick args refused"
     >:: refused "fly" {|{"from": "cortondo_gym", "to": "area_zero", "x": 1}|}
           "x is not a known field.";
+    "mart: rows and prices from the 3-badge stock, cut to the budget"
+    >:: decodes_to "mart"
+          {|{"badges": 3, "budget": 5000, "items": [{"item": "super-potion", "quantity": 6}, {"item": "antidote", "quantity": 4}]}|}
+          (Mart
+             {
+               badges = 3;
+               budget = Some 5000;
+               buys =
+                 [
+                   { row = 1; item = "super-potion"; quantity = 6; price = 700 };
+                   { row = 6; item = "antidote"; quantity = 4; price = 200 };
+                 ];
+             });
+    "mart: an item the 3-badge stock does not sell refused"
+    >:: refused "mart"
+          {|{"badges": 3, "items": [{"item": "full-heal", "quantity": 1}]}|}
+          "no Pokémon Center item \"full-heal\"; did you mean burn-heal?";
+    "mart with too few badges for any stock refused"
+    >:: refused "mart"
+          {|{"badges": 0, "items": [{"item": "potion", "quantity": 1}]}|}
+          "no Pokémon Center stock is known for 0 badges.";
+    "mart with an unknown field refused"
+    >:: refused "mart" {|{"badges": 3, "items": [], "map": "x"}|}
+          "map is not a known field.";
+    "mart item with an unknown field refused"
+    >:: refused "mart"
+          {|{"badges": 3, "items": [{"item": "potion", "count": 1}]}|}
+          "items[0].count is not a known field.";
     "fly unknown zoom refused"
     >:: refused "fly"
           {|{"from": "cortondo_gym", "to": "area_zero", "zoom": "far"}|}
