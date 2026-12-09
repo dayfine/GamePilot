@@ -1,6 +1,6 @@
 open Engine_plan_format.Plan_fields
 module F = Json_field
-module Rule = Sv_rules.Heal_rule
+module Rule = Heal_policy.Heal_rule
 
 let ( let* ) = F.( let* )
 

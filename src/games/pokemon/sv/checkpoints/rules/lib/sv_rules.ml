@@ -4,7 +4,6 @@ module Fly_route = Fly_route
 module Barrage_step = Barrage_step
 module Move_type = Move_type
 module Remember_move = Remember_move
-module Heal_rule = Heal_rule
 
 module Action = struct
   type button =
@@ -65,12 +64,12 @@ module Action = struct
     else [ "moves " ^ String.concat " " (List.map string_of_int moves) ]
 
   (* The older single rule keeps its old name, "heal x3". *)
-  let heal_note (r : Heal_rule.t) =
+  let heal_note (r : Heal_policy.Heal_rule.t) =
     match r with
     | { row = 0; trigger = Hp_yellow; max_uses; stock = None; hp_below = None }
       ->
         Printf.sprintf "heal x%d" max_uses
-    | r -> "heal " ^ Heal_rule.to_string r
+    | r -> "heal " ^ Heal_policy.Heal_rule.to_string r
 
   let trainer_battle_name ~heal ~terastallize ~moves =
     let notes =
@@ -96,7 +95,7 @@ module Action = struct
     | Ensure_overworld
     | Dismount
     | Trainer_battle of {
-        heal : Heal_rule.t list;
+        heal : Heal_policy.Heal_rule.t list;
         terastallize : bool;
         confirm_intro : bool;
         end_on_dialog : bool;

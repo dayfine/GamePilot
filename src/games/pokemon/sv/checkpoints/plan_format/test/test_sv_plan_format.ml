@@ -149,13 +149,13 @@ type remember_move = Sv_rules.Remember_move.t = {
 }
 [@@deriving show]
 
-type heal_trigger = Sv_rules.Heal_rule.trigger =
+type heal_trigger = Heal_policy.Heal_rule.trigger =
   | Poisoned
   | Hp_yellow
   | Hp_below
 [@@deriving show]
 
-type heal_rule = Sv_rules.Heal_rule.t = {
+type heal_rule = Heal_policy.Heal_rule.t = {
   row : int;
   trigger : heal_trigger;
   max_uses : int;

@@ -1,31 +1,32 @@
-(** Which of a trainer battle's healing rules ({!Sv_rules.Heal_rule}) heals at
-    an action menu, and the row its item sits on by then. GamePilot's own: the
-    fork's battles never heal. Pure: {!Trainer_battle} reads the lead's poison
-    badge and HP bar and uses the item. *)
+(** Which of a battle's healing rules ({!Heal_rule}) heals at an action menu,
+    and the row its item sits on by then. Pure: the game's battle reads the
+    battler's status and HP bar, asks {!pick}, uses the item on {!row} and
+    reports back with {!used} or {!drop}. Rules are kept in plan order; a rule
+    whose item could not be used drops only itself. *)
 
 type t
 (** The rules and how often each has healed in this battle. *)
 
-val make : Sv_rules.Heal_rule.t list -> t
+val make : Heal_rule.t list -> t
 (** No heals yet. *)
 
 val total_uses : t -> int
 (** Every rule's [max_uses] added: the most heals the battle makes. *)
 
-val reads_status : Sv_rules.Heal_rule.t list -> bool
-(** Some rule heals on [Poisoned]: the poison badge must be read. *)
+val reads_status : Heal_rule.t list -> bool
+(** Some rule heals on [Poisoned]: the battler's status must be read. *)
 
-val reads_hp : Sv_rules.Heal_rule.t list -> bool
-(** Some rule heals on [Hp_yellow]: the HP bar must be read. *)
+val reads_hp : Heal_rule.t list -> bool
+(** Some rule heals on [Hp_yellow]: the HP bar's colour must be read. *)
 
-val reads_hp_fraction : Sv_rules.Heal_rule.t list -> bool
+val reads_hp_fraction : Heal_rule.t list -> bool
 (** Some rule has an [hp_below] limit: the whole HP bar must be read. *)
 
 val pick : ?hp_fraction:float -> t -> poisoned:bool -> hp_low:bool -> int option
 (** The first rule, in plan order, not dropped, whose trigger holds and that has
-    uses left (its index), or [None]. A rule with an [hp_below] limit holds only
-    while [hp_fraction] (the bar lit, 0 to 1) is under it; with no [hp_fraction]
-    it waits. *)
+    uses left (its index), or [None]. [hp_low]: the bar is not green. A rule
+    with an [hp_below] limit holds only while [hp_fraction] (the bar lit, 0 to
+    1) is under it; with no [hp_fraction] it waits. *)
 
 val row : t -> int -> int
 (** Rule [i]'s item row now: its plan row, less one for each row above it whose

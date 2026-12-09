@@ -1,4 +1,4 @@
-module Rule = Sv_rules.Heal_rule
+module Rule = Heal_rule
 
 type t = { rules : Rule.t array; uses : int array; dropped : bool array }
 

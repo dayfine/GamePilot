@@ -7,4 +7,5 @@
   gamepilot.stick_walk
   gamepilot.switch
   gamepilot.sv_rules
+  gamepilot.heal_decode
   gamepilot.sv_fly_places))

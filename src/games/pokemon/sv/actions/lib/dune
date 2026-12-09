@@ -12,4 +12,5 @@
   gamepilot.run_options
   gamepilot.json_field
   gamepilot.sv_rules
+  gamepilot.heal_policy
   gamepilot.engine_run))

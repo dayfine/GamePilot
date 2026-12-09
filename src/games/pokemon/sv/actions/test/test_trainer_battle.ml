@@ -347,14 +347,14 @@ let assert_bag_battle ~rows (b : bag_battle) =
 (* Low HP: a Potion from row 0 (Use box, then the lead) before the attack. *)
 let test_heals_when_hp_low _ =
   run_bag_battle ~stock:[| 3; 0; 0; 0; 0; 0 |] ~hp:yellow_hp ~poisoned:false
-    (Sv_rules.Heal_rule.of_max_uses 5)
+    (Heal_policy.Heal_rule.of_max_uses 5)
   |> assert_bag_battle ~rows:[ 0 ]
 
 (* An empty Medicine row opens no Use box: B back to the action menu, and
    the lead attacks. *)
 let test_heal_unavailable_falls_through _ =
   run_bag_battle ~stock:[| 0; 0; 0; 0; 0; 0 |] ~hp:red_hp ~poisoned:false
-    (Sv_rules.Heal_rule.of_max_uses 5)
+    (Heal_policy.Heal_rule.of_max_uses 5)
   |> assert_bag_battle ~rows:[]
 
 (* A poisoned lead with yellow HP, two rules: a Super Potion first (row 0, one
@@ -362,7 +362,7 @@ let test_heal_unavailable_falls_through _ =
    heals at menu 1 and runs out, so the Full Heal is on row 1 at menu 2; the
    lead attacks at menu 3. *)
 let test_heal_rules_poison_after_potion _ =
-  let heal : Sv_rules.Heal_rule.t list =
+  let heal : Heal_policy.Heal_rule.t list =
     [
       {
         row = 0;
@@ -392,7 +392,7 @@ let test_heal_rules_poison_after_potion _ =
 (* 05.21's plan: a Full Heal on row 2 when poisoned, first. Its Use box shows
    beside row 2 (where the party list's boxes never read), so the heal is
    used, and then the Super Potion on row 0 for the yellow HP. *)
-let atticus_rules : Sv_rules.Heal_rule.t list =
+let atticus_rules : Heal_policy.Heal_rule.t list =
   [
     { row = 2; trigger = Poisoned; max_uses = 2; stock = None; hp_below = None };
     {
@@ -447,7 +447,7 @@ let test_hp_rule_reads_no_badge _ =
   let res =
     run_scripted ~on_submit ~current_frame (fun () ->
         Trainer_battle.run
-          ~heal:(Sv_rules.Heal_rule.of_max_uses 3)
+          ~heal:(Heal_policy.Heal_rule.of_max_uses 3)
           ~picture ~log:ignore ())
   in
   assert_that res (equal_to (Ok ()));
@@ -854,41 +854,6 @@ let test_evolution_after_battle_runs _ =
     (String.concat "\n" (List.rev !lines))
     (contains_substring "Level up: slot 1: evolving, let it run.")
 
-(* HP limits: the potion waits until the bar is under 35%, the poison cure
-   until it is under 60%; with no bar read, a limited rule waits. *)
-let test_heal_hp_limits _ =
-  let rules : Sv_rules.Heal_rule.t list =
-    [
-      {
-        row = 2;
-        trigger = Poisoned;
-        max_uses = 2;
-        stock = None;
-        hp_below = Some 60;
-      };
-      {
-        row = 0;
-        trigger = Hp_below;
-        max_uses = 3;
-        stock = Some 3;
-        hp_below = Some 35;
-      };
-    ]
-  in
-  let t = Battle_heal.make rules in
-  let pick ?hp_fraction poisoned =
-    Battle_heal.pick ?hp_fraction t ~poisoned ~hp_low:true
-  in
-  let rule =
-    equal_to ~printer:(function None -> "None" | Some i -> string_of_int i)
-  in
-  assert_that (pick ~hp_fraction:0.73 false) (rule None);
-  assert_that (pick ~hp_fraction:0.73 true) (rule None);
-  assert_that (pick ~hp_fraction:0.5 true) (rule (Some 0));
-  assert_that (pick ~hp_fraction:0.5 false) (rule None);
-  assert_that (pick ~hp_fraction:0.3 false) (rule (Some 1));
-  assert_that (pick true) (rule None)
-
 let () =
   run_test_tt_main
     ("Sv_actions.Trainer_battle"
@@ -930,7 +895,6 @@ let () =
            >:: test_titan_talk_cleared_to_battle_menu;
            "an evolution after the battle runs with A, never B"
            >:: test_evolution_after_battle_runs;
-           "heal rules wait for their HP limits" >:: test_heal_hp_limits;
            "a loss (a talk on a black screen) fails the battle"
            >:: test_loss_fails_the_battle;
            "a win's black fade without a talk ends the battle"
