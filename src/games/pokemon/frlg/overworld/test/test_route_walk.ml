@@ -1,9 +1,9 @@
-(* Walking planned routes against a scripted screen (Scripted_screen): the
-   behaviour of the fork's PokemonFRLG_OverworldWalk_Tests (a warp's fade
-   waited out, a wild battle fled and the leg to a wall walked again, a
-   trainer's battle after a message stops the walk, a warp with no fade
-   fails) on Pallet Town's maps, read through the FRLG readers from recorded
-   mGBA frames. *)
+(* Walking planned routes against a scripted screen (Scripted_screen) on
+   Pallet Town's maps, read through the FRLG readers from recorded mGBA
+   frames: the behaviour of the fork's PokemonFRLG_OverworldWalk_Tests (a
+   warp's fade waited out, a wild battle fled and the leg to a wall walked
+   again, a trainer's battle after a message stops the walk), and ours: a warp
+   with no fade held once more, then failed. *)
 
 open Frlg_overworld_fixtures
 open Frlg_world
@@ -73,6 +73,11 @@ let fade_after_hold screen (p : S.press) =
     S.show screen ~at_ms:(ends + 50) S.Black;
     S.show screen ~at_ms:(ends + 450) S.Overworld)
 
+(* The warp's fade only after the second hold: the first only turned. *)
+let fade_after_second_hold screen (p : S.press) =
+  if S.holds_dpad p && p.hold_ms > 160 && p.index > 1 then
+    fade_after_hold screen p
+
 (* A screen [screen] shows [after_ms] into the first hold of [nth]. *)
 let during_hold ~nth ~after_ms what screen (p : S.press) =
   if S.holds_dpad p && p.index = nth then
@@ -107,10 +112,16 @@ let () =
         (walk ~react:fade_after_hold ~from:in_house
            (target "PalletTown" [ (6, 8) ]))
         "at PalletTown (6, 8) south; fled 0; down, down 667";
-      case "no fade after the hold onto the warp fails the walk"
+      case "no fade after two holds onto the warp fails the walk"
         (walk ~from:in_house (target "PalletTown" [ (6, 8) ]))
         "failed no_warp_fade: no fade after the hold onto the warp; fled 0; \
-         down, down 667";
+         down, down 667 x2";
+      case "a hold that only turned the player: held again, the warp taken"
+        (walk ~logged:true ~react:fade_after_second_hold ~from:in_house
+           (target "PalletTown" [ (6, 8) ]))
+        "at PalletTown (6, 8) south; fled 0; down, down 667 x2\n\
+         Route: south 3\n\
+         Route: no fade after the hold onto the warp; held again.";
       case "a wild battle in the grass is fled, and the leg walked on"
         (walk
            ~react:(during_hold ~nth:1 ~after_ms:1000 S.Battle)
