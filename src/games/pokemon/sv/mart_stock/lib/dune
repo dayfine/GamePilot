@@ -7,4 +7,5 @@
   gamepilot.engine_plan_format
   gamepilot.name_suggestion
   gamepilot.repo_io
-  gamepilot.sv_rules))
+  gamepilot.sv_rules
+  gamepilot.shop_order))

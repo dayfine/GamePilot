@@ -8,7 +8,9 @@
     the top row and stays on the row bought. The quantity box ({!Quantity_box})
     starts at 1: UP adds one, RIGHT adds ten, at most {!max_quantity}. *)
 
-type stock_item = { item : string; price : int }
+type stock_item = Shop_order.stock_item = { item : string; price : int }
+(** {!Shop_order.stock_item}: one row of the BUY list. *)
+
 type stocks
 
 val empty : stocks
@@ -23,7 +25,8 @@ val load : unit -> (stocks, string) result
 val stock : stocks -> string -> stock_item list option
 (** A Mart's stock by its map's name. *)
 
-type line = { line_item : string; quantity : int }
+type line = Shop_order.line = { line_item : string; quantity : int }
+(** {!Shop_order.line}: one of the args' ["items"]. *)
 
 type t = { map : string; lines : line list; budget : int option }
 (** The args: ["map"] (a Mart of the table), ["items"] (each an ["item"] the
@@ -46,15 +49,21 @@ val apply_options : Run_options.t -> t -> t
 val of_args : stocks -> where:string -> Json_field.obj -> (t, string) result
 (** An error names the field. *)
 
-type buy = { row : int; buy_item : string; buy_quantity : int; cost : int }
-(** [row]: the item's row on the BUY list, from 0. *)
+type buy = Shop_order.buy = {
+  row : int;
+  item : string;
+  quantity : int;
+  price : int;
+}
+(** {!Shop_order.buy}; [row]: the item's row on the BUY list, from 0. *)
 
 val buys : stock_item list -> t -> buy list
-(** The lines in order, each cut to what is left of the budget; a line the
-    budget covers none of is left out. *)
+(** The lines in order with their rows and prices, cut to the budget by
+    {!Shop_order.cut}. A line the stock does not sell is left out ({!of_args}
+    refuses one). *)
 
 val quantity_presses : int -> int * int
 (** {!Quantity_box.presses_from_one}: [(right, up)] from 1 to the quantity. *)
 
 val buys_to_string : buy list -> string
-(** ["2 retro-mail (row 1, $100)"], joined by ["; "]; ["nothing"] when empty. *)
+(** {!Shop_order.buys_to_string}. *)

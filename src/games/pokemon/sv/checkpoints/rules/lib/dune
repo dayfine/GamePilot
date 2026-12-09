@@ -1,4 +1,7 @@
 (library
  (name sv_rules)
  (public_name gamepilot.sv_rules)
- (libraries gamepilot.engine_rules gamepilot.heal_policy))
+ (libraries
+  gamepilot.engine_rules
+  gamepilot.heal_policy
+  gamepilot.shop_order))

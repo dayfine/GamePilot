@@ -4,13 +4,13 @@
     fork's Mass Purchase (Programs/General/PokemonSV_MassPurchase.cpp), which
     buys row by row from the cursor; this names the rows. *)
 
-type buy = {
+type buy = Shop_order.buy = {
   row : int;  (** The item's row on the shop's list, from 0 at the top. *)
   item : string;  (** The item's slug, as the stock names it. *)
   quantity : int;  (** How many, 1 to {!max_quantity}. *)
   price : int;  (** One item's price. *)
 }
-(** One line of the order: an item bought in one go from its row. *)
+(** {!Shop_order.buy}: an item bought in one go from its row. *)
 
 type t = {
   badges : int;  (** The Gym badges the stock was picked for. *)
