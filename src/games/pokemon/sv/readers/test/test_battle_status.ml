@@ -1,12 +1,14 @@
-(* Battle_status on console A's frames (Scarlet in Traditional Chinese, the
-   action menu of Atticus's battle in 05.21, 2026-12-09, images/battle-status,
-   each redacted to the probed boxes): Skeledirge poisoned at full, orange and
-   low HP (640-wide run frames) and at full HP (a 1080p capture), and no status on Skeledirge, Fletchinder and
-   in the Starmobile's phase (run frames and two 1080p captures). Each frame
-   with its colours shifted as another capture card might show it
+(* Battle_status on console A's run frames (640 wide) at the action menu of
+   Atticus's battle, 2026-12-09, images/battle-status, each redacted to the
+   probed boxes: Scarlet in Traditional Chinese (05.21) and Violet in English
+   (99.81, whose "POISONED" fills the badge), the lead poisoned at green,
+   orange and red HP, some with the Starmobile behind; and with no status
+   (Skeledirge, Fletchinder with a purple Muk behind the card, Kirlia, Raboot,
+   the Starmobile behind) or no card (the field). Each frame with its colours
+   shifted as another capture card might show it
    (fixtures/battle-status.shifted.probes.jsonl, regen_fixture.sh), named
    <shift>/<frame>, reads as the frame itself. The badge's headroom against
-   the reader's limits is printed. *)
+   the reader's limit is printed. *)
 
 open OUnit2
 open Matchers
@@ -21,16 +23,33 @@ let frame_name path = Filename.remove_extension (Filename.basename path)
 
 let expected =
   [
-    ("scarlet-atticus-poisoned-full-hp", true);
-    ("scarlet-atticus-poisoned-low-hp", true);
-    ("scarlet-varoom-poisoned-orange-hp", true);
-    ("scarlet-atticus-poisoned-1080", true);
-    ("scarlet-fletchinder-clean", false);
-    ("scarlet-atticus-clean", false);
-    ("scarlet-atticus-clean-orange-hp", false);
-    ("scarlet-starmobile-clean", false);
-    ("scarlet-atticus-clean-1080", false);
-    ("scarlet-atticus-clean-1080-b", false);
+    ("violet-poisoned-green-hp-a", true);
+    ("violet-poisoned-green-hp-b", true);
+    ("violet-poisoned-green-hp-c", true);
+    ("violet-poisoned-orange-hp-a", true);
+    ("violet-poisoned-orange-hp-b", true);
+    ("violet-poisoned-orange-hp-c", true);
+    ("violet-poisoned-red-hp-a", true);
+    ("violet-poisoned-red-hp-b", true);
+    ("scarlet-poisoned-green-hp-a", true);
+    ("scarlet-poisoned-green-hp-b", true);
+    ("scarlet-poisoned-green-hp-starmobile", true);
+    ("scarlet-poisoned-orange-hp-a", true);
+    ("scarlet-poisoned-orange-hp-b", true);
+    ("scarlet-poisoned-red-hp-a", true);
+    ("scarlet-poisoned-red-hp-b", true);
+    ("scarlet-poisoned-red-hp-starmobile", true);
+    ("violet-clean-skeledirge", false);
+    ("violet-clean-fletchinder", false);
+    ("violet-clean-fletchinder-muk-behind", false);
+    ("violet-clean-kirlia", false);
+    ("violet-no-card-field", false);
+    ("scarlet-clean-skeledirge", false);
+    ("scarlet-clean-fletchinder", false);
+    ("scarlet-clean-raboot", false);
+    ("scarlet-clean-orange-hp", false);
+    ("scarlet-clean-starmobile-behind", false);
+    ("scarlet-no-card-field", false);
   ]
 
 let frames = fixture "battle-status"
@@ -52,38 +71,29 @@ let case (path, probes) =
        ~printer:(Option.fold ~none:"no label" ~some:string_of_bool)
        (List.assoc_opt (frame_name path) expected))
 
-let badge probes =
-  Option.map
-    (fun (s : Switch.Box_color.stats) -> s.mean)
-    (Switch.Box_color.read (measurements probes) "sv.battle_status_badge")
-
-let means poisoned =
+let shares poisoned =
   List.filter_map
     (fun (path, probes) ->
       match List.assoc_opt (frame_name path) expected with
-      | Some p when p = poisoned -> badge probes
+      | Some p when p = poisoned -> Battle_status.share (measurements probes)
       | _ -> None)
     (frames @ shifted)
 
 let fold f init xs = List.fold_left f init xs
-let max_by f = fold (fun a c -> Float.max a (f c)) Float.neg_infinity
-let min_by f = fold (fun a c -> Float.min a (f c)) Float.infinity
+let least = fold Float.min Float.infinity
+let most = fold Float.max Float.neg_infinity
 
-(* Poisoned: the least score and blue over green (limits 35 and 55); clean:
-   the most of each. *)
+(* Poisoned: the least magenta share; clean: the most (limit 0.12). *)
 let headroom _ =
-  let on = means true and off = means false in
-  let score = Battle_status.magenta_score
-  and blue = Battle_status.blue_over_green in
+  let on = shares true and off = shares false in
   Printf.printf
-    "battle status: poisoned score >= %.1f, blue over green >= %.1f; clean \
-     score <= %.1f, blue over green <= %.1f (limits 35, 55)\n"
-    (min_by score on) (min_by blue on) (max_by score off) (max_by blue off);
+    "battle status: poisoned share >= %.3f; clean share <= %.3f (limit 0.12)\n"
+    (least on) (most off);
   assert_that
     (List.length on, List.length off)
     (equal_to
        ~printer:(fun (a, b) -> Printf.sprintf "%d poisoned, %d clean" a b)
-       (40, 60))
+       (160, 110))
 
 let () =
   run_test_tt_main

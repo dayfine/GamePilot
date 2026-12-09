@@ -1,20 +1,33 @@
 let probe_id = "sv.battle_status_badge"
 
-(* x 72 to 80, y 334 to 342 of a 640x360 frame: right of the word, inside the
-   badge's rounded end. *)
-let badge_box =
-  Switch.Native_box.of_fractions
-    { left = 0.1125; top = 0.9278; width = 0.0125; height = 0.0222 }
+(* x 36 to 84, y 332 to 344 of a 640x360 frame: the badge's body, word and
+   all. *)
+let badge : Switch.Native_box.t = { x = 108; y = 996; w = 144; h = 36 }
 
-let min_magenta_score = 35.
-let min_blue_over_green = 55.
-let probes ~picture = Switch.Box_color.probe ~picture ~id:probe_id badge_box
-let magenta_score (c : Wire.rgb) = ((c.r +. c.b) /. 2.) -. c.g
-let blue_over_green (c : Wire.rgb) = c.b -. c.g
+(* The badge's lit magenta: red and blue high, green low. The word's white
+   (green high), the card's navy and a purple Pokémon seen through the card
+   (red as low as green, about (97, 96, 164)) fall outside. *)
+let channel_max = 255
+let magenta_min_r = 120
+let magenta_max_g = 80
+let magenta_min_b = 140
 
-let poisoned m =
-  match Switch.Box_color.read m probe_id with
-  | None -> false
-  | Some stats ->
-      magenta_score stats.mean >= min_magenta_score
-      && blue_over_green stats.mean >= min_blue_over_green
+let magenta : Wire.color_range =
+  {
+    min = (magenta_min_r, 0, magenta_min_b);
+    max = (channel_max, magenta_max_g, channel_max);
+  }
+
+let min_share = 0.12
+
+let probes ~picture =
+  match Switch.Native_box.probe_box ~picture badge with
+  | None -> []
+  | Some box ->
+      [
+        Wire.color_count_probe ~id:probe_id ~box ~delivery:Every
+          ~min:magenta.min ~max:magenta.max;
+      ]
+
+let share m = Switch.Color_share.read m probe_id
+let poisoned m = match share m with None -> false | Some s -> s >= min_share
