@@ -1,3 +1,11 @@
+(* In the fork's readable part of the map (box, the same as
+   Map_pokecenter_icons.box), the blobs of white (each channel 180 to 255) of
+   min_area pixels or more that the fork's matcher takes: the template, aspect
+   within 0.8 to 1.2 and fill within 0.9 to 1.4 of the template's, a score
+   under 95. The fork keeps the score under 80 and the blob at 150 pixels or
+   more so a registered Center's wing badge is not read as one; a frame 10 %
+   darker leaves the icon's wing 125 pixels and a score of 79, while a badge
+   scores 93 to 105 with 111 to 147 pixels. *)
 type icon = Map_pokecenter_icons.icon = { x : float; y : float }
 
 let template = "src/games/pokemon/sv/assets/templates/fast_travel_icon.png"
