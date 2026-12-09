@@ -70,7 +70,9 @@
   gamepilot.grid_planning
   gamepilot.pokemon_engine
   gamepilot.frlg_overworld
-  frlg_overworld_fixtures))
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
 
 (test
  (name test_surf_route)

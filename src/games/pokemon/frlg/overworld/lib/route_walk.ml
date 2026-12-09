@@ -104,8 +104,8 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
     if result.stopped then raise (Leg_blocked Sign_ahead);
     fade
   in
-  (* Counted from the screen when a person may block a step on it. *)
-  let before = Walked_tiles.before_hold t.world leg spec in
+  (* Counted from the screen (Walked_tiles.counts). *)
+  let before = Walked_tiles.before_hold leg ~seen in
   let fade = hold_spec spec in
   if leg.warps then
     wait_out_warp t ~hold_again:(fun () -> hold_spec spec) fade leg;
@@ -120,8 +120,9 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
        (Grid_walker.Leg_walker.clear_late_interrupts walker ~watch_ms : int));
   Result.iter_error
     (fun c -> raise (Walk_failed c))
-    (Walked_tiles.walk_rest ~log:t.log spec ~before ~hold:(fun rest ->
-         ignore (hold_spec rest : Grid_walker.Watch_along.t)))
+    (Walked_tiles.walk_rest ~log:t.log
+       ~may_be_blocked:(Walked_tiles.may_be_blocked t.world leg) spec ~before
+       ~hold:(fun rest -> ignore (hold_spec rest : Grid_walker.Watch_along.t)))
 
 let check_step_off t (leg : Connected_maps.place Grid_planning.Leg.t) =
   if
