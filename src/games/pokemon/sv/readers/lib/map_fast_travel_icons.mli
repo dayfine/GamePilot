@@ -3,21 +3,9 @@
     ported from the fork's Inference/Map/PokemonSV_FastTravelDetector.cpp, which
     the fork's fly to a fast-travel point
     (Programs/PokemonSV_WorldNavigation.cpp, [FlyPoint::FAST_TRAVEL]) uses to
-    put the cursor on the nearest one.
-
-    In the fork's readable part of the map ({!box}, the same as
-    {!Map_pokecenter_icons.box}), the blobs of white (each channel 180 to 255)
-    of {!min_area} pixels or more that the fork's matcher takes:
-    PokemonSV/Map/FastTravelIcon-Template.png cut as {!template}, aspect within
-    0.8 to 1.2 and fill within 0.9 to 1.4 of the template's, a score under 95.
-
-    Where it differs: the fork keeps the score under 80 and the blob at 150
-    pixels or more so the wing badge of a registered Pokémon Center is not read
-    as one. On the 1080p map frames in images/fast-travel-icons the icon's wing
-    scores 58 to 60 and holds 162 to 168 pixels, but a frame 10 % darker leaves
-    it 125 pixels and a score of 79, while a Center's badge scores 93 to 105
-    with 111 to 147 pixels So this takes 100 pixels and a score under 95, and
-    {!away_from_centres} drops the badges by where they sit instead. *)
+    put the cursor on the nearest one. Where it differs: looser blob limits,
+    with a Center's wing badge dropped by where it sits ({!away_from_centres}).
+*)
 
 type icon = Map_pokecenter_icons.icon = { x : float; y : float }
 (** An icon's centre, pixels of the 1920x1080 frame: the same as a Center's. *)
