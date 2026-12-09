@@ -269,15 +269,9 @@ let phase1_policy ?(ball_name = default_ball_name)
         { slot; heal_move_slot = None; hp_floor = default_hp_floor })
       s.wall_slot
   in
-  (* After a faint the wall comes in first: it takes the hits. *)
-  let send_in_order =
-    match s.wall_slot with
-    | Some w -> w :: List.filter (( <> ) w) s.send_in_order
-    | None -> s.send_in_order
-  in
   build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot:s.sleeper_slot
     ~spore_move:s.spore_move ~swiper_slot:s.swiper_slot
-    ~false_swipe_move:s.false_swipe_move ~wall ~send_in_order
+    ~false_swipe_move:s.false_swipe_move ~wall ~send_in_order:s.send_in_order
 
 let phase2_policy ?(ball_name = default_ball_name)
     ?(max_balls = default_max_balls) ?(max_turns = default_max_turns)

@@ -120,20 +120,6 @@ let encounter_method ~where args =
   | Some other ->
       J.error "%smethod is %s, not grass, surf, or super_rod" where other
 
-(* The sleeper's status move: Spore by default; a plan names another (Stun
-   Spore for a foe that would knock the sleeper out on a second switch-in:
-   paralysis does not wear off). *)
-let status_move ~where ~default args =
-  opt_int ~where ~default ~low:1 ~high:4 "status_move" args
-
-(* phase1's wall (e.g. a Lv 100 Blastoise), from the plan's wall_slot. *)
-let wall_slot ~where args =
-  match J.find "wall_slot" args with
-  | None -> Ok None
-  | Some _ ->
-      let* slot = opt_int ~where ~default:0 ~low:1 ~high:6 "wall_slot" args in
-      Ok (Some slot)
-
 let catch_mode ~where ~options (c : Capture_plan.t) args =
   let module B = Battle_catch_steps in
   let wrap p =
@@ -144,16 +130,11 @@ let catch_mode ~where ~options (c : Capture_plan.t) args =
   match pick (Run_options.find options "catch_mode") planned with
   | None | Some "throw_only" -> Ok Throw_only
   | Some "phase1" ->
-      let slots = B.default_phase1_slots in
-      let* spore_move = status_move ~where ~default:slots.spore_move args in
-      let* wall_slot = wall_slot ~where args in
-      wrap
-        (B.phase1_policy ~ball_name ~max_balls
-           { slots with spore_move; wall_slot })
+      let* slots = Catch_slots.phase1 ~where args in
+      wrap (B.phase1_policy ~ball_name ~max_balls slots)
   | Some "phase2" ->
-      let slots = B.default_phase2_slots in
-      let* spore_move = status_move ~where ~default:slots.spore_move args in
-      wrap (B.phase2_policy ~ball_name ~max_balls { slots with spore_move })
+      let* slots = Catch_slots.phase2 ~where args in
+      wrap (B.phase2_policy ~ball_name ~max_balls slots)
   | Some "spore_ball" -> wrap (B.spore_ball_policy ~ball_name ~max_balls ())
   | Some other ->
       J.error

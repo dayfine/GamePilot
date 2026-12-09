@@ -38,9 +38,8 @@ type phase1_slots = {
           Farfetch'd/Scyther). *)
   false_swipe_move : int;  (** 1-based move slot of False Swipe. *)
   wall_slot : int option;
-      (** 1-based party slot of the wall the False Swiper retreats to before
-          balls, and the first sent in after a faint (a plan's [wall_slot], e.g.
-          a Lv 100 Blastoise); [None] (default): no retreat, as the retreat is a
+      (** 1-based party slot of the tank the False Swiper retreats to before
+          balls ({!Catch_slots}' [wall_slot]); [None] (default): no retreat, a
           turn a sleeping foe may wake on. Not in the fork. *)
   send_in_order : int list;
       (** Ordered 1-based party slots to send in on a forced switch after a
