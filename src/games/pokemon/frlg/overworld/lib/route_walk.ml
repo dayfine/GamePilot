@@ -254,11 +254,12 @@ and walk_on t ~beaten ~before at legs =
       | Walked next -> walk_on t ~beaten ~before:(Some leg) next rest
       | Stopped_by_trainer (world, at, beaten) ->
           walk_past_trainer t ~beaten world at leg.direction legs
-      | exception Leg_blocked (Placed_by_trainer (world, at, fought)) ->
-          let beaten = fought @ beaten in
-          walk_past_trainer t ~beaten world at leg.direction legs
-      | exception Leg_blocked Sign_ahead ->
-          Error (t, beaten, rejoin t ~before leg legs))
+      | exception Leg_blocked stop -> stopped t ~beaten ~before leg legs stop)
+
+and stopped t ~beaten ~before leg legs = function
+  | Placed_by_trainer (world, at, fought) ->
+      walk_past_trainer t ~beaten:(fought @ beaten) world at leg.direction legs
+  | Sign_ahead -> Error (t, beaten, rejoin t ~before leg legs)
 
 let rec walk_legs t ~beaten ~rejoins at legs =
   match walk_on t ~beaten ~before:None at legs with
