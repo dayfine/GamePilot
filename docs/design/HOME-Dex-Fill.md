@@ -86,8 +86,12 @@ tracker, ready to copy into `docs/roadmap` in a docs PR.
 4. The `pokemon_home.dex-fill` program: registry entry, plans and guide page. Then a console run on
    296–300, with the user, against the 12-08 result.
 
-## Open questions
+## Decisions (user, 2026-12-09)
 
-- Forms: should a regional-form spare (for example Hisuian) be matched with templates cut from
-  261–289's form slots, or always left `unknown` for review?
-- Should the program also run `dex-sync-sv` at the end, or stay a separate step as today?
+- Regional forms: a Hisuian copy enters SV but not SwSh (as on 12-08). The matcher keeps a template
+  per form it has seen, so a Hisuian spare can be read. The planner gives it only an `sv_only`
+  slot: a shared slot needs a copy that both games accept, and the 🚫 read under Sword rules
+  Hisuian copies out anyway.
+- `dex-sync-sv` stays a separate program, but it is run right after every fill (Scarlet, then
+  Violet), so the moved spares register in the Pokédex. The guide page says so, and a run that
+  moved anything ends its report with the `dex-sync-sv` commands to run next.
