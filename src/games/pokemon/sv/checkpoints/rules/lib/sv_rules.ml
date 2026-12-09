@@ -118,6 +118,7 @@ module Action = struct
     | Remember_moves of { member : int; moves : Remember_move.t list }
     | Lead_with of { moves : Move_type.t list }
     | Mash_until_white_triangle of { button : button; limit_ms : int }
+    | Mash_until_prompt of { settle_ms : int; limit_ms : int }
 
   let list_text label words =
     match words with
@@ -150,6 +151,9 @@ module Action = struct
           duration_ms wait_ms
     | Mash_until_overworld { button; b_after_a; stop_on_overworld } ->
         mash_until_overworld_text ~button ~b_after_a ~stop_on_overworld
+    | Mash_until_prompt { settle_ms; limit_ms } ->
+        Printf.sprintf "mash_until_prompt (settle %dms, limit %dms)" settle_ms
+          limit_ms
     | Open_menu -> "open_menu"
     | Ensure_overworld -> "ensure_overworld"
     | Dismount -> "dismount"

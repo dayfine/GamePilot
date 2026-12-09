@@ -92,6 +92,24 @@ let mash_until_white_triangle ~where args =
   if limit_ms < 1 then F.error "%slimit_ms must be positive." where
   else Ok (T.Action.Mash_until_white_triangle { button; limit_ms })
 
+(* A plan's [mash_until_prompt]: optional [settle_ms] (how long a box stays
+   without its arrow to be a prompt) and [limit_ms] (the fork's clear_dialog
+   timeout, 60 s), both positive. *)
+let default_prompt_settle_ms = 2_000
+let default_prompt_limit_ms = 60_000
+
+let mash_until_prompt ~where args =
+  let* () = known_fields_only ~where [ "settle_ms"; "limit_ms" ] args in
+  let* settle_ms =
+    int_or ~where ~default:default_prompt_settle_ms "settle_ms" args
+  in
+  let* limit_ms =
+    int_or ~where ~default:default_prompt_limit_ms "limit_ms" args
+  in
+  if settle_ms < 1 then F.error "%ssettle_ms must be positive." where
+  else if limit_ms < 1 then F.error "%slimit_ms must be positive." where
+  else Ok (T.Action.Mash_until_prompt { settle_ms; limit_ms })
+
 let zoom_of_name ~where = function
   | "keep" -> Ok T.Action.Keep_zoom
   | "in" -> Ok T.Action.Zoom_in
@@ -252,6 +270,7 @@ let action_of_plan ~game:_ = function
   | "remember_moves" -> Some Remember_moves_decode.remember_moves
   | "lead_with" -> Some Remember_moves_decode.lead_with
   | "mash_until_white_triangle" -> Some mash_until_white_triangle
+  | "mash_until_prompt" -> Some mash_until_prompt
   | _ -> None
 
 let postconditions_of_plan ~where obj = known_fields_only ~where [] obj
