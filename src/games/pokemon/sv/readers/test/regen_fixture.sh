@@ -167,6 +167,14 @@
 # and Battle_bag_icons' cells (write_probe_spec.exe battle-bag-icons), shifted
 # as the radar's.
 #
+# And fixtures/mart.probes.jsonl and its .shifted.probes.jsonl: images/mart
+# (console A's Violet at the Area Three Pokécenter's Mart, 2026-12-09: the
+# clerk's menu, the buying list with its quantity box and pay prompt, the
+# screens around them, a Star barrage and its bell's Yes/No prompt upscaled
+# from 640x360; PNG, each redacted to the probed boxes by
+# redact_frame.py with KEEP 'sv\.mart') probed with Mart_screens' boxes
+# (write_probe_spec.exe mart), shifted as the radar's.
+#
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
 # PROBE_IMAGES: the daemon's tool (default ../daemon/build/probe_images).
@@ -508,3 +516,16 @@ cp "$here"/images/wild-ball/*.png "$wb"
   "$wb/shifted" $(ls *.png))
 (cd "$wb/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/wild-ball.shifted.probes.jsonl"
+
+mt="$work/mart"
+mkdir -p "$mt/shifted"
+for dir in "$mt" "$mt/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" mart > "$dir/spec.json"
+done
+cp "$here"/images/mart/*.png "$mt"
+(cd "$mt" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/mart.probes.jsonl"
+(cd "$here/images/mart" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$mt/shifted" $(ls *.png))
+(cd "$mt/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/mart.shifted.probes.jsonl"
