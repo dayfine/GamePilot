@@ -46,7 +46,8 @@ type route = {
           (for example ["poco_path"]). *)
   start : point option;
       (** A plan's ["start"]: where the walk starts on [map] (its checkpoint's
-          save spot), trusted over a first read more than 30 px from it. *)
+          save spot), e.g. ["start": [452, 794]]. The walk fails [off_start]
+          before moving unless two agreeing reads fall within 30 px of it. *)
   waypoints : waypoint list;
       (** Map points walked in order, in minimap pixels of [map]. *)
 }
