@@ -10,6 +10,7 @@
    (icons.shifted.probes.jsonl): each slot must read the same species. *)
 
 open Pokemon_home
+open Matchers
 
 let fixtures = Image_probe_fixtures.read_image_probes "icons.probes.jsonl"
 
@@ -73,63 +74,48 @@ let cases =
        142 108 . . . / 142 ? 31 124 119 .";
   ]
 
-let misplaced_cases : Table_test.case list =
-  let m = image_frame "icons-box-261.png" in
-  let layout = function 1 -> Some 4 | 2 -> Some 5 | _ -> None in
-  let kept slot =
-    match Icon_match.unless_misplaced matcher m layout slot with
-    | Some n -> Printf.sprintf "kept as %d" n
-    | None -> "dropped"
-  in
-  [
-    {
-      name = "layout template: Charmander in its slot";
-      input = (fun () -> kept 1);
-      expectation = "kept as 4";
-    };
-    {
-      name = "layout template: Charizard in Charmeleon's slot";
-      input = (fun () -> kept 2);
-      expectation = "dropped";
-    };
-  ]
+let box_261 = lazy (image_frame "icons-box-261.png")
 
-let harvest_cases : Table_test.case list =
-  [
-    {
-      name = "harvest: the living dex's filled slots";
-      input = (fun () -> string_of_int (List.length living));
-      expectation = "150";
-    };
-    {
-      name = "templates: JSON lines round trip";
-      input =
-        (fun () ->
-          match Icon_templates.of_lines (Icon_templates.to_lines living) with
-          | Ok back when back = living -> "same"
-          | Ok _ -> "differ"
-          | Error e -> e);
-      expectation = "same";
-    };
-    {
-      name = "templates: a wrong size is refused";
-      input =
-        (fun () ->
-          match
-            Icon_templates.of_lines
-              {|{"national_dex":1,"box":1,"slot":1,"width":2,"height":1,"icon":"AAA="}|}
-          with
-          | Ok _ -> "read"
-          | Error e -> e);
-      expectation =
-        "line 1: icon template: icon is not 72x47 base64 gray bytes.";
-    };
-  ]
+(* Box 261's layout puts Charmander in slot 1 and Charmeleon in slot 2. *)
+let kept slot =
+  let layout = function 1 -> Some 4 | 2 -> Some 5 | _ -> None in
+  Icon_match.unless_misplaced matcher (Lazy.force box_261) layout slot
+
+let test_in_its_slot _ =
+  assert_that (kept 1) (is_some_and (equal_to ~printer:string_of_int 4))
+
+let test_misplaced _ = assert_that (kept 2) is_none
+
+let test_harvest_count _ =
+  assert_that (List.length living) (equal_to ~printer:string_of_int 150)
+
+let test_round_trip _ =
+  assert_that
+    (Icon_templates.of_lines (Icon_templates.to_lines living))
+    (is_ok_and_holds (equal_to living))
+
+let test_wrong_size _ =
+  assert_that
+    (Icon_templates.of_lines
+       {|{"national_dex":1,"box":1,"slot":1,"width":2,"height":1,"icon":"AAA="}|})
+    (is_error_and_holds
+       (equal_to ~printer:Fun.id
+          "line 1: icon template: icon is not 72x47 base64 gray bytes."))
 
 let shifted_cases =
   Image_probe_fixtures.shifted_cases ~fixtures ~shifted (fun probes ->
       readings (frame probes))
 
 let () =
-  Table_test.run "icon_match"
-    (cases @ misplaced_cases @ harvest_cases @ shifted_cases)
+  Table_test.run "icon_match" (cases @ shifted_cases);
+  OUnit2.run_test_tt_main
+    OUnit2.(
+      "icon_match"
+      >::: [
+             "layout template: Charmander in its slot" >:: test_in_its_slot;
+             "layout template: Charizard in Charmeleon's slot"
+             >:: test_misplaced;
+             "harvest: the living dex's filled slots" >:: test_harvest_count;
+             "templates: JSON lines round trip" >:: test_round_trip;
+             "templates: a wrong size is refused" >:: test_wrong_size;
+           ])

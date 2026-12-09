@@ -9,13 +9,10 @@ type t = template array
 (* A picture whose deviation is below this is flat: an empty glow. *)
 let min_deviation = 1.
 
-(* The thresholds, from 494 filled slots of the dex-sync layout's 29 boxes
-   read against the living dex's 995 templates: the 473 right
-   reads scored 0.54 at least (a shiny copy against a plain template), all
-   but two 0.75 or more, and beat the runner-up species by 0.04 at least, all
-   but two by 0.12 or more. The 19 wrong reads (regional forms, a gender's own
-   icon, species with no template) scored 0.81 at most and beat the runner-up
-   by 0.085 at most; those scoring 0.70 or more by 0.05 at most. *)
+(* A read must score [min_score] and beat the runner-up species by
+   [min_margin]: right reads nearly all score 0.75 and lead by 0.12, while a
+   wrong read that scores as high (a regional form, a gender's own icon, a
+   species with no template) leads by 0.05 at most. *)
 let min_score = 0.70
 let min_margin = 0.10
 let pixel_count = Box_icon.width * Box_icon.height

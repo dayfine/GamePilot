@@ -90,6 +90,8 @@
  (modules test_icon_match)
  (deps icons.probes.jsonl icons.shifted.probes.jsonl)
  (libraries
+  ounit2
+  matchers
   gamepilot.wire
   gamepilot.table_test
   gamepilot.pokemon_home

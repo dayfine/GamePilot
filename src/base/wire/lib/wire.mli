@@ -173,7 +173,7 @@ module Motion_flow = Motion_flow
 
 module Base64 = Base64
 (** The base64 that [core.gray_pixels@1]'s pixels and uploaded templates travel
-    in, for files that keep such pixels (HOME's icon templates). *)
+    in, for files that keep such pixels. *)
 
 val line_shares_probe :
   id:string ->
