@@ -30,16 +30,7 @@ let g =
 
 (* The mark's pink: (245, 92, 134) at its core, (185, 50, 97) to
    (255, 166, 198) across its pixels. *)
-type ink_bounds = {
-  min_r : int;
-  min_g : int;
-  min_b : int;
-  max_r : int;
-  max_g : int;
-  max_b : int;
-}
-
-let pink =
+let pink : Box_view.rgb_bounds =
   { min_r = 160; min_g = 30; min_b = 70; max_r = 255; max_g = 150; max_b = 200 }
 
 let ink : Wire.color_range =

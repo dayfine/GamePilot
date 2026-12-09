@@ -39,7 +39,6 @@ let multi_select_max =
   (multi_select_rgb.max_r, multi_select_rgb.max_g, multi_select_rgb.max_b)
 
 (* The cursor's arrow is placed from this grid, as fractions of the frame:
-X
    rows are 121 px apart, the slots' 112. *)
 type arrow_geom = {
   frame_width : float;
