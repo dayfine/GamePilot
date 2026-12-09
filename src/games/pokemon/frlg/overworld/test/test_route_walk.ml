@@ -1,9 +1,9 @@
-(* Walking planned routes against a scripted screen (Scripted_screen): the
-   behaviour of the fork's PokemonFRLG_OverworldWalk_Tests (a warp's fade
-   waited out, a wild battle fled and the leg to a wall walked again, a
-   trainer's battle after a message stops the walk, a warp with no fade
-   held once more, then fails) on Pallet Town's maps, read through the FRLG readers from recorded
-   mGBA frames. *)
+(* Walking planned routes against a scripted screen (Scripted_screen) on
+   Pallet Town's maps, read through the FRLG readers from recorded mGBA
+   frames: the behaviour of the fork's PokemonFRLG_OverworldWalk_Tests (a
+   warp's fade waited out, a wild battle fled and the leg to a wall walked
+   again, a trainer's battle after a message stops the walk), and ours: a warp
+   with no fade held once more, then failed. *)
 
 open Frlg_overworld_fixtures
 open Frlg_world
