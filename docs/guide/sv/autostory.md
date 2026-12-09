@@ -163,11 +163,22 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 05.05-levincia-gym-arrival | Walk through Levincia into the gym |
 | 05.06-levincia-gym-test | Levincia Gym test: hide-and-seek with Clavell |
 | 05.07-iono | Beat Iono, the Levincia Gym Leader |
+| 05.08-fly-to-levincia-north | Fly to Levincia (North) Pokecenter |
+| 05.09-ride-north-of-levincia | Ride north out of Levincia |
+| 05.10-heal-at-levincia-north | Heal at Levincia (North) Pokecenter |
+| 05.11-ride-to-orthworm-road | Ride to the road below East Province (Area Three) Watchtower |
+| 05.12-ride-to-orthworm-pit | Ride to the rim of Orthworm's pit |
+| 05.13-orthworm-to-hole3 | Chase Orthworm round its holes to hole 3 |
+| 05.14-orthworm-two-rams | Ram Orthworm twice: hole 3 -> 1 -> 2 |
+| 05.15-orthworm-phase1 | Orthworm, Titan phase 1 |
+| 05.16-orthworm-tunnel | Orthworm phase 2: through the tunnel |
+| 05.17-orthworm-chase | Orthworm phase 2: chase it out of the holes |
+| 05.18-orthworm-phase2 | Orthworm phase 2: the battle |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 037cdc6ab960 -->
+<!-- plans: 8fa3203e2d63 -->
 <!-- /generated -->
 
 ## When it stops

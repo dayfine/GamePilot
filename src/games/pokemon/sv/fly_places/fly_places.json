@@ -94,7 +94,17 @@
     "levincia_south_pokecenter": {
       "region": "paldea",
       "at": [857, 390],
-      "note": "Levincia (South) Pokecenter's flypoint (registered: the wing shows by its icon), where 05.04 lands: 10 px west and 42 px south of levincia_gym's point (432), so it carries that point's 19 px shift north of the measured door (413), on the map at default zoom in a 640-wide frame (console A, Scarlet)"
+      "note": "Levincia (South) Pokecenter's flypoint (registered: the wing shows by its icon), where 05.04 lands: 10 px west and 42 px south of levincia_gym's measured point (y 413) on the map at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-07)"
+    },
+    "levincia_north_pokecenter": {
+      "region": "paldea",
+      "at": [872, 467],
+      "note": "Levincia (North) Pokecenter's flypoint: 77 px north of levincia_south_pokecenter's icon at default zoom in a 640-wide frame, where the snap found it, and about 15 px east of it on the map opened outside the gym (console A, Scarlet, 2026-12-07); the x is an estimate the snap corrects"
+    },
+    "levincia_north_ridge": {
+      "region": "paldea",
+      "at": [870, 606],
+      "note": "the road at the ridge's north end, where 05.09-ride-north-of-levincia ends: levincia_north_pokecenter's icon was 58 px south and 1 px west of the cursor on the map zoomed out one step in a 640-wide frame (console A, Scarlet, 2026-12-08), about 2.4x at default zoom; an estimate the Pokecenter snap corrects"
     },
     "area_three_watchtower": {
       "region": "paldea",
