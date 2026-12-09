@@ -210,23 +210,22 @@
         "id": "boss_battle",
         "time_limit_s": 900,
         "kind": "trainer_battle",
-        "why": "Team Star (Poison)'s boss, Atticus, as the fork's clear_dialog to the battle and run_trainer_battle_press_A. Moves: slot 0 (Skeledirge's Torch Song), then slot 3 (its Snarl; Fletchinder's Flame Charge, Kirlia's Confusion), then slot 2 (Tackle); Leer (slot 1) never. A Full Heal (Medicine row 2, up to 2) on the lead when its card shows poison and its HP bar is under 60%, first; then up to 3 Super Potions (row 0, all the Bag holds, so the Full Heal moves up to row 1 once they are gone) when the bar is under 35%. Both read the bar's length and wait while HP is higher, so the lead keeps attacking (the colour read spent a potion at 97/132, 2026-12-09). a full-HP Skeledirge beat Atticus's Pokemon but fell, badly poisoned, to the Starmobile, 3 Super Potions spent (2 of 4 runs lost, 2026-12-09).",
+        "why": "Team Star (Poison)'s boss, Atticus, as the fork's clear_dialog to the battle and run_trainer_battle_press_A. Moves: slot 0 (Skeledirge's Torch Song), then slot 3 (its Snarl; Fletchinder's Flame Charge, Kirlia's Confusion), then slot 2 (Tackle); Leer (slot 1) never. A poison cure (up to 2; Scarlet's Full Heal, found in the Bag by its icon) on the lead when its card shows poison and its HP bar is under 60%, first; then up to 3 HP items (the best the Bag holds, a Super Potion before a Potion) when the bar is under 35%. With no cure in the Bag (Violet's holds none) the poison rule is skipped. Both read the bar's length and wait while HP is higher, so the lead keeps attacking (the colour read spent a potion at 97/132, 2026-12-09). a full-HP Skeledirge beat Atticus's Pokemon but fell, badly poisoned, to the Starmobile, 3 Super Potions spent (2 of 4 runs lost, 2026-12-09).",
         "args": {
           "confirm_intro": true,
           "moves": [0, 3, 2],
           "heal": [
             {
-              "row": 2,
+              "use": "poison_cure",
               "when": "poisoned",
               "max_uses": 2,
               "hp_below": 60
             },
             {
-              "row": 0,
+              "use": "hp",
               "when": "hp_below",
               "hp_below": 35,
-              "max_uses": 3,
-              "stock": 3
+              "max_uses": 3
             }
           ]
         }
