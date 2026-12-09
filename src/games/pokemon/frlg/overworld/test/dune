@@ -36,6 +36,7 @@
   test_trainer_crossing
   test_walked_tiles
   test_kindle_joggers
+  test_loop_trainer
   test_berry_forest
   test_route12_snorlax)
  (modules
@@ -47,6 +48,7 @@
   test_trainer_crossing
   test_walked_tiles
   test_kindle_joggers
+  test_loop_trainer
   test_berry_forest
   test_route12_snorlax)
  (deps
