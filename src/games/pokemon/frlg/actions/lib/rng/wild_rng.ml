@@ -26,7 +26,7 @@ type end_ =
   | Capture_ended of Capture.end_
   | Party_full
   | Shiny_needs_takeover of string
-  | Shiny_got_away of string
+  | Shiny_lost of string
 
 type result = { end_ : end_; capture : Capture.result option }
 
@@ -76,7 +76,7 @@ let check_intro ~label game_steps ~attempt ~total ~party
       else Maybe_shiny
 
 (* Why a possible shiny's catch did not get it. *)
-let got_away_reason = function
+let lost_reason = function
   | CR.Paused { reason; _ } -> Some ("the catch paused: " ^ reason)
   | CR.Failed { reason; _ } -> Some ("the catch failed: " ^ reason)
   | CR.No_balls _ -> Some "out of the plan's balls"
@@ -118,11 +118,11 @@ let policy_catch_end game_steps pc plan ~attempt ~total ~party ~intro = function
 (* A possible shiny the catch could not finish is tried again: the next
    attempt resets and times the same target. *)
 let after_catch game_steps pc plan ~attempt ~total ~party intro outcome =
-  match (intro, got_away_reason outcome) with
+  match (intro, lost_reason outcome) with
   | Maybe_shiny, Some reason ->
       game_steps.log
-        ("The shiny got away (" ^ reason ^ "): the next attempt resets for it.");
-      { end_ = Shiny_got_away reason; capture = None }
+        ("The shiny was lost (" ^ reason ^ "): the next attempt resets for it.");
+      { end_ = Shiny_lost reason; capture = None }
   | _ ->
       policy_catch_end game_steps pc plan ~attempt ~total ~party ~intro outcome
 
@@ -155,7 +155,7 @@ let run_attempt ~label game_steps (plan : Capture_plan.t) ~attempt ~total ~party
   | None -> run_legacy game_steps plan ~attempt ~total ~party
 
 let is_miss = function
-  | Not_shiny | Not_shiny_intro | Shiny_got_away _ -> true
+  | Not_shiny | Not_shiny_intro | Shiny_lost _ -> true
   (* Foe ended the battle (e.g. Roar/Whirlwind on Route 7): reset and retry the
      next attempt, matching PA/CC's WildRng loop. *)
   | Capture_ended (Failed "foe ended battle") -> true
@@ -186,12 +186,12 @@ let failure_code = function
   | Capture_ended e -> Some ("wild_rng_" ^ Capture.end_name e)
   | Party_full -> Some "wild_rng_party_full"
   | Shiny_needs_takeover _ -> Some Pokemon_engine.needs_takeover_code
-  | Shiny_got_away _ -> Some "wild_rng_shiny_got_away"
+  | Shiny_lost _ -> Some "wild_rng_shiny_lost"
 
 let needs_takeover = function
   | Shiny_needs_takeover _ -> true
   | Shiny | Not_shiny | Not_shiny_intro | Catch_paused _ | Capture_ended _
-  | Party_full | Shiny_got_away _ ->
+  | Party_full | Shiny_lost _ ->
       false
 
 let message r =
@@ -204,4 +204,4 @@ let message r =
   | Party_full ->
       "Wild RNG: the party is full; the catch's summary needs a slot."
   | Shiny_needs_takeover why -> "Wild RNG: shiny left for a person: " ^ why
-  | Shiny_got_away why -> "Wild RNG: the last attempt's shiny got away: " ^ why
+  | Shiny_lost why -> "Wild RNG: the last attempt's shiny was lost: " ^ why

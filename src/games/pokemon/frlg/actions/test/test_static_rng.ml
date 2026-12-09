@@ -288,7 +288,7 @@ let test_visual_shiny_and_reset_loop () =
   in
   check_eq
     ~show:(Option.value ~default:"ok")
-    "a shiny's catch pause is tried again" (Some "static_rng_shiny_got_away")
+    "a shiny's catch pause is tried again" (Some "static_rng_shiny_lost")
     (Static_rng.failure_code r4.end_);
   check_eq ~show:string_of_int "pause finds" 3 finds4;
   check_eq ~show:string_of_int "pause catches" 3 catches4;

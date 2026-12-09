@@ -276,7 +276,7 @@ let failure_code = function
   | Capture_ended e -> Some ("static_rng_" ^ Capture.end_name e)
   | Party_full -> Some "static_rng_party_full"
   | Shiny_needs_takeover _ -> Some Pokemon_engine.needs_takeover_code
-  | Shiny_got_away _ -> Some "static_rng_shiny_got_away"
+  | Shiny_lost _ -> Some "static_rng_shiny_lost"
 
 let message r =
   match r.end_ with
@@ -296,5 +296,4 @@ let message r =
   | Party_full ->
       "Static RNG: the party is full; the catch's summary needs a slot."
   | Shiny_needs_takeover why -> "Static RNG: shiny left for a person: " ^ why
-  | Shiny_got_away why ->
-      "Static RNG: the last attempt's shiny got away: " ^ why
+  | Shiny_lost why -> "Static RNG: the last attempt's shiny was lost: " ^ why
