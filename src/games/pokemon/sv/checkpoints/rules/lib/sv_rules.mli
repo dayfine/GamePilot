@@ -168,8 +168,7 @@ module Action : sig
     | Mash_until_prompt of { settle_ms : int; limit_ms : int }
         (** A plan's [mash_until_prompt]: A on each finished dialog line until a
             box has stayed without its advance arrow for [settle_ms] (a choice
-            prompt), as the fork's clear_dialog to a prompt; fails after
-            [limit_ms] (defaults 2000 and 60000). *)
+            prompt); fails after [limit_ms] (defaults 2000 and 60000). *)
 
   include Engine_rules.ACTION with type t := t
 end

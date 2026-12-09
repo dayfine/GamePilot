@@ -1,16 +1,10 @@
 (** A plan's [mash_until_prompt]: A on each finished dialog line until a choice
-    prompt shows, as the fork's [clear_dialog] with
-    [ClearDialogMode::STOP_PROMPT] (Programs/PokemonSV_WorldNavigation.cpp)
-    before each of the Treasure Eatery's menus
-    (PokemonSV_AutoStory_Segment_26.cpp, checkpoint 62).
+    prompt shows, as Programs/PokemonSV_WorldNavigation.cpp clears dialog.
 
-    Where it differs: the fork's PromptDialogDetector finds the dialog box and
-    the choice list's gradient arrow; GamePilot has no reader for that arrow
-    yet, so a prompt is told by {!Sv_readers.Dialog_box} alone: a box that keeps
-    no advance arrow ([Printing]) for [settle_ms] (a line prints in well under
-    that; a prompt's box never shows the arrow). A is pressed only on a box with
-    its arrow ([Finished]), never on a prompt, so the mash cannot pick a choice.
-*)
+    Where it differs: the fork also reads the choice list's arrow; GamePilot has
+    no reader for it, so a prompt is a box from {!Sv_readers.Dialog_box} that
+    keeps no advance arrow for [settle_ms]. A is pressed only on a box with its
+    arrow, never on a prompt, so the mash cannot pick a choice. *)
 
 type game_steps = {
   read_dialog : unit -> Sv_readers.Dialog_box.t;

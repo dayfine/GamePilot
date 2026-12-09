@@ -93,8 +93,8 @@ let mash_until_white_triangle ~where args =
   else Ok (T.Action.Mash_until_white_triangle { button; limit_ms })
 
 (* A plan's [mash_until_prompt]: optional [settle_ms] (how long a box stays
-   without its arrow to be a prompt) and [limit_ms] (the fork's clear_dialog
-   timeout, 60 s), both positive. *)
+   without its arrow to be a prompt) and [limit_ms] (60 s by default), both
+   positive. *)
 let default_prompt_settle_ms = 2_000
 let default_prompt_limit_ms = 60_000
 
