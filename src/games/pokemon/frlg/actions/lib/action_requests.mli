@@ -87,7 +87,8 @@ val decode :
   Json_field.obj ->
   (t, Pokemon_engine.Failure.cause) result
 (** The action of that name with its args (see {!t}); [bad_args] naming the
-    field, or [unknown_action]. *)
+    field, or [unknown_action]. [options] set a ["mart"]'s quantities
+    ({!Mart_plan.apply_options}) and ["buy_coins"]' coins. *)
 
 val deposit_species : deposit -> string list
 (** The species a deposit names, in order; none for {!Holding_no_mail}. *)
