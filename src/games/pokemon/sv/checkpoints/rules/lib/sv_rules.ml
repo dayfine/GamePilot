@@ -133,6 +133,7 @@ module Action = struct
     | Mash_until_white_triangle of { button : button; limit_ms : int }
     | Mash_until_prompt of { settle_ms : int; limit_ms : int }
     | Mart of Mart_order.t
+    | By_game of { scarlet : t; violet : t }
 
   let list_text label words =
     match words with
@@ -154,7 +155,7 @@ module Action = struct
       @ (if b_after_a then [ "b_after_a" ] else [])
       @ if stop_on_overworld then [ "stop_on_overworld" ] else [])
 
-  let to_string = function
+  let rec to_string = function
     | Opening_movie -> "opening_movie"
     | Walk walk -> Walk_args.to_string walk
     | Press_button { button; count; wait_ms } ->
@@ -194,6 +195,9 @@ module Action = struct
         Printf.sprintf "mash_until_white_triangle %s (limit %dms)"
           (button_name button) limit_ms
     | Mart order -> Mart_order.to_string order
+    | By_game { scarlet; violet } ->
+        Printf.sprintf "by_game (scarlet: %s; violet: %s)" (to_string scarlet)
+          (to_string violet)
 end
 
 module Postconditions = struct

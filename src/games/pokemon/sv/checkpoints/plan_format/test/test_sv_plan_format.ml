@@ -231,6 +231,7 @@ type action = Sv_rules.Action.t =
   | Mash_until_white_triangle of { button : button; limit_ms : int }
   | Mash_until_prompt of { settle_ms : int; limit_ms : int }
   | Mart of mart_order
+  | By_game of { scarlet : action; violet : action }
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -1278,6 +1279,62 @@ let remember_cases =
           "moves[0].row must be 0 or more, or null.";
   ]
 
+(* Violet's 05.21: the lead's moves sit in other slots than Scarlet's. *)
+let by_game_cases =
+  [
+    "by_game: violet's moves over the shared args, scarlet's the shared"
+    >:: decodes_to "trainer_battle"
+          {|{"confirm_intro": true, "moves": [0, 3, 2],
+             "by_game": {"violet": {"moves": [3, 0, 1, 2]}}}|}
+          (By_game
+             {
+               scarlet =
+                 Trainer_battle
+                   {
+                     heal = [];
+                     terastallize = false;
+                     confirm_intro = true;
+                     end_on_dialog = false;
+                     double = false;
+                     moves = [ 0; 3; 2 ];
+                   };
+               violet =
+                 Trainer_battle
+                   {
+                     heal = [];
+                     terastallize = false;
+                     confirm_intro = true;
+                     end_on_dialog = false;
+                     double = false;
+                     moves = [ 3; 0; 1; 2 ];
+                   };
+             });
+    "by_game: each game's own lead_with moves"
+    >:: decodes_to "lead_with"
+          {|{"by_game": {"scarlet": {"moves": ["fire", "normal", "normal", "dark"]},
+                         "violet": {"moves": ["fire", "dark", "normal", "fire"]}}}|}
+          (By_game
+             {
+               scarlet = Lead_with { moves = [ Fire; Normal; Normal; Dark ] };
+               violet = Lead_with { moves = [ Fire; Dark; Normal; Fire ] };
+             });
+    "by_game: a game's error names the game"
+    >:: refused "trainer_battle" {|{"by_game": {"violet": {"moves": [4]}}}|}
+          "by_game.violet: moves must be distinct move slots from 0 to 3.";
+    "by_game: an unknown game refused"
+    >:: refused "lead_with"
+          {|{"moves": ["fire"], "by_game": {"shield": {"moves": ["dark"]}}}|}
+          "by_game.shield is not a known field.";
+    "by_game: an empty object refused"
+    >:: refused "lead_with" {|{"moves": ["fire"], "by_game": {}}|}
+          "by_game must be an object naming scarlet or violet.";
+    "by_game: a nested by_game refused"
+    >:: refused "lead_with"
+          {|{"moves": ["fire"],
+             "by_game": {"violet": {"by_game": {"scarlet": {}}}}}|}
+          "by_game.violet: by_game does not nest.";
+  ]
+
 let white_triangle_cases =
   [
     "mash A into the hide-and-seek: the fork's 200 s"
@@ -1324,7 +1381,7 @@ let () =
   run_test_tt_main
     ("SV plan format"
     >::: decode_cases @ battle_cases @ titan_cases @ barrage_cases
-         @ remember_cases @ white_triangle_cases @ prompt_cases
+         @ remember_cases @ by_game_cases @ white_triangle_cases @ prompt_cases
          @ [
              enter_door_case;
              "01.06's plan: save, walk, mash, verify overworld"

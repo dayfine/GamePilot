@@ -177,6 +177,11 @@ module Action : sig
             {!Mart_order.t}'s lines from its shop, as the fork's Mass Purchase
             (Programs/General/PokemonSV_MassPurchase.cpp) buys them, then leave
             the shop. *)
+    | By_game of { scarlet : t; violet : t }
+        (** A plan's event whose args hold [by_game]: the action each game of
+            the pair plays, as the two games' saves can differ (a lead's move
+            slots, what the Bag holds); the run's game ([--options game]) picks
+            one. Both are of the event's kind. *)
 
   include Engine_rules.ACTION with type t := t
 end

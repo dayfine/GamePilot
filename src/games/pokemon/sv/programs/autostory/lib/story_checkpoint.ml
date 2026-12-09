@@ -14,17 +14,12 @@ let new_game_action ~options ~new_game _event args =
 
 let ignoring_args play _event _args = play ()
 
+(* A [by_game]'s two actions are of one kind. *)
 let is_walk_or_talk (event : Sv_engine.Plan.event) =
   match event.kind with
-  | Game
-      ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
-      | Open_menu | Ensure_overworld | Dismount | Trainer_battle _
-      | Titan_battle _ | Olive_roll | Star_barrage _ | Fly _
-      | Fly_to_overlapping_flypoint | Remember_moves _ | Lead_with _
-      | Mash_until_white_triangle _ | Mash_until_prompt _ | Mart _ ) ->
-      true
-  | Talk -> true
-  | Save | Answer _ | Scene | Named_action _ | Game Opening_movie -> false
+  | Game (Opening_movie | By_game { scarlet = Opening_movie; _ }) -> false
+  | Game _ | Talk -> true
+  | Save | Answer _ | Scene | Named_action _ -> false
 
 let walks_and_talks (checkpoint : Sv_engine.Plan.checkpoint) =
   List.exists is_walk_or_talk checkpoint.events
@@ -33,7 +28,9 @@ let walks_and_talks (checkpoint : Sv_engine.Plan.checkpoint) =
 let last_walk (checkpoint : Sv_engine.Plan.checkpoint) =
   List.fold_left
     (fun last (event : Sv_engine.Plan.event) ->
-      match event.kind with Game (Walk _) -> Some event.id | _ -> last)
+      match event.kind with
+      | Game action when Played_action.is_walk action -> Some event.id
+      | _ -> last)
     None checkpoint.events
 
 (* A walk from how the player travels now ([travel], on foot at the
@@ -112,10 +109,8 @@ let star_barrage ~name ~steps:script ~lets_go_wait_ms ~end_wait_ms steps =
 
 (* Any event but a walk may end a ride (a battle, a scene, a load): the next
    walk reads the main menu's ride row first. *)
-let after_other_event ~travel (event : Sv_engine.Plan.event) =
-  match event.kind with
-  | Game (Walk _) -> ()
-  | _ -> travel := Travel_change.after_other_event !travel
+let after_other_event ~travel =
+  travel := Travel_change.after_other_event !travel
 
 (* A heal rule of an item kind finds its item by the Bag's icons, read from
    the repo when the battle starts. *)
@@ -183,7 +178,7 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
         ^ ": buying (PokemonSV_MassPurchase.cpp) is not ported yet")
   | Opening_movie | Walk _ | Press_button _ | Mash_button _
   | Mash_until_overworld _ | Mash_until_prompt _ | Open_menu | Ensure_overworld
-  | Dismount ->
+  | Dismount | By_game _ ->
       Error
         (Engine_run.Failure.cause ~repeats:false "dispatch"
            "a walk or talk action reached the battle and travel dispatch")
@@ -216,11 +211,8 @@ let dismount ~walk_and_talk ~travel ~name =
 
 (* The game's own actions; a {!Walk_and_talk} step's lines start with the
    event's id. *)
-let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
-    ~last (event : Sv_engine.Plan.event) : Sv_rules.Action.t -> _ =
-  let name = event.id in
-  after_other_event ~travel event;
-  function
+let run_resolved ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk
+    ~travel ~last ~name : Sv_rules.Action.t -> _ = function
   | Opening_movie ->
       Result.map_error
         (Engine_run.Failure.cause ~repeats:true "opening_movie")
@@ -242,8 +234,18 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
   | other ->
       run_battle_or_travel ~log ~backend ~walk_and_talk ~travel ~name other
 
+(* A [by_game] event plays the run's game's own action. *)
+let run_own ~log ~backend ~l_stick_png ~walk_and_talk ~travel ~last ~options
+    (event : Sv_engine.Plan.event) action =
+  match Played_action.for_run options action with
+  | Error e -> Error (Engine_run.Failure.cause ~repeats:true "bad_options" e)
+  | Ok action ->
+      if not (Played_action.is_walk action) then after_other_event ~travel;
+      run_resolved ~log ~backend ~l_stick_png ~walk_and_talk ~travel ~last
+        ~name:event.id action
+
 let run_builtin ~save ~walk_and_talk ~travel (event : Sv_engine.Plan.event) =
-  after_other_event ~travel event;
+  after_other_event ~travel;
   match event.kind with
   | Save -> save ()
   | Talk -> walk_and_talk (Walk_and_talk.talk ~name:event.id)
@@ -277,7 +279,8 @@ let run ?on_event ?save_end ~log ~backend ~l_stick_png ~options ~new_game
   let last = last_walk checkpoint in
   let game : Sv_engine.Game.t =
     {
-      run_own = run_own ~log ~backend ~l_stick_png ~walk_and_talk ~travel ~last;
+      run_own =
+        run_own ~log ~backend ~l_stick_png ~walk_and_talk ~travel ~last ~options;
       log;
       run_builtin = run_builtin ~save ~walk_and_talk ~travel;
       game_actions =
