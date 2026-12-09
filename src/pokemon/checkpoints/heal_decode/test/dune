@@ -1,0 +1,8 @@
+(tests
+ (names test_heal_decode)
+ (modules test_heal_decode)
+ (libraries
+  yojson
+  gamepilot.table_test
+  gamepilot.heal_policy
+  gamepilot.heal_decode))
