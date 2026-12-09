@@ -37,6 +37,7 @@ let latios_policy =
     heal_item = true;
     medicines = [];
     heal_reserve = None;
+    lasting_status_move = None;
   }
 
 (* The same with a heavy chipper (Swampert, 6, move 1) that stops at 30%. *)

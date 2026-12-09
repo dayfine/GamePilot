@@ -23,6 +23,8 @@ type t = {
   fallback_status_misses : int;
   medicines_left : (string * int) list;
   moves_out : (int * int) list;
+  hp_seen : (int * float) list;
+  largest_hit : (int * float) list;
 }
 
 let observed ~turn ~active_slot ~active_hp_ratio ~foe_hp_ratio ~foe_status
@@ -43,7 +45,12 @@ let observed ~turn ~active_slot ~active_hp_ratio ~foe_hp_ratio ~foe_status
     fallback_status_misses = 0;
     medicines_left = [];
     moves_out = [];
+    hp_seen = [];
+    largest_hit = [];
   }
+
+let is_fainted state slot = List.mem slot state.fainted
+let move_out state slot move_slot = List.mem (slot, move_slot) state.moves_out
 
 type setup_config = {
   slot : int;
@@ -90,6 +97,7 @@ type policy = {
   heal_item : bool;
   medicines : string list;
   heal_reserve : int option;
+  lasting_status_move : int option;
 }
 
 type command =

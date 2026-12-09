@@ -1,5 +1,5 @@
 (tests
- (names test_catch test_foe_condition)
+ (names test_catch test_foe_condition test_catch_hits)
  (libraries ounit2 matchers gamepilot.pokemon_catch)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))

@@ -42,6 +42,7 @@ type counters = {
   fallback_status_misses : int;
   last_status_turn : status_turn;
   moves_out : (int * int) list;
+  hits : Member_hits.seen;
 }
 
 let empty_counters =
@@ -55,9 +56,37 @@ let empty_counters =
     fallback_status_misses = 0;
     last_status_turn = No_status_turn;
     moves_out = [];
+    hits = Member_hits.nothing_seen;
   }
 
 let bump_turn s = { s with turns = s.turns + 1 }
+
+(* A move turn: the role it belongs to counts it. *)
+let record_move policy state c m =
+  let c = { c with summary = bump_turn c.summary } in
+  if Role_moves.wall_heal policy state m then
+    {
+      c with
+      summary = { c.summary with heals = c.summary.heals + 1 };
+      wall_move_heals = c.wall_move_heals + 1;
+    }
+  else if Role_moves.setup policy state m then
+    { c with setup_uses = c.setup_uses + 1 }
+  else if Role_moves.status_setter policy.status_setter state m then
+    {
+      c with
+      status_uses = c.status_uses + 1;
+      last_status_turn = Main_status_turn;
+    }
+  else if Role_moves.lasting_status policy state m then
+    { c with last_status_turn = Main_status_turn }
+  else if Role_moves.status_setter policy.fallback_status_setter state m then
+    {
+      c with
+      fallback_status_uses = c.fallback_status_uses + 1;
+      last_status_turn = Fallback_status_turn;
+    }
+  else c
 
 let record_command policy state c = function
   | Catch_state.Throw_ball _ ->
@@ -75,30 +104,8 @@ let record_command policy state c = function
         { (bump_turn c.summary) with heals = c.summary.heals + 1 }
       in
       { c with summary }
-  | Use_move slot when Role_moves.wall_heal policy state slot ->
-      let summary =
-        { (bump_turn c.summary) with heals = c.summary.heals + 1 }
-      in
-      { c with summary; wall_move_heals = c.wall_move_heals + 1 }
-  | Use_move slot when Role_moves.setup policy state slot ->
-      { c with summary = bump_turn c.summary; setup_uses = c.setup_uses + 1 }
-  | Use_move slot when Role_moves.status_setter policy.status_setter state slot
-    ->
-      {
-        c with
-        summary = bump_turn c.summary;
-        status_uses = c.status_uses + 1;
-        last_status_turn = Main_status_turn;
-      }
-  | Use_move slot
-    when Role_moves.status_setter policy.fallback_status_setter state slot ->
-      {
-        c with
-        summary = bump_turn c.summary;
-        fallback_status_uses = c.fallback_status_uses + 1;
-        last_status_turn = Fallback_status_turn;
-      }
-  | Use_move _ | Pause_for_user _ -> { c with summary = bump_turn c.summary }
+  | Use_move m -> record_move policy state c m
+  | Pause_for_user _ -> { c with summary = bump_turn c.summary }
 
 let merge_fainted state_fainted tracked =
   List.fold_left
@@ -123,7 +130,25 @@ let sync_state (state : Catch_state.t) fainted c =
       max state.fallback_status_uses_done c.fallback_status_uses;
     fallback_status_misses =
       max state.fallback_status_misses c.fallback_status_misses;
+    hp_seen = c.hits.hp_seen @ state.hp_seen;
+    largest_hit = c.hits.largest_hit @ state.largest_hit;
   }
+
+(* The HP the active member shows now: a drop since it was last seen is a
+   hit taken. *)
+let observe_hp c (state : Catch_state.t) =
+  match state.active_hp_ratio with
+  | Some hp ->
+      { c with hits = Member_hits.on_field c.hits ~slot:state.active_slot ~hp }
+  | None -> c
+
+(* A heal leaves no HP to measure the next hit from. *)
+let after_heal policy (state : Catch_state.t) c = function
+  | Catch_state.Heal_active | Use_medicine _ ->
+      { c with hits = Member_hits.healed c.hits ~slot:state.active_slot }
+  | Use_move m when Role_moves.wall_heal policy state m ->
+      { c with hits = Member_hits.healed c.hits ~slot:state.active_slot }
+  | Use_move _ | Switch_to _ | Throw_ball _ | Pause_for_user _ -> c
 
 (* A miss when the foe still shows no status after a status move; a landed
    status resets the count. An unread status scores nothing. *)
@@ -162,7 +187,9 @@ let refuse_move ~log (state : Catch_state.t) c m =
 let execute_command ~log steps policy state c cmd =
   log ("Action: " ^ Catch_state.describe_command cmd);
   match (steps.execute cmd, cmd) with
-  | Ok Done, _ -> Either.Left (record_command policy state c cmd)
+  | Ok Done, _ ->
+      let c = after_heal policy state (record_command policy state c cmd) cmd in
+      Either.Left c
   | Ok Move_refused, Use_move m -> Either.Left (refuse_move ~log state c m)
   | Ok Move_refused, _ ->
       let reason = "game steps refused a command that is not a move" in
@@ -170,7 +197,7 @@ let execute_command ~log steps policy state c cmd =
   | Error reason, _ -> Either.Right (Failed { reason; summary = c.summary })
 
 let handle_action_menu ~log steps policy fainted c state =
-  let c = score_status_turn ~log c state in
+  let c = observe_hp (score_status_turn ~log c state) state in
   let state = sync_state state fainted c in
   match Catch_policy.decide policy state with
   | Catch_state.Pause_for_user reason ->
@@ -182,6 +209,7 @@ let handle_forced_switch ~log steps policy fainted c fainted_slot =
   let fainted =
     if List.mem fainted_slot fainted then fainted else fainted_slot :: fainted
   in
+  let c = { c with hits = Member_hits.fainted c.hits ~slot:fainted_slot } in
   match Catch_policy.next_send_in policy ~fainted with
   | None ->
       let reason = "no healthy send-in left" in

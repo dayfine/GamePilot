@@ -15,9 +15,9 @@ val bar_probes : picture:Wire.box -> Wire.probe_spec list
     ([sv.battle_hp_bar_warm]). *)
 
 val fraction : Wire.frame -> float option
-(** The share of the bar lit, 0 to 1: the HP left, within about 0.01 on 05.21's
-    frames. [None] when the probes are absent. Only meaningful at the action
-    menu, where the card shows. *)
+(** The share of the bar lit, 0 to 1: the HP left, within about 0.01. [None]
+    when the probes are absent. Only meaningful at the action menu, where the
+    card shows. *)
 
 val is_low : Wire.frame -> bool
 (** [true] when [sv.battle_hp_left] is present and not green (yellow, orange,
