@@ -2,6 +2,8 @@
  (name sv_readers)
  (public_name gamepilot.sv_readers)
  (libraries
+  yojson
+  gamepilot.json_field
   gamepilot.wire
   gamepilot.effects
   gamepilot.screen_graph

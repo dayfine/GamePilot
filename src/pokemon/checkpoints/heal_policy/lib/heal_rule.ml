@@ -1,7 +1,9 @@
 type trigger = Poisoned | Hp_yellow | Hp_below
+type item_kind = Hp_restore | Poison_cure
+type item = Row of int | Kind of item_kind
 
 type t = {
-  row : int;
+  item : item;
   trigger : trigger;
   max_uses : int;
   stock : int option;
@@ -18,11 +20,22 @@ let trigger_of_name name =
     (fun t -> trigger_name t = name)
     [ Poisoned; Hp_yellow; Hp_below ]
 
+let item_kind_name = function
+  | Hp_restore -> "hp"
+  | Poison_cure -> "poison_cure"
+
+let item_kind_of_name name =
+  List.find_opt (fun k -> item_kind_name k = name) [ Hp_restore; Poison_cure ]
+
+let item_to_string = function
+  | Row r -> Printf.sprintf "row %d" r
+  | Kind k -> item_kind_name k
+
 let of_max_uses n =
   if n > 0 then
     [
       {
-        row = 0;
+        item = Row 0;
         trigger = Hp_yellow;
         max_uses = n;
         stock = None;
@@ -32,7 +45,8 @@ let of_max_uses n =
   else []
 
 let to_string r =
-  Printf.sprintf "row %d when %s%s x%d%s" r.row (trigger_name r.trigger)
+  Printf.sprintf "%s when %s%s x%d%s" (item_to_string r.item)
+    (trigger_name r.trigger)
     (match r.hp_below with
     | None -> ""
     | Some p -> Printf.sprintf " (HP under %d%%)" p)

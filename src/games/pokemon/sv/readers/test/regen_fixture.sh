@@ -122,7 +122,13 @@
 # action menu, the field, the party's submenu; PNG, each redacted to the
 # probed boxes by redact_frame.py with KEEP 'sv\.battle_bag')
 # probed with Battle_bag's boxes (write_probe_spec.exe battle-bag), shifted
-# as the radar's.
+# as the radar's. And fixtures/battle-bag-icons.probes.jsonl and its
+# .shifted.probes.jsonl: images/battle-bag-icons (Scarlet's battle Bag in
+# 05.21's runs, 640 wide, with and without its Super Potions, and Violet's
+# overworld Bag, a 1080p capture and the same frame 640 wide; PNG, each
+# redacted by redact_frame.py with KEEP 'sv\.battle_bag') probed with
+# Battle_bag_icons' cells (write_probe_spec.exe battle-bag-icons), each frame
+# shifted one way (shift_frame.py --one).
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -411,3 +417,16 @@ cp "$here"/images/battle-bag/*.png "$bb"
   "$bb/shifted" $(ls *.png))
 (cd "$bb/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/battle-bag.shifted.probes.jsonl"
+
+bi="$work/battle-bag-icons"
+mkdir -p "$bi/shifted"
+for dir in "$bi" "$bi/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" battle-bag-icons > "$dir/spec.json"
+done
+cp "$here"/images/battle-bag-icons/*.png "$bi"
+(cd "$bi" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/battle-bag-icons.probes.jsonl"
+(cd "$here/images/battle-bag-icons" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  --one "$bi/shifted" $(ls *.png))
+(cd "$bi/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/battle-bag-icons.shifted.probes.jsonl"
