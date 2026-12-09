@@ -94,6 +94,9 @@ val failure_code : end_ -> string option
     ["wild_rng_<capture end>"], ["wild_rng_party_full"],
     ["wild_rng_shiny_got_away"], or {!Pokemon_engine.needs_takeover_code}. *)
 
+val got_away : end_ -> bool
+(** [Shiny_got_away]: the next attempt resets for the same shiny. *)
+
 val needs_takeover : end_ -> bool
 (** [Shiny_needs_takeover]: the run's failure must not reset the game. *)
 

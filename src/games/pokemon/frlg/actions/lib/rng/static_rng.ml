@@ -253,12 +253,6 @@ let park_shiny (steps : Wild_rng.game_steps) ~attempts ~party =
       park_attempt ~log:steps.log ~party ~left:attempts pc detect
   | _ -> Error "Static RNG: parking on a shiny needs visual_shiny_check."
 
-let is_retryable = function
-  | Wild_rng.Not_shiny | Not_shiny_intro | Shiny_got_away _ -> true
-  | Shiny | Catch_paused _ | Capture_ended _ | Party_full
-  | Shiny_needs_takeover _ ->
-      false
-
 let run game_steps ~attempts (plan : Capture_plan.t) ~party =
   if party >= Capture.party_size then
     { end_ = Wild_rng.Party_full; attempts = 0; capture = None }
@@ -269,7 +263,11 @@ let run game_steps ~attempts (plan : Capture_plan.t) ~party =
         Wild_rng.run ~label:"Static RNG" ~attempt:n ~total:attempts game_steps
           single_plan ~party
       in
-      if n < attempts && is_retryable r.end_ then loop (n + 1)
+      let e = r.end_ in
+      if
+        n < attempts
+        && Wild_rng.(e = Not_shiny || e = Not_shiny_intro || got_away e)
+      then loop (n + 1)
       else { end_ = r.end_; attempts = n; capture = r.capture }
     in
     loop 1
@@ -302,6 +300,4 @@ let message r =
   | Party_full ->
       "Static RNG: the party is full; the catch's summary needs a slot."
   | Shiny_needs_takeover why -> "Static RNG: shiny left for a person: " ^ why
-  | Shiny_got_away why ->
-      Printf.sprintf "Static RNG: the shiny got away in all %d attempt(s): %s"
-        r.attempts why
+  | Shiny_got_away why -> "Static RNG: the shiny got away every attempt: " ^ why

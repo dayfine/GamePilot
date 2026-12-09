@@ -116,8 +116,7 @@ let policy_catch_end game_steps pc plan ~attempt ~total ~party ~intro = function
       { end_ = Capture_ended (Failed reason); capture = None }
 
 (* A possible shiny the catch could not finish is tried again: the next
-   attempt resets and times the same target (the user, 2026-12-09: "if whole
-   thing failed, we just start all over again"). *)
+   attempt resets and times the same target. *)
 let after_catch game_steps pc plan ~attempt ~total ~party intro outcome =
   match (intro, got_away_reason outcome) with
   | Maybe_shiny, Some reason ->
@@ -154,6 +153,8 @@ let run_attempt ~label game_steps (plan : Capture_plan.t) ~attempt ~total ~party
   match game_steps.policy_catch with
   | Some pc -> run_policy_catch ~label game_steps pc plan ~attempt ~total ~party
   | None -> run_legacy game_steps plan ~attempt ~total ~party
+
+let got_away = function Shiny_got_away _ -> true | _ -> false
 
 let is_miss = function
   | Not_shiny | Not_shiny_intro | Shiny_got_away _ -> true
