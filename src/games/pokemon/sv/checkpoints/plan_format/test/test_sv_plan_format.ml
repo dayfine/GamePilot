@@ -118,6 +118,7 @@ type barrage_step = Sv_rules.Barrage_step.t =
   | Hold of int
   | Face of float
   | Lets_go
+  | Wait of int
 [@@deriving show]
 
 type move_type = Sv_rules.Move_type.t =
@@ -1002,12 +1003,22 @@ let barrage_cases =
              "end_wait_ms": 0}|}
           (Star_barrage
              { steps = [ Lets_go ]; lets_go_wait_ms = 5000; end_wait_ms = 0 });
+    "a barrage's explicit wait step"
+    >:: decodes_to "star_barrage"
+          {|{"steps": [["lets_go"], ["wait", 8000]], "lets_go_wait_ms": 0}|}
+          (Star_barrage
+             {
+               steps = [ Lets_go; Wait 8000 ];
+               lets_go_wait_ms = 0;
+               end_wait_ms = 20000;
+             });
     "no steps refused"
     >:: refused "star_barrage" {|{"steps": []}|}
           "steps must be a list of at least one step.";
     "an unknown step refused"
     >:: refused "star_barrage" {|{"steps": [["run", 1000]]}|}
-          "steps must be [\"hold\", ms], [\"face\", degrees] or [\"lets_go\"].";
+          "steps must be [\"hold\", ms], [\"face\", degrees], [\"lets_go\"] or \
+           [\"wait\", ms].";
     "a negative wait refused"
     >:: refused "star_barrage" {|{"steps": [["lets_go"]], "end_wait_ms": -1}|}
           "end_wait_ms must be a non-negative integer.";

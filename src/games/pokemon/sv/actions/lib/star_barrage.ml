@@ -46,6 +46,9 @@ let play_step steps ~lets_go_wait_ms = function
       steps.lets_go ();
       steps.wait_ms lets_go_wait_ms;
       Ok Playing
+  | Step.Wait ms ->
+      steps.wait_ms ms;
+      Ok Playing
 
 let next steps ~lets_go_wait_ms progress step =
   let* progress = progress in
