@@ -1,48 +1,88 @@
 (* Heal_decode: a battle's healing rules as a plan writes them. *)
 
-let decode json () =
+open OUnit2
+open Matchers
+
+type trigger = Heal_policy.Heal_rule.trigger = Poisoned | Hp_yellow | Hp_below
+[@@deriving show]
+
+type rule = Heal_policy.Heal_rule.t = {
+  row : int;
+  trigger : trigger;
+  max_uses : int;
+  stock : int option;
+  hp_below : int option;
+}
+[@@deriving show]
+
+let decode json =
   match Yojson.Safe.from_string json with
-  | `Assoc args -> (
-      match Heal_decode.heal_rules ~where:"" args with
-      | Ok rules ->
-          String.concat "; " (List.map Heal_policy.Heal_rule.to_string rules)
-      | Error e -> "error: " ^ e)
-  | _ -> "not an object"
+  | `Assoc args -> Heal_decode.heal_rules ~where:"" args
+  | _ -> Error "not an object"
 
-let case name json expectation =
-  { Table_test.name; input = decode json; expectation }
+let decodes_to name json expected =
+  name >:: fun _ ->
+  assert_that (decode json)
+    (is_ok_and_holds (equal_to ~printer:[%show: rule list] expected))
 
-let cases =
-  [
-    case "no heal: no rule" {|{}|} "";
-    case "the older heal_max_uses" {|{"heal_max_uses": 5}|}
-      "row 0 when hp_yellow x5";
-    case "rules in plan order"
-      {|{"heal": [{"row": 2, "when": "poisoned", "max_uses": 2, "hp_below": 60},
+let refused name json message =
+  name >:: fun _ ->
+  assert_that (decode json)
+    (is_error_and_holds (equal_to ~printer:Fun.id message))
+
+let () =
+  run_test_tt_main
+    ("heal decode"
+    >::: [
+           decodes_to "no heal: no rule" {|{}|} [];
+           decodes_to "the older heal_max_uses" {|{"heal_max_uses": 5}|}
+             [
+               {
+                 row = 0;
+                 trigger = Hp_yellow;
+                 max_uses = 5;
+                 stock = None;
+                 hp_below = None;
+               };
+             ];
+           decodes_to "rules in plan order"
+             {|{"heal": [{"row": 2, "when": "poisoned", "max_uses": 2, "hp_below": 60},
                   {"row": 0, "when": "hp_below", "max_uses": 3, "stock": 3, "hp_below": 35}]}|}
-      "row 2 when poisoned (HP under 60%) x2; row 0 when hp_below (HP under \
-       35%) x3 (stock 3)";
-    case "both keys refused" {|{"heal": [], "heal_max_uses": 3}|}
-      "error: give heal or heal_max_uses, not both.";
-    case "hp_below without a percent refused"
-      {|{"heal": [{"row": 0, "when": "hp_below", "max_uses": 1}]}|}
-      "error: heal when hp_below needs hp_below.";
-    case "a percent out of range refused"
-      {|{"heal": [{"row": 0, "when": "hp_below", "max_uses": 1, "hp_below": 0}]}|}
-      "error: heal's hp_below must be a percent, 1 to 100.";
-    case "an unknown trigger refused"
-      {|{"heal": [{"row": 2, "when": "burned", "max_uses": 1}]}|}
-      "error: heal's when must be poisoned, hp_yellow or hp_below.";
-    case "no uses refused"
-      {|{"heal": [{"row": 2, "when": "poisoned", "max_uses": 0}]}|}
-      "error: heal's max_uses must be an integer of at least 1.";
-    case "a negative row refused"
-      {|{"heal": [{"row": -1, "when": "poisoned", "max_uses": 1}]}|}
-      "error: heal's row must be an integer of at least 0.";
-    case "not a list refused" {|{"heal": {"row": 0}}|}
-      "error: heal must be a list of rule objects.";
-    case "a negative heal_max_uses refused" {|{"heal_max_uses": -1}|}
-      "error: heal_max_uses must be non-negative.";
-  ]
-
-let () = Table_test.run "heal decode" cases
+             [
+               {
+                 row = 2;
+                 trigger = Poisoned;
+                 max_uses = 2;
+                 stock = None;
+                 hp_below = Some 60;
+               };
+               {
+                 row = 0;
+                 trigger = Hp_below;
+                 max_uses = 3;
+                 stock = Some 3;
+                 hp_below = Some 35;
+               };
+             ];
+           refused "both keys refused" {|{"heal": [], "heal_max_uses": 3}|}
+             "give heal or heal_max_uses, not both.";
+           refused "hp_below without a percent refused"
+             {|{"heal": [{"row": 0, "when": "hp_below", "max_uses": 1}]}|}
+             "heal when hp_below needs hp_below.";
+           refused "a percent out of range refused"
+             {|{"heal": [{"row": 0, "when": "hp_below", "max_uses": 1, "hp_below": 0}]}|}
+             "heal's hp_below must be a percent, 1 to 100.";
+           refused "an unknown trigger refused"
+             {|{"heal": [{"row": 2, "when": "burned", "max_uses": 1}]}|}
+             "heal's when must be poisoned, hp_yellow or hp_below.";
+           refused "no uses refused"
+             {|{"heal": [{"row": 2, "when": "poisoned", "max_uses": 0}]}|}
+             "heal's max_uses must be an integer of at least 1.";
+           refused "a negative row refused"
+             {|{"heal": [{"row": -1, "when": "poisoned", "max_uses": 1}]}|}
+             "heal's row must be an integer of at least 0.";
+           refused "not a list refused" {|{"heal": {"row": 0}}|}
+             "heal must be a list of rule objects.";
+           refused "a negative heal_max_uses refused" {|{"heal_max_uses": -1}|}
+             "heal_max_uses must be non-negative.";
+         ])
