@@ -66,8 +66,13 @@ module Action = struct
   (* The older single rule keeps its old name, "heal x3". *)
   let heal_note (r : Heal_policy.Heal_rule.t) =
     match r with
-    | { row = 0; trigger = Hp_yellow; max_uses; stock = None; hp_below = None }
-      ->
+    | {
+     item = Row 0;
+     trigger = Hp_yellow;
+     max_uses;
+     stock = None;
+     hp_below = None;
+    } ->
         Printf.sprintf "heal x%d" max_uses
     | r -> "heal " ^ Heal_policy.Heal_rule.to_string r
 

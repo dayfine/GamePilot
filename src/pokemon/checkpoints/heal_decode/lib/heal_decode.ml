@@ -34,18 +34,37 @@ let hp_below ~where ~trigger args =
   | None, Rule.Hp_below -> F.error "%sheal when hp_below needs hp_below." where
   | None, _ -> Ok None
 
+let use_error ~where = F.error "%sheal's use must be hp or poison_cure." where
+
+let kind ~where = function
+  | `String name -> (
+      match Rule.item_kind_of_name name with
+      | Some k -> Ok (Rule.Kind k)
+      | None -> use_error ~where)
+  | _ -> use_error ~where
+
+(* A row, or a kind the game finds in its bag; a stock only counts a row. *)
+let item ~where args =
+  match (List.assoc_opt "use" args, List.mem_assoc "row" args) with
+  | Some _, true -> F.error "%sheal gives row or use, not both." where
+  | Some _, false when List.mem_assoc "stock" args ->
+      F.error "%sheal's stock goes with a row, not use." where
+  | Some name, false -> kind ~where name
+  | None, _ ->
+      Result.map (fun r -> Rule.Row r) (int_at_least ~where ~min:0 "row" args)
+
 let rule_fields ~where args =
   let* () =
     known_fields_only ~where
-      [ "row"; "when"; "max_uses"; "stock"; "hp_below" ]
+      [ "row"; "use"; "when"; "max_uses"; "stock"; "hp_below" ]
       args
   in
-  let* row = int_at_least ~where ~min:0 "row" args in
+  let* item = item ~where args in
   let* trigger = trigger ~where args in
   let* max_uses = int_at_least ~where ~min:1 "max_uses" args in
   let* stock = stock ~where args in
   let* hp_below = hp_below ~where ~trigger args in
-  Ok { Rule.row; trigger; max_uses; stock; hp_below }
+  Ok { Rule.item; trigger; max_uses; stock; hp_below }
 
 let rule ~where = function
   | `Assoc args -> rule_fields ~where args
