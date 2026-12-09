@@ -178,9 +178,9 @@ let open_main_menu () =
     or_fail "the main menu did not open."
       (wait_for (when_true Sv_readers.Menu_highlight.shown))
   in
-  press ~cooldown_ms:timings.menu_ms Wire.Left;
-  or_fail "the main menu's cursor is not on the lead's card."
-    (wait_for (when_true Sv_readers.Menu_highlight.on_lead_card))
+  Main_menu_cursor.to_lead_card ~open_ms:timings.open_ms
+    ~cooldown_ms:timings.menu_ms
+  |> Result.fold ~ok:Result.ok ~error:(fail "%s")
 
 let open_moves_page ~member =
   let* () = open_main_menu () in
