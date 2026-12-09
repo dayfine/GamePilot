@@ -101,7 +101,7 @@ let all : Run_options.declared list =
       "1-based move slot of the fallback status move.";
     int_opt "status_tries" 1 catch_b.max_status_tries "2"
       "Status turns in a row that may leave the foe without a status before \
-       that status move is given up (for the second one, or a pause).";
+       that status move is given up (for the second one, or none).";
     int_opt "false_swipe_slot" 0 catch_b.max_slot "1"
       "1-based party slot of False Swipe user (0 disables).";
     int_opt "false_swipe_move" 1 catch_b.max_move "2"

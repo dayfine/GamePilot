@@ -16,10 +16,9 @@
    battle-catch-testing-8: Venusaur, the False Swiper and wall, fainted with
    Latios paralysed at full HP. A catcher started on that screen, with Venusaur
    on the field (battle_rows 2,1,...), replays the console's forced switch
-   (Electrode from row 1) press for press. The console then paused ("foe
-   above HP target and false swiper fainted"); the catcher now throws a ball
-   instead (the user, 2026-12-09: "we should always try to throw balls"), so
-   the replay ends where it starts the throw, never chipping with Discharge.
+   (Electrode from row 1) press for press. The log ends there; the catcher
+   then throws a ball, with nobody left to chip, so the replay ends where it
+   starts the throw, never chipping with Discharge.
 
    Re-record: python3 dev/replay_fixtures/cut_wire_slice.py
    <run>/wire.jsonl RANGE... | gzip -9n, with testing-9's 11-22 (the subscribe

@@ -514,8 +514,7 @@ let test_regression_fainted_swiper_and_status_pp _ =
   (* Regression from Console A battle-catch-testing-3 (T54-T56):
      1. When solo Venusaur (status + false swiper + wall) faints and Groudon
         uses Rest back to 100% HP, the policy throws balls: with nobody left
-        to chip, a ball is the only try left (the user, 2026-12-09: "we
-        should always try to throw balls").
+        to chip, a ball is the only try left.
      2. When Sleep Powder hits 0 PP (15 uses) and foe is already at 10% HP,
         the policy stops clicking move 3 and throws balls directly. *)
   let venusaur_policy : Catch_state.policy =
