@@ -5,6 +5,7 @@ module Hud = Frlg_readers.Battle_hud
 module Bag = Frlg_readers.Bag_screen
 module CS = Pokemon_catch.Catch_state
 module CR = Pokemon_catch.Catch_runner
+module Tr = Battle_catch_tracker
 
 type bag_layout = { ball_row : int; heal_row : int option }
 
@@ -63,50 +64,17 @@ let default_phase2_slots : phase2_slots =
     send_in_order = [ 1; 2; 3; 4 ];
   }
 
-type tracker = {
-  mutable subscribed : bool;
-  mutable active_slot : int;
-  (* Live battle order, index 0 active: a switch swaps it with the chosen one. *)
-  party_order : int array;
-  mutable turns : int;
-  mutable balls_thrown : int;
-  mutable last_action_was_throw : bool;
-  mutable pending_event : CR.event option;
-  catch_end : balls_thrown:int -> CR.event;
-}
-
-let find_battle_index tr logical_slot =
-  Array.find_index (( = ) logical_slot) tr.party_order
-
-let swap_into_lead tr idx =
-  let cur = tr.party_order.(0) in
-  tr.party_order.(0) <- tr.party_order.(idx);
-  tr.party_order.(idx) <- cur
-
-let ensure_probes tr =
+let ensure_probes (tr : Tr.t) =
   if not tr.subscribed then (
     ignore (Effects.subscribe (BL.probes @ Hud.probes) : string list);
     tr.subscribed <- true)
 
-let map_foe_status : Hud.foe_status -> CS.foe_status = function
-  | Hud.Healthy -> CS.Healthy
-  | Hud.Asleep -> CS.Asleep
-  | Hud.Paralyzed -> CS.Paralyzed
-  | Hud.Other_status -> CS.Other_status
-
-let state_of_frame tr m : CS.t =
-  CS.observed ~turn:tr.turns ~active_slot:tr.active_slot
-    ~active_hp_ratio:(Option.bind m Hud.player_hp_ratio)
-    ~foe_hp_ratio:(Option.bind m Hud.foe_hp_ratio)
-    ~foe_status:(Option.map map_foe_status (Option.bind m Hud.foe_status))
-    ~balls_thrown:tr.balls_thrown
-
-let rec next_live_event ~log (battle : _ B.game_steps) cfg tr =
+let rec next_live_event ~log (battle : _ B.game_steps) cfg (tr : Tr.t) =
   ensure_probes tr;
   match battle.next_event ~timeout_ms:cfg.event_timeout_ms with
   | B.Action_menu ->
       tr.last_action_was_throw <- false;
-      Ok (CR.Action_menu (state_of_frame tr (Effects.read ())))
+      Ok (CR.Action_menu (Tr.observed tr (Effects.read ())))
   | B.Use_next ->
       log "FRLG catch: answering YES to 'Use next POKéMON?'";
       battle.answer_use_next true;
@@ -121,14 +89,14 @@ let rec next_live_event ~log (battle : _ B.game_steps) cfg tr =
   | (B.Level_up | B.Move_learn | B.Evolution | B.Switch_offer) as ev ->
       Ok (CR.Unexpected ("unexpected battle prompt: " ^ B.event_name ev))
 
-let next_event ~log battle cfg tr () =
+let next_event ~log battle cfg (tr : Tr.t) () =
   match tr.pending_event with
   | Some ev ->
       tr.pending_event <- None;
       Ok ev
   | None -> next_live_event ~log battle cfg tr
 
-let execute_move ~log (battle : _ B.game_steps) tr move_slot =
+let execute_move ~log (battle : _ B.game_steps) (tr : Tr.t) move_slot =
   log (Printf.sprintf "FRLG catch: Fight -> move %d" move_slot);
   tr.last_action_was_throw <- false;
   match
@@ -142,24 +110,24 @@ let execute_move ~log (battle : _ B.game_steps) tr move_slot =
   | B.Other_move name -> Error ("unexpected move in slot: " ^ name)
   | B.Not_done reason -> Error reason
 
-let switch_party ~log ~label ~count_turn act tr slot =
-  match find_battle_index tr slot with
+let switch_party ~log ~label ~count_turn act (tr : Tr.t) slot =
+  match Tr.battle_index tr slot with
   | None -> Error (Printf.sprintf "unknown party slot %d" slot)
   | Some idx ->
       log
         (Printf.sprintf "FRLG catch: %s -> slot %d (pos %d)" label slot (idx + 1));
       tr.last_action_was_throw <- false;
       if act ~slot:idx then (
-        swap_into_lead tr idx;
+        Tr.swap_into_lead tr idx;
         tr.active_slot <- slot;
         if count_turn then tr.turns <- tr.turns + 1;
         Ok ())
       else Error (Printf.sprintf "could not %s party slot %d" label slot)
 
-let execute_switch ~log (battle : _ B.game_steps) tr slot =
+let execute_switch ~log (battle : _ B.game_steps) (tr : Tr.t) slot =
   switch_party ~log ~label:"Pokémon" ~count_turn:true battle.switch_to tr slot
 
-let execute_throw ~log (battle : _ B.game_steps) cfg tr name =
+let execute_throw ~log (battle : _ B.game_steps) cfg (tr : Tr.t) name =
   log ("FRLG catch: Bag -> throw " ^ name);
   let item : _ B.item =
     { pocket = Bag.Poke_balls; row = cfg.bag.ball_row; on_slot = None }
@@ -174,7 +142,7 @@ let execute_throw ~log (battle : _ B.game_steps) cfg tr name =
     tr.pending_event <- Some CR.No_balls;
     Ok ())
 
-let heal_from_row ~log (battle : _ B.game_steps) tr row =
+let heal_from_row ~log (battle : _ B.game_steps) (tr : Tr.t) row =
   log (Printf.sprintf "FRLG catch: Bag -> heal slot %d" tr.active_slot);
   tr.last_action_was_throw <- false;
   let item : _ B.item = { pocket = Bag.Items; row; on_slot = Some 0 } in
@@ -183,14 +151,14 @@ let heal_from_row ~log (battle : _ B.game_steps) tr row =
     Ok ())
   else Error (Printf.sprintf "could not heal party slot %d" tr.active_slot)
 
-let execute_heal ~log battle cfg tr =
+let execute_heal ~log battle cfg (tr : Tr.t) =
   match cfg.bag.heal_row with
   | Some row -> heal_from_row ~log battle tr row
   | None -> Error "no heal item configured (heal_row): nothing pressed"
 
 let done_ = Result.map (fun () -> CR.Done)
 
-let execute_command ~log battle cfg tr = function
+let execute_command ~log battle cfg (tr : Tr.t) = function
   | CS.Use_move move_slot -> execute_move ~log battle tr move_slot
   | CS.Switch_to slot -> done_ (execute_switch ~log battle tr slot)
   | CS.Throw_ball name -> done_ (execute_throw ~log battle cfg tr name)
@@ -198,7 +166,7 @@ let execute_command ~log battle cfg tr = function
       done_ (execute_heal ~log battle cfg tr)
   | CS.Pause_for_user _ -> Ok CR.Done
 
-let send_in ~log (battle : _ B.game_steps) tr slot =
+let send_in ~log (battle : _ B.game_steps) (tr : Tr.t) slot =
   switch_party ~log ~label:"forced switch" ~count_turn:false battle.send_in tr
     slot
 
@@ -207,21 +175,7 @@ let make ?battle ?catch_end ?(log = ignore) cfg : CR.game_steps =
   let catch_end =
     Option.value ~default:(Battle_catch_end.on_console ~log) catch_end
   in
-  let tr =
-    {
-      subscribed = false;
-      active_slot = cfg.initial_active_slot;
-      party_order = [| 1; 2; 3; 4; 5; 6 |];
-      turns = 0;
-      balls_thrown = 0;
-      last_action_was_throw = false;
-      pending_event = None;
-      catch_end;
-    }
-  in
-  Option.iter
-    (fun idx -> if idx > 0 then swap_into_lead tr idx)
-    (find_battle_index tr cfg.initial_active_slot);
+  let tr = Tr.make ~initial_active_slot:cfg.initial_active_slot ~catch_end in
   {
     next_event = next_event ~log battle cfg tr;
     execute = execute_command ~log battle cfg tr;
