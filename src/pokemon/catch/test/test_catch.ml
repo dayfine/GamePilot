@@ -293,6 +293,19 @@ let test_mid_battle_fainted_roles _ =
           }));
   assert_that (r2 ())
     (are_actions ~msg:"fainted sleeper unchipped actions" [ Send_in 3 ]);
+  (* Sleeper (2) faints; foe awake but in the red -> swiped awake, not paused. *)
+  let s2b, r2b =
+    fake_game_steps
+      [
+        Catch_runner.Forced_switch { fainted_slot = 2 };
+        full_menu ~active_slot:3 ~active_hp:0.9 ~foe_hp:0.18 ~foe_status:Healthy;
+        Catch_runner.Caught;
+      ]
+  in
+  ignore (Catch_runner.run s2b kyogre_policy);
+  assert_that (r2b ())
+    (are_actions ~msg:"fainted sleeper, red foe actions"
+       [ Send_in 3; Cmd (Switch_to 5) ]);
   (* False Swiper (5) faints; foe unchipped & paralyzed -> skips chip, throws ball. *)
   let s3, r3 =
     fake_game_steps

@@ -9,6 +9,12 @@ let describe t =
     (match t.hp with High -> "high" | Low -> "low")
     (match t.status with No_status -> "no status" | Statused -> "statused")
 
+(* The foe's HP bar turns red at a fifth of its HP. *)
+let red_zone = 0.20
+
+let in_red state =
+  match state.foe_hp_ratio with Some r -> r <= red_zone | None -> false
+
 let hp_threshold policy state =
   if state.balls_thrown > 0 then policy.foe_hp_rechip else policy.foe_hp_target
 
