@@ -15,9 +15,9 @@
       {
         "id": "lead_fire",
         "kind": "lead_with",
-        "why": "the fire lead leads Atticus's battle; checked on the lead's moves page",
+        "why": "the fire lead leads Atticus's battle; checked on the lead's moves page: two fire moves, a Normal attack, a Dark move",
         "args": {
-          "moves": ["fire", "normal", "normal", "dark"]
+          "moves": ["fire", "fire", "normal", "dark"]
         }
       },
       {
@@ -210,10 +210,10 @@
         "id": "boss_battle",
         "time_limit_s": 900,
         "kind": "trainer_battle",
-        "why": "Team Star (Poison)'s boss, Atticus, as the fork's clear_dialog to the battle and run_trainer_battle_press_A. Moves: slot 0 (the lead's fire move), then slot 3 (its Dark move, or whatever a later Pokemon holds there), then slot 2 (a Normal attack); slot 1 (a status move) never. A poison cure (up to 5, found in the Bag by its icon) on the lead when its card shows poison and its HP bar is under 60%, first; then up to 10 HP items (the best the Bag holds, a Super Potion before a Potion) when the bar is under 35%; the Area Three mart side checkpoint stocks both. With no cure in the Bag the poison rule is skipped. Both read the bar's length and wait while HP is higher, so the lead keeps attacking.",
+        "why": "Team Star (Poison)'s boss, Atticus, as the fork's clear_dialog to the battle and run_trainer_battle_press_A. Moves: slot 0 (the lead's first fire move, whose Special Attack boost carries the fight), then slot 1 (its second fire move, for when the first runs out of PP), then slot 3 (its Dark move, or whatever a later Pokemon holds there), then slot 2 (a Normal attack). A poison cure (up to 5, found in the Bag by its icon) on the lead when its card shows poison and its HP bar is under 60%, first; then up to 10 HP items (the best the Bag holds, a Super Potion before a Potion) when the bar is under 35%; the Area Three mart side checkpoint stocks both. With no cure in the Bag the poison rule is skipped. Both read the bar's length and wait while HP is higher, so the lead keeps attacking.",
         "args": {
           "confirm_intro": true,
-          "moves": [0, 3, 2],
+          "moves": [0, 1, 3, 2],
           "heal": [
             {
               "use": "poison_cure",
