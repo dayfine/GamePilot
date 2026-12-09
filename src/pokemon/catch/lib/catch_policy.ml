@@ -1,10 +1,5 @@
 open Catch_state
 
-let is_fainted state slot = List.mem slot state.fainted
-
-(* A move the game refused for having no PP left (Catch_runner.Move_refused). *)
-let move_out state slot move_slot = List.mem (slot, move_slot) state.moves_out
-
 (* A role's Pokémon that cannot use its move: fainted, or the move out. *)
 let role_lost state slot move_slot =
   is_fainted state slot || move_out state slot move_slot
@@ -32,44 +27,7 @@ let use_or_switch ~active_slot ~target_slot ~move_slot =
   if active_slot = target_slot then Use_move move_slot
   else Switch_to target_slot
 
-let needs_status state =
-  match state.foe_status with
-  | Some status -> not (is_statused status)
-  | None -> false
-
 let wall_heal_move_pp = 5
-let status_move_pp = 15
-
-let out_of_tries policy misses =
-  match policy.status_tries with Some n -> misses >= n | None -> false
-
-(* Each configured status user in the order tried, with its uses and
-   consecutive misses so far. *)
-let status_setters policy state =
-  List.filter_map
-    (fun (setter, uses, misses) ->
-      Option.map (fun (ss : role_config) -> (ss, uses, misses)) setter)
-    [
-      (policy.status_setter, state.status_uses_done, state.status_misses);
-      ( policy.fallback_status_setter,
-        state.fallback_status_uses_done,
-        state.fallback_status_misses );
-    ]
-
-let live_status_setter policy state =
-  List.find_map
-    (fun ((ss : role_config), uses, misses) ->
-      if
-        role_lost state ss.slot ss.move_slot
-        || uses >= status_move_pp || out_of_tries policy misses
-      then None
-      else Some ss)
-    (status_setters policy state)
-
-let use_status state (ss : role_config) =
-  use_or_switch ~active_slot:state.active_slot ~target_slot:ss.slot
-    ~move_slot:ss.move_slot
-
 let bag_heal policy = if policy.heal_item then Some Heal_active else None
 
 (* The wall's heal move while it has PP, counted or read; else a Bag heal. *)
@@ -121,7 +79,7 @@ let floor_command policy state =
 
 let survival_command policy state =
   let status_due =
-    policy.reapply_status && live_status_setter policy state <> None
+    policy.reapply_status && Status_users.live policy state <> None
   in
   if Heal_reserve.holds_heals policy state ~status_due then None
   else
@@ -132,8 +90,8 @@ let survival_command policy state =
 (* A role that wants the foe statused first gets the status while a status
    user is left; with none left the catch goes on without it. *)
 let status_first policy state ~require_status =
-  if require_status && needs_status state then
-    Option.map (use_status state) (live_status_setter policy state)
+  if require_status && Status_users.needs_status state then
+    Option.map (Status_users.use policy state) (Status_users.live policy state)
   else None
 
 (* A chipping role's turn: the status it waits for, else its move. *)
@@ -152,7 +110,7 @@ let setup_for policy state (su : setup_config) =
     || state.setup_uses_done >= su.uses
     || role_lost state su.slot su.move_slot
   then None
-  else if su.require_status && needs_status state then
+  else if su.require_status && Status_users.needs_status state then
     status_first policy state ~require_status:true
   else
     Some
@@ -199,9 +157,11 @@ let status_gives_way policy state =
 
 let status_command policy state =
   if
-    policy.reapply_status && needs_status state
+    policy.reapply_status
+    && Status_users.needs_status state
     && not (status_gives_way policy state)
-  then Option.map (use_status state) (live_status_setter policy state)
+  then
+    Option.map (Status_users.use policy state) (Status_users.live policy state)
   else None
 
 let chosen_ball policy state =

@@ -49,6 +49,7 @@ let ball_only_policy ~max_balls : Catch_state.policy =
     heal_item = false;
     medicines = [];
     heal_reserve = None;
+    lasting_status_move = None;
   }
 
 let observed_action_menu state =
