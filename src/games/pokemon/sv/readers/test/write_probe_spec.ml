@@ -39,7 +39,8 @@
    [orthworm], Orthworm's body above the player
    ({!Sv_readers.Orthworm_in_sight}); given [main-menu], the main menu's
    cursor on either side ({!Sv_readers.Main_menu}, {!Sv_readers.Menu_highlight},
-   {!Sv_readers.Menu_rows}). Each
+   {!Sv_readers.Menu_rows}); given [wild-ball], the X under a wild
+   battle's ball button ({!Sv_readers.Wild_ball_button}). Each
    template is named by
    its file, which the script copies beside the spec. *)
 
@@ -184,6 +185,10 @@ let () =
   | [| _; "orthworm" |] ->
       print (Sv_readers.Orthworm_in_sight.probes ~picture:native)
   | [| _; "main-menu" |] -> print (main_menu_probes ())
+  | [| _; "wild-ball" |] ->
+      print
+        (Sv_readers.Wild_ball_button.probes ~picture:native
+           ~template:(base Sv_readers.Wild_ball_button.template))
   | [| _; "dex-rewards" |] -> print (dex_rewards_probes ~gray:false)
   | [| _; "dex-counts" |] -> print (dex_rewards_probes ~gray:true)
   | [| _; tag |] -> print (new_game_probes tag)
@@ -193,4 +198,5 @@ let () =
          map-tutorial [LANGUAGE] | starter | radar | player-arrow | map-region \
          | map-place-menu | pokecenter-icons | fast-travel-icons | ride | \
          battle-menu | dex-rewards | dex-counts | remember-moves | evolution | \
-         white-triangle | battle-status | battle-bag | orthworm | main-menu"
+         white-triangle | battle-status | battle-bag | orthworm | main-menu | \
+         wild-ball"
