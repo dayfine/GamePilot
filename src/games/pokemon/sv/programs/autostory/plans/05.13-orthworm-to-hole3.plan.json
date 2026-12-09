@@ -1,0 +1,136 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "console A probes 2026-12-08 (99.90, 99.94 chase steps) and the user's hand drive (manual-39)",
+    "notes": "Starts where 05.12-ride-to-orthworm-pit ends, on the pit's rim (400, 301). Chases Orthworm 1 -> 2 -> 3 (it always moves in that order): down to the floor, dash into hole 1 (421, 326), a straight dash to hole 2 (404, 357), round the ledge by (392, 320) and a timed leg onto hole 3 (382, 343). Ends at the edge of hole 3's ledge facing hole 1, where Orthworm is next. The fork instead rams twice and walks on foot to the passage (checkpoint 55)."
+  },
+  "checkpoint": {
+    "id": "05.13-orthworm-to-hole3",
+    "title": "Chase Orthworm round its holes to hole 3",
+    "events": [
+      {
+        "id": "down",
+        "kind": "walk",
+        "why": "from the rim down the slope to the pit's floor",
+        "time_limit_s": 120,
+        "args": {
+          "map": "east_province_three",
+          "by": "on_foot",
+          "start": [400, 301],
+          "route": [
+            {
+              "name": "slope",
+              "to": [412, 298],
+              "radius": 4
+            },
+            {
+              "name": "floor",
+              "to": [420, 302],
+              "radius": 6
+            }
+          ]
+        }
+      },
+      {
+        "id": "to_hole1",
+        "kind": "walk",
+        "why": "dash into Orthworm at hole 1",
+        "time_limit_s": 120,
+        "args": {
+          "map": "east_province_three",
+          "by": "dash",
+          "route": [
+            {
+              "name": "hole1",
+              "to": [421, 326],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "ram_hole2",
+        "kind": "walk",
+        "why": "straight dash from hole 1 into hole 2 (205 deg, 34 px)",
+        "time_limit_s": 60,
+        "args": {
+          "by": "dash",
+          "legs": [
+            [205, 2000]
+          ]
+        }
+      },
+      {
+        "id": "to_ledge",
+        "kind": "walk",
+        "why": "round the ledge to hole 3 in small turns",
+        "time_limit_s": 120,
+        "args": {
+          "map": "east_province_three",
+          "by": "dash",
+          "start": [404, 357],
+          "route": [
+            {
+              "name": "s0",
+              "to": [408, 346],
+              "radius": 4
+            },
+            {
+              "name": "s1",
+              "to": [411, 335],
+              "radius": 4
+            },
+            {
+              "name": "s2",
+              "to": [412, 328],
+              "radius": 4
+            },
+            {
+              "name": "s3",
+              "to": [407, 323],
+              "radius": 4
+            },
+            {
+              "name": "s4",
+              "to": [399, 321],
+              "radius": 4
+            },
+            {
+              "name": "s5",
+              "to": [392, 320],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "into_hole3",
+        "kind": "walk",
+        "why": "timed leg onto hole 3 (minimap reads fail there)",
+        "time_limit_s": 60,
+        "args": {
+          "by": "dash",
+          "legs": [
+            [203, 1250]
+          ]
+        }
+      },
+      {
+        "id": "face_hole1",
+        "kind": "walk",
+        "why": "walk a little toward hole 1 (67 deg), to the edge of hole 3's ledge, facing Orthworm",
+        "time_limit_s": 60,
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [67, 2600]
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+(** How an SV walk ends after its path ({!Sv_rules.Walk_args.until}): forward
+    until a dialog box, through a door, pushing for a talk, into a battle, or
+    with Orthworm in sight. The fork's walks end in a dialog box
+    (PokemonSV_WorldNavigation.cpp); the other ends are GamePilot's own. *)
+
+type game_steps = {
+  walk : Story_walk.game_steps;  (** The walk's reads, presses and failures. *)
+  race : Wire.command list -> stop:(Story_walk.screen -> bool) -> bool;
+      (** {!Effects.race} over the walk's screen. *)
+  battle_start : Battle_start.game_steps;  (** For ["end": "battle"]. *)
+  orthworm : Orthworm_sight.game_steps;
+      (** For ["end": "orthworm_in_sight"]. *)
+  retry_over_wild_battle :
+    (unit -> (unit, Engine_run.Failure.cause) result) ->
+    (unit, Engine_run.Failure.cause) result;
+      (** A push for a talk, tried again after a wild battle that cut it. *)
+  log : string -> unit;  (** One of the event's log lines. *)
+}
+(** What a walk's end reads and does in the game. *)
+
+val finish :
+  game_steps ->
+  Sv_rules.Walk_args.until option ->
+  (unit, Engine_run.Failure.cause) result
+(** The walk's end, [Ok ()] at once for [None]; a dialog box waited for 20 s at
+    most. Fails as the end's own check does ([walk_failed], [door_failed],
+    [battle_not_started], [walk_no_end]). *)
