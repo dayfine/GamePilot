@@ -136,6 +136,13 @@ let status_first policy state ~require_status =
     Option.map (use_status state) (live_status_setter policy state)
   else None
 
+(* A chipping role's turn: the status it waits for, else its move. *)
+let chip_turn policy state ~require_status ~slot ~move_slot =
+  match status_first policy state ~require_status with
+  | Some status -> status
+  | None ->
+      use_or_switch ~active_slot:state.active_slot ~target_slot:slot ~move_slot
+
 (* Setup only pays while the foe's HP is high: with it low, setup is not
    allowed, and neither is switching in for it. *)
 let setup_for policy state (su : setup_config) =
@@ -161,12 +168,9 @@ let heavy_chip_for policy state ratio (hc : heavy_chipper_config) =
     || role_lost state hc.slot hc.move_slot
   then None
   else
-    match status_first policy state ~require_status:hc.require_status with
-    | Some status -> Some status
-    | None ->
-        Some
-          (use_or_switch ~active_slot:state.active_slot ~target_slot:hc.slot
-             ~move_slot:hc.move_slot)
+    Some
+      (chip_turn policy state ~require_status:hc.require_status ~slot:hc.slot
+         ~move_slot:hc.move_slot)
 
 let heavy_chip_command policy state =
   match (state.foe_hp_ratio, policy.heavy_chipper) with
@@ -176,12 +180,9 @@ let heavy_chip_command policy state =
 let chip_for_swiper policy state (fs : false_swipe_config) =
   if role_lost state fs.slot fs.move_slot then None
   else
-    match status_first policy state ~require_status:fs.require_status with
-    | Some status -> Some status
-    | None ->
-        Some
-          (use_or_switch ~active_slot:state.active_slot ~target_slot:fs.slot
-             ~move_slot:fs.move_slot)
+    Some
+      (chip_turn policy state ~require_status:fs.require_status ~slot:fs.slot
+         ~move_slot:fs.move_slot)
 
 let chip_command policy state =
   match state.foe_hp_ratio with
