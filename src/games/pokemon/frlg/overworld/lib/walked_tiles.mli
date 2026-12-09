@@ -51,6 +51,6 @@ val walk_rest :
   Grid_walker.Leg_spec.t ->
   before:Boulder_press.image option ->
   (unit, Pokemon_engine.Failure.cause) result
-(** After [spec] was held from the screen [before] ([None]: not counted): when
-    a new shot shows it short, the rest held again ([hold]) after
-    {!retry_gap_ms}, up to {!max_retries} times, then ["walk_blocked"]. *)
+(** After [spec] was held from the screen [before] ([None]: not counted): when a
+    new shot shows it short, the rest held again ([hold]) after {!retry_gap_ms},
+    up to {!max_retries} times, then ["walk_blocked"]. *)

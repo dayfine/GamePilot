@@ -37,10 +37,8 @@ let fail code fmt =
 let map_name t (place : Connected_maps.place) =
   (Connected_maps.map t.world.maps place.map).name
 
-(* A hold on a leg with wild battles goes on watching after its release, so a
-   battle set off by its last steps is timed from the hold's start: the walk
-   learns how far it got. A battle whose flash comes as the hold ends is
-   otherwise taken for one at the leg's end, and the walk goes on short. *)
+(* A hold on a leg with wild battles watches on after its release: a battle
+   set off by its last steps is timed from the hold's start, not the leg's end. *)
 let mover ~running ~wild direction hold_ms =
   Route_legs.mover ~running direction hold_ms
   @
@@ -76,10 +74,8 @@ let walker t ~beaten leg ~running ~wild : Grid_walker.Leg_walker.t =
   { mover = mover ~running ~wild; interrupts; log = t.log; tracer = None }
 
 (* A warp's fade, preview and fade-in waited out ({!Warp_wait}). With no fade
-   the leg is held once more: a hold sent as the screen comes back from a
-   battle can only turn the player, short of the warp. Unlike the fork, which
-   taps into the warp one step at a time up to twice, the whole leg is held
-   again. *)
+   (a hold after a battle may only turn the player) the whole leg is held once
+   more, where the fork taps into the warp a step at a time up to twice. *)
 let wait_out_warp t ~hold_again fade
     (leg : Connected_maps.place Grid_planning.Leg.t) =
   let preview =
@@ -117,9 +113,8 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
   let fade = hold_spec spec in
   if leg.warps then
     wait_out_warp t ~hold_again:(fun () -> hold_spec spec) fade leg;
-  (* A trainer's text after a leg that ends in their sight is theirs to
-     speak: Trainer_crossing's watch waits for it, where the message interrupt
-     would press B through it. *)
+  (* A trainer's text after a leg ending in their sight is Trainer_crossing's
+     to wait for: the message interrupt would press B through it. *)
   (if not seen then
      let watch_ms =
        if wild then after_wild_leg_watch_ms else after_leg_watch_ms
