@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts in the tunnel before Allister's pitch, where 07.16 saves. North out onto the pitch, which starts Allister's scene and the gym battle against his Yamask, Mimikyu, Cursola and Gengar, which Gigantamaxes; the lead is expected to sweep. After the battle Allister hands over the Ghost Badge and control returns in the stadium's lobby.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "07.17-stow-on-side-allister",
+    "title": "Beat Gym Leader Allister for the Ghost Badge",
+    "events": [
+      {
+        "id": "beat_allister",
+        "kind": "game_action",
+        "action": "gym_leader_battle",
+        "time_limit_s": 900,
+        "why": "North along the tunnel out onto the pitch, which starts Allister's scene, then A through the scene, the gym battle, the badge and what follows in the lobby, until control returns there. The tunnel's light at its mouth reads as a screen event, and the scene takes the camera mid-walk, so the walk holds its time without an endpoint or the stall check. The battle and its scenes get fifteen minutes, past the default seven.",
+        "args": {
+          "timeout_ms": 900000
+        }
+      }
+    ]
+  }
+}

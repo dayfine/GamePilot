@@ -1,0 +1,60 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts by the pool in Galar Mine No. 2 after Bede's battle, where 06.02 saves. South-east between the rocks and the pool's west shore, which keeps clear of a Galarian Stunfisk hidden in the ground to the south, then east until Worker Francis spots the player. A on him starts his battle. Ends in control beside Francis after his battle.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "06.03-galar-mine-2-francis",
+    "title": "Galar Mine No. 2: Worker Francis",
+    "events": [
+      {
+        "id": "to_francis",
+        "kind": "walk_clearing_battles",
+        "why": "South-east past the pool's west shore, then east into Francis's sight, as a hand pass walked it. Straight south steps on the hidden Stunfisk; should a wild battle start anyway, the walk flees it. Francis's \"!\" takes the camera with no text box, so the walk holds its time without the stall check, and the talk that follows proves he was met.",
+        "args": {
+          "legs": [
+            [
+              135,
+              2000
+            ],
+            [
+              90,
+              1200
+            ]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "talk_to_francis",
+        "kind": "game_action",
+        "action": "talk_until_battle",
+        "why": "A on Francis, who stands north of the player once he has spotted them, until his battle starts. A missed Francis opens no text and fails the checkpoint here.",
+        "args": {
+          "face": [
+            0,
+            0,
+            30,
+            330
+          ]
+        }
+      },
+      {
+        "id": "francis_battle",
+        "kind": "mash_until_overworld",
+        "time_limit_s": 900,
+        "why": "Through Francis's battle until control returns beside him. B after A: the player still faces Francis, and A would talk to him again. It is also the end check.",
+        "args": {
+          "b_after_a": true,
+          "timeout_ms": 900000
+        }
+      }
+    ]
+  }
+}
