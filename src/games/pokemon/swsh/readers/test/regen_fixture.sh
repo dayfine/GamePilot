@@ -32,6 +32,11 @@
 #   run frames, <area>-<n> with the settled banner, not-* without it or with
 #   it sliding in or fading out), and fixtures/area_banner.shifted.probes.jsonl
 #   from the same frames colour-shifted.
+# - fixtures/cup_lane.probes.jsonl from images/cup_lane/*.jpg (640x360 run
+#   frames of the Stow-on-Side Gym mission's teacup, lane-* in the course's
+#   right lane or its top bend, not-* elsewhere in the course), and
+#   fixtures/cup_lane.shifted.probes.jsonl from the same frames
+#   colour-shifted.
 #
 #   sh games/pokemon/swsh/readers/test/regen_fixture.sh   (from src/)
 set -eu
@@ -118,3 +123,15 @@ images=$(cd "$work/area_banner_shifted" && for s in *; do for f in $banner_frame
 # shellcheck disable=SC2086
 (cd "$work/area_banner_shifted" && "$tool" --spec ../area_banner.json --viewport native $images) \
   > "$here/fixtures/area_banner.shifted.probes.jsonl"
+mkdir -p "$work/cup_lane"
+cp "$here"/images/cup_lane/*.jpg "$work/cup_lane"
+"_build/default/$here/write_probe_spec.exe" cup_lane > "$work/cup_lane.json"
+(cd "$work/cup_lane" && "$tool" --spec ../cup_lane.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/cup_lane.probes.jsonl"
+cup_frames=$(cd "$work/cup_lane" && ls *.jpg)
+# shellcheck disable=SC2086
+(cd "$work/cup_lane" && $shift_python "$repo/dev/reader_fixtures/shift_frame.py" ../cup_lane_shifted $cup_frames)
+images=$(cd "$work/cup_lane_shifted" && for s in *; do for f in $cup_frames; do echo "$s/$f"; done; done)
+# shellcheck disable=SC2086
+(cd "$work/cup_lane_shifted" && "$tool" --spec ../cup_lane.json --viewport native $images) \
+  > "$here/fixtures/cup_lane.shifted.probes.jsonl"
