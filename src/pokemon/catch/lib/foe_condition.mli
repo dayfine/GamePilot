@@ -23,9 +23,6 @@ type t = { hp : foe_hp; status : foe_status }
 val describe : t -> string
 (** E.g. ["foe HP low, statused"], for logs and tests. *)
 
-val in_red : Catch_state.t -> bool
-(** Whether the foe's HP bar shows red (a fifth of its HP or less). *)
-
 val hp_threshold : Catch_state.policy -> Catch_state.t -> float
 (** The foe HP ratio above which its HP is {!High}: [foe_hp_target] before the
     first ball, [foe_hp_rechip] after. *)
