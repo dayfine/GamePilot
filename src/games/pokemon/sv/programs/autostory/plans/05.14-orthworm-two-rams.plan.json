@@ -1,0 +1,42 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the user's two-hit hand drive with padbridge (console A, 2026-12-08), normalized; PokemonSV_AutoStory_Segment_24.cpp checkpoint 55 (\"run into its second position as well\")",
+    "notes": "Starts where 05.13-orthworm-to-hole3 ends, at the edge of hole 3's ledge facing Orthworm at hole 1. Rides off the ledge (353 deg, 1.2 s), then one dash that never stops: 100 deg into hole 1, where Orthworm dives, then steered to 210 deg into hole 2, arriving as it comes up again. It only takes a hit while it surfaces; a stop between the rams (a camera turn) lets it dive again. Two hits send Orthworm to hole 4 (blue '!')."
+  },
+  "checkpoint": {
+    "id": "05.14-orthworm-two-rams",
+    "title": "Ram Orthworm twice: hole 3 -> 1 -> 2",
+    "events": [
+      {
+        "id": "off_ledge",
+        "kind": "walk",
+        "why": "ride off hole 3's ledge (353 deg, 1.2 s), as the user did",
+        "time_limit_s": 60,
+        "args": {
+          "by": "ride",
+          "legs": [
+            [353, 1200]
+          ]
+        }
+      },
+      {
+        "id": "ram_1_then_2",
+        "kind": "walk",
+        "why": "one dash: into hole 1 (100 deg), then steered into hole 2 (202 deg) with no stop, so it reaches hole 2 as Orthworm surfaces",
+        "time_limit_s": 60,
+        "args": {
+          "by": "dash",
+          "legs": [
+            [100, 1000],
+            [202, 2200]
+          ]
+        }
+      }
+    ]
+  }
+}

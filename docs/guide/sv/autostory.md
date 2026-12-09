@@ -42,6 +42,8 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 02.21 to 02.24 ride from Area One Central south along the road, north by the lake and up the valley to the Open Sky Titan, and battle Bombirdier (its second phase a double battle). 02.25 to 02.28 go on to West Province (Area One) North, ride north to Cassiopeia's call at the Segin Squad's base, beat the grunt at its gate, and play the Star Barrage and the boss. 02.29 rides through the desert to Cascarrafa (West)'s Pokécenter and 02.30 rides up Cascarrafa's two lifts to the Gym, where Kofu runs off. They ride waypoints on `west_province_one` and two more stitched maps, `cascarrafa_south` and `cascarrafa`. 02.21 to 02.29 passed three times on Scarlet and once on Violet; 02.30 passed two of three on Scarlet so far. All are still in testing.
 
+05.08 to 05.15 go from Iono's win to Orthworm, the Quaking Earth Titan: 05.08 flies to Levincia (North) Pokécenter, 05.09 rides north out of Levincia, 05.10 heals there, and 05.11 and 05.12 ride waypoints on the stitched `east_province_three` map past the watchtower to the rim of Orthworm's pit. 05.13 chases Orthworm round its holes to hole 3, 05.14 rams it twice in one steered dash that never stops between holes, and 05.15 follows it up the slope and fights its first phase. 05.13 and 05.15 passed three of three on Scarlet, and 05.14 hit both rams four times of four; all are still in testing.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -163,11 +165,19 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 05.05-levincia-gym-arrival | Walk through Levincia into the gym |
 | 05.06-levincia-gym-test | Levincia Gym test: hide-and-seek with Clavell |
 | 05.07-iono | Beat Iono, the Levincia Gym Leader |
+| 05.08-fly-to-levincia-north | Fly to Levincia (North) Pokecenter |
+| 05.09-ride-north-of-levincia | Ride north out of Levincia |
+| 05.10-heal-at-levincia-north | Heal at Levincia (North) Pokecenter |
+| 05.11-ride-to-orthworm-road | Ride to the road below East Province (Area Three) Watchtower |
+| 05.12-ride-to-orthworm-pit | Ride to the rim of Orthworm's pit |
+| 05.13-orthworm-to-hole3 | Chase Orthworm round its holes to hole 3 |
+| 05.14-orthworm-two-rams | Ram Orthworm twice: hole 3 -> 1 -> 2 |
+| 05.15-orthworm-phase1 | Orthworm, Titan phase 1 |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: a7829f993d21 -->
+<!-- plans: 6c9bbb56de92 -->
 <!-- /generated -->
 
 ## When it stops
