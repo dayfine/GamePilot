@@ -189,6 +189,7 @@ type action = Sv_rules.Action.t =
   | Remember_moves of { member : int; moves : remember_move list }
   | Lead_with of { moves : move_type list }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
+  | Mash_until_prompt of { settle_ms : int; limit_ms : int }
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -1128,11 +1129,31 @@ let white_triangle_cases =
           "limit_ms must be positive.";
   ]
 
+let prompt_cases =
+  [
+    "the defaults: 2 s without the arrow, the fork's 60 s"
+    >:: decodes_to "mash_until_prompt" {|{}|}
+          (Mash_until_prompt { settle_ms = 2_000; limit_ms = 60_000 });
+    "a settle and limit of its own"
+    >:: decodes_to "mash_until_prompt"
+          {|{"settle_ms": 1500, "limit_ms": 30000}|}
+          (Mash_until_prompt { settle_ms = 1_500; limit_ms = 30_000 });
+    "a zero settle refused"
+    >:: refused "mash_until_prompt" {|{"settle_ms": 0}|}
+          "settle_ms must be positive.";
+    "a zero limit refused"
+    >:: refused "mash_until_prompt" {|{"limit_ms": 0}|}
+          "limit_ms must be positive.";
+    "a button refused: A is the only one pressed"
+    >:: refused "mash_until_prompt" {|{"button": "B"}|}
+          "button is not a known field.";
+  ]
+
 let () =
   run_test_tt_main
     ("SV plan format"
     >::: decode_cases @ battle_cases @ titan_cases @ barrage_cases
-         @ remember_cases @ white_triangle_cases
+         @ remember_cases @ white_triangle_cases @ prompt_cases
          @ [
              enter_door_case;
              "01.06's plan: save, walk, mash, verify overworld"
