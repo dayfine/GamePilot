@@ -48,6 +48,7 @@ let walker ?party ?(watch_trainers = false) ?(world_of = Fun.id) t :
     flee = t.config.flee;
     fight_trainer = fight_trainer t party;
     watch_trainers;
+    walked = t.walked;
     log = t.config.log;
   }
 

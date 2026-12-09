@@ -33,6 +33,10 @@ type t = {
       (** The members' moves as last read for a walk's trainer battles
           ({!Trainer_attackers.read}), kept until an event that may change them
           ({!forget_party_moves}). *)
+  walked : Frlg_overworld.Walked_trail.t;
+      (** The tiles walked since the walks last knew where the player stood
+          ({!Frlg_overworld.Route_walk.t}'s [walked]), kept from one walk event
+          to the next. *)
 }
 (** One checkpoint run's state. *)
 

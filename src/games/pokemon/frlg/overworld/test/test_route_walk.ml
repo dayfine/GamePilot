@@ -25,6 +25,7 @@ let walker ?(flee_result = Ok ()) screen log : Route_walk.t =
         flee_result);
     fight_trainer = (fun () -> Ok ());
     watch_trainers = false;
+    walked = Frlg_overworld.Walked_trail.create ();
     log = (fun line -> log := line :: !log);
   }
 
