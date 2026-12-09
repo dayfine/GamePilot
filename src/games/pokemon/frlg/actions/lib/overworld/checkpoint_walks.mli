@@ -10,10 +10,10 @@ val walk_to :
   Checkpoint_state.t ->
   Pokemon_engine.Pose.grid ->
   (unit, Pokemon_engine.Failure.cause) result
-(** Walks from the reckoned pose to the target: [position_unknown] with none,
-    [no_route] (repeats) when none is planned. Trainers fought with
-    {!Trainer_battles.damage_script} with [watch_trainers]; holes kept off by
-    [avoid_holes] (default); wild legs counted on screen with [count_tiles]. *)
+(** Walks to the target: fails as [position_unknown], [no_route] (repeats), or
+    [no_damaging_move] when no member can damage a trainer fought by
+    {!Trainer_battles.damage_script} ([watch_trainers]). Keeps off holes
+    ([avoid_holes], default); counts wild legs on screen ([count_tiles]). *)
 
 val walk_outdoors :
   Checkpoint_state.t -> (unit, Pokemon_engine.Failure.cause) result
