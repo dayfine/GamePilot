@@ -64,6 +64,14 @@ type t = {
           (no PP left, read when the move was chosen): the policy never picks
           one again, and falls back as it does when that role's Pokémon has
           fainted or its counted PP ran out. *)
+  hp_seen : (int * float) list;
+      (** [(party slot, HP ratio)] each member had when last seen on the field
+          at an action menu, as {!Catch_runner} keeps it; a slot not listed is
+          unseen. *)
+  largest_hit : (int * float) list;
+      (** [(party slot, HP ratio)] the most each member lost in one turn so far
+          (a faint counts the HP it had), as {!Catch_runner} keeps it; read by
+          {!Member_hits}. A slot not listed took no hit yet. *)
 }
 (** Observed battle state at an action menu. *)
 
@@ -77,8 +85,15 @@ val observed :
   t
 (** The state a game's steps read at an action menu: no fainted slots, and the
     counts {!Pokemon_catch.Catch_runner} keeps itself (setup, wall heals, status
-    uses and misses, moves out of PP) at zero for the runner to fill in, and no
-    medicines. *)
+    uses and misses, moves out of PP, HP seen and hits taken) at zero for the
+    runner to fill in, and no medicines. *)
+
+val is_fainted : t -> int -> bool
+(** Whether the party slot is listed in [fainted]. *)
+
+val move_out : t -> int -> int -> bool
+(** [move_out state slot move_slot]: whether the move is listed in [moves_out].
+*)
 
 type setup_config = {
   slot : int;  (** 1-based party slot that uses the setup move. *)
@@ -199,6 +214,11 @@ type policy = {
           members can fight than this reserve: a faint brings the next in for no
           turn, a heal costs a ball. [Some 0] never heals then; [None] always
           heals. *)
+  lasting_status_move : int option;
+      (** Optional move slot of [status_setter]'s lasting status move (e.g. Stun
+          Spore: paralysis does not wear off), used instead of its own move once
+          the status user could move only {!Member_hits.few_moves} times more.
+      *)
 }
 (** Complete catching strategy for a target encounter. *)
 

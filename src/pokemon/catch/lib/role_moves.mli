@@ -7,8 +7,11 @@ val status_setter :
   Catch_state.role_config option -> Catch_state.t -> int -> bool
 (** The given status user's status move. *)
 
+val lasting_status : Catch_state.policy -> Catch_state.t -> int -> bool
+(** The main status user's [lasting_status_move]. *)
+
 val status : Catch_state.policy -> Catch_state.t -> int -> bool
-(** Either status user's status move. *)
+(** Either status user's status move, or the lasting one. *)
 
 val wall_heal : Catch_state.policy -> Catch_state.t -> int -> bool
 (** The wall's heal move. *)

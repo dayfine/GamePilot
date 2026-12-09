@@ -91,6 +91,7 @@ let kyogre_policy : Catch_state.policy =
     heal_item = true;
     medicines = [];
     heal_reserve = None;
+    lasting_status_move = None;
   }
 
 let groudon_policy : Catch_state.policy =
@@ -114,6 +115,7 @@ let groudon_policy : Catch_state.policy =
     heal_item = true;
     medicines = [];
     heal_reserve = None;
+    lasting_status_move = None;
   }
 
 let dex_policy : Catch_state.policy =
@@ -136,6 +138,7 @@ let dex_policy : Catch_state.policy =
     heal_item = true;
     medicines = [];
     heal_reserve = None;
+    lasting_status_move = None;
   }
 
 let menu ?(fainted = []) ~active_slot ~active_hp ~foe_hp ~foe_status () =
@@ -156,6 +159,8 @@ let menu ?(fainted = []) ~active_slot ~active_hp ~foe_hp ~foe_status () =
       fallback_status_misses = 0;
       medicines_left = [];
       moves_out = [];
+      hp_seen = [];
+      largest_hit = [];
     }
 
 let full_menu ~active_slot ~active_hp ~foe_hp ~foe_status =
@@ -468,6 +473,7 @@ let test_lead_tank_chip_then_false_swipe_and_balls _ =
       heal_item = true;
       medicines = [];
       heal_reserve = None;
+      lasting_status_move = None;
     }
   in
   let events =
@@ -538,6 +544,7 @@ let test_regression_fainted_swiper_and_status_pp _ =
       heal_item = true;
       medicines = [];
       heal_reserve = None;
+      lasting_status_move = None;
     }
   in
   let events_rest_after_faint =
@@ -570,6 +577,8 @@ let test_regression_fainted_swiper_and_status_pp _ =
       fallback_status_misses = 0;
       medicines_left = [];
       moves_out = [];
+      hp_seen = [];
+      largest_hit = [];
     }
   in
   assert_that
@@ -645,6 +654,8 @@ let test_paralysis_counts_as_status _ =
       fallback_status_misses = 0;
       medicines_left = [];
       moves_out = [];
+      hp_seen = [];
+      largest_hit = [];
     }
   in
   assert_that
@@ -783,6 +794,7 @@ let reserve_policy reserve =
     send_in_order = [ 3; 2; 5; 1; 4; 6 ];
     medicines = [ "Full Restore" ];
     heal_reserve = reserve;
+    lasting_status_move = None;
   }
 
 let hurt_state ~active_slot ~foe_hp ~fainted ~medicines : Catch_state.t =
@@ -802,6 +814,8 @@ let hurt_state ~active_slot ~foe_hp ~fainted ~medicines : Catch_state.t =
     fallback_status_misses = 0;
     medicines_left = (if medicines then [ ("Full Restore", 1) ] else []);
     moves_out = [];
+    hp_seen = [];
+    largest_hit = [];
   }
 
 let test_heal_reserve _ =

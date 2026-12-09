@@ -2,8 +2,9 @@
     battle events, leaves action-menu choices to {!Catch_policy.decide} and
     forced switch-ins to {!Catch_policy.next_send_in}, and pauses rather than
     risk a flee or stray input on an unexpected prompt or a spent limit. It
-    counts the status-move turns that left the foe without a status, and keeps a
-    move the game refused ({!Move_refused}) as out of PP for the battle. *)
+    counts the status-move turns that left the foe without a status, keeps a
+    move the game refused ({!Move_refused}) as out of PP for the battle, and
+    keeps each member's HP seen and largest hit ({!Member_hits}). *)
 
 (** Next observable event in an ongoing wild catch battle. *)
 type event =
