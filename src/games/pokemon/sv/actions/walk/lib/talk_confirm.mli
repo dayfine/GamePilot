@@ -3,7 +3,7 @@
     frame or two, but not while the player moves through it; a dialog stays, and
     the stick does nothing in it.
 
-    Where it differs: the fork's DialogBoxDetector
+    Where it differs: the fork's dialog detector
     (Inference/Dialogs/PokemonSV_DialogDetector.cpp) reads two black strips and
     two textured borders in one frame; {!Sv_readers.Dialog_box} reads one strip,
     so this confirms it over time instead. *)
