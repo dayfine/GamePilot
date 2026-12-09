@@ -4,7 +4,10 @@
    row 2, and the potions spent with row 2 lit. Violet's overworld Bag in
    English, 640 wide, all four items. 1080p captures of both games' overworld
    Bag (2026-12-05): Medicine, and Other Items, where no item reads (its PP Up
-   is the nearest to a Potion). Each frame again with its colours shifted as
+   is the nearest to a Potion). Violet's Medicine pocket with an Antidote on
+   row 3 (2026-12-09): its battle Bag, 640 wide, with row 0 or 1 lit (the
+   latter's icon mid-sway, read as none) and under the Which Pokemon box, and its overworld Bag, 1080p, with row 0 or the
+   Antidote lit and after a Center. Each frame again with its colours shifted as
    another capture card might show it (<shift>/<frame>) reads the same; the
    headroom is printed. *)
 
@@ -31,6 +34,9 @@ let scarlet_full =
 
 let scarlet_no_potions = [ Some I.Revive; Some Full_heal; Some Ether ]
 
+let violet_medicine =
+  [ Some I.Potion; Some Super_potion; Some Revive; Some Antidote; Some Ether ]
+
 (* Rows 0 to 5 of each frame; the rows past its items hold none. *)
 let rows items =
   items @ List.init (Battle_bag.rows - List.length items) (fun _ -> None)
@@ -45,6 +51,14 @@ let expected : (string * I.item option list) list =
       rows [ Some I.Potion; Some Super_potion; Some Revive ] );
     ( "violet-overworld-medicine",
       rows [ Some I.Potion; Some Super_potion; Some Revive; Some Ether ] );
+    ("violet-battle-antidote-row0", rows violet_medicine);
+    (* Its lit Super Potion is caught mid-sway: none. *)
+    ( "violet-battle-antidote-row1",
+      rows [ Some I.Potion; None; Some Revive; Some Antidote; Some Ether ] );
+    ("violet-battle-antidote-which-pokemon", rows violet_medicine);
+    ("violet-medicine-row0-1080", rows violet_medicine);
+    ("violet-medicine-antidote-row3-1080", rows violet_medicine);
+    ("violet-medicine-center-1080", rows violet_medicine);
     ("scarlet-items-pocket-1080", rows []);
     ("violet-items-pocket-1080", rows []);
   ]

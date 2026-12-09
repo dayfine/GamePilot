@@ -162,7 +162,9 @@
 # images/battle-bag-icons (console A's Scarlet battle Bag in Traditional
 # Chinese, 640-wide run frames of 2026-12-09; Violet's overworld Bag in
 # English, a 640-wide frame of 2026-12-09; both games' overworld Bag, 1080p
-# captures of 2026-12-05, Medicine and Other Items; PNG, each redacted by
+# captures of 2026-12-05, Medicine and Other Items; Violet's Medicine pocket
+# with an Antidote, 640-wide battle frames and 1080p overworld captures of
+# 2026-12-09; PNG, each redacted by
 # redact_frame.py with KEEP 'sv\.battle_bag') probed with Battle_bag's boxes
 # and Battle_bag_icons' cells (write_probe_spec.exe battle-bag-icons), shifted
 # as the radar's.

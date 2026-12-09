@@ -8,8 +8,10 @@ lit or not.
   python3 dev/lint/fmt_json.py OUT.json
 
 The asset was written from console A's frames of Violet's overworld Bag
-(potion, super_potion, revive and ether, rows 0 to 3, a 1080p capture) and of
-Scarlet's battle Bag (full_heal, row 2, a 640-wide run frame).
+(potion, super_potion, revive and ether, rows 0 to 3, a 1080p capture), of
+Scarlet's battle Bag (full_heal, row 2, a 640-wide run frame) and of Violet's
+overworld Medicine pocket (antidote, row 3, a 1080p capture of 2026-12-09,
+cursor on row 0), the last appended to the asset.
 
 A frame narrower than 1920 is scaled up first. The icon is told from the row's
 background (sampled left of the icon, x 274 to 278) by a colour difference of
