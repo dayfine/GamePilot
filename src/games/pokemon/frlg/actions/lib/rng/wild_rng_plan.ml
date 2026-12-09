@@ -130,9 +130,11 @@ let catch_mode ~where ~options (c : Capture_plan.t) args =
   match pick (Run_options.find options "catch_mode") planned with
   | None | Some "throw_only" -> Ok Throw_only
   | Some "phase1" ->
-      wrap (B.phase1_policy ~ball_name ~max_balls B.default_phase1_slots)
+      let* slots = Catch_slots.phase1 ~where args in
+      wrap (B.phase1_policy ~ball_name ~max_balls slots)
   | Some "phase2" ->
-      wrap (B.phase2_policy ~ball_name ~max_balls B.default_phase2_slots)
+      let* slots = Catch_slots.phase2 ~where args in
+      wrap (B.phase2_policy ~ball_name ~max_balls slots)
   | Some "spore_ball" -> wrap (B.spore_ball_policy ~ball_name ~max_balls ())
   | Some other ->
       J.error

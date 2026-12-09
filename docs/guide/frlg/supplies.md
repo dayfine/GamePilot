@@ -2,12 +2,16 @@
 
 Stocks the items other programs use up, so they can check a count instead of shopping themselves.
 
-By default it buys 100 Retro Mail and 5 Super Repels (¥7,500), and either count can be changed on
-demand with `--options` (pass `0` to skip that purchase):
+It buys what the Mail Glitch programs spend (¥7,500 by default) and battle medicine for
+legendary catches (¥152,000 by default). Each count can be changed on demand with `--options`
+(pass `0` to skip that purchase):
 
 - Retro Mail (default 100, ¥50 each) from the Celadon Dept. Store 4F: the Mail Glitch's item
   duplication spends one per copy.
 - Super Repels (default 5, ¥500 each) from the Lavender Mart.
+- Full Restores (¥3,000), Max Potions (¥2,500), Revives (¥1,500) and Full Heals (¥600), default 20
+  each, from the Mart counter in the Indigo Plateau Pokémon Center, the only Kanto Mart that sells
+  all four.
 
 <!-- generated:backends -->
 Runs on: mGBA, the Switch (in its GBA app).
@@ -15,13 +19,14 @@ Runs on: mGBA, the Switch (in its GBA app).
 
 ## Before you start
 
-Save anywhere outdoors in Kanto, where Fly works. The run ends outside the Celadon Dept. Store's
-west door, where Team Training can start.
+Save anywhere outdoors in Kanto, where Fly works. su-01 ends outside the Celadon Dept. Store's
+west door, where Team Training can start; su-02 starts anywhere outdoors too (run it alone with
+`--from su-02 --to su-02`) and ends outside the Indigo Plateau Pokémon Center.
 
 <!-- generated:needs -->
 - a member knows fly (fly)
 - the thunder badge (fly)
-- money at least ¥7500 (all the purchases)
+- money at least ¥159500 (all the purchases)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -34,6 +39,10 @@ Give each as `--options KEY=VALUE`:
 |---|---|---|---|
 | `retro-mail` | 0 to 999 | default `100` | how many Retro Mail to buy at Celadon Dept. Store 4F (0 to skip) |
 | `super-repel` | 0 to 99 | default `5` | how many Super Repels to buy at Lavender Mart (0 to skip) |
+| `full-restore` | 0 to 999 | default `20` | how many Full Restores to buy at Indigo Plateau's Mart (0 to skip) |
+| `max-potion` | 0 to 999 | default `20` | how many Max Potions to buy at Indigo Plateau's Mart (0 to skip) |
+| `revive` | 0 to 999 | default `20` | how many Revives to buy at Indigo Plateau's Mart (0 to skip) |
+| `full-heal` | 0 to 999 | default `20` | how many Full Heals to buy at Indigo Plateau's Mart (0 to skip) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
 <!-- /generated -->
 
@@ -45,11 +54,11 @@ stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its 
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.supplies --from su-01 --to su-01 --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.supplies --from su-01 --to su-02 --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.supplies --from su-01 --to su-01 --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.supplies --from su-01 --to su-01
+sh run/run_checkpoints_on_switch.sh frlg.supplies --from su-01 --to su-02 --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.supplies --from su-01 --to su-02
 ```
 <!-- /generated -->
 
@@ -59,8 +68,9 @@ sh run/run_checkpoints_on_switch.sh frlg.supplies --from su-01 --to su-01
 | Checkpoint | What its plan does |
 |---|---|
 | su-01 | Stock 100 Retro Mail (Celadon 4F) and 5 Super Repels (Lavender) |
+| su-02 | Stock 20 each of Full Restore, Max Potion, Revive and Full Heal (Indigo Plateau) |
 
-<!-- plans: a830b940f875 -->
+<!-- plans: c3f6e23feea0 -->
 <!-- /generated -->
 
 ## When it stops
@@ -69,16 +79,25 @@ sh run/run_checkpoints_on_switch.sh frlg.supplies --from su-01 --to su-01
 | Resume from | The pre-flight checks |
 |---|---|
 | su-01 | a member knows fly (fly); the thunder badge (fly); money at least ¥7500 (mart, mart); at the start, anywhere outdoors where Fly works |
+| su-02 | a member knows fly (fly); the thunder badge (fly); money at least ¥152000 (mart); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## Known limits
 
-- The money comes from your own pocket, and pre-flight checks the default list's ¥7,500.
+- The money comes from your own pocket. Pre-flight checks each checkpoint's cost with the counts
+  given (¥7,500 and ¥152,000 at the defaults; the list above sums both).
+- su-02 flies to Indigo Plateau, so the save must have visited it (Fly lists it only then).
 
 ## How it works
 
-One checkpoint, su-01, its plan in `src/games/pokemon/frlg/programs/supplies/plans/`: Fly to Lavender, 5
-Super Repels at the Mart, Fly to Celadon, 100 Retro Mail at the Dept. Store 4F, and out of its west
-door. Other programs then only check their stock in the pre-flight and never shop on the way.
+Two checkpoints, their plans in `src/games/pokemon/frlg/programs/supplies/plans/`. su-01: Fly to
+Lavender, 5 Super Repels at the Mart, Fly to Celadon, 100 Retro Mail at the Dept. Store 4F, and out
+of its west door. su-02: Fly to Indigo Plateau, into the Pokémon Center to the clerk at the left
+counter, 20 each of the four medicines, and back outdoors.
+
+Each option is keyed by its item's slug, which is how the `mart` action (and the pre-flight's money
+check) matches it to a line of the plan (`Mart_plan.apply_options`); counts over 99 are split into
+lines the quantity box takes. Other programs then only check their stock in
+the pre-flight and never shop on the way.
 
 **Next.** Duplicate Nuggets and sell them (it needs a sell action), so the stock pays for itself.

@@ -246,9 +246,16 @@ let reflect_type_options =
     ("wall_heal_move", "1");
   ]
 
-(* The same foe with no fallback status user: the catcher pauses after two
-   Thunder Waves instead of using a third. *)
-let immune_turns = [ (Move (1, 2), []); (Move (1, 2), []) ]
+(* The same foe with no fallback status user: after two Thunder Waves the
+   catcher goes on without a status, False Swipes and throws. *)
+let immune_turns =
+  [
+    (Move (1, 2), []);
+    (Move (1, 2), []);
+    (Change 2, []);
+    (Move (2, 2), [ Foe_hp 1 ]);
+    (luxury, [ Caught ]);
+  ]
 
 (* Console A, 2026-11-29 (battle-catch-testing-9): the catcher was started
    again after Venusaur (2) had come in for Electrode (1) and Swampert (6)
@@ -494,15 +501,10 @@ let () =
         not (List.mem key [ "fallback_status_slot"; "fallback_status_move" ]))
       reflect_type_options
   in
-  let state = open_battle ~row:0 immune_turns in
-  let caught, result = run state (options ~target:"latias" immune_options) in
-  if
-    caught
-    || result
-       <> "bdsp.battle_catch: paused on latias (status move has no effect on \
-           the foe after 2 tries in a row; turns=2 balls=0)"
-  then failwith result;
-  if state.turns <> [] then failwith "paused before both Thunder Waves";
+  check_catch ~target:"latias" ~row:0 ~turns:immune_turns
+    ~expected:
+      "bdsp.battle_catch: CAUGHT latias (turns=5 balls=1 switches=1 heals=0)"
+    immune_options;
   (* ball=master: no Master Ball template, so the throw pauses before X. *)
   let state =
     open_battle ~rows:[ 2; 1; 3; 4; 5; 6 ] ~foe_hp:1 ~paralyzed:true ~row:0 []

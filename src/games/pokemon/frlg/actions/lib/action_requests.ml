@@ -150,7 +150,10 @@ let no_args request ~where:_ _ = Ok request
 
 let readers ~options stocks =
   [
-    ("mart", into (fun p -> Mart p) (Mart_plan.of_args stocks));
+    ( "mart",
+      into
+        (fun p -> Mart (Mart_plan.apply_options options p))
+        (Mart_plan.of_args stocks) );
     ("use_item", use_item ~options);
     ("give_bag_item", give_bag_item ~options);
     ("party_swap", party_swap ~options);

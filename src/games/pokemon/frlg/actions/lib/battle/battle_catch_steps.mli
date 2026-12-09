@@ -30,15 +30,17 @@ type config = {
 type phase1_slots = {
   sleeper_slot : int;
       (** 1-based party slot of the Spore user (default 1: Parasect). *)
-  spore_move : int;  (** 1-based move slot of Spore. *)
+  spore_move : int;
+      (** 1-based move slot of Spore, or of another status move (the plan's
+          [status_move], e.g. Stun Spore). *)
   swiper_slot : int;
       (** 1-based party slot of the False Swipe user (default 2:
           Farfetch'd/Scyther). *)
   false_swipe_move : int;  (** 1-based move slot of False Swipe. *)
-  use_sleeper_as_wall : bool;
-      (** Retreat from the False Swiper to [sleeper_slot] to take hits while
-          throwing balls. Off by default: the retreat is a turn a sleeping foe
-          may wake on. Not in the fork. *)
+  wall_slot : int option;
+      (** 1-based party slot of the tank the False Swiper retreats to before
+          balls ({!Catch_slots}' [wall_slot]); [None] (default): no retreat, a
+          turn a sleeping foe may wake on. Not in the fork. *)
   send_in_order : int list;
       (** Ordered 1-based party slots to send in on a forced switch after a
           faint. *)
@@ -48,7 +50,9 @@ type phase1_slots = {
 type phase2_slots = {
   catcher_slot : int;
       (** 1-based party slot of the single-slot Parasect (default 1). *)
-  spore_move : int;  (** 1-based move slot of Spore. *)
+  spore_move : int;
+      (** 1-based move slot of Spore, or of another status move (the plan's
+          [status_move], e.g. Stun Spore). *)
   false_swipe_move : int;  (** 1-based move slot of False Swipe. *)
   send_in_order : int list;
       (** Ordered 1-based party slots to send in on a forced switch after a
@@ -64,8 +68,7 @@ val default_config : config
 
 val default_phase1_slots : phase1_slots
 (** Default Phase 1 layout: Slot 1 Spore (move 1) Parasect, Slot 2 False Swipe
-    (move 1) Farfetch'd/Scyther, no sleeper wall, send-in order
-    [[1; 2; 3; 4; 5]]. *)
+    (move 1) Farfetch'd/Scyther, no wall, send-in order [[1; 2; 3; 4; 5]]. *)
 
 val default_phase2_slots : phase2_slots
 (** Default Phase 2 layout: Slot 1 Parasect with Spore (move 1) and False Swipe

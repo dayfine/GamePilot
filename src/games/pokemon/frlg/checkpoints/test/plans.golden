@@ -1487,6 +1487,16 @@ retries 0
 postconditions:
 none
 no repeat
+== supplies/plans/su-02.plan.json
+frlg su-02 from anywhere outdoors: 2 game_action, 2 route
+fly_indigo: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south
+to_clerk: [run] route to IndigoPlateau_PokemonCenter_1F (2, 7) west
+buy_medicine: [mart] game_action {"map":"IndigoPlateau_PokemonCenter_1F","items":[{"item":"full-restore","quantity":20},{"item":"max-potion","quantity":20},{"item":"revive","quantity":20},{"item":"full-heal","quantity":20}]}
+out_of_center: [run] route to IndigoPlateau_Exterior (11, 7) south
+retries 0
+postconditions:
+none
+no repeat
 == team_training/plans/tt-01.plan.json
 frlg tt-01 from anywhere outdoors: 9 game_action, 3 route, 1 scene
 fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
