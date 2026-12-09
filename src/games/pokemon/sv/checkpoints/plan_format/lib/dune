@@ -8,4 +8,5 @@
   gamepilot.switch
   gamepilot.sv_rules
   gamepilot.heal_decode
-  gamepilot.sv_fly_places))
+  gamepilot.sv_fly_places
+  gamepilot.sv_mart_stock))

@@ -1,0 +1,9 @@
+(test
+ (name test_mart_stock)
+ (deps ../pokecenter_stock.json)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_mart_stock))

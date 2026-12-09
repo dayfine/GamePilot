@@ -4,6 +4,7 @@ module Fly_route = Fly_route
 module Barrage_step = Barrage_step
 module Move_type = Move_type
 module Remember_move = Remember_move
+module Mart_order = Mart_order
 
 module Action = struct
   type button =
@@ -131,6 +132,7 @@ module Action = struct
     | Lead_with of { moves : Move_type.t list }
     | Mash_until_white_triangle of { button : button; limit_ms : int }
     | Mash_until_prompt of { settle_ms : int; limit_ms : int }
+    | Mart of Mart_order.t
 
   let list_text label words =
     match words with
@@ -191,6 +193,7 @@ module Action = struct
     | Mash_until_white_triangle { button; limit_ms } ->
         Printf.sprintf "mash_until_white_triangle %s (limit %dms)"
           (button_name button) limit_ms
+    | Mart order -> Mart_order.to_string order
 end
 
 module Postconditions = struct

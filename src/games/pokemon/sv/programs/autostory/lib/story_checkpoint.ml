@@ -21,7 +21,7 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
       | Open_menu | Ensure_overworld | Dismount | Trainer_battle _
       | Titan_battle _ | Olive_roll | Star_barrage _ | Fly _
       | Fly_to_overlapping_flypoint | Remember_moves _ | Lead_with _
-      | Mash_until_white_triangle _ | Mash_until_prompt _ ) ->
+      | Mash_until_white_triangle _ | Mash_until_prompt _ | Mart _ ) ->
       true
   | Talk -> true
   | Save | Answer _ | Scene | Named_action _ | Game Opening_movie -> false
@@ -157,6 +157,11 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
   | Lead_with { moves } -> lead_with ~backend ~log ~moves
   | Mash_until_white_triangle { button; limit_ms } ->
       mash_until_white_triangle ~backend ~button ~limit_ms
+  | Mart order ->
+      unsupported
+        ("SV " ^ name ^ ": "
+        ^ Sv_rules.Mart_order.to_string order
+        ^ ": buying (PokemonSV_MassPurchase.cpp) is not ported yet")
   | Opening_movie | Walk _ | Press_button _ | Mash_button _
   | Mash_until_overworld _ | Mash_until_prompt _ | Open_menu | Ensure_overworld
   | Dismount ->
