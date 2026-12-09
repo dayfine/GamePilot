@@ -9,7 +9,7 @@ val script : moves:int list -> unit Pokemon_battle.Battle_script.t
     {!Battle_level_up_steps.policy}: evolutions run, no move is learned. *)
 
 val run :
-  ?heal:Sv_rules.Heal_rule.t list ->
+  ?heal:Heal_policy.Heal_rule.t list ->
   ?terastallize:bool ->
   ?confirm_intro:bool ->
   ?end_on_dialog:bool ->
@@ -20,6 +20,6 @@ val run :
   unit ->
   (unit, string) result
 (** Plays the trainer battle to completion with {!script} over [moves], healing
-    the lead by the [heal] rules ({!Battle_heal}), Terastallizing, confirming
-    the intro, ending at the talk after it ([end_on_dialog]) or playing a double
-    as asked; each option's how is at its definition. *)
+    the lead by the [heal] rules ({!Heal_policy.Heal_tally}), Terastallizing,
+    confirming the intro, ending at the talk after it ([end_on_dialog]) or
+    playing a double as asked; each option's how is at its definition. *)

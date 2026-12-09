@@ -28,6 +28,7 @@
   matchers
   gamepilot.effects
   gamepilot.wire
+  gamepilot.heal_policy
   gamepilot.pokemon_battle
   gamepilot.sv_readers
   gamepilot.sv_actions))

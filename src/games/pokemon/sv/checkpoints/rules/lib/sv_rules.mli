@@ -18,9 +18,6 @@ module Move_type = Move_type
 module Remember_move = Remember_move
 (** {!Remember_move}: one move a party member remembers. *)
 
-module Heal_rule = Heal_rule
-(** {!Heal_rule}: one reactive healing rule of a trainer battle. *)
-
 (** Where the player stands: a zone ({!Engine_rules.Zone_pose}). *)
 module Pose :
   Engine_rules.POSE
@@ -109,7 +106,7 @@ module Action : sig
             after a ride no walk started (such as the ride tutorial), so the
             checkpoint ends on foot. *)
     | Trainer_battle of {
-        heal : Heal_rule.t list;
+        heal : Heal_policy.Heal_rule.t list;
         terastallize : bool;
         confirm_intro : bool;
         end_on_dialog : bool;

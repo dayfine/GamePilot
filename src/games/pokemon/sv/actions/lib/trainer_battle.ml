@@ -14,12 +14,12 @@ let make_script ?heal ~moves () : unit BS.t =
 let script ~moves = make_script ~moves ()
 
 (* The shared script heals at most [total_uses] times with one item; which
-   rule heals, and its row, is {!Battle_heal}'s, through the game steps below. *)
+   rule heals, and its row, is {!Heal_policy.Heal_tally}'s, through the game steps below. *)
 let heal_item : unit Pokemon_battle.Battle.item =
   { pocket = (); row = 0; on_slot = Some 0 }
 
 let script_for ~heals ~moves =
-  match Battle_heal.total_uses heals with
+  match Heal_policy.Heal_tally.total_uses heals with
   | 0 -> script ~moves
   | max_uses -> make_script ~heal:{ BS.item = heal_item; max_uses } ~moves ()
 
@@ -29,7 +29,7 @@ let rule_due heals =
   let hp_fraction =
     Option.bind (Battle_press.read_frame ()) Sv_readers.Battle_hp.fraction
   in
-  Battle_heal.pick ?hp_fraction heals
+  Heal_policy.Heal_tally.pick ?hp_fraction heals
     ~poisoned:(reads Sv_readers.Battle_status.poisoned)
     ~hp_low:(reads Sv_readers.Battle_hp.is_low)
 
@@ -40,17 +40,18 @@ let rule_due heals =
    rules left. The heal it counts comes out of the dropped rule's uses, at
    least one of them unspent, so the others keep theirs. *)
 let use_rule ~log ~state ~use_item (item : unit Pokemon_battle.Battle.item) i =
-  let row = Battle_heal.row !state i in
+  let row = Heal_policy.Heal_tally.row !state i in
   log
     (Printf.sprintf "SV battle: heal rule %s, Medicine row %d"
-       (Battle_heal.describe !state i)
+       (Heal_policy.Heal_tally.describe !state i)
        row);
-  if use_item { item with row } then state := Battle_heal.used !state i
+  if use_item { item with row } then
+    state := Heal_policy.Heal_tally.used !state i
   else (
     log
       (Printf.sprintf "SV battle: heal rule %s dropped; the other rules stay"
-         (Battle_heal.describe !state i));
-    state := Battle_heal.drop !state i);
+         (Heal_policy.Heal_tally.describe !state i));
+    state := Heal_policy.Heal_tally.drop !state i);
   true
 
 (* The battle's game steps with SV's healing rules: at an action menu the
@@ -85,18 +86,18 @@ let finish ~log = function
    rules that read them: a battle without a heal rule subscribes what it did
    before, so its replays hold. *)
 let probes ~heal ~confirm_intro ~end_on_dialog ~double ~picture =
-  let with_hp = Battle_heal.reads_hp heal in
+  let with_hp = Heal_policy.Heal_tally.reads_hp heal in
   Battle_steps.probes ~with_hp ~confirm_intro ~end_on_dialog ~double ~picture ()
   @ (if heal = [] then [] else Sv_readers.Battle_bag.probes ~picture)
-  @ (if Battle_heal.reads_status heal then
+  @ (if Heal_policy.Heal_tally.reads_status heal then
        Sv_readers.Battle_status.probes ~picture
      else [])
   @
-  if Battle_heal.reads_hp_fraction heal then
+  if Heal_policy.Heal_tally.reads_hp_fraction heal then
     Sv_readers.Battle_hp.bar_probes ~picture
   else []
 
-(* Heals by [heal]'s rules ({!Battle_heal}); confirms an intro line only while
+(* Heals by [heal]'s rules ({!Heal_policy.Heal_tally}); confirms an intro line only while
    no battle screen shows ({!Battle_intro}); with [end_on_dialog] ends at the
    talk after the battle, as the fork's [BattleStopCondition::STOP_DIALOG],
    where no overworld follows (Levincia's Hide-and-Seek hides the minimap);
@@ -104,7 +105,7 @@ let probes ~heal ~confirm_intro ~end_on_dialog ~double ~picture =
 let run ?(heal = []) ?(terastallize = false) ?(confirm_intro = false)
     ?(end_on_dialog = false) ?(double = false)
     ?(moves = Sv_rules.Action.default_move_slots) ~picture ~log () =
-  let heals = Battle_heal.make heal in
+  let heals = Heal_policy.Heal_tally.make heal in
   let script = script_for ~heals ~moves in
   let steps () =
     with_heal_rules ~log ~heals
