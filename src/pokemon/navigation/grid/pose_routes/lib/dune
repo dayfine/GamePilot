@@ -1,0 +1,8 @@
+(library
+ (name grid_pose_routes)
+ (public_name gamepilot.grid_pose_routes)
+ (libraries
+  gamepilot.grid_geometry
+  gamepilot.grid_maps
+  gamepilot.grid_planning
+  gamepilot.pokemon_engine))

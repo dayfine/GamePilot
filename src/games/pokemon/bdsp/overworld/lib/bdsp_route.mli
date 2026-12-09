@@ -1,7 +1,8 @@
-(** Plans a BDSP plan's walks with {!Bdsp_steps} and the shared leg planner: a
-    [route] event's to its target pose, as the fork's [plan_tile_route]
-    (AutoStory/Data/PokemonBDSP_AutoStoryRoutePlanner.cpp), and a [legs] event's
-    legs as written, pressed tile by tile as its [trace_legs] does. Pure. *)
+(** Plans a BDSP plan's walks with {!Bdsp_steps} on the shared
+    {!Grid_pose_routes}, as the fork's AutoStory/Data/
+    PokemonBDSP_AutoStoryRoutePlanner.cpp does: a [route] event's walk to its
+    target pose, the cheapest by BDSP's costs, and a [legs] event's legs as
+    written, pressed tile by tile. Pure. *)
 
 open Grid_maps
 open Grid_geometry
