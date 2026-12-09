@@ -35,6 +35,7 @@
   test_joyful_game_corner
   test_trainer_crossing
   test_kindle_joggers
+  test_loop_trainer
   test_berry_forest
   test_route12_snorlax)
  (modules
@@ -45,6 +46,7 @@
   test_joyful_game_corner
   test_trainer_crossing
   test_kindle_joggers
+  test_loop_trainer
   test_berry_forest
   test_route12_snorlax)
  (deps
