@@ -1,6 +1,6 @@
 # SwSh: Dusty Bowl to the Hammerlocke gate, what worked and what didn't
 
-Notes from getting AutoStory across Dusty Bowl by Rotom Bike to the League staff's badge check at Hammerlocke's dragon stairs (04.45–04.52). The checkpoints up to den 2 went quickly. The last stretch, den 2 to the badge check, took about 45 console runs. In the end the badge check was finished by hand.
+Notes from getting AutoStory across Dusty Bowl by Rotom Bike to the League staff's badge check at Hammerlocke's dragon stairs (07.03–07.09, and the badge check after them). The checkpoints up to den 2 went quickly. The last stretch, den 2 to the badge check, took about 45 console runs. In the end the badge check was finished by hand.
 
 ## What worked
 

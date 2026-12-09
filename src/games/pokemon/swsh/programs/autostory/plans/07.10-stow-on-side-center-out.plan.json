@@ -1,0 +1,37 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts at the counter of Stow-on-Side's Pok\u00e9mon Center, healed. South down the carpet and out of the door, until control returns on the street.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "07.10-stow-on-side-center-out",
+    "title": "Stow-on-Side: out of the Pok\u00e9mon Center onto the street",
+    "events": [
+      {
+        "id": "out_of_center",
+        "kind": "walk",
+        "why": "South along the carpet and out of the door for 4 s; the walk ends against the town wall outside. No stall check: in the Center the flow reads the walking player as stalled. No fade end: the door's fade is too short to catch.",
+        "args": {
+          "legs": [
+            [180, 4000]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "on_street",
+        "kind": "mash_until_overworld",
+        "why": "Until control returns on the street; also the end check.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}
