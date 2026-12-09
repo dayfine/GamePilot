@@ -13,8 +13,11 @@ Runs on: mGBA.
 
 ## Before you start
 
+00.01a starts a new game from the title screen of a game with no save: as the boy, with the
+game's default name, and GREEN for the rival. 00.01b only closes what is open and sets the options
+again (the fork's return from SID Helper).
+
 <!-- generated:needs -->
-- at the start, PalletTown_PlayersHouse_2F
 <!-- /generated -->
 
 ## Running it
@@ -22,7 +25,7 @@ Runs on: mGBA.
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 00.02 --to 00.29 --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 00.01a --to 00.29 --mode verification
 ```
 <!-- /generated -->
 
@@ -31,6 +34,8 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 00.02 --to 00.29 --mode 
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
+| 00.01a | new game to the bedroom |
+| 00.01b | after SID Helper: close the Trainer Card, save in the bedroom |
 | 00.02 | bedroom to Pallet Town |
 | 00.03 | Oak stops the player and walks them to the lab |
 | 00.04a | to Squirtle's ball, south of the table |
@@ -49,7 +54,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 00.02 --to 00.29 --mode 
 | 00.22 | The S.S. Anne: the rival, HM01 Cut from the Captain, back to Vermilion's Pokemon Center |
 | 00.29 | Route 10 south to Lavender Town's Pokemon Center |
 
-<!-- plans: b18fe64e9d21 -->
+<!-- plans: 051d6f46adee -->
 <!-- /generated -->
 
 ## When it stops
@@ -57,6 +62,8 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 00.02 --to 00.29 --mode 
 <!-- generated:preflight -->
 | Resume from | The pre-flight checks |
 |---|---|
+| 00.01a |  |
+| 00.01b | at the start, PalletTown_PlayersHouse_2F |
 | 00.02 | at the start, PalletTown_PlayersHouse_2F |
 | 00.03 | at the start, PalletTown |
 | 00.04a | at the start, PalletTown_ProfessorOaksLab |
@@ -78,8 +85,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 00.02 --to 00.29 --mode 
 
 ## Known limits
 
-- Only part of the story is ported: the checkpoints between the listed ones need a new game and
-  the options menu, the Viridian shop, teaching moves, the Mt. Moon fossil, the Vermilion Gym's
+- Only part of the story is ported: the checkpoints between the listed ones need the Viridian shop, teaching moves, the Mt. Moon fossil, the Vermilion Gym's
   trash cans, the fork's mart, grind and capture arguments, and the PC deposit of the gift.
 - A step into a trainer's line takes one tile and does not watch for the trainer: the fork steps
   up to three tiles until the trainer sees the player (`trainer_line`), or waits for a trainer who
