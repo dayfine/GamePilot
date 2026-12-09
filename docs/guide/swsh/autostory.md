@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 07.19-stow-on-side-to-glimwood --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 08.01-glimwood-to-ballonlea --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -141,8 +141,9 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 07.17-stow-on-side-allister | Beat Gym Leader Allister for the Ghost Badge |
 | 07.18-stow-on-side-mural | Climb to Stow-on-Side's mural and beat Bede |
 | 07.19-stow-on-side-to-glimwood | Leave Stow-on-Side for Glimwood Tangle |
+| 08.01-glimwood-to-ballonlea | Through Glimwood Tangle to Ballonlea |
 
-<!-- plans: d06909d8ea92 -->
+<!-- plans: 18fdc1563b68 -->
 <!-- /generated -->
 
 ## When it stops
