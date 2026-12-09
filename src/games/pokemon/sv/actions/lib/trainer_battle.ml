@@ -23,6 +23,12 @@ let script_for ~heals ~moves =
   | 0 -> script ~moves
   | max_uses -> make_script ~heal:{ BS.item = heal_item; max_uses } ~moves ()
 
+(* How the Bag uses an item: by its row, or by its kind. *)
+type bag = {
+  use_item : unit Pokemon_battle.Battle.item -> bool;
+  use_kind : on_slot:int option -> Heal_policy.Heal_rule.item_kind -> bool;
+}
+
 (* The rule whose trigger the latest frame shows, if any. *)
 let rule_due heals =
   let reads f = Option.fold ~none:false ~some:f (Battle_press.read_frame ()) in
@@ -33,27 +39,28 @@ let rule_due heals =
     ~poisoned:(reads Sv_readers.Battle_status.poisoned)
     ~hp_low:(reads Sv_readers.Battle_hp.is_low)
 
-(* Rule [i]'s item from its row now (SV does not find a kind's item yet: such
-   a rule drops); the rule counts the heal when the Bag used it. An item the Bag could not use drops that rule alone, and the step
-   reports a heal anyway: the shared script would otherwise drop every rule.
-   The Bag is backed out of to the action menu, where the next menu reads the
-   rules left. The heal it counts comes out of the dropped rule's uses, at
-   least one of them unspent, so the others keep theirs. *)
-let use_row ~log ~state ~use_item (item : unit Pokemon_battle.Battle.item) i row
-    =
-  log
-    (Printf.sprintf "SV battle: heal rule %s, Medicine row %d"
-       (Heal_policy.Heal_tally.describe !state i)
-       row);
-  use_item { item with row }
+(* Rule [i]'s item: its row now, or the Bag's best item of its kind
+   ({!Battle_bag_use.use_kind}); the rule counts the heal when the Bag used
+   it. An item the Bag could not use (or no item of the kind) drops that rule
+   alone, and the step reports a heal anyway: the shared script would
+   otherwise drop every rule. The Bag is backed out of to the action menu,
+   where the next menu reads the rules left. The heal it counts comes out of
+   the dropped rule's uses, at least one of them unspent, so the others keep
+   theirs. *)
+let use_rule_item ~log ~state ~(bag : bag)
+    (item : unit Pokemon_battle.Battle.item) i =
+  let rule = Heal_policy.Heal_tally.describe !state i in
+  match Heal_policy.Heal_tally.item !state i with
+  | Row row ->
+      log (Printf.sprintf "SV battle: heal rule %s, Medicine row %d" rule row);
+      bag.use_item { item with row }
+  | Kind kind ->
+      log (Printf.sprintf "SV battle: heal rule %s" rule);
+      bag.use_kind ~on_slot:item.on_slot kind
 
-let use_rule ~log ~state ~use_item item i =
-  let used =
-    match Heal_policy.Heal_tally.item !state i with
-    | Row row -> use_row ~log ~state ~use_item item i row
-    | Kind _ -> false
-  in
-  if used then state := Heal_policy.Heal_tally.used !state i
+let use_rule ~log ~state ~bag item i =
+  if use_rule_item ~log ~state ~bag item i then
+    state := Heal_policy.Heal_tally.used !state i
   else (
     log
       (Printf.sprintf "SV battle: heal rule %s dropped; the other rules stay"
@@ -63,22 +70,32 @@ let use_rule ~log ~state ~use_item item i =
 
 (* The battle's game steps with SV's healing rules: at an action menu the
    first rule whose trigger the frame shows is kept, and the Bag uses its
-   item's row now. *)
-let with_heal_rules ~log ~heals (steps : unit Pokemon_battle.Battle.game_steps)
-    =
+   item. *)
+let with_heal_rules ~log ~heals ~use_kind
+    (steps : unit Pokemon_battle.Battle.game_steps) =
   let state = ref heals and pending = ref None in
   let active_hp_low () =
     pending := rule_due !state;
     Option.is_some !pending
   in
+  let bag = { use_item = steps.use_item; use_kind } in
   let use_item item =
     let due = !pending in
     pending := None;
     match due with
     | None -> steps.use_item item
-    | Some i -> use_rule ~log ~state ~use_item:steps.use_item item i
+    | Some i -> use_rule ~log ~state ~bag item i
   in
   { steps with active_hp_low; use_item }
+
+(* A kind rule's item, found by the Bag's icons; with no icons read from the
+   repo, no item of any kind. *)
+let use_kind ~log ~picture ~bag_icons ~on_slot kind =
+  match bag_icons with
+  | Some icons -> Battle_bag_use.use_kind ~log ~picture ~icons ~on_slot kind
+  | None ->
+      log "SV battle: no Bag icons loaded: a heal by kind cannot find its item";
+      false
 
 let finish ~log = function
   | SB.Over summary ->
@@ -109,13 +126,14 @@ let probes ~heal ~confirm_intro ~end_on_dialog ~double ~picture =
    talk after the battle, as the fork's [BattleStopCondition::STOP_DIALOG],
    where no overworld follows (Levincia's Hide-and-Seek hides the minimap);
    tries [moves] in order, the next once the game refuses one. *)
-let run ?(heal = []) ?(terastallize = false) ?(confirm_intro = false)
+let run ?(heal = []) ?bag_icons ?(terastallize = false) ?(confirm_intro = false)
     ?(end_on_dialog = false) ?(double = false)
     ?(moves = Sv_rules.Action.default_move_slots) ~picture ~log () =
   let heals = Heal_policy.Heal_tally.make heal in
   let script = script_for ~heals ~moves in
   let steps () =
     with_heal_rules ~log ~heals
+      ~use_kind:(use_kind ~log ~picture ~bag_icons)
       (Battle_steps.make ~terastallize ~confirm_intro ~end_on_dialog ~double
          ~picture ~log ())
   in

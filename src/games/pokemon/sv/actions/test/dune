@@ -23,8 +23,10 @@
 (test
  (name test_trainer_battle)
  (modules test_trainer_battle)
+ (deps ../../assets/battle-bag/item-icons.json)
  (libraries
   ounit2
+  yojson
   matchers
   gamepilot.effects
   gamepilot.wire
