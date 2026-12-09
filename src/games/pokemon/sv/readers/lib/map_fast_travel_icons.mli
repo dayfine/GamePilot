@@ -2,10 +2,9 @@
     white wing, the flypoints that are no Pokémon Center (a watchtower, say);
     ported from the fork's Inference/Map/PokemonSV_FastTravelDetector.cpp, which
     the fork's fly to a fast-travel point
-    (Programs/PokemonSV_WorldNavigation.cpp, [FlyPoint::FAST_TRAVEL]) uses to
-    put the cursor on the nearest one. Where it differs: looser blob limits,
-    with a Center's wing badge dropped by where it sits ({!away_from_centres}).
-*)
+    (Programs/PokemonSV_WorldNavigation.cpp) uses to put the cursor on the
+    nearest one. Where it differs: looser blob limits, with a Center's wing
+    badge dropped by where it sits ({!away_from_centres}). *)
 
 type icon = Map_pokecenter_icons.icon = { x : float; y : float }
 (** An icon's centre, pixels of the 1920x1080 frame: the same as a Center's. *)
