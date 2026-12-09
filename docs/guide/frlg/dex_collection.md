@@ -319,7 +319,7 @@ An evolution wild only out of reach counts the same: Dragonair only from the Saf
 Rod, Persian only on the Sevii Islands, Seadra only by Super Rod off Cinnabar or the Sevii Islands.
 A static encounter counts as a source (Electrode in the Power Plant, Hypno in the story).
 
-A line's `needs` says what it needs beyond FireRed's catches: `eggs` (a Ditto at the Day Care,
+A line's `requires` says what it needs beyond FireRed's catches: `eggs` (a Ditto at the Day Care,
 also for a gift line's extra copies), `link trade` (Alakazam, Machamp, Golem, Gengar),
 `leafgreen` or `second save` (the starters and fossil not picked). No checkpoint catches those.
 
@@ -344,7 +344,7 @@ watch page.
 than the save's last passing checkpoint.
 
 <!-- generated:dex-needs -->
-| Species | Wanted | Evolutions counted as it | Checkpoint | Needs |
+| Species | Wanted | Evolutions counted as it | Checkpoint | Requires |
 |---|---|---|---|---|
 | magnemite | 1 |  | 16-switch-magnemite |  |
 | magneton | 1 |  | 18-switch-magneton |  |

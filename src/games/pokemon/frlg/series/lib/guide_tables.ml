@@ -153,7 +153,7 @@ let ledger_row json =
   Printf.sprintf "| %s | %s | %s | %s | %s |" (text "species") (text "wanted")
     (cell (text "also"))
     (cell (text "checkpoint"))
-    (cell (text "needs"))
+    (cell (text "requires"))
 
 let dex_needs ~plan_dir =
   let file = Dex_needs.path ~plan_dir in
@@ -166,7 +166,8 @@ let dex_needs ~plan_dir =
   Ok
     (String.concat "\n"
        ([
-          "| Species | Wanted | Evolutions counted as it | Checkpoint | Needs |";
+          "| Species | Wanted | Evolutions counted as it | Checkpoint | \
+           Requires |";
           "|---|---|---|---|---|";
         ]
        @ List.map ledger_row needs))

@@ -1,7 +1,7 @@
 {
   "format": "gamepilot-dex-needs/1",
   "game": "frlg",
-  "rule": "One shiny per species, plus one more of a line's species for each later stage FireRed has no source of in Kanto (wild outside the Sevii Islands, static, gift or prize): that stage is evolved from a copy and listed in \"also\", which a box census counts as the line. \"evolve\": each evolution from the line's species to its \"also\" stages, by Rare Candies to a level or by a stone. \"needs\": what the line needs beyond FireRed's catches (eggs, link trade, leafgreen, second save); no checkpoint catches those.",
+  "rule": "One shiny per species, plus one more of a line's species for each later stage FireRed has no source of in Kanto (wild outside the Sevii Islands, static, gift or prize): that stage is evolved from a copy and listed in \"also\", which a box census counts as the line. \"evolve\": each evolution from the line's species to its \"also\" stages, by Rare Candies to a level or by a stone. \"requires\": what the line needs beyond FireRed's catches (eggs, link trade, leafgreen, second save); no checkpoint catches those.",
   "needs": [
     {
       "species": "magnemite",
@@ -224,14 +224,14 @@
           "level": 40
         }
       ],
-      "needs": "eggs"
+      "requires": "eggs"
     },
     {
       "species": "hitmonlee",
       "wanted": 1,
       "why": "the Dojo gives one of Hitmonlee and Hitmonchan, and Hitmonchan is the one claimed: Hitmonlee comes from breeding a Tyrogue (Hitmonchan with a Ditto) and evolving it at Lv 20 with Attack above Defense; needs a Ditto, not planned now",
       "checkpoint": null,
-      "needs": "eggs"
+      "requires": "eggs"
     },
     {
       "species": "hitmontop",
@@ -257,7 +257,7 @@
           "level": 32
         }
       ],
-      "needs": "second save"
+      "requires": "second save"
     },
     {
       "species": "charmander",
@@ -277,7 +277,7 @@
           "level": 36
         }
       ],
-      "needs": "second save"
+      "requires": "second save"
     },
     {
       "species": "squirtle",
@@ -297,7 +297,7 @@
           "level": 36
         }
       ],
-      "needs": "eggs"
+      "requires": "eggs"
     },
     {
       "species": "caterpie",
@@ -417,7 +417,7 @@
           "level": 22
         }
       ],
-      "needs": "leafgreen"
+      "requires": "leafgreen"
     },
     {
       "species": "nidoran-f",
@@ -482,7 +482,7 @@
           "stone": "fire-stone"
         }
       ],
-      "needs": "leafgreen"
+      "requires": "leafgreen"
     },
     {
       "species": "zubat",
@@ -592,7 +592,7 @@
       "wanted": 1,
       "why": "Alakazam evolves only by a link trade, not planned",
       "checkpoint": null,
-      "needs": "link trade"
+      "requires": "link trade"
     },
     {
       "species": "machop",
@@ -611,7 +611,7 @@
       "wanted": 1,
       "why": "Machamp evolves only by a link trade, not planned",
       "checkpoint": null,
-      "needs": "link trade"
+      "requires": "link trade"
     },
     {
       "species": "bellsprout",
@@ -631,7 +631,7 @@
           "stone": "leaf-stone"
         }
       ],
-      "needs": "leafgreen"
+      "requires": "leafgreen"
     },
     {
       "species": "tentacruel",
@@ -656,7 +656,7 @@
       "wanted": 1,
       "why": "Golem evolves only by a link trade, not planned",
       "checkpoint": null,
-      "needs": "link trade"
+      "requires": "link trade"
     },
     {
       "species": "ponyta",
@@ -685,14 +685,14 @@
           "level": 37
         }
       ],
-      "needs": "leafgreen"
+      "requires": "leafgreen"
     },
     {
       "species": "farfetchd",
       "wanted": 1,
       "why": "needs eggs (a Ditto at the Day Care)",
       "checkpoint": null,
-      "needs": "eggs"
+      "requires": "eggs"
     },
     {
       "species": "doduo",
@@ -751,7 +751,7 @@
       "wanted": 1,
       "why": "Gengar evolves only by a link trade, not planned",
       "checkpoint": null,
-      "needs": "link trade"
+      "requires": "link trade"
     },
     {
       "species": "onix",
@@ -816,7 +816,7 @@
       "wanted": 1,
       "why": "needs eggs (a Ditto at the Day Care)",
       "checkpoint": null,
-      "needs": "eggs"
+      "requires": "eggs"
     },
     {
       "species": "koffing",
@@ -887,35 +887,35 @@
           "stone": "water-stone"
         }
       ],
-      "needs": "leafgreen"
+      "requires": "leafgreen"
     },
     {
       "species": "mr-mime",
       "wanted": 1,
       "why": "needs eggs (a Ditto at the Day Care)",
       "checkpoint": null,
-      "needs": "eggs"
+      "requires": "eggs"
     },
     {
       "species": "jynx",
       "wanted": 1,
       "why": "needs eggs (a Ditto at the Day Care)",
       "checkpoint": null,
-      "needs": "eggs"
+      "requires": "eggs"
     },
     {
       "species": "magmar",
       "wanted": 1,
       "why": "a LeafGreen line",
       "checkpoint": null,
-      "needs": "leafgreen"
+      "requires": "leafgreen"
     },
     {
       "species": "pinsir",
       "wanted": 1,
       "why": "a LeafGreen line",
       "checkpoint": null,
-      "needs": "leafgreen"
+      "requires": "leafgreen"
     },
     {
       "species": "tauros",
@@ -970,7 +970,7 @@
           "stone": "fire-stone"
         }
       ],
-      "needs": "eggs"
+      "requires": "eggs"
     },
     {
       "species": "porygon",
@@ -991,7 +991,7 @@
           "level": 40
         }
       ],
-      "needs": "second save"
+      "requires": "second save"
     },
     {
       "species": "aerodactyl",
