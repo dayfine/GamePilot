@@ -71,12 +71,14 @@ let no_purchase_logged =
   equal_to ~printer:(String.concat "\n")
     [ "Mart: mart (3 badges): 10 super-potion (row 1, $7000)" ]
 
-let presses_are n want _ =
-  assert_that
+let show_presses presses =
+  String.concat ", "
     (List.map
        (fun (b, count) -> Printf.sprintf "%s x%d" (button_name b) count)
-       (P.quantity_presses n))
-    (equal_to ~printer:(String.concat ", ") want)
+       presses)
+
+let presses_are n want _ =
+  assert_that (P.quantity_presses n) (equal_to ~printer:show_presses want)
 
 (* One line bought with no bonus: the row's A, its watch, the quantity, the
    three A's, the purchase's watch and the list back. *)
@@ -90,11 +92,13 @@ let leave = times 5 "B 160/840"
 let tests =
   [
     "quantity 1: no presses" >:: presses_are 1 [];
-    "quantity 13: one RIGHT, two UP" >:: presses_are 13 [ "Right x1"; "Up x2" ];
-    "quantity 500: 49 RIGHT, 9 UP" >:: presses_are 500 [ "Right x49"; "Up x9" ];
+    "quantity 13: one RIGHT, two UP"
+    >:: presses_are 13 [ (Wire.Right, 1); (Wire.Up, 2) ];
+    "quantity 500: 49 RIGHT, 9 UP"
+    >:: presses_are 500 [ (Wire.Right, 49); (Wire.Up, 9) ];
     "quantity 501: from 999, 50 LEFT then 8 DOWN"
-    >:: presses_are 501 [ "Left x50"; "Down x8" ];
-    "quantity 999: one LEFT" >:: presses_are 999 [ "Left x1" ];
+    >:: presses_are 501 [ (Wire.Left, 50); (Wire.Down, 8) ];
+    "quantity 999: one LEFT" >:: presses_are 999 [ (Wire.Left, 1) ];
     ( "two lines: down to each row, then back up, and the five B" >:: fun _ ->
       let steps, seen, _ = fake_game_steps [] in
       let result =
