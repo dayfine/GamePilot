@@ -210,6 +210,52 @@ let test_late_evolution_is_not_the_talk _ =
   assert_that (look ()) (is_ok_and_holds (equal_to Sv_walk.Map_walk.Continue));
   assert_that (no_waits (pressed ())) (buttons [ "A"; "A"; "B"; "A"; "A"; "A" ])
 
+(* A wild battle's intro on a walk that waits for a talk (05.20's walk to
+   Clive): 8 s of transition frames (no overworld, no dialog, no menu), then the
+   battle menu. The walk waits out the intro for the menu and fights, rather
+   than taking the transition for the talk. *)
+let intro_then_battle =
+  List.init 20 (fun _ -> blank) @ [ menu 0; moves; dialog; overworld ]
+
+let look_for_talk frames =
+  let steps, pressed, _ = fake_game_steps frames in
+  let res =
+    WB.check_interrupt steps ~ride:false ~expect_talk:true ()
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  (res, pressed ())
+
+let test_battle_intro_is_not_the_talk _ =
+  let res, pressed = look_for_talk intro_then_battle in
+  assert_that res battle_over;
+  assert_that (no_waits pressed) (buttons [ "A"; "A"; "B" ])
+
+(* The talk itself reads as a dialog, at once. *)
+let test_talk_dialog_is_the_talk _ =
+  let res, pressed = look_for_talk [ dialog ] in
+  assert_that res (is_ok_and_holds (equal_to Sv_walk.Map_walk.Talk_started));
+  assert_that pressed (equal_to [])
+
+(* Dark tall grass by the Poison base's fence (05.20 testing-7's wire log:
+   the band (12, 49, 36), stddevs summing to 5 to 11) reads as the dialog band
+   over the overworld for a frame or two, then not as the player moves on: the
+   walk goes on. *)
+let grass_band = { overworld with dialog = true }
+
+let test_grass_band_is_not_the_talk _ =
+  let res, _ = look_for_talk [ grass_band; overworld ] in
+  assert_that res (is_ok_and_holds (equal_to Sv_walk.Map_walk.Continue));
+  let res, _ = look_for_talk [ grass_band; grass_band; overworld ] in
+  assert_that res (is_ok_and_holds (equal_to Sv_walk.Map_walk.Continue))
+
+(* A talk over the overworld holds on both confirming reads, the stick forward
+   300 ms before each. *)
+let test_talk_over_overworld_holds _ =
+  let res, pressed = look_for_talk [ grass_band ] in
+  assert_that res (is_ok_and_holds (equal_to Sv_walk.Map_walk.Talk_started));
+  (* The stick is no button: nothing pressed, nothing answered. *)
+  assert_that (no_waits pressed) (equal_to [])
+
 let attack_turn = [ menu 0; moves; dialog ]
 
 (* Fight, the first move, B on the dialog after it: one turn's presses. *)
@@ -363,6 +409,14 @@ let () =
     ("Sv_walk.Walk_wild_battle"
     >::: [
            "one attack wins the battle" >:: test_wins_in_one_turn;
+           "a battle's intro on a walk to a talk is fought, not the talk"
+           >:: test_battle_intro_is_not_the_talk;
+           "a talk's dialog on a walk to a talk is the talk"
+           >:: test_talk_dialog_is_the_talk;
+           "a dialog band over grass that goes is not the talk"
+           >:: test_grass_band_is_not_the_talk;
+           "a talk over the overworld that holds is the talk"
+           >:: test_talk_over_overworld_holds;
            "a dialog after the win gets A until quiet"
            >:: test_dialog_after_win_gets_a;
            "an evolution after the win runs with A, never B"
