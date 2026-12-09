@@ -29,7 +29,7 @@ type t =
   | Cut_tree of Grid_geometry.Direction.t
   | Surf
   | Verify_mail_glitch of Action_args.member
-  | Pc_deposit of deposit
+  | Pc_deposit of deposit * Deposit_target.t option
   | Pc_withdraw of Pc_withdraw_steps.pick list
   | Pick_up_item of string
   | Read_caught of { at_least : int option }
@@ -65,9 +65,14 @@ let identity ~where args =
 
 let identified ~where args =
   let+ members = J.records ~where "members" args identity in
-  Pc_deposit (Identified members)
+  Identified members
 
-let pc_deposit ~where args =
+let deposit_count = function
+  | Members l -> List.length l
+  | Identified l -> List.length l
+  | Holding_no_mail -> 1
+
+let deposit ~where args =
   let* member = J.string_opt ~where "member" args in
   let named = List.filter (fun k -> J.has k args) [ "species"; "members" ] in
   match member with
@@ -75,12 +80,18 @@ let pc_deposit ~where args =
     ->
       J.error "%sname species, members or member, only one." where
   | None when named = [ "members" ] -> identified ~where args
-  | Some m when m = holding_no_mail -> Ok (Pc_deposit Holding_no_mail)
+  | Some m when m = holding_no_mail -> Ok Holding_no_mail
   | Some m -> J.error "%smember is %s, not %s." where m holding_no_mail
   | None ->
       let* species = J.field ~where "species" args in
       let+ species = J.strings (where ^ "species") species in
-      Pc_deposit (Members species)
+      Members species
+
+let pc_deposit ~where args =
+  let* d = deposit ~where args in
+  let members = deposit_count d in
+  let+ to_ = Deposit_target.decode ~where ~members args in
+  Pc_deposit (d, to_)
 
 let use_item ~options ~where args =
   let* on =
@@ -235,11 +246,6 @@ let deposit_species = function
       List.filter_map (fun (i : identity) -> i.species) identities
   | Holding_no_mail -> []
 
-let deposit_count = function
-  | Members l -> List.length l
-  | Identified l -> List.length l
-  | Holding_no_mail -> 1
-
 let identity_text { species; slot; knows } =
   String.concat " "
     (Option.to_list species
@@ -247,6 +253,12 @@ let identity_text { species; slot; knows } =
         ~some:(fun s -> [ Printf.sprintf "(slot %d)" s ])
         slot
     @ if knows = [] then [] else [ "knowing " ^ String.concat ", " knows ])
+
+let deposit_text = function
+  | Members l -> "deposit " ^ String.concat ", " l ^ " at the PC"
+  | Holding_no_mail -> "deposit the member holding no Mail at the PC"
+  | Identified l ->
+      "deposit " ^ String.concat ", " (List.map identity_text l) ^ " at the PC"
 
 let to_string = function
   | Mart p -> mart_text p
@@ -268,10 +280,7 @@ let to_string = function
   | Cut_tree d -> "cut the tree to the " ^ Grid_geometry.Direction.name d
   | Surf -> "surf onto water"
   | Verify_mail_glitch m -> "verify the mail glitch on " ^ member_text m
-  | Pc_deposit (Members l) -> "deposit " ^ String.concat ", " l ^ " at the PC"
-  | Pc_deposit Holding_no_mail -> "deposit the member holding no Mail at the PC"
-  | Pc_deposit (Identified l) ->
-      "deposit " ^ String.concat ", " (List.map identity_text l) ^ " at the PC"
+  | Pc_deposit (d, to_) -> deposit_text d ^ Deposit_target.suffix to_
   | Pc_withdraw [ { species = None; holding = Nothing } ] ->
       "withdraw the first Pokemon in the box at the PC"
   | Pc_withdraw [ { species = Some s; holding = Nothing } ] ->

@@ -1,0 +1,46 @@
+module J = Json_field
+module P = Living_dex_plan
+
+type t = Slot of P.slot | Living_dex
+
+let ( let* ) = Result.bind
+let living_dex = "living_dex"
+let last_box = List.fold_left min Pc_box_walk.total_boxes P.reserved_boxes - 1
+
+let box_slot ~where o =
+  let* box = J.int ~where "box" o in
+  let* pos = J.int ~where "pos" o in
+  if box < 1 || box > last_box then
+    J.error "%sto's box is %d, not 1..%d." where box last_box
+  else if pos < 0 || pos >= Pc_box_walk.box_slots then
+    J.error "%sto's pos is %d, not 0..%d." where pos (Pc_box_walk.box_slots - 1)
+  else Ok (Slot { box; pos })
+
+let decode_to ~where = function
+  | `String s when s = living_dex -> Ok Living_dex
+  | `Assoc _ as j ->
+      let* o = J.as_object where j in
+      box_slot ~where o
+  | _ -> J.error "%sto is {\"box\", \"pos\"} or %S." where living_dex
+
+let decode ~where ~members args =
+  match J.find "to" args with
+  | None -> Ok None
+  | Some _ when members <> 1 ->
+      J.error "%sto stores one member, not %d." where members
+  | Some j -> Result.map Option.some (decode_to ~where j)
+
+let no_slot species =
+  Pokemon_engine.Failure.cause ~repeats:true "no_living_dex_slot"
+    (species ^ " has no living-dex slot (dex #1-#150)")
+
+let slot names species = function
+  | Slot s -> Ok s
+  | Living_dex ->
+      Option.to_result ~none:(no_slot species)
+        (Option.map P.dex_slot (P.species_dex names species))
+
+let suffix = function
+  | None -> ""
+  | Some (Slot s) -> Printf.sprintf ", to Box %d pos %d" s.box (s.pos + 1)
+  | Some Living_dex -> ", to its living-dex slot"
