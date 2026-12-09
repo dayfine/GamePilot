@@ -1,7 +1,8 @@
 (* Prints the [subscribe] params for the daemon's offline [probe_images] tool
    (regen_fixture.sh): every Pokémon HOME reader's probes on the whole frame,
    the templates named by the files beside the spec (the assets' names), the
-   cursor arrow's probes over the slots the steps read it on. *)
+   cursor arrow's probes over the slots the steps read it on, and the no-entry
+   mark's over HOME's box. *)
 
 open Pokemon_home
 
@@ -29,6 +30,7 @@ let () =
     @ Home_tile.probes ~art:"switch-home-tile.png"
         ~title:"switch-home-title-pokemon-home.png"
     @ Box_view.probes templates
+    @ No_entry_mark.probes "box-no-entry-mark.png"
     @ List.concat_map Box_view.cursor_probes cursor_slots
   in
   let request =

@@ -38,8 +38,10 @@ let multi_select_min =
 let multi_select_max =
   (multi_select_rgb.max_r, multi_select_rgb.max_g, multi_select_rgb.max_b)
 
-(* Slots: 56 px round, on a 1920x1080 frame. *)
-type slot_geom = {
+(* The cursor's arrow is placed from this grid, as fractions of the frame:
+X
+   rows are 121 px apart, the slots' 112. *)
+type arrow_geom = {
   frame_width : float;
   frame_height : float;
   home_left : float;
@@ -47,10 +49,9 @@ type slot_geom = {
   col_pitch : float;
   first_row : float;
   row_pitch : float;
-  slot_half : int;
 }
 
-let sg =
+let ag =
   {
     frame_width = 1920.;
     frame_height = 1080.;
@@ -59,24 +60,50 @@ let sg =
     col_pitch = 0.0725;
     first_row = 0.228;
     row_pitch = 0.112;
+  }
+
+let arrow_anchor s =
+  let left =
+    match s.pane with Home_box -> ag.home_left | Game_box -> ag.game_left
+  in
+  ( Float.to_int
+      (ag.frame_width *. (left +. (ag.col_pitch *. float_of_int s.col))),
+    Float.to_int
+      (ag.frame_height *. (ag.first_row +. (ag.row_pitch *. float_of_int s.row)))
+  )
+
+(* Slots, in 1920x1080 frame pixels: an empty slot's round glow (72 px across)
+   is centred at [home_x] or [game_x] and [first_y], [col_pitch] and
+   [row_pitch] apart, on HOME's box and the game's alike.
+   Icons sit lower than the glow, so the slot's box is [icon_drop] lower. *)
+type slot_geom = {
+  home_x : int;
+  game_x : int;
+  first_y : int;
+  col_pitch : int;
+  row_pitch : int;
+  icon_drop : int;
+  slot_half : int;
+}
+
+let sg =
+  {
+    home_x = 144;
+    game_x = 1081;
+    first_y = 248;
+    col_pitch = 138;
+    row_pitch = 112;
+    icon_drop = 8;
     slot_half = 28;
   }
 
-let centre s =
-  let left =
-    match s.pane with Home_box -> sg.home_left | Game_box -> sg.game_left
-  in
-  ( Float.to_int
-      (sg.frame_width *. (left +. (sg.col_pitch *. float_of_int s.col))),
-    Float.to_int
-      (sg.frame_height *. (sg.first_row +. (sg.row_pitch *. float_of_int s.row)))
-  )
-
 let slot_box s : F.t =
-  let cx, cy = centre s in
+  let left =
+    match s.pane with Home_box -> sg.home_x | Game_box -> sg.game_x
+  in
   {
-    x = cx - sg.slot_half;
-    y = cy - sg.slot_half;
+    x = left + (sg.col_pitch * s.col) - sg.slot_half;
+    y = sg.first_y + (sg.row_pitch * s.row) + sg.icon_drop - sg.slot_half;
     w = 2 * sg.slot_half;
     h = 2 * sg.slot_half;
   }
@@ -116,7 +143,7 @@ let arrow_green =
     ]
 
 let arrow_box s : F.t =
-  let cx, cy = centre s in
+  let cx, cy = arrow_anchor s in
   {
     x = cx - arrow_half;
     y = cy - arrow_above;
@@ -130,8 +157,10 @@ let cursor_probes s =
        ~box:(F.box (arrow_box s))
        ~delivery:Every ~test:arrow_green)
 
-(* Empty is flat and light. Empty slots read a stddev sum of 20 at most; the
-   palest Pokémon, Mew, 42. *)
+(* Empty is flat and light. On the test captures of HOME boxes 296-300, each with its
+   colours shifted as another capture card might show them, empty slots read
+   a stddev sum of 5.7 at most and a mean sum of 636 at least; filled slots,
+   white Seel and Dewgong among them, a stddev sum of 50 at least. *)
 let max_empty_stddev = 25.
 let min_empty_sum = 550.
 
