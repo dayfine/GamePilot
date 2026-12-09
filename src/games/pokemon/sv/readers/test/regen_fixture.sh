@@ -123,6 +123,15 @@
 # probed boxes by redact_frame.py with KEEP 'sv\.battle_bag')
 # probed with Battle_bag's boxes (write_probe_spec.exe battle-bag), shifted
 # as the radar's.
+# And fixtures/orthworm.probes.jsonl and its .shifted.probes.jsonl:
+# images/orthworm (console A's 05.17-orthworm-chase 640-wide run frames: the
+# last frame of Scarlet's four passes of 2026-12-08, Orthworm on the ground,
+# Scarlet's first frame of 05.18 of 2026-12-09 with Orthworm in sunlight, and
+# Violet's missed chases of 2026-12-09: the last frames on foot in the rain
+# and riding into a wall, one more of the look, one of the chase over the
+# field, and sunlit sand after it, 1080p scaled to 640 wide) probed with
+# Orthworm_in_sight's box (write_probe_spec.exe orthworm), shifted as the
+# radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -411,3 +420,16 @@ cp "$here"/images/battle-bag/*.png "$bb"
   "$bb/shifted" $(ls *.png))
 (cd "$bb/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/battle-bag.shifted.probes.jsonl"
+
+ow="$work/orthworm"
+mkdir -p "$ow/shifted"
+for dir in "$ow" "$ow/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" orthworm > "$dir/spec.json"
+done
+cp "$here"/images/orthworm/*.jpg "$ow"
+(cd "$ow" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/orthworm.probes.jsonl"
+(cd "$here/images/orthworm" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$ow/shifted" $(ls *.jpg))
+(cd "$ow/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/orthworm.shifted.probes.jsonl"

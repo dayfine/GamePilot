@@ -59,6 +59,20 @@ let read_near steps ~reach ~from ~hold_ms =
   in
   go implausible_reads None
 
+let agreeing_reads = 4
+
+let agreed_read steps ~last =
+  let rec go left previous =
+    if left = 0 then Ok None
+    else
+      let* read = steps.read_position ~last in
+      if agrees read previous then Ok read
+      else (
+        steps.wait_ms retry_wait_ms;
+        go (left - 1) (if Option.is_some read then read else previous))
+  in
+  go agreeing_reads None
+
 let far_start_px = 200.0
 
 let log_far_start steps (w : Leg.waypoint) (p : Leg.point) =
@@ -81,16 +95,21 @@ let start_read steps w ~last =
 
 let start_trust_px = 30.0
 
+let off_start (start : Leg.point) read =
+  Engine_run.Failure.cause "off_start"
+    (Printf.sprintf
+       "no two minimap reads agree within %.0f px of the plan's start %s (they \
+        agree on %s): the player is not where the checkpoint starts."
+       start_trust_px (point_text (Some start)) (point_text read))
+
 let start_at steps (start : Leg.point) =
-  let* pos = steps.read_position ~last:(Some start) in
-  match pos with
+  let* read = agreed_read steps ~last:(Some start) in
+  match read with
   | Some p when distance p start <= start_trust_px -> Ok (Some p)
   | _ ->
-      steps.log
-        (Printf.sprintf
-           "first read %s is not by the plan's start %s; starting there."
-           (point_text pos) (point_text (Some start)));
-      Ok (Some start)
+      let e = off_start start read in
+      steps.log e.detail;
+      Error e
 
 (* Speeds vary about 5% between holds and a camera turn ends within a few
    degrees; an unmeasured speed (the dash's) or a slope can be a third off.

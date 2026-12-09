@@ -1,0 +1,83 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "console A probes 2026-12-08 (99.94 testing-46..49, turn-arounds at each stop); PokemonSV_AutoStory_Segment_24.cpp checkpoint 55 (walk_forward_until_dialog, confirm_titan_battle, phase 1)",
+    "notes": "Starts where 05.14-orthworm-two-rams ends, by hole 2 (399, 364) with Orthworm at hole 4 (442, 283), on the upper level north of the pit. Rides by hole 1, north-east up the slope to (455, 300) and north along the east wall to (457, 288); then on foot west into Orthworm until its battle starts, and fights phase 1."
+  },
+  "checkpoint": {
+    "id": "05.15-orthworm-phase1",
+    "title": "Orthworm, Titan phase 1",
+    "events": [
+      {
+        "id": "up_slope",
+        "kind": "walk",
+        "why": "ride by map reads to hole 1 (425, 326), the pit floor south of the L wall (440, 317), east along it to the wall's low end (452, 318), then up the slope onto the upper level (457, 308) and north along it (457, 288); a straight line at the goal runs into the wall's inside corner at (446, 307)",
+        "time_limit_s": 150,
+        "args": {
+          "map": "east_province_three",
+          "by": "ride",
+          "start": [399, 364],
+          "route": [
+            {
+              "name": "hole1",
+              "to": [425, 326],
+              "radius": 4
+            },
+            {
+              "name": "floor",
+              "to": [440, 317],
+              "radius": 3
+            },
+            {
+              "name": "low_end",
+              "to": [452, 318],
+              "radius": 3
+            },
+            {
+              "name": "slope_top",
+              "to": [457, 308],
+              "radius": 3
+            },
+            {
+              "name": "east_top",
+              "to": [457, 288],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_to_titan",
+        "kind": "walk",
+        "why": "on foot west into Orthworm at hole 4 (442, 283) until its battle starts, as the fork's walk_forward_until_dialog",
+        "time_limit_s": 90,
+        "args": {
+          "map": "east_province_three",
+          "by": "on_foot",
+          "start": [457, 288],
+          "route": [
+            {
+              "name": "orthworm",
+              "to": [442, 283],
+              "radius": 3
+            }
+          ],
+          "end": "battle"
+        }
+      },
+      {
+        "id": "battle_orthworm_1",
+        "kind": "titan_battle",
+        "why": "Orthworm's first phase, as the fork's confirm_titan_battle and run_wild_battle_press_A to the overworld",
+        "time_limit_s": 900,
+        "args": {
+          "phases": 1
+        }
+      }
+    ]
+  }
+}

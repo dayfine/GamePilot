@@ -67,10 +67,10 @@ val walk_route :
   by:Stick_walk.Move_method.t ->
   Stick_walk.Map_leg.waypoint list ->
   (unit, Engine_run.Failure.cause) result
-(** Walk [waypoints] in order using [by]'s physics (trusting [start] over a far
-    first read). Stops early on [Talk_started] or [Battle_started], resumes
-    after [Battle_over], and fails with [leg_off_target], [map_pin_not_read], or
-    [leg_interrupted]. *)
+(** Walk [waypoints] in order using [by]'s physics, from [start] once two reads
+    agree by it ({!Walk_reads.start_at}). Stops early on [Talk_started] or
+    [Battle_started], resumes after [Battle_over]; arrivals on estimates stand
+    on two agreeing reads ({!Arrival_check}). Fails with a [Failure.cause]. *)
 
 val of_travel : Sv_rules.Walk_args.travel -> Stick_walk.Move_method.t
 (** A plan walk's [by]: on foot walks, a ride rides, a dash dashes. *)

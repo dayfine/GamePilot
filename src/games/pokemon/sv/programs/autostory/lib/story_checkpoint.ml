@@ -21,7 +21,7 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
       | Open_menu | Ensure_overworld | Dismount | Trainer_battle _
       | Titan_battle _ | Olive_roll | Star_barrage _ | Fly _
       | Fly_to_overlapping_flypoint | Remember_moves _ | Lead_with _
-      | Mash_until_white_triangle _ ) ->
+      | Mash_until_white_triangle _ | Mash_until_prompt _ ) ->
       true
   | Talk -> true
   | Save | Answer _ | Scene | Named_action _ | Game Opening_movie -> false
@@ -158,10 +158,37 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
   | Mash_until_white_triangle { button; limit_ms } ->
       mash_until_white_triangle ~backend ~button ~limit_ms
   | Opening_movie | Walk _ | Press_button _ | Mash_button _
-  | Mash_until_overworld _ | Open_menu | Ensure_overworld | Dismount ->
+  | Mash_until_overworld _ | Mash_until_prompt _ | Open_menu | Ensure_overworld
+  | Dismount ->
       Error
         (Engine_run.Failure.cause ~repeats:false "dispatch"
            "a walk or talk action reached the battle and travel dispatch")
+
+let prompt_steps (steps : Walk_and_talk.game_steps) ~name :
+    Sv_walk.Mash_until_prompt.game_steps =
+  let module Input = Sv_actions.Story_input in
+  {
+    read_dialog = (fun () -> (steps.read_screen ()).dialog);
+    press_a = (fun () -> Input.press steps.submit Wire.A);
+    wait = Input.wait steps.submit;
+    now = steps.now;
+    failed =
+      (fun kind message ->
+        Engine_run.Failure.cause kind ("SV " ^ name ^ ": " ^ message));
+  }
+
+let mash_until_prompt ~name ~settle_ms ~limit_ms steps =
+  Result.map
+    (fun () ->
+      steps.Walk_and_talk.log ("SV " ^ name ^ ": a choice prompt shows."))
+    (Sv_walk.Mash_until_prompt.run (prompt_steps steps ~name) ~settle_ms
+       ~limit_ms)
+
+(* Off the ride; on foot after. *)
+let dismount ~walk_and_talk ~travel ~name =
+  let result = walk_and_talk (Walk_and_talk.dismount ~name) in
+  if Result.is_ok result then travel := Travel_change.Known On_foot;
+  result
 
 (* The game's own actions; a {!Walk_and_talk} step's lines start with the
    event's id. *)
@@ -183,12 +210,11 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
       walk_and_talk
         (Walk_and_talk.mash_until_overworld ~name ~button ~b_after_a
            ~stop_on_overworld)
+  | Mash_until_prompt { settle_ms; limit_ms } ->
+      walk_and_talk (mash_until_prompt ~name ~settle_ms ~limit_ms)
   | Open_menu -> walk_and_talk (Walk_and_talk.open_menu ~name)
   | Ensure_overworld -> walk_and_talk (Walk_and_talk.ensure_overworld ~name)
-  | Dismount ->
-      let result = walk_and_talk (Walk_and_talk.dismount ~name) in
-      if Result.is_ok result then travel := Travel_change.Known On_foot;
-      result
+  | Dismount -> dismount ~walk_and_talk ~travel ~name
   | other ->
       run_battle_or_travel ~log ~backend ~walk_and_talk ~travel ~name other
 

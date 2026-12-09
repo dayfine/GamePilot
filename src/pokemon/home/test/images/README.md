@@ -51,6 +51,15 @@ each command in place (IN and OUT the same file). What each capture keeps:
 
       redact_frame.py SPEC '^home\.(box\.|slot\.|cursor\.|no_entry\.)' --pattern-busy '^home\.slot\.' --line-test '^home\.cursor\.' IN OUT
 
+- icons-box-1, -3, -5, -7, -9, -261, -277, -297, -300 (HOME boxes connected to Scarlet,
+  2026-12-09, the cursor on HOME's first slot; icon_match's test, by
+  `regen_icon_fixture.sh` with `write_icon_probe_spec.exe`'s spec): the box counter, and
+  each slot's box and icon window as captured, the Pokémon's icon in it. Boxes 1-9 are the
+  living dex (National Dex 1-150, the templates), 261 and 277 the dex-sync layout's, 297
+  and 300 spare boxes.
+
+      redact_frame.py SPEC '^home\.(box\.|slot\.|icon\.)' IN OUT
+
 - boxes-question-mark-warning (console A, run 2026-12-05-01-dex-sync-testing-5's failure.png:
   HOME 284 dropped into the game's box 24, a "?" Drowzee among them): the bottom banner strip and
   its two text lines (HOME's warning that Pokémon marked "?" reach fewer games once saved), and in

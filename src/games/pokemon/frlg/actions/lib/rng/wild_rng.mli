@@ -23,9 +23,9 @@ type policy_catch_steps = {
       (** Clear post-catch dialogs (nickname NO, Pokédex) back to the overworld.
       *)
   hand_over : string -> unit;
-      (** Leave the battle of a possible shiny to a person, for this reason: the
-          game suspended on HOME (the Switch) and the takeover logged loudly,
-          nothing reset. *)
+      (** Leave a shiny caught but stuck in its dialogs to a person, for this
+          reason: the game suspended on HOME (the Switch) and the takeover
+          logged loudly, nothing reset. *)
 }
 (** Encounter, visual shiny pre-check, and policy-based catch steps for
     {!game_steps}. *)
@@ -56,9 +56,12 @@ type end_ =
   | Capture_ended of Capture.end_  (** Anything other than [All_caught]. *)
   | Party_full  (** No slot for the catch, found before the first press. *)
   | Shiny_needs_takeover of string
-      (** The intro did not read as a miss, and the catch could not finish
-          (paused, failed or out of balls, the foe still in battle): handed to a
+      (** Caught, but the dialogs after the catch did not end: handed to a
           person ([hand_over]), never reset. *)
+  | Shiny_lost of string
+      (** The intro did not read as a miss, and the catch did not get it
+          (paused, failed, out of balls or the battle over): the next attempt
+          resets and times the same target; the end of the last one. *)
 
 type result = {
   end_ : end_;  (** Terminal outcome of the action. *)
@@ -88,8 +91,12 @@ val run :
 val failure_code : end_ -> string option
 (** [None] for [Shiny]; else ["wild_rng_not_shiny"],
     ["wild_rng_not_shiny_intro"], ["wild_rng_catch_paused"],
-    ["wild_rng_<capture end>"], ["wild_rng_party_full"], or
-    {!Pokemon_engine.needs_takeover_code}. *)
+    ["wild_rng_<capture end>"], ["wild_rng_party_full"],
+    ["wild_rng_shiny_lost"], or {!Pokemon_engine.needs_takeover_code}. *)
+
+val is_miss : end_ -> bool
+(** An end the next attempt resets for: not shiny, a lost shiny, or a foe that
+    ended the battle. *)
 
 val needs_takeover : end_ -> bool
 (** [Shiny_needs_takeover]: the run's failure must not reset the game. *)

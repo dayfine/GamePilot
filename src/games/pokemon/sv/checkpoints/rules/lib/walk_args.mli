@@ -46,7 +46,8 @@ type route = {
           (for example ["poco_path"]). *)
   start : point option;
       (** A plan's ["start"]: where the walk starts on [map] (its checkpoint's
-          save spot), trusted over a first read more than 30 px from it. *)
+          save spot), e.g. ["start": [452, 794]]. The walk fails [off_start]
+          before moving unless two agreeing reads fall within 30 px of it. *)
   waypoints : waypoint list;
       (** Map points walked in order, in minimap pixels of [map]. *)
 }
@@ -90,6 +91,10 @@ type until =
       (** A plan's ["end": "battle"] (after a [route]): walks forward until a
           battle action menu shows (PokemonSV_AutoStoryTools.cpp), without
           fleeing or dismounting. *)
+  | Orthworm_in_sight
+      (** A plan's ["end": "orthworm_in_sight"]: after the path, Orthworm in
+          sight ({!Sv_readers.Orthworm_in_sight}) or the walk fails, so a missed
+          Titan chase never saves. GamePilot's own; the fork checks nothing. *)
 
 type t = {
   by : travel;  (** How the whole walk travels. *)

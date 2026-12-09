@@ -1,10 +1,10 @@
 (* An effect handler for the FRLG overworld and action tests, in place of a
-   daemon: a clock of its own with one frame per ms, on which the screen is a
-   recorded frame's probes (the readers' fixtures: mGBA, and Switch captures
-   for the screens no mGBA recording has yet), switched by a script
-   that reacts to each press. Like the walker's Scripted_interrupts, but the
-   frames are real readers' input, so the code under test reads them through
-   the FRLG readers. *)
+   daemon: a clock of its own with a frame per ms (or per [frame_ms]), on
+   which the screen is a recorded frame's probes (the readers' fixtures:
+   mGBA, and Switch captures for the screens no mGBA recording has yet),
+   switched by a script that reacts to each press. Like the walker's
+   Scripted_interrupts, but the frames are real readers' input, so the code
+   under test reads them through the FRLG readers. *)
 
 type screen =
   | Overworld
@@ -235,6 +235,7 @@ type press = {
 }
 
 type t = {
+  frame_ms : int;  (** The clock's step from one frame to the next. *)
   input_delay_ms : int;
       (** A menu takes no cursor tap until it has shown this long. *)
   capture_latencies_ms : int list;
@@ -250,9 +251,10 @@ type t = {
       (** Probe ids the code under test subscribed, for the text lines. *)
 }
 
-let create ?(react = fun _ _ -> ()) ?(input_delay_ms = 0)
+let create ?(react = fun _ _ -> ()) ?(frame_ms = 1) ?(input_delay_ms = 0)
     ?(capture_latencies_ms = [ 0 ]) () =
   {
+    frame_ms;
     input_delay_ms;
     capture_latencies_ms;
     clock_ms = 0;
@@ -398,7 +400,7 @@ let frame t : Wire.frame =
   }
 
 let tick t =
-  t.clock_ms <- t.clock_ms + 1;
+  t.clock_ms <- t.clock_ms + t.frame_ms;
   t.seq <- t.seq + 1;
   frame t
 
@@ -407,7 +409,7 @@ let rec run_frames t ms stop =
   if ms <= 0 then None
   else
     let f = tick t in
-    if stop f then Some f else run_frames t (ms - 1) stop
+    if stop f then Some f else run_frames t (ms - t.frame_ms) stop
 
 let start_command t (command : Wire.command) =
   match command with

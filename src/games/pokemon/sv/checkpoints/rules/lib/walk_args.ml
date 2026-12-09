@@ -14,6 +14,7 @@ type until =
   | Enter_door
   | Talk_probe
   | Battle
+  | Orthworm_in_sight
 
 type t = { by : travel; recenter : bool; path : path; until : until option }
 
@@ -64,6 +65,7 @@ let until_words = function
   | Some Enter_door -> [ "until enter_door" ]
   | Some Talk_probe -> [ "until talk_probe" ]
   | Some Battle -> [ "until battle" ]
+  | Some Orthworm_in_sight -> [ "until orthworm_in_sight" ]
 
 let waypoint_text (w : waypoint) =
   Printf.sprintf "%s(%.0f,%.0f)" w.name w.pin.x w.pin.y
