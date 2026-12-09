@@ -27,8 +27,8 @@ val screen : Effects.measurements -> image option
 (** The game screen the probe read in this frame. *)
 
 val wall_tap_moved_rmsd : float
-(** 20: how much an edge quarter of the screen may change on a tap that did not
-    step, as the fork judges a tap into a wall. *)
+(** 20: how much the edge quarters of the screen may change on a tap that did
+    not step, as the fork judges a tap into a wall. *)
 
 val boulder_moved_rmsd : float
 (** 30: how much the two tiles ahead must change for a boulder to have moved
@@ -43,8 +43,10 @@ val rmsd : image -> image -> x:int -> y:int -> w:int -> h:int -> float
     scale. *)
 
 val tap_scroll_change : image -> image -> float
-(** The largest {!rmsd} over the four edge quarters of the screen (top, bottom,
-    left, right), all clear of the player in the middle. *)
+(** What three of the four edge quarters of the screen (top, bottom, left,
+    right, all clear of the player in the middle) changed by at least: the third
+    largest {!rmsd}. Where we differ: the fork takes the largest, which a person
+    turning in a corner sets off. *)
 
 val still : image -> image -> bool
 (** Two shots alike: the whole screen's {!rmsd} at most {!still_rmsd}. *)
