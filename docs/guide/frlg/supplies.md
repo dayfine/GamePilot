@@ -2,9 +2,9 @@
 
 Stocks the items other programs use up, so they can check a count instead of shopping themselves.
 
-It has two checkpoints: su-01 buys what the Mail Glitch programs spend (¥7,500 by default), su-02
-battle medicine for legendary catches (¥152,000 by default). Each count can be changed on demand
-with `--options` (pass `0` to skip that purchase):
+It buys what the Mail Glitch programs spend (¥7,500 by default) and battle medicine for
+legendary catches (¥152,000 by default). Each count can be changed on demand with `--options`
+(pass `0` to skip that purchase):
 
 - Retro Mail (default 100, ¥50 each) from the Celadon Dept. Store 4F: the Mail Glitch's item
   duplication spends one per copy.
