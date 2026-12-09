@@ -98,6 +98,7 @@ type policy = {
   medicines : string list;
   heal_reserve : int option;
   lasting_status_move : int option;
+  revives : string list;
 }
 
 type command =
@@ -106,6 +107,7 @@ type command =
   | Throw_ball of string
   | Heal_active
   | Use_medicine of string
+  | Revive of { item : string; slot : int }
   | Pause_for_user of string
 
 let describe_command = function
@@ -114,4 +116,5 @@ let describe_command = function
   | Throw_ball name -> Printf.sprintf "throw %s" name
   | Heal_active -> "heal active"
   | Use_medicine name -> "use " ^ name
+  | Revive { item; slot } -> Printf.sprintf "use %s on slot %d" item slot
   | Pause_for_user reason -> Printf.sprintf "pause: %s" reason

@@ -24,6 +24,8 @@ let moves_left state slot =
   in
   Option.bind hp (fun hp -> estimate state ~slot ~hp ~on_field)
 
+let moves_left_at state ~slot ~hp = estimate state ~slot ~hp ~on_field:false
+
 type seen = { hp_seen : (int * float) list; largest_hit : (int * float) list }
 
 let nothing_seen = { hp_seen = []; largest_hit = [] }
@@ -53,3 +55,5 @@ let fainted seen ~slot =
 
 let healed seen ~slot =
   { seen with hp_seen = List.remove_assoc slot seen.hp_seen }
+
+let revived seen ~slot ~hp = { seen with hp_seen = set slot hp seen.hp_seen }

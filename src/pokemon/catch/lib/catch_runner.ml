@@ -99,7 +99,7 @@ let record_command policy state c = function
         { (bump_turn c.summary) with switches = c.summary.switches + 1 }
       in
       { c with summary }
-  | Heal_active | Use_medicine _ ->
+  | Heal_active | Use_medicine _ | Revive _ ->
       let summary =
         { (bump_turn c.summary) with heals = c.summary.heals + 1 }
       in
@@ -142,13 +142,21 @@ let observe_hp c (state : Catch_state.t) =
       { c with hits = Member_hits.on_field c.hits ~slot:state.active_slot ~hp }
   | None -> c
 
-(* A heal leaves no HP to measure the next hit from. *)
+(* A heal leaves no HP to measure the next hit from; a revive sets one. *)
 let after_heal policy (state : Catch_state.t) c = function
   | Catch_state.Heal_active | Use_medicine _ ->
       { c with hits = Member_hits.healed c.hits ~slot:state.active_slot }
   | Use_move m when Role_moves.wall_heal policy state m ->
       { c with hits = Member_hits.healed c.hits ~slot:state.active_slot }
+  | Revive { item; slot } ->
+      let hp = Revive_choice.revived_hp_ratio item in
+      { c with hits = Member_hits.revived c.hits ~slot ~hp }
   | Use_move _ | Switch_to _ | Throw_ball _ | Pause_for_user _ -> c
+
+(* A revived slot leaves the fainted list. *)
+let after_revive fainted = function
+  | Catch_state.Revive { slot; _ } -> List.filter (( <> ) slot) fainted
+  | _ -> fainted
 
 (* A miss when the foe still shows no status after a status move; a landed
    status resets the count. An unread status scores nothing. *)
@@ -184,13 +192,14 @@ let refuse_move ~log (state : Catch_state.t) c m =
        m state.active_slot);
   { c with moves_out = (state.active_slot, m) :: c.moves_out }
 
-let execute_command ~log steps policy state c cmd =
+let execute_command ~log steps policy fainted state c cmd =
   log ("Action: " ^ Catch_state.describe_command cmd);
   match (steps.execute cmd, cmd) with
   | Ok Done, _ ->
       let c = after_heal policy state (record_command policy state c cmd) cmd in
-      Either.Left c
-  | Ok Move_refused, Use_move m -> Either.Left (refuse_move ~log state c m)
+      Either.Left (after_revive fainted cmd, c)
+  | Ok Move_refused, Use_move m ->
+      Either.Left (fainted, refuse_move ~log state c m)
   | Ok Move_refused, _ ->
       let reason = "game steps refused a command that is not a move" in
       Either.Right (Failed { reason; summary = c.summary })
@@ -203,7 +212,7 @@ let handle_action_menu ~log steps policy fainted c state =
   | Catch_state.Pause_for_user reason ->
       log ("Pausing: " ^ reason);
       Either.Right (Paused { reason; summary = c.summary })
-  | cmd -> execute_command ~log steps policy state c cmd
+  | cmd -> execute_command ~log steps policy fainted state c cmd
 
 let handle_forced_switch ~log steps policy fainted c fainted_slot =
   let fainted =
@@ -243,10 +252,8 @@ let step ~log steps policy fainted c (ev : (event, string) result) =
   | Ok (Unexpected reason) ->
       log ("Pausing on unexpected event: " ^ reason);
       Either.Right (Paused { reason; summary = c.summary })
-  | Ok (Action_menu state) -> (
-      match handle_action_menu ~log steps policy fainted c state with
-      | Either.Left c -> Either.Left (fainted, c)
-      | Either.Right outcome -> Either.Right outcome)
+  | Ok (Action_menu state) ->
+      handle_action_menu ~log steps policy fainted c state
   | Ok (Forced_switch { fainted_slot }) ->
       handle_forced_switch ~log steps policy fainted c fainted_slot
 

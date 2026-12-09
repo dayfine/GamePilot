@@ -9,6 +9,11 @@ val needs_status : Catch_state.t -> bool
 val live : Catch_state.policy -> Catch_state.t -> Catch_state.role_config option
 (** The first status user not given up, or [None]. *)
 
+val fainted_but_able :
+  Catch_state.policy -> Catch_state.t -> Catch_state.role_config list
+(** The fainted status users that would not be given up otherwise: a revive
+    would bring them back into play. *)
+
 val use :
   Catch_state.policy ->
   Catch_state.t ->

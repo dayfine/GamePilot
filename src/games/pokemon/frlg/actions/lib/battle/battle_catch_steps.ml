@@ -7,7 +7,11 @@ module CS = Pokemon_catch.Catch_state
 module CR = Pokemon_catch.Catch_runner
 module Tr = Battle_catch_tracker
 
-type bag_layout = { ball_row : int; heal_row : int option }
+type bag_layout = {
+  ball_row : int;
+  heal_row : int option;
+  revive : Tr.revive_item option;
+}
 
 type config = {
   initial_active_slot : int;
@@ -42,7 +46,7 @@ let default_event_timeout_ms = 30_000
 let default_config : config =
   {
     initial_active_slot = 1;
-    bag = { ball_row = 0; heal_row = None };
+    bag = { ball_row = 0; heal_row = None; revive = None };
     event_timeout_ms = default_event_timeout_ms;
   }
 
@@ -156,6 +160,25 @@ let execute_heal ~log battle cfg (tr : Tr.t) =
   | Some row -> heal_from_row ~log battle tr row
   | None -> Error "no heal item configured (heal_row): nothing pressed"
 
+(* The revived member stays where it is in the battle's party list. *)
+let execute_revive ~log (battle : _ B.game_steps) (tr : Tr.t) slot =
+  match (tr.revive, Tr.battle_index tr slot) with
+  | None, _ -> Error "no revive item configured (bag.revive): nothing pressed"
+  | Some _, None -> Error (Printf.sprintf "unknown party slot %d" slot)
+  | Some r, Some idx ->
+      log
+        (Printf.sprintf "FRLG catch: Bag -> %s on slot %d (pos %d)" r.name slot
+           (idx + 1));
+      tr.last_action_was_throw <- false;
+      let item : _ B.item =
+        { pocket = Bag.Items; row = r.row; on_slot = Some idx }
+      in
+      if battle.use_item item then (
+        tr.revives_held <- tr.revives_held - 1;
+        tr.turns <- tr.turns + 1;
+        Ok ())
+      else Error (Printf.sprintf "could not revive party slot %d" slot)
+
 let done_ = Result.map (fun () -> CR.Done)
 
 let execute_command ~log battle cfg (tr : Tr.t) = function
@@ -164,6 +187,7 @@ let execute_command ~log battle cfg (tr : Tr.t) = function
   | CS.Throw_ball name -> done_ (execute_throw ~log battle cfg tr name)
   | CS.Heal_active | CS.Use_medicine _ ->
       done_ (execute_heal ~log battle cfg tr)
+  | CS.Revive { slot; _ } -> done_ (execute_revive ~log battle tr slot)
   | CS.Pause_for_user _ -> Ok CR.Done
 
 let send_in ~log (battle : _ B.game_steps) (tr : Tr.t) slot =
@@ -175,7 +199,10 @@ let make ?battle ?catch_end ?(log = ignore) cfg : CR.game_steps =
   let catch_end =
     Option.value ~default:(Battle_catch_end.on_console ~log) catch_end
   in
-  let tr = Tr.make ~initial_active_slot:cfg.initial_active_slot ~catch_end in
+  let tr =
+    Tr.make ~initial_active_slot:cfg.initial_active_slot ~revive:cfg.bag.revive
+      ~catch_end
+  in
   {
     next_event = next_event ~log battle cfg tr;
     execute = execute_command ~log battle cfg tr;
@@ -213,6 +240,7 @@ let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
     medicines = [];
     heal_reserve = None;
     lasting_status_move = None;
+    revives = [];
   }
 
 let phase1_policy ?(ball_name = default_ball_name)

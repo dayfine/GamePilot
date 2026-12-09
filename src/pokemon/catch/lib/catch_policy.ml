@@ -194,6 +194,7 @@ let steps =
   [
     limit_command;
     survival_command;
+    Revive_choice.command;
     setup_command;
     heavy_chip_command;
     chip_command;

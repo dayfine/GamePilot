@@ -197,8 +197,7 @@ let throw_ball ~log cfg tr ~fallback_ball_steps name =
   tr.balls_thrown <- tr.balls_thrown + 1;
   finish_turn t tr
 
-(* The list's rows before the swap, for a reader of the log to lay beside the
-   screen. *)
+(* The list's rows before the swap, to lay beside the screen in the log. *)
 let rows_text tr =
   String.concat "," (List.map string_of_int (Cursor.rows tr.cursor))
 
@@ -262,6 +261,7 @@ let execute_command ~log cfg tr ~fallback_ball_steps = function
   | CS.Throw_ball name -> throw_ball ~log cfg tr ~fallback_ball_steps name
   | CS.Heal_active -> heal_from_row ~log cfg tr cfg.bag.heal_row
   | CS.Use_medicine name -> use_medicine ~log cfg tr name
+  | CS.Revive _ -> Error "BDSP: no revive in battle yet (nothing pressed)"
   | CS.Pause_for_user _ -> Ok CR.Done
 
 let send_in ~log cfg tr slot =

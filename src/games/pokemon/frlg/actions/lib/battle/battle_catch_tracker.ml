@@ -2,6 +2,8 @@ module Hud = Frlg_readers.Battle_hud
 module CS = Pokemon_catch.Catch_state
 module CR = Pokemon_catch.Catch_runner
 
+type revive_item = { row : int; name : string; held : int }
+
 type t = {
   mutable subscribed : bool;
   mutable active_slot : int;
@@ -10,6 +12,8 @@ type t = {
   mutable balls_thrown : int;
   mutable last_action_was_throw : bool;
   mutable pending_event : CR.event option;
+  mutable revives_held : int;
+  revive : revive_item option;
   catch_end : balls_thrown:int -> CR.event;
 }
 
@@ -21,7 +25,7 @@ let swap_into_lead tr idx =
   tr.party_order.(0) <- tr.party_order.(idx);
   tr.party_order.(idx) <- cur
 
-let make ~initial_active_slot ~catch_end =
+let make ~initial_active_slot ~revive ~catch_end =
   let tr =
     {
       subscribed = false;
@@ -31,6 +35,9 @@ let make ~initial_active_slot ~catch_end =
       balls_thrown = 0;
       last_action_was_throw = false;
       pending_event = None;
+      revives_held =
+        Option.fold ~none:0 ~some:(fun (r : revive_item) -> r.held) revive;
+      revive;
       catch_end;
     }
   in
@@ -46,8 +53,13 @@ let map_foe_status : Hud.foe_status -> CS.foe_status = function
   | Hud.Other_status -> CS.Other_status
 
 let observed tr m : CS.t =
-  CS.observed ~turn:tr.turns ~active_slot:tr.active_slot
-    ~active_hp_ratio:(Option.bind m Hud.player_hp_ratio)
-    ~foe_hp_ratio:(Option.bind m Hud.foe_hp_ratio)
-    ~foe_status:(Option.map map_foe_status (Option.bind m Hud.foe_status))
-    ~balls_thrown:tr.balls_thrown
+  let state =
+    CS.observed ~turn:tr.turns ~active_slot:tr.active_slot
+      ~active_hp_ratio:(Option.bind m Hud.player_hp_ratio)
+      ~foe_hp_ratio:(Option.bind m Hud.foe_hp_ratio)
+      ~foe_status:(Option.map map_foe_status (Option.bind m Hud.foe_status))
+      ~balls_thrown:tr.balls_thrown
+  in
+  match tr.revive with
+  | Some r -> { state with medicines_left = [ (r.name, tr.revives_held) ] }
+  | None -> state

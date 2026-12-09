@@ -41,6 +41,14 @@ let live policy state =
       else Some ss)
     (setters policy state)
 
+let fainted_but_able policy state =
+  List.filter_map
+    (fun (((ss : role_config), _, _) as setter) ->
+      if is_fainted state ss.slot && not (spent policy state setter) then
+        Some ss
+      else None)
+    (setters policy state)
+
 let nearly_out state slot =
   match Member_hits.moves_left state slot with
   | Some n -> n <= Member_hits.few_moves

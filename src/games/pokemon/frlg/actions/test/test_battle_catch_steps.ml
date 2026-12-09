@@ -158,7 +158,7 @@ let run_with_hud frames f =
 let test_cfg : Battle_catch_steps.config =
   {
     initial_active_slot = 1;
-    bag = { ball_row = 2; heal_row = None };
+    bag = { ball_row = 2; heal_row = None; revive = None };
     event_timeout_ms = 5000;
   }
 
@@ -409,6 +409,42 @@ let test_heal_without_row_presses_nothing () =
   assert_eq "heal without a row fails" (Result.is_error result) true;
   assert_eq "nothing pressed" (get_actions ()) []
 
+(* A revive goes on the fainted member's row of the battle's party list (it
+   moved when the other member was switched in), and the next action menu
+   reports one Revive fewer. With no revive row, nothing is pressed. *)
+let test_revive_on_party_row () =
+  let revive : Battle_catch_tracker.revive_item =
+    { row = 3; name = "Revive"; held = 2 }
+  in
+  let cfg =
+    { test_cfg with bag = { test_cfg.bag with revive = Some revive } }
+  in
+  let battle, get_actions = make_fake_battle [ B.Action_menu ] in
+  let frame = hud_frame ~foe_filled:12 ~player_filled:12 ~asleep:true in
+  let (switched, revived, event), _ =
+    run_with_hud [ frame ] (fun () ->
+        let steps = Battle_catch_steps.make ~battle ~catch_end:caught_end cfg in
+        let switched = steps.execute (Switch_to 2) in
+        let revived = steps.execute (Revive { item = "Revive"; slot = 1 }) in
+        (switched, revived, steps.next_event ()))
+  in
+  assert_eq "switch done" switched (Ok Catch_runner.Done);
+  assert_eq "revive done" revived (Ok Catch_runner.Done);
+  assert_eq "Items row 3 on the second row" (get_actions ())
+    [ Switch 1; Item (Bag.Items, 3, Some 1) ];
+  (match event with
+  | Ok (Catch_runner.Action_menu state) ->
+      assert_eq "one Revive left" state.medicines_left [ ("Revive", 1) ]
+  | Ok _ | Error _ -> fail "expected an action menu");
+  let battle, get_actions = make_fake_battle [] in
+  let steps = Battle_catch_steps.make ~battle ~catch_end:caught_end test_cfg in
+  let result, _ =
+    run_with_hud [] (fun () ->
+        steps.execute (Revive { item = "Revive"; slot = 1 }))
+  in
+  assert_eq "revive without a row fails" (Result.is_error result) true;
+  assert_eq "no revive row: nothing pressed" (get_actions ()) []
+
 (* Console B, 2026-11-30: Scyther fainted to Ice Beam after a ball broke;
    "Use next POKéMON?" is answered YES and the next member sent in, never the
    catch's end (whose B would answer No and flee). *)
@@ -450,6 +486,7 @@ let () =
   test_use_next_after_a_ball ();
   test_phase1_hurt_sleeper_throws ();
   test_heal_without_row_presses_nothing ();
+  test_revive_on_party_row ();
   test_phase1_two_mon_catch ();
   test_phase2_one_mon_catch ();
   test_phase2_paralysis_catch ();

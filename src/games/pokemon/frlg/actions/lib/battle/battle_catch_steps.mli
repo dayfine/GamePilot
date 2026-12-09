@@ -15,8 +15,12 @@ type bag_layout = {
       (** 0-based row of the healing item in the Items pocket; [None]: no heal
           is configured, and a heal fails with nothing pressed rather than use
           the pocket's first row. *)
+  revive : Battle_catch_tracker.revive_item option;
+      (** The revive item for {!Pokemon_catch.Catch_state.Revive}, used on the
+          fainted member's row of the battle's party list; [None]: a revive
+          fails with nothing pressed. *)
 }
-(** Bag row offsets used when throwing a ball or healing in battle. *)
+(** Bag row offsets used when throwing a ball, healing or reviving in battle. *)
 
 type config = {
   initial_active_slot : int;

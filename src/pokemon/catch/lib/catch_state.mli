@@ -57,8 +57,8 @@ type t = {
   fallback_status_misses : int;
       (** As [status_misses], for [fallback_status_setter]'s move. *)
   medicines_left : (string * int) list;
-      (** How many of each HP medicine the Bag holds now, by name, as the game's
-          steps count them; a name not listed has none. *)
+      (** How many of each HP medicine and revive the Bag holds now, by name, as
+          the game's steps count them; a name not listed has none. *)
   moves_out : (int * int) list;
       (** [(party slot, move slot)] pairs the game would not use in this battle
           (no PP left, read when the move was chosen): the policy never picks
@@ -66,8 +66,8 @@ type t = {
           fainted or its counted PP ran out. *)
   hp_seen : (int * float) list;
       (** [(party slot, HP ratio)] each member had when last seen on the field
-          at an action menu, as {!Catch_runner} keeps it; a slot not listed is
-          unseen. *)
+          at an action menu (or as a revive left it), as {!Catch_runner} keeps
+          it; a slot not listed is unseen. *)
   largest_hit : (int * float) list;
       (** [(party slot, HP ratio)] the most each member lost in one turn so far
           (a faint counts the HP it had), as {!Catch_runner} keeps it; read by
@@ -219,6 +219,10 @@ type policy = {
           Spore: paralysis does not wear off), used instead of its own move once
           the status user could move only {!Member_hits.few_moves} times more.
       *)
+  revives : string list;
+      (** Revive items by name in the order preferred (e.g. Revive, Max Revive),
+          counted in [medicines_left]: one brings back a fainted member the plan
+          still needs ({!Revive_choice}). [[]] never revives. *)
 }
 (** Complete catching strategy for a target encounter. *)
 
@@ -230,6 +234,9 @@ type command =
   | Heal_active  (** Use a healing item on the active party member. *)
   | Use_medicine of string
       (** Use the named medicine from the Bag on the active member. *)
+  | Revive of { item : string; slot : int }
+      (** Use the named revive item from the Bag on the fainted 1-based party
+          slot; it stays on the bench. *)
   | Pause_for_user of string
       (** Stop automation safely and hand control back to the player: only at
           [max_turns] or [max_balls]. *)

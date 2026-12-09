@@ -53,8 +53,8 @@ type summary = {
   switches : int;  (** Number of voluntary and forced switches executed. *)
   heals : int;
       (** Number of heals executed ({!Catch_state.Heal_active},
-          {!Catch_state.Use_medicine} or the wall's configured
-          [heal_move_slot]). *)
+          {!Catch_state.Use_medicine}, {!Catch_state.Revive} or the wall's
+          configured [heal_move_slot]). *)
 }
 (** Counters recorded over a catch attempt. *)
 

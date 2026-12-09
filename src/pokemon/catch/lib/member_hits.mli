@@ -11,6 +11,10 @@ val moves_left : Catch_state.t -> int -> int option
 (** Moves the party slot can still make, from its HP now (on the field) or last
     seen; [None] when its HP or the foe's hit is unknown (assume it is fine). *)
 
+val moves_left_at : Catch_state.t -> slot:int -> hp:float -> int option
+(** As {!moves_left} for the slot off the field with the given HP ratio, as a
+    revive would leave it; [Some 0]: it would faint on the switch-in. *)
+
 type seen = {
   hp_seen : (int * float) list;  (** As {!Catch_state.t.hp_seen}. *)
   largest_hit : (int * float) list;  (** As {!Catch_state.t.largest_hit}. *)
@@ -29,3 +33,6 @@ val fainted : seen -> slot:int -> seen
 
 val healed : seen -> slot:int -> seen
 (** The slot was healed: its next HP seen measures no hit. *)
+
+val revived : seen -> slot:int -> hp:float -> seen
+(** The slot was revived to this HP ratio. *)
