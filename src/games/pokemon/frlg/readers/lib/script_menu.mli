@@ -24,3 +24,8 @@ val seagallop_islands : t
     harbor (pokefirered EventScript_ChooseDestFromOneIsland and
     ...FromTwoIsland). Its width comes from the English "THREE ISLAND": another
     language moves the window and the arrow column. *)
+
+val seagallop_vermilion : t
+(** The Vermilion Harbor sailor's list with the Tri-Pass: ONE, TWO and THREE
+    ISLAND, then EXIT (MULTICHOICE_SEAGALLOP_123). The Rainbow Pass's list is
+    another menu, not read. *)

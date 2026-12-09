@@ -22,6 +22,8 @@
                    SUMMARY at the top)
      levelupN      a Rare Candy's level-up stats window on page N
      seagallopN    the Seagallop sailor's list of islands, its arrow on row N
+     vermilionN    Vermilion's Tri-Pass list of One, Two and Three Island, its
+                   arrow on row N
      partyyesno    the party menu's YES/NO box (a move to delete, or to stop
                    teaching)
      jpn           a Japanese game (the icons sit elsewhere: marks not read)
@@ -32,8 +34,8 @@
    checked on every image unless it reads inside a screen: then only on the
    images whose tags give its answer.
 
-   menus.mgba.shifted.probes.jsonl holds the Seagallop list's frames
-   (seagallop-one-island/) and the summaries of rng-route10/ again with their
+   menus.<backend>.shifted.probes.jsonl holds the Seagallop lists' frames
+   (seagallop-one-island/, seagallop-vermilion-*/) and the summaries of rng-route10/ again with their
    colors shifted (dev/reader_fixtures/shift_frame.py: brightness times 0.9
    and 1.1, one channel plus or minus 12, 10% toward mid-grey), named
    <shift>/<image>: on each, seagallop_row and shiny_star must read as on the
@@ -167,6 +169,14 @@ let screen_readers =
         (fun m ->
           optional (Script_menu.cursor_row Script_menu.seagallop_islands m));
       expected = (fun tags -> optional (numbered "seagallop" tags));
+    };
+    {
+      reader = "seagallop_vermilion_row";
+      applies = everywhere;
+      verdict =
+        (fun m ->
+          optional (Script_menu.cursor_row Script_menu.seagallop_vermilion m));
+      expected = (fun tags -> optional (numbered "vermilion" tags));
     };
     {
       reader = "member_menu_row";
@@ -361,7 +371,7 @@ let shifted_cases backend images =
     shifts
 
 (* The readers checked on shifted frames. *)
-let shift_tested = [ "seagallop_row"; "shiny_star" ]
+let shift_tested = [ "seagallop_row"; "seagallop_vermilion_row"; "shiny_star" ]
 
 let shifted_frame_cases backend images shifted =
   List.concat_map
@@ -382,9 +392,9 @@ let () =
       [ "switch"; "mgba" ]
   in
   List.iter (fun (backend, images) -> print_tally backend images) backends;
-  let shifted_frames =
+  let shifted_frames backend =
     Image_probe_fixtures.read_image_probes
-      "fixtures/menus.mgba.shifted.probes.jsonl"
+      ("fixtures/menus." ^ backend ^ ".shifted.probes.jsonl")
   in
   Table_test.run "menu readers"
     (floors
@@ -392,4 +402,7 @@ let () =
     @ List.concat_map
         (fun (backend, images) -> shifted_cases backend images)
         backends
-    @ shifted_frame_cases "mgba" (List.assoc "mgba" backends) shifted_frames)
+    @ List.concat_map
+        (fun (backend, images) ->
+          shifted_frame_cases backend images (shifted_frames backend))
+        backends)
