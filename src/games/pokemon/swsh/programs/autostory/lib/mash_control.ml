@@ -100,18 +100,20 @@ type mash_state = {
   dialog_reads : int;
       (** Dialog or fade reads since the last A sent to the move list. *)
   refusals : int;
-      (** A presses on a move in a row, each answered by a short dialog only. *)
+      (** A presses on a move in a row, each answered by a short dialog and the
+          move list again, with no battle menu between. *)
 }
 
 (* A move out of PP: A on it brings up one short "no PP left" box and the
-   battle does not go on, so the next A lands on the same move. A real turn
-   shows more than [max_dialog_reads] reads of narration. After
-   [before_next_move] such refusals in a row, Down moves the list's cursor (which
-   starts on the move used last) to the next move before A; refused again, it
-   goes on down, round all four. *)
+   move list comes straight back, so the next A lands on the same move. A real
+   turn, however short (a one-hit KO), ends on the battle menu, which clears
+   the count ([on_battle_menu]); a refusal is also at most [max_dialog_reads]
+   reads. After [before_next_move] such refusals in a row, Down moves the list's
+   cursor (which starts on the move used last) to the next move before A;
+   refused again, it goes on down, round all four. *)
 type refusal_rule = { max_dialog_reads : int; before_next_move : int }
 
-let refusal_rule = { max_dialog_reads = 3; before_next_move = 2 }
+let refusal_rule = { max_dialog_reads = 2; before_next_move = 2 }
 
 let refusals_after state =
   if state.dialog_reads = 0 then state.refusals
@@ -185,11 +187,15 @@ let on_battle_menu inp ~flee ~slot state =
     handle_battle_slot inp ~flee ~slot ~flee_tries:state.flee_tries
       ~picked_move:state.picked_move
   in
-  (* Picking the first move is an A on a move: count from there. *)
-  let dialog_reads =
-    if picked_move && not state.picked_move then 0 else state.dialog_reads
-  in
-  { state with quiet = 0; nudges = 0; flee_tries; picked_move; dialog_reads }
+  (* The battle menu means a turn went on: no A on a move was refused. *)
+  {
+    quiet = 0;
+    nudges = 0;
+    flee_tries;
+    picked_move;
+    dialog_reads = 0;
+    refusals = 0;
+  }
 
 let control_free steps =
   let inp = input steps in
