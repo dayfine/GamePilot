@@ -1,12 +1,13 @@
 (library
  (name frlg_overworld_fixtures)
- (modules scripted_screen scripted_party frlg_world)
+ (modules scripted_screen scripted_party frlg_world overworld_sim)
  (libraries
   gamepilot.wire
   gamepilot.effects
   gamepilot.grid_geometry
   gamepilot.grid_maps
   gamepilot.grid_planning
+  gamepilot.pokemon_engine
   gamepilot.frlg_overworld
   image_probe_fixtures))
 
@@ -134,3 +135,21 @@
   gamepilot.frlg_readers
   gamepilot.frlg_overworld
   image_probe_fixtures))
+
+(test
+ (name test_overworld_sim)
+ (modules test_overworld_sim)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.grid_geometry
+  gamepilot.pokemon_engine
+  gamepilot.frlg_overworld
+  frlg_overworld_fixtures))
