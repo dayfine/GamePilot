@@ -1,0 +1,118 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "antidotes": 1,
+      "potions": 2
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "The by-hand save: 2 Potions and 1 Antidote left after the forest. Ported from the fork's AutoStory plan (PokemonSimulation data/story/frlg-authored/frlg-00.09.plan.json; the fork's StoryData). Its sections: camper_liam (Pewter Gym: Camper Liam): below_liam_line, liam_line, camper_liam; brock (Pewter Gym: Brock): ready_for_brock, before_brock, challenge_brock, brock.",
+    "postconditions": {
+      "position": {
+        "map": "PewterCity_Gym",
+        "tiles": [
+          [6, 6]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "00.09",
+    "title": "Pewter Gym: Camper Liam, then Brock",
+    "start": {
+      "map": "PewterCity_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "below_liam_line",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "PewterCity_Gym",
+            "tiles": [
+              [6, 9]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "in by the door, up column 6 to below Liam's row. Camper Liam (3, 8) always faces east (MOVEMENT_TYPE_FACE_RIGHT, sight 4) and sees (4..7, 8): walking north up column 6 from the door, the step onto (6, 8) starts his battle. He walks up to the player, who stays put and keeps facing north (FRLG doesn't turn the player to a trainer). That step is taken on its own, so no leg is cut."
+      },
+      {
+        "id": "liam_line",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (6, 8), in Liam's line"
+      },
+      {
+        "id": "camper_liam",
+        "kind": "battle",
+        "declared_after": {
+          "map": "PewterCity_Gym",
+          "tiles": [
+            [6, 8]
+          ],
+          "facing": "north"
+        },
+        "why": "Geodude and Sandshrew; EXP before Brock"
+      },
+      {
+        "id": "ready_for_brock",
+        "kind": "ready",
+        "args": {
+          "target": {
+            "map": "PewterCity_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "items for a status or low HP; the nurse only if they can't. On to Brock unless red HP or a status is left that no item cures."
+      },
+      {
+        "id": "before_brock",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "PewterCity_Gym",
+            "tiles": [
+              [6, 6]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "below Brock (6, 5); Liam, beaten, stands at (5, 8)"
+      },
+      {
+        "id": "challenge_brock",
+        "kind": "talk",
+        "why": "Brock's speech"
+      },
+      {
+        "id": "brock",
+        "kind": "battle",
+        "declared_after": {
+          "map": "PewterCity_Gym",
+          "tiles": [
+            [6, 6]
+          ],
+          "facing": "north"
+        },
+        "why": "Geodude and Onix, with Bubble; Boulder Badge and TM39"
+      }
+    ]
+  }
+}

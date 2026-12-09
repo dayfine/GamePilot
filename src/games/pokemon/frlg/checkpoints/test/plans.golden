@@ -42,6 +42,93 @@ postconditions:
 item retro-mail used 1
 marks mail, mail, mail, mail, mail, none
 no repeat
+== autostory/plans/00.02.plan.json
+frlg 00.02 from PalletTown_PlayersHouse_2F (6, 6) north: 1 route
+front_door: [run] route to PalletTown (6, 8)
+retries 0
+postconditions:
+position PalletTown (6, 8)
+no repeat
+== autostory/plans/00.03.plan.json
+frlg 00.03 from PalletTown (6, 8) south: 1 route, 1 step, 1 scene
+below_oaks_trigger: [run] route to PalletTown (12, 2) north
+oaks_trigger: step north
+to_the_lab: scene => PalletTown_ProfessorOaksLab (6, 4) north
+retries 0
+postconditions:
+position PalletTown_ProfessorOaksLab (6, 4) north
+no repeat
+== autostory/plans/00.04a.plan.json
+frlg 00.04a from PalletTown_ProfessorOaksLab (6, 4) north: 1 route
+below_squirtle: [run] route to PalletTown_ProfessorOaksLab (9, 5) north
+retries 0
+postconditions:
+position PalletTown_ProfessorOaksLab (9, 5) north
+no repeat
+== autostory/plans/00.04b.plan.json
+frlg 00.04b from PalletTown_ProfessorOaksLab (9, 5) north: 1 talk, 2 answer, 1 scene, 1 route, 1 step, 1 battle
+squirtle_ball: talk
+choose_squirtle: answer yes
+no_nickname: answer no
+rival_takes_bulbasaur: scene => PalletTown_ProfessorOaksLab (9, 5) north
+above_rival_trigger: [run] route to PalletTown_ProfessorOaksLab (7, 7) south
+rival_trigger: step south
+rival_battle: battle (may lose) => PalletTown_ProfessorOaksLab (7, 8) south
+retries 0
+postconditions:
+position PalletTown_ProfessorOaksLab (7, 8) south
+no repeat
+== autostory/plans/00.06.plan.json
+frlg 00.06 from ViridianCity_Mart (4, 3) west: 1 route, 1 talk, 1 scene
+below_oak: [run] route to PalletTown_ProfessorOaksLab (6, 4) north
+give_parcel: talk
+pokedex_scene: scene => PalletTown_ProfessorOaksLab (6, 4) south
+retries 0
+postconditions:
+position PalletTown_ProfessorOaksLab (6, 4) south
+no repeat
+== autostory/plans/00.09.plan.json
+frlg 00.09 from PewterCity_PokemonCenter_1F (7, 4) north: 2 route, 1 step, 2 battle, 1 ready, 1 talk
+below_liam_line: [run] route to PewterCity_Gym (6, 9) north
+liam_line: step north
+camper_liam: battle => PewterCity_Gym (6, 8) north
+ready_for_brock: ready at PewterCity_PokemonCenter_1F (7, 4) north
+before_brock: [run] route to PewterCity_Gym (6, 6) north
+challenge_brock: talk
+brock: battle => PewterCity_Gym (6, 6) north
+retries 0
+postconditions:
+position PewterCity_Gym (6, 6) north
+no repeat
+== autostory/plans/00.10.plan.json
+frlg 00.10 from PewterCity_Gym (6, 6) north: 2 route, 1 step, 1 scene
+before_aide_trigger: [run] route to PewterCity (45, 21) east
+aide_trigger: step east
+shoes_from_aide: scene => PewterCity (46, 21) north
+below_pewter_center: [run] route to PewterCity (17, 26) south
+retries 0
+postconditions:
+position PewterCity (17, 26) south
+no repeat
+== autostory/plans/00.12a.plan.json
+frlg 00.12a from Route3 (36, 8) south: 2 route, 1 heal
+route4_nurse: [run] route to Route4_PokemonCenter_1F (7, 4) north
+heal_route4: heal
+before_salesman: [run] route to Route4_PokemonCenter_1F (2, 3) west
+retries 0
+postconditions:
+position Route4_PokemonCenter_1F (2, 3) west
+no repeat
+== autostory/plans/00.19.plan.json
+frlg 00.19 from Route25 (51, 5) south: 2 route, 1 step, 1 heal
+above_cerulean_ledge: [run] route to CeruleanCity (27, 0) south
+cerulean_ledge_hop: step south => CeruleanCity (27, 2) south
+cerulean_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal_cerulean: heal
+retries 0
+postconditions:
+position CeruleanCity_PokemonCenter_1F (7, 4) north
+no repeat
 == catcher_prep/plans/01-catch-paras.plan.json
 frlg 01-catch-paras from anywhere outdoors: 3 game_action, 3 route, 1 heal
 fly_route4: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south

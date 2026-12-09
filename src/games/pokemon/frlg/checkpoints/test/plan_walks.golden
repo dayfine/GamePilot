@@ -2,6 +2,28 @@
 to_pc: ok, on Route4_PokemonCenter_1F (11, 2) north
 to_salesman: ok, on Route4_PokemonCenter_1F (2, 3) west
 back_to_pc: ok, on Route4_PokemonCenter_1F (11, 2) north
+== autostory/plans/00.02.plan.json
+front_door: ok, on PalletTown (6, 8) south
+== autostory/plans/00.03.plan.json
+below_oaks_trigger: ok, on PalletTown (12, 2) north
+== autostory/plans/00.04a.plan.json
+below_squirtle: ok, on PalletTown_ProfessorOaksLab (9, 5) north
+== autostory/plans/00.04b.plan.json
+above_rival_trigger: ok, on PalletTown_ProfessorOaksLab (7, 7) south
+== autostory/plans/00.06.plan.json
+below_oak: ok, on PalletTown_ProfessorOaksLab (6, 4) north
+== autostory/plans/00.09.plan.json
+below_liam_line: ok, on PewterCity_Gym (6, 9) north
+before_brock: not walked: no start pose: ready_for_brock (scene) declares no single-tile end
+== autostory/plans/00.10.plan.json
+before_aide_trigger: ok, on PewterCity (45, 21) east
+below_pewter_center: ok, on PewterCity (17, 26) south
+== autostory/plans/00.12a.plan.json
+route4_nurse: ok, on Route4_PokemonCenter_1F (7, 4) north
+before_salesman: ok, on Route4_PokemonCenter_1F (2, 3) west
+== autostory/plans/00.19.plan.json
+above_cerulean_ledge: ok, on CeruleanCity (27, 0) south
+cerulean_nurse: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
 == catcher_prep/plans/01-catch-paras.plan.json
 to_mt_moon_b1f_paras: ok, on MtMoon_B1F (42, 22) east
 heal_route4.walk: not walked: no start pose: catch_paras (capture) declares no single-tile end
@@ -436,4 +458,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 349 route events: 258 ok, 0 failed, 91 not walked
+== 362 route events: 270 ok, 0 failed, 92 not walked

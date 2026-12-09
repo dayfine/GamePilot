@@ -320,7 +320,10 @@ let () =
       case "execution.menu omitted: accepted" (check_execution {|{}|}) "frlg";
       case "execution.menu short: refused"
         (check_execution {|{"menu": "short"}|})
-        "execution.menu \"short\" is not \"full\"";
+        "execution.menu \"short\" is no Start menu";
+      case "execution.menu before_pokemon: accepted"
+        (check_execution {|{"menu": "before_pokemon"}|})
+        "frlg";
       case "execution.menu non-string: refused"
         (check_execution {|{"menu": 1}|})
         "execution.menu is not a string.";

@@ -6,6 +6,7 @@ Programs for Pokémon FireRed and LeafGreen on mGBA and the Switch (NSO GBA app)
 <!-- generated:programs frlg -->
 | Program | Id | Runs on | What it does |
 |---|---|---|---|
+| [AutoStory](autostory.md) | `frlg.autostory` | mGBA | Plays the story from a new game to Lavender Town. |
 | [Sevii Story](sevii_story.md) | `frlg.sevii_story` | mGBA | Plays the Sevii Islands story after the Cinnabar Gym. |
 | [Mail Glitch](mail_glitch.md) | `frlg.mail_glitch` | mGBA, the Switch | Turns on the Mail Glitch against Lea & Jed on Route 16 and copies one item with it. |
 | [ACE Setup](ace_setup.md) | `frlg.ace_setup` | mGBA | Sets up arbitrary code execution: the ? Mail puts species 0x0351 in Box 3 slot 1. |
