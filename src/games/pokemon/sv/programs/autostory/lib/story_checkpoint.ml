@@ -117,12 +117,19 @@ let after_other_event ~travel (event : Sv_engine.Plan.event) =
   | Game (Walk _) -> ()
   | _ -> travel := Travel_change.after_other_event !travel
 
+(* The wild ball button's template is read from the repo when the battle
+   starts, as the white triangle's is above. *)
 let trainer_battle ~(backend : Wire.backend) ~log ~heal_max_uses ~terastallize
     ~confirm_intro ~end_on_dialog ~double ~moves =
-  Result.map_error
-    (Engine_run.Failure.cause ~repeats:false "trainer_battle")
-    (Sv_actions.Trainer_battle.run ~heal_max_uses ~terastallize ~confirm_intro
-       ~end_on_dialog ~double ~moves ~picture:backend.viewport ~log ())
+  match Repo_io.Repo_files.read_bytes Sv_readers.Wild_ball_button.template with
+  | Error e -> Error (Engine_run.Failure.cause ~repeats:true "trainer_battle" e)
+  | Ok png ->
+      let wild_template = Effects.upload_template png in
+      Result.map_error
+        (Engine_run.Failure.cause ~repeats:false "trainer_battle")
+        (Sv_actions.Trainer_battle.run ~heal_max_uses ~terastallize
+           ~confirm_intro ~end_on_dialog ~double ~moves ~wild_template
+           ~picture:backend.viewport ~log ())
 
 (* The game's own actions past walking and talking: battles, the Olive roll,
    Star barrages, flights and move reminders. *)
