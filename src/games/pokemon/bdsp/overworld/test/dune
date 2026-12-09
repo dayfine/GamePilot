@@ -7,3 +7,30 @@
   gamepilot.grid_maps
   gamepilot.grid_planning
   gamepilot.bdsp_overworld))
+
+(executable
+ (name plan_routes)
+ (modules plan_routes)
+ (libraries
+  gamepilot.grid_geometry
+  gamepilot.grid_maps
+  gamepilot.grid_planning
+  gamepilot.pokemon_engine
+  gamepilot.bdsp_overworld))
+
+; plan_routes reads PokemonSimulation's maps, outside this dune project:
+; (universe) reruns the rule every test run.
+
+(rule
+ (deps
+  (universe)
+  (glob_files ../../programs/autostory/plans/*.plan.json))
+ (action
+  (with-stdout-to
+   plan_routes.txt
+   (run ./plan_routes.exe ../../programs/autostory/plans))))
+
+(rule
+ (alias runtest)
+ (action
+  (diff plan_routes.golden plan_routes.txt)))

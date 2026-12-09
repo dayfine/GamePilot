@@ -1,0 +1,77 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "bdsp",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Ported from the fork's AutoStory plan (Arduino-Source bdsp/lean, PokemonBDSP/Programs/AutoStory/StoryData/bdsp-00.02.plan.json) by dev/plans/port_bdsp_authored.py. The fork's execution: on_failure reload_and_retry, saves in Verity Lakefront."
+  },
+  "checkpoint": {
+    "id": "00.02",
+    "title": "Lake Verity: the starter and the Starly battle",
+    "start": {
+      "map": "VerityLakefront",
+      "tiles": [
+        [17, 14]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "to_the_lake_entrance",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "VerityLakefront",
+            "tiles": [
+              [17, 13]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "a tile short of the trigger"
+      },
+      {
+        "id": "lake_entrance",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "the trigger (16..17, 12): Barry hears Rowan and the two walk in"
+      },
+      {
+        "id": "starter_briefcase",
+        "kind": "game_action",
+        "action": "starter_briefcase",
+        "why": "the lake's scene, to the open briefcase"
+      },
+      {
+        "id": "choose_starter",
+        "kind": "game_action",
+        "action": "choose_starter",
+        "why": "the starter from the program's option"
+      },
+      {
+        "id": "starly",
+        "kind": "battle",
+        "args": {
+          "may_lose": true
+        },
+        "why": "the Starly battle, with the starter alone. (the fork's starter variant)"
+      },
+      {
+        "id": "after_starly",
+        "kind": "scene",
+        "declared_after": {
+          "map": "VerityLakefront",
+          "tiles": [
+            [17, 14],
+            [17, 15]
+          ]
+        },
+        "why": "Rowan's lines and the walk out of the lake"
+      }
+    ]
+  }
+}

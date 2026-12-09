@@ -74,6 +74,11 @@ let bad_plans () =
                   | Ok _ -> None
                   | Error e -> Some (file ^ ": " ^ e))
             | Pokemon_grid -> frlg_plan_error
+            | Bdsp_story -> (
+                fun file ->
+                  match Pokemon_engine.Plan_decode.load file with
+                  | Ok _ -> None
+                  | Error e -> Some (file ^ ": " ^ e))
           in
           List.filter_map plan_error (plans_in dir))
     R.all

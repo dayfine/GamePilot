@@ -210,4 +210,22 @@ let static_rng =
     options = static_rng_options;
   }
 
-let all = [ underground; static_rng; battle_catch ]
+(* The fork's BDSP AutoStory (its StoryData plans), from a new game on. *)
+let autostory =
+  {
+    id = "bdsp.autostory";
+    game;
+    name = "AutoStory";
+    category = Story;
+    description =
+      "Plays the story from a new game: Twinleaf, Lake Verity and the starter, \
+       to Sandgem.";
+    doc = "docs/guide/bdsp/autostory.md";
+    checkpoints = Some "src/games/pokemon/bdsp/programs/autostory/plans";
+    backends = [ Switch ];
+    viewport = Native;
+    rules = Bdsp_story;
+    options = [];
+  }
+
+let all = [ underground; static_rng; battle_catch; autostory ]

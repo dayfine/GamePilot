@@ -41,6 +41,10 @@ type rules =
   | Bdsp_battle_catch
       (** BDSP's standalone wild-battle catcher checkpoint series (Bdsp_engine,
           Bdsp_battle_catch_series). *)
+  | Bdsp_story
+      (** BDSP AutoStory's plans, over the Pokémon grid rules (Pokemon_engine)
+          for game bdsp. Walked on BDSP's maps in tests (Bdsp_overworld); no
+          console runner yet. *)
 
 (** Shared program grouping across games, shown by [gamepilot programs] and
     recorded in [run.json]. *)
