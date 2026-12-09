@@ -1,0 +1,4 @@
+(tests
+ (names test_heal_policy)
+ (modules test_heal_policy)
+ (libraries gamepilot.table_test gamepilot.heal_policy))
