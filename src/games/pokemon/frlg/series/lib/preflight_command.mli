@@ -20,6 +20,11 @@ type setup = {
           {!Frlg_checkpoints.Preflight.needs}. *)
   info : Run_record.info;
   watch : Daemon_process.watch option;
+  party_save : Census_cache.save option;
+      (** The console's save, whose kept party (Party_upkeep) the party read
+          uses and keeps; [None] on mGBA. *)
+  full_party_read : bool;
+      (** --full-party-read: read every member, the kept party unused. *)
 }
 
 exception Not_back of string

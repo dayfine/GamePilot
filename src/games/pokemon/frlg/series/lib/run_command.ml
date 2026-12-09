@@ -29,8 +29,8 @@ let watch_of f =
   Watch_hub.for_runs_dir ~daemon:f.daemon ~runs_dir:f.runs_dir f.watch
 
 (* The pre-flight's (and --make-room's party read's) setup. *)
-let preflight_setup program plan_dir f target ~viewport ~from_id :
-    Preflight_command.setup =
+let preflight_setup program plan_dir (f : Pokemon_flags.flags) target ~viewport
+    ~from_id ~console_id : Preflight_command.setup =
   let info = run_info program plan_dir f Preflight ~from_id ~to_id:from_id in
   let { states; runs_dir; daemon; _ } = f in
   {
@@ -43,6 +43,8 @@ let preflight_setup program plan_dir f target ~viewport ~from_id :
     options = program.options;
     info;
     watch = watch_of f;
+    party_save = Option.map (fun id -> Census_cache.Console id) console_id;
+    full_party_read = f.game.full_party_read;
   }
 
 (* --from-event: testing by default, one checkpoint (--to is --from unless
@@ -185,7 +187,7 @@ let series_on program plan_dir (f : Pokemon_flags.flags) ~mode ~from_id ~to_id
     ~viewport ~console_id backend target =
   let* plan_dir, from_id =
     Make_room_command.with_room ~plan_dir ~from_id f.game.make_room
-      (preflight_setup program plan_dir f target ~viewport ~from_id)
+      (preflight_setup program plan_dir f target ~viewport ~from_id ~console_id)
   in
   let* policy = Checkpoint_trials.policy ?runs:f.runs mode in
   let* range = Plan_dir.select_range ~plan_dir ~from_id ~to_id in
@@ -221,9 +223,15 @@ let preflight program plan_dir f =
   let* from_id = required "--from" f.from_id in
   let* backend = daemon_backend f Checkpoint_trials.Testing in
   let* viewport = program.viewport in
+  (* No configured console: nothing kept, every member read. *)
+  let console_id =
+    Result.value ~default:None
+      (console_id ~plan_dir ~from_id ~to_id:from_id backend)
+  in
   on_console program plan_dir backend (fun target ->
       Preflight_command.run ~plan_dir ~from_id
-        (preflight_setup program plan_dir f target ~viewport ~from_id))
+        (preflight_setup program plan_dir f target ~viewport ~from_id
+           ~console_id))
 
 (* A program over the Pokémon grid rules (Checkpoint_families): its
    preflight, or its series. *)

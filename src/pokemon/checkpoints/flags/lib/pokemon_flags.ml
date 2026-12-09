@@ -25,13 +25,19 @@ let checkpoint_defaults =
     grind_cap = None;
   }
 
-type series = { common : checkpoint_flags; make_room : string option }
+type series = {
+  common : checkpoint_flags;
+  make_room : string option;
+  full_party_read : bool;
+}
+
 type flags = series Run_flags.flags
 
 let common_flag f c = { f with common = c f.common }
 
 let switch f = function
   | "--walk" -> Some (common_flag f (fun c -> { c with walk = true }))
+  | "--full-party-read" -> Some { f with full_party_read = true }
   | "--end-check-only" ->
       Some (common_flag f (fun c -> { c with end_check_only = true }))
   | _ -> None
@@ -51,7 +57,11 @@ let valued f name v : series Run_flags.valued_flag =
 let series : series Run_flags.game_flags =
   {
     game_defaults =
-      { common = { checkpoint_defaults with port = 0 }; make_room = None };
+      {
+        common = { checkpoint_defaults with port = 0 };
+        make_room = None;
+        full_party_read = false;
+      };
     game_switch = switch;
     game_valued = valued;
   }
@@ -77,6 +87,8 @@ let usage =
    pass)\n\
   \      [--record|--no-record] [--keepawake SECONDS] [--speed S] [--make-room \
    MAP]\n\
+  \      [--full-party-read]   (read every party member, not the console \
+   save's kept party)\n\
   \      [--viewport nso-gba|native|x,y,w,h]   (Switch: where the game picture \
    sits; the program's by default)\n\
   \      [--from-event ID|N [--to-event ID|N]]   (mGBA, testing, one checkpoint)\n\
