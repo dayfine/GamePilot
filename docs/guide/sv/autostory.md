@@ -174,11 +174,12 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 05.16-orthworm-tunnel | Orthworm phase 2: through the tunnel |
 | 05.17-orthworm-chase | Orthworm phase 2: chase it out of the holes |
 | 05.18-orthworm-phase2 | Orthworm phase 2: the battle |
+| 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 2055d4348444 -->
+<!-- plans: cc39d90a90bf -->
 <!-- /generated -->
 
 ## When it stops

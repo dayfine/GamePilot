@@ -1,0 +1,61 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "the fork's Mass Purchase (Programs/General/PokemonSV_MassPurchase.cpp) for the buying; no AutoStory checkpoint: a detour to stock up before Atticus (05.21)",
+    "notes": "Starts at the East Province (Area Three) Pokecenter's counter on foot, in front of the nurse, where 05.19 ends (3 badges). Steps right to the Mart clerk at the blue counter, talks until the clerk's choice prompt, buys 10 Super Potions and 5 Antidotes (no Full Heal at 3 badges) with cash, and B back to the overworld at the counter. The step right was measured by hand on console A (Violet): 0.7 s overshot the clerk, 0.35 s put the player in front of him. Where it differs: the fork starts on the shop's list; the clerk's talk and the walk to him are GamePilot's."
+  },
+  "checkpoint": {
+    "id": "99.94-area-three-mart",
+    "title": "Buy Super Potions and Antidotes at the Area Three Pokecenter",
+    "events": [
+      {
+        "id": "to_clerk",
+        "kind": "walk",
+        "why": "from the nurse, 0.35 s right to the Mart clerk, then forward into the counter pressing A until he talks",
+        "args": {
+          "sticks": [
+            ["right", 350]
+          ],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "clerk_prompt",
+        "kind": "mash_until_prompt",
+        "why": "A through \"Welcome to the Poké Mart!\" to his choices, the cursor on \"I'd like to buy\""
+      },
+      {
+        "id": "buy",
+        "kind": "mart",
+        "why": "10 Super Potions ($7,000) and 5 Antidotes ($1,000) for Atticus's poison team; the quantities wait on a battle simulation",
+        "args": {
+          "badges": 3,
+          "items": [
+            {"item": "super-potion", "quantity": 10},
+            {"item": "antidote", "quantity": 5}
+          ]
+        }
+      },
+      {
+        "id": "leave_mart",
+        "kind": "mash_until_overworld",
+        "why": "B through the clerk's last lines to the overworld (A would talk to him again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control at the counter"
+      }
+    ]
+  }
+}

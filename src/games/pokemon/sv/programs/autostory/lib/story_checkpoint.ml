@@ -131,6 +131,9 @@ let trainer_battle ~(backend : Wire.backend) ~log ~heal ~terastallize
            ~end_on_dialog ~double ~moves ~wild_template
            ~picture:backend.viewport ~log ())
 
+let mart ~name order steps =
+  Sv_walk.Mart_purchase.(run (walk_and_talk_game_steps steps ~name) order)
+
 (* The game's own actions past walking and talking: battles, the Olive roll,
    Star barrages, flights and move reminders. *)
 let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
@@ -157,11 +160,7 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
   | Lead_with { moves } -> lead_with ~backend ~log ~moves
   | Mash_until_white_triangle { button; limit_ms } ->
       mash_until_white_triangle ~backend ~button ~limit_ms
-  | Mart order ->
-      unsupported
-        ("SV " ^ name ^ ": "
-        ^ Sv_rules.Mart_order.to_string order
-        ^ ": buying (PokemonSV_MassPurchase.cpp) is not ported yet")
+  | Mart order -> walk_and_talk (mart ~name order)
   | Opening_movie | Walk _ | Press_button _ | Mash_button _
   | Mash_until_overworld _ | Mash_until_prompt _ | Open_menu | Ensure_overworld
   | Dismount ->
