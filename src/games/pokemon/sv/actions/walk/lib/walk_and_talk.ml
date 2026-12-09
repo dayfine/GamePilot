@@ -36,6 +36,7 @@ type game_steps = {
   read_move_slot : unit -> int option;
   level_up : Pokemon_battle.Level_up.game_steps;
   read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
+  read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
@@ -63,6 +64,7 @@ let menu_steps ?(no_dialog = false) steps ~name : Overworld_menu.game_steps =
   {
     read_screen = (fun () -> menu_screen ~no_dialog (steps.read_screen ()));
     read_pokecenter_icons = steps.read_pokecenter_icons;
+    read_fast_travel_icons = steps.read_fast_travel_icons;
     submit = steps.submit;
     now = steps.now;
     failed = failed ~name;
@@ -182,13 +184,12 @@ let hold_steps steps ~name ~by ~until ~face_heading : Timed_hold.game_steps =
     log = log steps ~name;
   }
 
-let face_leg steps ~name heading_deg () =
-  retry_on_wild_battle steps ~name (fun () ->
-      face_heading steps ~name ~heading_deg)
-
 (* Only a mounted hold races: on foot, doors and ladders hide the map. *)
 let hold_legs steps ~name ~by ~until (first : Walk.leg) legs ~send =
-  let face = face_leg steps ~name first.angle_deg in
+  let face () =
+    retry_on_wild_battle steps ~name (fun () ->
+        face_heading steps ~name ~heading_deg:first.angle_deg)
+  in
   let* () = face () in
   let hold_ms = List.fold_left (fun a (l : Walk.leg) -> a + l.walk_ms) 0 legs in
   if Walk.mounted by then
@@ -227,7 +228,6 @@ let play_path steps ~name ~by ~until = function
         (List.map Map_walk.of_waypoint waypoints)
   | Walk.Sticks moves -> play_sticks steps ~name moves
 
-(* [result], with [line] logged when it is [Ok]. *)
 let then_log steps ~name line result =
   Result.map (fun () -> log steps ~name line) result
 

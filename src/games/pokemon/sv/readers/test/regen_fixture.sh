@@ -302,6 +302,21 @@ cp "$here"/images/pokecenter-icons/*.jpg "$pi"
 (cd "$pi/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/pokecenter-icons.shifted.probes.jsonl"
 
+ft="$work/fast-travel-icons"
+mkdir -p "$ft/shifted"
+for dir in "$ft" "$ft/shifted"; do
+  cp games/pokemon/sv/assets/templates/fast_travel_icon.png "$dir"
+  cp games/pokemon/sv/assets/templates/pokecenter_icon.png "$dir"
+  "_build/default/$here/write_probe_spec.exe" fast-travel-icons > "$dir/spec.json"
+done
+cp "$here"/images/fast-travel-icons/*.jpg "$ft"
+(cd "$ft" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/fast-travel-icons.probes.jsonl"
+(cd "$here/images/fast-travel-icons" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$ft/shifted" $(ls *.jpg))
+(cd "$ft/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/fast-travel-icons.shifted.probes.jsonl"
+
 rm_dir="$work/remember-moves"
 mkdir -p "$rm_dir/shifted"
 for dir in "$rm_dir" "$rm_dir/shifted"; do

@@ -99,11 +99,15 @@ type fly_pulse = Sv_rules.Fly_route.pulse = {
 }
 [@@deriving show]
 
+type flypoint = Sv_rules.Fly_route.flypoint = Pokecenter | Fast_travel
+[@@deriving show]
+
 type fly_route = Sv_rules.Fly_route.t = {
   switch_to : region option;
   east_px : float;
   north_px : float;
   pulses : fly_pulse list;
+  snap_to : flypoint;
 }
 [@@deriving show]
 

@@ -24,6 +24,10 @@ type game_steps = {
   read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
       (** {!Sv_readers.Map_pokecenter_icons.read} on a fresh frame of the map.
       *)
+  read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
+      (** {!Sv_readers.Map_fast_travel_icons.read} on a fresh frame of the map,
+          less those by a Center's icon
+          ({!Sv_readers.Map_fast_travel_icons.away_from_centres}). *)
   submit : Wire.command list -> unit;
   now : unit -> float;  (** The daemon's clock, ms. *)
   failed : string -> string -> Engine_run.Failure.cause;
@@ -80,11 +84,10 @@ val fly :
   zoom:Sv_rules.Action.map_zoom ->
   route:Sv_rules.Fly_route.t ->
   (unit, Engine_run.Failure.cause) result
-(** Fast travel via the map (adapted from PokemonSV_AutoStoryTools.cpp and
-    PokemonSV_WorldNavigation.cpp): opens the map, clears map tutorials,
-    switches region if needed, zooms, moves the cursor, snaps to the nearest
-    Pokémon Center icon, and flies. Unlike the fork, supports region switching.
-*)
+(** Fast travel via the map (PokemonSV_AutoStoryTools.cpp,
+    PokemonSV_WorldNavigation.cpp): map, tutorials, region, zoom, the route's
+    pulses, a snap onto the nearest icon of the route's flypoint kind (a
+    Center's or a fast-travel icon, as the fork's FlyPoint), then the fly. *)
 
 val fly_here : game_steps -> (unit, Engine_run.Failure.cause) result
 (** On the map, flies to the flypoint under the cursor ({!Fly_from_map.fly}): a

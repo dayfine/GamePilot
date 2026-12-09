@@ -9,7 +9,22 @@ let region_of_name name =
   List.find_opt (fun r -> region_name r = name) [ Paldea; Kitakami; Blueberry ]
 
 type point = { x : float; y : float }
-type place = { name : string; region : region; at : point option }
+type flypoint = Pokecenter | Fast_travel
+
+let flypoint_name = function
+  | Pokecenter -> "pokecenter"
+  | Fast_travel -> "fast_travel"
+
+let flypoint_of_name name =
+  List.find_opt (fun f -> flypoint_name f = name) [ Pokecenter; Fast_travel ]
+
+type place = {
+  name : string;
+  region : region;
+  at : point option;
+  flypoint : flypoint;
+}
+
 type pulse = { stick : float * float; hold_ms : int }
 
 type t = {
@@ -17,6 +32,7 @@ type t = {
   east_px : float;
   north_px : float;
   pulses : pulse list;
+  snap_to : flypoint;
 }
 
 let ( let* ) = Result.bind
@@ -74,7 +90,14 @@ let plan ~from ~to_ ~anchor =
   let* switch_to, start = start ~from ~to_ ~anchor in
   let* target = point_of to_ in
   let east_px = target.x -. start.x and north_px = target.y -. start.y in
-  Ok { switch_to; east_px; north_px; pulses = pulses ~east_px ~north_px }
+  Ok
+    {
+      switch_to;
+      east_px;
+      north_px;
+      pulses = pulses ~east_px ~north_px;
+      snap_to = to_.flypoint;
+    }
 
 let axis_text ~positive ~negative ~stick px =
   match axis_pulses ~stick px with
@@ -95,7 +118,7 @@ let pulse_text ~east_px ~north_px =
   | [] -> "no pulse"
   | texts -> String.concat ", " texts
 
-let to_string { switch_to; east_px; north_px; pulses = _ } =
+let to_string { switch_to; east_px; north_px; pulses = _; snap_to = _ } =
   let move =
     Printf.sprintf "cursor %.0f px east, %.0f px north (%s)" east_px north_px
       (pulse_text ~east_px ~north_px)
