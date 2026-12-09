@@ -35,7 +35,8 @@
    the hide-and-seek's white triangle ({!Sv_readers.White_triangle}); given
    [battle-status], the lead card's poison badge ({!Sv_readers.Battle_status})
    with the HP bar's tip ({!Sv_readers.Battle_hp}); given [battle-bag], the
-   battle's Bag ({!Sv_readers.Battle_bag}); given
+   battle's Bag ({!Sv_readers.Battle_bag}); given [battle-bag-icons], the
+   Bag with its rows' icons ({!Sv_readers.Battle_bag_icons}); given
    [orthworm], Orthworm's body above the player
    ({!Sv_readers.Orthworm_in_sight}); given [wild-ball], the X under a wild
    battle's ball button ({!Sv_readers.Wild_ball_button}). Each
@@ -168,6 +169,10 @@ let () =
         @ Sv_readers.Battle_hp.probes ~picture:native)
   | [| _; "battle-bag" |] ->
       print (Sv_readers.Battle_bag.probes ~picture:native)
+  | [| _; "battle-bag-icons" |] ->
+      print
+        (Sv_readers.Battle_bag.probes ~picture:native
+        @ Sv_readers.Battle_bag_icons.probes ~picture:native)
   | [| _; "orthworm" |] ->
       print (Sv_readers.Orthworm_in_sight.probes ~picture:native)
   | [| _; "wild-ball" |] ->
@@ -183,4 +188,5 @@ let () =
          map-tutorial [LANGUAGE] | starter | radar | player-arrow | map-region \
          | map-place-menu | pokecenter-icons | fast-travel-icons | ride | \
          battle-menu | dex-rewards | dex-counts | remember-moves | evolution | \
-         white-triangle | battle-status | battle-bag | orthworm | wild-ball"
+         white-triangle | battle-status | battle-bag | orthworm | wild-ball | \
+         battle-bag-icons"
