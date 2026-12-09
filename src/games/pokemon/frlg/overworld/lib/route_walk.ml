@@ -93,8 +93,7 @@ let wait_out_warp t ~hold_again fade
   in
   Result.iter_error (fun c -> raise (Walk_failed c)) result
 
-(* Holds a leg; raises [Leg_blocked] when something on the way, like a sign,
-   interrupted hold after hold. *)
+(* Holds a leg; raises [Leg_blocked] when something on the way stops it. *)
 let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
     (spec : Grid_walker.Leg_spec.t) ~running ~wild ~turn_first ~seen =
   if turn_first then
@@ -120,7 +119,6 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
        if wild then after_wild_leg_watch_ms else after_leg_watch_ms
      in
      let late = Grid_walker.Leg_walker.clear_late_interrupts walker ~watch_ms in
-     (* A battle seen late may have cut the leg short of its wall. *)
      if late > 0 && spec.to_wall then (
        t.log "Route: walking to the wall again after it.";
        ignore (hold_spec spec : Grid_walker.Watch_along.t);
