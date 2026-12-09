@@ -1,7 +1,7 @@
 (** After a hold onto a warp: its fade, a map preview's fades if one shows, the
-    fade-in and the step out of a doorway, until the player takes input. Moved
-    out of {!Route_walk} unchanged but for its failures, now values; ported from
-    the fork's Overworld/PokemonFRLG_OverworldWalk. *)
+    fade-in and the step out of a doorway, until the player takes input; a
+    failure is a value. Ported from the fork's
+    Overworld/PokemonFRLG_OverworldWalk. *)
 
 val warp_fade_timeout_ms : int
 (** 3000: after a hold onto a warp, how long its fade may take to show. *)

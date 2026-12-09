@@ -60,10 +60,16 @@ let edge_bands i =
     (i.width - w, 0, w, i.height);
   ]
 
+(* How many edge quarters a scroll changes, at least: every quarter on a
+   textured screen. A person in a corner who turns or steps changes two, and
+   the fork's largest of the four reads that as a walk. *)
+let scrolled_quarters = 3
+
 let tap_scroll_change before after =
-  List.fold_left
-    (fun most (x, y, w, h) -> Float.max most (rmsd before after ~x ~y ~w ~h))
-    0. (edge_bands before)
+  edge_bands before
+  |> List.map (fun (x, y, w, h) -> rmsd before after ~x ~y ~w ~h)
+  |> List.sort (fun a b -> Float.compare b a)
+  |> fun changes -> List.nth changes (scrolled_quarters - 1)
 
 let still a b = rmsd a b ~x:0 ~y:0 ~w:a.width ~h:a.height <= still_rmsd
 

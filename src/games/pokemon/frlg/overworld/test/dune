@@ -53,6 +53,8 @@
   switch.probes.jsonl
   menus.switch.probes.jsonl)
  (libraries
+  ounit2
+  matchers
   gamepilot.table_test
   gamepilot.wire
   gamepilot.effects

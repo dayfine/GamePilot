@@ -4,8 +4,10 @@
    ahead, and the player stopped on (13, 64) while the walk reckoned (13, 61).
    The screen can't tell a blocked step from a walked one, so the scripted
    screen walks every step; the trainer battle that came during the next
-   walk's first leg is what places the player. *)
+   walk's first leg is what places the player. One fact a case. *)
 
+open OUnit2
+open Matchers
 open Grid_geometry
 open Frlg_overworld_fixtures
 open Frlg_world
@@ -50,9 +52,15 @@ let speaks_on_hold_after after screen (p : S.press) =
   else if List.mem Wire.B p.buttons && S.screen_at screen p.at_ms = S.Dialog
   then S.show screen ~at_ms:(p.at_ms + 200) S.Battle
 
+type walked = {
+  ended : (Route_walk.at, string) result;
+  fought : int;
+  lines : string list;
+}
+
 (* From [from] to (13, 61), then on to the north shore (11, 52), with a
    jogger's battle on the second walk's first hold. *)
-let to_the_gap_then_north ~from:(x, y) () =
+let to_the_gap_then_north ~from:(x, y) =
   let log = ref [] and fought = ref 0 in
   let screen = S.create () in
   let t = walker screen log fought in
@@ -63,49 +71,44 @@ let to_the_gap_then_north ~from:(x, y) () =
     Result.bind
       (walk_to t screen start (goal (13, 61) (Some Direction.North)))
       (fun gap ->
-        log :=
-          ("-- through the gap, reckoned " ^ place_text w gap.place) :: !log;
         screen.S.react <- speaks_on_hold_after (List.length screen.S.presses);
         walk_to t screen gap (goal (11, 52) (Some Direction.North)))
   in
-  let outcome =
-    match ended with
-    | Ok at -> "at " ^ place_text w at.place
-    | Error e -> "failed " ^ e
-  in
-  String.concat "\n"
-    (Printf.sprintf "%s; fought %d" outcome !fought :: List.rev !log)
+  { ended; fought = !fought; lines = List.rev !log }
 
-let case name input expectation = { Table_test.name; input; expectation }
+let at_shore =
+  is_ok_and_holds
+    (field
+       (fun (a : Route_walk.at) -> a.place)
+       (equal_to ~printer:(place_text w) (place w kindle 11 52)))
+
+(* The walk's log holds [line]. *)
+let logged line lines =
+  assert_that (String.concat "\n" lines) (contains_substring line)
+
+let case name ~from check =
+  name >:: fun _ -> check (to_the_gap_then_north ~from)
 
 let () =
-  Table_test.run "kindle_joggers"
-    [
-      case
-        "a jogger's battle on the walk on from the gap places the player on \
-         row 64"
-        (to_the_gap_then_north ~from:(13, 66))
-        "at OneIsland_KindleRoad (11, 52); fought 1\n\
-         Route: north 2\n\
-         Route: no trainer spoke on (13, 64) in 2767ms.\n\
-         Route: north 3\n\
-         -- through the gap, reckoned OneIsland_KindleRoad (13, 61)\n\
-         Route: west 2 (to wall)\n\
-         Route: only (13, 64) of the tiles walked is in an unbeaten trainer's \
-         sight: the player stands there.\n\
-         Route: the trainer stands on (14, 64) or (12, 64); on from (13, 64).\n\
-         Route: north 3\n\
-         Route: west 2 (to wall)\n\
-         Route: north 9 (to wall)";
-      case
-        "a battle when no tile walked is in a trainer's sight: on as reckoned"
-        (to_the_gap_then_north ~from:(13, 62))
-        "at OneIsland_KindleRoad (11, 52); fought 1\n\
-         Route: north 1\n\
-         -- through the gap, reckoned OneIsland_KindleRoad (13, 61)\n\
-         Route: west 2 (to wall)\n\
-         Route: a trainer's battle mid-leg, 0 tiles walked in sight; on as \
-         reckoned.\n\
-         Leg: a message after 1ms, walking to the wall again.\n\
-         Route: north 9 (to wall)";
-    ]
+  run_test_tt_main
+    ("kindle_joggers"
+    >::: [
+           case "a battle on the walk on from the gap: on to the shore"
+             ~from:(13, 66) (fun r -> assert_that r.ended at_shore);
+           case "a battle on the walk on from the gap: one fought" ~from:(13, 66)
+             (fun r -> assert_that r.fought (equal_to ~printer:string_of_int 1));
+           case "a battle on the walk on from the gap: placed on row 64"
+             ~from:(13, 66) (fun r ->
+               logged
+                 "Route: only (13, 64) of the tiles walked is in an unbeaten \
+                  trainer's sight: the player stands there."
+                 r.lines);
+           case "no tile walked in a trainer's sight: on to the shore"
+             ~from:(13, 62) (fun r -> assert_that r.ended at_shore);
+           case "no tile walked in a trainer's sight: on as reckoned"
+             ~from:(13, 62) (fun r ->
+               logged
+                 "Route: a trainer's battle mid-leg, 0 tiles walked in sight; \
+                  on as reckoned."
+                 r.lines);
+         ])

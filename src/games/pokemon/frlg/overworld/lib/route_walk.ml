@@ -20,11 +20,14 @@ let after_wild_leg_watch_ms = 3500
 let max_sign_rejoins = 2
 
 exception Walk_failed of Pokemon_engine.Failure.cause
-exception Leg_blocked
 
-(* A trainer's battle mid-leg placed the player, as a crossing's stop. *)
-exception
-  Placed_by_trainer of Frlg_steps.world * at * Trainer_sight.trainer list
+(* Why a leg stopped short: something on the way, like a sign, or a trainer's
+   battle mid-leg that placed the player, as a crossing's stop. *)
+type leg_stop =
+  | Sign_ahead
+  | Placed_by_trainer of Frlg_steps.world * at * Trainer_sight.trainer list
+
+exception Leg_blocked of leg_stop
 
 let fail code fmt =
   Printf.ksprintf
@@ -53,7 +56,7 @@ let fight_placing t ~beaten leg () =
         let at =
           { place = at; facing = Some leg.Grid_planning.Leg.direction }
         in
-        raise (Placed_by_trainer (world, at, fought))
+        raise (Leg_blocked (Placed_by_trainer (world, at, fought)))
     | Walked -> ()
   in
   Result.map
@@ -74,7 +77,9 @@ let walker t ~beaten leg ~running ~wild : Grid_walker.Leg_walker.t =
 
 (* A warp's fade, preview and fade-in waited out ({!Warp_wait}). With no fade
    the leg is held once more: a hold sent as the screen comes back from a
-   battle can only turn the player, short of the warp. *)
+   battle can only turn the player, short of the warp. Unlike the fork, which
+   taps into the warp one step at a time up to twice, the whole leg is held
+   again. *)
 let wait_out_warp t ~hold_again fade
     (leg : Connected_maps.place Grid_planning.Leg.t) =
   let preview =
@@ -104,7 +109,7 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
     let fade = Grid_walker.Watch_along.create Warp_wait.faded in
     let hold_watchers = if leg.warps then [ fade ] else [] in
     let result = Grid_walker.Leg_walker.walk_leg ~hold_watchers walker spec in
-    if result.stopped then raise Leg_blocked;
+    if result.stopped then raise (Leg_blocked Sign_ahead);
     fade
   in
   let fade = hold_once () in
@@ -264,10 +269,12 @@ and walk_on t ~beaten ~before at legs =
       | Walked next -> walk_on t ~beaten ~before:(Some leg) next rest
       | Stopped_by_trainer (world, at, beaten) ->
           walk_past_trainer t ~beaten world at leg.direction legs
-      | exception Placed_by_trainer (world, at, fought) ->
-          let beaten = fought @ beaten in
-          walk_past_trainer t ~beaten world at leg.direction legs
-      | exception Leg_blocked -> Error (t, beaten, rejoin t ~before leg legs))
+      | exception Leg_blocked stop -> stopped t ~beaten ~before leg legs stop)
+
+and stopped t ~beaten ~before leg legs = function
+  | Placed_by_trainer (world, at, fought) ->
+      walk_past_trainer t ~beaten:(fought @ beaten) world at leg.direction legs
+  | Sign_ahead -> Error (t, beaten, rejoin t ~before leg legs)
 
 let rec walk_legs t ~beaten ~rejoins at legs =
   match walk_on t ~beaten ~before:None at legs with
