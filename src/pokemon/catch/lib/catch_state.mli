@@ -86,7 +86,8 @@ type setup_config = {
       (** 1-based move slot of the setup move (e.g. Swords Dance). *)
   uses : int;  (** Number of setup turns to execute before chipping. *)
   require_status : bool;
-      (** When [true], apply status (e.g. Sleep) before setting up. *)
+      (** When [true], apply status (e.g. Sleep) before setting up; with no
+          status user left, setup is skipped. *)
 }
 (** Configuration for an optional stat-boosting setup phase during the foe's
     first sleep (e.g. 2× Swords Dance before False Swiping). *)
@@ -109,8 +110,8 @@ type heavy_chipper_config = {
       (** Stop heavy-chipping once the foe's HP ratio is at or below this floor
           (e.g. [0.30] for 30%) so a critical hit cannot KO the target. *)
   require_status : bool;
-      (** When [true], apply a status condition before sending in the chipper.
-      *)
+      (** When [true], apply a status condition before sending in the chipper
+          while a status user is left. *)
 }
 (** Configuration for an optional bruiser/tank that winds a healthy foe down to
     [foe_hp_floor] before handing off to {!false_swipe_config}. *)
@@ -119,9 +120,9 @@ type false_swipe_config = {
   slot : int;  (** 1-based party slot of the False Swipe user. *)
   move_slot : int;  (** 1-based move slot of False Swipe. *)
   require_status : bool;
-      (** When [true], apply a status before sending in the False Swiper (unless
-          no status setter is left and the foe is in the red), and switch to a
-          healthy wall before throwing balls. *)
+      (** When [true], apply a status before sending in the False Swiper while a
+          status user is left, and switch to a healthy wall before throwing
+          balls. *)
   hp_floor : float;
       (** Minimum HP ratio before retreating to the wall (or healing). *)
 }
@@ -148,8 +149,8 @@ type policy = {
   status_tries : int option;
       (** Consecutive status turns that may leave the foe without a status
           before that status move is given up; once every configured status move
-          is given up this way, the policy pauses instead of burning turns.
-          [None] never gives a status move up for missing. *)
+          is given up this way, the catch goes on without a status. [None] never
+          gives a status move up for missing. *)
   setup : setup_config option;
       (** Optional stat-boosting setup phase (e.g. Swords Dance) executed during
           the foe's first sleep before chipping. *)
@@ -210,7 +211,8 @@ type command =
   | Use_medicine of string
       (** Use the named medicine from the Bag on the active member. *)
   | Pause_for_user of string
-      (** Stop automation safely and hand control back to the player. *)
+      (** Stop automation safely and hand control back to the player: only at
+          [max_turns] or [max_balls]. *)
 
 val describe_command : command -> string
 (** Short human-readable description of a {!command} for logs. *)

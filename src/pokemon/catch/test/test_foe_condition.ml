@@ -321,8 +321,8 @@ let test_moves_out _ =
        (Switch_to 2));
   assert_that
     (decide ~active_hp:1.0 ~foe_hp:1.0 ~setup_done:2 [ (2, 2) ])
-    (is_command ~msg:"False Swipe out, foe at full HP"
-       (Pause_for_user "foe above HP target and False Swipe out of PP"))
+    (is_command ~msg:"False Swipe out, foe at full HP: a ball"
+       (Throw_ball "Luxury Ball"))
 
 (* The runner keeps a refused move out and decides again: no turn used. *)
 let test_refused_move_runner _ =
