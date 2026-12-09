@@ -314,10 +314,6 @@ all of dex #1-#150: one per species, plus one more of a line's first stage for e
 FireRed has no source of in Kanto (that one is evolved from a copy: two Caterpie, one kept and one
 for Butterfree), with the reason and the checkpoint that catches it.
 
-Most lines are generated from `assets/dex_obtainability.json` (pret's wild encounters, evolutions, gifts and statics) by
-`assets/extract/make_frlg_dex_needs.py`; the lines typed by hand come first and win where they
-differ. Rerun the script after a plan, a hand line or the asset changes.
-
 An evolution wild only out of reach counts the same: Dragonair only from the Safari Zone's Super
 Rod, Persian only on the Sevii Islands, Seadra only by Super Rod off Cinnabar or the Sevii Islands.
 A static encounter counts as a source (Electrode in the Power Plant, Hypno in the story).

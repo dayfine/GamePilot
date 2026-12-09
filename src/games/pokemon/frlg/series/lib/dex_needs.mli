@@ -2,10 +2,10 @@
     many shinies of each species it wants, the reason and the checkpoint that
     catches it. Format ["gamepilot-dex-needs/1"]:
     [{"format", "game", "rule", "needs": [{"species", "wanted", "why",
-     "checkpoint", "also", "needs", "generated"}]}]; optional ["also"]: the
-    evolutions this line supplies, which a census counts as it
+     "checkpoint", "also", "needs"}]}]; optional ["also"]: the evolutions this
+    line supplies, which a census counts as it
     ({!Frlg_actions.Census_ledger.line}); ["needs"]: what it needs beyond
-    FireRed's catches; ["generated"]: written by a script. *)
+    FireRed's catches. *)
 
 val file_name : string
 (** ["needs.json"]. *)
