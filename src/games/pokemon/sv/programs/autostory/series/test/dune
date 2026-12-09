@@ -95,6 +95,7 @@
   matchers
   yojson
   gamepilot.sv_autostory_series
+  gamepilot.replay
   gamepilot.run_flags
   gamepilot.run_options))
 

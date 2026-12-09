@@ -162,9 +162,8 @@ let cortondo_gym_battle_plan =
    mounting, riding north and pushing through the front doors; the first
    pass's wire log, which started without a reload. The fly now reads the menu
    at the map's cursor (Sv_readers.Map_place_menu), whose probes these logs
-   predate: both replays get past the fly's subscribe (a probe added since a
-   recording reads missing) and diverge where the fly reads the menu at the
-   cursor, until a console pass records them again. *)
+   predate: both replays diverge at the fly's subscribe until a console pass
+   records them again. *)
 let fly_blueberry_to_academy_plan = "fly_blueberry_to_academy.plan.json"
 
 (* One walk by ride that mounts itself: console A's pass of this probe on
@@ -249,12 +248,32 @@ let with_recorded_menu ?before_event plan run =
       Yojson.Safe.to_file path (patch plan "checkpoint" checkpoint);
       run path)
 
+(* The main menu's party-card probes (Sv_readers.Main_menu), which every
+   recording made before they were read lacks: those replays allow exactly
+   these as new, and they read missing. *)
+let party_cards =
+  Replay.Allowed
+    [
+      "sv.main_menu_party0_name";
+      "sv.main_menu_party0_corner";
+      "sv.main_menu_party1_name";
+      "sv.main_menu_party1_corner";
+      "sv.main_menu_party2_name";
+      "sv.main_menu_party2_corner";
+      "sv.main_menu_party3_name";
+      "sv.main_menu_party3_corner";
+      "sv.main_menu_party4_name";
+      "sv.main_menu_party4_corner";
+      "sv.main_menu_party5_name";
+      "sv.main_menu_party5_corner";
+    ]
+
 let replay ?(reload = false) ?(save_end = false) ?(check_game = false)
-    ?(plan = plan) ?(options = []) ?(recorded_menu = false) ?before_event log
-    code _ =
+    ?(plan = plan) ?(options = []) ?(recorded_menu = false) ?before_event
+    ?new_probes log code _ =
   let run path =
     assert_that
-      (Runs.replay ~reload ~save_end ~check_game log path options)
+      (Runs.replay ~reload ~save_end ~check_game ?new_probes log path options)
       (is_ok_and_holds (equal_to ~printer:string_of_int code))
   in
   if recorded_menu then with_recorded_menu ?before_event plan run else run plan
@@ -264,10 +283,10 @@ let replay_at_menu = replay ~recorded_menu:true
 (* A recording from before walks fought wild battles, when they fled at once:
    it replays up to that battle, and stops where the recorded flee pressed Up
    at wire log line [line]. *)
-let replay_to_wild_battle ?(options = []) ~plan log ~line _ =
+let replay_to_wild_battle ?(options = []) ?new_probes ~plan log ~line _ =
   with_recorded_menu plan (fun path ->
       assert_that
-        (Runs.replay ~save_end:true log path options)
+        (Runs.replay ~save_end:true ?new_probes log path options)
         (is_error_and_holds
            (all_of
               [
@@ -280,10 +299,10 @@ let replay_to_wild_battle ?(options = []) ~plan log ~line _ =
    replays up to the first Plus, at wire log line [line], where X now opens
    the menu instead. *)
 let replay_to_ride_read ?(reload = false) ?(recorded_menu = false)
-    ?(options = []) ~plan log ~line _ =
+    ?(options = []) ?new_probes ~plan log ~line _ =
   let run path =
     assert_that
-      (Runs.replay ~reload log path options)
+      (Runs.replay ~reload ?new_probes log path options)
       (is_error_and_holds
          (all_of
             [
@@ -336,20 +355,18 @@ let new_game_any_language _ =
       assert_bool message (String.starts_with ~prefix:"replay diverged" message)
 
 (* A log recorded before the fly read the menu at the map's cursor: the run
-   matches it up to that read, which finds the menu's probes missing, so the
-   run gives up the fly (its unsubscribe) where the log pressed on, at wire log
-   line [line]. *)
+   matches it up to the fly's subscribe (id 8), which now adds the menu's
+   probes. *)
 let diverges_at_fly ?(options = [ "language=zh-Hant" ]) ?(check_game = false)
-    ~line ~plan log _ =
+    ?(subscribe_id = 8) ?new_probes ~plan log _ =
   assert_that
-    (Runs.replay ~check_game log plan options)
+    (Runs.replay ~check_game ?new_probes log plan options)
     (is_error_and_holds
        (all_of
           [
+            contains_substring "replay diverged";
             contains_substring
-              (Printf.sprintf "replay diverged: wire log line %d:" line);
-            contains_substring "program sent unsubscribe";
-            contains_substring "log has submit";
+              (Printf.sprintf "log has subscribe (id %d)" subscribe_id);
           ]))
 
 let () =
@@ -365,115 +382,125 @@ let () =
            "recorded map tutorial"
            >:: replay ~plan:map_tutorial_plan "map_tutorial.wire.jsonl" 0;
            "recorded pick starter"
-           >:: replay ~plan:pick_starter_plan "pick_starter.wire.jsonl" 0;
+           >:: replay ~new_probes:party_cards ~plan:pick_starter_plan
+                 "pick_starter.wire.jsonl" 0;
            "recorded Nemona battle"
-           >:: replay_at_menu ~plan:nemona_battle_plan
+           >:: replay_at_menu ~new_probes:party_cards ~plan:nemona_battle_plan
                  "nemona_battle.wire.jsonl" 0;
            "recorded Mom's sandwich"
-           >:: replay_at_menu ~plan:mom_sandwich_plan "mom_sandwich.wire.jsonl"
-                 0;
+           >:: replay_at_menu ~new_probes:party_cards ~plan:mom_sandwich_plan
+                 "mom_sandwich.wire.jsonl" 0;
            "recorded mystery cry (up to its wild-battle flee)"
-           >:: replay_to_wild_battle ~plan:mystery_cry_plan
-                 ~options:[ "language=en" ] "mystery_cry.wire.jsonl" ~line:38;
+           >:: replay_to_wild_battle ~new_probes:party_cards
+                 ~plan:mystery_cry_plan ~options:[ "language=en" ]
+                 "mystery_cry.wire.jsonl" ~line:38;
            "recorded rescue legendary"
-           >:: replay_at_menu ~plan:rescue_legendary_plan
-                 "rescue_legendary.wire.jsonl" 0;
+           >:: replay_at_menu ~new_probes:party_cards
+                 ~plan:rescue_legendary_plan "rescue_legendary.wire.jsonl" 0;
            "recorded Arven battle"
            (* Its log ends where its save began: that save waited 22 s for a
               menu the reader now sees at once (Menu_highlight's spread), so
               the rest no longer matched. The other recordings keep the save. *)
-           >:: replay_at_menu ~plan:arven_battle_plan "arven_battle.wire.jsonl"
-                 0;
+           >:: replay_at_menu ~new_probes:party_cards ~plan:arven_battle_plan
+                 "arven_battle.wire.jsonl" 0;
            "recorded Lighthouse Nemona"
-           >:: replay_at_menu ~plan:lighthouse_nemona_plan
-                 "lighthouse_nemona.wire.jsonl" 0;
+           >:: replay_at_menu ~new_probes:party_cards
+                 ~plan:lighthouse_nemona_plan "lighthouse_nemona.wire.jsonl" 0;
            "recorded Los Platos (up to its wild-battle flee)"
-           >:: replay_to_wild_battle ~plan:los_platos_plan
-                 "los_platos.wire.jsonl" ~line:1546;
+           >:: replay_to_wild_battle ~new_probes:party_cards
+                 ~plan:los_platos_plan "los_platos.wire.jsonl" ~line:1546;
            "recorded Mesagoza South (up to its wild-battle flee)"
-           >:: replay_to_wild_battle ~plan:mesagoza_south_plan
-                 "mesagoza_south.wire.jsonl" ~line:1713;
+           >:: replay_to_wild_battle ~new_probes:party_cards
+                 ~plan:mesagoza_south_plan "mesagoza_south.wire.jsonl"
+                 ~line:1713;
            "recorded Nemona Mesagoza"
-           >:: replay_at_menu ~save_end:true ~plan:nemona_mesagoza_plan
-                 "nemona_mesagoza.wire.jsonl" 0;
+           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:nemona_mesagoza_plan "nemona_mesagoza.wire.jsonl" 0;
            "recorded Team Star"
-           >:: replay_at_menu ~save_end:true ~plan:team_star_plan
-                 "team_star.wire.jsonl" 0;
+           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:team_star_plan "team_star.wire.jsonl" 0;
            "recorded Jacq classroom"
-           >:: replay_at_menu ~save_end:true ~plan:jacq_classroom_plan
-                 "jacq_classroom.wire.jsonl" 0;
+           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:jacq_classroom_plan "jacq_classroom.wire.jsonl" 0;
            "recorded Arven cafeteria"
-           >:: replay_at_menu ~save_end:true ~plan:arven_cafeteria_plan
-                 "arven_cafeteria.wire.jsonl" 0;
+           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:arven_cafeteria_plan "arven_cafeteria.wire.jsonl" 0;
            "recorded Staff room"
-           >:: replay_at_menu ~save_end:true ~plan:staff_room_plan
-                 "staff_room.wire.jsonl" 0;
+           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:staff_room_plan "staff_room.wire.jsonl" 0;
            "recorded Director's office"
-           >:: replay_at_menu ~save_end:true ~plan:directors_office_plan
-                 "directors_office.wire.jsonl" 0;
+           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:directors_office_plan "directors_office.wire.jsonl" 0;
            "recorded Dorm"
-           >:: replay_at_menu ~save_end:true ~plan:dorm_plan "dorm.wire.jsonl" 0;
+           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:dorm_plan "dorm.wire.jsonl" 0;
            (* Recorded before get_off_ride: its log ends riding, and the saves
               are past it, so the dismount is covered at the next fresh
               playthrough. *)
            "recorded Treasure Hunt (up to its dismount)"
-           >:: replay_at_menu ~save_end:true ~plan:treasure_hunt_plan
-                 ~before_event:"get_off_ride" "treasure_hunt.wire.jsonl" 0;
+           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:treasure_hunt_plan ~before_event:"get_off_ride"
+                 "treasure_hunt.wire.jsonl" 0;
            "recorded Mesagoza West Gate"
-           >:: replay_at_menu ~save_end:true ~plan:mesagoza_west_gate_plan
-                 "mesagoza_west_gate.wire.jsonl" 0;
+           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:mesagoza_west_gate_plan "mesagoza_west_gate.wire.jsonl" 0;
            "recorded South Province Area Two (up to its mount)"
-           >:: replay_to_ride_read ~recorded_menu:true
+           >:: replay_to_ride_read ~new_probes:party_cards ~recorded_menu:true
                  ~plan:south_province_area_two_plan
                  "south_province_area_two.wire.jsonl" ~line:17;
            "recorded Cortondo East (up to its mount)"
-           >:: replay_to_ride_read ~recorded_menu:true ~plan:cortondo_east_plan
-                 "cortondo_east.wire.jsonl" ~line:17;
+           >:: replay_to_ride_read ~new_probes:party_cards ~recorded_menu:true
+                 ~plan:cortondo_east_plan "cortondo_east.wire.jsonl" ~line:17;
            "recorded Cortondo Gym reception (register and walk to West \
             Pokécenter)"
-           >:: replay_at_menu ~save_end:true ~plan:cortondo_gym_reception_plan
+           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:cortondo_gym_reception_plan
                  "cortondo_gym_reception.wire.jsonl" 0;
            "recorded Olive Roll Trainer 1 (up to its mount)"
-           >:: replay_to_ride_read ~plan:olive_roll_trainer_1_plan
-                 ~options:[ "language=en" ] "olive_roll_trainer_1.wire.jsonl"
-                 ~line:17;
+           >:: replay_to_ride_read ~new_probes:party_cards
+                 ~plan:olive_roll_trainer_1_plan ~options:[ "language=en" ]
+                 "olive_roll_trainer_1.wire.jsonl" ~line:17;
            "a checkpoint past the new game takes the run's game (its check \
             runs live, before a first attempt, not in a replay)"
-           >:: replay_to_ride_read ~plan:olive_roll_trainer_1_plan
+           >:: replay_to_ride_read ~new_probes:party_cards
+                 ~plan:olive_roll_trainer_1_plan
                  ~options:[ "language=en"; "game=violet" ]
                  "olive_roll_trainer_1.wire.jsonl" ~line:17;
            "recorded Olive Roll Trainer 2 (Disable rotation, send-in, Auto \
             Heal)"
-           >:: replay ~plan:olive_roll_trainer_2_plan
+           >:: replay ~new_probes:party_cards ~plan:olive_roll_trainer_2_plan
                  ~options:[ "language=zh-Hant" ]
                  "olive_roll_trainer_2.wire.jsonl" 0;
            "recorded Cortondo Gym entry (Pokecenter heal, up to its mount)"
-           >:: replay_to_ride_read ~reload:true ~recorded_menu:true
-                 ~plan:cortondo_gym_entry_plan "cortondo_gym_entry.wire.jsonl"
-                 ~line:2784;
+           >:: replay_to_ride_read ~new_probes:party_cards ~reload:true
+                 ~recorded_menu:true ~plan:cortondo_gym_entry_plan
+                 "cortondo_gym_entry.wire.jsonl" ~line:2784;
            "recorded Cortondo Gym battle (defeat Katy for Bug Badge, exit Gym)"
-           >:: replay_at_menu ~plan:cortondo_gym_battle_plan
-                 "cortondo_gym_battle.wire.jsonl" 0;
+           >:: replay_at_menu ~new_probes:party_cards
+                 ~plan:cortondo_gym_battle_plan "cortondo_gym_battle.wire.jsonl"
+                 0;
            "recorded Kitakami bus stop to Mossui Town"
-           >:: replay ~plan:bus_stop_to_mossui_plan
+           >:: replay ~new_probes:party_cards ~plan:bus_stop_to_mossui_plan
                  "bus_stop_to_mossui.wire.jsonl" 0;
            "recorded Blueberry Academy entrance (welcome double battle, \
             send-in by HP bars, up to its save)"
-           >:: replay ~plan:academy_entrance_plan "academy_entrance.wire.jsonl"
-                 0;
+           >:: replay ~new_probes:party_cards ~plan:academy_entrance_plan
+                 "academy_entrance.wire.jsonl" 0;
            "recorded Terarium (ticket gates, tunnel, Lacey's tour)"
-           >:: replay ~save_end:true ~plan:terarium_plan
+           >:: replay ~new_probes:party_cards ~save_end:true ~plan:terarium_plan
                  ~options:[ "language=zh-Hant" ] "terarium.wire.jsonl" 0;
            "fly from Blueberry to the academy: diverges at the menu's probes"
-           >:: diverges_at_fly ~line:126 ~plan:fly_blueberry_to_academy_plan
+           >:: diverges_at_fly ~new_probes:party_cards
+                 ~plan:fly_blueberry_to_academy_plan
                  "fly_blueberry_to_academy.wire.jsonl";
            "a walk by ride after a fly: diverges at the menu's probes"
-           >:: diverges_at_fly ~line:247 ~plan:ride_into_academy_plan
-                 "ride_into_academy.wire.jsonl";
+           >:: diverges_at_fly ~new_probes:party_cards
+                 ~plan:ride_into_academy_plan "ride_into_academy.wire.jsonl";
            "fly back to Cortondo West: diverges at the menu's probes"
-           >:: diverges_at_fly ~plan:back_to_cortondo_plan ~check_game:true
+           >:: diverges_at_fly ~new_probes:party_cards
+                 ~plan:back_to_cortondo_plan ~check_game:true
                  ~options:[ "language=en"; "game=violet" ]
-                 ~line:378 "back_to_cortondo.wire.jsonl";
+                 ~subscribe_id:18 "back_to_cortondo.wire.jsonl";
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;

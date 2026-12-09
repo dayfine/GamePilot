@@ -28,25 +28,46 @@ let read_place m =
     | Some row -> Some { side = Left; row }
     | None -> Some { side = Right; row = 0 }
 
+type game_steps = {
+  read_place : unit -> place option;
+  press : Wire.button -> unit;
+  settle : unit -> unit;
+}
+
 let max_moves = 20
 let settle_ms = 1_000
 
+let read_menu_place ~open_ms () =
+  wait_until ~timeout_ms:open_ms (fun () ->
+      Option.bind (read_frame ()) read_place)
+
+let menu_game_steps ~open_ms ~cooldown_ms =
+  {
+    read_place = read_menu_place ~open_ms;
+    press = press ~cooldown_ms;
+    settle = (fun () -> wait_ms settle_ms);
+  }
+
+let not_reached name =
+  Error
+    (Printf.sprintf "the main menu's cursor is not on %s after %d moves." name
+       max_moves)
+
+(* [reached]: the last read was at the target, and the settle since. *)
+let rec to_place steps ~name target ~moves ~reached =
+  match steps.read_place () with
+  | None -> Error "the main menu's cursor is not read."
+  | Some at when at = target && reached -> Ok ()
+  | Some at when at = target ->
+      steps.settle ();
+      to_place steps ~name target ~moves ~reached:true
+  | Some _ when moves >= max_moves -> not_reached name
+  | Some at ->
+      Option.iter steps.press (step ~at ~target);
+      to_place steps ~name target ~moves:(moves + 1) ~reached:false
+
+let lead_card_with steps =
+  to_place steps ~name:"the lead's card" lead_card ~moves:0 ~reached:false
+
 let to_lead_card ~open_ms ~cooldown_ms =
-  let read () =
-    wait_until ~timeout_ms:open_ms (fun () ->
-        Option.bind (read_frame ()) read_place)
-  in
-  let rec go ~moves ~reached =
-    match read () with
-    | None -> Error "the main menu's cursor is not read."
-    | Some at when at = lead_card && reached -> Ok ()
-    | Some at when at = lead_card ->
-        wait_ms settle_ms;
-        go ~moves ~reached:true
-    | Some _ when moves >= max_moves ->
-        Error "the main menu's cursor is not on the lead's card after 20 moves."
-    | Some at ->
-        Option.iter (press ~cooldown_ms) (step ~at ~target:lead_card);
-        go ~moves:(moves + 1) ~reached:false
-  in
-  go ~moves:0 ~reached:false
+  lead_card_with (menu_game_steps ~open_ms ~cooldown_ms)

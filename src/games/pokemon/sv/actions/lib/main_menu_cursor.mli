@@ -19,8 +19,23 @@ val lead_card : place
 val step : at:place -> target:place -> Wire.button option
 (** The press from [at] toward [target]; [None] at the target. *)
 
-val to_lead_card : open_ms:int -> cooldown_ms:int -> (unit, string) result
+type game_steps = {
+  read_place : unit -> place option;
+      (** Where the cursor is, waiting for the menu; [None] when not read. *)
+  press : Wire.button -> unit;  (** One press, its cooldown after. *)
+  settle : unit -> unit;  (** The second's wait at the target. *)
+}
+(** What moving the cursor reads and does in the game. *)
+
+val menu_game_steps : open_ms:int -> cooldown_ms:int -> game_steps
+(** The Switch's: {!Sv_readers.Menu_highlight} and
+    {!Sv_readers.Main_menu.party_cursor} read, each read waiting up to
+    [open_ms]; [cooldown_ms] after each press. *)
+
+val lead_card_with : game_steps -> (unit, string) result
 (** With the main menu open, the cursor moved to the lead's card from anywhere
-    ({!Sv_readers.Menu_highlight} and {!Sv_readers.Main_menu.party_cursor} read,
-    each read waiting up to [open_ms]; [cooldown_ms] after each press). [Error]
-    when the menu is not read or the card not reached. *)
+    (the list, or any party card the game remembered). [Error] when the menu is
+    not read or the card not reached. *)
+
+val to_lead_card : open_ms:int -> cooldown_ms:int -> (unit, string) result
+(** {!lead_card_with} the {!menu_game_steps}. *)
