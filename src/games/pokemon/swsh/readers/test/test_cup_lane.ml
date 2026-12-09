@@ -44,21 +44,30 @@ let stats id pick =
 let low f l = List.fold_left (fun a s -> Float.min a (f s)) Float.infinity l
 let high f l = List.fold_left (fun a s -> Float.max a (f s)) 0. l
 let blue (s : Switch.Box_color.stats) = s.mean.b
+let min_blue = 63.
+let min_purple_tint = 0.41
 
-let red_over_green (s : Switch.Box_color.stats) =
+(* Red less green, over blue, as Cup_lane reads it. *)
+let purple_tint (s : Switch.Box_color.stats) =
   (s.mean.r -. s.mean.g) /. s.mean.b
 
-(* The lane frames against each limit, and the closest not-lane frame with
-   enough blue. *)
+(* The lane frames against each limit, and the closest not-lane frames on each:
+   the highest tint among those with enough blue, and the highest blue among
+   those whose tint passes. *)
 let headroom _ =
   let side = stats id lane in
   let others = stats id (fun p -> not (lane p)) in
-  let blue_others = List.filter (fun s -> blue s >= 60.) others in
+  let blue_others = List.filter (fun s -> blue s >= min_blue) others in
+  let tint_others =
+    List.filter (fun s -> purple_tint s >= min_purple_tint) others
+  in
   Printf.printf
-    "cup lane: (red - green) / blue >= %.3f (limit 0.41), blue >= %.1f (limit \
-     60); not-lane frames with blue >= 60: (red - green) / blue <= %.3f\n"
-    (low red_over_green side) (low blue side)
-    (high red_over_green blue_others);
+    "cup lane: lane frames: tint >= %.3f, blue >= %.2f; not-lane frames: tint \
+     <= %.3f where blue >= %.0f, blue <= %.2f where tint >= %.2f (limits: tint \
+     %.2f, blue %.0f)\n"
+    (low purple_tint side) (low blue side)
+    (high purple_tint blue_others)
+    min_blue (high blue tint_others) min_purple_tint min_purple_tint min_blue;
   assert_that (List.length side)
     (equal_to ~printer:string_of_int ((shifts + 1) * 14))
 
