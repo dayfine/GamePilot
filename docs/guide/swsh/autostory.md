@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.56-stow-on-side-gym-cup-1 --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.57-stow-on-side-gym-cup-2 --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -135,8 +135,9 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.54-stow-on-side-hop | Stow-on-Side: through the market to the stadium stairs and Hop's battle |
 | 04.55-stow-on-side-gym-entry | Stow-on-Side Stadium: up the stairs, in and registered for the Gym mission |
 | 04.56-stow-on-side-gym-cup-1 | Stow-on-Side Gym mission: the first teacup course and its trainer |
+| 04.57-stow-on-side-gym-cup-2 | Stow-on-Side Gym mission: the second teacup course and its trainer |
 
-<!-- plans: 1af8d91fd8f3 -->
+<!-- plans: db558e400f63 -->
 <!-- /generated -->
 
 ## When it stops
