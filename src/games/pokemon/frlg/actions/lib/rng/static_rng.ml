@@ -263,11 +263,7 @@ let run game_steps ~attempts (plan : Capture_plan.t) ~party =
         Wild_rng.run ~label:"Static RNG" ~attempt:n ~total:attempts game_steps
           single_plan ~party
       in
-      let e = r.end_ in
-      if
-        n < attempts
-        && Wild_rng.(e = Not_shiny || e = Not_shiny_intro || got_away e)
-      then loop (n + 1)
+      if n < attempts && Wild_rng.is_miss r.end_ then loop (n + 1)
       else { end_ = r.end_; attempts = n; capture = r.capture }
     in
     loop 1
@@ -290,9 +286,7 @@ let message r =
       Printf.sprintf "Static RNG: the catch is not shiny after %d attempt(s)."
         r.attempts
   | Not_shiny_intro ->
-      Printf.sprintf
-        "Static RNG: battle intro was not shiny after %d attempt(s); skipped \
-         catch."
+      Printf.sprintf "Static RNG: no shiny intro in %d attempt(s), no catch."
         r.attempts
   | Catch_paused reason -> "Static RNG: catch paused for user: " ^ reason ^ "."
   | Capture_ended e ->
