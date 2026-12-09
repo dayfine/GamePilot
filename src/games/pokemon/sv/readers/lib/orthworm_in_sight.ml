@@ -4,15 +4,12 @@ let search_box =
   Switch.Native_box.of_fractions
     { left = 0.30; top = 0.10; width = 0.40; height = 0.36 }
 
-(* Orthworm's body is pink-red: red 52 to 146 over green at the 1st and 95th
-   percentiles of its pixels on the console's frames (lit by sun or not), its
-   blue from 12 under green to 32 over. Sunlit sand and rock are nearly as red
-   but their red sits only 15 to 25 over green and their blue 20 to 46 under
-   it, which one box over red, green and blue cannot tell apart. So ten
-   ranges, each a mask of its own, slice green 30 wide in steps of 15 from 20;
-   in each, red starts 30 over the slice's top green and blue 30 under it.
-   Orthworm's pixels fall in several slices (and its blob splits between them);
-   sand's never do. *)
+(* Orthworm's body is pink-red: red 52 to 146 over green on console frames,
+   blue from 12 under green to 32 over. Sunlit sand is nearly as red (15 to
+   25 over green, blue 20 to 46 under), too close for one box over red, green
+   and blue. So ten masks slice green 30 wide in steps of 15 from 20; in each,
+   red starts 30 over the slice's top green and blue 30 under it. Orthworm's
+   pixels fall in several slices; sand's never do. *)
 let slice_width = 30
 let slice_step = 15
 let first_green = 20

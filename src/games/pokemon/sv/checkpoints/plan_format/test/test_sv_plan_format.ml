@@ -150,6 +150,46 @@ type remember_move = Sv_rules.Remember_move.t = {
 }
 [@@deriving show]
 
+type heal_trigger = Heal_policy.Heal_rule.trigger =
+  | Poisoned
+  | Hp_yellow
+  | Hp_below
+[@@deriving show]
+
+type heal_item_kind = Heal_policy.Heal_rule.item_kind =
+  | Hp_restore
+  | Poison_cure
+[@@deriving show]
+
+type heal_item = Heal_policy.Heal_rule.item =
+  | Row of int
+  | Kind of heal_item_kind
+[@@deriving show]
+
+type heal_rule = Heal_policy.Heal_rule.t = {
+  item : heal_item;
+  trigger : heal_trigger;
+  max_uses : int;
+  stock : int option;
+  hp_below : int option;
+}
+[@@deriving show]
+
+type mart_buy = Sv_rules.Mart_order.buy = {
+  row : int;
+  item : string;
+  quantity : int;
+  price : int;
+}
+[@@deriving show]
+
+type mart_order = Sv_rules.Mart_order.t = {
+  badges : int;
+  budget : int option;
+  buys : mart_buy list;
+}
+[@@deriving show]
+
 type action = Sv_rules.Action.t =
   | Opening_movie
   | Walk of walk
@@ -164,7 +204,7 @@ type action = Sv_rules.Action.t =
   | Ensure_overworld
   | Dismount
   | Trainer_battle of {
-      heal_max_uses : int;
+      heal : heal_rule list;
       terastallize : bool;
       confirm_intro : bool;
       end_on_dialog : bool;
@@ -190,6 +230,7 @@ type action = Sv_rules.Action.t =
   | Lead_with of { moves : move_type list }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
   | Mash_until_prompt of { settle_ms : int; limit_ms : int }
+  | Mart of mart_order
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -660,7 +701,7 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -671,7 +712,16 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{"heal_max_uses": 5}|}
           (Trainer_battle
              {
-               heal_max_uses = 5;
+               heal =
+                 [
+                   {
+                     item = Row 0;
+                     trigger = Hp_yellow;
+                     max_uses = 5;
+                     stock = None;
+                     hp_below = None;
+                   };
+                 ];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -682,7 +732,7 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{"terastallize": true}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = true;
                confirm_intro = false;
                end_on_dialog = false;
@@ -694,7 +744,16 @@ let decode_cases =
           {|{"heal_max_uses": 5, "terastallize": true}|}
           (Trainer_battle
              {
-               heal_max_uses = 5;
+               heal =
+                 [
+                   {
+                     item = Row 0;
+                     trigger = Hp_yellow;
+                     max_uses = 5;
+                     stock = None;
+                     hp_below = None;
+                   };
+                 ];
                terastallize = true;
                confirm_intro = false;
                end_on_dialog = false;
@@ -705,7 +764,7 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{"confirm_intro": true}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = false;
@@ -717,7 +776,7 @@ let decode_cases =
           {|{"confirm_intro": true, "end_on_dialog": true}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = true;
@@ -728,7 +787,7 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{"confirm_intro": true, "double": true}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = false;
@@ -739,7 +798,7 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{"moves": [1, 0]}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -758,6 +817,90 @@ let decode_cases =
     "trainer_battle negative heal_max_uses refused"
     >:: refused "trainer_battle" {|{"heal_max_uses": -1}|}
           "heal_max_uses must be non-negative.";
+    "trainer_battle with heal rules, in plan order"
+    >:: decodes_to "trainer_battle"
+          {|{"heal": [{"row": 2, "when": "poisoned", "max_uses": 2},
+                      {"row": 0, "when": "hp_yellow", "max_uses": 3, "stock": 3}]}|}
+          (Trainer_battle
+             {
+               heal =
+                 [
+                   {
+                     item = Row 2;
+                     trigger = Poisoned;
+                     max_uses = 2;
+                     stock = None;
+                     hp_below = None;
+                   };
+                   {
+                     item = Row 0;
+                     trigger = Hp_yellow;
+                     max_uses = 3;
+                     stock = Some 3;
+                     hp_below = None;
+                   };
+                 ];
+               terastallize = false;
+               confirm_intro = false;
+               end_on_dialog = false;
+               double = false;
+               moves = [ 0; 2; 3; 1 ];
+             });
+    "trainer_battle heal rules with HP limits"
+    >:: decodes_to "trainer_battle"
+          {|{"heal": [{"row": 2, "when": "poisoned", "max_uses": 2, "hp_below": 60},
+                      {"row": 0, "when": "hp_below", "max_uses": 3, "hp_below": 35}]}|}
+          (Trainer_battle
+             {
+               heal =
+                 [
+                   {
+                     item = Row 2;
+                     trigger = Poisoned;
+                     max_uses = 2;
+                     stock = None;
+                     hp_below = Some 60;
+                   };
+                   {
+                     item = Row 0;
+                     trigger = Hp_below;
+                     max_uses = 3;
+                     stock = None;
+                     hp_below = Some 35;
+                   };
+                 ];
+               terastallize = false;
+               confirm_intro = false;
+               end_on_dialog = false;
+               double = false;
+               moves = [ 0; 2; 3; 1 ];
+             });
+    "trainer_battle heal when hp_below without a percent refused"
+    >:: refused "trainer_battle"
+          {|{"heal": [{"row": 0, "when": "hp_below", "max_uses": 1}]}|}
+          "heal when hp_below needs hp_below.";
+    "trainer_battle heal hp_below out of range refused"
+    >:: refused "trainer_battle"
+          {|{"heal": [{"row": 0, "when": "hp_below", "max_uses": 1, "hp_below": 0}]}|}
+          "heal's hp_below must be a percent, 1 to 100.";
+    "trainer_battle heal and heal_max_uses together refused"
+    >:: refused "trainer_battle" {|{"heal": [], "heal_max_uses": 3}|}
+          "give heal or heal_max_uses, not both.";
+    "trainer_battle heal with an unknown trigger refused"
+    >:: refused "trainer_battle"
+          {|{"heal": [{"row": 2, "when": "burned", "max_uses": 1}]}|}
+          "heal's when must be poisoned, hp_yellow or hp_below.";
+    "trainer_battle heal with no uses refused"
+    >:: refused "trainer_battle"
+          {|{"heal": [{"row": 2, "when": "poisoned", "max_uses": 0}]}|}
+          "heal's max_uses must be an integer of at least 1.";
+    "trainer_battle heal with a negative row refused"
+    >:: refused "trainer_battle"
+          {|{"heal": [{"row": -1, "when": "poisoned", "max_uses": 1}]}|}
+          "heal's row must be an integer of at least 0.";
+    "trainer_battle heal that is not a list refused"
+    >:: refused "trainer_battle" {|{"heal": {"row": 0}}|}
+          "heal must be a list of rule objects.";
     "fly within Paldea: from Cortondo Gym, as 02.10 measured it"
     >:: fly_measured {|{"from": "cortondo_gym", "to": "naranja_uva_academy"}|}
           ~switch_to:None ~east_px:477. ~north_px:97.;
@@ -787,6 +930,34 @@ let decode_cases =
     "fly with the old stick args refused"
     >:: refused "fly" {|{"from": "cortondo_gym", "to": "area_zero", "x": 1}|}
           "x is not a known field.";
+    "mart: rows and prices from the 3-badge stock, cut to the budget"
+    >:: decodes_to "mart"
+          {|{"badges": 3, "budget": 5000, "items": [{"item": "super-potion", "quantity": 6}, {"item": "antidote", "quantity": 4}]}|}
+          (Mart
+             {
+               badges = 3;
+               budget = Some 5000;
+               buys =
+                 [
+                   { row = 1; item = "super-potion"; quantity = 6; price = 700 };
+                   { row = 6; item = "antidote"; quantity = 4; price = 200 };
+                 ];
+             });
+    "mart: an item the 3-badge stock does not sell refused"
+    >:: refused "mart"
+          {|{"badges": 3, "items": [{"item": "full-heal", "quantity": 1}]}|}
+          "no Pokémon Center item \"full-heal\"; did you mean burn-heal?";
+    "mart with too few badges for any stock refused"
+    >:: refused "mart"
+          {|{"badges": 0, "items": [{"item": "potion", "quantity": 1}]}|}
+          "no Pokémon Center stock is known for 0 badges.";
+    "mart with an unknown field refused"
+    >:: refused "mart" {|{"badges": 3, "items": [], "map": "x"}|}
+          "map is not a known field.";
+    "mart item with an unknown field refused"
+    >:: refused "mart"
+          {|{"badges": 3, "items": [{"item": "potion", "count": 1}]}|}
+          "items[0].count is not a known field.";
     "fly unknown zoom refused"
     >:: refused "fly"
           {|{"from": "cortondo_gym", "to": "area_zero", "zoom": "far"}|}

@@ -1,0 +1,11 @@
+(test
+ (name test_heal_decode)
+ (modules test_heal_decode)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.heal_policy
+  gamepilot.heal_decode)
+ (preprocess
+  (pps ppx_deriving.show)))

@@ -18,6 +18,9 @@ module Move_type = Move_type
 module Remember_move = Remember_move
 (** {!Remember_move}: one move a party member remembers. *)
 
+module Mart_order = Mart_order
+(** {!Mart_order}: what a Pokémon Center's shop counter is to sell. *)
+
 (** Where the player stands: a zone ({!Engine_rules.Zone_pose}). *)
 module Pose :
   Engine_rules.POSE
@@ -106,17 +109,17 @@ module Action : sig
             after a ride no walk started (such as the ride tutorial), so the
             checkpoint ends on foot. *)
     | Trainer_battle of {
-        heal_max_uses : int;
+        heal : Heal_policy.Heal_rule.t list;
         terastallize : bool;
         confirm_intro : bool;
         end_on_dialog : bool;
         double : bool;
         moves : int list;
       }
-        (** A plan's [trainer_battle]: a trainer battle through
-            {!Pokemon_battle.Scripted_battle}, its fields as
-            {!Sv_actions.Trainer_battle.run}'s arguments; [moves] (default
-            {!default_move_slots}) are the move slots tried in order. *)
+        (** A plan's [trainer_battle] ({!Sv_actions.Trainer_battle.run}): the
+            lead heals by [heal] (a plan's ["heal"], or its older
+            ["heal_max_uses"]); [moves] (default {!default_move_slots}) are
+            tried in order, a slot left out never used. *)
     | Titan_battle of {
         phases : int;
         ends : titan_end;
@@ -169,6 +172,11 @@ module Action : sig
         (** A plan's [mash_until_prompt]: A on each finished dialog line until a
             box has stayed without its advance arrow for [settle_ms] (a choice
             prompt); fails after [limit_ms] (defaults 2000 and 60000). *)
+    | Mart of Mart_order.t
+        (** A plan's [mart]: standing at a Pokémon Center's counter, buy
+            {!Mart_order.t}'s lines from its shop, as the fork's Mass Purchase
+            (Programs/General/PokemonSV_MassPurchase.cpp) buys them, then leave
+            the shop. *)
 
   include Engine_rules.ACTION with type t := t
 end

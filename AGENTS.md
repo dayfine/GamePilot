@@ -25,7 +25,8 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
     Pokémon rules (`rules`: grid poses, Pokémon actions, postconditions), their plan format
     (`plan_format`) and event snapshot (`event_snapshot`), the engine applied to them
     (`instance`: `Pokemon_engine`), the declared end of a checkpoint (`checkpoint_end`), who
-    goes to the PC when a chain needs party room (`room_policy`), console runs
+    goes to the PC when a chain needs party room (`room_policy`), which bag item heals the
+    battler out and when (`heal_policy`, its plan decoder `heal_decode`), console runs
     (`series`), place-route rewrites (`expand`) and the Pokémon flags of `gamepilot run` (`flags`).
   - `games/pokemon/<game>/` for a Pokémon game (FRLG, PLZA, BDSP), `games/<game>/` for any
     other: `readers/`, `actions/`, `maps/`, `checkpoints/`, `series/` (the game's checkpoint

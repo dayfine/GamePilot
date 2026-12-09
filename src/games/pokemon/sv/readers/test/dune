@@ -371,8 +371,63 @@
   image_probe_fixtures))
 
 (test
+ (name test_battle_status)
+ (modules test_battle_status)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
+ (name test_battle_bag_icons)
+ (modules test_battle_bag_icons)
+ (deps
+  (glob_files fixtures/*.jsonl)
+  ../../assets/battle-bag/item-icons.json)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
+ (name test_battle_bag)
+ (modules test_battle_bag)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_orthworm_in_sight)
  (modules test_orthworm_in_sight)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
+ (name test_wild_ball_button)
+ (modules test_wild_ball_button)
  (deps
   (glob_files fixtures/*.jsonl))
  (libraries
