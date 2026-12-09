@@ -128,6 +128,24 @@ let test_unread_row _ =
     (Battle_menu.read (measurements_of_slots [ yellow; navy; navy; grass ]))
     is_none
 
+(* A steady menu over a dark forest by the Poison base (05.20 testing-4's
+   wire log): the yellow row's stddevs sum past a steady yellow's 29.5 and two
+   rows read tinted, but the Run row reads navy, which no floor does. Read. *)
+let forest_rows =
+  [
+    stats (86.0, 58.0, 73.0) 1.9;
+    stats (82.0, 55.0, 70.0) 1.7;
+    stats (40.0, 61.0, 69.0) 4.4;
+  ]
+
+(* Its stddevs sum to 32.8. *)
+let forest_yellow = stats (254.0, 220.0, 6.0) 10.9
+
+let test_steady_over_forest _ =
+  assert_that
+    (Battle_menu.read (measurements_of_slots (forest_yellow :: forest_rows)))
+    (is_some_and (equal_to ~printer:string_of_int 0))
+
 let test_gym_floor_rejected _ =
   assert_that
     (Battle_menu.read
@@ -286,6 +304,8 @@ let () =
            "rows over the desert's sand" >:: test_rows_over_sand;
            "grey rows over the orange sand" >:: test_rows_over_orange_sand;
            "Katy's Gym floor is no row" >:: test_gym_floor_rejected;
+           "a steady menu over a dark forest with a navy row is read"
+           >:: test_steady_over_forest;
            "a menu flashing out over Katy's floor is not read"
            >:: test_flash_over_floor_rejected;
            "accepts semi-transparent navy over bright background"

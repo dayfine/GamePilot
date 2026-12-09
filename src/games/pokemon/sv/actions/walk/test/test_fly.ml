@@ -41,7 +41,7 @@ type stage = Overworld | Map | Menu | Prompt
    which only the fast-travel read sees.
 
    A fly to a fast-travel place puts the cursor on a fast-travel icon instead
-   (a watchtower's), as the fork's fly with FlyPoint::FAST_TRAVEL. *)
+   (a watchtower's), as the fork's fly to a fast-travel point. *)
 let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
     ?(sticks = ref []) ?(icon = ref None) ?(speed = 1.) ?(missed = 0)
     ?(fast_travel = false) ~cycle ~start ~tutorial_pages () =
@@ -276,6 +276,13 @@ let test_snap_onto_icon _ =
 
 (* The stick moves the map a quarter more than the model: the reads after
    each move bring the cursor back within 5 moves. *)
+let test_snap_converges_when_fast _ =
+  let sticks = ref [] in
+  let steps, _, icon = snap_game ~speed:1.25 ~sticks (14., -57.) in
+  assert_that (fly ~route:in_place steps) is_ok;
+  assert_bool "on the icon" (within_icon !icon);
+  assert_bool "at most 5 moves" (List.length !sticks <= 5 * 2)
+
 (* 05.19's miss: the watchtower's fast-travel icon 22 px west and 20 px south
    of the cursor; a fly to a fast-travel place snaps onto it. *)
 let test_snap_onto_fast_travel _ =
@@ -295,13 +302,6 @@ let test_center_fly_ignores_fast_travel _ =
     (fly ~route:in_place steps)
     (is_error_and_holds (equal_to "fly_failed"));
   assert_that !sticks (equal_to [])
-
-let test_snap_converges_when_fast _ =
-  let sticks = ref [] in
-  let steps, _, icon = snap_game ~speed:1.25 ~sticks (14., -57.) in
-  assert_that (fly ~route:in_place steps) is_ok;
-  assert_bool "on the icon" (within_icon !icon);
-  assert_bool "at most 5 moves" (List.length !sticks <= 5 * 2)
 
 let test_on_icon_no_move _ =
   let sticks = ref [] in

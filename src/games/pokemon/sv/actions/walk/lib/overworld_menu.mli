@@ -87,7 +87,7 @@ val fly :
 (** Fast travel via the map (PokemonSV_AutoStoryTools.cpp,
     PokemonSV_WorldNavigation.cpp): map, tutorials, region, zoom, the route's
     pulses, a snap onto the nearest icon of the route's flypoint kind (a
-    Center's or a fast-travel icon, as the fork's FlyPoint), then the fly. *)
+    Center's or a fast-travel icon, as the fork's fly picks), then the fly. *)
 
 val fly_here : game_steps -> (unit, Engine_run.Failure.cause) result
 (** On the map, flies to the flypoint under the cursor ({!Fly_from_map.fly}): a

@@ -1,7 +1,7 @@
 (** SV trainer battle runner over {!Pokemon_battle.Scripted_battle}: selects
     moves in priority order (rotating past Disabled / 0-PP moves on refusal) and
     sends in healthy party members if the lead faints, until the overworld
-    returns. *)
+    returns. A loss ({!Battle_blackout}) fails the battle. *)
 
 val script : moves:int list -> unit Pokemon_battle.Battle_script.t
 (** Attacks with the move slots [moves] in order (the next on a refusal) and

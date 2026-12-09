@@ -621,6 +621,81 @@ let use_next_m : Effects.measurements =
 
 let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 
+(* The black court after a battle: every party-row and action-menu box at the
+   loss's measured black (21 summed, no spread), each made [shade] of it, plus
+   [extra] probes on top. *)
+let black_m ?(shade = fun (c : float) -> c) extra : Effects.measurements =
+  let box = stats (shade 7.0, shade 7.0, shade 7.0) 0.0 in
+  {
+    seq = 1;
+    t_ms = 0.;
+    probes =
+      extra
+      @ List.init 6 (fun i -> (Printf.sprintf "sv.battle_party_menu.%d" i, box))
+      @ List.init 4 (fun i -> (Printf.sprintf "sv.battle_menu.%d" i, box));
+  }
+
+(* The loss line on the black screen: a person's light grey box, printing. *)
+let loss_line = [ ("sv.dialog_band", stats (242.0, 242.0, 242.0) 0.0) ]
+
+(* One attack, then [after] frames for [ms_each] of clock each (past the
+   move's 3.2 s refusal check), then the overworld; the battle's result. *)
+let battle_then ?(ms_each = 4_000) after =
+  let state = ref `Battle_menu in
+  let since = ref 0. in
+  let rest = ref after in
+  let clock = ref 0. in
+  let on_submit cmds =
+    clock := !clock +. 100.;
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A ->
+        since := !clock;
+        state := `After
+    | _ -> ()
+  in
+  let rec current_frame () =
+    match !state with
+    | `Battle_menu -> battle_menu_m 0
+    | `Move_menu -> move_menu_m 0
+    | `After -> (
+        match !rest with
+        | [] -> overworld_m
+        | m :: tl ->
+            if !clock -. !since >= float_of_int ms_each then (
+              since := !clock;
+              rest := tl;
+              current_frame ())
+            else m)
+  in
+  run_scripted ~on_submit ~current_frame (fun () ->
+      Trainer_battle.run ~picture ~log:ignore ())
+
+(* A loss: the fade to black, the loss line on black, black again, then the
+   overworld at the Pokecenter. The overworld is not taken for a won battle.
+   The black reads the same at 0.9x and 1.1x brightness, every channel +12 and
+   10% contrast toward grey. *)
+let test_loss_fails_the_battle _ =
+  List.iter
+    (fun shade ->
+      let res =
+        battle_then [ black_m ~shade []; black_m ~shade loss_line; black_m [] ]
+      in
+      assert_that res
+        (is_error_and_holds (contains_substring "the battle was lost")))
+    [
+      Fun.id;
+      (fun c -> c *. 0.9);
+      (fun c -> c *. 1.1);
+      (fun c -> c +. 12.);
+      (fun c -> c +. (0.1 *. (128. -. c)));
+    ]
+
+(* A win's fade to a cutscene: black with no dialog box (3.2 s at the Poison
+   base's gate), then the overworld: the battle is over. *)
+let test_win_black_without_talk_is_over _ =
+  assert_that (battle_then ~ms_each:3_200 [ black_m [] ]) (equal_to (Ok ()))
+
 let titan_phase () =
   (Titan_battle.live_game_steps ~moves:Sv_rules.Action.default_move_slots
      ~picture ~log:ignore)
@@ -856,4 +931,8 @@ let () =
            "an evolution after the battle runs with A, never B"
            >:: test_evolution_after_battle_runs;
            "heal rules wait for their HP limits" >:: test_heal_hp_limits;
+           "a loss (a talk on a black screen) fails the battle"
+           >:: test_loss_fails_the_battle;
+           "a win's black fade without a talk ends the battle"
+           >:: test_win_black_without_talk_is_over;
          ])

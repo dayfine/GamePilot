@@ -1,7 +1,7 @@
 # Pokémon HOME captures, redacted
 
-Console B's captures (2026-11-24/25) and console A's boxes 6 and 46, its "?" warning and its
-saving banner (2026-12-05), each redacted by
+Console B's captures (2026-11-24/25), console A's boxes 6 and 46, its "?" warning and its
+saving banner (2026-12-05), and HOME boxes 296-300 (2026-12-09), each redacted by
 `dev/reader_fixtures/redact_frame.py` to the boxes its readers probe; everything
 else is flat mid-grey. The spec is `write_probe_spec.exe`'s (run from `src/`),
 each command in place (IN and OUT the same file). What each capture keeps:
@@ -36,6 +36,20 @@ each command in place (IN and OUT the same file). What each capture keeps:
 
       redact_frame.py SPEC '^home\.(box\.|slot\.|cursor\.)' --pattern-busy '^home\.slot\.' --line-test '^home\.cursor\.' IN IN
       (boxes-saving: '^home\.(box\.|slot\.|cursor\.|banner)', the same options)
+
+  When the slots' boxes moved to the measured grid (2026-12-09: rows 112 px
+  apart, not 121), each slot's kept patch in these captures was moved, as cut,
+  from its old box to its new one, and the cursor boxes' arrow pixels pasted
+  again on top: the originals are gone, so the patches stay what each slot
+  read then.
+
+- boxes-296-scarlet ... boxes-300-scarlet (HOME boxes 296-300
+  connected to Scarlet, 2026-12-09; the cursor on HOME's first slot): as the
+  boxes above, plus each slot's no-entry mark box as captured (the mark's
+  pink and whatever icon lies under it). Box 300 shows the mark on every
+  Pokémon; 296-299 on none, with red, pink and white Pokémon among them.
+
+      redact_frame.py SPEC '^home\.(box\.|slot\.|cursor\.|no_entry\.)' --pattern-busy '^home\.slot\.' --line-test '^home\.cursor\.' IN OUT
 
 - boxes-question-mark-warning (console A, run 2026-12-05-01-dex-sync-testing-5's failure.png:
   HOME 284 dropped into the game's box 24, a "?" Drowzee among them): the bottom banner strip and

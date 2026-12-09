@@ -28,3 +28,8 @@ val read : Effects.measurements -> t
     other and its stddevs summing to 8 at most: 3 at most on the boxes, 16 or
     more on white stairs in the sun) with the arrow when 5% of its box is navy
     (red 90 at most, green 30 to 140, blue 70 to 200). *)
+
+val grey_box : Effects.measurements -> bool
+(** A person's light grey box shows, printing or finished: its band alone, as
+    {!read} reads it. A fade to black passes {!read}'s teal test on its way down
+    (bands of (7, 24, 28) on Blueberry's black screens), never this. *)
