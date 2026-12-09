@@ -35,6 +35,13 @@ let boulder_at row =
 
 let read before after = Press.read ~before ~after South
 
+(* [base] with a person (16 by 32, white) in the top left corner: one who
+   turned there, as Mt. Ember's Picnicker beside its second boulder. *)
+let with_corner_person base =
+  shot (fun x y ->
+      if x >= 24 && x < 40 && y >= 8 && y < 40 then 255
+      else Char.code base.Press.pixels.[(y * width) + x])
+
 let read_cases =
   [
     ( "a still screen: nothing moved" >:: fun _ ->
@@ -45,6 +52,14 @@ let read_cases =
     ( "the boulder a tile on, the map still: pushed" >:: fun _ ->
       assert_that
         (read (boulder_at 1) (boulder_at 2))
+        (equal_to { Press.scrolled = false; boulder_moved = true }) );
+    ( "a person turning in a corner: not a walk" >:: fun _ ->
+      assert_that
+        (read floor (with_corner_person floor))
+        (equal_to { Press.scrolled = false; boulder_moved = false }) );
+    ( "pushed while a person turns in a corner: pushed" >:: fun _ ->
+      assert_that
+        (read (boulder_at 1) (with_corner_person (boulder_at 2)))
         (equal_to { Press.scrolled = false; boulder_moved = true }) );
   ]
 
