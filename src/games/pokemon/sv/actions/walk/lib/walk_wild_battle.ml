@@ -157,13 +157,10 @@ let clear_call steps =
   in
   go ()
 
-(* Off the overworld, the talk a walk waits for is a person's grey box. A
-   wild battle's opening fades to black, which reads as the teal box printing
-   (05.20 testing-15: the band (8, 32, 32), no arrow, for 0.5 s before the
-   menu): taken for the talk, the walk skipped its route and the next event
-   fought the wild Pokemon as a trainer. Any other box still ends the wait for
-   a talk at the deadline. GamePilot's own: the fork's walks wait for a dialog
-   box of either colour. *)
+(* Off the overworld, the talk a walk waits for is a person's grey box: a
+   wild battle's opening fades to black, which reads as the teal box printing.
+   Any other box still ends the wait for a talk at the deadline. GamePilot's
+   own: the fork's walks wait for a dialog box of either colour. *)
 let talk_off_overworld steps (s : screen) = s.dialog && steps.read_grey_box ()
 
 (* No battle menu by the deadline (a target choice left open as the battle
