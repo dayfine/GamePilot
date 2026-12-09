@@ -34,7 +34,7 @@
       {
         "id": "before_aide_trigger",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "PewterCity",
@@ -69,7 +69,7 @@
       {
         "id": "below_pewter_center",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "PewterCity",

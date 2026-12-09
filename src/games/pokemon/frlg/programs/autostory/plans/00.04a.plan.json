@@ -32,7 +32,7 @@
       {
         "id": "below_squirtle",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "PalletTown_ProfessorOaksLab",

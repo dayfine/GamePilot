@@ -61,7 +61,7 @@
       {
         "id": "above_rival_trigger",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "PalletTown_ProfessorOaksLab",
