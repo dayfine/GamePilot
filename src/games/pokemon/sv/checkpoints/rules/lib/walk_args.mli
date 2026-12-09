@@ -90,6 +90,10 @@ type until =
       (** A plan's ["end": "battle"] (after a [route]): walks forward until a
           battle action menu shows (PokemonSV_AutoStoryTools.cpp), without
           fleeing or dismounting. *)
+  | Orthworm_in_sight
+      (** A plan's ["end": "orthworm_in_sight"]: after the path, Orthworm in
+          sight ({!Sv_readers.Orthworm_in_sight}) or the walk fails, so a missed
+          Titan chase never saves. GamePilot's own; the fork checks nothing. *)
 
 type t = {
   by : travel;  (** How the whole walk travels. *)

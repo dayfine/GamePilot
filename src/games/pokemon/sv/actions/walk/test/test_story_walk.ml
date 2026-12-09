@@ -373,6 +373,7 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
     read_fast_travel_icons = (fun () -> assert_failure "unexpected icon read");
     read_ride = (fun () -> assert_failure "unexpected ride read");
+    read_orthworm = (fun () -> assert_failure "unexpected Orthworm read");
     submit;
     race = (fun _ ~stop:_ -> assert_failure "unexpected race");
     now = (fun () -> !clock);
@@ -505,6 +506,7 @@ let recording_game_steps ?(riding = false) ?(refuse = false) ?ride
       read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
       read_fast_travel_icons = (fun () -> assert_failure "unexpected icon read");
       read_ride;
+      read_orthworm = (fun () -> assert_failure "unexpected Orthworm read");
       submit = record;
       race =
         (fun cs ~stop ->
@@ -565,6 +567,35 @@ let test_jump_holds_b _ =
   in
   ignore (walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false walk);
   assert_that !sent (equal_to ~printer:sent_printer [ Jump { hold_ms = 1600 } ])
+
+(* A walk that ends looking for Orthworm, reading [frames] one by one (100 ms
+   each, then no Orthworm): passes on 2 in a row within 3 s, else
+   walk_no_end. *)
+let looks_for_orthworm frames =
+  let steps, _ = recording_game_steps ~riding:true () in
+  let clock = ref 0. and left = ref frames in
+  let read_orthworm () =
+    clock := !clock +. 100.;
+    match !left with
+    | seen :: rest ->
+        left := rest;
+        seen
+    | [] -> false
+  in
+  let steps = { steps with read_orthworm; now = (fun () -> !clock) } in
+  walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false
+    (forward ~until:Orthworm_in_sight Ride)
+  |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+
+let orthworm_twice_in_a_row _ =
+  assert_that
+    (looks_for_orthworm [ false; true; false; true; true ])
+    (is_ok_and_holds (equal_to ~printer:travel_printer Ride))
+
+let orthworm_never_twice _ =
+  assert_that
+    (looks_for_orthworm (List.init 40 (fun i -> i mod 2 = 0)))
+    (is_error_and_holds (equal_to ~printer:Fun.id "walk_no_end"))
 
 (* A dash leg south: the minimap's N reads pi, so the camera faces south
    with no push. *)
@@ -715,6 +746,8 @@ let travel_cases =
     >:: ride_after_event ~riding:true
           ~sends:(menu_read @ [ Stick { hold_ms = 2000 } ]);
     "a jump stick move holds B with the stick" >:: test_jump_holds_b;
+    "Orthworm on two frames in a row ends the walk" >:: orthworm_twice_in_a_row;
+    "Orthworm never twice in a row: walk_no_end" >:: orthworm_never_twice;
     "on foot, a ride walk mounts first (the menu read, Plus, 1.5 s)"
     >:: walks_to ~from:On_foot Ride
           ~sends:(menu_read @ [ mount; Stick { hold_ms = 2000 } ])

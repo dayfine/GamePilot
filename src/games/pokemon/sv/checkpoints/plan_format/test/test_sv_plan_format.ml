@@ -62,6 +62,7 @@ type until = Sv_rules.Walk_args.until =
   | Enter_door
   | Talk_probe
   | Battle
+  | Orthworm_in_sight
 [@@deriving show]
 
 type walk = Sv_rules.Walk_args.t = {
@@ -435,6 +436,20 @@ let decode_cases =
                path = Legs [ { angle_deg = 225.; walk_ms = 300 } ];
                until = Some Talk_probe;
              });
+    "a ride, then Orthworm in sight"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "legs": [[10.0, 100]], "end": "orthworm_in_sight"}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               path = Legs [ { angle_deg = 10.; walk_ms = 100 } ];
+               until = Some Orthworm_in_sight;
+             });
+    "Orthworm in sight takes no stick"
+    >:: refused "walk"
+          {|{"legs": [], "end": "orthworm_in_sight", "stick": [0, 1]}|}
+          "mode and stick do not belong with \"end\": \"orthworm_in_sight\".";
     "a talk probe takes no mode"
     >:: refused "walk"
           {|{"legs": [], "end": "talk_probe", "mode": "directional"}|}
@@ -483,7 +498,7 @@ let decode_cases =
     "an end other than a dialog"
     >:: refused "walk" {|{"legs": [[0, 0]], "end": "fade_white"}|}
           "end must be \"dialog\", \"dialog_race\", \"enter_door\", \
-           \"talk_probe\", or \"battle\".";
+           \"talk_probe\", \"battle\", or \"orthworm_in_sight\".";
     "dialog_race with default stick"
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
           (Walk
