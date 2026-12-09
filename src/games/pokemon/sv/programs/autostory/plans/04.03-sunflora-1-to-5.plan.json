@@ -83,12 +83,12 @@
       {
         "id": "to_sunflora_1",
         "kind": "walk",
-        "why": "realign on the wall (a push up-left, as a leg 45 degrees left), then to Sunflora 1",
+        "why": "realign on the wall (a push up-left, as a leg 45 degrees left), then to Sunflora 1: the push is 8 s where the fork's is 4 s (from some starts the wall is about 8 s away), and the leg from the corner 5.2 s where the fork's is 2.4 s, measured by hand on Violet",
         "args": {
           "legs": [
-            [275.4, 4000],
+            [275.4, 8000],
             [190.9, 2400],
-            [82.1, 2400]
+            [82.1, 5200]
           ]
         }
       },
@@ -142,14 +142,14 @@
       {
         "id": "to_sunflora_4",
         "kind": "walk",
-        "why": "on the ride from here, as the fork's get_on_ride: corners 4.1 and 4.2, then to Sunflora 4",
+        "why": "on the ride from here, as the fork's get_on_ride: corners 4.1 and 4.2, then to Sunflora 4; the fourth leg is 3.2 s where the fork's is 1.6 s, so it always reaches the hedge wall under the playground roof (short on Violet)",
         "args": {
           "by": "ride",
           "legs": [
             [251.1, 1600],
             [190.9, 2400],
             [13.0, 5360],
-            [271.2, 1600],
+            [271.2, 3200],
             [218.2, 4000],
             [24.8, 480]
           ]
@@ -185,6 +185,26 @@
         "id": "sunflora_5",
         "kind": "mash_button",
         "why": "A for 4 s at Sunflora 5, as the fork's mash before check_num_sunflora_found(5) (the count is not read: no reader yet)",
+        "args": {
+          "button": "A",
+          "duration_ms": 4000
+        }
+      },
+      {
+        "id": "sunflora_5_step",
+        "kind": "walk",
+        "why": "a short step on foot to the right, toward Sunflora 5: the ride stops just short of it (measured by hand on Violet: this step and A found it). The fork steps and mashes again only when its Sunflora count reads short; with no count reader the step is always taken, and the same step as a ride leg carried the player into the pond",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [22.0, 250]
+          ]
+        }
+      },
+      {
+        "id": "sunflora_5_again",
+        "kind": "mash_button",
+        "why": "A again after the step; A where nothing answers does nothing",
         "args": {
           "button": "A",
           "duration_ms": 4000
