@@ -208,7 +208,7 @@ end
   honour. `action_of_plan` gets the plan's `game` (the engine passes the string through and names
   no game), and the rules' format refuses such an arg in a plan of another game:
   `Pokemon_action_decode` gives each optional `route` arg the games that take it (`avoid_holes`:
-  frlg and bdsp; `fight_wild`, `fight_trainers`: frlg), so a plza plan's `avoid_holes` fails to
+  frlg and bdsp; `fight_wild`, `fight_trainers`, `count_tiles`: frlg), so a plza plan's `avoid_holes` fails to
   load with `checkpoint.events[0].args.avoid_holes is not valid in a plza plan: only frlg and bdsp
   plans take it.` Left out, an arg takes its default in every game.
 - **Text, beside each type.** Each part of the rules prints itself, purely: `Pose.to_string`,
