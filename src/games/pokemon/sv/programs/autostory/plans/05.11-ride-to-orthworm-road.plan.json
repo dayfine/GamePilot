@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "the fork's checkpoint 55 (AutoStory Segment 24, PokemonSV_AutoStory_Segment_24.cpp), its markers from Levincia (North) Pokecenter to East Province (Area Three) Watchtower, as a route by dev/maps/sv_route_plan.py on east_province_three",
-    "notes": "Starts where 05.10-heal-at-levincia-north ends: at Levincia (North) Pokecenter's counter. Walks south off the counter to the flypoint (no ride at the counter), then rides 05.09's road north out of Levincia to the ridge's north end, then round the ridge and west along the road to orthworm_road_65 (518, 398), on the road south-east of the watchtower. Ends there. Where it differs from the first plan (2026-12-07): it no longer leaves the road for waypoints 66-69 towards the watchtower; on Violet (2026-12-07) waypoint 68 pressed on a ledge the map does not show until the time limit."
+    "notes": "Starts where 05.10-heal-at-levincia-north ends: at Levincia (North) Pokecenter's counter. Walks south off the counter to the flypoint (no ride at the counter), then rides 05.09's road north out of Levincia to the ridge's north end, then round the ridge and west along the road to orthworm_road_65 (518, 398), on the road south-east of the watchtower. Ends there. It stays on the road: off it, past orthworm_road_65 towards the watchtower, a ledge the map does not show blocks the ride."
   },
   "checkpoint": {
     "id": "05.11-ride-to-orthworm-road",
@@ -15,7 +15,7 @@
       {
         "id": "off_the_counter",
         "kind": "walk",
-        "why": "south off the counter's floor to the flypoint, where the ride is allowed (Plus at the counter shows a dialog, 2026-12-08)",
+        "why": "south off the counter's floor to the flypoint, where the ride is allowed (Plus at the counter opens a dialog)",
         "args": {
           "sticks": [
             ["back", 1200]

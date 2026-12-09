@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "console A probes 2026-12-08 (99.94 testing-46..49, turn-arounds at each stop); PokemonSV_AutoStory_Segment_24.cpp checkpoint 55 (walk_forward_until_dialog, confirm_titan_battle, phase 1)",
-    "notes": "Starts where 05.14-orthworm-two-rams ends, by hole 2 (399, 364) with Orthworm at hole 4 (442, 283), on the upper level north of the pit. Rides the user's line: hole 1, north-east up the slope to (455, 300), north along the east wall to (457, 288); then on foot west into Orthworm until its battle starts, and fights phase 1."
+    "notes": "Starts where 05.14-orthworm-two-rams ends, by hole 2 (399, 364) with Orthworm at hole 4 (442, 283), on the upper level north of the pit. Rides by hole 1, north-east up the slope to (455, 300) and north along the east wall to (457, 288); then on foot west into Orthworm until its battle starts, and fights phase 1."
   },
   "checkpoint": {
     "id": "05.15-orthworm-phase1",

@@ -67,7 +67,7 @@
       {
         "id": "to_ledge",
         "kind": "walk",
-        "why": "round the ledge to hole 3 in small turns (the route of the hand drive)",
+        "why": "round the ledge to hole 3 in small turns",
         "time_limit_s": 120,
         "args": {
           "map": "east_province_three",

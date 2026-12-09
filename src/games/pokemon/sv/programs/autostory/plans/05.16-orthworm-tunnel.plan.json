@@ -15,7 +15,7 @@
       {
         "id": "tunnel",
         "kind": "walk",
-        "why": "ride by map reads into the cave mouth and along the tunnel to its exit; timed legs drifted into the tunnel wall (testing-66 stuck at (504, 243))",
+        "why": "ride by map reads into the cave mouth and along the tunnel to its exit (timed legs drift into the tunnel wall)",
         "time_limit_s": 90,
         "args": {
           "map": "east_province_three",
