@@ -94,3 +94,13 @@
   gamepilot.switch
   gamepilot.sv_actions
   gamepilot.engine_run))
+
+(test
+ (name test_party_lead)
+ (modules test_party_lead)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_actions))

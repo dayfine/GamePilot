@@ -156,6 +156,10 @@ module Action : sig
         (** A plan's [remember_moves]: have party slot [member] (1 to 6)
             remember [moves] in order through the summary menu, checking each
             move's type icon, then return to the overworld. *)
+    | Lead_with of { moves : Move_type.t list }
+        (** A plan's [lead_with]: put the party member whose moves page shows
+            [moves]' types, top first, in slot 1 (the lead) through the main
+            menu's "Move", then check the lead's moves page. *)
     | Mash_until_white_triangle of { button : button; limit_ms : int }
         (** A plan's [mash_until_white_triangle]: mash [button] (["A"] or ["B"])
             until the Levincia gym's hide-and-seek triangle shows at the top

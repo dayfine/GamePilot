@@ -10,3 +10,9 @@ val remember_moves :
   where:string -> Json_field.obj -> (Sv_rules.Action.t, string) result
 (** [where] is the prefix of the args' fields
     (["f: checkpoint.events[2].args."]). *)
+
+val lead_with :
+  where:string -> Json_field.obj -> (Sv_rules.Action.t, string) result
+(** A [lead_with] event's args: [moves], 1 to 4 {!Sv_rules.Move_type.name}s, the
+    types the member's moves page shows top first. Reads the summary moves the
+    way [remember_moves] checks them, so it sits beside it. *)

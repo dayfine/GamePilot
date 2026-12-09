@@ -21,6 +21,8 @@ let button_field ~where args =
   let* name = F.string ~where "button" args in
   button_of_name ~where name
 
+(* [mash_until_overworld]: optional [button] (default ["A"]), [b_after_a]
+   (default false) and [stop_on_overworld] (default false). *)
 let mash_until_overworld ~where args =
   let* () =
     known_fields_only ~where [ "button"; "b_after_a"; "stop_on_overworld" ] args
@@ -104,6 +106,9 @@ let fly_place ~where key args =
   | Ok _ -> Ok name
   | Error e -> F.error "%s%s: %s" where key e
 
+(* [fly]: [from] and [to] places of the fly place table and optional [zoom]
+   (["keep"], the default, ["in"] or ["out"]); an unknown place, or two places
+   with no measured way between them, is an error. *)
 let fly ~where args =
   let* () = known_fields_only ~where [ "from"; "to"; "zoom" ] args in
   let* from = fly_place ~where "from" args in
@@ -208,6 +213,9 @@ let unlocks ~where args =
       let* names = F.strings (where ^ "unlocks") json in
       F.map_list (ability_of_word ~where) names
 
+(* [titan_battle]: optional [phases] (default 1, at least 1), [end]
+   (["dialog"], the default, or ["overworld"]), [double_phases] and [unlocks]
+   (ability names, as [Walk_args.ability_name] writes them). *)
 let titan_battle ~where args =
   let* () =
     known_fields_only ~where
@@ -237,9 +245,12 @@ let action_of_plan ~game:_ = function
   | "olive_roll" -> Some (no_args_action T.Action.Olive_roll)
   | "star_barrage" -> Some Barrage_decode.star_barrage
   | "fly" -> Some fly
+  (* No args: fly to the flypoint the player stands at, as the fork's walks
+     that end at a Pokémon Center prove their end. *)
   | "fly_to_overlapping_flypoint" ->
       Some (no_args_action T.Action.Fly_to_overlapping_flypoint)
   | "remember_moves" -> Some Remember_moves_decode.remember_moves
+  | "lead_with" -> Some Remember_moves_decode.lead_with
   | "mash_until_white_triangle" -> Some mash_until_white_triangle
   | _ -> None
 

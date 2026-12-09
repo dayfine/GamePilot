@@ -116,6 +116,7 @@ module Action = struct
       }
     | Fly_to_overlapping_flypoint
     | Remember_moves of { member : int; moves : Remember_move.t list }
+    | Lead_with of { moves : Move_type.t list }
     | Mash_until_white_triangle of { button : button; limit_ms : int }
 
   let list_text label words =
@@ -131,6 +132,13 @@ module Action = struct
       (list_text "unlocks" (List.map Walk_args.ability_name unlocks))
       (String.concat "" (List.map (( ^ ) ", ") (moves_note moves)))
 
+  let mash_until_overworld_text ~button ~b_after_a ~stop_on_overworld =
+    String.concat " "
+      ([ "mash_until_overworld" ]
+      @ (if button = A then [] else [ button_name button ])
+      @ (if b_after_a then [ "b_after_a" ] else [])
+      @ if stop_on_overworld then [ "stop_on_overworld" ] else [])
+
   let to_string = function
     | Opening_movie -> "opening_movie"
     | Walk walk -> Walk_args.to_string walk
@@ -141,11 +149,7 @@ module Action = struct
         Printf.sprintf "mash_button %s %dms (wait %dms)" (button_name button)
           duration_ms wait_ms
     | Mash_until_overworld { button; b_after_a; stop_on_overworld } ->
-        String.concat " "
-          ([ "mash_until_overworld" ]
-          @ (if button = A then [] else [ button_name button ])
-          @ (if b_after_a then [ "b_after_a" ] else [])
-          @ if stop_on_overworld then [ "stop_on_overworld" ] else [])
+        mash_until_overworld_text ~button ~b_after_a ~stop_on_overworld
     | Open_menu -> "open_menu"
     | Ensure_overworld -> "ensure_overworld"
     | Dismount -> "dismount"
@@ -165,6 +169,9 @@ module Action = struct
     | Remember_moves { member; moves } ->
         Printf.sprintf "remember_moves (member %d: %s)" member
           (String.concat ", " (List.map Remember_move.to_string moves))
+    | Lead_with { moves } ->
+        Printf.sprintf "lead_with (moves %s)"
+          (String.concat ", " (List.map Move_type.name moves))
     | Mash_until_white_triangle { button; limit_ms } ->
         Printf.sprintf "mash_until_white_triangle %s (limit %dms)"
           (button_name button) limit_ms
