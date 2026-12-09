@@ -18,6 +18,7 @@ let menu_probes =
   @ Member_menu.probes @ Berry_pouch_screen.probes @ Mail_editor.probes
   @ Party_dialogs.probes @ Shiny_star.probes
   @ Script_menu.probes Script_menu.seagallop_islands
+  @ Script_menu.probes Script_menu.seagallop_vermilion
 
 let battle_probes =
   Battle_screen.probes @ Battle_yes_no.probes @ Battle_text_arrow.probes

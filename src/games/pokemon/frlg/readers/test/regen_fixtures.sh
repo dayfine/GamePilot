@@ -80,7 +80,7 @@ probe() {
 shifted_frames() {
   case $1 in
   card) grep -v '/pret-trainer-card/' "$2" | cut -d'|' -f2 ;;
-  menus) grep '/seagallop-one-island/\|/rng-route10-' "$2" | cut -d'|' -f2 ;;
+  menus) grep '/seagallop-one-island/\|/seagallop-vermilion-\|/rng-route10-' "$2" | cut -d'|' -f2 ;;
   battle) grep '/dex-route10/' "$2" | cut -d'|' -f2 ;;
   ace | dex | naming | trigger | status | surf | wallpaper | party_health) cut -d'|' -f2 "$2" ;;
   esac
