@@ -86,3 +86,38 @@ let seagallop_vermilion =
   make ~prefix:"seagallop_vermilion"
     ~left:(island_list_right - island_list_width)
     ~top:vermilion_list_top ~width:island_list_width ~rows:vermilion_list_rows
+
+(* The Rainbow Pass's lists with a ticket (VermilionCity_EventScript_HasMysticTicket
+   and the two after it), placed by the script's multichoice x: "SEVII
+   ISLANDS" is 80 pixels in the normal font (pokefirered src/text.c,
+   sFontNormalLatinGlyphWidths), so each window is (80 + 9) / 8 + 1 = 12 tiles
+   wide (DrawVerticalMultichoiceMenu), moved left to end by tile 28. *)
+type ticket_lists = {
+  width : int;
+  right : int;
+  both_x : int;  (** multichoice 13, 5 with both tickets *)
+  mystic_x : int;  (** multichoice 17, 6 with the MysticTicket only *)
+  aurora_x : int;  (** multichoice 13, 6 with the AuroraTicket only *)
+}
+
+let ticket_lists =
+  { width = 12; right = 28; both_x = 13; mystic_x = 17; aurora_x = 13 }
+
+let ticket_list ~prefix ~x ~top ~rows =
+  let t = ticket_lists in
+  make ~prefix
+    ~left:(min (x + 1) (t.right + 1 - t.width))
+    ~top ~width:t.width ~rows
+
+(* SEVII ISLANDS, NAVEL ROCK, BIRTH ISLAND, EXIT. *)
+let seagallop_navel_birth =
+  ticket_list ~prefix:"seagallop_navel_birth" ~x:ticket_lists.both_x ~top:6
+    ~rows:4
+
+(* SEVII ISLANDS, NAVEL ROCK, EXIT. *)
+let seagallop_navel =
+  ticket_list ~prefix:"seagallop_navel" ~x:ticket_lists.mystic_x ~top:7 ~rows:3
+
+(* SEVII ISLANDS, BIRTH ISLAND, EXIT. *)
+let seagallop_birth =
+  ticket_list ~prefix:"seagallop_birth" ~x:ticket_lists.aurora_x ~top:7 ~rows:3
