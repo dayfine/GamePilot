@@ -141,11 +141,6 @@
           "button": "B",
           "stop_on_overworld": true
         }
-      },
-      {
-        "id": "ensure_overworld",
-        "kind": "ensure_overworld",
-        "why": "verify free control at the counter"
       }
     ]
   }

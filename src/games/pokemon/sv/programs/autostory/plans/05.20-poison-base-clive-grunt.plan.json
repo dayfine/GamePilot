@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "the fork's checkpoints 58 (empty) and 59 (AutoStory Segment 25, PokemonSV_AutoStory_Segment_25.cpp), its walk to Clive, his talk, the walk to the gate and the Team Star grunt's battle; map points measured on console A (Scarlet, 2026-12-09) with probes 99.97 and 99.99",
-    "notes": "Starts where 05.19 ends: at the Area Three Pokecenter's counter, on foot, healed. Walks on foot south round the crates west of the Pokecenter, west along the path, round the rock south of the forest's edge and into the forest until Clive's talk (it starts at about (781, 399)), A through it, then on foot north-west through the forest along the base's east fence until the gate grunt's talk (about (635, 272)), beats the grunt and clears the talk after. Ends in front of the gate's bell. The walks that wait for a talk start just short of each trigger: on such a walk a wild battle's opening is taken for the talk (2026-12-09 pass, testing-4). Where it differs: the fork walks marker to marker; this walks map points, on foot all the way (a dismount by the base was cut off by a wild battle, probe 99.97)."
+    "notes": "Starts where 05.19 ends: at the Area Three Pokecenter's counter, on foot, healed. Walks on foot south round the crates west of the Pokecenter, west along the path, round the rock south of the forest's edge and into the forest until Clive's talk (it starts at about (781, 399)), A through it, then on foot north-west through the forest along the base's east fence until the gate grunt's talk (about (635, 272)), beats the grunt and clears the talk after. Ends in front of the gate's bell. Each approach to a talk is two walks: map points to just short of the trigger, then the last steps until the dialog. Where it differs: the fork walks marker to marker; this walks map points, on foot all the way (a dismount by the base can be cut off by a wild battle)."
   },
   "checkpoint": {
     "id": "05.20-poison-base-clive-grunt",
@@ -15,7 +15,7 @@
       {
         "id": "walk_west",
         "kind": "walk",
-        "why": "on foot from the counter south of the crates west of the Pokecenter, west along the path and under the rock to the forest's edge just short of Clive's trigger, with no end race: on a walk that waits for a talk, a wild battle's opening is taken for the talk and the walk fails",
+        "why": "on foot from the counter south of the crates west of the Pokecenter, west along the path and under the rock to the forest's edge just short of Clive's trigger, where the walk that waits for his talk starts",
         "args": {
           "map": "east_province_three_west",
           "by": "on_foot",
@@ -84,7 +84,7 @@
       {
         "id": "walk_to_fence",
         "kind": "walk",
-        "why": "on foot north-west through the forest along the base's east fence, west of the big tree by the fence (its trunk at about (683, 319) stops a walk east of it) and short of the gate's trigger, with no end race (a wild battle here is fought, not taken for the grunt's talk)",
+        "why": "on foot north-west through the forest along the base's east fence, west of the big tree by the fence (its trunk at about (683, 319) stops a walk east of it) and short of the gate's trigger, where the walk that waits for the grunt's talk starts",
         "args": {
           "map": "east_province_three_west",
           "by": "on_foot",

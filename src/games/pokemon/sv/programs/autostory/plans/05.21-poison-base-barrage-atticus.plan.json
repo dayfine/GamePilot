@@ -6,16 +6,16 @@
     "phase": "testing",
     "retries": 1,
     "source": "the fork's checkpoint 59 (AutoStory Segment 25, PokemonSV_AutoStory_Segment_25.cpp): the gate, the Star Barrage's Let's Go script and Atticus",
-    "notes": "Starts where 05.20 ends: in front of the Team Star (Poison) base's gate after the grunt's battle, the camera on the bell. Puts Skeledirge (moves Fire, Normal, Normal, Dark) in the lead through the main menu's Move (GamePilot's own: the fork never reorders the party; the battle opens with the lead), then pushes camera-forward into the bell pressing A until its talk, says yes to the barrage, clears Clive's Let's Go tip, plays the fork's Let's Go script word for word (its 8 s waits after some Let's Gos only, its 30 s wait for the trainers to cool down, the Let's Go before a walk), beats Atticus (Skeledirge's Torch Song first, a Full Heal on poison, up to 3 Super Potions) and clears the talk after (Penny's, then Koraidon's scene). Ends on foot on the forest path just north-west of the gate, at night, its pose read from the minimap. Where it differs: the fork aims its walk to the bell with a map marker (up-left of the player); here the camera the battle leaves faces the bell. The fork's last 20 s wait is the barrage's end wait. Ours, not the fork's: after the fork's script, up to three sweeps of Let's Gos at eight headings 45 degrees apart (6 s each), the later two after a 2.4 s walk south-south-west, as two of three runs (2026-12-09) ended at 29/30 with over 5 minutes left and the sweep won from there; it is skipped once the barrage is won."
+    "notes": "Starts where 05.20 ends: in front of the Team Star (Poison) base's gate after the grunt's battle, the camera on the bell. Puts the fire lead (moves Fire, Normal, Normal, Dark) in the lead through the main menu's Move (GamePilot's own: the fork never reorders the party; the battle opens with the lead), then pushes camera-forward into the bell pressing A until its talk, says yes to the barrage, clears Clive's Let's Go tip, plays the fork's Let's Go script word for word (its 8 s waits after some Let's Gos only, its 30 s wait for the trainers to cool down, the Let's Go before a walk), beats Atticus (the lead's fire move first, a poison cure and HP items when its HP runs low) and clears the talk after (Penny's, then the legendary's scene). Ends on foot on the forest path just north-west of the gate, its pose read from the minimap. Where it differs: the fork aims its walk to the bell with a map marker (up-left of the player); here the camera the battle leaves faces the bell. The fork's last 20 s wait is the barrage's end wait. Ours, not the fork's: after the fork's script, up to three sweeps of Let's Gos at eight headings 45 degrees apart (6 s each), the later two after a 2.4 s walk south-south-west, for a Pokemon the script leaves; it is skipped once the barrage is won."
   },
   "checkpoint": {
     "id": "05.21-poison-base-barrage-atticus",
     "title": "Poison base: Star Barrage and Atticus",
     "events": [
       {
-        "id": "lead_skeledirge",
+        "id": "lead_fire",
         "kind": "lead_with",
-        "why": "Skeledirge (Lv39, Torch Song) leads Atticus's battle; checked on the lead's moves page",
+        "why": "the fire lead leads Atticus's battle; checked on the lead's moves page",
         "args": {
           "moves": ["fire", "normal", "normal", "dark"]
         }
@@ -50,7 +50,7 @@
       {
         "id": "barrage",
         "kind": "star_barrage",
-        "why": "the fork's Let's Go script under its no-minimap watcher (30 Pokemon to beat); every wait written out, as the fork waits after only some Let's Gos; then GamePilot's own sweep (Let's Go at eight headings 45 degrees apart, 6 s each) for a Pokemon the script missed, up to three rounds, each later one after 2.4 s walked south-south-west (heading 200) toward the tent where testing-8's leftover trainers stood: 2 of 3 runs ended at 29/30 with over 5 minutes left and one sweep won one from there; testing-8 ended at 27/30 after one round with 4:35 left. Steps stop once the minimap is gone.",
+        "why": "the fork's Let's Go script under its no-minimap watcher (30 Pokemon to beat); every wait written out, as the fork waits after only some Let's Gos; then GamePilot's own sweep (Let's Go at eight headings 45 degrees apart, 6 s each) for a Pokemon the script missed, up to three rounds, each later one after 2.4 s walked south-south-west (heading 200) toward the tent, where trainers the script misses stand. Steps stop once the minimap is gone.",
         "args": {
           "steps": [
             ["face", 209.9],
@@ -210,7 +210,7 @@
         "id": "boss_battle",
         "time_limit_s": 900,
         "kind": "trainer_battle",
-        "why": "Team Star (Poison)'s boss, Atticus, as the fork's clear_dialog to the battle and run_trainer_battle_press_A. Moves: slot 0 (Skeledirge's Torch Song), then slot 3 (its Snarl; Fletchinder's Flame Charge, Kirlia's Confusion), then slot 2 (Tackle); Leer (slot 1) never. A poison cure (up to 5; Scarlet's Full Heal, found in the Bag by its icon) on the lead when its card shows poison and its HP bar is under 60%, first; then up to 10 HP items (the best the Bag holds, a Super Potion before a Potion; a local side plan (99.94, not in the repo) buys 10 Super Potions and 5 Antidotes at the Area Three Pokecenter) when the bar is under 35%. With no cure in the Bag (Violet's holds none) the poison rule is skipped. Both read the bar's length and wait while HP is higher, so the lead keeps attacking (the colour read spent a potion at 97/132, 2026-12-09). a full-HP Skeledirge beat Atticus's Pokemon but fell, badly poisoned, to the Starmobile, 3 Super Potions spent (2 of 4 runs lost, 2026-12-09).",
+        "why": "Team Star (Poison)'s boss, Atticus, as the fork's clear_dialog to the battle and run_trainer_battle_press_A. Moves: slot 0 (the lead's fire move), then slot 3 (its Dark move, or whatever a later Pokemon holds there), then slot 2 (a Normal attack); slot 1 (a status move) never. A poison cure (up to 5, found in the Bag by its icon) on the lead when its card shows poison and its HP bar is under 60%, first; then up to 10 HP items (the best the Bag holds, a Super Potion before a Potion) when the bar is under 35%; the Area Three mart side checkpoint stocks both. With no cure in the Bag the poison rule is skipped. Both read the bar's length and wait while HP is higher, so the lead keeps attacking.",
         "args": {
           "confirm_intro": true,
           "moves": [0, 3, 2],
@@ -239,7 +239,7 @@
       {
         "id": "pin_end",
         "kind": "walk",
-        "why": "pin the end: after Atticus, Penny's talk and Koraidon's scene leave the player on foot on the forest path just north-west of the gate, read at (604, 256) on a test pass",
+        "why": "pin the end: after Atticus, Penny's talk and Koraidon's scene leave the player on foot on the forest path just north-west of the gate, about (604, 256)",
         "args": {
           "map": "east_province_three_west",
           "by": "on_foot",
