@@ -1,3 +1,9 @@
+(* B five times, then START to see whether the START menu opens (the
+   overworld, which B closes again), for up to 20 s. The Trainer Card SID
+   Helper leaves open over the START menu closes the same way, and from the
+   overworld itself there is nothing to close. HOME is not read: GamePilot's
+   runs hand nothing to SID Helper, which may stop on HOME. *)
+
 module M = Menu_input
 
 let timeout_ms = 20000.

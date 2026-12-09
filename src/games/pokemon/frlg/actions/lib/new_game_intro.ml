@@ -1,3 +1,11 @@
+(* The fork's steps: A on the title and the controls pages until a message
+   box, then A every 1.5 s on any message box whatever it shows (the arrow at
+   the end of Oak's lines may be missed); the player's keyboard gets the empty
+   name confirmed (START jumps to OK), which the game names by its default; the
+   rival's name list gets its first preset name (GREEN in FireRed), read by
+   {!Frlg_readers.Rival_name_list}, and a keyboard opened instead gets the empty
+   name too. The bedroom is the overworld once no box shows for 3 s. *)
+
 open Frlg_readers
 module M = Menu_input
 

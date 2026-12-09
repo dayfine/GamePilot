@@ -1,19 +1,8 @@
 (** FireRed's new game, from the title screen with no save to the bedroom: the
     plan's [new_game] event. Ported from the fork's [NewGameIntro] and
-    [play_new_game_intro] (AutoStory/PokemonFRLG_AutoStoryActions.cpp,
-    [frlg/lean]) with its timings: A on the title and the controls pages until a
-    message box, then A every 1.5 s on any message box whatever it shows (the
-    arrow at the end of Oak's lines may be missed); the player's keyboard gets
-    the empty name confirmed (START jumps to OK), which the game names by its
-    default; the rival's name list gets its first preset name (GREEN in
-    FireRed), and a keyboard opened instead gets the empty name too. The bedroom
-    is the overworld once no box shows for 3 s.
-
-    Where it differs: it plays as the boy with the default name, the fork's
-    choice when its PLAYER_NAME is empty and PLAYER_GENDER is BOY; the GIRL pick
-    and a typed name are not ported yet, nor the stop on the player's keyboard
-    for SID Helper. The rival's list arrow is read by
-    {!Frlg_readers.Rival_name_list}. *)
+    [play_new_game_intro] (AutoStory/PokemonFRLG_AutoStoryActions.cpp) with its
+    timings. Unlike the fork, it plays only as the boy with the default name:
+    the GIRL pick, a typed name and the stop for SID Helper are not ported. *)
 
 (** What the intro reads on a naming screen. *)
 type screen =
