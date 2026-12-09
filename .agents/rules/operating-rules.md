@@ -188,6 +188,10 @@ through the Wayback Machine.
   ```
 
   Keep the image out of the repo; cite it in the map's `reference_source`.
+- Then place yourself before every move: reset and pin the save on the map, mark ledges
+  (short brown bars) and roads, number the route's points, and walk one short leg at a time,
+  saying which point each frame shows ("can you tell where you are on the map?", user,
+  2026-12-08). The steps are in that README, under "Walking a new area with the map".
 
 ### A timed pass is not proof: check the story moved
 

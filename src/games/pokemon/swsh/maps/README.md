@@ -40,6 +40,36 @@ Keep the image out of the repo. `reference_source` cites where it came from,
 as a public URL or a guidebook page, never a local path, so the next person
 can fetch it again.
 
+## Walking a new area with the map
+
+Probing a new area without knowing where you are on its map goes in circles: the
+camera turns as the player walks, so pushing the stick up-screen is not north, and
+different corners look alike. Glimwood Tangle cost about an hour of blind probing this
+way; with the steps below the same walk, from the entrance to Ballonlea, took about
+15 minutes. Do them in order:
+
+1. **Read the map.** Fetch it (above), then mark on a copy:
+   - the roads: the mauve-grey band. A colour rule finds most of it (red and blue
+     at least 0.8 of green, and not white glow). Pieces are lost under bright
+     glows and are cut where a log or trunk is drawn over the road.
+   - the ledges: short brown bars across a road. You can only jump down one, so a
+     route never climbs through it.
+   - where logs and arches cross a road. In the top-down art the road runs on under
+     the log: join the two cut ends, even when they don't line up straight, and
+     check the join on the console.
+2. **Pin the start.** Reset to the save and find it on the map from its frame:
+   mushrooms, item balls, trunks, arches. Send the pinned map before you move.
+3. **Number the route.** Draw it on the map along the roads as points 0..N
+   (leg k runs from point k to k+1).
+4. **One short leg at a time.** Push the stick for 1-2 s, then take a frame, and say
+   which point you are at before the next leg. Choose the stick from the frame,
+   not from the map's compass. A frame that hasn't changed means you are blocked:
+   go round the rock or mound on the open side instead of pushing harder. If you
+   can't place yourself, reset to the save; don't keep probing.
+5. **Write the legs down** as you go (stick, hold time, the landmark at the end),
+   then turn them into the checkpoint's walks, each ending on something a run can
+   check (`fade_black`, `dialog`, `wall`, `area`), not `done` alone.
+
 ## Tracing a map into JSON
 
 Open the image in any viewer that shows pixel coordinates (x east, y south) and
