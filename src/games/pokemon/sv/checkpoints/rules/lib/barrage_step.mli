@@ -14,6 +14,11 @@ type t =
   | Lets_go
       (** A plan's [["lets_go"]]: R, which sends the lead out to fight the
           Pokémon ahead, then the barrage's wait. *)
+  | Wait of int
+      (** A plan's [["wait", ms]]: nothing pressed for [ms], as the fork's
+          [pbf_wait] between moves (checkpoint 59 in
+          PokemonSV_AutoStory_Segment_25.cpp waits after some Let's Gos only,
+          and 30 s once mid-script). *)
 
 val to_string : t -> string
-(** ["hold 2000"], ["face 188.0"] or ["lets_go"]. *)
+(** ["hold 2000"], ["face 188.0"], ["lets_go"] or ["wait 8000"]. *)
