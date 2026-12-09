@@ -9,7 +9,10 @@ let row_pitch = 14.
    the inside's first tile across, which stops where the row's text starts. *)
 let arrow_height = 12.
 
-(* The inside's right margin, inside its last tile: no row's text reaches it. *)
+(* The inside's right margin, inside its last tile: no row's text reaches it.
+   It ends with the last row's arrow box: a window of 4 rows is 7 tiles high
+   (GetMCWindowHeight), so its inside ends 2 pixels above the 4th row's
+   pitch. *)
 let margin_inset = 6.
 let margin_width = 4.
 
@@ -32,7 +35,7 @@ let margin_box ~left ~top ~width ~rows =
       x = tiles (left + width) -. margin_inset;
       y = tiles top +. 1.;
       w = margin_width;
-      h = (row_pitch *. float_of_int rows) +. row_offset;
+      h = (row_pitch *. float_of_int (rows - 1)) +. arrow_height;
     }
 
 let make ~prefix ~left ~top ~width ~rows =
