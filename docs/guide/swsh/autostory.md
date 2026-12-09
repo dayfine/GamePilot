@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 08.01-glimwood-to-ballonlea --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 08.04-ballonlea-opal --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -142,13 +142,16 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 07.18-stow-on-side-mural | Climb to Stow-on-Side's mural and beat Bede |
 | 07.19-stow-on-side-to-glimwood | Leave Stow-on-Side for Glimwood Tangle |
 | 08.01-glimwood-to-ballonlea | Through Glimwood Tangle to Ballonlea |
+| 08.02-ballonlea-gym-entry | Ballonlea's stadium and the gym's registration |
+| 08.03-ballonlea-gym-mission | Opal's auditions |
+| 08.04-ballonlea-opal | Opal's gym battle |
 
-<!-- plans: 18fdc1563b68 -->
+<!-- plans: 5cd2771d0e5e -->
 <!-- /generated -->
 
 ## When it stops
 
-Stops in Hulbury Stadium's lobby after Nessa's battle, with the Rotom Bike, the Grass and Water Badges, TM10 Magical Leaf, TM36 Whirlpool and the Water Uniform, the level 65 team in the party and Slowpoke back in Box 1. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
+Stops in Ballonlea Stadium's lobby after Opal's battle, with the Grass, Water, Fire, Ghost and Fairy Badges, TM87 Draining Kiss, and the level 65 team in the party. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
 
 Between `01.25-max-lair-explanation` and `02.01-max-lair-to-crown-tundra-station` the game is
 played by hand. Run a few Dynamax Adventures and catch a few level 65 Pokémon: they are the team the
