@@ -72,16 +72,25 @@ let walker t ~beaten leg ~running ~wild : Grid_walker.Leg_walker.t =
   in
   { mover = mover ~running ~wild; interrupts; log = t.log; tracer = None }
 
-(* A warp's fade, preview and fade-in waited out ({!Warp_wait}). *)
-let wait_out_warp t fade (leg : Connected_maps.place Grid_planning.Leg.t) =
+(* A warp's fade, preview and fade-in waited out ({!Warp_wait}). With no fade
+   the leg is held once more: a hold sent as the screen comes back from a
+   battle can only turn the player, short of the warp. *)
+let wait_out_warp t ~hold_again fade
+    (leg : Connected_maps.place Grid_planning.Leg.t) =
   let preview =
     Map_previews.on_warp ~from_map:(map_name t leg.start)
       ~to_map:(map_name t leg.finish)
   in
   let steps_out = Frlg_steps.walked_out_onto t.world leg.finish in
-  match Warp_wait.wait_out ~log:t.log fade ~preview ~steps_out with
-  | Ok () -> ()
-  | Error c -> raise (Walk_failed c)
+  let wait fade = Warp_wait.wait_out ~log:t.log fade ~preview ~steps_out in
+  let result =
+    match wait fade with
+    | Error { code = "no_warp_fade"; _ } ->
+        t.log "Route: no fade after the hold onto the warp; held again.";
+        wait (hold_again ())
+    | r -> r
+  in
+  Result.iter_error (fun c -> raise (Walk_failed c)) result
 
 (* Holds a leg; raises [Leg_blocked] when something on the way, like a sign,
    interrupted hold after hold. *)
@@ -90,12 +99,16 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
   if turn_first then
     ignore (Effects.submit (Route_legs.turn_tap spec.direction));
   let walker = walker t ~beaten leg ~running ~wild in
-  let fade = Grid_walker.Watch_along.create Warp_wait.faded in
-  let hold_watchers = if leg.warps then [ fade ] else [] in
   let spec = { spec with stop_if_blocked = true } in
-  let result = Grid_walker.Leg_walker.walk_leg ~hold_watchers walker spec in
-  if result.stopped then raise Leg_blocked;
-  if leg.warps then wait_out_warp t fade leg;
+  let hold_once () =
+    let fade = Grid_walker.Watch_along.create Warp_wait.faded in
+    let hold_watchers = if leg.warps then [ fade ] else [] in
+    let result = Grid_walker.Leg_walker.walk_leg ~hold_watchers walker spec in
+    if result.stopped then raise Leg_blocked;
+    fade
+  in
+  let fade = hold_once () in
+  if leg.warps then wait_out_warp t ~hold_again:hold_once fade leg;
   (* A trainer's text after a leg that ends in their sight is theirs to
      speak: Trainer_crossing's watch waits for it, where the message interrupt
      would press B through it. *)
