@@ -29,14 +29,9 @@
     },
     "events": [
       {
-        "id": "squirtle_ball",
-        "kind": "talk",
-        "why": "\"So, you want the WATER POKEMON SQUIRTLE?\""
-      },
-      {
         "id": "choose_squirtle",
         "kind": "answer",
-        "why": "take Squirtle"
+        "why": "\"So, you want the WATER POKEMON SQUIRTLE?\" take Squirtle"
       },
       {
         "id": "no_nickname",
