@@ -29,3 +29,13 @@ val load : string -> (Frlg_actions.Box_census_steps.entry list, string) result
 val pending_path : ?dir:string -> save -> string
 (** Path for a living-dex batch's in-flight [pending.json] beside the save's
     kept census. *)
+
+val beside : ?dir:string -> save -> string -> string
+(** Path of a file kept beside the save's census: [<key><suffix>]. *)
+
+val ensure_folder : ?dir:string -> unit -> (unit, string) result
+(** Makes the census folder when it is missing. *)
+
+val changed_since : ?dir:string -> save -> float list
+(** What a file kept for the save must be newer than: the save's last pass, and
+    on mGBA its start state. *)
