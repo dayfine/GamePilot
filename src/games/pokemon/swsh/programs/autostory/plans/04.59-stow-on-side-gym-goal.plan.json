@@ -1,0 +1,39 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts below the stairs up to Allister after the third gym trainer's battle, where 04.58 saves. East and up the stairs to the goal gate, which clears the gym mission; the gym trainers' scene leaves the player at the back of the tunnel before Allister's pitch.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.59-stow-on-side-gym-goal",
+    "title": "Climb to the Stow-on-Side Gym mission's goal",
+    "events": [
+      {
+        "id": "up_the_stairs",
+        "kind": "walk",
+        "why": "East to the foot of the stairs, then up them to the goal gate, whose 'Goal!' line ends the walk. The stairs slow the player, so the walk holds its time without the stall check.",
+        "args": {
+          "legs": [
+            [90, 900],
+            [0, 10000]
+          ],
+          "end": "dialog",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "mission_cleared",
+        "kind": "mash_until_overworld",
+        "why": "Through the goal and the gym trainers' scene to the tunnel before Allister's pitch.",
+        "args": {
+          "b_after_a": false,
+          "timeout_ms": 120000
+        }
+      }
+    ]
+  }
+}
