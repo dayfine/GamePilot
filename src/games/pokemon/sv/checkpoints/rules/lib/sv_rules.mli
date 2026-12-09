@@ -18,6 +18,9 @@ module Move_type = Move_type
 module Remember_move = Remember_move
 (** {!Remember_move}: one move a party member remembers. *)
 
+module Mart_order = Mart_order
+(** {!Mart_order}: what a Pokémon Center's shop counter is to sell. *)
+
 (** Where the player stands: a zone ({!Engine_rules.Zone_pose}). *)
 module Pose :
   Engine_rules.POSE
@@ -169,6 +172,11 @@ module Action : sig
         (** A plan's [mash_until_prompt]: A on each finished dialog line until a
             box has stayed without its advance arrow for [settle_ms] (a choice
             prompt); fails after [limit_ms] (defaults 2000 and 60000). *)
+    | Mart of Mart_order.t
+        (** A plan's [mart]: standing at a Pokémon Center's counter, buy
+            {!Mart_order.t}'s lines from its shop, as the fork's Mass Purchase
+            (Programs/General/PokemonSV_MassPurchase.cpp) buys them, then leave
+            the shop. *)
 
   include Engine_rules.ACTION with type t := t
 end

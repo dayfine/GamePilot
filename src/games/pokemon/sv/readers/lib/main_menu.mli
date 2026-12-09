@@ -31,9 +31,11 @@ val party_slots : int
 (** The party column's cards read: 6. *)
 
 val party_probes : picture:Wire.box -> Wire.probe_spec list
-(** The party cards' two strips each. *)
+(** The party cards' four boxes each: the name strip, the corner, the name's
+    first letters and the HP bar's left end. *)
 
 val party_cursor : Effects.measurements -> int option
 (** The party card under the cursor, 0 (the lead) to 5: the one card with both
-    strips yellow ({!Menu_colors.yellow}). [None] when no card or more than one
-    reads so: the cursor is on the list, or the menu is shut. *)
+    strips yellow ({!Menu_colors.yellow}), dark letters at the name's start and
+    an HP bar's colour at the bar's left end. [None] when no card or more than
+    one reads so: the cursor is on the list, or the menu is shut. *)

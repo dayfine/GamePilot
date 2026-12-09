@@ -6,8 +6,14 @@ open Matchers
 type trigger = Heal_policy.Heal_rule.trigger = Poisoned | Hp_yellow | Hp_below
 [@@deriving show]
 
+type item_kind = Heal_policy.Heal_rule.item_kind = Hp_restore | Poison_cure
+[@@deriving show]
+
+type item = Heal_policy.Heal_rule.item = Row of int | Kind of item_kind
+[@@deriving show]
+
 type rule = Heal_policy.Heal_rule.t = {
-  row : int;
+  item : item;
   trigger : trigger;
   max_uses : int;
   stock : int option;
@@ -38,7 +44,7 @@ let () =
            decodes_to "the older heal_max_uses" {|{"heal_max_uses": 5}|}
              [
                {
-                 row = 0;
+                 item = Row 0;
                  trigger = Hp_yellow;
                  max_uses = 5;
                  stock = None;
@@ -50,20 +56,48 @@ let () =
                   {"row": 0, "when": "hp_below", "max_uses": 3, "stock": 3, "hp_below": 35}]}|}
              [
                {
-                 row = 2;
+                 item = Row 2;
                  trigger = Poisoned;
                  max_uses = 2;
                  stock = None;
                  hp_below = Some 60;
                };
                {
-                 row = 0;
+                 item = Row 0;
                  trigger = Hp_below;
                  max_uses = 3;
                  stock = Some 3;
                  hp_below = Some 35;
                };
              ];
+           decodes_to "rules by item kind"
+             {|{"heal": [{"use": "poison_cure", "when": "poisoned", "max_uses": 2, "hp_below": 60},
+                  {"use": "hp", "when": "hp_below", "max_uses": 3, "hp_below": 35}]}|}
+             [
+               {
+                 item = Kind Poison_cure;
+                 trigger = Poisoned;
+                 max_uses = 2;
+                 stock = None;
+                 hp_below = Some 60;
+               };
+               {
+                 item = Kind Hp_restore;
+                 trigger = Hp_below;
+                 max_uses = 3;
+                 stock = None;
+                 hp_below = Some 35;
+               };
+             ];
+           refused "row and use refused"
+             {|{"heal": [{"row": 0, "use": "hp", "when": "poisoned", "max_uses": 1}]}|}
+             "heal gives row or use, not both.";
+           refused "an unknown use refused"
+             {|{"heal": [{"use": "revive", "when": "poisoned", "max_uses": 1}]}|}
+             "heal's use must be hp or poison_cure.";
+           refused "a stock with use refused"
+             {|{"heal": [{"use": "hp", "when": "hp_yellow", "max_uses": 1, "stock": 3}]}|}
+             "heal's stock goes with a row, not use.";
            refused "both keys refused" {|{"heal": [], "heal_max_uses": 3}|}
              "give heal or heal_max_uses, not both.";
            refused "hp_below without a percent refused"

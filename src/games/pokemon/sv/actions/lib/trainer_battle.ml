@@ -23,6 +23,12 @@ let script_for ~heals ~moves =
   | 0 -> script ~moves
   | max_uses -> make_script ~heal:{ BS.item = heal_item; max_uses } ~moves ()
 
+(* How the Bag uses an item: by its row, or by its kind. *)
+type bag = {
+  use_item : unit Pokemon_battle.Battle.item -> bool;
+  use_kind : on_slot:int option -> Heal_policy.Heal_rule.item_kind -> bool;
+}
+
 (* The rule whose trigger the latest frame shows, if any. *)
 let rule_due heals =
   let reads f = Option.fold ~none:false ~some:f (Battle_press.read_frame ()) in
@@ -33,19 +39,27 @@ let rule_due heals =
     ~poisoned:(reads Sv_readers.Battle_status.poisoned)
     ~hp_low:(reads Sv_readers.Battle_hp.is_low)
 
-(* Rule [i]'s item from its row now; the rule counts the heal when the Bag
-   used it. An item the Bag could not use drops that rule alone, and the step
-   reports a heal anyway: the shared script would otherwise drop every rule.
-   The Bag is backed out of to the action menu, where the next menu reads the
-   rules left. The heal it counts comes out of the dropped rule's uses, at
-   least one of them unspent, so the others keep theirs. *)
-let use_rule ~log ~state ~use_item (item : unit Pokemon_battle.Battle.item) i =
-  let row = Heal_policy.Heal_tally.row !state i in
-  log
-    (Printf.sprintf "SV battle: heal rule %s, Medicine row %d"
-       (Heal_policy.Heal_tally.describe !state i)
-       row);
-  if use_item { item with row } then
+(* Rule [i]'s item: its row now, or the Bag's best item of its kind
+   ({!Battle_bag_use.use_kind}); the rule counts the heal when the Bag used
+   it. An item the Bag could not use (or no item of the kind) drops that rule
+   alone, and the step reports a heal anyway: the shared script would
+   otherwise drop every rule. The Bag is backed out of to the action menu,
+   where the next menu reads the rules left. The heal it counts comes out of
+   the dropped rule's uses, at least one of them unspent, so the others keep
+   theirs. *)
+let use_rule_item ~log ~state ~(bag : bag)
+    (item : unit Pokemon_battle.Battle.item) i =
+  let rule = Heal_policy.Heal_tally.describe !state i in
+  match Heal_policy.Heal_tally.item !state i with
+  | Row row ->
+      log (Printf.sprintf "SV battle: heal rule %s, Medicine row %d" rule row);
+      bag.use_item { item with row }
+  | Kind kind ->
+      log (Printf.sprintf "SV battle: heal rule %s" rule);
+      bag.use_kind ~on_slot:item.on_slot kind
+
+let use_rule ~log ~state ~bag item i =
+  if use_rule_item ~log ~state ~bag item i then
     state := Heal_policy.Heal_tally.used !state i
   else (
     log
@@ -56,22 +70,32 @@ let use_rule ~log ~state ~use_item (item : unit Pokemon_battle.Battle.item) i =
 
 (* The battle's game steps with SV's healing rules: at an action menu the
    first rule whose trigger the frame shows is kept, and the Bag uses its
-   item's row now. *)
-let with_heal_rules ~log ~heals (steps : unit Pokemon_battle.Battle.game_steps)
-    =
+   item. *)
+let with_heal_rules ~log ~heals ~use_kind
+    (steps : unit Pokemon_battle.Battle.game_steps) =
   let state = ref heals and pending = ref None in
   let active_hp_low () =
     pending := rule_due !state;
     Option.is_some !pending
   in
+  let bag = { use_item = steps.use_item; use_kind } in
   let use_item item =
     let due = !pending in
     pending := None;
     match due with
     | None -> steps.use_item item
-    | Some i -> use_rule ~log ~state ~use_item:steps.use_item item i
+    | Some i -> use_rule ~log ~state ~bag item i
   in
   { steps with active_hp_low; use_item }
+
+(* A kind rule's item, found by the Bag's icons; with no icons read from the
+   repo, no item of any kind. *)
+let use_kind ~log ~picture ~bag_icons ~on_slot kind =
+  match bag_icons with
+  | Some icons -> Battle_bag_use.use_kind ~log ~picture ~icons ~on_slot kind
+  | None ->
+      log "SV battle: no Bag icons loaded: a heal by kind cannot find its item";
+      false
 
 let finish ~log = function
   | SB.Over summary ->
@@ -81,6 +105,40 @@ let finish ~log = function
       Error
         (Printf.sprintf "SV trainer battle: %s"
            (SB.describe (SB.Failed { why; summary })))
+
+(* A wild battle met instead of the trainer's (a walk can take a wild
+   battle's opening for the trainer's talk): its ball button at an action menu
+   ({!Sv_readers.Wild_ball_button}) marks the battle wild. The battle is
+   fought to its end as any other, then the event fails, so the checkpoint
+   never saves without the trainer. GamePilot's own: the fork's
+   run_trainer_battle_press_A fights whichever battle shows. *)
+let wild_menu () =
+  Option.fold ~none:false ~some:Sv_readers.Wild_ball_button.shown
+    (Battle_press.read_frame ())
+
+let watch_for_wild ~wild (steps : unit Pokemon_battle.Battle.game_steps) =
+  let next_event ~timeout_ms =
+    let event = steps.next_event ~timeout_ms in
+    if event = Pokemon_battle.Battle.Action_menu && wild_menu () then
+      wild := true;
+    event
+  in
+  { steps with next_event }
+
+let wild_failure =
+  Error
+    "SV trainer battle: the battle fought was a wild one (its ball button \
+     showed at the action menu), not the trainer's (a walk before it may have \
+     taken the wild battle's opening for the trainer's talk)."
+
+(* The battle's result, a wild one's a failure once it is over. *)
+let fight ~log ~wild steps script =
+  let result = finish ~log (SB.run ~log steps script) in
+  if !wild && Result.is_ok result then wild_failure else result
+
+let wild_probes ~picture = function
+  | Some template -> Sv_readers.Wild_ball_button.probes ~picture ~template
+  | None -> []
 
 (* The Bag's probes only with a heal rule, HP and badge probes only for the
    rules that read them: a battle without a heal rule subscribes what it did
@@ -101,17 +159,26 @@ let probes ~heal ~confirm_intro ~end_on_dialog ~double ~picture =
    no battle screen shows ({!Battle_intro}); with [end_on_dialog] ends at the
    talk after the battle, as the fork's [BattleStopCondition::STOP_DIALOG],
    where no overworld follows (Levincia's Hide-and-Seek hides the minimap);
-   tries [moves] in order, the next once the game refuses one. *)
-let run ?(heal = []) ?(terastallize = false) ?(confirm_intro = false)
+   tries [moves] in order, the next once the game refuses one; with
+   [wild_template] fails a wild battle ({!watch_for_wild}). *)
+let run ?(heal = []) ?bag_icons ?(terastallize = false) ?(confirm_intro = false)
     ?(end_on_dialog = false) ?(double = false)
-    ?(moves = Sv_rules.Action.default_move_slots) ~picture ~log () =
+    ?(moves = Sv_rules.Action.default_move_slots) ?wild_template ~picture ~log
+    () =
   let heals = Heal_policy.Heal_tally.make heal in
   let script = script_for ~heals ~moves in
+  let wild = ref false in
   let steps () =
-    with_heal_rules ~log ~heals
-      (Battle_steps.make ~terastallize ~confirm_intro ~end_on_dialog ~double
-         ~picture ~log ())
+    let battle =
+      Battle_steps.make ~terastallize ~confirm_intro ~end_on_dialog ~double
+        ~picture ~log ()
+    in
+    watch_for_wild ~wild
+      (with_heal_rules ~log ~heals
+         ~use_kind:(use_kind ~log ~picture ~bag_icons)
+         battle)
   in
   Effects.with_probes
-    (probes ~heal ~confirm_intro ~end_on_dialog ~double ~picture) (fun () ->
-      finish ~log (SB.run ~log (steps ()) script))
+    (probes ~heal ~confirm_intro ~end_on_dialog ~double ~picture
+    @ wild_probes ~picture wild_template)
+    (fun () -> fight ~log ~wild (steps ()) script)

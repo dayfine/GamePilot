@@ -3,9 +3,10 @@
 
     Daemon output is fed to the program in log order, its clock the log's
     [t_ms]. Each message the program sends must match the log's next client
-    message (a new probe only if allowed, {!new_probes}), and the program may
-    not read output the daemon logged after a message it has not sent: else a
-    {!Divergence}. A log of several clients replays its first client. Pure. *)
+    message (a new probe or template upload only if allowed, {!new_probes},
+    {!new_template}), and the program may not read output the daemon logged
+    after a message it has not sent: else a {!Divergence}. A log of several
+    clients replays its first client. Pure. *)
 
 exception Divergence of string
 (** Names the log line and what the program and the log each did. *)
@@ -21,6 +22,11 @@ type new_probes = Request_match.new_probes =
       (** Also probes with these ids, which no logged subscribe names (and their
           unsubscribe). A run that ends must have subscribed each. *)
 
+type new_template = New_templates.template = { name : string; png : string }
+(** A template upload the recording never had, allowed by [name] with its PNG
+    bytes; the replay answers it itself. None by default; never one the log
+    uploads already, and a run that ends must have uploaded each. *)
+
 val log_of_lines : string list -> (log, string) result
 (** One JSON object per line; blank lines are skipped. The first bad line is an
     [Error] naming its line number. *)
@@ -28,20 +34,30 @@ val log_of_lines : string list -> (log, string) result
 val log_of_file : string -> (log, string) result
 (** {!log_of_lines} of the file's lines. *)
 
-val run : ?new_probes:new_probes -> log -> (unit -> 'a) -> 'a
+val run :
+  ?new_probes:new_probes ->
+  ?new_templates:new_template list ->
+  log ->
+  (unit -> 'a) ->
+  'a
 (** Runs the program against the log. Raises {!Divergence} (also when the
-    program returns with client messages unsent or an allowed probe never
-    subscribed, unless a wait timed out at a recorded point), or
+    program returns with client messages unsent or an allowed probe or template
+    never used, unless a wait timed out at a recorded point), or
     [Effects.Disconnected] when the program waits past the end of the log. *)
 
 val run_with_backend :
-  ?new_probes:new_probes -> log -> (Wire.backend -> 'a) -> 'a
+  ?new_probes:new_probes ->
+  ?new_templates:new_template list ->
+  log ->
+  (Wire.backend -> 'a) ->
+  'a
 (** {!run}, the program given the [backend] of the log's recorded [hello] reply
     (where the game picture sat in the frame), as [Session.run_with_backend]
     gives it live. *)
 
 val check_with_backend :
   ?new_probes:new_probes ->
+  ?new_templates:new_template list ->
   log ->
   (Wire.backend -> ('a, string) result) ->
   ('a, string) result
