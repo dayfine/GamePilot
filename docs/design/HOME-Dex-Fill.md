@@ -84,7 +84,10 @@ tracker, ready to copy into `docs/roadmap` in a docs PR.
    with a reported margin.
 3. `Box_moves.carry` and batch verify, with a scripted test.
 4. The `pokemon_home.dex-fill` program: registry entry, plans and guide page. Then a console run on
-   296–300, with the user, against the 12-08 result.
+   296–300, with the user. Box 296 holds the user's catches from 2026-12-08, which are new spares.
+   Boxes 297–300 are what the 12-08 pass left behind: species whose slots were already filled, or
+   copies blocked for the slot's game. So a correct run plans its moves from 296 and none from
+   297–300 (unless their slots have emptied since). That is the first run's check.
 
 ## Decisions (user, 2026-12-09)
 
