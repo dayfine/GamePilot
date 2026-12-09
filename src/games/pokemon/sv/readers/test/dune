@@ -369,3 +369,30 @@
   gamepilot.wire
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_battle_status)
+ (modules test_battle_status)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
+ (name test_battle_bag)
+ (modules test_battle_bag)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))
