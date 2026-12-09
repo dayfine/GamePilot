@@ -303,8 +303,8 @@ let read_p_with ~probes ~unsubscribe_ids () =
   | Effects.Timeout -> false
 
 (* The divergence of [program] on [log], else a failure named [name]. *)
-let divergence ?new_probes ~name log program =
-  match Replay.run ?new_probes log program with
+let divergence ?new_probes ?new_templates ~name log program =
+  match Replay.run ?new_probes ?new_templates log program with
   | _ -> failwith ("FAILED replay accepted " ^ name)
   | exception Replay.Divergence e ->
       print_endline e;
@@ -381,6 +381,71 @@ let () =
   in
   expect "unsubscribing a probe the log kept -> divergence"
     (Strings.Contains.substring e "ids differs")
+
+(* New template uploads: ones the recording never had. Refused by default;
+   allowed by name, the replay answers them, and the program's later request
+   ids run one ahead of the log's. *)
+let new_template : Replay.new_template = { name = "n.png"; png = "png-N" }
+
+(* Uploads [png], then subscribes [p] and waits for it; the upload's hash and
+   whether [p] read. *)
+let upload_then_read_p png () =
+  ignore (Effects.load_state "state.ss" : int);
+  let hash = Effects.upload_template png in
+  ignore (Effects.subscribe [ p_probe ] : string list);
+  let awaited =
+    Effects.await ~timeout_ms:1000 (fun m -> Effects.probe m "p" <> None)
+  in
+  ignore (Effects.unsubscribe [ "p" ] : string list);
+  (hash, awaited <> Effects.Timeout)
+
+let () =
+  let log = log_of_lines (hello @ subscribe_p_then_unsubscribe) in
+  let hash, read =
+    Replay.run ~new_templates:[ new_template ] log (upload_then_read_p "png-N")
+  in
+  expect "an allowed new upload is answered, the log's requests follow"
+    (hash = Digest.to_hex (Digest.string "png-N") && read)
+
+let () =
+  let log = log_of_lines (hello @ subscribe_p_then_unsubscribe) in
+  let e =
+    divergence ~name:"a new upload by default" log (upload_then_read_p "png-N")
+  in
+  expect "a new upload, not allowed -> divergence"
+    (Strings.Contains.substring e "method differs"
+    && Strings.Contains.substring e "probe.upload_template")
+
+let () =
+  let log = log_of_lines (hello @ subscribe_p_then_unsubscribe) in
+  let e =
+    divergence ~new_templates:[ new_template ] ~name:"another new upload" log
+      (upload_then_read_p "png-O")
+  in
+  expect "a new upload other than the allowed -> divergence"
+    (Strings.Contains.substring e "method differs")
+
+let () =
+  let log = log_of_lines (hello @ subscribe_p_then_unsubscribe) in
+  let e =
+    divergence ~new_templates:[ new_template ] ~name:"an allowed upload unused"
+      log
+      (read_p_with ~probes:[ p_probe ] ~unsubscribe_ids:[ "p" ])
+  in
+  expect "an allowed template never uploaded -> divergence"
+    (Strings.Contains.substring e
+       "never uploaded the allowed new templates [n.png]")
+
+let () =
+  let log = log_of_lines (hello @ upload_png_a) in
+  let e =
+    divergence
+      ~new_templates:[ { name = "a.png"; png = "png-A" } ]
+      ~name:"an allowed upload the log has" log
+      (fun () -> Effects.upload_template "png-A")
+  in
+  expect "allowing a template the log uploads -> divergence"
+    (Strings.Contains.substring e "a.png is uploaded in the log already")
 
 (* v1.4: a frame carries only the results that changed; the session keeps the
    others, so a reader still sees every subscribed probe. *)
