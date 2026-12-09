@@ -1,0 +1,68 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "console A probes 2026-12-08 (99.94 testing-60..62, 66) and the user's hand drive (pad-p2-2001)",
+    "notes": "Starts where 05.15-orthworm-phase1 ends, west of the cave mouth in hole 4's east wall (422, 297) after the phase-1 battle. Rides by map reads through the tunnel (cave mouth (451, 286), bend (488, 268), (508, 236), exit (528, 207)); the ride is refused at the exit, so the last bit is on foot to (540, 200), outside facing Orthworm on hole 1."
+  },
+  "checkpoint": {
+    "id": "05.16-orthworm-tunnel",
+    "title": "Orthworm phase 2: through the tunnel",
+    "events": [
+      {
+        "id": "tunnel",
+        "kind": "walk",
+        "why": "ride by map reads into the cave mouth and along the tunnel to its exit (timed legs drift into the tunnel wall)",
+        "time_limit_s": 90,
+        "args": {
+          "map": "east_province_three",
+          "by": "ride",
+          "start": [422, 297],
+          "route": [
+            {
+              "name": "cave_mouth",
+              "to": [451, 286],
+              "radius": 3
+            },
+            {
+              "name": "bend",
+              "to": [488, 268],
+              "radius": 3
+            },
+            {
+              "name": "tunnel_mid",
+              "to": [508, 236],
+              "radius": 3
+            },
+            {
+              "name": "exit",
+              "to": [528, 207],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "out",
+        "kind": "walk",
+        "why": "on foot out of the tunnel (no ride here)",
+        "time_limit_s": 60,
+        "args": {
+          "map": "east_province_three",
+          "by": "on_foot",
+          "start": [528, 207],
+          "route": [
+            {
+              "name": "outside",
+              "to": [540, 200],
+              "radius": 3
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

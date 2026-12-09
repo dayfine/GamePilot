@@ -337,3 +337,33 @@
   gamepilot.frlg_actions
   gamepilot.frlg_checkpoints
   frlg_overworld_fixtures))
+
+(executable
+ (name walk_plans)
+ (modules walk_plans)
+ (libraries
+  gamepilot.pokemon_engine
+  gamepilot.frlg_overworld
+  gamepilot.frlg_checkpoints
+  frlg_overworld_fixtures))
+
+; walk_plans reads PokemonSimulation's maps, outside this dune project:
+; (universe) reruns the rule every test run, as for plans.txt.
+
+(rule
+ (deps
+  (universe)
+  (glob_files_rec ../../programs/*.plan.json)
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (action
+  (with-stdout-to
+   plan_walks.txt
+   (run ./walk_plans.exe ../../programs))))
+
+(rule
+ (alias runtest)
+ (action
+  (diff plan_walks.golden plan_walks.txt)))

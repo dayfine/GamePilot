@@ -1,8 +1,8 @@
 (** Reader: the Bag opened from a battle's action menu, as an item is used from
     it: the list's highlighted row, and the Use/Cancel box an A on an item opens
     beside its row. GamePilot's own: the fork's SV battles never open the Bag
-    (its [BagDetector] reads the overworld Bag's blue header). Colours only, so
-    any language. *)
+    (Inference/PokemonSV_BagDetector.cpp reads the overworld Bag's blue header).
+    Colours only, so any language. *)
 
 (** What the Bag shows. *)
 type t =

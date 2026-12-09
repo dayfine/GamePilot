@@ -1,3 +1,10 @@
+(* Why cells, not a template: Potion and Super Potion are the same bottle in
+   other colours. Only an item's own cells count, so the lit row's yellow and
+   the battle behind it don't; one gain (0.85 to 1.18) absorbs the capture
+   card's brightness. Potion, Super Potion, Revive and Ether come from a 1080p
+   capture of Violet's Bag; Full Heal from a 640-wide Scarlet frame scaled
+   up. *)
+
 module F = Json_field
 
 type item = Potion | Super_potion | Revive | Full_heal | Ether

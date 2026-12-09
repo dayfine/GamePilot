@@ -1,0 +1,375 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "the fork's checkpoint 55 (AutoStory Segment 24, PokemonSV_AutoStory_Segment_24.cpp), its markers from Levincia (North) Pokecenter to East Province (Area Three) Watchtower, as a route by dev/maps/sv_route_plan.py on east_province_three",
+    "notes": "Starts where 05.10-heal-at-levincia-north ends: at Levincia (North) Pokecenter's counter. Walks south off the counter to the flypoint (no ride at the counter), then rides 05.09's road north out of Levincia to the ridge's north end, then round the ridge and west along the road to orthworm_road_65 (518, 398), on the road south-east of the watchtower. Ends there. It stays on the road: off it, past orthworm_road_65 towards the watchtower, a ledge the map does not show blocks the ride."
+  },
+  "checkpoint": {
+    "id": "05.11-ride-to-orthworm-road",
+    "title": "Ride to the road below East Province (Area Three) Watchtower",
+    "events": [
+      {
+        "id": "off_the_counter",
+        "kind": "walk",
+        "why": "south off the counter's floor to the flypoint, where the ride is allowed (Plus at the counter opens a dialog)",
+        "args": {
+          "sticks": [
+            ["back", 1200]
+          ]
+        }
+      },
+      {
+        "id": "ride_north",
+        "kind": "walk",
+        "why": "north out of Levincia along the road and round the east side of the ridge to its north end",
+        "args": {
+          "map": "east_province_three",
+          "by": "ride",
+          "route": [
+            {
+              "name": "levincia_north_road_01",
+              "to": [754, 467],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_02",
+              "to": [740, 464],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_03",
+              "to": [740, 455],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_04",
+              "to": [746, 437],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_05",
+              "to": [755, 419],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_06",
+              "to": [765, 400],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_07",
+              "to": [771, 391],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_08",
+              "to": [781, 376],
+              "radius": 8
+            },
+            {
+              "name": "off_road_09",
+              "to": [781, 370],
+              "radius": 8
+            },
+            {
+              "name": "off_road_10",
+              "to": [782, 369],
+              "radius": 8
+            },
+            {
+              "name": "off_road_11",
+              "to": [795, 356],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_12",
+              "to": [807, 348],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_13",
+              "to": [809, 347],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_14",
+              "to": [820, 338],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_15",
+              "to": [833, 324],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_16",
+              "to": [846, 313],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_17",
+              "to": [862, 296],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_18",
+              "to": [872, 287],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_19",
+              "to": [884, 266],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_20",
+              "to": [886, 251],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_21",
+              "to": [890, 245],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_22",
+              "to": [893, 224],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_23",
+              "to": [893, 207],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_24",
+              "to": [891, 195],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_25",
+              "to": [881, 181],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_26",
+              "to": [862, 168],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_27",
+              "to": [853, 159],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_28",
+              "to": [833, 152],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_29",
+              "to": [833, 152],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_30",
+              "to": [833, 152],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_31",
+              "to": [833, 152],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_32",
+              "to": [832, 152],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_33",
+              "to": [831, 152],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_34",
+              "to": [829, 152],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_35",
+              "to": [829, 152],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_36",
+              "to": [828, 152],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_37",
+              "to": [827, 152],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_38",
+              "to": [826, 152],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_39",
+              "to": [825, 152],
+              "radius": 8
+            },
+            {
+              "name": "off_road_40",
+              "to": [810, 156],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_41",
+              "to": [790, 152],
+              "radius": 8
+            },
+            {
+              "name": "levincia_north_road_42",
+              "to": [767, 156],
+              "radius": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "ride_to_orthworm_road",
+        "kind": "walk",
+        "why": "west and south round the ridge, then west along the road, stopping on it below the rise to the watchtower",
+        "args": {
+          "map": "east_province_three",
+          "by": "ride",
+          "route": [
+            {
+              "name": "orthworm_road_43",
+              "to": [755, 169],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_44",
+              "to": [751, 178],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_45",
+              "to": [748, 192],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_46",
+              "to": [745, 213],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_47",
+              "to": [747, 228],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_48",
+              "to": [750, 239],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_49",
+              "to": [750, 264],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_50",
+              "to": [747, 282],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_51",
+              "to": [745, 292],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_52",
+              "to": [730, 308],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_53",
+              "to": [716, 322],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_54",
+              "to": [702, 338],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_55",
+              "to": [687, 349],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_56",
+              "to": [666, 358],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_57",
+              "to": [649, 365],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_58",
+              "to": [634, 380],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_59",
+              "to": [618, 395],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_60",
+              "to": [607, 398],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_61",
+              "to": [591, 402],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_62",
+              "to": [574, 405],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_63",
+              "to": [553, 402],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_64",
+              "to": [531, 400],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_65",
+              "to": [518, 398],
+              "radius": 8
+            }
+          ]
+        },
+        "time_limit_s": 900
+      }
+    ]
+  }
+}

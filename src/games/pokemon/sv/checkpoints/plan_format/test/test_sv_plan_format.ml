@@ -62,6 +62,7 @@ type until = Sv_rules.Walk_args.until =
   | Enter_door
   | Talk_probe
   | Battle
+  | Orthworm_in_sight
 [@@deriving show]
 
 type walk = Sv_rules.Walk_args.t = {
@@ -213,6 +214,7 @@ type action = Sv_rules.Action.t =
   | Remember_moves of { member : int; moves : remember_move list }
   | Lead_with of { moves : move_type list }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
+  | Mash_until_prompt of { settle_ms : int; limit_ms : int }
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -460,6 +462,20 @@ let decode_cases =
                path = Legs [ { angle_deg = 225.; walk_ms = 300 } ];
                until = Some Talk_probe;
              });
+    "a ride, then Orthworm in sight"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "legs": [[10.0, 100]], "end": "orthworm_in_sight"}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               path = Legs [ { angle_deg = 10.; walk_ms = 100 } ];
+               until = Some Orthworm_in_sight;
+             });
+    "Orthworm in sight takes no stick"
+    >:: refused "walk"
+          {|{"legs": [], "end": "orthworm_in_sight", "stick": [0, 1]}|}
+          "mode and stick do not belong with \"end\": \"orthworm_in_sight\".";
     "a talk probe takes no mode"
     >:: refused "walk"
           {|{"legs": [], "end": "talk_probe", "mode": "directional"}|}
@@ -508,7 +524,7 @@ let decode_cases =
     "an end other than a dialog"
     >:: refused "walk" {|{"legs": [[0, 0]], "end": "fade_white"}|}
           "end must be \"dialog\", \"dialog_race\", \"enter_door\", \
-           \"talk_probe\", or \"battle\".";
+           \"talk_probe\", \"battle\", or \"orthworm_in_sight\".";
     "dialog_race with default stick"
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
           (Walk
@@ -1240,11 +1256,31 @@ let white_triangle_cases =
           "limit_ms must be positive.";
   ]
 
+let prompt_cases =
+  [
+    "the defaults: 2 s without the arrow, the fork's 60 s"
+    >:: decodes_to "mash_until_prompt" {|{}|}
+          (Mash_until_prompt { settle_ms = 2_000; limit_ms = 60_000 });
+    "a settle and limit of its own"
+    >:: decodes_to "mash_until_prompt"
+          {|{"settle_ms": 1500, "limit_ms": 30000}|}
+          (Mash_until_prompt { settle_ms = 1_500; limit_ms = 30_000 });
+    "a zero settle refused"
+    >:: refused "mash_until_prompt" {|{"settle_ms": 0}|}
+          "settle_ms must be positive.";
+    "a zero limit refused"
+    >:: refused "mash_until_prompt" {|{"limit_ms": 0}|}
+          "limit_ms must be positive.";
+    "a button refused: A is the only one pressed"
+    >:: refused "mash_until_prompt" {|{"button": "B"}|}
+          "button is not a known field.";
+  ]
+
 let () =
   run_test_tt_main
     ("SV plan format"
     >::: decode_cases @ battle_cases @ titan_cases @ barrage_cases
-         @ remember_cases @ white_triangle_cases
+         @ remember_cases @ white_triangle_cases @ prompt_cases
          @ [
              enter_door_case;
              "01.06's plan: save, walk, mash, verify overworld"

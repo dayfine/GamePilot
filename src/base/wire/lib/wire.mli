@@ -171,6 +171,10 @@ module Blob_find = Blob_find
 module Motion_flow = Motion_flow
 (** [core.motion_flow@1]'s params and optical-flow readings. *)
 
+module Base64 = Base64
+(** The base64 that [core.gray_pixels@1]'s pixels and uploaded templates travel
+    in, for files that keep such pixels. *)
+
 val line_shares_probe :
   id:string ->
   box:box ->

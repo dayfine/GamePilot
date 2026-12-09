@@ -1,20 +1,7 @@
 (** Reader: which item sits on each row of SV's Bag (the battle's, or the
     overworld's: the list is drawn in the same place), by its icon's colours, in
     any language. GamePilot's own: the fork's SV battles never open the Bag.
-
-    Each row's icon (left of the item's name) is read as a grid of 8x8 cells
-    ([core.color_stats@1]), 4 across from x 283 and 6 down from 16 px under the
-    row's top (y 178, rows 81 px apart). An item's recorded icon ({!asset})
-    keeps only the cells inside its icon, so the row's background (yellow when
-    lit, the battle behind it otherwise) never counts. A row's distance to an
-    item: the mean colour distance over the item's cells, after one gain (0.85
-    to 1.18) brings the row's cells nearest the recorded ones, so a capture
-    card's brightness does not count either.
-
-    Recorded: Potion, Super Potion, Revive and Ether from a 1080p capture of
-    Violet's Bag; Full Heal from a 640-wide frame of Scarlet's battle Bag,
-    scaled up. Other items (Antidote, Hyper Potion, ...) have no record yet:
-    their rows read as no item. *)
+    Items with no recorded icon ({!asset}) read as none. *)
 
 (** An item with a recorded icon. *)
 type item =
