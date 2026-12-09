@@ -127,8 +127,11 @@ catch it, check the Summary star, and save manually.
 
 - **Shiny caught and saved:** Succeeds once the catch is confirmed shiny on Summary; the runner
   then saves it.
+- **A shiny that got away:** When the catch of a shiny does not get it (paused, out of balls,
+  party wiped, battle over), the next attempt resets and times the same shiny again.
 - **Attempts exhausted or catch paused:** Fails before saving (`static_rng_not_shiny_intro`,
-  `static_rng_not_shiny`, or `static_rng_catch_paused`), leaving your original save intact.
+  `static_rng_not_shiny`, `static_rng_shiny_got_away` or `static_rng_catch_paused`), leaving your
+  original save intact.
 
 ## Known limits
 

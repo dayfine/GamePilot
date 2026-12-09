@@ -286,7 +286,9 @@ let message r =
       Printf.sprintf "Static RNG: the catch is not shiny after %d attempt(s)."
         r.attempts
   | Not_shiny_intro ->
-      Printf.sprintf "Static RNG: no shiny intro in %d attempt(s), no catch."
+      Printf.sprintf
+        "Static RNG: battle intro was not shiny after %d attempt(s); skipped \
+         catch."
         r.attempts
   | Catch_paused reason -> "Static RNG: catch paused for user: " ^ reason ^ "."
   | Capture_ended e ->
@@ -294,4 +296,5 @@ let message r =
   | Party_full ->
       "Static RNG: the party is full; the catch's summary needs a slot."
   | Shiny_needs_takeover why -> "Static RNG: shiny left for a person: " ^ why
-  | Shiny_got_away why -> "Static RNG: the shiny got away every attempt: " ^ why
+  | Shiny_got_away why ->
+      "Static RNG: the last attempt's shiny got away: " ^ why

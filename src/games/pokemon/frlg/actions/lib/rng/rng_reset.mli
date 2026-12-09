@@ -26,10 +26,10 @@ val switch_resume_press : Wire.command
     [PokemonFRLG_BlindNavigation.cpp]). *)
 
 val hand_over : log:(string -> unit) -> mode -> string -> unit
-(** [hand_over ~log mode reason]: a possible shiny is in battle and the program
-    cannot catch it. Logs that a person must take over, keeps the frame
-    ({!Effects.keep_run_frame}), and on the Switch parks the suspended game on
-    HOME ({!Switch.Console_park.park}); on mGBA presses nothing. *)
+(** [hand_over ~log mode reason]: a shiny is caught but the dialogs after it did
+    not end, so a reset would lose it. Logs that a person must take over, keeps
+    the frame ({!Effects.keep_run_frame}), and on the Switch parks the suspended
+    game on HOME ({!Switch.Console_park.park}); on mGBA presses nothing. *)
 
 val reset_and_submit : log:(string -> unit) -> mode -> Wire.command list -> unit
 (** Resets the game according to [mode] and submits the timed blind [presses].

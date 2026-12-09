@@ -154,10 +154,10 @@ let run_attempt ~label game_steps (plan : Capture_plan.t) ~attempt ~total ~party
   | Some pc -> run_policy_catch ~label game_steps pc plan ~attempt ~total ~party
   | None -> run_legacy game_steps plan ~attempt ~total ~party
 
-(* Foe ended the battle (e.g. Roar/Whirlwind on Route 7): reset and retry the
-   next attempt, matching PA/CC's WildRng loop. *)
 let is_miss = function
   | Not_shiny | Not_shiny_intro | Shiny_got_away _ -> true
+  (* Foe ended the battle (e.g. Roar/Whirlwind on Route 7): reset and retry the
+     next attempt, matching PA/CC's WildRng loop. *)
   | Capture_ended (Failed "foe ended battle") -> true
   | _ -> false
 
@@ -204,4 +204,4 @@ let message r =
   | Party_full ->
       "Wild RNG: the party is full; the catch's summary needs a slot."
   | Shiny_needs_takeover why -> "Wild RNG: shiny left for a person: " ^ why
-  | Shiny_got_away why -> "Wild RNG: the shiny got away every attempt: " ^ why
+  | Shiny_got_away why -> "Wild RNG: the last attempt's shiny got away: " ^ why

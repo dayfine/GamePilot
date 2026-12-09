@@ -23,9 +23,9 @@ type policy_catch_steps = {
       (** Clear post-catch dialogs (nickname NO, Pokédex) back to the overworld.
       *)
   hand_over : string -> unit;
-      (** Leave the battle of a possible shiny to a person, for this reason: the
-          game suspended on HOME (the Switch) and the takeover logged loudly,
-          nothing reset. *)
+      (** Leave a shiny caught but stuck in its dialogs to a person, for this
+          reason: the game suspended on HOME (the Switch) and the takeover
+          logged loudly, nothing reset. *)
 }
 (** Encounter, visual shiny pre-check, and policy-based catch steps for
     {!game_steps}. *)
