@@ -99,7 +99,14 @@
 # street, the GYM TEST cards; PNG, each redacted to the probed box by
 # redact_frame.py with KEEP 'sv\.white_triangle') probed with
 # White_triangle's box (write_probe_spec.exe white-triangle), its template
-# beside the spec, shifted as the radar's.
+# beside the spec, shifted as the radar's. And
+# fixtures/player-arrow.probes.jsonl and its .shifted.probes.jsonl:
+# images/player-arrow (console A's failure frames of 2026-12-01 to 12-08 and
+# two captures of 12-08, the player's arrow at 13 angles beside the minimap's
+# dot, one hidden under an icon, a field and the map app; PNG, each redacted to
+# the probed boxes by redact_frame.py with KEEP 'sv\.(player_arrow|radar_north)')
+# probed with Radar_north's and Player_arrow's boxes (write_probe_spec.exe
+# player-arrow), the N's template beside the spec, shifted as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -332,3 +339,18 @@ cp "$here"/images/white-triangle/*.png "$wt"
   "$wt/shifted" $(ls *.png))
 (cd "$wt/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/white-triangle.shifted.probes.jsonl"
+
+pa="$work/player-arrow"
+mkdir -p "$pa/shifted"
+for dir in "$pa" "$pa/shifted"; do
+  cp games/pokemon/sv/assets/templates/direction_north.png "$dir"
+  "_build/default/$here/write_probe_spec.exe" player-arrow > "$dir/spec.json"
+done
+cp "$here"/images/player-arrow/*.png "$pa"
+(cd "$pa" && "$tool" --spec spec.json --viewport native \
+  $(ls *.png | grep -v '^direction_north.png$')) \
+  > "$here/fixtures/player-arrow.probes.jsonl"
+(cd "$here/images/player-arrow" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$pa/shifted" $(ls *.png))
+(cd "$pa/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/player-arrow.shifted.probes.jsonl"

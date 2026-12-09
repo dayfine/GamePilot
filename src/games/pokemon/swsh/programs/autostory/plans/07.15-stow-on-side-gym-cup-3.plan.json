@@ -1,0 +1,88 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts on the second course's platform, where 07.14 saves. South into the third teacup, spun left and right in turn until the hands' throws bring it to the south-east and push it out the exit gate; then north-west to the third gym trainer below the stairs up to Allister and through their battle. Ends at the foot of those stairs.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "07.15-stow-on-side-gym-cup-3",
+    "title": "Stow-on-Side Gym mission: the third teacup course and its trainer",
+    "events": [
+      {
+        "id": "into_cup",
+        "kind": "walk",
+        "why": "South from the second course's platform, through its bottom gate, into the third teacup, which counts down from three.",
+        "args": {
+          "legs": [
+            [180, 4000]
+          ],
+          "end": "dialog",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "countdown",
+        "kind": "game_action",
+        "action": "spin_cup",
+        "why": "One round that the countdown ignores, then a wait while the cup starts down the slope.",
+        "args": {
+          "direction": "anticlockwise",
+          "rounds": 1,
+          "settle_ms": 4000
+        }
+      },
+      {
+        "id": "ride_to_exit",
+        "kind": "game_action",
+        "action": "ride_cup",
+        "why": "Left and right in turn, each spin unbroken, through the hands' throws until the cup reaches the south-east, where the hands push it out the exit gate.",
+        "args": {
+          "pattern": [
+            ["anticlockwise", 10],
+            ["clockwise", 10]
+          ],
+          "settle_ms": 300,
+          "timeout_ms": 600000
+        },
+        "time_limit_s": 700
+      },
+      {
+        "id": "to_trainer",
+        "kind": "walk",
+        "why": "North-west from the exit gate to the wall below the stairs up to Allister and along it into the third gym trainer, who stands right of the stairs. Timed: the camera's move after the cup lets the player off reads as a stall, and the trainer sometimes stops the player on the way.",
+        "args": {
+          "legs": [
+            [315, 3500]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false,
+          "wait_before_ms": 2000
+        }
+      },
+      {
+        "id": "talk_to_trainer",
+        "kind": "game_action",
+        "action": "talk_until_battle",
+        "why": "A on the trainer, west of the player, until their battle starts; if they already stopped the player, the A carries on their line. Else north-west or north.",
+        "args": {
+          "face": [270, 315, 0]
+        }
+      },
+      {
+        "id": "trainer_battle",
+        "kind": "mash_until_overworld",
+        "time_limit_s": 900,
+        "why": "A through the trainer's battle until control returns on the platform. It is also the end check.",
+        "args": {
+          "b_after_a": false,
+          "timeout_ms": 900000
+        }
+      }
+    ]
+  }
+}
