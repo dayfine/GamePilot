@@ -95,18 +95,21 @@ let cases =
         (equal_to
            (Ok (Some [ ("dragonair", 1); ("dragonite", 1); ("dratini", 1) ])))
     );
-    ( "the census's shinies skip a line that has its count" >:: fun _ ->
+    ( "the census's shinies skip a line that has its count; a line short of \
+       two gets its checkpoint twice"
+    >:: fun _ ->
       let runs = Filename.temp_dir "census_runs_" "" in
       assert_that
         (filter runs (ref 0))
         (equal_to
            ~printer:(function Ok l -> String.concat "," l | Error e -> e)
-           (Ok [ "23-switch-clefairy" ])) );
+           (Ok [ "23-switch-clefairy"; "23-switch-clefairy" ])) );
     ( "census=reuse: the fresh census, no run" >:: fun _ ->
       let runs = Filename.temp_dir "census_runs_" "" and ran = ref 0 in
       ignore (filter runs ran : (string list, string) result);
       let kept = filter ~pairs:[ ("census", "reuse") ] runs ran in
-      assert_that (kept, !ran) (equal_to (Ok [ "23-switch-clefairy" ], 1)) );
+      assert_that (kept, !ran)
+        (equal_to (Ok [ "23-switch-clefairy"; "23-switch-clefairy" ], 1)) );
     ( "target=specific-list: no census" >:: fun _ ->
       let runs = Filename.temp_dir "census_runs_" "" and ran = ref 0 in
       ignore

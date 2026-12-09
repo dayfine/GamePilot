@@ -123,9 +123,36 @@ let test_counts_and_filtering () =
   check_run "specific-list skips unnamed species" (Specific_list [ "drowzee" ])
     [] (Some "ekans") false
 
+let plan_dir =
+  Result.get_ok
+    (Repo_io.Repo_files.require
+       "src/games/pokemon/frlg/programs/dex_collection/plans")
+
+let show_filter = function
+  | Ok (kept, skipped) ->
+      String.concat "," kept ^ " / " ^ String.concat "," (List.map fst skipped)
+  | Error e -> e
+
+let test_copies () =
+  let ids =
+    [ "02-shiny-voltorb"; "14-switch-voltorb"; "20-sell-rare-candies" ]
+  in
+  let filter mode counts =
+    Dex_targets.filter_checkpoints ~plan_dir
+      ~wanted:[ ("voltorb", 3) ]
+      ~mode ~counts ids
+  in
+  check ~show:Fun.id "the copies still needed, at the first catch"
+    "02-shiny-voltorb,02-shiny-voltorb,20-sell-rare-candies / 14-switch-voltorb"
+    (show_filter (filter Everything [ ("voltorb", 1) ]));
+  check ~show:Fun.id "a mode without the census: each once"
+    (String.concat "," ids ^ " / ")
+    (show_filter (filter (Specific_list [ "voltorb" ]) []))
+
 let () =
   test_options ();
   test_counts_and_filtering ();
+  test_copies ();
   if !failures = 0 then Printf.printf "dex_targets: %d ok\n%!" !ran
   else (
     Printf.eprintf "dex_targets: %d of %d failed\n%!" !failures !ran;
