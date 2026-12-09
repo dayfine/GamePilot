@@ -1,18 +1,12 @@
 (* Main_menu's party column (images/main-menu, regen_fixture.sh): the cursor
    on the lead's card (Violet, and Scarlet over a Pokémon Center's floor), on
    the third card (Violet at night, 1080p and 640 wide), on the list's Bag,
-   and no menu (a night field, a yellow sign, a yellow stripe and a Pokémon
-   Center's floor where the cards would be). Each
-   frame with its colours shifted as another capture card might show it
-   (fixtures/main-menu.shifted.probes.jsonl) reads the same.
-
-   Headroom, shifts included (printed below): the lit card's name strip has
-   blue 0 to 16 (limit 80) and spreads summing to 10.7 at most (limit 16, or
-   blue 30 at most), its corner spreads summing to 11.7 at most (limit 30).
-   The strongest no on a sign or stripe lights one strip of a card: the sign's
-   name strip (blue 3, spread 35, lit by the blue limit) with its corner not
-   yellow, the stripe's corner (spread 8) with its name strip blue. The Pokémon
-   Center's floor lights both ({!misses}). *)
+   and no menu: a night field, a yellow sign, a yellow stripe, a Pokémon
+   Center's floor, sand, a gym's banner, and the yellow rows of Options and
+   of a summary's Remember Moves where a card would be. Each frame with its
+   colours shifted as another capture card might show it
+   (fixtures/main-menu.shifted.probes.jsonl) reads the same. The headroom
+   between the weakest lit card and the strongest false one is printed. *)
 
 open OUnit2
 open Matchers
@@ -38,14 +32,11 @@ let expected =
     ("none-yellow-stripe", none);
     ("left-lead-center-floor", on_party 0);
     ("none-center-floor", none);
+    ("none-options-row", none);
+    ("none-sand-lead", none);
+    ("none-remember-moves", none);
+    ("none-gym-banner", none);
   ]
-
-(* Frames the reader still misreads, with what it reads: a Pokémon Center's
-   yellow floor under an empty card lights both its strips, so the column
-   reads two cards (the menu open) or one (the menu shut). A fix moves them
-   out of this list. *)
-let misses =
-  [ ("left-lead-center-floor", none); ("none-center-floor", on_party 4) ]
 
 let frames = fixture "fixtures/main-menu.probes.jsonl"
 let shifted = fixture "fixtures/main-menu.shifted.probes.jsonl"
@@ -55,55 +46,90 @@ let read probes =
   let m = measurements probes in
   { party = Main_menu.party_cursor m }
 
-(* A miss's shifted copies may read it right or as the miss. *)
-let readings name =
-  List.assoc name expected :: Option.to_list (List.assoc_opt name misses)
-
 let case (path, probes) =
   path >:: fun _ ->
-  let got = read probes in
-  let want = readings (frame_name path) in
-  assert_bool
-    (Printf.sprintf "read %s, want one of %s" (show_read got)
-       (String.concat ", " (List.map show_read want)))
-    (List.mem got want)
+  let want = List.assoc (frame_name path) expected in
+  assert_that (read probes) (equal_to ~printer:show_read want)
 
 let stats probes id = Switch.Solid_color.stats (measurements probes) id
 
-let card_stats probes k =
-  ( stats probes (Printf.sprintf "sv.main_menu_party%d_name" k),
-    stats probes (Printf.sprintf "sv.main_menu_party%d_corner" k) )
+let party_stats probes k part =
+  stats probes (Printf.sprintf "sv.main_menu_party%d_%s" k part)
+
+let parts = [ "name"; "corner"; "letters"; "bar" ]
+
+let show_stats =
+  Option.fold ~none:"none" ~some:(fun (s : Switch.Solid_color.stats) ->
+      Printf.sprintf "(%.0f, %.0f, %.0f) spread %.1f" s.mean.r s.mean.g s.mean.b
+        (Switch.Solid_color.sum s.stddev))
 
 let yellow = Option.fold ~none:false ~some:Menu_colors.yellow
 
-let spread =
-  Option.fold ~none:nan ~some:(fun s ->
-      Switch.Solid_color.sum s.Switch.Solid_color.stddev)
-
-(* The lit card's strips, then each other card with a yellow strip: the
+(* The lit card's four boxes, then each other card with a yellow strip: the
    nearest a "no" comes to reading lit. *)
 let headroom (path, probes) =
   let lit = (List.assoc (frame_name path) expected).party in
   List.iter
     (fun k ->
-      let name, corner = card_stats probes k in
-      let blue =
-        Option.fold ~none:nan ~some:(fun s -> s.Switch.Solid_color.mean.b) name
-      in
-      if lit = Some k then
-        Printf.printf
-          "%s: card %d lit, name blue %.1f spread %.1f, corner spread %.1f\n"
-          path k blue (spread name) (spread corner)
-      else if yellow name || yellow corner then
-        Printf.printf
-          "%s: card %d no, name %s (blue %.1f spread %.1f), corner %s (spread \
-           %.1f)\n"
-          path k
-          (if yellow name then "yellow" else "not yellow")
-          blue (spread name)
-          (if yellow corner then "yellow" else "not yellow")
-          (spread corner))
+      let each = List.map (party_stats probes k) parts in
+      if
+        lit = Some k
+        || List.exists yellow (List.filteri (fun i _ -> i < 2) each)
+      then
+        Printf.printf "%s: card %d %s: %s\n" path k
+          (if lit = Some k then "lit" else "no")
+          (String.concat "; "
+             (List.map2 (fun p s -> p ^ " " ^ show_stats s) parts each)))
     (List.init Main_menu.party_slots Fun.id)
+
+let card_alone probes k =
+  let prefix = Printf.sprintf "sv.main_menu_party%d_" k in
+  List.filter (fun (id, _) -> String.starts_with ~prefix id) probes
+
+let lit_cards () =
+  List.filter_map
+    (fun (path, probes) ->
+      Option.map
+        (fun k -> List.map (party_stats probes k) parts)
+        (List.assoc (frame_name path) expected).party)
+    (frames @ shifted)
+
+(* Cards on "no" frames with both strips yellow: the third and fourth boxes
+   alone keep them unlit. *)
+let false_cards () =
+  List.concat_map
+    (fun (path, probes) ->
+      List.filter
+        (fun k ->
+          (List.assoc (frame_name path) expected).party <> Some k
+          && yellow (party_stats probes k "name")
+          && yellow (party_stats probes k "corner"))
+        (List.init Main_menu.party_slots Fun.id)
+      |> List.map (fun k -> card_alone probes k))
+    (frames @ shifted)
+
+let summary () =
+  let pick f = List.filter_map (fun each -> Option.map f each) in
+  let letters = pick Fun.id (List.map (fun e -> List.nth e 2) (lit_cards ())) in
+  let bars = pick Fun.id (List.map (fun e -> List.nth e 3) (lit_cards ())) in
+  let spread (s : Switch.Solid_color.stats) = Switch.Solid_color.sum s.stddev in
+  let fold f init l = List.fold_left f init l in
+  let falses = false_cards () in
+  Printf.printf
+    "headroom: %d lit cards: letters spread %.1f at least (limit 60), blue \
+     %.1f at most (limit 100); bar spread %.1f at most (limit 50). %d false \
+     cards with both strips yellow, %d read lit alone\n"
+    (List.length letters)
+    (fold (fun a s -> Float.min a (spread s)) infinity letters)
+    (fold
+       (fun a (s : Switch.Solid_color.stats) -> Float.max a s.mean.b)
+       0. letters)
+    (fold (fun a s -> Float.max a (spread s)) 0. bars)
+    (List.length falses)
+    (List.length
+       (List.filter
+          (fun probes -> Main_menu.party_cursor (measurements probes) <> None)
+          falses))
 
 let every_frame_expected _ =
   assert_that (List.length frames)
@@ -117,6 +143,7 @@ let missing_probe _ = assert_that (read []) (equal_to ~printer:show_read none)
 
 let () =
   List.iter headroom (frames @ shifted);
+  summary ();
   run_test_tt_main
     ("SV main menu's party column"
     >::: [

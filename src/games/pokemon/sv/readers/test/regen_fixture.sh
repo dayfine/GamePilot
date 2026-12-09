@@ -139,7 +139,10 @@
 # overworld with no menu: 05.18 testing-5's failure frame at night, a yellow
 # sign and a yellow stripe where the party cards would be, 2026-12-06; and
 # Scarlet over a Pokémon Center's yellow floor, 640 wide, the menu on the
-# lead's card and shut, 01.12 testing-7 and testing-3, 2026-12-02; PNG,
+# lead's card and shut, 01.12 testing-7 and testing-3, 2026-12-02; and
+# yellow that is no card, 640 wide: the Options list's highlighted row
+# (2026-11-30), sand under the lead's card (04.01 testing-5), a summary's
+# Remember Moves row and a gym's yellow and red banner, 2026-12-07; PNG,
 # each redacted to the probed boxes by redact_frame.py with KEEP
 # 'sv\.(main_menu|menu_)') probed with Main_menu's, Menu_highlight's and
 # Menu_rows' strips (write_probe_spec.exe main-menu), shifted as the radar's.
