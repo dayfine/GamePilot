@@ -524,15 +524,6 @@ let battle_then ?(ms_each = 4_000) after =
   run_scripted ~on_submit ~current_frame (fun () ->
       Trainer_battle.run ~picture ~log:ignore ())
 
-let is_loss = function
-  | Error e ->
-      let key = "the battle was lost" in
-      let n = String.length key in
-      List.exists
-        (fun i -> String.sub e i n = key)
-        (List.init (max 0 (String.length e - n + 1)) Fun.id)
-  | Ok () -> false
-
 (* A loss: the fade to black, the loss line on black, black again, then the
    overworld at the Pokecenter. The overworld is not taken for a won battle.
    The black reads the same at 0.9x and 1.1x brightness, every channel +12 and
@@ -543,7 +534,8 @@ let test_loss_fails_the_battle _ =
       let res =
         battle_then [ black_m ~shade []; black_m ~shade loss_line; black_m [] ]
       in
-      assert_that (is_loss res) (equal_to ~printer:string_of_bool true))
+      assert_that res
+        (is_error_and_holds (contains_substring "the battle was lost")))
     [
       Fun.id;
       (fun c -> c *. 0.9);

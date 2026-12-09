@@ -67,7 +67,7 @@ let poll_menu ~seen_battle =
 let closing_line m =
   Dialog_box.read m = Dialog_box.Finished && not (Battle_intro.battle_screen m)
 
-(* A wild battle's "Use next Pokemon?": a Yes/No with no battle screen. *)
+(* "Use next Pokemon?" after a wild faint: a Yes/No with no battle screen. *)
 let use_next_prompt m =
   Yes_no.read m <> Yes_no.Not_shown && not (Battle_intro.battle_screen m)
 
