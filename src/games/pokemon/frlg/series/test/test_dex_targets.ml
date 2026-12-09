@@ -130,7 +130,7 @@ let plan_dir =
 
 let show_filter = function
   | Ok (kept, skipped) ->
-      String.concat "," kept ^ " / " ^ String.concat "," (List.map fst skipped)
+      String.concat "," kept ^ " / " ^ String.concat "," skipped
   | Error e -> e
 
 let test_copies () =
@@ -138,16 +138,20 @@ let test_copies () =
     [ "02-shiny-voltorb"; "14-switch-voltorb"; "20-sell-rare-candies" ]
   in
   let filter mode counts =
-    Dex_targets.filter_checkpoints ~plan_dir
-      ~wanted:[ ("voltorb", 3) ]
-      ~mode ~counts ids
+    Result.map
+      (fun (kept, skipped) -> (kept, List.map fst skipped))
+      (Dex_targets.filter_checkpoints ~plan_dir
+         ~wanted:[ ("voltorb", 3) ]
+         ~mode ~counts ids)
   in
-  check ~show:Fun.id "the copies still needed, at the first catch"
-    "02-shiny-voltorb,02-shiny-voltorb,20-sell-rare-candies / 14-switch-voltorb"
-    (show_filter (filter Everything [ ("voltorb", 1) ]));
-  check ~show:Fun.id "a mode without the census: each once"
-    (String.concat "," ids ^ " / ")
-    (show_filter (filter (Specific_list [ "voltorb" ]) []))
+  check ~show:show_filter "the copies still needed, at the first catch"
+    (Ok
+       ( [ "02-shiny-voltorb"; "02-shiny-voltorb"; "20-sell-rare-candies" ],
+         [ "14-switch-voltorb" ] ))
+    (filter Everything [ ("voltorb", 1) ]);
+  check ~show:show_filter "a mode without the census: each once"
+    (Ok (ids, []))
+    (filter (Specific_list [ "voltorb" ]) [])
 
 let () =
   test_options ();
