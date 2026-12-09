@@ -29,3 +29,16 @@ val seagallop_vermilion : t
 (** The Vermilion Harbor sailor's list with the Tri-Pass: ONE, TWO and THREE
     ISLAND, then EXIT (MULTICHOICE_SEAGALLOP_123). The Rainbow Pass's list is
     another menu, not read. *)
+
+val seagallop_navel_birth : t
+(** The Vermilion sailor's list with the Rainbow Pass and both tickets: SEVII
+    ISLANDS, NAVEL ROCK, BIRTH ISLAND, EXIT (MULTICHOICE_SEVII_NAVEL_BIRTH). Its
+    window holds {!seagallop_birth}'s place, so read it first. *)
+
+val seagallop_navel : t
+(** The same with the MysticTicket only: SEVII ISLANDS, NAVEL ROCK, EXIT
+    (MULTICHOICE_SEVII_NAVEL). *)
+
+val seagallop_birth : t
+(** The same with the AuroraTicket only: SEVII ISLANDS, BIRTH ISLAND, EXIT
+    (MULTICHOICE_SEVII_BIRTH). *)

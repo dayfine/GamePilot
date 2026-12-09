@@ -1,11 +1,10 @@
 (** The Seagallop from a Sevii Islands harbor or Vermilion Harbor: the sailor's
     list of islands and the crossing. The story's ["ferry"] game action. Not in
-    the fork (its story never sails); from pokefirered
-    data/scripts/seagallop.inc, data/maps/VermilionCity/scripts.inc and
-    src/seagallop.c. Two lists are read
-    ({!Frlg_readers.Script_menu.seagallop_islands} at One and Two Island,
-    {!Frlg_readers.Script_menu.seagallop_vermilion} at Vermilion with the
-    Tri-Pass); the Rainbow Pass and ticket menus are not. *)
+    the fork; from pokefirered data/scripts/seagallop.inc,
+    data/maps/VermilionCity/scripts.inc and src/seagallop.c. Lists read: One and
+    Two Island's, Vermilion's with the Tri-Pass, and Vermilion's with the
+    Rainbow Pass and a ticket (Navel Rock, Birth Island); not the Rainbow Pass's
+    list of seven islands. *)
 
 type island = {
   name : string;  (** The island as a plan names it: ["TwoIsland"]. *)
@@ -13,16 +12,25 @@ type island = {
 }
 (** One Sevii island and its harbor map. *)
 
+type choice = {
+  list : Frlg_readers.Script_menu.t;  (** A list the sailor may show. *)
+  row : int;  (** The island's row on it, from 0 at the top. *)
+}
+(** Where the island is on one of the sailor's lists. *)
+
 type trip = {
   from : string;
       (** The harbor's map: ["OneIsland_Harbor"], or ["VermilionCity"]. *)
   to_ : island;  (** The island sailed to, and its harbor map. *)
-  row : int;  (** Its row on the sailor's list, from 0 at the top. *)
+  choices : choice list;
+      (** The lists the sailor may show for it, in the order read: which one
+          depends on the tickets held. *)
 }
 (** One Seagallop crossing. *)
 
 val islands : (string * island list) list
-(** Each harbor read and its list's islands, top first (EXIT follows). *)
+(** Each harbor read and its list's islands, top first (EXIT follows); Navel
+    Rock and Birth Island are sailed to from ["VermilionCity"] with a ticket. *)
 
 val trip_of_args :
   from:string option ->
@@ -34,14 +42,13 @@ val trip_of_args :
 
 val arrival : trip -> Pokemon_engine.Pose.observed
 (** Where the crossing leaves the player: (8, 5) of the island's harbor, above
-    its sailor (sSeagallopSpawnLocations), facing south. *)
+    its sailor (sSeagallopSpawnLocations), facing south: Navel Rock's and Birth
+    Island's too. *)
 
 val sail : log:(string -> unit) -> trip -> unit
-(** Facing the sailor: A, the list read until its cursor is on the island, A,
-    then the crossing settled until the harbor has faded in. Fails as
-    [no_seagallop_list] when the list does not show or its cursor does not reach
-    the row, [seagallop_list_open] when it stays open, or as the settle's cause.
-*)
+(** Facing the sailor: A, pages turned until a list shows, its cursor moved to
+    the island, A, the crossing settled. Fails as [no_seagallop_list] (no list,
+    or its cursor stuck), [seagallop_list_open], or the settle's cause. *)
 
 val run :
   log:(string -> unit) ->
