@@ -55,72 +55,6 @@ let log_of_file path =
     (fun text -> log_of_lines (String.split_on_char '\n' text))
 
 let diverge fmt = Printf.ksprintf (fun s -> raise (Divergence s)) fmt
-
-let describe_stick name = function
-  | None -> ""
-  | Some (stick : Wire.stick) ->
-      let x, y = (stick :> float * float) in
-      Printf.sprintf " %s %g,%g" name x y
-
-let describe_command = function
-  | Wire.Press { buttons; left_stick; right_stick; hold_ms; cooldown_ms } ->
-      Printf.sprintf "press %s%s%s hold %d cooldown %d"
-        (String.concat "+" (List.map Wire.string_of_button buttons))
-        (describe_stick "left" left_stick)
-        (describe_stick "right" right_stick)
-        hold_ms cooldown_ms
-  | Wire.Wait { wait_ms } -> Printf.sprintf "wait %d" wait_ms
-
-let describe_commands commands =
-  "[" ^ String.concat "; " (List.map describe_command commands) ^ "]"
-
-let describe_call_args = function
-  | Wire.Submit { commands; start_at_t_ms; _ } ->
-      let at =
-        Option.fold ~none:""
-          ~some:(fun t -> Printf.sprintf " at %g" t)
-          start_at_t_ms
-      in
-      " " ^ describe_commands commands ^ at
-  | Wire.Unsubscribe ids -> " [" ^ String.concat ", " ids ^ "]"
-  | _ -> ""
-
-let describe = function
-  | Wire.Request { id; call } ->
-      Printf.sprintf "%s (id %d)%s" (Wire.method_name call) id
-        (describe_call_args call)
-  | m -> Wire.string_of_message m
-
-(* The first field in which two requests of the same method differ. [hello]
-   and [backend.load_state] params are not compared: client names and state
-   paths vary by machine. *)
-let differing_field (e : Wire.request) (a : Wire.request) =
-  match (e.call, a.call) with
-  | Wire.Subscribe ep, Wire.Subscribe ap when ep <> ap -> Some "probes"
-  | Wire.Unsubscribe ei, Wire.Unsubscribe ai when ei <> ai -> Some "ids"
-  | Wire.Upload_template ep, Wire.Upload_template ap when ep.png <> ap.png ->
-      Some "template"
-  | Wire.Submit ec, Wire.Submit ac when ec.commands <> ac.commands ->
-      Some "commands"
-  | Wire.Submit ec, Wire.Submit ac when ec.start_at_t_ms <> ac.start_at_t_ms ->
-      Some "start_at_t_ms"
-  | Wire.Submit ec, Wire.Submit ac when ec.batch_id <> ac.batch_id ->
-      Some "batch id"
-  | _ -> if e.id <> a.id then Some "request id" else None
-
-(* [expected] is the log's client message at line [n], [actual] the program's. *)
-let check n ~expected ~actual =
-  let mismatch what =
-    diverge "wire log line %d: %s differs: program sent %s, log has %s" n what
-      (describe actual) (describe expected)
-  in
-  match (expected, actual) with
-  | Wire.Request e, Wire.Request a ->
-      if Wire.method_name e.call <> Wire.method_name a.call then
-        mismatch "method";
-      Option.iter mismatch (differing_field e a)
-  | _ -> mismatch "message"
-
 let is_dir dir ((_, l) : int * Wire.log_line) = l.dir = dir
 
 let find_from (log : log) i p =
@@ -131,9 +65,21 @@ let find_from (log : log) i p =
   in
   go i
 
+type new_probes = Request_match.new_probes = Refused | Allowed of string list
+
+let probe_ids = List.map (fun (p : Wire.probe_spec) -> p.id)
+
+let subscribed_ids ((_, l) : int * Wire.log_line) =
+  match l.msg with
+  | Request { call = Subscribe probes; _ } when l.dir = Wire.In ->
+      probe_ids probes
+  | _ -> []
+
 (* Where the replay is in the log. *)
 type cursor = {
   log : log;
+  mutable probes : Request_match.probes;
+      (* The new probes allowed, the log's probe ids, the new ones subscribed. *)
   mutable next_in : int; (* The next client message the program must send. *)
   mutable next_out : int; (* The next log entry to scan for daemon output. *)
   mutable ran_out : bool;
@@ -145,6 +91,21 @@ type cursor = {
       (* A wait timed out at a recorded point: the program follows its own
           failure path and need not send the rest. *)
 }
+
+(* [expected] is the log's client message at line [n], [actual] the program's. *)
+let check r n ~expected ~actual =
+  let mismatch what =
+    diverge "wire log line %d: %s differs: program sent %s, log has %s" n what
+      (Request_match.describe actual)
+      (Request_match.describe expected)
+  in
+  match (expected, actual) with
+  | Wire.Request e, Wire.Request a ->
+      if Wire.method_name e.call <> Wire.method_name a.call then
+        mismatch "method";
+      Option.iter mismatch
+        (Request_match.differing_field r.probes ~expected:e ~actual:a)
+  | _ -> mismatch "message"
 
 let next_client_message r = find_from r.log r.next_in (is_dir Wire.In)
 
@@ -163,10 +124,11 @@ and send_logged r actual =
   match next_client_message r with
   | None ->
       diverge "program sent %s after the log's last client message"
-        (describe actual)
+        (Request_match.describe actual)
   | Some i ->
       let n, expected = r.log.(i) in
-      check n ~expected:expected.msg ~actual;
+      check r n ~expected:expected.msg ~actual;
+      r.probes <- Request_match.after r.probes actual;
       r.next_in <- i + 1
 
 (* The program waits for daemon output, but the recorded client sent the
@@ -177,7 +139,8 @@ let client_spoke_first r j =
     diverge
       "wire log line %d: program waits for daemon output, but the recorded \
        client sent %s first"
-      n (describe l.msg)
+      n
+      (Request_match.describe l.msg)
   else (
     r.ran_out <- true;
     r.timed_out <- true;
@@ -203,23 +166,45 @@ let transport r : Session.transport =
     wall_ms = (fun () -> if r.ran_out then infinity else 0.);
   }
 
-let run_with_backend log f =
+(* A program that returned without a wait timing out at a recorded point must
+   have sent every logged client message and subscribed every allowed probe. *)
+let check_finished r =
+  match (next_client_message r, Request_match.unused r.probes) with
+  | _ when r.timed_out -> ()
+  | Some i, _ ->
+      let n, l = r.log.(i) in
+      diverge "wire log line %d: program ended without sending %s" n
+        (Request_match.describe l.msg)
+  | None, (_ :: _ as unused) ->
+      diverge "program never subscribed the allowed new probes [%s]"
+        (String.concat ", " unused)
+  | None, [] -> ()
+
+let run_with_backend ?(new_probes = Refused) log f =
   let r =
-    { log; next_in = 0; next_out = 0; ran_out = false; timed_out = false }
+    {
+      log;
+      probes =
+        {
+          allowed = new_probes;
+          logged = Array.to_list log |> List.concat_map subscribed_ids;
+          added = [];
+        };
+      next_in = 0;
+      next_out = 0;
+      ran_out = false;
+      timed_out = false;
+    }
   in
   let result = Session.run_with_backend (transport r) f in
-  (match next_client_message r with
-  | Some i when not r.timed_out ->
-      let n, l = log.(i) in
-      diverge "wire log line %d: program ended without sending %s" n
-        (describe l.msg)
-  | Some _ | None -> ());
+  check_finished r;
   result
 
-let run log f = run_with_backend log (fun (_ : Wire.backend) -> f ())
+let run ?new_probes log f =
+  run_with_backend ?new_probes log (fun (_ : Wire.backend) -> f ())
 
-let check_with_backend log body =
-  match run_with_backend log body with
+let check_with_backend ?new_probes log body =
+  match run_with_backend ?new_probes log body with
   | result -> result
   | exception Divergence message -> Error ("replay diverged: " ^ message)
   | exception Effects.Disconnected message ->

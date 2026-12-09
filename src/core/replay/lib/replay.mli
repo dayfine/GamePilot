@@ -3,15 +3,23 @@
 
     Daemon output is fed to the program in log order, its clock the log's
     [t_ms]. Each message the program sends must match the log's next client
-    message, and the program may not read output the daemon produced after a
-    message the program has not sent yet: else a {!Divergence}. A log of several
-    clients replays the one that sent its first client message. Pure: no
-    sockets, no clock, nothing written. *)
+    message (a new probe only if allowed, {!new_probes}), and the program may
+    not read output the daemon logged after a message it has not sent: else a
+    {!Divergence}. A log of several clients replays its first client. Pure. *)
 
 exception Divergence of string
 (** Names the log line and what the program and the log each did. *)
 
 type log
+
+(** Whether the program may subscribe probes the recording never had. They read
+    missing in the log's frames, so a test that allows them names exactly which
+    ids are new since its log. *)
+type new_probes = Request_match.new_probes =
+  | Refused  (** The default: a subscribe asks for the log's probes, no more. *)
+  | Allowed of string list
+      (** Also probes with these ids, which no logged subscribe names (and their
+          unsubscribe). A run that ends must have subscribed each. *)
 
 val log_of_lines : string list -> (log, string) result
 (** One JSON object per line; blank lines are skipped. The first bad line is an
@@ -20,18 +28,22 @@ val log_of_lines : string list -> (log, string) result
 val log_of_file : string -> (log, string) result
 (** {!log_of_lines} of the file's lines. *)
 
-val run : log -> (unit -> 'a) -> 'a
+val run : ?new_probes:new_probes -> log -> (unit -> 'a) -> 'a
 (** Runs the program against the log. Raises {!Divergence} (also when the
-    program returns with client messages unsent, unless one of its waits timed
-    out at a recorded point), or [Effects.Disconnected] when the program waits
-    past the end of the log. *)
+    program returns with client messages unsent or an allowed probe never
+    subscribed, unless a wait timed out at a recorded point), or
+    [Effects.Disconnected] when the program waits past the end of the log. *)
 
-val run_with_backend : log -> (Wire.backend -> 'a) -> 'a
+val run_with_backend :
+  ?new_probes:new_probes -> log -> (Wire.backend -> 'a) -> 'a
 (** {!run}, the program given the [backend] of the log's recorded [hello] reply
     (where the game picture sat in the frame), as [Session.run_with_backend]
     gives it live. *)
 
 val check_with_backend :
-  log -> (Wire.backend -> ('a, string) result) -> ('a, string) result
+  ?new_probes:new_probes ->
+  log ->
+  (Wire.backend -> ('a, string) result) ->
+  ('a, string) result
 (** Run a result-returning checkpoint and report divergence, disconnection, stop
     and daemon errors as values. *)
