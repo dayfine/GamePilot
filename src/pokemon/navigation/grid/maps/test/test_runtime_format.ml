@@ -107,11 +107,11 @@ let format_cases =
     case "v2 coordinates and inclusive wander"
       (npcs {|{"name":"npc","coord":[0,0],"wander":{"min":[0,0],"max":[1,1]}}|})
       Parses;
-    case "v2 path read as the wander box of its loop"
+    case "v2 path read as the wander box of its loop, marked a loop"
       (npcs
          {|{"name":"npc","coord":[1,0],"path":[["west",1],["south",1],["east",1],["north",1]]}|})
       (Same_as_v1
-         {|"objects":[{"name":"npc","kind":"npc","x":1,"y":0,"wander":{"x0":0,"y0":0,"x1":1,"y1":1}}]|});
+         {|"objects":[{"name":"npc","kind":"npc","x":1,"y":0,"wander":{"x0":0,"y0":0,"x1":1,"y1":1},"wander_loop":true}]}|});
     case "path leg without a count"
       (npcs {|{"name":"npc","coord":[1,0],"path":[["west"]]}|})
       (Rejected "path[0]");

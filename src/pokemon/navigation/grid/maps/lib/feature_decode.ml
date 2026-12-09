@@ -147,8 +147,9 @@ let map_object_parts ~where ~facing obj =
   let* script = string_opt ~where "source_script" obj in
   let* hide_flag = string_opt ~where "hide_flag" obj in
   let* trainer = sub "trainer" (trainer ~facing) in
-  let+ wander = sub "wander" box in
-  (script, hide_flag, trainer, wander)
+  let* wander = sub "wander" box in
+  let+ wander_loop = bool_or ~where ~default:false "wander_loop" obj in
+  (script, hide_flag, trainer, wander, wander_loop)
 
 let map_object ~where obj =
   let* facing =
@@ -156,13 +157,23 @@ let map_object ~where obj =
       Result.map Option.some (direction ~where "facing" obj)
     else Ok None
   in
-  let* script, hide_flag, trainer, wander =
+  let* script, hide_flag, trainer, wander, wander_loop =
     map_object_parts ~where ~facing obj
   in
   let* object_pos = pos ~where obj in
   let* kind = object_kind ~where obj in
   let+ object_name = string ~where "name" obj in
-  { object_name; kind; object_pos; facing; wander; trainer; hide_flag; script }
+  {
+    object_name;
+    kind;
+    object_pos;
+    facing;
+    wander;
+    wander_loop;
+    trainer;
+    hide_flag;
+    script;
+  }
 
 let objects ~where obj = records ~where "objects" obj map_object
 
