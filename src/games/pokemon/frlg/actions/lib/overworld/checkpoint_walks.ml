@@ -60,11 +60,11 @@ let fight_trainer t party () =
       Result.bind (Trainer_attackers.plan party) (fun plan ->
           fight (Some (Trainer_battles.damage_script plan)))
 
-let walker ?party ?(watch_trainers = false) ?(world_of = Fun.id) t :
+let walker ?party ?(watch_trainers = false) ?(world_of = Fun.id) ?gait t :
     Route_walk.t =
   {
     world = world_of t.world;
-    gait = t.config.gait;
+    gait = Option.value gait ~default:t.config.gait;
     flee = t.config.flee;
     fight_trainer = fight_trainer t party;
     watch_trainers;
@@ -93,28 +93,30 @@ let party_for ~watch_trainers t =
 let arrived t (ended : Route_walk.at) =
   t.at <- Some (Route_target.observed_of t.world ended.place ended.facing)
 
-let walk_legs ~watch_trainers ~world_of t (at : Pokemon_engine.Pose.observed)
-    (place, legs) =
+let walk_legs ?gait ~watch_trainers ~world_of t
+    (at : Pokemon_engine.Pose.observed) (place, legs) =
   Result.bind (party_for ~watch_trainers t) (fun party ->
       Route_walk.walk
-        (walker ?party ~watch_trainers ~world_of t)
+        (walker ?party ~watch_trainers ~world_of ?gait t)
         { place; facing = at.faces }
         legs)
 
-let walk_from ?(watch_trainers = false) ?(avoid_holes = true) t
+let walk_from ?gait ?(watch_trainers = false) ?(avoid_holes = true) t
     (at : Pokemon_engine.Pose.observed) target =
   let world_of w = Frlg_steps.with_avoid_holes w ~avoid_holes in
   match route_from (world_of t.world) at target with
   | Error e -> Error (Failure.cause ~repeats:true "no_route" e)
   | Ok route ->
-      Result.map (arrived t) (walk_legs ~watch_trainers ~world_of t at route)
+      Result.map (arrived t)
+        (walk_legs ?gait ~watch_trainers ~world_of t at route)
 
 let no_position = Failure.cause "position_unknown" "no position to walk from"
 
-let walk_to ?watch_trainers ?avoid_holes t (target : Pokemon_engine.Pose.grid) =
+let walk_to ?gait ?watch_trainers ?avoid_holes t
+    (target : Pokemon_engine.Pose.grid) =
   match t.at with
   | None -> Error no_position
-  | Some at -> walk_from ?watch_trainers ?avoid_holes t at target
+  | Some at -> walk_from ?gait ?watch_trainers ?avoid_holes t at target
 
 let route_outdoors w (at : Pokemon_engine.Pose.observed) =
   Result.bind (Route_target.place_of w at) (fun from ->
@@ -155,8 +157,8 @@ let fixed_route w (at : Pokemon_engine.Pose.observed) legs =
       |> Result.map (fun walk -> (from, walk))
       |> Result.map_error (Failure.cause ~repeats:true "bad_legs")
 
-let walk_fixed_legs t legs =
+let walk_fixed_legs ?gait t legs =
   let* at = Option.to_result ~none:no_position t.at in
   let* route = fixed_route t.world at legs in
   Result.map (arrived t)
-    (walk_legs ~watch_trainers:false ~world_of:Fun.id t at route)
+    (walk_legs ?gait ~watch_trainers:false ~world_of:Fun.id t at route)

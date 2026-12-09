@@ -4,15 +4,17 @@
     plan's [step] onto a scene's tile ({!Frlg_overworld.Route_step.step}). *)
 
 val walk_to :
+  ?gait:Frlg_overworld.Route_legs.gait ->
   ?watch_trainers:bool ->
   ?avoid_holes:bool ->
   Checkpoint_state.t ->
   Pokemon_engine.Pose.grid ->
   (unit, Pokemon_engine.Failure.cause) result
-(** Walks from the reckoned pose to the target; fails as [position_unknown] with
-    none, [no_route] (repeats) when none is planned. With [watch_trainers] a
-    trainer is fought with {!Trainer_battles.damage_script} ([no_damaging_move]
-    when no member can deal damage); with [avoid_holes] (default) no hole. *)
+(** Walks from the reckoned pose to the target, at [gait] (default the run's);
+    fails as [position_unknown] with none, [no_route] (repeats) when none is
+    planned. [watch_trainers]: fights with {!Trainer_battles.damage_script}
+    ([no_damaging_move] when no member can); [avoid_holes] (default): no hole.
+*)
 
 val walk_outdoors :
   Checkpoint_state.t -> (unit, Pokemon_engine.Failure.cause) result
@@ -28,9 +30,11 @@ val step :
 (** One step in the direction, then the event's declared pose. *)
 
 val walk_fixed_legs :
+  ?gait:Frlg_overworld.Route_legs.gait ->
   Checkpoint_state.t ->
   Pokemon_engine.Pokemon_action.leg list ->
   (unit, Pokemon_engine.Failure.cause) result
 (** Walks the plan's legs from the reckoned pose
     ({!Frlg_overworld.Fixed_legs.plan}); fails as [position_unknown] with none,
-    [bad_legs] (repeats) when a leg's press goes nowhere. *)
+    [bad_legs] (repeats) when a leg's press goes nowhere. [gait] as
+    {!walk_to}'s. *)

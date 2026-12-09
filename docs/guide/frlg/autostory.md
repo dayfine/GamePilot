@@ -54,7 +54,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 00.01a --to 00.29 --mode
 | 00.22 | The S.S. Anne: the rival, HM01 Cut from the Captain, back to Vermilion's Pokemon Center |
 | 00.29 | Route 10 south to Lavender Town's Pokemon Center |
 
-<!-- plans: 051d6f46adee -->
+<!-- plans: 877e9ccd47b1 -->
 <!-- /generated -->
 
 ## When it stops
