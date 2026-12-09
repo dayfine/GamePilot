@@ -168,6 +168,27 @@ The program never soft resets or goes back to the last save while a shiny target
   Plan rides on open ground; use `--avoid` for areas the map can't see into. After two failures
   inside a town, ask the user for a recorded hand route.
 
+### A new SwSh area starts from Bulbapedia's guidebook map
+
+Before planning legs for any new SwSh area, fetch its north-up official-guidebook map from
+Bulbapedia, `File:<Area>_SwSh.png` (towns `<Town>_SwSh.png`, routes `Galar_Route_<n>_SwSh.png`),
+through the Wayback Machine.
+
+- Why: the user pointed to this source twice: "we had a few map references before" (2026-12-06),
+  and "same source as last time -- you should have a reference" (2026-12-08, for Glimwood
+  Tangle). Walkthrough sites' images are mostly screenshots, and blind probing in an unmapped
+  area wastes console hours.
+- Apply: fetch the map before any web search for walkthroughs and before any console probing,
+  with the recipe in `src/games/pokemon/swsh/maps/README.md`:
+
+  ```sh
+  F=Glimwood_Tangle_SwSh.png; H=$(printf %s "$F" | md5)   # md5sum on Linux
+  curl -sL -o "$F" "https://web.archive.org/web/2024id_/https://archives.bulbagarden.net/media/upload/${H:0:1}/${H:0:2}/$F"
+  file "$F"   # must say PNG image data
+  ```
+
+  Keep the image out of the repo; cite it in the map's `reference_source`.
+
 ### A timed pass is not proof: check the story moved
 
 - Why: a gym-test checkpoint of timed walks "passed" while the player never left the lobby, and
