@@ -160,11 +160,16 @@ let held_again_line (spec : Grid_walker.Leg_spec.t) walked n =
      held again after %dms."
     walked spec.tiles (spec.tiles - walked) (retry_gap_ms n)
 
-let before_hold w (leg : Connected_maps.place Grid_planning.Leg.t)
+(* A wild battle mid-leg is otherwise placed by its timing: on the Switch's
+   video lag, a running leg a tile too far. *)
+let before_hold w ~wild (leg : Connected_maps.place Grid_planning.Leg.t)
     (spec : Grid_walker.Leg_spec.t) =
+  let crosses_wanderer () =
+    List.exists (Frlg_steps.may_wander_onto w) (Walked_trail.leg_tiles w leg)
+  in
   if
     (not leg.warps) && (not spec.to_wall)
-    && List.exists (Frlg_steps.may_wander_onto w) (Walked_trail.leg_tiles w leg)
+    && ((wild && w.Frlg_steps.count_tiles) || crosses_wanderer ())
   then shot ()
   else None
 

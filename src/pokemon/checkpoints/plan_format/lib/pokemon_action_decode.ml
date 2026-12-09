@@ -34,12 +34,13 @@ let list_of ~where key args read =
 
 (* Each optional arg of a route and the games whose plans may set it: the
    games whose walk honours it, so a plan cannot ask a game for a walk it does
-   not have. FRLG's walk honours all three; BDSP's maps have holes too. *)
+   not have. FRLG's walk honours them all; BDSP's maps have holes too. *)
 let route_arg_games =
   [
     ("fight_wild", [ "frlg" ]);
     ("fight_trainers", [ "frlg" ]);
     ("avoid_holes", [ "frlg"; "bdsp" ]);
+    ("count_tiles", [ "frlg" ]);
   ]
 
 let not_in_game ~where ~game (name, games) =
@@ -61,11 +62,12 @@ let check_route_games ~game ~where args =
    one. *)
 let route ~game ~where args =
   let* avoid_holes = F.bool_or ~where ~default:true "avoid_holes" args in
+  let* count_tiles = F.bool_or ~where ~default:false "count_tiles" args in
   let* fight_trainers = F.bool_or ~where ~default:false "fight_trainers" args in
   let* fight_wild = fight_wild ~where args in
   let* target = target ~where args in
   let+ () = check_route_games ~game ~where args in
-  Route { target; fight_wild; fight_trainers; avoid_holes }
+  Route { target; fight_wild; fight_trainers; avoid_holes; count_tiles }
 
 let legs ~where args =
   let* fight_wild = fight_wild ~where args in

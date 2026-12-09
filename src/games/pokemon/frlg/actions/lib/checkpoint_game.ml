@@ -92,8 +92,8 @@ let adopting t (name, (handler : Pokemon_engine.Game.game_action)) =
   (name, adopted)
 
 let walk_route t (route : Pokemon_engine.Pokemon_action.route) =
-  walk_to ~watch_trainers:route.fight_trainers ~avoid_holes:route.avoid_holes t
-    route.target
+  walk_to ~watch_trainers:route.fight_trainers ~avoid_holes:route.avoid_holes
+    ~count_tiles:route.count_tiles t route.target
 
 let run_own t event : Pokemon_engine.Pokemon_action.t -> _ = function
   | Route route -> regrowing t (fun () -> walk_route t route)

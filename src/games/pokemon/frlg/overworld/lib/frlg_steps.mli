@@ -50,6 +50,10 @@ type world = {
       (** Whether a walk keeps off the holes, so it never drops a floor by
           accident: [true] unless a plan's route opts in ({!with_avoid_holes}).
       *)
+  count_tiles : bool;
+      (** Legs where wild battles may come are counted from the screen
+          ({!Walked_tiles}): [false] unless a plan's route opts in
+          ({!with_count_tiles}). *)
 }
 
 val world :
@@ -65,6 +69,9 @@ val world :
 val with_avoid_holes : world -> avoid_holes:bool -> world
 (** The world for a plan's route, by its [avoid_holes]: [false] for a walk that
     may drop through a hole. *)
+
+val with_count_tiles : world -> count_tiles:bool -> world
+(** The world for a plan's route, by its [count_tiles]. *)
 
 val with_walked_up : world -> Connected_maps.place list -> world
 (** The world with a trainer who walked up to the player on one of the places:

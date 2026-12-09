@@ -40,6 +40,20 @@ let () =
            route_case "avoid_holes true: holes avoided"
              [ ("avoid_holes", `Bool true) ]
              true;
+           ( "count_tiles: false unless set" >:: fun _ ->
+             assert_that
+               (List.map
+                  (fun args ->
+                    Result.map
+                      (function
+                        | Pokemon_action.Route r -> r.count_tiles | _ -> false)
+                      (decode args))
+                  [ []; [ ("count_tiles", `Bool true) ] ])
+               (equal_to [ Ok false; Ok true ]) );
+           ( "a BDSP plan may not count tiles" >:: fun _ ->
+             assert_that
+               (decode_in "bdsp" [ ("count_tiles", `Bool true) ])
+               is_error );
            ( "avoid_holes not a bool is refused" >:: fun _ ->
              assert_that (decode [ ("avoid_holes", `String "no") ]) is_error );
            ( "the text says a route drops through holes" >:: fun _ ->

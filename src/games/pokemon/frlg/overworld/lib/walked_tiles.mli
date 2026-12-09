@@ -39,11 +39,13 @@ val max_retries : int
 
 val before_hold :
   Frlg_steps.world ->
+  wild:bool ->
   Grid_maps.Connected_maps.place Grid_planning.Leg.t ->
   Grid_walker.Leg_spec.t ->
   Boulder_press.image option
-(** The screen before a hold of [leg], when it is counted: a leg with no warp
-    and no wall at its end that crosses a tile someone may wander onto. *)
+(** The screen before a hold of [leg] when it is counted: no warp, no wall at
+    its end, and a tile someone may wander onto, or wild battles ([wild]) in a
+    world that counts tiles ({!Frlg_steps.with_count_tiles}). *)
 
 val walk_rest :
   log:(string -> unit) ->
@@ -51,8 +53,6 @@ val walk_rest :
   Grid_walker.Leg_spec.t ->
   before:Boulder_press.image option ->
   (unit, Pokemon_engine.Failure.cause) result
-(** After [spec] was held from the screen [before]: the tiles it walked, read
-    from a new shot; when short, the rest held again ([hold]) after
-    {!retry_gap_ms}, up to {!max_retries} times. [Ok] with no shot ([before]
-    [None]: not counted) or no clear read, as the walk reckons. A leg still
-    short fails with ["walk_blocked"]. *)
+(** After [spec] was held from the screen [before] ([None]: not counted): when a
+    new shot shows it short, the rest held again ([hold]) after {!retry_gap_ms},
+    up to {!max_retries} times, then ["walk_blocked"]. *)

@@ -11,14 +11,17 @@ type item = { item : string; quantity : int }
 
 type route = {
   target : Pose.grid;
-  fight_wild : bool;
+  fight_wild : bool;  (** Fights wild encounters instead of running. *)
   fight_trainers : bool;
+      (** Fights a trainer who sees the player; without it their battle stops
+          the walk. *)
   avoid_holes : bool;
+      (** Keeps the walk off holes that drop the player a floor (default). *)
+  count_tiles : bool;
+      (** Counts legs where wild battles may come from the screen, not from a
+          battle's timing (default [false]). *)
 }
-(** A planned walk to [target]. [fight_wild] fights wild encounters instead of
-    running; [fight_trainers] fights a trainer who sees the player, where
-    without it their battle stops the walk; [avoid_holes] (default [true]) keeps
-    the walk off holes that drop the player a floor. *)
+(** A planned walk to [target]. *)
 
 (** A Pokémon action, with its args. *)
 type t =

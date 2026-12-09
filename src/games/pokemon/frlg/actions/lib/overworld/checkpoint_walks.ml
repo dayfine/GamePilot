@@ -81,9 +81,13 @@ let walk_legs ~watch_trainers ~world_of t (at : Pokemon_engine.Pose.observed)
         { place; facing = at.faces }
         legs)
 
-let walk_from ?(watch_trainers = false) ?(avoid_holes = true) t
-    (at : Pokemon_engine.Pose.observed) target =
-  let world_of w = Frlg_steps.with_avoid_holes w ~avoid_holes in
+let walk_from ?(watch_trainers = false) ?(avoid_holes = true)
+    ?(count_tiles = false) t (at : Pokemon_engine.Pose.observed) target =
+  let world_of w =
+    Frlg_steps.with_count_tiles
+      (Frlg_steps.with_avoid_holes w ~avoid_holes)
+      ~count_tiles
+  in
   match route_from (world_of t.world) at target with
   | Error e -> Error (Failure.cause ~repeats:true "no_route" e)
   | Ok route ->
@@ -91,10 +95,11 @@ let walk_from ?(watch_trainers = false) ?(avoid_holes = true) t
 
 let no_position = Failure.cause "position_unknown" "no position to walk from"
 
-let walk_to ?watch_trainers ?avoid_holes t (target : Pokemon_engine.Pose.grid) =
+let walk_to ?watch_trainers ?avoid_holes ?count_tiles t
+    (target : Pokemon_engine.Pose.grid) =
   match t.at with
   | None -> Error no_position
-  | Some at -> walk_from ?watch_trainers ?avoid_holes t at target
+  | Some at -> walk_from ?watch_trainers ?avoid_holes ?count_tiles t at target
 
 let route_outdoors w (at : Pokemon_engine.Pose.observed) =
   Result.bind (Route_target.place_of w at) (fun from ->

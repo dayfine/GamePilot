@@ -36,6 +36,7 @@ let checkpoint : Pokemon_engine.Plan.checkpoint =
                   fight_wild = false;
                   fight_trainers = false;
                   avoid_holes = true;
+                  count_tiles = false;
                 }));
         event "talk" Talk;
       ];
@@ -183,6 +184,7 @@ let cut_then_grass : Pokemon_engine.Plan.checkpoint =
                   fight_wild = false;
                   fight_trainers = false;
                   avoid_holes = true;
+                  count_tiles = false;
                 }));
       ];
   }

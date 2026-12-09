@@ -22,6 +22,7 @@ let route ~fight : Action.t =
       fight_wild = fight;
       fight_trainers = false;
       avoid_holes = true;
+      count_tiles = false;
     }
 
 let can doing promise = assert_that (can_change doing promise) (equal_to true)

@@ -108,7 +108,7 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
     fade
   in
   (* Counted from the screen when a person may block a step on it. *)
-  let before = Walked_tiles.before_hold t.world leg spec in
+  let before = Walked_tiles.before_hold t.world ~wild leg spec in
   let fade = hold_spec spec in
   if leg.warps then
     wait_out_warp t ~hold_again:(fun () -> hold_spec spec) fade leg;

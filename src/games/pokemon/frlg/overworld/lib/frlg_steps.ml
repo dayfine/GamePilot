@@ -18,6 +18,7 @@ type world = {
   boulders : Moved_boulders.t;
   landings : Warp_steps.landings;
   avoid_holes : bool;
+  count_tiles : bool;
 }
 
 let world ?(hidden = fun _ -> false) ?(edge_stalls = true)
@@ -33,9 +34,11 @@ let world ?(hidden = fun _ -> false) ?(edge_stalls = true)
     boulders = Moved_boulders.none;
     landings = Warp_steps.landings maps;
     avoid_holes = true;
+    count_tiles = false;
   }
 
 let with_avoid_holes w ~avoid_holes = { w with avoid_holes }
+let with_count_tiles w ~count_tiles = { w with count_tiles }
 let with_walked_up w places = { w with walked_up = places @ w.walked_up }
 
 let walked_up_to w (place : Connected_maps.place) =
