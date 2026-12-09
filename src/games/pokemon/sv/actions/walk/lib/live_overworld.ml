@@ -7,6 +7,7 @@ type templates = {
   exit : string;
   rotate : string;
   pokecenter : string;
+  fast_travel : string;
 }
 
 let read = Repo_io.Repo_files.read_bytes
@@ -16,4 +17,13 @@ let read_templates ~language =
   let* exit = read Map_screen.exit_template in
   let* rotate = read (Map_screen.rotate_template ~language) in
   let* pokecenter = read Map_pokecenter_icons.template in
-  Ok { north; exit; rotate; pokecenter }
+  let* fast_travel = read Map_fast_travel_icons.template in
+  Ok { north; exit; rotate; pokecenter; fast_travel }
+
+let read_fast_travel_icons ~picture t () =
+  let upload = Effects.upload_template in
+  Effects.with_probes
+    (Map_fast_travel_icons.probes ~picture ~template:(upload t.fast_travel)
+    @ Map_pokecenter_icons.probes ~picture ~template:(upload t.pokecenter))
+    (fun () -> Switch.Fresh_frame.read ())
+  |> Option.fold ~none:[] ~some:Map_fast_travel_icons.read_away_from_centres

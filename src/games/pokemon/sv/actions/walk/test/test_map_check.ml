@@ -58,6 +58,7 @@ let fake_game ?(opens = true) ?(view = Sv_readers.Map_screen.Fixed)
     {
       read_screen;
       read_pokecenter_icons = (fun () -> []);
+      read_fast_travel_icons = (fun () -> []);
       submit;
       now = (fun () -> !clock);
       failed = (fun code detail -> Engine_run.Failure.cause code detail);
