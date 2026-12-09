@@ -364,7 +364,7 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_screen;
     read_position =
       (fun ~map:_ ~last:_ -> assert_failure "unexpected position read");
-    (* No battle on screen: ensure_overworld looks for one first. *)
+    (* No battle on screen: ensure_overworld's wait fails before it looks. *)
     read_battle_slot = (fun () -> None);
     read_map_position = (fun ~map:_ ~around:_ -> None);
     read_north_by_map = (fun () -> None);
@@ -1009,8 +1009,44 @@ let leg_on_foot_runs_through _ =
     (is_ok_and_holds (equal_to ~printer:travel_printer On_foot));
   assert_that g.holds (equal_to ~printer:holds_printer [ 10_000 ])
 
+(* ensure_overworld started in a wild battle's intro (99.80 testing-2, a
+   Foongus by the fence): the fade reads as the teal box printing, with no
+   overworld and no battle menu, for longer than ensure_overworld's 3 s
+   wait. It waits the intro out for the menu, fights, and is done once the
+   overworld is back, where it failed in the intro. *)
+let intro_game_steps g ~menu_at : WT.game_steps =
+  let steps = leg_game_steps g ~cut_ms:0 ~after_cut:ignore in
+  let in_intro () = g.battle && g.clock < menu_at in
+  {
+    steps with
+    read_screen =
+      (fun () ->
+        if in_intro () then { WT.nothing with dialog = Printing }
+        else leg_screen g);
+    read_battle_slot =
+      (fun () -> if g.battle && not (in_intro ()) then Some 0 else None);
+  }
+
+let ensure_overworld_fights_after_intro _ =
+  let g = { (leg_game ~cuts:0) with battle = true } in
+  let steps = intro_game_steps g ~menu_at:6_000. in
+  assert_that
+    (WT.ensure_overworld steps ~name:"w"
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
+    (is_ok_and_holds (equal_to ()));
+  assert_that g.presses (equal_to ~printer:sent_printer [ Another_press ]);
+  assert_that
+    (List.filter (String.starts_with ~prefix:"SV w: ") g.lines)
+    (equal_to ~printer:[%show: string list]
+       [
+         "SV w: wild battle interrupted the walk; fighting.";
+         "SV w: won wild battle in 1 turn(s); back in the overworld.";
+       ])
+
 let leg_cases =
   [
+    "ensure_overworld in a wild battle's intro waits for the menu and fights"
+    >:: ensure_overworld_fights_after_intro;
     "a wild battle cuts into a ride's leg: fought, then the time left"
     >:: leg_resumes_after_a_battle;
     "a leg cut into again and again fails (leg_interrupted)"
