@@ -1,7 +1,13 @@
 module F = Frame_box
 
+(* An ink template match: the score is the share of pixels whose pink mask
+   differs from the mark's (36x36, cut from HOME box 300's first slot). A red
+   or pink Pokémon behind the corner fills the mask in other shapes. On the
+   test captures of boxes 296-300 under every colour shift, a marked slot
+   scores 0.043 at most and any other slot 0.33 at least. *)
+
 (* The mark's 36x36 template's top-left corner over HOME's first slot, and the
-   pitch between slots, in 1920x1080 frame pixels (measured on box 300). The
+   pitch between slots, in 1920x1080 frame pixels. The
    search box reaches [margin] past the template on each side. *)
 type mark_geom = {
   first_x : int;
