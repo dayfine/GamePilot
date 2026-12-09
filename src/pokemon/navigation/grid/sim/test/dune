@@ -1,0 +1,4 @@
+(library
+ (name grid_sim_fixtures)
+ (modules screen_timeline)
+ (libraries gamepilot.wire gamepilot.effects))
