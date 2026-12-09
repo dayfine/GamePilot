@@ -55,3 +55,8 @@
   gamepilot.run_record
   gamepilot.frlg_actions
   gamepilot.frlg_series))
+
+(test
+ (name test_party_cache)
+ (modules test_party_cache)
+ (libraries ounit2 matchers gamepilot.frlg_series gamepilot.room_policy unix))

@@ -255,6 +255,21 @@ let test_fade_to_battle_is_not_the_talk _ =
   assert_that res battle_over;
   assert_that (no_waits pressed) (buttons [ "A"; "A"; "B" ])
 
+(* 99.80 testing-2's walk along the fence (a Foongus): the hold ends in the
+   battle's opening, then about 3 s of the fade reading as the teal box
+   printing before the battle shows and its menu comes. The walk fights it;
+   a build without #1198 took the fade for the talk, skipped the route and
+   left the next walk and ensure_overworld in the intro. *)
+let long_fade =
+  [ blank ] @ List.init 8 (fun _ -> fade) @ List.init 4 (fun _ -> blank)
+
+let test_long_fade_is_not_the_talk _ =
+  let res, pressed =
+    look_for_talk (long_fade @ [ menu 0; moves; dialog; overworld ])
+  in
+  assert_that res battle_over;
+  assert_that (no_waits pressed) (buttons [ "A"; "A"; "B" ])
+
 (* A teal box off the overworld that no battle follows still ends the wait
    for a talk, at the 12 s deadline, with nothing pressed. *)
 let test_teal_box_is_the_talk_at_the_deadline _ =
@@ -447,6 +462,8 @@ let () =
            >:: test_teal_box_is_the_talk_at_the_deadline;
            "a battle's intro on a walk to a talk is fought, not the talk"
            >:: test_battle_intro_is_not_the_talk;
+           "a long fade to the battle (99.80) is not the talk"
+           >:: test_long_fade_is_not_the_talk;
            "a talk's dialog on a walk to a talk is the talk"
            >:: test_talk_dialog_is_the_talk;
            "a dialog band over grass that goes is not the talk"

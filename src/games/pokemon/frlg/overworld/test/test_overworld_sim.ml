@@ -98,6 +98,10 @@ let screens =
       assert_that (screen_now sim) (screen S.Overworld) );
   ]
 
+(* A wild battle, of [battle], on the first step. *)
+let battle_on n battle =
+  { Sim.no_faults with step = (fun k _ -> if k = n then battle else Sim.Walks) }
+
 let faults =
   [
     ( "a dropped turn tap leaves the player facing the old way" >:: fun _ ->
@@ -119,6 +123,49 @@ let faults =
       in
       let sim = after ~faults (pallet 12 2) [ press Wire.Down 1000 ] in
       assert_that sim.place (at "PalletTown" (12, 4)) );
+    ( "a wild battle flashes 300 ms into its step" >:: fun _ ->
+      let sim =
+        after
+          ~faults:(battle_on 1 Sim.Wild_battle)
+          (pallet 12 2)
+          [ press Wire.Down 1000 ]
+      in
+      assert_that (S.screen_at sim.screen 330) (screen S.Flash) );
+    ( "a battle with its flash missed shows no flash" >:: fun _ ->
+      let sim =
+        after
+          ~faults:(battle_on 1 Sim.Wild_battle_flash_missed)
+          (pallet 12 2)
+          [ press Wire.Down 1000 ]
+      in
+      assert_that (S.screen_at sim.screen 330) (screen S.Overworld) );
+    ( "a battle with its flash missed still shows its screen" >:: fun _ ->
+      let sim =
+        after
+          ~faults:(battle_on 1 Sim.Wild_battle_flash_missed)
+          (pallet 12 2)
+          [ press Wire.Down 1000; wait 4000 ]
+      in
+      assert_that (screen_now sim) (screen S.Battle) );
+    ( "a battle on a ledge hop flashes after its landing" >:: fun _ ->
+      let sim =
+        after
+          ~faults:(battle_on 2 Sim.Wild_battle)
+          ("Route1", 4, 3)
+          [ press Wire.Down 1000 ]
+      in
+      assert_that (S.screen_at sim.screen 850) (screen S.Flash) );
+    ( "a late fade keeps the screen black" >:: fun _ ->
+      let faults = { Sim.no_faults with late_fade_ms = 1500 } in
+      let sim = after ~faults house [ press Wire.Down 667; wait 1500 ] in
+      assert_that (screen_now sim) (screen S.Black) );
+    ( "a slow fade-in takes no input" >:: fun _ ->
+      let faults = { Sim.no_faults with fade_in_ms = 1000 } in
+      let sim =
+        after ~faults house
+          [ press Wire.Down 667; wait 1500; press Wire.Down 400 ]
+      in
+      assert_that sim.place (at "PalletTown" (6, 8)) );
   ]
 
 (* Walks the planned legs from [from] facing [facing] to [goal] on the sim. *)

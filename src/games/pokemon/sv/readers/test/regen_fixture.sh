@@ -131,7 +131,22 @@
 # and riding into a wall, one more of the look, one of the chase over the
 # field, and sunlit sand after it, 1080p scaled to 640 wide) probed with
 # Orthworm_in_sight's box (write_probe_spec.exe orthworm), shifted as the
-# radar's. And fixtures/wild-ball.probes.jsonl and its .shifted.probes.jsonl:
+# radar's. And fixtures/main-menu.probes.jsonl and its .shifted.probes.jsonl:
+# images/main-menu (Violet's main menu on console A: the cursor on the party
+# column's third card, the 1080p failure frame of 05.19 testing-10 and a
+# 640-wide frame of 05.18 testing-5, 2026-12-09; on the lead's card, 02.17
+# testing-2, 2026-12-06; on the list's Bag after one Right, 2026-12-09; and the
+# overworld with no menu: 05.18 testing-5's failure frame at night, a yellow
+# sign and a yellow stripe where the party cards would be, 2026-12-06; and
+# Scarlet over a Pokémon Center's yellow floor, 640 wide, the menu on the
+# lead's card and shut, 01.12 testing-7 and testing-3, 2026-12-02; and
+# yellow that is no card, 640 wide: the Options list's highlighted row
+# (2026-11-30), sand under the lead's card (04.01 testing-5), a summary's
+# Remember Moves row and a gym's yellow and red banner, 2026-12-07; PNG,
+# each redacted to the probed boxes by redact_frame.py with KEEP
+# 'sv\.(main_menu|menu_)') probed with Main_menu's, Menu_highlight's and
+# Menu_rows' strips (write_probe_spec.exe main-menu), shifted as the radar's.
+# And fixtures/wild-ball.probes.jsonl and its .shifted.probes.jsonl:
 # images/wild-ball (console A's 1080p failure frames of 2026-12-01 to 12-09:
 # wild-* are wild battles' action menus, Scarlet in Traditional Chinese and
 # Violet in English, day, dusk and night, over grass, forest, rock, sand and
@@ -473,6 +488,19 @@ cp "$here"/images/orthworm/*.jpg "$ow"
   "$ow/shifted" $(ls *.jpg))
 (cd "$ow/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/orthworm.shifted.probes.jsonl"
+
+mm="$work/main-menu"
+mkdir -p "$mm/shifted"
+for dir in "$mm" "$mm/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" main-menu > "$dir/spec.json"
+done
+cp "$here"/images/main-menu/*.png "$mm"
+(cd "$mm" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/main-menu.probes.jsonl"
+(cd "$here/images/main-menu" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$mm/shifted" $(ls *.png))
+(cd "$mm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/main-menu.shifted.probes.jsonl"
 
 wb="$work/wild-ball"
 mkdir -p "$wb/shifted"

@@ -311,6 +311,17 @@
   gamepilot.frlg_checkpoints))
 
 (test
+ (name test_party_effects)
+ (modules test_party_effects)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.room_policy
+  gamepilot.run_options
+  gamepilot.frlg_checkpoints))
+
+(test
  (name test_party_room_pairing)
  (modules test_party_room_pairing)
  (libraries yojson ounit2 matchers gamepilot.frlg_checkpoints))
@@ -340,17 +351,22 @@
 
 (executable
  (name walk_plans)
- (modules walk_plans)
+ (modules sim_walk fault_sweep walk_plans)
  (libraries
+  gamepilot.grid_geometry
+  gamepilot.grid_maps
+  gamepilot.grid_planning
   gamepilot.pokemon_engine
   gamepilot.frlg_overworld
   gamepilot.frlg_checkpoints
   frlg_overworld_fixtures))
 
 ; walk_plans reads PokemonSimulation's maps, outside this dune project:
-; (universe) reruns the rule every test run, as for plans.txt.
+; (universe) reruns the rule every test run, as for plans.txt. It writes the
+; clean walks and their fault sweep from one planning of each route.
 
 (rule
+ (targets plan_walks.txt plan_faults.txt)
  (deps
   (universe)
   (glob_files_rec ../../programs/*.plan.json)
@@ -359,11 +375,14 @@
   switch.probes.jsonl
   menus.switch.probes.jsonl)
  (action
-  (with-stdout-to
-   plan_walks.txt
-   (run ./walk_plans.exe ../../programs))))
+  (run ./walk_plans.exe ../../programs plan_walks.txt plan_faults.txt)))
 
 (rule
  (alias runtest)
  (action
   (diff plan_walks.golden plan_walks.txt)))
+
+(rule
+ (alias runtest)
+ (action
+  (diff plan_faults.golden plan_faults.txt)))

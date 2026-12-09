@@ -39,6 +39,8 @@ let builtin t (event : Pokemon_engine.Plan.event) =
   | Answer yes -> Talk.answer ~log ~yes ()
   | Scene -> Talk.scene ~log ()
   | Game Heal -> Menu_input.run (Heal_and_save.heal_at_nurse ~log)
+  | Game New_game -> New_game_intro.play ~log ()
+  | Game Game_settings -> Game_options.set ~log ()
   | Save -> Menu_input.run (Heal_and_save.save ~log)
   | _ ->
       not_implemented
