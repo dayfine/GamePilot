@@ -61,13 +61,9 @@ let test_only_the_moves_named_are_read _ =
   assert_that (PL.run steps ~moves:[ T.Normal; T.Fairy ]) (equal_to (Ok ()));
   assert_that (swaps ()) (equal_to [ 2 ])
 
-let is_error = function Error _ -> true | Ok () -> false
-
 let test_no_member_shows_the_moves _ =
   let steps, swaps, _ = fake [ fletchinder; kirlia ] in
-  assert_that
-    (is_error (PL.run steps ~moves:skeledirge_moves))
-    (equal_to ~printer:string_of_bool true);
+  assert_that (PL.run steps ~moves:skeledirge_moves) is_error;
   assert_that (swaps ()) (equal_to [])
 
 let test_a_swap_that_did_not_take_fails _ =

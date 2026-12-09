@@ -133,9 +133,8 @@ let back_to_lead_card ~member =
 
 (* The moves pages are opened as Remember_moves.live_game_steps opens them,
    left with B and Up to the lead's card (the menu opens where its cursor was
-   left); the swap's presses 320 ms apart in the lists, 800 ms after the A that
-   opens the member's menu, the prompt and the lead's card each waited for by
-   their readers (3 s). *)
+   left); the swap's presses spaced by [timings], the prompt and the lead's
+   card each waited for by their readers. *)
 let live_game_steps ~log =
   let summary = Remember_moves.live_game_steps ~log in
   let read_moves ~member =
