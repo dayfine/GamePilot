@@ -60,12 +60,33 @@ val stick_with :
     it. *)
 
 val dash_forward : submit -> hold_ms:int -> release_ms:int -> unit
-(** The stick forward for [hold_ms] on a ride, dashing, then centred for
-    [release_ms]: as the fork charges Orthworm
-    (PokemonSV_AutoStory_Segment_24.cpp, checkpoint 55), the stick forward 408
-    ms, the left stick clicked with it for 102 ms, then the stick forward for
-    the rest. The dash lasts while the stick is held, so each hold clicks again.
-    A hold of 510 ms or less is too short to dash: the stick alone. *)
+(** The stick forward for [hold_ms] on a ride, dashing (the left stick clicked
+    and held after a 400 ms lead, as the fork charges Orthworm), then centred
+    for [release_ms]. A hold of 400 ms or less is the stick alone. *)
+
+val dash_steered :
+  legs:Sv_rules.Walk_args.leg list ->
+  release_ms:int ->
+  submit ->
+  hold_ms:int ->
+  unit
+(** One dash through [legs], the camera facing the first, that never stops
+    between them: the stick steers each leg. A [hold_ms] below the legs' total
+    (a hold resumed after a battle) plays only its last [hold_ms]. *)
+
+val press_plan_button :
+  submit -> button:Sv_rules.Action.button -> count:int -> wait_ms:int -> unit
+(** A plan's [press_button]: [button] pressed [count] times, [wait_ms] after
+    each. *)
+
+val mash_plan_button :
+  submit ->
+  button:Sv_rules.Action.button ->
+  duration_ms:int ->
+  wait_ms:int ->
+  unit
+(** A plan's [mash_button]: [button] mashed for [duration_ms], then [wait_ms] of
+    nothing. *)
 
 val stick_move :
   submit -> release_ms:int -> Sv_rules.Walk_args.stick_move -> unit

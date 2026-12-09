@@ -62,24 +62,86 @@ let stick_with ?(buttons = []) submit (x, y) ~hold_ms ~release_ms =
         [ Wire.press ~left_stick:s ~hold_ms ~cooldown_ms:release_ms buttons ]
   | Error _ -> ()
 
-let dash_lead_ms = 408
-let dash_click_ms = 102
+(* The fork's first charge at Orthworm (PokemonSV_AutoStory_Segment_24.cpp,
+   checkpoint 55): the stick forward 400 ms, then the left stick clicked and
+   held with it for the rest, so the ride keeps dashing to the end. *)
+let dash_lead_ms = 400
+
+let dash_press ?(click = true) s ~hold_ms ~cooldown_ms =
+  Wire.press ~left_stick:s ~hold_ms ~cooldown_ms
+    (if click then [ Wire.LStick ] else [])
+
+let dash_lead s ~hold_ms ~cooldown_ms =
+  [
+    dash_press ~click:false s ~hold_ms:dash_lead_ms ~cooldown_ms:0;
+    dash_press s ~hold_ms:(hold_ms - dash_lead_ms) ~cooldown_ms;
+  ]
 
 let dash_forward submit ~hold_ms ~release_ms =
-  let rest_ms = hold_ms - dash_lead_ms - dash_click_ms in
-  match Wire.stick 0. 1. with
-  | Error _ -> ()
-  | Ok _ when rest_ms <= 0 -> stick_with submit (0., 1.) ~hold_ms ~release_ms
-  | Ok up ->
-      let hold ?(buttons = []) ms cooldown_ms =
-        Wire.press ~left_stick:up ~hold_ms:ms ~cooldown_ms buttons
-      in
-      submit
-        [
-          hold dash_lead_ms 0;
-          hold ~buttons:[ Wire.LStick ] dash_click_ms 0;
-          hold rest_ms release_ms;
-        ]
+  if hold_ms <= dash_lead_ms then
+    stick_with submit (0., 1.) ~hold_ms ~release_ms
+  else
+    Result.iter
+      (fun up -> submit (dash_lead up ~hold_ms ~cooldown_ms:release_ms))
+      (Wire.stick 0. 1.)
+
+let half_turn_deg = 180.
+let full_turn_deg = 360.
+
+(* [deg] as degrees right of [facing] (negative: left), in -180..180. *)
+let relative_deg ~facing deg =
+  Float.rem (deg -. facing +. half_turn_deg +. full_turn_deg) full_turn_deg
+  -. half_turn_deg
+
+(* The stick [deg] degrees right of the camera, at full tilt. *)
+let steer_stick deg =
+  let r = deg *. Float.pi /. half_turn_deg in
+  Wire.stick (Float.sin r) (Float.cos r)
+
+(* The last [hold_ms] of [steer]'s holds: a resumed hold drops its start. *)
+let rec steer_tail steer ~skip_ms =
+  match steer with
+  | [] -> []
+  | (_, ms) :: rest when ms <= skip_ms -> steer_tail rest ~skip_ms:(skip_ms - ms)
+  | (deg, ms) :: rest -> (deg, ms - skip_ms) :: rest
+
+(* One leg of a steered dash; only an unresumed dash's first leg leads. *)
+let steered_press ~lead ~cooldown_ms (deg, ms) =
+  match steer_stick deg with
+  | Error _ -> []
+  | Ok s when lead && ms > dash_lead_ms -> dash_lead s ~hold_ms:ms ~cooldown_ms
+  | Ok s -> [ dash_press s ~hold_ms:ms ~cooldown_ms ]
+
+let dash_steered ~(legs : Sv_rules.Walk_args.leg list) ~release_ms submit
+    ~hold_ms =
+  let facing = match legs with l :: _ -> l.angle_deg | [] -> 0. in
+  let steer =
+    List.map
+      (fun (l : Sv_rules.Walk_args.leg) ->
+        (relative_deg ~facing l.angle_deg, l.walk_ms))
+      legs
+  in
+  let total = List.fold_left (fun a (_, ms) -> a + ms) 0 steer in
+  let tail = steer_tail steer ~skip_ms:(total - hold_ms) in
+  let last = List.length tail - 1 in
+  let press i leg =
+    let cooldown_ms = if i = last then release_ms else 0 in
+    steered_press ~lead:(i = 0 && hold_ms = total) ~cooldown_ms leg
+  in
+  submit (List.concat (List.mapi press tail))
+
+let press_hold_ms = 160
+
+let press_plan_button submit ~button ~count ~wait_ms =
+  let cmd =
+    Wire.press ~hold_ms:press_hold_ms ~cooldown_ms:wait_ms
+      [ plan_button button ]
+  in
+  submit (List.init count (fun _ -> cmd))
+
+let mash_plan_button submit ~button ~duration_ms ~wait_ms =
+  mash submit (plan_button button) duration_ms;
+  if wait_ms > 0 then wait submit wait_ms
 
 let stick_move submit ~release_ms
     ({ x; y; hold_ms; jump } : Sv_rules.Walk_args.stick_move) =
