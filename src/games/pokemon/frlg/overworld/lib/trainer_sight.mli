@@ -1,7 +1,8 @@
 (** Where a walk crosses the sight of the trainers on the maps, and how long a
     trainer who saw the player takes to walk up and speak. Ported from the
     fork's Overworld/PokemonFRLG_OverworldMap (a trainer who wanders may look
-    from any tile of their box, each way they look) and
+    from any tile of their box, each way they look; unlike the fork, one who
+    walks a loop looks only from the box's edge, where the loop runs) and
     Overworld/PokemonFRLG_OverworldTrainerCrossing. A trainer who sees the
     player freezes them on that tile, walks up and speaks; the battle leaves the
     player facing the way they stepped (pokefirered src/trainer_see.c). *)
