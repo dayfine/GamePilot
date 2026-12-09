@@ -905,8 +905,37 @@ let revive_fossil_cases =
       "";
   ]
 
+(* su-02's money follows the program's item options, as its Mart does. *)
+let medicine_options pairs =
+  let decl : Run_options.declared list =
+    List.map
+      (fun key : Run_options.declared ->
+        { key; value = Int_range (0, 999); presence = Optional; doc = key })
+      [ "full-restore"; "max-potion"; "revive"; "full-heal" ]
+  in
+  match Run_options.check decl pairs with Ok o -> o | Error e -> failwith e
+
+let money_needs ?options id =
+  describe_needs ?options (plan id)
+  |> String.split_on_char ';' |> List.map String.trim
+  |> List.filter (String.starts_with ~prefix:"money")
+  |> String.concat "; "
+
+let medicine_cases =
+  [
+    case "su-02 needs the defaults' money: 20 of each item"
+      (fun () -> money_needs "su-02")
+      "money at least ¥152000 (mart)";
+    case "su-02 with options: an item set to 0 is not paid for"
+      (fun () ->
+        money_needs
+          ~options:(medicine_options [ ("full-restore", "0"); ("revive", "0") ])
+          "su-02")
+      "money at least ¥62000 (mart)";
+  ]
+
 let () =
   test_rng_party_room_and_needs ();
   Table_test.run "console start"
     (start_cases @ preflight_cases @ deposit_cases @ capture_ball_cases
-   @ room_cases @ room_row_cases @ revive_fossil_cases)
+   @ room_cases @ room_row_cases @ revive_fossil_cases @ medicine_cases)
