@@ -13,6 +13,7 @@ type facts = {
   yes_no : bool;
   arrow : bool;
   evolution : bool;
+  white_box : bool;
 }
 
 let nothing =
@@ -29,6 +30,7 @@ let nothing =
     yes_no = false;
     arrow = false;
     evolution = false;
+    white_box = false;
   }
 
 type screen =
@@ -41,6 +43,7 @@ type screen =
   | Text_arrow
   | Evolution
   | Battle_text
+  | White_box
   | No_battle
 
 (* A YES/NO and the party list come over the battle screen, so they go first;
@@ -57,6 +60,7 @@ let order : ((facts -> bool) * screen) list =
     ((fun f -> f.arrow), Text_arrow);
     ((fun f -> f.evolution), Evolution);
     ((fun f -> f.text_box || f.player_box || f.foe_box), Battle_text);
+    ((fun f -> f.white_box), White_box);
   ]
 
 let classify f =
@@ -74,12 +78,13 @@ let screen_name = function
   | Text_arrow -> "text arrow"
   | Evolution -> "evolution"
   | Battle_text -> "battle text"
+  | White_box -> "white box"
   | No_battle -> "no battle"
 
 let probes =
   Battle_screen.probes @ Battle_yes_no.probes @ Battle_text_arrow.probes
   @ Move_pp.probes @ Dark_corners.probes @ Party_menu.probes @ Bag_screen.probes
-  @ Summary_screen.probes @ Move_list_cursor.probes
+  @ Summary_screen.probes @ Move_list_cursor.probes @ Dialog.probes
 
 let of_measurements m =
   {
@@ -95,4 +100,5 @@ let of_measurements m =
     yes_no = Battle_yes_no.yes_no_box m;
     arrow = Battle_text_arrow.advance_arrow m;
     evolution = Evolution_screen.evolution_shows m;
+    white_box = Dialog.dialog_up m;
   }

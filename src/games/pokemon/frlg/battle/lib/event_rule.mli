@@ -45,5 +45,6 @@ val stuck_text_ms : float
     under their text on mGBA (about 3 s). *)
 
 val over_after_ms : float
-(** 3 s with no battle screen: the fade out of a battle is shorter, a wild
-    battle's text after RUN is a battle screen. *)
+(** 3 s with no battle screen and no white text box: the fade out of a battle is
+    shorter, a wild battle's text after RUN is a battle screen. The white box
+    gets B every {!press_gap_ms}, as in the fork. *)
