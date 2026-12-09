@@ -87,7 +87,7 @@ let rec playing g ~steps ~printing : U.screen =
 and screen g : U.screen =
   match g.place with
   | Overworld -> { U.nothing with overworld = true }
-  | Menu -1 -> { U.nothing with menu = Some Party }
+  | Menu -1 -> { U.nothing with menu = Some (Sv_readers.Menu_rows.Party 0) }
   | Menu r -> { U.nothing with menu = Some (Row r) }
   | List -> { U.nothing with bag = bag_at g }
   | Submenu ->

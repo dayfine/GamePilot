@@ -29,7 +29,7 @@ type dex =
 [@@deriving show]
 
 type dialog = Dialog_box.t = No_dialog | Printing | Finished [@@deriving show]
-type menu = Menu_rows.t = Party | Row of int [@@deriving show]
+type menu = Menu_rows.t = Party of int | Row of int [@@deriving show]
 
 type bag = Bag_screen.t = {
   pocket : int option;
@@ -123,8 +123,8 @@ let expected =
     ("scarlet-06-k-rewards-01", dex (Rewards { waiting = true }));
     ("violet-06-k-rewards-45", dex (Rewards { waiting = false }));
     ("scarlet-07-book-after-r", dex (Book { waiting = false }));
-    ("scarlet-09-menu", { nothing with menu = Some Party });
-    ("violet-09-menu", { nothing with menu = Some Party });
+    ("scarlet-09-menu", { nothing with menu = Some (Party 0) });
+    ("violet-09-menu", { nothing with menu = Some (Party 0) });
     ( "scarlet-10-bag-open",
       bag { other_items with pocket = Some 0; top_candy = false } );
     ("scarlet-11-items-pocket", bag other_items);

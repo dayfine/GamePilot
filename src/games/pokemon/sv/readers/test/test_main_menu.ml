@@ -1,10 +1,11 @@
-(* Main_menu's party column (images/main-menu, regen_fixture.sh): the cursor
-   on the lead's card (Violet, and Scarlet over a Pokémon Center's floor), on
-   the third card (Violet at night, 1080p and 640 wide), on the list's Bag,
-   and no menu (a night field, a yellow sign, a yellow stripe and a Pokémon
-   Center's floor where the cards would be). Each
-   frame with its colours shifted as another capture card might show it
-   (fixtures/main-menu.shifted.probes.jsonl) reads the same.
+(* Main_menu's party column, with Menu_highlight and Menu_rows over it
+   (images/main-menu, regen_fixture.sh): the cursor on the lead's card
+   (Violet, and Scarlet over a Pokémon Center's floor), on the third card
+   (Violet at night, 1080p and 640 wide), on the list's Bag, and no menu (a
+   night field, a yellow sign, a yellow stripe and a Pokémon Center's floor
+   where the cards would be). Each frame with its colours shifted as another
+   capture card might show it (fixtures/main-menu.shifted.probes.jsonl) reads
+   the same.
 
    Headroom, shifts included (printed below): the lit card's name strip has
    blue 0 to 16 (limit 80) and spreads summing to 10.7 at most (limit 16, or
@@ -22,17 +23,27 @@ let fixture path = Image_probe_fixtures.read_image_probes path
 let frame_name path = Filename.remove_extension (Filename.basename path)
 let measurements probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
 
-type read = { party : int option } [@@deriving show]
+type menu = Menu_rows.t = Party of int | Row of int [@@deriving show]
 
-let none = { party = None }
-let on_party k = { party = Some k }
+type read = {
+  party : int option;
+  shown : bool;
+  on_lead : bool;
+  place : menu option;
+}
+[@@deriving show]
+
+let none = { party = None; shown = false; on_lead = false; place = None }
+
+let on_party k =
+  { party = Some k; shown = true; on_lead = k = 0; place = Some (Party k) }
 
 let expected =
   [
     ("left-lead-academy", on_party 0);
     ("left-slot3-night", on_party 2);
     ("left-slot3-orthworm-pit", on_party 2);
-    ("right-bag-night", none);
+    ("right-bag-night", { none with shown = true; place = Some (Row 0) });
     ("none-overworld-night", none);
     ("none-yellow-sign", none);
     ("none-yellow-stripe", none);
@@ -42,10 +53,14 @@ let expected =
 
 (* Frames the reader still misreads, with what it reads: a Pokémon Center's
    yellow floor under an empty card lights both its strips, so the column
-   reads two cards (the menu open) or one (the menu shut). A fix moves them
-   out of this list. *)
+   reads two cards (the menu open) or one (the menu shut, which
+   Menu_highlight and Menu_rows then read as open). A fix moves them out of
+   this list. *)
 let misses =
-  [ ("left-lead-center-floor", none); ("none-center-floor", on_party 4) ]
+  [
+    ("left-lead-center-floor", { (on_party 0) with party = None });
+    ("none-center-floor", on_party 4);
+  ]
 
 let frames = fixture "fixtures/main-menu.probes.jsonl"
 let shifted = fixture "fixtures/main-menu.shifted.probes.jsonl"
@@ -53,7 +68,12 @@ let shifts = 9
 
 let read probes =
   let m = measurements probes in
-  { party = Main_menu.party_cursor m }
+  {
+    party = Main_menu.party_cursor m;
+    shown = Menu_highlight.shown m;
+    on_lead = Menu_highlight.on_lead_card m;
+    place = Menu_rows.read m;
+  }
 
 (* A miss's shifted copies may read it right or as the miss. *)
 let readings name =

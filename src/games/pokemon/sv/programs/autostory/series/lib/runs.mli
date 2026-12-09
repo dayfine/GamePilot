@@ -23,6 +23,7 @@ val replay :
   ?reload:bool ->
   ?save_end:bool ->
   ?check_game:bool ->
+  ?new_probes:Replay.new_probes ->
   string ->
   string ->
   string list ->
