@@ -105,3 +105,16 @@
   gamepilot.switch
   gamepilot.swsh_readers
   image_probe_fixtures))
+
+(test
+ (name test_cup_lane)
+ (modules test_cup_lane)
+ (deps
+  (glob_files fixtures/cup_lane*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.switch
+  gamepilot.swsh_readers
+  image_probe_fixtures))

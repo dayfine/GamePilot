@@ -61,26 +61,36 @@ let rec close_message presses =
         | Some m when closed m -> ()
         | _ -> close_message (presses + 1))
 
-let clear_message () =
+let clear_message ?fight_trainer () =
   close_message 0;
   match
     Effects.await ~timeout_ms:trainer_battle_watch_ms Battle_screen.battle_shows
   with
-  | Holds _ -> raise Trainer_battle
+  | Holds _ -> (
+      match fight_trainer with
+      | None -> raise Trainer_battle
+      | Some fight -> (
+          match fight () with
+          | Ok () -> ()
+          | Error cause -> raise (Flee_failed cause)))
   | Timeout -> ()
 
-let message () : Grid_walker.Leg_interrupt.t =
+let message ?fight_trainer () : Grid_walker.Leg_interrupt.t =
   {
     name = "a message";
     kind = Dialogue;
     seen = Dialog.dialog_up;
     detection_delay_ms = message_delay_ms;
-    clear = clear_message;
+    clear = clear_message ?fight_trainer;
   }
 
 let for_leg ~flee ~wild =
   if wild then [ wild_flash ~flee; wild_battle ~flee; message () ]
   else [ message () ]
+
+let for_leg_fighting ~flee ~fight_trainer ~wild =
+  let msg = message ~fight_trainer () in
+  if wild then [ wild_flash ~flee; wild_battle ~flee; msg ] else [ msg ]
 
 let watched f =
   match Effects.with_probes probes f with

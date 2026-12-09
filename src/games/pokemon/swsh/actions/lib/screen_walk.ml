@@ -45,6 +45,8 @@ type progress =
       stalled : bool;
       slide_heading_deg : float option;
       cause : Failure.cause;
+      stopped_leg : int;
+      ridden_ms : int;
     }
 
 let ( let* ) = Result.bind
@@ -54,6 +56,7 @@ type walk_tracker = {
   arrives : motion_frame -> bool;
   mutable completed : int;
   mutable elapsed_ms : int;
+  mutable ridden_ms : int;
   mutable slide_heading_deg : float option;
 }
 
@@ -63,6 +66,7 @@ let make_tracker ?(arrives = fun _ -> false) ~stall_check () =
     arrives;
     completed = 0;
     elapsed_ms = 0;
+    ridden_ms = 0;
     slide_heading_deg = None;
   }
 
@@ -75,6 +79,9 @@ let sync_tracker tracker monitor =
   Option.iter
     (fun ms -> tracker.elapsed_ms <- ms)
     (Walk_monitor.progress_ms monitor);
+  Option.iter
+    (fun ms -> tracker.ridden_ms <- ms)
+    (Walk_monitor.ridden_ms monitor);
   match Walk_monitor.slide_heading_deg monitor with
   | Some _ as heading -> tracker.slide_heading_deg <- heading
   | None -> ()
@@ -111,6 +118,7 @@ let hold_before_last ~stop_on_stall steps ~tracker ~motion ~style leg_index
   in
   tracker.completed <- leg_index + 1;
   tracker.elapsed_ms <- 0;
+  tracker.ridden_ms <- 0;
   tracker.slide_heading_deg <- None;
   match (steps.read_screen ()).observation with
   | Battle -> Error Walk_failure.battle
@@ -227,6 +235,8 @@ let interrupted_walk walk tracker cause =
       stalled = cause.Failure.code = "walk_stalled";
       slide_heading_deg = tracker.slide_heading_deg;
       cause;
+      stopped_leg = tracker.completed;
+      ridden_ms = tracker.ridden_ms;
     }
 
 let run_step ?(motion = default_motion) ?(stop_on_stall = false) steps

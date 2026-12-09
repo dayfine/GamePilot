@@ -1,0 +1,22 @@
+{
+  "jsonrpc": "2.0",
+  "id": 75,
+  "method": "subscribe",
+  "params": {
+    "probes": [
+      {
+        "id": "landmark:staff.png@0.85",
+        "kind": "core.template_ncc@1",
+        "box": {
+          "x": 0.3,
+          "y": 0.2,
+          "w": 0.4,
+          "h": 0.5
+        },
+        "delivery": "latest",
+        "template": "21e018b423be9dbd6ab58c8545d5c727d9273f36b56b4596ed49b365f43e17fd",
+        "scale": 0.85
+      }
+    ]
+  }
+}

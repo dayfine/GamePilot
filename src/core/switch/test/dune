@@ -119,3 +119,13 @@
   gamepilot.effects
   gamepilot.table_test
   gamepilot.switch))
+
+(test
+ (name test_landmark_aim)
+ (modules test_landmark_aim)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.camera_aim
+  gamepilot.wire
+  gamepilot.switch))

@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "33-switch-pidgey",
+    "title": "From anywhere outdoors: Pidgey on Route 1 (50% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "pidgey",
+        "fragment": "wild_rng_grass_catch",
+        "args": {
+          "town": "viridian",
+          "spot": "route1_grass",
+          "location": "route_1",
+          "species": "pidgey"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

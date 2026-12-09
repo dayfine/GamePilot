@@ -217,6 +217,18 @@
   gamepilot.frlg_actions))
 
 (test
+ (name test_scripted_walk)
+ (modules test_scripted_walk)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.grid_geometry
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions))
+
+(test
  (name test_fly_slot)
  (modules test_fly_slot)
  (preprocess

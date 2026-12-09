@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "48-switch-haunter",
+    "title": "From anywhere outdoors: Haunter in Pokemon Tower 7F (15% floor, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "haunter",
+        "fragment": "wild_rng_grass_catch",
+        "args": {
+          "town": "lavender",
+          "spot": "pokemon_tower_7f_floor",
+          "location": "pokemon_tower_7f",
+          "species": "haunter"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

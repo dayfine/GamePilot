@@ -63,6 +63,19 @@
   image_probe_fixtures))
 
 (test
+ (name test_player_arrow)
+ (modules test_player_arrow)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_starter_screens)
  (modules test_starter_screens)
  (deps

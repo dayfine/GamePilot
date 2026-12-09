@@ -332,11 +332,23 @@
       "stand": [7, 24],
       "facing": "north"
     },
+    "route15_grass": {
+      "map": "Route15",
+      "object": {"not_in_maps": "Route 15 west grass patch east of Fuchsia City (Cut-free; Venonat, Gloom, Pidgeotto, Ditto)"},
+      "stand": [25, 10],
+      "facing": "north"
+    },
     "route16_grass": {
       "map": "Route16",
       "object": {"not_in_maps": "the south-west tile of Route 16's grass patch (x 33 to 41, y 5 to 7), north of the Cut tree at (41, 11)"},
       "stand": [33, 7],
       "facing": "north"
+    },
+    "route18_grass": {
+      "map": "Route18",
+      "object": {"not_in_maps": "Route 18 east grass patch west of Fuchsia City (Cut-free; Doduo)"},
+      "stand": [44, 16],
+      "facing": "south"
     },
     "route19_beach_north_shore": {
       "map": "Route19",

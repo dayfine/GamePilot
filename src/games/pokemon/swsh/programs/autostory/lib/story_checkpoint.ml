@@ -1,5 +1,6 @@
 module Failure = Engine_run.Failure
 module Screen_walk = Swsh_actions.Screen_walk
+module Walk_remaining = Swsh_actions.Walk_remaining
 
 type game_steps = {
   walk : Screen_walk.game_steps;
@@ -23,33 +24,8 @@ let unsupported action =
   Error (Failure.cause ~repeats:true "unsupported" action)
 
 let ( let* ) = Result.bind
-let sidestep_duration_ms = 600
-let sidestep_angle_deg = 60.0
-let full_circle_deg = 360.0
 let max_stall_sidesteps = 2
 let max_cleared_battles = 8
-
-let normalize_deg deg =
-  let wrapped = Float.rem deg full_circle_deg in
-  if wrapped < 0.0 then wrapped +. full_circle_deg else wrapped
-
-let sidestep_heading ~attempt ~slide_heading_deg current_deg =
-  match (attempt, slide_heading_deg) with
-  | 0, Some slide_deg -> normalize_deg slide_deg
-  | 0, None -> normalize_deg (current_deg +. sidestep_angle_deg)
-  | _ -> normalize_deg (current_deg -. sidestep_angle_deg)
-
-let prepend_sidestep ~attempt ~slide_heading_deg (walk : Swsh_rules.walk) =
-  match walk.legs with
-  | [] -> None
-  | head :: _ ->
-      let angle_deg =
-        sidestep_heading ~attempt ~slide_heading_deg head.angle_deg
-      in
-      let dodge : Engine_rules.Stick_leg.t =
-        { angle_deg; walk_ms = sidestep_duration_ms }
-      in
-      Some (angle_deg, { walk with legs = dodge :: walk.legs })
 
 (* An unexpected dialog (such as a Wild Area item note) is cleared like a
    battle; a battle still ends a walk whose endpoint is its white fade, since
@@ -70,7 +46,7 @@ let log_sidestep steps turn_deg =
     (Printf.sprintf
        "SwSh walk: stalled on obstacle; turning %.0f deg for %d ms and \
         resuming."
-       turn_deg sidestep_duration_ms)
+       turn_deg Walk_remaining.sidestep_duration_ms)
 
 let endpoint_reached steps (remaining : Swsh_rules.walk) =
   match remaining.endpoint with
@@ -117,18 +93,27 @@ let turn_camera_back steps (leg : Engine_rules.Stick_leg.t) =
 let clear_battle steps () =
   steps.mash_until_overworld ~flee:true ~b_after_a:false ~timeout_ms:None
 
+(* After a battle the free camera is behind the player again: a 0 deg leg's
+   rest rides on straight, any other leg turns the camera back first. *)
+let after_battle walk = function
+  | Screen_walk.Done -> walk
+  | Screen_walk.Interrupted { remaining; stopped_leg; ridden_ms; _ } ->
+      Walk_remaining.after_battle walk ~remaining ~stopped_leg ~ridden_ms
+
 let rec run_walk steps ~clear_battles walk battles_left sidesteps_left =
-  match Screen_walk.run_step steps.walk walk with
+  let progress = Screen_walk.run_step steps.walk walk in
+  let after_battle = after_battle walk progress in
+  match progress with
   | Screen_walk.Done -> Ok ()
-  | Screen_walk.Interrupted { remaining; stalled = false; cause; _ }
+  | Screen_walk.Interrupted { stalled = false; cause; _ }
     when clear_battles && battles_left > 0 && is_battle_interrupt walk cause ->
       steps.log "SwSh walk: battle interrupted; clearing and resuming.";
       let* () = clear_battle steps () in
-      resume_after_clear steps ~clear_battles remaining (battles_left - 1)
+      resume_after_clear steps ~clear_battles after_battle (battles_left - 1)
   | Screen_walk.Interrupted
-      { remaining; stalled = true; slide_heading_deg; cause } ->
-      recover_stall steps ~clear_battles remaining ~slide_heading_deg ~cause
-        battles_left sidesteps_left
+      { remaining; stalled = true; slide_heading_deg; cause; _ } ->
+      recover_stall steps ~clear_battles remaining ~after_battle
+        ~slide_heading_deg ~cause battles_left sidesteps_left
   | Screen_walk.Interrupted { cause; _ } -> Error cause
 
 (* A cleared battle leaves the player somewhere new, so the sidesteps spent
@@ -151,41 +136,49 @@ and try_sidestep steps ~clear_battles (remaining : Swsh_rules.walk)
   | [], _ -> Swsh_actions.Area_watch.out_of_legs remaining
   | _, true -> Error cause
   | _, false -> (
-      match prepend_sidestep ~attempt ~slide_heading_deg remaining with
+      match
+        Walk_remaining.prepend_sidestep ~attempt ~slide_heading_deg remaining
+      with
       | None -> Ok ()
       | Some (turn_deg, dodged) ->
           log_sidestep steps turn_deg;
           run_walk steps ~clear_battles dodged battles_left (sidesteps_left - 1)
       )
 
-and recover_stall steps ~clear_battles remaining ~slide_heading_deg ~cause
-    battles_left sidesteps_left =
+and recover_stall steps ~clear_battles remaining ~after_battle
+    ~slide_heading_deg ~cause battles_left sidesteps_left =
   if endpoint_follows steps remaining then (
     steps.log
       "SwSh walk: endpoint appeared right after the stall; stopping walk.";
     Ok ())
   else
-    recover_stall_in_control steps ~clear_battles remaining ~slide_heading_deg
-      ~cause battles_left sidesteps_left
+    recover_stall_in_control steps ~clear_battles remaining ~after_battle
+      ~slide_heading_deg ~cause battles_left sidesteps_left
 
-and recover_stall_in_control steps ~clear_battles remaining ~slide_heading_deg
-    ~cause battles_left sidesteps_left =
+and recover_stall_in_control steps ~clear_battles remaining ~after_battle
+    ~slide_heading_deg ~cause battles_left sidesteps_left =
   match steps.walk.confirm_control () with
-  | Error _ when (not clear_battles) && Option.is_some remaining.endpoint ->
-      steps.log
-        "SwSh walk: transition or cutscene took control; endpoint reached.";
-      Ok ()
-  | Error _ when clear_battles && endpoint_reached steps remaining ->
-      steps.log "SwSh walk: endpoint appeared during stall; stopping walk.";
-      Ok ()
-  | Error _ when clear_battles && battles_left > 0 ->
-      clear_and_resume steps ~clear_battles remaining battles_left
-  | Error _ -> Error cause
+  | Error _ ->
+      recover_lost_control steps ~clear_battles remaining ~after_battle ~cause
+        battles_left
   | Ok () when remaining.stop_on_wall ->
-      confirm_wall steps ~clear_battles remaining battles_left
+      confirm_wall steps ~clear_battles after_battle battles_left
   | Ok () ->
       try_sidestep steps ~clear_battles remaining ~slide_heading_deg ~cause
         battles_left sidesteps_left
+
+and recover_lost_control steps ~clear_battles remaining ~after_battle ~cause
+    battles_left =
+  if (not clear_battles) && Option.is_some remaining.endpoint then (
+    steps.log
+      "SwSh walk: transition or cutscene took control; endpoint reached.";
+    Ok ())
+  else if clear_battles && endpoint_reached steps remaining then (
+    steps.log "SwSh walk: endpoint appeared during stall; stopping walk.";
+    Ok ())
+  else if clear_battles && battles_left > 0 then
+    clear_and_resume steps ~clear_battles after_battle battles_left
+  else Error cause
 
 and clear_and_resume steps ~clear_battles remaining battles_left =
   steps.log "SwSh walk: cutscene or trainer interrupted; clearing and resuming.";
@@ -197,13 +190,13 @@ and clear_and_resume steps ~clear_battles remaining battles_left =
    way, so control can still be free when a stall is checked. A walk that
    clears battles checks control once more after [wall_settle_ms] before
    calling a stall its wall. *)
-and confirm_wall steps ~clear_battles remaining battles_left =
+and confirm_wall steps ~clear_battles after_battle battles_left =
   let settled () =
     steps.walk.submit (Wire.Wait { wait_ms = wall_settle_ms });
     steps.walk.confirm_control ()
   in
   if clear_battles && battles_left > 0 && Result.is_error (settled ()) then
-    clear_and_resume steps ~clear_battles remaining battles_left
+    clear_and_resume steps ~clear_battles after_battle battles_left
   else (
     steps.log "SwSh walk: wall reached.";
     Ok ())

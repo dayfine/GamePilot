@@ -65,6 +65,7 @@ type probe_spec = Probe.probe_spec = {
   test : Line_shares.test;
   find : Blob_find.params option;
   motion_flow : Motion_flow.params option;
+  template_scale : float option;
 }
 
 module Line_shares = Line_shares

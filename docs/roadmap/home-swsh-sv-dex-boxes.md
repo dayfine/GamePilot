@@ -213,6 +213,19 @@ with **74 missing**. The full HOME layout has
 **441 of 817 slots filled** and **376 missing**.
 The December 4 stocktake above records the state before these moves.
 
+### December 8, 2026 spare pass (HOME boxes 296–300)
+
+A fresh scan of all 29 destination boxes found **446 of 817 slots filled**;
+five slots had been filled by hand since December 5. The spares in HOME boxes
+296–299 (SV) and 300 (SwSh and others) filled **42 more slots**: 11 shared,
+3 SwSh-only and 28 SV-only. A shared slot took a copy only when HOME showed it
+transferable to both Violet and Sword. Each batch of ten or fewer moves was
+checked (source empty, destination filled) before HOME saved. A rescan after
+the last save found **488 of 817 filled and 329 missing** (84 shared, 71
+SwSh-only, 174 SV-only); the [missing tracker](home-swsh-sv-dex-missing.tsv)
+now lists those 329. Box 295 holds four more SV-eligible Pokémon (Milotic,
+Porygon2, Porygon-Z, Heracross) whose species were already placed.
+
 ### Ten-move console trial
 
 On Console A, the limited plan moved Charmander from box 251 slot 2 to box

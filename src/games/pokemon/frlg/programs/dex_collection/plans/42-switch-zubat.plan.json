@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "42-switch-zubat",
+    "title": "From anywhere outdoors: Zubat in Mt. Moon 1F (69% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "zubat",
+        "fragment": "wild_rng_grass_catch",
+        "args": {
+          "town": "route4",
+          "spot": "mt_moon_1f_floor",
+          "location": "mt_moon_1f",
+          "species": "zubat"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}
