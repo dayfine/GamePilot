@@ -249,11 +249,12 @@ let with_recorded_menu ?before_event plan run =
       run path)
 
 let replay ?(reload = false) ?(save_end = false) ?(check_game = false)
-    ?(plan = plan) ?(options = []) ?(recorded_menu = false) ?before_event log
-    code _ =
+    ?new_probes ?new_templates ?(plan = plan) ?(options = [])
+    ?(recorded_menu = false) ?before_event log code _ =
   let run path =
     assert_that
-      (Runs.replay ~reload ~save_end ~check_game log path options)
+      (Runs.replay ~reload ~save_end ~check_game ?new_probes ?new_templates log
+         path options)
       (is_ok_and_holds (equal_to ~printer:string_of_int code))
   in
   if recorded_menu then with_recorded_menu ?before_event plan run else run plan
@@ -306,6 +307,18 @@ let replay_to_heal_read ~plan log ~line ~subscribe_id _ =
                 contains_substring
                   (Printf.sprintf "log has subscribe (id %d)" subscribe_id);
               ])))
+
+(* A recording from before a trainer battle looked for the wild ball button
+   (Trainer_battle's [wild_template]) replays with the button's template
+   upload and probe allowed: the probe reads missing, so no battle is wild. *)
+let replay_with_wild_check ?options ~plan log code ctx =
+  let template = Sv_readers.Wild_ball_button.template in
+  match Repo_io.Repo_files.read_bytes template with
+  | Error e -> assert_failure e
+  | Ok png ->
+      replay ?options ~plan ~new_probes:(Allowed [ "sv.wild_ball_button" ])
+        ~new_templates:[ { name = template; png } ]
+        log code ctx
 
 let no_repeat _ =
   let flags =
@@ -455,7 +468,7 @@ let () =
                  "olive_roll_trainer_1.wire.jsonl" ~line:17;
            "recorded Olive Roll Trainer 2 (Disable rotation, send-in, Auto \
             Heal)"
-           >:: replay ~plan:olive_roll_trainer_2_plan
+           >:: replay_with_wild_check ~plan:olive_roll_trainer_2_plan
                  ~options:[ "language=zh-Hant" ]
                  "olive_roll_trainer_2.wire.jsonl" 0;
            "recorded Cortondo Gym entry (Pokecenter heal, up to its mount)"
@@ -470,8 +483,8 @@ let () =
                  "bus_stop_to_mossui.wire.jsonl" 0;
            "recorded Blueberry Academy entrance (welcome double battle, \
             send-in by HP bars, up to its save)"
-           >:: replay ~plan:academy_entrance_plan "academy_entrance.wire.jsonl"
-                 0;
+           >:: replay_with_wild_check ~plan:academy_entrance_plan
+                 "academy_entrance.wire.jsonl" 0;
            "recorded Terarium (ticket gates, tunnel, Lacey's tour)"
            >:: replay ~save_end:true ~plan:terarium_plan
                  ~options:[ "language=zh-Hant" ] "terarium.wire.jsonl" 0;

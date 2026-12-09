@@ -4,6 +4,7 @@ type screen = Story_walk.screen = { dialog : bool; overworld : bool }
 
 type game_steps = {
   read_screen : unit -> screen;
+  read_grey_box : unit -> bool;
   read_battle_slot : unit -> int option;
   read_move_slot : unit -> int option;
   level_up : Pokemon_battle.Level_up.game_steps;
@@ -156,12 +157,19 @@ let clear_call steps =
   in
   go ()
 
+(* Off the overworld, the talk a walk waits for is a person's grey box: a
+   wild battle's opening fades to black, which reads as the teal box printing.
+   Any other box still ends the wait for a talk at the deadline. GamePilot's
+   own: the fork's walks wait for a dialog box of either colour. *)
+let talk_off_overworld steps (s : screen) = s.dialog && steps.read_grey_box ()
+
 (* No battle menu by the deadline (a target choice left open as the battle
    began): the fight's B on a screen no reader knows backs out to it. *)
 let rec resolve_non_overworld steps ~expect_talk ~deadline =
   let s = steps.read_screen () in
   if s.overworld then Ok Map_walk.Continue
-  else if expect_talk && s.dialog then Ok Map_walk.Talk_started
+  else if expect_talk && talk_off_overworld steps s then
+    Ok Map_walk.Talk_started
   else if Option.is_some (steps.read_battle_slot ()) then battle steps
   else if steps.now () >= deadline && expect_talk then Ok Map_walk.Talk_started
   else if steps.now () >= deadline && s.dialog then clear_call steps
@@ -180,7 +188,8 @@ let check_interrupt steps ~ride ~expect_talk () =
            submit = steps.submit;
            log = steps.log;
          })
-  else if expect_talk && s.dialog then Ok Map_walk.Talk_started
+  else if expect_talk && talk_off_overworld steps s then
+    Ok Map_walk.Talk_started
   else if s.overworld && s.dialog then
     Result.map
       (fun () -> Map_walk.Battle_over)

@@ -385,6 +385,21 @@
   image_probe_fixtures))
 
 (test
+ (name test_battle_bag_icons)
+ (modules test_battle_bag_icons)
+ (deps
+  (glob_files fixtures/*.jsonl)
+  ../../assets/battle-bag/item-icons.json)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_battle_bag)
  (modules test_battle_bag)
  (deps

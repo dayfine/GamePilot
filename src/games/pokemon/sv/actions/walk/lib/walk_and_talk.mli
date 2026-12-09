@@ -15,6 +15,9 @@ type screen = {
       (** {!Sv_readers.Main_menu.cursor} or {!Sv_readers.Menu_highlight.shown}.
       *)
   dialog : Sv_readers.Dialog_box.t;  (** {!Sv_readers.Dialog_box.read}. *)
+  grey_box : bool;
+      (** {!Sv_readers.Dialog_box.grey_box}: a person's light grey box, which a
+          fade to black never reads as. *)
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)
   map : Sv_readers.Map_screen.t;  (** {!Sv_readers.Map_screen.read}. *)
   map_region : Sv_readers.Map_region.t option;
