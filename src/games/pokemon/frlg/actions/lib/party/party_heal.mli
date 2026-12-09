@@ -47,10 +47,10 @@ val plan :
     both. *)
 
 val run : game_steps -> config -> heal_action list
-(** Reads party health once, executes every action in {!plan}, and returns the
-    actions taken. An item the Bag has run out of is skipped with a log line
-    (the member stays unhealed) rather than failed on: each planned item is
-    counted once, and a count that does not read is tried as before. *)
+(** Reads party health once, uses each item in {!plan} on its member, and
+    returns the uses made. An item the Bag holds none of is skipped with a log
+    line, leaving that member unhealed; one whose count does not read is used
+    anyway. *)
 
 val live_game_steps : log:(string -> unit) -> game_steps
 (** Console {!game_steps} over {!Frlg_readers.Party_health} and

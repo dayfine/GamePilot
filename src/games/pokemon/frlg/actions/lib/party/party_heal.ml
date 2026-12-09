@@ -95,8 +95,7 @@ let describe_member (m : Party_health.member_health) =
   in
   Printf.sprintf "slot %d: %s %s" m.slot hp st
 
-(* Counts left per item, read once each: [None] when the count did not read,
-   which tries the item as before. *)
+(* Counts left per item, read once each; [None] when the count did not read. *)
 let stock_left steps stock item =
   match List.assoc_opt item !stock with
   | Some left -> left
