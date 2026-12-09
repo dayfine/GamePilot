@@ -8,14 +8,19 @@ type trip = { from : string; to_ : island; row : int }
 let one_island = { name = "OneIsland"; harbor = "OneIsland_Harbor" }
 let two_island = { name = "TwoIsland"; harbor = "TwoIsland_Harbor" }
 let three_island = { name = "ThreeIsland"; harbor = "ThreeIsland_Harbor" }
+let vermilion = "VermilionCity"
 
 let islands =
   [
     (one_island.harbor, [ two_island; three_island ]);
     (two_island.harbor, [ one_island; three_island ]);
+    (vermilion, [ one_island; two_island; three_island ]);
   ]
 
-let island_list = Script_menu.seagallop_islands
+let island_list from =
+  if from = vermilion then Script_menu.seagallop_vermilion
+  else Script_menu.seagallop_islands
+
 let where = "ferry: "
 let bad e = Error (Pokemon_engine.Failure.cause ~repeats:true "bad_args" e)
 
@@ -48,10 +53,10 @@ let list_timeout_ms = 5000
 (* Between the A presses on the island while the list does not close. *)
 let pick_press_ms = 1000
 let max_pick_presses = 3
-let list_closed m = Script_menu.cursor_row island_list m = None
+let list_closed list m = Script_menu.cursor_row list m = None
 
 let pick trip =
-  let read = Script_menu.cursor_row island_list in
+  let read = Script_menu.cursor_row (island_list trip.from) in
   match
     Steps.step_to ~timeout_ms:list_timeout_ms
       ~tap:(fun b -> M.taps b 1)
@@ -60,7 +65,7 @@ let pick trip =
   | Reached ->
       M.press_until ~max_presses:max_pick_presses ~code:"seagallop_list_open"
         "the Seagallop list closed" Wire.A ~cooldown_ms:pick_press_ms
-        list_closed
+        (list_closed (island_list trip.from))
   | Unread -> M.fail "no_seagallop_list" "the sailor's list did not show"
   | Stuck at ->
       M.fail "no_seagallop_list"
@@ -71,7 +76,9 @@ let sail ~log trip =
     (Printf.sprintf "Seagallop: %s to %s (row %d)." trip.from trip.to_.name
        trip.row);
   M.press Wire.A ~cooldown_ms:talk_ms;
-  Effects.with_probes (Script_menu.probes island_list) (fun () -> pick trip);
+  Effects.with_probes
+    (Script_menu.probes (island_list trip.from))
+    (fun () -> pick trip);
   M.raise_error
     (Scene_readings.settle ~await_fade_in:true Talk ~label:"Seagallop"
        ~battle_ends:false ~log)

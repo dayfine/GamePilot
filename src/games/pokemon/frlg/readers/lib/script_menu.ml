@@ -72,3 +72,14 @@ let seagallop_islands =
   make ~prefix:"seagallop_islands"
     ~left:(island_list_right - island_list_width)
     ~top:island_list_top ~width:island_list_width ~rows:island_list_rows
+
+(* multichoice 19, 5 (VermilionCity_EventScript_ChooseSeagallopDestTriPass):
+   the same width and right edge as the islands' list, one tile higher, with
+   ONE ISLAND above them. *)
+let vermilion_list_top = 6
+let vermilion_list_rows = 4
+
+let seagallop_vermilion =
+  make ~prefix:"seagallop_vermilion"
+    ~left:(island_list_right - island_list_width)
+    ~top:vermilion_list_top ~width:island_list_width ~rows:vermilion_list_rows
