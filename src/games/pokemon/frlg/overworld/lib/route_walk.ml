@@ -116,8 +116,12 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
      let watch_ms =
        if wild then after_wild_leg_watch_ms else after_leg_watch_ms
      in
-     ignore
-       (Grid_walker.Leg_walker.clear_late_interrupts walker ~watch_ms : int));
+     let late = Grid_walker.Leg_walker.clear_late_interrupts walker ~watch_ms in
+     (* A battle seen late may have cut the leg short of its wall. *)
+     if late > 0 && spec.to_wall then (
+       t.log "Route: walking to the wall again after it.";
+       ignore (hold_spec spec : Grid_walker.Watch_along.t);
+       ignore (Grid_walker.Leg_walker.clear_late_interrupts walker ~watch_ms)));
   Result.iter_error
     (fun c -> raise (Walk_failed c))
     (Walked_tiles.walk_rest ~log:t.log spec ~before ~hold:(fun rest ->
