@@ -44,9 +44,18 @@ let box_tiles ({ top_left; bottom_right } : Map_features.tile_box) =
       List.map (fun x -> { Tile_pos.x; y }) (span top_left.x bottom_right.x))
     (span top_left.y bottom_right.y)
 
-(* The tiles the object may stand on: its wander box, or its own tile. *)
+let on_edge ({ top_left; bottom_right } : Map_features.tile_box)
+    (p : Tile_pos.t) =
+  p.x = top_left.x || p.x = bottom_right.x || p.y = top_left.y
+  || p.y = bottom_right.y
+
+(* The tiles the object may stand on: its wander box (only its edge for one
+   who walks a loop round it), or its own tile. *)
 let standing (o : Map_features.map_object) =
-  match o.wander with None -> [ o.object_pos ] | Some box -> box_tiles box
+  match o.wander with
+  | None -> [ o.object_pos ]
+  | Some box when o.wander_loop -> List.filter (on_edge box) (box_tiles box)
+  | Some box -> box_tiles box
 
 let may_see map (o : Map_features.map_object) pos =
   match o.trainer with
