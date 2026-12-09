@@ -12,6 +12,7 @@
   gamepilot.engine_rules
   gamepilot.stick_walk
   gamepilot.sv_rules
+  gamepilot.heal_policy
   gamepilot.switch
   gamepilot.sv_plan_format
   gamepilot.sv_engine))

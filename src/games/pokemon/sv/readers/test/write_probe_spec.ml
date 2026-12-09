@@ -33,6 +33,9 @@
    ({!Sv_readers.Evolution_scene}), {!Sv_readers.Dialog_box},
    {!Sv_readers.Yes_no} and {!Sv_readers.Overworld}; given [white-triangle],
    the hide-and-seek's white triangle ({!Sv_readers.White_triangle}); given
+   [battle-status], the lead card's poison badge ({!Sv_readers.Battle_status})
+   with the HP bar's tip ({!Sv_readers.Battle_hp}); given [battle-bag], the
+   battle's Bag ({!Sv_readers.Battle_bag}); given
    [orthworm], Orthworm's body above the player
    ({!Sv_readers.Orthworm_in_sight}); given [main-menu], the main menu's
    cursor on either side ({!Sv_readers.Main_menu}, {!Sv_readers.Menu_highlight},
@@ -172,6 +175,12 @@ let () =
       print
         (Sv_readers.White_triangle.probes ~picture:native
            ~template:(base Sv_readers.White_triangle.template))
+  | [| _; "battle-status" |] ->
+      print
+        (Sv_readers.Battle_status.probes ~picture:native
+        @ Sv_readers.Battle_hp.probes ~picture:native)
+  | [| _; "battle-bag" |] ->
+      print (Sv_readers.Battle_bag.probes ~picture:native)
   | [| _; "orthworm" |] ->
       print (Sv_readers.Orthworm_in_sight.probes ~picture:native)
   | [| _; "main-menu" |] -> print (main_menu_probes ())
@@ -184,4 +193,4 @@ let () =
          map-tutorial [LANGUAGE] | starter | radar | player-arrow | map-region \
          | map-place-menu | pokecenter-icons | fast-travel-icons | ride | \
          battle-menu | dex-rewards | dex-counts | remember-moves | evolution | \
-         white-triangle | orthworm | main-menu"
+         white-triangle | battle-status | battle-bag | orthworm | main-menu"

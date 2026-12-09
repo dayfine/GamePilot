@@ -150,6 +150,21 @@ type remember_move = Sv_rules.Remember_move.t = {
 }
 [@@deriving show]
 
+type heal_trigger = Heal_policy.Heal_rule.trigger =
+  | Poisoned
+  | Hp_yellow
+  | Hp_below
+[@@deriving show]
+
+type heal_rule = Heal_policy.Heal_rule.t = {
+  row : int;
+  trigger : heal_trigger;
+  max_uses : int;
+  stock : int option;
+  hp_below : int option;
+}
+[@@deriving show]
+
 type action = Sv_rules.Action.t =
   | Opening_movie
   | Walk of walk
@@ -164,7 +179,7 @@ type action = Sv_rules.Action.t =
   | Ensure_overworld
   | Dismount
   | Trainer_battle of {
-      heal_max_uses : int;
+      heal : heal_rule list;
       terastallize : bool;
       confirm_intro : bool;
       end_on_dialog : bool;
@@ -660,7 +675,7 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -671,7 +686,16 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{"heal_max_uses": 5}|}
           (Trainer_battle
              {
-               heal_max_uses = 5;
+               heal =
+                 [
+                   {
+                     row = 0;
+                     trigger = Hp_yellow;
+                     max_uses = 5;
+                     stock = None;
+                     hp_below = None;
+                   };
+                 ];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -682,7 +706,7 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{"terastallize": true}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = true;
                confirm_intro = false;
                end_on_dialog = false;
@@ -694,7 +718,16 @@ let decode_cases =
           {|{"heal_max_uses": 5, "terastallize": true}|}
           (Trainer_battle
              {
-               heal_max_uses = 5;
+               heal =
+                 [
+                   {
+                     row = 0;
+                     trigger = Hp_yellow;
+                     max_uses = 5;
+                     stock = None;
+                     hp_below = None;
+                   };
+                 ];
                terastallize = true;
                confirm_intro = false;
                end_on_dialog = false;
@@ -705,7 +738,7 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{"confirm_intro": true}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = false;
@@ -717,7 +750,7 @@ let decode_cases =
           {|{"confirm_intro": true, "end_on_dialog": true}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = true;
@@ -728,7 +761,7 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{"confirm_intro": true, "double": true}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = false;
@@ -739,7 +772,7 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{"moves": [1, 0]}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -758,6 +791,90 @@ let decode_cases =
     "trainer_battle negative heal_max_uses refused"
     >:: refused "trainer_battle" {|{"heal_max_uses": -1}|}
           "heal_max_uses must be non-negative.";
+    "trainer_battle with heal rules, in plan order"
+    >:: decodes_to "trainer_battle"
+          {|{"heal": [{"row": 2, "when": "poisoned", "max_uses": 2},
+                      {"row": 0, "when": "hp_yellow", "max_uses": 3, "stock": 3}]}|}
+          (Trainer_battle
+             {
+               heal =
+                 [
+                   {
+                     row = 2;
+                     trigger = Poisoned;
+                     max_uses = 2;
+                     stock = None;
+                     hp_below = None;
+                   };
+                   {
+                     row = 0;
+                     trigger = Hp_yellow;
+                     max_uses = 3;
+                     stock = Some 3;
+                     hp_below = None;
+                   };
+                 ];
+               terastallize = false;
+               confirm_intro = false;
+               end_on_dialog = false;
+               double = false;
+               moves = [ 0; 2; 3; 1 ];
+             });
+    "trainer_battle heal rules with HP limits"
+    >:: decodes_to "trainer_battle"
+          {|{"heal": [{"row": 2, "when": "poisoned", "max_uses": 2, "hp_below": 60},
+                      {"row": 0, "when": "hp_below", "max_uses": 3, "hp_below": 35}]}|}
+          (Trainer_battle
+             {
+               heal =
+                 [
+                   {
+                     row = 2;
+                     trigger = Poisoned;
+                     max_uses = 2;
+                     stock = None;
+                     hp_below = Some 60;
+                   };
+                   {
+                     row = 0;
+                     trigger = Hp_below;
+                     max_uses = 3;
+                     stock = None;
+                     hp_below = Some 35;
+                   };
+                 ];
+               terastallize = false;
+               confirm_intro = false;
+               end_on_dialog = false;
+               double = false;
+               moves = [ 0; 2; 3; 1 ];
+             });
+    "trainer_battle heal when hp_below without a percent refused"
+    >:: refused "trainer_battle"
+          {|{"heal": [{"row": 0, "when": "hp_below", "max_uses": 1}]}|}
+          "heal when hp_below needs hp_below.";
+    "trainer_battle heal hp_below out of range refused"
+    >:: refused "trainer_battle"
+          {|{"heal": [{"row": 0, "when": "hp_below", "max_uses": 1, "hp_below": 0}]}|}
+          "heal's hp_below must be a percent, 1 to 100.";
+    "trainer_battle heal and heal_max_uses together refused"
+    >:: refused "trainer_battle" {|{"heal": [], "heal_max_uses": 3}|}
+          "give heal or heal_max_uses, not both.";
+    "trainer_battle heal with an unknown trigger refused"
+    >:: refused "trainer_battle"
+          {|{"heal": [{"row": 2, "when": "burned", "max_uses": 1}]}|}
+          "heal's when must be poisoned, hp_yellow or hp_below.";
+    "trainer_battle heal with no uses refused"
+    >:: refused "trainer_battle"
+          {|{"heal": [{"row": 2, "when": "poisoned", "max_uses": 0}]}|}
+          "heal's max_uses must be an integer of at least 1.";
+    "trainer_battle heal with a negative row refused"
+    >:: refused "trainer_battle"
+          {|{"heal": [{"row": -1, "when": "poisoned", "max_uses": 1}]}|}
+          "heal's row must be an integer of at least 0.";
+    "trainer_battle heal that is not a list refused"
+    >:: refused "trainer_battle" {|{"heal": {"row": 0}}|}
+          "heal must be a list of rule objects.";
     "fly within Paldea: from Cortondo Gym, as 02.10 measured it"
     >:: fly_measured {|{"from": "cortondo_gym", "to": "naranja_uva_academy"}|}
           ~switch_to:None ~east_px:477. ~north_px:97.;

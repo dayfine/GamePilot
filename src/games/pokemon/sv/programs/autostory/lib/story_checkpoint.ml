@@ -117,11 +117,11 @@ let after_other_event ~travel (event : Sv_engine.Plan.event) =
   | Game (Walk _) -> ()
   | _ -> travel := Travel_change.after_other_event !travel
 
-let trainer_battle ~(backend : Wire.backend) ~log ~heal_max_uses ~terastallize
+let trainer_battle ~(backend : Wire.backend) ~log ~heal ~terastallize
     ~confirm_intro ~end_on_dialog ~double ~moves =
   Result.map_error
     (Engine_run.Failure.cause ~repeats:false "trainer_battle")
-    (Sv_actions.Trainer_battle.run ~heal_max_uses ~terastallize ~confirm_intro
+    (Sv_actions.Trainer_battle.run ~heal ~terastallize ~confirm_intro
        ~end_on_dialog ~double ~moves ~picture:backend.viewport ~log ())
 
 (* The game's own actions past walking and talking: battles, the Olive roll,
@@ -129,15 +129,8 @@ let trainer_battle ~(backend : Wire.backend) ~log ~heal_max_uses ~terastallize
 let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
     ~name : Sv_rules.Action.t -> _ = function
   | Trainer_battle
-      {
-        heal_max_uses;
-        terastallize;
-        confirm_intro;
-        end_on_dialog;
-        double;
-        moves;
-      } ->
-      trainer_battle ~backend ~log ~heal_max_uses ~terastallize ~confirm_intro
+      { heal; terastallize; confirm_intro; end_on_dialog; double; moves } ->
+      trainer_battle ~backend ~log ~heal ~terastallize ~confirm_intro
         ~end_on_dialog ~double ~moves
   | Titan_battle { phases; ends; double_phases; moves; _ } ->
       titan_battle ~backend ~log ~phases ~ends ~double_phases ~moves
