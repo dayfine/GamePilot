@@ -67,6 +67,12 @@ let sevii_story =
     ~options:[ sweeper_option; fly_slot_option ]
     ()
 
+(* The fork's FRLG AutoStory (its StoryData plans), new game to Lavender. *)
+let autostory =
+  program ~id:"frlg.autostory" ~name:"AutoStory" ~category:Story
+    ~description:"Plays the story from a new game to Lavender Town."
+    ~dir:"autostory" ~backends:[ Mgba ] ()
+
 let mail_glitch_options : Run_options.declared list =
   [
     sweeper_option;
@@ -268,6 +274,7 @@ let gift_rng =
 
 let all =
   [
+    autostory;
     sevii_story;
     mail_glitch;
     ace_setup;

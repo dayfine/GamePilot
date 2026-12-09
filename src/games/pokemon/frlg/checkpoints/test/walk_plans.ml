@@ -1,4 +1,4 @@
-(* Every route event of the FireRed program plans walked on the overworld sim
+(* Every route, ready and legs event of the FireRed program plans walked on the overworld sim
    (Frlg_overworld_fixtures.Overworld_sim) with no faults, for the golden test
    (plan_walks.golden): one line per route event, the plans under the
    directory given (the build tree's copy of src/games/pokemon/frlg/programs),
@@ -111,6 +111,18 @@ let ended (sim : Sim.t) (target : Pose.grid) (at : Route_walk.at) =
     Failed (Printf.sprintf "on %s, not the target" (pose_text truth))
   else Walked reckoned
 
+(* The planned legs walked on the sim from [place], ending on [target]. *)
+let walk_planned walk_world place (from : Pose.observed) legs target =
+  let facing = Option.value from.faces ~default:South in
+  let sim = Sim.create walk_world place facing in
+  let at : Route_walk.at = { place; facing = from.faces } in
+  match
+    Sim.run sim (fun () -> Route_walk.walk (walker sim walk_world) at legs)
+  with
+  | Ok at -> ended sim target at
+  | Error cause -> Failed (Failure.cause_to_string cause)
+  | exception e -> Failed (Printexc.to_string e)
+
 let walk_route (route : Pokemon_engine.Pokemon_action.route)
     (from : Pose.observed) =
   let walk_world =
@@ -123,17 +135,23 @@ let walk_route (route : Pokemon_engine.Pokemon_action.route)
         Route_target.plan walk_world ~from:place ~facing:from.faces route.target
       with
       | Error e -> Not_walked ("no walk planned: " ^ e)
-      | Ok legs -> (
-          let facing = Option.value from.faces ~default:South in
-          let sim = Sim.create walk_world place facing in
-          let at : Route_walk.at = { place; facing = from.faces } in
-          match
-            Sim.run sim (fun () ->
-                Route_walk.walk (walker sim walk_world) at legs)
-          with
-          | Ok at -> ended sim route.target at
-          | Error cause -> Failed (Failure.cause_to_string cause)
-          | exception e -> Failed (Printexc.to_string e)))
+      | Ok legs -> walk_planned walk_world place from legs route.target)
+
+(* A plan's [legs] (Fixed_legs), ending where the legs do. *)
+let walk_fixed legs (from : Pose.observed) =
+  match Route_target.place_of world from with
+  | Error e -> Not_walked e
+  | Ok place -> (
+      match Fixed_legs.plan world ~from:place legs with
+      | Error e -> Failed ("bad legs: " ^ e)
+      | Ok [] -> Failed "no legs"
+      | Ok walk ->
+          let last = List.nth walk (List.length walk - 1) in
+          let finish = Route_target.observed_of world last.finish None in
+          let target : Pose.grid =
+            { map = finish.at_map; tiles = [ finish.at_tile ]; facing = None }
+          in
+          walk_planned world place from walk target)
 
 (* A walk with no faults comes to the same from the same start: plans share
    their walks (to a Center's PC, to its nurse), and each is planned once. *)
@@ -170,17 +188,55 @@ let after_route id (route : Pokemon_engine.Pokemon_action.route) = function
           Known { at_map = map; at_tile; faces }
       | _ -> Unknown (id ^ " was not walked, and its end has no one pose"))
 
+(* After a [step]: one press from a known pose, as the runner reckons it
+   (Route_step), unless the event declares its end. *)
+let after_step pose (event : Plan.event) direction =
+  match (event.declared_after, pose) with
+  | None, Known from -> (
+      match Route_target.place_of world from with
+      | Ok place -> (
+          match Frlg_steps.press world place direction with
+          | Some s ->
+              Known (Route_target.observed_of world s.next (Some s.facing))
+          | None -> Unknown (event.id ^ " (step) goes nowhere"))
+      | Error e -> Unknown e)
+  | _ -> after_event pose event
+
+let legs_outcome pose legs =
+  match pose with
+  | Unknown why -> Not_walked ("no start pose: " ^ why)
+  | Known from -> walk_fixed legs from
+
+let after_legs id = function
+  | Walked at -> Known at
+  | Failed _ | Not_walked _ -> Unknown (id ^ " (legs) was not walked")
+
+(* A [ready] walks to its pose as a route does (Checkpoint_walks.walk_to). *)
+let ready_route target : Pokemon_engine.Pokemon_action.route =
+  { target; fight_wild = false; fight_trainers = false; avoid_holes = true }
+
 let walk_plan (plan : Plan.t) =
   let rec go pose outcomes = function
     | [] -> List.rev outcomes
     | (event : Plan.event) :: rest -> (
+        let walked route =
+          let outcome = route_outcome pose route in
+          go
+            (after_route event.id route outcome)
+            ((event.id, outcome) :: outcomes)
+            rest
+        in
         match event.kind with
-        | Game (Route route) ->
-            let outcome = route_outcome pose route in
+        | Game (Route route) -> walked route
+        | Game (Ready target) -> walked (ready_route target)
+        | Game (Legs { legs; _ }) ->
+            let outcome = legs_outcome pose legs in
             go
-              (after_route event.id route outcome)
+              (after_legs event.id outcome)
               ((event.id, outcome) :: outcomes)
               rest
+        | Game (Step direction) ->
+            go (after_step pose event direction) outcomes rest
         | _ -> go (after_event pose event) outcomes rest)
   in
   go (start_pose plan.checkpoint) [] plan.checkpoint.events

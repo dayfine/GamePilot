@@ -26,3 +26,11 @@ val step :
   Grid_geometry.Direction.t ->
   (unit, Pokemon_engine.Failure.cause) result
 (** One step in the direction, then the event's declared pose. *)
+
+val walk_fixed_legs :
+  Checkpoint_state.t ->
+  Pokemon_engine.Pokemon_action.leg list ->
+  (unit, Pokemon_engine.Failure.cause) result
+(** Walks the plan's legs from the reckoned pose
+    ({!Frlg_overworld.Fixed_legs.plan}); fails as [position_unknown] with none,
+    [bad_legs] (repeats) when a leg's press goes nowhere. *)

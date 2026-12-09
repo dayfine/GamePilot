@@ -97,6 +97,8 @@ let walk_route t (route : Pokemon_engine.Pokemon_action.route) =
 
 let run_own t event : Pokemon_engine.Pokemon_action.t -> _ = function
   | Route route -> regrowing t (fun () -> walk_route t route)
+  | Legs { legs; fight_wild = _ } ->
+      regrowing t (fun () -> walk_fixed_legs t legs)
   | Step direction -> step t event direction
   | Train battles ->
       forget_party_moves t;
