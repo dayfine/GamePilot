@@ -577,9 +577,8 @@ let test_estimate_contradicted_by_two_reads_walks_on _ =
   in
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that (List.length !walks) (equal_to 2);
-  match !turns with
-  | west :: _ -> assert_bool "walked back west" (Float.abs (west -. 267.5) < 2.)
-  | [] -> assert_failure "expected turns"
+  assert_that (List.nth_opt !turns 0)
+    (is_some_and (float_equal ~epsilon:2. 267.5))
 
 let test_map_that_does_not_close_fails _ =
   let _, read_on_map =
