@@ -75,11 +75,8 @@ let walker t ~beaten leg ~running ~wild : Grid_walker.Leg_walker.t =
   in
   { mover = mover ~running ~wild; interrupts; log = t.log; tracer = None }
 
-(* A warp's fade, preview and fade-in waited out ({!Warp_wait}). With no fade
-   the leg is held once more: a hold sent as the screen comes back from a
-   battle can only turn the player, short of the warp. Unlike the fork, which
-   taps into the warp one step at a time up to twice, the whole leg is held
-   again. *)
+(* A warp's fade, preview and fade-in waited out ({!Warp_wait}), the leg held
+   again ([hold_again]) when no fade comes. *)
 let wait_out_warp t ~hold_again fade
     (leg : Connected_maps.place Grid_planning.Leg.t) =
   let preview =
@@ -87,15 +84,10 @@ let wait_out_warp t ~hold_again fade
       ~to_map:(map_name t leg.finish)
   in
   let steps_out = Frlg_steps.walked_out_onto t.world leg.finish in
-  let wait fade = Warp_wait.wait_out ~log:t.log fade ~preview ~steps_out in
-  let result =
-    match wait fade with
-    | Error { code = "no_warp_fade"; _ } ->
-        t.log "Route: no fade after the hold onto the warp; held again.";
-        wait (hold_again ())
-    | r -> r
-  in
-  Result.iter_error (fun c -> raise (Walk_failed c)) result
+  Result.iter_error
+    (fun c -> raise (Walk_failed c))
+    (Warp_wait.wait_out_or_hold_again ~log:t.log ~hold_again fade ~preview
+       ~steps_out)
 
 (* Holds a leg; raises [Leg_blocked] when something on the way, like a sign,
    interrupted hold after hold. *)

@@ -66,3 +66,10 @@ let wait_out ~log fade ~preview ~steps_out =
   wait_fade_in ~log last;
   if steps_out then step_out lit;
   Ok ()
+
+let wait_out_or_hold_again ~log ~hold_again fade ~preview ~steps_out =
+  match wait_out ~log fade ~preview ~steps_out with
+  | Error { Pokemon_engine.Failure.code = "no_warp_fade"; _ } ->
+      log "Route: no fade after the hold onto the warp; held again.";
+      wait_out ~log (hold_again ()) ~preview ~steps_out
+  | r -> r
