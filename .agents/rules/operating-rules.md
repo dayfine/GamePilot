@@ -106,10 +106,6 @@ The program never soft resets or goes back to the last save while a shiny target
   2026-11-30).
 - Apply: try every fallback first (keep throwing balls). Then go to HOME, log loudly, and end the
   run as needs-takeover, with no reset. This is the one exception to "never take over by hand".
-- Except an RNG target: a reset times the same shiny again, so a catch that fails (paused, out of
-  balls, party wiped, battle over) resets and starts over ("if whole thing failed, we just start
-  all over again ... there is no reason to just stop and bail", the user, 2026-12-09). A shiny
-  caught but stuck in the dialogs after the catch is still parked.
 
 ### After manual switches in a catch battle, finish the battle by hand
 
