@@ -23,24 +23,57 @@ let light_ink : Wire.color_range =
     max = (brightest, brightest, brightest);
   }
 
+(* The values' peach, (224, 165, 100) on a grey row and (255, 189, 115) on
+   the cursor's white one. The range holds the greys 100..140
+   too, which a template can be drawn in; it leaves out the red shadow (green
+   under 10), both backgrounds (blue 223 and up) and the item names' dark grey
+   left of the values. *)
+let option_red_min = 100
+let option_green_min = 100
+let option_green_max = 210
+let option_blue_min = 80
+let option_blue_max = 140
+
+let option_value_ink : Wire.color_range =
+  {
+    min = (option_red_min, option_green_min, option_blue_min);
+    max = (brightest, option_green_max, option_blue_max);
+  }
+
 let holds_black (range : Wire.color_range) =
   let r, g, b = range.min in
   r = darkest && g = darkest && b = darkest
 
 (* The daemon masks the template with the probe's ink too, so the drawing's
-   text must be in the ink: white on black for a light ink. *)
-let inverted (image : Text_drawing.image) =
+   text must be in the ink: black on white for a dark ink; otherwise the
+   brightest grey the ink holds (white for a light ink) on black. *)
+let ink_grey (range : Wire.color_range) =
+  let r0, g0, b0 = range.min and r1, g1, b1 = range.max in
+  let lo = max r0 (max g0 b0) and hi = min r1 (min g1 b1) in
+  if lo <= hi && lo > darkest then Ok hi
+  else Error "the ink holds no grey a template can be drawn in"
+
+let half = 128
+
+let tinted grey (image : Text_drawing.image) =
   {
     image with
     pixels =
-      Bytes.map (fun c -> Char.chr (brightest - Char.code c)) image.pixels;
+      Bytes.map
+        (fun c -> Char.chr (if Char.code c < half then grey else darkest))
+        image.pixels;
   }
 
 let template ?(ink = ink) glyphs (line : Text_lines.t) text =
-  Text_drawing.draw_mask glyphs ~width:line.width ~indent:line.indent
-    ~top:Text_lines.template_top ~height:Text_lines.template_height text
-  |> Result.map (fun image -> if holds_black ink then image else inverted image)
-  |> fun image -> Result.bind image Text_drawing.png
+  let drawn =
+    Text_drawing.draw_mask glyphs ~width:line.width ~indent:line.indent
+      ~top:Text_lines.template_top ~height:Text_lines.template_height text
+  in
+  let image =
+    if holds_black ink then drawn
+    else Result.bind (ink_grey ink) (fun grey -> Result.map (tinted grey) drawn)
+  in
+  Result.bind image Text_drawing.png
 
 let probe_id (line : Text_lines.t) text = line.id ^ "/" ^ text
 

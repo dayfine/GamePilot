@@ -42,6 +42,22 @@ postconditions:
 item retro-mail used 1
 marks mail, mail, mail, mail, mail, none
 no repeat
+== autostory/plans/00.01a.plan.json
+frlg 00.01a from (no start): 1 new_game, 1 game_settings
+intro: new_game => PalletTown_PlayersHouse_2F (6, 6) north
+options: game_settings
+retries 0
+postconditions:
+position PalletTown_PlayersHouse_2F (6, 6) north
+no repeat
+== autostory/plans/00.01b.plan.json
+frlg 00.01b from PalletTown_PlayersHouse_2F (6, 6) north: 1 game_action, 1 game_settings
+close_trainer_card: [close_trainer_card] game_action {} => PalletTown_PlayersHouse_2F (6, 6) north
+options: game_settings
+retries 0
+postconditions:
+position PalletTown_PlayersHouse_2F (6, 6) north
+no repeat
 == autostory/plans/00.02.plan.json
 frlg 00.02 from PalletTown_PlayersHouse_2F (6, 6) north: 1 route
 front_door: [run] route to PalletTown (6, 8)
