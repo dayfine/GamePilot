@@ -193,6 +193,28 @@ through the Wayback Machine.
   saying which point each frame shows ("can you tell where you are on the map?", user,
   2026-12-08). The steps are in that README, under "Walking a new area with the map".
 
+### Hand legs go into a plan verbatim first
+
+When a hand probe becomes plan legs, copy every leg as it was walked (stick angle `atan2(x, y)`
+and hold time), blocked pushes included. Then reload the save and run it. Shorten or drop legs
+only after a pass, one leg per test run.
+
+- Why: Glimwood Tangle's 25 hand legs, replayed exactly, passed 3/3 from the first run. Ballonlea's
+  town legs, tidied before any test, walked into the Pokémon Center's door on the first run.
+  Each leg starts where the one before it stopped, so tidying one leg moves every leg after it
+  (2026-12-08).
+
+### A SwSh gym is entry, mission, leader
+
+Before writing a gym's plans, scout the whole gym once by hand: walk, mash A and take a frame every
+15 to 25 presses. Then reload the save and copy the shape of the last gym's plans: entry (to the
+doors, ending on `fade_black`, a mash through any lobby scene, the carpet, `talk`, a mash through
+registration), the gym's own mission ending with a `mission_cleared` mash to the tunnel, and one
+`gym_leader_battle` with a 900 s limit.
+
+- Why: Ballonlea's three gym checkpoints took about an hour this way, against several hours for
+  earlier gyms planned piece by piece (2026-12-08).
+
 ### A timed pass is not proof: check the story moved
 
 - Why: a gym-test checkpoint of timed walks "passed" while the player never left the lobby, and
