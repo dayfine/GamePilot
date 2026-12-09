@@ -589,29 +589,103 @@ let dash_south ?(ends_on_foot = false) ~from ~walk_ms ~sends ~after _ =
     (is_ok_and_holds (equal_to ~printer:travel_printer after));
   assert_that !sent (equal_to ~printer:sent_printer sends)
 
-let dash_hold =
-  [
-    Stick { hold_ms = 408 };
-    Dash_click { hold_ms = 102 };
-    Stick { hold_ms = 1490 };
-  ]
+let dash_hold = [ Stick { hold_ms = 400 }; Dash_click { hold_ms = 1600 } ]
+
+(* Two dash legs south then west: one charge, the camera turned once (to
+   the first leg, here already south), the second leg steered by the stick
+   alone, the click held throughout. *)
+let test_dash_two_legs_one_charge _ =
+  let steps, sent = recording_game_steps ~riding:true () in
+  let steps =
+    {
+      steps with
+      read_screen =
+        (fun () -> { (steps.read_screen ()) with north = Some Float.pi });
+    }
+  in
+  let walk : Sv_rules.Walk_args.t =
+    {
+      by = Ride_dash;
+      recenter = false;
+      path =
+        Legs
+          [
+            { angle_deg = 180.; walk_ms = 2000 };
+            { angle_deg = 270.; walk_ms = 1000 };
+          ];
+      until = None;
+    }
+  in
+  assert_that
+    (walk_known steps ~name:"w" ~from:Ride_dash ~ends_on_foot:false walk)
+    (is_ok_and_holds
+       (equal_to ~printer:travel_printer Sv_rules.Walk_args.Ride_dash));
+  assert_that !sent
+    (equal_to ~printer:sent_printer
+       (dash_hold @ [ Dash_click { hold_ms = 1000 } ]))
+
+let steered legs ~hold_ms =
+  let legs =
+    List.map
+      (fun (angle_deg, walk_ms) : Sv_rules.Walk_args.leg ->
+        { angle_deg; walk_ms })
+      legs
+  in
+  let sent = ref [] in
+  Sv_actions.Story_input.dash_steered ~legs ~release_ms:0
+    (fun ps -> sent := !sent @ ps)
+    ~hold_ms;
+  List.map
+    (function
+      | Wire.Press { left_stick; hold_ms; buttons; _ } ->
+          (left_stick, hold_ms, buttons)
+      | Wire.Wait _ -> assert_failure "a dash waits for nothing")
+    !sent
+
+(* Facing north, a leg east is the stick pushed right. *)
+let test_dash_steer_right _ =
+  let sent = steered [ (0., 1000); (90., 500) ] ~hold_ms:1500 in
+  assert_that
+    (List.map (fun (_, ms, b) -> (ms, b)) sent)
+    (equal_to [ (400, []); (600, [ Wire.LStick ]); (500, [ Wire.LStick ]) ]);
+  match List.rev sent with
+  | (Some right, _, _) :: _ ->
+      let x, y = (right :> float * float) in
+      assert_that
+        (x, Float.round y)
+        (equal_to ~printer:[%show: float * float] (1., 0.))
+  | _ -> assert_failure "no stick on the last leg"
+
+(* A hold resumed after a battle plays only the legs' last [hold_ms], with
+   no 400 ms lead. *)
+let test_dash_resumed_plays_tail _ =
+  let sent = steered [ (0., 1000); (90., 500) ] ~hold_ms:800 in
+  assert_that
+    (List.map (fun (_, ms, b) -> (ms, b)) sent)
+    (equal_to [ (300, [ Wire.LStick ]); (500, [ Wire.LStick ]) ])
 
 let dash_cases =
   [
-    "riding, a dash leg clicks the left stick 408 ms in, no Plus"
+    "riding, a dash leg holds the left stick click from 400 ms in, no Plus"
     >:: dash_south ~from:Ride ~walk_ms:2000 ~sends:dash_hold ~after:Ride_dash;
     "on foot, a dash walk mounts first"
     >:: dash_south ~from:On_foot ~walk_ms:2000
           ~sends:(menu_read @ (mount :: dash_hold))
           ~after:Ride_dash;
-    "a dash hold of 510 ms or less is the stick alone"
-    >:: dash_south ~from:Ride_dash ~walk_ms:510
-          ~sends:[ Stick { hold_ms = 510 } ]
+    "a dash hold of 400 ms or less is the stick alone"
+    >:: dash_south ~from:Ride_dash ~walk_ms:400
+          ~sends:[ Stick { hold_ms = 400 } ]
           ~after:Ride_dash;
     "the checkpoint's last walk, a dash, gets off at its end"
     >:: dash_south ~from:Ride_dash ~ends_on_foot:true ~walk_ms:2000
           ~sends:(dash_hold @ menu_read @ [ get_off ])
           ~after:On_foot;
+    "two dash legs are one charge, the second steered by the stick"
+    >:: test_dash_two_legs_one_charge;
+    "a steered dash leg 90 degrees right pushes the stick right"
+    >:: test_dash_steer_right;
+    "a resumed steered dash plays only its last hold_ms"
+    >:: test_dash_resumed_plays_tail;
     "dashing, a ride walk presses no Plus"
     >:: walks_to ~from:Ride_dash Ride
           ~sends:[ Stick { hold_ms = 2000 } ]
