@@ -17,6 +17,11 @@ let islands =
     (vermilion, [ one_island; two_island; three_island ]);
   ]
 
+(* Vermilion's "Ah, you have a TRI-PASS." is a page of its own before "Would
+   you like to board a SEAGALLOP ferry?" and the list
+   (VermilionCity_Text_BoardSeagallopTriPass); the Sevii sailors ask at once. *)
+let pages_before_list from = if from = vermilion then 1 else 0
+
 let island_list from =
   if from = vermilion then Script_menu.seagallop_vermilion
   else Script_menu.seagallop_islands
@@ -71,6 +76,17 @@ let pick trip =
       M.fail "no_seagallop_list"
         (Printf.sprintf "the list's cursor stayed on %d, not %d" at trip.row)
 
+let turn_page () =
+  ignore
+    (M.await_screen ~code:"no_seagallop_list" "the sailor's first page"
+       Dialog.advance_arrow);
+  M.press Wire.A ~cooldown_ms:talk_ms
+
+let turn_pages trip =
+  for _ = 1 to pages_before_list trip.from do
+    turn_page ()
+  done
+
 let sail ~log trip =
   log
     (Printf.sprintf "Seagallop: %s to %s (row %d)." trip.from trip.to_.name
@@ -78,7 +94,9 @@ let sail ~log trip =
   M.press Wire.A ~cooldown_ms:talk_ms;
   Effects.with_probes
     (Script_menu.probes (island_list trip.from))
-    (fun () -> pick trip);
+    (fun () ->
+      turn_pages trip;
+      pick trip);
   M.raise_error
     (Scene_readings.settle ~await_fade_in:true Talk ~label:"Seagallop"
        ~battle_ends:false ~log)
