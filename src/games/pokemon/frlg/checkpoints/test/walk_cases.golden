@@ -1,0 +1,5 @@
+== declared_end/plans/00.03-ends-on-declared.plan.json
+to_oaks_row: ok, on PalletTown (12, 2) north
+== declared_end/plans/00.03-ends-short.plan.json
+to_oaks_row: FAILED: on PalletTown (12, 4) north, not its declared end PalletTown (12, 2) north
+== 2 route events: 1 ok, 1 failed, 0 not walked

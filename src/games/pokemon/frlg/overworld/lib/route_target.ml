@@ -24,6 +24,12 @@ let is_outdoors (w : Frlg_steps.world) name =
   | Some i -> map_is_outdoors (Connected_maps.map w.maps i)
   | None -> false
 
+let pose_matches w (declared : Pokemon_engine.Pose.t)
+    (observed : Pokemon_engine.Pose.observed) =
+  match declared with
+  | Anywhere Outdoors -> is_outdoors w observed.at_map
+  | Grid _ | Zone _ -> Pokemon_engine.Pose.matches declared observed
+
 let plan_outdoors (w : Frlg_steps.world) ~from ~facing =
   let at_goal (place : Connected_maps.place) =
     map_is_outdoors (Connected_maps.map w.maps place.map)

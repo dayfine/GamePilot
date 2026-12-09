@@ -1,0 +1,59 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "before_pokemon"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "A case for walk_plans (walk_cases.golden), not a program's plan."
+  },
+  "checkpoint": {
+    "id": "00.03-ends-on-declared",
+    "title": "Legs that end on their declared tile",
+    "start": {
+      "map": "PalletTown",
+      "tiles": [
+        [
+          6,
+          8
+        ]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "to_oaks_row",
+        "kind": "legs",
+        "action": "walk",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 2
+            },
+            {
+              "direction": "east",
+              "tiles": 6
+            },
+            {
+              "direction": "north",
+              "tiles": 8
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "PalletTown",
+          "tiles": [
+            [
+              12,
+              2
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "00.03's route as legs, ending on (12, 2)"
+      }
+    ]
+  }
+}

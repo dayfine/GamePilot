@@ -215,11 +215,7 @@ let flag_holds t flag =
       t.config.log (Printf.sprintf "[Skip] %s: %s." flag (where_now here map));
       here = Some map
 
-let pose_matches (t : t) (declared : Pokemon_engine.Pose.t)
-    (observed : Pokemon_engine.Pose.observed) =
-  match declared with
-  | Anywhere Outdoors -> Route_target.is_outdoors t.world observed.at_map
-  | Grid _ | Zone _ -> Pokemon_engine.Pose.matches declared observed
+let pose_matches (t : t) = Route_target.pose_matches t.world
 
 (* Move to a checkpoint's declared start when reckoned elsewhere before the
    first event. *)
