@@ -1,3 +1,6 @@
+(* A template scores its best zero-mean normalized cross-correlation over the
+   window's bob offsets (1 is the same picture, at any brightness and
+   contrast). *)
 type guess = { national_dex : int; score : float; margin : float }
 type reading = Empty | Species of guess | Unknown of guess option
 type template = { dex : int; weights : float array }

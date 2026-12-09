@@ -138,7 +138,8 @@ let compare_shifted matcher frames shifted =
               let label r =
                 match r with
                 | Icon_match.Species g -> Printf.sprintf "#%04d" g.national_dex
-                | r -> Icon_match.reading_to_string r
+                | Unknown _ -> "unknown"
+                | Empty -> "empty"
               in
               if label a <> label b then (
                 incr differ;

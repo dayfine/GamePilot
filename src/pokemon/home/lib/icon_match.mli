@@ -1,14 +1,9 @@
 (** Reader: which species is in a slot of HOME's box, by its icon ({!Box_icon})
-    against the user's own icon templates ({!Icon_templates}).
-
-    A template scores its best zero-mean normalized cross-correlation over the
-    window's bob offsets (1 is the same picture, at any brightness and
-    contrast); a species scores its best template. The slot reads as the best
-    species when that scores at least {!min_score} and beats every other species
-    by {!min_margin}; otherwise it is unknown. A regional form, a gender's own
-    icon or a species with no template reads unknown, or as a species with a low
-    score. Shiny copies differ from their templates in shade only and mostly
-    still read. *)
+    against the user's own icon templates ({!Icon_templates}): a species scores
+    its best template's correlation, and reads only when it clears {!min_score}
+    and beats every other species by {!min_margin}. A regional form, a gender's
+    own icon or a species with no template reads unknown; a shiny copy mostly
+    still reads. *)
 
 type guess = {
   national_dex : int;
@@ -56,11 +51,9 @@ val read : t -> Effects.measurements -> Box_view.slot -> reading
 
 val unless_misplaced :
   t -> Effects.measurements -> (int -> int option) -> int -> int option
-(** [unless_misplaced living m species slot]: the species [species] gives the
-    slot of a layout box, unless the living dex's templates [living] read the
-    slot as another species ({!Species}): a copy put in the wrong slot, whose
-    icon must not become that species' template. A form the living dex lacks
-    reads unknown and is kept. *)
+(** [species slot] for a layout box's slot, unless the living dex's templates
+    read it as another species: a copy in the wrong slot must not become that
+    species' template. A form the living dex lacks reads unknown and is kept. *)
 
 val reading_to_string : reading -> string
 (** ["empty"], ["#0025 0.991, +0.412"] or ["unknown (#0026 0.564, +0.002)"]. *)
