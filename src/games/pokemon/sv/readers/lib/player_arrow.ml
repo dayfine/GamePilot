@@ -1,3 +1,11 @@
+(* The filter takes the arrow's orange-yellow (about (255, 207, 0)) and the
+   dot's inner yellow, not the view cone's paler yellow (green 240 and up, or
+   blue 40 and up) nor the icons' orange (green under 160). On 370 captures
+   the dot's middle lies within 0.2 px of the centre and the arrow's 22.5 to
+   24.5 px out; the middle of the arrow's box lies within 7 degrees of its
+   centre of gravity. On a north-locked minimap the arrow's angle is the
+   compass heading itself, and [heading_deg] with that N (0) still holds. *)
+
 let id = "sv.player_arrow"
 let box : Switch.Native_box.t = { x = 1702; y = 862; w = 76; h = 76 }
 

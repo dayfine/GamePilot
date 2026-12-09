@@ -10,8 +10,9 @@
    Dialog_box, Overworld, White_a_button, Map_screen); given [starter],
    01.03-pick-starter's (Tutorial_card, Menu_highlight, Dialog_box); given
    [radar], the minimap's N
-   ({!Sv_readers.Radar_north}); given [player-arrow], the player's arrow at
-   the minimap's centre ({!Sv_readers.Player_arrow}); given [map-region], the map's region beside
+   ({!Sv_readers.Radar_north}); given [player-arrow], the minimap's N and
+   the player's arrow at its centre ({!Sv_readers.Radar_north},
+   {!Sv_readers.Player_arrow}); given [map-region], the map's region beside
    the cursor ({!Sv_readers.Map_region}); given [map-place-menu], the menu A
    opens at the map's cursor ({!Sv_readers.Map_place_menu}); given
    [pokecenter-icons], the map's Pokémon Center icons
@@ -111,7 +112,10 @@ let () =
   | [| _; "map-tutorial"; language |] -> print (map_tutorial_probes ~language)
   | [| _; "starter" |] -> print (starter_probes ())
   | [| _; "player-arrow" |] ->
-      print (Sv_readers.Player_arrow.probes ~picture:native)
+      print
+        (Sv_readers.Radar_north.probes ~picture:native
+           ~template:(Filename.basename Sv_readers.Radar_north.template)
+        @ Sv_readers.Player_arrow.probes ~picture:native)
   | [| _; "map-region" |] ->
       print (Sv_readers.Map_region.probes ~picture:native)
   | [| _; "map-place-menu" |] ->

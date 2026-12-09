@@ -1,14 +1,18 @@
-(* Player_arrow on console A's captures (images/player-arrow, 2026-12-01 to
-   12-08, each redacted to the probe's box): the arrow at 13 angles, each
-   labelled by eye on a 4x crop with 15-degree guides (two of them over a
-   map icon, three beside Pokémon icons, one a yellow icon above the dot),
-   and three frames that read nothing: the arrow under a "!" icon, a field
-   with no minimap, the map app. Each reads within 8 degrees of its label, or
-   nothing; and each frame with its colours shifted as another capture card
-   might show it (fixtures/player-arrow.shifted.probes.jsonl, regen_fixture.sh)
-   never reads a wrong angle: within 8 degrees of the frame's, or none. Also
-   the blob rules on blobs made up around the minimap's centre, and the
-   compass heading and gaps. *)
+(* Player_arrow and Radar_north on the same console captures
+   (images/player-arrow, each redacted to the two probes' boxes): the arrow at
+   13 angles, six of them 60 to 120 degrees off the camera, each frame
+   labelled by eye with the camera's heading (from the N), the arrow's angle
+   (on a 4x crop with 15-degree guides) and so the player's heading; two map
+   icons, three Pokémon icons and a yellow icon lie near the dot, and on two
+   frames an icon covers part of the N. Three frames read no arrow: the arrow
+   under a "!" icon, a field with no minimap, the map app. Each frame's camera
+   reads within 5 degrees of its label, its arrow within 8, and
+   Player_arrow.heading_deg within 13 of the player's label, or each reads
+   nothing as labelled; and each frame with its colours shifted as another
+   capture card might show it (fixtures/player-arrow.shifted.probes.jsonl,
+   regen_fixture.sh) never reads a wrong arrow: within 8 degrees of the
+   frame's, or none. Also the blob rules on blobs made up around the
+   minimap's centre, and the compass heading and gaps. *)
 
 open OUnit2
 open Matchers
@@ -17,11 +21,7 @@ open Sv_readers
 let degrees = Float.pi /. 180.
 let tolerance_deg = 8.
 let fixture path = Image_probe_fixtures.read_image_probes path
-
-let read probes =
-  let m : Effects.measurements = { seq = 1; t_ms = 0.; probes } in
-  Player_arrow.read m
-
+let read probes = Player_arrow.read { seq = 1; t_ms = 0.; probes }
 let frame_name path = Filename.remove_extension (Filename.basename path)
 
 (* The angle's gap to [deg] degrees, either way round, in degrees. *)
@@ -34,38 +34,96 @@ let angle_is deg got =
     (Option.map (gap_deg deg) got)
     (is_some_and (float_equal ~epsilon:tolerance_deg 0.))
 
-(* The frame, then the arrow's angle by eye in degrees, if any. *)
+(* Each frame's labels by eye, compass degrees clockwise from north: the
+   camera's heading (from the N on the minimap's ring, 360 less its angle:
+   [Covered] when a map icon lies over part of the N, which Radar_north then
+   misses, and [No_n] with no minimap), the arrow's angle clockwise from the minimap's up,
+   and the player's heading (the camera's plus the arrow's). Six face 60 to
+   120 degrees off the camera. *)
+type camera = Reads of float | Covered of float | No_n
+type labels = { camera : camera; arrow : float option; player : float option }
+
+let facing camera arrow =
+  {
+    camera = Reads camera;
+    arrow = Some arrow;
+    player = Some (Float.rem (camera +. arrow) 360.);
+  }
+
 let expected =
   [
-    ("arrow-000-catch-tutorial", Some 0.);
-    ("arrow-000-orthworm-pit", Some 0.);
-    ("arrow-035-south-road", Some 35.);
-    ("arrow-045-pokemon-icon", Some 45.);
-    ("arrow-065-los-platos", Some 65.);
-    ("arrow-075-pokemon-icons", Some 75.);
-    ("arrow-090-on-gym-icon", Some 90.);
-    ("arrow-110-back-to-rim", Some 110.);
-    ("arrow-160-pokemon-icons", Some 160.);
-    ("arrow-180-on-icon", Some 180.);
-    ("arrow-180-yellow-icon", Some 180.);
-    ("arrow-280-catch-tutorial", Some 280.);
-    ("arrow-295-lake-shore", Some 295.);
-    ("arrow-330-west-province", Some 330.);
-    ("none-hidden-under-icon", None);
-    ("none-map-app", None);
-    ("none-no-minimap-flowers", None);
+    ("arrow-000-catch-tutorial", facing 348. 0.);
+    ("arrow-000-orthworm-pit", facing 127. 0.);
+    ( "arrow-035-south-road",
+      { camera = Covered 215.; arrow = Some 35.; player = None } );
+    ("arrow-045-pokemon-icon", facing 160. 45.);
+    ("arrow-065-los-platos", facing 337. 65.);
+    ("arrow-075-pokemon-icons", facing 140. 75.);
+    ( "arrow-090-on-gym-icon",
+      { camera = Covered 19.; arrow = Some 90.; player = None } );
+    ("arrow-110-back-to-rim", facing 117. 110.);
+    ("arrow-160-pokemon-icons", facing 78. 160.);
+    ("arrow-180-on-icon", facing 17. 180.);
+    ("arrow-180-yellow-icon", facing 59. 180.);
+    ("arrow-280-catch-tutorial", facing 59. 280.);
+    ("arrow-295-lake-shore", facing 328. 295.);
+    ("arrow-330-west-province", facing 269. 330.);
+    ( "none-hidden-under-icon",
+      { camera = Reads 184.; arrow = None; player = None } );
+    ("none-map-app", { camera = No_n; arrow = None; player = None });
+    ("none-no-minimap-flowers", { camera = No_n; arrow = None; player = None });
   ]
 
+let camera_tolerance_deg = 5.
+let player_tolerance_deg = camera_tolerance_deg +. tolerance_deg
 let frames = fixture "fixtures/player-arrow.probes.jsonl"
+let measurements probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
 
-let frame_case (name, deg) =
+let camera_heading probes =
+  Option.map
+    (fun n -> Float.rem ((2. *. Float.pi) -. n) (2. *. Float.pi))
+    (Radar_north.read (measurements probes))
+
+let player_heading probes =
+  match (Radar_north.read (measurements probes), read probes) with
+  | Some north, Some arrow ->
+      Some (Player_arrow.heading_deg ~north ~arrow *. degrees)
+  | _ -> None
+
+let within ~tolerance label got =
+  match label with
+  | Some d ->
+      assert_that
+        (Option.map (gap_deg d) got)
+        (is_some_and (float_equal ~epsilon:tolerance 0.))
+  | None -> assert_that got is_none
+
+let show = function
+  | Some a -> Printf.sprintf "%5.1f" (a /. degrees)
+  | None -> " none"
+
+let show_label = function Some d -> Printf.sprintf "%5.0f" d | None -> " none"
+let camera_read = function Reads d -> Some d | Covered _ | No_n -> None
+
+let show_camera = function
+  | Reads d -> show_label (Some d)
+  | Covered d -> Printf.sprintf "%3.0f c" d
+  | No_n -> show_label None
+
+let frame_case (name, l) =
   name >:: fun _ ->
   match List.find_opt (fun (p, _) -> frame_name p = name) frames with
   | None -> assert_failure ("no frame " ^ name)
-  | Some (_, probes) -> (
-      match deg with
-      | Some d -> angle_is d (read probes)
-      | None -> assert_that (read probes) is_none)
+  | Some (_, probes) ->
+      let cam = camera_heading probes
+      and arrow = read probes
+      and player = player_heading probes in
+      Printf.printf "%-26s camera %s/%s arrow %s/%s player %s/%s\n" name
+        (show_camera l.camera) (show cam) (show_label l.arrow) (show arrow)
+        (show_label l.player) (show player);
+      within ~tolerance:camera_tolerance_deg (camera_read l.camera) cam;
+      within ~tolerance:tolerance_deg l.arrow arrow;
+      within ~tolerance:player_tolerance_deg l.player player
 
 let every_frame_expected _ =
   assert_that (List.length frames)
@@ -113,7 +171,7 @@ let few_misses _ =
 
 (* The headroom: for each shift, the arrow frames that read and the largest
    gap to their labels. *)
-let label name = List.assoc_opt name expected |> Option.join
+let label name = Option.bind (List.assoc_opt name expected) (fun l -> l.arrow)
 
 let headroom _ =
   let all =
