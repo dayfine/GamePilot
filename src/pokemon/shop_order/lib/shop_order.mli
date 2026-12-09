@@ -1,8 +1,9 @@
 (** A shop order, as every Pokémon game's shop list takes it: the plan's lines
     looked up in the shop's stock (each item's row and price) and cut, line by
-    line, to the money a trip may spend. What the stock is and how a game reads
-    it stay with the game (FRLG's [Mart_plan], SV's [Mart_stock]). Ported from
-    FRLG's Mart plan, which ports the fork's AutoStory Mart
+    line, to the money a trip may spend. Each game keeps its own stock (which
+    items its shops sell, at what price, from which badge count or town), how it
+    reads the shop's screens and the buttons that buy. Ported from FRLG's Mart
+    plan, which ports the fork's AutoStory Mart
     (Programs/AutoStory/PokemonFRLG_AutoStoryMart) with a budget in place of its
     affordability check. *)
 
