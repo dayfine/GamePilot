@@ -22,7 +22,7 @@ Runs on: mGBA.
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 00.02 --to 00.19 --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 00.02 --to 00.29 --mode verification
 ```
 <!-- /generated -->
 
@@ -36,12 +36,20 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 00.02 --to 00.19 --mode 
 | 00.04a | to Squirtle's ball, south of the table |
 | 00.04b | Squirtle, then the rival's battle |
 | 00.06 | Oak's Parcel to the Pokedex |
+| 00.08 | Viridian Forest to Pewter Center |
 | 00.09 | Pewter Gym: Camper Liam, then Brock |
 | 00.10 | Pewter: the Running Shoes from Oak's aide |
+| 00.11 | Pewter Center, then Route 3's trainers |
 | 00.12a | Route 3 and 4 to the Magikarp salesman |
+| 00.16 | Nugget Bridge: the nurse, five trainers and the Rocket |
+| 00.17 | Route 24 and 25 to Bill's Sea Cottage: Franklin, Kelsey, Nob and Haley |
+| 00.18 | Bill's Sea Cottage: the Cell Separator and the S.S. Ticket |
 | 00.19 | Route 25's south path back to Cerulean's Pokemon Center |
+| 00.21 | The Cerulean Rocket, Route 5, the Underground Path and Route 6 to Vermilion's Pokemon Center: Jeff |
+| 00.22 | The S.S. Anne: the rival, HM01 Cut from the Captain, back to Vermilion's Pokemon Center |
+| 00.29 | Route 10 south to Lavender Town's Pokemon Center |
 
-<!-- plans: 1bac0db2e995 -->
+<!-- plans: b18fe64e9d21 -->
 <!-- /generated -->
 
 ## When it stops
@@ -54,17 +62,25 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 00.02 --to 00.19 --mode 
 | 00.04a | at the start, PalletTown_ProfessorOaksLab |
 | 00.04b | at the start, PalletTown_ProfessorOaksLab |
 | 00.06 | at the start, ViridianCity_Mart |
+| 00.08 | at the start, ViridianForest |
 | 00.09 | at the start, PewterCity_PokemonCenter_1F |
 | 00.10 | at the start, PewterCity_Gym |
+| 00.11 | at the start, PewterCity |
 | 00.12a | at the start, Route3 |
+| 00.16 | at the start, CeruleanCity |
+| 00.17 | at the start, Route24 |
+| 00.18 | at the start, Route25_SeaCottage |
 | 00.19 | at the start, Route25 |
+| 00.21 | at the start, CeruleanCity_PokemonCenter_1F |
+| 00.22 | at the start, VermilionCity_PokemonCenter_1F |
+| 00.29 | at the start, Route10 |
 <!-- /generated -->
 
 ## Known limits
 
-- Only part of the story is ported: the checkpoints between the listed ones need fixed tile legs
-  (`legs`), a new game and the options menu, the Viridian shop, teaching moves, the Mt. Moon
-  fossil, the Vermilion Gym's trash cans and the fork's grind arguments.
+- Only part of the story is ported: the checkpoints between the listed ones need a new game and
+  the options menu, the Viridian shop, teaching moves, the Mt. Moon fossil, the Vermilion Gym's
+  trash cans, the fork's mart, grind and capture arguments, and the PC deposit of the gift.
 - A step into a trainer's line takes one tile and does not watch for the trainer: the fork steps
   up to three tiles until the trainer sees the player (`trainer_line`), or waits for a trainer who
   looks around (`trainer_wait`).
@@ -82,6 +98,10 @@ the plan names.
 GamePilot sorts a lettered checkpoint before the bare one (`cp-05a` before
 `cp-05`), the fork after it, so a fork id with lettered parts gets an `a`: the fork's 00.04 is
 00.04a here, before 00.04b.
+
+A `legs` event walks the tiles its plan gives ("north 3, east 4") rather than a planned route,
+each leg pressed over FireRed's step rules (`Frlg_overworld.Fixed_legs`, the fork's
+`fixed_route`); the fork's `taps` variant is not ported.
 
 The fork's early plans play with a shorter Start menu (`before_pokemon`, `before_pokedex`). FireRed
 here finds each Start menu row by its name, so those menus run like the full one.
