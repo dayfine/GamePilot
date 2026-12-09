@@ -1,0 +1,84 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts at Glimwood Tangle's entrance, where 04.62 saves. Through the pink mushroom hub, east under the log arch to the glowing rock and round it, north under the log to the east loop's item ball, round the log mound and up the east side past a trainer couple, then the right fork into the beam-lit corridor north to Ballonlea.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.63-glimwood-to-ballonlea",
+    "title": "Through Glimwood Tangle to Ballonlea",
+    "events": [
+      {
+        "id": "to_east_loop",
+        "kind": "walk_clearing_battles",
+        "why": "North-east into the pink mushroom hub, north to the junction under the central trunk, east to the glowing rock under the log arch and round its west and south sides to the mushroom at the big east trunk, then north under the log to the east loop.",
+        "args": {
+          "legs": [
+            [37, 1500], [0, 1300], [90, 1500], [73, 1500], [0, 700], [90, 1500],
+            [17, 1500], [59, 1500], [349, 1500], [297, 1500], [90, 1200], [121, 1000],
+            [90, 900], [180, 1000], [270, 800], [180, 1200], [90, 1300], [90, 1300],
+            [0, 2000]
+          ],
+          "end": "done",
+          "style": "free_camera",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "up_east_side",
+        "kind": "walk_clearing_battles",
+        "why": "Round the log mound on its east side and north-west up the east side, where a trainer couple sees the player and battles.",
+        "args": {
+          "legs": [
+            [0, 1500], [68, 1500], [0, 2000], [333, 2000]
+          ],
+          "end": "done",
+          "style": "free_camera",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "to_corridor",
+        "kind": "walk_clearing_battles",
+        "why": "North-west to the trunk with a mushroom on it, then its right-hand fork into the beam-lit corridor.",
+        "args": {
+          "legs": [
+            [343, 2500], [0, 2500], [35, 2000]
+          ],
+          "end": "done",
+          "style": "free_camera",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "into_ballonlea",
+        "kind": "walk",
+        "why": "North up the corridor until the fade into Ballonlea.",
+        "args": {
+          "legs": [
+            [0, 12000]
+          ],
+          "end": "fade_black",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "into_town",
+        "kind": "walk",
+        "why": "Once Ballonlea has faded in, a step north along the lane toward the Pokémon Center; the save after the checkpoint needs the menu free of the fade.",
+        "args": {
+          "legs": [
+            [0, 1200]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false,
+          "wait_before_ms": 3000
+        }
+      }
+    ]
+  }
+}
