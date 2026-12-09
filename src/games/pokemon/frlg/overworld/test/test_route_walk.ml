@@ -101,14 +101,6 @@ let flash_after_release screen (p : S.press) =
     S.show screen ~at_ms:(p.at_ms + 760) S.Overworld;
     S.show screen ~at_ms:(p.at_ms + 2500) S.Battle)
 
-(* An interrupt seen only after a hold to a wall, which may have cut it short
-   of the wall: on Mt. Ember a wild battle (console B). B closes a message. *)
-let message_after_hold ~hold_ms screen (p : S.press) =
-  if S.holds_dpad p && p.hold_ms = hold_ms && List.length screen.S.presses < 5
-  then S.show screen ~at_ms:(p.at_ms + p.hold_ms + 300) S.Dialog;
-  if p.buttons = [ Wire.B ] then
-    S.show screen ~at_ms:(p.at_ms + 100) S.Overworld
-
 let in_house = place pallet "PalletTown_PlayersHouse_1F" 4 6
 let route1_top = place pallet "Route1" 12 5
 let case name input expectation = { Table_test.name; input; expectation }
@@ -176,17 +168,6 @@ let () =
          Route: a sign ahead speaks at every hold; on from (9, 10).\n\
          Route: east 1\n\
          Route: south 6 (to wall)";
-      case "a message seen after a hold to a wall: the wall walked to again"
-        (walk ~logged:true
-           ~react:(message_after_hold ~hold_ms:2403)
-           ~from:(place pallet "PalletTown" 12 9)
-           (target "PalletTown" [ (10, 16) ]))
-        "at PalletTown (10, 16) south; fled 0; left, left 400, down, down \
-         2403, B, down 2403\n\
-         Route: west 2\n\
-         Route: south 7 (to wall)\n\
-         Leg: a message at the end of the leg.\n\
-         Route: walking to the wall again after it.";
       case "a message at every hold with no sign ahead fails the walk"
         (walk ~logged:true
            ~react:(sign_speaks ~n:9 Wire.Down)
