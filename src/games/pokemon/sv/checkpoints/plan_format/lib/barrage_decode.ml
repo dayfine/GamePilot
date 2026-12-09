@@ -15,11 +15,13 @@ let step_of_json = function
   | `List [ `String "face"; `Float d ] when Float.is_finite d ->
       Some (Step.Face d)
   | `List [ `String "lets_go" ] -> Some Step.Lets_go
+  | `List [ `String "wait"; `Int ms ] when ms > 0 -> Some (Step.Wait ms)
   | _ -> None
 
 let bad_step ~where =
   F.error
-    "%ssteps must be [\"hold\", ms], [\"face\", degrees] or [\"lets_go\"]."
+    "%ssteps must be [\"hold\", ms], [\"face\", degrees], [\"lets_go\"] or \
+     [\"wait\", ms]."
     where
 
 let all_steps ~where items =
