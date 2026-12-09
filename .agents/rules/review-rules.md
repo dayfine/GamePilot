@@ -866,7 +866,7 @@ description and guide prose (R25). Three things follow:
   changes only comment lines, `notes` or `why` needs a contract change in the same PR to justify
   it; the PR body is read against `gh api --paginate "repos/dayfine/GamePilot/pulls/<N>/files"`.
 
-## From the session of 2026-12-09 (reader test images)
+## From the session of 2026-12-09 (reader test images, PR size)
 
 ### R37 A reader is tested on enough real frames, and lands in its own PR
 
@@ -892,6 +892,25 @@ behaviour that uses it (an action, a battle or walk rule, a plan) follows in the
   `actions/` or `plans/` files (split them); count the reader's images under
   `readers/test/images/<reader>/` (fewer than about six positives or six negatives needs a reason
   in the PR body). In a tree audit, list each reader's image folder and count.
+
+### R38 A PR touching 20 or more files is rejected unless there is a strong reason
+
+A PR whose diff against its base touches 20 or more files gets NEEDS_REWORK and is split, unless
+the body gives a strong reason it can't be: a refactor whose change per file is a few lines (a
+rename, a moved function, a new argument threaded through), or a cross-wire integration that only
+works when both ends land together (a protocol message and its daemon and OCaml sides). Fixture
+images and generated fixture files count. Readers, their fixtures and their tests go in their own
+PR (R37), which is usually the first cut.
+
+- Why: "1203 -- separate reader changes -- I really can't stand these 30+ files PR anymore /
+  reject any 20+ file PR outright unless there is a strong reason (refactor (but low number of
+  lines per file), cross-wire integrations)" (user, 2026-12-09, in session, on #1203).
+- Bad: #1203, 30+ files: a new reader with its asset, generator and fixtures, the heal-by-kind
+  plan format, and its battle wiring in one PR.
+- Good: the reader in one PR, the plan format and battle change on top of it in the next.
+- Find: `gh pr diff <N> --name-only | wc -l` (or `git diff --name-only origin/main...<tip> | wc
+  -l`); at 20 or more, look for the stated reason in the body and check the per-file line counts
+  with `git diff --stat`.
 
 ## AGENTS.md hard rules no lint checks yet
 
