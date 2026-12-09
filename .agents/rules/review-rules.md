@@ -891,7 +891,9 @@ behaviour that uses it (an action, a battle or walk rule, a plan) follows in the
 - Find: on a PR, `git diff --name-only origin/main...<tip>` lists `readers/lib/` files next to
   `actions/` or `plans/` files (split them); count the reader's images under
   `readers/test/images/<reader>/` (fewer than about six positives or six negatives needs a reason
-  in the PR body). In a tree audit, list each reader's image folder and count.
+  in the PR body). In a tree audit, list each reader's image folder and count. Lint:
+  `dev/review/pr_shape.sh` (the Review tools check fails a reader beside behaviour files without
+  an `R37:` line in the body, and warns on a changed reader with under 8 images).
 
 ### R38 A PR touching 20 or more files is rejected unless there is a strong reason
 
@@ -910,7 +912,8 @@ PR (R37), which is usually the first cut.
 - Good: the reader in one PR, the plan format and battle change on top of it in the next.
 - Find: `gh pr diff <N> --name-only | wc -l` (or `git diff --name-only origin/main...<tip> | wc
   -l`); at 20 or more, look for the stated reason in the body and check the per-file line counts
-  with `git diff --stat`.
+  with `git diff --stat`. Lint: `dev/review/pr_shape.sh` (the Review tools check fails 20 or more
+  files without an `R38:` line in the body).
 
 ## AGENTS.md hard rules no lint checks yet
 
