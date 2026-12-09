@@ -37,8 +37,10 @@ let fail code fmt =
 let map_name t (place : Connected_maps.place) =
   (Connected_maps.map t.world.maps place.map).name
 
-(* A hold on a leg with wild battles watches on after its release: a battle
-   set off by its last steps is timed from the hold's start, not the leg's end. *)
+(* A hold on a leg with wild battles goes on watching after its release, so a
+   battle set off by its last steps is timed from the hold's start: the walk
+   learns how far it got. A battle whose flash comes as the hold ends is
+   otherwise taken for one at the leg's end, and the walk goes on short. *)
 let mover ~running ~wild direction hold_ms =
   Route_legs.mover ~running direction hold_ms
   @
@@ -73,9 +75,8 @@ let walker t ~beaten leg ~running ~wild : Grid_walker.Leg_walker.t =
   in
   { mover = mover ~running ~wild; interrupts; log = t.log; tracer = None }
 
-(* A warp's fade, preview and fade-in waited out ({!Warp_wait}). With no fade
-   (a hold after a battle may only turn the player) the whole leg is held once
-   more, where the fork taps into the warp a step at a time up to twice. *)
+(* A warp's fade, preview and fade-in waited out ({!Warp_wait}), the leg held
+   again ([hold_again]) when no fade comes. *)
 let wait_out_warp t ~hold_again fade
     (leg : Connected_maps.place Grid_planning.Leg.t) =
   let preview =
@@ -83,15 +84,10 @@ let wait_out_warp t ~hold_again fade
       ~to_map:(map_name t leg.finish)
   in
   let steps_out = Frlg_steps.walked_out_onto t.world leg.finish in
-  let wait fade = Warp_wait.wait_out ~log:t.log fade ~preview ~steps_out in
-  let result =
-    match wait fade with
-    | Error { code = "no_warp_fade"; _ } ->
-        t.log "Route: no fade after the hold onto the warp; held again.";
-        wait (hold_again ())
-    | r -> r
-  in
-  Result.iter_error (fun c -> raise (Walk_failed c)) result
+  Result.iter_error
+    (fun c -> raise (Walk_failed c))
+    (Warp_wait.wait_out_or_hold_again ~log:t.log ~hold_again fade ~preview
+       ~steps_out)
 
 (* Holds a leg; raises [Leg_blocked] when something on the way, like a sign,
    interrupted hold after hold. *)
@@ -113,8 +109,9 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
   let fade = hold_spec spec in
   if leg.warps then
     wait_out_warp t ~hold_again:(fun () -> hold_spec spec) fade leg;
-  (* A trainer's text after a leg ending in their sight is Trainer_crossing's
-     to wait for: the message interrupt would press B through it. *)
+  (* A trainer's text after a leg that ends in their sight is theirs to
+     speak: Trainer_crossing's watch waits for it, where the message interrupt
+     would press B through it. *)
   (if not seen then
      let watch_ms =
        if wild then after_wild_leg_watch_ms else after_leg_watch_ms

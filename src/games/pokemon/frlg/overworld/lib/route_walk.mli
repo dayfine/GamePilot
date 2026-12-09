@@ -43,7 +43,7 @@ val walk :
   Connected_maps.place Grid_planning.Leg.t list ->
   (at, Pokemon_engine.Failure.cause) result
 (** Walks the legs from [at], with {!Walk_interrupts.probes} subscribed. Fails
-    with [route_unsupported] (an action leg), [leg_blocked], [interrupted],
-    [no_warp_fade], [fade_stuck], [trainer_battle], [message_stuck],
-    [still_surfing], [trainer_unplaced], or as [flee] or [fight_trainer] fails.
+    as [route_unsupported], [leg_blocked], [interrupted], [no_warp_fade],
+    [fade_stuck], [trainer_battle], [message_stuck], [still_surfing],
+    [trainer_unplaced], [walk_blocked], or as [flee] or [fight_trainer] fails.
 *)

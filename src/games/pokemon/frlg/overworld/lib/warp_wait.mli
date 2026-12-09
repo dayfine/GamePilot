@@ -26,3 +26,14 @@ val wait_out :
   (unit, Pokemon_engine.Failure.cause) result
 (** Waits the warp out, its fade watched along the hold by the watch. Fails as
     [no_warp_fade] or [fade_stuck]. *)
+
+val wait_out_or_hold_again :
+  log:(string -> unit) ->
+  hold_again:(unit -> Grid_walker.Watch_along.t) ->
+  Grid_walker.Watch_along.t ->
+  preview:bool ->
+  steps_out:bool ->
+  (unit, Pokemon_engine.Failure.cause) result
+(** {!wait_out}; with no fade (a hold after a battle may only turn the player)
+    the leg held again ([hold_again]) and the warp waited out once more. The
+    fork instead taps into the warp a step at a time, up to twice. *)
