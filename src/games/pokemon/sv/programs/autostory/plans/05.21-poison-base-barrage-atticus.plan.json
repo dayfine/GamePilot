@@ -1,0 +1,257 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "the fork's checkpoint 59 (AutoStory Segment 25, PokemonSV_AutoStory_Segment_25.cpp): the gate, the Star Barrage's Let's Go script and Atticus",
+    "notes": "Starts where 05.20 ends: in front of the Team Star (Poison) base's gate after the grunt's battle, the camera on the bell. Puts Skeledirge (moves Fire, Normal, Normal, Dark) in the lead through the main menu's Move (GamePilot's own: the fork never reorders the party; the battle opens with the lead), then pushes camera-forward into the bell pressing A until its talk, says yes to the barrage, clears Clive's Let's Go tip, plays the fork's Let's Go script word for word (its 8 s waits after some Let's Gos only, its 30 s wait for the trainers to cool down, the Let's Go before a walk), beats Atticus (Skeledirge's Torch Song first, a Full Heal on poison, up to 3 Super Potions) and clears the talk after (Penny's, then Koraidon's scene). Ends on foot on the forest path just north-west of the gate, at night, its pose read from the minimap. Where it differs: the fork aims its walk to the bell with a map marker (up-left of the player); here the camera the battle leaves faces the bell. The fork's last 20 s wait is the barrage's end wait. Ours, not the fork's: after the fork's script, up to three sweeps of Let's Gos at eight headings 45 degrees apart (6 s each), the later two after a 2.4 s walk south-south-west, as two of three runs (2026-12-09) ended at 29/30 with over 5 minutes left and the sweep won from there; it is skipped once the barrage is won."
+  },
+  "checkpoint": {
+    "id": "05.21-poison-base-barrage-atticus",
+    "title": "Poison base: Star Barrage and Atticus",
+    "events": [
+      {
+        "id": "lead_skeledirge",
+        "kind": "lead_with",
+        "why": "Skeledirge (Lv39, Torch Song) leads Atticus's battle; checked on the lead's moves page",
+        "args": {
+          "moves": ["fire", "normal", "normal", "dark"]
+        }
+      },
+      {
+        "id": "talk_at_bell",
+        "kind": "walk",
+        "why": "camera-forward into the gate's bell pressing A until its talk, as the fork's walk_forward_until_dialog with A spam",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "start_barrage",
+        "kind": "mash_button",
+        "why": "A through the bell's question (take on Team Star with the first three Pokemon) and its yes, on through the star transition into the gate's cutscene: the overworld shows for a moment between the question and the transition, so a mash to the overworld stops there",
+        "args": {
+          "button": "A",
+          "duration_ms": 12000,
+          "wait_ms": 0
+        }
+      },
+      {
+        "id": "barrage_tutorial",
+        "kind": "mash_until_overworld",
+        "why": "A through the cutscene's talk to the barrage's overworld, as the fork's clear_dialog to the overworld",
+        "args": {}
+      },
+      {
+        "id": "barrage",
+        "kind": "star_barrage",
+        "why": "the fork's Let's Go script under its no-minimap watcher (30 Pokemon to beat); every wait written out, as the fork waits after only some Let's Gos; then GamePilot's own sweep (Let's Go at eight headings 45 degrees apart, 6 s each) for a Pokemon the script missed, up to three rounds, each later one after 2.4 s walked south-south-west (heading 200) toward the tent where testing-8's leftover trainers stood: 2 of 3 runs ended at 29/30 with over 5 minutes left and one sweep won one from there; testing-8 ended at 27/30 after one round with 4:35 left. Steps stop once the minimap is gone.",
+        "args": {
+          "steps": [
+            ["face", 209.9],
+            ["hold", 800],
+            ["lets_go"],
+            ["wait", 8000],
+            ["hold", 1600],
+            ["lets_go"],
+            ["face", 172.9],
+            ["hold", 2400],
+            ["lets_go"],
+            ["wait", 8000],
+            ["face", 221.9],
+            ["hold", 3200],
+            ["lets_go"],
+            ["wait", 8000],
+            ["hold", 2400],
+            ["face", 197.9],
+            ["hold", 1600],
+            ["lets_go"],
+            ["wait", 8000],
+            ["face", 227.9],
+            ["hold", 4000],
+            ["lets_go"],
+            ["wait", 8000],
+            ["face", 213.0],
+            ["hold", 2400],
+            ["lets_go"],
+            ["wait", 8000],
+            ["face", 186.0],
+            ["hold", 3200],
+            ["face", 158.0],
+            ["hold", 1600],
+            ["lets_go"],
+            ["wait", 8000],
+            ["face", 127.8],
+            ["hold", 5600],
+            ["lets_go"],
+            ["wait", 8000],
+            ["face", 97.9],
+            ["hold", 4000],
+            ["lets_go"],
+            ["wait", 8000],
+            ["wait", 30000],
+            ["face", 284.9],
+            ["hold", 6400],
+            ["lets_go"],
+            ["wait", 8000],
+            ["face", 327.2],
+            ["lets_go"],
+            ["hold", 5600],
+            ["lets_go"],
+            ["wait", 8000],
+            ["face", 14.2],
+            ["hold", 1600],
+            ["lets_go"],
+            ["wait", 8000],
+            ["face", 28.9],
+            ["hold", 3200],
+            ["lets_go"],
+            ["wait", 8000],
+            ["hold", 4800],
+            ["lets_go"],
+            ["wait", 8000],
+            ["face", 28.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 73.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 118.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 163.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 208.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 253.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 298.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 343.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 200.0],
+            ["hold", 2400],
+            ["face", 28.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 73.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 118.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 163.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 208.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 253.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 298.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 343.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 200.0],
+            ["hold", 2400],
+            ["face", 28.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 73.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 118.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 163.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 208.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 253.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 298.9],
+            ["lets_go"],
+            ["wait", 6000],
+            ["face", 343.9],
+            ["lets_go"],
+            ["wait", 6000]
+          ],
+          "lets_go_wait_ms": 0,
+          "end_wait_ms": 20000
+        }
+      },
+      {
+        "id": "boss_title_card",
+        "kind": "mash_button",
+        "why": "B through the grunt's line on a black screen and Atticus's title card: the card's name over dark rows reads as the battle's party list, which stops the battle step",
+        "args": {
+          "button": "B",
+          "duration_ms": 30000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "boss_battle",
+        "time_limit_s": 900,
+        "kind": "trainer_battle",
+        "why": "Team Star (Poison)'s boss, Atticus, as the fork's clear_dialog to the battle and run_trainer_battle_press_A. Moves: slot 0 (Skeledirge's Torch Song), then slot 3 (its Snarl; Fletchinder's Flame Charge, Kirlia's Confusion), then slot 2 (Tackle); Leer (slot 1) never. A poison cure (up to 5; Scarlet's Full Heal, found in the Bag by its icon) on the lead when its card shows poison and its HP bar is under 60%, first; then up to 10 HP items (the best the Bag holds, a Super Potion before a Potion; a local side plan (99.94, not in the repo) buys 10 Super Potions and 5 Antidotes at the Area Three Pokecenter) when the bar is under 35%. With no cure in the Bag (Violet's holds none) the poison rule is skipped. Both read the bar's length and wait while HP is higher, so the lead keeps attacking (the colour read spent a potion at 97/132, 2026-12-09). a full-HP Skeledirge beat Atticus's Pokemon but fell, badly poisoned, to the Starmobile, 3 Super Potions spent (2 of 4 runs lost, 2026-12-09).",
+        "args": {
+          "confirm_intro": true,
+          "moves": [0, 3, 2],
+          "heal": [
+            {
+              "use": "poison_cure",
+              "when": "poisoned",
+              "max_uses": 5,
+              "hp_below": 60
+            },
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "after_boss",
+        "kind": "mash_until_overworld",
+        "why": "the talk after the boss, as the fork's mash of A to the overworld (360 tries)",
+        "args": {}
+      },
+      {
+        "id": "pin_end",
+        "kind": "walk",
+        "why": "pin the end: after Atticus, Penny's talk and Koraidon's scene leave the player on foot on the forest path just north-west of the gate, read at (604, 256) on a test pass",
+        "args": {
+          "map": "east_province_three_west",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "after_atticus",
+              "to": [604, 256],
+              "radius": 8
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
