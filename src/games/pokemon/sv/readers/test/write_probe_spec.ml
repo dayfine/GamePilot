@@ -37,7 +37,9 @@
    with the HP bar's tip ({!Sv_readers.Battle_hp}); given [battle-bag], the
    battle's Bag ({!Sv_readers.Battle_bag}); given
    [orthworm], Orthworm's body above the player
-   ({!Sv_readers.Orthworm_in_sight}); given [wild-ball], the X under a wild
+   ({!Sv_readers.Orthworm_in_sight}); given [main-menu], the main menu's
+   cursor on either side ({!Sv_readers.Main_menu}, {!Sv_readers.Menu_highlight},
+   {!Sv_readers.Menu_rows}); given [wild-ball], the X under a wild
    battle's ball button ({!Sv_readers.Wild_ball_button}). Each
    template is named by
    its file, which the script copies beside the spec. *)
@@ -105,6 +107,18 @@ let dex_rewards_probes ~gray =
   in
   List.filter (fun (p : Wire.probe_spec) -> p.kind = gray_kind = gray) screens
 
+(* The main menu's readers, the party cards' strips once. *)
+let main_menu_probes () =
+  let open Sv_readers in
+  let party = Main_menu.party_probes ~picture:native in
+  let others probes =
+    List.filter (fun (p : Wire.probe_spec) -> not (List.mem p party)) probes
+  in
+  Main_menu.probes ~picture:native
+  @ party
+  @ others (Menu_highlight.probes ~picture:native)
+  @ others (Menu_rows.probes ~picture:native)
+
 let () =
   match Sys.argv with
   | [| _; "radar" |] ->
@@ -170,6 +184,7 @@ let () =
       print (Sv_readers.Battle_bag.probes ~picture:native)
   | [| _; "orthworm" |] ->
       print (Sv_readers.Orthworm_in_sight.probes ~picture:native)
+  | [| _; "main-menu" |] -> print (main_menu_probes ())
   | [| _; "wild-ball" |] ->
       print
         (Sv_readers.Wild_ball_button.probes ~picture:native
@@ -183,4 +198,5 @@ let () =
          map-tutorial [LANGUAGE] | starter | radar | player-arrow | map-region \
          | map-place-menu | pokecenter-icons | fast-travel-icons | ride | \
          battle-menu | dex-rewards | dex-counts | remember-moves | evolution | \
-         white-triangle | battle-status | battle-bag | orthworm | wild-ball"
+         white-triangle | battle-status | battle-bag | orthworm | main-menu | \
+         wild-ball"
