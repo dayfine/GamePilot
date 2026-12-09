@@ -6,6 +6,7 @@ let screen_of m : Walk_and_talk.screen =
   {
     menu_open = Main_menu.cursor m <> None || Menu_highlight.shown m;
     dialog = Dialog_box.read m;
+    grey_box = Dialog_box.grey_box m;
     overworld = Overworld.shown m;
     map = Map_screen.read m;
     map_region = Map_region.read m;
@@ -61,8 +62,7 @@ let to_leg_point ({ x; y } : Minimap_position.point) : Stick_walk.Map_leg.point
    and keeps [Minimap_position.min_score]. *)
 let lost_min_score = 0.45
 
-let global_bar prev_opt =
-  match prev_opt with
+let global_bar = function
   | Some (prev : Minimap_position.point) ->
       ( lost_min_score,
         Printf.sprintf "no match within %.0f px of (%.1f, %.1f)"

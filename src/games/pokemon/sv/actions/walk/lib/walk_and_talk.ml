@@ -3,6 +3,7 @@ module Input = Sv_actions.Story_input
 type screen = {
   menu_open : bool;
   dialog : Sv_readers.Dialog_box.t;
+  grey_box : bool;
   overworld : bool;
   map : Sv_readers.Map_screen.t;
   map_region : Sv_readers.Map_region.t option;
@@ -14,6 +15,7 @@ let nothing =
   {
     menu_open = false;
     dialog = No_dialog;
+    grey_box = false;
     overworld = false;
     map = Not_shown;
     map_region = None;
@@ -117,6 +119,7 @@ let talk_started steps =
 let battle_steps steps ~name : Walk_wild_battle.game_steps =
   {
     read_screen = (fun () -> story_screen (steps.read_screen ()));
+    read_grey_box = (fun () -> (steps.read_screen ()).grey_box);
     read_battle_slot = steps.read_battle_slot;
     read_move_slot = steps.read_move_slot;
     level_up = steps.level_up;
