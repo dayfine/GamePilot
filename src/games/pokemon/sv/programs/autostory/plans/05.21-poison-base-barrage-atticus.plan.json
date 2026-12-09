@@ -239,7 +239,7 @@
       {
         "id": "pin_end",
         "kind": "walk",
-        "why": "pin the end: after Atticus, Penny's talk and Koraidon's scene leave the player on foot on the forest path just north-west of the gate, about (604, 256)",
+        "why": "pin the end: after Atticus, Penny's talk and the legendary's scene leave the player on foot on the forest path just north-west of the gate, about (604, 256)",
         "args": {
           "map": "east_province_three_west",
           "by": "on_foot",
