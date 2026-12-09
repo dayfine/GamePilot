@@ -7,9 +7,20 @@ type templates = {
   rotate : string;  (** The map's rotate hint ({!Sv_readers.Map_screen}). *)
   pokecenter : string;
       (** The map's Pokémon Center icon ({!Sv_readers.Map_pokecenter_icons}). *)
+  fast_travel : string;
+      (** The map's fast-travel icon ({!Sv_readers.Map_fast_travel_icons}). *)
 }
 (** The template PNGs. *)
 
 val read_templates : language:string -> (templates, string) result
 (** Read them from the repo, the map's rotate hint in the game's language (its
     tag, {!Sv_readers.Map_screen.rotate_template}). *)
+
+val read_fast_travel_icons :
+  picture:Wire.box ->
+  templates ->
+  unit ->
+  Sv_readers.Map_fast_travel_icons.icon list
+(** {!Sv_readers.Map_fast_travel_icons.read_away_from_centres} on a fresh frame,
+    its probe with the Centers' (whose badges the matcher may take) only for
+    that frame. *)

@@ -291,41 +291,49 @@ let build_run_case name ?console ?runs_dir json expected =
     (build_run ?console ?runs_dir json ())
     (equal_to ~printer:quoted expected)
 
+(* frlg.supplies' su-02 options, at their defaults when the request leaves
+   them out. *)
+let medicine_defaults =
+  " --options full-restore=20 --options max-potion=20 --options revive=20 \
+   --options full-heal=20"
+
 let build_run_cases =
   [
     build_run_case "default mode uses --mode testing for checkpoints"
       {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","mode":"default","options":{"retro-mail":"20","super-repel":"0"}}|}
-      "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-       /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
-       --options retro-mail=20 --options super-repel=0";
+      ("gamepilot run frlg.supplies --backend switch --capture 0 --serial \
+        /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
+        --options retro-mail=20 --options super-repel=0" ^ medicine_defaults);
     build_run_case "explicit verification mode passes --mode"
       {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","mode":"verification","options":{"retro-mail":"20","super-repel":"0"}}|}
-      "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-       /dev/cu.usbserial-1 --from su-01 --to su-01 --mode verification --watch \
-       --options retro-mail=20 --options super-repel=0";
+      ("gamepilot run frlg.supplies --backend switch --capture 0 --serial \
+        /dev/cu.usbserial-1 --from su-01 --to su-01 --mode verification \
+        --watch --options retro-mail=20 --options super-repel=0"
+     ^ medicine_defaults);
     build_run_case "for preflight omits --watch"
       {|{"console":"console-a","program":"frlg.supplies","from":"su-01","preflight":true}|}
-      "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-       /dev/cu.usbserial-1 --preflight --from su-01 --options retro-mail=100 \
-       --options super-repel=5";
+      ("gamepilot run frlg.supplies --backend switch --capture 0 --serial \
+        /dev/cu.usbserial-1 --preflight --from su-01 --options retro-mail=100 \
+        --options super-repel=5" ^ medicine_defaults);
     build_run_case "includes console watch_port when configured"
       ~console:{ sample_console with watch_port = Some 47910 }
       {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","options":{"retro-mail":"20","super-repel":"0"}}|}
-      "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-       /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
-       --watch-port 47910 --options retro-mail=20 --options super-repel=0";
+      ("gamepilot run frlg.supplies --backend switch --capture 0 --serial \
+        /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
+        --watch-port 47910 --options retro-mail=20 --options super-repel=0"
+     ^ medicine_defaults);
     build_run_case "includes --runs-dir when configured"
       ~runs_dir:"/var/lib/gamepilot/runs"
       {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","options":{"retro-mail":"20","super-repel":"0"}}|}
-      "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-       /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
-       --runs-dir /var/lib/gamepilot/runs --options retro-mail=20 --options \
-       super-repel=0";
+      ("gamepilot run frlg.supplies --backend switch --capture 0 --serial \
+        /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
+        --runs-dir /var/lib/gamepilot/runs --options retro-mail=20 --options \
+        super-repel=0" ^ medicine_defaults);
     build_run_case "omits --runs-dir when empty" ~runs_dir:""
       {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","options":{"retro-mail":"20","super-repel":"0"}}|}
-      "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-       /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
-       --options retro-mail=20 --options super-repel=0";
+      ("gamepilot run frlg.supplies --backend switch --capture 0 --serial \
+        /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
+        --options retro-mail=20 --options super-repel=0" ^ medicine_defaults);
     build_run_case "rejects invalid option value"
       {|{"console":"console-a","program":"frlg.supplies","options":{"retro-mail":"9999"}}|}
       "build error: --options retro-mail=9999: retro-mail is 0 to 999";

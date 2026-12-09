@@ -13,6 +13,7 @@ type heal_action = { slot : int; item : string }
 
 type game_steps = {
   read_party_health : unit -> Party_health.member_health list;
+  count_item : string -> int option;
   use_item : item:string -> slot:int -> unit;
   log : string -> unit;
 }
@@ -94,19 +95,36 @@ let describe_member (m : Party_health.member_health) =
   in
   Printf.sprintf "slot %d: %s %s" m.slot hp st
 
+(* Counts left per item, read once each; [None] when the count did not read. *)
+let stock_left steps stock item =
+  match List.assoc_opt item !stock with
+  | Some left -> left
+  | None ->
+      let left = steps.count_item item in
+      stock := (item, left) :: !stock;
+      left
+
+let use_one steps stock { slot; item } =
+  match stock_left steps stock item with
+  | Some 0 ->
+      steps.log
+        (Printf.sprintf "Party heal: no %s left; slot %d stays unhealed." item
+           slot);
+      false
+  | left ->
+      steps.log (Printf.sprintf "Party heal: using %s on slot %d." item slot);
+      steps.use_item ~item ~slot;
+      stock := (item, Option.map pred left) :: List.remove_assoc item !stock;
+      true
+
 let run steps cfg =
   let health = steps.read_party_health () in
   let summary = String.concat ", " (List.map describe_member health) in
   steps.log ("Party health: " ^ if summary = "" then "unread" else summary);
   let actions = plan cfg health in
-  if actions = [] then steps.log "Party heal: no member needs healing."
-  else
-    List.iter
-      (fun { slot; item } ->
-        steps.log (Printf.sprintf "Party heal: using %s on slot %d." item slot);
-        steps.use_item ~item ~slot)
-      actions;
-  actions
+  if actions = [] then steps.log "Party heal: no member needs healing.";
+  let stock = ref [] in
+  List.filter (use_one steps stock) actions
 
 let await_health () =
   let has_health m = Party_health.read_all m <> [] in
@@ -125,6 +143,7 @@ let read_live_health ~log () =
 let live_game_steps ~log =
   {
     read_party_health = read_live_health ~log;
+    count_item = Bag_items.count ~log;
     use_item =
       (fun ~item ~slot -> Party_actions.use ~log ~item ~slot:(Some slot));
     log;

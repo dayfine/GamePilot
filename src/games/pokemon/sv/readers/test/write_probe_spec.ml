@@ -16,8 +16,9 @@
    the cursor ({!Sv_readers.Map_region}); given [map-place-menu], the menu A
    opens at the map's cursor ({!Sv_readers.Map_place_menu}); given
    [pokecenter-icons], the map's Pokémon Center icons
-   ({!Sv_readers.Map_pokecenter_icons}); given [ride], the
-   main menu's ride row ({!Sv_readers.Ride_indicator}) and the dialog box
+   ({!Sv_readers.Map_pokecenter_icons}); given [fast-travel-icons], the map's
+   fast-travel icons ({!Sv_readers.Map_fast_travel_icons}) with the Centers';
+   given [ride], the main menu's ride row ({!Sv_readers.Ride_indicator}) and the dialog box
    ({!Sv_readers.Dialog_box}); given [battle-menu], the action and move
    menus' rows ({!Sv_readers.Battle_menu}, {!Sv_readers.Battle_move_menu});
    given [dex-rewards], the readers of the
@@ -124,6 +125,12 @@ let () =
       print
         (Sv_readers.Map_pokecenter_icons.probes ~picture:native
            ~template:(base Sv_readers.Map_pokecenter_icons.template))
+  | [| _; "fast-travel-icons" |] ->
+      print
+        (Sv_readers.Map_fast_travel_icons.probes ~picture:native
+           ~template:(base Sv_readers.Map_fast_travel_icons.template)
+        @ Sv_readers.Map_pokecenter_icons.probes ~picture:native
+            ~template:(base Sv_readers.Map_pokecenter_icons.template))
   | [| _; "ride" |] ->
       print
         (Sv_readers.Ride_indicator.probes ~picture:native
@@ -156,6 +163,6 @@ let () =
       prerr_endline
         "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
          map-tutorial [LANGUAGE] | starter | radar | player-arrow | map-region \
-         | map-place-menu | pokecenter-icons | ride | battle-menu | \
-         dex-rewards | dex-counts | remember-moves | evolution | \
+         | map-place-menu | pokecenter-icons | fast-travel-icons | ride | \
+         battle-menu | dex-rewards | dex-counts | remember-moves | evolution | \
          white-triangle"

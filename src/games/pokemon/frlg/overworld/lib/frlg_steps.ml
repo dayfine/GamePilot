@@ -107,6 +107,9 @@ let wander_at w (map : Map_data.t) pos =
       && match o.wander with Some box -> in_box box pos | None -> false)
     map.objects
 
+let may_wander_onto w (place : Connected_maps.place) =
+  wander_at w (map_of w place) place.tile
+
 (* Whether a trainer standing still and looking one way sees [pos]: one of the
    [sight] tiles ahead of them, up to a wall. *)
 let in_line_of (map : Map_data.t) pos (o : Map_features.map_object) =

@@ -16,9 +16,9 @@
    battle-catch-testing-8: Venusaur, the False Swiper and wall, fainted with
    Latios paralysed at full HP. A catcher started on that screen, with Venusaur
    on the field (battle_rows 2,1,...), replays the console's forced switch
-   (Electrode from row 1) press for press and then pauses on "foe above HP
-   target and false swiper fainted", as the console did, rather than chip with
-   Discharge.
+   (Electrode from row 1) press for press. The log ends there; the catcher
+   then throws a ball, with nobody left to chip, so the replay ends where it
+   starts the throw, never chipping with Discharge.
 
    Re-record: python3 dev/replay_fixtures/cut_wire_slice.py
    <run>/wire.jsonl RANGE... | gzip -9n, with testing-9's 11-22 (the subscribe
@@ -186,26 +186,24 @@ let check_testing9_restart _ =
     (equal_to ~printer:Fun.id
        "bdsp.battle_catch: CAUGHT latios (turns=5 balls=4 switches=1 heals=1)")
 
-(* A catcher started on testing-8's faint, Venusaur still listed first. *)
+(* A catcher started on testing-8's faint, Venusaur still listed first: the
+   log ends at the console's pause, where the catcher now loads the ball
+   carousel's icons to throw. *)
 let check_testing8 _ =
-  let result =
-    match
-      Replay.run
-        (log_of "testing8_swiper_fainted.wire.jsonl")
-        (Bdsp_battle_catch.Battle_catch.run ~picture
-           ~medicine_icons:Fake_bag.icon_pngs
-           ~ball_icons:Fake_carousel.icon_pngs
-           ~options:(options [ ("battle_rows", "2,1,3,4,5,6") ]))
-    with
-    | r -> r
-    | exception Replay.Divergence e -> fail ("testing-8 diverged: " ^ e)
-  in
-  assert_that result
-    (equal_to
-       ~printer:(fun (caught, line) -> Printf.sprintf "(%b, %S)" caught line)
-       ( false,
-         "bdsp.battle_catch: paused on latios (foe above HP target and false \
-          swiper fainted; turns=0 balls=0)" ))
+  match
+    Replay.run
+      (log_of "testing8_swiper_fainted.wire.jsonl")
+      (Bdsp_battle_catch.Battle_catch.run ~picture
+         ~medicine_icons:Fake_bag.icon_pngs ~ball_icons:Fake_carousel.icon_pngs
+         ~options:(options [ ("battle_rows", "2,1,3,4,5,6") ]))
+  with
+  | caught, line ->
+      fail (Printf.sprintf "testing-8 ended: (%b, %S)" caught line)
+  | exception Replay.Divergence e ->
+      assert_that e
+        (equal_to ~printer:Fun.id
+           "program sent probe.upload_template (id 10) after the log's last \
+            client message")
 
 let () =
   run_test_tt_main

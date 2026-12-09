@@ -45,6 +45,9 @@
  (copy ../../programs/supplies/plans/su-01.plan.json su-01.plan.json))
 
 (rule
+ (copy ../../programs/supplies/plans/su-02.plan.json su-02.plan.json))
+
+(rule
  (copy
   ../../programs/catcher_prep/plans/01-catch-paras.plan.json
   01-catch-paras.plan.json))
@@ -91,6 +94,7 @@
   08-activate-and-verify.plan.json
   tt-01.plan.json
   su-01.plan.json
+  su-02.plan.json
   16-switch-magnemite.plan.json
   17-switch-pikachu.plan.json
   18-switch-magneton.plan.json)
@@ -153,6 +157,7 @@
  (modules test_console_start)
  (deps
   tt-01.plan.json
+  su-02.plan.json
   01-celadon-setup.plan.json
   02-trade-farfetchd.plan.json
   03-trade-mr-mime.plan.json

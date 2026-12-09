@@ -105,6 +105,12 @@
       "region": "paldea",
       "at": [870, 606],
       "note": "the road at the ridge's north end, where 05.09-ride-north-of-levincia ends: levincia_north_pokecenter's icon was 58 px south and 1 px west of the cursor on the map zoomed out one step in a 640-wide frame (console A, Scarlet, 2026-12-08), about 2.4x at default zoom; an estimate the Pokecenter snap corrects"
+    },
+    "area_three_watchtower": {
+      "region": "paldea",
+      "at": [716, 547],
+      "flypoint": "fast_travel",
+      "note": "East Province (Area Three) Watchtower's flypoint (a blue feather, no Pokecenter): 102 px west and 61 px south of the cursor on the map opened in Orthworm's arena after 05.18, at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-09)"
     }
   }
 }

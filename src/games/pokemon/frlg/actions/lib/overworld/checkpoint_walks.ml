@@ -24,15 +24,33 @@ let rec fight_chain ~log ~play n =
       fight_chain ~log ~play (n + 1)
   | res -> res
 
+(* After a trainer battle every member with a status badge gets a Full Heal:
+   a poison left on would take HP on every step and every later turn, and the
+   catching leads must start a catch healthy. HP is left to the plan's heals. *)
+let status_cure : Party_heal.config =
+  {
+    slots = None;
+    status_item = "full-heal";
+    hp_item = None;
+    hp_threshold = Party_heal.default_hp_threshold;
+  }
+
+let cure_statuses t =
+  let steps = Party_heal.live_game_steps ~log:t.config.log in
+  let cure () = ignore (Party_heal.run steps status_cure) in
+  Menu_input.run cure
+
 (* A trainer battle on the walk: the attackers chosen from the party read
-   before it ([party]), or, with none read, the lead's moves in slot order. *)
+   before it ([party]), or, with none read, the lead's moves in slot order;
+   then the statuses it left are cured. *)
 let fight_trainer t party () =
   let fight script =
     let play () =
       Trainer_battles.play ?script ~log:t.config.log ~fight:(battle t)
         ~battles:1 ()
     in
-    fight_chain ~log:t.config.log ~play 1
+    Result.bind (fight_chain ~log:t.config.log ~play 1) (fun () ->
+        cure_statuses t)
   in
   match party with
   | None -> fight None
@@ -48,6 +66,7 @@ let walker ?party ?(watch_trainers = false) ?(world_of = Fun.id) t :
     flee = t.config.flee;
     fight_trainer = fight_trainer t party;
     watch_trainers;
+    walked = t.walked;
     log = t.config.log;
   }
 

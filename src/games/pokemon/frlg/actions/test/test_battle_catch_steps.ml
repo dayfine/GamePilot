@@ -293,10 +293,7 @@ let test_use_next_and_forced_switch () =
   let battle, get_actions = make_fake_battle events in
   let policy =
     Battle_catch_steps.phase1_policy
-      {
-        Battle_catch_steps.default_phase1_slots with
-        use_sleeper_as_wall = false;
-      }
+      { Battle_catch_steps.default_phase1_slots with wall_slot = None }
   in
   let outcome, _ =
     run_with_hud frames (fun () ->

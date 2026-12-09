@@ -33,10 +33,26 @@ type point = { x : float; y : float }
 (** A point on a region's map in px at default zoom (640-wide frame); [x] grows
     east, [y] north. *)
 
+(** The icon a fly's last step puts the cursor on, as the fork's [FlyPoint]
+    (Programs/PokemonSV_WorldNavigation.cpp). *)
+type flypoint =
+  | Pokecenter  (** A Pokémon Center's icon ([FlyPoint::POKECENTER]). *)
+  | Fast_travel
+      (** A fast-travel icon, a blue disc with a white wing, for a flypoint with
+          no Center ([FlyPoint::FAST_TRAVEL]). *)
+
+val flypoint_name : flypoint -> string
+(** ["pokecenter"] or ["fast_travel"], as the table writes it. *)
+
+val flypoint_of_name : string -> flypoint option
+(** {!flypoint_name} read back. *)
+
 type place = {
   name : string;  (** The table's name for it (["naranja_uva_academy"]). *)
   region : region;  (** The map it is on. *)
   at : point option;  (** Its point, when measured. *)
+  flypoint : flypoint;
+      (** The icon its flypoint shows ([Pokecenter] unless the table says). *)
 }
 (** A fly place as the table holds it. *)
 
@@ -55,6 +71,7 @@ type t = {
   north_px : float;  (** The cursor's move north, in map px. *)
   pulses : pulse list;
       (** The move's pulses: east or west, then north or south. *)
+  snap_to : flypoint;  (** The kind of icon the cursor ends on: [to_]'s. *)
 }
 (** The map's region and the cursor's move for one fly. *)
 

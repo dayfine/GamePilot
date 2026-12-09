@@ -34,6 +34,9 @@
   test_standard_center
   test_joyful_game_corner
   test_trainer_crossing
+  test_walked_tiles
+  test_kindle_joggers
+  test_loop_trainer
   test_berry_forest
   test_route12_snorlax)
  (modules
@@ -43,6 +46,9 @@
   test_standard_center
   test_joyful_game_corner
   test_trainer_crossing
+  test_walked_tiles
+  test_kindle_joggers
+  test_loop_trainer
   test_berry_forest
   test_route12_snorlax)
  (deps
@@ -51,6 +57,8 @@
   switch.probes.jsonl
   menus.switch.probes.jsonl)
  (libraries
+  ounit2
+  matchers
   gamepilot.table_test
   gamepilot.wire
   gamepilot.effects

@@ -117,14 +117,17 @@ let path_bounds (start : Tile_pos.t) legs =
 
 (* A v2 person who paces a loop ([path], legs of [direction, tiles] from their
    tile, as PokemonSimulation's runtime maps write a movement script) may stand
-   anywhere on it: v1 has no path, so their wander box is its bounds. *)
+   anywhere on it: v1 has no path, so their wander box is its bounds, marked
+   ["wander_loop"] (they walk its edge). *)
 let path_wander ~where obj =
   match (find "path" obj, find "wander" obj) with
   | Some (`List legs), None ->
       let* start = position V1 ~where ("x", "y", "coord") obj in
       let+ legs = mapi_list (path_leg ~where) legs in
       let low, high = path_bounds start legs in
-      set "wander" (`Assoc (v1_box [] low high)) (without [ "path" ] obj)
+      without [ "path" ] obj
+      |> set "wander" (`Assoc (v1_box [] low high))
+      |> set "wander_loop" (`Bool true)
   | Some (`List _), Some _ -> error "%shas both a path and a wander box." where
   | Some _, _ -> error "%spath must be an array." where
   | None, _ -> Ok obj

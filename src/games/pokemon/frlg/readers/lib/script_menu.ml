@@ -9,7 +9,10 @@ let row_pitch = 14.
    the inside's first tile across, which stops where the row's text starts. *)
 let arrow_height = 12.
 
-(* The inside's right margin, inside its last tile: no row's text reaches it. *)
+(* The inside's right margin, inside its last tile: no row's text reaches it.
+   It ends with the last row's arrow box: a window of 4 rows is 7 tiles high
+   (GetMCWindowHeight), so its inside ends 2 pixels above the 4th row's
+   pitch. *)
 let margin_inset = 6.
 let margin_width = 4.
 
@@ -32,7 +35,7 @@ let margin_box ~left ~top ~width ~rows =
       x = tiles (left + width) -. margin_inset;
       y = tiles top +. 1.;
       w = margin_width;
-      h = (row_pitch *. float_of_int rows) +. row_offset;
+      h = (row_pitch *. float_of_int (rows - 1)) +. arrow_height;
     }
 
 let make ~prefix ~left ~top ~width ~rows =
@@ -72,3 +75,14 @@ let seagallop_islands =
   make ~prefix:"seagallop_islands"
     ~left:(island_list_right - island_list_width)
     ~top:island_list_top ~width:island_list_width ~rows:island_list_rows
+
+(* multichoice 19, 5 (VermilionCity_EventScript_ChooseSeagallopDestTriPass):
+   the same width and right edge as the islands' list, one tile higher, with
+   ONE ISLAND above them. *)
+let vermilion_list_top = 6
+let vermilion_list_rows = 4
+
+let seagallop_vermilion =
+  make ~prefix:"seagallop_vermilion"
+    ~left:(island_list_right - island_list_width)
+    ~top:vermilion_list_top ~width:island_list_width ~rows:vermilion_list_rows

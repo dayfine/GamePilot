@@ -67,35 +67,42 @@ let poll_menu ~seen_battle =
 let closing_line m =
   Dialog_box.read m = Dialog_box.Finished && not (Battle_intro.battle_screen m)
 
-(* A wild battle's "Use next Pokemon?" after a faint: a Yes/No with no battle
-   screen. *)
+(* "Use next Pokemon?" after a wild faint: a Yes/No with no battle screen. *)
 let use_next_prompt m =
   Yes_no.read m <> Yes_no.Not_shown && not (Battle_intro.battle_screen m)
 
-let confirm_closing_line () =
+let confirm holds ev =
   wait_ms settle_ms;
   match read_frame () with
-  | Some m when closing_line m -> `Event B.Battle_over
+  | Some m when holds m -> `Event ev
   | Some _ | None -> `Retry
 
+let poll_screen ~seen_battle ~end_on_dialog ~wild m =
+  if Option.is_some (Battle_menu.read m) then (
+    seen_battle := true;
+    `Event B.Action_menu)
+  else if Option.is_some (Battle_party_menu.read m) then
+    confirm_switch_in ~seen_battle
+  else if not !seen_battle then poll_menu ~seen_battle
+  else if end_on_dialog && closing_line m then
+    confirm closing_line B.Battle_over
+  else if wild && use_next_prompt m then `Event B.Use_next
+  else if Overworld.shown m then (
+    wait_ms settle_ms;
+    if overworld_shown () then `Event B.Battle_over else `Retry)
+  else poll_menu ~seen_battle
+
 (* An evolution after the battle is {!Battle_level_up_steps}' to answer: the
-   B pressed below would cancel it. *)
+   B pressed below would cancel it. A loss fails the battle once it still
+   shows a moment later ({!confirm}). *)
 let poll_event ~seen_battle ~end_on_dialog ~wild =
   match read_frame () with
   | Some m when !seen_battle && Evolution_scene.read m = Before ->
       `Event B.Evolution
-  | Some m when Option.is_some (Battle_menu.read m) ->
-      seen_battle := true;
-      `Event B.Action_menu
-  | Some m when Option.is_some (Battle_party_menu.read m) ->
-      confirm_switch_in ~seen_battle
-  | Some m when !seen_battle && end_on_dialog && closing_line m ->
-      confirm_closing_line ()
-  | Some m when !seen_battle && wild && use_next_prompt m -> `Event B.Use_next
-  | Some m when !seen_battle && Overworld.shown m ->
-      wait_ms settle_ms;
-      if overworld_shown () then `Event B.Battle_over else `Retry
-  | _ -> poll_menu ~seen_battle
+  | Some m when !seen_battle && Battle_blackout.shown m ->
+      confirm Battle_blackout.shown (B.Stalled Battle_blackout.reason)
+  | Some m -> poll_screen ~seen_battle ~end_on_dialog ~wild m
+  | None -> poll_menu ~seen_battle
 
 (* An intro line is pressed only if it still shows, with no battle screen up,
    a moment later, since the action menu fades in over it. *)

@@ -275,25 +275,21 @@ let test_mid_battle_fainted_roles _ =
   assert_that (r1 ())
     (are_actions ~msg:"fainted sleeper chipped actions"
        [ Send_in 3; Cmd (Throw_ball "Luxury Ball") ]);
-  (* Sleeper (2) faints; foe awake & unchipped with require_status -> pauses cleanly. *)
+  (* Sleeper (2) faints; foe awake at full HP: with no status user left it
+     is swiped awake, never paused for. *)
   let s2, r2 =
     fake_game_steps
       [
         Catch_runner.Forced_switch { fainted_slot = 2 };
         full_menu ~active_slot:3 ~active_hp:0.9 ~foe_hp:1.0 ~foe_status:Healthy;
+        Catch_runner.Caught;
       ]
   in
-  assert_that
-    (Catch_runner.run s2 kyogre_policy)
-    (is_outcome ~msg:"fainted sleeper unchipped"
-       (Catch_runner.Paused
-          {
-            reason = "need status before false swipe";
-            summary = { turns = 0; balls_thrown = 0; switches = 1; heals = 0 };
-          }));
+  ignore (Catch_runner.run s2 kyogre_policy);
   assert_that (r2 ())
-    (are_actions ~msg:"fainted sleeper unchipped actions" [ Send_in 3 ]);
-  (* False Swiper (5) faints; foe unchipped & paralyzed -> skips chip, throws ball. *)
+    (are_actions ~msg:"fainted sleeper, foe awake actions"
+       [ Send_in 3; Cmd (Switch_to 5) ]);
+  (* False Swiper (5) faints; foe unchipped & paralyzed -> throws balls. *)
   let s3, r3 =
     fake_game_steps
       [
@@ -305,13 +301,12 @@ let test_mid_battle_fainted_roles _ =
   in
   assert_that
     (Catch_runner.run s3 kyogre_policy)
-    (is_outcome ~msg:"fainted swiper at full HP pauses"
-       (Catch_runner.Paused
-          {
-            reason = "foe above HP target and false swiper fainted";
-            summary = { turns = 0; balls_thrown = 0; switches = 1; heals = 0 };
-          }));
-  assert_that (r3 ()) (are_actions ~msg:"fainted swiper actions" [ Send_in 3 ]);
+    (is_outcome ~msg:"fainted swiper at full HP throws"
+       (Catch_runner.Caught
+          { turns = 1; balls_thrown = 1; switches = 1; heals = 0 }));
+  assert_that (r3 ())
+    (are_actions ~msg:"fainted swiper actions"
+       [ Send_in 3; Cmd (Throw_ball "Luxury Ball") ]);
   (* Console A, 2026-11-29: False Swiper (5) faints with the foe paralysed
      and in the red, above the HP target -> throws instead of pausing. *)
   let s3r, r3r =
@@ -331,22 +326,19 @@ let test_mid_battle_fainted_roles _ =
   assert_that (r3r ())
     (are_actions ~msg:"fainted swiper, foe in the red actions"
        [ Send_in 3; Cmd (Throw_ball "Luxury Ball") ]);
-  (* The same foe in the red but without a status still pauses. *)
-  let s3h, _ =
+  (* The same foe in the red but without a status: the sleeper first. *)
+  let s3h, r3h =
     fake_game_steps
       [
         Catch_runner.Forced_switch { fainted_slot = 5 };
         full_menu ~active_slot:3 ~active_hp:0.9 ~foe_hp:0.2 ~foe_status:Healthy;
+        Catch_runner.Caught;
       ]
   in
-  assert_that
-    (Catch_runner.run s3h kyogre_policy)
-    (is_outcome ~msg:"fainted swiper, healthy foe in the red"
-       (Catch_runner.Paused
-          {
-            reason = "foe above HP target and false swiper fainted";
-            summary = { turns = 0; balls_thrown = 0; switches = 1; heals = 0 };
-          }));
+  ignore (Catch_runner.run s3h kyogre_policy);
+  assert_that (r3h ())
+    (are_actions ~msg:"fainted swiper, healthy foe in the red actions"
+       [ Send_in 3; Cmd (Switch_to 2) ]);
   (* Wall (3) faints; active False Swiper (5) low HP -> heals in place, then stays & throws. *)
   let s4, r4 =
     fake_game_steps
@@ -521,8 +513,8 @@ let test_lead_tank_chip_then_false_swipe_and_balls _ =
 let test_regression_fainted_swiper_and_status_pp _ =
   (* Regression from Console A battle-catch-testing-3 (T54-T56):
      1. When solo Venusaur (status + false swiper + wall) faints and Groudon
-        uses Rest back to 100% HP, the policy must pause instead of throwing
-        Luxury Balls at full HP.
+        uses Rest back to 100% HP, the policy throws balls: with nobody left
+        to chip, a ball is the only try left.
      2. When Sleep Powder hits 0 PP (15 uses) and foe is already at 10% HP,
         the policy stops clicking move 3 and throws balls directly. *)
   let venusaur_policy : Catch_state.policy =
@@ -553,21 +545,14 @@ let test_regression_fainted_swiper_and_status_pp _ =
       Catch_runner.Forced_switch { fainted_slot = 1 };
       full_menu ~active_slot:2 ~active_hp:1.0 ~foe_hp:1.0
         ~foe_status:Catch_state.Asleep;
+      Catch_runner.Caught;
     ]
   in
   let steps1, record1 = fake_game_steps events_rest_after_faint in
-  let out1 = Catch_runner.run steps1 venusaur_policy in
-  assert_that out1
-    (matching
-       ~msg:"expected Paused when false swiper fainted and foe at 100% HP"
-       (function
-         | Catch_runner.Paused { summary; _ } -> Some summary | _ -> None)
-       (match_summary ~turns:__
-          ~balls_thrown:
-            (equal_to ~printer:string_of_int ~msg:"no balls thrown at full HP" 0)
-          ~switches:__ ~heals:__));
+  ignore (Catch_runner.run steps1 venusaur_policy : Catch_runner.outcome);
   assert_that (record1 ())
-    (are_actions ~msg:"forced switch to slot 2 then paused" [ Send_in 2 ]);
+    (are_actions ~msg:"forced switch to slot 2, then a ball"
+       [ Send_in 2; Cmd (Throw_ball "Luxury Ball") ]);
   let pp_exhausted_state : Catch_state.t =
     {
       turn = 20;
@@ -671,7 +656,7 @@ let test_paralysis_counts_as_status _ =
    Type copied Electrode's Electric type, so Thunder Wave had no effect and
    the catcher used it for 15 turns. Two status turns in a row that leave the
    foe without a status give that move up: with a fallback status user it
-   comes next, and once both are given up the catcher pauses. *)
+   comes next, and once both are given up the catch goes on without one. *)
 let reflect_type_policy : Catch_state.policy =
   {
     dex_policy with
@@ -685,10 +670,10 @@ let reflect_type_policy : Catch_state.policy =
 let unstatused ~active_slot =
   full_menu ~active_slot ~active_hp:1.0 ~foe_hp:1.0 ~foe_status:Healthy
 
-let no_effect_reason =
-  "status move has no effect on the foe after 2 tries in a row"
+let script_end summary =
+  Catch_runner.Paused { reason = "script exhausted"; summary }
 
-let test_immune_foe_pauses _ =
+let test_immune_foe_swipes _ =
   let events =
     [
       unstatused ~active_slot:1;
@@ -699,15 +684,11 @@ let test_immune_foe_pauses _ =
   let steps, recorded = fake_game_steps events in
   assert_that
     (Catch_runner.run steps reflect_type_policy)
-    (is_outcome ~msg:"pauses once Thunder Wave is given up"
-       (Catch_runner.Paused
-          {
-            reason = no_effect_reason;
-            summary = { turns = 2; balls_thrown = 0; switches = 0; heals = 0 };
-          }));
+    (is_outcome ~msg:"Thunder Wave given up"
+       (script_end { turns = 3; balls_thrown = 0; switches = 1; heals = 0 }));
   assert_that (recorded ())
-    (are_actions ~msg:"Thunder Wave twice, then no more"
-       [ Cmd (Use_move 2); Cmd (Use_move 2) ])
+    (are_actions ~msg:"Thunder Wave twice, then the False Swiper"
+       [ Cmd (Use_move 2); Cmd (Use_move 2); Cmd (Switch_to 2) ])
 
 let test_immune_foe_second_status _ =
   let policy =
@@ -780,20 +761,17 @@ let test_immune_foe_second_status _ =
   let steps, recorded = fake_game_steps events in
   assert_that
     (Catch_runner.run steps policy)
-    (is_outcome ~msg:"pauses once both status moves are given up"
-       (Catch_runner.Paused
-          {
-            reason = no_effect_reason;
-            summary = { turns = 5; balls_thrown = 0; switches = 1; heals = 0 };
-          }));
+    (is_outcome ~msg:"both status moves given up"
+       (script_end { turns = 6; balls_thrown = 0; switches = 1; heals = 0 }));
   assert_that (recorded ())
-    (are_actions ~msg:"each status move twice"
+    (are_actions ~msg:"each status move twice, then False Swipe"
        [
          Cmd (Use_move 2);
          Cmd (Use_move 2);
          Cmd (Switch_to 2);
          Cmd (Use_move 3);
          Cmd (Use_move 3);
+         Cmd (Use_move 2);
        ])
 
 (* The user, 2026-11-30: a shiny Latios took 35 turns, 18 balls and 11
@@ -1000,7 +978,7 @@ let () =
            "regression_fainted_swiper_and_status_pp"
            >:: test_regression_fainted_swiper_and_status_pp;
            "paralysis_counts_as_status" >:: test_paralysis_counts_as_status;
-           "immune_foe_pauses" >:: test_immune_foe_pauses;
+           "immune_foe_swipes" >:: test_immune_foe_swipes;
            "immune_foe_second_status" >:: test_immune_foe_second_status;
            "heal_reserve" >:: test_heal_reserve;
            "held_heals_send_in_order" >:: test_held_heals_send_in_order;

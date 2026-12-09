@@ -23,6 +23,7 @@ type t = {
   party : Party_roster.t ref;
   reading : Party_reading.t;
   mutable party_moves : Room_policy.member list option;
+  walked : Frlg_overworld.Walked_trail.t;
 }
 
 let create config ~start =
@@ -34,6 +35,7 @@ let create config ~start =
     party = Party_reading.roster reading;
     reading;
     party_moves = None;
+    walked = Frlg_overworld.Walked_trail.create ();
   }
 
 let party t = !(t.party)

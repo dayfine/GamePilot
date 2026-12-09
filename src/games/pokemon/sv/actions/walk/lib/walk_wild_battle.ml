@@ -172,7 +172,15 @@ let rec resolve_non_overworld steps ~expect_talk ~deadline =
 
 let check_interrupt steps ~ride ~expect_talk () =
   let s = steps.read_screen () in
-  if expect_talk && s.dialog then Ok Map_walk.Talk_started
+  if expect_talk && s.dialog && s.overworld then
+    Ok
+      (Talk_confirm.held
+         {
+           read_dialog = (fun () -> (steps.read_screen ()).dialog);
+           submit = steps.submit;
+           log = steps.log;
+         })
+  else if expect_talk && s.dialog then Ok Map_walk.Talk_started
   else if s.overworld && s.dialog then
     Result.map
       (fun () -> Map_walk.Battle_over)

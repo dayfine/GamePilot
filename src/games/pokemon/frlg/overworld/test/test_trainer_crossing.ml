@@ -72,6 +72,7 @@ let walk_with ?react ~from:(map, x, y, facing) goal () =
           S.show screen ~at_ms:screen.S.clock_ms S.Overworld;
           Ok ());
       watch_trainers = true;
+      walked = Frlg_overworld.Walked_trail.create ();
       log = (fun line -> log := line :: !log);
     }
   in
@@ -108,10 +109,10 @@ let () =
     [
       case "the tiles Bond Bridge's trainers may see on the walk over it"
         (seen ~from:bridge_east forest_mat)
-        "(66, 10) by (68, 10); (49, 10) by (50, 11); (48, 10) by (50, 11); \
-         (33, 10) by (27, 10); (32, 10) by (27, 10); (31, 10) by (27, 10); \
-         (30, 10) by (27, 10); (29, 10) by (27, 10); (29, 11) by (27, 10); \
-         (28, 14) by (27, 10); (27, 14) by (27, 10); (26, 14) by (27, 10)";
+        "(66, 10) by (68, 10); (33, 10) by (27, 10); (32, 10) by (27, 10); \
+         (31, 10) by (27, 10); (30, 10) by (27, 10); (29, 10) by (27, 10); \
+         (29, 11) by (27, 10); (28, 14) by (27, 10); (27, 14) by (27, 10); \
+         (26, 14) by (27, 10)";
       case "Aroma Lady Nikki, wandering, sees 5 tiles every way"
         (fun () ->
           String.concat " "

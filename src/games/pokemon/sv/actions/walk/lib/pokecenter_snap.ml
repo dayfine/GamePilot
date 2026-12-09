@@ -1,6 +1,14 @@
+(* The icons are read; the one nearest the cursor, which stays at the frame's
+   centre while the map moves under it, is taken when within the limits'
+   reach. While it is more than on_icon_px off along an axis, the cursor moves
+   that far in Fly_route.pulses (a map px is 3 px of the 1080p frame) and the
+   icons are read again, at most [moves] moves. No icon within reach leaves the
+   cursor where it is. *)
+
 module Icons = Sv_readers.Map_pokecenter_icons
 
 type game_steps = {
+  icon_name : string;
   read_icons : unit -> Icons.icon list;
   move : Sv_rules.Fly_route.pulse list -> unit;
   log : string -> unit;
@@ -50,23 +58,25 @@ let offset_text o =
 
 let say steps text = steps.log ("SV fly: " ^ text)
 
-let none_text () =
-  Printf.sprintf "no Pokémon Center icon within %.0f px of the cursor."
+let none_text steps =
+  Printf.sprintf "no %s within %.0f px of the cursor." steps.icon_name
     limits.reach_px
 
-let still_off_text o =
-  Printf.sprintf "still off the Pokémon Center icon after %d moves: %s."
+let still_off_text steps o =
+  Printf.sprintf "still off the %s after %d moves: %s." steps.icon_name
     limits.moves (offset_text o)
 
 let rec go steps moved =
   match nearest (steps.read_icons ()) with
-  | None -> say steps (none_text ())
+  | None -> say steps (none_text steps)
   | Some o when on_icon o ->
       say steps
-        ("the cursor is on a Pokémon Center icon, " ^ offset_text o ^ ".")
-  | Some o when moved >= limits.moves -> say steps (still_off_text o)
+        (Printf.sprintf "the cursor is on a %s, %s." steps.icon_name
+           (offset_text o))
+  | Some o when moved >= limits.moves -> say steps (still_off_text steps o)
   | Some o ->
-      say steps ("moving onto the Pokémon Center icon " ^ offset_text o ^ ".");
+      say steps
+        (Printf.sprintf "moving onto the %s %s." steps.icon_name (offset_text o));
       steps.move (pulses o);
       go steps (moved + 1)
 
