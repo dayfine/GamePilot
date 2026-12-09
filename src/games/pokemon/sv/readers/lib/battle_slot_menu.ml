@@ -119,10 +119,8 @@ let is_tinted_dark_row layout = function
   | None -> false
 
 (* A row in navy's hue order (blue over green over red, as {!is_lit_navy}) is
-   the menu's own: the tinted floor's rows have green under red. Over a dark
-   forest a steady menu's yellow row has stddevs summing to 30.5 to 32.8 and
-   two rows read tinted (86, 58, 73), but its Run row reads (40, 61, 69): read,
-   where the flash over Katy's floor has no such row. *)
+   the menu's own: the tinted floor's rows have green under red. A steady menu
+   over a dark forest can look textured and tinted, but keeps a navy row. *)
 let has_navy_hue_row layout slots =
   Array.exists
     (function

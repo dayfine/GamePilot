@@ -20,9 +20,10 @@ type layout = {
       (** Slot 0 must read yellow or navy (never a dark, even row): the move
           menu's probe 0 sits on the floor above the action menu. *)
   dark_even_rows : bool;
-      (** Also take any dark, even row as unselected, whatever its hue (rows
-          over orange sand turn grey); not while the menu fades over a tinted
-          floor, unless a row reads navy in hue. *)
+      (** Also take any dark, even row (low channels, close together, little
+          texture) as unselected, whatever its hue (rows over orange sand turn
+          grey); not while the menu fades over a tinted floor, unless a row
+          reads navy in hue. *)
 }
 (** Geometry and acceptance rules for one stacked yellow-on-navy menu. *)
 
