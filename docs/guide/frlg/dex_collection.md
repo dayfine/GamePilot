@@ -312,7 +312,8 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 `needs.json`, next to the plans, says how many shinies of each species the program wants, for
 all of dex #1-#150: one per species, plus one more of a line's first stage for each later stage
 FireRed has no source of in Kanto (that one is evolved from a copy: two Caterpie, one kept and one
-for Butterfree), with the reason and the checkpoint that catches it.
+for Butterfree), with the reason and the checkpoint that catches it. A line's `evolve` says how
+each of those stages is reached: Rare Candies to a level, or a stone.
 
 An evolution wild only out of reach counts the same: Dragonair only from the Safari Zone's Super
 Rod, Persian only on the Sevii Islands, Seadra only by Super Rod off Cinnabar or the Sevii Islands.
