@@ -41,3 +41,10 @@ val in_sight :
   (Connected_maps.place * Trainer_sight.trainer list) list
 (** The tiles, and the leg's, that a trainer not in [beaten] may see, each with
     those trainers. *)
+
+val leg_tiles :
+  Frlg_steps.world ->
+  Connected_maps.place Grid_planning.Leg.t ->
+  Connected_maps.place list
+(** The tiles a walk leg steps onto, in order; none for a turn or a special
+    step. *)

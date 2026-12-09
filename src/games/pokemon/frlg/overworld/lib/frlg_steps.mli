@@ -125,3 +125,6 @@ val hop_tiles : world -> Connected_maps.place -> Direction.t -> int
 (** Tiles one press moves the player: 2 over a ledge, else 1. *)
 
 val model : world -> Connected_maps.place Grid_planning.Step_model.t
+
+val may_wander_onto : world -> Connected_maps.place -> bool
+(** Someone shown may wander onto the tile (it is in a wander box). *)

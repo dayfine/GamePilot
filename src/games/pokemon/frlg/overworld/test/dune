@@ -34,6 +34,7 @@
   test_standard_center
   test_joyful_game_corner
   test_trainer_crossing
+  test_walked_tiles
   test_kindle_joggers
   test_berry_forest
   test_route12_snorlax)
@@ -44,6 +45,7 @@
   test_standard_center
   test_joyful_game_corner
   test_trainer_crossing
+  test_walked_tiles
   test_kindle_joggers
   test_berry_forest
   test_route12_snorlax)
