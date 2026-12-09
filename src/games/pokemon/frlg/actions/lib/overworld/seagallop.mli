@@ -1,10 +1,11 @@
-(** The Seagallop from a Sevii Islands harbor: the sailor's list of islands and
-    the crossing. The story's ["ferry"] game action. Not in the fork (its story
-    never sails); from pokefirered data/scripts/seagallop.inc and
-    src/seagallop.c. Only the list of the two other islands of One, Two and
-    Three, then EXIT (MULTICHOICE_ISLAND_23 and _13), is read: they share one
-    window ({!Frlg_readers.Script_menu.seagallop_islands}); the other lists are
-    other windows. *)
+(** The Seagallop from a Sevii Islands harbor or Vermilion Harbor: the sailor's
+    list of islands and the crossing. The story's ["ferry"] game action. Not in
+    the fork (its story never sails); from pokefirered
+    data/scripts/seagallop.inc, data/maps/VermilionCity/scripts.inc and
+    src/seagallop.c. Two lists are read
+    ({!Frlg_readers.Script_menu.seagallop_islands} at One and Two Island,
+    {!Frlg_readers.Script_menu.seagallop_vermilion} at Vermilion with the
+    Tri-Pass); the Rainbow Pass and ticket menus are not. *)
 
 type island = {
   name : string;  (** The island as a plan names it: ["TwoIsland"]. *)
@@ -13,7 +14,8 @@ type island = {
 (** One Sevii island and its harbor map. *)
 
 type trip = {
-  from : string;  (** The harbor's map: ["OneIsland_Harbor"]. *)
+  from : string;
+      (** The harbor's map: ["OneIsland_Harbor"], or ["VermilionCity"]. *)
   to_ : island;  (** The island sailed to, and its harbor map. *)
   row : int;  (** Its row on the sailor's list, from 0 at the top. *)
 }
