@@ -215,6 +215,39 @@ registration), the gym's own mission ending with a `mission_cleared` mash to the
 - Why: Ballonlea's three gym checkpoints took about an hour this way, against several hours for
   earlier gyms planned piece by piece (2026-12-08).
 
+### A fast chase replays the hand drive as fixed legs first
+
+When a move must be fast (a titan that dives as you arrive, a moving target), record the user's
+hand drive, cut it into a few compass legs between tracked points, and run them as one steered
+dash (`by: dash` with `legs`: the camera turns once, the stick steers, no stop between legs).
+Add closed-loop corrections only where that drifts.
+
+- Why: hours of closed-loop chasing of Orthworm's second phase (minimap-corrected stick, camera
+  turned onto the target) swung left and right ("too much left and right swings", user,
+  2026-12-08) and never hit; the user's drive as five fixed legs passed first time, then 3/3.
+  Noisy reads (a colour blob, a minimap position that jumps 10–15 px) make a steering loop swing.
+- Apply: padbridge `--record` while the user drives, track positions from the frames
+  (`sv-area-plane`), draw the legs over the user's path for the user, then run them. Check what
+  the engine already has (`legs`, steered dash, `sticks`) before writing a scratch script.
+
+### End a checkpoint on something you can see
+
+- Why: a contact with a titan that "felt like a hit" was not one, three times; only the scene
+  proved it. Ending 05.17 with Orthworm on the ground in front of the camera made each pass
+  checkable from one frame ("make the end of the checkpoint with orthworm in sight so it's easy
+  to verify", user, 2026-12-08).
+- Apply: when no reader checks a checkpoint's goal, add a last event that turns the camera onto
+  the proof (the titan, the door, the NPC) and read that end frame on every pass. Claim a hit,
+  a catch or an unlock only with the frame that shows it.
+
+### An SV titan's second phase is a double battle beside Arven
+
+- Why: 05.18's first run failed with every move "refused" because the plan fought Orthworm's
+  second phase as a single battle; Klawf's second phase had already shown the shape (2026-12-08).
+- Apply: a titan checkpoint copies the last titan's plans: walk in (`end: "battle"`), phase 1,
+  the chase or scene, then `titan_battle` with `double_phases: [1]` and its `unlocks`, a
+  `mash_until_overworld` through the talk, and `ensure_overworld`.
+
 ### A timed pass is not proof: check the story moved
 
 - Why: a gym-test checkpoint of timed walks "passed" while the player never left the lobby, and
