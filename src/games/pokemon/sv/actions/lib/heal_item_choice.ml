@@ -2,7 +2,7 @@ module I = Sv_readers.Battle_bag_icons
 
 let preference : Heal_policy.Heal_rule.item_kind -> I.item list = function
   | Hp_restore -> [ Super_potion; Potion ]
-  | Poison_cure -> [ Full_heal ]
+  | Poison_cure -> [ Antidote; Full_heal ]
 
 let row_for kind rows =
   List.find_map

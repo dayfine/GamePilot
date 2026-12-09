@@ -573,6 +573,37 @@ let test_kinds_on_violet_bag _ =
          contains_substring "super_potion for hp on row 1";
        ])
 
+(* A Bag with both poison cures: the Antidote, a cure for poison only, comes
+   before the Full Heal, whatever their rows. *)
+let test_poison_cure_prefers_antidote _ =
+  assert_that
+    (Heal_item_choice.row_for Poison_cure
+       [ (0, Icons.Super_potion); (1, Full_heal); (2, Antidote) ])
+    (equal_to (Some (2, Icons.Antidote)))
+
+(* Without an Antidote, the Full Heal. *)
+let test_poison_cure_full_heal_alone _ =
+  assert_that
+    (Heal_item_choice.row_for Poison_cure
+       [ (0, Icons.Super_potion); (1, Revive); (2, Full_heal) ])
+    (equal_to (Some (2, Icons.Full_heal)))
+
+(* Neither cure: no row, so the battle drops the rule. *)
+let test_poison_cure_none _ =
+  assert_that
+    (Heal_item_choice.row_for Poison_cure
+       [ (0, Icons.Potion); (1, Super_potion); (2, Revive) ])
+    (equal_to None)
+
+(* A poisoned lead and a Bag of Super Potion, Full Heal, Antidote: the
+   Antidote's row (2) for the poison, then the Super Potion's (0). *)
+let test_kinds_use_antidote_first _ =
+  run_bag_battle ~potion_row:0
+    ~held:
+      [| Some Icons.Super_potion; Some Full_heal; Some Antidote; Some Ether |]
+    ~stock:[| 3; 3; 3; 3; 0; 0 |] ~hp:yellow_hp ~poisoned:true kind_rules
+  |> assert_bag_battle ~rows:[ 2; 0 ]
+
 (* A battle with only the older heal_max_uses rule subscribes no badge probe,
    so its replays read what they read before. *)
 let test_hp_rule_reads_no_badge _ =
@@ -1030,6 +1061,13 @@ let () =
            "the Bag reopening on row 2 steps up to row 0"
            >:: test_bag_reopens_on_a_lower_row;
            "a rule by item kind drops, for now" >:: test_kind_rule_drops;
+           "a poison cure prefers the Antidote"
+           >:: test_poison_cure_prefers_antidote;
+           "a poison cure falls back to the Full Heal"
+           >:: test_poison_cure_full_heal_alone;
+           "no poison cure in the Bag gives no row" >:: test_poison_cure_none;
+           "kind rules use the Antidote before the Full Heal"
+           >:: test_kinds_use_antidote_first;
            "a failed heal rule drops only itself"
            >:: test_failed_rule_drops_only_itself;
            "the older HP rule subscribes no badge probe"
