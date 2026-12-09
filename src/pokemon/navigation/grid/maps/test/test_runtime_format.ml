@@ -111,7 +111,7 @@ let format_cases =
       (npcs
          {|{"name":"npc","coord":[1,0],"path":[["west",1],["south",1],["east",1],["north",1]]}|})
       (Same_as_v1
-         {|"objects":[{"name":"npc","kind":"npc","x":1,"y":0,"wander":{"x0":0,"y0":0,"x1":1,"y1":1},"wander_loop":true}]}|});
+         {|"objects":[{"name":"npc","kind":"npc","x":1,"y":0,"wander":{"x0":0,"y0":0,"x1":1,"y1":1},"wander_loop":true}]|});
     case "path leg without a count"
       (npcs {|{"name":"npc","coord":[1,0],"path":[["west"]]}|})
       (Rejected "path[0]");
