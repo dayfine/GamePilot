@@ -30,9 +30,8 @@ type sight =
   | Nickname_question
       (** After a ball, "Give a nickname to the caught ...?": the Yes/No arrow
           over a text box ({!Frlg_readers.Dialog.yes_no_arrow}), or the battle's
-          YES/NO box ({!Frlg_readers.Battle_yes_no.yes_no_box}, where the Switch
-          shows the question) with both HP boxes up (the caught Pokémon back on
-          screen) or both gone. *)
+          YES/NO box ({!Frlg_readers.Battle_yes_no.yes_no_box}) with both HP
+          boxes up (the caught Pokémon back on screen) or both gone. *)
   | Other_yes_no
       (** The battle's YES/NO with one HP box up: a move to learn (the player's)
           or "Use next POKéMON?" (the foe's). B would answer No (and flee), so
