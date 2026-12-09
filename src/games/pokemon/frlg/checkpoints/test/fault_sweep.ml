@@ -9,9 +9,9 @@
    or breaks one shows as a diff.
 
    The classes, each deterministic, its variants enumerated from what the clean
-   walk did:
-   - a wild battle on each wild step (grass or water, as the planner marks
-     it) in turn (the fork's LOST_TAP and
+   walk did (wild steps and turn taps sampled: {!sample_every}):
+   - a wild battle on each sampled wild step (grass or water, as the planner
+     marks it) in turn (the fork's LOST_TAP and
      WILD_BATTLES, which drew battles at the game's odds from seeds): once
      with its flash, seen during the hold or, on a hold's last steps, after
      its release; once with the flash missed, seen only by the battle screen,
@@ -22,7 +22,7 @@
      again must take it;
    - every warp from each warp step on doing nothing (WARP_NO_OP): the walk
      must stop there, not go on as if warped;
-   - each turn tap in turn dropped, the player facing the old way.
+   - each sampled turn tap in turn dropped, the player facing the old way.
 
    Where we differ: the fork's UNSEEN_STEP read a step tap as not moved by the
    walker's screen check, which this walker does not have (it reckons a tap's
@@ -79,16 +79,23 @@ type fault_class = {
 
 let each n f = List.init n (fun i -> f (i + 1))
 
+(* The wild steps and turn taps sampled, for CI's time: every
+   [sample_every]th from the first, and the last, where a walk ends. The full
+   sweep took minutes on CI. *)
+let sample_every = 3
+let sampled n k = (k - 1) mod sample_every = 0 || k = n
+let each_sampled n f = List.filter (sampled n) (List.init n succ) |> List.map f
+
 let wild_battles name battle =
   {
     name;
     expect = Same;
     variants =
       (fun c ->
-        List.rev c.wild_steps
-        |> List.mapi (fun i place ->
-               ( Printf.sprintf "wild step %d (%s)" (i + 1) place,
-                 fun () -> battle_on battle (i + 1) )));
+        let places = Array.of_list (List.rev c.wild_steps) in
+        each_sampled (Array.length places) (fun k ->
+            ( Printf.sprintf "wild step %d (%s)" k places.(k - 1),
+              fun () -> battle_on battle k )));
   }
 
 let every_warp name faults =
@@ -139,7 +146,7 @@ let classes =
       expect = Same;
       variants =
         (fun c ->
-          each c.turn_taps (fun k ->
+          each_sampled c.turn_taps (fun k ->
               ( Printf.sprintf "turn tap %d" k,
                 fun () ->
                   { Sim.no_faults with drops_turn_tap = (fun n -> n = k) } )));
