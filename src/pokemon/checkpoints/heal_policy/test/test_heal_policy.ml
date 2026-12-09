@@ -1,5 +1,5 @@
-(* Heal_policy: healing rules, which one heals at an action menu, and the row
-   its item sits on by then. *)
+(* Heal_policy: healing rules, which one heals at an action menu, and the item
+   it uses by then. *)
 
 open OUnit2
 open Matchers
@@ -8,8 +8,13 @@ open Heal_policy
 type trigger = Heal_rule.trigger = Poisoned | Hp_yellow | Hp_below
 [@@deriving show]
 
+type item_kind = Heal_rule.item_kind = Hp_restore | Poison_cure
+[@@deriving show]
+
+type item = Heal_rule.item = Row of int | Kind of item_kind [@@deriving show]
+
 type rule = Heal_rule.t = {
-  row : int;
+  item : item;
   trigger : trigger;
   max_uses : int;
   stock : int option;
@@ -18,8 +23,12 @@ type rule = Heal_rule.t = {
 [@@deriving show]
 
 let rule ?stock ?hp_below row trigger max_uses : Heal_rule.t =
-  { row; trigger; max_uses; stock; hp_below }
+  { item = Row row; trigger; max_uses; stock; hp_below }
 
+let kind_rule ?hp_below kind trigger max_uses : Heal_rule.t =
+  { item = Kind kind; trigger; max_uses; stock = None; hp_below }
+
+let item_is expected = equal_to ~printer:show_item expected
 let picked expected = equal_to ~printer:[%show: int option] expected
 let int_is expected = equal_to ~printer:string_of_int expected
 let text_is expected = equal_to ~printer:Fun.id expected
@@ -49,6 +58,20 @@ let test_names_read_back _ =
     (List.map Heal_rule.trigger_name [ Poisoned; Hp_yellow; Hp_below ])
     (equal_to ~printer:[%show: string list]
        [ "poisoned"; "hp_yellow"; "hp_below" ])
+
+let test_kind_names_read_back _ =
+  assert_that
+    (List.map Heal_rule.item_kind_of_name [ "hp"; "poison_cure"; "revive" ])
+    (equal_to ~printer:[%show: item_kind option list]
+       [ Some Hp_restore; Some Poison_cure; None ]);
+  assert_that
+    (List.map Heal_rule.item_kind_name [ Hp_restore; Poison_cure ])
+    (equal_to ~printer:[%show: string list] [ "hp"; "poison_cure" ])
+
+let test_kind_rule_logged _ =
+  assert_that
+    (Heal_rule.to_string (kind_rule ~hp_below:60 Poison_cure Poisoned 2))
+    (text_is "poison_cure when poisoned (HP under 60%) x2")
 
 let test_rule_logged _ =
   assert_that
@@ -88,7 +111,18 @@ let test_potion_used_up _ =
     (Heal_tally.pick after_potion ~poisoned:true ~hp_low:true)
     (picked (Some 1))
 
-let test_row_moves_up _ = assert_that (Heal_tally.row after_potion 1) (int_is 1)
+let test_row_moves_up _ =
+  assert_that (Heal_tally.item after_potion 1) (item_is (Row 1))
+
+(* A kind rule is the game's to find: the rows a used-up row rule leaves do not
+   move it, and it gives no row a stock. *)
+let test_kind_stays_kind _ =
+  let t =
+    Heal_tally.make
+      [ rule ~stock:1 0 Hp_yellow 1; kind_rule Poison_cure Poisoned 2 ]
+  in
+  let t = Heal_tally.used (Heal_tally.used t 1) 0 in
+  assert_that (Heal_tally.item t 1) (item_is (Kind Poison_cure))
 
 let test_dropped_only_itself _ =
   assert_that
@@ -98,7 +132,9 @@ let test_dropped_only_itself _ =
     (picked (Some 1))
 
 let test_dropped_keeps_rows _ =
-  assert_that (Heal_tally.row (Heal_tally.drop potion_then_cure 0) 1) (int_is 2)
+  assert_that
+    (Heal_tally.item (Heal_tally.drop potion_then_cure 0) 1)
+    (item_is (Row 2))
 
 let test_most_heals _ = assert_that (Heal_tally.total_uses limited) (int_is 5)
 
@@ -121,6 +157,9 @@ let () =
     >::: [
            "names read back" >:: test_names_read_back;
            "a rule, as logged" >:: test_rule_logged;
+           "item kinds read back" >:: test_kind_names_read_back;
+           "a kind rule, as logged" >:: test_kind_rule_logged;
+           "a kind rule stays a kind" >:: test_kind_stays_kind;
            "the older heal_max_uses" >:: test_older_max_uses;
            "heal_max_uses 0: no rule" >:: test_max_uses_zero;
            "HP high: nothing heals" >:: test_hp_high;

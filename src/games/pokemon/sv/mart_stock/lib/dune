@@ -1,0 +1,10 @@
+(library
+ (name sv_mart_stock)
+ (public_name gamepilot.sv_mart_stock)
+ (libraries
+  yojson
+  gamepilot.json_field
+  gamepilot.engine_plan_format
+  gamepilot.name_suggestion
+  gamepilot.repo_io
+  gamepilot.sv_rules))

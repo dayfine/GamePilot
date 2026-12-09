@@ -138,6 +138,52 @@ let slots_used ?moves ~refused () =
   assert_that res (equal_to (Ok ()));
   List.rev !used_slots
 
+(* One attack from the action menu ends the battle; [ball] puts the wild
+   ball button's X under the menu (its search scoring 0.0, as on a wild
+   battle's menu). The battle is run with the button's template. *)
+let one_attack_battle ~ball =
+  let state = ref `Battle_menu in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A -> state := `Overworld
+    | _ -> ()
+  in
+  let x_mark (m : Effects.measurements) =
+    let score = if ball then 0.0 else 0.13 in
+    {
+      m with
+      probes =
+        ( "sv.wild_ball_button",
+          Wire.Template_match { score; x = 0.49; y = 0.86 } )
+        :: m.probes;
+    }
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> x_mark (battle_menu_m 0)
+    | `Move_menu -> move_menu_m 0
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~wild_template:"wild-x" ~picture ~log:ignore ())
+  in
+  (res, !state)
+
+(* A wild battle met where the trainer's was due is fought to the overworld,
+   then fails: never taken for the trainer's. *)
+let test_wild_battle_fought_then_fails _ =
+  let res, state = one_attack_battle ~ball:true in
+  assert_that (state = `Overworld) (equal_to true);
+  assert_that res (is_error_and_holds (contains_substring "a wild one"))
+
+(* No ball button under the menu: the trainer's battle, as before. *)
+let test_no_ball_button_is_the_trainers _ =
+  let res, _ = one_attack_battle ~ball:false in
+  assert_that res (equal_to (Ok ()))
+
 (* Simulates Venonat disabling slot 0: slot 2 is next and ends the battle. *)
 let test_disabled_move_backs_out_and_rotates _ =
   assert_that (slots_used ~refused:0 ()) (equal_to [ 0; 2 ])
@@ -243,9 +289,40 @@ let test_backs_out_of_an_open_move_list _ =
 
 let magenta_badge = stats (106.0, 33.0, 126.0) 4.0
 
+module Icons = Sv_readers.Battle_bag_icons
+
+(* The recorded icons, from the repo's asset. *)
+let bag_icons =
+  match
+    Icons.of_json
+      (Yojson.Safe.from_file "../../assets/battle-bag/item-icons.json")
+  with
+  | Ok t -> t
+  | Error e -> failwith e
+
+(* Each row's icon cells: the recorded colours of the item [held] on it, the
+   list's dark blue elsewhere. *)
+let icon_cells held =
+  List.concat
+    (List.init Sv_readers.Battle_bag.rows (fun row ->
+         let cells =
+           match if row < Array.length held then held.(row) else None with
+           | Some item -> Icons.recorded bag_icons item
+           | None -> []
+         in
+         List.concat
+           (List.init 6 (fun i ->
+                List.init 4 (fun j ->
+                    let { Wire.r; g; b } =
+                      Option.value
+                        ~default:{ Wire.r = 40.; g = 62.; b = 82. }
+                        (List.assoc_opt (i, j) cells)
+                    in
+                    (Icons.cell_id ~row i j, stats (r, g, b) 2.0))))))
+
 (* The battle's Bag, as Sv_readers.Battle_bag reads it: its header, the list's
-   lit [row] and the Use box beside [box]. *)
-let bag_m ?box row : Effects.measurements =
+   lit [row] and the Use box beside [box]; with [held], the rows' icons. *)
+let bag_m ?box ?(held = [||]) row : Effects.measurements =
   let share on =
     Wire.Color_count { fraction = (if on then 1.0 else 0.0); mean = None }
   in
@@ -261,7 +338,8 @@ let bag_m ?box row : Effects.measurements =
                   (Printf.sprintf "sv.battle_bag.use%d" i, share (Some i = box));
                   ( Printf.sprintf "sv.battle_bag.cancel%d" i,
                     share (Some i = box) );
-                ]));
+                ]))
+      @ icon_cells held;
   }
 
 type bag_battle = {
@@ -275,7 +353,8 @@ type bag_battle = {
    box: A there does nothing). An item on row [potion_row] restores the HP, any
    other cures the poison. The list opens on row [opens_on]. The battle ends
    at the first attack. *)
-let run_bag_battle ?(opens_on = 0) ?(potion_row = 0) ~stock ~hp ~poisoned heal =
+let run_bag_battle ?(opens_on = 0) ?(potion_row = 0) ?(held = [||]) ~stock ~hp
+    ~poisoned heal =
   let stock = Array.copy stock in
   let state = ref `Battle_menu in
   let menu_cursor = ref 0 and bag_row = ref 0 in
@@ -318,8 +397,8 @@ let run_bag_battle ?(opens_on = 0) ?(potion_row = 0) ~stock ~hp ~poisoned heal =
             probes = ("sv.battle_status_badge", magenta_badge) :: m.probes;
           }
         else m
-    | `Bag -> bag_m (Some !bag_row)
-    | `Use_box -> bag_m ~box:!bag_row (Some !bag_row)
+    | `Bag -> bag_m ~held (Some !bag_row)
+    | `Use_box -> bag_m ~held ~box:!bag_row (Some !bag_row)
     | `Party_column -> bag_m None
     | `Move_menu -> move_menu_m 0
     | `Overworld -> overworld_m
@@ -327,7 +406,7 @@ let run_bag_battle ?(opens_on = 0) ?(potion_row = 0) ~stock ~hp ~poisoned heal =
   let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
   let res =
     run_scripted ~on_submit ~current_frame (fun () ->
-        Trainer_battle.run ~heal ~picture
+        Trainer_battle.run ~heal ~bag_icons ~picture
           ~log:(fun l -> lines := l :: !lines)
           ())
   in
@@ -357,6 +436,21 @@ let test_heal_unavailable_falls_through _ =
     (Heal_policy.Heal_rule.of_max_uses 5)
   |> assert_bag_battle ~rows:[]
 
+(* A rule by item kind is not found in SV's Bag yet: it drops without opening
+   the Bag, and the lead attacks. *)
+let test_kind_rule_drops _ =
+  run_bag_battle ~stock:[| 3; 0; 0; 0; 0; 0 |] ~hp:yellow_hp ~poisoned:false
+    [
+      {
+        item = Kind Hp_restore;
+        trigger = Hp_yellow;
+        max_uses = 2;
+        stock = None;
+        hp_below = None;
+      };
+    ]
+  |> assert_bag_battle ~rows:[]
+
 (* A poisoned lead with yellow HP, two rules: a Super Potion first (row 0, one
    in the Bag), then a Full Heal on poison (row 2 at the start). The potion
    heals at menu 1 and runs out, so the Full Heal is on row 1 at menu 2; the
@@ -365,14 +459,14 @@ let test_heal_rules_poison_after_potion _ =
   let heal : Heal_policy.Heal_rule.t list =
     [
       {
-        row = 0;
+        item = Row 0;
         trigger = Hp_yellow;
         max_uses = 1;
         stock = Some 1;
         hp_below = None;
       };
       {
-        row = 2;
+        item = Row 2;
         trigger = Poisoned;
         max_uses = 1;
         stock = None;
@@ -394,9 +488,15 @@ let test_heal_rules_poison_after_potion _ =
    used, and then the Super Potion on row 0 for the yellow HP. *)
 let atticus_rules : Heal_policy.Heal_rule.t list =
   [
-    { row = 2; trigger = Poisoned; max_uses = 2; stock = None; hp_below = None };
     {
-      row = 0;
+      item = Row 2;
+      trigger = Poisoned;
+      max_uses = 2;
+      stock = None;
+      hp_below = None;
+    };
+    {
+      item = Row 0;
       trigger = Hp_yellow;
       max_uses = 3;
       stock = Some 3;
@@ -426,6 +526,52 @@ let test_failed_rule_drops_only_itself _ =
   assert_that
     (String.concat "\n" b.lines)
     (contains_substring "row 2 when poisoned x2 (0 used) dropped")
+
+(* 05.21's rules by kind: a poison cure when poisoned, then an HP item when
+   HP turns yellow, whatever rows the Bag holds them on. *)
+let kind_rules : Heal_policy.Heal_rule.t list =
+  [
+    {
+      item = Kind Poison_cure;
+      trigger = Poisoned;
+      max_uses = 2;
+      stock = None;
+      hp_below = None;
+    };
+    {
+      item = Kind Hp_restore;
+      trigger = Hp_yellow;
+      max_uses = 3;
+      stock = None;
+      hp_below = None;
+    };
+  ]
+
+(* Scarlet's Bag: Super Potion, Revive, Full Heal, Ether. The Full Heal's row
+   (2) for the poison, then the Super Potion's (0). *)
+let test_kinds_on_scarlet_bag _ =
+  run_bag_battle ~potion_row:0
+    ~held:[| Some Icons.Super_potion; Some Revive; Some Full_heal; Some Ether |]
+    ~stock:[| 3; 3; 3; 3; 0; 0 |] ~hp:yellow_hp ~poisoned:true kind_rules
+  |> assert_bag_battle ~rows:[ 2; 0 ]
+
+(* Violet's Bag: Potion, Super Potion, Revive, Ether, no Full Heal. The poison
+   rule finds no cure and is dropped (never the Revive on row 2); the HP rule
+   takes the Super Potion on row 1 over the Potion. *)
+let test_kinds_on_violet_bag _ =
+  let b =
+    run_bag_battle ~potion_row:1
+      ~held:[| Some Icons.Potion; Some Super_potion; Some Revive; Some Ether |]
+      ~stock:[| 2; 3; 3; 3; 0; 0 |] ~hp:yellow_hp ~poisoned:true kind_rules
+  in
+  assert_bag_battle ~rows:[ 1 ] b;
+  assert_that
+    (String.concat "\n" b.lines)
+    (all_of
+       [
+         contains_substring "no poison_cure item read in the Bag";
+         contains_substring "super_potion for hp on row 1";
+       ])
 
 (* A battle with only the older heal_max_uses rule subscribes no badge probe,
    so its replays read what they read before. *)
@@ -858,6 +1004,10 @@ let () =
   run_test_tt_main
     ("Sv_actions.Trainer_battle"
     >::: [
+           "a wild battle is fought, then fails"
+           >:: test_wild_battle_fought_then_fails;
+           "no ball button: the trainer's battle"
+           >:: test_no_ball_button_is_the_trainers;
            "disabled move backing out to action menu rotates to slot 2"
            >:: test_disabled_move_backs_out_and_rotates;
            "a plan's moves are tried in its order" >:: test_plan_moves_in_order;
@@ -873,8 +1023,13 @@ let () =
            >:: test_heal_rules_poison_after_potion;
            "a Full Heal on row 2, then a potion on row 0"
            >:: test_full_heal_on_row_2;
+           "by kind on Scarlet's Bag: Full Heal, then Super Potion"
+           >:: test_kinds_on_scarlet_bag;
+           "by kind on Violet's Bag: no cure, the Super Potion"
+           >:: test_kinds_on_violet_bag;
            "the Bag reopening on row 2 steps up to row 0"
            >:: test_bag_reopens_on_a_lower_row;
+           "a rule by item kind drops, for now" >:: test_kind_rule_drops;
            "a failed heal rule drops only itself"
            >:: test_failed_rule_drops_only_itself;
            "the older HP rule subscribes no badge probe"
