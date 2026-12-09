@@ -55,6 +55,9 @@ type map_object = {
   facing : Direction.t option;
   wander : tile_box option;
       (** A person who wanders may stand anywhere in it. *)
+  wander_loop : bool;
+      (** The person walks a loop round [wander]'s edge (a walk sequence, as the
+          game's are rectangles): they stand only on the edge, never inside. *)
   trainer : trainer option;
   hide_flag : string option;
       (** The game hides the object while this is set (an event flag, or a story
