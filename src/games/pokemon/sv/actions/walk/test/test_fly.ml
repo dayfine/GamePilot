@@ -37,10 +37,14 @@ type stage = Overworld | Map | Menu | Prompt
    [speed]; the icon reads at its spot of the 1080p frame (the cursor at its
    centre) while the map shows, but for the first [missed] reads; A's menu
    offers "Fly here" when the cursor is within 6 px of it (half the icon), and
-   [menu] is not used. *)
+   [menu] is not used. With [fast_travel], the icon is a fast-travel icon,
+   which only the fast-travel read sees.
+
+   A fly to a fast-travel place puts the cursor on a fast-travel icon instead
+   (a watchtower's), as the fork's fly to a fast-travel point. *)
 let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
-    ?(sticks = ref []) ?(icon = ref None) ?(speed = 1.) ?(missed = 0) ~cycle
-    ~start ~tutorial_pages () =
+    ?(sticks = ref []) ?(icon = ref None) ?(speed = 1.) ?(missed = 0)
+    ?(fast_travel = false) ~cycle ~start ~tutorial_pages () =
   let clock = ref 0. in
   let misses = ref missed in
   let on_icon () =
@@ -126,7 +130,7 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
     | Prompt -> on_map
     | Overworld -> { on_map with overworld = true }
   in
-  let read_pokecenter_icons () : Sv_readers.Map_pokecenter_icons.icon list =
+  let read_icons () : Sv_readers.Map_pokecenter_icons.icon list =
     match !icon with
     | _ when !stage <> Map -> []
     | _ when !misses > 0 ->
@@ -135,10 +139,13 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
     | None -> []
     | Some (e, n) -> [ { x = 960. +. (3. *. e); y = 540. -. (3. *. n) } ]
   in
+  let read_pokecenter_icons () = if fast_travel then [] else read_icons () in
+  let read_fast_travel_icons () = if fast_travel then read_icons () else [] in
   let steps : OM.game_steps =
     {
       read_screen;
       read_pokecenter_icons;
+      read_fast_travel_icons;
       submit;
       now = (fun () -> !clock);
       failed = (fun code detail -> Engine_run.Failure.cause code detail);
@@ -156,6 +163,7 @@ let to_paldea : Sv_rules.Fly_route.t =
     east_px = 0.;
     north_px = -135.;
     pulses = [ south_pulse; south_pulse; south_pulse ];
+    snap_to = Pokecenter;
   }
 
 let fly ?(route = to_paldea) steps =
@@ -237,12 +245,18 @@ let test_no_fly_here_fails_on_the_second _ =
 
 (* A route of no pulses within Paldea: the cursor stays where the map opens. *)
 let in_place : Sv_rules.Fly_route.t =
-  { switch_to = None; east_px = 0.; north_px = 0.; pulses = [] }
+  {
+    switch_to = None;
+    east_px = 0.;
+    north_px = 0.;
+    pulses = [];
+    snap_to = Pokecenter;
+  }
 
-let snap_game ?speed ?missed ?(sticks = ref []) start =
+let snap_game ?speed ?missed ?fast_travel ?(sticks = ref []) start =
   let icon = ref (Some start) in
   let steps, pressed =
-    fake_game ~sticks ~icon ?speed ?missed ~cycle:[ Region.Paldea ]
+    fake_game ~sticks ~icon ?speed ?missed ?fast_travel ~cycle:[ Region.Paldea ]
       ~start:Paldea ~tutorial_pages:0 ()
   in
   (steps, pressed, icon)
@@ -268,6 +282,26 @@ let test_snap_converges_when_fast _ =
   assert_that (fly ~route:in_place steps) is_ok;
   assert_bool "on the icon" (within_icon !icon);
   assert_bool "at most 5 moves" (List.length !sticks <= 5 * 2)
+
+(* 05.19's miss: the watchtower's fast-travel icon 22 px west and 20 px south
+   of the cursor; a fly to a fast-travel place snaps onto it. *)
+let test_snap_onto_fast_travel _ =
+  let sticks = ref [] in
+  let steps, pressed, icon = snap_game ~fast_travel:true ~sticks (-22., -20.) in
+  let route = { in_place with snap_to = Fast_travel } in
+  assert_that (fly ~route steps) is_ok;
+  assert_bool "on the icon" (within_icon !icon);
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; A; A ])
+
+(* A fly to a Center does not read fast-travel icons: the one by the cursor is
+   left and the fly fails. *)
+let test_center_fly_ignores_fast_travel _ =
+  let sticks = ref [] in
+  let steps, _, _ = snap_game ~fast_travel:true ~sticks (-22., -20.) in
+  assert_that
+    (fly ~route:in_place steps)
+    (is_error_and_holds (equal_to "fly_failed"));
+  assert_that !sticks (equal_to [])
 
 let test_on_icon_no_move _ =
   let sticks = ref [] in
@@ -363,6 +397,10 @@ let () =
            "a menu with no Fly here: B, A again, then fails"
            >:: test_no_fly_here_fails_on_the_second;
            "the cursor is moved onto the nearest Center" >:: test_snap_onto_icon;
+           "a fly to a fast-travel place ends on its icon"
+           >:: test_snap_onto_fast_travel;
+           "a fly to a Center reads no fast-travel icon"
+           >:: test_center_fly_ignores_fast_travel;
            "a fast stick still ends on the Center"
            >:: test_snap_converges_when_fast;
            "a cursor on the Center is not moved" >:: test_on_icon_no_move;

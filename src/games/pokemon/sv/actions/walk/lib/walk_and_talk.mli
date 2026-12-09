@@ -58,6 +58,10 @@ type game_steps = {
   read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
       (** {!Sv_readers.Map_pokecenter_icons.read} on a fresh frame, while a fly
           puts the map's cursor on a Pokémon Center ({!Overworld_menu.fly}). *)
+  read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
+      (** The fast-travel icons away from the Centers on a fresh frame
+          ({!Sv_readers.Map_fast_travel_icons}), while a fly to a fast-travel
+          place puts the map's cursor on one. *)
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
       (** {!Sv_readers.Ride_indicator.read} on a fresh frame, while a travel
           change has the main menu open ({!Travel_change}). *)

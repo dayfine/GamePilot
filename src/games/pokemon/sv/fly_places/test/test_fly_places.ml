@@ -22,14 +22,17 @@ let refused ~from ~to_ message _ =
     (Table.route table ~from ~to_)
     (is_error_and_holds (equal_to ~printer:Fun.id message))
 
-let place name region at : Route.place = { name; region; at }
+let place name region at : Route.place =
+  { name; region; at; flypoint = Pokecenter }
+
 let pulse (x, y) hold_ms : Route.pulse = { stick = (x, y); hold_ms }
 
 (* [count] equal pulses at [stick] for [hold_ms] each. *)
 let pulses count stick hold_ms = List.init count (fun _ -> pulse stick hold_ms)
 
-let route ?switch_to east_px north_px pulses : Route.t =
-  { switch_to; east_px; north_px; pulses }
+let route ?switch_to ?(snap_to = Route.Pokecenter) east_px north_px pulses :
+    Route.t =
+  { switch_to; east_px; north_px; pulses; snap_to }
 
 let to_area_zero_academy =
   route ~switch_to:Paldea (-52.) (-321.)
@@ -149,6 +152,19 @@ let () =
                 ^ {|, "places": {"x": {"region": "galar", "at": [0, 0]}}}|})
                  "t.json: places.x.unknown region \"galar\" (expected paldea, \
                   kitakami or blueberry).";
+           "an unknown flypoint"
+           >:: parse_refused
+                 ({|{|} ^ header
+                ^ {|, "places": {"x": {"region": "paldea", "flypoint": "gym"}}}|}
+                 )
+                 "t.json: places.x.unknown flypoint \"gym\" (expected \
+                  pokecenter or fast_travel).";
+           ( "the watchtower is a fast-travel place" >:: fun _ ->
+             assert_that
+               (Result.map
+                  (fun (p : Route.place) -> p.flypoint)
+                  (Table.find table "area_three_watchtower"))
+               (is_ok_and_holds (equal_to Route.Fast_travel)) );
            "an anchor that is not a place"
            >:: parse_refused
                  ({|{|} ^ header ^ {|, "regions": {"paldea": {"anchor": "y"}}}|})

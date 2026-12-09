@@ -4,9 +4,9 @@
     cursor sits after a switch to it ({!Sv_rules.Fly_route}).
 
     A point is in px of the map at its default zoom in a 640-wide frame, from
-    the table's origin (Naranja/Uva Academy): the map's own coordinates are not
-    known. A place's [note] says where its point was measured. Version 1's
-    points were ms of one full stick tilt. *)
+    the table's origin (Naranja/Uva Academy). A place's [note] says where its
+    point was measured; its optional [flypoint] (["pokecenter"], the default, or
+    ["fast_travel"]) which icon the fly's cursor ends on. *)
 
 type t
 (** The loaded table: its places by name and each region's anchor. *)

@@ -14,6 +14,9 @@ type t =
   | Lets_go
       (** A plan's [["lets_go"]]: R, which sends the lead out to fight the
           Pokémon ahead, then the barrage's wait. *)
+  | Wait of int
+      (** A plan's [["wait", ms]]: nothing pressed for [ms], for a script that
+          waits between moves other than after each Let's Go. *)
 
 val to_string : t -> string
-(** ["hold 2000"], ["face 188.0"] or ["lets_go"]. *)
+(** ["hold 2000"], ["face 188.0"], ["lets_go"] or ["wait 8000"]. *)

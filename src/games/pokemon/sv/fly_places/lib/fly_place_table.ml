@@ -29,15 +29,29 @@ let point ~where = function
 
 let known_fields = Engine_plan_format.Plan_fields.known_fields_only
 
+let named_flypoint ~where name =
+  Option.fold
+    (Route.flypoint_of_name name)
+    ~some:Result.ok
+    ~none:
+      (F.error "%sunknown flypoint %S (expected pokecenter or fast_travel)."
+         where name)
+
+let flypoint ~where = function
+  | None -> Ok Route.Pokecenter
+  | Some name -> named_flypoint ~where name
+
 let place ~where (name, value) =
   let where = Printf.sprintf "%splaces.%s." where name in
   let* obj = F.as_object where value in
-  let* () = known_fields ~where [ "region"; "at"; "note" ] obj in
+  let* () = known_fields ~where [ "region"; "at"; "flypoint"; "note" ] obj in
   let* region_name = F.string ~where "region" obj in
   let* region = region ~where region_name in
   let* at = point ~where (F.find "at" obj) in
+  let* flypoint_name = F.string_opt ~where "flypoint" obj in
+  let* flypoint = flypoint ~where flypoint_name in
   let* _note = F.string_opt ~where "note" obj in
-  Ok { Route.name; region; at }
+  Ok { Route.name; region; at; flypoint }
 
 let anchor ~where (name, value) =
   let where = Printf.sprintf "%sregions.%s." where name in

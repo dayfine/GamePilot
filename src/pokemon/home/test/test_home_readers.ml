@@ -2,7 +2,9 @@
    captures (images/, 2026-11-24; and of 2026-11-25: the Switch's HOME after
    PLZA's gifts, boxes 158, 159, 164 and 167 for the digits; the whole frame;
    and console A's boxes 6 and 46 of 2026-12-05, one and two digits, and its
-   "?" warning over the boxes),
+   "?" warning over the boxes; and HOME boxes 296-300 connected to Scarlet,
+   2026-12-09, for the no-entry mark: on every Pokémon of box 300, on none of
+   296-299, which hold red and pink Pokémon and white ones),
    redacted to what the readers probe (images/README.md), and on each capture
    with its colors shifted as another capture card might show them
    (fixtures/home.shifted.probes.jsonl, regen_fixture.sh), named
@@ -52,6 +54,16 @@ let pane_text m pane =
          String.init B.columns (fun col ->
              if B.empty m (slot pane row col) then '.' else 'x')))
 
+let no_entry m =
+  let marks =
+    String.concat "/"
+      (List.init B.slot_rows (fun row ->
+           String.init B.columns (fun col ->
+               if No_entry_mark.marked m (slot Home_box row col) then 'x'
+               else '.')))
+  in
+  if String.contains marks 'x' then "marks " ^ marks else "no marks"
+
 let cursors =
   [ slot Home_box 0 0; slot Home_box 3 5; slot Game_box 0 0; slot Game_box 0 1 ]
 
@@ -76,6 +88,7 @@ let readers =
     ("game list", game_list);
     ("HOME tile", home_tile);
     ("boxes", boxes);
+    ("no-entry marks", no_entry);
   ]
 
 (* What each capture reads; a reader not named reads nothing. *)
@@ -92,11 +105,18 @@ let nothing reader =
   | "message box" -> "no message box"
   | "game list" -> "no game list"
   | "HOME tile" -> "no HOME tile"
+  | "no-entry marks" -> "no marks"
   | _ -> "no boxes"
 
 let box_152_after =
   "box 152; home xxxx../xxxxxx/xxxxxx/xxxxxx/xxx...; game row 1 ......; cursor \
    HOME's box row 4 column 6"
+
+let scarlet_box number home =
+  ( "boxes",
+    Printf.sprintf
+      "box %d; home %s; game row 1 ......; cursor HOME's box row 1 column 1"
+      number home )
 
 let captures =
   [
@@ -220,6 +240,35 @@ let captures =
       image = "saving-frame-187";
       what = "saving, run 7's frame 187 (640x360, scaled up)";
       reads = [ ("banner", "a two-line banner") ];
+    };
+    {
+      image = "boxes-296-scarlet";
+      what = "box 296 connected to Scarlet";
+      reads = [ scarlet_box 296 "xx..../xxx.x./.xx.xx/xxx..x/...x.." ];
+    };
+    {
+      image = "boxes-297-scarlet";
+      what = "box 297, white Seel and Dewgong in row 4";
+      reads = [ scarlet_box 297 "xxxxx./xxxxxx/xxxxxx/xxxxxx/xxxxx." ];
+    };
+    {
+      image = "boxes-298-scarlet";
+      what = "box 298, red and orange Pokémon in row 3";
+      reads = [ scarlet_box 298 "xxx..x/..x.xx/xxx.x./.x.xx./xx.x.." ];
+    };
+    {
+      image = "boxes-299-scarlet";
+      what = "box 299, red Pokémon in rows 1 and 2";
+      reads = [ scarlet_box 299 "xx.xxx/..xxxx/xxxxx./.x..../x..xxx" ];
+    };
+    {
+      image = "boxes-300-scarlet";
+      what = "box 300, every Pokémon marked";
+      reads =
+        [
+          scarlet_box 300 "xxxxxx/xxxxxx/xxxxxx/xxx.../xxxxx.";
+          ("no-entry marks", "marks xxxxxx/xxxxxx/xxxxxx/xxx.../xxxxx.");
+        ];
     };
     {
       image = "switch-home-cursor-on-pokemon-home";
