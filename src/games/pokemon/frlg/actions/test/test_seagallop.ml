@@ -65,6 +65,12 @@ let () =
       case "Two Island to One: the top row"
         (trip ~from:(Some "TwoIsland_Harbor") "OneIsland")
         "row 0; lands OneIsland_Harbor (8, 5)";
+      case "Vermilion to One Island: the top row of four"
+        (trip ~from:(Some "VermilionCity") "OneIsland")
+        "row 0; lands OneIsland_Harbor (8, 5)";
+      case "Vermilion to Three Island: the third row"
+        (trip ~from:(Some "VermilionCity") "ThreeIsland")
+        "row 2; lands ThreeIsland_Harbor (8, 5)";
       case "no list of One Island's has One Island"
         (trip ~from:(Some "OneIsland_Harbor") "OneIsland")
         "failed bad_args: ferry: OneIsland_Harbor's list has no OneIsland";
