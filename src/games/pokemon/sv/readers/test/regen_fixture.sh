@@ -131,7 +131,18 @@
 # and riding into a wall, one more of the look, one of the chase over the
 # field, and sunlit sand after it, 1080p scaled to 640 wide) probed with
 # Orthworm_in_sight's box (write_probe_spec.exe orthworm), shifted as the
-# radar's.
+# radar's. And fixtures/wild-ball.probes.jsonl and its .shifted.probes.jsonl:
+# images/wild-ball (console A's 1080p failure frames of 2026-12-01 to 12-09:
+# wild-* are wild battles' action menus, Scarlet in Traditional Chinese and
+# Violet in English, day, dusk and night, over grass, forest, rock, sand and
+# the player's own Pokémon; the others are a trainer's, Katy's, two Titans'
+# and the academy's double battle menus, move lists in a wild and a Team Star
+# battle, a move's effect in Nemona's battle, the Bag and an evolution from
+# the Pokédex rewards captures of 2026-12-05, three overworlds and a dialog;
+# PNG, each redacted to the probed box by redact_frame.py with KEEP
+# 'sv\.wild_ball_button') probed with Wild_ball_button's search
+# (write_probe_spec.exe wild-ball), the X's template beside the spec, shifted
+# as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -433,3 +444,18 @@ cp "$here"/images/orthworm/*.jpg "$ow"
   "$ow/shifted" $(ls *.jpg))
 (cd "$ow/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/orthworm.shifted.probes.jsonl"
+
+wb="$work/wild-ball"
+mkdir -p "$wb/shifted"
+for dir in "$wb" "$wb/shifted"; do
+  cp games/pokemon/sv/assets/templates/wild_ball_x.png "$dir"
+  "_build/default/$here/write_probe_spec.exe" wild-ball > "$dir/spec.json"
+done
+cp "$here"/images/wild-ball/*.png "$wb"
+(cd "$wb" && "$tool" --spec spec.json --viewport native \
+  $(ls *.png | grep -v '^wild_ball_x.png$')) \
+  > "$here/fixtures/wild-ball.probes.jsonl"
+(cd "$here/images/wild-ball" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$wb/shifted" $(ls *.png))
+(cd "$wb/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/wild-ball.shifted.probes.jsonl"
