@@ -3,6 +3,8 @@ open Checkpoint_state
 open Checkpoint_battles
 module Failure = Pokemon_engine.Failure
 
+let ( let* ) = Result.bind
+
 let route_from w (at : Pokemon_engine.Pose.observed) target =
   Result.bind (Route_target.place_of w at) (fun from ->
       Route_target.plan w ~from ~facing:at.faces target
@@ -143,3 +145,18 @@ let step t event direction =
       step_from t at direction)
   |> Result.map (arrived t)
   |> declared t event
+
+(* The plan's [legs] (Fixed_legs), walked as a route is. *)
+let fixed_route w (at : Pokemon_engine.Pose.observed) legs =
+  match Route_target.place_of w at with
+  | Error e -> Error (Failure.cause ~repeats:true "no_route" e)
+  | Ok from ->
+      Fixed_legs.plan w ~from legs
+      |> Result.map (fun walk -> (from, walk))
+      |> Result.map_error (Failure.cause ~repeats:true "bad_legs")
+
+let walk_fixed_legs t legs =
+  let* at = Option.to_result ~none:no_position t.at in
+  let* route = fixed_route t.world at legs in
+  Result.map (arrived t)
+    (walk_legs ~watch_trainers:false ~world_of:Fun.id t at route)

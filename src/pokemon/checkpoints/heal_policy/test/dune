@@ -1,0 +1,6 @@
+(test
+ (name test_heal_policy)
+ (modules test_heal_policy)
+ (libraries ounit2 matchers gamepilot.heal_policy)
+ (preprocess
+  (pps ppx_deriving.show)))

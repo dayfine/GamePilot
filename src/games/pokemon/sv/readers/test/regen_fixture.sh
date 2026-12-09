@@ -106,7 +106,23 @@
 # dot, one hidden under an icon, a field and the map app; PNG, each redacted to
 # the probed boxes by redact_frame.py with KEEP 'sv\.(player_arrow|radar_north)')
 # probed with Radar_north's and Player_arrow's boxes (write_probe_spec.exe
-# player-arrow), the N's template beside the spec, shifted as the radar's.
+# player-arrow), the N's template beside the spec, shifted as the radar's. And
+# fixtures/battle-status.probes.jsonl and its .shifted.probes.jsonl:
+# images/battle-status (console A's Scarlet in Traditional Chinese at
+# Atticus's battle, 05.21 of 2026-12-09: 640-wide run frames of the action
+# menu with Skeledirge poisoned (full, orange and low HP) and with no status
+# (Skeledirge, Fletchinder, the Starmobile's phase), and 1080p captures
+# poisoned and with no status; PNG, each redacted to the probed boxes by
+# redact_frame.py with KEEP 'sv\.battle_') probed with Battle_status's badge and Battle_hp's
+# tip (write_probe_spec.exe battle-status), shifted as the radar's. And
+# fixtures/battle-bag.probes.jsonl and its .shifted.probes.jsonl:
+# images/battle-bag (console A's Scarlet at Atticus's battle, 05.21 runs of
+# 2026-12-09: 640-wide run frames of the battle's Bag with row 0 lit, the
+# Use box on rows 0 and 2, the box fading in, Cancel chosen, and no Bag: the
+# action menu, the field, the party's submenu; PNG, each redacted to the
+# probed boxes by redact_frame.py with KEEP 'sv\.battle_bag')
+# probed with Battle_bag's boxes (write_probe_spec.exe battle-bag), shifted
+# as the radar's.
 # And fixtures/orthworm.probes.jsonl and its .shifted.probes.jsonl:
 # images/orthworm (console A's 05.17-orthworm-chase 640-wide run frames: the
 # last frame of Scarlet's four passes of 2026-12-08, Orthworm on the ground,
@@ -115,7 +131,26 @@
 # and riding into a wall, one more of the look, one of the chase over the
 # field, and sunlit sand after it, 1080p scaled to 640 wide) probed with
 # Orthworm_in_sight's box (write_probe_spec.exe orthworm), shifted as the
-# radar's.
+# radar's. And fixtures/wild-ball.probes.jsonl and its .shifted.probes.jsonl:
+# images/wild-ball (console A's 1080p failure frames of 2026-12-01 to 12-09:
+# wild-* are wild battles' action menus, Scarlet in Traditional Chinese and
+# Violet in English, day, dusk and night, over grass, forest, rock, sand and
+# the player's own Pokémon; the others are a trainer's, Katy's, two Titans'
+# and the academy's double battle menus, move lists in a wild and a Team Star
+# battle, a move's effect in Nemona's battle, the Bag and an evolution from
+# the Pokédex rewards captures of 2026-12-05, three overworlds and a dialog;
+# PNG, each redacted to the probed box by redact_frame.py with KEEP
+# 'sv\.wild_ball_button') probed with Wild_ball_button's search
+# (write_probe_spec.exe wild-ball), the X's template beside the spec, shifted
+# as the radar's.
+# And fixtures/battle-bag-icons.probes.jsonl and its .shifted.probes.jsonl:
+# images/battle-bag-icons (console A's Scarlet battle Bag in Traditional
+# Chinese, 640-wide run frames of 2026-12-09; Violet's overworld Bag in
+# English, a 640-wide frame of 2026-12-09; both games' overworld Bag, 1080p
+# captures of 2026-12-05, Medicine and Other Items; PNG, each redacted by
+# redact_frame.py with KEEP 'sv\.battle_bag') probed with Battle_bag's boxes
+# and Battle_bag_icons' cells (write_probe_spec.exe battle-bag-icons), shifted
+# as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -379,6 +414,45 @@ cp "$here"/images/player-arrow/*.png "$pa"
 (cd "$pa/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/player-arrow.shifted.probes.jsonl"
 
+bs="$work/battle-status"
+mkdir -p "$bs/shifted"
+for dir in "$bs" "$bs/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" battle-status > "$dir/spec.json"
+done
+cp "$here"/images/battle-status/*.png "$bs"
+(cd "$bs" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/battle-status.probes.jsonl"
+(cd "$here/images/battle-status" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$bs/shifted" $(ls *.png))
+(cd "$bs/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/battle-status.shifted.probes.jsonl"
+
+bb="$work/battle-bag"
+mkdir -p "$bb/shifted"
+for dir in "$bb" "$bb/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" battle-bag > "$dir/spec.json"
+done
+cp "$here"/images/battle-bag/*.png "$bb"
+(cd "$bb" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/battle-bag.probes.jsonl"
+(cd "$here/images/battle-bag" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$bb/shifted" $(ls *.png))
+(cd "$bb/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/battle-bag.shifted.probes.jsonl"
+
+bi="$work/battle-bag-icons"
+mkdir -p "$bi/shifted"
+for dir in "$bi" "$bi/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" battle-bag-icons > "$dir/spec.json"
+done
+cp "$here"/images/battle-bag-icons/*.png "$bi"
+(cd "$bi" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/battle-bag-icons.probes.jsonl"
+(cd "$here/images/battle-bag-icons" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$bi/shifted" $(ls *.png))
+(cd "$bi/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/battle-bag-icons.shifted.probes.jsonl"
+
 ow="$work/orthworm"
 mkdir -p "$ow/shifted"
 for dir in "$ow" "$ow/shifted"; do
@@ -391,3 +465,18 @@ cp "$here"/images/orthworm/*.jpg "$ow"
   "$ow/shifted" $(ls *.jpg))
 (cd "$ow/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/orthworm.shifted.probes.jsonl"
+
+wb="$work/wild-ball"
+mkdir -p "$wb/shifted"
+for dir in "$wb" "$wb/shifted"; do
+  cp games/pokemon/sv/assets/templates/wild_ball_x.png "$dir"
+  "_build/default/$here/write_probe_spec.exe" wild-ball > "$dir/spec.json"
+done
+cp "$here"/images/wild-ball/*.png "$wb"
+(cd "$wb" && "$tool" --spec spec.json --viewport native \
+  $(ls *.png | grep -v '^wild_ball_x.png$')) \
+  > "$here/fixtures/wild-ball.probes.jsonl"
+(cd "$here/images/wild-ball" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$wb/shifted" $(ls *.png))
+(cd "$wb/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/wild-ball.shifted.probes.jsonl"

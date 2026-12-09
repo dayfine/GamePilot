@@ -282,6 +282,171 @@ let () =
       expect "other unsubscribe ids -> divergence"
         (Strings.Contains.substring e "ids differs")
 
+(* New probes: ones the recording never had. Refused by default; allowed by
+   id, they read missing and their unsubscribe matches the log's. *)
+let q_probe =
+  Wire.color_stats_probe ~id:"q"
+    ~box:{ x = 0.; y = 0.; w = 1.; h = 1. }
+    ~delivery:Latest
+
+(* Subscribes [probes], waits for [p], then unsubscribes [unsubscribe_ids];
+   whether [q] read. *)
+let read_p_with ~probes ~unsubscribe_ids () =
+  ignore (Effects.load_state "state.ss" : int);
+  ignore (Effects.subscribe probes : string list);
+  let awaited =
+    Effects.await ~timeout_ms:1000 (fun m -> Effects.probe m "p" <> None)
+  in
+  ignore (Effects.unsubscribe unsubscribe_ids : string list);
+  match awaited with
+  | Effects.Holds m -> Effects.probe m "q" <> None
+  | Effects.Timeout -> false
+
+(* The divergence of [program] on [log], else a failure named [name]. *)
+let divergence ?new_probes ?new_templates ~name log program =
+  match Replay.run ?new_probes ?new_templates log program with
+  | _ -> failwith ("FAILED replay accepted " ^ name)
+  | exception Replay.Divergence e ->
+      print_endline e;
+      e
+
+let () =
+  let log = log_of_lines (hello @ subscribe_p_then_unsubscribe) in
+  let e =
+    divergence ~name:"a new probe by default" log
+      (read_p_with ~probes:[ p_probe; q_probe ] ~unsubscribe_ids:[ "p"; "q" ])
+  in
+  expect "a new probe, not allowed -> divergence naming it"
+    (Strings.Contains.substring e "probes differs"
+    && Strings.Contains.substring e "subscribe (id 3) [p, q]")
+
+let () =
+  let log = log_of_lines (hello @ subscribe_p_then_unsubscribe) in
+  expect "an allowed new probe matches the log and reads missing"
+    (not
+       (Replay.run ~new_probes:(Allowed [ "q" ]) log
+          (read_p_with ~probes:[ p_probe; q_probe ]
+             ~unsubscribe_ids:[ "p"; "q" ])))
+
+let () =
+  let log = log_of_lines (hello @ subscribe_p_then_unsubscribe) in
+  let s_probe = { q_probe with id = "s" } in
+  let e =
+    divergence ~new_probes:(Allowed [ "q" ]) ~name:"a new probe not listed" log
+      (read_p_with ~probes:[ p_probe; s_probe ] ~unsubscribe_ids:[ "p"; "s" ])
+  in
+  expect "a new probe other than the allowed -> divergence"
+    (Strings.Contains.substring e "probes differs")
+
+let () =
+  let log = log_of_lines (hello @ subscribe_p_then_unsubscribe) in
+  let e =
+    divergence ~new_probes:(Allowed [ "q" ]) ~name:"an allowed probe unused" log
+      (read_p_with ~probes:[ p_probe ] ~unsubscribe_ids:[ "p" ])
+  in
+  expect "an allowed probe never subscribed -> divergence"
+    (Strings.Contains.substring e "never subscribed the allowed new probes [q]")
+
+(* A probe that reuses a logged id with another box is not new: it must match
+   the log's, even with its id allowed. *)
+let () =
+  let log = log_of_lines (hello @ subscribe_p_then_unsubscribe) in
+  let other_p = { p_probe with box = { x = 0.5; y = 0.; w = 0.5; h = 1. } } in
+  let e =
+    divergence ~new_probes:(Allowed [ "p" ]) ~name:"a logged id reused" log
+      (read_p_with ~probes:[ p_probe; other_p ] ~unsubscribe_ids:[ "p" ])
+  in
+  expect "a new probe reusing a logged id -> divergence"
+    (Strings.Contains.substring e "probes differs")
+
+(* The log subscribes [p; r] and unsubscribes only [p], so [r] stays in its
+   frames. Unsubscribing [r] too is not a new probe's unsubscribe: a live run
+   would stop reading [r]. *)
+let subscribe_p_r_then_unsubscribe_p =
+  [
+    {|{"dir":"in","t_ms":2,"msg":{"jsonrpc":"2.0","id":3,"method":"subscribe","params":{"probes":[{"id":"p","kind":"core.color_stats@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"latest"},{"id":"r","kind":"core.color_stats@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"latest"}]}}}|};
+    {|{"dir":"out","t_ms":2,"msg":{"jsonrpc":"2.0","id":3,"result":{"subscribed":["p","r"]}}}|};
+    {|{"dir":"out","t_ms":3,"msg":{"jsonrpc":"2.0","method":"frame","params":{"seq":502,"load":2,"t_ms":3,"probes":{"p":{"kind":"core.color_stats@1","mean":[1,2,3],"stddev":[0,0,0]},"r":{"kind":"core.color_stats@1","mean":[1,2,3],"stddev":[0,0,0]}}}}}|};
+    {|{"dir":"in","t_ms":4,"msg":{"jsonrpc":"2.0","id":4,"method":"unsubscribe","params":{"ids":["p"]}}}|};
+    {|{"dir":"out","t_ms":4,"msg":{"jsonrpc":"2.0","id":4,"result":{"unsubscribed":["p"]}}}|};
+  ]
+
+let () =
+  let log = log_of_lines (hello @ subscribe_p_r_then_unsubscribe_p) in
+  let r_probe = { p_probe with id = "r" } in
+  let e =
+    divergence ~new_probes:(Allowed [ "r" ]) ~name:"an unsubscribe of a kept id"
+      log
+      (read_p_with ~probes:[ p_probe; r_probe ] ~unsubscribe_ids:[ "p"; "r" ])
+  in
+  expect "unsubscribing a probe the log kept -> divergence"
+    (Strings.Contains.substring e "ids differs")
+
+(* New template uploads: ones the recording never had. Refused by default;
+   allowed by name, the replay answers them, and the program's later request
+   ids run one ahead of the log's. *)
+let new_template : Replay.new_template = { name = "n.png"; png = "png-N" }
+
+(* Uploads [png], then subscribes [p] and waits for it; the upload's hash and
+   whether [p] read. *)
+let upload_then_read_p png () =
+  ignore (Effects.load_state "state.ss" : int);
+  let hash = Effects.upload_template png in
+  ignore (Effects.subscribe [ p_probe ] : string list);
+  let awaited =
+    Effects.await ~timeout_ms:1000 (fun m -> Effects.probe m "p" <> None)
+  in
+  ignore (Effects.unsubscribe [ "p" ] : string list);
+  (hash, awaited <> Effects.Timeout)
+
+let () =
+  let log = log_of_lines (hello @ subscribe_p_then_unsubscribe) in
+  let hash, read =
+    Replay.run ~new_templates:[ new_template ] log (upload_then_read_p "png-N")
+  in
+  expect "an allowed new upload is answered, the log's requests follow"
+    (hash = Digest.to_hex (Digest.string "png-N") && read)
+
+let () =
+  let log = log_of_lines (hello @ subscribe_p_then_unsubscribe) in
+  let e =
+    divergence ~name:"a new upload by default" log (upload_then_read_p "png-N")
+  in
+  expect "a new upload, not allowed -> divergence"
+    (Strings.Contains.substring e "method differs"
+    && Strings.Contains.substring e "probe.upload_template")
+
+let () =
+  let log = log_of_lines (hello @ subscribe_p_then_unsubscribe) in
+  let e =
+    divergence ~new_templates:[ new_template ] ~name:"another new upload" log
+      (upload_then_read_p "png-O")
+  in
+  expect "a new upload other than the allowed -> divergence"
+    (Strings.Contains.substring e "method differs")
+
+let () =
+  let log = log_of_lines (hello @ subscribe_p_then_unsubscribe) in
+  let e =
+    divergence ~new_templates:[ new_template ] ~name:"an allowed upload unused"
+      log
+      (read_p_with ~probes:[ p_probe ] ~unsubscribe_ids:[ "p" ])
+  in
+  expect "an allowed template never uploaded -> divergence"
+    (Strings.Contains.substring e
+       "never uploaded the allowed new templates [n.png]")
+
+let () =
+  let log = log_of_lines (hello @ upload_png_a) in
+  let e =
+    divergence
+      ~new_templates:[ { name = "a.png"; png = "png-A" } ]
+      ~name:"an allowed upload the log has" log
+      (fun () -> Effects.upload_template "png-A")
+  in
+  expect "allowing a template the log uploads -> divergence"
+    (Strings.Contains.substring e "a.png is uploaded in the log already")
+
 (* v1.4: a frame carries only the results that changed; the session keeps the
    others, so a reader still sees every subscribed probe. *)
 let () =

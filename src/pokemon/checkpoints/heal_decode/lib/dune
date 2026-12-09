@@ -1,0 +1,7 @@
+(library
+ (name heal_decode)
+ (public_name gamepilot.heal_decode)
+ (libraries
+  gamepilot.json_field
+  gamepilot.engine_plan_format
+  gamepilot.heal_policy))
