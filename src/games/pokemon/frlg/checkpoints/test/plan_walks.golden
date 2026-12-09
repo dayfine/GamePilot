@@ -1,0 +1,439 @@
+== ace_setup/plans/01-buy-magikarp.plan.json
+to_pc: ok, on Route4_PokemonCenter_1F (11, 2) north
+to_salesman: ok, on Route4_PokemonCenter_1F (2, 3) west
+back_to_pc: ok, on Route4_PokemonCenter_1F (11, 2) north
+== catcher_prep/plans/01-catch-paras.plan.json
+to_mt_moon_b1f_paras: ok, on MtMoon_B1F (42, 22) east
+heal_route4.walk: not walked: no start pose: catch_paras (capture) declares no single-tile end
+outside_route4: ok, on Route4 (12, 6) south
+== dex_collection/plans/01-ultra-balls.plan.json
+to_clerk: ok, on IndigoPlateau_PokemonCenter_1F (2, 7) west
+heal_indigo.walk: ok, on IndigoPlateau_PokemonCenter_1F (13, 12) north
+out_of_indigo: ok, on IndigoPlateau_Exterior (11, 7) south
+== dex_collection/plans/02-shiny-voltorb.plan.json
+to_pc: ok, on Route10_PokemonCenter_1F (11, 2) north
+to_grass: ok, on Route10 (12, 8) east
+back_to_pc: not walked: no start pose: shiny_voltorb (wild_rng) declares no single-tile end
+heal_route10.walk: ok, on Route10_PokemonCenter_1F (7, 4) north
+out_of_center: ok, on Route10 (13, 21) south
+== dex_collection/plans/03-shiny-drowzee.plan.json
+to_grass: ok, on Route11 (15, 13) east
+back_to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+heal_vermilion.walk: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+out_of_center: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/04-shiny-ekans.plan.json
+to_grass: ok, on Route10 (12, 8) east
+back_to_pc: not walked: no start pose: shiny_ekans (wild_rng) declares no single-tile end
+heal_route10.walk: ok, on Route10_PokemonCenter_1F (7, 4) north
+out_of_center: ok, on Route10 (13, 21) south
+== dex_collection/plans/05-shiny-growlithe.plan.json
+growlithe.to_spot: ok, on Route7 (11, 6) north
+growlithe.to_pc: not walked: no start pose: growlithe.catch (wild_rng) declares no single-tile end
+growlithe.to_nurse: ok, on CeladonCity_PokemonCenter_1F (7, 4) north
+growlithe.outside: ok, on CeladonCity (48, 12) south
+== dex_collection/plans/06-shiny-oddish.plan.json
+oddish.to_spot: ok, on Route7 (11, 6) north
+oddish.to_pc: not walked: no start pose: oddish.catch (wild_rng) declares no single-tile end
+oddish.to_nurse: ok, on SaffronCity_PokemonCenter_1F (7, 4) north
+oddish.outside: ok, on SaffronCity (24, 39) south
+== dex_collection/plans/07-shiny-psyduck.plan.json
+psyduck.to_shore: ok, on ViridianCity (17, 27) west
+psyduck.to_pc: ok, on ViridianCity_PokemonCenter_1F (11, 2) north
+psyduck.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
+psyduck.outside: ok, on ViridianCity (26, 27) south
+== dex_collection/plans/08-wake-snorlax.plan.json
+to_snorlax: not walked: it fights trainers: no trainer sees the player on the sim
+== dex_collection/plans/09-shiny-shellder.plan.json
+shellder.to_shore: ok, on VermilionCity (15, 11) south
+shellder.to_pc: not walked: no start pose: shellder.catch (wild_rng) declares no single-tile end
+shellder.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+shellder.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/10-shiny-scyther.plan.json
+scyther.to_counter: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
+scyther.to_pc: not walked: no start pose: scyther.claim (gift_rng) declares no single-tile end
+scyther.outside: ok, on CeladonCity (39, 21) south
+== dex_collection/plans/11-shiny-paras.plan.json
+to_spot: ok, on MtMoon_B1F (42, 22) east
+heal_route4.walk: not walked: no start pose: repel_out (use_item) declares no single-tile end
+outside: ok, on Route4 (12, 6) south
+== dex_collection/plans/12-super-rod.plan.json
+to_brother: not walked: it fights trainers: no trainer sees the player on the sim
+out_of_house: ok, on Route12 (12, 87) south
+== dex_collection/plans/13-shiny-meowth.plan.json
+meowth.to_spot: ok, on Route7 (11, 6) north
+meowth.to_pc: not walked: no start pose: meowth.catch (wild_rng) declares no single-tile end
+meowth.to_nurse: ok, on CeladonCity_PokemonCenter_1F (7, 4) north
+meowth.outside: ok, on CeladonCity (48, 12) south
+== dex_collection/plans/14-switch-voltorb.plan.json
+voltorb.to_spot: ok, on Route10 (12, 8) east
+voltorb.to_pc: not walked: no start pose: voltorb.catch (wild_rng) declares no single-tile end
+voltorb.to_nurse: ok, on Route10_PokemonCenter_1F (7, 4) north
+voltorb.outside: ok, on Route10 (13, 21) south
+== dex_collection/plans/15-switch-drowzee.plan.json
+drowzee.to_spot: ok, on Route11 (15, 13) east
+drowzee.to_pc: not walked: no start pose: drowzee.catch (wild_rng) declares no single-tile end
+drowzee.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+drowzee.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/16-switch-magnemite.plan.json
+magnemite.to_shore: ok, on Route10 (18, 4) east
+magnemite.to_spot: ok, on PowerPlant (5, 37) north
+magnemite.out: not walked: no start pose: magnemite.catch (wild_rng) declares no single-tile end
+magnemite.to_pc: ok, on LavenderTown_PokemonCenter_1F (11, 2) north
+magnemite.to_nurse: ok, on LavenderTown_PokemonCenter_1F (7, 4) north
+magnemite.outside: ok, on LavenderTown (6, 6) south
+== dex_collection/plans/17-switch-pikachu.plan.json
+pikachu.to_shore: ok, on Route10 (18, 4) east
+pikachu.to_spot: ok, on PowerPlant (5, 37) north
+pikachu.out: not walked: no start pose: pikachu.catch (wild_rng) declares no single-tile end
+pikachu.to_pc: ok, on LavenderTown_PokemonCenter_1F (11, 2) north
+pikachu.to_nurse: ok, on LavenderTown_PokemonCenter_1F (7, 4) north
+pikachu.outside: ok, on LavenderTown (6, 6) south
+== dex_collection/plans/18-switch-magneton.plan.json
+magneton.to_shore: ok, on Route10 (18, 4) east
+magneton.to_spot: ok, on PowerPlant (5, 37) north
+magneton.out: not walked: no start pose: magneton.catch (wild_rng) declares no single-tile end
+magneton.to_pc: ok, on LavenderTown_PokemonCenter_1F (11, 2) north
+magneton.to_nurse: ok, on LavenderTown_PokemonCenter_1F (7, 4) north
+magneton.outside: ok, on LavenderTown (6, 6) south
+== dex_collection/plans/19-switch-tentacool.plan.json
+tentacool.to_shore: ok, on VermilionCity (15, 11) south
+tentacool.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+tentacool.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+tentacool.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/20-sell-rare-candies.plan.json
+to_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
+to_clerk.walk: ok, on CeladonCity_DepartmentStore_4F (3, 11) south
+outside: ok, on CeladonCity_DepartmentStore_4F (6, 2) north
+outside.walk: ok, on CeladonCity (11, 15) south
+== dex_collection/plans/21-game-corner-coins.plan.json
+to_coins_clerk: ok, on CeladonCity_GameCorner (6, 4) north
+outside: ok, on CeladonCity (39, 21) south
+== dex_collection/plans/22-switch-dratini.plan.json
+dratini.to_counter: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
+dratini.to_pc: not walked: no start pose: dratini.claim (gift_rng) declares no single-tile end
+dratini.outside: ok, on CeladonCity (39, 21) south
+== dex_collection/plans/23-switch-clefairy.plan.json
+clefairy.to_counter: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
+clefairy.to_pc: not walked: no start pose: clefairy.claim (gift_rng) declares no single-tile end
+clefairy.outside: ok, on CeladonCity (39, 21) south
+== dex_collection/plans/24-switch-jigglypuff.plan.json
+jigglypuff.to_spot: ok, on Route3 (73, 10) east
+jigglypuff.to_pc: not walked: no start pose: jigglypuff.catch (wild_rng) declares no single-tile end
+jigglypuff.to_nurse: ok, on Route4_PokemonCenter_1F (7, 4) north
+jigglypuff.outside: ok, on Route4 (12, 6) south
+== dex_collection/plans/25-switch-horsea.plan.json
+horsea.to_shore: ok, on VermilionCity (15, 11) south
+horsea.to_pc: not walked: no start pose: horsea.catch (wild_rng) declares no single-tile end
+horsea.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+horsea.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/26-seafoam-west-entrance.plan.json
+heal_fuchsia.walk: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+to_beach: not walked: it fights trainers: no trainer sees the player on the sim
+to_plateau: not walked: it fights trainers: no trainer sees the player on the sim
+into_cave: ok, on SeafoamIslands_1F (6, 21) north
+== dex_collection/plans/27-seafoam-1f-boulders.plan.json
+to_first_boulder: ok, on SeafoamIslands_1F (23, 12) west
+below_first: not walked: no start pose: push_first_west (push_boulder) declares no single-tile end
+to_west_cave_top: not walked: no start pose: push_first_in (push_boulder) declares no single-tile end
+to_second_boulder: not walked: no start pose: repel (use_item) declares no single-tile end
+below_second: not walked: no start pose: push_second_west (push_boulder) declares no single-tile end
+drop_to_b1f: not walked: no start pose: push_second_in (push_boulder) declares no single-tile end
+== dex_collection/plans/28-seafoam-b1f-boulders.plan.json
+to_east_boulder: ok, on SeafoamIslands_B1F (31, 8) west
+up_to_1f: not walked: no start pose: push_east_in (push_boulder) declares no single-tile end
+to_west_boulder: ok, on SeafoamIslands_B1F (21, 8) east
+drop_to_b2f: not walked: no start pose: push_west_in (push_boulder) declares no single-tile end
+== dex_collection/plans/29-seafoam-b2f-boulders.plan.json
+to_west_boulder: ok, on SeafoamIslands_B2F (21, 8) east
+up_to_b1f_ledge: not walked: no start pose: push_west_in (push_boulder) declares no single-tile end
+down_b1f_west_side: not walked: no start pose: up_to_b1f_ledge was not walked, and its end has no one pose
+to_b1f_stairs: not walked: no start pose: down_b1f_west_side was not walked, and its end has no one pose
+up_to_1f: not walked: no start pose: to_b1f_stairs was not walked, and its end has no one pose
+to_east_boulder: ok, on SeafoamIslands_B2F (31, 8) west
+drop_to_b3f: not walked: no start pose: push_east_in (push_boulder) declares no single-tile end
+== dex_collection/plans/30-seafoam-b3f-boulders.plan.json
+up_the_middle: ok, on SeafoamIslands_B3F (17, 7) west
+above_west_boulder: not walked: no start pose: repel (use_item) declares no single-tile end
+below_east_boulder: not walked: no start pose: push_west_in (push_boulder) declares no single-tile end
+above_middle_boulder: not walked: no start pose: push_east_away (push_boulder) declares no single-tile end
+east_of_middle_boulder: not walked: no start pose: push_middle_down (push_boulder) declares no single-tile end
+east_of_other_boulder: not walked: no start pose: push_middle_west (push_boulder) declares no single-tile end
+face_middle_boulder: not walked: no start pose: push_other_away (push_boulder) declares no single-tile end
+drop_to_b4f: not walked: no start pose: push_middle_in (push_boulder) declares no single-tile end
+== dex_collection/plans/31-seafoam-articuno-front.plan.json
+to_articuno: ok, on SeafoamIslands_B4F (9, 3) north
+== dex_collection/plans/33-switch-pidgey.plan.json
+pidgey.to_spot: ok, on Route1 (16, 6) south
+pidgey.to_pc: not walked: no start pose: pidgey.catch (wild_rng) declares no single-tile end
+pidgey.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
+pidgey.outside: ok, on ViridianCity (26, 27) south
+== dex_collection/plans/34-switch-rattata.plan.json
+rattata.to_spot: ok, on Route1 (16, 6) south
+rattata.to_pc: not walked: no start pose: rattata.catch (wild_rng) declares no single-tile end
+rattata.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
+rattata.outside: ok, on ViridianCity (26, 27) south
+== dex_collection/plans/35-switch-caterpie.plan.json
+caterpie.to_spot: ok, on ViridianForest (5, 13) south
+caterpie.to_pc: not walked: no start pose: caterpie.catch (wild_rng) declares no single-tile end
+caterpie.to_nurse: ok, on PewterCity_PokemonCenter_1F (7, 4) north
+caterpie.outside: ok, on PewterCity (17, 26) south
+== dex_collection/plans/36-switch-metapod.plan.json
+metapod.to_spot: ok, on ViridianForest (5, 13) south
+metapod.to_pc: not walked: no start pose: metapod.catch (wild_rng) declares no single-tile end
+metapod.to_nurse: ok, on PewterCity_PokemonCenter_1F (7, 4) north
+metapod.outside: ok, on PewterCity (17, 26) south
+== dex_collection/plans/37-switch-weedle.plan.json
+weedle.to_spot: ok, on ViridianForest (5, 13) south
+weedle.to_pc: not walked: no start pose: weedle.catch (wild_rng) declares no single-tile end
+weedle.to_nurse: ok, on PewterCity_PokemonCenter_1F (7, 4) north
+weedle.outside: ok, on PewterCity (17, 26) south
+== dex_collection/plans/38-switch-kakuna.plan.json
+kakuna.to_spot: ok, on ViridianForest (5, 13) south
+kakuna.to_pc: not walked: no start pose: kakuna.catch (wild_rng) declares no single-tile end
+kakuna.to_nurse: ok, on PewterCity_PokemonCenter_1F (7, 4) north
+kakuna.outside: ok, on PewterCity (17, 26) south
+== dex_collection/plans/39-switch-nidoran-m.plan.json
+nidoran_m.to_spot: ok, on Route3 (73, 10) east
+nidoran_m.to_pc: not walked: no start pose: nidoran_m.catch (wild_rng) declares no single-tile end
+nidoran_m.to_nurse: ok, on PewterCity_PokemonCenter_1F (7, 4) north
+nidoran_m.outside: ok, on PewterCity (17, 26) south
+== dex_collection/plans/40-switch-nidoran-f.plan.json
+nidoran_f.to_spot: ok, on Route3 (73, 10) east
+nidoran_f.to_pc: not walked: no start pose: nidoran_f.catch (wild_rng) declares no single-tile end
+nidoran_f.to_nurse: ok, on PewterCity_PokemonCenter_1F (7, 4) north
+nidoran_f.outside: ok, on PewterCity (17, 26) south
+== dex_collection/plans/41-switch-mankey.plan.json
+mankey.to_spot: ok, on Route22 (39, 13) north
+mankey.to_pc: not walked: no start pose: mankey.catch (wild_rng) declares no single-tile end
+mankey.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
+mankey.outside: ok, on ViridianCity (26, 27) south
+== dex_collection/plans/42-switch-zubat.plan.json
+zubat.to_spot: ok, on MtMoon_1F (18, 36) north
+zubat.to_pc: not walked: no start pose: zubat.catch (wild_rng) declares no single-tile end
+zubat.to_nurse: ok, on Route4_PokemonCenter_1F (7, 4) north
+zubat.outside: ok, on Route4 (12, 6) south
+== dex_collection/plans/43-switch-geodude.plan.json
+geodude.to_spot: ok, on MtMoon_1F (18, 36) north
+geodude.to_pc: not walked: no start pose: geodude.catch (wild_rng) declares no single-tile end
+geodude.to_nurse: ok, on Route4_PokemonCenter_1F (7, 4) north
+geodude.outside: ok, on Route4 (12, 6) south
+== dex_collection/plans/44-switch-spearow.plan.json
+spearow.to_spot: ok, on Route10 (12, 8) east
+spearow.to_pc: not walked: no start pose: spearow.catch (wild_rng) declares no single-tile end
+spearow.to_nurse: ok, on Route10_PokemonCenter_1F (7, 4) north
+spearow.outside: ok, on Route10 (13, 21) south
+== dex_collection/plans/45-switch-abra.plan.json
+abra.to_counter: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
+abra.to_pc: not walked: no start pose: abra.claim (gift_rng) declares no single-tile end
+abra.outside: ok, on CeladonCity (39, 21) south
+== dex_collection/plans/46-switch-electabuzz.plan.json
+electabuzz.to_shore: ok, on Route10 (18, 4) east
+electabuzz.to_spot: ok, on PowerPlant (5, 37) north
+electabuzz.out: not walked: no start pose: electabuzz.catch (wild_rng) declares no single-tile end
+electabuzz.to_pc: ok, on LavenderTown_PokemonCenter_1F (11, 2) north
+electabuzz.to_nurse: ok, on LavenderTown_PokemonCenter_1F (7, 4) north
+electabuzz.outside: ok, on LavenderTown (6, 6) south
+== dex_collection/plans/47-switch-gastly.plan.json
+gastly.to_spot: ok, on PokemonTower_3F (5, 10) east
+gastly.to_pc: not walked: no start pose: gastly.catch (wild_rng) declares no single-tile end
+gastly.to_nurse: ok, on LavenderTown_PokemonCenter_1F (7, 4) north
+gastly.outside: ok, on LavenderTown (6, 6) south
+== dex_collection/plans/48-switch-haunter.plan.json
+haunter.to_spot: ok, on PokemonTower_7F (12, 16) east
+haunter.to_pc: not walked: no start pose: haunter.catch (wild_rng) declares no single-tile end
+haunter.to_nurse: ok, on LavenderTown_PokemonCenter_1F (7, 4) north
+haunter.outside: ok, on LavenderTown (6, 6) south
+== dex_collection/plans/49-switch-cubone.plan.json
+cubone.to_spot: ok, on PokemonTower_7F (12, 16) east
+cubone.to_pc: not walked: no start pose: cubone.catch (wild_rng) declares no single-tile end
+cubone.to_nurse: ok, on LavenderTown_PokemonCenter_1F (7, 4) north
+cubone.outside: ok, on LavenderTown (6, 6) south
+== dex_collection/plans/50-switch-doduo.plan.json
+doduo.to_spot: ok, on Route18 (44, 16) south
+doduo.to_pc: not walked: no start pose: doduo.catch (wild_rng) declares no single-tile end
+doduo.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+doduo.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/51-switch-venonat.plan.json
+venonat.to_spot: ok, on Route15 (25, 10) north
+venonat.to_pc: not walked: no start pose: venonat.catch (wild_rng) declares no single-tile end
+venonat.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+venonat.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/52-switch-gloom.plan.json
+gloom.to_spot: ok, on Route15 (25, 10) north
+gloom.to_pc: not walked: no start pose: gloom.catch (wild_rng) declares no single-tile end
+gloom.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+gloom.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/53-switch-pidgeotto.plan.json
+pidgeotto.to_spot: ok, on Route15 (25, 10) north
+pidgeotto.to_pc: not walked: no start pose: pidgeotto.catch (wild_rng) declares no single-tile end
+pidgeotto.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+pidgeotto.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/54-switch-ditto.plan.json
+ditto.to_spot: ok, on Route15 (25, 10) north
+ditto.to_pc: not walked: no start pose: ditto.catch (wild_rng) declares no single-tile end
+ditto.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+ditto.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/55-switch-porygon.plan.json
+porygon.to_counter: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
+porygon.to_pc: not walked: no start pose: porygon.claim (gift_rng) declares no single-tile end
+porygon.outside: ok, on CeladonCity (39, 21) south
+== dex_collection/plans/56-switch-fearow.plan.json
+fearow.to_spot: ok, on Route18 (44, 16) south
+fearow.to_pc: not walked: no start pose: fearow.catch (wild_rng) declares no single-tile end
+fearow.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+fearow.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/57-switch-raticate.plan.json
+raticate.to_spot: ok, on Route18 (44, 16) south
+raticate.to_pc: not walked: no start pose: raticate.catch (wild_rng) declares no single-tile end
+raticate.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+raticate.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/58-switch-arbok.plan.json
+arbok.to_spot: ok, on VictoryRoad_2F (45, 10) west
+arbok.to_pc: not walked: no start pose: arbok.catch (wild_rng) declares no single-tile end
+arbok.to_nurse: ok, on IndigoPlateau_PokemonCenter_1F (13, 12) north
+arbok.outside: ok, on IndigoPlateau_Exterior (11, 7) south
+== dex_collection/plans/59-switch-golbat.plan.json
+golbat.to_spot: ok, on VictoryRoad_2F (45, 10) west
+golbat.to_pc: not walked: no start pose: golbat.catch (wild_rng) declares no single-tile end
+golbat.to_nurse: ok, on IndigoPlateau_PokemonCenter_1F (13, 12) north
+golbat.outside: ok, on IndigoPlateau_Exterior (11, 7) south
+== dex_collection/plans/60-switch-machop.plan.json
+machop.to_spot: ok, on VictoryRoad_2F (45, 10) west
+machop.to_pc: not walked: no start pose: machop.catch (wild_rng) declares no single-tile end
+machop.to_nurse: ok, on IndigoPlateau_PokemonCenter_1F (13, 12) north
+machop.outside: ok, on IndigoPlateau_Exterior (11, 7) south
+== dex_collection/plans/61-switch-machoke.plan.json
+machoke.to_spot: ok, on VictoryRoad_2F (45, 10) west
+machoke.to_pc: not walked: no start pose: machoke.catch (wild_rng) declares no single-tile end
+machoke.to_nurse: ok, on IndigoPlateau_PokemonCenter_1F (13, 12) north
+machoke.outside: ok, on IndigoPlateau_Exterior (11, 7) south
+== dex_collection/plans/62-switch-onix.plan.json
+onix.to_spot: ok, on VictoryRoad_2F (45, 10) west
+onix.to_pc: not walked: no start pose: onix.catch (wild_rng) declares no single-tile end
+onix.to_nurse: ok, on IndigoPlateau_PokemonCenter_1F (13, 12) north
+onix.outside: ok, on IndigoPlateau_Exterior (11, 7) south
+== dex_collection/plans/63-switch-marowak.plan.json
+marowak.to_spot: ok, on VictoryRoad_2F (45, 10) west
+marowak.to_pc: not walked: no start pose: marowak.catch (wild_rng) declares no single-tile end
+marowak.to_nurse: ok, on IndigoPlateau_PokemonCenter_1F (13, 12) north
+marowak.outside: ok, on IndigoPlateau_Exterior (11, 7) south
+== dex_collection/plans/64-switch-primeape.plan.json
+primeape.to_spot: ok, on VictoryRoad_2F (45, 10) west
+primeape.to_pc: not walked: no start pose: primeape.catch (wild_rng) declares no single-tile end
+primeape.to_nurse: ok, on IndigoPlateau_PokemonCenter_1F (13, 12) north
+primeape.outside: ok, on IndigoPlateau_Exterior (11, 7) south
+== dex_collection/plans/65-switch-magikarp.plan.json
+magikarp.to_shore: ok, on CeladonCity (26, 24) north
+magikarp.to_pc: not walked: no start pose: magikarp.catch (wild_rng) declares no single-tile end
+magikarp.to_nurse: ok, on CeladonCity_PokemonCenter_1F (7, 4) north
+magikarp.outside: ok, on CeladonCity (48, 12) south
+== dex_collection/plans/66-switch-poliwag.plan.json
+poliwag.to_shore: ok, on Route22 (25, 7) south
+poliwag.to_pc: not walked: no start pose: poliwag.catch (wild_rng) declares no single-tile end
+poliwag.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
+poliwag.outside: ok, on ViridianCity (26, 27) south
+== dex_collection/plans/67-switch-poliwhirl.plan.json
+poliwhirl.to_shore: ok, on Route22 (25, 7) south
+poliwhirl.to_pc: not walked: no start pose: poliwhirl.catch (wild_rng) declares no single-tile end
+poliwhirl.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
+poliwhirl.outside: ok, on ViridianCity (26, 27) south
+== dex_collection/plans/68-switch-gyarados.plan.json
+gyarados.to_shore: ok, on Route22 (25, 7) south
+gyarados.to_pc: not walked: no start pose: gyarados.catch (wild_rng) declares no single-tile end
+gyarados.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
+gyarados.outside: ok, on ViridianCity (26, 27) south
+== dex_collection/plans/69-switch-seadra.plan.json
+seadra.to_shore: ok, on PalletTown (8, 16) south
+seadra.to_pc: not walked: no start pose: seadra.catch (wild_rng) declares no single-tile end
+seadra.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
+seadra.outside: ok, on ViridianCity (26, 27) south
+== dex_collection/plans/70-good-rod.plan.json
+to_house_door: ok, on FuchsiaCity (38, 32) north
+== dex_collection/plans/71-switch-krabby.plan.json
+krabby.to_shore: ok, on PalletTown (8, 16) south
+krabby.to_pc: not walked: no start pose: krabby.catch (wild_rng) declares no single-tile end
+krabby.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
+krabby.outside: ok, on ViridianCity (26, 27) south
+== mail_glitch/plans/01-celadon-setup.plan.json
+to_coin_case_man: ok, on CeladonCity_Restaurant (2, 2) west
+to_4f_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
+to_4f_clerk.walk: ok, on CeladonCity_DepartmentStore_4F (3, 11) south
+to_coins_clerk: ok, on CeladonCity_DepartmentStore_4F (6, 2) north
+to_coins_clerk.walk: ok, on CeladonCity_GameCorner (6, 4) north
+to_prize_clerk: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
+exit_prize_room: ok, on CeladonCity (39, 21) south
+== mail_glitch/plans/02-trade-farfetchd.plan.json
+to_route16_cut_tree: ok, on Route16 (41, 12) north
+to_route16_grass: ok, on Route16 (35, 6) east
+to_route6_pond_wall: ok, on Route6 (10, 38) north
+to_route6_sitrus_berry: ok, on Route6 (5, 6) north
+to_vermilion_mart_wall: ok, on VermilionCity (27, 14) south
+to_vermilion_elyssa: ok, on VermilionCity_House2 (4, 5) north
+exit_vermilion_house2: ok, on VermilionCity (19, 18) south
+== mail_glitch/plans/03-trade-mr-mime.plan.json
+to_route2_cut_tree: ok, on Route2 (11, 12) south
+to_route2_reyley: ok, on Route2_House (7, 3) north
+exit_route2_house: ok, on Route2 (17, 23) south
+to_lavender_mart: ok, on LavenderTown_Mart (4, 3) west
+heal_lavender.walk: ok, on LavenderTown_PokemonCenter_1F (7, 4) north
+== mail_glitch/plans/04-grind-farfetchd.plan.json
+to_tower_5f_patch: ok, on PokemonTower_5F (8, 9) east
+heal_indigo.walk: ok, on IndigoPlateau_PokemonCenter_1F (13, 12) north
+== mail_glitch/plans/06-grind-return.plan.json
+out_to_indigo_plateau: ok, on IndigoPlateau_Exterior (11, 7) south
+to_glitch_prep_start: ok, on LavenderTown (18, 7) south
+== mail_glitch/plans/07-glitch-prep.plan.json
+lavender_mart_clerk: ok, on LavenderTown_Mart (4, 3) west
+out_of_lavender_mart: ok, on LavenderTown (20, 16) south
+return_to_tower_door: ok, on LavenderTown (18, 7) south
+to_route8_cut_tree: ok, on Route8 (48, 12) west
+to_route8_grass: ok, on Route8 (45, 12) west
+face_route8_leppa_berry: ok, on Route8 (42, 14) south
+return_to_route8_grass: ok, on Route8 (45, 12) west
+to_route16_cut_tree: ok, on Route16 (41, 12) north
+to_lea_and_jed: ok, on Route16 (30, 7) north
+== mail_glitch/plans/08-activate-and-verify.plan.json
+to_4f_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
+to_4f_clerk.walk: ok, on CeladonCity_DepartmentStore_4F (3, 11) south
+to_1f_save_spot: ok, on CeladonCity_DepartmentStore_4F (6, 2) north
+out_of_dept_store: not walked: no start pose: duplicate_item (duplicate_item) declares no single-tile end
+== sevii_story/plans/01-to-one-island.plan.json
+to_bill: ok, on CinnabarIsland_PokemonCenter_1F (10, 5) east
+== sevii_story/plans/02-to-two-island.plan.json
+to_harbor_sailor: ok, on OneIsland_Harbor (8, 5) south
+to_game_corner: not walked: no start pose: sail_two_island (ferry) declares no single-tile end
+== sevii_story/plans/03-to-three-island.plan.json
+into_game_corner: ok, on TwoIsland_JoyfulGameCorner (5, 8) north
+to_harbor_sailor: ok, on TwoIsland_Harbor (8, 5) south
+== sevii_story/plans/04-three-island-bikers.plan.json
+below_bikers: ok, on ThreeIsland (8, 28) north
+== sevii_story/plans/05-berry-forest.plan.json
+to_nurse: ok, on ThreeIsland_PokemonCenter_1F (7, 4) north
+over_bond_bridge: not walked: it fights trainers: no trainer sees the player on the sim
+pace_west: not walked: no start pose: over_bond_bridge was not walked, and its end has no one pose
+pace_east: not walked: no start pose: pace_west was not walked, and its end has no one pose
+pace_west_again: not walked: no start pose: pace_east was not walked, and its end has no one pose
+pace_east_again: not walked: no start pose: pace_west_again was not walked, and its end has no one pose
+to_lostelle: not walked: no start pose: repel_berry_forest (use_item) declares no single-tile end
+== sevii_story/plans/06-back-to-cinnabar.plan.json
+to_lostelles_father: ok, on TwoIsland_JoyfulGameCorner (5, 6) north
+to_harbor_sailor: ok, on TwoIsland_Harbor (8, 5) south
+to_center_west_of_trigger: not walked: no start pose: sail_one_island (ferry) declares no single-tile end
+== supplies/plans/su-01.plan.json
+lavender_mart_clerk: ok, on LavenderTown_Mart (4, 3) west
+out_of_lavender_mart: ok, on LavenderTown (20, 16) south
+to_4f_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
+to_4f_clerk.walk: ok, on CeladonCity_DepartmentStore_4F (3, 11) south
+out_of_dept_store: ok, on CeladonCity_DepartmentStore_4F (6, 2) north
+out_of_dept_store.walk: ok, on CeladonCity (11, 15) south
+== supplies/plans/su-02.plan.json
+to_clerk: ok, on IndigoPlateau_PokemonCenter_1F (2, 7) west
+out_of_center: ok, on IndigoPlateau_Exterior (11, 7) south
+== team_training/plans/tt-01.plan.json
+face_route6_rare_candy: not walked: no start pose: super_repel (use_item) declares no single-tile end
+to_save_spot: ok, on CeladonCity_DepartmentStore_1F (6, 2) south
+out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_item) declares no single-tile end
+== wild_rng/plans/01-route10-grass.plan.json
+to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
+to_grass: ok, on Route10 (12, 8) east
+== 349 route events: 258 ok, 0 failed, 91 not walked

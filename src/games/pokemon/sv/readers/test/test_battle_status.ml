@@ -47,10 +47,10 @@ let every_frame_shifted _ =
 let case (path, probes) =
   path >:: fun _ ->
   assert_that
-    (List.assoc_opt (frame_name path) expected)
-    (is_some_and
-       (equal_to ~printer:string_of_bool
-          (Battle_status.poisoned (measurements probes))))
+    (Some (Battle_status.poisoned (measurements probes)))
+    (equal_to
+       ~printer:(Option.fold ~none:"no label" ~some:string_of_bool)
+       (List.assoc_opt (frame_name path) expected))
 
 let badge probes =
   Option.map

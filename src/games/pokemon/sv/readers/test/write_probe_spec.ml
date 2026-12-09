@@ -35,7 +35,9 @@
    the hide-and-seek's white triangle ({!Sv_readers.White_triangle}); given
    [battle-status], the lead card's poison badge ({!Sv_readers.Battle_status})
    with the HP bar's tip ({!Sv_readers.Battle_hp}); given [battle-bag], the
-   battle's Bag ({!Sv_readers.Battle_bag}). Each
+   battle's Bag ({!Sv_readers.Battle_bag}); given
+   [orthworm], Orthworm's body above the player
+   ({!Sv_readers.Orthworm_in_sight}). Each
    template is named by
    its file, which the script copies beside the spec. *)
 
@@ -165,6 +167,8 @@ let () =
         @ Sv_readers.Battle_hp.probes ~picture:native)
   | [| _; "battle-bag" |] ->
       print (Sv_readers.Battle_bag.probes ~picture:native)
+  | [| _; "orthworm" |] ->
+      print (Sv_readers.Orthworm_in_sight.probes ~picture:native)
   | [| _; "dex-rewards" |] -> print (dex_rewards_probes ~gray:false)
   | [| _; "dex-counts" |] -> print (dex_rewards_probes ~gray:true)
   | [| _; tag |] -> print (new_game_probes tag)
@@ -174,4 +178,4 @@ let () =
          map-tutorial [LANGUAGE] | starter | radar | player-arrow | map-region \
          | map-place-menu | pokecenter-icons | fast-travel-icons | ride | \
          battle-menu | dex-rewards | dex-counts | remember-moves | evolution | \
-         white-triangle | battle-status | battle-bag"
+         white-triangle | battle-status | battle-bag | orthworm"

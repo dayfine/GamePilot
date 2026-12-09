@@ -65,6 +65,9 @@ type game_steps = {
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
       (** {!Sv_readers.Ride_indicator.read} on a fresh frame, while a travel
           change has the main menu open ({!Travel_change}). *)
+  read_orthworm : unit -> bool;
+      (** {!Sv_readers.Orthworm_in_sight.shown} on a fresh frame, for a walk's
+          ["end": "orthworm_in_sight"]. *)
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
       (** Run a batch of commands via {!Effects.race}, stopping on the first

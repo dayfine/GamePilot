@@ -235,6 +235,12 @@ let read_ride_live ~picture () =
       Switch.Fresh_frame.read ())
   |> Fun.flip Option.bind Ride_indicator.read
 
+(* Orthworm's probe only while a walk's end looks for it. *)
+let read_orthworm_live ~picture () =
+  Effects.with_probes (Orthworm_in_sight.probes ~picture) (fun () ->
+      Switch.Fresh_frame.read ())
+  |> Option.fold ~none:false ~some:Orthworm_in_sight.shown
+
 let run ?(memory = memory ()) ~picture ~log t play =
   let cache = Hashtbl.create 4 in
   let last_pos = ref None and last_map = ref None in
@@ -252,6 +258,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
       read_pokecenter_icons = read_pokecenter_icons_live ~picture t;
       read_fast_travel_icons = Live_overworld.read_fast_travel_icons ~picture t;
       read_ride = read_ride_live ~picture;
+      read_orthworm = read_orthworm_live ~picture;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
       race =
         (fun cs ~stop ->

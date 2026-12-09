@@ -1,0 +1,133 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "probe runs 99.70 on console A (Scarlet, 2026-12-08) and guides (Arrpeegeez, Thonky: follow the road past the big pit and the hill, then turn right); the fork's checkpoint 55 ends its ride with fly_to_overlapping_flypoint at the watchtower",
+    "notes": "Starts where 05.11-ride-to-orthworm-road ends: on the road at orthworm_road_65 (518, 398). Rides west along the road under the hill's wall (north of the road the wall blocks the way), past its west end at (365, 408), north past East Province (Area Three) Watchtower and east to the rim of Orthworm's fenced pit at (400, 301): further east the rim ends and the ride drops onto the pit's floor. Ends on the rim. Where it differs: the fork flies to the watchtower's flypoint at the end of its ride (fly_to_overlapping_flypoint); here the map's cursor at the rim and at the tower's foot offered no Fly (the tower's glyph sits in the Titan quest's marker), so the checkpoint ends at a map point instead."
+  },
+  "checkpoint": {
+    "id": "05.12-ride-to-orthworm-pit",
+    "title": "Ride to the rim of Orthworm's pit",
+    "events": [
+      {
+        "id": "ride",
+        "kind": "walk",
+        "why": "west along the road past the hill, north past the watchtower, east to the pit's north-west rim",
+        "time_limit_s": 600,
+        "args": {
+          "map": "east_province_three",
+          "by": "ride",
+          "route": [
+            {
+              "name": "orthworm_road_66",
+              "to": [
+                495,
+                410
+              ],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_67",
+              "to": [
+                470,
+                418
+              ],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_68",
+              "to": [
+                445,
+                428
+              ],
+              "radius": 8
+            },
+            {
+              "name": "orthworm_road_69",
+              "to": [
+                425,
+                440
+              ],
+              "radius": 8
+            },
+            {
+              "name": "wall_west_70",
+              "to": [
+                405,
+                425
+              ],
+              "radius": 8
+            },
+            {
+              "name": "wall_west_71",
+              "to": [
+                385,
+                415
+              ],
+              "radius": 8
+            },
+            {
+              "name": "wall_west_72",
+              "to": [
+                365,
+                405
+              ],
+              "radius": 8
+            },
+            {
+              "name": "west_of_wall_73",
+              "to": [
+                355,
+                385
+              ],
+              "radius": 8
+            },
+            {
+              "name": "west_of_wall_74",
+              "to": [
+                355,
+                360
+              ],
+              "radius": 8
+            },
+            {
+              "name": "tower_south_75",
+              "to": [
+                358,
+                335
+              ],
+              "radius": 8
+            },
+            {
+              "name": "tower_north_76",
+              "to": [
+                363,
+                313
+              ],
+              "radius": 8
+            },
+            {
+              "name": "rim_77",
+              "to": [
+                382,
+                305
+              ],
+              "radius": 8
+            },
+            {
+              "name": "pit_rim_78",
+              "to": [
+                400,
+                301
+              ],
+              "radius": 4
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

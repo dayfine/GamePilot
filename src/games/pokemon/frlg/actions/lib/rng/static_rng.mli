@@ -125,8 +125,9 @@ val live_calibrated_game_steps :
 val run :
   Wild_rng.game_steps -> attempts:int -> Capture_plan.t -> party:int -> outcome
 (** Runs up to [attempts] timed static encounter attempts from the overworld
-    with [party] members via {!Wild_rng.run}, resetting on visual misses or
-    non-shiny catches until a shiny is confirmed on Summary. *)
+    with [party] members via {!Wild_rng.run}, resetting on visual misses,
+    non-shiny catches or a shiny the catch did not get, until a shiny is
+    confirmed on Summary. *)
 
 val park_shiny :
   Wild_rng.game_steps -> attempts:int -> party:int -> (string, string) result

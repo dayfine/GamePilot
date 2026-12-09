@@ -58,10 +58,15 @@ let build_until ~where word mode stick =
   | Some "battle", None, None -> Ok (Some Battle)
   | Some "battle", _, _ ->
       F.error "%smode and stick do not belong with \"end\": \"battle\"." where
+  | Some "orthworm_in_sight", None, None -> Ok (Some Orthworm_in_sight)
+  | Some "orthworm_in_sight", _, _ ->
+      F.error
+        "%smode and stick do not belong with \"end\": \"orthworm_in_sight\"."
+        where
   | Some _, _, _ ->
       F.error
         "%send must be \"dialog\", \"dialog_race\", \"enter_door\", \
-         \"talk_probe\", or \"battle\"."
+         \"talk_probe\", \"battle\", or \"orthworm_in_sight\"."
         where
   | None, Some _, _ -> F.error "%smode needs an \"end\"." where
   | None, None, Some _ ->
@@ -69,7 +74,7 @@ let build_until ~where word mode stick =
   | None, None, None -> Ok None
 
 (* [end]: ["dialog"], ["dialog_race"], ["enter_door"], ["talk_probe"],
-   ["battle"] after a
+   ["orthworm_in_sight"], ["battle"] after a
    [route] alone, or left out for the path alone (a ride or a dash ends in no
    dialog); [mode]: ["directional"], the default, or ["directional_spam_a"],
    only with an [end]. *)
