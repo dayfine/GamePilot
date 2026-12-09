@@ -7,81 +7,32 @@ type t = {
   flee : unit -> (unit, Pokemon_engine.Failure.cause) result;
   fight_trainer : unit -> (unit, Pokemon_engine.Failure.cause) result;
   watch_trainers : bool;
+  walked : Walked_trail.t;
   log : string -> unit;
 }
 
 type at = { place : Connected_maps.place; facing : Direction.t option }
 
-let warp_fade_timeout_ms = 3000
-let fade_up_timeout_ms = 5000
 let after_leg_watch_ms = 500
 let after_wild_leg_watch_ms = 3500
-
-(* From a warp's fade coming up to the player taking input, when the game walks
-   them out of a doorway: the door opens, then a walking tile. On mGBA the
-   step ends 40 frames (667ms) after the fade reads as up, and a turn and a
-   hold sent sooner lose tiles; the fork waits 1500ms after every warp. *)
-let door_step_out_ms = 1000
 
 (* Times a walk goes on before a sign the plan did not walk into. *)
 let max_sign_rejoins = 2
 
 exception Walk_failed of Pokemon_engine.Failure.cause
-exception Leg_blocked
+
+(* Why a leg stopped short: something on the way, like a sign, or a trainer's
+   battle mid-leg that placed the player, as a crossing's stop. *)
+type leg_stop =
+  | Sign_ahead
+  | Placed_by_trainer of Frlg_steps.world * at * Trainer_sight.trainer list
+
+exception Leg_blocked of leg_stop
 
 let fail code fmt =
   Printf.ksprintf
     (fun s -> raise (Walk_failed (Pokemon_engine.Failure.cause code s)))
     fmt
-
-let faded m =
-  (Frlg_readers.Screen_facts.of_measurements m).fade
-  <> Screen_state.Fade.No_fade
-
-let fade_up () =
-  match
-    Effects.await ~timeout_ms:fade_up_timeout_ms (fun m -> not (faded m))
-  with
-  | Holds m -> m
-  | Timeout -> fail "fade_stuck" "the warp's fade did not come back up"
-
-(* From the fade's first lit frame [lit] until the room stands still in full
-   light ({!Warp_fade_in}). A screen never still by the timeout is long past
-   any fade-in: the walk goes on. *)
-let wait_fade_in t lit =
-  let fade_in = Warp_fade_in.create lit in
-  match
-    Effects.await ~timeout_ms:fade_up_timeout_ms (Warp_fade_in.seen fade_in)
-  with
-  | Holds _ -> ()
-  | Timeout -> t.log "Route: the screen never stood still after the warp."
-
-(* A map preview's fades: a flash of white, then black, then the map; each
-   watched for [watch_ms] from the one before coming up at [lit]. The last
-   fade's first lit frame. *)
-let rec wait_out_preview lit ~watch_ms =
-  match Effects.await ~timeout_ms:watch_ms faded with
-  | Holds _ -> wait_out_preview (fade_up ()) ~watch_ms:Map_previews.fade_gap_ms
-  | Timeout -> lit
-
-(* After a warp: its fade, a map preview's fade if one shows, the fade-in and
-   the step out of a doorway, until the player takes input. The step out is
-   timed from the fade's first lit frame. *)
-let wait_out_warp t fade ~preview ~steps_out =
-  (if not (Grid_walker.Watch_along.fired fade) then
-     match Effects.await ~timeout_ms:warp_fade_timeout_ms faded with
-     | Holds _ -> ()
-     | Timeout -> fail "no_warp_fade" "no fade after the hold onto the warp");
-  let lit = fade_up () in
-  wait_fade_in t
-    (if preview then wait_out_preview lit ~watch_ms:Map_previews.watch_ms
-     else lit);
-  if steps_out then
-    let left_ms = lit.t_ms +. float_of_int door_step_out_ms -. Effects.now () in
-    if left_ms > 0. then
-      ignore
-        (Effects.await ~timeout_ms:(int_of_float left_ms) (fun _ -> false)
-          : Effects.awaited)
 
 let map_name t (place : Connected_maps.place) =
   (Connected_maps.map t.world.maps place.map).name
@@ -96,33 +47,58 @@ let mover ~running ~wild direction hold_ms =
   if wild then [ Wire.Wait { wait_ms = Walk_interrupts.flash_watch_ms } ]
   else []
 
-let walker t ~running ~wild : Grid_walker.Leg_walker.t =
+(* A trainer's battle mid-leg, once fought: the one tile walked in a trainer's
+   sight places the player ({!Walked_trail.place_by_battle}). *)
+let fight_placing t ~beaten leg () =
+  let placed (place, trainers) =
+    match Trainer_crossing.after_trainer ~log:t.log t.world place trainers with
+    | Stopped_by_trainer { world; at; fought } ->
+        let at =
+          { place = at; facing = Some leg.Grid_planning.Leg.direction }
+        in
+        raise (Leg_blocked (Placed_by_trainer (world, at, fought)))
+    | Walked -> ()
+  in
+  Result.map
+    (fun () ->
+      Option.iter placed
+        (Walked_trail.place_by_battle ~log:t.log t.world ~beaten t.walked leg))
+    (t.fight_trainer ())
+
+let walker t ~beaten leg ~running ~wild : Grid_walker.Leg_walker.t =
   let interrupts =
     if t.watch_trainers then
       Walk_interrupts.for_leg_fighting ~flee:t.flee
-        ~fight_trainer:t.fight_trainer ~wild
+        ~fight_trainer:(fight_placing t ~beaten leg)
+        ~wild
     else Walk_interrupts.for_leg ~flee:t.flee ~wild
   in
   { mover = mover ~running ~wild; interrupts; log = t.log; tracer = None }
 
+(* A warp's fade, preview and fade-in waited out ({!Warp_wait}). *)
+let wait_out_warp t fade (leg : Connected_maps.place Grid_planning.Leg.t) =
+  let preview =
+    Map_previews.on_warp ~from_map:(map_name t leg.start)
+      ~to_map:(map_name t leg.finish)
+  in
+  let steps_out = Frlg_steps.walked_out_onto t.world leg.finish in
+  match Warp_wait.wait_out ~log:t.log fade ~preview ~steps_out with
+  | Ok () -> ()
+  | Error c -> raise (Walk_failed c)
+
 (* Holds a leg; raises [Leg_blocked] when something on the way, like a sign,
    interrupted hold after hold. *)
-let hold t (leg : Connected_maps.place Grid_planning.Leg.t)
+let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
     (spec : Grid_walker.Leg_spec.t) ~running ~wild ~turn_first ~seen =
   if turn_first then
     ignore (Effects.submit (Route_legs.turn_tap spec.direction));
-  let walker = walker t ~running ~wild in
-  let fade = Grid_walker.Watch_along.create faded in
+  let walker = walker t ~beaten leg ~running ~wild in
+  let fade = Grid_walker.Watch_along.create Warp_wait.faded in
   let hold_watchers = if leg.warps then [ fade ] else [] in
   let spec = { spec with stop_if_blocked = true } in
   let result = Grid_walker.Leg_walker.walk_leg ~hold_watchers walker spec in
-  if result.stopped then raise Leg_blocked;
-  if leg.warps then
-    wait_out_warp t fade
-      ~preview:
-        (Map_previews.on_warp ~from_map:(map_name t leg.start)
-           ~to_map:(map_name t leg.finish))
-      ~steps_out:(Frlg_steps.walked_out_onto t.world leg.finish);
+  if result.stopped then raise (Leg_blocked Sign_ahead);
+  if leg.warps then wait_out_warp t fade leg;
   (* A trainer's text after a leg that ends in their sight is theirs to
      speak: Trainer_crossing's watch waits for it, where the message interrupt
      would press B through it. *)
@@ -141,7 +117,7 @@ let check_step_off t (leg : Connected_maps.place Grid_planning.Leg.t) =
       (fun c -> raise (Walk_failed c))
       (Surf_tiles.stepped_off ())
 
-let walk_plain t ?(seen = false) at
+let walk_plain t ~beaten ?(seen = false) at
     (leg : Connected_maps.place Grid_planning.Leg.t) =
   (match Route_legs.move_of t.world t.gait ~facing:at.facing leg with
   | Error e -> fail "route_unsupported" "%s" e
@@ -150,7 +126,8 @@ let walk_plain t ?(seen = false) at
         ignore (Effects.submit (Route_legs.turn_tap d))
   | Ok (Hold { spec; running; warps = _; wild; turn_first }) ->
       t.log ("Route: " ^ Grid_walker.Leg_spec.to_string spec);
-      hold t leg spec ~running ~wild ~turn_first ~seen;
+      hold t ~beaten leg spec ~running ~wild ~turn_first ~seen;
+      Walked_trail.walked t.world t.walked leg;
       check_step_off t leg);
   { place = leg.finish; facing = Some leg.facing_after }
 
@@ -160,9 +137,10 @@ type walked =
   | Walked of at
   | Stopped_by_trainer of Frlg_steps.world * at * Trainer_sight.trainer list
 
-let crossing_steps t now : Trainer_crossing.game_steps =
+let crossing_steps t ~beaten now : Trainer_crossing.game_steps =
   {
-    walk_piece = (fun ~seen piece -> now := walk_plain t ~seen !now piece);
+    walk_piece =
+      (fun ~seen piece -> now := walk_plain t ~beaten ~seen !now piece);
     await_trainer = Trainer_crossing.await_on_screen;
     flee = t.flee;
     fight_trainer = t.fight_trainer;
@@ -184,7 +162,9 @@ let held_steps t (at : at) =
    ({!Trainer_crossing}). *)
 let held_ended t (leg : Connected_maps.place Grid_planning.Leg.t) outcome =
   (match outcome with
-  | Trainer_crossing.Walked -> check_step_off t leg
+  | Trainer_crossing.Walked ->
+      Walked_trail.walked t.world t.walked leg;
+      check_step_off t leg
   | Stopped_by_trainer _ -> ());
   (outcome, { place = leg.finish; facing = Some leg.facing_after })
 
@@ -195,10 +175,11 @@ let cross t ~beaten at (leg : Connected_maps.place Grid_planning.Leg.t) =
     |> Option.some
   else if Trainer_crossing.crosses t.world ~beaten leg then
     let now = ref at in
+    let steps = crossing_steps t ~beaten now in
     Some
       (Result.map
          (fun outcome -> (outcome, !now))
-         (Trainer_crossing.walk (crossing_steps t now) t.world ~beaten leg))
+         (Trainer_crossing.walk steps t.world ~beaten leg))
   else None
 
 let walk_one t ~beaten at (leg : Connected_maps.place Grid_planning.Leg.t) =
@@ -208,7 +189,7 @@ let walk_one t ~beaten at (leg : Connected_maps.place Grid_planning.Leg.t) =
     else None
   in
   match crossing with
-  | None -> Walked (walk_plain t at leg)
+  | None -> Walked (walk_plain t ~beaten at leg)
   | Some (Error cause) -> raise (Walk_failed cause)
   | Some (Ok (Walked, ended)) -> Walked ended
   | Some (Ok (Stopped_by_trainer { world; at; fought }, _)) ->
@@ -241,7 +222,9 @@ let rejoin t ~before (leg : Connected_maps.place Grid_planning.Leg.t) legs =
         (Printf.sprintf "Route: a sign ahead speaks at every hold; on from %s."
            (Tile_pos.to_string stop.tile));
       match replan t stop leg.direction legs with
-      | Some legs -> ({ place = stop; facing = Some leg.direction }, legs)
+      | Some legs ->
+          Walked_trail.knows t.walked stop;
+          ({ place = stop; facing = Some leg.direction }, legs)
       | None -> blocked_failure leg "no walk on from the sign")
   | [] -> blocked_failure leg "no sign on the maps is ahead: off the route"
   | _ -> blocked_failure leg "more than one sign could be ahead"
@@ -258,7 +241,8 @@ let past_trainer t (at : at) facing legs =
 
 (* [legs] walked from [at], past [beaten]: [Ok] where they end, or [Error]
    where a sign leaves the player, the walker, [beaten] and the legs on. *)
-let rec walk_past_trainer t ~beaten world at facing legs =
+let rec walk_past_trainer t ~beaten world (at : at) facing legs =
+  Walked_trail.knows t.walked at.place;
   let t = { t with world } in
   walk_on t ~beaten ~before:None at (past_trainer t at facing legs)
 
@@ -270,7 +254,12 @@ and walk_on t ~beaten ~before at legs =
       | Walked next -> walk_on t ~beaten ~before:(Some leg) next rest
       | Stopped_by_trainer (world, at, beaten) ->
           walk_past_trainer t ~beaten world at leg.direction legs
-      | exception Leg_blocked -> Error (t, beaten, rejoin t ~before leg legs))
+      | exception Leg_blocked stop -> stopped t ~beaten ~before leg legs stop)
+
+and stopped t ~beaten ~before leg legs = function
+  | Placed_by_trainer (world, at, fought) ->
+      walk_past_trainer t ~beaten:(fought @ beaten) world at leg.direction legs
+  | Sign_ahead -> Error (t, beaten, rejoin t ~before leg legs)
 
 let rec walk_legs t ~beaten ~rejoins at legs =
   match walk_on t ~beaten ~before:None at legs with
@@ -282,6 +271,7 @@ let rec walk_legs t ~beaten ~rejoins at legs =
       walk_legs t ~beaten ~rejoins:(rejoins + 1) at legs
 
 let walk t at legs =
+  Walked_trail.start_from t.walked at.place;
   Result.join
     (Walk_interrupts.watched (fun () ->
          match walk_legs t ~beaten:[] ~rejoins:0 at legs with
