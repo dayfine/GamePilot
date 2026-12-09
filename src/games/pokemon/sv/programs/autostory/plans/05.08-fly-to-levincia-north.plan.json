@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "the fork's checkpoint 55 (AutoStory Segment 24, PokemonSV_AutoStory_Segment_24.cpp), its start: the fork flies from Levincia Gym to Levincia (North) Pokecenter at the end of checkpoint 53",
+    "notes": "Starts where 05.07 ends: outside Levincia Gym's door after Iono's win. Flies to Levincia (North) Pokecenter, where the fork's Orthworm checkpoint starts. Ends on its flypoint."
+  },
+  "checkpoint": {
+    "id": "05.08-fly-to-levincia-north",
+    "title": "Fly to Levincia (North) Pokecenter",
+    "events": [
+      {
+        "id": "fly_to_levincia_north",
+        "kind": "fly",
+        "why": "fly from outside Levincia Gym to Levincia (North) Pokecenter's flypoint, as the fork does at the end of its Iono checkpoint",
+        "args": {
+          "from": "levincia_gym",
+          "to": "levincia_north_pokecenter"
+        }
+      }
+    ]
+  }
+}

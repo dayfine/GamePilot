@@ -1,0 +1,56 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "console A 2026-12-08: script walk-in after the user's fast drive triggered the scene; fork Segment 24 checkpoint_55 (phase 2)",
+    "notes": "Starts where 05.17-orthworm-chase ends, north of hole 2 on foot, camera at 10 deg with Orthworm on the ground straight ahead. Walks forward into it: the scene plays and Arven talks, then the battle starts (fork: walk_forward_until_dialog, clear_dialog STOP_BATTLE, confirm_titan_battle). Fights phase 2, a double battle beside Arven (as Klawf's), then A through the talk after it to the overworld (fork: run_wild_battle_press_A STOP_DIALOG, mash_button_till_overworld). Phase 2 unlocks the ride's high jump."
+  },
+  "checkpoint": {
+    "id": "05.18-orthworm-phase2",
+    "title": "Orthworm phase 2: the battle",
+    "events": [
+      {
+        "id": "walk_to_titan",
+        "kind": "walk",
+        "why": "walk by map reads north (~7 deg) at Orthworm, up on the ground beyond (641, 160), until its battle starts, through the scene and Arven's talk",
+        "time_limit_s": 120,
+        "args": {
+          "map": "east_province_three",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "orthworm",
+              "to": [641, 160],
+              "radius": 3
+            }
+          ],
+          "end": "battle"
+        }
+      },
+      {
+        "id": "battle_orthworm_2",
+        "kind": "titan_battle",
+        "why": "Orthworm's second phase beside Arven (a double battle)",
+        "time_limit_s": 900,
+        "args": {
+          "phases": 1,
+          "double_phases": [1],
+          "unlocks": ["high_jump"]
+        }
+      },
+      {
+        "id": "after_talk",
+        "kind": "mash_until_overworld",
+        "why": "A through the talk after the battle"
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
+      }
+    ]
+  }
+}
