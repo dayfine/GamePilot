@@ -11,16 +11,17 @@
    tap only turns, a step tap steps once unless it comes inside the lockout
    after the last one; a hold through a turn loses a walking tile.
 
-   Faults are injected through [faults], a hook per step, warp and turn tap,
-   as the fork's sim script injects them.
+   Faults are injected through [faults], a hook per step, warp and turn tap
+   and two warp delays, as the fork's sim script injects them.
 
    Where we differ: B held runs where the map allows it, at the fork's surf
    tile time (the fork does not model running); water is surfed on any step
    onto it, with no Surf field action as the fork's; a ledge hop takes
    two walking tiles at any gait (pokefirered's 32-frame jump), and a step on
-   rock stairs its slow time. A step onto a connected map stalls a tile at
-   the gait's tile time, and only where the world's edges stall. A tap held
-   on from the last with no release is a new press, not one hold.
+   rock stairs its slow time; a battle on a ledge hop is timed from its
+   landing tile, not the hop's start. A step onto a connected map stalls a
+   tile at the gait's tile time, and only where the world's edges stall. A
+   tap held on from the last with no release is a new press, not one hold.
 
    Not modelled yet: trainers' sight (every trainer stands as if beaten),
    wandering people (they stand on their tile), the Bicycle, spinners, lifts,
@@ -31,20 +32,27 @@ open Grid_geometry
 open Frlg_overworld
 module S = Scripted_screen
 
-(* What a step does beyond moving the player. *)
-type step_fault = Walks | Wild_battle
+(* What a step does beyond moving the player: [Wild_battle_flash_missed] is a
+   battle whose flash the walker does not see, only its screen seconds later,
+   as the fork's SimEncounter's seen_late. *)
+type step_fault = Walks | Wild_battle | Wild_battle_flash_missed
 
 (* What a step onto a warp does: [Dead_warp] leaves the player where they
    were, with no fade, as a wall would. *)
 type warp_fault = Warps | Dead_warp
 
 type faults = {
-  step : int -> Connected_maps.place -> step_fault;
-      (** Each step taken, numbered from 1, and where it landed. *)
+  step : int -> Connected_maps.place Grid_planning.Leg.step -> step_fault;
+      (** Each step taken, numbered from 1: where it landed, whether it may meet
+          a wild battle. *)
   warp : int -> warp_fault;  (** Each step onto a warp, numbered from 1. *)
   drops_turn_tap : int -> bool;
       (** Each tap that turns the player, numbered from 1: [true] if the game
           misses it, the player still facing the old way. *)
+  late_fade_ms : int;  (** Every warp's fade ends this much later. *)
+  fade_in_ms : int;
+      (** After every warp's fade the new map shows but takes no input for this
+          long, as the fork's SimTiming fade_in. *)
 }
 
 let no_faults =
@@ -52,37 +60,11 @@ let no_faults =
     step = (fun _ _ -> Walks);
     warp = (fun _ -> Warps);
     drops_turn_tap = (fun _ -> false);
+    late_fade_ms = 0;
+    fade_in_ms = 0;
   }
 
-(* How long after a step's press each thing shows, in ms, and the battle's
-   own times. *)
-type timing = {
-  flash_ms : int;
-  flash_shown_ms : int;  (** A flash's darkest frames last this long. *)
-  battle_screen_ms : int;
-  message_ms : int;
-  message_close_ms : int;
-  fade_ms : int;  (** From the step's end to the new map. *)
-  battle_ms : int;  (** A battle, from its screen to fled. *)
-  battle_exit_lockout_ms : int;
-  longest_tap_ms : int;  (** The longest press that is a tap. *)
-  step_tap_lockout_ms : int;
-}
-
-let timing =
-  {
-    flash_ms = 300;
-    flash_shown_ms = 60;
-    battle_screen_ms = 3700;
-    message_ms = 400;
-    message_close_ms = 1000;
-    fade_ms = 1000;
-    battle_ms = 10000;
-    battle_exit_lockout_ms = 500;
-    longest_tap_ms = 133;
-    step_tap_lockout_ms = 620;
-  }
-
+let timing = Sim_timing.timing
 let mechanics = Move_mechanics.frlg
 
 (* A frame about every 16 ms, as the console's 60 fps. *)
@@ -151,18 +133,22 @@ let bump t d ~at =
    the new map, which takes input once it shows. *)
 let fade t ~ends =
   t.warps <- t.warps + 1;
-  t.free_at <- ends + timing.fade_ms;
+  let shows = ends + timing.fade_ms + t.faults.late_fade_ms in
+  t.free_at <- shows + t.faults.fade_in_ms;
   show t ~at_ms:ends S.Black;
-  show t ~at_ms:t.free_at S.Overworld;
+  show t ~at_ms:shows S.Overworld;
   note t "warped to %s." (Frlg_world.place_text t.world t.place)
 
-let wild_battle t ~at =
+let wild_battle t ~flash ~at =
   t.battle <- true;
   t.free_at <- max_int;
-  show t ~at_ms:(at + timing.flash_ms) S.Flash;
-  show t ~at_ms:(at + timing.flash_ms + timing.flash_shown_ms) S.Overworld;
+  if flash then (
+    show t ~at_ms:(at + timing.flash_ms) S.Flash;
+    show t ~at_ms:(at + timing.flash_ms + timing.flash_shown_ms) S.Overworld);
   show t ~at_ms:(at + timing.battle_screen_ms) S.Battle;
-  note t "a wild battle on %s." (Frlg_world.place_text t.world t.place)
+  note t "a wild battle on %s%s."
+    (Frlg_world.place_text t.world t.place)
+    (if flash then "" else " (flash missed)")
 
 let move t (step : Connected_maps.place Grid_planning.Leg.step) =
   t.place <- step.next;
@@ -192,13 +178,18 @@ let rec take_steps t d ~running ~at ~until =
         in
         if at < until then walk_step t d step ~running ~at ~until
 
+(* A battle's times count from the step's start, as the fork's; a ledge
+   hop's from its landing tile, where the game sets the battle off. *)
 and walk_step t d step ~running ~at ~until =
   let ends = at + step_ms t ~running t.place d step.next in
+  let hop = Frlg_steps.hop_tiles t.world t.place d > 1 in
+  let battle_at = if hop then ends - walk_tile_ms d else at in
   move t step;
   if step.warped then fade t ~ends
   else
-    match t.faults.step t.steps t.place with
-    | Wild_battle -> wild_battle t ~at
+    match t.faults.step t.steps step with
+    | Wild_battle -> wild_battle t ~flash:true ~at:battle_at
+    | Wild_battle_flash_missed -> wild_battle t ~flash:false ~at:battle_at
     | Walks -> take_steps t d ~running ~at:ends ~until
 
 (* A hold that starts facing another way loses a walking tile to the turn. *)
