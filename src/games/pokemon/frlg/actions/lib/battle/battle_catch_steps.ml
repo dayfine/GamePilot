@@ -19,7 +19,7 @@ type phase1_slots = {
   spore_move : int;
   swiper_slot : int;
   false_swipe_move : int;
-  use_sleeper_as_wall : bool;
+  wall_slot : int option;
   send_in_order : int list;
 }
 
@@ -51,7 +51,7 @@ let default_phase1_slots : phase1_slots =
     spore_move = 1;
     swiper_slot = 2;
     false_swipe_move = 1;
-    use_sleeper_as_wall = false;
+    wall_slot = None;
     send_in_order = [ 1; 2; 3; 4; 5 ];
   }
 
@@ -263,19 +263,21 @@ let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
 let phase1_policy ?(ball_name = default_ball_name)
     ?(max_balls = default_max_balls) ?(max_turns = default_max_turns)
     (s : phase1_slots) : CS.policy =
-  let wall : CS.wall_config option =
-    if s.use_sleeper_as_wall then
-      Some
-        {
-          slot = s.sleeper_slot;
-          heal_move_slot = None;
-          hp_floor = default_hp_floor;
-        }
-    else None
+  let wall =
+    Option.map
+      (fun slot : CS.wall_config ->
+        { slot; heal_move_slot = None; hp_floor = default_hp_floor })
+      s.wall_slot
+  in
+  (* After a faint the wall comes in first: it takes the hits. *)
+  let send_in_order =
+    match s.wall_slot with
+    | Some w -> w :: List.filter (( <> ) w) s.send_in_order
+    | None -> s.send_in_order
   in
   build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot:s.sleeper_slot
     ~spore_move:s.spore_move ~swiper_slot:s.swiper_slot
-    ~false_swipe_move:s.false_swipe_move ~wall ~send_in_order:s.send_in_order
+    ~false_swipe_move:s.false_swipe_move ~wall ~send_in_order
 
 let phase2_policy ?(ball_name = default_ball_name)
     ?(max_balls = default_max_balls) ?(max_turns = default_max_turns)

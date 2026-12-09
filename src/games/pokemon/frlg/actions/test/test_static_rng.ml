@@ -336,7 +336,7 @@ let test_legacy_retry_loop () =
   check_eq ~show:string_of_int "legacy attempts" 2 r.attempts
 
 (* Moltres, 2026-12-09: the plan's status_move picks Stun Spore (move 2)
-   for the sleeper; 5 is no move slot. *)
+   for the sleeper (5 is no move slot), and wall_slot a tank. *)
 let test_status_move () =
   let decode json = Static_rng.decode ~fallback (obj json) in
   let status_move json =
@@ -356,6 +356,24 @@ let test_status_move () =
   check_eq ~show "phase2 status_move" (Some 3)
     (status_move
        {|{"species": "moltres", "catch_mode": "phase2", "status_move": 3}|});
+  let wall json =
+    match (Result.get_ok (decode json)).catch_mode with
+    | Wild_rng_plan.Catch_policy { policy; _ } ->
+        ( Option.map
+            (fun (w : Pokemon_catch.Catch_state.wall_config) -> w.slot)
+            policy.wall,
+          policy.send_in_order )
+    | Wild_rng_plan.Throw_only -> (None, [])
+  in
+  let show_wall (w, order) =
+    show w ^ " / " ^ String.concat "," (List.map string_of_int order)
+  in
+  check_eq ~show:show_wall "phase1 default: no wall"
+    (None, [ 1; 2; 3; 4; 5 ])
+    (wall {|{"species": "moltres", "catch_mode": "phase1"}|});
+  check_eq ~show:show_wall "Blastoise (4) walls and comes in first"
+    (Some 4, [ 4; 1; 2; 3; 5 ])
+    (wall {|{"species": "moltres", "catch_mode": "phase1", "wall_slot": 4}|});
   check_eq ~show:string_of_bool "status_move 5 refused" true
     (Result.is_error
        (decode

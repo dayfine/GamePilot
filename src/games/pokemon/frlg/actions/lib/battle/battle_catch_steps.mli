@@ -37,10 +37,11 @@ type phase1_slots = {
       (** 1-based party slot of the False Swipe user (default 2:
           Farfetch'd/Scyther). *)
   false_swipe_move : int;  (** 1-based move slot of False Swipe. *)
-  use_sleeper_as_wall : bool;
-      (** Retreat from the False Swiper to [sleeper_slot] to take hits while
-          throwing balls. Off by default: the retreat is a turn a sleeping foe
-          may wake on. Not in the fork. *)
+  wall_slot : int option;
+      (** 1-based party slot of the wall the False Swiper retreats to before
+          balls, and the first sent in after a faint (a plan's [wall_slot], e.g.
+          a Lv 100 Blastoise); [None] (default): no retreat, as the retreat is a
+          turn a sleeping foe may wake on. Not in the fork. *)
   send_in_order : int list;
       (** Ordered 1-based party slots to send in on a forced switch after a
           faint. *)
@@ -68,8 +69,7 @@ val default_config : config
 
 val default_phase1_slots : phase1_slots
 (** Default Phase 1 layout: Slot 1 Spore (move 1) Parasect, Slot 2 False Swipe
-    (move 1) Farfetch'd/Scyther, no sleeper wall, send-in order
-    [[1; 2; 3; 4; 5]]. *)
+    (move 1) Farfetch'd/Scyther, no wall, send-in order [[1; 2; 3; 4; 5]]. *)
 
 val default_phase2_slots : phase2_slots
 (** Default Phase 2 layout: Slot 1 Parasect with Spore (move 1) and False Swipe
