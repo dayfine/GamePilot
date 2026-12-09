@@ -119,8 +119,9 @@ type false_swipe_config = {
   slot : int;  (** 1-based party slot of the False Swipe user. *)
   move_slot : int;  (** 1-based move slot of False Swipe. *)
   require_status : bool;
-      (** When [true], apply a status condition before sending in the False
-          Swiper and switch to a healthy wall before throwing balls. *)
+      (** When [true], apply a status before sending in the False Swiper (unless
+          no status setter is left and the foe is in the red), and switch to a
+          healthy wall before throwing balls. *)
   hp_floor : float;
       (** Minimum HP ratio before retreating to the wall (or healing). *)
 }

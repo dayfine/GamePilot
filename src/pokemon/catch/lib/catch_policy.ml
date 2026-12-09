@@ -186,13 +186,8 @@ let heavy_chip_command policy state =
   | Some ratio, Some hc -> heavy_chip_for policy state ratio hc
   | _ -> None
 
-(* The foe's HP bar turns red at a fifth of its HP. *)
-let foe_red_zone = 0.20
-
 let foe_statused state =
-  match state.foe_status with
-  | Some status -> is_statused status
-  | None -> false
+  Option.fold ~none:false ~some:is_statused state.foe_status
 
 (* With the False Swiper gone (fainted, or False Swipe out of PP), a statused
    foe in the red is worth balls (it catches nearly as well as at 1 HP); any
@@ -202,7 +197,7 @@ let swiper_lost_command policy state =
   | Some fs, Some ratio
     when role_lost state fs.slot fs.move_slot
          && ratio > Foe_condition.hp_threshold policy state
-         && not (foe_statused state && ratio <= foe_red_zone) ->
+         && not (foe_statused state && Foe_condition.in_red state) ->
       let why =
         if is_fainted state fs.slot then "false swiper fainted"
         else "False Swipe out of PP"
@@ -210,9 +205,13 @@ let swiper_lost_command policy state =
       Some (Pause_for_user ("foe above HP target and " ^ why))
   | _ -> None
 
+(* With nobody left to set a status, a foe in the red is swiped awake. *)
 let chip_for_swiper policy state (fs : false_swipe_config) =
+  let awake_ok =
+    live_status_setter policy state = None && Foe_condition.in_red state
+  in
   if role_lost state fs.slot fs.move_slot then None
-  else if fs.require_status && needs_status state then
+  else if fs.require_status && needs_status state && not awake_ok then
     status_or_pause policy state
   else
     Some
