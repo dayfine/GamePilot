@@ -14,8 +14,9 @@
    Faults are injected through [faults], a hook per step, warp and turn tap,
    as the fork's sim script injects them.
 
-   Where we differ: B held runs where the map allows it and water is surfed,
-   both at the running tile time (the fork models neither); a ledge hop takes
+   Where we differ: B held runs where the map allows it, at the fork's surf
+   tile time (the fork does not model running); water is surfed on any step
+   onto it, with no Surf field action as the fork's; a ledge hop takes
    two walking tiles at any gait (pokefirered's 32-frame jump), and a step on
    rock stairs its slow time. A step onto a connected map stalls a tile at
    the gait's tile time, and only where the world's edges stall. A tap held
