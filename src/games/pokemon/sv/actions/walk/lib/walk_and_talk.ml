@@ -38,6 +38,7 @@ type game_steps = {
   read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
   read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
+  read_orthworm : unit -> bool;
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
   now : unit -> float;
@@ -253,6 +254,14 @@ let finish_walk steps ~name = function
   | Some Walk.Talk_probe -> push_to_talk steps ~name Story_walk.talk_probe
   | Some Walk.Battle ->
       Battle_start.until_battle (battle_start_steps steps ~name)
+  | Some Walk.Orthworm_in_sight ->
+      Orthworm_sight.until_in_sight
+        {
+          read_orthworm = steps.read_orthworm;
+          now = steps.now;
+          failed = failed ~name;
+          log = log steps ~name;
+        }
 
 let walk_on steps ~name ~travel ~ends_on_foot
     ({ by; recenter; path; until } : Walk.t) =
