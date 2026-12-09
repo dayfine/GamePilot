@@ -33,13 +33,13 @@ type point = { x : float; y : float }
 (** A point on a region's map in px at default zoom (640-wide frame); [x] grows
     east, [y] north. *)
 
-(** The icon a fly's last step puts the cursor on, as the fork's [FlyPoint]
+(** The icon a fly's last step puts the cursor on, as the fork's fly does
     (Programs/PokemonSV_WorldNavigation.cpp). *)
 type flypoint =
-  | Pokecenter  (** A Pokémon Center's icon ([FlyPoint::POKECENTER]). *)
+  | Pokecenter  (** A Pokémon Center's icon. *)
   | Fast_travel
       (** A fast-travel icon, a blue disc with a white wing, for a flypoint with
-          no Center ([FlyPoint::FAST_TRAVEL]). *)
+          no Center. *)
 
 val flypoint_name : flypoint -> string
 (** ["pokecenter"] or ["fast_travel"], as the table writes it. *)
