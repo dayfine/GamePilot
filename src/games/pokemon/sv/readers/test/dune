@@ -449,4 +449,5 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.switch
   image_probe_fixtures))
