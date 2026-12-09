@@ -135,3 +135,22 @@ fenced field, a river with a bridge and a cliff crossed by a road, swims to an i
 round an `--avoid` circle; on a
 crop of the Mesagoza east to Artazon map (`testdata/sv_artazon_road.png`) it rides the pale road
 the console rode to South Province (Area Three)'s Pokecenter.
+
+## A small area's plane from run frames
+
+Where the route planner can't see the ground (a pit, a Titan arena, a town corner, a ledge),
+`sv_area_plane.py` rebuilds a top-down plane from a run's or a hand drive's frames, so legs can
+be checked against what the camera saw before they run. It needs numpy and OpenCV.
+
+- `track RUN_DIR --map PGM --around X,Y` reads each frame's pose: the heading from the
+  minimap's N arc, the position by matching the minimap ring on the reference PGM (as
+  `minimap_position.ml` does), with a speed-limited Viterbi pass over each frame's best peaks,
+  since one frame's best is often wrong near icons.
+- `plane --map PGM --box X0,Y0,X1,Y1` draws the map crop scaled up with a 10 px grid, named
+  points, the track, view cones at chosen frames and candidate legs with their heading and
+  length.
+- `pairs RUN_DIR ...` puts each chosen frame beside the plane centred on its pose: a landmark
+  in the frame should sit on the same side of the cone.
+
+The script's docstring has the full flags. 05.13 to 05.15's Orthworm legs were drawn this way
+on `east_province_three`.
