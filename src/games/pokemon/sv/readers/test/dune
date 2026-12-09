@@ -382,3 +382,19 @@
   gamepilot.wire
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_main_menu)
+ (modules test_main_menu)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))

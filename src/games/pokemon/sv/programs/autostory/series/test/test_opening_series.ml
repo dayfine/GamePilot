@@ -162,8 +162,9 @@ let cortondo_gym_battle_plan =
    mounting, riding north and pushing through the front doors; the first
    pass's wire log, which started without a reload. The fly now reads the menu
    at the map's cursor (Sv_readers.Map_place_menu), whose probes these logs
-   predate: both replays diverge at the fly's subscribe until a console pass
-   records them again. *)
+   predate: both replays get past the fly's subscribe (a probe added since a
+   recording reads missing) and diverge where the fly reads the menu at the
+   cursor, until a console pass records them again. *)
 let fly_blueberry_to_academy_plan = "fly_blueberry_to_academy.plan.json"
 
 (* One walk by ride that mounts itself: console A's pass of this probe on
@@ -335,18 +336,20 @@ let new_game_any_language _ =
       assert_bool message (String.starts_with ~prefix:"replay diverged" message)
 
 (* A log recorded before the fly read the menu at the map's cursor: the run
-   matches it up to the fly's subscribe (id 8), which now adds the menu's
-   probes. *)
+   matches it up to that read, which finds the menu's probes missing, so the
+   run gives up the fly (its unsubscribe) where the log pressed on, at wire log
+   line [line]. *)
 let diverges_at_fly ?(options = [ "language=zh-Hant" ]) ?(check_game = false)
-    ?(subscribe_id = 8) ~plan log _ =
+    ~line ~plan log _ =
   assert_that
     (Runs.replay ~check_game log plan options)
     (is_error_and_holds
        (all_of
           [
-            contains_substring "replay diverged";
             contains_substring
-              (Printf.sprintf "log has subscribe (id %d)" subscribe_id);
+              (Printf.sprintf "replay diverged: wire log line %d:" line);
+            contains_substring "program sent unsubscribe";
+            contains_substring "log has submit";
           ]))
 
 let () =
@@ -462,15 +465,15 @@ let () =
            >:: replay ~save_end:true ~plan:terarium_plan
                  ~options:[ "language=zh-Hant" ] "terarium.wire.jsonl" 0;
            "fly from Blueberry to the academy: diverges at the menu's probes"
-           >:: diverges_at_fly ~plan:fly_blueberry_to_academy_plan
+           >:: diverges_at_fly ~line:126 ~plan:fly_blueberry_to_academy_plan
                  "fly_blueberry_to_academy.wire.jsonl";
            "a walk by ride after a fly: diverges at the menu's probes"
-           >:: diverges_at_fly ~plan:ride_into_academy_plan
+           >:: diverges_at_fly ~line:247 ~plan:ride_into_academy_plan
                  "ride_into_academy.wire.jsonl";
            "fly back to Cortondo West: diverges at the menu's probes"
            >:: diverges_at_fly ~plan:back_to_cortondo_plan ~check_game:true
                  ~options:[ "language=en"; "game=violet" ]
-                 ~subscribe_id:18 "back_to_cortondo.wire.jsonl";
+                 ~line:378 "back_to_cortondo.wire.jsonl";
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;

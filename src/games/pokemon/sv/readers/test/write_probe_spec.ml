@@ -34,7 +34,9 @@
    {!Sv_readers.Yes_no} and {!Sv_readers.Overworld}; given [white-triangle],
    the hide-and-seek's white triangle ({!Sv_readers.White_triangle}); given
    [orthworm], Orthworm's body above the player
-   ({!Sv_readers.Orthworm_in_sight}). Each
+   ({!Sv_readers.Orthworm_in_sight}); given [main-menu], the main menu's
+   cursor on either side ({!Sv_readers.Main_menu}, {!Sv_readers.Menu_highlight},
+   {!Sv_readers.Menu_rows}). Each
    template is named by
    its file, which the script copies beside the spec. *)
 
@@ -101,6 +103,18 @@ let dex_rewards_probes ~gray =
   in
   List.filter (fun (p : Wire.probe_spec) -> p.kind = gray_kind = gray) screens
 
+(* The main menu's readers, the party cards' strips once. *)
+let main_menu_probes () =
+  let open Sv_readers in
+  let party = Main_menu.party_probes ~picture:native in
+  let others probes =
+    List.filter (fun (p : Wire.probe_spec) -> not (List.mem p party)) probes
+  in
+  Main_menu.probes ~picture:native
+  @ party
+  @ others (Menu_highlight.probes ~picture:native)
+  @ others (Menu_rows.probes ~picture:native)
+
 let () =
   match Sys.argv with
   | [| _; "radar" |] ->
@@ -160,6 +174,7 @@ let () =
            ~template:(base Sv_readers.White_triangle.template))
   | [| _; "orthworm" |] ->
       print (Sv_readers.Orthworm_in_sight.probes ~picture:native)
+  | [| _; "main-menu" |] -> print (main_menu_probes ())
   | [| _; "dex-rewards" |] -> print (dex_rewards_probes ~gray:false)
   | [| _; "dex-counts" |] -> print (dex_rewards_probes ~gray:true)
   | [| _; tag |] -> print (new_game_probes tag)
@@ -169,4 +184,4 @@ let () =
          map-tutorial [LANGUAGE] | starter | radar | player-arrow | map-region \
          | map-place-menu | pokecenter-icons | fast-travel-icons | ride | \
          battle-menu | dex-rewards | dex-counts | remember-moves | evolution | \
-         white-triangle | orthworm"
+         white-triangle | orthworm | main-menu"
