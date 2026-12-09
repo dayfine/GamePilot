@@ -1,8 +1,8 @@
 (** Which of a battle's healing rules ({!Heal_rule}) heals at an action menu,
-    and the row its item sits on by then. Pure: the game's battle reads the
-    battler's status and HP bar, asks {!pick}, uses the item on {!row} and
-    reports back with {!used} or {!drop}. Rules are kept in plan order; a rule
-    whose item could not be used drops only itself. *)
+    and its item by then: a row, or a kind the game finds in its bag. Pure: the
+    game's battle reads the battler's status and HP bar, asks {!pick}, uses
+    {!item} and reports back with {!used} or {!drop}. Rules are kept in plan
+    order; a rule whose item could not be used drops only itself. *)
 
 type t
 (** The rules and how often each has healed in this battle. *)
@@ -28,9 +28,10 @@ val pick : ?hp_fraction:float -> t -> poisoned:bool -> hp_low:bool -> int option
     with an [hp_below] limit holds only while [hp_fraction] (the bar lit, 0 to
     1) is under it; with no [hp_fraction] it waits. *)
 
-val row : t -> int -> int
-(** Rule [i]'s item row now: its plan row, less one for each row above it whose
-    item has run out (as many used as its [stock]). *)
+val item : t -> int -> Heal_rule.item
+(** Rule [i]'s item now. A [Row]: its plan row, less one for each row above it
+    whose item has run out (as many used, by the [Row] rules on it, as its
+    [stock]). A [Kind] as the plan gives it. *)
 
 val used : t -> int -> t
 (** Rule [i] has healed once more. *)

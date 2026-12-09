@@ -403,6 +403,21 @@ let test_heal_unavailable_falls_through _ =
     (Heal_policy.Heal_rule.of_max_uses 5)
   |> assert_bag_battle ~rows:[]
 
+(* A rule by item kind is not found in SV's Bag yet: it drops without opening
+   the Bag, and the lead attacks. *)
+let test_kind_rule_drops _ =
+  run_bag_battle ~stock:[| 3; 0; 0; 0; 0; 0 |] ~hp:yellow_hp ~poisoned:false
+    [
+      {
+        item = Kind Hp_restore;
+        trigger = Hp_yellow;
+        max_uses = 2;
+        stock = None;
+        hp_below = None;
+      };
+    ]
+  |> assert_bag_battle ~rows:[]
+
 (* A poisoned lead with yellow HP, two rules: a Super Potion first (row 0, one
    in the Bag), then a Full Heal on poison (row 2 at the start). The potion
    heals at menu 1 and runs out, so the Full Heal is on row 1 at menu 2; the
@@ -411,14 +426,14 @@ let test_heal_rules_poison_after_potion _ =
   let heal : Heal_policy.Heal_rule.t list =
     [
       {
-        row = 0;
+        item = Row 0;
         trigger = Hp_yellow;
         max_uses = 1;
         stock = Some 1;
         hp_below = None;
       };
       {
-        row = 2;
+        item = Row 2;
         trigger = Poisoned;
         max_uses = 1;
         stock = None;
@@ -440,9 +455,15 @@ let test_heal_rules_poison_after_potion _ =
    used, and then the Super Potion on row 0 for the yellow HP. *)
 let atticus_rules : Heal_policy.Heal_rule.t list =
   [
-    { row = 2; trigger = Poisoned; max_uses = 2; stock = None; hp_below = None };
     {
-      row = 0;
+      item = Row 2;
+      trigger = Poisoned;
+      max_uses = 2;
+      stock = None;
+      hp_below = None;
+    };
+    {
+      item = Row 0;
       trigger = Hp_yellow;
       max_uses = 3;
       stock = Some 3;
@@ -925,6 +946,7 @@ let () =
            >:: test_full_heal_on_row_2;
            "the Bag reopening on row 2 steps up to row 0"
            >:: test_bag_reopens_on_a_lower_row;
+           "a rule by item kind drops, for now" >:: test_kind_rule_drops;
            "a failed heal rule drops only itself"
            >:: test_failed_rule_drops_only_itself;
            "the older HP rule subscribes no badge probe"
