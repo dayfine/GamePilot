@@ -41,16 +41,17 @@ let expected =
 let frames = fixture "fixtures/orthworm.probes.jsonl"
 let shifted = fixture "fixtures/orthworm.shifted.probes.jsonl"
 let shifts = 9
-let in_middle (x, y) = x > 0.40 && x < 0.60 && y > 0.20 && y < 0.45
+
+let in_middle =
+  pair
+    (is_between (module Float_ord) ~low:0.40 ~high:0.60)
+    (is_between (module Float_ord) ~low:0.20 ~high:0.45)
 
 let assert_read path probes =
-  let shows = List.assoc (frame_name path) expected in
   let read = Orthworm_in_sight.read (measurements probes) in
-  assert_that (Option.is_some read) (equal_to ~printer:string_of_bool shows);
-  Option.iter
-    (fun ((x, y) as c) ->
-      assert_bool (Printf.sprintf "Orthworm at (%.2f, %.2f)" x y) (in_middle c))
-    read
+  if List.assoc (frame_name path) expected then
+    assert_that read (is_some_and in_middle)
+  else assert_that read is_none
 
 let case (path, probes) = path >:: fun _ -> assert_read path probes
 
