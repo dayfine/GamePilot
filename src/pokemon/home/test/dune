@@ -54,3 +54,43 @@
   gamepilot.effects
   gamepilot.pokemon_home
   image_probe_fixtures))
+
+(executable
+ (name write_icon_probe_spec)
+ (modules write_icon_probe_spec)
+ (libraries yojson gamepilot.wire gamepilot.pokemon_home))
+
+(executable
+ (name icon_cross_frame)
+ (modules icon_cross_frame)
+ (libraries
+  gamepilot.wire
+  gamepilot.repo_io
+  gamepilot.pokemon_home
+  gamepilot.home_dex_plan
+  gamepilot.home_dex_format
+  image_probe_fixtures))
+
+(rule
+ (deps fixtures/icons.probes.jsonl.gz)
+ (action
+  (with-stdout-to
+   icons.probes.jsonl
+   (run gzip -dc fixtures/icons.probes.jsonl.gz))))
+
+(rule
+ (deps fixtures/icons.shifted.probes.jsonl.gz)
+ (action
+  (with-stdout-to
+   icons.shifted.probes.jsonl
+   (run gzip -dc fixtures/icons.shifted.probes.jsonl.gz))))
+
+(test
+ (name test_icon_match)
+ (modules test_icon_match)
+ (deps icons.probes.jsonl icons.shifted.probes.jsonl)
+ (libraries
+  gamepilot.wire
+  gamepilot.table_test
+  gamepilot.pokemon_home
+  image_probe_fixtures))
