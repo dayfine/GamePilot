@@ -866,6 +866,33 @@ description and guide prose (R25). Three things follow:
   changes only comment lines, `notes` or `why` needs a contract change in the same PR to justify
   it; the PR body is read against `gh api --paginate "repos/dayfine/GamePilot/pulls/<N>/files"`.
 
+## From the session of 2026-12-09 (reader test images)
+
+### R37 A reader is tested on enough real frames, and lands in its own PR
+
+A reader (a module that turns probe results into a reading of the screen) is tested on real
+console frames that cover what it must tell apart: several frames where it should read yes
+(different runs, both games or languages where the game has them, day and night, different
+backgrounds) and several where it must read no (the screens it is most likely to confuse with its
+target, not only an empty field). Each frame also gets the shifted copies of the reader fixture
+pattern, and the test prints the headroom between the weakest yes and the strongest no. A new
+reader, or a reader change that moves its boxes or thresholds, goes in a PR of its own; the
+behaviour that uses it (an action, a battle or walk rule, a plan) follows in the next PR.
+
+- Why: "should there be more than one test image? every reader image should have sufficent test
+  images, and preferablly separate reader change from other changes -- make them a rule" (user,
+  2026-12-09, in session, on #1201, whose Wild_ball_button template was cut from one frame and
+  shipped with the trainer-battle change).
+- Bad: a template reader with one positive frame, merged in the same PR as the battle rule that
+  trusts it.
+- Good: a reader PR with six positives across games and lighting, eight negatives (trainer, gym,
+  Titan and Team Star menus, the Bag, the overworld), shifted copies and a headroom line; the
+  battle rule in the PR after it.
+- Find: on a PR, `git diff --name-only origin/main...<tip>` lists `readers/lib/` files next to
+  `actions/` or `plans/` files (split them); count the reader's images under
+  `readers/test/images/<reader>/` (fewer than about six positives or six negatives needs a reason
+  in the PR body). In a tree audit, list each reader's image folder and count.
+
 ## AGENTS.md hard rules no lint checks yet
 
 Each is stated in `AGENTS.md` (the name below is its bold lead); the auditor runs the recipe and
