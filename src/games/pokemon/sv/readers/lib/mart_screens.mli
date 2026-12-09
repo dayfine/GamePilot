@@ -1,7 +1,7 @@
-(** Reader: a Poké Mart's screens (1080p, any language): the clerk's menu with
-    its cursor on "I'd like to buy", and the buying list with its cursor's row.
-    GamePilot's own: the fork's Mass Purchase (PokemonSV_MassPurchase.cpp)
-    starts on the list and reads neither. *)
+(** Reader: a Poké Mart's screens (1080p; tested on English Violet): the clerk's
+    menu with its cursor on "I'd like to buy", and the buying list with its
+    cursor's row. GamePilot's own: the fork's Mass Purchase
+    (PokemonSV_MassPurchase.cpp) starts on the list and reads neither. *)
 
 val list_rows : int
 (** The rows the list shows at once: 10. *)
