@@ -18,6 +18,9 @@ module Move_type = Move_type
 module Remember_move = Remember_move
 (** {!Remember_move}: one move a party member remembers. *)
 
+module Heal_rule = Heal_rule
+(** {!Heal_rule}: one reactive healing rule of a trainer battle. *)
+
 (** Where the player stands: a zone ({!Engine_rules.Zone_pose}). *)
 module Pose :
   Engine_rules.POSE
@@ -106,17 +109,17 @@ module Action : sig
             after a ride no walk started (such as the ride tutorial), so the
             checkpoint ends on foot. *)
     | Trainer_battle of {
-        heal_max_uses : int;
+        heal : Heal_rule.t list;
         terastallize : bool;
         confirm_intro : bool;
         end_on_dialog : bool;
         double : bool;
         moves : int list;
       }
-        (** A plan's [trainer_battle]: a trainer battle through
-            {!Pokemon_battle.Scripted_battle}, its fields as
-            {!Sv_actions.Trainer_battle.run}'s arguments; [moves] (default
-            {!default_move_slots}) are the move slots tried in order. *)
+        (** A plan's [trainer_battle] ({!Sv_actions.Trainer_battle.run}): the
+            lead heals by [heal] (a plan's ["heal"], or its older
+            ["heal_max_uses"]); [moves] (default {!default_move_slots}) are
+            tried in order, a slot left out never used. *)
     | Titan_battle of {
         phases : int;
         ends : titan_end;

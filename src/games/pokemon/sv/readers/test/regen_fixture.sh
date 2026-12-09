@@ -106,7 +106,23 @@
 # dot, one hidden under an icon, a field and the map app; PNG, each redacted to
 # the probed boxes by redact_frame.py with KEEP 'sv\.(player_arrow|radar_north)')
 # probed with Radar_north's and Player_arrow's boxes (write_probe_spec.exe
-# player-arrow), the N's template beside the spec, shifted as the radar's.
+# player-arrow), the N's template beside the spec, shifted as the radar's. And
+# fixtures/battle-status.probes.jsonl and its .shifted.probes.jsonl:
+# images/battle-status (console A's Scarlet in Traditional Chinese at
+# Atticus's battle, 05.21 of 2026-12-09: 640-wide run frames of the action
+# menu with Skeledirge poisoned (full, orange and low HP) and with no status
+# (Skeledirge, Fletchinder, the Starmobile's phase), and 1080p captures
+# poisoned and with no status; PNG, each redacted to the probed boxes by
+# redact_frame.py with KEEP 'sv\.battle_') probed with Battle_status's badge and Battle_hp's
+# tip (write_probe_spec.exe battle-status), shifted as the radar's. And
+# fixtures/battle-bag.probes.jsonl and its .shifted.probes.jsonl:
+# images/battle-bag (console A's Scarlet at Atticus's battle, 05.21 runs of
+# 2026-12-09: 640-wide run frames of the battle's Bag with row 0 lit, the
+# Use box on rows 0 and 2, the box fading in, Cancel chosen, and no Bag: the
+# action menu, the field, the party's submenu; PNG, each redacted to the
+# probed boxes by redact_frame.py with KEEP 'sv\.battle_bag')
+# probed with Battle_bag's boxes (write_probe_spec.exe battle-bag), shifted
+# as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -354,3 +370,29 @@ cp "$here"/images/player-arrow/*.png "$pa"
   "$pa/shifted" $(ls *.png))
 (cd "$pa/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/player-arrow.shifted.probes.jsonl"
+
+bs="$work/battle-status"
+mkdir -p "$bs/shifted"
+for dir in "$bs" "$bs/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" battle-status > "$dir/spec.json"
+done
+cp "$here"/images/battle-status/*.png "$bs"
+(cd "$bs" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/battle-status.probes.jsonl"
+(cd "$here/images/battle-status" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$bs/shifted" $(ls *.png))
+(cd "$bs/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/battle-status.shifted.probes.jsonl"
+
+bb="$work/battle-bag"
+mkdir -p "$bb/shifted"
+for dir in "$bb" "$bb/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" battle-bag > "$dir/spec.json"
+done
+cp "$here"/images/battle-bag/*.png "$bb"
+(cd "$bb" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/battle-bag.probes.jsonl"
+(cd "$here/images/battle-bag" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$bb/shifted" $(ls *.png))
+(cd "$bb/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/battle-bag.shifted.probes.jsonl"

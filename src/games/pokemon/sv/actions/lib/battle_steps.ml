@@ -3,9 +3,6 @@ module B = Pokemon_battle.Battle
 open Battle_press
 
 let dialog_cooldown_ms = 250
-let bag_open_timeout_ms = 1_200
-let bag_settle_ms = 1_200
-let bag_apply_wait_ms = 2_000
 let move_open_timeout_ms = 2_500
 let refuse_check_ms = 3_200
 
@@ -15,16 +12,12 @@ let refuse_check_ms = 3_200
 type waits = { post_battle_a_after_ms : int; idle_limit_ms : int }
 
 let waits = { post_battle_a_after_ms = 65_000; idle_limit_ms = 30_000 }
-let battle_menu_slots = 4
-let bag_slot = 2
-let bag_back_attempts = 3
 
 let overworld_shown () =
   Option.fold ~none:false ~some:Overworld.shown (read_frame ())
 
 let battle_menu () = Option.bind (read_frame ()) Battle_menu.read
 let move_menu () = Option.bind (read_frame ()) Battle_move_menu.read
-let party_menu () = Option.bind (read_frame ()) Battle_party_menu.read
 
 let probes ?(with_hp = false) ?(confirm_intro = false) ?(double = false)
     ?(end_on_dialog = false) ?(wild = false) ~picture () =
@@ -229,40 +222,6 @@ let use_move ~log ~double ~terastallize ~terastallized ~slot ~target:_ ~expect:_
   | None -> B.Not_done "SV move menu did not open"
   | Some _ -> pick_move_slot ~log ~double ~terastallize ~terastallized slot
 
-let rec press_times n button =
-  if n > 0 then (
-    press button;
-    press_times (n - 1) button)
-
-let battle_menu_closed () =
-  if Option.is_none (battle_menu ()) then Some () else None
-
-let rec back_out_bag attempts =
-  if attempts > 0 && Option.is_none (battle_menu ()) then (
-    press ~cooldown_ms:settle_ms Wire.B;
-    back_out_bag (attempts - 1))
-
-let apply_heal_item ~log target_slot =
-  press ~cooldown_ms:settle_ms Wire.A;
-  press_times target_slot Wire.Down;
-  press ~cooldown_ms:bag_apply_wait_ms Wire.A;
-  log "SV battle: used healing item";
-  true
-
-let use_item ~log (item : unit B.item) =
-  ignore (step_cursor ~read:battle_menu ~max_steps:battle_menu_slots bag_slot);
-  press ~cooldown_ms:settle_ms Wire.A;
-  ignore (wait_until ~timeout_ms:bag_open_timeout_ms battle_menu_closed);
-  wait_ms bag_settle_ms;
-  press_times item.row Wire.Down;
-  press ~cooldown_ms:settle_ms Wire.A;
-  match wait_until ~timeout_ms:move_open_timeout_ms party_menu with
-  | Some _ -> apply_heal_item ~log (Option.value ~default:0 item.on_slot)
-  | None ->
-      back_out_bag bag_back_attempts;
-      log "SV battle: bag item unavailable";
-      false
-
 let active_hp_low () =
   Option.fold ~none:false ~some:Battle_hp.is_low (read_frame ())
 
@@ -286,7 +245,7 @@ let make ?(terastallize = false) ?(confirm_intro = false) ?(double = false)
     switch_to = (fun ~slot:_ -> false);
     send_in = Battle_send_in.send_in ~log ~double;
     run = (fun () -> ());
-    use_item = use_item ~log;
+    use_item = Battle_bag_use.use_item ~log;
     level_up = Live_battle_level_up.game_steps ~picture ~log;
     answer_use_next;
     active_hp_low;
