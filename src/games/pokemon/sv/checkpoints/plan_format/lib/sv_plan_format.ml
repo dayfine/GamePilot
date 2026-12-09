@@ -240,6 +240,38 @@ let titan_battle ~where args =
     let* moves = move_slots ~where args in
     Ok (T.Action.Titan_battle { phases; ends; double_phases; unlocks; moves })
 
+module Stock = Sv_mart_stock.Mart_stock
+
+let mart_line ~where obj =
+  let* () = known_fields_only ~where [ "item"; "quantity" ] obj in
+  let* line_item = F.string ~where "item" obj in
+  let* quantity = F.int ~where "quantity" obj in
+  Ok { Stock.line_item; quantity }
+
+let budget ~where args =
+  match List.assoc_opt "budget" args with
+  | None -> Ok None
+  | Some (`Int b) -> Ok (Some b)
+  | Some _ -> F.error "%sbudget must be an integer." where
+
+(* [mart]: [badges] (picks the stock of
+   [src/games/pokemon/sv/mart_stock/pokecenter_stock.json]), [items] (each an
+   [item] the stock sells and a [quantity]) and an optional [budget], as
+   FRLG's [mart] writes its items and budget. *)
+let mart ~where args =
+  let* () = known_fields_only ~where [ "badges"; "items"; "budget" ] args in
+  let* badges = F.int ~where "badges" args in
+  let* lines = F.records ~where "items" args mart_line in
+  let* budget = budget ~where args in
+  let* table = Stock.load () in
+  let order =
+    let* stock = Stock.stock table ~badges in
+    Stock.order stock ~badges ~budget lines
+  in
+  match order with
+  | Ok order -> Ok (T.Action.Mart order)
+  | Error e -> F.error "%s%s" where e
+
 let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action T.Action.Opening_movie)
   | "walk" -> Some walk
@@ -262,6 +294,7 @@ let action_of_plan ~game:_ = function
   | "lead_with" -> Some Remember_moves_decode.lead_with
   | "mash_until_white_triangle" -> Some mash_until_white_triangle
   | "mash_until_prompt" -> Some mash_until_prompt
+  | "mart" -> Some mart
   | _ -> None
 
 let postconditions_of_plan ~where obj = known_fields_only ~where [] obj
