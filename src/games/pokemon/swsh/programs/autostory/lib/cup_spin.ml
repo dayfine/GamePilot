@@ -53,35 +53,41 @@ let commands spin =
 
 let where = action_name ^ " args: "
 
-let direction_of_args args =
-  match Json_field.string ~where "direction" args with
-  | Ok "clockwise" -> Ok Clockwise
-  | Ok "anticlockwise" -> Ok Anticlockwise
-  | Ok other ->
-      Error
-        (Printf.sprintf
-           "%sdirection must be \"clockwise\" or \"anticlockwise\", not %S."
-           where other)
-  | Error _ as e -> e
+let direction_of_string = function
+  | "clockwise" -> Some Clockwise
+  | "anticlockwise" -> Some Anticlockwise
+  | _ -> None
 
-let at_least least name n =
+let direction_error name =
+  Printf.sprintf
+    "%sdirection must be \"clockwise\" or \"anticlockwise\", not %S." where name
+
+let direction_of_args args =
+  let* name = Json_field.string ~where "direction" args in
+  Option.to_result ~none:(direction_error name) (direction_of_string name)
+
+let at_least ~where least name n =
   if n >= least then Ok n
   else Error (Printf.sprintf "%s%s must be at least %d." where name least)
 
-let int_or ~default ~least name args =
+let int_or ~where ~default ~least name args =
   match Json_field.find name args with
   | None -> Ok default
   | Some _ ->
-      Result.bind (Json_field.int ~where name args) (at_least least name)
+      Result.bind (Json_field.int ~where name args) (at_least ~where least name)
 
 let of_args args =
   let* direction = direction_of_args args in
   let* rounds =
-    Result.bind (Json_field.int ~where "rounds" args) (at_least 1 "rounds")
+    Result.bind
+      (Json_field.int ~where "rounds" args)
+      (at_least ~where 1 "rounds")
   in
-  let* step_ms = int_or ~default:default_step_ms ~least:1 "step_ms" args in
+  let* step_ms =
+    int_or ~where ~default:default_step_ms ~least:1 "step_ms" args
+  in
   let* settle_ms =
-    int_or ~default:default_settle_ms ~least:0 "settle_ms" args
+    int_or ~where ~default:default_settle_ms ~least:0 "settle_ms" args
   in
   Ok { direction; rounds; step_ms; settle_ms }
 

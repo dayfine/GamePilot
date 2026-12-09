@@ -102,6 +102,19 @@ let assert_failure_code code result =
        result)
     (is_error_and_holds (equal_to ~printer:Fun.id code))
 
+let test_control_free_closes_menu _ =
+  let steps, pressed, closed = fake_game_steps [ main_menu_screen ] in
+  assert_that (Mash.control_free steps) (is_ok_and_holds (equal_to true));
+  assert_that (closed ()) (equal_to ~printer:string_of_int 1);
+  assert_that (pressed ()) (equal_to ~printer:button_list_printer [ Wire.X ])
+
+(* The first read misses and the late look misses too: nothing but X. *)
+let test_control_not_free_presses_only_x _ =
+  let steps, pressed, closed = fake_game_steps [ quiet_screen; quiet_screen ] in
+  assert_that (Mash.control_free steps) (is_ok_and_holds (equal_to false));
+  assert_that (closed ()) (equal_to ~printer:string_of_int 0);
+  assert_that (pressed ()) (equal_to ~printer:button_list_printer [ Wire.X ])
+
 let test_dialog_to_overworld _ =
   let screens = dialog_screen :: open_menu_probe in
   let steps, pressed, closed = fake_game_steps screens in
@@ -621,6 +634,9 @@ let () =
            >:: test_talk_until_battle_stops_during_probe;
            "talk fights battle by default"
            >:: test_talk_fights_battle_by_default;
+           "control free closes menu" >:: test_control_free_closes_menu;
+           "control not free presses only X"
+           >:: test_control_not_free_presses_only_x;
            "talk no text" >:: test_talk_no_text;
            "talk default wait misses slow open"
            >:: test_talk_default_wait_misses_slow_open;

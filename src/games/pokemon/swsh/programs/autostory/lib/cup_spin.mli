@@ -46,6 +46,19 @@ val commands : spin -> (Wire.command list, Engine_run.Failure.cause) result
 (** Every round's left-stick presses, each held [step_ms] with no cooldown, then
     a [settle_ms] wait. *)
 
+val direction_of_string : string -> direction option
+(** ["clockwise"] or ["anticlockwise"]; [None] for any other name. *)
+
+val int_or :
+  where:string ->
+  default:int ->
+  least:int ->
+  string ->
+  Json_field.obj ->
+  (int, string) result
+(** The optional int field [name] of [args], [default] when absent; an error
+    prefixed [where] when it is not an int or is below [least]. *)
+
 val of_args : Json_field.obj -> (spin, string) result
 (** A [spin_cup] event's args: [direction] ("clockwise" or "anticlockwise"),
     [rounds] (positive), optional [step_ms] (positive) and [settle_ms] (0 or

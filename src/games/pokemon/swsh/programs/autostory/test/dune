@@ -142,6 +142,11 @@
  (libraries ounit2 matchers gamepilot.swsh_autostory gamepilot.wire))
 
 (test
+ (name test_cup_ride)
+ (modules test_cup_ride)
+ (libraries ounit2 matchers gamepilot.swsh_autostory gamepilot.engine_run))
+
+(test
  (name test_box_withdraw)
  (modules test_box_withdraw)
  (libraries ounit2 matchers gamepilot.swsh_autostory gamepilot.wire))

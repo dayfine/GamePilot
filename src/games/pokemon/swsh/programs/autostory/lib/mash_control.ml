@@ -191,6 +191,13 @@ let on_battle_menu inp ~flee ~slot state =
   in
   { state with quiet = 0; nudges = 0; flee_tries; picked_move; dialog_reads }
 
+let control_free steps =
+  let inp = input steps in
+  Input.press inp Wire.X probe_x_release_ms;
+  let screen = probe_screen steps inp ~stop_at_battle:false in
+  if screen.main_menu then Result.map (fun () -> true) (steps.close_menu ())
+  else Ok false
+
 let step_screen steps inp ~flee ~stop_at_battle ~btn state (s : screen) =
   match s.battle_slot with
   | Some _ when stop_at_battle -> Done (Ok ())
