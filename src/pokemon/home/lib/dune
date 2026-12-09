@@ -6,4 +6,6 @@
   gamepilot.effects
   gamepilot.switch
   gamepilot.repo_io
-  gamepilot.run_options))
+  gamepilot.run_options
+  gamepilot.json_field
+  yojson))
