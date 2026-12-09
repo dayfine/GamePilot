@@ -63,6 +63,7 @@ let test_run_executes_planned_actions _ =
             member ~slot:1 ~hp:(Some 0.5) ~status:(Some PH.Healthy);
             member ~slot:2 ~hp:(Some 1.0) ~status:(Some PH.Statused);
           ]);
+      count_item = (fun _ -> Some 5);
       use_item = (fun ~item ~slot -> used := { slot; item } :: !used);
       log = ignore;
     }
@@ -73,6 +74,57 @@ let test_run_executes_planned_actions _ =
   in
   assert_that planned (is_actions expected);
   assert_that (List.rev !used) (is_actions expected)
+
+(* No Full Heal left: the poisoned members are skipped with a log line (and
+   the bag counted once), the potion still goes in, and the run goes on. *)
+let test_run_skips_an_item_the_bag_lacks _ =
+  let used = ref [] and counted = ref [] and logged = ref [] in
+  let fake_game_steps : Party_heal.game_steps =
+    {
+      read_party_health =
+        (fun () ->
+          [
+            member ~slot:1 ~hp:(Some 0.5) ~status:(Some PH.Statused);
+            member ~slot:2 ~hp:(Some 1.0) ~status:(Some PH.Statused);
+          ]);
+      count_item =
+        (fun item ->
+          counted := item :: !counted;
+          if item = "full-heal" then Some 0 else Some 1);
+      use_item = (fun ~item ~slot -> used := { slot; item } :: !used);
+      log = (fun line -> logged := line :: !logged);
+    }
+  in
+  let taken = Party_heal.run fake_game_steps default_cfg in
+  let potion = [ { slot = 1; item = "hyper-potion" } ] in
+  assert_that taken (is_actions potion);
+  assert_that (List.rev !used) (is_actions potion);
+  assert_that (List.rev !counted)
+    (equal_to ~printer:[%show: string list] [ "full-heal"; "hyper-potion" ]);
+  assert_that
+    (List.mem "Party heal: no full-heal left; slot 2 stays unhealed." !logged)
+    (equal_to ~printer:string_of_bool true)
+
+(* One Full Heal for two poisoned members: the first is cured, the second
+   skipped, from the one count. *)
+let test_run_stops_using_an_item_when_it_runs_out _ =
+  let used = ref [] in
+  let fake_game_steps : Party_heal.game_steps =
+    {
+      read_party_health =
+        (fun () ->
+          [
+            member ~slot:1 ~hp:(Some 1.0) ~status:(Some PH.Statused);
+            member ~slot:2 ~hp:(Some 1.0) ~status:(Some PH.Statused);
+          ]);
+      count_item = (fun _ -> Some 1);
+      use_item = (fun ~item ~slot -> used := { slot; item } :: !used);
+      log = ignore;
+    }
+  in
+  let taken = Party_heal.run fake_game_steps default_cfg in
+  assert_that taken (is_actions [ { slot = 1; item = "full-heal" } ]);
+  assert_that (List.rev !used) (is_actions [ { slot = 1; item = "full-heal" } ])
 
 let () =
   run_test_tt_main
@@ -85,4 +137,8 @@ let () =
            >:: test_full_restore_covers_both_status_and_hp;
            "run executes planned actions via game_steps"
            >:: test_run_executes_planned_actions;
+           "run skips an item the bag lacks"
+           >:: test_run_skips_an_item_the_bag_lacks;
+           "run stops using an item when it runs out"
+           >:: test_run_stops_using_an_item_when_it_runs_out;
          ])

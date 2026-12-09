@@ -23,6 +23,9 @@ type game_steps = {
   read_party_health : unit -> Frlg_readers.Party_health.member_health list;
       (** Opens the party screen, reads HP and status, and closes back to the
           overworld. *)
+  count_item : string -> int option;
+      (** From the overworld to the overworld: how many of the item the Bag
+          holds, [None] when the count did not read. *)
   use_item : item:string -> slot:int -> unit;
       (** Uses [item] from the Bag on 1-based [slot]. *)
   log : string -> unit;  (** Log sink. *)
@@ -45,7 +48,9 @@ val plan :
 
 val run : game_steps -> config -> heal_action list
 (** Reads party health once, executes every action in {!plan}, and returns the
-    actions taken. *)
+    actions taken. An item the Bag has run out of is skipped with a log line
+    (the member stays unhealed) rather than failed on: each planned item is
+    counted once, and a count that does not read is tried as before. *)
 
 val live_game_steps : log:(string -> unit) -> game_steps
 (** Console {!game_steps} over {!Frlg_readers.Party_health} and
