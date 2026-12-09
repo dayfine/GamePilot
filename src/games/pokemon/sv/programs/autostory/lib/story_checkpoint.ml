@@ -20,7 +20,7 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
       ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
       | Open_menu | Ensure_overworld | Dismount | Trainer_battle _
       | Titan_battle _ | Olive_roll | Star_barrage _ | Fly _
-      | Fly_to_overlapping_flypoint | Remember_moves _
+      | Fly_to_overlapping_flypoint | Remember_moves _ | Lead_with _
       | Mash_until_white_triangle _ ) ->
       true
   | Talk -> true
@@ -79,6 +79,13 @@ let remember_moves ~(backend : Wire.backend) ~log ~member ~moves =
     (Engine_run.Failure.cause ~repeats:false "remember_moves")
     (Effects.with_probes (RM.probes ~picture:backend.viewport) (fun () ->
          RM.run (RM.live_game_steps ~log) ~member ~moves))
+
+let lead_with ~(backend : Wire.backend) ~log ~moves =
+  let module PL = Sv_actions.Party_lead in
+  Result.map_error
+    (Engine_run.Failure.cause ~repeats:false "lead_with")
+    (Effects.with_probes (PL.probes ~picture:backend.viewport) (fun () ->
+         PL.run (PL.live_game_steps ~log) ~moves))
 
 (* The triangle's template is read from the repo when the event runs, as
    Live_map_tutorial reads its own. *)
@@ -147,6 +154,7 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
         Overworld_menu.fly_to_overlapping_flypoint
   | Remember_moves { member; moves } ->
       remember_moves ~backend ~log ~member ~moves
+  | Lead_with { moves } -> lead_with ~backend ~log ~moves
   | Mash_until_white_triangle { button; limit_ms } ->
       mash_until_white_triangle ~backend ~button ~limit_ms
   | Opening_movie | Walk _ | Press_button _ | Mash_button _

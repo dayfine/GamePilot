@@ -181,6 +181,7 @@ type action = Sv_rules.Action.t =
   | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
   | Fly_to_overlapping_flypoint
   | Remember_moves of { member : int; moves : remember_move list }
+  | Lead_with of { moves : move_type list }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
 [@@deriving show]
 
@@ -1011,6 +1012,16 @@ let barrage_cases =
 
 let remember_cases =
   [
+    "lead with the member whose moves show these types"
+    >:: decodes_to "lead_with"
+          {|{"moves": ["fire", "normal", "normal", "dark"]}|}
+          (Lead_with { moves = [ Fire; Normal; Normal; Dark ] });
+    "lead_with: an unknown type refused"
+    >:: refused "lead_with" {|{"moves": ["sound"]}|}
+          "moves: unknown move type \"sound\".";
+    "lead_with: no moves refused"
+    >:: refused "lead_with" {|{"moves": []}|}
+          "moves must list 1 to 4 move types.";
     "remember a move into a free slot, forget_slot left out"
     >:: decodes_to "remember_moves"
           {|{"member": 1, "moves": [{"row": 0, "type": "fire"}]}|}

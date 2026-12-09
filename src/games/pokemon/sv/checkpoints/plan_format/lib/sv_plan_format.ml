@@ -240,6 +240,7 @@ let action_of_plan ~game:_ = function
   | "fly_to_overlapping_flypoint" ->
       Some (no_args_action T.Action.Fly_to_overlapping_flypoint)
   | "remember_moves" -> Some Remember_moves_decode.remember_moves
+  | "lead_with" -> Some Remember_moves_decode.lead_with
   | "mash_until_white_triangle" -> Some mash_until_white_triangle
   | _ -> None
 

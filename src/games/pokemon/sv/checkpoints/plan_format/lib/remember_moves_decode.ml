@@ -49,3 +49,17 @@ let remember_moves ~where args =
   let* moves = F.records ~where "moves" args move in
   if moves = [] then F.error "%smoves must list at least one move." where
   else Ok (Sv_rules.Action.Remember_moves { member; moves })
+
+let type_named ~where name =
+  match Sv_rules.Move_type.of_name name with
+  | Some t -> Ok t
+  | None -> F.error "%smoves: unknown move type %S." where name
+
+let lead_with ~where args =
+  let* () = known_fields_only ~where [ "moves" ] args in
+  let* field = F.field ~where "moves" args in
+  let* names = F.strings (where ^ "moves") field in
+  let* moves = F.map_list (type_named ~where) names in
+  if moves = [] || List.length moves > limits.move_slots then
+    F.error "%smoves must list 1 to %d move types." where limits.move_slots
+  else Ok (Sv_rules.Action.Lead_with { moves })
