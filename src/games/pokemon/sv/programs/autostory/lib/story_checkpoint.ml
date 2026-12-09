@@ -117,6 +117,25 @@ let after_other_event ~travel (event : Sv_engine.Plan.event) =
   | Game (Walk _) -> ()
   | _ -> travel := Travel_change.after_other_event !travel
 
+(* A heal rule of an item kind finds its item by the Bag's icons, read from
+   the repo when the battle starts. *)
+let bag_icons heal =
+  let by_kind (r : Heal_policy.Heal_rule.t) =
+    match r.item with Kind _ -> true | Row _ -> false
+  in
+  if not (List.exists by_kind heal) then Ok None
+  else
+    Result.bind
+      (Repo_io.Repo_files.read_json Sv_readers.Battle_bag_icons.asset)
+      Sv_readers.Battle_bag_icons.of_json
+    |> Result.map Option.some
+
+let fight_trainer ~(backend : Wire.backend) ~log ~heal ~terastallize
+    ~confirm_intro ~end_on_dialog ~double ~moves ~wild_template bag_icons =
+  Sv_actions.Trainer_battle.run ~heal ?bag_icons ~terastallize ~confirm_intro
+    ~end_on_dialog ~double ~moves ~wild_template ~picture:backend.viewport ~log
+    ()
+
 (* The wild ball button's template is read from the repo when the battle
    starts, as the white triangle's is above. *)
 let trainer_battle ~(backend : Wire.backend) ~log ~heal ~terastallize
@@ -125,11 +144,11 @@ let trainer_battle ~(backend : Wire.backend) ~log ~heal ~terastallize
   | Error e -> Error (Engine_run.Failure.cause ~repeats:true "trainer_battle" e)
   | Ok png ->
       let wild_template = Effects.upload_template png in
-      Result.map_error
-        (Engine_run.Failure.cause ~repeats:false "trainer_battle")
-        (Sv_actions.Trainer_battle.run ~heal ~terastallize ~confirm_intro
-           ~end_on_dialog ~double ~moves ~wild_template
-           ~picture:backend.viewport ~log ())
+      Result.bind (bag_icons heal)
+        (fight_trainer ~backend ~log ~heal ~terastallize ~confirm_intro
+           ~end_on_dialog ~double ~moves ~wild_template)
+      |> Result.map_error
+           (Engine_run.Failure.cause ~repeats:false "trainer_battle")
 
 (* The game's own actions past walking and talking: battles, the Olive roll,
    Star barrages, flights and move reminders. *)
