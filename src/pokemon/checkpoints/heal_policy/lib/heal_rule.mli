@@ -1,11 +1,7 @@
 (** One reactive healing rule of a battle: which item to use on the battler out,
     when, and how often. Game-agnostic: a game reads the triggers its own way (a
     status badge, the HP bar's colour or fill) and finds the item by [row].
-    GamePilot's own: the fork's battles never heal.
-
-    Today SV's trainer battles heal by these rules. BDSP's Medicine pocket rows,
-    FRLG's party HP and status reads and {!Pokemon_battle.Battle.item}'s pocket
-    row are the same shape. *)
+    GamePilot's own: the fork's battles never heal. *)
 
 (** What makes a rule heal. *)
 type trigger =
