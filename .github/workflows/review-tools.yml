@@ -15,6 +15,7 @@ on:
       - "dev/maps/**"
       - "src/games/pokemon/frlg/assets/extract/**"
       - "src/games/pokemon/frlg/assets/dex_obtainability.json"
+      - "src/games/pokemon/frlg/programs/dex_collection/**"
       - ".github/workflows/review-tools.yml"
 jobs:
   review-tools:
@@ -32,6 +33,7 @@ jobs:
           python3 -m unittest dev/lib/test_run_diag.py
           python3 -m unittest dev/lib/test_probe_frame.py
           python3 -m unittest src/games/pokemon/frlg/assets/extract/test_extract_frlg_dex_obtainability.py
+          python3 -m unittest src/games/pokemon/frlg/assets/extract/test_make_frlg_dex_needs.py
       - name: Test the SV map tools (dev/maps/)
         run: |
           python3 -m pip install --quiet numpy opencv-python-headless

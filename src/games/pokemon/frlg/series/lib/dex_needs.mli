@@ -1,11 +1,11 @@
 (** A program's needs ledger ([needs.json], beside its [plans/] folder): how
-    many shinies of each species it wants, with the reason and the checkpoint
-    that catches it. Format ["gamepilot-dex-needs/1"]:
+    many shinies of each species it wants, the reason and the checkpoint that
+    catches it. Format ["gamepilot-dex-needs/1"]:
     [{"format", "game", "rule", "needs": [{"species", "wanted", "why",
-     "checkpoint", "also"}]}], ["also"] (optional) the evolutions the reason
-    says this line must supply (not wild, or wild only out of reach), which a
-    box census counts as this species ({!Frlg_actions.Census_ledger.line}).
-    GamePilot's own. *)
+     "checkpoint", "also", "needs", "generated"}]}]; optional ["also"]: the
+    evolutions this line supplies, which a census counts as it
+    ({!Frlg_actions.Census_ledger.line}); ["needs"]: what it needs beyond
+    FireRed's catches; ["generated"]: written by a script. *)
 
 val file_name : string
 (** ["needs.json"]. *)

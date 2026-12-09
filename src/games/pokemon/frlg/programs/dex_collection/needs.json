@@ -1,7 +1,7 @@
 {
   "format": "gamepilot-dex-needs/1",
   "game": "frlg",
-  "rule": "One shiny per species, plus one more for each evolution in its line that FireRed has no wild encounter of (assets/encounter_slots_firered.json): that evolution must come from a catch of this line. Lines in the user's order of 2026-11-30. \"also\": the evolutions this line's reason says it must supply, not wild in FireRed or wild only out of the program's reach (Seadra, Persian, Dragonair), which a box census counts as the line; an evolution with a source of its own within reach (Electrode, Gloom) counts only as itself.",
+  "rule": "One shiny per species, plus one more of a line's species for each later stage FireRed has no source of in Kanto (wild outside the Sevii Islands, static, gift or prize): that stage is evolved from a copy and listed in \"also\", which a box census counts as the line. Lines typed by hand come first, in the user's order of 2026-11-30; the \"generated\" ones follow in dex order, made by assets/extract/make_frlg_dex_needs.py from assets/dex_obtainability.json. \"needs\": what the line needs beyond FireRed's catches.",
   "needs": [
     {
       "species": "magnemite",
@@ -143,19 +143,679 @@
       "wanted": 2,
       "why": "Omastar (Lv 40) is not wild; a gift, claimed shiny by frlg.gift_rng from the Cinnabar Lab scientist, not by this program. The Helix Fossil gives one Omanyte, so the second comes from breeding (needs a Ditto), not planned now",
       "checkpoint": "frlg.gift_rng (target=omanyte)",
-      "also": ["omastar"]
+      "also": ["omastar"],
+      "needs": "eggs"
     },
     {
       "species": "hitmonlee",
       "wanted": 1,
       "why": "the Dojo gives one of Hitmonlee and Hitmonchan, and Hitmonchan is the one claimed: Hitmonlee comes from breeding a Tyrogue (Hitmonchan with a Ditto) and evolving it at Lv 20 with Attack above Defense; needs a Ditto, not planned now",
-      "checkpoint": null
+      "checkpoint": null,
+      "needs": "eggs"
     },
     {
       "species": "hitmontop",
       "wanted": 1,
       "why": "only from a Tyrogue (bred from Hitmonchan with a Ditto) evolved at Lv 20 with Attack equal to Defense; needs a Ditto, not planned now",
       "checkpoint": null
+    },
+    {
+      "species": "bulbasaur",
+      "wanted": 3,
+      "why": "Ivysaur and Venusaur not caught in Kanto: evolved from a copy; the save's other one-time choice",
+      "checkpoint": null,
+      "also": ["ivysaur", "venusaur"],
+      "needs": "second save",
+      "generated": true
+    },
+    {
+      "species": "charmander",
+      "wanted": 3,
+      "why": "Charmeleon and Charizard not caught in Kanto: evolved from a copy; the save's other one-time choice",
+      "checkpoint": null,
+      "also": ["charmeleon", "charizard"],
+      "needs": "second save",
+      "generated": true
+    },
+    {
+      "species": "squirtle",
+      "wanted": 3,
+      "why": "Wartortle and Blastoise not caught in Kanto: evolved from a copy; the gift gives one, the other copies need eggs",
+      "checkpoint": null,
+      "also": ["wartortle", "blastoise"],
+      "needs": "eggs",
+      "generated": true
+    },
+    {
+      "species": "caterpie",
+      "wanted": 2,
+      "why": "Butterfree not caught in Kanto: evolved from a copy",
+      "checkpoint": "35-switch-caterpie",
+      "also": ["butterfree"],
+      "generated": true
+    },
+    {
+      "species": "metapod",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "36-switch-metapod",
+      "generated": true
+    },
+    {
+      "species": "weedle",
+      "wanted": 2,
+      "why": "Beedrill not caught in Kanto: evolved from a copy",
+      "checkpoint": "37-switch-weedle",
+      "also": ["beedrill"],
+      "generated": true
+    },
+    {
+      "species": "kakuna",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "38-switch-kakuna",
+      "generated": true
+    },
+    {
+      "species": "pidgey",
+      "wanted": 2,
+      "why": "Pidgeot not caught in Kanto: evolved from a copy",
+      "checkpoint": "33-switch-pidgey",
+      "also": ["pidgeot"],
+      "generated": true
+    },
+    {
+      "species": "pidgeotto",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "53-switch-pidgeotto",
+      "generated": true
+    },
+    {
+      "species": "rattata",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "34-switch-rattata",
+      "generated": true
+    },
+    {
+      "species": "raticate",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "57-switch-raticate",
+      "generated": true
+    },
+    {
+      "species": "spearow",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "44-switch-spearow",
+      "generated": true
+    },
+    {
+      "species": "fearow",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "56-switch-fearow",
+      "generated": true
+    },
+    {
+      "species": "arbok",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "58-switch-arbok",
+      "generated": true
+    },
+    {
+      "species": "sandshrew",
+      "wanted": 2,
+      "why": "Sandslash not caught in Kanto: evolved from a copy; a LeafGreen line",
+      "checkpoint": null,
+      "also": ["sandslash"],
+      "needs": "leafgreen",
+      "generated": true
+    },
+    {
+      "species": "nidoran-f",
+      "wanted": 2,
+      "why": "Nidoqueen not caught in Kanto: evolved from a copy",
+      "checkpoint": "40-switch-nidoran-f",
+      "also": ["nidoqueen"],
+      "generated": true
+    },
+    {
+      "species": "nidorina",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "nidoran-m",
+      "wanted": 2,
+      "why": "Nidoking not caught in Kanto: evolved from a copy",
+      "checkpoint": "39-switch-nidoran-m",
+      "also": ["nidoking"],
+      "generated": true
+    },
+    {
+      "species": "nidorino",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "vulpix",
+      "wanted": 2,
+      "why": "Ninetales not caught in Kanto: evolved from a copy; a LeafGreen line",
+      "checkpoint": null,
+      "also": ["ninetales"],
+      "needs": "leafgreen",
+      "generated": true
+    },
+    {
+      "species": "zubat",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "42-switch-zubat",
+      "generated": true
+    },
+    {
+      "species": "golbat",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "59-switch-golbat",
+      "generated": true
+    },
+    {
+      "species": "gloom",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "52-switch-gloom",
+      "generated": true
+    },
+    {
+      "species": "parasect",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "31-seafoam-articuno-front",
+      "generated": true
+    },
+    {
+      "species": "venonat",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "51-switch-venonat",
+      "generated": true
+    },
+    {
+      "species": "venomoth",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "diglett",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "dugtrio",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "golduck",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "mankey",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "41-switch-mankey",
+      "generated": true
+    },
+    {
+      "species": "primeape",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "64-switch-primeape",
+      "generated": true
+    },
+    {
+      "species": "poliwag",
+      "wanted": 2,
+      "why": "Poliwrath not caught in Kanto: evolved from a copy",
+      "checkpoint": "66-switch-poliwag",
+      "also": ["poliwrath"],
+      "generated": true
+    },
+    {
+      "species": "poliwhirl",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "67-switch-poliwhirl",
+      "generated": true
+    },
+    {
+      "species": "abra",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "45-switch-abra",
+      "generated": true
+    },
+    {
+      "species": "kadabra",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "alakazam",
+      "wanted": 1,
+      "why": "Alakazam evolves only by a link trade, not planned",
+      "checkpoint": null,
+      "needs": "link trade",
+      "generated": true
+    },
+    {
+      "species": "machop",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "60-switch-machop",
+      "generated": true
+    },
+    {
+      "species": "machoke",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "61-switch-machoke",
+      "generated": true
+    },
+    {
+      "species": "machamp",
+      "wanted": 1,
+      "why": "Machamp evolves only by a link trade, not planned",
+      "checkpoint": null,
+      "needs": "link trade",
+      "generated": true
+    },
+    {
+      "species": "bellsprout",
+      "wanted": 3,
+      "why": "Weepinbell and Victreebel not caught in Kanto: evolved from a copy; a LeafGreen line",
+      "checkpoint": null,
+      "also": ["weepinbell", "victreebel"],
+      "needs": "leafgreen",
+      "generated": true
+    },
+    {
+      "species": "tentacruel",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "geodude",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "43-switch-geodude",
+      "generated": true
+    },
+    {
+      "species": "graveler",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "golem",
+      "wanted": 1,
+      "why": "Golem evolves only by a link trade, not planned",
+      "checkpoint": null,
+      "needs": "link trade",
+      "generated": true
+    },
+    {
+      "species": "ponyta",
+      "wanted": 2,
+      "why": "Rapidash not caught in Kanto: evolved from a copy",
+      "checkpoint": null,
+      "also": ["rapidash"],
+      "generated": true
+    },
+    {
+      "species": "slowpoke",
+      "wanted": 2,
+      "why": "Slowbro not caught in Kanto: evolved from a copy; a LeafGreen line",
+      "checkpoint": null,
+      "also": ["slowbro"],
+      "needs": "leafgreen",
+      "generated": true
+    },
+    {
+      "species": "farfetchd",
+      "wanted": 1,
+      "why": "needs eggs (a Ditto at the Day Care)",
+      "checkpoint": null,
+      "needs": "eggs",
+      "generated": true
+    },
+    {
+      "species": "doduo",
+      "wanted": 2,
+      "why": "Dodrio not caught in Kanto: evolved from a copy",
+      "checkpoint": "50-switch-doduo",
+      "also": ["dodrio"],
+      "generated": true
+    },
+    {
+      "species": "seel",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "dewgong",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "grimer",
+      "wanted": 2,
+      "why": "Muk not caught in Kanto: evolved from a copy",
+      "checkpoint": null,
+      "also": ["muk"],
+      "generated": true
+    },
+    {
+      "species": "gastly",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "47-switch-gastly",
+      "generated": true
+    },
+    {
+      "species": "haunter",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "48-switch-haunter",
+      "generated": true
+    },
+    {
+      "species": "gengar",
+      "wanted": 1,
+      "why": "Gengar evolves only by a link trade, not planned",
+      "checkpoint": null,
+      "needs": "link trade",
+      "generated": true
+    },
+    {
+      "species": "onix",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "62-switch-onix",
+      "generated": true
+    },
+    {
+      "species": "hypno",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "krabby",
+      "wanted": 2,
+      "why": "Kingler not caught in Kanto: evolved from a copy",
+      "checkpoint": "71-switch-krabby",
+      "also": ["kingler"],
+      "generated": true
+    },
+    {
+      "species": "electrode",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "exeggcute",
+      "wanted": 2,
+      "why": "Exeggutor not caught in Kanto: evolved from a copy",
+      "checkpoint": null,
+      "also": ["exeggutor"],
+      "generated": true
+    },
+    {
+      "species": "cubone",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "49-switch-cubone",
+      "generated": true
+    },
+    {
+      "species": "marowak",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "63-switch-marowak",
+      "generated": true
+    },
+    {
+      "species": "lickitung",
+      "wanted": 1,
+      "why": "needs eggs (a Ditto at the Day Care)",
+      "checkpoint": null,
+      "needs": "eggs",
+      "generated": true
+    },
+    {
+      "species": "koffing",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "weezing",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "rhyhorn",
+      "wanted": 2,
+      "why": "Rhydon not caught in Kanto: evolved from a copy",
+      "checkpoint": null,
+      "also": ["rhydon"],
+      "generated": true
+    },
+    {
+      "species": "chansey",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "tangela",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "kangaskhan",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "goldeen",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "seaking",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "staryu",
+      "wanted": 2,
+      "why": "Starmie not caught in Kanto: evolved from a copy; a LeafGreen line",
+      "checkpoint": null,
+      "also": ["starmie"],
+      "needs": "leafgreen",
+      "generated": true
+    },
+    {
+      "species": "mr-mime",
+      "wanted": 1,
+      "why": "needs eggs (a Ditto at the Day Care)",
+      "checkpoint": null,
+      "needs": "eggs",
+      "generated": true
+    },
+    {
+      "species": "jynx",
+      "wanted": 1,
+      "why": "needs eggs (a Ditto at the Day Care)",
+      "checkpoint": null,
+      "needs": "eggs",
+      "generated": true
+    },
+    {
+      "species": "magmar",
+      "wanted": 1,
+      "why": "a LeafGreen line",
+      "checkpoint": null,
+      "needs": "leafgreen",
+      "generated": true
+    },
+    {
+      "species": "pinsir",
+      "wanted": 1,
+      "why": "a LeafGreen line",
+      "checkpoint": null,
+      "needs": "leafgreen",
+      "generated": true
+    },
+    {
+      "species": "tauros",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "magikarp",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "65-switch-magikarp",
+      "generated": true
+    },
+    {
+      "species": "gyarados",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "68-switch-gyarados",
+      "generated": true
+    },
+    {
+      "species": "lapras",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "ditto",
+      "wanted": 1,
+      "why": "wild in FireRed",
+      "checkpoint": "54-switch-ditto",
+      "generated": true
+    },
+    {
+      "species": "eevee",
+      "wanted": 4,
+      "why": "Vaporeon and Jolteon and Flareon not caught in Kanto: evolved from a copy; the gift gives one, the other copies need eggs",
+      "checkpoint": null,
+      "also": ["vaporeon", "jolteon", "flareon"],
+      "needs": "eggs",
+      "generated": true
+    },
+    {
+      "species": "porygon",
+      "wanted": 1,
+      "why": "prize in FireRed",
+      "checkpoint": "55-switch-porygon",
+      "generated": true
+    },
+    {
+      "species": "kabuto",
+      "wanted": 2,
+      "why": "Kabutops not caught in Kanto: evolved from a copy; the save's other one-time choice",
+      "checkpoint": null,
+      "also": ["kabutops"],
+      "needs": "second save",
+      "generated": true
+    },
+    {
+      "species": "aerodactyl",
+      "wanted": 1,
+      "why": "gift in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "snorlax",
+      "wanted": 1,
+      "why": "static in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "zapdos",
+      "wanted": 1,
+      "why": "static in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "moltres",
+      "wanted": 1,
+      "why": "static in FireRed",
+      "checkpoint": null,
+      "generated": true
+    },
+    {
+      "species": "mewtwo",
+      "wanted": 1,
+      "why": "static in FireRed",
+      "checkpoint": null,
+      "generated": true
     }
   ]
 }
