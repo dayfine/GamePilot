@@ -138,6 +138,52 @@ let slots_used ?moves ~refused () =
   assert_that res (equal_to (Ok ()));
   List.rev !used_slots
 
+(* One attack from the action menu ends the battle; [ball] puts the wild
+   ball button's X under the menu (its search scoring 0.0, as on a wild
+   battle's menu). The battle is run with the button's template. *)
+let one_attack_battle ~ball =
+  let state = ref `Battle_menu in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A -> state := `Overworld
+    | _ -> ()
+  in
+  let x_mark (m : Effects.measurements) =
+    let score = if ball then 0.0 else 0.13 in
+    {
+      m with
+      probes =
+        ( "sv.wild_ball_button",
+          Wire.Template_match { score; x = 0.49; y = 0.86 } )
+        :: m.probes;
+    }
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> x_mark (battle_menu_m 0)
+    | `Move_menu -> move_menu_m 0
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~wild_template:"wild-x" ~picture ~log:ignore ())
+  in
+  (res, !state)
+
+(* A wild battle met where the trainer's was due is fought to the overworld,
+   then fails: never taken for the trainer's. *)
+let test_wild_battle_fought_then_fails _ =
+  let res, state = one_attack_battle ~ball:true in
+  assert_that (state = `Overworld) (equal_to true);
+  assert_that res (is_error_and_holds (contains_substring "a wild one"))
+
+(* No ball button under the menu: the trainer's battle, as before. *)
+let test_no_ball_button_is_the_trainers _ =
+  let res, _ = one_attack_battle ~ball:false in
+  assert_that res (equal_to (Ok ()))
+
 (* Simulates Venonat disabling slot 0: slot 2 is next and ends the battle. *)
 let test_disabled_move_backs_out_and_rotates _ =
   assert_that (slots_used ~refused:0 ()) (equal_to [ 0; 2 ])
@@ -879,6 +925,10 @@ let () =
   run_test_tt_main
     ("Sv_actions.Trainer_battle"
     >::: [
+           "a wild battle is fought, then fails"
+           >:: test_wild_battle_fought_then_fails;
+           "no ball button: the trainer's battle"
+           >:: test_no_ball_button_is_the_trainers;
            "disabled move backing out to action menu rotates to slot 2"
            >:: test_disabled_move_backs_out_and_rotates;
            "a plan's moves are tried in its order" >:: test_plan_moves_in_order;

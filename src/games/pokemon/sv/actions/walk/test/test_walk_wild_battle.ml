@@ -21,6 +21,7 @@ type frame = {
   yes_no : bool;
   until_a : bool;  (** stays until A is pressed, as a line the game waits on *)
   until_b : bool;  (** stays until B is pressed, as a submenu B closes *)
+  teal : bool;  (** the dialog reads as the teal box, not a person's grey one *)
 }
 
 let blank =
@@ -33,6 +34,7 @@ let blank =
     yes_no = false;
     until_a = false;
     until_b = false;
+    teal = false;
   }
 
 let menu slot = { blank with battle = Some slot }
@@ -87,6 +89,10 @@ let fake_game_steps frames =
         (fun () ->
           let f = current () in
           { dialog = f.dialog; overworld = f.overworld });
+      read_grey_box =
+        (fun () ->
+          let f = current () in
+          f.dialog && not f.teal);
       read_battle_slot = (fun () -> (current ()).battle);
       read_move_slot = (fun () -> (current ()).move);
       level_up =
@@ -230,7 +236,33 @@ let test_battle_intro_is_not_the_talk _ =
   assert_that res battle_over;
   assert_that (no_waits pressed) (buttons [ "A"; "A"; "B" ])
 
-(* The talk itself reads as a dialog, at once. *)
+(* 05.20 testing-15's walk along the fence: a wild Glimmet's battle opens
+   with 3 s of transition frames, then 0.5 s of a fade to black that the
+   dialog reader takes for the teal box printing (the band (8, 32, 32), no
+   arrow), with no overworld, then the battle menu. Off the overworld only a
+   person's grey box is the talk: the walk fights the battle, where it took
+   the fade for the talk and the next event fought the Glimmet as the gate
+   grunt. *)
+let fade = { dialog with teal = true }
+
+let dark_opening =
+  List.init 8 (fun _ -> blank)
+  @ List.init 4 (fun _ -> fade)
+  @ [ menu 0; moves; dialog; overworld ]
+
+let test_fade_to_battle_is_not_the_talk _ =
+  let res, pressed = look_for_talk dark_opening in
+  assert_that res battle_over;
+  assert_that (no_waits pressed) (buttons [ "A"; "A"; "B" ])
+
+(* A teal box off the overworld that no battle follows still ends the wait
+   for a talk, at the 12 s deadline, with nothing pressed. *)
+let test_teal_box_is_the_talk_at_the_deadline _ =
+  let res, pressed = look_for_talk [ fade ] in
+  assert_that res (is_ok_and_holds (equal_to Sv_walk.Map_walk.Talk_started));
+  assert_that (no_waits pressed) (equal_to [])
+
+(* The talk itself, a person's grey box, reads as a dialog at once. *)
 let test_talk_dialog_is_the_talk _ =
   let res, pressed = look_for_talk [ dialog ] in
   assert_that res (is_ok_and_holds (equal_to Sv_walk.Map_walk.Talk_started));
@@ -409,6 +441,10 @@ let () =
     ("Sv_walk.Walk_wild_battle"
     >::: [
            "one attack wins the battle" >:: test_wins_in_one_turn;
+           "a fade to the battle is not the talk"
+           >:: test_fade_to_battle_is_not_the_talk;
+           "a teal box with no battle is the talk at the deadline"
+           >:: test_teal_box_is_the_talk_at_the_deadline;
            "a battle's intro on a walk to a talk is fought, not the talk"
            >:: test_battle_intro_is_not_the_talk;
            "a talk's dialog on a walk to a talk is the talk"

@@ -307,6 +307,25 @@ let replay_to_heal_read ~plan log ~line ~subscribe_id _ =
                   (Printf.sprintf "log has subscribe (id %d)" subscribe_id);
               ])))
 
+(* A recording from before a trainer battle looked for the wild ball button
+   (Trainer_battle's [wild_template]): it replays up to the battle's
+   subscribe (id [subscribe_id], wire log line [line]), where the run now
+   uploads the button's template first. *)
+let replay_to_wild_check ?(recorded_menu = false) ?(options = []) ~plan log
+    ~line ~subscribe_id _ =
+  let run path =
+    assert_that
+      (Runs.replay log path options)
+      (is_error_and_holds
+         (all_of
+            [
+              contains_substring (Printf.sprintf "wire log line %d:" line);
+              contains_substring
+                (Printf.sprintf "log has subscribe (id %d)" subscribe_id);
+            ]))
+  in
+  if recorded_menu then with_recorded_menu plan run else run plan
+
 let no_repeat _ =
   let flags =
     match Run_flags.parse_no_game_flags [ "--runs"; "2" ] with
@@ -453,11 +472,10 @@ let () =
            >:: replay_to_ride_read ~plan:olive_roll_trainer_1_plan
                  ~options:[ "language=en"; "game=violet" ]
                  "olive_roll_trainer_1.wire.jsonl" ~line:17;
-           "recorded Olive Roll Trainer 2 (Disable rotation, send-in, Auto \
-            Heal)"
-           >:: replay ~plan:olive_roll_trainer_2_plan
+           "recorded Olive Roll Trainer 2 (up to its battle's wild check)"
+           >:: replay_to_wild_check ~plan:olive_roll_trainer_2_plan
                  ~options:[ "language=zh-Hant" ]
-                 "olive_roll_trainer_2.wire.jsonl" 0;
+                 "olive_roll_trainer_2.wire.jsonl" ~line:2609 ~subscribe_id:40;
            "recorded Cortondo Gym entry (Pokecenter heal, up to its mount)"
            >:: replay_to_ride_read ~reload:true ~recorded_menu:true
                  ~plan:cortondo_gym_entry_plan "cortondo_gym_entry.wire.jsonl"
@@ -468,10 +486,10 @@ let () =
            "recorded Kitakami bus stop to Mossui Town"
            >:: replay ~plan:bus_stop_to_mossui_plan
                  "bus_stop_to_mossui.wire.jsonl" 0;
-           "recorded Blueberry Academy entrance (welcome double battle, \
-            send-in by HP bars, up to its save)"
-           >:: replay ~plan:academy_entrance_plan "academy_entrance.wire.jsonl"
-                 0;
+           "recorded Blueberry Academy entrance (up to the welcome battle's \
+            wild check)"
+           >:: replay_to_wild_check ~plan:academy_entrance_plan
+                 "academy_entrance.wire.jsonl" ~line:883 ~subscribe_id:19;
            "recorded Terarium (ticket gates, tunnel, Lacey's tour)"
            >:: replay ~save_end:true ~plan:terarium_plan
                  ~options:[ "language=zh-Hant" ] "terarium.wire.jsonl" 0;

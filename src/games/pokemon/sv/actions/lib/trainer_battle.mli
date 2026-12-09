@@ -15,11 +15,11 @@ val run :
   ?end_on_dialog:bool ->
   ?double:bool ->
   ?moves:int list ->
+  ?wild_template:Effects.template_hash ->
   picture:Wire.box ->
   log:(string -> unit) ->
   unit ->
   (unit, string) result
-(** Plays the trainer battle to completion with {!script} over [moves], healing
-    the lead by the [heal] rules ({!Heal_policy.Heal_tally}), Terastallizing,
-    confirming the intro, ending at the talk after it ([end_on_dialog]) or
-    playing a double as asked; each option's how is at its definition. *)
+(** Plays the trainer battle to completion with {!script} over [moves], with the
+    options asked (each one's how is at its definition); with [wild_template], a
+    wild battle (its ball button at a menu) is fought, then fails. *)

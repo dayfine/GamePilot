@@ -89,6 +89,40 @@ let finish ~log = function
         (Printf.sprintf "SV trainer battle: %s"
            (SB.describe (SB.Failed { why; summary })))
 
+(* A wild battle met instead of the trainer's (a walk can take a wild
+   battle's opening for the trainer's talk): its ball button at an action menu
+   ({!Sv_readers.Wild_ball_button}) marks the battle wild. The battle is
+   fought to its end as any other, then the event fails, so the checkpoint
+   never saves without the trainer. GamePilot's own: the fork's
+   run_trainer_battle_press_A fights whichever battle shows. *)
+let wild_menu () =
+  Option.fold ~none:false ~some:Sv_readers.Wild_ball_button.shown
+    (Battle_press.read_frame ())
+
+let watch_for_wild ~wild (steps : unit Pokemon_battle.Battle.game_steps) =
+  let next_event ~timeout_ms =
+    let event = steps.next_event ~timeout_ms in
+    if event = Pokemon_battle.Battle.Action_menu && wild_menu () then
+      wild := true;
+    event
+  in
+  { steps with next_event }
+
+let wild_failure =
+  Error
+    "SV trainer battle: the battle fought was a wild one (its ball button \
+     showed at the action menu), not the trainer's (a walk before it may have \
+     taken the wild battle's opening for the trainer's talk)."
+
+(* The battle's result, a wild one's a failure once it is over. *)
+let fight ~log ~wild steps script =
+  let result = finish ~log (SB.run ~log steps script) in
+  if !wild && Result.is_ok result then wild_failure else result
+
+let wild_probes ~picture = function
+  | Some template -> Sv_readers.Wild_ball_button.probes ~picture ~template
+  | None -> []
+
 (* The Bag's probes only with a heal rule, HP and badge probes only for the
    rules that read them: a battle without a heal rule subscribes what it did
    before, so its replays hold. *)
@@ -108,17 +142,23 @@ let probes ~heal ~confirm_intro ~end_on_dialog ~double ~picture =
    no battle screen shows ({!Battle_intro}); with [end_on_dialog] ends at the
    talk after the battle, as the fork's [BattleStopCondition::STOP_DIALOG],
    where no overworld follows (Levincia's Hide-and-Seek hides the minimap);
-   tries [moves] in order, the next once the game refuses one. *)
+   tries [moves] in order, the next once the game refuses one; with
+   [wild_template] fails a wild battle ({!watch_for_wild}). *)
 let run ?(heal = []) ?(terastallize = false) ?(confirm_intro = false)
     ?(end_on_dialog = false) ?(double = false)
-    ?(moves = Sv_rules.Action.default_move_slots) ~picture ~log () =
+    ?(moves = Sv_rules.Action.default_move_slots) ?wild_template ~picture ~log
+    () =
   let heals = Heal_policy.Heal_tally.make heal in
   let script = script_for ~heals ~moves in
+  let wild = ref false in
   let steps () =
-    with_heal_rules ~log ~heals
-      (Battle_steps.make ~terastallize ~confirm_intro ~end_on_dialog ~double
-         ~picture ~log ())
+    let battle =
+      Battle_steps.make ~terastallize ~confirm_intro ~end_on_dialog ~double
+        ~picture ~log ()
+    in
+    watch_for_wild ~wild (with_heal_rules ~log ~heals battle)
   in
   Effects.with_probes
-    (probes ~heal ~confirm_intro ~end_on_dialog ~double ~picture) (fun () ->
-      finish ~log (SB.run ~log (steps ()) script))
+    (probes ~heal ~confirm_intro ~end_on_dialog ~double ~picture
+    @ wild_probes ~picture wild_template)
+    (fun () -> fight ~log ~wild (steps ()) script)

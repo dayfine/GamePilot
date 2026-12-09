@@ -10,6 +10,9 @@ type screen = Story_walk.screen = { dialog : bool; overworld : bool }
 
 type game_steps = {
   read_screen : unit -> screen;
+  read_grey_box : unit -> bool;
+      (** {!Sv_readers.Dialog_box.grey_box}: a person's light grey box shows.
+          Off the overworld, only it is the expected talk. *)
   read_battle_slot : unit -> int option;
       (** {!Sv_readers.Battle_menu.read}: the selected slot, 0 Fight .. 3 Run.
       *)
