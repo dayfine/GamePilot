@@ -30,7 +30,9 @@ type config = {
 type phase1_slots = {
   sleeper_slot : int;
       (** 1-based party slot of the Spore user (default 1: Parasect). *)
-  spore_move : int;  (** 1-based move slot of Spore. *)
+  spore_move : int;
+      (** 1-based move slot of Spore, or of another status move (the plan's
+          [status_move], e.g. Stun Spore). *)
   swiper_slot : int;
       (** 1-based party slot of the False Swipe user (default 2:
           Farfetch'd/Scyther). *)
@@ -48,7 +50,9 @@ type phase1_slots = {
 type phase2_slots = {
   catcher_slot : int;
       (** 1-based party slot of the single-slot Parasect (default 1). *)
-  spore_move : int;  (** 1-based move slot of Spore. *)
+  spore_move : int;
+      (** 1-based move slot of Spore, or of another status move (the plan's
+          [status_move], e.g. Stun Spore). *)
   false_swipe_move : int;  (** 1-based move slot of False Swipe. *)
   send_in_order : int list;
       (** Ordered 1-based party slots to send in on a forced switch after a

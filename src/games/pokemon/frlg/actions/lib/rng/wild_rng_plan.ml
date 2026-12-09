@@ -120,6 +120,12 @@ let encounter_method ~where args =
   | Some other ->
       J.error "%smethod is %s, not grass, surf, or super_rod" where other
 
+(* The sleeper's status move: Spore by default; a plan names another (Stun
+   Spore for a foe that would knock the sleeper out on a second switch-in:
+   paralysis does not wear off). *)
+let status_move ~where ~default args =
+  opt_int ~where ~default ~low:1 ~high:4 "status_move" args
+
 let catch_mode ~where ~options (c : Capture_plan.t) args =
   let module B = Battle_catch_steps in
   let wrap p =
@@ -130,9 +136,13 @@ let catch_mode ~where ~options (c : Capture_plan.t) args =
   match pick (Run_options.find options "catch_mode") planned with
   | None | Some "throw_only" -> Ok Throw_only
   | Some "phase1" ->
-      wrap (B.phase1_policy ~ball_name ~max_balls B.default_phase1_slots)
+      let slots = B.default_phase1_slots in
+      let* spore_move = status_move ~where ~default:slots.spore_move args in
+      wrap (B.phase1_policy ~ball_name ~max_balls { slots with spore_move })
   | Some "phase2" ->
-      wrap (B.phase2_policy ~ball_name ~max_balls B.default_phase2_slots)
+      let slots = B.default_phase2_slots in
+      let* spore_move = status_move ~where ~default:slots.spore_move args in
+      wrap (B.phase2_policy ~ball_name ~max_balls { slots with spore_move })
   | Some "spore_ball" -> wrap (B.spore_ball_policy ~ball_name ~max_balls ())
   | Some other ->
       J.error

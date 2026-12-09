@@ -141,8 +141,10 @@ catch it, check the Summary star, and save manually.
 - The boot offset is the console's; the in-game offset is kept per trigger (`static_talk`,
   `static_poke_flute`), since a Poké Flute tune lands the advances far from a talk. A trigger that
   has learned none starts from 0 and corrects it on its first miss.
-- Plan-level parameters (`trigger`, `attempts`, `catch_mode`, `boot_offset_ms`, `ingame_offset`,
-  `visual_shiny_check`) are configured in the plans; `--options` sets `target`, `ball`, `balls`,
+- Plan-level parameters (`trigger`, `attempts`, `catch_mode`, `status_move`, `boot_offset_ms`,
+  `ingame_offset`, `visual_shiny_check`) are configured in the plans; `status_move` (1-4, default
+  1: Spore) is the sleeper's move in `phase1` and `phase2`, e.g. Stun Spore against a foe that
+  would knock the sleeper out on a second switch-in, as paralysis does not wear off; `--options` sets `target`, `ball`, `balls`,
   `tid`, and `sid`. The plan's `species` is the target when `--options target` is not given.
 
 ## How it works

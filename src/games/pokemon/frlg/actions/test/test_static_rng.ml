@@ -335,6 +335,32 @@ let test_legacy_retry_loop () =
     (Static_rng.failure_code r.end_);
   check_eq ~show:string_of_int "legacy attempts" 2 r.attempts
 
+(* Moltres, 2026-12-09: the plan's status_move picks Stun Spore (move 2)
+   for the sleeper; 5 is no move slot. *)
+let test_status_move () =
+  let decode json = Static_rng.decode ~fallback (obj json) in
+  let status_move json =
+    match (Result.get_ok (decode json)).catch_mode with
+    | Wild_rng_plan.Catch_policy { policy; _ } ->
+        Option.map
+          (fun (r : Pokemon_catch.Catch_state.role_config) -> r.move_slot)
+          policy.status_setter
+    | Wild_rng_plan.Throw_only -> None
+  in
+  let show = function Some m -> string_of_int m | None -> "none" in
+  check_eq ~show "phase1 default: Spore" (Some 1)
+    (status_move {|{"species": "moltres", "catch_mode": "phase1"}|});
+  check_eq ~show "phase1 status_move" (Some 2)
+    (status_move
+       {|{"species": "moltres", "catch_mode": "phase1", "status_move": 2}|});
+  check_eq ~show "phase2 status_move" (Some 3)
+    (status_move
+       {|{"species": "moltres", "catch_mode": "phase2", "status_move": 3}|});
+  check_eq ~show:string_of_bool "status_move 5 refused" true
+    (Result.is_error
+       (decode
+          {|{"species": "moltres", "catch_mode": "phase1", "status_move": 5}|}))
+
 let test_cal_ball_row_and_exclude_targets () =
   let p =
     Result.get_ok
@@ -539,6 +565,7 @@ let () =
   test_park_shiny ();
   test_legacy_retry_loop ();
   test_cal_ball_row_and_exclude_targets ();
+  test_status_move ();
   test_method1_rolling_miss_calibration ();
   test_watch_counters_and_attempt_logging ();
   print_endline "static_rng: all passed"
