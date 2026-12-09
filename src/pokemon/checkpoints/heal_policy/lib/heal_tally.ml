@@ -47,11 +47,13 @@ let pick ?hp_fraction t ~poisoned ~hp_low =
   in
   from 0
 
+let on_row row (r : Rule.t) = r.item = Rule.Row row
+
 (* Heals used from [row], by every rule on it. *)
 let used_from t row =
   let n = ref 0 in
   Array.iteri
-    (fun i (r : Rule.t) -> if r.row = row then n := !n + t.uses.(i))
+    (fun i (r : Rule.t) -> if on_row row r then n := !n + t.uses.(i))
     t.rules;
   !n
 
@@ -60,21 +62,25 @@ let stock_of t row =
   Array.fold_left
     (fun acc (r : Rule.t) ->
       match (r.stock, acc) with
-      | Some s, Some a when r.row = row -> Some (min s a)
-      | Some s, None when r.row = row -> Some s
+      | Some s, Some a when on_row row r -> Some (min s a)
+      | Some s, None when on_row row r -> Some s
       | _ -> acc)
     None t.rules
 
 let run_out t row =
   match stock_of t row with Some s -> used_from t row >= s | None -> false
 
-let row t i =
-  let plan_row = t.rules.(i).row in
+let row_now t plan_row =
   let gone = ref 0 in
   for q = 0 to plan_row - 1 do
     if run_out t q then incr gone
   done;
   plan_row - !gone
+
+let item t i =
+  match t.rules.(i).item with
+  | Rule.Row plan_row -> Rule.Row (row_now t plan_row)
+  | Rule.Kind _ as kind -> kind
 
 let used t i =
   let uses = Array.copy t.uses in

@@ -156,8 +156,18 @@ type heal_trigger = Heal_policy.Heal_rule.trigger =
   | Hp_below
 [@@deriving show]
 
+type heal_item_kind = Heal_policy.Heal_rule.item_kind =
+  | Hp_restore
+  | Poison_cure
+[@@deriving show]
+
+type heal_item = Heal_policy.Heal_rule.item =
+  | Row of int
+  | Kind of heal_item_kind
+[@@deriving show]
+
 type heal_rule = Heal_policy.Heal_rule.t = {
-  row : int;
+  item : heal_item;
   trigger : heal_trigger;
   max_uses : int;
   stock : int option;
@@ -689,7 +699,7 @@ let decode_cases =
                heal =
                  [
                    {
-                     row = 0;
+                     item = Row 0;
                      trigger = Hp_yellow;
                      max_uses = 5;
                      stock = None;
@@ -721,7 +731,7 @@ let decode_cases =
                heal =
                  [
                    {
-                     row = 0;
+                     item = Row 0;
                      trigger = Hp_yellow;
                      max_uses = 5;
                      stock = None;
@@ -800,14 +810,14 @@ let decode_cases =
                heal =
                  [
                    {
-                     row = 2;
+                     item = Row 2;
                      trigger = Poisoned;
                      max_uses = 2;
                      stock = None;
                      hp_below = None;
                    };
                    {
-                     row = 0;
+                     item = Row 0;
                      trigger = Hp_yellow;
                      max_uses = 3;
                      stock = Some 3;
@@ -829,14 +839,14 @@ let decode_cases =
                heal =
                  [
                    {
-                     row = 2;
+                     item = Row 2;
                      trigger = Poisoned;
                      max_uses = 2;
                      stock = None;
                      hp_below = Some 60;
                    };
                    {
-                     row = 0;
+                     item = Row 0;
                      trigger = Hp_below;
                      max_uses = 3;
                      stock = None;

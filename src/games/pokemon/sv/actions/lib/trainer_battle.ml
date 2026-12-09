@@ -33,20 +33,27 @@ let rule_due heals =
     ~poisoned:(reads Sv_readers.Battle_status.poisoned)
     ~hp_low:(reads Sv_readers.Battle_hp.is_low)
 
-(* Rule [i]'s item from its row now; the rule counts the heal when the Bag
-   used it. An item the Bag could not use drops that rule alone, and the step
+(* Rule [i]'s item from its row now (SV does not find a kind's item yet: such
+   a rule drops); the rule counts the heal when the Bag used it. An item the Bag could not use drops that rule alone, and the step
    reports a heal anyway: the shared script would otherwise drop every rule.
    The Bag is backed out of to the action menu, where the next menu reads the
    rules left. The heal it counts comes out of the dropped rule's uses, at
    least one of them unspent, so the others keep theirs. *)
-let use_rule ~log ~state ~use_item (item : unit Pokemon_battle.Battle.item) i =
-  let row = Heal_policy.Heal_tally.row !state i in
+let use_row ~log ~state ~use_item (item : unit Pokemon_battle.Battle.item) i row
+    =
   log
     (Printf.sprintf "SV battle: heal rule %s, Medicine row %d"
        (Heal_policy.Heal_tally.describe !state i)
        row);
-  if use_item { item with row } then
-    state := Heal_policy.Heal_tally.used !state i
+  use_item { item with row }
+
+let use_rule ~log ~state ~use_item item i =
+  let used =
+    match Heal_policy.Heal_tally.item !state i with
+    | Row row -> use_row ~log ~state ~use_item item i row
+    | Kind _ -> false
+  in
+  if used then state := Heal_policy.Heal_tally.used !state i
   else (
     log
       (Printf.sprintf "SV battle: heal rule %s dropped; the other rules stay"
