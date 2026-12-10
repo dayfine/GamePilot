@@ -79,6 +79,6 @@
     "preconditions": {
       "free_party_slots": 1
     },
-    "notes": "Starts where 03-lugia-front saves. Phase 1 catching party: Parasect with Stun Spore (move 2) in slot 1, Scyther with False Swipe in slot 2, Lv 100 Blastoise (Bite, Strength, Surf, Blizzard) in slot 4 as the wall and chipper, and a free party slot; Mono sound and Help button mode. Ends on (10, 16) facing north, 05-leave-navel-rock's start. static_rng's time_limit_s, 30000 s: up to 25 calibration attempts and a shiny battle of up to 300 balls (the console B passes took 3039 s for Ho-Oh, 29 balls, and 2646 s for Lugia, 110 balls)."
+    "notes": "Starts where 03-lugia-front saves. Phase 1 catching party: Parasect with Stun Spore (move 2) in slot 1, Scyther with False Swipe in slot 2, Lv 100 Blastoise (Bite, Strength, Surf, Blizzard) in slot 4 as the wall and chipper, and a free party slot; Mono sound and Help button mode. Ends on (10, 16) facing north, 05-leave-navel-rock's start. static_rng's time_limit_s, 30000 s: up to 25 calibration attempts and a shiny battle of up to 300 balls; a catch takes up to about an hour."
   }
 }

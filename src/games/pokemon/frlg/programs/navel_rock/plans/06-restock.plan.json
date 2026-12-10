@@ -52,7 +52,7 @@
             }
           ]
         },
-        "why": "Replaces what one Ho-Oh or Lugia catch uses: Full Restore and Max Potion keep the wall up. Sized to one trip: 20 each of four items ($152,000) failed with mart_short_of_money on console B's $52,664."
+        "why": "Replaces what one Ho-Oh or Lugia catch uses: Full Restore and Max Potion keep the wall up."
       },
       {
         "id": "out_of_center",
@@ -72,6 +72,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "10 Full Restores ($3,000) and 5 Max Potions ($2,500): $42,500, what one trip needs and what console B's save could pay. The Indigo Mart sells no Hyper Potion. The Fly uses --options fly_slot=N. Ends outside the Center, outdoors."
+    "notes": "10 Full Restores ($3,000) and 5 Max Potions ($2,500): $42,500, what one trip needs, so the save must hold that much. The Indigo Mart sells no Hyper Potion. The Fly uses --options fly_slot=N. Ends outside the Center, outdoors."
   }
 }
