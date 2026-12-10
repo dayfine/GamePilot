@@ -17,7 +17,7 @@
         "kind": "game_action",
         "action": "party_swap",
         "args": {"species": "blastoise", "role": "sweeper", "target_slot": 1},
-        "why": "The sweeper (Blastoise unless --options sweeper names another) leads for Mt. Ember's trainers: the Spore Parasect who leads the catch checkpoints has only Leech Life to hit with, so every battle opened on a refused or weak move."
+        "why": "The sweeper (Blastoise unless --options sweeper names another) leads for Mt. Ember's trainers: the Spore Parasect who leads the catch checkpoints knows mostly status moves, and a trainer battle needs damage."
       },
       {
         "id": "to_exterior_boulder_1",

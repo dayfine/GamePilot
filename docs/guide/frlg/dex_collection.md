@@ -231,7 +231,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 74-moltres | In front of Moltres on Mt. Ember Summit: hard reset timed for a shiny Moltres, caught, summary star checked, saved |
 | 75-leave-mt-ember | From Moltres's spot on Mt. Ember Summit: Escape Rope out to Mt. Ember's exterior, outdoors for Fly |
 
-<!-- plans: 9ea26eb64312 -->
+<!-- plans: d2dad3e9a33f -->
 <!-- /generated -->
 
 
