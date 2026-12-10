@@ -42,31 +42,31 @@ postconditions:
 item retro-mail used 1
 marks mail, mail, mail, mail, mail, none
 no repeat
-== autostory/plans/00.01a.plan.json
-frlg 00.01a from (no start): 1 new_game, 1 game_settings
+== autostory/plans/01.01-new-game.plan.json
+frlg 01.01-new-game from (no start): 1 new_game, 1 game_settings
 intro: new_game => PalletTown_PlayersHouse_2F (6, 6) north
 options: game_settings
 retries 0
 postconditions:
 position PalletTown_PlayersHouse_2F (6, 6) north
 no repeat
-== autostory/plans/00.01b.plan.json
-frlg 00.01b from PalletTown_PlayersHouse_2F (6, 6) north: 1 game_action, 1 game_settings
+== autostory/plans/01.02-bedroom-save.plan.json
+frlg 01.02-bedroom-save from PalletTown_PlayersHouse_2F (6, 6) north: 1 game_action, 1 game_settings
 close_trainer_card: [close_trainer_card] game_action {} => PalletTown_PlayersHouse_2F (6, 6) north
 options: game_settings
 retries 0
 postconditions:
 position PalletTown_PlayersHouse_2F (6, 6) north
 no repeat
-== autostory/plans/00.02.plan.json
-frlg 00.02 from PalletTown_PlayersHouse_2F (6, 6) north: 1 route
+== autostory/plans/01.03-bedroom-to-pallet.plan.json
+frlg 01.03-bedroom-to-pallet from PalletTown_PlayersHouse_2F (6, 6) north: 1 route
 front_door: [walk] route to PalletTown (6, 8)
 retries 0
 postconditions:
 position PalletTown (6, 8)
 no repeat
-== autostory/plans/00.03.plan.json
-frlg 00.03 from PalletTown (6, 8) south: 1 route, 1 step, 1 scene
+== autostory/plans/01.04-oak-to-lab.plan.json
+frlg 01.04-oak-to-lab from PalletTown (6, 8) south: 1 route, 1 step, 1 scene
 below_oaks_trigger: [walk] route to PalletTown (12, 2) north
 oaks_trigger: step north
 to_the_lab: scene => PalletTown_ProfessorOaksLab (6, 4) north
@@ -74,15 +74,15 @@ retries 0
 postconditions:
 position PalletTown_ProfessorOaksLab (6, 4) north
 no repeat
-== autostory/plans/00.04a.plan.json
-frlg 00.04a from PalletTown_ProfessorOaksLab (6, 4) north: 1 route
+== autostory/plans/01.05-to-squirtle.plan.json
+frlg 01.05-to-squirtle from PalletTown_ProfessorOaksLab (6, 4) north: 1 route
 below_squirtle: [walk] route to PalletTown_ProfessorOaksLab (9, 5) north
 retries 0
 postconditions:
 position PalletTown_ProfessorOaksLab (9, 5) north
 no repeat
-== autostory/plans/00.04b.plan.json
-frlg 00.04b from PalletTown_ProfessorOaksLab (9, 5) north: 2 answer, 1 scene, 1 route, 1 step, 1 battle
+== autostory/plans/01.06-squirtle-and-rival.plan.json
+frlg 01.06-squirtle-and-rival from PalletTown_ProfessorOaksLab (9, 5) north: 2 answer, 1 scene, 1 route, 1 step, 1 battle
 choose_squirtle: answer yes
 no_nickname: answer no
 rival_takes_bulbasaur: scene => PalletTown_ProfessorOaksLab (9, 5) north
@@ -93,8 +93,8 @@ retries 0
 postconditions:
 position PalletTown_ProfessorOaksLab (7, 8) south
 no repeat
-== autostory/plans/00.06.plan.json
-frlg 00.06 from ViridianCity_Mart (4, 3) west: 1 route, 1 talk, 1 scene
+== autostory/plans/02.02-parcel-to-pokedex.plan.json
+frlg 02.02-parcel-to-pokedex from ViridianCity_Mart (4, 3) west: 1 route, 1 talk, 1 scene
 below_oak: [walk] route to PalletTown_ProfessorOaksLab (6, 4) north
 give_parcel: talk
 pokedex_scene: scene => PalletTown_ProfessorOaksLab (6, 4) south
@@ -102,8 +102,8 @@ retries 0
 postconditions:
 position PalletTown_ProfessorOaksLab (6, 4) south
 no repeat
-== autostory/plans/00.08.plan.json
-frlg 00.08 from ViridianForest (29, 62) north: 2 legs, 3 route, 1 heal
+== autostory/plans/03.01-viridian-forest.plan.json
+frlg 03.01-viridian-forest from ViridianForest (29, 62) north: 2 legs, 3 route, 1 heal
 forest_east: [walk] legs fighting east 1, north 4, east 14, north 15
 forest_north: [walk] route to ViridianForest (39, 25) fighting
 forest_exit: [walk] legs fighting north 10, west 12, south 10, west 6, north 20, south 1, west 10, south 27, west 8, north 20, east 1
@@ -114,8 +114,8 @@ retries 0
 postconditions:
 position PewterCity_PokemonCenter_1F (7, 4) north
 no repeat
-== autostory/plans/00.09.plan.json
-frlg 00.09 from PewterCity_PokemonCenter_1F (7, 4) north: 2 route, 1 step, 2 battle, 1 ready, 1 talk
+== autostory/plans/03.02-pewter-gym.plan.json
+frlg 03.02-pewter-gym from PewterCity_PokemonCenter_1F (7, 4) north: 2 route, 1 step, 2 battle, 1 ready, 1 talk
 below_liam_line: [walk] route to PewterCity_Gym (6, 9) north
 liam_line: step north
 camper_liam: battle => PewterCity_Gym (6, 8) north
@@ -127,8 +127,8 @@ retries 0
 postconditions:
 position PewterCity_Gym (6, 6) north
 no repeat
-== autostory/plans/00.10.plan.json
-frlg 00.10 from PewterCity_Gym (6, 6) north: 2 route, 1 step, 1 scene
+== autostory/plans/03.03-running-shoes.plan.json
+frlg 03.03-running-shoes from PewterCity_Gym (6, 6) north: 2 route, 1 step, 1 scene
 before_aide_trigger: [walk] route to PewterCity (45, 21) east
 aide_trigger: step east
 shoes_from_aide: scene => PewterCity (46, 21) north
@@ -137,8 +137,8 @@ retries 0
 postconditions:
 position PewterCity (17, 26) south
 no repeat
-== autostory/plans/00.11.plan.json
-frlg 00.11 from PewterCity (17, 26) south: 2 route, 1 heal, 4 legs, 3 step, 3 battle
+== autostory/plans/04.01-route3-trainers.plan.json
+frlg 04.01-route3-trainers from PewterCity (17, 26) south: 2 route, 1 heal, 4 legs, 3 step, 3 battle
 pewter_nurse: [run] route to PewterCity_PokemonCenter_1F (7, 4) north
 heal_pewter: heal
 west_of_janice_line: [run] route to Route3 (13, 8)
@@ -156,8 +156,8 @@ retries 0
 postconditions:
 none
 no repeat
-== autostory/plans/00.12a.plan.json
-frlg 00.12a from Route3 (36, 8) south: 2 route, 1 heal
+== autostory/plans/04.02-to-magikarp-salesman.plan.json
+frlg 04.02-to-magikarp-salesman from Route3 (36, 8) south: 2 route, 1 heal
 route4_nurse: [run] route to Route4_PokemonCenter_1F (7, 4) north
 heal_route4: heal
 before_salesman: [run] route to Route4_PokemonCenter_1F (2, 3) west
@@ -165,35 +165,41 @@ retries 0
 postconditions:
 position Route4_PokemonCenter_1F (2, 3) west
 no repeat
-== autostory/plans/00.16.plan.json
-frlg 00.16 from CeruleanCity (23, 6) south: 3 route, 1 heal, 6 step, 6 battle, 4 legs, 1 ready
-cerulean_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
-heal_cerulean: heal
+== autostory/plans/05.03-nugget-bridge-trainers.plan.json
+frlg 05.03-nugget-bridge-trainers from CeruleanCity_PokemonCenter_1F (7, 4) north: 7 route, 5 step, 5 battle, 1 heal
 below_cale_line: [run] route to Route24 (11, 32) north
 cale_line: step north
 bug_catcher_cale: battle => Route24 (11, 31) north
-below_ali_line: [run] legs north 2
+below_ali_line: [run] route to Route24 (11, 29) north
 ali_line: step north
 lass_ali: battle => Route24 (11, 28) north
-below_timmy_line: [run] legs north 2
+below_timmy_line: [run] route to Route24 (11, 26) north
 timmy_line: step north
 youngster_timmy: battle => Route24 (11, 25) north
-below_reli_line: [run] legs north 2
+below_reli_line: [run] route to Route24 (11, 23) north
 reli_line: step north
 lass_reli: battle => Route24 (11, 22) north
-below_ethan_line: [run] legs north 2
+below_ethan_line: [run] route to Route24 (11, 20) north
 ethan_line: step north
 camper_ethan: battle => Route24 (11, 19) north
-ready_for_rocket: ready at CeruleanCity_PokemonCenter_1F (7, 4) north
-below_rocket_trigger: [run] route to Route24 (11, 16) north
+cerulean_house_wall: [run] route to CeruleanCity (23, 15) south
+cerulean_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal_cerulean: heal
+retries 0
+postconditions:
+position CeruleanCity_PokemonCenter_1F (7, 4) north
+no repeat
+== autostory/plans/05.05-nugget-bridge-rocket.plan.json
+frlg 05.05-nugget-bridge-rocket from CeruleanCity_PokemonCenter_1F (7, 4) north: 1 route, 1 step, 1 battle
+below_rocket: [run] route to Route24 (11, 16) north
 rocket_trigger: step north
-rocket_grunt: battle => Route24 (11, 15) east
+rocket_route24: battle => Route24 (11, 15) east
 retries 0
 postconditions:
 position Route24 (11, 15) east
 no repeat
-== autostory/plans/00.17.plan.json
-frlg 00.17 from Route24 (11, 15) east: 2 route, 4 step, 4 battle, 4 legs
+== autostory/plans/05.06-route24-25-to-bill.plan.json
+frlg 05.06-route24-25-to-bill from Route24 (11, 15) east: 2 route, 4 step, 4 battle, 4 legs
 below_franklin_line: [run] route to Route25 (15, 5) north
 franklin_line: step north
 hiker_franklin: battle => Route25 (15, 4) north
@@ -212,8 +218,8 @@ retries 0
 postconditions:
 position Route25_SeaCottage (7, 8) north
 no repeat
-== autostory/plans/00.18.plan.json
-frlg 00.18 from Route25_SeaCottage (7, 8) north: 3 route, 1 answer, 3 scene, 2 talk, 2 legs
+== autostory/plans/05.07-bills-cottage.plan.json
+frlg 05.07-bills-cottage from Route25_SeaCottage (7, 8) north: 3 route, 1 answer, 3 scene, 2 talk, 2 legs
 below_bill_clefairy: [run] route to Route25_SeaCottage (10, 7) north
 help_bill: answer yes
 bill_into_teleporter: scene => Route25_SeaCottage (10, 7) north
@@ -229,8 +235,8 @@ retries 0
 postconditions:
 position Route25 (51, 5) south
 no repeat
-== autostory/plans/00.19.plan.json
-frlg 00.19 from Route25 (51, 5) south: 2 route, 1 step, 1 heal
+== autostory/plans/05.08-route25-to-cerulean.plan.json
+frlg 05.08-route25-to-cerulean from Route25 (51, 5) south: 2 route, 1 step, 1 heal
 above_cerulean_ledge: [run] route to CeruleanCity (27, 0) south
 cerulean_ledge_hop: step south => CeruleanCity (27, 2) south
 cerulean_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
@@ -239,8 +245,8 @@ retries 0
 postconditions:
 position CeruleanCity_PokemonCenter_1F (7, 4) north
 no repeat
-== autostory/plans/00.21.plan.json
-frlg 00.21 from CeruleanCity_PokemonCenter_1F (7, 4) north: 3 route, 2 step, 2 battle, 1 legs, 1 heal
+== autostory/plans/05.10-cerulean-to-vermilion.plan.json
+frlg 05.10-cerulean-to-vermilion from CeruleanCity_PokemonCenter_1F (7, 4) north: 3 route, 2 step, 2 battle, 1 legs, 1 heal
 west_of_rocket: [run] route to CeruleanCity (32, 7) east
 rocket_trigger: step east
 rocket_grunt: battle => CeruleanCity (33, 7) north
@@ -254,8 +260,8 @@ retries 0
 postconditions:
 position VermilionCity_PokemonCenter_1F (7, 4) north
 no repeat
-== autostory/plans/00.22.plan.json
-frlg 00.22 from VermilionCity_PokemonCenter_1F (7, 4) north: 7 route, 3 step, 3 scene, 2 legs, 1 battle, 1 talk, 1 heal
+== autostory/plans/06.01-ss-anne.plan.json
+frlg 06.01-ss-anne from VermilionCity_PokemonCenter_1F (7, 4) north: 7 route, 3 step, 3 scene, 2 legs, 1 battle, 1 talk, 1 heal
 above_ticket_check: [run] route to VermilionCity (23, 32) south
 ticket_check: step south
 show_ss_ticket: scene => VermilionCity (23, 33) east
@@ -278,8 +284,8 @@ retries 0
 postconditions:
 position VermilionCity_PokemonCenter_1F (7, 4) north
 no repeat
-== autostory/plans/00.29.plan.json
-frlg 00.29 from Route10 (8, 58) south: 2 legs, 1 step, 2 route, 1 heal
+== autostory/plans/08.02-route10-to-lavender.plan.json
+frlg 08.02-route10-to-lavender from Route10 (8, 58) south: 2 legs, 1 step, 2 route, 1 heal
 route10_east_side: [run] legs east 10, north 2, west 1, east 1, south 8, east 3, south 9, west 10
 route10_ledge_hop: step south => Route10 (11, 75) south
 lavender_north_wall: [run] route to LavenderTown (11, 8) south
@@ -334,7 +340,7 @@ no repeat
 frlg 02-deoxys from BirthIsland_Exterior (15, 11) north: 3 game_action
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"deoxys","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25} time_limit_s 1800
+static_rng: [static_rng] game_action {"species":"deoxys","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25} time_limit_s 6000
 retries 0
 postconditions:
 none
@@ -426,14 +432,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/05-shiny-growlithe.plan.json
-frlg 05-shiny-growlithe from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 05-shiny-growlithe from anywhere outdoors: 6 game_action, 4 route, 1 heal
 growlithe.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 growlithe.to_spot: [run] route to Route7 (11, 6) north
 growlithe.save_before: [save_game] game_action {}
 growlithe.catch: [wild_rng] game_action {"method":"grass","species":"growlithe","location":"route_7"} time_limit_s 3600
 growlithe.save_catch: [save_game] game_action {}
 growlithe.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
-growlithe.deposit: [pc_deposit] game_action {"species":["growlithe"]}
+growlithe.evolve: [evolve_catch] game_action {"species":"growlithe"} time_limit_s 1200
+growlithe.deposit: [pc_deposit] game_action {"species":["growlithe"],"evolved":true}
 growlithe.to_nurse: [run] route to CeladonCity_PokemonCenter_1F (7, 4) north
 growlithe.heal: heal
 growlithe.outside: [run] route to CeladonCity (48, 12) south
@@ -442,14 +449,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/06-shiny-oddish.plan.json
-frlg 06-shiny-oddish from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 06-shiny-oddish from anywhere outdoors: 6 game_action, 4 route, 1 heal
 oddish.fly: [fly] game_action {"town":"SaffronCity"} => SaffronCity (24, 39) south skip_if on_map:SaffronCity
 oddish.to_spot: [run] route to Route7 (11, 6) north
 oddish.save_before: [save_game] game_action {}
 oddish.catch: [wild_rng] game_action {"method":"grass","species":"oddish","location":"route_7"} time_limit_s 3600
 oddish.save_catch: [save_game] game_action {}
 oddish.to_pc: [run] route to SaffronCity_PokemonCenter_1F (11, 2) north
-oddish.deposit: [pc_deposit] game_action {"species":["oddish"]}
+oddish.evolve: [evolve_catch] game_action {"species":"oddish"} time_limit_s 1200
+oddish.deposit: [pc_deposit] game_action {"species":["oddish"],"evolved":true}
 oddish.to_nurse: [run] route to SaffronCity_PokemonCenter_1F (7, 4) north
 oddish.heal: heal
 oddish.outside: [run] route to SaffronCity (24, 39) south
@@ -458,7 +466,7 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/07-shiny-psyduck.plan.json
-frlg 07-shiny-psyduck from anywhere outdoors: 7 game_action, 4 route, 1 heal
+frlg 07-shiny-psyduck from anywhere outdoors: 8 game_action, 4 route, 1 heal
 psyduck.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 psyduck.to_shore: [run] route to ViridianCity (17, 27) west
 psyduck.surf: [surf] game_action {}
@@ -467,7 +475,8 @@ psyduck.catch: [wild_rng] game_action {"method":"surf","species":"psyduck","loca
 psyduck.save_catch: [save_game] game_action {}
 psyduck.step_off: [surf_off] game_action {"direction":"east"} => ViridianCity (17, 27) west
 psyduck.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
-psyduck.deposit: [pc_deposit] game_action {"species":["psyduck"]}
+psyduck.evolve: [evolve_catch] game_action {"species":"psyduck"} time_limit_s 1200
+psyduck.deposit: [pc_deposit] game_action {"species":["psyduck"],"evolved":true}
 psyduck.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
 psyduck.heal: heal
 psyduck.outside: [run] route to ViridianCity (26, 27) south
@@ -491,14 +500,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/09-shiny-shellder.plan.json
-frlg 09-shiny-shellder from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 09-shiny-shellder from anywhere outdoors: 6 game_action, 4 route, 1 heal
 shellder.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 shellder.to_shore: [run] route to VermilionCity (15, 11) south
 shellder.save_before: [save_game] game_action {}
 shellder.catch: [wild_rng] game_action {"method":"super_rod","species":"shellder","location":"vermilion_city","advances":[1400,4000]} time_limit_s 3600
 shellder.save_catch: [save_game] game_action {}
 shellder.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
-shellder.deposit: [pc_deposit] game_action {"species":["shellder"]}
+shellder.evolve: [evolve_catch] game_action {"species":"shellder"} time_limit_s 1200
+shellder.deposit: [pc_deposit] game_action {"species":["shellder"],"evolved":true}
 shellder.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
 shellder.heal: heal
 shellder.outside: [run] route to VermilionCity (15, 7) south
@@ -507,14 +517,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/10-shiny-scyther.plan.json
-frlg 10-shiny-scyther from anywhere outdoors: 5 game_action, 3 route
+frlg 10-shiny-scyther from anywhere outdoors: 6 game_action, 3 route
 scyther.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 scyther.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 scyther.save_before: [save_game] game_action {}
 scyther.claim: [gift_rng] game_action {"species":"scyther","prize_row":"3"} time_limit_s 1800
 scyther.save_claim: [save_game] game_action {}
 scyther.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
-scyther.deposit: [pc_deposit] game_action {"species":["scyther"]}
+scyther.evolve: [evolve_catch] game_action {"species":"scyther"} time_limit_s 1200
+scyther.deposit: [pc_deposit] game_action {"species":["scyther"],"evolved":true}
 scyther.outside: [run] route to CeladonCity (39, 21) south
 retries 0
 postconditions:
@@ -551,14 +562,15 @@ postconditions:
 item super-rod at least 1
 no repeat
 == dex_collection/plans/13-shiny-meowth.plan.json
-frlg 13-shiny-meowth from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 13-shiny-meowth from anywhere outdoors: 6 game_action, 4 route, 1 heal
 meowth.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 meowth.to_spot: [run] route to Route7 (11, 6) north
 meowth.save_before: [save_game] game_action {}
 meowth.catch: [wild_rng] game_action {"method":"grass","species":"meowth","location":"route_7"} time_limit_s 3600
 meowth.save_catch: [save_game] game_action {}
 meowth.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
-meowth.deposit: [pc_deposit] game_action {"species":["meowth"]}
+meowth.evolve: [evolve_catch] game_action {"species":"meowth"} time_limit_s 1200
+meowth.deposit: [pc_deposit] game_action {"species":["meowth"],"evolved":true}
 meowth.to_nurse: [run] route to CeladonCity_PokemonCenter_1F (7, 4) north
 meowth.heal: heal
 meowth.outside: [run] route to CeladonCity (48, 12) south
@@ -567,14 +579,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/14-switch-voltorb.plan.json
-frlg 14-switch-voltorb from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 14-switch-voltorb from anywhere outdoors: 6 game_action, 4 route, 1 heal
 voltorb.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south skip_if on_map:Route10
 voltorb.to_spot: [run] route to Route10 (12, 8) east
 voltorb.save_before: [save_game] game_action {}
 voltorb.catch: [wild_rng] game_action {"method":"grass","species":"voltorb","location":"route_10"} time_limit_s 3600
 voltorb.save_catch: [save_game] game_action {}
 voltorb.to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
-voltorb.deposit: [pc_deposit] game_action {"species":["voltorb"]}
+voltorb.evolve: [evolve_catch] game_action {"species":"voltorb"} time_limit_s 1200
+voltorb.deposit: [pc_deposit] game_action {"species":["voltorb"],"evolved":true}
 voltorb.to_nurse: [run] route to Route10_PokemonCenter_1F (7, 4) north
 voltorb.heal: heal
 voltorb.outside: [run] route to Route10 (13, 21) south
@@ -583,14 +596,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/15-switch-drowzee.plan.json
-frlg 15-switch-drowzee from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 15-switch-drowzee from anywhere outdoors: 6 game_action, 4 route, 1 heal
 drowzee.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 drowzee.to_spot: [run] route to Route11 (15, 13) east
 drowzee.save_before: [save_game] game_action {}
 drowzee.catch: [wild_rng] game_action {"method":"grass","species":"drowzee","location":"route_11"} time_limit_s 3600
 drowzee.save_catch: [save_game] game_action {}
 drowzee.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
-drowzee.deposit: [pc_deposit] game_action {"species":["drowzee"]}
+drowzee.evolve: [evolve_catch] game_action {"species":"drowzee"} time_limit_s 1200
+drowzee.deposit: [pc_deposit] game_action {"species":["drowzee"],"evolved":true}
 drowzee.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
 drowzee.heal: heal
 drowzee.outside: [run] route to VermilionCity (15, 7) south
@@ -599,7 +613,7 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/16-switch-magnemite.plan.json
-frlg 16-switch-magnemite from anywhere outdoors: 8 game_action, 6 route, 1 heal
+frlg 16-switch-magnemite from anywhere outdoors: 9 game_action, 6 route, 1 heal
 magnemite.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south skip_if on_map:Route10
 magnemite.to_shore: [run] route to Route10 (18, 4) east
 magnemite.surf: [surf] game_action {}
@@ -611,7 +625,8 @@ magnemite.save_catch: [save_game] game_action {}
 magnemite.out: [run] route to Route10 (7, 41) south
 magnemite.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
 magnemite.to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north
-magnemite.deposit: [pc_deposit] game_action {"species":["magnemite"]}
+magnemite.evolve: [evolve_catch] game_action {"species":"magnemite"} time_limit_s 1200
+magnemite.deposit: [pc_deposit] game_action {"species":["magnemite"],"evolved":true}
 magnemite.to_nurse: [run] route to LavenderTown_PokemonCenter_1F (7, 4) north
 magnemite.heal: heal
 magnemite.outside: [run] route to LavenderTown (6, 6) south
@@ -620,7 +635,7 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/17-switch-pikachu.plan.json
-frlg 17-switch-pikachu from anywhere outdoors: 8 game_action, 6 route, 1 heal
+frlg 17-switch-pikachu from anywhere outdoors: 9 game_action, 6 route, 1 heal
 pikachu.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south skip_if on_map:Route10
 pikachu.to_shore: [run] route to Route10 (18, 4) east
 pikachu.surf: [surf] game_action {}
@@ -632,7 +647,8 @@ pikachu.save_catch: [save_game] game_action {}
 pikachu.out: [run] route to Route10 (7, 41) south
 pikachu.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
 pikachu.to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north
-pikachu.deposit: [pc_deposit] game_action {"species":["pikachu"]}
+pikachu.evolve: [evolve_catch] game_action {"species":"pikachu"} time_limit_s 1200
+pikachu.deposit: [pc_deposit] game_action {"species":["pikachu"],"evolved":true}
 pikachu.to_nurse: [run] route to LavenderTown_PokemonCenter_1F (7, 4) north
 pikachu.heal: heal
 pikachu.outside: [run] route to LavenderTown (6, 6) south
@@ -641,7 +657,7 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/18-switch-magneton.plan.json
-frlg 18-switch-magneton from anywhere outdoors: 8 game_action, 6 route, 1 heal
+frlg 18-switch-magneton from anywhere outdoors: 9 game_action, 6 route, 1 heal
 magneton.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south skip_if on_map:Route10
 magneton.to_shore: [run] route to Route10 (18, 4) east
 magneton.surf: [surf] game_action {}
@@ -653,7 +669,8 @@ magneton.save_catch: [save_game] game_action {}
 magneton.out: [run] route to Route10 (7, 41) south
 magneton.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
 magneton.to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north
-magneton.deposit: [pc_deposit] game_action {"species":["magneton"]}
+magneton.evolve: [evolve_catch] game_action {"species":"magneton"} time_limit_s 1200
+magneton.deposit: [pc_deposit] game_action {"species":["magneton"],"evolved":true}
 magneton.to_nurse: [run] route to LavenderTown_PokemonCenter_1F (7, 4) north
 magneton.heal: heal
 magneton.outside: [run] route to LavenderTown (6, 6) south
@@ -662,7 +679,7 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/19-switch-tentacool.plan.json
-frlg 19-switch-tentacool from anywhere outdoors: 7 game_action, 4 route, 1 heal
+frlg 19-switch-tentacool from anywhere outdoors: 8 game_action, 4 route, 1 heal
 tentacool.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 tentacool.to_shore: [run] route to VermilionCity (15, 11) south
 tentacool.surf: [surf] game_action {}
@@ -671,7 +688,8 @@ tentacool.catch: [wild_rng] game_action {"method":"surf","species":"tentacool","
 tentacool.save_catch: [save_game] game_action {}
 tentacool.step_off: [surf_off] game_action {"direction":"north"} => VermilionCity (15, 11) south
 tentacool.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
-tentacool.deposit: [pc_deposit] game_action {"species":["tentacool"]}
+tentacool.evolve: [evolve_catch] game_action {"species":"tentacool"} time_limit_s 1200
+tentacool.deposit: [pc_deposit] game_action {"species":["tentacool"],"evolved":true}
 tentacool.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
 tentacool.heal: heal
 tentacool.outside: [run] route to VermilionCity (15, 7) south
@@ -704,42 +722,45 @@ postconditions:
 coins at least 5600
 no repeat
 == dex_collection/plans/22-switch-dratini.plan.json
-frlg 22-switch-dratini from anywhere outdoors: 5 game_action, 3 route
+frlg 22-switch-dratini from anywhere outdoors: 6 game_action, 3 route
 dratini.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 dratini.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 dratini.save_before: [save_game] game_action {}
 dratini.claim: [gift_rng] game_action {"species":"dratini","prize_row":"2"} time_limit_s 1800
 dratini.save_claim: [save_game] game_action {}
 dratini.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
-dratini.deposit: [pc_deposit] game_action {"species":["dratini"]}
+dratini.evolve: [evolve_catch] game_action {"species":"dratini"} time_limit_s 1200
+dratini.deposit: [pc_deposit] game_action {"species":["dratini"],"evolved":true}
 dratini.outside: [run] route to CeladonCity (39, 21) south
 retries 0
 postconditions:
 none
 no repeat
 == dex_collection/plans/23-switch-clefairy.plan.json
-frlg 23-switch-clefairy from anywhere outdoors: 5 game_action, 3 route
+frlg 23-switch-clefairy from anywhere outdoors: 6 game_action, 3 route
 clefairy.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 clefairy.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 clefairy.save_before: [save_game] game_action {}
 clefairy.claim: [gift_rng] game_action {"species":"clefairy","prize_row":"1"} time_limit_s 1800
 clefairy.save_claim: [save_game] game_action {}
 clefairy.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
-clefairy.deposit: [pc_deposit] game_action {"species":["clefairy"]}
+clefairy.evolve: [evolve_catch] game_action {"species":"clefairy"} time_limit_s 1200
+clefairy.deposit: [pc_deposit] game_action {"species":["clefairy"],"evolved":true}
 clefairy.outside: [run] route to CeladonCity (39, 21) south
 retries 0
 postconditions:
 none
 no repeat
 == dex_collection/plans/24-switch-jigglypuff.plan.json
-frlg 24-switch-jigglypuff from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 24-switch-jigglypuff from anywhere outdoors: 6 game_action, 4 route, 1 heal
 jigglypuff.fly: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south skip_if on_map:Route4
 jigglypuff.to_spot: [run] route to Route3 (73, 10) east
 jigglypuff.save_before: [save_game] game_action {}
 jigglypuff.catch: [wild_rng] game_action {"method":"grass","species":"jigglypuff","location":"route_3"} time_limit_s 3600
 jigglypuff.save_catch: [save_game] game_action {}
 jigglypuff.to_pc: [run] route to Route4_PokemonCenter_1F (11, 2) north
-jigglypuff.deposit: [pc_deposit] game_action {"species":["jigglypuff"]}
+jigglypuff.evolve: [evolve_catch] game_action {"species":"jigglypuff"} time_limit_s 1200
+jigglypuff.deposit: [pc_deposit] game_action {"species":["jigglypuff"],"evolved":true}
 jigglypuff.to_nurse: [run] route to Route4_PokemonCenter_1F (7, 4) north
 jigglypuff.heal: heal
 jigglypuff.outside: [run] route to Route4 (12, 6) south
@@ -748,14 +769,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/25-switch-horsea.plan.json
-frlg 25-switch-horsea from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 25-switch-horsea from anywhere outdoors: 6 game_action, 4 route, 1 heal
 horsea.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 horsea.to_shore: [run] route to VermilionCity (15, 11) south
 horsea.save_before: [save_game] game_action {}
 horsea.catch: [wild_rng] game_action {"method":"super_rod","species":"horsea","location":"vermilion_city","advances":[1400,4000]} time_limit_s 3600
 horsea.save_catch: [save_game] game_action {}
 horsea.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
-horsea.deposit: [pc_deposit] game_action {"species":["horsea"]}
+horsea.evolve: [evolve_catch] game_action {"species":"horsea"} time_limit_s 1200
+horsea.deposit: [pc_deposit] game_action {"species":["horsea"],"evolved":true}
 horsea.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
 horsea.heal: heal
 horsea.outside: [run] route to VermilionCity (15, 7) south
@@ -862,14 +884,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/33-switch-pidgey.plan.json
-frlg 33-switch-pidgey from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 33-switch-pidgey from anywhere outdoors: 6 game_action, 4 route, 1 heal
 pidgey.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 pidgey.to_spot: [run] route to Route1 (16, 6) south
 pidgey.save_before: [save_game] game_action {}
 pidgey.catch: [wild_rng] game_action {"method":"grass","species":"pidgey","location":"route_1"} time_limit_s 3600
 pidgey.save_catch: [save_game] game_action {}
 pidgey.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
-pidgey.deposit: [pc_deposit] game_action {"species":["pidgey"]}
+pidgey.evolve: [evolve_catch] game_action {"species":"pidgey"} time_limit_s 1200
+pidgey.deposit: [pc_deposit] game_action {"species":["pidgey"],"evolved":true}
 pidgey.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
 pidgey.heal: heal
 pidgey.outside: [run] route to ViridianCity (26, 27) south
@@ -878,14 +901,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/34-switch-rattata.plan.json
-frlg 34-switch-rattata from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 34-switch-rattata from anywhere outdoors: 6 game_action, 4 route, 1 heal
 rattata.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 rattata.to_spot: [run] route to Route1 (16, 6) south
 rattata.save_before: [save_game] game_action {}
 rattata.catch: [wild_rng] game_action {"method":"grass","species":"rattata","location":"route_1"} time_limit_s 3600
 rattata.save_catch: [save_game] game_action {}
 rattata.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
-rattata.deposit: [pc_deposit] game_action {"species":["rattata"]}
+rattata.evolve: [evolve_catch] game_action {"species":"rattata"} time_limit_s 1200
+rattata.deposit: [pc_deposit] game_action {"species":["rattata"],"evolved":true}
 rattata.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
 rattata.heal: heal
 rattata.outside: [run] route to ViridianCity (26, 27) south
@@ -894,14 +918,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/35-switch-caterpie.plan.json
-frlg 35-switch-caterpie from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 35-switch-caterpie from anywhere outdoors: 6 game_action, 4 route, 1 heal
 caterpie.fly: [fly] game_action {"town":"PewterCity"} => PewterCity (17, 26) south skip_if on_map:PewterCity
 caterpie.to_spot: [run] route to ViridianForest (5, 13) south
 caterpie.save_before: [save_game] game_action {}
 caterpie.catch: [wild_rng] game_action {"method":"grass","species":"caterpie","location":"viridian_forest"} time_limit_s 3600
 caterpie.save_catch: [save_game] game_action {}
 caterpie.to_pc: [run] route to PewterCity_PokemonCenter_1F (11, 2) north
-caterpie.deposit: [pc_deposit] game_action {"species":["caterpie"]}
+caterpie.evolve: [evolve_catch] game_action {"species":"caterpie"} time_limit_s 1200
+caterpie.deposit: [pc_deposit] game_action {"species":["caterpie"],"evolved":true}
 caterpie.to_nurse: [run] route to PewterCity_PokemonCenter_1F (7, 4) north
 caterpie.heal: heal
 caterpie.outside: [run] route to PewterCity (17, 26) south
@@ -910,14 +935,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/36-switch-metapod.plan.json
-frlg 36-switch-metapod from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 36-switch-metapod from anywhere outdoors: 6 game_action, 4 route, 1 heal
 metapod.fly: [fly] game_action {"town":"PewterCity"} => PewterCity (17, 26) south skip_if on_map:PewterCity
 metapod.to_spot: [run] route to ViridianForest (5, 13) south
 metapod.save_before: [save_game] game_action {}
 metapod.catch: [wild_rng] game_action {"method":"grass","species":"metapod","location":"viridian_forest"} time_limit_s 3600
 metapod.save_catch: [save_game] game_action {}
 metapod.to_pc: [run] route to PewterCity_PokemonCenter_1F (11, 2) north
-metapod.deposit: [pc_deposit] game_action {"species":["metapod"]}
+metapod.evolve: [evolve_catch] game_action {"species":"metapod"} time_limit_s 1200
+metapod.deposit: [pc_deposit] game_action {"species":["metapod"],"evolved":true}
 metapod.to_nurse: [run] route to PewterCity_PokemonCenter_1F (7, 4) north
 metapod.heal: heal
 metapod.outside: [run] route to PewterCity (17, 26) south
@@ -926,14 +952,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/37-switch-weedle.plan.json
-frlg 37-switch-weedle from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 37-switch-weedle from anywhere outdoors: 6 game_action, 4 route, 1 heal
 weedle.fly: [fly] game_action {"town":"PewterCity"} => PewterCity (17, 26) south skip_if on_map:PewterCity
 weedle.to_spot: [run] route to ViridianForest (5, 13) south
 weedle.save_before: [save_game] game_action {}
 weedle.catch: [wild_rng] game_action {"method":"grass","species":"weedle","location":"viridian_forest"} time_limit_s 3600
 weedle.save_catch: [save_game] game_action {}
 weedle.to_pc: [run] route to PewterCity_PokemonCenter_1F (11, 2) north
-weedle.deposit: [pc_deposit] game_action {"species":["weedle"]}
+weedle.evolve: [evolve_catch] game_action {"species":"weedle"} time_limit_s 1200
+weedle.deposit: [pc_deposit] game_action {"species":["weedle"],"evolved":true}
 weedle.to_nurse: [run] route to PewterCity_PokemonCenter_1F (7, 4) north
 weedle.heal: heal
 weedle.outside: [run] route to PewterCity (17, 26) south
@@ -942,14 +969,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/38-switch-kakuna.plan.json
-frlg 38-switch-kakuna from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 38-switch-kakuna from anywhere outdoors: 6 game_action, 4 route, 1 heal
 kakuna.fly: [fly] game_action {"town":"PewterCity"} => PewterCity (17, 26) south skip_if on_map:PewterCity
 kakuna.to_spot: [run] route to ViridianForest (5, 13) south
 kakuna.save_before: [save_game] game_action {}
 kakuna.catch: [wild_rng] game_action {"method":"grass","species":"kakuna","location":"viridian_forest"} time_limit_s 3600
 kakuna.save_catch: [save_game] game_action {}
 kakuna.to_pc: [run] route to PewterCity_PokemonCenter_1F (11, 2) north
-kakuna.deposit: [pc_deposit] game_action {"species":["kakuna"]}
+kakuna.evolve: [evolve_catch] game_action {"species":"kakuna"} time_limit_s 1200
+kakuna.deposit: [pc_deposit] game_action {"species":["kakuna"],"evolved":true}
 kakuna.to_nurse: [run] route to PewterCity_PokemonCenter_1F (7, 4) north
 kakuna.heal: heal
 kakuna.outside: [run] route to PewterCity (17, 26) south
@@ -958,14 +986,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/39-switch-nidoran-m.plan.json
-frlg 39-switch-nidoran-m from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 39-switch-nidoran-m from anywhere outdoors: 6 game_action, 4 route, 1 heal
 nidoran_m.fly: [fly] game_action {"town":"PewterCity"} => PewterCity (17, 26) south skip_if on_map:PewterCity
 nidoran_m.to_spot: [run] route to Route3 (73, 10) east
 nidoran_m.save_before: [save_game] game_action {}
 nidoran_m.catch: [wild_rng] game_action {"method":"grass","species":"nidoran-m","location":"route_3"} time_limit_s 3600
 nidoran_m.save_catch: [save_game] game_action {}
 nidoran_m.to_pc: [run] route to PewterCity_PokemonCenter_1F (11, 2) north
-nidoran_m.deposit: [pc_deposit] game_action {"species":["nidoran-m"]}
+nidoran_m.evolve: [evolve_catch] game_action {"species":"nidoran-m"} time_limit_s 1200
+nidoran_m.deposit: [pc_deposit] game_action {"species":["nidoran-m"],"evolved":true}
 nidoran_m.to_nurse: [run] route to PewterCity_PokemonCenter_1F (7, 4) north
 nidoran_m.heal: heal
 nidoran_m.outside: [run] route to PewterCity (17, 26) south
@@ -974,14 +1003,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/40-switch-nidoran-f.plan.json
-frlg 40-switch-nidoran-f from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 40-switch-nidoran-f from anywhere outdoors: 6 game_action, 4 route, 1 heal
 nidoran_f.fly: [fly] game_action {"town":"PewterCity"} => PewterCity (17, 26) south skip_if on_map:PewterCity
 nidoran_f.to_spot: [run] route to Route3 (73, 10) east
 nidoran_f.save_before: [save_game] game_action {}
 nidoran_f.catch: [wild_rng] game_action {"method":"grass","species":"nidoran-f","location":"route_3"} time_limit_s 3600
 nidoran_f.save_catch: [save_game] game_action {}
 nidoran_f.to_pc: [run] route to PewterCity_PokemonCenter_1F (11, 2) north
-nidoran_f.deposit: [pc_deposit] game_action {"species":["nidoran-f"]}
+nidoran_f.evolve: [evolve_catch] game_action {"species":"nidoran-f"} time_limit_s 1200
+nidoran_f.deposit: [pc_deposit] game_action {"species":["nidoran-f"],"evolved":true}
 nidoran_f.to_nurse: [run] route to PewterCity_PokemonCenter_1F (7, 4) north
 nidoran_f.heal: heal
 nidoran_f.outside: [run] route to PewterCity (17, 26) south
@@ -990,14 +1020,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/41-switch-mankey.plan.json
-frlg 41-switch-mankey from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 41-switch-mankey from anywhere outdoors: 6 game_action, 4 route, 1 heal
 mankey.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 mankey.to_spot: [run] route to Route22 (39, 13) north
 mankey.save_before: [save_game] game_action {}
 mankey.catch: [wild_rng] game_action {"method":"grass","species":"mankey","location":"route_22"} time_limit_s 3600
 mankey.save_catch: [save_game] game_action {}
 mankey.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
-mankey.deposit: [pc_deposit] game_action {"species":["mankey"]}
+mankey.evolve: [evolve_catch] game_action {"species":"mankey"} time_limit_s 1200
+mankey.deposit: [pc_deposit] game_action {"species":["mankey"],"evolved":true}
 mankey.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
 mankey.heal: heal
 mankey.outside: [run] route to ViridianCity (26, 27) south
@@ -1006,14 +1037,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/42-switch-zubat.plan.json
-frlg 42-switch-zubat from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 42-switch-zubat from anywhere outdoors: 6 game_action, 4 route, 1 heal
 zubat.fly: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south skip_if on_map:Route4
 zubat.to_spot: [run] route to MtMoon_1F (18, 36) north
 zubat.save_before: [save_game] game_action {}
 zubat.catch: [wild_rng] game_action {"method":"grass","species":"zubat","location":"mt_moon_1f"} time_limit_s 3600
 zubat.save_catch: [save_game] game_action {}
 zubat.to_pc: [run] route to Route4_PokemonCenter_1F (11, 2) north
-zubat.deposit: [pc_deposit] game_action {"species":["zubat"]}
+zubat.evolve: [evolve_catch] game_action {"species":"zubat"} time_limit_s 1200
+zubat.deposit: [pc_deposit] game_action {"species":["zubat"],"evolved":true}
 zubat.to_nurse: [run] route to Route4_PokemonCenter_1F (7, 4) north
 zubat.heal: heal
 zubat.outside: [run] route to Route4 (12, 6) south
@@ -1022,14 +1054,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/43-switch-geodude.plan.json
-frlg 43-switch-geodude from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 43-switch-geodude from anywhere outdoors: 6 game_action, 4 route, 1 heal
 geodude.fly: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south skip_if on_map:Route4
 geodude.to_spot: [run] route to MtMoon_1F (18, 36) north
 geodude.save_before: [save_game] game_action {}
 geodude.catch: [wild_rng] game_action {"method":"grass","species":"geodude","location":"mt_moon_1f"} time_limit_s 3600
 geodude.save_catch: [save_game] game_action {}
 geodude.to_pc: [run] route to Route4_PokemonCenter_1F (11, 2) north
-geodude.deposit: [pc_deposit] game_action {"species":["geodude"]}
+geodude.evolve: [evolve_catch] game_action {"species":"geodude"} time_limit_s 1200
+geodude.deposit: [pc_deposit] game_action {"species":["geodude"],"evolved":true}
 geodude.to_nurse: [run] route to Route4_PokemonCenter_1F (7, 4) north
 geodude.heal: heal
 geodude.outside: [run] route to Route4 (12, 6) south
@@ -1038,14 +1071,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/44-switch-spearow.plan.json
-frlg 44-switch-spearow from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 44-switch-spearow from anywhere outdoors: 6 game_action, 4 route, 1 heal
 spearow.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south skip_if on_map:Route10
 spearow.to_spot: [run] route to Route10 (12, 8) east
 spearow.save_before: [save_game] game_action {}
 spearow.catch: [wild_rng] game_action {"method":"grass","species":"spearow","location":"route_10"} time_limit_s 3600
 spearow.save_catch: [save_game] game_action {}
 spearow.to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
-spearow.deposit: [pc_deposit] game_action {"species":["spearow"]}
+spearow.evolve: [evolve_catch] game_action {"species":"spearow"} time_limit_s 1200
+spearow.deposit: [pc_deposit] game_action {"species":["spearow"],"evolved":true}
 spearow.to_nurse: [run] route to Route10_PokemonCenter_1F (7, 4) north
 spearow.heal: heal
 spearow.outside: [run] route to Route10 (13, 21) south
@@ -1054,21 +1088,22 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/45-switch-abra.plan.json
-frlg 45-switch-abra from anywhere outdoors: 5 game_action, 3 route
+frlg 45-switch-abra from anywhere outdoors: 6 game_action, 3 route
 abra.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 abra.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 abra.save_before: [save_game] game_action {}
 abra.claim: [gift_rng] game_action {"species":"abra","prize_row":"0"} time_limit_s 1800
 abra.save_claim: [save_game] game_action {}
 abra.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
-abra.deposit: [pc_deposit] game_action {"species":["abra"]}
+abra.evolve: [evolve_catch] game_action {"species":"abra"} time_limit_s 1200
+abra.deposit: [pc_deposit] game_action {"species":["abra"],"evolved":true}
 abra.outside: [run] route to CeladonCity (39, 21) south
 retries 0
 postconditions:
 none
 no repeat
 == dex_collection/plans/46-switch-electabuzz.plan.json
-frlg 46-switch-electabuzz from anywhere outdoors: 8 game_action, 6 route, 1 heal
+frlg 46-switch-electabuzz from anywhere outdoors: 9 game_action, 6 route, 1 heal
 electabuzz.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south skip_if on_map:Route10
 electabuzz.to_shore: [run] route to Route10 (18, 4) east
 electabuzz.surf: [surf] game_action {}
@@ -1080,7 +1115,8 @@ electabuzz.save_catch: [save_game] game_action {}
 electabuzz.out: [run] route to Route10 (7, 41) south
 electabuzz.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
 electabuzz.to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north
-electabuzz.deposit: [pc_deposit] game_action {"species":["electabuzz"]}
+electabuzz.evolve: [evolve_catch] game_action {"species":"electabuzz"} time_limit_s 1200
+electabuzz.deposit: [pc_deposit] game_action {"species":["electabuzz"],"evolved":true}
 electabuzz.to_nurse: [run] route to LavenderTown_PokemonCenter_1F (7, 4) north
 electabuzz.heal: heal
 electabuzz.outside: [run] route to LavenderTown (6, 6) south
@@ -1089,14 +1125,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/47-switch-gastly.plan.json
-frlg 47-switch-gastly from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 47-switch-gastly from anywhere outdoors: 6 game_action, 4 route, 1 heal
 gastly.fly: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
 gastly.to_spot: [run] route to PokemonTower_3F (5, 10) east
 gastly.save_before: [save_game] game_action {}
 gastly.catch: [wild_rng] game_action {"method":"grass","species":"gastly","location":"pokemon_tower_3f"} time_limit_s 3600
 gastly.save_catch: [save_game] game_action {}
 gastly.to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north
-gastly.deposit: [pc_deposit] game_action {"species":["gastly"]}
+gastly.evolve: [evolve_catch] game_action {"species":"gastly"} time_limit_s 1200
+gastly.deposit: [pc_deposit] game_action {"species":["gastly"],"evolved":true}
 gastly.to_nurse: [run] route to LavenderTown_PokemonCenter_1F (7, 4) north
 gastly.heal: heal
 gastly.outside: [run] route to LavenderTown (6, 6) south
@@ -1105,14 +1142,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/48-switch-haunter.plan.json
-frlg 48-switch-haunter from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 48-switch-haunter from anywhere outdoors: 6 game_action, 4 route, 1 heal
 haunter.fly: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
 haunter.to_spot: [run] route to PokemonTower_7F (12, 16) east
 haunter.save_before: [save_game] game_action {}
 haunter.catch: [wild_rng] game_action {"method":"grass","species":"haunter","location":"pokemon_tower_7f"} time_limit_s 3600
 haunter.save_catch: [save_game] game_action {}
 haunter.to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north
-haunter.deposit: [pc_deposit] game_action {"species":["haunter"]}
+haunter.evolve: [evolve_catch] game_action {"species":"haunter"} time_limit_s 1200
+haunter.deposit: [pc_deposit] game_action {"species":["haunter"],"evolved":true}
 haunter.to_nurse: [run] route to LavenderTown_PokemonCenter_1F (7, 4) north
 haunter.heal: heal
 haunter.outside: [run] route to LavenderTown (6, 6) south
@@ -1121,14 +1159,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/49-switch-cubone.plan.json
-frlg 49-switch-cubone from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 49-switch-cubone from anywhere outdoors: 6 game_action, 4 route, 1 heal
 cubone.fly: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
 cubone.to_spot: [run] route to PokemonTower_7F (12, 16) east
 cubone.save_before: [save_game] game_action {}
 cubone.catch: [wild_rng] game_action {"method":"grass","species":"cubone","location":"pokemon_tower_7f"} time_limit_s 3600
 cubone.save_catch: [save_game] game_action {}
 cubone.to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north
-cubone.deposit: [pc_deposit] game_action {"species":["cubone"]}
+cubone.evolve: [evolve_catch] game_action {"species":"cubone"} time_limit_s 1200
+cubone.deposit: [pc_deposit] game_action {"species":["cubone"],"evolved":true}
 cubone.to_nurse: [run] route to LavenderTown_PokemonCenter_1F (7, 4) north
 cubone.heal: heal
 cubone.outside: [run] route to LavenderTown (6, 6) south
@@ -1137,14 +1176,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/50-switch-doduo.plan.json
-frlg 50-switch-doduo from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 50-switch-doduo from anywhere outdoors: 6 game_action, 4 route, 1 heal
 doduo.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 doduo.to_spot: [run] route to Route18 (44, 16) south
 doduo.save_before: [save_game] game_action {}
 doduo.catch: [wild_rng] game_action {"method":"grass","species":"doduo","location":"route_18"} time_limit_s 3600
 doduo.save_catch: [save_game] game_action {}
 doduo.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
-doduo.deposit: [pc_deposit] game_action {"species":["doduo"]}
+doduo.evolve: [evolve_catch] game_action {"species":"doduo"} time_limit_s 1200
+doduo.deposit: [pc_deposit] game_action {"species":["doduo"],"evolved":true}
 doduo.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
 doduo.heal: heal
 doduo.outside: [run] route to FuchsiaCity (25, 32) south
@@ -1153,14 +1193,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/51-switch-venonat.plan.json
-frlg 51-switch-venonat from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 51-switch-venonat from anywhere outdoors: 6 game_action, 4 route, 1 heal
 venonat.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 venonat.to_spot: [run] route to Route15 (25, 10) north
 venonat.save_before: [save_game] game_action {}
 venonat.catch: [wild_rng] game_action {"method":"grass","species":"venonat","location":"route_15"} time_limit_s 3600
 venonat.save_catch: [save_game] game_action {}
 venonat.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
-venonat.deposit: [pc_deposit] game_action {"species":["venonat"]}
+venonat.evolve: [evolve_catch] game_action {"species":"venonat"} time_limit_s 1200
+venonat.deposit: [pc_deposit] game_action {"species":["venonat"],"evolved":true}
 venonat.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
 venonat.heal: heal
 venonat.outside: [run] route to FuchsiaCity (25, 32) south
@@ -1169,14 +1210,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/52-switch-gloom.plan.json
-frlg 52-switch-gloom from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 52-switch-gloom from anywhere outdoors: 6 game_action, 4 route, 1 heal
 gloom.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 gloom.to_spot: [run] route to Route15 (25, 10) north
 gloom.save_before: [save_game] game_action {}
 gloom.catch: [wild_rng] game_action {"method":"grass","species":"gloom","location":"route_15"} time_limit_s 3600
 gloom.save_catch: [save_game] game_action {}
 gloom.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
-gloom.deposit: [pc_deposit] game_action {"species":["gloom"]}
+gloom.evolve: [evolve_catch] game_action {"species":"gloom"} time_limit_s 1200
+gloom.deposit: [pc_deposit] game_action {"species":["gloom"],"evolved":true}
 gloom.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
 gloom.heal: heal
 gloom.outside: [run] route to FuchsiaCity (25, 32) south
@@ -1185,14 +1227,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/53-switch-pidgeotto.plan.json
-frlg 53-switch-pidgeotto from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 53-switch-pidgeotto from anywhere outdoors: 6 game_action, 4 route, 1 heal
 pidgeotto.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 pidgeotto.to_spot: [run] route to Route15 (25, 10) north
 pidgeotto.save_before: [save_game] game_action {}
 pidgeotto.catch: [wild_rng] game_action {"method":"grass","species":"pidgeotto","location":"route_15"} time_limit_s 3600
 pidgeotto.save_catch: [save_game] game_action {}
 pidgeotto.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
-pidgeotto.deposit: [pc_deposit] game_action {"species":["pidgeotto"]}
+pidgeotto.evolve: [evolve_catch] game_action {"species":"pidgeotto"} time_limit_s 1200
+pidgeotto.deposit: [pc_deposit] game_action {"species":["pidgeotto"],"evolved":true}
 pidgeotto.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
 pidgeotto.heal: heal
 pidgeotto.outside: [run] route to FuchsiaCity (25, 32) south
@@ -1201,14 +1244,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/54-switch-ditto.plan.json
-frlg 54-switch-ditto from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 54-switch-ditto from anywhere outdoors: 6 game_action, 4 route, 1 heal
 ditto.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 ditto.to_spot: [run] route to Route15 (25, 10) north
 ditto.save_before: [save_game] game_action {}
 ditto.catch: [wild_rng] game_action {"method":"grass","species":"ditto","location":"route_15"} time_limit_s 3600
 ditto.save_catch: [save_game] game_action {}
 ditto.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
-ditto.deposit: [pc_deposit] game_action {"species":["ditto"]}
+ditto.evolve: [evolve_catch] game_action {"species":"ditto"} time_limit_s 1200
+ditto.deposit: [pc_deposit] game_action {"species":["ditto"],"evolved":true}
 ditto.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
 ditto.heal: heal
 ditto.outside: [run] route to FuchsiaCity (25, 32) south
@@ -1217,28 +1261,30 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/55-switch-porygon.plan.json
-frlg 55-switch-porygon from anywhere outdoors: 5 game_action, 3 route
+frlg 55-switch-porygon from anywhere outdoors: 6 game_action, 3 route
 porygon.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 porygon.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 porygon.save_before: [save_game] game_action {}
 porygon.claim: [gift_rng] game_action {"species":"porygon","prize_row":"4"} time_limit_s 1800
 porygon.save_claim: [save_game] game_action {}
 porygon.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
-porygon.deposit: [pc_deposit] game_action {"species":["porygon"]}
+porygon.evolve: [evolve_catch] game_action {"species":"porygon"} time_limit_s 1200
+porygon.deposit: [pc_deposit] game_action {"species":["porygon"],"evolved":true}
 porygon.outside: [run] route to CeladonCity (39, 21) south
 retries 0
 postconditions:
 none
 no repeat
 == dex_collection/plans/56-switch-fearow.plan.json
-frlg 56-switch-fearow from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 56-switch-fearow from anywhere outdoors: 6 game_action, 4 route, 1 heal
 fearow.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 fearow.to_spot: [run] route to Route18 (44, 16) south
 fearow.save_before: [save_game] game_action {}
 fearow.catch: [wild_rng] game_action {"method":"grass","species":"fearow","location":"route_18"} time_limit_s 3600
 fearow.save_catch: [save_game] game_action {}
 fearow.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
-fearow.deposit: [pc_deposit] game_action {"species":["fearow"]}
+fearow.evolve: [evolve_catch] game_action {"species":"fearow"} time_limit_s 1200
+fearow.deposit: [pc_deposit] game_action {"species":["fearow"],"evolved":true}
 fearow.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
 fearow.heal: heal
 fearow.outside: [run] route to FuchsiaCity (25, 32) south
@@ -1247,14 +1293,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/57-switch-raticate.plan.json
-frlg 57-switch-raticate from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 57-switch-raticate from anywhere outdoors: 6 game_action, 4 route, 1 heal
 raticate.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 raticate.to_spot: [run] route to Route18 (44, 16) south
 raticate.save_before: [save_game] game_action {}
 raticate.catch: [wild_rng] game_action {"method":"grass","species":"raticate","location":"route_18"} time_limit_s 3600
 raticate.save_catch: [save_game] game_action {}
 raticate.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
-raticate.deposit: [pc_deposit] game_action {"species":["raticate"]}
+raticate.evolve: [evolve_catch] game_action {"species":"raticate"} time_limit_s 1200
+raticate.deposit: [pc_deposit] game_action {"species":["raticate"],"evolved":true}
 raticate.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
 raticate.heal: heal
 raticate.outside: [run] route to FuchsiaCity (25, 32) south
@@ -1263,14 +1310,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/58-switch-arbok.plan.json
-frlg 58-switch-arbok from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 58-switch-arbok from anywhere outdoors: 6 game_action, 4 route, 1 heal
 arbok.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
 arbok.to_spot: [run] route to VictoryRoad_2F (45, 10) west
 arbok.save_before: [save_game] game_action {}
 arbok.catch: [wild_rng] game_action {"method":"grass","species":"arbok","location":"victory_road_2f"} time_limit_s 3600
 arbok.save_catch: [save_game] game_action {}
 arbok.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north
-arbok.deposit: [pc_deposit] game_action {"species":["arbok"]}
+arbok.evolve: [evolve_catch] game_action {"species":"arbok"} time_limit_s 1200
+arbok.deposit: [pc_deposit] game_action {"species":["arbok"],"evolved":true}
 arbok.to_nurse: [run] route to IndigoPlateau_PokemonCenter_1F (13, 12) north
 arbok.heal: heal
 arbok.outside: [run] route to IndigoPlateau_Exterior (11, 7) south
@@ -1279,14 +1327,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/59-switch-golbat.plan.json
-frlg 59-switch-golbat from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 59-switch-golbat from anywhere outdoors: 6 game_action, 4 route, 1 heal
 golbat.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
 golbat.to_spot: [run] route to VictoryRoad_2F (45, 10) west
 golbat.save_before: [save_game] game_action {}
 golbat.catch: [wild_rng] game_action {"method":"grass","species":"golbat","location":"victory_road_2f"} time_limit_s 3600
 golbat.save_catch: [save_game] game_action {}
 golbat.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north
-golbat.deposit: [pc_deposit] game_action {"species":["golbat"]}
+golbat.evolve: [evolve_catch] game_action {"species":"golbat"} time_limit_s 1200
+golbat.deposit: [pc_deposit] game_action {"species":["golbat"],"evolved":true}
 golbat.to_nurse: [run] route to IndigoPlateau_PokemonCenter_1F (13, 12) north
 golbat.heal: heal
 golbat.outside: [run] route to IndigoPlateau_Exterior (11, 7) south
@@ -1295,14 +1344,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/60-switch-machop.plan.json
-frlg 60-switch-machop from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 60-switch-machop from anywhere outdoors: 6 game_action, 4 route, 1 heal
 machop.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
 machop.to_spot: [run] route to VictoryRoad_2F (45, 10) west
 machop.save_before: [save_game] game_action {}
 machop.catch: [wild_rng] game_action {"method":"grass","species":"machop","location":"victory_road_2f"} time_limit_s 3600
 machop.save_catch: [save_game] game_action {}
 machop.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north
-machop.deposit: [pc_deposit] game_action {"species":["machop"]}
+machop.evolve: [evolve_catch] game_action {"species":"machop"} time_limit_s 1200
+machop.deposit: [pc_deposit] game_action {"species":["machop"],"evolved":true}
 machop.to_nurse: [run] route to IndigoPlateau_PokemonCenter_1F (13, 12) north
 machop.heal: heal
 machop.outside: [run] route to IndigoPlateau_Exterior (11, 7) south
@@ -1311,14 +1361,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/61-switch-machoke.plan.json
-frlg 61-switch-machoke from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 61-switch-machoke from anywhere outdoors: 6 game_action, 4 route, 1 heal
 machoke.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
 machoke.to_spot: [run] route to VictoryRoad_2F (45, 10) west
 machoke.save_before: [save_game] game_action {}
 machoke.catch: [wild_rng] game_action {"method":"grass","species":"machoke","location":"victory_road_2f"} time_limit_s 3600
 machoke.save_catch: [save_game] game_action {}
 machoke.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north
-machoke.deposit: [pc_deposit] game_action {"species":["machoke"]}
+machoke.evolve: [evolve_catch] game_action {"species":"machoke"} time_limit_s 1200
+machoke.deposit: [pc_deposit] game_action {"species":["machoke"],"evolved":true}
 machoke.to_nurse: [run] route to IndigoPlateau_PokemonCenter_1F (13, 12) north
 machoke.heal: heal
 machoke.outside: [run] route to IndigoPlateau_Exterior (11, 7) south
@@ -1327,14 +1378,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/62-switch-onix.plan.json
-frlg 62-switch-onix from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 62-switch-onix from anywhere outdoors: 6 game_action, 4 route, 1 heal
 onix.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
 onix.to_spot: [run] route to VictoryRoad_2F (45, 10) west
 onix.save_before: [save_game] game_action {}
 onix.catch: [wild_rng] game_action {"method":"grass","species":"onix","location":"victory_road_2f"} time_limit_s 3600
 onix.save_catch: [save_game] game_action {}
 onix.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north
-onix.deposit: [pc_deposit] game_action {"species":["onix"]}
+onix.evolve: [evolve_catch] game_action {"species":"onix"} time_limit_s 1200
+onix.deposit: [pc_deposit] game_action {"species":["onix"],"evolved":true}
 onix.to_nurse: [run] route to IndigoPlateau_PokemonCenter_1F (13, 12) north
 onix.heal: heal
 onix.outside: [run] route to IndigoPlateau_Exterior (11, 7) south
@@ -1343,14 +1395,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/63-switch-marowak.plan.json
-frlg 63-switch-marowak from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 63-switch-marowak from anywhere outdoors: 6 game_action, 4 route, 1 heal
 marowak.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
 marowak.to_spot: [run] route to VictoryRoad_2F (45, 10) west
 marowak.save_before: [save_game] game_action {}
 marowak.catch: [wild_rng] game_action {"method":"grass","species":"marowak","location":"victory_road_2f"} time_limit_s 3600
 marowak.save_catch: [save_game] game_action {}
 marowak.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north
-marowak.deposit: [pc_deposit] game_action {"species":["marowak"]}
+marowak.evolve: [evolve_catch] game_action {"species":"marowak"} time_limit_s 1200
+marowak.deposit: [pc_deposit] game_action {"species":["marowak"],"evolved":true}
 marowak.to_nurse: [run] route to IndigoPlateau_PokemonCenter_1F (13, 12) north
 marowak.heal: heal
 marowak.outside: [run] route to IndigoPlateau_Exterior (11, 7) south
@@ -1359,14 +1412,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/64-switch-primeape.plan.json
-frlg 64-switch-primeape from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 64-switch-primeape from anywhere outdoors: 6 game_action, 4 route, 1 heal
 primeape.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
 primeape.to_spot: [run] route to VictoryRoad_2F (45, 10) west
 primeape.save_before: [save_game] game_action {}
 primeape.catch: [wild_rng] game_action {"method":"grass","species":"primeape","location":"victory_road_2f"} time_limit_s 3600
 primeape.save_catch: [save_game] game_action {}
 primeape.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north
-primeape.deposit: [pc_deposit] game_action {"species":["primeape"]}
+primeape.evolve: [evolve_catch] game_action {"species":"primeape"} time_limit_s 1200
+primeape.deposit: [pc_deposit] game_action {"species":["primeape"],"evolved":true}
 primeape.to_nurse: [run] route to IndigoPlateau_PokemonCenter_1F (13, 12) north
 primeape.heal: heal
 primeape.outside: [run] route to IndigoPlateau_Exterior (11, 7) south
@@ -1375,14 +1429,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/65-switch-magikarp.plan.json
-frlg 65-switch-magikarp from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 65-switch-magikarp from anywhere outdoors: 6 game_action, 4 route, 1 heal
 magikarp.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 magikarp.to_shore: [run] route to CeladonCity (26, 24) north
 magikarp.save_before: [save_game] game_action {}
 magikarp.catch: [wild_rng] game_action {"method":"super_rod","species":"magikarp","location":"celadon_city","advances":[1400,4000]} time_limit_s 3600
 magikarp.save_catch: [save_game] game_action {}
 magikarp.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
-magikarp.deposit: [pc_deposit] game_action {"species":["magikarp"]}
+magikarp.evolve: [evolve_catch] game_action {"species":"magikarp"} time_limit_s 1200
+magikarp.deposit: [pc_deposit] game_action {"species":["magikarp"],"evolved":true}
 magikarp.to_nurse: [run] route to CeladonCity_PokemonCenter_1F (7, 4) north
 magikarp.heal: heal
 magikarp.outside: [run] route to CeladonCity (48, 12) south
@@ -1391,14 +1446,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/66-switch-poliwag.plan.json
-frlg 66-switch-poliwag from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 66-switch-poliwag from anywhere outdoors: 6 game_action, 4 route, 1 heal
 poliwag.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 poliwag.to_shore: [run] route to Route22 (25, 7) south
 poliwag.save_before: [save_game] game_action {}
 poliwag.catch: [wild_rng] game_action {"method":"super_rod","species":"poliwag","location":"route_22","advances":[1400,4000]} time_limit_s 3600
 poliwag.save_catch: [save_game] game_action {}
 poliwag.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
-poliwag.deposit: [pc_deposit] game_action {"species":["poliwag"]}
+poliwag.evolve: [evolve_catch] game_action {"species":"poliwag"} time_limit_s 1200
+poliwag.deposit: [pc_deposit] game_action {"species":["poliwag"],"evolved":true}
 poliwag.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
 poliwag.heal: heal
 poliwag.outside: [run] route to ViridianCity (26, 27) south
@@ -1407,14 +1463,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/67-switch-poliwhirl.plan.json
-frlg 67-switch-poliwhirl from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 67-switch-poliwhirl from anywhere outdoors: 6 game_action, 4 route, 1 heal
 poliwhirl.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 poliwhirl.to_shore: [run] route to Route22 (25, 7) south
 poliwhirl.save_before: [save_game] game_action {}
 poliwhirl.catch: [wild_rng] game_action {"method":"super_rod","species":"poliwhirl","location":"route_22","advances":[1400,4000]} time_limit_s 3600
 poliwhirl.save_catch: [save_game] game_action {}
 poliwhirl.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
-poliwhirl.deposit: [pc_deposit] game_action {"species":["poliwhirl"]}
+poliwhirl.evolve: [evolve_catch] game_action {"species":"poliwhirl"} time_limit_s 1200
+poliwhirl.deposit: [pc_deposit] game_action {"species":["poliwhirl"],"evolved":true}
 poliwhirl.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
 poliwhirl.heal: heal
 poliwhirl.outside: [run] route to ViridianCity (26, 27) south
@@ -1423,14 +1480,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/68-switch-gyarados.plan.json
-frlg 68-switch-gyarados from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 68-switch-gyarados from anywhere outdoors: 6 game_action, 4 route, 1 heal
 gyarados.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 gyarados.to_shore: [run] route to Route22 (25, 7) south
 gyarados.save_before: [save_game] game_action {}
 gyarados.catch: [wild_rng] game_action {"method":"super_rod","species":"gyarados","location":"route_22","advances":[1400,4000]} time_limit_s 3600
 gyarados.save_catch: [save_game] game_action {}
 gyarados.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
-gyarados.deposit: [pc_deposit] game_action {"species":["gyarados"]}
+gyarados.evolve: [evolve_catch] game_action {"species":"gyarados"} time_limit_s 1200
+gyarados.deposit: [pc_deposit] game_action {"species":["gyarados"],"evolved":true}
 gyarados.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
 gyarados.heal: heal
 gyarados.outside: [run] route to ViridianCity (26, 27) south
@@ -1439,14 +1497,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/69-switch-seadra.plan.json
-frlg 69-switch-seadra from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 69-switch-seadra from anywhere outdoors: 6 game_action, 4 route, 1 heal
 seadra.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 seadra.to_shore: [run] route to PalletTown (8, 16) south
 seadra.save_before: [save_game] game_action {}
 seadra.catch: [wild_rng] game_action {"method":"super_rod","species":"seadra","location":"pallet_town","advances":[1400,4000]} time_limit_s 3600
 seadra.save_catch: [save_game] game_action {}
 seadra.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
-seadra.deposit: [pc_deposit] game_action {"species":["seadra"]}
+seadra.evolve: [evolve_catch] game_action {"species":"seadra"} time_limit_s 1200
+seadra.deposit: [pc_deposit] game_action {"species":["seadra"],"evolved":true}
 seadra.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
 seadra.heal: heal
 seadra.outside: [run] route to ViridianCity (26, 27) south
@@ -1469,14 +1528,15 @@ postconditions:
 item good-rod at least 1
 no repeat
 == dex_collection/plans/71-switch-krabby.plan.json
-frlg 71-switch-krabby from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 71-switch-krabby from anywhere outdoors: 6 game_action, 4 route, 1 heal
 krabby.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 krabby.to_shore: [run] route to PalletTown (8, 16) south
 krabby.save_before: [save_game] game_action {}
 krabby.catch: [wild_rng] game_action {"method":"super_rod","species":"krabby","location":"pallet_town","advances":[1400,4000]} time_limit_s 3600
 krabby.save_catch: [save_game] game_action {}
 krabby.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
-krabby.deposit: [pc_deposit] game_action {"species":["krabby"]}
+krabby.evolve: [evolve_catch] game_action {"species":"krabby"} time_limit_s 1200
+krabby.deposit: [pc_deposit] game_action {"species":["krabby"],"evolved":true}
 krabby.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
 krabby.heal: heal
 krabby.outside: [run] route to ViridianCity (26, 27) south
@@ -1924,15 +1984,9 @@ position MtEmber_RubyPath_B5F (8, 7) west
 item ruby gained 1
 no repeat
 == sevii_story/plans/10-rainbow-pass.plan.json
-frlg 10-rainbow-pass from MtEmber_RubyPath_B5F (8, 7) west: 4 game_action, 5 route, 1 answer, 1 scene
+frlg 10-rainbow-pass from MtEmber_RubyPath_B5F (8, 7) west: 2 game_action, 1 route, 1 answer, 1 scene
 escape_rope: [use_item] game_action {"item":"escape-rope"} => MtEmber_Exterior (42, 40)
-repel: [use_item] game_action {"item":"super-repel","if_held":true} => MtEmber_Exterior (42, 40)
-to_kindle_north_landing: [run] route to OneIsland_KindleRoad (11, 19) south
-surf_kindle_north: [surf] game_action {} => OneIsland_KindleRoad (11, 20) south
-to_kindle_north_shore: [run] route to OneIsland_KindleRoad (11, 52) south fighting trainers
-to_kindle_mid_landing: [run] route to OneIsland_KindleRoad (9, 123) south fighting trainers
-surf_kindle_south: [surf] game_action {} => OneIsland_KindleRoad (9, 124) south
-to_kindle_south_shore: [run] route to OneIsland_KindleRoad (3, 132) west fighting trainers
+fly_one_island: [fly] game_action {"town":"OneIsland"} => OneIsland (14, 6) south
 below_celio: [run] route to OneIsland_PokemonCenter_1F (15, 7) north
 celio_favor: answer yes
 rainbow_pass: scene => OneIsland_PokemonCenter_1F (15, 7) north

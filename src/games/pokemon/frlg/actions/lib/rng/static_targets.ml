@@ -13,6 +13,9 @@ let all =
     talk "moltres" "Mt. Ember summit";
     talk "mewtwo" "Cerulean Cave B1F";
     talk "electrode" "Power Plant";
+    { species = "ho-oh"; place = "Navel Rock summit"; trigger = Walk_up };
+    talk "lugia" "Navel Rock base";
+    talk "deoxys" "Birth Island";
     {
       species = "snorlax";
       place = "Route 12 or Route 16";
@@ -36,6 +39,7 @@ let find species = List.find_opt (fun t -> t.species = species) all
 let trigger_text : Static_encounter_presses.trigger -> string = function
   | Talk -> "started by talking to it"
   | Poke_flute -> "woken by the Poke Flute"
+  | Walk_up -> "started by stepping up to it"
 
 let describe t =
   Printf.sprintf "%s (%s, %s)" t.species t.place (trigger_text t.trigger)

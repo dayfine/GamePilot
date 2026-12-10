@@ -25,7 +25,7 @@ let options setup ?picture cp log : Frlg_checkpoints.Checkpoint_run.options =
     (* Each checkpoint of the series reads its party: --party is only the
        first start's, for the Switch's start check (Console_session). *)
     party = None;
-    program_options = setup.program_options;
+    program_options = cp.options;
     default_frame_model =
       (match setup.backend with Switch _ -> "switch" | Mgba _ -> "mgba");
     rng_reset_mode;

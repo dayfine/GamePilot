@@ -1,11 +1,11 @@
 (** The Seagallop from a Sevii Islands harbor or Vermilion Harbor: the sailor's
     list of islands and the crossing. The story's ["ferry"] game action. Not in
     the fork; from pokefirered data/scripts/seagallop.inc,
-    data/maps/VermilionCity/scripts.inc and src/seagallop.c. Lists read: One and
-    Two Island's, Vermilion's with the Tri-Pass, and Vermilion's with the
-    Rainbow Pass and a ticket (Navel Rock, Birth Island), and the first of a
-    Sevii sailor's destination pages with the Rainbow Pass (Vermilion, One to
-    Four Island); not their second page, nor Vermilion's SEVII ISLANDS row. *)
+    data/maps/*/scripts.inc and src/seagallop.c. Lists read: One and Two
+    Island's; Vermilion's with the Tri-Pass, or the Rainbow Pass and a ticket; a
+    Sevii sailor's first page with the Rainbow Pass; Navel Rock's and Birth
+    Island's back to Vermilion. Not read: the pages' second page, Vermilion's
+    SEVII ISLANDS row. *)
 
 type island = {
   name : string;  (** The island as a plan names it: ["TwoIsland"]. *)
@@ -33,7 +33,7 @@ val islands : (string * island list) list
 (** Each harbor read and its list's islands without the Rainbow Pass, top first
     (EXIT follows); with it, a Sevii harbor's destination page is read too.
     Navel Rock and Birth Island are sailed to from ["VermilionCity"] with a
-    ticket. *)
+    ticket, and from their harbors only back to ["VermilionCity"]. *)
 
 val trip_of_args :
   from:string option ->

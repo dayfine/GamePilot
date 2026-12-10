@@ -14,7 +14,7 @@ type t = {
 (** One target. *)
 
 val all : t list
-(** The birds, Mewtwo, Electrode and Snorlax. *)
+(** The birds, Mewtwo, Electrode, Snorlax, Ho-Oh, Lugia and Deoxys. *)
 
 val ids : string list
 (** Every target's species, in {!all}'s order: the option's values. *)

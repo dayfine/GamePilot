@@ -173,13 +173,14 @@ let dispatch_series ~program ~plan_dir ~f ~mode ~policy ~setup_for ~run_series
     Living_dex_command.run ~options:program.options ~run_census:run_series
       ~run_batch save
   else
-    let* selected =
+    let* chain =
       Census_command.filter ~plan_dir ~options:program.options ~run_series save
         range.selected
     in
+    let selected = List.map fst chain in
     let* () = check_from_event f mode ~checkpoints:(List.length selected) in
     Ok
-      (Checkpoint_series.run ~plan_dir
+      (Checkpoint_series.run ~options:(List.map snd chain) ~plan_dir
          (setup_for ~mode ~policy selected)
          selected ~after:range.after)
 

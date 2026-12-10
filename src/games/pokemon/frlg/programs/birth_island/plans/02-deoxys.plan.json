@@ -28,7 +28,7 @@
       },
       {
         "id": "static_rng",
-        "time_limit_s": 1800,
+        "time_limit_s": 6000,
         "kind": "game_action",
         "action": "static_rng",
         "args": {
@@ -41,7 +41,7 @@
           "cal_ball_row": 1,
           "attempts": 25
         },
-        "why": "Hard-reset and time the title screen and the Start-menu wait for the soonest shiny Method 1 Deoxys (Lv 30, pret BirthIsland_Exterior/scripts.inc: seteventmon SPECIES_DEOXYS, 30) matching the save's TID/SID (--options tid/sid, GAMEPILOT_FRLG_TID/SID or trainer_ids.json). Timing note: unlike Articuno/Zapdos, pressing A on the final red triangle opens no dialog box and instead plays FLDEFF_DESTROY_DEOXYS_ROCK followed by 7 walk_slower_down steps from (15, 3) to (15, 10), delay 40, and Deoxys's cry before seteventmon (~500-600 frames longer ingame_offset than standard static talks; must be calibrated on console). The intro check skips non-shiny encounters, caught with cal_ball_row (row 1, Master Ball on console B) to calibrate and never saved. A shiny is caught with the Phase 1 policy (Parasect Spore, Scyther False Swipe, up to 99 Luxury Balls; catch rate 3)."
+        "why": "Hard-reset and time the title screen and the Start-menu wait for the soonest shiny Method 1 Deoxys (Lv 30, pret BirthIsland_Exterior/scripts.inc: seteventmon SPECIES_DEOXYS, 30) matching the save's TID/SID (--options tid/sid, GAMEPILOT_FRLG_TID/SID or trainer_ids.json). Timing note: unlike Articuno/Zapdos, pressing A on the final red triangle opens no dialog box and instead plays FLDEFF_DESTROY_DEOXYS_ROCK followed by 7 walk_slower_down steps from (15, 3) to (15, 10), delay 40, and Deoxys's cry before seteventmon (on console the encounter lands ~994 advances later than a standard talk; the miss calibration settled at ingame_offset -990, boot_offset_ms ~744-758; the plan cannot carry that offset, as its ingame_offset arg is capped at +/-99 and the console calibration overrides it, so the first attempts calibrate). The intro check skips non-shiny encounters, caught with cal_ball_row (row 1, Master Ball on console B) to calibrate and never saved. A shiny is caught with the Phase 1 policy (Parasect Spore, Scyther False Swipe, up to 99 Luxury Balls; catch rate 3). time_limit_s 6000: a missed attempt takes ~133 s (reset, intro check, calibration catch) a shiny battle took ~19 min, and attempts is 25; 1800 s ran out mid-battle on console and lost a shiny."
       }
     ]
   },
@@ -49,10 +49,10 @@
     "menu": "full"
   },
   "metadata": {
-    "phase": "draft",
+    "phase": "testing",
     "preconditions": {
       "free_party_slots": 1
     },
-    "notes": "Starts where 01-triangle-puzzle saves, at (15, 11) facing north toward the final red triangle at (15, 10) with Spore Parasect leading, False Swipe Scyther second, and a free party slot. A static RNG resets the console, so it runs on the Switch. In FireRed (Attack Forme), Lv 30 Deoxys knows Taunt, Pursuit, Psychic, and Superpower (base 150 Speed: 95-114 at Lv 30), so Parasect needs Speed >= 115 to outspeed Taunt on turn 1. Before promoting past draft, calibrate Deoxys's descending-cutscene ingame_offset on console and decide whether to add a dedicated single-A Deoxys trigger to Static_targets / Switch_rng_calibration."
+    "notes": "Starts where 01-triangle-puzzle saves, at (15, 11) facing north toward the final red triangle at (15, 10) with Spore Parasect leading, False Swipe Scyther second, and a free party slot. A static RNG resets the console, so it runs on the Switch. In FireRed (Attack Forme), Lv 30 Deoxys knows Taunt, Pursuit, Psychic, and Superpower (base 150 Speed: 95-114 at Lv 30), so Parasect needs Speed >= 115 to outspeed Taunt on turn 1. Console B (2026-12-09): the triangle cutscene puts the encounter ~994 advances after a standard talk; the miss calibration settled at ingame_offset -990 (boot_offset_ms ~744-758). Deoxys outsped Parasect and used Taunt on turn 1 in every shiny battle, so Spore works only with the Taunt fix (switch out and back, PR #1294); Effect Spore paralysed or poisoned Deoxys on its contact moves, and a poisoned Deoxys chipped to 1 HP dies to poison (known issue, fix pending)."
   }
 }

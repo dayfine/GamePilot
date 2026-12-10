@@ -228,7 +228,12 @@ let dex_collection_options : Run_options.declared list =
       (Int_range (0, bag_most))
       "Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20)";
   ]
-  @ Frlg_actions.[ Game_corner.coins_declared; Census_ledger.census_declared ]
+  @ Frlg_actions.
+      [
+        Game_corner.coins_declared;
+        Census_ledger.census_declared;
+        Evolve_catch.declared;
+      ]
   @ trainer_id_options @ [ fly_slot_option ]
 
 let dex_collection =

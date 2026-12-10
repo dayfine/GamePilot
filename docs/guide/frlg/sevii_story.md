@@ -33,9 +33,9 @@ Also:
   Center.
 - From 07 on, have the National Pokedex (Professor Oak upgrades it once 60 kinds are caught):
   without it Celio does not ask for the Ruby and 08's Rockets don't battle.
-- For 08 to 10, a member that knows Surf and one that knows Strength, and an Escape Rope. No
-  Rock Smash: every walk goes round the rocks. Super Repels help (fewer wild battles mid-walk)
-  but are not required: a repel step with none in the bag is passed by.
+- For 08 to 10, a member that knows Surf and one that knows Strength; for 10, an Escape Rope (Fly
+  brings you back to One Island). No Rock Smash: every walk goes round the rocks. Super Repels help
+  (fewer wild battles mid-walk) but are not required: a repel step with none in the bag is passed by.
 - Bring a strong sweeper (default `blastoise`; pass `--options sweeper=SPECIES` for another
   starter): the program moves it to the front before Three Island's Bikers, and it fights every
   trainer battle on its own (see "Known limits").
@@ -81,9 +81,9 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 07-celio-asks-for-ruby | Fly to Vermilion, the Seagallop to One Island; Celio asks for the Ruby |
 | 08-mt-ember-rockets | Kindle Road to Mt. Ember; the Rockets' password, both grunts beaten, into the Ruby Path |
 | 09-ruby-path | Down the Ruby Path: B2F's and B3F's boulders, the Ruby on B5F |
-| 10-rainbow-pass | Escape Rope out of the Ruby Path, Kindle Road back; Celio takes the Ruby and gives the Rainbow Pass |
+| 10-rainbow-pass | Escape Rope out of the Ruby Path, Fly to One Island; Celio takes the Ruby and gives the Rainbow Pass |
 
-<!-- plans: b4d1743a4b3c -->
+<!-- plans: 22ae0b2f6c0e -->
 <!-- /generated -->
 
 ## When it stops
@@ -100,7 +100,7 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 07-celio-asks-for-ruby | the volcano badge; a member knows fly (fly); the thunder badge (fly); meteorite x0; at the start, anywhere outdoors where Fly works |
 | 08-mt-ember-rockets | blastoise in the party (party_swap); a member knows surf (surf); the soul badge (surf); tri-pass at least x1 (promised before); at the start, OneIsland_PokemonCenter_1F |
 | 09-ruby-path | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, MtEmber_RubyPath_1F |
-| 10-rainbow-pass | a member knows surf (surf); the soul badge (surf); escape-rope at least x1 (use_item); at the start, MtEmber_RubyPath_B5F |
+| 10-rainbow-pass | a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, MtEmber_RubyPath_B5F |
 <!-- /generated -->
 
 ## Known limits
@@ -108,9 +108,9 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 - Once Celio has given you the Tri-Pass, Bill's PC storage stays off until you reach Three Island's
   port. That is the game's own rule, so a program that uses the PC can't run in between.
 - It stops in One Island's Pokemon Center with the Rainbow Pass, before the Sapphire. Fly does not
-  cross between Kanto and the Sevii Islands, and with the Rainbow Pass the harbors' sailors show
-  the destination pages, which `ferry` does not read yet: the way back to Vermilion is not
-  automated.
+  cross between Kanto and the Sevii Islands (nor between the Sevii maps for 1 to 3, 4 and 5, and 6
+  and 7), and with the Rainbow Pass the harbors' sailors show the destination pages, which `ferry`
+  does not read yet: the way back to Vermilion is not automated.
 - Keep room in the bag's Items pocket for the Moon Stone: with none, Lostelle's father keeps it and
   the run fails its end check.
 - Bring two Super Repels if you can: without them the run goes on, but a wild battle in Bond
@@ -283,7 +283,14 @@ file: `MtEmber_Exterior_OnLoad` puts the cave entrance there once Celio's VAR is
 (12, 5) east, (12, 2) north; on B3F (10, 4) east then south, and (15, 13) ten tiles west to the end
 of row 13. The Ruby on B5F is picked up as an item ball.
 
-**10, the Rainbow Pass.** An Escape Rope leaves the Ruby Path to the tile below its mouth, and
-Kindle Road is walked back south. Celio takes the Ruby and asks "May I ask one more favor?"; an
-`answer` YES, then a `scene`: the Tri-Pass for the Rainbow Pass and the map's page for Four to
-Seven Island (`OneIsland_PokemonCenter_1F_EventScript_GiveRainbowPass`), and his VAR goes to 5.
+**10, the Rainbow Pass.** An Escape Rope leaves the Ruby Path to the tile below its mouth, and Fly
+takes the player to One Island, below its Pokemon Center.
+
+**Fly on the Sevii Islands.** The fly map shows the islands' own page (1 to 3 from Mt. Ember), with
+no switch to another, so Fly reaches only that page's towns (`src/region_map.c`,
+`InitRegionMapType`). The cursor starts on the player and stops at the page's edge, so the up-left
+corner works there as in Kanto.
+
+**10, Celio.** He takes the Ruby and asks "May I ask one more favor?"; an `answer` YES, then a
+`scene`: the Tri-Pass for the Rainbow Pass and the map's page for Four to Seven Island
+(`OneIsland_PokemonCenter_1F_EventScript_GiveRainbowPass`), and his VAR goes to 5.

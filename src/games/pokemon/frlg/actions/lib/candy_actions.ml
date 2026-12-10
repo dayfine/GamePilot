@@ -178,9 +178,50 @@ let evolve_member ~log ~party ~options (_ : Pokemon_engine.Plan.event)
       max_evolve_count
   else run_evolve_item ~log ~party ~slot ~evolutions item
 
+let evolved_into ~party ~slot into =
+  let read = List.nth_opt (Party_roster.to_list !party) (slot - 1) in
+  if read = Some into then Ok ()
+  else
+    let is = Option.value read ~default:"empty" in
+    Error
+      (Pokemon_engine.Failure.cause "species_wrong"
+         (Printf.sprintf "evolve_catch: slot %d is %s, not %s" slot is into))
+
+(* One step of --options evolve on the catch in [slot], as evolve_member
+   takes it (Rare Candies until it evolves, or the stone); the species read
+   after it must be the step's. *)
+let evolve_step ~log ~party ~slot acc (s : Evolve_catch.step) =
+  let* () = acc in
+  let item = Evolve_catch.item s.by in
+  let* () = run_evolve_item ~log ~party ~slot ~evolutions:1 item in
+  evolved_into ~party ~slot s.into
+
+(* The catch is the last member of its species, as the deposit takes it. *)
+let last_of ~party species =
+  let slots = List.mapi (fun i s -> (i + 1, s)) (Party_roster.to_list !party) in
+  match List.rev (List.filter (fun (_, s) -> s = species) slots) with
+  | (slot, _) :: _ -> Ok slot
+  | [] ->
+      Error
+        (Pokemon_engine.Failure.cause "not_in_party"
+           ("evolve_catch: no " ^ species ^ " in the party"))
+
+let evolve_catch ~log ~party ~options (_ : Pokemon_engine.Plan.event) args =
+  let species ~where a = Json_field.string ~where "species" a in
+  match Evolve_catch.of_options options with
+  | Error e -> bad_evolve_arg "evolve_catch: %s" e
+  | Ok [] ->
+      log "Evolve catch: no --options evolve; kept as caught.";
+      Ok ()
+  | Ok steps ->
+      let* s = Action_args.decode ~action:"evolve_catch" species args in
+      let* slot = last_of ~party s in
+      List.fold_left (evolve_step ~log ~party ~slot) (Ok ()) steps
+
 let handlers ~log ~party ~options =
   [
     ("use_rare_candy", on_member ~party decode_use (use_candy ~log ~party));
     ("candy_level", candy_level_goal ~log ~party);
     ("evolve_member", evolve_member ~log ~party ~options);
+    ("evolve_catch", evolve_catch ~log ~party ~options);
   ]

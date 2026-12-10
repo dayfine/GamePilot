@@ -76,7 +76,7 @@
     "menu": "full"
   },
   "metadata": {
-    "phase": "draft",
+    "phase": "testing",
     "postconditions": {
       "position": {
         "map": "BirthIsland_Exterior",

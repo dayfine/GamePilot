@@ -9,7 +9,7 @@
     battle intro's timing or catches first, and always confirms the star. *)
 
 (** What starts the encounter: {!Static_encounter_presses.trigger}. *)
-type trigger = Static_encounter_presses.trigger = Talk | Poke_flute
+type trigger = Static_encounter_presses.trigger = Talk | Poke_flute | Walk_up
 
 type plan = {
   species : string;  (** The static encounter species, e.g. ["zapdos"]. *)
@@ -70,7 +70,8 @@ val decode :
 val press_sequence : trigger -> Frlg_rng.Switch_rng_calibration.press_sequence
 (** The calibration's press sequence for [trigger]: [Talk] learns
     {!Frlg_rng.Switch_rng_calibration.Static_talk}'s in-game offset,
-    [Poke_flute] {!Frlg_rng.Switch_rng_calibration.Static_poke_flute}'s. *)
+    [Poke_flute] {!Frlg_rng.Switch_rng_calibration.Static_poke_flute}'s,
+    [Walk_up] {!Frlg_rng.Switch_rng_calibration.Static_walk_up}'s. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** Applies a persisted per-console Switch calibration entry to [plan]: its boot

@@ -41,6 +41,7 @@ type setup = {
 
 type checkpoint = {
   id : string;  (** The plan file's name, e.g. ["mg-04"]. *)
+  options : Run_options.t;
   plan : Plan.t;
   at : Pose.observed option;
   end_at : Pose.grid option;
