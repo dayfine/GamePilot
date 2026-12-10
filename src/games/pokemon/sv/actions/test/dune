@@ -109,6 +109,16 @@
   gamepilot.sv_actions))
 
 (test
+ (name test_party_check)
+ (modules test_party_check)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_actions))
+
+(test
  (name test_main_menu_cursor)
  (modules test_main_menu_cursor)
  (libraries ounit2 matchers gamepilot.wire gamepilot.sv_actions))

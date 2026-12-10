@@ -16,3 +16,15 @@ val lead_with :
 (** A [lead_with] event's args: [moves], 1 to 4 {!Sv_rules.Move_type.name}s, the
     types the member's moves page shows top first. Reads the summary moves the
     way [remember_moves] checks them, so it sits beside it. *)
+
+val party_check :
+  where:string -> Json_field.obj -> (Sv_rules.Action.t, string) result
+(** A [party_check] event's args: [slots], each [slot] (1 to 6, listed once) and
+    [moves] (1 to 4 {!Sv_rules.Move_type.name}s, the moves page top first):
+    [{"slots": [{"slot": 1, "moves": ["fire", "fire", "normal", "dark"]}]}]. *)
+
+val action_of_plan :
+  string ->
+  (where:string -> Json_field.obj -> (Sv_rules.Action.t, string) result) option
+(** The reader of a [remember_moves], [lead_with] or [party_check] event's args;
+    [None] for any other kind. *)

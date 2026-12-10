@@ -190,6 +190,12 @@ type mart_order = Sv_rules.Mart_order.t = {
 }
 [@@deriving show]
 
+type party_slot = Sv_rules.Action.party_slot = {
+  slot : int;
+  moves : move_type list;
+}
+[@@deriving show]
+
 type action = Sv_rules.Action.t =
   | Opening_movie
   | Walk of walk
@@ -228,6 +234,7 @@ type action = Sv_rules.Action.t =
   | Fly_to_overlapping_flypoint
   | Remember_moves of { member : int; moves : remember_move list }
   | Lead_with of { moves : move_type list }
+  | Party_check of { slots : party_slot list }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
   | Mash_until_prompt of { settle_ms : int; limit_ms : int }
   | Mart of mart_order
@@ -1224,6 +1231,33 @@ let remember_cases =
     "lead_with: no moves refused"
     >:: refused "lead_with" {|{"moves": []}|}
           "moves must list 1 to 4 move types.";
+    "party check: each slot's moves, top first"
+    >:: decodes_to "party_check"
+          {|{"slots": [{"slot": 1, "moves": ["fire", "fire", "normal", "dark"]},
+                       {"slot": 2, "moves": ["normal", "flying"]}]}|}
+          (Party_check
+             {
+               slots =
+                 [
+                   { slot = 1; moves = [ Fire; Fire; Normal; Dark ] };
+                   { slot = 2; moves = [ Normal; Flying ] };
+                 ];
+             });
+    "party_check: no slots refused"
+    >:: refused "party_check" {|{"slots": []}|}
+          "slots must list at least one slot.";
+    "party_check: a slot past the party refused"
+    >:: refused "party_check" {|{"slots": [{"slot": 7, "moves": ["fire"]}]}|}
+          "slots[0].slot must be a party slot from 1 to 6.";
+    "party_check: a slot listed twice refused"
+    >:: refused "party_check"
+          {|{"slots": [{"slot": 1, "moves": ["fire"]},
+                       {"slot": 1, "moves": ["dark"]}]}|}
+          "slots: a party slot is listed twice.";
+    "party_check: five moves refused"
+    >:: refused "party_check"
+          {|{"slots": [{"slot": 1, "moves": ["fire", "fire", "normal", "dark", "dark"]}]}|}
+          "slots[0].moves must list 1 to 4 move types.";
     "remember a move into a free slot, forget_slot left out"
     >:: decodes_to "remember_moves"
           {|{"member": 1, "moves": [{"row": 0, "type": "fire"}]}|}
