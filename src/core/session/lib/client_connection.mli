@@ -22,6 +22,9 @@ type t = {
   mutable next_id : int;
   mutable next_batch : int;
   mutable latest : Wire.frame option;
+  mutable frame_wall_ms : float option;
+      (** local time ([transport.wall_ms]) the latest frame came, while frames
+          are due (a probe is subscribed); [None] while none are *)
   mutable load : int;  (** from the last [backend.load_state] reply *)
   mutable now : float option;
   mutable stop : string option;
@@ -59,6 +62,23 @@ val pump : t -> Wire.frame option
 (** Takes one event from the transport; returns the frame, with the held results
     it did not repeat, if the event was one. Raises [Effects.Disconnected] when
     the transport closed. *)
+
+val capture_stall_ms : float
+(** How long a wait goes without a new frame, while a probe is subscribed,
+    before {!pump_watched} calls the capture stalled. A healthy run's longest
+    gap seen was 6.5 s (the daemon busy with a new probe). *)
+
+val pump_watched : t -> Wire.frame option
+(** {!pump} for a wait on frames: raises
+    [Effects.Disconnected "capture stalled: ..."] when frames are due and none
+    came for {!capture_stall_ms}. *)
+
+val frames_due : t -> string list -> unit
+(** After subscribing [ids]: frames are due from now, if they were not. *)
+
+val drop_results : t -> string list -> unit
+(** After unsubscribing [ids]: the latest frame drops their results; with none
+    left, no frames are due. *)
 
 val pump_until : t -> (unit -> 'a option) -> 'a
 (** Pumps until [ready] gives a value. *)

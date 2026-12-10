@@ -28,7 +28,8 @@ exception Rpc_error of Wire.error
 (** The daemon answered a request with an error. *)
 
 exception Disconnected of string
-(** The handler lost its source of frames (socket closed, end of log). *)
+(** The handler lost its source of frames (socket closed, end of log, capture
+    stalled: [Session.capture_stall_ms]). *)
 
 exception Stop_requested of string
 (** Stop pressed on the watch page, with its reason ([Printexc.to_string] gives
