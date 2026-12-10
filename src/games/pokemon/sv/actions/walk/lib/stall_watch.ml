@@ -4,11 +4,15 @@ module Leg = Stick_walk.Map_leg
    sidesteps and battle restarts each look like a fresh try, so the count
    lives for the whole waypoint. *)
 
-type t = { mutable best_px : float option; mutable held_ms : int }
+type t = {
+  mutable best_px : float option;
+  mutable held_ms : int;
+  mutable restarted_at : Leg.point option;
+}
 
 let stall_ms = 6_000
 let min_gain_px = 3.0
-let create () = { best_px = None; held_ms = 0 }
+let create () = { best_px = None; held_ms = 0; restarted_at = None }
 
 type verdict = Moving | Stalled of { held_ms : int; best_px : float }
 
@@ -37,3 +41,16 @@ let check t ~name (w : Leg.waypoint) ~hold_ms (p : Leg.point) =
   match note t ~distance_px ~hold_ms with
   | Moving -> Ok ()
   | Stalled { held_ms; best_px } -> Error (stalled ~name w p ~held_ms ~best_px)
+
+(* A restart from a read where the last one began: the holds between moved
+   the player nowhere (a signboard at Medali's Gym, Violet 08.05). *)
+let restart t (p : Leg.point) =
+  let again =
+    match t.restarted_at with
+    | Some r -> Walk_reads.distance r p <= Walk_reads.agree_px
+    | None -> false
+  in
+  t.restarted_at <- Some p;
+  t.best_px <- None;
+  t.held_ms <- 0;
+  again

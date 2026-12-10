@@ -28,3 +28,6 @@ val step :
 
 val hold_ms : int
 (** A sidestep's hold (700 ms). *)
+
+val heading_to : Stick_walk.Map_leg.point -> Stick_walk.Map_leg.point -> float
+(** The compass heading from one map point to another. *)

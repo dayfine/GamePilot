@@ -672,6 +672,39 @@ let test_far_reads_off_an_estimate_with_no_map_are_not_taken _ =
   assert_that (List.length !turns) (equal_to 1);
   assert_that (List.length !walks) (equal_to 1)
 
+(* Console A, 08.05 on Violet (2026-12-10): by Medali's Gym a signboard
+   stopped the ride to the junction at (2125, 556), 15 px short, with no
+   minimap read after each hold; the reads put the player at the same spot
+   every time, and the walk rode into the sign 8 times. A restart where the
+   last one began now steps aside first. *)
+let junction = wp ~radius:4. "junction" 2138. 547.
+let sign = Some (pt 2125. 556.)
+let pinned = [ None; sign; sign ]
+
+let test_restart_in_place_steps_aside _ =
+  let at_pin = Some (pt 2138. 547.) in
+  let steps, _, walks =
+    fake_game_steps
+      ([ Some (pt 2108. 564.) ] @ pinned @ pinned @ [ None; at_pin; at_pin ])
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ junction ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.mem Sv_walk.Sidestep.hold_ms !walks) (equal_to true)
+
+(* Restarts that each begin closer to the pin are progress: no side step. *)
+let test_restart_that_progresses_does_not_step_aside _ =
+  let at_pin = Some (pt 2138. 547.) in
+  let nearer = Some (pt 2132. 545.) in
+  let steps, _, walks =
+    fake_game_steps
+      ([ Some (pt 2108. 564.) ]
+      @ pinned
+      @ [ None; nearer; nearer; None; at_pin; at_pin ])
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ junction ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.mem Sv_walk.Sidestep.hold_ms !walks) (equal_to false)
+
 let test_map_that_does_not_close_fails _ =
   let _, read_on_map =
     map_reads (Error (Engine_run.Failure.cause "overworld_failed" "stuck"))
@@ -770,6 +803,10 @@ let () =
            >:: test_far_reads_off_an_estimate_read_on_the_map;
            "far reads off an estimate with no map are not taken"
            >:: test_far_reads_off_an_estimate_with_no_map_are_not_taken;
+           "a restart where the last one began steps aside"
+           >:: test_restart_in_place_steps_aside;
+           "a restart that progresses does not step aside"
+           >:: test_restart_that_progresses_does_not_step_aside;
            "a map that does not close fails the walk"
            >:: test_map_that_does_not_close_fails;
            "the tolerance grows with the hold" >:: test_reckon_tolerance;

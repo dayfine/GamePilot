@@ -36,3 +36,9 @@ val check :
   (unit, Engine_run.Failure.cause) result
 (** {!note} with the read [p]'s distance to the waypoint; a stall fails as
     [leg_stalled], naming the walk [name], the waypoint and where it stuck. *)
+
+val restart : t -> Stick_walk.Map_leg.point -> bool
+(** [restart t p]: the waypoint's walk starts again from the read [p], with a
+    fresh count; [true] when the last restart began within
+    {!Walk_reads.agree_px} of [p], so the holds since moved the player nowhere.
+*)

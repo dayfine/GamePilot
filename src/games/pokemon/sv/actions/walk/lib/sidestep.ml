@@ -30,3 +30,10 @@ let step steps ~heading:h ~correction =
   Result.map
     (fun () -> steps.walk_forward ~hold_ms)
     (steps.face ~heading_deg:side)
+
+let deg_per_rad = full_turn_deg /. (2. *. Float.pi)
+
+(* Compass degrees clockwise from north, map y growing south. *)
+let heading_to (a : Stick_walk.Map_leg.point) (b : Stick_walk.Map_leg.point) =
+  let deg = Float.atan2 (b.x -. a.x) (a.y -. b.y) *. deg_per_rad in
+  Float.rem (deg +. full_turn_deg) full_turn_deg

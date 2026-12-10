@@ -106,3 +106,11 @@ val check_reckoned :
     check fails with the overworld back (the walk goes on from its estimate);
     [overworld_failed] when the map does not close. Each step is logged with the
     source taken. *)
+
+val after_battle :
+  game_steps ->
+  from:Stick_walk.Map_leg.point option ->
+  Stick_walk.Map_leg.point option ->
+  Stick_walk.Map_leg.point option
+(** [after_battle steps ~from read]: [read], or [from] when there is none (a
+    battle leaves the player in place). *)

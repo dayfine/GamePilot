@@ -213,3 +213,14 @@ let check_reckoned steps ~reach ~from ~reckoned ~hold_px (p : Leg.point) =
   else (
     log_off_reckoned steps ~hold_px ~reckoned p;
     read_again_near steps ~hold_px ~reach ~reckoned)
+
+(* A battle leaves the player in place: with no plausible read after one, go
+   on from before the hold rather than trust an unhinted read. *)
+let after_battle steps ~from read =
+  match (read, from) with
+  | None, Some p ->
+      steps.log
+        (Printf.sprintf "no read after the battle; going on from %s."
+           (point_text (Some p)));
+      Some p
+  | _ -> read
