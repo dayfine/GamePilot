@@ -260,6 +260,10 @@ let rec read_cursor candidates tries =
 
 let read_cursor_name candidates tries = snd (read_cursor candidates tries)
 
+let cursor_name pocket =
+  let names = Text.Item_names.in_pocket (Text_data.item_names ()) in
+  read_cursor_name (cancel :: names (text_pocket pocket)) read_cursor_name_tries
+
 let row_at_cursor item =
   let _, candidates, name = pocket_names item in
   match read_cursor candidates read_cursor_name_tries with

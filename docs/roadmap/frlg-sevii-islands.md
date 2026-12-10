@@ -72,7 +72,7 @@ dayfine/PokemonSimulation#125.
 | 09 | `09-kindle-road` | One Island east to Kindle Road, Surf north to Mt. Ember, the password scene, both Grunts (Lv 35-37), into Ruby Path 1F. Needs **Surf**, trainer battles |
 | 10 | `10-ruby-path` | 1F (1, 1) down, B2F's 4 Strength pushes, B3F's 11, B4F, B5F's Ruby; an Escape Rope out. Needs **Strength** with pushes as walk state, an Escape Rope from the bag |
 | 11 | `11-rainbow-pass` | Back to One Island (Surf down Kindle Road, or Fly), Celio: YES, the Rainbow Pass. Needs Surf, or **Fly to a Sevii town** |
-| 12 | `12-icefall-hm07` | Ferry to Four Island (the Rainbow Pass's paged list), rival's scene, Surf to Icefall Cave, 1F's thin ice dropped on purpose, B1F's sliding ice to the ladder at (15, 16), HM07 at 1F (12, 16); teach Waterfall to Blastoise. Needs **ferry pages**, **ice floors**, holes, **teach** |
+| 12 | `12-icefall-hm07` (sevii_story's `11-to-four-island` from Kanto and `12-icefall-hm07`, without the teach) | Ferry to Four Island (the Rainbow Pass's paged list), rival's scene, Surf to Icefall Cave, 1F's thin ice dropped on purpose, B1F's sliding ice to the ladder at (15, 16), HM07 at 1F (12, 16); teach Waterfall to Blastoise. Needs **ferry pages**, **ice floors**, holes, **teach** |
 | 13 | `13-icefall-lorelei` | Entrance: Surf and Waterfall north to (9, 7), 1F's north part to the back (3, 6), Lorelei's scene with one Grunt (Zubat, Zubat, Golbat Lv 38). Needs **Waterfall**, a trainer battle inside a scene |
 | 14 | `14-dotted-hole` | Ferry to Six Island, Water Path (one trainer in the way), Ruin Valley (24, 25) north, Cut from the party menu; the Dotted Hole's holes: 1F (6, 5), B1F north (6, 1), B2F west (1, 5), B3F east (11, 5), B4F south (6, 9); the Sapphire and the thief's scene. Needs the **party-menu field move**, **holes** in the walker |
 | 15 | `15-rocket-warehouse` | Ferry to Five Island, the Meadow (a Grunt in the way), the door, the spinner maze, Grunts (Lv 48-49), the Admins (Lv 52-55), Gideon (five Electric types, Lv 46): the Sapphire. Needs **spinners**, trainer battles at that level |
@@ -130,7 +130,8 @@ Size: S a few days of one PR, M one feature PR with readers, L several PRs or a 
    page), which also shortens 11 and 16.
 8. **Teach an HM** (S-M), for 12: the bag's TM Case, the member, the move to forget.
 9. **Ice and holes** (M), for 12 and 14: thin ice (`I`, cracks then drops), sliding ice (`i`),
-   one-way holes (`H`) in `Frlg_steps`, which refuses all three today.
+   one-way holes (`H`) in `Frlg_steps`. Ice slides and thin ice are in (`Ice_floor`, the
+   `thin_ice_drop` action); holes for 14 remain.
 10. **Waterfall** (S), for 13: the prompt on a falls tile. The maps draw falls as plain water `w`, so
     the plan says where.
 11. **Field move from the party menu** (S), for 14: Cut with no tree, from (24, 25) facing north.

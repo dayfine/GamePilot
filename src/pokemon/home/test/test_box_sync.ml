@@ -931,6 +931,36 @@ let test_resume_partial _ =
   clean st;
   assert_that (st.saves, st.reopens) (pair (equal_to 1) (equal_to 0))
 
+(* Run 2026-12-10-01-dex-sync-testing-7 stopped after its first save: HOME 63
+   kept its 13 marked slots, game box 32 holds the other 17 where they were. A
+   rerun with home_start 63 skips the pair, saves nothing first, returns the
+   17 around the marked slots, saves once and closes. *)
+let box_63_run7_marks = [ 1; 2; 3; 6; 7; 13; 14; 15; 21; 22; 27; 28; 30 ]
+
+let test_resume_partial_box_63 _ =
+  let st = make_state ~marked:(List.map (slot_name 63) box_63_run7_marks) () in
+  fill st 63 every_slot;
+  let before = copy st in
+  let h = st.home.(63 - 1) and g = st.game.(32 - 1) in
+  Array.iteri
+    (fun k p ->
+      if not (List.mem (k + 1) box_63_run7_marks) then (
+        g.(k) <- p;
+        h.(k) <- None))
+    h;
+  assert_that (S.run_sync (fake_game_steps st) (one_box 63)) is_ok;
+  restored before st (one_box 63);
+  clean st;
+  assert_that (st.saves, st.reopens) (pair (equal_to 1) (equal_to 0));
+  assert_that
+    (logged st "HOME 63 has nothing left")
+    (elements_are
+       [
+         equal_to ~printer:Fun.id
+           "HOME 63 has nothing left to move and game box 32 holds Pokémon: \
+            already deposited (1/1).";
+       ])
+
 let () =
   run_test_tt_main
     ("box_sync"
@@ -970,4 +1000,5 @@ let () =
            "marks: read differently on the return"
            >:: test_marks_read_differently;
            "marks: resume after a part deposit" >:: test_resume_partial;
+           "marks: resume run 7's box 63" >:: test_resume_partial_box_63;
          ])

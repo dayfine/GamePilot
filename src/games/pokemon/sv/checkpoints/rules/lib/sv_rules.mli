@@ -127,6 +127,9 @@ module Action : sig
         end_on_dialog : bool;
         double : bool;
         moves : int list;
+        partner_moves : int list option;
+            (** A double's partner's own slots, tried before [moves]; [None],
+                [moves] alone. *)
       }
         (** A plan's [trainer_battle] ({!Sv_actions.Trainer_battle.run}): the
             lead heals by [heal] (a plan's ["heal"], or its older

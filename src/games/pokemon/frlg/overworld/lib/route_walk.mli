@@ -25,10 +25,9 @@ type t = {
       (** The tiles walked since the walks last knew where the player stood,
           shared by a checkpoint's walks: a trainer's battle mid-leg places the
           player on the one a trainer not yet beaten may see. *)
-  flash_delay_ms : int;
-      (** From the step that set a wild battle off to its flash being seen
-          ({!Walk_interrupts.wild_flash_delay_ms}), which places the player
-          after the battle on an open leg. *)
+  delays : Walk_interrupts.delays;
+      (** From the step that set a wild battle or a message off to its being
+          seen, which places the player when one stops an open leg. *)
   log : string -> unit;
 }
 

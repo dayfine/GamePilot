@@ -36,6 +36,7 @@ type game_steps = {
   read_north_by_map : unit -> float option;
   read_battle_slot : unit -> int option;
   read_move_slot : unit -> int option;
+  read_next_pokemon_prompt : unit -> int option;
   level_up : Pokemon_battle.Level_up.game_steps;
   read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
   read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
@@ -105,16 +106,10 @@ let turn_steps steps ~name : Camera_turn.game_steps =
     log = steps.log;
   }
 
-let walk_release_ms = 400
 let indoor_release_ms = 800
 let mash_limit_ms = 360_000
 let max_wild_battles = 3
 let face_heading steps ~name = Camera_turn.face (turn_steps steps ~name)
-
-(* A walk reached the talk early (a dialog, or a cutscene: no minimap). *)
-let talk_started steps =
-  let s = steps.read_screen () in
-  s.dialog <> No_dialog || not s.overworld
 
 let battle_steps steps ~name : Walk_wild_battle.game_steps =
   {
@@ -122,6 +117,7 @@ let battle_steps steps ~name : Walk_wild_battle.game_steps =
     read_grey_box = (fun () -> (steps.read_screen ()).grey_box);
     read_battle_slot = steps.read_battle_slot;
     read_move_slot = steps.read_move_slot;
+    read_next_pokemon_prompt = steps.read_next_pokemon_prompt;
     level_up = steps.level_up;
     submit = steps.submit;
     now = steps.now;
@@ -132,12 +128,6 @@ let battle_steps steps ~name : Walk_wild_battle.game_steps =
 let battle_start_steps steps ~name =
   Battle_start.story_game_steps (battle_steps steps ~name)
     ~race:(race_story steps)
-
-let send_forward ?(by = Walk.On_foot) submit ~hold_ms =
-  if hold_ms <= 0 then ()
-  else if by = Walk.Ride_dash then
-    Input.dash_forward submit ~hold_ms ~release_ms:walk_release_ms
-  else Input.stick_with submit (0., 1.) ~hold_ms ~release_ms:walk_release_ms
 
 (* A walk that ends in a battle fights no wild one (Battle_start). *)
 let path_interrupt steps ~name ~by ~until ~wild_move ~expect_talk =
@@ -154,7 +144,9 @@ let map_walk_steps steps ~name ~map ~by ~expect_talk ~until ~wild_move :
     check_interrupt =
       path_interrupt steps ~name ~by ~until ~wild_move ~expect_talk;
     face = face_heading steps ~name;
-    walk_forward = send_forward ~by steps.submit;
+    walk_forward =
+      Timed_hold.hold_measured ~by ~race:(race_story steps) ~now:steps.now
+        ~submit:steps.submit;
     read_on_map =
       Map_check.read_point
         {
@@ -206,11 +198,14 @@ let hold_legs steps ~name ~by ~until ~wild_move (first : Walk.leg) legs ~send =
 
 let play_leg steps ~name ~by ~until ~wild_move leg =
   hold_legs steps ~name ~by ~until ~wild_move leg [ leg ]
-    ~send:(send_forward ~by)
+    ~send:(Timed_hold.send_forward ~by)
 
 let play_each_leg steps ~name ~by ~until ~wild_move legs =
   Move_sequence.play
-    ~stop:(fun () -> talk_started steps)
+    ~stop:(fun () ->
+      (* The talk came early: a dialog, or a cutscene (no minimap). *)
+      let s = steps.read_screen () in
+      s.dialog <> No_dialog || not s.overworld)
     ~on_stop:(fun () ->
       log steps ~name "reached the talk; the legs left are skipped.")
     (play_leg steps ~name ~by ~until ~wild_move)
@@ -221,7 +216,7 @@ let play_legs steps ~name ~by ~until ~wild_move legs =
   match legs with
   | first :: _ :: _ when by = Walk.Ride_dash ->
       hold_legs steps ~name ~by ~until ~wild_move first legs
-        ~send:(Input.dash_steered ~legs ~release_ms:walk_release_ms)
+        ~send:(Input.dash_steered ~legs ~release_ms:Timed_hold.walk_release_ms)
   | _ -> play_each_leg steps ~name ~by ~until ~wild_move legs
 
 let play_path steps ~name ~by ~until ~wild_move = function

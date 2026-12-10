@@ -63,3 +63,7 @@ let lands t at outcome =
 
 let declared t event = Result.map (fun () -> adopt_declared t event)
 let forget_party_moves t = t.party_moves <- None
+
+let walk_delays t =
+  Frlg_overworld.Walk_interrupts.delays
+    ~console:(t.config.default_frame_model = "switch")

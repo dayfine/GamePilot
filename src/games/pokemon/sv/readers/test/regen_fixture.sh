@@ -191,6 +191,19 @@
 # redact_frame.py with KEEP 'sv\.mart') probed with Mart_screens' boxes
 # (write_probe_spec.exe mart), shifted as the radar's.
 #
+# And fixtures/next-pokemon-prompt.probes.jsonl and its .shifted.probes.jsonl:
+# images/next-pokemon-prompt (console A's run frames of 2026-12-03 to 12-10:
+# the faint prompt of two wild battles in Traditional Chinese, each at 1080p
+# from its run's failure.png and twice 640 wide; the trainer's switch prompt
+# with either row lit, Scarlet in English and Traditional Chinese and Violet
+# in English, 640 wide; and screens that are not the prompt: the battle menu,
+# the moments before the prompt, a snowy overworld, a meal's servings menu,
+# the Pokémon Center's list, the save prompt's Yes/No at 1080p, a yellow wall,
+# an explosion, a flame, a Star barrage and a trainer's intro; PNG, each
+# redacted to the probed boxes by redact_frame.py with KEEP
+# 'sv\.next_pokemon_prompt') probed with Next_pokemon_prompt's strips
+# (write_probe_spec.exe next-pokemon-prompt), shifted as the radar's.
+#
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
 # PROBE_IMAGES: the daemon's tool (default ../daemon/build/probe_images).
@@ -558,3 +571,16 @@ cp "$here"/images/battle-hp/*.png "$bh"
   "$bh/shifted" $(ls *.png))
 (cd "$bh/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/battle-hp.shifted.probes.jsonl"
+
+np="$work/next-pokemon-prompt"
+mkdir -p "$np/shifted"
+for dir in "$np" "$np/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" next-pokemon-prompt > "$dir/spec.json"
+done
+cp "$here"/images/next-pokemon-prompt/*.png "$np"
+(cd "$np" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/next-pokemon-prompt.probes.jsonl"
+(cd "$here/images/next-pokemon-prompt" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$np/shifted" $(ls *.png))
+(cd "$np/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/next-pokemon-prompt.shifted.probes.jsonl"

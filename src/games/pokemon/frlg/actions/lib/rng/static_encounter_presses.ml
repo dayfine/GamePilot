@@ -1,10 +1,10 @@
-(* Port of the static encounter's, the Poke Flute Snorlax's and Ho-Oh's blind
-   presses (PokemonFRLG_BlindNavigation.cpp). *)
+(* Port of the static encounter's, the Poke Flute Snorlax's, Ho-Oh's and the
+   roaming legendary's blind presses (PokemonFRLG_BlindNavigation.cpp). *)
 
 module M = Menu_input
 module T = Frlg_rng.Rng_timings
 
-type trigger = Talk | Poke_flute | Walk_up
+type trigger = Talk | Poke_flute | Walk_up | Give_sapphire
 
 let static_menu_hold_ms = 200
 let static_menu_release_ms = 300
@@ -65,20 +65,62 @@ let hooh_presses (t : T.t) =
     M.hold ~hold_ms:walk_up.hold_ms ~cooldown_ms:walk_up.release_ms Wire.Up;
   ]
 
+(* activate_roamer, in English: Celio's lines from the Sapphire on, each A's
+   wait the fork's, the in-game wait before the A on "Thanks to you, my dream
+   came true...", then the A that releases the roamer. *)
+type celio_waits = { link_ms : int; line_ms : int; network_ms : int }
+
+let celio = { link_ms = 5300; line_ms = 1300; network_ms = 3300 }
+let four_lines = List.init 4 (fun _ -> celio.line_ms)
+
+(* The Sapphire handed over, four lines, "Okay, this is good...", "I did it!",
+   four lines. *)
+let celio_line_waits_ms =
+  (celio.link_ms :: four_lines)
+  @ [ celio.network_ms; celio.link_ms ]
+  @ four_lines
+
+let roamer_release_ms = 800
+
+let roamer_presses (t : T.t) =
+  let wait_ms = max 0 (t.ingame_delay_ms - T.roamer_fixed_duration_ms) in
+  let press cooldown_ms =
+    M.hold ~hold_ms:snorlax_press_hold_ms ~cooldown_ms Wire.A
+  in
+  List.map press celio_line_waits_ms
+  @ [ press wait_ms; press roamer_release_ms ]
+
 let trigger_presses = function
   | Talk -> static_presses
   | Poke_flute -> snorlax_presses
   | Walk_up -> hooh_presses
+  | Give_sapphire -> roamer_presses
 
 let timing = function
   | Talk -> T.static
   | Poke_flute -> T.snorlax
   | Walk_up -> T.hooh
+  | Give_sapphire -> T.roamer
 
 let press_sequence : trigger -> Frlg_rng.Press_sequence.t = function
   | Talk -> Static_talk
   | Poke_flute -> Static_poke_flute
   | Walk_up -> Static_walk_up
+  | Give_sapphire -> Roamer
+
+let roaming = function
+  | Give_sapphire -> true
+  | Talk | Poke_flute | Walk_up -> false
 
 let blind_presses ~trigger t =
   Wild_rng_steps.title_presses t @ trigger_presses trigger t
+
+(* A plan names only the first three: the roamer's comes with its target. *)
+let read_trigger ~where args =
+  Result.bind (Json_field.string_opt ~where "trigger" args) (function
+    | None | Some "talk" -> Ok Talk
+    | Some "poke_flute" -> Ok Poke_flute
+    | Some "walk_up" -> Ok Walk_up
+    | Some other ->
+        Json_field.error "%strigger is %s, not talk, poke_flute or walk_up"
+          where other)

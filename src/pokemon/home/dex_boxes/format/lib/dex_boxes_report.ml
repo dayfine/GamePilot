@@ -32,6 +32,22 @@ let target_fields (target : Dex_layout.target) =
     ("destination", place target.place);
   ]
 
+(* A range a game syncs straight from the living dex's odd boxes. *)
+let odd_box_sync (sync : Dex_layout.odd_box_sync) =
+  let games =
+    Result.value ~default:[] (Dex_layout.section_games sync.synced_section)
+  in
+  `Assoc
+    [
+      ("section", str sync.synced_section);
+      ("games", `List (List.map str games));
+      ("national_dex", ints [ sync.first; sync.last ]);
+      ("boxes", ints sync.odd_boxes);
+    ]
+
+let odd_boxes (selection : Dex_layout.selection) =
+  ("sync_from_odd_boxes", `List (List.map odd_box_sync selection.odd_boxes))
+
 let pokemon_at (at : Home_box.place) p =
   `Assoc [ ("box", int at.box); ("slot", int at.slot); ("pokemon", pokemon p) ]
 
@@ -91,6 +107,7 @@ let plan_fields (selection : Dex_layout.selection) (moves : Spare_moves.t) route
     ("targets", int (List.length selection.targets));
     ("destination_boxes", ints [ first; last ]);
     ("milestone_boxes", ints selection.boxes);
+    odd_boxes selection;
     ("already_placed", int moves.placed);
     ("unobserved_destination_slots", int moves.unread);
     ("available_moves", int moves.available);
@@ -133,6 +150,7 @@ let missing (selection : Dex_layout.selection) missing =
     [
       ("milestone", str selection.milestone);
       ("targets", int (List.length selection.targets));
+      odd_boxes selection;
       ("missing_count", int (List.length missing));
       ("missing", `List (List.map one missing));
     ]

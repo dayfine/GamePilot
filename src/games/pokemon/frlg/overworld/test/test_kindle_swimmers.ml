@@ -48,8 +48,7 @@ let down_column_8 ~ms =
           Ok ());
       watch_trainers = true;
       walked = Frlg_overworld.Walked_trail.create ();
-      flash_delay_ms =
-        Frlg_overworld.Walk_interrupts.wild_flash_delay_ms ~console:false;
+      delays = Frlg_overworld.Walk_interrupts.delays ~console:false;
       log = (fun line -> log := line :: !log);
     }
   in

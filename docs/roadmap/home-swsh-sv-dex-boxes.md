@@ -1,6 +1,6 @@
 # Pokémon HOME box layout for SwSh Base + Full SV Pokédexes
 
-This plan organizes a single Pokémon HOME living-dex slice into **3 disjoint sections (29 boxes, 817 standard species)** so one box layout covers **SwSh Base Galar (400)** and **Full SV** (**Paldea 400 + Kitakami 200 + Blueberry 240**), with minimum box transfers for each milestone.
+This plan organizes a single Pokémon HOME living-dex slice into **3 disjoint sections (24 boxes, 672 standard species)** so that, together with the living dex's odd boxes for Gen 8 and Gen 9 ([Sync from odd boxes](#sync-from-odd-boxes)), one box layout covers **SwSh Base Galar (400)** and **Full SV** (**Paldea 400 + Kitakami 200 + Blueberry 240**), with minimum box transfers for each milestone.
 
 Machine-readable species lists and index offsets live in [`home-swsh-sv-dex-boxes.json`](home-swsh-sv-dex-boxes.json).
 
@@ -11,26 +11,104 @@ All boxes assume HOME's standard capacity of **30 Pokémon per box**.
 | Section | JSON key | Species | Boxes | Slots used in last box | Contents |
 |---|---|---:|---:|---:|---|
 | 1. Shared overlap | `swsh_sv_overlap` | 244 | 9 | 4 / 30 | `Galar 400 ∩ Full SV (std)` (sorted ascending by National Dex) |
-| 2. SwSh-only | `swsh_only` | 156 | 6 | 6 / 30 | `Galar 400 \ Full SV (std)` (sorted ascending by National Dex) |
-| 3. SV-only (DLC-first) | `sv_only` | 417 | 14 | 27 / 30 | `Full SV (std) \ Galar 400` (ordered by DLC milestone priority) |
-| **Total (standard)** | — | **817** | **29** | — | Disjoint union covering Galar 400 + Paldea 400 + Kitakami 200 + Blueberry 240 |
+| 2. SwSh-only | `swsh_only` | 128 | 5 | 8 / 30 | `Galar 400 \ Full SV (std)`, without National Dex 810–898 (sorted ascending by National Dex) |
+| 3. SV-only (DLC-first) | `sv_only` | 300 | 10 | 30 / 30 | `Full SV (std) \ Galar 400`, without National Dex 906–1025 (ordered by DLC milestone priority) |
+| **Total (standard)** | — | **672** | **24** | — | With the odd boxes, covers Galar 400 + Paldea 400 + Kitakami 200 + Blueberry 240 |
 
-Inside `swsh_sv_overlap`, the 244 species already contribute **244/400 Galar**, **143/400 Paldea**, **105/200 Kitakami**, and **76/240 Blueberry**.
+Inside `swsh_sv_overlap`, the 244 species already contribute **244/400 Galar**, **143/400 Paldea**, **105/200 Kitakami**, and **76/240 Blueberry**. Odd boxes 61–69 add 117 Gen 9 species (**103 Paldea**, **18 Kitakami**, **10 Blueberry**); odd boxes 53–59 add 28 Galar species.
+
+## Sync from odd boxes
+
+The living dex keeps its canonical copies in the odd HOME boxes: box 2k−1
+holds National Dex 30(k−1)+1 to 30k. The game-only generations sync straight
+from there instead of being boxed again. `odd_box_sync` in the layout JSON
+records which ranges and boxes, and the planner lists them for each
+milestone (`sync_from_odd_boxes`).
+
+| Game | Synced from odd boxes | Species in the section's range | Stays in the designed boxes |
+|---|---|---|---|
+| SV | National Dex 906–1025 from boxes 61, 63, 65, 67, 69 (25, 30, 30, 28 and 4 layout species; boxes 61 and 69 also hold three Hisuian species and Pecharunt) | 117 `sv_only` species | the 300 other `sv_only` species, and `swsh_sv_overlap` |
+| SwSh | National Dex 810–898 from boxes 53 (810 only), 55, 57, 59 (11, 10 and 7 `swsh_only` species) | 28 `swsh_only` species | the 128 other `swsh_only` species, and `swsh_sv_overlap` |
+
+Shared species, Gen 8 ones included, stay in `swsh_sv_overlap`, since one copy
+there registers in both games. No `swsh_sv_overlap` species is above 898.
+Kleavor, Ursaluna, Basculegion and Overqwil (900–904) stay in `sv_only`.
+
+### Projection from the missing tracker
+
+The counts below come from [`home-swsh-sv-dex-missing.tsv`](home-swsh-sv-dex-missing.tsv)
+(318 rows, the state the layout was synced in) and the regional dexes.
+“Eligible” is the tracker's `odd_box_status`.
+
+| Regional dex | In the layout, filled | Missing | Gen 9 eligible in odd boxes | Gen 9 blocked / absent | Other `sv_only` eligible | Shared eligible | Shared blocked | With every eligible copy |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Paldea | 240 | 160 | 52 | 8 / 4 | 18 | 31 | 19 | **341** |
+| Kitakami | 134 | 66 | 14 | 0 / 0 | 12 | 24 | 12 | **184** |
+| Blueberry (240) | 155 | 85 | 3 | 0 / 4 | 31 | 14 | 9 | **203** |
+
+The four absent Paldea species are Meowscarada, Skeledirge, Iron Treads and
+Koraidon; Blueberry's are Gouging Fire, Raging Bolt, Iron Boulder and Iron
+Crown, plus Brionne outside Gen 9. Across all missing rows, 59 Gen 9 species
+have an eligible odd-box copy. A shared copy blocked only for the shared
+slot may still enter SV, so the shared-blocked column is an upper bound on
+top of the last one.
+
+Scarlet reads 239 Paldea caught and Violet 263 after the layout was synced
+into both; 290 earns 3 Exp. Candy L. Syncing boxes 61–69 alone adds up to
+52 Paldea entries to Scarlet, about **291**, assuming the 239 are the layout's
+species. Violet gains at least as many as it has not yet registered.
+
+For SwSh, 20 of the 28 `swsh_only` species in 810–898 are missing: 17
+eligible in odd boxes 55–59, Nickit blocked, and Orbeetle and Zamazenta
+absent. The other 8 were in their old slots and become spares.
+
+The tracker's rows for `sv_only` 906–1025 (75 rows) and `swsh_only`
+810–898 (20 rows) are now synced from odd boxes; their box and slot
+columns, like every other row's, give the slots before the re-pack below.
+
+### Re-pack the filled boxes
+
+Removing the synced ranges leaves the first 9 boxes and the first 128
+`swsh_only` slots where they were: from start 261, shared 261–269 and
+SwSh-only 270–274 slots 1–8 keep all 240 filled Pokémon in place. SV-only
+now starts at box 275 instead of 276, so its 209 filled Pokémon each move to
+an earlier slot, at least one box earlier. The 42 Gen 9 and 8 Gen 8 copies in
+old slots become spares.
+
+Re-pack in place with the planner, with the old SV-only boxes as sources:
+
+```sh
+cd src
+opam exec -- dune exec -- gamepilot home-dex-boxes home-inventory.json --destination-start 261 --source-boxes 275-289 --limit 10
+```
+
+The planner fills only empty targets and never takes a Pokémon already in
+its own slot, so each batch empties slots that a later batch fills. First
+move the 7 Gen 9 copies that sit on new SV-only targets (282/17, 282/19,
+282/20, 282/25, 284/3, 284/4, 284/5; the plan lists them under `blocked`) to
+empty slots in boxes 285–289. A simulation on the tracker's state then
+places all 209 in **21 batches of ten or fewer: 216 moves in all**, against
+449 to re-place every filled Pokémon in a fresh range and 418 to
+empty the SV-only boxes and fill them again. Afterwards boxes 285–289 hold
+only spares, and eight slots of box 274 (21–29) the leftover Gen 8 copies. Refresh the
+destination snapshot and the tracker with the audit once it is saved; the
+new layout then has **449 of 672 filled**, 223 missing (81 shared, 51
+SwSh-only, 91 SV-only).
 
 ## `sv_only` ordering (DLC priority first)
 
-`sv_only` is partitioned into 6 contiguous blocks (each sorted ascending by National Dex) so prefixes of `sv_only` hit the SV DLC milestones in as few boxes as possible:
+`sv_only` is partitioned into 6 contiguous blocks (each sorted ascending by National Dex) so prefixes of `sv_only` hit the SV DLC milestones in as few boxes as possible. Dex progress counts `swsh_sv_overlap` and odd boxes 61–69 too, so the split between the two Kitakami blocks and between the two Blueberry blocks counts the Gen 9 species already synced from there:
 
-| Block | JSON `sv_only` slice | Count | Cumulative | Cumulative boxes | Dex progress (with `swsh_sv_overlap`) |
+| Block | JSON `sv_only` slice | Count | Cumulative | Cumulative boxes | Dex progress (with `swsh_sv_overlap` and odd boxes 61–69) |
 |---|---|---:|---:|---:|---|
-| `kitakami_blueberry_shared` | `[0:9]` | 9 | 9 | 1 | Kitakami 114/200, Blueberry 85/240 |
-| `kitakami_to_150` | `[9:45]` | 36 | 45 | 2 | **Kitakami 150/200**, Blueberry 85/240, Paldea 159/400 |
-| `blueberry_to_200` | `[45:160]` | 115 | 160 | 6 | **Kitakami 150/200, Blueberry 200/240**, Paldea 194/400 |
-| `kitakami_to_200` | `[160:210]` | 50 | 210 | 7 | **Kitakami 200/200**, Blueberry 200/240, Paldea 222/400 |
-| `blueberry_to_240` | `[210:250]` | 40 | 250 | 9 | **Kitakami 200/200, Blueberry 240/240**, Paldea 233/400 |
-| `paldea_only` | `[250:417]` | 167 | 417 | 14 | **Paldea 400/400, Kitakami 200/200, Blueberry 240/240** |
+| `kitakami_blueberry_shared` | `[0:9]` | 9 | 9 | 1 | Kitakami 132/200, Blueberry 95/240 |
+| `kitakami_to_150` | `[9:27]` | 18 | 27 | 1 | **Kitakami 150/200**, Blueberry 95/240, Paldea 253/400 |
+| `blueberry_to_200` | `[27:132]` | 105 | 132 | 5 | **Kitakami 150/200, Blueberry 200/240**, Paldea 282/400 |
+| `kitakami_to_200` | `[132:182]` | 50 | 182 | 7 | **Kitakami 200/200**, Blueberry 200/240, Paldea 308/400 |
+| `blueberry_to_240` | `[182:222]` | 40 | 222 | 8 | **Kitakami 200/200, Blueberry 240/240**, Paldea 322/400 |
+| `paldea_only` | `[222:300]` | 78 | 300 | 10 | **Paldea 400/400, Kitakami 200/200, Blueberry 240/240** |
 
-Putting the 9 species in `(Kitakami ∩ Blueberry) \ Galar` first counts each of them toward both DLC dexes, keeping the **150 Kitakami + 200 Blueberry** milestone to **160 species (6 boxes)** and **200 Kitakami + 240 Blueberry** to **250 species (9 boxes)**.
+Putting the 9 species in `(Kitakami ∩ Blueberry) \ Galar` first counts each of them toward both DLC dexes, keeping the **150 Kitakami + 200 Blueberry** milestone to **132 species (5 boxes)** and **200 Kitakami + 240 Blueberry** to **222 species (8 boxes)**.
 
 ## Transfer ranges by milestone
 
@@ -39,11 +117,11 @@ save and the odd-box projection are recorded below.
 
 | Target milestone | Sections / slices to transfer | Total boxes | Resulting dex counts |
 |---|---|---:|---|
-| SwSh Base Galar 400 | `swsh_sv_overlap` (9) + `swsh_only` (6) | 15 | Galar 400/400 |
-| SV Kitakami 150 | `swsh_sv_overlap` (9) + `sv_only[0:45]` (2) | 11 | Kitakami 150/200, Blueberry 85/240, Paldea 159/400 |
-| SV Kitakami 150 + Blueberry 200 | `swsh_sv_overlap` (9) + `sv_only[0:160]` (6) | 15 | Kitakami 150/200, Blueberry 200/240, Paldea 194/400 |
-| SV Full DLC (Kitakami 200 + Blueberry 240) | `swsh_sv_overlap` (9) + `sv_only[0:250]` (9) | 18 | Kitakami 200/200, Blueberry 240/240, Paldea 233/400 |
-| SV Full Standard (Paldea 400 + Full DLC) | `swsh_sv_overlap` (9) + `sv_only[0:417]` (14) | 23 | Paldea 400/400, Kitakami 200/200, Blueberry 240/240 |
+| SwSh Base Galar 400 | `swsh_sv_overlap` (9) + `swsh_only` (5) + odd boxes 53–59 (4) | 18 | Galar 400/400 |
+| SV Kitakami 150 | `swsh_sv_overlap` (9) + `sv_only[0:27]` (1) + odd boxes 61–69 (5) | 15 | Kitakami 150/200, Blueberry 95/240, Paldea 253/400 |
+| SV Kitakami 150 + Blueberry 200 | `swsh_sv_overlap` (9) + `sv_only[0:132]` (5) + odd boxes 61–69 (5) | 19 | Kitakami 150/200, Blueberry 200/240, Paldea 282/400 |
+| SV Full DLC (Kitakami 200 + Blueberry 240) | `swsh_sv_overlap` (9) + `sv_only[0:222]` (8) + odd boxes 61–69 (5) | 22 | Kitakami 200/200, Blueberry 240/240, Paldea 322/400 |
+| SV Full Standard (Paldea 400 + Full DLC) | `swsh_sv_overlap` (9) + `sv_only[0:300]` (10) + odd boxes 61–69 (5) | 24 | Paldea 400/400, Kitakami 200/200, Blueberry 240/240 |
 
 The exact `end_index`, box counts, and resulting dex counts are recorded under `sections[2].milestones` in [`home-swsh-sv-dex-boxes.json`](home-swsh-sv-dex-boxes.json).
 
@@ -65,9 +143,9 @@ slot inventory determines what can fill the new layout.
 
 Use the planner, `gamepilot home-dex-boxes`, with observations from the
 source boxes and the destination boxes you want to work on. It reads the
-layout from this folder (`--layout` names another file) and prints JSON. Choose a separate contiguous range. The first 9 boxes hold the shared section, the next 6 hold SwSh-only, and the last
-14 hold SV-only. For example, with a start of 261 the three ranges are 261–269,
-270–275, and 276–289. Slots follow the species order in the layout JSON, left
+layout from this folder (`--layout` names another file) and prints JSON. Choose a separate contiguous range. The first 9 boxes hold the shared section, the next 5 hold SwSh-only, and the last
+10 hold SV-only. For example, with a start of 261 the three ranges are 261–269,
+270–274, and 275–284. Slots follow the species order in the layout JSON, left
 to right across each row, then top to bottom. Each section starts in slot 1
 of its first box.
 
@@ -109,7 +187,8 @@ spare. Continue with the next available move. The planner takes spares
 from the boxes `--source-boxes` lists, in that order, and reports destination
 obstructions separately. The default, `241-260,2-70/2`, is this save's
 arrangement: boxes 241–260 first for duplicate candidates, then the even
-boxes 2–70. The destination range may not cover a source box. The default is **at most ten moves per batch**. `--limit 10`
+boxes 2–70. The destination range may cover a source box: a Pokémon there
+that is not in its own slot is a spare, as in the re-pack above. The default is **at most ten moves per batch**. `--limit 10`
 plans just the next batch. `--batch-size` controls the maximum per batch
 when planning several batches.
 
@@ -154,6 +233,8 @@ lists each missing species by English and Traditional Chinese name, National
 Dex number, and destination section, box, and slot, in National Dex order.
 Names come from
 [PokeAPI’s species names](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv).
+Both use the original layout's slots until the [re-pack](#re-pack-the-filled-boxes)
+is saved and audited.
 
 The odd-box columns record the December 4, 2026 audit of HOME boxes 1, 3, …,
 69. The status is `eligible` when at least one copy can enter the required
@@ -169,6 +250,9 @@ refresh the destination snapshot and use the audit command above to
 regenerate the first four tracker columns. Carry forward names and
 odd-box results by National Dex number for species still missing, and
 update odd-box results when those source boxes are audited again.
+
+The dated records below count the original 29-box, 817-slot layout, before
+the odd-box re-pack.
 
 ### December 4, 2026 stocktake
 
@@ -279,7 +363,7 @@ The resulting move estimate is **2 min 11 sec to 2 min 35 sec** with
 8–14 seconds per box visit. The saved console run used exactly 220 in-box
 cursor presses and 40 pickups and drops.
 
-The table models an empty destination layout and one eligible extra for
+The tables in this section model the original 817-slot layout. The table models an empty destination layout and one eligible extra for
 every target, in its National Dex slot in the even source box. The planner
 uses 0.36 seconds per cursor input, 0.50 seconds per pickup or drop, and
 8–14 seconds per HOME box visit. The fill column includes staging,
@@ -302,7 +386,8 @@ Registration estimates use the December 2 Scarlet round trip of HOME boxes
 deposit and return at about **14 seconds per box** combined. The ranges above
 allow 2–3 minutes per contiguous run for launch, both saves, and closing,
 plus 13–17 seconds per box. At destination start 261, SwSh uses boxes
-261–275. SV uses 261–269 and the relevant prefix starting at 276.
+261–274 and odd boxes 53–59. SV uses 261–269, the relevant prefix starting
+at 275, and odd boxes 61–69.
 The current round-trip runner handles one contiguous range in SV at a time.
 Each row is a standalone estimate from an empty layout. For a later
 milestone on the same collection, reuse filled boxes and calculate only
@@ -323,7 +408,7 @@ each game is [issue 1287](https://github.com/dayfine/GamePilot/issues/1287).
 
 ### Blueberry extras (entries 241–243)
 
-Blueberry Pokédex entries 241–243 are **Walking Wake (`#1009`)**, **Iron Leaves (`#1010`)**, and **Pecharunt (`#1025`)**. They are not required for the 240-species standard Blueberry Pokédex completion rewards (Mark Charm / Perrin's 200-species unlock), so they are kept out of the 817-species standard layout and listed separately in `sv_blueberry_extras` (`[1009, 1010, 1025]`). If you want them registered in SV as well, they fit in the 3 spare slots at the end of box 14 of `sv_only` (27/30 used).
+Blueberry Pokédex entries 241–243 are **Walking Wake (`#1009`)**, **Iron Leaves (`#1010`)**, and **Pecharunt (`#1025`)**. They are not required for the 240-species standard Blueberry Pokédex completion rewards (Mark Charm / Perrin's 200-species unlock), and are listed separately in `sv_blueberry_extras` (`[1009, 1010, 1025]`). They fall in the Gen 9 range, so syncing odd boxes 67 and 69 registers them in SV as well.
 
 ### Perrserker and regional forms
 

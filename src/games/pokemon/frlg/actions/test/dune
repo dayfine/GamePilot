@@ -17,6 +17,7 @@
 (tests
  (names
   test_pc_deposit_steps
+  test_pc_deposit_hands
   test_pc_withdraw_steps
   test_fly_towns
   test_member_menu_moves
@@ -64,6 +65,7 @@
   test_new_game_steps)
  (modules
   test_pc_deposit_steps
+  test_pc_deposit_hands
   test_pc_withdraw_steps
   test_fly_towns
   test_member_menu_moves
@@ -201,6 +203,7 @@
   gamepilot.grid_geometry
   gamepilot.json_field
   gamepilot.pokemon_engine
+  gamepilot.grid_walker
   gamepilot.frlg_overworld
   gamepilot.frlg_actions
   frlg_overworld_fixtures))
@@ -490,3 +493,18 @@
   gamepilot.frlg_actions)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_roaming_rng)
+ (modules test_roaming_rng)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.wire
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.run_options
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_test_matcher)))

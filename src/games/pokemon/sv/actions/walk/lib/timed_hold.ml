@@ -8,7 +8,18 @@ type game_steps = {
   log : string -> unit;
 }
 
+module Input = Sv_actions.Story_input
+module Walk = Sv_rules.Walk_args
+
 let ( let* ) = Result.bind
+let walk_release_ms = 400
+
+let send_forward ?(by = Walk.On_foot) submit ~hold_ms =
+  if hold_ms <= 0 then ()
+  else if by = Walk.Ride_dash then
+    Input.dash_forward submit ~hold_ms ~release_ms:walk_release_ms
+  else Input.stick_with submit (0., 1.) ~hold_ms ~release_ms:walk_release_ms
+
 let max_resumes = 3
 
 (* Only a hold that saw the overworld stops when it goes: a hold that starts
@@ -21,12 +32,23 @@ let overworld_lost () =
       false)
     else !seen
 
-(* [true] when the overworld went before the hold ended. *)
-let race_hold steps ~send ~hold_ms =
+let cut_after ~race ~now ~send ~hold_ms =
   let stopped = ref false in
   let lost = overworld_lost () in
-  send (fun cs -> stopped := steps.race cs ~stop:lost) ~hold_ms;
-  !stopped
+  let start = now () in
+  send (fun cs -> stopped := race cs ~stop:lost) ~hold_ms;
+  if !stopped then Some (int_of_float (now () -. start)) else None
+
+(* Only a mounted hold races: on foot, doors and ladders hide the map. *)
+let hold_measured ~by ~race ~now ~submit ~hold_ms =
+  let send = send_forward ~by in
+  if not (Walk.mounted by) then (
+    send submit ~hold_ms;
+    hold_ms)
+  else
+    match cut_after ~race ~now ~send ~hold_ms with
+    | Some held_ms -> min held_ms hold_ms
+    | None -> hold_ms
 
 let interrupted steps =
   let message =
@@ -52,11 +74,11 @@ let rec after_cut steps ~send ~left ~resumes (intr : Map_walk.interrupt) =
       hold_from steps ~send ~hold_ms:left ~resumes:(resumes + 1)
 
 and hold_from steps ~send ~hold_ms ~resumes =
-  let start = steps.now () in
-  if not (race_hold steps ~send ~hold_ms) then Ok ()
-  else
-    let left = hold_ms - int_of_float (steps.now () -. start) in
-    Result.bind (steps.check_interrupt ())
-      (after_cut steps ~send ~left ~resumes)
+  match cut_after ~race:steps.race ~now:steps.now ~send ~hold_ms with
+  | None -> Ok ()
+  | Some held_ms ->
+      let left = hold_ms - held_ms in
+      Result.bind (steps.check_interrupt ())
+        (after_cut steps ~send ~left ~resumes)
 
 let hold steps ~send ~hold_ms = hold_from steps ~send ~hold_ms ~resumes:0

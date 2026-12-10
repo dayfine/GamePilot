@@ -204,19 +204,20 @@ let read_map_position_live ~log ~picture cache ~map ~around =
       Option.bind (map_frame ~picture ())
         (Map_position.read_match ~around reference)
 
+(* One reader on a fresh frame, its probes held only for that read. *)
+let fresh_read probes read =
+  Option.bind (Effects.with_probes probes Switch.Fresh_frame.read) read
+
 let read_battle_slot_live ~picture () =
-  let frame =
-    Effects.with_probes (Battle_menu.probes ~picture) (fun () ->
-        Switch.Fresh_frame.read ())
-  in
-  Option.bind frame Battle_menu.read
+  fresh_read (Battle_menu.probes ~picture) Battle_menu.read
 
 let read_move_slot_live ~picture () =
-  let frame =
-    Effects.with_probes (Battle_move_menu.probes ~picture) (fun () ->
-        Switch.Fresh_frame.read ())
-  in
-  Option.bind frame Battle_move_menu.read
+  fresh_read (Battle_move_menu.probes ~picture) Battle_move_menu.read
+
+(* The prompt's probes only on a battle screen no other reader knows: walks'
+   recorded wire logs hold none. *)
+let read_next_pokemon_prompt_live ~picture () =
+  fresh_read (Next_pokemon_prompt.probes ~picture) Next_pokemon_prompt.read
 
 (* The icons' probe only while a fly reads them: walks' recorded wire logs
    hold none. *)
@@ -231,15 +232,13 @@ let read_pokecenter_icons_live ~picture (t : Live_overworld.templates) () =
 (* The ride row's probe only while a travel change reads it: walks' recorded
    wire logs hold none. *)
 let read_ride_live ~picture () =
-  Effects.with_probes (Ride_indicator.probes ~picture) (fun () ->
-      Switch.Fresh_frame.read ())
-  |> Fun.flip Option.bind Ride_indicator.read
+  fresh_read (Ride_indicator.probes ~picture) Ride_indicator.read
 
 (* Orthworm's probe only while a walk's end looks for it. *)
 let read_orthworm_live ~picture () =
-  Effects.with_probes (Orthworm_in_sight.probes ~picture) (fun () ->
-      Switch.Fresh_frame.read ())
-  |> Option.fold ~none:false ~some:Orthworm_in_sight.shown
+  fresh_read (Orthworm_in_sight.probes ~picture) (fun m ->
+      Some (Orthworm_in_sight.shown m))
+  |> Option.value ~default:false
 
 let run ?(memory = memory ()) ~picture ~log t play =
   let cache = Hashtbl.create 4 in
@@ -254,6 +253,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
         read_north_by_map_live ~picture cache last_map last_pos;
       read_battle_slot = read_battle_slot_live ~picture;
       read_move_slot = read_move_slot_live ~picture;
+      read_next_pokemon_prompt = read_next_pokemon_prompt_live ~picture;
       level_up = Sv_actions.Live_battle_level_up.game_steps ~picture ~log;
       read_pokecenter_icons = read_pokecenter_icons_live ~picture t;
       read_fast_travel_icons = Live_overworld.read_fast_travel_icons ~picture t;

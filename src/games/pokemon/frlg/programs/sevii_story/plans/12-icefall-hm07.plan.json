@@ -1,0 +1,283 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From Four Island's harbor (8, 5) after 11, with Surf; and a Super Repel or a Max Repel (the pre-flight stops without one): a wild battle mid-leg leaves the walker on a tile estimated from the battle's timing, which can be a tile off, and on 1F's thin ice that can step a cracked tile twice. The Super Repel is used when held, else the Max Repel. Four Island's first arrival runs the rival's scene at once (pret FourIsland_EventScript_RivalScene, VAR_MAP_SCENE_FOUR_ISLAND 0): he walks from (8, 25) to above the player on the harbor's mat (10, 28), talks about the Day Care egg, the player steps west to (9, 28) and faces east, and he leaves through the harbor. Icefall Cave's mouth (38, 12) is reached over the water east of the town, Surf from the shore at (39, 23); inside, Surf again from the Entrance's south bank (17, 28) to its west bank and the mouth to 1F (10, 21). HM07 (1F (12, 16)) lies east of 1F's ledges, reached only by B1F's ladder (15, 16), which only B1F's ice field leads to; the ice field is reached only by falling through 1F's thin ice at (16, 9) (IcefallCaveIcePerStepCallback in src/field_tasks.c: a first step cracks thin ice, a second breaks it, and FourIsland_IcefallCave_1F_EventScript_FallDownHole warps the player to the same tile of B1F), and (16, 9)'s room only by B1F's ladder (12, 3), in B1F's top room, under 1F's thin ice at (8, 3). So: over 1F's thin ice (8, 14), (8, 10) and (8, 9), each stepped on once, to (8, 4); down through (8, 3); up B1F's ladder (12, 3) to above (16, 9); down through it onto the ice at B1F (16, 9); the ice slid north, east, south and west to (17, 13) (ForcedMovement_Slip in src/field_player_avatar.c), south off it to the ladder (15, 16) and up beside HM07. Every tile checked against pret's layouts (map.bin) and the Seafoam tileset's behaviours. Teaching Waterfall is a later checkpoint (teach_move).",
+    "preconditions": {
+      "any_item": [
+        "super-repel",
+        "max-repel"
+      ]
+    },
+    "postconditions": {
+      "position": {
+        "map": "FourIsland_IcefallCave_1F",
+        "tiles": [
+          [
+            13,
+            16
+          ]
+        ],
+        "facing": "west"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "12-icefall-hm07",
+    "title": "The rival's scene on Four Island, Surf into Icefall Cave, down through its thin ice and over B1F's ice to HM07",
+    "start": {
+      "map": "FourIsland_Harbor",
+      "tiles": [
+        [
+          8,
+          5
+        ]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "lead_blastoise",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "blastoise",
+          "role": "sweeper",
+          "target_slot": 1
+        },
+        "why": "A high-level sweeper leads: the repel, which goes by the lead's level, keeps Four Island's water and Icefall Cave's wild Pokemon away."
+      },
+      {
+        "id": "onto_four_island",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland",
+            "tiles": [
+              [
+                10,
+                28
+              ]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "North out of the harbor onto Four Island's mat (10, 28); the rival's scene starts there."
+      },
+      {
+        "id": "rival_scene",
+        "kind": "scene",
+        "why": "The rival walks up, his line about the Day Care egg, and he leaves through the harbor; the player steps west and faces east.",
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [
+              9,
+              28
+            ]
+          ],
+          "facing": "east"
+        }
+      },
+      {
+        "id": "to_east_shore",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland",
+            "tiles": [
+              [
+                39,
+                23
+              ]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "East through town and round to the shore below the water east of it."
+      },
+      {
+        "id": "max_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "max-repel",
+          "if_held": true
+        },
+        "skip_if": [
+          "bag_has_item:super-repel:1"
+        ],
+        "why": "A Max Repel when no Super Repel is held: no wild battles on the water and in Icefall Cave."
+      },
+      {
+        "id": "super_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel",
+          "if_held": true
+        },
+        "why": "A Super Repel when held (with none, the Max Repel before is on)."
+      },
+      {
+        "id": "surf_four_island",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {},
+        "why": "Surf north onto the water.",
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [
+              39,
+              22
+            ]
+          ],
+          "facing": "north"
+        }
+      },
+      {
+        "id": "into_icefall_cave",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland_IcefallCave_Entrance",
+            "tiles": [
+              [
+                17,
+                28
+              ]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "North over the water, ashore below the mouth (38, 12), and into the Entrance, to its south bank facing the water."
+      },
+      {
+        "id": "surf_entrance",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {},
+        "why": "Surf north onto the Entrance's water.",
+        "declared_after": {
+          "map": "FourIsland_IcefallCave_Entrance",
+          "tiles": [
+            [
+              17,
+              27
+            ]
+          ],
+          "facing": "north"
+        }
+      },
+      {
+        "id": "below_top_thin_ice",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland_IcefallCave_1F",
+            "tiles": [
+              [
+                8,
+                4
+              ]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Over the water to the west bank and the mouth (10, 21) to 1F; north over the thin ice (8, 14), (8, 10) and (8, 9), each once, round to below the thin ice (8, 3)."
+      },
+      {
+        "id": "drop_to_b1f_top",
+        "kind": "game_action",
+        "action": "thin_ice_drop",
+        "args": {
+          "direction": "north"
+        },
+        "why": "Onto (8, 3), back and onto it again: through to B1F's top room.",
+        "declared_after": {
+          "map": "FourIsland_IcefallCave_B1F",
+          "tiles": [
+            [
+              8,
+              3
+            ]
+          ],
+          "facing": "south"
+        }
+      },
+      {
+        "id": "above_east_thin_ice",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland_IcefallCave_1F",
+            "tiles": [
+              [
+                16,
+                8
+              ]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "East to B1F's ladder (12, 3), up to 1F's east room, and round to above its thin ice (16, 9)."
+      },
+      {
+        "id": "drop_to_ice",
+        "kind": "game_action",
+        "action": "thin_ice_drop",
+        "args": {
+          "direction": "south"
+        },
+        "why": "Onto (16, 9), back and onto it again: onto B1F's ice at (16, 9).",
+        "declared_after": {
+          "map": "FourIsland_IcefallCave_B1F",
+          "tiles": [
+            [
+              16,
+              9
+            ]
+          ],
+          "facing": "south"
+        }
+      },
+      {
+        "id": "beside_hm07",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland_IcefallCave_1F",
+            "tiles": [
+              [
+                13,
+                16
+              ]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "The ice slid north to (16, 6), east to (19, 6), south to (19, 13) and west to (17, 13); south off it, west up the ladder (15, 16), and west beside HM07 (12, 16)."
+      },
+      {
+        "id": "take_hm07",
+        "kind": "game_action",
+        "action": "pick_up_item",
+        "args": {
+          "item": "hm07"
+        },
+        "why": "\"Found HM07!\": Waterfall goes into the TM Case."
+      }
+    ]
+  }
+}

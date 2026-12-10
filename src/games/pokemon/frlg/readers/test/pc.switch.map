@@ -16,3 +16,9 @@ clt PokemonFRLG/PcScreenReader/StorageDeposit_storage-menu_1_none.png|pc/Storage
 clt PokemonFRLG/PcScreenReader/StorageOpened_text_none_none.png|pc/StorageOpened__text.png
 clt PokemonFRLG/PcScreenReader/StorageWithdraw_storage-menu_0_none.png|pc/StorageWithdraw__storagemenu-cursor0.png
 clt PokemonFRLG/PcScreenReader/WithdrawBox_box-grid_0_none.png|pc/WithdrawBox__boxgrid.png
+repo src/games/pokemon/frlg/readers/test/images/switch/pc-deposit-lugia-20261210/hoh-stored-first-hand3-000099.jpg|pc/LugiaInSlot6Hand3__partypanel-cursor3-lit3+6.jpg
+repo src/games/pokemon/frlg/readers/test/images/switch/pc-deposit-lugia-20261210/lugia-slot5-228.jpg|pc/LugiaInSlot5Hand0__partypanel-cursor5-lit0+5.jpg
+repo src/games/pokemon/frlg/readers/test/images/switch/pc-deposit-lugia-20261210/lugia-slot5-234.jpg|pc/LugiaInSlot5Hand4__partypanel-cursor5-lit4+5.jpg
+repo src/games/pokemon/frlg/readers/test/images/switch/pc-deposit-lugia-20261210/lugia-slot5-232.jpg|pc/LugiaInSlot5Hand5__partypanel-cursor5.jpg
+repo src/games/pokemon/frlg/readers/test/images/switch/pc-deposit-lugia-20261210/lugia-slot5-230.jpg|pc/LugiaInSlot5Cancel__partypanel-cursor5-lit5+6.jpg
+repo src/games/pokemon/frlg/readers/test/images/switch/pc-deposit-lugia-20261210/fresh-party5-hand0-000145.jpg|pc/LugiaFreshSessionHand0__partypanel-cursor5-lit0+5.jpg

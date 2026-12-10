@@ -72,10 +72,11 @@ let red_pill_slots m =
    moves leave the cursor unknown. *)
 let zero_pp_cursor m =
   match red_pill_slots m with
-  | [ slot ] when Battle_slot_menu.without_cursor layout m -> Some slot
+  | [ slot ] when Battle_slot_menu.without_cursor layout m ~greyed:slot ->
+      Some slot
   | _ -> None
 
 let read m =
-  match Battle_slot_menu.read layout m with
+  match Battle_slot_menu.read layout m ~greyed:(red_pill_slots m) with
   | Some slot -> Some slot
   | None -> zero_pp_cursor m

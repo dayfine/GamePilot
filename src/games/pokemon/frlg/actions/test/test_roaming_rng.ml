@@ -1,0 +1,133 @@
+(* The roaming legendary on the static_rng action: a roamer target picks the
+   give_sapphire trigger, its target search generates the roamer's IVs, its
+   blind presses are Celio's lines with the last A timed, and its search needs
+   a Fly slot. *)
+
+open OUnit2
+open Matchers
+open Frlg_actions
+
+let obj json =
+  Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))
+
+let command_text = function
+  | Wire.Wait { wait_ms } -> Printf.sprintf "wait %d" wait_ms
+  | Wire.Press { buttons; hold_ms; cooldown_ms; _ } ->
+      Printf.sprintf "%s %d/%d"
+        (String.concat "+" (List.map Wire.string_of_button buttons))
+        hold_ms cooldown_ms
+
+let fallback : Wild_rng_plan.trainer_ids =
+  { tid = Some 12345; sid = Some 54321 }
+
+let fly_slot_declared : Run_options.declared =
+  {
+    key = "fly_slot";
+    value = Int_range (1, 6);
+    presence = Optional;
+    doc = "the Fly user";
+  }
+
+let options pairs =
+  Result.get_ok
+    (Run_options.check
+       [ Static_targets.roamer_target_declared; fly_slot_declared ]
+       pairs)
+
+let roamer_plan ?(pairs = []) () =
+  Static_rng.decode ~options:(options pairs) ~fallback
+    (obj
+       {|{"species": "raikou", "species_option": "target",
+          "frame_model": "switch", "advances": [3300, 8000]}|})
+
+let int = equal_to ~printer:string_of_int
+
+let with_plan f =
+  match roamer_plan () with
+  | Ok plan -> f plan
+  | Error c -> assert_failure (Pokemon_engine.Failure.cause_to_string c)
+
+let with_target f =
+  with_plan (fun plan ->
+      match Static_rng.target plan with
+      | Ok target -> f target
+      | Error e -> assert_failure e)
+
+let target_tests =
+  [
+    ( "a roamer gives the Sapphire" >:: fun _ ->
+      with_plan (fun plan ->
+          assert_that
+            (Static_rng.press_sequence plan.trigger)
+            (equal_to Frlg_rng.Press_sequence.Roamer)) );
+    ( "the target option picks the roamer" >:: fun _ ->
+      assert_that
+        (Result.map
+           (fun (p : Static_rng.plan) -> p.species)
+           (roamer_plan ~pairs:[ ("target", "entei") ] ()))
+        (is_ok_and_holds (equal_to "entei")) );
+    ( "the roamer's target has a roamer's IVs" >:: fun _ ->
+      with_target (fun target -> assert_that target.pokemon.ivs.defense (int 0))
+    );
+    ( "the in-game wait covers Celio's lines" >:: fun _ ->
+      with_target (fun target ->
+          assert_that target.timings.ingame_delay_ms (ge (module Int_ord) 27000))
+    );
+  ]
+
+let presses =
+  Static_encounter_presses.blind_presses ~trigger:Give_sapphire
+    {
+      seed_delay_ms = 50075;
+      csf_delay_ms = 3333;
+      recap_delay_ms = 1450;
+      teachy_delay_ms = 0;
+      ingame_delay_ms = 41333;
+    }
+  |> List.map command_text
+
+(* After the five title and continue presses: Celio's lines. *)
+let celio = List.filteri (fun i _ -> i >= 5) presses
+let text = equal_to ~printer:Fun.id
+
+let press_tests =
+  [
+    ( "the title presses come first" >:: fun _ ->
+      assert_that (List.hd presses) (text "wait 50075") );
+    ( "thirteen A presses after the title" >:: fun _ ->
+      assert_that celio (size_is 13) );
+    ( "the Sapphire's line waits 5300 ms" >:: fun _ ->
+      assert_that (List.hd celio) (text "A 200/5300") );
+    ( "the timed A waits the in-game delay less Celio's lines" >:: fun _ ->
+      assert_that (List.nth celio 11) (text "A 200/14633") );
+    ( "the release A waits 800 ms" >:: fun _ ->
+      assert_that (List.nth celio 12) (text "A 200/800") );
+  ]
+
+let config_tests =
+  [
+    ( "no fly slot fails" >:: fun _ ->
+      assert_that
+        (Result.map_error Pokemon_engine.Failure.cause_to_string
+           (Roamer_search.config ~options:Run_options.none (obj "{}")))
+        (is_error_and_holds (contains_substring "fly_slot_unset")) );
+    ( "the fly slot comes from the run's option" >:: fun _ ->
+      assert_that
+        (Result.map
+           (fun (c : Roamer_search.config) -> c.fly_slot)
+           (Roamer_search.config
+              ~options:(options [ ("fly_slot", "3") ])
+              (obj "{}")))
+        (is_ok_and_holds (int 3)) );
+    ( "the plan's repel is used" >:: fun _ ->
+      assert_that
+        (Result.map
+           (fun (c : Roamer_search.config) -> c.repel)
+           (Roamer_search.config
+              ~options:(options [ ("fly_slot", "3") ])
+              (obj {|{"repel": "max-repel"}|})))
+        (is_ok_and_holds (equal_to "max-repel")) );
+  ]
+
+let () =
+  run_test_tt_main ("roaming_rng" >::: target_tests @ press_tests @ config_tests)

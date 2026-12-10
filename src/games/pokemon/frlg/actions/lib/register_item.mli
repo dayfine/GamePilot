@@ -1,14 +1,17 @@
-(** A key item registered on SELECT from the bag: in pokefirered
-    (src/item_menu.c, REGISTER) the choice toggles
-    [gSaveBlock1Ptr->registeredItem]. The fork has no such action.
-
-    Not idempotent: no reader reads the SELECT tag beside a registered item, so
-    an item already registered would be unregistered. A plan registers an item
-    only right after receiving it, under the same skip, so a retry from the save
-    before it stays safe. *)
+(** A key item registered on SELECT from the bag (pokefirered src/item_menu.c,
+    Task_ItemMenuAction_ToggleSelect: REGISTER and DESELECT toggle it). The fork
+    has no such action. Idempotent: whatever the save had on SELECT (a BICYCLE
+    there turns every Super Rod cast into a bike ride), the item is on SELECT
+    after it. *)
 
 val register_row : int
-(** REGISTER in a key item's menu: 1. *)
+(** REGISTER (or DESELECT) in a key item's menu: 1. *)
+
+val toggled : registered:string option -> string -> string option
+(** The registered item after REGISTER or DESELECT on this item. *)
+
+val after_toggles : registered:string option -> string list -> string option
+(** The registered item after {!toggled} on these items in order. *)
 
 val register_in_menu : string -> unit
 (** Once the item's menu shows ({!Bag_items.choose_in_item_menu}): DOWN to
@@ -16,7 +19,7 @@ val register_in_menu : string -> unit
     as [no_item_menu] or [no_bag]. *)
 
 val register : log:(string -> unit) -> string -> unit
-(** From the overworld: the item selected ({!Bag_items.open_to_item}),
-    {!register_in_menu}, the bag closed. Fails as [not_key_item] (outside the
-    Key Items pocket, before any press), as {!Bag_items.open_to_item}, as
-    {!register_in_menu}, or as [not_closed]. *)
+(** From the overworld to the overworld: another key item toggled, then this
+    one. Fails as [not_key_item] (before any press), [no_other_key_item], as
+    {!Bag_items.open_pocket_top}, {!Bag_items.select}, {!register_in_menu}, or
+    as [not_closed]. *)

@@ -1,7 +1,8 @@
 (* Sv_walk.Walk_wild_battle: a wild battle that interrupts a walk is fought
    (Fight, then the selected move), B on dialog, and fled after 3 turns not won;
    after a win, an evolution runs with A (never B) and a move's Yes/No is
-   declined, by the shared Level_up's decisions on SV's level-up steps.
+   declined, by the shared Level_up's decisions on SV's level-up steps; when
+   the lead faints, Run is chosen on the next-Pokémon prompt.
 
    Fakes: [fake_game_steps] plays a scripted list of screens, one per command
    batch submitted (the last one stays), recording each button pressed ("wait"
@@ -17,6 +18,7 @@ type frame = {
   dialog : bool;
   battle : int option;
   move : int option;
+  prompt : int option;  (** the faint prompt's lit row *)
   scene : Sv_readers.Evolution_scene.t;
   yes_no : bool;
   until_a : bool;  (** stays until A is pressed, as a line the game waits on *)
@@ -32,6 +34,7 @@ let blank =
     dialog = false;
     battle = None;
     move = None;
+    prompt = None;
     scene = Not_shown;
     yes_no = false;
     until_a = false;
@@ -101,6 +104,7 @@ let fake_game_steps frames =
           f.dialog && not f.teal);
       read_battle_slot = (fun () -> (current ()).battle);
       read_move_slot = (fun () -> (current ()).move);
+      read_next_pokemon_prompt = (fun () -> (current ()).prompt);
       level_up =
         Sv_actions.Battle_level_up_steps.make ~read_screen:level_screen ~submit
           ~now:(fun () -> !clock)
@@ -645,6 +649,59 @@ let test_flee_backs_out_of_unknown_screen _ =
     (no_waits (after three_turns pressed))
     (buttons [ "Up"; "B"; "A" ])
 
+(* 09.06 testing-2: a wild Golduck knocks the lead out and the game asks
+   "send in the next Pokémon / Run" with the first lit. B does not leave it;
+   once the screen has been unknown for 5 s, Down to Run, a look, A, then B
+   through "Got away safely!". *)
+let faint_prompt =
+  [
+    { blank with prompt = Some 0; until_down = true };
+    { blank with prompt = Some 1; until_a = true };
+  ]
+
+let test_fainted_lead_runs_from_prompt _ =
+  let res, pressed, lines =
+    check ((menu 0 :: moves :: faint_prompt) @ [ dialog; overworld ])
+  in
+  assert_that res battle_over;
+  assert_that (no_waits pressed) (buttons [ "A"; "A"; "Down"; "A"; "B" ]);
+  logged "the lead fainted; fleeing." lines;
+  logged "fled wild battle; back in the overworld." lines
+
+(* The prompt waits 5 s on a screen no reader knows before it is read, as B
+   would. *)
+let test_prompt_read_after_unknown_wait _ =
+  let _, pressed, _ =
+    check ((menu 0 :: moves :: faint_prompt) @ [ dialog; overworld ])
+  in
+  let rec until_down = function
+    | [] | "Down" :: _ -> []
+    | b :: rest -> b :: until_down rest
+  in
+  assert_that
+    (List.length (List.filter (fun b -> b = "wait") (until_down pressed)))
+    (ge (module Int_ord) 12)
+
+(* Run already lit: A alone. *)
+let test_prompt_on_run_gets_a _ =
+  let on_run = { blank with prompt = Some 1; until_a = true } in
+  let res, pressed, _ = check [ menu 0; moves; on_run; dialog; overworld ] in
+  assert_that res battle_over;
+  assert_that (no_waits pressed) (buttons [ "A"; "A"; "A"; "B" ])
+
+(* The lead faints while a flee goes on (a Run that failed, the wild's turn):
+   the flee chooses Run on the prompt too. *)
+let test_flee_runs_from_prompt _ =
+  let res, pressed, _ =
+    check
+      (attack_turn @ attack_turn @ attack_turn @ (menu 0 :: faint_prompt)
+     @ [ dialog; overworld ])
+  in
+  assert_that res battle_over;
+  assert_that
+    (no_waits (after three_turns pressed))
+    (buttons [ "Up"; "Down"; "A"; "B" ])
+
 let test_call_is_gone_through_with_b _ =
   let res, pressed, lines =
     check ~ride:true (List.init 80 (fun _ -> dialog) @ [ overworld ])
@@ -777,6 +834,13 @@ let () =
            >:: test_turns_count_moves_taken;
            "a flee backs out of a screen no reader knows"
            >:: test_flee_backs_out_of_unknown_screen;
+           "a fainted lead runs from the next-Pokémon prompt"
+           >:: test_fainted_lead_runs_from_prompt;
+           "the prompt is read after the unknown screen's wait"
+           >:: test_prompt_read_after_unknown_wait;
+           "Run already lit on the prompt gets A" >:: test_prompt_on_run_gets_a;
+           "a flee runs from the next-Pokémon prompt"
+           >:: test_flee_runs_from_prompt;
            "clear ends a battle that blocks the save"
            >:: test_clear_ends_a_battle_that_blocks_the_save;
            "clear with no battle fails" >:: test_clear_with_no_battle_fails;

@@ -39,7 +39,7 @@ let walker d seen : Grid_walker.Leg_walker.t =
         @ [ Wire.Wait { wait_ms = Walk_interrupts.flash_watch_ms } ]);
     interrupts =
       [
-        Walk_interrupts.wild_flash ~delay_ms:d.flash_delay_ms ~flee:d.flee ();
+        Walk_interrupts.wild_flash ~delay_ms:d.flash_delay_ms ~flee:d.flee;
         Walk_interrupts.wild_battle ~flee:d.flee;
         trainer_text d seen;
       ];
