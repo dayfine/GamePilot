@@ -69,6 +69,6 @@ type selection = {
 
 val select : t -> start:int -> milestone:string -> (selection, string) result
 (** The layout placed from HOME box [start], narrowed to [milestone] (["all"],
-    ["galar_400"] or an SV milestone); it may cover source boxes, to re-pack an
-    old placement in place. An error when it does not fit or the milestone is
-    unknown. *)
+    ["galar_400"]: the sections SwSh needs, or one of the layout's SV ones); it
+    may cover source boxes, to re-pack an old placement in place. An error when
+    the layout does not fit from [start], or the milestone is unknown. *)

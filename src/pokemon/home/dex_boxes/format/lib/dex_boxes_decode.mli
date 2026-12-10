@@ -8,8 +8,9 @@
     audit record. *)
 
 val layout : Yojson.Safe.t -> (Home_dex_plan.Dex_layout.t, string) result
-(** The layout; an error unless its three sections are in order with no species
-    twice and box counts that fit, and each odd box range is a game-only
+(** The layout; an error unless it has the three sections in order
+    ({!Home_dex_plan.Dex_layout.section_names}), no species twice, each
+    section's box count fits its species, and each odd box range is a game-only
     section's, with exactly its odd boxes and none of its species. *)
 
 val inventory :
