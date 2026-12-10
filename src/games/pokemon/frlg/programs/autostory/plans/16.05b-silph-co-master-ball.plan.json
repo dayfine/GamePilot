@@ -1,0 +1,81 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: Starts where 16.05 ends after Giovanni's battle and saves: (5, 15) facing east, Giovanni gone and the Rockets with him (silph_cleared). Ends facing the president, with the MASTER BALL if taken; the save after it is the retry point before the walk back (16.06). Ported from the fork's AutoStory plan (StoryData/frlg-16.05b.plan.json)."
+  },
+  "checkpoint": {
+    "id": "16.05b-silph-co-master-ball",
+    "title": "Silph Co. 11F: the president and the MASTER BALL",
+    "start": {
+      "map": "SilphCo_11F",
+      "tiles": [
+        [5, 15]
+      ],
+      "facing": "east"
+    },
+    "events": [
+      {
+        "id": "below_president_walk",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 5
+            },
+            {
+              "direction": "east",
+              "tiles": 4
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "SilphCo_11F",
+          "tiles": [
+            [9, 10]
+          ],
+          "facing": "east"
+        },
+        "why": "up the room from (5, 15) along column 5 to row 10, then east to (9, 10) below the president (9, 9)"
+      },
+      {
+        "id": "below_president",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "SilphCo_11F",
+            "tiles": [
+              [9, 10]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "turn north to face the president (9, 9)"
+      },
+      {
+        "id": "master_ball",
+        "kind": "talk",
+        "why": "the president gives the MASTER BALL (SilphCo_11F_EventScript_President, FLAG_GOT_MASTER_BALL_FROM_SILPH); skipped by the program's option and in a SPEEDRUN (pokeguy skips it, 1:32:51)"
+      },
+      {
+        "id": "master_ball_obtained",
+        "kind": "scene",
+        "declared_after": {
+          "map": "SilphCo_11F",
+          "tiles": [
+            [9, 10]
+          ],
+          "facing": "north"
+        },
+        "why": "the president's thanks, the MASTER BALL and his last line, to the overworld (SilphCo_11F_EventScript_President); the talk returns at his first message, and the save's Start presses went into it (console B, 2026-11-15)"
+      }
+    ]
+  }
+}

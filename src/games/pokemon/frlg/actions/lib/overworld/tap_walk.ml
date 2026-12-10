@@ -113,11 +113,31 @@ let settle_after_tap t (ended : Route_walk.at) =
       ignore (Effects.submit [ Wire.Wait { wait_ms = timings.pause_ms } ]);
       Route_target.observed_of t.world ended.place ended.facing
 
+let dismiss_dialog_ms = 500
+let dismiss_hold_ms = 120
+
+let dialog_showing () =
+  match Effects.read () with
+  | Some m -> Frlg_readers.Dialog.dialog_up m
+  | None -> false
+
+let dismiss_dialog t =
+  t.config.log "Tap: dismissing unexpected dialog (e.g. Repel wore off).";
+  let press_b =
+    Wire.press ~hold_ms:dismiss_hold_ms ~cooldown_ms:dismiss_dialog_ms
+      [ Wire.B ]
+  in
+  ignore (Effects.submit [ press_b; press_b ])
+
 let rec step_n t direction n at =
   if n <= 0 then Ok at
   else
     let* ended = tap_one_tile t at direction in
-    step_n t direction (n - 1) (settle_after_tap t ended)
+    let next = settle_after_tap t ended in
+    if dialog_showing () then (
+      dismiss_dialog t;
+      step_n t direction n at)
+    else step_n t direction (n - 1) next
 
 let rec walk_legs_from t at = function
   | [] -> Ok ()
@@ -127,4 +147,5 @@ let rec walk_legs_from t at = function
 
 let walk_legs t legs =
   let* at = Option.to_result ~none:no_position t.at in
-  walk_legs_from t at legs
+  Effects.with_probes Frlg_readers.Dialog.probes (fun () ->
+      walk_legs_from t at legs)

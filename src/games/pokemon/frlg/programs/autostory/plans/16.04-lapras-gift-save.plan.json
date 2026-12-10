@@ -1,0 +1,40 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: Gift RNG takes the Lapras from the employee without moving the player and leaves its summary open, or HOME. This saves the shiny where 16.03b ended. A run started here with Gift RNG's handoff on loads the save facing the employee and runs Gift RNG first. Ported from the fork's AutoStory plan (StoryData/frlg-16.04.plan.json)."
+  },
+  "checkpoint": {
+    "id": "16.04-lapras-gift-save",
+    "title": "after Gift RNG: save with the Lapras",
+    "start": {
+      "map": "SilphCo_7F",
+      "tiles": [
+        [1, 7]
+      ],
+      "facing": "west"
+    },
+    "events": [
+      {
+        "id": "leave_gift_summary",
+        "kind": "game_action",
+        "action": "leave_gift_summary",
+        "declared_after": {
+          "map": "SilphCo_7F",
+          "tiles": [
+            [1, 7]
+          ],
+          "facing": "west"
+        },
+        "why": "the Lapras's summary Gift RNG left open, or HOME"
+      }
+    ]
+  }
+}
