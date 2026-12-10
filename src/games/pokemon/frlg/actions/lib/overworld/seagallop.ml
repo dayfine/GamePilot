@@ -172,17 +172,21 @@ let pick c =
    button wait (pret's msgbox), a page all the same. *)
 let arrowless_page_ms = 2000
 
+(* Neither list nor arrow in time: a box still up is an arrowless page, else
+   the list is still coming. *)
+let after_still_box trip ready =
+  match Effects.read () with
+  | Some m when Dialog.dialog_up m -> None
+  | _ ->
+      shown_choice trip
+        (M.await_screen ~timeout_ms:list_timeout_ms ~code:"no_seagallop_list"
+           "the sailor's list" ready)
+
 let list_or_page trip =
   let ready m = shown_choice trip m <> None || Dialog.advance_arrow m in
   match Effects.await ~timeout_ms:arrowless_page_ms ready with
   | Holds m -> shown_choice trip m
-  | Timeout -> (
-      match Effects.read () with
-      | Some m when Dialog.dialog_up m -> None
-      | _ ->
-          shown_choice trip
-            (M.await_screen ~timeout_ms:list_timeout_ms
-               ~code:"no_seagallop_list" "the sailor's list" ready))
+  | Timeout -> after_still_box trip ready
 
 (* Pages before the list: Vermilion's "Ah, you have a TRI-PASS."
    (VermilionCity_Text_BoardSeagallopTriPass), and a ticket's first showing
