@@ -1,0 +1,58 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "02-deoxys",
+    "title": "In front of the final red triangle on Birth Island: hard reset timed for a shiny Deoxys (Lv 30), caught, summary star checked, saved",
+    "start": {
+      "map": "BirthIsland_Exterior",
+      "tiles": [
+        [15, 11]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "cure",
+        "fragment": "cure_party",
+        "args": {
+          "item": "full-heal"
+        }
+      },
+      {
+        "id": "save_cured",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Each RNG attempt resets the console and boots this save: the cure must be in it, along with VAR_DEOXYS_INTERACTION_NUM = 10 and the red triangle at (15, 10)."
+      },
+      {
+        "id": "static_rng",
+        "time_limit_s": 6000,
+        "kind": "game_action",
+        "action": "static_rng",
+        "args": {
+          "species": "deoxys",
+          "advances": [900, 4000],
+          "ball": "luxury-ball",
+          "balls": 99,
+          "catch_mode": "phase1",
+          "visual_shiny_check": true,
+          "cal_ball_row": 1,
+          "attempts": 25
+        },
+        "why": "Hard-reset and time the title screen and the Start-menu wait for the soonest shiny Method 1 Deoxys (Lv 30, pret BirthIsland_Exterior/scripts.inc: seteventmon SPECIES_DEOXYS, 30) matching the save's TID/SID (--options tid/sid, GAMEPILOT_FRLG_TID/SID or trainer_ids.json). Timing note: unlike Articuno/Zapdos, pressing A on the final red triangle opens no dialog box and instead plays FLDEFF_DESTROY_DEOXYS_ROCK followed by 7 walk_slower_down steps from (15, 3) to (15, 10), delay 40, and Deoxys's cry before seteventmon (the encounter lands ~994 advances later than a standard talk, an in-game offset of about -990; the ingame_offset arg is capped at +/-99, so the first attempts calibrate it). The intro check skips non-shiny encounters, caught with cal_ball_row (row 1) to calibrate and never saved. A shiny is caught with the Phase 1 policy (Parasect Spore, Scyther False Swipe, up to 99 Luxury Balls; catch rate 3). time_limit_s 6000 covers 25 missed attempts of ~133 s each (reset, intro check, calibration catch) and a shiny battle of up to ~20 min."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "preconditions": {
+      "free_party_slots": 1
+    },
+    "notes": "Starts where 01-triangle-puzzle saves, at (15, 11) facing north toward the final red triangle at (15, 10) with Spore Parasect leading, False Swipe Scyther second, and a free party slot. A static RNG resets the console, so it runs on the Switch. In FireRed (Attack Forme), Lv 30 Deoxys knows Taunt, Pursuit, Psychic, and Superpower (base 150 Speed: 95-114 at Lv 30), so Parasect needs Speed >= 115 to outspeed Taunt on turn 1. A lead slower than that is Taunted on turn 1, so the catch policy must switch out of a Taunt-blocked Spore and back. Effect Spore can paralyse or poison Deoxys on its contact moves; a poisoned Deoxys at 1 HP faints to poison."
+  }
+}

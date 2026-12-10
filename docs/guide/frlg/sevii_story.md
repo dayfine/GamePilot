@@ -109,8 +109,8 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
   port. That is the game's own rule, so a program that uses the PC can't run in between.
 - It stops in One Island's Pokemon Center with the Rainbow Pass, before the Sapphire. Fly does not
   cross between Kanto and the Sevii Islands (nor between the Sevii maps for 1 to 3, 4 and 5, and 6
-  and 7), and with the Rainbow Pass the harbors' sailors show the destination pages, which `ferry`
-  does not read yet: the way back to Vermilion is not automated.
+  and 7). With the Rainbow Pass `ferry` reads both destination pages from Vermilion and every
+  Sevii harbor, so a plan can sail anywhere, but no checkpoint here goes on past the Pass yet.
 - Keep room in the bag's Items pocket for the Moon Stone: with none, Lostelle's father keeps it and
   the run fails its end check.
 - Bring two Super Repels if you can: without them the run goes on, but a wild battle in Bond
@@ -171,10 +171,14 @@ lands at (8, 5) of the island's harbor, facing south. Until Bill's trip home the
 other islands of One, Two and Three, then EXIT (`EventScript_ChooseDestFromOneIsland`); the lists
 with Vermilion are other windows, not read yet.
 
-**The Rainbow Pass's lists.** With it a Sevii sailor shows
-destination pages instead; the first (VERMILION, then One to Four Island) is read
-(`Script_menu.seagallop_destinations`), as are Vermilion's lists with the MysticTicket and
-AuroraTicket.
+**The Rainbow Pass's lists.** With it every sailor at Vermilion and the Sevii harbors shows the
+destination pages instead (`DrawSeagallopDestinationMenu`), each leaving out the harbor sailed
+from: page 0 lists the first four of VERMILION and One to Seven Island, then OTHER
+(`Script_menu.seagallop_destinations`); OTHER opens page 1 with the next three
+(`Script_menu.seagallop_more_destinations`).
+
+At Vermilion a MysticTicket or AuroraTicket puts its list first, whose SEVII ISLANDS row opens the
+pages. All of them are read.
 
 **02's end.** It stops below the Game Corner's door facing east, not north: a press toward a door
 walks in whichever way the player faces (`TryDoorWarp`).

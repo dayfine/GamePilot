@@ -8,10 +8,12 @@ let green_g_min = 140.
 let green_g_over_r_min = 60.
 let probes ~picture = Switch.Box_color.probe ~picture ~id:probe_id left_tip_box
 
-(* The whole bar on the action menu's card, inside its outline: the lit part
-   from its left end is the HP left (38/132, 54/132 and 114/132 read 0.289,
-   0.411 and 0.854). *)
-let bar : Switch.Native_box.t = { x = 100; y = 952; w = 270; h = 22 }
+(* The bar on the action menu's card, inside its outline (1080p x 100 to 379,
+   y 946 to 981), its top three rows only: the white HP digits ("136/136")
+   cover its right half from y 950 or 951 to 976, and a box through them read
+   a full bar as 0.84. Above them the lit share is the HP left over the bar's
+   whole length (images/battle-hp: 9/38 to 136/136 within 0.003). *)
+let bar : Switch.Native_box.t = { x = 100; y = 947; w = 280; h = 3 }
 let green_id = "sv.battle_hp_bar_green"
 let warm_id = "sv.battle_hp_bar_warm"
 

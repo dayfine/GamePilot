@@ -3,8 +3,9 @@
     first (turn and ball limits, survival, setup and heavy chipping, a chip
     plan's safe move ({!Chip_choice}) or False Swipe, status); the first whose
     command the foe's HP and status ({!Foe_condition}) allow is taken, else a
-    ball: losing a target is the worst outcome. It never switches to a fainted
-    member nor picks a move out of PP or blocked on the field (Taunt). *)
+    ball, as for a foe poison or burn hurts each turn. It never switches to a
+    fainted member nor picks a move out of PP or blocked on the field (Taunt).
+*)
 
 val decide : Catch_state.policy -> Catch_state.t -> Catch_state.command
 (** Choose the next {!Catch_state.command} for the observed battle state. *)

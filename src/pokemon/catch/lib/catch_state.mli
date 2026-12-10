@@ -10,10 +10,13 @@ type foe_status =
   | Asleep  (** Wild foe is currently asleep. *)
   | Paralyzed  (** Wild foe is currently paralyzed. *)
   | Other_status
-      (** Wild foe has another major status (Burn, Poison, Freeze). *)
+      (** Wild foe has another major status (Burn, Poison, Freeze), which FRLG's
+          reader cannot tell apart; poison and burn hurt it each turn, so the
+          policy does not chip it ({!Pokemon_catch.Foe_condition}). *)
 
 val is_statused : foe_status -> bool
-(** [true] when the wild foe has any non-{!Healthy} major status condition. *)
+(** [true] when the wild foe has any non-{!Healthy} major status condition: a
+    status move would fail on it (one major status at a time). *)
 
 val default_status_tries : int
 (** Default [status_tries] (2): one miss is luck, two in a row usually mean the
