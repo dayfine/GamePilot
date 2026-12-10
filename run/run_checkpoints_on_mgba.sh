@@ -43,7 +43,7 @@
 #                       never enters the repo or a log
 #   GAMEPILOT_MGBA_APP  mGBA.app (/Applications/mGBA.app)
 #   GAMEPILOT_MGBA_SHOW  1 opens mGBA in front (default: hidden, in the background)
-#   GAMEPILOT_BIN       the gamepilot binary (src/_build/default/bin/gamepilot.exe; dune build first)
+#   GAMEPILOT_BIN       the gamepilot binary (default: src/_build/default/bin/gamepilot.exe, built first so a run never uses a stale one)
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 env_file=${GAMEPILOT_ENV_FILE:-$HOME/.config/gamepilot/env}
@@ -59,6 +59,10 @@ export GAMEPILOT_STATES="${GAMEPILOT_STATES:-$data/states}"
 export GAMEPILOT_RUNS="${GAMEPILOT_RUNS:-$data/runs}"
 app=${GAMEPILOT_MGBA_APP:-/Applications/mGBA.app}
 bin=${GAMEPILOT_BIN:-$root/src/_build/default/bin/gamepilot.exe}
+if [ -z "${GAMEPILOT_BIN:-}" ]; then
+    (cd "$root/src" && opam exec -- dune build bin/gamepilot.exe) ||
+        { echo "dune build of bin/gamepilot.exe failed" >&2; exit 2; }
+fi
 bridge_port=47810
 # The trailing space keeps the pattern from matching a longer savegamePath.
 instance="savegamePath=$dir "
