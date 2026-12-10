@@ -188,8 +188,8 @@ let read_first ~options ~fallback ~default_frame_model ~where args =
   let+ mode = catch_mode ~where ~options first_capture args in
   { advance_range; ids = (tid, sid); first_capture; model; mode }
 
-(* Fields read last first, as the old raising decoder did: args with two bad
-   fields report the same one. *)
+(* The fields are read last first: of two bad fields, the later one is
+   reported. *)
 let read ~options ~fallback ~default_frame_model ~where args =
   let* f = read_first ~options ~fallback ~default_frame_model ~where args in
   let frame_model = f.model and catch_mode = f.mode in
