@@ -44,7 +44,7 @@
 #   GAMEPILOT_LAB_APP         a pgrep -f pattern for the lab app that drives the console and holds
 #                             its capture card ('SerialPrograms.*--profile lab-B')
 #   GAMEPILOT_STATES, GAMEPILOT_RUNS   start frames and run records, as for mGBA
-#   GAMEPILOT_BIN             the gamepilot binary (src/_build/default/bin/gamepilot.exe)
+#   GAMEPILOT_BIN             the gamepilot binary (default: src/_build/default/bin/gamepilot.exe, built first so a run never uses a stale one)
 #   GAMEPILOT_DAEMON          the daemon (daemon/build/gamepilot_daemon)
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -55,6 +55,10 @@ if [ -f "$env_file" ]; then
     eval "$saved"
 fi
 bin=${GAMEPILOT_BIN:-$root/src/_build/default/bin/gamepilot.exe}
+if [ -z "${GAMEPILOT_BIN:-}" ]; then
+    (cd "$root/src" && opam exec -- dune build bin/gamepilot.exe) ||
+        { echo "dune build of bin/gamepilot.exe failed" >&2; exit 2; }
+fi
 daemon=${GAMEPILOT_DAEMON:-$root/daemon/build/gamepilot_daemon}
 console=${GAMEPILOT_LAB_CONSOLE:-B}
 lab_app=${GAMEPILOT_LAB_APP:-SerialPrograms.*--profile lab-B}
