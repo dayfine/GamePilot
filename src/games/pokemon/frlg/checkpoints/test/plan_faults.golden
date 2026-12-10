@@ -1400,6 +1400,20 @@ to_4f_clerk: warp no-op: 1 variants, 0 fail
 to_4f_clerk: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 to_4f_clerk.walk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity_DepartmentStore_4F (4, 11) south, reckoned on CeladonCity_DepartmentStore_4F (3, 11) south
 to_1f_save_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_4F (6, 2) east, not the target
+== navel_rock/plans/00-to-navel-rock.plan.json
+to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+== navel_rock/plans/01-ho-oh-front.plan.json
+to_ho_oh_summit: late warp fade: 1 variants, 0 fail
+to_ho_oh_summit: slow fade-in after every warp: 1 variants, 0 fail
+to_ho_oh_summit: warp no-op once: 9 variants, 0 fail
+to_ho_oh_summit: warp no-op: 9 variants, 0 fail
+to_ho_oh_summit: dropped turn tap: 6 variants, 2 fail; first: turn tap 13: FAILED: on NavelRock_Summit (10, 16) north, reckoned on NavelRock_Summit (9, 13) north
+== navel_rock/plans/03-lugia-front.plan.json
+to_lugia_base: late warp fade: 1 variants, 0 fail
+to_lugia_base: slow fade-in after every warp: 1 variants, 0 fail
+to_lugia_base: warp no-op once: 17 variants, 0 fail
+to_lugia_base: warp no-op: 17 variants, 0 fail
+to_lugia_base: dropped turn tap: 12 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == sevii_story/plans/01-to-one-island.plan.json
 to_bill: late warp fade: 1 variants, 0 fail
 to_bill: slow fade-in after every warp: 1 variants, 0 fail
@@ -1624,10 +1638,10 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 634 variants, 67 fail, on 31 route events
 == wild battle, flash missed: 634 variants, 450 fail, on 70 route events
-== late warp fade: 197 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 197 variants, 0 fail, on 0 route events
-== warp no-op once: 257 variants, 19 fail, on 11 route events
-== warp no-op: 257 variants, 0 fail, on 0 route events
-== dropped turn tap: 933 variants, 400 fail, on 246 route events
+== late warp fade: 199 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 199 variants, 0 fail, on 0 route events
+== warp no-op once: 283 variants, 19 fail, on 11 route events
+== warp no-op: 283 variants, 0 fail, on 0 route events
+== dropped turn tap: 954 variants, 404 fail, on 249 route events
 == wild battle, flash seen late: 392 variants, 73 fail, on 25 route events
 == wild battle seen after a hold to a wall: 130 variants, 25 fail, on 18 route events
