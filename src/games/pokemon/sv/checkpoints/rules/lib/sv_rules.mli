@@ -77,6 +77,14 @@ module Action : sig
   (** [[0; 2; 3; 1]]: the move slots a battle tries, in order, when its plan
       names none. *)
 
+  type party_slot = {
+    slot : int;  (** The party slot, 1 (the lead) to 6. *)
+    moves : Move_type.t list;
+        (** The types its moves page shows, top first, 1 to 4; the slots below
+            them must be empty. *)
+  }
+  (** What a [party_check] expects of one party member. *)
+
   (** An SV checkpoint action. *)
   type t =
     | Opening_movie
@@ -163,6 +171,11 @@ module Action : sig
         (** A plan's [lead_with]: put the party member whose moves page shows
             [moves]' types, top first, in slot 1 (the lead) through the main
             menu's "Move", then check the lead's moves page. *)
+    | Party_check of { slots : party_slot list }
+        (** A plan's [party_check]: read each of [slots]' moves pages from the
+            main menu and fail, naming every slot that differs with what it
+            expected and read, unless each shows exactly its [moves]. Changes
+            nothing in the game. *)
     | Mash_until_white_triangle of { button : button; limit_ms : int }
         (** A plan's [mash_until_white_triangle]: mash [button] (["A"] or ["B"])
             until the Levincia gym's hide-and-seek triangle shows at the top

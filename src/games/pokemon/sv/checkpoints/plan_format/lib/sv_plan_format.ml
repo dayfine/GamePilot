@@ -290,11 +290,9 @@ let action_of_plan ~game:_ = function
      that end at a Pokémon Center prove their end. *)
   | "fly_to_overlapping_flypoint" ->
       Some (no_args_action T.Action.Fly_to_overlapping_flypoint)
-  | "remember_moves" -> Some Remember_moves_decode.remember_moves
-  | "lead_with" -> Some Remember_moves_decode.lead_with
   | "mash_until_white_triangle" -> Some mash_until_white_triangle
   | "mash_until_prompt" -> Some mash_until_prompt
   | "mart" -> Some mart
-  | _ -> None
+  | kind -> Remember_moves_decode.action_of_plan kind
 
 let postconditions_of_plan ~where obj = known_fields_only ~where [] obj

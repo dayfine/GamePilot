@@ -87,6 +87,12 @@ module Action = struct
     | [] -> "trainer_battle"
     | notes -> Printf.sprintf "trainer_battle (%s)" (String.concat ", " notes)
 
+  type party_slot = { slot : int; moves : Move_type.t list }
+
+  let party_slot_to_string { slot; moves } =
+    Printf.sprintf "slot %d: %s" slot
+      (String.concat ", " (List.map Move_type.name moves))
+
   type t =
     | Opening_movie
     | Walk of Walk_args.t
@@ -130,6 +136,7 @@ module Action = struct
     | Fly_to_overlapping_flypoint
     | Remember_moves of { member : int; moves : Remember_move.t list }
     | Lead_with of { moves : Move_type.t list }
+    | Party_check of { slots : party_slot list }
     | Mash_until_white_triangle of { button : button; limit_ms : int }
     | Mash_until_prompt of { settle_ms : int; limit_ms : int }
     | Mart of Mart_order.t
@@ -190,6 +197,9 @@ module Action = struct
     | Lead_with { moves } ->
         Printf.sprintf "lead_with (moves %s)"
           (String.concat ", " (List.map Move_type.name moves))
+    | Party_check { slots } ->
+        Printf.sprintf "party_check (%s)"
+          (String.concat "; " (List.map party_slot_to_string slots))
     | Mash_until_white_triangle { button; limit_ms } ->
         Printf.sprintf "mash_until_white_triangle %s (limit %dms)"
           (button_name button) limit_ms

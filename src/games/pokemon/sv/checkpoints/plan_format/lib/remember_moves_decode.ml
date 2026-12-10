@@ -55,11 +55,41 @@ let type_named ~where name =
   | Some t -> Ok t
   | None -> F.error "%smoves: unknown move type %S." where name
 
-let lead_with ~where args =
-  let* () = known_fields_only ~where [ "moves" ] args in
+let move_types ~where args =
   let* field = F.field ~where "moves" args in
   let* names = F.strings (where ^ "moves") field in
   let* moves = F.map_list (type_named ~where) names in
   if moves = [] || List.length moves > limits.move_slots then
     F.error "%smoves must list 1 to %d move types." where limits.move_slots
-  else Ok (Sv_rules.Action.Lead_with { moves })
+  else Ok moves
+
+let party_slot ~where args : (Sv_rules.Action.party_slot, string) result =
+  let* () = known_fields_only ~where [ "slot"; "moves" ] args in
+  let* slot = F.int ~where "slot" args in
+  let* moves = move_types ~where args in
+  if slot >= 1 && slot <= limits.party_size then
+    Ok { Sv_rules.Action.slot; moves }
+  else
+    F.error "%sslot must be a party slot from 1 to %d." where limits.party_size
+
+let party_check ~where args =
+  let* () = known_fields_only ~where [ "slots" ] args in
+  let* slots = F.records ~where "slots" args party_slot in
+  let numbers =
+    List.map (fun (s : Sv_rules.Action.party_slot) -> s.slot) slots
+  in
+  if slots = [] then F.error "%sslots must list at least one slot." where
+  else if List.length (List.sort_uniq compare numbers) <> List.length numbers
+  then F.error "%sslots: a party slot is listed twice." where
+  else Ok (Sv_rules.Action.Party_check { slots })
+
+let lead_with ~where args =
+  let* () = known_fields_only ~where [ "moves" ] args in
+  let* moves = move_types ~where args in
+  Ok (Sv_rules.Action.Lead_with { moves })
+
+let action_of_plan = function
+  | "remember_moves" -> Some remember_moves
+  | "lead_with" -> Some lead_with
+  | "party_check" -> Some party_check
+  | _ -> None
