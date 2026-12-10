@@ -221,3 +221,15 @@
   gamepilot.effects
   gamepilot.frlg_readers
   image_probe_fixtures))
+
+(test
+ (name test_pc_box_occupancy)
+ (modules test_pc_box_occupancy)
+ (deps
+  (glob_files fixtures/occupancy.*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.frlg_readers
+  image_probe_fixtures))

@@ -514,6 +514,113 @@ to_exit_spinners: ok (no trainer on the sim), on ViridianCity_Gym (10, 3) east
 ride_exit_spinners: FAILED: bad legs: no step east from (10, 3)
 gym_exit: not walked: no start pose: ride_exit_spinners (legs) was not walked
 below_center_door: ok, on ViridianCity (26, 27) north
+== autostory/plans/19.01-lavender-restock.plan.json
+viridian_outside: ok, on ViridianCity (26, 27) south
+lavender_mart_clerk: ok, on LavenderTown_Mart (4, 3) west
+out_of_lavender_mart: ok, on LavenderTown (20, 16) south
+== autostory/plans/19.02-route22-approach.plan.json
+route22_east_of_trigger: ok, on Route22 (34, 5) west
+== autostory/plans/19.04-route22-gate.plan.json
+above_route22_ledge: ok, on Route22 (18, 7) south
+route22_west_fence: ok, on Route22 (4, 7) west
+align_gate_door: ok, on Route22 (8, 7) east
+below_gate_guard_trigger: ok, on Route22_NorthEntrance (7, 3) north
+== autostory/plans/19.05-route23-badges-surf.plan.json
+cascade_guard_approach: ok, on Route23 (13, 150) north
+thunder_guard_approach: ok, on Route23 (7, 141) north
+rainbow_guard_approach: ok, on Route23 (12, 124) north
+soul_shore: ok, on Route23 (13, 118) north
+soul_guard_approach: ok, on Route23 (13, 113) north
+marsh_guard_approach: ok, on Route23 (9, 95) north
+land_below_volcano: ok, on Route23 (17, 77) north
+volcano_guard_approach: ok, on Route23 (12, 62) north
+earth_guard_approach: ok, on Route23 (5, 36) north
+victory_road_mouth: ok, on Route23 (5, 29) north
+== autostory/plans/19.06-victory-road-strength.plan.json
+cave_mouth: not walked: no start pose: teach_strength (teach) declares no single-tile end
+== autostory/plans/19.07a-victory-road-1f.plan.json
+behind_boulder_1: ok, on VictoryRoad_1F (7, 17) east
+by_boulder_2_corner: ok, on VictoryRoad_1F (6, 18) west
+behind_boulder_2: ok, on VictoryRoad_1F (6, 19) south
+by_boulder_3_corner: ok, on VictoryRoad_1F (10, 20) south
+behind_boulder_3: ok, on VictoryRoad_1F (12, 20) east
+by_boulder_4_corner: ok, on VictoryRoad_1F (11, 18) west
+behind_boulder_4: ok, on VictoryRoad_1F (11, 17) north
+by_boulder_5_corner: ok, on VictoryRoad_1F (18, 18) south
+behind_boulder_5: ok, on VictoryRoad_1F (19, 18) east
+by_boulder_6_corner: ok, on VictoryRoad_1F (20, 14) north
+by_boulder_6_top: ok, on VictoryRoad_1F (18, 14) west
+behind_boulder_6: ok, on VictoryRoad_1F (18, 15) south
+by_boulder_7_corner: ok, on VictoryRoad_1F (19, 14) north
+behind_boulder_7: ok, on VictoryRoad_1F (20, 14) east
+by_boulder_8_corner: ok, on VictoryRoad_1F (19, 15) west
+before_1f_barrier: ok, on VictoryRoad_1F (10, 15) east
+through_1f_barrier: FAILED: bad legs: no step east from (11, 15)
+below_ladder: not walked: no start pose: through_1f_barrier (legs) was not walked
+ladder_2f: ok, on VictoryRoad_2F (1, 9) west
+== autostory/plans/19.07b-victory-road-2f-3f.plan.json
+behind_boulder_1: ok, on VictoryRoad_2F (7, 17) south
+by_boulder_2_corner: ok, on VictoryRoad_2F (5, 16) north
+behind_boulder_2: ok, on VictoryRoad_2F (4, 16) west
+by_boulder_3_corner: ok, on VictoryRoad_2F (5, 18) east
+behind_boulder_3: ok, on VictoryRoad_2F (5, 19) south
+before_2f_barrier: ok, on VictoryRoad_2F (11, 10) east
+through_2f_barrier: FAILED: bad legs: no step east from (12, 10)
+ladder_3f: not walked: no start pose: through_2f_barrier (legs) was not walked
+behind_boulder_4: not walked: no start pose: ladder_3f was not walked, and its end has no one pose
+by_boulder_5_corner: ok, on VictoryRoad_3F (33, 4) east
+behind_boulder_5: ok, on VictoryRoad_3F (33, 3) north
+by_boulder_6_corner: ok, on VictoryRoad_3F (12, 2) north
+behind_boulder_6: ok, on VictoryRoad_3F (11, 2) west
+by_boulder_7_corner: ok, on VictoryRoad_3F (12, 3) east
+behind_boulder_7: ok, on VictoryRoad_3F (12, 4) south
+by_boulder_8_corner: ok, on VictoryRoad_3F (7, 3) north
+behind_boulder_8: ok, on VictoryRoad_3F (6, 3) west
+by_boulder_9_corner: ok, on VictoryRoad_3F (5, 6) west
+behind_boulder_9: ok, on VictoryRoad_3F (5, 7) south
+== autostory/plans/19.07c-victory-road-3f-hole-exit.plan.json
+hole_way_1: ok, on VictoryRoad_3F (6, 6) north
+hole_way_2: ok, on VictoryRoad_3F (25, 8) west
+hole_way_3: ok, on VictoryRoad_3F (25, 6) north
+hole_way_4: ok, on VictoryRoad_3F (16, 6) west
+hole_way_5: ok, on VictoryRoad_3F (16, 13) south
+hole_way_6: FAILED: bad legs: no step west from (13, 13)
+hole_way_7: not walked: no start pose: hole_way_6 (legs) was not walked
+hole_way_8: not walked: no start pose: hole_way_7 was not walked, and its end has no one pose
+hole_way_9: not walked: no start pose: hole_way_8 was not walked, and its end has no one pose
+below_hole: not walked: no start pose: hole_way_9 was not walked, and its end has no one pose
+behind_hole_boulder: not walked: no start pose: below_hole was not walked, and its end has no one pose
+drop_to_2f: ok, on VictoryRoad_2F (34, 19) south
+exit_way_1: ok, on VictoryRoad_2F (31, 19) east
+exit_way_2: FAILED: bad legs: no step east from (32, 17)
+east_3f_north_wall: not walked: no start pose: exit_way_2 (legs) was not walked
+exit_route23: ok, on Route23 (18, 29) south
+== autostory/plans/19.08-indigo-plateau-heal.plan.json
+route23_before_statue: ok, on Route23 (21, 18) west
+route23_maze_entry: ok, on Route23 (14, 18) west
+indigo_door: ok, on IndigoPlateau_Exterior (11, 7) north
+indigo_nurse: ok, on IndigoPlateau_PokemonCenter_1F (13, 12) north
+== autostory/plans/20.01-indigo-prep-shop.plan.json
+indigo_outside: ok, on IndigoPlateau_Exterior (11, 7) south
+below_store_lift: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
+x_items_clerk: ok, on CeladonCity_DepartmentStore_5F (3, 7) west
+below_5f_lift: ok, on CeladonCity_DepartmentStore_5F (6, 2) north
+out_of_store: ok, on CeladonCity (11, 15) south
+enter_indigo_center: ok, on IndigoPlateau_PokemonCenter_1F (5, 4) west
+indigo_mart_clerk: ok, on IndigoPlateau_PokemonCenter_1F (2, 7) west
+== autostory/plans/20.02-league-lorelei.plan.json
+below_league_door: not walked: no start pose: top_up_before_lorelei (league_top_up) declares no single-tile end
+before_lorelei: ok, on PokemonLeague_LoreleisRoom (6, 6) north
+below_loreleis_door: ok, on PokemonLeague_LoreleisRoom (6, 3) north
+== autostory/plans/20.03-league-bruno.plan.json
+before_bruno: not walked: no start pose: top_up_before_bruno (league_top_up) declares no single-tile end
+below_brunos_door: ok, on PokemonLeague_BrunosRoom (6, 3) north
+== autostory/plans/20.04-league-agatha.plan.json
+before_agatha: not walked: no start pose: top_up_before_agatha (league_top_up) declares no single-tile end
+below_agathas_door: ok, on PokemonLeague_AgathasRoom (6, 3) north
+== autostory/plans/20.05-league-lance.plan.json
+before_lance: not walked: no start pose: top_up_before_lance (league_top_up) declares no single-tile end
+below_champions_door: ok, on PokemonLeague_LancesRoom (6, 6) north
 == birth_island/plans/00-to-birth-island.plan.json
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 to_birth_island_exterior: ok, on BirthIsland_Exterior (15, 24) north
@@ -1030,4 +1137,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 854 route events: 711 ok, 23 failed, 120 not walked
+== 947 route events: 786 ok, 27 failed, 134 not walked

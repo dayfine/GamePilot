@@ -1,0 +1,3 @@
+(library
+ (name battle_policy)
+ (public_name gamepilot.battle_policy))

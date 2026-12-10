@@ -1,6 +1,7 @@
 (** FRLG AutoStory travel actions: waiting for a looking-around trainer,
     registering/mounting the Bicycle, entering/exiting a Pokemon Center, and
-    climbing a waterfall ({!Waterfall}). *)
+    climbing a waterfall ({!Waterfall}), and Cut from the party menu
+    ({!Party_field_move}). *)
 
 val trainer_wait : Checkpoint_state.t -> Pokemon_engine.Game.game_action
 (** Step one tile in [direction] and wait for a looking-around trainer's dialog.

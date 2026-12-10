@@ -56,6 +56,15 @@ val read_near :
     that comes back within {!agree_px} is checked on the map, and is [None] if
     the map does not read. [overworld_failed] when the map does not close. *)
 
+val map_check :
+  game_steps ->
+  around:Stick_walk.Map_leg.point * float ->
+  fallback:string ->
+  (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result
+(** The map check's read of the player within [around] ([(hint, radius)]),
+    logged; [Ok None], logged with [fallback], when it fails with the overworld
+    back. [overworld_failed] when the map does not close. *)
+
 val map_check_between :
   game_steps ->
   Stick_walk.Map_leg.point ->
