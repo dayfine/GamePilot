@@ -1,3 +1,10 @@
+(* As the fork's lab teach step (PokemonFRLG_AutoStoryTeach on
+   frlg/check-levels, not in gamepilot/base): moves read first, all decided
+   before the bag opens, moves read again after. GamePilot's screens differ:
+   the party menu's prompts and the list to forget from are the Rare Candy's
+   (pokefirered party_menu.c [ItemUseCB_TMHM] asks as [MonTryLearningNewMove]
+   does), and the TM case is read by its rows' text (Tm_case). *)
+
 module Level_up = Pokemon_battle.Level_up
 module F = Pokemon_engine.Failure
 module J = Json_field

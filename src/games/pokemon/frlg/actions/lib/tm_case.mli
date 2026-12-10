@@ -1,14 +1,7 @@
-(** The TM case, from the bag's Key Items to the party menu and back: opened
-    with OPEN on TM CASE, its list read by its rows' text
-    ({!Frlg_text.Line_reading} on {!Frlg_text.Text_lines.tm_case_row}, and an
-    HM's line 13 pixels right of it, from pokefirered's font widths), a TM or HM
-    chosen with USE (pokefirered src/tm_case.c). There is no reader of the
-    case's cursor: the list is held UP to its top, the item's row found by
-    reading the rows down, and the cursor tapped there; from the list's fourth
-    row on, the row under the cursor is read back. The fork's teach step
-    (TeachScreenReader on the lab branch frlg/check-levels) reads the case's
-    cursor from its arrow instead. Steps fail as {!Menu_input} steps do: run
-    them through {!Menu_step.result}. *)
+(** The TM case, from the bag's Key Items to the party menu and back
+    (pokefirered src/tm_case.c): opened with OPEN on TM CASE, a TM or HM found
+    by its row's text and chosen with USE. Steps fail as {!Menu_input} steps do:
+    run them through {!Menu_step.result}. *)
 
 val probes : unit -> (Wire.probe_spec list, Pokemon_engine.Failure.cause) result
 (** The list's top row's text, which {!shown} reads; [no_text_data] (repeats)

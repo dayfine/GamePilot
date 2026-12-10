@@ -1,17 +1,9 @@
 (** The ["teach_move"] game action: a TM or HM from the TM case taught to a
-    party member, over a move the plan names when it knows four. The fork's
-    teach step (Programs/AutoStory/PokemonFRLG_AutoStoryTeach on the lab branch
-    frlg/check-levels, not in gamepilot/base) decides the same way: the member's
-    moves read first and everything decided before the bag opens (a move it
-    knows already is done; with four moves, one named to forget that it knows
-    and is not an HM move), then BAG, KEY ITEMS, TM CASE, OPEN, the TM, USE, the
-    member, the move to forget, and the moves read again: it succeeds only when
-    the new move shows and the forgotten one is gone. GamePilot's screens
-    differ: the party menu's prompts and the list to forget from are the Rare
-    Candy's ({!Rare_candy_steps}, pokefirered party_menu.c [ItemUseCB_TMHM] asks
-    as [MonTryLearningNewMove] does), and the TM case is read by its rows' text
-    ({!Tm_case}). The decisions run on {!game_steps}; {!Tm_teach_steps} are the
-    game's. *)
+    party member, over a move the plan names when it knows four. Everything is
+    decided from the member's moves before the bag opens, and the moves are read
+    again after. Ported from the fork's lab teach step
+    (PokemonFRLG_AutoStoryTeach, branch frlg/check-levels). The decisions run on
+    {!game_steps}; {!Tm_teach_steps} are the game's. *)
 
 type teach = {
   item : string;  (** ["tm03"] .. ["tm50"], ["hm01"] .. ["hm08"] *)
@@ -82,9 +74,7 @@ val run :
   move:string ->
   string option ->
   (outcome, Pokemon_engine.Failure.cause) result
-(** The item, which teaches [move] (a slug, {!item_move}), taught to the member
-    in [slot] over the move named, if any. Fails as [teach_refused] before any
-    press (four moves and none named to replace, one it does not know, or an HM
-    move; repeats: the plan has to change), [not_in_case], [teach_failed] (a
-    prompt the steps did not answer: the screen is left where it stood),
-    [not_learned] (the moves read after), or a game step's cause. *)
+(** The item, which teaches [move] (a slug), taught to the member in [slot] over
+    the move named. Fails as [teach_refused] before any press (repeats),
+    [not_in_case], [teach_failed] (a prompt not answered), [not_learned] (the
+    moves read after), or a game step's cause. *)

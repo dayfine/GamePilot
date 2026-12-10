@@ -1,3 +1,11 @@
+(* Rows are read by their text (Line_reading on Text_lines.tm_case_row, and
+   an HM's line 13 pixels right of it, from pokefirered's font widths). There
+   is no reader of the case's cursor: the list is held UP to its top, the
+   item's row found by reading the rows down, and the cursor tapped there;
+   from the list's fourth row on, the row under the cursor is read back. The
+   fork's lab teach step (TeachScreenReader, frlg/check-levels) reads the
+   cursor's arrow instead. *)
+
 open Frlg_readers
 module M = Menu_input
 module Text = Frlg_text
