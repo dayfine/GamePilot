@@ -32,23 +32,29 @@ let hold_step (spec : Grid_walker.Leg_spec.t) ~turn_first =
 
 let blind_walk_tile_ms = 267
 
-let step (t : Route_walk.t) (at : Route_walk.at) direction =
+let blind_step (t : Route_walk.t) (at : Route_walk.at) direction =
+  let next = { at.place with tile = Tile_pos.next at.place.tile direction } in
+  let turn_first = at.facing <> Some direction in
+  t.log
+    ("Step: " ^ Direction.name direction ^ " (blind 1 tile, nothing watched).");
+  hold_tiles direction ~turn_first ~tile_ms:blind_walk_tile_ms ~tiles:1;
+  Ok { Route_walk.place = next; facing = Some direction }
+
+let planned_step (t : Route_walk.t) (at : Route_walk.at) direction s =
   let name = Direction.name direction in
+  match
+    Route_legs.move_of t.world Walking ~facing:at.facing
+      (step_leg at direction s)
+  with
+  | Ok (Hold { spec; turn_first; _ }) ->
+      t.log ("Step: " ^ name ^ ", nothing watched.");
+      hold_step spec ~turn_first;
+      Ok { Route_walk.place = s.next; facing = Some s.facing }
+  | Ok (Turn _ | Tap_steps _) ->
+      step_failed "the step %s is a turn or bike tap" name
+  | Error e -> step_failed "%s" e
+
+let step (t : Route_walk.t) (at : Route_walk.at) direction =
   match Frlg_steps.press t.world at.place direction with
-  | None ->
-      let next =
-        { at.place with tile = Tile_pos.next at.place.tile direction }
-      in
-      let turn_first = at.facing <> Some direction in
-      t.log ("Step: " ^ name ^ " (blind 1 tile, nothing watched).");
-      hold_tiles direction ~turn_first ~tile_ms:blind_walk_tile_ms ~tiles:1;
-      Ok { Route_walk.place = next; facing = Some direction }
-  | Some s -> (
-      let leg = step_leg at direction s in
-      match Route_legs.move_of t.world Walking ~facing:at.facing leg with
-      | Ok (Hold { spec; turn_first; _ }) ->
-          t.log ("Step: " ^ name ^ ", nothing watched.");
-          hold_step spec ~turn_first;
-          Ok { Route_walk.place = s.next; facing = Some s.facing }
-      | Ok (Turn _) -> step_failed "the step %s is a turn" name
-      | Error e -> step_failed "%s" e)
+  | None -> blind_step t at direction
+  | Some s -> planned_step t at direction s

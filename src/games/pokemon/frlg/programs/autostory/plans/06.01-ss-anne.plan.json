@@ -32,9 +32,83 @@
     },
     "events": [
       {
+        "id": "mart_sign_anchor",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [33, 18]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "anchor east against the Vermilion Mart sign at (34, 18)"
+      },
+      {
+        "id": "vermilion_mart_clerk",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity_Mart",
+            "tiles": [
+              [4, 3]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "out of Vermilion Center to Vermilion Mart clerk"
+      },
+      {
+        "id": "sell_nuggets",
+        "kind": "game_action",
+        "action": "mart_sell",
+        "args": {
+          "item": "nugget",
+          "quantity": 2
+        },
+        "why": "sell 2 Nuggets for Super Potions and Awakenings"
+      },
+      {
+        "id": "buy_ss_anne_supplies",
+        "kind": "game_action",
+        "action": "mart",
+        "args": {
+          "map": "VermilionCity_Mart",
+          "items": [
+            {
+              "item": "super-potion",
+              "quantity": 15
+            },
+            {
+              "item": "awakening",
+              "quantity": 10
+            }
+          ]
+        },
+        "why": "Super Potions and Awakenings for S.S. Anne Rival Ivysaur"
+      },
+      {
+        "id": "harbor_west_edge",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [22, 30]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "anchor west against the harbor pier's water edge at (20, 30)"
+      },
+      {
         "id": "above_ticket_check",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "VermilionCity",
@@ -69,7 +143,7 @@
       {
         "id": "aboard",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "SSAnne_1F_Corridor",
@@ -84,9 +158,13 @@
       {
         "id": "past_the_cabins",
         "kind": "legs",
-        "action": "run",
+        "action": "walk",
         "args": {
           "legs": [
+            {
+              "direction": "east",
+              "tiles": 1
+            },
             {
               "direction": "south",
               "tiles": 8
@@ -97,7 +175,7 @@
             },
             {
               "direction": "west",
-              "tiles": 6
+              "tiles": 7
             },
             {
               "direction": "north",
@@ -110,7 +188,7 @@
       {
         "id": "below_rival_trigger",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "SSAnne_2F_Corridor",
@@ -177,7 +255,7 @@
       {
         "id": "off_2f",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "SSAnne_1F_Corridor",
@@ -191,7 +269,7 @@
       {
         "id": "round_the_sailor",
         "kind": "legs",
-        "action": "run",
+        "action": "walk",
         "args": {
           "legs": [
             {
@@ -213,7 +291,7 @@
       {
         "id": "below_ship_door",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "SSAnne_1F_Corridor",
@@ -246,9 +324,51 @@
         "why": "the ship sails; the player is walked off the pier to (23, 32)"
       },
       {
+        "id": "ss_anne_sails_finish",
+        "kind": "scene",
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [23, 32]
+          ],
+          "facing": "north"
+        },
+        "why": "wait out the rest of the ship-sailing cutscene"
+      },
+      {
+        "id": "pier_north_edge",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [23, 28]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "anchor north against the pier's north water edge at (23, 28)"
+      },
+      {
+        "id": "center_flower_anchor",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [13, 7]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "anchor west against the flower box at (12, 7) left of Vermilion Center"
+      },
+      {
         "id": "vermilion_nurse",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "VermilionCity_PokemonCenter_1F",

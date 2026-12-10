@@ -16,3 +16,11 @@ val run :
   Json_field.obj ->
   (unit, Pokemon_engine.Failure.cause) result
 (** Paces and fights wild battles until the target slot reaches [level]. *)
+
+val check :
+  Checkpoint_state.t ->
+  Pokemon_engine.Plan.event ->
+  Json_field.obj ->
+  (unit, Pokemon_engine.Failure.cause) result
+(** Reads and logs the target slot's current level without pacing for battles
+    (the fork's [grind_check]). *)

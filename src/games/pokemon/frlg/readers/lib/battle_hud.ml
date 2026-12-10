@@ -37,6 +37,8 @@ let player_bar : Hp_bar.layout =
 
 let status_probe_id = "battle.hud.foe_status"
 let status_box = Game_pixels.box { x = 16.; y = 31.; w = 20.; h = 8. }
+let player_status_probe_id = "battle.hud.player_status"
+let player_status_box = Game_pixels.box { x = 140.; y = 88.; w = 20.; h = 8. }
 
 (* The 20x8 status probe (x 16..36, y 31..39) holds the badge and the box's
    cream border. *)
@@ -62,7 +64,10 @@ let status_thresh : status_thresholds =
 
 let probes =
   Hp_bar.probes foe_bar @ Hp_bar.probes player_bar
-  @ [ Solid_color.probe ~id:status_probe_id status_box ]
+  @ [
+      Solid_color.probe ~id:status_probe_id status_box;
+      Solid_color.probe ~id:player_status_probe_id player_status_box;
+    ]
 
 let foe_hp_ratio m =
   if Battle_screen.foe_box m then Hp_bar.ratio m foe_bar else None
@@ -120,3 +125,8 @@ let par_margins m =
         if avg_sum > 0. then Some (par_margins_of s.mean ~avg_sum) else None)
 
 let foe_asleep m = Option.map (fun st -> st = Asleep) (foe_status m)
+
+let player_status m =
+  if not (Battle_screen.player_box m) then None
+  else
+    Option.map classify_status_stats (Solid_color.read m player_status_probe_id)

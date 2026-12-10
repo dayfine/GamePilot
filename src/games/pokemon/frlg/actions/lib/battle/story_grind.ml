@@ -125,6 +125,15 @@ let run_battles t req script (start : Pokemon_engine.Pose.observed) back_pose ()
   loop ~fought:0 ~since_heal:0 lv;
   Menu_input.raise_error (walk_to t back_pose)
 
+let check t (_ : Pokemon_engine.Plan.event) args =
+  let log = t.config.log in
+  match J.int ~where:"grind_check." "slot" args with
+  | Error e -> Error (Failure.cause ~repeats:true "bad_args" e)
+  | Ok slot ->
+      Menu_input.run (fun () ->
+          let lv = read_level ~log slot in
+          log (Printf.sprintf "Grind check: slot %d is Lv%d." slot lv))
+
 let run t (_ : Pokemon_engine.Plan.event) args =
   match decode args with
   | Error e -> Error (Failure.cause ~repeats:true "bad_args" e)

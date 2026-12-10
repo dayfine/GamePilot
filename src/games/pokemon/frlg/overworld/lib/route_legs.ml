@@ -1,7 +1,7 @@
 open Grid_maps
 open Grid_geometry
 
-type gait = Walking | Running
+type gait = Walking | Running | Bike
 
 type move =
   | Hold of {
@@ -9,6 +9,13 @@ type move =
       running : bool;
       warps : bool;
       wild : bool;
+      turn_first : bool;
+    }
+  | Tap_steps of {
+      direction : Direction.t;
+      tiles : int;
+      hold_ms : int;
+      release_ms : int;
       turn_first : bool;
     }
   | Turn of Direction.t
@@ -40,6 +47,13 @@ let turn_tap direction =
     Wire.press ~hold_ms:mechanics.turn_tap_ms ~cooldown_ms:turn_settle_ms
       [ dpad direction ];
   ]
+
+let tap_commands direction ~tiles ~hold_ms ~release_ms ~turn_first =
+  let tap =
+    [ Wire.press ~hold_ms ~cooldown_ms:release_ms [ dpad direction ] ]
+  in
+  let steps = List.init tiles (fun _ -> tap) in
+  if turn_first then turn_tap direction :: steps else steps
 
 (* A step onto another map stalls, where the world's edges stall. *)
 let stalls (w : Frlg_steps.world) (step : _ Grid_planning.Leg.step) =
@@ -86,43 +100,66 @@ let off_exit_mat (w : Frlg_steps.world) (place : Connected_maps.place) d =
   | Some { enter = Walk way; _ } -> way = d
   | _ -> false
 
-let hold w gait ~facing (leg : Connected_maps.place Grid_planning.Leg.t) presses
-    to_wall =
-  let map = Connected_maps.map w.Frlg_steps.maps leg.start.map in
-  let surfing = Frlg_steps.on_water w leg.start in
-  let running = gait = Running && map.allow_running && not surfing in
-  (* Surfing is a run's tile time with no B ([PlayerNotOnBikeMoving] surfs at
-     [PlayerWalkFast], "Same speed as running"). *)
-  let gait = if running || surfing then mechanics.run else mechanics.walk in
+let leg_gait_mechanics ~biking ~running ~surfing =
+  if biking then Option.value mechanics.bike ~default:mechanics.run
+  else if running || surfing then mechanics.run
+  else mechanics.walk
+
+let leg_is_wild w (map : Map_data.t)
+    (leg : Connected_maps.place Grid_planning.Leg.t) ~turn_first =
+  leg.wild
+  || map.allow_running && (not leg.warps) && turn_first
+     && Frlg_steps.on_wild w leg.start
+
+let bike_tap_move (leg : Connected_maps.place Grid_planning.Leg.t) presses
+    ~turn_first =
+  let bike_m = Option.value mechanics.bike ~default:mechanics.run in
+  Tap_steps
+    {
+      direction = leg.direction;
+      tiles = presses;
+      hold_ms = bike_m.tap.hold_ms;
+      release_ms = bike_m.tap.release_ms;
+      turn_first;
+    }
+
+let hold_move w map (leg : Connected_maps.place Grid_planning.Leg.t) presses
+    ~biking ~running ~surfing ~to_wall ~turn_first =
+  let gait = leg_gait_mechanics ~biking ~running ~surfing in
   let tiles, stalled_steps, slow_steps = walked_tiles w ~running leg presses in
-  let spec =
+  let base =
     Grid_walker.Leg_spec.make ~to_wall
       ~tile_ms:(Move_mechanics.along gait.tile leg.direction)
       leg.direction tiles
   in
-  let turn_first =
-    facing <> Some leg.direction && not (off_exit_mat w leg.start leg.direction)
+  let spec =
+    { base with stalled_steps; slow_steps; slow_step_ms = gait.slow_step_ms }
   in
   Hold
     {
-      spec =
-        {
-          spec with
-          stalled_steps;
-          slow_steps;
-          slow_step_ms = gait.slow_step_ms;
-        };
+      spec;
       running;
       warps = leg.warps;
-      (* Turning in place on outdoor grass or water can set off a wild battle,
-         even when the steps after it leave the grass; indoor/warp legs keep
-         [leg.wild] so existing indoor replays (Pokemon Tower) stay intact. *)
-      wild =
-        leg.wild
-        || map.allow_running && (not leg.warps) && turn_first
-           && Frlg_steps.on_wild w leg.start;
+      wild = leg_is_wild w map leg ~turn_first;
       turn_first;
     }
+
+let hold w gait ~facing (leg : Connected_maps.place Grid_planning.Leg.t) presses
+    to_wall =
+  let map = Connected_maps.map w.Frlg_steps.maps leg.start.map in
+  let surfing = Frlg_steps.on_water w leg.start in
+  let outdoor = map.allow_running && not surfing in
+  let biking = gait = Bike && outdoor in
+  let running = gait = Running && outdoor in
+  let turn_first =
+    (not biking)
+    && facing <> Some leg.direction
+    && not (off_exit_mat w leg.start leg.direction)
+  in
+  if biking && (not to_wall) && (not leg.warps) && presses > 0 then
+    bike_tap_move leg presses ~turn_first
+  else
+    hold_move w map leg presses ~biking ~running ~surfing ~to_wall ~turn_first
 
 let move_of w gait ~facing (leg : Connected_maps.place Grid_planning.Leg.t) =
   match leg.kind with
