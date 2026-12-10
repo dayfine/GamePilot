@@ -1,3 +1,12 @@
+(* A wild battle's flash shows about 13 frames after the step that set it off,
+   and its transition runs from there to the battle's screen; a message's box
+   shows about 400 ms after the step. All of them move the screen's
+   brightness. So the watch ends early only when the leg showed no dip (a frame
+   below [dip_share] of the brightest in the last [Battle_flash.window_ms], in
+   the hold or the watch) and the brightness then stood within [still_change]
+   for [still_ms]. Walking in Mt. Ember on the Switch dipped to 0.96 at most,
+   a message's box to 0.88. *)
+
 let dip_share = 0.93
 let still_change = 3.0
 let still_ms = 500
