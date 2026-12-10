@@ -125,9 +125,17 @@ let mart ~name ~picture order steps =
 let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
     ~name : Sv_rules.Action.t -> _ = function
   | Trainer_battle
-      { heal; terastallize; confirm_intro; end_on_dialog; double; moves } ->
+      {
+        heal;
+        terastallize;
+        confirm_intro;
+        end_on_dialog;
+        double;
+        moves;
+        partner_moves;
+      } ->
       Trainer_battle_event.run ~backend ~log ~heal ~terastallize ~confirm_intro
-        ~end_on_dialog ~double ~moves
+        ~end_on_dialog ~double ~moves ~partner_moves
   | Titan_battle { phases; ends; double_phases; moves; _ } ->
       titan_battle ~backend ~log ~phases ~ends ~double_phases ~moves
   | Olive_roll ->

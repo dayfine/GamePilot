@@ -142,6 +142,10 @@ let fly ~where args =
   | Ok route -> Ok (T.Action.Fly { from; to_; zoom; route })
   | Error e -> F.error "%scannot fly from %s to %s: %s" where from to_ e
 
+(* [trainer_battle]: optional [heal] or [heal_max_uses] ({!Heal_decode}),
+   [terastallize], [confirm_intro], [end_on_dialog] and [double] (default
+   false), [moves] and, for a double's partner, [partner_moves]
+   ({!Move_slots_decode}). *)
 let trainer_battle ~where args =
   let* () =
     known_fields_only ~where
@@ -153,6 +157,7 @@ let trainer_battle ~where args =
         "end_on_dialog";
         "double";
         "moves";
+        "partner_moves";
       ]
       args
   in
@@ -162,9 +167,18 @@ let trainer_battle ~where args =
   let* end_on_dialog = F.bool_or ~where ~default:false "end_on_dialog" args in
   let* double = F.bool_or ~where ~default:false "double" args in
   let* moves = Move_slots_decode.move_slots ~where args in
+  let* partner_moves = Move_slots_decode.partner_move_slots ~where args in
   Ok
     (T.Action.Trainer_battle
-       { heal; terastallize; confirm_intro; end_on_dialog; double; moves })
+       {
+         heal;
+         terastallize;
+         confirm_intro;
+         end_on_dialog;
+         double;
+         moves;
+         partner_moves;
+       })
 
 let titan_end ~where args =
   let* name = F.string_opt ~where "end" args in

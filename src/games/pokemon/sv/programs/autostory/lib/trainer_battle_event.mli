@@ -11,6 +11,7 @@ val run :
   end_on_dialog:bool ->
   double:bool ->
   moves:int list ->
+  partner_moves:int list option ->
   (unit, Engine_run.Failure.cause) result
 (** The battle fought; a template or icons not read, or the battle failed, is
     the [trainer_battle] failure. *)
