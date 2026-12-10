@@ -1,6 +1,7 @@
 (* Map_check.read: Y opens the map, a tutorial page is turned, a rotating view is clicked fixed, ZR, the
-   window read up to three times until a read reaches Map_position.min_score,
-   else a low read near the hint stands, then B back to the overworld; the map is closed whatever the read. A map
+   window read up to three times, stopping at the first read that reaches
+   Map_position.min_score or is a low read near the hint, or at a read that
+   repeats the one before, then B back to the overworld; the map is closed whatever the read. A map
    that never opens fails as map_failed, one that stays rotating as
    map_failed after closing, and reads all under the threshold as
    map_position_not_read. *)
@@ -122,6 +123,36 @@ let test_low_read_far_from_the_hint_fails _ =
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
     (is_error_and_holds (equal_to "map_position_not_read"))
 
+(* Counts the reads of the map window. *)
+let counted (steps : MC.game_steps) =
+  let n = ref 0 in
+  let read_position ~around =
+    incr n;
+    steps.read_position ~around
+  in
+  ({ steps with read_position }, n)
+
+let test_good_read_ends_the_reads _ =
+  let steps, _, _ = fake_game ~scores:[ 0.94; 0.94; 0.94 ] () in
+  let steps, n = counted steps in
+  assert_that (read steps) is_ok;
+  assert_that !n (equal_to 1)
+
+let test_low_read_near_the_hint_ends_the_reads _ =
+  let steps, _, _ = fake_game ~scores:[ 0.5; 0.9; 0.9 ] () in
+  let steps, n = counted steps in
+  assert_that (read steps)
+    (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }));
+  assert_that !n (equal_to 1)
+
+(* 09.09 runs 6 to 8: a weak read came back the same three times. *)
+let test_repeated_weak_read_stops_at_two _ =
+  let steps, _, _ = fake_game ~scores:[ 0.3; 0.3; 0.9 ] () in
+  let steps, n = counted steps in
+  assert_that (read steps)
+    (is_error_and_holds (equal_to "map_position_not_read"));
+  assert_that !n (equal_to 2)
+
 let test_stuck_rotating_fails_after_closing _ =
   let steps, _, stage =
     fake_game ~view:Rotating ~stuck:true ~scores:[ 0.94 ] ()
@@ -149,6 +180,11 @@ let () =
            >:: test_band_edge_read_near_the_hint_stands;
            "a low read far from the hint fails"
            >:: test_low_read_far_from_the_hint_fails;
+           "a good read ends the reads" >:: test_good_read_ends_the_reads;
+           "a low read near the hint ends the reads"
+           >:: test_low_read_near_the_hint_ends_the_reads;
+           "a repeated weak read stops at two"
+           >:: test_repeated_weak_read_stops_at_two;
            "stuck rotating fails after closing"
            >:: test_stuck_rotating_fails_after_closing;
            "map that never opens" >:: test_map_that_never_opens;
