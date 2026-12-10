@@ -67,4 +67,8 @@ val spore_ball_policy :
   ?max_turns:int ->
   unit ->
   Pokemon_catch.Catch_state.policy
-(** Use Spore and throw balls with no damage phase or wall switch. *)
+(** Use Spore and throw balls with no damage phase or wall switch.
+
+    Every policy here gets at least three turns per ball in [max_balls], so a
+    long catch (heals, re-chips, re-status between balls) ends on its ball
+    budget, not on [max_turns]. *)
