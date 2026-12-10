@@ -53,7 +53,7 @@ let item_name = function
   | `String item -> Ok item
   | _ -> Error (where ^ ".any_item: an item is named by a string")
 
-(* One of these bag items held: a Super Repel or a Max Repel. *)
+(* At least one of these bag items held, any one enough. *)
 let any_item : Yojson.Safe.t -> (Need.t, string) result = function
   | `List (_ :: _ as items) ->
       Result.map (fun l -> Need.Any_item l) (all_ok (List.map item_name items))

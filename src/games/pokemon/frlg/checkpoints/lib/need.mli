@@ -57,8 +57,8 @@ type t =
       (** At least this many of the party's 6 slots empty
           ({!Plan_preconditions}: [free_party_slots]): room for a catch. *)
   | Any_item of string list
-      (** At least one of these bag items ({!Plan_preconditions}: [any_item]): a
-          Super Repel or a Max Repel, whichever the run finds. *)
+      (** At least one of these bag items held, any one enough
+          ({!Plan_preconditions}: [any_item]). *)
 
 val describe : t -> string
 (** The need as the pre-flight's NEED column ({!Preflight}) and the user guides

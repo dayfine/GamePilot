@@ -85,7 +85,7 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 11-to-four-island | Fly to Vermilion and the Seagallop to Four Island on the Rainbow Pass |
 | 12-icefall-hm07 | The rival's scene on Four Island, Surf into Icefall Cave, down through its thin ice and over B1F's ice to HM07 |
 
-<!-- plans: 71deccfa12f5 -->
+<!-- plans: 6d1f62bb0f08 -->
 <!-- /generated -->
 
 ## When it stops
