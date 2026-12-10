@@ -81,14 +81,17 @@ type save_wait = {
   saving : bool;  (** the saving banner showed *)
 }
 
+(* The saved banner is one line under the message arrow. One line alone is not
+   it: the saving banner types its first line about 0.1 s before its second,
+   and the saved banner's arrow shows only once its line is typed. *)
 let save_screen w (m : Effects.measurements) =
   if M.main_menu m then Some Menu
-  else if Home_message.shows_now m && M.banner m <> M.One_line then
-    if m.t_ms >= w.next_a then Some Warning else None
   else
-    match M.banner m with
-    | M.One_line when w.saving -> Some Saved_banner
-    | M.Two_lines when not w.saving -> Some Saving_banner
+    match (M.banner m, Home_message.shows_now m) with
+    | M.One_line, true when w.saving -> Some Saved_banner
+    | M.One_line, _ -> None
+    | _, true -> if m.t_ms >= w.next_a then Some Warning else None
+    | M.Two_lines, false when not w.saving -> Some Saving_banner
     | _ -> None
 
 let save_timeout w =

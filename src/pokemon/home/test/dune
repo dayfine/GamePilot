@@ -43,10 +43,17 @@
  (modules test_cursor_route)
  (libraries ounit2 matchers gamepilot.wire gamepilot.pokemon_home))
 
+(rule
+ (deps fixtures/run_1210_7.save.probes.jsonl.gz)
+ (action
+  (with-stdout-to
+   run_1210_7.save.probes.jsonl
+   (run gzip -dc fixtures/run_1210_7.save.probes.jsonl.gz))))
+
 (test
  (name test_home_save)
  (modules test_home_save)
- (deps home.probes.jsonl)
+ (deps home.probes.jsonl run_1210_7.save.probes.jsonl)
  (libraries
   ounit2
   matchers
