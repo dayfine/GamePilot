@@ -144,7 +144,12 @@ Island's port turns it back on (`ThreeIsland_Port_OnTransition`).
 (`Script_menu.seagallop_islands`), moves the cursor to the island and settles the crossing, which
 lands at (8, 5) of the island's harbor, facing south. Until Bill's trip home the list is the two
 other islands of One, Two and Three, then EXIT (`EventScript_ChooseDestFromOneIsland`); the lists
-with Vermilion and the Rainbow Pass's pages are other windows, not read yet.
+with Vermilion are other windows, not read yet.
+
+**The Rainbow Pass's lists.** With it a Sevii sailor shows
+destination pages instead; the first (VERMILION, then One to Four Island) is read
+(`Script_menu.seagallop_destinations`), as are Vermilion's lists with the MysticTicket and
+AuroraTicket.
 
 **02's end.** It stops below the Game Corner's door facing east, not north: a press toward a door
 walks in whichever way the player faces (`TryDoorWarp`).

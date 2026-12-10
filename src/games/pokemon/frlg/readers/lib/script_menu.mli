@@ -7,9 +7,18 @@
 type t
 (** One multichoice window. *)
 
-val make : prefix:string -> left:int -> top:int -> width:int -> rows:int -> t
+val make :
+  ?pitch:float ->
+  prefix:string ->
+  left:int ->
+  top:int ->
+  width:int ->
+  rows:int ->
+  unit ->
+  t
 (** The window whose inside starts at tile ([left], [top]) and is [width] tiles
-    wide, with [rows] choices. Probe ids start with [prefix]. *)
+    wide, with [rows] choices [pitch] pixels apart (a multichoice's 14 when not
+    given). Probe ids start with [prefix]. *)
 
 val probes : t -> Wire.probe_spec list
 (** The window's right margin, its arrow's row boxes and {!Dialog.probes}. *)
@@ -29,3 +38,21 @@ val seagallop_vermilion : t
 (** The Vermilion Harbor sailor's list with the Tri-Pass: ONE, TWO and THREE
     ISLAND, then EXIT (MULTICHOICE_SEAGALLOP_123). The Rainbow Pass's list is
     another menu, not read. *)
+
+val seagallop_navel_birth : t
+(** The Vermilion sailor's list with the Rainbow Pass and both tickets: SEVII
+    ISLANDS, NAVEL ROCK, BIRTH ISLAND, EXIT (MULTICHOICE_SEVII_NAVEL_BIRTH). Its
+    window holds {!seagallop_birth}'s place, so read it first. *)
+
+val seagallop_navel : t
+(** The same with the MysticTicket only: SEVII ISLANDS, NAVEL ROCK, EXIT
+    (MULTICHOICE_SEVII_NAVEL). *)
+
+val seagallop_birth : t
+(** The same with the AuroraTicket only: SEVII ISLANDS, BIRTH ISLAND, EXIT
+    (MULTICHOICE_SEVII_BIRTH). *)
+
+val seagallop_destinations : t
+(** A Sevii sailor's list with the Rainbow Pass, page 0 of the destination pages
+    (DrawSeagallopDestinationMenu): VERMILION and ONE to FOUR ISLAND less the
+    harbor sailed from, OTHER, EXIT, 16 pixels apart. *)
