@@ -8,6 +8,7 @@ type t =
   | Gift_lapras
   | Static_talk
   | Static_poke_flute
+  | Static_walk_up
 
 let names =
   [
@@ -20,6 +21,7 @@ let names =
     (Gift_lapras, "gift_lapras");
     (Static_talk, "static_talk");
     (Static_poke_flute, "static_poke_flute");
+    (Static_walk_up, "static_walk_up");
   ]
 
 let all = List.map fst names
@@ -31,4 +33,6 @@ let of_name n =
 
 let starts_from = function
   | Gift_dojo | Gift_fossil | Gift_eevee | Gift_lapras -> Some Gift
-  | Wild | Super_rod | Gift | Static_talk | Static_poke_flute -> None
+  | Wild | Super_rod | Gift | Static_talk | Static_poke_flute | Static_walk_up
+    ->
+      None

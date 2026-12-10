@@ -14,6 +14,24 @@ type trigger =
           boulders add no advances. *)
   | Poke_flute
       (** Play the Poké Flute to a sleeping Snorlax, with no Start menu hold. *)
+  | Walk_up
+      (** Step up onto the tile that starts the encounter (Ho-Oh's coord event),
+          with no Start menu hold. *)
+
+val timing :
+  trigger ->
+  Frlg_rng.Rng_timings.frame_model ->
+  seed_delay_ms:int ->
+  advances:int ->
+  use_teachy_tv:bool ->
+  Frlg_rng.Rng_timings.calibrations ->
+  (Frlg_rng.Rng_timings.t, string) result
+(** The [trigger]'s waits: {!Frlg_rng.Rng_timings.static},
+    {!Frlg_rng.Rng_timings.snorlax} or {!Frlg_rng.Rng_timings.hooh}. *)
+
+val press_sequence : trigger -> Frlg_rng.Press_sequence.t
+(** The calibration's press sequence that learns the [trigger]'s in-game offset.
+*)
 
 val blind_presses :
   trigger:trigger -> Frlg_rng.Rng_timings.t -> Wire.command list

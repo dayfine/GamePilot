@@ -155,7 +155,8 @@ let test_poke_flute_trigger () =
   | Ok _ -> failwith "expected an unknown trigger to fail"
   | Error c ->
       check_eq ~show:Fun.id "unknown trigger"
-        "bad_args: static_rng: trigger is whistle, not talk or poke_flute"
+        "bad_args: static_rng: trigger is whistle, not talk, poke_flute or \
+         walk_up"
         (Pokemon_engine.Failure.cause_to_string c));
   let target = Result.get_ok (Static_rng.target plan) in
   check_eq ~show:string_of_bool "Snorlax target waits at least 16000 ms" true
@@ -174,6 +175,30 @@ let test_poke_flute_trigger () =
   check_eq ~show:Fun.id "Poke Flute Snorlax blind presses"
     "wait 50075, A 3000/0, wait 333, A 50/1450, B 50/2450, A 200/1300, A \
      200/9800, A 200/4800, A 200/200"
+    cmds
+
+(* Ho-Oh: no Start menu hold, the in-game wait less 4000 ms, a step up. *)
+let test_walk_up_trigger () =
+  let plan =
+    Result.get_ok
+      (Static_rng.decode ~fallback
+         (obj {|{"species": "ho-oh", "trigger": "walk_up"}|}))
+  in
+  check_eq ~show:string_of_bool "decoded walk_up" true (plan.trigger = Walk_up);
+  let cmds =
+    Static_encounter_presses.blind_presses ~trigger:Walk_up
+      {
+        seed_delay_ms = 50075;
+        csf_delay_ms = 3333;
+        recap_delay_ms = 1450;
+        teachy_delay_ms = 0;
+        ingame_delay_ms = 20500;
+      }
+    |> List.map command_text |> String.concat ", "
+  in
+  check_eq ~show:Fun.id "Ho-Oh blind presses"
+    "wait 50075, A 3000/0, wait 333, A 50/1450, B 50/2450, wait 16500, Up \
+     800/700"
     cmds
 
 let caught_summary : Pokemon_catch.Catch_runner.summary =
@@ -579,6 +604,7 @@ let () =
   test_decode ();
   test_target_and_presses ();
   test_poke_flute_trigger ();
+  test_walk_up_trigger ();
   test_visual_shiny_and_reset_loop ();
   test_park_shiny ();
   test_legacy_retry_loop ();
