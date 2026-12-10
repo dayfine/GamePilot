@@ -1,0 +1,158 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 060, PokemonSV_AutoStory_Segment_25.cpp (checkpoint_60), move_from_porto_marinada_to_medali markers 4 to 6",
+    "notes": "Starts on the north end of the first bridge at (1185, 300) on porto_marinada_medali, where 08.02 ends. Rides the road north and east along the river's north side to the second bridge, the one over the river from the north-east, and over its deck along its axis (bridge_two_north_west to bridge_two_south_east, radius 3 to 4), waypoints on the road's centreline as 08.02's. Where the road forks at the bridge's north-west end (on along the north bank, or over the bridge), it takes the bridge, toward Medali. Ends on the south-east end of the second bridge's deck, the walk's arrival check reading it there."
+  },
+  "checkpoint": {
+    "id": "08.03-ride-to-bridge-two",
+    "title": "Ride the road along the river over the second bridge",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "ride_to_bridge_two",
+        "kind": "walk",
+        "why": "north and east along the road to the second bridge and over its deck, as the fork's markers 5 and 6",
+        "args": {
+          "map": "porto_marinada_medali",
+          "by": "ride",
+          "route": [
+            {
+              "name": "road_01",
+              "to": [1191, 276],
+              "radius": 8
+            },
+            {
+              "name": "road_02",
+              "to": [1204, 255],
+              "radius": 8
+            },
+            {
+              "name": "road_03",
+              "to": [1219, 236],
+              "radius": 8
+            },
+            {
+              "name": "road_04",
+              "to": [1238, 220],
+              "radius": 8
+            },
+            {
+              "name": "road_05",
+              "to": [1261, 211],
+              "radius": 8
+            },
+            {
+              "name": "road_06",
+              "to": [1285, 206],
+              "radius": 8
+            },
+            {
+              "name": "road_07",
+              "to": [1309, 205],
+              "radius": 8
+            },
+            {
+              "name": "road_08",
+              "to": [1334, 205],
+              "radius": 8
+            },
+            {
+              "name": "road_09",
+              "to": [1358, 204],
+              "radius": 8
+            },
+            {
+              "name": "road_10",
+              "to": [1382, 203],
+              "radius": 8
+            },
+            {
+              "name": "road_11",
+              "to": [1406, 202],
+              "radius": 8
+            },
+            {
+              "name": "road_12",
+              "to": [1430, 200],
+              "radius": 8
+            },
+            {
+              "name": "road_13",
+              "to": [1454, 195],
+              "radius": 8
+            },
+            {
+              "name": "road_14",
+              "to": [1478, 193],
+              "radius": 8
+            },
+            {
+              "name": "road_15",
+              "to": [1502, 187],
+              "radius": 8
+            },
+            {
+              "name": "road_16",
+              "to": [1526, 181],
+              "radius": 8
+            },
+            {
+              "name": "road_17",
+              "to": [1549, 172],
+              "radius": 8
+            },
+            {
+              "name": "road_18",
+              "to": [1571, 163],
+              "radius": 8
+            },
+            {
+              "name": "road_19",
+              "to": [1595, 157],
+              "radius": 8
+            },
+            {
+              "name": "road_20",
+              "to": [1619, 154],
+              "radius": 8
+            },
+            {
+              "name": "road_21",
+              "to": [1643, 159],
+              "radius": 8
+            },
+            {
+              "name": "road_22",
+              "to": [1664, 172],
+              "radius": 8
+            },
+            {
+              "name": "bridge_two_north_west",
+              "to": [1685, 192],
+              "radius": 3
+            },
+            {
+              "name": "bridge_two_deck",
+              "to": [1704, 209],
+              "radius": 3
+            },
+            {
+              "name": "bridge_two_south_east",
+              "to": [1723, 228],
+              "radius": 4
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

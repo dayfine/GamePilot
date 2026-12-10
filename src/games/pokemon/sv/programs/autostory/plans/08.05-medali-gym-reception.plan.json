@@ -6,10 +6,10 @@
     "phase": "testing",
     "retries": 0,
     "source": "PA 061, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_61)",
-    "notes": "Starts at the Medali Pokecenter, where 08.03 ends. On foot, as the fork's timings are: turns to 344 degrees (0.278620 rad) and walks 3.2 s, then to the fork's marker 1 (zoomed in, 33 px west and 14 north of the Pokecenter's icon), turns to 156 degrees (3.566068 rad) and walks forward into the Gym, side-stepping when the push stops on its front (the fork steps up-right, left, up-right). Nemona talks inside; A through it, then forward pressing A to the receptionist and A through her talk, as the fork does. The fork's turns are its radians as headings (360 - rad x 180 / pi); a pbf_wait is a centred stick ([0, 0, ms]). Where it differs: the walk to marker 1 is one straight leg, 293 degrees for 11.6 s on foot (2.87 fly px/s), from a guessed landing 8 px south of the icon; and a retry reloads the save where the fork flies away and back to clear the minimap. Ends in the Gym's lobby after the receptionist."
+    "notes": "Starts at the Medali (West) Pokecenter, where 08.04 ends. On foot, as the fork's timings are: turns to 344 degrees (0.278620 rad) and walks 3.2 s, then to the fork's marker 1 (zoomed in, 33 px west and 14 north of the Pokecenter's icon), turns to 156 degrees (3.566068 rad) and walks forward into the Gym, side-stepping when the push stops on its front (the fork steps up-right, left, up-right). Nemona talks inside; A through it, then forward pressing A to the receptionist and A through her talk, as the fork does. The fork's turns are its radians as headings (360 - rad x 180 / pi); a pbf_wait is a centred stick ([0, 0, ms]). Where it differs: the walk to marker 1 is one straight leg, 293 degrees for 11.6 s on foot (2.87 fly px/s), from a guessed landing 8 px south of the icon; and a retry reloads the save where the fork flies away and back to clear the minimap. Ends in the Gym's lobby after the receptionist."
   },
   "checkpoint": {
-    "id": "08.04-medali-gym-reception",
+    "id": "08.05-medali-gym-reception",
     "title": "Walk into Medali Gym and talk to the receptionist",
     "events": [
       {

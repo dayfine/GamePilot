@@ -6,16 +6,16 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 060, PokemonSV_AutoStory_Segment_25.cpp (checkpoint_60), move_from_porto_marinada_to_medali markers 1 to 4",
-    "notes": "Starts at Porto Marinada Pokecenter's counter, where 08.01 ends. Flies to the flypoint the player stands at, so the ride starts from the fly's landing pose whether the save was reloaded or 08.01 just passed (as 07.04). Then rides the fork's first four markers: east of the Pokecenter (marker 1, a 600 ms cursor hold east-by-north from the player), north (2), east (3) and north over the first bridge (4). The fork walks to map markers (overworld_navigation toward a marker placed at a screen offset from the nearest Pokecenter icon, PokemonSV_WorldNavigation.cpp); GamePilot has no marker walk and no stitched map of this stretch yet, so each marker is a straight ride leg: the marker's offset turned into this table's px (x0.8 from 1080p zoomed out one step, x1/3 at default zoom; Porto Marinada Pokecenter's icon at the first four, the Medali Pokecenter's for the rest, placed at medali_east_pokecenter's estimate), its compass heading from the previous marker, and its length at the ride's 13.3 minimap px/s (0.41 fly px per minimap px, 183 ms per fly px). Rides where the fork walks between bridges (ride by default). Every hold is an estimate for the first console run to correct. Not ported: the fork's step back and realign when a marker walk stalls, and its jump on the bridge. Ends past the first bridge, on the ride."
+    "notes": "Starts at Porto Marinada Pokecenter's counter, where 08.01 ends. Flies to the flypoint the player stands at, so the ride starts from the fly's landing pose, at (530, 652) on porto_marinada_medali, whether the save was reloaded or 08.01 just passed. Then rides the road to the first bridge as waypoints on its centreline, read from the stitched map (a tan-road mask, points at most 25 px apart and every straight between two of them on the road): down to the road east of the Pokecenter, east along it, then north over the grass to where the trail to the bridge begins (off_road_01 to off_road_03, straight north from road_16: the map shows no road between the two, about 95 px), north-east up the trail and east along it to the bridge, which it rides straight along the deck's axis (bridge_one_approach to bridge_one_north, radius 3 to 4). Where it differs: the fork walks to four map markers (overworld_navigation toward a marker set from the Pokecenter's icon), cutting across the ridge between the road and the river; this follows the road. Ends on the north end of the first bridge's deck, the walk's arrival check reading it there."
   },
   "checkpoint": {
     "id": "08.02-ride-to-bridge-one",
-    "title": "Ride north-east from Porto Marinada over the first bridge",
+    "title": "Ride the road from Porto Marinada over the first bridge",
     "events": [
       {
         "id": "clear_wild_battle",
         "kind": "ensure_overworld",
-        "why": "a wild battle that began as the save loaded is fought before the walk"
+        "why": "a wild battle that began as the save loaded is fought before the ride"
       },
       {
         "id": "land_at_pokecenter",
@@ -25,14 +25,231 @@
       {
         "id": "ride_to_bridge_one",
         "kind": "walk",
-        "why": "markers 1 to 4: 82 degrees for marker 1 (169 px east, 24 north of the Pokecenter), 3 degrees to marker 2 (173, 90), 82 to marker 3 (282, 106) and 7 over the first bridge to marker 4 (291, 184), each its length at 183 ms per px",
+        "why": "the road east of Porto Marinada and the trail north-east to the first bridge, then over its deck, as the fork's markers 1 to 4",
         "args": {
+          "map": "porto_marinada_medali",
           "by": "ride",
-          "legs": [
-            [82, 31300],
-            [3, 12200],
-            [82, 20300],
-            [7, 14300]
+          "route": [
+            {
+              "name": "road_01",
+              "to": [518, 661],
+              "radius": 8
+            },
+            {
+              "name": "road_02",
+              "to": [510, 671],
+              "radius": 8
+            },
+            {
+              "name": "road_03",
+              "to": [509, 680],
+              "radius": 8
+            },
+            {
+              "name": "road_04",
+              "to": [507, 685],
+              "radius": 8
+            },
+            {
+              "name": "road_05",
+              "to": [510, 687],
+              "radius": 8
+            },
+            {
+              "name": "road_06",
+              "to": [534, 689],
+              "radius": 8
+            },
+            {
+              "name": "road_07",
+              "to": [558, 688],
+              "radius": 8
+            },
+            {
+              "name": "road_08",
+              "to": [582, 684],
+              "radius": 8
+            },
+            {
+              "name": "road_09",
+              "to": [606, 678],
+              "radius": 8
+            },
+            {
+              "name": "road_10",
+              "to": [630, 677],
+              "radius": 8
+            },
+            {
+              "name": "road_11",
+              "to": [654, 683],
+              "radius": 8
+            },
+            {
+              "name": "road_12",
+              "to": [678, 686],
+              "radius": 8
+            },
+            {
+              "name": "road_13",
+              "to": [702, 683],
+              "radius": 8
+            },
+            {
+              "name": "road_14",
+              "to": [726, 678],
+              "radius": 8
+            },
+            {
+              "name": "road_15",
+              "to": [749, 669],
+              "radius": 8
+            },
+            {
+              "name": "road_16",
+              "to": [761, 660],
+              "radius": 8
+            },
+            {
+              "name": "off_road_01",
+              "to": [761, 635],
+              "radius": 8
+            },
+            {
+              "name": "off_road_02",
+              "to": [761, 610],
+              "radius": 8
+            },
+            {
+              "name": "off_road_03",
+              "to": [761, 585],
+              "radius": 8
+            },
+            {
+              "name": "road_17",
+              "to": [758, 558],
+              "radius": 8
+            },
+            {
+              "name": "road_18",
+              "to": [766, 535],
+              "radius": 8
+            },
+            {
+              "name": "road_19",
+              "to": [777, 513],
+              "radius": 8
+            },
+            {
+              "name": "road_20",
+              "to": [794, 495],
+              "radius": 8
+            },
+            {
+              "name": "road_21",
+              "to": [814, 480],
+              "radius": 8
+            },
+            {
+              "name": "road_22",
+              "to": [833, 464],
+              "radius": 8
+            },
+            {
+              "name": "road_23",
+              "to": [851, 447],
+              "radius": 8
+            },
+            {
+              "name": "road_24",
+              "to": [870, 432],
+              "radius": 8
+            },
+            {
+              "name": "road_25",
+              "to": [889, 417],
+              "radius": 8
+            },
+            {
+              "name": "road_26",
+              "to": [910, 404],
+              "radius": 8
+            },
+            {
+              "name": "road_27",
+              "to": [931, 392],
+              "radius": 8
+            },
+            {
+              "name": "road_28",
+              "to": [954, 384],
+              "radius": 8
+            },
+            {
+              "name": "road_29",
+              "to": [978, 381],
+              "radius": 8
+            },
+            {
+              "name": "road_30",
+              "to": [1002, 375],
+              "radius": 8
+            },
+            {
+              "name": "road_31",
+              "to": [1026, 374],
+              "radius": 8
+            },
+            {
+              "name": "road_32",
+              "to": [1050, 373],
+              "radius": 8
+            },
+            {
+              "name": "road_33",
+              "to": [1075, 373],
+              "radius": 8
+            },
+            {
+              "name": "road_34",
+              "to": [1099, 372],
+              "radius": 8
+            },
+            {
+              "name": "road_35",
+              "to": [1123, 371],
+              "radius": 8
+            },
+            {
+              "name": "road_36",
+              "to": [1148, 371],
+              "radius": 8
+            },
+            {
+              "name": "road_37",
+              "to": [1170, 362],
+              "radius": 8
+            },
+            {
+              "name": "bridge_one_approach",
+              "to": [1179, 356],
+              "radius": 4
+            },
+            {
+              "name": "bridge_one_south",
+              "to": [1183, 346],
+              "radius": 3
+            },
+            {
+              "name": "bridge_one_deck",
+              "to": [1184, 323],
+              "radius": 3
+            },
+            {
+              "name": "bridge_one_north",
+              "to": [1185, 300],
+              "radius": 4
+            }
           ]
         }
       }

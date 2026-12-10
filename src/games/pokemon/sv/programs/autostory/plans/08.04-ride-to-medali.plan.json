@@ -1,0 +1,158 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 060, PokemonSV_AutoStory_Segment_25.cpp (checkpoint_60), move_from_porto_marinada_to_medali markers 6 to 10 and fly_to_overlapping_flypoint",
+    "notes": "Starts on the south-east end of the second bridge at (1723, 228) on porto_marinada_medali, where 08.03 ends. Rides the road south-east into Medali, waypoints on its centreline as 08.02's, to Medali (West) Pokecenter, ending within 3 px of (2073, 615), 4 px east of its icon at (2069, 615), as the flypoint registers only next to the building (as 07.03 at Porto Marinada). Then flies to it, as the fork's fly_to_overlapping_flypoint, which registers the flypoint and proves the place. The fork's last markers (8 to the Pokecenter at 157 degrees, then into the building) reach the same, west, Pokecenter: PA 062 calls it Medali West. Ends at Medali (West) Pokecenter."
+  },
+  "checkpoint": {
+    "id": "08.04-ride-to-medali",
+    "title": "Ride the road south-east to Medali (West) Pokecenter",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "ride_to_medali",
+        "kind": "walk",
+        "why": "south-east along the road into Medali to its west Pokecenter, as the fork's markers 7 to 10",
+        "args": {
+          "map": "porto_marinada_medali",
+          "by": "ride",
+          "route": [
+            {
+              "name": "road_01",
+              "to": [1746, 236],
+              "radius": 8
+            },
+            {
+              "name": "road_02",
+              "to": [1768, 246],
+              "radius": 8
+            },
+            {
+              "name": "road_03",
+              "to": [1790, 257],
+              "radius": 8
+            },
+            {
+              "name": "road_04",
+              "to": [1811, 269],
+              "radius": 8
+            },
+            {
+              "name": "road_05",
+              "to": [1832, 281],
+              "radius": 8
+            },
+            {
+              "name": "road_06",
+              "to": [1851, 297],
+              "radius": 8
+            },
+            {
+              "name": "road_07",
+              "to": [1871, 312],
+              "radius": 8
+            },
+            {
+              "name": "road_08",
+              "to": [1890, 328],
+              "radius": 8
+            },
+            {
+              "name": "road_09",
+              "to": [1910, 343],
+              "radius": 8
+            },
+            {
+              "name": "road_10",
+              "to": [1928, 360],
+              "radius": 8
+            },
+            {
+              "name": "road_11",
+              "to": [1941, 381],
+              "radius": 8
+            },
+            {
+              "name": "road_12",
+              "to": [1948, 405],
+              "radius": 8
+            },
+            {
+              "name": "road_13",
+              "to": [1958, 427],
+              "radius": 8
+            },
+            {
+              "name": "road_14",
+              "to": [1963, 451],
+              "radius": 8
+            },
+            {
+              "name": "road_15",
+              "to": [1966, 475],
+              "radius": 8
+            },
+            {
+              "name": "road_16",
+              "to": [1982, 494],
+              "radius": 8
+            },
+            {
+              "name": "road_17",
+              "to": [2002, 509],
+              "radius": 8
+            },
+            {
+              "name": "road_18",
+              "to": [2022, 523],
+              "radius": 8
+            },
+            {
+              "name": "road_19",
+              "to": [2043, 536],
+              "radius": 8
+            },
+            {
+              "name": "road_20",
+              "to": [2064, 549],
+              "radius": 8
+            },
+            {
+              "name": "road_21",
+              "to": [2083, 564],
+              "radius": 8
+            },
+            {
+              "name": "road_22",
+              "to": [2086, 588],
+              "radius": 8
+            },
+            {
+              "name": "road_23",
+              "to": [2076, 606],
+              "radius": 8
+            },
+            {
+              "name": "pokecenter",
+              "to": [2073, 615],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "fly_here",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "register Medali (West)'s flypoint and prove the place, as the fork's fly_to_overlapping_flypoint"
+      }
+    ]
+  }
+}

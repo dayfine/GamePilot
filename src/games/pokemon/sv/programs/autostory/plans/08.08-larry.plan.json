@@ -6,10 +6,10 @@
     "phase": "testing",
     "retries": 0,
     "source": "PA 062, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_62), from inside the Eatery",
-    "notes": "Starts inside the Treasure Eatery, where 08.06 ends. Steps right 0.4 s and walks forward pressing A to the waiter, then orders the secret menu as the fork does: Grilled Rice Balls (A on the first choice), Medium Serving (Down, A), Extra Crispy (Up, A: the list wraps to its last row) and Lemon (Down, A). Larry comes out after the order; A for 1 s, then his battle, Geeta's and Nemona's talks and Nemona's battle, and A through the talk after to the overworld, as the fork. Moves and heal rule are 07.07's: slot 0 is the lead's fire move, and a Ghost move would not touch Larry's Normal types. The fork's turns are its radians as headings (360 - rad x 180 / pi); a pbf_wait is a centred stick ([0, 0, ms]). Where it differs: the fork stops at the talk when Larry's last Pokemon Terastallizes and clears dialog for 60 s; the battle here plays on to the overworld. The heal rule is GamePilot's own. Ends in the Gym building after Nemona's battle, as the fork's checkpoint_63 starts."
+    "notes": "Starts inside the Treasure Eatery, where 08.07 ends. Steps right 0.4 s and walks forward pressing A to the waiter, then orders the secret menu as the fork does: Grilled Rice Balls (A on the first choice), Medium Serving (Down, A), Extra Crispy (Up, A: the list wraps to its last row) and Lemon (Down, A). Larry comes out after the order; A for 1 s, then his battle, Geeta's and Nemona's talks and Nemona's battle, and A through the talk after to the overworld, as the fork. Moves and heal rule are 07.07's: slot 0 is the lead's fire move, and a Ghost move would not touch Larry's Normal types. The fork's turns are its radians as headings (360 - rad x 180 / pi); a pbf_wait is a centred stick ([0, 0, ms]). Where it differs: the fork stops at the talk when Larry's last Pokemon Terastallizes and clears dialog for 60 s; the battle here plays on to the overworld. The heal rule is GamePilot's own. Ends in the Gym building after Nemona's battle, as the fork's checkpoint_63 starts."
   },
   "checkpoint": {
-    "id": "08.07-larry",
+    "id": "08.08-larry",
     "title": "Order the secret menu and beat Larry, the Medali Gym Leader",
     "events": [
       {
