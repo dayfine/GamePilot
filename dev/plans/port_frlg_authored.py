@@ -9,7 +9,10 @@ Usage: port_frlg_authored.py SRC_DIR OUT_DIR ID...
          src/games/pokemon/frlg/programs/autostory/plans 00.02 00.03
 
 Each event keeps its id, kind, args and declared end; its notes are appended
-to its why. Sections become a list in metadata.notes. A step's variant
+to its why. The fork's options event is GamePilot's game_settings, and a
+game_action names its variant as its action, and a route or legs event
+walks (action "walk") unless the fork's variant is "run". The execution's handoff (to SID
+Helper) and live_start are left out: GamePilot chains the next checkpoint. Sections become a list in metadata.notes. A step's variant
 (trainer_line, trainer_wait) is named in its why: GamePilot steps one tile.
 """
 import json
@@ -49,11 +52,16 @@ ARG_KEYS = {
     "shop": ["items"],
 }
 
+KINDS = {"options": "game_settings"}
+
 def event(e):
     kind = e["kind"]
-    out = {"id": e["id"], "kind": kind}
+    out = {"id": e["id"], "kind": KINDS.get(kind, kind)}
     if kind in ("route", "legs"):
-        out["action"] = "run"
+        # The fork walks a route or legs unless its variant is "run".
+        out["action"] = "run" if e.get("variant") == "run" else "walk"
+    if kind == "game_action":
+        out["action"] = e["variant"]
     args = {}
     for k in ARG_KEYS.get(kind, []):
         if k in e:
@@ -77,7 +85,7 @@ def event(e):
         assert v in (None, "run"), (e["id"], v)
     return out
 
-STAYS = {"heal", "talk", "answer", "save"}
+STAYS = {"heal", "talk", "answer", "save", "game_settings"}
 
 def end_pose(events):
     """The last single-tile pose the plan names: a declared end or a route's
@@ -120,7 +128,7 @@ for cid in IDS:
     plan = {
         "format": "gamepilot-checkpoint/1",
         "game": "frlg",
-        "execution": src["execution"],
+        "execution": {k: v for k, v in src["execution"].items() if k not in ("handoff", "live_start")},
         "metadata": metadata,
         "checkpoint": {
             "id": gid,

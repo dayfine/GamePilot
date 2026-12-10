@@ -20,6 +20,10 @@ val classify : Effects.measurements -> Save_dialog.screen
     Start menu (it can show a help box under it), a page with the arrow, a text
     box. *)
 
+val overworld_shows : unit -> bool
+(** The fork's [overworld_shows]: START, and when the Start menu opens (the
+    overworld), B closes it again. Needs {!Frlg_readers.Start_menu.probes}. *)
+
 val save : log:(string -> unit) -> unit -> unit
 (** SAVE found by its name, each A after it pressed on a screen just read.
     Raises {!Menu_input.Action_failed}: [no_start_menu], [save_not_on_menu],

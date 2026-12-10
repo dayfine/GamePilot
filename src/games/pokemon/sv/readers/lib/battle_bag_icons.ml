@@ -3,19 +3,20 @@
    the battle behind it don't; one gain (0.85 to 1.18) absorbs the capture
    card's brightness. Potion, Super Potion, Revive and Ether come from a 1080p
    capture of Violet's Bag; Full Heal from a 640-wide Scarlet frame scaled
-   up. *)
+   up; Antidote from a 1080p capture of Violet's Medicine pocket. *)
 
 module F = Json_field
 
-type item = Potion | Super_potion | Revive | Full_heal | Ether
+type item = Potion | Super_potion | Revive | Full_heal | Antidote | Ether
 
-let all = [ Potion; Super_potion; Revive; Full_heal; Ether ]
+let all = [ Potion; Super_potion; Revive; Full_heal; Antidote; Ether ]
 
 let item_name = function
   | Potion -> "potion"
   | Super_potion -> "super_potion"
   | Revive -> "revive"
   | Full_heal -> "full_heal"
+  | Antidote -> "antidote"
   | Ether -> "ether"
 
 type cell = { row : int; col : int; rgb : Wire.rgb }

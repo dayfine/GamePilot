@@ -10,6 +10,7 @@ val script : moves:int list -> unit Pokemon_battle.Battle_script.t
 
 val run :
   ?heal:Heal_policy.Heal_rule.t list ->
+  ?bag_icons:Sv_readers.Battle_bag_icons.t ->
   ?terastallize:bool ->
   ?confirm_intro:bool ->
   ?end_on_dialog:bool ->
@@ -20,6 +21,7 @@ val run :
   log:(string -> unit) ->
   unit ->
   (unit, string) result
-(** Plays the trainer battle to completion with {!script} over [moves], with the
-    options asked (each one's how is at its definition); with [wild_template], a
+(** Plays the trainer battle with {!script} over [moves]: heals by [heal] (a
+    kind's item found by [bag_icons]), Terastallizes, confirms the intro, ends
+    at the talk after it or plays a double as asked; with [wild_template], a
     wild battle (its ball button at a menu) is fought, then fails. *)

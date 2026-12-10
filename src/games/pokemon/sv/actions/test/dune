@@ -23,8 +23,10 @@
 (test
  (name test_trainer_battle)
  (modules test_trainer_battle)
+ (deps ../../assets/battle-bag/item-icons.json)
  (libraries
   ounit2
+  yojson
   matchers
   gamepilot.effects
   gamepilot.wire
@@ -105,3 +107,8 @@
   gamepilot.wire
   gamepilot.sv_rules
   gamepilot.sv_actions))
+
+(test
+ (name test_main_menu_cursor)
+ (modules test_main_menu_cursor)
+ (libraries ounit2 matchers gamepilot.wire gamepilot.sv_actions))

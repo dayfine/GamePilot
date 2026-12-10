@@ -30,7 +30,7 @@
       {
         "id": "front_door",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "PalletTown",

@@ -194,3 +194,4 @@ let handlers ctx =
   @ Ace_code.handlers ~log:ctx.log ~options:ctx.options
   @ Ace_item.handlers ~log:ctx.log ~options:ctx.options
   @ Fossil_revival_steps.handlers ~log:ctx.log ~options:ctx.options
+  @ Overworld_return.handlers ~log:ctx.log

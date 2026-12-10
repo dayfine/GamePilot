@@ -26,15 +26,21 @@ val light_ink : Wire.color_range
 (** White text: every channel 200..255. The battle's messages are white on its
     teal box (41, 82, 107), with a dark shadow; measured on mGBA frames. *)
 
+val option_value_ink : Wire.color_range
+(** The OPTION menu's values, peach with a red shadow: red 100..255, green
+    100..210, blue 80..140. It leaves out the shadow and the rows' grey and
+    white, and holds the greys 100..140 its templates are drawn in. *)
+
 val template :
   ?ink:Wire.color_range ->
   Glyph_table.t ->
   Text_lines.t ->
   string ->
   (string, string) result
-(** The candidate's mask drawn where the line shows it, as PNG bytes for
-    [probe.upload_template]: {!Text_lines.template_height} rows, the line's full
-    width, the text in [ink] (default {!ink}). *)
+(** The candidate's mask where the line shows it, as PNG bytes for
+    [probe.upload_template]: {!Text_lines.template_height} rows, the line's
+    width, the text in [ink] (default {!ink}) on black, or black on white for a
+    dark ink. [Error] when the ink holds no grey to draw it in. *)
 
 val probe_id : Text_lines.t -> string -> string
 (** ["<line id>/<candidate>"]. *)
