@@ -55,3 +55,7 @@ val par_max_red_green_gap : float
 val foe_asleep : Effects.measurements -> bool option
 (** [Some true] when {!foe_status} is [Some Asleep], [Some false] for any other
     status reading, or [None] when {!foe_status} is [None]. *)
+
+val player_status : Effects.measurements -> foe_status option
+(** Classified major status on the active player's HP box, or [None] when
+    {!Battle_screen.player_box} is absent or the probe is missing. *)

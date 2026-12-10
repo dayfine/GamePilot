@@ -87,7 +87,7 @@ let held ~tile_ms ~b =
        (function
          | Frlg_overworld.Route_legs.Hold { spec; running; _ } ->
              Some (spec.tile_ms, running)
-         | Turn _ -> None)
+         | Turn _ | Tap_steps _ -> None)
        (pair
           (equal_to ~printer:string_of_int tile_ms)
           (equal_to ~printer:string_of_bool b)))

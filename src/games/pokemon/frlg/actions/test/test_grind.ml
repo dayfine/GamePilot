@@ -579,6 +579,7 @@ let first_hold from target () =
       | Ok (Hold { turn_first; _ }) ->
           Grid_geometry.Direction.name leg.direction
           ^ if turn_first then ", turn tap first" else ", no turn tap"
+      | Ok (Tap_steps { tiles; _ }) -> Printf.sprintf "bike taps %d" tiles
       | Ok (Turn d) -> "turn " ^ Grid_geometry.Direction.name d
       | Error e -> "error: " ^ e)
 

@@ -66,15 +66,13 @@ let shifted =
 (* Shifted frames that read otherwise today, at 90% brightness, and what
    they read: the readers' limits, not the white box's. Battle_screen's HP
    boxes stop reading on two battle texts and a move learn's YES/NO, which then
-   show as an evolution (the text box alone); Pokemon Tower's floor whitened
-   by the purified zone, darkened, has the white box's edges and a frame line
-   under white. Fixing them is a reader change of its own (R37). *)
+   show as an evolution (the text box alone). Fixing them is a reader change of
+   its own (R37). *)
 let known_misses =
   [
     ("bright90/battle/20261122-004503-01.05__battle-text.png", Evolution);
     ("bright90/battle/20261122-025518-05.04__battle-text.png", Evolution);
     ("bright90/battle/stop-learning__yes-no.png", Evolution);
-    ("bright90/no-battle/purified-112__no-battle.png", White_box);
   ]
 
 let case name want read =

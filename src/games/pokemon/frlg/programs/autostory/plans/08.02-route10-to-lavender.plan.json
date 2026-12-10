@@ -106,7 +106,7 @@
       {
         "id": "below_center_door",
         "kind": "legs",
-        "action": "run",
+        "action": "walk",
         "args": {
           "legs": [
             {
@@ -132,7 +132,7 @@
       {
         "id": "lavender_nurse",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "LavenderTown_PokemonCenter_1F",

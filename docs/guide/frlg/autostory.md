@@ -18,8 +18,12 @@ game's default name, and GREEN for the rival. 01.02-bedroom-save only closes wha
 the options again (the fork's return from SID Helper).
 
 <!-- generated:needs -->
-- 2 free party slots (joining: rattata in 05.01-cerulean-catch-rattata, oddish in 05.09-route24-catch-oddish)
+- 3 free party slots (joining: rattata in 05.01-cerulean-catch-rattata, oddish in 05.09-route24-catch-oddish, pidgey in 08.03-lavender-to-celadon)
+- a member knows cut (cut_tree)
+- the cascade badge (cut_tree)
 - money at least ¥5900 (all the purchases)
+- nugget at least x1 (mart_sell)
+- poke-ball at least x5 (capture)
 <!-- /generated -->
 
 ## Running it
@@ -27,7 +31,7 @@ the options again (the fork's return from SID Helper).
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 08.02-route10-to-lavender --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 08.03-lavender-to-celadon --mode verification
 ```
 <!-- /generated -->
 
@@ -67,9 +71,16 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 08.0
 | 05.09-route24-catch-oddish | Route 24's grass: an Oddish for Cut, then the Center |
 | 05.10-cerulean-to-vermilion | The Cerulean Rocket, Route 5, the Underground Path and Route 6 to Vermilion's Pokemon Center: Jeff |
 | 06.01-ss-anne | The S.S. Anne: the rival, HM01 Cut from the Captain, back to Vermilion's Pokemon Center |
+| 06.02-vermilion-gym-puzzle | Vermilion Gym: Cut and Dig, the tree, Dwayne, Baily and Tucker, the trash cans |
+| 06.03-route6-grind-to-surge | Route 6's grass until the lead is Lv31, then through the open beams to Lt. Surge |
+| 06.04-vermilion-gym-surge | Vermilion Gym: Lt. Surge, the THUNDERBADGE, then the Center |
+| 07.01-bike-voucher-and-bicycle | The BIKE VOUCHER from the Fan Club, back north to Cerulean, the BICYCLE, Repels and Escape Ropes |
+| 07.02-route9-to-route10 | East over Route 9 to Route 10's Pokemon Center: the two trees, Alicia, Jeremy and Conner |
+| 08.01-rock-tunnel | Through Rock Tunnel: Ashton, Winston, Martha, Allen, Lenny, Sofia, Dudley, Cooper and Dana |
 | 08.02-route10-to-lavender | Route 10 south to Lavender Town's Pokemon Center |
+| 08.03-lavender-to-celadon | Lavender Mart, then west over Route 8 on the Bicycle, the Underground Path, a Pidgey on Route 7, Celadon's Pokemon Center |
 
-<!-- plans: a76921415b1c -->
+<!-- plans: 5217204d2401 -->
 <!-- /generated -->
 
 ## When it stops
@@ -107,8 +118,15 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 08.0
 | 05.08-route25-to-cerulean | at the start, Route25 |
 | 05.09-route24-catch-oddish | money at least ¥1400 (mart); at the start, CeruleanCity_PokemonCenter_1F |
 | 05.10-cerulean-to-vermilion | at the start, CeruleanCity_PokemonCenter_1F |
-| 06.01-ss-anne | at the start, VermilionCity_PokemonCenter_1F |
+| 06.01-ss-anne | money at least ¥13000 (mart); nugget at least x1 (mart_sell); at the start, VermilionCity_PokemonCenter_1F |
+| 06.02-vermilion-gym-puzzle | a member knows cut (cut_tree); the cascade badge (cut_tree); at the start, VermilionCity_PokemonCenter_1F |
+| 06.03-route6-grind-to-surge | a member knows cut (cut_tree); the cascade badge (cut_tree); at the start, VermilionCity_PokemonCenter_1F |
+| 06.04-vermilion-gym-surge | a member knows cut (cut_tree); the cascade badge (cut_tree); at the start, VermilionCity_Gym |
+| 07.01-bike-voucher-and-bicycle | a member knows cut (cut_tree); the cascade badge (cut_tree); money at least ¥2850 (mart); at the start, VermilionCity_PokemonCenter_1F |
+| 07.02-route9-to-route10 | a member knows cut (cut_tree); the cascade badge (cut_tree); at the start, CeruleanCity_PokemonCenter_1F |
+| 08.01-rock-tunnel | a member knows cut (cut_tree); the cascade badge (cut_tree); repel at least x4 (use_item); at the start, Route10_PokemonCenter_1F |
 | 08.02-route10-to-lavender | at the start, Route10 |
+| 08.03-lavender-to-celadon | money at least ¥6000 (mart); poke-ball at least x5 (capture); at the start, LavenderTown_PokemonCenter_1F |
 <!-- /generated -->
 
 ## Known limits

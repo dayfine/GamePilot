@@ -135,13 +135,13 @@ let adopting t (name, (handler : Pokemon_engine.Game.game_action)) =
   in
   (name, adopted)
 
-(* A route or legs event whose action is "walk" walks, as the fork's walk
-   without its "run" variant does (move_speed in
-   Programs/AutoStory/PokemonFRLG_AutoStoryItemUse.cpp): before the Running
-   Shoes, B held with the D-pad walks, and a run's hold times end the walk
-   short. Any other action takes the run's gait. *)
+(* "walk" or "bike" overrides the run's gait (as move_speed in
+   PokemonFRLG_AutoStoryItemUse.cpp); any other action uses the run's gait. *)
 let event_gait (event : Pokemon_engine.Plan.event) =
-  if event.way = Some "walk" then Some Route_legs.Walking else None
+  match event.way with
+  | Some "walk" -> Some Route_legs.Walking
+  | Some "bike" -> Some Route_legs.Bike
+  | _ -> None
 
 let walk_route t event (route : Pokemon_engine.Pokemon_action.route) =
   walk_to ?gait:(event_gait event) ~watch_trainers:route.fight_trainers
@@ -185,6 +185,7 @@ let party_moves_kept =
     "register_item";
     "talk_check";
   ]
+  @ Story_travel.party_moves_kept
 
 let forgetting_moves t (name, (handler : Pokemon_engine.Game.game_action)) =
   if List.mem name party_moves_kept then (name, handler)
@@ -212,10 +213,12 @@ let travel_actions t =
     ("push_boulder", Strength_push.run t);
     ("surf_off", Surf_off.run t);
   ]
+  @ Story_travel.actions t
 
 let battle_rng_and_save_actions t =
   [
     ("grind", grind t);
+    ("grind_check", Story_grind.check t);
     ("capture", capture t);
     ("nugget_farm", Nugget_farm.run t);
     ("wild_rng", wild_rng t);

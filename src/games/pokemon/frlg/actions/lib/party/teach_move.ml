@@ -134,8 +134,7 @@ let tm_moves =
 let slug_of_display s =
   String.lowercase_ascii s |> String.map (fun c -> if c = ' ' then '-' else c)
 
-let read_tm_row row =
-  let line = Frlg_text.Text_lines.tm_case_row row in
+let read_tm_line line =
   let names = Lazy.force tm_moves in
   match
     Frlg_text.Line_reading.read ~ink:Frlg_text.Line_reading.ink
@@ -143,6 +142,24 @@ let read_tm_row row =
   with
   | Ok (Frlg_text.Line_reading.Read { text; _ }) -> Some (slug_of_display text)
   | Ok (Frlg_text.Line_reading.No_match _) | Error _ -> None
+
+let hm_case_left = 124
+let hm_case_indent = 4
+let hm_case_width = 80
+
+let hm_case_row row =
+  {
+    (Frlg_text.Text_lines.tm_case_row row) with
+    id = Printf.sprintf "hm_case.%d" row;
+    left = hm_case_left;
+    indent = hm_case_indent;
+    width = hm_case_width;
+  }
+
+let read_tm_row row =
+  match read_tm_line (Frlg_text.Text_lines.tm_case_row row) with
+  | Some _ as hit -> hit
+  | None -> read_tm_line (hm_case_row row)
 
 let tm_case_rows = 5
 
@@ -161,21 +178,41 @@ let scroll_tm_down () =
            [ Wire.Down ];
        ])
 
+let scroll_tm_up () =
+  ignore
+    (Effects.submit
+       [
+         Wire.press ~hold_ms:tm_scroll_hold_ms ~cooldown_ms:tm_scroll_gap_ms
+           [ Wire.Up ];
+       ])
+
+let move_tm_cursor ~from ~to_ =
+  if to_ > from then
+    for _ = 1 to to_ - from do
+      scroll_tm_down ()
+    done
+  else if from > to_ then
+    for _ = 1 to from - to_ do
+      scroll_tm_up ()
+    done
+
 let find_in_tm_case ~log move =
   let target = String.lowercase_ascii move in
-  let rec scan steps =
+  let rec scan steps cursor =
     if steps > max_tm_scrolls then
       M.fail "tm_not_found" ("TM/HM for " ^ move ^ " not found in TM Case")
     else
       let shown = List.init tm_case_rows read_tm_row in
-      if List.find_index (fun r -> r = Some target) shown = Some 0 then (
-        log ("Teach: found " ^ move ^ " on TM Case row 0.");
-        confirm_tm_row ())
-      else (
-        scroll_tm_down ();
-        scan (steps + 1))
+      match List.find_index (fun r -> r = Some target) shown with
+      | Some idx ->
+          log (Printf.sprintf "Teach: found %s on TM Case row %d." move idx);
+          move_tm_cursor ~from:cursor ~to_:idx;
+          confirm_tm_row ()
+      | None ->
+          scroll_tm_down ();
+          scan (steps + 1) (min (tm_case_rows - 1) (cursor + 1))
   in
-  scan 0
+  scan 0 0
 
 let open_tm_case ~log move =
   log ("Teach: opening TM Case for " ^ move ^ ".");

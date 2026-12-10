@@ -59,7 +59,7 @@ let hold_frames gait from d k target =
   | Ok (Hold { spec; _ }) ->
       let ms = Grid_walker.Leg_timing.hold_ms spec spec.tiles in
       Ok (float_of_int ms *. gba_frames_per_s /. 1000.)
-  | Ok (Turn _) -> Error "a turn"
+  | Ok (Turn _ | Tap_steps _) -> Error "a turn or bike tap"
   | Error e -> Error e
 
 (* Where each hold of 1 to n tiles lets go, against the measured step starts:

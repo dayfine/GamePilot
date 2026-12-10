@@ -11,6 +11,7 @@ open Grid_geometry
 type gait =
   | Walking
   | Running  (** B held, once the player has the Running Shoes. *)
+  | Bike  (** On the Bicycle outdoors; falls back to walking indoors. *)
 
 (** What the walker does for a leg. *)
 type move =
@@ -23,6 +24,13 @@ type move =
           (** A turn tap first: the player faces another way, and the leg does
               not start on an exit mat its way (whose first press warps). *)
     }
+  | Tap_steps of {
+      direction : Direction.t;
+      tiles : int;
+      hold_ms : int;
+      release_ms : int;
+      turn_first : bool;
+    }  (** Open-leg steps counted in individual taps (on the Bicycle). *)
   | Turn of Direction.t
 
 val move_of :
@@ -37,6 +45,15 @@ val move_of :
 
 val mover : running:bool -> Direction.t -> int -> Wire.command list
 (** The D-pad held for the time, with B when running, then the release. *)
+
+val tap_commands :
+  Direction.t ->
+  tiles:int ->
+  hold_ms:int ->
+  release_ms:int ->
+  turn_first:bool ->
+  Wire.command list list
+(** Per-step command batches for {!Tap_steps}. *)
 
 val turn_tap : Direction.t -> Wire.command list
 (** A tap that turns the player without a step, and the wait for the turn. *)

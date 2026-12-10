@@ -172,12 +172,56 @@ let ensure_party_moves t =
   if t.party_moves = None && not (early_pallet_map (map_now t)) then
     ignore (party_for ~needs_moves:true t)
 
-let step t event direction =
-  Result.bind (Option.to_result ~none:no_position t.at) (fun at ->
-      ensure_party_moves t;
-      step_from t at direction)
-  |> Result.map (arrived t)
-  |> declared t event
+let trainer_line_max_tiles = 4
+let trainer_line_watch_ms = 2500
+let trainer_wait_watch_ms = 30000
+
+let trainer_or_wild m =
+  Frlg_readers.Dialog.dialog_up m || Frlg_readers.Battle_screen.battle_shows m
+
+let trainer_line_probes =
+  Frlg_readers.Screen_facts.probes @ Frlg_battle.Battle_look.probes
+
+let step_trainer_wait t at direction =
+  let* ended = step_from t at direction in
+  arrived t ended;
+  Effects.with_probes Frlg_readers.Screen_facts.probes (fun () ->
+      ignore
+        (Effects.await ~timeout_ms:trainer_wait_watch_ms
+           Frlg_readers.Dialog.dialog_up));
+  Ok ()
+
+let await_trainer_line () =
+  Effects.with_probes trainer_line_probes (fun () ->
+      Effects.await ~timeout_ms:trainer_line_watch_ms trainer_or_wild)
+
+let step_trainer_line t at direction =
+  let rec go remaining at =
+    if remaining <= 0 then Ok ()
+    else
+      let* ended = step_from t at direction in
+      let next = Route_target.observed_of t.world ended.place ended.facing in
+      arrived t ended;
+      after_line_step (remaining - 1) next
+  and after_line_step remaining next =
+    match await_trainer_line () with
+    | Effects.Holds m when Frlg_readers.Dialog.dialog_up m -> Ok ()
+    | Effects.Holds _ ->
+        let* () = t.config.flee () in
+        go remaining next
+    | Effects.Timeout -> go remaining next
+  in
+  go trainer_line_max_tiles at
+
+let step t (event : Pokemon_engine.Plan.event) direction =
+  let run at =
+    ensure_party_moves t;
+    match event.way with
+    | Some "trainer_line" -> step_trainer_line t at direction
+    | Some "trainer_wait" -> step_trainer_wait t at direction
+    | _ -> Result.map (arrived t) (step_from t at direction)
+  in
+  Result.bind (Option.to_result ~none:no_position t.at) run |> declared t event
 
 (* The plan's [legs] (Fixed_legs), walked as a route is. *)
 let fixed_route w (at : Pokemon_engine.Pose.observed) legs =

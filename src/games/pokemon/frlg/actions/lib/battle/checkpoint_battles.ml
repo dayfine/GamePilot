@@ -4,6 +4,8 @@ open Frlg_readers
 let known_moves_count = 4
 let heal_hp_threshold = 0.55
 let heal_items = [ "full-restore"; "hyper-potion"; "super-potion"; "potion" ]
+let sleep_items = [ "full-restore"; "full-heal"; "awakening" ]
+let par_items = [ "full-restore"; "full-heal"; "parlyz-heal" ]
 let bag_open_timeout_ms = 4000
 
 let read_forget_list () : Pokemon_battle.Level_up.forget_list =
@@ -12,20 +14,54 @@ let read_forget_list () : Pokemon_battle.Level_up.forget_list =
     known = List.init known_moves_count Summary_moves.read_row;
   }
 
-let active_hp_low ~log history () =
+type cure_memory = { mutable no_sleep : bool; mutable no_par : bool }
+
+let fresh_cure_memory () = { no_sleep = false; no_par = false }
+
+let player_status_now () =
+  Option.bind (Effects.read ()) Battle_hud.player_status
+
+let status_needs_cure mem = function
+  | Some Battle_hud.Asleep -> not mem.no_sleep
+  | Some Paralyzed -> not mem.no_par
+  | Some (Healthy | Other_status) | None -> false
+
+let cure_items_for mem =
+  let hp_low =
+    match Option.bind (Effects.read ()) Battle_hud.player_hp_ratio with
+    | Some r -> r < heal_hp_threshold
+    | None -> false
+  in
+  let status = player_status_now () in
+  let status_items =
+    match status with
+    | Some Asleep when not mem.no_sleep -> sleep_items
+    | Some Paralyzed when not mem.no_par -> par_items
+    | Some (Asleep | Paralyzed | Healthy | Other_status) | None -> []
+  in
+  if hp_low then
+    match status with
+    | Some Paralyzed -> heal_items @ status_items
+    | _ -> status_items @ heal_items
+  else status_items
+
+let hp_heal_allowed ~log history r =
+  let view = Heal_policy.Hit_history.view !history ~rule:0 ~hp:r ~max_hp:1.0 in
+  match Heal_policy.Heal_guard.decide view with
+  | Heal _ -> true
+  | Attack reason ->
+      log ("Battle heal skipped: " ^ reason ^ ".");
+      false
+
+let active_hp_low ~log history mem () =
   let hp = Option.bind (Effects.read ()) Battle_hud.player_hp_ratio in
   history := Heal_policy.Hit_history.menu !history ~hp;
-  match hp with
-  | Some r when r < heal_hp_threshold -> (
-      let view =
-        Heal_policy.Hit_history.view !history ~rule:0 ~hp:r ~max_hp:1.0
-      in
-      match Heal_policy.Heal_guard.decide view with
-      | Heal _ -> true
-      | Attack reason ->
-          log ("Battle heal skipped: " ^ reason ^ ".");
-          false)
-  | Some _ | None -> false
+  let hp_low =
+    match hp with
+    | Some r when r < heal_hp_threshold -> hp_heal_allowed ~log history r
+    | Some _ | None -> false
+  in
+  hp_low || status_needs_cure mem (player_status_now ())
 
 let tap_hold_ms = 100
 let tap_gap_ms = 150
@@ -41,8 +77,8 @@ let select_heal_slug slug =
       Bag_items.to_top ();
       Bag_items.select slug)
 
-let try_select_heal () =
-  List.find_opt (fun slug -> Result.is_ok (select_heal_slug slug)) heal_items
+let try_select_heal items =
+  List.find_opt (fun slug -> Result.is_ok (select_heal_slug slug)) items
 
 let battle_back_without_evolution m =
   Battle_screen.battle_shows m && not (Evolution_screen.evolution_shows m)
@@ -77,37 +113,47 @@ let apply_selected_heal ~log slug =
   | Effects.Timeout -> false
   | Holds _ -> finish_heal_on_party ()
 
-let pick_and_use_heal ~log () =
+let record_missing_status_cure mem = function
+  | Some Battle_hud.Asleep -> mem.no_sleep <- true
+  | Some Paralyzed -> mem.no_par <- true
+  | Some (Healthy | Other_status) | None -> ()
+
+let pick_and_use_heal ~log mem status items () =
   match Menu_input.run (fun () -> Bag_items.pocket_top Items) with
   | Error _ ->
       Menu_input.close_through_fades "the bag" Bag_screen.bag_open;
       false
   | Ok () -> (
-      match try_select_heal () with
+      match try_select_heal items with
       | None ->
+          record_missing_status_cure mem status;
           Menu_input.close_through_fades "the bag" Bag_screen.bag_open;
           false
       | Some slug -> apply_selected_heal ~log slug)
 
-let use_battle_heal ~log (item : Bag_screen.pocket Pokemon_battle.Battle.item) =
+let use_battle_heal ~log mem
+    (item : Bag_screen.pocket Pokemon_battle.Battle.item) =
   if item.row >= 0 then false
-  else (
+  else
+    let status = player_status_now () in
+    let items = cure_items_for mem in
     tap_all Frlg_battle.Battle_cursor.bag;
     match Effects.await ~timeout_ms:bag_open_timeout_ms Bag_screen.bag_open with
     | Effects.Timeout -> false
-    | Holds _ -> pick_and_use_heal ~log ())
+    | Holds _ -> pick_and_use_heal ~log mem status items ()
 
 let battle_game_steps ~log () =
   let history = ref Heal_policy.Hit_history.start in
+  let mem = fresh_cure_memory () in
   let base =
     Frlg_battle.Battle_steps.make ~log ~read_forget_list
       ~is_switch_offer:Switch_offer.read
-      ~active_hp_low:(active_hp_low ~log history)
+      ~active_hp_low:(active_hp_low ~log history mem)
       ()
   in
   let use_item (item : Bag_screen.pocket Pokemon_battle.Battle.item) =
     let used =
-      if item.row < 0 then use_battle_heal ~log item else base.use_item item
+      if item.row < 0 then use_battle_heal ~log mem item else base.use_item item
     in
     if used then history := Heal_policy.Hit_history.acted !history (Heal 0);
     used

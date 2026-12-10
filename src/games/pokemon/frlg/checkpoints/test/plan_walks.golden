@@ -136,6 +136,9 @@ round_keigo_and_elijah: ok, on Route6 (9, 33) east
 vermilion_south_of_house: ok, on VermilionCity (22, 10) south
 vermilion_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 == autostory/plans/06.01-ss-anne.plan.json
+mart_sign_anchor: ok, on VermilionCity (33, 18) east
+vermilion_mart_clerk: ok, on VermilionCity_Mart (4, 3) west
+harbor_west_edge: ok, on VermilionCity (22, 30) west
 above_ticket_check: ok, on VermilionCity (23, 32) south
 aboard: ok, on SSAnne_1F_Corridor (19, 2) south
 past_the_cabins: ok, on SSAnne_1F_Corridor (13, 8) north
@@ -144,12 +147,103 @@ behind_captain: ok, on SSAnne_CaptainsOffice (5, 5) north
 off_2f: ok, on SSAnne_1F_Corridor (13, 8) east
 round_the_sailor: ok, on SSAnne_1F_Corridor (19, 9) east
 below_ship_door: ok, on SSAnne_1F_Corridor (19, 2) north
+pier_north_edge: ok, on VermilionCity (23, 28) north
+center_flower_anchor: ok, on VermilionCity (13, 7) west
 vermilion_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+== autostory/plans/06.02-vermilion-gym-puzzle.plan.json
+vermilion_center_out: not walked: no start pose: teach_dig (teach) declares no single-tile end
+vermilion_east_lane: ok, on VermilionCity (26, 18) south
+above_gym_tree: ok, on VermilionCity (19, 23) south
+gym_door: ok, on VermilionCity_Gym (5, 19) north
+west_of_dwayne_line: ok, on VermilionCity_Gym (7, 15) east
+east_of_baily_line: ok, on VermilionCity_Gym (3, 13) west
+below_tucker_line: ok, on VermilionCity_Gym (5, 9) east
+below_gym_tree: not walked: no start pose: trash_cans (trash_cans) declares no single-tile end
+vermilion_east_return: ok, on VermilionCity (26, 18) north
+vermilion_row8_return: ok, on VermilionCity (15, 8) west
+vermilion_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+== autostory/plans/06.03-route6-grind-to-surge.plan.json
+route6_south_path: not walked: no start pose: ready_for_surge (grind_check) declares no single-tile end
+round_isabelle_line: ok, on Route6 (13, 31) east
+west_on_row_31: not walked: no start pose: grind_for_surge (grind) declares no single-tile end
+down_to_jeff_row: not walked: no start pose: west_on_row_31 was not walked, and its end has no one pose
+vermilion_gate_anchor: not walked: no start pose: down_to_jeff_row (legs) was not walked
+vermilion_house_wall_anchor: ok, on VermilionCity (21, 7) north
+vermilion_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+vermilion_center_out: ok, on VermilionCity (15, 8) east
+vermilion_east_lane: ok, on VermilionCity (26, 18) south
+above_gym_tree: ok, on VermilionCity (19, 23) south
+below_lt_surge: ok, on VermilionCity_Gym (5, 3) north
+== autostory/plans/06.04-vermilion-gym-surge.plan.json
+below_gym_tree: ok, on VermilionCity (19, 25) north
+vermilion_east_return: ok, on VermilionCity (26, 18) north
+vermilion_row8_return: ok, on VermilionCity (15, 8) west
+vermilion_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+== autostory/plans/07.01-bike-voucher-and-bicycle.plan.json
+below_center: ok, on VermilionCity (14, 10) west
+beside_chairman: ok, on VermilionCity_PokemonFanClub (4, 4) east
+west_of_oaks_aide: ok, on VermilionCity (22, 10) west
+route6_south_path: ok, on Route6 (11, 34) north
+round_isabelle_and_elijah: ok, on Route6 (16, 12) north
+below_cerulean_tree: ok, on CeruleanCity (26, 33) north
+bike_clerk: ok, on CeruleanCity_BikeShop (7, 3) east
+mart_clerk: ok, on CeruleanCity_Mart (4, 3) west
+cerulean_nurse: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
+== autostory/plans/07.02-route9-to-route10.plan.json
+above_cerulean_tree: ok, on CeruleanCity (26, 31) south
+west_of_route9_tree: ok, on Route9 (1, 8) east
+above_alicia_line: ok, on Route9 (11, 9) south
+west_of_jeremy_sight: ok, on Route9 (19, 13) east
+below_conner_line: ok, on Route9 (52, 8) north
+round_brice: ok, on Route9 (64, 2) south
+above_caitlin_line: ok, on Route9 (70, 8) east
+route10_ledge_end: ok, on Route10 (17, 11) east
+below_center_door: ok, on Route10 (13, 21) east
+route10_nurse: ok, on Route10_PokemonCenter_1F (7, 4) north
+== autostory/plans/08.01-rock-tunnel.plan.json
+below_route10_tree: ok, on Route10 (10, 21) north
+rock_tunnel_1f: ok, on RockTunnel_1F (17, 2) north
+above_ashton_line: ok, on RockTunnel_1F (24, 9) west
+b1f_south_ladder: ok, on RockTunnel_B1F (38, 28) north
+winston_line_end: ok, on RockTunnel_B1F (32, 37) west
+below_martha_line: ok, on RockTunnel_B1F (16, 35) east
+below_allen_line: ok, on RockTunnel_B1F (38, 12) north
+west_of_b1f_ladder: ok, on RockTunnel_B1F (32, 2) north
+1f_west_ladder: ok, on RockTunnel_1F (4, 2) north
+above_lenny_line: ok, on RockTunnel_1F (6, 9) south
+west_of_lucas_line: ok, on RockTunnel_1F (20, 16) east
+b1f_middle_ladder: ok, on RockTunnel_B1F (27, 12) north
+east_of_sofia_line: ok, on RockTunnel_B1F (13, 16) west
+east_of_dudley_line: ok, on RockTunnel_B1F (8, 15) north
+past_cooper: ok, on RockTunnel_B1F (1, 3) south
+1f_east_ladder: ok, on RockTunnel_1F (45, 21) north
+above_dana_line: ok, on RockTunnel_1F (28, 31) south
+to_dana_repel_wear: ok, on RockTunnel_1F (21, 31) west
+above_south_mouth: ok, on RockTunnel_1F (18, 36) west
+route10_south: ok, on Route10 (8, 58) south
 == autostory/plans/08.02-route10-to-lavender.plan.json
 route10_east_side: ok, on Route10 (11, 73) west
 lavender_north_wall: ok, on LavenderTown (11, 8) south
 below_center_door: ok, on LavenderTown (6, 9) west
 lavender_nurse: ok, on LavenderTown_PokemonCenter_1F (7, 4) north
+== autostory/plans/08.03-lavender-to-celadon.plan.json
+east_of_mart_door: not walked: no start pose: register_bike (register_bike) declares no single-tile end
+into_lavender_mart: ok, on LavenderTown_Mart (4, 2) north
+lavender_mart_clerk: ok, on LavenderTown_Mart (4, 3) west
+out_of_lavender_mart: ok, on LavenderTown (20, 16) south
+lavender_west_edge: not walked: no start pose: ride_bike (ride_bike) declares no single-tile end
+route8_east_wall: not walked: no start pose: lavender_west_edge (legs) was not walked
+east_of_rich_line: ok, on Route8 (57, 18) west
+west_of_glenn_column: ok, on Route8 (48, 7) north
+route8_row7_west_wall: ok, on Route8 (26, 7) west
+route8_row14_west_wall: ok, on Route8 (12, 15) west
+east_of_underground_door: ok, on Route8 (14, 5) north
+below_underground_door: ok, on Route8 (13, 5) north
+enter_underground_east: ok, on UndergroundPath_EastEntrance (8, 6) north
+to_east_stairs: ok, on UndergroundPath_EastEntrance (8, 4) north
+route7_underground_exit: ok, on Route7 (7, 15) south
+pidgey_grass: ok, on Route7 (14, 6) east
+celadon_below_center: not walked: no start pose: catch_pidgey (capture) declares no single-tile end
 == birth_island/plans/00-to-birth-island.plan.json
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 to_birth_island_exterior: ok, on BirthIsland_Exterior (15, 24) north
@@ -647,4 +741,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 520 route events: 452 ok, 1 failed, 67 not walked
+== 607 route events: 529 ok, 1 failed, 77 not walked
