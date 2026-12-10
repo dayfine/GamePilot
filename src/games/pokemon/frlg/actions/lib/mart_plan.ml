@@ -1,6 +1,6 @@
 module J = Json_field
 
-type stock_item = { item : string; price : int }
+type stock_item = Shop_order.stock_item = { item : string; price : int }
 type stocks = (string * stock_item list) list
 
 let empty = []
@@ -31,7 +31,7 @@ let loaded = lazy (read ())
 let load () = Lazy.force loaded
 let stock stocks map = List.assoc_opt map stocks
 
-type line = { line_item : string; quantity : int }
+type line = Shop_order.line = { line_item : string; quantity : int }
 type t = { map : string; lines : line list; budget : int option }
 
 let max_quantity = 99
@@ -88,44 +88,16 @@ let of_args stocks ~where args =
     let+ budget = budget ~where args in
     { map; lines; budget }
 
-type buy = { row : int; buy_item : string; buy_quantity : int; cost : int }
-
-let row_of stock item =
-  Option.get (List.find_index (fun s -> s.item = item) stock)
-
-let cut_to left (b : buy) =
-  match left with
-  | None -> (b, None)
-  | Some money ->
-      let price = b.cost / b.buy_quantity in
-      let n = min b.buy_quantity (money / price) in
-      ({ b with buy_quantity = n; cost = n * price }, Some (money - (n * price)))
+type buy = Shop_order.buy = {
+  row : int;
+  item : string;
+  quantity : int;
+  price : int;
+}
 
 let buys stock plan =
-  let full (l : line) =
-    let row = row_of stock l.line_item in
-    let price = (List.nth stock row).price in
-    {
-      row;
-      buy_item = l.line_item;
-      buy_quantity = l.quantity;
-      cost = l.quantity * price;
-    }
-  in
-  let _, cut =
-    List.fold_left
-      (fun (left, acc) l ->
-        let b, left = cut_to left (full l) in
-        (left, if b.buy_quantity > 0 then b :: acc else acc))
-      (plan.budget, []) plan.lines
-  in
-  List.rev cut
+  Shop_order.cut ~budget:plan.budget
+    (List.filter_map (Shop_order.buy stock) plan.lines)
 
 let quantity_presses = Quantity_box.presses_from_one
-
-let buy_to_string b =
-  Printf.sprintf "%d %s (row %d, $%d)" b.buy_quantity b.buy_item b.row b.cost
-
-let buys_to_string = function
-  | [] -> "nothing"
-  | bs -> String.concat "; " (List.map buy_to_string bs)
+let buys_to_string = Shop_order.buys_to_string

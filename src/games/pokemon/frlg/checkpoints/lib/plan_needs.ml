@@ -86,9 +86,7 @@ let gain acc (item, quantity) =
 let mart stocks (t : A.Mart_plan.t) acc =
   let stock = Option.value (A.Mart_plan.stock stocks t.map) ~default:[] in
   let buys = A.Mart_plan.buys stock t in
-  let cost =
-    List.fold_left (fun s (b : A.Mart_plan.buy) -> s + b.cost) 0 buys
-  in
+  let cost = List.fold_left (fun s b -> s + Shop_order.cost b) 0 buys in
   let lines =
     List.map (fun (l : A.Mart_plan.line) -> (l.line_item, l.quantity)) t.lines
   in

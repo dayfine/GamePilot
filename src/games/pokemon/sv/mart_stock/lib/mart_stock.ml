@@ -1,7 +1,7 @@
 module F = Json_field
 module Order = Sv_rules.Mart_order
 
-type stock_item = { item : string; price : int }
+type stock_item = Shop_order.stock_item = { item : string; price : int }
 type entry = { badges : int; stock : stock_item list }
 type t = entry list
 
@@ -57,13 +57,10 @@ let stock t ~badges =
   | None -> F.error "no Pokémon Center stock is known for %d badges." badges
   | Some e -> Ok e.stock
 
-type line = { line_item : string; quantity : int }
-
-let row_of stock item =
-  List.find_index (fun (s : stock_item) -> s.item = item) stock
+type line = Shop_order.line = { line_item : string; quantity : int }
 
 let buy stock (l : line) =
-  match row_of stock l.line_item with
+  match Shop_order.buy stock l with
   | None ->
       Error
         (Name_suggestion.unknown ~what:"Pokémon Center item" l.line_item
@@ -71,28 +68,7 @@ let buy stock (l : line) =
   | Some _ when l.quantity < 1 || l.quantity > Order.max_quantity ->
       F.error "quantity of %s is %d, not 1-%d." l.line_item l.quantity
         Order.max_quantity
-  | Some row ->
-      let price = (List.nth stock row).price in
-      Ok { Order.row; item = l.line_item; quantity = l.quantity; price }
-
-(* As FRLG's Mart plan: each line takes what it can of the money left. *)
-let cut_to left (b : Order.buy) =
-  match left with
-  | None -> (b, None)
-  | Some money ->
-      let quantity = min b.quantity (money / b.price) in
-      let b = { b with quantity } in
-      (b, Some (money - Order.cost b))
-
-let cut budget buys =
-  let _, kept =
-    List.fold_left
-      (fun (left, acc) b ->
-        let b, left = cut_to left b in
-        (left, if b.Order.quantity > 0 then b :: acc else acc))
-      (budget, []) buys
-  in
-  List.rev kept
+  | Some b -> Ok b
 
 let order stock ~badges ~budget lines =
   match budget with
@@ -100,4 +76,4 @@ let order stock ~badges ~budget lines =
   | _ when lines = [] -> F.error "items is empty."
   | _ ->
       let* buys = F.map_list (buy stock) lines in
-      Ok { Order.badges; budget; buys = cut budget buys }
+      Ok { Order.badges; budget; buys = Shop_order.cut ~budget buys }

@@ -36,11 +36,11 @@ let quantity_and_confirm ~back ~back_name what quantity =
 
 let buy_one ~log cursor (b : Mart_plan.buy) =
   M.moves ~from:cursor ~to_:b.row;
-  quantity_and_confirm ~back:list_back ~back_name:"the BUY list" b.buy_item
-    b.buy_quantity;
+  quantity_and_confirm ~back:list_back ~back_name:"the BUY list" b.item
+    b.quantity;
   log
-    (Printf.sprintf "Mart: bought %d %s for $%d." b.buy_quantity b.buy_item
-       b.cost);
+    (Printf.sprintf "Mart: bought %d %s for $%d." b.quantity b.item
+       (Shop_order.cost b));
   b.row
 
 let run ~log stock (plan : Mart_plan.t) =

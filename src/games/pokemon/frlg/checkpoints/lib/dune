@@ -22,4 +22,5 @@
   gamepilot.engine_expand
   gamepilot.checkpoints_expand
   gamepilot.frlg_places
-  gamepilot.run_options))
+  gamepilot.run_options
+  gamepilot.shop_order))

@@ -1,12 +1,12 @@
 (** The Pokémon Center shop's stock by Gym badges held
     ([src/games/pokemon/sv/mart_stock/pokecenter_stock.json]), and a plan's
     [mart] lines turned into {!Sv_rules.Mart_order}: each item's row and price,
-    each line cut to the budget as FRLG's Mart plan cuts it. The fork's Mass
+    each line cut to the budget by {!Shop_order.cut}, as FRLG's. The fork's Mass
     Purchase (Programs/General/PokemonSV_MassPurchase.cpp) has no stock: it buys
     a count of rows from wherever the cursor is. *)
 
-type stock_item = { item : string; price : int }
-(** One row of a shop's list: the item's slug and its price. *)
+type stock_item = Shop_order.stock_item = { item : string; price : int }
+(** {!Shop_order.stock_item}: one row of a shop's list. *)
 
 type t
 (** The table: one stock per badge count it was read at. *)
@@ -27,8 +27,8 @@ val stock : t -> badges:int -> (stock_item list, string) result
 (** The list with [badges] badges: the entry with the most badges up to
     [badges]. An error when there is none. *)
 
-type line = { line_item : string; quantity : int }
-(** A plan's [{"item": ..., "quantity": ...}]. *)
+type line = Shop_order.line = { line_item : string; quantity : int }
+(** {!Shop_order.line}: a plan's [{"item": ..., "quantity": ...}]. *)
 
 val order :
   stock_item list ->
