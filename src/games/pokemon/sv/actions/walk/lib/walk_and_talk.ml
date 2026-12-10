@@ -147,13 +147,17 @@ let path_interrupt steps ~name ~by ~until ~expect_talk =
     Walk_wild_battle.check_interrupt (battle_steps steps ~name)
       ~ride:(Walk.mounted by) ~expect_talk
 
-let map_walk_steps steps ~name ~map ~by ~expect_talk ~until :
+let map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until :
     Map_walk.game_steps =
   {
     read_position = steps.read_position ~map;
     check_interrupt = path_interrupt steps ~name ~by ~until ~expect_talk;
     face = face_heading steps ~name;
-    walk_forward = send_forward ~by steps.submit;
+    walk_forward =
+      Long_dash.forward dash_from_px
+        ~ride:(send_forward ~by steps.submit)
+        ~dash:(send_forward ~by:Walk.Ride_dash steps.submit)
+        ~log:(log steps ~name);
     read_on_map =
       Map_check.read_point
         {
@@ -222,11 +226,11 @@ let play_legs steps ~name ~by ~until legs =
 
 let play_path steps ~name ~by ~until = function
   | Walk.Legs legs -> play_legs steps ~name ~by ~until legs
-  | Walk.Route { map; start; waypoints } ->
+  | Walk.Route { map; start; waypoints; dash_from_px } ->
       let expect_talk = Option.is_some until || not (Walk.mounted by) in
       Map_walk.walk_route
         ?start:(Option.map Map_walk.of_point start)
-        (map_walk_steps steps ~name ~map ~by ~expect_talk ~until)
+        (map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until)
         ~name ~by:(Map_walk.of_travel by)
         (List.map Map_walk.of_waypoint waypoints)
   | Walk.Sticks moves -> play_sticks steps ~name moves

@@ -156,6 +156,46 @@ let test_battle_with_no_plausible_read_goes_on_from_before _ =
   assert_that (List.length !walks) (equal_to 2);
   assert_that (List.hd !lasts) (equal_to (Some (pt 100. 100.)))
 
+(* A ride with dash_from_px 60: [sent] records each hold as "dash" or "ride". *)
+let dashing steps sent : MW.game_steps =
+  let record kind ~hold_ms =
+    sent := kind :: !sent;
+    steps.MW.walk_forward ~hold_ms
+  in
+  {
+    steps with
+    walk_forward =
+      Sv_walk.Long_dash.dash_long_moves ~from_px:60. ~ride:(record "ride")
+        ~dash:(record "dash") ~log:ignore;
+  }
+
+(* 200 px north dashes; a battle stops it 50 px in and the resumed 150 px
+   dashes again (a hold let go drops the dash, so each hold clicks anew);
+   the next waypoint, 40 px east, rides. A dash's hold covers its distance
+   at dash speed: 150 px at 20 px/s is 7.5 s. *)
+let test_long_moves_dash _ =
+  let sent = ref [] in
+  let steps, _, walks =
+    fake_game_steps ~flee_on_step:1
+      [
+        Some (pt 100. 300.);
+        Some (pt 100. 250.);
+        Some (pt 100. 101.);
+        Some (pt 140. 100.);
+      ]
+  in
+  let res =
+    MW.walk_route (dashing steps sent) ~name:"test" ~by:Ride
+      [ wp "north" 100. 100.; wp "east" 140. 100. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.rev !sent)
+    (equal_to ~printer:(String.concat ",") [ "dash"; "dash"; "ride" ]);
+  assert_that (List.rev !walks)
+    (equal_to
+       ~printer:(fun l -> String.concat "," (List.map string_of_int l))
+       [ 10_000; 7_500; 3_008 ])
+
 let test_pin_not_read_fails _ =
   let steps, _, _ = fake_game_steps [ None; None ] in
   let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 70. ] in
@@ -659,6 +699,8 @@ let () =
            "a battle started skips remaining route"
            >:: test_battle_stops_route_early;
            "wild battle flee restarts leg cleanly" >:: test_flee_restarts_leg;
+           "a ride dashes its long moves, again after a battle"
+           >:: test_long_moves_dash;
            "no plausible read after a battle goes on from before it"
            >:: test_battle_with_no_plausible_read_goes_on_from_before;
            "unreadable minimap twice fails with map_pin_not_read"
