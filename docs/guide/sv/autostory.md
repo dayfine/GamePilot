@@ -184,7 +184,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 7d724b8db718 -->
+<!-- plans: 55c864ed18a3 -->
 <!-- /generated -->
 
 ## When it stops

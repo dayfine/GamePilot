@@ -59,7 +59,7 @@
       {
         "id": "check_lead",
         "kind": "party_check",
-        "why": "the lead's moves page: Skeledirge's two fire moves, a Normal attack and a Dark move",
+        "why": "the lead's moves page: two fire moves, a Normal attack and a Dark move",
         "args": {
           "slots": [
             {
