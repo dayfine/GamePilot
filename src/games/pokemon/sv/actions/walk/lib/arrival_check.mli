@@ -13,9 +13,11 @@ type verdict =
       (** the walk is at the waypoint, here: a read put it there, or two reads
           agree on an estimate inside the radius *)
   | Elsewhere of Stick_walk.Map_leg.point
-      (** two reads agree here, outside the radius (confirmed by the map check
-          when far from the estimate): the walk goes on from here *)
-  | Unconfirmed  (** no two reads agree; the estimate stays an estimate *)
+      (** the player is here, outside the radius: two reads agree, read on the
+          map when far from the estimate; the walk goes on from here *)
+  | Unconfirmed
+      (** no two reads agree, or two agree far off the estimate and the map
+          check does not read them: the estimate stays an estimate *)
 
 val radius : Stick_walk.Move_physics.t -> Stick_walk.Map_leg.waypoint -> float
 (** The larger of the physics' arrival distance and the waypoint's stop radius.
