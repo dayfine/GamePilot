@@ -83,6 +83,15 @@
         "id": "celio_asks_for_ruby",
         "kind": "talk",
         "why": "Celio's request: the network machine needs a special gem from Mt. Ember; his VAR goes to 4."
+      },
+      {
+        "id": "celio_waits_for_ruby",
+        "kind": "game_action",
+        "action": "talk_check",
+        "args": {
+          "expect": ["I was trying to find the gem"]
+        },
+        "why": "Talked to again with his VAR at 4, Celio says he was trying to find the gem (OneIsland_PokemonCenter_1F_EventScript_CelioWaitingForRuby, Text_TryingToFindGem): the proof that the request set it. Before it he would ask again; without the National Pokedex he says he is modifying his machine."
       }
     ]
   }
