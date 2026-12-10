@@ -4,12 +4,13 @@
     answered. The group is still held after the A that answers it and needs
     another A to land. GamePilot's own: the sync accepts it and drops again. A
     drop of Pokémon the game can't take shows HOME's refusal in the same box
-    instead (無法..., "can't be sent to this software"), read by {!refused}. *)
+    instead (無法..., "can't be sent to this software"): the sync stops. *)
 
 (** What a drop's wait saw. *)
 type drop =
   | Landed  (** the group left its box and the other box holds it *)
-  | Warning  (** the message box shows *)
+  | Warning  (** the message box shows, not the refusal *)
+  | Refused  (** the message box shows HOME's refusal ({!refused}) *)
   | Not_landed  (** neither: the group may still be held *)
 
 type game_steps = {
@@ -28,10 +29,10 @@ val max_drops : int
 (** 3: the drop and two more for a group still held after a warning. *)
 
 val settle_drop : game_steps -> what:string -> (unit, string) result
-(** After a drop: answer each warning ({!max_presses} As at most, logged with
-    {!accepted}), then drop a group still held again, {!max_drops} in all. An
-    error ending "; Pokémon HOME left open, unsaved" when the message stays or
-    shows twice for one drop; a group that never lands is the caller's check. *)
+(** After a drop: a refusal is an error at once, with no A; each warning is
+    answered ({!max_presses} As at most, {!accepted}) and a still-held group
+    dropped again, {!max_drops} in all. Errors end "; Pokémon HOME left open,
+    unsaved"; a group that never lands is the caller's check. *)
 
 val accepted : what:string -> string
 (** The log line of an accepted warning: "HOME warns that '?' Pokémon will reach
@@ -51,6 +52,9 @@ val refused : Effects.measurements -> bool
 
 val max_refusal_score : float
 (** 0.1. *)
+
+val message : Effects.measurements -> drop
+(** What a message box after a drop is: [Refused] or [Warning]. *)
 
 val dismiss : unit -> bool
 (** A (100 ms, released 300), then whether the message box is gone 1.2 s later

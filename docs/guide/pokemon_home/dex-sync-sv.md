@@ -70,6 +70,11 @@ cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --fro
   or after the moves the boxes don't hold exactly the slots expected (the marked ones in HOME,
   the rest in the game): `home_dex_sync_failed`, HOME open and unsaved. A mark read differently
   on the way back is only logged: the return goes around the Pokémon that stayed.
+- If HOME refuses a drop (無法…送到此軟體, when a Pokémon the game can't take shows neither
+  badge), the run stops at once with "HOME refuses: the group holds Pokémon this game can't
+  take", HOME open and unsaved, the refusal still showing. The refusal is read by its
+  Traditional Chinese text (無法): with HOME in another language it is taken for the '?' warning,
+  answered with A and dropped again, and the run stops only by the warning's limits above.
 - A save that shows neither the saved banner nor HOME's main menu within 90 s stops the run with
   HOME open: unsaved if the saving banner never showed, otherwise whether it saved is unknown.
 - To resume, close Pokémon HOME from the Switch HOME menu (discarding the unsaved moves) and run

@@ -30,10 +30,12 @@ type box = string option array
    in [warn_on] raises HOME's message box, which dims the boxes (no read
    passes) until A answers it, or never with [message_sticks]; as on the
    console (run 2026-12-10-01-dex-sync-testing-2), the group stays held, and
-   the next A drops it, or warns again for the first [warnings] drops. With
-   nothing held, the name tooltip of the Pokémon under the cursor covers the
-   slot above it, which then reads as a Pokémon (that run's box 65, frame 117:
-   game slot 13 over the cursor on slot 19). A Pokémon named in [marked]
+   the next A drops it, or warns again for the first [warnings] drops. A
+   group with a Pokémon named in [refuse_on] raises HOME's refusal in the
+   message box instead, the group still held. With nothing held, the name
+   tooltip of the Pokémon under the cursor covers the slot above it, which
+   then reads as a Pokémon (that run's box 65, frame 117: game slot 13 over
+   the cursor on slot 19). A Pokémon named in [marked]
    shows HOME's no-entry mark; [marks_after_save] replaces them at the first
    save, as a reader that reads them differently on the return. Protocol
    breaks (a pane move off the screen, a drop onto a Pokémon, a press under
@@ -56,6 +58,8 @@ type state = {
   mutable presses : int;
   mutable routes : Wire.button list list;
   warn_on : string list;
+  refuse_on : string list;
+  mutable refused : bool;
   warnings : int;
   mutable warned : int;
   message_sticks : bool;
@@ -67,9 +71,11 @@ type state = {
   mutable selections : int;
 }
 
-let make_state ?(walks = true) ?(warn_on = []) ?(warnings = 1)
+let make_state ?(walks = true) ?(warn_on = []) ?(refuse_on = []) ?(warnings = 1)
     ?(message_sticks = false) ?(marked = []) ?marks_after_save () =
   {
+    refuse_on;
+    refused = false;
     warnings;
     warned = 0;
     marked;
@@ -208,6 +214,10 @@ let drop st =
   match st.holding with
   | _ when st.message -> violate st "dropped under the message box"
   | None -> violate st "dropped with nothing held"
+  | Some held when List.exists (fun (_, _, p) -> List.mem p st.refuse_on) held
+    ->
+      st.refused <- true;
+      st.message <- true
   | Some held when warns st held ->
       st.warned <- st.warned + 1;
       st.message <- true
@@ -249,9 +259,10 @@ let expect st want pane msg =
   if (not st.message) && st.holding = None && fill_of st pane = want then Ok ()
   else Error msg
 
-(* What a drop's wait sees: the message box, the group landed, or neither. *)
+(* What a drop's wait sees: the message box (a refusal or not), the group
+   landed, or neither. *)
 let await_drop st : Pokemon_home.Home_message.drop =
-  if st.message then Warning
+  if st.message then if st.refused then Refused else Warning
   else if st.holding = None then Landed
   else Not_landed
 
@@ -577,6 +588,32 @@ let test_warning_stays _ =
   assert_that (st.saves, st.violations)
     (pair (equal_to ~printer:string_of_int 0) is_empty)
 
+(* Run 2026-12-10-01-dex-sync-testing-1: HOME refuses the group (a shield
+   Pokémon the marks do not show). The deposit stops at once: no A, no drop
+   again, HOME left open with the refusal showing and the group held. *)
+let test_refusal _ =
+  let st = make_state ~refuse_on:[ question_mark ] () in
+  run_boxes st;
+  assert_that
+    (S.run_sync (fake_game_steps st) run_cfg)
+    (is_error_and_holds
+       (equal_to ~printer:Fun.id
+          "HOME refuses: the group holds Pokémon this game can't take (the \
+           deposit of HOME 268 into game box 25); Pokémon HOME left open, \
+           unsaved"));
+  assert_that
+    (st.accepted, st.saves, st.message, st.holding, st.violations)
+    (all_of
+       [
+         (fun (n, _, _, _, _) ->
+           assert_that n (equal_to ~printer:string_of_int 0));
+         (fun (_, saves, _, _, _) -> assert_that saves (equal_to 0));
+         (fun (_, _, shown, _, _) -> assert_that shown (equal_to true));
+         (fun (_, _, _, held, _) ->
+           assert_that (Option.is_some held) (equal_to true));
+         (fun (_, _, _, _, v) -> assert_that v is_empty);
+       ])
+
 let test_resume_after_deposits _ =
   let st = make_state () in
   run_boxes st;
@@ -749,6 +786,21 @@ let test_partial_warning_accepted _ =
   warned_and_dropped st ~deposit:"the deposit of HOME 61 into game box 32"
     ~return:"the return of game box 32 into HOME 61"
 
+(* A partial deposit refused as well: the same error, nothing accepted. *)
+let test_partial_refusal _ =
+  let st =
+    make_state ~marked:[ slot_name 61 23 ] ~refuse_on:[ slot_name 61 1 ] ()
+  in
+  fill st 61 every_slot;
+  assert_that
+    (S.run_sync (fake_game_steps st) (one_box 61))
+    (is_error_and_holds
+       (equal_to ~printer:Fun.id
+          "HOME refuses: the group holds Pokémon this game can't take (the \
+           deposit of HOME 61 into game box 32); Pokémon HOME left open, \
+           unsaved"));
+  assert_that (st.accepted, st.saves) (pair (equal_to 0) (equal_to 0))
+
 (* After the save the reader no longer sees slot 23's mark: the return goes
    round the Pokémon that stayed, not the marks, and logs the difference. *)
 let test_marks_read_differently _ =
@@ -803,6 +855,8 @@ let () =
            "the '?' warning stays: an error, unsaved" >:: test_warning_stays;
            "the '?' warning at every drop: held, unsaved"
            >:: test_warning_every_drop;
+           "a refusal: an error at once, unsaved" >:: test_refusal;
+           "marks: a refusal at a drop" >:: test_partial_refusal;
            "resume after every deposit" >:: test_resume_after_deposits;
            "resume after some deposits" >:: test_resume_after_some_deposits;
            "a half-returned box" >:: test_half_returned_box;

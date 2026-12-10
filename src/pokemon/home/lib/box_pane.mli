@@ -54,8 +54,8 @@ val drop_box : unit -> unit
 
 val await_drop : Box_view.pane -> Home_message.drop
 (** After a drop from the pane, within 2 s: [Landed] when the pane reads empty
-    and the other box holds Pokémon, [Warning] when HOME's message box shows
-    ({!Home_menus.message_box}), else [Not_landed]. *)
+    and the other box holds Pokémon, {!Home_message.message} when HOME's message
+    box shows, else [Not_landed]. *)
 
 val home_boxes : int
 (** 300: HOME's boxes, a ring. *)
