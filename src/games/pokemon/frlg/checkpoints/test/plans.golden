@@ -500,9 +500,10 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/09-shiny-shellder.plan.json
-frlg 09-shiny-shellder from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 09-shiny-shellder from anywhere outdoors: 7 game_action, 4 route, 1 heal
 shellder.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 shellder.to_shore: [run] route to VermilionCity (15, 11) south
+shellder.register_rod: [register_item] game_action {"item":"super-rod"}
 shellder.save_before: [save_game] game_action {}
 shellder.catch: [wild_rng] game_action {"method":"super_rod","species":"shellder","location":"vermilion_city","advances":[1400,4000]} time_limit_s 3600
 shellder.save_catch: [save_game] game_action {}
@@ -769,9 +770,10 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/25-switch-horsea.plan.json
-frlg 25-switch-horsea from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 25-switch-horsea from anywhere outdoors: 7 game_action, 4 route, 1 heal
 horsea.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 horsea.to_shore: [run] route to VermilionCity (15, 11) south
+horsea.register_rod: [register_item] game_action {"item":"super-rod"}
 horsea.save_before: [save_game] game_action {}
 horsea.catch: [wild_rng] game_action {"method":"super_rod","species":"horsea","location":"vermilion_city","advances":[1400,4000]} time_limit_s 3600
 horsea.save_catch: [save_game] game_action {}
@@ -1429,9 +1431,10 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/65-switch-magikarp.plan.json
-frlg 65-switch-magikarp from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 65-switch-magikarp from anywhere outdoors: 7 game_action, 4 route, 1 heal
 magikarp.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 magikarp.to_shore: [run] route to CeladonCity (26, 24) north
+magikarp.register_rod: [register_item] game_action {"item":"super-rod"}
 magikarp.save_before: [save_game] game_action {}
 magikarp.catch: [wild_rng] game_action {"method":"super_rod","species":"magikarp","location":"celadon_city","advances":[1400,4000]} time_limit_s 3600
 magikarp.save_catch: [save_game] game_action {}
@@ -1446,9 +1449,10 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/66-switch-poliwag.plan.json
-frlg 66-switch-poliwag from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 66-switch-poliwag from anywhere outdoors: 7 game_action, 4 route, 1 heal
 poliwag.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 poliwag.to_shore: [run] route to Route22 (25, 7) south
+poliwag.register_rod: [register_item] game_action {"item":"super-rod"}
 poliwag.save_before: [save_game] game_action {}
 poliwag.catch: [wild_rng] game_action {"method":"super_rod","species":"poliwag","location":"route_22","advances":[1400,4000]} time_limit_s 3600
 poliwag.save_catch: [save_game] game_action {}
@@ -1463,9 +1467,10 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/67-switch-poliwhirl.plan.json
-frlg 67-switch-poliwhirl from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 67-switch-poliwhirl from anywhere outdoors: 7 game_action, 4 route, 1 heal
 poliwhirl.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 poliwhirl.to_shore: [run] route to Route22 (25, 7) south
+poliwhirl.register_rod: [register_item] game_action {"item":"super-rod"}
 poliwhirl.save_before: [save_game] game_action {}
 poliwhirl.catch: [wild_rng] game_action {"method":"super_rod","species":"poliwhirl","location":"route_22","advances":[1400,4000]} time_limit_s 3600
 poliwhirl.save_catch: [save_game] game_action {}
@@ -1480,9 +1485,10 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/68-switch-gyarados.plan.json
-frlg 68-switch-gyarados from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 68-switch-gyarados from anywhere outdoors: 7 game_action, 4 route, 1 heal
 gyarados.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 gyarados.to_shore: [run] route to Route22 (25, 7) south
+gyarados.register_rod: [register_item] game_action {"item":"super-rod"}
 gyarados.save_before: [save_game] game_action {}
 gyarados.catch: [wild_rng] game_action {"method":"super_rod","species":"gyarados","location":"route_22","advances":[1400,4000]} time_limit_s 3600
 gyarados.save_catch: [save_game] game_action {}
@@ -1497,9 +1503,10 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/69-switch-seadra.plan.json
-frlg 69-switch-seadra from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 69-switch-seadra from anywhere outdoors: 7 game_action, 4 route, 1 heal
 seadra.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 seadra.to_shore: [run] route to PalletTown (8, 16) south
+seadra.register_rod: [register_item] game_action {"item":"super-rod"}
 seadra.save_before: [save_game] game_action {}
 seadra.catch: [wild_rng] game_action {"method":"super_rod","species":"seadra","location":"pallet_town","advances":[1400,4000]} time_limit_s 3600
 seadra.save_catch: [save_game] game_action {}
@@ -1528,9 +1535,10 @@ postconditions:
 item good-rod at least 1
 no repeat
 == dex_collection/plans/71-switch-krabby.plan.json
-frlg 71-switch-krabby from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 71-switch-krabby from anywhere outdoors: 7 game_action, 4 route, 1 heal
 krabby.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 krabby.to_shore: [run] route to PalletTown (8, 16) south
+krabby.register_rod: [register_item] game_action {"item":"super-rod"}
 krabby.save_before: [save_game] game_action {}
 krabby.catch: [wild_rng] game_action {"method":"super_rod","species":"krabby","location":"pallet_town","advances":[1400,4000]} time_limit_s 3600
 krabby.save_catch: [save_game] game_action {}
