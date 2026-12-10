@@ -1,0 +1,239 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From beside the Ruby's spot after 09, with an Escape Rope, Surf and a Super Repel. The Ruby Path lets the player escape (allow_escaping), and the Escape Rope leaves them on Mt. Ember's exterior below the mouth they came in by (the escape warp a tile below the door, as the grunts are gone). Kindle Road back the way 08 came, south. Celio, talked to with the Ruby (FLAG_GOT_RUBY) and his VAR at 4 (pret OneIsland_PokemonCenter_1F_EventScript_GiveCelioRuby): the Ruby handed over, he puts it in his machine, and asks \"May I ask one more favor?\" YES (a NO only asks again): he takes the Ruby and the Tri-Pass, gives the Rainbow Pass and the Town Map's page for Four to Seven Island, and sets his VAR to 5 (FLAG_SYS_SEVII_MAP_4567); the Sapphire is the next quest. With his VAR at 5 the Seagallop's lists change: from Vermilion, with the MysticTicket and AuroraTicket in the bag, the sailor shows SEVII ISLANDS, NAVEL ROCK, BIRTH ISLAND and EXIT (VermilionCity_EventScript_HasMysticAndAuroraTickets), and the Sevii sailors show the destination pages (EventScript_SeviiDestinationsPage1).",
+    "postconditions": {
+      "items": [
+        {
+          "item": "rainbow-pass",
+          "at_least": 1
+        },
+        {
+          "item": "ruby",
+          "quantity": 0
+        },
+        {
+          "item": "tri-pass",
+          "quantity": 0
+        }
+      ],
+      "position": {
+        "map": "OneIsland_PokemonCenter_1F",
+        "tiles": [
+          [
+            15,
+            7
+          ]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "10-rainbow-pass",
+    "title": "Escape Rope out of the Ruby Path, Kindle Road back; Celio takes the Ruby and gives the Rainbow Pass",
+    "start": {
+      "map": "MtEmber_RubyPath_B5F",
+      "tiles": [
+        [
+          8,
+          7
+        ]
+      ],
+      "facing": "west"
+    },
+    "events": [
+      {
+        "id": "escape_rope",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "escape-rope"
+        },
+        "why": "Out to Mt. Ember's exterior below the Ruby Path's mouth.",
+        "declared_after": {
+          "map": "MtEmber_Exterior",
+          "tiles": [
+            [
+              42,
+              40
+            ]
+          ]
+        }
+      },
+      {
+        "id": "repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel"
+        },
+        "why": "No wild battles on the way back over Kindle Road.",
+        "declared_after": {
+          "map": "MtEmber_Exterior",
+          "tiles": [
+            [
+              42,
+              40
+            ]
+          ]
+        }
+      },
+      {
+        "id": "to_kindle_north_landing",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "OneIsland_KindleRoad",
+            "tiles": [
+              [
+                11,
+                19
+              ]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "Down from the mouth, west along the foot of the mountain, down the stairs (28, 48) onto Kindle Road, to the north channel's shore (11, 19), facing the water."
+      },
+      {
+        "id": "surf_kindle_north",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {},
+        "why": "Surf south onto the upper channel.",
+        "declared_after": {
+          "map": "OneIsland_KindleRoad",
+          "tiles": [
+            [
+              11,
+              20
+            ]
+          ],
+          "facing": "south"
+        }
+      },
+      {
+        "id": "to_kindle_north_shore",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "OneIsland_KindleRoad",
+            "tiles": [
+              [
+                11,
+                52
+              ]
+            ],
+            "facing": "south"
+          },
+          "fight_trainers": true
+        },
+        "why": "South over the upper channel and ashore at (11, 52)."
+      },
+      {
+        "id": "to_kindle_mid_landing",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "OneIsland_KindleRoad",
+            "tiles": [
+              [
+                9,
+                123
+              ]
+            ],
+            "facing": "south"
+          },
+          "fight_trainers": true
+        },
+        "why": "South down the trail between the joggers (column 13) past the Ember Spa, to the south channel's shore (9, 123)."
+      },
+      {
+        "id": "surf_kindle_south",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {},
+        "why": "Surf south onto the south channel.",
+        "declared_after": {
+          "map": "OneIsland_KindleRoad",
+          "tiles": [
+            [
+              9,
+              124
+            ]
+          ],
+          "facing": "south"
+        }
+      },
+      {
+        "id": "to_kindle_south_shore",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "OneIsland_KindleRoad",
+            "tiles": [
+              [
+                3,
+                132
+              ]
+            ],
+            "facing": "west"
+          },
+          "fight_trainers": true
+        },
+        "why": "South-west over the channel and ashore at (3, 132)."
+      },
+      {
+        "id": "below_celio",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "OneIsland_PokemonCenter_1F",
+            "tiles": [
+              [
+                15,
+                7
+              ]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "West into One Island, into the Pokemon Center, below Celio (15, 6), facing him."
+      },
+      {
+        "id": "celio_favor",
+        "kind": "answer",
+        "args": {
+          "yes": true
+        },
+        "why": "The Ruby handed to Celio, his machine, and YES to \"May I ask one more favor?\"."
+      },
+      {
+        "id": "rainbow_pass",
+        "kind": "scene",
+        "why": "The Tri-Pass for the Rainbow Pass, the map's new page, and his line about the passes.",
+        "declared_after": {
+          "map": "OneIsland_PokemonCenter_1F",
+          "tiles": [
+            [
+              15,
+              7
+            ]
+          ],
+          "facing": "north"
+        }
+      }
+    ]
+  }
+}

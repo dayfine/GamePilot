@@ -63,7 +63,7 @@ let sweeper_option =
 let sevii_story =
   program ~id:"frlg.sevii_story" ~name:"Sevii Story" ~category:Story
     ~description:"Plays the Sevii Islands story after the Cinnabar Gym."
-    ~dir:"sevii_story" ~backends:[ Mgba ]
+    ~dir:"sevii_story" ~backends:[ Mgba; Switch ]
     ~options:[ sweeper_option; fly_slot_option ]
     ()
 

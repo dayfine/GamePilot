@@ -1708,6 +1708,88 @@ position CinnabarIsland (21, 7) south
 item meteorite x0
 item moon-stone gained 1
 no repeat
+== sevii_story/plans/07-celio-asks-for-ruby.plan.json
+frlg 07-celio-asks-for-ruby from anywhere outdoors: 2 game_action, 2 route, 1 talk
+fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
+to_vermilion_sailor: [run] route to VermilionCity (24, 32) south
+sail_one_island: [ferry] game_action {"to":"OneIsland"} => OneIsland_Harbor (8, 5) south
+below_celio: [run] route to OneIsland_PokemonCenter_1F (15, 7) north
+celio_asks_for_ruby: talk
+retries 0
+postconditions:
+position OneIsland_PokemonCenter_1F (15, 7) north
+item tri-pass at least 1
+no repeat
+== sevii_story/plans/08-mt-ember-rockets.plan.json
+frlg 08-mt-ember-rockets from OneIsland_PokemonCenter_1F (15, 7) north: 4 game_action, 10 route, 1 step, 3 scene, 2 talk, 2 battle
+lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+to_kindle_south_shore: [run] route to OneIsland_KindleRoad (3, 132) east
+repel: [use_item] game_action {"item":"super-repel"}
+surf_kindle_south: [surf] game_action {} => OneIsland_KindleRoad (4, 132) east
+to_kindle_mid_landing: [run] route to OneIsland_KindleRoad (9, 123) north fighting trainers
+to_kindle_joggers_gap: [run] route to OneIsland_KindleRoad (13, 66) north fighting trainers
+through_joggers_gap: [run] route to OneIsland_KindleRoad (13, 61) north fighting trainers
+to_kindle_north_shore: [run] route to OneIsland_KindleRoad (11, 52) north fighting trainers
+surf_kindle_north: [surf] game_action {} => OneIsland_KindleRoad (11, 51) north
+to_kindle_north_landing: [run] route to OneIsland_KindleRoad (11, 19) north fighting trainers
+below_password_row: [run] route to MtEmber_Exterior (38, 44) north
+onto_password_row: step north => MtEmber_Exterior (38, 43) north
+password_scene: scene => MtEmber_Exterior (38, 43) north
+below_grunt_right: [run] route to MtEmber_Exterior (42, 41) north
+challenge_grunt_right: talk
+grunt_right: battle => MtEmber_Exterior (42, 41) north
+grunt_right_after: scene => MtEmber_Exterior (42, 41) north
+below_grunt_left: [run] route to MtEmber_Exterior (41, 41) north
+challenge_grunt_left: talk
+grunt_left: battle => MtEmber_Exterior (41, 41) north
+grunts_leave: scene => MtEmber_Exterior (41, 41) north
+into_ruby_path: [run] route to MtEmber_RubyPath_1F (22, 16) north
+retries 0
+postconditions:
+position MtEmber_RubyPath_1F (22, 16) north
+no repeat
+== sevii_story/plans/09-ruby-path.plan.json
+frlg 09-ruby-path from MtEmber_RubyPath_1F (22, 16) north: 8 game_action, 7 route
+repel: [use_item] game_action {"item":"super-repel"} => MtEmber_RubyPath_1F (22, 16) north
+to_b2f_boulder: [run] route to MtEmber_RubyPath_B2F (8, 3) east
+push_b2f_first: [push_boulder] game_action {"direction":"east","tiles":2,"activate":true} => MtEmber_RubyPath_B2F (10, 3) east
+west_of_b2f_second: [run] route to MtEmber_RubyPath_B2F (11, 5) east
+push_b2f_second: [push_boulder] game_action {"direction":"east","tiles":1} => MtEmber_RubyPath_B2F (12, 5) east
+below_b2f_third: [run] route to MtEmber_RubyPath_B2F (12, 3) north
+push_b2f_third: [push_boulder] game_action {"direction":"north","tiles":1} => MtEmber_RubyPath_B2F (12, 2) north
+to_b3f_boulder: [run] route to MtEmber_RubyPath_B3F (9, 4) east
+push_b3f_first: [push_boulder] game_action {"direction":"east","tiles":1,"activate":true} => MtEmber_RubyPath_B3F (10, 4) east
+above_b3f_first: [run] route to MtEmber_RubyPath_B3F (11, 3) south
+push_b3f_first_down: [push_boulder] game_action {"direction":"south","tiles":1} => MtEmber_RubyPath_B3F (11, 4) south
+east_of_b3f_row13: [run] route to MtEmber_RubyPath_B3F (16, 13) west
+push_b3f_row13: [push_boulder] game_action {"direction":"west","tiles":10} => MtEmber_RubyPath_B3F (6, 13) west
+to_ruby: [run] route to MtEmber_RubyPath_B5F (8, 7) west
+take_ruby: [pick_up_item] game_action {"item":"ruby"}
+retries 0
+postconditions:
+position MtEmber_RubyPath_B5F (8, 7) west
+item ruby gained 1
+no repeat
+== sevii_story/plans/10-rainbow-pass.plan.json
+frlg 10-rainbow-pass from MtEmber_RubyPath_B5F (8, 7) west: 4 game_action, 5 route, 1 answer, 1 scene
+escape_rope: [use_item] game_action {"item":"escape-rope"} => MtEmber_Exterior (42, 40)
+repel: [use_item] game_action {"item":"super-repel"} => MtEmber_Exterior (42, 40)
+to_kindle_north_landing: [run] route to OneIsland_KindleRoad (11, 19) south
+surf_kindle_north: [surf] game_action {} => OneIsland_KindleRoad (11, 20) south
+to_kindle_north_shore: [run] route to OneIsland_KindleRoad (11, 52) south fighting trainers
+to_kindle_mid_landing: [run] route to OneIsland_KindleRoad (9, 123) south fighting trainers
+surf_kindle_south: [surf] game_action {} => OneIsland_KindleRoad (9, 124) south
+to_kindle_south_shore: [run] route to OneIsland_KindleRoad (3, 132) west fighting trainers
+below_celio: [run] route to OneIsland_PokemonCenter_1F (15, 7) north
+celio_favor: answer yes
+rainbow_pass: scene => OneIsland_PokemonCenter_1F (15, 7) north
+retries 0
+postconditions:
+position OneIsland_PokemonCenter_1F (15, 7) north
+item rainbow-pass at least 1
+item ruby x0
+item tri-pass x0
+no repeat
 == static_rng/plans/01-static-rng.plan.json
 frlg 01-static-rng from (no start): 3 game_action
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
