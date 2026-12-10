@@ -94,8 +94,23 @@ let island_trip from to_name list =
   | (to_, _) :: _ as found -> Ok { from; to_; choices = List.map snd found }
   | [] -> bad (Printf.sprintf "%s%s's list has no %s" where from to_name)
 
+(* Navel Rock's and Birth Island's sailors sail only back to Vermilion
+   (MULTICHOICE_SEAGALLOP_VERMILION: VERMILION, EXIT). *)
+let return_trip from to_name =
+  if to_name = vermilion then
+    Ok
+      {
+        from;
+        to_ = vermilion_city;
+        choices = [ { list = Script_menu.seagallop_return; row = 0 } ];
+      }
+  else bad (Printf.sprintf "%s%s's list has no %s" where from to_name)
+
+let ticket_harbors = [ navel_rock.harbor; birth_island.harbor ]
+
 let trip_on from to_name =
   match (List.assoc_opt from islands, ticket_trip from to_name) with
+  | _, _ when List.mem from ticket_harbors -> return_trip from to_name
   | _, Some trip when from = vermilion -> Ok trip
   | None, _ -> bad (where ^ "no Seagallop list is read at " ^ from)
   | Some list, _ -> island_trip from to_name list
@@ -153,17 +168,29 @@ let pick c =
       M.fail "no_seagallop_list"
         (Printf.sprintf "the list's cursor stayed on %d, not %d" at c.row)
 
+(* A box held still this long with neither list nor arrow is a script's
+   button wait (pret's msgbox), a page all the same. *)
+let arrowless_page_ms = 2000
+
+let list_or_page trip =
+  let ready m = shown_choice trip m <> None || Dialog.advance_arrow m in
+  match Effects.await ~timeout_ms:arrowless_page_ms ready with
+  | Holds m -> shown_choice trip m
+  | Timeout -> (
+      match Effects.read () with
+      | Some m when Dialog.dialog_up m -> None
+      | _ ->
+          shown_choice trip
+            (M.await_screen ~timeout_ms:list_timeout_ms
+               ~code:"no_seagallop_list" "the sailor's list" ready))
+
 (* Pages before the list: Vermilion's "Ah, you have a TRI-PASS."
    (VermilionCity_Text_BoardSeagallopTriPass), and a ticket's first showing
-   (VermilionCity_EventScript_ShowMysticTicket); each ends on its advance
-   arrow, and A turns it. The Sevii sailors ask at once. *)
+   (VermilionCity_EventScript_ShowMysticTicket), whose last page ("We'll be
+   happy to take you to NAVEL ROCK anytime.") waits with no arrow; A turns
+   each. The Sevii sailors ask at once. *)
 let rec open_list trip pages =
-  let m =
-    M.await_screen ~timeout_ms:list_timeout_ms ~code:"no_seagallop_list"
-      "the sailor's list" (fun m ->
-        shown_choice trip m <> None || Dialog.advance_arrow m)
-  in
-  match shown_choice trip m with
+  match list_or_page trip with
   | Some c -> c
   | None when pages < M.max_pages ->
       M.press Wire.A ~cooldown_ms:M.page_press_ms;
