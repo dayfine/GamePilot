@@ -8,7 +8,11 @@
    does (Sim_walk), from the pose the plan gives before it, and passes when the
    sim's player ends on its target where the walker reckons it, and on the
    event's declared_after when it has one. A route the sim cannot walk yet is
-   listed with why. *)
+   listed with why. The sim's trainers stand as if beaten, so a route that
+   fights trainers is walked as one whose trainers all are; a Strength push
+   leaves the player behind the boulder, and the walks after it are planned
+   round the boulder where it stands, as the runner reckons them
+   (Strength_push). *)
 
 open Frlg_checkpoints
 open Frlg_overworld
@@ -16,7 +20,7 @@ open Sim_walk
 module Plan = Pokemon_engine.Plan
 module Pose = Pokemon_engine.Pose
 
-let world =
+let loaded_world =
   match Checkpoint_run.load_world () with Ok w -> w | Error e -> failwith e
 
 (* Where the player stands before the next event, as far as the plan says: a
@@ -52,10 +56,16 @@ let menu_actions =
     "save_game";
   ]
 
+(* An item used from the bag: all but an Escape Rope leave the player where
+   they stand. *)
+let item_stays args =
+  Json_field.string_opt ~where:"" "item" args <> Ok (Some "escape-rope")
+
 (* The events that never move the player: the pose carries over them. *)
 let stays (event : Plan.event) =
   match (event.kind, event.way) with
   | (Talk | Answer _ | Save | Game Heal), _ -> true
+  | Named_action args, Some "use_item" -> item_stays args
   | Named_action _, Some way -> List.mem way menu_actions
   | (Scene | Named_action _ | Game _), _ -> false
 
@@ -81,32 +91,48 @@ let after_event pose (event : Plan.event) =
 
 (* A route planned and walked clean, with its fault sweep's lines and
    tallies. *)
-let walk_route ?declared (route : Pokemon_engine.Pokemon_action.route) from =
+let walk_route ?declared world (route : Pokemon_engine.Pokemon_action.route)
+    from =
   match Sim_walk.plan ?declared world route from with
   | Error e -> (Not_walked e, [], [])
   | Ok planned -> Fault_sweep.sweep planned
 
-(* A walk with no faults comes to the same from the same start to the same
-   declared end: plans share their walks (to a Center's PC, to its nurse), and
-   each is planned once. *)
+(* A walk with no faults comes to the same from the same start, past the
+   same boulders, to the same declared end: plans share their walks (to a
+   Center's PC, to its nurse), and each is planned once. *)
 let walked = Hashtbl.create 64
 
-let walk_once ?declared route from =
-  match Hashtbl.find_opt walked (route, from, declared) with
+let walk_once ?declared (world : Frlg_steps.world) route from =
+  let key = (route, from, world.boulders, declared) in
+  match Hashtbl.find_opt walked key with
   | Some outcome -> outcome
   | None ->
-      let outcome = walk_route ?declared route from in
-      Hashtbl.add walked (route, from, declared) outcome;
+      let outcome = walk_route ?declared world route from in
+      Hashtbl.add walked key outcome;
       outcome
 
-let route_outcome ?declared pose (route : Pokemon_engine.Pokemon_action.route) =
+let route_outcome ?declared world pose
+    (route : Pokemon_engine.Pokemon_action.route) =
   match pose with
-  | _ when route.fight_trainers ->
-      ( Not_walked "it fights trainers: no trainer sees the player on the sim",
-        [],
-        [] )
   | Unknown why -> (Not_walked ("no start pose: " ^ why), [], [])
-  | Known from -> walk_once ?declared route from
+  | Known from -> walk_once ?declared world route from
+
+(* After a Strength push from a known pose: the player [tiles] that way,
+   behind the boulder, and the world with the boulder moved. *)
+let after_push world pose (event : Plan.event) args =
+  match (pose, Frlg_actions.Strength_push.args_of args) with
+  | Known (from : Pose.observed), Ok a -> (
+      match Route_target.place_of world from with
+      | Ok place ->
+          let at =
+            List.fold_left
+              (fun p _ -> Grid_geometry.Tile_pos.next p a.direction)
+              from.at_tile (List.init a.tiles Fun.id)
+          in
+          ( Frlg_steps.with_boulder_pushed world place a.direction a.tiles,
+            Known { from with at_tile = at; faces = Some a.direction } )
+      | Error e -> (world, Unknown e))
+  | _ -> (world, after_event pose event)
 
 (* The pose after a route: where the walker reckons a walked one, as the
    runner takes it; after one not walked or failed, its target when that is
@@ -121,7 +147,7 @@ let after_route id (route : Pokemon_engine.Pokemon_action.route) = function
 
 (* After a [step]: one press from a known pose, as the runner reckons it
    (Route_step), unless the event declares its end. *)
-let after_step pose (event : Plan.event) direction =
+let after_step world pose (event : Plan.event) direction =
   match (event.declared_after, pose) with
   | None, Known from -> (
       match Route_target.place_of world from with
@@ -134,7 +160,7 @@ let after_step pose (event : Plan.event) direction =
   | _ -> after_event pose event
 
 (* A plan's [legs], walked clean and swept as a route is. *)
-let legs_outcome ?declared pose legs =
+let legs_outcome ?declared world pose legs =
   match pose with
   | Unknown why -> (Not_walked ("no start pose: " ^ why), [], [])
   | Known from -> (
@@ -153,14 +179,14 @@ let ready_route target : Pokemon_engine.Pokemon_action.route =
 (* Each route, ready and legs event's id, outcome, sweep lines and sweep
    tallies. *)
 let walk_plan (plan : Plan.t) =
-  let rec go pose walks = function
+  let rec go world pose walks = function
     | [] -> List.rev walks
     | (event : Plan.event) :: rest -> (
         let walked route =
           let ((outcome, _, _) as walk) =
-            route_outcome ?declared:event.declared_after pose route
+            route_outcome ?declared:event.declared_after world pose route
           in
-          go
+          go world
             (after_route event.id route outcome)
             ((event.id, walk) :: walks)
             rest
@@ -170,14 +196,20 @@ let walk_plan (plan : Plan.t) =
         | Game (Ready target) -> walked (ready_route target)
         | Game (Legs { legs; _ }) ->
             let ((outcome, _, _) as walk) =
-              legs_outcome ?declared:event.declared_after pose legs
+              legs_outcome ?declared:event.declared_after world pose legs
             in
-            go (after_legs event.id outcome) ((event.id, walk) :: walks) rest
+            go world
+              (after_legs event.id outcome)
+              ((event.id, walk) :: walks)
+              rest
         | Game (Step direction) ->
-            go (after_step pose event direction) walks rest
-        | _ -> go (after_event pose event) walks rest)
+            go world (after_step world pose event direction) walks rest
+        | Named_action args when event.way = Some "push_boulder" ->
+            let world, pose = after_push world pose event args in
+            go world pose walks rest
+        | _ -> go world (after_event pose event) walks rest)
   in
-  go (start_pose plan.checkpoint) [] plan.checkpoint.events
+  go loaded_world (start_pose plan.checkpoint) [] plan.checkpoint.events
 
 let plan_files dir =
   Sys.readdir dir |> Array.to_list
