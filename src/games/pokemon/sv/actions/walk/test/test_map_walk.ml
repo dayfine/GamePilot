@@ -782,7 +782,7 @@ let test_reckon_tolerance _ =
     (equal_to 25.)
 
 (* Scarlet 09.06 at night (2026-12-10): ice_02, a 9703 ms ride east, met wild
-   battles part way; the minimap read nothing after the first, and a spot 40
+   battles part way; the minimap read nothing after the first, and a spot 63
    px south-west of the start after the second. Here the battle cuts the
    hold 3000 ms in: the ride got 40 px east, to [ice_ridden]. *)
 let ice_start = pt 823. 353.
@@ -870,6 +870,28 @@ let test_ice_02_battles_replayed _ =
   assert_that
     (List.filteri (fun i _ -> i < 3) walks)
     (equal_to [ 9703; MW.estimate_hold_ms; MW.estimate_hold_ms ])
+
+(* A 200 px walk from an estimate: two capped holds, then reads. They spend
+   none of the leg's corrections, so the full hold and one correction after
+   them still arrive (counted, the third walk's read would be Off_target). *)
+let test_capped_holds_keep_the_correction_budget _ =
+  let steps, _, walks =
+    fake_game_steps ~held:(ref [ 1000 ])
+      ~interrupts:(ref [ MW.Continue; MW.Battle_over ])
+      [
+        Some (pt 100. 300.);
+        None;
+        None;
+        Some (pt 100. 250.);
+        Some (pt 100. 112.);
+        Some (pt 100. 100.5);
+      ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 100. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that
+    (List.filteri (fun i _ -> i >= 1 && i <= 2) (List.rev !walks))
+    (equal_to [ MW.estimate_hold_ms; MW.estimate_hold_ms ])
 
 (* A battle met before a walk (no hold since the read): a far read after it
    is checked as a hold's end is, and the walk goes on from where it was. *)
@@ -985,6 +1007,8 @@ let () =
            "a read off the ride after a battle is checked on the map"
            >:: test_read_off_the_ride_after_a_battle_is_checked_on_the_map;
            "09.06's ice_02 battles replayed" >:: test_ice_02_battles_replayed;
+           "capped holds keep the correction budget"
+           >:: test_capped_holds_keep_the_correction_budget;
            "a battle before a walk checks the read"
            >:: test_battle_before_a_walk_checks_the_read;
          ])

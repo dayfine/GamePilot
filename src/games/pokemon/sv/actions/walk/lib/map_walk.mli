@@ -50,8 +50,9 @@ type game_steps = {
       *)
   walk_forward : hold_ms:int -> int;
       (** Hold the left stick forward for [hold_ms] and release; the ms held
-          before a wild battle cut the hold ({!Timed_hold.cut_after}), else
-          [hold_ms]. *)
+          before the overworld went, when the hold sees it (a ride,
+          {!Timed_hold.hold_measured}); on foot the hold runs blind and returns
+          [hold_ms], an upper bound. *)
   read_on_map :
     around:Stick_walk.Map_leg.point * float ->
     (Stick_walk.Map_leg.point, Engine_run.Failure.cause) result;

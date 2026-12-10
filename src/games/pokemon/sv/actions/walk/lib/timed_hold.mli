@@ -18,18 +18,28 @@ type game_steps = {
 }
 (** What a timed hold reads and does in the game. *)
 
+val walk_release_ms : int
+(** The release after a walk's forward hold (400 ms). *)
+
+val send_forward :
+  ?by:Sv_rules.Walk_args.travel ->
+  Sv_actions.Story_input.submit ->
+  hold_ms:int ->
+  unit
+(** The stick held forward for [hold_ms] by [by] (default on foot; a dash
+    dashes), then released; nothing for a hold of 0 or less. *)
+
 val hold_measured :
-  mounted:bool ->
+  by:Sv_rules.Walk_args.travel ->
   race:(Wire.command list -> stop:(Story_walk.screen -> bool) -> bool) ->
   now:(unit -> float) ->
   submit:Sv_actions.Story_input.submit ->
-  send:(Sv_actions.Story_input.submit -> hold_ms:int -> unit) ->
   hold_ms:int ->
   int
-(** [send]'s hold for [hold_ms] and the ms it ran: a mounted hold races, and
-    ends when the overworld, once seen, goes (a wild battle stops the ride
-    there); on foot (doors and ladders hide the map) it runs blind, and counts
-    whole. A map walk's hold ({!Map_walk}). *)
+(** {!send_forward}'s hold for [hold_ms] and the ms it ran: a mounted hold
+    races, and ends when the overworld, once seen, goes (a wild battle stops the
+    ride there); on foot (doors and ladders hide the map) it runs blind, and
+    counts whole. A map walk's hold ({!Map_walk}). *)
 
 val hold :
   game_steps ->

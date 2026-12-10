@@ -60,8 +60,9 @@ let face steps ~heading_deg =
 
 (* From an estimate (no read confirms where the player is) a hold goes at
    most [estimate_hold_ms], then reads: a wrong estimate costs a short ride,
-   not a whole leg's (Scarlet 09.06 rode 13 s from one into a lake). *)
+   not a whole leg's. *)
 let estimate_hold_ms = 3_000
+let capped ~reckoned hold_ms = reckoned > 0 && hold_ms > estimate_hold_ms
 
 let hold_text ~planned_ms hold_ms =
   if hold_ms = planned_ms then Printf.sprintf "hold %d ms" hold_ms
@@ -77,7 +78,7 @@ let move_step steps ~name (w : Leg.waypoint) pos ~heading ~hold_ms ~correction
   in
   let planned_ms = hold_ms in
   let hold_ms =
-    if reckoned > 0 then min hold_ms estimate_hold_ms else hold_ms
+    if capped ~reckoned hold_ms then estimate_hold_ms else hold_ms
   in
   log steps ~name
     (Printf.sprintf "%s %s from %s -> %s, heading %.1f, %s." w.name label
@@ -168,8 +169,10 @@ let rec after_walk steps ~name ~watch physics (w : Leg.waypoint) leg ~from
       let* next_pos = watch_stall ~name ~watch w ~hold_ms next_pos in
       follow_leg steps ~name ~watch physics w leg next_pos ~reckoned ~resumes
 
+(* A capped hold is a look ahead, not one of the leg's corrections: the leg
+   goes on as [before] it, so a long leg from an estimate keeps its budget. *)
 and follow_move steps ~name ~watch physics (w : Leg.waypoint) pos ~reckoned
-    ~resumes = function
+    ~resumes ~before = function
   | _, Leg.Arrived -> arrive steps ~name ~watch physics w pos ~reckoned ~resumes
   | _, Off_target -> Error (off_target ~name w pos)
   | _, Pin_not_read -> Error (pin_lost ~name w)
@@ -178,6 +181,7 @@ and follow_move steps ~name ~watch physics (w : Leg.waypoint) pos ~reckoned
       let* next_pos = steps.read_position ~last:pos in
       follow_leg steps ~name ~watch physics w leg next_pos ~reckoned ~resumes
   | leg, Walk { heading; hold_ms; correction } ->
+      let leg = if capped ~reckoned hold_ms then before else leg in
       let* hold_ms =
         move_step steps ~name w pos ~heading ~hold_ms ~correction ~reckoned
       in
@@ -224,7 +228,7 @@ and follow_leg steps ~name ~watch physics (w : Leg.waypoint) leg pos ~reckoned
       follow_leg steps ~name ~watch physics w fresh next_pos ~reckoned ~resumes
   | Continue ->
       follow_move steps ~name ~watch physics w pos ~reckoned ~resumes
-        (Leg.next leg pos)
+        ~before:leg (Leg.next leg pos)
 
 let walk_waypoint steps ~name physics (pos, stopped, reckoned)
     (w : Leg.waypoint) =

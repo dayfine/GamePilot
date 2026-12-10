@@ -105,7 +105,6 @@ let turn_steps steps ~name : Camera_turn.game_steps =
     log = steps.log;
   }
 
-let walk_release_ms = 400
 let indoor_release_ms = 800
 let mash_limit_ms = 360_000
 let max_wild_battles = 3
@@ -133,12 +132,6 @@ let battle_start_steps steps ~name =
   Battle_start.story_game_steps (battle_steps steps ~name)
     ~race:(race_story steps)
 
-let send_forward ?(by = Walk.On_foot) submit ~hold_ms =
-  if hold_ms <= 0 then ()
-  else if by = Walk.Ride_dash then
-    Input.dash_forward submit ~hold_ms ~release_ms:walk_release_ms
-  else Input.stick_with submit (0., 1.) ~hold_ms ~release_ms:walk_release_ms
-
 (* A walk that ends in a battle fights no wild one (Battle_start). *)
 let path_interrupt steps ~name ~by ~until ~wild_move ~expect_talk =
   if until = Some Walk.Battle then
@@ -155,9 +148,8 @@ let map_walk_steps steps ~name ~map ~by ~expect_talk ~until ~wild_move :
       path_interrupt steps ~name ~by ~until ~wild_move ~expect_talk;
     face = face_heading steps ~name;
     walk_forward =
-      Timed_hold.hold_measured ~mounted:(Walk.mounted by)
-        ~race:(race_story steps) ~now:steps.now ~submit:steps.submit
-        ~send:(send_forward ~by);
+      Timed_hold.hold_measured ~by ~race:(race_story steps) ~now:steps.now
+        ~submit:steps.submit;
     read_on_map =
       Map_check.read_point
         {
@@ -209,7 +201,7 @@ let hold_legs steps ~name ~by ~until ~wild_move (first : Walk.leg) legs ~send =
 
 let play_leg steps ~name ~by ~until ~wild_move leg =
   hold_legs steps ~name ~by ~until ~wild_move leg [ leg ]
-    ~send:(send_forward ~by)
+    ~send:(Timed_hold.send_forward ~by)
 
 let play_each_leg steps ~name ~by ~until ~wild_move legs =
   Move_sequence.play
@@ -224,7 +216,7 @@ let play_legs steps ~name ~by ~until ~wild_move legs =
   match legs with
   | first :: _ :: _ when by = Walk.Ride_dash ->
       hold_legs steps ~name ~by ~until ~wild_move first legs
-        ~send:(Input.dash_steered ~legs ~release_ms:walk_release_ms)
+        ~send:(Input.dash_steered ~legs ~release_ms:Timed_hold.walk_release_ms)
   | _ -> play_each_leg steps ~name ~by ~until ~wild_move legs
 
 let play_path steps ~name ~by ~until ~wild_move = function

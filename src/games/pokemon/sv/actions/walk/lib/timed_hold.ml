@@ -8,7 +8,18 @@ type game_steps = {
   log : string -> unit;
 }
 
+module Input = Sv_actions.Story_input
+module Walk = Sv_rules.Walk_args
+
 let ( let* ) = Result.bind
+let walk_release_ms = 400
+
+let send_forward ?(by = Walk.On_foot) submit ~hold_ms =
+  if hold_ms <= 0 then ()
+  else if by = Walk.Ride_dash then
+    Input.dash_forward submit ~hold_ms ~release_ms:walk_release_ms
+  else Input.stick_with submit (0., 1.) ~hold_ms ~release_ms:walk_release_ms
+
 let max_resumes = 3
 
 (* Only a hold that saw the overworld stops when it goes: a hold that starts
@@ -29,8 +40,9 @@ let cut_after ~race ~now ~send ~hold_ms =
   if !stopped then Some (int_of_float (now () -. start)) else None
 
 (* Only a mounted hold races: on foot, doors and ladders hide the map. *)
-let hold_measured ~mounted ~race ~now ~submit ~send ~hold_ms =
-  if not mounted then (
+let hold_measured ~by ~race ~now ~submit ~hold_ms =
+  let send = send_forward ~by in
+  if not (Walk.mounted by) then (
     send submit ~hold_ms;
     hold_ms)
   else
