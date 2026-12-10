@@ -49,7 +49,6 @@
   test_non_shiny_rng
   test_gift_rng
   test_static_rng
-  test_roaming_rng
   test_pokedex_entry
   test_skip_conditions
   test_naming_entry
@@ -96,7 +95,6 @@
   test_non_shiny_rng
   test_gift_rng
   test_static_rng
-  test_roaming_rng
   test_pokedex_entry
   test_skip_conditions
   test_naming_entry
@@ -478,3 +476,18 @@
   gamepilot.frlg_actions)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_roaming_rng)
+ (modules test_roaming_rng)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.wire
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.run_options
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_test_matcher)))

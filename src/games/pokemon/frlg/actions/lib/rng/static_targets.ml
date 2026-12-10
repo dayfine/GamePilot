@@ -42,7 +42,7 @@ let roamers =
     (fun species ->
       {
         species;
-        level = bird_level;
+        level = Frlg_rng.Pokemon_generation.roamer_level;
         place = "anywhere in Kanto, released by Celio";
         trigger = Give_sapphire;
       })

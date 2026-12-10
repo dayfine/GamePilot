@@ -152,8 +152,6 @@ let apply_rolling_hit ~log ~label ~persistence ~calibrator ~used_boot_offset_ms
       accept_rolling ~log ~label ~persistence ~used_boot_offset_ms
         ~used_ingame_offset ~used_csf_offset state estimate
 
-let roamer_level = 50
-
 let search encounter ~species ~target
     (base_stats, delays, seeds, target_seed_index) obs =
   match encounter with
@@ -164,7 +162,7 @@ let search encounter ~species ~target
       (* The fork's RoamingLegendaryRng reads the level as 50, the roamer's. *)
       MS.search_method1 ~roaming:true ~base_stats ~delays ~seeds
         ~target_seed_index ~target_advance:target.advance
-        { obs with level = roamer_level }
+        { obs with level = R.Pokemon_generation.roamer_level }
   | Wild { slots; super_rod } ->
       MS.search_wild ~slots ~super_rod ~species ~base_stats ~delays ~seeds
         ~target_seed_index ~target_advance:target.advance obs
