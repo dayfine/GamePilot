@@ -47,7 +47,7 @@
         "args": {
           "to": "NavelRock"
         },
-        "why": "Take the Seagallop Ferry to Navel Rock (requires Rainbow Pass / VAR_MAP_SCENE_ONE_ISLAND_POKEMON_CENTER_1F >= 5, MysticTicket in Key Items, and FLAG_ENABLE_SHIP_NAVEL_ROCK). Blocked on OCaml Seagallop.ml support: add VermilionCity as a departure harbor, add \"NavelRock\" (harbor \"NavelRock_Harbor\") to Seagallop.islands, handle the one-time FLAG_SHOWN_MYSTIC_TICKET dialog, and read MULTICHOICE_SEVII_NAVEL (17, 6) / MULTICHOICE_SEVII_NAVEL_BIRTH (13, 5) where Navel Rock is row 1."
+        "why": "The Seagallop to Navel Rock (Rainbow Pass, the MysticTicket in Key Items and FLAG_ENABLE_SHIP_NAVEL_ROCK): Navel Rock is row 1 of the sailor's list (MULTICHOICE_SEVII_NAVEL, or MULTICHOICE_SEVII_NAVEL_BIRTH with the AuroraTicket too). The ferry lands at NavelRock_Harbor (8, 5) facing south."
       }
     ]
   },
@@ -55,7 +55,7 @@
     "menu": "full"
   },
   "metadata": {
-    "phase": "draft",
-    "notes": "Draft entry checkpoint for Navel Rock from anywhere outdoors. Flies to VermilionCity, walks to the ferry sailor on the pier at (24, 32) facing south (sailor at (24, 33)), and sails to NavelRock_Harbor (8, 5). Blocked on extending Frlg_actions.Seagallop (currently only OneIsland_Harbor and TwoIsland_Harbor) to support VermilionCity -> NavelRock and its ticket multichoice window."
+    "phase": "testing",
+    "notes": "Navel Rock has no PC and no way out but the ferry: the chain's two catches need two free party slots, which the runner's make-room step frees before this checkpoint when the party is too full. The Fly uses --options fly_slot=N."
   }
 }
