@@ -1,0 +1,74 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 038, PokemonSV_AutoStory_Segment_17.cpp (checkpoint_38), from the receptionist on",
+    "notes": "Starts by Cascarrafa Gym after Nemona's talk, where 07.05 ends. Turns to the fork's heading (360 - rad x 180 / pi), walks forward pressing A into the Gym and to the receptionist, beats Kofu and clears the talk after, then walks back out of the building, as the fork does. Where it differs: the fork flies on to Porto Marinada Pokecenter, left for the next checkpoint; and the heal rule is GamePilot's own (the fork never heals). A pbf_wait is a centred stick ([0, 0, ms]). Ends outside the Gym's door."
+  },
+  "checkpoint": {
+    "id": "07.06-kofu",
+    "title": "Beat Kofu, the Cascarrafa Gym Leader",
+    "events": [
+      {
+        "id": "talk_receptionist",
+        "kind": "walk",
+        "why": "turned to the fork's heading, forward pressing A into the Gym to the receptionist, as the fork's walk_forward_until_dialog spamming A",
+        "args": {
+          "legs": [
+            [175.3, 0]
+          ],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "kofu_battle",
+        "kind": "trainer_battle",
+        "time_limit_s": 900,
+        "why": "the receptionist's talk, its prompt (A) and Kofu's battle, as the fork's clear_dialog to the battle and run_trainer_battle_press_A. Moves: slot 0 (the lead's first fire move), then 1, 3, 2. A Super Potion (the best HP item the Bag holds) on the lead when its HP bar is under 50%, up to 10.",
+        "args": {
+          "confirm_intro": true,
+          "moves": [0, 1, 3, 2],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 50,
+              "max_uses": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "after_kofu",
+        "kind": "mash_until_overworld",
+        "why": "the talk after the battle and the badge, as the fork's mash of A to the overworld, inside the Gym building",
+        "args": {}
+      },
+      {
+        "id": "leave_gym",
+        "kind": "walk",
+        "why": "backward out of the Gym building (the fork's 2.4 s down), then 3 s for the load",
+        "args": {
+          "sticks": [
+            [0, -1, 2400],
+            [0, 0, 3000]
+          ]
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "mash_until_overworld",
+        "why": "the overworld outside the Gym's door, as the fork's wait_for_overworld; B waits out the load and never starts a talk",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

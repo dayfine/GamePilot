@@ -126,6 +126,11 @@
       "region": "paldea",
       "at": [509, 776],
       "note": "the forest path just north-west of the Team Star (Poison) base's gate, where 05.21 ends, measured from area_three_pokecenter's icon on the map opened there at default zoom in a 640-wide frame; set so the fly stops about 40 px short of that icon, where the snap still sees it past the cursor's ring (console A, Scarlet, 2026-12-09)"
+    },
+    "porto_marinada_plaza": {
+      "region": "paldea",
+      "at": [-892, 724],
+      "note": "Porto Marinada's central plaza by Kofu, where 07.04 ends: Porto Marinada Pokecenter's icon is 370 px west and 181 px south of cascarrafa_west_pokecenter at default zoom in a 640-wide frame (measured on the map zoomed out one step, x0.8 from 1080p), and the plaza 83 px west and 37 px south of that icon"
     }
   }
 }
