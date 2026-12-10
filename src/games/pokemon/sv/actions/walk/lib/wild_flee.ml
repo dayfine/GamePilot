@@ -6,6 +6,7 @@ type game_steps = {
   read_screen : unit -> screen;
   read_battle_slot : unit -> int option;
   read_move_slot : unit -> int option;
+  read_next_pokemon_prompt : unit -> int option;
   submit : Wire.command list -> unit;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
@@ -38,18 +39,40 @@ let step_toward_move steps slot =
   else if slot < trapped_move then Input.press steps.submit Wire.Down
   else Input.press steps.submit Wire.Up
 
+(* The prompt a wild battle shows when the lead faints: row 0 sends in the
+   next Pokémon, row 1 runs. *)
+let run_row = 1
+
+type off_menu = Pressed_at of float | Lead_fainted of int
+
 (* One step off the battle menu: [on_moves] on the move menu, B through
-   dialog (A could answer yes to "learn a new move?") and unknown screens.
-   Returns when a button was last pressed. *)
+   dialog (A could answer yes to "learn a new move?") and unknown screens, but
+   the faint prompt on a screen unknown for 5 s, which B does not leave. *)
 let off_menu steps s ~move ~on_moves ~pressed_at =
   let unknown = steps.now () -. pressed_at >= float_of_int unknown_screen_ms in
   match move with
-  | Some _ -> Input.press steps.submit on_moves |> steps.now
-  | None when s.dialog || unknown ->
-      Input.press steps.submit Wire.B |> steps.now
+  | Some _ -> Pressed_at (Input.press steps.submit on_moves |> steps.now)
+  | None when s.dialog ->
+      Pressed_at (Input.press steps.submit Wire.B |> steps.now)
+  | None when unknown -> (
+      match steps.read_next_pokemon_prompt () with
+      | Some row -> Lead_fainted row
+      | None -> Pressed_at (Input.press steps.submit Wire.B |> steps.now))
   | None ->
       Input.wait steps.submit step_wait_ms;
-      pressed_at
+      Pressed_at pressed_at
+
+(* Run on the faint prompt: Down to it, a look that the cursor is there, A. *)
+let answer_prompt steps row =
+  steps.log "the lead fainted; choosing Run on the next-Pokémon prompt.";
+  if row <> run_row then (
+    Input.press steps.submit Wire.Down;
+    Input.wait steps.submit step_wait_ms);
+  let on_run =
+    row = run_row || steps.read_next_pokemon_prompt () = Some run_row
+  in
+  if on_run then Input.press steps.submit Wire.A;
+  steps.now ()
 
 (* One step of a trapped fight: Fight on the battle menu, [trapped_move] on
    the move menu, B through the turn's lines. *)
@@ -115,7 +138,9 @@ let rec flee_until_overworld steps f =
 and flee_off_menu steps f s =
   let move = steps.read_move_slot () in
   let pressed_at =
-    off_menu steps s ~move ~on_moves:Wire.B ~pressed_at:f.pressed_at
+    match off_menu steps s ~move ~on_moves:Wire.B ~pressed_at:f.pressed_at with
+    | Pressed_at t -> t
+    | Lead_fainted row -> answer_prompt steps row
   in
   flee_until_overworld steps { f with left = f.ran; pressed_at }
 
@@ -128,12 +153,18 @@ and flee_on_menu steps f slot =
     flee_until_overworld steps
       { f with runs; ran; left = false; pressed_at = steps.now () })
 
-let flee steps =
+let start steps ~pressed_at =
   flee_until_overworld steps
     {
       runs = 0;
       ran = false;
       left = false;
       deadline = steps.now () +. float_of_int flee_limit_ms;
-      pressed_at = steps.now ();
+      pressed_at;
     }
+
+let flee steps = start steps ~pressed_at:(steps.now ())
+
+let flee_fainted steps row =
+  let pressed_at = answer_prompt steps row in
+  start steps ~pressed_at

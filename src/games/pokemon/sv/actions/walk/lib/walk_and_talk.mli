@@ -55,6 +55,9 @@ type game_steps = {
   read_move_slot : unit -> int option;
       (** {!Sv_readers.Battle_move_menu.read}, while fighting a wild battle
           ({!Walk_wild_battle}). *)
+  read_next_pokemon_prompt : unit -> int option;
+      (** {!Sv_readers.Next_pokemon_prompt.read} on a fresh frame, on a wild
+          battle's screen no other reader knows for 5 s ({!Wild_flee}). *)
   level_up : Pokemon_battle.Level_up.game_steps;
       (** After a wild win ({!After_wild_win}): evolutions let run, moves
           declined ({!Sv_actions.Live_battle_level_up}). *)
