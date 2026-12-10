@@ -227,12 +227,10 @@ let play_path steps ~name ~by ~until ~wild_move = function
   | Walk.Legs legs -> play_legs steps ~name ~by ~until ~wild_move legs
   | Walk.Route { map; start; waypoints; dash_from_px } ->
       let expect_talk = Option.is_some until || not (Walk.mounted by) in
-      Map_walk.walk_route
-        ?start:(Option.map Map_walk.of_point start)
+      Plan_route.walk ?start
         (map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until
            ~wild_move)
-        ~name ~by:(Map_walk.of_travel by)
-        (List.map Map_walk.of_waypoint waypoints)
+        ~name ~by waypoints
   | Walk.Sticks moves -> play_sticks steps ~name moves
 
 let then_log steps ~name line result =

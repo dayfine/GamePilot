@@ -1,7 +1,14 @@
 type leg = Engine_rules.Stick_leg.t = { angle_deg : float; walk_ms : int }
 type stick_move = { x : float; y : float; hold_ms : int; jump : bool }
 type point = { x : float; y : float }
-type waypoint = { name : string; pin : point; stop_radius : float }
+
+type waypoint = {
+  name : string;
+  pin : point;
+  stop_radius : float;
+  confirm : bool;
+}
+
 type travel = On_foot | Ride | Ride_dash
 type ability = Dash | Swim | High_jump | Glide | Climb
 
@@ -87,7 +94,8 @@ let until_words = function
   | Some Orthworm_in_sight -> [ "until orthworm_in_sight" ]
 
 let waypoint_text (w : waypoint) =
-  Printf.sprintf "%s(%.0f,%.0f)" w.name w.pin.x w.pin.y
+  Printf.sprintf "%s(%.0f,%.0f)%s" w.name w.pin.x w.pin.y
+    (if w.confirm then " confirm" else "")
 
 let start_text (p : point) = Printf.sprintf "start(%.0f,%.0f)" p.x p.y
 let dash_from_text px = Printf.sprintf "dash_from(%.0f)" px

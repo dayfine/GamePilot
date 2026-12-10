@@ -1,13 +1,10 @@
 (** The straight line a map walk rides between two points ({!Map_walk}): the
-    ridden part of a hold, or a leg from the previous waypoint to the current
-    one, which a plan lays along the road. A wild battle leaves the player where
-    the ride stopped, on the ridden part's line; the walk takes a read off that
-    line only on the map check ({!Dead_reckoning.after_battle}), and from a spot
-    off the leg's line it rides back onto the line before it goes on to the
-    waypoint, rather than straight across off-road ground.
+    ridden part of a hold, or a leg from the previous waypoint to this one, laid
+    along the road. After a wild battle the walk takes a read off the ridden
+    part only on the map check, and rides back onto the leg's line before going
+    on, rather than across off-road ground.
 
-    Ours: the fork's WorldNavigation never reads the player's position, so it
-    has no line to rejoin. *)
+    Ours: the fork's WorldNavigation never reads the player's position. *)
 
 type t = Stick_walk.Map_leg.point * Stick_walk.Map_leg.point
 (** A line from its first point to its second, in map pixels. *)
@@ -28,11 +25,10 @@ val ahead_px : float
     so the ride back joins the road heading on rather than square to it. *)
 
 val rejoin : t -> Stick_walk.Map_leg.point -> Stick_walk.Map_leg.point option
-(** [rejoin line p]: where a walk at [p] rides first to get back on [line] (a
-    leg from its first point to the waypoint, its second): {!ahead_px} along the
-    line past its point nearest [p], when [p] lies over {!off_line_px} off it;
-    [None] when [p] is on the line, or that point would reach the waypoint (then
-    the walk heads to the waypoint itself). *)
+(** [rejoin line p]: where a walk at [p], over {!off_line_px} off [line], rides
+    first: {!ahead_px} along the line past its point nearest [p]. [None] when
+    [p] is on the line or that point would pass the line's end (the waypoint).
+*)
 
 val rejoin_waypoint :
   t ->

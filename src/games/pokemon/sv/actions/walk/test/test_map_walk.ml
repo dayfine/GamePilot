@@ -1031,10 +1031,66 @@ let test_leg_line_rejoin _ =
   assert_that (rejoin (pt 130. 108.)) (equal_to None);
   assert_that (rejoin (pt 130. 262.)) (equal_to (Some (pt 100. 247.)))
 
+(* A confirm waypoint (09.09's ramp_entry, at a cliff's foot) reached on an
+   estimate, with no map and no reads: the walk fails there, never going on. *)
+let test_confirm_waypoint_on_estimates_fails _ =
+  let steps, _, _ = fake_game_steps [ Some (pt 100. 100.) ] in
+  let res =
+    MW.walk_route ~confirm:[ "ramp" ] steps ~name:"test" ~by:Walk
+      [ wp "ramp" 100. 90. ]
+  in
+  assert_that res
+    (is_error_and_holds
+       (matching
+          (fun (c : Engine_run.Failure.cause) -> Some c.code)
+          (equal_to "waypoint_unconfirmed")))
+
+(* The minimap says arrived; the map check puts the player 7 px short, so the
+   walk corrects north from the map's read, and the next check confirms. *)
+let test_confirm_waypoint_corrects_from_the_map _ =
+  let answers = ref [ pt 100. 97.; pt 100. 90.2 ] in
+  let calls = ref 0 in
+  let read_on_map ~around:_ =
+    incr calls;
+    match !answers with
+    | p :: rest ->
+        answers := rest;
+        Ok p
+    | [] -> no_map ~around:(pt 0. 0., 0.)
+  in
+  let steps, turns, _ =
+    fake_game_steps ~read_on_map
+      [ Some (pt 100. 100.); Some (pt 100. 90.5); Some (pt 100. 90.) ]
+  in
+  let res =
+    MW.walk_route ~confirm:[ "ramp" ] steps ~name:"test" ~by:Walk
+      [ wp "ramp" 100. 90. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !calls (equal_to 2);
+  assert_that (List.hd !turns) (equal_to 0.)
+
+(* A 200 px ride into a confirm waypoint holds at most 2000 ms, then reads. *)
+let test_hold_into_a_confirm_waypoint_is_capped _ =
+  let steps, _, walks = fake_game_steps [ Some (pt 100. 300.) ] in
+  ignore
+    (MW.walk_route ~confirm:[ "ramp" ] steps ~name:"test" ~by:Ride
+       [ wp "ramp" 100. 100. ]);
+  assert_that (List.rev !walks)
+    (matching
+       (function first :: _ -> Some first | [] -> None)
+       (equal_to Sv_walk.Confirm_arrival.hold_ms))
+
 let () =
   run_test_tt_main
     ("Sv_walk.Map_walk"
     >::: [
+           "a confirm waypoint on estimates fails"
+           >:: test_confirm_waypoint_on_estimates_fails;
+           "a confirm waypoint corrects from the map"
+           >:: test_confirm_waypoint_corrects_from_the_map;
+           "a hold into a confirm waypoint is capped"
+           >:: test_hold_into_a_confirm_waypoint_is_capped;
            "09.09: a jump after a battle is checked on the map"
            >:: test_09_09_jump_after_a_battle_is_checked_on_the_map;
            "a walk rejoins the leg's line after a battle"

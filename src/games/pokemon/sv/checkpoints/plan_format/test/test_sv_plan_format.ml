@@ -18,6 +18,7 @@ type waypoint = Sv_rules.Walk_args.waypoint = {
   name : string;
   pin : point;
   stop_radius : float;
+  confirm : bool;
 }
 [@@deriving show]
 
@@ -377,11 +378,13 @@ let decode_cases =
                            name = "bend";
                            pin = { x = 415.; y = 290. };
                            stop_radius = 0.;
+                           confirm = false;
                          };
                          {
                            name = "cliff";
                            pin = { x = 470.; y = 260. };
                            stop_radius = 8.;
+                           confirm = false;
                          };
                        ];
                    };
@@ -392,6 +395,38 @@ let decode_cases =
           {|{"legs": [[0, 500]], "map": "poco_path",
              "route": [{"name": "a", "to": [1, 2]}]}|}
           "give only one of \"legs\", \"route\", or \"sticks\".";
+    "a confirm waypoint decodes"
+    >:: decodes_to "walk"
+          {|{"map": "glaseado", "by": "ride",
+             "route": [{"name": "ramp_entry", "to": [1545, 743],
+                        "confirm": true}]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               wild_move = None;
+               path =
+                 Route
+                   {
+                     map = "glaseado";
+                     start = None;
+                     dash_from_px = None;
+                     waypoints =
+                       [
+                         {
+                           name = "ramp_entry";
+                           pin = { x = 1545.; y = 743. };
+                           stop_radius = 0.;
+                           confirm = true;
+                         };
+                       ];
+                   };
+               until = None;
+             });
+    "a waypoint's unknown field refused"
+    >:: refused "walk"
+          {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "stop": 1}]}|}
+          "route[0].stop is not a waypoint field (name, to, radius, confirm).";
     "route without map refused"
     >:: refused "walk" {|{"route": [{"name": "a", "to": [1, 2]}]}|}
           "map is missing.";
@@ -416,6 +451,7 @@ let decode_cases =
                            name = "west_gate";
                            pin = { x = 1228.; y = 175. };
                            stop_radius = 0.;
+                           confirm = false;
                          };
                        ];
                    };
@@ -442,6 +478,7 @@ let decode_cases =
                            name = "a";
                            pin = { x = 1.; y = 2. };
                            stop_radius = 0.;
+                           confirm = false;
                          };
                        ];
                    };
@@ -467,6 +504,7 @@ let decode_cases =
                            name = "a";
                            pin = { x = 1.; y = 2. };
                            stop_radius = 0.;
+                           confirm = false;
                          };
                        ];
                    };
@@ -1171,6 +1209,7 @@ let battle_cases =
                            name = "summit";
                            pin = { x = 10.; y = 20. };
                            stop_radius = 0.;
+                           confirm = false;
                          };
                        ];
                    };
@@ -1197,6 +1236,7 @@ let battle_cases =
                            name = "road";
                            pin = { x = 622.; y = 914. };
                            stop_radius = 0.;
+                           confirm = false;
                          };
                        ];
                    };
