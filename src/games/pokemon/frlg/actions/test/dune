@@ -353,7 +353,7 @@
 
 (test
  (name test_box_census_steps)
- (modules test_box_census_steps)
+ (modules test_box_census_steps fake_pc)
  (libraries ounit2 matchers gamepilot.frlg_actions)
  (preprocess
   (pps ppx_deriving.show)))
