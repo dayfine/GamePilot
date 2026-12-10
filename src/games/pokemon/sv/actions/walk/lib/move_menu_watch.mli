@@ -3,9 +3,9 @@
     menu is still up {!refuse_ms} after its first A is refused, and the cursor
     goes Down to the next slot. Each of the 4 slots is tried once a turn; the
     tries restart once the menu has gone for {!gap_ms} (a move was taken).
-    GamePilot's own: the fork's walk battles ([select_top_move] in
-    PokemonSV_WorldNavigation.cpp) press Down after a move has been chosen more
-    than 3 times in a row, and never give up. *)
+    GamePilot's own: the fork's walk battles (PokemonSV_WorldNavigation.cpp)
+    press Down after a move has been chosen more than 3 times in a row, and
+    never give up. *)
 
 type t
 (** The cursor's slot and since when A has been pressed on it, the slots refused
