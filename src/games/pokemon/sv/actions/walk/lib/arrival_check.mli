@@ -1,7 +1,8 @@
 (** Whether a waypoint walk that arrived on a dead-reckoned spot is really
     there: the estimate stands only once two minimap reads in a row agree
-    ({!Walk_reads.agreed_read}) inside the waypoint's radius, so a walk that
-    lost its way does not pass on an estimate.
+    ({!Walk_reads.agreed_read}) inside the waypoint's radius, or the map check
+    reads the player there, so a walk that lost its way does not pass on an
+    estimate.
 
     Ours, not a port: the fork's AutoStory walks (PokemonSV WorldNavigation)
     move on timed holds and marker realignments and never read the player's map
@@ -10,11 +11,13 @@
 (** What the reads say about an arrival. *)
 type verdict =
   | Confirmed of Stick_walk.Map_leg.point option
-      (** the walk is at the waypoint, here: a read put it there, or two reads
-          agree on an estimate inside the radius *)
+      (** the walk is at the waypoint, here: a read put it there, two reads
+          agree on an estimate inside the radius, or the map check read it there
+      *)
   | Elsewhere of Stick_walk.Map_leg.point
-      (** the player is here, outside the radius: two reads agree, read on the
-          map when far from the estimate; the walk goes on from here *)
+      (** the player is here, outside the radius: two reads agree (read on the
+          map when far from the estimate), or the map check read it here when
+          none agree; the walk goes on from here *)
   | Unconfirmed
       (** no two reads agree and the map check between the estimate and the pin
           does not read, or two agree far off the estimate and the map check

@@ -60,7 +60,7 @@ let log_unread (steps : Walk_reads.game_steps) (w : Leg.waypoint) e =
        (point_text (Some e)) w.name)
 
 (* No two reads agree at the arrival: the minimap's centre can be covered
-   (Medali's Gym quest marker), so the map check reads between the estimate
+   (a quest marker), so the map check reads between the estimate
    and the pin; when the map does not read, the estimate stays an estimate. *)
 let unread_on_map steps (w : Leg.waypoint) = function
   | Some e ->
