@@ -287,7 +287,7 @@ let test_backs_out_of_an_open_move_list _ =
   assert_that !backed_out (equal_to ~printer:string_of_bool true);
   assert_that !attacked (equal_to ~printer:string_of_bool true)
 
-let magenta_badge = stats (106.0, 33.0, 126.0) 4.0
+let magenta_badge = Wire.Color_count { fraction = 0.2; mean = None }
 
 module Icons = Sv_readers.Battle_bag_icons
 

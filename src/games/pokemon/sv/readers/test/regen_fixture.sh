@@ -108,11 +108,10 @@
 # probed with Radar_north's and Player_arrow's boxes (write_probe_spec.exe
 # player-arrow), the N's template beside the spec, shifted as the radar's. And
 # fixtures/battle-status.probes.jsonl and its .shifted.probes.jsonl:
-# images/battle-status (console A's Scarlet in Traditional Chinese at
-# Atticus's battle, 05.21 of 2026-12-09: 640-wide run frames of the action
-# menu with Skeledirge poisoned (full, orange and low HP) and with no status
-# (Skeledirge, Fletchinder, the Starmobile's phase), and 1080p captures
-# poisoned and with no status; PNG, each redacted to the probed boxes by
+# images/battle-status (console A's run frames, 640 wide, at the action menu
+# of Atticus's battle, 2026-12-09: Scarlet in Traditional Chinese (05.21) and
+# Violet in English (99.81), the lead poisoned at green, orange and red HP,
+# and with no status or no card; PNG, each redacted to the probed boxes by
 # redact_frame.py with KEEP 'sv\.battle_') probed with Battle_status's badge and Battle_hp's
 # tip (write_probe_spec.exe battle-status), shifted as the radar's. And
 # fixtures/battle-bag.probes.jsonl and its .shifted.probes.jsonl:
