@@ -81,6 +81,11 @@ val super_rod_fixed_duration_ms : int
 (** 4200: the fork's fixed fishing duration, the 4000 ms of loading the save and
     the recap and the 200 ms cast press. *)
 
+val roamer_fixed_duration_ms : int
+(** 26700: the save load and Celio's lines before the timed A, in ms: the fork's
+    English [roamer_fixed_duration] (its Japanese and Spanish extra lines are
+    left out). *)
+
 val super_rod_max_rng_wait_ms : int
 (** 1000: the longest wait before the cast (50 ms times 0 to 20), taken out of
     the in-game wait. *)
@@ -213,3 +218,15 @@ val super_rod :
     in-game wait of at least {!super_rod_fixed_duration_ms} plus
     {!super_rod_max_rng_wait_ms} plus the C++'s 300 ms press gap, from the
     Continue A to the A on "on the hook!". *)
+
+val roamer :
+  frame_model ->
+  seed_delay_ms:int ->
+  advances:int ->
+  use_teachy_tv:bool ->
+  calibrations ->
+  (t, string) result
+(** The waits for the roaming legendary Celio releases when he is given the
+    Sapphire: the fork's ["Roaming"] in-game sequence, {!static}'s advances
+    offset (its DEFAULT_ADVANCES_OFFSET), checked against
+    {!roamer_fixed_duration_ms} plus the C++'s 300 ms press gap. *)
