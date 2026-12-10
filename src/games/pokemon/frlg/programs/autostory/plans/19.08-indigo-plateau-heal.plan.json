@@ -1,0 +1,95 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: Starts on Route 23 (18, 29), facing south, where 19.04d ends: Victory Road 2F's exit (48, 12) lets out on the cave mouth (18, 28), and the game walks the player a tile off it. Ends at Indigo Plateau's nurse below the counter (13, 12): the save point of the League's door, where the first League row (Lorelei) starts. Ported from the fork's AutoStory plan (StoryData/frlg-19.05.plan.json)."
+  },
+  "checkpoint": {
+    "id": "19.08-indigo-plateau-heal",
+    "title": "Victory Road's exit to Indigo Plateau: heal at its Center",
+    "start": {
+      "map": "Route23",
+      "tiles": [
+        [18, 29]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "route23_before_statue",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "Route23",
+            "tiles": [
+              [21, 18]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "east to the wall (21, 29) and north 11 to (21, 18), stopping before the statue at (21, 16)"
+      },
+      {
+        "id": "route23_maze_entry",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "west",
+              "tiles": 7
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "Route23",
+          "tiles": [
+            [14, 18]
+          ],
+          "facing": "west"
+        },
+        "why": "exact 7 tiles west from (21, 18) to column 14, aligned with the statue maze aisle"
+      },
+      {
+        "id": "indigo_door",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "IndigoPlateau_Exterior",
+            "tiles": [
+              [11, 7]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "north through the Route 23 statue maze to Indigo Plateau and up to below the Center's door (11, 6)"
+      },
+      {
+        "id": "indigo_nurse",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "IndigoPlateau_PokemonCenter_1F",
+            "tiles": [
+              [13, 12]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "in through the door and across the lobby to below the counter (13, 11), the nurse at (13, 10); this Center is not the standard one, so center_enter's legs do not apply"
+      },
+      {
+        "id": "heal_indigo",
+        "kind": "heal",
+        "why": "full HP and PP before the League; the nurse's text and the jingle"
+      }
+    ]
+  }
+}
