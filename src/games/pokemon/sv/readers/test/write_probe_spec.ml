@@ -46,7 +46,8 @@
    battle's ball button ({!Sv_readers.Wild_ball_button}); given [mart],
    a Poké Mart's clerk menu and buying list ({!Sv_readers.Mart_screens});
    given [next-pokemon-prompt], a battle's two-row next-Pokémon prompt
-   ({!Sv_readers.Next_pokemon_prompt}). Each
+   ({!Sv_readers.Next_pokemon_prompt}); given [dialog-box], the dialog box
+   alone ({!Sv_readers.Dialog_box}). Each
    template is named by
    its file, which the script copies beside the spec. *)
 
@@ -204,6 +205,8 @@ let () =
   | [| _; "mart" |] -> print (Sv_readers.Mart_screens.probes ~picture:native)
   | [| _; "next-pokemon-prompt" |] ->
       print (Sv_readers.Next_pokemon_prompt.probes ~picture:native)
+  | [| _; "dialog-box" |] ->
+      print (Sv_readers.Dialog_box.probes ~picture:native)
   | [| _; "dex-rewards" |] -> print (dex_rewards_probes ~gray:false)
   | [| _; "dex-counts" |] -> print (dex_rewards_probes ~gray:true)
   | [| _; tag |] -> print (new_game_probes tag)
@@ -214,4 +217,5 @@ let () =
          | map-place-menu | pokecenter-icons | fast-travel-icons | ride | \
          battle-menu | dex-rewards | dex-counts | remember-moves | evolution | \
          white-triangle | battle-status | battle-hp | battle-bag | orthworm | \
-         main-menu | wild-ball | battle-bag-icons | mart | next-pokemon-prompt"
+         main-menu | wild-ball | battle-bag-icons | mart | next-pokemon-prompt \
+         | dialog-box"

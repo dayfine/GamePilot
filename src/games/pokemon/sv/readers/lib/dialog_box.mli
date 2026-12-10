@@ -21,13 +21,9 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 (** The band's colour and the arrows' white and navy counts. *)
 
 val read : Effects.measurements -> t
-(** The box's state: the band teal (red 50 at most, green 15 to 70, blue 20 to
-    75, stddevs summing to 8 at most: under 3 on dialogs, 16 on a dark blue
-    background behind the main menu) with the arrow when 8% of its box is white,
-    or light grey ({!Menu_colors.light_grey}, its channels within 6 of each
-    other and its stddevs summing to 8 at most: 3 at most on the boxes, 16 or
-    more on white stairs in the sun) with the arrow when 5% of its box is navy
-    (red 90 at most, green 30 to 140, blue 70 to 200). *)
+(** The box's state: the band solid teal, or solid light grey with its channels
+    within 18 of each other (not blue-white snow), finished when its arrow's box
+    is 8% white (teal) or 5% navy (grey). The limits are in the .ml. *)
 
 val grey_box : Effects.measurements -> bool
 (** A person's light grey box shows, printing or finished: its band alone, as

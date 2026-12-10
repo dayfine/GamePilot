@@ -40,6 +40,8 @@ type teal_range = {
   max_spread : float;
 }
 
+(* The teal box's band: stddevs summing to under 3 on dialogs, 16 on the dark
+   blue background behind the main menu. *)
 let teal_range =
   {
     red_max = 50.;
@@ -68,11 +70,19 @@ let state arrow = if arrow then Finished else Printing
 
 (* The grey box's band, about (242, 242, 242) with stddevs summing to 3 at
    most: solid, unlike a white wall or stair in the sun (about (240, 250, 252),
-   16 or more). *)
+   16 or more). And neutral, its channels within 1 of each other (13 with one
+   channel shifted by 12): bright blue-white snow and floors are as solid, but
+   their blue tops their red by 36 to 61 (Montenevera's snow, (200, 230, 255)). *)
 let max_grey_spread = 8.
+let max_grey_channel_spread = 18.
+
+let channel_spread (c : Wire.rgb) =
+  Float.max c.r (Float.max c.g c.b) -. Float.min c.r (Float.min c.g c.b)
 
 let grey_band (s : Switch.Solid_color.stats) =
-  Menu_colors.light_grey s && Switch.Solid_color.sum s.stddev <= max_grey_spread
+  Menu_colors.light_grey s
+  && Switch.Solid_color.sum s.stddev <= max_grey_spread
+  && channel_spread s.mean <= max_grey_channel_spread
 
 let read m =
   match Switch.Solid_color.stats m band_id with
