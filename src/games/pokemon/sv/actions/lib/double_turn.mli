@@ -1,15 +1,9 @@
 (** Whose action menu is up in an SV double battle: the left battler's (position
-    0: the left card, which the HP probes read, and the first row of the Bag's
-    party column) or its partner's (position 1). The game asks the left battler
-    first each turn; once it has chosen, the partner's action menu follows at
-    once, while after the partner (or a battler alone) the turn plays out. A
-    partner left alone (the left side fainted, no one to send in) is taken for
-    the left battler.
-
-    GamePilot's own: the fork's double battles mash A
-    ([run_trainer_double_battle_press_A] in PokemonSV_WorldNavigation.cpp) and
-    never ask whose turn it is. A double's frames show both cards at every menu,
-    the chooser's outlined, the left card first. *)
+    0: the left card, which the HP probes read, and the Bag's first party row)
+    or its partner's (1). The partner's menu follows the left battler's choice
+    at once; after the partner (or a lone battler, taken for the left) the turn
+    plays. GamePilot's own: the fork's doubles mash A
+    ([run_trainer_double_battle_press_A], PokemonSV_WorldNavigation.cpp). *)
 
 type t
 (** The battle's turn so far. *)
