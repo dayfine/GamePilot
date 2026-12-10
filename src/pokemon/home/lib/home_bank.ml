@@ -10,6 +10,7 @@ type templates = {
   game_icon : string;
   slash : string;
   digits : (int * string) list;
+  no_entry_mark : string;
 }
 
 type on_failure = Stop_open | Quit_discard | Save_partial

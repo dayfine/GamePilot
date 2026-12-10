@@ -111,8 +111,7 @@ let select_end : T.t = { button = A; hold_ms = 100; cooldown_ms = 350 }
 let drop_press : T.t = { button = A; hold_ms = 100; cooldown_ms = 480 }
 
 (* The selection's first A starts it, its last ends it. *)
-let selection_presses corner =
-  let presses = Cursor_route.selection corner in
+let selection_presses presses =
   let last = List.length presses - 1 in
   List.mapi
     (fun i button ->
@@ -121,7 +120,8 @@ let selection_presses corner =
       else select_step button)
     presses
 
-let select_full_box corner = T.press_all (selection_presses corner)
+let select presses = T.press_all (selection_presses presses)
+let select_full_box corner = select (Cursor_route.selection corner)
 let drop_box () = T.press drop_press
 
 let await_drop from =
