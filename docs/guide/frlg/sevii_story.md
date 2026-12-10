@@ -90,7 +90,7 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 13-teach-waterfall | HM07 Waterfall to Blastoise over Bite, in Icefall Cave |
 | 14-icefall-lorelei | Waterfall up Icefall Cave's falls, to the back: Lorelei and the Rockets, one Grunt |
 
-<!-- plans: 6b6e05367ad4 -->
+<!-- plans: 3cdda258d272 -->
 <!-- /generated -->
 
 ## When it stops

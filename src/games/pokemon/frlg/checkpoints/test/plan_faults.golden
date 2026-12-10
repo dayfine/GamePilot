@@ -1425,7 +1425,8 @@ below_agathas_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAI
 == autostory/plans/20.05-league-lance.plan.json
 below_champions_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on PokemonLeague_LancesRoom (6, 6) west, not the target
 == birth_island/plans/00-to-birth-island.plan.json
-to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
 to_birth_island_exterior: late warp fade: 1 variants, 0 fail
 to_birth_island_exterior: slow fade-in after every warp: 1 variants, 0 fail
 to_birth_island_exterior: warp no-op once: 1 variants, 0 fail
@@ -2639,7 +2640,8 @@ to_4f_clerk: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no
 to_4f_clerk.walk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity_DepartmentStore_4F (4, 11) south, reckoned on CeladonCity_DepartmentStore_4F (3, 11) south
 to_1f_save_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_4F (6, 2) east, not the target
 == navel_rock/plans/00-to-navel-rock.plan.json
-to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
 == navel_rock/plans/01-ho-oh-front.plan.json
 to_ho_oh_step: late warp fade: 1 variants, 0 fail
 to_ho_oh_step: slow fade-in after every warp: 1 variants, 0 fail
@@ -2834,7 +2836,8 @@ below_celio: warp no-op once: 1 variants, 0 fail
 below_celio: warp no-op: 1 variants, 0 fail
 below_celio: dropped turn tap: 2 variants, 0 fail
 == sevii_story/plans/11-to-four-island.plan.json
-to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
 == sevii_story/plans/12-icefall-hm07.plan.json
 onto_four_island: late warp fade: 1 variants, 0 fail
 onto_four_island: slow fade-in after every warp: 1 variants, 0 fail
@@ -2963,6 +2966,6 @@ to_grass: wild battle, flash seen late: 2 variants, 1 fail; first: wild step 3 (
 == slow fade-in after every warp: 319 variants, 0 fail, on 0 route events
 == warp no-op once: 466 variants, 42 fail, on 33 route events
 == warp no-op: 466 variants, 0 fail, on 0 route events
-== dropped turn tap: 1696 variants, 811 fail, on 529 route events
+== dropped turn tap: 1699 variants, 817 fail, on 532 route events
 == wild battle, flash seen late: 811 variants, 154 fail, on 72 route events
 == wild battle seen after a hold to a wall: 244 variants, 244 fail, on 93 route events

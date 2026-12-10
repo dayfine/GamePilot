@@ -25,6 +25,36 @@
         "why": "Fly to Vermilion City (lands outside the Pokemon Center at (15, 7) facing south)."
       },
       {
+        "id": "off_aide_row",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [15, 8]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "One step south off the Center's row 7: once Oak's Aide shows, he stands on row 7 east of the Center (about (23, 7) on the console, the map has (25, 7)), and an east walk to him stops short without a check."
+      },
+      {
+        "id": "east_on_row_8",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [24, 8]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "East along row 8 to the pier's column: no wall at the leg's end, so a short walk is caught."
+      },
+      {
         "id": "to_vermilion_harbor_sailor",
         "kind": "route",
         "action": "run",
