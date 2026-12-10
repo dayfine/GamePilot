@@ -1,0 +1,119 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: Starts on (15, 7) after Warren's battle in 17.02: he stands on (14, 7) since (start_flags, as 17.02's battle sets them). Takashi is fought from his right, (11, 2), which the arrows (19, 14) and (19, 2) slide the player to: from his line (10, 5) he walked up to (10, 4) and stood across the only way north to Giovanni (console B, 2026-11-15 16:52). Fought from the side he stays on (10, 2), and the way north up column 10 is open. Ends at (2, 3) facing Giovanni (2, 2): the save in front of him, as for the other leaders. Ported from the fork's AutoStory plan (StoryData/frlg-17.03.plan.json)."
+  },
+  "checkpoint": {
+    "id": "18.02-viridian-gym-to-giovanni",
+    "title": "Viridian Gym: Takashi, to Giovanni",
+    "start": {
+      "map": "ViridianCity_Gym",
+      "tiles": [
+        [15, 7]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "right_of_takashi",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 1
+            },
+            {
+              "direction": "south",
+              "tiles": 6
+            },
+            {
+              "direction": "east",
+              "tiles": 3
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "ViridianCity_Gym",
+          "tiles": [
+            [11, 2]
+          ],
+          "facing": "west"
+        },
+        "why": "from Warren's (15, 7) ride the spinners via taps: (16, 13) south to (16, 15), east to (19, 15), (19, 14) north to (19, 3), (19, 2) west to (11, 2), beside Takashi (10, 2) on his right"
+      },
+      {
+        "id": "challenge_takashi",
+        "kind": "talk",
+        "why": "Takashi (10, 2), from his right: fought where he stands, so he walks nowhere and stays on (10, 2) after"
+      },
+      {
+        "id": "takashi",
+        "kind": "battle",
+        "declared_after": {
+          "map": "ViridianCity_Gym",
+          "tiles": [
+            [11, 2]
+          ],
+          "facing": "west"
+        },
+        "why": "Takashi (TRAINER_BLACK_BELT_TAKASHI): Machoke Lv38, Machop Lv38, Machoke Lv38, Machoke Lv43; beaten, he sees no one on column 10 after"
+      },
+      {
+        "id": "off_takashi_row",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "ViridianCity_Gym",
+          "tiles": [
+            [18, 14]
+          ],
+          "facing": "south"
+        },
+        "why": "ride the right arrow (11, 3) to (17, 3) and the down arrow (18, 3) to (18, 14)"
+      },
+      {
+        "id": "below_giovanni",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "fight_trainers": true,
+          "target": {
+            "map": "ViridianCity_Gym",
+            "tiles": [
+              [2, 3]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "from (18, 14) round through the open floor and up column 10 past beaten Takashi to below Giovanni (2, 2), facing him"
+      }
+    ]
+  }
+}
