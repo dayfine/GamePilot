@@ -22,8 +22,9 @@ val late_wild_battle_delay_ms : int
 (** 3700: from the step that set a wild battle off to its screen, on the Switch.
 *)
 
-val wild_flash_delay_ms : int
-(** 250: from the step that set a wild battle off to {!Battle_flash} firing. *)
+val wild_flash_delay_ms : console:bool -> int
+(** From the step that set a wild battle off to {!Battle_flash} firing: 250 on
+    mGBA, 380 on the console (its capture shows the flash later). *)
 
 val flash_watch_ms : int
 (** 600: how long a hold on a leg with wild battles is watched after its
@@ -36,10 +37,14 @@ val trainer_battle_watch_ms : int
     ({!Leg_end_still}): a sign's or a Repel's message starts no battle. *)
 
 val wild_flash :
+  ?delay_ms:int ->
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
+  unit ->
   Grid_walker.Leg_interrupt.t
 (** A wild battle's first flashes, cleared by [flee] (which leaves the player on
-    the overworld). Each call watches with a fresh {!Battle_flash.t}. *)
+    the overworld), timed back by [delay_ms] (default mGBA's
+    {!wild_flash_delay_ms}). Each call watches with a fresh {!Battle_flash.t}.
+*)
 
 val wild_battle :
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
@@ -57,16 +62,20 @@ val message :
 *)
 
 val for_leg :
+  ?flash_delay_ms:int ->
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   wild:bool ->
+  unit ->
   Grid_walker.Leg_interrupt.t list
 (** A battle's flashes, its screen, then a message, on a leg where a wild battle
     can start; else only a message. *)
 
 val for_leg_fighting :
+  ?flash_delay_ms:int ->
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   fight_trainer:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   wild:bool ->
+  unit ->
   Grid_walker.Leg_interrupt.t list
 (** As {!for_leg}, but a trainer's battle after a message is fought with
     [fight_trainer] instead of raising {!Trainer_battle}. *)

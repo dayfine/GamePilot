@@ -8,8 +8,14 @@ let late_wild_battle_delay_ms = 3700
 
 (* On mGBA the flash watcher fires about 13 frames after the step that set the
    battle off. 15 frames places the step within half a
-   tile either way, walking (16 frames a tile) or running (8). *)
-let wild_flash_delay_ms = 250
+   tile either way, walking (16 frames a tile) or running (8). On the Switch
+   (its GBA app through the capture card) it fired about 360 ms
+   after, a tile later running; 380 places that within half a running tile. *)
+let mgba_flash_delay_ms = 250
+let console_flash_delay_ms = 380
+
+let wild_flash_delay_ms ~console =
+  if console then console_flash_delay_ms else mgba_flash_delay_ms
 
 (* A hold's release can leave a step to finish (16 frames), and the flash
    fires 13 frames after it. *)
@@ -28,12 +34,13 @@ let probes = Screen_facts.probes
 let run_flee flee () =
   Result.iter_error (fun cause -> raise (Flee_failed cause)) (flee ())
 
-let wild_flash ~flee : Grid_walker.Leg_interrupt.t =
+let wild_flash ?(delay_ms = mgba_flash_delay_ms) ~flee () :
+    Grid_walker.Leg_interrupt.t =
   {
     name = "a wild battle";
     kind = Wild_battle;
     seen = Battle_flash.seen (Battle_flash.create ());
-    detection_delay_ms = wild_flash_delay_ms;
+    detection_delay_ms = delay_ms;
     clear = run_flee flee;
   }
 
@@ -95,13 +102,20 @@ let message ?fight_trainer () : Grid_walker.Leg_interrupt.t =
     clear = clear_message ?fight_trainer;
   }
 
-let for_leg ~flee ~wild =
-  if wild then [ wild_flash ~flee; wild_battle ~flee; message () ]
+let for_leg ?flash_delay_ms ~flee ~wild () =
+  if wild then
+    [
+      wild_flash ?delay_ms:flash_delay_ms ~flee ();
+      wild_battle ~flee;
+      message ();
+    ]
   else [ message () ]
 
-let for_leg_fighting ~flee ~fight_trainer ~wild =
+let for_leg_fighting ?flash_delay_ms ~flee ~fight_trainer ~wild () =
   let msg = message ~fight_trainer () in
-  if wild then [ wild_flash ~flee; wild_battle ~flee; msg ] else [ msg ]
+  if wild then
+    [ wild_flash ?delay_ms:flash_delay_ms ~flee (); wild_battle ~flee; msg ]
+  else [ msg ]
 
 let watched f =
   match Effects.with_probes probes f with
