@@ -36,6 +36,7 @@ type game_steps = {
   read_north_by_map : unit -> float option;
   read_battle_slot : unit -> int option;
   read_move_slot : unit -> int option;
+  read_next_pokemon_prompt : unit -> int option;
   level_up : Pokemon_battle.Level_up.game_steps;
   read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
   read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
@@ -122,6 +123,7 @@ let battle_steps steps ~name : Walk_wild_battle.game_steps =
     read_grey_box = (fun () -> (steps.read_screen ()).grey_box);
     read_battle_slot = steps.read_battle_slot;
     read_move_slot = steps.read_move_slot;
+    read_next_pokemon_prompt = steps.read_next_pokemon_prompt;
     level_up = steps.level_up;
     submit = steps.submit;
     now = steps.now;

@@ -218,6 +218,13 @@ let read_move_slot_live ~picture () =
   in
   Option.bind frame Battle_move_menu.read
 
+(* The prompt's probes only on a battle screen no other reader knows: walks'
+   recorded wire logs hold none. *)
+let read_next_pokemon_prompt_live ~picture () =
+  Effects.with_probes (Next_pokemon_prompt.probes ~picture) (fun () ->
+      Switch.Fresh_frame.read ())
+  |> Fun.flip Option.bind Next_pokemon_prompt.read
+
 (* The icons' probe only while a fly reads them: walks' recorded wire logs
    hold none. *)
 let read_pokecenter_icons_live ~picture (t : Live_overworld.templates) () =
@@ -254,6 +261,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
         read_north_by_map_live ~picture cache last_map last_pos;
       read_battle_slot = read_battle_slot_live ~picture;
       read_move_slot = read_move_slot_live ~picture;
+      read_next_pokemon_prompt = read_next_pokemon_prompt_live ~picture;
       level_up = Sv_actions.Live_battle_level_up.game_steps ~picture ~log;
       read_pokecenter_icons = read_pokecenter_icons_live ~picture t;
       read_fast_travel_icons = Live_overworld.read_fast_travel_icons ~picture t;

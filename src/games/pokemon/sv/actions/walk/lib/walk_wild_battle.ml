@@ -7,6 +7,7 @@ type game_steps = {
   read_grey_box : unit -> bool;
   read_battle_slot : unit -> int option;
   read_move_slot : unit -> int option;
+  read_next_pokemon_prompt : unit -> int option;
   level_up : Pokemon_battle.Level_up.game_steps;
   submit : Wire.command list -> unit;
   now : unit -> float;
@@ -31,6 +32,7 @@ let flee_steps steps : Wild_flee.game_steps =
     read_screen = steps.read_screen;
     read_battle_slot = steps.read_battle_slot;
     read_move_slot = steps.read_move_slot;
+    read_next_pokemon_prompt = steps.read_next_pokemon_prompt;
     submit = steps.submit;
     now = steps.now;
     failed = steps.failed;
@@ -68,6 +70,16 @@ type fight = {
 let give_up steps reason =
   steps.log (reason ^ "; fleeing.");
   flee steps
+
+(* The lead fainted: Run on the prompt, as a player would, rather than send in
+   the next Pokémon to a wild that just won. GamePilot's own: the fork's walk
+   battles (run_battle_press_A) stop when the lead faints; its SinglesBattler
+   sends the next one in. *)
+let lead_fainted steps row =
+  steps.log "the lead fainted; fleeing.";
+  Result.map
+    (fun () -> Map_walk.Battle_over)
+    (Wild_flee.flee_fainted (flee_steps steps) row)
 
 let after_steps steps : After_wild_win.game_steps =
   {
@@ -157,12 +169,14 @@ and fight_off_menu steps f s =
   let f = { f with taken; moves } in
   match step with
   | Some step -> fight_on_moves steps f step
-  | None ->
-      let pressed_at =
+  | None -> (
+      match
         Wild_flee.off_menu (flee_steps steps) s ~move ~on_moves:Wire.A
           ~pressed_at:f.pressed_at
-      in
-      fight_until_overworld steps { f with pressed_at }
+      with
+      | Pressed_at pressed_at ->
+          fight_until_overworld steps { f with pressed_at }
+      | Lead_fainted row -> lead_fainted steps row)
 
 let fight steps ~wild_move ~expect_talk =
   fight_until_overworld steps
