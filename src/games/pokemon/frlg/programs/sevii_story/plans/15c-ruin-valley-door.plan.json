@@ -1,0 +1,105 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From the Water Path's south end (3, 90) facing west after 15b, with a Super Repel or a Max Repel (Ruin Valley's grass, row 9 x 34 to 44, has wild Pokemon), the Cascade Badge and a member that knows Cut. West into Ruin Valley (its east edge, the Path's rows less 80), south down column 32 and round to the tile below the Dotted Hole's door (24, 25). Ruin Maniac Stanly (TRAINER_RUIN_MANIAC_STANLY: Graveler, Onix, Graveler, Lv 48) at (32, 11) looks south and west (sight 4) down column 32, and Ruin Maniac Foster (Golem, Lv 50) at (33, 16) west and east (sight 2): either may stop the walk for a battle. The scientist who stands on (24, 25) at first is gone after Lorelei's scene in 14 (FLAG_HIDE_RUIN_VALLEY_SCIENTIST). The door has no tree and asks nothing: Cut chosen from the party opens it only from (24, 25) facing north (SetUpFieldMove_Cut, src/fldeff_cut.c; CutMoveRuinValleyCheck and CutMoveOpenDottedHoleDoor, src/field_specials.c), which sets FLAG_USED_CUT_ON_RUIN_VALLEY_BRAILLE; the map's OnLoad keeps it open after. With the flag unset, A on the door only reads its braille (\"CUT\").",
+    "preconditions": {
+      "any_item": [
+        "super-repel",
+        "max-repel"
+      ]
+    },
+    "postconditions": {
+      "position": {
+        "map": "SixIsland_RuinValley",
+        "tiles": [
+          [
+            24,
+            25
+          ]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "15c-ruin-valley-door",
+    "title": "Ruin Valley past its Ruin Maniacs to the Dotted Hole's door, opened with Cut from the party menu",
+    "start": {
+      "map": "SixIsland_WaterPath",
+      "tiles": [
+        [
+          3,
+          90
+        ]
+      ],
+      "facing": "west"
+    },
+    "events": [
+      {
+        "id": "lead_blastoise",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "blastoise",
+          "role": "sweeper",
+          "target_slot": 1
+        },
+        "why": "The sweeper leads: the repel goes by the lead's level, and every trainer's battle opens on it."
+      },
+      {
+        "id": "max_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "max-repel",
+          "if_held": true
+        },
+        "skip_if": [
+          "bag_has_item:super-repel:1"
+        ],
+        "why": "A Max Repel when no Super Repel is held: no wild battles in the grass. If one still lingers, the game keeps it and says so."
+      },
+      {
+        "id": "super_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel",
+          "if_held": true
+        },
+        "why": "A Super Repel when held (with none, the Max Repel before is on)."
+      },
+      {
+        "id": "below_dotted_hole_door",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_RuinValley",
+            "tiles": [
+              [
+                24,
+                25
+              ]
+            ],
+            "facing": "north"
+          },
+          "fight_trainers": true
+        },
+        "why": "West into Ruin Valley, south down column 32 past Stanly and Foster (fought if they see the player), and west below the door."
+      },
+      {
+        "id": "cut_the_door",
+        "kind": "game_action",
+        "action": "cut_from_party",
+        "args": {},
+        "why": "Cut from the party menu, from the first member whose menu lists it: the door opens with a bang, and the player stays below it."
+      }
+    ]
+  }
+}

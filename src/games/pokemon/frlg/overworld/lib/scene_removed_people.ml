@@ -22,6 +22,12 @@ let flags =
        and the puzzle's last steps cross it (BirthIsland_Exterior_EventScript_
        Triangle); where it stands is the plan's to keep. *)
     "FLAG_HIDE_BIRTH_ISLAND_METEORITE";
+    (* Ruin Valley's scientist at (24, 25), below the Dotted Hole's door: Lorelei's
+       scene in Icefall Cave sets his flag (FourIsland_IcefallCave_Back_EventScript_
+       LoreleiRocketsScene). No trigger tile guards him; the story reaches Ruin
+       Valley only after that scene (sevii_story 14, then 15), and Cut opens the
+       door only from his tile (CutMoveRuinValleyCheck). *)
+    "FLAG_HIDE_RUIN_VALLEY_SCIENTIST";
   ]
 
 let hidden (o : Grid_maps.Map_features.map_object) =

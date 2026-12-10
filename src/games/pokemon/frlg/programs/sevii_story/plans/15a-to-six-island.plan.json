@@ -1,0 +1,113 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From Icefall Cave's Back (13, 15) facing west after 14, with an Escape Rope, the Rainbow Pass and a member that knows Fly (--options fly_slot=N). The cave lets the player escape (allow_escaping), and the escape warp was set when the player walked north into the cave's mouth from Four Island (UpdateEscapeWarp, src/overworld.c: the mouth (38, 12) and one tile south when not facing south), so the Escape Rope leaves the player on Four Island (38, 13). That ledge of land is cut off from the town by water, so Fly to Four Island (the Sevii 4-5 region map, the one the fly map shows on Four Island; FLAG_WORLD_MAP_FOUR_ISLAND set on 12's arrival), landing below the Pokemon Center's door (18, 21) (heal_locations.json), then south into the harbor (10, 28) to the tile above the Seagallop's sailor (8, 6), and the Rainbow Pass's destination pages to Six Island (SEAGALLOP_SIX_ISLAND). The crossing lands at Six Island's harbor (8, 5), facing south (sSeagallopSpawnLocations). Six Island runs no scene on arrival (SixIsland/scripts.inc only sets its world map flag).",
+    "postconditions": {
+      "position": {
+        "map": "SixIsland_Harbor",
+        "tiles": [
+          [
+            8,
+            5
+          ]
+        ],
+        "facing": "south"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "15a-to-six-island",
+    "title": "An Escape Rope out of Icefall Cave, Fly to Four Island, and the Seagallop to Six Island",
+    "start": {
+      "map": "FourIsland_IcefallCave_Back",
+      "tiles": [
+        [
+          13,
+          15
+        ]
+      ],
+      "facing": "west"
+    },
+    "events": [
+      {
+        "id": "escape_rope",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "escape-rope"
+        },
+        "why": "Out to Four Island's ledge below Icefall Cave's mouth.",
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [
+              38,
+              13
+            ]
+          ]
+        }
+      },
+      {
+        "id": "fly_four_island",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "FourIsland"
+        },
+        "why": "Fly to Four Island's Pokemon Center door (18, 21): the ledge has no way to town on foot.",
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [
+              18,
+              21
+            ]
+          ],
+          "facing": "south"
+        }
+      },
+      {
+        "id": "to_four_island_sailor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland_Harbor",
+            "tiles": [
+              [
+                8,
+                5
+              ]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "West and south into the harbor, to the tile above the Seagallop's sailor."
+      },
+      {
+        "id": "sail_six_island",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "SixIsland"
+        },
+        "why": "The Rainbow Pass's destination pages: Six Island.",
+        "declared_after": {
+          "map": "SixIsland_Harbor",
+          "tiles": [
+            [
+              8,
+              5
+            ]
+          ],
+          "facing": "south"
+        }
+      }
+    ]
+  }
+}

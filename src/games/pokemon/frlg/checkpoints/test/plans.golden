@@ -3502,6 +3502,46 @@ postconditions:
 position FourIsland_IcefallCave_Back (13, 15) west
 money spent -1216
 no repeat
+== sevii_story/plans/15a-to-six-island.plan.json
+frlg 15a-to-six-island from FourIsland_IcefallCave_Back (13, 15) west: 3 game_action, 1 route
+escape_rope: [use_item] game_action {"item":"escape-rope"} => FourIsland (38, 13)
+fly_four_island: [fly] game_action {"town":"FourIsland"} => FourIsland (18, 21) south
+to_four_island_sailor: [run] route to FourIsland_Harbor (8, 5) south
+sail_six_island: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
+retries 0
+postconditions:
+position SixIsland_Harbor (8, 5) south
+no repeat
+== sevii_story/plans/15b-water-path.plan.json
+frlg 15b-water-path from SixIsland_Harbor (8, 5) south: 3 game_action, 1 route
+lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
+super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
+to_water_path_end: [run] route to SixIsland_WaterPath (3, 90) west fighting trainers
+retries 0
+postconditions:
+position SixIsland_WaterPath (3, 90) west
+no repeat
+== sevii_story/plans/15c-ruin-valley-door.plan.json
+frlg 15c-ruin-valley-door from SixIsland_WaterPath (3, 90) west: 4 game_action, 1 route
+lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
+super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
+below_dotted_hole_door: [run] route to SixIsland_RuinValley (24, 25) north fighting trainers
+cut_the_door: [cut_from_party] game_action {}
+retries 0
+postconditions:
+position SixIsland_RuinValley (24, 25) north
+no repeat
+== sevii_story/plans/15d-dotted-hole.plan.json
+frlg 15d-dotted-hole from SixIsland_RuinValley (24, 25) north: 1 route, 1 talk, 1 scene
+below_sapphire: [run] route to SixIsland_DottedHole_SapphireRoom (7, 8) north dropping through holes
+take_sapphire: talk
+thief_leaves: scene => SixIsland_DottedHole_SapphireRoom (7, 8) east
+retries 0
+postconditions:
+position SixIsland_DottedHole_SapphireRoom (7, 8) east
+no repeat
 == static_rng/plans/01-static-rng.plan.json
 frlg 01-static-rng from (no start): 3 game_action
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
