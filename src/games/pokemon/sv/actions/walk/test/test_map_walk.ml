@@ -440,7 +440,7 @@ let test_endless_interrupts_fail _ =
   assert_that res (is_error_and_holds (equal_to "leg_interrupted"))
 
 (* Four battles at each of two waypoints: eight in the walk, four per
-   waypoint, so the cap of four is not met. *)
+   waypoint, so the cap is not met. *)
 let test_each_waypoint_counts_its_own_interrupts _ =
   let over4 = List.init 4 (fun _ -> MW.Battle_over) in
   let interrupts =
@@ -456,6 +456,17 @@ let test_each_waypoint_counts_its_own_interrupts _ =
     MW.walk_route steps ~name:"test" ~by:Walk
       [ wp "north" 100. 70.; wp "further" 100. 40. ]
   in
+  assert_that res (is_ok_and_holds (equal_to ()))
+
+(* Seven battles on one leg (a strong wild one met again and again): the
+   waypoint is still reached. *)
+let test_seven_interrupts_on_one_leg_walk_on _ =
+  let interrupts = ref (List.init 7 (fun _ -> MW.Battle_over)) in
+  let steps, _, _ =
+    fake_game_steps ~interrupts
+      (List.init 8 (fun _ -> Some (pt 100. 100.)) @ [ Some (pt 100. 71.) ])
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "north" 100. 70. ] in
   assert_that res (is_ok_and_holds (equal_to ()))
 
 (* Records the map checks and answers each with [answer]. *)
@@ -647,6 +658,8 @@ let () =
            >:: test_endless_interrupts_fail;
            "each waypoint counts its own interrupts"
            >:: test_each_waypoint_counts_its_own_interrupts;
+           "seven battles on one leg walk on"
+           >:: test_seven_interrupts_on_one_leg_walk_on;
            "a turn into a wild battle walks on after it"
            >:: test_turn_into_battle_walks_on;
            "a turn into a wild battle turns again"
