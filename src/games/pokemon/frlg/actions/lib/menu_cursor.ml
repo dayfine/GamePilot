@@ -43,4 +43,7 @@ let open_start_menu () =
 
 let open_start_menu_row row =
   open_start_menu ();
-  choose ~code:"no_start_menu" start_menu row ~taken:start_menu_taken
+  let actual =
+    match Start_menu_names.read_row 0 with Some "RETIRE" -> row + 1 | _ -> row
+  in
+  choose ~code:"no_start_menu" start_menu actual ~taken:start_menu_taken

@@ -10,6 +10,27 @@ let talk ~log () =
   ignore (Effects.submit [ press_a () ]);
   Scene_readings.settle Talk ~label:"talk" ~battle_ends:true ~log
 
+let wanderer_tries = 60
+let wanderer_watch_ms = 400
+
+let try_dialog_once () =
+  ignore (Effects.submit [ press_a () ]);
+  Effects.with_probes Frlg_readers.Dialog.probes (fun () ->
+      Effects.await ~timeout_ms:wanderer_watch_ms Frlg_readers.Dialog.dialog_up)
+
+let rec talk_wanderer_loop ~log n =
+  if n <= 0 then
+    Error
+      (Pokemon_engine.Failure.cause "wanderer_not_found"
+         "wandering NPC never stepped onto the faced tile")
+  else
+    match try_dialog_once () with
+    | Effects.Holds _ ->
+        Scene_readings.settle Talk ~label:"talk" ~battle_ends:true ~log
+    | Effects.Timeout -> talk_wanderer_loop ~log (n - 1)
+
+let talk_wanderer ~log () = talk_wanderer_loop ~log wanderer_tries
+
 (* How long a found item's text box takes to show after the A, with room. *)
 let item_text_ms = 2000
 

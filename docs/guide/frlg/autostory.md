@@ -20,10 +20,14 @@ the options again (the fork's return from SID Helper).
 <!-- generated:needs -->
 - 3 free party slots (joining: rattata in 05.01-cerulean-catch-rattata, oddish in 05.09-route24-catch-oddish, pidgey in 08.03-lavender-to-celadon)
 - a member knows cut (cut_tree)
+- a member knows fly (fly)
+- a member knows surf (surf)
 - the cascade badge (cut_tree)
+- the thunder badge (fly)
+- the soul badge (surf)
 - money at least ¥5900 (all the purchases)
-- nugget at least x1 (mart_sell)
 - poke-ball at least x5 (capture)
+- nugget at least x2 (mart_sell)
 <!-- /generated -->
 
 ## Running it
@@ -31,7 +35,7 @@ the options again (the fork's return from SID Helper).
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 08.03-lavender-to-celadon --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 12.03-fuchsia-to-cinnabar --mode verification
 ```
 <!-- /generated -->
 
@@ -79,8 +83,25 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 08.0
 | 08.01-rock-tunnel | Through Rock Tunnel: Ashton, Winston, Martha, Allen, Lenny, Sofia, Dudley, Cooper and Dana |
 | 08.02-route10-to-lavender | Route 10 south to Lavender Town's Pokemon Center |
 | 08.03-lavender-to-celadon | Lavender Mart, then west over Route 8 on the Bicycle, the Underground Path, a Pidgey on Route 7, Celadon's Pokemon Center |
+| 09.01-celadon-hideout-lift-key | Celadon Game Corner and the Rocket Hideout down to B4F: the poster guard, the Lift Key Grunt, the LIFT KEY and B3F's Rare Candy |
+| 09.02-hideout-giovanni-silph-scope | Rocket Hideout: B2F's arrows and the MOON STONE, the lift to B4F, the two door guards, Giovanni, the SILPH SCOPE and an Escape Rope out |
+| 09.03-celadon-mansion-tea-and-eevee | Celadon Mansion: the TEA on 1F, then the roof room, saved facing the Eevee's ball |
+| 09.04-eevee-gift-save | after Gift RNG: save with the Eevee |
+| 10.01-celadon-store-fly-to-lavender | X items on the Department Store's 5F, HM02 Fly from Route 16's house, taught to the Pidgey, and Fly to Lavender Town's Pokemon Center |
+| 10.02-pokemon-tower-to-rival | Pokemon Tower 1F and 2F, saved below the rival's trigger |
+| 10.03-pokemon-tower-rival | Pokemon Tower 2F: the rival |
+| 10.04-pokemon-tower-3f-to-5f | Pokemon Tower 3F to 5F: a Super Repel, Ruth and Tammy |
+| 10.05-pokemon-tower-6f-marowak | Pokemon Tower 6F: Jennifer, Emilia, the Rare Candy and the Marowak ghost |
+| 10.06-pokemon-tower-7f-poke-flute | Pokemon Tower 7F: three Rocket Grunts, Mr. Fuji and the POKE FLUTE |
+| 11.01-route16-snorlax | Fly to Celadon City, wake Route 16's Snorlax with the POKE FLUTE and run from it |
+| 11.02-cycling-road-to-fuchsia | Down the Cycling Road (Route 17) with its RARE CANDY and MAX ELIXIR, to the Safari Zone's door in Fuchsia City |
+| 11.03-safari-zone-surf-and-teeth | The Safari Zone: the FULL RESTORE, the GOLD TEETH and HM03 SURF from the Secret House, and Fly back to Fuchsia City |
+| 12.01-fuchsia-gym-to-koga | Fuchsia: heal, HM03 Surf over Water Gun, the gym past Jugglers Kayden and Kirk and round the top edge to west of Koga |
+| 12.02-fuchsia-gym-koga | Koga, the SOULBADGE and TM06 Toxic |
+| 12.02b-warden-strength | The GOLD TEETH to the Warden for HM04 STRENGTH; heal at Fuchsia's Center |
+| 12.03-fuchsia-to-cinnabar | Fuchsia to Cinnabar: Fly to Pallet Town, Surf down Route 21, ashore to the Mansion door |
 
-<!-- plans: 5217204d2401 -->
+<!-- plans: 9e57285a64a3 -->
 <!-- /generated -->
 
 ## When it stops
@@ -127,6 +148,23 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 08.0
 | 08.01-rock-tunnel | a member knows cut (cut_tree); the cascade badge (cut_tree); repel at least x4 (use_item); at the start, Route10_PokemonCenter_1F |
 | 08.02-route10-to-lavender | at the start, Route10 |
 | 08.03-lavender-to-celadon | money at least ¥6000 (mart); poke-ball at least x5 (capture); at the start, LavenderTown_PokemonCenter_1F |
+| 09.01-celadon-hideout-lift-key | at the start, CeladonCity_PokemonCenter_1F |
+| 09.02-hideout-giovanni-silph-scope | escape-rope at least x1 (use_item); at the start, RocketHideout_B3F |
+| 09.03-celadon-mansion-tea-and-eevee | at the start, CeladonCity |
+| 09.04-eevee-gift-save | at the start, CeladonCity_Condominiums_RoofRoom |
+| 10.01-celadon-store-fly-to-lavender | pidgey in the party (teach); a member knows cut (cut_tree); a member knows fly (fly); the cascade badge (cut_tree); the thunder badge (fly); money at least ¥15600 (mart); nugget at least x1 (mart_sell); at the start, CeladonCity_Condominiums_RoofRoom |
+| 10.02-pokemon-tower-to-rival | at the start, LavenderTown_PokemonCenter_1F |
+| 10.03-pokemon-tower-rival | at the start, PokemonTower_2F |
+| 10.04-pokemon-tower-3f-to-5f | super-repel at least x1 (use_item); at the start, PokemonTower_2F |
+| 10.05-pokemon-tower-6f-marowak | at the start, PokemonTower_5F |
+| 10.06-pokemon-tower-7f-poke-flute | at the start, PokemonTower_6F |
+| 11.01-route16-snorlax | a member knows fly (fly); the thunder badge (fly); at the start, LavenderTown_VolunteerPokemonHouse |
+| 11.02-cycling-road-to-fuchsia | at the start, Route16 |
+| 11.03-safari-zone-surf-and-teeth | a member knows fly (fly); the thunder badge (fly); super-repel at least x1 (use_item); at the start, FuchsiaCity |
+| 12.01-fuchsia-gym-to-koga | a member knows cut (cut_tree); the cascade badge (cut_tree); money at least ¥5300 (mart, mart); at the start, FuchsiaCity |
+| 12.02-fuchsia-gym-koga | at the start, FuchsiaCity_Gym |
+| 12.02b-warden-strength | a member knows fly (fly); the thunder badge (fly); at the start, FuchsiaCity_Gym |
+| 12.03-fuchsia-to-cinnabar | a member knows cut (cut_tree); a member knows fly (fly); a member knows surf (surf); the cascade badge (cut_tree); the thunder badge (fly); the soul badge (surf); money at least ¥2800 (mart); repel at least x1 (use_item); at the start, FuchsiaCity_PokemonCenter_1F |
 <!-- /generated -->
 
 ## Known limits

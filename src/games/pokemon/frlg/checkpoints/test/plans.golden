@@ -674,6 +674,341 @@ retries 0
 postconditions:
 none
 no repeat
+== autostory/plans/09.01-celadon-hideout-lift-key.plan.json
+frlg 09.01-celadon-hideout-lift-key from CeladonCity_PokemonCenter_1F (7, 4) north: 8 route, 3 talk, 2 battle, 2 step, 1 game_action, 8 legs, 1 scene
+celadon_below_game_corner: [run] route to CeladonCity (34, 22) north
+below_poster_guard: [run] route to CeladonCity_GameCorner (11, 3) north
+talk_poster_guard: talk
+rocket_grunt: battle => CeladonCity_GameCorner (11, 3) north
+below_poster: step north => CeladonCity_GameCorner (11, 2) north
+poster_switch: [poster_switch] game_action {}
+b2f_east_of_grunt: [walk] route to RocketHideout_B2F (23, 4) west
+b2f_to_stairs: [run] legs west 2, north 2
+b3f_off_stairs: [run] route to RocketHideout_B3F (18, 2) west
+b3f_arrow_maze: [taps] legs west 6, south 5, west 7, south 2, west 1, south 2, west 2, south 3, west 3, south 2, east 2, west 2, south 5, east 10, north 6
+hideout_b4f_west: [run] route to RocketHideout_B4F (5, 3) west
+key_grunt_line: [trainer_line] step west
+lift_key_grunt: battle => RocketHideout_B4F (4, 3) west
+beside_lift_key: [taps] legs west 1
+below_lift_key: [run] route to RocketHideout_B4F (3, 3) north
+lift_key: talk
+b4f_east_to_wall: [run] legs east 3
+b4f_to_stairs: [taps] legs south 3, east 5, south 8 => RocketHideout_B4F (11, 15) south
+b3f_from_b4f: [run] route to RocketHideout_B3F (15, 18) east
+b3f_down_to_row_20: [taps] legs south 2
+b3f_row_20_to_wall: [run] legs west 5
+b3f_back_to_candy_row: [taps] legs north 6
+beside_b3f_rare_candy: [run] route to RocketHideout_B3F (12, 13) north
+b3f_rare_candy: talk
+found_b3f_rare_candy: scene => RocketHideout_B3F (12, 13) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/09.02-hideout-giovanni-silph-scope.plan.json
+frlg 09.02-hideout-giovanni-silph-scope from RocketHideout_B3F (12, 13) north: 13 legs, 5 route, 5 talk, 2 game_action, 3 battle
+b3f_to_column_12: [taps] legs west 4, north 2, east 4
+b3f_to_top_corridor: [run] legs north 7
+b2f_from_b3f: [run] route to RocketHideout_B2F (21, 2) west
+b2f_arrows_to_moon_stone: [taps] legs west 2, south 3, west 2, south 1, west 1
+beside_moon_stone: [taps] legs east 1
+above_moon_stone: [run] route to RocketHideout_B2F (2, 4) south
+moon_stone: talk
+b2f_arrows_to_lift_room: [taps] legs south 4, east 1, south 1, east 1, east 2, west 2, east 3, south 2, west 1, east 1, south 1
+lift_room_to_row_17: [taps] legs east 2, north 3
+row_17_to_wall: [run] legs east 15
+below_lift: [taps] legs west 2
+face_lift: [run] route to RocketHideout_B2F (28, 17) north
+lift_to_b4f: [lift_floor] game_action {"from":"B2F","to":"B4F"} => RocketHideout_B4F (20, 24) south
+below_left_guard: [walk] legs south 1, west 4, north 10
+talk_left_guard: talk
+left_guard: battle => RocketHideout_B4F (16, 15) north
+below_right_guard: [taps] legs south 1, east 3, north 1
+talk_right_guard: talk
+right_guard: battle => RocketHideout_B4F (19, 15) north
+west_of_right_guard: [taps] legs west 2
+up_column_17: [run] legs north 10
+beside_giovanni: [taps] legs east 2
+below_giovanni: [run] route to RocketHideout_B4F (19, 5) north
+talk_giovanni: talk
+giovanni: battle => RocketHideout_B4F (19, 5) south
+face_silph_scope: [run] route to RocketHideout_B4F (19, 5) east
+silph_scope: talk
+escape_rope_hideout: [use_item] game_action {"item":"escape-rope"} => CeladonCity (34, 22) south
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/09.03-celadon-mansion-tea-and-eevee.plan.json
+frlg 09.03-celadon-mansion-tea-and-eevee from CeladonCity (34, 22) south: 2 route, 1 talk
+above_tea_woman: [walk] route to CeladonCity_Condominiums_1F (2, 8) south
+tea: talk
+facing_eevee_ball: [walk] route to CeladonCity_Condominiums_RoofRoom (7, 4) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/09.04-eevee-gift-save.plan.json
+frlg 09.04-eevee-gift-save from CeladonCity_Condominiums_RoofRoom (7, 4) north: 1 game_action
+leave_gift_summary: [leave_gift_summary] game_action {} => CeladonCity_Condominiums_RoofRoom (7, 4) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/10.01-celadon-store-fly-to-lavender.plan.json
+frlg 10.01-celadon-store-fly-to-lavender from CeladonCity_Condominiums_RoofRoom (7, 4) north: 9 route, 8 game_action, 1 talk, 1 heal
+below_store_lift: [walk] route to CeladonCity_DepartmentStore_1F (6, 2) north
+lift_to_5f: [lift_floor] game_action {"from":"1F","to":"5F"} => CeladonCity_DepartmentStore_5F (6, 2) south
+x_items_clerk: [walk] route to CeladonCity_DepartmentStore_5F (3, 7) west
+buy_x_items_sell: [mart_sell] game_action {"item":"nugget","quantity":1}
+buy_x_items: [mart] game_action {"map":"CeladonCity_DepartmentStore_5F","items":[{"item":"x-special","quantity":21},{"item":"x-speed","quantity":6},{"item":"x-accuracy","quantity":5},{"item":"guard-spec","quantity":2}]}
+below_5f_lift: [walk] route to CeladonCity_DepartmentStore_5F (6, 2) north
+lift_to_1f: [lift_floor] game_action {"from":"5F","to":"1F"} => CeladonCity_DepartmentStore_1F (6, 2) south
+out_of_store: [walk] route to CeladonCity (11, 15) south
+ride_bike: [ride_bike] game_action {}
+route16_below_cut_tree: [bike] route to Route16 (41, 12) north
+cut_route16_tree: [cut_tree] game_action {"direction":"north"} => Route16 (41, 11) north
+east_of_north_gate: [bike] route to Route16 (28, 6) west
+below_fly_woman: [bike] route to Route16_House (4, 4) north
+hm02_fly: [wanderer] talk
+teach_fly: [teach] game_action {"item":"hm02","move":"fly","species":"pidgey","forget":"whirlwind","or_forget":["sand-attack"]}
+outside_fly_house: [walk] route to Route16 (10, 6) south
+fly_lavender: [fly] game_action {"town":"LavenderTown","slot":4} => LavenderTown (6, 6) south
+lavender_nurse: [walk] route to LavenderTown_PokemonCenter_1F (7, 4) north
+heal_lavender: heal
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/10.02-pokemon-tower-to-rival.plan.json
+frlg 10.02-pokemon-tower-to-rival from LavenderTown_PokemonCenter_1F (7, 4) north: 2 route
+tower_2f_east_of_rival: [run] route to PokemonTower_2F (18, 6) west
+step_east_of_rival: [run] route to PokemonTower_2F (17, 6) west
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/10.03-pokemon-tower-rival.plan.json
+frlg 10.03-pokemon-tower-rival from PokemonTower_2F (17, 6) west: 2 game_action, 1 step
+lead_lv36_for_rival_tower: [level] game_action {"slot":1,"min":36}
+rival_trigger: step west => PokemonTower_2F (16, 6) west
+rival_tower: [setup_battle] game_action {"trainer":"TRAINER_RIVAL_POKEMON_TOWER_BULBASAUR","foes":["pidgeotto","gyarados","growlithe","kadabra","ivysaur"],"policy":"goal-based-setup","setup_spa":2,"setup_accuracy":0,"setup_outspeed":true,"setup_guard_accuracy":true,"setup_torrent_power":true,"foe_threats":[[38,7,4,15,9,1,0],[45,17,12,34,18,0,0],[34,3,1,6,3,0,0],[49,10,3,21,12,1,0],[34,24,10,48,26,0,0]]} => PokemonTower_2F (16, 6) north time_limit_s 1800
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/10.04-pokemon-tower-3f-to-5f.plan.json
+frlg 10.04-pokemon-tower-3f-to-5f from PokemonTower_2F (16, 6) north: 1 game_action, 4 route, 3 legs, 2 step, 2 battle
+super_repel: [use_item] game_action {"item":"super-repel"}
+tower_3f_column_7: [run] route to PokemonTower_3F (7, 7) east
+tower_3f_to_stairs: [taps] legs east 11, south 2, west 1, south 1
+tower_4f_stairs: [run] route to PokemonTower_4F (18, 10) south
+tower_4f_column_16: [taps] legs south 1, west 2, north 4
+tower_4f_top: [run] route to PokemonTower_4F (11, 3) west
+tower_5f_west_of_ruth: [run] route to PokemonTower_5F (10, 6) east
+ruth_line: [trainer_wait] step east
+channeler_ruth: battle => PokemonTower_5F (11, 6) east
+tower_5f_row6_east: [taps] legs east 7
+tammy_line: [trainer_line] step south
+channeler_tammy: battle => PokemonTower_5F (18, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/10.05-pokemon-tower-6f-marowak.plan.json
+frlg 10.05-pokemon-tower-6f-marowak from PokemonTower_5F (18, 7) south: 2 route, 3 legs, 3 step, 3 battle, 1 talk
+tower_6f_stairs: [run] route to PokemonTower_6F (18, 10) north
+tower_6f_below_jennifer_line: [taps] legs north 2, west 2
+jennifer_line: [trainer_line] step north
+channeler_jennifer: battle => PokemonTower_6F (16, 6) north
+tower_6f_east_of_emilia_line: [run] route to PokemonTower_6F (10, 8) west
+emilia_line: [trainer_line] step west
+channeler_emilia: battle => PokemonTower_6F (9, 8) west
+above_tower_rare_candy: [taps] legs west 4, south 6
+tower_rare_candy: talk
+above_marowak_trigger: [taps] legs north 2, east 6, south 2
+marowak_trigger: step south => PokemonTower_6F (11, 15) south
+marowak_ghost: battle => PokemonTower_6F (11, 15) south
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/10.06-pokemon-tower-7f-poke-flute.plan.json
+frlg 10.06-pokemon-tower-7f-poke-flute from PokemonTower_6F (11, 15) south: 3 route, 5 step, 3 battle, 2 talk, 1 legs, 1 scene
+tower_7f_below_grunt1_line: [run] route to PokemonTower_7F (11, 11) north
+grunt1_line: [trainer_line] step north
+tower_grunt1: battle => PokemonTower_7F (11, 10) north
+below_grunt2_line: step north => PokemonTower_7F (11, 9) north
+grunt2_line: [trainer_line] step north
+tower_grunt2: battle => PokemonTower_7F (11, 8) north
+below_grunt3_line: step north => PokemonTower_7F (11, 7) north
+grunt3_line: [trainer_line] step north
+tower_grunt3: battle => PokemonTower_7F (11, 6) north
+below_fuji: [run] route to PokemonTower_7F (11, 5) north
+mr_fuji_tower: talk => LavenderTown_VolunteerPokemonHouse (4, 7) north
+below_fuji_house: [taps] legs north 3, west 1
+facing_fuji: [run] route to LavenderTown_VolunteerPokemonHouse (3, 4) north
+poke_flute: talk
+poke_flute_obtained: scene => LavenderTown_VolunteerPokemonHouse (3, 4) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/11.01-route16-snorlax.plan.json
+frlg 11.01-route16-snorlax from LavenderTown_VolunteerPokemonHouse (3, 4) north: 3 route, 3 game_action, 1 talk, 1 answer, 1 legs
+out_of_fuji_house: [run] route to LavenderTown (10, 12) south
+fly_celadon: [fly] game_action {"town":"CeladonCity","slot":4} => CeladonCity (48, 12) south
+ride_bike: [ride_bike] game_action {}
+east_of_snorlax_wall: [bike] route to Route16 (33, 14) west
+east_of_snorlax: [bike] route to Route16 (32, 13) west
+wake_snorlax: talk
+use_poke_flute: answer yes
+run_from_snorlax: [flee_battle] game_action {} => Route16 (32, 13) west
+east_of_cycling_road_gate: [taps] legs west 4 => Route16 (28, 13) west
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/11.02-cycling-road-to-fuchsia.plan.json
+frlg 11.02-cycling-road-to-fuchsia from Route16 (28, 13) west: 3 game_action, 2 route, 3 legs
+count_items_before: [count_items] game_action {"items":["rare-candy","max-elixir"]}
+through_cycling_gate: [walk] route to Route16 (20, 13) west
+east_of_bikers: [bike] legs west 2 => Route16 (17, 13) west
+top_of_cycling_road: [bike] legs west 1, west 1, west 1, west 1, south 1, south 1, south 4, east 1
+down_the_slope: [slope] game_action {"moves":["step south 1","roll 30","step east 3","brake 42","step east 1","search south 21 rare-candy","step east 1","roll 55","step west 3","step south 2","step west 2","search south 19 max-elixir","step west 2","roll 4","step south 12"]} => Route18 (12, 10) south
+count_items_after: [count_items] game_action {"items":["rare-candy","max-elixir"],"found":true}
+route18_west_wall: [bike] legs north 1, west 4, south 1
+safari_zone_door: [bike] route to FuchsiaCity (24, 6) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/11.03-safari-zone-surf-and-teeth.plan.json
+frlg 11.03-safari-zone-surf-and-teeth from FuchsiaCity (24, 6) north: 5 game_action, 7 route, 1 step, 1 answer, 1 scene, 7 legs, 3 talk
+count_full_restore_before: [count_items] game_action {"items":["full-restore"]}
+below_safari_counter: [bike] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
+safari_trigger: step north => FuchsiaCity_SafariZone_Entrance (4, 3) north
+join_safari_game: answer yes
+thirty_safari_balls: scene => SafariZone_Center (26, 30) north
+center_to_east: [run] route to SafariZone_East (9, 27) east
+ride_bike: [ride_bike] game_action {}
+before_east_grass: [bike] legs south 1, east 18 => SafariZone_East (28, 28) east
+super_repel: [use_item] game_action {"item":"super-repel"}
+to_full_restore: [bike] legs east 8, north 4, west 6, south 2, west 6, north 15, east 8, south 3, east 6, south 2, west 1
+below_full_restore: [walk] route to SafariZone_East (37, 16) north
+full_restore: talk
+to_north_area: [bike] legs west 1, north 2, west 1, north 6, west 14, south 1, west 12
+into_north_area: [bike] route to SafariZone_North (48, 31) west
+to_west_area: [bike] legs west 1, north 2, west 16, north 6, west 6, south 5, west 3, north 8, east 2, north 8, east 10, north 5, west 16, south 3, west 2, south 6, west 7, east 2, south 17 => SafariZone_North (11, 33) south
+into_west_area: [bike] route to SafariZone_West (31, 5) south
+below_gold_teeth: [bike] legs south 11, west 4, east 1, north 1
+gold_teeth: talk
+below_secret_house_door: [bike] legs west 1, north 5, west 16 => SafariZone_West (12, 10) west
+into_secret_house: [bike] route to SafariZone_SecretHouse (4, 9) north
+below_secret_house_attendant: [taps] legs north 1, east 2, north 2
+hm03_surf: talk
+out_of_secret_house: [run] route to SafariZone_West (12, 8) south
+fly_fuchsia: [fly] game_action {"town":"FuchsiaCity","safari":true,"slot":4} => FuchsiaCity (25, 32) south
+count_full_restore_after: [count_items] game_action {"items":["full-restore"],"found":true}
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/12.01-fuchsia-gym-to-koga.plan.json
+frlg 12.01-fuchsia-gym-to-koga from FuchsiaCity (25, 32) south: 11 game_action, 8 route, 1 heal, 6 legs, 3 step, 2 battle
+count_healing_items: [count_items] game_action {"items":["potion","super-potion","full-heal"]}
+face_center_door: [run] route to FuchsiaCity (25, 32) north
+fuchsia_nurse: [center_enter] game_action {} => FuchsiaCity_PokemonCenter_1F (7, 4) north
+heal_fuchsia: heal
+teach_surf: [teach] game_action {"item":"hm03","move":"surf","slot":1,"keep":["bite","water-pulse","mega-kick"]}
+center_northwest_corner: [run] legs west 7, north 2
+west_of_east_ledge: [run] route to FuchsiaCity (27, 32) east
+east_ledge_hop: step east => FuchsiaCity (29, 32) east
+below_mart_tree: [run] route to FuchsiaCity (24, 23) north
+cut_mart_tree: [cut_tree] game_action {"direction":"north"} => FuchsiaCity (24, 22) north
+fuchsia_mart_wall: [run] route to FuchsiaCity_Mart (4, 2) north
+fuchsia_mart_clerk: [run] route to FuchsiaCity_Mart (4, 3) west
+buy_super_potions: [mart] game_action {"map":"FuchsiaCity_Mart","items":[{"item":"super-potion","quantity":5}]}
+buy_full_heals: [mart] game_action {"map":"FuchsiaCity_Mart","items":[{"item":"full-heal","quantity":3}]}
+above_mart_tree: [run] route to FuchsiaCity (24, 21) south
+cut_mart_tree_back: [cut_tree] game_action {"direction":"south"} => FuchsiaCity (24, 22) south
+gym_east_wall: [walk] route to FuchsiaCity_Gym (14, 21) north
+below_kayden_line: [taps] legs north 4
+kayden_sight: [trainer_wait] step north
+kayden: battle => FuchsiaCity_Gym (14, 16) north
+heal_after_kayden: [heal_to_full] game_action {"max_hp":122}
+east_column_to_kirk: [run] legs north 4
+kirk_line: [trainer_line] step north
+kirk: battle => FuchsiaCity_Gym (14, 11) north
+heal_after_kirk: [heal_to_full] game_action {"max_hp":122}
+east_column_to_wall: [run] legs north 9
+top_row_to_wall: [run] legs west 14
+down_to_koga: [run] legs east 9, south 8, west 7, south 2, east 4, south 1
+west_of_koga: [run] route to FuchsiaCity_Gym (6, 13) east
+heal_before_koga: [heal_to_full] game_action {"max_hp":122}
+check_full_hp: [check_full_hp] game_action {"max_hp":122}
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/12.02-fuchsia-gym-koga.plan.json
+frlg 12.02-fuchsia-gym-koga from FuchsiaCity_Gym (6, 13) east: 3 game_action, 1 talk
+lead_lv39_for_koga: [level] game_action {"slot":1,"min":39}
+count_bag_for_koga: [count_items] game_action {"items":["super-potion","antidote","full-heal"]}
+challenge_koga: talk
+koga: [setup_battle] game_action {"trainer":"TRAINER_LEADER_KOGA","foes":["koffing","muk","koffing","weezing"],"policy":"goal-based-setup","setup_spa":1,"setup_accuracy":0,"setup_outspeed":true,"setup_guard_accuracy":false,"foe_threats":[[30,21,18,168,84,1,1],[48,0,4,66,33,0,0],[30,21,18,168,84,1,1],[56,38,37,78,39,1,0]]} => FuchsiaCity_Gym (6, 13) east time_limit_s 1800
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/12.02b-warden-strength.plan.json
+frlg 12.02b-warden-strength from FuchsiaCity_Gym (6, 13) east: 4 route, 1 legs, 1 talk, 1 scene, 2 game_action, 1 heal
+below_warden: [walk] route to FuchsiaCity_WardensHouse (1, 6) north
+beside_warden: [taps] legs east 2
+face_warden: [run] route to FuchsiaCity_WardensHouse (3, 6) north
+talk_warden: talk
+hm04_strength: scene => FuchsiaCity_WardensHouse (3, 6) north
+warden_outside: [run] route to FuchsiaCity (33, 32) south
+fly_fuchsia: [fly] game_action {"town":"FuchsiaCity","slot":4} => FuchsiaCity (25, 32) south
+below_center_door: [run] route to FuchsiaCity (25, 32) north
+fuchsia_nurse: [center_enter] game_action {} => FuchsiaCity_PokemonCenter_1F (7, 4) north
+heal_fuchsia: heal
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/12.03-fuchsia-to-cinnabar.plan.json
+frlg 12.03-fuchsia-to-cinnabar from FuchsiaCity_PokemonCenter_1F (7, 4) north: 15 route, 1 step, 10 game_action
+outside_fuchsia_center: [run] route to FuchsiaCity (27, 32) east
+east_ledge_hop: step east => FuchsiaCity (29, 32) east
+below_mart_tree: [run] route to FuchsiaCity (24, 23) north
+cut_mart_tree: [cut_tree] game_action {"direction":"north"} => FuchsiaCity (24, 22) north
+fuchsia_mart_wall: [run] route to FuchsiaCity_Mart (4, 2) north
+fuchsia_mart_clerk: [run] route to FuchsiaCity_Mart (4, 3) west
+buy_super_potions_for_silph: [mart] game_action {"map":"FuchsiaCity_Mart","items":[{"item":"super-potion","quantity":4}]}
+above_mart_tree: [run] route to FuchsiaCity (24, 21) south
+cut_mart_tree_back: [cut_tree] game_action {"direction":"south"} => FuchsiaCity (24, 22) south
+super_repel_fuchsia: [use_item] game_action {"item":"super-repel","if_held":true}
+fly_pallet: [fly] game_action {"town":"PalletTown","slot":4} => PalletTown (6, 8) south
+pallet_shore: [walk] route to PalletTown (10, 16) south
+repel_pallet: [use_item] game_action {"item":"repel"}
+surf_off_pallet: [surf] game_action {"direction":"south"} => PalletTown (10, 17) south
+land_north_sand_bar: [run] route to Route21_North (7, 32) south
+surf_off_north_sand_bar: [surf] game_action {"direction":"south"} => Route21_North (7, 33) south
+down_to_west_rock: [run] route to Route21_North (7, 38) south
+past_spencer_east: [run] route to Route21_South (20, 3) south
+land_middle_sand_bar: [run] route to Route21_South (7, 25) south fighting trainers
+surf_off_middle_sand_bar: [surf] game_action {"direction":"south"} => Route21_South (7, 26) south
+land_south_sand_bar: [run] route to Route21_South (8, 39) south fighting trainers
+surf_off_south_sand_bar: [surf] game_action {"direction":"south"} => Route21_South (8, 40) south
+land_beach: [run] route to Route21_South (8, 49) east fighting trainers
+cinnabar_north_wall: [run] route to CinnabarIsland (16, 2) east
+down_column_16: [run] route to CinnabarIsland (16, 7) south
+mansion_door: [walk] route to CinnabarIsland (8, 4) north
+retries 0
+postconditions:
+none
+no repeat
 == birth_island/plans/00-to-birth-island.plan.json
 frlg 00-to-birth-island from anywhere outdoors: 2 game_action, 2 route
 fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south

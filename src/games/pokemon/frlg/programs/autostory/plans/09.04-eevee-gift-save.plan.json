@@ -1,0 +1,40 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: Gift RNG takes the Eevee from its ball without moving the player and leaves its summary open, or HOME. This saves the shiny where 09.03 ended. A run started here with Gift RNG's handoff on loads the save facing the ball and runs Gift RNG first. Ported from the fork's AutoStory plan (StoryData/frlg-09.04.plan.json)."
+  },
+  "checkpoint": {
+    "id": "09.04-eevee-gift-save",
+    "title": "after Gift RNG: save with the Eevee",
+    "start": {
+      "map": "CeladonCity_Condominiums_RoofRoom",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "leave_gift_summary",
+        "kind": "game_action",
+        "action": "leave_gift_summary",
+        "declared_after": {
+          "map": "CeladonCity_Condominiums_RoofRoom",
+          "tiles": [
+            [7, 4]
+          ],
+          "facing": "north"
+        },
+        "why": "the Eevee's summary Gift RNG left open, or HOME"
+      }
+    ]
+  }
+}

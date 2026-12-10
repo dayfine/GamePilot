@@ -11,6 +11,11 @@ val talk :
 (** Ends at a quiet overworld, or at a battle (a trainer's, which the plan's
     next event fights); fails as [not_settled]. *)
 
+val talk_wanderer :
+  log:(string -> unit) -> unit -> (unit, Pokemon_engine.Failure.cause) result
+(** Presses A repeatedly until a wandering NPC steps in front of the player and
+    opens a dialog box, then runs the talk settle. *)
+
 val pick_up :
   log:(string -> unit) -> unit -> (unit, Pokemon_engine.Failure.cause) result
 (** A to the faced item ball or hidden item: its text box must show within

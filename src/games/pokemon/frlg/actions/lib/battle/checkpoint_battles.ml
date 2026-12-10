@@ -68,7 +68,8 @@ let tap_gap_ms = 150
 let heal_press_gap_ms = 500
 let heal_bar_wait_ms = 1500
 let heal_party_settle_ms = 300
-let battle_return_timeout_ms = 10000
+let battle_return_poll_ms = 1500
+let battle_return_max_a = 5
 let tap_button b = Wire.press ~hold_ms:tap_hold_ms ~cooldown_ms:tap_gap_ms [ b ]
 let tap_all buttons = ignore (Effects.submit (List.map tap_button buttons))
 
@@ -80,31 +81,35 @@ let select_heal_slug slug =
 let try_select_heal items =
   List.find_opt (fun slug -> Result.is_ok (select_heal_slug slug)) items
 
-let battle_back_without_evolution m =
-  Battle_screen.battle_shows m && not (Evolution_screen.evolution_shows m)
+let wait_for_battle_return ~hold_ms ~cooldown_ms =
+  let rec loop tries =
+    match
+      Effects.await ~timeout_ms:battle_return_poll_ms Battle_screen.battle_shows
+    with
+    | Effects.Holds _ -> true
+    | Effects.Timeout when tries <= 0 -> false
+    | Effects.Timeout ->
+        ignore (Effects.submit [ Wire.press ~hold_ms ~cooldown_ms [ Wire.A ] ]);
+        loop (tries - 1)
+  in
+  loop battle_return_max_a
+
+let party_heal_cmds =
+  [
+    Wire.Wait { wait_ms = heal_party_settle_ms };
+    Wire.press ~hold_ms:tap_hold_ms ~cooldown_ms:heal_bar_wait_ms [ Wire.A ];
+    Wire.press ~hold_ms:tap_hold_ms ~cooldown_ms:heal_press_gap_ms [ Wire.A ];
+  ]
 
 let finish_heal_on_party () =
-  ignore
-    (Effects.submit
-       [
-         Wire.Wait { wait_ms = heal_party_settle_ms };
-         Wire.press ~hold_ms:tap_hold_ms ~cooldown_ms:heal_bar_wait_ms
-           [ Wire.A ];
-         Wire.press ~hold_ms:tap_hold_ms ~cooldown_ms:heal_press_gap_ms
-           [ Wire.A ];
-       ]);
-  match
-    Effects.await ~timeout_ms:battle_return_timeout_ms
-      battle_back_without_evolution
-  with
-  | Effects.Holds _ -> true
-  | Timeout -> false
+  ignore (Effects.submit party_heal_cmds);
+  wait_for_battle_return ~hold_ms:tap_hold_ms ~cooldown_ms:heal_press_gap_ms
 
 let apply_selected_heal ~log slug =
   log ("Battle heal: using " ^ slug ^ ".");
   (* In battle the item menu has only USE / CANCEL; wait 500 ms after the
      first A so the second A is not dropped, then pick slot 0 on the party,
-     wait for the HP bar to fill and dismiss the restored-HP text. *)
+     wait for the HP bar to fill and dismiss the restored-HP/status text. *)
   let confirm =
     Wire.press ~hold_ms:tap_hold_ms ~cooldown_ms:heal_press_gap_ms [ Wire.A ]
   in
@@ -112,6 +117,60 @@ let apply_selected_heal ~log slug =
   match Effects.await ~timeout_ms:bag_open_timeout_ms Party_menu.party_menu with
   | Effects.Timeout -> false
   | Holds _ -> finish_heal_on_party ()
+
+let x_item_hold_ms = 160
+let x_item_open_ms = 800
+let x_item_use_ms = 1500
+
+let apply_selected_x_item ~log slug =
+  log ("Battle setup: using " ^ slug ^ ".");
+  ignore
+    (Effects.submit
+       [
+         Wire.press ~hold_ms:x_item_hold_ms ~cooldown_ms:x_item_open_ms
+           [ Wire.A ];
+         Wire.press ~hold_ms:x_item_hold_ms ~cooldown_ms:x_item_use_ms
+           [ Wire.A ];
+       ]);
+  wait_for_battle_return ~hold_ms:x_item_hold_ms ~cooldown_ms:x_item_open_ms
+
+let close_battle_bag () =
+  Menu_input.close_through_fades "the bag" Bag_screen.bag_open;
+  None
+
+let pick_bag_item ~log ~needs_party slugs =
+  match try_select_heal slugs with
+  | None -> close_battle_bag ()
+  | Some slug ->
+      let ok =
+        if needs_party then apply_selected_heal ~log slug
+        else apply_selected_x_item ~log slug
+      in
+      if ok then Some slug else None
+
+let use_bag_item ~log ~needs_party slugs =
+  tap_all Frlg_battle.Battle_cursor.bag;
+  match Effects.await ~timeout_ms:bag_open_timeout_ms Bag_screen.bag_open with
+  | Effects.Timeout -> None
+  | Holds _ -> (
+      match Menu_input.run (fun () -> Bag_items.pocket_top Items) with
+      | Error _ -> close_battle_bag ()
+      | Ok () -> pick_bag_item ~log ~needs_party slugs)
+
+let read_active_foe ~log foes =
+  let candidates =
+    List.sort_uniq String.compare (List.map String.uppercase_ascii foes)
+  in
+  match
+    Frlg_text.Line_reading.read ~ink:Frlg_text.Line_reading.ink
+      (Text_data.small_glyphs ())
+      Frlg_text.Text_lines.battle_foe_name candidates
+  with
+  | Ok (Frlg_text.Line_reading.Read { text; _ }) ->
+      let slug = String.lowercase_ascii text in
+      log ("Battle: foe " ^ slug ^ " is out.");
+      Some slug
+  | Ok (Frlg_text.Line_reading.No_match _) | Error _ -> None
 
 let record_missing_status_cure mem = function
   | Some Battle_hud.Asleep -> mem.no_sleep <- true

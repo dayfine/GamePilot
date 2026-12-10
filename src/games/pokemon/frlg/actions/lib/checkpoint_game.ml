@@ -78,7 +78,8 @@ let builtin t (event : Pokemon_engine.Plan.event) =
   | Game (Ready pose) -> ready t ~log pose
   | Talk ->
       ensure_party_moves t;
-      Talk.talk ~log ()
+      if event.way = Some "wanderer" then Talk.talk_wanderer ~log ()
+      else Talk.talk ~log ()
   | Answer yes -> Talk.answer ~log ~yes ()
   | Scene -> Talk.scene ~log ()
   | Game Heal -> Menu_input.run (Heal_and_save.heal_at_nurse ~log)
@@ -152,8 +153,9 @@ let run_own t event : Pokemon_engine.Pokemon_action.t -> _ = function
   | Route route -> regrowing t (fun () -> walk_route t event route)
   | Legs { legs; fight_wild } ->
       regrowing t (fun () ->
-          if event.way = Some "taps" then walk_tap_legs t legs
-          else walk_fixed_legs ?gait:(event_gait event) ~fight_wild t legs)
+          (if event.way = Some "taps" then walk_tap_legs t legs
+           else walk_fixed_legs ?gait:(event_gait event) ~fight_wild t legs)
+          |> declared t event)
   | Step direction -> step t event direction
   | Train battles ->
       forget_party_moves t;
@@ -269,8 +271,7 @@ let flag_holds t flag =
 
 let pose_matches (t : t) = Route_target.pose_matches t.world
 
-(* Move to a checkpoint's declared start when reckoned elsewhere before the
-   first event. *)
+(* Move to a checkpoint's declared start when reckoned elsewhere. *)
 let move_to_start t : Pokemon_engine.Pose.t -> _ = function
   | Grid target -> regrowing t (fun () -> walk_to t target)
   | Anywhere Outdoors -> regrowing t (fun () -> walk_outdoors t)

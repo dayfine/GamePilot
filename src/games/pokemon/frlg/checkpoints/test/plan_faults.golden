@@ -641,6 +641,275 @@ pidgey_grass: wild battle: 1 variants, 1 fail; first: wild step 1 (Route7 (14, 6
 pidgey_grass: wild battle, flash missed: 1 variants, 1 fail; first: wild step 1 (Route7 (14, 6)): FAILED: on Route7 (14, 6) north, not the target
 pidgey_grass: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on Route7 (12, 13) east, reckoned on Route7 (14, 6) east
 pidgey_grass: wild battle, flash seen late: 1 variants, 1 fail; first: wild step 1 (Route7 (14, 6)): FAILED: on Route7 (14, 6) north, not the target
+== autostory/plans/09.01-celadon-hideout-lift-key.plan.json
+celadon_below_game_corner: late warp fade: 1 variants, 0 fail
+celadon_below_game_corner: slow fade-in after every warp: 1 variants, 0 fail
+celadon_below_game_corner: warp no-op once: 1 variants, 0 fail
+celadon_below_game_corner: warp no-op: 1 variants, 0 fail
+celadon_below_game_corner: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on CeladonCity (36, 22) north, reckoned on CeladonCity (34, 22) north
+below_poster_guard: late warp fade: 1 variants, 0 fail
+below_poster_guard: slow fade-in after every warp: 1 variants, 0 fail
+below_poster_guard: warp no-op once: 1 variants, 0 fail
+below_poster_guard: warp no-op: 1 variants, 0 fail
+below_poster_guard: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity_GameCorner (10, 2) north, reckoned on CeladonCity_GameCorner (11, 3) north
+b2f_to_stairs: dropped turn tap: 1 variants, 0 fail
+b3f_off_stairs: late warp fade: 1 variants, 0 fail
+b3f_off_stairs: slow fade-in after every warp: 1 variants, 0 fail
+b3f_off_stairs: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+b3f_off_stairs: warp no-op: 1 variants, 0 fail
+b3f_off_stairs: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+below_lift_key: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on RocketHideout_B4F (3, 3) west, not the target
+b4f_east_to_wall: dropped turn tap: 1 variants, 0 fail
+b3f_down_to_row_20: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on RocketHideout_B3F (15, 18) south, reckoned on RocketHideout_B3F (15, 20) south
+b3f_row_20_to_wall: dropped turn tap: 1 variants, 0 fail
+== autostory/plans/09.02-hideout-giovanni-silph-scope.plan.json
+below_left_guard: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on RocketHideout_B4F (18, 24) north, reckoned on RocketHideout_B4F (16, 15) north
+below_right_guard: dropped turn tap: 2 variants, 0 fail
+west_of_right_guard: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on RocketHideout_B4F (19, 15) west, reckoned on RocketHideout_B4F (17, 15) west
+up_column_17: dropped turn tap: 1 variants, 0 fail
+beside_giovanni: dropped turn tap: 1 variants, 0 fail
+below_giovanni: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on RocketHideout_B4F (19, 5) east, not the target
+face_silph_scope: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on RocketHideout_B4F (19, 5) south, not the target
+== autostory/plans/09.03-celadon-mansion-tea-and-eevee.plan.json
+above_tea_woman: late warp fade: 1 variants, 0 fail
+above_tea_woman: slow fade-in after every warp: 1 variants, 0 fail
+above_tea_woman: warp no-op once: 1 variants, 0 fail
+above_tea_woman: warp no-op: 1 variants, 0 fail
+above_tea_woman: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+facing_eevee_ball: late warp fade: 1 variants, 0 fail
+facing_eevee_ball: slow fade-in after every warp: 1 variants, 0 fail
+facing_eevee_ball: warp no-op once: 6 variants, 0 fail
+facing_eevee_ball: warp no-op: 6 variants, 0 fail
+facing_eevee_ball: dropped turn tap: 7 variants, 1 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
+== autostory/plans/10.01-celadon-store-fly-to-lavender.plan.json
+below_store_lift: late warp fade: 1 variants, 0 fail
+below_store_lift: slow fade-in after every warp: 1 variants, 0 fail
+below_store_lift: warp no-op once: 6 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+below_store_lift: warp no-op: 6 variants, 0 fail
+below_store_lift: dropped turn tap: 7 variants, 4 fail; first: turn tap 10: FAILED: no_warp_fade: no fade after the hold onto the warp
+x_items_clerk: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_5F (3, 7) south, not the target
+below_5f_lift: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_5F (6, 2) east, not the target
+out_of_store: late warp fade: 1 variants, 0 fail
+out_of_store: slow fade-in after every warp: 1 variants, 0 fail
+out_of_store: warp no-op once: 1 variants, 0 fail
+out_of_store: warp no-op: 1 variants, 0 fail
+out_of_store: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+east_of_north_gate: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Route16 (30, 6) west, reckoned on Route16 (28, 6) west
+below_fly_woman: late warp fade: 1 variants, 0 fail
+below_fly_woman: slow fade-in after every warp: 1 variants, 0 fail
+below_fly_woman: warp no-op once: 3 variants, 0 fail
+below_fly_woman: warp no-op: 3 variants, 0 fail
+below_fly_woman: dropped turn tap: 1 variants, 0 fail
+lavender_nurse: late warp fade: 1 variants, 0 fail
+lavender_nurse: slow fade-in after every warp: 1 variants, 0 fail
+lavender_nurse: warp no-op once: 1 variants, 0 fail
+lavender_nurse: warp no-op: 1 variants, 0 fail
+lavender_nurse: dropped turn tap: 1 variants, 0 fail
+== autostory/plans/10.02-pokemon-tower-to-rival.plan.json
+tower_2f_east_of_rival: late warp fade: 1 variants, 0 fail
+tower_2f_east_of_rival: slow fade-in after every warp: 1 variants, 0 fail
+tower_2f_east_of_rival: warp no-op once: 3 variants, 0 fail
+tower_2f_east_of_rival: warp no-op: 3 variants, 0 fail
+tower_2f_east_of_rival: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+== autostory/plans/10.04-pokemon-tower-3f-to-5f.plan.json
+tower_3f_column_7: wild battle: 6 variants, 0 fail
+tower_3f_column_7: wild battle, flash missed: 6 variants, 6 fail; first: wild step 1 (PokemonTower_3F (5, 10)): FAILED: a violation on the way: the D-pad held south into a battle.
+tower_3f_column_7: late warp fade: 1 variants, 0 fail
+tower_3f_column_7: slow fade-in after every warp: 1 variants, 0 fail
+tower_3f_column_7: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+tower_3f_column_7: warp no-op: 1 variants, 0 fail
+tower_3f_column_7: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+tower_3f_column_7: wild battle, flash seen late: 4 variants, 0 fail
+tower_3f_column_7: wild battle seen after a hold to a wall: 2 variants, 2 fail; first: wild step 4 (PokemonTower_3F (5, 13)): FAILED: walk_blocked: 0 of 2 tiles walked east after 3 holds again: something stands in the way.
+tower_3f_to_stairs: wild battle: 6 variants, 4 fail; first: wild step 1 (PokemonTower_3F (8, 7)): FAILED: on PokemonTower_3F (16, 8) south, reckoned on PokemonTower_3F (17, 10) south
+tower_3f_to_stairs: wild battle, flash missed: 6 variants, 5 fail; first: wild step 1 (PokemonTower_3F (8, 7)): FAILED: on PokemonTower_3F (7, 9) south, reckoned on PokemonTower_3F (17, 10) south
+tower_3f_to_stairs: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on PokemonTower_3F (18, 9) south, reckoned on PokemonTower_3F (17, 10) south
+tower_3f_to_stairs: wild battle, flash seen late: 4 variants, 0 fail
+tower_4f_stairs: late warp fade: 1 variants, 0 fail
+tower_4f_stairs: slow fade-in after every warp: 1 variants, 0 fail
+tower_4f_stairs: warp no-op once: 1 variants, 0 fail
+tower_4f_stairs: warp no-op: 1 variants, 0 fail
+tower_4f_stairs: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on PokemonTower_4F (18, 10) west, not the target
+tower_4f_column_16: wild battle: 3 variants, 0 fail
+tower_4f_column_16: wild battle, flash missed: 3 variants, 2 fail; first: wild step 1 (PokemonTower_4F (18, 11)): FAILED: on PokemonTower_4F (18, 6) north, reckoned on PokemonTower_4F (16, 7) north
+tower_4f_column_16: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on PokemonTower_4F (17, 8) north, reckoned on PokemonTower_4F (16, 7) north
+tower_4f_column_16: wild battle, flash seen late: 2 variants, 0 fail
+tower_4f_column_16: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 6 (PokemonTower_4F (16, 8)): FAILED: on PokemonTower_4F (16, 8) north, reckoned on PokemonTower_4F (16, 7) north
+tower_4f_top: wild battle: 4 variants, 1 fail; first: wild step 7 (PokemonTower_4F (11, 5)): FAILED: on PokemonTower_4F (11, 2) west, reckoned on PokemonTower_4F (11, 3) west
+tower_4f_top: wild battle, flash missed: 4 variants, 4 fail; first: wild step 1 (PokemonTower_4F (15, 7)): FAILED: on PokemonTower_4F (15, 5) west, reckoned on PokemonTower_4F (11, 3) west
+tower_4f_top: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on PokemonTower_4F (11, 4) west, reckoned on PokemonTower_4F (11, 3) west
+tower_4f_top: wild battle, flash seen late: 3 variants, 1 fail; first: wild step 9 (PokemonTower_4F (11, 3)): FAILED: on PokemonTower_4F (11, 3) north, not the target
+tower_4f_top: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 5 (PokemonTower_4F (12, 6)): FAILED: walk_blocked: 0 of 3 tiles walked north after 3 holds again: something stands in the way.
+tower_5f_west_of_ruth: wild battle: 9 variants, 4 fail; first: wild step 10 (PokemonTower_4F (5, 7)): FAILED: no_warp_fade: no fade after the hold onto the warp
+tower_5f_west_of_ruth: wild battle, flash missed: 9 variants, 8 fail; first: wild step 1 (PokemonTower_4F (10, 3)): FAILED: no_warp_fade: no fade after the hold onto the warp
+tower_5f_west_of_ruth: late warp fade: 1 variants, 0 fail
+tower_5f_west_of_ruth: slow fade-in after every warp: 1 variants, 0 fail
+tower_5f_west_of_ruth: warp no-op once: 1 variants, 0 fail
+tower_5f_west_of_ruth: warp no-op: 1 variants, 0 fail
+tower_5f_west_of_ruth: dropped turn tap: 3 variants, 1 fail; first: turn tap 6: FAILED: on PokemonTower_5F (9, 6) east, reckoned on PokemonTower_5F (10, 6) east
+tower_5f_west_of_ruth: wild battle, flash seen late: 5 variants, 0 fail
+tower_5f_west_of_ruth: wild battle seen after a hold to a wall: 2 variants, 2 fail; first: wild step 3 (PokemonTower_4F (8, 3)): FAILED: a violation on the way: the D-pad held south into a battle.
+tower_5f_row6_east: wild battle: 3 variants, 2 fail; first: wild step 1 (PokemonTower_5F (12, 6)): FAILED: on PokemonTower_5F (19, 6) east, reckoned on PokemonTower_5F (18, 6) east
+tower_5f_row6_east: wild battle, flash missed: 3 variants, 2 fail; first: wild step 1 (PokemonTower_5F (12, 6)): FAILED: on PokemonTower_5F (12, 6) east, reckoned on PokemonTower_5F (18, 6) east
+tower_5f_row6_east: wild battle, flash seen late: 2 variants, 0 fail
+== autostory/plans/10.05-pokemon-tower-6f-marowak.plan.json
+tower_6f_stairs: wild battle: 2 variants, 2 fail; first: wild step 1 (PokemonTower_5F (18, 8)): FAILED: no_warp_fade: no fade after the hold onto the warp
+tower_6f_stairs: wild battle, flash missed: 2 variants, 2 fail; first: wild step 1 (PokemonTower_5F (18, 8)): FAILED: no_warp_fade: no fade after the hold onto the warp
+tower_6f_stairs: late warp fade: 1 variants, 0 fail
+tower_6f_stairs: slow fade-in after every warp: 1 variants, 0 fail
+tower_6f_stairs: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+tower_6f_stairs: warp no-op: 1 variants, 0 fail
+tower_6f_stairs: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+tower_6f_stairs: wild battle, flash seen late: 2 variants, 0 fail
+tower_6f_below_jennifer_line: wild battle: 2 variants, 0 fail
+tower_6f_below_jennifer_line: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (PokemonTower_6F (18, 9)): FAILED: on PokemonTower_6F (17, 9) west, reckoned on PokemonTower_6F (16, 8) west
+tower_6f_below_jennifer_line: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on PokemonTower_6F (17, 8) west, reckoned on PokemonTower_6F (16, 8) west
+tower_6f_below_jennifer_line: wild battle, flash seen late: 2 variants, 0 fail
+tower_6f_below_jennifer_line: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 1 (PokemonTower_6F (18, 9)): FAILED: on PokemonTower_6F (16, 9) west, reckoned on PokemonTower_6F (16, 8) west
+tower_6f_east_of_emilia_line: wild battle: 5 variants, 3 fail; first: wild step 4 (PokemonTower_6F (14, 4)): FAILED: on PokemonTower_6F (9, 4) west, reckoned on PokemonTower_6F (10, 8) west
+tower_6f_east_of_emilia_line: wild battle, flash missed: 5 variants, 5 fail; first: wild step 1 (PokemonTower_6F (16, 5)): FAILED: on PokemonTower_6F (15, 9) west, reckoned on PokemonTower_6F (10, 8) west
+tower_6f_east_of_emilia_line: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on PokemonTower_6F (11, 8) west, reckoned on PokemonTower_6F (10, 8) west
+tower_6f_east_of_emilia_line: wild battle, flash seen late: 3 variants, 1 fail; first: wild step 12 (PokemonTower_6F (10, 8)): FAILED: on PokemonTower_6F (10, 8) south, not the target
+tower_6f_east_of_emilia_line: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 1 (PokemonTower_6F (16, 5)): FAILED: walk_blocked: 0 of 5 tiles walked west after 3 holds again: something stands in the way.
+above_tower_rare_candy: wild battle: 4 variants, 1 fail; first: wild step 1 (PokemonTower_6F (8, 8)): FAILED: on PokemonTower_6F (4, 8) south, reckoned on PokemonTower_6F (5, 14) south
+above_tower_rare_candy: wild battle, flash missed: 4 variants, 3 fail; first: wild step 1 (PokemonTower_6F (8, 8)): FAILED: on PokemonTower_6F (8, 9) south, reckoned on PokemonTower_6F (5, 14) south
+above_tower_rare_candy: dropped turn tap: 1 variants, 0 fail
+above_tower_rare_candy: wild battle, flash seen late: 3 variants, 0 fail
+above_tower_rare_candy: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 9 (PokemonTower_6F (5, 13)): FAILED: on PokemonTower_6F (5, 13) south, reckoned on PokemonTower_6F (5, 14) south
+above_marowak_trigger: wild battle: 4 variants, 3 fail; first: wild step 1 (PokemonTower_6F (5, 13)): FAILED: on PokemonTower_6F (7, 13) south, reckoned on PokemonTower_6F (11, 14) south
+above_marowak_trigger: wild battle, flash missed: 4 variants, 3 fail; first: wild step 1 (PokemonTower_6F (5, 13)): FAILED: on PokemonTower_6F (7, 14) south, reckoned on PokemonTower_6F (11, 14) south
+above_marowak_trigger: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on PokemonTower_6F (7, 14) south, reckoned on PokemonTower_6F (11, 14) south
+above_marowak_trigger: wild battle, flash seen late: 3 variants, 0 fail
+== autostory/plans/10.06-pokemon-tower-7f-poke-flute.plan.json
+tower_7f_below_grunt1_line: wild battle: 3 variants, 2 fail; first: wild step 1 (PokemonTower_7F (11, 15)): FAILED: on PokemonTower_7F (11, 10) north, reckoned on PokemonTower_7F (11, 11) north
+tower_7f_below_grunt1_line: wild battle, flash missed: 3 variants, 2 fail; first: wild step 1 (PokemonTower_7F (11, 15)): FAILED: on PokemonTower_7F (11, 15) north, reckoned on PokemonTower_7F (11, 11) north
+tower_7f_below_grunt1_line: late warp fade: 1 variants, 0 fail
+tower_7f_below_grunt1_line: slow fade-in after every warp: 1 variants, 0 fail
+tower_7f_below_grunt1_line: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+tower_7f_below_grunt1_line: warp no-op: 1 variants, 0 fail
+tower_7f_below_grunt1_line: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+tower_7f_below_grunt1_line: wild battle, flash seen late: 2 variants, 0 fail
+below_fuji: wild battle: 1 variants, 0 fail
+below_fuji: wild battle, flash missed: 1 variants, 0 fail
+below_fuji: wild battle, flash seen late: 1 variants, 0 fail
+below_fuji_house: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on LavenderTown_VolunteerPokemonHouse (4, 4) west, reckoned on LavenderTown_VolunteerPokemonHouse (3, 4) west
+facing_fuji: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on LavenderTown_VolunteerPokemonHouse (3, 4) west, not the target
+== autostory/plans/11.01-route16-snorlax.plan.json
+out_of_fuji_house: late warp fade: 1 variants, 0 fail
+out_of_fuji_house: slow fade-in after every warp: 1 variants, 0 fail
+out_of_fuji_house: warp no-op once: 1 variants, 0 fail
+out_of_fuji_house: warp no-op: 1 variants, 0 fail
+out_of_fuji_house: dropped turn tap: 2 variants, 0 fail
+east_of_snorlax: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on Route16 (33, 14) west, reckoned on Route16 (32, 13) west
+== autostory/plans/11.03-safari-zone-surf-and-teeth.plan.json
+center_to_east: late warp fade: 1 variants, 0 fail
+center_to_east: slow fade-in after every warp: 1 variants, 0 fail
+center_to_east: warp no-op once: 1 variants, 0 fail
+center_to_east: warp no-op: 1 variants, 0 fail
+center_to_east: dropped turn tap: 3 variants, 1 fail; first: turn tap 5: FAILED: on SafariZone_East (8, 27) east, reckoned on SafariZone_East (9, 27) east
+to_north_area: wild battle: 5 variants, 1 fail; first: wild step 12 (SafariZone_East (22, 8)): FAILED: on SafariZone_East (18, 8) west, reckoned on SafariZone_East (9, 9) west
+to_north_area: wild battle, flash missed: 5 variants, 5 fail; first: wild step 1 (SafariZone_East (35, 12)): FAILED: on SafariZone_East (29, 13) west, reckoned on SafariZone_East (9, 9) west
+to_north_area: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on SafariZone_East (35, 11) west, reckoned on SafariZone_East (9, 9) west
+to_north_area: wild battle, flash seen late: 3 variants, 2 fail; first: wild step 7 (SafariZone_East (27, 8)): FAILED: walk_short: south 1: the screen moved 0 of 1 tiles: the walk ended short of the leg's end, and no one wanders onto it.
+into_north_area: late warp fade: 1 variants, 0 fail
+into_north_area: slow fade-in after every warp: 1 variants, 0 fail
+into_north_area: warp no-op once: 1 variants, 0 fail
+into_north_area: warp no-op: 1 variants, 0 fail
+to_west_area: wild battle: 8 variants, 1 fail; first: wild step 16 (SafariZone_North (34, 8)): FAILED: on SafariZone_North (30, 13) south, reckoned on SafariZone_North (11, 33) south
+to_west_area: wild battle, flash missed: 8 variants, 8 fail; first: wild step 1 (SafariZone_North (33, 29)): FAILED: on SafariZone_North (29, 33) south, reckoned on SafariZone_North (11, 33) south
+to_west_area: dropped turn tap: 7 variants, 5 fail; first: turn tap 1: FAILED: leg_blocked: south: a message at every hold; no sign on the maps is ahead: off the route
+to_west_area: wild battle, flash seen late: 5 variants, 2 fail; first: wild step 1 (SafariZone_North (33, 29)): FAILED: walk_blocked: 0 of 2 tiles walked north after 3 holds again: something stands in the way.
+into_west_area: late warp fade: 1 variants, 0 fail
+into_west_area: slow fade-in after every warp: 1 variants, 0 fail
+into_west_area: warp no-op once: 1 variants, 0 fail
+into_west_area: warp no-op: 1 variants, 0 fail
+below_gold_teeth: dropped turn tap: 2 variants, 0 fail
+below_secret_house_attendant: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on SafariZone_SecretHouse (5, 4) north, reckoned on SafariZone_SecretHouse (6, 6) north
+out_of_secret_house: late warp fade: 1 variants, 0 fail
+out_of_secret_house: slow fade-in after every warp: 1 variants, 0 fail
+out_of_secret_house: warp no-op once: 1 variants, 0 fail
+out_of_secret_house: warp no-op: 1 variants, 0 fail
+out_of_secret_house: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== autostory/plans/12.01-fuchsia-gym-to-koga.plan.json
+below_mart_tree: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FuchsiaCity (24, 25) north, reckoned on FuchsiaCity (24, 23) north
+fuchsia_mart_wall: late warp fade: 1 variants, 0 fail
+fuchsia_mart_wall: slow fade-in after every warp: 1 variants, 0 fail
+fuchsia_mart_wall: warp no-op once: 1 variants, 0 fail
+fuchsia_mart_wall: warp no-op: 1 variants, 0 fail
+fuchsia_mart_wall: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+fuchsia_mart_clerk: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FuchsiaCity_Mart (4, 2) west, reckoned on FuchsiaCity_Mart (4, 3) west
+above_mart_tree: late warp fade: 1 variants, 0 fail
+above_mart_tree: slow fade-in after every warp: 1 variants, 0 fail
+above_mart_tree: warp no-op once: 1 variants, 0 fail
+above_mart_tree: warp no-op: 1 variants, 0 fail
+above_mart_tree: dropped turn tap: 2 variants, 0 fail
+gym_east_wall: late warp fade: 1 variants, 0 fail
+gym_east_wall: slow fade-in after every warp: 1 variants, 0 fail
+gym_east_wall: warp no-op once: 1 variants, 0 fail
+gym_east_wall: warp no-op: 1 variants, 0 fail
+gym_east_wall: dropped turn tap: 3 variants, 1 fail; first: turn tap 6: FAILED: on FuchsiaCity_Gym (14, 21) east, not the target
+== autostory/plans/12.02b-warden-strength.plan.json
+below_warden: late warp fade: 1 variants, 0 fail
+below_warden: slow fade-in after every warp: 1 variants, 0 fail
+below_warden: warp no-op once: 2 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+below_warden: warp no-op: 2 variants, 0 fail
+below_warden: dropped turn tap: 7 variants, 2 fail; first: turn tap 10: FAILED: no_warp_fade: no fade after the hold onto the warp
+beside_warden: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on FuchsiaCity_WardensHouse (2, 6) east, reckoned on FuchsiaCity_WardensHouse (3, 6) east
+face_warden: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on FuchsiaCity_WardensHouse (3, 6) east, not the target
+warden_outside: late warp fade: 1 variants, 0 fail
+warden_outside: slow fade-in after every warp: 1 variants, 0 fail
+warden_outside: warp no-op once: 1 variants, 0 fail
+warden_outside: warp no-op: 1 variants, 0 fail
+warden_outside: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+below_center_door: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on FuchsiaCity (25, 32) south, not the target
+== autostory/plans/12.03-fuchsia-to-cinnabar.plan.json
+outside_fuchsia_center: late warp fade: 1 variants, 0 fail
+outside_fuchsia_center: slow fade-in after every warp: 1 variants, 0 fail
+outside_fuchsia_center: warp no-op once: 1 variants, 0 fail
+outside_fuchsia_center: warp no-op: 1 variants, 0 fail
+outside_fuchsia_center: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on FuchsiaCity (25, 32) east, reckoned on FuchsiaCity (27, 32) east
+below_mart_tree: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FuchsiaCity (24, 25) north, reckoned on FuchsiaCity (24, 23) north
+fuchsia_mart_wall: late warp fade: 1 variants, 0 fail
+fuchsia_mart_wall: slow fade-in after every warp: 1 variants, 0 fail
+fuchsia_mart_wall: warp no-op once: 1 variants, 0 fail
+fuchsia_mart_wall: warp no-op: 1 variants, 0 fail
+fuchsia_mart_wall: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+fuchsia_mart_clerk: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FuchsiaCity_Mart (4, 2) west, reckoned on FuchsiaCity_Mart (4, 3) west
+above_mart_tree: late warp fade: 1 variants, 0 fail
+above_mart_tree: slow fade-in after every warp: 1 variants, 0 fail
+above_mart_tree: warp no-op once: 1 variants, 0 fail
+above_mart_tree: warp no-op: 1 variants, 0 fail
+above_mart_tree: dropped turn tap: 2 variants, 0 fail
+pallet_shore: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on PalletTown (8, 10) south, reckoned on PalletTown (10, 16) south
+land_north_sand_bar: wild battle: 11 variants, 0 fail
+land_north_sand_bar: wild battle, flash missed: 11 variants, 8 fail; first: wild step 10 (Route21_North (10, 7)): FAILED: on Route21_North (10, 7) south, reckoned on Route21_North (7, 32) south
+land_north_sand_bar: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on Route21_North (9, 32) south, reckoned on Route21_North (7, 32) south
+land_north_sand_bar: wild battle, flash seen late: 6 variants, 0 fail
+down_to_west_rock: wild battle: 3 variants, 0 fail
+down_to_west_rock: wild battle, flash missed: 3 variants, 2 fail; first: wild step 1 (Route21_North (7, 34)): FAILED: on Route21_North (7, 34) south, reckoned on Route21_North (7, 38) south
+down_to_west_rock: wild battle, flash seen late: 2 variants, 0 fail
+down_to_west_rock: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 4 (Route21_North (7, 37)): FAILED: on Route21_North (7, 37) south, reckoned on Route21_North (7, 38) south
+past_spencer_east: wild battle: 10 variants, 0 fail
+past_spencer_east: wild battle, flash missed: 10 variants, 9 fail; first: wild step 1 (Route21_North (8, 38)): FAILED: on Route21_South (8, 3) south, reckoned on Route21_South (20, 3) south
+past_spencer_east: dropped turn tap: 2 variants, 0 fail
+past_spencer_east: wild battle, flash seen late: 6 variants, 0 fail
+past_spencer_east: wild battle seen after a hold to a wall: 2 variants, 2 fail; first: wild step 12 (Route21_North (19, 38)): FAILED: on Route21_North (19, 43) south, reckoned on Route21_South (20, 3) south
+land_middle_sand_bar: wild battle: 11 variants, 0 fail
+land_middle_sand_bar: wild battle, flash missed: 11 variants, 11 fail; first: wild step 1 (Route21_South (19, 3)): FAILED: on Route21_South (12, 9) south, reckoned on Route21_South (7, 25) south
+land_middle_sand_bar: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Route21_South (14, 14) south, reckoned on Route21_South (7, 25) south
+land_middle_sand_bar: wild battle, flash seen late: 6 variants, 3 fail; first: wild step 13 (Route21_South (12, 8)): FAILED: on Route21_South (6, 24) south, reckoned on Route21_South (7, 25) south
+land_south_sand_bar: wild battle: 4 variants, 0 fail
+land_south_sand_bar: wild battle, flash missed: 4 variants, 4 fail; first: wild step 1 (Route21_South (7, 27)): FAILED: on Route21_South (7, 32) south, reckoned on Route21_South (8, 39) south
+land_south_sand_bar: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on Route21_South (7, 32) south, reckoned on Route21_South (8, 39) south
+land_south_sand_bar: wild battle, flash seen late: 3 variants, 0 fail
+land_south_sand_bar: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 5 (Route21_South (7, 31)): FAILED: a violation on the way: the D-pad held east into a battle.
+land_beach: wild battle: 3 variants, 1 fail; first: wild step 7 (Route21_South (8, 47)): FAILED: on Route21_South (8, 48) east, reckoned on Route21_South (8, 49) east
+land_beach: wild battle, flash missed: 3 variants, 3 fail; first: wild step 1 (Route21_South (8, 41)): FAILED: on Route21_South (8, 41) south, reckoned on Route21_South (8, 49) east
+land_beach: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on Route21_South (8, 49) south, not the target
+land_beach: wild battle, flash seen late: 2 variants, 2 fail; first: wild step 1 (Route21_South (8, 41)): FAILED: on Route21_South (8, 48) east, reckoned on Route21_South (8, 49) east
+cinnabar_north_wall: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CinnabarIsland (15, 0) east, reckoned on CinnabarIsland (16, 2) east
+down_column_16: dropped turn tap: 1 variants, 0 fail
+mansion_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on CinnabarIsland (15, 6) north, reckoned on CinnabarIsland (8, 4) north
 == birth_island/plans/00-to-birth-island.plan.json
 to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
 to_birth_island_exterior: late warp fade: 1 variants, 0 fail

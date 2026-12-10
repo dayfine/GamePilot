@@ -12,6 +12,9 @@ val names : string list
 (** The candidates: POKéDEX, POKéMON, BAG, SAVE, OPTION, EXIT, RETIRE. The
     player's own name is none of them and reads as no row. *)
 
+val read_row : int -> string option
+(** Reads a single Start menu row (0-based). *)
+
 val read_rows : unit -> string option list
 (** The seven rows' names, top first; [None] for a row that reads as none (the
     player's name, a row below a short menu). With the Start menu open. *)

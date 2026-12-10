@@ -24,3 +24,11 @@ val check :
   (unit, Pokemon_engine.Failure.cause) result
 (** Reads and logs the target slot's current level without pacing for battles
     (the fork's [grind_check]). *)
+
+val level :
+  Checkpoint_state.t ->
+  Pokemon_engine.Plan.event ->
+  Json_field.obj ->
+  (unit, Pokemon_engine.Failure.cause) result
+(** Checks that [slot]'s level is at least [min] (within 2 levels tolerance, as
+    the fork's [level] action in PokemonFRLG_AutoStoryMember.cpp). *)

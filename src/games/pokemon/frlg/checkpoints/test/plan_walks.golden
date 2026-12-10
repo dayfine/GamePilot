@@ -244,6 +244,140 @@ to_east_stairs: ok, on UndergroundPath_EastEntrance (8, 4) north
 route7_underground_exit: ok, on Route7 (7, 15) south
 pidgey_grass: ok, on Route7 (14, 6) east
 celadon_below_center: not walked: no start pose: catch_pidgey (capture) declares no single-tile end
+== autostory/plans/09.01-celadon-hideout-lift-key.plan.json
+celadon_below_game_corner: ok, on CeladonCity (34, 22) north
+below_poster_guard: ok, on CeladonCity_GameCorner (11, 3) north
+b2f_east_of_grunt: not walked: no start pose: poster_switch (poster_switch) declares no single-tile end
+b2f_to_stairs: ok, on RocketHideout_B2F (21, 2) north
+b3f_off_stairs: ok, on RocketHideout_B3F (18, 2) west
+b3f_arrow_maze: FAILED: bad legs: no step west from (5, 9)
+hideout_b4f_west: not walked: no start pose: b3f_arrow_maze (legs) was not walked
+beside_lift_key: ok, on RocketHideout_B4F (3, 3) west
+below_lift_key: ok, on RocketHideout_B4F (3, 3) north
+b4f_east_to_wall: ok, on RocketHideout_B4F (6, 3) east
+b4f_to_stairs: FAILED: on RocketHideout_B4F (11, 14) south, not its declared end RocketHideout_B4F (11, 15) south
+b3f_from_b4f: not walked: no start pose: b4f_to_stairs (legs) was not walked
+b3f_down_to_row_20: ok, on RocketHideout_B3F (15, 20) south
+b3f_row_20_to_wall: ok, on RocketHideout_B3F (10, 20) west
+b3f_back_to_candy_row: FAILED: bad legs: no step north from (10, 15)
+beside_b3f_rare_candy: not walked: no start pose: b3f_back_to_candy_row (legs) was not walked
+== autostory/plans/09.02-hideout-giovanni-silph-scope.plan.json
+b3f_to_column_12: FAILED: bad legs: no step north from (8, 12)
+b3f_to_top_corridor: not walked: no start pose: b3f_to_column_12 (legs) was not walked
+b2f_from_b3f: not walked: no start pose: b3f_to_top_corridor (legs) was not walked
+b2f_arrows_to_moon_stone: FAILED: bad legs: no step west from (17, 6)
+beside_moon_stone: not walked: no start pose: b2f_arrows_to_moon_stone (legs) was not walked
+above_moon_stone: not walked: no start pose: beside_moon_stone (legs) was not walked
+b2f_arrows_to_lift_room: FAILED: bad legs: no step south from (2, 4)
+lift_room_to_row_17: not walked: no start pose: b2f_arrows_to_lift_room (legs) was not walked
+row_17_to_wall: not walked: no start pose: lift_room_to_row_17 (legs) was not walked
+below_lift: not walked: no start pose: row_17_to_wall (legs) was not walked
+face_lift: not walked: no start pose: below_lift (legs) was not walked
+below_left_guard: ok, on RocketHideout_B4F (16, 15) north
+below_right_guard: ok, on RocketHideout_B4F (19, 15) north
+west_of_right_guard: ok, on RocketHideout_B4F (17, 15) west
+up_column_17: ok, on RocketHideout_B4F (17, 5) north
+beside_giovanni: ok, on RocketHideout_B4F (19, 5) east
+below_giovanni: ok, on RocketHideout_B4F (19, 5) north
+face_silph_scope: ok, on RocketHideout_B4F (19, 5) east
+== autostory/plans/09.03-celadon-mansion-tea-and-eevee.plan.json
+above_tea_woman: ok, on CeladonCity_Condominiums_1F (2, 8) south
+facing_eevee_ball: ok, on CeladonCity_Condominiums_RoofRoom (7, 4) north
+== autostory/plans/10.01-celadon-store-fly-to-lavender.plan.json
+below_store_lift: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
+x_items_clerk: ok, on CeladonCity_DepartmentStore_5F (3, 7) west
+below_5f_lift: ok, on CeladonCity_DepartmentStore_5F (6, 2) north
+out_of_store: ok, on CeladonCity (11, 15) south
+route16_below_cut_tree: not walked: no start pose: ride_bike (ride_bike) declares no single-tile end
+east_of_north_gate: ok, on Route16 (28, 6) west
+below_fly_woman: ok, on Route16_House (4, 4) north
+outside_fly_house: not walked: no start pose: teach_fly (teach) declares no single-tile end
+lavender_nurse: ok, on LavenderTown_PokemonCenter_1F (7, 4) north
+== autostory/plans/10.02-pokemon-tower-to-rival.plan.json
+tower_2f_east_of_rival: ok, on PokemonTower_2F (18, 6) west
+step_east_of_rival: ok, on PokemonTower_2F (17, 6) west
+== autostory/plans/10.04-pokemon-tower-3f-to-5f.plan.json
+tower_3f_column_7: ok, on PokemonTower_3F (7, 7) east
+tower_3f_to_stairs: ok, on PokemonTower_3F (17, 10) south
+tower_4f_stairs: ok, on PokemonTower_4F (18, 10) south
+tower_4f_column_16: ok, on PokemonTower_4F (16, 7) north
+tower_4f_top: ok, on PokemonTower_4F (11, 3) west
+tower_5f_west_of_ruth: ok, on PokemonTower_5F (10, 6) east
+tower_5f_row6_east: ok, on PokemonTower_5F (18, 6) east
+== autostory/plans/10.05-pokemon-tower-6f-marowak.plan.json
+tower_6f_stairs: ok, on PokemonTower_6F (18, 10) north
+tower_6f_below_jennifer_line: ok, on PokemonTower_6F (16, 8) west
+tower_6f_east_of_emilia_line: ok, on PokemonTower_6F (10, 8) west
+above_tower_rare_candy: ok, on PokemonTower_6F (5, 14) south
+above_marowak_trigger: ok, on PokemonTower_6F (11, 14) south
+== autostory/plans/10.06-pokemon-tower-7f-poke-flute.plan.json
+tower_7f_below_grunt1_line: ok, on PokemonTower_7F (11, 11) north
+below_fuji: ok, on PokemonTower_7F (11, 5) north
+below_fuji_house: ok, on LavenderTown_VolunteerPokemonHouse (3, 4) west
+facing_fuji: ok, on LavenderTown_VolunteerPokemonHouse (3, 4) north
+== autostory/plans/11.01-route16-snorlax.plan.json
+out_of_fuji_house: ok, on LavenderTown (10, 12) south
+east_of_snorlax_wall: not walked: no start pose: ride_bike (ride_bike) declares no single-tile end
+east_of_snorlax: ok, on Route16 (32, 13) west
+east_of_cycling_road_gate: FAILED: bad legs: no step west from (32, 13)
+== autostory/plans/11.02-cycling-road-to-fuchsia.plan.json
+through_cycling_gate: not walked: no start pose: count_items_before (count_items) declares no single-tile end
+east_of_bikers: FAILED: on Route16 (18, 13) west, not its declared end Route16 (17, 13) west
+top_of_cycling_road: not walked: no start pose: east_of_bikers (legs) was not walked
+route18_west_wall: not walked: no start pose: count_items_after (count_items) declares no single-tile end
+safari_zone_door: not walked: no start pose: route18_west_wall (legs) was not walked
+== autostory/plans/11.03-safari-zone-surf-and-teeth.plan.json
+below_safari_counter: not walked: no start pose: count_full_restore_before (count_items) declares no single-tile end
+center_to_east: ok, on SafariZone_East (9, 27) east
+before_east_grass: not walked: no start pose: ride_bike (ride_bike) declares no single-tile end
+to_full_restore: not walked: no start pose: before_east_grass (legs) was not walked
+below_full_restore: not walked: no start pose: to_full_restore (legs) was not walked
+to_north_area: ok, on SafariZone_East (9, 9) west
+into_north_area: ok, on SafariZone_North (48, 31) west
+to_west_area: ok, on SafariZone_North (11, 33) south
+into_west_area: ok, on SafariZone_West (31, 5) south
+below_gold_teeth: ok, on SafariZone_West (28, 15) north
+below_secret_house_door: FAILED: on SafariZone_West (11, 10) west, not its declared end SafariZone_West (12, 10) west
+into_secret_house: not walked: no start pose: below_secret_house_door (legs) was not walked
+below_secret_house_attendant: ok, on SafariZone_SecretHouse (6, 6) north
+out_of_secret_house: ok, on SafariZone_West (12, 8) south
+== autostory/plans/12.01-fuchsia-gym-to-koga.plan.json
+face_center_door: not walked: no start pose: count_healing_items (count_items) declares no single-tile end
+center_northwest_corner: not walked: no start pose: teach_surf (teach) declares no single-tile end
+west_of_east_ledge: not walked: no start pose: center_northwest_corner (legs) was not walked
+below_mart_tree: ok, on FuchsiaCity (24, 23) north
+fuchsia_mart_wall: ok, on FuchsiaCity_Mart (4, 2) north
+fuchsia_mart_clerk: ok, on FuchsiaCity_Mart (4, 3) west
+above_mart_tree: ok, on FuchsiaCity (24, 21) south
+gym_east_wall: ok, on FuchsiaCity_Gym (14, 21) north
+below_kayden_line: ok, on FuchsiaCity_Gym (14, 17) north
+east_column_to_kirk: not walked: no start pose: heal_after_kayden (heal_to_full) declares no single-tile end
+east_column_to_wall: not walked: no start pose: heal_after_kirk (heal_to_full) declares no single-tile end
+top_row_to_wall: not walked: no start pose: east_column_to_wall (legs) was not walked
+down_to_koga: not walked: no start pose: top_row_to_wall (legs) was not walked
+west_of_koga: not walked: no start pose: down_to_koga (legs) was not walked
+== autostory/plans/12.02b-warden-strength.plan.json
+below_warden: ok, on FuchsiaCity_WardensHouse (1, 6) north
+beside_warden: ok, on FuchsiaCity_WardensHouse (3, 6) east
+face_warden: ok, on FuchsiaCity_WardensHouse (3, 6) north
+warden_outside: ok, on FuchsiaCity (33, 32) south
+below_center_door: ok, on FuchsiaCity (25, 32) north
+== autostory/plans/12.03-fuchsia-to-cinnabar.plan.json
+outside_fuchsia_center: ok, on FuchsiaCity (27, 32) east
+below_mart_tree: ok, on FuchsiaCity (24, 23) north
+fuchsia_mart_wall: ok, on FuchsiaCity_Mart (4, 2) north
+fuchsia_mart_clerk: ok, on FuchsiaCity_Mart (4, 3) west
+above_mart_tree: ok, on FuchsiaCity (24, 21) south
+pallet_shore: ok, on PalletTown (10, 16) south
+land_north_sand_bar: ok, on Route21_North (7, 32) south
+down_to_west_rock: ok, on Route21_North (7, 38) south
+past_spencer_east: ok, on Route21_South (20, 3) south
+land_middle_sand_bar: ok (no trainer on the sim), on Route21_South (7, 25) south
+land_south_sand_bar: ok (no trainer on the sim), on Route21_South (8, 39) south
+land_beach: ok (no trainer on the sim), on Route21_South (8, 49) east
+cinnabar_north_wall: ok, on CinnabarIsland (16, 2) east
+down_column_16: ok, on CinnabarIsland (16, 7) south
+mansion_door: ok, on CinnabarIsland (8, 4) north
 == birth_island/plans/00-to-birth-island.plan.json
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 to_birth_island_exterior: ok, on BirthIsland_Exterior (15, 24) north
