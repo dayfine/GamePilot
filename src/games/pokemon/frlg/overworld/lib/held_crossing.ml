@@ -13,7 +13,13 @@ type held =
       fought : (unit, cause) result;
     }
 
-type after = Quiet | Trainer_after of (unit, cause) result
+type after =
+  | Quiet
+  | Trainer_after of {
+      elapsed_ms : int;
+      tile_ms : int;
+      fought : (unit, cause) result;
+    }
 
 type game_steps = {
   hold_leg : leg -> (held, cause) result;
@@ -132,20 +138,14 @@ let stop_after_text g w ~beaten ~tile_ms ~elapsed_ms leg fought =
       |> Option.to_result ~none:(unplaced ~elapsed_ms leg)
       |> Result.map (placed g w ~elapsed_ms leg))
 
-(* After a whole hold: a trainer's text there was a trainer who saw the player
-   standing on the leg's end. *)
-let after_whole g w ~beaten (leg : leg) =
+(* After a whole hold: a trainer's text then came from one who saw the player
+   stopped on the leg, its end or a tile before it (whose text came after the
+   hold), reckoned from its time as a text in the hold. *)
+let after_whole g w ~beaten leg =
   match g.watch_after () with
   | Quiet -> Ok Trainer_crossing.Walked
-  | Trainer_after fought ->
-      g.log
-        ("Route: a trainer's text on the leg's end, " ^ tile_text leg.finish
-       ^ ".");
-      let trainers = Trainer_sight.seeing w ~beaten leg.finish in
-      Result.map
-        (fun () ->
-          Trainer_crossing.after_trainer ~log:g.log w leg.finish trainers)
-        fought
+  | Trainer_after { elapsed_ms; tile_ms; fought } ->
+      stop_after_text g w ~beaten ~tile_ms ~elapsed_ms leg fought
 
 (* The rest of [leg] from the [tiles]th step on. *)
 let rest_of w (leg : leg) tiles : leg option =

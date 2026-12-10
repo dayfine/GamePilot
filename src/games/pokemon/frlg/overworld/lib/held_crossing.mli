@@ -28,17 +28,24 @@ type held =
 (** What the watch after a whole hold saw. *)
 type after =
   | Quiet  (** Nothing showed. *)
-  | Trainer_after of (unit, Pokemon_engine.Failure.cause) result
-      (** A trainer's text, their battle fought: they saw the player standing on
-          the leg's end. *)
+  | Trainer_after of {
+      elapsed_ms : int;  (** From the hold's start to the text read. *)
+      tile_ms : int;  (** The hold's time a tile. *)
+      fought : (unit, Pokemon_engine.Failure.cause) result;
+          (** The trainer's battle, played from the text. *)
+    }
+      (** A trainer's text, their battle fought: they saw the player on the
+          leg's end, or stopped on a tile before it, their text slower than the
+          rest of the hold (a swimmer 3 tiles off speaks 1.8s after the stop).
+      *)
 
 type game_steps = {
   hold_leg : leg -> (held, Pokemon_engine.Failure.cause) result;
       (** Holds the leg whole, stopping at the first wild battle or text; an
           error for a leg it can't hold. *)
   watch_after : unit -> after;
-      (** After a whole hold: watches for a trainer who sees the player standing
-          there, and flees a wild battle the last step set off. *)
+      (** After a whole hold: watches for a trainer's text, timed from the
+          hold's start, and flees a wild battle the last step set off. *)
   log : string -> unit;
 }
 (** What a held crossing does in the game. *)
