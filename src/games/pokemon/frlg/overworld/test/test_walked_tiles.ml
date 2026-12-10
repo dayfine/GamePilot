@@ -2,7 +2,8 @@
    reads k; a still map 0; a person walking near the edge does not change the
    count; a screen with no texture reads nothing. And rest_of counts a leg's
    slow steps from its new start; a hold on Pallet Town, where no one wanders,
-   is counted, and short there fails the walk. One fact a case. *)
+   is counted, and short there fails the walk. A long leg's pieces are as
+   even as the shots allow. One fact a case. *)
 
 open OUnit2
 open Matchers
@@ -89,6 +90,31 @@ type verdict = Walked_tiles.verdict =
   | Stopped_short of cause
 [@@deriving show]
 
+(* A south 9 to a wall, its seventh step stalled and its second slow. *)
+let south_9 =
+  {
+    (Grid_walker.Leg_spec.make ~to_wall:true ~tile_ms:267 South 9) with
+    stalled_steps = [ 7 ];
+    slow_steps = [ 2 ];
+  }
+
+let piece_tiles spec =
+  List.map
+    (fun (p : Grid_walker.Leg_spec.t) -> p.tiles)
+    (Walked_tiles.pieces spec)
+
+(* The legs a [walk_in_pieces] walked, its walk a fake that only notes them. *)
+let walked_whole ~wild ~before =
+  let walked = ref [] in
+  let walk (spec : Grid_walker.Leg_spec.t) ~before:_ =
+    walked := spec.tiles :: !walked;
+    Ok ()
+  in
+  ignore
+    (Walked_tiles.walk_in_pieces ~log:ignore ~wild ~walk south_9 ~before
+      : (unit, Pokemon_engine.Failure.cause) result);
+  List.rev !walked
+
 let stopped_short = function Stopped_short c -> Some c | _ -> None
 
 let () =
@@ -173,4 +199,39 @@ let () =
                (Walked_tiles.verdict ~may_be_blocked:false ~wild:false
                   ~held_again:true east_2_to_wall ~short:(Some 0))
                (equal_to ~printer:show_verdict Walked_all) );
+           ( "a south 9: pieces of 5 and 4" >:: fun _ ->
+             assert_that (piece_tiles south_9) (ints [ 5; 4 ]) );
+           ( "an east 25: pieces of 9, 8 and 8" >:: fun _ ->
+             assert_that
+               (piece_tiles (Grid_walker.Leg_spec.make ~tile_ms:267 East 25))
+               (ints [ 9; 8; 8 ]) );
+           ( "a south 6: one piece" >:: fun _ ->
+             assert_that
+               (piece_tiles (Grid_walker.Leg_spec.make ~tile_ms:267 South 6))
+               (ints [ 6 ]) );
+           ( "the wall after the last piece only" >:: fun _ ->
+             assert_that
+               (List.map
+                  (fun (p : Grid_walker.Leg_spec.t) -> p.to_wall)
+                  (Walked_tiles.pieces south_9))
+               (equal_to [ false; true ]) );
+           ( "a stalled step goes with its piece, counted from its start"
+           >:: fun _ ->
+             assert_that
+               (List.map
+                  (fun (p : Grid_walker.Leg_spec.t) -> p.stalled_steps)
+                  (Walked_tiles.pieces south_9))
+               (equal_to [ []; [ 2 ] ]) );
+           ( "a slow step goes with its piece" >:: fun _ ->
+             assert_that
+               (List.map
+                  (fun (p : Grid_walker.Leg_spec.t) -> p.slow_steps)
+                  (Walked_tiles.pieces south_9))
+               (equal_to [ [ 2 ]; [] ]) );
+           ( "no first shot: the leg walked whole" >:: fun _ ->
+             assert_that (walked_whole ~wild:true ~before:None) (ints [ 9 ]) );
+           ( "no wild battles: the leg walked whole" >:: fun _ ->
+             assert_that
+               (walked_whole ~wild:false ~before:(Some (at 0 0)))
+               (ints [ 9 ]) );
          ])

@@ -219,3 +219,51 @@ let walk_rest ~log ~may_be_blocked ~wild ~hold spec ~before =
         check (n + 1) rest after
   in
   match before with None -> Ok () | Some _ -> check 1 spec before
+
+(* Even pieces, so none is near the most the shots count: a south 9 is held
+   as 5 and 4. *)
+let pieces (spec : Grid_walker.Leg_spec.t) =
+  let most = most_tiles spec.direction in
+  let within size steps = List.filter (fun s -> s <= size) steps in
+  let rec split (spec : Grid_walker.Leg_spec.t) k =
+    if k <= 1 then [ spec ]
+    else
+      let size = (spec.tiles + k - 1) / k in
+      {
+        spec with
+        tiles = size;
+        to_wall = false;
+        stalled_steps = within size spec.stalled_steps;
+        slow_steps = within size spec.slow_steps;
+      }
+      :: split (rest_of spec ~walked:size) (k - 1)
+  in
+  split spec ((spec.tiles + most - 1) / most)
+
+let pieces_line (spec : Grid_walker.Leg_spec.t) pieces =
+  Printf.sprintf "Route: %s held in pieces of %s tiles, each counted."
+    (Grid_walker.Leg_spec.to_string spec)
+    (String.concat ", "
+       (List.map
+          (fun (p : Grid_walker.Leg_spec.t) -> string_of_int p.tiles)
+          pieces))
+
+(* Each piece walked from a new shot, the first from [before]; the first
+   error ends the walk. *)
+let rec walk_each ~walk before = function
+  | [] -> Ok ()
+  | [ piece ] -> walk piece ~before
+  | piece :: rest ->
+      Result.bind (walk piece ~before) (fun () ->
+          walk_each ~walk (shot ()) rest)
+
+(* A wild battle mid-leg is placed by its flash's timing, which can be a tile
+   off: a count is what finds it, so a leg the shots cannot count whole is
+   held in pieces they can. *)
+let walk_in_pieces ~log ~wild ~walk (spec : Grid_walker.Leg_spec.t) ~before =
+  match before with
+  | Some _ when wild && spec.tiles > most_tiles spec.direction ->
+      let pieces = pieces spec in
+      log (pieces_line spec pieces);
+      walk_each ~walk before pieces
+  | _ -> walk spec ~before

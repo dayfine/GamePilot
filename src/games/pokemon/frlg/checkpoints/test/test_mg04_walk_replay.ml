@@ -10,8 +10,9 @@
    the program's connection, drop the event state's backend.save_state (this
    test keeps none) and renumber the request ids after it, rewrite the
    load_state path to "mg04_start.ss" (replay does not compare it) and gzip -9n
-   it to mg04_walk_two_fled_battles.wire.jsonl.gz. Last re-recorded when
-   the flee settled on the closed-menu rule's 0.5 s quiet, again two wild
+   it to mg04_walk_two_fled_battles.wire.jsonl.gz. Last re-recorded when a
+   long leg with wild battles was held in pieces the screen can count, after
+   the flee settled on the closed-menu rule's 0.5 s quiet; again two wild
    battles fled. *)
 
 open Frlg_checkpoints

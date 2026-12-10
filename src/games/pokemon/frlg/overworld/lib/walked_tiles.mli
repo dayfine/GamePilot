@@ -96,3 +96,24 @@ val walk_rest :
     {!verdict} on a new shot: on [Hold_rest], the rest held again ([hold]) after
     {!retry_gap_ms}, up to {!max_retries} times, then ["walk_blocked"];
     [Stopped_short]'s cause otherwise. *)
+
+val pieces : Grid_walker.Leg_spec.t -> Grid_walker.Leg_spec.t list
+(** The leg in as few pieces as the shots can count, each at most {!most_tiles}
+    that way and as even as they come, its held-up and slow steps with the piece
+    they fall in, and its wall after the last: the leg alone when it is short
+    enough. *)
+
+val walk_in_pieces :
+  log:(string -> unit) ->
+  wild:bool ->
+  walk:
+    (Grid_walker.Leg_spec.t ->
+    before:Boulder_press.image option ->
+    (unit, Pokemon_engine.Failure.cause) result) ->
+  Grid_walker.Leg_spec.t ->
+  before:Boulder_press.image option ->
+  (unit, Pokemon_engine.Failure.cause) result
+(** [walk]s the leg from the screen [before] it: a leg with wild battles that is
+    longer than the shots can count, and whose first shot was read, in its
+    {!pieces}, each from a new shot, so a battle placed a tile off is found; any
+    other leg whole. *)
