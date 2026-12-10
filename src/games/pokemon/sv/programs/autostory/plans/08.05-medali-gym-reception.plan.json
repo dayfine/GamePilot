@@ -87,10 +87,9 @@
       {
         "id": "after_receptionist",
         "kind": "mash_until_overworld",
-        "why": "the receptionist's talk (the Treasure Eatery's secret menu is the Gym test), as the fork's clear_dialog to the overworld",
+        "why": "the receptionist's talk (the Treasure Eatery's secret menu is the Gym test), as the fork's clear_dialog to the overworld; B only, as at Cortondo's reception, so a queued A does not talk to her again (her repeat talk asks a Yes/No the save cannot pass)",
         "args": {
-          "button": "A",
-          "b_after_a": true,
+          "button": "B",
           "stop_on_overworld": true
         }
       }
