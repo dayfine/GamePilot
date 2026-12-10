@@ -1,0 +1,91 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From anywhere outdoors in Kanto, with the Rainbow Pass and a member that knows Fly (--options fly_slot=N). Fly does not cross to the Sevii Islands, so Fly to Vermilion, walk to the pier above the Seagallop's sailor (24, 33) (pret VermilionCity_EventScript_FerrySailor), and sail on the Rainbow Pass's destination pages to Four Island (with the MysticTicket or AuroraTicket the sailor's first list's SEVII ISLANDS row opens them). The crossing lands at Four Island's harbor (8, 5), facing south. The Vermilion steps are navel_rock's 00-to-navel-rock's. 10 ends in One Island's Center, so this checkpoint does not chain from it: it starts from a Kanto save.",
+    "postconditions": {
+      "position": {
+        "map": "FourIsland_Harbor",
+        "tiles": [
+          [
+            8,
+            5
+          ]
+        ],
+        "facing": "south"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "11-to-four-island",
+    "title": "Fly to Vermilion and the Seagallop to Four Island on the Rainbow Pass",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_vermilion",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "VermilionCity"
+        },
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [
+              15,
+              7
+            ]
+          ],
+          "facing": "south"
+        },
+        "skip_if": [
+          "on_map:VermilionCity"
+        ],
+        "why": "Fly to Vermilion City's Pokemon Center door (15, 7) from anywhere outdoors."
+      },
+      {
+        "id": "to_vermilion_harbor_sailor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [
+                24,
+                32
+              ]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "South to the pier above the Seagallop's sailor (24, 33)."
+      },
+      {
+        "id": "sail_four_island",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "FourIsland"
+        },
+        "declared_after": {
+          "map": "FourIsland_Harbor",
+          "tiles": [
+            [
+              8,
+              5
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "The Rainbow Pass's destination pages: Four Island."
+      }
+    ]
+  }
+}

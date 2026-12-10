@@ -33,10 +33,11 @@ let to_read needs : Postconditions.t =
   in
   let items =
     List.sort_uniq Stdlib.compare
-      (List.filter_map
+      (List.concat_map
          (function
-           | Item_at_least { item; _ } | Item_exactly { item; _ } -> Some item
-           | _ -> None)
+           | Item_at_least { item; _ } | Item_exactly { item; _ } -> [ item ]
+           | Any_item items -> items
+           | _ -> [])
          needs)
   in
   {
