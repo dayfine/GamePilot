@@ -1,10 +1,11 @@
-(* An effect handler for the FRLG overworld and action tests, in place of a
-   daemon: a clock of its own with a frame per ms (or per [frame_ms]), on
-   which the screen is a recorded frame's probes (the readers' fixtures:
-   mGBA, and Switch captures for the screens no mGBA recording has yet),
-   switched by a script that reacts to each press. Like the walker's
-   Scripted_interrupts, but the frames are real readers' input, so the code
-   under test reads them through the FRLG readers. *)
+(* FireRed's screens on the shared Screen_timeline, for the FRLG overworld and
+   action tests in place of a daemon: each screen a recorded frame's probes
+   (the readers' fixtures: mGBA, and Switch captures for the screens no mGBA
+   recording has yet), so the code under test reads them through the FRLG
+   readers; UP and DOWN move a menu's cursor. Like the walker's
+   Scripted_interrupts, but the frames are real readers' input. *)
+
+module T = Grid_sim_fixtures.Screen_timeline
 
 type screen =
   | Overworld
@@ -227,57 +228,31 @@ let probes screen =
       Hashtbl.add cache screen p;
       p
 
-type press = {
+type press = T.press = {
   buttons : Wire.button list;
   at_ms : int;
   hold_ms : int;
   index : int;
 }
 
-type t = {
-  frame_ms : int;  (** The clock's step from one frame to the next. *)
+(* The timeline's fields, in scope here for the tests that read them. *)
+type 'screen timeline = 'screen T.t = {
+  game : 'screen T.game;
+  frame_ms : int;
   input_delay_ms : int;
-      (** A menu takes no cursor tap until it has shown this long. *)
   capture_latencies_ms : int list;
-      (** A cursor move reaches the frames this long after its tap, taps taking
-          these in turn, as the Switch's capture card shows them (console B,
-          2026-11-23: about 160 or about 335 ms, p99 336). *)
   mutable clock_ms : int;
   mutable seq : int;
-  mutable shows : (int * screen) list;  (** From a time on, newest first. *)
-  mutable presses : press list;  (** Newest first. *)
-  mutable react : t -> press -> unit;
+  mutable shows : (int * 'screen) list;
+  mutable presses : press list;
+  mutable react : 'screen T.t -> press -> unit;
   mutable subscribed : string list;
-      (** Probe ids the code under test subscribed, for the text lines. *)
 }
 
-let create ?(react = fun _ _ -> ()) ?(frame_ms = 1) ?(input_delay_ms = 0)
-    ?(capture_latencies_ms = [ 0 ]) () =
-  {
-    frame_ms;
-    input_delay_ms;
-    capture_latencies_ms;
-    clock_ms = 0;
-    seq = 0;
-    shows = [ (0, Overworld) ];
-    presses = [];
-    react;
-    subscribed = [];
-  }
+type t = screen timeline
 
-let show t ~at_ms screen = t.shows <- (at_ms, screen) :: t.shows
-
-let screen_at t ms =
-  let current =
-    List.fold_left
-      (fun best (from, s) ->
-        match best with
-        | Some (f, _) when f >= from -> best
-        | _ when from <= ms -> Some (from, s)
-        | _ -> best)
-      None t.shows
-  in
-  Option.fold ~none:Overworld ~some:snd current
+let show = T.show
+let screen_at = T.screen_at
 
 let same_menu a b =
   match (a, b) with
@@ -286,24 +261,10 @@ let same_menu a b =
       true
   | a, b -> a = b
 
-(* When the menu on screen at [ms] showed, its cursor moves aside. *)
-let shown_since t ms =
-  let now = screen_at t ms in
-  let rec back since = function
-    | (from, s) :: rest when same_menu s now -> back from rest
-    | _ -> since
-  in
-  List.filter (fun (from, _) -> from <= ms) t.shows
-  |> List.stable_sort (fun (a, _) (b, _) -> compare b a)
-  |> back ms
-
+let shown_since t ms = T.shown_since t ~same:same_menu ms
+let latency_of = T.latency_of
 let start_menu_rows = 7
 let party_slots = 6
-
-(* How late the frames show what this press did. *)
-let latency_of t (p : press) =
-  let latencies = t.capture_latencies_ms in
-  List.nth latencies (p.index mod List.length latencies)
 
 (* UP or DOWN on a menu with a cursor moves it a row (no wrap), once the menu
    has shown {!input_delay_ms}: the game drops a tap before. *)
@@ -386,129 +347,22 @@ let text_result screen id =
     Wire.Template_match
       { score = (if shown then 0. else far_off); x = 0.; y = 0. } )
 
-let text_probes t screen =
+let text_probes subscribed screen =
   List.filter_map
     (fun id -> if text_line id then Some (text_result screen id) else None)
-    t.subscribed
+    subscribed
 
-let frame t : Wire.frame =
-  let screen = screen_at t t.clock_ms in
+let game =
   {
-    seq = t.seq;
-    t_ms = float_of_int t.clock_ms;
-    probes = probes screen @ text_probes t screen;
+    T.initial = Overworld;
+    probes = (fun ~subscribed s -> probes s @ text_probes subscribed s);
+    on_press = move_cursor;
   }
 
-let tick t =
-  t.clock_ms <- t.clock_ms + t.frame_ms;
-  t.seq <- t.seq + 1;
-  frame t
+let create ?react ?frame_ms ?input_delay_ms ?capture_latencies_ms () =
+  T.create ~game ?react ?frame_ms ?input_delay_ms ?capture_latencies_ms ()
 
-(* Frames for [ms] ms; the first on which [stop] holds, if one does. *)
-let rec run_frames t ms stop =
-  if ms <= 0 then None
-  else
-    let f = tick t in
-    if stop f then Some f else run_frames t (ms - t.frame_ms) stop
-
-let start_command t (command : Wire.command) =
-  match command with
-  | Press { buttons; hold_ms; cooldown_ms; _ } ->
-      let press =
-        { buttons; at_ms = t.clock_ms; hold_ms; index = List.length t.presses }
-      in
-      t.presses <- press :: t.presses;
-      move_cursor t press;
-      t.react t press;
-      hold_ms + cooldown_ms
-  | Wait { wait_ms } -> wait_ms
-
-let done_ t : Wire.batch_done =
-  { batch_id = "scripted"; seq = t.seq; t_ms = float_of_int t.clock_ms }
-
-let race t commands stop : Effects.raced =
-  let rec go = function
-    | [] -> Effects.Finished (done_ t)
-    | command :: rest -> (
-        match run_frames t (start_command t command) stop with
-        | Some f -> Effects.Stopped f
-        | None -> go rest)
-  in
-  go commands
-
-let submit t commands =
-  match race t commands (fun _ -> false) with
-  | Finished d -> d
-  | Stopped _ -> done_ t
-
-let await t pred timeout_ms : Effects.awaited =
-  let now = frame t in
-  if pred now then Holds now
-  else
-    match run_frames t timeout_ms pred with
-    | Some f -> Holds f
-    | None -> Timeout
-
-let run t f =
-  let open Effect.Deep in
-  try_with f ()
-    {
-      effc =
-        (fun (type a) (eff : a Effect.t) ->
-          let answer (v : unit -> a) =
-            Some (fun (k : (a, _) continuation) -> continue k (v ()))
-          in
-          match eff with
-          | Effects.Submit commands -> answer (fun () -> submit t commands)
-          | Effects.Race (commands, stop) ->
-              answer (fun () -> race t commands stop)
-          | Effects.Await (pred, timeout_ms) ->
-              answer (fun () -> await t pred timeout_ms)
-          | Effects.Now -> answer (fun () -> float_of_int t.clock_ms)
-          | Effects.Read -> answer (fun () -> Some (frame t))
-          | Effects.Subscribe probes ->
-              answer (fun () ->
-                  let ids =
-                    List.map (fun (p : Wire.probe_spec) -> p.id) probes
-                  in
-                  t.subscribed <- ids @ t.subscribed;
-                  ids)
-          | Effects.Unsubscribe ids ->
-              answer (fun () ->
-                  t.subscribed <-
-                    List.filter (fun id -> not (List.mem id ids)) t.subscribed;
-                  ids)
-          | Effects.Upload_template png ->
-              answer (fun () -> Digest.to_hex (Digest.string png))
-          | _ -> None);
-    }
-
-let button_text = function
-  | Wire.Up -> "up"
-  | Down -> "down"
-  | Left -> "left"
-  | Right -> "right"
-  | b -> Wire.string_of_button b
-
-let press_text p =
-  let buttons = String.concat "+" (List.map button_text p.buttons) in
-  if p.hold_ms <= 160 then buttons else Printf.sprintf "%s %d" buttons p.hold_ms
-
-(* Runs of one press: ["B x3"]. *)
-let rec runs = function
-  | [] -> []
-  | first :: rest ->
-      let rec count n = function
-        | x :: tail when x = first -> count (n + 1) tail
-        | tail -> (n, tail)
-      in
-      let n, tail = count 1 rest in
-      (if n > 1 then Printf.sprintf "%s x%d" first n else first) :: runs tail
-
-(* The presses, oldest first: ["down 801"] for a hold, ["a"] for a tap of
-   160 ms or less, a run of one press counted. *)
-let presses_text t =
-  List.rev_map press_text t.presses |> runs |> String.concat ", "
-
-let is_dpad = function Wire.Up | Down | Left | Right -> true | _ -> false
-let holds_dpad p = List.exists is_dpad p.buttons
+let run = T.run
+let presses_text = T.presses_text
+let is_dpad = T.is_dpad
+let holds_dpad = T.holds_dpad
