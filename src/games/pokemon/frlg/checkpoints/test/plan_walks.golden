@@ -1115,6 +1115,11 @@ into_icefall_cave: ok, on FourIsland_IcefallCave_Entrance (17, 28) north
 below_top_thin_ice: ok, on FourIsland_IcefallCave_1F (8, 4) north
 above_east_thin_ice: ok, on FourIsland_IcefallCave_1F (16, 8) south
 beside_hm07: ok, on FourIsland_IcefallCave_1F (13, 16) west
+== sevii_story/plans/14-icefall-lorelei.plan.json
+slide_to_west_wall: ok, on FourIsland_IcefallCave_1F (2, 17) west
+to_entrance_bank: ok, on FourIsland_IcefallCave_Entrance (12, 22) east
+below_falls: ok, on FourIsland_IcefallCave_Entrance (17, 21) north
+below_lorelei_row: ok, on FourIsland_IcefallCave_Back (12, 19) north
 == supplies/plans/su-01.plan.json
 lavender_mart_clerk: ok, on LavenderTown_Mart (4, 3) west
 out_of_lavender_mart: ok, on LavenderTown (20, 16) south
@@ -1132,4 +1137,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 943 route events: 782 ok, 27 failed, 134 not walked
+== 947 route events: 786 ok, 27 failed, 134 not walked

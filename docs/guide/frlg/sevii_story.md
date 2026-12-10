@@ -3,7 +3,7 @@
 Plays the Sevii Islands story after the Cinnabar Gym: Bill's trip to One Island, the Meteorite
 errand and Lostelle's rescue, back to Cinnabar Island; then, with the National Pokedex, Celio's
 Ruby from Mt. Ember and the Rainbow Pass; then HM07 from Four Island's Icefall Cave, taught to
-Blastoise as Waterfall.
+Blastoise as Waterfall, and up the cave's falls to Lorelei and the Rockets at its back.
 
 Your save must have turned Bill down when he asked after the Cinnabar Gym, so that he still waits
 in the Center. "What happens" below lists each checkpoint.
@@ -20,9 +20,11 @@ Runs on: mGBA, the Switch (in its GBA app).
 - a member knows fly (fly)
 - a member knows surf (surf)
 - a member knows strength (push_boulder)
+- a member knows waterfall (waterfall)
 - the thunder badge (fly)
 - the soul badge (surf)
 - the rainbow badge (push_boulder)
+- the volcano badge (waterfall)
 - escape-rope at least x1 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
@@ -60,11 +62,11 @@ stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its 
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.sevii_story --from 01-to-one-island --to 13-teach-waterfall --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.sevii_story --from 01-to-one-island --to 14-icefall-lorelei --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 13-teach-waterfall --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 13-teach-waterfall
+sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 14-icefall-lorelei --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 14-icefall-lorelei
 ```
 <!-- /generated -->
 
@@ -86,8 +88,9 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 11-to-four-island | Fly to Vermilion and the Seagallop to Four Island on the Rainbow Pass |
 | 12-icefall-hm07 | The rival's scene on Four Island, Surf into Icefall Cave, down through its thin ice and over B1F's ice to HM07 |
 | 13-teach-waterfall | HM07 Waterfall to Blastoise over Bite, in Icefall Cave |
+| 14-icefall-lorelei | Waterfall up Icefall Cave's falls, to the back: Lorelei and the Rockets, one Grunt |
 
-<!-- plans: 7c30a0639ffa -->
+<!-- plans: 6b6e05367ad4 -->
 <!-- /generated -->
 
 ## When it stops
@@ -108,14 +111,14 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 11-to-four-island | a member knows fly (fly); the thunder badge (fly); rainbow-pass at least x1 (promised before); ruby x0; tri-pass x0; at the start, anywhere outdoors where Fly works |
 | 12-icefall-hm07 | one of super-repel, max-repel; blastoise in the party (party_swap); a member knows surf (surf); the soul badge (surf); at the start, FourIsland_Harbor |
 | 13-teach-waterfall | blastoise in the party (teach); at the start, FourIsland_IcefallCave_1F |
+| 14-icefall-lorelei | blastoise in the party (party_swap); a member knows surf (surf); a member knows waterfall (waterfall); the soul badge (surf); the volcano badge (waterfall); at the start, FourIsland_IcefallCave_1F |
 <!-- /generated -->
 
 ## Known limits
 
 - Once Celio has given you the Tri-Pass, Bill's PC storage stays off until you reach Three Island's
   port. That is the game's own rule, so a program that uses the PC can't run in between.
-- It stops on Four Island below Icefall Cave's mouth, once Blastoise knows Waterfall, before the
-  Sapphire. Fly does not cross between Kanto and the Sevii Islands (nor between the Sevii maps for
+- It stops at the back of Icefall Cave after Lorelei's scene, before the Sapphire. Fly does not cross between Kanto and the Sevii Islands (nor between the Sevii maps for
   1 to 3, 4 and 5, and 6 and 7). With the Rainbow Pass `ferry` reads both destination pages from
   Vermilion and every Sevii harbor, so a plan can sail anywhere.
 - 11 starts from a Kanto save, outdoors, not from 10's end in One Island's Center: Fly does not
@@ -126,6 +129,10 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
   you a floor.
 - 13 teaches Waterfall to Blastoise over Bite, so Blastoise must know Bite (or Waterfall already).
   The pre-flight does not read the TM Case: without HM07 the teach stops (`tm_not_found`).
+- 14 needs a member knowing Surf and Waterfall and the Volcano Badge. Its Grunt (Zubat, Zubat and
+  Golbat, Lv 38) is fought by the first Pokemon alone, as the Bikers are. A Max or Super Repel is
+  used when held; without one a wild battle on the Entrance's water can leave the program a tile
+  off below the falls.
 - Keep room in the bag's Items pocket for the Moon Stone: with none, Lostelle's father keeps it and
   the run fails its end check.
 - Bring two Super Repels if you can: without them the run goes on, but a wild battle in Bond
@@ -152,9 +159,9 @@ leaves (`FLAG_HIDE_CERULEAN_CAVE_GUARD`). The roadmap plans the checkpoints afte
 | Stage | Planned checkpoints | First missing feature |
 |---|---|---|
 | National Dex and the Ruby | done: 07-celio-asks-for-ruby to 10-rainbow-pass | |
-| Icefall Cave (it moves Ruin Valley's scientist) | 11-to-four-island, 12-icefall-hm07; 13-icefall-lorelei | teach Waterfall, Waterfall |
-| The Sapphire | 14-dotted-hole, 15-rocket-warehouse, 16-celio-sapphire | Cut from the party menu, holes, spinners |
-| Proof | 17-cerulean-cave | Surf |
+| Icefall Cave (it moves Ruin Valley's scientist) | done: 11-to-four-island to 14-icefall-lorelei | |
+| The Sapphire | 15-dotted-hole, 16-rocket-warehouse, 17-celio-sapphire | Cut from the party menu, holes, spinners |
+| Proof | 18-cerulean-cave | Surf |
 
 **01, the first trip.** Bill offers it when you leave Cinnabar Gym with the seventh badge; a player
 who said no finds him in the Cinnabar Pokemon Center, even after the Hall of Fame
@@ -330,3 +337,19 @@ tile a floor down (`IcefallCaveIcePerStepCallback`). Walks step on each thin til
 **13, Waterfall.** The `teach` action (`Frlg_actions.Teach_move`) reads the party, opens HM07 in the
 TM Case, picks Blastoise and forgets Bite, keeping Surf and Blizzard. The player stays on the tile, where
 the next stage climbs the cave's waterfall.
+
+**14, the way to the falls.** 1F's ledges go only west and south, so the walk goes back out of 1F's
+mouth to the Entrance's west bank and Surfs east, then north to (17, 21) below the falls (x 15 to 19,
+y 14 to 20 in pret's layout). The maps draw falls as water; a step onto them while surfing is
+pushed back south (`ForcedMovement_PushedSouthByCurrent`).
+
+**14, Waterfall.** The `waterfall` action (`Frlg_actions.Waterfall`) turns north if it must, presses
+A on the falls, answers YES to "Would you like to use WATERFALL?" and waits out the climb: the game
+walks the player north while the tile is still falls (`Task_UseWaterfall`), so the plan declares
+the end, (17, 13), on the water above.
+
+**14, Lorelei.** From the top the walk lands at (9, 9), takes the warp (9, 7) to 1F's north part
+and goes through (3, 6) to the back. Row 18 there runs Lorelei's scene
+(`FourIsland_IcefallCave_Back_EventScript_LoreleiRocketsScene`), so a `step` lands on (12, 18). One
+`train` battle covers the scene: the player is walked to (13, 15), the Grunt battles at once, then
+the Grunts leave and Lorelei thanks the player, who ends facing west. The prize is $1,216.
