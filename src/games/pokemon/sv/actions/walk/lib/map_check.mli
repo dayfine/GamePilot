@@ -1,15 +1,9 @@
 (** The map check (docs/design/SV-Walk-Compass-And-Map-Check.md): the player's
-    position read from the map screen, for a walk whose minimap read is lost. Y
-    opens the map with its cursor on the player ({!Overworld_menu.open_map}, as
-    the fork opens it, Programs/PokemonSV_MenuNavigation.cpp); its tutorial's
-    pages are turned ({!Overworld_menu.clear_map_tutorial}); a rotating view is
-    clicked to the fixed one, as the map tutorial does; one ZR (160 ms, 840 ms
-    after) gives the closest zoom, as the fork zooms in before it moves the
-    cursor to set a marker (Programs/AutoStory/PokemonSV_AutoStoryTools.cpp).
-    Then up to three reads of the map window ({!Sv_readers.Map_position}), 250
-    ms apart, and B (160 ms, 800 ms after) back to the overworld, B again every
-    2 s until it shows ({!Overworld_menu.back_to_overworld}, as the fork leaves
-    the phone).
+    position read from the map screen, for a walk whose minimap read is lost.
+    The map is opened, its view fixed and zoomed as the fork does
+    (Programs/PokemonSV_MenuNavigation.cpp,
+    AutoStory/PokemonSV_AutoStoryTools.cpp), read up to {!reads} times until a
+    read stands or repeats, then closed.
 
     Not in the fork, which never reads the player's place on the map. *)
 
@@ -33,13 +27,21 @@ val low_min_score : float
 val hint_agree_px : float
 (** How near the hint (30 map px) a low read must lie to stand ({!read}). *)
 
+val repeat_px : float
+(** Two reads of the map this close (2 map px), with scores within
+    {!repeat_score}, are the same read: the map is a still picture, and the
+    check stops reading. *)
+
+val repeat_score : float
+(** How close two reads' scores (0.02) are for {!repeat_px}. *)
+
 val read :
   game_steps ->
   around:Sv_readers.Minimap_position.point * float ->
   (Sv_readers.Minimap_position.point, Engine_run.Failure.cause) result
-(** [read steps ~around:(hint, radius)]: the player's position within [radius]
-    of [hint], a read over {!Sv_readers.Map_position.min_score}, else a low one
-    near [hint]; the map is closed whatever the read. [map_failed] when the map
+(** [read steps ~around:(hint, radius)]: the first read within [radius] of
+    [hint] that stands (over {!Sv_readers.Map_position.min_score}, or a low one
+    near [hint]); the map is closed whatever the read. [map_failed] when the map
     won't open or fix its view, [map_position_not_read] when nothing stands. *)
 
 val read_point :

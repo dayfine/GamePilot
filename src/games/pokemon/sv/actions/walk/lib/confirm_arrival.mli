@@ -1,10 +1,8 @@
 (** Arrival at a high-risk waypoint (a plan waypoint's ["confirm": true], such
     as the foot of a ramp under a cliff): the walk never arrives there on an
     estimate nor on one minimap read. It rides in short holds ({!hold_ms}), and
-    on arriving takes one map check ({!Map_check}) and goes on from its read,
-    even when the minimap agreed; when the map does not read, two agreeing
-    minimap reads ({!Walk_reads.agreed_read}) stand instead. After {!tries}
-    rounds with neither, the walk fails [waypoint_unconfirmed].
+    an arrival stands on two more agreeing minimap reads at the pin, else on the
+    map check ({!Map_check}).
 
     Ours: the fork's WorldNavigation never reads the player's position. *)
 
@@ -24,8 +22,9 @@ val check :
   Stick_walk.Move_physics.t ->
   name:string ->
   Stick_walk.Map_leg.waypoint ->
+  reckoned:int ->
   (Arrival_check.verdict, Engine_run.Failure.cause) result
-(** [check steps physics ~name w]: [Confirmed] at a read that stands inside the
-    waypoint's {!Arrival_check.radius}, [Elsewhere] at one outside it (the walk
-    corrects from there), or [waypoint_unconfirmed] naming the walk [name] and
-    [w] after {!tries} rounds; never [Unconfirmed]. *)
+(** [check steps physics ~name w ~reckoned]: [Confirmed] at a read that stands
+    inside the waypoint's {!Arrival_check.radius}, [Elsewhere] at one outside
+    it, or [waypoint_unconfirmed] naming [name] and [w] after {!tries} rounds;
+    never [Unconfirmed]. [reckoned > 0]: the walk arrived on an estimate. *)

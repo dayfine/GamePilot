@@ -199,7 +199,7 @@ and arrive steps ~name ~along physics (w : Leg.waypoint) pos ~reckoned ~resumes
     =
   let* verdict =
     if along.confirm then
-      Confirm_arrival.check (reads steps ~name) physics ~name w
+      Confirm_arrival.check (reads steps ~name) physics ~name w ~reckoned
     else Arrival_check.check (reads steps ~name) physics w pos ~reckoned
   in
   match verdict with
