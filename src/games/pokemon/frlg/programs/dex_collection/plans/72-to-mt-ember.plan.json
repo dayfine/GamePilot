@@ -80,6 +80,6 @@
     "preconditions": {
       "free_party_slots": 1
     },
-    "notes": "Travel-in checkpoint for Moltres: starts anywhere outdoors in Kanto with the Tri-Pass (or Rainbow Pass), Fly, Surf, at least one Super Repel, and a free party slot (plus Strength and a second Super Repel for 73-mt-ember-moltres-front). Note for implementation before live testing: Frlg_actions.Seagallop currently reads only the 3-row Sevii harbor list (OneIsland_Harbor / TwoIsland_Harbor); VermilionCity_EventScript_FerrySailor's destination list (MULTICHOICE_ISLANDS_123 / Rainbow Pass, with ONE ISLAND on row 0) needs to be added to Seagallop. No Rock Smash is needed on OneIsland_KindleRoad. The runner saves after the checkpoint passes, leaving the save at MtEmber_Exterior (28, 48) facing north for 73-mt-ember-moltres-front."
+    "notes": "Travel-in checkpoint for Moltres: starts anywhere outdoors in Kanto with the Tri-Pass (or Rainbow Pass), Fly, Surf, at least one Super Repel, and a free party slot (73-mt-ember-moltres-front needs Strength, another Super Repel and two Repels besides). The Seagallop sailor's Vermilion list has ONE ISLAND on row 0 with either pass. No Rock Smash is needed on OneIsland_KindleRoad. The runner saves after the checkpoint passes, leaving the save at MtEmber_Exterior (28, 48) facing north for 73-mt-ember-moltres-front."
   }
 }
