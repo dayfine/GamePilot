@@ -178,8 +178,8 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 05.20-poison-base-clive-grunt | Poison base: Clive and the gate grunt |
 | 05.21-poison-base-barrage-atticus | Poison base: Star Barrage and Atticus |
 | 06.01-heal-after-atticus | Heal at the Area Three Pokecenter after Atticus |
-| 06.02-fly-to-cascarrafa-west | Fly to Cascarrafa (West) Pokecenter |
-| 07.01-ride-into-asado-desert | Ride from Cascarrafa (West) into the Asado Desert's rocks |
+| 06.02-fly-to-cascarrafa-north | Fly to Cascarrafa (North) Pokecenter |
+| 07.01-ride-into-asado-desert | Ride from Cascarrafa (North) into the Asado Desert's rocks |
 | 07.02-ride-along-the-rocks | Ride west along the rocks to Porto Marinada's road |
 | 07.03-ride-to-porto-marinada | Ride up the road to Porto Marinada's Pokecenter |
 | 07.04-porto-marinada-auction | Return Kofu's wallet and win the auction at Porto Marinada |
@@ -191,7 +191,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: b6a5daad0d85 -->
+<!-- plans: 819276ee1756 -->
 <!-- /generated -->
 
 ## When it stops
