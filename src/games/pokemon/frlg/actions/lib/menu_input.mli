@@ -62,6 +62,11 @@ val settle_back : label:string -> log:(string -> unit) -> unit
 (** The talk settle ({!Scene_readings.settle}) back to a quiet overworld: B
     through the rest of a menu's or a talk's text. Fails as its cause. *)
 
+val settle_closed : label:string -> log:(string -> unit) -> unit
+(** Back to a quiet overworld after a menu or a battle closed, with no text or
+    scene to come: the [Menu_closed] rule's 0.5 s quiet, B every 0.3 s, a
+    fade-in waited out, not the talk's 5 s. Fails as its cause. *)
+
 val fade_in_timeout_ms : int
 (** How long {!await_fade_in} waits: 5 s. *)
 
