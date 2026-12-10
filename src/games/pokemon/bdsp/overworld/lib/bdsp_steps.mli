@@ -1,10 +1,11 @@
 (** BDSP's step model on foot: what pressing a direction once does, over the
     maps joined where they meet ({!Bdsp_world}), for the shared leg planner.
     Ported from the fork's AutoStory/Data/PokemonBDSP_AutoStoryWorld.cpp (the
-    walk rules: [standable], [step], [at_wall]) and the step costs of
-    PokemonBDSP_AutoStoryRoutePlanner.cpp ([StoryWorldModel], [TilePlanCosts]).
-    A door is never walked through here, as in the fork: a plan steps into it.
-    Not modelled yet: trainers' sight, the scenes' triggers, water. *)
+    walk rules: which tiles the player stands on, what a step does, where a wall
+    holds the player) and the step and leg costs of
+    PokemonBDSP_AutoStoryRoutePlanner.cpp. A door is never walked through here,
+    as in the fork: a plan steps into it. Not modelled yet: trainers' sight, the
+    scenes' triggers, water. *)
 
 open Grid_maps
 open Grid_geometry
@@ -16,11 +17,12 @@ type costs = {
 (** What a step costs the planner on top of its tile. *)
 
 val default_costs : costs
-(** The fork's [TilePlanCosts]: grass 4, wander 3. *)
+(** The fork's step costs (PokemonBDSP_AutoStoryRoutePlanner.cpp): grass 4,
+    wander 3. *)
 
 val leg_costs : Grid_planning.Leg_costs.t
-(** The fork's [TilePlanCosts] for the leg planner: a tile 1, a turn (a new leg)
-    8, an open stop 50. *)
+(** The fork's leg costs (the same file) for the leg planner: a tile 1, a turn
+    (a new leg) 8, an open stop 50. *)
 
 type world = { maps : Connected_maps.t; costs : costs }
 (** The maps walked on, and the costs the planner weighs on them. *)

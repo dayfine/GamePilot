@@ -2,7 +2,8 @@
  (name test_bdsp_steps)
  (modules test_bdsp_steps)
  (libraries
-  gamepilot.table_test
+  ounit2
+  matchers
   gamepilot.grid_geometry
   gamepilot.grid_maps
   gamepilot.grid_planning

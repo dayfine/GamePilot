@@ -6,7 +6,7 @@ type costs = { grass : int; wander : int }
 
 let default_costs = { grass = 4; wander = 3 }
 
-(* TilePlanCosts: per_tile 1, per_leg 8, leg_not_at_wall 50. *)
+(* The fork's leg costs: a tile 1, a leg 8, a stop not at a wall 50. *)
 let leg_costs =
   { Leg_costs.default with per_tile = 1; per_turn = 8; per_open_stop = 50 }
 
