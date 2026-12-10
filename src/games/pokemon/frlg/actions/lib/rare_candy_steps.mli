@@ -34,8 +34,8 @@ val party_menu_game_steps :
   Pokemon_battle.Level_up.game_steps
 (** The party menu's {!Pokemon_battle.Level_up.game_steps}: a stats window
     pressed through (both pages) is one {!Pokemon_battle.Level_up.Stats};
-    {!Pokemon_battle.Level_up.Back} is [back], where the item came from: the bag
-    (default), or the TM case ({!Tm_teach_steps}). *)
+    {!Pokemon_battle.Level_up.Back} is [back], the screen the item was used
+    from, which the party menu returns to (default: the bag). *)
 
 val choose_party_slot : slot:int -> unit -> unit
 (** After USE on an item for a member: the party read, the slot (from 1) chosen,
