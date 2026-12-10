@@ -221,12 +221,11 @@ let path ~where args =
   | _ -> F.error "%sgive only one of \"legs\", \"route\", or \"sticks\"." where
 
 (* [wild_move]: a move slot, 0 to 3; none, the cursor's move. *)
-let move_slots = 4
-
 let wild_move ~where args =
   match List.assoc_opt "wild_move" args with
   | None -> Ok None
-  | Some (`Int n) when n >= 0 && n < move_slots -> Ok (Some n)
+  | Some (`Int n) when n >= 0 && n < Sv_rules.Action.move_slot_count ->
+      Ok (Some n)
   | Some _ -> F.error "%swild_move must be a move slot, 0 to 3." where
 
 let is_route = function Route _ -> true | Legs _ | Sticks _ -> false

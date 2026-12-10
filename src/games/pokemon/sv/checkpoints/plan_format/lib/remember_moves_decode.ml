@@ -6,7 +6,7 @@ let ( let* ) = F.( let* )
 
 type limits = { party_size : int; move_slots : int }
 
-let limits = { party_size = 6; move_slots = 4 }
+let limits = { party_size = 6; move_slots = Sv_rules.Action.move_slot_count }
 
 let member ~where args =
   let* member = F.int ~where "member" args in

@@ -73,6 +73,10 @@ module Action : sig
   val titan_end_of_name : string -> titan_end option
   (** {!titan_end_name} read back. *)
 
+  val move_slot_count : int
+  (** 4: the move slots a Pokémon has, 0..3 (a plan's [moves], a walk's
+      [wild_move], a remembered move's slot). *)
+
   val default_move_slots : int list
   (** [[0; 2; 3; 1]]: the move slots a battle tries, in order, when its plan
       names none. *)

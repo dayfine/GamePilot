@@ -142,14 +142,12 @@ let fly ~where args =
   | Ok route -> Ok (T.Action.Fly { from; to_; zoom; route })
   | Error e -> F.error "%scannot fly from %s to %s: %s" where from to_ e
 
-let move_slot_count = 4
-
 let move_slots ~where args =
   match List.assoc_opt "moves" args with
   | None -> Ok T.Action.default_move_slots
   | Some (`List (_ :: _ as items)) ->
       let slot = function
-        | `Int s when s >= 0 && s < move_slot_count -> Some s
+        | `Int s when s >= 0 && s < T.Action.move_slot_count -> Some s
         | _ -> None
       in
       let slots = List.filter_map slot items in
@@ -159,7 +157,7 @@ let move_slots ~where args =
       then Ok slots
       else
         F.error "%smoves must be distinct move slots from 0 to %d." where
-          (move_slot_count - 1)
+          (T.Action.move_slot_count - 1)
   | Some _ -> F.error "%smoves must be a non-empty list of move slots." where
 
 let trainer_battle ~where args =

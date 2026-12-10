@@ -58,6 +58,7 @@ module Action = struct
       (fun e -> titan_end_name e = name)
       [ Closing_dialog; Overworld ]
 
+  let move_slot_count = 4
   let default_move_slots = [ 0; 2; 3; 1 ]
 
   let moves_note moves =
