@@ -85,7 +85,7 @@ let attempt ~log () =
   M.press ~cooldown_ms:continue_release_ms Wire.A;
   enter_game ();
   M.mash Wire.B recap_mash_ms;
-  M.settle_back ~label:"soft reset" ~log
+  M.settle_closed ~label:"soft reset" ~log
 
 let rec attempts_from n ~log =
   match Effects.with_probes probes (attempt ~log) with

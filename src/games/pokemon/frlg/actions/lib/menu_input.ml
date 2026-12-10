@@ -48,6 +48,11 @@ let await_screen ?(timeout_ms = screen_timeout_ms) ~code what reader =
 let settle_back ~label ~log =
   raise_error (Scene_readings.settle Talk ~label ~battle_ends:false ~log)
 
+let settle_closed ~label ~log =
+  raise_error
+    (Scene_readings.settle ~await_fade_in:true Menu_closed ~label
+       ~battle_ends:false ~log)
+
 module Fade_in = Frlg_overworld.Warp_fade_in
 
 (* A menu's close: its fade out, the black, the dim spell, the steps up and
