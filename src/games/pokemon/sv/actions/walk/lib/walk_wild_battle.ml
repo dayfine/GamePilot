@@ -48,11 +48,18 @@ let step_toward_fight steps slot =
   else Input.press steps.submit Wire.Up
 
 (* [moves]: the move menu's slots refused this turn ({!Move_menu_watch});
-   [expect_talk]: the walk waits for a talk ({!After_wild_win.clear}). *)
+   [expect_talk]: the walk waits for a talk ({!After_wild_win.clear});
+   [chose]: A went to a move on the menu the reader saw, since the battle menu
+   last showed; [taken]: that menu has gone since, so the move was taken and
+   the battle menu's return is a new turn. A press the game refuses leaves
+   the menu up, and B out of a move menu the reader misses chose nothing:
+   neither is a turn. GamePilot's own: the fork's walk battles count no
+   turns. *)
 type fight = {
   expect_talk : bool;
   turns : int;
-  on_menu : bool;
+  chose : bool;
+  taken : bool;
   deadline : float;
   pressed_at : float;
   moves : Move_menu_watch.t;
@@ -88,9 +95,10 @@ let log_refusal steps ~before moves =
       steps.log (Printf.sprintf "move slot %d refused (no PP left?)." slot)
   | _ -> ()
 
-(* The battle menu: a new turn when it has just come back. *)
+(* The battle menu: a new turn when it is back after a move was taken (or
+   first shows). *)
 let rec fight_on_menu steps f slot =
-  let turns = if f.on_menu then f.turns else f.turns + 1 in
+  let turns = if f.taken then f.turns + 1 else f.turns in
   if turns > fight_turn_limit then
     give_up steps
       (Printf.sprintf "wild battle not won in %d turns" fight_turn_limit)
@@ -100,7 +108,8 @@ let rec fight_on_menu steps f slot =
       {
         f with
         turns;
-        on_menu = true;
+        chose = false;
+        taken = false;
         pressed_at = steps.now ();
         moves = Move_menu_watch.empty;
       })
@@ -126,10 +135,12 @@ and fight_on_moves steps f step =
       give_up steps "every move was refused (no PP left?)"
   | Next_slot ->
       Input.press steps.submit Wire.Down;
-      fight_until_overworld steps { f with pressed_at = steps.now () }
+      fight_until_overworld steps
+        { f with chose = false; pressed_at = steps.now () }
   | Press_a ->
       Input.press steps.submit Wire.A;
-      fight_until_overworld steps { f with pressed_at = steps.now () }
+      fight_until_overworld steps
+        { f with chose = true; pressed_at = steps.now () }
 
 (* Off the battle menu: one read of the move menu, the refusals counted,
    then one step. *)
@@ -137,7 +148,8 @@ and fight_off_menu steps f s =
   let move = steps.read_move_slot () in
   let step, moves = Move_menu_watch.step f.moves ~now:(steps.now ()) ~move in
   log_refusal steps ~before:f.moves moves;
-  let f = { f with on_menu = false; moves } in
+  let taken = f.taken || (f.chose && Option.is_none move) in
+  let f = { f with taken; moves } in
   match step with
   | Some step -> fight_on_moves steps f step
   | None ->
@@ -152,7 +164,8 @@ let fight steps ~expect_talk =
     {
       expect_talk;
       turns = 0;
-      on_menu = false;
+      chose = false;
+      taken = true;
       deadline = steps.now () +. float_of_int fight_limit_ms;
       pressed_at = steps.now ();
       moves = Move_menu_watch.empty;

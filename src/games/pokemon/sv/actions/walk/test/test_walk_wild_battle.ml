@@ -507,6 +507,53 @@ let test_two_refused_moves_flee _ =
          "A";
        ])
 
+(* A move menu the reader cannot read, up until B backs out of it. *)
+let unread_moves = { blank with until_b = true }
+
+(* 09.04 testing-1 (Scarlet, 2026-12-10): the lead's first move out of PP,
+   its greyed row over a light dirt road no row the reader knew, so the move
+   menu went unread. Each Fight opened it, B backed out after 5 s and the
+   battle menu came back; those returns were counted as turns and the battle
+   fled after the third. Backing out chose no move: no turn. Once the menu
+   reads, the refused move gives way to the next, which wins in 1 turn. *)
+let test_backing_out_of_unread_moves_is_no_turn _ =
+  let backout = [ menu 0; unread_moves ] in
+  let res, pressed, lines =
+    check
+      (backout @ backout @ backout
+      @ [ menu 0; refused 0; { blank with move = Some 1 }; dialog; overworld ])
+  in
+  assert_that res battle_over;
+  assert_that
+    (List.exists (String.ends_with ~suffix:"fleeing.") lines)
+    (equal_to false);
+  logged "move slot 0 refused (no PP left?)." lines;
+  logged "won wild battle in 1 turn(s); back in the overworld." lines;
+  assert_that
+    (first 6 (no_waits pressed))
+    (buttons [ "A"; "B"; "A"; "B"; "A"; "B" ])
+
+(* A move menu that never reads: no turn is ever taken, so the battle is
+   fled at the 90 s limit, not after 3 backings out. *)
+let test_moves_never_read_flee_at_the_time_limit _ =
+  let backout = [ menu 0; unread_moves ] in
+  let _, _, lines = check (List.concat (List.init 30 (fun _ -> backout))) in
+  logged "wild battle not won within 90 s; fleeing." lines;
+  assert_that
+    (List.mem "wild battle not won in 3 turns; fleeing." lines)
+    (equal_to false)
+
+(* Two turns taken, then a third whose move menu is backed out of twice
+   before it reads: still 3 turns, and the third wins. *)
+let test_turns_count_moves_taken _ =
+  let backout = [ menu 0; unread_moves ] in
+  let _, _, lines =
+    check
+      (attack_turn @ attack_turn @ backout @ backout
+      @ [ menu 0; moves; dialog; overworld ])
+  in
+  logged "won wild battle in 3 turn(s); back in the overworld." lines
+
 let unknown = List.init 20 (fun _ -> blank)
 
 (* A move menu the reader misses (04.01 testing-5): after 5 s of a screen no
@@ -644,6 +691,12 @@ let () =
            "two moves refused flee the battle" >:: test_two_refused_moves_flee;
            "a screen no reader knows gets B after 5 s"
            >:: test_unknown_screen_gets_b;
+           "backing out of an unread move menu is no turn (09.04)"
+           >:: test_backing_out_of_unread_moves_is_no_turn;
+           "a move menu never read flees at the time limit"
+           >:: test_moves_never_read_flee_at_the_time_limit;
+           "turns count moves taken, not menus backed out of"
+           >:: test_turns_count_moves_taken;
            "a flee backs out of a screen no reader knows"
            >:: test_flee_backs_out_of_unknown_screen;
            "clear ends a battle that blocks the save"
