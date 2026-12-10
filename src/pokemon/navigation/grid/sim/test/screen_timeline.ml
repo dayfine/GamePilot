@@ -26,6 +26,10 @@ type 'screen t = {
   mutable react : 'screen t -> press -> unit;
   mutable subscribed : string list;
       (** Probe ids the code under test subscribed, for the text lines. *)
+  mutable more_probes :
+    subscribed:string list -> 'screen -> (string * Wire.probe_result) list;
+      (** Probes a sim adds from its own state, such as the map under its
+          player: none unless it sets them. *)
 }
 
 (* What a game gives the timeline. *)
@@ -52,6 +56,7 @@ let create ~game ?(react = fun _ _ -> ()) ?(frame_ms = 1) ?(input_delay_ms = 0)
     presses = [];
     react;
     subscribed = [];
+    more_probes = (fun ~subscribed:_ _ -> []);
   }
 
 let show t ~at_ms screen = t.shows <- (at_ms, screen) :: t.shows
@@ -90,7 +95,9 @@ let frame t : Wire.frame =
   {
     seq = t.seq;
     t_ms = float_of_int t.clock_ms;
-    probes = t.game.probes ~subscribed:t.subscribed screen;
+    probes =
+      t.game.probes ~subscribed:t.subscribed screen
+      @ t.more_probes ~subscribed:t.subscribed screen;
   }
 
 let tick t =

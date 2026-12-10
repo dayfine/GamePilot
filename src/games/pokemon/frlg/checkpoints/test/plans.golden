@@ -1435,6 +1435,68 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/72-to-mt-ember.plan.json
+frlg 72-to-mt-ember from anywhere outdoors: 5 game_action, 8 route
+fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
+to_vermilion_sailor: [run] route to VermilionCity (24, 32) south
+sail_one_island: [ferry] game_action {"to":"OneIsland"} => OneIsland_Harbor (8, 5) south
+to_kindle_south_shore: [run] route to OneIsland_KindleRoad (3, 132) east
+repel: [use_item] game_action {"item":"super-repel"}
+surf_kindle_south: [surf] game_action {} => OneIsland_KindleRoad (4, 132) east
+to_kindle_mid_landing: [run] route to OneIsland_KindleRoad (9, 123) north fighting trainers
+to_kindle_joggers_gap: [run] route to OneIsland_KindleRoad (13, 66) north fighting trainers
+through_joggers_gap: [run] route to OneIsland_KindleRoad (13, 61) north fighting trainers
+to_kindle_north_shore: [run] route to OneIsland_KindleRoad (11, 52) north fighting trainers
+surf_kindle_north: [surf] game_action {} => OneIsland_KindleRoad (11, 51) north
+to_kindle_north_landing: [run] route to OneIsland_KindleRoad (11, 19) north fighting trainers
+into_mt_ember: [run] route to MtEmber_Exterior (28, 48) north
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/73-mt-ember-moltres-front.plan.json
+frlg 73-mt-ember-moltres-front from MtEmber_Exterior (28, 48) north: 12 game_action, 9 route
+attacker_leads: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+to_exterior_boulder_1: [run] route to MtEmber_Exterior (23, 45) west
+push_exterior_boulder_1: [push_boulder] game_action {"direction":"west","tiles":3,"activate":true}
+to_exterior_boulder_2: [run] route to MtEmber_Exterior (18, 46) west
+push_exterior_boulder_2: [push_boulder] game_action {"direction":"west","tiles":3}
+to_jocelyn_stairs: [run] route to MtEmber_Exterior (25, 40) north fighting trainers time_limit_s 420
+slope_repel: [use_item] game_action {"item":"repel"}
+to_summit_path: [run] route to MtEmber_SummitPath_1F (2, 14) north fighting trainers time_limit_s 600
+cave_repel: [use_item] game_action {"item":"super-repel"}
+to_summit_path_2f: [run] route to MtEmber_SummitPath_2F (8, 38) north
+cave_repel_2f: [use_item] game_action {"item":"repel"}
+to_summit_boulder_1: [run] route to MtEmber_Summit (10, 13) north fighting trainers time_limit_s 600
+push_summit_boulder_1: [push_boulder] game_action {"direction":"north","tiles":1,"activate":true}
+push_summit_boulder_2: [push_boulder] game_action {"direction":"west","tiles":1}
+to_summit_boulder_3: [run] route to MtEmber_Summit (9, 11) west
+push_summit_boulder_3: [push_boulder] game_action {"direction":"west","tiles":1}
+push_summit_boulder_4_north: [push_boulder] game_action {"direction":"north","tiles":1}
+to_summit_boulder_4_west: [run] route to MtEmber_Summit (7, 9) east
+push_summit_boulder_4_east: [push_boulder] game_action {"direction":"east","tiles":2}
+to_moltres: [run] route to MtEmber_Summit (9, 7) north
+catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/74-moltres.plan.json
+frlg 74-moltres from MtEmber_Summit (9, 7) north: 3 game_action
+cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
+save_cured: [save_game] game_action {}
+static_rng: [static_rng] game_action {"species":"moltres","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","status_move":2,"wall_slot":4,"visual_shiny_check":true,"cal_ball_row":1,"attempts":25} time_limit_s 1800
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/75-leave-mt-ember.plan.json
+frlg 75-leave-mt-ember from MtEmber_Summit (9, 7) north: 1 game_action
+escape_rope_summit: [use_item] game_action {"item":"escape-rope"} => MtEmber_Exterior (29, 7)
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolve.plan.json
 frlg 01-evolve from (no start): 1 game_action
 evolve: [evolve_member] game_action {} time_limit_s 1200

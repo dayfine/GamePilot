@@ -255,6 +255,8 @@ type 'screen timeline = 'screen T.t = {
   mutable presses : press list;
   mutable react : 'screen T.t -> press -> unit;
   mutable subscribed : string list;
+  mutable more_probes :
+    subscribed:string list -> 'screen -> (string * Wire.probe_result) list;
 }
 
 type t = screen timeline

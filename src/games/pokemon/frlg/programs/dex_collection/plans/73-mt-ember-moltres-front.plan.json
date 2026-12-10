@@ -1,0 +1,287 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "73-mt-ember-moltres-front",
+    "title": "From Mt. Ember Exterior's entrance: climb through Summit Path, push the Summit Strength boulders, stand facing Moltres, saved",
+    "start": {
+      "map": "MtEmber_Exterior",
+      "tiles": [
+        [28, 48]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "attacker_leads",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {"species": "blastoise", "role": "sweeper", "target_slot": 1},
+        "why": "The sweeper (Blastoise unless --options sweeper names another) leads for Mt. Ember's trainers, so each battle opens on a strong attack: the catch checkpoints' lead is there for its status moves, not to win fights."
+      },
+      {
+        "id": "to_exterior_boulder_1",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_Exterior",
+            "tiles": [
+              [23, 45]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "North and west from MtEmber_Exterior's Kindle Road entrance (28, 48) to the east of the first exterior Strength boulder (22, 45), facing it."
+      },
+      {
+        "id": "push_exterior_boulder_1",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "west",
+          "tiles": 3,
+          "activate": true
+        },
+        "why": "Activate Strength and push the (22, 45) boulder 3 tiles west to (19, 45), opening the (20, 45) -> (20, 46) gap past the rock wall at (21, 46)."
+      },
+      {
+        "id": "to_exterior_boulder_2",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_Exterior",
+            "tiles": [
+              [18, 46]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "South to row 46 and west to (18, 46), east of the second exterior Strength boulder (17, 46), facing it."
+      },
+      {
+        "id": "push_exterior_boulder_2",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "west",
+          "tiles": 3
+        },
+        "why": "Strength is still on for MtEmber_Exterior: push the (17, 46) boulder 3 tiles west to (14, 46), opening (15, 46) -> (15, 45) to the west slope."
+      },
+      {
+        "id": "to_jocelyn_stairs",
+        "kind": "route",
+        "action": "run",
+        "time_limit_s": 420,
+        "args": {
+          "target": {
+            "map": "MtEmber_Exterior",
+            "tiles": [
+              [
+                25,
+                40
+              ]
+            ],
+            "facing": "north"
+          },
+          "fight_trainers": true
+        },
+        "why": "Up the slope past the Picnicker at (14, 42) to below the stairs (25, 39) into Crush Girl Jocelyn's loop, under 72-to-mt-ember's Super Repel from Kindle Road, which is still on at the save (the game refuses a Repel while one is, so none is tried here)."
+      },
+      {
+        "id": "slope_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "repel"
+        },
+        "why": "A Repel for the rest of the slope (about 40 steps): taken if 72's Super Repel wore off, refused at no cost if it is still on."
+      },
+      {
+        "id": "to_summit_path",
+        "kind": "route",
+        "action": "run",
+        "time_limit_s": 600,
+        "args": {
+          "target": {
+            "map": "MtEmber_SummitPath_1F",
+            "tiles": [
+              [
+                2,
+                14
+              ]
+            ],
+            "facing": "north"
+          },
+          "fight_trainers": true
+        },
+        "why": "Up through Crush Girl Jocelyn's loop and past Camper Logan at (15, 28) into Summit Path 1F (warp_2 at 14, 24), one tile north of where it arrives."
+      },
+      {
+        "id": "cave_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel"
+        },
+        "why": "Suppress wild encounters across the Summit Path cave floors (about 130 steps to MtEmber_Summit, within a Super Repel's 200); refused at no cost if the slope's Repel is still on, so 2F tries again."
+      },
+      {
+        "id": "to_summit_path_2f",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_SummitPath_2F",
+            "tiles": [
+              [
+                8,
+                38
+              ]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Across MtEmber_SummitPath_1F (2, 15 -> 11, 1) into 2F (warp at 8, 39), one tile north of where it arrives."
+      },
+      {
+        "id": "cave_repel_2f",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "repel"
+        },
+        "why": "A Repel for 2F, 3F and upper MtEmber_Exterior when the one before wore off; refused at no cost if one is still on."
+      },
+      {
+        "id": "to_summit_boulder_1",
+        "kind": "route",
+        "action": "run",
+        "time_limit_s": 600,
+        "args": {
+          "target": {
+            "map": "MtEmber_Summit",
+            "tiles": [
+              [10, 13]
+            ],
+            "facing": "north"
+          },
+          "fight_trainers": true
+        },
+        "why": "Cross MtEmber_SummitPath_2F (8, 39 -> 39, 6, no Rock Smash needed), and 3F (2, 4 -> 11, 8) out to upper MtEmber_Exterior (warp_3 at 39, 19), walk north to MtEmber_Summit (warp_4 at 29, 7 -> warp_0 at 9, 15), and step to (10, 13) below the east lower boulder (10, 12)."
+      },
+      {
+        "id": "push_summit_boulder_1",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "north",
+          "tiles": 1,
+          "activate": true
+        },
+        "why": "Activate Strength on MtEmber_Summit and push the (10, 12) boulder 1 tile north to (10, 11) against the wall (10, 10), leaving the player at (10, 12)."
+      },
+      {
+        "id": "push_summit_boulder_2",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "west",
+          "tiles": 1
+        },
+        "why": "Turn west and push the (9, 12) boulder 1 tile west to (8, 12), leaving the player at (9, 12) and opening (9, 11)."
+      },
+      {
+        "id": "to_summit_boulder_3",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_Summit",
+            "tiles": [
+              [9, 11]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "Step north to (9, 11), east of the (8, 11) boulder, facing it."
+      },
+      {
+        "id": "push_summit_boulder_3",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "west",
+          "tiles": 1
+        },
+        "why": "Push the (8, 11) boulder 1 tile west to (7, 11), leaving the player at (8, 11) below the (8, 10) boulder."
+      },
+      {
+        "id": "push_summit_boulder_4_north",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "north",
+          "tiles": 1
+        },
+        "why": "Turn north and push the (8, 10) boulder 1 tile north to (8, 9), leaving the player at (8, 10)."
+      },
+      {
+        "id": "to_summit_boulder_4_west",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_Summit",
+            "tiles": [
+              [7, 9]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "Walk west to (7, 10) and north to (7, 9), west of the moved boulder at (8, 9), facing it."
+      },
+      {
+        "id": "push_summit_boulder_4_east",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "east",
+          "tiles": 2
+        },
+        "why": "Push the (8, 9) boulder 2 tiles east to (10, 9), leaving the player at (9, 9) directly below the summit opening (9, 8)."
+      },
+      {
+        "id": "to_moltres",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_Summit",
+            "tiles": [
+              [9, 7]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Walk north through (9, 8) to (9, 7), directly below Moltres (9, 6), facing it."
+      },
+      {
+        "id": "catcher_leads",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {"species": "parasect", "target_slot": 1},
+        "why": "The Spore Parasect leads again for 74-moltres's catch; the sweeper goes back to its slot."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts where 72-to-mt-ember saves, at MtEmber_Exterior's Kindle Road entrance (28, 48, warp_0), facing north, with a party member that knows Strength, two Repels and a Super Repel, and a free party slot for 74-moltres. MtEmber_Exterior's west slope has trainers (Picnicker at (14, 42) and Camper at (15, 28)); on a save where they are still unbeaten, verify the route clears or defeats them during testing. No Rock Smash is needed on MtEmber_Exterior or MtEmber_SummitPath_2F. The runner saves after the checkpoint passes, leaving the save at MtEmber_Summit (9, 7) facing Moltres (9, 6) for 74-moltres. to_summit_path and to_summit_boulder_1 get 600 s each: the slope fights up to three trainers, the caves cross three floors; as one event it was in its third battle at the default 420 s."
+  }
+}

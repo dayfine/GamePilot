@@ -107,10 +107,11 @@ let ended (sim : Sim.t) (p : planned) (at : Route_walk.at) =
              (Pose.to_string declared))
     | [], _ -> Walked reckoned
 
-(* The walk's outcome, and the sim it ran on. *)
-let walk ?faults (p : planned) =
+(* The walk's outcome, and the sim it ran on: with [shows_map], on a screen
+   the walker counts its holds' tiles by (Overworld_sim.create). *)
+let walk ?faults ?shows_map (p : planned) =
   let facing = Option.value p.faces ~default:South in
-  let sim = Sim.create ?faults p.world p.place facing in
+  let sim = Sim.create ?faults ?shows_map p.world p.place facing in
   let at : Route_walk.at = { place = p.place; facing = p.faces } in
   let outcome =
     match

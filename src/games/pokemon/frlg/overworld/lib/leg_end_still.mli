@@ -9,7 +9,8 @@ type t
 (** One leg's watcher: whether its frames dipped. *)
 
 val dip_share : float
-(** 0.93 *)
+(** 0.93: a frame below this share of the brightest in the last
+    {!Battle_flash.window_ms} is a dip (a flash, even a faint one, or a box). *)
 
 val still_change : float
 (** 3.0: the most the fade box's brightness (the sum of its mean R, G and B)

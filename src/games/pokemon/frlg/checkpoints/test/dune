@@ -353,6 +353,8 @@
  (name walk_plans)
  (modules sim_walk fault_sweep walk_plans)
  (libraries
+  gamepilot.json_field
+  gamepilot.frlg_actions
   gamepilot.grid_geometry
   gamepilot.grid_maps
   gamepilot.grid_planning

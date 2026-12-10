@@ -1,0 +1,60 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "74-moltres",
+    "title": "In front of Moltres on Mt. Ember Summit: hard reset timed for a shiny Moltres, caught, summary star checked, saved",
+    "start": {
+      "map": "MtEmber_Summit",
+      "tiles": [
+        [9, 7]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "cure",
+        "fragment": "cure_party",
+        "args": {
+          "item": "full-heal"
+        }
+      },
+      {
+        "id": "save_cured",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Each RNG attempt resets the console and boots this save: the cure must be in it."
+      },
+      {
+        "id": "static_rng",
+        "time_limit_s": 1800,
+        "kind": "game_action",
+        "action": "static_rng",
+        "args": {
+          "species": "moltres",
+          "advances": [900, 4000],
+          "ball": "luxury-ball",
+          "balls": 99,
+          "catch_mode": "phase1",
+          "status_move": 2,
+          "wall_slot": 4,
+          "visual_shiny_check": true,
+          "cal_ball_row": 1,
+          "attempts": 25
+        },
+        "why": "Hard-reset and time the title screen and the Start-menu wait for the soonest shiny Method 1 Moltres (Lv 50, pret MtEmber_Summit/scripts.inc: setwildbattle SPECIES_MOLTRES, 50) matching the save's TID/SID (--options tid/sid, GAMEPILOT_FRLG_TID/SID or trainer_ids.json). The intro check skips non-shiny encounters, caught with the cal_ball_row ball (row 1, Master Ball on console B) to calibrate and never saved. A shiny is caught with the Phase 1 policy and confirmed on Summary. Parasect uses Stun Spore (move 2), not Spore: Moltres knocked it out on its second switch-in to re-sleep, and paralysis does not wear off. Blastoise (slot 4, Lv 100) is the tank Scyther retreats to before balls."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "preconditions": {
+      "free_party_slots": 1
+    },
+    "notes": "Starts where 73-mt-ember-moltres-front saves, at MtEmber_Summit (9, 7) facing Moltres (9, 6), with a Phase 1 catching party leading, at least one free party slot, Mono sound, and Help button mode. After catching Moltres, Escape Rope (and Dig) works on MtEmber_Summit (pret MtEmber_Summit/map.json: map_type MAP_TYPE_UNDERGROUND, allow_escaping true) and warps back out to MtEmber_Exterior (29, 7), which is outdoor MAP_TYPE_ROUTE where Fly works. static_rng's time_limit_s, 30 min: an RNG wait that follows the target advance; the longest recorded FRLG static RNG took 641 s (2026-11-30-32-articuno-testing-6) and one that failed 1110 s."
+  }
+}

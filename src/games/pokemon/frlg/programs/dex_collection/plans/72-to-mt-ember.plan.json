@@ -1,0 +1,85 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "72-to-mt-ember",
+    "title": "From anywhere outdoors: Fly to Vermilion, take the Seagallop to One Island, Surf and walk Kindle Road to Mt. Ember Exterior, saved",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_vermilion",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "VermilionCity"
+        },
+        "declared_after": {
+          "place": "vermilion_center_outside"
+        },
+        "why": "Vermilion City: the Seagallop ferry dock is south of town."
+      },
+      {
+        "id": "to_vermilion_sailor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [24, 32]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "South and east through Vermilion City to the harbor dock, directly above the Seagallop sailor (24, 33), facing him."
+      },
+      {
+        "id": "sail_one_island",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "OneIsland"
+        },
+        "declared_after": {
+          "map": "OneIsland_Harbor",
+          "tiles": [
+            [8, 5]
+          ],
+          "facing": "south"
+        },
+        "why": "Take the Seagallop ferry from Vermilion Harbor to One Island (ONE ISLAND is row 0 on both the Tri-Pass and Rainbow Pass lists); lands at OneIsland_Harbor (8, 5) facing south."
+      },
+      {
+        "fragment": "kindle_road_to_mt_ember",
+        "why": "Up One Island's harbor stairs into town, then east onto OneIsland_KindleRoad to the south shore (3, 132), facing east into the water."
+      },
+      {
+        "id": "into_mt_ember",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_Exterior",
+            "tiles": [
+              [28, 48]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Walk north up the stairs through warp_0 (11, 6) into MtEmber_Exterior (28, 48), facing north \u2014 the exact start tile of 73-mt-ember-moltres-front."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "preconditions": {
+      "free_party_slots": 1
+    },
+    "notes": "Travel-in checkpoint for Moltres: starts anywhere outdoors in Kanto with the Tri-Pass (or Rainbow Pass), Fly, Surf, at least one Super Repel, and a free party slot (73-mt-ember-moltres-front needs Strength, another Super Repel and two Repels besides). The Seagallop sailor's Vermilion list has ONE ISLAND on row 0 with either pass. No Rock Smash is needed on OneIsland_KindleRoad. The runner saves after the checkpoint passes, leaving the save at MtEmber_Exterior (28, 48) facing north for 73-mt-ember-moltres-front."
+  }
+}
