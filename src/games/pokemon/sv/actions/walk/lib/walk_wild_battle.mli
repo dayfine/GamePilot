@@ -2,11 +2,10 @@
     walk's move: our lead outlevels the early wilds. After 3 turns not won (a
     turn is a move taken, never a refused press or B out of an unread move
     menu), 90 s, or every move refused ({!Move_menu_watch}), it flees; a flee
-    that cannot run fights on with Tackle. A battle screen no reader knows for 5
-    s gets B, unless it is the prompt a fainted lead brings up: then Run is
-    chosen on it ({!Wild_flee.flee_fainted}). A Rotom Phone call that interrupts
-    a ride is gone through with B, once no late evolution or move Yes/No shows
-    ({!After_wild_win}). *)
+    that cannot run fights on with Tackle, and a fainted lead's prompt gets Run
+    ({!Wild_flee.flee_fainted}). Other unknown battle screens get B after 5 s; a
+    Rotom Phone call on a ride, B once no evolution shows ({!After_wild_win}).
+*)
 
 type screen = Story_walk.screen = { dialog : bool; overworld : bool }
 (** The screen facts needed to tell a wild battle from overworld dialog. *)
