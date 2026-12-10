@@ -1020,6 +1020,19 @@ krabby.outside: slow fade-in after every warp: 1 variants, 0 fail
 krabby.outside: warp no-op once: 1 variants, 0 fail
 krabby.outside: warp no-op: 1 variants, 0 fail
 krabby.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/72-to-mt-ember.plan.json
+to_vermilion_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+to_kindle_south_shore: late warp fade: 1 variants, 0 fail
+to_kindle_south_shore: slow fade-in after every warp: 1 variants, 0 fail
+to_kindle_south_shore: warp no-op once: 1 variants, 0 fail
+to_kindle_south_shore: warp no-op: 1 variants, 0 fail
+to_kindle_south_shore: dropped turn tap: 3 variants, 0 fail
+into_mt_ember: late warp fade: 1 variants, 0 fail
+into_mt_ember: slow fade-in after every warp: 1 variants, 0 fail
+into_mt_ember: warp no-op once: 1 variants, 0 fail
+into_mt_ember: warp no-op: 1 variants, 0 fail
+== dex_collection/plans/73-mt-ember-moltres-front.plan.json
+to_exterior_boulder_1: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on MtEmber_Exterior (25, 45) west, reckoned on MtEmber_Exterior (23, 45) west
 == mail_glitch/plans/01-celadon-setup.plan.json
 to_coin_case_man: late warp fade: 1 variants, 0 fail
 to_coin_case_man: slow fade-in after every warp: 1 variants, 0 fail
@@ -1305,8 +1318,8 @@ to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 == wild battle: 349 variants, 50 fail, on 17 route events
 == wild battle, flash missed: 349 variants, 223 fail, on 46 route events
-== late warp fade: 181 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 181 variants, 0 fail, on 0 route events
-== warp no-op once: 235 variants, 20 fail, on 12 route events
-== warp no-op: 235 variants, 0 fail, on 0 route events
-== dropped turn tap: 783 variants, 332 fail, on 209 route events
+== late warp fade: 183 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 183 variants, 0 fail, on 0 route events
+== warp no-op once: 237 variants, 20 fail, on 12 route events
+== warp no-op: 237 variants, 0 fail, on 0 route events
+== dropped turn tap: 790 variants, 334 fail, on 211 route events
