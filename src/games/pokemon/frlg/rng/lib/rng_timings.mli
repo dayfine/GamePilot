@@ -82,9 +82,9 @@ val super_rod_fixed_duration_ms : int
     the recap and the 200 ms cast press. *)
 
 val roamer_fixed_duration_ms : int
-(** 26700: the save load and Celio's lines before the timed A, in ms: the fork's
-    English [roamer_fixed_duration] (its Japanese and Spanish extra lines are
-    left out). *)
+(** 26700: Celio's lines from the Sapphire to the timed A and its hold, in ms:
+    the fork's English [roamer_fixed_duration] (its Japanese and Spanish extra
+    lines are left out). *)
 
 val super_rod_max_rng_wait_ms : int
 (** 1000: the longest wait before the cast (50 ms times 0 to 20), taken out of
