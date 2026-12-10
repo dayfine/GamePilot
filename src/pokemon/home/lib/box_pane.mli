@@ -52,6 +52,9 @@ val select_full_box : Cursor_route.corner -> unit
 val drop_box : unit -> unit
 (** A (100 ms, released 480): drop the held group. *)
 
+val cancel_hold : unit -> unit
+(** B (100 ms, released 480): HOME puts the held group back in its slots. *)
+
 val await_drop : Box_view.pane -> Home_message.drop
 (** After a drop from the pane, within 2 s: [Landed] when the pane reads empty
     and the other box holds Pokémon, {!Home_message.message} when HOME's message

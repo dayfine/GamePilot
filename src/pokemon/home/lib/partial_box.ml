@@ -1,4 +1,5 @@
 module B = Box_view
+module G = Group_move
 
 let ( let* ) = Result.bind
 
@@ -8,8 +9,8 @@ let ( let* ) = Result.bind
    selected from its top left (A, Right, Down, A), carried to the other box and
    dropped there, keeping its shape. A check after each drop and a read of both
    boxes after the last, from row 0. A deposit starts with the cursor on HOME's
-   box and ends on the game's; a return the other way round. On return, a mark
-   read differently from the deposit is only logged. *)
+   box and ends on the game's; a return the other way round, around the
+   Pokémon that stayed (marked or refused), read again. *)
 
 type area = { top : int; left : int; bottom : int; right : int }
 
@@ -24,6 +25,7 @@ type game_steps = {
   drop : unit -> unit;
   await_drop : from:B.slot list -> into:B.slot list -> Home_message.drop;
   dismiss_message : unit -> bool;
+  cancel_hold : unit -> unit;
   expect_moved :
     from:B.slot list -> into:B.slot list -> string -> (unit, string) result;
   log : string -> unit;
@@ -71,18 +73,9 @@ let selection a =
   @ List.init (a.bottom - a.top) (fun _ -> Wire.Down)
   @ [ Wire.A ]
 
-let slot_number (s : B.slot) = string_of_int ((s.row * B.columns) + s.col + 1)
-
-let slots_text = function
-  | [] -> "none"
-  | slots -> String.concat ", " (List.map slot_number slots)
-
-let other : B.pane -> B.pane = function
-  | Home_box -> Game_box
-  | Game_box -> Home_box
-
-let on pane slots =
-  List.map (fun (s : B.slot) -> ({ s with pane } : B.slot)) slots
+let slots_text = G.slots_text
+let other = G.other
+let on = G.on
 
 (* A drop that raises HOME's warning stays held until A after it. *)
 let settle steps ~from ~into what =
@@ -95,27 +88,54 @@ let settle steps ~from ~into what =
     }
     ~what
 
+(* The cursor read on [pane], else on the other box (after HOME put a refused
+   group back). *)
+let find_cursor steps pane =
+  match steps.find_cursor pane with
+  | Ok at -> Ok at
+  | Error _ -> steps.find_cursor (other pane)
+
+let in_area a slots = List.filter (fun s -> inside a (place s)) slots
+
 (* Walk to the area's top left on [from], select it, carry it across, drop it
-   and check it landed. *)
-let move_area steps ~(from : B.pane) ~what ~moving ~cursor a =
-  let* at = steps.find_cursor cursor in
+   and settle the drop. *)
+let drop_area steps ~(from : B.pane) ~what ~moving ~cursor a () =
+  let* at = find_cursor steps cursor in
   let corner : B.slot = { pane = from; row = a.top; col = a.left } in
   steps.walk (Cursor_route.to_slot ~from:at ~target:corner);
   let* () = steps.expect_cursor corner in
-  let src = List.filter (fun s -> inside a (place s)) (on from moving) in
-  let dst = on (other from) src in
+  let src = in_area a (on from moving) in
   steps.select_area a;
   steps.carry from;
   steps.drop ();
-  let* () = settle steps ~from:src ~into:dst what in
-  steps.expect_moved ~from:src ~into:dst
-    (Printf.sprintf "%s: slots %s did not land%s" what (slots_text src) unsaved)
+  settle steps ~from:src ~into:(on (other from) src) what
 
-let rec move_all steps ~from ~what ~moving ~cursor = function
-  | [] -> Ok ()
+let single (s : B.slot) =
+  { top = s.row; left = s.col; bottom = s.row; right = s.col }
+
+let group_steps steps ~what : G.game_steps =
+  {
+    drop_single =
+      (fun s ->
+        drop_area steps ~from:s.pane ~what ~moving:[ s ] ~cursor:(other s.pane)
+          (single s) ());
+    expect_moved = steps.expect_moved;
+    dismiss_message = steps.dismiss_message;
+    cancel_hold = steps.cancel_hold;
+    log = steps.log;
+  }
+
+(* The slots HOME refused, which stayed. *)
+let move_area steps ~from ~what ~moving ~cursor a =
+  G.move (group_steps steps ~what) ~what
+    ~drop:(drop_area steps ~from ~what ~moving ~cursor a)
+    (in_area a (on from moving))
+
+let rec move_all steps ~from ~what ~moving ~cursor refused = function
+  | [] -> Ok refused
   | a :: rest ->
-      let* () = move_area steps ~from ~what ~moving ~cursor a in
-      move_all steps ~from ~what ~moving ~cursor:(other from) rest
+      let* r = move_area steps ~from ~what ~moving ~cursor a in
+      move_all steps ~from ~what ~moving ~cursor:(other from) (refused @ r) rest
 
 let same a b =
   List.sort compare (List.map place a) = List.sort compare (List.map place b)
@@ -124,7 +144,7 @@ let same a b =
    above it, which then reads as a Pokémon: up to row 0 on [pane], where they
    cover only the box's name. *)
 let to_top_row steps pane =
-  let* at = steps.find_cursor pane in
+  let* at = find_cursor steps pane in
   let top : B.slot = { at with row = 0 } in
   steps.walk (Cursor_route.to_slot ~from:at ~target:top);
   steps.expect_cursor top
@@ -158,16 +178,35 @@ let deposit_note ~marks ~home_box ~game_box ~moving found =
     home_box (slots_text marks) (List.length moving) game_box
     (List.length found)
 
+let deposit_what ~home_box ~game_box =
+  Printf.sprintf "the deposit of HOME %d into game box %d" home_box game_box
+
+let refused_note ~home_box refused =
+  Printf.sprintf
+    "HOME box %d: HOME refused slots %s; they stay, as marked Pokémon do."
+    home_box (slots_text refused)
+
+let all_refused home_box =
+  Printf.sprintf "HOME refused every Pokémon it was given from HOME box %d%s"
+    home_box unsaved
+
+(* The slots HOME refused stay with [stay]; the rest of [moving] landed. *)
+let finish_deposit steps ~what ~home_box ~stay ~moving refused =
+  if refused <> [] then steps.log (refused_note ~home_box refused);
+  match moving_of ~stay:refused moving with
+  | [] -> Error (all_refused home_box)
+  | landed ->
+      check_boxes steps ~pane:Game_box ~what ~want_home:(stay @ refused)
+        ~want_game:landed
+
 let deposit_rest steps ~marks ~home_box ~game_box ~stay moving =
   let found = areas ~stay:marks ~move:moving in
-  let what =
-    Printf.sprintf "the deposit of HOME %d into game box %d" home_box game_box
-  in
+  let what = deposit_what ~home_box ~game_box in
   steps.log (deposit_note ~marks ~home_box ~game_box ~moving found);
-  let* () =
-    move_all steps ~from:Home_box ~what ~moving ~cursor:Home_box found
+  let* refused =
+    move_all steps ~from:Home_box ~what ~moving ~cursor:Home_box [] found
   in
-  check_boxes steps ~pane:Game_box ~what ~want_home:stay ~want_game:moving
+  finish_deposit steps ~what ~home_box ~stay ~moving refused
 
 let deposit steps ~marks ~home_box ~game_box =
   let* occupied = steps.read_occupied Home_box in
@@ -175,6 +214,28 @@ let deposit steps ~marks ~home_box ~game_box =
   match moving_of ~stay:marks occupied with
   | [] -> Error (all_marked home_box)
   | moving -> deposit_rest steps ~marks ~home_box ~game_box ~stay moving
+
+let refused_box ~home_box ~game_box =
+  Printf.sprintf
+    "HOME refuses HOME box %d's whole box in game box %d: put back; moving its \
+     Pokémon one at a time."
+    home_box game_box
+
+let deposit_refused_box steps ~home_box ~game_box =
+  let what = deposit_what ~home_box ~game_box in
+  let g = group_steps steps ~what in
+  let back () =
+    let* game = steps.read_occupied Game_box in
+    if game = [] then Ok ()
+    else
+      Error
+        (Printf.sprintf "%s: the refused box did not go back%s" what unsaved)
+  in
+  let* () = G.put_back g ~what ~back in
+  let* moving = steps.read_occupied Home_box in
+  steps.log (refused_box ~home_box ~game_box);
+  let* refused = G.singles g ~what moving in
+  finish_deposit steps ~what ~home_box ~stay:[] ~moving refused
 
 let deposited steps =
   let* marks = steps.read_marks () in
@@ -188,7 +249,7 @@ let deposited steps =
 let marks_note ~home_box ~stay marks =
   Printf.sprintf
     "HOME box %d's no-entry marks now read on slots %s; returning around slots \
-     %s, the Pokémon that stayed."
+     %s, the Pokémon that stayed (marked or refused)."
     home_box (slots_text marks) (slots_text stay)
 
 let log_marks steps ~home_box ~stay =
@@ -220,77 +281,9 @@ let return steps ~home_box ~game_box =
   | None ->
       log_marks steps ~home_box ~stay;
       let found = areas ~stay ~move:coming in
-      let* () =
-        move_all steps ~from:Game_box ~what ~moving:coming ~cursor:Game_box
+      let* _ =
+        move_all steps ~from:Game_box ~what ~moving:coming ~cursor:Game_box []
           found
       in
       check_boxes steps ~pane:Home_box ~what ~want_home:(stay @ coming)
         ~want_game:[]
-
-(* Live console steps. *)
-let read_ms = 2000
-let settle_ms = 500
-let confirm_ms = 300
-
-(* The pane's slots [test] picks, once every slot reads ([known]). *)
-let read_slots pane ~known test =
-  let slots = B.all_slots pane in
-  match
-    Effects.await ~timeout_ms:read_ms (fun m -> List.for_all (known m) slots)
-  with
-  | Holds m -> Some (List.filter (test m) slots)
-  | Timeout -> None
-
-let steady ~what pane ~known test =
-  Switch.Switch_presses.wait settle_ms;
-  let first = read_slots pane ~known test in
-  Switch.Switch_presses.wait confirm_ms;
-  match (first, read_slots pane ~known test) with
-  | Some a, Some b when a = b -> Ok a
-  | _ -> Error (Printf.sprintf "%s did not read steadily%s" what unsaved)
-
-let mark_read m s =
-  Option.is_some (No_entry_mark.score m s)
-  && Option.is_some (No_entry_mark.shield_score m s)
-
-let slot_read m s = B.empty m s || B.occupied m s
-
-let landed m ~from ~into =
-  List.for_all (B.empty m) from && List.for_all (B.occupied m) into
-
-let await_drop ~from ~into =
-  match
-    Effects.await ~timeout_ms:read_ms (fun m ->
-        Home_menus.message_box m || landed m ~from ~into)
-  with
-  | Holds m ->
-      if Home_menus.message_box m then Home_message.message m else Landed
-  | Timeout -> Not_landed
-
-let expect_moved ~from ~into msg =
-  match Effects.await ~timeout_ms:read_ms (landed ~from ~into) with
-  | Holds _ -> Ok ()
-  | Timeout -> Error msg
-
-let live_game_steps ~log =
-  {
-    read_marks =
-      (fun () ->
-        steady ~what:"HOME's no-entry marks" Home_box ~known:mark_read
-          No_entry_mark.no_entry);
-    read_occupied =
-      (fun pane -> steady ~what:"a box" pane ~known:slot_read B.occupied);
-    find_cursor = Box_pane.find_cursor;
-    walk = Box_pane.walk;
-    expect_cursor = Box_pane.expect_cursor;
-    select_area = (fun a -> Box_pane.select (selection a));
-    carry =
-      (function
-      | Home_box -> Box_pane.to_game_pane ()
-      | Game_box -> Box_pane.to_home_pane ());
-    drop = Box_pane.drop_box;
-    await_drop;
-    dismiss_message = Home_message.dismiss;
-    expect_moved;
-    log;
-  }

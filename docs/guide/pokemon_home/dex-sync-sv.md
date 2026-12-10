@@ -15,7 +15,10 @@ Runs on: the Switch.
 - A Pokémon in the selected HOME boxes (`home_start` through `home_start + box_count - 1`) that
   HOME marks with `🚫` or a purple shield badge (it can't enter Scarlet/Violet) stays in its
   HOME slot. The rest of its box goes into the game and back, each Pokémon to the same slot. A
-  box where every Pokémon is marked stops the run.
+  box where every Pokémon is marked, or refused, stops the run.
+- A Pokémon HOME refuses at the drop with a badge the program does not read (such as the green
+  round badge with a Poké Ball) also stays in its HOME slot: its group is put back and moved one
+  Pokémon at a time (see "How it works").
 - The target game boxes (`32` down to `33 - box_count`) are empty, or hold exactly the Pokémon an
   earlier, stopped run deposited there (see "When it stops"). The program reads each box pair
   before moving and refuses to overwrite a non-empty box.
@@ -70,11 +73,17 @@ cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --fro
   or after the moves the boxes don't hold exactly the slots expected (the marked ones in HOME,
   the rest in the game): `home_dex_sync_failed`, HOME open and unsaved. A mark read differently
   on the way back is only logged: the return goes around the Pokémon that stayed.
-- If HOME refuses a drop (無法…送到此軟體, when a Pokémon the game can't take shows neither
-  badge), the run stops at once with "HOME refuses: the group holds Pokémon this game can't
-  take", HOME open and unsaved, the refusal still showing. The refusal is read by its
-  Traditional Chinese text (無法): with HOME in another language it is taken for the '?' warning,
-  answered with A and dropped again, and the run stops only by the warning's limits above.
+- If HOME refuses a drop (無法…送到此軟體, when a Pokémon the game can't take shows a badge the
+  program does not read), the run does not stop: it answers the refusal with A, puts the group
+  back in its slots with B, and moves that group's Pokémon one at a time.
+- A Pokémon HOME refuses alone is put back the same way and stays in HOME, like a `🚫` one,
+  through the checks and the return; the log names it by slot ("HOME refuses slot 5 alone ..."
+  and "HOME box 67: HOME refused slots 5; they stay ...").
+- A refusal stops the run, HOME open and unsaved, only if it stays after 3 presses of A or the
+  refused group or Pokémon is not back in its slots after B.
+- The refusal is read by its Traditional Chinese text (無法): with HOME in another language it
+  is taken for the '?' warning, answered with A and dropped again, and the run stops only by the
+  warning's limits above.
 - A save that shows neither the saved banner nor HOME's main menu within 90 s stops the run with
   HOME open: unsaved if the saving banner never showed, otherwise whether it saved is unknown.
 - To resume, close Pokémon HOME from the Switch HOME menu (discarding the unsaved moves) and run
@@ -82,6 +91,8 @@ cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --fro
   whose game box holds Pokémon was deposited and saved by the stopped run: it is skipped, and the
   rest are deposited as usual. So is a pair whose HOME box holds only `🚫` Pokémon, none in a
   slot the game box holds.
+- A pair whose HOME box kept a Pokémon HOME refused, which shows no mark, reads as a box half
+  returned instead and stops the rerun: finish that pair by hand.
 - When every pair was skipped, the program does not save or reopen the game first and starts
   returning the boxes at once. A run that stopped after its second save left everything back in
   HOME and needs no resume.
@@ -131,10 +142,15 @@ After each drop it waits for whichever comes first: the drop's end state (the bo
 empty, the other holding Pokémon) or HOME's message box (`Home_menus.message_box`: the white
 bottom banner with the teal ▼ at its right end, whatever the language).
 
-HOME's refusal (a Pokémon the game can't take, read by its Traditional Chinese text) stops the run
-at once, unsaved. Any other message box (HOME's "?" warning shows at the drop A) gets one A; a group still held after it
-is dropped again with A, up to 3 drops (`Home_message.settle_drop`), and then the program checks
-that the boxes moved.
+Any message box but HOME's refusal (HOME's "?" warning shows at the drop A) gets one A; a group
+still held after it is dropped again with A, up to 3 drops (`Home_message.settle_drop`), and then
+the program checks that the boxes moved.
+
+HOME's refusal (a Pokémon the game can't take) shows in the same message box and is told apart by
+its Traditional Chinese text; A answers it and leaves the group held, B puts the group back where
+it was, and the group's Pokémon go again one at a time, each selected alone
+(`Pokemon_home.Group_move`). A whole box HOME refuses goes the same way; the checks after it are
+the partial path's, with the refused slots counted as staying.
 
 While saving, `Home_bank.save` waits up to 90 s for the saved banner or HOME's main menu, and
 answers a message box with one A every 3 s at most. On console A the "?" warning came up at the

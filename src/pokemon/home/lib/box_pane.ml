@@ -123,6 +123,8 @@ let selection_presses presses =
 let select presses = T.press_all (selection_presses presses)
 let select_full_box corner = select (Cursor_route.selection corner)
 let drop_box () = T.press drop_press
+let cancel_press : T.t = { button = B; hold_ms = 100; cooldown_ms = 480 }
+let cancel_hold () = T.press cancel_press
 
 let await_drop from =
   let into : B.pane =
