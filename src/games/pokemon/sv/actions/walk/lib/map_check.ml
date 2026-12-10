@@ -1,7 +1,10 @@
-(* Y opens the map on the player, as the fork opens it; a rotating view is
-   clicked fixed, as the map tutorial does; ZR zooms in, as the fork does
-   before it sets a marker. B closes it, again every 2 s until the overworld
-   shows, as the fork leaves the phone. *)
+(* Y opens the map, as the fork does; a rotating view is clicked fixed and ZR
+   zooms in, as the fork does before a marker; B closes it, again every 2 s.
+   Unlike Overworld_menu.fly, no 2.5 s watch for the tutorial: the view is read
+   at once, as the fork's open_map_from_overworld returns on its first fixed
+   view, and a tutorial page is turned only when it reads. testing-7 of 09.09:
+   21 checks, no tutorial, 3.1 s of each 5.2 s from Y to the first read spent
+   watching for one. *)
 
 module Input = Sv_actions.Story_input
 module Position = Sv_readers.Minimap_position
@@ -19,7 +22,8 @@ let click = { Input.hold = 160; release = 800 }
 let close_gap_ms = 2000
 let log steps line = steps.menu.log ("SV map check: " ^ line)
 
-(* The fixed view, clicked to from the rotating one. *)
+(* The fixed view, clicked to from the rotating one; a tutorial page read on
+   the way is turned (Overworld_menu.clear_map_tutorial). *)
 let rec fixed_view steps ~tries =
   let m = steps.menu in
   match (m.read_screen ()).map with
@@ -30,7 +34,10 @@ let rec fixed_view steps ~tries =
       log steps "rotating view: right stick click.";
       Input.press_with click m.submit Wire.RStick;
       fixed_view steps ~tries:(tries - 1)
-  | Tutorial | Not_shown ->
+  | Tutorial ->
+      let* () = Overworld_menu.clear_map_tutorial m in
+      fixed_view steps ~tries:(tries - 1)
+  | Not_shown ->
       Input.wait m.submit Input.poll_ms;
       fixed_view steps ~tries:(tries - 1)
 
@@ -97,7 +104,6 @@ let not_read steps =
     (Printf.sprintf "SV map check: the map did not read in %d tries." reads)
 
 let on_map steps ~around =
-  let* () = Overworld_menu.clear_map_tutorial steps.menu in
   let* () = fixed_view steps ~tries:view_tries in
   Input.press_with zoom steps.menu.submit Wire.ZR;
   Option.to_result ~none:(not_read steps)

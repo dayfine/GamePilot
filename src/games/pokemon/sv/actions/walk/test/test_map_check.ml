@@ -1,4 +1,5 @@
-(* Map_check.read: Y opens the map, a tutorial page is turned, a rotating view is clicked fixed, ZR, the
+(* Map_check.read: Y opens the map, read at once (no watch for a tutorial page
+   that does not show), a tutorial page that reads is turned, a rotating view is clicked fixed, ZR, the
    window read up to three times, stopping at the first read that reaches
    Map_position.min_score or is a low read near the hint, or at a read that
    repeats the one before, then B back to the overworld; the map is closed whatever the read. A map
@@ -93,6 +94,27 @@ let test_tutorial_page_turned _ =
   assert_that (read steps) is_ok;
   assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; ZR; B ])
 
+(* When ZR is pressed, on the fake clock. *)
+let zr_at (steps : MC.game_steps) =
+  let at = ref None in
+  let has_zr = function
+    | Wire.Press { buttons; _ } -> List.mem Wire.ZR buttons
+    | Wire.Wait _ -> false
+  in
+  let submit commands =
+    if List.exists has_zr commands then at := Some (steps.menu.now ());
+    steps.menu.submit commands
+  in
+  ({ steps with menu = { steps.menu with submit } }, at)
+
+(* testing-7 of 09.09: Y to ZR took 4.1 s, 3.1 s of it a watch for a tutorial
+   that never showed. A map that opens fixed is zoomed right after Y's 1 s. *)
+let test_no_tutorial_watch_on_a_plain_map _ =
+  let steps, _, _ = fake_game ~scores:[ 0.94 ] () in
+  let steps, at = zr_at steps in
+  assert_that (read steps) is_ok;
+  assert_that !at (equal_to (Some 1000.))
+
 let test_weak_reads_read_again _ =
   let steps, _, _ = fake_game ~scores:[ 0.4; 0.5; 0.8 ] () in
   assert_that (read steps) is_ok
@@ -172,6 +194,8 @@ let () =
            "reads and closes" >:: test_reads_and_closes;
            "rotating view clicked fixed" >:: test_rotating_view_clicked_fixed;
            "tutorial page turned" >:: test_tutorial_page_turned;
+           "no tutorial watch on a plain map"
+           >:: test_no_tutorial_watch_on_a_plain_map;
            "weak reads read again" >:: test_weak_reads_read_again;
            "no read fails after closing" >:: test_no_read_fails_after_closing;
            "a low read near the hint stands"
