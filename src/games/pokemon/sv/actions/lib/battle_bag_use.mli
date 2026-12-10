@@ -4,8 +4,9 @@
 
 val use_item : log:(string -> unit) -> unit Pokemon_battle.Battle.item -> bool
 (** Uses [item]'s Medicine row on its [on_slot] (default the lead); [true] once
-    the Bag closes for the turn. Anything else backs out to the action menu and
-    gives [false]. *)
+    the Bag closes for the turn. A is pressed on the row up to three times while
+    its Use box does not show and the list still lights the row. Anything else
+    backs out to the action menu and gives [false]. *)
 
 val use_kind :
   log:(string -> unit) ->
