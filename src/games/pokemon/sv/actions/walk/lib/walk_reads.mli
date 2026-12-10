@@ -1,10 +1,10 @@
 (** A walk's position reads checked against where the player can be
     ({!Map_walk}): a read farther than a hold could reach is a misread and is
     read again, and checked on the map ({!Map_check}) when it comes back at the
-    same spot; a read far from where the hold should have taken the player is
-    read again, then checked on the map; a first read far from the first
-    waypoint is checked on the map, else read again near it; and a plan's start
-    holds only once two reads agree by it. *)
+    same spot (taken only if the map reads); a read far from where the hold
+    should have taken the player is read again, then checked on the map; a first
+    read far from the first waypoint is checked on the map, else read again near
+    it; and a plan's start holds only once two reads agree by it. *)
 
 type game_steps = {
   read_position :
@@ -53,8 +53,18 @@ val read_near :
   (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result
 (** The read after a hold of [hold_ms] from [from]. A read over [reach] from
     [from] is read again, {!implausible_reads} times at most, then [None]; one
-    that comes back within {!agree_px} is checked on the map, and stands if the
-    map does not read. [overworld_failed] when the map does not close. *)
+    that comes back within {!agree_px} is checked on the map, and is [None] if
+    the map does not read. [overworld_failed] when the map does not close. *)
+
+val map_check_between :
+  game_steps ->
+  Stick_walk.Map_leg.point ->
+  Stick_walk.Map_leg.point ->
+  fallback:string ->
+  (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result
+(** [map_check_between steps a b ~fallback]: the map check's read within reach
+    of both [a] and [b]; [Ok None], logged with [fallback], when it fails with
+    the overworld back. [overworld_failed] when the map does not close. *)
 
 val start_read :
   game_steps ->
