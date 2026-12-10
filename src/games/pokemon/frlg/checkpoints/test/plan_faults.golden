@@ -1201,8 +1201,15 @@ below_password_row: slow fade-in after every warp: 1 variants, 0 fail
 below_password_row: warp no-op once: 1 variants, 0 fail
 below_password_row: warp no-op: 1 variants, 0 fail
 below_password_row: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on MtEmber_Exterior (38, 46) north, reckoned on MtEmber_Exterior (38, 44) north
-below_grunt_right: dropped turn tap: 2 variants, 0 fail
+below_grunt_right: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on MtEmber_Exterior (42, 42) north, reckoned on MtEmber_Exterior (42, 41) north
 below_grunt_left: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on MtEmber_Exterior (42, 41) north, reckoned on MtEmber_Exterior (41, 41) north
+into_ruby_path: wild battle: 1 variants, 0 fail
+into_ruby_path: wild battle, flash missed: 1 variants, 0 fail
+into_ruby_path: late warp fade: 1 variants, 0 fail
+into_ruby_path: slow fade-in after every warp: 1 variants, 0 fail
+into_ruby_path: warp no-op once: 1 variants, 0 fail
+into_ruby_path: warp no-op: 1 variants, 0 fail
+into_ruby_path: dropped turn tap: 2 variants, 0 fail
 == sevii_story/plans/09-ruby-path.plan.json
 to_b2f_boulder: wild battle: 26 variants, 1 fail; first: wild step 7 (MtEmber_RubyPath_1F (22, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
 to_b2f_boulder: wild battle, flash missed: 26 variants, 20 fail; first: wild step 1 (MtEmber_RubyPath_1F (22, 15)): FAILED: no_warp_fade: no fade after the hold onto the warp
@@ -1296,10 +1303,10 @@ to_grass: slow fade-in after every warp: 1 variants, 0 fail
 to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
-== wild battle: 348 variants, 50 fail, on 17 route events
-== wild battle, flash missed: 348 variants, 223 fail, on 46 route events
-== late warp fade: 180 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 180 variants, 0 fail, on 0 route events
-== warp no-op once: 234 variants, 20 fail, on 12 route events
-== warp no-op: 234 variants, 0 fail, on 0 route events
-== dropped turn tap: 781 variants, 331 fail, on 208 route events
+== wild battle: 349 variants, 50 fail, on 17 route events
+== wild battle, flash missed: 349 variants, 223 fail, on 46 route events
+== late warp fade: 181 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 181 variants, 0 fail, on 0 route events
+== warp no-op once: 235 variants, 20 fail, on 12 route events
+== warp no-op: 235 variants, 0 fail, on 0 route events
+== dropped turn tap: 783 variants, 332 fail, on 209 route events
