@@ -23,7 +23,7 @@ val party_size : int
 (** 6. *)
 
 val field_moves : string list
-(** cut, fly, surf, strength: a member knowing one stays. *)
+(** cut, fly, surf, strength, waterfall: a member knowing one stays. *)
 
 val chain_need : Pokemon_engine.Plan.t list -> (need, string) result
 (** Over the plans in run order. [Error] for an arg that does not decode. *)

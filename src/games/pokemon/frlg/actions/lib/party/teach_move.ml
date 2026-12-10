@@ -178,24 +178,6 @@ let scroll_tm_down () =
            [ Wire.Down ];
        ])
 
-let scroll_tm_up () =
-  ignore
-    (Effects.submit
-       [
-         Wire.press ~hold_ms:tm_scroll_hold_ms ~cooldown_ms:tm_scroll_gap_ms
-           [ Wire.Up ];
-       ])
-
-let move_tm_cursor ~from ~to_ =
-  if to_ > from then
-    for _ = 1 to to_ - from do
-      scroll_tm_down ()
-    done
-  else if from > to_ then
-    for _ = 1 to from - to_ do
-      scroll_tm_up ()
-    done
-
 let tm_reset_ups = 16
 
 let reset_tm_to_top () =
@@ -208,21 +190,25 @@ let reset_tm_to_top () =
 let find_in_tm_case ~log move =
   reset_tm_to_top ();
   let target = String.lowercase_ascii move in
-  let rec scan steps cursor =
+  let rec scan steps cursor prev_shown =
     if steps > max_tm_scrolls then
       M.fail "tm_not_found" ("TM/HM for " ^ move ^ " not found in TM Case")
     else
       let shown = List.init tm_case_rows read_tm_row in
-      match List.find_index (fun r -> r = Some target) shown with
-      | Some idx ->
-          log (Printf.sprintf "Teach: found %s on TM Case row %d." move idx);
-          move_tm_cursor ~from:cursor ~to_:idx;
-          confirm_tm_row ()
-      | None ->
-          scroll_tm_down ();
-          scan (steps + 1) (min (tm_case_rows - 1) (cursor + 1))
+      let cursor =
+        match prev_shown with
+        | Some prev when prev <> shown -> cursor
+        | Some _ -> min (tm_case_rows - 1) (cursor + 1)
+        | None -> cursor
+      in
+      if List.nth shown cursor = Some target then (
+        log (Printf.sprintf "Teach: found %s on TM Case row %d." move cursor);
+        confirm_tm_row ())
+      else (
+        scroll_tm_down ();
+        scan (steps + 1) cursor (Some shown))
   in
-  scan 0 0
+  scan 0 0 None
 
 let open_tm_case ~log move =
   log ("Teach: opening TM Case for " ^ move ^ ".");

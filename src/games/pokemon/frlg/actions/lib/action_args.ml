@@ -59,6 +59,7 @@ let field_move_users =
     ("fly", "fly");
     ("surf", "surf");
     ("push_boulder", "strength");
+    ("waterfall", "waterfall");
   ]
 
 (* The badge each HM needs outside battle, by field move: pret pokefirered
