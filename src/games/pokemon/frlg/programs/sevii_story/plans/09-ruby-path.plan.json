@@ -45,7 +45,8 @@
         "kind": "game_action",
         "action": "use_item",
         "args": {
-          "item": "super-repel"
+          "item": "super-repel",
+          "if_held": true
         },
         "why": "No wild battles in the Ruby Path: the boulder pushes are counted tile by tile.",
         "declared_after": {

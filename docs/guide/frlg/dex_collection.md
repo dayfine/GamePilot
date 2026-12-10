@@ -58,15 +58,15 @@ Runs on: mGBA, the Switch (in its GBA app).
   and fails without buying when it falls short. Clefairy's (`23`) coins come later. When fewer
   Dratini are still needed, `--options coins=N` fills the Coin Case to `N` instead (2,800 for one,
   at most ¥56,000).
-- `26-seafoam-west-entrance` catches nothing: it flies to Fuchsia, uses a Super Repel and surfs
+- `26-seafoam-west-entrance` catches nothing: it flies to Fuchsia, uses a Super Repel if the bag holds one and surfs
   from Route 19's beach path down Route 19 and west along Route 20, with the sweeper in front for
   any swimmer not yet beaten who sees the player (Swimmer Shirley at least). It steps off onto
   the plateau west of Seafoam Islands, walks in by the west entrance and ends on 1F with
-  Parasect in front again. Bring a Super Repel and a Surf user.
+  Parasect in front again. Bring a Surf user; a Super Repel is optional but saves wild battles.
 - `27-seafoam-1f-boulders` catches nothing: from where `26` ends, it pushes both of 1F's
   Strength boulders into their holes, walking round each boulder where it now stands, uses a
-  Super Repel once 26's has run out, drops through the east hole to B1F. Bring a
-  Strength user and a second Super Repel.
+  Super Repel (if held) once 26's has run out, drops through the east hole to B1F. Bring a
+  Strength user; a second Super Repel is optional.
 - `28-seafoam-b1f-boulders` catches nothing: from where `27` drops, it pushes B1F's east boulder
   into its hole, climbs to 1F and drops back down its west hole beside B1F's west boulder, pushes
   that one in too, drops to B2F. 27's Super Repel lasts it.
@@ -75,7 +75,7 @@ Runs on: mGBA, the Switch (in its GBA app).
   east hole beside B2F's east boulder, pushes that one in too (B3F's current stops), drops onto
   B3F's water.
 - `30-seafoam-b3f-boulders` catches nothing: from B3F's water it climbs to the middle ledge, uses
-  a Super Repel once 29's has run out, pushes the two boulders whose fall stops B4F's current into
+  a Super Repel (if held) once 29's has run out, pushes the two boulders whose fall stops B4F's current into
   B3F's holes (the other two out of the way), drops onto B4F's water.
 - `31-seafoam-articuno-front` catches nothing: it surfs up B4F to the tile below Articuno and puts
   the Spore Parasect first. It refuses to start when the party has no free slot.
@@ -99,8 +99,6 @@ Runs on: mGBA, the Switch (in its GBA app).
 - money at least ¥24000 (all the purchases)
 - rare-candy at least x1 (mart_sell)
 - poke-ball at least x1307 (wild_rng)
-- super-repel at least x6 (use_item)
-- repel at least x2 (use_item)
 - full-heal at least x4 (heal_party)
 - hyper-potion at least x4 (heal_party)
 - luxury-ball at least x228 (wild_rng)
@@ -231,7 +229,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 74-moltres | In front of Moltres on Mt. Ember Summit: hard reset timed for a shiny Moltres, caught, summary star checked, saved |
 | 75-leave-mt-ember | From Moltres's spot on Mt. Ember Summit: Escape Rope out to Mt. Ember's exterior, outdoors for Fly |
 
-<!-- plans: 18fa19979b4c -->
+<!-- plans: 4617b21706c0 -->
 <!-- /generated -->
 
 
@@ -250,7 +248,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 08-wake-snorlax | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 09-shiny-shellder | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 10-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 11-shiny-paras | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 11-shiny-paras | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x30 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 12-super-rod | party includes paras; blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 13-shiny-meowth | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); super-rod at least x1 (promised before); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 14-switch-voltorb | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
@@ -265,11 +263,11 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 23-switch-clefairy | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 24-switch-jigglypuff | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x19 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 25-switch-horsea | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 26-seafoam-west-entrance | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
-| 27-seafoam-1f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); super-repel at least x1 (use_item); at the start, SeafoamIslands_1F |
+| 26-seafoam-west-entrance | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); at the start, anywhere outdoors where Fly works |
+| 27-seafoam-1f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, SeafoamIslands_1F |
 | 28-seafoam-b1f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, SeafoamIslands_B1F |
 | 29-seafoam-b2f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, SeafoamIslands_B2F |
-| 30-seafoam-b3f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); super-repel at least x1 (use_item); at the start, SeafoamIslands_B3F |
+| 30-seafoam-b3f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, SeafoamIslands_B3F |
 | 31-seafoam-articuno-front | a free party slot; parasect in the party (party_swap); at the start, SeafoamIslands_B4F |
 | 32-articuno | a free party slot; full-heal at least x2 (heal_party); hyper-potion at least x2 (heal_party); luxury-ball at least x99 (static_rng); at the start, SeafoamIslands_B4F |
 | 33-switch-pidgey | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
@@ -311,8 +309,8 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 69-switch-seadra | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x45 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 70-good-rod | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 71-switch-krabby | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); good-rod at least x1 (promised before); poke-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 72-to-mt-ember | a free party slot; a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
-| 73-mt-ember-moltres-front | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows strength (push_boulder); the rainbow badge (push_boulder); super-repel at least x1 (use_item); repel at least x2 (use_item); at the start, MtEmber_Exterior |
+| 72-to-mt-ember | a free party slot; a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); at the start, anywhere outdoors where Fly works |
+| 73-mt-ember-moltres-front | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, MtEmber_Exterior |
 | 74-moltres | a free party slot; full-heal at least x2 (heal_party); hyper-potion at least x2 (heal_party); luxury-ball at least x99 (static_rng); at the start, MtEmber_Summit |
 | 75-leave-mt-ember | escape-rope at least x1 (use_item); at the start, MtEmber_Summit |
 <!-- /generated -->

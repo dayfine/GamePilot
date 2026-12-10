@@ -95,7 +95,8 @@
         "kind": "game_action",
         "action": "use_item",
         "args": {
-          "item": "repel"
+          "item": "repel",
+          "if_held": true
         },
         "why": "A Repel for the rest of the slope (about 40 steps): taken if 72's Super Repel wore off, refused at no cost if it is still on."
       },
@@ -124,7 +125,8 @@
         "kind": "game_action",
         "action": "use_item",
         "args": {
-          "item": "super-repel"
+          "item": "super-repel",
+          "if_held": true
         },
         "why": "Suppress wild encounters across the Summit Path cave floors (about 130 steps to MtEmber_Summit, within a Super Repel's 200); refused at no cost if the slope's Repel is still on, so 2F tries again."
       },
@@ -151,7 +153,8 @@
         "kind": "game_action",
         "action": "use_item",
         "args": {
-          "item": "repel"
+          "item": "repel",
+          "if_held": true
         },
         "why": "A Repel for 2F, 3F and upper MtEmber_Exterior when the one before wore off; refused at no cost if one is still on."
       },

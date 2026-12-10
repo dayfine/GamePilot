@@ -71,7 +71,8 @@
         "kind": "game_action",
         "action": "use_item",
         "args": {
-          "item": "super-repel"
+          "item": "super-repel",
+          "if_held": true
         },
         "why": "No wild battles on the way back over Kindle Road.",
         "declared_after": {

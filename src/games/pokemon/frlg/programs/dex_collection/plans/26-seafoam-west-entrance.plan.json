@@ -24,7 +24,7 @@
         "id": "repel",
         "kind": "game_action",
         "action": "use_item",
-        "args": {"item": "super-repel"},
+        "args": {"item": "super-repel", "if_held": true},
         "why": "No wild battles on the way: the sea crossing is counted tile by tile, and each battle fled on a leg leaves its tiles reckoned from the battle's timing. Its 200 steps cover the 150 or so from Fuchsia to the cave."
       },
       {

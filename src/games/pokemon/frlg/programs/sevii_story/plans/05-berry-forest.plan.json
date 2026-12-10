@@ -47,7 +47,8 @@
         "kind": "game_action",
         "action": "use_item",
         "args": {
-          "item": "super-repel"
+          "item": "super-repel",
+          "if_held": true
         },
         "why": "No wild battles on Bond Bridge: BLASTOISE (Lv 60) leads, above every wild Pokemon here, and a battle on an open leg in the grass left the walk reckoned a tile ahead of the player (testing-1, stuck at (61, 8) off the bridge's way). Its 200 steps cover the Center, the town, the bridge and the forest's first 20 or so."
       },
@@ -102,7 +103,8 @@
         "kind": "game_action",
         "action": "use_item",
         "args": {
-          "item": "super-repel"
+          "item": "super-repel",
+          "if_held": true
         },
         "why": "The second Super Repel, now that the first has worn off, for the forest's grass on the way to Lostelle (about 190 steps)."
       },

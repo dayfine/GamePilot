@@ -76,6 +76,9 @@ let decoding =
     case "use_item on a slot"
       (decode "use_item" {|{"item": "revive", "target_slot": 2}|})
       "use revive on slot 2";
+    case "use_item if held"
+      (decode "use_item" {|{"item": "super-repel", "if_held": true}|})
+      "use super-repel if held";
     case "party_swap by species"
       (decode "party_swap" {|{"species": "farfetchd", "target_slot": 1}|})
       "swap farfetchd to slot 1";
