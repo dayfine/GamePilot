@@ -142,7 +142,13 @@
 # lead's card and shut, 01.12 testing-7 and testing-3, 2026-12-02; and
 # yellow that is no card, 640 wide: the Options list's highlighted row
 # (2026-11-30), sand under the lead's card (04.01 testing-5), a summary's
-# Remember Moves row and a gym's yellow and red banner, 2026-12-07; PNG,
+# Remember Moves row and a gym's yellow and red banner, 2026-12-07; and
+# 640-wide run frames of 2026-12-02 to 12-09: Scarlet in Traditional Chinese
+# with the menu on the lead's card, its HP bar orange (02.05 testing-10),
+# over sand (04.01 testing-5) and the lead's icon over its name (99.89
+# testing-3), and no menu over a sunset sky (05.01 testing-9), Violet's
+# orange rocks (03.03 testing-5), a Team Star banner (05.21 testing-10) and
+# the Mart's buying list (99.94 testing-5); PNG,
 # each redacted to the probed boxes by redact_frame.py with KEEP
 # 'sv\.(main_menu|menu_)') probed with Main_menu's, Menu_highlight's and
 # Menu_rows' strips (write_probe_spec.exe main-menu), shifted as the radar's.

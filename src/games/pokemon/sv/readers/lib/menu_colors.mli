@@ -17,6 +17,12 @@ val slate : Switch.Solid_color.stats -> bool
     channel under 110, blue within 60 of red (grey to blue, not brown; 46 over a
     dark blue background), stddevs summing to 40 at most. *)
 
+val through_panel : Switch.Solid_color.stats -> bool
+(** A main menu row that is not highlighted, {!slate} or what the translucent
+    panel lets through (up to (96, 131, 152) over a bright sky): every channel
+    170 at most. Sand, rocks or a fire behind the list with no menu read 240 and
+    up in red. *)
+
 (** A menu row's or look's reading. *)
 type row =
   | Lit  (** {!yellow}: highlighted. *)

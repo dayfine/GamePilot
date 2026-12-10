@@ -33,6 +33,11 @@ let slate (s : Switch.Solid_color.stats) =
   && Float.abs (s.mean.b -. s.mean.r) <= slate_blue_red_gap
   && Switch.Solid_color.sum s.stddev <= slate_max_spread
 
+let panel_max = 170.
+
+let through_panel (s : Switch.Solid_color.stats) =
+  s.mean.r <= panel_max && s.mean.g <= panel_max && s.mean.b <= panel_max
+
 type row = Lit | Dark | Other
 
 let row_with ~dark s = if yellow s then Lit else if dark s then Dark else Other
