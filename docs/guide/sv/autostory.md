@@ -179,12 +179,15 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 05.21-poison-base-barrage-atticus | Poison base: Star Barrage and Atticus |
 | 06.01-heal-after-atticus | Heal at the Area Three Pokecenter after Atticus |
 | 06.02-fly-to-cascarrafa-north | Fly to Cascarrafa (North) Pokecenter |
+| 07.01-ride-into-asado-desert | Ride from Cascarrafa (West) into the Asado Desert's rocks |
+| 07.02-ride-along-the-rocks | Ride west along the rocks to Porto Marinada's road |
+| 07.03-ride-to-porto-marinada | Ride up the road to Porto Marinada's Pokecenter |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 55c864ed18a3 -->
+<!-- plans: 71debcf0b5b0 -->
 <!-- /generated -->
 
 ## When it stops

@@ -1,0 +1,68 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 036, PokemonSV_AutoStory_Segment_16.cpp (checkpoint 36), sections 2 and 3",
+    "notes": "Starts in the gap between the Asado Desert's two rock masses at (1040, 360) on asado_desert, where 07.01 ends. Rides west along the big rock's north side by the river, off the open sand where the minimap reads go wrong, onto the road below Porto Marinada at (640, 330). Split from the ride on to the Pokecenter: with the sandstorm's wild battles (seven in one run) the whole ride ran past the event's 420 s limit (07.02 testing-9)."
+  },
+  "checkpoint": {
+    "id": "07.02-ride-along-the-rocks",
+    "title": "Ride west along the rocks to Porto Marinada's road",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "ride_along_rocks",
+        "kind": "walk",
+        "why": "west along the big rock's north side by the river onto the road below Porto Marinada, as the fork's sections 2 and 3",
+        "args": {
+          "map": "asado_desert",
+          "by": "ride",
+          "route": [
+            {
+              "name": "river_east",
+              "to": [1010, 300],
+              "radius": 8
+            },
+            {
+              "name": "river_1",
+              "to": [930, 290],
+              "radius": 8
+            },
+            {
+              "name": "river_2",
+              "to": [850, 290],
+              "radius": 8
+            },
+            {
+              "name": "river_west",
+              "to": [770, 295],
+              "radius": 8
+            },
+            {
+              "name": "road_join_1",
+              "to": [720, 320],
+              "radius": 8
+            },
+            {
+              "name": "road_join_2",
+              "to": [680, 335],
+              "radius": 8
+            },
+            {
+              "name": "road_join_3",
+              "to": [640, 330],
+              "radius": 8
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
