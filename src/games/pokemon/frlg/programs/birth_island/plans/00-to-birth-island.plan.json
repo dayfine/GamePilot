@@ -37,7 +37,7 @@
             "facing": "south"
           }
         },
-        "why": "Walk south through Vermilion City onto the harbor pier, directly above LOCALID_VERMILION_FERRY_SAILOR at (24, 33), facing him, as navel_rock 00 does: the walk to (23, 33) beside him stopped a tile short on the console."
+        "why": "Walk south through Vermilion City onto the harbor pier, directly above LOCALID_VERMILION_FERRY_SAILOR at (24, 33), facing him, as navel_rock 00 does."
       },
       {
         "id": "sail_birth_island",
@@ -86,6 +86,6 @@
         "facing": "north"
       }
     },
-    "notes": "Starts anywhere outdoors in Kanto with the AuroraTicket in Key Items (no Sevii story required) and a Fly user in the party. Flies to Vermilion City, walks south to the Vermilion Harbor pier next to LOCALID_VERMILION_FERRY_SAILOR at (24, 33), takes the Seagallop ferry to BirthIsland_Harbor (8, 5), and steps north through warp_0 (8, 2) onto BirthIsland_Exterior (15, 24) facing north where 01-triangle-puzzle begins. Note: Frlg_actions.Seagallop currently supports only OneIsland_Harbor and TwoIsland_Harbor; extending it for the Vermilion Harbor AuroraTicket / MysticTicket menu is required before running this checkpoint live."
+    "notes": "Starts anywhere outdoors in Kanto with the AuroraTicket in Key Items (no Sevii story required) and a Fly user in the party. Flies to Vermilion City, walks south onto the Vermilion Harbor pier at (24, 32), above LOCALID_VERMILION_FERRY_SAILOR at (24, 33), takes the Seagallop ferry to BirthIsland_Harbor (8, 5), and steps north through warp_0 (8, 2) onto BirthIsland_Exterior (15, 24) facing north where 01-triangle-puzzle begins."
   }
 }

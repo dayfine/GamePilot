@@ -274,6 +274,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Starts on BirthIsland_Exterior at warp_0 (15, 24) immediately after stepping north out of BirthIsland_Harbor (reached from Vermilion Harbor via the AuroraTicket Seagallop ferry). Every leg of the 10-move triangle puzzle has zero slack against sDeoxysStepCaps (4, 8, 8, 8, 4, 4, 4, 6, 3, 3); stages 0-9 stay strictly outside the triangle's current tile and (15, 12), while stage 10 uses three explicit north steps across (15, 12). Needs console/mGBA verification that Talk.talk settles cleanly after the 5-frame FLDEFF_MOVE_DEOXYS_ROCK glide (which opens no dialog box)."
+    "notes": "Starts on BirthIsland_Exterior at warp_0 (15, 24) immediately after stepping north out of BirthIsland_Harbor (reached from Vermilion Harbor via the AuroraTicket Seagallop ferry). Every leg of the 10-move triangle puzzle has zero slack against sDeoxysStepCaps (4, 8, 8, 8, 4, 4, 4, 6, 3, 3); stages 0-9 stay strictly outside the triangle's current tile and (15, 12), while stage 10 uses three explicit north steps across (15, 12). Each interaction opens no dialog box: the talk settles once the 5-frame FLDEFF_MOVE_DEOXYS_ROCK glide ends."
   }
 }
