@@ -1,0 +1,102 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "own stop, no AutoStory checkpoint: the fork never buys potions; the buying is the fork's Mass Purchase (Programs/General/PokemonSV_MassPurchase.cpp), as 99.94",
+    "notes": "Starts on Porto Marinada's plaza, where 07.04 ends. Flies to Cascarrafa (West) Pokecenter, which lands facing the counter on the nurse's column; heals there as 06.01 does (north into the counter pressing A, A through the heal, B to the overworld), then buys 10 Super Potions from the Mart clerk with 99.94's steps from the nurse's counter (0.35 s right, forward pressing A until he talks). The potions are for 07.07's heal rule (Kofu) and the battles after it. Ends at the Mart counter, on foot."
+  },
+  "checkpoint": {
+    "id": "07.05-cascarrafa-west-heal-and-mart",
+    "title": "Fly to Cascarrafa (West), heal and buy Super Potions",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought or fled before the map opens"
+      },
+      {
+        "id": "fly_to_center",
+        "kind": "fly",
+        "why": "from Porto Marinada's plaza to Cascarrafa (West) Pokecenter, as the fork's move_cursor_towards_flypoint_and_go_there",
+        "args": {
+          "from": "porto_marinada_plaza",
+          "to": "cascarrafa_west_pokecenter"
+        }
+      },
+      {
+        "id": "walk_to_counter",
+        "kind": "walk",
+        "why": "north into the nurse's counter, A until her first line",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "yes to resting the party, through the heal",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "close",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "to_clerk",
+        "kind": "walk",
+        "why": "from the nurse, 0.35 s right to the Mart clerk (99.94's step; the counter is the same model), then forward into the counter pressing A until he talks",
+        "args": {
+          "sticks": [
+            ["right", 350]
+          ],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "clerk_prompt",
+        "kind": "mash_until_prompt",
+        "why": "A through \"Welcome to the Pok\u00e9 Mart!\" to his choices, the cursor on \"I'd like to buy\""
+      },
+      {
+        "id": "buy",
+        "kind": "mart",
+        "why": "10 Super Potions (\u20bd7,000) for 07.07's heal rule (Kofu) and Larry",
+        "args": {
+          "badges": 3,
+          "items": [
+            {
+              "item": "super-potion",
+              "quantity": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "leave_mart",
+        "kind": "mash_until_overworld",
+        "why": "B through the clerk's last lines to the overworld (A would talk to him again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

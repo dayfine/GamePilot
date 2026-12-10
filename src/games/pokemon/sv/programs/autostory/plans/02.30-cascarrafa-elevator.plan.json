@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 035, PokemonSV_AutoStory_Segment_16.cpp (checkpoint 35)",
-    "notes": "Starts at Cascarrafa (West)'s Pokecenter, (444, 263) on the cascarrafa map, where 02.29 ends. Where it differs from the fork: the fork's timed legs (and its jump onto the lift) land in a different place from one run to the next (02.30 testing, console A, Scarlet, 2026-12-06), so this rides waypoints on the cascarrafa map, measured on the console the same day: east off the Pokecenter's pad, up through the garden into the battle-court plaza, onto the lift at the tall wall (riding onto it takes it up; its top is (512, 364)), round the middle plaza's fountain by its east side to the second lift by the waterwheel, (546, 437), whose top is near (551, 449). Then on foot toward the quest marker by the Gym, (566, 456), until the receptionist calls after Kofu, and A through it."
+    "notes": "Starts at Cascarrafa (North)'s Pokecenter, the town's north-west Center, (444, 263) on the cascarrafa map, where 02.29 ends. Where it differs from the fork: the fork's timed legs (and its jump onto the lift) land in a different place from one run to the next, so this rides waypoints on the cascarrafa map: east off the Pokecenter's pad, up through the garden into the battle-court plaza, onto the lift at the tall wall (riding onto it takes it up; its top is (512, 364)), round the middle plaza's fountain by its east side to the second lift by the waterwheel, (546, 437), whose top is near (551, 449). Then on foot toward the quest marker by the Gym, (566, 456), until the receptionist calls after Kofu, and A through it."
   },
   "checkpoint": {
     "id": "02.30-cascarrafa-elevator",
