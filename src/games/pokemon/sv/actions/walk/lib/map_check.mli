@@ -26,15 +26,21 @@ type game_steps = {
 val reads : int
 (** Reads of the map window before giving up (3). *)
 
+val low_min_score : float
+(** The least score (0.40) a read under {!Sv_readers.Map_position.min_score} may
+    have and still stand near the hint ({!read}). *)
+
+val hint_agree_px : float
+(** How near the hint (30 map px) a low read must lie to stand ({!read}). *)
+
 val read :
   game_steps ->
   around:Sv_readers.Minimap_position.point * float ->
   (Sv_readers.Minimap_position.point, Engine_run.Failure.cause) result
-(** [read steps ~around:(hint, radius)]: the player's position, searched within
-    [radius] of [hint]; the map is closed again whatever the read. [map_failed]
-    when the map does not open or stays out of its fixed view,
-    [map_position_not_read] when no read reaches
-    {!Sv_readers.Map_position.min_score}. *)
+(** [read steps ~around:(hint, radius)]: the player's position within [radius]
+    of [hint], a read over {!Sv_readers.Map_position.min_score}, else a low one
+    near [hint]; the map is closed whatever the read. [map_failed] when the map
+    won't open or fix its view, [map_position_not_read] when nothing stands. *)
 
 val read_point :
   game_steps ->

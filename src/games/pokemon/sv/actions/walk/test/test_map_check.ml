@@ -1,6 +1,6 @@
 (* Map_check.read: Y opens the map, a tutorial page is turned, a rotating view is clicked fixed, ZR, the
    window read up to three times until a read reaches Map_position.min_score,
-   then B back to the overworld; the map is closed whatever the read. A map
+   else a low read near the hint stands, then B back to the overworld; the map is closed whatever the read. A map
    that never opens fails as map_failed, one that stays rotating as
    map_failed after closing, and reads all under the threshold as
    map_position_not_read. *)
@@ -97,10 +97,30 @@ let test_weak_reads_read_again _ =
   assert_that (read steps) is_ok
 
 let test_no_read_fails_after_closing _ =
-  let steps, _, stage = fake_game ~scores:[ 0.4; 0.5; 0.6; 0.9 ] () in
+  let steps, _, stage = fake_game ~scores:[ 0.3; 0.35; 0.38; 0.9 ] () in
   assert_that (read steps)
     (is_error_and_holds (equal_to "map_position_not_read"));
   assert_bool "back in the overworld" (!stage = Overworld)
+
+(* 09.09 runs 3 and 4: the right place at 0.50 near the dead-reckoned end. *)
+let test_low_read_near_the_hint_stands _ =
+  let steps, _, stage = fake_game ~scores:[ 0.5; 0.5; 0.5 ] () in
+  assert_that (read steps)
+    (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }));
+  assert_bool "back in the overworld" (!stage = Overworld)
+
+(* 09.09 run 8: the ramp top read 0.445 at the right place, nine times. *)
+let test_band_edge_read_near_the_hint_stands _ =
+  let steps, _, _ = fake_game ~scores:[ 0.445; 0.445; 0.445 ] () in
+  assert_that (read steps)
+    (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }))
+
+let test_low_read_far_from_the_hint_fails _ =
+  let steps, _, _ = fake_game ~scores:[ 0.6; 0.6; 0.6 ] () in
+  assert_that
+    (MC.read steps ~around:({ x = 140.; y = 200. }, 150.)
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
+    (is_error_and_holds (equal_to "map_position_not_read"))
 
 let test_stuck_rotating_fails_after_closing _ =
   let steps, _, stage =
@@ -123,6 +143,12 @@ let () =
            "tutorial page turned" >:: test_tutorial_page_turned;
            "weak reads read again" >:: test_weak_reads_read_again;
            "no read fails after closing" >:: test_no_read_fails_after_closing;
+           "a low read near the hint stands"
+           >:: test_low_read_near_the_hint_stands;
+           "a read at the band edge near the hint stands"
+           >:: test_band_edge_read_near_the_hint_stands;
+           "a low read far from the hint fails"
+           >:: test_low_read_far_from_the_hint_fails;
            "stuck rotating fails after closing"
            >:: test_stuck_rotating_fails_after_closing;
            "map that never opens" >:: test_map_that_never_opens;
