@@ -217,6 +217,7 @@ type action = Sv_rules.Action.t =
       end_on_dialog : bool;
       double : bool;
       moves : int list;
+      partner_moves : int list option;
     }
   | Titan_battle of {
       phases : int;
@@ -752,6 +753,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer_battle with heal_max_uses"
     >:: decodes_to "trainer_battle" {|{"heal_max_uses": 5}|}
@@ -772,6 +774,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer_battle with terastallize"
     >:: decodes_to "trainer_battle" {|{"terastallize": true}|}
@@ -783,6 +786,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer_battle with heal_max_uses and terastallize"
     >:: decodes_to "trainer_battle"
@@ -804,6 +808,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer battle can accept a challenge in its intro"
     >:: decodes_to "trainer_battle" {|{"confirm_intro": true}|}
@@ -815,6 +820,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer battle can end at the talk after it"
     >:: decodes_to "trainer_battle"
@@ -827,6 +833,7 @@ let decode_cases =
                end_on_dialog = true;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer battle in a double battle"
     >:: decodes_to "trainer_battle" {|{"confirm_intro": true, "double": true}|}
@@ -838,6 +845,7 @@ let decode_cases =
                end_on_dialog = false;
                double = true;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer_battle with a plan's move order"
     >:: decodes_to "trainer_battle" {|{"moves": [1, 0]}|}
@@ -849,7 +857,24 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 1; 0 ];
+               partner_moves = None;
              });
+    "trainer_battle with the partner's own moves"
+    >:: decodes_to "trainer_battle"
+          {|{"double": true, "partner_moves": [2, 0]}|}
+          (Trainer_battle
+             {
+               heal = [];
+               terastallize = false;
+               confirm_intro = false;
+               end_on_dialog = false;
+               double = true;
+               moves = [ 0; 2; 3; 1 ];
+               partner_moves = Some [ 2; 0 ];
+             });
+    "trainer_battle repeated partner move refused"
+    >:: refused "trainer_battle" {|{"partner_moves": [2, 2]}|}
+          "partner_moves must be distinct move slots from 0 to 3.";
     "trainer_battle moves past slot 3 refused"
     >:: refused "trainer_battle" {|{"moves": [0, 4]}|}
           "moves must be distinct move slots from 0 to 3.";
@@ -890,6 +915,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer_battle heal rules with HP limits"
     >:: decodes_to "trainer_battle"
@@ -919,6 +945,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer_battle heal when hp_below without a percent refused"
     >:: refused "trainer_battle"
