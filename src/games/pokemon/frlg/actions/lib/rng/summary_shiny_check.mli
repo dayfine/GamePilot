@@ -1,6 +1,5 @@
 (** The summary's shiny star after an RNG catch, and the shiny's frame kept for
-    good, for {!Rng_calibrated_steps} (moved out of it unchanged). GamePilot's
-    own: the fork's WildRng reads the star the same way. *)
+    good, for {!Rng_calibrated_steps}. GamePilot's own. *)
 
 val keep_shiny_frame : log:(string -> unit) -> species:string -> string -> unit
 (** [keep_shiny_frame ~log ~species moment] keeps the frame now for good as the

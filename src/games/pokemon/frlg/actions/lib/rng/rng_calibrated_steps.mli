@@ -89,8 +89,8 @@ type rng_target = {
   timings : Frlg_rng.Rng_timings.t;  (** Computed waits for this target. *)
   description : string;  (** Human-readable target description for logs. *)
   adapt_policy : policy -> policy;
-      (** The catch policy for this target's foe: a chip plan ({!Static_rng}).
-      *)
+      (** How this target's foe changes the catch policy (its chip plan, when
+          the foe's stats are known); [Fun.id] otherwise. *)
 }
 (** Common target projection shared by wild and static RNG auto-calibration. *)
 
