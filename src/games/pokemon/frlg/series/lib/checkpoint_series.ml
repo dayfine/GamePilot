@@ -102,6 +102,7 @@ let finish_attempts cp n (attempt, (record, outcome), verdict) =
    decides; the last attempt's folder and the run's outcome, noted in that
    folder's summary.txt. [Error] when an attempt's folder could not be made. *)
 let attempts setup cp n ~trial_ctx ~progress =
+  Party_upkeep.before_run setup cp;
   let rec go tried =
     let attempt = List.length tried + 1 in
     let already_at_start =
