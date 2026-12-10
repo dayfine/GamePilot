@@ -28,7 +28,6 @@ let empty_slots =
   [ (names_box, from_slot first_named_slot); (names_box + 1, from_slot 1) ]
 
 let quoted s = "\"" ^ s ^ "\""
-let presses n b = List.init (max 0 n) (fun _ -> b)
 
 let all_names t =
   List.sort_uniq compare (List.concat_map (P.known_names t) box_numbers)
@@ -155,25 +154,20 @@ let wrap_to_box1 steps t box1 =
   if not ok then
     M.fail "ace_box_lost" "RIGHT from what was counted as Box 14 is not Box 1"
 
-(* The box grid: six slots a row; DOWN from the title lands on the top row's
-   third slot (Ace_trigger). *)
-let per_row = 6
-let below_title = 3
-let row s = (s - 1) / per_row
-let col s = (s - 1) mod per_row
+let ace_box = 3
 
-let hand_to steps ~from to_ =
-  let down = row to_ - row from and across = col to_ - col from in
-  List.iter steps.press (presses down Wire.Down);
-  List.iter steps.press (presses (-down) Wire.Up);
-  List.iter steps.press (presses across Wire.Right);
-  List.iter steps.press (presses (-across) Wire.Left)
+(* The hand the shortest way (Box_hand) in box [b], slots from 1; in Box 3
+   never over slot 1 (0x0351) on the way. *)
+let hand steps b ~from ~to_ =
+  let avoid = if b = ace_box then [ 0 ] else [] in
+  match Box_hand.path ~avoid ~from ~to_ () with
+  | Ok presses -> List.iter steps.press presses
+  | Error e -> M.fail "box_hand_no_path" (Printf.sprintf "Box %d: %s" b e)
 
-let from_title steps slot =
-  steps.press Wire.Down;
-  hand_to steps ~from:below_title slot
-
-let to_title steps slot = List.iter steps.press (presses (row slot + 1) Wire.Up)
+let slot s = Box_hand.Slot (s - 1)
+let hand_to steps b ~from to_ = hand steps b ~from:(slot from) ~to_:(slot to_)
+let from_title steps b s = hand steps b ~from:Box_hand.Title ~to_:(slot s)
+let to_title steps b s = hand steps b ~from:(slot s) ~to_:Box_hand.Title
 
 let check_empty_slot steps b s =
   let where = Printf.sprintf "Box %d slot %d" b s in
@@ -185,29 +179,28 @@ let check_empty_slot steps b s =
 (* With the hand on box [b]'s title: each slot visited and read, back up to
    the title. *)
 let check_empty steps ~log b slots =
-  steps.press Wire.Down;
   let last =
     List.fold_left
       (fun at s ->
-        hand_to steps ~from:at s;
+        (match at with
+        | None -> from_title steps b s
+        | Some from -> hand_to steps b ~from s);
         check_empty_slot steps b s;
-        s)
-      below_title slots
+        Some s)
+      None slots
   in
-  to_title steps last;
+  Option.iter (to_title steps b) last;
   log
     (Printf.sprintf "PC: Box %d slots %d-%d empty." b (List.hd slots)
        (List.nth slots (List.length slots - 1)))
 
-let ace_box = 3
-
 let check_ace steps ~log t =
   scroll steps t ~from:1 ace_box;
-  from_title steps 1;
+  from_title steps ace_box 1;
   if not (steps.ace_at_hand ()) then
     M.fail "ace_not_in_slot" "Box 3 slot 1 does not show species 0x0351";
   log "PC: Box 3 slot 1 shows 0x0351.";
-  to_title steps 1
+  to_title steps ace_box 1
 
 let check_boxes steps ~log t =
   open_at_box1 steps t;

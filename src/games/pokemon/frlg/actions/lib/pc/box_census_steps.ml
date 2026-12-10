@@ -1,8 +1,16 @@
+(* The opening is Pc_box_walk's. Each box's grid is read once it reads twice
+   alike: on the first box with the hand on its first slot, on the others with
+   the hand on the title after RIGHT, where it spoils no slot. A grid that
+   never settles has every slot visited. Fails as Pc_deposit_steps on a screen
+   that does not settle, or when a Pokémon's menu does not show, read or reach
+   SUMMARY. *)
+
 module W = Pc_box_walk
 module D = Pc_deposit_steps
+module R = Box_census_route
 
 type summary = { species : string option; shiny : bool }
-type look = { box : W.look; summary : summary option }
+type look = { box : W.look; grid : bool list option; summary : summary option }
 
 type entry = {
   box : int;
@@ -13,14 +21,28 @@ type entry = {
   shiny : bool option;
 }
 
-(* The slot whose summary is being opened, and what PKMN DATA named there. *)
-type at = { box : int; slot : int; panel : string option }
+(* The slot whose summary is being opened, what PKMN DATA named there, and the
+   slots of its box still to visit after it. *)
+type at = { box : int; position : int; panel : string option; rest : int list }
 
 type phase =
-  | Walking of W.walk
+  | Opening of W.walk
+  | Surveying of {
+      box : int;
+      hand : R.hand;
+      last : bool list option;
+      looks : int;
+    }
+  | Visiting of {
+      box : int;
+      hand : R.hand;
+      targets : int list;
+      blank_looks : int;
+    }
+  | Turning of { presses : D.press list; box : int }
   | Choosing of { at : at; menu_looks : int; waits : int }
   | Reading of { at : at; looks : int; last : string option }
-  | Returning of { box : int; slot : int; looks : int }
+  | Returning of { at : at; looks : int }
   | Leaving of { overworld_seen : bool }
 
 type t = {
@@ -36,6 +58,14 @@ let summary_row = "SUMMARY"
 let max_summary_looks = 12
 let max_return_looks = 20
 
+(* Looks at a box's grid until two read alike; past them every slot is
+   visited. *)
+let max_survey_looks = 6
+
+(* The most presses that move the hand in one box: DOWN from the title, five
+   along its row, and the walk's 29 between slots. *)
+let max_box_moves = 35
+
 (* Looks for the Pokémon's menu to show after A, as for the way back. *)
 let max_menu_waits = 20
 let opening_looks = 240
@@ -48,36 +78,51 @@ let box_change_looks = W.box_change_presses * D.max_others
 let summary_looks =
   max_menu_waits + W.menu_reads + 2 + max_summary_looks + max_return_looks
 
+let box_looks = max_survey_looks + max_box_moves + (W.box_slots * W.blank_reads)
+
 let max_looks t =
-  opening_looks
-  + (total_boxes * W.box_slots * W.blank_reads)
+  opening_looks + (total_boxes * box_looks)
   + ((total_boxes - 1) * box_change_looks)
   + ((t.summaries + 1) * summary_looks)
 
 let start ~check =
-  { phase = Walking W.start; others = 0; check; summaries = 0; entries = [] }
+  { phase = Opening W.start; others = 0; check; summaries = 0; entries = [] }
 
 let entries t = List.rev t.entries
 
 let box t =
   match t.phase with
-  | Walking (Browsing { box; _ }) -> Some box
-  | Choosing { at; _ } | Reading { at; _ } -> Some at.box
-  | Returning { box; _ } -> Some box
-  | Walking (Opening _ | Turning _) | Leaving _ -> None
+  | Surveying { box; last = Some _; _ } | Visiting { box; _ } -> Some box
+  | Choosing { at; _ } | Reading { at; _ } | Returning { at; _ } -> Some at.box
+  | Opening _ | Surveying { last = None; _ } | Turning _ | Leaving _ -> None
 
+let surveying t = match t.phase with Surveying _ -> true | _ -> false
 let go t phase (press : D.press) = ({ t with phase }, press)
-let walk t (w, p) = go t (Walking w) p
 let record t entry = { t with entries = entry :: t.entries }
 
-(* RIGHT once on the title from each box to the next, 13 times, so all 14 are
-   walked once (pokefirered [TOTAL_BOXES_COUNT]; the title wraps around). *)
-let scrolls box = if box + 1 < total_boxes then Some [ D.Box_right ] else None
+let entry ~box ~position ~species ~shiny =
+  { box; walked = box; slot = R.walk_index position; position; species; shiny }
 
-let next_slot t ~box slot =
-  match W.next_slot ~scrolls ~box slot with
-  | Moved (w, p) -> walk t (w, p)
-  | Out_of_boxes -> go t (Leaving { overworld_seen = false }) B
+(* The presses on the box title to the next box: START first from a slot
+   ([HandleInput_InBox_Normal]), then RIGHT ([HandleInput_BoxTitle]; the title
+   wraps from the 14th box to the first, pokefirered [TOTAL_BOXES_COUNT]). *)
+let turn t ~hand ~box =
+  match hand with
+  | R.Title -> go t (Turning { presses = []; box }) Box_right
+  | R.Slot _ -> go t (Turning { presses = [ D.Box_right ]; box }) Box_title
+
+(* Toward the next slot to visit, or out of the box: to the next box, or after
+   the last one off the title (DOWN) and out with B. *)
+let next_target t ~box ~hand targets =
+  match targets with
+  | target :: _ ->
+      let p, hand = R.step hand target in
+      go t (Visiting { box; hand; targets; blank_looks = 0 }) p
+  | [] when box + 1 < total_boxes -> turn t ~hand ~box:(box + 1)
+  | [] ->
+      go t
+        (Leaving { overworld_seen = false })
+        (if hand = R.Title then Down else B)
 
 let open_summary t at =
   go
@@ -85,35 +130,84 @@ let open_summary t at =
     (Choosing { at; menu_looks = 0; waits = 0 })
     A
 
-let entry ~box ~slot ~species ~shiny =
-  { box; walked = box; slot; position = W.slot_position slot; species; shiny }
+let after_slot t ~box ~position rest =
+  next_target t ~box ~hand:(R.Slot position) rest
 
-let shows t ~box ~slot species =
-  if t.check species then open_summary t { box; slot; panel = Some species }
+let shows t ~box ~position ~rest species =
+  if t.check species then
+    open_summary t { box; position; panel = Some species; rest }
   else
-    next_slot
-      (record t (entry ~box ~slot ~species:(Some species) ~shiny:None))
-      ~box slot
+    after_slot
+      (record t (entry ~box ~position ~species:(Some species) ~shiny:None))
+      ~box ~position rest
 
 (* Passed: an occupied slot PKMN DATA named no species for gets its summary
    when the box screen read as such (an egg). One whose panel turns the screen
    into no box screen at all (a glitch Pokémon's "?" and garbled name) is kept
-   unread and not opened: its summary is no safe place. *)
-let passed t ~box ~slot (l : W.look) =
+   unread and not opened: its summary is no safe place. An empty one (the grid
+   saw the hand there, or misread) is passed by. *)
+let passed t ~box ~position ~rest (l : W.look) =
   match (l.panel_empty, l.view.screen) with
-  | Some false, Box_grid -> open_summary t { box; slot; panel = l.species }
+  | Some false, Box_grid ->
+      open_summary t { box; position; panel = l.species; rest }
   | Some false, _ ->
-      next_slot
-        (record t (entry ~box ~slot ~species:None ~shiny:None))
-        ~box slot
-  | _ -> next_slot t ~box slot
+      after_slot
+        (record t (entry ~box ~position ~species:None ~shiny:None))
+        ~box ~position rest
+  | _ -> after_slot t ~box ~position rest
 
-let browsing t ~box ~slot ~blank_looks (l : look) =
+(* The hand on the slot to visit: what PKMN DATA shows there, as the walk
+   reads it. *)
+let look_again t ~box ~position ~targets ~blank_looks =
+  let hand = R.Slot position in
+  go t (Visiting { box; hand; targets; blank_looks = blank_looks + 1 }) Wait
+
+let on_target t ~box ~position ~targets ~rest ~blank_looks (l : look) =
+  let slot = R.walk_index position in
   match W.read_slot ~box ~slot ~blank_looks l.box with
   | Off_screen -> (t, D.Wait)
-  | Shows { species; _ } -> shows t ~box ~slot species
-  | Look_again w -> walk t (w, Wait)
-  | Passed -> passed t ~box ~slot l.box
+  | Shows { species; _ } -> shows t ~box ~position ~rest species
+  | Look_again _ -> look_again t ~box ~position ~targets ~blank_looks
+  | Passed -> passed t ~box ~position ~rest l.box
+
+(* On the slot to visit, read it; anywhere else, one press nearer. *)
+let visiting t ~box ~hand ~targets ~blank_looks (l : look) =
+  match (hand, targets) with
+  | R.Slot position, target :: rest when position = target ->
+      on_target t ~box ~position ~targets ~rest ~blank_looks l
+  | _ when not (W.on_box_screen l.box) -> (t, D.Wait)
+  | _ -> next_target t ~box ~hand targets
+
+(* The box's grid read twice alike, then its slots to visit from this very
+   look; every slot when it never settles. *)
+let surveying_box t ~box ~hand ~last ~looks (l : look) =
+  let visit grid =
+    let targets = R.targets ~grid ~hand in
+    visiting t ~box ~hand ~targets ~blank_looks:0 l
+  in
+  match l.grid with
+  | _ when not (W.on_box_screen l.box) -> (t, D.Wait)
+  | Some g when last = Some g -> visit (Some g)
+  | _ when looks + 1 >= max_survey_looks -> visit None
+  | grid -> go t (Surveying { box; hand; last = grid; looks = looks + 1 }) Wait
+
+let surveying_from box hand = Surveying { box; hand; last = None; looks = 0 }
+
+(* Once WITHDRAW POKéMON's box screen opens, the hand on the first slot. *)
+let opening t w (l : look) =
+  match w with
+  | W.Opening { booted; boot_looks; message_seen } -> (
+      match W.opening ~booted ~boot_looks ~message_seen l.box with
+      | Browsing { box; _ }, p -> go t (surveying_from box (R.Slot 0)) p
+      | w, p -> go t (Opening w) p)
+  | W.Browsing _ | W.Turning _ -> (t, D.Fail "the census walks no box slot")
+
+(* Each press of a box change waits for the box screen, as the walk does. *)
+let turning t ~presses ~box (l : look) =
+  match presses with
+  | _ when not (W.on_box_screen l.box) -> (t, D.Wait)
+  | [] -> surveying_box t ~box ~hand:R.Title ~last:None ~looks:0 l
+  | p :: rest -> go t (Turning { presses = rest; box }) p
 
 (* DOWN to SUMMARY: a box Pokémon's menu in WITHDRAW is WITHDRAW, SUMMARY,
    MARK, RELEASE, CANCEL (pokemon_storage_system_data.c, [SetMenuTextsForMon]). *)
@@ -139,8 +233,8 @@ let reading t ~(at : at) ~looks ~last (l : look) =
   let done_ species shiny =
     let species = if species = None then at.panel else species in
     go
-      (record t (entry ~box:at.box ~slot:at.slot ~species ~shiny))
-      (Returning { box = at.box; slot = at.slot; looks = 0 })
+      (record t (entry ~box:at.box ~position:at.position ~species ~shiny))
+      (Returning { at; looks = 0 })
       B
   in
   match l.summary with
@@ -153,12 +247,13 @@ let reading t ~(at : at) ~looks ~last (l : look) =
 
 (* B puts the hand back on the slot last viewed
    ([SetSelectionAfterSummaryScreen]); the census never pages the summary, so
-   the walk goes on from the slot it opened. *)
-let returning t ~box ~slot ~looks (l : look) =
-  if l.summary = None && W.on_box_screen l.box then next_slot t ~box slot
+   the visit goes on from the slot it opened. *)
+let returning t ~(at : at) ~looks (l : look) =
+  if l.summary = None && W.on_box_screen l.box then
+    after_slot t ~box:at.box ~position:at.position at.rest
   else if looks + 1 >= max_return_looks then
     (t, D.Fail "the box screen did not come back after the summary")
-  else go t (Returning { box; slot; looks = looks + 1 }) Wait
+  else go t (Returning { at; looks = looks + 1 }) Wait
 
 (* B through "Continue BOX operations?" (NO), the storage menu and the PC list,
    until the overworld is seen twice. *)
@@ -171,14 +266,15 @@ let leaving t ~overworld_seen (l : look) =
 
 let on_screen t (l : look) =
   match t.phase with
-  | Walking (Opening { booted; boot_looks; message_seen }) ->
-      walk t (W.opening ~booted ~boot_looks ~message_seen l.box)
-  | Walking (Browsing { box; slot; blank_looks }) ->
-      browsing t ~box ~slot ~blank_looks l
-  | Walking (Turning { presses; box }) -> walk t (W.turning ~presses ~box l.box)
+  | Opening w -> opening t w l
+  | Surveying { box; hand; last; looks } ->
+      surveying_box t ~box ~hand ~last ~looks l
+  | Visiting { box; hand; targets; blank_looks } ->
+      visiting t ~box ~hand ~targets ~blank_looks l
+  | Turning { presses; box } -> turning t ~presses ~box l
   | Choosing { at; menu_looks; waits } -> choosing t ~at ~menu_looks ~waits l
   | Reading { at; looks; last } -> reading t ~at ~looks ~last l
-  | Returning { box; slot; looks } -> returning t ~box ~slot ~looks l
+  | Returning { at; looks } -> returning t ~at ~looks l
   | Leaving { overworld_seen } -> leaving t ~overworld_seen l
 
 (* The summary reads as no PC screen: its phases count their own looks. *)
