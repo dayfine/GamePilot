@@ -226,6 +226,16 @@
   gamepilot.frlg_actions))
 
 (test
+ (name test_waterfall)
+ (modules test_waterfall)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.grid_geometry
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions))
+
+(test
  (name test_surf_off)
  (modules test_surf_off)
  (libraries

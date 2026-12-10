@@ -10,7 +10,7 @@ type need = {
 }
 
 let party_size = 6
-let field_moves = [ "cut"; "fly"; "surf"; "strength" ]
+let field_moves = [ "cut"; "fly"; "surf"; "strength"; "waterfall" ]
 let field_move_users = A.Action_args.field_move_users
 
 type event_effect = {
