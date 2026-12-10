@@ -510,7 +510,7 @@ to_kindle_north_landing: not walked: it fights trainers: no trainer sees the pla
 below_password_row: ok, on MtEmber_Exterior (38, 44) north
 below_grunt_right: ok, on MtEmber_Exterior (42, 41) north
 below_grunt_left: ok, on MtEmber_Exterior (41, 41) north
-into_ruby_path: not walked: no walk planned: no walk reaches MtEmber_RubyPath_1F (22, 16) north
+into_ruby_path: ok, on MtEmber_RubyPath_1F (22, 16) north
 == sevii_story/plans/09-ruby-path.plan.json
 to_b2f_boulder: ok, on MtEmber_RubyPath_B2F (8, 3) east
 west_of_b2f_second: ok, on MtEmber_RubyPath_B2F (11, 5) east
@@ -542,4 +542,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 434 route events: 334 ok, 0 failed, 100 not walked
+== 434 route events: 335 ok, 0 failed, 99 not walked
