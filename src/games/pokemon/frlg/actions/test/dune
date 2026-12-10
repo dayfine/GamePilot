@@ -508,3 +508,12 @@
   gamepilot.frlg_actions)
  (preprocess
   (pps ppx_test_matcher)))
+
+(test
+ (name test_tm_case_list)
+ (modules test_tm_case_list)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.frlg_menu_cursor
+  gamepilot.frlg_actions))

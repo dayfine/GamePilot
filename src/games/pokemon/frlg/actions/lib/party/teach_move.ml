@@ -94,7 +94,6 @@ let tm_confirm_hold_ms = 120
 let tm_scroll_hold_ms = 80
 let tm_scroll_gap_ms = 220
 let forget_step_gap_ms = 250
-let max_tm_scrolls = 60
 
 let advance_until ~code desc pred =
   let deadline = Effects.now () +. advance_timeout_ms in
@@ -161,8 +160,6 @@ let read_tm_row row =
   | Some _ as hit -> hit
   | None -> read_tm_line (hm_case_row row)
 
-let tm_case_rows = 5
-
 let confirm_tm_row () =
   let press_a =
     Wire.press ~hold_ms:tm_confirm_hold_ms ~cooldown_ms:prompt_wait_ms
@@ -170,31 +167,12 @@ let confirm_tm_row () =
   in
   ignore (Effects.submit [ press_a; press_a ])
 
-let scroll_tm_down () =
-  ignore
-    (Effects.submit
-       [
-         Wire.press ~hold_ms:tm_scroll_hold_ms ~cooldown_ms:tm_scroll_gap_ms
-           [ Wire.Down ];
-       ])
-
-let scroll_tm_up () =
-  ignore
-    (Effects.submit
-       [
-         Wire.press ~hold_ms:tm_scroll_hold_ms ~cooldown_ms:tm_scroll_gap_ms
-           [ Wire.Up ];
-       ])
-
-let move_tm_cursor ~from ~to_ =
-  if to_ > from then
-    for _ = 1 to to_ - from do
-      scroll_tm_down ()
-    done
-  else if from > to_ then
-    for _ = 1 to from - to_ do
-      scroll_tm_up ()
-    done
+let tap_tm n =
+  let down =
+    Wire.press ~hold_ms:tm_scroll_hold_ms ~cooldown_ms:tm_scroll_gap_ms
+      [ Wire.Down ]
+  in
+  if n > 0 then ignore (Effects.submit (List.init n (fun _ -> down)))
 
 let tm_reset_ups = 16
 
@@ -205,24 +183,15 @@ let reset_tm_to_top () =
   in
   ignore (Effects.submit (List.init tm_reset_ups (fun _ -> up)))
 
+let tm_case_game_steps : Tm_case_list.game_steps =
+  { tap_down = tap_tm; read_row = read_tm_row; choose = confirm_tm_row }
+
 let find_in_tm_case ~log move =
   reset_tm_to_top ();
-  let target = String.lowercase_ascii move in
-  let rec scan steps cursor =
-    if steps > max_tm_scrolls then
-      M.fail "tm_not_found" ("TM/HM for " ^ move ^ " not found in TM Case")
-    else
-      let shown = List.init tm_case_rows read_tm_row in
-      match List.find_index (fun r -> r = Some target) shown with
-      | Some idx ->
-          log (Printf.sprintf "Teach: found %s on TM Case row %d." move idx);
-          move_tm_cursor ~from:cursor ~to_:idx;
-          confirm_tm_row ()
-      | None ->
-          scroll_tm_down ();
-          scan (steps + 1) (min (tm_case_rows - 1) (cursor + 1))
-  in
-  scan 0 0
+  match Tm_case_list.choose tm_case_game_steps move with
+  | Ok index ->
+      log (Printf.sprintf "Teach: chose %s on TM Case list row %d." move index)
+  | Error e -> M.fail "tm_not_found" e
 
 let open_tm_case ~log move =
   log ("Teach: opening TM Case for " ^ move ^ ".");

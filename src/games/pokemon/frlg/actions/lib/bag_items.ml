@@ -44,12 +44,10 @@ let pocket_of_item slug : Bag_screen.pocket =
   else if is_key_item slug then Key_items
   else Items
 
-(* The list scrolls as pokefirered's list_menu.c does: going down, the cursor
-   stops on the window's fourth row and the list moves under it, so each tap
-   past the first six rows shows one more on the bottom row. *)
-let taps_to_reveal k =
-  if k < shown_rows then 0 else k - (shown_rows - 1) + scroll_row
-
+(* The list scrolls as pokefirered's list_menu.c does
+   (Frlg_menu_cursor.List_menu_scroll). *)
+let window = { Frlg_menu_cursor.List_menu_scroll.shown_rows; scroll_row }
+let taps_to_reveal = Frlg_menu_cursor.List_menu_scroll.taps_to_reveal window
 let order : Bag_screen.pocket list = [ Items; Key_items; Poke_balls ]
 let index pocket = Option.get (List.find_index (fun p -> p = pocket) order)
 
@@ -129,7 +127,7 @@ type found = Found of { index : int; row : int } | Absent | Unread
 let rec find_from candidates name k =
   let taps = taps_to_reveal k in
   M.taps Wire.Down (taps - taps_to_reveal (k - 1));
-  let row = if taps > 0 then shown_rows - 1 else k in
+  let row = Frlg_menu_cursor.List_menu_scroll.revealed_row window k in
   match read_row candidates row with
   | Some text when text = name -> Found { index = k; row }
   | Some text when text = cancel -> Absent
