@@ -693,7 +693,7 @@ let faint_prompt =
     { blank with prompt = Some 1; until_a = true };
   ]
 
-(* Back in the overworld after a faint, the lead is Auto Healed (#1384): X,
+(* Back in the overworld after a faint, the lead is Auto Healed: X,
    the cursor to the lead's card, Minus, the card read with HP, B out. *)
 let main_menu = { blank with menu_open = true }
 

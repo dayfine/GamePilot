@@ -6,13 +6,10 @@ type game_steps = {
   read_lead_fainted : unit -> bool option;
 }
 
-(* The fork's loop: X on the overworld; on the main menu the cursor to the
-   lead's card, then Minus; B through dialog and out of the menu; done on the
-   overworld; 5 minutes at most, 60 s at most with none of the three read. Its
-   presses: X and Minus 160 ms then 1840 ms, B 160 ms then 840 ms. Where it
-   differs: the fork takes any dialog as the heal's; here only Minus counts,
-   so a stray dialog before it cannot skip the heal. The menu is looked for
-   before dialog and the overworld (the fork watches the three at once). *)
+(* Ported from the fork's auto_heal_from_menu_or_overworld. Where it differs:
+   the fork takes any dialog as the heal's; here only Minus counts, so a stray
+   dialog before it cannot skip the heal. The menu is looked for before dialog
+   and the overworld (the fork watches the three at once). *)
 let slow_press : Input.press_timing = { hold = 160; release = 1840 }
 let limit_ms = 300_000
 let no_screen_ms = 60_000
@@ -87,7 +84,7 @@ let run steps =
   go steps ~deadline:(now +. float_of_int limit_ms) ~seen_at:now Unhealed
 
 (* Riding on with a fainted lead, the next wild battle opens with a weaker
-   member whose first move may not hurt (Kirlia's Growl). *)
+   member whose first move may not hurt. *)
 let after_flee steps = function
   | Wild_flee.Fled -> Ok ()
   | Fled_fainted -> run steps
