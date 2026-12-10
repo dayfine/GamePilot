@@ -1,3 +1,10 @@
+(* The member's menu is read slot by slot, B back to the party from each that
+   does not list the move; a plan's "slot" reads that one alone. Fly takes its
+   member from the run's fly_slot instead. After the move's row, the party
+   still open is the game's "Can't use that here."; for Cut at Ruin Valley
+   (src/fldeff_cut.c, src/field_specials.c CutMoveOpenDottedHoleDoor) the
+   member's picture shows, then the door opens with a bang and no text. *)
+
 module F = Pokemon_engine.Failure
 module M = Menu_input
 open Json_field

@@ -1,14 +1,9 @@
 (** A field move chosen from the party menu where no overworld prompt asks for
-    it: START, POKéMON, the member whose menu lists the move, its row, then the
-    field effect waited out. The ["cut_from_party"] game action uses it for Cut
-    at Six Island's Ruin Valley door: pokefirered's [SetUpFieldMove_Cut]
-    (src/fldeff_cut.c) opens the Dotted Hole when [CutMoveRuinValleyCheck]
-    (src/field_specials.c) holds, the player on Ruin Valley (24, 25) facing
-    north, and no tree is there to ask "use CUT?". GamePilot's own: the fork
-    cuts only trees. The party-menu path is {!Fly}'s, ported from the fork's
-    AutoStory fly step; where Fly takes its member's slot from the run, this
-    action finds the member by reading each menu for the move, unless the plan
-    gives a ["slot"]. *)
+    it: Cut at Ruin Valley's Dotted Hole door, which pokefirered opens from the
+    tile below it, facing north, with no tree there (SetUpFieldMove_Cut,
+    CutMoveRuinValleyCheck). GamePilot's own: the fork cuts only trees. The
+    party-menu path is {!Fly}'s; the member is found by its menu, or the plan's
+    ["slot"]. *)
 
 type game_steps = {
   open_party : unit -> (int, Pokemon_engine.Failure.cause) result;
@@ -35,13 +30,10 @@ val use :
   move:string ->
   slot:int option ->
   (int, Pokemon_engine.Failure.cause) result
-(** Opens the party; then the given slot's menu, or each member's from slot 1
-    until one lists [move] (a slug of {!Member_menu_moves}, ["cut"]), B back to
-    the party from each that does not; chooses the move's row and waits out its
-    effect. The slot used, or fails: [field_move_menu_unread] (a menu or its
-    field moves not read), [no_field_move_user] (repeats; no member, or not the
-    given slot's, lists the move), [field_move_unavailable] (repeats; the game
-    refused it here: the party stayed open), or a step's own cause. *)
+(** The given slot's menu, or each member's from slot 1 until one lists [move]
+    (["cut"]); its row, then the effect. The slot used, or fails as
+    [field_move_menu_unread], [no_field_move_user] or [field_move_unavailable]
+    (both repeat), or a step's cause. *)
 
 val slot_of_args :
   action:string ->
