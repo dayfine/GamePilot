@@ -1,9 +1,8 @@
 let slots = 30
 let columns = 6
 
-(* The icon's core in each slot, measured on mGBA and Switch frames: icons sit
-   24 pixels apart, centred near x 99 + 24 col, their pictures low in the
-   sprite. *)
+(* The icon's core in each slot: icons sit 24 pixels apart, centred near
+   x 99 + 24 col, their pictures low in the sprite. *)
 let first_x = 90.
 let first_y = 44.
 let pitch = 24.

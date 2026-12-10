@@ -1,18 +1,9 @@
 (** Reader: which of a box's 30 slots hold a Pokémon, from one frame of the PC's
-    box screen. GamePilot's own: the fork tells one slot at a time, the one
+    box screen, by the dark outline every species' icon and the egg's has and no
+    wallpaper has inside the box. GamePilot's own: the fork tells only the slot
     under the hand, by PKMN DATA
-    (Inference/Box/PokemonFRLG_BoxCellOccupiedDetector.cpp,
-    {!Pc_box_screen.panel_occupied}).
-
-    A slot holds a Pokémon when the core of its icon has dark pixels: every
-    species' icon and the egg's has a dark outline, and none of the 16
-    wallpapers has a pixel that dark inside the box. The grey question mark an
-    invalid species shows (mGBA's ACE box) has none and reads empty.
-
-    The hand points at a slot from above, so its outline can darken the slot
-    above the one it points at, and over an empty slot its shadow darkens that
-    slot. Read with the hand on the box title, where neither falls on a slot, or
-    on the first slot, where only that slot is in doubt. *)
+    (Inference/Box/PokemonFRLG_BoxCellOccupiedDetector.cpp). The grey question
+    mark of an invalid species has no outline and reads empty. *)
 
 val slots : int
 (** 30: six columns, five rows (pokefirered [IN_BOX_COUNT]). *)
@@ -38,6 +29,7 @@ val dark_share : Effects.measurements -> int -> float option
 (** Slot [p]'s share of {!dark} pixels; [None] when its probe is missing. *)
 
 val occupied : Effects.measurements -> bool list option
-(** The 30 slots in row-major order, each holding a Pokémon when its
-    {!dark_share} is at least {!min_dark_share}; [None] when any probe is
-    missing. *)
+(** The 30 slots, row-major: at least {!min_dark_share} dark; [None] when a
+    probe is missing. The hand's outline darkens the slot above the one it
+    points at, its shadow an empty one it points at: read with the hand on the
+    box title, or on the first slot (that one in doubt). *)
