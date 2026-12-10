@@ -1,0 +1,124 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own route, from the user's hand drive of 2026-12-10 (padbridge) from Montenevera Pokecenter toward Glaseado Gym",
+    "notes": "Starts at Montenevera Pokecenter's counter, where 09.07 ends, and flies to the flypoint it stands at, so the ride starts from the landing, about (1400, 372) on medali_montenevera. Then rides the user's hand drive of 2026-12-10, its frames read on the map, in straight legs split at its turns: west to (1348, 372), south-south-west out of town over the bridge at (1328, 416), on to (1316, 478), south-west to (1268, 540) and (1246, 584), then south-south-west onto the small bridge over the stream west of the lake at (1238, 602), as the user came at it (a straight line from (1268, 540) ran into the bank east of the bridge, 2026-12-10), south to (1216, 700) and (1222, 762), south-south-east to (1262, 844) and east to the bottom of the valley at (1325, 848), where the minimap reads well. Where it differs: the fork's next segment is not ported; the route is the hand drive's. Ends at (1325, 848), on the ride; 09.09 goes on to Glaseado Gym's Pokecenter."
+  },
+  "checkpoint": {
+    "id": "09.08-ride-south-from-montenevera",
+    "title": "Ride south out of Montenevera to the valley's bottom",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "land_at_pokecenter",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "from the counter to Montenevera Pokecenter's landing pose, about (1400, 372), so the ride starts from a known pose"
+      },
+      {
+        "id": "ride_to_bottom",
+        "time_limit_s": 900,
+        "kind": "walk",
+        "why": "out of Montenevera over its south bridge and down the valley west of the lake to its bottom, as the user's hand drive; its wild battles start on Flamethrower (move slot 1), keeping Torch Song's 10 PP for the bosses",
+        "args": {
+          "map": "medali_montenevera",
+          "by": "ride",
+          "start": [
+            1400,
+            372
+          ],
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "pc_west",
+              "to": [
+                1348,
+                372
+              ],
+              "radius": 5
+            },
+            {
+              "name": "bridge",
+              "to": [
+                1328,
+                416
+              ],
+              "radius": 5
+            },
+            {
+              "name": "past_bridge",
+              "to": [
+                1316,
+                478
+              ],
+              "radius": 6
+            },
+            {
+              "name": "snow_south_west",
+              "to": [
+                1268,
+                540
+              ],
+              "radius": 6
+            },
+            {
+              "name": "above_bridge",
+              "to": [
+                1246,
+                584
+              ],
+              "radius": 6
+            },
+            {
+              "name": "lake_west",
+              "to": [
+                1238,
+                602
+              ],
+              "radius": 6
+            },
+            {
+              "name": "valley_west",
+              "to": [
+                1216,
+                700
+              ],
+              "radius": 6
+            },
+            {
+              "name": "valley_bend",
+              "to": [
+                1222,
+                762
+              ],
+              "radius": 6
+            },
+            {
+              "name": "valley_south",
+              "to": [
+                1262,
+                844
+              ],
+              "radius": 6
+            },
+            {
+              "name": "bottom",
+              "to": [
+                1325,
+                848
+              ],
+              "radius": 6
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

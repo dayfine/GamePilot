@@ -1,0 +1,76 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 070, PokemonSV_AutoStory_Segment_28.cpp (checkpoint_70), move_from_glaseado_mountain_to_montenevera and fly_to_overlapping_flypoint",
+    "notes": "Starts at Glaseado Mountain Pokecenter's counter, where 09.05 ends, and flies to the flypoint it stands at, so the ride starts from the landing, (807, 345) on medali_montenevera (the fork flies back to Glaseado Mountain before its walk; flies there from Medali (West) and back passed on console A, Scarlet, 2026-12-10). The lakes east of the Pokecenter are open water and a waterfall at x about 997 blocks the way along them, and heading east-south-east from (990, 245) runs into the upper tier's edge at (1038, 246). So the ride follows the user's hand drive of 2026-12-10 (padbridge, its frames read on the map): north-east over the snow up the unmarked way to (1000, 205), then a little more north of east, bowing north as the user's line does past a rock's tip, to (1150, 105), east-north-east onto the top at (1285, 76) and east-south-east along it to (1382, 104), the top of the climb, where the minimap reads well. Where it differs: the fork walks to seven markers south of this, riding only the last; ours ride the way the hand drive found. Ends at (1382, 104), on the ride; 09.07 goes on down into Montenevera."
+  },
+  "checkpoint": {
+    "id": "09.06-ride-to-top-above-montenevera",
+    "title": "Ride north-east over the snow to the top above Montenevera",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "land_at_pokecenter",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "from the counter to Glaseado Mountain Pokecenter's landing pose, (807, 345), so the ride starts from a known pose"
+      },
+      {
+        "id": "ride_to_top",
+        "time_limit_s": 900,
+        "kind": "walk",
+        "why": "north-east over the snow up the unmarked way north of the lakes, bowing north as the user's line does, then along the top to its east part, as the user's hand drive; its wild battles start on Flamethrower (move slot 1), keeping Torch Song's 10 PP for the bosses",
+        "args": {
+          "map": "medali_montenevera",
+          "by": "ride",
+          "start": [
+            807,
+            345
+          ],
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "snow_north_east",
+              "to": [
+                1000,
+                205
+              ],
+              "radius": 6
+            },
+            {
+              "name": "rock_tip_north",
+              "to": [
+                1150,
+                105
+              ],
+              "radius": 6
+            },
+            {
+              "name": "top_west",
+              "to": [
+                1285,
+                76
+              ],
+              "radius": 6
+            },
+            {
+              "name": "top",
+              "to": [
+                1382,
+                104
+              ],
+              "radius": 6
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own route, from the user's hand drive of 2026-12-10 (padbridge) from Montenevera Pokecenter to the Pokecenter by Glaseado Gym; the heal is ours, as 09.05's",
+    "notes": "DRAFT, not passed: on console A (2026-12-10, four attempts) the ride lost its position after (1500, 676): there the minimap misreads about 80 px east and the map check scores 0.50 to 0.62, which it does not take, so the dogleg's legs end on estimates and the ride ends at the foot of a cliff short of the Pokecenter. It needs reads it can take on that stretch, or timed straight legs. Starts at the valley's bottom, (1325, 848) on medali_montenevera, where 09.08 ends. Rides on as the user's hand drive of 2026-12-10, in straight legs split at its turns: north-east to (1366, 814), north up the slope to (1384, 734), north-east to (1432, 682), east to (1500, 676), south-east to (1540, 720), south to (1536, 742) and east-south-east to (1584, 766), the dogleg the drive took there, then east-north-east onto the Pokecenter's plaza at (1600, 756), the hand drive's own last move, next to the Pokecenter's icon at about (1597, 748) on the colour map (a leg straight at the icon from the south-west, corrected at 347 degrees, rode up the cliff north-west of the plaza, 2026-12-10). The last legs' map reads were weak (0.40 to 0.50) on the drive's frames. Then flies to it, which registers the flypoint, and heals at the counter, as 09.05 does at Glaseado Mountain. Whether that counter is also Glaseado Gym's reception is not known yet; the reception is its own checkpoint. Ends at the Pokecenter's counter, on foot."
+  },
+  "checkpoint": {
+    "id": "09.09-ride-to-glaseado-gym-pokecenter",
+    "title": "Ride up to the Pokecenter by Glaseado Gym and heal",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "ride_to_pokecenter",
+        "time_limit_s": 900,
+        "kind": "walk",
+        "why": "up from the valley's bottom, east along the ridge and round the dogleg and east-north-east onto the plaza of the Pokecenter by Glaseado Gym, as the user's hand drive; its wild battles start on Flamethrower (move slot 1), keeping Torch Song's 10 PP for the bosses",
+        "args": {
+          "map": "medali_montenevera",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "bottom_east",
+              "to": [
+                1366,
+                814
+              ],
+              "radius": 6
+            },
+            {
+              "name": "slope_north",
+              "to": [
+                1384,
+                734
+              ],
+              "radius": 6
+            },
+            {
+              "name": "slope_north_east",
+              "to": [
+                1432,
+                682
+              ],
+              "radius": 6
+            },
+            {
+              "name": "ridge_east",
+              "to": [
+                1500,
+                676
+              ],
+              "radius": 6
+            },
+            {
+              "name": "dogleg_north",
+              "to": [
+                1540,
+                720
+              ],
+              "radius": 5
+            },
+            {
+              "name": "dogleg_south",
+              "to": [
+                1536,
+                742
+              ],
+              "radius": 5
+            },
+            {
+              "name": "pc_south_west",
+              "to": [
+                1584,
+                766
+              ],
+              "radius": 5
+            },
+            {
+              "name": "plaza",
+              "to": [
+                1600,
+                756
+              ],
+              "radius": 6
+            }
+          ]
+        }
+      },
+      {
+        "id": "fly_here",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "register the Pokecenter's flypoint and prove the place, as the fork's fly_to_overlapping_flypoint"
+      },
+      {
+        "id": "walk_to_counter",
+        "kind": "walk",
+        "why": "north into the nurse's counter, A until her first line, as 07.05 at Cascarrafa (West): the fly lands facing the counter",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "yes to resting the party, through the heal",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "close",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
