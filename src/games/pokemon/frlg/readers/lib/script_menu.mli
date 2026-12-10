@@ -38,8 +38,9 @@ val seagallop_islands : t
 
 val seagallop_vermilion : t
 (** The Vermilion Harbor sailor's list with the Tri-Pass: ONE, TWO and THREE
-    ISLAND, then EXIT (MULTICHOICE_SEAGALLOP_123). The Rainbow Pass's list is
-    another menu, not read. *)
+    ISLAND, then EXIT (MULTICHOICE_SEAGALLOP_123). With the Rainbow Pass it
+    shows {!seagallop_destinations} instead, after a ticket's list when one is
+    held. *)
 
 val seagallop_navel_birth : t
 (** The Vermilion sailor's list with the Rainbow Pass and both tickets: SEVII
@@ -59,6 +60,12 @@ val seagallop_return : t
     (MULTICHOICE_SEAGALLOP_VERMILION). *)
 
 val seagallop_destinations : t
-(** A Sevii sailor's list with the Rainbow Pass, page 0 of the destination pages
-    (DrawSeagallopDestinationMenu): VERMILION and ONE to FOUR ISLAND less the
-    harbor sailed from, OTHER, EXIT, 16 pixels apart. *)
+(** A sailor's list with the Rainbow Pass, page 0 of the destination pages
+    (DrawSeagallopDestinationMenu): the first four of VERMILION and ONE to SEVEN
+    ISLAND less the harbor sailed from, OTHER, EXIT, 16 pixels apart. *)
+
+val seagallop_more_destinations : t
+(** Page 1 of the destination pages, after page 0's OTHER: FIVE to SEVEN ISLAND,
+    or FOUR to SEVEN ISLAND less the harbor sailed from (Five Island's and
+    past), then OTHER, EXIT, 16 pixels apart. Page 0 with its arrow below the
+    top reads as this page, so read {!seagallop_destinations} first. *)

@@ -1,10 +1,10 @@
 (** What the battle lets a catch do this turn, from two facts about the foe read
     anew at every action menu: its HP (high or low against the policy's
-    threshold) and its status. Neither implies an order: a plan may status first
-    or chip first, and a foe that heals or loses its status moves back. Balls,
-    heals and switches are always allowed; a status move only on a foe with no
-    status; a chip or setup move only while its HP is high; a move the policy
-    has no role for never (it can knock out a foe at 1 HP). *)
+    threshold) and its status. Balls, heals and switches are always allowed; a
+    status move only on a foe with no status; a chip or setup move only while
+    its HP is high and no status hurts it each turn (poison, burn: no HP floor
+    holds); a move the policy has no role for never (it can knock out a foe at 1
+    HP). GamePilot's own: the fork has no catch policy. *)
 
 (** The foe's HP against the policy's threshold. *)
 type foe_hp =
@@ -15,7 +15,11 @@ type foe_hp =
 (** Whether the foe shows a major status. *)
 type foe_status =
   | No_status  (** The foe reads healthy. *)
-  | Statused  (** Asleep, paralysed or another status, or unread. *)
+  | Statused  (** Asleep or paralysed, or unread. *)
+  | Hurt_each_turn
+      (** Poisoned or burned: {!Pokemon_catch.Catch_state.Other_status}, which
+          FRLG's reader also gives for freeze; a frozen foe is treated the same
+          (balls, no chip), as no catch freezes on purpose. *)
 
 type t = { hp : foe_hp; status : foe_status }
 (** The two facts a turn's choices depend on. *)

@@ -200,6 +200,23 @@ lavender_nurse: slow fade-in after every warp: 1 variants, 0 fail
 lavender_nurse: warp no-op once: 1 variants, 0 fail
 lavender_nurse: warp no-op: 1 variants, 0 fail
 lavender_nurse: dropped turn tap: 1 variants, 0 fail
+== birth_island/plans/00-to-birth-island.plan.json
+to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+to_birth_island_exterior: late warp fade: 1 variants, 0 fail
+to_birth_island_exterior: slow fade-in after every warp: 1 variants, 0 fail
+to_birth_island_exterior: warp no-op once: 1 variants, 0 fail
+to_birth_island_exterior: warp no-op: 1 variants, 0 fail
+to_birth_island_exterior: dropped turn tap: 1 variants, 0 fail
+== birth_island/plans/01-triangle-puzzle.plan.json
+to_triangle_1: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (13, 13) south, reckoned on BirthIsland_Exterior (11, 13) south
+to_triangle_2: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (13, 9) north, reckoned on BirthIsland_Exterior (15, 9) north
+to_triangle_3: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (17, 13) south, reckoned on BirthIsland_Exterior (19, 13) south
+to_triangle_4: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (13, 13) west, reckoned on BirthIsland_Exterior (13, 11) west
+to_triangle_5: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (15, 11) east, reckoned on BirthIsland_Exterior (17, 11) east
+to_triangle_6: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (17, 13) south, reckoned on BirthIsland_Exterior (15, 13) south
+to_triangle_7: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (14, 14) west, reckoned on BirthIsland_Exterior (12, 14) west
+to_triangle_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (16, 14) east, reckoned on BirthIsland_Exterior (18, 14) east
+to_triangle_9: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (17, 14) south, reckoned on BirthIsland_Exterior (15, 14) south
 == catcher_prep/plans/01-catch-paras.plan.json
 to_mt_moon_b1f_paras: wild battle: 13 variants, 1 fail; first: wild step 28 (MtMoon_1F (26, 17)): FAILED: no_warp_fade: no fade after the hold onto the warp
 to_mt_moon_b1f_paras: wild battle, flash missed: 13 variants, 10 fail; first: wild step 1 (MtMoon_1F (18, 36)): FAILED: no_warp_fade: no fade after the hold onto the warp
@@ -1630,10 +1647,10 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 613 variants, 64 fail, on 29 route events
 == wild battle, flash missed: 613 variants, 431 fail, on 68 route events
-== late warp fade: 199 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 199 variants, 0 fail, on 0 route events
-== warp no-op once: 284 variants, 19 fail, on 11 route events
-== warp no-op: 284 variants, 0 fail, on 0 route events
-== dropped turn tap: 944 variants, 400 fail, on 246 route events
+== late warp fade: 200 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 200 variants, 0 fail, on 0 route events
+== warp no-op once: 285 variants, 19 fail, on 11 route events
+== warp no-op: 285 variants, 0 fail, on 0 route events
+== dropped turn tap: 963 variants, 416 fail, on 256 route events
 == wild battle, flash seen late: 380 variants, 67 fail, on 23 route events
 == wild battle seen after a hold to a wall: 126 variants, 24 fail, on 17 route events

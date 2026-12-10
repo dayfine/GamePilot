@@ -108,6 +108,12 @@ let test_weakest_that_reaches _ =
     (decide ~p:(policy [ strong; weak ]) ~active:3 ~segments:12 Paralyzed)
     (is_command ~msg:"the weaker move" (Use_move 1))
 
+(* Poison or burn hurts the foe each turn: no chip holds an HP floor. *)
+let test_no_chip_when_hurt_each_turn _ =
+  assert_that
+    (decide ~active:3 ~segments:12 Other_status)
+    (is_command ~msg:"a ball" (Throw_ball "Luxury Ball"))
+
 let test_blocked_move_skipped _ =
   let state =
     {
@@ -131,5 +137,6 @@ let () =
            "balls from the wall" >:: test_balls_from_the_wall;
            "no safe move throws" >:: test_no_safe_move_throws;
            "weakest that reaches" >:: test_weakest_that_reaches;
+           "no chip when hurt each turn" >:: test_no_chip_when_hurt_each_turn;
            "blocked move skipped" >:: test_blocked_move_skipped;
          ])
