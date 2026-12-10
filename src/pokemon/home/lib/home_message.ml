@@ -3,6 +3,7 @@ module M = Home_menus
 module F = Frame_box
 
 type drop = Landed | Warning | Refused | Not_landed
+type settled = Settled | Refused_held
 
 type game_steps = {
   await_drop : unit -> drop;
@@ -25,12 +26,6 @@ let came_back what =
   Printf.sprintf
     "HOME's message box showed again with no new drop (%s); Pokémon HOME left \
      open, unsaved"
-    what
-
-let refusal_error what =
-  Printf.sprintf
-    "HOME refuses: the group holds Pokémon this game can't take (%s); Pokémon \
-     HOME left open, unsaved"
     what
 
 let accepted ~what =
@@ -59,8 +54,8 @@ let accept steps ~what =
 let settle_drop steps ~what =
   let rec go ~drops ~accepts =
     match steps.await_drop () with
-    | Landed -> Ok ()
-    | Refused -> Error (refusal_error what)
+    | Landed -> Ok Settled
+    | Refused -> Ok Refused_held
     | Warning when accepts < drops ->
         let* () = accept steps ~what in
         go ~drops ~accepts:(accepts + 1)
@@ -69,7 +64,7 @@ let settle_drop steps ~what =
         steps.log (still_held ~what ~drops);
         steps.drop ();
         go ~drops:(drops + 1) ~accepts
-    | Not_landed -> Ok ()
+    | Not_landed -> Ok Settled
   in
   go ~drops:1 ~accepts:0
 

@@ -1,6 +1,4 @@
-module T = Switch.Timed_press
 module B = Box_view
-module M = Home_menus
 
 let ( let* ) = Result.bind
 
@@ -88,17 +86,19 @@ let move_whole_box steps ~home_box ~game_box corner =
   steps.select_full_box corner;
   steps.move_cursor_right_pane ();
   steps.drop_box ();
-  let* () =
-    settle_drop steps ~from:Home_box
-      (Printf.sprintf "the deposit of HOME %d into game box %d" home_box
-         game_box)
+  let what =
+    Printf.sprintf "the deposit of HOME %d into game box %d" home_box game_box
   in
-  let* () =
-    steps.expect_pane_empty Home_box
-      (Printf.sprintf "HOME box %d did not empty after deposit" home_box)
-  in
-  steps.expect_pane_occupied Game_box
-    (Printf.sprintf "game box %d did not receive Pokémon" game_box)
+  let* settled = settle_drop steps ~from:Home_box what in
+  if settled = Refused_held then
+    Partial_box.deposit_refused_box steps.partial ~home_box ~game_box
+  else
+    let* () =
+      steps.expect_pane_empty Home_box
+        (Printf.sprintf "HOME box %d did not empty after deposit" home_box)
+    in
+    steps.expect_pane_occupied Game_box
+      (Printf.sprintf "game box %d did not receive Pokémon" game_box)
 
 let move_into_game steps cfg i corner =
   let home_box = cfg.home_start + i in
@@ -168,7 +168,7 @@ let return_whole_box steps ~home_box ~game_box corner =
   steps.select_full_box corner;
   steps.move_cursor_left_pane ();
   steps.drop_box ();
-  let* () =
+  let* _ =
     settle_drop steps ~from:Game_box
       (Printf.sprintf "the return of game box %d into HOME %d" game_box home_box)
   in
@@ -271,7 +271,7 @@ let live_game_steps ~log ~picture : game_steps =
       (fun () ->
         log "Closing Pokémon HOME.";
         Switch.Game_entry.close_game ~log ~picture Home_tile.tile_color);
-    partial = Partial_box.live_game_steps ~log;
+    partial = Partial_box_steps.make ~log;
     log;
   }
 
@@ -279,7 +279,7 @@ let launch_and_sync ~log ~picture (t : Home_bank.templates) box_templates cfg =
   let game_icon = Effects.upload_template t.game_icon in
   let marks = Home_bank.sync_probes t in
   let run_with_menus () =
-    Effects.with_probes (M.probes ~game_icon) (fun () ->
+    Effects.with_probes (Home_menus.probes ~game_icon) (fun () ->
         run_sync (live_game_steps ~log ~picture) cfg)
   in
   Effects.with_probes

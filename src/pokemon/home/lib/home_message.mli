@@ -4,7 +4,8 @@
     answered. The group is still held after the A that answers it and needs
     another A to land. GamePilot's own: the sync accepts it and drops again. A
     drop of Pokémon the game can't take shows HOME's refusal in the same box
-    instead (無法..., "can't be sent to this software"): the sync stops. *)
+    instead (無法..., "can't be sent to this software"), the group held: the
+    caller answers it ({!Group_move}). *)
 
 (** What a drop's wait saw. *)
 type drop =
@@ -28,9 +29,16 @@ val max_presses : int
 val max_drops : int
 (** 3: the drop and two more for a group still held after a warning. *)
 
-val settle_drop : game_steps -> what:string -> (unit, string) result
-(** After a drop: a refusal is an error at once, with no A; each warning is
-    answered ({!max_presses} As at most, {!accepted}) and a still-held group
+(** How a drop settled. *)
+type settled =
+  | Settled
+      (** landed, or not: a group that never lands is the caller's check *)
+  | Refused_held
+      (** HOME's refusal shows, no A pressed yet, the group still held *)
+
+val settle_drop : game_steps -> what:string -> (settled, string) result
+(** After a drop: a refusal is [Refused_held] at once, with no A; each warning
+    is answered ({!max_presses} As at most, {!accepted}) and a still-held group
     dropped again, {!max_drops} in all. Errors end "; Pokémon HOME left open,
     unsaved"; a group that never lands is the caller's check. *)
 
