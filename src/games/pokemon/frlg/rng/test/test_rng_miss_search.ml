@@ -208,7 +208,7 @@ let test_search_wild () =
        m4_hits)
 
 (* A roaming Raikou (Lv50): only HP and 3 bits of Attack IVs, the rest 0, as
-   the game's roamers keep one byte of IVs. The roaming search finds it;
+   the fork's AdvRngSearcher(..., roaming = true). The roaming search finds it;
    the plain Method 1 search, whose IVs differ, does not at that advance. *)
 let test_search_roaming () =
   let db =

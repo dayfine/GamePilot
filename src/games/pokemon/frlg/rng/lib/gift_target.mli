@@ -38,10 +38,10 @@ val find :
   min_advance:int ->
   max_advance:int ->
   t option
-(** Over one seed column ([seeds.(i)] at [delays.(i)]) and advances
-    [min_advance..max_advance], timed by [timing] (default {!Rng_timings.gift})
-    and [calibrations], minus [exclude_targets]; [roaming] (default [false])
-    gives the Pokémon a roamer's IVs (same PID, so the same targets). *)
+(** Over the rows of one seed column ([seeds.(i)] at [delays.(i)]) and the
+    advances [min_advance] to [max_advance] inclusive, timed with [timing]
+    (default {!Rng_timings.gift}) and [calibrations], skipping the
+    [(seed, advance)] pairs in [exclude_targets]. *)
 
 val describe : t -> string
 (** ["seed BEF4 at 30740 ms, advance 1555: nature 6, PID 26D0850C"]. *)
