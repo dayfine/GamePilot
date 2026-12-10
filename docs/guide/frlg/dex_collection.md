@@ -345,6 +345,11 @@ watch page.
 `GAMEPILOT_FRLG_CONFIG`, defaulting to `~/.local/share/gamepilot/frlg`, in `census/`) is newer
 than the save's last passing checkpoint.
 
+Each census also keeps what the save has, beside it: `dex/console-<id>.have.json` (an mGBA state:
+`dex/mgba-<hash>.have.json`), its shinies by species, when they were read and from which
+`census.json`. It is local, never in the repo; the run prints how many requirement lines are still
+short (`[Census] 87 of 112 lines short of their wanted count`).
+
 
 ## Known limits
 
