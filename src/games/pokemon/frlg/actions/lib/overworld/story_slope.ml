@@ -221,6 +221,7 @@ let heal_to_full t _event _args =
       status_item = "full-heal";
       hp_item = Some "super-potion";
       hp_threshold = full_hp_threshold;
+      revive_item = "revive";
     }
   in
   let cfg_pot = { cfg_super with hp_item = Some "potion" } in

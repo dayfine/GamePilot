@@ -910,6 +910,198 @@ land_beach: wild battle, flash seen late: 2 variants, 2 fail; first: wild step 1
 cinnabar_north_wall: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CinnabarIsland (15, 0) east, reckoned on CinnabarIsland (16, 2) east
 down_column_16: dropped turn tap: 1 variants, 0 fail
 mansion_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on CinnabarIsland (15, 6) north, reckoned on CinnabarIsland (8, 4) north
+== autostory/plans/13.01-mansion-to-3f-holes.plan.json
+mansion_2f_east_wall: wild battle: 13 variants, 0 fail
+mansion_2f_east_wall: wild battle, flash missed: 13 variants, 13 fail; first: wild step 1 (PokemonMansion_1F (8, 32)): FAILED: no_warp_fade: no fade after the hold onto the warp
+mansion_2f_east_wall: late warp fade: 1 variants, 0 fail
+mansion_2f_east_wall: slow fade-in after every warp: 1 variants, 0 fail
+mansion_2f_east_wall: warp no-op once: 2 variants, 0 fail
+mansion_2f_east_wall: warp no-op: 2 variants, 0 fail
+mansion_2f_east_wall: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on PokemonMansion_2F (17, 17) east, not the target
+mansion_2f_east_wall: wild battle, flash seen late: 7 variants, 0 fail
+mansion_2f_east_wall: wild battle seen after a hold to a wall: 2 variants, 2 fail; first: wild step 19 (PokemonMansion_1F (8, 14)): FAILED: no_warp_fade: no fade after the hold onto the warp
+mansion_3f: wild battle: 8 variants, 0 fail
+mansion_3f: wild battle, flash missed: 8 variants, 8 fail; first: wild step 1 (PokemonMansion_2F (17, 16)): FAILED: no_warp_fade: no fade after the hold onto the warp
+mansion_3f: late warp fade: 1 variants, 0 fail
+mansion_3f: slow fade-in after every warp: 1 variants, 0 fail
+mansion_3f: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+mansion_3f: warp no-op: 1 variants, 0 fail
+mansion_3f: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+mansion_3f: wild battle, flash seen late: 5 variants, 0 fail
+mansion_3f: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 20 (PokemonMansion_2F (9, 4)): FAILED: no_warp_fade: no fade after the hold onto the warp
+statue_row: wild battle: 2 variants, 1 fail; first: wild step 1 (PokemonMansion_3F (8, 4)): FAILED: on PokemonMansion_3F (8, 4) south, reckoned on PokemonMansion_3F (8, 5) south
+statue_row: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (PokemonMansion_3F (8, 4)): FAILED: on PokemonMansion_3F (8, 4) south, reckoned on PokemonMansion_3F (8, 5) south
+statue_row: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on PokemonMansion_3F (8, 3) south, reckoned on PokemonMansion_3F (8, 5) south
+statue_row: wild battle, flash seen late: 2 variants, 0 fail
+statue_wall: wild battle: 2 variants, 0 fail
+statue_wall: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (PokemonMansion_3F (9, 5)): FAILED: on PokemonMansion_3F (9, 5) east, reckoned on PokemonMansion_3F (11, 5) east
+statue_wall: dropped turn tap: 1 variants, 0 fail
+statue_wall: wild battle, flash seen late: 2 variants, 0 fail
+statue_wall: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 2 (PokemonMansion_3F (10, 5)): FAILED: on PokemonMansion_3F (10, 5) east, reckoned on PokemonMansion_3F (11, 5) east
+statue_tile: wild battle: 2 variants, 1 fail; first: wild step 1 (PokemonMansion_3F (11, 6)): FAILED: on PokemonMansion_3F (11, 6) east, reckoned on PokemonMansion_3F (12, 6) east
+statue_tile: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (PokemonMansion_3F (11, 6)): FAILED: on PokemonMansion_3F (11, 6) south, reckoned on PokemonMansion_3F (12, 6) east
+statue_tile: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on PokemonMansion_3F (11, 5) east, reckoned on PokemonMansion_3F (12, 6) east
+statue_tile: wild battle, flash seen late: 2 variants, 0 fail
+face_3f_statue: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on PokemonMansion_3F (12, 6) east, not the target
+== autostory/plans/13.02-mansion-3f-to-b1f.plan.json
+to_ted_room: wild battle: 4 variants, 0 fail
+to_ted_room: wild battle, flash missed: 4 variants, 3 fail; first: wild step 1 (PokemonMansion_3F (19, 14)): FAILED: a violation on the way: the D-pad held south into a battle.
+to_ted_room: late warp fade: 1 variants, 0 fail
+to_ted_room: slow fade-in after every warp: 1 variants, 0 fail
+to_ted_room: warp no-op once: 1 variants, 0 fail
+to_ted_room: warp no-op: 1 variants, 0 fail
+to_ted_room: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on PokemonMansion_1F (17, 22) south, reckoned on PokemonMansion_1F (17, 23) south
+to_ted_room: wild battle, flash seen late: 3 variants, 0 fail
+to_ted_room: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 6 (PokemonMansion_1F (18, 22)): FAILED: on PokemonMansion_1F (18, 23) south, reckoned on PokemonMansion_1F (17, 23) south
+past_ted: wild battle: 2 variants, 1 fail; first: wild step 1 (PokemonMansion_1F (17, 24)): FAILED: on PokemonMansion_1F (17, 24) south, reckoned on PokemonMansion_1F (17, 25) south
+past_ted: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (PokemonMansion_1F (17, 24)): FAILED: on PokemonMansion_1F (17, 24) south, reckoned on PokemonMansion_1F (17, 25) south
+past_ted: wild battle, flash seen late: 2 variants, 0 fail
+down_to_b1f: wild battle: 5 variants, 1 fail; first: wild step 4 (PokemonMansion_1F (17, 29)): FAILED: no_warp_fade: no fade after the hold onto the warp
+down_to_b1f: wild battle, flash missed: 5 variants, 5 fail; first: wild step 1 (PokemonMansion_1F (17, 26)): FAILED: no_warp_fade: no fade after the hold onto the warp
+down_to_b1f: late warp fade: 1 variants, 0 fail
+down_to_b1f: slow fade-in after every warp: 1 variants, 0 fail
+down_to_b1f: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+down_to_b1f: warp no-op: 1 variants, 0 fail
+down_to_b1f: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+down_to_b1f: wild battle, flash seen late: 3 variants, 0 fail
+down_to_b1f: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 13 (PokemonMansion_1F (25, 28)): FAILED: no_warp_fade: no fade after the hold onto the warp
+== autostory/plans/13.03-mansion-b1f-tm14-blizzard.plan.json
+above_b1f_barrier3: wild battle: 8 variants, 2 fail; first: wild step 16 (PokemonMansion_B1F (27, 20)): FAILED: on PokemonMansion_B1F (23, 20) south, reckoned on PokemonMansion_B1F (21, 20) south
+above_b1f_barrier3: wild battle, flash missed: 8 variants, 8 fail; first: wild step 1 (PokemonMansion_B1F (33, 29)): FAILED: on PokemonMansion_B1F (27, 29) south, reckoned on PokemonMansion_B1F (21, 20) south
+above_b1f_barrier3: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on PokemonMansion_B1F (27, 22) south, reckoned on PokemonMansion_B1F (21, 20) south
+above_b1f_barrier3: wild battle, flash seen late: 5 variants, 2 fail; first: wild step 13 (PokemonMansion_B1F (27, 23)): FAILED: walk_blocked: 0 of 6 tiles walked west after 3 holds again: something stands in the way.
+above_b1f_barrier3: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 6 (PokemonMansion_B1F (28, 29)): FAILED: walk_blocked: 0 of 5 tiles walked west after 3 holds again: something stands in the way.
+to_elixir: wild battle: 19 variants, 3 fail; first: wild step 34 (PokemonMansion_B1F (29, 22)): FAILED: on PokemonMansion_B1F (32, 22) east, reckoned on PokemonMansion_B1F (34, 5) east
+to_elixir: wild battle, flash missed: 19 variants, 18 fail; first: wild step 1 (PokemonMansion_B1F (23, 30)): FAILED: on PokemonMansion_B1F (25, 24) east, reckoned on PokemonMansion_B1F (34, 5) east
+to_elixir: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on PokemonMansion_B1F (25, 24) east, reckoned on PokemonMansion_B1F (34, 5) east
+to_elixir: wild battle, flash seen late: 10 variants, 3 fail; first: wild step 13 (PokemonMansion_B1F (15, 25)): FAILED: walk_blocked: 0 of 4 tiles walked east after 3 holds again: something stands in the way.
+to_elixir: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 31 (PokemonMansion_B1F (28, 20)): FAILED: walk_blocked: 0 of 17 tiles walked north after 3 holds again: something stands in the way.
+to_tm14: wild battle: 11 variants, 5 fail; first: wild step 4 (PokemonMansion_B1F (30, 5)): FAILED: on PokemonMansion_B1F (34, 3) north, reckoned on PokemonMansion_B1F (23, 5) north
+to_tm14: wild battle, flash missed: 11 variants, 11 fail; first: wild step 1 (PokemonMansion_B1F (33, 5)): FAILED: on PokemonMansion_B1F (32, 3) north, reckoned on PokemonMansion_B1F (23, 5) north
+to_tm14: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on PokemonMansion_B1F (24, 9) north, reckoned on PokemonMansion_B1F (23, 5) north
+to_tm14: wild battle, flash seen late: 6 variants, 3 fail; first: wild step 13 (PokemonMansion_B1F (26, 10)): FAILED: walk_blocked: 0 of 4 tiles walked north after 3 holds again: something stands in the way.
+== autostory/plans/13.04-mansion-secret-key.plan.json
+b1f_east_wall: wild battle: 10 variants, 1 fail; first: wild step 4 (PokemonMansion_B1F (19, 5)): FAILED: on PokemonMansion_B1F (19, 8) north, reckoned on PokemonMansion_B1F (36, 10) north
+b1f_east_wall: wild battle, flash missed: 10 variants, 10 fail; first: wild step 1 (PokemonMansion_B1F (22, 5)): FAILED: on PokemonMansion_B1F (24, 5) north, reckoned on PokemonMansion_B1F (36, 10) north
+b1f_east_wall: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on PokemonMansion_B1F (24, 5) north, reckoned on PokemonMansion_B1F (36, 10) north
+b1f_east_wall: wild battle, flash seen late: 6 variants, 0 fail
+b1f_east_wall: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 25 (PokemonMansion_B1F (35, 10)): FAILED: on PokemonMansion_B1F (35, 10) east, reckoned on PokemonMansion_B1F (36, 10) north
+face_b1f_north_statue: wild battle: 5 variants, 2 fail; first: wild step 10 (PokemonMansion_B1F (30, 6)): FAILED: on PokemonMansion_B1F (29, 6) north, reckoned on PokemonMansion_B1F (27, 6) north
+face_b1f_north_statue: wild battle, flash missed: 5 variants, 5 fail; first: wild step 1 (PokemonMansion_B1F (35, 10)): FAILED: on PokemonMansion_B1F (32, 10) north, reckoned on PokemonMansion_B1F (27, 6) north
+face_b1f_north_statue: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on PokemonMansion_B1F (29, 6) north, reckoned on PokemonMansion_B1F (27, 6) north
+face_b1f_north_statue: wild battle, flash seen late: 3 variants, 1 fail; first: wild step 13 (PokemonMansion_B1F (27, 6)): FAILED: on PokemonMansion_B1F (27, 6) west, not the target
+east_of_b1f_barrier: wild battle: 9 variants, 1 fail; first: wild step 7 (PokemonMansion_B1F (30, 10)): FAILED: on PokemonMansion_B1F (14, 10) west, reckoned on PokemonMansion_B1F (14, 11) west
+east_of_b1f_barrier: wild battle, flash missed: 9 variants, 8 fail; first: wild step 1 (PokemonMansion_B1F (28, 6)): FAILED: on PokemonMansion_B1F (26, 6) west, reckoned on PokemonMansion_B1F (14, 11) west
+east_of_b1f_barrier: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on PokemonMansion_B1F (26, 6) west, reckoned on PokemonMansion_B1F (14, 11) west
+east_of_b1f_barrier: wild battle, flash seen late: 5 variants, 2 fail; first: wild step 13 (PokemonMansion_B1F (25, 11)): FAILED: on PokemonMansion_B1F (15, 11) west, reckoned on PokemonMansion_B1F (14, 11) west
+== autostory/plans/14.01-cinnabar-gym-quiz.plan.json
+below_center_door: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on CinnabarIsland (21, 10) north, reckoned on CinnabarIsland (14, 12) north
+to_gym_east_room: late warp fade: 1 variants, 0 fail
+to_gym_east_room: slow fade-in after every warp: 1 variants, 0 fail
+to_gym_east_room: warp no-op once: 2 variants, 1 fail; first: warp step 2: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_gym_east_room: warp no-op: 2 variants, 0 fail
+to_gym_east_room: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+below_quiz_1: dropped turn tap: 2 variants, 0 fail
+below_door_1: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on CinnabarIsland_Gym (24, 10) north, reckoned on CinnabarIsland_Gym (26, 11) north
+to_quiz_2_machine: dropped turn tap: 1 variants, 0 fail
+below_quiz_2: dropped turn tap: 2 variants, 0 fail
+above_door_2: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on CinnabarIsland_Gym (16, 7) east, reckoned on CinnabarIsland_Gym (17, 7) east
+below_quiz_3: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CinnabarIsland_Gym (15, 10) north, reckoned on CinnabarIsland_Gym (14, 11) north
+above_door_3: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on CinnabarIsland_Gym (16, 14) east, reckoned on CinnabarIsland_Gym (17, 14) east
+below_quiz_4: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CinnabarIsland_Gym (15, 17) north, reckoned on CinnabarIsland_Gym (14, 18) north
+east_of_door_4: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on CinnabarIsland_Gym (13, 21) west, reckoned on CinnabarIsland_Gym (13, 22) west
+below_quiz_5: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CinnabarIsland_Gym (1, 19) north, reckoned on CinnabarIsland_Gym (2, 19) north
+below_door_5: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on CinnabarIsland_Gym (3, 18) north, reckoned on CinnabarIsland_Gym (5, 19) north
+below_quiz_6: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CinnabarIsland_Gym (3, 10) north, reckoned on CinnabarIsland_Gym (2, 11) north
+below_door_6: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on CinnabarIsland_Gym (3, 10) north, reckoned on CinnabarIsland_Gym (5, 11) north
+== autostory/plans/14.02b-decline-bill-heal.plan.json
+above_door_6: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on CinnabarIsland_Gym (5, 6) south, reckoned on CinnabarIsland_Gym (5, 7) south
+west_of_door_4: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on CinnabarIsland_Gym (8, 22) east, reckoned on CinnabarIsland_Gym (9, 22) east
+below_door_3: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on CinnabarIsland_Gym (17, 19) north, reckoned on CinnabarIsland_Gym (17, 18) north
+above_door_1: dropped turn tap: 3 variants, 1 fail; first: turn tap 5: FAILED: on CinnabarIsland_Gym (27, 7) west, reckoned on CinnabarIsland_Gym (26, 7) west
+onto_gym_mat: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on CinnabarIsland_Gym (26, 23) west, reckoned on CinnabarIsland_Gym (25, 23) west
+below_center_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on CinnabarIsland (14, 12) west, not the target
+== autostory/plans/14.03-celadon-gym-to-erika.plan.json
+cinnabar_outside: late warp fade: 1 variants, 0 fail
+cinnabar_outside: slow fade-in after every warp: 1 variants, 0 fail
+cinnabar_outside: warp no-op once: 1 variants, 0 fail
+cinnabar_outside: warp no-op: 1 variants, 0 fail
+cinnabar_outside: dropped turn tap: 1 variants, 0 fail
+above_gym_tree: dropped turn tap: 3 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity (42, 25) south, reckoned on CeladonCity (40, 34) south
+yard_west_wall: dropped turn tap: 1 variants, 0 fail
+below_gym_gap: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity (9, 37) east, reckoned on CeladonCity (11, 37) east
+below_tamia_line: late warp fade: 1 variants, 0 fail
+below_tamia_line: slow fade-in after every warp: 1 variants, 0 fail
+below_tamia_line: warp no-op once: 1 variants, 0 fail
+below_tamia_line: warp no-op: 1 variants, 0 fail
+below_tamia_line: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_Gym (2, 12) north, reckoned on CeladonCity_Gym (2, 11) north
+column_1_west: dropped turn tap: 1 variants, 0 fail
+column_1_to_wall: dropped turn tap: 1 variants, 0 fail
+beside_inner_tree: dropped turn tap: 1 variants, 0 fail
+below_erika: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity_Gym (6, 5) east, not the target
+== autostory/plans/14.04b-celadon-gym-out-heal.plan.json
+below_lori: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity_Gym (6, 5) west, reckoned on CeladonCity_Gym (5, 5) west
+celadon_below_center: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity (48, 12) south, not the target
+== autostory/plans/15.01-celadon-to-saffron.plan.json
+to_gate_wall: late warp fade: 1 variants, 0 fail
+to_gate_wall: slow fade-in after every warp: 1 variants, 0 fail
+to_gate_wall: warp no-op once: 1 variants, 0 fail
+to_gate_wall: warp no-op: 1 variants, 0 fail
+to_gate_wall: dropped turn tap: 3 variants, 1 fail; first: turn tap 5: FAILED: on Route7 (15, 11) east, not the target
+west_of_tea_guard: late warp fade: 1 variants, 0 fail
+west_of_tea_guard: slow fade-in after every warp: 1 variants, 0 fail
+west_of_tea_guard: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+west_of_tea_guard: warp no-op: 1 variants, 0 fail
+west_of_tea_guard: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+below_center_door: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SaffronCity (24, 39) south, not the target
+== autostory/plans/16.01-silph-co-to-5f.plan.json
+silph_3f_by_pad: late warp fade: 1 variants, 0 fail
+silph_3f_by_pad: slow fade-in after every warp: 1 variants, 0 fail
+silph_3f_by_pad: warp no-op once: 4 variants, 1 fail; first: warp step 3: FAILED: no_warp_fade: no fade after the hold onto the warp
+silph_3f_by_pad: warp no-op: 4 variants, 0 fail
+silph_3f_by_pad: dropped turn tap: 4 variants, 2 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+== autostory/plans/16.02-silph-co-card-key.plan.json
+to_corridor: late warp fade: 1 variants, 0 fail
+to_corridor: slow fade-in after every warp: 1 variants, 0 fail
+to_corridor: warp no-op once: 2 variants, 0 fail
+to_corridor: warp no-op: 2 variants, 0 fail
+to_corridor: dropped turn tap: 3 variants, 0 fail
+to_card_key_ball: dropped turn tap: 1 variants, 0 fail
+== autostory/plans/16.03-silph-co-rival.plan.json
+to_3f_trainer: late warp fade: 1 variants, 0 fail
+to_3f_trainer: slow fade-in after every warp: 1 variants, 0 fail
+to_3f_trainer: warp no-op once: 3 variants, 0 fail
+to_3f_trainer: warp no-op: 3 variants, 0 fail
+to_3f_trainer: dropped turn tap: 3 variants, 1 fail; first: turn tap 6: FAILED: on SilphCo_3F (22, 7) south, reckoned on SilphCo_3F (22, 9) south
+east_of_3f_door: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SilphCo_3F (22, 13) south, not the target
+to_rival_trigger: late warp fade: 1 variants, 0 fail
+to_rival_trigger: slow fade-in after every warp: 1 variants, 0 fail
+to_rival_trigger: warp no-op once: 1 variants, 0 fail
+to_rival_trigger: warp no-op: 1 variants, 0 fail
+to_rival_trigger: dropped turn tap: 1 variants, 0 fail
+== autostory/plans/16.05-silph-co-giovanni.plan.json
+below_center_door: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SaffronCity (24, 39) south, not the target
+to_3f_door: late warp fade: 1 variants, 0 fail
+to_3f_door: slow fade-in after every warp: 1 variants, 0 fail
+to_3f_door: warp no-op once: 4 variants, 1 fail; first: warp step 3: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_3f_door: warp no-op: 4 variants, 0 fail
+to_3f_door: dropped turn tap: 5 variants, 3 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_rocket_column: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SilphCo_11F (0, 18) east, reckoned on SilphCo_11F (2, 18) east
+before_giovanni_door: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SilphCo_11F (5, 18) east, not the target
+== autostory/plans/16.05b-silph-co-master-ball.plan.json
+below_president_walk: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SilphCo_11F (6, 12) east, reckoned on SilphCo_11F (9, 10) east
+below_president: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SilphCo_11F (9, 10) east, not the target
+== autostory/plans/16.06-silph-co-escape-heal.plan.json
+below_center_door: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SaffronCity (24, 39) south, not the target
+== autostory/plans/16.06b-saffron-to-gym.plan.json
+below_center_row_40: late warp fade: 1 variants, 0 fail
+below_center_row_40: slow fade-in after every warp: 1 variants, 0 fail
+below_center_row_40: warp no-op once: 1 variants, 0 fail
+below_center_row_40: warp no-op: 1 variants, 0 fail
+below_center_row_40: dropped turn tap: 1 variants, 0 fail
+east_wall_row_40: dropped turn tap: 1 variants, 0 fail
+below_row_14_wall: dropped turn tap: 1 variants, 0 fail
+below_gym_door: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SaffronCity (48, 15) west, reckoned on SaffronCity (46, 15) west
 == birth_island/plans/00-to-birth-island.plan.json
 to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
 to_birth_island_exterior: late warp fade: 1 variants, 0 fail
@@ -2439,12 +2631,12 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 1 fail; first: wild step 3 (Route10 (12, 8)): FAILED: on Route10 (12, 8) north, not the target
-== wild battle: 1093 variants, 160 fail, on 83 route events
-== wild battle, flash missed: 1093 variants, 993 fail, on 137 route events
-== late warp fade: 287 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 287 variants, 0 fail, on 0 route events
-== warp no-op once: 422 variants, 36 fail, on 27 route events
-== warp no-op: 422 variants, 0 fail, on 0 route events
-== dropped turn tap: 1434 variants, 658 fail, on 413 route events
-== wild battle, flash seen late: 660 variants, 130 fail, on 62 route events
-== wild battle seen after a hold to a wall: 219 variants, 219 fail, on 74 route events
+== wild battle: 1193 variants, 178 fail, on 93 route events
+== wild battle, flash missed: 1193 variants, 1086 fail, on 151 route events
+== late warp fade: 302 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 302 variants, 0 fail, on 0 route events
+== warp no-op once: 448 variants, 42 fail, on 33 route events
+== warp no-op: 448 variants, 0 fail, on 0 route events
+== dropped turn tap: 1550 variants, 730 fail, on 464 route events
+== wild battle, flash seen late: 721 variants, 141 fail, on 67 route events
+== wild battle seen after a hold to a wall: 228 variants, 228 fail, on 82 route events

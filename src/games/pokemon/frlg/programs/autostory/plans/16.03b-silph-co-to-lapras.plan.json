@@ -1,0 +1,53 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "handoff": "gift_rng",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: Starts where 16.03 ends after the rival's battle and saves. Gift RNG starts from a save facing the employee, who gives a LAPRAS Lv25 for a free party slot (pokeguy skips it, 1:32:51; a user-approved RNG gift). Ported from the fork's AutoStory plan (StoryData/frlg-16.03b.plan.json)."
+  },
+  "checkpoint": {
+    "id": "16.03b-silph-co-to-lapras",
+    "title": "To the employee with the Lapras",
+    "start": {
+      "map": "SilphCo_7F",
+      "tiles": [
+        [2, 4]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "to_lapras_guy",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 3
+            },
+            {
+              "direction": "west",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "SilphCo_7F",
+          "tiles": [
+            [1, 7]
+          ],
+          "facing": "west"
+        },
+        "why": "from (2, 4) south 3 over the rival's vacated tile (2, 6) to (2, 7) and west 1 to (1, 7) facing the Lapras employee (0, 7)"
+      }
+    ]
+  }
+}
