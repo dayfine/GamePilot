@@ -55,10 +55,14 @@ let marks w place d (step : _ Grid_planning.Leg.step) tiles (stalled, slow) =
    JUMP_DISTANCE_FAR), 32 frames at any gait (distanceToTime in
    DoJumpSpriteMovement, src/event_object_movement.c): two tiles' time at a
    walk, four at a run. The fork's tile_time() times it as two at any gait,
-   which at a run releases a leg over several hops tiles short. *)
+   which at a run releases a leg over several hops tiles short. A slide over
+   ice is {!Ice_floor.press_time}. *)
 let hop_time ~running w place d =
-  let tiles = Frlg_steps.hop_tiles w place d in
-  if running && tiles > 1 then 2 * tiles else tiles
+  match Frlg_steps.slide_tiles w place d with
+  | Some tiles -> Ice_floor.press_time ~running tiles
+  | None ->
+      let tiles = Frlg_steps.hop_tiles w place d in
+      if running && tiles > 1 then 2 * tiles else tiles
 
 (* The tiles' time and the stalled and slow steps of [presses] presses from
    the leg's start: a hop is {!hop_time}. *)

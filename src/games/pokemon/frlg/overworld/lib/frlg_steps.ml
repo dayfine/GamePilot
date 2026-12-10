@@ -3,9 +3,16 @@ open Grid_geometry
 open Grid_planning
 module W = Warp_steps
 
-type costs = { grass : int; warp : int; wander : int; trainer_line : int }
+type costs = {
+  grass : int;
+  warp : int;
+  wander : int;
+  trainer_line : int;
+  thin_ice : int;
+}
 
-let default_costs = { grass = 3; warp = 10; wander = 8; trainer_line = 100 }
+let default_costs =
+  { grass = 3; warp = 10; wander = 8; trainer_line = 100; thin_ice = 50 }
 
 type world = {
   maps : Connected_maps.t;
@@ -94,49 +101,21 @@ let with_boulder_pushed w (place : Connected_maps.place) d tiles =
 let boulders_back w =
   { w with boulders = Moved_boulders.back w.boulders w.maps }
 
-let in_box (box : Map_features.tile_box) (pos : Tile_pos.t) =
-  pos.x >= box.top_left.x
-  && pos.x <= box.bottom_right.x
-  && pos.y >= box.top_left.y
-  && pos.y <= box.bottom_right.y
-
-let wander_at w (map : Map_data.t) pos =
-  List.exists
-    (fun (o : Map_features.map_object) ->
-      (not (w.hidden o))
-      && match o.wander with Some box -> in_box box pos | None -> false)
-    map.objects
+let wander_at w = People_reach.wander_at ~hidden:w.hidden
 
 let may_wander_onto w (place : Connected_maps.place) =
   wander_at w (map_of w place) place.tile
 
-(* Whether a trainer standing still and looking one way sees [pos]: one of the
-   [sight] tiles ahead of them, up to a wall. *)
-let in_line_of (map : Map_data.t) pos (o : Map_features.map_object) =
-  match (o.trainer, o.wander) with
-  | Some { sight; looks = [ look ] }, None ->
-      let rec sees tile n =
-        n > 0
-        &&
-        let seen = Tile_pos.next tile look in
-        match tile_at map seen with
-        | Some (Wall | Outside) | None -> false
-        | Some _ -> Tile_pos.equal seen pos || sees seen (n - 1)
-      in
-      sees o.object_pos sight
-  | _ -> false
-
-let in_trainer_line w (map : Map_data.t) pos =
-  List.exists (fun o -> (not (w.hidden o)) && in_line_of map pos o) map.objects
+let in_trainer_line w = People_reach.in_trainer_line ~hidden:w.hidden
 
 (* Whether a tile can be stepped onto moving [d], on foot. *)
 let enterable kind d =
   match (kind : Tile_kind.t) with
-  | Open | Tall_grass | Stop_spin | Strength_button | Fall_hole -> true
+  | Open | Tall_grass | Stop_spin | Strength_button | Fall_hole | Ice | Thin_ice
+    ->
+      true
   | Closed_side side -> side <> Direction.opposite d
-  | Wall | Water | Ledge _ | Door | Sign | Outside | Spin _ | Ice | Thin_ice
-  | Gate ->
-      false
+  | Wall | Water | Ledge _ | Door | Sign | Outside | Spin _ | Gate -> false
 
 let leaves kind d =
   match (kind : Tile_kind.t) with Closed_side side -> side <> d | _ -> true
@@ -174,7 +153,8 @@ let on_water w (place : Connected_maps.place) =
 let costed w (place : Connected_maps.place) (next : Connected_maps.place) d =
   let map = map_of w next in
   let water = on_water w next in
-  let grass = tile_at map next.tile = Some Tall_grass in
+  let kind = tile_at map next.tile in
+  let grass = kind = Some Tall_grass in
   let step = Leg.plain_step next d in
   {
     step with
@@ -185,6 +165,7 @@ let costed w (place : Connected_maps.place) (next : Connected_maps.place) d =
     extra_cost =
       ((if grass then w.costs.grass else 0)
       + (if wander_at w map next.tile then w.costs.wander else 0)
+      + (if kind = Some Thin_ice then w.costs.thin_ice else 0)
       + if in_trainer_line w map next.tile then w.costs.trainer_line else 0);
   }
 
@@ -207,15 +188,26 @@ let landing w ~surfing d (target : Connected_maps.place) =
       if free beyond then Some beyond else None
   | _ -> if free target then Some target else None
 
+let on_ice w (p : Connected_maps.place) = tile_at (map_of w p) p.tile = Some Ice
+
+(* Where a step onto [p] stops: on over ice (Ice_floor). *)
+let slid w d p =
+  Ice_floor.slide_end ~on_ice:(on_ice w) p ~ahead:(fun p ->
+      landing w ~surfing:false d { p with tile = Tile_pos.next p.tile d })
+
 (* The step onto [target], taking a warp the player lands on (a ladder or cave
-   mouth warps after the step); none onto a hole while the world avoids them. *)
+   mouth warps after the step); none onto a hole while the world avoids them.
+   A step onto ice slides on, a leg of its own. *)
 let step_onto w place d target =
   Option.bind
     (landing w ~surfing:(on_water w place) d target)
-    (fun (p : Connected_maps.place) ->
+    (fun (onto : Connected_maps.place) ->
+      let p = slid w d onto in
       match W.warp_at w.landings (map_of w p) p.tile with
       | _ when w.avoid_holes && W.hole_at w.landings (map_of w p) p.tile -> None
       | Some warp when W.warps_on_step warp -> take_warp w warp d
+      | _ when on_ice w onto ->
+          Some { (costed w place p d) with starts_leg = true; ends_leg = true }
       | _ -> Some (costed w place p d))
 
 let press w (place : Connected_maps.place) d =
@@ -291,6 +283,14 @@ let hop_tiles w (place : Connected_maps.place) d =
   match tile_at map (Tile_pos.next place.tile d) with
   | Some (Ledge way) when way = d -> 2
   | _ -> 1
+
+let slide_tiles w (place : Connected_maps.place) d =
+  match press w place d with
+  | Some { next; warped = false; _ }
+    when next.map = place.map
+         && on_ice w { place with tile = Tile_pos.next place.tile d } ->
+      Some (abs (next.tile.x - place.tile.x) + abs (next.tile.y - place.tile.y))
+  | _ -> None
 
 let model w =
   Step_model.simple ~compare_state:Connected_maps.compare_place ~press:(press w)
