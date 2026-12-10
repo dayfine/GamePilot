@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 070, PokemonSV_AutoStory_Segment_28.cpp (checkpoint_70), move_from_glaseado_mountain_to_montenevera's end and fly_to_overlapping_flypoint; the heal is GamePilot's own",
-    "notes": "Starts at the top of the climb, (1382, 104) on medali_montenevera, where 09.06 ends. Rides on as the user's hand drive of 2026-12-10: east-south-east along the top to (1525, 163), where the way turns, south round its east end to (1518, 192), west below the rocks to (1440, 208) and west-south-west to (1382, 242), south down Montenevera's north arm to (1378, 330), and to the fork's last marker west of the Pokecenter, (1370, 372), then to the Pokecenter's icon at (1393, 367), ending within 3 px of it, as the flypoint registers only next to the building. Then flies to it, as the fork's fly_to_overlapping_flypoint, which registers the flypoint, and heals at the counter, as 09.05 does at Glaseado Mountain. Where it differs: the fork comes into Montenevera from the north on foot; the heal is ours. Ends at Montenevera Pokecenter's counter, on foot."
+    "notes": "From the top of the climb (09.06's end), rides the user's hand drive of 2026-12-10 east along the top, south down Montenevera's north arm to the Pokecenter's icon at (1393, 367), within 3 px, as the flypoint registers only next to the building. Flies to it to register it and heals at the counter. Ends at the counter, on foot."
   },
   "checkpoint": {
     "id": "09.07-ride-into-montenevera",

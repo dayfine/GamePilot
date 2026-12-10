@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "PA 063, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_63), up to its flies; the heal and the Mart are GamePilot's own, as 08.06 (the buying is the fork's Mass Purchase, Programs/General/PokemonSV_MassPurchase.cpp)",
-    "notes": "Starts in Medali Gym's lobby after Larry and Nemona, where 08.08 ends. The same steps as 08.06: walks backward out of the building (5.2 s, then 3 s), flies to Cascarrafa (North) and back to Medali (West), as the fork does after Larry to clear Pokemon off the minimap, then to the flypoint it stands at. Heals at the nurse's counter, as Larry's battle leaves the party hurt, and buys 5 Hyper Potions from the clerk, so the ride north and Ryme's Gym have the stronger potion. Where it differs: the fork never heals or shops. Ends at Medali (West) Pokecenter's Mart counter, on foot."
+    "notes": "From Medali Gym's lobby after Larry (08.08's end), walks out, flies to Cascarrafa (North) and back to clear the minimap as the fork does, heals, and buys 5 Hyper Potions for the ride north and Ryme. The heal and shop are ours. Ends at Medali (West) Pokecenter's Mart counter, on foot."
   },
   "checkpoint": {
     "id": "09.01-medali-heal-and-mart",

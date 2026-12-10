@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 070, PokemonSV_AutoStory_Segment_28.cpp (checkpoint_70), move_from_glaseado_mountain_to_montenevera and fly_to_overlapping_flypoint",
-    "notes": "Starts at Glaseado Mountain Pokecenter's counter, where 09.05 ends, and flies to the flypoint it stands at, so the ride starts from the landing, (807, 345) on medali_montenevera (the fork flies back to Glaseado Mountain before its walk; flies there from Medali (West) and back passed on console A, Scarlet, 2026-12-10). The lakes east of the Pokecenter are open water and a waterfall at x about 997 blocks the way along them, and heading east-south-east from (990, 245) runs into the upper tier's edge at (1038, 246). So the ride follows the user's hand drive of 2026-12-10 (padbridge, its frames read on the map): north-east over the snow up the unmarked way to (1000, 205), then a little more north of east, bowing north as the user's line does past a rock's tip, to (1150, 105), east-north-east onto the top at (1285, 76) and east-south-east along it to (1382, 104), the top of the climb, where the minimap reads well. Where it differs: the fork walks to seven markers south of this, riding only the last; ours ride the way the hand drive found. Ends at (1382, 104), on the ride; 09.07 goes on down into Montenevera."
+    "notes": "From Glaseado Mountain Pokecenter's counter (09.05's end), flies to its flypoint and rides the user's hand drive of 2026-12-10 north-east up the unmarked way to the top of the climb, (1382, 104) on medali_montenevera. The lakes and a waterfall block the fork's way east. Ends on the ride."
   },
   "checkpoint": {
     "id": "09.06-ride-to-top-above-montenevera",

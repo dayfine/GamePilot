@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 063, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_63), move_from_medali_to_glaseado_mountain markers 1 to 3",
-    "notes": "Starts at Medali (West) Pokecenter's Mart counter, where 09.01 ends. Flies to the flypoint the player stands at, so the ride starts from the fly's landing pose, about (411, 1481) on medali_montenevera, whether the save was reloaded or 09.01 just passed. Then rides the road north-east out of Medali on the stitched map medali_montenevera, waypoints on the road's centreline at most 25 px apart (the thin tan line; the wide brown bands are cliffs), read from the colour mosaic with dev/maps/sv_route_plan.py, to the road's bend at (741, 1118): about 513 px, 39 s. Its first point is 08.05's street_a, the street north of the Pokecenter. Where it differs: the fork walks to three map markers on foot from Medali (East); this rides the road from Medali (West), where 09.01 heals. Ends on the road at the bend, on foot."
+    "notes": "From Medali (West) Pokecenter's Mart counter (09.01's end), flies to its flypoint and rides the road north-east out of Medali to its bend at (741, 1118) on medali_montenevera, waypoints on the road's centreline from sv_route_plan.py. The fork walks from Medali (East). Ends on the road at the bend."
   },
   "checkpoint": {
     "id": "09.02-ride-medali-north",
