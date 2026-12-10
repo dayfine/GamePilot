@@ -37,19 +37,19 @@ let plan party =
   Result.bind (Lazy.force move_powers) (fun table ->
       choose table (members party))
 
-let rerank_lead table ~foes (lead : Room_policy.member)
+let rerank_lead ~spa_stage ~acc_stage table ~foes (lead : Room_policy.member)
     (base : Frlg_battle.Attack_choice.plan) =
   let moves = Option.value lead.moves ~default:[] in
   match
-    Frlg_battle.Move_matchup.rank_moves table ~lead_species:(Some lead.species)
-      ~foes moves
+    Frlg_battle.Move_matchup.rank_moves ~spa_stage ~acc_stage table
+      ~lead_species:(Some lead.species) ~foes moves
   with
   | [] -> base
   | lead -> { base with lead }
 
-let plan_for_foes ~foes party =
+let plan_for_foes ?(spa_stage = 0) ?(acc_stage = 0) ~foes party =
   Result.bind (plan party) (fun base ->
       match (Lazy.force move_powers, party) with
       | Ok table, (lead : Room_policy.member) :: _ when lead.slot = 1 ->
-          Ok (rerank_lead table ~foes lead base)
+          Ok (rerank_lead ~spa_stage ~acc_stage table ~foes lead base)
       | _ -> Ok base)
