@@ -37,9 +37,10 @@ type game_steps = {
       (** Carry the held area from the pane to the other: Right 6 times from
           HOME's box, Left 6 times from the game's. *)
   drop : unit -> unit;  (** A: drop the held area. *)
-  await_drop : from:Box_view.slot list -> into:Box_view.slot list -> bool;
+  await_drop :
+    from:Box_view.slot list -> into:Box_view.slot list -> Home_message.drop;
       (** After a drop, wait for [from] empty and [into] holding Pokémon, or
-          HOME's message box; whether the message box showed. *)
+          HOME's message box. *)
   dismiss_message : unit -> bool;
       (** Press A on the message box; whether it is gone after it. *)
   expect_moved :

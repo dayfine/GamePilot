@@ -56,10 +56,9 @@ type game_steps = {
       (** From the corner in Green Multi-Select mode, select the whole 6x5 box;
           the held group sits at the box's row 0 column 0. *)
   drop_box : unit -> unit;  (** Press A to drop the held 6x5 box at (0, 0). *)
-  await_drop : Box_view.pane -> bool;
+  await_drop : Box_view.pane -> Home_message.drop;
       (** After a drop from [pane], wait for either that pane empty and the
-          other holding Pokémon, or HOME's message box ({!Home_message});
-          whether the message box showed. *)
+          other holding Pokémon, or HOME's message box ({!Home_message}). *)
   dismiss_message : unit -> bool;
       (** Press A on the message box; whether it is gone after it. *)
   save : unit -> (unit, string) result;

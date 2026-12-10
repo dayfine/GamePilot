@@ -26,9 +26,11 @@ type box = string option array
    A presses. A drop leaves the cursor on the dropped group's first Pokémon,
    row by row (frame 201 of that run: HOME 269's group in columns 1-2 left the
    cursor on column 1). Every press is counted, and each walk's route kept;
-   [walks] false loses a walk's presses. Dropping a Pokémon named in [warn_on]
-   raises HOME's message box, which dims the boxes (no read passes) until A
-   answers it, or never with [message_sticks]. A Pokémon named in [marked]
+   [walks] false loses a walk's presses. Dropping a group with a Pokémon named
+   in [warn_on] raises HOME's message box, which dims the boxes (no read
+   passes) until A answers it, or never with [message_sticks]; as on the
+   console (run 2026-12-10-01-dex-sync-testing-2), the group stays held, and
+   the next A drops it, or warns again for the first [warnings] drops. A Pokémon named in [marked]
    shows HOME's no-entry mark; [marks_after_save] replaces them at the first
    save, as a reader that reads them differently on the return. Protocol
    breaks (a pane move off the screen, a drop onto a Pokémon, a press under
@@ -51,6 +53,8 @@ type state = {
   mutable presses : int;
   mutable routes : Wire.button list list;
   warn_on : string list;
+  warnings : int;
+  mutable warned : int;
   message_sticks : bool;
   mutable message : bool;
   mutable accepted : int;
@@ -60,9 +64,11 @@ type state = {
   mutable selections : int;
 }
 
-let make_state ?(walks = true) ?(warn_on = []) ?(message_sticks = false)
-    ?(marked = []) ?marks_after_save () =
+let make_state ?(walks = true) ?(warn_on = []) ?(warnings = 1)
+    ?(message_sticks = false) ?(marked = []) ?marks_after_save () =
   {
+    warnings;
+    warned = 0;
     marked;
     marks_after_save;
     selections = 0;
@@ -178,6 +184,7 @@ let select_presses st presses =
     && List.exists (fun (_, _, p) -> List.mem p st.marked) held
   then violate st "picked up a marked Pokémon";
   st.holding <- Some held;
+  st.warned <- 0;
   st.row <- top;
   st.col <- left
 
@@ -189,14 +196,20 @@ let place st box (dr, dc, p) =
     violate st ("cannot drop " ^ p)
   else box.(idx row col) <- Some p
 
+let warns st held =
+  st.warned < st.warnings
+  && List.exists (fun (_, _, p) -> List.mem p st.warn_on) held
+
 let drop st =
   st.presses <- st.presses + 1;
   match st.holding with
+  | _ when st.message -> violate st "dropped under the message box"
   | None -> violate st "dropped with nothing held"
+  | Some held when warns st held ->
+      st.warned <- st.warned + 1;
+      st.message <- true
   | Some held ->
       List.iter (place st (active st st.pane)) held;
-      if List.exists (fun (_, _, p) -> List.mem p st.warn_on) held then
-        st.message <- true;
       (match List.sort compare (List.map (fun (r, c, _) -> (r, c)) held) with
       | (dr, dc) :: _ ->
           st.row <- st.row + dr;
@@ -230,7 +243,14 @@ let expect_cursor st (slot : B.slot) =
   else Error ("the cursor did not reach " ^ B.slot_to_string slot)
 
 let expect st want pane msg =
-  if (not st.message) && fill_of st pane = want then Ok () else Error msg
+  if (not st.message) && st.holding = None && fill_of st pane = want then Ok ()
+  else Error msg
+
+(* What a drop's wait sees: the message box, the group landed, or neither. *)
+let await_drop st : Pokemon_home.Home_message.drop =
+  if st.message then Warning
+  else if st.holding = None then Landed
+  else Not_landed
 
 let dismiss_message st () =
   st.presses <- st.presses + 1;
@@ -253,7 +273,7 @@ let select_area st (a : P.area) =
   select_presses st (P.selection a)
 
 let moved st ~from ~into =
-  (not st.message)
+  (not st.message) && st.holding = None
   && List.for_all (fun s -> slot_at st s = None) from
   && List.for_all (fun s -> slot_at st s <> None) into
 
@@ -271,7 +291,7 @@ let fake_partial_steps st : P.game_steps =
       | Home_box -> carry st ~from:Home_box Right
       | Game_box -> carry st ~from:Game_box Left);
     drop = (fun () -> drop st);
-    await_drop = (fun ~from:_ ~into:_ -> st.message);
+    await_drop = (fun ~from:_ ~into:_ -> await_drop st);
     dismiss_message = dismiss_message st;
     expect_moved =
       (fun ~from ~into msg -> if moved st ~from ~into then Ok () else Error msg);
@@ -304,7 +324,7 @@ let fake_game_steps st : S.game_steps =
     shift_box = shift st;
     select_full_box = select st;
     drop_box = (fun () -> drop st);
-    await_drop = (fun _ -> st.message);
+    await_drop = (fun _ -> await_drop st);
     dismiss_message = dismiss_message st;
     save =
       (fun () ->
@@ -476,8 +496,29 @@ let test_walk_lost _ =
        ])
 
 (* Run -5: HOME 284's group held a "?" Drowzee; here HOME 268's row 2 column
-   1, dropped on deposit and again on return. *)
+   1, dropped on deposit and again on return. As in run
+   2026-12-10-01-dex-sync-testing-2, each warning shows at the drop and the
+   group lands at the A after the one that answers it. *)
 let question_mark = name 268 1 0
+
+let warned_and_dropped st ~deposit ~return =
+  let lines what =
+    [
+      "HOME warns that '?' Pokémon will reach fewer games after saving (" ^ what
+      ^ "); accepted.";
+      "The group is still held after the warning (" ^ what
+      ^ "); A to drop it again (2/3).";
+    ]
+  in
+  assert_that st.accepted (equal_to 2 ~printer:string_of_int);
+  assert_that
+    (List.filter
+       (fun l ->
+         String.starts_with ~prefix:"HOME warns" l
+         || String.starts_with ~prefix:"The group is still held" l)
+       (List.rev st.logs))
+    (elements_are
+       (List.map (equal_to ~printer:Fun.id) (lines deposit @ lines return)))
 
 let test_warning_accepted _ =
   let st = make_state ~warn_on:[ question_mark ] () in
@@ -485,17 +526,25 @@ let test_warning_accepted _ =
   let before = copy st in
   assert_that (S.run_sync (fake_game_steps st) run_cfg) is_ok;
   restored before st run_cfg;
-  assert_that st.accepted (equal_to 2 ~printer:string_of_int);
+  warned_and_dropped st ~deposit:"the deposit of HOME 268 into game box 25"
+    ~return:"the return of game box 25 into HOME 268"
+
+(* A warning at every drop: the group still held after the third, the deposit
+   stops unsaved at the check that HOME's box emptied. *)
+let test_warning_every_drop _ =
+  let st = make_state ~warn_on:[ question_mark ] ~warnings:3 () in
+  run_boxes st;
   assert_that
-    (List.filter (String.starts_with ~prefix:"HOME warns") (List.rev st.logs))
-    (elements_are
+    (S.run_sync (fake_game_steps st) run_cfg)
+    (is_error_and_holds
+       (equal_to ~printer:Fun.id "HOME box 268 did not empty after deposit"));
+  assert_that
+    (st.accepted, st.saves, st.violations)
+    (all_of
        [
-         equal_to ~printer:Fun.id
-           "HOME warns that '?' Pokémon will reach fewer games after saving \
-            (the deposit of HOME 268 into game box 25); accepted.";
-         equal_to ~printer:Fun.id
-           "HOME warns that '?' Pokémon will reach fewer games after saving \
-            (the return of game box 25 into HOME 268); accepted.";
+         (fun (n, _, _) -> assert_that n (equal_to ~printer:string_of_int 3));
+         (fun (_, saves, _) -> assert_that saves (equal_to 0));
+         (fun (_, _, v) -> assert_that v is_empty);
        ])
 
 let test_warning_stays _ =
@@ -654,6 +703,20 @@ let test_all_marked _ =
          (fun (_, _, v) -> assert_that v is_empty);
        ])
 
+(* Box 61 with slot 23 marked and a "?" Pokémon in slot 1: the warning shows
+   at the drop of rows 1-3 each way, and the group lands at the next A. *)
+let test_partial_warning_accepted _ =
+  let st =
+    make_state ~marked:[ slot_name 61 23 ] ~warn_on:[ slot_name 61 1 ] ()
+  in
+  fill st 61 every_slot;
+  let before = copy st in
+  assert_that (S.run_sync (fake_game_steps st) (one_box 61)) is_ok;
+  restored before st (one_box 61);
+  clean st;
+  warned_and_dropped st ~deposit:"the deposit of HOME 61 into game box 32"
+    ~return:"the return of game box 32 into HOME 61"
+
 (* After the save the reader no longer sees slot 23's mark: the return goes
    round the Pokémon that stayed, not the marks, and logs the difference. *)
 let test_marks_read_differently _ =
@@ -706,6 +769,8 @@ let () =
            >:: test_walk_lost;
            "run -5: the '?' warning accepted" >:: test_warning_accepted;
            "the '?' warning stays: an error, unsaved" >:: test_warning_stays;
+           "the '?' warning at every drop: held, unsaved"
+           >:: test_warning_every_drop;
            "resume after every deposit" >:: test_resume_after_deposits;
            "resume after some deposits" >:: test_resume_after_some_deposits;
            "a half-returned box" >:: test_half_returned_box;
@@ -715,6 +780,7 @@ let () =
            "marks: five in one box" >:: test_five_marks;
            "marks: none, the whole box" >:: test_no_marks;
            "marks: every slot, nothing moved" >:: test_all_marked;
+           "marks: the '?' warning at a drop" >:: test_partial_warning_accepted;
            "marks: read differently on the return"
            >:: test_marks_read_differently;
            "marks: resume after a part deposit" >:: test_resume_partial;

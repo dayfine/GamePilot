@@ -23,7 +23,7 @@ type game_steps = {
   shift_box : box_step -> int -> unit;
   select_full_box : Cursor_route.corner -> unit;
   drop_box : unit -> unit;
-  await_drop : B.pane -> bool;
+  await_drop : B.pane -> Home_message.drop;
   dismiss_message : unit -> bool;
   save : unit -> (unit, string) result;
   reopen_game : unit -> (unit, string) result;
@@ -52,14 +52,15 @@ let validate_config cfg =
 let shortest_delta = Box_pane.shortest_delta
 let unsaved = "; Pokémon HOME left open, unsaved"
 
-(* After a drop from [from]: HOME's "?" warning dims the boxes until A answers
-   it. *)
 let settle_drop steps ~from what =
-  if steps.await_drop from then
-    Home_message.accept
-      { dismiss = steps.dismiss_message; log = steps.log }
-      ~what
-  else Ok ()
+  Home_message.settle_drop
+    {
+      await_drop = (fun () -> steps.await_drop from);
+      drop = steps.drop_box;
+      dismiss = steps.dismiss_message;
+      log = steps.log;
+    }
+    ~what
 
 (* From the cursor's slot on [from] to [pane]'s nearer top corner: after a drop
    HOME leaves the cursor on the group's first Pokémon, and a selection started
@@ -263,7 +264,7 @@ let live_game_steps ~log ~picture : game_steps =
     select_full_box = Box_pane.select_full_box;
     drop_box = Box_pane.drop_box;
     await_drop = Box_pane.await_drop;
-    dismiss_message = (Home_message.live_game_steps ~log).dismiss;
+    dismiss_message = Home_message.dismiss;
     save = (fun () -> Home_bank.save ~log);
     reopen_game = (fun () -> Home_launch.open_game_from_menu ~log);
     close =
