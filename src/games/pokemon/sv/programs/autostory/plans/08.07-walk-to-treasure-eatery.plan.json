@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "PA 062, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_62), from Medali East to inside the Eatery",
-    "notes": "Starts at Medali (East) Pokecenter's Mart counter, where 08.06 ends. Flies to the flypoint the player stands at, so the walk starts from the fly's landing pose, as the fork's does. Then the fork's walk on foot: L to recentre the camera, 247 degrees (1.971173 rad) for 4.8 s, 177 degrees (3.191172 rad) for 2.4 s, then 67 degrees (5.114177 rad) forward into the Treasure Eatery's door, side-stepping when the push stops (the fork pushes up to 10 s until the screen goes black and steps up-right when stalled), and waits out the load. The fork's turns are its radians as headings (360 - rad x 180 / pi); a pbf_wait is a centred stick ([0, 0, ms]). Ends inside the Treasure Eatery, on foot."
+    "notes": "Starts at Medali (West) Pokecenter's Mart counter, where 08.06 ends. Flies to the flypoint the player stands at, so the ride starts from the fly's landing pose. Then rides the streets on the stitched map porto_marinada_medali: north-east along the pale street past the Gym, south-east down the side street at the block's corner, and south to (2214, 580), in front of the Treasure Eatery's steps; then on foot steps south clear of a planter, up the steps at 100 degrees to the door, north to its middle and pushes into its curtained door, and waits out the load. Where it differs from the fork: the fork walks on foot from Medali (East) Pokecenter (247 degrees 4.8 s, 177 degrees 2.4 s, then 67 degrees into the door), but 08.06 heals at Medali (West), where those legs stop on a planter; the ride and its door were found by a hand probe (2026-12-10) (the fork's last heading, 67 degrees, walks from this front into Medali (East) Pokecenter's counter). Ends inside the Treasure Eatery."
   },
   "checkpoint": {
     "id": "08.07-walk-to-treasure-eatery",
@@ -15,36 +15,69 @@
       {
         "id": "land_at_pokecenter",
         "kind": "fly_to_overlapping_flypoint",
-        "why": "back to the Pokecenter's landing pose, where the fork's walk starts"
+        "why": "back to Medali (West) Pokecenter's landing pose, where 08.06 heals, so the ride starts from it"
       },
       {
-        "id": "realign_camera",
-        "kind": "press_button",
-        "why": "L recentres the camera behind the player, as the fork's",
-        "args": {
-          "button": "L",
-          "count": 1,
-          "wait_ms": 400
-        }
-      },
-      {
-        "id": "walk_to_eatery_door",
+        "id": "ride_to_eatery",
         "kind": "walk",
-        "why": "the fork's turns to 1.971173 and 3.191172 rad with 4.8 s and 2.4 s forward",
+        "why": "ride the streets from Medali (West) Pokecenter to the Treasure Eatery's front: the pale street north-east past the Gym (its centreline north of the Gym's door, as a straight line from the junction stops on the Gym's front), off it south-east down the side street at the block's corner (2181, 520), and south to (2214, 580), west of the Eatery's steps; waypoints only where the road bends",
         "args": {
-          "legs": [
-            [247.06, 4800],
-            [177.16, 2400]
+          "map": "porto_marinada_medali",
+          "by": "ride",
+          "route": [
+            {
+              "name": "street_a",
+              "to": [2075, 588],
+              "radius": 5
+            },
+            {
+              "name": "street_b",
+              "to": [2110, 562],
+              "radius": 5
+            },
+            {
+              "name": "junction",
+              "to": [2138, 547],
+              "radius": 4
+            },
+            {
+              "name": "main_c",
+              "to": [2170, 522],
+              "radius": 5
+            },
+            {
+              "name": "side_top",
+              "to": [2181, 520],
+              "radius": 4
+            },
+            {
+              "name": "side_a",
+              "to": [2198, 543],
+              "radius": 4
+            },
+            {
+              "name": "side_b",
+              "to": [2212, 565],
+              "radius": 4
+            },
+            {
+              "name": "eatery_front",
+              "to": [2214, 580],
+              "radius": 3
+            }
           ]
         }
       },
       {
         "id": "walk_into_eatery",
         "kind": "walk",
-        "why": "the fork's turn to 5.114177 rad and push forward until the door takes the player in (its black-screen watch), side-stepping when the push stops",
+        "why": "on foot: 0.35 s south, clear of the planter whose corner meets the steps' foot on the straight line to the door; 2.5 s east at 100 degrees up the steps, which stops on the door's south (right) half; 0.4 s north to its middle; then pushed east at 100 degrees until the door takes the player in, as a hand probe did (2026-12-10). A man who walks about in front of the door may stop a push: the stall side-steps are the fallback",
         "args": {
           "legs": [
-            [66.98, 0]
+            [180, 350],
+            [100, 2500],
+            [10, 400],
+            [100, 0]
           ],
           "end": "enter_door"
         }
