@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 036, PokemonSV_AutoStory_Segment_16.cpp (checkpoint 36), sections 2 and 3",
-    "notes": "Starts in the gap between the Asado Desert's two rock masses at (1040, 360) on asado_desert, where 07.01 ends. Rides west along the big rock's north side by the river, off the open sand where the minimap reads go wrong, onto the road below Porto Marinada at (640, 330). Split from the ride on to the Pokecenter: with the sandstorm's wild battles (seven in one run) the whole ride ran past the event's 420 s limit (07.02 testing-9)."
+    "notes": "Starts in the gap between the Asado Desert's two rock masses at (1040, 360) on asado_desert, where 07.01 ends. Rides west along the big rock's north side by the river, off the open sand where the minimap reads go wrong, onto the road below Porto Marinada at (640, 330). Split from the ride on to the Pokecenter: with the sandstorm's many wild battles the whole ride can run past the event's 420 s limit."
   },
   "checkpoint": {
     "id": "07.02-ride-along-the-rocks",
