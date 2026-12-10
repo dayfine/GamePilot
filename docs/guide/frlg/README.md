@@ -19,6 +19,7 @@ Programs for Pokémon FireRed and LeafGreen on mGBA and the Switch (NSO GBA app)
 | [Living Dex](living_dex.md) | `frlg.living_dex` | mGBA, the Switch | Organizes boxed shinies into Boxes 8-12 and extras into Boxes 1-2. |
 | [Wild RNG](wild_rng.md) | `frlg.wild_rng` | mGBA | Catches a chosen shiny wild Pokemon by timing the game's random numbers. |
 | [Static RNG](static_rng.md) | `frlg.static_rng` | mGBA, the Switch | Catches a shiny static Pokemon by timing the game's random numbers. |
+| [Roaming RNG](roaming_rng.md) | `frlg.roaming_rng` | mGBA, the Switch | Finds a shiny roaming legendary by timing the game's random numbers. |
 | [Gift RNG](gift_rng.md) | `frlg.gift_rng` | mGBA, the Switch | Claims a shiny gift Pokemon by timing the game's random numbers. |
 <!-- /generated -->
 

@@ -6,6 +6,16 @@
 open OUnit2
 open Matchers
 
+(* A roaming legendary's static_rng flies to Pallet Town inside the action
+   (Frlg_actions.Roamer_search), no plan event of its own. *)
+let finds_roamer (e : Pokemon_engine.Plan.event) =
+  match (e.kind, e.way) with
+  | Named_action args, Some "static_rng" -> (
+      match List.assoc_opt "species" args with
+      | Some (`String s) -> List.mem s Frlg_actions.Static_targets.roamer_ids
+      | _ -> false)
+  | _ -> false
+
 (* Whether any checkpoint in the plan folder flies. *)
 let flies dir =
   let flies_in id =
@@ -13,7 +23,8 @@ let flies dir =
       Result.get_ok (Frlg_series.Plan_dir.load_plan ~plan_dir:dir id)
     in
     List.exists
-      (fun (e : Pokemon_engine.Plan.event) -> e.way = Some "fly")
+      (fun (e : Pokemon_engine.Plan.event) ->
+        e.way = Some "fly" || finds_roamer e)
       plan.checkpoint.events
   in
   List.exists flies_in (Result.get_ok (Frlg_series.Plan_dir.checkpoint_ids dir))
