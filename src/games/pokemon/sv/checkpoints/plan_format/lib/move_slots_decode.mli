@@ -10,3 +10,7 @@ val partner_move_slots :
   where:string -> Json_field.obj -> (int list option, string) result
 (** [partner_moves], a double's partner's own slots before [moves]; absent,
     [None] (the partner takes [moves]). *)
+
+val wild_move : where:string -> Json_field.obj -> (int option, string) result
+(** A walk's [wild_move] ({!Walk_decode}): the slot a wild battle on the walk
+    fights with first; absent, [None] (the cursor's move). *)

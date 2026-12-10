@@ -31,6 +31,11 @@ let walk by =
        "args": {"by": %S, "legs": [[0, 2000]]}}|}
     by
 
+let ride_dashing =
+  {|{"id": "go", "kind": "walk", "why": "w",
+     "args": {"by": "ride", "map": "m", "dash_from_px": 80,
+              "route": [{"name": "a", "to": [1, 2]}]}}|}
+
 let refusal id =
   id
   ^ ": event go: by \"dash\" needs Koraidon's or Miraidon's dash ability, \
@@ -90,5 +95,19 @@ let () =
                  [ plan "01" [ titan () ]; plan "02" [ walk "dash" ] ]
                  "02";
            "rides need no unlock" >:: passes [ plan "01" [ walk "ride" ] ];
+           "a ride's dash_from_px after the unlock"
+           >:: passes
+                 [
+                   plan "01" [ titan ~unlocks:"dash" () ];
+                   plan "02" [ ride_dashing ];
+                 ];
+           ( "a ride's dash_from_px before the unlock refused" >:: fun _ ->
+             assert_that
+               (Gate.check [ plan "01" [ ride_dashing ] ])
+               (is_error_and_holds
+                  (equal_to ~printer:Fun.id
+                     "01: event go: \"dash_from_px\" needs Koraidon's or \
+                      Miraidon's dash ability, which no checkpoint before this \
+                      one unlocks (a titan_battle's \"unlocks\").")) );
            "the program's own plans pass" >:: program_plans;
          ])

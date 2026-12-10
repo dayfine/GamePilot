@@ -36,6 +36,7 @@ type route = Sv_rules.Walk_args.route = {
   map : string;
   start : point option;
   waypoints : waypoint list;
+  dash_from_px : float option;
 }
 [@@deriving show]
 
@@ -369,6 +370,7 @@ let decode_cases =
                    {
                      map = "poco_path";
                      start = None;
+                     dash_from_px = None;
                      waypoints =
                        [
                          {
@@ -407,6 +409,7 @@ let decode_cases =
                    {
                      map = "mesagoza_cortondo";
                      start = None;
+                     dash_from_px = None;
                      waypoints =
                        [
                          {
@@ -432,6 +435,7 @@ let decode_cases =
                    {
                      map = "poco_path";
                      start = None;
+                     dash_from_px = None;
                      waypoints =
                        [
                          {
@@ -443,6 +447,51 @@ let decode_cases =
                    };
                until = None;
              });
+    "a ride's dash_from_px decodes"
+    >:: decodes_to "walk"
+          {|{"map": "poco_path", "by": "ride", "dash_from_px": 80,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               path =
+                 Route
+                   {
+                     map = "poco_path";
+                     start = None;
+                     dash_from_px = Some 80.;
+                     waypoints =
+                       [
+                         {
+                           name = "a";
+                           pin = { x = 1.; y = 2. };
+                           stop_radius = 0.;
+                         };
+                       ];
+                   };
+               until = None;
+               wild_move = None;
+             });
+    "dash_from_px by dash refused"
+    >:: refused "walk"
+          {|{"map": "p", "by": "dash", "dash_from_px": 80,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "\"dash_from_px\" belongs with by \"ride\".";
+    "dash_from_px on foot refused"
+    >:: refused "walk"
+          {|{"map": "p", "dash_from_px": 80,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "\"dash_from_px\" belongs with by \"ride\".";
+    "dash_from_px on legs refused"
+    >:: refused "walk"
+          {|{"by": "ride", "dash_from_px": 80, "legs": [[90, 3000]]}|}
+          "\"dash_from_px\" needs a \"route\".";
+    "a dash_from_px of 0 refused"
+    >:: refused "walk"
+          {|{"map": "p", "by": "ride", "dash_from_px": 0,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "dash_from_px must be a positive number.";
     "legs by dash decode"
     >:: decodes_to "walk" {|{"by": "dash", "legs": [[90, 3000]]}|}
           (Walk
@@ -1115,6 +1164,7 @@ let battle_cases =
                    {
                      map = "west_province_one";
                      start = None;
+                     dash_from_px = None;
                      waypoints =
                        [
                          {
@@ -1140,6 +1190,7 @@ let battle_cases =
                    {
                      map = "west_province_one";
                      start = Some { x = 606.; y = 908. };
+                     dash_from_px = None;
                      waypoints =
                        [
                          {

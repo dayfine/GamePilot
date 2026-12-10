@@ -4,7 +4,14 @@ type point = { x : float; y : float }
 type waypoint = { name : string; pin : point; stop_radius : float }
 type travel = On_foot | Ride | Ride_dash
 type ability = Dash | Swim | High_jump | Glide | Climb
-type route = { map : string; start : point option; waypoints : waypoint list }
+
+type route = {
+  map : string;
+  start : point option;
+  waypoints : waypoint list;
+  dash_from_px : float option;
+}
+
 type path = Legs of leg list | Route of route | Sticks of stick_move list
 type mode = Directional | Directional_spam_a
 
@@ -34,6 +41,12 @@ let travel_of_name name =
 
 let mounted = function On_foot -> false | Ride | Ride_dash -> true
 let travel_ability = function On_foot | Ride -> None | Ride_dash -> Some Dash
+
+let walk_ability { by; path; _ } =
+  match (travel_ability by, path) with
+  | Some a, _ -> Some a
+  | None, Route { dash_from_px = Some _; _ } -> Some Dash
+  | None, _ -> None
 
 let ability_name = function
   | Dash -> "dash"
@@ -77,6 +90,7 @@ let waypoint_text (w : waypoint) =
   Printf.sprintf "%s(%.0f,%.0f)" w.name w.pin.x w.pin.y
 
 let start_text (p : point) = Printf.sprintf "start(%.0f,%.0f)" p.x p.y
+let dash_from_text px = Printf.sprintf "dash_from(%.0f)" px
 
 let stick_text ({ x; y; hold_ms; jump } : stick_move) =
   Printf.sprintf "stick(%.1f,%.1f,%dms%s)" x y hold_ms
@@ -84,10 +98,11 @@ let stick_text ({ x; y; hold_ms; jump } : stick_move) =
 
 let path_words = function
   | Legs legs -> List.map Engine_rules.Stick_leg.to_string legs
-  | Route { map; start; waypoints } ->
+  | Route { map; start; waypoints; dash_from_px } ->
       Printf.sprintf "route(%s)" map
       :: (Option.to_list (Option.map start_text start)
-         @ List.map waypoint_text waypoints)
+         @ List.map waypoint_text waypoints
+         @ Option.to_list (Option.map dash_from_text dash_from_px))
   | Sticks moves -> List.map stick_text moves
 
 let travel_words = function

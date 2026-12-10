@@ -116,6 +116,14 @@ and destination list, comes with the first program that flies.
   `hold_ms`.
 - **Physics**: SV's walk, run and ride speeds in reference pixels a second, measured between two
   readable points.
+- **Dash on long moves**: a ride's route may set `"dash_from_px": N` (minimap px; left out, every
+  move rides). A move of N px or more dashes (`Long_dash`): the stick forward 400 ms, then the left
+  stick clicked and held with it, as the fork charges Orthworm (PokemonSV_AutoStory_Segment_24.cpp).
+  Its hold is the same distance at the dash's speed (20 px/s, a guess until measured); shorter
+  moves ride. Choosing which moves dash is GamePilot's own, because the fork's walks never
+  dash. The game drops the dash when the stick is let go (the fork clicks again after every stop),
+  so every dashing hold clicks again, including one after a battle. It needs the Dash ability
+  (`Ability_gate`).
 
 ## The fallback
 

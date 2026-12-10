@@ -27,3 +27,10 @@ let move_slots ~where args =
     (slots_opt ~where "moves" args)
 
 let partner_move_slots ~where args = slots_opt ~where "partner_moves" args
+
+(* [wild_move]: a move slot, 0 to 3; none, the cursor's move. *)
+let wild_move ~where args =
+  match List.assoc_opt "wild_move" args with
+  | None -> Ok None
+  | Some (`Int n) when n >= 0 && n < T.Action.move_slot_count -> Ok (Some n)
+  | Some _ -> F.error "%swild_move must be a move slot, 0 to 3." where

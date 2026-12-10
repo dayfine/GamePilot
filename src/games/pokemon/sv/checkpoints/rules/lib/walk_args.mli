@@ -50,6 +50,11 @@ type route = {
           before moving unless two agreeing reads fall within 30 px of it. *)
   waypoints : waypoint list;
       (** Map points walked in order, in minimap pixels of [map]. *)
+  dash_from_px : float option;
+      (** A plan's ["dash_from_px"] on a ride: each move of at least this many
+          minimap px dashes ({!ability} [Dash]), shorter ones ride. [None] (left
+          out): every move rides. GamePilot's own; the fork's walks do not dash.
+      *)
 }
 (** A closed-loop waypoint route on a reference map. *)
 
@@ -123,6 +128,10 @@ val mounted : travel -> bool
 
 val travel_ability : travel -> ability option
 (** The ability a travel needs: [Some Dash] for {!Ride_dash}, else [None]. *)
+
+val walk_ability : t -> ability option
+(** The ability a walk needs: its {!travel_ability}, or [Some Dash] for a
+    route's [dash_from_px]. *)
 
 val ability_name : ability -> string
 (** ["dash"], ["swim"], ["high_jump"], ["glide"] or ["climb"], as a plan would

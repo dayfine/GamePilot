@@ -49,10 +49,10 @@ type game_steps = {
       (** Turn the camera to a compass heading in degrees clockwise from north.
       *)
   walk_forward : hold_ms:int -> int;
-      (** Hold the left stick forward for [hold_ms] and release; the ms held
-          before the overworld went, when the hold sees it (a ride,
-          {!Timed_hold.hold_measured}); on foot the hold runs blind and returns
-          [hold_ms], an upper bound. *)
+      (** Hold the left stick forward for [hold_ms]; the ride's ms for the
+          distance covered before the overworld went (a [dash_from_px] dash
+          converts its own, {!Long_dash}); on foot the hold runs blind and
+          returns [hold_ms], an upper bound. *)
   read_on_map :
     around:Stick_walk.Map_leg.point * float ->
     (Stick_walk.Map_leg.point, Engine_run.Failure.cause) result;

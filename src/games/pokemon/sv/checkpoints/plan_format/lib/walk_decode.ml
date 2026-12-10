@@ -120,17 +120,35 @@ let start_opt ~where args =
       | _ -> F.error "%sstart must be [x, y] numbers." where)
   | Some _ -> F.error "%sstart must be [x, y] numbers." where
 
+(* A ride's [dash_from_px]: a positive number of minimap px. *)
+let dash_from_px ~where args =
+  match List.assoc_opt "dash_from_px" args with
+  | None -> Ok None
+  | Some json -> (
+      match num_of_json json with
+      | Some px when Float.is_finite px && px > 0. -> Ok (Some px)
+      | _ -> F.error "%sdash_from_px must be a positive number." where)
+
 let route_path ~where args =
   let* map = F.string ~where "map" args in
   if String.trim map = "" then F.error "%smap must not be empty." where
   else
     (* [by] is the walk's travel ({!travel}), not the engine's move method. *)
     let* start = start_opt ~where args in
+    let* dash_from_px = dash_from_px ~where args in
     let+ { waypoints; _ } =
       Route_decode.route ~where
-        (List.remove_assoc "start" (List.remove_assoc "by" args))
+        (List.filter
+           (fun (k, _) -> not (List.mem k [ "start"; "by"; "dash_from_px" ]))
+           args)
     in
-    Route { map; start; waypoints = List.map to_walk_waypoint waypoints }
+    Route
+      {
+        map;
+        start;
+        waypoints = List.map to_walk_waypoint waypoints;
+        dash_from_px;
+      }
 
 let has_field key args = List.mem_assoc key args
 
@@ -220,16 +238,18 @@ let path ~where args =
       F.error "%sneeds \"legs\", \"route\", or \"sticks\"." where
   | _ -> F.error "%sgive only one of \"legs\", \"route\", or \"sticks\"." where
 
-(* [wild_move]: a move slot, 0 to 3; none, the cursor's move. *)
-let wild_move ~where args =
-  match List.assoc_opt "wild_move" args with
-  | None -> Ok None
-  | Some (`Int n) when n >= 0 && n < Sv_rules.Action.move_slot_count ->
-      Ok (Some n)
-  | Some _ -> F.error "%swild_move must be a move slot, 0 to 3." where
-
 let is_route = function Route _ -> true | Legs _ | Sticks _ -> false
 let is_sticks = function Sticks _ -> true | Legs _ | Route _ -> false
+
+(* A dash already dashes every move; on foot there is no ride to dash. *)
+let check_dash_from ~where args ~by path =
+  match by with
+  | _ when not (has_field "dash_from_px" args) -> Ok ()
+  | On_foot | Ride_dash ->
+      F.error "%s\"dash_from_px\" belongs with by \"ride\"." where
+  | Ride when not (is_route path) ->
+      F.error "%s\"dash_from_px\" needs a \"route\"." where
+  | Ride -> Ok ()
 
 let walk ~where args =
   let* () =
@@ -242,6 +262,7 @@ let walk ~where args =
         "recenter";
         "map";
         "start";
+        "dash_from_px";
         "end";
         "mode";
         "stick";
@@ -253,7 +274,7 @@ let walk ~where args =
   let* recenter = F.bool_or ~where ~default:false "recenter" args in
   let* path = path ~where args in
   let* until = until ~where args in
-  let* wild_move = wild_move ~where args in
+  let* wild_move = Move_slots_decode.wild_move ~where args in
   match (by, until) with
   (* A ride into a scene that starts by itself on arrival would want an end
      kind for a trigger scene, not a ride that ends in a dialog. *)
@@ -270,4 +291,6 @@ let walk ~where args =
   (* Sticks are indoor moves, where the ride does not dash. *)
   | Ride_dash, _ when is_sticks path ->
       F.error "%sby \"dash\" needs \"legs\" or a \"route\"." where
-  | _ -> Ok { by; recenter; path; until; wild_move }
+  | _ ->
+      let+ () = check_dash_from ~where args ~by path in
+      { by; recenter; path; until; wild_move }
