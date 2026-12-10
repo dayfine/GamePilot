@@ -3,7 +3,6 @@ module Field = Json_field
 
 let ( let* ) = Result.bind
 
-(* A section: [name], [boxes] and [national_dex_numbers]. *)
 let read_section ~where fields : (Dex_layout.section, string) result =
   let* name = Field.string ~where "name" fields in
   let* games = Dex_layout.section_games name in
