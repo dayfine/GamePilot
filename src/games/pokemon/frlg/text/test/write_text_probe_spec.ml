@@ -147,6 +147,16 @@ let screens =
       List.init 3 Item_pc_lines.quantity_digit,
       Number_reading.digits,
       dark );
+    ( "mart_money",
+      small_glyphs,
+      List.init Mart_lines.money_max_digits Mart_lines.money_digit,
+      Number_reading.digits,
+      dark );
+    ( "mart_quantity",
+      small_glyphs,
+      List.init Mart_lines.quantity_digits Mart_lines.quantity_digit,
+      Number_reading.digits,
+      dark );
     ( "summary_level",
       glyphs,
       List.init Summary_level.max_digits Text_lines.summary_level_digit,

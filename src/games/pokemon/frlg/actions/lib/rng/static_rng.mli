@@ -45,6 +45,9 @@ type plan = {
   trigger : trigger;
       (** What starts the encounter ([Talk] by default), which also picks the
           in-game timing. *)
+  chipper : Catch_chip_plan.chipper option;
+      (** The plan's ["chipper"] ({!Catch_slots.chipper}), worked out against
+          each target's foe ({!Static_targets.rng_target}). *)
 }
 (** Decoded arguments for one ["static_rng"] action. *)
 

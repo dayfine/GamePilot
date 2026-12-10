@@ -20,4 +20,4 @@ val setup : Catch_state.policy -> Catch_state.t -> int -> bool
 (** The setup move. *)
 
 val chip : Catch_state.policy -> Catch_state.t -> int -> bool
-(** False Swipe or the heavy chipper's attack. *)
+(** False Swipe, the heavy chipper's attack or a chip plan's move. *)

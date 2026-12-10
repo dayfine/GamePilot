@@ -8,6 +8,7 @@
 
 type t = {
   species : string;  (** The species slug, the option's value. *)
+  level : int;  (** The level the game gives it. *)
   place : string;  (** Where it is, for the player. *)
   trigger : Static_encounter_presses.trigger;  (** How the encounter starts. *)
 }
@@ -41,3 +42,13 @@ val arg :
     that option's value when the run gives one, else the plan's species, which
     must be a target ({!of_species}): the species, and its trigger when
     ["species_option"] is given. *)
+
+val rng_target :
+  log:(string -> unit) ->
+  species:string ->
+  chipper:Catch_chip_plan.chipper option ->
+  Frlg_rng.Gift_target.t ->
+  Rng_calibrated_steps.rng_target
+(** The calibration's view of a static target; its catch policy has the plan's
+    [chipper] worked out against the foe the target generates at its encounter's
+    level ({!Catch_chip_plan.apply}), unchanged with none. *)

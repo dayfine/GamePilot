@@ -34,6 +34,8 @@ let screens =
     "item_pc";
     "item_pc_counts";
     "item_pc_quantity";
+    "mart_money";
+    "mart_quantity";
   ]
 
 let glyphs =
@@ -77,6 +79,10 @@ let line_of_id id =
       small (Item_pc_lines.count_digit (int_of_string row) (int_of_string k))
   | [ "item_pc_quantity"; k ] ->
       small (Item_pc_lines.quantity_digit (int_of_string k))
+  | [ "mart_money"; k ] -> small (Mart_lines.money_digit (int_of_string k))
+  | [ "mart_quantity"; k ] ->
+      ( Mart_lines.quantity_digit (int_of_string k),
+        Mart_lines.quantity_max_score )
   | [ "naming_entry"; i ] ->
       normal (Text_lines.naming_entry_cell ~max_chars:8 (int_of_string i))
   | [ "pokedex_name"; row ] ->

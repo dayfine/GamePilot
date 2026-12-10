@@ -260,6 +260,7 @@ let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
     medicines = [];
     heal_reserve = None;
     lasting_status_move = None;
+    chip_plan = None;
   }
 
 let phase1_policy ?(ball_name = default_ball_name)
