@@ -159,13 +159,35 @@ let test_foe_status () =
     (Battle_hud.foe_asleep ungated)
     None
 
+let test_player_status () =
+  let with_status rgb =
+    frame
+      (player_box_probes @ [ ("battle.hud.player_status", cs rgb (6., 6., 6.)) ])
+  in
+  assert_eq "player cream background is Healthy"
+    (Battle_hud.player_status (with_status (255., 255., 222.)))
+    (Some Battle_hud.Healthy);
+  assert_eq "player SLP badge is Asleep"
+    (Battle_hud.player_status (with_status (148., 152., 148.)))
+    (Some Battle_hud.Asleep);
+  assert_eq "player PAR badge is Paralyzed"
+    (Battle_hud.player_status (with_status (189., 189., 24.)))
+    (Some Battle_hud.Paralyzed);
+  let ungated =
+    frame [ ("battle.hud.player_status", cs (148., 152., 148.) (6., 6., 6.)) ]
+  in
+  assert_eq "ungated player status returns None"
+    (Battle_hud.player_status ungated)
+    None
+
 let test_probe_count () =
-  assert_eq "hud probes count (12 foe + 12 player + 1 status)"
+  assert_eq "hud probes count (12 foe + 12 player + 2 status)"
     (List.length Battle_hud.probes)
-    25
+    26
 
 let () =
   test_hp_ratios ();
   test_foe_status ();
+  test_player_status ();
   test_probe_count ();
   print_endline "OK"

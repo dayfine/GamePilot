@@ -33,7 +33,7 @@ let west_onto_route16 w () =
           Printf.sprintf "%s: held %d ms, stalled steps [%s]" (leg_text w leg)
             (Grid_walker.Leg_timing.hold_ms spec spec.tiles)
             (String.concat "; " (List.map string_of_int spec.stalled_steps))
-      | Ok (Turn _) -> "a turn"
+      | Ok (Turn _ | Tap_steps _) -> "a turn or bike tap"
       | Error e -> "error: " ^ e)
 
 (* The tiles' time of the last leg down Route 1 from (12, 5), "south 17" over
@@ -50,7 +50,7 @@ let down_route1_tiles gait () =
       let leg = List.hd (List.rev legs) in
       match Frlg_overworld.Route_legs.move_of pallet gait ~facing:None leg with
       | Ok (Hold { spec; _ }) -> string_of_int spec.tiles
-      | Ok (Turn _) -> "a turn"
+      | Ok (Turn _ | Tap_steps _) -> "a turn or bike tap"
       | Error e -> "error: " ^ e)
 
 (* mg-02's walk from below the cut tree, Route 16 (41, 12), to the grass at

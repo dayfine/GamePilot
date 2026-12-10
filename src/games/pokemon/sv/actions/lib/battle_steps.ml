@@ -264,4 +264,5 @@ let make ?(terastallize = false) ?(confirm_intro = false) ?(double = false)
     level_up = Live_battle_level_up.game_steps ~picture ~log;
     answer_use_next;
     active_hp_low;
+    choose_slots = (fun () -> None);
   }

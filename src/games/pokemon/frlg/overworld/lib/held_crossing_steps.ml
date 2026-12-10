@@ -74,7 +74,7 @@ let held_after seen ~start (spec : Grid_walker.Leg_spec.t)
 let hold_spec d ~facing leg =
   match Route_legs.move_of d.world d.gait ~facing leg with
   | Ok (Hold { spec; turn_first; _ }) -> Ok (spec, turn_first)
-  | Ok (Turn _) -> Error "a turn on the water"
+  | Ok (Turn _ | Tap_steps _) -> Error "a turn or bike tap on the water"
   | Error e -> Error e
 
 (* Holds [leg] whole, open and stopping at its first interrupt. *)

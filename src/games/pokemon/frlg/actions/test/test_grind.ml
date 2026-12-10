@@ -184,6 +184,7 @@ let fake_battle_game_steps (b : fake_battle) calls :
     level_up = level_up_steps b.offered call;
     answer_use_next = (fun _ -> ());
     active_hp_low = (fun () -> false);
+    choose_slots = (fun () -> None);
   }
 
 (* The log lines a flow shows as calls: the ends' (capped, reached, skipped);
@@ -578,6 +579,7 @@ let first_hold from target () =
       | Ok (Hold { turn_first; _ }) ->
           Grid_geometry.Direction.name leg.direction
           ^ if turn_first then ", turn tap first" else ", no turn tap"
+      | Ok (Tap_steps { tiles; _ }) -> Printf.sprintf "bike taps %d" tiles
       | Ok (Turn d) -> "turn " ^ Grid_geometry.Direction.name d
       | Error e -> "error: " ^ e)
 

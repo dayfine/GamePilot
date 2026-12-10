@@ -44,19 +44,28 @@ let probes =
   :: List.map (fun (id, b) -> Solid_color.probe ~id b) edge_boxes
 
 let frame_min_white_sum = 720.
-let white m id = Solid_color.holds m id (fun s -> Solid_color.is_white s)
+let frame_min_contrast = 30.
+let white_min_blue = 195.
+
+let white m id =
+  Solid_color.holds m id (fun s ->
+      Solid_color.is_white s && s.mean.b >= white_min_blue)
+
 let edges_white m = white m right_id && white m top_id && white m bottom_id
 
 (* The box's frame line is a flat light grey, a channel sum of 603 to 686 in
-   every capture, below white. Testing it for "not flat white" let a fade to
-   white through: Pokemon Tower 5F's purified zone whitens the bright floor
-   until the box's edges are white and the frame line near white but not flat
-   (sums 738 to 763). *)
-let frame_below_white (s : Solid_color.stats) =
-  Solid_color.sum s.mean < frame_min_white_sum
+   every capture, below white and darker than the white box interior (rejecting
+   both a fade to white and a flat light-grey wall such as S.S. Anne's
+   corridor). *)
+let frame_below_white m =
+  match (Solid_color.read m bottom_id, Solid_color.read m frame_id) with
+  | Some bot, Some frame ->
+      let fsum = Solid_color.sum frame.mean in
+      fsum < frame_min_white_sum
+      && Solid_color.sum bot.mean -. fsum >= frame_min_contrast
+  | _ -> false
 
-let dialog_up m =
-  edges_white m && Solid_color.holds m frame_id frame_below_white
+let dialog_up m = edges_white m && frame_below_white m
 
 let arrow_red m =
   match Effects.probe m arrow_id with

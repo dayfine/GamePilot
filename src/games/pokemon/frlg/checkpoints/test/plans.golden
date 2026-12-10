@@ -272,7 +272,7 @@ none
 no repeat
 == autostory/plans/05.02b-cerulean-gym-misty.plan.json
 frlg 05.02b-cerulean-gym-misty from CeruleanCity_PokemonCenter_1F (7, 4) north: 7 route, 1 legs, 1 talk, 1 battle, 1 heal, 1 game_action
-gym_below_luis: [run] route to CeruleanCity_Gym (9, 13)
+gym_below_luis: [walk] route to CeruleanCity_Gym (9, 13)
 gym_west_walkway: [run] route to CeruleanCity_Gym (4, 13) west
 below_misty_platform: [run] route to CeruleanCity_Gym (12, 7) west
 below_misty_taps: [taps] legs west 3
@@ -288,9 +288,22 @@ retries 0
 postconditions:
 none
 no repeat
+== autostory/plans/05.02c-cerulean-rival.plan.json
+frlg 05.02c-cerulean-rival from CeruleanCity (23, 7) north: 1 step, 1 battle, 1 scene, 3 route, 1 heal
+rival_trigger: step north
+rival_cerulean: battle => CeruleanCity (23, 6) south
+fame_checker: scene => CeruleanCity (23, 6) south
+below_cerulean_ledge: [walk] route to CeruleanCity (25, 21)
+cerulean_sign_anchor: [walk] route to CeruleanCity (26, 21) east
+cerulean_nurse: [walk] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal_cerulean: heal
+retries 0
+postconditions:
+none
+no repeat
 == autostory/plans/05.03-nugget-bridge-trainers.plan.json
-frlg 05.03-nugget-bridge-trainers from CeruleanCity_PokemonCenter_1F (7, 4) north: 7 route, 5 step, 5 battle, 1 heal
-below_cale_line: [run] route to Route24 (11, 32) north
+frlg 05.03-nugget-bridge-trainers from CeruleanCity_PokemonCenter_1F (7, 4) north: 9 route, 5 step, 5 battle, 1 heal
+below_cale_line: [walk] route to Route24 (11, 32) north
 cale_line: step north
 bug_catcher_cale: battle => Route24 (11, 31) north
 below_ali_line: [run] route to Route24 (11, 29) north
@@ -306,15 +319,32 @@ below_ethan_line: [run] route to Route24 (11, 20) north
 ethan_line: step north
 camper_ethan: battle => Route24 (11, 19) north
 cerulean_house_wall: [run] route to CeruleanCity (23, 15) south
-cerulean_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+below_cerulean_ledge: [walk] route to CeruleanCity (25, 21)
+cerulean_sign_anchor: [walk] route to CeruleanCity (26, 21) east
+cerulean_nurse: [walk] route to CeruleanCity_PokemonCenter_1F (7, 4) north
 heal_cerulean: heal
 retries 0
 postconditions:
 position CeruleanCity_PokemonCenter_1F (7, 4) north
 no repeat
+== autostory/plans/05.04-nugget-bridge-farm.plan.json
+frlg 05.04-nugget-bridge-farm from CeruleanCity_PokemonCenter_1F (7, 4) north: 3 route, 5 game_action, 1 heal
+pc_front_deposit: [run] route to CeruleanCity_PokemonCenter_1F (11, 2) north
+deposit_lead: [pc] game_action {"do":"deposit","box":2,"slot":1}
+nugget_bridge_10x: [nugget_farm] game_action {"count":10,"nurse":{"map":"CeruleanCity_PokemonCenter_1F","tiles":[[7,4]],"facing":"north"}} time_limit_s 1800
+pc_front: [run] route to CeruleanCity_PokemonCenter_1F (11, 2) north
+withdraw_lead: [pc] game_action {"do":"withdraw","box":2,"slot":1}
+deposit_rattata: [pc] game_action {"do":"deposit","box":2,"slot":1}
+withdraw_rattata: [pc] game_action {"do":"withdraw","box":2,"slot":1}
+cerulean_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal_cerulean: heal
+retries 0
+postconditions:
+none
+no repeat
 == autostory/plans/05.05-nugget-bridge-rocket.plan.json
 frlg 05.05-nugget-bridge-rocket from CeruleanCity_PokemonCenter_1F (7, 4) north: 1 route, 1 step, 1 battle
-below_rocket: [run] route to Route24 (11, 16) north
+below_rocket: [walk] route to Route24 (11, 16) north
 rocket_trigger: step north
 rocket_route24: battle => Route24 (11, 15) east
 retries 0
@@ -323,7 +353,7 @@ position Route24 (11, 15) east
 no repeat
 == autostory/plans/05.06-route24-25-to-bill.plan.json
 frlg 05.06-route24-25-to-bill from Route24 (11, 15) east: 2 route, 4 step, 4 battle, 4 legs
-below_franklin_line: [run] route to Route25 (15, 5) north
+below_franklin_line: [walk] route to Route25 (15, 5) north
 franklin_line: step north
 hiker_franklin: battle => Route25 (15, 4) north
 west_of_dan: [run] legs east 2, south 2, east 2, north 2
@@ -359,65 +389,290 @@ postconditions:
 position Route25 (51, 5) south
 no repeat
 == autostory/plans/05.08-route25-to-cerulean.plan.json
-frlg 05.08-route25-to-cerulean from Route25 (51, 5) south: 2 route, 1 step, 1 heal
-above_cerulean_ledge: [run] route to CeruleanCity (27, 0) south
+frlg 05.08-route25-to-cerulean from Route25 (51, 5) south: 4 route, 1 step, 1 heal
+above_cerulean_ledge: [walk] route to CeruleanCity (27, 0) south
 cerulean_ledge_hop: step south => CeruleanCity (27, 2) south
-cerulean_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+below_cerulean_ledge: [walk] route to CeruleanCity (25, 21)
+cerulean_sign_anchor: [walk] route to CeruleanCity (26, 21) east
+cerulean_nurse: [walk] route to CeruleanCity_PokemonCenter_1F (7, 4) north
 heal_cerulean: heal
 retries 0
 postconditions:
 position CeruleanCity_PokemonCenter_1F (7, 4) north
 no repeat
+== autostory/plans/05.09-route24-catch-oddish.plan.json
+frlg 05.09-route24-catch-oddish from CeruleanCity_PokemonCenter_1F (7, 4) north: 7 route, 2 game_action, 2 step, 1 heal
+mart_clerk: [walk] route to CeruleanCity_Mart (4, 3) west
+buy_poke_balls: [mart] game_action {"map":"CeruleanCity_Mart","items":[{"item":"poke-ball","quantity":7}]}
+above_oddish_patch: [walk] route to Route24 (3, 13)
+oddish_patch: [run] route to Route24 (3, 19)
+catch_oddish: [capture] game_action {"species":"oddish","catches":1,"encounters":30,"balls":7,"pace":"east"} time_limit_s 1800
+back_to_bridge_hedge: [walk] route to Route24 (12, 14) east
+back_to_bridge_mid: step west => Route24 (11, 14) west
+above_center_ledge: [walk] route to CeruleanCity (25, 17) south
+center_ledge_hop: step south => CeruleanCity (25, 19) south
+cerulean_sign_anchor: [walk] route to CeruleanCity (26, 21) east
+cerulean_nurse: [walk] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal_cerulean: heal
+retries 0
+postconditions:
+none
+no repeat
 == autostory/plans/05.10-cerulean-to-vermilion.plan.json
-frlg 05.10-cerulean-to-vermilion from CeruleanCity_PokemonCenter_1F (7, 4) north: 3 route, 2 step, 2 battle, 1 legs, 1 heal
-west_of_rocket: [run] route to CeruleanCity (32, 7) east
+frlg 05.10-cerulean-to-vermilion from CeruleanCity_PokemonCenter_1F (7, 4) north: 5 route, 2 step, 2 battle, 1 legs, 1 heal
+west_of_rocket: [walk] route to CeruleanCity (32, 7) east
 rocket_trigger: step east
 rocket_grunt: battle => CeruleanCity (33, 7) north
-route6_column15: [run] route to Route6 (15, 14)
+route5_fence: [walk] route to Route5 (29, 33) south
+route6_column15: [walk] route to Route6 (15, 14)
 round_keigo_and_elijah: [run] legs south 19, north 1, north 1, west 8, south 2, east 2
 jeff_line: step east
 camper_jeff: battle => Route6 (10, 33) east
-vermilion_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+vermilion_south_of_house: [walk] route to VermilionCity (22, 10) south
+vermilion_nurse: [walk] route to VermilionCity_PokemonCenter_1F (7, 4) north
 heal_vermilion: heal
 retries 0
 postconditions:
 position VermilionCity_PokemonCenter_1F (7, 4) north
 no repeat
 == autostory/plans/06.01-ss-anne.plan.json
-frlg 06.01-ss-anne from VermilionCity_PokemonCenter_1F (7, 4) north: 7 route, 3 step, 3 scene, 2 legs, 1 battle, 1 talk, 1 heal
-above_ticket_check: [run] route to VermilionCity (23, 32) south
+frlg 06.01-ss-anne from VermilionCity_PokemonCenter_1F (7, 4) north: 12 route, 2 game_action, 3 step, 4 scene, 2 legs, 1 battle, 1 talk, 1 heal
+mart_sign_anchor: [walk] route to VermilionCity (33, 18) east
+vermilion_mart_clerk: [walk] route to VermilionCity_Mart (4, 3) west
+sell_nuggets: [mart_sell] game_action {"item":"nugget","quantity":2}
+buy_ss_anne_supplies: [mart] game_action {"map":"VermilionCity_Mart","items":[{"item":"super-potion","quantity":15},{"item":"awakening","quantity":10}]}
+harbor_west_edge: [walk] route to VermilionCity (22, 30) west
+above_ticket_check: [walk] route to VermilionCity (23, 32) south
 ticket_check: step south
 show_ss_ticket: scene => VermilionCity (23, 33) east
-aboard: [run] route to SSAnne_1F_Corridor (19, 2) south
-past_the_cabins: [run] legs south 8, north 1, west 6, north 1
-below_rival_trigger: [run] route to SSAnne_2F_Corridor (30, 7) north
+aboard: [walk] route to SSAnne_1F_Corridor (19, 2) south
+past_the_cabins: [walk] legs east 1, south 8, north 1, west 7, north 1
+below_rival_trigger: [walk] route to SSAnne_2F_Corridor (30, 7) north
 rival_trigger: step north
 rival_ss_anne: battle => SSAnne_2F_Corridor (30, 6) north
 behind_captain: [run] route to SSAnne_CaptainsOffice (5, 5) north
 captain: talk
 hm01_cut: scene => SSAnne_CaptainsOffice (5, 5) north
-off_2f: [run] route to SSAnne_1F_Corridor (13, 8)
-round_the_sailor: [run] legs east 4, south 1, east 2
-below_ship_door: [run] route to SSAnne_1F_Corridor (19, 2) north
+off_2f: [walk] route to SSAnne_1F_Corridor (13, 8)
+round_the_sailor: [walk] legs east 4, south 1, east 2
+below_ship_door: [walk] route to SSAnne_1F_Corridor (19, 2) north
 off_the_ship: step north
 ss_anne_sails: scene => VermilionCity (23, 32) north
-vermilion_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+ss_anne_sails_finish: scene => VermilionCity (23, 32) north
+pier_north_edge: [walk] route to VermilionCity (23, 28) north
+center_flower_anchor: [walk] route to VermilionCity (13, 7) west
+vermilion_nurse: [walk] route to VermilionCity_PokemonCenter_1F (7, 4) north
 heal_vermilion: heal
 retries 0
 postconditions:
 position VermilionCity_PokemonCenter_1F (7, 4) north
+no repeat
+== autostory/plans/06.02-vermilion-gym-puzzle.plan.json
+frlg 06.02-vermilion-gym-puzzle from VermilionCity_PokemonCenter_1F (7, 4) north: 7 game_action, 6 route, 5 legs, 3 battle, 1 step, 1 heal
+teach_cut: [teach] game_action {"item":"hm01","move":"cut","slot":2}
+teach_dig: [teach] game_action {"item":"tm28","move":"dig","slot":1,"keep":["tackle","bubble","bite","water-pulse","mega-kick","surf"]}
+vermilion_center_out: [walk] route to VermilionCity (15, 8) east
+vermilion_east_lane: [walk] legs east 12, south 6, west 1, south 4 => VermilionCity (26, 18) south
+above_gym_tree: [walk] route to VermilionCity (19, 23) south
+cut_gym_tree: [cut_tree] game_action {"direction":"south"} => VermilionCity (19, 24) south
+gym_door: [walk] route to VermilionCity_Gym (5, 19) north
+west_of_dwayne_line: [run] legs north 4, east 2
+dwayne_sight: [trainer_wait] game_action {"direction":"east"}
+sailor_dwayne: battle => VermilionCity_Gym (8, 15) east
+east_of_baily_line: [run] legs west 4, north 2, west 1
+baily_sight: [trainer_wait] game_action {"direction":"west"}
+engineer_baily: battle => VermilionCity_Gym (2, 13) west
+below_tucker_line: [run] legs east 2, north 4, east 1
+tucker_line: step north
+gentleman_tucker: battle => VermilionCity_Gym (5, 8) north
+trash_cans: [trash_cans] game_action {}
+below_gym_tree: [walk] route to VermilionCity (19, 25) north
+cut_tree_out: [cut_tree] game_action {"direction":"north"} => VermilionCity (19, 24) north
+vermilion_east_return: [walk] route to VermilionCity (26, 18) north
+vermilion_row8_return: [walk] legs north 4, east 1, north 6, west 12 => VermilionCity (15, 8) west
+vermilion_nurse: [walk] route to VermilionCity_PokemonCenter_1F (7, 4) north
+heal_vermilion: heal
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/06.03-route6-grind-to-surge.plan.json
+frlg 06.03-route6-grind-to-surge from VermilionCity_PokemonCenter_1F (7, 4) north: 3 game_action, 7 route, 4 legs, 1 heal
+ready_for_surge: [grind_check] game_action {"slot":1,"level":29,"encounters":150,"pace":"east","heal_every":0} time_limit_s 1800
+route6_south_path: [run] route to Route6 (11, 34) north
+round_isabelle_line: [run] legs north 1, west 4, north 2, east 5, east 1
+grind_for_surge: [grind] game_action {"slot":1,"level":29,"encounters":150,"pace":"east","heal_every":0,"nurse":{"map":"VermilionCity_PokemonCenter_1F","tiles":[[7,4]],"facing":"north"},"skip_if":["ready_for_surge"]} time_limit_s 1800
+west_on_row_31: [run] route to Route6 (7, 31)
+down_to_jeff_row: [walk] legs south 2, east 4
+vermilion_gate_anchor: [walk] route to VermilionCity (22, 5) west
+vermilion_house_wall_anchor: [walk] legs south 3, west 1, north 1 => VermilionCity (21, 7) north
+vermilion_nurse: [walk] route to VermilionCity_PokemonCenter_1F (7, 4) north
+heal_vermilion: heal
+vermilion_center_out: [walk] route to VermilionCity (15, 8) east
+vermilion_east_lane: [walk] legs east 12, south 6, west 1, south 4 => VermilionCity (26, 18) south
+above_gym_tree: [walk] route to VermilionCity (19, 23) south
+cut_gym_tree: [cut_tree] game_action {"direction":"south"} => VermilionCity (19, 24) south
+below_lt_surge: [walk] route to VermilionCity_Gym (5, 3) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/06.04-vermilion-gym-surge.plan.json
+frlg 06.04-vermilion-gym-surge from VermilionCity_Gym (5, 3) north: 1 talk, 1 battle, 3 route, 1 game_action, 1 legs, 1 heal
+challenge_lt_surge: talk
+lt_surge: battle => VermilionCity_Gym (5, 3) north
+below_gym_tree: [walk] route to VermilionCity (19, 25) north
+cut_tree_out: [cut_tree] game_action {"direction":"north"} => VermilionCity (19, 24) north
+vermilion_east_return: [walk] route to VermilionCity (26, 18) north
+vermilion_row8_return: [walk] legs north 4, east 1, north 6, west 12 => VermilionCity (15, 8) west
+vermilion_nurse: [walk] route to VermilionCity_PokemonCenter_1F (7, 4) north
+heal_vermilion: heal
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/07.01-bike-voucher-and-bicycle.plan.json
+frlg 07.01-bike-voucher-and-bicycle from VermilionCity_PokemonCenter_1F (7, 4) north: 8 route, 2 talk, 1 answer, 2 scene, 1 legs, 2 game_action, 1 heal
+below_center: [run] route to VermilionCity (14, 10)
+beside_chairman: [run] route to VermilionCity_PokemonFanClub (4, 4) east
+chairman: talk
+hear_story: answer yes
+bike_voucher: scene => VermilionCity_PokemonFanClub (4, 4) east
+west_of_oaks_aide: [run] route to VermilionCity (22, 10)
+route6_south_path: [walk] route to Route6 (11, 34) north
+round_isabelle_and_elijah: [walk] legs north 1, west 4, north 2, east 9, north 19
+below_cerulean_tree: [walk] route to CeruleanCity (26, 33) north
+cut_cerulean_tree: [cut_tree] game_action {"direction":"north"} => CeruleanCity (26, 32) north
+bike_clerk: [run] route to CeruleanCity_BikeShop (7, 3) east
+talk_bike_clerk: talk
+bicycle: scene => CeruleanCity_BikeShop (7, 3) east
+mart_clerk: [run] route to CeruleanCity_Mart (4, 3) west
+buy_repels: [mart] game_action {"map":"CeruleanCity_Mart","items":[{"item":"repel","quantity":5},{"item":"escape-rope","quantity":2}]}
+cerulean_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal_cerulean: heal
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/07.02-route9-to-route10.plan.json
+frlg 07.02-route9-to-route10 from CeruleanCity_PokemonCenter_1F (7, 4) north: 7 route, 3 game_action, 5 step, 3 battle, 3 legs, 1 heal
+above_cerulean_tree: [walk] route to CeruleanCity (26, 31) south
+cut_cerulean_tree: [cut_tree] game_action {"direction":"south"} => CeruleanCity (26, 32) south
+west_of_route9_tree: [walk] route to Route9 (1, 8) east
+cut_route9_tree: [cut_tree] game_action {"direction":"east"} => Route9 (2, 8) east
+above_alicia_line: [walk] route to Route9 (11, 9) south
+alicia_line: step south
+picnicker_alicia: battle => Route9 (11, 10) south
+alicia_ledge_hop: step south => Route9 (11, 12) south
+west_of_jeremy_sight: [walk] route to Route9 (19, 13) east
+jeremy_sight: [trainer_wait] game_action {"direction":"east"}
+hiker_jeremy: battle => Route9 (20, 13) east
+below_conner_line: [walk] route to Route9 (52, 8) north
+conner_line: step north
+bug_catcher_conner: battle => Route9 (52, 7) north
+round_brice: [walk] legs north 2, west 1, north 2, west 3, north 2, east 16, south 1
+above_east_ledge: step south => Route9 (64, 3) south
+east_ledge_hop: step south => Route9 (64, 5) south
+above_caitlin_line: [walk] legs south 3, east 6
+route10_ledge_end: [walk] route to Route10 (17, 11) east
+below_center_door: [walk] legs west 1, south 12, west 1, north 2, west 5, east 3
+route10_nurse: [walk] route to Route10_PokemonCenter_1F (7, 4) north
+heal_route10: heal
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/08.01-rock-tunnel.plan.json
+frlg 08.01-rock-tunnel from Route10_PokemonCenter_1F (7, 4) north: 7 route, 5 game_action, 10 step, 13 legs, 8 battle
+below_route10_tree: [walk] route to Route10 (10, 21) north
+cut_route10_tree: [cut_tree] game_action {"direction":"north"} => Route10 (10, 20) north
+west_of_tree: step west => Route10 (9, 20) west
+below_rock_tunnel: step west => Route10 (8, 20) west
+use_repel_enter: [use_item] game_action {"item":"repel"}
+rock_tunnel_1f: [walk] route to RockTunnel_1F (17, 2) north
+above_ashton_line: [walk] legs south 6, east 21, west 12, south 1, west 2
+ashton_line: [trainer_line] step south
+pokemaniac_ashton: battle => RockTunnel_1F (24, 10) south
+b1f_south_ladder: [walk] route to RockTunnel_B1F (38, 28) north
+winston_line_end: [walk] legs west 5, south 10, north 1, west 1
+winston_line: [trainer_line] step west
+pokemaniac_winston: battle => RockTunnel_B1F (29, 37) west
+below_martha_line: [walk] legs west 16, north 2, west 2, east 5
+martha_line: [trainer_line] step north
+picnicker_martha: battle => RockTunnel_B1F (16, 33) north
+use_repel_martha: [use_item] game_action {"item":"repel"}
+below_allen_line: [walk] legs east 1, north 5, east 12, north 9, east 11, north 2, west 2, north 5
+allen_line: [trainer_line] step west
+hiker_allen: battle => RockTunnel_B1F (36, 12) west
+west_of_b1f_ladder: [walk] legs west 4, north 10
+1f_west_ladder: [walk] route to RockTunnel_1F (4, 2) north
+above_lenny_line: [walk] legs east 2, south 7
+lenny_line: [trainer_line] step east
+hiker_lenny: battle => RockTunnel_1F (7, 9) east
+west_of_lucas_line: [walk] legs east 4, south 15, east 7, west 4, north 8, east 6
+b1f_middle_ladder: [walk] route to RockTunnel_B1F (27, 12) north
+use_repel_middle_ladder: [use_item] game_action {"item":"repel"}
+east_of_sofia_line: [walk] legs south 3, west 12, south 1, west 2
+sofia_line: [trainer_line] step west
+picnicker_sofia: battle => RockTunnel_B1F (11, 16) west
+east_of_dudley_line: [walk] legs west 3, north 1
+dudley_line: [trainer_line] step west
+hiker_dudley: battle => RockTunnel_B1F (5, 15) west
+past_cooper: [walk] legs west 4, north 13, south 1
+1f_east_ladder: [walk] route to RockTunnel_1F (45, 21) north
+above_dana_line: [walk] legs west 6, south 5, east 6, west 1, south 4, west 5, south 5, west 2, north 3, west 6, north 3, west 3, south 2
+dana_line: [trainer_line] step west
+picnicker_dana: battle => RockTunnel_1F (26, 31) west
+to_dana_repel_wear: [walk] legs west 5 => RockTunnel_1F (21, 31) west
+use_repel_south_mouth: [use_item] game_action {"item":"repel"}
+above_south_mouth: [walk] legs west 4, south 1, west 5, south 5, east 2, north 1, east 5, west 1
+route10_south: [walk] route to Route10 (8, 58) south
+retries 0
+postconditions:
+none
 no repeat
 == autostory/plans/08.02-route10-to-lavender.plan.json
 frlg 08.02-route10-to-lavender from Route10 (8, 58) south: 2 legs, 1 step, 2 route, 1 heal
 route10_east_side: [run] legs east 10, north 2, west 1, east 1, south 8, east 3, south 9, west 10
 route10_ledge_hop: step south => Route10 (11, 75) south
 lavender_north_wall: [run] route to LavenderTown (11, 8) south
-below_center_door: [run] legs west 6, south 1, east 2, west 1
-lavender_nurse: [run] route to LavenderTown_PokemonCenter_1F (7, 4) north
+below_center_door: [walk] legs west 6, south 1, east 2, west 1
+lavender_nurse: [walk] route to LavenderTown_PokemonCenter_1F (7, 4) north
 heal_lavender: heal
 retries 0
 postconditions:
 position LavenderTown_PokemonCenter_1F (7, 4) north
+no repeat
+== autostory/plans/08.03-lavender-to-celadon.plan.json
+frlg 08.03-lavender-to-celadon from LavenderTown_PokemonCenter_1F (7, 4) north: 5 game_action, 10 route, 7 legs, 1 step, 1 battle, 1 heal
+register_bike: [register_bike] game_action {}
+east_of_mart_door: [walk] route to LavenderTown (21, 16) east
+into_lavender_mart: [walk] route to LavenderTown_Mart (4, 2) north
+lavender_mart_clerk: [walk] route to LavenderTown_Mart (4, 3) west
+buy_ropes_and_super_repels: [mart] game_action {"map":"LavenderTown_Mart","items":[{"item":"escape-rope","quantity":4},{"item":"super-repel","quantity":7},{"item":"antidote","quantity":1},{"item":"parlyz-heal","quantity":1}]}
+out_of_lavender_mart: [walk] route to LavenderTown (20, 16) south
+ride_bike: [ride_bike] game_action {}
+lavender_west_edge: [bike] legs west 7, north 9, south 1, west 12, south 2
+route8_east_wall: [bike] route to Route8 (62, 10) west
+east_of_rich_line: [bike] legs south 3, east 1, south 5, west 6
+rich_line: [trainer_line] step west
+gamer_rich: battle => Route8 (55, 18) west
+west_of_glenn_column: [bike] legs west 7, north 11
+route8_row7_west_wall: [bike] legs west 22
+route8_row14_west_wall: [bike] legs south 8, west 14
+east_of_underground_door: [bike] legs east 2, north 10
+below_underground_door: [bike] route to Route8 (13, 5) north
+enter_underground_east: [walk] route to UndergroundPath_EastEntrance (8, 6) north
+to_east_stairs: [taps] legs north 2
+route7_underground_exit: [walk] route to Route7 (7, 15) south
+pidgey_grass: [walk] route to Route7 (14, 6) east
+catch_pidgey: [capture] game_action {"species":"pidgey","catches":1,"encounters":30,"balls":5,"pace":"east"} time_limit_s 1800
+celadon_below_center: [walk] route to CeladonCity (48, 12) north
+celadon_nurse: [center_enter] game_action {} => CeladonCity_PokemonCenter_1F (7, 4) north
+heal_celadon: heal
+retries 0
+postconditions:
+none
 no repeat
 == birth_island/plans/00-to-birth-island.plan.json
 frlg 00-to-birth-island from anywhere outdoors: 2 game_action, 2 route

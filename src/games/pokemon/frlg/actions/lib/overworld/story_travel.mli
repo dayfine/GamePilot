@@ -1,0 +1,25 @@
+(** FRLG AutoStory travel actions: waiting for a looking-around trainer,
+    registering/mounting the Bicycle, and entering/exiting a Pokemon Center. *)
+
+val trainer_wait : Checkpoint_state.t -> Pokemon_engine.Game.game_action
+(** Step one tile in [direction] and wait for a looking-around trainer's dialog.
+*)
+
+val register_bike : Checkpoint_state.t -> Pokemon_engine.Game.game_action
+(** Register the Bicycle on SELECT from the Key Items pocket. *)
+
+val ride_bike : Checkpoint_state.t -> Pokemon_engine.Game.game_action
+(** Press SELECT to mount (or dismount) the registered Bicycle. *)
+
+val center_enter : Checkpoint_state.t -> Pokemon_engine.Game.game_action
+(** Walk through a Pokemon Center's door and up to Nurse Joy. *)
+
+val center_exit : Checkpoint_state.t -> Pokemon_engine.Game.game_action
+(** Walk from Nurse Joy down to the mat and out of a Pokemon Center. *)
+
+val actions :
+  Checkpoint_state.t -> (string * Pokemon_engine.Game.game_action) list
+(** Travel actions registered on {!Checkpoint_game}. *)
+
+val party_moves_kept : string list
+(** Story action names that leave the party's moves unchanged. *)

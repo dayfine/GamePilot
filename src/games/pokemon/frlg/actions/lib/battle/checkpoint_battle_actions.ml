@@ -104,7 +104,37 @@ let story_script t (event : Pokemon_engine.Plan.event) =
       | Ok plan -> Some (Trainer_battles.damage_script plan)
       | Error _ -> None)
 
+let read_active_foe ~log foes =
+  let candidates = List.map String.uppercase_ascii foes in
+  match
+    Frlg_text.Line_reading.read ~ink:Frlg_text.Line_reading.ink
+      (Text_data.small_glyphs ())
+      Frlg_text.Text_lines.battle_foe_name candidates
+  with
+  | Ok (Frlg_text.Line_reading.Read { text; _ }) ->
+      let slug = String.lowercase_ascii text in
+      log ("Battle: foe " ^ slug ^ " is out.");
+      Some slug
+  | Ok (Frlg_text.Line_reading.No_match _) | Error _ -> None
+
+let slots_for_foe ~log foes lead () =
+  match read_active_foe ~log foes with
+  | None -> None
+  | Some foe -> (
+      match Trainer_attackers.plan_for_foes ~foes:[ foe ] [ lead ] with
+      | Ok p -> Some p.lead
+      | Error _ -> None)
+
+let foe_chooser ~log t foes =
+  match (foes, t.party_moves) with
+  | _ :: _, Some ((lead : Room_policy.member) :: _) when lead.slot = 1 ->
+      slots_for_foe ~log foes lead
+  | _ -> fun () -> None
+
 let story_battle t event may_lose =
   let script = story_script t event in
+  let foes = Frlg_battle.Move_matchup.foes_from_text event.why in
+  let choose_slots = foe_chooser ~log:t.config.log t foes in
+  let fight = battle_on t (fun steps -> { steps with choose_slots }) in
   declared t event
-    (Scene_battle.play ?script ~log:t.config.log ~fight:(battle t) ~may_lose ())
+    (Scene_battle.play ?script ~log:t.config.log ~fight ~may_lose ())

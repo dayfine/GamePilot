@@ -233,12 +233,6 @@ let species_types s =
     ~default:[]
 
 let stab_multiplier = 1.5
-let acc_70 = 0.70
-let acc_75 = 0.75
-let acc_80 = 0.80
-let acc_85 = 0.85
-let acc_90 = 0.90
-let acc_95 = 0.95
 
 let stab_bonus lead_species mtype =
   match lead_species with
@@ -257,6 +251,13 @@ let team_effectiveness mtype = function
       let worst = List.fold_left Float.min Float.infinity effs in
       (0.5 *. mean) +. (0.5 *. worst)
 
+let acc_70 = 0.70
+let acc_75 = 0.75
+let acc_80 = 0.80
+let acc_85 = 0.85
+let acc_90 = 0.90
+let acc_95 = 0.95
+
 let move_accuracy = function
   | "mega-kick" | "iron-tail" -> acc_75
   | "blizzard" | "thunder" -> acc_70
@@ -272,7 +273,7 @@ let move_score table ~lead_species ~foes slug =
       let mt = move_type slug in
       let acc = move_accuracy slug in
       let mult = stab_bonus lead_species mt *. team_effectiveness mt foes in
-      Some (float_of_int m.power *. acc *. acc *. mult)
+      Some (float_of_int m.power *. acc *. mult)
   | Some _ | None -> None
 
 let rank_moves table ~lead_species ~foes moves =

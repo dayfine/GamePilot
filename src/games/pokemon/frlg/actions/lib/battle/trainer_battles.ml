@@ -33,8 +33,8 @@ let starter_level_up : B.Level_up_policy.policy =
       [
         { learn = "water-gun"; replacing = Named "tail-whip" };
         { learn = "water-gun"; replacing = Named "bubble" };
-        { learn = "bite"; replacing = Named "tackle" };
         { learn = "bite"; replacing = Named "bubble" };
+        { learn = "bite"; replacing = Named "tackle" };
         { learn = "bite"; replacing = Named "tail-whip" };
       ];
     evolve = true;

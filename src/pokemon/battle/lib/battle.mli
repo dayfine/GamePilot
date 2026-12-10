@@ -101,6 +101,9 @@ type 'pocket game_steps = {
       (** True when the active battler's HP is low enough to heal before
           attacking. Returns [false] where the game steps do not read battle HP.
       *)
+  choose_slots : unit -> int list option;
+      (** Optional per-turn move-slot preference (e.g. ranked against the active
+          foe); [None] keeps the script's static [Attack] slot order. *)
 }
 (** The verbs a battle is played with. *)
 

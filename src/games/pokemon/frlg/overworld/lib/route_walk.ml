@@ -16,14 +16,10 @@ type at = { place : Connected_maps.place; facing : Direction.t option }
 
 let after_leg_watch_ms = 500
 let after_wild_leg_watch_ms = 3500
-
-(* Times a walk goes on before a sign the plan did not walk into. *)
 let max_sign_rejoins = 2
 
 exception Walk_failed of Pokemon_engine.Failure.cause
 
-(* Why a leg stopped short: something on the way, like a sign, or a trainer's
-   battle mid-leg that placed the player, as a crossing's stop. *)
 type leg_stop =
   | Sign_ahead
   | Placed_by_trainer of Frlg_steps.world * at * Trainer_sight.trainer list
@@ -105,7 +101,7 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
     fade
   in
   (* Counted from the screen (Walked_tiles.counts). *)
-  let before = Walked_tiles.before_hold leg ~seen in
+  let before = Walked_tiles.before_hold ~tiles:spec.tiles leg ~seen in
   let rec do_hold spec =
     let fade = hold_spec spec in
     if leg.warps then
@@ -142,6 +138,12 @@ let walk_plain t ~beaten ?(seen = false) at
   | Ok (Turn d) ->
       if at.facing <> Some d then
         ignore (Effects.submit (Route_legs.turn_tap d))
+  | Ok (Tap_steps { direction; tiles; hold_ms; release_ms; turn_first }) ->
+      t.log
+        (Printf.sprintf "Route (bike): %s %d" (Direction.name direction) tiles);
+      Route_legs.tap_commands direction ~tiles ~hold_ms ~release_ms ~turn_first
+      |> List.iter (fun c -> ignore (Effects.submit c));
+      Walked_trail.walked t.world t.walked leg
   | Ok (Hold { spec; running; warps = _; wild; turn_first }) ->
       t.log ("Route: " ^ Grid_walker.Leg_spec.to_string spec);
       hold t ~beaten leg spec ~running ~wild ~turn_first ~seen;
@@ -213,15 +215,14 @@ let walk_one t ~beaten at (leg : Connected_maps.place Grid_planning.Leg.t) =
       let at = { place = at; facing = Some leg.direction } in
       Stopped_by_trainer (world, at, fought @ beaten)
 
-let last_leg legs = List.nth legs (List.length legs - 1)
-
 let replan_to t place facing (goal : Connected_maps.place Grid_planning.Leg.t) =
   Grid_planning.Leg_planner.plan (Frlg_steps.model t.world) ~start:place
     ~start_facing:(Some facing)
     ~at_goal:(fun p -> Connected_maps.compare_place p goal.finish = 0)
     ~goal_facing:(Some goal.facing_after)
 
-let replan t place facing legs = replan_to t place facing (last_leg legs)
+let replan t place facing legs =
+  replan_to t place facing (List.nth legs (List.length legs - 1))
 
 let blocked_failure (leg : Connected_maps.place Grid_planning.Leg.t) why =
   fail "leg_blocked" "%s: a message at every hold; %s"

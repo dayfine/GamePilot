@@ -34,7 +34,7 @@
       {
         "id": "below_franklin_line",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "Route25",

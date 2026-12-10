@@ -34,7 +34,7 @@
       {
         "id": "above_cerulean_ledge",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "CeruleanCity",
@@ -62,9 +62,38 @@
         "why": "down the ledge (27, 1)"
       },
       {
+        "id": "below_cerulean_ledge",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "CeruleanCity",
+            "tiles": [
+              [25, 21]
+            ]
+          }
+        },
+        "why": "south into Cerulean City onto row 21"
+      },
+      {
+        "id": "cerulean_sign_anchor",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "CeruleanCity",
+            "tiles": [
+              [26, 21]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "anchor east against the Gym sign at (27, 21)"
+      },
+      {
         "id": "cerulean_nurse",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "CeruleanCity_PokemonCenter_1F",

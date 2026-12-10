@@ -174,7 +174,16 @@ let counts (leg : Connected_maps.place Grid_planning.Leg.t) ~seen =
 let may_be_blocked w (leg : Connected_maps.place Grid_planning.Leg.t) =
   List.exists (Frlg_steps.may_wander_onto w) (Walked_trail.leg_tiles w leg)
 
-let before_hold leg ~seen = if counts leg ~seen then shot () else None
+let hopped ?tiles (leg : Connected_maps.place Grid_planning.Leg.t) =
+  match tiles with
+  | Some t when leg.start.map = leg.finish.map ->
+      abs (leg.finish.tile.x - leg.start.tile.x)
+      + abs (leg.finish.tile.y - leg.start.tile.y)
+      <> t
+  | Some _ | None -> false
+
+let before_hold ?tiles leg ~seen =
+  if counts leg ~seen && not (hopped ?tiles leg) then shot () else None
 
 type verdict =
   | Walked_all

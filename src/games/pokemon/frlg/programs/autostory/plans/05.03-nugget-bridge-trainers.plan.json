@@ -34,7 +34,7 @@
       {
         "id": "below_cale_line",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "Route24",
@@ -222,9 +222,38 @@
         "why": "south down column 23 to the wall at (23, 15) to absorb the Route24->CeruleanCity connection stall"
       },
       {
+        "id": "below_cerulean_ledge",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "CeruleanCity",
+            "tiles": [
+              [25, 21]
+            ]
+          }
+        },
+        "why": "hop the ledge east of the Center onto row 21"
+      },
+      {
+        "id": "cerulean_sign_anchor",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "CeruleanCity",
+            "tiles": [
+              [26, 21]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "anchor east against the Gym sign at (27, 21)"
+      },
+      {
         "id": "cerulean_nurse",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "CeruleanCity_PokemonCenter_1F",
