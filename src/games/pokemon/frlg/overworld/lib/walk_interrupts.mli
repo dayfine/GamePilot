@@ -36,15 +36,26 @@ val trainer_battle_watch_ms : int
     the watch ends sooner once the screen stands still for 1 s with no dip
     ({!Leg_end_still}): a sign's or a Repel's message starts no battle. *)
 
+val message_delay_ms : console:bool -> int
+(** From the step that set a message off to its box being seen: 400 on mGBA (the
+    sim's, not calibrated), 250 on the console. *)
+
+type delays = { flash_ms : int; message_ms : int }
+(** A wild battle's flash and a message's box, each from the step that set it
+    off to its being seen ({!wild_flash_delay_ms}, {!message_delay_ms}): how an
+    open leg's walker places the player when one stops it. *)
+
+val delays : console:bool -> delays
+(** mGBA's, or the console's. *)
+
 val wild_flash :
   ?delay_ms:int ->
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   unit ->
   Grid_walker.Leg_interrupt.t
 (** A wild battle's first flashes, cleared by [flee] (which leaves the player on
-    the overworld), timed back by [delay_ms] (default mGBA's
-    {!wild_flash_delay_ms}). Each call watches with a fresh {!Battle_flash.t}.
-*)
+    the overworld), timed back by [delay_ms] (default mGBA's). Each call watches
+    with a fresh {!Battle_flash.t}. *)
 
 val wild_battle :
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
@@ -52,6 +63,7 @@ val wild_battle :
 (** A wild battle's screen, when its flashes were missed; cleared by [flee]. *)
 
 val message :
+  ?delay_ms:int ->
   ?fight_trainer:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   unit ->
   Grid_walker.Leg_interrupt.t
@@ -62,16 +74,16 @@ val message :
 *)
 
 val for_leg :
-  ?flash_delay_ms:int ->
+  ?delays:delays ->
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   wild:bool ->
   unit ->
   Grid_walker.Leg_interrupt.t list
 (** A battle's flashes, its screen, then a message, on a leg where a wild battle
-    can start; else only a message. *)
+    can start; else only a message; timed back by [delays] (default mGBA's). *)
 
 val for_leg_fighting :
-  ?flash_delay_ms:int ->
+  ?delays:delays ->
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   fight_trainer:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   wild:bool ->

@@ -17,13 +17,27 @@ let console_flash_delay_ms = 380
 let wild_flash_delay_ms ~console =
   if console then console_flash_delay_ms else mgba_flash_delay_ms
 
+(* The box shows as the step ends; then video lag. 400 is the overworld sim's
+   and not calibrated on mGBA. On the Switch a Repel's message ending a running
+   leg's second step was seen 497 ms into the hold, which 400 reckons a tile
+   short: 250 places it on its tile, within half a running tile. *)
+let mgba_message_delay_ms = 400
+let console_message_delay_ms = 250
+
+let message_delay_ms ~console =
+  if console then console_message_delay_ms else mgba_message_delay_ms
+
+type delays = { flash_ms : int; message_ms : int }
+
+let delays ~console =
+  if console then
+    { flash_ms = console_flash_delay_ms; message_ms = console_message_delay_ms }
+  else { flash_ms = mgba_flash_delay_ms; message_ms = mgba_message_delay_ms }
+
 (* A hold's release can leave a step to finish (16 frames), and the flash
    fires 13 frames after it. *)
 let flash_watch_ms = 600
 let trainer_battle_watch_ms = 6000
-
-(* The box shows as the step ends; then video lag. Not calibrated yet. *)
-let message_delay_ms = 400
 
 (* B presses that close a message: up to 5, a second apart. *)
 let max_b_presses = 5
@@ -93,28 +107,27 @@ let clear_message ?fight_trainer () =
           | Error cause -> raise (Flee_failed cause)))
   | Holds _ | Timeout -> ()
 
-let message ?fight_trainer () : Grid_walker.Leg_interrupt.t =
+let message ?(delay_ms = mgba_message_delay_ms) ?fight_trainer () :
+    Grid_walker.Leg_interrupt.t =
   {
     name = "a message";
     kind = Dialogue;
     seen = Dialog.dialog_up;
-    detection_delay_ms = message_delay_ms;
+    detection_delay_ms = delay_ms;
     clear = clear_message ?fight_trainer;
   }
 
-let for_leg ?flash_delay_ms ~flee ~wild () =
+let for_leg ?(delays = delays ~console:false) ~flee ~wild () =
+  let msg = message ~delay_ms:delays.message_ms () in
   if wild then
-    [
-      wild_flash ?delay_ms:flash_delay_ms ~flee ();
-      wild_battle ~flee;
-      message ();
-    ]
-  else [ message () ]
+    [ wild_flash ~delay_ms:delays.flash_ms ~flee (); wild_battle ~flee; msg ]
+  else [ msg ]
 
-let for_leg_fighting ?flash_delay_ms ~flee ~fight_trainer ~wild () =
-  let msg = message ~fight_trainer () in
+let for_leg_fighting ?(delays = delays ~console:false) ~flee ~fight_trainer
+    ~wild () =
+  let msg = message ~delay_ms:delays.message_ms ~fight_trainer () in
   if wild then
-    [ wild_flash ?delay_ms:flash_delay_ms ~flee (); wild_battle ~flee; msg ]
+    [ wild_flash ~delay_ms:delays.flash_ms ~flee (); wild_battle ~flee; msg ]
   else [ msg ]
 
 let watched f =
