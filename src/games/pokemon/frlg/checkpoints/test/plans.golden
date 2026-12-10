@@ -1320,13 +1320,113 @@ postconditions:
 none
 no repeat
 == autostory/plans/16.06b-saffron-to-gym.plan.json
-frlg 16.06b-saffron-to-gym from SaffronCity_PokemonCenter_1F (7, 4) north: 4 route, 1 legs, 1 scene
+frlg 16.06b-saffron-to-gym from SaffronCity_PokemonCenter_1F (7, 4) north: 3 route, 2 legs, 1 scene
 below_center_row_40: [run] route to SaffronCity (24, 40) south
 east_wall_row_40: [run] route to SaffronCity (52, 40) east
 below_row_14_wall: [run] route to SaffronCity (52, 15) north
-below_gym_door: [run] route to SaffronCity (46, 15) west
+below_gym_door: [taps] legs west 6 => SaffronCity (46, 15) west
 into_gym: [taps] legs north 3
 gym_fade: scene => SaffronCity_Gym (14, 23) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/17.01-saffron-gym-pads.plan.json
+frlg 17.01-saffron-gym-pads from SaffronCity_Gym (14, 23) north: 6 route, 4 step
+by_pad_to_bottom_right: [run] route to SaffronCity_Gym (17, 20) east
+pad_to_bottom_right: step east => SaffronCity_Gym (28, 23) east
+along_row_22: [run] route to SaffronCity_Gym (20, 22) west
+below_pad_to_top_right: [run] route to SaffronCity_Gym (20, 21) north
+pad_to_top_right: step north => SaffronCity_Gym (28, 4) north
+by_pad_to_top_left: [run] route to SaffronCity_Gym (20, 6) south
+pad_to_top_left: step south => SaffronCity_Gym (0, 4) south
+by_pad_to_sabrina: [run] route to SaffronCity_Gym (0, 6) south
+pad_to_sabrina: step south => SaffronCity_Gym (18, 15) south
+below_sabrina: [walk] route to SaffronCity_Gym (14, 12) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/17.02-saffron-gym-sabrina.plan.json
+frlg 17.02-saffron-gym-sabrina from SaffronCity_Gym (14, 12) north: 2 game_action, 1 talk
+lead_lv46_for_sabrina: [level] game_action {"slot":1,"min":46}
+challenge_sabrina: talk
+sabrina: [setup_battle] game_action {"trainer":"TRAINER_LEADER_SABRINA","foes":["kadabra","mr-mime","venomoth","alakazam"],"policy":"goal-based-setup","setup_spa":0,"setup_accuracy":0,"setup_outspeed":true,"setup_guard_accuracy":true,"foe_threats":[[84,0,5,57,28,0,0],[71,0,3,45,22,0,0],[73,12,12,26,13,0,0],[108,47,47,96,48,0,0]]} => SaffronCity_Gym (14, 12) north time_limit_s 1800
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/17.02b-saffron-gym-out-heal.plan.json
+frlg 17.02b-saffron-gym-out-heal from SaffronCity_Gym (14, 12) north: 3 game_action, 1 route, 1 heal
+escape_rope: [use_item] game_action {"item":"escape-rope"} => SaffronCity (46, 13) south
+fly_saffron: [fly] game_action {"town":"SaffronCity","slot":4} => SaffronCity (24, 39) south
+below_center_door: [run] route to SaffronCity (24, 39) north
+saffron_nurse: [center_enter] game_action {} => SaffronCity_PokemonCenter_1F (7, 4) north
+heal_saffron: heal
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/17.03-celadon-x-accuracies.plan.json
+frlg 17.03-celadon-x-accuracies from SaffronCity_PokemonCenter_1F (7, 4) north: 6 route, 6 game_action
+saffron_outside: [run] route to SaffronCity (24, 39) south
+fly_celadon: [fly] game_action {"town":"CeladonCity","slot":4} => CeladonCity (48, 12) south
+below_store_lift: [walk] route to CeladonCity_DepartmentStore_1F (6, 2) north
+lift_to_5f: [lift_floor] game_action {"from":"1F","to":"5F"} => CeladonCity_DepartmentStore_5F (6, 2) south
+x_items_clerk: [run] route to CeladonCity_DepartmentStore_5F (3, 7) west
+buy_x_accuracies: [mart] game_action {"map":"CeladonCity_DepartmentStore_5F","items":[{"item":"x-accuracy","quantity":2}]}
+below_5f_lift: [run] route to CeladonCity_DepartmentStore_5F (6, 2) north
+lift_to_1f: [lift_floor] game_action {"from":"5F","to":"1F"} => CeladonCity_DepartmentStore_1F (6, 2) south
+out_of_store: [run] route to CeladonCity (11, 15) south
+fly_saffron: [fly] game_action {"town":"SaffronCity","slot":4} => SaffronCity (24, 39) south
+below_center_door: [run] route to SaffronCity (24, 39) north
+saffron_nurse: [center_enter] game_action {} => SaffronCity_PokemonCenter_1F (7, 4) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/18.01-saffron-to-viridian-gym.plan.json
+frlg 18.01-saffron-to-viridian-gym from SaffronCity_PokemonCenter_1F (7, 4) north: 3 route, 2 game_action, 1 step, 1 battle
+saffron_outside: [run] route to SaffronCity (24, 39) south
+fly_viridian: [fly] game_action {"town":"ViridianCity","slot":4} => ViridianCity (26, 27) south
+into_gym: [walk] route to ViridianCity_Gym (17, 22) north
+below_warren_line: [run] route to ViridianCity_Gym (15, 8) north
+lead_lv47_for_the_gym: [level] game_action {"slot":1,"min":47}
+warren_line: [trainer_line] step north
+warren: battle => ViridianCity_Gym (15, 7) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/18.02-viridian-gym-to-giovanni.plan.json
+frlg 18.02-viridian-gym-to-giovanni from ViridianCity_Gym (15, 7) north: 2 legs, 1 talk, 1 battle, 1 route
+right_of_takashi: [taps] legs east 1, south 6, east 3, north 1, north 1 => ViridianCity_Gym (11, 2) west
+challenge_takashi: talk
+takashi: battle => ViridianCity_Gym (11, 2) west
+off_takashi_row: [taps] legs south 1, east 1 => ViridianCity_Gym (18, 14) south
+below_giovanni: [walk] route to ViridianCity_Gym (2, 3) north fighting trainers
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/18.03-viridian-gym-giovanni.plan.json
+frlg 18.03-viridian-gym-giovanni from ViridianCity_Gym (2, 3) north: 2 game_action, 1 talk
+lead_lv50_for_giovanni: [level] game_action {"slot":1,"min":50}
+challenge_giovanni: talk
+giovanni: [setup_battle] game_action {"trainer":"TRAINER_LEADER_GIOVANNI","foes":["rhyhorn","dugtrio","nidoqueen","nidoking","rhydon"],"policy":"solo-recovery","foe_threats":[[27,45,36,126,59,0,0],[105,36,36,75,37,1,0],[71,41,41,84,42,0,0],[81,48,45,99,49,0,0],[27,52,41,140,69,0,0]]} => ViridianCity_Gym (2, 3) north time_limit_s 1800
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/18.03b-viridian-gym-out-heal.plan.json
+frlg 18.03b-viridian-gym-out-heal from ViridianCity_Gym (2, 3) north: 3 route, 1 legs, 2 game_action, 1 heal
+to_exit_spinners: [walk] route to ViridianCity_Gym (10, 3) east fighting trainers
+ride_exit_spinners: [taps] legs east 1, east 1 => ViridianCity_Gym (18, 14) south
+gym_exit: [walk] route to ViridianCity (36, 11) south
+fly_viridian: [fly] game_action {"town":"ViridianCity","slot":4} => ViridianCity (26, 27) south
+below_center_door: [run] route to ViridianCity (26, 27) north
+viridian_nurse: [center_enter] game_action {} => ViridianCity_PokemonCenter_1F (7, 4) north
+heal_viridian: heal
 retries 0
 postconditions:
 none

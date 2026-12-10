@@ -47,7 +47,7 @@ Fly, with the commands below.
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 16.06b-saffron-to-gym --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 18.03b-viridian-gym-out-heal --mode verification
 ```
 <!-- /generated -->
 
@@ -132,8 +132,16 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 16.0
 | 16.05b-silph-co-master-ball | Silph Co. 11F: the president and the MASTER BALL |
 | 16.06-silph-co-escape-heal | Silph Co. to Saffron: Escape Rope out, Fly to the Center |
 | 16.06b-saffron-to-gym | Saffron City: from the Center to the Gym's door |
+| 17.01-saffron-gym-pads | Saffron Gym: the teleport pads from the door to Sabrina's room |
+| 17.02-saffron-gym-sabrina | Saffron Gym: Sabrina and the MARSHBADGE |
+| 17.02b-saffron-gym-out-heal | Out of Saffron Gym by Escape Rope, Fly to Saffron's Center and heal |
+| 17.03-celadon-x-accuracies | Fly to Celadon for 2 X Accuracies on the Department Store's 5F, Fly back to Saffron's Center |
+| 18.01-saffron-to-viridian-gym | Saffron to Viridian Gym: Fly, Warren |
+| 18.02-viridian-gym-to-giovanni | Viridian Gym: Takashi, to Giovanni |
+| 18.03-viridian-gym-giovanni | Viridian Gym: Giovanni and the EARTHBADGE |
+| 18.03b-viridian-gym-out-heal | Out of the gym, Fly to Viridian's Center and heal |
 
-<!-- plans: 6323986e5e48 -->
+<!-- plans: 8d9dce4d2e76 -->
 <!-- /generated -->
 
 ## When it stops
@@ -217,6 +225,14 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 16.0
 | 16.05b-silph-co-master-ball | at the start, SilphCo_11F |
 | 16.06-silph-co-escape-heal | a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, SilphCo_11F |
 | 16.06b-saffron-to-gym | at the start, SaffronCity_PokemonCenter_1F |
+| 17.01-saffron-gym-pads | at the start, SaffronCity_Gym |
+| 17.02-saffron-gym-sabrina | at the start, SaffronCity_Gym |
+| 17.02b-saffron-gym-out-heal | a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, SaffronCity_Gym |
+| 17.03-celadon-x-accuracies | a member knows fly (fly); the thunder badge (fly); money at least ¥1900 (mart); at the start, SaffronCity_PokemonCenter_1F |
+| 18.01-saffron-to-viridian-gym | a member knows fly (fly); the thunder badge (fly); at the start, SaffronCity_PokemonCenter_1F |
+| 18.02-viridian-gym-to-giovanni | at the start, ViridianCity_Gym |
+| 18.03-viridian-gym-giovanni | at the start, ViridianCity_Gym |
+| 18.03b-viridian-gym-out-heal | a member knows fly (fly); the thunder badge (fly); at the start, ViridianCity_Gym |
 <!-- /generated -->
 
 ## Known limits

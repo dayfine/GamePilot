@@ -66,18 +66,24 @@
       },
       {
         "id": "below_gym_door",
-        "kind": "route",
-        "action": "run",
+        "kind": "legs",
+        "action": "taps",
         "args": {
-          "target": {
-            "map": "SaffronCity",
-            "tiles": [
-              [46, 15]
-            ],
-            "facing": "west"
-          }
+          "legs": [
+            {
+              "direction": "west",
+              "tiles": 6
+            }
+          ]
         },
-        "why": "west along row 15 to column 46, below the gap in row 14 (45..47, 14) that leads to the Gym's door (46, 12)"
+        "declared_after": {
+          "map": "SaffronCity",
+          "tiles": [
+            [46, 15]
+          ],
+          "facing": "west"
+        },
+        "why": "west along row 15 to column 46 by taps (exact tile count from the east wall), below the gap in row 14 (45..47, 14) that leads to the Gym's door (46, 12)"
       },
       {
         "id": "into_gym",

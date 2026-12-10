@@ -25,6 +25,23 @@ let confirms ~where args =
   F.records ~where "route" args (fun ~where w ->
       F.bool_or ~where ~default:false confirm_field w)
 
+(* The walk marks confirm waypoints by name (Sv_walk.Plan_route), so a route with a
+   confirm waypoint names each waypoint once. *)
+let unique_names ~where (waypoints : waypoint list) =
+  let names = List.map (fun (w : waypoint) -> w.name) waypoints in
+  let confirmed = List.exists (fun (w : waypoint) -> w.confirm) waypoints in
+  match
+    List.find_opt
+      (fun n -> List.length (List.filter (String.equal n) names) > 1)
+      names
+  with
+  | Some n when confirmed ->
+      F.error
+        "%sroute names %s twice; a route with a confirm waypoint names each \
+         waypoint once."
+        where n
+  | _ -> Ok waypoints
+
 let start_opt ~where args =
   match List.assoc_opt "start" args with
   | None -> Ok None
@@ -56,11 +73,8 @@ let route_path ~where args =
            (fun (k, _) -> not (List.mem k [ "start"; "by"; "dash_from_px" ]))
            args)
     in
-    let+ confirms = confirms ~where args in
-    Route
-      {
-        map;
-        start;
-        waypoints = List.map2 to_walk_waypoint waypoints confirms;
-        dash_from_px;
-      }
+    let* confirms = confirms ~where args in
+    let+ waypoints =
+      unique_names ~where (List.map2 to_walk_waypoint waypoints confirms)
+    in
+    Route { map; start; waypoints; dash_from_px }

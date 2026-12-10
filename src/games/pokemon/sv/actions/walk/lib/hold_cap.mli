@@ -1,7 +1,7 @@
 (** How long a map walk's hold may go before it reads ({!Map_walk}): from an
     estimate at most {!estimate_hold_ms}, into a confirm waypoint at most
     {!Confirm_arrival.hold_ms}. A capped hold is a look ahead, not one of the
-    leg's corrections. Moved from {!Map_walk}, with the confirm cap added. *)
+    leg's corrections. *)
 
 val estimate_hold_ms : int
 (** The longest hold from an estimate (3000 ms). *)
