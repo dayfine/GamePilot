@@ -7,7 +7,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Starter RNG starts from a save south of the table, facing the ball. The fork's 00.04: GamePilot puts a lettered id before the bare one, so it is 00.04a here. Ported from the fork's AutoStory plan (PokemonSimulation data/story/frlg-authored/frlg-00.04.plan.json; the fork's StoryData). Its sections: lab_table (Oak's lab, below Squirtle's ball): below_squirtle.",
+    "notes": "Starter RNG starts from a save south of the table, facing the ball. Ported from the fork's AutoStory plan (PokemonSimulation data/story/frlg-authored/frlg-00.04.plan.json; the fork's StoryData). Its sections: lab_table (Oak's lab, below Squirtle's ball): below_squirtle.",
     "postconditions": {
       "position": {
         "map": "PalletTown_ProfessorOaksLab",
@@ -19,7 +19,7 @@
     }
   },
   "checkpoint": {
-    "id": "00.04a",
+    "id": "01.05-to-squirtle",
     "title": "to Squirtle's ball, south of the table",
     "start": {
       "map": "PalletTown_ProfessorOaksLab",

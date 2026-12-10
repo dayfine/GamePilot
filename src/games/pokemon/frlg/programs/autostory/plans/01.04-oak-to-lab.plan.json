@@ -18,7 +18,7 @@
     }
   },
   "checkpoint": {
-    "id": "00.03",
+    "id": "01.04-oak-to-lab",
     "title": "Oak stops the player and walks them to the lab",
     "start": {
       "map": "PalletTown",

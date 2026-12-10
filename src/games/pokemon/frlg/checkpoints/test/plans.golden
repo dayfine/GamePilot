@@ -42,31 +42,31 @@ postconditions:
 item retro-mail used 1
 marks mail, mail, mail, mail, mail, none
 no repeat
-== autostory/plans/00.01a.plan.json
-frlg 00.01a from (no start): 1 new_game, 1 game_settings
+== autostory/plans/01.01-new-game.plan.json
+frlg 01.01-new-game from (no start): 1 new_game, 1 game_settings
 intro: new_game => PalletTown_PlayersHouse_2F (6, 6) north
 options: game_settings
 retries 0
 postconditions:
 position PalletTown_PlayersHouse_2F (6, 6) north
 no repeat
-== autostory/plans/00.01b.plan.json
-frlg 00.01b from PalletTown_PlayersHouse_2F (6, 6) north: 1 game_action, 1 game_settings
+== autostory/plans/01.02-bedroom-save.plan.json
+frlg 01.02-bedroom-save from PalletTown_PlayersHouse_2F (6, 6) north: 1 game_action, 1 game_settings
 close_trainer_card: [close_trainer_card] game_action {} => PalletTown_PlayersHouse_2F (6, 6) north
 options: game_settings
 retries 0
 postconditions:
 position PalletTown_PlayersHouse_2F (6, 6) north
 no repeat
-== autostory/plans/00.02.plan.json
-frlg 00.02 from PalletTown_PlayersHouse_2F (6, 6) north: 1 route
+== autostory/plans/01.03-bedroom-to-pallet.plan.json
+frlg 01.03-bedroom-to-pallet from PalletTown_PlayersHouse_2F (6, 6) north: 1 route
 front_door: [walk] route to PalletTown (6, 8)
 retries 0
 postconditions:
 position PalletTown (6, 8)
 no repeat
-== autostory/plans/00.03.plan.json
-frlg 00.03 from PalletTown (6, 8) south: 1 route, 1 step, 1 scene
+== autostory/plans/01.04-oak-to-lab.plan.json
+frlg 01.04-oak-to-lab from PalletTown (6, 8) south: 1 route, 1 step, 1 scene
 below_oaks_trigger: [walk] route to PalletTown (12, 2) north
 oaks_trigger: step north
 to_the_lab: scene => PalletTown_ProfessorOaksLab (6, 4) north
@@ -74,15 +74,15 @@ retries 0
 postconditions:
 position PalletTown_ProfessorOaksLab (6, 4) north
 no repeat
-== autostory/plans/00.04a.plan.json
-frlg 00.04a from PalletTown_ProfessorOaksLab (6, 4) north: 1 route
+== autostory/plans/01.05-to-squirtle.plan.json
+frlg 01.05-to-squirtle from PalletTown_ProfessorOaksLab (6, 4) north: 1 route
 below_squirtle: [walk] route to PalletTown_ProfessorOaksLab (9, 5) north
 retries 0
 postconditions:
 position PalletTown_ProfessorOaksLab (9, 5) north
 no repeat
-== autostory/plans/00.04b.plan.json
-frlg 00.04b from PalletTown_ProfessorOaksLab (9, 5) north: 2 answer, 1 scene, 1 route, 1 step, 1 battle
+== autostory/plans/01.06-squirtle-and-rival.plan.json
+frlg 01.06-squirtle-and-rival from PalletTown_ProfessorOaksLab (9, 5) north: 2 answer, 1 scene, 1 route, 1 step, 1 battle
 choose_squirtle: answer yes
 no_nickname: answer no
 rival_takes_bulbasaur: scene => PalletTown_ProfessorOaksLab (9, 5) north
@@ -93,8 +93,8 @@ retries 0
 postconditions:
 position PalletTown_ProfessorOaksLab (7, 8) south
 no repeat
-== autostory/plans/00.06.plan.json
-frlg 00.06 from ViridianCity_Mart (4, 3) west: 1 route, 1 talk, 1 scene
+== autostory/plans/02.02-parcel-to-pokedex.plan.json
+frlg 02.02-parcel-to-pokedex from ViridianCity_Mart (4, 3) west: 1 route, 1 talk, 1 scene
 below_oak: [walk] route to PalletTown_ProfessorOaksLab (6, 4) north
 give_parcel: talk
 pokedex_scene: scene => PalletTown_ProfessorOaksLab (6, 4) south
@@ -102,8 +102,8 @@ retries 0
 postconditions:
 position PalletTown_ProfessorOaksLab (6, 4) south
 no repeat
-== autostory/plans/00.08.plan.json
-frlg 00.08 from ViridianForest (29, 62) north: 2 legs, 3 route, 1 heal
+== autostory/plans/03.01-viridian-forest.plan.json
+frlg 03.01-viridian-forest from ViridianForest (29, 62) north: 2 legs, 3 route, 1 heal
 forest_east: [walk] legs fighting east 1, north 4, east 14, north 15
 forest_north: [walk] route to ViridianForest (39, 25) fighting
 forest_exit: [walk] legs fighting north 10, west 12, south 10, west 6, north 20, south 1, west 10, south 27, west 8, north 20, east 1
@@ -114,8 +114,8 @@ retries 0
 postconditions:
 position PewterCity_PokemonCenter_1F (7, 4) north
 no repeat
-== autostory/plans/00.09.plan.json
-frlg 00.09 from PewterCity_PokemonCenter_1F (7, 4) north: 2 route, 1 step, 2 battle, 1 ready, 1 talk
+== autostory/plans/03.02-pewter-gym.plan.json
+frlg 03.02-pewter-gym from PewterCity_PokemonCenter_1F (7, 4) north: 2 route, 1 step, 2 battle, 1 ready, 1 talk
 below_liam_line: [walk] route to PewterCity_Gym (6, 9) north
 liam_line: step north
 camper_liam: battle => PewterCity_Gym (6, 8) north
@@ -127,8 +127,8 @@ retries 0
 postconditions:
 position PewterCity_Gym (6, 6) north
 no repeat
-== autostory/plans/00.10.plan.json
-frlg 00.10 from PewterCity_Gym (6, 6) north: 2 route, 1 step, 1 scene
+== autostory/plans/03.03-running-shoes.plan.json
+frlg 03.03-running-shoes from PewterCity_Gym (6, 6) north: 2 route, 1 step, 1 scene
 before_aide_trigger: [walk] route to PewterCity (45, 21) east
 aide_trigger: step east
 shoes_from_aide: scene => PewterCity (46, 21) north
@@ -137,8 +137,8 @@ retries 0
 postconditions:
 position PewterCity (17, 26) south
 no repeat
-== autostory/plans/00.11.plan.json
-frlg 00.11 from PewterCity (17, 26) south: 2 route, 1 heal, 4 legs, 3 step, 3 battle
+== autostory/plans/04.01-route3-trainers.plan.json
+frlg 04.01-route3-trainers from PewterCity (17, 26) south: 2 route, 1 heal, 4 legs, 3 step, 3 battle
 pewter_nurse: [run] route to PewterCity_PokemonCenter_1F (7, 4) north
 heal_pewter: heal
 west_of_janice_line: [run] route to Route3 (13, 8)
@@ -156,8 +156,8 @@ retries 0
 postconditions:
 none
 no repeat
-== autostory/plans/00.12a.plan.json
-frlg 00.12a from Route3 (36, 8) south: 2 route, 1 heal
+== autostory/plans/04.02-to-magikarp-salesman.plan.json
+frlg 04.02-to-magikarp-salesman from Route3 (36, 8) south: 2 route, 1 heal
 route4_nurse: [run] route to Route4_PokemonCenter_1F (7, 4) north
 heal_route4: heal
 before_salesman: [run] route to Route4_PokemonCenter_1F (2, 3) west
@@ -165,35 +165,41 @@ retries 0
 postconditions:
 position Route4_PokemonCenter_1F (2, 3) west
 no repeat
-== autostory/plans/00.16.plan.json
-frlg 00.16 from CeruleanCity (23, 6) south: 3 route, 1 heal, 6 step, 6 battle, 4 legs, 1 ready
-cerulean_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
-heal_cerulean: heal
+== autostory/plans/05.03-nugget-bridge-trainers.plan.json
+frlg 05.03-nugget-bridge-trainers from CeruleanCity_PokemonCenter_1F (7, 4) north: 7 route, 5 step, 5 battle, 1 heal
 below_cale_line: [run] route to Route24 (11, 32) north
 cale_line: step north
 bug_catcher_cale: battle => Route24 (11, 31) north
-below_ali_line: [run] legs north 2
+below_ali_line: [run] route to Route24 (11, 29) north
 ali_line: step north
 lass_ali: battle => Route24 (11, 28) north
-below_timmy_line: [run] legs north 2
+below_timmy_line: [run] route to Route24 (11, 26) north
 timmy_line: step north
 youngster_timmy: battle => Route24 (11, 25) north
-below_reli_line: [run] legs north 2
+below_reli_line: [run] route to Route24 (11, 23) north
 reli_line: step north
 lass_reli: battle => Route24 (11, 22) north
-below_ethan_line: [run] legs north 2
+below_ethan_line: [run] route to Route24 (11, 20) north
 ethan_line: step north
 camper_ethan: battle => Route24 (11, 19) north
-ready_for_rocket: ready at CeruleanCity_PokemonCenter_1F (7, 4) north
-below_rocket_trigger: [run] route to Route24 (11, 16) north
+cerulean_house_wall: [run] route to CeruleanCity (23, 15) south
+cerulean_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal_cerulean: heal
+retries 0
+postconditions:
+position CeruleanCity_PokemonCenter_1F (7, 4) north
+no repeat
+== autostory/plans/05.05-nugget-bridge-rocket.plan.json
+frlg 05.05-nugget-bridge-rocket from CeruleanCity_PokemonCenter_1F (7, 4) north: 1 route, 1 step, 1 battle
+below_rocket: [run] route to Route24 (11, 16) north
 rocket_trigger: step north
-rocket_grunt: battle => Route24 (11, 15) east
+rocket_route24: battle => Route24 (11, 15) east
 retries 0
 postconditions:
 position Route24 (11, 15) east
 no repeat
-== autostory/plans/00.17.plan.json
-frlg 00.17 from Route24 (11, 15) east: 2 route, 4 step, 4 battle, 4 legs
+== autostory/plans/05.06-route24-25-to-bill.plan.json
+frlg 05.06-route24-25-to-bill from Route24 (11, 15) east: 2 route, 4 step, 4 battle, 4 legs
 below_franklin_line: [run] route to Route25 (15, 5) north
 franklin_line: step north
 hiker_franklin: battle => Route25 (15, 4) north
@@ -212,8 +218,8 @@ retries 0
 postconditions:
 position Route25_SeaCottage (7, 8) north
 no repeat
-== autostory/plans/00.18.plan.json
-frlg 00.18 from Route25_SeaCottage (7, 8) north: 3 route, 1 answer, 3 scene, 2 talk, 2 legs
+== autostory/plans/05.07-bills-cottage.plan.json
+frlg 05.07-bills-cottage from Route25_SeaCottage (7, 8) north: 3 route, 1 answer, 3 scene, 2 talk, 2 legs
 below_bill_clefairy: [run] route to Route25_SeaCottage (10, 7) north
 help_bill: answer yes
 bill_into_teleporter: scene => Route25_SeaCottage (10, 7) north
@@ -229,8 +235,8 @@ retries 0
 postconditions:
 position Route25 (51, 5) south
 no repeat
-== autostory/plans/00.19.plan.json
-frlg 00.19 from Route25 (51, 5) south: 2 route, 1 step, 1 heal
+== autostory/plans/05.08-route25-to-cerulean.plan.json
+frlg 05.08-route25-to-cerulean from Route25 (51, 5) south: 2 route, 1 step, 1 heal
 above_cerulean_ledge: [run] route to CeruleanCity (27, 0) south
 cerulean_ledge_hop: step south => CeruleanCity (27, 2) south
 cerulean_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
@@ -239,8 +245,8 @@ retries 0
 postconditions:
 position CeruleanCity_PokemonCenter_1F (7, 4) north
 no repeat
-== autostory/plans/00.21.plan.json
-frlg 00.21 from CeruleanCity_PokemonCenter_1F (7, 4) north: 3 route, 2 step, 2 battle, 1 legs, 1 heal
+== autostory/plans/05.10-cerulean-to-vermilion.plan.json
+frlg 05.10-cerulean-to-vermilion from CeruleanCity_PokemonCenter_1F (7, 4) north: 3 route, 2 step, 2 battle, 1 legs, 1 heal
 west_of_rocket: [run] route to CeruleanCity (32, 7) east
 rocket_trigger: step east
 rocket_grunt: battle => CeruleanCity (33, 7) north
@@ -254,8 +260,8 @@ retries 0
 postconditions:
 position VermilionCity_PokemonCenter_1F (7, 4) north
 no repeat
-== autostory/plans/00.22.plan.json
-frlg 00.22 from VermilionCity_PokemonCenter_1F (7, 4) north: 7 route, 3 step, 3 scene, 2 legs, 1 battle, 1 talk, 1 heal
+== autostory/plans/06.01-ss-anne.plan.json
+frlg 06.01-ss-anne from VermilionCity_PokemonCenter_1F (7, 4) north: 7 route, 3 step, 3 scene, 2 legs, 1 battle, 1 talk, 1 heal
 above_ticket_check: [run] route to VermilionCity (23, 32) south
 ticket_check: step south
 show_ss_ticket: scene => VermilionCity (23, 33) east
@@ -278,8 +284,8 @@ retries 0
 postconditions:
 position VermilionCity_PokemonCenter_1F (7, 4) north
 no repeat
-== autostory/plans/00.29.plan.json
-frlg 00.29 from Route10 (8, 58) south: 2 legs, 1 step, 2 route, 1 heal
+== autostory/plans/08.02-route10-to-lavender.plan.json
+frlg 08.02-route10-to-lavender from Route10 (8, 58) south: 2 legs, 1 step, 2 route, 1 heal
 route10_east_side: [run] legs east 10, north 2, west 1, east 1, south 8, east 3, south 9, west 10
 route10_ledge_hop: step south => Route10 (11, 75) south
 lavender_north_wall: [run] route to LavenderTown (11, 8) south
