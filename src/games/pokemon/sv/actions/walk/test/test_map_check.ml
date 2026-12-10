@@ -97,7 +97,7 @@ let test_weak_reads_read_again _ =
   assert_that (read steps) is_ok
 
 let test_no_read_fails_after_closing _ =
-  let steps, _, stage = fake_game ~scores:[ 0.3; 0.4; 0.44; 0.9 ] () in
+  let steps, _, stage = fake_game ~scores:[ 0.3; 0.35; 0.38; 0.9 ] () in
   assert_that (read steps)
     (is_error_and_holds (equal_to "map_position_not_read"));
   assert_bool "back in the overworld" (!stage = Overworld)
@@ -108,6 +108,12 @@ let test_low_read_near_the_hint_stands _ =
   assert_that (read steps)
     (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }));
   assert_bool "back in the overworld" (!stage = Overworld)
+
+(* 09.09 run 8: the ramp top read 0.445 at the right place, nine times. *)
+let test_band_edge_read_near_the_hint_stands _ =
+  let steps, _, _ = fake_game ~scores:[ 0.445; 0.445; 0.445 ] () in
+  assert_that (read steps)
+    (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }))
 
 let test_low_read_far_from_the_hint_fails _ =
   let steps, _, _ = fake_game ~scores:[ 0.6; 0.6; 0.6 ] () in
@@ -139,6 +145,8 @@ let () =
            "no read fails after closing" >:: test_no_read_fails_after_closing;
            "a low read near the hint stands"
            >:: test_low_read_near_the_hint_stands;
+           "a read at the band edge near the hint stands"
+           >:: test_band_edge_read_near_the_hint_stands;
            "a low read far from the hint fails"
            >:: test_low_read_far_from_the_hint_fails;
            "stuck rotating fails after closing"

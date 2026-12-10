@@ -27,7 +27,7 @@ val reads : int
 (** Reads of the map window before giving up (3). *)
 
 val low_min_score : float
-(** The least score (0.45) a read under {!Sv_readers.Map_position.min_score} may
+(** The least score (0.40) a read under {!Sv_readers.Map_position.min_score} may
     have and still stand near the hint ({!read}). *)
 
 val hint_agree_px : float
