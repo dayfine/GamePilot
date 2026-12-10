@@ -38,7 +38,6 @@
   test_evolution_stone
   test_pacing
   test_console_actions
-  test_use_strength
   test_warp_settle
   test_trainer_card_read
   test_trainer_battles
@@ -84,7 +83,6 @@
   test_evolution_stone
   test_pacing
   test_console_actions
-  test_use_strength
   test_warp_settle
   test_trainer_card_read
   test_trainer_battles
@@ -441,3 +439,21 @@
   gamepilot.pokemon_engine
   gamepilot.frlg_text
   gamepilot.frlg_actions))
+
+(test
+ (name test_use_strength)
+ (modules test_use_strength)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
