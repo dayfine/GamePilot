@@ -31,8 +31,9 @@ val flash_watch_ms : int
     timed from the hold's start like one during it. *)
 
 val trainer_battle_watch_ms : int
-(** 6000: after a message closes, how long a trainer's battle may take to show.
-*)
+(** 6000: after a message closes, how long a trainer's battle may take to show;
+    the watch ends sooner once the screen stands still for 1 s with no dip
+    ({!Leg_end_still}): a sign's or a Repel's message starts no battle. *)
 
 val wild_flash :
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->

@@ -36,7 +36,7 @@ type still = { mutable level : float option; mutable since_ms : float }
 
 (* Whether the screen has stood still for [still_ms]: a frame that moves
    further than [still_change] from the level starts it over. *)
-let stood s ~at_ms ~now =
+let stood s ~still_ms ~at_ms ~now =
   (match s.level with
   | Some level when Float.abs (now -. level) <= still_change -> ()
   | Some _ | None ->
@@ -44,14 +44,14 @@ let stood s ~at_ms ~now =
       s.since_ms <- at_ms);
   at_ms -. s.since_ms >= float_of_int still_ms
 
-let settled t () =
+let settled ?(still_ms = still_ms) t () =
   let s = { level = None; since_ms = 0. } in
   fun (m : Effects.measurements) ->
     match Battle_flash.brightness m with
     | None -> false
     | Some now ->
         note t ~at_ms:m.t_ms ~now;
-        (not t.dipped) && stood s ~at_ms:m.t_ms ~now
+        (not t.dipped) && stood s ~still_ms ~at_ms:m.t_ms ~now
 
 let hold_watcher t = Grid_walker.Watch_along.create (see_hold t)
 
