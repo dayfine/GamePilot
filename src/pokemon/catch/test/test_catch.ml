@@ -159,6 +159,8 @@ let menu ?(fainted = []) ~active_slot ~active_hp ~foe_hp ~foe_status () =
       fallback_status_misses = 0;
       medicines_left = [];
       moves_out = [];
+      moves_blocked = [];
+      status_blocks = 0;
       hp_seen = [];
       largest_hit = [];
     }
@@ -577,6 +579,8 @@ let test_regression_fainted_swiper_and_status_pp _ =
       fallback_status_misses = 0;
       medicines_left = [];
       moves_out = [];
+      moves_blocked = [];
+      status_blocks = 0;
       hp_seen = [];
       largest_hit = [];
     }
@@ -654,6 +658,8 @@ let test_paralysis_counts_as_status _ =
       fallback_status_misses = 0;
       medicines_left = [];
       moves_out = [];
+      moves_blocked = [];
+      status_blocks = 0;
       hp_seen = [];
       largest_hit = [];
     }
@@ -814,6 +820,8 @@ let hurt_state ~active_slot ~foe_hp ~fainted ~medicines : Catch_state.t =
     fallback_status_misses = 0;
     medicines_left = (if medicines then [ ("Full Restore", 1) ] else []);
     moves_out = [];
+    moves_blocked = [];
+    status_blocks = 0;
     hp_seen = [];
     largest_hit = [];
   }

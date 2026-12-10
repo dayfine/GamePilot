@@ -1,8 +1,11 @@
 open Catch_state
 
-(* A role's Pokémon that cannot use its move: fainted, or the move out. *)
+(* A role's Pokémon that cannot use its move: fainted, the move out, or the
+   move blocked while it stays in. *)
 let role_lost state slot move_slot =
-  is_fainted state slot || move_out state slot move_slot
+  is_fainted state slot
+  || move_out state slot move_slot
+  || move_blocked state slot move_slot
 
 let other_hp_floor policy active_slot =
   match (policy.heavy_chipper, policy.false_swiper, policy.wall) with
@@ -35,7 +38,8 @@ let wall_heal policy state (w : wall_config) =
   match w.heal_move_slot with
   | Some m
     when state.wall_move_heals_done < wall_heal_move_pp
-         && not (move_out state w.slot m) ->
+         && (not (move_out state w.slot m))
+         && not (move_blocked state w.slot m) ->
       Some (Use_move m)
   | Some _ | None -> bag_heal policy
 
@@ -150,7 +154,8 @@ let chip_command policy state =
       else Option.bind policy.false_swiper (chip_for_swiper policy state)
 
 (* At low foe HP a status move that just missed gives way to balls: its user
-   may be frozen. *)
+   may be frozen. A blocked one (Taunt) did not miss: its user goes out and
+   back in ({!Status_users.use}). *)
 let status_gives_way policy state =
   (Foe_condition.of_state policy state).hp = Low
   && (state.status_misses > 0 || state.fallback_status_misses > 0)

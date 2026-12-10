@@ -37,6 +37,7 @@ let fail p fmt =
 let move_failed p ~slot : Battle.move_result -> 'pocket next = function
   | Chosen -> Continue p
   | Refused -> fail p "move %d was refused" slot
+  | Blocked -> fail p "move %d was blocked (Taunt)" slot
   | Other_move name -> fail p "move slot %d holds %s" slot name
   | Not_done why -> fail p "move %d: %s" slot why
 
@@ -65,7 +66,7 @@ let command (game_steps : 'pocket Battle.game_steps) p :
 
 let use_attack (game_steps : 'pocket Battle.game_steps) p ~slot ~target =
   match game_steps.use_move ~slot ~target ~expect:None with
-  | Refused ->
+  | Refused | Blocked ->
       let summary = { p.summary with refusals = p.summary.refusals + 1 } in
       Continue { p with refused = slot :: p.refused; summary }
   | result -> move_failed p ~slot result
