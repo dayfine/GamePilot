@@ -97,20 +97,7 @@ val check_reckoned :
   hold_px:float ->
   Stick_walk.Map_leg.point ->
   (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result
-(** [check_reckoned steps ~reach ~from ~reckoned ~hold_px p]: the read [p] after
-    a hold of [hold_px] from [from], checked against the hold's dead-reckoned
-    end [reckoned]. Within {!reckon_tolerance_px} of it, or stopped short by
-    {!Sidestep.stuck} (the walk steps aside), [p] stands. Otherwise the minimap
-    is read again near [reckoned]; a read that agrees stands, else the map check
-    reads the position within [reach] of [reckoned]. [Ok None] when the map
-    check fails with the overworld back (the walk goes on from its estimate);
-    [overworld_failed] when the map does not close. Each step is logged with the
-    source taken. *)
-
-val after_battle :
-  game_steps ->
-  from:Stick_walk.Map_leg.point option ->
-  Stick_walk.Map_leg.point option ->
-  Stick_walk.Map_leg.point option
-(** [after_battle steps ~from read]: [read], or [from] when there is none (a
-    battle leaves the player in place). *)
+(** The read [p] after a hold of [hold_px] from [from], checked against the
+    hold's dead-reckoned end [reckoned]: [p], a read again near [reckoned], or
+    the map check's within [reach] of it; [Ok None] when the map check fails.
+    [overworld_failed] when the map does not close. *)
