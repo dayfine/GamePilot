@@ -261,8 +261,8 @@ let probes ~heal ~confirm_intro ~end_on_dialog ~double ~picture =
    [wild_template] fails a wild battle ({!watch_for_wild}). *)
 let run ?(heal = []) ?bag_icons ?(terastallize = false) ?(confirm_intro = false)
     ?(end_on_dialog = false) ?(double = false)
-    ?(moves = Sv_rules.Action.default_move_slots) ?wild_template ~picture ~log
-    () =
+    ?(moves = Sv_rules.Action.default_move_slots) ?partner_moves ?wild_template
+    ~picture ~log () =
   let script = script_for ~heal ~moves in
   let wild = ref false in
   let turn = Double_turn.create () in
@@ -270,6 +270,12 @@ let run ?(heal = []) ?bag_icons ?(terastallize = false) ?(confirm_intro = false)
     let battle =
       Battle_steps.make ~terastallize ~confirm_intro ~end_on_dialog ~double
         ~turn ~picture ~log ()
+    in
+    let battle =
+      match partner_moves with
+      | Some partner_moves when double ->
+          Partner_moves.wrap ~turn ~partner_moves battle
+      | Some _ | None -> battle
     in
     watch_for_wild ~wild
       (with_heal_rules ~log ~heal ~double ~turn
