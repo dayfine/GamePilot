@@ -30,6 +30,7 @@ val find :
     Rng_timings.calibrations ->
     (Rng_timings.t, string) result) ->
   ?exclude_targets:(int * int) list ->
+  ?roaming:bool ->
   Rng_timings.frame_model ->
   delays:int array ->
   seeds:int array ->

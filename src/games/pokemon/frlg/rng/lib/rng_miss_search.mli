@@ -66,6 +66,7 @@ val find_seed_index :
     falling back to the first row with [seeds.(i) = seed]. *)
 
 val search_method1 :
+  ?roaming:bool ->
   base_stats:Base_stats.entry ->
   delays:int array ->
   seeds:int array ->
@@ -77,7 +78,8 @@ val search_method1 :
   hit list
 (** Searches Method 1 Pokémon within [seed_radius] rows and [advances_radius]
     advances of the target, widening the advances up to {!max_advances_radius}
-    while nothing matches. Nearest hits first. *)
+    while nothing matches. Nearest hits first. [roaming] (default [false])
+    generates a roaming legendary's IVs (HP and 3 Attack bits). *)
 
 val search_wild :
   slots:Wild_encounter.slot array ->
