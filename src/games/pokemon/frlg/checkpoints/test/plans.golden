@@ -1855,7 +1855,7 @@ no repeat
 frlg 06-restock from anywhere outdoors: 2 game_action, 2 route
 fly_indigo: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south
 to_clerk: [run] route to IndigoPlateau_PokemonCenter_1F (2, 7) west
-buy_medicine: [mart] game_action {"map":"IndigoPlateau_PokemonCenter_1F","items":[{"item":"full-restore","quantity":20},{"item":"max-potion","quantity":20},{"item":"revive","quantity":20},{"item":"full-heal","quantity":20}]}
+buy_medicine: [mart] game_action {"map":"IndigoPlateau_PokemonCenter_1F","items":[{"item":"full-restore","quantity":10},{"item":"max-potion","quantity":5}]}
 out_of_center: [run] route to IndigoPlateau_Exterior (11, 7) south
 retries 0
 postconditions:

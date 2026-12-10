@@ -13,7 +13,7 @@ The plans live in `src/games/pokemon/frlg/programs/navel_rock/plans/`:
 - `03-lugia-front` (`NavelRock_Summit` `(9, 12)` -> `NavelRock_Fork` -> Base Path -> `NavelRock_Base` `(10, 16)` north, saved)
 - `04-lugia` (`static_rng`, talked to from `(10, 16)`)
 - `05-leave-navel-rock` (`NavelRock_Base` -> `NavelRock_Harbor` -> Seagallop to Vermilion's pier `(23, 32)`)
-- `06-restock` (Indigo Plateau Mart: 20 each of Full Restore, Max Potion, Revive, Full Heal)
+- `06-restock` (Indigo Plateau Mart: 10 Full Restores and 5 Max Potions, what one trip needs)
 
 The program is not registered in `frlg_programs.ml` yet; run the folder:
 `gamepilot run src/games/pokemon/frlg/programs/navel_rock/plans --options fly_slot=N ...`.
