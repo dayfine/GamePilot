@@ -104,21 +104,8 @@ let story_script t (event : Pokemon_engine.Plan.event) =
       | Ok plan -> Some (Trainer_battles.damage_script plan)
       | Error _ -> None)
 
-let read_active_foe ~log foes =
-  let candidates = List.map String.uppercase_ascii foes in
-  match
-    Frlg_text.Line_reading.read ~ink:Frlg_text.Line_reading.ink
-      (Text_data.small_glyphs ())
-      Frlg_text.Text_lines.battle_foe_name candidates
-  with
-  | Ok (Frlg_text.Line_reading.Read { text; _ }) ->
-      let slug = String.lowercase_ascii text in
-      log ("Battle: foe " ^ slug ^ " is out.");
-      Some slug
-  | Ok (Frlg_text.Line_reading.No_match _) | Error _ -> None
-
 let slots_for_foe ~log foes lead () =
-  match read_active_foe ~log foes with
+  match Checkpoint_battles.read_active_foe ~log foes with
   | None -> None
   | Some foe -> (
       match Trainer_attackers.plan_for_foes ~foes:[ foe ] [ lead ] with

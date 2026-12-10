@@ -17,6 +17,9 @@ val center_enter : Checkpoint_state.t -> Pokemon_engine.Game.game_action
 val center_exit : Checkpoint_state.t -> Pokemon_engine.Game.game_action
 (** Walk from Nurse Joy down to the mat and out of a Pokemon Center. *)
 
+val poster_switch : Checkpoint_state.t -> Pokemon_engine.Game.game_action
+(** Press A on the Game Corner poster switch and clear the stairs scene. *)
+
 val actions :
   Checkpoint_state.t -> (string * Pokemon_engine.Game.game_action) list
 (** Travel actions registered on {!Checkpoint_game}. *)

@@ -240,25 +240,4 @@ let walk_fixed_legs ?gait ?(watch_trainers = true) ?(fight_wild = false) t legs
   Result.map (arrived t)
     (walk_legs ?gait ~watch_trainers ~fight_wild ~world_of:Fun.id t at route)
 
-let tap_pause_ms = 120
-
-let walk_tap_legs t legs =
-  let* at = Option.to_result ~none:no_position t.at in
-  let* _route = fixed_route t.world at legs in
-  let do_leg at (leg : Pokemon_engine.Pokemon_action.leg) =
-    let rec step_n n at =
-      if n <= 0 then Ok at
-      else
-        let* ended = step_from t at leg.direction in
-        let next = Route_target.observed_of t.world ended.place ended.facing in
-        arrived t ended;
-        ignore (Effects.submit [ Wire.Wait { wait_ms = tap_pause_ms } ]);
-        step_n (n - 1) next
-    in
-    step_n leg.tiles at
-  in
-  let rec go at = function
-    | [] -> Ok ()
-    | leg :: rest -> Result.bind (do_leg at leg) (fun next -> go next rest)
-  in
-  go at legs
+let walk_tap_legs = Tap_walk.walk_legs

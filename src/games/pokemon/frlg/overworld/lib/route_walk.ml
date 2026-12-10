@@ -123,20 +123,21 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
          ignore (hold_spec rest : Grid_walker.Watch_along.t)))
 
 let check_step_off t (leg : Connected_maps.place Grid_planning.Leg.t) =
-  if
-    Frlg_steps.on_water t.world leg.start
-    && not (Frlg_steps.on_water t.world leg.finish)
-  then
+  let on_w p = Frlg_steps.on_water t.world p in
+  if on_w leg.start && not (on_w leg.finish) then
+    let nudge ms =
+      ignore (Effects.submit (Route_legs.mover ~running:false leg.direction ms))
+    in
     Result.iter_error
       (fun c -> raise (Walk_failed c))
-      (Surf_tiles.stepped_off ())
+      (Surf_tiles.stepped_off ~nudge ())
 
 let walk_plain t ~beaten ?(seen = false) at
     (leg : Connected_maps.place Grid_planning.Leg.t) =
   (match Route_legs.move_of t.world t.gait ~facing:at.facing leg with
   | Error e -> fail "route_unsupported" "%s" e
   | Ok (Turn d) ->
-      if at.facing <> Some d then
+      if at.facing <> Some d && t.gait <> Route_legs.Bike then
         ignore (Effects.submit (Route_legs.turn_tap d))
   | Ok (Tap_steps { direction; tiles; hold_ms; release_ms; turn_first }) ->
       t.log

@@ -27,8 +27,8 @@ val off_check_ms : int
 val wait_step_off : unit -> unit
 (** Waits {!step_off_ms}, watching nothing. *)
 
-val stepped_off : unit -> (unit, Pokemon_engine.Failure.cause) result
-(** After a hold that should have stepped off the water: {!wait_step_off}, then
-    whether the player is off Surf's mount ({!Frlg_readers.Surf_blob}), read for
-    up to {!off_check_ms}. Fails as [still_surfing], at the leg that should have
-    stepped off, before a walk planned on land goes on from the water. *)
+val stepped_off :
+  ?nudge:(int -> unit) -> unit -> (unit, Pokemon_engine.Failure.cause) result
+(** After a leg off water: waits {!step_off_ms} and checks
+    {!Frlg_readers.Surf_blob} for {!off_check_ms}. When [nudge] is given, nudges
+    forward up to twice if still surfing before failing as [still_surfing]. *)

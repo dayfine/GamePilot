@@ -125,6 +125,8 @@ let run_battles t req script (start : Pokemon_engine.Pose.observed) back_pose ()
   loop ~fought:0 ~since_heal:0 lv;
   Menu_input.raise_error (walk_to t back_pose)
 
+let level_check_tolerance = 2
+
 let check t (_ : Pokemon_engine.Plan.event) args =
   let log = t.config.log in
   match J.int ~where:"grind_check." "slot" args with
@@ -133,6 +135,29 @@ let check t (_ : Pokemon_engine.Plan.event) args =
       Menu_input.run (fun () ->
           let lv = read_level ~log slot in
           log (Printf.sprintf "Grind check: slot %d is Lv%d." slot lv))
+
+let check_level ~log slot min_lv () =
+  let lv = read_level ~log slot in
+  if lv >= min_lv then
+    log (Printf.sprintf "Level: slot %d is Lv%d, at least %d." slot lv min_lv)
+  else if lv + level_check_tolerance >= min_lv then
+    log
+      (Printf.sprintf "Level: slot %d is Lv%d, within %d of %d: going on." slot
+         lv level_check_tolerance min_lv)
+  else
+    Menu_input.fail "level_below"
+      (Printf.sprintf "slot %d is Lv%d, below %d" slot lv min_lv)
+
+let decode_level args =
+  let* slot = J.int ~where:"level." "slot" args in
+  let* min_lv = J.int ~where:"level." "min" args in
+  Ok (slot, min_lv)
+
+let level t (_ : Pokemon_engine.Plan.event) args =
+  match decode_level args with
+  | Error e -> Error (Failure.cause ~repeats:true "bad_args" e)
+  | Ok (slot, min_lv) ->
+      Menu_input.run (check_level ~log:t.config.log slot min_lv)
 
 let run t (_ : Pokemon_engine.Plan.event) args =
   match decode args with

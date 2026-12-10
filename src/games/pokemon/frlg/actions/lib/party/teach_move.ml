@@ -143,17 +143,17 @@ let read_tm_line line =
   | Ok (Frlg_text.Line_reading.Read { text; _ }) -> Some (slug_of_display text)
   | Ok (Frlg_text.Line_reading.No_match _) | Error _ -> None
 
-let hm_case_left = 124
-let hm_case_indent = 4
-let hm_case_width = 80
+type hm_box = { left : int; indent : int; width : int }
+
+let hm_case_box = { left = 124; indent = 4; width = 80 }
 
 let hm_case_row row =
   {
     (Frlg_text.Text_lines.tm_case_row row) with
     id = Printf.sprintf "hm_case.%d" row;
-    left = hm_case_left;
-    indent = hm_case_indent;
-    width = hm_case_width;
+    left = hm_case_box.left;
+    indent = hm_case_box.indent;
+    width = hm_case_box.width;
   }
 
 let read_tm_row row =
@@ -196,7 +196,17 @@ let move_tm_cursor ~from ~to_ =
       scroll_tm_up ()
     done
 
+let tm_reset_ups = 16
+
+let reset_tm_to_top () =
+  let up =
+    Wire.press ~hold_ms:tm_scroll_hold_ms ~cooldown_ms:tm_scroll_gap_ms
+      [ Wire.Up ]
+  in
+  ignore (Effects.submit (List.init tm_reset_ups (fun _ -> up)))
+
 let find_in_tm_case ~log move =
+  reset_tm_to_top ();
   let target = String.lowercase_ascii move in
   let rec scan steps cursor =
     if steps > max_tm_scrolls then

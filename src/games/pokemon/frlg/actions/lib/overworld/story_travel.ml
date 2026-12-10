@@ -66,6 +66,15 @@ let run_center_legs t legs _event _args =
 
 let center_enter t = run_center_legs t center_enter_legs
 let center_exit t = run_center_legs t center_exit_legs
+let poster_hold_ms = 160
+let poster_wait_ms = 800
+
+let poster_switch t _event _args =
+  t.config.log "Story: the switch behind the poster.";
+  ignore
+    (Effects.submit
+       [ Wire.press ~hold_ms:poster_hold_ms ~cooldown_ms:poster_wait_ms [ A ] ]);
+  Talk.scene ~log:t.config.log ()
 
 let actions t =
   [
@@ -75,7 +84,11 @@ let actions t =
     ("ride_bike", ride_bike t);
     ("center_enter", center_enter t);
     ("center_exit", center_exit t);
+    ("poster_switch", poster_switch t);
+    ("level", Story_grind.level t);
+    ("setup_battle", Setup_battle.run t);
   ]
+  @ Story_slope.actions t
 
 let party_moves_kept =
   [
@@ -83,7 +96,11 @@ let party_moves_kept =
     "ride_bike";
     "center_enter";
     "center_exit";
+    "poster_switch";
     "trash_cans";
     "trainer_wait";
     "grind_check";
+    "level";
+    "setup_battle";
   ]
+  @ Story_slope.party_moves_kept

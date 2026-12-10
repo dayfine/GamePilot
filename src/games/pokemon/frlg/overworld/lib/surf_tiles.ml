@@ -16,6 +16,8 @@ let enters ~surfing map pos ~on_foot =
 
 let step_off_ms = 1000
 let off_check_ms = 500
+let step_off_nudge_ms = 250
+let max_nudges = 2
 
 let wait_step_off () =
   ignore
@@ -29,8 +31,15 @@ let off_mount () =
   Effects.await ~timeout_ms:off_check_ms (fun m ->
       not (Frlg_readers.Surf_blob.surfing m))
 
-let stepped_off () =
+let rec check_stepped_off ~nudge left =
   wait_step_off ();
   match Effects.with_probes Frlg_readers.Surf_blob.probes off_mount with
   | Holds _ -> Ok ()
-  | Timeout -> Error still_surfing
+  | Timeout -> (
+      match nudge with
+      | Some push when left > 0 ->
+          push step_off_nudge_ms;
+          check_stepped_off ~nudge (left - 1)
+      | _ -> Error still_surfing)
+
+let stepped_off ?nudge () = check_stepped_off ~nudge max_nudges
