@@ -2102,3 +2102,82 @@ mgba/grind-party-move-to-where.png|member_menu_name.4|-
 mgba/grind-party-move-to-where.png|member_menu_name.5|-
 mgba/grind-party-move-to-where.png|member_menu_name.6|-
 mgba/grind-party-move-to-where.png|member_menu_name.7|-
+# The overworld message box (Dialog_lines), line by line: <image>|dialog.<line>|<text>; frames still printing a page (-half, celio-000120's second line, celio-000160), screens with other text in its place (a summary, the TM case, a bag) and battle boxes read none; a few frames again with their colors shifted.
+switch_lab/dialog/celio-000073.jpg|dialog.0|Okay, everything's in order.
+switch_lab/dialog/celio-000073.jpg|dialog.1|-
+switch_lab/dialog/celio-000114.jpg|dialog.0|CELIO: Kosmos, how have things
+switch_lab/dialog/celio-000114.jpg|dialog.1|been for you?
+switch_lab/dialog/celio-000120.jpg|dialog.0|I'm changing it so it can handle
+switch_lab/dialog/celio-000120.jpg|dialog.1|-
+switch_lab/dialog/celio-000122.jpg|dialog.0|When I get finished, you'll be
+switch_lab/dialog/celio-000122.jpg|dialog.1|trading for exotic POKéMON from
+switch_lab/dialog/celio-000126.jpg|dialog.0|For the link to work, the Machine
+switch_lab/dialog/celio-000126.jpg|dialog.1|needs a special gemstone.
+switch_lab/dialog/celio-000160.jpg|dialog.0|There is already a saved file.
+switch_lab/dialog/celio-000160.jpg|dialog.1|-|Is it okay to overwrite it?|the line still printing its last letters ("overwrit") reads as its whole text
+switch_lab/dialog/dex-000094.jpg|dialog.0|I went and collected more POKéMON,
+switch_lab/dialog/dex-000094.jpg|dialog.1|and faster, too.
+switch_lab/dialog/dex-000110.jpg|dialog.0|Kosmos's POKéDEX was upgraded!
+switch_lab/dialog/dex-000110.jpg|dialog.1|-
+switch_lab/dialog/dex-000117.jpg|dialog.0|GREEN: Gramps, calm down.
+switch_lab/dialog/dex-000117.jpg|dialog.1|Don't get so excited.
+switch_lab/dialog/rockets-000090.jpg|dialog.0|Kosmos used the
+switch_lab/dialog/rockets-000090.jpg|dialog.1|SUPER REPEL.
+switch_lab/dialog/rockets-000035-summary.jpg|dialog.0|-
+switch_lab/dialog/rockets-000035-summary.jpg|dialog.1|-
+switch_lab/dialog/save-overwrite.png|dialog.0|There is already a saved file.
+switch_lab/dialog/save-overwrite.png|dialog.1|Is it okay to overwrite it?
+switch_lab/dialog/pallet-overworld.png|dialog.0|-
+switch_lab/dialog/pallet-overworld.png|dialog.1|-
+switch_lab/dialog/articuno-nickname-question.jpg|dialog.0|-
+switch_lab/dialog/articuno-nickname-question.jpg|dialog.1|-
+switch_lab/dialog/articuno-use-next.jpg|dialog.0|-
+switch_lab/dialog/articuno-use-next.jpg|dialog.1|-
+switch_lab/dialog/tmcase-list.png|dialog.0|-
+switch_lab/dialog/tmcase-list.png|dialog.1|-
+switch_lab/dialog/summary-sm3_s3.png|dialog.0|-
+switch_lab/dialog/summary-sm3_s3.png|dialog.1|-
+switch_lab/dialog/bright90/celio-000122.jpg|dialog.0|When I get finished, you'll be
+switch_lab/dialog/bright90/celio-000122.jpg|dialog.1|trading for exotic POKéMON from
+switch_lab/dialog/bright110/dex-000117.jpg|dialog.0|GREEN: Gramps, calm down.
+switch_lab/dialog/bright110/dex-000117.jpg|dialog.1|Don't get so excited.
+switch_lab/dialog/grey10/celio-000126.jpg|dialog.0|For the link to work, the Machine
+switch_lab/dialog/grey10/celio-000126.jpg|dialog.1|needs a special gemstone.
+switch_lab/dialog/grey10/rockets-000035-summary.jpg|dialog.0|-
+switch_lab/dialog/grey10/rockets-000035-summary.jpg|dialog.1|-
+mgba/dialog/emu1-01.01-ellipsis.png|dialog.0|-
+mgba/dialog/emu1-01.01-ellipsis.png|dialog.1|-
+mgba/dialog/emu1-02.02.png|dialog.0|Kosmos delivered OAK'S PARCEL.
+mgba/dialog/emu1-02.02.png|dialog.1|-
+mgba/dialog/emu1-05.04-half.png|dialog.0|-|I'll make you an offer.|the line still printing its last letters ("off") reads as its whole text
+mgba/dialog/emu1-05.04-half.png|dialog.1|-
+mgba/dialog/emu1-10.04.png|dialog.0|Kosmos used the
+mgba/dialog/emu1-10.04.png|dialog.1|SUPER REPEL.
+mgba/dialog/emu1-14.04b-half.png|dialog.0|-
+mgba/dialog/emu1-14.04b-half.png|dialog.1|-
+mgba/dialog/emu1-17.04.png|dialog.0|It is evidence of your mastery as
+mgba/dialog/emu1-17.04.png|dialog.1|a POKéMON TRAINER.
+mgba/dialog/emu1-19.02.png|dialog.0|SAVING…
+mgba/dialog/emu1-19.02.png|dialog.1|DON'T TURN OFF THE POWER.
+mgba/dialog/emu1-20.04.png|dialog.0|BLASTOISE's SP. ATK
+mgba/dialog/emu1-20.04.png|dialog.1|rose!
+mgba/dialog/emu1-20.05.png|dialog.0|LEAGUE CHAMPION!
+mgba/dialog/emu1-20.05.png|dialog.1|CONGRATULATIONS!
+mgba/dialog/cut-question.png|dialog.0|Would you like to CUT it?
+mgba/dialog/cut-question.png|dialog.1|-
+mgba/dialog/cut-used-half.png|dialog.0|-
+mgba/dialog/cut-used-half.png|dialog.1|-
+mgba/dialog/purified-200.png|dialog.0|Entered the purified and protected
+mgba/dialog/purified-200.png|dialog.1|zone.
+mgba/dialog/emu1-01.05-battle.png|dialog.0|-
+mgba/dialog/emu1-01.05-battle.png|dialog.1|-
+mgba/dialog/emu1-08.03-battle.png|dialog.0|-
+mgba/dialog/emu1-08.03-battle.png|dialog.1|-
+mgba/dialog/route16-items.png|dialog.0|-
+mgba/dialog/route16-items.png|dialog.1|-
+mgba/dialog/bikers-switch-offer.png|dialog.0|-
+mgba/dialog/bikers-switch-offer.png|dialog.1|-
+mgba/dialog/bright90/emu1-10.04.png|dialog.0|Kosmos used the
+mgba/dialog/bright90/emu1-10.04.png|dialog.1|SUPER REPEL.
+mgba/dialog/grey10/emu1-20.05.png|dialog.0|LEAGUE CHAMPION!
+mgba/dialog/grey10/emu1-20.05.png|dialog.1|CONGRATULATIONS!
