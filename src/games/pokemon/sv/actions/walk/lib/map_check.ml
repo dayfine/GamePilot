@@ -1,8 +1,3 @@
-(* Y opens the map on the player, as the fork opens it; a rotating view is
-   clicked fixed, as the map tutorial does; ZR zooms in, as the fork does
-   before it sets a marker. B closes it, again every 2 s until the overworld
-   shows, as the fork leaves the phone. *)
-
 module Input = Sv_actions.Story_input
 module Position = Sv_readers.Minimap_position
 
@@ -56,38 +51,21 @@ let agreeing ~around = function
       Some point
   | _ -> None
 
-(* The map is a still picture: a read that repeats the one before it (within
-   [repeat_px] and [repeat_score]) will not change on a third. Runs 6 to 8 of
-   09.09 took 39 map checks; every one that read three times read the same
-   spot three times, to 1 px and 0.01. *)
-let repeat_px = 2.0
-let repeat_score = 0.02
-
-let repeats previous m =
-  match (previous, m) with
-  | Some (a : Position.match_result), Some (b : Position.match_result) ->
-      Float.hypot (a.point.x -. b.point.x) (a.point.y -. b.point.y) <= repeat_px
-      && Float.abs (a.score -. b.score) <= repeat_score
-  | _ -> false
-
-(* The first read that stands ends the check: one over the reader's bar, or
-   a low one near the hint. *)
-let rec read_window steps ~around ~left ~previous =
+let rec read_window steps ~around ~left ~low =
   let m = steps.read_position ~around in
   log steps ("read " ^ score_text m ^ ".");
-  match (m, agreeing ~around m) with
-  | Some { point; score }, _ when score >= Sv_readers.Map_position.min_score ->
+  let low = if Option.is_some low then low else agreeing ~around m in
+  match m with
+  | Some { point; score } when score >= Sv_readers.Map_position.min_score ->
       Some point
-  | _, Some p ->
-      log steps "taking the low read: it agrees with the hint.";
-      Some p
-  | _ when repeats previous m ->
-      log steps "the read repeats the one before: the map shows nothing new.";
-      None
-  | _ when left <= 1 -> None
+  | _ when left <= 1 ->
+      Option.iter
+        (fun _ -> log steps "taking the low read: it agrees with the hint.")
+        low;
+      low
   | _ ->
       Input.wait steps.menu.submit Input.poll_ms;
-      read_window steps ~around ~left:(left - 1) ~previous:m
+      read_window steps ~around ~left:(left - 1) ~low
 
 let not_read steps =
   steps.menu.failed "map_position_not_read"
@@ -98,7 +76,7 @@ let on_map steps ~around =
   let* () = fixed_view steps ~tries:view_tries in
   Input.press_with zoom steps.menu.submit Wire.ZR;
   Option.to_result ~none:(not_read steps)
-    (read_window steps ~around ~left:reads ~previous:None)
+    (read_window steps ~around ~left:reads ~low:None)
 
 (* B closes the map; the overworld is waited for, with B again if not. *)
 let close steps =

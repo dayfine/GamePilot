@@ -81,28 +81,22 @@ let repeated_jump steps ~from:(f : Leg.point) (p : Leg.point) =
   log_repeat steps (Some p);
   map_check_between steps f p ~fallback:"the repeated read is not taken"
 
-type source = Minimap | Map_check
-
-let read_near_from steps ~reach ~from ~hold_ms =
+let read_near steps ~reach ~from ~hold_ms =
   let rec go left previous =
     let* pos = steps.read_position ~last:from in
-    if not (implausible ~reach ~from pos) then Ok (pos, Minimap)
+    if not (implausible ~reach ~from pos) then Ok pos
     else if agrees pos previous then
       match (pos, from) with
-      | Some p, Some f ->
-          Result.map (fun r -> (r, Map_check)) (repeated_jump steps ~from:f p)
-      | _ -> Ok (pos, Minimap)
+      | Some p, Some f -> repeated_jump steps ~from:f p
+      | _ -> Ok pos
     else (
       log_misread steps ~from ~hold_ms ~reach pos;
-      if left = 0 then Ok (None, Minimap)
+      if left = 0 then Ok None
       else (
         steps.wait_ms retry_wait_ms;
         go (left - 1) pos))
   in
   go implausible_reads None
-
-let read_near steps ~reach ~from ~hold_ms =
-  Result.map fst (read_near_from steps ~reach ~from ~hold_ms)
 
 let agreeing_reads = 4
 

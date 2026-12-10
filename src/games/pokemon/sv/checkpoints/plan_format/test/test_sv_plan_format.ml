@@ -423,6 +423,12 @@ let decode_cases =
                    };
                until = None;
              });
+    "a repeated name in a route with a confirm waypoint refused"
+    >:: refused "walk"
+          {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "confirm": true},
+                                   {"name": "a", "to": [3, 4]}]}|}
+          "route names a twice; a route with a confirm waypoint names each \
+           waypoint once.";
     "a waypoint's unknown field refused"
     >:: refused "walk"
           {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "stop": 1}]}|}

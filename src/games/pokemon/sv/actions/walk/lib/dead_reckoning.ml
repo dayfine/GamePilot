@@ -95,18 +95,11 @@ let log_battle_jump (steps : Walk_reads.game_steps) ~from ~ridden_end p =
        (point_text (Some ridden_end))
        battle_slack_px)
 
-(* A read the map check gave (a repeated jump read on the map) is not checked
-   on the map again: 09.09 run 7 opened the map twice in a row on one spot. *)
 let battle_read steps physics ~from ~heading ~hold_ms =
-  let* read, source =
-    Walk_reads.read_near_from steps
-      ~reach:(reach_px physics ~hold_ms)
-      ~from:(Some from) ~hold_ms
-  in
+  let* read = read_near steps physics ~from:(Some from) ~hold_ms in
   let ridden_end = reckon physics from ~heading ~hold_ms in
-  match (read, source) with
-  | Some p, Walk_reads.Minimap
-    when Leg_line.distance (from, ridden_end) p > battle_slack_px ->
+  match read with
+  | Some p when Leg_line.distance (from, ridden_end) p > battle_slack_px ->
       log_battle_jump steps ~from ~ridden_end p;
       Walk_reads.map_check steps
         ~around:(ridden_end, reach_px physics ~hold_ms)

@@ -119,9 +119,11 @@ and destination list, comes with the first program that flies.
   readable points.
 - **Confirm waypoints**: an SV waypoint may set `"confirm": true` for a high-risk spot, such as the
   foot of a ramp under a cliff (`Confirm_arrival`). Each hold into it goes at most 2000 ms, then
-  reads. The walk never arrives there on an estimate: on arriving it takes one map check and goes
-  on from its read, even when the minimap agreed. If the map doesn't read, two agreeing minimap
-  reads stand instead. After three rounds with neither, the walk fails `waypoint_unconfirmed`.
+  reads. The walk never arrives there on an estimate. An arrival on a trusted read stands on two
+  more agreeing minimap reads inside the radius, without opening the map. Otherwise (an estimate,
+  no pair, a pair outside the radius) it takes a map check within 60 px of the pin and goes on
+  from its read; if the map doesn't read, two agreeing minimap reads stand instead. After three
+  rounds with neither, the walk fails `waypoint_unconfirmed`.
 - **Dash on long moves**: a ride's route may set `"dash_from_px": N` (minimap px; left out, every
   move rides). A move of N px or more dashes (`Long_dash`): the stick forward 400 ms, then the left
   stick clicked and held with it, as the fork charges Orthworm (PokemonSV_AutoStory_Segment_24.cpp).

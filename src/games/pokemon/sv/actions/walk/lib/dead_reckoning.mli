@@ -54,6 +54,7 @@ val after_battle :
   reckoned:int ->
   (Stick_walk.Map_leg.point option * int, Engine_run.Failure.cause) result
 (** The position after a wild battle [hold_ms] into a hold from [from], and the
-    estimates in a row behind it: a read near the ridden part or from the map,
-    else the map check's; failing both, the ridden part's end (an estimate), or
-    [from] when no hold ran. *)
+    estimates in a row behind it: a read within {!battle_slack_px} of the ridden
+    part, else the map check's; failing both, the ridden part's end as an
+    estimate, or [from] when no hold ran (a battle leaves the player in place).
+*)
