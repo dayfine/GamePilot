@@ -351,11 +351,13 @@ type bag_battle = {
 (* A trainer battle whose lead shows [hp] and, while [poisoned], the poison
    badge; the Bag holds [stock.(r)] items on row r (an empty row opens no Use
    box: A there does nothing). An item on row [potion_row] restores the HP, any
-   other cures the poison. The list opens on row [opens_on]. The battle ends
-   at the first attack. *)
-let run_bag_battle ?(opens_on = 0) ?(potion_row = 0) ?(held = [||]) ~stock ~hp
-    ~poisoned heal =
+   other cures the poison. The list opens on row [opens_on]. The game drops
+   the first [dropped_as] A presses on the list (no Use box opens). The battle
+   ends at the first attack. *)
+let run_bag_battle ?(opens_on = 0) ?(potion_row = 0) ?(held = [||])
+    ?(dropped_as = 0) ~stock ~hp ~poisoned heal =
   let stock = Array.copy stock in
+  let dropped_as = ref dropped_as in
   let state = ref `Battle_menu in
   let menu_cursor = ref 0 and bag_row = ref 0 in
   let hp = ref hp and poisoned = ref poisoned in
@@ -370,6 +372,7 @@ let run_bag_battle ?(opens_on = 0) ?(potion_row = 0) ?(held = [||]) ~stock ~hp
     | `Battle_menu, Some Wire.A when !menu_cursor = 0 -> state := `Move_menu
     | `Bag, Some Wire.Down -> bag_row := min 5 (!bag_row + 1)
     | `Bag, Some Wire.Up -> bag_row := max 0 (!bag_row - 1)
+    | `Bag, Some Wire.A when !dropped_as > 0 -> decr dropped_as
     | `Bag, Some Wire.A when stock.(!bag_row) > 0 -> state := `Use_box
     | `Bag, Some Wire.B -> state := `Battle_menu
     | `Use_box, Some Wire.A -> state := `Party_column
@@ -525,7 +528,37 @@ let test_failed_rule_drops_only_itself _ =
   assert_bag_battle ~rows:[ 0 ] b;
   assert_that
     (String.concat "\n" b.lines)
-    (contains_substring "row 2 when poisoned x2 (0 used) dropped")
+    (contains_substring "row 2 when poisoned x2 (0 used) dropped after 2")
+
+(* 05.21's Violet run: the game dropped the A on the Super Potion's row. The
+   list still lights the row, so A is pressed again and the potion is used. *)
+let test_use_box_on_second_a _ =
+  let b =
+    run_bag_battle ~dropped_as:1 ~stock:[| 3; 0; 0; 0; 0; 0 |] ~hp:yellow_hp
+      ~poisoned:false
+      (Heal_policy.Heal_rule.of_max_uses 5)
+  in
+  assert_bag_battle ~rows:[ 0 ] b;
+  assert_that
+    (String.concat "\n" b.lines)
+    (contains_substring "no Use box beside row 0 after A 1 of 3")
+
+(* Every A of one menu dropped: the rule is kept (not dropped for the battle)
+   and the next menu uses the potion. *)
+let test_failed_use_tried_next_menu _ =
+  let b =
+    run_bag_battle ~dropped_as:3 ~stock:[| 3; 0; 0; 0; 0; 0 |] ~hp:yellow_hp
+      ~poisoned:false
+      (Heal_policy.Heal_rule.of_max_uses 5)
+  in
+  assert_bag_battle ~rows:[ 0 ] b;
+  assert_that
+    (String.concat "\n" b.lines)
+    (all_of
+       [
+         contains_substring "failed (1 of 2); tried again at the next menu";
+         not_ (contains_substring "dropped");
+       ])
 
 (* 05.21's rules by kind: a poison cure when poisoned, then an HP item when
    HP turns yellow, whatever rows the Bag holds them on. *)
@@ -1070,6 +1103,10 @@ let () =
            >:: test_kinds_use_antidote_first;
            "a failed heal rule drops only itself"
            >:: test_failed_rule_drops_only_itself;
+           "a dropped A on the list is pressed again"
+           >:: test_use_box_on_second_a;
+           "a failed use is tried again at the next menu"
+           >:: test_failed_use_tried_next_menu;
            "the older HP rule subscribes no badge probe"
            >:: test_hp_rule_reads_no_badge;
            "terastallizes once on turn 1 and not turn 2"
