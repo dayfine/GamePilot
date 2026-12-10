@@ -5,7 +5,8 @@
     included. *)
 
 type t
-(** One waypoint's best distance so far and the hold time since it. *)
+(** One waypoint's best distance so far, the hold time since it, and the point
+    its walk last restarted from. *)
 
 val stall_ms : int
 (** Hold time without a new best that counts as stalled: at ride speed (13.3
@@ -36,3 +37,9 @@ val check :
   (unit, Engine_run.Failure.cause) result
 (** {!note} with the read [p]'s distance to the waypoint; a stall fails as
     [leg_stalled], naming the walk [name], the waypoint and where it stuck. *)
+
+val restart :
+  t -> pin:Stick_walk.Map_leg.point -> Stick_walk.Map_leg.point -> bool
+(** [restart t ~pin p]: the waypoint's walk starts again from the read [p], with
+    a fresh count; [true] when [p] is not {!min_gain_px} closer to [pin] than
+    the last restart point, so the holds since moved the player nowhere. *)

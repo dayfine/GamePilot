@@ -128,17 +128,6 @@ let read_or_reckon steps ~name physics ~from ~heading ~hold_ms ~reckoned =
   | None ->
       Ok (reckoned_pos steps ~name physics ~from ~heading ~hold_ms ~reckoned)
 
-(* A battle leaves the player in place: with no plausible read after one, go
-   on from before the hold rather than trust an unhinted read. *)
-let after_battle steps ~name ~from read =
-  match (read, from) with
-  | None, Some p ->
-      log steps ~name
-        (Printf.sprintf "no read after the battle; going on from %s."
-           (point_text (Some p)));
-      Some p
-  | _ -> read
-
 let side_steps steps ~name : Sidestep.game_steps =
   {
     face = steps.face;
@@ -191,7 +180,7 @@ let rec after_walk steps ~name ~watch physics (w : Leg.waypoint) leg ~from
       log steps ~name (Printf.sprintf "resuming %s after a wild battle." w.name);
       let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
       let* read = read_near steps ~name physics ~from ~hold_ms in
-      let next_pos = after_battle steps ~name ~from read in
+      let next_pos = Walk_reads.after_battle (reads steps ~name) ~from read in
       follow_leg steps ~name ~watch physics w fresh next_pos ~reckoned:0
         ~resumes
   | Continue ->
@@ -206,7 +195,7 @@ let rec after_walk steps ~name ~watch physics (w : Leg.waypoint) leg ~from
 
 and follow_move steps ~name ~watch physics (w : Leg.waypoint) pos ~reckoned
     ~resumes = function
-  | _, Leg.Arrived -> arrive steps ~name physics w pos ~reckoned ~resumes
+  | _, Leg.Arrived -> arrive steps ~name ~watch physics w pos ~reckoned ~resumes
   | _, Off_target -> Error (off_target ~name w pos)
   | _, Pin_not_read -> Error (pin_lost ~name w)
   | leg, Read_again ->
@@ -218,8 +207,10 @@ and follow_move steps ~name ~watch physics (w : Leg.waypoint) pos ~reckoned
       after_walk steps ~name ~watch physics w leg ~from:pos ~heading ~hold_ms
         ~correction ~reckoned ~resumes
 
-(* Walking on from two reads, the stall watch starts afresh: no estimate. *)
-and arrive steps ~name physics (w : Leg.waypoint) pos ~reckoned ~resumes =
+(* Walking on from two reads, the stall watch starts afresh: no estimate; a
+   restart no closer to the pin than the last one steps aside first. *)
+and arrive steps ~name ~watch physics (w : Leg.waypoint) pos ~reckoned ~resumes
+    =
   let* verdict =
     Arrival_check.check (reads steps ~name) physics w pos ~reckoned
   in
@@ -228,7 +219,10 @@ and arrive steps ~name physics (w : Leg.waypoint) pos ~reckoned ~resumes =
   | Elsewhere p ->
       let* resumes = resume ~name w ~resumes in
       let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
-      let watch = Stall_watch.create () in
+      let* () =
+        Restart_step.step_aside (side_steps steps ~name) ~watch ~from:p
+          ~pin:w.pin ~correction:resumes
+      in
       follow_leg steps ~name ~watch physics w fresh (Some p) ~reckoned:0
         ~resumes
   | Unconfirmed -> Ok (Some pos, false, reckoned)
