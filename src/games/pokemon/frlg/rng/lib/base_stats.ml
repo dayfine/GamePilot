@@ -1,5 +1,10 @@
 (* Port of PokemonFRLG_RngStatsDatabase.{h,cpp}: base stats database, Gen 3
-   nature table, gender lookup, and level-L stat calculation. *)
+   nature table, gender lookup, and level-L stat calculation.
+
+   Deoxys differs from PA/CC's Normal Forme: each game has its own (pret
+   pokefirered src/pokemon.c, sDeoxysBaseStats under FIRERED / LEAFGREEN).
+   "deoxys" is FireRed's Attack Forme, "deoxys-defense" LeafGreen's Defense
+   Forme; nothing knows a save's game yet, so "deoxys" is FireRed's. *)
 
 module String_map = Map.Make (String)
 

@@ -5,7 +5,8 @@
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngStatsDatabase.{h,cpp}]
     (https://github.com/PokemonAutomation/Arduino-Source), reading PA/CC's
     [BaseStats.json] copied to [src/games/pokemon/frlg/assets/base_stats.json].
-*)
+    Deoxys is per game, not PA/CC's Normal Forme: [deoxys] is FireRed's Attack
+    Forme, [deoxys-defense] LeafGreen's Defense Forme (see [base_stats.ml]). *)
 
 type stats = {
   hp : int;  (** Hit Points. *)

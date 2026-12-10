@@ -1,5 +1,6 @@
 (* Unit tests for Base_stats: loading the committed base_stats.json asset,
-   gender threshold boundaries, Gen 3 level-L stat calculation, nature
+   gender threshold boundaries, Gen 3 level-L stat calculation, FireRed's
+   Attack Forme Deoxys against console-observed stats, nature
    round-trips, and JSON validation. No fakes; reads base_stats.json directly. *)
 
 open Frlg_rng
@@ -104,9 +105,77 @@ let test_natures_and_validation () =
   check_eq ~show:string_of_bool "non-object json rejected" true
     (Result.is_error (Base_stats.of_json (`List [])))
 
+let deoxys_observations =
+  (* Lv 30 Deoxys caught on console B (FireRed), read off the summary screen:
+     nature, HP/Atk/Def/SpA/SpD/Spe. *)
+  [
+    ("Adamant", [| 72; 128; 17; 107; 17; 104 |]);
+    ("Gentle", [| 72; 116; 18; 118; 18; 98 |]);
+    ("Naive", [| 76; 116; 17; 117; 15; 106 |]);
+  ]
+
+let stat_array (s : Base_stats.stats) =
+  [| s.hp; s.atk; s.def; s.spa; s.spd; s.spe |]
+
+(* Whether some IV in 0..31 gives each observed stat. Stats are independent
+   of each other's IVs, so one uniform IV spread per candidate covers them. *)
+let consistent ~base ~nature observed =
+  let reachable i =
+    List.exists
+      (fun iv ->
+        let ivs : Pokemon_generation.ivs =
+          {
+            hp = iv;
+            attack = iv;
+            defense = iv;
+            spatk = iv;
+            spdef = iv;
+            speed = iv;
+          }
+        in
+        (stat_array (Base_stats.compute_stats ~base ~nature ~ivs ~level:30)).(i)
+        = observed.(i))
+      (List.init 32 Fun.id)
+  in
+  List.for_all reachable (List.init 6 Fun.id)
+
+let test_deoxys_attack_forme () =
+  (* FireRed's Deoxys is Attack Forme (pret pokefirered src/pokemon.c,
+     sDeoxysBaseStats under FIRERED; LEAFGREEN's Defense Forme is
+     deoxys-defense); the Normal Forme (Def 50) cannot reach the observed
+     Def 17 at Lv 30. *)
+  let db =
+    Result.get_ok (Base_stats.load ~path:"../../assets/base_stats.json" ())
+  in
+  let deoxys = Option.get (Base_stats.find db "deoxys") in
+  let show s = String.concat "," (List.map string_of_int (Array.to_list s)) in
+  check_eq ~show "deoxys is Attack Forme"
+    [| 50; 180; 20; 180; 20; 150 |]
+    (stat_array deoxys.base);
+  let leafgreen = Option.get (Base_stats.find db "deoxys-defense") in
+  check_eq ~show "deoxys-defense is LeafGreen's Defense Forme"
+    [| 50; 70; 160; 70; 160; 90 |]
+    (stat_array leafgreen.base);
+  let normal_forme : Base_stats.stats =
+    { hp = 50; atk = 150; def = 50; spa = 150; spd = 50; spe = 150 }
+  in
+  List.iter
+    (fun (name, observed) ->
+      let nature = Option.get (Base_stats.nature_of_name name) in
+      check_eq ~show:string_of_bool
+        ("observed " ^ name ^ " fits Attack Forme")
+        true
+        (consistent ~base:deoxys.base ~nature observed);
+      check_eq ~show:string_of_bool
+        ("observed " ^ name ^ " misses Normal Forme")
+        false
+        (consistent ~base:normal_forme ~nature observed))
+    deoxys_observations
+
 let () =
   test_asset_lookup ();
   test_gender_thresholds ();
   test_compute_stats ();
+  test_deoxys_attack_forme ();
   test_natures_and_validation ();
   print_endline "base_stats: OK"
