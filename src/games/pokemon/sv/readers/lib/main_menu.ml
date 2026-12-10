@@ -66,16 +66,19 @@ let party_probes ~picture =
 let max_name_spread = 16.
 
 (* A long name or the Pokémon's icon over the name strip spreads it far wider
-   (170 seen), but its blue stays near the highlight's 0. *)
-let max_text_blue = 30.
+   (170 seen) and darkens it: (213, 178, 20) under a Skeledirge's icon, its red
+   192 and its blue 32 shifted as another capture card might show it. Its red
+   stays high and its blue near the highlight's 0 (23 at most seen live); a
+   card fading in reads blue 58 up. *)
+let min_text_red = 180.
+let max_text_blue = 45.
 
 (* The corner under the level is bare card: spreads 7 to 12 seen. *)
 let max_corner_spread = 30.
 
 let name_lit (s : Switch.Solid_color.stats) =
-  Menu_colors.yellow s
-  && (Switch.Solid_color.sum s.stddev <= max_name_spread
-     || s.mean.b <= max_text_blue)
+  (Menu_colors.yellow s && Switch.Solid_color.sum s.stddev <= max_name_spread)
+  || (s.mean.r >= min_text_red && s.mean.b <= max_text_blue)
 
 let corner_lit (s : Switch.Solid_color.stats) =
   Menu_colors.yellow s && Switch.Solid_color.sum s.stddev <= max_corner_spread
@@ -134,6 +137,10 @@ let card_lit m k =
   && Switch.Solid_color.holds m (party_corner_id k) corner_lit
   && Switch.Solid_color.holds m (party_letters_id k) letters_lit
   && Switch.Solid_color.holds m (party_bar_id k) bar_lit
+
+let party_card m k =
+  let probed (id, _) = Option.is_some (Switch.Solid_color.stats m id) in
+  if List.for_all probed (party_boxes k) then Some (card_lit m k) else None
 
 let party_cursor m =
   match List.filter (card_lit m) (List.init party_slots Fun.id) with

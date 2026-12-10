@@ -34,6 +34,12 @@ val party_probes : picture:Wire.box -> Wire.probe_spec list
 (** The party cards' four boxes each: the name strip, the corner, the name's
     first letters and the HP bar's left end. *)
 
+val party_card : Effects.measurements -> int -> bool option
+(** Whether party card [k] reads as {!party_cursor} reads the card under the
+    cursor (both strips yellow, the name's letters, an HP bar's colour), or
+    [None] when any of its four boxes is missing from the measurements: a wire
+    log recorded before they were probed. *)
+
 val party_cursor : Effects.measurements -> int option
 (** The party card under the cursor, 0 (the lead) to 5: the one card with both
     strips yellow ({!Menu_colors.yellow}), dark letters at the name's start and
