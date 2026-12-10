@@ -1,0 +1,56 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "PA 038, PokemonSV_AutoStory_Segment_17.cpp (checkpoint_38)'s last fly, to Porto Marinada Pokecenter, where PA 060 (PokemonSV_AutoStory_Segment_25.cpp, checkpoint_60) starts move_from_porto_marinada_to_medali; the heal is GamePilot's own, as 07.04's",
+    "notes": "Starts outside Cascarrafa Gym's door after Kofu, where 07.07 ends. Flies to Porto Marinada Pokecenter, as the fork does after Kofu (07.07 left it for this checkpoint), and heals there as 07.04 does: Kofu's battle leaves the party hurt and the ride to Medali crosses wild ground. Where it differs: the fork reaches Porto Marinada from the Team Star (Poison) base, which this save beat before Kofu (05.21), and never heals. Ends at the nurse's counter, on foot."
+  },
+  "checkpoint": {
+    "id": "08.01-porto-marinada-heal",
+    "title": "Fly to Porto Marinada Pokecenter and heal",
+    "events": [
+      {
+        "id": "fly_to_porto_marinada",
+        "kind": "fly",
+        "why": "from outside Cascarrafa Gym's door to Porto Marinada Pokecenter, as the fork's fly after Kofu",
+        "args": {
+          "from": "cascarrafa_gym",
+          "to": "porto_marinada_pokecenter"
+        }
+      },
+      {
+        "id": "walk_to_counter",
+        "kind": "walk",
+        "why": "north into the nurse's counter, A until her first line, as 07.05 at Cascarrafa (West): the fly lands facing the counter",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "yes to resting the party, through the heal",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "close",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

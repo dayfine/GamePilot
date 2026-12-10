@@ -1,0 +1,41 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 060, PokemonSV_AutoStory_Segment_25.cpp (checkpoint_60), move_from_porto_marinada_to_medali markers 1 to 4",
+    "notes": "Starts at Porto Marinada Pokecenter's counter, where 08.01 ends. Flies to the flypoint the player stands at, so the ride starts from the fly's landing pose whether the save was reloaded or 08.01 just passed (as 07.04). Then rides the fork's first four markers: east of the Pokecenter (marker 1, a 600 ms cursor hold east-by-north from the player), north (2), east (3) and north over the first bridge (4). The fork walks to map markers (overworld_navigation toward a marker placed at a screen offset from the nearest Pokecenter icon, PokemonSV_WorldNavigation.cpp); GamePilot has no marker walk and no stitched map of this stretch yet, so each marker is a straight ride leg: the marker's offset turned into this table's px (x0.8 from 1080p zoomed out one step, x1/3 at default zoom; Porto Marinada Pokecenter's icon at the first four, the Medali Pokecenter's for the rest, placed at medali_east_pokecenter's estimate), its compass heading from the previous marker, and its length at the ride's 13.3 minimap px/s (0.41 fly px per minimap px, 183 ms per fly px). Rides where the fork walks between bridges (ride by default). Every hold is an estimate for the first console run to correct. Not ported: the fork's step back and realign when a marker walk stalls, and its jump on the bridge. Ends past the first bridge, on the ride."
+  },
+  "checkpoint": {
+    "id": "08.02-ride-to-bridge-one",
+    "title": "Ride north-east from Porto Marinada over the first bridge",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the walk"
+      },
+      {
+        "id": "land_at_pokecenter",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "back to Porto Marinada Pokecenter's landing pose, where the fork's walk starts"
+      },
+      {
+        "id": "ride_to_bridge_one",
+        "kind": "walk",
+        "why": "markers 1 to 4: 82 degrees for marker 1 (169 px east, 24 north of the Pokecenter), 3 degrees to marker 2 (173, 90), 82 to marker 3 (282, 106) and 7 over the first bridge to marker 4 (291, 184), each its length at 183 ms per px",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [82, 31300],
+            [3, 12200],
+            [82, 20300],
+            [7, 14300]
+          ]
+        }
+      }
+    ]
+  }
+}

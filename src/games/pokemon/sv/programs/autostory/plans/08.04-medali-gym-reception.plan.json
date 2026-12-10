@@ -1,0 +1,74 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "PA 061, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_61)",
+    "notes": "Starts at the Medali Pokecenter, where 08.03 ends. On foot, as the fork's timings are: turns to 344 degrees (0.278620 rad) and walks 3.2 s, then to the fork's marker 1 (zoomed in, 33 px west and 14 north of the Pokecenter's icon), turns to 156 degrees (3.566068 rad) and walks forward into the Gym, side-stepping when the push stops on its front (the fork steps up-right, left, up-right). Nemona talks inside; A through it, then forward pressing A to the receptionist and A through her talk, as the fork does. The fork's turns are its radians as headings (360 - rad x 180 / pi); a pbf_wait is a centred stick ([0, 0, ms]). Where it differs: the walk to marker 1 is one straight leg, 293 degrees for 11.6 s on foot (2.87 fly px/s), from a guessed landing 8 px south of the icon; and a retry reloads the save where the fork flies away and back to clear the minimap. Ends in the Gym's lobby after the receptionist."
+  },
+  "checkpoint": {
+    "id": "08.04-medali-gym-reception",
+    "title": "Walk into Medali Gym and talk to the receptionist",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the walk"
+      },
+      {
+        "id": "walk_to_marker",
+        "kind": "walk",
+        "why": "the fork's turn to 0.278620 rad and 3.2 s forward, then one leg to its marker 1 (33 px west, 14 north of the icon), for its marker walk",
+        "args": {
+          "legs": [
+            [344.04, 3200],
+            [293, 11600]
+          ]
+        }
+      },
+      {
+        "id": "walk_into_gym",
+        "kind": "walk",
+        "why": "the fork's turn to 3.566068 rad and walk forward until Nemona's talk inside, side-stepping when the push stops on the Gym's front (its stall steps)",
+        "args": {
+          "legs": [
+            [155.68, 0]
+          ],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "nemona_talk",
+        "kind": "mash_until_overworld",
+        "why": "Nemona's talk inside the Gym (no battle here), as the fork's mash of A to the overworld; A then B so a reply is taken and she is not talked to again",
+        "args": {
+          "b_after_a": true,
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "talk_receptionist",
+        "kind": "walk",
+        "why": "forward pressing A to the receptionist, as the fork's walk_forward_until_dialog spamming A",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "after_receptionist",
+        "kind": "mash_until_overworld",
+        "why": "the receptionist's talk (the Treasure Eatery's secret menu is the Gym test), as the fork's clear_dialog to the overworld",
+        "args": {
+          "button": "A",
+          "b_after_a": true,
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

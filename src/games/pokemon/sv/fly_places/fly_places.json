@@ -136,6 +136,21 @@
       "region": "paldea",
       "at": [-892, 724],
       "note": "Porto Marinada's central plaza by Kofu, where 07.04 ends: Porto Marinada Pokecenter's icon is 370 px west and 181 px south of cascarrafa_west_pokecenter at default zoom in a 640-wide frame (measured on the map zoomed out one step, x0.8 from 1080p), and the plaza 83 px west and 37 px south of that icon"
+    },
+    "porto_marinada_pokecenter": {
+      "region": "paldea",
+      "at": [-809, 761],
+      "note": "Porto Marinada Pokecenter's flypoint, registered by 07.03, where PA 060 starts the walk to Medali: its icon, 83 px east and 37 px north of porto_marinada_plaza, as that place's note measures it (the plaza was placed from this icon)"
+    },
+    "medali_gym": {
+      "region": "paldea",
+      "at": [-221, 748],
+      "note": "outside Medali Gym's door, where 08.04 leaves the Gym: an estimate from the fork's fly from there to Cascarrafa (North) (PokemonSV_AutoStory_Segment_26.cpp, checkpoint_62: a 800 ms hold at (-1, -0.409) at default zoom), at this table's short-hold rate (7 + 0.27 px per ms, 223 px); the cursor speeds up on a long hold, so the Gym is likely further east. Not measured on the console"
+    },
+    "medali_east_pokecenter": {
+      "region": "paldea",
+      "at": [-248, 731],
+      "note": "Medali (East) Pokecenter's flypoint, where the fork's walk to the Treasure Eatery starts: an estimate from the fork's fly to it from Cascarrafa (North) (PokemonSV_AutoStory_Segment_26.cpp, checkpoint_62: a 680 ms hold at (1, 0.375) at default zoom, 191 px at the short-hold rate); the Pokecenter snap (120 px reach) takes the nearest icon, which may be Medali (West)'s. Not measured on the console"
     }
   }
 }
