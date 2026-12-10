@@ -2,6 +2,15 @@ module B = Box_view
 
 let ( let* ) = Result.bind
 
+(* The slots that move go as rectangles in Green Multi-Select mode, each
+   holding no slot that stays: per row, the runs of columns between staying
+   slots; consecutive rows with the same runs make one rectangle. Each is
+   selected from its top left (A, Right, Down, A), carried to the other box and
+   dropped there, keeping its shape. A check after each drop and a read of both
+   boxes after the last. A deposit starts with the cursor on HOME's box and ends
+   on the game's; a return the other way round. On return, a mark read
+   differently from the deposit is only logged. *)
+
 type area = { top : int; left : int; bottom : int; right : int }
 
 type game_steps = {
