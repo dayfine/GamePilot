@@ -28,7 +28,7 @@ type game_steps = {
     last:Leg.point option -> (Leg.point option, Engine_run.Failure.cause) result;
   check_interrupt : unit -> (interrupt, Engine_run.Failure.cause) result;
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
-  walk_forward : hold_ms:int -> unit;
+  walk_forward : hold_ms:int -> int;
   read_on_map :
     around:Leg.point * float -> (Leg.point, Engine_run.Failure.cause) result;
   wait_ms : int -> unit;
@@ -58,26 +58,35 @@ let face steps ~heading_deg =
       | Ok Battle_over -> steps.face ~heading_deg
       | Ok (Continue | Talk_started | Battle_started) | Error _ -> Error e)
 
-let move_step steps ~name (w : Leg.waypoint) pos ~heading ~hold_ms ~correction =
+(* From an estimate (no read confirms where the player is) a hold goes at
+   most [estimate_hold_ms], then reads: a wrong estimate costs a short ride,
+   not a whole leg's (Scarlet 09.06 rode 13 s from one into a lake). *)
+let estimate_hold_ms = 3_000
+
+let hold_text ~planned_ms hold_ms =
+  if hold_ms = planned_ms then Printf.sprintf "hold %d ms" hold_ms
+  else
+    Printf.sprintf "hold %d ms of %d (from an estimate: then read)" hold_ms
+      planned_ms
+
+(* The ms held: the whole hold, or up to the battle that cut it. *)
+let move_step steps ~name (w : Leg.waypoint) pos ~heading ~hold_ms ~correction
+    ~reckoned =
   let label =
     if correction = 0 then "walk" else Printf.sprintf "correction %d" correction
   in
+  let planned_ms = hold_ms in
+  let hold_ms =
+    if reckoned > 0 then min hold_ms estimate_hold_ms else hold_ms
+  in
   log steps ~name
-    (Printf.sprintf "%s %s from %s -> %s, heading %.1f, hold %d ms." w.name
-       label (point_text pos) (point_text (Some w.pin)) heading hold_ms);
+    (Printf.sprintf "%s %s from %s -> %s, heading %.1f, %s." w.name label
+       (point_text pos) (point_text (Some w.pin)) heading
+       (hold_text ~planned_ms hold_ms));
   let* () = face steps ~heading_deg:heading in
-  steps.walk_forward ~hold_ms;
-  Ok ()
+  Ok (steps.walk_forward ~hold_ms)
 
-(* A read farther from the last one than the move could have gone is a
-   misread ({!Walk_reads.read_near}), not a reason for a long correction. *)
-let slack_px = 25.0
-let reach_factor = 1.5
 let hold_px = Dead_reckoning.hold_px
-
-let reach_px physics ~hold_ms =
-  (hold_px physics ~hold_ms *. reach_factor) +. slack_px
-
 let distance = Walk_reads.distance
 
 let reads steps ~name : Walk_reads.game_steps =
@@ -88,50 +97,12 @@ let reads steps ~name : Walk_reads.game_steps =
     log = log steps ~name;
   }
 
-let read_near steps ~name physics ~from ~hold_ms =
-  Walk_reads.read_near (reads steps ~name)
-    ~reach:(reach_px physics ~hold_ms)
-    ~from ~hold_ms
-
-let log_reckon steps ~name ~from ~heading ~hold_ms ~reckoned est =
-  log steps ~name
-    (Printf.sprintf
-       "no trusted read after the hold; going on from %s, %.0f deg x %d ms \
-        from %s (estimate %d of %d)."
-       (point_text (Some est)) heading hold_ms (point_text (Some from))
-       (reckoned + 1) Dead_reckoning.limit)
-
-let reckoned_pos steps ~name physics ~from ~heading ~hold_ms ~reckoned =
-  match from with
-  | Some f when reckoned < Dead_reckoning.limit ->
-      let est = Dead_reckoning.reckon physics f ~heading ~hold_ms in
-      log_reckon steps ~name ~from:f ~heading ~hold_ms ~reckoned est;
-      (Some est, reckoned + 1)
-  | _ -> (None, reckoned)
-
-(* A read off the hold's dead-reckoned end is read again, then checked on
-   the map ({!Walk_reads.check_reckoned}). *)
-let check_reckoned steps ~name physics ~heading ~hold_ms = function
-  | Some p, Some f ->
-      Walk_reads.check_reckoned (reads steps ~name)
-        ~reach:(reach_px physics ~hold_ms)
-        ~from:f
-        ~reckoned:(Dead_reckoning.reckon physics f ~heading ~hold_ms)
-        ~hold_px:(hold_px physics ~hold_ms) p
-  | pos, _ -> Ok pos
-
-let read_or_reckon steps ~name physics ~from ~heading ~hold_ms ~reckoned =
-  let* pos = read_near steps ~name physics ~from ~hold_ms in
-  let* pos = check_reckoned steps ~name physics ~heading ~hold_ms (pos, from) in
-  match pos with
-  | Some _ -> Ok (pos, 0)
-  | None ->
-      Ok (reckoned_pos steps ~name physics ~from ~heading ~hold_ms ~reckoned)
+let read_near steps ~name = Dead_reckoning.read_near (reads steps ~name)
 
 let side_steps steps ~name : Sidestep.game_steps =
   {
     face = steps.face;
-    walk_forward = steps.walk_forward;
+    walk_forward = (fun ~hold_ms -> ignore (steps.walk_forward ~hold_ms : int));
     log = log steps ~name;
   }
 
@@ -177,15 +148,19 @@ let rec after_walk steps ~name ~watch physics (w : Leg.waypoint) leg ~from
       Ok (None, true, reckoned)
   | Battle_over ->
       let* resumes = resume ~name w ~resumes in
-      log steps ~name (Printf.sprintf "resuming %s after a wild battle." w.name);
+      log steps ~name
+        (Printf.sprintf "resuming %s after a wild battle %d ms into the hold."
+           w.name hold_ms);
       let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
-      let* read = read_near steps ~name physics ~from ~hold_ms in
-      let next_pos = Walk_reads.after_battle (reads steps ~name) ~from read in
-      follow_leg steps ~name ~watch physics w fresh next_pos ~reckoned:0
-        ~resumes
+      let* next_pos, reckoned =
+        Dead_reckoning.after_battle (reads steps ~name) physics ~from ~heading
+          ~hold_ms ~reckoned
+      in
+      follow_leg steps ~name ~watch physics w fresh next_pos ~reckoned ~resumes
   | Continue ->
       let* next_pos, reckoned =
-        read_or_reckon steps ~name physics ~from ~heading ~hold_ms ~reckoned
+        Dead_reckoning.read_or_reckon (reads steps ~name) physics ~from ~heading
+          ~hold_ms ~reckoned
       in
       let* next_pos =
         unstick steps ~name physics ~from ~heading ~hold_ms ~correction next_pos
@@ -203,7 +178,9 @@ and follow_move steps ~name ~watch physics (w : Leg.waypoint) pos ~reckoned
       let* next_pos = steps.read_position ~last:pos in
       follow_leg steps ~name ~watch physics w leg next_pos ~reckoned ~resumes
   | leg, Walk { heading; hold_ms; correction } ->
-      let* () = move_step steps ~name w pos ~heading ~hold_ms ~correction in
+      let* hold_ms =
+        move_step steps ~name w pos ~heading ~hold_ms ~correction ~reckoned
+      in
       after_walk steps ~name ~watch physics w leg ~from:pos ~heading ~hold_ms
         ~correction ~reckoned ~resumes
 
@@ -240,9 +217,11 @@ and follow_leg steps ~name ~watch physics (w : Leg.waypoint) leg pos ~reckoned
   | Battle_over ->
       let* resumes = resume ~name w ~resumes in
       let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
-      let* next_pos = steps.read_position ~last:pos in
-      follow_leg steps ~name ~watch physics w fresh next_pos ~reckoned:0
-        ~resumes
+      let* next_pos, reckoned =
+        Dead_reckoning.after_battle (reads steps ~name) physics ~from:pos
+          ~heading:0. ~hold_ms:0 ~reckoned
+      in
+      follow_leg steps ~name ~watch physics w fresh next_pos ~reckoned ~resumes
   | Continue ->
       follow_move steps ~name ~watch physics w pos ~reckoned ~resumes
         (Leg.next leg pos)

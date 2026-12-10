@@ -18,6 +18,19 @@ type game_steps = {
 }
 (** What a timed hold reads and does in the game. *)
 
+val hold_measured :
+  mounted:bool ->
+  race:(Wire.command list -> stop:(Story_walk.screen -> bool) -> bool) ->
+  now:(unit -> float) ->
+  submit:Sv_actions.Story_input.submit ->
+  send:(Sv_actions.Story_input.submit -> hold_ms:int -> unit) ->
+  hold_ms:int ->
+  int
+(** [send]'s hold for [hold_ms] and the ms it ran: a mounted hold races, and
+    ends when the overworld, once seen, goes (a wild battle stops the ride
+    there); on foot (doors and ladders hide the map) it runs blind, and counts
+    whole. A map walk's hold ({!Map_walk}). *)
+
 val hold :
   game_steps ->
   send:(Sv_actions.Story_input.submit -> hold_ms:int -> unit) ->

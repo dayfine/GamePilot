@@ -153,7 +153,10 @@ let map_walk_steps steps ~name ~map ~by ~expect_talk ~until :
     read_position = steps.read_position ~map;
     check_interrupt = path_interrupt steps ~name ~by ~until ~expect_talk;
     face = face_heading steps ~name;
-    walk_forward = send_forward ~by steps.submit;
+    walk_forward =
+      Timed_hold.hold_measured ~mounted:(Walk.mounted by)
+        ~race:(race_story steps) ~now:steps.now ~submit:steps.submit
+        ~send:(send_forward ~by);
     read_on_map =
       Map_check.read_point
         {

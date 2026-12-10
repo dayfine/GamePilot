@@ -205,6 +205,12 @@ let read_again_near steps ~hold_px ~reach ~reckoned =
       map_check steps ~around:(reckoned, reach)
         ~fallback:(from_reckoned reckoned)
 
+(* [p] stands within {!reckon_tolerance_px} of [reckoned], or stopped short
+   by {!Sidestep.stuck} (the walk steps aside). Otherwise the minimap is read
+   again near [reckoned]; a read that agrees stands, else the map check reads
+   the position within [reach] of [reckoned]; when it fails with the overworld
+   back, the walk goes on from its estimate. Each step is logged with the
+   source taken. *)
 let check_reckoned steps ~reach ~from ~reckoned ~hold_px (p : Leg.point) =
   if
     near_reckoned ~hold_px ~reckoned p
@@ -213,14 +219,3 @@ let check_reckoned steps ~reach ~from ~reckoned ~hold_px (p : Leg.point) =
   else (
     log_off_reckoned steps ~hold_px ~reckoned p;
     read_again_near steps ~hold_px ~reach ~reckoned)
-
-(* A battle leaves the player in place: with no plausible read after one, go
-   on from before the hold rather than trust an unhinted read. *)
-let after_battle steps ~from read =
-  match (read, from) with
-  | None, Some p ->
-      steps.log
-        (Printf.sprintf "no read after the battle; going on from %s."
-           (point_text (Some p)));
-      Some p
-  | _ -> read
