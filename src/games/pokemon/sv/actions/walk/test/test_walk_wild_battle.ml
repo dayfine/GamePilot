@@ -21,6 +21,8 @@ type frame = {
   yes_no : bool;
   until_a : bool;  (** stays until A is pressed, as a line the game waits on *)
   until_b : bool;  (** stays until B is pressed, as a submenu B closes *)
+  until_down : bool;
+      (** stays until Down moves the cursor or B backs out, as a refused move *)
   teal : bool;  (** the dialog reads as the teal box, not a person's grey one *)
 }
 
@@ -34,6 +36,7 @@ let blank =
     yes_no = false;
     until_a = false;
     until_b = false;
+    until_down = false;
     teal = false;
   }
 
@@ -48,9 +51,11 @@ let fake_game_steps frames =
   let lines = ref [] in
   let clock = ref 0. in
   let current () = List.hd !frames in
-  let advance ~a ~b =
+  let advance ~a ~b ~down =
     match !frames with
-    | f :: (_ :: _ as rest) when (a || not f.until_a) && (b || not f.until_b) ->
+    | f :: (_ :: _ as rest)
+      when (a || not f.until_a) && (b || not f.until_b)
+           && (down || b || not f.until_down) ->
         frames := rest
     | _ -> ()
   in
@@ -73,6 +78,7 @@ let fake_game_steps frames =
     advance
       ~a:(List.exists (pressed_button Wire.A) cs)
       ~b:(List.exists (pressed_button Wire.B) cs)
+      ~down:(List.exists (pressed_button Wire.Down) cs)
   in
   let log l = lines := l :: !lines in
   let level_screen () : Sv_actions.Battle_level_up_steps.screen =
@@ -349,16 +355,90 @@ let test_flee_backs_out_of_move_menu _ =
   (* Up to Run on the move menu does nothing: B backs out, then A runs. *)
   assert_that (after three_turns pressed) (buttons [ "Up"; "B"; "A" ])
 
-(* A move with no PP left: A on it changes nothing. After 8 s on the move menu B backs out and the
-   battle is fled, instead of pressing A until the 90 s limit. *)
-let test_no_pp_move_flees _ =
-  let no_pp = { moves with until_b = true } in
-  let res, pressed, lines = check [ menu 0; no_pp; menu 3; overworld ] in
+(* A move the game refuses (no PP left): A on it leaves the move menu up
+   until Down moves the cursor on. *)
+let refused n = { blank with move = Some n; until_down = true }
+
+(* Move 1 out of PP: after 2 s of A on it the cursor goes Down, and the
+   second move wins the battle. *)
+let test_refused_move_tries_the_next _ =
+  let res, pressed, lines =
+    check [ menu 0; refused 0; { blank with move = Some 1 }; dialog; overworld ]
+  in
   assert_that res battle_over;
-  logged "the move menu stayed up (no PP left?); fleeing." lines;
+  logged "move slot 0 refused (no PP left?)." lines;
+  logged "won wild battle in 1 turn(s); back in the overworld." lines;
   assert_that
-    (List.length (List.filter (fun b -> b = "A") pressed))
-    (le (module Int_ord) 60)
+    (first 6 (no_waits pressed))
+    (buttons [ "A"; "A"; "A"; "Down"; "A"; "B" ])
+
+(* Every move refused: one Down after each of the first three, then the
+   battle is fled (B off the move menu, A on Run), about 2 s a move. *)
+let test_all_moves_refused_flees _ =
+  let res, pressed, lines =
+    check
+      [ menu 0; refused 0; refused 1; refused 2; refused 3; menu 3; overworld ]
+  in
+  assert_that res battle_over;
+  List.iter
+    (fun n ->
+      logged (Printf.sprintf "move slot %d refused (no PP left?)." n) lines)
+    [ 0; 1; 2; 3 ];
+  logged "every move was refused (no PP left?); fleeing." lines;
+  assert_that (no_waits pressed)
+    (buttons
+       [
+         "A";
+         "A";
+         "A";
+         "Down";
+         "A";
+         "A";
+         "Down";
+         "A";
+         "A";
+         "Down";
+         "A";
+         "A";
+         "B";
+         "A";
+       ])
+
+(* A lead with two moves, both refused: Down wraps back to them, and after 4
+   Downs with no new move the battle is fled. *)
+let test_two_refused_moves_flee _ =
+  let res, pressed, lines =
+    check
+      [
+        menu 0;
+        refused 0;
+        refused 1;
+        refused 0;
+        refused 1;
+        refused 0;
+        refused 1;
+        menu 3;
+        overworld;
+      ]
+  in
+  assert_that res battle_over;
+  logged "every move was refused (no PP left?); fleeing." lines;
+  assert_that (no_waits pressed)
+    (buttons
+       [
+         "A";
+         "A";
+         "A";
+         "Down";
+         "A";
+         "A";
+         "Down";
+         "Down";
+         "Down";
+         "Down";
+         "B";
+         "A";
+       ])
 
 let unknown = List.init 20 (fun _ -> blank)
 
@@ -485,7 +565,10 @@ let () =
            >:: test_late_evolution_is_not_the_talk;
            "a flee backs out of the move menu with B"
            >:: test_flee_backs_out_of_move_menu;
-           "a move with no PP is fled after 8 s" >:: test_no_pp_move_flees;
+           "a refused move tries the next slot"
+           >:: test_refused_move_tries_the_next;
+           "all moves refused flee the battle" >:: test_all_moves_refused_flees;
+           "two moves refused flee the battle" >:: test_two_refused_moves_flee;
            "a screen no reader knows gets B after 5 s"
            >:: test_unknown_screen_gets_b;
            "a flee backs out of a screen no reader knows"
