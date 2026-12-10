@@ -1206,8 +1206,37 @@ let shiny_frame_cases =
        run/kept-shiny-squirtle-summary-1.png";
   ]
 
+(* A Phase 1 catch's Bag medicines: the policy and the steps get the same. *)
+let medicine_decoding =
+  let decode extra () =
+    let json =
+      {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
+         "seeds": "x.json", "catch_mode": "phase1", "ball": "luxury-ball"|}
+      ^ extra ^ "}"
+    in
+    match Wild_rng_plan.decode (obj json) with
+    | Ok { catch_mode = Catch_policy { policy; config }; _ } ->
+        String.concat "+" policy.medicines
+        ^ if config.medicines = policy.medicines then "" else " (steps differ)"
+    | Ok _ -> "not a policy"
+    | Error c -> Pokemon_engine.Failure.cause_to_string c
+  in
+  [
+    case "phase1 heals with Full Restore, then Max Potion, by default"
+      (decode "") "full-restore+max-potion";
+    case "phase1 medicines as the plan lists them"
+      (decode {|, "medicines": ["hyper-potion"]|})
+      "hyper-potion";
+    case "phase1 medicines [] heals not at all"
+      (decode {|, "medicines": []|})
+      "";
+    case "a medicine that is no Items-pocket item"
+      (decode {|, "medicines": ["ultra-ball"]|})
+      "bad_args: wild_rng: medicines: ultra-ball is no Items-pocket item";
+  ]
+
 let () =
   Table_test.run "wild_rng"
-    (decoding @ policy_decoding @ method_decoding @ presses @ decisions
-   @ policy_decisions @ watch_counters_cases @ calibration_catch_cases
-   @ shiny_frame_cases)
+    (decoding @ policy_decoding @ medicine_decoding @ method_decoding @ presses
+   @ decisions @ policy_decisions @ watch_counters_cases
+   @ calibration_catch_cases @ shiny_frame_cases)

@@ -11,17 +11,16 @@ type bag_layout = {
   ball_row : int;
       (** 0-based row of the target Poké Ball from the top of the Poké Balls
           pocket. *)
-  heal_row : int option;
-      (** 0-based row of the healing item in the Items pocket; [None]: no heal
-          is configured, and a heal fails with nothing pressed rather than use
-          the pocket's first row. *)
 }
-(** Bag row offsets used when throwing a ball or healing in battle. *)
+(** Bag row offsets used when throwing a ball in battle. *)
 
 type config = {
   initial_active_slot : int;
       (** 1-based party slot sent out at the start of the battle. *)
   bag : bag_layout;  (** Bag pocket row offsets. *)
+  medicines : string list;
+      (** The policy's medicines by slug, used by name ({!Battle_medicine});
+          each counts as held until its first use reads the count. *)
   event_timeout_ms : int;
       (** Maximum time in ms to wait for the next FRLG battle event. *)
 }
@@ -31,15 +30,20 @@ val default_event_timeout_ms : int
 (** Default timeout in ms when waiting for the next battle event (30000 ms). *)
 
 val default_config : config
-(** Default party slot, bag rows, and battle event timeout. *)
+(** Default party slot, bag rows, no medicines, and battle event timeout. *)
+
+val config_for : Pokemon_catch.Catch_state.policy -> config
+(** {!default_config} with the policy's [medicines]. *)
 
 val make :
   ?battle:Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
+  ?use_medicine:
+    (string -> (Battle_medicine.outcome, Pokemon_engine.Failure.cause) result) ->
   ?catch_end:(balls_thrown:int -> Pokemon_catch.Catch_runner.event) ->
   ?log:(string -> unit) ->
   config ->
   Pokemon_catch.Catch_runner.game_steps
-(** Build FRLG {!Pokemon_catch.Catch_runner.game_steps}. Defaults [battle] to
-    {!Frlg_battle.Battle_steps.make}. After a ball, the battle's end or a Yes/No
-    goes to [catch_end] (default {!Battle_catch_end.on_console}), which says
-    whether it was a catch: never the battle's end alone. *)
+(** Build FRLG {!Pokemon_catch.Catch_runner.game_steps}, by default on
+    {!Frlg_battle.Battle_steps} and {!Battle_medicine}. After a ball, the
+    battle's end or a Yes/No goes to [catch_end] (default
+    {!Battle_catch_end.on_console}): never the battle's end alone. *)
