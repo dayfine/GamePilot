@@ -28,12 +28,12 @@
      timing the flash as on mGBA, places a battle on a running leg a tile too
      far, and must count the leg's tiles on the screen to walk it out;
    - a wild battle on each wild step one tile before a wall the walk then
-     steps up to, its flash seen only after the hold ended (console B, Mt.
-     Ember): the player stopped a tile short, and the walker must walk to the
-     wall again before its next leg.
+     steps up to, its flash seen only after the hold ended: the player
+     stopped a tile short, and the walker must walk to the wall again before
+     its next leg.
    The last two run on a screen that shows the map (Overworld_sim's
    [shows_map]), which the walker counts a hold's tiles by
-   (Walked_tiles); the others on one that shows nothing there, as before.
+   (Walked_tiles); the others on one that shows nothing there.
 
    Where we differ: the fork's UNSEEN_STEP read a step tap as not moved by the
    walker's screen check, which this walker does not have (it reckons a tap's
@@ -50,12 +50,11 @@ let late_fade_ms = 1500
 let slow_fade_in_ms = 1000
 
 (* How much later than on mGBA the Switch's capture shows a battle's flash
-   (console B). *)
+   (its video lag). *)
 let video_lag_ms = 200
 
 (* How long after a hold ends the flash of a battle seen after it shows:
-   past the walker's watch after a hold (Walk_interrupts.flash_watch_ms,
-   600 ms), as the battle's message came on Mt. Ember. *)
+   past the walker's watch after a hold (Walk_interrupts.flash_watch_ms). *)
 let after_hold_ms = 700
 
 (* What the clean walk did that faults hook onto, in order. *)

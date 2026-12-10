@@ -10,8 +10,7 @@ include Overworld_game
 (* What a step does beyond moving the player: [Wild_battle_flash_missed] is a
    battle whose flash the walker does not see, only its screen seconds later,
    as the fork's SimEncounter's seen_late; [Wild_battle_after_hold ms] one whose
-   flash shows only [ms] after the hold that walked onto it ended, as on Mt.
-   Ember on console B. *)
+   flash shows only [ms] after the hold that walked onto it ended. *)
 type step_fault =
   | Walks
   | Wild_battle
@@ -36,9 +35,9 @@ type faults = {
           long, as the fork's SimTiming fade_in. *)
   battle_seen_late_ms : int;
       (** Every wild battle's flash and screen show this much later: the
-          Switch's video lag (about 200 ms on console B), against which the
-          walker's flash delay, measured on mGBA, places the battle a tile too
-          far on a running leg. *)
+          Switch's video lag (about 200 ms), against which the walker's flash
+          delay, measured on mGBA, places the battle a tile too far on a running
+          leg. *)
 }
 
 let no_faults =
