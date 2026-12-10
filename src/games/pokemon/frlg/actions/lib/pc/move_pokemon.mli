@@ -19,6 +19,37 @@ type game_steps = {
 val screen_game_steps : log:(string -> unit) -> game_steps
 (** Live game steps over MOVE POKéMON's box screen. *)
 
+val find_box1 : game_steps -> int -> (unit, Pokemon_engine.Failure.cause) result
+(** With the hand on the box title, RIGHT until the Stars wallpaper shows, at
+    most this many times: Box 1. Fails as [box_one_unread]. *)
+
+val scroll_title : game_steps -> from:int -> to_:int -> unit
+(** On the box title, from box [from] to box [to_] the shorter way round. *)
+
+val from_title_to_pos : game_steps -> int -> unit
+(** From the box title to this row-major position (DOWN first). *)
+
+val from_pos_to_title : game_steps -> box:int -> int -> unit
+(** From this position in [box] back up to the box title, off Box 3's position 0
+    on the way. *)
+
+val expect_species :
+  game_steps ->
+  cause:string ->
+  where:string ->
+  string ->
+  (unit, Pokemon_engine.Failure.cause) result
+(** PKMN DATA reads this species (two looks), else fails as [cause]. *)
+
+val expect_grab_menu :
+  game_steps -> where:string -> (unit, Pokemon_engine.Failure.cause) result
+(** The open menu's top row reads MOVE; else B and [move_menu_unexpected]. *)
+
+val expect_place_menu :
+  game_steps -> where:string -> (unit, Pokemon_engine.Failure.cause) result
+(** The open menu's top row reads PLACE; SHIFT is B and [move_slot_occupied],
+    anything else B and [move_menu_unexpected]. *)
+
 val run :
   log:(string -> unit) ->
   game_steps ->

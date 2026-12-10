@@ -395,6 +395,16 @@
   gamepilot.frlg_actions))
 
 (test
+ (name test_party_to_box)
+ (modules test_party_to_box)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions))
+
+(test
  (name test_start_walk)
  (modules test_start_walk)
  (libraries
