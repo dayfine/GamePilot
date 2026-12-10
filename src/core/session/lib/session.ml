@@ -1,6 +1,7 @@
 include Client_connection
 
 let stall_slack_ms = 1000.
+let capture_stall_ms = Client_connection.capture_stall_ms
 let client_name = "gamepilot-programs/0.1"
 let protocol_version = 1
 
@@ -75,7 +76,7 @@ let race_ending t commands stop after =
     match take t.dones batch_id () with
     | Some d -> Effects.Finished d
     | None -> (
-        match pump t with
+        match pump_watched t with
         | Some f when stop f -> Effects.Stopped f
         | Some _ | None -> watch ())
   in
@@ -154,7 +155,7 @@ let wait_verdict t w = function
 
 let rec wait_for_frames t w =
   check_stop t;
-  match wait_verdict t w (pump t) with
+  match wait_verdict t w (pump_watched t) with
   | Some awaited -> awaited
   | None -> wait_for_frames t w
 
@@ -178,6 +179,7 @@ let load t call =
   let r = decoded_call t Wire.load_state_result_of_json call in
   t.load <- r.load;
   t.latest <- None;
+  t.frame_wall_ms <- None;
   Queue.clear t.gaps;
   r.seq
 
@@ -211,6 +213,7 @@ let subscribe t probes =
   let ids =
     decoded_call t Wire.subscribe_result_of_json (Wire.Subscribe probes)
   in
+  frames_due t ids;
   ignore (await t (has_results ids) first_results_timeout_ms : Effects.awaited);
   ids
 
@@ -220,14 +223,7 @@ let unsubscribe t ids =
   let removed =
     decoded_call t Wire.unsubscribe_result_of_json (Wire.Unsubscribe ids)
   in
-  t.latest <-
-    Option.map
-      (fun (f : Wire.frame) ->
-        {
-          f with
-          probes = List.filter (fun (id, _) -> not (List.mem id ids)) f.probes;
-        })
-      t.latest;
+  drop_results t ids;
   removed
 
 (* The session's answer to an effect, [None] for one it does not handle. *)

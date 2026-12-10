@@ -1,3 +1,8 @@
 (tests
- (names test_stop test_game_clock test_race_then test_timing_and_lease)
+ (names
+  test_stop
+  test_game_clock
+  test_race_then
+  test_timing_and_lease
+  test_capture_stall)
  (libraries gamepilot.wire gamepilot.effects gamepilot.session yojson))

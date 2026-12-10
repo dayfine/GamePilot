@@ -27,6 +27,10 @@ val stall_slack_ms : float
 (** [await] also times out when [timeout_ms] plus this much local time passed
     without frames reaching the deadline (frames stalled). *)
 
+val capture_stall_ms : float
+(** [await] and [race] raise [Effects.Disconnected "capture stalled: ..."] when
+    no new frame came for this much local time while a probe is subscribed. *)
+
 val client_name : string
 (** Sent in [hello]. *)
 

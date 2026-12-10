@@ -13,6 +13,7 @@ type t = {
   mutable next_id : int;
   mutable next_batch : int;
   mutable latest : Wire.frame option;
+  mutable frame_wall_ms : float option;
   mutable load : int;
   mutable now : float option;
   mutable stop : string option;
@@ -33,6 +34,7 @@ let create transport =
     next_id = 1;
     next_batch = 1;
     latest = None;
+    frame_wall_ms = None;
     load = 0;
     now = None;
     stop = None;
@@ -69,6 +71,7 @@ let with_held_results (held : Wire.frame option) (f : Wire.frame) =
 let take_frame t (frame : Wire.frame) =
   let f = with_held_results t.latest frame in
   t.latest <- Some f;
+  t.frame_wall_ms <- Some (t.transport.wall_ms ());
   t.now <- Some f.t_ms;
   Some f
 
@@ -103,6 +106,49 @@ let pump t =
       protocol_error "daemon sent a %s request" (Wire.method_name call)
   | Idle -> None
   | Closed why -> raise (Effects.Disconnected why)
+
+let capture_stall_ms = 10_000.
+let ms_per_s = 1000.
+
+(* While a probe is subscribed the daemon sends a frame for every captured one
+   (server.cpp, send_probe_results). A replay's clock is infinite where the
+   recorded wait ended: that is the log's end, not a stall. *)
+let stalled t =
+  let now = t.transport.wall_ms () in
+  match t.frame_wall_ms with
+  | Some since -> Float.is_finite now && now -. since > capture_stall_ms
+  | None -> false
+
+let stall_message t =
+  let last =
+    Option.fold ~none:"none" t.latest ~some:(fun (f : Wire.frame) ->
+        string_of_int f.seq)
+  in
+  Printf.sprintf "capture stalled: no new frame for %.0f s (last seq %s)"
+    (capture_stall_ms /. ms_per_s)
+    last
+
+let pump_watched t =
+  match pump t with
+  | Some _ as f -> f
+  | None when stalled t -> raise (Effects.Disconnected (stall_message t))
+  | None -> None
+
+let frames_due t ids =
+  if ids <> [] && t.frame_wall_ms = None then
+    t.frame_wall_ms <- Some (t.transport.wall_ms ())
+
+let without_results (f : Wire.frame) ids =
+  {
+    f with
+    probes = List.filter (fun (id, _) -> not (List.mem id ids)) f.probes;
+  }
+
+let drop_results t ids =
+  t.latest <- Option.map (fun f -> without_results f ids) t.latest;
+  match t.latest with
+  | Some { probes = []; _ } | None -> t.frame_wall_ms <- None
+  | Some _ -> ()
 
 let rec pump_until t ready =
   match ready () with
