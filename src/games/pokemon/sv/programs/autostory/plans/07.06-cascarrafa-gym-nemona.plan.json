@@ -300,10 +300,21 @@
         }
       },
       {
-        "id": "lobby_scene",
+        "id": "nemona_battle",
+        "kind": "trainer_battle",
+        "why": "Nemona waits in the lobby and asks for a pre-Gym warm-up battle (its prompt answered with A), then takes the player out to the battle court, as at Levincia (05.05); A-mashing it instead ends in the party menu",
+        "args": {
+          "confirm_intro": true
+        }
+      },
+      {
+        "id": "after_nemona",
         "kind": "mash_until_overworld",
-        "why": "the lobby's scene (Hassel and Rika; the fork's walk_forward_until_dialog meets it as it walks in, its comment says Nemona): A through it to the overworld in the lobby",
-        "args": {}
+        "why": "Nemona's talk after the battle and the lobby's scene (Hassel and Rika), A then B so a reply it offers is taken, to the overworld in the lobby",
+        "args": {
+          "b_after_a": true,
+          "stop_on_overworld": true
+        }
       }
     ]
   }
