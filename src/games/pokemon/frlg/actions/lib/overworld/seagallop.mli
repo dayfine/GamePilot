@@ -3,8 +3,9 @@
     the fork; from pokefirered data/scripts/seagallop.inc,
     data/maps/VermilionCity/scripts.inc and src/seagallop.c. Lists read: One and
     Two Island's, Vermilion's with the Tri-Pass, and Vermilion's with the
-    Rainbow Pass and a ticket (Navel Rock, Birth Island); not the Rainbow Pass's
-    list of seven islands. *)
+    Rainbow Pass and a ticket (Navel Rock, Birth Island), and the first of a
+    Sevii sailor's destination pages with the Rainbow Pass (Vermilion, One to
+    Four Island); not their second page, nor Vermilion's SEVII ISLANDS row. *)
 
 type island = {
   name : string;  (** The island as a plan names it: ["TwoIsland"]. *)
@@ -29,8 +30,10 @@ type trip = {
 (** One Seagallop crossing. *)
 
 val islands : (string * island list) list
-(** Each harbor read and its list's islands, top first (EXIT follows); Navel
-    Rock and Birth Island are sailed to from ["VermilionCity"] with a ticket. *)
+(** Each harbor read and its list's islands without the Rainbow Pass, top first
+    (EXIT follows); with it, a Sevii harbor's destination page is read too.
+    Navel Rock and Birth Island are sailed to from ["VermilionCity"] with a
+    ticket. *)
 
 val trip_of_args :
   from:string option ->
@@ -41,9 +44,9 @@ val trip_of_args :
     or does not have the island. *)
 
 val arrival : trip -> Pokemon_engine.Pose.observed
-(** Where the crossing leaves the player: (8, 5) of the island's harbor, above
-    its sailor (sSeagallopSpawnLocations), facing south: Navel Rock's and Birth
-    Island's too. *)
+(** Where the crossing leaves the player (sSeagallopSpawnLocations): (8, 5) of
+    the island's harbor, above its sailor, facing south (Navel Rock's and Birth
+    Island's too); (23, 32) of Vermilion's pier, its facing not known. *)
 
 val sail : log:(string -> unit) -> trip -> unit
 (** Facing the sailor: A, pages turned until a list shows, its cursor moved to

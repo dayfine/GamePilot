@@ -20,29 +20,30 @@ type t = { cursor : Cursor_column.t; margin_id : string; margin : Wire.box }
 
 let tiles n = tile *. float_of_int n
 
-let row_box ~left ~top index =
+let row_box ~pitch ~left ~top index =
   Game_pixels.box
     {
       x = tiles left;
-      y = tiles top +. row_offset +. (row_pitch *. float_of_int index);
+      y = tiles top +. row_offset +. (pitch *. float_of_int index);
       w = tile;
       h = arrow_height;
     }
 
-let margin_box ~left ~top ~width ~rows =
+let margin_box ~pitch ~left ~top ~width ~rows =
   Game_pixels.box
     {
       x = tiles (left + width) -. margin_inset;
       y = tiles top +. 1.;
       w = margin_width;
-      h = (row_pitch *. float_of_int (rows - 1)) +. arrow_height;
+      h = (pitch *. float_of_int (rows - 1)) +. arrow_height;
     }
 
-let make ~prefix ~left ~top ~width ~rows =
+let make ?(pitch = row_pitch) ~prefix ~left ~top ~width ~rows () =
   {
-    cursor = Cursor_column.make ~prefix (List.init rows (row_box ~left ~top));
+    cursor =
+      Cursor_column.make ~prefix (List.init rows (row_box ~pitch ~left ~top));
     margin_id = prefix ^ ".margin";
-    margin = margin_box ~left ~top ~width ~rows;
+    margin = margin_box ~pitch ~left ~top ~width ~rows;
   }
 
 let probes t =
@@ -74,7 +75,7 @@ let island_list_rows = 3
 let seagallop_islands =
   make ~prefix:"seagallop_islands"
     ~left:(island_list_right - island_list_width)
-    ~top:island_list_top ~width:island_list_width ~rows:island_list_rows
+    ~top:island_list_top ~width:island_list_width ~rows:island_list_rows ()
 
 (* multichoice 19, 5 (VermilionCity_EventScript_ChooseSeagallopDestTriPass):
    the same width and right edge as the islands' list, one tile higher, with
@@ -86,6 +87,7 @@ let seagallop_vermilion =
   make ~prefix:"seagallop_vermilion"
     ~left:(island_list_right - island_list_width)
     ~top:vermilion_list_top ~width:island_list_width ~rows:vermilion_list_rows
+    ()
 
 (* The Rainbow Pass's lists with a ticket (VermilionCity_EventScript_HasMysticTicket
    and the two after it), placed by the script's multichoice x: "SEVII
@@ -107,7 +109,7 @@ let ticket_list ~prefix ~x ~top ~rows =
   let t = ticket_lists in
   make ~prefix
     ~left:(min (x + 1) (t.right + 1 - t.width))
-    ~top ~width:t.width ~rows
+    ~top ~width:t.width ~rows ()
 
 (* SEVII ISLANDS, NAVEL ROCK, BIRTH ISLAND, EXIT. *)
 let seagallop_navel_birth =
@@ -121,3 +123,18 @@ let seagallop_navel =
 (* SEVII ISLANDS, BIRTH ISLAND, EXIT. *)
 let seagallop_birth =
   ticket_list ~prefix:"seagallop_birth" ~x:ticket_lists.aurora_x ~top:7 ~rows:3
+
+(* The Rainbow Pass's destination page 0 (DrawSeagallopDestinationMenu,
+   pokefirered src/script_menu.c): CreateWindowFromRect(17, 0, 11, 12), so
+   the inside starts a tile right of and below it, as a multichoice's does,
+   with the island lists' right edge; six rows 16 pixels apart
+   (AddTextPrinterParameterized at i * 16 + 2, Menu_InitCursor's cursor
+   height 16). *)
+let destination_top = 1
+let destination_rows = 6
+let destination_pitch = 16.
+
+let seagallop_destinations =
+  make ~pitch:destination_pitch ~prefix:"seagallop_destinations"
+    ~left:(island_list_right - island_list_width)
+    ~top:destination_top ~width:island_list_width ~rows:destination_rows ()

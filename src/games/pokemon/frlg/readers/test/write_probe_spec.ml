@@ -22,6 +22,7 @@ let menu_probes =
   @ Script_menu.probes Script_menu.seagallop_navel_birth
   @ Script_menu.probes Script_menu.seagallop_navel
   @ Script_menu.probes Script_menu.seagallop_birth
+  @ Script_menu.probes Script_menu.seagallop_destinations
 
 let battle_probes =
   Battle_screen.probes @ Battle_yes_no.probes @ Battle_text_arrow.probes

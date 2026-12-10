@@ -65,13 +65,13 @@ let () =
     [
       case "One Island to Two: the top row"
         (trip ~from:(Some "OneIsland_Harbor") "TwoIsland")
-        "row 0; lands TwoIsland_Harbor (8, 5)";
+        "row 1 or 0; lands TwoIsland_Harbor (8, 5)";
       case "One Island to Three: the second row"
         (trip ~from:(Some "OneIsland_Harbor") "ThreeIsland")
-        "row 1; lands ThreeIsland_Harbor (8, 5)";
+        "row 2 or 1; lands ThreeIsland_Harbor (8, 5)";
       case "Two Island to One: the top row"
         (trip ~from:(Some "TwoIsland_Harbor") "OneIsland")
-        "row 0; lands OneIsland_Harbor (8, 5)";
+        "row 1 or 0; lands OneIsland_Harbor (8, 5)";
       case "Vermilion to One Island: the top row of four"
         (trip ~from:(Some "VermilionCity") "OneIsland")
         "row 0; lands OneIsland_Harbor (8, 5)";
@@ -84,6 +84,12 @@ let () =
       case "Vermilion to Birth Island: the third row with both tickets"
         (trip ~from:(Some "VermilionCity") "BirthIsland")
         "row 2 or 1; lands BirthIsland_Harbor (8, 5)";
+      case "One Island to Vermilion: the top of the Rainbow Pass's page"
+        (trip ~from:(Some "OneIsland_Harbor") "VermilionCity")
+        "row 0; lands VermilionCity (23, 32)";
+      case "Two Island to Four: the page's fourth row only"
+        (trip ~from:(Some "TwoIsland_Harbor") "FourIsland")
+        "row 3; lands FourIsland_Harbor (8, 5)";
       case "no ferry to Navel Rock from a Sevii harbor"
         (trip ~from:(Some "OneIsland_Harbor") "NavelRock")
         "failed bad_args: ferry: OneIsland_Harbor's list has no NavelRock";

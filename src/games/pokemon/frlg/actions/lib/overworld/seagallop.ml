@@ -12,6 +12,8 @@ let three_island = { name = "ThreeIsland"; harbor = "ThreeIsland_Harbor" }
 let navel_rock = { name = "NavelRock"; harbor = "NavelRock_Harbor" }
 let birth_island = { name = "BirthIsland"; harbor = "BirthIsland_Harbor" }
 let vermilion = "VermilionCity"
+let vermilion_city = { name = vermilion; harbor = vermilion }
+let four_island = { name = "FourIsland"; harbor = "FourIsland_Harbor" }
 
 let islands =
   [
@@ -38,6 +40,32 @@ let ticket_islands =
       ] );
   ]
 
+(* With the Rainbow Pass a Sevii sailor shows the destination pages instead
+   (EventScript_SeviiDestinationsPage1, DrawSeagallopDestinationMenu): page 0
+   lists VERMILION and ONE to FOUR ISLAND, less the harbor sailed from, four
+   of them, then OTHER and EXIT. It is read before the list without the Rainbow
+   Pass, whose window it covers. *)
+let first_page_rows = 4
+
+let first_page_places =
+  [ vermilion_city; one_island; two_island; three_island; four_island ]
+
+let first_page from =
+  List.filteri
+    (fun i _ -> i < first_page_rows)
+    (List.filter (fun (i : island) -> i.harbor <> from) first_page_places)
+
+(* Vermilion's sailor shows the pages only after its SEVII ISLANDS row, which
+   is not read. *)
+let first_page_choice from to_name =
+  if from = vermilion then None
+  else
+    Option.map
+      (fun row ->
+        ( List.nth (first_page from) row,
+          { list = Script_menu.seagallop_destinations; row } ))
+      (List.find_index (fun (i : island) -> i.name = to_name) (first_page from))
+
 let island_list from =
   if from = vermilion then Script_menu.seagallop_vermilion
   else Script_menu.seagallop_islands
@@ -52,17 +80,19 @@ let ticket_trip from to_name =
       else None)
     ticket_islands
 
-let on_list from list row =
-  {
-    from;
-    to_ = List.nth list row;
-    choices = [ { list = island_list from; row } ];
-  }
+let list_choice from to_name list =
+  Option.map
+    (fun row -> (List.nth list row, { list = island_list from; row }))
+    (List.find_index (fun (i : island) -> i.name = to_name) list)
 
+(* The Rainbow Pass's page first, then the list without it. *)
 let island_trip from to_name list =
-  match List.find_index (fun (i : island) -> i.name = to_name) list with
-  | Some row -> Ok (on_list from list row)
-  | None -> bad (Printf.sprintf "%s%s's list has no %s" where from to_name)
+  match
+    List.filter_map Fun.id
+      [ first_page_choice from to_name; list_choice from to_name list ]
+  with
+  | (to_, _) :: _ as found -> Ok { from; to_; choices = List.map snd found }
+  | [] -> bad (Printf.sprintf "%s%s's list has no %s" where from to_name)
 
 let trip_on from to_name =
   match (List.assoc_opt from islands, ticket_trip from to_name) with
@@ -77,11 +107,15 @@ let trip_of_args ~from args =
   | Some from, Ok to_ -> trip_on from to_
 
 (* sSeagallopSpawnLocations: (8, 5) of every Sevii harbor, Navel Rock's and
-   Birth Island's. *)
+   Birth Island's; (23, 32) on Vermilion's pier, which a warp with no warp id
+   leaves facing as the player faced on board, not known here. *)
 let landing : Grid_geometry.Tile_pos.t = { x = 8; y = 5 }
+let vermilion_landing : Grid_geometry.Tile_pos.t = { x = 23; y = 32 }
 
 let arrival trip : Pokemon_engine.Pose.observed =
-  { at_map = trip.to_.harbor; at_tile = landing; faces = Some South }
+  if trip.to_.harbor = vermilion then
+    { at_map = vermilion; at_tile = vermilion_landing; faces = None }
+  else { at_map = trip.to_.harbor; at_tile = landing; faces = Some South }
 
 (* The text box opening after the A, as a talk's. *)
 let talk_ms = 500
