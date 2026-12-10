@@ -7,9 +7,9 @@
 let usage =
   "usage:\n" ^ Checkpoint_families.run_usage ^ Checkpoint_families.usage
   ^ "  (gamepilot checkpoints and gamepilot checkpoint: old forms of gamepilot \
-     run)\n" ^ Programs_command.usage ^ Guide_command.usage
-  ^ Status_command.usage ^ Ctl_command.usage ^ Runs_command.usage
-  ^ Runs_wait_command.usage ^ Home_dex_boxes_command.usage
+     run)\n" ^ Sequence_command.usage ^ Programs_command.usage
+  ^ Guide_command.usage ^ Status_command.usage ^ Ctl_command.usage
+  ^ Runs_command.usage ^ Runs_wait_command.usage ^ Home_dex_boxes_command.usage
   ^ Switch_devices.usage ^ Bring_up_command.usage ^ Console_park_command.usage
   ^ Console_status_command.usage ^ Console_access_command.usage
   ^ Console_keepawake_command.usage ^ Stop_command.usage ^ Setup_command.usage
@@ -43,6 +43,8 @@ let run (args : Run_args.t) =
   | Program id -> expanded (run_registered id)
   | Plan_folder dir -> expanded (Checkpoint_families.main dir)
   | Plan plan -> Checkpoint_families.checkpoint plan args.flags
+  | Sequence file -> expanded (Sequence_command.run_file file)
+  | Resume_sequence id -> expanded (Sequence_command.resume id)
 
 (* gamepilot checkpoints and gamepilot checkpoint: their gamepilot run form on
    stderr, then that run. *)
@@ -105,6 +107,7 @@ let () =
   | "doctor" :: args -> exit_with (Setup_command.main_doctor args)
   | "ui" :: args -> exit_with (Ui_command.main args)
   | "programs" :: flags -> exit_with (Programs_command.main flags)
+  | "sequence" :: args -> exit_with (Sequence_command.main args)
   | "guide" :: args -> exit_with (Guide_command.main args)
   | "replay" :: "checkpoint" :: wirelog :: plan :: flags ->
       exit_with (Checkpoint_families.replay_checkpoint wirelog plan flags)

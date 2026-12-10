@@ -18,6 +18,8 @@ let label (args : Run_args.t) =
   | Program id -> id
   | Plan_folder dir -> Filename.basename dir
   | Plan plan -> Filename.chop_extension (Filename.basename plan)
+  | Sequence file -> Filename.chop_extension (Filename.basename file)
+  | Resume_sequence id -> id
 
 let log_file id =
   let runs = Repo_io.Repo_files.data_dir "GAMEPILOT_RUNS" "runs" in
