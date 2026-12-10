@@ -72,6 +72,24 @@
         "why": "A Super Repel when held (with none, the Max Repel before is on)."
       },
       {
+        "id": "slide_to_west_wall",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland_IcefallCave_1F",
+            "tiles": [
+              [
+                2,
+                17
+              ]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "South off HM07's tile, over the ledge and along row 17's ice to the west wall (2, 17). A west walk sized for the mouth (3, 17) slides past it (console, 2026-12-10), so the slide ends at the wall on purpose."
+      },
+      {
         "id": "to_entrance_bank",
         "kind": "route",
         "action": "run",
@@ -87,7 +105,7 @@
             "facing": "east"
           }
         },
-        "why": "South off HM07's tile, west along row 17 over the ledge to 1F's mouth (3, 17), out to the Entrance (10, 22) and east to its west bank."
+        "why": "Back east onto the mouth's floor (3, 17), which stops the step, south out to the Entrance (10, 22) and east to its west bank."
       },
       {
         "id": "surf_entrance",
