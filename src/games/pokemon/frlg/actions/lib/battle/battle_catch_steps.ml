@@ -14,28 +14,6 @@ type config = {
   event_timeout_ms : int;
 }
 
-type phase1_slots = {
-  sleeper_slot : int;
-  spore_move : int;
-  swiper_slot : int;
-  false_swipe_move : int;
-  wall_slot : int option;
-  send_in_order : int list;
-}
-
-type phase2_slots = {
-  catcher_slot : int;
-  spore_move : int;
-  false_swipe_move : int;
-  send_in_order : int list;
-}
-
-let default_ball_name = "ultra-ball"
-let default_max_balls = 60
-let default_max_turns = 80
-let default_hp_floor = 0.35
-let default_foe_hp_target = 0.15
-let default_foe_hp_rechip = 0.25
 let default_event_timeout_ms = 30_000
 
 let default_config : config =
@@ -43,24 +21,6 @@ let default_config : config =
     initial_active_slot = 1;
     bag = { ball_row = 0; heal_row = None };
     event_timeout_ms = default_event_timeout_ms;
-  }
-
-let default_phase1_slots : phase1_slots =
-  {
-    sleeper_slot = 1;
-    spore_move = 1;
-    swiper_slot = 2;
-    false_swipe_move = 1;
-    wall_slot = None;
-    send_in_order = [ 1; 2; 3; 4; 5 ];
-  }
-
-let default_phase2_slots : phase2_slots =
-  {
-    catcher_slot = 1;
-    spore_move = 1;
-    false_swipe_move = 2;
-    send_in_order = [ 1; 2; 3; 4 ];
   }
 
 type tracker = {
@@ -227,73 +187,4 @@ let make ?battle ?catch_end ?(log = ignore) cfg : CR.game_steps =
     next_event = next_event ~log battle cfg tr;
     execute = execute_command ~log battle cfg tr;
     send_in = send_in ~log battle tr;
-  }
-
-let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
-    ~swiper_slot ~false_swipe_move ~wall ~send_in_order : CS.policy =
-  let hp_floor = default_hp_floor in
-  {
-    status_setter =
-      Some { slot = sleeper_slot; move_slot = spore_move; hp_floor };
-    setup = None;
-    heavy_chipper = None;
-    false_swiper =
-      Some
-        {
-          slot = swiper_slot;
-          move_slot = false_swipe_move;
-          require_status = true;
-          hp_floor;
-        };
-    wall;
-    ball_name;
-    fallback_ball = None;
-    max_balls;
-    foe_hp_target = default_foe_hp_target;
-    foe_hp_rechip = default_foe_hp_rechip;
-    reapply_status = true;
-    fallback_status_setter = None;
-    status_tries = None;
-    max_turns;
-    send_in_order;
-    heal_item = false;
-    medicines = [];
-    heal_reserve = None;
-    lasting_status_move = None;
-    chip_plan = None;
-  }
-
-let phase1_policy ?(ball_name = default_ball_name)
-    ?(max_balls = default_max_balls) ?(max_turns = default_max_turns)
-    (s : phase1_slots) : CS.policy =
-  let wall =
-    Option.map
-      (fun slot : CS.wall_config ->
-        { slot; heal_move_slot = None; hp_floor = default_hp_floor })
-      s.wall_slot
-  in
-  build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot:s.sleeper_slot
-    ~spore_move:s.spore_move ~swiper_slot:s.swiper_slot
-    ~false_swipe_move:s.false_swipe_move ~wall ~send_in_order:s.send_in_order
-
-let phase2_policy ?(ball_name = default_ball_name)
-    ?(max_balls = default_max_balls) ?(max_turns = default_max_turns)
-    (slots : phase2_slots) : CS.policy =
-  build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot:slots.catcher_slot
-    ~spore_move:slots.spore_move ~swiper_slot:slots.catcher_slot
-    ~false_swipe_move:slots.false_swipe_move ~wall:None
-    ~send_in_order:slots.send_in_order
-
-(* Spore from slot 1, move 1, then balls: no False Swipe, no HP target. *)
-let spore_ball_policy ?(ball_name = default_ball_name)
-    ?(max_balls = default_max_balls) ?(max_turns = default_max_turns) () :
-    CS.policy =
-  {
-    (build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot:1 ~spore_move:1
-       ~swiper_slot:1 ~false_swipe_move:1 ~wall:None
-       ~send_in_order:default_phase1_slots.send_in_order)
-    with
-    false_swiper = None;
-    foe_hp_target = 1.0;
-    foe_hp_rechip = 1.0;
   }
