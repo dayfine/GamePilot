@@ -24,7 +24,9 @@
 # ($SHIFT_PYTHON, default python3; e.g. "uv run --with pillow python3"). The
 # menus set writes menus.<backend>.shifted likewise, from the Seagallop list's
 # frames (seagallop-one-island/) and the summaries of rng-route10-*/, and the battle set battle.<backend>.shifted
-# from Route 10's wild battles (dex-route10/).
+# from Route 10's wild battles (dex-route10/). battle_look
+# (frlg/battle/test/test_battle_look_frames.ml, shifted too) is made only when
+# named.
 #
 #   sh games/pokemon/frlg/readers/test/regen_fixtures.sh [screen|menus|battle ...]
 #
@@ -82,7 +84,7 @@ shifted_frames() {
   card) grep -v '/pret-trainer-card/' "$2" | cut -d'|' -f2 ;;
   menus) grep '/seagallop-one-island/\|/seagallop-vermilion-\|/rng-route10-' "$2" | cut -d'|' -f2 ;;
   battle) grep '/dex-route10/' "$2" | cut -d'|' -f2 ;;
-  ace | dex | naming | trigger | status | surf | wallpaper | party_health) cut -d'|' -f2 "$2" ;;
+  battle_look | ace | dex | naming | trigger | status | surf | wallpaper | party_health) cut -d'|' -f2 "$2" ;;
   esac
 }
 
@@ -116,7 +118,7 @@ regen() {
   probe "$set_name" switch "$spec" "${prefix}switch.probes.jsonl" --viewport "$SWITCH_VIEWPORT"
   probe "$set_name" mgba "$spec" "${prefix}mgba.probes.jsonl"
   case $set_name in
-  card | menus | battle | ace | dex | naming | trigger | status | surf | wallpaper | party_health)
+  card | menus | battle | battle_look | ace | dex | naming | trigger | status | surf | wallpaper | party_health)
     probe_shifted "$set_name" switch "$spec" "${prefix}switch.shifted.probes.jsonl" --viewport "$SWITCH_VIEWPORT"
     probe_shifted "$set_name" mgba "$spec" "${prefix}mgba.shifted.probes.jsonl"
     ;;

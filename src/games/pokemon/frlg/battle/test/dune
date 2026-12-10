@@ -30,3 +30,28 @@
  (libraries ounit2 matchers gamepilot.frlg_battle)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(rule
+ (copy
+  ../../readers/test/fixtures/battle_look.mgba.probes.jsonl
+  battle_look.mgba.probes.jsonl))
+
+(rule
+ (copy
+  ../../readers/test/fixtures/battle_look.mgba.shifted.probes.jsonl
+  battle_look.mgba.shifted.probes.jsonl))
+
+(test
+ (name test_battle_look_frames)
+ (modules test_battle_look_frames)
+ (deps battle_look.mgba.probes.jsonl battle_look.mgba.shifted.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.frlg_readers
+  gamepilot.frlg_battle
+  image_probe_fixtures)
+ (preprocess
+  (pps ppx_deriving.show)))

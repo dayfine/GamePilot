@@ -8,6 +8,7 @@ let f = Battle_look.nothing
 let text = { f with text_box = true; player_box = true; foe_box = true }
 let arrow = { text with arrow = true }
 let evolving = { f with text_box = true; evolution = true }
+let oak = { f with white_box = true }
 
 let classify_cases : Table_test.case list =
   let case name facts expectation : Table_test.case =
@@ -40,6 +41,9 @@ let classify_cases : Table_test.case list =
       { text with level_up = true; arrow = true }
       "level up";
     case "the arrow on battle text" { text with arrow = true } "text arrow";
+    case "the white text box alone: Oak's lessons over the dimmed battle"
+      { f with white_box = true }
+      "white box";
     case "text with no HP box and no arrow: what an evolution shows"
       { f with text_box = true; evolution = true }
       "evolution";
@@ -114,6 +118,25 @@ let rule_cases : Table_test.case list =
       "look, look, look";
     case "no battle for 3 s after one: over"
       [ (text, 100.); (f, 1000.); (f, 3500.); (f, 4000.) ]
+      "look, look, look, battle over";
+    case
+      "Oak's white box in the rival's battle (mGBA 00.04b): B every 1.5 s, \
+       never over, then the action menu"
+      [
+        (text, 100.);
+        (oak, 1000.);
+        (oak, 2000.);
+        (oak, 3500.);
+        (oak, 4000.);
+        (oak, 5500.);
+        ({ text with action_menu = true }, 6000.);
+      ]
+      "look, look, press B, press B, look, press B, action menu";
+    case "the white box before any battle showed: awaited, no B"
+      [ (oak, 1000.); (oak, 5000.) ]
+      "look, look";
+    case "the white box gone 3 s: over"
+      [ (text, 100.); (oak, 1000.); (f, 2000.); (f, 5000.) ]
       "look, look, look, battle over";
     case "a battle screen starts the 3 s over"
       [ (text, 100.); (f, 1000.); (text, 3000.); (f, 3500.); (f, 6000.) ]

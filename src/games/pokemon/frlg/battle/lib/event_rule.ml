@@ -37,6 +37,25 @@ let no_battle state ~at_ms =
         (state, Report Pokemon_battle.Battle.Battle_over)
     | Some _ -> (state, Look)
 
+(* The white text box once a battle has shown: Oak's lessons over the rival's
+   first battle, which no battle reader sees under the dimmed screen, or the
+   lines on the overworld after a battle. Not over while it shows: B every
+   [press_gap_ms], as the fork moves Oak's box on
+   (Programs/AutoStory/PokemonFRLG_AutoStoryBattle.cpp, no_battle_screen). *)
+let white_box state ~at_ms =
+  if not state.seen_battle then (state, Look)
+  else press_held { state with no_battle_since_ms = None } Wire.B ~at_ms
+
+(* No battle screen: the white box, or nothing. *)
+let quiet state (screen : Battle_look.screen) ~at_ms =
+  if screen = White_box then white_box state ~at_ms else no_battle state ~at_ms
+
+(* An evolution after a level-up is reported; any other text with no HP box
+   gets B once stuck. *)
+let evolution state seen ~at_ms =
+  if state.leveled_up then (seen, Report Pokemon_battle.Battle.Evolution)
+  else press_held ~gap_ms:stuck_text_ms seen Wire.B ~at_ms
+
 (* A YES/NO: beside the player's HP box, a move to learn; under the foe's,
    "Use next POKéMON?"; with both boxes gone the battle is over and it is the
    caught Pokémon's nickname question (no dex page comes before it for a
@@ -55,7 +74,7 @@ let next state (facts : Battle_look.facts) ~at_ms =
   let screen = Battle_look.classify facts in
   let seen = { state with seen_battle = true; no_battle_since_ms = None } in
   match screen with
-  | No_battle -> no_battle state ~at_ms
+  | (No_battle | White_box) as screen -> quiet state screen ~at_ms
   | Action_menu -> (seen, Report Pokemon_battle.Battle.Action_menu)
   | Party_list -> (seen, Report Pokemon_battle.Battle.Switch_in)
   | Yes_no -> (seen, Report (yes_no_event facts))
@@ -63,7 +82,5 @@ let next state (facts : Battle_look.facts) ~at_ms =
       ({ seen with leveled_up = true }, Report Pokemon_battle.Battle.Level_up)
   | Move_menu | Bag -> press_held seen Wire.B ~at_ms
   | Text_arrow -> press_held ~gap_ms:arrow_press_gap_ms seen Wire.B ~at_ms
-  | Evolution when state.leveled_up ->
-      (seen, Report Pokemon_battle.Battle.Evolution)
-  | Evolution -> press_held ~gap_ms:stuck_text_ms seen Wire.B ~at_ms
+  | Evolution -> evolution state seen ~at_ms
   | Battle_text -> press_held ~gap_ms:stuck_text_ms seen Wire.B ~at_ms

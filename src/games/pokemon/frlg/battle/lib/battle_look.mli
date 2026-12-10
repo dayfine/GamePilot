@@ -18,6 +18,10 @@ type facts = {
   evolution : bool;
       (** the text box with no HP box, arrow or YES/NO: an evolution, or a
           battle's text while it prints where no HP box reads *)
+  white_box : bool;
+      (** the overworld's white text box ({!Frlg_readers.Dialog.dialog_up}):
+          Oak's lessons in the rival's first battle, over a dimmed battle where
+          no battle reader holds, or the lines on the overworld after one *)
 }
 
 val nothing : facts
@@ -34,6 +38,7 @@ type screen =
   | Text_arrow  (** battle text done, its arrow up *)
   | Evolution  (** what an evolution shows: nothing may be pressed *)
   | Battle_text  (** the text box or an HP box: the battle runs on *)
+  | White_box  (** no battle screen, but the white text box: not over yet *)
   | No_battle
 
 val classify : facts -> screen
@@ -42,7 +47,8 @@ val screen_name : screen -> string
 val probes : Wire.probe_spec list
 (** The probes {!of_measurements} and {!Battle_steps} read: the battle screen's,
     its YES/NO box's, arrow's and PP's, the dark corners', the party menu's, the
-    bag's, the summary screen's and its move list cursor's. *)
+    bag's, the summary screen's, its move list cursor's and the white text
+    box's. *)
 
 val of_measurements : Effects.measurements -> facts
 (** The facts from {!Frlg_readers}. *)
