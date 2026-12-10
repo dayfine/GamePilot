@@ -1620,6 +1620,96 @@ retries 0
 postconditions:
 none
 no repeat
+== autostory/plans/20.01-indigo-prep-shop.plan.json
+frlg 20.01-indigo-prep-shop from IndigoPlateau_PokemonCenter_1F (13, 12) north: 7 route, 9 game_action
+indigo_outside: [walk] route to IndigoPlateau_Exterior (11, 7) south
+fly_celadon: [fly] game_action {"town":"CeladonCity","slot":4} => CeladonCity (48, 12) south
+below_store_lift: [walk] route to CeladonCity_DepartmentStore_1F (6, 2) north
+lift_to_5f: [lift_floor] game_action {"from":"1F","to":"5F"} => CeladonCity_DepartmentStore_5F (6, 2) south
+x_items_clerk: [run] route to CeladonCity_DepartmentStore_5F (3, 7) west
+top_up_league_x_items_sell: [mart_sell] game_action {"item":"nugget","quantity":2}
+top_up_league_x_items: [mart] game_action {"map":"CeladonCity_DepartmentStore_5F","items":[{"item":"x-special","quantity":15},{"item":"x-speed","quantity":5},{"item":"x-accuracy","quantity":3},{"item":"guard-spec","quantity":2}],"if_affordable":true}
+below_5f_lift: [run] route to CeladonCity_DepartmentStore_5F (6, 2) north
+lift_to_1f: [lift_floor] game_action {"from":"5F","to":"1F"} => CeladonCity_DepartmentStore_1F (6, 2) south
+out_of_store: [run] route to CeladonCity (11, 15) south
+fly_indigo: [fly] game_action {"town":"IndigoPlateau","slot":4} => IndigoPlateau_Exterior (11, 7) south
+enter_indigo_center: [walk] route to IndigoPlateau_PokemonCenter_1F (5, 4) west
+indigo_mart_clerk: [walk] route to IndigoPlateau_PokemonCenter_1F (2, 7) west
+buy_full_restores_sell: [mart_sell] game_action {"item":"nugget","quantity":4}
+buy_full_restores: [mart] game_action {"map":"IndigoPlateau_PokemonCenter_1F","items":[{"item":"full-restore","quantity":13}],"if_affordable":true}
+buy_full_heals: [mart] game_action {"map":"IndigoPlateau_PokemonCenter_1F","items":[{"item":"full-heal","quantity":4}],"if_affordable":true}
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/20.02-league-lorelei.plan.json
+frlg 20.02-league-lorelei from IndigoPlateau_PokemonCenter_1F (2, 7) west: 3 game_action, 3 route, 2 step, 2 scene, 1 talk
+lead_lv51_for_lorelei: [level] game_action {"slot":1,"min":51}
+top_up_before_lorelei: [league_top_up] game_action {"fight":"lorelei","max_hp":165,"full_if_unknown":true}
+below_league_door: [run] route to IndigoPlateau_PokemonCenter_1F (4, 2) north
+league_door: step north
+enter_loreleis_room: scene => PokemonLeague_LoreleisRoom (6, 7) north
+before_lorelei: [run] route to PokemonLeague_LoreleisRoom (6, 6) north
+challenge_lorelei: talk
+lorelei: [setup_battle] game_action {"trainer":"TRAINER_ELITE_FOUR_LORELEI","foes":["dewgong","cloyster","slowbro","jynx","lapras"],"policy":"budgeted-setup","setup_spa":6,"setup_accuracy":0,"setup_outspeed":false,"setup_guard_accuracy":false,"max_full_restores":1,"max_elixirs":0,"reserve_moves":["blizzard"],"foe_threats":[[93,17,10,37,30,0,0],[91,0,0,0,12,0,0,0,1],[45,21,7,49,24,0,0],[110,22,10,48,24,0,0],[94,28,12,62,31,0,0]],"foe_stats":[[103,119,171],[203,72,127],[135,103,176],[59,135,150],[107,123,220]]} => PokemonLeague_LoreleisRoom (6, 6) north time_limit_s 1800
+below_loreleis_door: [run] route to PokemonLeague_LoreleisRoom (6, 3) north
+loreleis_door: step north
+enter_brunos_room: scene => PokemonLeague_BrunosRoom (6, 7) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/20.03-league-bruno.plan.json
+frlg 20.03-league-bruno from PokemonLeague_BrunosRoom (6, 7) north: 3 game_action, 2 route, 1 talk, 1 step, 1 scene
+lead_lv52_for_bruno: [level] game_action {"slot":1,"min":52}
+top_up_before_bruno: [league_top_up] game_action {"fight":"bruno","max_hp":165}
+before_bruno: [run] route to PokemonLeague_BrunosRoom (6, 6) north
+challenge_bruno: talk
+bruno: [setup_battle] game_action {"trainer":"TRAINER_ELITE_FOUR_BRUNO","foes":["onix","hitmonchan","hitmonlee","onix","machamp"],"policy":"budgeted-setup","setup_spa":2,"setup_accuracy":0,"setup_outspeed":true,"setup_guard_accuracy":false,"max_full_restores":2,"max_elixirs":0,"reserve_moves":["blizzard"],"setup_target_torrent":false,"foe_threats":[[81,26,16,63,31,0,0,0],[101,43,24,108,54,0,0],[113,54,44,114,57,0,0],[96,33,33,69,34,0,0],[83,0,4,150,75,0,0]],"foe_stats":[[183,72,112],[104,137,131],[77,137,131],[194,75,118],[111,117,183]]} => PokemonLeague_BrunosRoom (6, 6) north time_limit_s 1800
+below_brunos_door: [run] route to PokemonLeague_BrunosRoom (6, 3) north
+brunos_door: step north
+enter_agathas_room: scene => PokemonLeague_AgathasRoom (6, 7) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/20.04-league-agatha.plan.json
+frlg 20.04-league-agatha from PokemonLeague_AgathasRoom (6, 7) north: 3 game_action, 2 route, 1 talk, 1 step, 1 scene
+lead_lv53_for_agatha: [level] game_action {"slot":1,"min":53}
+top_up_before_agatha: [league_top_up] game_action {"fight":"agatha","max_hp":165}
+before_agatha: [run] route to PokemonLeague_AgathasRoom (6, 6) north
+challenge_agatha: talk
+agatha: [setup_battle] game_action {"trainer":"TRAINER_ELITE_FOUR_AGATHA","foes":["gengar","golbat","haunter","arbok","gengar"],"policy":"budgeted-setup","setup_spa":3,"setup_accuracy":0,"setup_outspeed":true,"setup_guard_accuracy":false,"max_full_restores":1,"max_elixirs":0,"reserve_moves":["blizzard"],"setup_torrent_power":false,"foe_threats":[[126,0,3,60,30,0,0],[129,28,17,60,30,0,0],[108,0,0,0,41,0,0],[111,51,31,108,54,0,0],[150,40,24,84,42,0,0]],"foe_stats":[[86,102,145],[96,91,161],[68,86,126],[108,110,150],[92,109,155]]} => PokemonLeague_AgathasRoom (6, 6) north time_limit_s 1800
+below_agathas_door: [run] route to PokemonLeague_AgathasRoom (6, 3) north
+agathas_door: step north
+lances_corridor: scene => PokemonLeague_LancesRoom (6, 10) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/20.05-league-lance.plan.json
+frlg 20.05-league-lance from PokemonLeague_LancesRoom (6, 10) north: 3 game_action, 2 route, 1 talk
+lead_lv54_for_lance: [level] game_action {"slot":1,"min":54}
+top_up_before_lance: [league_top_up] game_action {"fight":"lance","max_hp":168}
+before_lance: [run] route to PokemonLeague_LancesRoom (6, 9) north
+challenge_lance: talk
+lance: [setup_battle] game_action {"trainer":"TRAINER_ELITE_FOUR_LANCE","foes":["gyarados","dragonair","dragonair","aerodactyl","dragonite"],"policy":"budgeted-setup","setup_spa":2,"setup_accuracy":1,"setup_outspeed":false,"setup_guard_accuracy":false,"max_full_restores":2,"max_elixirs":0,"foe_threats":[[112,40,31,40,80,0,0],[96,40,16,78,53,0,0],[96,0,0,0,53,0,0],[173,41,41,84,67,0,0],[107,56,19,126,98,0,0]],"foe_stats":[[110,119,189],[91,96,146],[91,96,146],[106,109,178],[137,157,197]]} => PokemonLeague_LancesRoom (6, 9) north time_limit_s 1800
+below_champions_door: [run] route to PokemonLeague_LancesRoom (6, 6) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/20.06-league-champion-hof.plan.json
+frlg 20.06-league-champion-hof from PokemonLeague_LancesRoom (6, 6) north: 4 game_action, 1 step
+lead_lv55_for_champion: [level] game_action {"slot":1,"min":55}
+top_up_before_champion: [league_top_up] game_action {"fight":"champion","max_hp":171}
+champions_door: step north
+champion: [setup_battle] game_action {"trainer":"TRAINER_CHAMPION_FIRST_BULBASAUR","foes":["pidgeot","alakazam","rhydon","gyarados","arcanine","venusaur"],"policy":"budgeted-setup","setup_spa":2,"setup_accuracy":2,"setup_outspeed":true,"setup_guard_accuracy":true,"max_full_restores":4,"max_x_speeds":1,"max_guard_specs":1,"foe_threats":[[130,35,24,75,37,1,0,0],[159,70,64,144,72,0,0],[70,0,8,183,91,0,0],[118,44,43,96,48,0,0],[139,45,45,92,46,0,0,1],[125,194,182,396,198,0,0,0,0]],"foe_stats":[[111,105,185],[73,130,147],[147,76,211],[127,141,199],[121,108,199],[129,135,193]]} => PokemonLeague_ChampionsRoom (6, 9) north time_limit_s 1800
+hall_of_fame: [hall_of_fame] game_action {} => PokemonLeague_HallOfFame (5, 4) north
+retries 0
+postconditions:
+none
+no repeat
 == birth_island/plans/00-to-birth-island.plan.json
 frlg 00-to-birth-island from anywhere outdoors: 2 game_action, 2 route
 fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south

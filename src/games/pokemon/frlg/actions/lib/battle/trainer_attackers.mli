@@ -37,8 +37,11 @@ val plan :
     [no_move_data] (it repeats) when the file is missing or malformed. *)
 
 val plan_for_foes :
+  ?spa_stage:int ->
+  ?acc_stage:int ->
   foes:string list ->
   Room_policy.member list ->
   (Frlg_battle.Attack_choice.plan, Pokemon_engine.Failure.cause) result
-(** As {!plan}, ranking the lead's moves by STAB and Gen 3 type effectiveness
-    against [foes] ({!Frlg_battle.Move_matchup.rank_moves}). *)
+(** As {!plan}, ranking the lead's moves by STAB, Gen 3 type effectiveness, and
+    optional Sp. Atk / Accuracy stage boosts against [foes]
+    ({!Frlg_battle.Move_matchup.rank_moves}). *)
