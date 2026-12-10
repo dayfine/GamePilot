@@ -1,8 +1,6 @@
 module T = Sv_rules
 module F = Json_field
 
-let move_slot_count = 4
-
 (* The list at [key]: distinct slots from 0 to 3, at least one; [None] when
    the plan leaves it out. *)
 let slots_opt ~where key args =
@@ -10,7 +8,7 @@ let slots_opt ~where key args =
   | None -> Ok None
   | Some (`List (_ :: _ as items)) ->
       let slot = function
-        | `Int s when s >= 0 && s < move_slot_count -> Some s
+        | `Int s when s >= 0 && s < T.Action.move_slot_count -> Some s
         | _ -> None
       in
       let slots = List.filter_map slot items in
@@ -20,7 +18,7 @@ let slots_opt ~where key args =
       then Ok (Some slots)
       else
         F.error "%s%s must be distinct move slots from 0 to %d." where key
-          (move_slot_count - 1)
+          (T.Action.move_slot_count - 1)
   | Some _ -> F.error "%s%s must be a non-empty list of move slots." where key
 
 let move_slots ~where args =

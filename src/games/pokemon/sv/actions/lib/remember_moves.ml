@@ -16,7 +16,7 @@ type game_steps = {
 }
 
 let ( let* ) = Result.bind
-let move_slots = 4
+let move_slots = Sv_rules.Action.move_slot_count
 let fail fmt = Printf.ksprintf (fun s -> Error ("SV remember_moves: " ^ s)) fmt
 
 let colour_text = function
