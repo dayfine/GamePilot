@@ -47,8 +47,7 @@ let walk from facing target =
       fight_trainer = (fun () -> Sim.flee sim ());
       watch_trainers = false;
       walked = Frlg_overworld.Walked_trail.create ();
-      flash_delay_ms =
-        Frlg_overworld.Walk_interrupts.wild_flash_delay_ms ~console:false;
+      delays = Frlg_overworld.Walk_interrupts.delays ~console:false;
       log = ignore;
     }
   in

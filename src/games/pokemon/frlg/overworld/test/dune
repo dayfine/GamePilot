@@ -196,3 +196,8 @@
   gamepilot.pokemon_engine
   gamepilot.frlg_overworld
   frlg_overworld_fixtures))
+
+(test
+ (name test_message_lag)
+ (modules test_message_lag)
+ (libraries ounit2 matchers gamepilot.grid_walker gamepilot.frlg_overworld))

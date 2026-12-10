@@ -201,6 +201,7 @@
   gamepilot.grid_geometry
   gamepilot.json_field
   gamepilot.pokemon_engine
+  gamepilot.grid_walker
   gamepilot.frlg_overworld
   gamepilot.frlg_actions
   frlg_overworld_fixtures))

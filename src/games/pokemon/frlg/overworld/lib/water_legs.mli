@@ -21,7 +21,16 @@ val spec : leg -> Grid_walker.Leg_spec.t
 val to_string : leg -> string
 (** ["south 45"]. *)
 
+val walker :
+  delays:Walk_interrupts.delays ->
+  flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
+  log:(string -> unit) ->
+  Grid_walker.Leg_walker.t
+(** The walker of a crossing's legs: wild battles (timed back by [delays], the
+    run's backend's) fled, messages cleared. *)
+
 val hold_to_wall :
+  delays:Walk_interrupts.delays ->
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   log:(string -> unit) ->
   leg ->
