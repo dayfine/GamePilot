@@ -60,8 +60,8 @@ let test_unknown_heals _ =
     (heals (view ~last_hit:80. ~hp:40. ~max_hp:136. ()))
     (heals_is true)
 
-(* Larry's battle (Scarlet, 2026-12-10): a heal of 0 or less is no
-   measurement of the medicine, so the guard lets it heal. *)
+(* A heal of 0 or less is no measurement of the medicine, so the guard lets
+   it heal. *)
 let test_no_gain_heals _ =
   assert_that
     (heals (view ~last_hit:0.27 ~heal:(-0.18) ~hp:0.02 ~max_hp:1. ()))

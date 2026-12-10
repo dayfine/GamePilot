@@ -27,8 +27,7 @@ val menu : t -> hp:float option -> t
 *)
 
 val lead_changed : t -> t
-(** Another battler is out (sent in, switched): {!start} again, its hits and
-    heals belonged to the battler that was out. *)
+(** Another battler is out (sent in, switched): {!start} again. *)
 
 val view : t -> rule:int -> hp:float -> max_hp:float -> Heal_guard.view
 (** What {!Heal_guard.decide} reads for rule [rule]'s heal now. *)

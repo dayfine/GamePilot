@@ -619,11 +619,10 @@ let test_first_turn_unknown_hit _ =
   in
   assert_that actions (actions_are "HA")
 
-(* Larry's battle (Scarlet, 2026-12-10): a heal turn the foe hit far harder
-   than before (90 after 30) measures the potion's 60 as no gain at all. That
-   is no measurement: the potion has no heal known, so at 10 HP the next menu
-   heals again, and once measured (60 over 30) it keeps healing. Measured
-   against the latest hit, the heal was 0 and the lead attacked and fainted. *)
+(* A heal turn the foe hits far harder than before (90 after 30) measures the
+   potion's 60 as no gain at all. That is no measurement: the potion has no
+   heal known, so at 10 HP the next menu heals again, and once measured (60
+   over 30) it keeps healing. *)
 let test_heal_measured_at_no_gain _ =
   let actions, _ =
     run_hp_battle ~max_hp:100. ~start:100. ~hit:30. ~hits:[ 30.; 30.; 90. ]
@@ -631,12 +630,12 @@ let test_heal_measured_at_no_gain _ =
   in
   assert_that actions (actions_are "AAHHAHHA")
 
-(* Larry's battle again: the HP bar slides in with the card, its first frames
-   lit short of the HP. The bar is read once it holds still, so a full bar is
-   not taken for a low one (no potion at full HP) and the potion's measured
-   heal is its own: the same turns as with no slide. The slide is 12 frames
-   here: the fake's menu checks take the first 9, and with 10 or more the HP
-   read before this change caught the bar mid-slide. *)
+(* The HP bar slides in with the card, its first frames lit short of the HP.
+   The bar is read once it holds still, so a full bar is not taken for a low
+   one (no potion at full HP) and the potion's measured heal is its own: the
+   same turns as with no slide. The slide is 12 frames: the fake's menu checks
+   take the first 9, so a read on the first menu frame would catch it
+   mid-slide. *)
 let test_bar_read_once_slid_in _ =
   let actions, lines =
     run_hp_battle ~slide_in:12 ~max_hp:100. ~start:100. ~hit:30. ~heal:60.
