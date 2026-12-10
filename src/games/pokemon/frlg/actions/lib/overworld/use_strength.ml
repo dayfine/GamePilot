@@ -25,6 +25,9 @@ let mash_closed button what =
   | Stopped _ -> ()
   | Finished _ -> M.fail "boulder_push" (what ^ " did not close")
 
+(* B, not A, closes the message: an A that lands just after it closed would
+   start the boulder's script again ("STRENGTH made it possible to move
+   boulders around."). *)
 let use_shown ~log direction =
   M.press Wire.A;
   if not (shows ~timeout_ms:box_ms box_up) then

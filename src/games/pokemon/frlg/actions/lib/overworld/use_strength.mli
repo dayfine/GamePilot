@@ -1,12 +1,8 @@
-(** Strength turned on at a boulder: A on it, its question answered and its
-    message closed, mashed. A taps through "Would you like to use STRENGTH?"
-    (the cursor starts on YES) until the box closes; the field effect shows the
-    Pokémon with no box; then B taps through "... used STRENGTH!" until that box
-    closes, and the push starts at once. B, not A, closes the message: an A that
-    lands just after it closed would start the boulder's script again ("STRENGTH
-    made it possible to move boulders around."). Each mash stops on the first
-    frame with no box, where the fork and the talk settle waited for a 5 s
-    quiet. *)
+(** Strength turned on at a boulder, mashed: A on it, A taps through "Would you
+    like to use STRENGTH?" (the cursor starts on YES) until its box closes,
+    then, after the field effect, B taps through "... used STRENGTH!" until that
+    box closes. Each mash stops on the first frame with no box, where the fork
+    and the talk settle waited for a 5 s quiet. *)
 
 val box_ms : int
 (** 3000: from A to the question's box; none means no boulder. *)
