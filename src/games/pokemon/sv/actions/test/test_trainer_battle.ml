@@ -462,14 +462,20 @@ let with_bar ~read ~hp ~max_hp (m : Effects.measurements) =
    order: [H] a heal, [A] an attack, [X] the faint. After an attack
    [turn_frames] frames show no menu (the turn playing, longer than the steps'
    refusal check), so the move is taken as chosen. Below [unread_below] HP the
-   bar's share is not read, only its tip. *)
+   bar's share is not read, only its tip. The foe's [n]th hit is [hits]'s
+   [n]th, [hit] past its end. Each menu's first [slide_in] frames light part of
+   the bar ([n] of [slide_in + 1] of the HP), as the card slides in. *)
 let turn_frames = 400
 
-let run_hp_battle ?(unread_below = 0.) ~max_hp ~start ~hit ~heal ~wins rules =
+let run_hp_battle ?(unread_below = 0.) ?(hits = []) ?(slide_in = 0) ~max_hp
+    ~start ~hit ~heal ~wins rules =
   let state = ref `Battle_menu and menu_cursor = ref 0 and bag_row = ref 0 in
   let hp = ref start and attacks = ref 0 and actions = ref [] in
-  let lines = ref [] and turn_reads = ref 0 in
+  let lines = ref [] and turn_reads = ref 0 and foe_turns = ref 0 in
+  let menu_frames = ref 0 and on_menu = ref false in
   let foe_turn ~next =
+    let hit = Option.value ~default:hit (List.nth_opt hits !foe_turns) in
+    incr foe_turns;
     hp := !hp -. hit;
     menu_cursor := 0;
     if !hp <= 0. then (
@@ -498,22 +504,32 @@ let run_hp_battle ?(unread_below = 0.) ~max_hp ~start ~hit ~heal ~wins rules =
         if !attacks >= wins then state := `Overworld else foe_turn ~next:`Turn
     | _ -> ()
   in
+  let shown_hp () =
+    if not !on_menu then menu_frames := 0;
+    incr menu_frames;
+    if !menu_frames > slide_in then !hp
+    else !hp *. float_of_int !menu_frames /. float_of_int (slide_in + 1)
+  in
   let current_frame () =
-    match !state with
-    | `Battle_menu ->
-        with_bar ~read:(!hp >= unread_below) ~hp:!hp ~max_hp
-          (battle_menu_m !menu_cursor)
-    | `Turn ->
-        incr turn_reads;
-        if !turn_reads >= turn_frames then (
-          turn_reads := 0;
-          state := `Battle_menu);
-        blank_m
-    | `Bag -> bag_m (Some !bag_row)
-    | `Use_box -> bag_m ~box:!bag_row (Some !bag_row)
-    | `Party_column -> bag_m None
-    | `Move_menu -> move_menu_m 0
-    | `Overworld -> overworld_m
+    let frame =
+      match !state with
+      | `Battle_menu ->
+          with_bar ~read:(!hp >= unread_below) ~hp:(shown_hp ()) ~max_hp
+            (battle_menu_m !menu_cursor)
+      | `Turn ->
+          incr turn_reads;
+          if !turn_reads >= turn_frames then (
+            turn_reads := 0;
+            state := `Battle_menu);
+          blank_m
+      | `Bag -> bag_m (Some !bag_row)
+      | `Use_box -> bag_m ~box:!bag_row (Some !bag_row)
+      | `Party_column -> bag_m None
+      | `Move_menu -> move_menu_m 0
+      | `Overworld -> overworld_m
+    in
+    on_menu := !state = `Battle_menu;
+    frame
   in
   let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
   let res =
@@ -602,6 +618,37 @@ let test_first_turn_unknown_hit _ =
       (potion_below 50)
   in
   assert_that actions (actions_are "HA")
+
+(* Larry's battle (Scarlet, 2026-12-10): a heal turn the foe hit far harder
+   than before (90 after 30) measures the potion's 60 as no gain at all. That
+   is no measurement: the potion has no heal known, so at 10 HP the next menu
+   heals again, and once measured (60 over 30) it keeps healing. Measured
+   against the latest hit, the heal was 0 and the lead attacked and fainted. *)
+let test_heal_measured_at_no_gain _ =
+  let actions, _ =
+    run_hp_battle ~max_hp:100. ~start:100. ~hit:30. ~hits:[ 30.; 30.; 90. ]
+      ~heal:60. ~wins:4 (potion_below 70)
+  in
+  assert_that actions (actions_are "AAHHAHHA")
+
+(* Larry's battle again: the HP bar slides in with the card, its first frames
+   lit short of the HP. The bar is read once it holds still, so a full bar is
+   not taken for a low one (no potion at full HP) and the potion's measured
+   heal is its own: the same turns as with no slide. The slide is 12 frames
+   here: the fake's menu checks take the first 9, and with 10 or more the HP
+   read before this change caught the bar mid-slide. *)
+let test_bar_read_once_slid_in _ =
+  let actions, lines =
+    run_hp_battle ~slide_in:12 ~max_hp:100. ~start:100. ~hit:30. ~heal:60.
+      ~wins:4 (potion_below 70)
+  in
+  let unslid, _ =
+    run_hp_battle ~max_hp:100. ~start:100. ~hit:30. ~heal:60. ~wins:4
+      (potion_below 70)
+  in
+  assert_that actions (actions_are unslid);
+  assert_that actions (actions_are "AAHAHA");
+  assert_that (String.concat "\n" lines) (not_ (contains_substring "held back"))
 
 (* A rule by item kind is not found in SV's Bag yet: it drops without opening
    the Bag, and the lead attacks. *)
@@ -1251,6 +1298,10 @@ let () =
            >:: test_unread_bar_heals;
            "guards: the first turn, no hit known, heals"
            >:: test_first_turn_unknown_hit;
+           "guards: a heal measured at no gain is no measurement"
+           >:: test_heal_measured_at_no_gain;
+           "guards: the HP bar read once it has slid in"
+           >:: test_bar_read_once_slid_in;
            "ignores overworld false positive before first menu"
            >:: test_ignores_overworld_before_first_menu;
            "backs out of an open move list"

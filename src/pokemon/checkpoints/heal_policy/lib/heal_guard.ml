@@ -44,9 +44,9 @@ let decide v =
       (Printf.sprintf "attack: %d medicine turns in a row, never a third" streak)
   else
     match (v.last_hit, v.heal) with
-    | Some hit, Some heal -> outpaces v ~hit ~heal
+    | Some hit, Some heal when heal > 0. -> outpaces v ~hit ~heal
     | None, _ -> Heal "no hit measured yet"
-    | Some _, None -> Heal "the medicine's heal not measured yet"
+    | Some _, _ -> Heal "the medicine's heal not measured yet"
 
 let applies_to (r : Heal_rule.t) =
   match r.trigger with Hp_yellow | Hp_below -> true | Poisoned -> false

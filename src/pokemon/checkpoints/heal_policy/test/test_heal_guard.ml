@@ -60,6 +60,16 @@ let test_unknown_heals _ =
     (heals (view ~last_hit:80. ~hp:40. ~max_hp:136. ()))
     (heals_is true)
 
+(* Larry's battle (Scarlet, 2026-12-10): a heal of 0 or less is no
+   measurement of the medicine, so the guard lets it heal. *)
+let test_no_gain_heals _ =
+  assert_that
+    (heals (view ~last_hit:0.27 ~heal:(-0.18) ~hp:0.02 ~max_hp:1. ()))
+    (heals_is true);
+  assert_that
+    (heals (view ~last_hit:0.16 ~heal:0. ~hp:0.17 ~max_hp:1. ()))
+    (heals_is true)
+
 (* The guards gate HP rules only. *)
 let test_applies_to_hp_rules _ =
   let rule trigger : Heal_rule.t =
@@ -111,11 +121,50 @@ let test_same_turn _ =
   assert_that (view_of h).last_hit (float_opt (Some 30.));
   assert_that (view_of h).recent (equal_to [ Heal_guard.Attacked ])
 
-(* A new battler out: nothing known of it yet. *)
+(* A new battler out (sent in, switched): nothing known of it yet, the hits
+   and heals were the last battler's. *)
 let test_lead_changed _ =
-  let v = view_of (Hit_history.lead_changed (play [ (Attack, 70.) ])) in
+  let h = play [ (Attack, 70.); (Heal 0, 85.) ] in
+  assert_that (view_of h).heal (float_opt (Some 45.));
+  let v = view_of (Hit_history.lead_changed h) in
   assert_that v.last_hit (float_opt None);
+  assert_that v.heal (float_opt None);
   assert_that v.recent (equal_to [])
+
+(* After a send-in the first menu is the new battler's first read: the turn
+   before is not measured against the fainted one's HP. *)
+let test_send_in_not_measured _ =
+  let h = Hit_history.acted (play [ (Attack, 30.) ]) Attack in
+  let h = Hit_history.menu (Hit_history.lead_changed h) ~hp:(Some 100.) in
+  assert_that (view_of h).last_hit (float_opt None);
+  let h = Hit_history.menu (Hit_history.acted h Attack) ~hp:(Some 80.) in
+  assert_that (view_of h).last_hit (float_opt (Some 20.))
+
+(* Larry's battle: a heal turn read at 0.02 (the bar mid-slide, or a hit far
+   over the last) measures the potion's gain at 0 or less. That is no
+   measurement: the rule keeps its last gain, or has none. *)
+let test_no_gain_not_kept _ =
+  let h = play [ (Attack, 70.); (Heal 0, 85.); (Heal 0, 2.) ] in
+  assert_that (view_of h).heal (float_opt (Some 45.));
+  let h = play [ (Attack, 70.); (Heal 0, 5.) ] in
+  assert_that (view_of h).heal (float_opt None)
+
+(* A heal's gain is its turn's change plus the hit before it, fixed then: a
+   smaller hit after it does not shrink it (Nemona's battle read 0.35, then
+   0.00 against a hit of 0.16). *)
+let test_gain_fixed_when_measured _ =
+  let h = play [ (Attack, 70.); (Heal 0, 60.); (Attack, 50.) ] in
+  assert_that (view_of h).heal (float_opt (Some 20.));
+  assert_that (view_of h).last_hit (float_opt (Some 10.))
+
+(* An unread HP between two turns: the turn after it is not measured from the
+   read two turns back. *)
+let test_unread_breaks_measure _ =
+  let h = Hit_history.menu (Hit_history.acted (play []) Attack) ~hp:None in
+  let h = Hit_history.menu (Hit_history.acted h Attack) ~hp:(Some 40.) in
+  assert_that (view_of h).last_hit (float_opt None);
+  assert_that (view_of h).recent
+    (equal_to [ Heal_guard.Attacked; Heal_guard.Attacked ])
 
 (* No HP read: the turn still counts, nothing is measured. *)
 let test_no_hp_read _ =
@@ -142,4 +191,9 @@ let () =
            "a refused move is the same turn" >:: test_same_turn;
            "a new battler starts over" >:: test_lead_changed;
            "no HP read: the turn counts" >:: test_no_hp_read;
+           "a heal of 0 or less: heal" >:: test_no_gain_heals;
+           "a send-in's turn is not measured" >:: test_send_in_not_measured;
+           "a gain of 0 or less is not kept" >:: test_no_gain_not_kept;
+           "a gain is fixed when measured" >:: test_gain_fixed_when_measured;
+           "an unread HP breaks the measure" >:: test_unread_breaks_measure;
          ])
