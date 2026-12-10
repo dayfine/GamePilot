@@ -21,7 +21,8 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
     page), `flags` (`gamepilot run`'s flags, a game's own carried along) and `program_engine`
     (`Program_engine.Make`, the engine applied to a family's rules). It names no game, grid or
     Pokémon type.
-  - `pokemon/`: code shared by Pokemon games: the navigation grid, and in `checkpoints/` the
+  - `pokemon/`: code shared by Pokemon games: the navigation grid, a shop order cut to the
+    money held (`shop_order`), and in `checkpoints/` the
     Pokémon rules (`rules`: grid poses, Pokémon actions, postconditions), their plan format
     (`plan_format`) and event snapshot (`event_snapshot`), the engine applied to them
     (`instance`: `Pokemon_engine`), the declared end of a checkpoint (`checkpoint_end`), who
