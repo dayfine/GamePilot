@@ -37,20 +37,48 @@ val retry_gap_ms : int -> int
 val max_retries : int
 (** 3: holds again before a leg still short fails the walk. *)
 
+val counts :
+  Grid_maps.Connected_maps.place Grid_planning.Leg.t -> seen:bool -> bool
+(** Whether a hold of the leg is counted from the screen: one with no warp,
+    whose end no trainer's text follows ([seen]). *)
+
+val may_be_blocked :
+  Frlg_steps.world -> Grid_maps.Connected_maps.place Grid_planning.Leg.t -> bool
+(** Whether the leg crosses a tile someone may wander onto. *)
+
 val before_hold :
-  Frlg_steps.world ->
   Grid_maps.Connected_maps.place Grid_planning.Leg.t ->
-  Grid_walker.Leg_spec.t ->
+  seen:bool ->
   Boulder_press.image option
-(** The screen before a hold of [leg], when it is counted: a leg with no warp
-    and no wall at its end that crosses a tile someone may wander onto. *)
+(** The screen before a hold of the leg, when it {!counts}. *)
+
+(** What a count after a hold says. *)
+type verdict =
+  | Walked_all  (** The leg's tiles, or no clear count. *)
+  | Hold_rest of int
+      (** Short where someone may block a step, or short of a wall: the tiles
+          walked, the rest held again. *)
+  | Stopped_short of Pokemon_engine.Failure.cause
+      (** [walk_short]: an open leg no one wanders onto ended short. *)
+
+val verdict :
+  may_be_blocked:bool ->
+  held_again:bool ->
+  Grid_walker.Leg_spec.t ->
+  short:int option ->
+  verdict
+(** The verdict on a hold that walked [short] tiles, fewer than the leg's
+    ([None]: all, or no clear count); a hold again to a wall that moved nothing
+    is at its end. *)
 
 val walk_rest :
   log:(string -> unit) ->
+  may_be_blocked:bool ->
   hold:(Grid_walker.Leg_spec.t -> unit) ->
   Grid_walker.Leg_spec.t ->
   before:Boulder_press.image option ->
   (unit, Pokemon_engine.Failure.cause) result
-(** After [spec] was held from the screen [before] ([None]: not counted): when a
-    new shot shows it short, the rest held again ([hold]) after {!retry_gap_ms},
-    up to {!max_retries} times, then ["walk_blocked"]. *)
+(** After [spec] was held from the screen [before] ([None]: not counted), the
+    {!verdict} on a new shot: on [Hold_rest], the rest held again ([hold]) after
+    {!retry_gap_ms}, up to {!max_retries} times, then ["walk_blocked"];
+    [Stopped_short]'s cause otherwise. *)

@@ -160,21 +160,52 @@ let held_again_line (spec : Grid_walker.Leg_spec.t) walked n =
      held again after %dms."
     walked spec.tiles (spec.tiles - walked) (retry_gap_ms n)
 
-let before_hold w (leg : Connected_maps.place Grid_planning.Leg.t)
-    (spec : Grid_walker.Leg_spec.t) =
-  if
-    (not leg.warps) && (not spec.to_wall)
-    && List.exists (Frlg_steps.may_wander_onto w) (Walked_trail.leg_tiles w leg)
-  then shot ()
-  else None
+(* Every hold with no warp is counted, as the fork judges each hold by the
+   screen's movement (judge_movement, Overworld/PokemonFRLG_OverworldRecovery.cpp):
+   a walk reckoned on its planned tiles that ended short goes on from a tile
+   the player is not on. A hold whose end a trainer's text follows is not
+   counted: the text covers the screen. *)
+let counts (leg : Connected_maps.place Grid_planning.Leg.t) ~seen =
+  (not leg.warps) && not seen
 
-let walk_rest ~log ~hold spec ~before =
+let may_be_blocked w (leg : Connected_maps.place Grid_planning.Leg.t) =
+  List.exists (Frlg_steps.may_wander_onto w) (Walked_trail.leg_tiles w leg)
+
+let before_hold leg ~seen = if counts leg ~seen then shot () else None
+
+type verdict =
+  | Walked_all
+  | Hold_rest of int
+  | Stopped_short of Pokemon_engine.Failure.cause
+
+let short_cause (spec : Grid_walker.Leg_spec.t) walked =
+  Pokemon_engine.Failure.cause "walk_short"
+    (Printf.sprintf
+       "%s: the screen moved %d of %d tiles: the walk ended short of the leg's \
+        end, and no one wanders onto it."
+       (Grid_walker.Leg_spec.to_string spec)
+       walked spec.tiles)
+
+(* A hold to a wall that ends short may have started nearer the wall than
+   reckoned: the rest is held again, and a hold again that moves nothing is at
+   the wall, the leg's end (the fork's judge_movement takes such a bump as
+   walked). *)
+let verdict ~may_be_blocked ~held_again (spec : Grid_walker.Leg_spec.t) ~short =
+  match short with
+  | None -> Walked_all
+  | Some 0 when held_again && spec.to_wall -> Walked_all
+  | Some walked when may_be_blocked || spec.to_wall -> Hold_rest walked
+  | Some walked -> Stopped_short (short_cause spec walked)
+
+let walk_rest ~log ~may_be_blocked ~hold spec ~before =
   let rec check n (spec : Grid_walker.Leg_spec.t) before =
     let after = shot () in
-    match short_by spec before after with
-    | None -> Ok ()
-    | Some walked when n > max_retries -> Error (blocked_cause spec walked)
-    | Some walked ->
+    let short = short_by spec before after in
+    match verdict ~may_be_blocked ~held_again:(n > 1) spec ~short with
+    | Walked_all -> Ok ()
+    | Stopped_short cause -> Error cause
+    | Hold_rest walked when n > max_retries -> Error (blocked_cause spec walked)
+    | Hold_rest walked ->
         log (held_again_line spec walked n);
         pause (retry_gap_ms n);
         let rest = rest_of spec ~walked in

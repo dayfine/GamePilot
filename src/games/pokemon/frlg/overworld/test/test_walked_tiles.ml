@@ -1,7 +1,8 @@
 (* Walked_tiles.tiles_walked on made-up shots: a textured map scrolled k tiles
    reads k; a still map 0; a person walking near the edge does not change the
    count; a screen with no texture reads nothing. And rest_of counts a leg's
-   slow steps from its new start. One fact a case. *)
+   slow steps from its new start; a hold on Pallet Town, where no one wanders,
+   is counted, and short there fails the walk. One fact a case. *)
 
 open OUnit2
 open Matchers
@@ -56,6 +57,40 @@ let rest =
       slow_step_ms = 400;
     }
 
+(* Pallet Town's "east 2" from below the player's house: no warp, and no one
+   wanders onto it. *)
+let pallet_east =
+  let from =
+    Frlg_overworld_fixtures.Frlg_world.place
+      Frlg_overworld_fixtures.Frlg_world.pallet "PalletTown" 6 9
+  in
+  match
+    Fixed_legs.plan Frlg_overworld_fixtures.Frlg_world.pallet ~from
+      [ { direction = East; tiles = 2 } ]
+  with
+  | Ok [ leg ] -> leg
+  | _ -> failwith "no east 2 from (6, 9)"
+
+let east_2 = Grid_walker.Leg_spec.make ~tile_ms:267 East 2
+let east_2_to_wall = Grid_walker.Leg_spec.make ~to_wall:true ~tile_ms:267 East 2
+
+(* Re-declared so a verdict prints when a case fails, and a cause's fields
+   are matched one by one. *)
+type cause = Pokemon_engine.Failure.cause = {
+  code : string;
+  detail : string;
+  repeats : bool;
+}
+[@@deriving test_matcher, show]
+
+type verdict = Walked_tiles.verdict =
+  | Walked_all
+  | Hold_rest of int
+  | Stopped_short of cause
+[@@deriving show]
+
+let stopped_short = function Stopped_short c -> Some c | _ -> None
+
 let () =
   run_test_tt_main
     ("walked_tiles"
@@ -83,4 +118,39 @@ let () =
              assert_that rest.stalled_steps (ints []) );
            ( "rest_of: slow steps counted from the new start" >:: fun _ ->
              assert_that rest.slow_steps (ints [ 1; 3 ]) );
+           ( "a hold with no warp and no trainer's text is counted" >:: fun _ ->
+             assert_that
+               (Walked_tiles.counts pallet_east ~seen:false)
+               (equal_to true) );
+           ( "no one may block Pallet's east 2" >:: fun _ ->
+             assert_that
+               (Walked_tiles.may_be_blocked
+                  Frlg_overworld_fixtures.Frlg_world.pallet pallet_east)
+               (equal_to false) );
+           ( "a hold a trainer's text follows is not counted" >:: fun _ ->
+             assert_that
+               (Walked_tiles.counts pallet_east ~seen:true)
+               (equal_to false) );
+           ( "short where no one wanders: walk_short" >:: fun _ ->
+             assert_that
+               (Walked_tiles.verdict ~may_be_blocked:false ~held_again:false
+                  east_2 ~short:(Some 1))
+               (matching stopped_short
+                  (match_cause ~code:(equal_to "walk_short") ~detail:__
+                     ~repeats:__)) );
+           ( "short where someone wanders: the rest held again" >:: fun _ ->
+             assert_that
+               (Walked_tiles.verdict ~may_be_blocked:true ~held_again:false
+                  east_2 ~short:(Some 1))
+               (equal_to ~printer:show_verdict (Hold_rest 1)) );
+           ( "short of a wall: the rest held again" >:: fun _ ->
+             assert_that
+               (Walked_tiles.verdict ~may_be_blocked:false ~held_again:false
+                  east_2_to_wall ~short:(Some 1))
+               (equal_to ~printer:show_verdict (Hold_rest 1)) );
+           ( "held again to a wall, nothing moved: at the wall" >:: fun _ ->
+             assert_that
+               (Walked_tiles.verdict ~may_be_blocked:false ~held_again:true
+                  east_2_to_wall ~short:(Some 0))
+               (equal_to ~printer:show_verdict Walked_all) );
          ])
