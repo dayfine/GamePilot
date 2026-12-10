@@ -4,9 +4,8 @@ Plays the Sevii Islands story after the Cinnabar Gym: Bill's trip to One Island,
 errand and Lostelle's rescue, back to Cinnabar Island; then, with the National Pokedex, Celio's
 Ruby from Mt. Ember and the Rainbow Pass.
 
-So far it ends when Celio gives the Rainbow Pass, before the Sapphire. Your save must have turned
-Bill down when he asked after the Cinnabar Gym, so that he still waits in the Center. "What happens"
-below lists each checkpoint.
+Your save must have turned Bill down when he asked after the Cinnabar Gym, so that he still waits
+in the Center. "What happens" below lists each checkpoint.
 
 <!-- generated:backends -->
 Runs on: mGBA, the Switch (in its GBA app).
