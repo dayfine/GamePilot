@@ -1,18 +1,15 @@
-(** A program's needs ledger ([needs.json], beside its [plans/] folder): how
-    many shinies of each species it wants, with the reason and the checkpoint
-    that catches it. Format ["gamepilot-dex-needs/1"]:
+(** FireRed's shiny living dex requirement, one file for every FRLG program
+    ({!asset}); what a save holds is its box census, not this. Format
+    ["gamepilot-living-dex/1"], the same for any Pokémon game:
     [{"format", "game", "rule", "needs": [{"species", "wanted", "why",
-     "checkpoint", "also"}]}], ["also"] (optional) the evolutions the reason
-    says this line must supply (not wild, or wild only out of reach), which a
-    box census counts as this species ({!Frlg_actions.Census_ledger.line}).
-    GamePilot's own. *)
+     "checkpoint", "also", "evolve", "requires"}]}]; ["also"]: the evolutions
+    this line supplies, counted as it ({!Frlg_actions.Census_ledger.line});
+    ["evolve"]: how they are reached; ["requires"]: what it needs beyond
+    FireRed's catches. *)
 
-val file_name : string
-(** ["needs.json"]. *)
-
-val path : plan_dir:string -> string
-(** The ledger of the program whose plans are in [plan_dir]: [needs.json] in the
-    folder above it. *)
+val asset : string
+(** ["src/games/pokemon/frlg/assets/shiny_living_dex.json"], from the repo root.
+*)
 
 val decode :
   where:string -> Yojson.Safe.t -> (Dex_targets.wanted, string) result
@@ -25,12 +22,11 @@ val decode_lines :
   (Frlg_actions.Census_ledger.line list, string) result
 (** Each entry as a census line, in the file's order; errors as {!decode}. *)
 
-val load_lines :
-  plan_dir:string -> (Frlg_actions.Census_ledger.line list, string) result
-(** {!decode_lines} of {!path}; no ledger, no lines. *)
+val load_lines : unit -> (Frlg_actions.Census_ledger.line list, string) result
+(** {!decode_lines} of {!asset}. *)
 
 val wanted_of : Frlg_actions.Census_ledger.line list -> Dex_targets.wanted
 (** Each line's species and wanted count. *)
 
-val load : plan_dir:string -> (Dex_targets.wanted, string) result
-(** {!decode} of {!path}; a program without a ledger wants nothing ([Ok []]). *)
+val load : unit -> (Dex_targets.wanted, string) result
+(** {!decode} of {!asset}. *)

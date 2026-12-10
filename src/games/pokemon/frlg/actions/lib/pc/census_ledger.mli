@@ -1,10 +1,11 @@
-(** A program's needs ledger held against a box census ({!Box_census}): how many
-    shinies of each line the census found, an evolution counted toward the line
-    that lists it. And the census file a census run keeps. GamePilot's own. *)
+(** The game's living dex requirement (its lines) held against a box census
+    ({!Box_census}): how many shinies of each line the census found, an
+    evolution counted toward the line that lists it. And the census file a
+    census run keeps. GamePilot's own. *)
 
 type line = {
   species : string;  (** The line's species, as the ledger names it. *)
-  wanted : int;  (** How many shinies of it the program wants. *)
+  wanted : int;  (** How many shinies of it the game wants. *)
   also : string list;
       (** The evolutions counted as this species (a Seadra is a Horsea caught).
           An evolution with a line of its own counts toward that one. *)

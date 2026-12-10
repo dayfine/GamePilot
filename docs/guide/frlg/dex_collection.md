@@ -309,13 +309,21 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 
 ## How many of each
 
-`needs.json`, next to the plans, says how many shinies of each species the program wants: one per
-species, plus one for each evolution in its line that FireRed has no wild encounter of (that one
-has to come from this line), with the reason and the checkpoint that catches it.
+FireRed's shiny living dex requirement, `src/games/pokemon/frlg/assets/shiny_living_dex.json`
+(one file for the game, which every FRLG program reads), says how many shinies of each species
+the game wants, for all of dex #1-#150: one per species, plus one more of a line's first stage for
+each later stage FireRed has no source of in Kanto (that one is evolved from a copy: two Caterpie,
+one kept and one for Butterfree), with the reason and the checkpoint that catches it.
+
+A line's `evolve` says how each of those stages is reached: Rare Candies to a level, or a stone.
 
 An evolution wild only out of reach counts the same: Dragonair only from the Safari Zone's Super
 Rod, Persian only on the Sevii Islands, Seadra only by Super Rod off Cinnabar or the Sevii Islands.
 A static encounter counts as a source (Electrode in the Power Plant, Hypno in the story).
+
+A line's `requires` says what it needs beyond FireRed's catches: `eggs` (a Ditto at the Day Care,
+also for a gift line's extra copies), `link trade` (Alakazam, Machamp, Golem, Gengar),
+`leafgreen` or `second save` (the starters and fossil not picked). No checkpoint catches those.
 
 Each entry's `also` lists the evolutions its reason says that line must supply: not wild in
 FireRed, or wild only out of this program's reach (Seadra, Persian, Dragonair). A box census counts
@@ -337,34 +345,6 @@ watch page.
 `GAMEPILOT_FRLG_CONFIG`, defaulting to `~/.local/share/gamepilot/frlg`, in `census/`) is newer
 than the save's last passing checkpoint.
 
-<!-- generated:dex-needs -->
-| Species | Wanted | Evolutions counted as it | Checkpoint |
-|---|---|---|---|
-| magnemite | 1 |  | 16-switch-magnemite |
-| magneton | 1 |  | 18-switch-magneton |
-| jigglypuff | 2 | wigglytuff | 24-switch-jigglypuff |
-| dratini | 3 | dragonair, dragonite | 22-switch-dratini |
-| articuno | 1 |  |  |
-| horsea | 2 | seadra | 25-switch-horsea |
-| shellder | 2 | cloyster | 09-shiny-shellder |
-| pikachu | 2 | raichu | 17-switch-pikachu |
-| tentacool | 1 |  | 19-switch-tentacool |
-| clefairy | 2 | clefable | 23-switch-clefairy |
-| ekans | 1 |  | 04-shiny-ekans |
-| growlithe | 2 | arcanine | 05-shiny-growlithe |
-| oddish | 2 | vileplume | 06-shiny-oddish |
-| psyduck | 1 |  | 07-shiny-psyduck |
-| paras | 1 |  | 11-shiny-paras |
-| meowth | 2 | persian | 13-shiny-meowth |
-| voltorb | 1 |  | 14-switch-voltorb |
-| drowzee | 1 |  | 15-switch-drowzee |
-| scyther | 1 |  | 10-shiny-scyther |
-| electabuzz | 1 |  |  |
-| hitmonchan | 1 |  | frlg.gift_rng (target=hitmonchan) |
-| omanyte | 2 | omastar | frlg.gift_rng (target=omanyte) |
-| hitmonlee | 1 |  |  |
-| hitmontop | 1 |  |  |
-<!-- /generated -->
 
 ## Known limits
 
