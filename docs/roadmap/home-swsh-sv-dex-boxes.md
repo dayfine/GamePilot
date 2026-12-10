@@ -308,18 +308,16 @@ Each row is a standalone estimate from an empty layout. For a later
 milestone on the same collection, reuse filled boxes and calculate only
 the outstanding moves.
 
-## Paldea candidates for Scarlet and Violet
+## Paldea numbers in the missing tracker
 
-[`sv-paldea-dex-home-candidates.tsv`](sv-paldea-dex-home-candidates.tsv) lists the 400
-Paldea entries (regional and National Dex number, English and Traditional Chinese name) with
-their layout slot and what HOME holds, from the December 9 tracker and
-[PokeAPI's Paldea list](https://pokeapi.co/api/v2/pokedex/paldea/). In `home_has`, `layout`
-(240) means the layout slot is filled, and these were synced into both games on December 9.
-`odd_box` (101) means the slot is empty but a living-dex odd box holds a copy that HOME showed as
-transferable. `check` (19) means a shared slot's copy was blocked, possibly by Sword alone, so it
-may still enter SV. `no` (40) means blocked for Violet or absent. It does not say which entries
-each game has registered; the plan to reach 290 caught in each game is
-[issue 1287](https://github.com/dayfine/GamePilot/issues/1287).
+[`home-swsh-sv-dex-missing.tsv`](home-swsh-sv-dex-missing.tsv) carries a `paldea_no` column
+(regional number from [PokeAPI's Paldea list](https://pokeapi.co/api/v2/pokedex/paldea/), `-`
+for species outside the Paldea dex). 160 of its rows are Paldea species; the other 240 Paldea
+species have their layout slot filled and were synced into both games on December 9. Of the 160,
+`odd_box_status` `eligible` rows (101) are the pool for moving species into Scarlet and Violet;
+`blocked` rows in `swsh_sv_overlap` (19) are worth a recheck, since Sword alone may have blocked
+them. It does not say which entries each game has registered; the plan to reach 290 caught in
+each game is [issue 1287](https://github.com/dayfine/GamePilot/issues/1287).
 
 ## Notes
 
