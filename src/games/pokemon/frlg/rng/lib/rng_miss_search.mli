@@ -79,7 +79,7 @@ val search_method1 :
 (** Searches Method 1 Pokémon within [seed_radius] rows and [advances_radius]
     advances of the target, widening the advances up to {!max_advances_radius}
     while nothing matches. Nearest hits first. [roaming] (default [false])
-    generates a roaming legendary's IVs, as the fork's [roaming] searcher. *)
+    generates a roaming legendary's IVs (HP and 3 Attack bits). *)
 
 val search_wild :
   slots:Wild_encounter.slot array ->
