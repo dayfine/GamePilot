@@ -138,6 +138,7 @@ let party_moves_kept =
     "pick_up_item";
     "read_caught";
     "register_item";
+    "talk_check";
   ]
 
 let forgetting_moves t (name, (handler : Pokemon_engine.Game.game_action)) =
