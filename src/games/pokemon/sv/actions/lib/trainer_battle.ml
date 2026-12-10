@@ -166,7 +166,7 @@ let with_heal_rules ~log ~heal ~use_kind ~double ~turn
   and pending = ref None
   and failures = ref []
   and history = ref Heal_policy.Hit_history.start in
-  let partner () = double && Double_turn.position turn = 1 in
+  let partner () = double && Double_turn.position turn = Double_turn.Partner in
   let active_hp_low () =
     if partner () then partner_menu ~log ()
     else

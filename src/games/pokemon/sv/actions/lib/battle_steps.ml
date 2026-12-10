@@ -4,7 +4,10 @@ open Battle_press
 
 let dialog_cooldown_ms = 250
 let move_open_timeout_ms = 2_500
-let refuse_check_ms = 3_200
+
+(* A double's next action menu is the partner's when it shows within the same
+   wait ({!Double_turn}). *)
+let refuse_check_ms = Double_turn.menu_follow_ms
 
 (* How long a battle's wait for its next event presses B before it presses A
    (the talk after the battle), and how long it waits with nothing to press

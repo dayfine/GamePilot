@@ -21,7 +21,7 @@ val run :
   log:(string -> unit) ->
   unit ->
   (unit, string) result
-(** Plays the trainer battle with {!script} over [moves]: heals by [heal] (a
-    kind's item, [bag_icons]) unless {!Heal_policy.Heal_guard} says no (in a
-    double, the left battler only: {!Double_turn}), Terastallizes, confirms the
-    intro, ends at the talk; a wild battle ([wild_template]) fails. *)
+(** Plays the trainer battle with {!script} over [moves]: heals by [heal] as
+    {!Heal_policy.Heal_guard} allows, Terastallizes, confirms the intro, ends at
+    the talk or plays a double (healing the left battler: {!Double_turn}); with
+    [wild_template], a wild battle (its ball button) is fought, then fails. *)
