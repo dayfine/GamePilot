@@ -184,14 +184,14 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 07.03-ride-to-porto-marinada | Ride up the road to Porto Marinada's Pokecenter |
 | 07.04-porto-marinada-auction | Return Kofu's wallet and win the auction at Porto Marinada |
 | 07.05-cascarrafa-west-heal-and-mart | Fly to Cascarrafa (West), heal and buy Super Potions |
-| 07.06-cascarrafa-gym-nemona | Fly to Cascarrafa (North) and ride up the lifts to Nemona at the Gym |
+| 07.06-cascarrafa-gym-nemona | Fly to Cascarrafa (North), ride up the lifts and walk into the Gym |
 | 07.07-kofu | Beat Kofu, the Cascarrafa Gym Leader |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: ec17a93f801c -->
+<!-- plans: f03b61d70e70 -->
 <!-- /generated -->
 
 ## When it stops

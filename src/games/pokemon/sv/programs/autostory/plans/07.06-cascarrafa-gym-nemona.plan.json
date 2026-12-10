@@ -6,117 +6,303 @@
     "phase": "testing",
     "retries": 0,
     "source": "PA 038, PokemonSV_AutoStory_Segment_17.cpp (checkpoint_38), up to Nemona's talk; the lifts as 02.30 rides them",
-    "notes": "Starts at Cascarrafa (West) Pokecenter's Mart counter, where 07.05 ends: the town's south-west Center, (412, 476) on the cascarrafa map. Where it differs from the fork: the fork's moves from this Center (on foot, ride to the lift, 0.96 s off it, 12.8 s toward the Gym) got up the lift but its walk after the lift ended in the barber's or on shop walls (07.06 testing 1 to 12, console A, Scarlet, 2026-12-09). So it flies to Cascarrafa (North), the north-west Center, (444, 263), where 02.29 ends, and rides 02.30's waypoints up both lifts to the Gym's level (02.30 passed 3/3 from that landing), then walks to the lawn before the Gym's doors, (566, 456), and toward the doors at 170 degrees until Nemona's talk, and A through it. Ends by the Gym after Nemona's talk."
+    "notes": "Starts at Cascarrafa (West) Pokecenter's Mart counter, where 07.05 ends. Flies to Cascarrafa (North), the north-west Center, (444, 263), which lands on the same spot every time, then straight legs between landmarks on the cascarrafa map, each turned to its exact heading by the minimap's N and held straight for a measured time, each followed by one map read at its end (a step back only when off): east to the court's west stairs, up them, across the court onto the tall wall's lift, along the plaza's north side, south to the waterwheel lift and up it to the Gym's lawn, then one leg at 150 degrees through the Gym's doors into the lobby, where a scene starts, and A through it. Where it differs from the fork: the fork walks from the south-west Center (on foot, ride to the lift, 12.8 s toward the Gym), which ended in the barber's or on shop walls (07.06 testing 1 to 12); 02.30's waypoint weave climbed a planter by luck (issue #1291). Legs measured on a hand probe on console A, Scarlet, 2026-12-09. Ends in the Gym's lobby after the scene."
   },
   "checkpoint": {
     "id": "07.06-cascarrafa-gym-nemona",
-    "title": "Fly to Cascarrafa (North) and ride up the lifts to Nemona at the Gym",
+    "title": "Fly to Cascarrafa (North), ride up the lifts and walk into the Gym",
     "events": [
       {
         "id": "fly_to_north_center",
         "kind": "fly",
-        "why": "from the Mart counter to Cascarrafa (North) Pokecenter, where 02.30's lift waypoints start",
+        "why": "from the Mart counter to Cascarrafa (North) Pokecenter, which lands at (444, 264) every time (07.06 testing 15 to 18)",
         "args": {
           "from": "cascarrafa_west_pokecenter",
           "to": "cascarrafa_north_pokecenter"
         }
       },
       {
-        "id": "ride_to_lifts",
+        "id": "ride_to_stairs_north",
         "kind": "walk",
-        "why": "ride from Cascarrafa (North) Pokecenter up both of Cascarrafa's lifts to the Gym's level, 02.30's waypoints unchanged",
+        "why": "straight east-south-east off the Center's pad, across the garden to (482, 272), north of the court's west stairs: 3 s from the landing reached (470, 272) as Koraidon mounted, 1 s more (482, 272) (probe 2026-12-09, console A, Scarlet)",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [
+              106,
+              4000
+            ]
+          ]
+        }
+      },
+      {
+        "id": "at_stairs_north",
+        "kind": "walk",
+        "why": "one map read at the leg's end; a step back to it only when off",
         "args": {
           "map": "cascarrafa",
           "by": "ride",
           "route": [
             {
-              "name": "pad_east",
-              "to": [457, 266],
+              "name": "stairs_north",
+              "to": [
+                482,
+                272
+              ],
               "radius": 3
-            },
-            {
-              "name": "garden_west",
-              "to": [482, 273],
-              "radius": 4
-            },
-            {
-              "name": "garden_ne",
-              "to": [500, 295],
-              "radius": 4
-            },
-            {
-              "name": "court",
-              "to": [497, 318],
-              "radius": 4
-            },
-            {
-              "name": "lift_stairs",
-              "to": [505, 340],
-              "radius": 3
-            },
-            {
-              "name": "lift_top",
-              "to": [512, 364],
-              "radius": 4
-            },
-            {
-              "name": "plaza_north",
-              "to": [524, 374],
-              "radius": 4
-            },
-            {
-              "name": "plaza_ne",
-              "to": [554, 378],
-              "radius": 5
-            },
-            {
-              "name": "plaza_se",
-              "to": [565, 421],
-              "radius": 5
-            },
-            {
-              "name": "waterwheel_lift",
-              "to": [546, 437],
-              "radius": 3
-            },
-            {
-              "name": "gym_level",
-              "to": [551, 449],
-              "radius": 4
             }
           ]
         }
       },
       {
-        "id": "walk_to_gym_lawn",
+        "id": "ride_up_west_stairs",
         "kind": "walk",
-        "why": "on foot to the lawn in front of the Gym's doors, the quest marker (566, 456), as 02.30's walk",
+        "why": "up the court's wide west stairs, between their two lamp pillars (foot about (478, 287)), dead ahead at 194 degrees from (482, 272); 2 s ends on the court at (476, 298) (probe 2026-12-09, console A, Scarlet). The planter east of the stairs stopped 02.30's diagonal (issue #1291)",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [
+              194,
+              2000
+            ]
+          ]
+        }
+      },
+      {
+        "id": "at_court",
+        "kind": "walk",
+        "why": "one map read at the leg's end; a step back to it only when off",
         "args": {
           "map": "cascarrafa",
+          "by": "ride",
           "route": [
             {
-              "name": "marker",
-              "to": [566, 456],
+              "name": "court_west",
+              "to": [
+                476,
+                298
+              ],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "ride_to_lift_foot",
+        "kind": "walk",
+        "why": "across the court to the foot of the tall wall's lift, (504, 338): 4.1 s overshot to (508, 342) against the lift's east pillar (probe 2026-12-09, console A, Scarlet)",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [
+              145,
+              3600
+            ]
+          ]
+        }
+      },
+      {
+        "id": "at_lift_foot",
+        "kind": "walk",
+        "why": "one map read at the leg's end; a step back to it only when off",
+        "args": {
+          "map": "cascarrafa",
+          "by": "ride",
+          "route": [
+            {
+              "name": "lift_foot",
+              "to": [
+                504,
+                338
+              ],
               "radius": 3
             }
           ]
         }
       },
       {
-        "id": "walk_to_nemona",
+        "id": "ride_onto_lift",
         "kind": "walk",
-        "why": "turned to 170 degrees, where the Gym's red doors stand dead ahead from the lawn (camera at 166 degrees, 07.06 testing 15, console A, Scarlet, 2026-12-09; the fork's 07.07 walks in at 175.3), then pushes of 1.6 s forward pressing A (left and right between them) until Nemona's talk; a push that goes through the door fails the walk instead of walking on. Walking on at the marker's heading (116 degrees) for 20 s took the player along the Gym's front into the river (testing 15)",
+        "why": "onto the lift, which takes the player up to the plaza on foot: 1.9 s at 164 degrees from (504, 338), as 02.30's measured hold (probe 2026-12-09, console A, Scarlet)",
         "args": {
+          "by": "ride",
           "legs": [
-            [170.0, 0]
-          ],
-          "end": "talk_probe"
+            [
+              164,
+              1900
+            ]
+          ]
         }
       },
       {
-        "id": "nemona_talk",
+        "id": "at_lift_top",
+        "kind": "walk",
+        "why": "the lift's top, (510, 364) (probe 2026-12-09, console A, Scarlet); the read waits out the lift",
+        "args": {
+          "map": "cascarrafa",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "lift_top",
+              "to": [
+                510,
+                364
+              ],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_to_plaza_ne",
+        "kind": "walk",
+        "why": "on foot along the plaza's north side to (554, 376) (6 s reached (554, 376), probe 2026-12-09, console A, Scarlet)",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [
+              107,
+              6000
+            ]
+          ]
+        }
+      },
+      {
+        "id": "at_plaza_ne",
+        "kind": "walk",
+        "why": "one map read at the leg's end; a step back to it only when off",
+        "args": {
+          "map": "cascarrafa",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "plaza_ne",
+              "to": [
+                554,
+                376
+              ],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_east_of_planter",
+        "kind": "walk",
+        "why": "on foot south at 167 degrees, east of the fountain's east planter, to (560, 400): 190 degrees straight at the waterwheel lift stopped on that planter at (549, 402) (07.06 testing 19), 166 degrees from (556, 376) walked clear (probe 2026-12-09, console A, Scarlet)",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [
+              167,
+              3500
+            ]
+          ]
+        }
+      },
+      {
+        "id": "at_planter_east",
+        "kind": "walk",
+        "why": "one map read at the leg's end; a step back to it only when off",
+        "args": {
+          "map": "cascarrafa",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "planter_east",
+              "to": [
+                560,
+                400
+              ],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_to_waterwheel_lift",
+        "kind": "walk",
+        "why": "on foot at 210 degrees, between the cafe tables and the lamp post by the lift, to (546, 424), north of the waterwheel lift (210 degrees from (562, 410) walked clear to (552, 424), probe 2026-12-09, console A, Scarlet)",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [
+              210,
+              3900
+            ]
+          ]
+        }
+      },
+      {
+        "id": "at_waterwheel_north",
+        "kind": "walk",
+        "why": "one map read at the leg's end; a step back to it only when off",
+        "args": {
+          "map": "cascarrafa",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "waterwheel_north",
+              "to": [
+                546,
+                424
+              ],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_onto_waterwheel_lift",
+        "kind": "walk",
+        "why": "onto the waterwheel lift, its gate between the two wheels about (546, 437): 172 degrees from (547, 425) stopped on the gate's east railing at (548, 439) (07.06 testing 19), and the probe got on 1 px further west (probe 2026-12-09, console A, Scarlet) (2.5 s at 176 degrees got on, and its rest walked the player 20 px on across the lawn, 07.06 testing 20); it lifts the player to the Gym's lawn",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [
+              176,
+              2000
+            ]
+          ]
+        }
+      },
+      {
+        "id": "at_gym_lawn",
+        "kind": "walk",
+        "why": "the lawn in front of the Gym, (550, 448) (probe 2026-12-09, console A, Scarlet); the read waits out the lift",
+        "args": {
+          "map": "cascarrafa",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "gym_lawn",
+              "to": [
+                550,
+                448
+              ],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_into_gym",
+        "kind": "walk",
+        "why": "one straight leg at 150 degrees, where the Gym's red doors stand centred over the player from the lawn (camera at 150, probe 2026-12-09, console A, Scarlet), pushed until the doors take the player in, side-stepping left and right when a push stops on the front (07.06 testing 19 stopped on the glass one door west of the doors). A miss stops on the Gym's front, not in the river (testing 15 and 17 walked past its east end at 116 and 170 degrees)",
+        "args": {
+          "legs": [
+            [
+              150,
+              0
+            ]
+          ],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "lobby_scene",
         "kind": "mash_until_overworld",
-        "why": "A through Nemona's talk, as the fork's mash of A to the overworld",
+        "why": "the lobby's scene (Hassel and Rika; the fork's walk_forward_until_dialog meets it as it walks in, its comment says Nemona): A through it to the overworld in the lobby",
         "args": {}
       }
     ]
