@@ -122,3 +122,15 @@
  (name test_main_menu_cursor)
  (modules test_main_menu_cursor)
  (libraries ounit2 matchers gamepilot.wire gamepilot.sv_actions))
+
+(test
+ (name test_double_battle)
+ (modules test_double_battle)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.heal_policy
+  gamepilot.pokemon_battle
+  gamepilot.sv_actions))

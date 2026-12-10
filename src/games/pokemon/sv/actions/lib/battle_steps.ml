@@ -4,7 +4,10 @@ open Battle_press
 
 let dialog_cooldown_ms = 250
 let move_open_timeout_ms = 2_500
-let refuse_check_ms = 3_200
+
+(* A double's next action menu is the partner's when it shows within the same
+   wait ({!Double_turn}). *)
+let refuse_check_ms = Double_turn.menu_follow_ms
 
 (* How long a battle's wait for its next event presses B before it presses A
    (the talk after the battle), and how long it waits with nothing to press
@@ -187,7 +190,7 @@ let confirm_target () =
       press ~cooldown_ms:settle_ms Wire.A
   | None -> ()
 
-let confirm_move ~log ~double ~terastallize ~terastallized slot =
+let confirm_move ~log ~double ~turn ~terastallize ~terastallized slot =
   if terastallize && not !terastallized then (
     log "SV battle: Terastallizing active Pokemon";
     press ~cooldown_ms:settle_ms Wire.R;
@@ -205,29 +208,34 @@ let confirm_move ~log ~double ~terastallize ~terastallized slot =
       B.Refused
   (* In a double battle the next action menu is the partner's turn: the move
      was taken. *)
-  | Some `Action when double -> B.Chosen
+  | Some `Action when double ->
+      Double_turn.acted turn ~menu_followed:true;
+      B.Chosen
   | Some `Action ->
       log
         (Printf.sprintf
            "SV battle: move slot %d refused (backed out to action menu)" slot);
       B.Refused
-  | None -> B.Chosen
+  | None ->
+      Double_turn.acted turn ~menu_followed:false;
+      B.Chosen
 
-let pick_move_slot ~log ~double ~terastallize ~terastallized slot =
+let pick_move_slot ~log ~double ~turn ~terastallize ~terastallized slot =
   if step_cursor ~read:move_menu ~max_steps:4 slot then
-    confirm_move ~log ~double ~terastallize ~terastallized slot
+    confirm_move ~log ~double ~turn ~terastallize ~terastallized slot
   else (
     log (Printf.sprintf "SV battle: move slot %d unavailable" slot);
     back_to_battle_menu ();
     B.Refused)
 
-let use_move ~log ~double ~terastallize ~terastallized ~slot ~target:_ ~expect:_
-    =
+let use_move ~log ~double ~turn ~terastallize ~terastallized ~slot ~target:_
+    ~expect:_ =
   ignore (step_cursor ~read:battle_menu ~max_steps:4 0);
   press ~cooldown_ms:settle_ms Wire.A;
   match wait_until ~timeout_ms:move_open_timeout_ms move_menu with
   | None -> B.Not_done "SV move menu did not open"
-  | Some _ -> pick_move_slot ~log ~double ~terastallize ~terastallized slot
+  | Some _ ->
+      pick_move_slot ~log ~double ~turn ~terastallize ~terastallized slot
 
 let active_hp_low () =
   Option.fold ~none:false ~some:Battle_hp.is_low (read_frame ())
@@ -242,13 +250,13 @@ let answer_use_next yes =
   else press ~cooldown_ms:dialog_cooldown_ms Wire.B
 
 let make ?(terastallize = false) ?(confirm_intro = false) ?(double = false)
-    ?(end_on_dialog = false) ?(wild = false) ~picture ~log () :
-    unit B.game_steps =
+    ?(turn = Double_turn.create ()) ?(end_on_dialog = false) ?(wild = false)
+    ~picture ~log () : unit B.game_steps =
   let seen_battle = ref false in
   let terastallized = ref false in
   {
     next_event = next_event ~seen_battle ~confirm_intro ~end_on_dialog ~wild;
-    use_move = use_move ~log ~double ~terastallize ~terastallized;
+    use_move = use_move ~log ~double ~turn ~terastallize ~terastallized;
     switch_to = (fun ~slot:_ -> false);
     send_in = Battle_send_in.send_in ~log ~double;
     run = (fun () -> ());
