@@ -110,8 +110,8 @@ Right or Left 5 times, Down 4 times, A).
 
 A box with `🚫` Pokémon (`No_entry_mark`, read on each slot before the deposit) moves in part
 (`Pokemon_home.Partial_box`): the slots that go are cut into rectangles that hold no marked slot,
-per row the runs of columns between marks, and rows with the same runs joined. One mark makes 4
-groups, box 63's five make 5.
+per row the runs of columns between marks, and rows with the same runs joined. One mark in the middle
+of a box makes 4 groups.
 
 Each group is selected from its top left (A, Right, Down, A),
 carried across with Right or Left 6 times and dropped on the same slots. The return reads which

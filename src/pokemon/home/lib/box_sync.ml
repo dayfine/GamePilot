@@ -132,8 +132,8 @@ let skip_deposited steps cfg i =
   Ok 0
 
 (* The number of boxes moved: 1, or 0 for a pair a run before deposited (HOME's
-   box empty, the game's holding). Both empty or both holding (a box half
-   returned among them) is an error. *)
+   box empty or holding only marked Pokémon, the game's holding). Otherwise both
+   empty or both holding (a box half returned among them) is an error. *)
 let deposit_one steps cfg i =
   let home_box = cfg.home_start + i in
   let game_box = cfg.game_boxes - i in
