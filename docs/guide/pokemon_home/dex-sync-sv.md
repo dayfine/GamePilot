@@ -1,8 +1,9 @@
 # Dex Sync SV in HOME
 
-Round-trips a contiguous range of Pokémon HOME boxes into Pokémon Scarlet or Pokémon Violet
-backwards from Box 32, saves HOME, reopens the game, and moves those boxes back into their exact
-original HOME slots so the game registers every transferred Pokémon in its Pokédex.
+Round-trips a contiguous range of Pokémon HOME boxes (or a list of them, `home_boxes`) into
+Pokémon Scarlet or Pokémon Violet backwards from Box 32, saves HOME, reopens the game, and moves
+those boxes back into their exact original HOME slots so the game registers every transferred
+Pokémon in its Pokédex.
 
 <!-- generated:backends -->
 Runs on: the Switch.
@@ -19,7 +20,8 @@ Runs on: the Switch.
 - A Pokémon HOME refuses at the drop with a badge the program does not read (such as the green
   round badge with a Poké Ball) also stays in its HOME slot: its group is put back and moved one
   Pokémon at a time (see "How it works").
-- The target game boxes (`32` down to `33 - box_count`) are empty, or hold exactly the Pokémon an
+- The target game boxes (`32` down to `33 - box_count`, or as many as the longest run of
+  consecutive boxes in `home_boxes`) are empty, or hold exactly the Pokémon an
   earlier, stopped run deposited there (see "When it stops"). The program reads each box pair
   before moving and refuses to overwrite a non-empty box.
 - The Switch's capture is the whole 1920x1080 picture (the daemon's `--viewport native`).
@@ -34,9 +36,16 @@ Give each as `--options KEY=VALUE`:
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
 | `game` | scarlet \| violet | optional | Scarlet or Violet: which game Pokémon HOME connects to (scarlet when not given). |
-| `home_start` | 1 to 300 | default `241` | First Pokémon HOME box (1..300) of the contiguous range to sync. |
-| `box_count` | 1 to 32 | default `10` | Number of consecutive HOME boxes to move into game boxes 32 downwards and return. |
+| `home_start` | 1 to 300 | optional | First Pokémon HOME box (1..300) of the contiguous range to sync (241 when not given). |
+| `box_count` | 1 to 32 | optional | Number of consecutive HOME boxes to move into game boxes 32 downwards and return (10 when not given). |
+| `home_boxes` | text | optional | HOME boxes to sync in one HOME session, increasing and comma separated (61,63,65): each run of consecutive boxes is one range; not with home_start or box_count. |
 <!-- /generated -->
+
+To sync boxes that are not consecutive, such as the living dex's odd boxes, list them in one run
+instead of one run per box: `--options home_boxes=61,63,65,67,69`. Each run of consecutive boxes
+(`61,62,63` is one) is synced as with `home_start` and `box_count`, all in one Pokémon HOME
+session: HOME is opened once, each range is deposited, saved, returned and saved in turn, the
+game's boxes reopened from HOME's main menu between ranges, and HOME is closed only after the last.
 
 <!-- generated:commands -->
 ```sh
@@ -87,10 +96,11 @@ cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --fro
 - A save that shows neither the saved banner nor HOME's main menu within 90 s stops the run with
   HOME open: unsaved if the saving banner never showed, otherwise whether it saved is unknown.
 - To resume, close Pokémon HOME from the Switch HOME menu (discarding the unsaved moves) and run
-  the program again with the same `home_start` and `box_count`. A pair whose HOME box is empty and
-  whose game box holds Pokémon was deposited and saved by the stopped run: it is skipped, and the
-  rest are deposited as usual. So is a pair whose HOME box holds only `🚫` Pokémon, none in a
-  slot the game box holds.
+  the program again with the same `home_start` and `box_count`, or with `home_boxes` cut to the
+  failed range and the ones after it.
+- A pair whose HOME box is empty and whose game box holds Pokémon was deposited and saved by the
+  stopped run: it is skipped, and the rest are deposited as usual. So is a pair whose HOME box
+  holds only `🚫` Pokémon, none in a slot the game box holds.
 - A pair whose HOME box kept a Pokémon HOME refused, which shows no mark, reads as a box half
   returned instead and stops the rerun: finish that pair by hand.
 - When every pair was skipped, the program does not save or reopen the game first and starts
@@ -107,7 +117,8 @@ cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --fro
 
 `Sv_dex_sync_series.Dex_sync_runs` runs the single checkpoint in its own daemon and run folder
 with the watch page. `Sv_dex_sync.Dex_sync_game` parses `--options` (`game`, `home_start`,
-`box_count`) and invokes `Pokemon_home.Box_sync`.
+`box_count`, `home_boxes`) into ranges and invokes `Pokemon_home.Box_sync_session`, which opens
+HOME once, runs `Pokemon_home.Box_sync.run_ranges` and closes HOME.
 
 `Pokemon_home.Box_sync` opens Pokémon HOME on Scarlet or Violet (`Home_launch`), switches to Green
 Multi-Select mode (`Box_view.multi_select`), moves each 6x5 box into game boxes `32` downwards,

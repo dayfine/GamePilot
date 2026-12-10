@@ -6,7 +6,7 @@ let ( let* ) = Result.bind
 
 type config = {
   game : Sv_actions.Game_choice.t;
-  sync : Pokemon_home.Box_sync.config;
+  ranges : Pokemon_home.Box_sync.config list;
 }
 
 let action = "dex_sync_in_home"
@@ -14,10 +14,10 @@ let sv_game_boxes = 32
 
 let config_of_options options =
   let* game = Sv_actions.Game_choice.of_options options in
-  let* sync =
+  let* ranges =
     Pokemon_home.Box_sync_options.of_options ~game_boxes:sv_game_boxes options
   in
-  Ok { game; sync }
+  Ok { game; ranges }
 
 let check_event (event : Plan.event) =
   match (event.kind, event.way) with
@@ -39,20 +39,23 @@ let check_plan (plan : Plan.t) =
 let bad_args (event : Plan.event) detail =
   Error (Failure.cause ~repeats:true "bad_args" (event.id ^ ": " ^ detail))
 
+let range_text (r : Pokemon_home.Box_sync.config) =
+  Printf.sprintf "HOME %d..%d -> boxes %d..%d" r.home_start
+    (r.home_start + r.box_count - 1)
+    r.game_boxes
+    (r.game_boxes - r.box_count + 1)
+
 let sync_summary cfg =
-  Printf.sprintf "Syncing HOME %d..%d with Pokémon %s (boxes %d..%d)."
-    cfg.sync.home_start
-    (cfg.sync.home_start + cfg.sync.box_count - 1)
+  Printf.sprintf "Syncing with Pokémon %s in one HOME session: %s."
     (Sv_actions.Game_choice.name cfg.game)
-    cfg.sync.game_boxes
-    (cfg.sync.game_boxes - cfg.sync.box_count + 1)
+    (String.concat "; " (List.map range_text cfg.ranges))
 
 let sync_action ~log ~picture ~templates cfg (event : Plan.event) = function
   | [] ->
       log (sync_summary cfg);
       Result.map_error
         (Failure.cause "home_dex_sync_failed")
-        (Pokemon_home.Box_sync.run ~log ~picture templates cfg.sync)
+        (Pokemon_home.Box_sync_session.run ~log ~picture templates cfg.ranges)
   | (key, _) :: _ -> bad_args event (key ^ " is not an arg of " ^ action)
 
 let no_handler what () =
