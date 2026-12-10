@@ -25,7 +25,7 @@ The rules below apply without being restated (`.agents/rules/agent-liveness.md`)
 - **Bounded loops.** Every wait loop has an iteration cap, and so does every retry.
 - **Your own checkout.** Work in your own worktree, detached at `origin/main`:
   `git fetch origin main && git worktree add --detach ../GamePilot-rule-audit-<date> origin/main`,
-  then `git submodule update --init third_party/PokemonSimulation` there. Record the SHA you
+  then `sh dev/worktree/link_submodules.sh third_party/PokemonSimulation` there. Record the SHA you
   audited. Finish with `git worktree remove --force <path>`.
 - **Issue delivery.** File first, then verify: re-read the issue with `gh issue view <N> --repo
   dayfine/GamePilot` and confirm every rule's section is there. An issue that exists only in your
