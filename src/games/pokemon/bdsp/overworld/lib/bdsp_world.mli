@@ -3,9 +3,9 @@
     files say nowhere where a map lies, so the outdoor maps the story crosses on
     foot are placed here on the game's world grid, at the decomp's cells, as the
     fork's AutoStory/Data/PokemonBDSP_AutoStoryStoryMaps.cpp places Route 201,
-    Sandgem and Route 202 ([story_maps]). Where we differ: Twinleaf and the
-    Verity Lakefront are placed too (the fork plans them one map at a time), at
-    the cells their coord events' world tiles give. *)
+    Sandgem and Route 202. Where we differ: Twinleaf and the Verity Lakefront
+    are placed too (the fork plans them one map at a time), at the cells their
+    coord events' world tiles give. *)
 
 val maps_dir : string
 (** [third_party/PokemonSimulation/data/games/bdsp/maps], from the repo root. *)
