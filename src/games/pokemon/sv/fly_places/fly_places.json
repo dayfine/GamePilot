@@ -162,6 +162,11 @@
       "at": [187, 1214],
       "note": "Montenevera Pokecenter's flypoint, where PA 070's walk from Glaseado Mountain ends: its icon at (1396, 365) on the medali_montenevera map, 980 px east and 1114 px north of Medali (West) Pokecenter's icon there, at 2.55 map px per px of this table, as glaseado_mountain_pokecenter's note measures it"
     },
+    "glaseado_gym_pokecenter": {
+      "region": "paldea",
+      "at": [301, 1025],
+      "note": "the Pokecenter by Glaseado Gym, where 09.09 ends: set from the map opened at its counter, where this table's pulses to montenevera_pokecenter for [267, 1059] (its plaza by 09.09's legs on the medali_montenevera map) stopped on Montenevera Gym's icon and 34 px more west and north put the cursor on the Pokecenter (console A, Scarlet, 2026-12-10); 10.01 flies from it to montenevera_pokecenter"
+    },
     "montenevera_gym": {
       "region": "paldea",
       "at": [221, 1180],

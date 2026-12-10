@@ -207,12 +207,15 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 09.07-ride-into-montenevera | Ride down into Montenevera and heal at its Pokecenter |
 | 09.08-ride-south-from-montenevera | Ride south out of Montenevera to the valley's bottom |
 | 09.09-ride-to-glaseado-gym-pokecenter | Ride up to the Pokecenter by Glaseado Gym and heal |
+| 10.01-montenevera-gym-reception | Fly to Montenevera and talk to the Gym's receptionist |
+| 10.02-montenevera-gym-test | Win Montenevera Gym's test: MC Sledge's three double battles |
+| 10.03-ryme | Beat Ryme, the Montenevera Gym Leader |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 14b7fef886bd -->
+<!-- plans: 0678b4156d37 -->
 <!-- /generated -->
 
 ## When it stops
