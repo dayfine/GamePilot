@@ -10,6 +10,8 @@ val make :
   ?read_move_name:(Effects.measurements -> slot:int -> string option) ->
   ?read_forget_list:(unit -> Pokemon_battle.Level_up.forget_list) ->
   ?is_switch_offer:(unit -> bool) ->
+  ?active_hp_low:(unit -> bool) ->
+  ?use_item:(Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.item -> bool) ->
   ?log:(string -> unit) ->
   unit ->
   Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps

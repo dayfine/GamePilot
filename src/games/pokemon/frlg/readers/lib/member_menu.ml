@@ -46,7 +46,8 @@ let menu_rows m =
   in
   count 0
 
-let min_rows = 4
+(* A one-member party has 3 rows (SUMMARY, ITEM, CANCEL: no SWITCH). *)
+let min_rows = 3
 
 let rows m =
   let rows = menu_rows m in

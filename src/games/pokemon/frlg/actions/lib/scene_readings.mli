@@ -19,6 +19,7 @@ val game_steps :
   ?menu_open:(Effects.measurements -> bool) ->
   ?arrived:(Effects.measurements -> bool) ->
   ?await_fade_in:bool ->
+  ?ignore_battle:bool ->
   flee_battle:(unit -> bool) ->
   log:(string -> unit) ->
   unit ->
@@ -33,16 +34,16 @@ val settle :
   ?menu_open:(Effects.measurements -> bool) ->
   ?arrived:(Effects.measurements -> bool) ->
   ?await_fade_in:bool ->
+  ?ignore_battle:bool ->
   ?start:Wire.command list ->
   Screen_state.Settle.kind ->
   label:string ->
   battle_ends:bool ->
   log:(string -> unit) ->
   (unit, Pokemon_engine.Failure.cause) result
-(** Runs the settle of that kind with {!probes} subscribed, fleeing no battle;
-    [start] presses (the item's USE) run with every frame watched, so a warp in
-    them counts. [Ok] once quiet, or at a battle if [battle_ends]; else a battle
-    fails as [battle], the cap as [not_settled]. *)
+(** Runs the settle of that kind with {!probes} subscribed; [start] presses run
+    with every frame watched. [Ok] once quiet, or at a battle if [battle_ends];
+    [ignore_battle] presses through mid-scene demo battles. *)
 
 val until_battle :
   label:string ->

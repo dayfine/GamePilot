@@ -219,3 +219,6 @@ let handlers ctx =
   @ Fossil_revival_steps.handlers ~log:ctx.log ~options:ctx.options
   @ Overworld_return.handlers ~log:ctx.log
   @ Talk_check.handlers ~log:ctx.log
+  @ Story_pc.handlers ~log:ctx.log ~party:ctx.party
+  @ Teach_move.handlers ~log:ctx.log
+  @ [ ("fossil", fun _ _ -> Talk.answer ~log:ctx.log ~yes:true ()) ]

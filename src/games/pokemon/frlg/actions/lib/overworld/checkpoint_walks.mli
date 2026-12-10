@@ -6,6 +6,7 @@
 val walk_to :
   ?gait:Frlg_overworld.Route_legs.gait ->
   ?watch_trainers:bool ->
+  ?fight_wild:bool ->
   ?avoid_holes:bool ->
   Checkpoint_state.t ->
   Pokemon_engine.Pose.grid ->
@@ -22,6 +23,10 @@ val walk_outdoors :
     works; fails as [position_unknown] with none, [no_route] (repeats) when no
     walk reaches outdoors. *)
 
+val ensure_party_moves : Checkpoint_state.t -> unit
+(** Reads and caches the party's moves if not yet read (skipped on early Pallet
+    Town maps where the party may be empty). *)
+
 val step :
   Checkpoint_state.t ->
   Pokemon_engine.Plan.event ->
@@ -31,6 +36,8 @@ val step :
 
 val walk_fixed_legs :
   ?gait:Frlg_overworld.Route_legs.gait ->
+  ?watch_trainers:bool ->
+  ?fight_wild:bool ->
   Checkpoint_state.t ->
   Pokemon_engine.Pokemon_action.leg list ->
   (unit, Pokemon_engine.Failure.cause) result
@@ -38,3 +45,13 @@ val walk_fixed_legs :
     ({!Frlg_overworld.Fixed_legs.plan}); fails as [position_unknown] with none,
     [bad_legs] (repeats) when a leg's press goes nowhere. [gait] as
     {!walk_to}'s. *)
+
+val walk_tap_legs :
+  Checkpoint_state.t ->
+  Pokemon_engine.Pokemon_action.leg list ->
+  (unit, Pokemon_engine.Failure.cause) result
+(** Walks the plan's legs one walking tap per tile (the fork's [legs:taps]). *)
+
+val cure_statuses :
+  Checkpoint_state.t -> (unit, Pokemon_engine.Failure.cause) result
+(** Cures any statused party member using the first held status cure item. *)

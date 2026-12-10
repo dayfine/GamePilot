@@ -31,11 +31,54 @@ let party = Checkpoint_state.party
 let not_implemented what =
   Error (Failure.cause ~repeats:true "not_implemented" what)
 
+let ready_hp_floor = 0.60
+let nurse_hp_floor = 0.25
+
+let lead_ok ~floor (health : Frlg_readers.Party_health.member_health list) =
+  match health with
+  | m :: _ ->
+      let ok_hp = match m.hp_ratio with Some r -> r >= floor | None -> true in
+      let ok_status = m.status <> Some Frlg_readers.Party_health.Statused in
+      ok_hp && ok_status
+  | [] -> true
+
+let ready_heal_cfg : Party_heal.config =
+  {
+    slots = Some [ 1 ];
+    status_item = "full-heal";
+    hp_item = Some "potion";
+    hp_threshold = ready_hp_floor;
+    revive_item = "revive";
+  }
+
+let check_lead_needs_nurse steps =
+  let health = steps.Party_heal.read_party_health () in
+  if lead_ok ~floor:ready_hp_floor health then false
+  else (
+    ignore (Party_heal.run steps ready_heal_cfg);
+    not (lead_ok ~floor:nurse_hp_floor (steps.read_party_health ())))
+
+let walk_and_heal t ~log pose =
+  Result.bind (walk_to ~gait:Route_legs.Walking t pose) (fun () ->
+      Menu_input.run (Heal_and_save.heal_at_nurse ~log))
+
+let ready t ~log pose =
+  let steps = Party_heal.live_game_steps ~log in
+  let needs_nurse = ref false in
+  let check () = needs_nurse := check_lead_needs_nurse steps in
+  Result.bind (Menu_input.run check) (fun () ->
+      if !needs_nurse then walk_and_heal t ~log pose
+      else (
+        log "Ready: lead is healthy; staying put.";
+        Ok ()))
+
 let builtin t (event : Pokemon_engine.Plan.event) =
   let log = t.config.log in
   match event.kind with
-  | Game (Ready pose) -> walk_to t pose
-  | Talk -> Talk.talk ~log ()
+  | Game (Ready pose) -> ready t ~log pose
+  | Talk ->
+      ensure_party_moves t;
+      Talk.talk ~log ()
   | Answer yes -> Talk.answer ~log ~yes ()
   | Scene -> Talk.scene ~log ()
   | Game Heal -> Menu_input.run (Heal_and_save.heal_at_nurse ~log)
@@ -103,19 +146,22 @@ let event_gait (event : Pokemon_engine.Plan.event) =
 
 let walk_route t event (route : Pokemon_engine.Pokemon_action.route) =
   walk_to ?gait:(event_gait event) ~watch_trainers:route.fight_trainers
-    ~avoid_holes:route.avoid_holes t route.target
+    ~fight_wild:route.fight_wild ~avoid_holes:route.avoid_holes t route.target
 
 let run_own t event : Pokemon_engine.Pokemon_action.t -> _ = function
   | Route route -> regrowing t (fun () -> walk_route t event route)
-  | Legs { legs; fight_wild = _ } ->
-      regrowing t (fun () -> walk_fixed_legs ?gait:(event_gait event) t legs)
+  | Legs { legs; fight_wild } ->
+      regrowing t (fun () ->
+          if event.way = Some "taps" then walk_tap_legs t legs
+          else walk_fixed_legs ?gait:(event_gait event) ~fight_wild t legs)
   | Step direction -> step t event direction
   | Train battles ->
       forget_party_moves t;
       train t event battles
   | Battle { may_lose } ->
+      let res = story_battle t event may_lose in
       forget_party_moves t;
-      story_battle t event may_lose
+      res
   | _ -> run_builtin t event
 
 (* The game actions after which the party's moves read for a walk still hold:
@@ -174,6 +220,7 @@ let battle_rng_and_save_actions t =
   [
     ("grind", grind t);
     ("capture", capture t);
+    ("nugget_farm", Nugget_farm.run t);
     ("wild_rng", wild_rng t);
     ("gift_rng", gift_rng t);
     ("static_rng", static_rng t);

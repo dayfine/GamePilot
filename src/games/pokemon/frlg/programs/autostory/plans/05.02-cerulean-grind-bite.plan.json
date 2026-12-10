@@ -1,0 +1,113 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: Cerulean 05.02: grind to Lv19 (Bite) and return to Cerulean Center. Ported from the fork's AutoStory plan (StoryData/frlg-05.02.plan.json)."
+  },
+  "checkpoint": {
+    "id": "05.02-cerulean-grind-bite",
+    "title": "Cerulean: Grind to Lv19 (Bite), return to Center",
+    "start": {
+      "map": "CeruleanCity_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "grind_patch",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route4",
+            "tiles": [
+              [86, 16]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "west to Route 4 grass to reach Lv19 for Bite"
+      },
+      {
+        "id": "grind_to_lv19",
+        "kind": "game_action",
+        "action": "grind",
+        "time_limit_s": 1800,
+        "args": {
+          "slot": 1,
+          "level": 19,
+          "encounters": 20,
+          "pace": "west",
+          "heal_every": 25,
+          "nurse": {
+            "map": "CeruleanCity_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "reach Lv19 for Bite before Rival"
+      },
+      {
+        "id": "cerulean_road",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route4",
+            "tiles": [
+              [94, 11]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "align on Route 4 row 11 before crossing into Cerulean City"
+      },
+      {
+        "id": "cerulean_east_wall",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCity",
+            "tiles": [
+              [26, 21]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "run east to the Pokecenter sign wall (26, 21) to absorb the Route4->CeruleanCity connection stall"
+      },
+      {
+        "id": "cerulean_nurse_pre",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCity_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "heal before Rival"
+      },
+      {
+        "id": "heal_cerulean_pre",
+        "kind": "heal",
+        "why": "full HP before Rival"
+      }
+    ]
+  }
+}

@@ -150,6 +150,9 @@ let take_warp w (warp : Map_features.warp) d =
 let on_water w (place : Connected_maps.place) =
   Surf_tiles.on_water (map_of w place) place.tile
 
+let on_wild w (place : Connected_maps.place) =
+  tile_at (map_of w place) place.tile = Some Tall_grass || on_water w place
+
 let costed w (place : Connected_maps.place) (next : Connected_maps.place) d =
   let map = map_of w next in
   let water = on_water w next in
