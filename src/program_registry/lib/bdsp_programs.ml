@@ -210,6 +210,16 @@ let static_rng =
     options = static_rng_options;
   }
 
+(* The starter 00.02 picks; the fork's AutoStory offers the three and picks
+   Chimchar by default. *)
+let starter_option : Run_options.declared =
+  {
+    key = "starter";
+    value = Run_options.One_of [ "turtwig"; "chimchar"; "piplup" ];
+    presence = Run_options.Default "chimchar";
+    doc = "The starter picked from Rowan's briefcase at Lake Verity.";
+  }
+
 (* The fork's BDSP AutoStory (its StoryData plans), from a new game on. *)
 let autostory =
   {
@@ -217,15 +227,13 @@ let autostory =
     game;
     name = "AutoStory";
     category = Story;
-    description =
-      "Plays the story from a new game: Twinleaf, Lake Verity and the starter, \
-       to Sandgem.";
+    description = "Plays the story from a new game, checkpoint by checkpoint.";
     doc = "docs/guide/bdsp/autostory.md";
     checkpoints = Some "src/games/pokemon/bdsp/programs/autostory/plans";
     backends = [ Switch ];
     viewport = Native;
     rules = Bdsp_story;
-    options = [];
+    options = [ starter_option ];
   }
 
 let all = [ underground; static_rng; battle_catch; autostory ]

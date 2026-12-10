@@ -1,12 +1,8 @@
 # AutoStory
 
-Will play Brilliant Diamond and Shining Pearl's story from a new game: the bedroom, Barry's house,
-Route 201, Lake Verity and the starter, then back through Twinleaf to Sandgem and the Pokedex. Its
-checkpoints are the fork's BDSP AutoStory plans, ported one at a time.
-
-It cannot run on a console yet: no runner drives BDSP's grid walks, its scenes or its own actions
-(the starter's briefcase). What the plans hold today is checked in tests: every walk is planned on
-PokemonSimulation's BDSP maps, the same maps the fork walked.
+Plays Brilliant Diamond and Shining Pearl's story from a new game, checkpoint by checkpoint. Its
+checkpoints are the fork's BDSP AutoStory plans; every walk in them is planned on PokemonSimulation's
+BDSP maps, the same maps the fork walked.
 
 <!-- generated:backends -->
 Runs on: the Switch.
@@ -15,6 +11,16 @@ Runs on: the Switch.
 ## Before you start
 
 <!-- needs: BDSP's plans state no needs -->
+
+## Options
+
+<!-- generated:options -->
+Give each as `--options KEY=VALUE`:
+
+| Key | Values | When not given | What it chooses |
+|---|---|---|---|
+| `starter` | turtwig \| chimchar \| piplup | default `chimchar` | The starter picked from Rowan's briefcase at Lake Verity. |
+<!-- /generated -->
 
 ## Running it
 
@@ -44,7 +50,10 @@ cd src && opam exec -- dune build @games/pokemon/bdsp/overworld/test/runtest
 
 ## Known limits
 
-- No console runner: `gamepilot run bdsp.autostory` stops before the console moves.
+- No console runner yet: nothing drives BDSP's grid walks, its scenes or its own actions (the
+  starter's briefcase), so `gamepilot run bdsp.autostory` stops with that error before the console
+  moves. The program is registered so its plans are decoded and planned in CI and its guide is
+  checked.
 - The walks are planned on the maps, not walked on a simulated console or the Switch: a door, a
   stairway or a scene's end is where the plan declares it, not where a walk found it.
 - 00.00's new game, 00.02's briefcase, starter and Starly battle, and every scene are only listed.

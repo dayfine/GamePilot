@@ -215,8 +215,9 @@ let bdsp_story =
     switch_only_family ~game:"BDSP" ~load_title:bdsp_story_title
       ~run_series:(fun ~program:_ ~options:_ ~viewport:_ _ _ ->
         Error
-          "bdsp.autostory has no console runner yet: its plans are walked on \
-           BDSP's maps in tests only")
+          "bdsp.autostory cannot run yet: GamePilot has no BDSP story runner \
+           to drive its walks, scenes and actions (its plans are only planned \
+           on BDSP's maps, in tests). Nothing was pressed.")
       ()
   in
   { family with guide = { family.guide with commands = bdsp_story_commands } }
