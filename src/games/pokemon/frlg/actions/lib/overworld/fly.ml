@@ -75,7 +75,7 @@ let press button =
   Wire.press ~hold_ms:Menu_input.button_hold_ms ~cooldown_ms:0 [ button ]
 
 (* The fork's TAKEOFF_TIMEOUT: the fade after the town's A (none: the town
-   is not one Fly goes to), and LANDING_TIMEOUT: the flight and the landing,
+   is not one Fly goes to: not visited, or not on the player's region map), and LANDING_TIMEOUT: the flight and the landing,
    to the overworld at rest. *)
 let takeoff_timeout_ms = 10000
 let landing_timeout_ms = 30000
@@ -168,7 +168,12 @@ let fly_from_map ~log plan before =
     let deadline = Effects.now () +. float_of_int landing_timeout_ms in
     let warp_faded = await_warp_fade () in
     judge_landing ~log ~deadline ~warp_faded plan before
-  else fail "fly_no_takeoff" (plan.town.name ^ ": no fade after the town's A")
+  else
+    fail "fly_no_takeoff"
+      (Printf.sprintf
+         "%s: no fade after the town's A (not visited yet, or the player is \
+          not on the %s region map)"
+         plan.town.name plan.town.region)
 
 let fly_steps ~log ~read_menu plan =
   let departure = departure () in

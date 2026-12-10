@@ -578,55 +578,6 @@
           "why": "North over the upper channel and ashore at (11, 19)."
         }
       ]
-    },
-    "kindle_road_to_one_island": {
-      "notes": "From Mt. Ember's exterior (the call's why says from where) down Kindle Road, the way kindle_road_to_mt_ember comes, to the south shore (3, 132) by One Island. Needs Surf; the caller uses its Super Repel. Called with no id, so its events keep these ids.",
-      "params": {},
-      "events": [
-        {
-          "id": "to_kindle_north_landing",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[11, 19]], "facing": "south"}}
-        },
-        {
-          "id": "surf_kindle_north",
-          "kind": "game_action",
-          "action": "surf",
-          "args": {},
-          "why": "Surf south onto the upper channel.",
-          "declared_after": {"map": "OneIsland_KindleRoad", "tiles": [[11, 20]], "facing": "south"}
-        },
-        {
-          "id": "to_kindle_north_shore",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[11, 52]], "facing": "south"}, "fight_trainers": true},
-          "why": "South over the upper channel and ashore at (11, 52)."
-        },
-        {
-          "id": "to_kindle_mid_landing",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[9, 123]], "facing": "south"}, "fight_trainers": true},
-          "why": "South down the trail between the joggers (column 13) past the Ember Spa, to the south channel's shore (9, 123)."
-        },
-        {
-          "id": "surf_kindle_south",
-          "kind": "game_action",
-          "action": "surf",
-          "args": {},
-          "why": "Surf south onto the south channel.",
-          "declared_after": {"map": "OneIsland_KindleRoad", "tiles": [[9, 124]], "facing": "south"}
-        },
-        {
-          "id": "to_kindle_south_shore",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[3, 132]], "facing": "west"}, "fight_trainers": true},
-          "why": "South-west over the channel and ashore at (3, 132)."
-        }
-      ]
     }
   }
 }

@@ -1875,15 +1875,9 @@ position MtEmber_RubyPath_B5F (8, 7) west
 item ruby gained 1
 no repeat
 == sevii_story/plans/10-rainbow-pass.plan.json
-frlg 10-rainbow-pass from MtEmber_RubyPath_B5F (8, 7) west: 4 game_action, 5 route, 1 answer, 1 scene
+frlg 10-rainbow-pass from MtEmber_RubyPath_B5F (8, 7) west: 2 game_action, 1 route, 1 answer, 1 scene
 escape_rope: [use_item] game_action {"item":"escape-rope"} => MtEmber_Exterior (42, 40)
-repel: [use_item] game_action {"item":"super-repel","if_held":true} => MtEmber_Exterior (42, 40)
-to_kindle_north_landing: [run] route to OneIsland_KindleRoad (11, 19) south
-surf_kindle_north: [surf] game_action {} => OneIsland_KindleRoad (11, 20) south
-to_kindle_north_shore: [run] route to OneIsland_KindleRoad (11, 52) south fighting trainers
-to_kindle_mid_landing: [run] route to OneIsland_KindleRoad (9, 123) south fighting trainers
-surf_kindle_south: [surf] game_action {} => OneIsland_KindleRoad (9, 124) south
-to_kindle_south_shore: [run] route to OneIsland_KindleRoad (3, 132) west fighting trainers
+fly_one_island: [fly] game_action {"town":"OneIsland"} => OneIsland (14, 6) south
 below_celio: [run] route to OneIsland_PokemonCenter_1F (15, 7) north
 celio_favor: answer yes
 rainbow_pass: scene => OneIsland_PokemonCenter_1F (15, 7) north

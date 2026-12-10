@@ -36,8 +36,9 @@ val nearest_center :
   string ->
   (center, string) result
 (** The Fly town with a standard Center ({!Frlg_overworld.Standard_center})
-    nearest on the fly map to the town of the save's map (Viridian City from
-    Pallet Town). Never the Indigo Plateau's, which has no PC at {!pc_front}. *)
+    nearest on the fly map to the town of the save's map, in its region (a Fly
+    stays in its region, {!Frlg_actions.Fly_towns}) (Viridian City from Pallet
+    Town). Never the Indigo Plateau's, which has no PC at {!pc_front}. *)
 
 type room = {
   center : center;
