@@ -10,7 +10,7 @@
   },
   "checkpoint": {
     "id": "08.07-walk-to-treasure-eatery",
-    "title": "Walk from Medali (East) Pokecenter into the Treasure Eatery",
+    "title": "Ride from Medali (West) Pokecenter into the Treasure Eatery",
     "events": [
       {
         "id": "land_at_pokecenter",

@@ -10,7 +10,7 @@
   },
   "checkpoint": {
     "id": "08.06-medali-heal-and-mart",
-    "title": "Fly to Medali (East) Pokecenter, heal and buy Super Potions",
+    "title": "Fly to Medali (West) Pokecenter, heal and buy Super Potions",
     "events": [
       {
         "id": "leave_gym",

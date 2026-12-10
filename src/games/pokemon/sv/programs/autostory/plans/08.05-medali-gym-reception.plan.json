@@ -10,7 +10,7 @@
   },
   "checkpoint": {
     "id": "08.05-medali-gym-reception",
-    "title": "Walk into Medali Gym and talk to the receptionist",
+    "title": "Ride into Medali Gym and talk to the receptionist",
     "events": [
       {
         "id": "clear_wild_battle",
