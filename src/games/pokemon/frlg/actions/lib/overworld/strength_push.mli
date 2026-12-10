@@ -3,8 +3,8 @@
     behind it, every tap read off the screen ({!Boulder_push}). As the fork's
     event does it (Programs/AutoStory/PokemonFRLG_AutoStoryEvents.cpp, its
     Strength and taps in PokemonFRLG_AutoStoryBoulderPresses.cpp). Unlike the
-    fork, one blind turn tap faces the boulder (no facing reader), and the
-    question and boxes close with the talk settle. The pose after the push and
+    fork, one blind turn tap faces the boulder (no facing reader), and
+    Strength's boxes are mashed ({!Use_strength}). The pose after the push and
     the boulder's new place are reckoned for the walks after it. *)
 
 type args = {

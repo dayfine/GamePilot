@@ -38,6 +38,7 @@
   test_evolution_stone
   test_pacing
   test_console_actions
+  test_use_strength
   test_warp_settle
   test_trainer_card_read
   test_trainer_battles
@@ -83,6 +84,7 @@
   test_evolution_stone
   test_pacing
   test_console_actions
+  test_use_strength
   test_warp_settle
   test_trainer_card_read
   test_trainer_battles
