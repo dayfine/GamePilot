@@ -46,6 +46,7 @@ type target = {
 
 type encounter =
   | Method1
+  | Roamer
   | Wild of { slots : R.Wild_encounter.slot array; super_rod : bool }
 
 type persistence = {
@@ -157,6 +158,11 @@ let search encounter ~species ~target
   | Method1 ->
       MS.search_method1 ~base_stats ~delays ~seeds ~target_seed_index
         ~target_advance:target.advance obs
+  | Roamer ->
+      (* The fork's RoamingLegendaryRng reads the level as 50, the roamer's. *)
+      MS.search_method1 ~roaming:true ~base_stats ~delays ~seeds
+        ~target_seed_index ~target_advance:target.advance
+        { obs with level = R.Pokemon_generation.roamer_level }
   | Wild { slots; super_rod } ->
       MS.search_wild ~slots ~super_rod ~species ~base_stats ~delays ~seeds
         ~target_seed_index ~target_advance:target.advance obs
@@ -171,7 +177,7 @@ let log_observation ~log ~label ~species encounter obs =
   let description = MS.format_observation obs in
   let observed =
     match encounter with
-    | Method1 -> description
+    | Method1 | Roamer -> description
     | Wild _ -> species ^ " (" ^ description ^ ")"
   in
   log (Printf.sprintf "%s: observed %s." label observed)

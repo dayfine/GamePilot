@@ -30,8 +30,7 @@ let mash_until_overworld ~log () =
       mash ~deadline:(Effects.now () +. timeout_ms))
 
 let handlers ~log =
-  [
-    ( "close_trainer_card",
-      fun (_ : Pokemon_engine.Plan.event) (_ : Json_field.obj) ->
-        M.run (mash_until_overworld ~log) );
-  ]
+  let run (_ : Pokemon_engine.Plan.event) (_ : Json_field.obj) =
+    M.run (mash_until_overworld ~log)
+  in
+  [ ("close_trainer_card", run); ("leave_gift_summary", run) ]

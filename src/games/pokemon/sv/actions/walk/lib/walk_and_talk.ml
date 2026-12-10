@@ -36,6 +36,7 @@ type game_steps = {
   read_north_by_map : unit -> float option;
   read_battle_slot : unit -> int option;
   read_move_slot : unit -> int option;
+  read_next_pokemon_prompt : unit -> int option;
   level_up : Pokemon_battle.Level_up.game_steps;
   read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
   read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
@@ -110,17 +111,13 @@ let mash_limit_ms = 360_000
 let max_wild_battles = 3
 let face_heading steps ~name = Camera_turn.face (turn_steps steps ~name)
 
-(* A walk reached the talk early (a dialog, or a cutscene: no minimap). *)
-let talk_started steps =
-  let s = steps.read_screen () in
-  s.dialog <> No_dialog || not s.overworld
-
 let battle_steps steps ~name : Walk_wild_battle.game_steps =
   {
     read_screen = (fun () -> story_screen (steps.read_screen ()));
     read_grey_box = (fun () -> (steps.read_screen ()).grey_box);
     read_battle_slot = steps.read_battle_slot;
     read_move_slot = steps.read_move_slot;
+    read_next_pokemon_prompt = steps.read_next_pokemon_prompt;
     level_up = steps.level_up;
     submit = steps.submit;
     now = steps.now;
@@ -209,7 +206,10 @@ let play_leg steps ~name ~by ~until ~wild_move leg =
 
 let play_each_leg steps ~name ~by ~until ~wild_move legs =
   Move_sequence.play
-    ~stop:(fun () -> talk_started steps)
+    ~stop:(fun () ->
+      (* The talk came early: a dialog, or a cutscene (no minimap). *)
+      let s = steps.read_screen () in
+      s.dialog <> No_dialog || not s.overworld)
     ~on_stop:(fun () ->
       log steps ~name "reached the talk; the legs left are skipped.")
     (play_leg steps ~name ~by ~until ~wild_move)

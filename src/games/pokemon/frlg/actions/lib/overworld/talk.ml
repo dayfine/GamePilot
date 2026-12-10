@@ -27,8 +27,12 @@ let pick_up ~log () =
   | Holds _ ->
       Scene_readings.settle Talk ~label:"pick up" ~battle_ends:false ~log
 
+(* A scene always returns to the overworld (including the old man's catching
+   demo in Viridian, which shows a battle screen mid-scene); never stop on a
+   battle screen, matching the fork's MASH (AutoStoryStepTable.cpp). *)
 let scene ~log () =
-  Scene_readings.settle Talk ~label:"scene" ~battle_ends:true ~log
+  Scene_readings.settle Talk ~label:"scene" ~battle_ends:false
+    ~ignore_battle:true ~log
 
 (* No screen ends the question but the question itself: the YES box's default
    is taken only by our deliberate A. *)

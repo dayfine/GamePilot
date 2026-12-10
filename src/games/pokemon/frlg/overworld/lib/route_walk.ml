@@ -38,18 +38,14 @@ let fail code fmt =
 let map_name t (place : Connected_maps.place) =
   (Connected_maps.map t.world.maps place.map).name
 
-(* A hold on a leg with wild battles goes on watching after its release, so a
-   battle set off by its last steps is timed from the hold's start: the walk
-   learns how far it got. A battle whose flash comes as the hold ends is
-   otherwise taken for one at the leg's end, and the walk goes on short. *)
+(* A hold on a wild leg keeps watching after release for late-flashing battles. *)
 let mover ~running ~wild direction hold_ms =
   Route_legs.mover ~running direction hold_ms
   @
   if wild then [ Wire.Wait { wait_ms = Walk_interrupts.flash_watch_ms } ]
   else []
 
-(* A trainer's battle mid-leg, once fought: the one tile walked in a trainer's
-   sight places the player ({!Walked_trail.place_by_battle}). *)
+(* A mid-leg trainer battle places the player on the one tile walked in sight. *)
 let fight_placing t ~beaten leg () =
   let placed (place, trainers) =
     match Trainer_crossing.after_trainer ~log:t.log t.world place trainers with
@@ -110,17 +106,19 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
   in
   (* Counted from the screen (Walked_tiles.counts). *)
   let before = Walked_tiles.before_hold leg ~seen in
-  let fade = hold_spec spec in
-  if leg.warps then
-    wait_out_warp t ~hold_again:(fun () -> hold_spec spec) fade leg;
-  (* A trainer's text after a leg that ends in their sight is theirs to
-     speak: Trainer_crossing's watch waits for it, where the message interrupt
-     would press B through it. *)
-  (if not seen then
-     let watch_ms =
-       if wild then after_wild_leg_watch_ms else after_leg_watch_ms
-     in
-     ignore (Leg_end_still.clear_late still walker ~watch_ms : int));
+  let rec do_hold spec =
+    let fade = hold_spec spec in
+    if leg.warps then
+      wait_out_warp t ~hold_again:(fun () -> hold_spec spec) fade leg;
+    if not seen then
+      let watch_ms =
+        if wild then after_wild_leg_watch_ms else after_leg_watch_ms
+      in
+      if leg.warps && Leg_end_still.clear_late still walker ~watch_ms > 0 then (
+        t.log "Route: wild battle instead of warp; holding warp leg again.";
+        do_hold spec)
+  in
+  do_hold spec;
   Result.iter_error
     (fun c -> raise (Walk_failed c))
     (Walked_tiles.walk_rest ~log:t.log
@@ -151,8 +149,6 @@ let walk_plain t ~beaten ?(seen = false) at
       check_step_off t leg);
   { place = leg.finish; facing = Some leg.facing_after }
 
-(* A walk leg's end, or where trainers, now beaten with those before, stopped
-   the player and stand beside them on [world]'s walked-up tiles. *)
 type walked =
   | Walked of at
   | Stopped_by_trainer of Frlg_steps.world * at * Trainer_sight.trainer list
@@ -219,22 +215,19 @@ let walk_one t ~beaten at (leg : Connected_maps.place Grid_planning.Leg.t) =
 
 let last_leg legs = List.nth legs (List.length legs - 1)
 
-(* The legs from [place], facing [facing], to where [legs] end. *)
-let replan t place facing (legs : Connected_maps.place Grid_planning.Leg.t list)
-    =
-  let goal = last_leg legs in
+let replan_to t place facing (goal : Connected_maps.place Grid_planning.Leg.t) =
   Grid_planning.Leg_planner.plan (Frlg_steps.model t.world) ~start:place
     ~start_facing:(Some facing)
     ~at_goal:(fun p -> Connected_maps.compare_place p goal.finish = 0)
     ~goal_facing:(Some goal.facing_after)
+
+let replan t place facing legs = replan_to t place facing (last_leg legs)
 
 let blocked_failure (leg : Connected_maps.place Grid_planning.Leg.t) why =
   fail "leg_blocked" "%s: a message at every hold; %s"
     (Direction.name leg.direction)
     why
 
-(* After [leg] was blocked: the legs on from the one sign on the maps that
-   explains it, as the fork's after_blocked(). *)
 let rejoin t ~before (leg : Connected_maps.place Grid_planning.Leg.t) legs =
   let starts = Before_signs.possible_starts ~before leg in
   match Before_signs.stops t.world starts leg with
@@ -250,10 +243,17 @@ let rejoin t ~before (leg : Connected_maps.place Grid_planning.Leg.t) legs =
   | [] -> blocked_failure leg "no sign on the maps is ahead: off the route"
   | _ -> blocked_failure leg "more than one sign could be ahead"
 
-(* The legs on from a trainer's stop, round where they may stand: walled for
-   this walk only, the next plans from the world again. *)
+(* Rejoin the interrupted leg's end first so remaining authored legs stay intact. *)
 let past_trainer t (at : at) facing legs =
-  match replan t at.place facing legs with
+  let planned =
+    match legs with
+    | leg :: rest -> (
+        match replan_to t at.place facing leg with
+        | Some to_end -> Some (to_end @ rest)
+        | None -> replan t at.place facing legs)
+    | [] -> Some []
+  in
+  match planned with
   | Some legs -> legs
   | None ->
       fail "trainer_in_the_way"

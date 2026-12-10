@@ -9,7 +9,11 @@
     battle intro's timing or catches first, and always confirms the star. *)
 
 (** What starts the encounter: {!Static_encounter_presses.trigger}. *)
-type trigger = Static_encounter_presses.trigger = Talk | Poke_flute | Walk_up
+type trigger = Static_encounter_presses.trigger =
+  | Talk
+  | Poke_flute
+  | Walk_up
+  | Give_sapphire
 
 type plan = {
   species : string;  (** The static encounter species, e.g. ["zapdos"]. *)
@@ -94,14 +98,15 @@ val target :
 val find_encounter :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
+  ?find_battle:(unit -> bool) ->
   trigger:trigger ->
   Frlg_rng.Rng_timings.t ->
   unit ->
   bool
 (** Hard-resets via {!Rng_reset.reset_and_submit} (default {!Rng_reset.Mgba}),
-    submits {!Static_encounter_presses.blind_presses} for [trigger], and waits
-    for {!Frlg_readers.Battle_screen.battle_shows} within
-    {!Wild_rng_steps.battle_timeout_ms}. *)
+    submits {!Static_encounter_presses.blind_presses} for [trigger], then runs
+    [find_battle] (default {!Wild_rng_steps.battle_shows}; a roamer's is
+    {!Roamer_search.encounter}). *)
 
 val live_game_steps :
   log:(string -> unit) ->
@@ -118,13 +123,14 @@ val live_calibrated_game_steps :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
   ?persistence:Rng_miss_calibration.persistence ->
+  ?find_battle:(unit -> bool) ->
   plan ->
   Frlg_rng.Gift_target.t ->
   Wild_rng.game_steps
 (** Live {!Wild_rng.game_steps} built via {!Rng_calibrated_steps.make}: on
     Switch, each visual miss is caught for a calibration sample, the offsets
     move and are persisted to [persistence] (none: not persisted), and
-    parity-locked targets are skipped. *)
+    parity-locked targets are skipped. [find_battle] as {!find_encounter}'s. *)
 
 val run :
   Wild_rng.game_steps -> attempts:int -> Capture_plan.t -> party:int -> outcome

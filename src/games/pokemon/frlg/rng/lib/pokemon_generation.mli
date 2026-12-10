@@ -33,6 +33,9 @@ type gender = Male | Female
 
 type shiny_type = Normal | Star | Square  (** [AdvShinyType] without [Any]. *)
 
+val roamer_level : int
+(** 50: the level Raikou, Entei and Suicune are met at. *)
+
 val pid_of_states : low:int -> high:int -> int
 (** [pid_from_states s0 s1]: the high half of [high] over the high half of
     [low]. *)

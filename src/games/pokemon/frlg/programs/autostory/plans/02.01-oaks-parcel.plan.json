@@ -1,0 +1,68 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "before_pokedex"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Ported from the fork's AutoStory plan (Arduino-Source frlg/lean StoryData/frlg-02.01.plan.json).",
+    "postconditions": {
+      "position": {
+        "map": "ViridianCity_Mart",
+        "tiles": [
+          [4, 3]
+        ],
+        "facing": "west"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "02.01-oaks-parcel",
+    "title": "Route 1 to Viridian Mart: Oak's Parcel",
+    "start": {
+      "map": "PalletTown_ProfessorOaksLab",
+      "tiles": [
+        [7, 8]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "below_mart_door",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "ViridianCity",
+            "tiles": [
+              [36, 20]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Route 1, running from wild battles"
+      },
+      {
+        "id": "mart_door",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "the clerk's scene starts on entering"
+      },
+      {
+        "id": "parcel_from_clerk",
+        "kind": "scene",
+        "declared_after": {
+          "map": "ViridianCity_Mart",
+          "tiles": [
+            [4, 3]
+          ],
+          "facing": "west"
+        },
+        "why": "the clerk gives OAK'S PARCEL. ApproachCounter: up 4 from the mat, then faces the clerk."
+      }
+    ]
+  }
+}

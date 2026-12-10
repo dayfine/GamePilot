@@ -104,6 +104,10 @@ val press :
 val on_water : world -> Connected_maps.place -> bool
 (** Whether the place is a water tile: a player standing there is surfing. *)
 
+val on_wild : world -> Connected_maps.place -> bool
+(** Whether the place is tall grass or water: turning in place there can start a
+    wild battle (pokefirered's [TryStartWildEncounter]). *)
+
 val held_at : world -> Connected_maps.place -> Direction.t -> bool
 (** Whether holding the direction keeps the player on the place: a wall, but not
     a sign read going north or south, a ledge, someone who may walk off or a

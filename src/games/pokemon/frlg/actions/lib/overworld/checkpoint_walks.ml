@@ -29,18 +29,32 @@ let rec fight_chain ~log ~play n =
 (* After a trainer battle every member with a status badge gets a Full Heal:
    a poison left on would take HP on every step and every later turn, and the
    catching leads must start a catch healthy. HP is left to the plan's heals. *)
-let status_cure : Party_heal.config =
-  {
-    slots = None;
-    status_item = "full-heal";
-    hp_item = None;
-    hp_threshold = Party_heal.default_hp_threshold;
-    revive_item = "revive";
-  }
+let status_items = [ "full-heal"; "antidote"; "parlyz-heal" ]
+
+let first_held_status_item (steps : Party_heal.game_steps) =
+  List.find_opt
+    (fun item ->
+      match steps.count_item item with Some n -> n > 0 | None -> false)
+    status_items
+
+let is_statused (m : Frlg_readers.Party_health.member_health) =
+  m.status = Some Frlg_readers.Party_health.Statused
+
+let apply_status_cure ~log (steps : Party_heal.game_steps) statused =
+  match first_held_status_item steps with
+  | None -> log "Party heal: no status cure in bag; leaving statused."
+  | Some item ->
+      List.iter
+        (fun (m : Frlg_readers.Party_health.member_health) ->
+          steps.use_item ~item ~slot:m.slot)
+        statused
 
 let cure_statuses t =
   let steps = Party_heal.live_game_steps ~log:t.config.log in
-  let cure () = ignore (Party_heal.run steps status_cure) in
+  let cure () =
+    let statused = List.filter is_statused (steps.read_party_health ()) in
+    if statused <> [] then apply_status_cure ~log:t.config.log steps statused
+  in
   Menu_input.run cure
 
 (* A trainer battle on the walk: the attackers chosen from the party read
@@ -61,13 +75,14 @@ let fight_trainer t party () =
       Result.bind (Trainer_attackers.plan party) (fun plan ->
           fight (Some (Trainer_battles.damage_script plan)))
 
-let walker ?party ?(watch_trainers = false) ?(world_of = Fun.id) ?gait t :
-    Route_walk.t =
+let walker ?party ?(watch_trainers = false) ?(fight_wild = false)
+    ?(world_of = Fun.id) ?gait t : Route_walk.t =
+  let fight = fight_trainer t party in
   {
     world = world_of t.world;
     gait = Option.value gait ~default:t.config.gait;
-    flee = t.config.flee;
-    fight_trainer = fight_trainer t party;
+    flee = (if fight_wild then fight else t.config.flee);
+    fight_trainer = fight;
     watch_trainers;
     walked = t.walked;
     delays = walk_delays t;
@@ -78,8 +93,8 @@ let walker ?party ?(watch_trainers = false) ?(world_of = Fun.id) ?gait t :
    has started, the summaries cannot be read. A read is kept for the next such
    walk until an event that may change the moves forgets it
    (Checkpoint_state.forget_party_moves): over a minute on the console. *)
-let party_for ~watch_trainers t =
-  match (watch_trainers, t.party_moves) with
+let party_for ~needs_moves t =
+  match (needs_moves, t.party_moves) with
   | false, _ -> Ok None
   | true, Some party ->
       t.config.log
@@ -95,30 +110,33 @@ let party_for ~watch_trainers t =
 let arrived t (ended : Route_walk.at) =
   t.at <- Some (Route_target.observed_of t.world ended.place ended.facing)
 
-let walk_legs ?gait ~watch_trainers ~world_of t
+let walk_legs ?gait ~watch_trainers ?(fight_wild = false) ~world_of t
     (at : Pokemon_engine.Pose.observed) (place, legs) =
-  Result.bind (party_for ~watch_trainers t) (fun party ->
+  Result.bind
+    (party_for ~needs_moves:(watch_trainers || fight_wild) t)
+    (fun party ->
       Route_walk.walk
-        (walker ?party ~watch_trainers ~world_of ?gait t)
+        (walker ?party ~watch_trainers ~fight_wild ~world_of ?gait t)
         { place; facing = at.faces }
         legs)
 
-let walk_from ?gait ?(watch_trainers = false) ?(avoid_holes = true) t
-    (at : Pokemon_engine.Pose.observed) target =
+let walk_from ?gait ?(watch_trainers = false) ?(fight_wild = false)
+    ?(avoid_holes = true) t (at : Pokemon_engine.Pose.observed) target =
   let world_of w = Frlg_steps.with_avoid_holes w ~avoid_holes in
   match route_from (world_of t.world) at target with
   | Error e -> Error (Failure.cause ~repeats:true "no_route" e)
   | Ok route ->
       Result.map (arrived t)
-        (walk_legs ?gait ~watch_trainers ~world_of t at route)
+        (walk_legs ?gait ~watch_trainers ~fight_wild ~world_of t at route)
 
 let no_position = Failure.cause "position_unknown" "no position to walk from"
 
-let walk_to ?gait ?watch_trainers ?avoid_holes t
+let walk_to ?gait ?watch_trainers ?fight_wild ?avoid_holes t
     (target : Pokemon_engine.Pose.grid) =
   match t.at with
   | None -> Error no_position
-  | Some at -> walk_from ?gait ?watch_trainers ?avoid_holes t at target
+  | Some at ->
+      walk_from ?gait ?watch_trainers ?fight_wild ?avoid_holes t at target
 
 let route_outdoors w (at : Pokemon_engine.Pose.observed) =
   Result.bind (Route_target.place_of w at) (fun from ->
@@ -144,8 +162,20 @@ let step_from t (at : Pokemon_engine.Pose.observed) direction =
   | Ok place ->
       Route_step.step (walker t) { place; facing = at.faces } direction
 
+let early_pallet_map = function
+  | Some
+      ( "PalletTown" | "PalletTown_PlayersHouse_1F"
+      | "PalletTown_PlayersHouse_2F" | "PalletTown_ProfessorOaksLab" ) ->
+      true
+  | _ -> false
+
+let ensure_party_moves t =
+  if t.party_moves = None && not (early_pallet_map (map_now t)) then
+    ignore (party_for ~needs_moves:true t)
+
 let step t event direction =
   Result.bind (Option.to_result ~none:no_position t.at) (fun at ->
+      ensure_party_moves t;
       step_from t at direction)
   |> Result.map (arrived t)
   |> declared t event
@@ -159,8 +189,32 @@ let fixed_route w (at : Pokemon_engine.Pose.observed) legs =
       |> Result.map (fun walk -> (from, walk))
       |> Result.map_error (Failure.cause ~repeats:true "bad_legs")
 
-let walk_fixed_legs ?gait t legs =
+let walk_fixed_legs ?gait ?(watch_trainers = true) ?(fight_wild = false) t legs
+    =
   let* at = Option.to_result ~none:no_position t.at in
   let* route = fixed_route t.world at legs in
   Result.map (arrived t)
-    (walk_legs ?gait ~watch_trainers:false ~world_of:Fun.id t at route)
+    (walk_legs ?gait ~watch_trainers ~fight_wild ~world_of:Fun.id t at route)
+
+let tap_pause_ms = 120
+
+let walk_tap_legs t legs =
+  let* at = Option.to_result ~none:no_position t.at in
+  let* _route = fixed_route t.world at legs in
+  let do_leg at (leg : Pokemon_engine.Pokemon_action.leg) =
+    let rec step_n n at =
+      if n <= 0 then Ok at
+      else
+        let* ended = step_from t at leg.direction in
+        let next = Route_target.observed_of t.world ended.place ended.facing in
+        arrived t ended;
+        ignore (Effects.submit [ Wire.Wait { wait_ms = tap_pause_ms } ]);
+        step_n (n - 1) next
+    in
+    step_n leg.tiles at
+  in
+  let rec go at = function
+    | [] -> Ok ()
+    | leg :: rest -> Result.bind (do_leg at leg) (fun next -> go next rest)
+  in
+  go at legs

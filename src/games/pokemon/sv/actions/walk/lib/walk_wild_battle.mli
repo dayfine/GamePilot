@@ -2,9 +2,9 @@
     walk's move: our lead outlevels the early wilds. After 3 turns not won (a
     turn is a move taken, never a refused press or B out of an unread move
     menu), 90 s, or every move refused ({!Move_menu_watch}), it flees; a flee
-    that cannot run fights on with Tackle. A battle screen no reader knows for 5
-    s gets B. A Rotom Phone call that interrupts a ride is gone through with B,
-    once no late evolution or move Yes/No shows ({!After_wild_win}). *)
+    that cannot run fights on with Tackle; a fainted lead's prompt gets Run
+    ({!Wild_flee.flee_fainted}), other unknown screens B after 5 s. A ride's
+    Rotom Phone call gets B once no evolution or move Yes/No shows. *)
 
 type screen = Story_walk.screen = { dialog : bool; overworld : bool }
 (** The screen facts needed to tell a wild battle from overworld dialog. *)
@@ -19,6 +19,9 @@ type game_steps = {
       *)
   read_move_slot : unit -> int option;
       (** {!Sv_readers.Battle_move_menu.read}: the selected move, 0..3. *)
+  read_next_pokemon_prompt : unit -> int option;
+      (** {!Sv_readers.Next_pokemon_prompt.read} on a fresh frame: the faint
+          prompt's lit row, 0 the next Pokémon, 1 Run. *)
   level_up : Pokemon_battle.Level_up.game_steps;
       (** What comes after a win ({!After_wild_win}): evolutions and moves. *)
   submit : Wire.command list -> unit;
@@ -35,10 +38,10 @@ val check_interrupt :
   expect_talk:bool ->
   unit ->
   (Map_walk.interrupt, Engine_run.Failure.cause) result
-(** When a walk or ride leaves the overworld: a wild battle ended
-    ([Battle_over]), the expected dialog ([Talk_started], {!Talk_confirm.held}
-    if over the overworld), or a dialog over the overworld with no talk expected
-    gone through ({!After_wild_win.clear_dialog}); [Error] past the time. *)
+(** When a walk or ride leaves the overworld: a wild battle, started on move
+    slot [wild_move] ({!Sv_rules.Walk_args.t}), ended ([Battle_over]); the
+    expected dialog ([Talk_started], {!Talk_confirm.held} if over the
+    overworld); other dialog gone through; [Error] past the time. *)
 
 val clear : game_steps -> (unit, Engine_run.Failure.cause) result
 (** After a failed end save: presses B (closing the ball wheel the save's X
@@ -52,4 +55,5 @@ val retry_over_battle :
   (unit -> (unit, Engine_run.Failure.cause) result) ->
   (unit, Engine_run.Failure.cause) result
 (** [f], tried again after each failure over a wild battle that is then ended
-    ({!check_interrupt}), at most [battles] times; else [f]'s failure. *)
+    ({!check_interrupt}, started on move slot [wild_move]), at most [battles]
+    times; else [f]'s failure. *)

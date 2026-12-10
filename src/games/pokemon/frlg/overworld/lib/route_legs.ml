@@ -100,6 +100,9 @@ let hold w gait ~facing (leg : Connected_maps.place Grid_planning.Leg.t) presses
       ~tile_ms:(Move_mechanics.along gait.tile leg.direction)
       leg.direction tiles
   in
+  let turn_first =
+    facing <> Some leg.direction && not (off_exit_mat w leg.start leg.direction)
+  in
   Hold
     {
       spec =
@@ -111,10 +114,14 @@ let hold w gait ~facing (leg : Connected_maps.place Grid_planning.Leg.t) presses
         };
       running;
       warps = leg.warps;
-      wild = leg.wild;
-      turn_first =
-        facing <> Some leg.direction
-        && not (off_exit_mat w leg.start leg.direction);
+      (* Turning in place on outdoor grass or water can set off a wild battle,
+         even when the steps after it leave the grass; indoor/warp legs keep
+         [leg.wild] so existing indoor replays (Pokemon Tower) stay intact. *)
+      wild =
+        leg.wild
+        || map.allow_running && (not leg.warps) && turn_first
+           && Frlg_steps.on_wild w leg.start;
+      turn_first;
     }
 
 let move_of w gait ~facing (leg : Connected_maps.place Grid_planning.Leg.t) =

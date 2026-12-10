@@ -493,3 +493,18 @@
   gamepilot.frlg_actions)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_roaming_rng)
+ (modules test_roaming_rng)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.wire
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.run_options
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_test_matcher)))

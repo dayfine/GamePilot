@@ -369,6 +369,8 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_map_position = (fun ~map:_ ~around:_ -> None);
     read_north_by_map = (fun () -> None);
     read_move_slot = (fun () -> assert_failure "unexpected move read");
+    read_next_pokemon_prompt =
+      (fun () -> assert_failure "unexpected prompt read");
     level_up = unexpected_level_up;
     read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
     read_fast_travel_icons = (fun () -> assert_failure "unexpected icon read");
@@ -502,6 +504,8 @@ let recording_game_steps ?(riding = false) ?(refuse = false) ?ride
       read_map_position = (fun ~map:_ ~around:_ -> None);
       read_north_by_map = (fun () -> None);
       read_move_slot = (fun () -> assert_failure "unexpected move read");
+      read_next_pokemon_prompt =
+        (fun () -> assert_failure "unexpected prompt read");
       level_up = unexpected_level_up;
       read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
       read_fast_travel_icons = (fun () -> assert_failure "unexpected icon read");
@@ -918,6 +922,7 @@ let leg_game_steps g ~cut_ms ~after_cut : WT.game_steps =
     read_screen = (fun () -> leg_screen g);
     read_battle_slot = (fun () -> if g.battle then Some 0 else None);
     read_move_slot = (fun () -> None);
+    read_next_pokemon_prompt = (fun () -> None);
     level_up = leg_level_up g;
     submit = List.iter (leg_send g);
     race;

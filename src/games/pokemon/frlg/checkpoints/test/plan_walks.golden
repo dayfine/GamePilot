@@ -10,8 +10,16 @@ below_oaks_trigger: ok, on PalletTown (12, 2) north
 below_squirtle: ok, on PalletTown_ProfessorOaksLab (9, 5) north
 == autostory/plans/01.06-squirtle-and-rival.plan.json
 above_rival_trigger: ok, on PalletTown_ProfessorOaksLab (7, 7) south
+== autostory/plans/02.01-oaks-parcel.plan.json
+below_mart_door: ok, on ViridianCity (36, 20) north
 == autostory/plans/02.02-parcel-to-pokedex.plan.json
 below_oak: ok, on PalletTown_ProfessorOaksLab (6, 4) north
+== autostory/plans/02.03-viridian-shopping-to-forest.plan.json
+mart_clerk: ok, on ViridianCity_Mart (4, 3) west
+viridian_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
+below_old_man_trigger: ok, on ViridianCity (20, 9) north
+past_old_man: ok, on ViridianCity (20, 5) north
+forest_entrance: ok, on ViridianForest (29, 62) north
 == autostory/plans/03.01-viridian-forest.plan.json
 forest_east: ok, on ViridianForest (44, 43) north
 forest_north: ok, on ViridianForest (39, 25) west
@@ -35,6 +43,45 @@ save_spot: ok, on Route3 (36, 8) south
 == autostory/plans/04.02-to-magikarp-salesman.plan.json
 route4_nurse: ok, on Route4_PokemonCenter_1F (7, 4) north
 before_salesman: ok, on Route4_PokemonCenter_1F (2, 3) west
+== autostory/plans/04.04-magikarp-to-box.plan.json
+pc_front: ok, on Route4_PokemonCenter_1F (11, 2) north
+== autostory/plans/04.05-mt-moon-fossil.plan.json
+route4_nurse: ok, on Route4_PokemonCenter_1F (7, 4) north
+mt_moon_entrance: ok, on MtMoon_1F (18, 37) north
+mt_moon_1f: ok, on MtMoon_1F (3, 3) east
+below_moon_stone: ok, on MtMoon_1F (3, 3) north
+b2f_ladder_foot: ok, on MtMoon_B2F (26, 21) east
+b2f_south: ok, on MtMoon_B2F (11, 21) north
+ready_for_miguel: ok, on Route4_PokemonCenter_1F (7, 4) north
+below_miguel_trigger: FAILED: bad legs: no step north from (8, 4)
+below_helix_fossil: ok, on MtMoon_B2F (14, 8) north
+route4_east: not walked: no start pose: helix_gap (scene) declares no single-tile end
+== autostory/plans/04.06-mega-kick-to-cerulean.plan.json
+mega_kick_tutor: ok, on Route4 (50, 4) north
+above_ledge: not walked: no start pose: teach_mega_kick (teach) declares no single-tile end
+cerulean_entry: ok, on CeruleanCity (9, 20) east
+above_city_ledge: ok, on CeruleanCity (25, 17) west
+cerulean_nurse: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
+== autostory/plans/05.01-cerulean-catch-rattata.plan.json
+mart_clerk: ok, on CeruleanCity_Mart (4, 3) west
+capture_patch: ok, on Route4 (86, 16) west
+cerulean_road: not walked: no start pose: catch_rattata (capture) declares no single-tile end
+cerulean_east_wall: ok, on CeruleanCity (26, 21) east
+cerulean_nurse: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
+== autostory/plans/05.02-cerulean-grind-bite.plan.json
+grind_patch: ok, on Route4 (86, 16) west
+cerulean_road: not walked: no start pose: grind_to_lv19 (grind) declares no single-tile end
+cerulean_east_wall: ok, on CeruleanCity (26, 21) east
+cerulean_nurse_pre: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
+== autostory/plans/05.02b-cerulean-gym-misty.plan.json
+gym_below_luis: ok, on CeruleanCity_Gym (9, 13) north
+gym_west_walkway: ok, on CeruleanCity_Gym (4, 13) west
+below_misty_platform: ok, on CeruleanCity_Gym (12, 7) west
+below_misty_taps: ok, on CeruleanCity_Gym (9, 7) west
+beside_misty: ok, on CeruleanCity_Gym (9, 6) west
+gym_way_out: ok, on CeruleanCity_Gym (9, 13) east
+cerulean_nurse_2: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
+below_rival: not walked: no start pose: teach_water_pulse (teach) declares no single-tile end
 == autostory/plans/05.03-nugget-bridge-trainers.plan.json
 below_cale_line: ok, on Route24 (11, 32) north
 below_ali_line: ok, on Route24 (11, 29) north
@@ -592,4 +639,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 472 route events: 413 ok, 0 failed, 59 not walked
+== 511 route events: 446 ok, 1 failed, 64 not walked

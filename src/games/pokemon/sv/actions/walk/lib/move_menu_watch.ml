@@ -15,7 +15,7 @@ type step = Press_a | Next_slot | All_refused | Up_to_first | Down_to_first
 
 let gap_ms = 2_000
 let refuse_ms = 2_000
-let slots = 4
+let slots = Sv_rules.Action.move_slot_count
 
 let start ~first =
   { first; steers = 0; cursor = None; refused = []; downs = 0; seen = 0. }

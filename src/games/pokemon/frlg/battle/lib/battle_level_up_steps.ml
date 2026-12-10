@@ -7,7 +7,10 @@ let still_ms = 1500
 let menu_timeout_ms = 3000
 let list_timeout_ms = 5000
 let stop_prompt_ms = 8000
-let next_timeout_ms = 20_000
+
+(* Gym Leader and Champion defeat speeches after a battle-ending level-up can
+   exceed 20 s of text pages before returning to the overworld. *)
+let next_timeout_ms = 60_000
 let evolution_hold_ms = 12_000
 let evolution_timeout_ms = 30_000
 let stats_presses = 3
@@ -25,18 +28,21 @@ let shows ~timeout_ms pred =
 
 let gone ~timeout_ms pred = shows ~timeout_ms (fun m -> not (pred m))
 
+let battle_question m =
+  Battle_yes_no.yes_no_box m && Battle_screen.battle_text_box m
+
 let battle : Level_up_screens.context =
   {
     stats = Battle_screen.level_up_box;
-    question = Battle_yes_no.yes_no_box;
+    question = battle_question;
     back = (fun m -> Battle_screen.battle_menu m || Party_menu.party_menu m);
   }
 
 let forget_list = Level_up_screens.forget_list
-let question = Battle_yes_no.yes_no_box
+let question = battle_question
 let arrow = Battle_text_arrow.advance_arrow
 let classify = Level_up_screens.classify battle
-let watched m = classify m <> None || arrow m
+let watched m = classify m <> None || (arrow m && not (Dialog.dialog_up m))
 let press_a () = tap_all [ Wire.A ]
 
 (* Page 1, page 2, then the stats window closes: A while it shows, at most one

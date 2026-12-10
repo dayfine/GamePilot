@@ -17,6 +17,10 @@ type t = {
 val all : t list
 (** The birds, Mewtwo, Electrode, Snorlax, Ho-Oh, Lugia and Deoxys. *)
 
+val roamers : t list
+(** Raikou, Entei and Suicune: the roaming legendary Celio releases when given
+    the Sapphire, one per save, by its starter. [frlg.roaming_rng]'s targets. *)
+
 val ids : string list
 (** Every target's species, in {!all}'s order: the option's values. *)
 
@@ -24,8 +28,15 @@ val target_declared : Run_options.declared
 (** The [target] option as [frlg.static_rng] declares it: optional, one of
     {!ids}. *)
 
+val roamer_ids : string list
+(** {!roamers}' species. *)
+
+val roamer_target_declared : Run_options.declared
+(** The [target] option as [frlg.roaming_rng] declares it: one of {!roamer_ids}.
+*)
+
 val find : string -> t option
-(** The target of this species. *)
+(** The target of this species, a static one or a roamer. *)
 
 val describe : t -> string
 (** ["snorlax (Route 12 or Route 16, woken by the Poke Flute)"]. *)
