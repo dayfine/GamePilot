@@ -83,7 +83,22 @@ each command in place (IN and OUT the same file). What each capture keeps:
   its two text lines (HOME's warning that Pokémon marked "?" reach fewer games once saved), and in
   the message arrow's box only its teal ▼ (the pixels the probe counts). The dimmed boxes are grey.
 
-      redact_frame.py SPEC '^home\.(banner|message_arrow)' --line-test '^home\.message_arrow' IN IN
+      redact_frame.py SPEC '^home\.(banner|message_arrow|message_refusal)' --line-test '^home\.message_arrow' IN OUT
+
+  Redacted again from that failure.png (2026-12-10) to keep the refusal probe's box too (the
+  line's first five characters).
+
+- message-refusal-group, message-refusal-one (console A, 2026-12-10, full frames): HOME's
+  refusal of a dropped group holding a Pokémon Scarlet can't take (含有無法送到此軟體的寶可夢！)
+  and of one such Pokémon (無法將此寶可夢送到此軟體！). Other messages, each a 640x360 frame
+  scaled up to 1920x1080 with lanczos: message-question-warning-frame-134 (run
+  2026-12-05-01-dex-sync-testing-5's frame 134, the "?" warning), message-saved-frame-152 (run
+  2026-12-09-01-dex-sync-testing-2's frame 152, 已確實儲存紀錄了！), message-saved-start-frame-183
+  (run 2026-12-05-01-dex-sync-testing-10's frame 183, its first characters), logging-in-frame-24
+  and linking-frame-41 (run 2026-12-10-01-dex-sync-testing-1's frames 24 and 41). Each keeps the
+  banner, its two lines, the refusal probe's box, and in the message arrow's box only its teal.
+
+      redact_frame.py SPEC '^home\.(banner|message_arrow|message_refusal)' --line-test '^home\.message_arrow' IN OUT
 
 - saving-spinner (console A, run 2026-12-05-01-dex-sync-testing-7's failure.png, the full frame),
   saving-frame-176 and saving-frame-187 (that run's 640x360 frames 176 and 187, scaled up to

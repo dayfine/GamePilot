@@ -15,6 +15,8 @@ type templates = {
       (** HOME's no-entry mark over a slot ({!No_entry_mark}), PNG *)
   no_entry_shield : string;
       (** HOME's purple shield over a slot ({!No_entry_mark}), PNG *)
+  refusal_text : string;
+      (** the start of HOME's refusal of a drop ({!Home_message}), PNG *)
 }
 (** The PNG templates a run uploads to find its way. *)
 
@@ -57,8 +59,9 @@ type game_steps = {
 val upload : templates -> Box_view.templates
 (** Upload the counter slash and digit PNGs for {!Box_view.probes}. *)
 
-val no_entry_probes : templates -> Wire.probe_spec list
-(** Upload both no-entry badges' PNGs: {!No_entry_mark.probes}. *)
+val sync_probes : templates -> Wire.probe_spec list
+(** Upload both no-entry badges' PNGs and the refusal's: {!No_entry_mark.probes}
+    and {!Home_message.probes}. *)
 
 val not_native : string
 (** Error message when the daemon picture is not [--viewport native]. *)

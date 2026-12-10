@@ -277,7 +277,7 @@ let live_game_steps ~log ~picture : game_steps =
 
 let launch_and_sync ~log ~picture (t : Home_bank.templates) box_templates cfg =
   let game_icon = Effects.upload_template t.game_icon in
-  let marks = Home_bank.no_entry_probes t in
+  let marks = Home_bank.sync_probes t in
   let run_with_menus () =
     Effects.with_probes (M.probes ~game_icon) (fun () ->
         run_sync (live_game_steps ~log ~picture) cfg)

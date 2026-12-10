@@ -1,5 +1,6 @@
 module T = Switch.Timed_press
 module M = Home_menus
+module F = Frame_box
 
 type drop = Landed | Warning | Not_landed
 
@@ -66,6 +67,32 @@ let settle_drop steps ~what =
   go ~drops:1 ~accepts:0
 
 let shows_now = M.message_box
+
+(* 無法 ("cannot"), the refusal's first two characters (107x55, cut from the
+   one-Pokémon refusal), matched on the text's dark ink. The box spans the
+   first five characters of line 1: the group's refusal (含有無法送到...)
+   starts two characters later. *)
+let refusal_id = "home.message_refusal"
+let refusal_box : F.t = { x = 285; y = 882; w = 235; h = 70 }
+
+(* The text's grey, (50, 50, 50) at its core; its edges blend into white. *)
+let ink_max = 130
+
+let text_ink : Wire.color_range =
+  { min = (0, 0, 0); max = (ink_max, ink_max, ink_max) }
+
+let probes template =
+  [ F.template_probe ~ink:text_ink refusal_id refusal_box template ]
+
+(* On the test captures under every colour shift, a refusal scores 0.023 at
+   most and any other text 0.247 at least: the limit sits between them. *)
+let max_refusal_score = 0.1
+
+let refused m =
+  Option.fold ~none:false
+    ~some:(fun (v, _) -> v <= max_refusal_score)
+    (F.score m refusal_id)
+
 let accept_press : T.t = { button = A; hold_ms = 100; cooldown_ms = 300 }
 let close_ms = 1200
 let confirm_ms = 300

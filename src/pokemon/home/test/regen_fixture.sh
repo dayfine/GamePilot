@@ -2,7 +2,8 @@
 # Remakes fixtures/home.probes.jsonl from images/: console B's captures of
 # Pokémon HOME and the Switch's HOME menu (1920x1080, 2026-11-24 and -25;
 # console A's boxes 6 and 46, its "?" warning and saving banner, 2026-12-05;
-# HOME boxes 296-300 connected to Scarlet, 2026-12-09; boxes 61-69, 2026-12-10;
+# HOME boxes 296-300 connected to Scarlet, 2026-12-09; boxes 61-69 and HOME's
+# refusals, 2026-12-10;
 # redacted to the readers' probe boxes as images/README.md says), probed by the daemon's probe_images on the whole frame
 # (native), with the templates from pokemon/home/assets and PLZA's HOME icon.
 # Also fixtures/home.shifted.probes.jsonl: every capture again with its colors
