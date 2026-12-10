@@ -166,6 +166,20 @@
   (pps ppx_deriving.show)))
 
 (test
+ (name test_party_menu_text)
+ (modules test_party_menu_text)
+ (deps
+  fixtures/party_menu_text.switch.probes.jsonl
+  fixtures/party_menu_text.switch.shifted.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.frlg_readers
+  image_probe_fixtures))
+
+(test
  (name test_party_health)
  (modules test_party_health)
  (deps
