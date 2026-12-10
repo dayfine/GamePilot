@@ -5,7 +5,10 @@
    reads pc.switch.map and pc.mgba.map. Each image's name carries what it shows
    after "__", dash-separated: the screen (overworld, text, pclist,
    storagemenu, partypanel, boxgrid, monmenu, boxchooser, yesno, other), then
-   cursorN when the cursor reads as row N. *)
+   cursorN when the cursor reads as row N, then on the party panel litA+B
+   when the lit hand areas (Pc_screen.party_panel_hands) are other than the
+   cursor's alone: Lugia's white icon lights the area of the slot below its
+   own (console B, 2026-12-10). *)
 
 open Frlg_readers
 
@@ -36,12 +39,21 @@ let tag (v : Pc_screen.view) =
          ~some:(fun c -> [ "cursor" ^ string_of_int c ])
          v.cursor)
 
+let lit m (v : Pc_screen.view) =
+  let hands = Pc_screen.party_panel_hands m in
+  if v.screen <> Party_panel || hands = Option.to_list v.cursor then []
+  else [ "lit" ^ String.concat "+" (List.map string_of_int hands) ]
+
+let tag_lit m =
+  let v = Pc_screen.read m in
+  String.concat "-" (tag v :: lit m v)
+
 let cases backend images =
   List.map
     (fun (image, probes) ->
       {
         Table_test.name = Printf.sprintf "%s pc screen: %s" backend image;
-        input = (fun () -> tag (Pc_screen.read (measurements probes)));
+        input = (fun () -> tag_lit (measurements probes));
         expectation = String.concat "-" (tags image);
       })
     images

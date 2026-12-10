@@ -42,6 +42,8 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 02.21 to 02.24 ride from Area One Central south along the road, north by the lake and up the valley to the Open Sky Titan, and battle Bombirdier (its second phase a double battle). 02.25 to 02.28 go on to West Province (Area One) North, ride north to Cassiopeia's call at the Segin Squad's base, beat the grunt at its gate, and play the Star Barrage and the boss. 02.29 rides through the desert to Cascarrafa (North)'s Pokécenter and 02.30 rides up Cascarrafa's two lifts to the Gym, where Kofu runs off. They ride waypoints on `west_province_one` and two more stitched maps, `cascarrafa_south` and `cascarrafa`. 02.21 to 02.29 passed three times on Scarlet and once on Violet; 02.30 passed two of three on Scarlet so far. All are still in testing.
 
+08.01 to 08.08 go from Kofu's Gym to Larry's in Medali, along PA's route: fly to Porto Marinada and heal, ride the road north-east over two bridges to Medali (West)'s Pokécenter, talk to Nemona and the Gym's receptionist, then heal and buy 10 Super Potions at Medali (West)'s Pokécenter (PA's log says East, but its flies land at West). They end by walking into the Treasure Eatery, ordering the secret menu (Grilled Rice Balls, medium serving, extra crispy, lemon) and beating Larry, then Nemona. The ride is three checkpoints, each ending on a bridge's far end or at the Pokécenter: waypoints on the road's centreline on a stitched map of the stretch (porto_marinada_medali), so a wild battle on the way does not throw it off. The map shows no road for about 95 px between the road east of Porto Marinada and the trail to the first bridge, so 08.02 crosses that bit of grass. In Medali the rides follow the streets on the same map to the Gym's and the Treasure Eatery's doors, since PA's timed legs start from another landing; the Medali places are read from the stitched map. A wild battle on the three rides starts with the lead's second move, Flamethrower (the walk's `wild_move`), rather than Torch Song, where the game puts the cursor, so Torch Song's 10 PP are left for the bosses.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -186,12 +188,20 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 07.05-cascarrafa-west-heal-and-mart | Fly to Cascarrafa (West), heal and buy Super Potions |
 | 07.06-cascarrafa-gym-nemona | Fly to Cascarrafa (North), ride up to the Gym and take Nemona's warm-up battle |
 | 07.07-kofu | Beat Kofu, the Cascarrafa Gym Leader |
+| 08.01-porto-marinada-heal | Fly to Porto Marinada Pokecenter and heal |
+| 08.02-ride-to-bridge-one | Ride the road from Porto Marinada over the first bridge |
+| 08.03-ride-to-bridge-two | Ride the road along the river over the second bridge |
+| 08.04-ride-to-medali | Ride the road south-east to Medali (West) Pokecenter |
+| 08.05-medali-gym-reception | Ride into Medali Gym and talk to the receptionist |
+| 08.06-medali-heal-and-mart | Fly to Medali (West) Pokecenter, heal and buy Super Potions |
+| 08.07-walk-to-treasure-eatery | Ride from Medali (West) Pokecenter into the Treasure Eatery |
+| 08.08-larry | Order the secret menu and beat Larry, the Medali Gym Leader |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: e7bb709d2d8c -->
+<!-- plans: 390ff50eb869 -->
 <!-- /generated -->
 
 ## When it stops

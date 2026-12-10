@@ -71,6 +71,7 @@ type walk = Sv_rules.Walk_args.t = {
   recenter : bool;
   path : path;
   until : until option;
+  wild_move : int option;
 }
 [@@deriving test_matcher, show]
 
@@ -217,6 +218,7 @@ type action = Sv_rules.Action.t =
       end_on_dialog : bool;
       double : bool;
       moves : int list;
+      partner_moves : int list option;
     }
   | Titan_battle of {
       phases : int;
@@ -313,7 +315,8 @@ let nemona_walk _ =
                      ]))
              ~until:
                (is_some_and
-                  (equal_to ~printer:show_until (Dialog Directional_spam_a))))))
+                  (equal_to ~printer:show_until (Dialog Directional_spam_a)))
+             ~wild_move:is_none)))
 
 let decode_cases =
   [
@@ -324,6 +327,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
+               wild_move = None;
                path = Legs [ { angle_deg = 90.; walk_ms = 500 } ];
                until = None;
              });
@@ -333,6 +337,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
+               wild_move = None;
                path = Legs [ { angle_deg = 242.54; walk_ms = 7000 } ];
                until = Some (Dialog Directional);
              });
@@ -343,6 +348,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
+               wild_move = None;
                path = Legs [ { angle_deg = 0.; walk_ms = 0 } ];
                until = Some (Dialog Directional);
              });
@@ -358,6 +364,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
+               wild_move = None;
                path =
                  Route
                    {
@@ -396,6 +403,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
+               wild_move = None;
                path =
                  Route
                    {
@@ -421,6 +429,7 @@ let decode_cases =
              {
                by = Ride_dash;
                recenter = false;
+               wild_move = None;
                path =
                  Route
                    {
@@ -462,6 +471,7 @@ let decode_cases =
                        ];
                    };
                until = None;
+               wild_move = None;
              });
     "dash_from_px by dash refused"
     >:: refused "walk"
@@ -488,6 +498,7 @@ let decode_cases =
              {
                by = Ride_dash;
                recenter = false;
+               wild_move = None;
                path = Legs [ { angle_deg = 90.; walk_ms = 3000 } ];
                until = None;
              });
@@ -521,6 +532,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
+               wild_move = None;
                path = Legs [ { angle_deg = 0.; walk_ms = 3000 } ];
                until = Some Enter_door;
              });
@@ -530,6 +542,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
+               wild_move = None;
                path = Legs [ { angle_deg = 225.; walk_ms = 300 } ];
                until = Some Talk_probe;
              });
@@ -540,6 +553,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
+               wild_move = None;
                path = Legs [ { angle_deg = 10.; walk_ms = 100 } ];
                until = Some Orthworm_in_sight;
              });
@@ -557,6 +571,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
+               wild_move = None;
                path = Sticks [ { x = 0.; y = 1.; hold_ms = 500; jump = false } ];
                until = None;
              });
@@ -567,18 +582,37 @@ let decode_cases =
              {
                by = Ride;
                recenter = true;
+               wild_move = None;
                path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
                until = None;
              });
     "a recenter that is not a bool refused"
     >:: refused "walk" {|{"recenter": "yes", "legs": [[0, 500]]}|}
           "recenter is not true or false.";
+    "a ride's wild battles start on the move named"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "wild_move": 1, "legs": [[48.0, 2700]]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               wild_move = Some 1;
+               path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
+               until = None;
+             });
+    "a wild_move past the 4 move slots refused"
+    >:: refused "walk" {|{"wild_move": 4, "legs": [[0, 500]]}|}
+          "wild_move must be a move slot, 0 to 3.";
+    "a wild_move that is not a slot number refused"
+    >:: refused "walk" {|{"wild_move": "flamethrower", "legs": [[0, 500]]}|}
+          "wild_move must be a move slot, 0 to 3.";
     "on_foot named"
     >:: decodes_to "walk" {|{"by": "on_foot", "legs": [[0, 500]]}|}
           (Walk
              {
                by = On_foot;
                recenter = false;
+               wild_move = None;
                path = Legs [ { angle_deg = 0.; walk_ms = 500 } ];
                until = None;
              });
@@ -602,6 +636,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
+               wild_move = None;
                path = Legs [];
                until =
                  Some (Dialog_race { mode = Directional; stick = (0., 1.) });
@@ -613,6 +648,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
+               wild_move = None;
                path = Legs [];
                until =
                  Some (Dialog_race { mode = Directional; stick = (0., -1.) });
@@ -638,6 +674,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
+               wild_move = None;
                path =
                  Sticks
                    [
@@ -654,6 +691,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
+               wild_move = None;
                path =
                  Sticks
                    [
@@ -672,6 +710,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
+               wild_move = None;
                path = Sticks [ { x = 0.; y = 1.; hold_ms = 1600; jump = true } ];
                until = None;
              });
@@ -683,6 +722,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
+               wild_move = None;
                path =
                  Sticks
                    (List.map
@@ -762,6 +802,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer_battle with heal_max_uses"
     >:: decodes_to "trainer_battle" {|{"heal_max_uses": 5}|}
@@ -782,6 +823,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer_battle with terastallize"
     >:: decodes_to "trainer_battle" {|{"terastallize": true}|}
@@ -793,6 +835,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer_battle with heal_max_uses and terastallize"
     >:: decodes_to "trainer_battle"
@@ -814,6 +857,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer battle can accept a challenge in its intro"
     >:: decodes_to "trainer_battle" {|{"confirm_intro": true}|}
@@ -825,6 +869,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer battle can end at the talk after it"
     >:: decodes_to "trainer_battle"
@@ -837,6 +882,7 @@ let decode_cases =
                end_on_dialog = true;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer battle in a double battle"
     >:: decodes_to "trainer_battle" {|{"confirm_intro": true, "double": true}|}
@@ -848,6 +894,7 @@ let decode_cases =
                end_on_dialog = false;
                double = true;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer_battle with a plan's move order"
     >:: decodes_to "trainer_battle" {|{"moves": [1, 0]}|}
@@ -859,7 +906,24 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 1; 0 ];
+               partner_moves = None;
              });
+    "trainer_battle with the partner's own moves"
+    >:: decodes_to "trainer_battle"
+          {|{"double": true, "partner_moves": [2, 0]}|}
+          (Trainer_battle
+             {
+               heal = [];
+               terastallize = false;
+               confirm_intro = false;
+               end_on_dialog = false;
+               double = true;
+               moves = [ 0; 2; 3; 1 ];
+               partner_moves = Some [ 2; 0 ];
+             });
+    "trainer_battle repeated partner move refused"
+    >:: refused "trainer_battle" {|{"partner_moves": [2, 2]}|}
+          "partner_moves must be distinct move slots from 0 to 3.";
     "trainer_battle moves past slot 3 refused"
     >:: refused "trainer_battle" {|{"moves": [0, 4]}|}
           "moves must be distinct move slots from 0 to 3.";
@@ -900,6 +964,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer_battle heal rules with HP limits"
     >:: decodes_to "trainer_battle"
@@ -929,6 +994,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
              });
     "trainer_battle heal when hp_below without a percent refused"
     >:: refused "trainer_battle"
@@ -1052,6 +1118,7 @@ let catch_tutorial_plan _ =
                  {
                    by = On_foot;
                    recenter = false;
+                   wild_move = None;
                    path =
                      Legs
                        [
@@ -1076,6 +1143,7 @@ let enter_door_case =
            {
              by = On_foot;
              recenter = false;
+             wild_move = None;
              path = Legs [ { angle_deg = 195.0; walk_ms = 0 } ];
              until = Some Enter_door;
            })
@@ -1090,6 +1158,7 @@ let battle_cases =
              {
                by = Ride;
                recenter = false;
+               wild_move = None;
                path =
                  Route
                    {
@@ -1115,6 +1184,7 @@ let battle_cases =
              {
                by = Ride;
                recenter = false;
+               wild_move = None;
                path =
                  Route
                    {

@@ -1,0 +1,54 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "05-leave-navel-rock",
+    "title": "From in front of Lugia's spot back to Navel Rock's harbor and the Seagallop to Vermilion",
+    "start": {
+      "map": "NavelRock_Base",
+      "tiles": [
+        [10, 16]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "to_navel_sailor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "NavelRock_Harbor",
+            "tiles": [
+              [8, 5]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "Back up the Base Path, through the Fork and out to the harbor, facing the sailor at (8, 6)."
+      },
+      {
+        "id": "sail_vermilion",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "VermilionCity"
+        },
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [23, 32]
+          ]
+        },
+        "why": "The Navel Rock sailor lists VERMILION, EXIT (NavelRock_Harbor_EventScript_Sailor, MULTICHOICE_SEAGALLOP_VERMILION): row 0. The ferry lands on Vermilion's pier at (23, 32) (sSeagallopSpawnLocations), outdoors in Kanto where Fly works."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts where 04-lugia leaves the player. Ends on Vermilion's pier (23, 32), saved."
+  }
+}

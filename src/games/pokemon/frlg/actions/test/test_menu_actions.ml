@@ -325,6 +325,16 @@ let register_from_item_menu () =
 let register_not_key_item () =
   run (fun () -> Register_item.register ~log "potion")
 
+(* What SELECT holds after register's two toggles (another key item, then the
+   item), from each save's SELECT, and after the one toggle it used to make. *)
+let registered_after toggles =
+  List.map
+    (fun registered ->
+      Option.value ~default:"none"
+        (Register_item.after_toggles ~registered toggles))
+    [ None; Some "bicycle"; Some "good-rod"; Some "super-rod" ]
+  |> String.concat " "
+
 (* The bag from the Start menu as mGBA at 1x showed it (ace-02 verification
    run 9, 2026-11-25): A on BAG fades to black, the Items pocket reads (arrows,
    cursor on RETRO MAIL) [bag_reads_ms] after that A while it still fades in,
@@ -646,6 +656,14 @@ let () =
         use_from_item_menu "ok; A; ends on black";
       case "REGISTER on a key item's menu: DOWN, A, back on the list"
         register_from_item_menu "ok; down, A; ends on bag items";
+      case
+        "register_item: another key item toggled first, then the rod: the rod \
+         on SELECT from any save (console B had the BICYCLE)"
+        (fun () -> registered_after [ "bicycle"; "super-rod" ])
+        "super-rod super-rod super-rod super-rod";
+      case "a lone REGISTER on the rod deselects it when it was registered"
+        (fun () -> registered_after [ "super-rod" ])
+        "super-rod super-rod super-rod none";
       case "register_item: an item outside Key Items, nothing pressed"
         register_not_key_item
         "failed not_key_item: potion is not a key item: only key items \

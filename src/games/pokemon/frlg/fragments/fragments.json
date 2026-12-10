@@ -399,6 +399,13 @@
           "why": "Walk to {shore} to fish for {species}."
         },
         {
+          "id": "register_rod",
+          "kind": "game_action",
+          "action": "register_item",
+          "args": {"item": "super-rod"},
+          "why": "The SUPER ROD on SELECT, saved next: the catch casts with SELECT after every reset, and a save with another item there (console B's BICYCLE) never casts."
+        },
+        {
           "id": "save_before",
           "kind": "game_action",
           "action": "save_game",

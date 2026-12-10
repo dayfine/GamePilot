@@ -122,7 +122,7 @@ let encounter_method ~where args =
 
 let catch_mode ~where ~options (c : Capture_plan.t) args =
   let wrap p =
-    Ok (Catch_policy { policy = p; config = default_catch_config })
+    Ok (Catch_policy { policy = p; config = Battle_catch_steps.config_for p })
   in
   let ball_name = c.ball and max_balls = c.max_balls in
   let* planned = J.string_opt ~where "catch_mode" args in
@@ -130,7 +130,8 @@ let catch_mode ~where ~options (c : Capture_plan.t) args =
   | None | Some "throw_only" -> Ok Throw_only
   | Some "phase1" ->
       let* slots = Catch_slots.phase1 ~where args in
-      wrap (Catch_policies.phase1_policy ~ball_name ~max_balls slots)
+      let* medicines = Catch_medicines.of_args ~where args in
+      wrap (Catch_policies.phase1_policy ~ball_name ~max_balls ~medicines slots)
   | Some "phase2" ->
       let* slots = Catch_slots.phase2 ~where args in
       wrap (Catch_policies.phase2_policy ~ball_name ~max_balls slots)
@@ -187,9 +188,8 @@ let read_first ~options ~fallback ~default_frame_model ~where args =
   let+ mode = catch_mode ~where ~options first_capture args in
   { advance_range; ids = (tid, sid); first_capture; model; mode }
 
-(* The record's fields are read last field first, the order in which the
-   decoder that raised read them, so args with two bad fields report the same
-   one. *)
+(* The fields are read last first: of two bad fields, the later one is
+   reported. *)
 let read ~options ~fallback ~default_frame_model ~where args =
   let* f = read_first ~options ~fallback ~default_frame_model ~where args in
   let frame_model = f.model and catch_mode = f.mode in

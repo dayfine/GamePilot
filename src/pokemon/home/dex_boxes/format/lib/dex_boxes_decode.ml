@@ -34,20 +34,71 @@ let read_milestones ~where fields =
     Field.map_list read_milestone entries
   else Ok []
 
+let ints ~where key fields =
+  let* json = Field.field ~where key fields in
+  let number = function
+    | `Int n -> Ok n
+    | _ -> Error (where ^ key ^ ": expected numbers")
+  in
+  match json with
+  | `List items -> Field.map_list number items
+  | _ -> Error (where ^ key ^ ": expected an array of numbers")
+
+(* The odd boxes holding [first] to [last]: one per 30 National Dex numbers. *)
+let odd_boxes_of first last =
+  let first_box = Dex_layout.odd_box first in
+  List.init
+    (((Dex_layout.odd_box last - first_box) / 2) + 1)
+    (fun i -> first_box + (2 * i))
+
+(* An [odd_box_sync] item:
+   [{"section", "national_dex": [first, last], "boxes"}]. *)
+let read_odd_box_sync ~where fields : (Dex_layout.odd_box_sync, string) result =
+  let* synced_section = Field.string ~where "section" fields in
+  let* range = ints ~where "national_dex" fields in
+  let* odd_boxes = ints ~where "boxes" fields in
+  match range with
+  | [ first; last ]
+    when List.mem synced_section [ "swsh_only"; "sv_only" ]
+         && 0 < first && first <= last ->
+      if odd_boxes = odd_boxes_of first last then
+        Ok { Dex_layout.synced_section; first; last; odd_boxes }
+      else Error (where ^ "boxes are not the odd boxes of the range")
+  | _ ->
+      Error
+        (where
+       ^ "expected a game-only section and a National Dex range [first, last]")
+
 let layout json =
   let where = "layout." in
   let* fields = Field.as_object where json in
   let* sections = Field.records ~where "sections" fields read_section in
   let* milestones = Field.records ~where "sections" fields read_milestones in
+  let* odd_box_sync =
+    Field.records ~where "odd_box_sync" fields read_odd_box_sync
+  in
   let species =
     List.concat_map (fun (s : Dex_layout.section) -> s.species) sections
+  in
+  let synced (sync : Dex_layout.odd_box_sync) (s : Dex_layout.section) =
+    s.name = sync.synced_section
+    && List.exists (fun n -> sync.first <= n && n <= sync.last) s.species
   in
   if
     List.map (fun (s : Dex_layout.section) -> s.name) sections
     <> Dex_layout.section_names
     || List.length species <> List.length (List.sort_uniq Int.compare species)
   then Error "expected three ordered layout sections with distinct species"
-  else Ok { Dex_layout.sections; sv_milestones = List.concat milestones }
+  else if
+    List.exists (fun sync -> List.exists (synced sync) sections) odd_box_sync
+  then Error "a section lists species its odd boxes sync"
+  else
+    Ok
+      {
+        Dex_layout.sections;
+        sv_milestones = List.concat milestones;
+        odd_box_sync;
+      }
 
 let read_pokemon place json : (Home_box.pokemon, string) result =
   let where = Home_box.show_place place ^ ": " in

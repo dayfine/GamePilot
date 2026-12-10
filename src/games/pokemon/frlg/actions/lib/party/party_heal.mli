@@ -1,6 +1,7 @@
 (** Reading party HP and status on the party screen and picking per-member heal
-    items: a status item for a status badge, a potion when HP is below a
-    threshold, nothing otherwise. GamePilot's own (not in the fork). *)
+    items: a revive for a fainted member, a status item for a status badge, a
+    potion when HP is below a threshold, nothing otherwise. GamePilot's own (not
+    in the fork). *)
 
 type config = {
   slots : int list option;
@@ -10,6 +11,8 @@ type config = {
       (** Optional item slug used when a member's HP is below [hp_threshold]. *)
   hp_threshold : float;
       (** HP fraction below which [hp_item] is used (default 0.75). *)
+  revive_item : string;
+      (** Item slug used on a fainted member (0 HP), followed by [hp_item]. *)
 }
 (** Healing configuration for {!plan} and {!run}. *)
 
@@ -37,8 +40,8 @@ val default_hp_threshold : float
 
 val of_args : where:string -> Json_field.obj -> (config, string) result
 (** Decodes ["heal_party"] args: optional ["status_item"] (default
-    ["full-heal"]), ["hp_item"], ["hp_threshold"] (in 0.0..1.0), and ["slots"]
-    (1..6). *)
+    ["full-heal"]), ["hp_item"], ["hp_threshold"] (in 0.0..1.0), ["revive_item"]
+    (default ["revive"]) and ["slots"] (1..6). *)
 
 val plan :
   config -> Frlg_readers.Party_health.member_health list -> heal_action list

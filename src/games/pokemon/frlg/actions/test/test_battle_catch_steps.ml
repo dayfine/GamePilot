@@ -158,7 +158,8 @@ let run_with_hud frames f =
 let test_cfg : Battle_catch_steps.config =
   {
     initial_active_slot = 1;
-    bag = { ball_row = 2; heal_row = None };
+    bag = { ball_row = 2 };
+    medicines = [];
     event_timeout_ms = 5000;
   }
 
@@ -399,15 +400,102 @@ let test_phase1_hurt_sleeper_throws () =
   assert_eq "hurt sleeper: a ball only" (get_actions ())
     [ Item (Bag.Poke_balls, 2, None) ]
 
-(* No heal row configured: a heal fails with nothing pressed. *)
-let test_heal_without_row_presses_nothing () =
+(* A fake Bag: each call takes the next outcome and records the name. *)
+let fake_medicine outcomes =
+  let remaining = ref outcomes and asked = ref [] in
+  let use name =
+    asked := name :: !asked;
+    match !remaining with
+    | [] -> Error (Pokemon_engine.Failure.cause "no_bag" "no outcome left")
+    | o :: rest ->
+        remaining := rest;
+        o
+  in
+  (use, fun () -> List.rev !asked)
+
+let medicine_cfg =
+  { test_cfg with medicines = [ "full-restore"; "max-potion" ] }
+
+let medicine_policy =
+  {
+    (Catch_policies.phase2_policy Catch_policies.default_phase2_slots) with
+    medicines = medicine_cfg.medicines;
+  }
+
+(* Console B, 2026-12-10: a wall at half HP or below takes the Bag's Full
+   Restore, then Max Potion once none is left; with neither left the catch
+   goes on with its moves. *)
+let test_medicines_in_order () =
+  let low = hud_frame ~foe_filled:12 ~player_filled:5 ~asleep:true in
+  let events = [ B.Action_menu; B.Action_menu; B.Action_menu ] in
+  let battle, get_actions = make_fake_battle events in
+  let use_medicine, asked =
+    fake_medicine
+      [
+        Ok (Battle_medicine.Used { held = Some 1 }); Ok Battle_medicine.Not_held;
+      ]
+  in
+  let steps =
+    Battle_catch_steps.make ~battle ~use_medicine ~catch_end:caught_end
+      medicine_cfg
+  in
+  let outcome, _ =
+    run_with_hud [ low; low; low ] (fun () ->
+        Catch_runner.run steps medicine_policy)
+  in
+  assert_eq "medicines: Full Restore, then Max Potion" (asked ())
+    [ "full-restore"; "max-potion" ];
+  assert_eq "medicines: none left, False Swipe" (get_actions ()) [ Move 1 ];
+  match outcome with
+  | Catch_runner.Paused _ -> ()
+  | _ -> fail "medicines: the catch pauses once the events run out"
+
+(* A count that did not read keeps the medicine in use. *)
+let test_unread_count_keeps_medicine () =
+  let low = hud_frame ~foe_filled:12 ~player_filled:5 ~asleep:true in
+  let battle, _ = make_fake_battle [ B.Action_menu; B.Action_menu ] in
+  let used = Ok (Battle_medicine.Used { held = None }) in
+  let use_medicine, asked = fake_medicine [ used; used ] in
+  let steps =
+    Battle_catch_steps.make ~battle ~use_medicine ~catch_end:caught_end
+      medicine_cfg
+  in
+  ignore
+    (run_with_hud [ low; low ] (fun () ->
+         Catch_runner.run steps medicine_policy));
+  assert_eq "unread count: Full Restore again" (asked ())
+    [ "full-restore"; "full-restore" ]
+
+(* A Bag that fails fails the catch, its cause in the reason. *)
+let test_medicine_failure_fails () =
+  let battle, _ = make_fake_battle [] in
+  let use_medicine, _ =
+    fake_medicine
+      [ Error (Pokemon_engine.Failure.cause "no_party" "USE opened nothing") ]
+  in
+  let steps =
+    Battle_catch_steps.make ~battle ~use_medicine ~catch_end:caught_end
+      medicine_cfg
+  in
+  let result, _ =
+    run_with_hud [] (fun () ->
+        steps.execute (Catch_state.Use_medicine "full-restore"))
+  in
+  assert_eq "medicine failure" (Result.is_error result) true
+
+(* No heal by row: Heal_active fails with nothing pressed. *)
+let test_heal_active_presses_nothing () =
   let battle, get_actions = make_fake_battle [] in
-  let steps = Battle_catch_steps.make ~battle ~catch_end:caught_end test_cfg in
+  let use_medicine, asked = fake_medicine [] in
+  let steps =
+    Battle_catch_steps.make ~battle ~use_medicine ~catch_end:caught_end test_cfg
+  in
   let result, _ =
     run_with_hud [] (fun () -> steps.execute Catch_state.Heal_active)
   in
-  assert_eq "heal without a row fails" (Result.is_error result) true;
-  assert_eq "nothing pressed" (get_actions ()) []
+  assert_eq "heal active fails" (Result.is_error result) true;
+  assert_eq "nothing pressed" (get_actions ()) [];
+  assert_eq "no medicine asked" (asked ()) []
 
 (* Console B, 2026-11-30: Scyther fainted to Ice Beam after a ball broke;
    "Use next POKéMON?" is answered YES and the next member sent in, never the
@@ -445,11 +533,24 @@ let test_use_next_after_a_ball () =
     ];
   assert_eq "the catch's end only after the battle" !ends 1
 
+let test_turns_grow_with_balls () =
+  let turns ~max_balls =
+    (Catch_policies.phase1_policy ~max_balls Catch_policies.default_phase1_slots)
+      .max_turns
+  in
+  assert_eq "a short catch keeps the default cap" (turns ~max_balls:5) 80;
+  assert_eq "a 300-ball catch gets three turns a ball" (turns ~max_balls:300)
+    900
+
 let () =
+  test_turns_grow_with_balls ();
   test_battle_over_after_throw_asks_the_end ();
   test_use_next_after_a_ball ();
   test_phase1_hurt_sleeper_throws ();
-  test_heal_without_row_presses_nothing ();
+  test_heal_active_presses_nothing ();
+  test_medicines_in_order ();
+  test_unread_count_keeps_medicine ();
+  test_medicine_failure_fails ();
   test_phase1_two_mon_catch ();
   test_phase2_one_mon_catch ();
   test_phase2_paralysis_catch ();

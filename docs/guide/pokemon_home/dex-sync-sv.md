@@ -12,8 +12,13 @@ Runs on: the Switch.
 
 - Pokémon HOME is installed and its tile is among the first 8 tiles on the Switch's HOME menu.
   The console may be anywhere the HOME button reaches the HOME menu; any running game is closed.
-- Every Pokémon in the selected HOME boxes (`home_start` through `home_start + box_count - 1`) is
-  transferable into Scarlet/Violet (no `🚫` incompatibility icon).
+- A Pokémon in the selected HOME boxes (`home_start` through `home_start + box_count - 1`) that
+  HOME marks with `🚫` or a purple shield badge (it can't enter Scarlet/Violet) stays in its
+  HOME slot. The rest of its box goes into the game and back, each Pokémon to the same slot. A
+  box where every Pokémon is marked, or refused, stops the run.
+- A Pokémon HOME refuses at the drop with a badge the program does not read (such as the green
+  round badge with a Poké Ball) also stays in its HOME slot: its group is put back and moved one
+  Pokémon at a time (see "How it works").
 - The target game boxes (`32` down to `33 - box_count`) are empty, or hold exactly the Pokémon an
   earlier, stopped run deposited there (see "When it stops"). The program reads each box pair
   before moving and refuses to overwrite a non-empty box.
@@ -64,12 +69,30 @@ cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --fro
   with A, logs it ("HOME warns that '?' Pokémon will reach fewer games after saving ...;
   accepted.") and carries on. If the message box is still there after 3 presses of A after a
   drop, the run stops with HOME open and unsaved.
+- In a box with `🚫` Pokémon: every Pokémon is marked, a group does not land in the other box,
+  or after the moves the boxes don't hold exactly the slots expected (the marked ones in HOME,
+  the rest in the game): `home_dex_sync_failed`, HOME open and unsaved. A mark read differently
+  on the way back is only logged: the return goes around the Pokémon that stayed.
+- If HOME refuses a drop (無法…送到此軟體, when a Pokémon the game can't take shows a badge the
+  program does not read), the run does not stop: it answers the refusal with A, puts the group
+  back in its slots with B, and moves that group's Pokémon one at a time.
+- A Pokémon HOME refuses alone is put back the same way and stays in HOME, like a `🚫` one,
+  through the checks and the return; the log names it by slot ("HOME refuses slot 5 alone ..."
+  and "HOME box 67: HOME refused slots 5; they stay ...").
+- A refusal stops the run, HOME open and unsaved, only if it stays after 3 presses of A or the
+  refused group or Pokémon is not back in its slots after B.
+- The refusal is read by its Traditional Chinese text (無法): with HOME in another language it
+  is taken for the '?' warning, answered with A and dropped again, and the run stops only by the
+  warning's limits above.
 - A save that shows neither the saved banner nor HOME's main menu within 90 s stops the run with
   HOME open: unsaved if the saving banner never showed, otherwise whether it saved is unknown.
 - To resume, close Pokémon HOME from the Switch HOME menu (discarding the unsaved moves) and run
   the program again with the same `home_start` and `box_count`. A pair whose HOME box is empty and
   whose game box holds Pokémon was deposited and saved by the stopped run: it is skipped, and the
-  rest are deposited as usual.
+  rest are deposited as usual. So is a pair whose HOME box holds only `🚫` Pokémon, none in a
+  slot the game box holds.
+- A pair whose HOME box kept a Pokémon HOME refused, which shows no mark, reads as a box half
+  returned instead and stops the rerun: finish that pair by hand.
 - When every pair was skipped, the program does not save or reopen the game first and starts
   returning the boxes at once. A run that stopped after its second save left everything back in
   HOME and needs no resume.
@@ -101,13 +124,33 @@ deposit, HOME's on return). It walks the fewest presses to the nearer top corner
 (`Cursor_route.plan`: usually one Left), pages that box and selects it whole from that corner (A,
 Right or Left 5 times, Down 4 times, A).
 
+A box with `🚫` or shield Pokémon (`No_entry_mark`, read on each slot before the deposit) moves in
+part (`Pokemon_home.Partial_box`): the slots that go are cut into rectangles that hold no marked slot,
+per row the runs of columns between marks, and rows with the same runs joined. One mark in the middle
+of a box makes 4 groups.
+
+Each group is selected from its top left (A, Right, Down, A),
+carried across with Right or Left 6 times and dropped on the same slots. The return reads which
+HOME slots still hold Pokémon and cuts the same groups around them. After the last group the cursor
+goes up to the box's first row before both boxes are read slot by slot: the hovered Pokémon's name
+and the cursor's arrow cover the slot above it, which would read as a Pokémon.
+
 The held box goes across with Right 6 times on deposit and Left 6 times on return. Each box takes
 21 presses where it took 26 or more.
 
 After each drop it waits for whichever comes first: the drop's end state (the box it came from
 empty, the other holding Pokémon) or HOME's message box (`Home_menus.message_box`: the white
-bottom banner with the teal ▼ at its right end, whatever the language). Only the message box gets
-an A (`Home_message.accept`), and then the program checks that the boxes moved.
+bottom banner with the teal ▼ at its right end, whatever the language).
+
+Any message box but HOME's refusal (HOME's "?" warning shows at the drop A) gets one A; a group
+still held after it is dropped again with A, up to 3 drops (`Home_message.settle_drop`), and then
+the program checks that the boxes moved.
+
+HOME's refusal (a Pokémon the game can't take) shows in the same message box and is told apart by
+its Traditional Chinese text; A answers it and leaves the group held, B puts the group back where
+it was, and the group's Pokémon go again one at a time, each selected alone
+(`Pokemon_home.Group_move`). A whole box HOME refuses goes the same way; the checks after it are
+the partial path's, with the refused slots counted as staying.
 
 While saving, `Home_bank.save` waits up to 90 s for the saved banner or HOME's main menu, and
 answers a message box with one A every 3 s at most. On console A the "?" warning came up at the

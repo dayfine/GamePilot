@@ -162,6 +162,14 @@ let party_panel_cursor m =
   in
   best
 
+(* Every slot whose hand area holds the hand's share of white, in slot order.
+   A white icon (Lugia) lights the area of the slot below its own, the hand
+   being drawn over the box above its slot, so several can. *)
+let party_panel_hands m =
+  List.mapi (fun i (id, _) -> (i, id)) hand_areas
+  |> List.filter_map (fun (i, id) ->
+         if share m id >= hand_white then Some i else None)
+
 type solid = { ratio : Wire.rgb; max_distance : float; max_stddev_sum : float }
 (** A patch's flat color: its channel shares and the fork's tolerances. *)
 

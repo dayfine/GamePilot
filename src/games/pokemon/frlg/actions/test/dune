@@ -17,6 +17,7 @@
 (tests
  (names
   test_pc_deposit_steps
+  test_pc_deposit_hands
   test_pc_withdraw_steps
   test_fly_towns
   test_member_menu_moves
@@ -59,10 +60,12 @@
   test_ace_code
   test_ace_item
   test_battle_catch_steps
+  test_battle_medicine
   test_catch_ball_budget
   test_new_game_steps)
  (modules
   test_pc_deposit_steps
+  test_pc_deposit_hands
   test_pc_withdraw_steps
   test_fly_towns
   test_member_menu_moves
@@ -105,6 +108,7 @@
   test_ace_code
   test_ace_item
   test_battle_catch_steps
+  test_battle_medicine
   test_catch_ball_budget
   test_new_game_steps)
  (deps
@@ -199,6 +203,7 @@
   gamepilot.grid_geometry
   gamepilot.json_field
   gamepilot.pokemon_engine
+  gamepilot.grid_walker
   gamepilot.frlg_overworld
   gamepilot.frlg_actions
   frlg_overworld_fixtures))
@@ -207,6 +212,18 @@
  (name test_game_corner)
  (modules test_game_corner)
  (libraries ounit2 matchers gamepilot.frlg_actions))
+
+(test
+ (name test_thin_ice_drop)
+ (modules test_thin_ice_drop)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.grid_geometry
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions))
 
 (test
  (name test_surf_off)

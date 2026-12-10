@@ -82,6 +82,7 @@ let walker sim world : Route_walk.t =
         Error (Failure.cause "trainer_battle" "no trainer battles on the sim"));
     watch_trainers = false;
     walked = Walked_trail.create ();
+    delays = Frlg_overworld.Walk_interrupts.delays ~console:false;
     log = ignore;
   }
 

@@ -41,18 +41,24 @@ val ensure_multi_select : log:(string -> unit) -> unit -> (unit, string) result
 (** Green Multi-Select mode's icon shows within 2 s, or press ZR (100 ms,
     released 400) and read again, 3 presses at most. *)
 
+val select : Wire.button list -> unit
+(** Press a selection: its first A (100 ms, released 260), the D-pad presses (80
+    ms, released 140), its last A (released 350). *)
+
 val select_full_box : Cursor_route.corner -> unit
 (** From the corner in Green Multi-Select mode, select the whole 6x5 box
-    ({!Cursor_route.selection}): A (100 ms, released 260), the D-pad presses (80
-    ms, released 140), A (released 350). *)
+    ({!Cursor_route.selection}) with {!select}. *)
 
 val drop_box : unit -> unit
 (** A (100 ms, released 480): drop the held group. *)
 
-val await_drop : Box_view.pane -> bool
-(** After a drop from the pane: within 2 s, either the pane reads empty and the
-    other box holds Pokémon, or HOME's message box shows
-    ({!Home_menus.message_box}); whether the message box showed. *)
+val cancel_hold : unit -> unit
+(** B (100 ms, released 480): HOME puts the held group back in its slots. *)
+
+val await_drop : Box_view.pane -> Home_message.drop
+(** After a drop from the pane, within 2 s: [Landed] when the pane reads empty
+    and the other box holds Pokémon, {!Home_message.message} when HOME's message
+    box shows, else [Not_landed]. *)
 
 val home_boxes : int
 (** 300: HOME's boxes, a ring. *)

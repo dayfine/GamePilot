@@ -34,14 +34,14 @@ val probes : layout -> picture:Wire.box -> Wire.probe_spec list
 val id_of : layout -> int -> string
 (** The probe id of [slot]'s box: ["<id_prefix>.<slot>"]. *)
 
-val read : layout -> Effects.measurements -> int option
-(** [Some slot] when exactly one slot is bright yellow, at least [min_navy]
-    other slots are dark navy (or dark and even, with [dark_even_rows]),
-    [slot 0] is yellow or navy when [require_slot_0], and any other slot is let
-    through as [unread_rows_need_steady] says. *)
+val read : ?greyed:int list -> layout -> Effects.measurements -> int option
+(** [Some slot] when one slot is yellow, [min_navy] others navy (or dark and
+    even, with [dark_even_rows]), [slot 0] yellow or navy with [require_slot_0],
+    the rest as [unread_rows_need_steady] says. [greyed]: slots whose move is
+    out of PP; slot 0 among them may be merely dim and lightly textured. *)
 
-val without_cursor : layout -> Effects.measurements -> bool
-(** [true] when every slot reads as an unselected row (navy, or dark and even
-    with [dark_even_rows]), none yellow, and [slot 0] navy when
-    [require_slot_0]: the menu is up with no yellow row, as when the cursor sits
-    on a greyed (0 PP) move. *)
+val without_cursor : layout -> Effects.measurements -> greyed:int -> bool
+(** [true] when the cursor sits on the [greyed] slot (its move out of PP): that
+    slot a row or merely dim and lightly textured, every other an unselected row
+    (navy, or dark and even with [dark_even_rows]), and [slot 0] as {!read}
+    asks. *)

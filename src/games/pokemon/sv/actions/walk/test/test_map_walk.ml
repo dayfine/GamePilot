@@ -27,7 +27,8 @@ let no_map ~around:_ =
 
 let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
     ?(flee_on_step = -1) ?(always_over = false) ?(lasts = ref [])
-    ?(interrupts = ref []) ?(face_fails = 0) ?(read_on_map = no_map) positions =
+    ?(interrupts = ref []) ?(face_fails = 0) ?(read_on_map = no_map)
+    ?(held = ref []) positions =
   let face_fails = ref face_fails in
   let battle_shown = ref false in
   let queue = ref positions in
@@ -73,7 +74,12 @@ let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
       walk_forward =
         (fun ~hold_ms ->
           incr step_count;
-          walks := hold_ms :: !walks);
+          walks := hold_ms :: !walks;
+          match !held with
+          | ms :: rest ->
+              held := rest;
+              min ms hold_ms
+          | [] -> hold_ms);
       read_on_map;
       wait_ms = (fun _ -> ());
       log = (fun _ -> ());
@@ -138,10 +144,11 @@ let test_flee_restarts_leg _ =
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that (List.length !walks) (equal_to 3)
 
+(* The battle began as the hold did: the player is where it started. *)
 let test_battle_with_no_plausible_read_goes_on_from_before _ =
   let lasts = ref [] in
   let steps, _, walks =
-    fake_game_steps ~flee_on_step:1 ~lasts
+    fake_game_steps ~flee_on_step:1 ~lasts ~held:(ref [ 0 ])
       [
         Some (pt 100. 100.);
         Some (pt 300. 300.);
@@ -169,14 +176,15 @@ let dashing steps sent : MW.game_steps =
         ~dash:(record "dash") ~log:ignore;
   }
 
-(* 200 px north dashes; a battle stops it 50 px in and the resumed 150 px
-   dashes again (a hold let go drops the dash, so each hold clicks anew);
-   the next waypoint, 40 px east, rides. A dash's hold covers its distance
-   at dash speed: 150 px at 20 px/s is 7.5 s. *)
+(* 200 px north dashes; a battle stops it 50 px in (2.5 s of the dash, which
+   counts as the ride's ms for 50 px, so dead reckoning agrees with the read)
+   and the resumed 150 px dashes again (a hold let go drops the dash, so each
+   hold clicks anew); the next waypoint, 40 px east, rides. A dash's hold
+   covers its distance at dash speed: 150 px at 20 px/s is 7.5 s. *)
 let test_long_moves_dash _ =
   let sent = ref [] in
   let steps, _, walks =
-    fake_game_steps ~flee_on_step:1
+    fake_game_steps ~flee_on_step:1 ~held:(ref [ 2_500 ])
       [
         Some (pt 100. 300.);
         Some (pt 100. 250.);
@@ -195,6 +203,18 @@ let test_long_moves_dash _ =
     (equal_to
        ~printer:(fun l -> String.concat "," (List.map string_of_int l))
        [ 10_000; 7_500; 3_008 ])
+
+(* A dash cut 50 px in by a battle counts as the ride's 50 px (3759 ms at
+   13.3 px/s); a whole dash counts its whole ride hold. *)
+let test_cut_dash_counts_ride_ms _ =
+  let ridden ~dashed =
+    Sv_walk.Long_dash.dash_long_moves ~from_px:60.
+      ~ride:(fun ~hold_ms -> hold_ms)
+      ~dash:(fun ~hold_ms -> min dashed hold_ms)
+      ~log:ignore ~hold_ms:15_038
+  in
+  assert_that (ridden ~dashed:2_500) (equal_to ~printer:string_of_int 3_759);
+  assert_that (ridden ~dashed:max_int) (equal_to ~printer:string_of_int 15_038)
 
 let test_pin_not_read_fails _ =
   let steps, _, _ = fake_game_steps [ None; None ] in
@@ -322,18 +342,21 @@ let test_misread_far_away_is_dropped _ =
   assert_that (List.rev !turns) (equal_to [ 0. ]);
   assert_that (List.length !walks) (equal_to 1)
 
-let test_far_read_that_repeats_is_taken _ =
-  let steps, _, walks =
-    fake_game_steps
+(* 07.01: after a wild battle at the hold's start a far spot read twice, with
+   no map to check it, is not taken; the walk goes on from before the battle. *)
+let test_far_read_that_repeats_is_not_taken _ =
+  let steps, turns, walks =
+    fake_game_steps ~flee_on_step:1 ~held:(ref [ 0 ])
       [
         Some (pt 100. 100.);
         Some (pt 300. 300.);
         Some (pt 303. 298.);
-        Some (pt 300. 271.);
+        Some (pt 100. 71.);
       ]
   in
-  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 300. 270. ] in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 70. ] in
   assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.rev !turns) (equal_to [ 0.; 0. ]);
   assert_that (List.length !walks) (equal_to 2)
 
 let test_estimates_carry_over_waypoints _ =
@@ -479,23 +502,34 @@ let test_endless_interrupts_fail _ =
   in
   assert_that res (is_error_and_holds (equal_to "leg_interrupted"))
 
-(* Four battles at each of two waypoints: eight in the walk, four per
-   waypoint, so the cap of four is not met. *)
+(* Five battles at each of two waypoints: ten in the walk, over the cap, but
+   five per waypoint, so each stays under it. *)
 let test_each_waypoint_counts_its_own_interrupts _ =
-  let over4 = List.init 4 (fun _ -> MW.Battle_over) in
+  let over5 = List.init 5 (fun _ -> MW.Battle_over) in
   let interrupts =
-    ref (over4 @ [ MW.Continue; MW.Continue; MW.Continue ] @ over4)
+    ref (over5 @ [ MW.Continue; MW.Continue; MW.Continue ] @ over5)
   in
   let steps, _, _ =
     fake_game_steps ~interrupts
-      (List.init 5 (fun _ -> Some (pt 100. 100.))
-      @ List.init 5 (fun _ -> Some (pt 100. 71.))
+      (List.init 6 (fun _ -> Some (pt 100. 100.))
+      @ List.init 6 (fun _ -> Some (pt 100. 71.))
       @ [ Some (pt 100. 41.) ])
   in
   let res =
     MW.walk_route steps ~name:"test" ~by:Walk
       [ wp "north" 100. 70.; wp "further" 100. 40. ]
   in
+  assert_that res (is_ok_and_holds (equal_to ()))
+
+(* Seven battles on one leg (a strong wild one met again and again): the
+   waypoint is still reached. *)
+let test_seven_interrupts_on_one_leg_walk_on _ =
+  let interrupts = ref (List.init 7 (fun _ -> MW.Battle_over)) in
+  let steps, _, _ =
+    fake_game_steps ~interrupts
+      (List.init 8 (fun _ -> Some (pt 100. 100.)) @ [ Some (pt 100. 71.) ])
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "north" 100. 70. ] in
   assert_that res (is_ok_and_holds (equal_to ()))
 
 (* Records the map checks and answers each with [answer]. *)
@@ -629,22 +663,35 @@ let test_unconfirmed_estimate_at_the_end_fails _ =
   in
   assert_that res (is_error_and_holds (equal_to "arrival_not_confirmed"))
 
+(* Answers the map checks in turn; past [answers], no map. *)
+let map_answers answers =
+  let left = ref answers in
+  let calls = ref 0 in
+  let read_on_map ~around =
+    incr calls;
+    match !left with
+    | a :: rest ->
+        left := rest;
+        a
+    | [] -> no_map ~around
+  in
+  (calls, read_on_map)
+
 (* Console A, 05.17 on Violet (2026-12-09): the player stood at (660, 199),
-   114 px east of the chase start; every read said so, the map check failed,
-   and the walk declared arrival on the dead-reckoned (546, 204). Two reads
-   that agree away from the pin now walk on from them, west to the start. *)
+   114 px east of the chase start, and the walk declared arrival on the
+   dead-reckoned (546, 204). Two reads that agree away from the pin, read on
+   the map too, walk on from there, west to the start. *)
 let test_estimate_contradicted_by_two_reads_walks_on _ =
-  let far = Some (pt 660. 199.) in
+  let far = pt 660. 199. in
+  let calls, read_on_map = map_answers [ Ok far ] in
   let steps, turns, walks =
-    fake_game_steps
+    fake_game_steps ~read_on_map
       [
         Some (pt 540. 200.);
         Some (pt 540. 200.);
-        far;
-        far;
-        far;
-        far;
-        far;
+        None;
+        Some far;
+        Some far;
         Some (pt 546. 204.5);
       ]
   in
@@ -653,9 +700,117 @@ let test_estimate_contradicted_by_two_reads_walks_on _ =
       [ wp ~radius:3. "start" 546. 204. ]
   in
   assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !calls (equal_to 1);
   assert_that (List.length !walks) (equal_to 2);
   assert_that (List.nth_opt !turns 0)
     (is_some_and (float_equal ~epsilon:2. 267.5))
+
+(* Console A, 08.05 on Violet at dusk (2026-12-10): a ride to Medali's
+   street_b read nothing after the hold, then the minimap read a false spot
+   98 px off the estimate twice. The map check decides where the player is. *)
+let street_b = wp "street_b" 2110. 562.
+let dusk_reads = [ Some (pt 2075. 588.); None; Some (pt 2045. 489.) ]
+let dusk_reads = dusk_reads @ [ Some (pt 2045. 489.) ]
+
+let test_far_reads_off_an_estimate_read_on_the_map _ =
+  let calls, read_on_map = map_answers [ Ok (pt 2111. 563.) ] in
+  let steps, _, walks = fake_game_steps ~read_on_map dusk_reads in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ street_b ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !calls (equal_to 1);
+  assert_that (List.length !walks) (equal_to 1)
+
+(* With no map read the two reads are not taken: no ride back from the false
+   spot; the estimate stays unconfirmed, and the walk's end fails. *)
+let test_far_reads_off_an_estimate_with_no_map_are_not_taken _ =
+  let steps, turns, walks = fake_game_steps dusk_reads in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Ride [ street_b ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to "arrival_not_confirmed"));
+  assert_that (List.length !turns) (equal_to 1);
+  assert_that (List.length !walks) (equal_to 1)
+
+(* Console A, 08.05 on Violet (2026-12-10): by Medali's Gym a signboard
+   stopped the ride to the junction at (2125, 556), 15 px short, with no
+   minimap read after each hold; the reads put the player at the same spot
+   every time, and the walk rode into the sign 8 times. A restart no closer
+   to the pin than the last one now steps aside first. *)
+let junction = wp ~radius:4. "junction" 2138. 547.
+let sign = Some (pt 2125. 556.)
+let pinned = [ None; sign; sign ]
+
+let test_restart_in_place_steps_aside _ =
+  let at_pin = Some (pt 2138. 547.) in
+  let steps, _, walks =
+    fake_game_steps
+      ([ Some (pt 2108. 564.) ] @ pinned @ pinned @ [ None; at_pin; at_pin ])
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ junction ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.mem Sv_walk.Sidestep.hold_ms !walks) (equal_to true)
+
+(* Restarts that each begin closer to the pin are progress: no side step. *)
+let test_restart_that_progresses_does_not_step_aside _ =
+  let at_pin = Some (pt 2138. 547.) in
+  let nearer = Some (pt 2132. 545.) in
+  let steps, _, walks =
+    fake_game_steps
+      ([ Some (pt 2108. 564.) ]
+      @ pinned
+      @ [ None; nearer; nearer; None; at_pin; at_pin ])
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ junction ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.mem Sv_walk.Sidestep.hold_ms !walks) (equal_to false)
+
+(* Restarts that each begin a few px closer to the pin (under agree_px from
+   the last) still progress: no side step. *)
+let test_restart_that_creeps_does_not_step_aside _ =
+  let at_pin = Some (pt 2138. 547.) in
+  let creep_1 = Some (pt 2129. 553.) in
+  let creep_2 = Some (pt 2133. 550.) in
+  let steps, _, walks =
+    fake_game_steps
+      ([ Some (pt 2108. 564.) ]
+      @ pinned
+      @ [ None; creep_1; creep_1; None; creep_2; creep_2; None; at_pin; at_pin ]
+      )
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ junction ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.mem Sv_walk.Sidestep.hold_ms !walks) (equal_to false)
+
+(* Console A, 08.05 on Violet (2026-12-10): by Medali's Gym the quest marker
+   and the party icons cover the minimap's centre, so after the junction no
+   read came at all and the ride ended on an estimate short of the door mat.
+   With no two reads agreeing, the map check reads between the estimate and
+   the pin. *)
+let gym_door_mat = wp "gym_door_mat" 2152. 542.
+
+let test_unread_arrival_is_read_on_the_map _ =
+  let calls, read_on_map = map_reads (Ok (pt 2151. 543.)) in
+  let steps, _, walks = fake_game_steps ~read_on_map [ Some (pt 2138. 547.) ] in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ gym_door_mat ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !calls) (equal_to 1);
+  assert_that (List.length !walks) (equal_to 1)
+
+(* The map does not read either: the estimate stays unconfirmed, and the
+   walk's end fails as before. *)
+let test_unread_arrival_with_no_map_stays_unconfirmed _ =
+  let calls, read_on_map =
+    map_reads (Error (Engine_run.Failure.cause "map_failed" "no map"))
+  in
+  let steps, _, walks = fake_game_steps ~read_on_map [ Some (pt 2138. 547.) ] in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Ride [ gym_door_mat ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to "arrival_not_confirmed"));
+  assert_that (List.length !calls) (equal_to 1);
+  assert_that (List.length !walks) (equal_to 1)
 
 let test_map_that_does_not_close_fails _ =
   let _, read_on_map =
@@ -679,6 +834,136 @@ let test_reckon_tolerance _ =
     (Sv_walk.Walk_reads.reckon_tolerance_px ~hold_px:30.)
     (equal_to 25.)
 
+(* Scarlet 09.06 at night (2026-12-10): ice_02, a 9703 ms ride east, met wild
+   battles part way; the minimap read nothing after the first, and a spot 63
+   px south-west of the start after the second. Here the battle cuts the
+   hold 3000 ms in: the ride got 40 px east, to [ice_ridden]. *)
+let ice_start = pt 823. 353.
+let ice_02 = wp "ice_02" 952. 357.
+let ice_ridden = pt 862.9 354.2
+let ice_misread = pt 783. 402.
+
+let near (a : Leg.point) (b : Leg.point) =
+  Float.hypot (a.x -. b.x) (a.y -. b.y) < 1.
+
+let ice_ride ?(read_on_map = no_map) ?(held = [ 3000 ]) ~interrupts ~lasts reads
+    =
+  let steps, turns, walks =
+    fake_game_steps ~lasts ~read_on_map ~held:(ref held)
+      ~interrupts:(ref interrupts) (Some ice_start :: reads)
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ ice_02 ] in
+  (res, List.rev !turns, List.rev !walks, List.rev !lasts)
+
+let battle_in_first_hold = [ MW.Continue; MW.Battle_over ]
+
+(* No read after the battle: the walk goes on from where the 3000 ms ridden
+   took the player, not from the leg's start. *)
+let test_battle_mid_ride_goes_on_from_the_ridden_part _ =
+  let lasts = ref [] in
+  let res, _, _, lasts =
+    ice_ride ~interrupts:battle_in_first_hold ~lasts
+      [ None; Some (pt 903. 356.); Some (pt 952. 357.) ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  match List.nth lasts 2 with
+  | Some p -> assert_bool "read near the ridden part" (near p ice_ridden)
+  | None -> assert_failure "expected a read after the resumed hold"
+
+(* From that estimate the 6700 ms left are not held blind: 3 s, then a read. *)
+let test_hold_from_an_estimate_is_capped _ =
+  let lasts = ref [] in
+  let _, _, walks, _ =
+    ice_ride ~interrupts:battle_in_first_hold ~lasts
+      [ None; Some (pt 903. 356.); Some (pt 952. 357.) ]
+  in
+  assert_that
+    (List.filteri (fun i _ -> i < 2) walks)
+    (equal_to [ 9703; MW.estimate_hold_ms ])
+
+(* The read after the battle 93 px off where the ride went, and again near
+   it, is checked on the map, around the ridden part; the walk goes on from
+   the map's read, never from the misread. *)
+let test_read_off_the_ride_after_a_battle_is_checked_on_the_map _ =
+  let lasts = ref [] in
+  let calls, read_on_map = map_reads (Ok (pt 861. 355.)) in
+  let res, turns, _, _ =
+    ice_ride ~read_on_map ~interrupts:battle_in_first_hold ~lasts
+      [ Some ice_misread; Some ice_misread; Some (pt 952. 357.) ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  (match !calls with
+  | [ (c, _) ] ->
+      assert_bool "map checked near the ridden part" (near c ice_ridden)
+  | _ -> assert_failure "expected one map check");
+  assert_bool "no walk heads off south of east"
+    (List.for_all (fun h -> h > 85. && h < 95.) turns)
+
+(* The log's sequence: a battle 3000 ms in with no read after it, then one
+   2000 ms into the capped hold from the estimate, with the misread twice
+   and no map. The walk goes on east from estimates, never at 75 deg from
+   the misread, and reaches ice_02. *)
+let test_ice_02_battles_replayed _ =
+  let lasts = ref [] in
+  let res, turns, walks, _ =
+    ice_ride ~held:[ 3000; 2000 ]
+      ~interrupts:(battle_in_first_hold @ [ MW.Continue; MW.Battle_over ])
+      ~lasts
+      [
+        None;
+        Some ice_misread;
+        Some ice_misread;
+        Some (pt 929. 356.);
+        Some (pt 952. 357.);
+      ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_bool "every walk heads east"
+    (List.for_all (fun h -> h > 85. && h < 95.) turns);
+  assert_that
+    (List.filteri (fun i _ -> i < 3) walks)
+    (equal_to [ 9703; MW.estimate_hold_ms; MW.estimate_hold_ms ])
+
+(* A 200 px walk from an estimate: two capped holds, then reads. They spend
+   none of the leg's corrections, so the full hold and one correction after
+   them still arrive (counted, the third walk's read would be Off_target). *)
+let test_capped_holds_keep_the_correction_budget _ =
+  let steps, _, walks =
+    fake_game_steps ~held:(ref [ 1000 ])
+      ~interrupts:(ref [ MW.Continue; MW.Battle_over ])
+      [
+        Some (pt 100. 300.);
+        None;
+        None;
+        Some (pt 100. 250.);
+        Some (pt 100. 112.);
+        Some (pt 100. 100.5);
+      ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 100. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that
+    (List.filteri (fun i _ -> i >= 1 && i <= 2) (List.rev !walks))
+    (equal_to [ MW.estimate_hold_ms; MW.estimate_hold_ms ])
+
+(* A battle met before a walk (no hold since the read): a far read after it
+   is checked as a hold's end is, and the walk goes on from where it was. *)
+let test_battle_before_a_walk_checks_the_read _ =
+  let steps, turns, _ =
+    fake_game_steps ~interrupts:(ref [ MW.Battle_over ])
+      [
+        Some (pt 100. 100.);
+        Some (pt 300. 300.);
+        Some (pt 500. 300.);
+        Some (pt 300. 500.);
+        Some (pt 500. 500.);
+        Some (pt 100. 71.);
+      ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 70. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.rev !turns) (equal_to [ 0. ])
+
 let () =
   run_test_tt_main
     ("Sv_walk.Map_walk"
@@ -687,6 +972,8 @@ let () =
            >:: test_endless_interrupts_fail;
            "each waypoint counts its own interrupts"
            >:: test_each_waypoint_counts_its_own_interrupts;
+           "seven battles on one leg walk on"
+           >:: test_seven_interrupts_on_one_leg_walk_on;
            "a turn into a wild battle walks on after it"
            >:: test_turn_into_battle_walks_on;
            "a turn into a wild battle turns again"
@@ -701,6 +988,8 @@ let () =
            "wild battle flee restarts leg cleanly" >:: test_flee_restarts_leg;
            "a ride dashes its long moves, again after a battle"
            >:: test_long_moves_dash;
+           "a cut dash counts the ride's ms for its distance"
+           >:: test_cut_dash_counts_ride_ms;
            "no plausible read after a battle goes on from before it"
            >:: test_battle_with_no_plausible_read_goes_on_from_before;
            "unreadable minimap twice fails with map_pin_not_read"
@@ -718,8 +1007,8 @@ let () =
            >:: test_ride_uses_faster_physics;
            "a read farther than the hold could go is dropped"
            >:: test_misread_far_away_is_dropped;
-           "a far read that comes back, with no map, is where the player is"
-           >:: test_far_read_that_repeats_is_taken;
+           "a far read that comes back, with no map, is not taken"
+           >:: test_far_read_that_repeats_is_not_taken;
            "estimates in a row carry over to the next waypoint"
            >:: test_estimates_carry_over_waypoints;
            "a missed read after a hold takes the hold's end"
@@ -749,9 +1038,34 @@ let () =
            >:: test_failed_map_check_goes_on_from_the_estimate;
            "an unconfirmed estimate at the walk's end fails"
            >:: test_unconfirmed_estimate_at_the_end_fails;
-           "an estimate two reads contradict walks on from them"
+           "an estimate two reads and the map contradict walks on from them"
            >:: test_estimate_contradicted_by_two_reads_walks_on;
+           "far reads off an estimate are read on the map"
+           >:: test_far_reads_off_an_estimate_read_on_the_map;
+           "far reads off an estimate with no map are not taken"
+           >:: test_far_reads_off_an_estimate_with_no_map_are_not_taken;
+           "a restart no closer than the last steps aside"
+           >:: test_restart_in_place_steps_aside;
+           "a restart that progresses does not step aside"
+           >:: test_restart_that_progresses_does_not_step_aside;
+           "restarts that creep closer do not step aside"
+           >:: test_restart_that_creeps_does_not_step_aside;
+           "an arrival no reads confirm is read on the map"
+           >:: test_unread_arrival_is_read_on_the_map;
+           "an arrival neither reads nor the map confirm stays unconfirmed"
+           >:: test_unread_arrival_with_no_map_stays_unconfirmed;
            "a map that does not close fails the walk"
            >:: test_map_that_does_not_close_fails;
            "the tolerance grows with the hold" >:: test_reckon_tolerance;
+           "a battle mid-ride goes on from the ridden part"
+           >:: test_battle_mid_ride_goes_on_from_the_ridden_part;
+           "a hold from an estimate is capped"
+           >:: test_hold_from_an_estimate_is_capped;
+           "a read off the ride after a battle is checked on the map"
+           >:: test_read_off_the_ride_after_a_battle_is_checked_on_the_map;
+           "09.06's ice_02 battles replayed" >:: test_ice_02_battles_replayed;
+           "capped holds keep the correction budget"
+           >:: test_capped_holds_keep_the_correction_budget;
+           "a battle before a walk checks the read"
+           >:: test_battle_before_a_walk_checks_the_read;
          ])

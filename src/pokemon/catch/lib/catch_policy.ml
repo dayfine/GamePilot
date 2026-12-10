@@ -154,7 +154,7 @@ let chip_for_swiper policy state (fs : false_swipe_config) =
       (chip_turn policy state ~require_status:fs.require_status ~slot:fs.slot
          ~move_slot:fs.move_slot)
 
-let plan_turn policy state (plan : chip_plan) (m : chip_move) =
+let plan_turn policy state (plan : Chip_plan.t) (m : Chip_plan.move) =
   chip_turn policy state ~require_status:plan.require_status ~slot:m.slot
     ~move_slot:m.move_slot
 

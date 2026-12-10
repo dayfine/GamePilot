@@ -38,10 +38,6 @@ type bag = {
   use_kind : on_slot:int option -> Heal_policy.Heal_rule.item_kind -> bool;
 }
 
-(* The lead's HP bar, its lit share, at the latest frame. *)
-let hp_fraction () =
-  Option.bind (Battle_press.read_frame ()) Sv_readers.Battle_hp.fraction
-
 (* The heal-loop guards ({!Heal_policy.Heal_guard}) on HP rule [i], in the
    bar's lit share (full = 1). With no share read (an [Hp_yellow] rule fires on
    the bar's tip alone) the HP is unknown, so the hit-over-heal guard is skipped
@@ -71,9 +67,8 @@ let guarded ~log ~history ~rules ~hp_fraction heals i =
 
 (* The rule whose trigger the latest frame shows and that the guards let heal,
    if any: a rule the guards turn down is passed over for this menu only. *)
-let rule_due ~log ~history ~rules heals =
+let rule_due ~log ~history ~rules ~hp_fraction heals =
   let reads f = Option.fold ~none:false ~some:f (Battle_press.read_frame ()) in
-  let hp_fraction = hp_fraction () in
   let poisoned = reads Sv_readers.Battle_status.poisoned
   and hp_low = reads Sv_readers.Battle_hp.is_low in
   let rec first heals =
@@ -122,22 +117,26 @@ let failed_use ~log ~state ~failures i =
          rule n);
     state := Heal_policy.Heal_tally.drop !state i)
 
-(* A rule's item used is the lead's turn; one not used is not ({!failed_use}). *)
-let use_rule ~log ~state ~failures ~history ~bag item i =
+(* A rule's item used is the lead's turn ([on_used]); one not used is not
+   ({!failed_use}). *)
+let use_rule ~log ~state ~failures ~history ~bag ~on_used item i =
   if use_rule_item ~log ~state ~bag item i then (
     state := Heal_policy.Heal_tally.used !state i;
-    history := Heal_policy.Hit_history.acted !history (Heal i))
+    history := Heal_policy.Hit_history.acted !history (Heal i);
+    on_used ())
   else failed_use ~log ~state ~failures i;
   true
 
 (* The lead's turns for the guards ({!Heal_policy.Hit_history}): each action
    menu measures the turn before it; a move chosen, a rule's item used and a
    new battler out are what the lead did. *)
-let track_turns ~history (steps : unit Pokemon_battle.Battle.game_steps) =
+let track_turns ~history ~partner
+    (steps : unit Pokemon_battle.Battle.game_steps) =
   let note f = history := f !history in
   let use_move ~slot ~target ~expect =
+    let lead = not (partner ()) in
     let result = steps.use_move ~slot ~target ~expect in
-    if result = Pokemon_battle.Battle.Chosen then
+    if lead && result = Pokemon_battle.Battle.Chosen then
       note (fun h -> Heal_policy.Hit_history.acted h Attack);
     result
   in
@@ -149,30 +148,43 @@ let track_turns ~history (steps : unit Pokemon_battle.Battle.game_steps) =
   let send_in ~slot = changed (steps.send_in ~slot) in
   { steps with use_move; switch_to; send_in }
 
-(* The battle's game steps with SV's healing rules: at an action menu the
-   first rule whose trigger the frame shows and that the heal-loop guards let
-   heal is kept, and the Bag uses its item. *)
-let with_heal_rules ~log ~heal ~use_kind
+(* The partner's menu in a double ({!Double_turn}): the HP probes read the left
+   card, and the Bag's party column starts on the left battler, so no heal
+   is due there and the guards' turns skip it. *)
+let partner_menu ~log () =
+  log "SV battle: the partner's menu: no heal (only the left card's HP is read)";
+  false
+
+(* The battle's game steps with SV's healing rules: at the lead's action menu
+   (the left battler's in a double) the first rule whose trigger the frame
+   shows and that the heal-loop guards let heal is kept, and the Bag uses its
+   item on the lead. *)
+let with_heal_rules ~log ~heal ~use_kind ~double ~turn
     (steps : unit Pokemon_battle.Battle.game_steps) =
   let rules = Array.of_list heal in
   let state = ref (Heal_policy.Heal_tally.make heal)
   and pending = ref None
   and failures = ref []
   and history = ref Heal_policy.Hit_history.start in
+  let partner () = double && Double_turn.position turn = Double_turn.Partner in
   let active_hp_low () =
-    history := Heal_policy.Hit_history.menu !history ~hp:(hp_fraction ());
-    pending := rule_due ~log ~history:!history ~rules !state;
-    Option.is_some !pending
+    if partner () then partner_menu ~log ()
+    else
+      let hp_fraction = Settled_hp_bar.read () in
+      history := Heal_policy.Hit_history.menu !history ~hp:hp_fraction;
+      pending := rule_due ~log ~history:!history ~rules ~hp_fraction !state;
+      Option.is_some !pending
   in
   let bag = { use_item = steps.use_item; use_kind } in
+  let on_used () = if double then Double_turn.acted_then_watch turn in
   let use_item item =
     let due = !pending in
     pending := None;
     match due with
     | None -> steps.use_item item
-    | Some i -> use_rule ~log ~state ~failures ~history ~bag item i
+    | Some i -> use_rule ~log ~state ~failures ~history ~bag ~on_used item i
   in
-  track_turns ~history { steps with active_hp_low; use_item }
+  track_turns ~history ~partner { steps with active_hp_low; use_item }
 
 (* A kind rule's item, found by the Bag's icons; with no icons read from the
    repo, no item of any kind. *)
@@ -249,17 +261,24 @@ let probes ~heal ~confirm_intro ~end_on_dialog ~double ~picture =
    [wild_template] fails a wild battle ({!watch_for_wild}). *)
 let run ?(heal = []) ?bag_icons ?(terastallize = false) ?(confirm_intro = false)
     ?(end_on_dialog = false) ?(double = false)
-    ?(moves = Sv_rules.Action.default_move_slots) ?wild_template ~picture ~log
-    () =
+    ?(moves = Sv_rules.Action.default_move_slots) ?partner_moves ?wild_template
+    ~picture ~log () =
   let script = script_for ~heal ~moves in
   let wild = ref false in
+  let turn = Double_turn.create () in
   let steps () =
     let battle =
       Battle_steps.make ~terastallize ~confirm_intro ~end_on_dialog ~double
-        ~picture ~log ()
+        ~turn ~picture ~log ()
+    in
+    let battle =
+      match partner_moves with
+      | Some partner_moves when double ->
+          Partner_moves.wrap ~turn ~partner_moves ~moves battle
+      | Some _ | None -> battle
     in
     watch_for_wild ~wild
-      (with_heal_rules ~log ~heal
+      (with_heal_rules ~log ~heal ~double ~turn
          ~use_kind:(use_kind ~log ~picture ~bag_icons)
          battle)
   in

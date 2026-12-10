@@ -73,12 +73,18 @@ let gait_of w ~running (from : Connected_maps.place) =
   else mechanics.walk
 
 (* The time of the step from [from] to [next]: a ledge hop is two walking
-   tiles; a step on rock stairs its gait's slow time. *)
+   tiles; a slide over ice its first tile at the gait, the rest at a run's; a
+   step on rock stairs its gait's slow time. *)
 let step_ms w ~running (from : Connected_maps.place) d next =
   let gait = gait_of w ~running from in
-  if Frlg_steps.hop_tiles w from d > 1 then 2 * walk_tile_ms d
-  else if Frlg_steps.slow_step w from d next then gait.slow_step_ms
-  else Move_mechanics.along gait.tile d
+  match Frlg_steps.slide_tiles w from d with
+  | Some tiles ->
+      Move_mechanics.along gait.tile d
+      + ((tiles - 1) * Move_mechanics.along mechanics.run.tile d)
+  | None ->
+      if Frlg_steps.hop_tiles w from d > 1 then 2 * walk_tile_ms d
+      else if Frlg_steps.slow_step w from d next then gait.slow_step_ms
+      else Move_mechanics.along gait.tile d
 
 let steps : Frlg_steps.world G.steps =
   {

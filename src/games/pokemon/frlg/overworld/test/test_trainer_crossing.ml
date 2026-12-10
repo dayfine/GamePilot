@@ -73,6 +73,7 @@ let walk_with ?react ~from:(map, x, y, facing) goal () =
           Ok ());
       watch_trainers = true;
       walked = Frlg_overworld.Walked_trail.create ();
+      delays = Frlg_overworld.Walk_interrupts.delays ~console:false;
       log = (fun line -> log := line :: !log);
     }
   in

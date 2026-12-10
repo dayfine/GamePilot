@@ -51,6 +51,7 @@ let walk () =
       fight_trainer = (fun () -> Sim.flee sim ());
       watch_trainers = false;
       walked = Frlg_overworld.Walked_trail.create ();
+      delays = Frlg_overworld.Walk_interrupts.delays ~console:false;
       log = ignore;
     }
   in

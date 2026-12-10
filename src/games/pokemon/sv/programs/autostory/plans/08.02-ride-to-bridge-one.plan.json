@@ -1,0 +1,140 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 060, PokemonSV_AutoStory_Segment_25.cpp (checkpoint_60), move_from_porto_marinada_to_medali markers 1 to 4",
+    "notes": "Starts at Porto Marinada Pokecenter's counter, where 08.01 ends. Flies to the flypoint the player stands at, so the ride starts from the fly's landing pose, at (530, 652) on porto_marinada_medali, whether the save was reloaded or 08.01 just passed. Then rides the road to the first bridge as waypoints on its centreline, read from the stitched map (a tan-road mask; a point is kept only where the road bends, so every straight between two of them stays on the road): down to the road east of the Pokecenter, east along it, then north over the grass to where the trail to the bridge begins (off_road_01, straight north from road_07: the map shows no road between the two, about 95 px), north-east up the trail and east along it to the bridge, which it rides straight along the deck's axis (bridge_one_approach to bridge_one_north, radius 3 to 4). Where it differs: the fork walks to four map markers (overworld_navigation toward a marker set from the Pokecenter's icon), cutting across the ridge between the road and the river; this follows the road. Ends on the north end of the first bridge's deck, the walk's arrival check reading it there."
+  },
+  "checkpoint": {
+    "id": "08.02-ride-to-bridge-one",
+    "title": "Ride the road from Porto Marinada over the first bridge",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "land_at_pokecenter",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "back to Porto Marinada Pokecenter's landing pose, where the fork's walk starts"
+      },
+      {
+        "id": "ride_to_bridge_one",
+        "time_limit_s": 900,
+        "kind": "walk",
+        "why": "the road east of Porto Marinada and the trail north-east to the first bridge, then over its deck, as the fork's markers 1 to 4; its wild battles start on Flamethrower (move slot 1), keeping Torch Song's 10 PP for the next boss",
+        "args": {
+          "map": "porto_marinada_medali",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "road_01",
+              "to": [510, 671],
+              "radius": 8
+            },
+            {
+              "name": "road_02",
+              "to": [507, 685],
+              "radius": 8
+            },
+            {
+              "name": "road_03",
+              "to": [558, 688],
+              "radius": 8
+            },
+            {
+              "name": "road_04",
+              "to": [630, 677],
+              "radius": 8
+            },
+            {
+              "name": "road_05",
+              "to": [678, 686],
+              "radius": 8
+            },
+            {
+              "name": "road_06",
+              "to": [749, 669],
+              "radius": 8
+            },
+            {
+              "name": "road_07",
+              "to": [761, 660],
+              "radius": 8
+            },
+            {
+              "name": "off_road_01",
+              "to": [761, 585],
+              "radius": 8
+            },
+            {
+              "name": "road_08",
+              "to": [758, 558],
+              "radius": 8
+            },
+            {
+              "name": "road_09",
+              "to": [777, 513],
+              "radius": 8
+            },
+            {
+              "name": "road_10",
+              "to": [851, 447],
+              "radius": 8
+            },
+            {
+              "name": "road_11",
+              "to": [910, 404],
+              "radius": 8
+            },
+            {
+              "name": "road_12",
+              "to": [954, 384],
+              "radius": 8
+            },
+            {
+              "name": "road_13",
+              "to": [1050, 373],
+              "radius": 8
+            },
+            {
+              "name": "road_14",
+              "to": [1148, 371],
+              "radius": 8
+            },
+            {
+              "name": "road_15",
+              "to": [1170, 362],
+              "radius": 8
+            },
+            {
+              "name": "bridge_one_approach",
+              "to": [1179, 356],
+              "radius": 4
+            },
+            {
+              "name": "bridge_one_south",
+              "to": [1183, 346],
+              "radius": 3
+            },
+            {
+              "name": "bridge_one_deck",
+              "to": [1184, 323],
+              "radius": 3
+            },
+            {
+              "name": "bridge_one_north",
+              "to": [1185, 300],
+              "radius": 4
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -29,6 +29,11 @@ type view = { screen : screen; cursor : int option }
 val probes : Wire.probe_spec list
 val read : Effects.measurements -> view
 
+val party_panel_hands : Effects.measurements -> int list
+(** The party panel's slots (0-6) whose hand area holds the hand's white, in
+    order: {!read}'s cursor (the fork's) is the whitest, which a white icon such
+    as Lugia's, lighting the slot below its own, can be. Not in the fork. *)
+
 val box_screen_shown : Effects.measurements -> bool
 (** The box screen shows, whatever is over its grid: the PKMN DATA panel's
     lilac, the screen not dark. {!read} can take a yellow wallpaper's grid

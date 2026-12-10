@@ -1,0 +1,80 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 060, PokemonSV_AutoStory_Segment_25.cpp (checkpoint_60), move_from_porto_marinada_to_medali markers 6 to 10 and fly_to_overlapping_flypoint",
+    "notes": "Starts on the south-east end of the second bridge at (1723, 228) on porto_marinada_medali, where 08.03 ends. Rides the road south-east into Medali, waypoints on its centreline as 08.02's, to Medali (West) Pokecenter: along the town's pale street south-west (street_01, street_02) and off it at the icon's north edge, ending within 3 px of (2067, 603), as the flypoint registers only next to the building (as 07.03 at Porto Marinada). The street keeps the ride off the caf\u00e9 terrace east of the Pokecenter, whose tables block a straight line to the icon. Then flies to it, as the fork's fly_to_overlapping_flypoint, which registers the flypoint and proves the place. The fork's last markers (8 to the Pokecenter at 157 degrees, then into the building) reach the same, west, Pokecenter: PA 062 calls it Medali West. Ends at Medali (West) Pokecenter."
+  },
+  "checkpoint": {
+    "id": "08.04-ride-to-medali",
+    "title": "Ride the road south-east to Medali (West) Pokecenter",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "ride_to_medali",
+        "time_limit_s": 900,
+        "kind": "walk",
+        "why": "south-east along the road into Medali to its west Pokecenter, as the fork's markers 7 to 10; its wild battles start on Flamethrower (move slot 1), keeping Torch Song's 10 PP for the next boss",
+        "args": {
+          "map": "porto_marinada_medali",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "road_01",
+              "to": [1851, 297],
+              "radius": 8
+            },
+            {
+              "name": "road_02",
+              "to": [1928, 360],
+              "radius": 8
+            },
+            {
+              "name": "road_03",
+              "to": [1963, 451],
+              "radius": 8
+            },
+            {
+              "name": "road_04",
+              "to": [1966, 475],
+              "radius": 8
+            },
+            {
+              "name": "road_05",
+              "to": [2083, 564],
+              "radius": 8
+            },
+            {
+              "name": "street_01",
+              "to": [2077, 583],
+              "radius": 6
+            },
+            {
+              "name": "street_02",
+              "to": [2064, 595],
+              "radius": 4
+            },
+            {
+              "name": "pokecenter",
+              "to": [2067, 603],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "fly_here",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "register Medali (West)'s flypoint and prove the place, as the fork's fly_to_overlapping_flypoint"
+      }
+    ]
+  }
+}

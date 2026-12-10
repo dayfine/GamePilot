@@ -266,6 +266,7 @@ let walk ~where args =
         "end";
         "mode";
         "stick";
+        "wild_move";
       ]
       args
   in
@@ -273,6 +274,7 @@ let walk ~where args =
   let* recenter = F.bool_or ~where ~default:false "recenter" args in
   let* path = path ~where args in
   let* until = until ~where args in
+  let* wild_move = Move_slots_decode.wild_move ~where args in
   match (by, until) with
   (* A ride into a scene that starts by itself on arrival would want an end
      kind for a trigger scene, not a ride that ends in a dialog. *)
@@ -291,4 +293,4 @@ let walk ~where args =
       F.error "%sby \"dash\" needs \"legs\" or a \"route\"." where
   | _ ->
       let+ () = check_dash_from ~where args ~by path in
-      { by; recenter; path; until }
+      { by; recenter; path; until; wild_move }

@@ -22,6 +22,10 @@ cd GamePilot
 
 In a clone made without `--recurse-submodules`, run `git submodule update --init` once.
 
+In a linked worktree (`git worktree add`), run `sh dev/worktree/link_submodules.sh` instead: its
+submodules then borrow the main clone's objects (about 1.3 GB saved per worktree). Run it again in
+an older worktree to drop its own copy.
+
 ## Build
 
 The OCaml side, from `src/` (the first build installs the dependencies with opam):

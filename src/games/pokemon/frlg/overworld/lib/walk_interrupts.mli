@@ -22,8 +22,9 @@ val late_wild_battle_delay_ms : int
 (** 3700: from the step that set a wild battle off to its screen, on the Switch.
 *)
 
-val wild_flash_delay_ms : int
-(** 250: from the step that set a wild battle off to {!Battle_flash} firing. *)
+val wild_flash_delay_ms : console:bool -> int
+(** From the step that set a wild battle off to {!Battle_flash} firing: 250 on
+    mGBA, 380 on the console (its capture shows the flash later). *)
 
 val flash_watch_ms : int
 (** 600: how long a hold on a leg with wild battles is watched after its
@@ -35,11 +36,25 @@ val trainer_battle_watch_ms : int
     the watch ends sooner once the screen stands still for 1 s with no dip
     ({!Leg_end_still}): a sign's or a Repel's message starts no battle. *)
 
+val message_delay_ms : console:bool -> int
+(** From the step that set a message off to its box being seen: 400 on mGBA (the
+    sim's, not calibrated), 250 on the console. *)
+
+type delays = { flash_ms : int; message_ms : int }
+(** A wild battle's flash and a message's box, each from the step that set it
+    off to its being seen ({!wild_flash_delay_ms}, {!message_delay_ms}): how an
+    open leg's walker places the player when one stops it. *)
+
+val delays : console:bool -> delays
+(** mGBA's, or the console's. *)
+
 val wild_flash :
+  delay_ms:int ->
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   Grid_walker.Leg_interrupt.t
 (** A wild battle's first flashes, cleared by [flee] (which leaves the player on
-    the overworld). Each call watches with a fresh {!Battle_flash.t}. *)
+    the overworld), timed back by [delay_ms] ({!wild_flash_delay_ms}). Each call
+    watches with a fresh {!Battle_flash.t}. *)
 
 val wild_battle :
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
@@ -47,23 +62,24 @@ val wild_battle :
 (** A wild battle's screen, when its flashes were missed; cleared by [flee]. *)
 
 val message :
+  delay_ms:int ->
   ?fight_trainer:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   unit ->
   Grid_walker.Leg_interrupt.t
-(** The white text box (a sign, someone speaking, a trainer who saw the player):
-    B until it closes, then a watch for a trainer's battle. With
-    [fight_trainer], fights the trainer (raising its failure if it fails); else
-    raises {!Trainer_battle}. Raises {!Message_stuck} if the box does not close.
-*)
+(** The white text box, timed back by [delay_ms]: B until it closes, then a
+    trainer's battle fought with [fight_trainer], else {!Trainer_battle}. Raises
+    {!Message_stuck} if the box does not close. *)
 
 val for_leg :
+  delays:delays ->
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   wild:bool ->
   Grid_walker.Leg_interrupt.t list
 (** A battle's flashes, its screen, then a message, on a leg where a wild battle
-    can start; else only a message. *)
+    can start; else only a message; timed back by [delays]. *)
 
 val for_leg_fighting :
+  delays:delays ->
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   fight_trainer:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   wild:bool ->

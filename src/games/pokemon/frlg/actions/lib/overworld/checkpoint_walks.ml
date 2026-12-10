@@ -35,6 +35,7 @@ let status_cure : Party_heal.config =
     status_item = "full-heal";
     hp_item = None;
     hp_threshold = Party_heal.default_hp_threshold;
+    revive_item = "revive";
   }
 
 let cure_statuses t =
@@ -69,6 +70,7 @@ let walker ?party ?(watch_trainers = false) ?(world_of = Fun.id) ?gait t :
     fight_trainer = fight_trainer t party;
     watch_trainers;
     walked = t.walked;
+    delays = walk_delays t;
     log = t.config.log;
   }
 

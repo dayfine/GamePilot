@@ -114,8 +114,9 @@ let main_menu m = holds m menu_id (fun s -> s > min_menu_orange)
 
 type banner = No_banner | Blank | One_line | Two_lines
 
-(* A blank line reads 0, a line of text 136 at least. "Saved" is taken to be
-   one line, a guess with no capture. *)
+(* A blank line reads 0, a line of text 136 at least. A banner typing its
+   first line reads one line too, so the saved banner is told by its arrow
+   ([message_box]) as well. *)
 let min_text_stddev = 60.
 
 let has_text m id =

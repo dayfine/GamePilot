@@ -6,6 +6,7 @@ type look = {
   species : string option;
   box_full : bool;
   remove_mail : bool;
+  hands : int list;
 }
 
 type press =
@@ -46,6 +47,8 @@ type t = {
   message_seen : bool;  (** The last settled look read a message: B now. *)
   panel : panel_phase;
   saw_mail : bool;  (** A slot for the current target held Mail. *)
+  last_hands : (int list * int) option;
+      (** The last party panel look's lit hand areas and the cursor taken. *)
 }
 
 let pc_list_tops = [ "SOMEONE'S PC"; "BILL'S PC" ]
@@ -69,6 +72,7 @@ let start_targets targets =
     message_seen = false;
     panel = Rewind;
     saw_mail = false;
+    last_hands = None;
   }
 
 let start species = start_targets (List.map by_species species)
@@ -137,11 +141,19 @@ let after_store t =
         saw_mail = false;
       }
 
-let select_match t target cursor matches =
+(* A on the match only while PKMN DATA shows the target: a cursor read wrong
+   would store another member. *)
+let select_on t target matches species =
+  match species with
+  | Some s when s <> target ->
+      (t, Fail (Printf.sprintf "the slot to store shows %s, not %s" s target))
+  | _ -> ({ t with panel = Select matches }, A)
+
+let select_match t target cursor species matches =
   match matches with
   | [] when t.saw_mail -> (t, Fail (holds_mail target))
   | [] -> (t, Fail ("no " ^ target ^ " in the party panel"))
-  | m :: _ when cursor = m -> ({ t with panel = Select matches }, A)
+  | m :: _ when cursor = m -> select_on t target matches species
   | m :: _ when cursor > m -> ({ t with panel = Select matches }, Up)
   | _ -> ({ t with panel = Select matches }, Down)
 
@@ -152,7 +164,7 @@ let add_match target cursor species matches =
 
 let scan_slot t target cursor species matches =
   let matches = add_match target cursor species matches in
-  if cursor = last_slot then select_match t target cursor matches
+  if cursor = last_slot then select_match t target cursor species matches
   else ({ t with panel = Scan matches }, Down)
 
 (* A target named by its slot: the cursor to it, and A once PKMN DATA there
@@ -176,19 +188,38 @@ let species_step t target cursor species =
   match t.panel with
   | Rewind when cursor > 0 -> (t, Up)
   | Rewind -> scan_slot t target cursor species []
-  | Scan matches when cursor > last_slot -> select_match t target cursor matches
+  | Scan matches when cursor > last_slot ->
+      select_match t target cursor species matches
   | Scan matches -> scan_slot t target cursor species matches
-  | Select matches -> select_match t target cursor matches
+  | Select matches -> select_match t target cursor species matches
 
 let panel_step t (target : target) cursor species =
   match (target.slot, t.panel) with
-  | Some _, Select [] -> select_match t target.species cursor []
+  | Some _, Select [] -> select_match t target.species cursor species []
   | Some slot, _ -> slot_step t target slot cursor species
   | None, _ -> species_step t target.species cursor species
 
+(* The hand among the lit areas: the one alone; else the one newly lit since
+   the last look (the others are white icons); else, none changed, the cursor
+   taken then; else the reader's whitest, as the fork. The fork has only the
+   whitest, which a white icon (Lugia) beats wherever the hand is. *)
+let hand_cursor t (look : look) =
+  match (look.hands, t.last_hands) with
+  | [ h ], _ -> Some h
+  | (_ :: _ :: _ as hands), Some (last, cursor) -> (
+      match List.filter (fun h -> not (List.mem h last)) hands with
+      | [ h ] -> Some h
+      | [] when hands = last -> Some cursor
+      | _ -> look.view.cursor)
+  | _ -> look.view.cursor
+
 let party_panel t (look : look) =
   let t = if t.storing then after_store t else t in
-  match (t.targets, look.view.cursor) with
+  let cursor = hand_cursor t look in
+  let t =
+    { t with last_hands = Option.map (fun c -> (look.hands, c)) cursor }
+  in
+  match (t.targets, cursor) with
   | _ :: _, _ when look.remove_mail ->
       ({ t with panel = Select (drop_mail_match t.panel); saw_mail = true }, B)
   | [], _ -> (t, B)
@@ -239,7 +270,10 @@ let on_screen t (look : look) =
 let next t (look : look) =
   if settled t look.view then
     let message_seen = t.message_seen && look.view.screen = Text in
-    on_screen { t with others = 0; message_seen } look
+    let last_hands =
+      if look.view.screen = Party_panel then t.last_hands else None
+    in
+    on_screen { t with others = 0; message_seen; last_hands } look
   else if t.others + 1 >= max_others then
     (t, Fail (Printf.sprintf "no PC screen settled in %d looks" max_others))
   else ({ t with others = t.others + 1 }, Wait)

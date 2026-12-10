@@ -6,20 +6,22 @@
 
 val dash_long_moves :
   from_px:float ->
-  ride:(hold_ms:int -> unit) ->
-  dash:(hold_ms:int -> unit) ->
+  ride:(hold_ms:int -> int) ->
+  dash:(hold_ms:int -> int) ->
   log:(string -> unit) ->
   hold_ms:int ->
-  unit
+  int
 (** A ride's {!Map_walk.game_steps} [walk_forward]: a hold that rides [from_px]
     or more is sent to [dash] for the same distance at {!Map_walk.dash_physics}'
-    speed, a shorter one to [ride] as it is. *)
+    speed, a shorter one to [ride] as it is. The ms held, a cut dash's as the
+    ride's ms for the distance it dashed ({!Timed_hold.hold_measured}). *)
 
 val forward :
   float option ->
-  ride:(hold_ms:int -> unit) ->
-  dash:(hold_ms:int -> unit) ->
+  by:Sv_rules.Walk_args.travel ->
+  hold:(by:Sv_rules.Walk_args.travel -> hold_ms:int -> int) ->
   log:(string -> unit) ->
   hold_ms:int ->
-  unit
-(** {!dash_long_moves} for [Some from_px]; [ride] alone for [None]. *)
+  int
+(** {!dash_long_moves} for [Some from_px], with [hold ~by] to ride and
+    [hold ~by:Ride_dash] to dash; [hold ~by] alone for [None]. *)

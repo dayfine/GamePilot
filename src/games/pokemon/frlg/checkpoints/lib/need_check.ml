@@ -117,6 +117,32 @@ let with_item (read : read) item need test =
         verdict = of_bool (test n);
       }
 
+let count_text (item, n) = Printf.sprintf "%s x%d" item n
+
+(* Each of [items] read, and whether any is held. *)
+let any_item_row (read : read) ~need items =
+  let held i =
+    Option.map (fun n -> (i, n)) (List.assoc_opt i read.observed.items)
+  in
+  match List.filter_map held items with
+  | [] -> { need; read = "not read"; verdict = Not_read }
+  | counts ->
+      let read = String.concat ", " (List.map count_text counts) in
+      {
+        need;
+        read;
+        verdict = of_bool (List.exists (fun (_, n) -> n > 0) counts);
+      }
+
+(* A bag item need's row. *)
+let item_row read text : Need.t -> row = function
+  | Item_at_least { item; count; _ } ->
+      with_item read item text (fun n -> n >= count)
+  | Item_exactly { item; count } ->
+      with_item read item text (fun n -> n = count)
+  | Any_item items -> any_item_row read ~need:text items
+  | _ -> { need = text; read = "not an item"; verdict = Not_read }
+
 let place_row read ~need =
   match read.place with
   | None ->
@@ -174,9 +200,8 @@ let caught_row (read : read) ~need n =
   | Some have ->
       { need; read = caught_text ~need:n have; verdict = of_bool (have >= n) }
 
-let row read need =
-  let text = Need.describe need in
-  match need with
+(* A party need's row. *)
+let party_row read text : Need.t -> row = function
   | Party_in_order l ->
       with_party read text (fun m -> m = List.map Option.some l)
   | Party_includes { members; slots } ->
@@ -185,25 +210,36 @@ let row read need =
   | Member { species; _ } -> with_party read text (fun m -> has m species)
   | No_mail { species; _ } -> no_mail_row read ~need:text species
   | Holding_no_mail _ -> holding_no_mail_row read ~need:text
-  | Money_at_least { amount; _ } -> with_money read text (fun m -> m >= amount)
-  | Money_between { min; max } ->
-      with_money read text (fun m -> m >= min && m <= max)
-  | Item_at_least { item; count; _ } ->
-      with_item read item text (fun n -> n >= count)
-  | Item_exactly { item; count } ->
-      with_item read item text (fun n -> n = count)
+  | Free_party_slots n ->
+      with_party read text (fun m -> Party_room.party_size - List.length m >= n)
   | Knows_move { move; _ } -> knows_row read ~need:text move
   | Lead_move { move; move_slot; _ } ->
       lead_move_row read ~need:text ~move ~move_slot
+  | _ -> { need = text; read = "not a party need"; verdict = Not_read }
+
+(* A Trainer Card need's row. *)
+let card_row read text : Need.t -> row = function
   | Badge { badge; _ } -> badges_row read ~need:text [ badge ]
+  | Badges_at_least n -> badge_count_row read ~need:text n
+  | Badges names -> badges_row read ~need:text names
+  | Hall_of_fame -> hall_of_fame_row read ~need:text
+  | Caught_at_least n -> caught_row read ~need:text n
+  | _ -> { need = text; read = "not a card need"; verdict = Not_read }
+
+let row read need =
+  let text = Need.describe need in
+  match need with
+  | Party_in_order _ | Party_includes _ | Member _ | No_mail _
+  | Holding_no_mail _ | Free_party_slots _ | Knows_move _ | Lead_move _ ->
+      party_row read text need
+  | Badge _ | Badges_at_least _ | Badges _ | Hall_of_fame | Caught_at_least _ ->
+      card_row read text need
+  | Money_at_least { amount; _ } -> with_money read text (fun m -> m >= amount)
+  | Money_between { min; max } ->
+      with_money read text (fun m -> m >= min && m <= max)
+  | Item_at_least _ | Item_exactly _ | Any_item _ -> item_row read text need
   | Place _ -> place_row read ~need:text
   | Anywhere_start _ ->
       (* The run's first event, a Fly, checks it at no cost: the game refuses
          to fly indoors before anything changes. *)
       { need = text; read = "not read: the first Fly checks it"; verdict = Ok }
-  | Badges_at_least n -> badge_count_row read ~need:text n
-  | Badges names -> badges_row read ~need:text names
-  | Hall_of_fame -> hall_of_fame_row read ~need:text
-  | Caught_at_least n -> caught_row read ~need:text n
-  | Free_party_slots n ->
-      with_party read text (fun m -> Party_room.party_size - List.length m >= n)

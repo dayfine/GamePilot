@@ -15,7 +15,9 @@ val main_menu : Effects.measurements -> bool
 type banner =
   | No_banner  (** no bar at the bottom *)
   | Blank  (** the white bar, no text (between login lines) *)
-  | One_line  (** text on the first line only: taken to be "saved" *)
+  | One_line
+      (** text on the first line only: the saved banner, or a banner typing its
+          first line *)
   | Two_lines  (** "logging in" or "saving" *)
 
 val banner : Effects.measurements -> banner

@@ -136,6 +136,36 @@
       "region": "paldea",
       "at": [-892, 724],
       "note": "Porto Marinada's central plaza by Kofu, where 07.04 ends: Porto Marinada Pokecenter's icon is 370 px west and 181 px south of cascarrafa_west_pokecenter at default zoom in a 640-wide frame (measured on the map zoomed out one step, x0.8 from 1080p), and the plaza 83 px west and 37 px south of that icon"
+    },
+    "porto_marinada_pokecenter": {
+      "region": "paldea",
+      "at": [-809, 761],
+      "note": "Porto Marinada Pokecenter's flypoint, registered by 07.03, where PA 060 starts the walk to Medali: its icon, 83 px east and 37 px north of porto_marinada_plaza, as that place's note measures it (the plaza was placed from this icon)"
+    },
+    "medali_west_pokecenter": {
+      "region": "paldea",
+      "at": [-197, 777],
+      "note": "Medali (West) Pokecenter's flypoint, where 08.04 ends: its icon at (2069, 615), read on the porto_marinada_medali map (the closest-zoom map at minimap scale): this table's px are that map's px over 2.51 east and 2.30 north, the scale that puts Porto Marinada Pokecenter's icon (530, 652) and Cascarrafa (North) Pokecenter's icon (1490, 875) at their rows here"
+    },
+    "medali_gym": {
+      "region": "paldea",
+      "at": [-160, 808],
+      "note": "outside Medali Gym's door, where 08.06 leaves the Gym: the Gym's icon at (2162, 545), read on the porto_marinada_medali map (the closest-zoom map at minimap scale): this table's px are that map's px over 2.51 east and 2.30 north, the scale that puts Porto Marinada Pokecenter's icon (530, 652) and Cascarrafa (North) Pokecenter's icon (1490, 875) at their rows here"
+    },
+    "glaseado_mountain_pokecenter": {
+      "region": "paldea",
+      "at": [-44, 1220],
+      "note": "Glaseado Mountain Pokecenter's flypoint, where PA 063's walk from Medali ends (not registered yet): its icon at (805, 349) on the medali_montenevera map (the closest-zoom map at minimap scale), 389 px east and 1129 px north of Medali (West) Pokecenter's icon (416, 1478) there, at 2.55 map px per px of this table: the default zoom is 1.84x out from the closest (console A, Scarlet, 2026-12-10), and 0.462 x 1.84 x 3 = 2.55"
+    },
+    "montenevera_pokecenter": {
+      "region": "paldea",
+      "at": [187, 1214],
+      "note": "Montenevera Pokecenter's flypoint, where PA 070's walk from Glaseado Mountain ends (not registered yet): its icon at (1396, 365) on the medali_montenevera map, 980 px east and 1114 px north of Medali (West) Pokecenter's icon there, at 2.55 map px per px of this table, as glaseado_mountain_pokecenter's note measures it"
+    },
+    "montenevera_gym": {
+      "region": "paldea",
+      "at": [221, 1180],
+      "note": "Montenevera Gym's icon (the purple Ghost badge) at (1483, 450) on the medali_montenevera map, 1067 px east and 1028 px north of Medali (West) Pokecenter's icon there, at 2.55 map px per px of this table, as glaseado_mountain_pokecenter's note measures it; the door is still to be found on the console"
     }
   }
 }

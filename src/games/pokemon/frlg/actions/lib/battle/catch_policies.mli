@@ -1,6 +1,8 @@
 (** FireRed/LeafGreen catch policies for {!Pokemon_catch.Catch_runner}, run by
     {!Battle_catch_steps}: the Phase 1 catcher pair, the Phase 2 single
-    Parasect, and Spore then balls. GamePilot's own (not in the fork). *)
+    Parasect, and Spore then balls. Each policy's turn cap is at least three
+    turns per ball in [max_balls], so the ball budget ends a long catch.
+    GamePilot's own (not in the fork). *)
 
 type phase1_slots = {
   sleeper_slot : int;
@@ -47,10 +49,12 @@ val phase1_policy :
   ?ball_name:string ->
   ?max_balls:int ->
   ?max_turns:int ->
+  ?medicines:string list ->
   phase1_slots ->
   Pokemon_catch.Catch_state.policy
 (** Catch policy for the Phase 1 2-Pokémon catcher pair (Spore first, False
-    Swipe while asleep, optional sleeper wall, re-apply Spore on wake). *)
+    Swipe while asleep, optional sleeper wall, re-apply Spore on wake), with the
+    Bag's [medicines] (none by default) in the order tried. *)
 
 val phase2_policy :
   ?ball_name:string ->

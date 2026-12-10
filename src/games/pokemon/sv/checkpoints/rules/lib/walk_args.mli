@@ -109,6 +109,11 @@ type t = {
           [false]. *)
   path : path;  (** Timed legs, a waypoint route, or stick moves. *)
   until : until option;  (** [None]: the path alone. *)
+  wild_move : int option;
+      (** A plan's ["wild_move"]: the move slot (0..3) a wild battle met on the
+          walk fights with first, the cursor moved there before the first A.
+          [None], the default: A on the cursor's move, where SV puts it (slot 0
+          when a battle starts, else last turn's move). *)
 }
 (** A walk event's args. *)
 
@@ -148,4 +153,4 @@ val mode_of_name : string -> mode option
 val to_string : t -> string
 (** Human-readable summary of the walk: ["by ride"] or ["by dash"] when it
     rides, ["recenter"] when it recenters, its legs, route or sticks, then its
-    end and mode. *)
+    end and mode, then ["wild_move N"] when it names one. *)

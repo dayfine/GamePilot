@@ -105,7 +105,6 @@ let turn_steps steps ~name : Camera_turn.game_steps =
     log = steps.log;
   }
 
-let walk_release_ms = 400
 let indoor_release_ms = 800
 let mash_limit_ms = 360_000
 let max_wild_battles = 3
@@ -133,30 +132,27 @@ let battle_start_steps steps ~name =
   Battle_start.story_game_steps (battle_steps steps ~name)
     ~race:(race_story steps)
 
-let send_forward ?(by = Walk.On_foot) submit ~hold_ms =
-  if hold_ms <= 0 then ()
-  else if by = Walk.Ride_dash then
-    Input.dash_forward submit ~hold_ms ~release_ms:walk_release_ms
-  else Input.stick_with submit (0., 1.) ~hold_ms ~release_ms:walk_release_ms
-
 (* A walk that ends in a battle fights no wild one (Battle_start). *)
-let path_interrupt steps ~name ~by ~until ~expect_talk =
+let path_interrupt steps ~name ~by ~until ~wild_move ~expect_talk =
   if until = Some Walk.Battle then
     Battle_start.check_interrupt (battle_start_steps steps ~name)
   else
-    Walk_wild_battle.check_interrupt (battle_steps steps ~name)
+    Walk_wild_battle.check_interrupt (battle_steps steps ~name) ~wild_move
       ~ride:(Walk.mounted by) ~expect_talk
 
-let map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until :
-    Map_walk.game_steps =
+let hold_measured steps ~by =
+  Timed_hold.hold_measured ~by ~race:(race_story steps) ~now:steps.now
+    ~submit:steps.submit
+
+let map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until
+    ~wild_move : Map_walk.game_steps =
   {
     read_position = steps.read_position ~map;
-    check_interrupt = path_interrupt steps ~name ~by ~until ~expect_talk;
+    check_interrupt =
+      path_interrupt steps ~name ~by ~until ~wild_move ~expect_talk;
     face = face_heading steps ~name;
     walk_forward =
-      Long_dash.forward dash_from_px
-        ~ride:(send_forward ~by steps.submit)
-        ~dash:(send_forward ~by:Walk.Ride_dash steps.submit)
+      Long_dash.forward dash_from_px ~by ~hold:(hold_measured steps)
         ~log:(log steps ~name);
     read_on_map =
       Map_check.read_point
@@ -177,14 +173,16 @@ let play_sticks steps ~name moves =
       Ok (Input.stick_move steps.submit move ~release_ms:indoor_release_ms))
     moves
 
-let retry_on_wild_battle steps ~name f =
-  Walk_wild_battle.retry_over_battle (battle_steps steps ~name)
+let retry_on_wild_battle steps ~name ~wild_move f =
+  Walk_wild_battle.retry_over_battle (battle_steps steps ~name) ~wild_move
     ~battles:max_wild_battles f
 
-let hold_steps steps ~name ~by ~until ~face_heading : Timed_hold.game_steps =
+let hold_steps steps ~name ~by ~until ~wild_move ~face_heading :
+    Timed_hold.game_steps =
   {
     race = race_story steps;
-    check_interrupt = path_interrupt steps ~name ~by ~until ~expect_talk:true;
+    check_interrupt =
+      path_interrupt steps ~name ~by ~until ~wild_move ~expect_talk:true;
     face_heading;
     now = steps.now;
     failed = failed ~name;
@@ -192,45 +190,47 @@ let hold_steps steps ~name ~by ~until ~face_heading : Timed_hold.game_steps =
   }
 
 (* Only a mounted hold races: on foot, doors and ladders hide the map. *)
-let hold_legs steps ~name ~by ~until (first : Walk.leg) legs ~send =
+let hold_legs steps ~name ~by ~until ~wild_move (first : Walk.leg) legs ~send =
   let face () =
-    retry_on_wild_battle steps ~name (fun () ->
+    retry_on_wild_battle steps ~name ~wild_move (fun () ->
         face_heading steps ~name ~heading_deg:first.angle_deg)
   in
   let* () = face () in
   let hold_ms = List.fold_left (fun a (l : Walk.leg) -> a + l.walk_ms) 0 legs in
   if Walk.mounted by then
     Timed_hold.hold
-      (hold_steps steps ~name ~by ~until ~face_heading:face)
+      (hold_steps steps ~name ~by ~until ~wild_move ~face_heading:face)
       ~send ~hold_ms
   else Ok (send steps.submit ~hold_ms)
 
-let play_leg steps ~name ~by ~until leg =
-  hold_legs steps ~name ~by ~until leg [ leg ] ~send:(send_forward ~by)
+let play_leg steps ~name ~by ~until ~wild_move leg =
+  hold_legs steps ~name ~by ~until ~wild_move leg [ leg ]
+    ~send:(Timed_hold.send_forward ~by)
 
-let play_each_leg steps ~name ~by ~until legs =
+let play_each_leg steps ~name ~by ~until ~wild_move legs =
   Move_sequence.play
     ~stop:(fun () -> talk_started steps)
     ~on_stop:(fun () ->
       log steps ~name "reached the talk; the legs left are skipped.")
-    (play_leg steps ~name ~by ~until)
+    (play_leg steps ~name ~by ~until ~wild_move)
     legs
 
 (* Dash legs are one charge, as the user charged Orthworm by hand. *)
-let play_legs steps ~name ~by ~until legs =
+let play_legs steps ~name ~by ~until ~wild_move legs =
   match legs with
   | first :: _ :: _ when by = Walk.Ride_dash ->
-      hold_legs steps ~name ~by ~until first legs
-        ~send:(Input.dash_steered ~legs ~release_ms:walk_release_ms)
-  | _ -> play_each_leg steps ~name ~by ~until legs
+      hold_legs steps ~name ~by ~until ~wild_move first legs
+        ~send:(Input.dash_steered ~legs ~release_ms:Timed_hold.walk_release_ms)
+  | _ -> play_each_leg steps ~name ~by ~until ~wild_move legs
 
-let play_path steps ~name ~by ~until = function
-  | Walk.Legs legs -> play_legs steps ~name ~by ~until legs
+let play_path steps ~name ~by ~until ~wild_move = function
+  | Walk.Legs legs -> play_legs steps ~name ~by ~until ~wild_move legs
   | Walk.Route { map; start; waypoints; dash_from_px } ->
       let expect_talk = Option.is_some until || not (Walk.mounted by) in
       Map_walk.walk_route
         ?start:(Option.map Map_walk.of_point start)
-        (map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until)
+        (map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until
+           ~wild_move)
         ~name ~by:(Map_walk.of_travel by)
         (List.map Map_walk.of_waypoint waypoints)
   | Walk.Sticks moves -> play_sticks steps ~name moves
@@ -238,7 +238,7 @@ let play_path steps ~name ~by ~until = function
 let then_log steps ~name line result =
   Result.map (fun () -> log steps ~name line) result
 
-let end_steps steps ~name : Walk_end.game_steps =
+let end_steps steps ~name ~wild_move : Walk_end.game_steps =
   {
     walk = walk_steps steps ~name;
     race = race_story steps;
@@ -250,15 +250,15 @@ let end_steps steps ~name : Walk_end.game_steps =
         failed = failed ~name;
         log = log steps ~name;
       };
-    retry_over_wild_battle = retry_on_wild_battle steps ~name;
+    retry_over_wild_battle = retry_on_wild_battle steps ~name ~wild_move;
     log = log steps ~name;
   }
 
 let walk_on steps ~name ~travel ~ends_on_foot
-    ({ by; recenter; path; until } : Walk.t) =
+    ({ by; recenter; path; until; wild_move } : Walk.t) =
   if recenter then Camera_turn.recenter (turn_steps steps ~name);
-  let* () = play_path steps ~name ~by ~until path in
-  let* () = Walk_end.finish (end_steps steps ~name) until in
+  let* () = play_path steps ~name ~by ~until ~wild_move path in
+  let* () = Walk_end.finish (end_steps steps ~name ~wild_move) until in
   (* No ride indoors (a door puts the player on foot), nor Plus in a battle. *)
   let after : Walk.travel = if until = Some Enter_door then On_foot else by in
   let off = ends_on_foot && until <> Some Battle in
@@ -293,8 +293,8 @@ let mash_button steps ~button ~duration_ms ~wait_ms =
   Ok (Input.mash_plan_button steps.submit ~button ~duration_ms ~wait_ms)
 
 let ensure_overworld steps ~name =
-  Walk_wild_battle.retry_over_battle (battle_steps steps ~name) ~battles:1
-    (fun () ->
+  Walk_wild_battle.retry_over_battle (battle_steps steps ~name) ~wild_move:None
+    ~battles:1 (fun () ->
       Overworld_menu.ensure_overworld (menu_steps ~no_dialog:true steps ~name))
 
 let open_menu steps ~name = Overworld_menu.open_menu (menu_steps steps ~name)

@@ -1,0 +1,77 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "06-restock",
+    "title": "Restock Full Restores and Max Potions (Indigo Plateau)",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_indigo",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "IndigoPlateau"
+        },
+        "declared_after": {
+          "map": "IndigoPlateau_Exterior",
+          "tiles": [
+            [11, 7]
+          ],
+          "facing": "south"
+        },
+        "why": "Indigo Plateau's Mart is the only one in Kanto that sells Full Restores."
+      },
+      {
+        "id": "to_clerk",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "indigo_plateau_mart_clerk"
+          }
+        },
+        "why": "Into the Center, facing the clerk across the counter."
+      },
+      {
+        "id": "buy_medicine",
+        "kind": "game_action",
+        "action": "mart",
+        "args": {
+          "map": "IndigoPlateau_PokemonCenter_1F",
+          "items": [
+            {
+              "item": "full-restore",
+              "quantity": 10
+            },
+            {
+              "item": "max-potion",
+              "quantity": 5
+            }
+          ]
+        },
+        "why": "Replaces what one Ho-Oh or Lugia catch uses: Full Restore and Max Potion keep the wall up."
+      },
+      {
+        "id": "out_of_center",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "indigo_plateau_center_outside"
+          }
+        },
+        "why": "Back outdoors, where the next program flies from."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "10 Full Restores ($3,000) and 5 Max Potions ($2,500): $42,500, what one trip needs, so the save must hold that much. The Indigo Mart sells no Hyper Potion. The Fly uses --options fly_slot=N. Ends outside the Center, outdoors."
+  }
+}

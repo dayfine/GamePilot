@@ -251,13 +251,24 @@ let open_to_item item =
 let read_cursor_name_tries = 10
 let max_item_menu_presses = 5
 
-let rec read_cursor_name candidates tries =
+let rec read_cursor candidates tries =
   match cursor_text candidates with
-  | _, Some text -> Some text
   | _, None when tries > 1 ->
       ignore (Effects.submit [ Wire.Wait { wait_ms = M.tap_release_ms } ]);
-      read_cursor_name candidates (tries - 1)
-  | _, None -> None
+      read_cursor candidates (tries - 1)
+  | read -> read
+
+let read_cursor_name candidates tries = snd (read_cursor candidates tries)
+
+let cursor_name pocket =
+  let names = Text.Item_names.in_pocket (Text_data.item_names ()) in
+  read_cursor_name (cancel :: names (text_pocket pocket)) read_cursor_name_tries
+
+let row_at_cursor item =
+  let _, candidates, name = pocket_names item in
+  match read_cursor candidates read_cursor_name_tries with
+  | row, Some text when text = name -> Some row
+  | _ -> None
 
 let confirm_selected item =
   let pocket, candidates, name = pocket_names item in

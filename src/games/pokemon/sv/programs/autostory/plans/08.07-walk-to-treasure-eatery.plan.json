@@ -1,0 +1,96 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "PA 062, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_62), from Medali East to inside the Eatery",
+    "notes": "Starts at Medali (West) Pokecenter's Mart counter, where 08.06 ends. Flies to the flypoint the player stands at, so the ride starts from the fly's landing pose. Then rides the streets on the stitched map porto_marinada_medali: north-east along the pale street past the Gym, south-east down the side street at the block's corner, and south to (2214, 580), in front of the Treasure Eatery's steps; then on foot steps south clear of a planter, up the steps at 100 degrees to the door, north to its middle and pushes into its curtained door, and waits out the load. Where it differs from the fork: the fork walks on foot from Medali (East) Pokecenter (247 degrees 4.8 s, 177 degrees 2.4 s, then 67 degrees into the door), but 08.06 heals at Medali (West), where those legs stop on a planter, so the ride follows the streets to the door (the fork's last heading, 67 degrees, walks from this front into Medali (East) Pokecenter's counter). Ends inside the Treasure Eatery."
+  },
+  "checkpoint": {
+    "id": "08.07-walk-to-treasure-eatery",
+    "title": "Ride from Medali (West) Pokecenter into the Treasure Eatery",
+    "events": [
+      {
+        "id": "land_at_pokecenter",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "back to Medali (West) Pokecenter's landing pose, where 08.06 heals, so the ride starts from it"
+      },
+      {
+        "id": "ride_to_eatery",
+        "kind": "walk",
+        "why": "ride the streets from Medali (West) Pokecenter to the Treasure Eatery's front: the pale street north-east past the Gym (its centreline north of the Gym's door, as a straight line from the junction stops on the Gym's front), off it south-east down the side street at the block's corner (2181, 520), and south to (2214, 580), west of the Eatery's steps; waypoints only where the road bends",
+        "args": {
+          "map": "porto_marinada_medali",
+          "by": "ride",
+          "route": [
+            {
+              "name": "street_a",
+              "to": [2075, 588],
+              "radius": 5
+            },
+            {
+              "name": "street_b",
+              "to": [2110, 562],
+              "radius": 5
+            },
+            {
+              "name": "junction",
+              "to": [2138, 547],
+              "radius": 4
+            },
+            {
+              "name": "main_c",
+              "to": [2170, 522],
+              "radius": 5
+            },
+            {
+              "name": "side_top",
+              "to": [2181, 520],
+              "radius": 4
+            },
+            {
+              "name": "side_a",
+              "to": [2198, 543],
+              "radius": 4
+            },
+            {
+              "name": "side_b",
+              "to": [2212, 565],
+              "radius": 4
+            },
+            {
+              "name": "eatery_front",
+              "to": [2214, 580],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_into_eatery",
+        "kind": "walk",
+        "why": "on foot: 0.35 s south, clear of the planter whose corner meets the steps' foot on the straight line to the door; 2.5 s east at 100 degrees up the steps, which stops on the door's south (right) half; 0.4 s north to its middle; then pushed east at 100 degrees until the door takes the player in. A man who walks about in front of the door may stop a push: the stall side-steps are the fallback",
+        "args": {
+          "legs": [
+            [180, 350],
+            [100, 2500],
+            [10, 400],
+            [100, 0]
+          ],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "inside",
+        "kind": "mash_until_overworld",
+        "why": "the overworld inside the Eatery, as the fork's 3 s wait and wait_for_overworld; B never starts a talk",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

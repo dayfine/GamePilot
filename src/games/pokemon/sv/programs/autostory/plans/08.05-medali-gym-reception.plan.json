@@ -1,0 +1,98 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "PA 061, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_61)",
+    "notes": "Starts at the Medali (West) Pokecenter, where 08.04 ends. Flies to it to start from its landing, then rides the town's pale street north-east on the stitched map porto_marinada_medali to the Gym's door mat at (2152, 542), where its glass doors (the Gym's logo on them) face the street, and pushes east at 98 degrees into them. Nemona talks inside; A through it, then forward pressing A to the receptionist, as the fork does, and B through her talk. Where it differs from the fork: her talk is cleared with B only, as at Cortondo's reception, because a queued A talks to her again and her repeat talk's Yes/No blocks the save; and the fork's walk (344 degrees for 3.2 s, its marker 1, then 156 degrees into the Gym) assumed another landing and rode out of town west-north-west from this one, so the walk to the doors is a map walk along the street. A retry reloads the save where the fork flies away and back to clear the minimap. Ends in the Gym's lobby after the receptionist."
+  },
+  "checkpoint": {
+    "id": "08.05-medali-gym-reception",
+    "title": "Ride into Medali Gym and talk to the receptionist",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the walk"
+      },
+      {
+        "id": "land",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "fly to the Medali (West) Pokecenter the save stands at, so the ride starts from its landing, (2064, 618), as the fork's fly_to_overlapping_flypoint"
+      },
+      {
+        "id": "ride_to_gym_door",
+        "kind": "walk",
+        "why": "ride the town's pale street north-east from the Pokecenter to the Gym's door mat, (2152, 542), on the street's south-east edge where the Gym's glass doors face the street; waypoints only where the road bends",
+        "args": {
+          "map": "porto_marinada_medali",
+          "by": "ride",
+          "route": [
+            {
+              "name": "street_a",
+              "to": [2075, 588],
+              "radius": 5
+            },
+            {
+              "name": "street_b",
+              "to": [2110, 562],
+              "radius": 5
+            },
+            {
+              "name": "junction",
+              "to": [2138, 547],
+              "radius": 4
+            },
+            {
+              "name": "gym_door_mat",
+              "to": [2152, 542],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_into_gym",
+        "kind": "walk",
+        "why": "from the mat the doors stand straight ahead at 98 degrees (east); push until the doors take the player in, side-stepping when a push stops on the Gym's front (the fork's stall steps)",
+        "args": {
+          "legs": [
+            [98, 0]
+          ],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "nemona_talk",
+        "kind": "mash_until_overworld",
+        "why": "Nemona's talk inside the Gym (no battle here), as the fork's mash of A to the overworld; A then B so a reply is taken and she is not talked to again",
+        "args": {
+          "b_after_a": true,
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "talk_receptionist",
+        "kind": "walk",
+        "why": "forward pressing A to the receptionist, as the fork's walk_forward_until_dialog spamming A",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "after_receptionist",
+        "kind": "mash_until_overworld",
+        "why": "the receptionist's talk (the Treasure Eatery's secret menu is the Gym test), as the fork's clear_dialog to the overworld; B only, as at Cortondo's reception, so a queued A does not talk to her again (her repeat talk asks a Yes/No the save cannot pass)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
