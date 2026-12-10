@@ -1,6 +1,9 @@
 (* Port of encounter_roamer, travel_from_celio_to_kanto, travel_to_route1 and
-   use_repel (PokemonFRLG_RngNavigation.cpp), with grass_spin and the
-   Pokémon Center exit (PokemonFRLG_Navigation.cpp). *)
+   use_repel (PokemonFRLG_RngNavigation.cpp), with grass_spin and the Pokémon
+   Center exit (PokemonFRLG_Navigation.cpp), on the D-pad. The intro is checked
+   for a shiny before the name is read, as the fork does; a Pidgey or Rattata
+   is fled and the Repel renewed. The Fly is by the [fly_slot] member; the
+   Repel is found by name ({!Bag_items}), not on the bag's second row. *)
 
 open Frlg_readers
 module M = Menu_input

@@ -1,17 +1,9 @@
-(** Finding the roaming legendary after its timed release: from Celio's side in
-    One Island's Pokémon Center, the ferry to Vermilion, a Fly to Pallet Town, a
-    Repel, and turns at Route 1's edge until a battle, its intro checked for a
-    shiny ({!Frlg_readers.Shiny_encounter_detector}) and its name read; a Pidgey
-    or Rattata is fled, its Repel renewed.
-
-    Ported from [encounter_roamer], [travel_from_celio_to_kanto],
-    [travel_to_route1] and [use_repel] in
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp], with
-    [grass_spin] and the Pokémon Center exit from [PokemonFRLG_Navigation.cpp],
-    their holds and waits on the D-pad. Where it differs: the fork's audio shiny
-    check is the visual intro check, read before the name as the fork does; the
-    Fly is GamePilot's ({!Fly}, by the [fly_slot] member); the Repel is found by
-    name ({!Bag_items}) rather than on the bag's second row. *)
+(** Finding the roaming legendary after its timed release: the ferry from One
+    Island, a Fly to Pallet Town, a Repel and turns at Route 1's edge until its
+    battle. Ported from [encounter_roamer] and its travels in
+    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp]. Unlike
+    the fork: a visual intro shiny check (not audio), GamePilot's {!Fly}, and
+    the Repel found by name; the .ml says more. *)
 
 type config = {
   fly_slot : int;  (** The party slot of the member that flies, from 1. *)
