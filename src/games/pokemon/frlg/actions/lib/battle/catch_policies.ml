@@ -82,16 +82,20 @@ let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
 
 let phase1_policy ?(ball_name = default_ball_name)
     ?(max_balls = default_max_balls) ?(max_turns = default_max_turns)
-    (s : phase1_slots) : CS.policy =
+    ?(medicines = []) (s : phase1_slots) : CS.policy =
   let wall =
     Option.map
       (fun slot : CS.wall_config ->
         { slot; heal_move_slot = None; hp_floor = default_hp_floor })
       s.wall_slot
   in
-  build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot:s.sleeper_slot
-    ~spore_move:s.spore_move ~swiper_slot:s.swiper_slot
-    ~false_swipe_move:s.false_swipe_move ~wall ~send_in_order:s.send_in_order
+  {
+    (build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot:s.sleeper_slot
+       ~spore_move:s.spore_move ~swiper_slot:s.swiper_slot
+       ~false_swipe_move:s.false_swipe_move ~wall ~send_in_order:s.send_in_order)
+    with
+    medicines;
+  }
 
 let phase2_policy ?(ball_name = default_ball_name)
     ?(max_balls = default_max_balls) ?(max_turns = default_max_turns)

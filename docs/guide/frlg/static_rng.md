@@ -150,7 +150,7 @@ catch it, check the Summary star, and save manually.
   `static_poke_flute`, `static_walk_up`), since a Poké Flute tune or a step lands the advances far
   from a talk. A trigger that
   has learned none starts from 0 and corrects it on its first miss.
-- Plan-level parameters (`trigger`, `attempts`, `catch_mode`, `status_move`, `wall_slot`,
+- Plan-level parameters (`trigger`, `attempts`, `catch_mode`, `status_move`, `wall_slot`, `medicines`,
   `boot_offset_ms`, `ingame_offset`, `visual_shiny_check`) are configured in the plans; `--options`
   sets `target`, `ball`, `balls`, `tid`, and `sid`. The plan's `species` is the target when
   `--options target` is not given.
@@ -158,6 +158,10 @@ catch it, check the Summary star, and save manually.
   against a foe that would knock the sleeper out on a second switch-in, as paralysis lasts.
 - `wall_slot` (1-6, `phase1` only) names a tank the False Swiper retreats to before balls; it is
   also the first sent in after a faint.
+- `medicines` (`phase1` only; default `["full-restore", "max-potion"]`) are the Bag medicines the
+  member on the field takes at half HP or below, tried in order and found by name in the Items
+  pocket. The log names each one used and how many are left; once none is left the catch goes on
+  without. `[]` heals not at all. Revives are not used.
 
 ## How it works
 
