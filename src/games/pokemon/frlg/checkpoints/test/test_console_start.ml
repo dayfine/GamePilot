@@ -863,6 +863,33 @@ let test_rng_party_room_and_needs () =
         Need.Item_at_least
           { item = "leaf-stone"; count = 1; for_ = "use_evolution_stone" };
       ]);
+  let catch_plan =
+    decode "evolve_catch"
+      {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
+         "checkpoint": {"id": "evolve_catch", "title": "Evolve a caught Oddish",
+           "events": [
+             {"id": "e", "kind": "game_action", "action": "evolve_catch",
+              "args": {"species": "oddish"}}]},
+         "execution": {"menu": "full"}}|}
+  in
+  let evolve =
+    Result.get_ok
+      (Run_options.check
+         [ Frlg_actions.Evolve_catch.declared ]
+         [ ("evolve", "gloom:21,vileplume:leaf-stone") ])
+  in
+  check "evolve_catch with --options evolve: its candies and stone"
+    (Result.get_ok
+       (Plan_needs.needs ~options:evolve stocks ~before:None catch_plan)
+    = [
+        Need.Member { species = "oddish"; for_ = "evolve_catch" };
+        Need.Item_at_least
+          { item = "rare-candy"; count = 1; for_ = "evolve_catch" };
+        Need.Item_at_least
+          { item = "leaf-stone"; count = 1; for_ = "evolve_catch" };
+      ]);
+  check "evolve_catch without it: nothing"
+    (Result.get_ok (Plan_needs.needs stocks ~before:None catch_plan) = []);
   let static_plan =
     decode "static"
       {|{"format": "gamepilot-checkpoint/1", "game": "frlg",

@@ -76,8 +76,10 @@ let deposit_count = function
   | Identified l -> List.length l
   | Holding_no_mail -> 1
 
-let deposit ~where args =
+let deposit ~options ~where args =
   let* member = J.string_opt ~where "member" args in
+  let* evolved = J.bool_or ~where ~default:false "evolved" args in
+  let stored = if evolved then Evolve_catch.stored_as options else Fun.id in
   let named = List.filter (fun k -> J.has k args) [ "species"; "members" ] in
   match member with
   | _ when List.length named + Option.fold ~none:0 ~some:(fun _ -> 1) member > 1
@@ -89,10 +91,10 @@ let deposit ~where args =
   | None ->
       let* species = J.field ~where "species" args in
       let+ species = J.strings (where ^ "species") species in
-      Members species
+      Members (List.map stored species)
 
-let pc_deposit ~where args =
-  let* d = deposit ~where args in
+let pc_deposit ~options ~where args =
+  let* d = deposit ~options ~where args in
   let members = deposit_count d in
   let+ to_ = Deposit_target.decode ~where ~members args in
   Pc_deposit (d, to_)
@@ -162,6 +164,7 @@ let read_caught ~where args =
   Read_caught { at_least }
 
 let into make read ~where args = Result.map make (read ~where args)
+let item ~where args = J.string ~where "item" args
 let no_args request ~where:_ _ = Ok request
 
 let readers ~options stocks =
@@ -189,15 +192,11 @@ let readers ~options stocks =
     ("surf", no_args Surf);
     ( "verify_mail_glitch",
       into (fun m -> Verify_mail_glitch m) (Action_args.member ~options) );
-    ("pc_deposit", pc_deposit);
+    ("pc_deposit", pc_deposit ~options);
     ("pc_withdraw", into (fun p -> Pc_withdraw p) Pc_withdraw_args.of_args);
-    ( "pick_up_item",
-      into (fun i -> Pick_up_item i) (fun ~where a -> J.string ~where "item" a)
-    );
+    ("pick_up_item", into (fun i -> Pick_up_item i) item);
     ("read_caught", read_caught);
-    ( "register_item",
-      into (fun i -> Register_item i) (fun ~where a -> J.string ~where "item" a)
-    );
+    ("register_item", into (fun i -> Register_item i) item);
     ("heal_party", into (fun c -> Heal_party c) Party_heal.of_args);
   ]
 
