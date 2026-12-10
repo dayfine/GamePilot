@@ -1,0 +1,145 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 063, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_63), move_from_medali_to_glaseado_mountain marker 4 (the fork's ridden creek crossing)",
+    "notes": "Starts on the road's bend at (741, 1118) on medali_montenevera, where 09.02 ends. Rides the road north to the creek, across its ford at (840, 862), where the road meets the water (about 12 px of it swum or waded, as the fork rides across there), and up the north bank to the road's T junction at (827, 834): about 334 px, 25 s, waypoints on the centreline as 09.02's. Ends on the north bank at the junction, on foot."
+  },
+  "checkpoint": {
+    "id": "09.03-ride-over-creek",
+    "title": "Ride the road north over the creek's ford",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "ride_over_creek",
+        "time_limit_s": 900,
+        "kind": "walk",
+        "why": "north along the road, over the creek's ford and up the north bank to the T junction, as the fork's ridden marker 4; its wild battles start on Flamethrower (move slot 1), keeping Torch Song's 10 PP for the bosses",
+        "args": {
+          "map": "medali_montenevera",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "road_38",
+              "to": [739, 1104],
+              "radius": 8
+            },
+            {
+              "name": "road_39",
+              "to": [739, 1093],
+              "radius": 8
+            },
+            {
+              "name": "road_40",
+              "to": [739, 1072],
+              "radius": 8
+            },
+            {
+              "name": "road_41",
+              "to": [744, 1054],
+              "radius": 8
+            },
+            {
+              "name": "road_42",
+              "to": [751, 1043],
+              "radius": 8
+            },
+            {
+              "name": "road_43",
+              "to": [761, 1029],
+              "radius": 8
+            },
+            {
+              "name": "road_44",
+              "to": [772, 1017],
+              "radius": 8
+            },
+            {
+              "name": "road_45",
+              "to": [779, 1009],
+              "radius": 8
+            },
+            {
+              "name": "road_46",
+              "to": [791, 1000],
+              "radius": 8
+            },
+            {
+              "name": "road_47",
+              "to": [803, 988],
+              "radius": 8
+            },
+            {
+              "name": "road_48",
+              "to": [818, 972],
+              "radius": 8
+            },
+            {
+              "name": "road_49",
+              "to": [828, 960],
+              "radius": 8
+            },
+            {
+              "name": "road_50",
+              "to": [837, 948],
+              "radius": 8
+            },
+            {
+              "name": "road_51",
+              "to": [845, 934],
+              "radius": 8
+            },
+            {
+              "name": "road_52",
+              "to": [854, 917],
+              "radius": 8
+            },
+            {
+              "name": "road_53",
+              "to": [857, 901],
+              "radius": 8
+            },
+            {
+              "name": "road_54",
+              "to": [854, 878],
+              "radius": 8
+            },
+            {
+              "name": "off_road_55",
+              "to": [843, 867],
+              "radius": 8
+            },
+            {
+              "name": "off_road_57",
+              "to": [832, 854],
+              "radius": 8
+            },
+            {
+              "name": "road_58",
+              "to": [827, 841],
+              "radius": 8
+            },
+            {
+              "name": "road_60",
+              "to": [827, 835],
+              "radius": 8
+            },
+            {
+              "name": "road_61",
+              "to": [827, 834],
+              "radius": 8
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

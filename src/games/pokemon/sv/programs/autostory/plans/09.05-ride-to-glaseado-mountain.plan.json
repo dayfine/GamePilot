@@ -1,0 +1,135 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 063, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_63), move_from_medali_to_glaseado_mountain markers 7 to 11 and its fly_to_overlapping_flypoint; the heal is GamePilot's own",
+    "notes": "Starts at the road's Y fork, (865, 564) on medali_montenevera, where 09.04 ends. Rides the fork's west branch to the road's end at (821, 534), then over the snow in straight legs between landmarks read off the map, as on open ground (few long straight legs, not many corrected waypoints): north-west to (770, 495), north to (763, 461), north-north-west up the ridge to (740, 391) and east-north-east to (785, 374), at the foot of a snow wall the map does not show, under the Pokecenter's plateau (two runs rode into it heading north-east, 2026-12-10). So it rides east along the wall's foot to its east end at (831, 374), north up the slope there to the plateau's top at (833, 357), then north-west to (822, 346) and west to Glaseado Mountain Pokecenter's icon at (805, 349), ending within 3 px of it, as the flypoint registers only next to the building: from the north-east, as the fork's last marker (past the Pokecenter, then back south-west) comes at it. The way round was found by hand probes from the failed run's stop. Then flies to it, as the fork's fly_to_overlapping_flypoint, which registers the flypoint, and heals at the counter (the wild Pokemon on the snow are Lv34 to 42, and Torch Song's PP runs out on the rides from Medali). Where it differs: the fork walks on foot to its markers; the heal is ours. Ends at Glaseado Mountain Pokecenter's counter, on foot."
+  },
+  "checkpoint": {
+    "id": "09.05-ride-to-glaseado-mountain",
+    "title": "Ride up the snow to Glaseado Mountain Pokecenter and heal",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "ride_to_pokecenter",
+        "time_limit_s": 900,
+        "kind": "walk",
+        "why": "the road's west branch to its end, then straight legs over the snow and up the ridge, east along the foot of the snow wall below the Pokecenter to its east end, north up the slope there onto the plateau and west to Glaseado Mountain Pokecenter, as the fork's markers 7 to 11; its wild battles start on Flamethrower (move slot 1), keeping Torch Song's 10 PP for the bosses",
+        "args": {
+          "map": "medali_montenevera",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "road_83",
+              "to": [856, 556],
+              "radius": 8
+            },
+            {
+              "name": "road_84",
+              "to": [842, 551],
+              "radius": 8
+            },
+            {
+              "name": "road_85",
+              "to": [831, 542],
+              "radius": 8
+            },
+            {
+              "name": "road_86",
+              "to": [821, 534],
+              "radius": 8
+            },
+            {
+              "name": "snow_01",
+              "to": [770, 495],
+              "radius": 6
+            },
+            {
+              "name": "snow_02",
+              "to": [763, 461],
+              "radius": 6
+            },
+            {
+              "name": "ridge_top",
+              "to": [740, 391],
+              "radius": 6
+            },
+            {
+              "name": "snow_03",
+              "to": [785, 374],
+              "radius": 6
+            },
+            {
+              "name": "wall_foot",
+              "to": [812, 378],
+              "radius": 5
+            },
+            {
+              "name": "wall_east_end",
+              "to": [831, 374],
+              "radius": 5
+            },
+            {
+              "name": "slope_top",
+              "to": [833, 357],
+              "radius": 5
+            },
+            {
+              "name": "plateau",
+              "to": [822, 346],
+              "radius": 5
+            },
+            {
+              "name": "pokecenter",
+              "to": [805, 349],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "fly_here",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "register Glaseado Mountain's flypoint and prove the place, as the fork's fly_to_overlapping_flypoint"
+      },
+      {
+        "id": "walk_to_counter",
+        "kind": "walk",
+        "why": "north into the nurse's counter, A until her first line, as 07.05 at Cascarrafa (West): the fly lands facing the counter",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "yes to resting the party, through the heal",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "close",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

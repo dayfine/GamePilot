@@ -1,0 +1,113 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 070, PokemonSV_AutoStory_Segment_28.cpp (checkpoint_70), its fly to Glaseado Mountain Pokecenter, move_from_glaseado_mountain_to_montenevera and fly_to_overlapping_flypoint",
+    "notes": "DRAFT, not passed: its ride east is blocked past ice_03 (see below). Starts at Glaseado Mountain Pokecenter's counter, where 09.05 ends. Flies to Medali (West) and back to Glaseado Mountain, as the fork flies back there before its walk (both flies ran on console A, Scarlet, 2026-12-10: the cursor snapped onto the right Pokecenter icon each time, so the new places' map points hold), then to the flypoint it stands at, so the ride starts from the landing. Then rides east in straight legs between landmarks read off medali_montenevera: (822, 351) east of the Pokecenter, (952, 357) and (988, 334), the part that ran (two runs and a probe): the 'frozen ponds' there are open water, which the ride swims. Beyond (988, 334) a waterfall stands across the way at x about 997 (the lake east of it is higher; the map's narrow channel there is the waterfall), so the legs on toward (1064, 345), (1139, 341), (1179, 356), (1234, 363) and (1295, 386) to Montenevera's west street at (1345, 384) and the 70-degree leg to Montenevera Pokecenter's icon at (1393, 367) are untested and need a land route round the lake, from the fork's markers. At night the minimap read about 20 px east of the map checks by the waterfall; check legs there by daylight. A point south of the Pokecenter, (805, 359), was dropped: it is under the building's south edge, where side-steps could not reach it. Where it differs: the fork walks to seven markers, riding only the last. Ends at Montenevera Pokecenter, on foot."
+  },
+  "checkpoint": {
+    "id": "09.06-ride-to-montenevera",
+    "title": "Ride east over the ice to Montenevera Pokecenter",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "fly_to_medali_west",
+        "kind": "fly",
+        "why": "away from Glaseado Mountain, to prove its map point as a fly's start",
+        "args": {
+          "from": "glaseado_mountain_pokecenter",
+          "to": "medali_west_pokecenter"
+        }
+      },
+      {
+        "id": "fly_to_glaseado_mountain",
+        "kind": "fly",
+        "why": "back to Glaseado Mountain Pokecenter, as the fork's fly before its walk",
+        "args": {
+          "from": "medali_west_pokecenter",
+          "to": "glaseado_mountain_pokecenter"
+        }
+      },
+      {
+        "id": "land_at_pokecenter",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "to Glaseado Mountain Pokecenter's landing pose, so the ride starts from it"
+      },
+      {
+        "id": "ride_to_montenevera",
+        "time_limit_s": 900,
+        "kind": "walk",
+        "why": "east over the snow and the frozen ponds to Montenevera's west street, then at 70 degrees to its Pokecenter, as the fork's seven markers; its wild battles start on Flamethrower (move slot 1), keeping Torch Song's 10 PP for the bosses",
+        "args": {
+          "map": "medali_montenevera",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "ice_01",
+              "to": [822, 351],
+              "radius": 6
+            },
+            {
+              "name": "ice_02",
+              "to": [952, 357],
+              "radius": 6
+            },
+            {
+              "name": "ice_03",
+              "to": [988, 334],
+              "radius": 6
+            },
+            {
+              "name": "ice_04",
+              "to": [1064, 345],
+              "radius": 6
+            },
+            {
+              "name": "ice_05",
+              "to": [1139, 341],
+              "radius": 6
+            },
+            {
+              "name": "ice_06",
+              "to": [1179, 356],
+              "radius": 6
+            },
+            {
+              "name": "ice_07",
+              "to": [1234, 363],
+              "radius": 6
+            },
+            {
+              "name": "ice_08",
+              "to": [1295, 386],
+              "radius": 6
+            },
+            {
+              "name": "west_street",
+              "to": [1345, 384],
+              "radius": 5
+            },
+            {
+              "name": "pokecenter",
+              "to": [1393, 367],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "fly_here",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "register Montenevera's flypoint and prove the place, as the fork's fly_to_overlapping_flypoint"
+      }
+    ]
+  }
+}

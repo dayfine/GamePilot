@@ -1,0 +1,200 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 063, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_63), move_from_medali_to_glaseado_mountain markers 1 to 3",
+    "notes": "Starts at Medali (West) Pokecenter's Mart counter, where 09.01 ends. Flies to the flypoint the player stands at, so the ride starts from the fly's landing pose, about (411, 1481) on medali_montenevera, whether the save was reloaded or 09.01 just passed. Then rides the road north-east out of Medali on the stitched map medali_montenevera, waypoints on the road's centreline at most 25 px apart (the thin tan line; the wide brown bands are cliffs), read from the colour mosaic with dev/maps/sv_route_plan.py, to the road's bend at (741, 1118): about 513 px, 39 s. Its first point is 08.05's street_a, the street north of the Pokecenter. Where it differs: the fork walks to three map markers on foot from Medali (East); this rides the road from Medali (West), where 09.01 heals. Ends on the road at the bend, on foot."
+  },
+  "checkpoint": {
+    "id": "09.02-ride-medali-north",
+    "title": "Ride the road north out of Medali to its bend",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "land_at_pokecenter",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "back to Medali (West) Pokecenter's landing pose, so the ride starts from it"
+      },
+      {
+        "id": "ride_to_bend",
+        "time_limit_s": 900,
+        "kind": "walk",
+        "why": "the road north-east out of Medali to its bend at (741, 1118), as the fork's markers 1 to 3; its wild battles start on Flamethrower (move slot 1), keeping Torch Song's 10 PP for the bosses",
+        "args": {
+          "map": "medali_montenevera",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "street_a",
+              "to": [422, 1451],
+              "radius": 8
+            },
+            {
+              "name": "road_04",
+              "to": [428, 1443],
+              "radius": 8
+            },
+            {
+              "name": "road_05",
+              "to": [438, 1432],
+              "radius": 8
+            },
+            {
+              "name": "road_07",
+              "to": [446, 1427],
+              "radius": 8
+            },
+            {
+              "name": "road_09",
+              "to": [456, 1422],
+              "radius": 8
+            },
+            {
+              "name": "road_10",
+              "to": [465, 1416],
+              "radius": 8
+            },
+            {
+              "name": "road_11",
+              "to": [470, 1411],
+              "radius": 8
+            },
+            {
+              "name": "road_12",
+              "to": [483, 1401],
+              "radius": 8
+            },
+            {
+              "name": "road_13",
+              "to": [498, 1389],
+              "radius": 8
+            },
+            {
+              "name": "road_14",
+              "to": [516, 1376],
+              "radius": 8
+            },
+            {
+              "name": "road_15",
+              "to": [529, 1365],
+              "radius": 8
+            },
+            {
+              "name": "road_17",
+              "to": [540, 1358],
+              "radius": 8
+            },
+            {
+              "name": "road_18",
+              "to": [549, 1350],
+              "radius": 8
+            },
+            {
+              "name": "road_19",
+              "to": [565, 1338],
+              "radius": 8
+            },
+            {
+              "name": "road_20",
+              "to": [572, 1335],
+              "radius": 8
+            },
+            {
+              "name": "road_21",
+              "to": [580, 1332],
+              "radius": 8
+            },
+            {
+              "name": "road_22",
+              "to": [594, 1319],
+              "radius": 8
+            },
+            {
+              "name": "road_23",
+              "to": [603, 1311],
+              "radius": 8
+            },
+            {
+              "name": "road_24",
+              "to": [609, 1308],
+              "radius": 8
+            },
+            {
+              "name": "road_25",
+              "to": [625, 1295],
+              "radius": 8
+            },
+            {
+              "name": "road_26",
+              "to": [644, 1279],
+              "radius": 8
+            },
+            {
+              "name": "road_27",
+              "to": [660, 1265],
+              "radius": 8
+            },
+            {
+              "name": "road_28",
+              "to": [670, 1257],
+              "radius": 8
+            },
+            {
+              "name": "road_29",
+              "to": [681, 1249],
+              "radius": 8
+            },
+            {
+              "name": "road_30",
+              "to": [692, 1237],
+              "radius": 8
+            },
+            {
+              "name": "road_31",
+              "to": [706, 1223],
+              "radius": 8
+            },
+            {
+              "name": "road_32",
+              "to": [715, 1212],
+              "radius": 8
+            },
+            {
+              "name": "road_33",
+              "to": [725, 1195],
+              "radius": 8
+            },
+            {
+              "name": "road_34",
+              "to": [734, 1178],
+              "radius": 8
+            },
+            {
+              "name": "road_35",
+              "to": [742, 1158],
+              "radius": 8
+            },
+            {
+              "name": "road_36",
+              "to": [742, 1137],
+              "radius": 8
+            },
+            {
+              "name": "road_37",
+              "to": [741, 1118],
+              "radius": 8
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

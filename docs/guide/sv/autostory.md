@@ -44,6 +44,8 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 08.01 to 08.08 go from Kofu's Gym to Larry's in Medali, along PA's route: fly to Porto Marinada and heal, ride the road north-east over two bridges to Medali (West)'s Pokécenter, talk to Nemona and the Gym's receptionist, then heal and buy 10 Super Potions at Medali (West)'s Pokécenter (PA's log says East, but its flies land at West). They end by walking into the Treasure Eatery, ordering the secret menu (Grilled Rice Balls, medium serving, extra crispy, lemon) and beating Larry, then Nemona. The ride is three checkpoints, each ending on a bridge's far end or at the Pokécenter: waypoints on the road's centreline on a stitched map of the stretch (porto_marinada_medali), so a wild battle on the way does not throw it off. The map shows no road for about 95 px between the road east of Porto Marinada and the trail to the first bridge, so 08.02 crosses that bit of grass. In Medali the rides follow the streets on the same map to the Gym's and the Treasure Eatery's doors, since PA's timed legs start from another landing; the Medali places are read from the stitched map. A wild battle on the three rides starts with the lead's second move (move slot 1, the walk's `wild_move`) rather than its first, where the game puts the cursor, so the first move's PP are left for the bosses.
 
+09.01 to 09.06 go from Larry's Gym north to Glaseado Mountain and east toward Montenevera, along PA's route. 09.01 walks out of the Gym, flies to Medali (West)'s Pokécenter as 08.06 does, heals and buys 5 Hyper Potions (on five badges the shop's list has grown to 19 rows). 09.02 to 09.04 ride the road north out of Medali, over a creek's ford (the ride swims a few steps) and up to the road's fork below the snow, waypoints on the road's centreline on a stitched map of the stretch (medali_montenevera). 09.05 rides straight legs over the snow and up a ridge to Glaseado Mountain's Pokécenter: a snow wall the map does not show stands under the Pokécenter's plateau, so the ride goes round its east end and comes at the Pokécenter from the north-east, then registers the flypoint and heals. The rides' wild battles start on the lead's second move, Flamethrower, keeping Torch Song's PP for bosses. 09.01 to 09.05 passed on Scarlet. 09.06, the ride east to Montenevera, is a draft: the lakes east of Glaseado Mountain are open water, and a waterfall blocks its straight line about a third of the way, so it needs a land route.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -196,6 +198,12 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 08.06-medali-heal-and-mart | Fly to Medali (West) Pokecenter, heal and buy Super Potions |
 | 08.07-walk-to-treasure-eatery | Ride from Medali (West) Pokecenter into the Treasure Eatery |
 | 08.08-larry | Order the secret menu and beat Larry, the Medali Gym Leader |
+| 09.01-medali-heal-and-mart | Fly to Medali (West) Pokecenter, heal and buy Hyper Potions |
+| 09.02-ride-medali-north | Ride the road north out of Medali to its bend |
+| 09.03-ride-over-creek | Ride the road north over the creek's ford |
+| 09.04-ride-to-road-fork | Ride the road north to its Y fork below the snow |
+| 09.05-ride-to-glaseado-mountain | Ride up the snow to Glaseado Mountain Pokecenter and heal |
+| 09.06-ride-to-montenevera | Ride east over the ice to Montenevera Pokecenter |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
