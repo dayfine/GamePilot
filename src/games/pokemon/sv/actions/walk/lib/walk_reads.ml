@@ -52,10 +52,9 @@ let midpoint (a : Leg.point) (b : Leg.point) : Leg.point =
    the overworld up, and the walk goes on as [fallback] says. *)
 let map_stuck_code = "overworld_failed"
 
-(* The map check's read of the player within reach of both [a] and [b]:
-   [Ok None] when it fails with the overworld back. *)
-let map_between steps (a : Leg.point) (b : Leg.point) ~fallback =
-  let around = (midpoint a b, (distance a b /. 2.) +. between_slack_px) in
+(* The map check's read of the player within [around]: [Ok None] when it
+   fails with the overworld back, and the walk goes on as [fallback] says. *)
+let map_check steps ~around ~fallback =
   match steps.read_on_map ~around with
   | Ok p ->
       steps.log
@@ -68,12 +67,19 @@ let map_between steps (a : Leg.point) (b : Leg.point) ~fallback =
         (Printf.sprintf "the map check failed (%s); %s." c.code fallback);
       Ok None
 
+(* Map pixels within reach of both [a] and [b]. *)
+let around_both (a : Leg.point) (b : Leg.point) =
+  (midpoint a b, (distance a b /. 2.) +. between_slack_px)
+
 (* On featureless ground the minimap can misread the same far spot twice
    in a row; a repeated jump is checked on the map, and taken only when the
    map does not read. *)
 let repeated_jump steps ~from:(f : Leg.point) (p : Leg.point) =
   log_repeat steps (Some p);
-  let* checked = map_between steps f p ~fallback:"taking the repeated read" in
+  let* checked =
+    map_check steps ~around:(around_both f p)
+      ~fallback:"taking the repeated read"
+  in
   Ok (if Option.is_some checked then checked else Some p)
 
 let read_near steps ~reach ~from ~hold_ms =
@@ -129,7 +135,8 @@ let rec start_read_left steps (w : Leg.waypoint) ~left ~last =
 let far_start_on_map steps (w : Leg.waypoint) p =
   log_far_start steps w p;
   let* checked =
-    map_between steps p w.pin ~fallback:("reading again near " ^ w.name)
+    map_check steps ~around:(around_both p w.pin)
+      ~fallback:("reading again near " ^ w.name)
   in
   match checked with
   | Some _ -> Ok checked
@@ -181,24 +188,8 @@ let log_off_reckoned steps ~hold_px ~reckoned p =
        (point_text (Some reckoned))
        (reckon_tolerance_px ~hold_px))
 
-let log_map_failed steps ~reckoned (c : Engine_run.Failure.cause) =
-  steps.log
-    (Printf.sprintf
-       "the map check failed (%s); going on from the dead-reckoned end %s."
-       c.code
-       (point_text (Some reckoned)))
-
-let map_read steps ~around ~reckoned =
-  match steps.read_on_map ~around with
-  | Ok p ->
-      steps.log
-        (Printf.sprintf "the map check read %s: going on from it."
-           (point_text (Some p)));
-      Ok (Some p)
-  | Error c when c.code = map_stuck_code -> Error c
-  | Error c ->
-      log_map_failed steps ~reckoned c;
-      Ok None
+let from_reckoned reckoned =
+  "going on from the dead-reckoned end " ^ point_text (Some reckoned)
 
 let read_again_near steps ~hold_px ~reach ~reckoned =
   let* again = steps.read_position ~last:(Some reckoned) in
@@ -212,7 +203,8 @@ let read_again_near steps ~hold_px ~reach ~reckoned =
       steps.log
         (Printf.sprintf "read %s still disagrees: checking on the map."
            (point_text again));
-      map_read steps ~around:(reckoned, reach) ~reckoned
+      map_check steps ~around:(reckoned, reach)
+        ~fallback:(from_reckoned reckoned)
 
 let check_reckoned steps ~reach ~from ~reckoned ~hold_px (p : Leg.point) =
   if
