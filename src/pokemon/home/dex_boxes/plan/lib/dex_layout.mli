@@ -12,14 +12,30 @@ type section = {
 }
 (** A run of destination boxes holding one group of species. *)
 
+type odd_box_sync = {
+  synced_section : string;  (** ["sv_only"] or ["swsh_only"]. *)
+  first : int;  (** The first National Dex number synced from odd boxes. *)
+  last : int;  (** The last one. *)
+  odd_boxes : int list;
+      (** The living dex boxes that hold them: {!odd_box} of each number. *)
+}
+(** A National Dex range of one section's game that the game syncs straight from
+    the living dex's odd boxes, so the section leaves it out. *)
+
 type t = {
   sections : section list;
       (** The three sections, in the order above: their boxes follow on. *)
   sv_milestones : (string * int) list;
       (** SV milestones by name: how many [sv_only] species, from the first,
           they fill besides the overlap section. *)
+  odd_box_sync : odd_box_sync list;
+      (** The ranges synced from odd boxes; no section lists their species. *)
 }
 (** The whole layout, before it is placed at a first box. *)
+
+val odd_box : int -> int
+(** The living dex box that holds a National Dex number's canonical copy: box
+    [2k - 1] holds numbers [30(k - 1) + 1] to [30k]. *)
 
 val section_names : string list
 (** The sections a layout has, in order. *)
@@ -45,17 +61,14 @@ type selection = {
   targets : target list;  (** The milestone's targets, in layout order. *)
   boxes : int list;  (** The boxes the milestone's targets sit in. *)
   all_targets : target list;  (** Every target of the layout. *)
+  odd_boxes : odd_box_sync list;
+      (** The odd box ranges of the milestone's sections. *)
   milestone : string;
 }
 (** The targets one run works on. *)
 
-val select :
-  t ->
-  source_boxes:int list ->
-  start:int ->
-  milestone:string ->
-  (selection, string) result
+val select : t -> start:int -> milestone:string -> (selection, string) result
 (** The layout placed from HOME box [start], narrowed to [milestone] (["all"],
-    ["galar_400"]: the sections SwSh needs, or one of the layout's SV ones). An
-    error when the layout does not fit from [start], would cover one of
-    [source_boxes], or the milestone is unknown. *)
+    ["galar_400"]: the sections SwSh needs, or one of the layout's SV ones); it
+    may cover source boxes, to re-pack an old placement in place. An error when
+    the layout does not fit from [start], or the milestone is unknown. *)

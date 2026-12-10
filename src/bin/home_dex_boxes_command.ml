@@ -137,9 +137,7 @@ let run f =
   let* inventory, start = validate f in
   let* source_boxes = Source_boxes.parse f.source_boxes in
   let* layout = read_layout f in
-  let* selection =
-    Dex_layout.select layout ~source_boxes ~start ~milestone:f.milestone
-  in
+  let* selection = Dex_layout.select layout ~start ~milestone:f.milestone in
   if f.audit then audit ~source_boxes inventory selection
   else plan f ~source_boxes inventory selection
 
