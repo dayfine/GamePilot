@@ -30,7 +30,7 @@ let make ~log : Evolution_stone.game_steps =
   {
     open_bag = open_bag ~log;
     use_on;
-    level_up = Rare_candy_steps.party_menu_game_steps ~log;
+    level_up = Rare_candy_steps.party_menu_game_steps ~log ();
     close_bag = close_bag ~log;
     log;
   }

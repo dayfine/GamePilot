@@ -28,10 +28,14 @@ val evolution_hold_ms : int
     sparkles) lasts some seconds before the sprites cycle. Unmeasured. *)
 
 val party_menu_game_steps :
-  log:(string -> unit) -> Pokemon_battle.Level_up.game_steps
+  ?back:(Effects.measurements -> bool) ->
+  log:(string -> unit) ->
+  unit ->
+  Pokemon_battle.Level_up.game_steps
 (** The party menu's {!Pokemon_battle.Level_up.game_steps}: a stats window
     pressed through (both pages) is one {!Pokemon_battle.Level_up.Stats};
-    {!Pokemon_battle.Level_up.Back} is the bag. *)
+    {!Pokemon_battle.Level_up.Back} is [back], where the item came from: the bag
+    (default), or the TM case ({!Tm_teach_steps}). *)
 
 val choose_party_slot : slot:int -> unit -> unit
 (** After USE on an item for a member: the party read, the slot (from 1) chosen,

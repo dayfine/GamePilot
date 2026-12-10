@@ -14,3 +14,6 @@ val move_names : unit -> Frlg_text.Move_names.t
 
 val species_names : unit -> Frlg_text.Species_names.t
 (** English: (slug, name) of every species. *)
+
+val tm_moves : unit -> Frlg_text.Tm_moves.t
+(** The moves the TMs and HMs teach, as the TM case shows them. *)

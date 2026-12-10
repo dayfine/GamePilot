@@ -208,6 +208,7 @@ let handlers ctx =
   @ Mail_glitch_use.handlers ~log:ctx.log ~party:ctx.party ~options:ctx.options
   @ Candy_actions.handlers ~log:ctx.log ~party:ctx.party ~options:ctx.options
   @ Stone_actions.handlers ~log:ctx.log ~party:ctx.party
+  @ Tm_teach_steps.handlers ~log:ctx.log ~party:ctx.party ~options:ctx.options
   @ Ace_mail.handlers ~log:ctx.log ~party:ctx.party
   @ Box_rename.handlers ~log:ctx.log
   @ Box_census.handlers ~log:ctx.log

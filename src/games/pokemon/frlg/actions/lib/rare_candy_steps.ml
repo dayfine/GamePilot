@@ -37,7 +37,7 @@ let forget_list = Level_up_screens.forget_list
 let question = Level_up_screens.question party_menu
 let classify = Level_up_screens.classify party_menu
 let arrow m = Dialog.advance_arrow m || Battle_text_arrow.advance_arrow m
-let watched m = classify m <> None || arrow m
+let watched classify m = classify m <> None || arrow m
 let press_a () = M.press ~cooldown_ms:page_press_ms Wire.A
 
 type party_choose_timing = { input_ms : int; press_ms : int; max_presses : int }
@@ -99,26 +99,26 @@ let still_since m ~quiet_since =
   if not (Dialog.dialog_up m) then None
   else Some (Option.value quiet_since ~default:(Effects.now ()))
 
-let rec next_look ~started ~quiet_since =
+let rec next_look classify ~started ~quiet_since =
   if timed_out started then Level_up.Timed_out
   else
-    match Effects.await ~timeout_ms:look_ms watched with
-    | Holds m -> on_look m ~started
-    | Timeout -> quiet ~started ~quiet_since
+    match Effects.await ~timeout_ms:look_ms (watched classify) with
+    | Holds m -> on_look classify m ~started
+    | Timeout -> quiet classify ~started ~quiet_since
 
-and on_look m ~started =
+and on_look classify m ~started =
   match classify m with
   | Some look -> look
   | None ->
       press_a ();
-      next_look ~started ~quiet_since:None
+      next_look classify ~started ~quiet_since:None
 
-and quiet ~started ~quiet_since =
+and quiet classify ~started ~quiet_since =
   match Option.bind (Effects.read ()) (still_since ~quiet_since) with
   | Some since when Effects.now () -. since > float_of_int still_ms ->
       press_a ();
-      next_look ~started ~quiet_since:None
-  | since -> next_look ~started ~quiet_since:since
+      next_look classify ~started ~quiet_since:None
+  | since -> next_look classify ~started ~quiet_since:since
 
 let shows ~timeout_ms pred =
   match Effects.await ~timeout_ms pred with
@@ -134,8 +134,8 @@ let rec through_stats presses =
     press_a ();
     through_stats (presses - 1))
 
-let next () =
-  match next_look ~started:(Effects.now ()) ~quiet_since:None with
+let next classify () =
+  match next_look classify ~started:(Effects.now ()) ~quiet_since:None with
   | Stats who ->
       through_stats stats_presses;
       Level_up.Stats who
@@ -238,14 +238,24 @@ let close_bag ~log () =
       M.close_through_fades "the bag" Bag_screen.bag_open;
       M.settle_back ~label:"rare candy" ~log)
 
-let party_menu_game_steps ~log : Level_up.game_steps =
-  { next; open_list; read_list; forget; leave_list; decline; evolution; log }
+let party_menu_game_steps ?(back = in_bag) ~log () : Level_up.game_steps =
+  let classify = Level_up_screens.classify { party_menu with back } in
+  {
+    next = next classify;
+    open_list;
+    read_list;
+    forget;
+    leave_list;
+    decline;
+    evolution;
+    log;
+  }
 
 let make ~log : Rare_candy.game_steps =
   {
     open_bag = open_bag ~log;
     use_candy;
-    level_up = party_menu_game_steps ~log;
+    level_up = party_menu_game_steps ~log ();
     close_bag = close_bag ~log;
     log;
   }

@@ -29,3 +29,8 @@ let species_table =
   lazy (load_data Text.Data_files.species_names_eng Text.Species_names.load)
 
 let species_names () = Lazy.force species_table
+
+let tm_table =
+  lazy (load_data Text.Data_files.tm_hm_moves_eng Text.Tm_moves.load)
+
+let tm_moves () = Lazy.force tm_table

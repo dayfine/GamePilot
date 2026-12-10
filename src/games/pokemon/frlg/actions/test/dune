@@ -36,6 +36,7 @@
   test_rare_candy
   test_party_identity
   test_evolution_stone
+  test_tm_teach
   test_pacing
   test_console_actions
   test_warp_settle
@@ -81,6 +82,7 @@
   test_rare_candy
   test_party_identity
   test_evolution_stone
+  test_tm_teach
   test_pacing
   test_console_actions
   test_warp_settle
