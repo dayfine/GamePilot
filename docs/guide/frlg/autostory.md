@@ -32,6 +32,17 @@ the options again (the fork's return from SID Helper).
 
 ## Running it
 
+<!-- generated:options -->
+Give each as `--options KEY=VALUE`:
+
+| Key | Values | When not given | What it chooses |
+|---|---|---|---|
+| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
+<!-- /generated -->
+
+From 10.01 on, the plans fly: give `--options fly_slot=N`, the party slot of the member that knows
+Fly, with the commands below.
+
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
