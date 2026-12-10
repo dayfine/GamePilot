@@ -19,7 +19,11 @@ type dialog = Gift_dialog.t =
   | Lapras_gift
 [@@deriving show]
 
-type trigger = Static_encounter_presses.trigger = Talk | Poke_flute | Walk_up
+type trigger = Static_encounter_presses.trigger =
+  | Talk
+  | Poke_flute
+  | Walk_up
+  | Give_sapphire
 [@@deriving show]
 
 type prize = Gift_targets.prize = { row : int; coins : int } [@@deriving show]

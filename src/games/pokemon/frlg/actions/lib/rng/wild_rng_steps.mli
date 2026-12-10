@@ -46,6 +46,9 @@ val find_encounter :
     battle's screen within {!battle_timeout_ms}. A [Super_rod] cast with no bite
     resets with the next wait (counted in [fishing_resets]), up to 21 times. *)
 
+val battle_shows : unit -> bool
+(** Waits up to {!battle_timeout_ms} for the battle screen. *)
+
 val battle_timeout_ms : int
 (** 20 s: how long after the last press the wild battle's screen may take to
     show before the attempt fails. *)
