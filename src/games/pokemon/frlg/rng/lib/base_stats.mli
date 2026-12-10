@@ -5,8 +5,8 @@
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngStatsDatabase.{h,cpp}]
     (https://github.com/PokemonAutomation/Arduino-Source), reading PA/CC's
     [BaseStats.json] copied to [src/games/pokemon/frlg/assets/base_stats.json].
-    Deoxys is per game, not PA/CC's Normal Forme: [deoxys] is FireRed's Attack
-    Forme, [deoxys-defense] LeafGreen's Defense Forme (see [base_stats.ml]). *)
+    Deoxys is per game, not PA/CC's Normal Forme: [deoxys-attack] (FireRed),
+    [deoxys-defense] (LeafGreen); see [base_stats.ml]. *)
 
 type stats = {
   hp : int;  (** Hit Points. *)
@@ -47,7 +47,8 @@ val load : ?path:string -> unit -> (t, string) result
     {!Repo_io.Repo_files.locate}). *)
 
 val find : t -> string -> entry option
-(** Looks up a species by slug (case-insensitive, trimmed). *)
+(** Looks up a species by slug (case-insensitive, trimmed). A plain [deoxys]
+    finds [deoxys-attack], FireRed's forme. *)
 
 val nature_names : string array
 (** The 25 Gen 3 natures in standard Gen 3 order ([pid mod 25]): [0] = ["Hardy"]

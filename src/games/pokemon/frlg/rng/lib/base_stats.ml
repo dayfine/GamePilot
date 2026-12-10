@@ -3,8 +3,9 @@
 
    Deoxys differs from PA/CC's Normal Forme: each game has its own (pret
    pokefirered src/pokemon.c, sDeoxysBaseStats under FIRERED / LEAFGREEN).
-   "deoxys" is FireRed's Attack Forme, "deoxys-defense" LeafGreen's Defense
-   Forme; nothing knows a save's game yet, so "deoxys" is FireRed's. *)
+   "deoxys-attack" is FireRed's Attack Forme, "deoxys-defense" LeafGreen's
+   Defense Forme. Nothing knows a save's game yet, so a plain "deoxys" finds
+   FireRed's. *)
 
 module String_map = Map.Make (String)
 
@@ -116,8 +117,13 @@ let load ?path () =
   let* json = Repo_io.Json_file.read resolved in
   of_json json |> Result.map_error (fun e -> resolved ^ ": " ^ e)
 
+(* The forme a plain "deoxys" means: FireRed's, the only game played yet. *)
+let default_deoxys = "deoxys-attack"
+
 let find db species =
-  String_map.find_opt (String.lowercase_ascii (String.trim species)) db
+  match String.lowercase_ascii (String.trim species) with
+  | "deoxys" -> String_map.find_opt default_deoxys db
+  | slug -> String_map.find_opt slug db
 
 let gender_of_pid ~pid ~gender_threshold =
   match

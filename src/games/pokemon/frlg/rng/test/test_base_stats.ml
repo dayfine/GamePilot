@@ -147,9 +147,12 @@ let test_deoxys_attack_forme () =
   let db =
     Result.get_ok (Base_stats.load ~path:"../../assets/base_stats.json" ())
   in
-  let deoxys = Option.get (Base_stats.find db "deoxys") in
+  let deoxys = Option.get (Base_stats.find db "deoxys-attack") in
   let show s = String.concat "," (List.map string_of_int (Array.to_list s)) in
-  check_eq ~show "deoxys is Attack Forme"
+  check_eq ~show "a plain deoxys finds FireRed's Attack Forme"
+    (stat_array deoxys.base)
+    (stat_array (Option.get (Base_stats.find db "deoxys")).base);
+  check_eq ~show "deoxys-attack is FireRed's Attack Forme"
     [| 50; 180; 20; 180; 20; 150 |]
     (stat_array deoxys.base);
   let leafgreen = Option.get (Base_stats.find db "deoxys-defense") in
