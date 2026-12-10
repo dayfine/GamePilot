@@ -1,0 +1,29 @@
+== 00.00.plan.json
+== 00.01.plan.json
+below_the_flute: up 240, right 640, up; on PlayerHouse2F (7, 5) north, as planned
+onto_the_flute_tile: up 240, right 320; on PlayerHouse2F (8, 4) east, as planned
+above_the_door from (10, 3): down 1440, left 800, down; on PlayerHouse1F (6, 9) south, as planned
+above_the_door from (10, 4): down 1200, left 800, down; on PlayerHouse1F (6, 9) south, as planned
+short_of_barrys_door: left 1280, up 2640, left 640; on TwinleafTown (10, 12) west, as planned
+off_barrys_mat: up 240; on RivalHouse1F (6, 9) north, as planned
+below_barrys_stairs: left 800, up 1680, right; on RivalHouse1F (2, 3) east, as planned
+off_barrys_west_wall: right 320; on RivalHouse2F (4, 5) east, as planned
+up_to_barrys_back_wall from (3, 5): up 240; on RivalHouse2F (3, 4) north, as planned
+up_to_barrys_back_wall from (4, 5): up 240; on RivalHouse2F (4, 4) north, as planned
+up_to_barrys_back_wall from (5, 5): up 240; on RivalHouse2F (5, 4) north, as planned
+up_to_barrys_back_wall from (3, 6): up 480; on RivalHouse2F (3, 4) north, as planned
+up_to_barrys_back_wall from (4, 6): up 480; on RivalHouse2F (4, 4) north, as planned
+up_to_barrys_back_wall from (5, 6): up 480; on RivalHouse2F (5, 4) north, as planned
+above_barrys_door: down 1440, right 800, down; on RivalHouse1F (6, 9) south, as planned
+below_barrys_warning: right 1120; on TwinleafTown (15, 12) east, as planned
+barrys_warning: up 4800; on Route201 (15, 18) north, as planned
+away_from_barry: left 320, up 720; on Route201 (14, 16) north, as planned
+below_the_lake_entrance: left 4640, up 2400, left 320, up; on VerityLakefront (17, 14) north, as planned
+== 00.02.plan.json
+to_the_lake_entrance: up 240; on VerityLakefront (17, 13) north, as planned
+== 00.03.plan.json
+into_rowans_scene from (17, 14): down 1680; on VerityLakefront (17, 21) south, as planned
+into_rowans_scene from (17, 15): down 1440; on VerityLakefront (17, 21) south, as planned
+into_rowans_scene_on: right 3680; on Route201 (7, 14) east, as planned
+into_dawns_scene: left 640, up 8400, right 5440, up 2640, right 2240, down 720, right; on Route201 (63, 5) east, as planned
+into_dawns_scene_on: right 1280; on SandgemTown (7, 12) east, as planned

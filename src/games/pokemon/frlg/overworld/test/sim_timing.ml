@@ -3,7 +3,7 @@
 
 (* How long after a step's press each thing shows, in ms, and the battle's
    own times. *)
-type timing = {
+type timing = Grid_sim_fixtures.Overworld_sim.timing = {
   flash_ms : int;
   flash_shown_ms : int;  (** A flash's darkest frames last this long. *)
   battle_screen_ms : int;
