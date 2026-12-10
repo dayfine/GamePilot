@@ -61,7 +61,8 @@
   test_battle_catch_steps
   test_battle_medicine
   test_catch_ball_budget
-  test_new_game_steps)
+  test_new_game_steps
+  test_teach_move)
  (modules
   test_pc_deposit_steps
   test_pc_withdraw_steps
@@ -108,7 +109,8 @@
   test_battle_catch_steps
   test_battle_medicine
   test_catch_ball_budget
-  test_new_game_steps)
+  test_new_game_steps
+  test_teach_move)
  (deps
   mgba.probes.jsonl
   menus.mgba.probes.jsonl
