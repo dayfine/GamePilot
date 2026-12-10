@@ -27,49 +27,28 @@ let max_spread = 16.
    it far wider (170 seen), but its blue stays near the highlight's 0. *)
 let max_text_blue = 30.
 
-(* Sand, orange rocks, a sunset sky, a Team Star banner and the Mart's
-   highlighted row are yellow enough for the lead's strip, so where the lead's
-   card was probed it decides, as {!Main_menu.party_card} reads it: its corner,
-   the name's dark letters and the HP bar. A wire log recorded before those
-   boxes were probed reads the strip alone, as it did. *)
-let lead_lit m s =
-  match Main_menu.party_card m 0 with
-  | Some lit -> lit
-  | None ->
-      Menu_colors.yellow s
-      && (Switch.Solid_color.sum s.stddev <= max_spread
-         || s.mean.b <= max_text_blue)
+let old_lead_strip (s : Switch.Solid_color.stats) =
+  Menu_colors.yellow s
+  && (Switch.Solid_color.sum s.stddev <= max_spread || s.mean.b <= max_text_blue)
 
-let read_holds m id check =
-  Option.fold ~none:false ~some:check (Switch.Box_color.read m id)
-
-(* The menu has one highlight: rows 0 and 1, the panel's in the tutorial's
-   list and the full one, read through the panel but for the highlighted one,
-   and never yellow. Sand or a fire behind the list with no menu lights them
-   together. *)
+(* Only rows 0 and 1 are compared: the tutorial's list has two rows, and row
+   2's strip lies below its panel, over the field. *)
 let panel_rows = 2
 
-let lone_row m id =
-  let others =
-    List.filter
-      (fun (other, _) -> other <> id)
-      (List.filteri (fun i _ -> i < panel_rows) row_strips)
-  in
-  List.for_all
-    (fun (other, _) -> not (read_holds m other Menu_colors.yellow))
-    others
-  && List.exists
-       (fun (other, _) -> read_holds m other Menu_colors.through_panel)
-       others
+let others id =
+  List.filteri (fun i _ -> i < panel_rows) row_strips
+  |> List.map fst
+  |> List.filter (fun other -> other <> id)
 
 let lit m (id, _) =
   match Switch.Box_color.read m id with
   | None -> false
-  | Some s when id = party_id -> lead_lit m s
+  | Some s when id = party_id ->
+      Main_menu.lead_card_lit m ~fallback:old_lead_strip s
   | Some s ->
       Menu_colors.yellow s
       && Switch.Solid_color.sum s.stddev <= max_spread
-      && lone_row m id
+      && Main_menu.lone_highlight m ~others:(others id)
 
 let on_lead_card m = lit m (party_id, party)
 

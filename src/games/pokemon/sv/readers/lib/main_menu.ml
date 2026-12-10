@@ -142,6 +142,21 @@ let party_card m k =
   let probed (id, _) = Option.is_some (Switch.Solid_color.stats m id) in
   if List.for_all probed (party_boxes k) then Some (card_lit m k) else None
 
+(* Sand, orange rocks, a sunset sky, a Team Star banner and the Mart's
+   highlighted row light the lead's name strip alone; the whole card does not. *)
+let lead_card_lit m ~fallback s =
+  Option.value ~default:(fallback s) (party_card m 0)
+
+let read_holds m id check =
+  Option.fold ~none:false ~some:check (Switch.Box_color.read m id)
+
+(* Sand, a fire or a Team Star banner behind the list with no menu lights
+   two rows or more together, some past a reader's spread limit, and the rest
+   read bright. *)
+let lone_highlight m ~others =
+  (not (List.exists (fun id -> read_holds m id Menu_colors.yellow) others))
+  && List.exists (fun id -> read_holds m id Menu_colors.through_panel) others
+
 let party_cursor m =
   match List.filter (card_lit m) (List.init party_slots Fun.id) with
   | [ k ] -> Some k

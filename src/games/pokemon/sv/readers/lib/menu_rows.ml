@@ -29,39 +29,22 @@ let probes ~picture =
     strips
   @ Main_menu.party_probes ~picture
 
-(* Sand under the lead's card lights its strip alone: where the lead's card
-   was probed it decides ({!Main_menu.party_card}, Menu_highlight's rule); a
-   wire log recorded before its other boxes were probed reads the strip. *)
 let solid_yellow s =
   Menu_colors.yellow s && Switch.Solid_color.sum s.stddev <= max_spread
 
-let lead_lit m s =
-  Option.value ~default:(solid_yellow s) (Main_menu.party_card m 0)
-
-let read_holds m id check =
-  Option.fold ~none:false ~some:check (Switch.Box_color.read m id)
-
-(* The menu has one highlight: the other rows read through the panel and are
-   never yellow. Sand, a fire or a Team Star banner behind the list with no
-   menu lights two rows or more together, some past the spread limit, and the
-   rest read bright. *)
-let lone_row m id =
-  let others =
-    List.filter
-      (fun (other, place, _) -> other <> id && place <> Party 0)
-      strips
-  in
-  List.for_all
-    (fun (other, _, _) -> not (read_holds m other Menu_colors.yellow))
-    others
-  && List.exists
-       (fun (other, _, _) -> read_holds m other Menu_colors.through_panel)
-       others
+(* Every other row is compared: this list is the full one, six rows on the
+   panel. *)
+let others id =
+  List.filter_map
+    (fun (other, place, _) ->
+      if other <> id && place <> Party 0 then Some other else None)
+    strips
 
 let lit m id =
   match Switch.Box_color.read m id with
-  | Some s when id = party_id -> lead_lit m s
-  | Some s -> solid_yellow s && lone_row m id
+  | Some s when id = party_id ->
+      Main_menu.lead_card_lit m ~fallback:solid_yellow s
+  | Some s -> solid_yellow s && Main_menu.lone_highlight m ~others:(others id)
   | None -> false
 
 let read m =

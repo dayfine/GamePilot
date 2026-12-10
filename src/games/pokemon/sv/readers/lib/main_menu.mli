@@ -40,6 +40,21 @@ val party_card : Effects.measurements -> int -> bool option
     [None] when any of its four boxes is missing from the measurements: a wire
     log recorded before they were probed. *)
 
+val lead_card_lit :
+  Effects.measurements ->
+  fallback:(Switch.Solid_color.stats -> bool) ->
+  Switch.Solid_color.stats ->
+  bool
+(** Whether the main menu's cursor is on the lead's card, given its name strip's
+    colours: {!party_card} of the lead where its four boxes were probed, else
+    [fallback] of the strip, the reader's rule from before the card was read, so
+    a wire log recorded then replays the same. *)
+
+val lone_highlight : Effects.measurements -> others:string list -> bool
+(** Whether a lit row of the list at the right is the menu's one highlight: none
+    of the [others] rows' strips (probe ids) yellow ({!Menu_colors.yellow}) and
+    one read through the panel ({!Menu_colors.through_panel}). *)
+
 val party_cursor : Effects.measurements -> int option
 (** The party card under the cursor, 0 (the lead) to 5: the one card with both
     strips yellow ({!Menu_colors.yellow}), dark letters at the name's start and
