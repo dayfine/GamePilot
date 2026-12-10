@@ -105,8 +105,9 @@ let () =
          departure town, no warp fade; Start, A, down x2, A, down, A, up+left \
          3000, right x4, down x4, A, B x15";
       case "Fly with no fade after the town's A fails" (fly ~fade:false)
-        "failed fly_no_takeoff: PewterCity: no fade after the town's A; Start, \
-         A, down x2, A, down, A, up+left 3000, right x4, down x4, A";
+        "failed fly_no_takeoff: PewterCity: no fade after the town's A (not \
+         visited yet, or the player is not on the kanto region map); Start, A, \
+         down x2, A, down, A, up+left 3000, right x4, down x4, A";
       case "Fly indoors stays on the party and fails before moving the map"
         (fly ~after_fly:(S.Party 3))
         "failed fly_unavailable: PewterCity: party still open after FLY (slot \

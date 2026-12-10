@@ -58,19 +58,23 @@ let standard_center places maps (town : Towns.town) =
       then Some { town; map }
       else None)
 
+(* The town with a Center nearest [here] on its region's map. *)
+let nearest_in_region (t : Towns.t) ~places ~maps (here : Towns.town) =
+  let here_region = List.filter (Towns.same_region here) t.towns in
+  let nearer a b =
+    if distance b.town.cell here.cell < distance a.town.cell here.cell then b
+    else a
+  in
+  match List.filter_map (standard_center places maps) here_region with
+  | [] ->
+      Error
+        ("no Fly town of " ^ here.region ^ " has a standard Center in the maps")
+  | first :: rest -> Ok (List.fold_left nearer first rest)
+
 let nearest_center (t : Towns.t) ~places ~maps map =
   match town_of_map t ~maps map with
   | None -> Error (map ^ " is in no Fly town: give a town's map")
-  | Some here -> (
-      let with_center = List.filter_map (standard_center places maps) t.towns in
-      let nearer a b =
-        if distance b.town.cell here.cell < distance a.town.cell here.cell then
-          b
-        else a
-      in
-      match with_center with
-      | [] -> Error "no Fly town has a standard Center in the maps"
-      | first :: rest -> Ok (List.fold_left nearer first rest))
+  | Some here -> nearest_in_region t ~places ~maps here
 
 type room = {
   center : center;

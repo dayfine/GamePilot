@@ -5,7 +5,7 @@
     (Programs/AutoStory/PokemonFRLG_AutoStoryFieldMoves.cpp) and its landing
     judge (PokemonFRLG_AutoStoryFlyLanding.cpp), without its facing read. The
     fly map has no reader here: it is waited out ({!fly_map_wait_ms}) and its
-    cursor moved by counted presses. *)
+    cursor moved by counted presses. Sevii towns are ours ({!Fly_towns}). *)
 
 type plan = {
   town : Fly_towns.town;

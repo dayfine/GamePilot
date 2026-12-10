@@ -1,6 +1,8 @@
 (* The fly map's towns, as the fork's PokemonFRLG_AutoStoryFieldMoves_Tests
-   test_fly_map checks them: every cell on the map, no two towns on one cell
-   or of one name; and the cursor's presses to a town. *)
+   test_fly_map checks them: every cell on the map, no two towns of a region
+   on one cell, no two of one name; and the cursor's presses to a town. The
+   Sevii regions' cells and landings are pokefirered's
+   (region_map_layout_sevii_*.h, heal_locations.json). *)
 
 open Frlg_actions
 
@@ -28,6 +30,17 @@ let presses town =
        | Wire.Wait { wait_ms } -> "wait " ^ string_of_int wait_ms)
   |> String.concat ", "
 
+let in_region region =
+  List.filter (fun (t : Fly_towns.town) -> t.region = region) table.towns
+  |> List.map (fun (t : Fly_towns.town) ->
+         Printf.sprintf "%s (%d, %d) -> %s" t.name t.cell.x t.cell.y
+           (Pokemon_engine.Pose.observed_to_string t.landing))
+  |> String.concat "; "
+
+let same_region a b =
+  let town name = Option.get (Fly_towns.find table name) in
+  string_of_bool (Fly_towns.same_region (town a) (town b))
+
 let bad json =
   match Fly_towns.parse (Yojson.Safe.from_string json) with
   | Ok _ -> "parsed"
@@ -40,7 +53,8 @@ let () =
     [
       case "every town's cell is on the fly map" cells_on_map "";
       case "no two towns share a cell"
-        (fun () -> distinct (fun (t : Fly_towns.town) -> (t.cell.x, t.cell.y)))
+        (fun () ->
+          distinct (fun (t : Fly_towns.town) -> (t.region, t.cell.x, t.cell.y)))
         "true";
       case "no two towns share a name"
         (fun () -> distinct (fun (t : Fly_towns.town) -> t.name))
@@ -55,9 +69,39 @@ let () =
           | Some t -> Pokemon_engine.Pose.observed_to_string t.landing
           | None -> "none")
         "IndigoPlateau_Exterior (11, 7) south";
+      case "Sevii 1-3: the cells and the landings below each Center"
+        (fun () -> in_region "sevii_123")
+        "OneIsland (1, 8) -> OneIsland (14, 6) south; TwoIsland (9, 9) -> \
+         TwoIsland (21, 8) south; ThreeIsland (18, 12) -> ThreeIsland (14, 28) \
+         south";
+      case "Sevii 4-5"
+        (fun () -> in_region "sevii_45")
+        "FourIsland (3, 4) -> FourIsland (18, 21) south; FiveIsland (16, 11) \
+         -> FiveIsland (18, 7) south";
+      case "Sevii 6-7"
+        (fun () -> in_region "sevii_67")
+        "SixIsland (17, 5) -> SixIsland (11, 12) south; SevenIsland (5, 8) -> \
+         SevenIsland (12, 4) south";
+      case "to One Island: the corner, 1 right, 8 down"
+        (fun () -> presses "OneIsland")
+        "Up+Left 3000, Right 80, Down 80, Down 80, Down 80, Down 80, Down 80, \
+         Down 80, Down 80, Down 80";
+      case "One Island and Three Island: one region"
+        (fun () -> same_region "OneIsland" "ThreeIsland")
+        "true";
+      case "One Island and Four Island: two regions"
+        (fun () -> same_region "OneIsland" "FourIsland")
+        "false";
+      case "Vermilion and One Island: two regions"
+        (fun () -> same_region "VermilionCity" "OneIsland")
+        "false";
+      case "a region with no name"
+        (fun () ->
+          bad {|{"columns": 22, "rows": 15, "regions": [{"towns": []}]}|})
+        "fly_towns.json: regions[0].name is missing.";
       case "a cell that is not [x, y]"
         (fun () ->
           bad
-            {|{"columns": 22, "rows": 15, "towns": [{"name": "A", "cell": [1], "landing": {"map": "A", "tile": [0, 0]}}]}|})
-        "kanto_fly_towns.json: towns[0].cell is not [x, y].";
+            {|{"columns": 22, "rows": 15, "regions": [{"name": "kanto", "towns": [{"name": "A", "cell": [1], "landing": {"map": "A", "tile": [0, 0]}}]}]}|})
+        "fly_towns.json: regions[0].towns[0].cell is not [x, y].";
     ]

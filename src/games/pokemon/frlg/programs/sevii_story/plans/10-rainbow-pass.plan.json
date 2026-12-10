@@ -6,7 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "From beside the Ruby's spot after 09, with an Escape Rope, Surf and a Super Repel. The Ruby Path lets the player escape (allow_escaping), and the Escape Rope leaves them on Mt. Ember's exterior below the mouth they came in by (the escape warp a tile below the door, as the grunts are gone). Kindle Road back the way 08 came, south. Celio, talked to with the Ruby (FLAG_GOT_RUBY) and his VAR at 4 (pret OneIsland_PokemonCenter_1F_EventScript_GiveCelioRuby): the Ruby handed over, he puts it in his machine, and asks \"May I ask one more favor?\" YES (a NO only asks again): he takes the Ruby and the Tri-Pass, gives the Rainbow Pass and the Town Map's page for Four to Seven Island, and sets his VAR to 5 (FLAG_SYS_SEVII_MAP_4567); the Sapphire is the next quest. With his VAR at 5 the Seagallop's lists change: from Vermilion, with the MysticTicket and AuroraTicket in the bag, the sailor shows SEVII ISLANDS, NAVEL ROCK, BIRTH ISLAND and EXIT (VermilionCity_EventScript_HasMysticAndAuroraTickets), and the Sevii sailors show the destination pages (EventScript_SeviiDestinationsPage1).",
+    "notes": "From beside the Ruby's spot after 09, with an Escape Rope and a member that knows Fly (fly_slot). The Ruby Path lets the player escape (allow_escaping), and the Escape Rope leaves them on Mt. Ember's exterior below the mouth they came in by (the escape warp a tile below the door, as the grunts are gone). Fly from there to One Island: Mt. Ember is on the Sevii 1-3 region map (pokefirered src/region_map.c, sSeviiMapsecs), the one the fly map shows, and One Island's map set FLAG_WORLD_MAP_ONE_ISLAND (OneIsland.scripts.inc, OnTransition) when 01 walked Bill through it. Fly lands below the Pokemon Center's door (heal_locations.json, (14, 6)), so no walk back over Kindle Road. Celio, talked to with the Ruby (FLAG_GOT_RUBY) and his VAR at 4 (pret OneIsland_PokemonCenter_1F_EventScript_GiveCelioRuby): the Ruby handed over, he puts it in his machine, and asks \"May I ask one more favor?\" YES (a NO only asks again): he takes the Ruby and the Tri-Pass, gives the Rainbow Pass and the Town Map's page for Four to Seven Island, and sets his VAR to 5 (FLAG_SYS_SEVII_MAP_4567); the Sapphire is the next quest. With his VAR at 5 the Seagallop's lists change: from Vermilion, with the MysticTicket and AuroraTicket in the bag, the sailor shows SEVII ISLANDS, NAVEL ROCK, BIRTH ISLAND and EXIT (VermilionCity_EventScript_HasMysticAndAuroraTickets), and the Sevii sailors show the destination pages (EventScript_SeviiDestinationsPage1).",
     "postconditions": {
       "items": [
         {
@@ -36,7 +36,7 @@
   },
   "checkpoint": {
     "id": "10-rainbow-pass",
-    "title": "Escape Rope out of the Ruby Path, Kindle Road back; Celio takes the Ruby and gives the Rainbow Pass",
+    "title": "Escape Rope out of the Ruby Path, Fly to One Island; Celio takes the Ruby and gives the Rainbow Pass",
     "start": {
       "map": "MtEmber_RubyPath_B5F",
       "tiles": [
@@ -67,27 +67,16 @@
         }
       },
       {
-        "id": "repel",
+        "id": "fly_one_island",
         "kind": "game_action",
-        "action": "use_item",
+        "action": "fly",
         "args": {
-          "item": "super-repel",
-          "if_held": true
+          "town": "OneIsland"
         },
-        "why": "No wild battles on the way back over Kindle Road.",
+        "why": "From Mt. Ember's exterior to One Island, below its Pokemon Center.",
         "declared_after": {
-          "map": "MtEmber_Exterior",
-          "tiles": [
-            [
-              42,
-              40
-            ]
-          ]
+          "place": "one_island_center_outside"
         }
-      },
-      {
-        "fragment": "kindle_road_to_one_island",
-        "why": "Down from the mouth, west along the foot of the mountain, down the stairs (28, 48) onto Kindle Road, to the north channel's shore (11, 19), facing the water."
       },
       {
         "id": "below_celio",
@@ -105,7 +94,7 @@
             "facing": "north"
           }
         },
-        "why": "West into One Island, into the Pokemon Center, below Celio (15, 6), facing him."
+        "why": "Into the Pokemon Center, below Celio (15, 6), facing him."
       },
       {
         "id": "celio_favor",

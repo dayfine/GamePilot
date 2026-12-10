@@ -1400,6 +1400,20 @@ to_4f_clerk: warp no-op: 1 variants, 0 fail
 to_4f_clerk: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 to_4f_clerk.walk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity_DepartmentStore_4F (4, 11) south, reckoned on CeladonCity_DepartmentStore_4F (3, 11) south
 to_1f_save_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_4F (6, 2) east, not the target
+== navel_rock/plans/00-to-navel-rock.plan.json
+to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+== navel_rock/plans/01-ho-oh-front.plan.json
+to_ho_oh_summit: late warp fade: 1 variants, 0 fail
+to_ho_oh_summit: slow fade-in after every warp: 1 variants, 0 fail
+to_ho_oh_summit: warp no-op once: 9 variants, 0 fail
+to_ho_oh_summit: warp no-op: 9 variants, 0 fail
+to_ho_oh_summit: dropped turn tap: 6 variants, 2 fail; first: turn tap 13: FAILED: on NavelRock_Summit (10, 16) north, reckoned on NavelRock_Summit (9, 13) north
+== navel_rock/plans/03-lugia-front.plan.json
+to_lugia_base: late warp fade: 1 variants, 0 fail
+to_lugia_base: slow fade-in after every warp: 1 variants, 0 fail
+to_lugia_base: warp no-op once: 17 variants, 0 fail
+to_lugia_base: warp no-op: 17 variants, 0 fail
+to_lugia_base: dropped turn tap: 12 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == sevii_story/plans/01-to-one-island.plan.json
 to_bill: late warp fade: 1 variants, 0 fail
 to_bill: slow fade-in after every warp: 1 variants, 0 fail
@@ -1549,26 +1563,11 @@ to_ruby: warp no-op: 2 variants, 0 fail
 to_ruby: dropped turn tap: 3 variants, 0 fail
 to_ruby: wild battle, flash seen late: 2 variants, 0 fail
 == sevii_story/plans/10-rainbow-pass.plan.json
-to_kindle_north_landing: late warp fade: 1 variants, 0 fail
-to_kindle_north_landing: slow fade-in after every warp: 1 variants, 0 fail
-to_kindle_north_landing: warp no-op once: 1 variants, 0 fail
-to_kindle_north_landing: warp no-op: 1 variants, 0 fail
-to_kindle_north_landing: dropped turn tap: 2 variants, 0 fail
-to_kindle_north_shore: wild battle: 16 variants, 1 fail; first: wild step 46 (OneIsland_KindleRoad (10, 51)): FAILED: on OneIsland_KindleRoad (11, 51) south, reckoned on OneIsland_KindleRoad (11, 52) south
-to_kindle_north_shore: wild battle, flash missed: 16 variants, 14 fail; first: wild step 1 (OneIsland_KindleRoad (11, 21)): FAILED: on OneIsland_KindleRoad (6, 26) south, reckoned on OneIsland_KindleRoad (11, 52) south
-to_kindle_north_shore: dropped turn tap: 4 variants, 2 fail; first: turn tap 7: FAILED: on OneIsland_KindleRoad (10, 52) south, reckoned on OneIsland_KindleRoad (11, 52) south
-to_kindle_north_shore: wild battle, flash seen late: 9 variants, 4 fail; first: wild step 7 (OneIsland_KindleRoad (8, 24)): FAILED: on OneIsland_KindleRoad (11, 53) south, reckoned on OneIsland_KindleRoad (11, 52) south
-to_kindle_north_shore: wild battle seen after a hold to a wall: 4 variants, 1 fail; first: wild step 31 (OneIsland_KindleRoad (3, 43)): FAILED: walk_blocked: 0 of 8 tiles walked south after 3 holds again: something stands in the way.
-to_kindle_mid_landing: dropped turn tap: 6 variants, 0 fail
-to_kindle_south_shore: wild battle: 5 variants, 2 fail; first: wild step 7 (OneIsland_KindleRoad (9, 131)): FAILED: on OneIsland_KindleRoad (3, 131) west, reckoned on OneIsland_KindleRoad (3, 132) west
-to_kindle_south_shore: wild battle, flash missed: 5 variants, 5 fail; first: wild step 1 (OneIsland_KindleRoad (9, 125)): FAILED: on OneIsland_KindleRoad (6, 125) west, reckoned on OneIsland_KindleRoad (3, 132) west
-to_kindle_south_shore: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on OneIsland_KindleRoad (5, 132) west, reckoned on OneIsland_KindleRoad (3, 132) west
-to_kindle_south_shore: wild battle, flash seen late: 3 variants, 2 fail; first: wild step 1 (OneIsland_KindleRoad (9, 125)): FAILED: on OneIsland_KindleRoad (3, 131) west, reckoned on OneIsland_KindleRoad (3, 132) west
 below_celio: late warp fade: 1 variants, 0 fail
 below_celio: slow fade-in after every warp: 1 variants, 0 fail
 below_celio: warp no-op once: 1 variants, 0 fail
 below_celio: warp no-op: 1 variants, 0 fail
-below_celio: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on OneIsland_PokemonCenter_1F (14, 7) north, reckoned on OneIsland_PokemonCenter_1F (15, 7) north
+below_celio: dropped turn tap: 2 variants, 0 fail
 == supplies/plans/su-01.plan.json
 lavender_mart_clerk: late warp fade: 1 variants, 0 fail
 lavender_mart_clerk: slow fade-in after every warp: 1 variants, 0 fail
@@ -1622,12 +1621,12 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
-== wild battle: 634 variants, 67 fail, on 31 route events
-== wild battle, flash missed: 634 variants, 450 fail, on 70 route events
-== late warp fade: 197 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 197 variants, 0 fail, on 0 route events
-== warp no-op once: 257 variants, 19 fail, on 11 route events
-== warp no-op: 257 variants, 0 fail, on 0 route events
-== dropped turn tap: 933 variants, 400 fail, on 246 route events
-== wild battle, flash seen late: 392 variants, 73 fail, on 25 route events
-== wild battle seen after a hold to a wall: 130 variants, 25 fail, on 18 route events
+== wild battle: 613 variants, 64 fail, on 29 route events
+== wild battle, flash missed: 613 variants, 431 fail, on 68 route events
+== late warp fade: 198 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 198 variants, 0 fail, on 0 route events
+== warp no-op once: 282 variants, 19 fail, on 11 route events
+== warp no-op: 282 variants, 0 fail, on 0 route events
+== dropped turn tap: 940 variants, 400 fail, on 246 route events
+== wild battle, flash seen late: 380 variants, 67 fail, on 23 route events
+== wild battle seen after a hold to a wall: 126 variants, 24 fail, on 17 route events

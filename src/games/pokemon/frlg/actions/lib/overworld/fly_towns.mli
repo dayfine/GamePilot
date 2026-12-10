@@ -1,10 +1,15 @@
-(** Kanto's Fly destinations: each town's cell on the fly map and the tile Fly
-    lands the player on, read from
-    [src/games/pokemon/frlg/assets/kanto_fly_towns.json] (made from pokefirered,
-    as its ["source"] says). *)
+(** Fly's destinations: each town's region map, cell on it and landing tile,
+    read from [src/games/pokemon/frlg/assets/fly_towns.json] (made from
+    pokefirered, as its ["source"] says). The fly map shows only the player's
+    region (Kanto, Sevii 1-3, 4-5 or 6-7) with no switch, so a town is reached
+    from its own region only. The fork (Overworld/PokemonFRLG_FlyMap.cpp) has
+    Kanto's towns; the Sevii regions are ours. *)
 
 type town = {
   name : string;  (** The map's name, as a plan names it (["CeladonCity"]). *)
+  region : string;
+      (** Its region map: ["kanto"], ["sevii_123"], ["sevii_45"] or
+          ["sevii_67"]. *)
   cell : Grid_geometry.Tile_pos.t;
       (** Presses right and down from the map's top-left corner. *)
   landing : Pokemon_engine.Pose.observed;
@@ -14,9 +19,9 @@ type town = {
 }
 
 type t = {
-  columns : int;  (** Cells across the fly map. *)
+  columns : int;  (** Cells across each region's fly map. *)
   rows : int;  (** Cells down. *)
-  towns : town list;  (** Pallet Town first. *)
+  towns : town list;  (** Every region's, Kanto's first, Pallet Town first. *)
 }
 
 val asset : string
@@ -30,6 +35,11 @@ val load : unit -> (t, string) result
 
 val find : t -> string -> town option
 
+val same_region : town -> town -> bool
+(** Whether a Fly from one town can reach the other: one region map. *)
+
 val cursor_presses : town -> Wire.command list
 (** On the fly map: up-left held to the corner, then taps right and down to the
-    town's cell. *)
+    town's cell. The cursor starts on the player's cell and stops at the map's
+    edge on every region's map (pokefirered src/region_map.c, CreateMapCursor
+    and HandleRegionMapInput), so the corner is (0, 0) on each. *)
