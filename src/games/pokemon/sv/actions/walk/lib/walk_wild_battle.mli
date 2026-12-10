@@ -3,7 +3,9 @@
     area is slow and pulls the player back in. After 3 turns not won, or 90 s,
     it flees instead; a flee that cannot run fights on with Tackle. A battle
     screen no reader knows for 5 s gets B (out of a missed move menu). A Rotom
-    Phone call that interrupts a ride is gone through with B. *)
+    Phone call that interrupts a ride is gone through with B, once no evolution
+    scene or move Yes/No shows ({!After_wild_win.answer_shown}): an evolution
+    can start after the win's short watch, as the walk goes on. *)
 
 type screen = Story_walk.screen = { dialog : bool; overworld : bool }
 (** The screen facts needed to tell a wild battle from overworld dialog. *)

@@ -24,6 +24,7 @@ let fight_limit_ms = 90_000
 let ms_per_s = 1000
 let fight_turn_limit = 3
 let step_wait_ms = Wild_flee.step_wait_ms
+let ( let* ) = Result.bind
 
 let flee_steps steps : Wild_flee.game_steps =
   {
@@ -46,8 +47,10 @@ let step_toward_fight steps slot =
   else if slot = run_slot then Input.press steps.submit Wire.Down
   else Input.press steps.submit Wire.Up
 
-(* [moves]: how long the move menu has stayed up ({!Move_menu_watch}). *)
+(* [moves]: how long the move menu has stayed up ({!Move_menu_watch});
+   [expect_talk]: the walk waits for a talk ({!After_wild_win.clear}). *)
 type fight = {
+  expect_talk : bool;
   turns : int;
   on_menu : bool;
   deadline : float;
@@ -75,7 +78,7 @@ let won steps f =
        f.turns);
   Result.map
     (fun () -> Map_walk.Battle_over)
-    (After_wild_win.clear (after_steps steps))
+    (After_wild_win.clear (after_steps steps) ~expect_talk:f.expect_talk)
 
 (* The battle menu: a new turn when it has just come back. *)
 let rec fight_on_menu steps f slot =
@@ -122,9 +125,10 @@ and fight_off_menu steps f s =
     in
     fight_until_overworld steps { f with on_menu = false; pressed_at; moves }
 
-let fight steps =
+let fight steps ~expect_talk =
   fight_until_overworld steps
     {
+      expect_talk;
       turns = 0;
       on_menu = false;
       deadline = steps.now () +. float_of_int fight_limit_ms;
@@ -132,9 +136,9 @@ let fight steps =
       moves = Move_menu_watch.empty;
     }
 
-let battle steps =
+let battle steps ~expect_talk =
   steps.log "wild battle interrupted the walk; fighting.";
-  fight steps
+  fight steps ~expect_talk
 
 (* A dialog with no battle menu by the deadline is a Rotom Phone call: B goes
    through it (A could take an answer) until the overworld is back. *)
@@ -163,6 +167,15 @@ let clear_call steps =
    own: the fork's walks wait for a dialog box of either colour. *)
 let talk_off_overworld steps (s : screen) = s.dialog && steps.read_grey_box ()
 
+(* An evolution after a win that the 2 s watch let go starts as the walk goes
+   on, and its scene is no overworld: B (a call's, or the fight's on a screen
+   no reader knows) would cancel it, so the shared Level_up answers it first. *)
+let at_deadline steps ~expect_talk (s : screen) =
+  let* answered = After_wild_win.answer_shown (after_steps steps) in
+  if answered then Ok Map_walk.Battle_over
+  else if s.dialog then clear_call steps
+  else battle steps ~expect_talk
+
 (* No battle menu by the deadline (a target choice left open as the battle
    began): the fight's B on a screen no reader knows backs out to it. *)
 let rec resolve_non_overworld steps ~expect_talk ~deadline =
@@ -170,10 +183,10 @@ let rec resolve_non_overworld steps ~expect_talk ~deadline =
   if s.overworld then Ok Map_walk.Continue
   else if expect_talk && talk_off_overworld steps s then
     Ok Map_walk.Talk_started
-  else if Option.is_some (steps.read_battle_slot ()) then battle steps
+  else if Option.is_some (steps.read_battle_slot ()) then
+    battle steps ~expect_talk
   else if steps.now () >= deadline && expect_talk then Ok Map_walk.Talk_started
-  else if steps.now () >= deadline && s.dialog then clear_call steps
-  else if steps.now () >= deadline then battle steps
+  else if steps.now () >= deadline then at_deadline steps ~expect_talk s
   else (
     Input.wait steps.submit step_wait_ms;
     resolve_non_overworld steps ~expect_talk ~deadline)
