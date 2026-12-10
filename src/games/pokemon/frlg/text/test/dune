@@ -40,3 +40,16 @@
   gamepilot.frlg_text
   gamepilot.repo_io
   image_probe_fixtures))
+
+(test
+ (name test_tm_case_lines)
+ (modules test_tm_case_lines)
+ (deps
+  (glob_files fixtures/*))
+ (libraries
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.table_test
+  gamepilot.frlg_text
+  gamepilot.repo_io
+  image_probe_fixtures))
