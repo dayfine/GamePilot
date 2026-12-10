@@ -27,16 +27,17 @@ let trip ~from to_ () =
         (Grid_geometry.Tile_pos.to_string at.at_tile)
 
 (* The list shows after the talk's A ([pages] text pages first, each turned by
-   an A); each DOWN moves its arrow a row; A on a row closes it into "All
-   aboard", the black of the crossing and the harbor. *)
-let crossing_screen ?(pages = 0) ~list_shows () =
+   an A, each shown as [page]); each DOWN moves its arrow a row; A on a row
+   closes it into "All aboard", the black of the crossing and the harbor. *)
+let crossing_screen ?(pages = 0) ?(page = S.Dialog_arrow) ~list_shows () =
   let row = ref 0 in
   fun screen (p : S.press) ->
     let show d s = S.show screen ~at_ms:(p.at_ms + d) s in
     match p.buttons with
-    | [ Wire.A ] when p.index < pages -> show 300 S.Dialog_arrow
+    | [ Wire.A ] when p.index < pages -> show 300 page
     | [ Wire.A ] when p.index = pages ->
-        if list_shows then show 300 (S.Seagallop_list 0) else show 300 S.Dialog
+        if list_shows then show 300 (S.Seagallop_list 0)
+        else show 300 S.Overworld
     | [ Wire.Down ] ->
         incr row;
         show 50 (S.Seagallop_list !row)
@@ -46,8 +47,10 @@ let crossing_screen ?(pages = 0) ~list_shows () =
         show 2000 S.Overworld
     | _ -> ()
 
-let sail ?pages ~list_shows to_ () =
-  let screen = S.create ~react:(crossing_screen ?pages ~list_shows ()) () in
+let sail ?pages ?page ~list_shows to_ () =
+  let screen =
+    S.create ~react:(crossing_screen ?pages ?page ~list_shows ()) ()
+  in
   let trip =
     Result.get_ok
       (Seagallop.trip_of_args ~from:(Some "OneIsland_Harbor") (args to_))
@@ -119,6 +122,9 @@ let () =
       case "a page before the list: turned with A, then the list read"
         (sail ~pages:1 ~list_shows:true "ThreeIsland")
         "ok; A x2, down, A, B x5";
+      case "a still page with no arrow (the MysticTicket's): turned with A"
+        (sail ~pages:2 ~page:S.Dialog ~list_shows:true "ThreeIsland")
+        "ok; A x3, down, A, B x5";
       case "a list that never shows fails"
         (sail ~list_shows:false "TwoIsland")
         "failed no_seagallop_list: the sailor's list did not show; A";

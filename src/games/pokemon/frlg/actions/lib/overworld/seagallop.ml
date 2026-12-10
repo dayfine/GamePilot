@@ -168,17 +168,29 @@ let pick c =
       M.fail "no_seagallop_list"
         (Printf.sprintf "the list's cursor stayed on %d, not %d" at c.row)
 
+(* A box held still this long with neither list nor arrow is a script's
+   button wait (pret's msgbox), a page all the same. *)
+let arrowless_page_ms = 2000
+
+let list_or_page trip =
+  let ready m = shown_choice trip m <> None || Dialog.advance_arrow m in
+  match Effects.await ~timeout_ms:arrowless_page_ms ready with
+  | Holds m -> shown_choice trip m
+  | Timeout -> (
+      match Effects.read () with
+      | Some m when Dialog.dialog_up m -> None
+      | _ ->
+          shown_choice trip
+            (M.await_screen ~timeout_ms:list_timeout_ms
+               ~code:"no_seagallop_list" "the sailor's list" ready))
+
 (* Pages before the list: Vermilion's "Ah, you have a TRI-PASS."
    (VermilionCity_Text_BoardSeagallopTriPass), and a ticket's first showing
-   (VermilionCity_EventScript_ShowMysticTicket); each ends on its advance
-   arrow, and A turns it. The Sevii sailors ask at once. *)
+   (VermilionCity_EventScript_ShowMysticTicket), whose last page ("We'll be
+   happy to take you to NAVEL ROCK anytime.") waits with no arrow; A turns
+   each. The Sevii sailors ask at once. *)
 let rec open_list trip pages =
-  let m =
-    M.await_screen ~timeout_ms:list_timeout_ms ~code:"no_seagallop_list"
-      "the sailor's list" (fun m ->
-        shown_choice trip m <> None || Dialog.advance_arrow m)
-  in
-  match shown_choice trip m with
+  match list_or_page trip with
   | Some c -> c
   | None when pages < M.max_pages ->
       M.press Wire.A ~cooldown_ms:M.page_press_ms;
