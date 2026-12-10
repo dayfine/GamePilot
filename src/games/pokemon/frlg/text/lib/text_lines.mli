@@ -31,6 +31,9 @@ val battle_message : int -> t
 (** Line [i] (0..1) of a battle's message box, white on teal ("Wild SPEAROW
     appeared!"; read with {!Line_reading.light_ink}), as wide as the box. *)
 
+val battle_foe_name : t
+(** The active foe's species name on the foe HP box, in the small font. *)
+
 val start_menu_row : int -> t
 (** Row [i] (0..6) of the Start menu's names (POKéDEX, POKéMON, BAG, the
     player's, SAVE, OPTION, EXIT on the full menu). *)

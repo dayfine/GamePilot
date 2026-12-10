@@ -82,6 +82,10 @@ beside_misty: ok, on CeruleanCity_Gym (9, 6) west
 gym_way_out: ok, on CeruleanCity_Gym (9, 13) east
 cerulean_nurse_2: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
 below_rival: not walked: no start pose: teach_water_pulse (teach) declares no single-tile end
+== autostory/plans/05.02c-cerulean-rival.plan.json
+below_cerulean_ledge: ok, on CeruleanCity (25, 21) south
+cerulean_sign_anchor: ok, on CeruleanCity (26, 21) east
+cerulean_nurse: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
 == autostory/plans/05.03-nugget-bridge-trainers.plan.json
 below_cale_line: ok, on Route24 (11, 32) north
 below_ali_line: ok, on Route24 (11, 29) north
@@ -89,7 +93,13 @@ below_timmy_line: ok, on Route24 (11, 26) north
 below_reli_line: ok, on Route24 (11, 23) north
 below_ethan_line: ok, on Route24 (11, 20) north
 cerulean_house_wall: ok, on CeruleanCity (23, 15) south
+below_cerulean_ledge: ok, on CeruleanCity (25, 21) south
+cerulean_sign_anchor: ok, on CeruleanCity (26, 21) east
 cerulean_nurse: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
+== autostory/plans/05.04-nugget-bridge-farm.plan.json
+pc_front_deposit: ok, on CeruleanCity_PokemonCenter_1F (11, 2) north
+pc_front: not walked: no start pose: nugget_bridge_10x (nugget_farm) declares no single-tile end
+cerulean_nurse: not walked: no start pose: withdraw_rattata (pc) declares no single-tile end
 == autostory/plans/05.05-nugget-bridge-rocket.plan.json
 below_rocket: ok, on Route24 (11, 16) north
 == autostory/plans/05.06-route24-25-to-bill.plan.json
@@ -107,11 +117,23 @@ around_bill: ok, on Route25_SeaCottage (7, 8) east
 out_of_cottage: ok, on Route25 (51, 5) south
 == autostory/plans/05.08-route25-to-cerulean.plan.json
 above_cerulean_ledge: ok, on CeruleanCity (27, 0) south
+below_cerulean_ledge: ok, on CeruleanCity (25, 21) south
+cerulean_sign_anchor: ok, on CeruleanCity (26, 21) east
+cerulean_nurse: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
+== autostory/plans/05.09-route24-catch-oddish.plan.json
+mart_clerk: ok, on CeruleanCity_Mart (4, 3) west
+above_oddish_patch: ok, on Route24 (3, 13) west
+oddish_patch: ok, on Route24 (3, 19) south
+back_to_bridge_hedge: not walked: no start pose: catch_oddish (capture) declares no single-tile end
+above_center_ledge: ok, on CeruleanCity (25, 17) south
+cerulean_sign_anchor: ok, on CeruleanCity (26, 21) east
 cerulean_nurse: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
 == autostory/plans/05.10-cerulean-to-vermilion.plan.json
 west_of_rocket: ok, on CeruleanCity (32, 7) east
+route5_fence: ok, on Route5 (29, 33) south
 route6_column15: ok, on Route6 (15, 14) west
 round_keigo_and_elijah: ok, on Route6 (9, 33) east
+vermilion_south_of_house: ok, on VermilionCity (22, 10) south
 vermilion_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 == autostory/plans/06.01-ss-anne.plan.json
 above_ticket_check: ok, on VermilionCity (23, 32) south

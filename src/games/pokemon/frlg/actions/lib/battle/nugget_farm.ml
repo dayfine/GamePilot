@@ -29,7 +29,7 @@ let decode args =
 let approach : Pokemon_engine.Pose.grid =
   {
     map = "Route24";
-    tiles = [ { Grid_geometry.Tile_pos.x = 11; y = 15 } ];
+    tiles = [ { Grid_geometry.Tile_pos.x = 11; y = 16 } ];
     facing = Some Grid_geometry.Direction.North;
   }
 
@@ -37,11 +37,19 @@ let observed_of_grid (pose : Pokemon_engine.Pose.grid) :
     Pokemon_engine.Pose.observed =
   { at_map = pose.map; at_tile = List.hd pose.tiles; faces = pose.facing }
 
+let lose_script =
+  Pokemon_battle.Battle_script.make ~use_next:false
+    (Attack { slots = [ 1; 0; 2; 3 ]; target = Default; backups = [] })
+
 let one_round t event ~log nurse i total =
   log (Printf.sprintf "Nugget farm: round %d/%d." i total);
-  let* () = walk_to t approach in
+  let* () = walk_to ~gait:Frlg_overworld.Route_legs.Walking t approach in
   let* () = step t event Grid_geometry.Direction.North in
-  let* () = Checkpoint_battle_actions.story_battle t event true in
+  let* () =
+    Scene_battle.play ~script:lose_script ~log
+      ~fight:(Checkpoint_battles.battle t)
+      ~may_lose:true ()
+  in
   let* () = Menu_input.run (Overworld_return.mash_until_overworld ~log) in
   t.at <- Some (observed_of_grid nurse);
   Ok ()

@@ -18,8 +18,8 @@ game's default name, and GREEN for the rival. 01.02-bedroom-save only closes wha
 the options again (the fork's return from SID Helper).
 
 <!-- generated:needs -->
-- 1 free party slot (joining: rattata in 05.01-cerulean-catch-rattata)
-- money at least ¥4500 (all the purchases)
+- 2 free party slots (joining: rattata in 05.01-cerulean-catch-rattata, oddish in 05.09-route24-catch-oddish)
+- money at least ¥5900 (all the purchases)
 <!-- /generated -->
 
 ## Running it
@@ -57,16 +57,19 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 08.0
 | 05.01-cerulean-catch-rattata | Cerulean: Buy balls/potions, catch Rattata (Cut user), return to Center |
 | 05.02-cerulean-grind-bite | Cerulean: Grind to Lv19 (Bite), return to Center |
 | 05.02b-cerulean-gym-misty | Cerulean Gym: Beat Misty, return to Center, teach Water Pulse |
+| 05.02c-cerulean-rival | Cerulean: Beat Rival, return to Center |
 | 05.03-nugget-bridge-trainers | Nugget Bridge: Beat 5 trainers, return to Center |
+| 05.04-nugget-bridge-farm | Nugget Bridge 10x farm: deposit lead, farm 10 Nuggets, withdraw lead |
 | 05.05-nugget-bridge-rocket | Nugget Bridge: beat the Rocket |
 | 05.06-route24-25-to-bill | Route 24 and 25 to Bill's Sea Cottage: Franklin, Kelsey, Nob and Haley |
 | 05.07-bills-cottage | Bill's Sea Cottage: the Cell Separator and the S.S. Ticket |
 | 05.08-route25-to-cerulean | Route 25's south path back to Cerulean's Pokemon Center |
+| 05.09-route24-catch-oddish | Route 24's grass: an Oddish for Cut, then the Center |
 | 05.10-cerulean-to-vermilion | The Cerulean Rocket, Route 5, the Underground Path and Route 6 to Vermilion's Pokemon Center: Jeff |
 | 06.01-ss-anne | The S.S. Anne: the rival, HM01 Cut from the Captain, back to Vermilion's Pokemon Center |
 | 08.02-route10-to-lavender | Route 10 south to Lavender Town's Pokemon Center |
 
-<!-- plans: 035776509630 -->
+<!-- plans: a76921415b1c -->
 <!-- /generated -->
 
 ## When it stops
@@ -95,11 +98,14 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 08.0
 | 05.01-cerulean-catch-rattata | money at least ¥2500 (mart); at the start, CeruleanCity_PokemonCenter_1F |
 | 05.02-cerulean-grind-bite | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.02b-cerulean-gym-misty | at the start, CeruleanCity_PokemonCenter_1F |
+| 05.02c-cerulean-rival | at the start, CeruleanCity |
 | 05.03-nugget-bridge-trainers | at the start, CeruleanCity_PokemonCenter_1F |
+| 05.04-nugget-bridge-farm | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.05-nugget-bridge-rocket | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.06-route24-25-to-bill | at the start, Route24 |
 | 05.07-bills-cottage | at the start, Route25_SeaCottage |
 | 05.08-route25-to-cerulean | at the start, Route25 |
+| 05.09-route24-catch-oddish | money at least ¥1400 (mart); at the start, CeruleanCity_PokemonCenter_1F |
 | 05.10-cerulean-to-vermilion | at the start, CeruleanCity_PokemonCenter_1F |
 | 06.01-ss-anne | at the start, VermilionCity_PokemonCenter_1F |
 | 08.02-route10-to-lavender | at the start, Route10 |

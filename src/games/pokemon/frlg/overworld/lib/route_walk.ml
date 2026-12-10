@@ -105,7 +105,7 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
     fade
   in
   (* Counted from the screen (Walked_tiles.counts). *)
-  let before = Walked_tiles.before_hold leg ~seen in
+  let before = Walked_tiles.before_hold ~tiles:spec.tiles leg ~seen in
   let rec do_hold spec =
     let fade = hold_spec spec in
     if leg.warps then

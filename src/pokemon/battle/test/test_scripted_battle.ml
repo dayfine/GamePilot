@@ -59,6 +59,7 @@ let fake_game_steps f calls : pocket Battle.game_steps * Level_up_fake.game =
       answer_use_next =
         (fun yes -> call (if yes then "next yes" else "next no"));
       active_hp_low = (fun () -> take hp_low ~default:false);
+      choose_slots = (fun () -> None);
     },
     level_up_game )
 

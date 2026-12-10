@@ -49,6 +49,7 @@ let fake_battle_game_steps (b : fake_battle) call :
     level_up = Level_up_fake.fake_game_steps (Level_up_fake.game []);
     answer_use_next = (fun _ -> ());
     active_hp_low = (fun () -> false);
+    choose_slots = (fun () -> None);
   }
 
 let no_battle : B.Scripted_battle.outcome =

@@ -226,6 +226,14 @@ cerulean_nurse_2: slow fade-in after every warp: 1 variants, 0 fail
 cerulean_nurse_2: warp no-op once: 2 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 cerulean_nurse_2: warp no-op: 2 variants, 0 fail
 cerulean_nurse_2: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+== autostory/plans/05.02c-cerulean-rival.plan.json
+below_cerulean_ledge: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on CeruleanCity (23, 15) south, reckoned on CeruleanCity (25, 21) south
+cerulean_sign_anchor: dropped turn tap: 1 variants, 0 fail
+cerulean_nurse: late warp fade: 1 variants, 0 fail
+cerulean_nurse: slow fade-in after every warp: 1 variants, 0 fail
+cerulean_nurse: warp no-op once: 1 variants, 0 fail
+cerulean_nurse: warp no-op: 1 variants, 0 fail
+cerulean_nurse: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == autostory/plans/05.03-nugget-bridge-trainers.plan.json
 below_cale_line: late warp fade: 1 variants, 0 fail
 below_cale_line: slow fade-in after every warp: 1 variants, 0 fail
@@ -233,11 +241,15 @@ below_cale_line: warp no-op once: 1 variants, 0 fail
 below_cale_line: warp no-op: 1 variants, 0 fail
 below_cale_line: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on CeruleanCity (21, 12) north, reckoned on Route24 (11, 32) north
 cerulean_house_wall: dropped turn tap: 1 variants, 0 fail
+below_cerulean_ledge: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on CeruleanCity (23, 15) south, reckoned on CeruleanCity (25, 21) south
+cerulean_sign_anchor: dropped turn tap: 1 variants, 0 fail
 cerulean_nurse: late warp fade: 1 variants, 0 fail
 cerulean_nurse: slow fade-in after every warp: 1 variants, 0 fail
 cerulean_nurse: warp no-op once: 1 variants, 0 fail
 cerulean_nurse: warp no-op: 1 variants, 0 fail
 cerulean_nurse: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== autostory/plans/05.04-nugget-bridge-farm.plan.json
+pc_front_deposit: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeruleanCity_PokemonCenter_1F (10, 4) north, reckoned on CeruleanCity_PokemonCenter_1F (11, 2) north
 == autostory/plans/05.05-nugget-bridge-rocket.plan.json
 below_rocket: late warp fade: 1 variants, 0 fail
 below_rocket: slow fade-in after every warp: 1 variants, 0 fail
@@ -267,6 +279,30 @@ out_of_cottage: warp no-op: 1 variants, 0 fail
 out_of_cottage: dropped turn tap: 1 variants, 0 fail
 == autostory/plans/05.08-route25-to-cerulean.plan.json
 above_cerulean_ledge: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route24 (15, 38) south, reckoned on CeruleanCity (27, 0) south
+below_cerulean_ledge: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on CeruleanCity (25, 19) south, reckoned on CeruleanCity (25, 21) south
+cerulean_sign_anchor: dropped turn tap: 1 variants, 0 fail
+cerulean_nurse: late warp fade: 1 variants, 0 fail
+cerulean_nurse: slow fade-in after every warp: 1 variants, 0 fail
+cerulean_nurse: warp no-op once: 1 variants, 0 fail
+cerulean_nurse: warp no-op: 1 variants, 0 fail
+cerulean_nurse: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== autostory/plans/05.09-route24-catch-oddish.plan.json
+mart_clerk: late warp fade: 1 variants, 0 fail
+mart_clerk: slow fade-in after every warp: 1 variants, 0 fail
+mart_clerk: warp no-op once: 2 variants, 0 fail
+mart_clerk: warp no-op: 2 variants, 0 fail
+mart_clerk: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+above_oddish_patch: late warp fade: 1 variants, 0 fail
+above_oddish_patch: slow fade-in after every warp: 1 variants, 0 fail
+above_oddish_patch: warp no-op once: 1 variants, 0 fail
+above_oddish_patch: warp no-op: 1 variants, 0 fail
+above_oddish_patch: dropped turn tap: 4 variants, 2 fail; first: turn tap 4: FAILED: leg_blocked: north: a message at every hold; no sign on the maps is ahead: off the route
+oddish_patch: wild battle: 1 variants, 0 fail
+oddish_patch: wild battle, flash missed: 1 variants, 0 fail
+oddish_patch: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on Route24 (3, 17) south, reckoned on Route24 (3, 19) south
+oddish_patch: wild battle, flash seen late: 1 variants, 0 fail
+above_center_ledge: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeruleanCity (25, 15) south, reckoned on CeruleanCity (25, 17) south
+cerulean_sign_anchor: dropped turn tap: 1 variants, 0 fail
 cerulean_nurse: late warp fade: 1 variants, 0 fail
 cerulean_nurse: slow fade-in after every warp: 1 variants, 0 fail
 cerulean_nurse: warp no-op once: 1 variants, 0 fail
@@ -278,16 +314,18 @@ west_of_rocket: slow fade-in after every warp: 1 variants, 0 fail
 west_of_rocket: warp no-op once: 3 variants, 0 fail
 west_of_rocket: warp no-op: 3 variants, 0 fail
 west_of_rocket: dropped turn tap: 5 variants, 1 fail; first: turn tap 12: FAILED: on CeruleanCity (32, 7) north, not the target
+route5_fence: dropped turn tap: 3 variants, 0 fail
 route6_column15: late warp fade: 1 variants, 0 fail
 route6_column15: slow fade-in after every warp: 1 variants, 0 fail
 route6_column15: warp no-op once: 4 variants, 1 fail; first: warp step 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 route6_column15: warp no-op: 4 variants, 0 fail
-route6_column15: dropped turn tap: 7 variants, 3 fail; first: turn tap 10: FAILED: no_warp_fade: no fade after the hold onto the warp
+route6_column15: dropped turn tap: 5 variants, 4 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 round_keigo_and_elijah: wild battle: 6 variants, 0 fail
 round_keigo_and_elijah: wild battle, flash missed: 6 variants, 6 fail; first: wild step 1 (Route6 (15, 16)): FAILED: on Route6 (7, 20) east, reckoned on Route6 (9, 33) east
 round_keigo_and_elijah: dropped turn tap: 3 variants, 1 fail; first: turn tap 5: FAILED: on Route6 (7, 33) east, reckoned on Route6 (9, 33) east
 round_keigo_and_elijah: wild battle, flash seen late: 4 variants, 0 fail
 round_keigo_and_elijah: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 11 (Route6 (15, 32)): FAILED: walk_blocked: 0 of 1 tiles walked north after 3 holds again: something stands in the way.
+vermilion_south_of_house: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) south, reckoned on VermilionCity (22, 10) south
 vermilion_nurse: late warp fade: 1 variants, 0 fail
 vermilion_nurse: slow fade-in after every warp: 1 variants, 0 fail
 vermilion_nurse: warp no-op once: 1 variants, 0 fail
@@ -430,7 +468,7 @@ out_of_center: dropped turn tap: 1 variants, 0 fail
 growlithe.to_spot: wild battle: 1 variants, 0 fail
 growlithe.to_spot: wild battle, flash missed: 1 variants, 1 fail; first: wild step 1 (Route7 (11, 6)): FAILED: on Route7 (11, 6) east, not the target
 growlithe.to_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route7 (11, 6) east, not the target
-growlithe.to_spot: wild battle, flash seen late: 1 variants, 1 fail; first: wild step 1 (Route7 (11, 6)): FAILED: on Route7 (13, 6) north, reckoned on Route7 (11, 6) north
+growlithe.to_spot: wild battle, flash seen late: 1 variants, 1 fail; first: wild step 1 (Route7 (11, 6)): FAILED: on Route7 (11, 6) east, not the target
 growlithe.to_nurse: dropped turn tap: 2 variants, 0 fail
 growlithe.outside: late warp fade: 1 variants, 0 fail
 growlithe.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -519,7 +557,7 @@ out_of_house: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: n
 meowth.to_spot: wild battle: 1 variants, 0 fail
 meowth.to_spot: wild battle, flash missed: 1 variants, 1 fail; first: wild step 1 (Route7 (11, 6)): FAILED: on Route7 (11, 6) east, not the target
 meowth.to_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route7 (11, 6) east, not the target
-meowth.to_spot: wild battle, flash seen late: 1 variants, 1 fail; first: wild step 1 (Route7 (11, 6)): FAILED: on Route7 (13, 6) north, reckoned on Route7 (11, 6) north
+meowth.to_spot: wild battle, flash seen late: 1 variants, 1 fail; first: wild step 1 (Route7 (11, 6)): FAILED: on Route7 (11, 6) east, not the target
 meowth.to_nurse: dropped turn tap: 2 variants, 0 fail
 meowth.outside: late warp fade: 1 variants, 0 fail
 meowth.outside: slow fade-in after every warp: 1 variants, 0 fail

@@ -32,6 +32,7 @@ let fake_game_steps events runs : unit Battle.game_steps =
     level_up = not_a_flee_level_up;
     answer_use_next = (fun _ -> not_a_flee_verb ());
     active_hp_low = (fun () -> false);
+    choose_slots = (fun () -> None);
   }
 
 let fled events () =
