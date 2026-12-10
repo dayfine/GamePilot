@@ -439,17 +439,17 @@ let test_endless_interrupts_fail _ =
   in
   assert_that res (is_error_and_holds (equal_to "leg_interrupted"))
 
-(* Four battles at each of two waypoints: eight in the walk, four per
-   waypoint, so the cap is not met. *)
+(* Five battles at each of two waypoints: ten in the walk, over the cap, but
+   five per waypoint, so each stays under it. *)
 let test_each_waypoint_counts_its_own_interrupts _ =
-  let over4 = List.init 4 (fun _ -> MW.Battle_over) in
+  let over5 = List.init 5 (fun _ -> MW.Battle_over) in
   let interrupts =
-    ref (over4 @ [ MW.Continue; MW.Continue; MW.Continue ] @ over4)
+    ref (over5 @ [ MW.Continue; MW.Continue; MW.Continue ] @ over5)
   in
   let steps, _, _ =
     fake_game_steps ~interrupts
-      (List.init 5 (fun _ -> Some (pt 100. 100.))
-      @ List.init 5 (fun _ -> Some (pt 100. 71.))
+      (List.init 6 (fun _ -> Some (pt 100. 100.))
+      @ List.init 6 (fun _ -> Some (pt 100. 71.))
       @ [ Some (pt 100. 41.) ])
   in
   let res =
