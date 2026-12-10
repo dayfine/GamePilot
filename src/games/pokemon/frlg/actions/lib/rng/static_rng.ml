@@ -27,6 +27,7 @@ type plan = {
   cal_ball_row : int;
   park_on_shiny : bool;
   trigger : trigger;
+  chipper : Catch_chip_plan.chipper option;
 }
 
 type outcome = {
@@ -56,6 +57,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     read_first ~options ~default_frame_model ~where args
   in
   let opt name ~low ~high = W.opt_int ~where ~default:0 ~low ~high name args in
+  let* chipper = Catch_slots.chipper ~where args in
   let* trigger = Static_encounter_presses.read_trigger ~where args in
   let* park_on_shiny = J.bool_or ~where ~default:false "park_on_shiny" args in
   let* cal_ball_row = W.resolved_cal_ball_row ~where ~options args in
@@ -86,6 +88,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     cal_ball_row;
     park_on_shiny;
     trigger = Option.value ~default:trigger listed;
+    chipper;
   }
 
 let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)
@@ -157,40 +160,37 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba)
     show_counters;
   }
 
-let rng_target_of_gift (tgt : R.Gift_target.t) : Rng_calibrated_steps.rng_target
-    =
+(* A roamer's miss is searched with its IVs (Rng_miss_calibration.Roamer). *)
+let miss_encounter trigger : Rng_miss_calibration.encounter =
+  if Static_encounter_presses.roaming trigger then Roamer else Method1
+
+let miss_target (plan : plan) (target : Rng_calibrated_steps.rng_target) :
+    Rng_miss_calibration.target =
   {
-    seed = tgt.seed;
-    table_delay_ms = tgt.table_delay_ms;
-    advance = tgt.advance;
-    timings = tgt.timings;
-    description = R.Gift_target.describe tgt;
+    seeds = plan.seeds;
+    seed_shift = plan.seed_shift;
+    seed = target.seed;
+    delay_ms = target.table_delay_ms;
+    advance = target.advance;
   }
 
 let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     ?find_battle (plan : plan) (tgt : R.Gift_target.t) : Wild_rng.game_steps =
   let is_switch = plan.frame_model = "switch" in
+  let of_gift =
+    Static_targets.rng_target ~log ~species:plan.species ~chipper:plan.chipper
+  in
   let find_target ~boot_offset_ms ~ingame_offset ~csf_offset ~exclude_targets =
     let p = { plan with boot_offset_ms; ingame_offset } in
-    Result.map rng_target_of_gift (target ~exclude_targets ~csf_offset p)
+    target ~exclude_targets ~csf_offset p |> Result.map of_gift
   in
   let calibrate_miss ~label ~(target : Rng_calibrated_steps.rng_target)
       ~calibrator ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset
       (miss : Rng_miss_calibration.summary_miss) =
-    let timing : Rng_miss_calibration.target =
-      {
-        seeds = plan.seeds;
-        seed_shift = plan.seed_shift;
-        seed = target.seed;
-        delay_ms = target.table_delay_ms;
-        advance = target.advance;
-      }
-    in
+    let timing = miss_target plan target in
     let persistence = if is_switch then persistence else None in
     Rng_miss_calibration.report_and_calibrate ~log ~label ~species:plan.species
-      ~encounter:
-        (if Static_encounter_presses.roaming plan.trigger then Roamer
-         else Method1)
+      ~encounter:(miss_encounter plan.trigger)
       ~target:timing ?persistence
       (Rng_miss_calibration.rolling ~calibrator ~used_boot_offset_ms
          ~used_ingame_offset ~used_csf_offset)
@@ -210,7 +210,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       initial_ingame_offset = plan.ingame_offset;
       calibration_catch =
         (fun ~species:_ -> Some (W.throw_only_policy plan.capture));
-      initial_target = rng_target_of_gift tgt;
+      initial_target = of_gift tgt;
       find_target;
       find_encounter =
         find_encounter ~log ~reset_mode ?find_battle ~trigger:plan.trigger;

@@ -9,10 +9,10 @@ val probes : picture:Wire.box -> Wire.probe_spec list
     the active Pokémon's battle HP bar. *)
 
 val bar_probes : picture:Wire.box -> Wire.probe_spec list
-(** Two [core.color_count@1] probes over the whole HP bar on the action menu's
-    card (1080p x 100-370, y 952-974): its green pixels
-    ([sv.battle_hp_bar_green]) and its yellow, orange or red ones
-    ([sv.battle_hp_bar_warm]). *)
+(** Two [core.color_count@1] probes over the HP bar on the action menu's card,
+    its whole length and its top three rows, above the HP digits (1080p x
+    100-379, y 947-949): its green pixels ([sv.battle_hp_bar_green]) and its
+    yellow, orange or red ones ([sv.battle_hp_bar_warm]). *)
 
 val fraction : Wire.frame -> float option
 (** The share of the bar lit, 0 to 1: the HP left, within about 0.01. [None]

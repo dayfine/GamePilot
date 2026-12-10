@@ -10,10 +10,13 @@ type foe_status =
   | Asleep  (** Wild foe is currently asleep. *)
   | Paralyzed  (** Wild foe is currently paralyzed. *)
   | Other_status
-      (** Wild foe has another major status (Burn, Poison, Freeze). *)
+      (** Wild foe has another major status (Burn, Poison, Freeze), which FRLG's
+          reader cannot tell apart; poison and burn hurt it each turn, so the
+          policy does not chip it ({!Pokemon_catch.Foe_condition}). *)
 
 val is_statused : foe_status -> bool
-(** [true] when the wild foe has any non-{!Healthy} major status condition. *)
+(** [true] when the wild foe has any non-{!Healthy} major status condition: a
+    status move would fail on it (one major status at a time). *)
 
 val default_status_tries : int
 (** Default [status_tries] (2): one miss is luck, two in a row usually mean the
@@ -165,6 +168,30 @@ type wall_config = {
 (** Configuration for the defensive wall that absorbs hits while throwing balls.
 *)
 
+type chip_move = {
+  slot : int;  (** 1-based party slot of the member that knows the move. *)
+  move_slot : int;  (** 1-based move slot of the damaging move. *)
+  least : float;
+      (** The least HP it takes, as a fraction of the foe's max HP: no critical
+          hit, the lowest roll, the member's weakest possible stats. *)
+  most : float;
+      (** The most: a critical hit, the highest roll, the strongest stats. *)
+}
+(** A damaging move a catch may chip with, its damage worked out by the game's
+    steps before the battle. *)
+
+type chip_plan = {
+  moves : chip_move list;
+  hp_error : float;
+      (** How far the foe's true HP ratio may be from the one read (the HP bar's
+          segment), on either side. *)
+  require_status : bool;
+      (** When [true], the foe is statused first while a status user is left. *)
+}
+(** Chipping by damage worked out ({!Pokemon_catch.Chip_choice}): only a move
+    whose [most] cannot knock the foe out, the weakest that brings it to the HP
+    target, else the strongest. *)
+
 type policy = {
   status_setter : role_config option;
       (** Optional party member that applies a status condition (e.g. Sleep
@@ -231,6 +258,10 @@ type policy = {
           Spore: paralysis does not wear off), used instead of its own move once
           the status user could move only {!Member_hits.few_moves} times more.
       *)
+  chip_plan : chip_plan option;
+      (** Optional damaging moves that chip the foe in place of [false_swiper],
+          which chips only when none is safe; with a [wall], it comes in for the
+          balls. [None]: today's False Swipe chip. *)
 }
 (** Complete catching strategy for a target encounter. *)
 

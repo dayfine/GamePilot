@@ -4,3 +4,10 @@
  (libraries ounit2 matchers gamepilot.heal_policy)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_heal_guard)
+ (modules test_heal_guard)
+ (libraries ounit2 matchers gamepilot.heal_policy)
+ (preprocess
+  (pps ppx_deriving.show)))

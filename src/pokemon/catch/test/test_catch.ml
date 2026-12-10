@@ -92,6 +92,7 @@ let kyogre_policy : Catch_state.policy =
     medicines = [];
     heal_reserve = None;
     lasting_status_move = None;
+    chip_plan = None;
   }
 
 let groudon_policy : Catch_state.policy =
@@ -116,6 +117,7 @@ let groudon_policy : Catch_state.policy =
     medicines = [];
     heal_reserve = None;
     lasting_status_move = None;
+    chip_plan = None;
   }
 
 let dex_policy : Catch_state.policy =
@@ -139,6 +141,7 @@ let dex_policy : Catch_state.policy =
     medicines = [];
     heal_reserve = None;
     lasting_status_move = None;
+    chip_plan = None;
   }
 
 let menu ?(fainted = []) ~active_slot ~active_hp ~foe_hp ~foe_status () =
@@ -476,6 +479,7 @@ let test_lead_tank_chip_then_false_swipe_and_balls _ =
       medicines = [];
       heal_reserve = None;
       lasting_status_move = None;
+      chip_plan = None;
     }
   in
   let events =
@@ -547,6 +551,7 @@ let test_regression_fainted_swiper_and_status_pp _ =
       medicines = [];
       heal_reserve = None;
       lasting_status_move = None;
+      chip_plan = None;
     }
   in
   let events_rest_after_faint =
@@ -607,7 +612,8 @@ let test_regression_fainted_swiper_and_status_pp _ =
 
 (* A Stun Spore catcher (FRLG console B's Parasect: status and False Swipe on
    one Pokémon): once the foe reads Paralyzed it counts as statused, so the
-   loop never casts again and False Swipe goes ahead, as with Sleep. *)
+   loop never casts again and False Swipe goes ahead, as with Sleep. Another
+   status (poison or burn, read with freeze) gets balls instead. *)
 let test_paralysis_counts_as_status _ =
   let one_mon_policy : Catch_state.policy =
     {
@@ -666,8 +672,8 @@ let test_paralysis_counts_as_status _ =
   in
   assert_that
     (Catch_policy.decide one_mon_policy other_status)
-    (is_command ~msg:"any other status also lets False Swipe go ahead"
-       (Use_move 2))
+    (is_command ~msg:"poison or burn: no False Swipe, a ball"
+       (Throw_ball "Ultra Ball"))
 
 (* Console A, 2026-11-29 (battle-catch-testing-2 to -4): Latias's Reflect
    Type copied Electrode's Electric type, so Thunder Wave had no effect and
@@ -801,6 +807,7 @@ let reserve_policy reserve =
     medicines = [ "Full Restore" ];
     heal_reserve = reserve;
     lasting_status_move = None;
+    chip_plan = None;
   }
 
 let hurt_state ~active_slot ~foe_hp ~fainted ~medicines : Catch_state.t =

@@ -38,15 +38,53 @@ type bag = {
   use_kind : on_slot:int option -> Heal_policy.Heal_rule.item_kind -> bool;
 }
 
-(* The rule whose trigger the latest frame shows, if any. *)
-let rule_due heals =
+(* The lead's HP bar, its lit share, at the latest frame. *)
+let hp_fraction () =
+  Option.bind (Battle_press.read_frame ()) Sv_readers.Battle_hp.fraction
+
+(* The heal-loop guards ({!Heal_policy.Heal_guard}) on HP rule [i], in the
+   bar's lit share (full = 1). With no share read (an [Hp_yellow] rule fires on
+   the bar's tip alone) the HP is unknown, so the hit-over-heal guard is skipped
+   and only the two-heals-in-a-row guard can hold the heal back. *)
+let guard ~history ~rules ~hp_fraction i =
+  let module G = Heal_policy.Heal_guard in
+  let view hp = Heal_policy.Hit_history.view history ~rule:i ~hp ~max_hp:1. in
+  if not (G.applies_to rules.(i)) then G.Heal "not an HP rule"
+  else
+    match hp_fraction with
+    | Some hp -> G.decide (view hp)
+    | None -> (
+        match G.decide { (view 1.) with last_hit = None } with
+        | Heal _ -> Heal "HP bar not read"
+        | Attack _ as attack -> attack)
+
+(* Rule [i] if the guards let it heal; else [None], logged. *)
+let guarded ~log ~history ~rules ~hp_fraction heals i =
+  match guard ~history ~rules ~hp_fraction i with
+  | Heal _ -> Some i
+  | Attack why ->
+      log
+        (Printf.sprintf "SV battle: heal rule %s held back: %s"
+           (Heal_policy.Heal_tally.describe heals i)
+           why);
+      None
+
+(* The rule whose trigger the latest frame shows and that the guards let heal,
+   if any: a rule the guards turn down is passed over for this menu only. *)
+let rule_due ~log ~history ~rules heals =
   let reads f = Option.fold ~none:false ~some:f (Battle_press.read_frame ()) in
-  let hp_fraction =
-    Option.bind (Battle_press.read_frame ()) Sv_readers.Battle_hp.fraction
+  let hp_fraction = hp_fraction () in
+  let poisoned = reads Sv_readers.Battle_status.poisoned
+  and hp_low = reads Sv_readers.Battle_hp.is_low in
+  let rec first heals =
+    Option.bind
+      (Heal_policy.Heal_tally.pick ?hp_fraction heals ~poisoned ~hp_low)
+      (fun i ->
+        match guarded ~log ~history ~rules ~hp_fraction heals i with
+        | Some i -> Some i
+        | None -> first (Heal_policy.Heal_tally.drop heals i))
   in
-  Heal_policy.Heal_tally.pick ?hp_fraction heals
-    ~poisoned:(reads Sv_readers.Battle_status.poisoned)
-    ~hp_low:(reads Sv_readers.Battle_hp.is_low)
+  first heals
 
 (* Rule [i]'s item: its row now, or the Bag's best item of its kind
    ({!Battle_bag_use.use_kind}); the rule counts the heal when the Bag used
@@ -84,20 +122,46 @@ let failed_use ~log ~state ~failures i =
          rule n);
     state := Heal_policy.Heal_tally.drop !state i)
 
-let use_rule ~log ~state ~failures ~bag item i =
-  if use_rule_item ~log ~state ~bag item i then
-    state := Heal_policy.Heal_tally.used !state i
+(* A rule's item used is the lead's turn; one not used is not ({!failed_use}). *)
+let use_rule ~log ~state ~failures ~history ~bag item i =
+  if use_rule_item ~log ~state ~bag item i then (
+    state := Heal_policy.Heal_tally.used !state i;
+    history := Heal_policy.Hit_history.acted !history (Heal i))
   else failed_use ~log ~state ~failures i;
   true
 
+(* The lead's turns for the guards ({!Heal_policy.Hit_history}): each action
+   menu measures the turn before it; a move chosen, a rule's item used and a
+   new battler out are what the lead did. *)
+let track_turns ~history (steps : unit Pokemon_battle.Battle.game_steps) =
+  let note f = history := f !history in
+  let use_move ~slot ~target ~expect =
+    let result = steps.use_move ~slot ~target ~expect in
+    if result = Pokemon_battle.Battle.Chosen then
+      note (fun h -> Heal_policy.Hit_history.acted h Attack);
+    result
+  in
+  let changed ok =
+    if ok then note Heal_policy.Hit_history.lead_changed;
+    ok
+  in
+  let switch_to ~slot = changed (steps.switch_to ~slot) in
+  let send_in ~slot = changed (steps.send_in ~slot) in
+  { steps with use_move; switch_to; send_in }
+
 (* The battle's game steps with SV's healing rules: at an action menu the
-   first rule whose trigger the frame shows is kept, and the Bag uses its
-   item. *)
-let with_heal_rules ~log ~heals ~use_kind
+   first rule whose trigger the frame shows and that the heal-loop guards let
+   heal is kept, and the Bag uses its item. *)
+let with_heal_rules ~log ~heal ~use_kind
     (steps : unit Pokemon_battle.Battle.game_steps) =
-  let state = ref heals and pending = ref None and failures = ref [] in
+  let rules = Array.of_list heal in
+  let state = ref (Heal_policy.Heal_tally.make heal)
+  and pending = ref None
+  and failures = ref []
+  and history = ref Heal_policy.Hit_history.start in
   let active_hp_low () =
-    pending := rule_due !state;
+    history := Heal_policy.Hit_history.menu !history ~hp:(hp_fraction ());
+    pending := rule_due ~log ~history:!history ~rules !state;
     Option.is_some !pending
   in
   let bag = { use_item = steps.use_item; use_kind } in
@@ -106,9 +170,9 @@ let with_heal_rules ~log ~heals ~use_kind
     pending := None;
     match due with
     | None -> steps.use_item item
-    | Some i -> use_rule ~log ~state ~failures ~bag item i
+    | Some i -> use_rule ~log ~state ~failures ~history ~bag item i
   in
-  { steps with active_hp_low; use_item }
+  track_turns ~history { steps with active_hp_low; use_item }
 
 (* A kind rule's item, found by the Bag's icons; with no icons read from the
    repo, no item of any kind. *)
@@ -187,7 +251,6 @@ let run ?(heal = []) ?bag_icons ?(terastallize = false) ?(confirm_intro = false)
     ?(end_on_dialog = false) ?(double = false)
     ?(moves = Sv_rules.Action.default_move_slots) ?wild_template ~picture ~log
     () =
-  let heals = Heal_policy.Heal_tally.make heal in
   let script = script_for ~heal ~moves in
   let wild = ref false in
   let steps () =
@@ -196,7 +259,7 @@ let run ?(heal = []) ?bag_icons ?(terastallize = false) ?(confirm_intro = false)
         ~picture ~log ()
     in
     watch_for_wild ~wild
-      (with_heal_rules ~log ~heals
+      (with_heal_rules ~log ~heal
          ~use_kind:(use_kind ~log ~picture ~bag_icons)
          battle)
   in

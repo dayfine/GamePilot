@@ -81,6 +81,20 @@ route10_east_side: ok, on Route10 (11, 73) west
 lavender_north_wall: ok, on LavenderTown (11, 8) south
 below_center_door: ok, on LavenderTown (6, 9) west
 lavender_nurse: ok, on LavenderTown_PokemonCenter_1F (7, 4) north
+== birth_island/plans/00-to-birth-island.plan.json
+to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+to_birth_island_exterior: ok, on BirthIsland_Exterior (15, 24) north
+== birth_island/plans/01-triangle-puzzle.plan.json
+to_triangle_0: ok, on BirthIsland_Exterior (15, 13) north
+to_triangle_1: ok, on BirthIsland_Exterior (11, 13) south
+to_triangle_2: ok, on BirthIsland_Exterior (15, 9) north
+to_triangle_3: ok, on BirthIsland_Exterior (19, 13) south
+to_triangle_4: ok, on BirthIsland_Exterior (13, 11) west
+to_triangle_5: ok, on BirthIsland_Exterior (17, 11) east
+to_triangle_6: ok, on BirthIsland_Exterior (15, 13) south
+to_triangle_7: ok, on BirthIsland_Exterior (12, 14) west
+to_triangle_8: ok, on BirthIsland_Exterior (18, 14) east
+to_triangle_9: ok, on BirthIsland_Exterior (15, 14) south
 == catcher_prep/plans/01-catch-paras.plan.json
 to_mt_moon_b1f_paras: ok, on MtMoon_B1F (42, 22) east
 heal_route4.walk: not walked: no start pose: catch_paras (capture) declares no single-tile end
@@ -564,4 +578,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 450 route events: 391 ok, 0 failed, 59 not walked
+== 462 route events: 403 ok, 0 failed, 59 not walked

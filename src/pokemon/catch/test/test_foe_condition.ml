@@ -1,6 +1,6 @@
 (* Unit tests for Foe_condition and Catch_policy.decide under it: battle
    reads and the foe HP / status each gives, every kind of command in each of
-   the four cells, a sweep of low-HP reads in which no command deals damage,
+   the five cells, a sweep of low-HP reads in which no command deals damage,
    the status-first opening, a restart with a fainted slot, the medicine
    heals, and moves the game refused for having no PP left. *)
 
@@ -38,6 +38,7 @@ let latios_policy =
     medicines = [];
     heal_reserve = None;
     lasting_status_move = None;
+    chip_plan = None;
   }
 
 (* The same with a heavy chipper (Swampert, 6, move 1) that stops at 30%. *)
@@ -68,6 +69,7 @@ let high_none = { Foe_condition.hp = High; status = No_status }
 let high_statused = { Foe_condition.hp = High; status = Statused }
 let low_none = { Foe_condition.hp = Low; status = No_status }
 let low_statused = { Foe_condition.hp = Low; status = Statused }
+let high_hurt = { Foe_condition.hp = High; status = Hurt_each_turn }
 
 let condition_rows =
   [
@@ -91,6 +93,9 @@ let condition_rows =
       read ~balls:3 ~foe_hp:1.0 ~foe_status:(Some Asleep) (),
       high_statused );
     ("HP unread counts as low", read ~foe_status:(Some Healthy) (), low_none);
+    ( "full HP, poisoned (Effect Spore) is hurt each turn",
+      read ~foe_hp:1.0 ~foe_status:(Some Other_status) (),
+      high_hurt );
     ( "status unread counts as statused",
       read ~foe_hp:1.0 ~foe_status:None (),
       high_statused );
@@ -104,27 +109,31 @@ let test_condition_table _ =
         (is_condition ~msg expected))
     condition_rows
 
-(* Every kind of command in each of the four cells, for the Latios party:
+(* Every kind of command in each of the five cells, for the Latios party:
    Electrode (1) Thunder Wave 2 / Discharge 1; Venusaur (2) Synthesis 1,
    False Swipe 2, Sleep Powder 3, Swords Dance 4. Columns: high and no
-   status, high and statused, low and no status, low and statused. *)
+   status, high and statused, low and no status, low and statused, high and
+   hurt each turn (poison or burn). *)
 let allowed_rows =
   [
-    ("ball", 2, Throw_ball "Luxury Ball", [ true; true; true; true ]);
-    ("Bag heal", 2, Heal_active, [ true; true; true; true ]);
-    ("Full Restore", 2, Use_medicine "Full Restore", [ true; true; true; true ]);
-    ("switch", 2, Switch_to 1, [ true; true; true; true ]);
-    ("Synthesis", 2, Use_move 1, [ true; true; true; true ]);
-    ("Thunder Wave", 1, Use_move 2, [ true; false; true; false ]);
-    ("Sleep Powder", 2, Use_move 3, [ true; false; true; false ]);
-    ("False Swipe", 2, Use_move 2, [ true; true; false; false ]);
-    ("Swords Dance", 2, Use_move 4, [ true; true; false; false ]);
-    ("Discharge", 1, Use_move 1, [ false; false; false; false ]);
+    ("ball", 2, Throw_ball "Luxury Ball", [ true; true; true; true; true ]);
+    ("Bag heal", 2, Heal_active, [ true; true; true; true; true ]);
+    ( "Full Restore",
+      2,
+      Use_medicine "Full Restore",
+      [ true; true; true; true; true ] );
+    ("switch", 2, Switch_to 1, [ true; true; true; true; true ]);
+    ("Synthesis", 2, Use_move 1, [ true; true; true; true; true ]);
+    ("Thunder Wave", 1, Use_move 2, [ true; false; true; false; false ]);
+    ("Sleep Powder", 2, Use_move 3, [ true; false; true; false; false ]);
+    ("False Swipe", 2, Use_move 2, [ true; true; false; false; false ]);
+    ("Swords Dance", 2, Use_move 4, [ true; true; false; false; false ]);
+    ("Discharge", 1, Use_move 1, [ false; false; false; false; false ]);
   ]
 
 let test_allowed_commands _ =
   let base = read ~foe_hp:0.01 ~foe_status:(Some Paralyzed) () in
-  let cells = [ high_none; high_statused; low_none; low_statused ] in
+  let cells = [ high_none; high_statused; low_none; low_statused; high_hurt ] in
   List.iter
     (fun (name, active_slot, cmd, expected) ->
       assert_that

@@ -105,12 +105,18 @@ let chip_turn policy state ~require_status ~slot ~move_slot =
   | None ->
       use_or_switch ~active_slot:state.active_slot ~target_slot:slot ~move_slot
 
+(* Poison or burn takes the foe's HP down each turn: no chipping or setup,
+   and no switch in for them; balls instead ({!Foe_condition}). *)
+let hurt_each_turn policy state =
+  (Foe_condition.of_state policy state).status = Hurt_each_turn
+
 (* Setup only pays while the foe's HP is high: with it low, setup is not
    allowed, and neither is switching in for it. *)
 let setup_for policy state (su : setup_config) =
   if
     state.balls_thrown > 0
     || (Foe_condition.of_state policy state).hp = Low
+    || hurt_each_turn policy state
     || state.setup_uses_done >= su.uses
     || role_lost state su.slot su.move_slot
   then None
@@ -127,6 +133,7 @@ let setup_command policy state =
 let heavy_chip_for policy state ratio (hc : heavy_chipper_config) =
   if
     state.balls_thrown > 0 || ratio <= hc.foe_hp_floor
+    || hurt_each_turn policy state
     || role_lost state hc.slot hc.move_slot
   then None
   else
@@ -140,18 +147,37 @@ let heavy_chip_command policy state =
   | _ -> None
 
 let chip_for_swiper policy state (fs : false_swipe_config) =
-  if role_lost state fs.slot fs.move_slot then None
+  if role_lost state fs.slot fs.move_slot || hurt_each_turn policy state then
+    None
   else
     Some
       (chip_turn policy state ~require_status:fs.require_status ~slot:fs.slot
          ~move_slot:fs.move_slot)
+
+let plan_turn policy state (plan : chip_plan) (m : chip_move) =
+  chip_turn policy state ~require_status:plan.require_status ~slot:m.slot
+    ~move_slot:m.move_slot
+
+let plan_chip policy state ratio plan =
+  Option.map
+    (plan_turn policy state plan)
+    (Chip_choice.pick policy state plan ratio)
+
+(* A safe chip move worked out from damage, else False Swipe. *)
+let planned_chip policy state ratio =
+  match
+    if hurt_each_turn policy state then None
+    else Option.bind policy.chip_plan (plan_chip policy state ratio)
+  with
+  | Some cmd -> Some cmd
+  | None -> Option.bind policy.false_swiper (chip_for_swiper policy state)
 
 let chip_command policy state =
   match state.foe_hp_ratio with
   | None -> None
   | Some ratio ->
       if ratio <= Foe_condition.hp_threshold policy state then None
-      else Option.bind policy.false_swiper (chip_for_swiper policy state)
+      else planned_chip policy state ratio
 
 (* At low foe HP a status move that just missed gives way to balls: its user
    may be frozen. A blocked one (Taunt) did not miss: its user goes out and
@@ -174,14 +200,21 @@ let chosen_ball policy state =
   | Some (switch_turn, name) when state.turn >= switch_turn -> name
   | _ -> policy.ball_name
 
+(* The wall takes the hits while balls fly: after a status False Swiper, or
+   whoever is out when the catch chips by plan. *)
+let wall_for_balls policy state (w : wall_config) =
+  state.active_slot <> w.slot
+  && (not (is_fainted state w.slot))
+  &&
+  match (policy.chip_plan, policy.false_swiper) with
+  | Some _, _ -> true
+  | None, Some fs -> fs.require_status && state.active_slot = fs.slot
+  | None, None -> false
+
 let ball_command policy state =
-  match (policy.false_swiper, policy.wall) with
-  | Some fs, Some w
-    when fs.require_status && fs.slot <> w.slot
-         && state.active_slot = fs.slot
-         && not (is_fainted state w.slot) ->
-      Switch_to w.slot
-  | _ -> Throw_ball (chosen_ball policy state)
+  match policy.wall with
+  | Some w when wall_for_balls policy state w -> Switch_to w.slot
+  | Some _ | None -> Throw_ball (chosen_ball policy state)
 
 let limit_command policy state =
   if state.turn >= policy.max_turns then
@@ -206,7 +239,8 @@ let steps =
   ]
 
 (* The first step whose command the foe's HP and status allow; a ball when
-   none has one. Only a limit stops the catch: a plan it cannot follow
+   none has one. Losing a target is the worst outcome, so a ball stands in
+   where no step can help. Only a limit stops the catch: a plan it cannot follow
    (no status user left, no False Swiper) throws balls. *)
 let decide policy state =
   let condition = Foe_condition.of_state policy state in

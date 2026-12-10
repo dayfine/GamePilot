@@ -3,17 +3,18 @@ module M = Menu_input
 module Steps = Frlg_menu_cursor.Cursor_steps
 
 type island = { name : string; harbor : string }
-type choice = { list : Script_menu.t; row : int }
+type choice = { list : Script_menu.t; row : int; next : choice option }
 type trip = { from : string; to_ : island; choices : choice list }
 
-let one_island = { name = "OneIsland"; harbor = "OneIsland_Harbor" }
-let two_island = { name = "TwoIsland"; harbor = "TwoIsland_Harbor" }
-let three_island = { name = "ThreeIsland"; harbor = "ThreeIsland_Harbor" }
+let sevii n = { name = n ^ "Island"; harbor = n ^ "Island_Harbor" }
+let one_island = sevii "One"
+let two_island = sevii "Two"
+let three_island = sevii "Three"
 let navel_rock = { name = "NavelRock"; harbor = "NavelRock_Harbor" }
 let birth_island = { name = "BirthIsland"; harbor = "BirthIsland_Harbor" }
 let vermilion = "VermilionCity"
 let vermilion_city = { name = vermilion; harbor = vermilion }
-let four_island = { name = "FourIsland"; harbor = "FourIsland_Harbor" }
+let only list row = { list; row; next = None }
 
 let islands =
   [
@@ -30,41 +31,85 @@ let ticket_islands =
   [
     ( navel_rock,
       [
-        { list = Script_menu.seagallop_navel_birth; row = 1 };
-        { list = Script_menu.seagallop_navel; row = 1 };
+        only Script_menu.seagallop_navel_birth 1;
+        only Script_menu.seagallop_navel 1;
       ] );
     ( birth_island,
       [
-        { list = Script_menu.seagallop_navel_birth; row = 2 };
-        { list = Script_menu.seagallop_birth; row = 1 };
+        only Script_menu.seagallop_navel_birth 2;
+        only Script_menu.seagallop_birth 1;
       ] );
   ]
 
-(* With the Rainbow Pass a Sevii sailor shows the destination pages instead
-   (EventScript_SeviiDestinationsPage1, DrawSeagallopDestinationMenu): page 0
-   lists VERMILION and ONE to FOUR ISLAND, less the harbor sailed from, four
-   of them, then OTHER and EXIT. It is read before the list without the Rainbow
-   Pass, whose window it covers. *)
+(* SEAGALLOP_VERMILION_CITY to SEAGALLOP_SEVEN_ISLAND, in their order
+   (pokefirered include/constants/seagallop.h). *)
+let rainbow_places =
+  vermilion_city
+  :: List.map sevii [ "One"; "Two"; "Three"; "Four"; "Five"; "Six"; "Seven" ]
+
+let five_island_index = 5
+
+(* With the Rainbow Pass every sailor of Vermilion and the Sevii Islands shows
+   the destination pages (EventScript_SeviiDestinationsPage1 and Page2,
+   DrawSeagallopDestinationMenu in src/script_menu.c), each place in the order
+   above less the harbor sailed from, then OTHER and EXIT. Page 0: the first
+   four from VERMILION. Page 1: three from FIVE ISLAND, or from FOUR ISLAND
+   when sailing from Five Island or past. OTHER on page 0 opens page 1. *)
 let first_page_rows = 4
+let second_page_rows = 3
 
-let first_page_places =
-  [ vermilion_city; one_island; two_island; three_island; four_island ]
+let page ~start ~rows from =
+  List.filteri (fun i _ -> i >= start) rainbow_places
+  |> List.filter (fun (i : island) -> i.harbor <> from)
+  |> List.filteri (fun i _ -> i < rows)
 
-let first_page from =
-  List.filteri
-    (fun i _ -> i < first_page_rows)
-    (List.filter (fun (i : island) -> i.harbor <> from) first_page_places)
+let second_page_start from =
+  match
+    List.find_index (fun (i : island) -> i.harbor = from) rainbow_places
+  with
+  | Some i when i >= five_island_index -> five_island_index - 1
+  | _ -> five_island_index
 
-(* Vermilion's sailor shows the pages only after its SEVII ISLANDS row, which
-   is not read. *)
-let first_page_choice from to_name =
-  if from = vermilion then None
+let row_on pages to_name =
+  List.find_index (fun (i : island) -> i.name = to_name) pages
+
+(* The island's row on page 0, else OTHER and its row on page 1. *)
+let page_choice from to_name =
+  let first = page ~start:0 ~rows:first_page_rows from in
+  let second =
+    page ~start:(second_page_start from) ~rows:second_page_rows from
+  in
+  match (row_on first to_name, row_on second to_name) with
+  | Some row, _ -> Some (only Script_menu.seagallop_destinations row)
+  | None, Some row ->
+      Some
+        {
+          list = Script_menu.seagallop_destinations;
+          row = first_page_rows;
+          next = Some (only Script_menu.seagallop_more_destinations row);
+        }
+  | None, None -> None
+
+(* Vermilion's sailor with a ticket shows its list first: SEVII ISLANDS, its
+   top row, opens the pages (VermilionCity_EventScript_HasMysticTicket and the
+   two after it). *)
+let through_ticket_lists from c =
+  if from <> vermilion then []
   else
-    Option.map
-      (fun row ->
-        ( List.nth (first_page from) row,
-          { list = Script_menu.seagallop_destinations; row } ))
-      (List.find_index (fun (i : island) -> i.name = to_name) (first_page from))
+    List.map
+      (fun list -> { list; row = 0; next = Some c })
+      [
+        Script_menu.seagallop_navel_birth;
+        Script_menu.seagallop_navel;
+        Script_menu.seagallop_birth;
+      ]
+
+(* The pages are read first: the other lists' windows sit inside page 0's,
+   so their readers may hold on it. *)
+let rainbow_choices from to_name =
+  match page_choice from to_name with
+  | Some c -> c :: through_ticket_lists from c
+  | None -> []
 
 let island_list from =
   if from = vermilion then Script_menu.seagallop_vermilion
@@ -80,19 +125,21 @@ let ticket_trip from to_name =
       else None)
     ticket_islands
 
-let list_choice from to_name list =
-  Option.map
-    (fun row -> (List.nth list row, { list = island_list from; row }))
-    (List.find_index (fun (i : island) -> i.name = to_name) list)
+let list_choice from to_name =
+  let list = Option.value ~default:[] (List.assoc_opt from islands) in
+  Option.map (fun row -> only (island_list from) row) (row_on list to_name)
 
-(* The Rainbow Pass's page first, then the list without it. *)
-let island_trip from to_name list =
-  match
-    List.filter_map Fun.id
-      [ first_page_choice from to_name; list_choice from to_name list ]
-  with
-  | (to_, _) :: _ as found -> Ok { from; to_; choices = List.map snd found }
-  | [] -> bad (Printf.sprintf "%s%s's list has no %s" where from to_name)
+let no_island from to_name =
+  bad (Printf.sprintf "%s%s's list has no %s" where from to_name)
+
+(* The Rainbow Pass's pages first, then the list without it. *)
+let island_trip from to_name =
+  let choices =
+    rainbow_choices from to_name @ Option.to_list (list_choice from to_name)
+  in
+  match List.find_opt (fun (i : island) -> i.name = to_name) rainbow_places with
+  | Some to_ when choices <> [] -> Ok { from; to_; choices }
+  | _ -> no_island from to_name
 
 (* Navel Rock's and Birth Island's sailors sail only back to Vermilion
    (MULTICHOICE_SEAGALLOP_VERMILION: VERMILION, EXIT). *)
@@ -102,18 +149,22 @@ let return_trip from to_name =
       {
         from;
         to_ = vermilion_city;
-        choices = [ { list = Script_menu.seagallop_return; row = 0 } ];
+        choices = [ only Script_menu.seagallop_return 0 ];
       }
-  else bad (Printf.sprintf "%s%s's list has no %s" where from to_name)
+  else no_island from to_name
 
 let ticket_harbors = [ navel_rock.harbor; birth_island.harbor ]
 
+let rainbow_harbor from =
+  List.exists (fun (i : island) -> i.harbor = from) rainbow_places
+
 let trip_on from to_name =
-  match (List.assoc_opt from islands, ticket_trip from to_name) with
-  | _, _ when List.mem from ticket_harbors -> return_trip from to_name
-  | _, Some trip when from = vermilion -> Ok trip
-  | None, _ -> bad (where ^ "no Seagallop list is read at " ^ from)
-  | Some list, _ -> island_trip from to_name list
+  match ticket_trip from to_name with
+  | _ when List.mem from ticket_harbors -> return_trip from to_name
+  | Some trip when from = vermilion -> Ok trip
+  | _ when not (rainbow_harbor from) ->
+      bad (where ^ "no Seagallop list is read at " ^ from)
+  | _ -> island_trip from to_name
 
 let trip_of_args ~from args =
   match (from, Json_field.string ~where "to" args) with
@@ -141,10 +192,12 @@ let list_timeout_ms = 5000
 (* Between the A presses on the island while the list does not close. *)
 let pick_press_ms = 1000
 let max_pick_presses = 3
+let rec lists c = c.list :: Option.fold ~none:[] ~some:lists c.next
 
 (* Every list's probes once: each brings the text box's. *)
 let probes trip =
-  List.concat_map (fun c -> Script_menu.probes c.list) trip.choices
+  List.concat_map lists trip.choices
+  |> List.concat_map Script_menu.probes
   |> List.sort_uniq (fun (a : Wire.probe_spec) b -> compare a.id b.id)
 
 let shown_choice trip m =
@@ -152,17 +205,31 @@ let shown_choice trip m =
 
 let list_closed c m = Script_menu.cursor_row c.list m = None
 
-let pick c =
+(* A list whose row opens another (OTHER, SEVII ISLANDS) is left once its
+   arrow is off that row: the next window may read as this one shifted, never
+   on that row (its arrow starts at the top). *)
+let left c m = Script_menu.cursor_row c.list m <> Some c.row
+
+let pick_press c ~until =
+  M.press_until ~max_presses:max_pick_presses ~code:"seagallop_list_open"
+    "the Seagallop list closed" Wire.A ~cooldown_ms:pick_press_ms (until c)
+
+(* The cursor moved to the row and A pressed; a row that opens another list
+   is followed there, read only once the list before is left. *)
+let rec pick ~log ?(after = fun _ -> true) c =
+  let read m = if after m then Script_menu.cursor_row c.list m else None in
+  log (Printf.sprintf "Seagallop: the list's row %d." c.row);
   match
     Steps.step_to ~timeout_ms:list_timeout_ms
       ~tap:(fun b -> M.taps b 1)
-      (Script_menu.cursor_row c.list)
-      c.row
+      read c.row
   with
-  | Reached ->
-      M.press_until ~max_presses:max_pick_presses ~code:"seagallop_list_open"
-        "the Seagallop list closed" Wire.A ~cooldown_ms:pick_press_ms
-        (list_closed c)
+  | Reached -> (
+      match c.next with
+      | None -> pick_press c ~until:list_closed
+      | Some next ->
+          pick_press c ~until:left;
+          pick ~log ~after:(left c) next)
   | Unread -> M.fail "no_seagallop_list" "the sailor's list did not show"
   | Stuck at ->
       M.fail "no_seagallop_list"
@@ -204,10 +271,7 @@ let rec open_list trip pages =
 let sail ~log trip =
   log (Printf.sprintf "Seagallop: %s to %s." trip.from trip.to_.name);
   M.press Wire.A ~cooldown_ms:talk_ms;
-  Effects.with_probes (probes trip) (fun () ->
-      let c = open_list trip 0 in
-      log (Printf.sprintf "Seagallop: the list's row %d." c.row);
-      pick c);
+  Effects.with_probes (probes trip) (fun () -> pick ~log (open_list trip 0));
   M.raise_error
     (Scene_readings.settle ~await_fade_in:true Talk ~label:"Seagallop"
        ~battle_ends:false ~log)

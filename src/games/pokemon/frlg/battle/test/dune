@@ -70,3 +70,10 @@
   image_probe_fixtures)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_catch_odds)
+ (modules test_catch_odds)
+ (libraries ounit2 matchers gamepilot.frlg_battle)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))

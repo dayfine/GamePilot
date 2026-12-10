@@ -50,6 +50,7 @@ let build_policy ~ball_name ~max_balls ~max_turns ~foe_hp_rechip ~heavy_chipper
     medicines = [];
     heal_reserve = Some CS.default_heal_reserve;
     lasting_status_move = None;
+    chip_plan = None;
   }
 
 let kyogre_policy ?(ball_name = default_ball_name)
