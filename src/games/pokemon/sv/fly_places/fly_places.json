@@ -116,6 +116,16 @@
       "at": [716, 547],
       "flypoint": "fast_travel",
       "note": "East Province (Area Three) Watchtower's flypoint (a blue feather, no Pokecenter): 102 px west and 61 px south of the cursor on the map opened in Orthworm's arena after 05.18, at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-09)"
+    },
+    "area_three_pokecenter": {
+      "region": "paldea",
+      "at": [545, 630],
+      "note": "East Province (Area Three) Pokecenter by the Team Star (Poison) base, registered by 05.19: placed from area_three_watchtower by east_province_three_west's offset (-416, -202) from the watchtower's hill to the Pokecenter at 0.41 fly px per map px; an estimate the Pokecenter snap corrects"
+    },
+    "poison_base_gate": {
+      "region": "paldea",
+      "at": [465, 668],
+      "note": "the forest path just north-west of the Team Star (Poison) base's gate, where 05.21 ends: area_three_pokecenter's icon was 114 px east and 55 px south of the cursor on the map opened there at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-09). Set 34 px east and 17 px south of that measure, so the fly stops about 40 px short of the icon, where the snap still sees it past the cursor's ring"
     }
   }
 }
