@@ -157,9 +157,9 @@ let unstick steps ~name physics ~from ~heading ~hold_ms ~correction next_pos =
 
 (* Each battle or call restarts the leg; a waypoint that they interrupt again
    and again fails after [max_resumes] restarts instead of looping. The next
-   waypoint counts afresh, so a long route that meets a few battles on each
-   leg still walks. *)
-let max_resumes = 4
+   waypoint counts afresh. Eight: an open-field leg can meet a strong wild one
+   again and again; the event's time limit bounds the walk. *)
+let max_resumes = 8
 
 let interrupted ~name (w : Leg.waypoint) ~resumes =
   Engine_run.Failure.cause "leg_interrupted"
