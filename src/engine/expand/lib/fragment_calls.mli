@@ -4,8 +4,8 @@
 
     A call is an event that names a [fragment] and its [args] (exactly the
     fragment's params, each a string) instead of a kind. Each of the fragment's
-    events takes the call's id as a prefix, the call's [why] when it has none,
-    and the call's [skip_if] flags after its own. *)
+    events takes the call's id as a prefix (none: its own id), the call's [why]
+    when it has none, and the call's [skip_if] flags after its own. *)
 
 type resolve =
   kind:string -> string -> field:string option -> (string, string) result

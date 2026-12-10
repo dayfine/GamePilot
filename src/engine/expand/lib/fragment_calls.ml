@@ -80,9 +80,11 @@ let rec substitute resolve given :
   | other -> Ok other
 
 (* A fragment event's id is a suffix: [""] is the call's own id, ["walk"]
-   is [CALL.walk]. *)
+   is [CALL.walk]; a call with no id keeps the fragment's ids as they are. *)
 let event_id call_id suffix =
-  if suffix = "" then call_id else call_id ^ "." ^ suffix
+  if suffix = "" then call_id
+  else if call_id = "" then suffix
+  else call_id ^ "." ^ suffix
 
 (* An event's or a call's skip_if flags; none when it has none. *)
 let skip_flags fields =

@@ -13,15 +13,24 @@ let make_script ?heal ~moves () : unit BS.t =
 
 let script ~moves = make_script ~moves ()
 
-(* The shared script heals at most [total_uses] times with one item; which
-   rule heals, and its row, is {!Heal_policy.Heal_tally}'s, through the game steps below. *)
+(* The shared script heals with one item; which rule heals, and its row, is
+   {!Heal_policy.Heal_tally}'s, through the game steps below. *)
 let heal_item : unit Pokemon_battle.Battle.item =
   { pocket = (); row = 0; on_slot = Some 0 }
 
-let script_for ~heals ~moves =
-  match Heal_policy.Heal_tally.total_uses heals with
+(* A rule whose item could not be used is tried again at the next menu, and
+   dropped at its [max_failed_uses]th failure: a Use box the game did not open
+   once (a dropped A) does not end the rule, an item truly missing does. *)
+let max_failed_uses = 2
+
+(* The shared script counts every report as a heal, a failed use too: it
+   heals the rules' uses and each rule's failures. *)
+let script_for ~heal ~moves =
+  match Heal_policy.Heal_tally.(total_uses (make heal)) with
   | 0 -> script ~moves
-  | max_uses -> make_script ~heal:{ BS.item = heal_item; max_uses } ~moves ()
+  | uses ->
+      let max_uses = uses + (max_failed_uses * List.length heal) in
+      make_script ~heal:{ BS.item = heal_item; max_uses } ~moves ()
 
 (* How the Bag uses an item: by its row, or by its kind. *)
 type bag = {
@@ -41,12 +50,11 @@ let rule_due heals =
 
 (* Rule [i]'s item: its row now, or the Bag's best item of its kind
    ({!Battle_bag_use.use_kind}); the rule counts the heal when the Bag used
-   it. An item the Bag could not use (or no item of the kind) drops that rule
+   it. An item the Bag could not use (or no item of the kind) fails that rule
    alone, and the step reports a heal anyway: the shared script would
    otherwise drop every rule. The Bag is backed out of to the action menu,
-   where the next menu reads the rules left. The heal it counts comes out of
-   the dropped rule's uses, at least one of them unspent, so the others keep
-   theirs. *)
+   where the next menu reads the rules again: a failed rule is tried there,
+   until its [max_failed_uses]th failure drops it. *)
 let use_rule_item ~log ~state ~(bag : bag)
     (item : unit Pokemon_battle.Battle.item) i =
   let rule = Heal_policy.Heal_tally.describe !state i in
@@ -58,14 +66,28 @@ let use_rule_item ~log ~state ~(bag : bag)
       log (Printf.sprintf "SV battle: heal rule %s" rule);
       bag.use_kind ~on_slot:item.on_slot kind
 
-let use_rule ~log ~state ~bag item i =
-  if use_rule_item ~log ~state ~bag item i then
-    state := Heal_policy.Heal_tally.used !state i
+let failed_use ~log ~state ~failures i =
+  let n = 1 + Option.value ~default:0 (List.assoc_opt i !failures) in
+  failures := (i, n) :: List.remove_assoc i !failures;
+  let rule = Heal_policy.Heal_tally.describe !state i in
+  if n < max_failed_uses then
+    log
+      (Printf.sprintf
+         "SV battle: heal rule %s failed (%d of %d); tried again at the next \
+          menu"
+         rule n max_failed_uses)
   else (
     log
-      (Printf.sprintf "SV battle: heal rule %s dropped; the other rules stay"
-         (Heal_policy.Heal_tally.describe !state i));
-    state := Heal_policy.Heal_tally.drop !state i);
+      (Printf.sprintf
+         "SV battle: heal rule %s dropped after %d failed uses; the other \
+          rules stay"
+         rule n);
+    state := Heal_policy.Heal_tally.drop !state i)
+
+let use_rule ~log ~state ~failures ~bag item i =
+  if use_rule_item ~log ~state ~bag item i then
+    state := Heal_policy.Heal_tally.used !state i
+  else failed_use ~log ~state ~failures i;
   true
 
 (* The battle's game steps with SV's healing rules: at an action menu the
@@ -73,7 +95,7 @@ let use_rule ~log ~state ~bag item i =
    item. *)
 let with_heal_rules ~log ~heals ~use_kind
     (steps : unit Pokemon_battle.Battle.game_steps) =
-  let state = ref heals and pending = ref None in
+  let state = ref heals and pending = ref None and failures = ref [] in
   let active_hp_low () =
     pending := rule_due !state;
     Option.is_some !pending
@@ -84,7 +106,7 @@ let with_heal_rules ~log ~heals ~use_kind
     pending := None;
     match due with
     | None -> steps.use_item item
-    | Some i -> use_rule ~log ~state ~bag item i
+    | Some i -> use_rule ~log ~state ~failures ~bag item i
   in
   { steps with active_hp_low; use_item }
 
@@ -166,7 +188,7 @@ let run ?(heal = []) ?bag_icons ?(terastallize = false) ?(confirm_intro = false)
     ?(moves = Sv_rules.Action.default_move_slots) ?wild_template ~picture ~log
     () =
   let heals = Heal_policy.Heal_tally.make heal in
-  let script = script_for ~heals ~moves in
+  let script = script_for ~heal ~moves in
   let wild = ref false in
   let steps () =
     let battle =

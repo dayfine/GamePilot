@@ -10,6 +10,7 @@ let battle_menu_slots = 4
 let bag_slot = 2
 let bag_back_attempts = 4
 let bag_row_steps = 2 * Battle_bag.rows
+let use_box_presses = 3
 let battle_menu () = Option.bind (read_frame ()) Battle_menu.read
 
 let rec press_times n button =
@@ -63,16 +64,32 @@ let apply_heal_item ~log ~row target_slot =
       true
   | None -> give_up ~log (Printf.sprintf "row %d's item was not used" row)
 
+(* A on [row] until its Use box shows, at most [use_box_presses] times: the
+   game can drop an A on the list. A is pressed again only while the list
+   still lights [row], so a box opened late is never pressed through. *)
+let no_box_line row press_no =
+  Printf.sprintf
+    "SV battle: no Use box beside row %d after A %d of %d; the list still \
+     lights it, A again"
+    row press_no use_box_presses
+
+let rec open_use_box ~log row press_no =
+  press ~cooldown_ms:settle_ms Wire.A;
+  match wait_until ~timeout_ms:open_timeout_ms (use_box_on row) with
+  | Some () -> true
+  | None when press_no < use_box_presses && bag_row () = Some row ->
+      log (no_box_line row press_no);
+      open_use_box ~log row (press_no + 1)
+  | None -> false
+
 (* The item on [row]: stepped to by the list's highlight, A, and the Use box
    read beside that row before Use is pressed. *)
 let use_row ~log ~on_slot row =
   if not (step_cursor ~read:bag_row ~max_steps:bag_row_steps row) then
     give_up ~log (Printf.sprintf "row %d not reached in the Bag" row)
-  else (
-    press ~cooldown_ms:settle_ms Wire.A;
-    match wait_until ~timeout_ms:open_timeout_ms (use_box_on row) with
-    | Some () -> apply_heal_item ~log ~row (Option.value ~default:0 on_slot)
-    | None -> give_up ~log (Printf.sprintf "no Use box beside row %d" row))
+  else if open_use_box ~log row 1 then
+    apply_heal_item ~log ~row (Option.value ~default:0 on_slot)
+  else give_up ~log (Printf.sprintf "no Use box beside row %d" row)
 
 (* Bag on the action menu, then a wait while it opens. *)
 let open_bag () =

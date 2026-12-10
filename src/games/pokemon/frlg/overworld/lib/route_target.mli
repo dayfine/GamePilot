@@ -33,6 +33,14 @@ val plan :
 val is_outdoors : Frlg_steps.world -> string -> bool
 (** Whether the named map is loaded and outdoors where Fly works. *)
 
+val pose_matches :
+  Frlg_steps.world ->
+  Pokemon_engine.Pose.t ->
+  Pokemon_engine.Pose.observed ->
+  bool
+(** Whether the player at [observed] is where a declared pose says: any outdoor
+    map for [Anywhere Outdoors], else {!Pokemon_engine.Pose.matches}. *)
+
 val plan_outdoors :
   Frlg_steps.world ->
   from:Connected_maps.place ->

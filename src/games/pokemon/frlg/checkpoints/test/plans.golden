@@ -1709,12 +1709,13 @@ item meteorite x0
 item moon-stone gained 1
 no repeat
 == sevii_story/plans/07-celio-asks-for-ruby.plan.json
-frlg 07-celio-asks-for-ruby from anywhere outdoors: 2 game_action, 2 route, 1 talk
+frlg 07-celio-asks-for-ruby from anywhere outdoors: 3 game_action, 2 route, 1 talk
 fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
 to_vermilion_sailor: [run] route to VermilionCity (24, 32) south
 sail_one_island: [ferry] game_action {"to":"OneIsland"} => OneIsland_Harbor (8, 5) south
 below_celio: [run] route to OneIsland_PokemonCenter_1F (15, 7) north
 celio_asks_for_ruby: talk
+celio_waits_for_ruby: [talk_check] game_action {"expect":["I was trying to find the gem"]}
 retries 0
 postconditions:
 position OneIsland_PokemonCenter_1F (15, 7) north

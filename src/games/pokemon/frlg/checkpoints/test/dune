@@ -386,3 +386,20 @@
  (alias runtest)
  (action
   (diff plan_faults.golden plan_faults.txt)))
+
+; The walk test's own cases (walk_cases/<case>/plans): legs short of their
+; declared end fail, as the runner fails them. Their fault sweep is written
+; but not checked.
+
+(rule
+ (targets walk_cases.txt walk_cases_faults.txt)
+ (deps
+  (universe)
+  (glob_files_rec walk_cases/*.plan.json))
+ (action
+  (run ./walk_plans.exe walk_cases walk_cases.txt walk_cases_faults.txt)))
+
+(rule
+ (alias runtest)
+ (action
+  (diff walk_cases.golden walk_cases.txt)))

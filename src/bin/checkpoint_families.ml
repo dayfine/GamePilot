@@ -55,14 +55,7 @@ let grid_guide : Guide_blocks.rules_guide =
     needs = Grid.Guide_tables.needs;
     preflight = Grid.Guide_tables.preflight;
     commands = Guide_blocks.grid_commands;
-    program_block =
-      (fun p name ->
-        match name with
-        | "dex-needs" ->
-            Some
-              (Result.bind (Guide_blocks.plans_of p) (fun plans ->
-                   Grid.Guide_tables.dex_needs ~plan_dir:plans.dir))
-        | _ -> None);
+    program_block = (fun _ _ -> None);
   }
 
 let grid =

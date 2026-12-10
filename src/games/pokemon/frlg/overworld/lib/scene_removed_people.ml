@@ -8,6 +8,11 @@ let flags =
     (* Route 12's Snorlax at (14, 70), removed after its battle
        (Route12_EventScript_Snorlax). *)
     "FLAG_HIDE_ROUTE_12_SNORLAX";
+    (* Mt. Ember's two Rocket grunts at (41, 40) and (42, 40), the only way to
+       the Ruby Path's mouth (42, 39): once both are beaten,
+       MtEmber_Exterior_EventScript_DefeatedBothGrunts removes them (their
+       removeobject sets the hide flag). *)
+    "FLAG_HIDE_MT_EMBER_EXTERIOR_ROCKETS";
   ]
 
 let hidden (o : Grid_maps.Map_features.map_object) =
