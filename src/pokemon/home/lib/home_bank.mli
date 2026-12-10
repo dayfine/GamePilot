@@ -11,6 +11,8 @@ type templates = {
   game_icon : string;  (** the game's icon on HOME's game list, PNG *)
   slash : string;  (** the counter's "/300", PNG *)
   digits : (int * string) list;  (** the counter's digits that have one, PNG *)
+  no_entry_mark : string;
+      (** HOME's no-entry mark over a slot ({!No_entry_mark}), PNG *)
 }
 (** The PNG templates a run uploads to find its way. *)
 

@@ -25,6 +25,10 @@ val corner_slot : Box_view.pane -> corner -> Box_view.slot
 val selection : corner -> Wire.button list
 (** A, Right (from {!Top_left}) or Left 5 times, Down 4 times, A. *)
 
+val to_slot : from:Box_view.slot -> target:Box_view.slot -> Wire.button list
+(** From the cursor's slot to any slot: Up or Down once per row, then the
+    shorter way round the ring. *)
+
 val plan : from:Box_view.slot -> pane:Box_view.pane -> t
 (** From the cursor's slot to the top corner of [pane] with the fewest presses
     (Up once per row, then the shorter way round the ring); {!Top_left} on a

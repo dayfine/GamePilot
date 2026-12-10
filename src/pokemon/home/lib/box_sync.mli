@@ -2,9 +2,10 @@
     boxes and back, to register them in the game's Pokédex: the HOME boxes go
     into the game's last boxes, backwards, HOME saves, the game is reopened
     ({!Home_launch.open_game_from_menu}), and each box returns to its own HOME
-    box. A pair a stopped run already deposited is skipped, so a stopped sync
-    resumes by running it again. No box is overwritten; a failed check stops at
-    once with HOME left open, unsaved. *)
+    box. Pokémon HOME marks as unable to enter the game stay in HOME
+    ({!Partial_box}). A pair a stopped run already deposited is skipped, so a
+    stopped sync resumes by running it again. No box is overwritten; a failed
+    check stops at once with HOME left open, unsaved. *)
 
 type config = {
   home_start : int;  (** First HOME box (1..300), e.g. 241. *)
@@ -67,6 +68,9 @@ type game_steps = {
       (** From HOME's main menu, reopen the same game's boxes. *)
   close : unit -> (unit, string) result;
       (** Close Pokémon HOME back to the Switch HOME menu. *)
+  partial : Partial_box.game_steps;
+      (** The reads and presses of a box moved in part, around its Pokémon
+          marked as unable to enter the game. *)
   log : string -> unit;  (** Log a status line. *)
 }
 (** The game-facing steps {!run_sync} drives. *)

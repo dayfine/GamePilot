@@ -22,5 +22,17 @@ let load ~game_icon_path : (Home_bank.templates, string) result =
   let* slash =
     Repo_io.Repo_files.read_bytes (home_assets ^ "box-counter-slash-300.png")
   in
+  let* no_entry_mark =
+    Repo_io.Repo_files.read_bytes (home_assets ^ "box-no-entry-mark.png")
+  in
   let* game_icon = Repo_io.Repo_files.read_bytes game_icon_path in
-  Ok Home_bank.{ home_art; home_title; game_icon; slash; digits = digits () }
+  Ok
+    Home_bank.
+      {
+        home_art;
+        home_title;
+        game_icon;
+        slash;
+        digits = digits ();
+        no_entry_mark;
+      }
