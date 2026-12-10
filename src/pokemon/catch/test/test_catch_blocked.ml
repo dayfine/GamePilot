@@ -3,8 +3,7 @@
    as neither a use nor a miss, and Catch_policy switches the status user out
    to clear it and back in for another try, a bounded number of times. Driven
    by a scripted fake of a battle's game_steps whose execute blocks the status
-   move while the status user is taunted, as console B's shiny Deoxys
-   (2026-12-09) did to Parasect's Spore. *)
+   move while the status user is taunted, as a shiny Deoxys did to Parasect's Spore. *)
 
 open OUnit2
 open Matchers

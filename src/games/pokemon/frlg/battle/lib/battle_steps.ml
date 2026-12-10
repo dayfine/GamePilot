@@ -38,8 +38,8 @@ let move_menu_gone m = not (Battle_screen.move_menu m)
    arrow, and brings the move menu back with no turn: B on the arrow, then B
    from the menu to the action menu. A move used goes on to its turn, whose
    next menu is the action menu: nothing within [block_watch_ms] (the Taunt
-   message's arrow showed within 1.2 s on console B, 2026-12-09) is a move
-   used. Not in the fork, whose FRLG battles read no Taunt: GamePilot's own. *)
+   message's arrow shows within about a second) is a move used. Not in the
+   fork, whose FRLG battles read no Taunt: GamePilot's own. *)
 let block_watch_ms = 2500
 
 let menu_or_arrow m =
