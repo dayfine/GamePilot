@@ -9,6 +9,7 @@ type t
 
 val make :
   ?pitch:float ->
+  ?last_row_text_px:int ->
   prefix:string ->
   left:int ->
   top:int ->
@@ -16,12 +17,13 @@ val make :
   rows:int ->
   unit ->
   t
-(** The window whose inside starts at tile ([left], [top]) and is [width] tiles
-    wide, with [rows] choices [pitch] pixels apart (a multichoice's 14 when not
-    given). Probe ids start with [prefix]. *)
+(** The window whose inside starts at tile ([left], [top]), [width] tiles wide,
+    [rows] choices [pitch] pixels apart (14 if not given); probe ids start with
+    [prefix]. Its white margin is beside every row, or beside the last row's
+    text, [last_row_text_px] wide, when a row's text reaches the right edge. *)
 
 val probes : t -> Wire.probe_spec list
-(** The window's right margin, its arrow's row boxes and {!Dialog.probes}. *)
+(** The window's white margin, its arrow's row boxes and {!Dialog.probes}. *)
 
 val cursor_row : t -> Effects.measurements -> int option
 (** The arrow's row from 0 at the top while the window shows: the text box up,
@@ -51,6 +53,10 @@ val seagallop_navel : t
 val seagallop_birth : t
 (** The same with the AuroraTicket only: SEVII ISLANDS, BIRTH ISLAND, EXIT
     (MULTICHOICE_SEVII_BIRTH). *)
+
+val seagallop_return : t
+(** The sailor's list at Navel Rock's or Birth Island's harbor: VERMILION, EXIT
+    (MULTICHOICE_SEAGALLOP_VERMILION). *)
 
 val seagallop_destinations : t
 (** A Sevii sailor's list with the Rainbow Pass, page 0 of the destination pages

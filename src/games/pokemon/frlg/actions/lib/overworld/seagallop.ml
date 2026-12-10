@@ -94,8 +94,23 @@ let island_trip from to_name list =
   | (to_, _) :: _ as found -> Ok { from; to_; choices = List.map snd found }
   | [] -> bad (Printf.sprintf "%s%s's list has no %s" where from to_name)
 
+(* Navel Rock's and Birth Island's sailors sail only back to Vermilion
+   (MULTICHOICE_SEAGALLOP_VERMILION: VERMILION, EXIT). *)
+let return_trip from to_name =
+  if to_name = vermilion then
+    Ok
+      {
+        from;
+        to_ = vermilion_city;
+        choices = [ { list = Script_menu.seagallop_return; row = 0 } ];
+      }
+  else bad (Printf.sprintf "%s%s's list has no %s" where from to_name)
+
+let ticket_harbors = [ navel_rock.harbor; birth_island.harbor ]
+
 let trip_on from to_name =
   match (List.assoc_opt from islands, ticket_trip from to_name) with
+  | _, _ when List.mem from ticket_harbors -> return_trip from to_name
   | _, Some trip when from = vermilion -> Ok trip
   | None, _ -> bad (where ^ "no Seagallop list is read at " ^ from)
   | Some list, _ -> island_trip from to_name list

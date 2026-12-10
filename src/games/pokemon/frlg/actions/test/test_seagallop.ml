@@ -90,6 +90,15 @@ let () =
       case "Two Island to Four: the page's fourth row only"
         (trip ~from:(Some "TwoIsland_Harbor") "FourIsland")
         "row 3; lands FourIsland_Harbor (8, 5)";
+      case "Navel Rock back to Vermilion: the top of its two rows"
+        (trip ~from:(Some "NavelRock_Harbor") "VermilionCity")
+        "row 0; lands VermilionCity (23, 32)";
+      case "Birth Island back to Vermilion: the top of its two rows"
+        (trip ~from:(Some "BirthIsland_Harbor") "VermilionCity")
+        "row 0; lands VermilionCity (23, 32)";
+      case "Navel Rock's sailor sails only to Vermilion"
+        (trip ~from:(Some "NavelRock_Harbor") "BirthIsland")
+        "failed bad_args: ferry: NavelRock_Harbor's list has no BirthIsland";
       case "no ferry to Navel Rock from a Sevii harbor"
         (trip ~from:(Some "OneIsland_Harbor") "NavelRock")
         "failed bad_args: ferry: OneIsland_Harbor's list has no NavelRock";
