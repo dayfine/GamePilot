@@ -6,8 +6,9 @@
    loads it (Plan_file) on the maps the runner loads
    (Checkpoint_run.load_world). A route is planned and walked as the runner
    does (Sim_walk), from the pose the plan gives before it, and passes when the
-   sim's player ends on its target where the walker reckons it. A route the
-   sim cannot walk yet is listed with why. *)
+   sim's player ends on its target where the walker reckons it, and on the
+   event's declared_after when it has one. A route the sim cannot walk yet is
+   listed with why. *)
 
 open Frlg_checkpoints
 open Frlg_overworld
@@ -80,31 +81,32 @@ let after_event pose (event : Plan.event) =
 
 (* A route planned and walked clean, with its fault sweep's lines and
    tallies. *)
-let walk_route (route : Pokemon_engine.Pokemon_action.route) from =
-  match Sim_walk.plan world route from with
+let walk_route ?declared (route : Pokemon_engine.Pokemon_action.route) from =
+  match Sim_walk.plan ?declared world route from with
   | Error e -> (Not_walked e, [], [])
   | Ok planned -> Fault_sweep.sweep planned
 
-(* A walk with no faults comes to the same from the same start: plans share
-   their walks (to a Center's PC, to its nurse), and each is planned once. *)
+(* A walk with no faults comes to the same from the same start to the same
+   declared end: plans share their walks (to a Center's PC, to its nurse), and
+   each is planned once. *)
 let walked = Hashtbl.create 64
 
-let walk_once route from =
-  match Hashtbl.find_opt walked (route, from) with
+let walk_once ?declared route from =
+  match Hashtbl.find_opt walked (route, from, declared) with
   | Some outcome -> outcome
   | None ->
-      let outcome = walk_route route from in
-      Hashtbl.add walked (route, from) outcome;
+      let outcome = walk_route ?declared route from in
+      Hashtbl.add walked (route, from, declared) outcome;
       outcome
 
-let route_outcome pose (route : Pokemon_engine.Pokemon_action.route) =
+let route_outcome ?declared pose (route : Pokemon_engine.Pokemon_action.route) =
   match pose with
   | _ when route.fight_trainers ->
       ( Not_walked "it fights trainers: no trainer sees the player on the sim",
         [],
         [] )
   | Unknown why -> (Not_walked ("no start pose: " ^ why), [], [])
-  | Known from -> walk_once route from
+  | Known from -> walk_once ?declared route from
 
 (* The pose after a route: where the walker reckons a walked one, as the
    runner takes it; after one not walked or failed, its target when that is
@@ -132,11 +134,11 @@ let after_step pose (event : Plan.event) direction =
   | _ -> after_event pose event
 
 (* A plan's [legs], walked clean and swept as a route is. *)
-let legs_outcome pose legs =
+let legs_outcome ?declared pose legs =
   match pose with
   | Unknown why -> (Not_walked ("no start pose: " ^ why), [], [])
   | Known from -> (
-      match Sim_walk.plan_legs world legs from with
+      match Sim_walk.plan_legs ?declared world legs from with
       | Error outcome -> (outcome, [], [])
       | Ok planned -> Fault_sweep.sweep planned)
 
@@ -155,7 +157,9 @@ let walk_plan (plan : Plan.t) =
     | [] -> List.rev walks
     | (event : Plan.event) :: rest -> (
         let walked route =
-          let ((outcome, _, _) as walk) = route_outcome pose route in
+          let ((outcome, _, _) as walk) =
+            route_outcome ?declared:event.declared_after pose route
+          in
           go
             (after_route event.id route outcome)
             ((event.id, walk) :: walks)
@@ -165,7 +169,9 @@ let walk_plan (plan : Plan.t) =
         | Game (Route route) -> walked route
         | Game (Ready target) -> walked (ready_route target)
         | Game (Legs { legs; _ }) ->
-            let ((outcome, _, _) as walk) = legs_outcome pose legs in
+            let ((outcome, _, _) as walk) =
+              legs_outcome ?declared:event.declared_after pose legs
+            in
             go (after_legs event.id outcome) ((event.id, walk) :: walks) rest
         | Game (Step direction) ->
             go (after_step pose event direction) walks rest
