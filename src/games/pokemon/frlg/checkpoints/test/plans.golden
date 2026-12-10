@@ -3490,6 +3490,24 @@ postconditions:
 position FourIsland_IcefallCave_1F (13, 16)
 blastoise knows waterfall
 no repeat
+== sevii_story/plans/14-icefall-lorelei.plan.json
+frlg 14-icefall-lorelei from FourIsland_IcefallCave_1F (13, 16) west: 5 game_action, 4 route, 1 step, 1 train
+lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
+super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
+slide_to_west_wall: [run] route to FourIsland_IcefallCave_1F (2, 17) west
+to_entrance_bank: [run] route to FourIsland_IcefallCave_Entrance (12, 22) east
+surf_entrance: [surf] game_action {} => FourIsland_IcefallCave_Entrance (13, 22) east
+below_falls: [run] route to FourIsland_IcefallCave_Entrance (17, 21) north
+climb_falls: [waterfall] game_action {} => FourIsland_IcefallCave_Entrance (17, 13) north
+below_lorelei_row: [run] route to FourIsland_IcefallCave_Back (12, 19) north
+onto_lorelei_row: step north => FourIsland_IcefallCave_Back (12, 18) north
+lorelei_grunt: train 1 => FourIsland_IcefallCave_Back (13, 15) west
+retries 0
+postconditions:
+position FourIsland_IcefallCave_Back (13, 15) west
+money spent -1216
+no repeat
 == static_rng/plans/01-static-rng.plan.json
 frlg 01-static-rng from (no start): 3 game_action
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}

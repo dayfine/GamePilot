@@ -15,8 +15,6 @@ type game_steps = {
 let ( let* ) = Result.bind
 let fail code detail = Error (Pokemon_engine.Failure.cause code detail)
 let total_boxes = Pc_box_walk.total_boxes
-let columns = 6
-let title_drop_col = 2
 let ace_box = 3
 let menu_reads = 3
 let species_reads = 2
@@ -40,23 +38,21 @@ let scroll_title steps ~from ~to_ =
   if cw <= ccw then repeat_press steps cw Wire.Right
   else repeat_press steps ccw Wire.Left
 
-(* From the box title: DOWN lands on (row 0, col 2). Moving DOWN before moving
-   horizontally never passes over (row 0, col 0), keeping clear of 0x0351 in
-   Box 3. *)
-let from_title_to_pos steps pos =
-  let row = pos / columns and col = pos mod columns in
-  steps.press Wire.Down;
-  repeat_press steps row Wire.Down;
-  if col > title_drop_col then
-    repeat_press steps (col - title_drop_col) Wire.Right
-  else repeat_press steps (title_drop_col - col) Wire.Left
+(* Box 3's position 0 holds 0x0351: the hand never passes over it there. *)
+let avoid box = if box = ace_box then [ 0 ] else []
 
-(* Back to the box title from [pos]. In Box 3, step off column 0 before going
-   UP so the hand never crosses position 0 (0x0351). *)
+let hand_to steps ~box ~from ~to_ =
+  match Box_hand.path ~avoid:(avoid box) ~from ~to_ () with
+  | Ok presses ->
+      List.iter steps.press presses;
+      Ok ()
+  | Error e -> fail "box_hand_no_path" (Printf.sprintf "Box %d: %s" box e)
+
+let from_title_to_pos steps ~box pos =
+  hand_to steps ~box ~from:Box_hand.Title ~to_:(Box_hand.Slot pos)
+
 let from_pos_to_title steps ~box pos =
-  let row = pos / columns and col = pos mod columns in
-  if box = ace_box && col = 0 then steps.press Wire.Right;
-  repeat_press steps (row + 1) Wire.Up
+  hand_to steps ~box ~from:(Box_hand.Slot pos) ~to_:Box_hand.Title
 
 let rec read_species_retry steps tries =
   match steps.read_species () with
@@ -111,23 +107,23 @@ let slot_str (s : P.slot) = Printf.sprintf "Box %d pos %d" s.box (s.pos + 1)
 let do_move ~log steps cur_box (mv : P.move) =
   let src = slot_str mv.from and dst = slot_str mv.to_ in
   scroll_title steps ~from:cur_box ~to_:mv.from.box;
-  from_title_to_pos steps mv.from.pos;
+  let* () = from_title_to_pos steps ~box:mv.from.box mv.from.pos in
   let* () =
     expect_species steps ~cause:"move_species_mismatch" ~where:src mv.species
   in
   steps.press Wire.A;
   let* () = expect_grab_menu steps ~where:src in
   steps.press Wire.A;
-  from_pos_to_title steps ~box:mv.from.box mv.from.pos;
+  let* () = from_pos_to_title steps ~box:mv.from.box mv.from.pos in
   scroll_title steps ~from:mv.from.box ~to_:mv.to_.box;
-  from_title_to_pos steps mv.to_.pos;
+  let* () = from_title_to_pos steps ~box:mv.to_.box mv.to_.pos in
   steps.press Wire.A;
   let* () = expect_place_menu steps ~where:dst in
   steps.press Wire.A;
   let* () =
     expect_species steps ~cause:"move_place_unconfirmed" ~where:dst mv.species
   in
-  from_pos_to_title steps ~box:mv.to_.box mv.to_.pos;
+  let* () = from_pos_to_title steps ~box:mv.to_.box mv.to_.pos in
   log (Printf.sprintf "PC move: %s %s -> %s." mv.species src dst);
   Ok mv.to_.box
 
