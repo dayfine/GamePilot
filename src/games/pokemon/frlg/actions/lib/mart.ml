@@ -13,20 +13,16 @@ let clerk_menu_wait_ms = 2000
 (* The list back, with no text box over it. *)
 let list_back m = Money_box.money_box m && not (Dialog.dialog_up m)
 
-(* The quantity box, the price's Yes/No and the list back, as buying and
-   selling both take them, [what] naming the item for a failure. *)
-let quantity_and_confirm ~back ~back_name what quantity =
-  (* Both A's until their screen shows: the list back from a purchase takes no
-     A for a moment (the quantity's UP taps would then move the cursor), and
-     the quantity box can drop its A. *)
+(* A until the clerk asks how many: the list back from a purchase takes no A
+   for a moment (the quantity's taps would then move the cursor), and the
+   quantity box can drop its A. *)
+let ask_quantity () =
   M.press_until ~max_presses:3 ~code:"mart_no_quantity" "the quantity box"
-    Wire.A ~cooldown_ms:how_many_wait_ms Dialog.dialog_up;
-  (* The box takes taps only once its text is out: taps sent as the text box
-     showed were dropped (40 of 100 Retro Mail bought). *)
-  ignore (Effects.submit [ Wire.Wait { wait_ms = how_many_wait_ms } ]);
-  let right, up = Mart_plan.quantity_presses quantity in
-  M.taps Wire.Right right;
-  M.taps Wire.Up up;
+    Wire.A ~cooldown_ms:how_many_wait_ms Dialog.dialog_up
+
+(* A until the price's Yes/No shows, YES, then A until the [back] screen
+   reads; [what] names the item for a failure. *)
+let confirm_price ~back ~back_name what =
   Effects.with_probes Dialog.yes_no_probes (fun () ->
       M.press_until ~max_presses:3 ~code:"mart_no_confirm"
         ("the price of " ^ what) Wire.A ~cooldown_ms:how_many_wait_ms (fun m ->
@@ -34,6 +30,17 @@ let quantity_and_confirm ~back ~back_name what quantity =
   M.answer_yes ~code:"mart_no_confirm" ~taken:back ("the price of " ^ what);
   M.press_until ~code:"mart_not_back" back_name Wire.A
     ~cooldown_ms:M.screen_timeout_ms back
+
+(* SELL's quantity box, typed blind, and its price confirmed. *)
+let quantity_and_confirm ~back ~back_name what quantity =
+  ask_quantity ();
+  (* The box takes taps only once its text is out: taps sent as the text box
+     showed were dropped (40 of 100 Retro Mail bought). *)
+  ignore (Effects.submit [ Wire.Wait { wait_ms = how_many_wait_ms } ]);
+  let right, up = Mart_plan.quantity_presses quantity in
+  M.taps Wire.Right right;
+  M.taps Wire.Up up;
+  confirm_price ~back ~back_name what
 
 let small_glyphs () = Text_data.small_glyphs ()
 
@@ -61,17 +68,7 @@ let read_quantity () =
 
 let ask_how_many ~cursor ~row =
   M.moves ~from:cursor ~to_:row;
-  M.press_until ~max_presses:3 ~code:"mart_no_quantity" "the quantity box"
-    Wire.A ~cooldown_ms:how_many_wait_ms Dialog.dialog_up
-
-let confirm what =
-  Effects.with_probes Dialog.yes_no_probes (fun () ->
-      M.press_until ~max_presses:3 ~code:"mart_no_confirm"
-        ("the price of " ^ what) Wire.A ~cooldown_ms:how_many_wait_ms (fun m ->
-          Dialog.yes_no_cursor m <> None));
-  M.answer_yes ~code:"mart_no_confirm" ~taken:list_back ("the price of " ^ what);
-  M.press_until ~code:"mart_not_back" "the BUY list" Wire.A
-    ~cooldown_ms:M.screen_timeout_ms list_back
+  ask_quantity ()
 
 let console_game_steps ~log : Mart_buy.game_steps =
   {
@@ -79,7 +76,7 @@ let console_game_steps ~log : Mart_buy.game_steps =
     read_quantity;
     ask_how_many;
     tap = (fun b -> M.taps b 1);
-    confirm;
+    confirm = confirm_price ~back:list_back ~back_name:"the BUY list";
     wait = Switch.Switch_presses.wait;
     now_ms = Effects.now;
     log;
