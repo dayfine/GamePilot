@@ -32,6 +32,7 @@ let keeping_actions =
     "check_box_slot";
     "move_item_to_top";
     "close_trainer_card";
+    "talk_check";
     "capture";
     "wild_rng";
     "static_rng";

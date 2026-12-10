@@ -429,3 +429,13 @@
   gamepilot.frlg_overworld
   gamepilot.frlg_actions
   frlg_overworld_fixtures))
+
+(test
+ (name test_talk_check)
+ (modules test_talk_check)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.pokemon_engine
+  gamepilot.frlg_text
+  gamepilot.frlg_actions))
