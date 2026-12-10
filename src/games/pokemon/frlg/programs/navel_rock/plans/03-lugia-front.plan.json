@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "03-lugia-front",
-    "title": "From Navel Rock Summit back down to the fork and down Base Path to Lugia",
+    "title": "From Ho-Oh's spot on Navel Rock's summit back down to the fork and down the Base Path to Lugia, saved",
     "start": {
       "map": "NavelRock_Summit",
       "tiles": [
@@ -25,7 +25,7 @@
             "facing": "north"
           }
         },
-        "why": "Walk back down NavelRock_Summit -> NavelRock_SummitPath_5F..2F to NavelRock_Fork, then take the east/down stairs at (26, 1) through NavelRock_BasePath_B1F..B11F to NavelRock_Base (10, 16) facing north, directly in front of Lugia at (10, 15). Starts at NavelRock_Summit (not NavelRock_Exterior) because pret/pokefirered sets allow_escaping=false on all 22 NavelRock_* maps (Escape Rope and Dig do not work anywhere in Navel Rock), and walking straight to NavelRock_Fork avoids retracing NavelRock_Exterior..B1F. Blocked on exporting NavelRock_* maps into third_party/PokemonSimulation/data/games/frlg/maps/base/."
+        "why": "Back down NavelRock_SummitPath_5F to 2F to NavelRock_Fork, then the east stairs (26, 1) down NavelRock_BasePath_B1F to B11F to NavelRock_Base (10, 16) facing north, in front of Lugia at (10, 15). Every NavelRock_* map has allow_escaping false (no Escape Rope or Dig), so the walk goes back through the Fork."
       }
     ]
   },
@@ -33,7 +33,7 @@
     "menu": "full"
   },
   "metadata": {
-    "phase": "draft",
-    "notes": "Draft return-and-approach skeleton from NavelRock_Summit (after Ho-Oh) to Lugia at NavelRock_Base. Because pret/pokefirered disables Escape Rope and Dig on every NavelRock_* map (allow_escaping=false), this checkpoint walks down SummitPath_5F..2F to NavelRock_Fork and down BasePath_B1F..B11F to NavelRock_Base (10, 16) north. Blocked on exporting NavelRock_* maps into third_party/PokemonSimulation/data/games/frlg/maps/base/."
+    "phase": "testing",
+    "notes": "Starts where 02-ho-oh leaves the player. No wild Pokemon or trainers on the way. The runner saves after it passes, at NavelRock_Base (10, 16) facing north, 04-lugia's start."
   }
 }

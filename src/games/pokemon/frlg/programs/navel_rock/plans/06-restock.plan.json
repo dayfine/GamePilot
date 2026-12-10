@@ -1,0 +1,85 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "06-restock",
+    "title": "Stock 20 each of Full Restore, Max Potion, Revive and Full Heal (Indigo Plateau)",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_indigo",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "IndigoPlateau"
+        },
+        "declared_after": {
+          "map": "IndigoPlateau_Exterior",
+          "tiles": [
+            [11, 7]
+          ],
+          "facing": "south"
+        },
+        "why": "Indigo Plateau's Mart is the only one in Kanto that sells Full Restores beside Max Potions, Revives and Full Heals."
+      },
+      {
+        "id": "to_clerk",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "indigo_plateau_mart_clerk"
+          }
+        },
+        "why": "Into the Center, facing the clerk across the counter."
+      },
+      {
+        "id": "buy_medicine",
+        "kind": "game_action",
+        "action": "mart",
+        "args": {
+          "map": "IndigoPlateau_PokemonCenter_1F",
+          "items": [
+            {
+              "item": "full-restore",
+              "quantity": 20
+            },
+            {
+              "item": "max-potion",
+              "quantity": 20
+            },
+            {
+              "item": "revive",
+              "quantity": 20
+            },
+            {
+              "item": "full-heal",
+              "quantity": 20
+            }
+          ]
+        },
+        "why": "Replaces the medicine the Ho-Oh and Lugia catches used: Full Restore and Max Potion keep the wall up, Revive brings back a fainted sleeper or swiper, Full Heal cures it."
+      },
+      {
+        "id": "out_of_center",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "indigo_plateau_center_outside"
+          }
+        },
+        "why": "Back outdoors, where the next program flies from."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Full Restores ($3,000), Max Potions ($2,500), Revives ($1,500) and Full Heals ($600), 20 each: $152,000. The Indigo Mart sells no Hyper Potion. The Fly uses --options fly_slot=N. Ends outside the Center, outdoors."
+  }
+}

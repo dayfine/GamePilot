@@ -1811,16 +1811,17 @@ none
 no repeat
 == navel_rock/plans/01-ho-oh-front.plan.json
 frlg 01-ho-oh-front from NavelRock_Harbor (8, 5) south: 1 route
-to_ho_oh_summit: [run] route to NavelRock_Summit (9, 13) north
+to_ho_oh_step: [run] route to NavelRock_Summit (9, 13) north
 retries 0
 postconditions:
 none
 no repeat
 == navel_rock/plans/02-ho-oh.plan.json
-frlg 02-ho-oh from (no start): 3 game_action
+frlg 02-ho-oh from NavelRock_Summit (9, 13) north: 4 game_action
+catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"ho-oh","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25} time_limit_s 1800
+static_rng: [static_rng] game_action {"species":"ho-oh","trigger":"walk_up","advances":[900,4000],"ball":"luxury-ball","balls":300,"catch_mode":"phase1","status_move":2,"wall_slot":4,"chipper":{"species":"blastoise","level":100,"moves":["bite","strength","surf","blizzard"],"attack":204,"sp_attack":221},"visual_shiny_check":true,"cal_ball_row":1,"attempts":25} => NavelRock_Summit (9, 12) north time_limit_s 30000
 retries 0
 postconditions:
 none
@@ -1833,10 +1834,29 @@ postconditions:
 none
 no repeat
 == navel_rock/plans/04-lugia.plan.json
-frlg 04-lugia from (no start): 3 game_action
+frlg 04-lugia from NavelRock_Base (10, 16) north: 4 game_action
+catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"lugia","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25} time_limit_s 1800
+static_rng: [static_rng] game_action {"species":"lugia","advances":[900,4000],"ball":"luxury-ball","balls":300,"catch_mode":"phase1","status_move":2,"wall_slot":4,"chipper":{"species":"blastoise","level":100,"moves":["bite","strength","surf","blizzard"],"attack":204,"sp_attack":221},"visual_shiny_check":true,"cal_ball_row":1,"attempts":25} => NavelRock_Base (10, 16) north time_limit_s 30000
+retries 0
+postconditions:
+none
+no repeat
+== navel_rock/plans/05-leave-navel-rock.plan.json
+frlg 05-leave-navel-rock from NavelRock_Base (10, 16) north: 1 route, 1 game_action
+to_navel_sailor: [run] route to NavelRock_Harbor (8, 5) south
+sail_vermilion: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+retries 0
+postconditions:
+none
+no repeat
+== navel_rock/plans/06-restock.plan.json
+frlg 06-restock from anywhere outdoors: 2 game_action, 2 route
+fly_indigo: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south
+to_clerk: [run] route to IndigoPlateau_PokemonCenter_1F (2, 7) west
+buy_medicine: [mart] game_action {"map":"IndigoPlateau_PokemonCenter_1F","items":[{"item":"full-restore","quantity":20},{"item":"max-potion","quantity":20},{"item":"revive","quantity":20},{"item":"full-heal","quantity":20}]}
+out_of_center: [run] route to IndigoPlateau_Exterior (11, 7) south
 retries 0
 postconditions:
 none

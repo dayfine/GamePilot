@@ -512,9 +512,14 @@ out_of_dept_store: not walked: no start pose: duplicate_item (duplicate_item) de
 == navel_rock/plans/00-to-navel-rock.plan.json
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 == navel_rock/plans/01-ho-oh-front.plan.json
-to_ho_oh_summit: ok, on NavelRock_Summit (9, 13) north
+to_ho_oh_step: ok, on NavelRock_Summit (9, 13) north
 == navel_rock/plans/03-lugia-front.plan.json
 to_lugia_base: ok, on NavelRock_Base (10, 16) north
+== navel_rock/plans/05-leave-navel-rock.plan.json
+to_navel_sailor: ok, on NavelRock_Harbor (8, 5) south
+== navel_rock/plans/06-restock.plan.json
+to_clerk: ok, on IndigoPlateau_PokemonCenter_1F (2, 7) west
+out_of_center: ok, on IndigoPlateau_Exterior (11, 7) south
 == sevii_story/plans/01-to-one-island.plan.json
 to_bill: ok, on CinnabarIsland_PokemonCenter_1F (10, 5) east
 == sevii_story/plans/02-to-two-island.plan.json
@@ -578,4 +583,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 462 route events: 403 ok, 0 failed, 59 not walked
+== 465 route events: 406 ok, 0 failed, 59 not walked
