@@ -1109,6 +1109,28 @@ let test_confirm_waypoint_minimap_off_the_pin_opens_the_map _ =
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that (List.length !calls) (equal_to 1)
 
+(* 09.09 run 7: after a battle the minimap jumped to one far spot twice, and
+   the map check read the player 30 px off the ride; that read is where the
+   walk goes on from, not checked on the map a second time. *)
+let test_map_read_after_a_battle_is_not_checked_again _ =
+  let calls, read_on_map = map_reads (Ok (pt 130. 262.)) in
+  let steps, _, _ =
+    fake_game_steps ~read_on_map ~held:(ref [ 3000 ])
+      ~interrupts:(ref [ MW.Continue; MW.Battle_over ])
+      [
+        Some (pt 100. 300.);
+        Some (pt 300. 300.);
+        Some (pt 300. 300.);
+        Some (pt 100. 247.);
+        Some (pt 100. 100.);
+      ]
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Ride [ wp "north" 100. 100. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !calls) (equal_to 1)
+
 (* A 200 px ride into a confirm waypoint holds at most 2000 ms, then reads. *)
 let test_hold_into_a_confirm_waypoint_is_capped _ =
   let steps, _, walks = fake_game_steps [ Some (pt 100. 300.) ] in
@@ -1134,6 +1156,8 @@ let () =
            >:: test_confirm_waypoint_on_agreeing_minimap_opens_no_map;
            "a confirm waypoint's minimap pair off the pin opens the map"
            >:: test_confirm_waypoint_minimap_off_the_pin_opens_the_map;
+           "a map read after a battle is not checked again"
+           >:: test_map_read_after_a_battle_is_not_checked_again;
            "09.09: a jump after a battle is checked on the map"
            >:: test_09_09_jump_after_a_battle_is_checked_on_the_map;
            "a walk rejoins the leg's line after a battle"

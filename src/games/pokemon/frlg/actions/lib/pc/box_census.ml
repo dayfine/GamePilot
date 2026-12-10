@@ -24,16 +24,31 @@ let summary_shown m : Steps.summary =
 let look () : Steps.look =
   match Effects.read () with
   | Some m when Summary_screen.page m <> None ->
-      { box = nothing; summary = Some (summary_shown m) }
-  | _ -> { box = Pc_box_look.look (); summary = None }
+      { box = nothing; grid = None; summary = Some (summary_shown m) }
+  | m ->
+      {
+        box = Pc_box_look.look ();
+        grid = Option.bind m Pc_box_occupancy.occupied;
+        summary = None;
+      }
 
-let describe (l : Steps.look) =
-  match l.summary with
-  | Some s ->
+(* The grid as rows of six, 1 for a slot holding a Pokémon. *)
+let grid_text g =
+  let marks = List.map (fun o -> if o then '1' else '0') g in
+  String.concat "-"
+    (List.init 5 (fun row ->
+         String.of_seq
+           (List.to_seq (List.filteri (fun p _ -> p / 6 = row) marks))))
+
+let describe ~surveying (l : Steps.look) =
+  match (l.summary, l.grid) with
+  | Some s, _ ->
       Printf.sprintf "summary (%s%s)"
         (Option.value ~default:"unread" s.species)
         (if s.shiny then ", shiny" else "")
-  | None -> Pc_box_look.describe l.box
+  | None, Some g when surveying ->
+      Pc_box_look.describe l.box ^ ", slots " ^ grid_text g
+  | None, _ -> Pc_box_look.describe l.box
 
 let read_title candidates =
   match Frlg_text.Box_title.read (Text_data.glyphs ()) candidates with
@@ -63,7 +78,7 @@ let record_box ~log ~candidates b =
   { Box_numbering.walked = b; stars; title }
 
 (* Observe a walked box's wallpaper and title on its first settled box screen
-   (hand on slot 0, clear of the title bar). *)
+   (the hand on slot 0 or above the title bar, clear of both). *)
 let observe_box ~log ~candidates seen steps (l : Steps.look) =
   match Steps.box steps with
   | Some b when Pc_box_walk.on_box_screen l.box && not (already_seen seen b) ->
@@ -78,7 +93,8 @@ let rec run ~log ~candidates seen steps used =
     let seen = observe_box ~log ~candidates seen steps l in
     let steps, p = Steps.next steps l in
     log
-      (Printf.sprintf "Census: %s: %s." (describe l)
+      (Printf.sprintf "Census: %s: %s."
+         (describe ~surveying:(Steps.surveying steps) l)
          (Pc_deposit_steps.press_to_string p));
     match p with
     | Done -> (Steps.entries steps, List.rev seen)
@@ -89,7 +105,7 @@ let rec run ~log ~candidates seen steps used =
 
 let boxes ~log ~check ~candidates =
   Effects.with_probes
-    (Pc_screen.probes @ Pc_box_screen.probes
+    (Pc_screen.probes @ Pc_box_screen.probes @ Pc_box_occupancy.probes
     @ [ Box_wallpaper.border_probe ]
     @ Summary_screen.probes @ Shiny_star.probes)
     (fun () -> run ~log ~candidates [] (Steps.start ~check) 0)
