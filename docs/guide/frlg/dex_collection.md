@@ -345,7 +345,10 @@ every party member's and every box Pokémon's species at its Center's PC, and th
 star for the ledger's species and the chain's catches, then saves nothing.
 
 A species whose shinies already reach its wanted count is skipped; one the file doesn't list wants
-one. The run prints each
+one. A species still short of more than one runs its first catch checkpoint once per copy
+(`[Checkpoints] 35-switch-caterpie: 2 copies to catch`), and skips its later ones.
+
+The run prints each
 line's have (`[Census] horsea: 2 shiny of 2 wanted ...`), and the census's own run shows them on the
 watch page.
 

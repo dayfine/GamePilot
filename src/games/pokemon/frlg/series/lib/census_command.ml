@@ -209,6 +209,15 @@ let dex_target options =
   | None -> Ok None
   | Some _ -> Dex_targets.of_options options
 
+(* A checkpoint kept more than once catches that many copies. *)
+let say_copies kept =
+  let say_one id =
+    match List.length (List.filter (( = ) id) kept) with
+    | 1 -> ()
+    | n -> Printf.printf "[Checkpoints] %s: %d copies to catch\n%!" id n
+  in
+  List.iter say_one (List.sort_uniq compare kept)
+
 let filter ?cache_dir ~plan_dir ~options ~run_series save ids =
   let census = counts ?cache_dir ~options ~run_series save in
   let* target = dex_target options in
@@ -230,4 +239,5 @@ let filter ?cache_dir ~plan_dir ~options ~run_series save ids =
         (fun (id, why) ->
           Printf.printf "[Checkpoints] %s: skipped (%s)\n%!" id why)
         skipped;
+      say_copies kept;
       Ok kept
