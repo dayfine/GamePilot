@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "PA 062, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_62), up to its fly to Medali East; the heal and the Mart are GamePilot's own, as 07.05 (the buying is the fork's Mass Purchase, Programs/General/PokemonSV_MassPurchase.cpp)",
-    "notes": "Starts in Medali Gym's lobby after the receptionist, where 08.05 ends. Walks backward out of the building (the fork's 2.4 s and 3 s wait), flies to Cascarrafa (North) and back to Medali (East), as the fork does to clear Pokemon off the minimap, then to the flypoint it stands at with the map zoomed in (the fork's third fly, which it says ends at Medali East). Heals at the nurse's counter and buys 10 Super Potions from the clerk with 07.05's steps, so Larry is fought at full HP with 07.07's heal rule stocked. Where it differs: the fork never heals or shops. Ends at the Mart counter, on foot."
+    "notes": "Starts in Medali Gym's lobby after the receptionist, where 08.05 ends. Walks backward out of the building (5.2 s, then the fork's 3 s wait), flies to Cascarrafa (North) and back to Medali (East), as the fork does to clear Pokemon off the minimap, then to the flypoint it stands at with the map zoomed in (the fork's third fly, which it says ends at Medali East). Heals at the nurse's counter and buys 10 Super Potions from the clerk with 07.05's steps, so Larry is fought at full HP with 07.07's heal rule stocked. Where it differs: the fork never heals or shops, and its 2.4 s backward walk stopped in the lobby's middle on the console, so the walk out is 5.2 s. Ends at the Mart counter, on foot."
   },
   "checkpoint": {
     "id": "08.06-medali-heal-and-mart",
@@ -15,10 +15,10 @@
       {
         "id": "leave_gym",
         "kind": "walk",
-        "why": "backward out of the Gym building (the fork's 2.4 s down), then 3 s for the load",
+        "why": "backward out of the Gym building, 5.2 s down (as 02.04 at Cortondo), then 3 s for the load: the fork's 2.4 s stopped in the lobby's middle, short of the doors. Timed, as the lobby's camera is fixed (a turn to a heading cannot be read there) and enter_door pushes only forward, into the lobby; a walk that stops short fails at the fly next, which cannot leave a building",
         "args": {
           "sticks": [
-            [0, -1, 2400],
+            [0, -1, 5200],
             [0, 0, 3000]
           ]
         }
