@@ -42,12 +42,11 @@ let check t ~name (w : Leg.waypoint) ~hold_ms (p : Leg.point) =
   | Moving -> Ok ()
   | Stalled { held_ms; best_px } -> Error (stalled ~name w p ~held_ms ~best_px)
 
-(* A restart from a read where the last one began: the holds between moved
-   the player nowhere (a signboard at Medali's Gym, Violet 08.05). *)
-let restart t (p : Leg.point) =
+let restart t ~pin (p : Leg.point) =
   let again =
     match t.restarted_at with
-    | Some r -> Walk_reads.distance r p <= Walk_reads.agree_px
+    | Some r ->
+        Walk_reads.distance p pin > Walk_reads.distance r pin -. min_gain_px
     | None -> false
   in
   t.restarted_at <- Some p;

@@ -208,7 +208,7 @@ and follow_move steps ~name ~watch physics (w : Leg.waypoint) pos ~reckoned
         ~correction ~reckoned ~resumes
 
 (* Walking on from two reads, the stall watch starts afresh: no estimate; a
-   restart where the last one began steps aside first. *)
+   restart no closer to the pin than the last one steps aside first. *)
 and arrive steps ~name ~watch physics (w : Leg.waypoint) pos ~reckoned ~resumes
     =
   let* verdict =
