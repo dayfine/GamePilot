@@ -35,6 +35,11 @@ let across ~from ~target =
   if right <= left then List.init right (fun _ -> Wire.Right)
   else List.init left (fun _ -> Wire.Left)
 
+let to_slot ~(from : B.slot) ~(target : B.slot) =
+  let rows = target.row - from.row in
+  List.init (abs rows) (fun _ -> if rows < 0 then Wire.Up else Wire.Down)
+  @ across ~from:(ring_place from) ~target:(ring_place target)
+
 let route_to (from : B.slot) pane corner =
   List.init from.row (fun _ -> Wire.Up)
   @ across ~from:(ring_place from)

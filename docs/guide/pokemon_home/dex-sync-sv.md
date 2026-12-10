@@ -12,8 +12,10 @@ Runs on: the Switch.
 
 - Pokémon HOME is installed and its tile is among the first 8 tiles on the Switch's HOME menu.
   The console may be anywhere the HOME button reaches the HOME menu; any running game is closed.
-- Every Pokémon in the selected HOME boxes (`home_start` through `home_start + box_count - 1`) is
-  transferable into Scarlet/Violet (no `🚫` incompatibility icon).
+- A Pokémon in the selected HOME boxes (`home_start` through `home_start + box_count - 1`) that
+  HOME marks with `🚫` (it can't enter Scarlet/Violet) stays in its HOME slot. The rest of its
+  box goes into the game and back, each Pokémon to the same slot. A box where every Pokémon is
+  marked stops the run.
 - The target game boxes (`32` down to `33 - box_count`) are empty, or hold exactly the Pokémon an
   earlier, stopped run deposited there (see "When it stops"). The program reads each box pair
   before moving and refuses to overwrite a non-empty box.
@@ -64,12 +66,17 @@ cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --fro
   with A, logs it ("HOME warns that '?' Pokémon will reach fewer games after saving ...;
   accepted.") and carries on. If the message box is still there after 3 presses of A after a
   drop, the run stops with HOME open and unsaved.
+- In a box with `🚫` Pokémon: every Pokémon is marked, a group does not land in the other box,
+  or after the moves the boxes don't hold exactly the slots expected (the marked ones in HOME,
+  the rest in the game): `home_dex_sync_failed`, HOME open and unsaved. A mark read differently
+  on the way back is only logged: the return goes around the Pokémon that stayed.
 - A save that shows neither the saved banner nor HOME's main menu within 90 s stops the run with
   HOME open: unsaved if the saving banner never showed, otherwise whether it saved is unknown.
 - To resume, close Pokémon HOME from the Switch HOME menu (discarding the unsaved moves) and run
   the program again with the same `home_start` and `box_count`. A pair whose HOME box is empty and
   whose game box holds Pokémon was deposited and saved by the stopped run: it is skipped, and the
-  rest are deposited as usual.
+  rest are deposited as usual. So is a pair whose HOME box holds only `🚫` Pokémon, none in a
+  slot the game box holds.
 - When every pair was skipped, the program does not save or reopen the game first and starts
   returning the boxes at once. A run that stopped after its second save left everything back in
   HOME and needs no resume.
@@ -100,6 +107,15 @@ The program reads the cursor there and pages the box it is on to the next pair (
 deposit, HOME's on return). It walks the fewest presses to the nearer top corner of the other box
 (`Cursor_route.plan`: usually one Left), pages that box and selects it whole from that corner (A,
 Right or Left 5 times, Down 4 times, A).
+
+A box with `🚫` Pokémon (`No_entry_mark`, read on each slot before the deposit) moves in part
+(`Pokemon_home.Partial_box`): the slots that go are cut into rectangles that hold no marked slot,
+per row the runs of columns between marks, and rows with the same runs joined. One mark in the middle
+of a box makes 4 groups.
+
+Each group is selected from its top left (A, Right, Down, A),
+carried across with Right or Left 6 times and dropped on the same slots. The return reads which
+HOME slots still hold Pokémon and cuts the same groups around them.
 
 The held box goes across with Right 6 times on deposit and Left 6 times on return. Each box takes
 21 presses where it took 26 or more.

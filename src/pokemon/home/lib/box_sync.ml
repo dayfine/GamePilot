@@ -28,26 +28,25 @@ type game_steps = {
   save : unit -> (unit, string) result;
   reopen_game : unit -> (unit, string) result;
   close : unit -> (unit, string) result;
+  partial : Partial_box.game_steps;
   log : string -> unit;
 }
 
-let home_box_total = Box_pane.home_boxes
-
 let validate_config cfg =
   if cfg.game_boxes < 1 then Error "game_boxes must be at least 1"
-  else if cfg.home_start < 1 || cfg.home_start > home_box_total then
+  else if cfg.home_start < 1 || cfg.home_start > Box_pane.home_boxes then
     Error
       (Printf.sprintf "home_start %d is outside 1..%d" cfg.home_start
-         home_box_total)
+         Box_pane.home_boxes)
   else if cfg.box_count < 1 || cfg.box_count > cfg.game_boxes then
     Error
       (Printf.sprintf "box_count %d is outside 1..%d" cfg.box_count
          cfg.game_boxes)
-  else if cfg.home_start + cfg.box_count - 1 > home_box_total then
+  else if cfg.home_start + cfg.box_count - 1 > Box_pane.home_boxes then
     Error
       (Printf.sprintf "HOME boxes %d..%d exceed %d" cfg.home_start
          (cfg.home_start + cfg.box_count - 1)
-         home_box_total)
+         Box_pane.home_boxes)
   else Ok ()
 
 let shortest_delta = Box_pane.shortest_delta
@@ -84,9 +83,7 @@ let deposit_fills steps cfg i =
   let* home = steps.read_pane Home_box in
   Ok (game, home, corner)
 
-let move_into_game steps cfg i corner =
-  let home_box = cfg.home_start + i in
-  let game_box = cfg.game_boxes - i in
+let move_whole_box steps ~home_box ~game_box corner =
   steps.select_full_box corner;
   steps.move_cursor_right_pane ();
   steps.drop_box ();
@@ -99,19 +96,21 @@ let move_into_game steps cfg i corner =
     steps.expect_pane_empty Home_box
       (Printf.sprintf "HOME box %d did not empty after deposit" home_box)
   in
+  steps.expect_pane_occupied Game_box
+    (Printf.sprintf "game box %d did not receive Pokémon" game_box)
+
+let move_into_game steps cfg i corner =
+  let home_box = cfg.home_start + i in
+  let game_box = cfg.game_boxes - i in
+  let* marks = steps.partial.read_marks () in
   let* () =
-    steps.expect_pane_occupied Game_box
-      (Printf.sprintf "game box %d did not receive Pokémon" game_box)
+    if marks = [] then move_whole_box steps ~home_box ~game_box corner
+    else Partial_box.deposit steps.partial ~marks ~home_box ~game_box
   in
   steps.log
     (Printf.sprintf "Deposited HOME %d -> game box %d (%d/%d)." home_box
        game_box (i + 1) cfg.box_count);
   Ok ()
-
-let already_deposited cfg i ~home_box ~game_box =
-  Printf.sprintf
-    "HOME %d is empty and game box %d holds Pokémon: already deposited (%d/%d)."
-    home_box game_box (i + 1) cfg.box_count
 
 let both_empty ~home_box ~game_box =
   Printf.sprintf "HOME box %d and game box %d are both empty%s" home_box
@@ -123,9 +122,18 @@ let both_hold ~home_box ~game_box =
      too%s"
     game_box home_box unsaved
 
+let skip_deposited steps cfg i =
+  let* _ = walk_to_corner steps ~from:Home_box ~pane:Game_box in
+  steps.log
+    (Printf.sprintf
+       "HOME %d has nothing left to move and game box %d holds Pokémon: \
+        already deposited (%d/%d)."
+       (cfg.home_start + i) (cfg.game_boxes - i) (i + 1) cfg.box_count);
+  Ok 0
+
 (* The number of boxes moved: 1, or 0 for a pair a run before deposited (HOME's
-   box empty, the game's holding). Both empty or both holding (a box half
-   returned among them) is an error. *)
+   box empty or holding only marked Pokémon, the game's holding). Otherwise both
+   empty or both holding (a box half returned among them) is an error. *)
 let deposit_one steps cfg i =
   let home_box = cfg.home_start + i in
   let game_box = cfg.game_boxes - i in
@@ -133,12 +141,12 @@ let deposit_one steps cfg i =
   match (game, home) with
   | Empty, Holds_pokemon ->
       Result.map (fun () -> 1) (move_into_game steps cfg i corner)
-  | Holds_pokemon, Empty ->
-      let* _ = walk_to_corner steps ~from:Home_box ~pane:Game_box in
-      steps.log (already_deposited cfg i ~home_box ~game_box);
-      Ok 0
+  | Holds_pokemon, Empty -> skip_deposited steps cfg i
   | Empty, Empty -> Error (both_empty ~home_box ~game_box)
-  | Holds_pokemon, Holds_pokemon -> Error (both_hold ~home_box ~game_box)
+  | Holds_pokemon, Holds_pokemon ->
+      let* partly = Partial_box.deposited steps.partial in
+      if partly then skip_deposited steps cfg i
+      else Error (both_hold ~home_box ~game_box)
 
 (* The first return starts on the game's box; a later one pages HOME's box
    while the cursor is on it after the drop, walks to a corner of the game's
@@ -151,17 +159,7 @@ let to_return_pair steps i =
     steps.shift_box Next_box 1;
     Ok corner)
 
-let return_one steps cfg i =
-  let home_last = cfg.home_start + cfg.box_count - 1 in
-  let game_last = cfg.game_boxes - cfg.box_count + 1 in
-  let home_box = home_last - i in
-  let game_box = game_last + i in
-  let* corner = to_return_pair steps i in
-  let* () = steps.expect_home_box home_box in
-  let* () =
-    steps.expect_pane_empty Home_box
-      (Printf.sprintf "HOME box %d is not empty before return" home_box)
-  in
+let return_whole_box steps ~home_box ~game_box corner =
   let* () =
     steps.expect_pane_occupied Game_box
       (Printf.sprintf "game box %d is empty before return" game_box)
@@ -177,9 +175,21 @@ let return_one steps cfg i =
     steps.expect_pane_occupied Home_box
       (Printf.sprintf "HOME box %d did not receive returned Pokémon" home_box)
   in
+  steps.expect_pane_empty Game_box
+    (Printf.sprintf "game box %d did not empty after return" game_box)
+
+let return_one steps cfg i =
+  let home_last = cfg.home_start + cfg.box_count - 1 in
+  let game_last = cfg.game_boxes - cfg.box_count + 1 in
+  let home_box = home_last - i in
+  let game_box = game_last + i in
+  let* corner = to_return_pair steps i in
+  let* () = steps.expect_home_box home_box in
+  let* home = steps.read_pane Home_box in
   let* () =
-    steps.expect_pane_empty Game_box
-      (Printf.sprintf "game box %d did not empty after return" game_box)
+    match home with
+    | Empty -> return_whole_box steps ~home_box ~game_box corner
+    | Holds_pokemon -> Partial_box.return steps.partial ~home_box ~game_box
   in
   steps.log
     (Printf.sprintf "Returned game box %d -> HOME %d (%d/%d)." game_box home_box
@@ -260,17 +270,19 @@ let live_game_steps ~log ~picture : game_steps =
       (fun () ->
         log "Closing Pokémon HOME.";
         Switch.Game_entry.close_game ~log ~picture Home_tile.tile_color);
+    partial = Partial_box.live_game_steps ~log;
     log;
   }
 
 let launch_and_sync ~log ~picture (t : Home_bank.templates) box_templates cfg =
   let game_icon = Effects.upload_template t.game_icon in
+  let marks = No_entry_mark.probes (Effects.upload_template t.no_entry_mark) in
   let run_with_menus () =
     Effects.with_probes (M.probes ~game_icon) (fun () ->
         run_sync (live_game_steps ~log ~picture) cfg)
   in
   Effects.with_probes
-    (B.probes box_templates @ Box_pane.cursor_probes)
+    (B.probes box_templates @ Box_pane.cursor_probes @ marks)
     (fun () ->
       let* () =
         Home_launch.to_boxes ~log ~picture ~home_art:t.home_art

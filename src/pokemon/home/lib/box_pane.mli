@@ -41,10 +41,13 @@ val ensure_multi_select : log:(string -> unit) -> unit -> (unit, string) result
 (** Green Multi-Select mode's icon shows within 2 s, or press ZR (100 ms,
     released 400) and read again, 3 presses at most. *)
 
+val select : Wire.button list -> unit
+(** Press a selection: its first A (100 ms, released 260), the D-pad presses (80
+    ms, released 140), its last A (released 350). *)
+
 val select_full_box : Cursor_route.corner -> unit
 (** From the corner in Green Multi-Select mode, select the whole 6x5 box
-    ({!Cursor_route.selection}): A (100 ms, released 260), the D-pad presses (80
-    ms, released 140), A (released 350). *)
+    ({!Cursor_route.selection}) with {!select}. *)
 
 val drop_box : unit -> unit
 (** A (100 ms, released 480): drop the held group. *)
