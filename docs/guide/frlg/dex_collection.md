@@ -58,15 +58,15 @@ Runs on: mGBA, the Switch (in its GBA app).
   and fails without buying when it falls short. Clefairy's (`23`) coins come later. When fewer
   Dratini are still needed, `--options coins=N` fills the Coin Case to `N` instead (2,800 for one,
   at most ¥56,000).
-- `26-seafoam-west-entrance` catches nothing: it flies to Fuchsia, uses a Super Repel and surfs
+- `26-seafoam-west-entrance` catches nothing: it flies to Fuchsia, uses a Super Repel if the bag holds one and surfs
   from Route 19's beach path down Route 19 and west along Route 20, with the sweeper in front for
   any swimmer not yet beaten who sees the player (Swimmer Shirley at least). It steps off onto
   the plateau west of Seafoam Islands, walks in by the west entrance and ends on 1F with
-  Parasect in front again. Bring a Super Repel and a Surf user.
+  Parasect in front again. Bring a Surf user; a Super Repel is optional but saves wild battles.
 - `27-seafoam-1f-boulders` catches nothing: from where `26` ends, it pushes both of 1F's
   Strength boulders into their holes, walking round each boulder where it now stands, uses a
-  Super Repel once 26's has run out, drops through the east hole to B1F. Bring a
-  Strength user and a second Super Repel.
+  Super Repel (if held) once 26's has run out, drops through the east hole to B1F. Bring a
+  Strength user; a second Super Repel is optional.
 - `28-seafoam-b1f-boulders` catches nothing: from where `27` drops, it pushes B1F's east boulder
   into its hole, climbs to 1F and drops back down its west hole beside B1F's west boulder, pushes
   that one in too, drops to B2F. 27's Super Repel lasts it.
@@ -75,7 +75,7 @@ Runs on: mGBA, the Switch (in its GBA app).
   east hole beside B2F's east boulder, pushes that one in too (B3F's current stops), drops onto
   B3F's water.
 - `30-seafoam-b3f-boulders` catches nothing: from B3F's water it climbs to the middle ledge, uses
-  a Super Repel once 29's has run out, pushes the two boulders whose fall stops B4F's current into
+  a Super Repel (if held) once 29's has run out, pushes the two boulders whose fall stops B4F's current into
   B3F's holes (the other two out of the way), drops onto B4F's water.
 - `31-seafoam-articuno-front` catches nothing: it surfs up B4F to the tile below Articuno and puts
   the Spore Parasect first. It refuses to start when the party has no free slot.
