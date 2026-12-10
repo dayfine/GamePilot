@@ -42,6 +42,37 @@ type bag = {
 let hp_fraction () =
   Option.bind (Battle_press.read_frame ()) Sv_readers.Battle_hp.fraction
 
+(* The HP bar slides in with the action menu's card: a menu's first frames
+   light part of it (0.02 read for 0.59), which fed the heal guards heals of 0
+   or less. The share is taken once [settle_reads] fresh frames in a row light
+   some of the bar (a lead at an action menu has HP) and agree within
+   [settle_tolerance]; not within [max_settle_frames] frames, or the bar not
+   probed, it is unread. *)
+let settle_reads = 3
+let settle_tolerance = 0.02
+let max_settle_frames = 15
+
+let spread reads =
+  List.fold_left Float.max 0. reads -. List.fold_left Float.min 1. reads
+
+let push share reads =
+  share :: List.filteri (fun i _ -> i < settle_reads - 1) reads
+
+let settled reads =
+  List.length reads = settle_reads && spread reads <= settle_tolerance
+
+let settled_hp_fraction () =
+  let rec settle frames reads =
+    match hp_fraction () with
+    | None -> None
+    | Some share ->
+        let reads = if share > 0. then push share reads else [] in
+        if settled reads then Some share
+        else if frames + 1 >= max_settle_frames then None
+        else settle (frames + 1) reads
+  in
+  settle 0 []
+
 (* The heal-loop guards ({!Heal_policy.Heal_guard}) on HP rule [i], in the
    bar's lit share (full = 1). With no share read (an [Hp_yellow] rule fires on
    the bar's tip alone) the HP is unknown, so the hit-over-heal guard is skipped
@@ -71,9 +102,8 @@ let guarded ~log ~history ~rules ~hp_fraction heals i =
 
 (* The rule whose trigger the latest frame shows and that the guards let heal,
    if any: a rule the guards turn down is passed over for this menu only. *)
-let rule_due ~log ~history ~rules heals =
+let rule_due ~log ~history ~rules ~hp_fraction heals =
   let reads f = Option.fold ~none:false ~some:f (Battle_press.read_frame ()) in
-  let hp_fraction = hp_fraction () in
   let poisoned = reads Sv_readers.Battle_status.poisoned
   and hp_low = reads Sv_readers.Battle_hp.is_low in
   let rec first heals =
@@ -160,8 +190,9 @@ let with_heal_rules ~log ~heal ~use_kind
   and failures = ref []
   and history = ref Heal_policy.Hit_history.start in
   let active_hp_low () =
-    history := Heal_policy.Hit_history.menu !history ~hp:(hp_fraction ());
-    pending := rule_due ~log ~history:!history ~rules !state;
+    let hp_fraction = settled_hp_fraction () in
+    history := Heal_policy.Hit_history.menu !history ~hp:hp_fraction;
+    pending := rule_due ~log ~history:!history ~rules ~hp_fraction !state;
     Option.is_some !pending
   in
   let bag = { use_item = steps.use_item; use_kind } in
