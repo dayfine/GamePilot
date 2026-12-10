@@ -39,6 +39,9 @@ val keep_if_shiny :
 (** The battle intro's reading, as it is, after keeping the frame of a [Shiny]
     verdict ({!keep_shiny_frame}, moment ["encounter"]). *)
 
+type policy = Pokemon_catch.Catch_state.policy
+(** A catch policy. *)
+
 val make_policy_catch :
   log:(string -> unit) ->
   reset_mode:Rng_reset.mode ->
@@ -47,24 +50,26 @@ val make_policy_catch :
   visual_shiny_check:bool ->
   on_miss:(party:int -> unit) ->
   config:Battle_catch_steps.config ->
-  policy:Pokemon_catch.Catch_state.policy ->
+  adapt:(unit -> policy -> policy) ->
+  policy:policy ->
   Wild_rng.policy_catch_steps
-(** Builds {!Wild_rng.policy_catch_steps} from a battle starter, optional visual
-    shiny detector (which keeps a shiny's frame, {!keep_if_shiny}, named for
-    [species]), and {!Battle_catch_steps} policy; a shiny caught but stuck in
-    the dialogs after it is handed over ({!Rng_reset.hand_over}). *)
+(** {!Wild_rng.policy_catch_steps} from a battle starter, an optional shiny
+    detector ({!keep_if_shiny}) and the policy as [adapt ()] makes it at each
+    battle; a shiny stuck in the dialogs is handed over
+    ({!Rng_reset.hand_over}). *)
 
 val policy_catch_for :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
   find_encounter:(unit -> bool) ->
   ?on_miss:(party:int -> unit) ->
+  ?adapt:(unit -> policy -> policy) ->
   catch_mode:Wild_rng_plan.catch_mode ->
   visual_shiny_check:bool ->
   Capture_plan.t ->
   Wild_rng.policy_catch_steps option
 (** Selects {!Wild_rng.policy_catch_steps} or [None] (legacy throw-only) from
-    [catch_mode] and [visual_shiny_check]. *)
+    [catch_mode] and [visual_shiny_check]; [adapt] as {!make_policy_catch}. *)
 
 val check_summary :
   log:(string -> unit) ->
@@ -83,6 +88,9 @@ type rng_target = {
   advance : int;  (** Target RNG advance. *)
   timings : Frlg_rng.Rng_timings.t;  (** Computed waits for this target. *)
   description : string;  (** Human-readable target description for logs. *)
+  adapt_policy : policy -> policy;
+      (** How this target's foe changes the catch policy (its chip plan, when
+          the foe's stats are known); [Fun.id] otherwise. *)
 }
 (** Common target projection shared by wild and static RNG auto-calibration. *)
 

@@ -14,7 +14,7 @@ let hard_to_catch species =
   | None -> false
 
 let spore_policy ~ball =
-  let p = Battle_catch_steps.spore_ball_policy ~ball_name:ball ~max_balls () in
+  let p = Catch_policies.spore_ball_policy ~ball_name:ball ~max_balls () in
   let never_heal (r : Pokemon_catch.Catch_state.role_config) =
     { r with hp_floor = 0.0 }
   in

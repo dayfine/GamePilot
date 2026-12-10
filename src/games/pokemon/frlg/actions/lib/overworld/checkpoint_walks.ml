@@ -85,6 +85,7 @@ let walker ?party ?(watch_trainers = false) ?(fight_wild = false)
     fight_trainer = fight;
     watch_trainers;
     walked = t.walked;
+    delays = walk_delays t;
     log = t.config.log;
   }
 

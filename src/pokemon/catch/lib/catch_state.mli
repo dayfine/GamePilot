@@ -83,6 +83,9 @@ type t = {
       (** [(party slot, HP ratio)] the most each member lost in one turn so far
           (a faint counts the HP it had), as {!Catch_runner} keeps it; read by
           {!Member_hits}. A slot not listed took no hit yet. *)
+  ko_risk_spent : float;
+      (** The knock-out chances of the chips used so far in this battle, added
+          up ({!Chip_choice.spent}), as {!Catch_runner} keeps it. *)
 }
 (** Observed battle state at an action menu. *)
 
@@ -96,8 +99,8 @@ val observed :
   t
 (** The state a game's steps read at an action menu: no fainted slots, and the
     counts {!Pokemon_catch.Catch_runner} keeps itself (setup, wall heals, status
-    uses, misses and blocks, moves out of PP or blocked, HP seen and hits taken)
-    at zero for the runner to fill in, and no medicines. *)
+    uses, misses and blocks, moves out of PP or blocked, HP seen, hits taken and
+    knock-out risk) at zero for the runner to fill in, and no medicines. *)
 
 val is_fainted : t -> int -> bool
 (** Whether the party slot is listed in [fainted]. *)
@@ -179,8 +182,8 @@ type policy = {
   status_tries : int option;
       (** Consecutive status turns that may leave the foe without a status
           before that status move is given up; once every configured status move
-          is given up this way, the catch goes on without a status. [None] never
-          gives a status move up for missing. *)
+          is given up this way, the catch goes on without a status. [None] gives
+          it up after {!Status_users.max_status_misses}. *)
   setup : setup_config option;
       (** Optional stat-boosting setup phase (e.g. Swords Dance) executed during
           the foe's first sleep before chipping. *)
@@ -234,6 +237,10 @@ type policy = {
           Spore: paralysis does not wear off), used instead of its own move once
           the status user could move only {!Member_hits.few_moves} times more.
       *)
+  chip_plan : Chip_plan.t option;
+      (** Optional damaging moves that chip the foe in place of [false_swiper],
+          which chips only when none is safe; with a [wall], it comes in for the
+          balls. [None]: today's False Swipe chip. *)
 }
 (** Complete catching strategy for a target encounter. *)
 

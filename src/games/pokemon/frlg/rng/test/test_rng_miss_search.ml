@@ -207,7 +207,52 @@ let test_search_wild () =
          x.seed = seeds.(1) && x.advance = m4_adv)
        m4_hits)
 
+(* A roaming Raikou (Lv50): only HP and 3 bits of Attack IVs, the rest 0, as
+   the game's roamers keep one byte of IVs. The roaming search finds it;
+   the plain Method 1 search, whose IVs differ, does not at that advance. *)
+let test_search_roaming () =
+  let db =
+    Result.get_ok (Base_stats.load ~path:"../../assets/base_stats.json" ())
+  in
+  let raikou = Option.get (Base_stats.find db "raikou") in
+  let delays = [| 30000; 30017; 30033; 30050; 30067 |] in
+  let seeds = [| 0x1166; 0x1167; 0x1168; 0x1169; 0x116A |] in
+  let actual_advance = 4021 in
+  let state =
+    Rng_state.of_seed ~seed:seeds.(1) ~advance:actual_advance Method1
+  in
+  let gen = Pokemon_generation.pokemon_of_state ~roaming:true state in
+  check_eq ~show:string_of_int "roamer defense IV" 0 gen.ivs.defense;
+  check_eq ~show:string_of_bool "roamer attack IV under 8" true
+    (gen.ivs.attack < 8);
+  let obs : Rng_miss_search.observation =
+    {
+      nature = Some gen.nature;
+      gender = Genderless;
+      level = 50;
+      stats =
+        Some
+          (Base_stats.compute_stats ~base:raikou.base ~nature:gen.nature
+             ~ivs:gen.ivs ~level:50);
+    }
+  in
+  let search ~roaming =
+    Rng_miss_search.search_method1 ~roaming ~base_stats:raikou ~delays ~seeds
+      ~target_seed_index:2 ~target_advance:4000 obs
+  in
+  let found hits =
+    List.exists
+      (fun (h : Rng_miss_search.hit) ->
+        h.seed = seeds.(1) && h.advance = actual_advance)
+      hits
+  in
+  check_eq ~show:string_of_bool "roaming search finds the roamer" true
+    (found (search ~roaming:true));
+  check_eq ~show:string_of_bool "plain search misses the roamer" false
+    (found (search ~roaming:false))
+
 let () =
   test_miss_search ();
   test_search_wild ();
+  test_search_roaming ();
   print_endline "rng_miss_search: all passed"

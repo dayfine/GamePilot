@@ -38,6 +38,7 @@ type press_sequence = Frlg_rng.Press_sequence.t =
   | Static_talk
   | Static_poke_flute
   | Static_walk_up
+  | Roamer
 [@@deriving show]
 
 let command_text = function

@@ -36,3 +36,10 @@
  (libraries ounit2 matchers yojson gamepilot.frlg_rng)
  (preprocess
   (pps ppx_test_matcher)))
+
+(test
+ (name test_gift_target)
+ (modules test_gift_target)
+ (libraries ounit2 matchers gamepilot.frlg_rng)
+ (preprocess
+  (pps ppx_test_matcher)))

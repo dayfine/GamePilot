@@ -71,16 +71,15 @@ let map_check steps ~around ~fallback =
 let around_both (a : Leg.point) (b : Leg.point) =
   (midpoint a b, (distance a b /. 2.) +. between_slack_px)
 
-(* On featureless ground the minimap can misread the same far spot twice
-   in a row; a repeated jump is checked on the map, and taken only when the
-   map does not read. *)
+let map_check_between steps a b ~fallback =
+  map_check steps ~around:(around_both a b) ~fallback
+
+(* On featureless ground or at dusk the minimap can misread the same far spot
+   again and again; a repeated jump stands only when the map check reads it.
+   When the map does not read, the walk goes on as after an unread. *)
 let repeated_jump steps ~from:(f : Leg.point) (p : Leg.point) =
   log_repeat steps (Some p);
-  let* checked =
-    map_check steps ~around:(around_both f p)
-      ~fallback:"taking the repeated read"
-  in
-  Ok (if Option.is_some checked then checked else Some p)
+  map_check_between steps f p ~fallback:"the repeated read is not taken"
 
 let read_near steps ~reach ~from ~hold_ms =
   let rec go left previous =
@@ -206,6 +205,12 @@ let read_again_near steps ~hold_px ~reach ~reckoned =
       map_check steps ~around:(reckoned, reach)
         ~fallback:(from_reckoned reckoned)
 
+(* [p] stands within {!reckon_tolerance_px} of [reckoned], or stopped short
+   by {!Sidestep.stuck} (the walk steps aside). Otherwise the minimap is read
+   again near [reckoned]; a read that agrees stands, else the map check reads
+   the position within [reach] of [reckoned]; when it fails with the overworld
+   back, the walk goes on from its estimate. Each step is logged with the
+   source taken. *)
 let check_reckoned steps ~reach ~from ~reckoned ~hold_px (p : Leg.point) =
   if
     near_reckoned ~hold_px ~reckoned p

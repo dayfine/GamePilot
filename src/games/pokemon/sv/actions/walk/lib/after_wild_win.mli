@@ -21,7 +21,14 @@ type game_steps = {
 (** What clearing after a win reads and does in the game. *)
 
 type timing = {
-  watch_ms : int;  (** How long a dialog is looked for after the win (10 s). *)
+  watch_ms : int;
+      (** How long a dialog is looked for after the win (2 s): a later one shows
+          over the overworld, or as an evolution scene, as the walk goes on, and
+          {!clear_dialog} or {!answer_shown} takes it there. *)
+  talk_watch_ms : int;
+      (** The same for a walk that expects a talk (10 s): an evolution's "Oh!?"
+          comes 3-6 s after the win, and that walk would take it for its talk.
+      *)
   quiet_ms : int;
       (** How long the overworld must show with no dialog to be done (12 s: an
           evolution plays 9 s in the field with none). *)
@@ -32,15 +39,21 @@ type timing = {
 val timing : timing
 (** The timings above. *)
 
-val clear : game_steps -> (unit, Engine_run.Failure.cause) result
-(** Watches for an evolution or a dialog for [timing.watch_ms] after the win;
-    then answers evolutions and goes through dialogs (above) until the overworld
-    shows with no dialog for [timing.quiet_ms]. [after_win_dialog_not_over] past
-    [timing.limit_ms]; [after_win_level_up_failed] when the level-up's answer
-    fails (a move's Yes/No that does not go). *)
+val clear :
+  game_steps -> expect_talk:bool -> (unit, Engine_run.Failure.cause) result
+(** Watches [timing.watch_ms] after the win ([talk_watch_ms] if [expect_talk])
+    for an evolution or a dialog, then goes through them until [quiet_ms] of
+    quiet overworld. [after_win_dialog_not_over] past [limit_ms];
+    [after_win_level_up_failed] when a move's Yes/No does not go. *)
 
 val clear_dialog : game_steps -> (unit, Engine_run.Failure.cause) result
 (** A dialog box over the overworld seen during a walk that expects no talk:
     gone through as {!clear} does after its watch, until the overworld shows
     with no dialog for [timing.quiet_ms], for an evolution that starts after
     {!clear}'s watch has ended. *)
+
+val answer_shown : game_steps -> (bool, Engine_run.Failure.cause) result
+(** An evolution scene or a move's Yes/No showing now, off the overworld, during
+    a walk: answered by {!Pokemon_battle.Level_up} (never B on the scene), then
+    gone through as {!clear_dialog} does; [Ok false], with nothing pressed, when
+    neither shows. *)

@@ -94,9 +94,9 @@ let make_hit ~target_seed_index ~target_delay_ms ~target_advance ~seed_index
     advance_delta = state.advance - target_advance;
   }
 
-let check_state ~base_stats ~target_seed_index ~target_delay_ms ~target_advance
-    obs ~seed_index ~seed ~delay_ms state acc =
-  let p = Pokemon_generation.pokemon_of_state state in
+let check_state ~roaming ~base_stats ~target_seed_index ~target_delay_ms
+    ~target_advance obs ~seed_index ~seed ~delay_ms state acc =
+  let p = Pokemon_generation.pokemon_of_state ~roaming state in
   if not (matches_observation ~base_stats obs p) then acc
   else
     make_hit ~target_seed_index ~target_delay_ms ~target_advance ~seed_index
@@ -187,15 +187,15 @@ let expand_search ~check ~delays ~seeds ~target_seed_index ~target_advance
   in
   expand (max 0 advances_radius)
 
-let search_method1 ~base_stats ~delays ~seeds ~target_seed_index ~target_advance
-    ?(seed_radius = default_seed_radius)
+let search_method1 ?(roaming = false) ~base_stats ~delays ~seeds
+    ~target_seed_index ~target_advance ?(seed_radius = default_seed_radius)
     ?(advances_radius = default_advances_radius) obs =
   let n = min (Array.length delays) (Array.length seeds) in
   if target_seed_index < 0 || target_seed_index >= n then []
   else
     let target_delay_ms = delays.(target_seed_index) in
     let check =
-      check_state ~base_stats ~target_seed_index ~target_delay_ms
+      check_state ~roaming ~base_stats ~target_seed_index ~target_delay_ms
         ~target_advance obs
     in
     expand_search ~check ~delays ~seeds ~target_seed_index ~target_advance

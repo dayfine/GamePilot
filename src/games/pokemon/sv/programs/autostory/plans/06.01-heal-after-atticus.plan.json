@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "retries": 1,
-    "source": "own route: a heal and a party check after the Poison base, before the ride to Medali (the fork's checkpoint 60 rides on without one); the fly's offset measured on the map opened where 05.21 ends (console A, Scarlet, 2026-12-09)",
+    "source": "own route: a heal and a party check after the Poison base, before the fly back to Cascarrafa for Kofu (the fork's checkpoint 60 rides on without one); the fly's offset measured on the map opened where 05.21 ends",
     "notes": "Starts where 05.21 ends: on foot on the forest path just north-west of the Team Star (Poison) base's gate. Flies to the East Province (Area Three) Pokecenter that 05.19 registered, which lands facing the camera with the counter behind the player; heals there as 05.10 does (north into the counter pressing A, A through the heal, B to the overworld), then reads the lead's moves page: the fire lead (two fire moves, a Normal attack, a Dark move) still leads after Atticus. Ends at the counter, healed."
   },
   "checkpoint": {

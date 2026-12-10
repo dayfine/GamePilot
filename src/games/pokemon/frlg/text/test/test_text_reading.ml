@@ -13,6 +13,7 @@ let screens =
     "bag_items";
     "bag_key_items";
     "tm_case";
+    "hm_case";
     "summary_moves";
     "member_menu";
     "battle_opening";
@@ -33,6 +34,8 @@ let screens =
     "item_pc";
     "item_pc_counts";
     "item_pc_quantity";
+    "mart_money";
+    "mart_quantity";
   ]
 
 let glyphs =
@@ -55,6 +58,7 @@ let line_of_id id =
   | [ "member_menu_name"; k ] ->
       normal (Member_menu_lines.row (int_of_string k))
   | [ "tm_case"; i ] -> normal (Text_lines.tm_case_row (int_of_string i))
+  | [ "hm_case"; i ] -> normal (Tm_case_lines.hm_row (int_of_string i))
   | [ "summary_move"; i ] -> normal (Text_lines.summary_move (int_of_string i))
   | [ "battle_message"; i ] ->
       normal (Text_lines.battle_message (int_of_string i))
@@ -75,6 +79,10 @@ let line_of_id id =
       small (Item_pc_lines.count_digit (int_of_string row) (int_of_string k))
   | [ "item_pc_quantity"; k ] ->
       small (Item_pc_lines.quantity_digit (int_of_string k))
+  | [ "mart_money"; k ] -> small (Mart_lines.money_digit (int_of_string k))
+  | [ "mart_quantity"; k ] ->
+      ( Mart_lines.quantity_digit (int_of_string k),
+        Mart_lines.quantity_max_score )
   | [ "naming_entry"; i ] ->
       normal (Text_lines.naming_entry_cell ~max_chars:8 (int_of_string i))
   | [ "pokedex_name"; row ] ->

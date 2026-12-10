@@ -25,10 +25,19 @@ let setup policy state m =
   | Some su -> uses su.slot su.move_slot state m
   | None -> false
 
+let chip_plan policy state m =
+  match policy.chip_plan with
+  | Some plan ->
+      List.exists
+        (fun (c : Chip_plan.move) -> uses c.slot c.move_slot state m)
+        plan.moves
+  | None -> false
+
 let chip policy state m =
-  (match policy.false_swiper with
-  | Some fs -> uses fs.slot fs.move_slot state m
-  | None -> false)
+  chip_plan policy state m
+  || (match policy.false_swiper with
+     | Some fs -> uses fs.slot fs.move_slot state m
+     | None -> false)
   ||
   match policy.heavy_chipper with
   | Some hc -> uses hc.slot hc.move_slot state m

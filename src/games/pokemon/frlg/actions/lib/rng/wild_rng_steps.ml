@@ -121,7 +121,11 @@ let game_steps ~log ?show_counters ?reset_mode ?encounter_method t plan =
     plan
 
 let legacy_catch = Cal.legacy_catch
-let policy_catch_for = Cal.policy_catch_for
+
+let policy_catch_for ~log ?reset_mode ~find_encounter ?on_miss ~catch_mode
+    ~visual_shiny_check capture =
+  Cal.policy_catch_for ~log ?reset_mode ~find_encounter ?on_miss ~catch_mode
+    ~visual_shiny_check capture
 
 let policy_catch_steps ~log ~species ?reset_mode ?encounter_method ~timings
     ?(visual_shiny_check = false) ?(on_miss = fun ~party:_ -> ()) ~config
@@ -130,7 +134,9 @@ let policy_catch_steps ~log ~species ?reset_mode ?encounter_method ~timings
     ~reset_mode:(Option.value reset_mode ~default:Rng_reset.Mgba)
     ~species
     ~find_encounter:(find_encounter ~log ?reset_mode ?encounter_method timings)
-    ~visual_shiny_check ~on_miss ~config ~policy
+    ~visual_shiny_check ~on_miss ~config
+    ~adapt:(fun () -> Fun.id)
+    ~policy
 
 let check_summary = Cal.check_summary
 
@@ -144,6 +150,7 @@ let rng_target_of_wild (tgt : WT.t) : Cal.rng_target =
     advance = tgt.advance;
     timings = tgt.timings;
     description = WT.describe tgt;
+    adapt_policy = Fun.id;
   }
 
 let report_wild_miss ~log ~label (plan : P.t) ~target ~is_switch ?persistence

@@ -24,6 +24,7 @@
   test_checkpoint_game
   test_action_requests
   test_mart_sell
+  test_mart_buy
   test_menu_actions
   test_grind
   test_member_level
@@ -58,6 +59,7 @@
   test_ace_code
   test_ace_item
   test_battle_catch_steps
+  test_battle_medicine
   test_catch_ball_budget
   test_new_game_steps)
  (modules
@@ -69,6 +71,7 @@
   test_checkpoint_game
   test_action_requests
   test_mart_sell
+  test_mart_buy
   test_menu_actions
   test_grind
   test_member_level
@@ -103,6 +106,7 @@
   test_ace_code
   test_ace_item
   test_battle_catch_steps
+  test_battle_medicine
   test_catch_ball_budget
   test_new_game_steps)
  (deps
@@ -197,6 +201,7 @@
   gamepilot.grid_geometry
   gamepilot.json_field
   gamepilot.pokemon_engine
+  gamepilot.grid_walker
   gamepilot.frlg_overworld
   gamepilot.frlg_actions
   frlg_overworld_fixtures))
@@ -205,6 +210,18 @@
  (name test_game_corner)
  (modules test_game_corner)
  (libraries ounit2 matchers gamepilot.frlg_actions))
+
+(test
+ (name test_thin_ice_drop)
+ (modules test_thin_ice_drop)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.grid_geometry
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions))
 
 (test
  (name test_surf_off)
@@ -455,5 +472,22 @@
   gamepilot.pokemon_engine
   gamepilot.frlg_actions
   frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_catch_chip_plan)
+ (modules test_catch_chip_plan)
+ (deps
+  ../../assets/move_powers.txt
+  ../../assets/species_battle.txt
+  ../../assets/base_stats.json)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.pokemon_catch
+  gamepilot.frlg_rng
+  gamepilot.frlg_actions)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))

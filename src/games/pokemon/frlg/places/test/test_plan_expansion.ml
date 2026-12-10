@@ -228,11 +228,13 @@ let () =
       (decode_events ~start:outdoors [ fish_call ])
   in
   check_eq ~show:(show_res show_id_way)
-    "wild_rng_fish_catch expands to 11 events"
+    "wild_rng_fish_catch expands to 12 events, the rod registered before the \
+     save"
     (Ok
        [
          ("shellder.fly", Some "fly");
          ("shellder.to_shore", Some "run");
+         ("shellder.register_rod", Some "register_item");
          ("shellder.save_before", Some "save_game");
          ("shellder.catch", Some "wild_rng");
          ("shellder.save_catch", Some "save_game");
@@ -362,8 +364,8 @@ let () =
     ~expected_town:"ViridianCity" ~catch_index:4 ~expected_species:"psyduck";
   check_dex_plan
     "src/games/pokemon/frlg/programs/dex_collection/plans/09-shiny-shellder.plan.json"
-    ~expected_id:"09-shiny-shellder" ~expected_events:11
-    ~expected_town:"VermilionCity" ~catch_index:3 ~expected_species:"shellder";
+    ~expected_id:"09-shiny-shellder" ~expected_events:12
+    ~expected_town:"VermilionCity" ~catch_index:4 ~expected_species:"shellder";
   check_dex_plan
     "src/games/pokemon/frlg/programs/dex_collection/plans/10-shiny-scyther.plan.json"
     ~expected_id:"10-shiny-scyther" ~expected_events:9

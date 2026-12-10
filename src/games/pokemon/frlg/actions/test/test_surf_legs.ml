@@ -110,6 +110,27 @@ let test_failed_leg_fails _ =
     (fst (crossed ~fails:[ leg D.West 17 ] ~facing:(Some D.South) power_plant))
     (code_is "interrupted")
 
+let mgba = Frlg_overworld.Walk_interrupts.delays ~console:false
+let console = Frlg_overworld.Walk_interrupts.delays ~console:true
+
+(* The crossing's walker times a wild battle's flash and a message back by
+   the delays it is given: on the Switch, the console's. *)
+let test_console_delays _ =
+  let walker =
+    Water_legs.walker ~delays:console ~flee:(fun () -> Ok ()) ~log:ignore
+  in
+  assert_that
+    (List.map
+       (fun (i : Grid_walker.Leg_interrupt.t) -> (i.name, i.detection_delay_ms))
+       walker.interrupts)
+    (equal_to
+       [
+         ("a wild battle", console.flash_ms);
+         ( "a wild battle (seen late)",
+           Frlg_overworld.Walk_interrupts.late_wild_battle_delay_ms );
+         ("a message", console.message_ms);
+       ])
+
 (* One leg held on a screen that [react]s to the presses: the outcome, the
    flees, and each press's buttons and hold. *)
 let held ?react l =
@@ -121,7 +142,8 @@ let held ?react l =
     Ok ()
   in
   let outcome =
-    S.run screen (fun () -> Water_legs.hold_to_wall ~flee ~log:ignore l)
+    S.run screen (fun () ->
+        Water_legs.hold_to_wall ~delays:mgba ~flee ~log:ignore l)
   in
   let presses =
     List.map (fun (p : S.press) -> (p.buttons, p.hold_ms)) screen.S.presses
@@ -176,6 +198,8 @@ let () =
            >:: test_turn_when_facing_unknown;
            "a leg that fails stops the crossing" >:: test_failed_leg_stops;
            "a leg that fails fails the crossing" >:: test_failed_leg_fails;
+           "the console's delays time the interrupts back"
+           >:: test_console_delays;
            "a leg is held two walking tiles past its tiles"
            >:: test_hold_two_tiles_past;
            "a hold with no battle passes" >:: test_plain_hold_passes;

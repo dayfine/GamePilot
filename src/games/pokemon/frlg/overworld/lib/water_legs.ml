@@ -19,16 +19,16 @@ let mover direction hold_ms =
   Route_legs.mover ~running:false direction hold_ms
   @ [ Wire.Wait { wait_ms = Walk_interrupts.flash_watch_ms } ]
 
-let walker ~flee ~log : Grid_walker.Leg_walker.t =
+let walker ~delays ~flee ~log : Grid_walker.Leg_walker.t =
   {
     mover;
-    interrupts = Walk_interrupts.for_leg ~flee ~wild:true;
+    interrupts = Walk_interrupts.for_leg ~delays ~flee ~wild:true;
     log;
     tracer = None;
   }
 
-let hold_to_wall ~flee ~log leg =
-  let walker = walker ~flee ~log in
+let hold_to_wall ~delays ~flee ~log leg =
+  let walker = walker ~delays ~flee ~log in
   Walk_interrupts.watched (fun () ->
       ignore (Grid_walker.Leg_walker.walk_leg walker (spec leg));
       ignore

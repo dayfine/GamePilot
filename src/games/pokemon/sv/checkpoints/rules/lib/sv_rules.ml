@@ -77,11 +77,17 @@ module Action = struct
         Printf.sprintf "heal x%d" max_uses
     | r -> "heal " ^ Heal_policy.Heal_rule.to_string r
 
-  let trainer_battle_name ~heal ~terastallize ~moves =
+  let partner_moves_note = function
+    | None -> []
+    | Some moves ->
+        [ "partner moves " ^ String.concat " " (List.map string_of_int moves) ]
+
+  let trainer_battle_name ~heal ~terastallize ~moves ~partner_moves =
     let notes =
       List.map heal_note heal
       @ (if terastallize then [ "tera" ] else [])
       @ moves_note moves
+      @ partner_moves_note partner_moves
     in
     match notes with
     | [] -> "trainer_battle"
@@ -113,6 +119,7 @@ module Action = struct
         end_on_dialog : bool;
         double : bool;
         moves : int list;
+        partner_moves : int list option;
       }
     | Titan_battle of {
         phases : int;
@@ -178,8 +185,8 @@ module Action = struct
     | Open_menu -> "open_menu"
     | Ensure_overworld -> "ensure_overworld"
     | Dismount -> "dismount"
-    | Trainer_battle { heal; terastallize; moves; _ } ->
-        trainer_battle_name ~heal ~terastallize ~moves
+    | Trainer_battle { heal; terastallize; moves; partner_moves; _ } ->
+        trainer_battle_name ~heal ~terastallize ~moves ~partner_moves
     | Titan_battle { phases; ends; double_phases; unlocks; moves } ->
         titan_text ~phases ~ends ~double_phases ~unlocks ~moves
     | Olive_roll -> "olive_roll"

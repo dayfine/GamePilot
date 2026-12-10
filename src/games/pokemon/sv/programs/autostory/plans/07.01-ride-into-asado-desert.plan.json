@@ -6,11 +6,11 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 036, PokemonSV_AutoStory_Segment_16.cpp (checkpoint 36), section 1",
-    "notes": "Starts at Cascarrafa (West) Pokecenter, where 06.02's fly lands and 02.29 ends: (1379, 500) on the asado_desert map. Where it differs from the fork: the fork flies from the Gym to Cascarrafa (North) Pokecenter and rides west on map markers; this rides waypoints on asado_desert instead, out of town south-west through the desert gate and west, then north into the gap between the two rock masses. It keeps off the open sand south of the rocks, where the minimap shows nothing but sand and its reads go wrong. Arven's call, which the fork waits for, is cleared by the walk's call handling. Ends in the gap at (1040, 360)."
+    "notes": "Starts at Cascarrafa (North) Pokecenter, the Center by the water and the bridge, where 06.02's fly lands: (1379, 500) on the asado_desert map. Where it differs from the fork: the fork flies from the Gym to Cascarrafa (North) Pokecenter and rides west on map markers; this rides waypoints on asado_desert instead, out of town south-west through the desert gate and west, then north into the gap between the two rock masses. It keeps off the open sand south of the rocks, where the minimap shows nothing but sand and its reads go wrong. Arven's call, which the fork waits for, is cleared by the walk's call handling. Ends in the gap at (1040, 360)."
   },
   "checkpoint": {
     "id": "07.01-ride-into-asado-desert",
-    "title": "Ride from Cascarrafa (West) into the Asado Desert's rocks",
+    "title": "Ride from Cascarrafa (North) into the Asado Desert's rocks",
     "events": [
       {
         "id": "clear_wild_battle",

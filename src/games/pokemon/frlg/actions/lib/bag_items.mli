@@ -34,6 +34,10 @@ val pocket_top : Frlg_readers.Bag_screen.pocket -> unit
 (** In the open bag (the Start menu's or a battle's BAG): to the pocket and its
     list's top row. Fails as [no_bag] or [no_pocket]. *)
 
+val turn_to : Frlg_readers.Bag_screen.pocket -> unit
+(** In the open bag: to the pocket, its cursor where the pocket last left it.
+    Fails as [no_bag] or [no_pocket]. *)
+
 val to_top : unit -> unit
 (** In the open pocket: UP until the cursor reads on the list's top row (none
     when it is there). Fails as [no_pocket]. *)
@@ -52,6 +56,16 @@ val open_to_item : string -> unit
 (** From the overworld: opens the item's pocket ({!open_pocket_top}) and moves
     the cursor onto the item ({!select}). Fails as {!open_pocket_top} and
     {!select} do. *)
+
+val row_at_cursor : string -> int option
+(** In the item's open pocket: the cursor's shown row (0..5) when that row reads
+    the item's name, [None] when it reads another or none (a row that does not
+    read yet is read again a few times). No tap. *)
+
+val cursor_name : Frlg_readers.Bag_screen.pocket -> string option
+(** In the open pocket: the name the cursor's row reads among the pocket's names
+    and ["CANCEL"] (["SUPER ROD"]), [None] when it reads none (read again a few
+    times first). No tap. *)
 
 val use_selected : string -> int -> unit
 (** In an open bag with the cursor on the item: the action on this row (from 0)

@@ -5,6 +5,7 @@
     {v
 "preconditions": {"badges": ["boulder", "cascade"], "caught": 60}
 "preconditions": {"badges": 8, "hall_of_fame": true, "free_party_slots": 1}
+"preconditions": {"any_item": ["super-repel", "max-repel"]}
     v} *)
 
 val needs : Pokemon_engine.Plan.t -> (Need.t list, string) result

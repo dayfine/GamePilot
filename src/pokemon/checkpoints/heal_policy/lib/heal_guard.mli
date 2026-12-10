@@ -4,8 +4,8 @@
     {!Hit_history}. Ported from the fork's FRLG League policy
     ([PokemonFRLG_AutoStoryBattlePolicy.h]/[.cpp], rows 3 and 7) and policy B of
     PokemonSimulation's [docs/battles/pokeguy-conditions.md]; the differences
-    are listed in heal_guard.ml. An unknown hit or heal lets the heal go ahead.
-*)
+    are listed in heal_guard.ml. An unknown hit or heal (a heal of 0 or less is
+    no measurement) lets the heal go ahead. *)
 
 (** What the lead did on a turn. *)
 type turn =
@@ -19,8 +19,8 @@ type view = {
       (** the HP it lost on the foe's last turn; [None] before any *)
   recent : turn list;  (** its turns so far, the latest first *)
   heal : float option;
-      (** the HP the medicine heals, before capping at [max_hp]; [None] unknown
-      *)
+      (** the HP the medicine heals, before capping at [max_hp]; [None] (or 0 or
+          less) unknown *)
 }
 (** What the guards read of the battle. *)
 

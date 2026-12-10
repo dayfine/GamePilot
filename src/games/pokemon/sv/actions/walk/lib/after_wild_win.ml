@@ -11,11 +11,25 @@ type game_steps = {
   log : string -> unit;
 }
 
-type timing = { watch_ms : int; quiet_ms : int; limit_ms : int }
+type timing = {
+  watch_ms : int;
+  talk_watch_ms : int;
+  quiet_ms : int;
+  limit_ms : int;
+}
 
 (* An evolution's first line can come 5-6 s after the overworld returns, and
-   the evolution then plays about 9 s with no dialog box. *)
-let timing = { watch_ms = 10_000; quiet_ms = 12_000; limit_ms = 60_000 }
+   the evolution then plays about 9 s with no dialog box. A walk that expects
+   no talk catches a later one as it walks ({!clear_dialog}, {!answer_shown}),
+   so it watches 2 s; a walk to a talk would take the "Oh!?" for its talk. *)
+let timing =
+  {
+    watch_ms = 2_000;
+    talk_watch_ms = 10_000;
+    quiet_ms = 12_000;
+    limit_ms = 60_000;
+  }
+
 let poll_ms = 400
 let ms_per_s = 1000
 let quiet (s : Story_walk.screen) = s.overworld && not s.dialog
@@ -59,17 +73,29 @@ let rec go_through steps ~start ~quiet_since =
         Input.wait steps.submit poll_ms;
         go_through steps ~start ~quiet_since:(Some since)
 
-let rec watch steps ~start =
+let rec watch steps ~start ~watch_ms =
   let* answered = answer_level_up steps in
   if answered || (steps.read_screen ()).dialog then (
     steps.log "a dialog or an evolution after the win; going through it with A.";
     go_through steps ~start ~quiet_since:None)
-  else if elapsed_since steps start timing.watch_ms then Ok ()
+  else if elapsed_since steps start watch_ms then Ok ()
   else (
     Input.wait steps.submit poll_ms;
-    watch steps ~start)
+    watch steps ~start ~watch_ms)
 
-let clear steps = watch steps ~start:(steps.now ())
+let clear steps ~expect_talk =
+  let watch_ms =
+    if expect_talk then timing.talk_watch_ms else timing.watch_ms
+  in
+  watch steps ~start:(steps.now ()) ~watch_ms
+
+let answer_shown steps =
+  let start = steps.now () in
+  let* answered = answer_level_up steps in
+  if answered then (
+    steps.log "an evolution or a move to learn during the walk; answered.";
+    Result.map (fun () -> true) (go_through steps ~start ~quiet_since:None))
+  else Ok false
 
 let clear_dialog steps =
   steps.log

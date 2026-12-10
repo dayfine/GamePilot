@@ -23,6 +23,7 @@ type plan = {
   cal_ball_row : int;
   park_on_shiny : bool;
   trigger : trigger;
+  chipper : Catch_chip_plan.chipper option;
 }
 
 type outcome = {
@@ -61,6 +62,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     read_first ~options ~default_frame_model ~where args
   in
   let opt name ~low ~high = W.opt_int ~where ~default:0 ~low ~high name args in
+  let* chipper = Catch_slots.chipper ~where args in
   let* trigger = read_trigger ~where args in
   let* park_on_shiny = J.bool_or ~where ~default:false "park_on_shiny" args in
   let* cal_ball_row = W.resolved_cal_ball_row ~where ~options args in
@@ -91,6 +93,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     cal_ball_row;
     park_on_shiny;
     trigger = Option.value ~default:trigger listed;
+    chipper;
   }
 
 let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)
@@ -164,22 +167,15 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba)
     show_counters;
   }
 
-let rng_target_of_gift (tgt : R.Gift_target.t) : Rng_calibrated_steps.rng_target
-    =
-  {
-    seed = tgt.seed;
-    table_delay_ms = tgt.table_delay_ms;
-    advance = tgt.advance;
-    timings = tgt.timings;
-    description = R.Gift_target.describe tgt;
-  }
-
 let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     (plan : plan) (tgt : R.Gift_target.t) : Wild_rng.game_steps =
   let is_switch = plan.frame_model = "switch" in
+  let of_gift =
+    Static_targets.rng_target ~log ~species:plan.species ~chipper:plan.chipper
+  in
   let find_target ~boot_offset_ms ~ingame_offset ~csf_offset ~exclude_targets =
     let p = { plan with boot_offset_ms; ingame_offset } in
-    Result.map rng_target_of_gift (target ~exclude_targets ~csf_offset p)
+    target ~exclude_targets ~csf_offset p |> Result.map of_gift
   in
   let calibrate_miss ~label ~(target : Rng_calibrated_steps.rng_target)
       ~calibrator ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset
@@ -214,7 +210,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       initial_ingame_offset = plan.ingame_offset;
       calibration_catch =
         (fun ~species:_ -> Some (W.throw_only_policy plan.capture));
-      initial_target = rng_target_of_gift tgt;
+      initial_target = of_gift tgt;
       find_target;
       find_encounter = find_encounter ~log ~reset_mode ~trigger:plan.trigger;
       reset_mode;

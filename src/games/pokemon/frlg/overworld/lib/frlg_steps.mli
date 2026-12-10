@@ -2,10 +2,10 @@
     does, over the maps joined by their warps and edges
     ({!Grid_maps.Connected_maps}). Ported from the fork's
     Overworld/PokemonFRLG_OverworldRoute and PokemonFRLG_OverworldTileRules, for
-    the leg planner. Where we differ: the fork has no water or holes; surfing
-    ({!Surf_tiles}) and holes are GamePilot's own, from pokefirered. Not
-    modelled yet, so never planned through: spin and ice floors, elevation on
-    foot, story gates. *)
+    the leg planner. Where we differ: the fork has no water, holes or ice;
+    surfing ({!Surf_tiles}), holes and ice ({!Ice_floor}) are GamePilot's own,
+    from pokefirered. Not modelled yet, so never planned through: spin floors,
+    elevation on foot, story gates. *)
 
 open Grid_maps
 open Grid_geometry
@@ -18,10 +18,13 @@ type costs = {
       (** A tile in the line of a trainer who stands and looks one way: a battle
           the walk would rather not start, if they are not beaten yet (same
           weight as the fork). *)
+  thin_ice : int;
+      (** A step onto thin ice, which a second step drops through
+          ({!Ice_floor}): crossed only where the walk has no other way. *)
 }
 
 val default_costs : costs
-(** Grass 3, warp 10, wander 8, trainer line 100. *)
+(** Grass 3, warp 10, wander 8, trainer line 100, thin ice 50. *)
 
 type world = {
   maps : Connected_maps.t;
@@ -127,6 +130,10 @@ val slow_step :
 
 val hop_tiles : world -> Connected_maps.place -> Direction.t -> int
 (** Tiles one press moves the player: 2 over a ledge, else 1. *)
+
+val slide_tiles : world -> Connected_maps.place -> Direction.t -> int option
+(** The tiles a press onto ice moves the player, its slide included
+    ({!Ice_floor}); [None] for a press onto no ice. *)
 
 val model : world -> Connected_maps.place Grid_planning.Step_model.t
 

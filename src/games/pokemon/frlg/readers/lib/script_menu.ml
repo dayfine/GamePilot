@@ -179,11 +179,34 @@ let seagallop_return =
    with the island lists' right edge; six rows 16 pixels apart
    (AddTextPrinterParameterized at i * 16 + 2, Menu_InitCursor's cursor
    height 16). *)
-let destination_top = 1
-let destination_rows = 6
-let destination_pitch = 16.
+type destination_pages = {
+  pitch : float;
+  first_top : int;  (** page 0's inside *)
+  first_rows : int;  (** four places, OTHER, EXIT *)
+  second_top : int;  (** page 1's, after OTHER: two tiles lower *)
+  second_rows : int;  (** three places, OTHER, EXIT *)
+}
+
+(* Page 1: CreateWindowFromRect(17, 2, 11, 10). Page 0's arrow on a row below
+   its top reads on page 1 as one row higher, so page 0 is read first. *)
+let destination_pages =
+  {
+    pitch = 16.;
+    first_top = 1;
+    first_rows = 6;
+    second_top = 3;
+    second_rows = 5;
+  }
+
+let destination_page ~prefix ~top ~rows =
+  make ~pitch:destination_pages.pitch ~prefix
+    ~left:(island_list_right - island_list_width)
+    ~top ~width:island_list_width ~rows ()
 
 let seagallop_destinations =
-  make ~pitch:destination_pitch ~prefix:"seagallop_destinations"
-    ~left:(island_list_right - island_list_width)
-    ~top:destination_top ~width:island_list_width ~rows:destination_rows ()
+  destination_page ~prefix:"seagallop_destinations"
+    ~top:destination_pages.first_top ~rows:destination_pages.first_rows
+
+let seagallop_more_destinations =
+  destination_page ~prefix:"seagallop_more_destinations"
+    ~top:destination_pages.second_top ~rows:destination_pages.second_rows

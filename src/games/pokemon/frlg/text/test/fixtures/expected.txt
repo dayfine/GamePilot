@@ -101,6 +101,86 @@ switch_clt/TeachScreenReader/TmCaseList_eng.png|tm_case.1|ROCK TOMB
 switch_clt/TeachScreenReader/TmCaseList_eng.png|tm_case.2|-
 switch_clt/TeachScreenReader/TmCaseList_eng.png|tm_case.3|-
 switch_clt/TeachScreenReader/TmCaseList_eng.png|tm_case.4|-
+mgba/tm-case/01-top-hms.png|tm_case.0|-
+mgba/tm-case/01-top-hms.png|tm_case.1|-
+mgba/tm-case/01-top-hms.png|tm_case.2|-
+mgba/tm-case/01-top-hms.png|tm_case.3|-
+mgba/tm-case/01-top-hms.png|tm_case.4|CALM MIND
+mgba/tm-case/02-hm-menu.png|tm_case.0|-
+mgba/tm-case/02-hm-menu.png|tm_case.1|-
+mgba/tm-case/02-hm-menu.png|tm_case.2|-
+mgba/tm-case/02-hm-menu.png|tm_case.3|-
+mgba/tm-case/02-hm-menu.png|tm_case.4|CALM MIND
+mgba/tm-case/03-hms-and-tms.png|tm_case.0|-
+mgba/tm-case/03-hms-and-tms.png|tm_case.1|-
+mgba/tm-case/03-hms-and-tms.png|tm_case.2|CALM MIND
+mgba/tm-case/03-hms-and-tms.png|tm_case.3|TOXIC
+mgba/tm-case/03-hms-and-tms.png|tm_case.4|GIGA DRAIN
+mgba/tm-case/04-tms.png|tm_case.0|TOXIC
+mgba/tm-case/04-tms.png|tm_case.1|GIGA DRAIN
+mgba/tm-case/04-tms.png|tm_case.2|EARTHQUAKE
+mgba/tm-case/04-tms.png|tm_case.3|SHOCK WAVE
+mgba/tm-case/04-tms.png|tm_case.4|FIRE BLAST
+mgba/tm-case/05-close.png|tm_case.0|EARTHQUAKE
+mgba/tm-case/05-close.png|tm_case.1|SHOCK WAVE
+mgba/tm-case/05-close.png|tm_case.2|FIRE BLAST
+mgba/tm-case/05-close.png|tm_case.3|ROCK TOMB
+mgba/tm-case/05-close.png|tm_case.4|-
+mgba/tm-case/06-tm-menu.png|tm_case.0|EARTHQUAKE
+mgba/tm-case/06-tm-menu.png|tm_case.1|SHOCK WAVE
+mgba/tm-case/06-tm-menu.png|tm_case.2|FIRE BLAST
+mgba/tm-case/06-tm-menu.png|tm_case.3|ROCK TOMB
+mgba/tm-case/06-tm-menu.png|tm_case.4|-
+mgba/tm-case/07-bag-key-items.png|tm_case.0|-
+mgba/tm-case/07-bag-key-items.png|tm_case.1|-
+mgba/tm-case/07-bag-key-items.png|tm_case.2|-
+mgba/tm-case/07-bag-key-items.png|tm_case.3|-
+mgba/tm-case/07-bag-key-items.png|tm_case.4|-
+mgba/tm-case/08-bag-items.png|tm_case.0|-
+mgba/tm-case/08-bag-items.png|tm_case.1|-
+mgba/tm-case/08-bag-items.png|tm_case.2|-
+mgba/tm-case/08-bag-items.png|tm_case.3|-
+mgba/tm-case/08-bag-items.png|tm_case.4|-
+mgba/tm-case/01-top-hms.png|hm_case.0|CUT
+mgba/tm-case/01-top-hms.png|hm_case.1|FLY
+mgba/tm-case/01-top-hms.png|hm_case.2|SURF
+mgba/tm-case/01-top-hms.png|hm_case.3|STRENGTH
+mgba/tm-case/01-top-hms.png|hm_case.4|-
+mgba/tm-case/02-hm-menu.png|hm_case.0|CUT
+mgba/tm-case/02-hm-menu.png|hm_case.1|FLY
+mgba/tm-case/02-hm-menu.png|hm_case.2|SURF
+mgba/tm-case/02-hm-menu.png|hm_case.3|STRENGTH
+mgba/tm-case/02-hm-menu.png|hm_case.4|-
+mgba/tm-case/03-hms-and-tms.png|hm_case.0|SURF
+mgba/tm-case/03-hms-and-tms.png|hm_case.1|STRENGTH
+mgba/tm-case/03-hms-and-tms.png|hm_case.2|-
+mgba/tm-case/03-hms-and-tms.png|hm_case.3|-
+mgba/tm-case/03-hms-and-tms.png|hm_case.4|-
+mgba/tm-case/04-tms.png|hm_case.0|-
+mgba/tm-case/04-tms.png|hm_case.1|-
+mgba/tm-case/04-tms.png|hm_case.2|-
+mgba/tm-case/04-tms.png|hm_case.3|-
+mgba/tm-case/04-tms.png|hm_case.4|-
+mgba/tm-case/05-close.png|hm_case.0|-
+mgba/tm-case/05-close.png|hm_case.1|-
+mgba/tm-case/05-close.png|hm_case.2|-
+mgba/tm-case/05-close.png|hm_case.3|-
+mgba/tm-case/05-close.png|hm_case.4|-
+mgba/tm-case/06-tm-menu.png|hm_case.0|-
+mgba/tm-case/06-tm-menu.png|hm_case.1|-
+mgba/tm-case/06-tm-menu.png|hm_case.2|-
+mgba/tm-case/06-tm-menu.png|hm_case.3|-
+mgba/tm-case/06-tm-menu.png|hm_case.4|-
+mgba/tm-case/07-bag-key-items.png|hm_case.0|-
+mgba/tm-case/07-bag-key-items.png|hm_case.1|-
+mgba/tm-case/07-bag-key-items.png|hm_case.2|-
+mgba/tm-case/07-bag-key-items.png|hm_case.3|-
+mgba/tm-case/07-bag-key-items.png|hm_case.4|-
+mgba/tm-case/08-bag-items.png|hm_case.0|-
+mgba/tm-case/08-bag-items.png|hm_case.1|-
+mgba/tm-case/08-bag-items.png|hm_case.2|-
+mgba/tm-case/08-bag-items.png|hm_case.3|-
+mgba/tm-case/08-bag-items.png|hm_case.4|-
 mgba/route16-items.png|bag.0|MOON STONE
 mgba/route16-items.png|bag.1|NUGGET
 mgba/route16-items.png|bag.2|AWAKENING
@@ -2181,3 +2261,124 @@ mgba/dialog/bright90/emu1-10.04.png|dialog.0|Kosmos used the
 mgba/dialog/bright90/emu1-10.04.png|dialog.1|SUPER REPEL.
 mgba/dialog/grey10/emu1-20.05.png|dialog.0|LEAGUE CHAMPION!
 mgba/dialog/grey10/emu1-20.05.png|dialog.1|CONGRATULATIONS!
+# A Mart's MONEY box and quantity box (Switch captures; the .jpg are run records' 640x360 frames): the money mart_money.<cell from the right>, the quantity mart_quantity.<cell from the left>, - for none.
+switch_lab/mart-20261210/money-2064.png|mart_money.0|4
+switch_lab/mart-20261210/money-2064.png|mart_money.1|6
+switch_lab/mart-20261210/money-2064.png|mart_money.2|0
+switch_lab/mart-20261210/money-2064.png|mart_money.3|2
+switch_lab/mart-20261210/money-2064.png|mart_money.4|-
+switch_lab/mart-20261210/money-2064.png|mart_money.5|-
+switch_lab/mart-20261210/money-564.png|mart_money.0|4
+switch_lab/mart-20261210/money-564.png|mart_money.1|6
+switch_lab/mart-20261210/money-564.png|mart_money.2|5
+switch_lab/mart-20261210/money-564.png|mart_money.3|-
+switch_lab/mart-20261210/money-564.png|mart_money.4|-
+switch_lab/mart-20261210/money-564.png|mart_money.5|-
+switch_lab/mart-20261210/money-10586-fuchsia-20261112.png|mart_money.0|6
+switch_lab/mart-20261210/money-10586-fuchsia-20261112.png|mart_money.1|8
+switch_lab/mart-20261210/money-10586-fuchsia-20261112.png|mart_money.2|5
+switch_lab/mart-20261210/money-10586-fuchsia-20261112.png|mart_money.3|0
+switch_lab/mart-20261210/money-10586-fuchsia-20261112.png|mart_money.4|1
+switch_lab/mart-20261210/money-10586-fuchsia-20261112.png|mart_money.5|-
+switch_lab/mart-20261210/restock-5-000072.jpg|mart_money.0|4
+switch_lab/mart-20261210/restock-5-000072.jpg|mart_money.1|6|-|the 640x360 record blurs the small font past the gate (live reads see full-size frames)
+switch_lab/mart-20261210/restock-5-000072.jpg|mart_money.2|0|-|the 640x360 record blurs the small font past the gate (live reads see full-size frames)
+switch_lab/mart-20261210/restock-5-000072.jpg|mart_money.3|2|-|the 640x360 record blurs the small font past the gate (live reads see full-size frames)
+switch_lab/mart-20261210/restock-5-000072.jpg|mart_money.4|-
+switch_lab/mart-20261210/restock-5-000072.jpg|mart_money.5|-
+switch_clt/ItemListReader/MartBuyList_eng.png|mart_money.0|0
+switch_clt/ItemListReader/MartBuyList_eng.png|mart_money.1|8
+switch_clt/ItemListReader/MartBuyList_eng.png|mart_money.2|0
+switch_clt/ItemListReader/MartBuyList_eng.png|mart_money.3|3
+switch_clt/ItemListReader/MartBuyList_eng.png|mart_money.4|-
+switch_clt/ItemListReader/MartBuyList_eng.png|mart_money.5|-
+switch_lab/mart-20261210/bright90/money-2064.png|mart_money.0|4
+switch_lab/mart-20261210/bright90/money-2064.png|mart_money.1|6
+switch_lab/mart-20261210/bright90/money-2064.png|mart_money.2|0
+switch_lab/mart-20261210/bright90/money-2064.png|mart_money.3|2
+switch_lab/mart-20261210/bright90/money-2064.png|mart_money.4|-
+switch_lab/mart-20261210/bright90/money-2064.png|mart_money.5|-
+switch_lab/mart-20261210/bright90/money-10586-fuchsia-20261112.png|mart_money.0|6
+switch_lab/mart-20261210/bright90/money-10586-fuchsia-20261112.png|mart_money.1|8
+switch_lab/mart-20261210/bright90/money-10586-fuchsia-20261112.png|mart_money.2|5
+switch_lab/mart-20261210/bright90/money-10586-fuchsia-20261112.png|mart_money.3|0
+switch_lab/mart-20261210/bright90/money-10586-fuchsia-20261112.png|mart_money.4|1
+switch_lab/mart-20261210/bright90/money-10586-fuchsia-20261112.png|mart_money.5|-
+switch_lab/mart-20261210/bright110/money-2064.png|mart_money.0|4
+switch_lab/mart-20261210/bright110/money-2064.png|mart_money.1|6
+switch_lab/mart-20261210/bright110/money-2064.png|mart_money.2|0
+switch_lab/mart-20261210/bright110/money-2064.png|mart_money.3|2
+switch_lab/mart-20261210/bright110/money-2064.png|mart_money.4|-
+switch_lab/mart-20261210/bright110/money-2064.png|mart_money.5|-
+switch_lab/mart-20261210/bright110/money-10586-fuchsia-20261112.png|mart_money.0|6
+switch_lab/mart-20261210/bright110/money-10586-fuchsia-20261112.png|mart_money.1|8
+switch_lab/mart-20261210/bright110/money-10586-fuchsia-20261112.png|mart_money.2|5
+switch_lab/mart-20261210/bright110/money-10586-fuchsia-20261112.png|mart_money.3|0
+switch_lab/mart-20261210/bright110/money-10586-fuchsia-20261112.png|mart_money.4|1
+switch_lab/mart-20261210/bright110/money-10586-fuchsia-20261112.png|mart_money.5|-
+switch_lab/mart-20261210/grey10/money-2064.png|mart_money.0|4
+switch_lab/mart-20261210/grey10/money-2064.png|mart_money.1|6
+switch_lab/mart-20261210/grey10/money-2064.png|mart_money.2|0
+switch_lab/mart-20261210/grey10/money-2064.png|mart_money.3|2
+switch_lab/mart-20261210/grey10/money-2064.png|mart_money.4|-
+switch_lab/mart-20261210/grey10/money-2064.png|mart_money.5|-
+switch_lab/mart-20261210/grey10/money-10586-fuchsia-20261112.png|mart_money.0|6
+switch_lab/mart-20261210/grey10/money-10586-fuchsia-20261112.png|mart_money.1|8
+switch_lab/mart-20261210/grey10/money-10586-fuchsia-20261112.png|mart_money.2|5
+switch_lab/mart-20261210/grey10/money-10586-fuchsia-20261112.png|mart_money.3|0
+switch_lab/mart-20261210/grey10/money-10586-fuchsia-20261112.png|mart_money.4|1
+switch_lab/mart-20261210/grey10/money-10586-fuchsia-20261112.png|mart_money.5|-
+switch_lab/mart-20261210/rplus12/money-2064.png|mart_money.0|4
+switch_lab/mart-20261210/rplus12/money-2064.png|mart_money.1|6
+switch_lab/mart-20261210/rplus12/money-2064.png|mart_money.2|0
+switch_lab/mart-20261210/rplus12/money-2064.png|mart_money.3|2
+switch_lab/mart-20261210/rplus12/money-2064.png|mart_money.4|-
+switch_lab/mart-20261210/rplus12/money-2064.png|mart_money.5|-
+switch_lab/mart-20261210/rplus12/money-10586-fuchsia-20261112.png|mart_money.0|6
+switch_lab/mart-20261210/rplus12/money-10586-fuchsia-20261112.png|mart_money.1|8
+switch_lab/mart-20261210/rplus12/money-10586-fuchsia-20261112.png|mart_money.2|5
+switch_lab/mart-20261210/rplus12/money-10586-fuchsia-20261112.png|mart_money.3|0
+switch_lab/mart-20261210/rplus12/money-10586-fuchsia-20261112.png|mart_money.4|1
+switch_lab/mart-20261210/rplus12/money-10586-fuchsia-20261112.png|mart_money.5|-
+switch_lab/mart-20261210/bminus12/money-2064.png|mart_money.0|4
+switch_lab/mart-20261210/bminus12/money-2064.png|mart_money.1|6
+switch_lab/mart-20261210/bminus12/money-2064.png|mart_money.2|0
+switch_lab/mart-20261210/bminus12/money-2064.png|mart_money.3|2
+switch_lab/mart-20261210/bminus12/money-2064.png|mart_money.4|-
+switch_lab/mart-20261210/bminus12/money-2064.png|mart_money.5|-
+switch_lab/mart-20261210/bminus12/money-10586-fuchsia-20261112.png|mart_money.0|6
+switch_lab/mart-20261210/bminus12/money-10586-fuchsia-20261112.png|mart_money.1|8
+switch_lab/mart-20261210/bminus12/money-10586-fuchsia-20261112.png|mart_money.2|5
+switch_lab/mart-20261210/bminus12/money-10586-fuchsia-20261112.png|mart_money.3|0
+switch_lab/mart-20261210/bminus12/money-10586-fuchsia-20261112.png|mart_money.4|1
+switch_lab/mart-20261210/bminus12/money-10586-fuchsia-20261112.png|mart_money.5|-
+switch_lab/mart-20261210/retro-mail-20261124-000290.jpg|mart_quantity.0|2
+switch_lab/mart-20261210/retro-mail-20261124-000290.jpg|mart_quantity.1|1
+switch_lab/mart-20261210/retro-mail-20261124-000291.jpg|mart_quantity.0|3
+switch_lab/mart-20261210/retro-mail-20261124-000291.jpg|mart_quantity.1|3
+switch_lab/mart-20261210/retro-mail-20261124-000292.jpg|mart_quantity.0|3
+switch_lab/mart-20261210/retro-mail-20261124-000292.jpg|mart_quantity.1|6
+switch_lab/mart-20261210/retro-mail-20261124-000293.jpg|mart_quantity.0|3
+switch_lab/mart-20261210/retro-mail-20261124-000293.jpg|mart_quantity.1|9
+switch_lab/mart-20261210/retro-mail-20261124-000294.jpg|mart_quantity.0|-
+switch_lab/mart-20261210/retro-mail-20261124-000294.jpg|mart_quantity.1|-
+switch_lab/mart-20261210/mail-20261124-000252.jpg|mart_quantity.0|0
+switch_lab/mart-20261210/mail-20261124-000252.jpg|mart_quantity.1|2
+switch_lab/mart-20261210/restock-5-000072.jpg|mart_quantity.0|0
+switch_lab/mart-20261210/restock-5-000072.jpg|mart_quantity.1|1
+switch_lab/mart-20261210/restock-6-000066.jpg|mart_quantity.0|-
+switch_lab/mart-20261210/restock-6-000066.jpg|mart_quantity.1|-
+switch_lab/mart-20261210/money-2064.png|mart_quantity.0|-
+switch_lab/mart-20261210/money-2064.png|mart_quantity.1|-
+switch_lab/mart-20261210/money-564.png|mart_quantity.0|-
+switch_lab/mart-20261210/money-564.png|mart_quantity.1|-
+switch_lab/mart-20261210/bright90/retro-mail-20261124-000292.jpg|mart_quantity.0|3
+switch_lab/mart-20261210/bright90/retro-mail-20261124-000292.jpg|mart_quantity.1|6
+switch_lab/mart-20261210/bright110/retro-mail-20261124-000292.jpg|mart_quantity.0|3
+switch_lab/mart-20261210/bright110/retro-mail-20261124-000292.jpg|mart_quantity.1|6
+switch_lab/mart-20261210/grey10/retro-mail-20261124-000292.jpg|mart_quantity.0|3
+switch_lab/mart-20261210/grey10/retro-mail-20261124-000292.jpg|mart_quantity.1|6
+switch_lab/mart-20261210/rplus12/retro-mail-20261124-000292.jpg|mart_quantity.0|3
+switch_lab/mart-20261210/rplus12/retro-mail-20261124-000292.jpg|mart_quantity.1|6
+switch_lab/mart-20261210/bminus12/retro-mail-20261124-000292.jpg|mart_quantity.0|3
+switch_lab/mart-20261210/bminus12/retro-mail-20261124-000292.jpg|mart_quantity.1|6

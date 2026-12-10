@@ -4,7 +4,10 @@
    and console A's boxes 6 and 46 of 2026-12-05, one and two digits, and its
    "?" warning over the boxes; and HOME boxes 296-300 connected to Scarlet,
    2026-12-09, for the no-entry mark: on every Pokémon of box 300, on none of
-   296-299, which hold red and pink Pokémon and white ones),
+   296-299, which hold red and pink Pokémon and white ones; and HOME boxes
+   61-69 of 2026-12-10, for the purple shield: on four Pokémon of boxes 61 and
+   63, beside the mark, a green badge and plain Pokémon, and the game's box 24
+   of 2026-12-05 with a '?' badge in the shield's corner),
    redacted to what the readers probe (images/README.md), and on each capture
    with its colors shifted as another capture card might show them
    (fixtures/home.shifted.probes.jsonl, regen_fixture.sh), named
@@ -54,15 +57,24 @@ let pane_text m pane =
          String.init B.columns (fun col ->
              if B.empty m (slot pane row col) then '.' else 'x')))
 
+(* x: the no-entry mark, s: the shield. *)
+let badge m s =
+  match (No_entry_mark.marked m s, No_entry_mark.shielded m s) with
+  | true, true -> '!'
+  | true, false -> 'x'
+  | false, true -> 's'
+  | false, false -> if No_entry_mark.no_entry m s then '?' else '.'
+
 let no_entry m =
   let marks =
     String.concat "/"
       (List.init B.slot_rows (fun row ->
-           String.init B.columns (fun col ->
-               if No_entry_mark.marked m (slot Home_box row col) then 'x'
-               else '.')))
+           String.init B.columns (fun col -> badge m (slot Home_box row col))))
   in
-  if String.contains marks 'x' then "marks " ^ marks else "no marks"
+  if String.exists (fun c -> c <> '.' && c <> '/') marks then "badges " ^ marks
+  else "no badges"
+
+let refusal m = if Home_message.refused m then "a refusal" else "no refusal"
 
 let cursors =
   [ slot Home_box 0 0; slot Home_box 3 5; slot Game_box 0 0; slot Game_box 0 1 ]
@@ -89,6 +101,7 @@ let readers =
     ("HOME tile", home_tile);
     ("boxes", boxes);
     ("no-entry marks", no_entry);
+    ("refusal", refusal);
   ]
 
 (* What each capture reads; a reader not named reads nothing. *)
@@ -105,12 +118,18 @@ let nothing reader =
   | "message box" -> "no message box"
   | "game list" -> "no game list"
   | "HOME tile" -> "no HOME tile"
-  | "no-entry marks" -> "no marks"
+  | "no-entry marks" -> "no badges"
+  | "refusal" -> "no refusal"
   | _ -> "no boxes"
 
 let box_152_after =
   "box 152; home xxxx../xxxxxx/xxxxxx/xxxxxx/xxx...; game row 1 ......; cursor \
    HOME's box row 4 column 6"
+
+let two_lines = ("banner", "a two-line banner")
+
+let refusal_reads =
+  [ two_lines; ("message box", "a message box"); ("refusal", "a refusal") ]
 
 let scarlet_box number home =
   ( "boxes",
@@ -227,6 +246,42 @@ let captures =
         [ ("banner", "a two-line banner"); ("message box", "a message box") ];
     };
     {
+      image = "message-refusal-group";
+      what = "HOME's refusal of a group (含有無法送到...)";
+      reads = refusal_reads;
+    };
+    {
+      image = "message-refusal-one";
+      what = "HOME's refusal of one Pokémon (無法將此寶可夢...)";
+      reads = refusal_reads;
+    };
+    {
+      image = "message-question-warning-frame-134";
+      what = "the \"?\" warning, a 640x360 frame scaled up";
+      reads = [ two_lines ];
+    };
+    {
+      image = "message-saved-frame-152";
+      what = "HOME's saved message, a 640x360 frame scaled up";
+      reads =
+        [ ("banner", "a one-line banner"); ("message box", "a message box") ];
+    };
+    {
+      image = "message-saved-start-frame-183";
+      what = "the saved message's first characters, scaled up";
+      reads = [ ("banner", "a one-line banner") ];
+    };
+    {
+      image = "logging-in-frame-24";
+      what = "logging in, a 640x360 frame scaled up";
+      reads = [ two_lines ];
+    };
+    {
+      image = "linking-frame-41";
+      what = "linking with the game, a 640x360 frame scaled up";
+      reads = [ two_lines ];
+    };
+    {
       image = "saving-spinner";
       what = "saving, the spinner as run 7's false warnings read it";
       reads = [ ("banner", "a two-line banner") ];
@@ -267,8 +322,44 @@ let captures =
       reads =
         [
           scarlet_box 300 "xxxxxx/xxxxxx/xxxxxx/xxx.../xxxxx.";
-          ("no-entry marks", "marks xxxxxx/xxxxxx/xxxxxx/xxx.../xxxxx.");
+          ("no-entry marks", "badges xxxxxx/xxxxxx/xxxxxx/xxx.../xxxxx.");
         ];
+    };
+    {
+      image = "boxes-61-shields";
+      what = "box 61, three shields";
+      reads =
+        [ ("no-entry marks", "badges ..ss../....../....../....s./......") ];
+    };
+    {
+      image = "boxes-61-shields-cursor";
+      what = "box 61, the cursor on a shield";
+      reads =
+        [ ("no-entry marks", "badges ..ss../....../....../....s./......") ];
+    };
+    {
+      image = "boxes-63-shield-and-mark";
+      what = "box 63, a shield and marks";
+      reads =
+        [ ("no-entry marks", "badges xxx..s/x...../xxx.../..xx../..xx.x") ];
+    };
+    {
+      image = "boxes-65";
+      what = "box 65, marks only";
+      reads =
+        [ ("no-entry marks", "badges ....../x.xxxx/x...xx/....../......") ];
+    };
+    {
+      image = "boxes-67-green-badge";
+      what = "box 67, a green badge beside a mark";
+      reads =
+        [ ("no-entry marks", "badges .....x/x.x.../....../....../......") ];
+    };
+    { image = "boxes-69"; what = "box 69, no badge"; reads = [] };
+    {
+      image = "game-24-question-badge";
+      what = "the game's box 24, a '?' badge";
+      reads = [];
     };
     {
       image = "switch-home-cursor-on-pokemon-home";
@@ -305,11 +396,26 @@ let capture_cases =
         readers)
     captures
 
+(* The ▼ of a message on a 640x360 frame scaled up is too soft for the
+   arrow's test under some shifts; native frames hold it. *)
+let soft_arrow image =
+  let name = Filename.basename image in
+  if
+    String.starts_with ~prefix:"message-" name
+    && List.exists
+         (fun shift -> String.starts_with ~prefix:("./" ^ shift ^ "/") image)
+         [ "bright90"; "gminus12"; "grey10"; "rplus12" ]
+    && List.mem "frame" (String.split_on_char '-' name)
+  then Some "no message box"
+  else None
+
 let shifted_cases =
   List.concat_map
     (fun (reader, read) ->
       Image_probe_fixtures.shifted_cases
-        ~prefix:(Printf.sprintf "shifted: %s: " reader) ~fixtures ~shifted
+        ~prefix:(Printf.sprintf "shifted: %s: " reader)
+        ?override:(if reader = "message box" then Some soft_arrow else None)
+        ~fixtures ~shifted
         (fun probes -> read (frame probes)))
     readers
 
@@ -376,6 +482,102 @@ let run7_cases =
           }
            : Table_test.case))
 
+(* The shields on the captures (row, column); every other slot of HOME's box,
+   and each probe the test spec moved onto the game's box, shows none. *)
+let shields =
+  let box_61 = [ (0, 2); (0, 3); (3, 4) ] in
+  [
+    ("boxes-61-shields", box_61);
+    ("boxes-61-shields-cursor", box_61);
+    ("boxes-63-shield-and-mark", [ (0, 5) ]);
+  ]
+
+let shield_scores (image, probes) =
+  let name = Filename.remove_extension (Filename.basename image) in
+  let on = Option.value ~default:[] (List.assoc_opt name shields) in
+  let m = frame probes in
+  List.filter_map
+    (fun (id, _) ->
+      match String.split_on_char '.' id with
+      | [ "home"; kind; row; col ]
+        when String.starts_with ~prefix:"no_entry_shield" kind ->
+          let row = int_of_string row and col = int_of_string col in
+          Option.map
+            (fun v -> (kind = "no_entry_shield" && List.mem (row, col) on, v))
+            (Option.map fst (Frame_box.score m id))
+      | _ -> None)
+    probes
+
+(* The weakest shield and the strongest other slot, shifts included, printed
+   against the limit. *)
+let shield_headroom : Table_test.case =
+  {
+    name = "the shield's headroom";
+    input =
+      (fun () ->
+        let scored = List.concat_map shield_scores (fixtures @ shifted) in
+        let worst =
+          List.fold_left
+            (fun a (s, v) -> if s then Float.max a v else a)
+            0. scored
+        and best =
+          List.fold_left
+            (fun a (s, v) -> if s then a else Float.min a v)
+            Float.infinity scored
+        and shields = List.length (List.filter fst scored) in
+        Printf.printf
+          "headroom shield (limit %.3f): %d shields, worst %.4f; %d others, \
+           best %.4f\n"
+          No_entry_mark.max_shield_score shields worst
+          (List.length scored - shields)
+          best;
+        if
+          worst <= No_entry_mark.max_shield_score
+          && best > No_entry_mark.max_shield_score
+        then "within the limit"
+        else "past the limit");
+    expectation = "within the limit";
+  }
+
+(* The weakest refusal and the strongest other text, shifts included, printed
+   against the limit. *)
+let refusal_headroom : Table_test.case =
+  {
+    name = "the refusal's headroom";
+    input =
+      (fun () ->
+        let scored =
+          List.filter_map
+            (fun (image, probes) ->
+              Option.map
+                (fun (v, _) ->
+                  ( String.starts_with ~prefix:"message-refusal"
+                      (Filename.basename image),
+                    v ))
+                (Frame_box.score (frame probes) "home.message_refusal"))
+            (fixtures @ shifted)
+        in
+        let worst =
+          List.fold_left
+            (fun a (r, v) -> if r then Float.max a v else a)
+            0. scored
+        and best =
+          List.fold_left
+            (fun a (r, v) -> if r then a else Float.min a v)
+            Float.infinity scored
+        in
+        Printf.printf
+          "headroom refusal (limit %.3f): worst refusal %.4f, best other %.4f\n"
+          Home_message.max_refusal_score worst best;
+        if
+          worst <= Home_message.max_refusal_score
+          && best > Home_message.max_refusal_score
+        then "within the limit"
+        else "past the limit");
+    expectation = "within the limit";
+  }
+
 let () =
   Table_test.run "home_readers"
-    (capture_cases @ shifted_cases @ ball_cases @ run7_cases)
+    (capture_cases @ shifted_cases @ ball_cases @ run7_cases
+    @ [ shield_headroom; refusal_headroom ])

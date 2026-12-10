@@ -154,12 +154,30 @@ let chip_for_swiper policy state (fs : false_swipe_config) =
       (chip_turn policy state ~require_status:fs.require_status ~slot:fs.slot
          ~move_slot:fs.move_slot)
 
+let plan_turn policy state (plan : Chip_plan.t) (m : Chip_plan.move) =
+  chip_turn policy state ~require_status:plan.require_status ~slot:m.slot
+    ~move_slot:m.move_slot
+
+let plan_chip policy state ratio plan =
+  Option.map
+    (plan_turn policy state plan)
+    (Chip_choice.pick policy state plan ratio)
+
+(* A safe chip move worked out from damage, else False Swipe. *)
+let planned_chip policy state ratio =
+  match
+    if hurt_each_turn policy state then None
+    else Option.bind policy.chip_plan (plan_chip policy state ratio)
+  with
+  | Some cmd -> Some cmd
+  | None -> Option.bind policy.false_swiper (chip_for_swiper policy state)
+
 let chip_command policy state =
   match state.foe_hp_ratio with
   | None -> None
   | Some ratio ->
       if ratio <= Foe_condition.hp_threshold policy state then None
-      else Option.bind policy.false_swiper (chip_for_swiper policy state)
+      else planned_chip policy state ratio
 
 (* At low foe HP a status move that just missed gives way to balls: its user
    may be frozen. A blocked one (Taunt) did not miss: its user goes out and
@@ -182,14 +200,21 @@ let chosen_ball policy state =
   | Some (switch_turn, name) when state.turn >= switch_turn -> name
   | _ -> policy.ball_name
 
+(* The wall takes the hits while balls fly: after a status False Swiper, or
+   whoever is out when the catch chips by plan. *)
+let wall_for_balls policy state (w : wall_config) =
+  state.active_slot <> w.slot
+  && (not (is_fainted state w.slot))
+  &&
+  match (policy.chip_plan, policy.false_swiper) with
+  | Some _, _ -> true
+  | None, Some fs -> fs.require_status && state.active_slot = fs.slot
+  | None, None -> false
+
 let ball_command policy state =
-  match (policy.false_swiper, policy.wall) with
-  | Some fs, Some w
-    when fs.require_status && fs.slot <> w.slot
-         && state.active_slot = fs.slot
-         && not (is_fainted state w.slot) ->
-      Switch_to w.slot
-  | _ -> Throw_ball (chosen_ball policy state)
+  match policy.wall with
+  | Some w when wall_for_balls policy state w -> Switch_to w.slot
+  | Some _ | None -> Throw_ball (chosen_ball policy state)
 
 let limit_command policy state =
   if state.turn >= policy.max_turns then

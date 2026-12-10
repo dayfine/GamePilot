@@ -623,9 +623,10 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/09-shiny-shellder.plan.json
-frlg 09-shiny-shellder from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 09-shiny-shellder from anywhere outdoors: 7 game_action, 4 route, 1 heal
 shellder.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 shellder.to_shore: [run] route to VermilionCity (15, 11) south
+shellder.register_rod: [register_item] game_action {"item":"super-rod"}
 shellder.save_before: [save_game] game_action {}
 shellder.catch: [wild_rng] game_action {"method":"super_rod","species":"shellder","location":"vermilion_city","advances":[1400,4000]} time_limit_s 3600
 shellder.save_catch: [save_game] game_action {}
@@ -892,9 +893,10 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/25-switch-horsea.plan.json
-frlg 25-switch-horsea from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 25-switch-horsea from anywhere outdoors: 7 game_action, 4 route, 1 heal
 horsea.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 horsea.to_shore: [run] route to VermilionCity (15, 11) south
+horsea.register_rod: [register_item] game_action {"item":"super-rod"}
 horsea.save_before: [save_game] game_action {}
 horsea.catch: [wild_rng] game_action {"method":"super_rod","species":"horsea","location":"vermilion_city","advances":[1400,4000]} time_limit_s 3600
 horsea.save_catch: [save_game] game_action {}
@@ -1552,9 +1554,10 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/65-switch-magikarp.plan.json
-frlg 65-switch-magikarp from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 65-switch-magikarp from anywhere outdoors: 7 game_action, 4 route, 1 heal
 magikarp.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 magikarp.to_shore: [run] route to CeladonCity (26, 24) north
+magikarp.register_rod: [register_item] game_action {"item":"super-rod"}
 magikarp.save_before: [save_game] game_action {}
 magikarp.catch: [wild_rng] game_action {"method":"super_rod","species":"magikarp","location":"celadon_city","advances":[1400,4000]} time_limit_s 3600
 magikarp.save_catch: [save_game] game_action {}
@@ -1569,9 +1572,10 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/66-switch-poliwag.plan.json
-frlg 66-switch-poliwag from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 66-switch-poliwag from anywhere outdoors: 7 game_action, 4 route, 1 heal
 poliwag.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 poliwag.to_shore: [run] route to Route22 (25, 7) south
+poliwag.register_rod: [register_item] game_action {"item":"super-rod"}
 poliwag.save_before: [save_game] game_action {}
 poliwag.catch: [wild_rng] game_action {"method":"super_rod","species":"poliwag","location":"route_22","advances":[1400,4000]} time_limit_s 3600
 poliwag.save_catch: [save_game] game_action {}
@@ -1586,9 +1590,10 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/67-switch-poliwhirl.plan.json
-frlg 67-switch-poliwhirl from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 67-switch-poliwhirl from anywhere outdoors: 7 game_action, 4 route, 1 heal
 poliwhirl.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 poliwhirl.to_shore: [run] route to Route22 (25, 7) south
+poliwhirl.register_rod: [register_item] game_action {"item":"super-rod"}
 poliwhirl.save_before: [save_game] game_action {}
 poliwhirl.catch: [wild_rng] game_action {"method":"super_rod","species":"poliwhirl","location":"route_22","advances":[1400,4000]} time_limit_s 3600
 poliwhirl.save_catch: [save_game] game_action {}
@@ -1603,9 +1608,10 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/68-switch-gyarados.plan.json
-frlg 68-switch-gyarados from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 68-switch-gyarados from anywhere outdoors: 7 game_action, 4 route, 1 heal
 gyarados.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 gyarados.to_shore: [run] route to Route22 (25, 7) south
+gyarados.register_rod: [register_item] game_action {"item":"super-rod"}
 gyarados.save_before: [save_game] game_action {}
 gyarados.catch: [wild_rng] game_action {"method":"super_rod","species":"gyarados","location":"route_22","advances":[1400,4000]} time_limit_s 3600
 gyarados.save_catch: [save_game] game_action {}
@@ -1620,9 +1626,10 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/69-switch-seadra.plan.json
-frlg 69-switch-seadra from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 69-switch-seadra from anywhere outdoors: 7 game_action, 4 route, 1 heal
 seadra.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 seadra.to_shore: [run] route to PalletTown (8, 16) south
+seadra.register_rod: [register_item] game_action {"item":"super-rod"}
 seadra.save_before: [save_game] game_action {}
 seadra.catch: [wild_rng] game_action {"method":"super_rod","species":"seadra","location":"pallet_town","advances":[1400,4000]} time_limit_s 3600
 seadra.save_catch: [save_game] game_action {}
@@ -1651,9 +1658,10 @@ postconditions:
 item good-rod at least 1
 no repeat
 == dex_collection/plans/71-switch-krabby.plan.json
-frlg 71-switch-krabby from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 71-switch-krabby from anywhere outdoors: 7 game_action, 4 route, 1 heal
 krabby.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 krabby.to_shore: [run] route to PalletTown (8, 16) south
+krabby.register_rod: [register_item] game_action {"item":"super-rod"}
 krabby.save_before: [save_game] game_action {}
 krabby.catch: [wild_rng] game_action {"method":"super_rod","species":"krabby","location":"pallet_town","advances":[1400,4000]} time_limit_s 3600
 krabby.save_catch: [save_game] game_action {}
@@ -1934,16 +1942,17 @@ none
 no repeat
 == navel_rock/plans/01-ho-oh-front.plan.json
 frlg 01-ho-oh-front from NavelRock_Harbor (8, 5) south: 1 route
-to_ho_oh_summit: [run] route to NavelRock_Summit (9, 13) north
+to_ho_oh_step: [run] route to NavelRock_Summit (9, 13) north
 retries 0
 postconditions:
 none
 no repeat
 == navel_rock/plans/02-ho-oh.plan.json
-frlg 02-ho-oh from (no start): 3 game_action
+frlg 02-ho-oh from NavelRock_Summit (9, 13) north: 4 game_action
+catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"ho-oh","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25} time_limit_s 1800
+static_rng: [static_rng] game_action {"species":"ho-oh","trigger":"walk_up","advances":[900,4000],"ball":"luxury-ball","balls":300,"catch_mode":"phase1","status_move":2,"wall_slot":4,"chipper":{"species":"blastoise","level":100,"moves":["bite","strength","surf","blizzard"],"attack":204,"sp_attack":221},"visual_shiny_check":true,"cal_ball_row":1,"attempts":25} => NavelRock_Summit (9, 12) north time_limit_s 30000
 retries 0
 postconditions:
 none
@@ -1956,10 +1965,29 @@ postconditions:
 none
 no repeat
 == navel_rock/plans/04-lugia.plan.json
-frlg 04-lugia from (no start): 3 game_action
+frlg 04-lugia from NavelRock_Base (10, 16) north: 4 game_action
+catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"lugia","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25} time_limit_s 1800
+static_rng: [static_rng] game_action {"species":"lugia","advances":[900,4000],"ball":"luxury-ball","balls":300,"catch_mode":"phase1","status_move":2,"wall_slot":4,"chipper":{"species":"blastoise","level":100,"moves":["bite","strength","surf","blizzard"],"attack":204,"sp_attack":221},"visual_shiny_check":true,"cal_ball_row":1,"attempts":25} => NavelRock_Base (10, 16) north time_limit_s 30000
+retries 0
+postconditions:
+none
+no repeat
+== navel_rock/plans/05-leave-navel-rock.plan.json
+frlg 05-leave-navel-rock from NavelRock_Base (10, 16) north: 1 route, 1 game_action
+to_navel_sailor: [run] route to NavelRock_Harbor (8, 5) south
+sail_vermilion: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+retries 0
+postconditions:
+none
+no repeat
+== navel_rock/plans/06-restock.plan.json
+frlg 06-restock from anywhere outdoors: 2 game_action, 2 route
+fly_indigo: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south
+to_clerk: [run] route to IndigoPlateau_PokemonCenter_1F (2, 7) west
+buy_medicine: [mart] game_action {"map":"IndigoPlateau_PokemonCenter_1F","items":[{"item":"full-restore","quantity":10},{"item":"max-potion","quantity":5}]}
+out_of_center: [run] route to IndigoPlateau_Exterior (11, 7) south
 retries 0
 postconditions:
 none
@@ -2119,6 +2147,36 @@ position OneIsland_PokemonCenter_1F (15, 7) north
 item rainbow-pass at least 1
 item ruby x0
 item tri-pass x0
+no repeat
+== sevii_story/plans/11-to-four-island.plan.json
+frlg 11-to-four-island from anywhere outdoors: 2 game_action, 1 route
+fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+sail_four_island: [ferry] game_action {"to":"FourIsland"} => FourIsland_Harbor (8, 5) south
+retries 0
+postconditions:
+position FourIsland_Harbor (8, 5) south
+no repeat
+== sevii_story/plans/12-icefall-hm07.plan.json
+frlg 12-icefall-hm07 from FourIsland_Harbor (8, 5) south: 8 game_action, 6 route, 1 scene
+lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+onto_four_island: [run] route to FourIsland (10, 28) north
+rival_scene: scene => FourIsland (9, 28) east
+to_east_shore: [run] route to FourIsland (39, 23) north
+max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
+super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
+surf_four_island: [surf] game_action {} => FourIsland (39, 22) north
+into_icefall_cave: [run] route to FourIsland_IcefallCave_Entrance (17, 28) north
+surf_entrance: [surf] game_action {} => FourIsland_IcefallCave_Entrance (17, 27) north
+below_top_thin_ice: [run] route to FourIsland_IcefallCave_1F (8, 4) north
+drop_to_b1f_top: [thin_ice_drop] game_action {"direction":"north"} => FourIsland_IcefallCave_B1F (8, 3) south
+above_east_thin_ice: [run] route to FourIsland_IcefallCave_1F (16, 8) south
+drop_to_ice: [thin_ice_drop] game_action {"direction":"south"} => FourIsland_IcefallCave_B1F (16, 9) south
+beside_hm07: [run] route to FourIsland_IcefallCave_1F (13, 16) west
+take_hm07: [pick_up_item] game_action {"item":"hm07"}
+retries 0
+postconditions:
+position FourIsland_IcefallCave_1F (13, 16) west
 no repeat
 == static_rng/plans/01-static-rng.plan.json
 frlg 01-static-rng from (no start): 3 game_action

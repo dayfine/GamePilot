@@ -67,6 +67,7 @@ let pair_policy : Catch_state.policy =
     medicines = [];
     heal_reserve = None;
     lasting_status_move = Some 2;
+    chip_plan = None;
   }
 
 let state ?(hp_seen = []) ?(largest_hit = []) ~active_slot ~active_hp ~foe_hp

@@ -89,6 +89,22 @@ let judged ?caught name json card ~rows ~go =
 
 let sevii = {|{"badges": 8, "hall_of_fame": true}|}
 
+(* The row for a Super Repel or a Max Repel, with these bag counts read. *)
+let any_item_verdict items () =
+  let read : Preflight.read =
+    {
+      observed = { Pokemon_engine.Postcondition_check.nothing_read with items };
+      place = None;
+      members = None;
+      card = None;
+    }
+  in
+  match
+    Preflight.compare [ Need.Any_item [ "super-repel"; "max-repel" ] ] read
+  with
+  | [ row ] -> row.read ^ ": " ^ verdict_text row.verdict
+  | rows -> Printf.sprintf "%d rows" (List.length rows)
+
 let decode_cases =
   [
     case "none declared"
@@ -121,6 +137,28 @@ let decode_cases =
     case "free party slots out of range"
       (declared {|{"free_party_slots": 0}|})
       "error: metadata.preconditions.free_party_slots: a count of 1 to 6";
+    case "a repel of either kind"
+      (declared {|{"any_item": ["super-repel", "max-repel"]}|})
+      "one of super-repel, max-repel";
+    case "any_item with no item"
+      (declared {|{"any_item": []}|})
+      "error: metadata.preconditions.any_item: a list of one or more item names";
+    case "any_item's items are read"
+      (fun () ->
+        String.concat ", "
+          (List.map
+             (fun (c : Pokemon_engine.Postconditions.bag_count) -> c.bag_item)
+             (Preflight.to_read
+                [ Need.Any_item [ "super-repel"; "max-repel" ] ])
+               .items))
+      "max-repel, super-repel";
+    case "any_item held: one of them is enough"
+      (any_item_verdict [ ("super-repel", 0); ("max-repel", 3) ])
+      "super-repel x0, max-repel x3: ok";
+    case "any_item held: none"
+      (any_item_verdict [ ("super-repel", 0); ("max-repel", 0) ])
+      "super-repel x0, max-repel x0: MISMATCH";
+    case "any_item not read" (any_item_verdict []) "not read: NOT READ";
     case "the National Dex's 60 caught"
       (declared {|{"caught": 60}|})
       "at least 60 species caught";

@@ -1,12 +1,16 @@
-type move = { power : int; effect_name : string }
+type move = { power : int; effect_name : string; move_type : string option }
 type t = (string * move) list
+
+let move ~line slug power effect_name move_type =
+  match int_of_string_opt power with
+  | Some power -> Ok (Some (slug, { power; effect_name; move_type }))
+  | None -> Error ("move power line " ^ line)
 
 let entry line =
   match String.split_on_char ' ' line with
-  | [ slug; power; effect_name ] -> (
-      match int_of_string_opt power with
-      | Some power -> Ok (Some (slug, { power; effect_name }))
-      | None -> Error ("move power line " ^ line))
+  | [ slug; power; effect_name ] -> move ~line slug power effect_name None
+  | [ slug; power; effect_name; move_type ] ->
+      move ~line slug power effect_name (Some move_type)
   | _ -> Error ("move power line " ^ line)
 
 let parse_line line =

@@ -1,356 +1,356 @@
 # FRLG move powers, made by src/games/pokemon/frlg/assets/extract/extract_frlg_move_powers.py
-# from Packages Resources/PokemonFRLG/BattleMoves.json: <slug> <power> <effect>
-pound 40 hit
-karate-chop 50 high-critical
-double-slap 15 multi-hit
-comet-punch 18 multi-hit
-mega-punch 80 hit
-pay-day 40 pay-day
-fire-punch 75 burn-hit
-ice-punch 75 freeze-hit
-thunder-punch 75 paralyze-hit
-scratch 40 hit
-vise-grip 55 hit
-guillotine 1 ohko
-razor-wind 80 razor-wind
-swords-dance 0 attack-up-2
-cut 50 hit
-gust 40 gust
-wing-attack 60 hit
-whirlwind 0 roar
-fly 70 semi-invulnerable
-bind 15 trap
-slam 80 hit
-vine-whip 35 hit
-stomp 65 flinch-minimize-hit
-double-kick 30 double-hit
-mega-kick 120 hit
-jump-kick 70 recoil-if-miss
-rolling-kick 60 flinch-hit
-sand-attack 0 accuracy-down
-headbutt 70 flinch-hit
-horn-attack 65 hit
-fury-attack 15 multi-hit
-horn-drill 1 ohko
-tackle 35 hit
-body-slam 85 paralyze-hit
-wrap 15 trap
-take-down 90 recoil
-thrash 90 rampage
-double-edge 120 double-edge
-tail-whip 0 defense-down
-poison-sting 15 poison-hit
-twineedle 25 twineedle
-pin-missile 14 multi-hit
-leer 0 defense-down
-bite 60 flinch-hit
-growl 0 attack-down
-roar 0 roar
-sing 0 sleep
-supersonic 0 confuse
-sonic-boom 1 sonicboom
-disable 0 disable
-acid 40 defense-down-hit
-ember 40 burn-hit
-flamethrower 95 burn-hit
-mist 0 mist
-water-gun 40 hit
-hydro-pump 120 hit
-surf 95 hit
-ice-beam 95 freeze-hit
-blizzard 120 freeze-hit
-psybeam 65 confuse-hit
-bubble-beam 65 speed-down-hit
-aurora-beam 65 attack-down-hit
-hyper-beam 150 recharge
-peck 35 hit
-drill-peck 80 hit
-submission 80 recoil
-low-kick 1 low-kick
-counter 1 counter
-seismic-toss 1 level-damage
-strength 80 hit
-absorb 20 absorb
-mega-drain 40 absorb
-leech-seed 0 leech-seed
-growth 0 special-attack-up
-razor-leaf 55 high-critical
-solar-beam 120 solar-beam
-poison-powder 0 poison
-stun-spore 0 paralyze
-sleep-powder 0 sleep
-petal-dance 70 rampage
-string-shot 0 speed-down
-dragon-rage 1 dragon-rage
-fire-spin 15 trap
-thunder-shock 40 paralyze-hit
-thunderbolt 95 paralyze-hit
-thunder-wave 0 paralyze
-thunder 120 thunder
-rock-throw 50 hit
-earthquake 100 earthquake
-fissure 1 ohko
-dig 60 semi-invulnerable
-toxic 0 toxic
-confusion 50 confuse-hit
-psychic 90 special-defense-down-hit
-hypnosis 0 sleep
-meditate 0 attack-up
-agility 0 speed-up-2
-quick-attack 40 quick-attack
-rage 20 rage
-teleport 0 teleport
-night-shade 1 level-damage
-mimic 0 mimic
-screech 0 defense-down-2
-double-team 0 evasion-up
-recover 0 restore-hp
-harden 0 defense-up
-minimize 0 minimize
-smokescreen 0 accuracy-down
-confuse-ray 0 confuse
-withdraw 0 defense-up
-defense-curl 0 defense-curl
-barrier 0 defense-up-2
-light-screen 0 light-screen
-haze 0 haze
-reflect 0 reflect
-focus-energy 0 focus-energy
-bide 1 bide
-metronome 0 metronome
-mirror-move 0 mirror-move
-self-destruct 200 explosion
-egg-bomb 100 hit
-lick 20 paralyze-hit
-smog 20 poison-hit
-sludge 65 poison-hit
-bone-club 65 flinch-hit
-fire-blast 120 burn-hit
-waterfall 80 hit
-clamp 35 trap
-swift 60 always-hit
-skull-bash 100 skull-bash
-spike-cannon 20 multi-hit
-constrict 10 speed-down-hit
-amnesia 0 special-defense-up-2
-kinesis 0 accuracy-down
-soft-boiled 0 softboiled
-high-jump-kick 85 recoil-if-miss
-glare 0 paralyze
-dream-eater 100 dream-eater
-poison-gas 0 poison
-barrage 15 multi-hit
-leech-life 20 absorb
-lovely-kiss 0 sleep
-sky-attack 140 sky-attack
-transform 0 transform
-bubble 20 speed-down-hit
-dizzy-punch 70 confuse-hit
-spore 0 sleep
-flash 0 accuracy-down
-psywave 1 psywave
-splash 0 splash
-acid-armor 0 defense-up-2
-crabhammer 90 high-critical
-explosion 250 explosion
-fury-swipes 18 multi-hit
-bonemerang 50 double-hit
-rest 0 rest
-rock-slide 75 flinch-hit
-hyper-fang 80 flinch-hit
-sharpen 0 attack-up
-conversion 0 conversion
-tri-attack 80 tri-attack
-super-fang 1 super-fang
-slash 70 high-critical
-substitute 0 substitute
-struggle 50 recoil
-sketch 0 sketch
-triple-kick 10 triple-kick
-thief 40 thief
-spider-web 0 mean-look
-mind-reader 0 lock-on
-nightmare 0 nightmare
-flame-wheel 60 thaw-hit
-snore 40 snore
-curse 0 curse
-flail 1 flail
-conversion-2 0 conversion-2
-aeroblast 100 high-critical
-cotton-spore 0 speed-down-2
-reversal 1 flail
-spite 0 spite
-powder-snow 40 freeze-hit
-protect 0 protect
-mach-punch 40 quick-attack
-scary-face 0 speed-down-2
-feint-attack 60 always-hit
-sweet-kiss 0 confuse
-belly-drum 0 belly-drum
-sludge-bomb 90 poison-hit
-mud-slap 20 accuracy-down-hit
-octazooka 65 accuracy-down-hit
-spikes 0 spikes
-zap-cannon 100 paralyze-hit
-foresight 0 foresight
-destiny-bond 0 destiny-bond
-perish-song 0 perish-song
-icy-wind 55 speed-down-hit
-detect 0 protect
-bone-rush 25 multi-hit
-lock-on 0 lock-on
-outrage 90 rampage
-sandstorm 0 sandstorm
-giga-drain 60 absorb
-endure 0 endure
-charm 0 attack-down-2
-rollout 30 rollout
-false-swipe 40 false-swipe
-swagger 0 swagger
-milk-drink 0 softboiled
-spark 65 paralyze-hit
-fury-cutter 10 fury-cutter
-steel-wing 70 defense-up-hit
-mean-look 0 mean-look
-attract 0 attract
-sleep-talk 0 sleep-talk
-heal-bell 0 heal-bell
-return 1 return
-present 1 present
-frustration 1 frustration
-safeguard 0 safeguard
-pain-split 0 pain-split
-sacred-fire 100 thaw-hit
-magnitude 1 magnitude
-dynamic-punch 100 confuse-hit
-megahorn 120 hit
-dragon-breath 60 paralyze-hit
-baton-pass 0 baton-pass
-encore 0 encore
-pursuit 40 pursuit
-rapid-spin 20 rapid-spin
-sweet-scent 0 evasion-down
-iron-tail 100 defense-down-hit
-metal-claw 50 attack-up-hit
-vital-throw 70 vital-throw
-morning-sun 0 morning-sun
-synthesis 0 synthesis
-moonlight 0 moonlight
-hidden-power 1 hidden-power
-cross-chop 100 high-critical
-twister 40 twister
-rain-dance 0 rain-dance
-sunny-day 0 sunny-day
-crunch 80 special-defense-down-hit
-mirror-coat 1 mirror-coat
-psych-up 0 psych-up
-extreme-speed 80 quick-attack
-ancient-power 60 all-stats-up-hit
-shadow-ball 80 special-defense-down-hit
-future-sight 80 future-sight
-rock-smash 20 defense-down-hit
-whirlpool 15 trap
-beat-up 10 beat-up
-fake-out 40 fake-out
-uproar 50 uproar
-stockpile 0 stockpile
-spit-up 100 spit-up
-swallow 0 swallow
-heat-wave 100 burn-hit
-hail 0 hail
-torment 0 torment
-flatter 0 flatter
-will-o-wisp 0 will-o-wisp
-memento 0 memento
-facade 70 facade
-focus-punch 150 focus-punch
-smelling-salts 60 smellingsalt
-follow-me 0 follow-me
-nature-power 0 nature-power
-charge 0 charge
-taunt 0 taunt
-helping-hand 0 helping-hand
-trick 0 trick
-role-play 0 role-play
-wish 0 wish
-assist 0 assist
-ingrain 0 ingrain
-superpower 120 superpower
-magic-coat 0 magic-coat
-recycle 0 recycle
-revenge 60 revenge
-brick-break 75 brick-break
-yawn 0 yawn
-knock-off 20 knock-off
-endeavor 1 endeavor
-eruption 150 eruption
-skill-swap 0 skill-swap
-imprison 0 imprison
-refresh 0 refresh
-grudge 0 grudge
-snatch 0 snatch
-secret-power 70 secret-power
-dive 60 semi-invulnerable
-arm-thrust 15 multi-hit
-camouflage 0 camouflage
-tail-glow 0 special-attack-up-2
-luster-purge 70 special-defense-down-hit
-mist-ball 70 special-attack-down-hit
-feather-dance 0 attack-down-2
-teeter-dance 0 teeter-dance
-blaze-kick 85 blaze-kick
-mud-sport 0 mud-sport
-ice-ball 30 rollout
-needle-arm 60 flinch-minimize-hit
-slack-off 0 restore-hp
-hyper-voice 90 hit
-poison-fang 50 poison-fang
-crush-claw 75 defense-down-hit
-blast-burn 150 recharge
-hydro-cannon 150 recharge
-meteor-mash 100 attack-up-hit
-astonish 30 flinch-minimize-hit
-weather-ball 50 weather-ball
-aromatherapy 0 heal-bell
-fake-tears 0 special-defense-down-2
-air-cutter 55 high-critical
-overheat 140 overheat
-odor-sleuth 0 foresight
-rock-tomb 50 speed-down-hit
-silver-wind 60 all-stats-up-hit
-metal-sound 0 special-defense-down-2
-grass-whistle 0 sleep
-tickle 0 tickle
-cosmic-power 0 cosmic-power
-water-spout 150 eruption
-signal-beam 75 confuse-hit
-shadow-punch 60 always-hit
-extrasensory 80 flinch-minimize-hit
-sky-uppercut 85 sky-uppercut
-sand-tomb 15 trap
-sheer-cold 1 ohko
-muddy-water 95 accuracy-down-hit
-bullet-seed 10 multi-hit
-aerial-ace 60 always-hit
-icicle-spear 10 multi-hit
-iron-defense 0 defense-up-2
-block 0 mean-look
-howl 0 attack-up
-dragon-claw 80 hit
-frenzy-plant 150 recharge
-bulk-up 0 bulk-up
-bounce 85 semi-invulnerable
-mud-shot 55 speed-down-hit
-poison-tail 50 poison-tail
-covet 40 thief
-volt-tackle 120 double-edge
-magical-leaf 60 always-hit
-water-sport 0 water-sport
-calm-mind 0 calm-mind
-leaf-blade 70 high-critical
-dragon-dance 0 dragon-dance
-rock-blast 25 multi-hit
-shock-wave 60 always-hit
-water-pulse 60 confuse-hit
-doom-desire 120 future-sight
-psycho-boost 140 overheat
+# from Packages Resources/PokemonFRLG/BattleMoves.json: <slug> <power> <effect> <type>
+pound 40 hit normal
+karate-chop 50 high-critical fighting
+double-slap 15 multi-hit normal
+comet-punch 18 multi-hit normal
+mega-punch 80 hit normal
+pay-day 40 pay-day normal
+fire-punch 75 burn-hit fire
+ice-punch 75 freeze-hit ice
+thunder-punch 75 paralyze-hit electric
+scratch 40 hit normal
+vise-grip 55 hit normal
+guillotine 1 ohko normal
+razor-wind 80 razor-wind normal
+swords-dance 0 attack-up-2 normal
+cut 50 hit normal
+gust 40 gust flying
+wing-attack 60 hit flying
+whirlwind 0 roar normal
+fly 70 semi-invulnerable flying
+bind 15 trap normal
+slam 80 hit normal
+vine-whip 35 hit grass
+stomp 65 flinch-minimize-hit normal
+double-kick 30 double-hit fighting
+mega-kick 120 hit normal
+jump-kick 70 recoil-if-miss fighting
+rolling-kick 60 flinch-hit fighting
+sand-attack 0 accuracy-down ground
+headbutt 70 flinch-hit normal
+horn-attack 65 hit normal
+fury-attack 15 multi-hit normal
+horn-drill 1 ohko normal
+tackle 35 hit normal
+body-slam 85 paralyze-hit normal
+wrap 15 trap normal
+take-down 90 recoil normal
+thrash 90 rampage normal
+double-edge 120 double-edge normal
+tail-whip 0 defense-down normal
+poison-sting 15 poison-hit poison
+twineedle 25 twineedle bug
+pin-missile 14 multi-hit bug
+leer 0 defense-down normal
+bite 60 flinch-hit dark
+growl 0 attack-down normal
+roar 0 roar normal
+sing 0 sleep normal
+supersonic 0 confuse normal
+sonic-boom 1 sonicboom normal
+disable 0 disable normal
+acid 40 defense-down-hit poison
+ember 40 burn-hit fire
+flamethrower 95 burn-hit fire
+mist 0 mist ice
+water-gun 40 hit water
+hydro-pump 120 hit water
+surf 95 hit water
+ice-beam 95 freeze-hit ice
+blizzard 120 freeze-hit ice
+psybeam 65 confuse-hit psychic
+bubble-beam 65 speed-down-hit water
+aurora-beam 65 attack-down-hit ice
+hyper-beam 150 recharge normal
+peck 35 hit flying
+drill-peck 80 hit flying
+submission 80 recoil fighting
+low-kick 1 low-kick fighting
+counter 1 counter fighting
+seismic-toss 1 level-damage fighting
+strength 80 hit normal
+absorb 20 absorb grass
+mega-drain 40 absorb grass
+leech-seed 0 leech-seed grass
+growth 0 special-attack-up normal
+razor-leaf 55 high-critical grass
+solar-beam 120 solar-beam grass
+poison-powder 0 poison poison
+stun-spore 0 paralyze grass
+sleep-powder 0 sleep grass
+petal-dance 70 rampage grass
+string-shot 0 speed-down bug
+dragon-rage 1 dragon-rage dragon
+fire-spin 15 trap fire
+thunder-shock 40 paralyze-hit electric
+thunderbolt 95 paralyze-hit electric
+thunder-wave 0 paralyze electric
+thunder 120 thunder electric
+rock-throw 50 hit rock
+earthquake 100 earthquake ground
+fissure 1 ohko ground
+dig 60 semi-invulnerable ground
+toxic 0 toxic poison
+confusion 50 confuse-hit psychic
+psychic 90 special-defense-down-hit psychic
+hypnosis 0 sleep psychic
+meditate 0 attack-up psychic
+agility 0 speed-up-2 psychic
+quick-attack 40 quick-attack normal
+rage 20 rage normal
+teleport 0 teleport psychic
+night-shade 1 level-damage ghost
+mimic 0 mimic normal
+screech 0 defense-down-2 normal
+double-team 0 evasion-up normal
+recover 0 restore-hp normal
+harden 0 defense-up normal
+minimize 0 minimize normal
+smokescreen 0 accuracy-down normal
+confuse-ray 0 confuse ghost
+withdraw 0 defense-up water
+defense-curl 0 defense-curl normal
+barrier 0 defense-up-2 psychic
+light-screen 0 light-screen psychic
+haze 0 haze ice
+reflect 0 reflect psychic
+focus-energy 0 focus-energy normal
+bide 1 bide normal
+metronome 0 metronome normal
+mirror-move 0 mirror-move flying
+self-destruct 200 explosion normal
+egg-bomb 100 hit normal
+lick 20 paralyze-hit ghost
+smog 20 poison-hit poison
+sludge 65 poison-hit poison
+bone-club 65 flinch-hit ground
+fire-blast 120 burn-hit fire
+waterfall 80 hit water
+clamp 35 trap water
+swift 60 always-hit normal
+skull-bash 100 skull-bash normal
+spike-cannon 20 multi-hit normal
+constrict 10 speed-down-hit normal
+amnesia 0 special-defense-up-2 psychic
+kinesis 0 accuracy-down psychic
+soft-boiled 0 softboiled normal
+high-jump-kick 85 recoil-if-miss fighting
+glare 0 paralyze normal
+dream-eater 100 dream-eater psychic
+poison-gas 0 poison poison
+barrage 15 multi-hit normal
+leech-life 20 absorb bug
+lovely-kiss 0 sleep normal
+sky-attack 140 sky-attack flying
+transform 0 transform normal
+bubble 20 speed-down-hit water
+dizzy-punch 70 confuse-hit normal
+spore 0 sleep grass
+flash 0 accuracy-down normal
+psywave 1 psywave psychic
+splash 0 splash normal
+acid-armor 0 defense-up-2 poison
+crabhammer 90 high-critical water
+explosion 250 explosion normal
+fury-swipes 18 multi-hit normal
+bonemerang 50 double-hit ground
+rest 0 rest psychic
+rock-slide 75 flinch-hit rock
+hyper-fang 80 flinch-hit normal
+sharpen 0 attack-up normal
+conversion 0 conversion normal
+tri-attack 80 tri-attack normal
+super-fang 1 super-fang normal
+slash 70 high-critical normal
+substitute 0 substitute normal
+struggle 50 recoil normal
+sketch 0 sketch normal
+triple-kick 10 triple-kick fighting
+thief 40 thief dark
+spider-web 0 mean-look bug
+mind-reader 0 lock-on normal
+nightmare 0 nightmare ghost
+flame-wheel 60 thaw-hit fire
+snore 40 snore normal
+curse 0 curse none
+flail 1 flail normal
+conversion-2 0 conversion-2 normal
+aeroblast 100 high-critical flying
+cotton-spore 0 speed-down-2 grass
+reversal 1 flail fighting
+spite 0 spite ghost
+powder-snow 40 freeze-hit ice
+protect 0 protect normal
+mach-punch 40 quick-attack fighting
+scary-face 0 speed-down-2 normal
+feint-attack 60 always-hit dark
+sweet-kiss 0 confuse normal
+belly-drum 0 belly-drum normal
+sludge-bomb 90 poison-hit poison
+mud-slap 20 accuracy-down-hit ground
+octazooka 65 accuracy-down-hit water
+spikes 0 spikes ground
+zap-cannon 100 paralyze-hit electric
+foresight 0 foresight normal
+destiny-bond 0 destiny-bond ghost
+perish-song 0 perish-song normal
+icy-wind 55 speed-down-hit ice
+detect 0 protect fighting
+bone-rush 25 multi-hit ground
+lock-on 0 lock-on normal
+outrage 90 rampage dragon
+sandstorm 0 sandstorm rock
+giga-drain 60 absorb grass
+endure 0 endure normal
+charm 0 attack-down-2 normal
+rollout 30 rollout rock
+false-swipe 40 false-swipe normal
+swagger 0 swagger normal
+milk-drink 0 softboiled normal
+spark 65 paralyze-hit electric
+fury-cutter 10 fury-cutter bug
+steel-wing 70 defense-up-hit steel
+mean-look 0 mean-look normal
+attract 0 attract normal
+sleep-talk 0 sleep-talk normal
+heal-bell 0 heal-bell normal
+return 1 return normal
+present 1 present normal
+frustration 1 frustration normal
+safeguard 0 safeguard normal
+pain-split 0 pain-split normal
+sacred-fire 100 thaw-hit fire
+magnitude 1 magnitude ground
+dynamic-punch 100 confuse-hit fighting
+megahorn 120 hit bug
+dragon-breath 60 paralyze-hit dragon
+baton-pass 0 baton-pass normal
+encore 0 encore normal
+pursuit 40 pursuit dark
+rapid-spin 20 rapid-spin normal
+sweet-scent 0 evasion-down normal
+iron-tail 100 defense-down-hit steel
+metal-claw 50 attack-up-hit steel
+vital-throw 70 vital-throw fighting
+morning-sun 0 morning-sun normal
+synthesis 0 synthesis grass
+moonlight 0 moonlight normal
+hidden-power 1 hidden-power normal
+cross-chop 100 high-critical fighting
+twister 40 twister dragon
+rain-dance 0 rain-dance water
+sunny-day 0 sunny-day fire
+crunch 80 special-defense-down-hit dark
+mirror-coat 1 mirror-coat psychic
+psych-up 0 psych-up normal
+extreme-speed 80 quick-attack normal
+ancient-power 60 all-stats-up-hit rock
+shadow-ball 80 special-defense-down-hit ghost
+future-sight 80 future-sight psychic
+rock-smash 20 defense-down-hit fighting
+whirlpool 15 trap water
+beat-up 10 beat-up dark
+fake-out 40 fake-out normal
+uproar 50 uproar normal
+stockpile 0 stockpile normal
+spit-up 100 spit-up normal
+swallow 0 swallow normal
+heat-wave 100 burn-hit fire
+hail 0 hail ice
+torment 0 torment dark
+flatter 0 flatter dark
+will-o-wisp 0 will-o-wisp fire
+memento 0 memento dark
+facade 70 facade normal
+focus-punch 150 focus-punch fighting
+smelling-salts 60 smellingsalt normal
+follow-me 0 follow-me normal
+nature-power 0 nature-power normal
+charge 0 charge electric
+taunt 0 taunt dark
+helping-hand 0 helping-hand normal
+trick 0 trick psychic
+role-play 0 role-play psychic
+wish 0 wish normal
+assist 0 assist normal
+ingrain 0 ingrain grass
+superpower 120 superpower fighting
+magic-coat 0 magic-coat psychic
+recycle 0 recycle normal
+revenge 60 revenge fighting
+brick-break 75 brick-break fighting
+yawn 0 yawn normal
+knock-off 20 knock-off dark
+endeavor 1 endeavor normal
+eruption 150 eruption fire
+skill-swap 0 skill-swap psychic
+imprison 0 imprison psychic
+refresh 0 refresh normal
+grudge 0 grudge ghost
+snatch 0 snatch dark
+secret-power 70 secret-power normal
+dive 60 semi-invulnerable water
+arm-thrust 15 multi-hit fighting
+camouflage 0 camouflage normal
+tail-glow 0 special-attack-up-2 bug
+luster-purge 70 special-defense-down-hit psychic
+mist-ball 70 special-attack-down-hit psychic
+feather-dance 0 attack-down-2 flying
+teeter-dance 0 teeter-dance normal
+blaze-kick 85 blaze-kick fire
+mud-sport 0 mud-sport ground
+ice-ball 30 rollout ice
+needle-arm 60 flinch-minimize-hit grass
+slack-off 0 restore-hp normal
+hyper-voice 90 hit normal
+poison-fang 50 poison-fang poison
+crush-claw 75 defense-down-hit normal
+blast-burn 150 recharge fire
+hydro-cannon 150 recharge water
+meteor-mash 100 attack-up-hit steel
+astonish 30 flinch-minimize-hit ghost
+weather-ball 50 weather-ball normal
+aromatherapy 0 heal-bell grass
+fake-tears 0 special-defense-down-2 dark
+air-cutter 55 high-critical flying
+overheat 140 overheat fire
+odor-sleuth 0 foresight normal
+rock-tomb 50 speed-down-hit rock
+silver-wind 60 all-stats-up-hit bug
+metal-sound 0 special-defense-down-2 steel
+grass-whistle 0 sleep grass
+tickle 0 tickle normal
+cosmic-power 0 cosmic-power psychic
+water-spout 150 eruption water
+signal-beam 75 confuse-hit bug
+shadow-punch 60 always-hit ghost
+extrasensory 80 flinch-minimize-hit psychic
+sky-uppercut 85 sky-uppercut fighting
+sand-tomb 15 trap ground
+sheer-cold 1 ohko ice
+muddy-water 95 accuracy-down-hit water
+bullet-seed 10 multi-hit grass
+aerial-ace 60 always-hit flying
+icicle-spear 10 multi-hit ice
+iron-defense 0 defense-up-2 steel
+block 0 mean-look normal
+howl 0 attack-up normal
+dragon-claw 80 hit dragon
+frenzy-plant 150 recharge grass
+bulk-up 0 bulk-up fighting
+bounce 85 semi-invulnerable flying
+mud-shot 55 speed-down-hit ground
+poison-tail 50 poison-tail poison
+covet 40 thief normal
+volt-tackle 120 double-edge electric
+magical-leaf 60 always-hit grass
+water-sport 0 water-sport water
+calm-mind 0 calm-mind psychic
+leaf-blade 70 high-critical grass
+dragon-dance 0 dragon-dance dragon
+rock-blast 25 multi-hit rock
+shock-wave 60 always-hit electric
+water-pulse 60 confuse-hit water
+doom-desire 120 future-sight steel
+psycho-boost 140 overheat psychic

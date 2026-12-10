@@ -27,6 +27,7 @@ type t = {
   status_blocks : int;
   hp_seen : (int * float) list;
   largest_hit : (int * float) list;
+  ko_risk_spent : float;
 }
 
 let observed ~turn ~active_slot ~active_hp_ratio ~foe_hp_ratio ~foe_status
@@ -51,6 +52,7 @@ let observed ~turn ~active_slot ~active_hp_ratio ~foe_hp_ratio ~foe_status
     status_blocks = 0;
     hp_seen = [];
     largest_hit = [];
+    ko_risk_spent = 0.0;
   }
 
 let is_fainted state slot = List.mem slot state.fainted
@@ -105,6 +107,7 @@ type policy = {
   medicines : string list;
   heal_reserve : int option;
   lasting_status_move : int option;
+  chip_plan : Chip_plan.t option;
 }
 
 type command =

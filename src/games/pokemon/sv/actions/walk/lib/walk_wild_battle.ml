@@ -24,6 +24,7 @@ let fight_limit_ms = 90_000
 let ms_per_s = 1000
 let fight_turn_limit = 3
 let step_wait_ms = Wild_flee.step_wait_ms
+let ( let* ) = Result.bind
 
 let flee_steps steps : Wild_flee.game_steps =
   {
@@ -46,10 +47,19 @@ let step_toward_fight steps slot =
   else if slot = run_slot then Input.press steps.submit Wire.Down
   else Input.press steps.submit Wire.Up
 
-(* [moves]: how long the move menu has stayed up ({!Move_menu_watch}). *)
+(* [moves]: the move menu's slots refused this turn ({!Move_menu_watch});
+   [expect_talk]: the walk waits for a talk ({!After_wild_win.clear});
+   [chose]: A went to a move on the menu the reader saw, since the battle menu
+   last showed; [taken]: that menu has gone since, so the move was taken and
+   the battle menu's return is a new turn. A press the game refuses leaves
+   the menu up, and B out of a move menu the reader misses chose nothing:
+   neither is a turn. GamePilot's own: the fork's walk battles count no
+   turns. *)
 type fight = {
+  expect_talk : bool;
   turns : int;
-  on_menu : bool;
+  chose : bool;
+  taken : bool;
   deadline : float;
   pressed_at : float;
   moves : Move_menu_watch.t;
@@ -75,11 +85,20 @@ let won steps f =
        f.turns);
   Result.map
     (fun () -> Map_walk.Battle_over)
-    (After_wild_win.clear (after_steps steps))
+    (After_wild_win.clear (after_steps steps) ~expect_talk:f.expect_talk)
 
-(* The battle menu: a new turn when it has just come back. *)
+(* Logs the slot this look found refused, if any. *)
+let log_refusal steps ~before moves =
+  let earlier = List.length (Move_menu_watch.refused before) in
+  match Move_menu_watch.refused moves with
+  | slot :: rest when List.length rest = earlier ->
+      steps.log (Printf.sprintf "move slot %d refused (no PP left?)." slot)
+  | _ -> ()
+
+(* The battle menu: a new turn when it is back after a move was taken (or
+   first shows). *)
 let rec fight_on_menu steps f slot =
-  let turns = if f.on_menu then f.turns else f.turns + 1 in
+  let turns = if f.taken then f.turns + 1 else f.turns in
   if turns > fight_turn_limit then
     give_up steps
       (Printf.sprintf "wild battle not won in %d turns" fight_turn_limit)
@@ -89,9 +108,10 @@ let rec fight_on_menu steps f slot =
       {
         f with
         turns;
-        on_menu = true;
+        chose = false;
+        taken = false;
         pressed_at = steps.now ();
-        moves = Move_menu_watch.empty;
+        moves = Move_menu_watch.restart f.moves;
       })
 
 and fight_until_overworld steps f =
@@ -106,35 +126,59 @@ and fight_until_overworld steps f =
     | Some slot -> fight_on_menu steps f slot
     | None -> fight_off_menu steps f s
 
-(* Off the battle menu: one read of the move menu, its time counted, then
-   one step, or a flee when it has stayed up too long. *)
+(* On the move menu: Up or Down to the walk's first move, A on the cursor's
+   move, Down past a refused one, a flee once all 4 are refused. GamePilot's
+   own: the fork's walk battles press Down after 3 tries of a move and never
+   flee ({!Move_menu_watch}). *)
+and fight_on_moves steps f step =
+  match step with
+  | Move_menu_watch.All_refused ->
+      give_up steps "every move was refused (no PP left?)"
+  | Next_slot | Down_to_first ->
+      Input.press steps.submit Wire.Down;
+      fight_until_overworld steps
+        { f with chose = false; pressed_at = steps.now () }
+  | Up_to_first ->
+      Input.press steps.submit Wire.Up;
+      fight_until_overworld steps
+        { f with chose = false; pressed_at = steps.now () }
+  | Press_a ->
+      Input.press steps.submit Wire.A;
+      fight_until_overworld steps
+        { f with chose = true; pressed_at = steps.now () }
+
+(* Off the battle menu: one read of the move menu, the refusals counted,
+   then one step. *)
 and fight_off_menu steps f s =
   let move = steps.read_move_slot () in
-  let on_moves = Option.is_some move in
-  let now = steps.now () in
-  if Move_menu_watch.stuck f.moves ~now ~on_moves then
-    give_up steps "the move menu stayed up (no PP left?)"
-  else
-    let moves = Move_menu_watch.observe f.moves ~now ~on_moves in
-    let pressed_at =
-      Wild_flee.off_menu (flee_steps steps) s ~move ~on_moves:Wire.A
-        ~pressed_at:f.pressed_at
-    in
-    fight_until_overworld steps { f with on_menu = false; pressed_at; moves }
+  let step, moves = Move_menu_watch.step f.moves ~now:(steps.now ()) ~move in
+  log_refusal steps ~before:f.moves moves;
+  let taken = f.taken || (f.chose && Option.is_none move) in
+  let f = { f with taken; moves } in
+  match step with
+  | Some step -> fight_on_moves steps f step
+  | None ->
+      let pressed_at =
+        Wild_flee.off_menu (flee_steps steps) s ~move ~on_moves:Wire.A
+          ~pressed_at:f.pressed_at
+      in
+      fight_until_overworld steps { f with pressed_at }
 
-let fight steps =
+let fight steps ~wild_move ~expect_talk =
   fight_until_overworld steps
     {
+      expect_talk;
       turns = 0;
-      on_menu = false;
+      chose = false;
+      taken = true;
       deadline = steps.now () +. float_of_int fight_limit_ms;
       pressed_at = steps.now ();
-      moves = Move_menu_watch.empty;
+      moves = Move_menu_watch.start ~first:wild_move;
     }
 
-let battle steps =
+let battle steps ~wild_move ~expect_talk =
   steps.log "wild battle interrupted the walk; fighting.";
-  fight steps
+  fight steps ~wild_move ~expect_talk
 
 (* A dialog with no battle menu by the deadline is a Rotom Phone call: B goes
    through it (A could take an answer) until the overworld is back. *)
@@ -163,22 +207,32 @@ let clear_call steps =
    own: the fork's walks wait for a dialog box of either colour. *)
 let talk_off_overworld steps (s : screen) = s.dialog && steps.read_grey_box ()
 
+(* An evolution after a win that the 2 s watch let go starts as the walk goes
+   on, and its scene is no overworld: B (a call's, or the fight's on a screen
+   no reader knows) would cancel it, so the shared Level_up answers it first. *)
+let at_deadline steps ~wild_move ~expect_talk (s : screen) =
+  let* answered = After_wild_win.answer_shown (after_steps steps) in
+  if answered then Ok Map_walk.Battle_over
+  else if s.dialog then clear_call steps
+  else battle steps ~wild_move ~expect_talk
+
 (* No battle menu by the deadline (a target choice left open as the battle
    began): the fight's B on a screen no reader knows backs out to it. *)
-let rec resolve_non_overworld steps ~expect_talk ~deadline =
+let rec resolve_non_overworld steps ~wild_move ~expect_talk ~deadline =
   let s = steps.read_screen () in
   if s.overworld then Ok Map_walk.Continue
   else if expect_talk && talk_off_overworld steps s then
     Ok Map_walk.Talk_started
-  else if Option.is_some (steps.read_battle_slot ()) then battle steps
+  else if Option.is_some (steps.read_battle_slot ()) then
+    battle steps ~wild_move ~expect_talk
   else if steps.now () >= deadline && expect_talk then Ok Map_walk.Talk_started
-  else if steps.now () >= deadline && s.dialog then clear_call steps
-  else if steps.now () >= deadline then battle steps
+  else if steps.now () >= deadline then
+    at_deadline steps ~wild_move ~expect_talk s
   else (
     Input.wait steps.submit step_wait_ms;
-    resolve_non_overworld steps ~expect_talk ~deadline)
+    resolve_non_overworld steps ~wild_move ~expect_talk ~deadline)
 
-let check_interrupt steps ~ride ~expect_talk () =
+let check_interrupt steps ~wild_move ~ride ~expect_talk () =
   let s = steps.read_screen () in
   if expect_talk && s.dialog && s.overworld then
     Ok
@@ -197,7 +251,7 @@ let check_interrupt steps ~ride ~expect_talk () =
   else if s.overworld then Ok Map_walk.Continue
   else
     let ms = if ride then ride_battle_detect_ms else walk_battle_detect_ms in
-    resolve_non_overworld steps ~expect_talk
+    resolve_non_overworld steps ~wild_move ~expect_talk
       ~deadline:(steps.now () +. float_of_int ms)
 
 (* A wild battle that starts after the last walk turns the end save's X into
@@ -211,7 +265,7 @@ let clear steps =
   let rec watch () =
     if Option.is_some (steps.read_battle_slot ()) then
       Result.map ignore
-        (check_interrupt steps ~ride:false ~expect_talk:false ())
+        (check_interrupt steps ~wild_move:None ~ride:false ~expect_talk:false ())
     else if steps.now () >= deadline then
       Error (steps.failed "no_wild_battle" "no wild battle's menu in 2 s.")
     else (
@@ -220,17 +274,17 @@ let clear steps =
   in
   watch ()
 
-let end_battle steps =
+let end_battle steps ~wild_move =
   if (steps.read_screen ()).overworld then false
   else
-    match check_interrupt steps ~ride:true ~expect_talk:false () with
+    match check_interrupt steps ~wild_move ~ride:true ~expect_talk:false () with
     | Ok Map_walk.Battle_over -> true
     | _ -> false
 
-let rec retry_over_battle steps ~battles f =
+let rec retry_over_battle steps ~wild_move ~battles f =
   match f () with
   | Ok () -> Ok ()
   | Error _ as err ->
-      if battles > 0 && end_battle steps then
-        retry_over_battle steps ~battles:(battles - 1) f
+      if battles > 0 && end_battle steps ~wild_move then
+        retry_over_battle steps ~wild_move ~battles:(battles - 1) f
       else err

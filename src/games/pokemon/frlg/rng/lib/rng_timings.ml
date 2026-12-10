@@ -51,6 +51,7 @@ type fixed_durations = {
   snorlax : int;
   hooh : int;
   super_rod : int;
+  roamer : int;
 }
 
 let fixed_durations =
@@ -61,6 +62,7 @@ let fixed_durations =
     snorlax = 15700;
     hooh = 4000;
     super_rod = 4200;
+    roamer = 26700;
   }
 
 let sweet_scent_fixed_duration_ms = fixed_durations.sweet_scent
@@ -69,6 +71,9 @@ let static_fixed_duration_ms = fixed_durations.static_encounter
 let snorlax_fixed_duration_ms = fixed_durations.snorlax
 let hooh_fixed_duration_ms = fixed_durations.hooh
 let super_rod_fixed_duration_ms = fixed_durations.super_rod
+
+(* 5500 + 4 x 1500 + 3500 + 5500 + 4 x 1500 + 200 ms, the fork's sum. *)
+let roamer_fixed_duration_ms = fixed_durations.roamer
 let super_rod_max_rng_wait_ms = 1000
 
 type calibrations = {
@@ -207,3 +212,8 @@ let super_rod m ~seed_delay_ms ~advances ~use_teachy_tv c =
     ~fixed_duration_ms:(super_rod_fixed_duration_ms + super_rod_max_rng_wait_ms)
     ~min_wait_ms:min_press_gap_ms ~label:"Super Rod" m ~seed_delay_ms ~advances
     ~use_teachy_tv c
+
+let roamer m ~seed_delay_ms ~advances ~use_teachy_tv c =
+  compute ~advances_offset:m.static_advances_offset
+    ~fixed_duration_ms:roamer_fixed_duration_ms ~min_wait_ms:min_press_gap_ms
+    ~label:"roaming legendary" m ~seed_delay_ms ~advances ~use_teachy_tv c

@@ -92,6 +92,7 @@ let kyogre_policy : Catch_state.policy =
     medicines = [];
     heal_reserve = None;
     lasting_status_move = None;
+    chip_plan = None;
   }
 
 let groudon_policy : Catch_state.policy =
@@ -116,6 +117,7 @@ let groudon_policy : Catch_state.policy =
     medicines = [];
     heal_reserve = None;
     lasting_status_move = None;
+    chip_plan = None;
   }
 
 let dex_policy : Catch_state.policy =
@@ -139,6 +141,7 @@ let dex_policy : Catch_state.policy =
     medicines = [];
     heal_reserve = None;
     lasting_status_move = None;
+    chip_plan = None;
   }
 
 let menu ?(fainted = []) ~active_slot ~active_hp ~foe_hp ~foe_status () =
@@ -163,6 +166,7 @@ let menu ?(fainted = []) ~active_slot ~active_hp ~foe_hp ~foe_status () =
       status_blocks = 0;
       hp_seen = [];
       largest_hit = [];
+      ko_risk_spent = 0.0;
     }
 
 let full_menu ~active_slot ~active_hp ~foe_hp ~foe_status =
@@ -476,6 +480,7 @@ let test_lead_tank_chip_then_false_swipe_and_balls _ =
       medicines = [];
       heal_reserve = None;
       lasting_status_move = None;
+      chip_plan = None;
     }
   in
   let events =
@@ -547,6 +552,7 @@ let test_regression_fainted_swiper_and_status_pp _ =
       medicines = [];
       heal_reserve = None;
       lasting_status_move = None;
+      chip_plan = None;
     }
   in
   let events_rest_after_faint =
@@ -583,6 +589,7 @@ let test_regression_fainted_swiper_and_status_pp _ =
       status_blocks = 0;
       hp_seen = [];
       largest_hit = [];
+      ko_risk_spent = 0.0;
     }
   in
   assert_that
@@ -663,6 +670,7 @@ let test_paralysis_counts_as_status _ =
       status_blocks = 0;
       hp_seen = [];
       largest_hit = [];
+      ko_risk_spent = 0.0;
     }
   in
   assert_that
@@ -802,6 +810,7 @@ let reserve_policy reserve =
     medicines = [ "Full Restore" ];
     heal_reserve = reserve;
     lasting_status_move = None;
+    chip_plan = None;
   }
 
 let hurt_state ~active_slot ~foe_hp ~fainted ~medicines : Catch_state.t =
@@ -825,6 +834,7 @@ let hurt_state ~active_slot ~foe_hp ~fainted ~medicines : Catch_state.t =
     status_blocks = 0;
     hp_seen = [];
     largest_hit = [];
+    ko_risk_spent = 0.0;
   }
 
 let test_heal_reserve _ =

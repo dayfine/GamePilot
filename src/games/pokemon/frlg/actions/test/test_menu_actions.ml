@@ -325,6 +325,16 @@ let register_from_item_menu () =
 let register_not_key_item () =
   run (fun () -> Register_item.register ~log "potion")
 
+(* What SELECT holds after register's two toggles (another key item, then the
+   item), from each save's SELECT, and after the one toggle it used to make. *)
+let registered_after toggles =
+  List.map
+    (fun registered ->
+      Option.value ~default:"none"
+        (Register_item.after_toggles ~registered toggles))
+    [ None; Some "bicycle"; Some "good-rod"; Some "super-rod" ]
+  |> String.concat " "
+
 (* The bag from the Start menu as mGBA at 1x showed it (ace-02 verification
    run 9, 2026-11-25): A on BAG fades to black, the Items pocket reads (arrows,
    cursor on RETRO MAIL) [bag_reads_ms] after that A while it still fades in,
@@ -454,30 +464,34 @@ let spin ~after_ms () =
 (* The clerk's text box shows 200 ms after A; its BUY/SELL box takes an A only
    [menu_ms] later (no reader: the text box), which opens the BUY list, whose
    cursor takes a tap only [menu_ms] after it shows. On the list, A on row 1
-   asks how many, A on the quantity the price question, YES the list again; A
-   on another row does nothing here. B on the list closes the Mart. *)
-let mart_screen ~menu_ms =
+   asks how many (the box from 1, UP adds one), A on the quantity the price
+   question, YES the list again with the money charged for it; A on another
+   row does nothing here. B on the list closes the Mart. *)
+let mart_screen ~menu_ms ~money ~price =
   let text_at = ref max_int and list_at = ref max_int and row = ref 0 in
+  let money = ref money in
   fun screen (p : S.press) ->
     let show d s = S.show screen ~at_ms:(p.at_ms + d) s in
     match (p.buttons, S.screen_at screen p.at_ms) with
     | [ Wire.A ], S.Overworld ->
         text_at := p.at_ms + 200;
         show 200 S.Dialog
-    | [ Wire.A ], S.Dialog when !row = 1 ->
-        row := -1;
-        show 300 S.Question
     | [ Wire.A ], S.Dialog when p.at_ms >= !text_at + menu_ms ->
         list_at := p.at_ms + 300;
-        show 300 S.Mart_list
-    | [ Wire.Down ], S.Mart_list when p.at_ms >= !list_at + menu_ms -> incr row
-    | [ Wire.A ], S.Mart_list when !row = 1 -> show 300 S.Dialog
-    | [ Wire.A ], S.Question -> show 300 S.Mart_list
-    | [ Wire.B ], S.Mart_list -> show 300 S.Overworld
+        show 300 (S.Mart_list !money)
+    | [ Wire.Down ], S.Mart_list _ when p.at_ms >= !list_at + menu_ms ->
+        incr row
+    | [ Wire.A ], S.Mart_list _ when !row = 1 -> show 300 (S.Mart_quantity 1)
+    | [ Wire.Up ], S.Mart_quantity q -> show 100 (S.Mart_quantity (q + 1))
+    | [ Wire.A ], S.Mart_quantity q ->
+        money := !money - (q * price);
+        show 300 S.Question
+    | [ Wire.A ], S.Question -> show 300 (S.Mart_list !money)
+    | [ Wire.B ], S.Mart_list _ -> show 300 S.Overworld
     | _ -> ()
 
 (* Two Retro Mail at Celadon 4F: row 1, under POKé DOLL. *)
-let mart_buy ~menu_ms () =
+let mart_buy ?(money = 3080) ~menu_ms () =
   let stock =
     [
       { Mart_plan.item = "poke-doll"; price = 1000 };
@@ -491,7 +505,8 @@ let mart_buy ~menu_ms () =
       budget = None;
     }
   in
-  run ~react:(mart_screen ~menu_ms) (fun () -> Mart.run ~log stock plan)
+  run ~react:(mart_screen ~menu_ms ~money ~price:50) (fun () ->
+      Mart.run ~log stock plan)
 
 (* As mGBA showed it (mg-01, 2026-11-23): the prize list, a selection box
    too, stays up after A on ABRA until "So, you want the ABRA?" has printed
@@ -560,6 +575,9 @@ let () =
     [
       case "mart: BUY and the row once the clerk's box and list take them"
         (mart_buy ~menu_ms:1500) "ok; A x2, down, A, up, A x2, B x6";
+      case "mart: short of money, nothing pressed on the list"
+        (mart_buy ~money:64 ~menu_ms:1500)
+        "failed mart_short_of_money: need $100, have $64; A x2";
       case "heal: A to her text, A mashed 8 s, B mashed 5 s, the settle" heal
         "ok; A x26, B x20";
       case "heal: a Yes/No box the question reader misses still heals"
@@ -638,6 +656,14 @@ let () =
         use_from_item_menu "ok; A; ends on black";
       case "REGISTER on a key item's menu: DOWN, A, back on the list"
         register_from_item_menu "ok; down, A; ends on bag items";
+      case
+        "register_item: another key item toggled first, then the rod: the rod \
+         on SELECT from any save (console B had the BICYCLE)"
+        (fun () -> registered_after [ "bicycle"; "super-rod" ])
+        "super-rod super-rod super-rod super-rod";
+      case "a lone REGISTER on the rod deselects it when it was registered"
+        (fun () -> registered_after [ "super-rod" ])
+        "super-rod super-rod super-rod none";
       case "register_item: an item outside Key Items, nothing pressed"
         register_not_key_item
         "failed not_key_item: potion is not a key item: only key items \

@@ -36,7 +36,10 @@ let checkpoint_game_steps (t : Checkpoint_state.t) =
   let log = t.config.log in
   {
     turn = (fun d -> ignore (Effects.submit (Route_legs.turn_tap d)));
-    hold_to_wall = Water_legs.hold_to_wall ~flee:t.config.flee ~log;
+    hold_to_wall =
+      Water_legs.hold_to_wall
+        ~delays:(Checkpoint_state.walk_delays t)
+        ~flee:t.config.flee ~log;
   }
 
 let undeclared =

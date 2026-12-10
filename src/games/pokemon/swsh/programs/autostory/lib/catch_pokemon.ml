@@ -50,6 +50,7 @@ let ball_only_policy ~max_balls : Catch_state.policy =
     medicines = [];
     heal_reserve = None;
     lasting_status_move = None;
+    chip_plan = None;
   }
 
 let observed_action_menu state =

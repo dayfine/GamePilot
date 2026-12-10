@@ -72,6 +72,17 @@ let hooh_case name model ~seed ~advances expectation =
     expectation;
   }
 
+let roamer_case name ~advances expectation =
+  {
+    Table_test.name;
+    input =
+      (fun () ->
+        text
+          (Rng_timings.roamer Rng_timings.switch ~seed_delay_ms:50920 ~advances
+             ~use_teachy_tv:false Rng_timings.no_calibrations));
+    expectation;
+  }
+
 let () =
   Table_test.run "rng_timings"
     [
@@ -203,4 +214,13 @@ let () =
       hooh_case "ho-oh, one advance under the floor" Rng_timings.switch
         ~seed:50920 ~advances:519
         "error: The in-game delay is too short for the Ho-Oh presses.";
+      (* The roamer: the static offset, (5000 - 200 + 160) * 16.6667 / 2. *)
+      roamer_case "roamer, switch, no calibration" ~advances:5000
+        "seed 50075 csf 3333 recap 1450 teachy 0 ingame 41333 total 94741";
+      (* Its floor: Celio's 26700 ms of lines + the 300 ms press gap. *)
+      roamer_case "roamer, switch at its 27000 ms floor" ~advances:3280
+        "seed 50075 csf 3333 recap 1450 teachy 0 ingame 27000 total 80408";
+      roamer_case "roamer, one advance under the floor" ~advances:3279
+        "error: The in-game delay is too short for the roaming legendary \
+         presses.";
     ]

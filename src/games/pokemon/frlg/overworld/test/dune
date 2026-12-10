@@ -43,7 +43,8 @@
   test_berry_forest
   test_route12_snorlax
   test_one_island_harbor
-  test_fixed_legs)
+  test_fixed_legs
+  test_icefall_cave)
  (modules
   test_route_target
   test_route_walk
@@ -58,7 +59,8 @@
   test_berry_forest
   test_route12_snorlax
   test_one_island_harbor
-  test_fixed_legs)
+  test_fixed_legs
+  test_icefall_cave)
  (deps
   mgba.probes.jsonl
   menus.mgba.probes.jsonl
@@ -178,3 +180,24 @@
   gamepilot.effects
   gamepilot.frlg_overworld
   image_probe_fixtures))
+
+(test
+ (name test_flash_lag)
+ (modules test_flash_lag)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.grid_geometry
+  gamepilot.pokemon_engine
+  gamepilot.frlg_overworld
+  frlg_overworld_fixtures))
+
+(test
+ (name test_message_lag)
+ (modules test_message_lag)
+ (libraries ounit2 matchers gamepilot.grid_walker gamepilot.frlg_overworld))

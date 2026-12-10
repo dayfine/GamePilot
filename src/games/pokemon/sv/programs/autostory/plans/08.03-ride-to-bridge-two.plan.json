@@ -1,0 +1,80 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 060, PokemonSV_AutoStory_Segment_25.cpp (checkpoint_60), move_from_porto_marinada_to_medali markers 4 to 6",
+    "notes": "Starts on the north end of the first bridge at (1185, 300) on porto_marinada_medali, where 08.02 ends. Rides the road north and east along the river's north side to the second bridge, the one over the river from the north-east, and over its deck along its axis (bridge_two_north_west to bridge_two_south_east, radius 3 to 4), waypoints on the road's centreline as 08.02's. Where the road forks at the bridge's north-west end (on along the north bank, or over the bridge), it takes the bridge, toward Medali. Ends on the south-east end of the second bridge's deck, the walk's arrival check reading it there."
+  },
+  "checkpoint": {
+    "id": "08.03-ride-to-bridge-two",
+    "title": "Ride the road along the river over the second bridge",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "ride_to_bridge_two",
+        "time_limit_s": 900,
+        "kind": "walk",
+        "why": "north and east along the road to the second bridge and over its deck, as the fork's markers 5 and 6; its wild battles start on Flamethrower (move slot 1), keeping Torch Song's 10 PP for the next boss",
+        "args": {
+          "map": "porto_marinada_medali",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "road_01",
+              "to": [1204, 255],
+              "radius": 8
+            },
+            {
+              "name": "road_02",
+              "to": [1238, 220],
+              "radius": 8
+            },
+            {
+              "name": "road_03",
+              "to": [1285, 206],
+              "radius": 8
+            },
+            {
+              "name": "road_04",
+              "to": [1478, 193],
+              "radius": 8
+            },
+            {
+              "name": "road_05",
+              "to": [1619, 154],
+              "radius": 8
+            },
+            {
+              "name": "road_06",
+              "to": [1664, 172],
+              "radius": 8
+            },
+            {
+              "name": "bridge_two_north_west",
+              "to": [1685, 192],
+              "radius": 3
+            },
+            {
+              "name": "bridge_two_deck",
+              "to": [1704, 209],
+              "radius": 3
+            },
+            {
+              "name": "bridge_two_south_east",
+              "to": [1723, 228],
+              "radius": 4
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

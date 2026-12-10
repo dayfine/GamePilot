@@ -1,7 +1,7 @@
 # Pokémon HOME captures, redacted
 
 Console B's captures (2026-11-24/25), console A's boxes 6 and 46, its "?" warning and its
-saving banner (2026-12-05), and HOME boxes 296-300 (2026-12-09), each redacted by
+saving banner (2026-12-05), HOME boxes 296-300 (2026-12-09) and 61-69 (2026-12-10), each redacted by
 `dev/reader_fixtures/redact_frame.py` to the boxes its readers probe; everything
 else is flat mid-grey. The spec is `write_probe_spec.exe`'s (run from `src/`),
 each command in place (IN and OUT the same file). What each capture keeps:
@@ -51,6 +51,24 @@ each command in place (IN and OUT the same file). What each capture keeps:
 
       redact_frame.py SPEC '^home\.(box\.|slot\.|cursor\.|no_entry\.)' --pattern-busy '^home\.slot\.' --line-test '^home\.cursor\.' IN OUT
 
+- boxes-61-shields, boxes-61-shields-cursor, boxes-63-shield-and-mark, boxes-65,
+  boxes-67-green-badge, boxes-69 (console A, HOME boxes 61-69 connected to Scarlet,
+  2026-12-10, the green multi-select view): each slot's two no-entry badge boxes as
+  captured, everything else grey. Box 61 shows the purple shield on rows 1 columns 3 and 4
+  and row 4 column 5 (Pokémon Scarlet refuses; HOME draws no 🚫 there), the cursor on
+  the first of them in the -cursor capture; box 63 a shield on row 1 column 6 beside
+  🚫 marks; box 67 a green round badge in the same corner (row 1 column 5); 65 and 69
+  marks or plain Pokémon only.
+
+      redact_frame.py SPEC '^home\.no_entry(_shield)?\.' IN OUT
+
+- game-24-question-badge (console A, run 2026-12-05-01-dex-sync-testing-5's failure.png,
+  the full frame of boxes-question-mark-warning): the game's box 24 under the warning's
+  dimming, in the boxes of the shield probes the test spec moves onto the game's box (a
+  blue '?' badge on row 3 column 3, plain Pokémon elsewhere).
+
+      redact_frame.py SPEC '^home\.no_entry_shield_game\.' IN OUT
+
 - icons-box-1, -3, -5, -7, -9, -261, -277, -297, -300 (HOME boxes connected to Scarlet,
   2026-12-09, the cursor on HOME's first slot; icon_match's test, by
   `regen_icon_fixture.sh` with `write_icon_probe_spec.exe`'s spec): the box counter, and
@@ -65,7 +83,22 @@ each command in place (IN and OUT the same file). What each capture keeps:
   its two text lines (HOME's warning that Pokémon marked "?" reach fewer games once saved), and in
   the message arrow's box only its teal ▼ (the pixels the probe counts). The dimmed boxes are grey.
 
-      redact_frame.py SPEC '^home\.(banner|message_arrow)' --line-test '^home\.message_arrow' IN IN
+      redact_frame.py SPEC '^home\.(banner|message_arrow|message_refusal)' --line-test '^home\.message_arrow' IN OUT
+
+  Redacted again from that failure.png (2026-12-10) to keep the refusal probe's box too (the
+  line's first five characters).
+
+- message-refusal-group, message-refusal-one (console A, 2026-12-10, full frames): HOME's
+  refusal of a dropped group holding a Pokémon Scarlet can't take (含有無法送到此軟體的寶可夢！)
+  and of one such Pokémon (無法將此寶可夢送到此軟體！). Other messages, each a 640x360 frame
+  scaled up to 1920x1080 with lanczos: message-question-warning-frame-134 (run
+  2026-12-05-01-dex-sync-testing-5's frame 134, the "?" warning), message-saved-frame-152 (run
+  2026-12-09-01-dex-sync-testing-2's frame 152, 已確實儲存紀錄了！), message-saved-start-frame-183
+  (run 2026-12-05-01-dex-sync-testing-10's frame 183, its first characters), logging-in-frame-24
+  and linking-frame-41 (run 2026-12-10-01-dex-sync-testing-1's frames 24 and 41). Each keeps the
+  banner, its two lines, the refusal probe's box, and in the message arrow's box only its teal.
+
+      redact_frame.py SPEC '^home\.(banner|message_arrow|message_refusal)' --line-test '^home\.message_arrow' IN OUT
 
 - saving-spinner (console A, run 2026-12-05-01-dex-sync-testing-7's failure.png, the full frame),
   saving-frame-176 and saving-frame-187 (that run's 640x360 frames 176 and 187, scaled up to

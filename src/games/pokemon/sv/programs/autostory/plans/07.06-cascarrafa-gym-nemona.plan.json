@@ -1,0 +1,321 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "PA 038, PokemonSV_AutoStory_Segment_17.cpp (checkpoint_38), up to Nemona's talk; the lifts as 02.30 rides them",
+    "notes": "Starts at Cascarrafa (West) Pokecenter's Mart counter, where 07.05 ends. Flies to Cascarrafa (North), the north-west Center, (444, 263), which lands on the same spot every time, then straight legs between landmarks on the cascarrafa map, each turned to its exact heading by the minimap's N and held straight for a measured time, each followed by one map read at its end (a step back only when off): east to the court's west stairs, up them, across the court onto the tall wall's lift, along the plaza's north side, south to the waterwheel lift and up it to the Gym's lawn, then one leg at 150 degrees through the Gym's doors into the lobby. There Nemona asks for a pre-Gym warm-up battle (its prompt answered with A) and takes the player out to the battle court; after the battle her talk and the lobby's scene with Hassel and Rika are cleared to the overworld. Where it differs from the fork: the fork walks from the south-west Center (on foot, ride to the lift, 12.8 s toward the Gym), whose timed legs end in the barber's or on shop walls; 02.30's waypoint weave can stop on the planter east of the court's stairs. Ends in the Gym's lobby after the scene."
+  },
+  "checkpoint": {
+    "id": "07.06-cascarrafa-gym-nemona",
+    "title": "Fly to Cascarrafa (North), ride up to the Gym and take Nemona's warm-up battle",
+    "events": [
+      {
+        "id": "fly_to_north_center",
+        "kind": "fly",
+        "why": "from the Mart counter to Cascarrafa (North) Pokecenter, which lands at (444, 264) every time",
+        "args": {
+          "from": "cascarrafa_west_pokecenter",
+          "to": "cascarrafa_north_pokecenter"
+        }
+      },
+      {
+        "id": "ride_to_stairs_north",
+        "kind": "walk",
+        "why": "straight east-south-east off the Center's pad, across the garden to (482, 272), north of the court's west stairs: 3 s from the landing reaches (470, 272) as Koraidon mounts, 1 s more (482, 272)",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [
+              106,
+              4000
+            ]
+          ]
+        }
+      },
+      {
+        "id": "at_stairs_north",
+        "kind": "walk",
+        "why": "one map read at the leg's end; a step back to it only when off",
+        "args": {
+          "map": "cascarrafa",
+          "by": "ride",
+          "route": [
+            {
+              "name": "stairs_north",
+              "to": [
+                482,
+                272
+              ],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "ride_up_west_stairs",
+        "kind": "walk",
+        "why": "up the court's wide west stairs, between their two lamp pillars (foot about (478, 287)), dead ahead at 194 degrees from (482, 272); 2 s ends on the court at (476, 298). A diagonal from the Center, as 02.30's waypoints, stops on the planter east of the stairs",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [
+              194,
+              2000
+            ]
+          ]
+        }
+      },
+      {
+        "id": "at_court",
+        "kind": "walk",
+        "why": "one map read at the leg's end; a step back to it only when off",
+        "args": {
+          "map": "cascarrafa",
+          "by": "ride",
+          "route": [
+            {
+              "name": "court_west",
+              "to": [
+                476,
+                298
+              ],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "ride_to_lift_foot",
+        "kind": "walk",
+        "why": "across the court to the foot of the tall wall's lift, (504, 338): 4.1 s overshoots to (508, 342) against the lift's east pillar",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [
+              145,
+              3600
+            ]
+          ]
+        }
+      },
+      {
+        "id": "at_lift_foot",
+        "kind": "walk",
+        "why": "one map read at the leg's end; a step back to it only when off",
+        "args": {
+          "map": "cascarrafa",
+          "by": "ride",
+          "route": [
+            {
+              "name": "lift_foot",
+              "to": [
+                504,
+                338
+              ],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "ride_onto_lift",
+        "kind": "walk",
+        "why": "onto the lift, which takes the player up to the plaza on foot: 1.9 s at 164 degrees from (504, 338), as 02.30's measured hold",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [
+              164,
+              1900
+            ]
+          ]
+        }
+      },
+      {
+        "id": "at_lift_top",
+        "kind": "walk",
+        "why": "the lift's top, (510, 364); the read waits out the lift",
+        "args": {
+          "map": "cascarrafa",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "lift_top",
+              "to": [
+                510,
+                364
+              ],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_to_plaza_ne",
+        "kind": "walk",
+        "why": "on foot along the plaza's north side, 6 s to (554, 376)",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [
+              107,
+              6000
+            ]
+          ]
+        }
+      },
+      {
+        "id": "at_plaza_ne",
+        "kind": "walk",
+        "why": "one map read at the leg's end; a step back to it only when off",
+        "args": {
+          "map": "cascarrafa",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "plaza_ne",
+              "to": [
+                554,
+                376
+              ],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_east_of_planter",
+        "kind": "walk",
+        "why": "on foot south at 167 degrees, east of the fountain's east planter, to (560, 400): 190 degrees straight at the waterwheel lift stops on that planter at (549, 402), while 166 degrees from (556, 376) walks clear",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [
+              167,
+              3500
+            ]
+          ]
+        }
+      },
+      {
+        "id": "at_planter_east",
+        "kind": "walk",
+        "why": "one map read at the leg's end; a step back to it only when off",
+        "args": {
+          "map": "cascarrafa",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "planter_east",
+              "to": [
+                560,
+                400
+              ],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_to_waterwheel_lift",
+        "kind": "walk",
+        "why": "on foot at 210 degrees, between the cafe tables and the lamp post by the lift, to (546, 424), north of the waterwheel lift (210 degrees from (562, 410) walks clear to (552, 424))",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [
+              210,
+              3900
+            ]
+          ]
+        }
+      },
+      {
+        "id": "at_waterwheel_north",
+        "kind": "walk",
+        "why": "one map read at the leg's end; a step back to it only when off",
+        "args": {
+          "map": "cascarrafa",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "waterwheel_north",
+              "to": [
+                546,
+                424
+              ],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_onto_waterwheel_lift",
+        "kind": "walk",
+        "why": "onto the waterwheel lift, its gate between the two wheels about (546, 437): 172 degrees from (547, 425) stops on the gate's east railing at (548, 439), while 176 degrees gets on; the hold is 2 s, as 2.5 s walks the player 20 px on across the lawn; it lifts the player to the Gym's lawn",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [
+              176,
+              2000
+            ]
+          ]
+        }
+      },
+      {
+        "id": "at_gym_lawn",
+        "kind": "walk",
+        "why": "the lawn in front of the Gym, (550, 448); the read waits out the lift",
+        "args": {
+          "map": "cascarrafa",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "gym_lawn",
+              "to": [
+                550,
+                448
+              ],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_into_gym",
+        "kind": "walk",
+        "why": "one straight leg at 150 degrees, where the Gym's red doors stand centred over the player from the lawn (camera at 150), pushed until the doors take the player in, side-stepping left and right when a push stops on the front (such as on the glass one door west of the doors). A miss stops on the Gym's front, not in the river (116 and 170 degrees walk past its east end)",
+        "args": {
+          "legs": [
+            [
+              150,
+              0
+            ]
+          ],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "nemona_battle",
+        "kind": "trainer_battle",
+        "why": "Nemona waits in the lobby and asks for a pre-Gym warm-up battle (its prompt answered with A), then takes the player out to the battle court, as at Levincia (05.05); A-mashing it instead ends in the party menu",
+        "args": {
+          "confirm_intro": true
+        }
+      },
+      {
+        "id": "after_nemona",
+        "kind": "mash_until_overworld",
+        "why": "Nemona's talk after the battle and the lobby's scene (Hassel and Rika), A then B so a reply it offers is taken, to the overworld in the lobby",
+        "args": {
+          "b_after_a": true,
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

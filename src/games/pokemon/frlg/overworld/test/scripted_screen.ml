@@ -36,7 +36,12 @@ type screen =
   | Item_menu
       (** An item's action menu over the bag (mGBA, mg-04 testing run 6: the
           Escape Rope's USE, GIVE, TOSS, CANCEL). *)
-  | Mart_list  (** A Mart's BUY list with the money box (a Switch capture). *)
+  | Mart_list of int
+      (** A Mart's BUY list with the money box (a Switch capture), the money's
+          digit cells reading this amount. *)
+  | Mart_quantity of int
+      (** The clerk's "How many would you like?" (the text box capture), the
+          quantity box's ["×NN"] reading this quantity. *)
   | Summary of string
       (** The summary's info page (a Switch capture) showing this species name
           (["ABRA"]): the text reader's species line reads it and no other. *)
@@ -75,7 +80,8 @@ let screen_name = function
   | Member_menu row -> Printf.sprintf "member menu row %d" row
   | Bag_items _ -> "bag items"
   | Item_menu -> "item menu"
-  | Mart_list -> "mart list"
+  | Mart_list money -> Printf.sprintf "mart list $%d" money
+  | Mart_quantity q -> Printf.sprintf "mart quantity %d" q
   | Summary name -> "summary " ^ name
   | Summary_at (name, level) -> Printf.sprintf "summary %s Lv %d" name level
   | Summary_page { page; species; level; _ } ->
@@ -105,7 +111,8 @@ let image = function
   | Member_menu _ -> "mail-glitch-04/mg05-mimien-menu__none.png"
   | Bag_items _ -> "emu-1/20261122-024507-05.04__bag-items-row0.png"
   | Item_menu -> "mg04-escape-rope/item-menu-escape-rope__itemmenu.png"
-  | Mart_list -> "ItemListReader/MartBuyList_eng__money.png"
+  | Mart_list _ -> "ItemListReader/MartBuyList_eng__money.png"
+  | Mart_quantity _ -> "screenshots-779/20261122-003725-01.01__dialog.png"
   | Summary _ | Summary_at _ -> "captures/sm3_s1__summary1-shiny.png"
   | Summary_page { page; _ } ->
       (* The Squirtle of these captures is shiny: pages 1 and 2 show the star. *)
@@ -333,12 +340,24 @@ let start_menu_lines =
 (* The moves page's rows ("summary_move.<row>/<NAME>"). *)
 let move_lines moves = List.mapi (Printf.sprintf "summary_move.%d/%s") moves
 
+(* A Mart's money, ones first ("mart_money.<k>/<digit>"), and its quantity
+   box's two cells from the left ("mart_quantity.<k>/<digit>"). *)
+let mart_money_lines money =
+  let digits = string_of_int money in
+  let n = String.length digits in
+  List.init n (fun k -> Printf.sprintf "mart_money.%d/%c" k digits.[n - 1 - k])
+
+let mart_quantity_lines q =
+  let digits = Printf.sprintf "%02d" q in
+  List.init 2 (fun k -> Printf.sprintf "mart_quantity.%d/%c" k digits.[k])
+
 let text_line id =
   String.starts_with ~prefix:"start_menu_name" id
   || String.starts_with ~prefix:"summary_move" id
   || String.starts_with ~prefix:species_line id
   || String.starts_with ~prefix:"bag" id
   || String.starts_with ~prefix:"summary_level" id
+  || String.starts_with ~prefix:"mart_" id
 
 let text_result screen id =
   let shown =
@@ -351,6 +370,8 @@ let text_result screen id =
     | Summary_page { page = 3; moves; _ } -> List.mem id (move_lines moves)
     | Bag_items items -> List.mem id (bag_lines items)
     | Start_menu _ -> List.mem id start_menu_lines
+    | Mart_list money -> List.mem id (mart_money_lines money)
+    | Mart_quantity q -> List.mem id (mart_quantity_lines q)
     | _ -> false
   in
   ( id,

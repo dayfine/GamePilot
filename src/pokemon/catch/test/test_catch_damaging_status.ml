@@ -45,6 +45,7 @@ let pair_policy : Catch_state.policy =
     medicines = [];
     heal_reserve = None;
     lasting_status_move = None;
+    chip_plan = None;
   }
 
 let state ~active_slot ~foe_hp foe_status : Catch_state.t =

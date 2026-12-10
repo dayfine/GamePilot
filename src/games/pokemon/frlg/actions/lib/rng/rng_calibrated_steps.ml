@@ -1,9 +1,6 @@
-module M = Menu_input
 module T = Frlg_rng.Rng_timings
 module P = Wild_rng_plan
 module RC = Frlg_rng.Rolling_calibrator
-
-let star_timeout_ms = 1000
 
 let capture_steps ~log ?(show_counters = ignore) ~find_encounter
     (plan : Capture_plan.t) =
@@ -39,11 +36,7 @@ let legacy_catch ~log ?show_counters ~find_encounter capture ~party =
         (capture_steps ~log ?show_counters ~find_encounter capture)
         capture ~party)
 
-(* Kept for good in the run folder (Effects.keep_run_frame). *)
-let keep_shiny_frame ~log ~species moment =
-  Option.iter
-    (fun path -> log ("Kept the shiny's frame: " ^ path))
-    (Effects.keep_run_frame (Printf.sprintf "shiny-%s-%s" species moment))
+let keep_shiny_frame = Summary_shiny_check.keep_shiny_frame
 
 let keep_if_shiny ~log ~species
     (reading : Frlg_readers.Shiny_encounter_reader.reading) =
@@ -51,7 +44,8 @@ let keep_if_shiny ~log ~species
   reading
 
 let make_policy_catch ~log ~reset_mode ~species ~find_encounter
-    ~visual_shiny_check ~on_miss ~config ~policy : Wild_rng.policy_catch_steps =
+    ~visual_shiny_check ~on_miss ~config ~adapt ~policy :
+    Wild_rng.policy_catch_steps =
   let detect () =
     keep_if_shiny ~log ~species
       (Frlg_readers.Shiny_encounter_detector.detect ())
@@ -65,16 +59,17 @@ let make_policy_catch ~log ~reset_mode ~species ~find_encounter
       (fun () ->
         Pokemon_catch.Catch_runner.run ~log
           (Battle_catch_steps.make ~log config)
-          policy);
+          (adapt () policy));
     finish_catch = Capture_steps.finish_catch ~log;
     hand_over = Rng_reset.hand_over ~log reset_mode;
   }
 
 let policy_catch_for ~log ?(reset_mode = Rng_reset.Mgba) ~find_encounter
-    ?(on_miss = fun ~party:_ -> ()) ~catch_mode ~visual_shiny_check capture =
+    ?(on_miss = fun ~party:_ -> ()) ?(adapt = fun () -> Fun.id) ~catch_mode
+    ~visual_shiny_check capture =
   let species = Capture_plan.target_name capture.Capture_plan.target in
   let mk =
-    make_policy_catch ~log ~reset_mode ~species ~find_encounter ~on_miss
+    make_policy_catch ~log ~reset_mode ~species ~find_encounter ~on_miss ~adapt
   in
   match (catch_mode, visual_shiny_check) with
   | P.Throw_only, false -> None
@@ -85,32 +80,9 @@ let policy_catch_for ~log ?(reset_mode = Rng_reset.Mgba) ~find_encounter
   | P.Catch_policy { policy; config }, visual_shiny_check ->
       Some (mk ~visual_shiny_check ~config ~policy)
 
-let check_open_summary ~log ~species ~slot ~read_miss () =
-  Summary_moves.open_summary slot;
-  let shiny =
-    match
-      Effects.await ~timeout_ms:star_timeout_ms Frlg_readers.Shiny_star.shiny
-    with
-    | Holds _ -> true
-    | Timeout -> false
-  in
-  log
-    (Printf.sprintf "Wild RNG: slot %d's summary %s the shiny star." slot
-       (if shiny then "shows" else "does not show"));
-  if shiny then keep_shiny_frame ~log ~species "summary";
-  let result =
-    if shiny then `Shiny
-    else if read_miss then
-      `Not_shiny (Rng_miss_calibration.read_summary_miss ())
-    else `Not_shiny None
-  in
-  M.close_to_overworld ~label:"summary" ~log;
-  result
+let check_summary = Summary_shiny_check.check_summary
 
-let check_summary ~log ~species ~slot ~read_miss =
-  Effects.with_probes
-    (Frlg_readers.Summary_screen.probes @ Frlg_readers.Shiny_star.probes)
-    (check_open_summary ~log ~species ~slot ~read_miss)
+type policy = Pokemon_catch.Catch_state.policy
 
 type rng_target = {
   seed : int;
@@ -118,6 +90,7 @@ type rng_target = {
   advance : int;
   timings : T.t;
   description : string;
+  adapt_policy : policy -> policy;
 }
 
 type spec = {
@@ -218,9 +191,7 @@ let calibrated_shiny_at ~log st slot =
    Summary read to calibrate the next try; the spec may leave it uncaught. *)
 let calibration_catch ~log st ~shiny_at ~party policy =
   log (st.label () ^ ": visual miss — catching it for calibration.");
-  let bag =
-    { Battle_catch_steps.ball_row = st.spec.cal_ball_row; heal_row = None }
-  in
+  let bag = { Battle_catch_steps.ball_row = st.spec.cal_ball_row } in
   let steps =
     Battle_catch_steps.make ~log { P.default_catch_config with bag }
   in
@@ -292,6 +263,7 @@ let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
         ~prepare;
     policy_catch =
       policy_catch_for ~log ~reset_mode:spec.reset_mode ~find_encounter ~on_miss
+        ~adapt:(fun () -> !(st.target).adapt_policy)
         ~catch_mode:spec.catch_mode ~visual_shiny_check:spec.visual_shiny_check
         spec.capture;
     shiny_at;

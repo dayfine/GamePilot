@@ -31,7 +31,9 @@ type interrupt =
           action menu; skip remaining waypoints. *)
   | Battle_over
       (** A wild battle (won or fled) or a call interrupted the walk and is
-          over; re-read position and restart the current waypoint leg. *)
+          over; restart the current waypoint leg from a read checked against
+          where the hold had taken the player, else from that dead-reckoned
+          spot, an estimate. *)
 
 type game_steps = {
   read_position :
@@ -46,8 +48,11 @@ type game_steps = {
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
       (** Turn the camera to a compass heading in degrees clockwise from north.
       *)
-  walk_forward : hold_ms:int -> unit;
-      (** Hold the left stick forward for [hold_ms] and release. *)
+  walk_forward : hold_ms:int -> int;
+      (** Hold the left stick forward for [hold_ms] and release; the ms held
+          before the overworld went, when the hold sees it (a ride,
+          {!Timed_hold.hold_measured}); on foot the hold runs blind and returns
+          [hold_ms], an upper bound. *)
   read_on_map :
     around:Stick_walk.Map_leg.point * float ->
     (Stick_walk.Map_leg.point, Engine_run.Failure.cause) result;
@@ -59,6 +64,10 @@ type game_steps = {
   log : string -> unit;  (** Log progress lines. *)
 }
 (** What waypoint walking reads and does in the game. *)
+
+val estimate_hold_ms : int
+(** The longest hold from an estimate (3000 ms): a spot no read confirmed
+    ({!Dead_reckoning}) is held from that long, then read. *)
 
 val walk_route :
   ?start:Stick_walk.Map_leg.point ->
