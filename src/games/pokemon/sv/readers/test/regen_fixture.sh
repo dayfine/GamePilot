@@ -139,7 +139,10 @@
 # overworld with no menu: 05.18 testing-5's failure frame at night, a yellow
 # sign and a yellow stripe where the party cards would be, 2026-12-06; and
 # Scarlet over a Pokémon Center's yellow floor, 640 wide, the menu on the
-# lead's card and shut, 01.12 testing-7 and testing-3, 2026-12-02; PNG,
+# lead's card and shut, 01.12 testing-7 and testing-3, 2026-12-02; and
+# yellow that is no card, 640 wide: the Options list's highlighted row
+# (2026-11-30), sand under the lead's card (04.01 testing-5), a summary's
+# Remember Moves row and a gym's yellow and red banner, 2026-12-07; PNG,
 # each redacted to the probed boxes by redact_frame.py with KEEP
 # 'sv\.(main_menu|menu_)') probed with Main_menu's, Menu_highlight's and
 # Menu_rows' strips (write_probe_spec.exe main-menu), shifted as the radar's.
@@ -159,10 +162,20 @@
 # images/battle-bag-icons (console A's Scarlet battle Bag in Traditional
 # Chinese, 640-wide run frames of 2026-12-09; Violet's overworld Bag in
 # English, a 640-wide frame of 2026-12-09; both games' overworld Bag, 1080p
-# captures of 2026-12-05, Medicine and Other Items; PNG, each redacted by
+# captures of 2026-12-05, Medicine and Other Items; Violet's Medicine pocket
+# with an Antidote, 640-wide battle frames and 1080p overworld captures of
+# 2026-12-09; PNG, each redacted by
 # redact_frame.py with KEEP 'sv\.battle_bag') probed with Battle_bag's boxes
 # and Battle_bag_icons' cells (write_probe_spec.exe battle-bag-icons), shifted
 # as the radar's.
+#
+# And fixtures/mart.probes.jsonl and its .shifted.probes.jsonl: images/mart
+# (console A's Violet at the Area Three Pokécenter's Mart, 2026-12-09: the
+# clerk's menu, the buying list with its quantity box and pay prompt, the
+# screens around them, a Star barrage and its bell's Yes/No prompt upscaled
+# from 640x360; PNG, each redacted to the probed boxes by
+# redact_frame.py with KEEP 'sv\.mart') probed with Mart_screens' boxes
+# (write_probe_spec.exe mart), shifted as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -505,3 +518,16 @@ cp "$here"/images/wild-ball/*.png "$wb"
   "$wb/shifted" $(ls *.png))
 (cd "$wb/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/wild-ball.shifted.probes.jsonl"
+
+mt="$work/mart"
+mkdir -p "$mt/shifted"
+for dir in "$mt" "$mt/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" mart > "$dir/spec.json"
+done
+cp "$here"/images/mart/*.png "$mt"
+(cd "$mt" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/mart.probes.jsonl"
+(cd "$here/images/mart" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$mt/shifted" $(ls *.png))
+(cd "$mt/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/mart.shifted.probes.jsonl"

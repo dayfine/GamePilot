@@ -22,6 +22,11 @@ type setup = {
   options : Run_options.t;
   info : Run_record.info;
   watch : Daemon_process.watch option;
+  party_save : Census_cache.save option;
+      (** The console's save, whose kept party (Party_upkeep) the party read
+          uses and keeps; [None] on mGBA. *)
+  full_party_read : bool;
+      (** --full-party-read: read every member, the kept party unused. *)
 }
 
 let ( let* ) = Result.bind
@@ -149,8 +154,12 @@ let check_start setup id start reads log () =
   reads.place <- place setup id start log;
   Ok ()
 
-let read_party reads log () =
-  reads.members <- Frlg_checkpoints.Postcondition_reads.party_summary ~log;
+let read_party setup record reads log () =
+  reads.members <-
+    Party_upkeep.read ~log
+      ~run:(Filename.basename record.Run_record.dir)
+      ~use_kept:(not setup.full_party_read)
+      setup.party_save;
   Ok ()
 
 let read_trainer_card needs reads log () =
@@ -169,7 +178,7 @@ let actions setup ~picture record id start ((needs, _) as all) reads log =
   [
     ("soft_reset", action (soft_reset setup ~picture record id reads log));
     ("check_start", action (check_start setup id start reads log));
-    ("read_party", action (read_party reads log));
+    ("read_party", action (read_party setup record reads log));
     ("read_trainer_card", action (read_trainer_card needs reads log));
     ("verdict", action (judge record all reads log));
   ]

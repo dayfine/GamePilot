@@ -36,7 +36,7 @@
       {
         "id": "forest_east",
         "kind": "legs",
-        "action": "run",
+        "action": "walk",
         "args": {
           "legs": [
             {
@@ -63,7 +63,7 @@
       {
         "id": "forest_north",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "ViridianForest",
@@ -78,7 +78,7 @@
       {
         "id": "forest_exit",
         "kind": "legs",
-        "action": "run",
+        "action": "walk",
         "args": {
           "legs": [
             {
@@ -133,7 +133,7 @@
       {
         "id": "forest_gate",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "Route2_ViridianForest_NorthEntrance",
@@ -149,7 +149,7 @@
       {
         "id": "pewter_nurse",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "PewterCity_PokemonCenter_1F",

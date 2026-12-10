@@ -25,8 +25,7 @@ val load : unit -> (t, string) result
 
 val stock : t -> badges:int -> (stock_item list, string) result
 (** The list with [badges] badges: the entry with the most badges up to
-    [badges]. An error when there is none, or when it is not yet read off a
-    console ([seen] false). *)
+    [badges]. An error when there is none. *)
 
 type line = { line_item : string; quantity : int }
 (** A plan's [{"item": ..., "quantity": ...}]. *)

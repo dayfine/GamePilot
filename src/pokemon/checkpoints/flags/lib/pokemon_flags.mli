@@ -17,10 +17,14 @@ type checkpoint_flags = {
 val checkpoint_defaults : checkpoint_flags
 (** No state, log or party; the program's default port; running. *)
 
-type series = { common : checkpoint_flags; make_room : string option }
+type series = {
+  common : checkpoint_flags;
+  make_room : string option;
+  full_party_read : bool;
+}
 (** A series' Pokémon flags: --party, --center, --walk, --end-check-only and
     --grind-battles for its runs ([common]; their port is the series' --port),
-    and --make-room MAP. *)
+    --make-room MAP and --full-party-read. *)
 
 type flags = series Run_flags.flags
 (** [gamepilot run]'s flags over the Pokémon grid rules. *)

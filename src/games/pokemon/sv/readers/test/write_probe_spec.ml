@@ -41,7 +41,8 @@
    ({!Sv_readers.Orthworm_in_sight}); given [main-menu], the main menu's
    cursor on either side ({!Sv_readers.Main_menu}, {!Sv_readers.Menu_highlight},
    {!Sv_readers.Menu_rows}); given [wild-ball], the X under a wild
-   battle's ball button ({!Sv_readers.Wild_ball_button}). Each
+   battle's ball button ({!Sv_readers.Wild_ball_button}); given [mart],
+   a Poké Mart's clerk menu and buying list ({!Sv_readers.Mart_screens}). Each
    template is named by
    its file, which the script copies beside the spec. *)
 
@@ -194,6 +195,7 @@ let () =
       print
         (Sv_readers.Wild_ball_button.probes ~picture:native
            ~template:(base Sv_readers.Wild_ball_button.template))
+  | [| _; "mart" |] -> print (Sv_readers.Mart_screens.probes ~picture:native)
   | [| _; "dex-rewards" |] -> print (dex_rewards_probes ~gray:false)
   | [| _; "dex-counts" |] -> print (dex_rewards_probes ~gray:true)
   | [| _; tag |] -> print (new_game_probes tag)
@@ -204,4 +206,4 @@ let () =
          | map-place-menu | pokecenter-icons | fast-travel-icons | ride | \
          battle-menu | dex-rewards | dex-counts | remember-moves | evolution | \
          white-triangle | battle-status | battle-bag | orthworm | main-menu | \
-         wild-ball | battle-bag-icons"
+         wild-ball | battle-bag-icons | mart"

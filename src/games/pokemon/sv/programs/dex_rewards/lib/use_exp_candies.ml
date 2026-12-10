@@ -99,10 +99,11 @@ let rec open_menu steps tries =
         : screen option);
     open_menu steps (tries + 1))
 
-(* The menu's cursor as a place: the party card before the rows. *)
+(* The menu's cursor as a place: the party column before the rows, so the
+   fork's move to the list (Right) comes first. *)
 let menu_place s =
   match s.menu with
-  | Some Party -> Some (-1)
+  | Some (Party _) -> Some (-1)
   | Some (Row r) -> Some r
   | None -> None
 

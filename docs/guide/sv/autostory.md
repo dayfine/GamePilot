@@ -177,11 +177,12 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 05.19-ride-to-poison-center | Ride to the Area Three Pokecenter by the Poison base |
 | 05.20-poison-base-clive-grunt | Poison base: Clive and the gate grunt |
 | 05.21-poison-base-barrage-atticus | Poison base: Star Barrage and Atticus |
+| 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 9609411ebd45 -->
+<!-- plans: e80850fdd1ac -->
 <!-- /generated -->
 
 ## When it stops
