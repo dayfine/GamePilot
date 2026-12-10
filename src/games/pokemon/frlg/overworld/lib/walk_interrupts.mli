@@ -67,8 +67,8 @@ val message :
   unit ->
   Grid_walker.Leg_interrupt.t
 (** The white text box, timed back by [delay_ms]: B until it closes, then a
-    trainer's battle fought with [fight_trainer], else {!Trainer_battle}.
-    Raises {!Message_stuck} if the box does not close. *)
+    trainer's battle fought with [fight_trainer], else {!Trainer_battle}. Raises
+    {!Message_stuck} if the box does not close. *)
 
 val for_leg :
   delays:delays ->
