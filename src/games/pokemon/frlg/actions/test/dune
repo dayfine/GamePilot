@@ -24,6 +24,7 @@
   test_checkpoint_game
   test_action_requests
   test_mart_sell
+  test_mart_buy
   test_menu_actions
   test_grind
   test_member_level
@@ -69,6 +70,7 @@
   test_checkpoint_game
   test_action_requests
   test_mart_sell
+  test_mart_buy
   test_menu_actions
   test_grind
   test_member_level
