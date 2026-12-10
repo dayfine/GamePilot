@@ -81,7 +81,7 @@ lavender_north_wall: ok, on LavenderTown (11, 8) south
 below_center_door: ok, on LavenderTown (6, 9) west
 lavender_nurse: ok, on LavenderTown_PokemonCenter_1F (7, 4) north
 == birth_island/plans/00-to-birth-island.plan.json
-to_vermilion_harbor_sailor: ok, on VermilionCity (23, 33) east
+to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 to_birth_island_exterior: ok, on BirthIsland_Exterior (15, 24) north
 == birth_island/plans/01-triangle-puzzle.plan.json
 to_triangle_0: ok, on BirthIsland_Exterior (15, 13) north

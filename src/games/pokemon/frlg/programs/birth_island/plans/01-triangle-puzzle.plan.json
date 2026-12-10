@@ -225,7 +225,7 @@
           ],
           "facing": "north"
         },
-        "why": "Final approach step 1/3 north from (15, 14) to (15, 13). Explicit step events are used for the final leg because BirthIsland_Exterior.json statically lists the meteorite NPC at (15, 12), which would cause a route to detour around it in 5 steps and exceed the 3-step cap."
+        "why": "Final approach step 1/3 north from (15, 14) to (15, 13). Explicit steps keep the final leg to exactly 3 (the cap); the meteorite's map tile (15, 12) is free since interaction 0 (Scene_removed_people)."
       },
       {
         "id": "step_final_2",

@@ -32,12 +32,12 @@
           "target": {
             "map": "VermilionCity",
             "tiles": [
-              [23, 33]
+              [24, 32]
             ],
-            "facing": "east"
+            "facing": "south"
           }
         },
-        "why": "Walk south through Vermilion City onto the harbor pier, directly west of LOCALID_VERMILION_FERRY_SAILOR at (24, 33)."
+        "why": "Walk south through Vermilion City onto the harbor pier, directly above LOCALID_VERMILION_FERRY_SAILOR at (24, 33), facing him, as navel_rock 00 does: the walk to (23, 33) beside him stopped a tile short on the console."
       },
       {
         "id": "sail_birth_island",

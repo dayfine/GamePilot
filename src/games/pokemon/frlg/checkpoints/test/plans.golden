@@ -293,7 +293,7 @@ no repeat
 == birth_island/plans/00-to-birth-island.plan.json
 frlg 00-to-birth-island from anywhere outdoors: 2 game_action, 2 route
 fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
-to_vermilion_harbor_sailor: [run] route to VermilionCity (23, 33) east
+to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 sail_birth_island: [ferry] game_action {"to":"BirthIsland"} => BirthIsland_Harbor (8, 5) south
 to_birth_island_exterior: [run] route to BirthIsland_Exterior (15, 24) north
 retries 0
