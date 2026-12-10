@@ -722,6 +722,36 @@ let test_restart_that_creeps_does_not_step_aside _ =
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that (List.mem Sv_walk.Sidestep.hold_ms !walks) (equal_to false)
 
+(* Console A, 08.05 on Violet (2026-12-10): by Medali's Gym the quest marker
+   and the party icons cover the minimap's centre, so after the junction no
+   read came at all and the ride ended on an estimate short of the door mat.
+   With no two reads agreeing, the map check reads between the estimate and
+   the pin. *)
+let gym_door_mat = wp "gym_door_mat" 2152. 542.
+
+let test_unread_arrival_is_read_on_the_map _ =
+  let calls, read_on_map = map_reads (Ok (pt 2151. 543.)) in
+  let steps, _, walks = fake_game_steps ~read_on_map [ Some (pt 2138. 547.) ] in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ gym_door_mat ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !calls) (equal_to 1);
+  assert_that (List.length !walks) (equal_to 1)
+
+(* The map does not read either: the estimate stays unconfirmed, and the
+   walk's end fails as before. *)
+let test_unread_arrival_with_no_map_stays_unconfirmed _ =
+  let calls, read_on_map =
+    map_reads (Error (Engine_run.Failure.cause "map_failed" "no map"))
+  in
+  let steps, _, walks = fake_game_steps ~read_on_map [ Some (pt 2138. 547.) ] in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Ride [ gym_door_mat ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to "arrival_not_confirmed"));
+  assert_that (List.length !calls) (equal_to 1);
+  assert_that (List.length !walks) (equal_to 1)
+
 let test_map_that_does_not_close_fails _ =
   let _, read_on_map =
     map_reads (Error (Engine_run.Failure.cause "overworld_failed" "stuck"))
@@ -826,6 +856,10 @@ let () =
            >:: test_restart_that_progresses_does_not_step_aside;
            "restarts that creep closer do not step aside"
            >:: test_restart_that_creeps_does_not_step_aside;
+           "an arrival no reads confirm is read on the map"
+           >:: test_unread_arrival_is_read_on_the_map;
+           "an arrival neither reads nor the map confirm stays unconfirmed"
+           >:: test_unread_arrival_with_no_map_stays_unconfirmed;
            "a map that does not close fails the walk"
            >:: test_map_that_does_not_close_fails;
            "the tolerance grows with the hold" >:: test_reckon_tolerance;

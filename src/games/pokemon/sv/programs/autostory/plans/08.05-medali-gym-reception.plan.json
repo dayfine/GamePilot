@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "PA 061, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_61)",
-    "notes": "Starts at the Medali (West) Pokecenter, where 08.04 ends. Flies to it to start from its landing, then rides the town's pale street north-east on the stitched map porto_marinada_medali to the Gym's door mat at (2152, 542), where its glass doors (the Gym's logo on them) face the street, and pushes east at 98 degrees into them. Nemona talks inside; A through it, then forward pressing A to the receptionist and A through her talk, as the fork does. Where it differs from the fork: the fork's walk (344 degrees for 3.2 s, its marker 1, then 156 degrees into the Gym) assumed another landing and rode out of town west-north-west from this one, so the walk to the doors is a map walk along the street. A retry reloads the save where the fork flies away and back to clear the minimap. Ends in the Gym's lobby after the receptionist."
+    "notes": "Starts at the Medali (West) Pokecenter, where 08.04 ends. Flies to it to start from its landing, then rides the town's pale street north-east on the stitched map porto_marinada_medali to the Gym's door mat at (2152, 542), where its glass doors (the Gym's logo on them) face the street, and pushes east at 98 degrees into them. Nemona talks inside; A through it, then forward pressing A to the receptionist, as the fork does, and B through her talk. Where it differs from the fork: her talk is cleared with B only, as at Cortondo's reception, because a queued A talks to her again and her repeat talk's Yes/No blocks the save; and the fork's walk (344 degrees for 3.2 s, its marker 1, then 156 degrees into the Gym) assumed another landing and rode out of town west-north-west from this one, so the walk to the doors is a map walk along the street. A retry reloads the save where the fork flies away and back to clear the minimap. Ends in the Gym's lobby after the receptionist."
   },
   "checkpoint": {
     "id": "08.05-medali-gym-reception",
@@ -87,10 +87,9 @@
       {
         "id": "after_receptionist",
         "kind": "mash_until_overworld",
-        "why": "the receptionist's talk (the Treasure Eatery's secret menu is the Gym test), as the fork's clear_dialog to the overworld",
+        "why": "the receptionist's talk (the Treasure Eatery's secret menu is the Gym test), as the fork's clear_dialog to the overworld; B only, as at Cortondo's reception, so a queued A does not talk to her again (her repeat talk asks a Yes/No the save cannot pass)",
         "args": {
-          "button": "A",
-          "b_after_a": true,
+          "button": "B",
           "stop_on_overworld": true
         }
       }
