@@ -16,8 +16,9 @@ type verdict =
       (** the player is here, outside the radius: two reads agree, read on the
           map when far from the estimate; the walk goes on from here *)
   | Unconfirmed
-      (** no two reads agree, or two agree far off the estimate and the map
-          check does not read them: the estimate stays an estimate *)
+      (** no two reads agree and the map check between the estimate and the pin
+          does not read, or two agree far off the estimate and the map check
+          does not read them: the estimate stays an estimate *)
 
 val radius : Stick_walk.Move_physics.t -> Stick_walk.Map_leg.waypoint -> float
 (** The larger of the physics' arrival distance and the waypoint's stop radius.
@@ -32,8 +33,8 @@ val check :
   (verdict, Engine_run.Failure.cause) result
 (** [check steps physics w pos ~reckoned]: an arrival at [pos], logged. A read
     [pos] ([reckoned = 0]) stands; an estimate stands once two reads agree near
-    it. Two reads far off it stand only if the map check reads them; if it does
-    not read, the estimate stays [Unconfirmed]. *)
+    it, or on the map check when two agree far off it or none agree; else it
+    stays [Unconfirmed]. *)
 
 val at_walk_end :
   name:string ->

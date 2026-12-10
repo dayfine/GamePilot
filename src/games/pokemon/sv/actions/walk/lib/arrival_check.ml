@@ -53,6 +53,22 @@ let checked_read steps ~estimate (p : Leg.point) =
         ~fallback:"the two reads are not taken"
   | _ -> Ok (Some p)
 
+let log_unread (steps : Walk_reads.game_steps) (w : Leg.waypoint) e =
+  steps.log
+    (Printf.sprintf
+       "no two reads confirm the estimate %s at %s: checking on the map."
+       (point_text (Some e)) w.name)
+
+(* No two reads agree at the arrival: the minimap's centre can be covered
+   (Medali's Gym quest marker), so the map check reads between the estimate
+   and the pin; when the map does not read, the estimate stays an estimate. *)
+let unread_on_map steps (w : Leg.waypoint) = function
+  | Some e ->
+      log_unread steps w e;
+      Walk_reads.map_check_between steps e w.pin
+        ~fallback:"the estimate stays an estimate"
+  | None -> Ok None
+
 let verdict steps physics (w : Leg.waypoint) estimate = function
   | Some p when near_pin physics w p ->
       steps.Walk_reads.log
@@ -72,7 +88,8 @@ let check_estimate (steps : Walk_reads.game_steps) physics (w : Leg.waypoint)
   let* read =
     match read with
     | Some p when not (near_pin physics w p) -> checked_read steps ~estimate p
-    | _ -> Ok read
+    | Some _ -> Ok read
+    | None -> unread_on_map steps w estimate
   in
   Ok (verdict steps physics w estimate read)
 
