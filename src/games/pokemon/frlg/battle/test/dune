@@ -55,3 +55,18 @@
   image_probe_fixtures)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_move_blocked)
+ (modules test_move_blocked)
+ (deps battle_look.mgba.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.pokemon_battle
+  gamepilot.frlg_battle
+  image_probe_fixtures)
+ (preprocess
+  (pps ppx_deriving.show)))

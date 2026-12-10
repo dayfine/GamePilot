@@ -15,6 +15,7 @@ type event =
 type move_result =
   | Chosen
   | Refused
+  | Blocked
   | Other_move of string
   | Not_done of string
 

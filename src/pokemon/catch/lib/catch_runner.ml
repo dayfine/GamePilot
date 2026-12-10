@@ -8,7 +8,7 @@ type event =
   | Battle_lost
   | Unexpected of string
 
-type executed = Done | Move_refused
+type executed = Done | Move_refused | Move_blocked
 
 type game_steps = {
   next_event : unit -> (event, string) result;
@@ -42,6 +42,8 @@ type counters = {
   fallback_status_misses : int;
   last_status_turn : status_turn;
   moves_out : (int * int) list;
+  moves_blocked : (int * int) list;
+  status_blocks : int;
   hits : Member_hits.seen;
 }
 
@@ -56,6 +58,8 @@ let empty_counters =
     fallback_status_misses = 0;
     last_status_turn = No_status_turn;
     moves_out = [];
+    moves_blocked = [];
+    status_blocks = 0;
     hits = Member_hits.nothing_seen;
   }
 
@@ -98,7 +102,7 @@ let record_command policy state c = function
       let summary =
         { (bump_turn c.summary) with switches = c.summary.switches + 1 }
       in
-      { c with summary }
+      { c with summary; moves_blocked = [] }
   | Heal_active | Use_medicine _ ->
       let summary =
         { (bump_turn c.summary) with heals = c.summary.heals + 1 }
@@ -119,6 +123,8 @@ let sync_state (state : Catch_state.t) fainted c =
       List.fold_left
         (fun acc out -> if List.mem out acc then acc else out :: acc)
         state.moves_out c.moves_out;
+    moves_blocked = c.moves_blocked @ state.moves_blocked;
+    status_blocks = max state.status_blocks c.status_blocks;
     turn = max state.turn c.summary.turns;
     balls_thrown = max state.balls_thrown c.summary.balls_thrown;
     fainted = merge_fainted state.fainted fainted;
@@ -184,6 +190,22 @@ let refuse_move ~log (state : Catch_state.t) c m =
        m state.active_slot);
   { c with moves_out = (state.active_slot, m) :: c.moves_out }
 
+(* A move the game blocked for now (Taunt): no turn, no use, no miss; it
+   stays blocked until its member leaves the field. *)
+let block_move ~log policy (state : Catch_state.t) c m =
+  log
+    (Printf.sprintf "Move %d of slot %d blocked (Taunt): a switch out clears it"
+       m state.active_slot);
+  let status_blocks =
+    if Role_moves.status policy state m then c.status_blocks + 1
+    else c.status_blocks
+  in
+  {
+    c with
+    moves_blocked = (state.active_slot, m) :: c.moves_blocked;
+    status_blocks;
+  }
+
 let execute_command ~log steps policy state c cmd =
   log ("Action: " ^ Catch_state.describe_command cmd);
   match (steps.execute cmd, cmd) with
@@ -191,7 +213,9 @@ let execute_command ~log steps policy state c cmd =
       let c = after_heal policy state (record_command policy state c cmd) cmd in
       Either.Left c
   | Ok Move_refused, Use_move m -> Either.Left (refuse_move ~log state c m)
-  | Ok Move_refused, _ ->
+  | Ok Move_blocked, Use_move m ->
+      Either.Left (block_move ~log policy state c m)
+  | Ok (Move_refused | Move_blocked), _ ->
       let reason = "game steps refused a command that is not a move" in
       Either.Right (Failed { reason; summary = c.summary })
   | Error reason, _ -> Either.Right (Failed { reason; summary = c.summary })
@@ -209,7 +233,13 @@ let handle_forced_switch ~log steps policy fainted c fainted_slot =
   let fainted =
     if List.mem fainted_slot fainted then fainted else fainted_slot :: fainted
   in
-  let c = { c with hits = Member_hits.fainted c.hits ~slot:fainted_slot } in
+  let c =
+    {
+      c with
+      hits = Member_hits.fainted c.hits ~slot:fainted_slot;
+      moves_blocked = [];
+    }
+  in
   match Catch_policy.next_send_in policy ~fainted with
   | None ->
       let reason = "no healthy send-in left" in

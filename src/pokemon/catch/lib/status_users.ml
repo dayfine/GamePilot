@@ -23,10 +23,14 @@ let setters policy state =
         state.fallback_status_misses );
     ]
 
-(* Given up whatever its HP: its move is used up or does not land. *)
+let max_status_blocks = 4
+
+(* Given up whatever its HP: its move is used up, does not land, or the foe
+   blocks it each time it comes back in. *)
 let spent policy state ((ss : role_config), uses, misses) =
   move_out state ss.slot ss.move_slot
   || uses >= status_move_pp || out_of_tries policy misses
+  || state.status_blocks >= max_status_blocks
 
 let faints_on_switch_in state (ss : role_config) =
   Member_hits.moves_left state ss.slot = Some 0
@@ -57,6 +61,30 @@ let move_for policy state (ss : role_config) =
       lasting
   | _ -> ss.move_slot
 
+(* Who goes in so the status user's block clears: the wall, else the False
+   Swiper, else the first send-in; never the member on the field, a fainted
+   one, or one sure to faint on its switch-in. *)
+let relief policy state =
+  let wall = Option.map (fun (w : wall_config) -> w.slot) policy.wall in
+  let swiper =
+    Option.map (fun (fs : false_swipe_config) -> fs.slot) policy.false_swiper
+  in
+  let can_go_in slot =
+    slot <> state.active_slot
+    && (not (is_fainted state slot))
+    && Member_hits.moves_left state slot <> Some 0
+  in
+  List.find_opt can_go_in
+    (List.filter_map Fun.id [ wall; swiper ] @ policy.send_in_order)
+
+(* Taunt (and Disable, Torment) ends on a switch out in Gen 3: the blocked
+   status user goes out to [relief] and comes back for another try. With no
+   one to go in, the move itself: a block costs no turn, and
+   [max_status_blocks] bounds the tries. *)
 let use policy state (ss : role_config) =
-  if state.active_slot = ss.slot then Use_move (move_for policy state ss)
-  else Switch_to ss.slot
+  if state.active_slot <> ss.slot then Switch_to ss.slot
+  else
+    let move = move_for policy state ss in
+    match (move_blocked state ss.slot move, relief policy state) with
+    | true, Some slot -> Switch_to slot
+    | true, None | false, _ -> Use_move move

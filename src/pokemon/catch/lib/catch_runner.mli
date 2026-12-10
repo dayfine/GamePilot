@@ -3,8 +3,9 @@
     forced switch-ins to {!Catch_policy.next_send_in}, and pauses rather than
     risk a flee or stray input on an unexpected prompt or a spent limit. It
     counts the status-move turns that left the foe without a status, keeps a
-    move the game refused ({!Move_refused}) as out of PP for the battle, and
-    keeps each member's HP seen and largest hit ({!Member_hits}). *)
+    move the game refused ({!Move_refused}) as out of PP for the battle, a move
+    it blocked ({!Move_blocked}) as blocked until its member leaves the field,
+    and each member's HP seen and largest hit ({!Member_hits}). *)
 
 (** Next observable event in an ongoing wild catch battle. *)
 type event =
@@ -36,6 +37,11 @@ type executed =
           confirming it did not start the turn. The steps are back on the action
           menu and no turn was used; the runner lists the move in
           {!Catch_state.t.moves_out} for the rest of the battle. *)
+  | Move_blocked
+      (** A {!Catch_state.Use_move} the game turned down for now, PP left
+          (Taunt): back on the action menu, no turn used. Kept in
+          {!Catch_state.t.moves_blocked} until its member leaves the field;
+          neither a status use nor a miss. *)
 
 type game_steps = {
   next_event : unit -> (event, string) result;

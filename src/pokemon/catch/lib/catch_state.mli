@@ -64,6 +64,14 @@ type t = {
           (no PP left, read when the move was chosen): the policy never picks
           one again, and falls back as it does when that role's Pokémon has
           fainted or its counted PP ran out. *)
+  moves_blocked : (int * int) list;
+      (** [(party slot, move slot)] pairs the game turned down for now with a
+          message, back to the move menu with no turn used (Taunt; Disable and
+          Torment show the same way), as {!Catch_runner} keeps them: blocked
+          while that member stays on the field, which a switch clears. *)
+  status_blocks : int;
+      (** Times a status user's move was blocked so far in this battle; at
+          {!Status_users.max_status_blocks} the status users are given up. *)
   hp_seen : (int * float) list;
       (** [(party slot, HP ratio)] each member had when last seen on the field
           at an action menu, as {!Catch_runner} keeps it; a slot not listed is
@@ -85,8 +93,8 @@ val observed :
   t
 (** The state a game's steps read at an action menu: no fainted slots, and the
     counts {!Pokemon_catch.Catch_runner} keeps itself (setup, wall heals, status
-    uses and misses, moves out of PP, HP seen and hits taken) at zero for the
-    runner to fill in, and no medicines. *)
+    uses, misses and blocks, moves out of PP or blocked, HP seen and hits taken)
+    at zero for the runner to fill in, and no medicines. *)
 
 val is_fainted : t -> int -> bool
 (** Whether the party slot is listed in [fainted]. *)
@@ -94,6 +102,10 @@ val is_fainted : t -> int -> bool
 val move_out : t -> int -> int -> bool
 (** [move_out state slot move_slot]: whether the move is listed in [moves_out].
 *)
+
+val move_blocked : t -> int -> int -> bool
+(** [move_blocked state slot move_slot]: whether the member on the field is
+    [slot] and the move is listed in [moves_blocked]. *)
 
 type setup_config = {
   slot : int;  (** 1-based party slot that uses the setup move. *)

@@ -33,13 +33,37 @@ let shows ?(timeout_ms = menu_timeout_ms) pred =
 
 let move_menu_gone m = not (Battle_screen.move_menu m)
 
+(* A move the game will not use now ("PARASECT can't use SPORE after the
+   TAUNT!"; Disable and Torment alike) shows its message at once, with the
+   arrow, and brings the move menu back with no turn: B on the arrow, then B
+   from the menu to the action menu. A move used goes on to its turn, whose
+   next menu is the action menu: nothing within [block_watch_ms] (the Taunt
+   message's arrow showed within 1.2 s on console B, 2026-12-09) is a move
+   used. Not in the fork, whose FRLG battles read no Taunt: GamePilot's own. *)
+let block_watch_ms = 2500
+
+let menu_or_arrow m =
+  Battle_screen.move_menu m || Battle_text_arrow.advance_arrow m
+
+let back_from_menu () : Pokemon_battle.Battle.move_result =
+  tap_all [ Wire.B ];
+  Blocked
+
+let blocked_or_chosen () : Pokemon_battle.Battle.move_result =
+  match Effects.await ~timeout_ms:block_watch_ms menu_or_arrow with
+  | Timeout -> Chosen
+  | Holds m when Battle_screen.move_menu m -> back_from_menu ()
+  | Holds _ ->
+      tap_all [ Wire.B ];
+      if shows Battle_screen.move_menu then back_from_menu () else Chosen
+
 let target_chosen target : Pokemon_battle.Battle.move_result =
   tap_all (Battle_cursor.target target @ [ Wire.A ]);
-  if shows move_menu_gone then Chosen
+  if shows move_menu_gone then blocked_or_chosen ()
   else Not_done "the move menu stayed up after the target"
 
 let choose_target target : Pokemon_battle.Battle.move_result =
-  if shows ~timeout_ms:target_cursor_ms move_menu_gone then Chosen
+  if shows ~timeout_ms:target_cursor_ms move_menu_gone then blocked_or_chosen ()
   else target_chosen target
 
 let other_name read_move_name ~slot ~expect =

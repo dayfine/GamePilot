@@ -55,6 +55,10 @@ type move_result =
   | Refused
       (** The game turned it down (no PP left, Disable) and the action menu is
           back. *)
+  | Blocked
+      (** The game turned it down for now with a message, PP left, and the
+          action menu is back: in FRLG, Taunt (Disable and Torment show the same
+          way). A switch out clears it. *)
   | Other_move of string
       (** The slot holds this move, not the one the script names; the steps went
           back to the action menu without choosing. *)
