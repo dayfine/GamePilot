@@ -121,8 +121,9 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
   Result.iter_error
     (fun c -> raise (Walk_failed c))
     (Walked_tiles.walk_rest ~log:t.log
-       ~may_be_blocked:(Walked_tiles.may_be_blocked t.world leg) spec ~before
-       ~hold:(fun rest -> ignore (hold_spec rest : Grid_walker.Watch_along.t)))
+       ~may_be_blocked:(Walked_tiles.may_be_blocked t.world leg)
+       ~wild spec ~before ~hold:(fun rest ->
+         ignore (hold_spec rest : Grid_walker.Watch_along.t)))
 
 let check_step_off t (leg : Connected_maps.place Grid_planning.Leg.t) =
   if
