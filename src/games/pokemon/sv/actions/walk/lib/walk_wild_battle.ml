@@ -46,7 +46,7 @@ let step_toward_fight steps slot =
   else if slot = run_slot then Input.press steps.submit Wire.Down
   else Input.press steps.submit Wire.Up
 
-(* [moves]: how long the move menu has stayed up ({!Move_menu_watch}). *)
+(* [moves]: the move menu's slots refused this turn ({!Move_menu_watch}). *)
 type fight = {
   turns : int;
   on_menu : bool;
@@ -77,6 +77,14 @@ let won steps f =
     (fun () -> Map_walk.Battle_over)
     (After_wild_win.clear (after_steps steps))
 
+(* Logs the slot this look found refused, if any. *)
+let log_refusal steps ~before moves =
+  let earlier = List.length (Move_menu_watch.refused before) in
+  match Move_menu_watch.refused moves with
+  | slot :: rest when List.length rest = earlier ->
+      steps.log (Printf.sprintf "move slot %d refused (no PP left?)." slot)
+  | _ -> ()
+
 (* The battle menu: a new turn when it has just come back. *)
 let rec fight_on_menu steps f slot =
   let turns = if f.on_menu then f.turns else f.turns + 1 in
@@ -106,21 +114,35 @@ and fight_until_overworld steps f =
     | Some slot -> fight_on_menu steps f slot
     | None -> fight_off_menu steps f s
 
-(* Off the battle menu: one read of the move menu, its time counted, then
-   one step, or a flee when it has stayed up too long. *)
+(* On the move menu: A on the cursor's move, Down past a refused one, a flee
+   once all 4 are refused. GamePilot's own: the fork's walk battles press
+   Down after 3 tries of a move and never flee ({!Move_menu_watch}). *)
+and fight_on_moves steps f step =
+  match step with
+  | Move_menu_watch.All_refused ->
+      give_up steps "every move was refused (no PP left?)"
+  | Next_slot ->
+      Input.press steps.submit Wire.Down;
+      fight_until_overworld steps { f with pressed_at = steps.now () }
+  | Press_a ->
+      Input.press steps.submit Wire.A;
+      fight_until_overworld steps { f with pressed_at = steps.now () }
+
+(* Off the battle menu: one read of the move menu, the refusals counted,
+   then one step. *)
 and fight_off_menu steps f s =
   let move = steps.read_move_slot () in
-  let on_moves = Option.is_some move in
-  let now = steps.now () in
-  if Move_menu_watch.stuck f.moves ~now ~on_moves then
-    give_up steps "the move menu stayed up (no PP left?)"
-  else
-    let moves = Move_menu_watch.observe f.moves ~now ~on_moves in
-    let pressed_at =
-      Wild_flee.off_menu (flee_steps steps) s ~move ~on_moves:Wire.A
-        ~pressed_at:f.pressed_at
-    in
-    fight_until_overworld steps { f with on_menu = false; pressed_at; moves }
+  let step, moves = Move_menu_watch.step f.moves ~now:(steps.now ()) ~move in
+  log_refusal steps ~before:f.moves moves;
+  let f = { f with on_menu = false; moves } in
+  match step with
+  | Some step -> fight_on_moves steps f step
+  | None ->
+      let pressed_at =
+        Wild_flee.off_menu (flee_steps steps) s ~move ~on_moves:Wire.A
+          ~pressed_at:f.pressed_at
+      in
+      fight_until_overworld steps { f with pressed_at }
 
 let fight steps =
   fight_until_overworld steps
