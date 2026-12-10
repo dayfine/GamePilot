@@ -17,7 +17,7 @@
         "id": "repel",
         "kind": "game_action",
         "action": "use_item",
-        "args": {"item": "super-repel"},
+        "args": {"item": "super-repel", "if_held": true},
         "why": "No wild battles between the pushes. If the old one still lingers, the game keeps this one in the bag and says so."
       },
       {

@@ -45,7 +45,7 @@
         "id": "repel",
         "kind": "game_action",
         "action": "use_item",
-        "args": {"item": "super-repel"},
+        "args": {"item": "super-repel", "if_held": true},
         "why": "No wild battles from here: the walk to the second boulder and round it is counted tile by tile, and a battle fled on a leg leaves its tiles reckoned from the battle's timing (mGBA run 2 of 2026-11-30, with battles fled on the way, ended on (28, 5), not (33, 9)). Used here, past where 26's last one has run out, so the game does not keep it back."
       },
       {

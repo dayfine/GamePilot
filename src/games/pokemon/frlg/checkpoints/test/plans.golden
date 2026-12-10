@@ -478,7 +478,7 @@ to_spot: [run] route to MtMoon_B1F (42, 22) east
 save_before: [save_game] game_action {}
 catch: [wild_rng] game_action {"method":"grass","species":"paras","location":"mt_moon_b1f","ball":"luxury-ball","balls":30,"catch_mode":"throw_only","visual_shiny_check":true,"cal_ball_row":1,"attempts":25,"min_seed_ms":31000} time_limit_s 3600
 save_catch: [save_game] game_action {}
-repel_out: [use_item] game_action {"item":"super-repel"}
+repel_out: [use_item] game_action {"item":"super-repel","if_held":true}
 heal_route4.walk: [run] route to Route4_PokemonCenter_1F (7, 4) north
 heal_route4: heal
 outside: [run] route to Route4 (12, 6) south
@@ -719,7 +719,7 @@ frlg 26-seafoam-west-entrance from anywhere outdoors: 5 game_action, 4 route, 1 
 fly_fuchsia: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south
 heal_fuchsia.walk: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
 heal_fuchsia: heal
-repel: [use_item] game_action {"item":"super-repel"}
+repel: [use_item] game_action {"item":"super-repel","if_held":true}
 attacker_leads: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 to_beach: [run] route to Route19 (16, 8) south fighting trainers
 surf: [surf] game_action {} => Route19 (16, 9) south
@@ -737,7 +737,7 @@ push_first_west: [push_boulder] game_action {"direction":"west","tiles":1,"activ
 below_first: [run] route to SeafoamIslands_1F (21, 13) north
 push_first_in: [push_boulder] game_action {"direction":"north","tiles":4}
 to_west_cave_top: [run] route to SeafoamIslands_1F (9, 3)
-repel: [use_item] game_action {"item":"super-repel"}
+repel: [use_item] game_action {"item":"super-repel","if_held":true}
 to_second_boulder: [run] route to SeafoamIslands_1F (33, 9) west
 push_second_west: [push_boulder] game_action {"direction":"west","tiles":2}
 below_second: [run] route to SeafoamIslands_1F (30, 10) north
@@ -777,7 +777,7 @@ no repeat
 == dex_collection/plans/30-seafoam-b3f-boulders.plan.json
 frlg 30-seafoam-b3f-boulders from SeafoamIslands_B3F (24, 9) south: 8 route, 7 game_action
 up_the_middle: [run] route to SeafoamIslands_B3F (17, 7)
-repel: [use_item] game_action {"item":"super-repel"}
+repel: [use_item] game_action {"item":"super-repel","if_held":true}
 above_west_boulder: [run] route to SeafoamIslands_B3F (6, 16) south
 push_west_in: [push_boulder] game_action {"direction":"south","tiles":1,"activate":true}
 below_east_boulder: [run] route to SeafoamIslands_B3F (13, 17) north
@@ -1740,13 +1740,13 @@ no repeat
 frlg 05-berry-forest from ThreeIsland (8, 26) north: 7 route, 1 heal, 2 game_action, 1 talk, 1 battle, 1 scene
 to_nurse: [run] route to ThreeIsland_PokemonCenter_1F (7, 4) north
 heal: heal
-repel_bond_bridge: [use_item] game_action {"item":"super-repel"}
+repel_bond_bridge: [use_item] game_action {"item":"super-repel","if_held":true}
 over_bond_bridge: [run] route to ThreeIsland_BerryForest (43, 41) fighting trainers
 pace_west: [run] route to ThreeIsland_BerryForest (30, 39)
 pace_east: [run] route to ThreeIsland_BerryForest (44, 39)
 pace_west_again: [run] route to ThreeIsland_BerryForest (30, 39)
 pace_east_again: [run] route to ThreeIsland_BerryForest (44, 39)
-repel_berry_forest: [use_item] game_action {"item":"super-repel"}
+repel_berry_forest: [use_item] game_action {"item":"super-repel","if_held":true}
 to_lostelle: [run] route to ThreeIsland_BerryForest (4, 9) north
 talk_to_lostelle: talk
 hypno: battle
@@ -1787,7 +1787,7 @@ no repeat
 frlg 08-mt-ember-rockets from OneIsland_PokemonCenter_1F (15, 7) north: 4 game_action, 10 route, 1 step, 3 scene, 2 talk, 2 battle
 lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 to_kindle_south_shore: [run] route to OneIsland_KindleRoad (3, 132) east
-repel: [use_item] game_action {"item":"super-repel"}
+repel: [use_item] game_action {"item":"super-repel","if_held":true}
 surf_kindle_south: [surf] game_action {} => OneIsland_KindleRoad (4, 132) east
 to_kindle_mid_landing: [run] route to OneIsland_KindleRoad (9, 123) north fighting trainers
 to_kindle_joggers_gap: [run] route to OneIsland_KindleRoad (13, 66) north fighting trainers
@@ -1813,7 +1813,7 @@ position MtEmber_RubyPath_1F (22, 16) north
 no repeat
 == sevii_story/plans/09-ruby-path.plan.json
 frlg 09-ruby-path from MtEmber_RubyPath_1F (22, 16) north: 8 game_action, 7 route
-repel: [use_item] game_action {"item":"super-repel"} => MtEmber_RubyPath_1F (22, 16) north
+repel: [use_item] game_action {"item":"super-repel","if_held":true} => MtEmber_RubyPath_1F (22, 16) north
 to_b2f_boulder: [run] route to MtEmber_RubyPath_B2F (8, 3) east
 push_b2f_first: [push_boulder] game_action {"direction":"east","tiles":2,"activate":true} => MtEmber_RubyPath_B2F (10, 3) east
 west_of_b2f_second: [run] route to MtEmber_RubyPath_B2F (11, 5) east
@@ -1836,7 +1836,7 @@ no repeat
 == sevii_story/plans/10-rainbow-pass.plan.json
 frlg 10-rainbow-pass from MtEmber_RubyPath_B5F (8, 7) west: 4 game_action, 5 route, 1 answer, 1 scene
 escape_rope: [use_item] game_action {"item":"escape-rope"} => MtEmber_Exterior (42, 40)
-repel: [use_item] game_action {"item":"super-repel"} => MtEmber_Exterior (42, 40)
+repel: [use_item] game_action {"item":"super-repel","if_held":true} => MtEmber_Exterior (42, 40)
 to_kindle_north_landing: [run] route to OneIsland_KindleRoad (11, 19) south
 surf_kindle_north: [surf] game_action {} => OneIsland_KindleRoad (11, 20) south
 to_kindle_north_shore: [run] route to OneIsland_KindleRoad (11, 52) south fighting trainers
@@ -1894,7 +1894,7 @@ no repeat
 frlg tt-01 from anywhere outdoors: 9 game_action, 3 route, 1 scene
 fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
 check_marks_before: [check_party_marks] game_action {"marks":["held_item","mail","mail","mail","mail","mail"]}
-super_repel: [use_item] game_action {"item":"super-repel"}
+super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
 face_route6_rare_candy: [run] route to Route6 (19, 6) north
 pick_up_rare_candy: [pick_up_item] game_action {"item":"rare-candy"} skip_if bag_has_item:rare-candy:1
 clear_rare_candy_text: scene => Route6 (19, 6) north skip_if bag_has_item:rare-candy:1

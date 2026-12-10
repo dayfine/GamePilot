@@ -18,7 +18,11 @@ type deposit =
 
 type t =
   | Mart of Mart_plan.t
-  | Use_item of { item : string; on : Action_args.member option }
+  | Use_item of {
+      item : string;
+      on : Action_args.member option;
+      if_held : bool;
+    }
   | Give_bag_item of { item : string; to_ : Action_args.member }
   | Party_swap of swap
   | Mart_sell of Mart_sell.t
@@ -99,8 +103,9 @@ let use_item ~options ~where args =
     then Result.map Option.some (Action_args.member ~options ~where args)
     else Ok None
   in
-  let+ item = J.string ~where "item" args in
-  Use_item { item; on }
+  let* item = J.string ~where "item" args in
+  let+ if_held = J.bool_or ~where ~default:false "if_held" args in
+  Use_item { item; on; if_held }
 
 let give_bag_item ~options ~where args =
   let* to_ = Action_args.member ~options ~where args in
@@ -196,27 +201,7 @@ let readers ~options stocks =
     ("heal_party", into (fun c -> Heal_party c) Party_heal.of_args);
   ]
 
-let names =
-  [
-    "mart";
-    "use_item";
-    "give_bag_item";
-    "party_swap";
-    "mart_sell";
-    "buy_coins";
-    "redeem_prize_mon";
-    "ingame_trade";
-    "spin_for_encounter";
-    "cut_tree";
-    "surf";
-    "verify_mail_glitch";
-    "pc_deposit";
-    "pc_withdraw";
-    "pick_up_item";
-    "read_caught";
-    "register_item";
-    "heal_party";
-  ]
+let names = List.map fst (readers ~options:Run_options.none Mart_plan.empty)
 
 let decode ?(options = Run_options.none) stocks name args =
   match List.assoc_opt name (readers ~options stocks) with
@@ -260,11 +245,14 @@ let deposit_text = function
   | Identified l ->
       "deposit " ^ String.concat ", " (List.map identity_text l) ^ " at the PC"
 
+let use_text item on if_held =
+  "use " ^ item
+  ^ (if if_held then " if held" else "")
+  ^ Option.fold ~none:"" ~some:(fun m -> " on " ^ member_text m) on
+
 let to_string = function
   | Mart p -> mart_text p
-  | Use_item { item; on } ->
-      "use " ^ item
-      ^ Option.fold ~none:"" ~some:(fun m -> " on " ^ member_text m) on
+  | Use_item { item; on; if_held } -> use_text item on if_held
   | Give_bag_item { item; to_ } -> "give " ^ item ^ " to " ^ member_text to_
   | Party_swap (By_species (s, n)) -> Printf.sprintf "swap %s to slot %d" s n
   | Party_swap (By_identity (id, n)) ->

@@ -59,7 +59,8 @@
         "kind": "game_action",
         "action": "use_item",
         "args": {
-          "item": "super-repel"
+          "item": "super-repel",
+          "if_held": true
         },
         "why": "No wild battles on the walk out of Mt. Moon: PARASECT (Lv 95) leads, above every wild Pokemon here, and two RUNs on the way out left the walk reckoned off its tile, so the hold onto the exit found no warp (2026-11-29-10b-shiny-paras-from-b1f-testing-2)."
       },

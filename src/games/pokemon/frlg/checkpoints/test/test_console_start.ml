@@ -214,7 +214,8 @@ let preflight_cases =
       "at the start, CeladonCity: no kept start frame to compare";
     case
       "preflight tt-01, console B: slot 1 is targeted by slot (no hardcoded \
-       species); its Retro Mail and Super Repel come from su-01"
+       species); its Retro Mail comes from su-01 and its Super Repel is used \
+       only if held"
       (fun () ->
         preflight "tt-01" None
           {
@@ -230,10 +231,9 @@ let preflight_cases =
           })
       "a member knows fly (fly): pidgey knows fly: ok | the thunder badge \
        (fly): 8 badges (boulder, cascade, thunder, rainbow, soul, marsh, \
-       volcano, earth), no star: ok | super-repel at least x1 (use_item): \
-       super-repel x2: ok | retro-mail at least x99 (duplicate_item): \
-       retro-mail x100: ok | at the start, anywhere outdoors where Fly works: \
-       not read: the first Fly checks it: ok => go";
+       volcano, earth), no star: ok | retro-mail at least x99 \
+       (duplicate_item): retro-mail x100: ok | at the start, anywhere outdoors \
+       where Fly works: not read: the first Fly checks it: ok => go";
     case "preflight 02-trade-farfetchd, mGBA: some member knows Cut (Rattata)"
       (fun () ->
         cut_row

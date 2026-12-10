@@ -159,8 +159,9 @@ let body ctx (request : R.t) () =
   let log = ctx.log in
   match request with
   | Mart plan -> mart ctx plan
-  | Use_item { item; on } ->
-      Party_actions.use ~log ~item ~slot:(Option.map (resolve ctx) on)
+  | Use_item { item; on; if_held } ->
+      Party_actions.use_item ~log ~if_held ~item
+        ~slot:(Option.map (resolve ctx) on)
   | Give_bag_item { item; to_ } ->
       Party_actions.give ~log ~item ~slot:(resolve ctx to_)
   | Party_swap s -> swap ctx s

@@ -92,11 +92,14 @@ let mart stocks (t : A.Mart_plan.t) acc =
   in
   List.fold_left gain { acc with money = (cost, "mart") :: acc.money } lines
 
+(* An item used only if held is no start need: the event goes on without it. *)
+let use_request action acc item on if_held =
+  let acc = Option.fold ~none:acc ~some:(use_action_member action acc) on in
+  if if_held then acc else use_item action acc item
+
 let of_request stocks action acc : A.Action_requests.t -> acc = function
   | Mart t -> mart stocks t acc
-  | Use_item { item; on } ->
-      let acc = Option.fold ~none:acc ~some:(use_action_member action acc) on in
-      use_item action acc item
+  | Use_item { item; on; if_held } -> use_request action acc item on if_held
   | Give_bag_item { item; to_ } ->
       use_item action (use_action_member action acc to_) item
   | Party_swap (By_species (s, _)) -> use_member action acc s

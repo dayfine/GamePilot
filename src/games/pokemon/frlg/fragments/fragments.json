@@ -523,7 +523,7 @@
           "id": "repel",
           "kind": "game_action",
           "action": "use_item",
-          "args": {"item": "super-repel"},
+          "args": {"item": "super-repel", "if_held": true},
           "why": "No wild battles over Kindle Road's two channels and its grass (about 150 steps to Mt. Ember)."
         },
         {

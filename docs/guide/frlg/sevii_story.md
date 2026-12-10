@@ -23,7 +23,6 @@ Runs on: mGBA, the Switch (in its GBA app).
 - the soul badge (surf)
 - the rainbow badge (push_boulder)
 - escape-rope at least x1 (use_item)
-- super-repel at least x5 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -34,8 +33,9 @@ Also:
   Center.
 - From 07 on, have the National Pokedex (Professor Oak upgrades it once 60 kinds are caught):
   without it Celio does not ask for the Ruby and 08's Rockets don't battle.
-- For 08 to 10, a member that knows Surf and one that knows Strength, two Super Repels and an
-  Escape Rope. No Rock Smash: every walk goes round the rocks.
+- For 08 to 10, a member that knows Surf and one that knows Strength, and an Escape Rope. No
+  Rock Smash: every walk goes round the rocks. Super Repels help (fewer wild battles mid-walk)
+  but are not required: a repel step with none in the bag is passed by.
 - Bring a strong sweeper (default `blastoise`; pass `--options sweeper=SPECIES` for another
   starter): the program moves it to the front before Three Island's Bikers, and it fights every
   trainer battle on its own (see "Known limits").
@@ -83,7 +83,7 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 09-ruby-path | Down the Ruby Path: B2F's and B3F's boulders, the Ruby on B5F |
 | 10-rainbow-pass | Escape Rope out of the Ruby Path, Kindle Road back; Celio takes the Ruby and gives the Rainbow Pass |
 
-<!-- plans: ac19b7ac72bd -->
+<!-- plans: 778e3c65aa23 -->
 <!-- /generated -->
 
 ## When it stops
@@ -95,12 +95,12 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 02-to-two-island | tri-pass at least x1 (promised before); at the start, OneIsland_PokemonCenter_1F |
 | 03-to-three-island | meteorite at least x1 (promised before); at the start, TwoIsland |
 | 04-three-island-bikers | blastoise in the party (party_swap); meteorite at least x1 (promised before); at the start, ThreeIsland_Harbor |
-| 05-berry-forest | super-repel at least x2 (use_item); at the start, ThreeIsland |
+| 05-berry-forest | at the start, ThreeIsland |
 | 06-back-to-cinnabar | at the start, TwoIsland_JoyfulGameCorner |
 | 07-celio-asks-for-ruby | the volcano badge; a member knows fly (fly); the thunder badge (fly); meteorite x0; at the start, anywhere outdoors where Fly works |
-| 08-mt-ember-rockets | blastoise in the party (party_swap); a member knows surf (surf); the soul badge (surf); tri-pass at least x1 (promised before); super-repel at least x1 (use_item); at the start, OneIsland_PokemonCenter_1F |
-| 09-ruby-path | a member knows strength (push_boulder); the rainbow badge (push_boulder); super-repel at least x1 (use_item); at the start, MtEmber_RubyPath_1F |
-| 10-rainbow-pass | a member knows surf (surf); the soul badge (surf); escape-rope at least x1 (use_item); super-repel at least x1 (use_item); at the start, MtEmber_RubyPath_B5F |
+| 08-mt-ember-rockets | blastoise in the party (party_swap); a member knows surf (surf); the soul badge (surf); tri-pass at least x1 (promised before); at the start, OneIsland_PokemonCenter_1F |
+| 09-ruby-path | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, MtEmber_RubyPath_1F |
+| 10-rainbow-pass | a member knows surf (surf); the soul badge (surf); escape-rope at least x1 (use_item); at the start, MtEmber_RubyPath_B5F |
 <!-- /generated -->
 
 ## Known limits
@@ -113,8 +113,9 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
   automated.
 - Keep room in the bag's Items pocket for the Moon Stone: with none, Lostelle's father keeps it and
   the run fails its end check.
-- Bring two Super Repels: without them a wild battle in Bond Bridge's grass can leave the program
-  thinking you stand a tile from where you do, and it walks off its way.
+- Bring two Super Repels if you can: without them the run goes on, but a wild battle in Bond
+  Bridge's grass can leave the program thinking you stand a tile from where you do, and it walks
+  off its way.
 - The Bikers' battles are fought by the party's first Pokemon alone, with its moves in order; if it
   faints, the program stops there. A team weaker than a Lv 60 BLASTOISE against Lv 37 to 39
   Koffing, Grimer, Weezing and Muk may lose. The same holds for Bond Bridge's trainers (Bellsprout,
