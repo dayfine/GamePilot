@@ -71,10 +71,6 @@ let give_up steps reason =
   steps.log (reason ^ "; fleeing.");
   flee steps
 
-(* The lead fainted: Run on the prompt, as a player would, rather than send in
-   the next Pokémon to a wild that just won. GamePilot's own: the fork's walk
-   battles (run_battle_press_A) stop when the lead faints; its SinglesBattler
-   sends the next one in. *)
 let lead_fainted steps row =
   steps.log "the lead fainted; fleeing.";
   Result.map

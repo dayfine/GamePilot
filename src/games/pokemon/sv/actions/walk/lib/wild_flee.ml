@@ -62,9 +62,7 @@ let off_menu steps s ~move ~on_moves ~pressed_at =
       Input.wait steps.submit step_wait_ms;
       Pressed_at pressed_at
 
-(* Run on the faint prompt: Down to it, a look that the cursor is there, A.
-   GamePilot's own: the fork's walk battles (run_battle_press_A) stop when the
-   lead faints, and its run_from_battle stops at this prompt. *)
+(* Run on the faint prompt: Down to it, a look that the cursor is there, A. *)
 let answer_prompt steps row =
   steps.log "the lead fainted; choosing Run on the next-Pokémon prompt.";
   if row <> run_row then (

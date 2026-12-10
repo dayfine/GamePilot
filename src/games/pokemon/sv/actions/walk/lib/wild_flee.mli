@@ -2,7 +2,7 @@
     until the overworld is back, backing out of the move menu and through dialog
     with B, and choosing Run on the prompt a fainted lead brings up. A Run that
     brings the battle menu back 3 times is trapped, and the fight goes on with
-    Tackle until the battle ends. Moved unchanged out of {!Walk_wild_battle}. *)
+    Tackle until the battle ends. *)
 
 type screen = Story_walk.screen = { dialog : bool; overworld : bool }
 (** The screen facts a flee needs. *)
@@ -54,6 +54,7 @@ val flee : game_steps -> (unit, Engine_run.Failure.cause) result
     faint prompt when it shows ({!off_menu}). *)
 
 val flee_fainted : game_steps -> int -> (unit, Engine_run.Failure.cause) result
-(** {!flee} from the faint prompt, its row [row] lit: Run chosen at once (Down
-    first from row 0), then as {!flee}. GamePilot's own: the fork's walk battles
-    stop when the lead faints. *)
+(** {!flee} from the faint prompt, row [row] lit: Run at once (Down first from
+    row 0). GamePilot's own: the fork stops when the lead faints
+    (PokemonSV_WorldNavigation.cpp, PokemonSV_Battles.cpp);
+    PokemonSV_SinglesBattler.cpp sends the next Pokémon in. *)

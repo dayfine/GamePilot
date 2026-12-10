@@ -112,11 +112,6 @@ let mash_limit_ms = 360_000
 let max_wild_battles = 3
 let face_heading steps ~name = Camera_turn.face (turn_steps steps ~name)
 
-(* A walk reached the talk early (a dialog, or a cutscene: no minimap). *)
-let talk_started steps =
-  let s = steps.read_screen () in
-  s.dialog <> No_dialog || not s.overworld
-
 let battle_steps steps ~name : Walk_wild_battle.game_steps =
   {
     read_screen = (fun () -> story_screen (steps.read_screen ()));
@@ -212,7 +207,10 @@ let play_leg steps ~name ~by ~until ~wild_move leg =
 
 let play_each_leg steps ~name ~by ~until ~wild_move legs =
   Move_sequence.play
-    ~stop:(fun () -> talk_started steps)
+    ~stop:(fun () ->
+      (* The talk came early: a dialog, or a cutscene (no minimap). *)
+      let s = steps.read_screen () in
+      s.dialog <> No_dialog || not s.overworld)
     ~on_stop:(fun () ->
       log steps ~name "reached the talk; the legs left are skipped.")
     (play_leg steps ~name ~by ~until ~wild_move)
