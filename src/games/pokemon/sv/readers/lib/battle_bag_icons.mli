@@ -2,8 +2,7 @@
     overworld's: the list is drawn in the same place), by its icon's colours, in
     any language; read it only while the Bag shows ({!Battle_bag}). GamePilot's
     own: the fork's SV battles never open the Bag. Items with no recorded icon
-    ({!asset}) read as none; Antidote has none yet, as no frame of one was
-    captured (neither save holds one). *)
+    ({!asset}) read as none. *)
 
 (** An item with a recorded icon. *)
 type item =
@@ -11,11 +10,12 @@ type item =
   | Super_potion  (** restores 60 HP *)
   | Revive  (** revives a fainted Pokemon *)
   | Full_heal  (** cures any status condition *)
+  | Antidote  (** cures poison *)
   | Ether  (** restores a move's PP *)
 
 val item_name : item -> string
-(** ["potion"], ["super_potion"], ["revive"], ["full_heal"], ["ether"], as the
-    asset names it. *)
+(** ["potion"], ["super_potion"], ["revive"], ["full_heal"], ["antidote"],
+    ["ether"], as the asset names it. *)
 
 type t
 (** The recorded icons. *)
