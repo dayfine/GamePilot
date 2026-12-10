@@ -10,6 +10,7 @@ val probes : picture:Wire.box -> Wire.probe_spec list
     to 3, and four over their PP pills (["sv.battle_move_menu.pp.<slot>"]). *)
 
 val read : Effects.measurements -> int option
-(** The cursor's slot ([0..3]): the one yellow row, with slot 0 a row and
-    another row navy (or dark and even, over orange sand); with no yellow row,
-    the one red pill, every row unselected (a 0-PP move under the cursor). *)
+(** The cursor's slot ([0..3]): the one yellow row, with slot 0 a row (only dim,
+    under a red pill) and another row navy (or dark and even, over orange sand);
+    with no yellow row, the one red pill, its row dim and every other row
+    unselected (a 0-PP move under the cursor). *)

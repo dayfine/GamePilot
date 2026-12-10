@@ -212,6 +212,91 @@ let test_zero_pp_rejected _ =
           ]))
     is_none
 
+(* 09.04 testing-1 (Scarlet, 2026-12-10): fixtures/move-menu-zero-pp.wire.jsonl,
+   the move menu's probes on every frame the walk's wild battles read them,
+   cut from the run's wire log, each frame whole. Over a light dirt road with
+   the cursor on Torch Song at 0 PP (265.9 to 286 s) the greyed slot 0 reads
+   about (85, 87, 76): neither navy nor in navy's hue order, so the menu went
+   unread and the battle fled. Then the Run screen (289 s), and over grass
+   (325.8 s on) the same move refused, the cursor on slot 1 and the move's
+   animation. *)
+let zero_pp_log = "fixtures/move-menu-zero-pp.wire.jsonl"
+
+let frame_of_line line =
+  let j = Yojson.Safe.from_string line in
+  match Wire.message_of_json (Yojson.Safe.Util.member "msg" j) with
+  | Ok (Notification (Frame { frame; _ })) ->
+      (Yojson.Safe.Util.(member "t_ms" j |> to_number), frame)
+  | _ -> assert_failure ("not a frame: " ^ line)
+
+let zero_pp_frames () =
+  In_channel.with_open_text zero_pp_log In_channel.input_all
+  |> String.split_on_char '\n'
+  |> List.filter (fun l -> String.trim l <> "")
+  |> List.map frame_of_line
+
+(* What the cursor was on, from the run's presses and frames. *)
+let expected_at t =
+  if t < 287_000. then Some 0
+  else if t < 325_000. then None
+  else if t < 329_380. then Some 0
+  else if t < 330_550. then Some 1
+  else None
+
+let measurements (f : Wire.frame) : Effects.measurements =
+  { seq = f.seq; t_ms = f.t_ms; probes = f.probes }
+
+let check_frames ~name shift =
+  List.iter
+    (fun (t, (f : Wire.frame)) ->
+      let m = measurements f in
+      let m =
+        { m with probes = List.map (fun (id, r) -> (id, shift r)) m.probes }
+      in
+      assert_equal
+        ~msg:(Printf.sprintf "%s, t_ms %.0f" name t)
+        ~printer:(function None -> "none" | Some s -> string_of_int s)
+        (expected_at t) (Battle_move_menu.read m))
+    (zero_pp_frames ())
+
+(* Colours as another capture card might show them: brighter or darker by
+   10%, one channel 12 up or down. *)
+let shifted ~scale ~(add : Wire.rgb) = function
+  | Wire.Color_stats { mean; stddev } ->
+      let ch v d = Float.min 255. (Float.max 0. ((v *. scale) +. d)) in
+      Wire.Color_stats
+        {
+          mean =
+            { r = ch mean.r add.r; g = ch mean.g add.g; b = ch mean.b add.b };
+          stddev =
+            {
+              r = stddev.r *. scale;
+              g = stddev.g *. scale;
+              b = stddev.b *. scale;
+            };
+        }
+  | r -> r
+
+let none = { Wire.r = 0.; g = 0.; b = 0. }
+
+let shifts =
+  [
+    ("as captured", 1.0, none);
+    ("x0.9", 0.9, none);
+    ("x1.1", 1.1, none);
+    ("red +12", 1.0, { none with r = 12. });
+    ("red -12", 1.0, { none with r = -12. });
+    ("green +12", 1.0, { none with g = 12. });
+    ("green -12", 1.0, { none with g = -12. });
+    ("blue +12", 1.0, { none with b = 12. });
+    ("blue -12", 1.0, { none with b = -12. });
+  ]
+
+let test_zero_pp_over_dirt _ =
+  List.iter
+    (fun (name, scale, add) -> check_frames ~name (shifted ~scale ~add))
+    shifts
+
 let () =
   run_test_tt_main
     ("Sv_readers.Battle_move_menu"
@@ -226,4 +311,5 @@ let () =
            "rejects non-move combinations" >:: test_non_move_rejected;
            "the cursor on a move with 0 PP" >:: test_zero_pp_cursor;
            "red pills that are no 0-PP cursor" >:: test_zero_pp_rejected;
+           "the 0-PP cursor over a dirt road (09.04)" >:: test_zero_pp_over_dirt;
          ])

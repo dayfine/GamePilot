@@ -121,8 +121,10 @@
 (test
  (name test_battle_move_menu)
  (modules test_battle_move_menu)
+ (deps fixtures/move-menu-zero-pp.wire.jsonl)
  (libraries
   ounit2
+  yojson
   matchers
   gamepilot.effects
   gamepilot.wire
