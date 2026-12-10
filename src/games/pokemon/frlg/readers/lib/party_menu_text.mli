@@ -18,9 +18,8 @@ val probes : Wire.probe_spec list
 
 val pixel_tolerance : int
 (** 25: a pixel differs when it moved more than this many gray levels against
-    its box's median (the plate). The same party on the lab Switch's captures of
-    250 runs moved no pixel past 13, and shift_frame.py's nine colour shifts
-    (re-encoded) none past 19. *)
+    its box's median (the plate). On Switch captures the same party moves no
+    pixel past 13, colour shifts included none past 19. *)
 
 val max_differing_pixels : int
 (** 0: the most pixels that may differ between two looks of the same party. A
