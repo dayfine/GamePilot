@@ -28,6 +28,7 @@ the options again (the fork's return from SID Helper).
 - money at least ¥5900 (all the purchases)
 - poke-ball at least x5 (capture)
 - nugget at least x2 (mart_sell)
+- rare-candy at least x1 (use_item)
 <!-- /generated -->
 
 ## Running it
@@ -35,7 +36,7 @@ the options again (the fork's return from SID Helper).
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 12.03-fuchsia-to-cinnabar --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 16.06b-saffron-to-gym --mode verification
 ```
 <!-- /generated -->
 
@@ -100,8 +101,28 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 12.0
 | 12.02-fuchsia-gym-koga | Koga, the SOULBADGE and TM06 Toxic |
 | 12.02b-warden-strength | The GOLD TEETH to the Warden for HM04 STRENGTH; heal at Fuchsia's Center |
 | 12.03-fuchsia-to-cinnabar | Fuchsia to Cinnabar: Fly to Pallet Town, Surf down Route 21, ashore to the Mansion door |
+| 13.01-mansion-to-3f-holes | Cinnabar to the Pokemon Mansion: 1F and 2F up to 3F's room of holes, the statue switch pressed on the way |
+| 13.02-mansion-3f-to-b1f | Pokemon Mansion 3F's hole to 1F, 1F's stairs to B1F |
+| 13.03-mansion-b1f-tm14-blizzard | Pokemon Mansion B1F: the Elixir and TM14 |
+| 13.04-mansion-secret-key | Pokemon Mansion B1F to the SECRET KEY, out by an Escape Rope |
+| 14.01-cinnabar-gym-quiz | Cinnabar: heal, the gym's six quiz machines (YES, NO, NO, NO, YES, NO) to below Blaine |
+| 14.02-cinnabar-gym-blaine | Blaine and the VOLCANOBADGE |
+| 14.02b-decline-bill-heal | Out through the quiz doors, NO to Bill, heal at Cinnabar's Center |
+| 14.03-celadon-gym-to-erika | Cinnabar's Center out to the street and Fly to Celadon City, Cut into the gym's yard, Beauty Tamia, the inner tree, Beauty Lori, to below Erika |
+| 14.04-celadon-gym-erika | Celadon Gym: Erika, the RAINBOWBADGE and TM19 |
+| 14.04b-celadon-gym-out-heal | Out of the gym, Fly to Celadon's Center and heal |
+| 15.01-celadon-to-saffron | Celadon to Saffron: the TEA to Route 7's gate guard, Fly to Saffron's Center and heal |
+| 16.01-silph-co-to-5f | Saffron to Silph Co.: 3F's pad to 9F's, 9F's to 5F's corridor, the CARD KEY |
+| 16.02-silph-co-card-key | Silph Co. 5F: the pad pair to the bottom corridor, the Rocket there, the CARD KEY |
+| 16.03-silph-co-rival | Silph Co. 7F: the rival |
+| 16.03b-silph-co-to-lapras | To the employee with the Lapras |
+| 16.04-lapras-gift-save | after Gift RNG: save with the Lapras |
+| 16.05-silph-co-giovanni | Silph Co. 11F: Giovanni |
+| 16.05b-silph-co-master-ball | Silph Co. 11F: the president and the MASTER BALL |
+| 16.06-silph-co-escape-heal | Silph Co. to Saffron: Escape Rope out, Fly to the Center |
+| 16.06b-saffron-to-gym | Saffron City: from the Center to the Gym's door |
 
-<!-- plans: 9e57285a64a3 -->
+<!-- plans: 6323986e5e48 -->
 <!-- /generated -->
 
 ## When it stops
@@ -165,6 +186,26 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 12.0
 | 12.02-fuchsia-gym-koga | at the start, FuchsiaCity_Gym |
 | 12.02b-warden-strength | a member knows fly (fly); the thunder badge (fly); at the start, FuchsiaCity_Gym |
 | 12.03-fuchsia-to-cinnabar | a member knows cut (cut_tree); a member knows fly (fly); a member knows surf (surf); the cascade badge (cut_tree); the thunder badge (fly); the soul badge (surf); money at least ¥2800 (mart); repel at least x1 (use_item); at the start, FuchsiaCity_PokemonCenter_1F |
+| 13.01-mansion-to-3f-holes | at the start, CinnabarIsland |
+| 13.02-mansion-3f-to-b1f | at the start, PokemonMansion_3F |
+| 13.03-mansion-b1f-tm14-blizzard | at the start, PokemonMansion_B1F |
+| 13.04-mansion-secret-key | escape-rope at least x1 (use_item); at the start, PokemonMansion_B1F |
+| 14.01-cinnabar-gym-quiz | at the start, CinnabarIsland |
+| 14.02-cinnabar-gym-blaine | at the start, CinnabarIsland_Gym |
+| 14.02b-decline-bill-heal | at the start, CinnabarIsland_Gym |
+| 14.03-celadon-gym-to-erika | a member knows fly (fly); a member knows cut (cut_tree); the thunder badge (fly); the cascade badge (cut_tree); rare-candy at least x1 (use_item); at the start, CinnabarIsland_PokemonCenter_1F |
+| 14.04-celadon-gym-erika | at the start, CeladonCity_Gym |
+| 14.04b-celadon-gym-out-heal | a member knows fly (fly); the thunder badge (fly); at the start, CeladonCity_Gym |
+| 15.01-celadon-to-saffron | a member knows fly (fly); the thunder badge (fly); at the start, CeladonCity_PokemonCenter_1F |
+| 16.01-silph-co-to-5f | at the start, SaffronCity_PokemonCenter_1F |
+| 16.02-silph-co-card-key | at the start, SilphCo_5F |
+| 16.03-silph-co-rival | at the start, SilphCo_5F |
+| 16.03b-silph-co-to-lapras | at the start, SilphCo_7F |
+| 16.04-lapras-gift-save | at the start, SilphCo_7F |
+| 16.05-silph-co-giovanni | a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, SilphCo_7F |
+| 16.05b-silph-co-master-ball | at the start, SilphCo_11F |
+| 16.06-silph-co-escape-heal | a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, SilphCo_11F |
+| 16.06b-saffron-to-gym | at the start, SaffronCity_PokemonCenter_1F |
 <!-- /generated -->
 
 ## Known limits

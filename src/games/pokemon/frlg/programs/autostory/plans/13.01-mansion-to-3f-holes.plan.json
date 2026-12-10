@@ -1,0 +1,158 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: Starts on Cinnabar Island below the Mansion door, (8, 4) facing north, where 12.03 ends (Fly to Pallet Town and Surf down Route 21, as PokeGuy goes after Koga; no heal at the Center, user 2026-11-13). Ends on 3F (19, 13) facing south, in the room of holes, with the switch on. The Mansion's statue switches: one flag for all four floors (pokefirered data/scripts/pokemon_mansion.inc, PokemonMansion_*F scripts.inc), a toggle each press flips and each floor applies on load. The pinned maps (PokemonSimulation 4b886bb) carry it as gates: barriers that open when the switch is on or off, and the statues that press it. A route plans the presses itself (PRESS_SWITCH: face the statue, A, Yes, B through the text) wherever a barrier is in the way, and the step's gates_after says the switch it leaves; a checkpoint that starts from a save says the switch in start_gates. Ported from the fork's AutoStory plan (StoryData/frlg-13.01.plan.json)."
+  },
+  "checkpoint": {
+    "id": "13.01-mansion-to-3f-holes",
+    "title": "Cinnabar to the Pokemon Mansion: 1F and 2F up to 3F's room of holes, the statue switch pressed on the way",
+    "start": {
+      "map": "CinnabarIsland",
+      "tiles": [
+        [8, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "mansion_2f_east_wall",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "PokemonMansion_2F",
+            "tiles": [
+              [17, 17]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "enter Mansion 1F, up to 2F, and anchor on the east wall (17, 17) so any Repel-wore-off message on 2F does not drift the open leg north"
+      },
+      {
+        "id": "super_repel_mansion",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel",
+          "if_held": true
+        },
+        "why": "pokeguy's Super Repel in the Mansion (1:19:40, Super Repels 4 to 3): applied right after 2F's east wall once 12.03's Super Repel wears off, so its 200 steps cover 2F, 3F's taps, and 13.02 after the drop"
+      },
+      {
+        "id": "mansion_3f",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "PokemonMansion_3F",
+            "tiles": [
+              [8, 3]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "from below the Mansion door (8, 3), where 12.03 ends, north into it, then 1F up its stairs and 2F's northern rooms to the stairs (9, 3), up to 3F. The stairs leave the player a tile east of the warp (8, 3) on console B (9, 3 on all three 13.01 runs, 2026-11-13 19:17 to 2026-11-14 02:12), so the steps after it find the statue's tile from a wall"
+      },
+      {
+        "id": "statue_row",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "not_using_planner_route: a tap a tile down to row 5, the statue's (12, 5): (8, 5), or (9, 5) when the stairs left the player a tile east"
+      },
+      {
+        "id": "statue_wall",
+        "kind": "legs",
+        "action": "run",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 3
+            }
+          ]
+        },
+        "why": "not_using_planner_route: east along row 5 to the statue's west side, (11, 5): the statue stops the hold there from either tile, the funnel the open legs onto its tile lacked (they ended on (13, 6) three times)"
+      },
+      {
+        "id": "statue_tile",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            }
+          ]
+        },
+        "why": "not_using_planner_route: a tap a tile from (11, 5) to the tile below the statue, (12, 6), the one it is pressed from facing north"
+      },
+      {
+        "id": "face_3f_statue",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "PokemonMansion_3F",
+            "tiles": [
+              [12, 6]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "face the 3F statue (12, 5) to press its secret switch"
+      },
+      {
+        "id": "press_3f_statue",
+        "kind": "answer",
+        "args": {
+          "yes": true
+        },
+        "why": "press the 3F statue switch (YES) to open barrier (17-19, 11-12)"
+      },
+      {
+        "id": "mansion_holes",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 7
+            },
+            {
+              "direction": "south",
+              "tiles": 7
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "PokemonMansion_3F",
+          "tiles": [
+            [19, 13]
+          ],
+          "facing": "south"
+        },
+        "why": "from below the statue (12, 6) east 7 to (19, 6) and south 7 through the opened barrier (17-19, 11-12) to (19, 13), the room of holes"
+      }
+    ]
+  }
+}

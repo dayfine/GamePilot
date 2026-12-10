@@ -1009,6 +1009,328 @@ retries 0
 postconditions:
 none
 no repeat
+== autostory/plans/13.01-mansion-to-3f-holes.plan.json
+frlg 13.01-mansion-to-3f-holes from CinnabarIsland (8, 4) north: 3 route, 1 game_action, 4 legs, 1 answer
+mansion_2f_east_wall: [walk] route to PokemonMansion_2F (17, 17) north
+super_repel_mansion: [use_item] game_action {"item":"super-repel","if_held":true}
+mansion_3f: [walk] route to PokemonMansion_3F (8, 3) east
+statue_row: [taps] legs south 2
+statue_wall: [run] legs east 3
+statue_tile: [taps] legs south 1, east 1
+face_3f_statue: [walk] route to PokemonMansion_3F (12, 6) north
+press_3f_statue: answer yes
+mansion_holes: [taps] legs east 7, south 7 => PokemonMansion_3F (19, 13) south
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/13.02-mansion-3f-to-b1f.plan.json
+frlg 13.02-mansion-3f-to-b1f from PokemonMansion_3F (19, 13) south: 3 route
+to_ted_room: [walk] route to PokemonMansion_1F (17, 23) south dropping through holes
+past_ted: [run] route to PokemonMansion_1F (17, 25) south
+down_to_b1f: [run] route to PokemonMansion_B1F (34, 29) west
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/13.03-mansion-b1f-tm14-blizzard.plan.json
+frlg 13.03-mansion-b1f-tm14-blizzard from PokemonMansion_B1F (34, 29) west: 4 route, 1 legs, 1 answer, 2 talk, 1 game_action
+above_b1f_barrier3: [walk] route to PokemonMansion_B1F (21, 20) south
+to_b1f_south_statue: [taps] legs south 5, east 2, south 5, east 1 => PokemonMansion_B1F (24, 30) east
+face_b1f_south_statue: [walk] route to PokemonMansion_B1F (24, 30) north
+press_b1f_south_statue: answer yes
+to_elixir: [walk] route to PokemonMansion_B1F (34, 5) east
+hidden_elixir: talk
+to_tm14: [run] route to PokemonMansion_B1F (23, 5) north
+tm14: talk
+teach_blizzard: [teach] game_action {"item":"tm14","move":"blizzard","slot":1,"keep":["tackle","withdraw","tail-whip","water-gun","bubble","bite","water-pulse","surf"]}
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/13.04-mansion-secret-key.plan.json
+frlg 13.04-mansion-secret-key from PokemonMansion_B1F (23, 5) north: 4 route, 2 game_action, 1 answer, 1 legs, 1 talk
+b1f_east_wall: [walk] route to PokemonMansion_B1F (36, 10) north
+super_repel_b1f: [use_item] game_action {"item":"super-repel","if_held":true}
+face_b1f_north_statue: [walk] route to PokemonMansion_B1F (27, 6) north
+press_b1f_north_statue: answer yes
+east_of_b1f_barrier: [walk] route to PokemonMansion_B1F (14, 11) west
+through_b1f_barrier: [taps] legs west 4 => PokemonMansion_B1F (10, 11) west
+to_key: [walk] route to PokemonMansion_B1F (5, 6) south
+secret_key: talk
+escape_rope: [use_item] game_action {"item":"escape-rope"} => CinnabarIsland (8, 4) south
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/14.01-cinnabar-gym-quiz.plan.json
+frlg 14.01-cinnabar-gym-quiz from CinnabarIsland (8, 4) south: 2 route, 1 game_action, 1 heal, 14 legs, 6 answer, 6 scene, 18 step
+below_center_door: [walk] route to CinnabarIsland (14, 12) north
+cinnabar_nurse: [center_enter] game_action {} => CinnabarIsland_PokemonCenter_1F (7, 4) north
+heal_cinnabar: heal
+to_gym_east_room: [walk] route to CinnabarIsland_Gym (25, 16) north
+below_quiz_1: [taps] legs east 3, north 4, west 5, north 1
+answer_quiz_1: answer yes
+door_1_opens: scene => CinnabarIsland_Gym (23, 11) north
+below_door_1: [taps] legs south 1, east 3, north 1
+to_door_1: step north => CinnabarIsland_Gym (26, 10) north
+into_door_1: step north => CinnabarIsland_Gym (26, 9) north
+through_door_1: step north => CinnabarIsland_Gym (26, 8) north
+to_quiz_2_machine: [run] legs north 6, west 9
+below_quiz_2: [taps] legs south 2, west 1, north 1
+answer_quiz_2: answer no
+door_2_opens: scene => CinnabarIsland_Gym (16, 3) north
+above_door_2: [taps] legs south 4, east 1
+to_door_2: step south => CinnabarIsland_Gym (17, 8) south
+into_door_2: step south => CinnabarIsland_Gym (17, 9) south
+through_door_2: step south => CinnabarIsland_Gym (17, 10) south
+below_quiz_3: [taps] legs south 2, west 3, north 1
+answer_quiz_3: answer no
+door_3_opens: scene => CinnabarIsland_Gym (14, 11) north
+above_door_3: [taps] legs south 3, east 3
+to_door_3: step south => CinnabarIsland_Gym (17, 15) south
+into_door_3: step south => CinnabarIsland_Gym (17, 16) south
+through_door_3: step south => CinnabarIsland_Gym (17, 17) south
+below_quiz_4: [taps] legs south 2, west 3, north 1
+answer_quiz_4: answer no
+door_4_opens: scene => CinnabarIsland_Gym (14, 18) north
+east_of_door_4: [taps] legs south 4, west 1
+to_door_4: step west => CinnabarIsland_Gym (12, 22) west
+into_door_4: step west => CinnabarIsland_Gym (11, 22) west
+through_door_4: step west => CinnabarIsland_Gym (10, 22) west
+below_quiz_5: [taps] legs west 9, east 1, north 3
+answer_quiz_5: answer yes
+door_5_opens: scene => CinnabarIsland_Gym (2, 19) north
+below_door_5: [taps] legs south 1, east 3, north 1
+to_door_5: step north => CinnabarIsland_Gym (5, 18) north
+into_door_5: step north => CinnabarIsland_Gym (5, 17) north
+through_door_5: step north => CinnabarIsland_Gym (5, 16) north
+below_quiz_6: [taps] legs north 4, west 3, north 1
+answer_quiz_6: answer no
+door_6_opens: scene => CinnabarIsland_Gym (2, 11) north
+below_door_6: [taps] legs south 1, east 3, north 1
+to_door_6: step north => CinnabarIsland_Gym (5, 10) north
+into_door_6: step north => CinnabarIsland_Gym (5, 9) north
+through_door_6: step north => CinnabarIsland_Gym (5, 8) north
+below_blaine: [taps] legs north 3
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/14.02-cinnabar-gym-blaine.plan.json
+frlg 14.02-cinnabar-gym-blaine from CinnabarIsland_Gym (5, 5) north: 2 game_action, 1 talk
+lead_lv40_for_blaine: [level] game_action {"slot":1,"min":40}
+challenge_blaine: talk
+blaine: [setup_battle] game_action {"trainer":"TRAINER_LEADER_BLAINE","foes":["growlithe","ponyta","rapidash","arcanine"],"policy":"solo-recovery","foe_threats":[[60,21,14,44,23,0,0],[69,23,17,50,26,0,0],[93,25,19,54,28,0,0],[84,39,27,84,43,0,0]]} => CinnabarIsland_Gym (5, 5) north time_limit_s 1800
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/14.02b-decline-bill-heal.plan.json
+frlg 14.02b-decline-bill-heal from CinnabarIsland_Gym (5, 5) north: 6 legs, 19 step, 2 route, 1 answer, 1 scene, 1 game_action, 1 heal
+above_door_6: [taps] legs south 2
+to_door_6: step south => CinnabarIsland_Gym (5, 8) south
+into_door_6: step south => CinnabarIsland_Gym (5, 9) south
+through_door_6: step south => CinnabarIsland_Gym (5, 10) south
+above_door_5: [taps] legs south 5
+to_door_5: step south => CinnabarIsland_Gym (5, 16) south
+into_door_5: step south => CinnabarIsland_Gym (5, 17) south
+through_door_5: step south => CinnabarIsland_Gym (5, 18) south
+west_of_door_4: [taps] legs south 4, east 4
+to_door_4: step east => CinnabarIsland_Gym (10, 22) east
+into_door_4: step east => CinnabarIsland_Gym (11, 22) east
+through_door_4: step east => CinnabarIsland_Gym (12, 22) east
+below_door_3: [taps] legs east 5, north 4
+to_door_3: step north => CinnabarIsland_Gym (17, 17) north
+into_door_3: step north => CinnabarIsland_Gym (17, 16) north
+through_door_3: step north => CinnabarIsland_Gym (17, 15) north
+below_door_2: [taps] legs north 4
+to_door_2: step north => CinnabarIsland_Gym (17, 10) north
+into_door_2: step north => CinnabarIsland_Gym (17, 9) north
+through_door_2: step north => CinnabarIsland_Gym (17, 8) north
+above_door_1: [taps] legs east 1, north 6, east 10, south 5, west 2
+to_door_1: step south => CinnabarIsland_Gym (26, 8) south
+into_door_1: step south => CinnabarIsland_Gym (26, 9) south
+through_door_1: step south => CinnabarIsland_Gym (26, 10) south
+onto_gym_mat: [run] route to CinnabarIsland_Gym (25, 23) west
+out_of_gym: step south => CinnabarIsland (20, 5) south
+decline_bill: answer no
+bill_leaves: scene => CinnabarIsland (20, 5) south
+below_center_door: [walk] route to CinnabarIsland (14, 12) north
+cinnabar_nurse: [center_enter] game_action {} => CinnabarIsland_PokemonCenter_1F (7, 4) north
+heal_cinnabar: heal
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/14.03-celadon-gym-to-erika.plan.json
+frlg 14.03-celadon-gym-to-erika from CinnabarIsland_PokemonCenter_1F (7, 4) north: 5 route, 4 game_action, 5 legs, 2 step, 2 battle
+cinnabar_outside: [run] route to CinnabarIsland (14, 12) south
+fly_celadon: [fly] game_action {"town":"CeladonCity","slot":4} => CeladonCity (48, 12) south
+above_gym_tree: [run] route to CeladonCity (40, 34) south
+cut_gym_tree: [cut_tree] game_action {"direction":"south"} => CeladonCity (40, 35) south
+yard_west_wall: [run] route to CeladonCity (4, 37) west
+below_gym_gap: [taps] legs east 7
+below_tamia_line: [run] route to CeladonCity_Gym (2, 11) north
+tamia_line: [trainer_line] step north
+tamia: battle => CeladonCity_Gym (2, 10) north
+rare_candies_lead: [use_item] game_action {"item":"rare-candy","count":2}
+column_1_west: [taps] legs west 1
+column_1_to_wall: [run] legs north 5
+beside_inner_tree: [taps] legs east 1
+cut_inner_tree: [cut_tree] game_action {"direction":"east"} => CeladonCity_Gym (3, 5) east
+lori_line: [trainer_line] step east
+lori: battle => CeladonCity_Gym (5, 5) east
+beside_erika: [taps] legs east 1
+below_erika: [run] route to CeladonCity_Gym (6, 5) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/14.04-celadon-gym-erika.plan.json
+frlg 14.04-celadon-gym-erika from CeladonCity_Gym (6, 5) north: 2 game_action, 1 talk
+lead_lv44_for_erika: [level] game_action {"slot":1,"min":44}
+challenge_erika: talk
+erika: [setup_battle] game_action {"trainer":"TRAINER_LEADER_ERIKA","foes":["victreebel","tangela","vileplume"],"policy":"goal-based-setup","setup_spa":1,"setup_accuracy":2,"setup_outspeed":true,"setup_guard_accuracy":true,"foe_threats":[[45,0,1,60,30,0,0],[33,18,8,42,20,0,0],[34,0,2,60,30,0,0]]} => CeladonCity_Gym (6, 5) north time_limit_s 1800
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/14.04b-celadon-gym-out-heal.plan.json
+frlg 14.04b-celadon-gym-out-heal from CeladonCity_Gym (6, 5) north: 5 legs, 2 route, 2 game_action, 1 heal
+below_lori: [taps] legs west 1
+row_5_to_wall: [taps] legs west 4 => CeladonCity_Gym (1, 5) west
+column_1_down_to_wall: [run] legs south 5
+onto_column_2: [taps] legs east 1
+column_2_to_wall: [run] legs south 8
+out_of_gym: [run] route to CeladonCity (11, 31) south
+fly_celadon: [fly] game_action {"town":"CeladonCity","slot":4} => CeladonCity (48, 12) south
+celadon_below_center: [run] route to CeladonCity (48, 12) north
+celadon_nurse: [center_enter] game_action {} => CeladonCity_PokemonCenter_1F (7, 4) north
+heal_celadon: heal
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/15.01-celadon-to-saffron.plan.json
+frlg 15.01-celadon-to-saffron from CeladonCity_PokemonCenter_1F (7, 4) north: 3 route, 1 step, 2 scene, 1 legs, 2 game_action, 1 heal
+to_gate_wall: [run] route to Route7 (15, 11) north
+west_of_tea_guard: [run] route to Route7_EastEntrance (5, 4) east
+tea_trigger: step east => Route7_EastEntrance (6, 4) east
+guard_takes_tea: scene => Route7_EastEntrance (6, 4) north
+into_saffron: [taps] legs east 5, south 1, east 2 => SaffronCity (8, 27) east
+saffron_fade: scene
+fly_saffron: [fly] game_action {"town":"SaffronCity","slot":4} => SaffronCity (24, 39) south
+below_center_door: [run] route to SaffronCity (24, 39) north
+saffron_nurse: [center_enter] game_action {} => SaffronCity_PokemonCenter_1F (7, 4) north
+heal_saffron: heal
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/16.01-silph-co-to-5f.plan.json
+frlg 16.01-silph-co-to-5f from SaffronCity_PokemonCenter_1F (7, 4) north: 1 route, 1 step
+silph_3f_by_pad: [walk] route to SilphCo_3F (5, 6) west
+pad_3f_to_5f: step west => SilphCo_5F (15, 7) west
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/16.02-silph-co-card-key.plan.json
+frlg 16.02-silph-co-card-key from SilphCo_5F (15, 7) west: 1 route, 1 step, 1 battle, 1 legs, 1 talk, 1 scene
+to_corridor: [run] route to SilphCo_5F (12, 20) east
+grunt_sight: [trainer_wait] step south
+rocket_grunt: battle => SilphCo_5F (12, 21) south
+to_card_key_ball: [taps] legs east 9
+card_key: talk
+found_card_key: scene => SilphCo_5F (21, 21) east
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/16.03-silph-co-rival.plan.json
+frlg 16.03-silph-co-rival from SilphCo_5F (21, 21) east: 2 game_action, 5 route, 1 talk, 1 legs, 1 step
+teach_blizzard: [teach] game_action {"item":"tm14","move":"blizzard","slot":1,"keep":["tackle","withdraw","tail-whip","water-gun","bubble","bite","water-pulse","surf"]}
+north_of_5f_rocket: [walk] route to SilphCo_5F (12, 20) west
+to_3f_trainer: [walk] route to SilphCo_3F (22, 9) south fighting trainers
+east_of_3f_door: [walk] route to SilphCo_3F (22, 13) west
+open_3f_door: talk
+to_3f_door: [taps] legs west 4 => SilphCo_3F (18, 13) west
+to_3f_pad_row: [walk] route to SilphCo_3F (18, 14) south
+to_rival_trigger: [walk] route to SilphCo_7F (3, 4) west
+rival_trigger: step west => SilphCo_7F (2, 4) south
+rival: [setup_battle] game_action {"trainer":"TRAINER_RIVAL_SILPH_BULBASAUR","foes":["pidgeot","gyarados","growlithe","alakazam","venusaur"],"policy":"goal-based-setup","setup_spa":2,"setup_accuracy":2,"setup_outspeed":true,"setup_guard_accuracy":true,"foe_threats":[[76,18,17,39,19,0,0],[78,40,15,40,40,0,0],[51,14,5,32,16,0,0],[93,0,4,44,22,0,0],[76,46,26,96,48,0,0]]} => SilphCo_7F (2, 4) south time_limit_s 1800
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/16.03b-silph-co-to-lapras.plan.json
+frlg 16.03b-silph-co-to-lapras from SilphCo_7F (2, 4) south: 1 legs
+to_lapras_guy: [taps] legs south 3, west 1 => SilphCo_7F (1, 7) west
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/16.04-lapras-gift-save.plan.json
+frlg 16.04-lapras-gift-save from SilphCo_7F (1, 7) west: 1 game_action
+leave_gift_summary: [leave_gift_summary] game_action {} => SilphCo_7F (1, 7) west
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/16.05-silph-co-giovanni.plan.json
+frlg 16.05-silph-co-giovanni from SilphCo_7F (1, 7) west: 4 game_action, 5 route, 1 heal, 2 legs, 1 talk, 1 step
+escape_rope_heal: [use_item] game_action {"item":"escape-rope"} => SaffronCity (33, 31) south
+fly_saffron: [fly] game_action {"town":"SaffronCity","slot":4} => SaffronCity (24, 39) south
+below_center_door: [run] route to SaffronCity (24, 39) north
+saffron_nurse: [center_enter] game_action {} => SaffronCity_PokemonCenter_1F (7, 4) north
+heal_saffron: heal
+to_3f_door: [walk] route to SilphCo_3F (22, 13) west
+through_3f_door: [taps] legs west 4 => SilphCo_3F (18, 13) west
+to_left_wall: [walk] route to SilphCo_11F (0, 18) south
+to_rocket_column: [walk] route to SilphCo_11F (2, 18) east fighting trainers
+before_giovanni_door: [walk] route to SilphCo_11F (5, 18) north
+unlock_giovanni_door: talk
+through_giovanni_door: [taps] legs north 2 => SilphCo_11F (5, 16) north
+giovanni_trigger: step north => SilphCo_11F (5, 15) north
+giovanni: [setup_battle] game_action {"trainer":"TRAINER_BOSS_GIOVANNI_2","foes":["nidorino","kangaskhan","rhyhorn","nidoqueen"],"policy":"goal-based-setup","setup_spa":1,"setup_accuracy":0,"setup_outspeed":true,"setup_guard_accuracy":true,"foe_threats":[[64,15,11,45,21,0,0],[70,26,12,63,31,0,0],[34,18,13,112,55,0,0],[79,19,12,52,26,0,0]],"flags_after":["silph_cleared"]} => SilphCo_11F (5, 15) east time_limit_s 1800
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/16.05b-silph-co-master-ball.plan.json
+frlg 16.05b-silph-co-master-ball from SilphCo_11F (5, 15) east: 1 legs, 1 route, 1 talk, 1 scene
+below_president_walk: [taps] legs north 5, east 4 => SilphCo_11F (9, 10) east
+below_president: [walk] route to SilphCo_11F (9, 10) north
+master_ball: talk
+master_ball_obtained: scene => SilphCo_11F (9, 10) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/16.06-silph-co-escape-heal.plan.json
+frlg 16.06-silph-co-escape-heal from SilphCo_11F (9, 10) north: 3 game_action, 1 route, 1 heal
+escape_rope: [use_item] game_action {"item":"escape-rope"} => SaffronCity (33, 31) south
+fly_saffron: [fly] game_action {"town":"SaffronCity","slot":4} => SaffronCity (24, 39) south
+below_center_door: [run] route to SaffronCity (24, 39) north
+saffron_nurse: [center_enter] game_action {} => SaffronCity_PokemonCenter_1F (7, 4) north
+heal_saffron: heal
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/16.06b-saffron-to-gym.plan.json
+frlg 16.06b-saffron-to-gym from SaffronCity_PokemonCenter_1F (7, 4) north: 4 route, 1 legs, 1 scene
+below_center_row_40: [run] route to SaffronCity (24, 40) south
+east_wall_row_40: [run] route to SaffronCity (52, 40) east
+below_row_14_wall: [run] route to SaffronCity (52, 15) north
+below_gym_door: [run] route to SaffronCity (46, 15) west
+into_gym: [taps] legs north 3
+gym_fade: scene => SaffronCity_Gym (14, 23) north
+retries 0
+postconditions:
+none
+no repeat
 == birth_island/plans/00-to-birth-island.plan.json
 frlg 00-to-birth-island from anywhere outdoors: 2 game_action, 2 route
 fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
