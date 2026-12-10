@@ -17,6 +17,11 @@ let flags =
        walks him into the Center and removes him for good
        (OneIsland_EventScript_EnterOneIslandFirstTime). *)
     "FLAG_HIDE_ONE_ISLAND_BILL";
+    (* Birth Island's triangle (meteorite) at (15, 12): every touch moves it
+       to the next of sDeoxysCoords, so its map tile is free after the first
+       and the puzzle's last steps cross it (BirthIsland_Exterior_EventScript_
+       Triangle); where it stands is the plan's to keep. *)
+    "FLAG_HIDE_BIRTH_ISLAND_METEORITE";
   ]
 
 let hidden (o : Grid_maps.Map_features.map_object) =
