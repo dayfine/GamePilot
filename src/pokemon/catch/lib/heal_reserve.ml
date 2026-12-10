@@ -7,7 +7,8 @@ let members_left policy state =
 
 let ball_phase policy state ~status_due =
   let condition = Foe_condition.of_state policy state in
-  condition.hp = Low && (condition.status = Statused || not status_due)
+  condition.status = Hurt_each_turn
+  || (condition.hp = Low && (condition.status = Statused || not status_due))
 
 let holds_heals policy state ~status_due =
   match policy.heal_reserve with
