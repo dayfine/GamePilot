@@ -432,6 +432,25 @@ krabby.to_shore: ok, on PalletTown (8, 16) south
 krabby.to_pc: not walked: no start pose: krabby.catch (wild_rng) declares no single-tile end
 krabby.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
 krabby.outside: ok, on ViridianCity (26, 27) south
+== dex_collection/plans/72-to-mt-ember.plan.json
+to_vermilion_sailor: ok, on VermilionCity (24, 32) south
+to_kindle_south_shore: ok, on OneIsland_KindleRoad (3, 132) east
+to_kindle_mid_landing: not walked: it fights trainers: no trainer sees the player on the sim
+to_kindle_joggers_gap: not walked: it fights trainers: no trainer sees the player on the sim
+through_joggers_gap: not walked: it fights trainers: no trainer sees the player on the sim
+to_kindle_north_shore: not walked: it fights trainers: no trainer sees the player on the sim
+to_kindle_north_landing: not walked: it fights trainers: no trainer sees the player on the sim
+into_mt_ember: ok, on MtEmber_Exterior (28, 48) north
+== dex_collection/plans/73-mt-ember-moltres-front.plan.json
+to_exterior_boulder_1: ok, on MtEmber_Exterior (23, 45) west
+to_exterior_boulder_2: not walked: no start pose: push_exterior_boulder_1 (push_boulder) declares no single-tile end
+to_jocelyn_stairs: not walked: it fights trainers: no trainer sees the player on the sim
+to_summit_path: not walked: it fights trainers: no trainer sees the player on the sim
+to_summit_path_2f: not walked: no start pose: cave_repel (use_item) declares no single-tile end
+to_summit_boulder_1: not walked: it fights trainers: no trainer sees the player on the sim
+to_summit_boulder_3: not walked: no start pose: push_summit_boulder_2 (push_boulder) declares no single-tile end
+to_summit_boulder_4_west: not walked: no start pose: push_summit_boulder_4_north (push_boulder) declares no single-tile end
+to_moltres: not walked: no start pose: push_summit_boulder_4_east (push_boulder) declares no single-tile end
 == mail_glitch/plans/01-celadon-setup.plan.json
 to_coin_case_man: ok, on CeladonCity_Restaurant (2, 2) west
 to_4f_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
@@ -542,4 +561,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 434 route events: 335 ok, 0 failed, 99 not walked
+== 451 route events: 339 ok, 0 failed, 112 not walked
