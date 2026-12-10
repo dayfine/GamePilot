@@ -192,7 +192,7 @@ let dex_target options =
 let filter ?cache_dir ~plan_dir ~options ~run_series save ids =
   let census = counts ?cache_dir ~options ~run_series save in
   let* target = dex_target options in
-  let* lines = Dex_needs.load_lines ~plan_dir in
+  let* lines = Dex_needs.load_lines () in
   let wanted = Dex_needs.wanted_of lines in
   match target with
   | None -> Ok ids

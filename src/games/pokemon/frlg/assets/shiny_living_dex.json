@@ -1,5 +1,5 @@
 {
-  "format": "gamepilot-dex-needs/1",
+  "format": "gamepilot-living-dex/1",
   "game": "frlg",
   "rule": "One shiny per species, plus one more of a line's species for each later stage FireRed has no source of in Kanto (wild outside the Sevii Islands, static, gift or prize): that stage is evolved from a copy and listed in \"also\", which a box census counts as the line. \"evolve\": each evolution from the line's species to its \"also\" stages, by Rare Candies to a level or by a stone. \"requires\": what the line needs beyond FireRed's catches (eggs, link trade, leafgreen, second save); no checkpoint catches those.",
   "needs": [
