@@ -39,7 +39,7 @@ type tables = {
 
 val default_ko_risk : float
 (** 0.05: below a critical hit's 1 in 16, so a move whose every critical hit
-    knocks out is never risked; Strength on a full Ho-Oh is 12 in 256. *)
+    knocks out is never risked. *)
 
 val default_ko_budget : float
 (** 0.03: risky chips stop once a battle's add up to 3% (a foe that Recovers
