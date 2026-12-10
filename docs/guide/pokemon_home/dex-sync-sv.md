@@ -122,8 +122,9 @@ The held box goes across with Right 6 times on deposit and Left 6 times on retur
 
 After each drop it waits for whichever comes first: the drop's end state (the box it came from
 empty, the other holding Pokémon) or HOME's message box (`Home_menus.message_box`: the white
-bottom banner with the teal ▼ at its right end, whatever the language). Only the message box gets
-an A (`Home_message.accept`), and then the program checks that the boxes moved.
+bottom banner with the teal ▼ at its right end, whatever the language). The message box (HOME's
+"?" warning shows at the drop A) gets one A; a group still held after it is dropped again with A,
+up to 3 drops (`Home_message.settle_drop`), and then the program checks that the boxes moved.
 
 While saving, `Home_bank.save` waits up to 90 s for the saved banner or HOME's main menu, and
 answers a message box with one A every 3 s at most. On console A the "?" warning came up at the
