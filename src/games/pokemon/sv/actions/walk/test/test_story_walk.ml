@@ -531,6 +531,7 @@ let forward ?until (by : Sv_rules.Walk_args.travel) : Sv_rules.Walk_args.t =
   {
     by;
     recenter = false;
+    wild_move = None;
     path = Sticks [ { x = 0.; y = 1.; hold_ms = 2000; jump = false } ];
     until;
   }
@@ -561,6 +562,7 @@ let test_jump_holds_b _ =
     {
       by = Ride;
       recenter = false;
+      wild_move = None;
       path = Sticks [ { x = 0.; y = 1.; hold_ms = 1600; jump = true } ];
       until = None;
     }
@@ -613,6 +615,7 @@ let dash_south ?(ends_on_foot = false) ~from ~walk_ms ~sends ~after _ =
     {
       by = Ride_dash;
       recenter = false;
+      wild_move = None;
       path = Legs [ { angle_deg = 180.; walk_ms } ];
       until = None;
     }
@@ -640,6 +643,7 @@ let test_dash_two_legs_one_charge _ =
     {
       by = Ride_dash;
       recenter = false;
+      wild_move = None;
       path =
         Legs
           [
@@ -925,6 +929,7 @@ let ride_leg_south : Sv_rules.Walk_args.t =
   {
     by = Ride;
     recenter = false;
+    wild_move = None;
     path = Legs [ { angle_deg = 180.; walk_ms = 10_000 } ];
     until = None;
   }

@@ -26,10 +26,11 @@
         "id": "ride_to_bridge_one",
         "time_limit_s": 900,
         "kind": "walk",
-        "why": "the road east of Porto Marinada and the trail north-east to the first bridge, then over its deck, as the fork's markers 1 to 4",
+        "why": "the road east of Porto Marinada and the trail north-east to the first bridge, then over its deck, as the fork's markers 1 to 4; its wild battles start on Flamethrower (move slot 1), keeping Torch Song's 10 PP for the next boss",
         "args": {
           "map": "porto_marinada_medali",
           "by": "ride",
+          "wild_move": 1,
           "route": [
             {
               "name": "road_01",
