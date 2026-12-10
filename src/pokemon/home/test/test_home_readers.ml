@@ -74,6 +74,8 @@ let no_entry m =
   if String.exists (fun c -> c <> '.' && c <> '/') marks then "badges " ^ marks
   else "no badges"
 
+let refusal m = if Home_message.refused m then "a refusal" else "no refusal"
+
 let cursors =
   [ slot Home_box 0 0; slot Home_box 3 5; slot Game_box 0 0; slot Game_box 0 1 ]
 
@@ -99,6 +101,7 @@ let readers =
     ("HOME tile", home_tile);
     ("boxes", boxes);
     ("no-entry marks", no_entry);
+    ("refusal", refusal);
   ]
 
 (* What each capture reads; a reader not named reads nothing. *)
@@ -116,11 +119,17 @@ let nothing reader =
   | "game list" -> "no game list"
   | "HOME tile" -> "no HOME tile"
   | "no-entry marks" -> "no badges"
+  | "refusal" -> "no refusal"
   | _ -> "no boxes"
 
 let box_152_after =
   "box 152; home xxxx../xxxxxx/xxxxxx/xxxxxx/xxx...; game row 1 ......; cursor \
    HOME's box row 4 column 6"
+
+let two_lines = ("banner", "a two-line banner")
+
+let refusal_reads =
+  [ two_lines; ("message box", "a message box"); ("refusal", "a refusal") ]
 
 let scarlet_box number home =
   ( "boxes",
@@ -237,6 +246,42 @@ let captures =
         [ ("banner", "a two-line banner"); ("message box", "a message box") ];
     };
     {
+      image = "message-refusal-group";
+      what = "HOME's refusal of a group (含有無法送到...)";
+      reads = refusal_reads;
+    };
+    {
+      image = "message-refusal-one";
+      what = "HOME's refusal of one Pokémon (無法將此寶可夢...)";
+      reads = refusal_reads;
+    };
+    {
+      image = "message-question-warning-frame-134";
+      what = "the \"?\" warning, a 640x360 frame scaled up";
+      reads = [ two_lines ];
+    };
+    {
+      image = "message-saved-frame-152";
+      what = "HOME's saved message, a 640x360 frame scaled up";
+      reads =
+        [ ("banner", "a one-line banner"); ("message box", "a message box") ];
+    };
+    {
+      image = "message-saved-start-frame-183";
+      what = "the saved message's first characters, scaled up";
+      reads = [ ("banner", "a one-line banner") ];
+    };
+    {
+      image = "logging-in-frame-24";
+      what = "logging in, a 640x360 frame scaled up";
+      reads = [ two_lines ];
+    };
+    {
+      image = "linking-frame-41";
+      what = "linking with the game, a 640x360 frame scaled up";
+      reads = [ two_lines ];
+    };
+    {
       image = "saving-spinner";
       what = "saving, the spinner as run 7's false warnings read it";
       reads = [ ("banner", "a two-line banner") ];
@@ -351,11 +396,26 @@ let capture_cases =
         readers)
     captures
 
+(* The ▼ of a message on a 640x360 frame scaled up is too soft for the
+   arrow's test under some shifts; native frames hold it. *)
+let soft_arrow image =
+  let name = Filename.basename image in
+  if
+    String.starts_with ~prefix:"message-" name
+    && List.exists
+         (fun shift -> String.starts_with ~prefix:("./" ^ shift ^ "/") image)
+         [ "bright90"; "gminus12"; "grey10"; "rplus12" ]
+    && List.mem "frame" (String.split_on_char '-' name)
+  then Some "no message box"
+  else None
+
 let shifted_cases =
   List.concat_map
     (fun (reader, read) ->
       Image_probe_fixtures.shifted_cases
-        ~prefix:(Printf.sprintf "shifted: %s: " reader) ~fixtures ~shifted
+        ~prefix:(Printf.sprintf "shifted: %s: " reader)
+        ?override:(if reader = "message box" then Some soft_arrow else None)
+        ~fixtures ~shifted
         (fun probes -> read (frame probes)))
     readers
 
@@ -479,7 +539,45 @@ let shield_headroom : Table_test.case =
     expectation = "within the limit";
   }
 
+(* The weakest refusal and the strongest other text, shifts included, printed
+   against the limit. *)
+let refusal_headroom : Table_test.case =
+  {
+    name = "the refusal's headroom";
+    input =
+      (fun () ->
+        let scored =
+          List.filter_map
+            (fun (image, probes) ->
+              Option.map
+                (fun (v, _) ->
+                  ( String.starts_with ~prefix:"message-refusal"
+                      (Filename.basename image),
+                    v ))
+                (Frame_box.score (frame probes) "home.message_refusal"))
+            (fixtures @ shifted)
+        in
+        let worst =
+          List.fold_left
+            (fun a (r, v) -> if r then Float.max a v else a)
+            0. scored
+        and best =
+          List.fold_left
+            (fun a (r, v) -> if r then a else Float.min a v)
+            Float.infinity scored
+        in
+        Printf.printf
+          "headroom refusal (limit %.3f): worst refusal %.4f, best other %.4f\n"
+          Home_message.max_refusal_score worst best;
+        if
+          worst <= Home_message.max_refusal_score
+          && best > Home_message.max_refusal_score
+        then "within the limit"
+        else "past the limit");
+    expectation = "within the limit";
+  }
+
 let () =
   Table_test.run "home_readers"
     (capture_cases @ shifted_cases @ ball_cases @ run7_cases
-   @ [ shield_headroom ])
+    @ [ shield_headroom; refusal_headroom ])

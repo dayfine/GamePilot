@@ -2,7 +2,9 @@
     such as the warning that Pokémon marked "?" reach fewer games once saved,
     which shows at a drop into the game's box and dims the boxes behind it until
     answered. The group is still held after the A that answers it and needs
-    another A to land. GamePilot's own: the sync accepts it and drops again. *)
+    another A to land. GamePilot's own: the sync accepts it and drops again. A
+    drop of Pokémon the game can't take shows HOME's refusal in the same box
+    instead (無法..., "can't be sent to this software"), read by {!refused}. *)
 
 (** What a drop's wait saw. *)
 type drop =
@@ -37,6 +39,18 @@ val accepted : what:string -> string
 
 val shows_now : Effects.measurements -> bool
 (** {!Home_menus.message_box}. *)
+
+val probes : Effects.template_hash -> Wire.probe_spec list
+(** The refusal's probe, with its text's template (無法, "cannot"). *)
+
+val refused : Effects.measurements -> bool
+(** The message box's first line holds 無法, as both of HOME's refusals do: of one
+    Pokémon and of a group holding one. Read while the box shows. HOME's
+    Traditional Chinese text only: in another language a refusal does not read,
+    and a drop falls back to the '?' warning's path. *)
+
+val max_refusal_score : float
+(** 0.1. *)
 
 val dismiss : unit -> bool
 (** A (100 ms, released 300), then whether the message box is gone 1.2 s later

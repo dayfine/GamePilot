@@ -2,7 +2,7 @@
    (regen_fixture.sh): every Pokémon HOME reader's probes on the whole frame,
    the templates named by the files beside the spec (the assets' names), the
    cursor arrow's probes over the slots the steps read it on, and the no-entry
-   badges' over HOME's box; and, for the test only, the shield's over the
+   badges' over HOME's box, the refusal's text; and, for the test only, the shield's over the
    game's box, where a '?' badge sits in the same corner. *)
 
 open Pokemon_home
@@ -56,6 +56,7 @@ let () =
     @ No_entry_mark.probes ~mark:"box-no-entry-mark.png"
         ~shield:"box-no-entry-shield.png"
     @ List.concat_map game_shield_probe (Box_view.all_slots Home_box)
+    @ Home_message.probes "message-cannot.png"
     @ List.concat_map Box_view.cursor_probes cursor_slots
   in
   let request =
