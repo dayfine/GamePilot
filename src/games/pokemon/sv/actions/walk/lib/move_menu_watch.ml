@@ -3,21 +3,28 @@
    before the battle menu is read. *)
 
 type t = {
+  first : int option;
+  steers : int;
   cursor : (int * float) option;
   refused : int list;
   downs : int;
   seen : float;
 }
 
-type step = Press_a | Next_slot | All_refused
+type step = Press_a | Next_slot | All_refused | Up_to_first | Down_to_first
 
 let gap_ms = 2_000
 let refuse_ms = 2_000
 let slots = 4
-let empty = { cursor = None; refused = []; downs = 0; seen = 0. }
+
+let start ~first =
+  { first; steers = 0; cursor = None; refused = []; downs = 0; seen = 0. }
+
+let restart t = start ~first:t.first
 
 let menu_gone t ~now =
-  if now -. t.seen >= float_of_int gap_ms then { empty with seen = t.seen }
+  if now -. t.seen >= float_of_int gap_ms then
+    { (restart t) with seen = t.seen }
   else t
 
 (* Down onto a slot already refused: a lead with fewer than 4 moves wraps
@@ -31,6 +38,17 @@ let refuse t slot =
   if List.length refused >= slots then (All_refused, { t with refused })
   else (Next_slot, { t with cursor = None; refused; downs = 1 })
 
+(* Toward [first] while it is not refused, at most [slots] presses: a lead
+   with fewer moves than [first + 1] wraps round and never reaches it. *)
+let steer t slot =
+  match t.first with
+  | Some first
+    when slot <> first && (not (List.mem first t.refused)) && t.steers < slots
+    ->
+      let step = if slot < first then Down_to_first else Up_to_first in
+      Some (step, { t with steers = t.steers + 1 })
+  | _ -> None
+
 let on_slot t ~now slot =
   match t.cursor with
   | Some (s, since) when s = slot && now -. since >= float_of_int refuse_ms ->
@@ -38,14 +56,15 @@ let on_slot t ~now slot =
   | Some (s, _) when s = slot -> (Press_a, t)
   | _ -> (Press_a, { t with cursor = Some (slot, now) })
 
+let on_menu t ~now slot =
+  if List.mem slot t.refused then on_refused t
+  else match steer t slot with Some s -> s | None -> on_slot t ~now slot
+
 let step t ~now ~move =
   match move with
   | None -> (None, menu_gone t ~now)
   | Some slot ->
-      let t = { t with seen = now } in
-      let next, t =
-        if List.mem slot t.refused then on_refused t else on_slot t ~now slot
-      in
+      let next, t = on_menu { t with seen = now } ~now slot in
       (Some next, t)
 
 let refused t = t.refused

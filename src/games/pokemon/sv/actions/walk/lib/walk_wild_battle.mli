@@ -1,5 +1,5 @@
 (** A wild battle that interrupted an overworld walk or ride is fought with the
-    selected move: our lead outlevels the early wilds. After 3 turns not won (a
+    walk's move: our lead outlevels the early wilds. After 3 turns not won (a
     turn is a move taken, never a refused press or B out of an unread move
     menu), 90 s, or every move refused ({!Move_menu_watch}), it flees; a flee
     that cannot run fights on with Tackle. A battle screen no reader knows for 5
@@ -30,6 +30,7 @@ type game_steps = {
 
 val check_interrupt :
   game_steps ->
+  wild_move:int option ->
   ride:bool ->
   expect_talk:bool ->
   unit ->
@@ -46,6 +47,7 @@ val clear : game_steps -> (unit, Engine_run.Failure.cause) result
 
 val retry_over_battle :
   game_steps ->
+  wild_move:int option ->
   battles:int ->
   (unit -> (unit, Engine_run.Failure.cause) result) ->
   (unit, Engine_run.Failure.cause) result
