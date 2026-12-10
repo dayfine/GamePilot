@@ -533,7 +533,17 @@ let test_use_next_after_a_ball () =
     ];
   assert_eq "the catch's end only after the battle" !ends 1
 
+let test_turns_grow_with_balls () =
+  let turns ~max_balls =
+    (Catch_policies.phase1_policy ~max_balls Catch_policies.default_phase1_slots)
+      .max_turns
+  in
+  assert_eq "a short catch keeps the default cap" (turns ~max_balls:5) 80;
+  assert_eq "a 300-ball catch gets three turns a ball" (turns ~max_balls:300)
+    900
+
 let () =
+  test_turns_grow_with_balls ();
   test_battle_over_after_throw_asks_the_end ();
   test_use_next_after_a_ball ();
   test_phase1_hurt_sleeper_throws ();

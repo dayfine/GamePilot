@@ -3,6 +3,7 @@ module G = Frlg_rng.Pokemon_generation
 module D = Frlg_battle.Move_damage
 module T = Frlg_battle.Type_chart
 module CS = Pokemon_catch.Catch_state
+module CP = Pokemon_catch.Chip_plan
 
 type chipper = {
   slot : int;
@@ -11,6 +12,8 @@ type chipper = {
   moves : string list;
   attack : int option;
   sp_attack : int option;
+  ko_risk : float;
+  ko_budget : float;
 }
 
 type foe = { species : string; level : int; nature : int; ivs : G.ivs }
@@ -23,6 +26,8 @@ type tables = {
 
 let ( let* ) = Result.bind
 let hp_bar_segments = 12
+let default_ko_risk = 0.05
+let default_ko_budget = 0.03
 
 let chip_effects =
   [
@@ -88,8 +93,21 @@ let stats_used (c : chipper) (foe : side) ~(base : BS.stats) ~physical =
   if physical then (base.atk, c.attack, foe.stats.def)
   else (base.spa, c.sp_attack, foe.stats.spd)
 
+(* Every roll, without and with a critical hit, at the strongest stats. *)
+let hits ~of_hp h (m : Frlg_battle.Move_powers.move) : CP.hit_share list =
+  let crit = D.crit_chance ~high_critical:(m.effect_name = "high-critical") in
+  let rolls = D.highest_roll - D.lowest_roll + 1 in
+  let each ~crit:c chance roll : CP.hit_share =
+    {
+      share = of_hp (D.damage h ~crit:c ~roll:(D.lowest_roll + roll));
+      chance = chance /. float_of_int rolls;
+    }
+  in
+  List.init rolls (each ~crit:false (1.0 -. crit))
+  @ List.init rolls (each ~crit:true crit)
+
 let share (c : chipper) (foe : side) ~base ~types move_slot
-    (m : Frlg_battle.Move_powers.move) move_type : CS.chip_move =
+    (m : Frlg_battle.Move_powers.move) move_type : CP.move =
   let physical = T.is_physical move_type in
   let stat_base, given, defense = stats_used c foe ~base ~physical in
   let low, high = stat_range ~base:stat_base ~level:c.level given in
@@ -110,6 +128,7 @@ let share (c : chipper) (foe : side) ~base ~types move_slot
     move_slot;
     least = of_hp (fst (D.range (hit low)));
     most = of_hp (snd (D.range (hit high)));
+    hits = hits ~of_hp (hit high) m;
   }
 
 let chip_move t c foe ~base ~types move_slot slug =
@@ -156,7 +175,14 @@ let plan t ~ball (c : chipper) (foe : foe) =
   in
   let hp_error = 1.0 /. float_of_int hp_bar_segments in
   Ok
-    ( ({ moves; hp_error; require_status = true } : CS.chip_plan),
+    ( ({
+         moves;
+         hp_error;
+         ko_risk = c.ko_risk;
+         ko_budget = c.ko_budget;
+         require_status = true;
+       }
+        : CP.t),
       read_target best )
 
 let load_tables () =
@@ -174,9 +200,11 @@ let load_tables () =
   in
   Ok { base_stats; species; moves }
 
-let describe_move (m : CS.chip_move) =
-  Printf.sprintf "move %d: %.0f-%.0f%%" m.move_slot (m.least *. 100.0)
-    (m.most *. 100.0)
+(* Its knock-out chance from a full HP read: the least HP is a segment less. *)
+let describe_move hp_error (m : CP.move) =
+  let ko = CP.ko_chance m (1.0 -. hp_error) in
+  Printf.sprintf "move %d: %.0f-%.0f%% (KO %.1f%% from full)" m.move_slot
+    (m.least *. 100.0) (m.most *. 100.0) (ko *. 100.0)
 
 let with_plan (c : chipper) (policy : CS.policy) (chip, target) =
   let wall : CS.wall_config =
@@ -191,10 +219,12 @@ let with_plan (c : chipper) (policy : CS.policy) (chip, target) =
     wall = Some (Option.value policy.wall ~default:wall);
   }
 
-let describe_plan (c : chipper) ((chip : CS.chip_plan), target) =
-  Printf.sprintf "FRLG catch: chip plan to %.0f%% read, slot %d: %s"
-    (target *. 100.0) c.slot
-    (String.concat ", " (List.map describe_move chip.moves))
+let describe_plan (c : chipper) ((chip : CP.t), target) =
+  Printf.sprintf
+    "FRLG catch: chip plan to %.0f%% read, risky chips to %.1f%% KO a hit, \
+     %.1f%% a battle, slot %d: %s"
+    (target *. 100.0) (chip.ko_risk *. 100.0) (chip.ko_budget *. 100.0) c.slot
+    (String.concat ", " (List.map (describe_move chip.hp_error) chip.moves))
 
 let apply ~log ~ball (c : chipper) foe (policy : CS.policy) =
   match Result.bind (load_tables ()) (fun t -> plan t ~ball c foe) with

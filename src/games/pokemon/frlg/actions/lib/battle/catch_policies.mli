@@ -1,6 +1,8 @@
 (** FireRed/LeafGreen catch policies for {!Pokemon_catch.Catch_runner}, run by
     {!Battle_catch_steps}: the Phase 1 catcher pair, the Phase 2 single
-    Parasect, and Spore then balls. GamePilot's own (not in the fork). *)
+    Parasect, and Spore then balls. Each policy's turn cap is at least three
+    turns per ball in [max_balls], so the ball budget ends a long catch.
+    GamePilot's own (not in the fork). *)
 
 type phase1_slots = {
   sleeper_slot : int;

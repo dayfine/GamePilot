@@ -1,0 +1,170 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "PA 062, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_62), from inside the Eatery",
+    "notes": "Starts inside the Treasure Eatery, where 08.07 ends. Steps right 0.4 s and walks forward pressing A to the waiter, then orders the secret menu as the fork does: Grilled Rice Balls (A on the first choice), Medium Serving (Down, A), Extra Crispy (Up, A: the list wraps to its last row) and Lemon (Down, A). Larry comes out after the order; A for 1 s, then his battle, Geeta's and Nemona's talks and Nemona's battle, and A through the talk after to the overworld, as the fork. Moves and heal rule are 07.07's: slot 0 is the lead's fire move, and a Ghost move would not touch Larry's Normal types. The fork's turns are its radians as headings (360 - rad x 180 / pi); a pbf_wait is a centred stick ([0, 0, ms]). Where it differs: the fork stops at the talk when Larry's last Pokemon Terastallizes and clears dialog for 60 s; the battle here plays on to the overworld. The heal rule is GamePilot's own. Ends in the Gym building after Nemona's battle, as the fork's checkpoint_63 starts."
+  },
+  "checkpoint": {
+    "id": "08.08-larry",
+    "title": "Order the secret menu and beat Larry, the Medali Gym Leader",
+    "events": [
+      {
+        "id": "step_right",
+        "kind": "walk",
+        "why": "the fork's 0.4 s right inside the door, then its 0.4 s release",
+        "args": {
+          "sticks": [
+            ["right", 400],
+            [0, 0, 400]
+          ]
+        }
+      },
+      {
+        "id": "talk_waiter",
+        "kind": "walk",
+        "why": "forward pressing A until the waiter talks, as the fork's walk_forward_until_dialog spamming A",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "to_dish_prompt",
+        "kind": "mash_until_prompt",
+        "why": "his lines to the dish choice, as the fork's clear_dialog to the prompt"
+      },
+      {
+        "id": "grilled_rice_balls",
+        "kind": "press_button",
+        "why": "Grilled Rice Balls, the first choice",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 400
+        }
+      },
+      {
+        "id": "to_size_prompt",
+        "kind": "mash_until_prompt",
+        "why": "to the serving size's choice"
+      },
+      {
+        "id": "down_to_medium",
+        "kind": "press_button",
+        "why": "Medium Serving, one row down",
+        "args": {
+          "button": "Down",
+          "count": 1,
+          "wait_ms": 160
+        }
+      },
+      {
+        "id": "medium",
+        "kind": "press_button",
+        "why": "picks it",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 400
+        }
+      },
+      {
+        "id": "to_crisp_prompt",
+        "kind": "mash_until_prompt",
+        "why": "to the crispiness's choice"
+      },
+      {
+        "id": "up_to_extra_crispy",
+        "kind": "press_button",
+        "why": "Extra Crispy, the last row: Up from the top wraps",
+        "args": {
+          "button": "Up",
+          "count": 1,
+          "wait_ms": 160
+        }
+      },
+      {
+        "id": "extra_crispy",
+        "kind": "press_button",
+        "why": "picks it",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 400
+        }
+      },
+      {
+        "id": "to_flavor_prompt",
+        "kind": "mash_until_prompt",
+        "why": "to the flavor's choice"
+      },
+      {
+        "id": "down_to_lemon",
+        "kind": "press_button",
+        "why": "Lemon, one row down",
+        "args": {
+          "button": "Down",
+          "count": 1,
+          "wait_ms": 160
+        }
+      },
+      {
+        "id": "lemon",
+        "kind": "press_button",
+        "why": "picks it",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 400
+        }
+      },
+      {
+        "id": "after_order",
+        "kind": "mash_until_overworld",
+        "why": "the order's lines to the overworld; the fork waits for it without pressing A, and B never picks a choice",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "call_larry",
+        "kind": "mash_button",
+        "why": "the fork's 1 s of A that starts Larry's talk",
+        "args": {
+          "button": "A",
+          "duration_ms": 1000
+        }
+      },
+      {
+        "id": "larry_battle",
+        "kind": "trainer_battle",
+        "time_limit_s": 900,
+        "why": "Larry's talk (A at a prompt) and battle, then Geeta's and Nemona's talks and Nemona's battle, which follow with no overworld between, as the fork's clear_dialog to each battle and run_trainer_battle_press_A. Moves: slot 0 (the lead's fire move; Normal types are immune to Ghost moves), then 1, 3, 2. A Super Potion on the lead under 70% HP, up to 10, as 07.07; the heal guards attack instead when a potion would heal no more than the last hit, or after two heals in a row",
+        "args": {
+          "confirm_intro": true,
+          "moves": [0, 1, 3, 2],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 70,
+              "max_uses": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "after_nemona",
+        "kind": "mash_until_overworld",
+        "why": "the talk after Nemona's battle, as the fork's mash of A to the overworld, in the Gym building"
+      }
+    ]
+  }
+}

@@ -1,8 +1,8 @@
 (** A catch's chip plan from Gen 3 damage ({!Frlg_battle.Move_damage}): the
     chipper's damaging moves against a foe whose stats the RNG target gives,
-    each as the least and the most of the foe's HP it can take
-    ({!Pokemon_catch.Catch_state.chip_move}), and the foe HP to chip to: the
-    highest that already gives the catch rate's best odds
+    each as the least and the most of the foe's HP it can take and every roll's
+    damage with its chance ({!Pokemon_catch.Chip_plan.move}), and the foe HP to
+    chip to: the highest that already gives the catch rate's best odds
     ({!Frlg_battle.Catch_odds.best_hp_ratio}), less one HP bar segment.
     GamePilot's own: the fork has no catch policy. *)
 
@@ -15,6 +15,10 @@ type chipper = {
       (** Its Attack off the summary; [None]: anything a member of its species
           and level can have (0 to 31 IVs, 0 to 255 EVs, any nature). *)
   sp_attack : int option;  (** Its Sp. Atk, as [attack]. *)
+  ko_risk : float;
+      (** A risky chip's highest knock-out chance, 0 to 1
+          ({!Pokemon_catch.Chip_plan.t}). *)
+  ko_budget : float;  (** The battle's risky chips' knock-out chances, summed. *)
 }
 (** The member that chips, as the plan names it. *)
 
@@ -33,6 +37,14 @@ type tables = {
 }
 (** The game data the plan is worked out from. *)
 
+val default_ko_risk : float
+(** 0.05: below a critical hit's 1 in 16, so a move whose every critical hit
+    knocks out is never risked. *)
+
+val default_ko_budget : float
+(** 0.03: risky chips stop once a battle's add up to 3% (a foe that Recovers
+    would otherwise face one each cycle). *)
+
 val hp_bar_segments : int
 (** 12: the foe HP bar's segments read ({!Frlg_readers.Battle_hud}). *)
 
@@ -45,7 +57,7 @@ val plan :
   ball:string ->
   chipper ->
   foe ->
-  (Pokemon_catch.Catch_state.chip_plan * float, string) result
+  (Pokemon_catch.Chip_plan.t * float, string) result
 (** The chip plan (status first) and the foe HP ratio to chip to, as read: the
     best-odds ratio less one segment, rounded down to a segment, at least one.
     [Error] for a species, move or ball the tables do not know. *)
