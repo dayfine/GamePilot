@@ -23,7 +23,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - the thunder badge (fly)
 - the soul badge (surf)
 - the rainbow badge (push_boulder)
-- escape-rope at least x2 (use_item)
+- escape-rope at least x1 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -34,7 +34,7 @@ Also:
   Center.
 - From 07 on, have the National Pokedex (Professor Oak upgrades it once 60 kinds are caught):
   without it Celio does not ask for the Ruby and 08's Rockets don't battle.
-- For 08 to 10, a member that knows Surf and one that knows Strength; for 10 and 13, an Escape Rope
+- For 08 to 10, a member that knows Surf and one that knows Strength; for 10, an Escape Rope
   each (in 10 Fly brings you back to One Island). No Rock Smash: every walk goes round the rocks. Super Repels help
   (fewer wild battles mid-walk) but are not required: a repel step with none in the bag is passed by.
 - Bring a strong sweeper (default `blastoise`; pass `--options sweeper=SPECIES` for another
@@ -85,9 +85,9 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 10-rainbow-pass | Escape Rope out of the Ruby Path, Fly to One Island; Celio takes the Ruby and gives the Rainbow Pass |
 | 11-to-four-island | Fly to Vermilion and the Seagallop to Four Island on the Rainbow Pass |
 | 12-icefall-hm07 | The rival's scene on Four Island, Surf into Icefall Cave, down through its thin ice and over B1F's ice to HM07 |
-| 13-teach-waterfall | HM07 Waterfall to Blastoise over Bite, then an Escape Rope out of Icefall Cave |
+| 13-teach-waterfall | HM07 Waterfall to Blastoise over Bite, in Icefall Cave |
 
-<!-- plans: f5748a7bbc05 -->
+<!-- plans: 7c30a0639ffa -->
 <!-- /generated -->
 
 ## When it stops
@@ -107,7 +107,7 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 10-rainbow-pass | a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, MtEmber_RubyPath_B5F |
 | 11-to-four-island | a member knows fly (fly); the thunder badge (fly); rainbow-pass at least x1 (promised before); ruby x0; tri-pass x0; at the start, anywhere outdoors where Fly works |
 | 12-icefall-hm07 | one of super-repel, max-repel; blastoise in the party (party_swap); a member knows surf (surf); the soul badge (surf); at the start, FourIsland_Harbor |
-| 13-teach-waterfall | blastoise in the party (teach); escape-rope at least x1 (use_item); at the start, FourIsland_IcefallCave_1F |
+| 13-teach-waterfall | blastoise in the party (teach); at the start, FourIsland_IcefallCave_1F |
 <!-- /generated -->
 
 ## Known limits
@@ -328,6 +328,5 @@ tile a floor down (`IcefallCaveIcePerStepCallback`). Walks step on each thin til
 (`Frlg_overworld.Ice_floor`): B1F's field is slid north, east, south and west to (17, 13).
 
 **13, Waterfall.** The `teach` action (`Frlg_actions.Teach_move`) reads the party, opens HM07 in the
-TM Case, picks Blastoise and forgets Bite, keeping Surf and Blizzard. An Escape Rope then leaves
-the cave: its escape warp is the tile below the mouth walked in by from Four Island, (38, 13)
-(`UpdateEscapeWarp`), outdoors, where Fly works.
+TM Case, picks Blastoise and forgets Bite, keeping Surf and Blizzard. The player stays on the tile, where
+the next stage climbs the cave's waterfall.
