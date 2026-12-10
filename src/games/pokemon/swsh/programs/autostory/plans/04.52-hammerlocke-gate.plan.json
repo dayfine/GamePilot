@@ -17,8 +17,14 @@
         "why": "Round the big rock on its left, then straight on beside den 2.",
         "args": {
           "legs": [
-            [-30, 1500],
-            [0, 2500]
+            [
+              -30,
+              1500
+            ],
+            [
+              0,
+              2500
+            ]
           ],
           "end": "wall",
           "style": "free_camera"
@@ -39,7 +45,10 @@
         "why": "Straight on toward the lone tree before the wall, in short grass. A straight leg keeps its heading through any wild battle.",
         "args": {
           "legs": [
-            [0, 2400]
+            [
+              0,
+              2400
+            ]
           ],
           "end": "done",
           "style": "free_camera"
@@ -52,7 +61,10 @@
         "why": "Straight on onto the dirt patch.",
         "args": {
           "legs": [
-            [0, 2000]
+            [
+              0,
+              2000
+            ]
           ],
           "end": "done",
           "style": "free_camera"
@@ -70,10 +82,13 @@
       {
         "id": "to_staff",
         "kind": "walk_clearing_battles",
-        "why": "Straight on toward the gate, stopping short of the dragon stairs.",
+        "why": "Straight on toward the gate for 4 s, stopping short of where a wild Vileplume sits on the old straight line.",
         "args": {
           "legs": [
-            [0, 7000]
+            [
+              0,
+              4000
+            ]
           ],
           "end": "done",
           "style": "free_camera"
@@ -81,47 +96,52 @@
         "time_limit_s": 900
       },
       {
-        "id": "clear_end_battle",
+        "id": "face_left",
+        "kind": "turn_camera",
+        "why": "Standing turn left, for a dogleg that keeps the route left of the Vileplume.",
+        "args": {
+          "deg": -45
+        }
+      },
+      {
+        "id": "dogleg",
         "kind": "walk_clearing_battles",
-        "why": "A wild Pok\u00e9mon (often a Vileplume) charges as the ride to the gate ends, and its battle starts only after that ride is done. Wait for it and clear it here, so the standing turn after this is not lost in the battle's intro.",
+        "why": "Straight on left of the old line, past the Vileplume's spot.",
         "args": {
           "legs": [
-            [0, 200]
+            [
+              0,
+              2000
+            ]
           ],
           "end": "done",
-          "style": "free_camera",
-          "wait_before_ms": 2500
+          "style": "free_camera"
         },
         "time_limit_s": 900
       },
       {
         "id": "face_entrance",
         "kind": "turn_camera",
-        "why": "Standing turn left toward the gate's entrance, the League staff on the dragon stairs. At -14 the ride met the staff left of the stairs head-on and at -17 it stalled on the stairs' right side (testing-8, testing-9); -20 rode in to the check (testing-10).",
+        "why": "Standing turn right, back toward the League staff on the dragon stairs. Measured at this spot: +65 left the stairs about 13 degrees left of the heading (testing-17), +52 about 8 degrees left (testing-18); +44 rode between the two staff into the spikes (testing-19).",
         "args": {
-          "deg": -20
+          "deg": 48
         }
       },
       {
-        "id": "to_entrance",
+        "id": "to_near",
         "kind": "walk_clearing_battles",
-        "why": "Straight on in beside the League staff, whose badge check starts with a black fade.",
+        "why": "Straight on toward the gate for 4 s, stopping in front of the dragon stairs, where the dragon's mouth and the arch under it fill the view.",
         "args": {
           "legs": [
-            [0, 6000]
+            [
+              0,
+              4000
+            ]
           ],
-          "end": "fade_black",
+          "end": "done",
           "style": "free_camera"
         },
         "time_limit_s": 900
-      },
-      {
-        "id": "badge_check",
-        "kind": "mash_until_overworld",
-        "why": "A through the League staff's badge check (\"Ah, a Gym Challenger! Allow me to check your Gym Badges!\") until control returns.",
-        "args": {
-          "b_after_a": false
-        }
       }
     ]
   }
