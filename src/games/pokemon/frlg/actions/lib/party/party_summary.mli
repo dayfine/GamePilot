@@ -32,3 +32,9 @@ val read_slot :
   Room_policy.member
 (** From the overworld: opens only [slot]'s summary (from 1), reads its species
     and optionally its level and moves, then returns to the overworld. *)
+
+val read_after :
+  log:(string -> unit) -> known:int -> unit -> int * Room_policy.member list
+(** From the overworld and back: the member count the party menu shows, and
+    every member after the first [known], as {!read_all} reads them (none when
+    the party shows no more). Run it inside {!Menu_input.run}. *)

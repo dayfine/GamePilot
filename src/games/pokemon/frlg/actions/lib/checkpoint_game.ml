@@ -93,14 +93,22 @@ let adopting t (name, (handler : Pokemon_engine.Game.game_action)) =
   in
   (name, adopted)
 
-let walk_route t (route : Pokemon_engine.Pokemon_action.route) =
-  walk_to ~watch_trainers:route.fight_trainers ~avoid_holes:route.avoid_holes t
-    route.target
+(* A route or legs event whose action is "walk" walks, as the fork's walk
+   without its "run" variant does (move_speed in
+   Programs/AutoStory/PokemonFRLG_AutoStoryItemUse.cpp): before the Running
+   Shoes, B held with the D-pad walks, and a run's hold times end the walk
+   short. Any other action takes the run's gait. *)
+let event_gait (event : Pokemon_engine.Plan.event) =
+  if event.way = Some "walk" then Some Route_legs.Walking else None
+
+let walk_route t event (route : Pokemon_engine.Pokemon_action.route) =
+  walk_to ?gait:(event_gait event) ~watch_trainers:route.fight_trainers
+    ~avoid_holes:route.avoid_holes t route.target
 
 let run_own t event : Pokemon_engine.Pokemon_action.t -> _ = function
-  | Route route -> regrowing t (fun () -> walk_route t route)
+  | Route route -> regrowing t (fun () -> walk_route t event route)
   | Legs { legs; fight_wild = _ } ->
-      regrowing t (fun () -> walk_fixed_legs t legs)
+      regrowing t (fun () -> walk_fixed_legs ?gait:(event_gait event) t legs)
   | Step direction -> step t event direction
   | Train battles ->
       forget_party_moves t;

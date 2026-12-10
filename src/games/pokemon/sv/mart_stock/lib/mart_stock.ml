@@ -2,7 +2,7 @@ module F = Json_field
 module Order = Sv_rules.Mart_order
 
 type stock_item = { item : string; price : int }
-type entry = { badges : int; seen : bool; stock : stock_item list }
+type entry = { badges : int; stock : stock_item list }
 type t = entry list
 
 let format = "gamepilot-sv-mart-stock/1"
@@ -18,14 +18,13 @@ let stock_item ~where obj =
   else Ok { item; price }
 
 let entry ~where obj =
-  let* () = known_fields ~where [ "badges"; "seen"; "note"; "stock" ] obj in
+  let* () = known_fields ~where [ "badges"; "note"; "stock" ] obj in
   let* badges = F.int ~where "badges" obj in
-  let* seen = F.bool_or ~where ~default:false "seen" obj in
   let* _note = F.string_opt ~where "note" obj in
   let* stock = F.records ~where "stock" obj stock_item in
   if badges < 0 then F.error "%sbadges must be at least 0." where
   else if stock = [] then F.error "%sstock is empty." where
-  else Ok { badges; seen; stock }
+  else Ok { badges; stock }
 
 let parse ~source json =
   let where = source ^ ": " in
@@ -56,11 +55,6 @@ let latest ~badges t =
 let stock t ~badges =
   match latest ~badges t with
   | None -> F.error "no Pokémon Center stock is known for %d badges." badges
-  | Some e when not e.seen ->
-      F.error
-        "the Pokémon Center stock for %d badges is a placeholder (TBD), not \
-         yet read off a console."
-        e.badges
   | Some e -> Ok e.stock
 
 type line = { line_item : string; quantity : int }

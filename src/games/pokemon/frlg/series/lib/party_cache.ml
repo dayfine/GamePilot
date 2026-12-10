@@ -2,6 +2,17 @@ open Json_field
 
 type t = { run : string; members : Room_policy.member list }
 
+let read_whole (m : Room_policy.member) =
+  m.species <> Frlg_actions.Party_summary.unread_species
+  && m.level <> None && m.moves <> None
+
+let of_read ~run members =
+  let rec known acc = function
+    | m :: rest when read_whole m -> known (m :: acc) rest
+    | _ -> List.rev acc
+  in
+  { run; members = known [] members }
+
 let suffix = ".party.json"
 
 let member_json (m : Room_policy.member) =

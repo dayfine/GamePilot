@@ -1,6 +1,6 @@
 (* The Pokémon Center stock table and a plan's mart lines: the table loads,
-   the stock for a badge count is the latest entry up to it, a placeholder
-   entry is refused, lines get their rows and prices in the plan's order, the
+   the stock for a badge count is the latest entry up to it (none below the
+   first is refused), lines get their rows and prices in the plan's order, the
    budget cuts them as FRLG's Mart plan does, and the errors for an unknown
    item, a quantity out of range, a negative budget, no lines and a malformed
    table. *)
@@ -15,10 +15,10 @@ let table_json =
   "format": "gamepilot-sv-mart-stock/1",
   "game": "sv",
   "stocks": [
-    {"badges": 0, "seen": true, "stock": [
+    {"badges": 0, "stock": [
       {"item": "poke-ball", "price": 200},
       {"item": "potion", "price": 200}]},
-    {"badges": 2, "seen": true, "stock": [
+    {"badges": 2, "stock": [
       {"item": "poke-ball", "price": 200},
       {"item": "potion", "price": 200},
       {"item": "super-potion", "price": 700},
@@ -45,13 +45,13 @@ let refused_stock badges message _ =
 
 let three = Result.get_ok (Stock.stock table ~badges:3)
 let line line_item quantity = { Stock.line_item; quantity }
+let order ?budget lines = Stock.order three ~badges:3 ~budget lines
+let buy row item quantity price = { Order.row; item; quantity; price }
 
-let order ?budget lines =
-  Result.map Order.to_string (Stock.order three ~badges:3 ~budget lines)
-
-let order_is ?budget lines want _ =
+let order_is ?budget lines buys _ =
   assert_that (order ?budget lines)
-    (is_ok_and_holds (equal_to ~printer:Fun.id want))
+    (is_ok_and_holds
+       (equal_to ~printer:Order.to_string { Order.badges = 3; budget; buys }))
 
 let order_refused ?budget lines message _ =
   assert_that (order ?budget lines)
@@ -68,24 +68,19 @@ let tests =
     "no badges: the first entry" >:: stock_is 0 [ "poke-ball"; "potion" ];
     "three badges: the latest entry up to them"
     >:: stock_is 3 [ "poke-ball"; "potion"; "super-potion"; "full-heal" ];
-    "a placeholder entry refused"
-    >:: refused_stock 5
-          "the Pokémon Center stock for 4 badges is a placeholder (TBD), not \
-           yet read off a console.";
+    "five badges: the 4-badge entry" >:: stock_is 5 [ "hyper-potion" ];
+    "no stock below the first entry's badges refused"
+    >:: refused_stock (-1) "no Pokémon Center stock is known for -1 badges.";
     "rows and prices in the plan's order"
     >:: order_is
           [ line "full-heal" 4; line "super-potion" 6 ]
-          "mart (3 badges): 4 full-heal (row 3, $1600); 6 super-potion (row 2, \
-           $4200)";
+          [ buy 3 "full-heal" 4 400; buy 2 "super-potion" 6 700 ];
     "a budget cuts the line it runs out on and drops the rest"
     >:: order_is ~budget:3000
           [ line "super-potion" 6; line "full-heal" 4; line "potion" 1 ]
-          "mart (3 badges, budget $3000): 4 super-potion (row 2, $2800); 1 \
-           potion (row 1, $200)";
+          [ buy 2 "super-potion" 4 700; buy 1 "potion" 1 200 ];
     "a budget that covers nothing buys nothing"
-    >:: order_is ~budget:100
-          [ line "super-potion" 1 ]
-          "mart (3 badges, budget $100): nothing";
+    >:: order_is ~budget:100 [ line "super-potion" 1 ] [];
     "an item the stock does not sell refused"
     >:: order_refused
           [ line "super-potoin" 1 ]

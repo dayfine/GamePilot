@@ -40,3 +40,7 @@ let read_slot ~log ~read_level ~read_moves ~slot () =
       let member = read_pages ~log ~read_level ~read_moves slot in
       Menu_input.close_to_overworld ~label:"party summary" ~log;
       member)
+
+let read_after ~log ~known () =
+  P.after_known ~label:"party summary" ~log ~known
+    (read_pages ~log ~read_level:(fun _ -> true) ~read_moves:(fun _ -> true))

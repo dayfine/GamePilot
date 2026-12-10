@@ -113,3 +113,14 @@
   gamepilot.engine_run)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_mart_purchase)
+ (modules test_mart_purchase)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_walk
+  gamepilot.engine_run))

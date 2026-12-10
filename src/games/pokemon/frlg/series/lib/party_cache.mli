@@ -11,6 +11,10 @@ type t = {
 }
 (** The save's party as known: its first members, and the run they are of. *)
 
+val of_read : run:string -> Room_policy.member list -> t
+(** The members of a read, up to the first whose species, level or moves did not
+    read. *)
+
 val to_json : t -> Yojson.Safe.t
 (** [{"run": ..., "members": [{"slot", "species", "level", "moves"}]}]. *)
 

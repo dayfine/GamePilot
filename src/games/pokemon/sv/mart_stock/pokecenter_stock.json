@@ -1,11 +1,10 @@
 {
   "format": "gamepilot-sv-mart-stock/1",
   "game": "sv",
-  "note": "A Pokémon Center shop's list, top row first, by the Gym badges held: a plan's mart with N badges takes the entry with the most badges up to N. An entry not yet read off a console has seen false, and a plan cannot buy from it. The list wraps: DOWN on the last row goes to the top.",
+  "note": "A Pokémon Center shop's list, top row first, by the Gym badges held: a plan's mart with N badges takes the entry with the most badges up to N. The list wraps: DOWN on the last row goes to the top.",
   "stocks": [
     {
       "badges": 3,
-      "seen": true,
       "note": "East Province (Area Three) Pokecenter's list, read off console A (Violet, 3 badges: Katy, Brassius, Iono, 2026-12-09): 13 rows, no Full Heal yet.",
       "stock": [
         {"item": "potion", "price": 200},

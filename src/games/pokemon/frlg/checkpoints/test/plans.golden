@@ -60,14 +60,14 @@ position PalletTown_PlayersHouse_2F (6, 6) north
 no repeat
 == autostory/plans/00.02.plan.json
 frlg 00.02 from PalletTown_PlayersHouse_2F (6, 6) north: 1 route
-front_door: [run] route to PalletTown (6, 8)
+front_door: [walk] route to PalletTown (6, 8)
 retries 0
 postconditions:
 position PalletTown (6, 8)
 no repeat
 == autostory/plans/00.03.plan.json
 frlg 00.03 from PalletTown (6, 8) south: 1 route, 1 step, 1 scene
-below_oaks_trigger: [run] route to PalletTown (12, 2) north
+below_oaks_trigger: [walk] route to PalletTown (12, 2) north
 oaks_trigger: step north
 to_the_lab: scene => PalletTown_ProfessorOaksLab (6, 4) north
 retries 0
@@ -76,7 +76,7 @@ position PalletTown_ProfessorOaksLab (6, 4) north
 no repeat
 == autostory/plans/00.04a.plan.json
 frlg 00.04a from PalletTown_ProfessorOaksLab (6, 4) north: 1 route
-below_squirtle: [run] route to PalletTown_ProfessorOaksLab (9, 5) north
+below_squirtle: [walk] route to PalletTown_ProfessorOaksLab (9, 5) north
 retries 0
 postconditions:
 position PalletTown_ProfessorOaksLab (9, 5) north
@@ -87,7 +87,7 @@ squirtle_ball: talk
 choose_squirtle: answer yes
 no_nickname: answer no
 rival_takes_bulbasaur: scene => PalletTown_ProfessorOaksLab (9, 5) north
-above_rival_trigger: [run] route to PalletTown_ProfessorOaksLab (7, 7) south
+above_rival_trigger: [walk] route to PalletTown_ProfessorOaksLab (7, 7) south
 rival_trigger: step south
 rival_battle: battle (may lose) => PalletTown_ProfessorOaksLab (7, 8) south
 retries 0
@@ -96,7 +96,7 @@ position PalletTown_ProfessorOaksLab (7, 8) south
 no repeat
 == autostory/plans/00.06.plan.json
 frlg 00.06 from ViridianCity_Mart (4, 3) west: 1 route, 1 talk, 1 scene
-below_oak: [run] route to PalletTown_ProfessorOaksLab (6, 4) north
+below_oak: [walk] route to PalletTown_ProfessorOaksLab (6, 4) north
 give_parcel: talk
 pokedex_scene: scene => PalletTown_ProfessorOaksLab (6, 4) south
 retries 0
@@ -105,11 +105,11 @@ position PalletTown_ProfessorOaksLab (6, 4) south
 no repeat
 == autostory/plans/00.08.plan.json
 frlg 00.08 from ViridianForest (29, 62) north: 2 legs, 3 route, 1 heal
-forest_east: [run] legs fighting east 1, north 4, east 14, north 15
-forest_north: [run] route to ViridianForest (39, 25) fighting
-forest_exit: [run] legs fighting north 10, west 12, south 10, west 6, north 20, south 1, west 10, south 27, west 8, north 20, east 1
-forest_gate: [run] route to Route2_ViridianForest_NorthEntrance (7, 10) north fighting
-pewter_nurse: [run] route to PewterCity_PokemonCenter_1F (7, 4) north
+forest_east: [walk] legs fighting east 1, north 4, east 14, north 15
+forest_north: [walk] route to ViridianForest (39, 25) fighting
+forest_exit: [walk] legs fighting north 10, west 12, south 10, west 6, north 20, south 1, west 10, south 27, west 8, north 20, east 1
+forest_gate: [walk] route to Route2_ViridianForest_NorthEntrance (7, 10) north fighting
+pewter_nurse: [walk] route to PewterCity_PokemonCenter_1F (7, 4) north
 heal_pewter: heal
 retries 0
 postconditions:
@@ -117,11 +117,11 @@ position PewterCity_PokemonCenter_1F (7, 4) north
 no repeat
 == autostory/plans/00.09.plan.json
 frlg 00.09 from PewterCity_PokemonCenter_1F (7, 4) north: 2 route, 1 step, 2 battle, 1 ready, 1 talk
-below_liam_line: [run] route to PewterCity_Gym (6, 9) north
+below_liam_line: [walk] route to PewterCity_Gym (6, 9) north
 liam_line: step north
 camper_liam: battle => PewterCity_Gym (6, 8) north
 ready_for_brock: ready at PewterCity_PokemonCenter_1F (7, 4) north
-before_brock: [run] route to PewterCity_Gym (6, 6) north
+before_brock: [walk] route to PewterCity_Gym (6, 6) north
 challenge_brock: talk
 brock: battle => PewterCity_Gym (6, 6) north
 retries 0
@@ -130,10 +130,10 @@ position PewterCity_Gym (6, 6) north
 no repeat
 == autostory/plans/00.10.plan.json
 frlg 00.10 from PewterCity_Gym (6, 6) north: 2 route, 1 step, 1 scene
-before_aide_trigger: [run] route to PewterCity (45, 21) east
+before_aide_trigger: [walk] route to PewterCity (45, 21) east
 aide_trigger: step east
 shoes_from_aide: scene => PewterCity (46, 21) north
-below_pewter_center: [run] route to PewterCity (17, 26) south
+below_pewter_center: [walk] route to PewterCity (17, 26) south
 retries 0
 postconditions:
 position PewterCity (17, 26) south

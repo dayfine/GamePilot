@@ -1,7 +1,8 @@
 module Move_type = Sv_rules.Move_type
 open Battle_press
 
-(* The swap, from the overworld: X, Left to the lead's card, Down to the
+(* The swap, from the overworld: X, the cursor to the lead's card
+   (Left from the list, Up or Down on the party column), Down to the
    member, A, Down to "Move" (the member's menu's second row: Summary, Move,
    ...), A; the game asks which Pokémon to swap with in a dialog box; Up to the
    lead, A. The two swap places and the cursor stays on the lead. *)
@@ -91,9 +92,9 @@ let open_main_menu () =
   let* () =
     wait_or "the main menu did not open." Sv_readers.Menu_highlight.shown
   in
-  press ~cooldown_ms:timings.menu_ms Wire.Left;
-  wait_or "the main menu's cursor is not on the lead's card."
-    Sv_readers.Menu_highlight.on_lead_card
+  Main_menu_cursor.to_lead_card ~open_ms:timings.open_ms
+    ~cooldown_ms:timings.menu_ms
+  |> Result.fold ~ok:Result.ok ~error:(fail "%s")
 
 let prompt_shows m =
   Sv_readers.Dialog_box.read m <> Sv_readers.Dialog_box.No_dialog
