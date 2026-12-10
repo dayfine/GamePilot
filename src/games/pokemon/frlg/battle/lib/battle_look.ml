@@ -58,7 +58,7 @@ let order : ((facts -> bool) * screen) list =
     ((fun f -> f.action_menu), Action_menu);
     ((fun f -> f.bag), Bag);
     ((fun f -> f.arrow), Text_arrow);
-    ((fun f -> f.evolution), Evolution);
+    ((fun f -> f.evolution && not (f.player_box || f.foe_box)), Evolution);
     ((fun f -> f.text_box || f.player_box || f.foe_box), Battle_text);
     ((fun f -> f.white_box), White_box);
   ]

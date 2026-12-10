@@ -56,6 +56,30 @@ val read_near :
     that comes back within {!agree_px} is checked on the map, and is [None] if
     the map does not read. [overworld_failed] when the map does not close. *)
 
+(** Where a read came from. *)
+type source =
+  | Minimap  (** a minimap read *)
+  | Map_check  (** the map check's read of a repeated jump *)
+
+val read_near_from :
+  game_steps ->
+  reach:float ->
+  from:Stick_walk.Map_leg.point option ->
+  hold_ms:int ->
+  (Stick_walk.Map_leg.point option * source, Engine_run.Failure.cause) result
+(** {!read_near}, with where its read came from: [Map_check] when a repeated
+    jump was read on the map, so the caller does not check it on the map again.
+*)
+
+val map_check :
+  game_steps ->
+  around:Stick_walk.Map_leg.point * float ->
+  fallback:string ->
+  (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result
+(** The map check's read of the player within [around] ([(hint, radius)]),
+    logged; [Ok None], logged with [fallback], when it fails with the overworld
+    back. [overworld_failed] when the map does not close. *)
+
 val map_check_between :
   game_steps ->
   Stick_walk.Map_leg.point ->

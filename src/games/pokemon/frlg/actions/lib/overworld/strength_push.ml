@@ -43,6 +43,13 @@ let describe (r : Press.read) =
   else if r.boulder_moved then "the boulder moved, the player in place"
   else "nothing moved"
 
+let clear_trailing_dialog ~log =
+  match Effects.read () with
+  | Some m when (Frlg_readers.Screen_facts.of_measurements m).dialog ->
+      log "Boulder: clearing dialog after tap (e.g. Repel wore off).";
+      M.settle_back ~label:"boulder" ~log
+  | _ -> ()
+
 let press ~log direction : Press.read =
   let before = shot () in
   step_tap direction;
@@ -53,6 +60,7 @@ let press ~log direction : Press.read =
         (Printf.sprintf "Boulder: tap %s: %s."
            (Grid_geometry.Direction.name direction)
            (describe r));
+      clear_trailing_dialog ~log;
       r
   | _ ->
       log

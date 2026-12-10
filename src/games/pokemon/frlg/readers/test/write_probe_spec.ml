@@ -7,7 +7,8 @@
    [naming], the battle HUD's (HP bars, the foe's status badge) with
    [status], Surf's mount under the player with [surf], what the battle
    steps' classifier (Frlg_battle.Battle_look) reads with [battle_look], the
-   party menu's text looks with [party_menu_text]. Boxes are relative to the game
+   party menu's text looks with [party_menu_text], a box's slots with
+   [occupancy]. Boxes are relative to the game
    picture, so one spec serves every backend; [probe_images --viewport] says
    where the picture sits in the images. regen_fixtures.sh makes the fixtures
    with it. *)
@@ -57,6 +58,7 @@ let () =
     | [| _; "trigger" |] ->
         Pc_box_screen.probes @ Item_pc_screen.probes @ Pc_screen.probes
     | [| _; "wallpaper" |] -> Box_wallpaper.probes
+    | [| _; "occupancy" |] -> Pc_box_occupancy.probes
     | [| _; "party_health" |] -> Party_menu.probes @ Party_health.probes
     | [| _; "party_menu_text" |] -> Party_menu.probes @ Party_menu_text.probes
     | _ ->
