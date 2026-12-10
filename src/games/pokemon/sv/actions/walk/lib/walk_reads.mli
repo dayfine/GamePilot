@@ -1,9 +1,10 @@
 (** A walk's position reads checked against where the player can be
     ({!Map_walk}): a read farther than a hold could reach is a misread and is
-    read again, unless it comes back at the same spot; a read far from where the
-    hold should have taken the player is read again, then checked on the map
-    ({!Map_check}); a first read far from the first waypoint is read again near
-    it; and a plan's start holds only once two reads agree by it. *)
+    read again, and checked on the map ({!Map_check}) when it comes back at the
+    same spot; a read far from where the hold should have taken the player is
+    read again, then checked on the map; a first read far from the first
+    waypoint is checked on the map, else read again near it; and a plan's start
+    holds only once two reads agree by it. *)
 
 type game_steps = {
   read_position :
@@ -51,10 +52,9 @@ val read_near :
   hold_ms:int ->
   (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result
 (** The read after a hold of [hold_ms] from [from]. A read over [reach] from
-    [from] is a misread and is read again, {!implausible_reads} times at most,
-    then [None]; a misread that comes back within {!agree_px} of the one before
-    is where the player is (a boulder can knock the player back farther than the
-    hold could reach). *)
+    [from] is read again, {!implausible_reads} times at most, then [None]; one
+    that comes back within {!agree_px} is checked on the map, and stands if the
+    map does not read. [overworld_failed] when the map does not close. *)
 
 val start_read :
   game_steps ->
@@ -62,7 +62,9 @@ val start_read :
   last:Stick_walk.Map_leg.point option ->
   (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result
 (** A walk's first read with no plan start: one over 200 px from the first
-    waypoint is a misread and is read again near the waypoint. *)
+    waypoint is checked on the map between it and the waypoint (a confident
+    first read can be right); when the map does not read, the minimap is read
+    again near the waypoint. [overworld_failed] when the map does not close. *)
 
 val start_at :
   game_steps ->
