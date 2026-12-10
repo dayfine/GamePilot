@@ -2,12 +2,18 @@
     walk's move: our lead outlevels the early wilds. After 3 turns not won (a
     turn is a move taken, never a refused press or B out of an unread move
     menu), 90 s, or every move refused ({!Move_menu_watch}), it flees; a flee
-    that cannot run fights on with Tackle; a fainted lead's prompt gets Run
-    ({!Wild_flee.flee_fainted}), other unknown screens B after 5 s. A ride's
+    that cannot run fights on with Tackle; a fainted lead's prompt gets Run and
+    the lead an Auto Heal ({!Lead_auto_heal.after_flee}), other unknown screens
+    B after 5 s; a blackout fails at once ({!Wild_flee.blacked_out}). A ride's
     Rotom Phone call gets B once no evolution or move Yes/No shows. *)
 
-type screen = Story_walk.screen = { dialog : bool; overworld : bool }
-(** The screen facts needed to tell a wild battle from overworld dialog. *)
+type screen = Wild_flee.screen = {
+  dialog : bool;
+  overworld : bool;
+  grey_box : bool;
+}
+(** The screen facts needed to tell a wild battle from overworld dialog, and a
+    blackout from the battle. *)
 
 type game_steps = {
   read_screen : unit -> screen;
@@ -24,6 +30,8 @@ type game_steps = {
           prompt's lit row, 0 the next Pokémon, 1 Run. *)
   level_up : Pokemon_battle.Level_up.game_steps;
       (** What comes after a win ({!After_wild_win}): evolutions and moves. *)
+  auto_heal : Lead_auto_heal.game_steps;
+      (** The lead healed after a battle it fainted in. *)
   submit : Wire.command list -> unit;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;

@@ -1,6 +1,10 @@
 module Input = Sv_actions.Story_input
 
-type screen = Story_walk.screen = { dialog : bool; overworld : bool }
+type screen = Wild_flee.screen = {
+  dialog : bool;
+  overworld : bool;
+  grey_box : bool;
+}
 
 type game_steps = {
   read_screen : unit -> screen;
@@ -9,6 +13,7 @@ type game_steps = {
   read_move_slot : unit -> int option;
   read_next_pokemon_prompt : unit -> int option;
   level_up : Pokemon_battle.Level_up.game_steps;
+  auto_heal : Lead_auto_heal.game_steps;
   submit : Wire.command list -> unit;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
@@ -39,10 +44,12 @@ let flee_steps steps : Wild_flee.game_steps =
     log = steps.log;
   }
 
-let flee steps =
-  Result.map
-    (fun () -> Map_walk.Battle_over)
-    (Wild_flee.flee (flee_steps steps))
+let fled steps flee =
+  let* fled = flee in
+  let* () = Lead_auto_heal.after_flee steps.auto_heal fled in
+  Ok Map_walk.Battle_over
+
+let flee steps = fled steps (Wild_flee.flee (flee_steps steps))
 
 let step_toward_fight steps slot =
   if slot = fight_slot then Input.press steps.submit Wire.A
@@ -72,14 +79,12 @@ let give_up steps reason =
   flee steps
 
 let lead_fainted steps row =
-  steps.log "the lead fainted; fleeing.";
-  Result.map
-    (fun () -> Map_walk.Battle_over)
-    (Wild_flee.flee_fainted (flee_steps steps) row)
+  steps.log "the lead fainted; fleeing, then healing it.";
+  fled steps (Wild_flee.flee_fainted (flee_steps steps) row)
 
 let after_steps steps : After_wild_win.game_steps =
   {
-    read_screen = steps.read_screen;
+    read_screen = (fun () -> Wild_flee.story_screen (steps.read_screen ()));
     level_up = steps.level_up;
     submit = steps.submit;
     now = steps.now;
@@ -124,7 +129,8 @@ let rec fight_on_menu steps f slot =
 
 and fight_until_overworld steps f =
   let s = steps.read_screen () in
-  if s.overworld then won steps f
+  if Wild_flee.blacked_out s then Wild_flee.blackout (flee_steps steps)
+  else if s.overworld then won steps f
   else if steps.now () >= f.deadline then
     give_up steps
       (Printf.sprintf "wild battle not won within %d s"

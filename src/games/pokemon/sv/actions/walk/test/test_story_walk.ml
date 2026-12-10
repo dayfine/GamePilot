@@ -376,6 +376,8 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_fast_travel_icons = (fun () -> assert_failure "unexpected icon read");
     read_ride = (fun () -> assert_failure "unexpected ride read");
     read_orthworm = (fun () -> assert_failure "unexpected Orthworm read");
+    move_to_lead_card = (fun () -> assert_failure "unexpected menu cursor");
+    read_lead_fainted = (fun () -> assert_failure "unexpected lead card read");
     submit;
     race = (fun _ ~stop:_ -> assert_failure "unexpected race");
     now = (fun () -> !clock);
@@ -511,6 +513,8 @@ let recording_game_steps ?(riding = false) ?(refuse = false) ?ride
       read_fast_travel_icons = (fun () -> assert_failure "unexpected icon read");
       read_ride;
       read_orthworm = (fun () -> assert_failure "unexpected Orthworm read");
+      move_to_lead_card = (fun () -> assert_failure "unexpected menu cursor");
+      read_lead_fainted = (fun () -> assert_failure "unexpected lead card read");
       submit = record;
       race =
         (fun cs ~stop ->
