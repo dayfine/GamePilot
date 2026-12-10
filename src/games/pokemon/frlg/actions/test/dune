@@ -395,6 +395,19 @@
   gamepilot.frlg_actions))
 
 (test
+ (name test_deposit_target)
+ (modules test_deposit_target)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.json_field
+  gamepilot.repo_io
+  gamepilot.frlg_text
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions))
+
+(test
  (name test_party_to_box)
  (modules test_party_to_box)
  (libraries

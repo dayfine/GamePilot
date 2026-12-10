@@ -76,7 +76,7 @@ let of_request : R.t -> change list = function
   | Use_item { on = Some m; _ } -> [ of_member m ]
   | Party_swap swap -> of_swap swap
   | Ingame_trade { offer; _ } -> [ From_species offer ]
-  | Pc_deposit d -> of_deposit d
+  | Pc_deposit (d, _) -> of_deposit d
   | Spin_for_encounter _ -> [ Battles ]
   | Use_item { on = None; _ }
   | Mart _ | Mart_sell _ | Give_bag_item _ | Buy_coins _ | Redeem_prize_mon _

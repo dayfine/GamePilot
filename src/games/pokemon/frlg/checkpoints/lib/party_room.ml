@@ -41,7 +41,7 @@ let of_request : A.Action_requests.t -> event_effect = function
         eff_joined =
           Option.to_list (List.nth_opt A.Game_corner.fire_red_prizes slot);
       }
-  | Pc_deposit d ->
+  | Pc_deposit (d, _) ->
       {
         no_effect with
         eff_used = A.Action_requests.deposit_species d;

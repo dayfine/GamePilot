@@ -52,10 +52,11 @@ type t =
           ({!Surf}). *)
   | Verify_mail_glitch of Action_args.member
       (** [verify_mail_glitch]: ["species"] or ["target_slot"]. *)
-  | Pc_deposit of deposit
+  | Pc_deposit of deposit * Deposit_target.t option
       (** [pc_deposit], facing a Pokémon Center's PC ({!Pc_deposit}):
           ["species"], a list; or ["members"], each by ["target_slot"] or by
-          ["species"] and ["knows"]; or ["member"]: ["holding_no_mail"]. *)
+          ["species"] and ["knows"]; or ["member"]: ["holding_no_mail"].
+          Optional ["to"] ({!Deposit_target}) for one member. *)
   | Pc_withdraw of Pc_withdraw_steps.pick list
       (** [pc_withdraw] ({!Pc_withdraw}): optional ["species"], one or a list,
           each the first of its kind in the box the PC opens on, in one session;
