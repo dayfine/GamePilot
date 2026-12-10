@@ -41,6 +41,10 @@ val read_or_reckon :
     the hold's dead-reckoned end with [reckoned + 1] while [reckoned] is under
     {!limit}; else [None]. [overworld_failed] when a map won't close. *)
 
+val battle_slack_px : float
+(** How far off the ridden part (15 px) a read after a wild battle may lie
+    before only the map check moves the walk there ({!after_battle}). *)
+
 val after_battle :
   Walk_reads.game_steps ->
   Stick_walk.Move_physics.t ->
@@ -49,7 +53,8 @@ val after_battle :
   hold_ms:int ->
   reckoned:int ->
   (Stick_walk.Map_leg.point option * int, Engine_run.Failure.cause) result
-(** The position after a wild battle [hold_ms] into a hold from [from]: a read
-    checked as {!read_or_reckon}'s, with 0; else, past {!limit} too, the ridden
-    part's end with [reckoned + 1], or [from] with [reckoned] when no hold ran
-    (0 ms: a battle leaves the player in place). *)
+(** The position after a wild battle [hold_ms] into a hold from [from], and the
+    estimates in a row behind it: a read within {!battle_slack_px} of the ridden
+    part, else the map check's; failing both, the ridden part's end as an
+    estimate, or [from] when no hold ran (a battle leaves the player in place).
+*)

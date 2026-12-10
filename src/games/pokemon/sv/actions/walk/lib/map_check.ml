@@ -34,16 +34,39 @@ let score_text = function
   | Some ({ point; score } : Position.match_result) ->
       Printf.sprintf "(%.1f, %.1f) at %.2f" point.x point.y score
 
-let rec read_window steps ~around ~left =
+(* Beside the Pokecenter by Glaseado Gym, where "!" icons cover the map, the
+   map check read the right place at 0.50 to 0.64 while the minimap misread
+   50 to 100 px east, and reads that wrong scored 0.14 to 0.33 (09.09, runs
+   3 and 4). A read of [low_min_score] or more stands within [hint_agree_px]
+   of the hint, where the walk believes the player is (the hold's
+   dead-reckoned end), when no read reaches the reader's bar. *)
+let low_min_score = 0.45
+let hint_agree_px = 30.0
+
+let near_hint ~around:((hint : Position.point), _) (p : Position.point) =
+  Float.hypot (p.x -. hint.x) (p.y -. hint.y) <= hint_agree_px
+
+let agreeing ~around = function
+  | Some ({ point; score } : Position.match_result)
+    when score >= low_min_score && near_hint ~around point ->
+      Some point
+  | _ -> None
+
+let rec read_window steps ~around ~left ~low =
   let m = steps.read_position ~around in
   log steps ("read " ^ score_text m ^ ".");
+  let low = if Option.is_some low then low else agreeing ~around m in
   match m with
   | Some { point; score } when score >= Sv_readers.Map_position.min_score ->
       Some point
-  | _ when left <= 1 -> None
+  | _ when left <= 1 ->
+      Option.iter
+        (fun _ -> log steps "taking the low read: it agrees with the hint.")
+        low;
+      low
   | _ ->
       Input.wait steps.menu.submit Input.poll_ms;
-      read_window steps ~around ~left:(left - 1)
+      read_window steps ~around ~left:(left - 1) ~low
 
 let not_read steps =
   steps.menu.failed "map_position_not_read"
@@ -54,7 +77,7 @@ let on_map steps ~around =
   let* () = fixed_view steps ~tries:view_tries in
   Input.press_with zoom steps.menu.submit Wire.ZR;
   Option.to_result ~none:(not_read steps)
-    (read_window steps ~around ~left:reads)
+    (read_window steps ~around ~left:reads ~low:None)
 
 (* B closes the map; the overworld is waited for, with B again if not. *)
 let close steps =
