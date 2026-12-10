@@ -6,7 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "The fork's 00.01: GamePilot puts a lettered id before the bare one, so it is 00.01a here. Ported from the fork's AutoStory plan (PokemonSimulation data/story/frlg-authored/frlg-00.01.plan.json; the fork's StoryData). Its sections: new_game (Title screen to the bedroom): intro, options.",
+    "notes": "Ported from the fork's AutoStory plan (PokemonSimulation data/story/frlg-authored/frlg-00.01.plan.json; the fork's StoryData). Its sections: new_game (Title screen to the bedroom): intro, options.",
     "postconditions": {
       "position": {
         "map": "PalletTown_PlayersHouse_2F",
@@ -18,7 +18,7 @@
     }
   },
   "checkpoint": {
-    "id": "00.01a",
+    "id": "01.01-new-game",
     "title": "new game to the bedroom",
     "events": [
       {

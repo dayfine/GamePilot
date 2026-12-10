@@ -1,0 +1,71 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Cerulean 05.05: beat the Nugget Bridge Rocket; ends on Route24 (11, 15) facing east for 05.06. Ported from the fork's AutoStory plan (Arduino-Source frlg/lean StoryData/frlg-05.05.plan.json).",
+    "postconditions": {
+      "position": {
+        "map": "Route24",
+        "tiles": [
+          [11, 15]
+        ],
+        "facing": "east"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "05.05-nugget-bridge-rocket",
+    "title": "Nugget Bridge: beat the Rocket",
+    "start": {
+      "map": "CeruleanCity_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "below_rocket",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route24",
+            "tiles": [
+              [11, 16]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "up Nugget Bridge to below the Rocket"
+      },
+      {
+        "id": "rocket_trigger",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (11, 15), the NUGGET + Rocket battle"
+      },
+      {
+        "id": "rocket_route24",
+        "kind": "battle",
+        "declared_after": {
+          "map": "Route24",
+          "tiles": [
+            [11, 15]
+          ],
+          "facing": "east"
+        },
+        "why": "beat the Rocket and finish Nugget Bridge"
+      }
+    ]
+  }
+}
