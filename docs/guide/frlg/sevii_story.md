@@ -2,7 +2,8 @@
 
 Plays the Sevii Islands story after the Cinnabar Gym: Bill's trip to One Island, the Meteorite
 errand and Lostelle's rescue, back to Cinnabar Island; then, with the National Pokedex, Celio's
-Ruby from Mt. Ember and the Rainbow Pass; then HM07 from Four Island's Icefall Cave.
+Ruby from Mt. Ember and the Rainbow Pass; then HM07 from Four Island's Icefall Cave, taught to
+Blastoise as Waterfall.
 
 Your save must have turned Bill down when he asked after the Cinnabar Gym, so that he still waits
 in the Center. "What happens" below lists each checkpoint.
@@ -33,8 +34,8 @@ Also:
   Center.
 - From 07 on, have the National Pokedex (Professor Oak upgrades it once 60 kinds are caught):
   without it Celio does not ask for the Ruby and 08's Rockets don't battle.
-- For 08 to 10, a member that knows Surf and one that knows Strength; for 10, an Escape Rope (Fly
-  brings you back to One Island). No Rock Smash: every walk goes round the rocks. Super Repels help
+- For 08 to 10, a member that knows Surf and one that knows Strength; for 10, an Escape Rope
+  each (in 10 Fly brings you back to One Island). No Rock Smash: every walk goes round the rocks. Super Repels help
   (fewer wild battles mid-walk) but are not required: a repel step with none in the bag is passed by.
 - Bring a strong sweeper (default `blastoise`; pass `--options sweeper=SPECIES` for another
   starter): the program moves it to the front before Three Island's Bikers, and it fights every
@@ -59,11 +60,11 @@ stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its 
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.sevii_story --from 01-to-one-island --to 12-icefall-hm07 --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.sevii_story --from 01-to-one-island --to 13-teach-waterfall --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 12-icefall-hm07 --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 12-icefall-hm07
+sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 13-teach-waterfall --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 13-teach-waterfall
 ```
 <!-- /generated -->
 
@@ -84,8 +85,9 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 10-rainbow-pass | Escape Rope out of the Ruby Path, Fly to One Island; Celio takes the Ruby and gives the Rainbow Pass |
 | 11-to-four-island | Fly to Vermilion and the Seagallop to Four Island on the Rainbow Pass |
 | 12-icefall-hm07 | The rival's scene on Four Island, Surf into Icefall Cave, down through its thin ice and over B1F's ice to HM07 |
+| 13-teach-waterfall | HM07 Waterfall to Blastoise over Bite, in Icefall Cave |
 
-<!-- plans: 6d1f62bb0f08 -->
+<!-- plans: 7c30a0639ffa -->
 <!-- /generated -->
 
 ## When it stops
@@ -105,13 +107,14 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 10-rainbow-pass | a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, MtEmber_RubyPath_B5F |
 | 11-to-four-island | a member knows fly (fly); the thunder badge (fly); rainbow-pass at least x1 (promised before); ruby x0; tri-pass x0; at the start, anywhere outdoors where Fly works |
 | 12-icefall-hm07 | one of super-repel, max-repel; blastoise in the party (party_swap); a member knows surf (surf); the soul badge (surf); at the start, FourIsland_Harbor |
+| 13-teach-waterfall | blastoise in the party (teach); at the start, FourIsland_IcefallCave_1F |
 <!-- /generated -->
 
 ## Known limits
 
 - Once Celio has given you the Tri-Pass, Bill's PC storage stays off until you reach Three Island's
   port. That is the game's own rule, so a program that uses the PC can't run in between.
-- It stops in Icefall Cave beside where HM07 lay, before Waterfall is taught and before the
+- It stops on Four Island below Icefall Cave's mouth, once Blastoise knows Waterfall, before the
   Sapphire. Fly does not cross between Kanto and the Sevii Islands (nor between the Sevii maps for
   1 to 3, 4 and 5, and 6 and 7). With the Rainbow Pass `ferry` reads both destination pages from
   Vermilion and every Sevii harbor, so a plan can sail anywhere.
@@ -121,6 +124,8 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
   Super Repels, Indigo Plateau's Max Repels) and a lead above Icefall Cave's wild Pokemon: a wild
   battle on 1F's thin ice can leave the program a tile off, and a second step on thin ice drops
   you a floor.
+- 13 teaches Waterfall to Blastoise over Bite, so Blastoise must know Bite (or Waterfall already).
+  The pre-flight does not read the TM Case: without HM07 the teach stops (`tm_not_found`).
 - Keep room in the bag's Items pocket for the Moon Stone: with none, Lostelle's father keeps it and
   the run fails its end check.
 - Bring two Super Repels if you can: without them the run goes on, but a wild battle in Bond
@@ -321,3 +326,7 @@ only B1F's ladder (12, 3), under the thin ice at (8, 3).
 tile a floor down (`IcefallCaveIcePerStepCallback`). Walks step on each thin tile once, and
 `thin_ice_drop` steps on, back and on again. On ice the walker slides as the game does
 (`Frlg_overworld.Ice_floor`): B1F's field is slid north, east, south and west to (17, 13).
+
+**13, Waterfall.** The `teach` action (`Frlg_actions.Teach_move`) reads the party, opens HM07 in the
+TM Case, picks Blastoise and forgets Bite, keeping Surf and Blizzard. The player stays on the tile, where
+the next stage climbs the cave's waterfall.

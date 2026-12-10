@@ -2768,6 +2768,14 @@ retries 0
 postconditions:
 position FourIsland_IcefallCave_1F (13, 16) west
 no repeat
+== sevii_story/plans/13-teach-waterfall.plan.json
+frlg 13-teach-waterfall from FourIsland_IcefallCave_1F (13, 16) west: 1 game_action
+teach_waterfall: [teach] game_action {"item":"hm07","move":"waterfall","species":"blastoise","forget":"bite"}
+retries 0
+postconditions:
+position FourIsland_IcefallCave_1F (13, 16)
+blastoise knows waterfall
+no repeat
 == static_rng/plans/01-static-rng.plan.json
 frlg 01-static-rng from (no start): 3 game_action
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}

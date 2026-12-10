@@ -1,0 +1,58 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From Icefall Cave 1F (13, 16) facing west, where 12 picked up HM07, with Blastoise in the party (it leads since 12) and HM07 in the TM Case. The pre-flight checks Blastoise; it does not read the TM Case, so a missing HM07 stops the teach (tm_not_found) before anything changes. HM07 Waterfall goes to Blastoise over Bite, keeping Surf for the water and Blizzard for coverage; a Blastoise that already knows Waterfall is left as it is, and one that knows no Bite stops the teach (teach_refused). The player stays on the tile: the next stage climbs Icefall Cave's waterfall from here. No save: the next checkpoint chains on.",
+    "postconditions": {
+      "knows": [
+        {
+          "species": "blastoise",
+          "moves": [
+            "waterfall"
+          ]
+        }
+      ],
+      "position": {
+        "map": "FourIsland_IcefallCave_1F",
+        "tiles": [
+          [
+            13,
+            16
+          ]
+        ]
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "13-teach-waterfall",
+    "title": "HM07 Waterfall to Blastoise over Bite, in Icefall Cave",
+    "start": {
+      "map": "FourIsland_IcefallCave_1F",
+      "tiles": [
+        [
+          13,
+          16
+        ]
+      ],
+      "facing": "west"
+    },
+    "events": [
+      {
+        "id": "teach_waterfall",
+        "kind": "game_action",
+        "action": "teach",
+        "args": {
+          "item": "hm07",
+          "move": "waterfall",
+          "species": "blastoise",
+          "forget": "bite"
+        },
+        "why": "HM07 Waterfall to Blastoise in place of Bite, keeping Surf and Blizzard; skipped when it already knows Waterfall."
+      }
+    ]
+  }
+}
