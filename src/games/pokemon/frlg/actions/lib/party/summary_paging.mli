@@ -36,6 +36,18 @@ val after_known :
     shows more than [known] members, [read slot] for each slot after them, as
     {!each_member} pages; then out. The count and the reads. *)
 
+val unless_unchanged :
+  label:string ->
+  log:(string -> unit) ->
+  look:(unit -> 'l) ->
+  unchanged:('l -> bool) ->
+  (int -> 'a) ->
+  'l * 'a list option
+(** From the overworld: the party opened and [look ()] taken with its menu
+    showing; when [unchanged] holds for it, out with no summary opened ([None]),
+    else [read slot] for every member as {!each_member} pages, then out. The
+    look and the reads. *)
+
 val info_page : int
 (** 1: the POKéMON INFO page, where {!each_member} leaves each member. *)
 

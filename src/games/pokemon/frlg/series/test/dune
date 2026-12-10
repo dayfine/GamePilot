@@ -62,6 +62,17 @@
  (libraries ounit2 matchers gamepilot.frlg_series gamepilot.room_policy unix))
 
 (test
+ (name test_party_look)
+ (modules test_party_look)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.frlg_readers
+  gamepilot.frlg_series
+  gamepilot.room_policy))
+
+(test
  (name test_dex_have)
  (modules test_dex_have)
  (libraries ounit2 matchers gamepilot.frlg_series gamepilot.frlg_actions))

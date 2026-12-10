@@ -44,3 +44,48 @@ let read_slot ~log ~read_level ~read_moves ~slot () =
 let read_after ~log ~known () =
   P.after_known ~label:"party summary" ~log ~known
     (read_pages ~log ~read_level:(fun _ -> true) ~read_moves:(fun _ -> true))
+
+type menu_read =
+  | Unchanged of Frlg_readers.Party_menu_text.t
+  | Read of {
+      look : Frlg_readers.Party_menu_text.t option;
+      members : Room_policy.member list;
+    }
+
+let look_now () =
+  Option.bind (Effects.read ()) Frlg_readers.Party_menu_text.read
+
+(* The menu's look after Party_actions.party_settle_ms, once two reads
+   Summary_moves.reread_ms apart are the same. *)
+let settled_look () =
+  ignore
+    (Effects.submit [ Wire.Wait { wait_ms = Party_actions.party_settle_ms } ]
+      : Wire.batch_done);
+  let rec go previous reads =
+    let look = look_now () in
+    match (previous, look) with
+    | Some p, Some l when Frlg_readers.Party_menu_text.same p l -> Some l
+    | _ when reads >= Summary_moves.max_reads -> None
+    | _ ->
+        Switch.Switch_presses.wait Summary_moves.reread_ms;
+        go look (reads + 1)
+  in
+  go None 1
+
+let same_as kept look =
+  match (kept, look) with
+  | Some k, Some l -> Frlg_readers.Party_menu_text.same k l
+  | _ -> false
+
+let read_unless_unchanged ~log ~kept () =
+  let look () =
+    Effects.with_probes Frlg_readers.Party_menu_text.probes settled_look
+  in
+  let all _ = true in
+  match
+    P.unless_unchanged ~label:"party summary" ~log ~look
+      ~unchanged:(same_as kept)
+      (read_pages ~log ~read_level:all ~read_moves:all)
+  with
+  | Some l, None -> Unchanged l
+  | look, members -> Read { look; members = Option.value members ~default:[] }
