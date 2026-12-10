@@ -515,6 +515,8 @@ ride_exit_spinners: FAILED: bad legs: no step east from (10, 3)
 gym_exit: not walked: no start pose: ride_exit_spinners (legs) was not walked
 below_center_door: ok, on ViridianCity (26, 27) north
 == birth_island/plans/00-to-birth-island.plan.json
+off_aide_row: ok, on VermilionCity (15, 8) south
+east_on_row_8: ok, on VermilionCity (24, 8) east
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 to_birth_island_exterior: ok, on BirthIsland_Exterior (15, 24) north
 == birth_island/plans/01-triangle-puzzle.plan.json
@@ -943,6 +945,8 @@ to_4f_clerk.walk: ok, on CeladonCity_DepartmentStore_4F (3, 11) south
 to_1f_save_spot: ok, on CeladonCity_DepartmentStore_4F (6, 2) north
 out_of_dept_store: not walked: no start pose: duplicate_item (duplicate_item) declares no single-tile end
 == navel_rock/plans/00-to-navel-rock.plan.json
+off_aide_row: ok, on VermilionCity (15, 8) south
+east_on_row_8: ok, on VermilionCity (24, 8) east
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 == navel_rock/plans/01-ho-oh-front.plan.json
 to_ho_oh_step: ok, on NavelRock_Summit (9, 13) north
@@ -1000,6 +1004,8 @@ to_ruby: ok, on MtEmber_RubyPath_B5F (8, 7) west
 == sevii_story/plans/10-rainbow-pass.plan.json
 below_celio: ok, on OneIsland_PokemonCenter_1F (15, 7) north
 == sevii_story/plans/11-to-four-island.plan.json
+off_aide_row: ok, on VermilionCity (15, 8) south
+east_on_row_8: ok, on VermilionCity (24, 8) east
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 == sevii_story/plans/12-icefall-hm07.plan.json
 onto_four_island: ok, on FourIsland (10, 28) north
@@ -1025,4 +1031,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 850 route events: 707 ok, 23 failed, 120 not walked
+== 856 route events: 713 ok, 23 failed, 120 not walked

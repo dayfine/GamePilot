@@ -87,7 +87,7 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 12-icefall-hm07 | The rival's scene on Four Island, Surf into Icefall Cave, down through its thin ice and over B1F's ice to HM07 |
 | 13-teach-waterfall | HM07 Waterfall to Blastoise over Bite, in Icefall Cave |
 
-<!-- plans: 7c30a0639ffa -->
+<!-- plans: c7d640e31aa8 -->
 <!-- /generated -->
 
 ## When it stops

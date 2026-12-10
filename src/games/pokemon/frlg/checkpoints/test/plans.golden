@@ -1432,8 +1432,10 @@ postconditions:
 none
 no repeat
 == birth_island/plans/00-to-birth-island.plan.json
-frlg 00-to-birth-island from anywhere outdoors: 2 game_action, 2 route
+frlg 00-to-birth-island from anywhere outdoors: 2 game_action, 4 route
 fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
+off_aide_row: [run] route to VermilionCity (15, 8) south
+east_on_row_8: [run] route to VermilionCity (24, 8) east
 to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 sail_birth_island: [ferry] game_action {"to":"BirthIsland"} => BirthIsland_Harbor (8, 5) south
 to_birth_island_exterior: [run] route to BirthIsland_Exterior (15, 24) north
@@ -2944,8 +2946,10 @@ item retro-mail gained 1
 money spent -1224
 no repeat
 == navel_rock/plans/00-to-navel-rock.plan.json
-frlg 00-to-navel-rock from anywhere outdoors: 2 game_action, 1 route
+frlg 00-to-navel-rock from anywhere outdoors: 2 game_action, 3 route
 fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+off_aide_row: [run] route to VermilionCity (15, 8) south
+east_on_row_8: [run] route to VermilionCity (24, 8) east
 to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 sail_navel_rock: [ferry] game_action {"to":"NavelRock"}
 retries 0
@@ -3168,8 +3172,10 @@ item ruby x0
 item tri-pass x0
 no repeat
 == sevii_story/plans/11-to-four-island.plan.json
-frlg 11-to-four-island from anywhere outdoors: 2 game_action, 1 route
+frlg 11-to-four-island from anywhere outdoors: 2 game_action, 3 route
 fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+off_aide_row: [run] route to VermilionCity (15, 8) south
+east_on_row_8: [run] route to VermilionCity (24, 8) east
 to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 sail_four_island: [ferry] game_action {"to":"FourIsland"} => FourIsland_Harbor (8, 5) south
 retries 0
