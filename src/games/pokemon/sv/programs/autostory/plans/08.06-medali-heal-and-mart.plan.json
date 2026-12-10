@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "PA 062, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_62), up to its fly to Medali East; the heal and the Mart are GamePilot's own, as 07.05 (the buying is the fork's Mass Purchase, Programs/General/PokemonSV_MassPurchase.cpp)",
-    "notes": "Starts in Medali Gym's lobby after the receptionist, where 08.05 ends. Walks backward out of the building (5.2 s, then the fork's 3 s wait), flies to Cascarrafa (North) and back to Medali (West), as the fork does to clear Pokemon off the minimap, then to the flypoint it stands at with the map zoomed in (the fork's third fly). Heals at the nurse's counter and buys 10 Super Potions from the clerk with 07.05's steps, so Larry is fought at full HP with 07.07's heal rule stocked. Where it differs: the fork never heals or shops; its 2.4 s backward walk stopped in the lobby's middle on the console, so the walk out is 5.2 s; and its log says the third fly ends at Medali East, but on the console both flies land at Medali (West) (a cursor aimed at East snapped to West's icon), so the flies name West. Ends at Medali (West) Pokecenter's Mart counter, on foot."
+    "notes": "Starts in Medali Gym's lobby after the receptionist, where 08.05 ends. Walks backward out of the building (5.2 s, then the fork's 3 s wait), flies to Cascarrafa (North) and back to Medali (West), as the fork does to clear Pokemon off the minimap, then to the flypoint it stands at with the map zoomed in (the fork's third fly). Heals at the nurse's counter and buys 10 Super Potions from the clerk with 07.05's steps, so Larry is fought at full HP with 07.07's heal rule stocked. Where it differs: the fork never heals or shops; its 2.4 s backward walk stops in the lobby's middle, short of the doors, so the walk out is 5.2 s; and its log says the third fly ends at Medali East, but both flies land at Medali (West) (a cursor aimed at East snaps to West's icon), so the flies name West. Ends at Medali (West) Pokecenter's Mart counter, on foot."
   },
   "checkpoint": {
     "id": "08.06-medali-heal-and-mart",
@@ -44,7 +44,7 @@
       {
         "id": "fly_to_medali_west",
         "kind": "fly",
-        "why": "the fork's second fly, back to Medali: to Medali (West) Pokecenter, where the fork's cursor push lands too (its log: \"Then Medali West\"); a cursor aimed at Medali (East) snapped to West's icon on the console",
+        "why": "the fork's second fly, back to Medali: to Medali (West) Pokecenter, where the fork's cursor push lands too (its log: \"Then Medali West\"); a cursor aimed at Medali (East) snaps to West's icon",
         "args": {
           "from": "cascarrafa_north_pokecenter",
           "to": "medali_west_pokecenter"
@@ -53,7 +53,7 @@
       {
         "id": "land_at_pokecenter",
         "kind": "fly_to_overlapping_flypoint",
-        "why": "the fork's third fly, to the flypoint the player stands at; its log says it ends at Medali East, but on the console it lands at Medali (West), where this heal is"
+        "why": "the fork's third fly, to the flypoint the player stands at; its log says it ends at Medali East, but it lands at Medali (West), where this heal is"
       },
       {
         "id": "walk_to_counter",

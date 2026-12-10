@@ -145,17 +145,12 @@
     "medali_west_pokecenter": {
       "region": "paldea",
       "at": [-197, 777],
-      "note": "Medali (West) Pokecenter's flypoint, where 08.04 ends: its icon at (2069, 615), read on the porto_marinada_medali map (the closest-zoom map at minimap scale, stitched 2026-12-10): this table's px are that map's px over 2.51 east and 2.30 north, the scale that puts Porto Marinada Pokecenter's icon (530, 652) and Cascarrafa (North) Pokecenter's icon (1490, 875) at their rows here. Not flown to on the console yet"
+      "note": "Medali (West) Pokecenter's flypoint, where 08.04 ends: its icon at (2069, 615), read on the porto_marinada_medali map (the closest-zoom map at minimap scale): this table's px are that map's px over 2.51 east and 2.30 north, the scale that puts Porto Marinada Pokecenter's icon (530, 652) and Cascarrafa (North) Pokecenter's icon (1490, 875) at their rows here"
     },
     "medali_gym": {
       "region": "paldea",
       "at": [-160, 808],
-      "note": "outside Medali Gym's door, where 08.05 leaves the Gym: the Gym's icon at (2162, 545), read on the porto_marinada_medali map (the closest-zoom map at minimap scale, stitched 2026-12-10): this table's px are that map's px over 2.51 east and 2.30 north, the scale that puts Porto Marinada Pokecenter's icon (530, 652) and Cascarrafa (North) Pokecenter's icon (1490, 875) at their rows here. Not flown to on the console yet"
-    },
-    "medali_east_pokecenter": {
-      "region": "paldea",
-      "at": [-120, 804],
-      "note": "Medali (East) Pokecenter's flypoint, where the fork's walk to the Treasure Eatery starts: its icon at (2261, 552), read on the porto_marinada_medali map (the closest-zoom map at minimap scale, stitched 2026-12-10): this table's px are that map's px over 2.51 east and 2.30 north, the scale that puts Porto Marinada Pokecenter's icon (530, 652) and Cascarrafa (North) Pokecenter's icon (1490, 875) at their rows here. Not flown to on the console yet; the Pokecenter snap (120 px reach) takes the nearest icon, and Medali (West)'s is 81 px away"
+      "note": "outside Medali Gym's door, where 08.06 leaves the Gym: the Gym's icon at (2162, 545), read on the porto_marinada_medali map (the closest-zoom map at minimap scale): this table's px are that map's px over 2.51 east and 2.30 north, the scale that puts Porto Marinada Pokecenter's icon (530, 652) and Cascarrafa (North) Pokecenter's icon (1490, 875) at their rows here"
     }
   }
 }
