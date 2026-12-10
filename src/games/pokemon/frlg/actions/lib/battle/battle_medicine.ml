@@ -4,7 +4,8 @@ module C = Menu_cursor
 
 type outcome = Used of { held : int option } | Not_held
 
-(* pokefirered: BAG, the Items pocket's top, the item read down to, A and USE
+(* pokefirered: BAG, the Items pocket (its top, the item read down to, unless
+   the cursor is on it already), A and USE
    on its battle menu (USE / CANCEL, src/item_menu.c), the party list opened to
    use it on (PARTY_ACTION_USE_ITEM, its cursor where the last list left it),
    the first row chosen, then the HP bar's fill and "...'s HP was restored by
@@ -31,16 +32,38 @@ let use_message_ms = 10_000
 let back_press_ms = 500
 let back_presses = 8
 
+type at_cursor = Under_cursor of { held : int option } | Elsewhere
+
+type game_steps = {
+  open_items : unit -> unit;
+  read_cursor : string -> at_cursor;
+  search : string -> int option;
+  close_bag : unit -> unit;
+  use_at_cursor : string -> unit;
+  use_found : string -> unit;
+}
+
+(* The pocket keeps its cursor through the battle (pokefirered's
+   gBagMenuState, a cursor and scroll per pocket), so the BAG's top is left
+   only where a search needs it. *)
 let open_items () =
   tap Frlg_battle.Battle_cursor.bag;
   ignore (M.await_screen ~code:"no_bag" "the bag" Bag_screen.bag_open);
-  Bag_items.pocket_top Items
+  Bag_items.turn_to Items
+
+let read_cursor item =
+  match Bag_items.row_at_cursor item with
+  | Some row -> Under_cursor { held = Bag_items.count_on_row row }
+  | None -> Elsewhere
+
+let search item =
+  Bag_items.to_top ();
+  Bag_items.count_in_pocket item
 
 let close_bag () = M.close "the bag" Bag_screen.bag_open
 
+(* A on the item under the cursor, then USE. *)
 let choose_use item =
-  Bag_items.to_top ();
-  Bag_items.select item;
   M.press ~cooldown_ms:use_press_ms Wire.A;
   M.press_until ~max_presses:use_presses ~code:"no_party"
     ("the party to use " ^ item ^ " on")
@@ -61,16 +84,39 @@ let on_active item =
     ("the battle after " ^ item)
     Wire.B ~cooldown_ms:back_press_ms Battle_screen.battle_shows
 
-let use ~log item =
-  open_items ();
-  match Bag_items.count_in_pocket item with
+let use_at_cursor item =
+  choose_use item;
+  on_active item
+
+let use_found item =
+  Bag_items.to_top ();
+  Bag_items.select item;
+  use_at_cursor item
+
+let console_game_steps =
+  { open_items; read_cursor; search; close_bag; use_at_cursor; use_found }
+
+let search_and_use steps ~log item =
+  match steps.search item with
   | Some 0 ->
       log ("Bag: no " ^ item ^ " in the Items pocket.");
-      close_bag ();
+      steps.close_bag ();
       Not_held
   | held ->
-      choose_use item;
-      on_active item;
+      steps.use_found item;
       Used { held }
 
-let use_on_active ~log item = Menu_step.result (fun () -> use ~log item)
+(* The cursor's row first: the pocket keeps its cursor through the battle, so
+   a repeat use finds the item there and goes straight to USE; another row
+   (the last one used, the list closed up) searches. *)
+let use steps ~log item =
+  steps.open_items ();
+  match steps.read_cursor item with
+  | Under_cursor { held } ->
+      log ("Bag: " ^ item ^ " under the cursor.");
+      steps.use_at_cursor item;
+      Used { held }
+  | Elsewhere -> search_and_use steps ~log item
+
+let use_on_active ~log item =
+  Menu_step.result (fun () -> use console_game_steps ~log item)

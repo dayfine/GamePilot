@@ -59,6 +59,7 @@
   test_ace_code
   test_ace_item
   test_battle_catch_steps
+  test_battle_medicine
   test_catch_ball_budget
   test_new_game_steps)
  (modules
@@ -105,6 +106,7 @@
   test_ace_code
   test_ace_item
   test_battle_catch_steps
+  test_battle_medicine
   test_catch_ball_budget
   test_new_game_steps)
  (deps
