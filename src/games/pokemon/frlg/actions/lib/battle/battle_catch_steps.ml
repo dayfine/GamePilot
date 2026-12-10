@@ -120,6 +120,7 @@ let execute_move ~log (battle : _ B.game_steps) tr move_slot =
   | B.Other_move name -> Error ("unexpected move in slot: " ^ name)
   | B.Not_done reason -> Error reason
 
+(* [Ok false]: the game did not send the member in. *)
 let switch_party ~log ~label ~count_turn act tr slot =
   match find_battle_index tr slot with
   | None -> Error (Printf.sprintf "unknown party slot %d" slot)
@@ -131,11 +132,17 @@ let switch_party ~log ~label ~count_turn act tr slot =
         swap_into_lead tr idx;
         tr.active_slot <- slot;
         if count_turn then tr.turns <- tr.turns + 1;
-        Ok ())
-      else Error (Printf.sprintf "could not %s party slot %d" label slot)
+        Ok true)
+      else Ok false
 
+(* A switch the game turned down ("has no energy left to battle!"):
+   {!Frlg_battle.Battle_steps}' [switch_to] backs out to the action menu, and
+   the policy chooses again without that member. *)
 let execute_switch ~log (battle : _ B.game_steps) tr slot =
-  switch_party ~log ~label:"Pokémon" ~count_turn:true battle.switch_to tr slot
+  Result.map
+    (fun sent -> if sent then CR.Done else CR.Switch_refused)
+    (switch_party ~log ~label:"Pokémon" ~count_turn:true battle.switch_to tr
+       slot)
 
 let execute_throw ~log (battle : _ B.game_steps) cfg tr name =
   log ("FRLG catch: Bag -> throw " ^ name);
@@ -181,15 +188,20 @@ let done_ = Result.map (fun () -> CR.Done)
 
 let execute_command ~log battle use_medicine cfg tr = function
   | CS.Use_move move_slot -> execute_move ~log battle tr move_slot
-  | CS.Switch_to slot -> done_ (execute_switch ~log battle tr slot)
+  | CS.Switch_to slot -> execute_switch ~log battle tr slot
   | CS.Throw_ball name -> done_ (execute_throw ~log battle cfg tr name)
   | CS.Use_medicine name -> done_ (execute_medicine ~log use_medicine tr name)
   | CS.Heal_active -> Error "FRLG heals by name (medicines): nothing pressed"
   | CS.Pause_for_user _ -> Ok CR.Done
 
 let send_in ~log (battle : _ B.game_steps) tr slot =
-  switch_party ~log ~label:"forced switch" ~count_turn:false battle.send_in tr
-    slot
+  match
+    switch_party ~log ~label:"forced switch" ~count_turn:false battle.send_in tr
+      slot
+  with
+  | Ok true -> Ok ()
+  | Ok false -> Error (Printf.sprintf "could not send in party slot %d" slot)
+  | Error _ as e -> e
 
 let make ?battle ?use_medicine ?catch_end ?(log = ignore) cfg : CR.game_steps =
   let battle = Option.value ~default:(BS.make ~log ()) battle in

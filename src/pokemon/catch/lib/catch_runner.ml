@@ -8,7 +8,7 @@ type event =
   | Battle_lost
   | Unexpected of string
 
-type executed = Done | Move_refused | Move_blocked
+type executed = Done | Move_refused | Move_blocked | Switch_refused
 
 type game_steps = {
   next_event : unit -> (event, string) result;
@@ -28,19 +28,16 @@ type outcome =
 
 let empty_summary = { turns = 0; balls_thrown = 0; switches = 0; heals = 0 }
 
-(* Which status move, if any, the last action-menu command used: the next
-   action menu tells whether it left the foe statused. *)
-type status_turn = No_status_turn | Main_status_turn | Fallback_status_turn
-
 type counters = {
   summary : summary;
   setup_uses : int;
   wall_move_heals : int;
   status_uses : int;
-  status_misses : int;
   fallback_status_uses : int;
-  fallback_status_misses : int;
-  last_status_turn : status_turn;
+  status_misses : Status_turn.misses;
+  last_status_turn : Status_turn.t option;
+  refused_slots : int list;
+  status_gone_noted : bool;
   moves_out : (int * int) list;
   moves_blocked : (int * int) list;
   status_blocks : int;
@@ -54,10 +51,11 @@ let empty_counters =
     setup_uses = 0;
     wall_move_heals = 0;
     status_uses = 0;
-    status_misses = 0;
     fallback_status_uses = 0;
-    fallback_status_misses = 0;
-    last_status_turn = No_status_turn;
+    status_misses = Status_turn.no_misses;
+    last_status_turn = None;
+    refused_slots = [];
+    status_gone_noted = false;
     moves_out = [];
     moves_blocked = [];
     status_blocks = 0;
@@ -82,15 +80,15 @@ let record_move policy state c m =
     {
       c with
       status_uses = c.status_uses + 1;
-      last_status_turn = Main_status_turn;
+      last_status_turn = Status_turn.of_move ~fallback:false state m;
     }
   else if Role_moves.lasting_status policy state m then
-    { c with last_status_turn = Main_status_turn }
+    { c with last_status_turn = Status_turn.of_move ~fallback:false state m }
   else if Role_moves.status_setter policy.fallback_status_setter state m then
     {
       c with
       fallback_status_uses = c.fallback_status_uses + 1;
-      last_status_turn = Fallback_status_turn;
+      last_status_turn = Status_turn.of_move ~fallback:true state m;
     }
   else c
 
@@ -129,15 +127,15 @@ let sync_state (state : Catch_state.t) fainted c =
     status_blocks = max state.status_blocks c.status_blocks;
     turn = max state.turn c.summary.turns;
     balls_thrown = max state.balls_thrown c.summary.balls_thrown;
-    fainted = merge_fainted state.fainted fainted;
+    fainted = merge_fainted state.fainted (c.refused_slots @ fainted);
     setup_uses_done = max state.setup_uses_done c.setup_uses;
     wall_move_heals_done = max state.wall_move_heals_done c.wall_move_heals;
     status_uses_done = max state.status_uses_done c.status_uses;
-    status_misses = max state.status_misses c.status_misses;
+    status_misses = max state.status_misses c.status_misses.main;
     fallback_status_uses_done =
       max state.fallback_status_uses_done c.fallback_status_uses;
     fallback_status_misses =
-      max state.fallback_status_misses c.fallback_status_misses;
+      max state.fallback_status_misses c.status_misses.fallback;
     hp_seen = c.hits.hp_seen @ state.hp_seen;
     largest_hit = c.hits.largest_hit @ state.largest_hit;
     ko_risk_spent = Float.max state.ko_risk_spent c.ko_risk_spent;
@@ -159,32 +157,31 @@ let after_heal policy (state : Catch_state.t) c = function
       { c with hits = Member_hits.healed c.hits ~slot:state.active_slot }
   | Use_move _ | Switch_to _ | Throw_ball _ | Pause_for_user _ -> c
 
-(* A miss when the foe still shows no status after a status move; a landed
-   status resets the count. An unread status scores nothing. *)
-let next_misses misses = function
-  | Catch_state.Healthy -> misses + 1
-  | Asleep | Paralyzed | Other_status -> 0
-
+(* What the last status move did ({!Status_turn.score}). *)
 let score_status_turn ~log c (state : Catch_state.t) =
-  let c' = { c with last_status_turn = No_status_turn } in
-  let log_miss misses =
-    if misses > 0 then
-      log
-        (Printf.sprintf
-           "Status move left the foe without a status (%d in a row)" misses)
+  let scored =
+    Status_turn.score ~log c.last_status_turn state c.status_misses
   in
-  match (c.last_status_turn, state.foe_status) with
-  | No_status_turn, _ | _, None -> c'
-  | Main_status_turn, Some status ->
-      let status_misses = next_misses c.status_misses status in
-      log_miss status_misses;
-      { c' with status_misses }
-  | Fallback_status_turn, Some status ->
-      let fallback_status_misses =
-        next_misses c.fallback_status_misses status
-      in
-      log_miss fallback_status_misses;
-      { c' with fallback_status_misses }
+  {
+    c with
+    last_status_turn = None;
+    status_misses = scored.misses;
+    moves_out = Option.to_list scored.move_out @ c.moves_out;
+  }
+
+(* Once, when the policy's status users are all given up. *)
+let note_status_gone ~log policy (state : Catch_state.t) c =
+  match (c.status_gone_noted, Status_users.given_up policy state) with
+  | false, Some why ->
+      log ("No status user left (" ^ why ^ "): catching without a status");
+      { c with status_gone_noted = true }
+  | true, _ | false, None -> c
+
+(* A switch the game turned down: that member cannot come in (fainted, or no
+   energy left) and counts as fainted for the rest of the battle. *)
+let refuse_switch ~log c slot =
+  log (Printf.sprintf "Switch to slot %d refused: it cannot come in" slot);
+  { c with refused_slots = slot :: c.refused_slots }
 
 (* A move the game would not use: out for the rest of the battle, no turn. *)
 let refuse_move ~log (state : Catch_state.t) c m =
@@ -221,14 +218,19 @@ let execute_command ~log steps policy state c cmd =
   | Ok Move_refused, Use_move m -> Either.Left (refuse_move ~log state c m)
   | Ok Move_blocked, Use_move m ->
       Either.Left (block_move ~log policy state c m)
+  | Ok Switch_refused, Switch_to slot -> Either.Left (refuse_switch ~log c slot)
   | Ok (Move_refused | Move_blocked), _ ->
       let reason = "game steps refused a command that is not a move" in
+      Either.Right (Failed { reason; summary = c.summary })
+  | Ok Switch_refused, _ ->
+      let reason = "game steps refused a command that is not a switch" in
       Either.Right (Failed { reason; summary = c.summary })
   | Error reason, _ -> Either.Right (Failed { reason; summary = c.summary })
 
 let handle_action_menu ~log steps policy fainted c state =
   let c = observe_hp (score_status_turn ~log c state) state in
   let state = sync_state state fainted c in
+  let c = note_status_gone ~log policy state c in
   match Catch_policy.decide policy state with
   | Catch_state.Pause_for_user reason ->
       log ("Pausing: " ^ reason);
@@ -246,7 +248,9 @@ let handle_forced_switch ~log steps policy fainted c fainted_slot =
       moves_blocked = [];
     }
   in
-  match Catch_policy.next_send_in policy ~fainted with
+  match
+    Catch_policy.next_send_in policy ~fainted:(c.refused_slots @ fainted)
+  with
   | None ->
       let reason = "no healthy send-in left" in
       log ("Pausing: " ^ reason);

@@ -1,11 +1,10 @@
 (** The game-agnostic catch loop, driven by a game's {!game_steps}: it reads
     battle events, leaves action-menu choices to {!Catch_policy.decide} and
     forced switch-ins to {!Catch_policy.next_send_in}, and pauses rather than
-    risk a flee or stray input on an unexpected prompt or a spent limit. It
-    counts the status-move turns that left the foe without a status, keeps a
-    move the game refused ({!Move_refused}) as out of PP for the battle, a move
-    it blocked ({!Move_blocked}) as blocked until its member leaves the field,
-    and each member's HP seen and largest hit ({!Member_hits}). *)
+    risk a flee or stray input. It scores each status turn ({!Status_turn}),
+    logs once when no status user is left, keeps a refused move
+    ({!Move_refused}) out, a blocked one ({!Move_blocked}) blocked while its
+    member stays in, and HP seen and hits taken ({!Member_hits}). *)
 
 (** Next observable event in an ongoing wild catch battle. *)
 type event =
@@ -42,6 +41,11 @@ type executed =
           (Taunt): back on the action menu, no turn used. Kept in
           {!Catch_state.t.moves_blocked} until its member leaves the field;
           neither a status use nor a miss. *)
+  | Switch_refused
+      (** A {!Catch_state.Switch_to} the game turned down: that member cannot
+          come in (fainted before the battle, or no energy left). The steps are
+          back on the action menu, no turn used; the runner counts the slot as
+          fainted for the rest of the battle. *)
 
 type game_steps = {
   next_event : unit -> (event, string) result;
