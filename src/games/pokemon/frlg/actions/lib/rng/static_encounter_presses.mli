@@ -2,7 +2,8 @@
     the title and continue presses ({!Wild_rng_steps.title_presses}), then the
     presses that start the encounter, chosen by its {!trigger}.
 
-    Ported from the static encounter's and the Poké Flute Snorlax's presses in
+    Ported from the static encounter's, the Poké Flute Snorlax's and the roaming
+    legendary's presses in
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_BlindNavigation.cpp]
     (https://github.com/PokemonAutomation/Arduino-Source), with their timings.
 *)
@@ -17,6 +18,10 @@ type trigger =
   | Walk_up
       (** Step up onto the tile that starts the encounter (Ho-Oh's coord event),
           with no Start menu hold. *)
+  | Give_sapphire
+      (** Celio's lines after he is given the Sapphire, the last A timed: it
+          releases the roaming legendary, met later in the wild
+          ({!Roamer_search}). *)
 
 val timing :
   trigger ->
@@ -27,13 +32,22 @@ val timing :
   Frlg_rng.Rng_timings.calibrations ->
   (Frlg_rng.Rng_timings.t, string) result
 (** The [trigger]'s waits: {!Frlg_rng.Rng_timings.static},
-    {!Frlg_rng.Rng_timings.snorlax} or {!Frlg_rng.Rng_timings.hooh}. *)
+    {!Frlg_rng.Rng_timings.snorlax}, {!Frlg_rng.Rng_timings.hooh} or
+    {!Frlg_rng.Rng_timings.roamer}. *)
 
 val press_sequence : trigger -> Frlg_rng.Press_sequence.t
 (** The calibration's press sequence that learns the [trigger]'s in-game offset.
 *)
 
+val roaming : trigger -> bool
+(** Whether the [trigger] makes a roaming legendary, whose IVs the game keeps
+    only one byte of ({!Frlg_rng.Pokemon_generation.pokemon_of_state}). *)
+
 val blind_presses :
   trigger:trigger -> Frlg_rng.Rng_timings.t -> Wire.command list
 (** From the reset: {!Wild_rng_steps.title_presses}, then the [trigger]'s
     presses up to the timed A that starts the battle at the target advance. *)
+
+val read_trigger : where:string -> Json_field.obj -> (trigger, string) result
+(** An action's optional ["trigger"]: ["talk"] (the default), ["poke_flute"] or
+    ["walk_up"]; {!Give_sapphire} comes from a roamer's target. *)

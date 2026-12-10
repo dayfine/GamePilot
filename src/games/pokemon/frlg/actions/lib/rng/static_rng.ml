@@ -3,7 +3,11 @@ module R = Frlg_rng
 module T = Frlg_rng.Rng_timings
 module W = Wild_rng_plan
 
-type trigger = Static_encounter_presses.trigger = Talk | Poke_flute | Walk_up
+type trigger = Static_encounter_presses.trigger =
+  | Talk
+  | Poke_flute
+  | Walk_up
+  | Give_sapphire
 
 type plan = {
   species : string;
@@ -46,22 +50,13 @@ let read_first ~options ~default_frame_model ~where args =
   let+ mode = W.catch_mode ~where ~options capture args in
   (advances, attempts, capture, model, mode)
 
-let read_trigger ~where args =
-  let* name = J.string_opt ~where "trigger" args in
-  match name with
-  | None | Some "talk" -> Ok Talk
-  | Some "poke_flute" -> Ok Poke_flute
-  | Some "walk_up" -> Ok Walk_up
-  | Some other ->
-      J.error "%strigger is %s, not talk, poke_flute or walk_up" where other
-
 (* Fields read last first, as the decoder that raised read them: same error. *)
 let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* (min_advance, max_advance), attempts, capture, frame_model, catch_mode =
     read_first ~options ~default_frame_model ~where args
   in
   let opt name ~low ~high = W.opt_int ~where ~default:0 ~low ~high name args in
-  let* trigger = read_trigger ~where args in
+  let* trigger = Static_encounter_presses.read_trigger ~where args in
   let* park_on_shiny = J.bool_or ~where ~default:false "park_on_shiny" args in
   let* cal_ball_row = W.resolved_cal_ball_row ~where ~options args in
   let* visual_shiny_check = W.visual_shiny_check ~where ~frame_model args in
@@ -132,19 +127,17 @@ let target ?(exclude_targets = []) ?csf_offset p =
   Option.to_result ~none
     (R.Gift_target.find ~calibrations
        ~timing:(Static_encounter_presses.timing p.trigger)
-       ~exclude_targets model ~delays ~seeds ~tid_xor_sid:(p.tid lxor p.sid)
+       ~exclude_targets
+       ~roaming:(Static_encounter_presses.roaming p.trigger)
+       model ~delays ~seeds ~tid_xor_sid:(p.tid lxor p.sid)
        ~min_advance:p.min_advance ~max_advance:p.max_advance)
 
-let find_encounter ~log ?(reset_mode = Rng_reset.Mgba) ~trigger timings () =
+let find_encounter ~log ?(reset_mode = Rng_reset.Mgba)
+    ?(find_battle = Wild_rng_steps.battle_shows) ~trigger timings () =
   log "Static RNG: resetting for blind presses.";
   Rng_reset.reset_and_submit ~log reset_mode
     (Static_encounter_presses.blind_presses ~trigger timings);
-  match
-    Effects.await ~timeout_ms:Wild_rng_steps.battle_timeout_ms
-      Frlg_readers.Battle_screen.battle_shows
-  with
-  | Holds _ -> true
-  | Timeout -> false
+  find_battle ()
 
 let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba)
     ?(on_miss = fun ~party:_ -> ()) ~timings (plan : plan) : Wild_rng.game_steps
@@ -175,7 +168,7 @@ let rng_target_of_gift (tgt : R.Gift_target.t) : Rng_calibrated_steps.rng_target
   }
 
 let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
-    (plan : plan) (tgt : R.Gift_target.t) : Wild_rng.game_steps =
+    ?find_battle (plan : plan) (tgt : R.Gift_target.t) : Wild_rng.game_steps =
   let is_switch = plan.frame_model = "switch" in
   let find_target ~boot_offset_ms ~ingame_offset ~csf_offset ~exclude_targets =
     let p = { plan with boot_offset_ms; ingame_offset } in
@@ -195,7 +188,10 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     in
     let persistence = if is_switch then persistence else None in
     Rng_miss_calibration.report_and_calibrate ~log ~label ~species:plan.species
-      ~encounter:Method1 ~target:timing ?persistence
+      ~encounter:
+        (if Static_encounter_presses.roaming plan.trigger then Roamer
+         else Method1)
+      ~target:timing ?persistence
       (Rng_miss_calibration.rolling ~calibrator ~used_boot_offset_ms
          ~used_ingame_offset ~used_csf_offset)
       miss.observation
@@ -216,7 +212,8 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
         (fun ~species:_ -> Some (W.throw_only_policy plan.capture));
       initial_target = rng_target_of_gift tgt;
       find_target;
-      find_encounter = find_encounter ~log ~reset_mode ~trigger:plan.trigger;
+      find_encounter =
+        find_encounter ~log ~reset_mode ?find_battle ~trigger:plan.trigger;
       reset_mode;
       calibrate_miss;
     }

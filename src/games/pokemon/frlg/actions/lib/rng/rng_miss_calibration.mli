@@ -31,6 +31,8 @@ type target = {
 (** How the game generates the encounter. *)
 type encounter =
   | Method1  (** A stationary Method 1 gift. *)
+  | Roamer
+      (** A roaming legendary: Method 1 with the roamer's IVs, at level 50. *)
   | Wild of { slots : Frlg_rng.Wild_encounter.slot array; super_rod : bool }
       (** An encounter from the active slot table. *)
 

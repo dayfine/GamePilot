@@ -143,7 +143,7 @@ let gift_rng t (_ : Pokemon_engine.Plan.event) args =
     in
     Menu_input.run (run_gift_rng t ?persistence plan)
 
-let run_static_rng t ?persistence (plan : Static_rng.plan) () =
+let run_static_rng t ?persistence ?roamer (plan : Static_rng.plan) () =
   let log = t.config.log in
   let target =
     let csf_offset = Rng_miss_calibration.saved_csf persistence in
@@ -151,9 +151,15 @@ let run_static_rng t ?persistence (plan : Static_rng.plan) () =
     | Ok target -> target
     | Error e -> Menu_input.fail "static_rng_no_target" e
   in
+  let reset_mode = t.config.rng_reset_mode in
   let steps =
-    Static_rng.live_calibrated_game_steps ~log
-      ~reset_mode:t.config.rng_reset_mode ?persistence plan target
+    match roamer with
+    | None ->
+        Static_rng.live_calibrated_game_steps ~log ~reset_mode ?persistence plan
+          target
+    | Some config ->
+        Roamer_search.live_calibrated_game_steps ~log ~reset_mode ?persistence
+          config plan target
   in
   if plan.park_on_shiny then
     match
@@ -180,10 +186,15 @@ let static_rng t (_ : Pokemon_engine.Plan.event) args =
   let default_frame_model = t.config.default_frame_model in
   let* fallback = load_wild_rng_fallback options in
   let* plan = Static_rng.decode ~options ~fallback ~default_frame_model args in
+  let* roamer =
+    if Static_encounter_presses.roaming plan.trigger then
+      Result.map Option.some (Roamer_search.config ~options args)
+    else Ok None
+  in
   let* plan, persistence =
     apply_switch_calibration t ~frame_model:plan.frame_model
       ~apply:Static_rng.apply_calibration
       ~press_sequence:(Static_rng.press_sequence plan.trigger)
       plan
   in
-  Menu_input.run (run_static_rng t ?persistence plan)
+  Menu_input.run (run_static_rng t ?persistence ?roamer plan)
