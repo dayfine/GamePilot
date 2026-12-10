@@ -65,6 +65,9 @@ let filter ?(pairs = []) runs_dir ran =
   Census_command.filter ~cache_dir:runs_dir ~plan_dir ~options:(options pairs)
     ~run_series:(fake_series runs_dir ran) (start runs_dir) ids
 
+(* A kept checkpoint and the evolve option its copy runs with. *)
+let evolve_of (id, o) = (id, Run_options.find o "evolve")
+
 let cases =
   [
     ( "a Switch with no console id: an error, no census" >:: fun _ ->
@@ -78,7 +81,8 @@ let cases =
       assert_that (result, !ran) (pair is_error (equal_to 0)) );
     ( "the census run's folder keeps census.json" >:: fun _ ->
       let runs = Filename.temp_dir "census_runs_" "" in
-      ignore (filter runs (ref 0) : (string list, string) result);
+      ignore
+        (filter runs (ref 0) : ((string * Run_options.t) list, string) result);
       assert_that
         (Sys.file_exists
            (Filename.concat
@@ -87,7 +91,8 @@ let cases =
         (equal_to true) );
     ( "the census keeps what the save has, by species" >:: fun _ ->
       let runs = Filename.temp_dir "census_runs_" "" in
-      ignore (filter runs (ref 0) : (string list, string) result);
+      ignore
+        (filter runs (ref 0) : ((string * Run_options.t) list, string) result);
       let save = Result.get_ok (start runs) in
       let have = Dex_have.load ~dir:(Filename.concat runs "dex") save in
       assert_that
@@ -96,25 +101,29 @@ let cases =
            (Ok (Some [ ("dragonair", 1); ("dragonite", 1); ("dratini", 1) ])))
     );
     ( "the census's shinies skip a line that has its count; a line short of \
-       two gets its checkpoint twice"
+       two gets its checkpoint twice, the second copy evolved"
     >:: fun _ ->
       let runs = Filename.temp_dir "census_runs_" "" in
       assert_that
-        (filter runs (ref 0))
+        (Result.map (List.map evolve_of) (filter runs (ref 0)))
         (equal_to
-           ~printer:(function Ok l -> String.concat "," l | Error e -> e)
-           (Ok [ "23-switch-clefairy"; "23-switch-clefairy" ])) );
+           (Ok
+              [
+                ("23-switch-clefairy", None);
+                ("23-switch-clefairy", Some "clefable:moon-stone");
+              ])) );
     ( "census=reuse: the fresh census, no run" >:: fun _ ->
       let runs = Filename.temp_dir "census_runs_" "" and ran = ref 0 in
-      ignore (filter runs ran : (string list, string) result);
+      ignore (filter runs ran : ((string * Run_options.t) list, string) result);
       let kept = filter ~pairs:[ ("census", "reuse") ] runs ran in
-      assert_that (kept, !ran)
+      assert_that
+        (Result.map (List.map fst) kept, !ran)
         (equal_to (Ok [ "23-switch-clefairy"; "23-switch-clefairy" ], 1)) );
     ( "target=specific-list: no census" >:: fun _ ->
       let runs = Filename.temp_dir "census_runs_" "" and ran = ref 0 in
       ignore
         (filter ~pairs:[ ("target", "specific-list") ] runs ran
-          : (string list, string) result);
+          : ((string * Run_options.t) list, string) result);
       assert_that !ran (equal_to 0) );
     ( "a program with no census option: its own target, kept, no census"
     >:: fun _ ->
@@ -136,7 +145,8 @@ let cases =
         Census_command.filter ~cache_dir:runs ~plan_dir ~options:gift_options
           ~run_series:(fake_series runs ran) (start runs) ids
       in
-      assert_that (kept, !ran) (equal_to (Ok ids, 0)) );
+      assert_that (Result.map (List.map fst) kept, !ran) (equal_to (Ok ids, 0))
+    );
     ( "the generated plan reads as a checkpoint plan" >:: fun _ ->
       let dir = Filename.temp_dir "census_plan_" "" in
       Yojson.Safe.to_file
