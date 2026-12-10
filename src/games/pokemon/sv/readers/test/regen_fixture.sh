@@ -202,7 +202,15 @@
 # an explosion, a flame, a Star barrage and a trainer's intro; PNG, each
 # redacted to the probed boxes by redact_frame.py with KEEP
 # 'sv\.next_pokemon_prompt') probed with Next_pokemon_prompt's strips
-# (write_probe_spec.exe next-pokemon-prompt), shifted as the radar's.
+# (write_probe_spec.exe next-pokemon-prompt), shifted as the radar's. And
+# fixtures/dialog-box.probes.jsonl and its .shifted.probes.jsonl:
+# images/dialog-box (console A's run frames of 2026-12-08 to 12-10: a
+# person's grey box printing and finished, in English and Traditional
+# Chinese, and bright blue-white ground under the band: Montenevera's snow,
+# one frame the 1080p failure.png of the run that read it as a box, and a
+# stage floor; 640 wide but that one; PNG, each redacted to the probed boxes
+# by redact_frame.py with KEEP 'sv\.dialog') probed with Dialog_box
+# (write_probe_spec.exe dialog-box), shifted as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -584,3 +592,16 @@ cp "$here"/images/next-pokemon-prompt/*.png "$np"
   "$np/shifted" $(ls *.png))
 (cd "$np/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/next-pokemon-prompt.shifted.probes.jsonl"
+
+dbx="$work/dialog-box"
+mkdir -p "$dbx/shifted"
+for dir in "$dbx" "$dbx/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" dialog-box > "$dir/spec.json"
+done
+cp "$here"/images/dialog-box/*.png "$dbx"
+(cd "$dbx" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/dialog-box.probes.jsonl"
+(cd "$here/images/dialog-box" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$dbx/shifted" $(ls *.png))
+(cd "$dbx/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/dialog-box.shifted.probes.jsonl"
