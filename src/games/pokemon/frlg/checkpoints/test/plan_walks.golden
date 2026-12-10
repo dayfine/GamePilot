@@ -889,4 +889,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 617 route events: 539 ok, 1 failed, 77 not walked
+== 737 route events: 618 ok, 10 failed, 109 not walked

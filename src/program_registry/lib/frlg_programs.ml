@@ -71,7 +71,7 @@ let sevii_story =
 let autostory =
   program ~id:"frlg.autostory" ~name:"AutoStory" ~category:Story
     ~description:"Plays the story from a new game to Lavender Town."
-    ~dir:"autostory" ~backends:[ Mgba ] ()
+    ~dir:"autostory" ~backends:[ Mgba ] ~options:[ fly_slot_option ] ()
 
 let mail_glitch_options : Run_options.declared list =
   [
