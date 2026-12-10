@@ -14,11 +14,12 @@
 # python3, e.g. "uv run --with pillow python3"). The tagged name is what
 # fixtures/expected.txt names.
 #
-#   sh games/pokemon/frlg/text/test/regen_fixtures.sh
+#   sh games/pokemon/frlg/text/test/regen_fixtures.sh [screen ...]
 #
-# run from src/, with probe_images at $PROBE_IMAGES (default the repo's
-# daemon/build/probe_images). Switch captures use the fork's FRLG GAME_BOX as
-# the viewport; mGBA frames are the picture. Each line keeps only its
+# (every screen, or only those named) run from src/, with probe_images at
+# $PROBE_IMAGES (default the repo's daemon/build/probe_images). Switch
+# captures use the fork's FRLG GAME_BOX as the viewport; mGBA frames are the
+# picture. Each line keeps only its
 # $KEEP_BEST (default 4) best-scoring candidates per image: the reader picks the
 # best one, so the rest never decide a reading, and the fixtures stay small.
 set -eu
@@ -82,7 +83,8 @@ probe() {
   (cd "$WORK/images" && "$PROBE_IMAGES" --spec "$WORK/$screen.json" "$@" $images) | keep_best
 }
 
-for screen in bag_items bag_key_items tm_case summary_moves member_menu battle_opening battle_prompt bag_counts berry_pouch_numbers summary_level mail_editor start_menu card_numbers pc_message player_pc_menu pokedex_list pokedex_numbers naming_entry box_title item_pc item_pc_counts item_pc_quantity; do
+SCREENS=${*:-bag_items bag_key_items tm_case summary_moves member_menu battle_opening battle_prompt bag_counts berry_pouch_numbers summary_level mail_editor start_menu card_numbers pc_message dialog player_pc_menu pokedex_list pokedex_numbers naming_entry box_title item_pc item_pc_counts item_pc_quantity}
+for screen in $SCREENS; do
   {
     probe "$screen" switch
     probe "$screen" mgba

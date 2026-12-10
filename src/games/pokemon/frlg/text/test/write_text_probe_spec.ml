@@ -45,6 +45,50 @@ let dark = Line_reading.ink
 (* The Kanto Pokédex's species: the first 151 in the game's order. *)
 let kanto_species = 151
 
+(* The overworld message box's lines the fixtures show, whole, and the whole
+   lines of the pages they show half printed, so a half-printed line must read
+   as none of them; then the battle box's lines, which the dark ink must not
+   see. *)
+let dialog_lines =
+  [
+    "Okay, everything's in order.";
+    "CELIO: Kosmos, how have things";
+    "been for you?";
+    "I'm changing it so it can handle";
+    "trades over long distances.";
+    "When I get finished, you'll be";
+    "trading for exotic POKéMON from";
+    "For the link to work, the Machine";
+    "needs a special gemstone.";
+    "I was trying to find the gem";
+    "even while I was studying.";
+    "There is already a saved file.";
+    "Is it okay to overwrite it?";
+    "I went and collected more POKéMON,";
+    "and faster, too.";
+    "Kosmos's POKéDEX was upgraded!";
+    "GREEN: Gramps, calm down.";
+    "Don't get so excited.";
+    "Kosmos used the";
+    "SUPER REPEL.";
+    "Kosmos delivered OAK'S PARCEL.";
+    "It is evidence of your mastery as";
+    "a POKéMON TRAINER.";
+    "SAVING…";
+    "DON'T TURN OFF THE POWER.";
+    "BLASTOISE's SP. ATK";
+    "rose!";
+    "LEAGUE CHAMPION!";
+    "CONGRATULATIONS!";
+    "Would you like to CUT it?";
+    "RATTATA used CUT!";
+    "Entered the purified and protected";
+    "zone.";
+    "I'll make you an offer.";
+    "Give a nickname to the";
+    "captured ARTICUNO?";
+  ]
+
 (* Each screen: its font, its lines, their candidates and the ink they are read
    in. *)
 let screens =
@@ -187,6 +231,18 @@ let mail_probes dir screen =
       | Error why -> failwith why)
     mail_candidates
 
+(* The message box: each candidate on its own line, on both lines. *)
+let dialog_probes dir screen =
+  List.concat_map
+    (fun i ->
+      List.concat_map
+        (fun text ->
+          match Dialog_lines.line glyphs i text with
+          | Ok line -> line_probes dir screen glyphs dark line [ text ]
+          | Error why -> failwith why)
+        dialog_lines)
+    (List.init Dialog_lines.lines Fun.id)
+
 (* The box title: each candidate on its own line, centred as the game
    centres it, matched by its dark outline. The default names first (the
    Switch's captures show Boxes 1-14 so named). *)
@@ -201,7 +257,7 @@ let box_title_candidates =
       "……o/E!n";
       "EE …l‘";
       "E♀BRm";
-      "’BRm";
+      "'BRm";
       " FoHIoor";
       "xn";
       "A";
@@ -252,5 +308,7 @@ let () =
   List.iter (write_screen dir) screens;
   let mail = "mail_editor" in
   write_spec dir mail (mail_probes dir mail);
+  let dialog = "dialog" in
+  write_spec dir dialog (dialog_probes dir dialog);
   let title = "box_title" in
   write_spec dir title (box_title_probes dir title)
