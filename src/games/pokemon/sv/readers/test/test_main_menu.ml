@@ -215,6 +215,47 @@ let every_frame_shifted _ =
   assert_that (List.length shifted)
     (equal_to ~printer:string_of_int (shifts * List.length expected))
 
+(* Every lit card's HP bar shows HP (green, or orange on the low-HP lead):
+   never a fainted one's track. *)
+let lit_card_not_fainted _ =
+  List.iter
+    (fun (path, probes) ->
+      match (List.assoc (frame_name path) expected).party with
+      | Some k ->
+          assert_equal ~msg:path ~printer:[%show: bool option] (Some false)
+            (Main_menu.party_fainted (measurements probes) k)
+      | None -> ())
+    (frames @ shifted)
+
+(* No frame of a fainted card on the main menu yet: the track's colour as
+   Battle_party_health reads it on a lit card (83, 86, 51), and the main
+   menu's (80, 86, 50). *)
+let bar colour : Effects.measurements =
+  {
+    seq = 1;
+    t_ms = 0.;
+    probes =
+      [
+        ( "sv.main_menu_party0_bar",
+          Wire.Color_stats
+            { mean = colour; stddev = { r = 3.; g = 3.; b = 3. } } );
+      ];
+  }
+
+let fainted_track _ =
+  let read c = Main_menu.party_fainted (bar c) 0 in
+  assert_that
+    [
+      read { r = 83.; g = 86.; b = 51. };
+      read { r = 80.; g = 86.; b = 50. };
+      read { r = 34.; g = 222.; b = 31. };
+      read { r = 253.; g = 154.; b = 1. };
+      read { r = 240.; g = 60.; b = 40. };
+      Main_menu.party_fainted (measurements []) 0;
+    ]
+    (equal_to ~printer:[%show: bool option list]
+       [ Some true; Some true; Some false; Some false; Some false; None ])
+
 let missing_probe _ = assert_that (read []) (equal_to ~printer:show_read none)
 
 let () =
@@ -227,6 +268,8 @@ let () =
            "every frame has an expectation" >:: every_frame_expected;
            "every frame shifted 9 ways" >:: every_frame_shifted;
            "no probe, no menu" >:: missing_probe;
+           "a lit card shows HP, not the fainted track" >:: lit_card_not_fainted;
+           "the fainted track, not a fill" >:: fainted_track;
            "an older wire log reads the strip alone" >:: sand_without_card;
          ]
          @ List.map case frames @ List.map case shifted)
