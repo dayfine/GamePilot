@@ -35,13 +35,13 @@ val id_of : layout -> int -> string
 (** The probe id of [slot]'s box: ["<id_prefix>.<slot>"]. *)
 
 val read : ?greyed:int list -> layout -> Effects.measurements -> int option
-(** [Some slot] when exactly one slot is bright yellow, at least [min_navy]
-    others dark navy (or dark and even, with [dark_even_rows]), [slot 0] yellow
-    or navy with [require_slot_0] (only dim if [greyed]: 0 PP), and any other
-    slot let through as [unread_rows_need_steady] says. *)
+(** [Some slot] when one slot is yellow, [min_navy] others navy (or dark and
+    even, with [dark_even_rows]), [slot 0] yellow or navy with [require_slot_0],
+    the rest as [unread_rows_need_steady] says. [greyed]: slots whose move is
+    out of PP; slot 0 among them may be merely dim and lightly textured. *)
 
 val without_cursor : layout -> Effects.measurements -> greyed:int -> bool
-(** [true] when the [greyed] slot reads dim, every other slot as an unselected
-    row (navy, or dark and even with [dark_even_rows]), none yellow, and
-    [slot 0] as {!read} asks: the menu is up with no yellow row, as when the
-    cursor sits on a greyed (0 PP) move. *)
+(** [true] when the cursor sits on the [greyed] slot (its move out of PP): that
+    slot a row or merely dim and lightly textured, every other an unselected row
+    (navy, or dark and even with [dark_even_rows]), and [slot 0] as {!read}
+    asks. *)

@@ -184,12 +184,9 @@ let accepts layout slots = function
       && not (is_fading_over_floor layout slots slot)
   | _ -> false
 
-(* A greyed row (a move with 0 PP) is let be dim and a little textured, even
-   at slot 0: over a light dirt road it reads about (85, 87, 76), neither navy
-   nor in navy's hue order, and over grass about (62, 65, 54) with stddevs
-   summing to 32. Across December's SV runs greyed rows stay under 100 with
-   stddevs to 41; a battle's transitions and move animations behind a red
-   patch read brighter (114, 113, 119) or busier (47 to 157). *)
+(* A greyed row (a move with 0 PP) may be any dim, lightly textured row, slot
+   0 included: greyed rows reach 104 with stddevs to 41, while a scene behind a
+   red patch is brighter or busier. *)
 type greyed_limits = { channel_max : float; stddev_max : float }
 
 let greyed_row = { channel_max = 105.; stddev_max = 45. }
