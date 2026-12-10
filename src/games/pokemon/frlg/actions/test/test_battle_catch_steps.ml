@@ -124,6 +124,7 @@ let make_fake_battle ?(item_ok = true) events =
       level_up;
       answer_use_next = (fun yes -> log_action (Answer_use_next yes));
       active_hp_low = (fun () -> false);
+      choose_slots = (fun () -> None);
     }
   in
   (steps, fun () -> List.rev !actions)

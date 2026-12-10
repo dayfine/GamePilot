@@ -2,7 +2,7 @@ open Checkpoint_state
 open Frlg_readers
 
 let known_moves_count = 4
-let heal_hp_threshold = 0.40
+let heal_hp_threshold = 0.55
 let heal_items = [ "full-restore"; "hyper-potion"; "super-potion"; "potion" ]
 let bag_open_timeout_ms = 4000
 
@@ -12,10 +12,20 @@ let read_forget_list () : Pokemon_battle.Level_up.forget_list =
     known = List.init known_moves_count Summary_moves.read_row;
   }
 
-let active_hp_low () =
-  match Option.bind (Effects.read ()) Battle_hud.player_hp_ratio with
-  | Some r -> r < heal_hp_threshold
-  | None -> false
+let active_hp_low ~log history () =
+  let hp = Option.bind (Effects.read ()) Battle_hud.player_hp_ratio in
+  history := Heal_policy.Hit_history.menu !history ~hp;
+  match hp with
+  | Some r when r < heal_hp_threshold -> (
+      let view =
+        Heal_policy.Hit_history.view !history ~rule:0 ~hp:r ~max_hp:1.0
+      in
+      match Heal_policy.Heal_guard.decide view with
+      | Heal _ -> true
+      | Attack reason ->
+          log ("Battle heal skipped: " ^ reason ^ ".");
+          false)
+  | Some _ | None -> false
 
 let tap_hold_ms = 100
 let tap_gap_ms = 150
@@ -88,14 +98,38 @@ let use_battle_heal ~log (item : Bag_screen.pocket Pokemon_battle.Battle.item) =
     | Holds _ -> pick_and_use_heal ~log ())
 
 let battle_game_steps ~log () =
+  let history = ref Heal_policy.Hit_history.start in
   let base =
     Frlg_battle.Battle_steps.make ~log ~read_forget_list
-      ~is_switch_offer:Switch_offer.read ~active_hp_low ()
+      ~is_switch_offer:Switch_offer.read
+      ~active_hp_low:(active_hp_low ~log history)
+      ()
   in
   let use_item (item : Bag_screen.pocket Pokemon_battle.Battle.item) =
-    if item.row < 0 then use_battle_heal ~log item else base.use_item item
+    let used =
+      if item.row < 0 then use_battle_heal ~log item else base.use_item item
+    in
+    if used then history := Heal_policy.Hit_history.acted !history (Heal 0);
+    used
   in
-  { base with use_item }
+  let use_move ~slot ~target ~expect =
+    let res = base.use_move ~slot ~target ~expect in
+    (match res with
+    | Chosen -> history := Heal_policy.Hit_history.acted !history Attack
+    | Refused | Blocked | Other_move _ | Not_done _ -> ());
+    res
+  in
+  let send_in ~slot =
+    let ok = base.send_in ~slot in
+    if ok then history := Heal_policy.Hit_history.lead_changed !history;
+    ok
+  in
+  let switch_to ~slot =
+    let ok = base.switch_to ~slot in
+    if ok then history := Heal_policy.Hit_history.lead_changed !history;
+    ok
+  in
+  { base with use_item; use_move; send_in; switch_to }
 
 let battle_on t wrap script =
   let probes = Frlg_battle.Battle_look.probes @ Battle_hud.probes in

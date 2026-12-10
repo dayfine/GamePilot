@@ -25,6 +25,7 @@
   gamepilot.repo_io
   gamepilot.frlg_overworld
   gamepilot.pokemon_battle
+  gamepilot.heal_policy
   gamepilot.frlg_battle
   gamepilot.frlg_rng
   gamepilot.run_options

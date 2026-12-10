@@ -272,7 +272,7 @@ none
 no repeat
 == autostory/plans/05.02b-cerulean-gym-misty.plan.json
 frlg 05.02b-cerulean-gym-misty from CeruleanCity_PokemonCenter_1F (7, 4) north: 7 route, 1 legs, 1 talk, 1 battle, 1 heal, 1 game_action
-gym_below_luis: [run] route to CeruleanCity_Gym (9, 13)
+gym_below_luis: [walk] route to CeruleanCity_Gym (9, 13)
 gym_west_walkway: [run] route to CeruleanCity_Gym (4, 13) west
 below_misty_platform: [run] route to CeruleanCity_Gym (12, 7) west
 below_misty_taps: [taps] legs west 3
@@ -288,9 +288,22 @@ retries 0
 postconditions:
 none
 no repeat
+== autostory/plans/05.02c-cerulean-rival.plan.json
+frlg 05.02c-cerulean-rival from CeruleanCity (23, 7) north: 1 step, 1 battle, 1 scene, 3 route, 1 heal
+rival_trigger: step north
+rival_cerulean: battle => CeruleanCity (23, 6) south
+fame_checker: scene => CeruleanCity (23, 6) south
+below_cerulean_ledge: [walk] route to CeruleanCity (25, 21)
+cerulean_sign_anchor: [walk] route to CeruleanCity (26, 21) east
+cerulean_nurse: [walk] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal_cerulean: heal
+retries 0
+postconditions:
+none
+no repeat
 == autostory/plans/05.03-nugget-bridge-trainers.plan.json
-frlg 05.03-nugget-bridge-trainers from CeruleanCity_PokemonCenter_1F (7, 4) north: 7 route, 5 step, 5 battle, 1 heal
-below_cale_line: [run] route to Route24 (11, 32) north
+frlg 05.03-nugget-bridge-trainers from CeruleanCity_PokemonCenter_1F (7, 4) north: 9 route, 5 step, 5 battle, 1 heal
+below_cale_line: [walk] route to Route24 (11, 32) north
 cale_line: step north
 bug_catcher_cale: battle => Route24 (11, 31) north
 below_ali_line: [run] route to Route24 (11, 29) north
@@ -306,15 +319,32 @@ below_ethan_line: [run] route to Route24 (11, 20) north
 ethan_line: step north
 camper_ethan: battle => Route24 (11, 19) north
 cerulean_house_wall: [run] route to CeruleanCity (23, 15) south
-cerulean_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+below_cerulean_ledge: [walk] route to CeruleanCity (25, 21)
+cerulean_sign_anchor: [walk] route to CeruleanCity (26, 21) east
+cerulean_nurse: [walk] route to CeruleanCity_PokemonCenter_1F (7, 4) north
 heal_cerulean: heal
 retries 0
 postconditions:
 position CeruleanCity_PokemonCenter_1F (7, 4) north
 no repeat
+== autostory/plans/05.04-nugget-bridge-farm.plan.json
+frlg 05.04-nugget-bridge-farm from CeruleanCity_PokemonCenter_1F (7, 4) north: 3 route, 5 game_action, 1 heal
+pc_front_deposit: [run] route to CeruleanCity_PokemonCenter_1F (11, 2) north
+deposit_lead: [pc] game_action {"do":"deposit","box":2,"slot":1}
+nugget_bridge_10x: [nugget_farm] game_action {"count":10,"nurse":{"map":"CeruleanCity_PokemonCenter_1F","tiles":[[7,4]],"facing":"north"}} time_limit_s 1800
+pc_front: [run] route to CeruleanCity_PokemonCenter_1F (11, 2) north
+withdraw_lead: [pc] game_action {"do":"withdraw","box":2,"slot":1}
+deposit_rattata: [pc] game_action {"do":"deposit","box":2,"slot":1}
+withdraw_rattata: [pc] game_action {"do":"withdraw","box":2,"slot":1}
+cerulean_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal_cerulean: heal
+retries 0
+postconditions:
+none
+no repeat
 == autostory/plans/05.05-nugget-bridge-rocket.plan.json
 frlg 05.05-nugget-bridge-rocket from CeruleanCity_PokemonCenter_1F (7, 4) north: 1 route, 1 step, 1 battle
-below_rocket: [run] route to Route24 (11, 16) north
+below_rocket: [walk] route to Route24 (11, 16) north
 rocket_trigger: step north
 rocket_route24: battle => Route24 (11, 15) east
 retries 0
@@ -323,7 +353,7 @@ position Route24 (11, 15) east
 no repeat
 == autostory/plans/05.06-route24-25-to-bill.plan.json
 frlg 05.06-route24-25-to-bill from Route24 (11, 15) east: 2 route, 4 step, 4 battle, 4 legs
-below_franklin_line: [run] route to Route25 (15, 5) north
+below_franklin_line: [walk] route to Route25 (15, 5) north
 franklin_line: step north
 hiker_franklin: battle => Route25 (15, 4) north
 west_of_dan: [run] legs east 2, south 2, east 2, north 2
@@ -359,25 +389,47 @@ postconditions:
 position Route25 (51, 5) south
 no repeat
 == autostory/plans/05.08-route25-to-cerulean.plan.json
-frlg 05.08-route25-to-cerulean from Route25 (51, 5) south: 2 route, 1 step, 1 heal
-above_cerulean_ledge: [run] route to CeruleanCity (27, 0) south
+frlg 05.08-route25-to-cerulean from Route25 (51, 5) south: 4 route, 1 step, 1 heal
+above_cerulean_ledge: [walk] route to CeruleanCity (27, 0) south
 cerulean_ledge_hop: step south => CeruleanCity (27, 2) south
-cerulean_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+below_cerulean_ledge: [walk] route to CeruleanCity (25, 21)
+cerulean_sign_anchor: [walk] route to CeruleanCity (26, 21) east
+cerulean_nurse: [walk] route to CeruleanCity_PokemonCenter_1F (7, 4) north
 heal_cerulean: heal
 retries 0
 postconditions:
 position CeruleanCity_PokemonCenter_1F (7, 4) north
 no repeat
+== autostory/plans/05.09-route24-catch-oddish.plan.json
+frlg 05.09-route24-catch-oddish from CeruleanCity_PokemonCenter_1F (7, 4) north: 7 route, 2 game_action, 2 step, 1 heal
+mart_clerk: [walk] route to CeruleanCity_Mart (4, 3) west
+buy_poke_balls: [mart] game_action {"map":"CeruleanCity_Mart","items":[{"item":"poke-ball","quantity":7}]}
+above_oddish_patch: [walk] route to Route24 (3, 13)
+oddish_patch: [run] route to Route24 (3, 19)
+catch_oddish: [capture] game_action {"species":"oddish","catches":1,"encounters":30,"balls":7,"pace":"east"} time_limit_s 1800
+back_to_bridge_hedge: [walk] route to Route24 (12, 14) east
+back_to_bridge_mid: step west => Route24 (11, 14) west
+above_center_ledge: [walk] route to CeruleanCity (25, 17) south
+center_ledge_hop: step south => CeruleanCity (25, 19) south
+cerulean_sign_anchor: [walk] route to CeruleanCity (26, 21) east
+cerulean_nurse: [walk] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal_cerulean: heal
+retries 0
+postconditions:
+none
+no repeat
 == autostory/plans/05.10-cerulean-to-vermilion.plan.json
-frlg 05.10-cerulean-to-vermilion from CeruleanCity_PokemonCenter_1F (7, 4) north: 3 route, 2 step, 2 battle, 1 legs, 1 heal
-west_of_rocket: [run] route to CeruleanCity (32, 7) east
+frlg 05.10-cerulean-to-vermilion from CeruleanCity_PokemonCenter_1F (7, 4) north: 5 route, 2 step, 2 battle, 1 legs, 1 heal
+west_of_rocket: [walk] route to CeruleanCity (32, 7) east
 rocket_trigger: step east
 rocket_grunt: battle => CeruleanCity (33, 7) north
-route6_column15: [run] route to Route6 (15, 14)
+route5_fence: [walk] route to Route5 (29, 33) south
+route6_column15: [walk] route to Route6 (15, 14)
 round_keigo_and_elijah: [run] legs south 19, north 1, north 1, west 8, south 2, east 2
 jeff_line: step east
 camper_jeff: battle => Route6 (10, 33) east
-vermilion_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+vermilion_south_of_house: [walk] route to VermilionCity (22, 10) south
+vermilion_nurse: [walk] route to VermilionCity_PokemonCenter_1F (7, 4) north
 heal_vermilion: heal
 retries 0
 postconditions:

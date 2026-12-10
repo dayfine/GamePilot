@@ -34,7 +34,7 @@
       {
         "id": "west_of_rocket",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "CeruleanCity",
@@ -67,9 +67,24 @@
         "why": "Machop and Drowzee, Lv17; TM28 Dig"
       },
       {
+        "id": "route5_fence",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "Route5",
+            "tiles": [
+              [29, 33]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "south over Route 5's ledges to anchor against the south fence at (29, 33)"
+      },
+      {
         "id": "route6_column15",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "Route6",
@@ -135,9 +150,24 @@
         "why": "Spearow and Raticate, Lv16; Jeff stops at (11, 33)"
       },
       {
+        "id": "vermilion_south_of_house",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [22, 10]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "south into Vermilion City well clear of the Fishing Guru's house"
+      },
+      {
         "id": "vermilion_nurse",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "VermilionCity_PokemonCenter_1F",

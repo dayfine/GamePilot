@@ -57,10 +57,13 @@ val may_be_blocked :
 (** Whether the leg crosses a tile someone may wander onto. *)
 
 val before_hold :
+  ?tiles:int ->
   Grid_maps.Connected_maps.place Grid_planning.Leg.t ->
   seen:bool ->
   Boulder_press.image option
-(** The screen before a hold of the leg, when it {!counts}. *)
+(** The screen before a hold of the leg, when it {!counts} and [tiles] (when
+    given) matches the physical tile distance (a running ledge hop inflates
+    [spec.tiles]). *)
 
 (** What a count after a hold says. *)
 type verdict =

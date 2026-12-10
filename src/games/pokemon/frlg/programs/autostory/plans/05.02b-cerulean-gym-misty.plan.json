@@ -25,7 +25,7 @@
       {
         "id": "gym_below_luis",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "CeruleanCity_Gym",

@@ -90,7 +90,12 @@ let rec switch_backup (game_steps : 'pocket Battle.game_steps) p ~target =
       if game_steps.switch_to ~slot:b.slot then backup_in p ~target b rest
       else switch_backup game_steps (count_switch_refused p) ~target rest
 
-let attack game_steps p ~slots ~target ~backups =
+let attack (game_steps : 'pocket Battle.game_steps) p ~slots ~target ~backups =
+  let slots =
+    if p.summary.send_ins = 0 then
+      Option.value (game_steps.choose_slots ()) ~default:slots
+    else slots
+  in
   match List.find_opt (fun s -> not (List.mem s p.refused)) slots with
   | None -> switch_backup game_steps p ~target backups
   | Some slot -> use_attack game_steps p ~slot ~target

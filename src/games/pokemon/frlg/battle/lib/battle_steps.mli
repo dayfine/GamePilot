@@ -11,6 +11,7 @@ val make :
   ?read_forget_list:(unit -> Pokemon_battle.Level_up.forget_list) ->
   ?is_switch_offer:(unit -> bool) ->
   ?active_hp_low:(unit -> bool) ->
+  ?choose_slots:(unit -> int list option) ->
   ?use_item:(Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.item -> bool) ->
   ?log:(string -> unit) ->
   unit ->

@@ -31,6 +31,7 @@ type 'pocket game_steps = {
   level_up : Level_up.game_steps;
   answer_use_next : bool -> unit;
   active_hp_low : unit -> bool;
+  choose_slots : unit -> int list option;
 }
 
 let target_name = function

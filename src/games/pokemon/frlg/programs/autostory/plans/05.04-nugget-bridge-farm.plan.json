@@ -1,0 +1,138 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: Cerulean 05.04: farm 10 Nuggets and withdraw lead back to slot 1. Ported from the fork's AutoStory plan (StoryData/frlg-05.04.plan.json)."
+  },
+  "checkpoint": {
+    "id": "05.04-nugget-bridge-farm",
+    "title": "Nugget Bridge 10x farm: deposit lead, farm 10 Nuggets, withdraw lead",
+    "start": {
+      "map": "CeruleanCity_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "pc_front_deposit",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCity_PokemonCenter_1F",
+            "tiles": [
+              [11, 2]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "to Cerulean Center PC to deposit lead"
+      },
+      {
+        "id": "deposit_lead",
+        "kind": "game_action",
+        "action": "pc",
+        "args": {
+          "do": "deposit",
+          "box": 2,
+          "slot": 1
+        },
+        "why": "deposit lead into Box 2 slot 1 so only Rattata remains for Nugget Bridge fainting"
+      },
+      {
+        "id": "nugget_bridge_10x",
+        "kind": "game_action",
+        "action": "nugget_farm",
+        "time_limit_s": 1800,
+        "args": {
+          "count": 10,
+          "nurse": {
+            "map": "CeruleanCity_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "farm 10 Nuggets by losing to the Nugget Bridge Rocket"
+      },
+      {
+        "id": "pc_front",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCity_PokemonCenter_1F",
+            "tiles": [
+              [11, 2]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "back to PC to withdraw lead"
+      },
+      {
+        "id": "withdraw_lead",
+        "kind": "game_action",
+        "action": "pc",
+        "args": {
+          "do": "withdraw",
+          "box": 2,
+          "slot": 1
+        },
+        "why": "withdraw lead into slot 2"
+      },
+      {
+        "id": "deposit_rattata",
+        "kind": "game_action",
+        "action": "pc",
+        "args": {
+          "do": "deposit",
+          "box": 2,
+          "slot": 1
+        },
+        "why": "deposit Rattata so lead moves to slot 1"
+      },
+      {
+        "id": "withdraw_rattata",
+        "kind": "game_action",
+        "action": "pc",
+        "args": {
+          "do": "withdraw",
+          "box": 2,
+          "slot": 1
+        },
+        "why": "withdraw Rattata into slot 2"
+      },
+      {
+        "id": "cerulean_nurse",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCity_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "heal before Rocket"
+      },
+      {
+        "id": "heal_cerulean",
+        "kind": "heal",
+        "why": "full HP"
+      }
+    ]
+  }
+}

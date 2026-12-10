@@ -50,6 +50,10 @@ let battle_message i =
     width = 208;
   }
 
+(* Foe HP box name: fork's WildEncounterReader m_box_name (0.075, 0.120, 0.260). *)
+let battle_foe_name =
+  { id = "battle_foe_name"; left = 18; indent = 0; glyph_top = 19; width = 62 }
+
 (* The names from x 184, the window's right edge at x 234. *)
 let start_menu_row i =
   {

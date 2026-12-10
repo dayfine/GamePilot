@@ -34,7 +34,7 @@
       {
         "id": "below_rocket",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "Route24",
