@@ -4,6 +4,12 @@
     run may reuse it instead of walking the boxes again, while nothing passed on
     that save since. GamePilot's own. *)
 
+val config_env : string
+(** ["GAMEPILOT_FRLG_CONFIG"]: the local FRLG config folder, when set. *)
+
+val ensure_dir : string -> (unit, string) result
+(** Makes a folder and its parents when missing. *)
+
 (** Which save a census is of. *)
 type save =
   | Console of string  (** The configured console's id: its one save. *)

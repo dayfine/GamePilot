@@ -59,7 +59,14 @@ the gift rows are https://github.com/dayfine/GamePilot/issues/600.
 `src/games/pokemon/frlg/assets/shiny_living_dex.json`, format `gamepilot-living-dex/1` (generic to
 Pokémon games, so BDSP can have its own file in it), read by every FRLG program through
 `Dex_needs`. It is committed; the guide does not copy its list (the file is the one place to read
-it), and it holds no run data: what a save has is its census, kept locally. The per-save tracker is
+it), and it holds no run data.
+
+**What a save has** is a second file, local and never in the repo: each census writes
+`<GAMEPILOT_FRLG_CONFIG>/dex/<save key>.have.json` (`Dex_have`, format
+`gamepilot-living-dex-have/1`: the save's key, `read_at`, `from` (the run's `census.json`),
+`shiny` counts by the Pokémon's own species, and how many were `unchecked`). The requirement is
+compared against it (`Dex_have.short`: a shiny counts toward its own line, else the line listing it
+in `also`); a census run prints the count of lines still short. The per-save tracker is
 local run data that CI cannot see, so it never goes into `docs/`: a command (working name
 `gamepilot frlg-dex-status`, `--save console-<id>` or an mGBA state) joins the save's kept census
 and the requirement, prints the table, and writes

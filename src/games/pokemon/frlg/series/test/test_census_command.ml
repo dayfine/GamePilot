@@ -85,6 +85,16 @@ let cases =
               (Filename.concat runs "2026-11-30-00-box-census-testing-1")
               Frlg_actions.Census_ledger.file_name))
         (equal_to true) );
+    ( "the census keeps what the save has, by species" >:: fun _ ->
+      let runs = Filename.temp_dir "census_runs_" "" in
+      ignore (filter runs (ref 0) : (string list, string) result);
+      let save = Result.get_ok (start runs) in
+      let have = Dex_have.load ~dir:(Filename.concat runs "dex") save in
+      assert_that
+        (Result.map (Option.map (fun (h : Dex_have.t) -> h.shiny)) have)
+        (equal_to
+           (Ok (Some [ ("dragonair", 1); ("dragonite", 1); ("dratini", 1) ])))
+    );
     ( "the census's shinies skip a line that has its count" >:: fun _ ->
       let runs = Filename.temp_dir "census_runs_" "" in
       assert_that
