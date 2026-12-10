@@ -59,6 +59,7 @@ let look g (target : Pc_box.target) : Pc_box.look =
         species = None;
         box_full = false;
         remove_mail = false;
+        hands = [];
       };
     menu_top = (if withdraw then g.menu else None);
     item_list = withdraw && g.item_list;
@@ -180,6 +181,7 @@ let look_at ?cursor ?label ?menu_top ?(item_list = false) screen : Pc_box.look =
         species = None;
         box_full = false;
         remove_mail = false;
+        hands = [];
       };
     menu_top;
     item_list;
