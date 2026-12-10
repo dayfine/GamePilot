@@ -1691,6 +1691,47 @@ item antidote gained 0
 item retro-mail gained 1
 money spent -1224
 no repeat
+== navel_rock/plans/00-to-navel-rock.plan.json
+frlg 00-to-navel-rock from anywhere outdoors: 2 game_action, 1 route
+fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+sail_navel_rock: [ferry] game_action {"to":"NavelRock"}
+retries 0
+postconditions:
+none
+no repeat
+== navel_rock/plans/01-ho-oh-front.plan.json
+frlg 01-ho-oh-front from NavelRock_Harbor (8, 5) south: 1 route
+to_ho_oh_summit: [run] route to NavelRock_Summit (9, 13) north
+retries 0
+postconditions:
+none
+no repeat
+== navel_rock/plans/02-ho-oh.plan.json
+frlg 02-ho-oh from (no start): 3 game_action
+cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
+save_cured: [save_game] game_action {}
+static_rng: [static_rng] game_action {"species":"ho-oh","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25} time_limit_s 1800
+retries 0
+postconditions:
+none
+no repeat
+== navel_rock/plans/03-lugia-front.plan.json
+frlg 03-lugia-front from NavelRock_Summit (9, 12) north: 1 route
+to_lugia_base: [run] route to NavelRock_Base (10, 16) north
+retries 0
+postconditions:
+none
+no repeat
+== navel_rock/plans/04-lugia.plan.json
+frlg 04-lugia from (no start): 3 game_action
+cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
+save_cured: [save_game] game_action {}
+static_rng: [static_rng] game_action {"species":"lugia","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25} time_limit_s 1800
+retries 0
+postconditions:
+none
+no repeat
 == sevii_story/plans/01-to-one-island.plan.json
 frlg 01-to-one-island from anywhere outdoors: 1 game_action, 1 route, 1 answer, 1 scene
 fly_cinnabar: [fly] game_action {"town":"CinnabarIsland"} => CinnabarIsland (14, 12) south
