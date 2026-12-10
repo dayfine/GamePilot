@@ -263,7 +263,8 @@ let await_drop ~from ~into =
     Effects.await ~timeout_ms:read_ms (fun m ->
         Home_menus.message_box m || landed m ~from ~into)
   with
-  | Holds m -> if Home_menus.message_box m then Home_message.Warning else Landed
+  | Holds m ->
+      if Home_menus.message_box m then Home_message.message m else Landed
   | Timeout -> Not_landed
 
 let expect_moved ~from ~into msg =

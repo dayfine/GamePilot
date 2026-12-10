@@ -2,7 +2,7 @@ module T = Switch.Timed_press
 module M = Home_menus
 module F = Frame_box
 
-type drop = Landed | Warning | Not_landed
+type drop = Landed | Warning | Refused | Not_landed
 
 type game_steps = {
   await_drop : unit -> drop;
@@ -25,6 +25,12 @@ let came_back what =
   Printf.sprintf
     "HOME's message box showed again with no new drop (%s); Pokémon HOME left \
      open, unsaved"
+    what
+
+let refusal_error what =
+  Printf.sprintf
+    "HOME refuses: the group holds Pokémon this game can't take (%s); Pokémon \
+     HOME left open, unsaved"
     what
 
 let accepted ~what =
@@ -54,6 +60,7 @@ let settle_drop steps ~what =
   let rec go ~drops ~accepts =
     match steps.await_drop () with
     | Landed -> Ok ()
+    | Refused -> Error (refusal_error what)
     | Warning when accepts < drops ->
         let* () = accept steps ~what in
         go ~drops ~accepts:(accepts + 1)
@@ -93,6 +100,7 @@ let refused m =
     ~some:(fun (v, _) -> v <= max_refusal_score)
     (F.score m refusal_id)
 
+let message m = if refused m then Refused else Warning
 let accept_press : T.t = { button = A; hold_ms = 100; cooldown_ms = 300 }
 let close_ms = 1200
 let confirm_ms = 300

@@ -70,6 +70,11 @@ cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --fro
   or after the moves the boxes don't hold exactly the slots expected (the marked ones in HOME,
   the rest in the game): `home_dex_sync_failed`, HOME open and unsaved. A mark read differently
   on the way back is only logged: the return goes around the Pokémon that stayed.
+- If HOME refuses a drop (無法…送到此軟體, when a Pokémon the game can't take shows neither
+  badge), the run stops at once with "HOME refuses: the group holds Pokémon this game can't
+  take", HOME open and unsaved, the refusal still showing. The refusal is read by its
+  Traditional Chinese text (無法): with HOME in another language it is taken for the '?' warning,
+  answered with A and dropped again, and the run stops only by the warning's limits above.
 - A save that shows neither the saved banner nor HOME's main menu within 90 s stops the run with
   HOME open: unsaved if the saving banner never showed, otherwise whether it saved is unknown.
 - To resume, close Pokémon HOME from the Switch HOME menu (discarding the unsaved moves) and run
@@ -124,9 +129,12 @@ The held box goes across with Right 6 times on deposit and Left 6 times on retur
 
 After each drop it waits for whichever comes first: the drop's end state (the box it came from
 empty, the other holding Pokémon) or HOME's message box (`Home_menus.message_box`: the white
-bottom banner with the teal ▼ at its right end, whatever the language). The message box (HOME's
-"?" warning shows at the drop A) gets one A; a group still held after it is dropped again with A,
-up to 3 drops (`Home_message.settle_drop`), and then the program checks that the boxes moved.
+bottom banner with the teal ▼ at its right end, whatever the language).
+
+HOME's refusal (a Pokémon the game can't take, read by its Traditional Chinese text) stops the run
+at once, unsaved. Any other message box (HOME's "?" warning shows at the drop A) gets one A; a group still held after it
+is dropped again with A, up to 3 drops (`Home_message.settle_drop`), and then the program checks
+that the boxes moved.
 
 While saving, `Home_bank.save` waits up to 90 s for the saved banner or HOME's main menu, and
 answers a message box with one A every 3 s at most. On console A the "?" warning came up at the
