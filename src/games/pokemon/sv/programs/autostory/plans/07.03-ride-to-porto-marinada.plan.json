@@ -1,0 +1,89 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 036, PokemonSV_AutoStory_Segment_16.cpp (checkpoint 36), sections 4 and 5 and fly_to_overlapping_flypoint",
+    "notes": "Starts on the road below Porto Marinada at (640, 330) on asado_desert, where 07.02 ends. Rides up the road north-west and onto the plateau to Porto Marinada's Pokecenter, ending within 3 px of (428, 281), 4 px east of its icon at (424, 281), as the flypoint registers only next to the building, not out on the pad. Then flies to it, as the fork's fly_to_overlapping_flypoint, which registers the flypoint and proves the place. Road_4 to road_7 take wide radii and no point between road_4 and road_6: a correction back south-east there puts the minimap's N under a Tera raid's icon at the ring's edge, and the camera turn cannot read it. Kofu's scene at the flowers is cleared by the walk's dialog handling, where the fork mashes A through it. Ends at Porto Marinada Pokecenter."
+  },
+  "checkpoint": {
+    "id": "07.03-ride-to-porto-marinada",
+    "title": "Ride up the road to Porto Marinada's Pokecenter",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "ride_to_porto_marinada",
+        "kind": "walk",
+        "why": "up the road north-west and onto Porto Marinada's plateau to its Pokecenter, as the fork's sections 4 and 5 (Kofu's scene at the flowers is cleared on the way)",
+        "args": {
+          "map": "asado_desert",
+          "by": "ride",
+          "route": [
+            {
+              "name": "road_4",
+              "to": [603, 343],
+              "radius": 10
+            },
+            {
+              "name": "road_6",
+              "to": [571, 330],
+              "radius": 10
+            },
+            {
+              "name": "road_7",
+              "to": [558, 315],
+              "radius": 10
+            },
+            {
+              "name": "road_8",
+              "to": [540, 310],
+              "radius": 8
+            },
+            {
+              "name": "road_9",
+              "to": [522, 305],
+              "radius": 8
+            },
+            {
+              "name": "road_10",
+              "to": [494, 307],
+              "radius": 8
+            },
+            {
+              "name": "road_11",
+              "to": [469, 314],
+              "radius": 8
+            },
+            {
+              "name": "cliff_end",
+              "to": [471, 296],
+              "radius": 4
+            },
+            {
+              "name": "plateau_east",
+              "to": [464, 282],
+              "radius": 4
+            },
+            {
+              "name": "pokecenter",
+              "to": [428, 281],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "fly_here",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "register Porto Marinada's flypoint and prove the place, as the fork's fly_to_overlapping_flypoint",
+        "args": {}
+      }
+    ]
+  }
+}

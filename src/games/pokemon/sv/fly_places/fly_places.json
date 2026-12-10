@@ -126,11 +126,6 @@
       "region": "paldea",
       "at": [509, 776],
       "note": "the forest path just north-west of the Team Star (Poison) base's gate, where 05.21 ends, measured from area_three_pokecenter's icon on the map opened there at default zoom in a 640-wide frame; set so the fly stops about 40 px short of that icon, where the snap still sees it past the cursor's ring (console A, Scarlet, 2026-12-09)"
-    },
-    "cascarrafa_north_pokecenter": {
-      "region": "paldea",
-      "at": [-427, 660],
-      "note": "Cascarrafa (North) Pokecenter's flypoint (registered: the wing shows by its icon), the nearest registered one to Medali: about 100 px north and 15 px east of Cascarrafa (West)'s icon in a 1080p frame of the map zoomed out one step (console A, Scarlet, 2026-12-09), so 80 px north and 12 px east of cascarrafa_west_pokecenter at default zoom in a 640-wide frame (2.4x); an estimate the Pokecenter snap corrects"
     }
   }
 }
