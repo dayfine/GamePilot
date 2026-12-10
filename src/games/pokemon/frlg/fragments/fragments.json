@@ -508,6 +508,125 @@
           "why": "Outdoors at {end}, away from Fly's landing: a Fly from its own landing fails (fly_no_landing), and the next prize flies here."
         }
       ]
+    },
+    "kindle_road_to_mt_ember": {
+      "notes": "From One Island (the call's why says from where) up Kindle Road to the north landing (11, 19) below Mt. Ember's stairs: Surf over the south channel, the land trail north between the joggers Hugh and Shea (column 13), Surf over the north channel. Needs Surf and a Super Repel. Called with no id, so its events keep these ids.",
+      "params": {},
+      "events": [
+        {
+          "id": "to_kindle_south_shore",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[3, 132]], "facing": "east"}}
+        },
+        {
+          "id": "repel",
+          "kind": "game_action",
+          "action": "use_item",
+          "args": {"item": "super-repel"},
+          "why": "No wild battles over Kindle Road's two channels and its grass (about 150 steps to Mt. Ember)."
+        },
+        {
+          "id": "surf_kindle_south",
+          "kind": "game_action",
+          "action": "surf",
+          "args": {},
+          "why": "Surf east onto the south channel.",
+          "declared_after": {"map": "OneIsland_KindleRoad", "tiles": [[4, 132]], "facing": "east"}
+        },
+        {
+          "id": "to_kindle_mid_landing",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[9, 123]], "facing": "north"}, "fight_trainers": true},
+          "why": "North over the south channel and ashore at (9, 123)."
+        },
+        {
+          "id": "to_kindle_joggers_gap",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[13, 66]], "facing": "north"}, "fight_trainers": true},
+          "why": "North up the trail past the Ember Spa, below the gap between Black Belts Hugh (11, 64) and Shea (16, 64), who walk row 64."
+        },
+        {
+          "id": "through_joggers_gap",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[13, 61]], "facing": "north"}, "fight_trainers": true},
+          "why": "Straight up column 13, where each jogger only reaches the end of his walk."
+        },
+        {
+          "id": "to_kindle_north_shore",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[11, 52]], "facing": "north"}, "fight_trainers": true},
+          "why": "North to the north shore (11, 52), facing the water."
+        },
+        {
+          "id": "surf_kindle_north",
+          "kind": "game_action",
+          "action": "surf",
+          "args": {},
+          "why": "Surf north onto the upper channel.",
+          "declared_after": {"map": "OneIsland_KindleRoad", "tiles": [[11, 51]], "facing": "north"}
+        },
+        {
+          "id": "to_kindle_north_landing",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[11, 19]], "facing": "north"}, "fight_trainers": true},
+          "why": "North over the upper channel and ashore at (11, 19)."
+        }
+      ]
+    },
+    "kindle_road_to_one_island": {
+      "notes": "From Mt. Ember's exterior (the call's why says from where) down Kindle Road, the way kindle_road_to_mt_ember comes, to the south shore (3, 132) by One Island. Needs Surf; the caller uses its Super Repel. Called with no id, so its events keep these ids.",
+      "params": {},
+      "events": [
+        {
+          "id": "to_kindle_north_landing",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[11, 19]], "facing": "south"}}
+        },
+        {
+          "id": "surf_kindle_north",
+          "kind": "game_action",
+          "action": "surf",
+          "args": {},
+          "why": "Surf south onto the upper channel.",
+          "declared_after": {"map": "OneIsland_KindleRoad", "tiles": [[11, 20]], "facing": "south"}
+        },
+        {
+          "id": "to_kindle_north_shore",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[11, 52]], "facing": "south"}, "fight_trainers": true},
+          "why": "South over the upper channel and ashore at (11, 52)."
+        },
+        {
+          "id": "to_kindle_mid_landing",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[9, 123]], "facing": "south"}, "fight_trainers": true},
+          "why": "South down the trail between the joggers (column 13) past the Ember Spa, to the south channel's shore (9, 123)."
+        },
+        {
+          "id": "surf_kindle_south",
+          "kind": "game_action",
+          "action": "surf",
+          "args": {},
+          "why": "Surf south onto the south channel.",
+          "declared_after": {"map": "OneIsland_KindleRoad", "tiles": [[9, 124]], "facing": "south"}
+        },
+        {
+          "id": "to_kindle_south_shore",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[3, 132]], "facing": "west"}, "fight_trainers": true},
+          "why": "South-west over the channel and ashore at (3, 132)."
+        }
+      ]
     }
   }
 }

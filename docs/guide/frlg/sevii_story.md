@@ -83,7 +83,7 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 09-ruby-path | Down the Ruby Path: B2F's and B3F's boulders, the Ruby on B5F |
 | 10-rainbow-pass | Escape Rope out of the Ruby Path, Kindle Road back; Celio takes the Ruby and gives the Rainbow Pass |
 
-<!-- plans: 9961f461b3fc -->
+<!-- plans: 0a052850587e -->
 <!-- /generated -->
 
 ## When it stops
