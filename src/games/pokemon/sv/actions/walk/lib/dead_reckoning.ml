@@ -79,8 +79,7 @@ let log_battle_estimate (steps : Walk_reads.game_steps) ~from ~hold_ms est =
 
 (* A battle leaves the player where the ride stopped: on the ridden part, from
    [from] to its dead-reckoned end, short of it after a stall. A read over
-   [battle_slack_px] off that line jumped (09.09: 50 px east of where a stalled
-   ride stood), and only the map check moves the walk there (around the
+   [battle_slack_px] off that line jumped, and only the map check moves the walk there (around the
    ridden part's end, within the hold's reach): a minimap read again can
    repeat the same bias. *)
 let battle_slack_px = 15.0

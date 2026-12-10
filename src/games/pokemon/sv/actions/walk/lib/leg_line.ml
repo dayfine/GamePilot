@@ -38,9 +38,7 @@ let rejoin_waypoint line (w : Leg.waypoint) p : Leg.waypoint option =
     (fun pin -> { Leg.name = w.name ^ " (line)"; pin; stop_radius = 0. })
     (rejoin line p)
 
-let point_text (p : Leg.point) = Printf.sprintf "(%.1f, %.1f)" p.x p.y
-
 let rejoin_text (p : Leg.point option) (back : Leg.waypoint) =
   Printf.sprintf "%s is off the leg's line: back onto it at %s first."
-    (Option.fold ~none:"none" ~some:point_text p)
-    (point_text back.pin)
+    (Walk_reads.point_text p)
+    (Walk_reads.point_text (Some back.pin))

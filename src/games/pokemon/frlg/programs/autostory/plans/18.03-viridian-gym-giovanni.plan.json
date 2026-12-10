@@ -1,0 +1,65 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: A boss battle is its own checkpoint (user, 2026-11-12): Giovanni's fight is all this row does. It ends in front of him after the EARTHBADGE and TM26 text, and saves there; 17.04b goes on out of the gym. Ported from the fork's AutoStory plan (StoryData/frlg-17.04.plan.json)."
+  },
+  "checkpoint": {
+    "id": "18.03-viridian-gym-giovanni",
+    "title": "Viridian Gym: Giovanni and the EARTHBADGE",
+    "start": {
+      "map": "ViridianCity_Gym",
+      "tiles": [
+        [2, 3]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "lead_lv50_for_giovanni",
+        "kind": "game_action",
+        "action": "level",
+        "args": {
+          "slot": 1,
+          "min": 50
+        },
+        "why": "the precondition for Giovanni (Rhyhorn Lv50): below it the run stops before the fight"
+      },
+      {
+        "id": "challenge_giovanni",
+        "kind": "talk",
+        "why": "Giovanni (2, 2)"
+      },
+      {
+        "id": "giovanni",
+        "kind": "game_action",
+        "action": "setup_battle",
+        "time_limit_s": 1800,
+        "args": {
+          "trainer": "TRAINER_LEADER_GIOVANNI",
+          "foes": ["rhyhorn", "dugtrio", "nidoqueen", "nidoking", "rhydon"],
+          "policy": "solo-recovery",
+          "foe_threats": [
+            [27, 45, 36, 126, 59, 0, 0],
+            [105, 36, 36, 75, 37, 1, 0],
+            [71, 41, 41, 84, 42, 0, 0],
+            [81, 48, 45, 99, 49, 0, 0],
+            [27, 52, 41, 140, 69, 0, 0]
+          ]
+        },
+        "declared_after": {
+          "map": "ViridianCity_Gym",
+          "tiles": [
+            [2, 3]
+          ],
+          "facing": "north"
+        },
+        "why": "Giovanni: Rhyhorn Lv45, Dugtrio Lv42, Nidoqueen Lv44, Nidoking Lv45, Rhydon Lv50; then the EARTHBADGE and TM26 Earthquake. Fought by pokeguy's B (solo-recovery: cure and heal by safety, no setup): the doc's giovanni-gym is an A fight, and B is its default runtime (PokemonSimulation docs/battles/pokeguy-conditions.md, Strategy rules); foe_threats are planning_risk() for each foe leading against the doc's entry (Blastoise Lv48), Dugtrio's Mud-Slap lowering accuracy"
+      }
+    ]
+  }
+}

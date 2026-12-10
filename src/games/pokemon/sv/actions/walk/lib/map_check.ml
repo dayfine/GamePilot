@@ -39,14 +39,11 @@ let score_text = function
   | Some ({ point; score } : Position.match_result) ->
       Printf.sprintf "(%.1f, %.1f) at %.3f" point.x point.y score
 
-(* Beside the Pokecenter by Glaseado Gym, where "!" icons cover the map, the
-   map check read the right place at 0.50 to 0.64 while the minimap misread
-   50 to 100 px east, and reads that wrong scored 0.14 to 0.33 (09.09, runs
-   3 and 4); at the ramp top the right place read 0.445, shown as 0.45, nine
-   times, while wrong reads within 30 px scored 0.14 to 0.35 (runs 6 to 8).
-   A read of [low_min_score] or more stands within [hint_agree_px]
-   of the hint, where the walk believes the player is (the hold's
-   dead-reckoned end), when no read reaches the reader's bar. *)
+(* Where icons cover the map (beside a Pokecenter), the map check can read
+   the right place below the reader's bar, while wrong reads score lower
+   still. When no read reaches the bar, a read of [low_min_score] or more
+   stands if it lies within [hint_agree_px] of the hint, where the walk
+   believes the player is (the hold's dead-reckoned end). *)
 let low_min_score = 0.40
 let hint_agree_px = 30.0
 

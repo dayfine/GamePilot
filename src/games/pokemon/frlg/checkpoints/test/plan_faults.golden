@@ -1102,6 +1102,48 @@ below_center_row_40: dropped turn tap: 1 variants, 0 fail
 east_wall_row_40: dropped turn tap: 1 variants, 0 fail
 below_row_14_wall: dropped turn tap: 1 variants, 0 fail
 below_gym_door: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SaffronCity (48, 15) west, reckoned on SaffronCity (46, 15) west
+== autostory/plans/17.01-saffron-gym-pads.plan.json
+by_pad_to_bottom_right: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SaffronCity_Gym (16, 21) north, reckoned on SaffronCity_Gym (17, 20) east
+along_row_22: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on SaffronCity_Gym (8, 20) west, reckoned on SaffronCity_Gym (20, 22) west
+below_pad_to_top_right: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SaffronCity_Gym (20, 22) north, reckoned on SaffronCity_Gym (20, 21) north
+by_pad_to_top_left: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SaffronCity_Gym (20, 5) south, reckoned on SaffronCity_Gym (20, 6) south
+below_sabrina: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on SaffronCity_Gym (15, 10) north, reckoned on SaffronCity_Gym (14, 12) north
+== autostory/plans/17.02b-saffron-gym-out-heal.plan.json
+below_center_door: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SaffronCity (24, 39) south, not the target
+== autostory/plans/17.03-celadon-x-accuracies.plan.json
+saffron_outside: late warp fade: 1 variants, 0 fail
+saffron_outside: slow fade-in after every warp: 1 variants, 0 fail
+saffron_outside: warp no-op once: 1 variants, 0 fail
+saffron_outside: warp no-op: 1 variants, 0 fail
+saffron_outside: dropped turn tap: 1 variants, 0 fail
+below_store_lift: late warp fade: 1 variants, 0 fail
+below_store_lift: slow fade-in after every warp: 1 variants, 0 fail
+below_store_lift: warp no-op once: 1 variants, 0 fail
+below_store_lift: warp no-op: 1 variants, 0 fail
+below_store_lift: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+x_items_clerk: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_5F (3, 7) south, not the target
+below_5f_lift: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_5F (6, 2) east, not the target
+out_of_store: late warp fade: 1 variants, 0 fail
+out_of_store: slow fade-in after every warp: 1 variants, 0 fail
+out_of_store: warp no-op once: 1 variants, 0 fail
+out_of_store: warp no-op: 1 variants, 0 fail
+out_of_store: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+below_center_door: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SaffronCity (24, 39) south, not the target
+== autostory/plans/18.01-saffron-to-viridian-gym.plan.json
+saffron_outside: late warp fade: 1 variants, 0 fail
+saffron_outside: slow fade-in after every warp: 1 variants, 0 fail
+saffron_outside: warp no-op once: 1 variants, 0 fail
+saffron_outside: warp no-op: 1 variants, 0 fail
+saffron_outside: dropped turn tap: 1 variants, 0 fail
+into_gym: late warp fade: 1 variants, 0 fail
+into_gym: slow fade-in after every warp: 1 variants, 0 fail
+into_gym: warp no-op once: 1 variants, 0 fail
+into_gym: warp no-op: 1 variants, 0 fail
+into_gym: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: leg_blocked: north: a message at every hold; more than one sign could be ahead
+below_warren_line: dropped turn tap: 4 variants, 1 fail; first: turn tap 8: FAILED: on ViridianCity_Gym (15, 8) west, not the target
+== autostory/plans/18.03b-viridian-gym-out-heal.plan.json
+to_exit_spinners: dropped turn tap: 3 variants, 0 fail
+below_center_door: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on ViridianCity (26, 27) south, not the target
 == birth_island/plans/00-to-birth-island.plan.json
 to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
 to_birth_island_exterior: late warp fade: 1 variants, 0 fail
@@ -2611,10 +2653,10 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 1 fail; first: wild step 3 (Route10 (12, 8)): FAILED: on Route10 (12, 8) north, not the target
 == wild battle: 1178 variants, 175 fail, on 90 route events
 == wild battle, flash missed: 1178 variants, 1074 fail, on 148 route events
-== late warp fade: 300 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 300 variants, 0 fail, on 0 route events
-== warp no-op once: 445 variants, 41 fail, on 32 route events
-== warp no-op: 445 variants, 0 fail, on 0 route events
-== dropped turn tap: 1545 variants, 728 fail, on 462 route events
+== late warp fade: 305 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 305 variants, 0 fail, on 0 route events
+== warp no-op once: 450 variants, 41 fail, on 32 route events
+== warp no-op: 450 variants, 0 fail, on 0 route events
+== dropped turn tap: 1578 variants, 746 fail, on 476 route events
 == wild battle, flash seen late: 712 variants, 140 fail, on 66 route events
 == wild battle seen after a hold to a wall: 227 variants, 227 fail, on 81 route events
