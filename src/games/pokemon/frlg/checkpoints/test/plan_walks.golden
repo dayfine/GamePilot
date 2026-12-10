@@ -485,6 +485,35 @@ east_wall_row_40: ok, on SaffronCity (52, 40) east
 below_row_14_wall: ok, on SaffronCity (52, 15) north
 below_gym_door: ok, on SaffronCity (46, 15) west
 into_gym: FAILED: bad legs: no step north from (46, 14)
+== autostory/plans/17.01-saffron-gym-pads.plan.json
+by_pad_to_bottom_right: ok, on SaffronCity_Gym (17, 20) east
+along_row_22: ok, on SaffronCity_Gym (20, 22) west
+below_pad_to_top_right: ok, on SaffronCity_Gym (20, 21) north
+by_pad_to_top_left: ok, on SaffronCity_Gym (20, 6) south
+by_pad_to_sabrina: ok, on SaffronCity_Gym (0, 6) south
+below_sabrina: ok, on SaffronCity_Gym (14, 12) north
+== autostory/plans/17.02b-saffron-gym-out-heal.plan.json
+below_center_door: ok, on SaffronCity (24, 39) north
+== autostory/plans/17.03-celadon-x-accuracies.plan.json
+saffron_outside: ok, on SaffronCity (24, 39) south
+below_store_lift: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
+x_items_clerk: ok, on CeladonCity_DepartmentStore_5F (3, 7) west
+below_5f_lift: ok, on CeladonCity_DepartmentStore_5F (6, 2) north
+out_of_store: ok, on CeladonCity (11, 15) south
+below_center_door: ok, on SaffronCity (24, 39) north
+== autostory/plans/18.01-saffron-to-viridian-gym.plan.json
+saffron_outside: ok, on SaffronCity (24, 39) south
+into_gym: ok, on ViridianCity_Gym (17, 22) north
+below_warren_line: ok, on ViridianCity_Gym (15, 8) north
+== autostory/plans/18.02-viridian-gym-to-giovanni.plan.json
+right_of_takashi: FAILED: bad legs: no step south from (16, 12)
+off_takashi_row: FAILED: bad legs: no step south from (11, 2)
+below_giovanni: not walked: no start pose: off_takashi_row (legs) was not walked
+== autostory/plans/18.03b-viridian-gym-out-heal.plan.json
+to_exit_spinners: ok (no trainer on the sim), on ViridianCity_Gym (10, 3) east
+ride_exit_spinners: FAILED: bad legs: no step east from (10, 3)
+gym_exit: not walked: no start pose: ride_exit_spinners (legs) was not walked
+below_center_door: ok, on ViridianCity (26, 27) north
 == birth_island/plans/00-to-birth-island.plan.json
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 to_birth_island_exterior: ok, on BirthIsland_Exterior (15, 24) north
@@ -996,4 +1025,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 827 route events: 689 ok, 20 failed, 118 not walked
+== 850 route events: 707 ok, 23 failed, 120 not walked
