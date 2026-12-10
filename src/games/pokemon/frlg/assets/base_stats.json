@@ -1924,8 +1924,13 @@
         "genderThreshold": -2,
         "abilities": ["Serene Grace"]
     },
-    "deoxys": {
-        "baseStats": [50,150,50,150,50,150],
+    "deoxys-attack": {
+        "baseStats": [50,180,20,180,20,150],
+        "genderThreshold": -2,
+        "abilities": ["Pressure"]
+    },
+    "deoxys-defense": {
+        "baseStats": [50,70,160,70,160,90],
         "genderThreshold": -2,
         "abilities": ["Pressure"]
     }
