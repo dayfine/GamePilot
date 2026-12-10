@@ -109,6 +109,11 @@ let screens =
       [ "POKéDEX"; "POKéMON"; "BAG"; "SAVE"; "OPTION"; "EXIT"; "RETIRE" ],
       dark );
     ("tm_case", glyphs, rows 5 Text_lines.tm_case_row, tm_moves, dark);
+    ( "hm_case",
+      glyphs,
+      rows 5 Tm_case_lines.hm_row,
+      List.filteri (fun k _ -> k >= 50) tm_moves,
+      dark );
     ("summary_moves", glyphs, rows 4 Text_lines.summary_move, moves, dark);
     ( "battle_opening",
       glyphs,
