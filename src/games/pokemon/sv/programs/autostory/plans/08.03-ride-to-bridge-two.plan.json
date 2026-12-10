@@ -27,111 +27,31 @@
           "route": [
             {
               "name": "road_01",
-              "to": [1191, 276],
-              "radius": 8
-            },
-            {
-              "name": "road_02",
               "to": [1204, 255],
               "radius": 8
             },
             {
-              "name": "road_03",
-              "to": [1219, 236],
-              "radius": 8
-            },
-            {
-              "name": "road_04",
+              "name": "road_02",
               "to": [1238, 220],
               "radius": 8
             },
             {
-              "name": "road_05",
-              "to": [1261, 211],
-              "radius": 8
-            },
-            {
-              "name": "road_06",
+              "name": "road_03",
               "to": [1285, 206],
               "radius": 8
             },
             {
-              "name": "road_07",
-              "to": [1309, 205],
-              "radius": 8
-            },
-            {
-              "name": "road_08",
-              "to": [1334, 205],
-              "radius": 8
-            },
-            {
-              "name": "road_09",
-              "to": [1358, 204],
-              "radius": 8
-            },
-            {
-              "name": "road_10",
-              "to": [1382, 203],
-              "radius": 8
-            },
-            {
-              "name": "road_11",
-              "to": [1406, 202],
-              "radius": 8
-            },
-            {
-              "name": "road_12",
-              "to": [1430, 200],
-              "radius": 8
-            },
-            {
-              "name": "road_13",
-              "to": [1454, 195],
-              "radius": 8
-            },
-            {
-              "name": "road_14",
+              "name": "road_04",
               "to": [1478, 193],
               "radius": 8
             },
             {
-              "name": "road_15",
-              "to": [1502, 187],
-              "radius": 8
-            },
-            {
-              "name": "road_16",
-              "to": [1526, 181],
-              "radius": 8
-            },
-            {
-              "name": "road_17",
-              "to": [1549, 172],
-              "radius": 8
-            },
-            {
-              "name": "road_18",
-              "to": [1571, 163],
-              "radius": 8
-            },
-            {
-              "name": "road_19",
-              "to": [1595, 157],
-              "radius": 8
-            },
-            {
-              "name": "road_20",
+              "name": "road_05",
               "to": [1619, 154],
               "radius": 8
             },
             {
-              "name": "road_21",
-              "to": [1643, 159],
-              "radius": 8
-            },
-            {
-              "name": "road_22",
+              "name": "road_06",
               "to": [1664, 172],
               "radius": 8
             },
