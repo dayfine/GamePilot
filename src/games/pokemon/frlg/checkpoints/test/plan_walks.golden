@@ -497,6 +497,34 @@ to_lostelle: not walked: no start pose: repel_berry_forest (use_item) declares n
 to_lostelles_father: ok, on TwoIsland_JoyfulGameCorner (5, 6) north
 to_harbor_sailor: ok, on TwoIsland_Harbor (8, 5) south
 to_center_west_of_trigger: not walked: no start pose: sail_one_island (ferry) declares no single-tile end
+== sevii_story/plans/07-celio-asks-for-ruby.plan.json
+to_vermilion_sailor: ok, on VermilionCity (24, 32) south
+below_celio: ok, on OneIsland_PokemonCenter_1F (15, 7) north
+== sevii_story/plans/08-mt-ember-rockets.plan.json
+to_kindle_south_shore: ok, on OneIsland_KindleRoad (3, 132) east
+to_kindle_mid_landing: not walked: it fights trainers: no trainer sees the player on the sim
+to_kindle_joggers_gap: not walked: it fights trainers: no trainer sees the player on the sim
+through_joggers_gap: not walked: it fights trainers: no trainer sees the player on the sim
+to_kindle_north_shore: not walked: it fights trainers: no trainer sees the player on the sim
+to_kindle_north_landing: not walked: it fights trainers: no trainer sees the player on the sim
+below_password_row: ok, on MtEmber_Exterior (38, 44) north
+below_grunt_right: ok, on MtEmber_Exterior (42, 41) north
+below_grunt_left: ok, on MtEmber_Exterior (41, 41) north
+into_ruby_path: not walked: no walk planned: no walk reaches MtEmber_RubyPath_1F (22, 16) north
+== sevii_story/plans/09-ruby-path.plan.json
+to_b2f_boulder: ok, on MtEmber_RubyPath_B2F (8, 3) east
+west_of_b2f_second: ok, on MtEmber_RubyPath_B2F (11, 5) east
+below_b2f_third: ok, on MtEmber_RubyPath_B2F (12, 3) north
+to_b3f_boulder: ok, on MtEmber_RubyPath_B3F (9, 4) east
+above_b3f_first: ok, on MtEmber_RubyPath_B3F (11, 3) south
+east_of_b3f_row13: ok, on MtEmber_RubyPath_B3F (16, 13) west
+to_ruby: ok, on MtEmber_RubyPath_B5F (8, 7) west
+== sevii_story/plans/10-rainbow-pass.plan.json
+to_kindle_north_landing: ok, on OneIsland_KindleRoad (11, 19) south
+to_kindle_north_shore: not walked: it fights trainers: no trainer sees the player on the sim
+to_kindle_mid_landing: not walked: it fights trainers: no trainer sees the player on the sim
+to_kindle_south_shore: not walked: it fights trainers: no trainer sees the player on the sim
+below_celio: ok, on OneIsland_PokemonCenter_1F (15, 7) north
 == supplies/plans/su-01.plan.json
 lavender_mart_clerk: ok, on LavenderTown_Mart (4, 3) west
 out_of_lavender_mart: ok, on LavenderTown (20, 16) south
@@ -514,4 +542,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 410 route events: 319 ok, 0 failed, 91 not walked
+== 434 route events: 334 ok, 0 failed, 100 not walked

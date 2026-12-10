@@ -1183,6 +1183,71 @@ to_harbor_sailor: slow fade-in after every warp: 1 variants, 0 fail
 to_harbor_sailor: warp no-op once: 2 variants, 0 fail
 to_harbor_sailor: warp no-op: 2 variants, 0 fail
 to_harbor_sailor: dropped turn tap: 4 variants, 0 fail
+== sevii_story/plans/07-celio-asks-for-ruby.plan.json
+to_vermilion_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+below_celio: late warp fade: 1 variants, 0 fail
+below_celio: slow fade-in after every warp: 1 variants, 0 fail
+below_celio: warp no-op once: 2 variants, 0 fail
+below_celio: warp no-op: 2 variants, 0 fail
+below_celio: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+== sevii_story/plans/08-mt-ember-rockets.plan.json
+to_kindle_south_shore: late warp fade: 1 variants, 0 fail
+to_kindle_south_shore: slow fade-in after every warp: 1 variants, 0 fail
+to_kindle_south_shore: warp no-op once: 1 variants, 0 fail
+to_kindle_south_shore: warp no-op: 1 variants, 0 fail
+to_kindle_south_shore: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+below_password_row: late warp fade: 1 variants, 0 fail
+below_password_row: slow fade-in after every warp: 1 variants, 0 fail
+below_password_row: warp no-op once: 1 variants, 0 fail
+below_password_row: warp no-op: 1 variants, 0 fail
+below_password_row: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on MtEmber_Exterior (38, 46) north, reckoned on MtEmber_Exterior (38, 44) north
+below_grunt_right: dropped turn tap: 2 variants, 0 fail
+below_grunt_left: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on MtEmber_Exterior (42, 41) north, reckoned on MtEmber_Exterior (41, 41) north
+== sevii_story/plans/09-ruby-path.plan.json
+to_b2f_boulder: wild battle: 26 variants, 1 fail; first: wild step 7 (MtEmber_RubyPath_1F (22, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_b2f_boulder: wild battle, flash missed: 26 variants, 20 fail; first: wild step 1 (MtEmber_RubyPath_1F (22, 15)): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_b2f_boulder: late warp fade: 1 variants, 0 fail
+to_b2f_boulder: slow fade-in after every warp: 1 variants, 0 fail
+to_b2f_boulder: warp no-op once: 2 variants, 0 fail
+to_b2f_boulder: warp no-op: 2 variants, 0 fail
+to_b2f_boulder: dropped turn tap: 6 variants, 1 fail; first: turn tap 15: FAILED: on MtEmber_RubyPath_B2F (7, 3) east, reckoned on MtEmber_RubyPath_B2F (8, 3) east
+west_of_b2f_second: wild battle: 2 variants, 0 fail
+west_of_b2f_second: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (MtEmber_RubyPath_B2F (10, 4)): FAILED: on MtEmber_RubyPath_B2F (10, 4) east, reckoned on MtEmber_RubyPath_B2F (11, 5) east
+west_of_b2f_second: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on MtEmber_RubyPath_B2F (10, 5) east, reckoned on MtEmber_RubyPath_B2F (11, 5) east
+below_b2f_third: wild battle: 2 variants, 1 fail; first: wild step 1 (MtEmber_RubyPath_B2F (12, 4)): FAILED: on MtEmber_RubyPath_B2F (12, 4) north, reckoned on MtEmber_RubyPath_B2F (12, 3) north
+below_b2f_third: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (MtEmber_RubyPath_B2F (12, 4)): FAILED: on MtEmber_RubyPath_B2F (12, 4) north, reckoned on MtEmber_RubyPath_B2F (12, 3) north
+below_b2f_third: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on MtEmber_RubyPath_B2F (12, 5) north, reckoned on MtEmber_RubyPath_B2F (12, 3) north
+to_b3f_boulder: wild battle: 7 variants, 0 fail
+to_b3f_boulder: wild battle, flash missed: 7 variants, 5 fail; first: wild step 1 (MtEmber_RubyPath_B2F (13, 2)): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_b3f_boulder: late warp fade: 1 variants, 0 fail
+to_b3f_boulder: slow fade-in after every warp: 1 variants, 0 fail
+to_b3f_boulder: warp no-op once: 1 variants, 0 fail
+to_b3f_boulder: warp no-op: 1 variants, 0 fail
+to_b3f_boulder: dropped turn tap: 4 variants, 1 fail; first: turn tap 8: FAILED: on MtEmber_RubyPath_B3F (9, 4) north, not the target
+above_b3f_first: wild battle: 2 variants, 0 fail
+above_b3f_first: wild battle, flash missed: 2 variants, 0 fail
+above_b3f_first: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on MtEmber_RubyPath_B3F (13, 4) south, reckoned on MtEmber_RubyPath_B3F (11, 3) south
+east_of_b3f_row13: wild battle: 8 variants, 0 fail
+east_of_b3f_row13: wild battle, flash missed: 8 variants, 3 fail; first: wild step 1 (MtEmber_RubyPath_B3F (12, 4)): FAILED: on MtEmber_RubyPath_B3F (11, 4) west, reckoned on MtEmber_RubyPath_B3F (16, 13) west
+east_of_b3f_row13: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on MtEmber_RubyPath_B3F (18, 13) west, reckoned on MtEmber_RubyPath_B3F (16, 13) west
+to_ruby: wild battle: 3 variants, 0 fail
+to_ruby: wild battle, flash missed: 3 variants, 2 fail; first: wild step 4 (MtEmber_RubyPath_B3F (5, 16)): FAILED: a violation on the way: the D-pad held south into a battle.
+to_ruby: late warp fade: 1 variants, 0 fail
+to_ruby: slow fade-in after every warp: 1 variants, 0 fail
+to_ruby: warp no-op once: 2 variants, 0 fail
+to_ruby: warp no-op: 2 variants, 0 fail
+to_ruby: dropped turn tap: 2 variants, 0 fail
+== sevii_story/plans/10-rainbow-pass.plan.json
+to_kindle_north_landing: late warp fade: 1 variants, 0 fail
+to_kindle_north_landing: slow fade-in after every warp: 1 variants, 0 fail
+to_kindle_north_landing: warp no-op once: 1 variants, 0 fail
+to_kindle_north_landing: warp no-op: 1 variants, 0 fail
+to_kindle_north_landing: dropped turn tap: 2 variants, 0 fail
+below_celio: late warp fade: 1 variants, 0 fail
+below_celio: slow fade-in after every warp: 1 variants, 0 fail
+below_celio: warp no-op once: 1 variants, 0 fail
+below_celio: warp no-op: 1 variants, 0 fail
+below_celio: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on OneIsland_PokemonCenter_1F (14, 7) north, reckoned on OneIsland_PokemonCenter_1F (15, 7) north
 == supplies/plans/su-01.plan.json
 lavender_mart_clerk: late warp fade: 1 variants, 0 fail
 lavender_mart_clerk: slow fade-in after every warp: 1 variants, 0 fail
@@ -1231,10 +1296,10 @@ to_grass: slow fade-in after every warp: 1 variants, 0 fail
 to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
-== wild battle: 298 variants, 48 fail, on 15 route events
-== wild battle, flash missed: 298 variants, 191 fail, on 40 route events
-== late warp fade: 172 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 172 variants, 0 fail, on 0 route events
-== warp no-op once: 223 variants, 20 fail, on 12 route events
-== warp no-op: 223 variants, 0 fail, on 0 route events
-== dropped turn tap: 741 variants, 316 fail, on 196 route events
+== wild battle: 348 variants, 50 fail, on 17 route events
+== wild battle, flash missed: 348 variants, 223 fail, on 46 route events
+== late warp fade: 180 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 180 variants, 0 fail, on 0 route events
+== warp no-op once: 234 variants, 20 fail, on 12 route events
+== warp no-op: 234 variants, 0 fail, on 0 route events
+== dropped turn tap: 781 variants, 331 fail, on 208 route events

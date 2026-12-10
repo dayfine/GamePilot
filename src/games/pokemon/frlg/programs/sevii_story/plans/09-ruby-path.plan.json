@@ -1,0 +1,321 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From a step inside the Ruby Path's door after 08, with Strength and a Super Repel; no Rock Smash: every walk goes round the rocks (pret data/maps/MtEmber_RubyPath_*/map.json). The way down is 1F (1, 1) to B1F, B1F (6, 1) to B2F, B2F (13, 9) to B3F, B3F (5, 19) to B4F, B4F (14, 14) to B5F. B2F's way from its stairs (1, 7) to (13, 9) is shut by three boulders: (9, 3) pushed east twice to (11, 3), (12, 5) east once to (13, 5), (12, 2) north once to (12, 1), which opens row 2 to the east column. B3F's way from (1, 4) to the stairs down at (5, 19) needs (10, 4) pushed east to (11, 4) and then south to (11, 5), which opens row 4 east, and (15, 13) pushed west along row 13 to (5, 13), past which the player turns down at (6, 14). Boulders go back to their places when the floor is left. The Ruby lies at B5F (7, 7) (MtEmber_RubyPath_B5F_EventScript_Ruby, in B3F's script file): taking it sets FLAG_GOT_RUBY, the object goes, and the key-item fanfare plays.",
+    "postconditions": {
+      "items": [
+        {
+          "item": "ruby",
+          "gained": 1
+        }
+      ],
+      "position": {
+        "map": "MtEmber_RubyPath_B5F",
+        "tiles": [
+          [
+            8,
+            7
+          ]
+        ],
+        "facing": "west"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "09-ruby-path",
+    "title": "Down the Ruby Path: B2F's and B3F's boulders, the Ruby on B5F",
+    "start": {
+      "map": "MtEmber_RubyPath_1F",
+      "tiles": [
+        [
+          22,
+          16
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel"
+        },
+        "why": "No wild battles in the Ruby Path: the boulder pushes are counted tile by tile.",
+        "declared_after": {
+          "map": "MtEmber_RubyPath_1F",
+          "tiles": [
+            [
+              22,
+              16
+            ]
+          ],
+          "facing": "north"
+        }
+      },
+      {
+        "id": "to_b2f_boulder",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_RubyPath_B2F",
+            "tiles": [
+              [
+                8,
+                3
+              ]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "Up 1F's west side to its stairs (1, 1), down B1F's west column to (6, 1), and on B2F up from the stairs (1, 7) to row 3, west of the boulder (9, 3)."
+      },
+      {
+        "id": "push_b2f_first",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "east",
+          "tiles": 2,
+          "activate": true
+        },
+        "why": "Strength on, the boulder two tiles east to (11, 3).",
+        "declared_after": {
+          "map": "MtEmber_RubyPath_B2F",
+          "tiles": [
+            [
+              10,
+              3
+            ]
+          ],
+          "facing": "east"
+        }
+      },
+      {
+        "id": "west_of_b2f_second",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_RubyPath_B2F",
+            "tiles": [
+              [
+                11,
+                5
+              ]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "Down (10, 4) to row 5, west of the boulder (12, 5)."
+      },
+      {
+        "id": "push_b2f_second",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "east",
+          "tiles": 1
+        },
+        "why": "The boulder a tile east to (13, 5).",
+        "declared_after": {
+          "map": "MtEmber_RubyPath_B2F",
+          "tiles": [
+            [
+              12,
+              5
+            ]
+          ],
+          "facing": "east"
+        }
+      },
+      {
+        "id": "below_b2f_third",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_RubyPath_B2F",
+            "tiles": [
+              [
+                12,
+                3
+              ]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Up column 12 below the boulder (12, 2)."
+      },
+      {
+        "id": "push_b2f_third",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "north",
+          "tiles": 1
+        },
+        "why": "The boulder a tile north to (12, 1).",
+        "declared_after": {
+          "map": "MtEmber_RubyPath_B2F",
+          "tiles": [
+            [
+              12,
+              2
+            ]
+          ],
+          "facing": "north"
+        }
+      },
+      {
+        "id": "to_b3f_boulder",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_RubyPath_B3F",
+            "tiles": [
+              [
+                9,
+                4
+              ]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "East along row 2, down the east column to the stairs (13, 9), and on B3F from (1, 4) round by row 5 to (9, 4), west of the boulder (10, 4)."
+      },
+      {
+        "id": "push_b3f_first",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "east",
+          "tiles": 1,
+          "activate": true
+        },
+        "why": "Strength on again (a new floor), the boulder a tile east to (11, 4).",
+        "declared_after": {
+          "map": "MtEmber_RubyPath_B3F",
+          "tiles": [
+            [
+              10,
+              4
+            ]
+          ],
+          "facing": "east"
+        }
+      },
+      {
+        "id": "above_b3f_first",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_RubyPath_B3F",
+            "tiles": [
+              [
+                11,
+                3
+              ]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "Up (10, 3) and east, above the boulder at (11, 4)."
+      },
+      {
+        "id": "push_b3f_first_down",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "south",
+          "tiles": 1
+        },
+        "why": "The boulder a tile south to (11, 5), off row 4.",
+        "declared_after": {
+          "map": "MtEmber_RubyPath_B3F",
+          "tiles": [
+            [
+              11,
+              4
+            ]
+          ],
+          "facing": "south"
+        }
+      },
+      {
+        "id": "east_of_b3f_row13",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_RubyPath_B3F",
+            "tiles": [
+              [
+                16,
+                13
+              ]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "East along row 4, round by rows 3 and 6, down column 19 and west along row 13, east of the boulder (15, 13)."
+      },
+      {
+        "id": "push_b3f_row13",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "west",
+          "tiles": 10
+        },
+        "why": "The boulder ten tiles west to (5, 13), at the row's end.",
+        "declared_after": {
+          "map": "MtEmber_RubyPath_B3F",
+          "tiles": [
+            [
+              6,
+              13
+            ]
+          ],
+          "facing": "west"
+        }
+      },
+      {
+        "id": "to_ruby",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_RubyPath_B5F",
+            "tiles": [
+              [
+                8,
+                7
+              ]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "Down (6, 14) to the stairs (5, 19), across B4F to (14, 14), and on B5F west of the Ruby (7, 7)."
+      },
+      {
+        "id": "take_ruby",
+        "kind": "game_action",
+        "action": "pick_up_item",
+        "args": {
+          "item": "ruby"
+        },
+        "why": "\"Found a RUBY!\": the Ruby goes into the Key Items."
+      }
+    ]
+  }
+}

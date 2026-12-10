@@ -1,0 +1,89 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From anywhere outdoors in Kanto after 06 (Bill gone home, VAR_MAP_SCENE_ONE_ISLAND_POKEMON_CENTER_1F 3), with the Tri-Pass and the National Pokedex. Fly can't cross to the Sevii Islands, so the way is Vermilion's Seagallop: with the Tri-Pass and Celio's VAR from 1 to 4 the pier sailor (24, 33) offers ONE, TWO and THREE ISLAND (pret VermilionCity_EventScript_ChooseSeagallopDestTriPass, MULTICHOICE_SEAGALLOP_123). In One Island's Center Celio stands at (15, 6) facing his machine (the map's template; with VAR 3 OnTransition moves no one). Talked to with the National Pokedex on (IsNationalPokedexEnabled), he asks for the gem (OneIsland_PokemonCenter_1F_EventScript_CelioRequestRuby): three pages, a turn to the machine and back, and the script sets VAR_MAP_SCENE_MT_EMBER_EXTERIOR to 1 (the Rockets' password scene) and Celio's VAR to 4, which opens the Ruby Path's mouth on Mt. Ember (MtEmber_Exterior_OnLoad, setmetatile 42, 39) and lets the two Rockets there be battled. Without the National Pokedex he only says he is modifying his machine (CelioPlayerMissingNationalDex) and nothing is set. The Hall of Fame is not checked.",
+    "preconditions": {
+      "badges": ["volcano"]
+    },
+    "postconditions": {
+      "items": [
+        {
+          "item": "tri-pass",
+          "at_least": 1
+        }
+      ],
+      "position": {
+        "map": "OneIsland_PokemonCenter_1F",
+        "tiles": [
+          [15, 7]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "07-celio-asks-for-ruby",
+    "title": "Fly to Vermilion, the Seagallop to One Island; Celio asks for the Ruby",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_vermilion",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "VermilionCity"
+        },
+        "why": "The Seagallop leaves from Vermilion's pier.",
+        "declared_after": {
+          "place": "vermilion_center_outside"
+        }
+      },
+      {
+        "id": "to_vermilion_sailor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {"map": "VermilionCity", "tiles": [[24, 32]], "facing": "south"}
+        },
+        "why": "South and east through Vermilion to the pier, above the ferry sailor (24, 33), facing him (the way #1105's 72 took on console B)."
+      },
+      {
+        "id": "sail_one_island",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "OneIsland"
+        },
+        "why": "\"Ah, you have a TRI-PASS.\", then the list: ONE ISLAND on top, and the crossing to One Island's harbor.",
+        "declared_after": {
+          "map": "OneIsland_Harbor",
+          "tiles": [
+            [8, 5]
+          ],
+          "facing": "south"
+        }
+      },
+      {
+        "id": "below_celio",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {"map": "OneIsland_PokemonCenter_1F", "tiles": [[15, 7]], "facing": "north"}
+        },
+        "why": "Up the harbor's stairs, north through town into the Pokemon Center, below Celio (15, 6), facing him."
+      },
+      {
+        "id": "celio_asks_for_ruby",
+        "kind": "talk",
+        "why": "Celio's request: the network machine needs a special gem from Mt. Ember; his VAR goes to 4."
+      }
+    ]
+  }
+}

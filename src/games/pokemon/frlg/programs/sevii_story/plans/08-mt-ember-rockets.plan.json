@@ -1,0 +1,253 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From below Celio after 07 (his VAR at 4, VAR_MAP_SCENE_MT_EMBER_EXTERIOR at 1), with Surf and a Super Repel. Kindle Road is the way #1105's 72 took on console B: Surf over the south channel, the land trail north between the joggers Hugh and Shea (column 13), Surf over the north channel, up the stairs into Mt. Ember. The only way to the Ruby Path's mouth (42, 39) is up through row 43 at x 37 to 39, where three coord events run the Rockets' password scene while the Mt. Ember VAR is 1 (pret MtEmber_Exterior_EventScript_RocketPasswordScene): the two grunts talk, see the player and turn south, and the VAR goes to 2. The grunts are not trainers that see: each is talked to, and with Celio's VAR at 4 battles (TRAINER_TEAM_ROCKET_GRUNT_44 at (42, 40), then _43 at (41, 40)). The second one beaten says \"We'll regroup\", the screen fades and both are removed (FLAG_HIDE_MT_EMBER_EXTERIOR_ROCKETS), which clears the tile below the mouth. The mouth's metatile is set on map load once Celio's VAR is 4 (MtEmber_Exterior_OnLoad); the map's file has it as rock.",
+    "postconditions": {
+      "position": {
+        "map": "MtEmber_RubyPath_1F",
+        "tiles": [
+          [22, 16]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "08-mt-ember-rockets",
+    "title": "Kindle Road to Mt. Ember; the Rockets' password, both grunts beaten, into the Ruby Path",
+    "start": {
+      "map": "OneIsland_PokemonCenter_1F",
+      "tiles": [
+        [15, 7]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "lead_blastoise",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {"species": "blastoise", "role": "sweeper", "target_slot": 1},
+        "why": "The sweeper (--options sweeper=...) leads both grunts' battles and the trainers on Kindle Road."
+      },
+      {
+        "id": "to_kindle_south_shore",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {"map": "OneIsland_KindleRoad", "tiles": [[3, 132]], "facing": "east"}
+        },
+        "why": "Out of the Center and east onto Kindle Road, to the south shore (3, 132), facing the water."
+      },
+      {
+        "id": "repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {"item": "super-repel"},
+        "why": "No wild battles over Kindle Road's two channels and its grass (about 150 steps to Mt. Ember)."
+      },
+      {
+        "id": "surf_kindle_south",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {},
+        "why": "Surf east onto the south channel.",
+        "declared_after": {
+          "map": "OneIsland_KindleRoad",
+          "tiles": [
+            [4, 132]
+          ],
+          "facing": "east"
+        }
+      },
+      {
+        "id": "to_kindle_mid_landing",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {"map": "OneIsland_KindleRoad", "tiles": [[9, 123]], "facing": "north"},
+          "fight_trainers": true
+        },
+        "why": "North over the south channel and ashore at (9, 123)."
+      },
+      {
+        "id": "to_kindle_joggers_gap",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {"map": "OneIsland_KindleRoad", "tiles": [[13, 66]], "facing": "north"},
+          "fight_trainers": true
+        },
+        "why": "North up the trail past the Ember Spa, below the gap between Black Belts Hugh (11, 64) and Shea (16, 64), who walk row 64."
+      },
+      {
+        "id": "through_joggers_gap",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {"map": "OneIsland_KindleRoad", "tiles": [[13, 61]], "facing": "north"},
+          "fight_trainers": true
+        },
+        "why": "Straight up column 13, where each jogger only reaches the end of his walk."
+      },
+      {
+        "id": "to_kindle_north_shore",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {"map": "OneIsland_KindleRoad", "tiles": [[11, 52]], "facing": "north"},
+          "fight_trainers": true
+        },
+        "why": "North to the north shore (11, 52), facing the water."
+      },
+      {
+        "id": "surf_kindle_north",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {},
+        "why": "Surf north onto the upper channel.",
+        "declared_after": {
+          "map": "OneIsland_KindleRoad",
+          "tiles": [
+            [11, 51]
+          ],
+          "facing": "north"
+        }
+      },
+      {
+        "id": "to_kindle_north_landing",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {"map": "OneIsland_KindleRoad", "tiles": [[11, 19]], "facing": "north"},
+          "fight_trainers": true
+        },
+        "why": "North over the upper channel and ashore at (11, 19)."
+      },
+      {
+        "id": "below_password_row",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {"map": "MtEmber_Exterior", "tiles": [[38, 44]], "facing": "north"}
+        },
+        "why": "Up the stairs into Mt. Ember (28, 48), east along the foot of the mountain and up to (38, 44), below the password scene's row."
+      },
+      {
+        "id": "onto_password_row",
+        "kind": "step",
+        "args": {"direction": "north"},
+        "why": "Onto (38, 43): the grunts' talk starts at once.",
+        "declared_after": {
+          "map": "MtEmber_Exterior",
+          "tiles": [
+            [38, 43]
+          ],
+          "facing": "north"
+        }
+      },
+      {
+        "id": "password_scene",
+        "kind": "scene",
+        "why": "\"Punched through at last\", the password (GOLDEEN, then the second one forgotten), and the grunts see the player.",
+        "declared_after": {
+          "map": "MtEmber_Exterior",
+          "tiles": [
+            [38, 43]
+          ],
+          "facing": "north"
+        }
+      },
+      {
+        "id": "below_grunt_right",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {"map": "MtEmber_Exterior", "tiles": [[42, 41]], "facing": "north"}
+        },
+        "why": "Up the ledge's side to below the grunt at (42, 40), who stands below the Ruby Path's mouth."
+      },
+      {
+        "id": "challenge_grunt_right",
+        "kind": "talk",
+        "why": "He faces the player, the Rocket music, his line, and the battle starts."
+      },
+      {
+        "id": "grunt_right",
+        "kind": "battle",
+        "why": "TRAINER_TEAM_ROCKET_GRUNT_44.",
+        "declared_after": {
+          "map": "MtEmber_Exterior",
+          "tiles": [
+            [42, 41]
+          ],
+          "facing": "north"
+        }
+      },
+      {
+        "id": "grunt_right_after",
+        "kind": "scene",
+        "why": "His line after the battle.",
+        "declared_after": {
+          "map": "MtEmber_Exterior",
+          "tiles": [
+            [42, 41]
+          ],
+          "facing": "north"
+        }
+      },
+      {
+        "id": "below_grunt_left",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {"map": "MtEmber_Exterior", "tiles": [[41, 41]], "facing": "north"}
+        },
+        "why": "A tile west, below the other grunt (41, 40)."
+      },
+      {
+        "id": "challenge_grunt_left",
+        "kind": "talk",
+        "why": "He turns to the player, his line, and the battle starts."
+      },
+      {
+        "id": "grunt_left",
+        "kind": "battle",
+        "why": "TRAINER_TEAM_ROCKET_GRUNT_43.",
+        "declared_after": {
+          "map": "MtEmber_Exterior",
+          "tiles": [
+            [41, 41]
+          ],
+          "facing": "north"
+        }
+      },
+      {
+        "id": "grunts_leave",
+        "kind": "scene",
+        "why": "His line, \"We'll regroup\", the fade, and both grunts are gone.",
+        "declared_after": {
+          "map": "MtEmber_Exterior",
+          "tiles": [
+            [41, 41]
+          ],
+          "facing": "north"
+        }
+      },
+      {
+        "id": "into_ruby_path",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {"map": "MtEmber_RubyPath_1F", "tiles": [[22, 16]], "facing": "north"}
+        },
+        "why": "East and north through the mouth (42, 39) into the Ruby Path, a step in from its door (22, 17)."
+      }
+    ]
+  }
+}

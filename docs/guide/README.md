@@ -10,7 +10,7 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 | Program | Id | Runs on | What it does |
 |---|---|---|---|
 | [AutoStory](frlg/autostory.md) | `frlg.autostory` | mGBA | Plays the story from a new game to Lavender Town. |
-| [Sevii Story](frlg/sevii_story.md) | `frlg.sevii_story` | mGBA | Plays the Sevii Islands story after the Cinnabar Gym. |
+| [Sevii Story](frlg/sevii_story.md) | `frlg.sevii_story` | mGBA, the Switch | Plays the Sevii Islands story after the Cinnabar Gym. |
 | [Mail Glitch](frlg/mail_glitch.md) | `frlg.mail_glitch` | mGBA, the Switch | Turns on the Mail Glitch against Lea & Jed on Route 16 and copies one item with it. |
 | [ACE Setup](frlg/ace_setup.md) | `frlg.ace_setup` | mGBA | Sets up arbitrary code execution: the ? Mail puts species 0x0351 in Box 3 slot 1. |
 | [ACE](frlg/ace.md) | `frlg.ace` | mGBA | Runs code typed as PC box names through species 0x0351: 999 of an item in the PC, some of them to the bag. |
