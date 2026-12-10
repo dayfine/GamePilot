@@ -58,7 +58,7 @@ let command (game_steps : 'pocket Battle.game_steps) p :
   | Switch slot ->
       if game_steps.switch_to ~slot then Continue p else switch_refused p ~slot
   | Item item ->
-      if game_steps.use_item item then Continue p
+      if game_steps.use_item item then Continue { p with refused = [] }
       else fail p "the item in row %d was not used" item.row
   | Run ->
       game_steps.run ();
@@ -131,7 +131,7 @@ let try_heal ~log (game_steps : 'pocket Battle.game_steps) p
          (Battle_script.describe_command (Item h.item)));
     if game_steps.use_item h.item then
       let summary = { p.summary with heals = p.summary.heals + 1 } in
-      Continue { p with summary }
+      Continue { p with refused = []; summary }
     else (
       log
         (Printf.sprintf "menu %d: heal item unavailable; falling through"

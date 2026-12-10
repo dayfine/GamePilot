@@ -341,6 +341,14 @@ let heal_cases =
          (Attack { slots = [ 0 ]; target = Default; backups = [] }))
       "item 0; move 0 default; move 0 default => over (2 menus, 0 send-ins, 0 \
        refused, 0 prompts)";
+    case "heal: using an item (e.g. Elixir) clears refused move slots"
+      (fake ~hp_low:[ false; true; false ] ~moves:[ Refused; Chosen ]
+         (menus 3 @ [ Battle_over ]))
+      (Battle_script.make
+         ~heal:{ item = potion; max_uses = 2 }
+         (Attack { slots = [ 3; 1 ]; target = Default; backups = [] }))
+      "move 3 default; item 0; move 3 default => over (3 menus, 0 send-ins, 1 \
+       refused, 0 prompts, 1 heals)";
   ]
 
 let () =

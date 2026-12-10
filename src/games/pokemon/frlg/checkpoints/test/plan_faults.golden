@@ -1392,6 +1392,38 @@ indigo_nurse: slow fade-in after every warp: 1 variants, 0 fail
 indigo_nurse: warp no-op once: 1 variants, 0 fail
 indigo_nurse: warp no-op: 1 variants, 0 fail
 indigo_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on IndigoPlateau_PokemonCenter_1F (12, 12) north, reckoned on IndigoPlateau_PokemonCenter_1F (13, 12) north
+== autostory/plans/20.01-indigo-prep-shop.plan.json
+indigo_outside: late warp fade: 1 variants, 0 fail
+indigo_outside: slow fade-in after every warp: 1 variants, 0 fail
+indigo_outside: warp no-op once: 1 variants, 0 fail
+indigo_outside: warp no-op: 1 variants, 0 fail
+indigo_outside: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+below_store_lift: late warp fade: 1 variants, 0 fail
+below_store_lift: slow fade-in after every warp: 1 variants, 0 fail
+below_store_lift: warp no-op once: 1 variants, 0 fail
+below_store_lift: warp no-op: 1 variants, 0 fail
+below_store_lift: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+x_items_clerk: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_5F (3, 7) south, not the target
+below_5f_lift: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_5F (6, 2) east, not the target
+out_of_store: late warp fade: 1 variants, 0 fail
+out_of_store: slow fade-in after every warp: 1 variants, 0 fail
+out_of_store: warp no-op once: 1 variants, 0 fail
+out_of_store: warp no-op: 1 variants, 0 fail
+out_of_store: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+enter_indigo_center: late warp fade: 1 variants, 0 fail
+enter_indigo_center: slow fade-in after every warp: 1 variants, 0 fail
+enter_indigo_center: warp no-op once: 1 variants, 0 fail
+enter_indigo_center: warp no-op: 1 variants, 0 fail
+enter_indigo_center: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on IndigoPlateau_PokemonCenter_1F (5, 4) north, not the target
+indigo_mart_clerk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on IndigoPlateau_PokemonCenter_1F (2, 6) west, reckoned on IndigoPlateau_PokemonCenter_1F (2, 7) west
+== autostory/plans/20.02-league-lorelei.plan.json
+below_loreleis_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on PokemonLeague_LoreleisRoom (6, 3) west, not the target
+== autostory/plans/20.03-league-bruno.plan.json
+below_brunos_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on PokemonLeague_BrunosRoom (6, 3) west, not the target
+== autostory/plans/20.04-league-agatha.plan.json
+below_agathas_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on PokemonLeague_AgathasRoom (6, 3) west, not the target
+== autostory/plans/20.05-league-lance.plan.json
+below_champions_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on PokemonLeague_LancesRoom (6, 6) west, not the target
 == birth_island/plans/00-to-birth-island.plan.json
 to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
 to_birth_island_exterior: late warp fade: 1 variants, 0 fail
@@ -2901,10 +2933,10 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 1 fail; first: wild step 3 (Route10 (12, 8)): FAILED: on Route10 (12, 8) north, not the target
 == wild battle: 1295 variants, 187 fail, on 96 route events
 == wild battle, flash missed: 1295 variants, 1153 fail, on 168 route events
-== late warp fade: 313 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 313 variants, 0 fail, on 0 route events
-== warp no-op once: 459 variants, 41 fail, on 32 route events
-== warp no-op: 459 variants, 0 fail, on 0 route events
-== dropped turn tap: 1666 variants, 796 fail, on 515 route events
+== late warp fade: 317 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 317 variants, 0 fail, on 0 route events
+== warp no-op once: 463 variants, 41 fail, on 32 route events
+== warp no-op: 463 variants, 0 fail, on 0 route events
+== dropped turn tap: 1689 variants, 808 fail, on 526 route events
 == wild battle, flash seen late: 800 variants, 154 fail, on 72 route events
 == wild battle seen after a hold to a wall: 243 variants, 243 fail, on 92 route events

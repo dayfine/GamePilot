@@ -600,6 +600,27 @@ route23_before_statue: ok, on Route23 (21, 18) west
 route23_maze_entry: ok, on Route23 (14, 18) west
 indigo_door: ok, on IndigoPlateau_Exterior (11, 7) north
 indigo_nurse: ok, on IndigoPlateau_PokemonCenter_1F (13, 12) north
+== autostory/plans/20.01-indigo-prep-shop.plan.json
+indigo_outside: ok, on IndigoPlateau_Exterior (11, 7) south
+below_store_lift: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
+x_items_clerk: ok, on CeladonCity_DepartmentStore_5F (3, 7) west
+below_5f_lift: ok, on CeladonCity_DepartmentStore_5F (6, 2) north
+out_of_store: ok, on CeladonCity (11, 15) south
+enter_indigo_center: ok, on IndigoPlateau_PokemonCenter_1F (5, 4) west
+indigo_mart_clerk: ok, on IndigoPlateau_PokemonCenter_1F (2, 7) west
+== autostory/plans/20.02-league-lorelei.plan.json
+below_league_door: not walked: no start pose: top_up_before_lorelei (league_top_up) declares no single-tile end
+before_lorelei: ok, on PokemonLeague_LoreleisRoom (6, 6) north
+below_loreleis_door: ok, on PokemonLeague_LoreleisRoom (6, 3) north
+== autostory/plans/20.03-league-bruno.plan.json
+before_bruno: not walked: no start pose: top_up_before_bruno (league_top_up) declares no single-tile end
+below_brunos_door: ok, on PokemonLeague_BrunosRoom (6, 3) north
+== autostory/plans/20.04-league-agatha.plan.json
+before_agatha: not walked: no start pose: top_up_before_agatha (league_top_up) declares no single-tile end
+below_agathas_door: ok, on PokemonLeague_AgathasRoom (6, 3) north
+== autostory/plans/20.05-league-lance.plan.json
+before_lance: not walked: no start pose: top_up_before_lance (league_top_up) declares no single-tile end
+below_champions_door: ok, on PokemonLeague_LancesRoom (6, 6) north
 == birth_island/plans/00-to-birth-island.plan.json
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 to_birth_island_exterior: ok, on BirthIsland_Exterior (15, 24) north
@@ -1111,4 +1132,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 927 route events: 770 ok, 27 failed, 130 not walked
+== 943 route events: 782 ok, 27 failed, 134 not walked

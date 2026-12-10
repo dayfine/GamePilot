@@ -75,8 +75,9 @@ let tap_all buttons = ignore (Effects.submit (List.map tap_button buttons))
 
 let select_heal_slug slug =
   Menu_input.run (fun () ->
-      Bag_items.to_top ();
-      Bag_items.select slug)
+      if Option.is_none (Bag_items.row_at_cursor slug) then (
+        Bag_items.to_top ();
+        Bag_items.select slug))
 
 let try_select_heal items =
   List.find_opt (fun slug -> Result.is_ok (select_heal_slug slug)) items
@@ -84,7 +85,7 @@ let try_select_heal items =
 let wait_for_battle_return ~hold_ms ~cooldown_ms =
   let rec loop tries =
     match
-      Effects.await ~timeout_ms:battle_return_poll_ms Battle_screen.battle_shows
+      Effects.await ~timeout_ms:battle_return_poll_ms Battle_screen.hp_box
     with
     | Effects.Holds _ -> true
     | Effects.Timeout when tries <= 0 -> false
@@ -153,7 +154,7 @@ let use_bag_item ~log ~needs_party slugs =
   match Effects.await ~timeout_ms:bag_open_timeout_ms Bag_screen.bag_open with
   | Effects.Timeout -> None
   | Holds _ -> (
-      match Menu_input.run (fun () -> Bag_items.pocket_top Items) with
+      match Menu_input.run (fun () -> Bag_items.turn_to Items) with
       | Error _ -> close_battle_bag ()
       | Ok () -> pick_bag_item ~log ~needs_party slugs)
 
@@ -178,7 +179,7 @@ let record_missing_status_cure mem = function
   | Some (Healthy | Other_status) | None -> ()
 
 let pick_and_use_heal ~log mem status items () =
-  match Menu_input.run (fun () -> Bag_items.pocket_top Items) with
+  match Menu_input.run (fun () -> Bag_items.turn_to Items) with
   | Error _ ->
       Menu_input.close_through_fades "the bag" Bag_screen.bag_open;
       false
