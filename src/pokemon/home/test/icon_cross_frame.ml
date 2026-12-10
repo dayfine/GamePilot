@@ -6,8 +6,8 @@
 
      icon_cross_frame.exe PROBES.jsonl LAYOUT.json TEMPLATES_OUT [SHIFTED.jsonl]
 
-   The living dex's odd boxes (1-69) give the templates. The layout (placed from box 261)
-   names each filled slot's species in boxes 261-289: each such slot prints a
+   The living dex's odd boxes (1-69) give the templates. The layout (placed from box 261;
+   the one the captures were filled by) names each filled slot's species in its boxes: each such slot prints a
    line when it does not read as that species, then the totals, the lowest
    scores and margins of the right reads and the highest of the wrong ones.
    Then every slot of boxes 296-300, read against the odd boxes' and the
@@ -42,8 +42,8 @@ let layout_species path =
   let layout = ok_or_exit path (Home_dex_format.Dex_boxes_decode.layout json) in
   let selection =
     ok_or_exit "layout"
-      (Home_dex_plan.Dex_layout.select layout ~source_boxes:spare_boxes
-         ~start:layout_start ~milestone:"all")
+      (Home_dex_plan.Dex_layout.select layout ~start:layout_start
+         ~milestone:"all")
   in
   List.map
     (fun (t : Home_dex_plan.Dex_layout.target) ->

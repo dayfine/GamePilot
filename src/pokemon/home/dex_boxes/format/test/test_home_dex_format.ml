@@ -20,7 +20,7 @@ let source_boxes = [ 241 ]
 let selection =
   Result.get_ok
     (Result.bind (Decode.layout layout_json) (fun layout ->
-         Dex_layout.select layout ~source_boxes ~start:261 ~milestone:"all"))
+         Dex_layout.select layout ~start:261 ~milestone:"all"))
 
 (* A box of the inventory file: the listed slots from slot 1, the rest null. *)
 let box slots =
@@ -104,6 +104,48 @@ let audit_record_outside_sources _ =
   in
   assert_that (Result.is_error observed) (equal_to true)
 
+(* The stand-in layout with an [odd_box_sync] entry added. *)
+let layout_with_sync sync =
+  match layout_json with
+  | `Assoc fields ->
+      `Assoc (fields @ [ ("odd_box_sync", Yojson.Safe.from_string sync) ])
+  | json -> json
+
+let odd_box_sync json =
+  Result.map
+    (fun (layout : Dex_layout.t) ->
+      List.map
+        (fun (o : Dex_layout.odd_box_sync) ->
+          (o.synced_section, o.first, o.last, o.odd_boxes))
+        layout.odd_box_sync)
+    (Decode.layout json)
+
+let sync_absent _ = assert_that (odd_box_sync layout_json) (equal_to (Ok []))
+
+let sync_present _ =
+  let json =
+    layout_with_sync
+      {|[{"section":"sv_only","national_dex":[906,1025],
+          "boxes":[61,63,65,67,69]}]|}
+  in
+  assert_that (odd_box_sync json)
+    (equal_to (Ok [ ("sv_only", 906, 1025, [ 61; 63; 65; 67; 69 ]) ]))
+
+let sync_wrong_boxes _ =
+  let json =
+    layout_with_sync
+      {|[{"section":"swsh_only","national_dex":[810,898],"boxes":[55,57,59]}]|}
+  in
+  assert_that (Result.is_error (odd_box_sync json)) (equal_to true)
+
+let sync_overlaps_section _ =
+  let json =
+    layout_with_sync
+      {|[{"section":"sv_only","national_dex":[700,750],"boxes":[47,49]}]|}
+  in
+  assert_that (odd_box_sync json)
+    (equal_to (Error "a section lists species its odd boxes sync"))
+
 let () =
   run_test_tt_main
     ("HOME dex box files"
@@ -114,4 +156,8 @@ let () =
            "reject a stale review" >:: mismatched_review;
            "read audit records in source boxes only"
            >:: audit_record_outside_sources;
+           "a layout without odd box sync" >:: sync_absent;
+           "read the odd box sync ranges" >:: sync_present;
+           "odd boxes must match their range" >:: sync_wrong_boxes;
+           "a section may not list a synced species" >:: sync_overlaps_section;
          ])

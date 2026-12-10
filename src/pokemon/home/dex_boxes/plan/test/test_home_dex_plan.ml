@@ -20,14 +20,14 @@ let layout : Dex_layout.t =
         section "sv_only" [ 744 ];
       ];
     sv_milestones = [];
+    odd_box_sync = [];
   }
 
 (* Spares come from box 241 only. *)
 let source_boxes = [ 241 ]
 
 let selection =
-  Result.get_ok
-    (Dex_layout.select layout ~source_boxes ~start:261 ~milestone:"all")
+  Result.get_ok (Dex_layout.select layout ~start:261 ~milestone:"all")
 
 let copy national form games : Home_box.pokemon = { national; form; games }
 let gengar = copy 94 "standard" [ "sv"; "swsh" ]
@@ -155,13 +155,49 @@ let bad_source_item _ =
     (Source_boxes.parse "241-260,x")
     (equal_to (Error "bad source box item x"))
 
-let destination_off_sources _ =
-  let chosen =
-    Dex_layout.select layout ~source_boxes:[ 262 ] ~start:261 ~milestone:"all"
+(* Re-packing in place: the destination boxes are the sources too. Rockruff
+   sits in Snivy's slot (box 262 slot 1) and moves to its own (box 263 slot
+   1); Gengar, in its own slot, is no spare. *)
+let repack_in_place _ =
+  let boxes = [ 261; 262; 263 ] in
+  let observed =
+    reading
+      [ box 261 [ filled gengar ]; box 262 [ filled rockruff ]; box 263 [] ]
+  in
+  let found =
+    Spare_moves.find ~source_boxes:boxes observed selection ~limit:None
+  in
+  let move (m : Spare_moves.move) =
+    (m.target.national, (m.source.box, m.source.slot))
   in
   assert_that
-    (Result.map (fun (s : Dex_layout.selection) -> s.range) chosen)
-    (equal_to (Error "destination range overlaps source box 262"))
+    (List.map move found.moves, found.placed)
+    (equal_to ([ (744, (262, 1)) ], 1))
+
+(* A layout whose SV section leaves out the Gen 9 species SV syncs from odd
+   boxes. *)
+let synced_layout : Dex_layout.t =
+  let sync : Dex_layout.odd_box_sync =
+    {
+      synced_section = "sv_only";
+      first = 906;
+      last = 1025;
+      odd_boxes = [ 61; 63; 65; 67; 69 ];
+    }
+  in
+  { layout with odd_box_sync = [ sync ] }
+
+let odd_boxes_of_milestone _ =
+  let sections milestone =
+    Dex_layout.select synced_layout ~start:261 ~milestone
+    |> Result.map (fun (s : Dex_layout.selection) ->
+           List.map
+             (fun (o : Dex_layout.odd_box_sync) -> o.synced_section)
+             s.odd_boxes)
+  in
+  assert_that
+    (sections "all", sections "galar_400")
+    (equal_to (Ok [ "sv_only" ], Ok []))
 
 let () =
   run_test_tt_main
@@ -180,6 +216,7 @@ let () =
            "a batch check needs the exact form" >:: check_needs_exact_form;
            "the default source boxes" >:: default_sources;
            "a bad source box item is an error" >:: bad_source_item;
-           "the destination may not cover a source box"
-           >:: destination_off_sources;
+           "re-pack the destination boxes in place" >:: repack_in_place;
+           "a milestone lists its sections' odd boxes"
+           >:: odd_boxes_of_milestone;
          ])

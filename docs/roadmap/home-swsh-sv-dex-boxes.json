@@ -2,8 +2,8 @@
   "format": "home-swsh-sv-dex-boxes-v1",
   "source": "PokeAPI pokedex endpoints: galar (400), paldea (400), kitakami (200), blueberry (240 standard + 3 extras)",
   "box_capacity": 30,
-  "total_standard_species": 817,
-  "total_standard_boxes": 29,
+  "total_standard_species": 672,
+  "total_standard_boxes": 24,
   "sections": [
     {
       "name": "swsh_sv_overlap",
@@ -20,19 +20,19 @@
     },
     {
       "name": "swsh_only",
-      "description": "SwSh Base Galar (400) minus Full SV standard dexes. Sorted ascending by National Dex.",
-      "boxes": 6,
-      "count": 156,
+      "description": "SwSh Base Galar (400) minus Full SV standard dexes, without National Dex 810-898 (synced from odd boxes 53-59). Sorted ascending by National Dex.",
+      "boxes": 5,
+      "count": 128,
       "dex_counts": {
-        "galar": 156
+        "galar": 128
       },
-      "national_dex_numbers": [10, 11, 12, 66, 67, 68, 77, 78, 83, 95, 98, 99, 118, 119, 122, 175, 176, 177, 178, 202, 208, 213, 222, 223, 224, 226, 263, 264, 290, 291, 292, 303, 309, 310, 315, 320, 321, 337, 338, 343, 344, 360, 406, 407, 420, 421, 439, 451, 452, 458, 468, 509, 510, 517, 518, 519, 520, 521, 524, 525, 526, 527, 528, 535, 536, 537, 538, 539, 554, 555, 556, 557, 558, 561, 562, 563, 568, 569, 582, 583, 584, 588, 589, 592, 593, 597, 598, 599, 600, 601, 605, 606, 616, 617, 618, 631, 632, 659, 660, 674, 675, 679, 680, 681, 682, 683, 684, 685, 688, 689, 694, 695, 710, 711, 746, 755, 756, 759, 760, 767, 768, 771, 772, 773, 776, 777, 780, 781, 824, 825, 826, 827, 828, 829, 830, 831, 832, 835, 836, 850, 851, 852, 853, 862, 863, 864, 865, 866, 867, 880, 881, 882, 883, 888, 889, 890]
+      "national_dex_numbers": [10, 11, 12, 66, 67, 68, 77, 78, 83, 95, 98, 99, 118, 119, 122, 175, 176, 177, 178, 202, 208, 213, 222, 223, 224, 226, 263, 264, 290, 291, 292, 303, 309, 310, 315, 320, 321, 337, 338, 343, 344, 360, 406, 407, 420, 421, 439, 451, 452, 458, 468, 509, 510, 517, 518, 519, 520, 521, 524, 525, 526, 527, 528, 535, 536, 537, 538, 539, 554, 555, 556, 557, 558, 561, 562, 563, 568, 569, 582, 583, 584, 588, 589, 592, 593, 597, 598, 599, 600, 601, 605, 606, 616, 617, 618, 631, 632, 659, 660, 674, 675, 679, 680, 681, 682, 683, 684, 685, 688, 689, 694, 695, 710, 711, 746, 755, 756, 759, 760, 767, 768, 771, 772, 773, 776, 777, 780, 781]
     },
     {
       "name": "sv_only",
-      "description": "Full SV standard dexes minus SwSh Base Galar (400), ordered with DLC priority first so prefixes hit 150 Kitakami + 200 Blueberry (160 species, 6 boxes), 200 Kitakami + 240 Blueberry (250 species, 9 boxes), and 400 Paldea (417 species, 14 boxes).",
-      "boxes": 14,
-      "count": 417,
+      "description": "Full SV standard dexes minus SwSh Base Galar (400), without National Dex 906-1025 (synced from odd boxes 61-69), ordered with DLC priority first so prefixes, with the overlap and the odd boxes, hit 150 Kitakami + 200 Blueberry (132 species, 5 boxes), 200 Kitakami + 240 Blueberry (222 species, 8 boxes), and 400 Paldea (300 species, 10 boxes).",
+      "boxes": 10,
+      "count": 300,
       "blocks": [
         {
           "name": "kitakami_blueberry_shared",
@@ -44,74 +44,74 @@
         {
           "name": "kitakami_to_150",
           "start_index": 9,
-          "end_index": 45,
-          "count": 36,
-          "description": "First 36 of (Kitakami \\ Blueberry) \\ Galar; brings Kitakami to 150/200."
+          "end_index": 27,
+          "count": 18,
+          "description": "First 18 of (Kitakami \\ Blueberry) \\ Galar; brings Kitakami to 150/200."
         },
         {
           "name": "blueberry_to_200",
-          "start_index": 45,
-          "end_index": 160,
-          "count": 115,
-          "description": "First 115 of (Blueberry \\ Kitakami) \\ Galar; brings Blueberry to 200/240."
+          "start_index": 27,
+          "end_index": 132,
+          "count": 105,
+          "description": "First 105 of (Blueberry \\ Kitakami) \\ Galar; brings Blueberry to 200/240."
         },
         {
           "name": "kitakami_to_200",
-          "start_index": 160,
-          "end_index": 210,
+          "start_index": 132,
+          "end_index": 182,
           "count": 50,
           "description": "Remaining 50 of (Kitakami \\ Blueberry) \\ Galar; completes Kitakami 200/200."
         },
         {
           "name": "blueberry_to_240",
-          "start_index": 210,
-          "end_index": 250,
+          "start_index": 182,
+          "end_index": 222,
           "count": 40,
           "description": "Remaining 40 of (Blueberry \\ Kitakami) \\ Galar; completes Blueberry 240/240."
         },
         {
           "name": "paldea_only",
-          "start_index": 250,
-          "end_index": 417,
-          "count": 167,
+          "start_index": 222,
+          "end_index": 300,
+          "count": 78,
           "description": "Paldea \\ (Galar \u222a Kitakami \u222a Blueberry); completes Paldea 400/400."
         }
       ],
       "milestones": {
         "kitakami_150": {
-          "end_index": 45,
-          "sv_only_boxes": 2,
-          "total_sv_boxes_with_overlap": 11,
+          "end_index": 27,
+          "sv_only_boxes": 1,
+          "total_sv_boxes_with_overlap": 10,
           "dex_counts_with_overlap": {
-            "paldea": 159,
+            "paldea": 253,
             "kitakami": 150,
-            "blueberry": 85
+            "blueberry": 95
           }
         },
         "kitakami_150_blueberry_200": {
-          "end_index": 160,
-          "sv_only_boxes": 6,
-          "total_sv_boxes_with_overlap": 15,
+          "end_index": 132,
+          "sv_only_boxes": 5,
+          "total_sv_boxes_with_overlap": 14,
           "dex_counts_with_overlap": {
-            "paldea": 194,
+            "paldea": 282,
             "kitakami": 150,
             "blueberry": 200
           }
         },
         "full_dlc": {
-          "end_index": 250,
-          "sv_only_boxes": 9,
-          "total_sv_boxes_with_overlap": 18,
+          "end_index": 222,
+          "sv_only_boxes": 8,
+          "total_sv_boxes_with_overlap": 17,
           "dex_counts_with_overlap": {
-            "paldea": 233,
+            "paldea": 322,
             "kitakami": 200,
             "blueberry": 240
           }
         },
         "full_sv": {
-          "end_index": 417,
-          "sv_only_boxes": 14,
-          "total_sv_boxes_with_overlap": 23,
+          "end_index": 300,
+          "sv_only_boxes": 10,
+          "total_sv_boxes_with_overlap": 19,
           "dex_counts_with_overlap": {
             "paldea": 400,
             "kitakami": 200,
@@ -119,7 +119,21 @@
           }
         }
       },
-      "national_dex_numbers": [27, 28, 74, 75, 76, 602, 603, 604, 741, 23, 24, 56, 57, 60, 61, 62, 69, 70, 71, 161, 162, 167, 168, 186, 190, 193, 206, 207, 214, 218, 219, 228, 229, 234, 261, 262, 283, 284, 299, 313, 314, 325, 326, 358, 396, 1, 2, 3, 7, 8, 9, 48, 49, 72, 73, 79, 80, 81, 82, 84, 85, 86, 87, 88, 89, 102, 103, 113, 116, 117, 123, 125, 126, 128, 137, 152, 153, 154, 155, 156, 157, 158, 159, 160, 199, 203, 209, 210, 212, 227, 230, 233, 235, 239, 240, 242, 252, 253, 254, 255, 256, 257, 258, 259, 260, 287, 288, 289, 311, 312, 322, 323, 333, 334, 335, 336, 370, 374, 375, 376, 387, 388, 389, 390, 391, 392, 393, 394, 395, 408, 409, 410, 411, 440, 456, 457, 462, 466, 467, 474, 495, 496, 497, 498, 499, 500, 501, 502, 503, 522, 523, 551, 552, 553, 585, 586, 594, 650, 651, 652, 397, 398, 401, 402, 403, 404, 405, 417, 424, 433, 443, 444, 445, 469, 472, 476, 540, 541, 542, 548, 549, 580, 581, 619, 620, 703, 744, 745, 753, 754, 901, 902, 924, 925, 948, 949, 962, 968, 969, 970, 979, 982, 983, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 653, 654, 655, 656, 657, 658, 661, 662, 663, 667, 668, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 739, 740, 764, 774, 779, 900, 904, 953, 954, 981, 1018, 1019, 1020, 1021, 1022, 1023, 1024, 39, 40, 54, 55, 96, 97, 100, 101, 147, 148, 149, 174, 179, 180, 181, 183, 184, 187, 188, 189, 191, 192, 198, 200, 204, 205, 216, 217, 231, 232, 285, 286, 296, 297, 298, 307, 308, 316, 317, 331, 332, 353, 354, 357, 371, 372, 373, 418, 419, 429, 430, 442, 570, 571, 590, 591, 615, 636, 637, 664, 665, 666, 669, 670, 671, 672, 673, 690, 691, 692, 693, 702, 707, 734, 735, 769, 770, 775, 906, 907, 908, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 926, 927, 928, 929, 930, 931, 932, 933, 934, 935, 936, 937, 938, 939, 940, 941, 942, 943, 944, 945, 946, 947, 950, 951, 952, 955, 956, 957, 958, 959, 960, 961, 963, 964, 965, 966, 967, 971, 972, 973, 974, 975, 976, 977, 978, 980, 984, 985, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 996, 997, 998, 999, 1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008]
+      "national_dex_numbers": [27, 28, 74, 75, 76, 602, 603, 604, 741, 23, 24, 56, 57, 60, 61, 62, 69, 70, 71, 161, 162, 167, 168, 186, 190, 193, 206, 1, 2, 3, 7, 8, 9, 48, 49, 72, 73, 79, 80, 81, 82, 84, 85, 86, 87, 88, 89, 102, 103, 113, 116, 117, 123, 125, 126, 128, 137, 152, 153, 154, 155, 156, 157, 158, 159, 160, 199, 203, 209, 210, 212, 227, 230, 233, 235, 239, 240, 242, 252, 253, 254, 255, 256, 257, 258, 259, 260, 287, 288, 289, 311, 312, 322, 323, 333, 334, 335, 336, 370, 374, 375, 376, 387, 388, 389, 390, 391, 392, 393, 394, 395, 408, 409, 410, 411, 440, 456, 457, 462, 466, 467, 474, 495, 496, 497, 498, 499, 500, 501, 502, 503, 522, 207, 214, 218, 219, 228, 229, 234, 261, 262, 283, 284, 299, 313, 314, 325, 326, 358, 396, 397, 398, 401, 402, 403, 404, 405, 417, 424, 433, 443, 444, 445, 469, 472, 476, 540, 541, 542, 548, 549, 580, 581, 619, 620, 703, 744, 745, 753, 754, 901, 902, 523, 551, 552, 553, 585, 586, 594, 650, 651, 652, 653, 654, 655, 656, 657, 658, 661, 662, 663, 667, 668, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 739, 740, 764, 774, 779, 900, 904, 39, 40, 54, 55, 96, 97, 100, 101, 147, 148, 149, 174, 179, 180, 181, 183, 184, 187, 188, 189, 191, 192, 198, 200, 204, 205, 216, 217, 231, 232, 285, 286, 296, 297, 298, 307, 308, 316, 317, 331, 332, 353, 354, 357, 371, 372, 373, 418, 419, 429, 430, 442, 570, 571, 590, 591, 615, 636, 637, 664, 665, 666, 669, 670, 671, 672, 673, 690, 691, 692, 693, 702, 707, 734, 735, 769, 770, 775]
+    }
+  ],
+  "odd_box_sync": [
+    {
+      "section": "sv_only",
+      "description": "Gen 9 species SV syncs straight from the living dex's odd boxes, so the sv_only section leaves them out.",
+      "national_dex": [906, 1025],
+      "boxes": [61, 63, 65, 67, 69]
+    },
+    {
+      "section": "swsh_only",
+      "description": "Gen 8 species SwSh syncs straight from the living dex's odd boxes, so the swsh_only section leaves them out.",
+      "national_dex": [810, 898],
+      "boxes": [53, 55, 57, 59]
     }
   ],
   "sv_blueberry_extras": [1009, 1010, 1025],
