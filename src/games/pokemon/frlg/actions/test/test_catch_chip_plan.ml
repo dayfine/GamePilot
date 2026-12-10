@@ -71,9 +71,9 @@ let test_bounds_unknown_stats _ =
 let policy chipper =
   CCP.apply ~log:ignore ~ball:"luxury-ball" chipper ho_oh
     {
-      (Frlg_actions.Battle_catch_steps.phase1_policy ~ball_name:"luxury-ball"
+      (Frlg_actions.Catch_policies.phase1_policy ~ball_name:"luxury-ball"
          {
-           Frlg_actions.Battle_catch_steps.default_phase1_slots with
+           Frlg_actions.Catch_policies.default_phase1_slots with
            spore_move = 2;
            wall_slot = Some 3;
          })

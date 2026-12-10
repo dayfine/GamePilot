@@ -68,8 +68,8 @@ let default_catch_config = Battle_catch_steps.default_config
 
 let throw_only_policy (c : Capture_plan.t) : CS.policy =
   let base =
-    Battle_catch_steps.spore_ball_policy ~ball_name:c.ball
-      ~max_balls:c.max_balls ~max_turns:throw_only_max_turns ()
+    Catch_policies.spore_ball_policy ~ball_name:c.ball ~max_balls:c.max_balls
+      ~max_turns:throw_only_max_turns ()
   in
   { base with status_setter = None; reapply_status = false }
 
@@ -121,7 +121,6 @@ let encounter_method ~where args =
       J.error "%smethod is %s, not grass, surf, or super_rod" where other
 
 let catch_mode ~where ~options (c : Capture_plan.t) args =
-  let module B = Battle_catch_steps in
   let wrap p =
     Ok (Catch_policy { policy = p; config = default_catch_config })
   in
@@ -131,11 +130,12 @@ let catch_mode ~where ~options (c : Capture_plan.t) args =
   | None | Some "throw_only" -> Ok Throw_only
   | Some "phase1" ->
       let* slots = Catch_slots.phase1 ~where args in
-      wrap (B.phase1_policy ~ball_name ~max_balls slots)
+      wrap (Catch_policies.phase1_policy ~ball_name ~max_balls slots)
   | Some "phase2" ->
       let* slots = Catch_slots.phase2 ~where args in
-      wrap (B.phase2_policy ~ball_name ~max_balls slots)
-  | Some "spore_ball" -> wrap (B.spore_ball_policy ~ball_name ~max_balls ())
+      wrap (Catch_policies.phase2_policy ~ball_name ~max_balls slots)
+  | Some "spore_ball" ->
+      wrap (Catch_policies.spore_ball_policy ~ball_name ~max_balls ())
   | Some other ->
       J.error
         "%scatch_mode is %s, not throw_only, phase1, phase2, or spore_ball"
