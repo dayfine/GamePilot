@@ -55,6 +55,11 @@ val lone_highlight : Effects.measurements -> others:string list -> bool
     of the [others] rows' strips (probe ids) yellow ({!Menu_colors.yellow}) and
     one read through the panel ({!Menu_colors.through_panel}). *)
 
+val party_fainted : Effects.measurements -> int -> bool option
+(** Whether party card [k]'s HP bar shows a fainted Pokémon's empty track at its
+    left end (dark olive, about (80, 86, 50) on a lit card), not a fill; [None]
+    when the bar's box is not probed ({!party_probes}). *)
+
 val party_cursor : Effects.measurements -> int option
 (** The party card under the cursor, 0 (the lead) to 5: the one card with both
     strips yellow ({!Menu_colors.yellow}), dark letters at the name's start and
