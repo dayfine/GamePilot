@@ -54,6 +54,7 @@ let menu_actions =
     "read_caught";
     "heal_party";
     "save_game";
+    "evolve_catch";
   ]
 
 (* An item used from the bag: all but an Escape Rope leave the player where

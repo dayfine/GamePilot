@@ -143,7 +143,7 @@ let () =
       (decode_events ~start:outdoors [ grass_call ])
   in
   check_eq ~show:(show_res show_item)
-    "wild_rng_grass_catch expands to 10 typed events"
+    "wild_rng_grass_catch expands to 11 typed events"
     (Ok
        [
          ("ekans.fly", `Action [ ("town", `String "Route10") ], Some "fly");
@@ -167,8 +167,12 @@ let () =
                [ { Tile_pos.x = 11; y = 2 } ],
                Some Direction.North ),
            Some "run" );
+         ( "ekans.evolve",
+           `Action [ ("species", `String "ekans") ],
+           Some "evolve_catch" );
          ( "ekans.deposit",
-           `Action [ ("species", `List [ `String "ekans" ]) ],
+           `Action
+             [ ("species", `List [ `String "ekans" ]); ("evolved", `Bool true) ],
            Some "pc_deposit" );
          ( "ekans.to_nurse",
            `Route
@@ -206,6 +210,7 @@ let () =
          ("psyduck.save_catch", Some "save_game");
          ("psyduck.step_off", Some "surf_off");
          ("psyduck.to_pc", Some "run");
+         ("psyduck.evolve", Some "evolve_catch");
          ("psyduck.deposit", Some "pc_deposit");
          ("psyduck.to_nurse", Some "run");
          ("psyduck.heal", None);
@@ -223,7 +228,7 @@ let () =
       (decode_events ~start:outdoors [ fish_call ])
   in
   check_eq ~show:(show_res show_id_way)
-    "wild_rng_fish_catch expands to 10 events"
+    "wild_rng_fish_catch expands to 11 events"
     (Ok
        [
          ("shellder.fly", Some "fly");
@@ -232,6 +237,7 @@ let () =
          ("shellder.catch", Some "wild_rng");
          ("shellder.save_catch", Some "save_game");
          ("shellder.to_pc", Some "run");
+         ("shellder.evolve", Some "evolve_catch");
          ("shellder.deposit", Some "pc_deposit");
          ("shellder.to_nurse", Some "run");
          ("shellder.heal", None);
@@ -249,7 +255,7 @@ let () =
       (List.map (fun (e : PE.event) -> (e.id, e.way)))
       (decode_events ~start:outdoors [ gift_call ])
   in
-  check_eq ~show:(show_res show_id_way) "gift_rng_prize expands to 8 events"
+  check_eq ~show:(show_res show_id_way) "gift_rng_prize expands to 9 events"
     (Ok
        [
          ("scyther.fly", Some "fly");
@@ -258,6 +264,7 @@ let () =
          ("scyther.claim", Some "gift_rng");
          ("scyther.save_claim", Some "save_game");
          ("scyther.to_pc", Some "run");
+         ("scyther.evolve", Some "evolve_catch");
          ("scyther.deposit", Some "pc_deposit");
          ("scyther.outside", Some "run");
        ])
@@ -343,21 +350,21 @@ let () =
   in
   check_dex_plan
     "src/games/pokemon/frlg/programs/dex_collection/plans/05-shiny-growlithe.plan.json"
-    ~expected_id:"05-shiny-growlithe" ~expected_events:10
+    ~expected_id:"05-shiny-growlithe" ~expected_events:11
     ~expected_town:"CeladonCity" ~catch_index:3 ~expected_species:"growlithe";
   check_dex_plan
     "src/games/pokemon/frlg/programs/dex_collection/plans/06-shiny-oddish.plan.json"
-    ~expected_id:"06-shiny-oddish" ~expected_events:10
+    ~expected_id:"06-shiny-oddish" ~expected_events:11
     ~expected_town:"SaffronCity" ~catch_index:3 ~expected_species:"oddish";
   check_dex_plan
     "src/games/pokemon/frlg/programs/dex_collection/plans/07-shiny-psyduck.plan.json"
-    ~expected_id:"07-shiny-psyduck" ~expected_events:12
+    ~expected_id:"07-shiny-psyduck" ~expected_events:13
     ~expected_town:"ViridianCity" ~catch_index:4 ~expected_species:"psyduck";
   check_dex_plan
     "src/games/pokemon/frlg/programs/dex_collection/plans/09-shiny-shellder.plan.json"
-    ~expected_id:"09-shiny-shellder" ~expected_events:10
+    ~expected_id:"09-shiny-shellder" ~expected_events:11
     ~expected_town:"VermilionCity" ~catch_index:3 ~expected_species:"shellder";
   check_dex_plan
     "src/games/pokemon/frlg/programs/dex_collection/plans/10-shiny-scyther.plan.json"
-    ~expected_id:"10-shiny-scyther" ~expected_events:8
+    ~expected_id:"10-shiny-scyther" ~expected_events:9
     ~expected_town:"CeladonCity" ~catch_index:3 ~expected_species:"scyther"

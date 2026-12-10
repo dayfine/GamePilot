@@ -94,11 +94,19 @@
           "why": "Return to {town}'s Pokemon Center PC."
         },
         {
+          "id": "evolve",
+          "time_limit_s": 1200,
+          "kind": "game_action",
+          "action": "evolve_catch",
+          "args": {"species": "{species}"},
+          "why": "With --options evolve (Dex Collection's copy meant for a later stage): Rare Candies and stones take {species} to that stage; nothing without it."
+        },
+        {
           "id": "deposit",
           "kind": "game_action",
           "action": "pc_deposit",
-          "args": {"species": ["{species}"]},
-          "why": "Deposit {species} so party slot 6 is free again."
+          "args": {"species": ["{species}"], "evolved": true},
+          "why": "Deposit {species}, or the stage it evolved into, so party slot 6 is free again."
         },
         {
           "id": "to_nurse",
@@ -195,11 +203,19 @@
           "why": "Return to {town}'s Pokemon Center PC."
         },
         {
+          "id": "evolve",
+          "time_limit_s": 1200,
+          "kind": "game_action",
+          "action": "evolve_catch",
+          "args": {"species": "{species}"},
+          "why": "With --options evolve (Dex Collection's copy meant for a later stage): Rare Candies and stones take {species} to that stage; nothing without it."
+        },
+        {
           "id": "deposit",
           "kind": "game_action",
           "action": "pc_deposit",
-          "args": {"species": ["{species}"]},
-          "why": "Deposit {species} so party slot 6 is free again."
+          "args": {"species": ["{species}"], "evolved": true},
+          "why": "Deposit {species}, or the stage it evolved into, so party slot 6 is free again."
         },
         {
           "id": "to_nurse",
@@ -323,11 +339,19 @@
           "why": "Walk to {town}'s Pokemon Center PC."
         },
         {
+          "id": "evolve",
+          "time_limit_s": 1200,
+          "kind": "game_action",
+          "action": "evolve_catch",
+          "args": {"species": "{species}"},
+          "why": "With --options evolve (Dex Collection's copy meant for a later stage): Rare Candies and stones take {species} to that stage; nothing without it."
+        },
+        {
           "id": "deposit",
           "kind": "game_action",
           "action": "pc_deposit",
-          "args": {"species": ["{species}"]},
-          "why": "Deposit {species} so party slot 6 is free again."
+          "args": {"species": ["{species}"], "evolved": true},
+          "why": "Deposit {species}, or the stage it evolved into, so party slot 6 is free again."
         },
         {
           "id": "to_nurse",
@@ -409,11 +433,19 @@
           "why": "Return to {town}'s Pokemon Center PC."
         },
         {
+          "id": "evolve",
+          "time_limit_s": 1200,
+          "kind": "game_action",
+          "action": "evolve_catch",
+          "args": {"species": "{species}"},
+          "why": "With --options evolve (Dex Collection's copy meant for a later stage): Rare Candies and stones take {species} to that stage; nothing without it."
+        },
+        {
           "id": "deposit",
           "kind": "game_action",
           "action": "pc_deposit",
-          "args": {"species": ["{species}"]},
-          "why": "Deposit {species} so party slot 6 is free again."
+          "args": {"species": ["{species}"], "evolved": true},
+          "why": "Deposit {species}, or the stage it evolved into, so party slot 6 is free again."
         },
         {
           "id": "to_nurse",
@@ -494,11 +526,19 @@
           "why": "Return to {town}'s Pokemon Center PC."
         },
         {
+          "id": "evolve",
+          "time_limit_s": 1200,
+          "kind": "game_action",
+          "action": "evolve_catch",
+          "args": {"species": "{species}"},
+          "why": "With --options evolve (Dex Collection's copy meant for a later stage): Rare Candies and stones take {species} to that stage; nothing without it."
+        },
+        {
           "id": "deposit",
           "kind": "game_action",
           "action": "pc_deposit",
-          "args": {"species": ["{species}"]},
-          "why": "Deposit {species} so party slot 6 is free again."
+          "args": {"species": ["{species}"], "evolved": true},
+          "why": "Deposit {species}, or the stage it evolved into, so party slot 6 is free again."
         },
         {
           "id": "outside",

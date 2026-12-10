@@ -90,6 +90,34 @@ let test_frlg_lines _ =
     |> List.map (fun (l : Frlg_actions.Census_ledger.line) -> l.species))
     (equal_to ~printer:(String.concat ",") [])
 
+module Ev = Frlg_actions.Evolve_catch
+
+let test_evolve _ =
+  let ledger = Result.get_ok (Dex_needs.load_ledger ()) in
+  let paths species =
+    List.find_map
+      (fun ((l : Frlg_actions.Census_ledger.line), p) ->
+        if l.species = species then Some p else None)
+      ledger
+  in
+  let gloom = { Ev.into = "gloom"; by = Level 21 } in
+  assert_that (paths "oddish")
+    (equal_to
+       (Some
+          [
+            ("gloom", [ gloom ]);
+            ( "vileplume",
+              [ gloom; { into = "vileplume"; by = Stone "leaf-stone" } ] );
+          ]));
+  let bad =
+    Yojson.Safe.from_string
+      {|{"format": "gamepilot-living-dex/1", "needs": [{"species": "oddish",
+         "wanted": 2, "evolve": [{"from": "gloom", "into": "vileplume",
+         "stone": "leaf-stone"}]}]}|}
+  in
+  assert_bool "a step from a stage not reached"
+    (is_error (Dex_needs.decode_ledger ~where:"" bad))
+
 let () =
   run_test_tt_main
     ("dex_needs"
@@ -98,4 +126,5 @@ let () =
            "FireRed's requirement" >:: test_frlg_requirement;
            "also: the evolutions a census counts as the line" >:: test_also;
            "FireRed's lines" >:: test_frlg_lines;
+           "evolve: each stage's steps" >:: test_evolve;
          ])
