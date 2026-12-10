@@ -1,3 +1,7 @@
+(* The lead's strip reads about (246, 202, 0). {!Main_menu.cursor} also needs
+   the other rows slate, which they are not over a bright background (the
+   translucent panel reads up to (96, 131, 152) over the sky). *)
+
 let party : Switch.Native_box.t = { x = 250; y = 175; w = 80; h = 25 }
 let rows = 3
 let party_id = "sv.menu_party"
@@ -11,6 +15,7 @@ let probes ~picture =
   List.concat_map
     (fun (id, box) -> Switch.Box_color.probe ~picture ~id box)
     strips
+  @ Main_menu.party_probes ~picture
 
 (* The highlight's spread: about 3 on most menus, but 10 to 14 on the lead
    party card over some backgrounds, where a tighter limit reads the open menu
@@ -29,5 +34,7 @@ let lit m (id, _) =
       && (Switch.Solid_color.sum s.stddev <= max_spread
          || (id = party_id && s.mean.b <= max_text_blue))
 
-let shown m = List.exists (lit m) strips
 let on_lead_card m = lit m (party_id, party)
+
+let shown m =
+  List.exists (lit m) strips || Option.is_some (Main_menu.party_cursor m)

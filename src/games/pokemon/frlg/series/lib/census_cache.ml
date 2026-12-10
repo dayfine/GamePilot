@@ -15,9 +15,8 @@ let key = function
 
 let census_path ?dir save = Filename.concat (dir_of dir) (key save ^ ".json")
 let pass_path ?dir save = Filename.concat (dir_of dir) (key save ^ ".last-pass")
-
-let pending_path ?dir save =
-  Filename.concat (dir_of dir) (key save ^ ".pending.json")
+let beside ?dir save suffix = Filename.concat (dir_of dir) (key save ^ suffix)
+let pending_path ?dir save = beside ?dir save ".pending.json"
 
 let mtime path =
   Result.value ~default:None
@@ -30,6 +29,7 @@ let rec make_dir d =
     Unix.mkdir d dir_perm)
 
 let ensure_dir d = Repo_io.File_io.result (fun () -> make_dir d)
+let ensure_folder ?dir () = ensure_dir (dir_of dir)
 
 let store ?dir save json =
   let* () = ensure_dir (dir_of dir) in

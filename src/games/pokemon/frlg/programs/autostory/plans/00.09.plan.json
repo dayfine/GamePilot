@@ -35,7 +35,7 @@
       {
         "id": "below_liam_line",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "PewterCity_Gym",
@@ -84,7 +84,7 @@
       {
         "id": "before_brock",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
           "target": {
             "map": "PewterCity_Gym",
