@@ -12,8 +12,7 @@ type fake = {
   boxes : string option array array;
   titles : string array;
   mutable box : int;
-  mutable on_title : bool;
-  mutable slot : int;  (** 0-based *)
+  mutable at : Box_hand.spot;  (** where the hand is ({!Box_hand.step}) *)
   mutable quick : bool;
   mutable held : string option;
   mutable shifts_with_ace : int;
@@ -24,8 +23,8 @@ type fake = {
 }
 
 let note f s = f.trace <- s :: f.trace
-let here f = f.boxes.(f.box).(f.slot)
-let set f v = f.boxes.(f.box).(f.slot) <- v
+let here f = match f.at with Slot s -> f.boxes.(f.box).(s) | _ -> None
+let set f v = match f.at with Slot s -> f.boxes.(f.box).(s) <- v | _ -> ()
 
 let a_on_slot f =
   match (f.held, here f) with
@@ -42,28 +41,19 @@ let a_on_slot f =
 
 let press f (b : Wire.button) =
   note f (Wire.string_of_button b);
-  match b with
-  | Up when not f.on_title ->
-      if f.slot < 6 then f.on_title <- true else f.slot <- f.slot - 6
-  | Down when f.on_title ->
-      f.on_title <- false;
-      f.slot <- 2
-  | Right when f.on_title -> f.box <- (f.box + 1) mod 14
-  | Left when f.on_title -> f.box <- (f.box + 13) mod 14
-  | Down -> f.slot <- f.slot + 6
-  | Right -> f.slot <- f.slot + 1
-  | Left -> f.slot <- f.slot - 1
-  | Select -> if not f.quick_lost then f.quick <- not f.quick
-  | A when not f.on_title -> a_on_slot f
-  | _ -> ()
+  match (f.at, b) with
+  | _, Select -> if not f.quick_lost then f.quick <- not f.quick
+  | Slot _, A -> a_on_slot f
+  | Title, Right -> f.box <- (f.box + 1) mod 14
+  | Title, Left -> f.box <- (f.box + 13) mod 14
+  | at, b -> Option.iter (fun s -> f.at <- s) (Box_hand.step at b)
 
 let steps f : T.game_steps =
   {
     open_move_pokemon =
       (fun () ->
         note f "open";
-        f.on_title <- false;
-        f.slot <- 0);
+        f.at <- Slot 0);
     press = press f;
     read_title =
       (fun cs ->
@@ -74,7 +64,7 @@ let steps f : T.game_steps =
     hand_quick =
       (fun () ->
         (* The reader looks only at the first slot. *)
-        if f.on_title || f.slot <> 0 then Some false else Some f.quick);
+        if f.at <> Slot 0 then Some false else Some f.quick);
     await_alive = (fun name -> f.alive && f.titles.(f.box) = name);
     close = (fun () -> note f "close");
   }
@@ -96,8 +86,7 @@ let make ?(partner_at = Some (1, 1)) ?(box = 2) ?(quick_lost = false)
     boxes;
     titles;
     box;
-    on_title = false;
-    slot = 0;
+    at = Slot 0;
     quick = false;
     held = None;
     shifts_with_ace = 0;
@@ -138,8 +127,8 @@ let cases =
       ~trigger:{ trigger with partner_box = 5; partner_slot = Some 9 }
       "the partner fetched from Box 5 slot 9: two scrolls right, down a row"
       (fun () -> make ~partner_at:(Some (5, 9)) ())
-      "ok: open Up Down Left Up Right Right Down Down Up Left Left Select Down \
-       Right Right A Up Up Left Left Down Left A Up Down Left Left A Right A A \
+      "ok: open Up Down Left Up Right Right Down Down Up Left Left Select Up \
+       Down Down A Start Left Left Down Left A Up Down Left Left A Right A A \
        Left A Select Up close; shifts 2, box3 0x0351 magikarp, quick false";
     case "Box 1 slot 1 empty: the partner is the first Pokémon, in slot 2"
       (fun () -> make ~box:0 ~partner_at:(Some (1, 2)) ())
@@ -150,27 +139,24 @@ let cases =
     case "Box 1 empty but slot 30: read slot by slot to the last"
       (fun () -> make ~partner_at:(Some (1, 30)) ())
       "ok: open Up Down Left Up Left Left Down Left Left Right Right Right \
-       Right Right Down Left Left Left Left Left Right Right Right Right Right \
-       Down Left Left Left Left Left Right Right Right Right Right Down Left \
-       Left Left Left Left Right Right Right Right Right Down Left Left Left \
-       Left Left Right Right Right Right Right Up Up Up Up Left Left Left Left \
-       Left Select Down Down Down Down Right Right Right Right Right A Up Up \
-       Up Up Up Right Right Down Left A Up Down Left Left A Right A A Left A \
-       Select Up close; shifts 2, box3 0x0351 magikarp, quick false";
+       Right Right Down Right Right Right Right Right Right Down Right Right \
+       Right Right Right Right Down Right Right Right Right Right Right Down \
+       Right Right Right Right Right Right Start Down Left Left Select Up Up \
+       Up Left A Start Right Right Down Left A Up Down Left Left A Right A A \
+       Left A Select Up close; shifts 2, box3 0x0351 magikarp, quick false";
     case
       ~trigger:{ trigger with partner_box = 3 }
       "the partner searched in Box 3: from slot 3, past 0x0351"
       (fun () -> make ~partner_at:(Some (3, 4)) ())
-      "ok: open Up Down Left Up Down Right Left Left Left Select Right Right \
-       Right A Up Down Left A Up Down Left Left A Right A A Left A Select Up \
-       close; shifts 2, box3 0x0351 magikarp, quick false";
+      "ok: open Up Down Left Up Down Right Left Left Left Select Up Down Right \
+       A Up Down Left A Up Down Left Left A Right A A Left A Select Up close; \
+       shifts 2, box3 0x0351 magikarp, quick false";
     case "no Pokémon in the partner's box: refused before a SELECT"
       (fun () -> make ~partner_at:(Some (2, 1)) ())
       "ace_partner_missing: open Up Down Left Up Left Left Down Left Left \
-       Right Right Right Right Right Down Left Left Left Left Left Right Right \
-       Right Right Right Down Left Left Left Left Left Right Right Right Right \
-       Right Down Left Left Left Left Left Right Right Right Right Right Down \
-       Left Left Left Left Left Right Right Right Right Right; shifts 0, box3 \
+       Right Right Right Right Right Down Right Right Right Right Right Right \
+       Down Right Right Right Right Right Right Down Right Right Right Right \
+       Right Right Down Right Right Right Right Right Right; shifts 0, box3 \
        0x0351 -, quick false";
     case
       ~trigger:{ trigger with partner_slot = Some 1 }

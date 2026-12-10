@@ -9,7 +9,12 @@ open Frlg_actions
 module P = Living_dex_plan
 module S = Pc_deposit_steps
 
-type area = Title | In_box of int | Party_button | In_party of int
+type area =
+  | Title
+  | In_box of int
+  | Party_button
+  | Close_button
+  | In_party of int
 
 type fake = {
   mutable area : area;
@@ -58,29 +63,34 @@ let put st sp =
   | _ -> ()
 
 let turn st d = st.cur_box <- ((st.cur_box - 1 + d + 14) mod 14) + 1
-let col_step p d = (p / 6 * 6) + (((p mod 6) + d + 6) mod 6)
 
-let up st =
-  match st.area with
-  | Title -> st.area <- Party_button
-  | In_box p -> st.area <- (if p >= 6 then In_box (p - 6) else Title)
-  | In_party p -> st.area <- In_party (if p = 0 then 6 else p - 1)
-  | Party_button -> st.area <- In_box 24
+let spot = function
+  | Title -> Some Box_hand.Title
+  | In_box p -> Some (Box_hand.Slot p)
+  | Party_button -> Some (Box_hand.Button 0)
+  | Close_button -> Some (Box_hand.Button 1)
+  | In_party _ -> None
 
-let down st =
-  match st.area with
-  | Title -> st.area <- In_box 2
-  | In_box p ->
-      st.area <- (if p + 6 >= 30 then Party_button else In_box (p + 6))
-  | In_party p -> st.area <- In_party (if p = 6 then 0 else p + 1)
-  | Party_button -> st.area <- Title
+let area_of : Box_hand.spot -> area = function
+  | Title -> Title
+  | Slot p -> In_box p
+  | Button 0 -> Party_button
+  | Button _ -> Close_button
 
-let side st d =
-  match st.area with
-  | Title -> turn st d
-  | In_box p -> st.area <- In_box (col_step p d)
-  | In_party p when d > 0 && p > 0 -> st.area <- In_box 0
-  | _ -> ()
+(* The box screen as Box_hand moves the hand; the party panel as pret's
+   HandleInput_InParty. *)
+let move st (b : Wire.button) =
+  match (st.area, b) with
+  | Title, (Left | Right) -> turn st (if b = Left then -1 else 1)
+  | In_party p, Up -> st.area <- In_party (if p = 0 then 6 else p - 1)
+  | In_party p, Down -> st.area <- In_party (if p = 6 then 0 else p + 1)
+  | In_party p, Right when p > 0 -> st.area <- In_box 0
+  | In_party _, _ -> ()
+  | area, b ->
+      Option.iter
+        (fun s ->
+          Option.iter (fun n -> st.area <- area_of n) (Box_hand.step s b))
+        (spot area)
 
 let a st =
   match (st.area, st.menu_open) with
@@ -95,10 +105,8 @@ let a st =
           st.holding <- None)
 
 let press st = function
-  | Wire.Up -> up st
-  | Wire.Down -> down st
-  | Wire.Left -> side st (-1)
-  | Wire.Right -> side st 1
+  | (Wire.Up | Wire.Down | Wire.Left | Wire.Right | Wire.Start) as b ->
+      move st b
   | Wire.A -> a st
   | Wire.B -> (
       if st.menu_open then st.menu_open <- false

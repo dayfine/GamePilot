@@ -414,6 +414,11 @@
   gamepilot.frlg_actions))
 
 (test
+ (name test_box_hand)
+ (modules test_box_hand)
+ (libraries ounit2 matchers gamepilot.wire gamepilot.frlg_actions))
+
+(test
  (name test_move_pokemon)
  (modules test_move_pokemon)
  (libraries
