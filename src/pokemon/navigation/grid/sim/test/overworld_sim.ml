@@ -9,8 +9,14 @@ include Overworld_game
 
 (* What a step does beyond moving the player: [Wild_battle_flash_missed] is a
    battle whose flash the walker does not see, only its screen seconds later,
-   as the fork's SimEncounter's seen_late. *)
-type step_fault = Walks | Wild_battle | Wild_battle_flash_missed
+   as the fork's SimEncounter's seen_late; [Wild_battle_after_hold ms] one whose
+   flash shows only [ms] after the hold that walked onto it ended, as on Mt.
+   Ember on console B. *)
+type step_fault =
+  | Walks
+  | Wild_battle
+  | Wild_battle_flash_missed
+  | Wild_battle_after_hold of int
 
 (* What a step onto a warp does: [Dead_warp] leaves the player where they
    were, with no fade, as a wall would. *)
@@ -28,6 +34,11 @@ type faults = {
   fade_in_ms : int;
       (** After every warp's fade the new map shows but takes no input for this
           long, as the fork's SimTiming fade_in. *)
+  battle_seen_late_ms : int;
+      (** Every wild battle's flash and screen show this much later: the
+          Switch's video lag (about 200 ms on console B), against which the
+          walker's flash delay, measured on mGBA, places the battle a tile too
+          far on a running leg. *)
 }
 
 let no_faults =
@@ -37,6 +48,7 @@ let no_faults =
     drops_turn_tap = (fun _ -> false);
     late_fade_ms = 0;
     fade_in_ms = 0;
+    battle_seen_late_ms = 0;
   }
 
 type ('world, 'screen) t = {
@@ -46,6 +58,11 @@ type ('world, 'screen) t = {
   faults : faults;
   mutable place : Connected_maps.place;
   mutable facing : Direction.t;
+  mutable scene : int;
+      (** Which screen the map scrolls on: a new one after each warp. *)
+  mutable camera : Tile_pos.t;
+      (** How far the map has scrolled on [scene], in tiles: a step each step
+          taken, as the screen follows the player across a map's edge too. *)
   mutable free_at : int;  (** From this ms the game takes the D-pad. *)
   mutable battle : bool;  (** A wild battle shows or is about to. *)
   mutable taps_from : int;  (** Taps count from this ms: a battle's lockout. *)
@@ -93,6 +110,7 @@ let fade t ~ends =
   note t "warped to %s." (place_text t)
 
 let wild_battle t ~flash ~at =
+  let at = at + t.faults.battle_seen_late_ms in
   t.battle <- true;
   t.free_at <- max_int;
   let timing = timing t and screens = screens t in
@@ -105,7 +123,24 @@ let wild_battle t ~flash ~at =
   note t "a wild battle on %s%s." (place_text t)
     (if flash then "" else " (flash missed)")
 
+(* The tiles a step scrolls the map: to its tile on the same map, one tile
+   its way across an edge. *)
+let scrolled t (step : Connected_maps.place Grid_planning.Leg.step) =
+  if step.next.map = t.place.map then
+    Tile_pos.
+      {
+        x = step.next.tile.x - t.place.tile.x;
+        y = step.next.tile.y - t.place.tile.y;
+      }
+  else Tile_pos.next { x = 0; y = 0 } step.facing
+
 let move t (step : Connected_maps.place Grid_planning.Leg.step) =
+  (if step.warped then (
+     t.scene <- t.scene + 1;
+     t.camera <- { x = 0; y = 0 })
+   else
+     let d = scrolled t step in
+     t.camera <- { x = t.camera.x + d.x; y = t.camera.y + d.y });
   t.place <- step.next;
   t.facing <- step.facing;
   t.steps <- t.steps + 1
@@ -146,6 +181,9 @@ and walk_step t d step ~running ~at ~until =
     match t.faults.step t.steps step with
     | Wild_battle -> wild_battle t ~flash:true ~at:battle_at
     | Wild_battle_flash_missed -> wild_battle t ~flash:false ~at:battle_at
+    | Wild_battle_after_hold ms ->
+        let flash_at = max (battle_at + (timing t).flash_ms) (until + ms) in
+        wild_battle t ~flash:true ~at:(flash_at - (timing t).flash_ms)
     | Walks -> take_steps t d ~running ~at:ends ~until
 
 (* A hold that starts facing another way loses a walking tile to the turn. *)
@@ -214,6 +252,8 @@ let create ?(faults = no_faults) ~game world place facing =
       faults;
       place;
       facing;
+      scene = 0;
+      camera = { x = 0; y = 0 };
       free_at = 0;
       battle = false;
       taps_from = 0;
