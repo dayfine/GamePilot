@@ -349,10 +349,11 @@ A species whose shinies already reach its wanted count is skipped; one the file 
 one. A species still short of more than one runs its first catch checkpoint once per copy
 (`[Checkpoints] 35-switch-caterpie: 2 copies to catch`), and skips its later ones.
 
-With `--options evolve=metapod:7,butterfree:10`, a catch plan's `evolve` step feeds Rare Candies
-until each level evolution and uses the stone a step names, and the deposit stores what the catch
-became. Keep Rare Candies and those stones in the bag: `--preflight --from <id> --options evolve=...`
-checks them.
+A copy for a later stage the census lacks evolves before its deposit: the catch plan's `evolve`
+step feeds Rare Candies until each level evolution and uses the stone where the requirement's
+`evolve` names one (`[Checkpoints] 35-switch-caterpie: a copy for butterfree
+(evolve=metapod:7,butterfree:10)`), and the deposit stores what it became. Keep Rare Candies and
+those stones in the bag: `--preflight --from <id> --options evolve=...` checks them.
 
 The run prints each
 line's have (`[Census] horsea: 2 shiny of 2 wanted ...`), and the census's own run shows them on the

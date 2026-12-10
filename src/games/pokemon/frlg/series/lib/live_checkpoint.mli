@@ -45,6 +45,9 @@ type setup = {
 
 type checkpoint = {
   id : string;  (** The plan file's name, e.g. ["mg-04"]. *)
+  options : Run_options.t;
+      (** The run's [--options]: the setup's, or a catch copy's with [evolve]
+          (Census_command.filter). *)
   plan : Plan.t;
   at : Pose.observed option;
       (** Known position before this checkpoint starts, carried from the
