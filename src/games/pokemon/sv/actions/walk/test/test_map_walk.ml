@@ -964,10 +964,106 @@ let test_battle_before_a_walk_checks_the_read _ =
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that (List.rev !turns) (equal_to [ 0. ])
 
+(* Scarlet 09.09 testing-1 (2026-12-10), dogleg_north: a battle came at the
+   end of a 4486 ms ride from (1502, 674) at 140 deg that had stalled near
+   (1507, 693). After it the minimap read (1555, 675), 50 px east of the
+   player, then (1554, 703), near the hold's dead-reckoned end. Off the ride's
+   line, the first read is checked on the map, which reads the player at
+   (1505, 684); the walk heads from there down the leg, not back west at 198
+   deg or 219 deg from a misread. *)
+let test_09_09_jump_after_a_battle_is_checked_on_the_map _ =
+  let calls, read_on_map = map_reads (Ok (pt 1505. 684.)) in
+  let steps, turns, _ =
+    fake_game_steps ~read_on_map
+      ~interrupts:(ref [ MW.Continue; MW.Battle_over ])
+      [
+        Some (pt 1502. 674.);
+        Some (pt 1555. 675.);
+        Some (pt 1554. 703.);
+        Some (pt 1540. 720.);
+      ]
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Ride [ wp "dogleg_north" 1540. 720. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  (match !calls with
+  | [ (c, _) ] ->
+      assert_bool "map checked at the ride's end"
+        (Float.hypot (c.x -. 1540.) (c.y -. 720.) < 2.)
+  | _ -> assert_failure "expected one map check");
+  match List.rev !turns with
+  | _ :: second :: _ ->
+      assert_bool "the second walk heads down the leg"
+        (Float.abs (second -. Leg.bearing (pt 1505. 684.) (pt 1540. 720.)) < 1.)
+  | _ -> assert_failure "expected two walks"
+
+(* A battle 3000 ms into a 200 px ride north; the map check confirms the
+   player 30 px east of the leg's line. The walk rides back onto the line 15 px
+   ahead of its nearest point, (100, 247), then on north; never straight to
+   the waypoint across the off-road ground. *)
+let test_walk_rejoins_the_leg_line_after_a_battle _ =
+  let _, read_on_map = map_reads (Ok (pt 130. 262.)) in
+  let steps, turns, _ =
+    fake_game_steps ~read_on_map ~held:(ref [ 3000 ])
+      ~interrupts:(ref [ MW.Continue; MW.Battle_over ])
+      [
+        Some (pt 100. 300.);
+        Some (pt 130. 262.);
+        Some (pt 100. 247.);
+        Some (pt 100. 100.);
+      ]
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Ride [ wp "north" 100. 100. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that
+    (List.map Float.round (List.rev !turns))
+    (equal_to
+       ~printer:(fun l -> String.concat "," (List.map string_of_float l))
+       [ 0.; Float.round (Leg.bearing (pt 130. 262.) (pt 100. 247.)); 0. ])
+
+let test_leg_line_rejoin _ =
+  let line = (pt 100. 300., pt 100. 100.) in
+  let rejoin p = Sv_walk.Leg_line.rejoin line p in
+  assert_that (rejoin (pt 105. 200.)) (equal_to None);
+  assert_that (rejoin (pt 130. 108.)) (equal_to None);
+  assert_that (rejoin (pt 130. 262.)) (equal_to (Some (pt 100. 247.)))
+
+(* 09.09 run 7: after a battle the minimap jumped to one far spot twice, and
+   the map check read the player 30 px off the ride; that read is where the
+   walk goes on from, not checked on the map a second time. *)
+let test_map_read_after_a_battle_is_not_checked_again _ =
+  let calls, read_on_map = map_reads (Ok (pt 130. 262.)) in
+  let steps, _, _ =
+    fake_game_steps ~read_on_map ~held:(ref [ 3000 ])
+      ~interrupts:(ref [ MW.Continue; MW.Battle_over ])
+      [
+        Some (pt 100. 300.);
+        Some (pt 300. 300.);
+        Some (pt 300. 300.);
+        Some (pt 100. 247.);
+        Some (pt 100. 100.);
+      ]
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Ride [ wp "north" 100. 100. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !calls) (equal_to 1)
+
 let () =
   run_test_tt_main
     ("Sv_walk.Map_walk"
     >::: [
+           "a map read after a battle is not checked again"
+           >:: test_map_read_after_a_battle_is_not_checked_again;
+           "09.09: a jump after a battle is checked on the map"
+           >:: test_09_09_jump_after_a_battle_is_checked_on_the_map;
+           "a walk rejoins the leg's line after a battle"
+           >:: test_walk_rejoins_the_leg_line_after_a_battle;
+           "the leg line's rejoin point" >:: test_leg_line_rejoin;
            "a leg interrupted again and again fails"
            >:: test_endless_interrupts_fail;
            "each waypoint counts its own interrupts"

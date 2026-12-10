@@ -22,13 +22,15 @@ the options again (the fork's return from SID Helper).
 - a member knows cut (cut_tree)
 - a member knows fly (fly)
 - a member knows surf (surf)
+- a member knows strength (push_boulder)
 - the cascade badge (cut_tree)
 - the thunder badge (fly)
 - the soul badge (surf)
+- the rainbow badge (push_boulder)
 - money at least ¥5900 (all the purchases)
 - poke-ball at least x5 (capture)
-- nugget at least x2 (mart_sell)
 - rare-candy at least x1 (use_item)
+- nugget at least x4 (mart_sell)
 <!-- /generated -->
 
 ## Running it
@@ -47,7 +49,7 @@ Fly, with the commands below.
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 18.03b-viridian-gym-out-heal --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.06-league-champion-hof --mode verification
 ```
 <!-- /generated -->
 
@@ -140,8 +142,24 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 18.0
 | 18.02-viridian-gym-to-giovanni | Viridian Gym: Takashi, to Giovanni |
 | 18.03-viridian-gym-giovanni | Viridian Gym: Giovanni and the EARTHBADGE |
 | 18.03b-viridian-gym-out-heal | Out of the gym, Fly to Viridian's Center and heal |
+| 19.01-lavender-restock | Restock before the Route 22 rival: Super Potions and status heals at Lavender's Mart |
+| 19.02-route22-approach | Route 22, to the east end of the rival's road |
+| 19.03-route22-rival | The rival on Route 22, at the road's east end |
+| 19.04-route22-gate | Route 22's north gate: the Boulder Badge guard, onto Route 23 |
+| 19.05-route23-badges-surf | Route 23: the seven badge guards and the Surf stretch, to Victory Road's mouth |
+| 19.06-victory-road-strength | Victory Road: HM04 Strength over Water Pulse, into the cave |
+| 19.07a-victory-road-1f | Victory Road 1F: the boulder onto the floor switch, up to 2F |
+| 19.07b-victory-road-2f-3f | Victory Road 2F and 3F: the west boulder and the north boulder onto their switches |
+| 19.07c-victory-road-3f-hole-exit | Victory Road 3F's hole: a boulder down to 2F, onto its switch, out to Route 23 |
+| 19.08-indigo-plateau-heal | Victory Road's exit to Indigo Plateau: heal at its Center |
+| 20.01-indigo-prep-shop | Indigo Plateau: the Magikarp from BOX 1, Full Restores before the Elite Four |
+| 20.02-league-lorelei | The League: Lorelei |
+| 20.03-league-bruno | The League: Bruno |
+| 20.04-league-agatha | The League: Agatha |
+| 20.05-league-lance | The League: Lance |
+| 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: 8d9dce4d2e76 -->
+<!-- plans: c864c41fea14 -->
 <!-- /generated -->
 
 ## When it stops
@@ -233,6 +251,22 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 18.0
 | 18.02-viridian-gym-to-giovanni | at the start, ViridianCity_Gym |
 | 18.03-viridian-gym-giovanni | at the start, ViridianCity_Gym |
 | 18.03b-viridian-gym-out-heal | a member knows fly (fly); the thunder badge (fly); at the start, ViridianCity_Gym |
+| 19.01-lavender-restock | a member knows fly (fly); the thunder badge (fly); money at least ¥13000 (mart); at the start, ViridianCity_PokemonCenter_1F |
+| 19.02-route22-approach | at the start, ViridianCity |
+| 19.03-route22-rival | at the start, Route22 |
+| 19.04-route22-gate | at the start, Route22 |
+| 19.05-route23-badges-surf | a member knows surf (surf); the soul badge (surf); at the start, Route23 |
+| 19.06-victory-road-strength | at the start, Route23 |
+| 19.07a-victory-road-1f | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, VictoryRoad_1F |
+| 19.07b-victory-road-2f-3f | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, VictoryRoad_2F |
+| 19.07c-victory-road-3f-hole-exit | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, VictoryRoad_3F |
+| 19.08-indigo-plateau-heal | at the start, Route23 |
+| 20.01-indigo-prep-shop | a member knows fly (fly); the thunder badge (fly); money at least ¥52650 (mart, mart, mart); nugget at least x2 (mart_sell); at the start, IndigoPlateau_PokemonCenter_1F |
+| 20.02-league-lorelei | at the start, IndigoPlateau_PokemonCenter_1F |
+| 20.03-league-bruno | at the start, PokemonLeague_BrunosRoom |
+| 20.04-league-agatha | at the start, PokemonLeague_AgathasRoom |
+| 20.05-league-lance | at the start, PokemonLeague_LancesRoom |
+| 20.06-league-champion-hof | at the start, PokemonLeague_LancesRoom |
 <!-- /generated -->
 
 ## Known limits

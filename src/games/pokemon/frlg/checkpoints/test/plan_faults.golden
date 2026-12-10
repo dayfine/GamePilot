@@ -1144,6 +1144,286 @@ below_warren_line: dropped turn tap: 4 variants, 1 fail; first: turn tap 8: FAIL
 == autostory/plans/18.03b-viridian-gym-out-heal.plan.json
 to_exit_spinners: dropped turn tap: 3 variants, 0 fail
 below_center_door: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on ViridianCity (26, 27) south, not the target
+== autostory/plans/19.01-lavender-restock.plan.json
+viridian_outside: late warp fade: 1 variants, 0 fail
+viridian_outside: slow fade-in after every warp: 1 variants, 0 fail
+viridian_outside: warp no-op once: 1 variants, 0 fail
+viridian_outside: warp no-op: 1 variants, 0 fail
+viridian_outside: dropped turn tap: 1 variants, 0 fail
+lavender_mart_clerk: late warp fade: 1 variants, 0 fail
+lavender_mart_clerk: slow fade-in after every warp: 1 variants, 0 fail
+lavender_mart_clerk: warp no-op once: 1 variants, 0 fail
+lavender_mart_clerk: warp no-op: 1 variants, 0 fail
+lavender_mart_clerk: dropped turn tap: 3 variants, 1 fail; first: turn tap 5: FAILED: on LavenderTown_Mart (4, 3) north, not the target
+out_of_lavender_mart: late warp fade: 1 variants, 0 fail
+out_of_lavender_mart: slow fade-in after every warp: 1 variants, 0 fail
+out_of_lavender_mart: warp no-op once: 1 variants, 0 fail
+out_of_lavender_mart: warp no-op: 1 variants, 0 fail
+out_of_lavender_mart: dropped turn tap: 1 variants, 0 fail
+== autostory/plans/19.02-route22-approach.plan.json
+route22_east_of_trigger: wild battle: 3 variants, 0 fail
+route22_east_of_trigger: wild battle, flash missed: 3 variants, 3 fail; first: wild step 1 (Route22 (36, 13)): FAILED: on Route22 (36, 13) north, reckoned on Route22 (34, 5) west
+route22_east_of_trigger: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: leg_blocked: north: a message at every hold; more than one sign could be ahead
+route22_east_of_trigger: wild battle, flash seen late: 2 variants, 2 fail; first: wild step 1 (Route22 (36, 13)): FAILED: on Route22 (34, 6) west, reckoned on Route22 (34, 5) west
+== autostory/plans/19.04-route22-gate.plan.json
+above_route22_ledge: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on Route22 (18, 5) south, reckoned on Route22 (18, 7) south
+route22_west_fence: wild battle: 2 variants, 0 fail
+route22_west_fence: wild battle, flash missed: 2 variants, 2 fail; first: wild step 1 (Route22 (18, 10)): FAILED: on Route22 (18, 10) south, reckoned on Route22 (4, 7) west
+route22_west_fence: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on Route22 (10, 9) west, reckoned on Route22 (4, 7) west
+route22_west_fence: wild battle, flash seen late: 2 variants, 0 fail
+align_gate_door: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on Route22 (6, 7) east, reckoned on Route22 (8, 7) east
+below_gate_guard_trigger: late warp fade: 1 variants, 0 fail
+below_gate_guard_trigger: slow fade-in after every warp: 1 variants, 0 fail
+below_gate_guard_trigger: warp no-op once: 1 variants, 0 fail
+below_gate_guard_trigger: warp no-op: 1 variants, 0 fail
+below_gate_guard_trigger: dropped turn tap: 1 variants, 0 fail
+== autostory/plans/19.05-route23-badges-surf.plan.json
+cascade_guard_approach: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Route23 (11, 150) north, reckoned on Route23 (13, 150) north
+thunder_guard_approach: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Route23 (9, 141) north, reckoned on Route23 (7, 141) north
+rainbow_guard_approach: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route23 (12, 124) east, not the target
+soul_shore: dropped turn tap: 2 variants, 0 fail
+soul_guard_approach: wild battle: 2 variants, 0 fail
+soul_guard_approach: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (Route23 (13, 116)): FAILED: on Route23 (13, 116) north, reckoned on Route23 (13, 113) north
+soul_guard_approach: wild battle, flash seen late: 2 variants, 0 fail
+marsh_guard_approach: wild battle: 9 variants, 2 fail; first: wild step 19 (Route23 (15, 95)): FAILED: on Route23 (11, 95) north, reckoned on Route23 (9, 95) north
+marsh_guard_approach: wild battle, flash missed: 9 variants, 9 fail; first: wild step 1 (Route23 (14, 112)): FAILED: on Route23 (8, 97) north, reckoned on Route23 (9, 95) north
+marsh_guard_approach: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route23 (9, 95) west, not the target
+marsh_guard_approach: wild battle, flash seen late: 5 variants, 3 fail; first: wild step 7 (Route23 (15, 107)): FAILED: on Route23 (9, 96) north, reckoned on Route23 (9, 95) north
+marsh_guard_approach: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 1 (Route23 (14, 112)): FAILED: on Route23 (8, 97) north, reckoned on Route23 (9, 95) north
+land_below_volcano: wild battle: 6 variants, 0 fail
+land_below_volcano: wild battle, flash missed: 6 variants, 6 fail; first: wild step 1 (Route23 (9, 93)): FAILED: on Route23 (9, 93) north, reckoned on Route23 (17, 77) north
+land_below_volcano: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Route23 (15, 77) north, reckoned on Route23 (17, 77) north
+land_below_volcano: wild battle, flash seen late: 4 variants, 0 fail
+volcano_guard_approach: wild battle: 2 variants, 0 fail
+volcano_guard_approach: wild battle, flash missed: 2 variants, 2 fail; first: wild step 1 (Route23 (17, 67)): FAILED: on Route23 (17, 67) north, reckoned on Route23 (12, 62) north
+volcano_guard_approach: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Route23 (14, 62) north, reckoned on Route23 (12, 62) north
+volcano_guard_approach: wild battle, flash seen late: 2 variants, 2 fail; first: wild step 1 (Route23 (17, 67)): FAILED: on Route23 (12, 63) north, reckoned on Route23 (12, 62) north
+earth_guard_approach: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route23 (5, 38) north, reckoned on Route23 (5, 36) north
+== autostory/plans/19.07a-victory-road-1f.plan.json
+behind_boulder_1: wild battle: 4 variants, 0 fail
+behind_boulder_1: wild battle, flash missed: 4 variants, 3 fail; first: wild step 1 (VictoryRoad_1F (10, 20)): FAILED: on VictoryRoad_1F (11, 19) east, reckoned on VictoryRoad_1F (7, 17) east
+behind_boulder_1: dropped turn tap: 3 variants, 0 fail
+behind_boulder_1: wild battle, flash seen late: 3 variants, 0 fail
+behind_boulder_1: wild battle seen after a hold to a wall: 2 variants, 2 fail; first: wild step 2 (VictoryRoad_1F (9, 20)): FAILED: on VictoryRoad_1F (10, 19) east, reckoned on VictoryRoad_1F (7, 17) east
+by_boulder_2_corner: wild battle: 1 variants, 0 fail
+by_boulder_2_corner: wild battle, flash missed: 1 variants, 0 fail
+by_boulder_2_corner: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_1F (7, 18) west, reckoned on VictoryRoad_1F (6, 18) west
+by_boulder_2_corner: wild battle, flash seen late: 1 variants, 0 fail
+behind_boulder_2: wild battle: 1 variants, 0 fail
+behind_boulder_2: wild battle, flash missed: 1 variants, 0 fail
+behind_boulder_2: dropped turn tap: 1 variants, 0 fail
+behind_boulder_2: wild battle, flash seen late: 1 variants, 0 fail
+by_boulder_3_corner: wild battle: 2 variants, 0 fail
+by_boulder_3_corner: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (VictoryRoad_1F (10, 19)): FAILED: on VictoryRoad_1F (10, 19) west, reckoned on VictoryRoad_1F (10, 20) south
+by_boulder_3_corner: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on Route23 (5, 29) south, reckoned on VictoryRoad_1F (10, 20) south
+by_boulder_3_corner: wild battle, flash seen late: 2 variants, 0 fail
+behind_boulder_3: wild battle: 1 variants, 0 fail
+behind_boulder_3: wild battle, flash missed: 1 variants, 0 fail
+behind_boulder_3: dropped turn tap: 1 variants, 0 fail
+behind_boulder_3: wild battle, flash seen late: 1 variants, 0 fail
+by_boulder_4_corner: wild battle: 1 variants, 0 fail
+by_boulder_4_corner: wild battle, flash missed: 1 variants, 0 fail
+by_boulder_4_corner: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_1F (12, 18) west, reckoned on VictoryRoad_1F (11, 18) west
+by_boulder_4_corner: wild battle, flash seen late: 1 variants, 0 fail
+behind_boulder_4: wild battle: 1 variants, 0 fail
+behind_boulder_4: wild battle, flash missed: 1 variants, 0 fail
+behind_boulder_4: dropped turn tap: 1 variants, 0 fail
+behind_boulder_4: wild battle, flash seen late: 1 variants, 0 fail
+by_boulder_5_corner: wild battle: 1 variants, 0 fail
+by_boulder_5_corner: wild battle, flash missed: 1 variants, 0 fail
+by_boulder_5_corner: dropped turn tap: 1 variants, 0 fail
+by_boulder_5_corner: wild battle, flash seen late: 1 variants, 0 fail
+behind_boulder_5: wild battle: 1 variants, 0 fail
+behind_boulder_5: wild battle, flash missed: 1 variants, 0 fail
+behind_boulder_5: dropped turn tap: 1 variants, 0 fail
+behind_boulder_5: wild battle, flash seen late: 1 variants, 0 fail
+by_boulder_6_corner: wild battle: 2 variants, 0 fail
+by_boulder_6_corner: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (VictoryRoad_1F (20, 15)): FAILED: on VictoryRoad_1F (20, 15) north, reckoned on VictoryRoad_1F (20, 14) north
+by_boulder_6_corner: dropped turn tap: 2 variants, 0 fail
+by_boulder_6_corner: wild battle, flash seen late: 2 variants, 0 fail
+by_boulder_6_corner: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 1 (VictoryRoad_1F (20, 15)): FAILED: on VictoryRoad_1F (20, 15) north, reckoned on VictoryRoad_1F (20, 14) north
+by_boulder_6_top: wild battle: 2 variants, 0 fail
+by_boulder_6_top: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (VictoryRoad_1F (19, 14)): FAILED: on VictoryRoad_1F (19, 14) west, reckoned on VictoryRoad_1F (18, 14) west
+by_boulder_6_top: dropped turn tap: 1 variants, 0 fail
+by_boulder_6_top: wild battle, flash seen late: 2 variants, 0 fail
+by_boulder_6_top: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 1 (VictoryRoad_1F (19, 14)): FAILED: on VictoryRoad_1F (19, 14) west, reckoned on VictoryRoad_1F (18, 14) west
+behind_boulder_6: wild battle: 1 variants, 0 fail
+behind_boulder_6: wild battle, flash missed: 1 variants, 0 fail
+behind_boulder_6: dropped turn tap: 1 variants, 0 fail
+behind_boulder_6: wild battle, flash seen late: 1 variants, 0 fail
+by_boulder_7_corner: wild battle: 1 variants, 0 fail
+by_boulder_7_corner: wild battle, flash missed: 1 variants, 0 fail
+by_boulder_7_corner: dropped turn tap: 1 variants, 0 fail
+by_boulder_7_corner: wild battle, flash seen late: 1 variants, 0 fail
+behind_boulder_7: wild battle: 1 variants, 0 fail
+behind_boulder_7: wild battle, flash missed: 1 variants, 0 fail
+behind_boulder_7: dropped turn tap: 1 variants, 0 fail
+behind_boulder_7: wild battle, flash seen late: 1 variants, 0 fail
+by_boulder_8_corner: wild battle: 1 variants, 0 fail
+by_boulder_8_corner: wild battle, flash missed: 1 variants, 0 fail
+by_boulder_8_corner: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_1F (20, 15) west, reckoned on VictoryRoad_1F (19, 15) west
+by_boulder_8_corner: wild battle, flash seen late: 1 variants, 0 fail
+before_1f_barrier: wild battle: 9 variants, 3 fail; first: wild step 16 (VictoryRoad_1F (7, 19)): FAILED: on VictoryRoad_1F (7, 17) east, reckoned on VictoryRoad_1F (10, 15) east
+before_1f_barrier: wild battle, flash missed: 9 variants, 8 fail; first: wild step 1 (VictoryRoad_1F (18, 15)): FAILED: on VictoryRoad_1F (16, 17) east, reckoned on VictoryRoad_1F (10, 15) east
+before_1f_barrier: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on VictoryRoad_1F (16, 17) east, reckoned on VictoryRoad_1F (10, 15) east
+before_1f_barrier: wild battle, flash seen late: 5 variants, 0 fail
+before_1f_barrier: wild battle seen after a hold to a wall: 2 variants, 2 fail; first: wild step 1 (VictoryRoad_1F (18, 15)): FAILED: walk_blocked: 0 of 2 tiles walked south after 3 holds again: something stands in the way.
+ladder_2f: wild battle: 3 variants, 0 fail
+ladder_2f: wild battle, flash missed: 3 variants, 3 fail; first: wild step 1 (VictoryRoad_1F (4, 6)): FAILED: no_warp_fade: no fade after the hold onto the warp
+ladder_2f: late warp fade: 1 variants, 0 fail
+ladder_2f: slow fade-in after every warp: 1 variants, 0 fail
+ladder_2f: warp no-op once: 1 variants, 0 fail
+ladder_2f: warp no-op: 1 variants, 0 fail
+ladder_2f: dropped turn tap: 1 variants, 0 fail
+ladder_2f: wild battle, flash seen late: 2 variants, 0 fail
+ladder_2f: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 4 (VictoryRoad_1F (4, 3)): FAILED: no_warp_fade: no fade after the hold onto the warp
+== autostory/plans/19.07b-victory-road-2f-3f.plan.json
+behind_boulder_1: wild battle: 6 variants, 2 fail; first: wild step 1 (VictoryRoad_2F (1, 10)): FAILED: a violation on the way: the D-pad held east into a battle.
+behind_boulder_1: wild battle, flash missed: 6 variants, 5 fail; first: wild step 1 (VictoryRoad_2F (1, 10)): FAILED: a violation on the way: the D-pad held east into a battle.
+behind_boulder_1: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on VictoryRoad_2F (7, 16) south, reckoned on VictoryRoad_2F (7, 17) south
+behind_boulder_1: wild battle, flash seen late: 4 variants, 1 fail; first: wild step 1 (VictoryRoad_2F (1, 10)): FAILED: a violation on the way: the D-pad held south into a battle.
+behind_boulder_1: wild battle seen after a hold to a wall: 2 variants, 2 fail; first: wild step 5 (VictoryRoad_2F (5, 10)): FAILED: walk_blocked: 0 of 1 tiles walked south after 3 holds again: something stands in the way.
+by_boulder_2_corner: wild battle: 1 variants, 0 fail
+by_boulder_2_corner: wild battle, flash missed: 1 variants, 0 fail
+by_boulder_2_corner: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_2F (5, 17) north, reckoned on VictoryRoad_2F (5, 16) north
+by_boulder_2_corner: wild battle, flash seen late: 1 variants, 0 fail
+behind_boulder_2: wild battle: 1 variants, 0 fail
+behind_boulder_2: wild battle, flash missed: 1 variants, 0 fail
+behind_boulder_2: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_2F (5, 16) west, reckoned on VictoryRoad_2F (4, 16) west
+behind_boulder_2: wild battle, flash seen late: 1 variants, 0 fail
+by_boulder_3_corner: wild battle: 1 variants, 0 fail
+by_boulder_3_corner: wild battle, flash missed: 1 variants, 0 fail
+by_boulder_3_corner: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_2F (4, 18) east, reckoned on VictoryRoad_2F (5, 18) east
+by_boulder_3_corner: wild battle, flash seen late: 1 variants, 0 fail
+behind_boulder_3: wild battle: 1 variants, 0 fail
+behind_boulder_3: wild battle, flash missed: 1 variants, 0 fail
+behind_boulder_3: dropped turn tap: 1 variants, 0 fail
+behind_boulder_3: wild battle, flash seen late: 1 variants, 0 fail
+before_2f_barrier: wild battle: 5 variants, 1 fail; first: wild step 10 (VictoryRoad_2F (8, 13)): FAILED: on VictoryRoad_2F (10, 13) east, reckoned on VictoryRoad_2F (11, 10) east
+before_2f_barrier: wild battle, flash missed: 5 variants, 5 fail; first: wild step 1 (VictoryRoad_2F (4, 18)): FAILED: on VictoryRoad_2F (6, 12) east, reckoned on VictoryRoad_2F (11, 10) east
+before_2f_barrier: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on VictoryRoad_2F (9, 10) east, reckoned on VictoryRoad_2F (11, 10) east
+before_2f_barrier: wild battle, flash seen late: 3 variants, 0 fail
+before_2f_barrier: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 13 (VictoryRoad_2F (9, 11)): FAILED: walk_short: east 2: the screen moved 0 of 2 tiles: the walk ended short of the leg's end, and no one wanders onto it.
+by_boulder_5_corner: wild battle: 1 variants, 0 fail
+by_boulder_5_corner: wild battle, flash missed: 1 variants, 0 fail
+by_boulder_5_corner: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_3F (32, 4) east, reckoned on VictoryRoad_3F (33, 4) east
+by_boulder_5_corner: wild battle, flash seen late: 1 variants, 0 fail
+behind_boulder_5: wild battle: 1 variants, 0 fail
+behind_boulder_5: wild battle, flash missed: 1 variants, 0 fail
+behind_boulder_5: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_3F (33, 4) north, reckoned on VictoryRoad_3F (33, 3) north
+behind_boulder_5: wild battle, flash seen late: 1 variants, 0 fail
+by_boulder_6_corner: wild battle: 1 variants, 0 fail
+by_boulder_6_corner: wild battle, flash missed: 1 variants, 0 fail
+by_boulder_6_corner: dropped turn tap: 1 variants, 0 fail
+by_boulder_6_corner: wild battle, flash seen late: 1 variants, 0 fail
+behind_boulder_6: wild battle: 1 variants, 0 fail
+behind_boulder_6: wild battle, flash missed: 1 variants, 0 fail
+behind_boulder_6: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_3F (12, 2) west, reckoned on VictoryRoad_3F (11, 2) west
+behind_boulder_6: wild battle, flash seen late: 1 variants, 0 fail
+by_boulder_7_corner: wild battle: 1 variants, 0 fail
+by_boulder_7_corner: wild battle, flash missed: 1 variants, 0 fail
+by_boulder_7_corner: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_3F (11, 3) east, reckoned on VictoryRoad_3F (12, 3) east
+by_boulder_7_corner: wild battle, flash seen late: 1 variants, 0 fail
+behind_boulder_7: wild battle: 1 variants, 0 fail
+behind_boulder_7: wild battle, flash missed: 1 variants, 0 fail
+behind_boulder_7: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_3F (12, 3) south, reckoned on VictoryRoad_3F (12, 4) south
+behind_boulder_7: wild battle, flash seen late: 1 variants, 0 fail
+by_boulder_8_corner: wild battle: 1 variants, 0 fail
+by_boulder_8_corner: wild battle, flash missed: 1 variants, 0 fail
+by_boulder_8_corner: dropped turn tap: 1 variants, 0 fail
+by_boulder_8_corner: wild battle, flash seen late: 1 variants, 0 fail
+behind_boulder_8: wild battle: 1 variants, 0 fail
+behind_boulder_8: wild battle, flash missed: 1 variants, 0 fail
+behind_boulder_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_3F (7, 3) west, reckoned on VictoryRoad_3F (6, 3) west
+behind_boulder_8: wild battle, flash seen late: 1 variants, 0 fail
+by_boulder_9_corner: wild battle: 1 variants, 0 fail
+by_boulder_9_corner: wild battle, flash missed: 1 variants, 0 fail
+by_boulder_9_corner: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_3F (6, 6) west, reckoned on VictoryRoad_3F (5, 6) west
+by_boulder_9_corner: wild battle, flash seen late: 1 variants, 0 fail
+behind_boulder_9: wild battle: 1 variants, 0 fail
+behind_boulder_9: wild battle, flash missed: 1 variants, 0 fail
+behind_boulder_9: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_3F (5, 6) south, reckoned on VictoryRoad_3F (5, 7) south
+behind_boulder_9: wild battle, flash seen late: 1 variants, 0 fail
+== autostory/plans/19.07c-victory-road-3f-hole-exit.plan.json
+hole_way_1: wild battle: 1 variants, 0 fail
+hole_way_1: wild battle, flash missed: 1 variants, 0 fail
+hole_way_1: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_3F (6, 7) north, reckoned on VictoryRoad_3F (6, 6) north
+hole_way_1: wild battle, flash seen late: 1 variants, 0 fail
+hole_way_2: wild battle: 13 variants, 3 fail; first: wild step 25 (VictoryRoad_3F (28, 3)): FAILED: on VictoryRoad_3F (24, 3) west, reckoned on VictoryRoad_3F (25, 8) west
+hole_way_2: wild battle, flash missed: 13 variants, 12 fail; first: wild step 1 (VictoryRoad_3F (7, 6)): FAILED: on VictoryRoad_3F (4, 6) west, reckoned on VictoryRoad_3F (25, 8) west
+hole_way_2: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on VictoryRoad_3F (10, 8) west, reckoned on VictoryRoad_3F (25, 8) west
+hole_way_2: wild battle, flash seen late: 7 variants, 3 fail; first: wild step 13 (VictoryRoad_3F (16, 3)): FAILED: walk_blocked: 0 of 5 tiles walked south after 3 holds again: something stands in the way.
+hole_way_2: wild battle seen after a hold to a wall: 3 variants, 3 fail; first: wild step 1 (VictoryRoad_3F (7, 6)): FAILED: walk_blocked: 0 of 17 tiles walked east after 3 holds again: something stands in the way.
+hole_way_3: wild battle: 2 variants, 1 fail; first: wild step 1 (VictoryRoad_3F (25, 7)): FAILED: on VictoryRoad_3F (25, 7) north, reckoned on VictoryRoad_3F (25, 6) north
+hole_way_3: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (VictoryRoad_3F (25, 7)): FAILED: on VictoryRoad_3F (25, 7) north, reckoned on VictoryRoad_3F (25, 6) north
+hole_way_3: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_3F (25, 8) north, reckoned on VictoryRoad_3F (25, 6) north
+hole_way_3: wild battle, flash seen late: 2 variants, 0 fail
+hole_way_4: wild battle: 4 variants, 0 fail
+hole_way_4: wild battle, flash missed: 4 variants, 3 fail; first: wild step 1 (VictoryRoad_3F (24, 6)): FAILED: on VictoryRoad_3F (24, 6) west, reckoned on VictoryRoad_3F (16, 6) west
+hole_way_4: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_3F (18, 6) west, reckoned on VictoryRoad_3F (16, 6) west
+hole_way_4: wild battle, flash seen late: 3 variants, 0 fail
+hole_way_5: wild battle: 3 variants, 0 fail
+hole_way_5: wild battle, flash missed: 3 variants, 2 fail; first: wild step 1 (VictoryRoad_3F (16, 7)): FAILED: on VictoryRoad_3F (16, 7) south, reckoned on VictoryRoad_3F (16, 13) south
+hole_way_5: dropped turn tap: 1 variants, 0 fail
+hole_way_5: wild battle, flash seen late: 2 variants, 0 fail
+hole_way_5: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 6 (VictoryRoad_3F (16, 12)): FAILED: on VictoryRoad_3F (16, 12) south, reckoned on VictoryRoad_3F (16, 13) south
+drop_to_2f: late warp fade: 1 variants, 0 fail
+drop_to_2f: slow fade-in after every warp: 1 variants, 0 fail
+drop_to_2f: warp no-op once: 1 variants, 0 fail
+drop_to_2f: warp no-op: 1 variants, 0 fail
+exit_way_1: wild battle: 6 variants, 0 fail
+exit_way_1: wild battle, flash missed: 6 variants, 5 fail; first: wild step 1 (VictoryRoad_2F (16, 19)): FAILED: on VictoryRoad_2F (16, 19) east, reckoned on VictoryRoad_2F (31, 19) east
+exit_way_1: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_2F (29, 19) east, reckoned on VictoryRoad_2F (31, 19) east
+exit_way_1: wild battle, flash seen late: 4 variants, 3 fail; first: wild step 1 (VictoryRoad_2F (16, 19)): FAILED: on VictoryRoad_2F (30, 19) east, reckoned on VictoryRoad_2F (31, 19) east
+exit_route23: wild battle: 6 variants, 0 fail
+exit_route23: wild battle, flash missed: 6 variants, 6 fail; first: wild step 1 (VictoryRoad_3F (39, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
+exit_route23: late warp fade: 1 variants, 0 fail
+exit_route23: slow fade-in after every warp: 1 variants, 0 fail
+exit_route23: warp no-op once: 2 variants, 0 fail
+exit_route23: warp no-op: 2 variants, 0 fail
+exit_route23: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+exit_route23: wild battle, flash seen late: 4 variants, 0 fail
+exit_route23: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 14 (VictoryRoad_2F (47, 11)): FAILED: no_warp_fade: no fade after the hold onto the warp
+== autostory/plans/19.08-indigo-plateau-heal.plan.json
+route23_before_statue: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on Route23 (21, 18) north, not the target
+indigo_door: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on IndigoPlateau_Exterior (11, 9) north, reckoned on IndigoPlateau_Exterior (11, 7) north
+indigo_nurse: late warp fade: 1 variants, 0 fail
+indigo_nurse: slow fade-in after every warp: 1 variants, 0 fail
+indigo_nurse: warp no-op once: 1 variants, 0 fail
+indigo_nurse: warp no-op: 1 variants, 0 fail
+indigo_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on IndigoPlateau_PokemonCenter_1F (12, 12) north, reckoned on IndigoPlateau_PokemonCenter_1F (13, 12) north
+== autostory/plans/20.01-indigo-prep-shop.plan.json
+indigo_outside: late warp fade: 1 variants, 0 fail
+indigo_outside: slow fade-in after every warp: 1 variants, 0 fail
+indigo_outside: warp no-op once: 1 variants, 0 fail
+indigo_outside: warp no-op: 1 variants, 0 fail
+indigo_outside: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+below_store_lift: late warp fade: 1 variants, 0 fail
+below_store_lift: slow fade-in after every warp: 1 variants, 0 fail
+below_store_lift: warp no-op once: 1 variants, 0 fail
+below_store_lift: warp no-op: 1 variants, 0 fail
+below_store_lift: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+x_items_clerk: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_5F (3, 7) south, not the target
+below_5f_lift: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_5F (6, 2) east, not the target
+out_of_store: late warp fade: 1 variants, 0 fail
+out_of_store: slow fade-in after every warp: 1 variants, 0 fail
+out_of_store: warp no-op once: 1 variants, 0 fail
+out_of_store: warp no-op: 1 variants, 0 fail
+out_of_store: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+enter_indigo_center: late warp fade: 1 variants, 0 fail
+enter_indigo_center: slow fade-in after every warp: 1 variants, 0 fail
+enter_indigo_center: warp no-op once: 1 variants, 0 fail
+enter_indigo_center: warp no-op: 1 variants, 0 fail
+enter_indigo_center: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on IndigoPlateau_PokemonCenter_1F (5, 4) north, not the target
+indigo_mart_clerk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on IndigoPlateau_PokemonCenter_1F (2, 6) west, reckoned on IndigoPlateau_PokemonCenter_1F (2, 7) west
+== autostory/plans/20.02-league-lorelei.plan.json
+below_loreleis_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on PokemonLeague_LoreleisRoom (6, 3) west, not the target
+== autostory/plans/20.03-league-bruno.plan.json
+below_brunos_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on PokemonLeague_BrunosRoom (6, 3) west, not the target
+== autostory/plans/20.04-league-agatha.plan.json
+below_agathas_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on PokemonLeague_AgathasRoom (6, 3) west, not the target
+== autostory/plans/20.05-league-lance.plan.json
+below_champions_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on PokemonLeague_LancesRoom (6, 6) west, not the target
 == birth_island/plans/00-to-birth-island.plan.json
 east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
 to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
@@ -2654,12 +2934,12 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 1 fail; first: wild step 3 (Route10 (12, 8)): FAILED: on Route10 (12, 8) north, not the target
-== wild battle: 1178 variants, 175 fail, on 90 route events
-== wild battle, flash missed: 1178 variants, 1074 fail, on 148 route events
-== late warp fade: 305 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 305 variants, 0 fail, on 0 route events
-== warp no-op once: 450 variants, 41 fail, on 32 route events
-== warp no-op: 450 variants, 0 fail, on 0 route events
-== dropped turn tap: 1581 variants, 752 fail, on 479 route events
-== wild battle, flash seen late: 712 variants, 140 fail, on 66 route events
-== wild battle seen after a hold to a wall: 227 variants, 227 fail, on 81 route events
+== wild battle: 1295 variants, 187 fail, on 96 route events
+== wild battle, flash missed: 1295 variants, 1153 fail, on 168 route events
+== late warp fade: 317 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 317 variants, 0 fail, on 0 route events
+== warp no-op once: 463 variants, 41 fail, on 32 route events
+== warp no-op: 463 variants, 0 fail, on 0 route events
+== dropped turn tap: 1692 variants, 814 fail, on 529 route events
+== wild battle, flash seen late: 800 variants, 154 fail, on 72 route events
+== wild battle seen after a hold to a wall: 243 variants, 243 fail, on 92 route events

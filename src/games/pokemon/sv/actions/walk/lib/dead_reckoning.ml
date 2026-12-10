@@ -77,17 +77,63 @@ let log_battle_estimate (steps : Walk_reads.game_steps) ~from ~hold_ms est =
         hold from %s (an estimate)."
        (point_text (Some est)) hold_ms (point_text (Some from)))
 
+(* A battle leaves the player where the ride stopped: on the ridden part, from
+   [from] to its dead-reckoned end, short of it after a stall. A read over
+   [battle_slack_px] off that line jumped, and only the map check moves the walk there (around the
+   ridden part's end, within the hold's reach): a minimap read again can
+   repeat the same bias. *)
+let battle_slack_px = 15.0
+
+let log_battle_jump (steps : Walk_reads.game_steps) ~from ~ridden_end p =
+  steps.log
+    (Printf.sprintf
+       "read %s after the battle is %.0f px off the ride from %s to %s (at \
+        most %.0f): checking on the map."
+       (point_text (Some p))
+       (Leg_line.distance (from, ridden_end) p)
+       (point_text (Some from))
+       (point_text (Some ridden_end))
+       battle_slack_px)
+
+(* A read the map check gave (a repeated jump read on the map) is not checked
+   on the map again. *)
+let battle_read steps physics ~from ~heading ~hold_ms =
+  let* read, source =
+    Walk_reads.read_near_from steps
+      ~reach:(reach_px physics ~hold_ms)
+      ~from:(Some from) ~hold_ms
+  in
+  let ridden_end = reckon physics from ~heading ~hold_ms in
+  match (read, source) with
+  | Some p, Walk_reads.Minimap
+    when Leg_line.distance (from, ridden_end) p > battle_slack_px ->
+      log_battle_jump steps ~from ~ridden_end p;
+      Walk_reads.map_check steps
+        ~around:(ridden_end, reach_px physics ~hold_ms)
+        ~fallback:"the read is not taken"
+  | _ -> Ok read
+
+let no_battle_read (steps : Walk_reads.game_steps) physics ~from:f ~heading
+    ~hold_ms ~reckoned =
+  if hold_ms = 0 then (
+    steps.log
+      (Printf.sprintf "no read after the battle; going on from %s."
+         (point_text (Some f)));
+    (Some f, reckoned))
+  else
+    let est = reckon physics f ~heading ~hold_ms in
+    log_battle_estimate steps ~from:f ~hold_ms est;
+    (Some est, reckoned + 1)
+
 let after_battle (steps : Walk_reads.game_steps) physics ~from ~heading ~hold_ms
     ~reckoned =
-  let* read = checked_read steps physics ~from ~heading ~hold_ms in
-  match (read, from) with
-  | Some _, _ | None, None -> Ok (read, 0)
-  | None, Some _ when hold_ms = 0 ->
-      steps.log
-        (Printf.sprintf "no read after the battle; going on from %s."
-           (point_text from));
-      Ok (from, reckoned)
-  | None, Some f ->
-      let est = reckon physics f ~heading ~hold_ms in
-      log_battle_estimate steps ~from:f ~hold_ms est;
-      Ok (Some est, reckoned + 1)
+  match from with
+  | None ->
+      let* read = steps.read_position ~last:None in
+      Ok (read, 0)
+  | Some f -> (
+      let* read = battle_read steps physics ~from:f ~heading ~hold_ms in
+      match read with
+      | Some _ -> Ok (read, 0)
+      | None ->
+          Ok (no_battle_read steps physics ~from:f ~heading ~hold_ms ~reckoned))

@@ -50,20 +50,24 @@ let rmsd a b ~x ~y ~w ~h =
   done;
   if !n = 0 then 0. else colour_scale *. sqrt (!sum /. float_of_int !n)
 
-(* The four edge quarters of the screen: top, bottom, left, right. *)
+(* Four disjoint edge strips: top, bottom, and the middle halves of left and
+   right. Keeping them disjoint ensures a single NPC turning in a corner only
+   affects one band, while a map scroll along a cave's flat border still
+   changes at least two bands. *)
 let edge_bands i =
   let w = i.width / 4 and h = i.height / 4 in
+  let mid_h = i.height - (2 * h) in
   [
     (0, 0, i.width, h);
     (0, i.height - h, i.width, h);
-    (0, 0, w, i.height);
-    (i.width - w, 0, w, i.height);
+    (0, h, w, mid_h);
+    (i.width - w, h, w, mid_h);
   ]
 
-(* How many edge quarters a scroll changes, at least: every quarter on a
-   textured screen. A person in a corner who turns or steps changes two, and
-   the fork's largest of the four reads that as a walk. *)
-let scrolled_quarters = 3
+(* How many disjoint edge bands a scroll changes, at least: two, so a flat
+   border on one or two edges (e.g. Victory Road 2F's south wall) still reads
+   as a walk while a corner NPC only hits one. *)
+let scrolled_quarters = 2
 
 let tap_scroll_change before after =
   edge_bands before

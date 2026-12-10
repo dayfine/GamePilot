@@ -1,0 +1,104 @@
+(** Pure per-turn decision policy for budgeted and goal-based AutoStory trainer
+    battles. Ported transparently from the fork's
+    [PokemonFRLG_AutoStoryBattlePolicy.h] and
+    [PokemonFRLG_AutoStoryBattlePolicy.cpp] ([PolicyState::choose_budgeted],
+    [ko_risk_heal], [reserve_heal], [budgeted_setup], [state_line]). *)
+
+(** Lead's active status condition in battle. *)
+type status = Policy_types.status =
+  | Healthy  (** No status condition. *)
+  | Asleep  (** SLP. *)
+  | Paralyzed  (** PAR. *)
+  | Poisoned  (** PSN / TOX. *)
+  | Burned  (** BRN. *)
+  | Frozen  (** FRZ. *)
+
+type foe_threat = Policy_types.foe_threat = {
+  speed : int;
+  likely : float;
+  mean : float;
+  max_hit : float;
+  normal_max : float;
+  lowers_accuracy : bool;
+  explodes : bool;
+  phazes : bool;
+  charges : bool;
+}
+(** One foe's threat row from the plan's [foe_threats]. *)
+
+type setup_goals = Policy_types.setup_goals = {
+  spa : int;
+  accuracy : int;
+  outspeed : bool;
+  guard_accuracy : bool;
+  torrent_power : bool;
+  target_torrent : bool;
+}
+(** Target stat stages and Guard Spec / Torrent flags for a battle. *)
+
+type policy = Policy_types.policy = {
+  goals : setup_goals;
+  foes : foe_threat list;
+  badge_speed_mult : float;
+}
+(** Static configuration of a budgeted-setup battle. *)
+
+type view = Policy_types.view = {
+  hp : float;
+  max_hp : float;
+  status : status;
+  lead_speed : int;
+  foe_index : int;
+  foe_name : string;
+  foe_fill : float;
+  foe_charging : bool;
+  sun_turns : int;
+  surf_empty : bool;
+}
+(** Current turn's observable battle state. *)
+
+type state = Policy_types.state = {
+  spa : int;
+  speed : int;
+  accuracy : int;
+  foe_evasion : int;
+  mist_turns : int;
+  medicine_streak : int;
+  streak_foe : int;
+  streak_fill : float;
+  last_medicine : string option;
+  budget : Fight_budget.t option;
+}
+(** Mutable-across-turns stage, Mist, streak, and budget state. *)
+
+(** Turn decision produced by {!choose}. *)
+type decision = Policy_types.decision =
+  | Use_item of { item : string; party_member : bool; why : string }
+      (** Use [item] from the Bag (selecting slot 1 when [party_member]). *)
+  | Attack of { why : string }
+      (** Attack with the best move for the current foe. *)
+
+val medicines : (string * float) list
+(** HP medicines ordered smallest-first. *)
+
+val start : ?budget:Fight_budget.t -> unit -> state
+(** Fresh battle state at stage 0 for all stats. *)
+
+val foe_threat_of_ints : int list -> foe_threat option
+(** Decodes a 7-, 8-, or 9-column [foe_threats] row from a plan file. *)
+
+val choose :
+  policy -> bag:(string * int) list -> state -> view -> state * decision
+(** Pure budgeted-setup decision table (rows 3–10 of
+    [PolicyState::choose_budgeted]). *)
+
+val item_used : state -> view -> string -> state
+(** Updates stage boosts, Mist turns, budget, and medicine streak after [item]
+    is applied in battle. *)
+
+val attacked : state -> state
+(** Resets the consecutive-medicine streak after an attack turn. *)
+
+val state_line : state -> view -> decision -> string
+(** One-line battle log summarizing HP, foe, stages, budget, and decision
+    reason. *)
