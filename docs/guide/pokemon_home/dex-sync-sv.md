@@ -16,8 +16,9 @@ Runs on: the Switch.
   HOME marks with `🚫` or a purple shield badge (it can't enter Scarlet/Violet) stays in its
   HOME slot. The rest of its box goes into the game and back, each Pokémon to the same slot. A
   box where every Pokémon is marked, or refused, stops the run.
-- So does a Pokémon HOME refuses at the drop that shows a badge the program does not read (such
-  as the green round badge with a Poké Ball): see "When it stops".
+- A Pokémon HOME refuses at the drop with a badge the program does not read (such as the green
+  round badge with a Poké Ball) also stays in its HOME slot: its group is put back and moved one
+  Pokémon at a time (see "How it works").
 - The target game boxes (`32` down to `33 - box_count`) are empty, or hold exactly the Pokémon an
   earlier, stopped run deposited there (see "When it stops"). The program reads each box pair
   before moving and refuses to overwrite a non-empty box.

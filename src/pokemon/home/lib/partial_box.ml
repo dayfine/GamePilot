@@ -150,8 +150,7 @@ let to_top_row steps pane =
   steps.expect_cursor top
 
 (* Both boxes read as [want_home] and [want_game] after the last drop, the
-   cursor walked up to row 0 on [pane]: the hovered Pokémon's name covers the
-   slot above it. *)
+   cursor on [pane]. *)
 let check_boxes steps ~pane ~what ~want_home ~want_game =
   let* () = to_top_row steps pane in
   let* home = steps.read_occupied Home_box in
