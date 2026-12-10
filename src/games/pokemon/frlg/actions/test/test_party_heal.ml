@@ -18,6 +18,7 @@ let default_cfg : Party_heal.config =
     status_item = "full-heal";
     hp_item = Some "hyper-potion";
     hp_threshold = 0.75;
+    revive_item = "revive";
   }
 
 let is_actions = equal_to ~printer:[%show: heal_action list]
@@ -52,6 +53,20 @@ let test_full_restore_covers_both_status_and_hp _ =
   assert_that
     (Party_heal.plan cfg health)
     (is_actions [ { slot = 1; item = "full-restore" } ])
+
+let test_fainted_member_is_revived _ =
+  (* Console B Lugia: Parasect (slot 1) fainted at Ho-Oh read as 0% with the
+     FNT badge; Full Heal did nothing and the catch lost its status setter. *)
+  let health =
+    [
+      member ~slot:1 ~hp:(Some 0.) ~status:(Some PH.Statused);
+      member ~slot:2 ~hp:(Some 1.0) ~status:(Some PH.Healthy);
+    ]
+  in
+  assert_that
+    (Party_heal.plan default_cfg health)
+    (is_actions
+       [ { slot = 1; item = "revive" }; { slot = 1; item = "hyper-potion" } ])
 
 let test_run_executes_planned_actions _ =
   let used = ref [] in
@@ -135,6 +150,8 @@ let () =
            >:: test_articuno_incident_scyther_poisoned_and_low;
            "full-restore avoids redundant potion"
            >:: test_full_restore_covers_both_status_and_hp;
+           "fainted member is revived, then topped up"
+           >:: test_fainted_member_is_revived;
            "run executes planned actions via game_steps"
            >:: test_run_executes_planned_actions;
            "run skips an item the bag lacks"

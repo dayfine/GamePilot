@@ -7,6 +7,7 @@ type config = {
   status_item : string;
   hp_item : string option;
   hp_threshold : float;
+  revive_item : string;
 }
 
 type heal_action = { slot : int; item : string }
@@ -19,6 +20,7 @@ type game_steps = {
 }
 
 let default_status_item = "full-heal"
+let default_revive_item = "revive"
 let default_hp_threshold = 0.75
 let party_menu_row = 1
 let health_read_timeout_ms = 2000
@@ -52,31 +54,41 @@ let of_args ~where args =
   let* slots = read_slots ~where args in
   let* hp_threshold = read_threshold ~where args in
   let* hp_item = J.string_opt ~where "hp_item" args in
+  let* revive_item = J.string_opt ~where "revive_item" args in
   let+ status_item = J.string_opt ~where "status_item" args in
   {
     slots;
     status_item = Option.value status_item ~default:default_status_item;
     hp_item;
     hp_threshold;
+    revive_item = Option.value revive_item ~default:default_revive_item;
   }
 
 let member_selected (cfg : config) (m : Party_health.member_health) =
   match cfg.slots with None -> true | Some slots -> List.mem m.slot slots
 
+(* A fainted member reads as 0 HP with a status badge (FNT): a status item does
+   nothing on it, so it is revived, then topped up with the HP item. *)
+let revive_actions (cfg : config) slot =
+  { slot; item = cfg.revive_item }
+  :: Option.fold ~none:[] ~some:(fun item -> [ { slot; item } ]) cfg.hp_item
+
 let actions_for (cfg : config) (m : Party_health.member_health) =
-  let statused = m.status = Some Party_health.Statused in
-  let status_act =
-    if statused then [ { slot = m.slot; item = cfg.status_item } ] else []
-  in
-  let full_restored = statused && cfg.status_item = "full-restore" in
-  let hp_act =
-    match (m.hp_ratio, cfg.hp_item) with
-    | Some ratio, Some item when ratio < cfg.hp_threshold && not full_restored
-      ->
-        [ { slot = m.slot; item } ]
-    | _ -> []
-  in
-  status_act @ hp_act
+  if m.hp_ratio = Some 0. then revive_actions cfg m.slot
+  else
+    let statused = m.status = Some Party_health.Statused in
+    let status_act =
+      if statused then [ { slot = m.slot; item = cfg.status_item } ] else []
+    in
+    let full_restored = statused && cfg.status_item = "full-restore" in
+    let hp_act =
+      match (m.hp_ratio, cfg.hp_item) with
+      | Some ratio, Some item when ratio < cfg.hp_threshold && not full_restored
+        ->
+          [ { slot = m.slot; item } ]
+      | _ -> []
+    in
+    status_act @ hp_act
 
 let plan cfg health =
   List.filter (member_selected cfg) health |> List.concat_map (actions_for cfg)
