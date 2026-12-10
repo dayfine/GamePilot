@@ -1,10 +1,12 @@
 (* Claim_gifts' decisions, run through the engine's runner over the
    program's own plan (plans/01-claim-gifts.plan.json) and its catalog
-   (gifts.json: Vivillon by Internet to Box 1 slot 2, Xerneas by code to slot
-   1, PREPAR1NG's items by code). The game is fake_game_steps: a party read, a
-   claim result per gift id, a slot read per slot before the claims (empty
-   unless given) and after them (filled unless given), whether party slot 6 was moved and a save that are given by
-   each case, every call recorded; nothing presses a button. Today is a fixed day, never the clock. *)
+   (gifts.json: Vivillon by Internet, Xerneas and Yveltal by code, PREPAR1NG's
+   items by code; Box 1 slots derived from live Pokémon gifts in claim order).
+   The game is fake_game_steps: a party read, a claim result per gift id, a slot
+   read per slot before the claims (empty unless given) and after them (filled
+   unless given), whether party slot 6 was moved and a save that are given by
+   each case, every call recorded; nothing presses a button. Today is a fixed
+   day, never the clock. *)
 
 module C = Plza_gift_catalog.Gift_catalog
 module Cg = Plza_claim_gifts.Claim_gifts
@@ -129,16 +131,18 @@ let outcome f id () =
 let case name input expectation : Table_test.case = { name; input; expectation }
 let viv = "vivillon-poke-ball"
 let xer = "xerneas-30th"
+let yve = "yveltal-holiday"
 let items = "prepar1ng-items"
 
 let all_received =
   [
     case "every gift received: the run passes" (ran base) "ok";
     case "every gift received: Vivillon claimed" (outcome base viv) "claimed";
+    case "every gift received: Yveltal claimed" (outcome base yve) "claimed";
     case "every gift received: the items claimed" (outcome base items) "claimed";
     case "every gift received: the calls, in order" (calls base)
-      "read_party; settle 2,1; claim vivillon-poke-ball; claim xerneas-30th; \
-       claim prepar1ng-items; settle 2,1; save";
+      "read_party; settle 3,1,2; claim vivillon-poke-ball; claim xerneas-30th; \
+       claim yveltal-holiday; claim prepar1ng-items; settle 3,1,2; save";
   ]
 
 let room = { base with party = Party Room_for_one }
@@ -147,8 +151,8 @@ let party_cases =
   [
     case "a party of five: Box 1 settled before and after the claims"
       (calls room)
-      "read_party; settle 2,1; claim vivillon-poke-ball; claim xerneas-30th; \
-       claim prepar1ng-items; settle 2,1; save";
+      "read_party; settle 3,1,2; claim vivillon-poke-ball; claim xerneas-30th; \
+       claim yveltal-holiday; claim prepar1ng-items; settle 3,1,2; save";
     case "a party not ready: the run stops"
       (ran { base with party = Not_ready "0.20" })
       "party_not_ready";
@@ -161,17 +165,25 @@ let party_cases =
   ]
 
 let later = { base with today = "2027-01-08" }
+let after_yveltal = { base with today = "2027-02-05" }
 
 let expiry_cases =
   [
     case "past Xerneas' last day: it is skipped" (outcome later xer)
       "expired, skipped";
-    case "past Xerneas' last day: it is not claimed nor its slot read"
+    case "past Xerneas' last day: two live Pokémon shift to slots 2,1"
       (calls later)
-      "read_party; settle 2; claim vivillon-poke-ball; claim prepar1ng-items; \
-       settle 2; save";
+      "read_party; settle 2,1; claim vivillon-poke-ball; claim \
+       yveltal-holiday; claim prepar1ng-items; settle 2,1; save";
+    case "past Yveltal's last day too: single live Pokémon shifts to slot 1"
+      (calls after_yveltal)
+      "read_party; settle 1; claim vivillon-poke-ball; claim prepar1ng-items; \
+       settle 1; save";
     case "on Xerneas' last day: it is claimed"
       (called { base with today = "2027-01-07" } ("claim " ^ xer))
+      "true";
+    case "on Yveltal's last day: it is claimed"
+      (called { base with today = "2027-02-04" } ("claim " ^ yve))
       "true";
     case "past Xerneas' last day: the run passes" (ran later) "ok";
   ]
@@ -186,10 +198,10 @@ let failure_cases =
     case "a gift not received: the next is still claimed"
       (called missed ("claim " ^ xer))
       "true";
-    case "a gift not received: only the received one's slot checked"
+    case "a gift not received: only the received ones' slots checked (2,1)"
       (calls missed)
-      "read_party; settle 2,1; claim vivillon-poke-ball; claim xerneas-30th; \
-       claim prepar1ng-items; settle 1; save";
+      "read_party; settle 3,1,2; claim vivillon-poke-ball; claim xerneas-30th; \
+       claim yveltal-holiday; claim prepar1ng-items; settle 2,1; save";
     case "a gift not received: the run fails at the report" (ran missed)
       "gifts_failed";
     case "the menu lost: the run stops" (ran lost) "screen_lost";
@@ -199,7 +211,7 @@ let failure_cases =
   ]
 
 let empty_slot = { base with slots = [ (1, Gb.Empty) ] }
-let unread_slot = { base with slots = [ (2, Gb.Not_read "no Boxes") ] }
+let unread_slot = { base with slots = [ (3, Gb.Not_read "no Boxes") ] }
 let held_before = { base with before = [ (1, Gb.Filled) ] }
 
 let slot_cases =
@@ -215,7 +227,7 @@ let slot_cases =
     case "a received gift's slot not read: the run stops" (ran unread_slot)
       "gifts_not_in_place";
     case "a received gift's slot not read: it fails" (outcome unread_slot viv)
-      "failed: Box 1 slot 2 not read: no Boxes";
+      "failed: Box 1 slot 3 not read: no Boxes";
     case "a received gift's slot full before the claims: the run stops"
       (ran held_before) "gifts_not_in_place";
     case "a received gift's slot full before the claims: it fails"
@@ -232,7 +244,7 @@ let rerun =
   {
     base with
     claims = List.map (fun (g : C.gift) -> (g.id, Gc.Already_received)) catalog;
-    slots = [ (1, Gb.Empty); (2, Gb.Empty) ];
+    slots = [ (1, Gb.Empty); (2, Gb.Empty); (3, Gb.Empty) ];
   }
 
 let rerun_moved = { rerun with moved = true }
@@ -245,8 +257,8 @@ let rerun_cases =
       "already received";
     case "a rerun: no slot checked after the claims, nothing saved"
       (calls rerun)
-      "read_party; settle 2,1; claim vivillon-poke-ball; claim xerneas-30th; \
-       claim prepar1ng-items";
+      "read_party; settle 3,1,2; claim vivillon-poke-ball; claim xerneas-30th; \
+       claim yveltal-holiday; claim prepar1ng-items";
     case "a rerun that moved party slot 6: saved"
       (called rerun_moved "save")
       "true";

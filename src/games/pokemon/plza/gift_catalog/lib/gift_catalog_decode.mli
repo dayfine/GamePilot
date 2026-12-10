@@ -2,9 +2,9 @@
     {!Gift_catalog.t}, and checking it. The file is
     [{"format": "gamepilot-gifts/1", "gifts": [...]}], each gift with [id],
     [name], [how] (["code"], ["internet"] or ["home"]), [code] (a code gift
-    only), [expires] (a day), [source] (a URL) and, for a Pokémon, all of
-    [box_slot] ([{"box", "slot"}]), [home_boxes] and [home_order]
-    (["left_to_right"] or ["right_to_left"]); items leave those three out. *)
+    only), [expires] (a day), [source] (a URL) and, for a Pokémon, both
+    [home_boxes] and [home_order] (["left_to_right"] or ["right_to_left"]);
+    items leave those two out. *)
 
 val path : string
 (** [gifts.json]'s path from the repo root. *)
