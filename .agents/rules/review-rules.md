@@ -836,12 +836,12 @@ description and guide prose (R25). Three things follow:
    what its doc already said) leaves it as it is. A change to the contract (a signature, a
    guarantee, a format, what a checkpoint promises, behaviour a user sees) updates it in the same
    PR.
-3. A PR body describes the change in 2–5 plain sentences, in this order: one sentence saying
-   what the PR does, then why (what was wrong or missing), then how (what the change does, the
-   contract change if there is one, "no contract change" otherwise, and how it was tested); the
-   user, on #1224 (2026-12-09): "PR description should start with a single sentence, then WHY,
-   and then HOW". It claims nothing the diff does not do and leaves out no contract change the diff
-   makes. It is not a walk through the files, and not the run's diary.
+3. A PR body opens with one sentence saying what the PR does, then `## Why` (what was wrong or
+   missing), `## How` (what the change does, the contract change if there is one, "no contract
+   change" otherwise) and `## Tested` (unit suites, mGBA, console, a reader's test images:
+   which ran); the user, on #1224 and #1286 (2026-12-09): "PR description should start with a
+   single sentence, then WHY, and then HOW", with headers "as well as TESTED".
+   It claims nothing the diff does not do and leaves out no contract change the diff makes. It is not a walk through the files, and not the run's diary.
 
 - Why: "we need feedforward and feedback on comments and PR decriptoins RE: contract vs.
   implementation -- again, comment should be short and to point, focusing on contract. We update

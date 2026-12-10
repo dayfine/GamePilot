@@ -298,21 +298,23 @@ Add closed-loop corrections only where that drifts.
 - Apply: merge such PRs (map PRs in PokemonSimulation too) once CI is green. Leave non-urgent reviews
   parked, and don't list them in every status.
 
-### A PR body: one sentence, then why, then how
+### A PR body: one sentence, then Why, How and Tested
 
 - Why: the body is what a reviewer reads first and what the squash commit keeps; a long one, or
   one that says something other than the diff, costs both (said in a working session, 2026-12-06;
   `review-rules.md`, R36). A body that opens on mechanism and numbers is "really hard to follow"
   (the user on #1224, 2026-12-09): it should "start with a single sentence, then WHY, and then
-  HOW".
-- Apply: three short parts in plain prose, 2–5 sentences in all.
-  1. One sentence on its own line: what the PR does, in words a reviewer new to the code follows.
-  2. Why: what was wrong or missing, as the player or the reviewer sees it.
-  3. How: what the change does to fix it, the contract change if any (else "no contract
-     change"), and how it was tested (suites by name, one sentence for a console or mGBA run).
-  Numbers (counts, timings, golden deltas) go in How, and only the one or two that prove the
-  point. No headers, tables or file lists; a stack adds "Depends on #N" above the first
-  sentence. After a rework, reread the body against the diff and correct it. Comments and plan
+  HOW", with markdown headers for WHY and HOW "as well as TESTED" (on #1286, 2026-12-09).
+- Apply: one sentence on its own line saying what the PR does, in words a reviewer new to the
+  code follows; then three headed parts, a sentence or two each:
+  - `## Why`: what was wrong or missing, as the player or the reviewer sees it.
+  - `## How`: what the change does, and the contract change if any (else "no contract change").
+    Only the one or two numbers that prove the point.
+  - `## Tested`: say plainly which of these ran: unit tests (suites by name), mGBA, a console
+    run (with its result), and for a reader its test images (how many real frames, positive and
+    negative, R37). "Not run on mGBA or a console" when only unit tests ran.
+  No other headers, tables or file lists; a stack adds "Depends on #N" above the first sentence.
+  After a rework, reread the body against the diff and correct it. Comments and plan
   `notes`/`why` change in the PR only when the contract did. Say both in briefs for agents that
   write code or PR text. qc-structural checks them as S10.
 

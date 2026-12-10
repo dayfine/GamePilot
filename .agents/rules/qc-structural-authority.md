@@ -159,8 +159,9 @@ class: `contract-changing (<what>)` or `implementation-only`.
   becomes the squash commit's message, which no later PR can correct.
 - The body is true but not a description of the change: far over five sentences, headers, a table
   or a list of the files, the implementation retold, a run's diary, or not in the shape of
-  `operating-rules.md` ("A PR body: one sentence, then why, then how": a first sentence alone
-  saying what the PR does, then why, then how) → **FLAG** for the main
+  `operating-rules.md` ("A PR body: one sentence, then Why, How and Tested": a first sentence
+  alone saying what the PR does, then `## Why`, `## How` and `## Tested`, the last saying which
+  of unit tests, mGBA, a console run and a reader's test images ran) → **FLAG** for the main
   session, which rewrites it before the merge. It does not block: the fix needs no commit, and the
   code is not at fault.
 
