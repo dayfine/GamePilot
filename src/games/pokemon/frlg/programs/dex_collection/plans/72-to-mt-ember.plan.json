@@ -1,0 +1,213 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "72-to-mt-ember",
+    "title": "From anywhere outdoors: Fly to Vermilion, take the Seagallop to One Island, Surf and walk Kindle Road to Mt. Ember Exterior, saved",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_vermilion",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "VermilionCity"
+        },
+        "declared_after": {
+          "place": "vermilion_center_outside"
+        },
+        "why": "Vermilion City: the Seagallop ferry dock is south of town."
+      },
+      {
+        "id": "to_vermilion_sailor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [24, 32]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "South and east through Vermilion City to the harbor dock, directly above the Seagallop sailor (24, 33), facing him."
+      },
+      {
+        "id": "sail_one_island",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "OneIsland"
+        },
+        "declared_after": {
+          "map": "OneIsland_Harbor",
+          "tiles": [
+            [8, 5]
+          ],
+          "facing": "south"
+        },
+        "why": "Take the Seagallop ferry from Vermilion Harbor to One Island (ONE ISLAND is row 0 on both the Tri-Pass and Rainbow Pass lists); lands at OneIsland_Harbor (8, 5) facing south."
+      },
+      {
+        "id": "to_kindle_south_shore",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "OneIsland_KindleRoad",
+            "tiles": [
+              [3, 132]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "Up One Island's harbor stairs into town, then east onto OneIsland_KindleRoad to the south shore (3, 132), facing east into the water."
+      },
+      {
+        "id": "repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel"
+        },
+        "why": "Suppress wild encounters across Kindle Road's two water crossings and tall grass (~149 steps to MtEmber_Exterior, within one Super Repel's 200 steps)."
+      },
+      {
+        "id": "surf_kindle_south",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {},
+        "declared_after": {
+          "map": "OneIsland_KindleRoad",
+          "tiles": [
+            [4, 132]
+          ],
+          "facing": "east"
+        },
+        "why": "Surf east onto Kindle Road's south water channel."
+      },
+      {
+        "id": "to_kindle_mid_landing",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "OneIsland_KindleRoad",
+            "tiles": [
+              [9, 123]
+            ],
+            "facing": "north"
+          },
+          "fight_trainers": true
+        },
+        "why": "Surf north across the south channel and step ashore onto Kindle Road at (9, 123)."
+      },
+      {
+        "id": "to_kindle_joggers_gap",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "OneIsland_KindleRoad",
+            "tiles": [
+              [13, 66]
+            ],
+            "facing": "north"
+          },
+          "fight_trainers": true
+        },
+        "why": "North up the land trail past Ember Spa to (13, 66), below the middle of the gap between Black Belts Hugh (11, 64) and Shea (16, 64), who walk row 64 left and right (pret movement_range_x 2: Hugh x 11-13, Shea x 14-16)."
+      },
+      {
+        "id": "through_joggers_gap",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "OneIsland_KindleRoad",
+            "tiles": [
+              [13, 61]
+            ],
+            "facing": "north"
+          },
+          "fight_trainers": true
+        },
+        "why": "Straight north up column 13, the middle of the 4-wide gap (x 11-14), where each jogger only reaches the end of his walk; column 12, inside Hugh's walk, was blocked on console B by the joggers, who walk their row even after they lost."
+      },
+      {
+        "id": "to_kindle_north_shore",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "OneIsland_KindleRoad",
+            "tiles": [
+              [11, 52]
+            ],
+            "facing": "north"
+          },
+          "fight_trainers": true
+        },
+        "why": "Walk north up Kindle Road's land trail (no Rock Smash needed) to the north shore (11, 52), facing north into the water (east of Crush Girl Sharon's sight); fight any unbeaten trainers in sight."
+      },
+      {
+        "id": "surf_kindle_north",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {},
+        "declared_after": {
+          "map": "OneIsland_KindleRoad",
+          "tiles": [
+            [11, 51]
+          ],
+          "facing": "north"
+        },
+        "why": "Surf north onto Kindle Road's upper water channel."
+      },
+      {
+        "id": "to_kindle_north_landing",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "OneIsland_KindleRoad",
+            "tiles": [
+              [11, 19]
+            ],
+            "facing": "north"
+          },
+          "fight_trainers": true
+        },
+        "why": "Surf north across the upper channel (fighting unbeaten swimmers Maria or Finn if in sight) and step ashore at (11, 19)."
+      },
+      {
+        "id": "into_mt_ember",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_Exterior",
+            "tiles": [
+              [28, 48]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Walk north up the stairs through warp_0 (11, 6) into MtEmber_Exterior (28, 48), facing north \u2014 the exact start tile of 73-mt-ember-moltres-front."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "preconditions": {
+      "free_party_slots": 1
+    },
+    "notes": "Travel-in checkpoint for Moltres: starts anywhere outdoors in Kanto with the Tri-Pass (or Rainbow Pass), Fly, Surf, at least one Super Repel, and a free party slot (plus Strength and a second Super Repel for 73-mt-ember-moltres-front). Note for implementation before live testing: Frlg_actions.Seagallop currently reads only the 3-row Sevii harbor list (OneIsland_Harbor / TwoIsland_Harbor); VermilionCity_EventScript_FerrySailor's destination list (MULTICHOICE_ISLANDS_123 / Rainbow Pass, with ONE ISLAND on row 0) needs to be added to Seagallop. No Rock Smash is needed on OneIsland_KindleRoad. The runner saves after the checkpoint passes, leaving the save at MtEmber_Exterior (28, 48) facing north for 73-mt-ember-moltres-front."
+  }
+}

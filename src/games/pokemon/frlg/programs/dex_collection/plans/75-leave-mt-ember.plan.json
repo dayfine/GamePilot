@@ -1,0 +1,39 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "75-leave-mt-ember",
+    "title": "From Moltres's spot on Mt. Ember Summit: Escape Rope out to Mt. Ember's exterior, outdoors for Fly",
+    "start": {
+      "map": "MtEmber_Summit",
+      "tiles": [
+        [9, 7]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "escape_rope_summit",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "escape-rope"
+        },
+        "declared_after": {
+          "map": "MtEmber_Exterior",
+          "tiles": [
+            [29, 7]
+          ]
+        },
+        "why": "MtEmber_Summit allows escaping (pret MtEmber_Summit/map.json: allow_escaping true): the rope lands on MtEmber_Exterior (29, 7), outdoors, where Fly works for the next program."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts where 74-moltres saves, at MtEmber_Summit (9, 7) after the catch, with an Escape Rope in the bag. Ends outdoors on MtEmber_Exterior, where the next program can Fly."
+  }
+}
