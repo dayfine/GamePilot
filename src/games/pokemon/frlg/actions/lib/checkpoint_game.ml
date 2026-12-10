@@ -130,6 +130,7 @@ let party_moves_kept =
     "scripted_walk";
     "push_boulder";
     "surf_off";
+    "thin_ice_drop";
     "save_game";
     "mart";
     "mart_sell";
@@ -156,7 +157,7 @@ let game_action t a =
   Party_reading.guard t.reading (forgetting_moves t (adopting t a))
 
 (* The actions that carry the player elsewhere: Fly, the ferry, a lift, a
-   crossing on Surf. *)
+   crossing on Surf, a drop through thin ice. *)
 let travel_actions t =
   [
     ("fly", fly t);
@@ -166,6 +167,7 @@ let travel_actions t =
     ("scripted_walk", Scripted_walk.run t);
     ("push_boulder", Strength_push.run t);
     ("surf_off", Surf_off.run t);
+    ("thin_ice_drop", Thin_ice_drop.run t);
   ]
 
 let battle_rng_and_save_actions t =
