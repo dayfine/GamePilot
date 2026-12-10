@@ -211,6 +211,18 @@
  (libraries ounit2 matchers gamepilot.frlg_actions))
 
 (test
+ (name test_thin_ice_drop)
+ (modules test_thin_ice_drop)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.grid_geometry
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions))
+
+(test
  (name test_surf_off)
  (modules test_surf_off)
  (libraries
