@@ -42,6 +42,7 @@
   test_loop_trainer
   test_berry_forest
   test_route12_snorlax
+  test_one_island_harbor
   test_fixed_legs)
  (modules
   test_route_target
@@ -56,6 +57,7 @@
   test_loop_trainer
   test_berry_forest
   test_route12_snorlax
+  test_one_island_harbor
   test_fixed_legs)
  (deps
   mgba.probes.jsonl

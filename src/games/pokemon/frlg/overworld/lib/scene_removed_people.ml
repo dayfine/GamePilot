@@ -13,6 +13,10 @@ let flags =
        MtEmber_Exterior_EventScript_DefeatedBothGrunts removes them (their
        removeobject sets the hide flag). *)
     "FLAG_HIDE_MT_EMBER_EXTERIOR_ROCKETS";
+    (* One Island's Bill at (12, 16), on the harbor's walk: the first arrival
+       walks him into the Center and removes him for good
+       (OneIsland_EventScript_EnterOneIslandFirstTime). *)
+    "FLAG_HIDE_ONE_ISLAND_BILL";
   ]
 
 let hidden (o : Grid_maps.Map_features.map_object) =
