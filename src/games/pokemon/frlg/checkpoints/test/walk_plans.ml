@@ -9,10 +9,10 @@
    sim's player ends on its target where the walker reckons it, and on the
    event's declared_after when it has one. A route the sim cannot walk yet is
    listed with why. The sim's trainers stand as if beaten, so a route that
-   fights trainers is walked as one whose trainers all are; a Strength push
-   leaves the player behind the boulder, and the walks after it are planned
-   round the boulder where it stands, as the runner reckons them
-   (Strength_push). *)
+   fights trainers is walked as one whose trainers all are (and marked so); a
+   Strength push leaves the player behind the boulder, and the walks after it
+   are planned round the boulder where it stands, as the runner reckons them
+   (Strength_push); the pose after the Seagallop is its landing. *)
 
 open Frlg_checkpoints
 open Frlg_overworld
@@ -72,7 +72,7 @@ let stays (event : Plan.event) =
 (* The pose after a non-route event: its single-tile declared end (the facing
    kept on the same tile when it names none, as the runner adopts it), else
    the pose before for an event that never moves the player. *)
-let after_event pose (event : Plan.event) =
+let after_declared pose (event : Plan.event) =
   match (event.declared_after, pose) with
   | Some (Grid { map; tiles = [ at_tile ]; facing }), _ ->
       let faces =
@@ -88,6 +88,22 @@ let after_event pose (event : Plan.event) =
       Unknown
         (Printf.sprintf "%s (%s) declares no single-tile end" event.id
            (Option.value event.way ~default:"scene"))
+
+(* After the Seagallop: the landing the runner adopts (Seagallop.arrival), for
+   the island its args name from the harbor the player stands in. *)
+let after_ferry pose (event : Plan.event) args =
+  let from = match pose with Known at -> Some at.at_map | Unknown _ -> None in
+  match Frlg_actions.Seagallop.trip_of_args ~from args with
+  | Ok trip -> Known (Frlg_actions.Seagallop.arrival trip)
+  | Error cause ->
+      Unknown
+        (event.id ^ " (ferry): " ^ Pokemon_engine.Failure.cause_to_string cause)
+
+let after_event pose (event : Plan.event) =
+  match (event.kind, event.way) with
+  | Named_action args, Some "ferry" when event.declared_after = None ->
+      after_ferry pose event args
+  | _ -> after_declared pose event
 
 (* A route planned and walked clean, with its fault sweep's lines and
    tallies. *)
@@ -115,7 +131,11 @@ let route_outcome ?declared world pose
     (route : Pokemon_engine.Pokemon_action.route) =
   match pose with
   | Unknown why -> (Not_walked ("no start pose: " ^ why), [], [])
-  | Known from -> walk_once ?declared world route from
+  | Known from -> (
+      match walk_once ?declared world route from with
+      | Walked at, lines, tallies when route.fight_trainers ->
+          (Walked_past_trainers at, lines, tallies)
+      | walk -> walk)
 
 (* After a Strength push from a known pose: the player [tiles] that way,
    behind the boulder, and the world with the boulder moved. *)
@@ -138,7 +158,7 @@ let after_push world pose (event : Plan.event) args =
    runner takes it; after one not walked or failed, its target when that is
    one tile and a facing, else unknown. *)
 let after_route id (route : Pokemon_engine.Pokemon_action.route) = function
-  | Walked at -> Known at
+  | Walked at | Walked_past_trainers at -> Known at
   | Failed _ | Not_walked _ -> (
       match route.target with
       | { map; tiles = [ at_tile ]; facing = Some _ as faces } ->
@@ -169,7 +189,7 @@ let legs_outcome ?declared world pose legs =
       | Ok planned -> Fault_sweep.sweep planned)
 
 let after_legs id = function
-  | Walked at -> Known at
+  | Walked at | Walked_past_trainers at -> Known at
   | Failed _ | Not_walked _ -> Unknown (id ^ " (legs) was not walked")
 
 (* A [ready] walks to its pose as a route does (Checkpoint_walks.walk_to). *)
@@ -231,7 +251,7 @@ let program_plans programs =
          else [])
 
 let kind_of = function
-  | Walked _ -> "ok"
+  | Walked _ | Walked_past_trainers _ -> "ok"
   | Failed _ -> "failed"
   | Not_walked _ -> "not walked"
 

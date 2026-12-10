@@ -120,7 +120,7 @@ psyduck.to_pc: ok, on ViridianCity_PokemonCenter_1F (11, 2) north
 psyduck.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
 psyduck.outside: ok, on ViridianCity (26, 27) south
 == dex_collection/plans/08-wake-snorlax.plan.json
-to_snorlax: ok, on Route12 (14, 69) south
+to_snorlax: ok (no trainer on the sim), on Route12 (14, 69) south
 == dex_collection/plans/09-shiny-shellder.plan.json
 shellder.to_shore: ok, on VermilionCity (15, 11) south
 shellder.to_pc: not walked: no start pose: shellder.catch (wild_rng) declares no single-tile end
@@ -135,7 +135,7 @@ to_spot: ok, on MtMoon_B1F (42, 22) east
 heal_route4.walk: not walked: no start pose: catch (wild_rng) declares no single-tile end
 outside: ok, on Route4 (12, 6) south
 == dex_collection/plans/12-super-rod.plan.json
-to_brother: ok, on Route12_FishingHouse (4, 5) north
+to_brother: ok (no trainer on the sim), on Route12_FishingHouse (4, 5) north
 out_of_house: ok, on Route12 (12, 87) south
 == dex_collection/plans/13-shiny-meowth.plan.json
 meowth.to_spot: ok, on Route7 (11, 6) north
@@ -206,8 +206,8 @@ horsea.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 horsea.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/26-seafoam-west-entrance.plan.json
 heal_fuchsia.walk: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
-to_beach: ok, on Route19 (16, 8) south
-to_plateau: ok, on Route20 (77, 6) west
+to_beach: ok (no trainer on the sim), on Route19 (16, 8) south
+to_plateau: ok (no trainer on the sim), on Route20 (77, 6) west
 into_cave: ok, on SeafoamIslands_1F (6, 21) north
 == dex_collection/plans/27-seafoam-1f-boulders.plan.json
 to_first_boulder: ok, on SeafoamIslands_1F (23, 12) west
@@ -435,19 +435,19 @@ krabby.outside: ok, on ViridianCity (26, 27) south
 == dex_collection/plans/72-to-mt-ember.plan.json
 to_vermilion_sailor: ok, on VermilionCity (24, 32) south
 to_kindle_south_shore: ok, on OneIsland_KindleRoad (3, 132) east
-to_kindle_mid_landing: ok, on OneIsland_KindleRoad (9, 123) north
-to_kindle_joggers_gap: ok, on OneIsland_KindleRoad (13, 66) north
-through_joggers_gap: ok, on OneIsland_KindleRoad (13, 61) north
-to_kindle_north_shore: ok, on OneIsland_KindleRoad (11, 52) north
-to_kindle_north_landing: ok, on OneIsland_KindleRoad (11, 19) north
+to_kindle_mid_landing: ok (no trainer on the sim), on OneIsland_KindleRoad (9, 123) north
+to_kindle_joggers_gap: ok (no trainer on the sim), on OneIsland_KindleRoad (13, 66) north
+through_joggers_gap: ok (no trainer on the sim), on OneIsland_KindleRoad (13, 61) north
+to_kindle_north_shore: ok (no trainer on the sim), on OneIsland_KindleRoad (11, 52) north
+to_kindle_north_landing: ok (no trainer on the sim), on OneIsland_KindleRoad (11, 19) north
 into_mt_ember: ok, on MtEmber_Exterior (28, 48) north
 == dex_collection/plans/73-mt-ember-moltres-front.plan.json
 to_exterior_boulder_1: ok, on MtEmber_Exterior (23, 45) west
 to_exterior_boulder_2: ok, on MtEmber_Exterior (18, 46) west
-to_jocelyn_stairs: ok, on MtEmber_Exterior (25, 40) north
-to_summit_path: ok, on MtEmber_SummitPath_1F (2, 14) north
+to_jocelyn_stairs: ok (no trainer on the sim), on MtEmber_Exterior (25, 40) north
+to_summit_path: ok (no trainer on the sim), on MtEmber_SummitPath_1F (2, 14) north
 to_summit_path_2f: ok, on MtEmber_SummitPath_2F (8, 38) north
-to_summit_boulder_1: ok, on MtEmber_Summit (10, 13) north
+to_summit_boulder_1: ok (no trainer on the sim), on MtEmber_Summit (10, 13) north
 to_summit_boulder_3: ok, on MtEmber_Summit (9, 11) west
 to_summit_boulder_4_west: ok, on MtEmber_Summit (7, 9) east
 to_moltres: ok, on MtEmber_Summit (9, 7) north
@@ -504,7 +504,7 @@ to_lugia_base: ok, on NavelRock_Base (10, 16) north
 to_bill: ok, on CinnabarIsland_PokemonCenter_1F (10, 5) east
 == sevii_story/plans/02-to-two-island.plan.json
 to_harbor_sailor: ok, on OneIsland_Harbor (8, 5) south
-to_game_corner: not walked: no start pose: sail_two_island (ferry) declares no single-tile end
+to_game_corner: ok, on TwoIsland (39, 10) east
 == sevii_story/plans/03-to-three-island.plan.json
 into_game_corner: ok, on TwoIsland_JoyfulGameCorner (5, 8) north
 to_harbor_sailor: ok, on TwoIsland_Harbor (8, 5) south
@@ -512,7 +512,7 @@ to_harbor_sailor: ok, on TwoIsland_Harbor (8, 5) south
 below_bikers: ok, on ThreeIsland (8, 28) north
 == sevii_story/plans/05-berry-forest.plan.json
 to_nurse: ok, on ThreeIsland_PokemonCenter_1F (7, 4) north
-over_bond_bridge: ok, on ThreeIsland_BerryForest (43, 41) north
+over_bond_bridge: ok (no trainer on the sim), on ThreeIsland_BerryForest (43, 41) north
 pace_west: ok, on ThreeIsland_BerryForest (30, 39) west
 pace_east: ok, on ThreeIsland_BerryForest (44, 39) east
 pace_west_again: ok, on ThreeIsland_BerryForest (30, 39) west
@@ -521,17 +521,17 @@ to_lostelle: ok, on ThreeIsland_BerryForest (4, 9) north
 == sevii_story/plans/06-back-to-cinnabar.plan.json
 to_lostelles_father: ok, on TwoIsland_JoyfulGameCorner (5, 6) north
 to_harbor_sailor: ok, on TwoIsland_Harbor (8, 5) south
-to_center_west_of_trigger: not walked: no start pose: sail_one_island (ferry) declares no single-tile end
+to_center_west_of_trigger: ok, on OneIsland_PokemonCenter_1F (11, 7) east
 == sevii_story/plans/07-celio-asks-for-ruby.plan.json
 to_vermilion_sailor: ok, on VermilionCity (24, 32) south
 below_celio: ok, on OneIsland_PokemonCenter_1F (15, 7) north
 == sevii_story/plans/08-mt-ember-rockets.plan.json
 to_kindle_south_shore: ok, on OneIsland_KindleRoad (3, 132) east
-to_kindle_mid_landing: ok, on OneIsland_KindleRoad (9, 123) north
-to_kindle_joggers_gap: ok, on OneIsland_KindleRoad (13, 66) north
-through_joggers_gap: ok, on OneIsland_KindleRoad (13, 61) north
-to_kindle_north_shore: ok, on OneIsland_KindleRoad (11, 52) north
-to_kindle_north_landing: ok, on OneIsland_KindleRoad (11, 19) north
+to_kindle_mid_landing: ok (no trainer on the sim), on OneIsland_KindleRoad (9, 123) north
+to_kindle_joggers_gap: ok (no trainer on the sim), on OneIsland_KindleRoad (13, 66) north
+through_joggers_gap: ok (no trainer on the sim), on OneIsland_KindleRoad (13, 61) north
+to_kindle_north_shore: ok (no trainer on the sim), on OneIsland_KindleRoad (11, 52) north
+to_kindle_north_landing: ok (no trainer on the sim), on OneIsland_KindleRoad (11, 19) north
 below_password_row: ok, on MtEmber_Exterior (38, 44) north
 below_grunt_right: ok, on MtEmber_Exterior (42, 41) north
 below_grunt_left: ok, on MtEmber_Exterior (41, 41) north
@@ -563,4 +563,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 450 route events: 389 ok, 0 failed, 61 not walked
+== 450 route events: 391 ok, 0 failed, 59 not walked

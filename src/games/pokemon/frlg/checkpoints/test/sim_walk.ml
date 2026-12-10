@@ -15,6 +15,9 @@ module Failure = Pokemon_engine.Failure
 (* What came of a route event. *)
 type outcome =
   | Walked of Pose.observed  (** On the target, where the walker reckons. *)
+  | Walked_past_trainers of Pose.observed
+      (** A walk that fights trainers walked as one, with no trainer on the sim
+          to see the player: its path, not its battles. *)
   | Failed of string
   | Not_walked of string  (** Why the sim does not walk it yet. *)
 
@@ -125,5 +128,6 @@ let walk ?faults ?shows_map (p : planned) =
 
 let outcome_text = function
   | Walked at -> "ok, on " ^ pose_text at
+  | Walked_past_trainers at -> "ok (no trainer on the sim), on " ^ pose_text at
   | Failed why -> "FAILED: " ^ why
   | Not_walked why -> "not walked: " ^ why
