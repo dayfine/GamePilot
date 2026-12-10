@@ -274,7 +274,7 @@ let run ?(heal = []) ?bag_icons ?(terastallize = false) ?(confirm_intro = false)
     let battle =
       match partner_moves with
       | Some partner_moves when double ->
-          Partner_moves.wrap ~turn ~partner_moves battle
+          Partner_moves.wrap ~turn ~partner_moves ~moves battle
       | Some _ | None -> battle
     in
     watch_for_wild ~wild

@@ -4,7 +4,9 @@
      party column untouched), and the partner's menu, whose left card still
      shows low HP until the turn plays, attacks instead of healing again;
    - with no heal rule, both battlers attack and the battle ends;
-   - the partner takes its own [partner_moves], the left battler [moves].
+   - the partner takes its own [partner_moves], the left battler [moves];
+   - once the game refuses the partner every one of its own slots, it takes
+     the left battler's [moves], and the left battler's slots stay unstruck.
 
    Fakes: [run_scripted] handles [Effects] ([Submit], [Read], [Now], [Await],
    [Subscribe], [Unsubscribe]) with an in-memory double battle standing in for
@@ -86,20 +88,26 @@ type outcome = {
   moves : (int * int) list;  (** (battler, move slot) of each move, in order *)
 }
 
-(* One turn of a double: the left battler (0) then its partner (1) choose;
-   the battle ends once the partner has. The left card shows low HP all turn
-   (a medicine heals when the turn plays). *)
-let run_double ?plan_moves ?partner_moves heal =
+(* [turns] turns of a double: the left battler (0) then its partner (1)
+   choose; the battle ends once the partner has, the last turn. The left card
+   shows low HP all turn (a medicine heals when the turn plays). A move in
+   [refuses] (battler, slot) keeps the move menu up, the game's refusal. *)
+let run_double ?(turns = 1) ?(refuses = []) ?plan_moves ?partner_moves heal =
   let state = ref `Menu and battler = ref 0 and cursor = ref 0 in
-  let move_cursor = ref 0 in
+  let move_cursor = ref 0 and turns_left = ref turns in
   let downs = ref 0 and heals = ref [] and moves = ref [] in
-  let chose () =
-    if !battler = 0 then (
-      battler := 1;
-      cursor := 0;
-      state := `Menu)
-    else state := `Over
+  let menu_of next =
+    battler := next;
+    cursor := 0;
+    state := `Menu
   in
+  let chose () =
+    if !battler = 0 then menu_of 1
+    else (
+      decr turns_left;
+      if !turns_left > 0 then menu_of 0 else state := `Over)
+  in
+  let refused () = List.mem (!battler, !move_cursor) refuses in
   let on_submit cmds =
     match (!state, first_button cmds) with
     | `Menu, Some Wire.Down -> cursor := min 3 (!cursor + 1)
@@ -110,6 +118,7 @@ let run_double ?plan_moves ?partner_moves heal =
         state := `Moves
     | `Moves, Some Wire.Down -> move_cursor := min 3 (!move_cursor + 1)
     | `Moves, Some Wire.Up -> move_cursor := max 0 (!move_cursor - 1)
+    | `Moves, Some Wire.A when refused () -> ()
     | `Moves, Some Wire.A -> state := `Target
     | `Target, Some Wire.A ->
         moves := (!battler, !move_cursor) :: !moves;
@@ -122,7 +131,7 @@ let run_double ?plan_moves ?partner_moves heal =
     | `Party, Some Wire.A ->
         heals := (!battler, !downs) :: !heals;
         chose ()
-    | (`Bag | `Use_box | `Party), Some Wire.B -> state := `Menu
+    | (`Moves | `Bag | `Use_box | `Party), Some Wire.B -> state := `Menu
     | _ -> ()
   in
   let current_frame () =
@@ -164,6 +173,17 @@ let test_partner_moves _ =
   let o = run_double ~plan_moves:[ 1; 0 ] ~partner_moves:[ 2 ] [] in
   assert_that o.moves (equal_to ~printer:pairs [ (0, 1); (1, 2) ])
 
+(* Refused both its own slots in the first turn, the partner takes the left
+   battler's first slot each turn; the left battler keeps its own. *)
+let test_partner_refused_every_own_slot _ =
+  let o =
+    run_double ~turns:2
+      ~refuses:[ (1, 2); (1, 3) ]
+      ~plan_moves:[ 0; 1 ] ~partner_moves:[ 2; 3 ] []
+  in
+  assert_that o.moves
+    (equal_to ~printer:pairs [ (0, 0); (1, 0); (0, 0); (1, 0) ])
+
 let () =
   run_test_tt_main
     ("Sv_actions.Trainer_battle (double)"
@@ -172,4 +192,6 @@ let () =
            >:: test_heal_on_left_only;
            "both battlers attack without heal rules" >:: test_both_attack;
            "the partner takes its own moves" >:: test_partner_moves;
+           "refused every own slot, the partner takes the left battler's"
+           >:: test_partner_refused_every_own_slot;
          ])

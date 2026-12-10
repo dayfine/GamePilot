@@ -5,7 +5,9 @@
 val wrap :
   turn:Double_turn.t ->
   partner_moves:int list ->
+  moves:int list ->
   unit Pokemon_battle.Battle.game_steps ->
   unit Pokemon_battle.Battle.game_steps
-(** At the partner's menu, its slots in order past those the game refused it
-    before; every one refused is the script's one refusal. *)
+(** At the partner's menu, [partner_moves] then the left battler's [moves] in
+    order, past those the game refused the partner before; every one refused
+    fails the battle ([Not_done]) rather than strike the left battler's. *)
