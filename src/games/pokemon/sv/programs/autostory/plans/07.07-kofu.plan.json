@@ -4,7 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "retries": 1,
+    "retries": 0,
     "source": "PA 038, PokemonSV_AutoStory_Segment_17.cpp (checkpoint_38), from the receptionist on",
     "notes": "Starts by Cascarrafa Gym after Nemona's talk, where 07.06 ends. Turns to the fork's heading (360 - rad x 180 / pi), walks forward pressing A into the Gym and to the receptionist, beats Kofu and clears the talk after, then walks back out of the building, as the fork does. Where it differs: the fork flies on to Porto Marinada Pokecenter, left for the next checkpoint; and the heal rule is GamePilot's own (the fork never heals). A pbf_wait is a centred stick ([0, 0, ms]). Ends outside the Gym's door."
   },

@@ -4,95 +4,113 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "retries": 1,
-    "source": "PA 038, PokemonSV_AutoStory_Segment_17.cpp (checkpoint_38), up to Nemona's talk",
-    "notes": "Starts at Cascarrafa (West) Pokecenter's Mart counter, where 07.05 ends: the Center at the town's south-west corner, (412, 476) on the cascarrafa map, not the north-west one, (444, 263), where 02.29 ends and 02.30's lift waypoints start (07.06 testing 1 to 3, console A, 2026-12-09: the first waypoint ride from here stalled on the houses north of this Center). Flies to the Center's own flypoint (the cursor's spot, for the landing pose whether the save was reloaded or 07.05 just passed), then the fork's moves from that landing: on foot 3.2 s at 340 degrees and 4.2 s at 69 degrees, on the ride 5.6 s at 144 degrees to the lift (which takes the player off the ride and up), on foot a 1.6 s forward with B, 3 s for the lift, on 0.96 s, then on foot toward the Gym, (566, 456) on the cascarrafa map, until Nemona's talk, and A through it. Headings are the fork's radians as compass degrees (360 - rad x 180 / pi). Where it differs from the fork: the walk after the lift goes to the Gym on the map, as 02.30 does, where the fork walks 12.8 s at 67 degrees and then at 175 degrees, which took the player into the barber's. Ends by the Gym after Nemona's talk."
+    "retries": 0,
+    "source": "PA 038, PokemonSV_AutoStory_Segment_17.cpp (checkpoint_38), up to Nemona's talk; the lifts as 02.30 rides them",
+    "notes": "Starts at Cascarrafa (West) Pokecenter's Mart counter, where 07.05 ends: the town's south-west Center, (412, 476) on the cascarrafa map. Where it differs from the fork: the fork's moves from this Center (on foot, ride to the lift, 0.96 s off it, 12.8 s toward the Gym) got up the lift but its walk after the lift ended in the barber's or on shop walls (07.06 testing 1 to 12, console A, Scarlet, 2026-12-09). So it flies to Cascarrafa (North), the north-west Center, (444, 263), where 02.29 ends, and rides 02.30's waypoints up both lifts to the Gym's level (02.30 passed 3/3 from that landing), then walks to the lawn before the Gym's doors, (566, 456), and toward the doors at 170 degrees until Nemona's talk, and A through it. Ends by the Gym after Nemona's talk."
   },
   "checkpoint": {
     "id": "07.06-cascarrafa-gym-nemona",
-    "title": "Fly back to Cascarrafa and ride up the lifts to the Gym",
+    "title": "Fly to Cascarrafa (North) and ride up the lifts to Nemona at the Gym",
     "events": [
       {
-        "id": "land_on_pad",
+        "id": "fly_to_north_center",
         "kind": "fly",
-        "why": "from the Mart counter to the Center's own flypoint (no Center icon near the cursor, so Fly here at the cursor), the landing the fork's moves start from, whether the save was reloaded or 07.05 just passed; fly_to_overlapping_flypoint (zoomed out once) lands at the same Center",
+        "why": "from the Mart counter to Cascarrafa (North) Pokecenter, where 02.30's lift waypoints start",
         "args": {
           "from": "cascarrafa_west_pokecenter",
-          "to": "cascarrafa_west_pokecenter"
+          "to": "cascarrafa_north_pokecenter"
         }
       },
       {
-        "id": "off_pad",
+        "id": "ride_to_lifts",
         "kind": "walk",
-        "why": "on foot off the Center's pad, as the fork's change_direction(0.3491) and 3.2 s forward, change_direction(5.075911) and 4.2 s forward",
+        "why": "ride from Cascarrafa (North) Pokecenter up both of Cascarrafa's lifts to the Gym's level, 02.30's waypoints unchanged",
         "args": {
-          "legs": [
-            [340.0, 3200],
-            [69.17, 4200]
-          ]
-        }
-      },
-      {
-        "id": "ride_to_lift",
-        "kind": "walk",
-        "why": "on the ride toward the lift, as the fork's change_direction(3.771252), get_on_ride and 5.6 s forward; the lift takes the player off the ride and up before the hold ends (07.06 testing 5)",
-        "args": {
+          "map": "cascarrafa",
           "by": "ride",
-          "legs": [
-            [143.92, 5600]
+          "route": [
+            {
+              "name": "pad_east",
+              "to": [457, 266],
+              "radius": 3
+            },
+            {
+              "name": "garden_west",
+              "to": [482, 273],
+              "radius": 4
+            },
+            {
+              "name": "garden_ne",
+              "to": [500, 295],
+              "radius": 4
+            },
+            {
+              "name": "court",
+              "to": [497, 318],
+              "radius": 4
+            },
+            {
+              "name": "lift_stairs",
+              "to": [505, 340],
+              "radius": 3
+            },
+            {
+              "name": "lift_top",
+              "to": [512, 364],
+              "radius": 4
+            },
+            {
+              "name": "plaza_north",
+              "to": [524, 374],
+              "radius": 4
+            },
+            {
+              "name": "plaza_ne",
+              "to": [554, 378],
+              "radius": 5
+            },
+            {
+              "name": "plaza_se",
+              "to": [565, 421],
+              "radius": 5
+            },
+            {
+              "name": "waterwheel_lift",
+              "to": [546, 437],
+              "radius": 3
+            },
+            {
+              "name": "gym_level",
+              "to": [551, 449],
+              "radius": 4
+            }
           ]
         }
       },
       {
-        "id": "jump_onto_lift",
+        "id": "walk_to_gym_lawn",
         "kind": "walk",
-        "why": "the fork's 1.6 s forward with B held to make sure of the lift, then its 3 s wait while the lift goes up; on foot, as the lift leaves the player (07.06 testing 5: the hold ran on off the top)",
+        "why": "on foot to the lawn in front of the Gym's doors, the quest marker (566, 456), as 02.30's walk",
         "args": {
-          "sticks": [
-            ["forward", 1600, "jump"],
-            [0, 0, 3000]
-          ]
-        }
-      },
-      {
-        "id": "off_lift",
-        "kind": "ensure_overworld",
-        "why": "the overworld after stepping off the lift, as the fork's wait_for_overworld"
-      },
-      {
-        "id": "forward_off_lift",
-        "kind": "walk",
-        "why": "the fork's 0.96 s forward, on foot: the fork never mounts again after the lift, and the game refused the ride here (07.06 testing 5)",
-        "args": {
-          "sticks": [
-            ["forward", 960]
+          "map": "cascarrafa",
+          "route": [
+            {
+              "name": "marker",
+              "to": [566, 456],
+              "radius": 3
+            }
           ]
         }
       },
       {
         "id": "walk_to_nemona",
         "kind": "walk",
-        "why": "on foot from the barber's doorstep, where the lift and the fork's 0.96 s set the player down ((480, 502) on the cascarrafa map, 07.06 testing 7 to 9), north out of the shop row onto the street, along it toward the Gym's square, then to the Gym, (566, 456), until Nemona's talk, as the fork's walk_forward_until_dialog; a straight walk to the Gym stalls on the shop east of the barber's (07.06 testing 9)",
+        "why": "turned to 170 degrees, where the Gym's red doors stand dead ahead from the lawn (camera at 166 degrees, 07.06 testing 15, console A, Scarlet, 2026-12-09; the fork's 07.07 walks in at 175.3), then pushes of 1.6 s forward pressing A (left and right between them) until Nemona's talk; a push that goes through the door fails the walk instead of walking on. Walking on at the marker's heading (116 degrees) for 20 s took the player along the Gym's front into the river (testing 15)",
         "args": {
-          "map": "cascarrafa",
-          "route": [
-            {
-              "name": "street",
-              "to": [482, 489],
-              "radius": 3
-            },
-            {
-              "name": "square_west",
-              "to": [515, 476],
-              "radius": 4
-            },
-            {
-              "name": "gym",
-              "to": [566, 456],
-              "radius": 3
-            }
+          "legs": [
+            [170.0, 0]
           ],
-          "end": "dialog"
+          "end": "talk_probe"
         }
       },
       {

@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "own route: back to Cascarrafa for Kofu after the Team Star (Poison) base; the fork flies to Porto Marinada, which this save had not reached",
-    "notes": "Starts where 06.01 ends: at the Area Three Pokecenter's counter. Flies across Paldea to Cascarrafa (West) Pokecenter, where 02.29 ends and 07.01's ride starts. Ends at the Pokecenter, on foot."
+    "notes": "Starts where 06.01 ends: at the Area Three Pokecenter's counter. Flies across Paldea to Cascarrafa (West) Pokecenter (the fly map's \u7834\u74f6\u5e02\uff1a\u897f), the town's south-west Center, where 07.01's ride starts; not Cascarrafa (North), where 02.29 ends. Ends at the Pokecenter, on foot."
   },
   "checkpoint": {
     "id": "06.02-fly-to-cascarrafa-west",

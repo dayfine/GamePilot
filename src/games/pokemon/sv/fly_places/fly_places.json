@@ -64,7 +64,12 @@
     "cascarrafa_west_pokecenter": {
       "region": "paldea",
       "at": [-439, 580],
-      "note": "Cascarrafa (West) Pokecenter's flypoint, where PA 034 ends: 38 px west and 73 px north of cascarrafa_gym on the map at default zoom (640-wide frame)"
+      "note": "Cascarrafa (West) Pokecenter's flypoint, the fly map's \u7834\u74f6\u5e02\uff1a\u897f: the town's south-west Center, (412, 476) on the cascarrafa map, where 06.02 and 07.05 land and 07.01 starts; 38 px west and 73 px north of cascarrafa_gym on the map at default zoom (640-wide frame)"
+    },
+    "cascarrafa_north_pokecenter": {
+      "region": "paldea",
+      "at": [-427, 664],
+      "note": "Cascarrafa (North) Pokecenter's flypoint, the fly map's \u7834\u74f6\u5e02\uff1a\u5317: the town's north-west Center, (444, 263) on the cascarrafa map, where 02.29 ends and 02.30's lift waypoints start. Its icon is 12 px east and 84 px north of the cursor on the map opened at cascarrafa_west_pokecenter's Mart counter, at default zoom in a 640-wide frame (07.06 testing 11, console A, Scarlet, 2026-12-09); the point is on the icon"
     },
     "artazon_gym": {
       "region": "paldea",

@@ -143,7 +143,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.26-cassiopeia-call | Ride north to Cassiopeia's call |
 | 02.27-segin-gate-grunt | Beat the grunt at the Segin Squad's gate |
 | 02.28-segin-star-barrage | The Segin Squad's Star Barrage and boss |
-| 02.29-cascarrafa-west | Ride to Cascarrafa (West)'s Pokecenter |
+| 02.29-cascarrafa-west | Ride to Cascarrafa (North)'s Pokecenter |
 | 02.30-cascarrafa-elevator | Up Cascarrafa's lifts to the Gym, where Kofu runs off |
 | 03.01-fly-to-mesagoza | Fly to Mesagoza |
 | 03.02-south-province-area-three | South Province (Area Three) Pokecenter |
@@ -184,14 +184,14 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 07.03-ride-to-porto-marinada | Ride up the road to Porto Marinada's Pokecenter |
 | 07.04-porto-marinada-auction | Return Kofu's wallet and win the auction at Porto Marinada |
 | 07.05-cascarrafa-west-heal-and-mart | Fly to Cascarrafa (West), heal and buy Super Potions |
-| 07.06-cascarrafa-gym-nemona | Fly back to Cascarrafa and ride up the lifts to the Gym |
+| 07.06-cascarrafa-gym-nemona | Fly to Cascarrafa (North) and ride up the lifts to Nemona at the Gym |
 | 07.07-kofu | Beat Kofu, the Cascarrafa Gym Leader |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 2bd909a27f80 -->
+<!-- plans: ec17a93f801c -->
 <!-- /generated -->
 
 ## When it stops
