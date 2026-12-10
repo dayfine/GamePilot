@@ -6,7 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "From Icefall Cave's Back (13, 15) facing west after 14, with an Escape Rope, the Rainbow Pass and a member that knows Fly (--options fly_slot=N). The cave lets the player escape (allow_escaping), and the escape warp was set when the player walked north into the cave's mouth from Four Island (UpdateEscapeWarp, src/overworld.c: the mouth (38, 12) and one tile south when not facing south), so the Escape Rope leaves the player on Four Island (38, 13). That ledge of land is cut off from the town by water, so Fly to Four Island (the Sevii 4-5 region map, the one the fly map shows on Four Island; FLAG_WORLD_MAP_FOUR_ISLAND set on 12's arrival), landing below the Pokemon Center's door (18, 21) (heal_locations.json), then south into the harbor (10, 28) to the tile above the Seagallop's sailor (8, 6), and the Rainbow Pass's destination pages to Six Island (SEAGALLOP_SIX_ISLAND). The crossing lands at Six Island's harbor (8, 5), facing south (sSeagallopSpawnLocations). Six Island runs no scene on arrival (SixIsland/scripts.inc only sets its world map flag).",
+    "notes": "From Icefall Cave's Back after 14, with an Escape Rope, the Rainbow Pass and --options fly_slot=N. The rope leaves the player on Four Island (38, 13), cut off by water (UpdateEscapeWarp), so Fly to Four Island, walk into the harbor and sail to Six Island.",
     "postconditions": {
       "position": {
         "map": "SixIsland_Harbor",

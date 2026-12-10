@@ -6,7 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "From the Water Path's south end (3, 90) facing west after 15b, with a Super Repel or a Max Repel (Ruin Valley's grass, row 9 x 34 to 44, has wild Pokemon), the Cascade Badge and a member that knows Cut. West into Ruin Valley (its east edge, the Path's rows less 80), south down column 32 and round to the tile below the Dotted Hole's door (24, 25). Ruin Maniac Stanly (TRAINER_RUIN_MANIAC_STANLY: Graveler, Onix, Graveler, Lv 48) at (32, 11) looks south and west (sight 4) down column 32, and Ruin Maniac Foster (Golem, Lv 50) at (33, 16) west and east (sight 2): either may stop the walk for a battle. The scientist who stands on (24, 25) at first is gone after Lorelei's scene in 14 (FLAG_HIDE_RUIN_VALLEY_SCIENTIST). The door has no tree and asks nothing: Cut chosen from the party opens it only from (24, 25) facing north (SetUpFieldMove_Cut, src/fldeff_cut.c; CutMoveRuinValleyCheck and CutMoveOpenDottedHoleDoor, src/field_specials.c), which sets FLAG_USED_CUT_ON_RUIN_VALLEY_BRAILLE; the map's OnLoad keeps it open after. With the flag unset, A on the door only reads its braille (\"CUT\").",
+    "notes": "From the Water Path's south end after 15b, with a repel, the Cascade Badge and Cut in slot 5. Every Ruin Valley leg ends at a wall where it can; Stanly (32, 11) and Foster (33, 16) may battle. Cut from the party opens the door only from (24, 25) facing north (CutMoveRuinValleyCheck).",
     "preconditions": {
       "any_item": [
         "super-repel",
@@ -75,6 +75,63 @@
         "why": "A Super Repel when held (with none, the Max Repel before is on)."
       },
       {
+        "id": "to_ruin_valley_east_wall",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_RuinValley",
+            "tiles": [
+              [
+                36,
+                10
+              ]
+            ],
+            "facing": "west"
+          },
+          "fight_trainers": true
+        },
+        "why": "West along the Path's row 90 over the connection into Ruin Valley's row 10, to its wall (35, 10): one leg that ends at a wall, so the crossing's tile count does not matter."
+      },
+      {
+        "id": "above_corridor_east",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_RuinValley",
+            "tiles": [
+              [
+                34,
+                13
+              ]
+            ],
+            "facing": "south"
+          },
+          "fight_trainers": true
+        },
+        "why": "North onto row 9, west 2 over the grass, and south to the wall below (34, 13), east of Stanly's south line (x 32)."
+      },
+      {
+        "id": "corridor_west_wall",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_RuinValley",
+            "tiles": [
+              [
+                31,
+                13
+              ]
+            ],
+            "facing": "west"
+          },
+          "fight_trainers": true
+        },
+        "why": "West to the corridor's west wall (30, 13), clear of Stanly's lines."
+      },
+      {
         "id": "below_dotted_hole_door",
         "kind": "route",
         "action": "run",
@@ -91,14 +148,16 @@
           },
           "fight_trainers": true
         },
-        "why": "West into Ruin Valley, south down column 32 past Stanly and Foster (fought if they see the player), and west below the door."
+        "why": "East 1 and south down column 32 to the wall (32, 25), past Stanly's and Foster's lines (fought if they see the player), and round west below the door."
       },
       {
         "id": "cut_the_door",
         "kind": "game_action",
         "action": "cut_from_party",
-        "args": {},
-        "why": "Cut from the party menu, from the first member whose menu lists it: the door opens with a bang, and the player stays below it."
+        "args": {
+          "slot": 5
+        },
+        "why": "Cut from the party menu by slot 5 (Oddish on this save): the door opens with a bang, and the player stays below it."
       }
     ]
   }

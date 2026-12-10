@@ -1125,6 +1125,9 @@ to_four_island_sailor: ok, on FourIsland_Harbor (8, 5) south
 == sevii_story/plans/15b-water-path.plan.json
 to_water_path_end: ok (no trainer on the sim), on SixIsland_WaterPath (3, 90) west
 == sevii_story/plans/15c-ruin-valley-door.plan.json
+to_ruin_valley_east_wall: ok (no trainer on the sim), on SixIsland_RuinValley (36, 10) west
+above_corridor_east: ok (no trainer on the sim), on SixIsland_RuinValley (34, 13) south
+corridor_west_wall: ok (no trainer on the sim), on SixIsland_RuinValley (31, 13) west
 below_dotted_hole_door: ok (no trainer on the sim), on SixIsland_RuinValley (24, 25) north
 == sevii_story/plans/15d-dotted-hole.plan.json
 below_sapphire: ok, on SixIsland_DottedHole_SapphireRoom (7, 8) north
@@ -1145,4 +1148,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 951 route events: 790 ok, 27 failed, 134 not walked
+== 954 route events: 793 ok, 27 failed, 134 not walked

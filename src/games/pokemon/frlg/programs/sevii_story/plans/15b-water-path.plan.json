@@ -6,7 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "From Six Island's harbor (8, 5) after 15a, with a Super Repel or a Max Repel (the Water Path's grass has wild Pokemon). Out of the harbor north to Six Island (11, 23), north and east along row 12 over the island's east edge onto the Water Path (its west connection: Six Island's rows are the Path's 40 lower), and south along its land to its south end (3, 90), west of the tiles that cross into Ruin Valley. Hiker Earl (TRAINER_HIKER_EARL: Onix and Machoke, Lv 49) stands at (11, 76) turning north and west (MOVEMENT_TYPE_FACE_UP_AND_LEFT, sight 4): facing west he sees the whole corridor (7 to 10, 76) the route must cross, so his battle comes when he faces that way; facing north he sees none of the route. The Rocker at (11, 52) faces north only, and the route passes west of him. Pret's object events checked in data/maps/SixIsland_WaterPath/map.json. No save: the next checkpoint chains on.",
+    "notes": "From Six Island's harbor after 15a, with a Super or Max Repel. Over Six Island onto the Water Path to its south end (3, 90); Hiker Earl (11, 76) battles if he faces west over the corridor.",
     "preconditions": {
       "any_item": [
         "super-repel",

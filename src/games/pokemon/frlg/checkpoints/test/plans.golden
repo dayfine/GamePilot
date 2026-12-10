@@ -3523,12 +3523,15 @@ postconditions:
 position SixIsland_WaterPath (3, 90) west
 no repeat
 == sevii_story/plans/15c-ruin-valley-door.plan.json
-frlg 15c-ruin-valley-door from SixIsland_WaterPath (3, 90) west: 4 game_action, 1 route
+frlg 15c-ruin-valley-door from SixIsland_WaterPath (3, 90) west: 4 game_action, 4 route
 lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
 super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
+to_ruin_valley_east_wall: [run] route to SixIsland_RuinValley (36, 10) west fighting trainers
+above_corridor_east: [run] route to SixIsland_RuinValley (34, 13) south fighting trainers
+corridor_west_wall: [run] route to SixIsland_RuinValley (31, 13) west fighting trainers
 below_dotted_hole_door: [run] route to SixIsland_RuinValley (24, 25) north fighting trainers
-cut_the_door: [cut_from_party] game_action {}
+cut_the_door: [cut_from_party] game_action {"slot":5}
 retries 0
 postconditions:
 position SixIsland_RuinValley (24, 25) north
