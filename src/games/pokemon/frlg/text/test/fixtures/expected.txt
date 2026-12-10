@@ -141,6 +141,17 @@ mgba/tm-case/08-bag-items.png|tm_case.1|-
 mgba/tm-case/08-bag-items.png|tm_case.2|-
 mgba/tm-case/08-bag-items.png|tm_case.3|-
 mgba/tm-case/08-bag-items.png|tm_case.4|-
+# The TM Case on console B (Icefall Cave run 2026-12-10): the HMs at the top, the arrow on CUT; then four Downs on, scrolled one row, the arrow on WATERFALL above TM04.
+switch_lab/tm-case-hms-top-cursor0-000134.jpg|hm_case.0|CUT
+switch_lab/tm-case-hms-top-cursor0-000134.jpg|hm_case.1|FLY
+switch_lab/tm-case-hms-top-cursor0-000134.jpg|hm_case.2|SURF
+switch_lab/tm-case-hms-top-cursor0-000134.jpg|hm_case.3|STRENGTH|-|the 640x360 JPEG run frame scores long names 0.024-0.030, just over the 0.024 limit (next best above 0.09); full size reads long names near 0.01 (failure.png of the same run: EARTHQUAKE 0.014 there, 0.033 shrunk to 640x360 JPEG)
+switch_lab/tm-case-hms-top-cursor0-000134.jpg|hm_case.4|WATERFALL|-|the 640x360 JPEG run frame scores long names 0.024-0.030, just over the 0.024 limit (next best above 0.09); full size reads long names near 0.01 (failure.png of the same run: EARTHQUAKE 0.014 there, 0.033 shrunk to 640x360 JPEG)
+switch_lab/tm-case-hms-scrolled-cursor3-000140.jpg|hm_case.0|FLY
+switch_lab/tm-case-hms-scrolled-cursor3-000140.jpg|hm_case.1|SURF
+switch_lab/tm-case-hms-scrolled-cursor3-000140.jpg|hm_case.2|STRENGTH|-|the 640x360 JPEG run frame scores long names 0.024-0.030, just over the 0.024 limit (next best above 0.09); full size reads long names near 0.01 (failure.png of the same run: EARTHQUAKE 0.014 there, 0.033 shrunk to 640x360 JPEG)
+switch_lab/tm-case-hms-scrolled-cursor3-000140.jpg|hm_case.3|WATERFALL|-|the 640x360 JPEG run frame scores long names 0.024-0.030, just over the 0.024 limit (next best above 0.09); full size reads long names near 0.01 (failure.png of the same run: EARTHQUAKE 0.014 there, 0.033 shrunk to 640x360 JPEG)
+switch_lab/tm-case-hms-scrolled-cursor3-000140.jpg|hm_case.4|-
 mgba/tm-case/01-top-hms.png|hm_case.0|CUT
 mgba/tm-case/01-top-hms.png|hm_case.1|FLY
 mgba/tm-case/01-top-hms.png|hm_case.2|SURF

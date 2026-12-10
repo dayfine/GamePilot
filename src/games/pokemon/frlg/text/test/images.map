@@ -30,6 +30,8 @@ tm_case mgba repo src/games/pokemon/frlg/readers/test/images/mgba/tm-case/05-clo
 tm_case mgba repo src/games/pokemon/frlg/readers/test/images/mgba/tm-case/06-tm-menu.png|mgba/tm-case/06-tm-menu.png
 tm_case mgba repo src/games/pokemon/frlg/readers/test/images/mgba/tm-case/07-bag-key-items.png|mgba/tm-case/07-bag-key-items.png
 tm_case mgba repo src/games/pokemon/frlg/readers/test/images/mgba/tm-case/08-bag-items.png|mgba/tm-case/08-bag-items.png
+hm_case switch repo src/games/pokemon/frlg/readers/test/images/switch/tm-case-hms-20261210/hms-top-cursor0-000134.jpg|switch_lab/tm-case-hms-top-cursor0-000134.jpg
+hm_case switch repo src/games/pokemon/frlg/readers/test/images/switch/tm-case-hms-20261210/hms-scrolled-cursor3-000140.jpg|switch_lab/tm-case-hms-scrolled-cursor3-000140.jpg
 hm_case mgba repo src/games/pokemon/frlg/readers/test/images/mgba/tm-case/01-top-hms.png|mgba/tm-case/01-top-hms.png
 hm_case mgba repo src/games/pokemon/frlg/readers/test/images/mgba/tm-case/02-hm-menu.png|mgba/tm-case/02-hm-menu.png
 hm_case mgba repo src/games/pokemon/frlg/readers/test/images/mgba/tm-case/03-hms-and-tms.png|mgba/tm-case/03-hms-and-tms.png
