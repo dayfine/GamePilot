@@ -12,7 +12,7 @@ let grind_game_steps t (plan : Grind_plan.t) =
 
 let run_grind t ?cap plan () = Grind.run ?cap (grind_game_steps t plan) plan
 
-let grind t (_ : Pokemon_engine.Plan.event) args =
+let run_switch_grind t args =
   let cap = t.config.grind_cap in
   match Grind_plan.load_strategies () with
   | Error e -> Error (Failure.cause ~repeats:true "no_grind_strategies" e)
@@ -20,6 +20,10 @@ let grind t (_ : Pokemon_engine.Plan.event) args =
       Result.bind (Grind_plan.decode strategies args) (fun plan ->
           let plan = Grind_plan.apply_options t.config.program_options plan in
           Menu_input.run (run_grind t ?cap plan))
+
+let grind t event args =
+  if Story_grind.handles args then Story_grind.run t event args
+  else run_switch_grind t args
 
 (* The catches that went to the party join it; the player stands where the
    pacing left them: the patch's tile, or one tile [pace] from it. *)
@@ -91,6 +95,16 @@ let train t event battles =
   declared t event
     (Trainer_battles.play ~log:t.config.log ~fight:(battle t) ~battles ())
 
+let story_script t (event : Pokemon_engine.Plan.event) =
+  match t.party_moves with
+  | None -> None
+  | Some party -> (
+      let foes = Frlg_battle.Move_matchup.foes_from_text event.why in
+      match Trainer_attackers.plan_for_foes ~foes party with
+      | Ok plan -> Some (Trainer_battles.damage_script plan)
+      | Error _ -> None)
+
 let story_battle t event may_lose =
+  let script = story_script t event in
   declared t event
-    (Scene_battle.play ~log:t.config.log ~fight:(battle t) ~may_lose)
+    (Scene_battle.play ?script ~log:t.config.log ~fight:(battle t) ~may_lose ())

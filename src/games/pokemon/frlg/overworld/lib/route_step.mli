@@ -9,4 +9,4 @@ val step :
 (** One step toward the direction from [at], with no interrupt watched, for the
     step onto a tile that sets off a scene: a walk would press B through its
     text, answering NO. Not in the fork. Fails as [step_unsupported] where the
-    press goes nowhere, takes a warp or may meet a wild battle. *)
+    press goes nowhere or may meet a wild battle. *)

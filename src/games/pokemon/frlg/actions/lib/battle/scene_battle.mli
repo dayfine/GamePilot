@@ -8,6 +8,7 @@
     one reads no args but [may_lose]. *)
 
 val run :
+  ?script:Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
   Trainer_battles.game_steps ->
   may_lose:bool ->
   (unit, Pokemon_engine.Failure.cause) result
@@ -16,10 +17,12 @@ val run :
     not run. *)
 
 val play :
+  ?script:Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
   log:(string -> unit) ->
   fight:
     (Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
     Pokemon_battle.Scripted_battle.outcome) ->
   may_lose:bool ->
+  unit ->
   (unit, Pokemon_engine.Failure.cause) result
 (** {!run} on {!Trainer_battles.live_game_steps}. *)

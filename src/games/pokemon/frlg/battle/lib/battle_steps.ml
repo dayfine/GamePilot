@@ -234,7 +234,8 @@ let run () =
 
 let never () = false
 
-let make ?read_move_name ?read_forget_list ?(is_switch_offer = never) ?log () :
+let make ?read_move_name ?read_forget_list ?(is_switch_offer = never)
+    ?(active_hp_low = never) ?(use_item = use_item) ?log () :
     Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps =
   let seen_battle = ref false in
   let leveled_up = ref false in
@@ -248,5 +249,5 @@ let make ?read_move_name ?read_forget_list ?(is_switch_offer = never) ?log () :
     level_up =
       Battle_level_up_steps.make ?read_forget_list ~is_switch_offer ?log ();
     answer_use_next;
-    active_hp_low = (fun () -> false);
+    active_hp_low;
   }

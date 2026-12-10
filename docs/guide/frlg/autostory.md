@@ -18,6 +18,8 @@ game's default name, and GREEN for the rival. 01.02-bedroom-save only closes wha
 the options again (the fork's return from SID Helper).
 
 <!-- generated:needs -->
+- 1 free party slot (joining: rattata in 05.01-cerulean-catch-rattata)
+- money at least ¥4500 (all the purchases)
 <!-- /generated -->
 
 ## Running it
@@ -40,12 +42,21 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 08.0
 | 01.04-oak-to-lab | Oak stops the player and walks them to the lab |
 | 01.05-to-squirtle | to Squirtle's ball, south of the table |
 | 01.06-squirtle-and-rival | Squirtle, then the rival's battle |
+| 02.01-oaks-parcel | Route 1 to Viridian Mart: Oak's Parcel |
 | 02.02-parcel-to-pokedex | Oak's Parcel to the Pokedex |
+| 02.03-viridian-shopping-to-forest | Viridian shopping, then into Viridian Forest |
 | 03.01-viridian-forest | Viridian Forest to Pewter Center |
 | 03.02-pewter-gym | Pewter Gym: Camper Liam, then Brock |
 | 03.03-running-shoes | Pewter: the Running Shoes from Oak's aide |
 | 04.01-route3-trainers | Pewter Center, then Route 3's trainers |
 | 04.02-to-magikarp-salesman | Route 3 and 4 to the Magikarp salesman |
+| 04.03-after-magikarp-save | after Gift RNG: save with the Magikarp |
+| 04.04-magikarp-to-box | Route 4 Center: the Magikarp into BOX 1 |
+| 04.05-mt-moon-fossil | Mt. Moon: a Moon Stone, a Rocket, Miguel and the Helix Fossil |
+| 04.06-mega-kick-to-cerulean | Route 4: Mega Kick from its tutor, then east to Cerulean's Pokemon Center |
+| 05.01-cerulean-catch-rattata | Cerulean: Buy balls/potions, catch Rattata (Cut user), return to Center |
+| 05.02-cerulean-grind-bite | Cerulean: Grind to Lv19 (Bite), return to Center |
+| 05.02b-cerulean-gym-misty | Cerulean Gym: Beat Misty, return to Center, teach Water Pulse |
 | 05.03-nugget-bridge-trainers | Nugget Bridge: Beat 5 trainers, return to Center |
 | 05.05-nugget-bridge-rocket | Nugget Bridge: beat the Rocket |
 | 05.06-route24-25-to-bill | Route 24 and 25 to Bill's Sea Cottage: Franklin, Kelsey, Nob and Haley |
@@ -55,7 +66,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 08.0
 | 06.01-ss-anne | The S.S. Anne: the rival, HM01 Cut from the Captain, back to Vermilion's Pokemon Center |
 | 08.02-route10-to-lavender | Route 10 south to Lavender Town's Pokemon Center |
 
-<!-- plans: 76a1630f58fe -->
+<!-- plans: 035776509630 -->
 <!-- /generated -->
 
 ## When it stops
@@ -69,12 +80,21 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 08.0
 | 01.04-oak-to-lab | at the start, PalletTown |
 | 01.05-to-squirtle | at the start, PalletTown_ProfessorOaksLab |
 | 01.06-squirtle-and-rival | at the start, PalletTown_ProfessorOaksLab |
+| 02.01-oaks-parcel | at the start, PalletTown_ProfessorOaksLab |
 | 02.02-parcel-to-pokedex | at the start, ViridianCity_Mart |
+| 02.03-viridian-shopping-to-forest | money at least ¥2000 (mart); at the start, PalletTown_ProfessorOaksLab |
 | 03.01-viridian-forest | at the start, ViridianForest |
 | 03.02-pewter-gym | at the start, PewterCity_PokemonCenter_1F |
 | 03.03-running-shoes | at the start, PewterCity_Gym |
 | 04.01-route3-trainers | at the start, PewterCity |
 | 04.02-to-magikarp-salesman | at the start, Route3 |
+| 04.03-after-magikarp-save | at the start, Route4_PokemonCenter_1F |
+| 04.04-magikarp-to-box | at the start, Route4_PokemonCenter_1F |
+| 04.05-mt-moon-fossil | at the start, Route4_PokemonCenter_1F |
+| 04.06-mega-kick-to-cerulean | at the start, Route4 |
+| 05.01-cerulean-catch-rattata | money at least ¥2500 (mart); at the start, CeruleanCity_PokemonCenter_1F |
+| 05.02-cerulean-grind-bite | at the start, CeruleanCity_PokemonCenter_1F |
+| 05.02b-cerulean-gym-misty | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.03-nugget-bridge-trainers | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.05-nugget-bridge-rocket | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.06-route24-25-to-bill | at the start, Route24 |

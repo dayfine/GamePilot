@@ -14,8 +14,58 @@ type game_steps = {
 
 let lead_moves = [ 0; 1; 2; 3 ]
 
+(* row = -1 signals Checkpoint_battles to find the best healing item in Items
+   by name (full-restore > hyper-potion > super-potion > potion). *)
+let reactive_heal : Frlg_readers.Bag_screen.pocket B.Battle_script.heal =
+  {
+    item =
+      {
+        B.Battle.pocket = Frlg_readers.Bag_screen.Items;
+        row = -1;
+        on_slot = Some 0;
+      };
+    max_uses = 5;
+  }
+
+let starter_level_up : B.Level_up_policy.policy =
+  {
+    rules =
+      [
+        { learn = "water-gun"; replacing = Named "tail-whip" };
+        { learn = "water-gun"; replacing = Named "bubble" };
+        { learn = "bite"; replacing = Named "tackle" };
+        { learn = "bite"; replacing = Named "bubble" };
+        { learn = "bite"; replacing = Named "tail-whip" };
+      ];
+    evolve = true;
+    keep =
+      [
+        "surf";
+        "water-pulse";
+        "water-gun";
+        "ice-beam";
+        "bite";
+        "mega-kick";
+        "strength";
+        "dig";
+      ];
+  }
+
+let story_level_up : B.Level_up_policy.t =
+  {
+    by_slot = [ (1, starter_level_up) ];
+    by_species =
+      [
+        ("squirtle", starter_level_up);
+        ("wartortle", starter_level_up);
+        ("blastoise", starter_level_up);
+      ];
+    default = { B.Level_up_policy.decline_all with evolve = true };
+  }
+
 let script =
-  B.Battle_script.make ~use_next:false
+  B.Battle_script.make ~level_up:story_level_up ~use_next:false
+    ~heal:reactive_heal
     (Attack { slots = lead_moves; target = Default; backups = [] })
 
 (* A party slot from 1 as the party list in battle shows it at the start. *)
@@ -28,7 +78,8 @@ let damage_script (plan : Frlg_battle.Attack_choice.plan) =
         { B.Battle_script.slot = battle_slot a.slot; move_slots = a.move_slots })
       plan.backups
   in
-  B.Battle_script.make ~use_next:false
+  B.Battle_script.make ~level_up:story_level_up ~use_next:false
+    ~heal:reactive_heal
     (Attack { slots = plan.lead; target = Default; backups })
 
 let fight_one (g : game_steps) ~script ~battle ~battles =

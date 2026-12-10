@@ -27,7 +27,8 @@ module Fade_in = Frlg_overworld.Warp_fade_in
    for about 33 frames, which reads as no fade: a B there is lost. *)
 let fading_in = function Some w -> Fade_in.fading w | None -> false
 
-let facts ~menu_open ~arrived ~fade_in ~last m : Screen_state.Facts.t =
+let facts ~menu_open ~arrived ~fade_in ~ignore_battle ~last m :
+    Screen_state.Facts.t =
   let seen = Screen_facts.of_measurements m in
   let free_control =
     seen.fade = No_fade && (not seen.dialog) && (not seen.battle)
@@ -40,12 +41,19 @@ let facts ~menu_open ~arrived ~fade_in ~last m : Screen_state.Facts.t =
     | Some a, Some b -> moved a b < max_still_change
     | _ -> false
   in
-  { seen with free_control; screen_still; arrived = arrived_at ~arrived seen m }
+  {
+    seen with
+    battle = seen.battle && not ignore_battle;
+    free_control;
+    screen_still;
+    arrived = arrived_at ~arrived seen m;
+  }
 
 let see_fade_in fade_in m =
   Option.iter (fun w -> Fade_in.watch_frame w m) fade_in
 
-let look ~menu_open ~arrived ~fade_in last () : Screen_state.Settle.reading =
+let look ~menu_open ~arrived ~fade_in ~ignore_battle last () :
+    Screen_state.Settle.reading =
   match Effects.read () with
   | None ->
       {
@@ -55,7 +63,9 @@ let look ~menu_open ~arrived ~fade_in last () : Screen_state.Settle.reading =
       }
   | Some m ->
       see_fade_in fade_in m;
-      let facts = facts ~menu_open ~arrived ~fade_in ~last:!last m in
+      let facts =
+        facts ~menu_open ~arrived ~fade_in ~ignore_battle ~last:!last m
+      in
       last := middle m;
       { facts; at_ms = m.t_ms; since_ms = None }
 
@@ -89,21 +99,22 @@ let press ~arrived ~fade_in (_ : Screen_state.Talk_over.press) ~wait_ms =
 let never _ = false
 
 let game_steps ?(menu_open = never) ?(arrived = never) ?(await_fade_in = false)
-    ~flee_battle ~log () : Screen_state.Settle.game_steps =
+    ?(ignore_battle = false) ~flee_battle ~log () :
+    Screen_state.Settle.game_steps =
   let last = ref None in
   let fade_in = if await_fade_in then Some (Fade_in.watch ()) else None in
   {
-    read = look ~menu_open ~arrived ~fade_in last;
+    read = look ~menu_open ~arrived ~fade_in ~ignore_battle last;
     press = press ~arrived ~fade_in;
     flee_battle;
     log;
   }
 
 (* The settle's own outcome, with {!probes} subscribed and no battle fled. *)
-let run_settle ?menu_open ?arrived ?await_fade_in ?(start = []) kind ~label ~log
-    =
+let run_settle ?menu_open ?arrived ?await_fade_in ?ignore_battle ?(start = [])
+    kind ~label ~log =
   let steps =
-    game_steps ?menu_open ?arrived ?await_fade_in
+    game_steps ?menu_open ?arrived ?await_fade_in ?ignore_battle
       ~flee_battle:(fun () -> false)
       ~log ()
   in
@@ -112,10 +123,11 @@ let run_settle ?menu_open ?arrived ?await_fade_in ?(start = []) kind ~label ~log
       let seen = if start = [] then None else watch ~arrived start in
       Screen_state.Settle.run ?seen (Screen_state.Settle.rule kind) ~label steps)
 
-let settle ?menu_open ?arrived ?await_fade_in ?start kind ~label ~battle_ends
-    ~log =
+let settle ?menu_open ?arrived ?await_fade_in ?ignore_battle ?start kind ~label
+    ~battle_ends ~log =
   match
-    run_settle ?menu_open ?arrived ?await_fade_in ?start kind ~label ~log
+    run_settle ?menu_open ?arrived ?await_fade_in ?ignore_battle ?start kind
+      ~label ~log
   with
   | Quiet _ -> Ok ()
   | Battle what when battle_ends ->

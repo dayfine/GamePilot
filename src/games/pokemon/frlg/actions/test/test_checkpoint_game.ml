@@ -251,12 +251,10 @@ let () =
       case "a step facing another way: a turn tap first"
         (run ~checkpoint:(step_checkpoint West) (Some (in_pallet (Some South))))
         "ok; at PalletTown (11, 9) west; left, left 267";
-      case
-        "a step off the exit mat, through its warp, is refused, nothing pressed"
+      case "a step off the exit mat, through its warp, steps onto the arrival"
         (run ~checkpoint:(step_checkpoint South)
            (Some { house with at_tile = { x = 4; y = 8 }; faces = Some South }))
-        "test event 1 (step): step_unsupported: the step south takes a warp or \
-         may meet a wild battle; at PalletTown_PlayersHouse_1F (4, 8) south; ";
+        "ok; at PalletTown (6, 8) south; down 267";
       case "a step with no position to step from"
         (run ~checkpoint:(step_checkpoint West) None)
         "test event 1 (step): position_unknown: no position to walk from; at \

@@ -93,6 +93,15 @@ retries 0
 postconditions:
 position PalletTown_ProfessorOaksLab (7, 8) south
 no repeat
+== autostory/plans/02.01-oaks-parcel.plan.json
+frlg 02.01-oaks-parcel from PalletTown_ProfessorOaksLab (7, 8) south: 1 route, 1 step, 1 scene
+below_mart_door: [walk] route to ViridianCity (36, 20) north
+mart_door: step north
+parcel_from_clerk: scene => ViridianCity_Mart (4, 3) west
+retries 0
+postconditions:
+position ViridianCity_Mart (4, 3) west
+no repeat
 == autostory/plans/02.02-parcel-to-pokedex.plan.json
 frlg 02.02-parcel-to-pokedex from ViridianCity_Mart (4, 3) west: 1 route, 1 talk, 1 scene
 below_oak: [walk] route to PalletTown_ProfessorOaksLab (6, 4) north
@@ -101,6 +110,21 @@ pokedex_scene: scene => PalletTown_ProfessorOaksLab (6, 4) south
 retries 0
 postconditions:
 position PalletTown_ProfessorOaksLab (6, 4) south
+no repeat
+== autostory/plans/02.03-viridian-shopping-to-forest.plan.json
+frlg 02.03-viridian-shopping-to-forest from PalletTown_ProfessorOaksLab (6, 4) south: 5 route, 1 game_action, 1 heal, 1 step, 1 scene
+mart_clerk: [walk] route to ViridianCity_Mart (4, 3) west
+potions_and_antidotes: [mart] game_action {"map":"ViridianCity_Mart","items":[{"item":"potion","quantity":5},{"item":"antidote","quantity":3},{"item":"parlyz-heal","quantity":1}]}
+viridian_nurse: [walk] route to ViridianCity_PokemonCenter_1F (7, 4) north
+heal_viridian: heal
+below_old_man_trigger: [walk] route to ViridianCity (20, 9) north
+old_man_trigger: step north
+old_man_tutorial: scene => ViridianCity (20, 8) east
+past_old_man: [walk] route to ViridianCity (20, 5) north
+forest_entrance: [walk] route to ViridianForest (29, 62) north
+retries 0
+postconditions:
+position ViridianForest (29, 62) north
 no repeat
 == autostory/plans/03.01-viridian-forest.plan.json
 frlg 03.01-viridian-forest from ViridianForest (29, 62) north: 2 legs, 3 route, 1 heal
@@ -164,6 +188,105 @@ before_salesman: [run] route to Route4_PokemonCenter_1F (2, 3) west
 retries 0
 postconditions:
 position Route4_PokemonCenter_1F (2, 3) west
+no repeat
+== autostory/plans/04.03-after-magikarp-save.plan.json
+frlg 04.03-after-magikarp-save from Route4_PokemonCenter_1F (2, 3) west: 1 game_action
+leave_gift_summary: [leave_gift_summary] game_action {} => Route4_PokemonCenter_1F (2, 3) west
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/04.04-magikarp-to-box.plan.json
+frlg 04.04-magikarp-to-box from Route4_PokemonCenter_1F (2, 3) west: 1 route, 1 game_action
+pc_front: [run] route to Route4_PokemonCenter_1F (11, 2) north
+magikarp_to_box: [pc] game_action {"do":"deposit","slot":2,"box":1,"if_present":true}
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/04.05-mt-moon-fossil.plan.json
+frlg 04.05-mt-moon-fossil from Route4_PokemonCenter_1F (11, 2) north: 5 route, 1 heal, 4 legs, 1 talk, 1 scene, 3 step, 2 battle, 1 ready, 1 game_action
+route4_nurse: [run] route to Route4_PokemonCenter_1F (7, 4) north
+heal_route4: heal
+mt_moon_entrance: [run] route to MtMoon_1F (18, 37) north
+mt_moon_1f: [run] legs north 12, east 8, north 12, east 3, south 1, east 9, north 1, east 2, north 4, west 24, east 2, south 12, west 7, north 18, west 9, east 1
+below_moon_stone: [run] route to MtMoon_1F (3, 3) north
+moon_stone_ball: talk
+found_moon_stone: scene => MtMoon_1F (3, 3) north
+b2f_ladder_foot: [run] route to MtMoon_B2F (26, 21) east
+b2f_south: [run] legs north 4, east 8, west 2, south 5, east 8, north 3, west 1, north 5, east 7, south 14, west 9, south 10, west 29, east 3, north 17
+grunt_line: step east
+rocket_grunt: battle => MtMoon_B2F (12, 21) east
+ready_for_miguel: ready at Route4_PokemonCenter_1F (7, 4) north
+below_miguel_trigger: [run] legs east 1, north 9, east 1
+miguel_trigger: step north
+super_nerd_miguel: battle => MtMoon_B2F (14, 11) north
+below_helix_fossil: [run] legs north 3
+helix_fossil: [fossil] game_action {"fossil":"helix"}
+helix_gap: step north
+route4_east: [run] route to Route4 (32, 6) south
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/04.06-mega-kick-to-cerulean.plan.json
+frlg 04.06-mega-kick-to-cerulean from Route4 (32, 6) south: 4 route, 1 game_action, 2 step, 1 legs, 1 heal
+mega_kick_tutor: [run] route to Route4 (50, 4) north
+teach_mega_kick: [teach] game_action {"item":"tutor","move":"mega-kick","slot":1,"keep":["tackle","tail-whip","water-gun","bubble","bite","water-pulse","dig","surf"]}
+above_ledge: [run] route to Route4 (93, 8) south
+ledge_hop: step south => Route4 (93, 10) south
+cerulean_entry: [run] route to CeruleanCity (9, 20) east
+above_city_ledge: [run] legs north 8, west 1, east 22, south 5, west 5
+city_ledge_hop: step south => CeruleanCity (25, 19) south
+cerulean_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal_cerulean: heal
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/05.01-cerulean-catch-rattata.plan.json
+frlg 05.01-cerulean-catch-rattata from CeruleanCity_PokemonCenter_1F (7, 4) north: 5 route, 2 game_action, 1 heal
+mart_clerk: [run] route to CeruleanCity_Mart (4, 3) west
+buy_supplies: [mart] game_action {"map":"CeruleanCity_Mart","items":[{"item":"poke-ball","quantity":5},{"item":"potion","quantity":5}]}
+capture_patch: [run] route to Route4 (86, 16) west
+catch_rattata: [capture] game_action {"species":"rattata","balls":5,"encounters":30,"pace":"west"} time_limit_s 1800
+cerulean_road: [run] route to Route4 (94, 11) east
+cerulean_east_wall: [run] route to CeruleanCity (26, 21) east
+cerulean_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal_cerulean: heal
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/05.02-cerulean-grind-bite.plan.json
+frlg 05.02-cerulean-grind-bite from CeruleanCity_PokemonCenter_1F (7, 4) north: 4 route, 1 game_action, 1 heal
+grind_patch: [run] route to Route4 (86, 16) west
+grind_to_lv19: [grind] game_action {"slot":1,"level":19,"encounters":20,"pace":"west","heal_every":25,"nurse":{"map":"CeruleanCity_PokemonCenter_1F","tiles":[[7,4]],"facing":"north"}} time_limit_s 1800
+cerulean_road: [run] route to Route4 (94, 11) east
+cerulean_east_wall: [run] route to CeruleanCity (26, 21) east
+cerulean_nurse_pre: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal_cerulean_pre: heal
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/05.02b-cerulean-gym-misty.plan.json
+frlg 05.02b-cerulean-gym-misty from CeruleanCity_PokemonCenter_1F (7, 4) north: 7 route, 1 legs, 1 talk, 1 battle, 1 heal, 1 game_action
+gym_below_luis: [run] route to CeruleanCity_Gym (9, 13)
+gym_west_walkway: [run] route to CeruleanCity_Gym (4, 13) west
+below_misty_platform: [run] route to CeruleanCity_Gym (12, 7) west
+below_misty_taps: [taps] legs west 3
+beside_misty: [run] route to CeruleanCity_Gym (9, 6) west
+challenge_misty: talk
+misty: battle => CeruleanCity_Gym (9, 6) west
+gym_way_out: [run] route to CeruleanCity_Gym (9, 13) east
+cerulean_nurse_2: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal_cerulean_2: heal
+teach_water_pulse: [teach] game_action {"item":"tm03","move":"water-pulse","slot":1,"keep":["withdraw","water-gun","bubble","bite","mega-kick","dig","surf"]}
+below_rival: [run] route to CeruleanCity (23, 7) north
+retries 0
+postconditions:
+none
 no repeat
 == autostory/plans/05.03-nugget-bridge-trainers.plan.json
 frlg 05.03-nugget-bridge-trainers from CeruleanCity_PokemonCenter_1F (7, 4) north: 7 route, 5 step, 5 battle, 1 heal
