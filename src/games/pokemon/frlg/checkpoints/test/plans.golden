@@ -2017,6 +2017,28 @@ item rainbow-pass at least 1
 item ruby x0
 item tri-pass x0
 no repeat
+== sevii_story/plans/11-icefall-hm07.plan.json
+frlg 11-icefall-hm07 from OneIsland_PokemonCenter_1F (15, 7) north: 8 game_action, 7 route, 1 scene
+lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+to_harbor_sailor: [run] route to OneIsland_Harbor (8, 5) south
+sail_four_island: [ferry] game_action {"to":"FourIsland"} => FourIsland_Harbor (8, 5) south
+onto_four_island: [run] route to FourIsland (10, 28) north
+rival_scene: scene => FourIsland (9, 28) east
+to_east_shore: [run] route to FourIsland (39, 23) north
+repel: [use_item] game_action {"item":"super-repel","if_held":true}
+surf_four_island: [surf] game_action {} => FourIsland (39, 22) north
+into_icefall_cave: [run] route to FourIsland_IcefallCave_Entrance (17, 28) north
+surf_entrance: [surf] game_action {} => FourIsland_IcefallCave_Entrance (17, 27) north
+below_top_thin_ice: [run] route to FourIsland_IcefallCave_1F (8, 4) north
+drop_to_b1f_top: [thin_ice_drop] game_action {"direction":"north"} => FourIsland_IcefallCave_B1F (8, 3) south
+above_east_thin_ice: [run] route to FourIsland_IcefallCave_1F (16, 8) south
+drop_to_ice: [thin_ice_drop] game_action {"direction":"south"} => FourIsland_IcefallCave_B1F (16, 9) south
+beside_hm07: [run] route to FourIsland_IcefallCave_1F (13, 16) west
+take_hm07: [pick_up_item] game_action {"item":"hm07"}
+retries 0
+postconditions:
+position FourIsland_IcefallCave_1F (13, 16) west
+no repeat
 == static_rng/plans/01-static-rng.plan.json
 frlg 01-static-rng from (no start): 3 game_action
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}

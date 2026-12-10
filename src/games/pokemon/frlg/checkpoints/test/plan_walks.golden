@@ -512,14 +512,9 @@ out_of_dept_store: not walked: no start pose: duplicate_item (duplicate_item) de
 == navel_rock/plans/00-to-navel-rock.plan.json
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 == navel_rock/plans/01-ho-oh-front.plan.json
-to_ho_oh_step: ok, on NavelRock_Summit (9, 13) north
+to_ho_oh_summit: ok, on NavelRock_Summit (9, 13) north
 == navel_rock/plans/03-lugia-front.plan.json
 to_lugia_base: ok, on NavelRock_Base (10, 16) north
-== navel_rock/plans/05-leave-navel-rock.plan.json
-to_navel_sailor: ok, on NavelRock_Harbor (8, 5) south
-== navel_rock/plans/06-restock.plan.json
-to_clerk: ok, on IndigoPlateau_PokemonCenter_1F (2, 7) west
-out_of_center: ok, on IndigoPlateau_Exterior (11, 7) south
 == sevii_story/plans/01-to-one-island.plan.json
 to_bill: ok, on CinnabarIsland_PokemonCenter_1F (10, 5) east
 == sevii_story/plans/02-to-two-island.plan.json
@@ -566,6 +561,14 @@ east_of_b3f_row13: ok, on MtEmber_RubyPath_B3F (16, 13) west
 to_ruby: ok, on MtEmber_RubyPath_B5F (8, 7) west
 == sevii_story/plans/10-rainbow-pass.plan.json
 below_celio: ok, on OneIsland_PokemonCenter_1F (15, 7) north
+== sevii_story/plans/11-icefall-hm07.plan.json
+to_harbor_sailor: ok, on OneIsland_Harbor (8, 5) south
+onto_four_island: ok, on FourIsland (10, 28) north
+to_east_shore: ok, on FourIsland (39, 23) north
+into_icefall_cave: ok, on FourIsland_IcefallCave_Entrance (17, 28) north
+below_top_thin_ice: ok, on FourIsland_IcefallCave_1F (8, 4) north
+above_east_thin_ice: ok, on FourIsland_IcefallCave_1F (16, 8) south
+beside_hm07: ok, on FourIsland_IcefallCave_1F (13, 16) west
 == supplies/plans/su-01.plan.json
 lavender_mart_clerk: ok, on LavenderTown_Mart (4, 3) west
 out_of_lavender_mart: ok, on LavenderTown (20, 16) south
@@ -583,4 +586,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 465 route events: 406 ok, 0 failed, 59 not walked
+== 469 route events: 410 ok, 0 failed, 59 not walked
