@@ -20,6 +20,13 @@ let level_divisor = 5
 let base_divisor = 50
 let base_bonus = 2
 
+(* sCriticalHitChance's first two stages: 1 in 16, 1 in 8. *)
+let crit_odds = 16
+let high_crit_odds = 8
+
+let crit_chance ~high_critical =
+  1.0 /. float_of_int (if high_critical then high_crit_odds else crit_odds)
+
 (* CalculateBaseDamage without the items, abilities, screens and weather. *)
 let base h =
   let level_factor = (2 * h.level / level_divisor) + 2 in

@@ -19,5 +19,6 @@ val chipper :
   Json_field.obj ->
   (Catch_chip_plan.chipper option, string) result
 (** The plan's optional ["chipper"]: [{"species", "level", "moves"} ] (slugs in
-    move-slot order), optional ["attack"] and ["sp_attack"] off its summary; it
-    is the ["wall_slot"] member, which it requires. *)
+    move-slot order), optional ["attack"] and ["sp_attack"] off its summary,
+    ["ko_risk"] and ["ko_budget"] (0 to 1, {!Catch_chip_plan.default_ko_risk});
+    it is the ["wall_slot"] member, which it requires. *)

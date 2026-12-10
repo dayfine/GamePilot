@@ -29,7 +29,7 @@ let chip_plan policy state m =
   match policy.chip_plan with
   | Some plan ->
       List.exists
-        (fun (c : chip_move) -> uses c.slot c.move_slot state m)
+        (fun (c : Chip_plan.move) -> uses c.slot c.move_slot state m)
         plan.moves
   | None -> false
 

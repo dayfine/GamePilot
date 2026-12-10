@@ -28,6 +28,10 @@ val lowest_roll : int
 val highest_roll : int
 (** 100: the highest random percent. *)
 
+val crit_chance : high_critical:bool -> float
+(** A critical hit's chance: 1/16, or 1/8 for a high-critical move (one stage up
+    in [sCriticalHitChance], [Cmd_critcalc]), with no item or Focus Energy. *)
+
 val damage : hit -> crit:bool -> roll:int -> int
 (** The HP the move takes, a critical hit doubling it, for a [roll] of
     {!lowest_roll} to {!highest_roll}; [0] only for a type the defender is
