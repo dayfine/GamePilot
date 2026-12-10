@@ -1031,10 +1031,34 @@ let test_leg_line_rejoin _ =
   assert_that (rejoin (pt 130. 108.)) (equal_to None);
   assert_that (rejoin (pt 130. 262.)) (equal_to (Some (pt 100. 247.)))
 
+(* 09.09 run 7: after a battle the minimap jumped to one far spot twice, and
+   the map check read the player 30 px off the ride; that read is where the
+   walk goes on from, not checked on the map a second time. *)
+let test_map_read_after_a_battle_is_not_checked_again _ =
+  let calls, read_on_map = map_reads (Ok (pt 130. 262.)) in
+  let steps, _, _ =
+    fake_game_steps ~read_on_map ~held:(ref [ 3000 ])
+      ~interrupts:(ref [ MW.Continue; MW.Battle_over ])
+      [
+        Some (pt 100. 300.);
+        Some (pt 300. 300.);
+        Some (pt 300. 300.);
+        Some (pt 100. 247.);
+        Some (pt 100. 100.);
+      ]
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Ride [ wp "north" 100. 100. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !calls) (equal_to 1)
+
 let () =
   run_test_tt_main
     ("Sv_walk.Map_walk"
     >::: [
+           "a map read after a battle is not checked again"
+           >:: test_map_read_after_a_battle_is_not_checked_again;
            "09.09: a jump after a battle is checked on the map"
            >:: test_09_09_jump_after_a_battle_is_checked_on_the_map;
            "a walk rejoins the leg's line after a battle"
