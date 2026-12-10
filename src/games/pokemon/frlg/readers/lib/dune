@@ -3,6 +3,7 @@
  (public_name gamepilot.frlg_readers)
  (libraries
   yojson
+  gamepilot.json_field
   gamepilot.wire
   gamepilot.effects
   gamepilot.screen_state
