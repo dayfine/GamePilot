@@ -120,11 +120,11 @@ with the watch page. `Sv_dex_sync.Dex_sync_game` parses `--options` (`game`, `ho
 `box_count`, `home_boxes`) into ranges and invokes `Pokemon_home.Box_sync_session`, which opens
 HOME once, runs `Pokemon_home.Box_sync.run_ranges` and closes HOME.
 
-`Pokemon_home.Box_sync` opens Pokémon HOME on Scarlet or Violet (`Home_launch`), switches to Green
-Multi-Select mode (`Box_view.multi_select`), moves each 6x5 box into game boxes `32` downwards,
-saves (`Home_bank.save`), reopens the same game from HOME's main menu
-(`Home_launch.open_game_from_menu`), returns every box to its original HOME slot, saves again, and
-closes Pokémon HOME.
+`Pokemon_home.Box_sync_session` opens Pokémon HOME on Scarlet or Violet (`Home_launch`). For each
+range, `Pokemon_home.Box_sync` switches to Green Multi-Select mode (`Box_view.multi_select`), moves
+each 6x5 box into game boxes `32` downwards, saves (`Home_bank.save`), reopens the same game from
+HOME's main menu (`Home_launch.open_game_from_menu`), returns every box to its original HOME slot
+and saves again. The session closes Pokémon HOME once, after the last range.
 
 The cursor's columns form a ring: HOME's six, then the game's six, wrapping both ways, so from the
 game's first column one Left reaches HOME's last. After a drop HOME leaves the cursor on the

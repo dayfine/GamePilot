@@ -1,8 +1,7 @@
 (** One Pokémon HOME session on the console for {!Box_sync}: open HOME on the
     game, sync every range through the live box-screen steps ({!Box_pane},
     {!Home_bank.save}, {!Home_launch.open_game_from_menu}), and close HOME once
-    at the end. Moved from [Box_sync] unchanged but for taking a list of ranges.
-*)
+    at the end. *)
 
 val run :
   log:(string -> unit) ->
