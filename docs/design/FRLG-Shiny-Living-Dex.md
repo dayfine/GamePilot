@@ -55,8 +55,8 @@ link trades come later. The tracker still lists them, as "requires: LeafGreen / 
 save". The egg rows are what https://github.com/dayfine/GamePilot/issues/601 (egg RNG) decides on;
 the gift rows are https://github.com/dayfine/GamePilot/issues/600.
 
-**Where it lives.** `needs.json` is committed, so the guide shows it in a generated block (the
-`<!-- generated:... -->` ledger table), with no run data. The per-save tracker is
+**Where it lives.** `needs.json` is committed; the guide does not copy its list (the
+file is the one place to read it), and it holds no run data. The per-save tracker is
 local run data that CI cannot see, so it never goes into `docs/`: a command (working name
 `gamepilot frlg-dex-status`, `--save console-<id>` or an mGBA state) joins the save's kept census
 and every FRLG program's `needs.json`, prints the table, and writes
@@ -189,7 +189,7 @@ the last batch's check.
 ## 5. Phases and PRs
 
 1. **Tracker.** `needs.json` for all 150 (hand-edited), the status command from a kept census
-   (relative boxes until 2), and the guide's ledger table. No console: run it on B's kept census.
+   (relative boxes until 2). No console: run it on B's kept census.
 2. **Absolute box numbers.** The `Box_wallpaper` reader with its perturbation and headroom tests;
    `box_census` finds Box 1 by it and cross-checks the titles; `census.json` v2 with `box`
    absolute, `walked`, and `position` (a format change: structural). Tests on the kept title
