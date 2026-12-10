@@ -50,29 +50,33 @@ let label (v : Pc_screen.view) =
       | None -> text (Text.Text_lines.pc_withdraw_menu_row row) mon_menu_rows)
   | _ -> None
 
-let frame () =
+(* The view, and on the party panel its lit hand areas. *)
+let frame () : Pc_screen.view * int list =
   match Effects.read () with
-  | Some m -> Pc_screen.read m
-  | None -> { screen = Other; cursor = None }
+  | Some m ->
+      let v = Pc_screen.read m in
+      (v, if v.screen = Party_panel then Pc_screen.party_panel_hands m else [])
+  | None -> ({ screen = Other; cursor = None }, [])
 
 (* A frame between two menus can read as the overworld: a second look. *)
 let view () =
-  let v = frame () in
+  let ((v, _) as f) = frame () in
   if v.screen = Overworld then (
     Switch.Switch_presses.wait overworld_confirm_ms;
     frame ())
-  else v
+  else f
 
 let message () = text Text.Text_lines.pc_message messages
 
 let look () : Steps.look =
-  let view = view () in
+  let view, hands = view () in
   {
     view;
     label = label view;
     species = (if view.screen = Party_panel then species_shown () else None);
     box_full = view.screen = Box_chooser && message () = Some box_full;
     remove_mail = view.screen = Party_panel && message () = Some remove_mail;
+    hands;
   }
 
 (* The fork's ConsolePcStorageActions::press(). *)

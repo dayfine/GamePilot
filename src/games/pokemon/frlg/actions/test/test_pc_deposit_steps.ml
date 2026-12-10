@@ -9,7 +9,14 @@ module P = Pc_deposit_steps
 
 let look ?cursor ?label ?species ?(box_full = false) ?(remove_mail = false)
     screen : P.look =
-  { view = { screen; cursor }; label; species; box_full; remove_mail }
+  {
+    view = { screen; cursor };
+    label;
+    species;
+    box_full;
+    remove_mail;
+    hands = Option.to_list cursor;
+  }
 
 (* Feeds the looks in order; the presses, one per look. *)
 let presses targets looks () =

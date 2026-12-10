@@ -17,6 +17,7 @@
 (tests
  (names
   test_pc_deposit_steps
+  test_pc_deposit_hands
   test_pc_withdraw_steps
   test_fly_towns
   test_member_menu_moves
@@ -64,6 +65,7 @@
   test_new_game_steps)
  (modules
   test_pc_deposit_steps
+  test_pc_deposit_hands
   test_pc_withdraw_steps
   test_fly_towns
   test_member_menu_moves

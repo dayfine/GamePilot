@@ -15,6 +15,11 @@ type look = {
   remove_mail : bool;
       (** "Please remove the MAIL." over the party panel: the member holds Mail.
       *)
+  hands : int list;
+      (** On the party panel, the slots whose hand area is lit
+          ({!Frlg_readers.Pc_screen.party_panel_hands}): the hand's and any
+          white icon's. The cursor is the hand among them, by what changed since
+          the last look (not in the fork, which takes the whitest). *)
 }
 
 (** The button a PC step presses next, a wait, or the walk done or failed (and
