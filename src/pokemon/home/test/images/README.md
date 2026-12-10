@@ -1,7 +1,7 @@
 # Pokémon HOME captures, redacted
 
 Console B's captures (2026-11-24/25), console A's boxes 6 and 46, its "?" warning and its
-saving banner (2026-12-05), and HOME boxes 296-300 (2026-12-09), each redacted by
+saving banner (2026-12-05), HOME boxes 296-300 (2026-12-09) and 61-69 (2026-12-10), each redacted by
 `dev/reader_fixtures/redact_frame.py` to the boxes its readers probe; everything
 else is flat mid-grey. The spec is `write_probe_spec.exe`'s (run from `src/`),
 each command in place (IN and OUT the same file). What each capture keeps:
@@ -50,6 +50,24 @@ each command in place (IN and OUT the same file). What each capture keeps:
   Pokémon; 296-299 on none, with red, pink and white Pokémon among them.
 
       redact_frame.py SPEC '^home\.(box\.|slot\.|cursor\.|no_entry\.)' --pattern-busy '^home\.slot\.' --line-test '^home\.cursor\.' IN OUT
+
+- boxes-61-shields, boxes-61-shields-cursor, boxes-63-shield-and-mark, boxes-65,
+  boxes-67-green-badge, boxes-69 (console A, HOME boxes 61-69 connected to Scarlet,
+  2026-12-10, the green multi-select view): each slot's two no-entry badge boxes as
+  captured, everything else grey. Box 61 shows the purple shield on rows 1 columns 3 and 4
+  and row 4 column 5 (Pokémon Scarlet refuses; HOME draws no 🚫 there), the cursor on
+  the first of them in the -cursor capture; box 63 a shield on row 1 column 6 beside
+  🚫 marks; box 67 a green round badge in the same corner (row 1 column 5); 65 and 69
+  marks or plain Pokémon only.
+
+      redact_frame.py SPEC '^home\.no_entry(_shield)?\.' IN OUT
+
+- game-24-question-badge (console A, run 2026-12-05-01-dex-sync-testing-5's failure.png,
+  the full frame of boxes-question-mark-warning): the game's box 24 under the warning's
+  dimming, in the boxes of the shield probes the test spec moves onto the game's box (a
+  blue '?' badge on row 3 column 3, plain Pokémon elsewhere).
+
+      redact_frame.py SPEC '^home\.no_entry_shield_game\.' IN OUT
 
 - icons-box-1, -3, -5, -7, -9, -261, -277, -297, -300 (HOME boxes connected to Scarlet,
   2026-12-09, the cursor on HOME's first slot; icon_match's test, by

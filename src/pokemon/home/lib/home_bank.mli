@@ -13,6 +13,8 @@ type templates = {
   digits : (int * string) list;  (** the counter's digits that have one, PNG *)
   no_entry_mark : string;
       (** HOME's no-entry mark over a slot ({!No_entry_mark}), PNG *)
+  no_entry_shield : string;
+      (** HOME's purple shield over a slot ({!No_entry_mark}), PNG *)
 }
 (** The PNG templates a run uploads to find its way. *)
 
@@ -54,6 +56,9 @@ type game_steps = {
 
 val upload : templates -> Box_view.templates
 (** Upload the counter slash and digit PNGs for {!Box_view.probes}. *)
+
+val no_entry_probes : templates -> Wire.probe_spec list
+(** Upload both no-entry badges' PNGs: {!No_entry_mark.probes}. *)
 
 val not_native : string
 (** Error message when the daemon picture is not [--viewport native]. *)

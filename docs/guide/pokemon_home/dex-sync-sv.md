@@ -13,9 +13,9 @@ Runs on: the Switch.
 - Pokémon HOME is installed and its tile is among the first 8 tiles on the Switch's HOME menu.
   The console may be anywhere the HOME button reaches the HOME menu; any running game is closed.
 - A Pokémon in the selected HOME boxes (`home_start` through `home_start + box_count - 1`) that
-  HOME marks with `🚫` (it can't enter Scarlet/Violet) stays in its HOME slot. The rest of its
-  box goes into the game and back, each Pokémon to the same slot. A box where every Pokémon is
-  marked stops the run.
+  HOME marks with `🚫` or a purple shield badge (it can't enter Scarlet/Violet) stays in its
+  HOME slot. The rest of its box goes into the game and back, each Pokémon to the same slot. A
+  box where every Pokémon is marked stops the run.
 - The target game boxes (`32` down to `33 - box_count`) are empty, or hold exactly the Pokémon an
   earlier, stopped run deposited there (see "When it stops"). The program reads each box pair
   before moving and refuses to overwrite a non-empty box.
@@ -108,8 +108,8 @@ deposit, HOME's on return). It walks the fewest presses to the nearer top corner
 (`Cursor_route.plan`: usually one Left), pages that box and selects it whole from that corner (A,
 Right or Left 5 times, Down 4 times, A).
 
-A box with `🚫` Pokémon (`No_entry_mark`, read on each slot before the deposit) moves in part
-(`Pokemon_home.Partial_box`): the slots that go are cut into rectangles that hold no marked slot,
+A box with `🚫` or shield Pokémon (`No_entry_mark`, read on each slot before the deposit) moves in
+part (`Pokemon_home.Partial_box`): the slots that go are cut into rectangles that hold no marked slot,
 per row the runs of columns between marks, and rows with the same runs joined. One mark in the middle
 of a box makes 4 groups.
 

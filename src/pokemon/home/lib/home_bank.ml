@@ -11,6 +11,7 @@ type templates = {
   slash : string;
   digits : (int * string) list;
   no_entry_mark : string;
+  no_entry_shield : string;
 }
 
 type on_failure = Stop_open | Quit_discard | Save_partial
@@ -30,6 +31,11 @@ let upload (t : templates) : B.templates =
     digits =
       List.map (fun (d, png) -> (d, Effects.upload_template png)) t.digits;
   }
+
+let no_entry_probes (t : templates) =
+  No_entry_mark.probes
+    ~mark:(Effects.upload_template t.no_entry_mark)
+    ~shield:(Effects.upload_template t.no_entry_shield)
 
 let row_text m row =
   String.init B.columns (fun col ->
