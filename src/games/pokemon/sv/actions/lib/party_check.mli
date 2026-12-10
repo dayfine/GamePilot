@@ -16,13 +16,9 @@ type game_steps = {
 
 val run :
   game_steps -> slots:Sv_rules.Action.party_slot list -> (unit, string) result
-(** Reads every slot of [slots] in turn and fails, once all are read, naming
-    each slot that differs:
-    ["SV party_check: slot 1 expected fire, fire, normal, dark, read fire,
-     normal/rock, normal/rock, dark/ghost."] (a read icon named by every type it
-    can show, ["?"] by none, ["empty"] when no icon shows). A slot's moves must
-    fill its top slots in order with the slots below them empty; a slot whose
-    page does not open fails with its read error. *)
+(** Reads every slot of [slots]: each must show its moves' types in order with
+    the slots below them empty. Fails once all are read, naming each slot that
+    differs with what it expected and what it read. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** {!Party_lead.probes}. *)
