@@ -131,14 +131,14 @@ let faults =
           [ press Wire.Down 1000 ]
       in
       assert_that (S.screen_at sim.screen 330) (screen S.Flash) );
-    ( "a battle with its flash missed shows no flash" >:: fun _ ->
+    ( "a battle with its flash missed shows a faint flash" >:: fun _ ->
       let sim =
         after
           ~faults:(battle_on 1 Sim.Wild_battle_flash_missed)
           (pallet 12 2)
           [ press Wire.Down 1000 ]
       in
-      assert_that (S.screen_at sim.screen 330) (screen S.Overworld) );
+      assert_that (S.screen_at sim.screen 330) (screen S.Faint_flash) );
     ( "a battle with its flash missed still shows its screen" >:: fun _ ->
       let sim =
         after

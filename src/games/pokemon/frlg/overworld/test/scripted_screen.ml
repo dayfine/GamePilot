@@ -15,6 +15,9 @@ type screen =
   | Question  (** A Yes/No box over the text box (a Switch capture). *)
   | Battle
   | Flash  (** A wild battle's flash: the overworld with its middle darkened. *)
+  | Faint_flash
+      (** A flash too faint for the flash reader (below its 0.88 dip), not for
+          the leg's end watch (0.93). *)
   | Black
   | Start_menu of int  (** Its cursor on this row, from 0. *)
   | Party of int
@@ -64,6 +67,7 @@ let screen_name = function
   | Question -> "question"
   | Battle -> "battle"
   | Flash -> "flash"
+  | Faint_flash -> "faint flash"
   | Black -> "black"
   | Start_menu row -> Printf.sprintf "start menu row %d" row
   | Party slot -> Printf.sprintf "party slot %d" slot
@@ -88,7 +92,7 @@ let image = function
   | Town -> "mail-glitch-04/mg05-overworld__none.png"
   | Dialog -> "screenshots-779/20261122-003725-01.01__dialog.png"
   | Battle -> "mail-glitch-04/mg05-recycle-3__battle.png"
-  | Flash -> "mail-glitch-04/overworld__none.png"
+  | Flash | Faint_flash -> "mail-glitch-04/overworld__none.png"
   | Black -> "mail-glitch-04/recap__black.png"
   | Start_menu 0 -> "mail-glitch-04/pause-menu__start0.png"
   | Start_menu _ -> "mail-glitch-04/mg05-start-menu__start1.png"
@@ -145,10 +149,13 @@ let find_probes screen =
    the overworld's brightness in the middle of the screen. *)
 let flash_share = 0.56
 
-let darken (id, (r : Wire.probe_result)) =
+(* Between the flash reader's 0.88 and the leg's end watch's 0.93. *)
+let faint_flash_share = 0.9
+
+let darken ~share (id, (r : Wire.probe_result)) =
   match r with
   | Color_stats { mean; stddev } when id = "fade" ->
-      let scale c = c *. flash_share in
+      let scale c = c *. share in
       ( id,
         Wire.Color_stats
           {
@@ -203,7 +210,7 @@ let member_menu_rows = 4
    menu, as its screen fixture's tag says: it stands in for an overworld only
    for the readers that subscribe there, so its load-menu probes are dropped. *)
 let not_load_menu = function
-  | Overworld | Flash ->
+  | Overworld | Flash | Faint_flash ->
       List.filter (fun (id, _) ->
           not (String.starts_with ~prefix:"load_menu." id))
   | _ -> Fun.id
@@ -211,7 +218,8 @@ let not_load_menu = function
 let screen_probes screen =
   let p = not_load_menu screen (find_probes screen) in
   match screen with
-  | Flash -> List.map darken p
+  | Flash -> List.map (darken ~share:flash_share) p
+  | Faint_flash -> List.map (darken ~share:faint_flash_share) p
   | Start_menu row -> arrow_on ~prefix:"start_menu" ~row p
   | Party slot -> border_on ~slot p
   | Member_menu row ->

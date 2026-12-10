@@ -158,3 +158,19 @@
   gamepilot.pokemon_engine
   gamepilot.frlg_overworld
   frlg_overworld_fixtures))
+
+(test
+ (name test_leg_end_still)
+ (modules test_leg_end_still)
+ (deps
+  fixtures/mt_ember_wall_hold.fade.jsonl
+  fixtures/mt_ember_hold_flash.fade.jsonl
+  fixtures/viridian_forest_walk_flash.fade.jsonl
+  fixtures/viridian_forest_quiet_steps.fade.jsonl
+  fixtures/route3_walk_flash.fade.jsonl)
+ (libraries
+  gamepilot.table_test
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.frlg_overworld
+  image_probe_fixtures))

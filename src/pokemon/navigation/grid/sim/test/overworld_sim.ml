@@ -9,7 +9,8 @@ include Overworld_game
 
 (* What a step does beyond moving the player: [Wild_battle_flash_missed] is a
    battle whose flash the walker does not see, only its screen seconds later,
-   as the fork's SimEncounter's seen_late. *)
+   as the fork's SimEncounter's seen_late: the flash shows too faint for the
+   flash reader ([faint_flash]). *)
 type step_fault = Walks | Wild_battle | Wild_battle_flash_missed
 
 (* What a step onto a warp does: [Dead_warp] leaves the player where they
@@ -96,11 +97,9 @@ let wild_battle t ~flash ~at =
   t.battle <- true;
   t.free_at <- max_int;
   let timing = timing t and screens = screens t in
-  if flash then (
-    show t ~at_ms:(at + timing.flash_ms) screens.flash;
-    show t
-      ~at_ms:(at + timing.flash_ms + timing.flash_shown_ms)
-      screens.overworld);
+  show t ~at_ms:(at + timing.flash_ms)
+    (if flash then screens.flash else screens.faint_flash);
+  show t ~at_ms:(at + timing.flash_ms + timing.flash_shown_ms) screens.overworld;
   show t ~at_ms:(at + timing.battle_screen_ms) screens.battle;
   note t "a wild battle on %s%s." (place_text t)
     (if flash then "" else " (flash missed)")

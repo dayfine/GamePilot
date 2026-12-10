@@ -104,6 +104,7 @@ let game : (Frlg_steps.world, S.screen) G.game =
         black = S.Black;
         dialog = S.Dialog;
         flash = S.Flash;
+        faint_flash = S.Faint_flash;
         battle = S.Battle;
       };
     new_screen = (fun () -> S.create ~frame_ms ());
