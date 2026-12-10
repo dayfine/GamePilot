@@ -19,6 +19,10 @@ type phase2_slots = {
 let default_ball_name = "ultra-ball"
 let default_max_balls = 60
 let default_max_turns = 80
+
+(* A long catch heals, re-chips and re-statuses between balls: give each ball
+   room for that, so the ball budget, not the turn cap, ends a catch. *)
+let turns_per_ball = 3
 let default_hp_floor = 0.35
 let default_foe_hp_target = 0.15
 let default_foe_hp_rechip = 0.25
@@ -44,6 +48,7 @@ let default_phase2_slots : phase2_slots =
 let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
     ~swiper_slot ~false_swipe_move ~wall ~send_in_order : CS.policy =
   let hp_floor = default_hp_floor in
+  let max_turns = max max_turns (turns_per_ball * max_balls) in
   {
     status_setter =
       Some { slot = sleeper_slot; move_slot = spore_move; hp_floor };
