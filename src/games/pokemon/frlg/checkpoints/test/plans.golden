@@ -2017,11 +2017,18 @@ item rainbow-pass at least 1
 item ruby x0
 item tri-pass x0
 no repeat
-== sevii_story/plans/11-icefall-hm07.plan.json
-frlg 11-icefall-hm07 from OneIsland_PokemonCenter_1F (15, 7) north: 8 game_action, 7 route, 1 scene
-lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
-to_harbor_sailor: [run] route to OneIsland_Harbor (8, 5) south
+== sevii_story/plans/11-to-four-island.plan.json
+frlg 11-to-four-island from anywhere outdoors: 2 game_action, 1 route
+fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 sail_four_island: [ferry] game_action {"to":"FourIsland"} => FourIsland_Harbor (8, 5) south
+retries 0
+postconditions:
+position FourIsland_Harbor (8, 5) south
+no repeat
+== sevii_story/plans/12-icefall-hm07.plan.json
+frlg 12-icefall-hm07 from FourIsland_Harbor (8, 5) south: 7 game_action, 6 route, 1 scene
+lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 onto_four_island: [run] route to FourIsland (10, 28) north
 rival_scene: scene => FourIsland (9, 28) east
 to_east_shore: [run] route to FourIsland (39, 23) north

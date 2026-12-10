@@ -1592,12 +1592,9 @@ below_celio: slow fade-in after every warp: 1 variants, 0 fail
 below_celio: warp no-op once: 1 variants, 0 fail
 below_celio: warp no-op: 1 variants, 0 fail
 below_celio: dropped turn tap: 2 variants, 0 fail
-== sevii_story/plans/11-icefall-hm07.plan.json
-to_harbor_sailor: late warp fade: 1 variants, 0 fail
-to_harbor_sailor: slow fade-in after every warp: 1 variants, 0 fail
-to_harbor_sailor: warp no-op once: 2 variants, 0 fail
-to_harbor_sailor: warp no-op: 2 variants, 0 fail
-to_harbor_sailor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== sevii_story/plans/11-to-four-island.plan.json
+to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+== sevii_story/plans/12-icefall-hm07.plan.json
 onto_four_island: late warp fade: 1 variants, 0 fail
 onto_four_island: slow fade-in after every warp: 1 variants, 0 fail
 onto_four_island: warp no-op once: 1 variants, 0 fail
@@ -1695,10 +1692,10 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 636 variants, 66 fail, on 31 route events
 == wild battle, flash missed: 636 variants, 445 fail, on 72 route events
-== late warp fade: 206 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 206 variants, 0 fail, on 0 route events
-== warp no-op once: 292 variants, 19 fail, on 11 route events
-== warp no-op: 292 variants, 0 fail, on 0 route events
-== dropped turn tap: 981 variants, 422 fail, on 260 route events
+== late warp fade: 205 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 205 variants, 0 fail, on 0 route events
+== warp no-op once: 290 variants, 19 fail, on 11 route events
+== warp no-op: 290 variants, 0 fail, on 0 route events
+== dropped turn tap: 982 variants, 422 fail, on 260 route events
 == wild battle, flash seen late: 394 variants, 68 fail, on 24 route events
 == wild battle seen after a hold to a wall: 133 variants, 24 fail, on 17 route events

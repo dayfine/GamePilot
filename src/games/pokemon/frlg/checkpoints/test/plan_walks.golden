@@ -561,8 +561,9 @@ east_of_b3f_row13: ok, on MtEmber_RubyPath_B3F (16, 13) west
 to_ruby: ok, on MtEmber_RubyPath_B5F (8, 7) west
 == sevii_story/plans/10-rainbow-pass.plan.json
 below_celio: ok, on OneIsland_PokemonCenter_1F (15, 7) north
-== sevii_story/plans/11-icefall-hm07.plan.json
-to_harbor_sailor: ok, on OneIsland_Harbor (8, 5) south
+== sevii_story/plans/11-to-four-island.plan.json
+to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+== sevii_story/plans/12-icefall-hm07.plan.json
 onto_four_island: ok, on FourIsland (10, 28) north
 to_east_shore: ok, on FourIsland (39, 23) north
 into_icefall_cave: ok, on FourIsland_IcefallCave_Entrance (17, 28) north

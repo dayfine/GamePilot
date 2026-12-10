@@ -6,7 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "From below Celio after 10, with the Rainbow Pass, Surf and a Super Repel. The Seagallop's Rainbow Pass pages take the player to Four Island's harbor (8, 5). Four Island's first arrival runs the rival's scene at once (pret FourIsland_EventScript_RivalScene, VAR_MAP_SCENE_FOUR_ISLAND 0): he walks from (8, 25) to above the player on the harbor's mat (10, 28), talks about the Day Care egg, the player steps west to (9, 28) and faces east, and he leaves through the harbor. Icefall Cave's mouth (38, 12) is reached over the water east of the town, Surf from the shore at (39, 23); inside, Surf again from the Entrance's south bank (17, 28) to its west bank and the mouth to 1F (10, 21). HM07 (1F (12, 16)) lies east of 1F's ledges, reached only by B1F's ladder (15, 16), which only B1F's ice field leads to; the ice field is reached only by falling through 1F's thin ice at (16, 9) (IcefallCaveIcePerStepCallback in src/field_tasks.c: a first step cracks thin ice, a second breaks it, and FourIsland_IcefallCave_1F_EventScript_FallDownHole warps the player to the same tile of B1F), and (16, 9)'s room only by B1F's ladder (12, 3), in B1F's top room, under 1F's thin ice at (8, 3). So: over 1F's thin ice (8, 14), (8, 10) and (8, 9), each stepped on once, to (8, 4); down through (8, 3); up B1F's ladder (12, 3) to above (16, 9); down through it onto the ice at B1F (16, 9); the ice slid north, east, south and west to (17, 13) (ForcedMovement_Slip in src/field_player_avatar.c), south off it to the ladder (15, 16) and up beside HM07. Every tile checked against pret's layouts (map.bin) and the Seafoam tileset's behaviours. Teaching Waterfall is a later checkpoint (teach_move, PR #1304).",
+    "notes": "From Four Island's harbor (8, 5) after 11, with Surf; a Super Repel is used if held, and without one the run goes on (use_item if_held). Four Island's first arrival runs the rival's scene at once (pret FourIsland_EventScript_RivalScene, VAR_MAP_SCENE_FOUR_ISLAND 0): he walks from (8, 25) to above the player on the harbor's mat (10, 28), talks about the Day Care egg, the player steps west to (9, 28) and faces east, and he leaves through the harbor. Icefall Cave's mouth (38, 12) is reached over the water east of the town, Surf from the shore at (39, 23); inside, Surf again from the Entrance's south bank (17, 28) to its west bank and the mouth to 1F (10, 21). HM07 (1F (12, 16)) lies east of 1F's ledges, reached only by B1F's ladder (15, 16), which only B1F's ice field leads to; the ice field is reached only by falling through 1F's thin ice at (16, 9) (IcefallCaveIcePerStepCallback in src/field_tasks.c: a first step cracks thin ice, a second breaks it, and FourIsland_IcefallCave_1F_EventScript_FallDownHole warps the player to the same tile of B1F), and (16, 9)'s room only by B1F's ladder (12, 3), in B1F's top room, under 1F's thin ice at (8, 3). So: over 1F's thin ice (8, 14), (8, 10) and (8, 9), each stepped on once, to (8, 4); down through (8, 3); up B1F's ladder (12, 3) to above (16, 9); down through it onto the ice at B1F (16, 9); the ice slid north, east, south and west to (17, 13) (ForcedMovement_Slip in src/field_player_avatar.c), south off it to the ladder (15, 16) and up beside HM07. Every tile checked against pret's layouts (map.bin) and the Seafoam tileset's behaviours. Teaching Waterfall is a later checkpoint (teach_move, PR #1304).",
     "postconditions": {
       "position": {
         "map": "FourIsland_IcefallCave_1F",
@@ -21,17 +21,17 @@
     }
   },
   "checkpoint": {
-    "id": "11-icefall-hm07",
-    "title": "Ferry to Four Island, the rival's scene, Surf into Icefall Cave, down through its thin ice and over B1F's ice to HM07",
+    "id": "12-icefall-hm07",
+    "title": "The rival's scene on Four Island, Surf into Icefall Cave, down through its thin ice and over B1F's ice to HM07",
     "start": {
-      "map": "OneIsland_PokemonCenter_1F",
+      "map": "FourIsland_Harbor",
       "tiles": [
         [
-          15,
-          7
+          8,
+          5
         ]
       ],
-      "facing": "north"
+      "facing": "south"
     },
     "events": [
       {
@@ -44,36 +44,6 @@
           "target_slot": 1
         },
         "why": "Blastoise leads, so the Super Repel keeps Four Island's water and Icefall Cave's wild Pokemon away."
-      },
-      {
-        "id": "to_harbor_sailor",
-        "kind": "route",
-        "action": "run",
-        "args": {
-          "target": {
-            "place": "one_island_harbor_sailor"
-          }
-        },
-        "why": "Out of the Center to One Island's harbor, above the sailor."
-      },
-      {
-        "id": "sail_four_island",
-        "kind": "game_action",
-        "action": "ferry",
-        "args": {
-          "to": "FourIsland"
-        },
-        "why": "The Rainbow Pass's destination pages: Four Island.",
-        "declared_after": {
-          "map": "FourIsland_Harbor",
-          "tiles": [
-            [
-              8,
-              5
-            ]
-          ],
-          "facing": "south"
-        }
       },
       {
         "id": "onto_four_island",
