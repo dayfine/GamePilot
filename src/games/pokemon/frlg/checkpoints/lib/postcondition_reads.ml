@@ -192,5 +192,9 @@ let at_start ~log (promised : Pokemon_engine.Postconditions.t) =
 let party_summary ~log =
   read ~log "party summary" (fun () -> Some (A.Party_summary.read_all ~log ()))
 
+let party_after ~log ~known =
+  read ~log "party after the kept members" (fun () ->
+      Some (A.Party_summary.read_after ~log ~known ()))
+
 let trainer_card ~log =
   read ~log "Trainer Card badges" (fun () -> A.Trainer_card_badges.read ~log)

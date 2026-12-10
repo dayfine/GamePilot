@@ -23,6 +23,11 @@ val party_summary : log:(string -> unit) -> Room_policy.member list option
 (** Every member's species, level and moves ({!Frlg_actions.Party_summary}),
     from the overworld and back to it; [None] when the read failed. *)
 
+val party_after :
+  log:(string -> unit) -> known:int -> (int * Room_policy.member list) option
+(** The party menu's member count and the members after the first [known]
+    ({!Frlg_actions.Party_summary.read_after}); [None] when the read failed. *)
+
 val trainer_card :
   log:(string -> unit) -> Frlg_readers.Trainer_card_front.t option
 (** The badges and stars on the Trainer Card's front

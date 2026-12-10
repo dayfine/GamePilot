@@ -26,6 +26,16 @@ val until_member :
 (** As {!each_member}, but the pass ends at the first member whose read [stop]
     holds for: the reads so far, slot 1 first, that one last. *)
 
+val after_known :
+  label:string ->
+  log:(string -> unit) ->
+  known:int ->
+  (int -> 'a) ->
+  int * 'a list
+(** From the overworld: the party opened and its member count read; when it
+    shows more than [known] members, [read slot] for each slot after them, as
+    {!each_member} pages; then out. The count and the reads. *)
+
 val info_page : int
 (** 1: the POKéMON INFO page, where {!each_member} leaves each member. *)
 
