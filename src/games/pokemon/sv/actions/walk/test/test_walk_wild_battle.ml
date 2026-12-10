@@ -223,7 +223,7 @@ let test_late_evolution_is_not_the_talk _ =
   assert_that (no_waits (pressed ())) (buttons [ "A"; "A"; "B"; "A"; "A"; "A" ])
 
 (* The overworld back after the win, with no dialog: the walk resumes about
-   2 s later (it waited 10 s before, which the rides felt after every battle). *)
+   2 s later. *)
 let test_no_dialog_resumes_after_2_s _ =
   let steps, pressed, _ =
     fake_game_steps [ menu 0; moves; dialog; overworld ]
@@ -256,8 +256,8 @@ let look_on_ride steps =
   |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
 
 (* 05.11's rides: an evolution's "Oh!?" 3.6-5.6 s after the win, over the
-   overworld, now shows once the walk has resumed: its next look goes
-   through it with A, never B. *)
+   overworld, shows after the walk has resumed: its next look goes through
+   it with A, never B. *)
 let test_late_dialog_on_the_resumed_walk_gets_a _ =
   let steps, pressed, lines = fake_game_steps late_evolution in
   assert_that (look_on_ride steps) battle_over;
