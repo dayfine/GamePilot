@@ -158,6 +158,10 @@ catch it, check the Summary star, and save manually.
   against a foe that would knock the sleeper out on a second switch-in, as paralysis lasts.
 - `wall_slot` (1-6, `phase1` only) names a tank the False Swiper retreats to before balls; it is
   also the first sent in after a faint.
+- `chipper` (`phase1`, with `wall_slot`) chips with the wall's own moves, worked out from Gen 3
+  damage: a move whose critical hit cannot knock the foe out while one has PP, else a risky one
+  whose knock-out chance is at most `ko_risk` (default 0.05) a hit, until the battle's chances
+  add up to `ko_budget` (default 0.03).
 - `medicines` (`phase1` only; default `["full-restore", "max-potion"]`) are the Bag medicines the
   member on the field takes at half HP or below, tried in order and found by name in the Items
   pocket. The log names each one used and how many are left; once none is left the catch goes on

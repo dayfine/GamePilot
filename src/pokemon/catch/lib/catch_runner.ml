@@ -45,6 +45,7 @@ type counters = {
   moves_blocked : (int * int) list;
   status_blocks : int;
   hits : Member_hits.seen;
+  ko_risk_spent : float;
 }
 
 let empty_counters =
@@ -61,6 +62,7 @@ let empty_counters =
     moves_blocked = [];
     status_blocks = 0;
     hits = Member_hits.nothing_seen;
+    ko_risk_spent = 0.0;
   }
 
 let bump_turn s = { s with turns = s.turns + 1 }
@@ -138,6 +140,7 @@ let sync_state (state : Catch_state.t) fainted c =
       max state.fallback_status_misses c.fallback_status_misses;
     hp_seen = c.hits.hp_seen @ state.hp_seen;
     largest_hit = c.hits.largest_hit @ state.largest_hit;
+    ko_risk_spent = Float.max state.ko_risk_spent c.ko_risk_spent;
   }
 
 (* The HP the active member shows now: a drop since it was last seen is a
@@ -211,7 +214,10 @@ let execute_command ~log steps policy state c cmd =
   match (steps.execute cmd, cmd) with
   | Ok Done, _ ->
       let c = after_heal policy state (record_command policy state c cmd) cmd in
-      Either.Left c
+      let ko_risk_spent =
+        Chip_choice.spend ~log policy state cmd c.ko_risk_spent
+      in
+      Either.Left { c with ko_risk_spent }
   | Ok Move_refused, Use_move m -> Either.Left (refuse_move ~log state c m)
   | Ok Move_blocked, Use_move m ->
       Either.Left (block_move ~log policy state c m)
