@@ -457,3 +457,20 @@
   frlg_overworld_fixtures)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_catch_chip_plan)
+ (modules test_catch_chip_plan)
+ (deps
+  ../../assets/move_powers.txt
+  ../../assets/species_battle.txt
+  ../../assets/base_stats.json)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.pokemon_catch
+  gamepilot.frlg_rng
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
