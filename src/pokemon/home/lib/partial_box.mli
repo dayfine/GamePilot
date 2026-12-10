@@ -61,8 +61,9 @@ val deposit :
   game_box:int ->
   (unit, string) result
 (** Move every Pokémon of HOME's box not in [marks] to the same slot of the
-    game's (empty) box, then check only the marked ones stayed. An error with
-    nothing pressed when every Pokémon is marked. *)
+    game's (empty) box, then, the cursor walked up to row 0 (the hovered
+    Pokémon's name covers the slot above it), check only the marked ones stayed.
+    An error with nothing pressed when every Pokémon is marked. *)
 
 val deposited : game_steps -> (bool, string) result
 (** Whether the two boxes on screen read as a deposit made: HOME's box holds
@@ -70,9 +71,9 @@ val deposited : game_steps -> (bool, string) result
 
 val return : game_steps -> home_box:int -> game_box:int -> (unit, string) result
 (** Move every Pokémon of the game's box back to the same slot of HOME's, around
-    the ones that stayed there (read again, not the marks). An error with
-    nothing pressed when both boxes hold the same slot or the game's is empty.
-*)
+    the ones that stayed there (read again, not the marks), and check both boxes
+    from row 0 as {!deposit} does. An error with nothing pressed when both boxes
+    hold the same slot or the game's is empty. *)
 
 val live_game_steps : log:(string -> unit) -> game_steps
 (** The console's steps ({!Box_pane}'s reads and presses): a read after 500 ms

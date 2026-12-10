@@ -7,9 +7,9 @@ let ( let* ) = Result.bind
    slots; consecutive rows with the same runs make one rectangle. Each is
    selected from its top left (A, Right, Down, A), carried to the other box and
    dropped there, keeping its shape. A check after each drop and a read of both
-   boxes after the last. A deposit starts with the cursor on HOME's box and ends
-   on the game's; a return the other way round. On return, a mark read
-   differently from the deposit is only logged. *)
+   boxes after the last, from row 0. A deposit starts with the cursor on HOME's
+   box and ends on the game's; a return the other way round. On return, a mark
+   read differently from the deposit is only logged. *)
 
 type area = { top : int; left : int; bottom : int; right : int }
 
@@ -120,8 +120,19 @@ let rec move_all steps ~from ~what ~moving ~cursor = function
 let same a b =
   List.sort compare (List.map place a) = List.sort compare (List.map place b)
 
-(* Both boxes read as [want_home] and [want_game] after the last drop. *)
-let check_boxes steps ~what ~want_home ~want_game =
+(* The hovered Pokémon's name tooltip and the cursor's arrow cover the slot
+   above it, which then reads as a Pokémon: up to row 0 on [pane], where they
+   cover only the box's name. *)
+let to_top_row steps pane =
+  let* at = steps.find_cursor pane in
+  let top : B.slot = { at with row = 0 } in
+  steps.walk (Cursor_route.to_slot ~from:at ~target:top);
+  steps.expect_cursor top
+
+(* Both boxes read as [want_home] and [want_game] after the last drop, the
+   cursor on [pane]. *)
+let check_boxes steps ~pane ~what ~want_home ~want_game =
+  let* () = to_top_row steps pane in
   let* home = steps.read_occupied Home_box in
   let* game = steps.read_occupied Game_box in
   if same home want_home && same game want_game then Ok ()
@@ -156,7 +167,7 @@ let deposit_rest steps ~marks ~home_box ~game_box ~stay moving =
   let* () =
     move_all steps ~from:Home_box ~what ~moving ~cursor:Home_box found
   in
-  check_boxes steps ~what ~want_home:stay ~want_game:moving
+  check_boxes steps ~pane:Game_box ~what ~want_home:stay ~want_game:moving
 
 let deposit steps ~marks ~home_box ~game_box =
   let* occupied = steps.read_occupied Home_box in
@@ -213,7 +224,8 @@ let return steps ~home_box ~game_box =
         move_all steps ~from:Game_box ~what ~moving:coming ~cursor:Game_box
           found
       in
-      check_boxes steps ~what ~want_home:(stay @ coming) ~want_game:[]
+      check_boxes steps ~pane:Home_box ~what ~want_home:(stay @ coming)
+        ~want_game:[]
 
 (* Live console steps. *)
 let read_ms = 2000

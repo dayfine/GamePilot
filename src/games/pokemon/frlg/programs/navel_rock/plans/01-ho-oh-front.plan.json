@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "01-ho-oh-front",
-    "title": "From Navel Rock Harbor through the fork and Summit Path to one tile south of Ho-Oh",
+    "title": "From Navel Rock's harbor up the Summit Path to one tile south of Ho-Oh's step, saved",
     "start": {
       "map": "NavelRock_Harbor",
       "tiles": [
@@ -13,7 +13,7 @@
     },
     "events": [
       {
-        "id": "to_ho_oh_summit",
+        "id": "to_ho_oh_step",
         "kind": "route",
         "action": "run",
         "args": {
@@ -25,7 +25,7 @@
             "facing": "north"
           }
         },
-        "why": "Walk from NavelRock_Harbor (8, 5) north into NavelRock_Exterior -> NavelRock_1F -> NavelRock_B1F -> NavelRock_Fork, take the west/up stairs at (3, 1) through NavelRock_SummitPath_2F..5F to NavelRock_Summit (9, 13) facing north, one tile south of the Ho-Oh coord event at (9, 12). Blocked on exporting NavelRock_* maps into third_party/PokemonSimulation/data/games/frlg/maps/base/."
+        "why": "North out of the harbor (warp (8, 2)) across NavelRock_Exterior into NavelRock_1F, down to B1F and the Fork, up the west stairs (3, 1) through NavelRock_SummitPath_2F to 5F onto NavelRock_Summit, to (9, 13) facing north: one tile south of Ho-Oh's coord event (9, 12), which starts the encounter when stepped on (NavelRock_Summit_EventScript_HoOh)."
       }
     ]
   },
@@ -33,7 +33,7 @@
     "menu": "full"
   },
   "metadata": {
-    "phase": "draft",
-    "notes": "Draft approach skeleton from NavelRock_Harbor to Ho-Oh at NavelRock_Summit. Blocked on exporting the 22 pret/pokefirered NavelRock_* maps into third_party/PokemonSimulation/data/games/frlg/maps/base/. No wild encounters occur inside Navel Rock."
+    "phase": "testing",
+    "notes": "No wild Pokemon or trainers on the way. The runner saves after it passes, at NavelRock_Summit (9, 13) facing north, 02-ho-oh's start; the walk must not step onto (9, 12)."
   }
 }

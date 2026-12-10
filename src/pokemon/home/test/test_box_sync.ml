@@ -30,7 +30,10 @@ type box = string option array
    in [warn_on] raises HOME's message box, which dims the boxes (no read
    passes) until A answers it, or never with [message_sticks]; as on the
    console (run 2026-12-10-01-dex-sync-testing-2), the group stays held, and
-   the next A drops it, or warns again for the first [warnings] drops. A Pokémon named in [marked]
+   the next A drops it, or warns again for the first [warnings] drops. With
+   nothing held, the name tooltip of the Pokémon under the cursor covers the
+   slot above it, which then reads as a Pokémon (that run's box 65, frame 117:
+   game slot 13 over the cursor on slot 19). A Pokémon named in [marked]
    shows HOME's no-entry mark; [marks_after_save] replaces them at the first
    save, as a reader that reads them differently on the return. Protocol
    breaks (a pane move off the screen, a drop onto a Pokémon, a press under
@@ -265,6 +268,21 @@ let slot_at st (s : B.slot) = (active st s.pane).(idx s.row s.col)
 let slots_where st pane test =
   Ok (List.filter (fun s -> test (slot_at st s)) (B.all_slots pane))
 
+let cursor_slot st : B.slot = { pane = st.pane; row = st.row; col = st.col }
+
+let under_tooltip st (s : B.slot) =
+  st.holding = None && (not st.message) && s.pane = st.pane
+  && s.row = st.row - 1
+  && s.col = st.col
+  && slot_at st (cursor_slot st) <> None
+
+(* The pane's slots that read as holding a Pokémon, the tooltip's too. *)
+let reads_occupied st pane =
+  Ok
+    (List.filter
+       (fun s -> slot_at st s <> None || under_tooltip st s)
+       (B.all_slots pane))
+
 let is_marked st = function Some p -> List.mem p st.marked | None -> false
 
 let select_area st (a : P.area) =
@@ -281,7 +299,7 @@ let moved st ~from ~into =
 let fake_partial_steps st : P.game_steps =
   {
     read_marks = (fun () -> slots_where st Home_box (is_marked st));
-    read_occupied = (fun pane -> slots_where st pane Option.is_some);
+    read_occupied = reads_occupied st;
     find_cursor = find_cursor st;
     walk = walk st;
     expect_cursor = expect_cursor st;
@@ -671,6 +689,20 @@ let test_five_marks _ =
   assert_that st.selections (equal_to ~printer:string_of_int 10);
   assert_that st.saves (equal_to 2)
 
+(* Box 65 of run 2026-12-10-01-dex-sync-testing-2: slots 7, 9-13, 17 and 18
+   marked, slot 30 empty. The last group, rows 4-5, drops with the cursor on
+   slot 19, under the game's empty slot 13; the check reads from row 1. *)
+let box_65_marks = [ 7; 9; 10; 11; 12; 13; 17; 18 ]
+
+let test_last_group_under_empty_slot _ =
+  let st = make_state ~marked:(List.map (slot_name 65) box_65_marks) () in
+  fill st 65 (List.filter (fun p -> p <> (4, 5)) every_slot);
+  let before = copy st in
+  assert_that (S.run_sync (fake_game_steps st) (one_box 65)) is_ok;
+  restored before st (one_box 65);
+  clean st;
+  assert_that st.selections (equal_to ~printer:string_of_int 8)
+
 (* No mark: the whole-box path, one selection each way. *)
 let test_no_marks _ =
   let st = make_state () in
@@ -778,6 +810,8 @@ let () =
            "refuses a non-empty game box" >:: test_refuses_non_empty_game_box;
            "marks: a mixed box" >:: test_mixed_box;
            "marks: five in one box" >:: test_five_marks;
+           "marks: box 65, the last group under an empty slot"
+           >:: test_last_group_under_empty_slot;
            "marks: none, the whole box" >:: test_no_marks;
            "marks: every slot, nothing moved" >:: test_all_marked;
            "marks: the '?' warning at a drop" >:: test_partial_warning_accepted;

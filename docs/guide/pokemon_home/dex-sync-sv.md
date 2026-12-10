@@ -115,7 +115,9 @@ of a box makes 4 groups.
 
 Each group is selected from its top left (A, Right, Down, A),
 carried across with Right or Left 6 times and dropped on the same slots. The return reads which
-HOME slots still hold Pokémon and cuts the same groups around them.
+HOME slots still hold Pokémon and cuts the same groups around them. After the last group the cursor
+goes up to the box's first row before both boxes are read slot by slot: the hovered Pokémon's name
+and the cursor's arrow cover the slot above it, which would read as a Pokémon.
 
 The held box goes across with Right 6 times on deposit and Left 6 times on return. Each box takes
 21 presses where it took 26 or more.

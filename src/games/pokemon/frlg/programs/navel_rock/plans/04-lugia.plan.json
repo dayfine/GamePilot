@@ -3,8 +3,25 @@
   "game": "frlg",
   "checkpoint": {
     "id": "04-lugia",
-    "title": "In front of Lugia at Navel Rock Base: hard reset timed for a shiny Lugia, caught, summary star checked, saved",
+    "title": "In front of Lugia at Navel Rock's base: hard reset timed for a shiny Lugia, caught in a Luxury Ball, summary star checked, saved",
+    "start": {
+      "map": "NavelRock_Base",
+      "tiles": [
+        [10, 16]
+      ],
+      "facing": "north"
+    },
     "events": [
+      {
+        "id": "catcher_leads",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "parasect",
+          "target_slot": 1
+        },
+        "why": "The Stun Spore Parasect leads the catch; a battle that ended with the wall out swapped them, and this puts Blastoise back in slot 4."
+      },
       {
         "id": "cure",
         "fragment": "cure_party",
@@ -17,24 +34,40 @@
         "kind": "game_action",
         "action": "save_game",
         "args": {},
-        "why": "Each RNG attempt resets the console and boots this save: the cure must be in it."
+        "why": "Each RNG attempt resets the console and boots this save: the cure, and the revive of a member the last battle knocked out, must be in it."
       },
       {
         "id": "static_rng",
-        "time_limit_s": 1800,
+        "time_limit_s": 30000,
         "kind": "game_action",
         "action": "static_rng",
         "args": {
           "species": "lugia",
           "advances": [900, 4000],
           "ball": "luxury-ball",
-          "balls": 99,
+          "balls": 300,
           "catch_mode": "phase1",
+          "status_move": 2,
+          "wall_slot": 4,
+          "chipper": {
+            "species": "blastoise",
+            "level": 100,
+            "moves": ["bite", "strength", "surf", "blizzard"],
+            "attack": 204,
+            "sp_attack": 221
+          },
           "visual_shiny_check": true,
           "cal_ball_row": 1,
           "attempts": 25
         },
-        "why": "Hard-reset and time the title screen and Start-menu wait for the soonest shiny Method 1 Lugia (Lv 70, pret NavelRock_Base/scripts.inc: setwildbattle SPECIES_LUGIA, 70) matching the save's TID/SID (--options tid/sid, GAMEPILOT_FRLG_TID/SID or trainer_ids.json). Lugia is a standard A-press (Talk) static encounter when standing directly in front of it at NavelRock_Base (10, 16) facing north. Moveset note: Lv 70 Lugia knows Recover, Hydro Pump, Rain Dance, and Swift \u2014 Recover undoes False Swipe progress on wakeup, and Rain Dance-boosted Hydro Pump hits Scyther hard (Parasect resists Water)."
+        "declared_after": {
+          "map": "NavelRock_Base",
+          "tiles": [
+            [10, 16]
+          ],
+          "facing": "north"
+        },
+        "why": "Hard-reset and time the title screen and the Start-menu wait for the soonest shiny Method 1 Lugia (Lv 70, pret NavelRock_Base/scripts.inc: setwildbattle SPECIES_LUGIA, 70) matching the save's TID/SID (--options tid/sid, GAMEPILOT_FRLG_TID/SID or trainer_ids.json). Lugia is talked to (A) from (10, 16) facing north, where the player stays. Non-shiny intros are caught with the cal_ball_row ball (row 1) to calibrate and never saved. A shiny is caught with the Phase 1 policy in a Luxury Ball. Lugia knows Recover, Hydro Pump, Rain Dance and Swift: Parasect's Stun Spore (move 2) paralyses for good, and Blastoise (slot 4, Lv 100) walls Hydro Pump and chips Lugia down when False Swipe is not enough."
       }
     ]
   },
@@ -42,10 +75,10 @@
     "menu": "full"
   },
   "metadata": {
-    "phase": "draft",
+    "phase": "testing",
     "preconditions": {
       "free_party_slots": 1
     },
-    "notes": "Draft plan for Navel Rock Base Lugia (MysticTicket). Omit start pose until NavelRock_* maps are exported in third_party/PokemonSimulation/data/games/frlg/maps/base/. Save at NavelRock_Base (10, 16) facing north (directly in front of Lugia at (10, 15)) with at least one free party slot, sound set to Mono, and button mode Help. Because Lv 70 Lugia has Recover, Hydro Pump, Rain Dance, and Swift, Recover can heal back False Swipe damage and Rain Dance + Hydro Pump threatens Scyther; see docs/roadmap/frlg-navel-rock.md for catcher notes. static_rng's time_limit_s, 30 min: matches 32-articuno and 01-static-rng."
+    "notes": "Starts where 03-lugia-front saves. Phase 1 catching party: Parasect with Stun Spore (move 2) in slot 1, Scyther with False Swipe in slot 2, Lv 100 Blastoise (Bite, Strength, Surf, Blizzard) in slot 4 as the wall and chipper, and a free party slot; Mono sound and Help button mode. Ends on (10, 16) facing north, 05-leave-navel-rock's start. static_rng's time_limit_s, 30000 s: up to 25 calibration attempts and a shiny battle of up to 300 balls; a catch takes up to about an hour."
   }
 }
