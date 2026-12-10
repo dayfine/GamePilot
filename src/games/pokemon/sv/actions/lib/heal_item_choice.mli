@@ -6,8 +6,8 @@
 val preference :
   Heal_policy.Heal_rule.item_kind -> Sv_readers.Battle_bag_icons.item list
 (** The items of the kind, the best first: [Hp_restore], Super Potion (60 HP)
-    then Potion (20 HP); [Poison_cure], Full Heal. Only items with a recorded
-    icon: an Antidote is not read yet. *)
+    then Potion (20 HP); [Poison_cure], Antidote (cures poison only, the
+    cheaper) then Full Heal, kept for the other conditions it cures. *)
 
 val row_for :
   Heal_policy.Heal_rule.item_kind ->
