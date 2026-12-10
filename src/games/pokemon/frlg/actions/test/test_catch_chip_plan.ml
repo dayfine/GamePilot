@@ -107,6 +107,16 @@ let test_known_stats_after_recover _ =
     (decide p ~active:3 ~segments:5)
     (is_command (Throw_ball "luxury-ball"))
 
+(* Console B's Blastoise (Atk 204, Sp. Atk 221): Bite 37-96 HP (most 41%),
+   Blizzard 73-190 (82%). Bite after a Recover (7/12) and at 6/12 (a true 97
+   HP at least); Blizzard only from 11/12 up. *)
+let test_console_blastoise _ =
+  let p = policy (blastoise ~attack:204 ~sp_attack:221 ()) in
+  assert_that (decide p ~active:3 ~segments:7) (is_command (Use_move 1));
+  assert_that (decide p ~active:3 ~segments:6) (is_command (Use_move 1));
+  assert_that (decide p ~active:3 ~segments:10) (is_command (Use_move 1));
+  assert_that (decide p ~active:3 ~segments:11) (is_command (Use_move 4))
+
 let test_chipper_needs_wall _ =
   let args =
     match
@@ -132,5 +142,6 @@ let () =
            "bounds, unknown stats" >:: test_bounds_unknown_stats;
            "unknown stats after Recover" >:: test_unknown_stats_after_recover;
            "known stats after Recover" >:: test_known_stats_after_recover;
+           "console Blastoise" >:: test_console_blastoise;
            "chipper needs wall" >:: test_chipper_needs_wall;
          ])
