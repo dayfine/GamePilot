@@ -1,9 +1,12 @@
 # harness: project
-# The PR review tools (dev/review/): their tests, and a report of the files this PR changes only
-# in formatting. The report is a warning for the reviewer (qc-structural row S2), never a failure.
+# The PR review tools (dev/review/): their tests, a report of the files this PR changes only
+# in formatting (a warning for the reviewer, qc-structural row S2, never a failure), and the PR's
+# shape against review rules R37 and R38 (dev/review/pr_shape.sh), which fails the check. An edit
+# of the PR body reruns the job, so a reason line added there clears a shape failure.
 name: Review tools
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
     paths:
@@ -26,6 +29,7 @@ jobs:
           sh dev/review/test_format_only_changes.sh
           sh dev/review/test_gate_row.sh
           sh dev/review/test_merge_pr.sh
+          sh dev/review/test_pr_shape.sh
           sh dev/review/test_rule_recipes.sh
           python3 -m unittest dev/lib/test_run_diag.py
           python3 -m unittest dev/lib/test_probe_frame.py
@@ -44,3 +48,15 @@ jobs:
           else
             echo "no formatting-only changes"
           fi
+      - name: PR shape (review rules R37, R38)
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s\n' "$PR_BODY" >"$RUNNER_TEMP/pr_body"
+          status=0
+          out=$(sh dev/review/pr_shape.sh "origin/$GITHUB_BASE_REF" HEAD "$RUNNER_TEMP/pr_body") || status=$?
+          printf '%s\n' "$out"
+          printf '%s\n' "$out" | sed -n 's/^\(R3[78][^ ]*\) WARN: /::warning::\1: /p; s/^\(R3[78][^ ]*\) FAIL: /::error::\1: /p'
+          { echo "### PR shape (R37, R38)"; echo; printf '%s\n' "$out" | sed 's/^/    /'; } >>"$GITHUB_STEP_SUMMARY"
+          exit "$status"

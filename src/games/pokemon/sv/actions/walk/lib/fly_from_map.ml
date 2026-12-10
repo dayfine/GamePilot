@@ -8,7 +8,7 @@ type screen = {
 
 type game_steps = {
   read_screen : unit -> screen;
-  snap_to_pokecenter : unit -> unit;
+  snap_to_flypoint : unit -> unit;
   submit : Wire.command list -> unit;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
@@ -78,11 +78,19 @@ let rec choose_fly_here steps ~snap_again =
       steps.log "SV fly: the menu at the cursor offers no Fly here: B.";
       Input.press_with close_place_menu steps.submit Wire.B;
       let* () = map_back steps in
-      steps.snap_to_pokecenter ();
+      steps.snap_to_flypoint ();
       choose_fly_here steps ~snap_again:false
   | Destination_menu | No_menu ->
       Error (steps.failed "fly_failed" no_fly_here_text)
 
+(* A (1.2 s after), then up to 2 s for a menu at the cursor; while none opens
+   and the map shows, A again, at most 3 presses. With [snap_again], a menu
+   with no "Fly here" is closed with B (480 ms, 800 ms after, as the fork's fly
+   to a Pokémon Center), the map awaited 2 s, the cursor snapped onto the
+   nearest flypoint icon and the menu opened once more; the fork returns false
+   instead. On "Fly here", A and A on "Fly to this spot?" (1.2 s apart), then
+   30 s for the overworld; the fork waits 2 minutes. Each wait failing is
+   [fly_failed]. *)
 let fly steps ~snap_again =
   let* () = choose_fly_here steps ~snap_again in
   Input.press_with fly_confirm_timing steps.submit Wire.A;

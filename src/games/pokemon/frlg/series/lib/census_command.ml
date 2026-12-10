@@ -122,6 +122,18 @@ let census_of_run record =
   | [] -> Error "the box census logged no Pokémon"
   | entries -> Ok entries
 
+(* What the save has, kept beside the census (Dex_have); a given census folder
+   (a test's) keeps it under that folder. *)
+let store_have ?cache_dir save record entries =
+  let dir = Option.map (fun d -> Filename.concat d "dex") cache_dir in
+  let from = Run_record.path record L.file_name in
+  let have =
+    Dex_have.of_entries ~save ~read_at:(Dex_have.utc_now ()) ~from entries
+  in
+  let* () = Dex_have.store ?dir save have in
+  say ("kept what the save has: " ^ Dex_have.path ?dir save);
+  Ok ()
+
 let run_census ?cache_dir ~shiny_check_all ~at_pc ~run_series save lines
     catch_species =
   let* plan = write_plan ~shiny_check_all ~at_pc lines catch_species in
@@ -136,6 +148,7 @@ let run_census ?cache_dir ~shiny_check_all ~at_pc ~run_series save lines
   let json = L.to_census_json entries in
   let* () = Repo_io.Json_file.write (Run_record.path record L.file_name) json in
   let* () = Census_cache.store ?dir:cache_dir save json in
+  let* () = store_have ?cache_dir save record entries in
   Ok entries
 
 let census ?cache_dir ?(shiny_check_all = false) ?(at_pc = false) ~options
@@ -156,12 +169,19 @@ let census ?cache_dir ?(shiny_check_all = false) ?(at_pc = false) ~options
       run ()
   | _ -> run ()
 
+let short_text save lines entries =
+  let have = Dex_have.of_entries ~save ~read_at:"" ~from:"" entries in
+  Printf.sprintf "%d of %d lines short of their wanted count"
+    (List.length (Dex_have.short lines have))
+    (List.length lines)
+
 let counts ?cache_dir ~options ~run_series save lines catch_species =
   let* save = save in
   let* entries =
     census ?cache_dir ~options ~run_series save lines catch_species
   in
   List.iter (fun h -> say (L.have_text h)) (L.tally lines entries);
+  say (short_text save lines entries);
   if L.unread entries > 0 then say (L.unread_text (L.unread entries));
   Ok (L.shiny_counts lines entries)
 
@@ -189,10 +209,19 @@ let dex_target options =
   | None -> Ok None
   | Some _ -> Dex_targets.of_options options
 
+(* A checkpoint kept more than once catches that many copies. *)
+let say_copies kept =
+  let say_one id =
+    match List.length (List.filter (( = ) id) kept) with
+    | 1 -> ()
+    | n -> Printf.printf "[Checkpoints] %s: %d copies to catch\n%!" id n
+  in
+  List.iter say_one (List.sort_uniq compare kept)
+
 let filter ?cache_dir ~plan_dir ~options ~run_series save ids =
   let census = counts ?cache_dir ~options ~run_series save in
   let* target = dex_target options in
-  let* lines = Dex_needs.load_lines ~plan_dir in
+  let* lines = Dex_needs.load_lines () in
   let wanted = Dex_needs.wanted_of lines in
   match target with
   | None -> Ok ids
@@ -210,4 +239,5 @@ let filter ?cache_dir ~plan_dir ~options ~run_series save ids =
         (fun (id, why) ->
           Printf.printf "[Checkpoints] %s: skipped (%s)\n%!" id why)
         skipped;
+      say_copies kept;
       Ok kept

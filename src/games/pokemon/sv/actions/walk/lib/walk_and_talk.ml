@@ -3,6 +3,7 @@ module Input = Sv_actions.Story_input
 type screen = {
   menu_open : bool;
   dialog : Sv_readers.Dialog_box.t;
+  grey_box : bool;
   overworld : bool;
   map : Sv_readers.Map_screen.t;
   map_region : Sv_readers.Map_region.t option;
@@ -14,6 +15,7 @@ let nothing =
   {
     menu_open = false;
     dialog = No_dialog;
+    grey_box = false;
     overworld = false;
     map = Not_shown;
     map_region = None;
@@ -36,7 +38,9 @@ type game_steps = {
   read_move_slot : unit -> int option;
   level_up : Pokemon_battle.Level_up.game_steps;
   read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
+  read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
+  read_orthworm : unit -> bool;
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
   now : unit -> float;
@@ -63,6 +67,7 @@ let menu_steps ?(no_dialog = false) steps ~name : Overworld_menu.game_steps =
   {
     read_screen = (fun () -> menu_screen ~no_dialog (steps.read_screen ()));
     read_pokecenter_icons = steps.read_pokecenter_icons;
+    read_fast_travel_icons = steps.read_fast_travel_icons;
     submit = steps.submit;
     now = steps.now;
     failed = failed ~name;
@@ -102,7 +107,6 @@ let turn_steps steps ~name : Camera_turn.game_steps =
 
 let walk_release_ms = 400
 let indoor_release_ms = 800
-let door_limit_ms = 20_000
 let mash_limit_ms = 360_000
 let max_wild_battles = 3
 let face_heading steps ~name = Camera_turn.face (turn_steps steps ~name)
@@ -115,6 +119,7 @@ let talk_started steps =
 let battle_steps steps ~name : Walk_wild_battle.game_steps =
   {
     read_screen = (fun () -> story_screen (steps.read_screen ()));
+    read_grey_box = (fun () -> (steps.read_screen ()).grey_box);
     read_battle_slot = steps.read_battle_slot;
     read_move_slot = steps.read_move_slot;
     level_up = steps.level_up;
@@ -182,13 +187,12 @@ let hold_steps steps ~name ~by ~until ~face_heading : Timed_hold.game_steps =
     log = log steps ~name;
   }
 
-let face_leg steps ~name heading_deg () =
-  retry_on_wild_battle steps ~name (fun () ->
-      face_heading steps ~name ~heading_deg)
-
 (* Only a mounted hold races: on foot, doors and ladders hide the map. *)
 let hold_legs steps ~name ~by ~until (first : Walk.leg) legs ~send =
-  let face = face_leg steps ~name first.angle_deg in
+  let face () =
+    retry_on_wild_battle steps ~name (fun () ->
+        face_heading steps ~name ~heading_deg:first.angle_deg)
+  in
   let* () = face () in
   let hold_ms = List.fold_left (fun a (l : Walk.leg) -> a + l.walk_ms) 0 legs in
   if Walk.mounted by then
@@ -227,38 +231,30 @@ let play_path steps ~name ~by ~until = function
         (List.map Map_walk.of_waypoint waypoints)
   | Walk.Sticks moves -> play_sticks steps ~name moves
 
-(* [result], with [line] logged when it is [Ok]. *)
 let then_log steps ~name line result =
   Result.map (fun () -> log steps ~name line) result
 
-let push_to_talk steps ~name push =
-  then_log steps ~name "a dialog box: the talk starts."
-    (retry_on_wild_battle steps ~name (fun () ->
-         push ~race:(race_story steps) (walk_steps steps ~name)))
-
-let race_to_dialog ~mode ~stick ~race w =
-  Story_walk.race_until_dialog ~stick ~race w mode ~limit_ms:door_limit_ms
-
-let finish_walk steps ~name = function
-  | None -> Ok ()
-  | Some (Walk.Dialog mode) ->
-      then_log steps ~name "a dialog box: the talk starts."
-        (Story_walk.until_dialog (walk_steps steps ~name) mode
-           ~limit_ms:door_limit_ms)
-  | Some (Walk.Dialog_race { mode; stick }) ->
-      push_to_talk steps ~name (race_to_dialog ~mode ~stick)
-  | Some Walk.Enter_door ->
-      then_log steps ~name "entered door (minimap gone)."
-        (Story_walk.enter_door ~race:(race_story steps) (walk_steps steps ~name))
-  | Some Walk.Talk_probe -> push_to_talk steps ~name Story_walk.talk_probe
-  | Some Walk.Battle ->
-      Battle_start.until_battle (battle_start_steps steps ~name)
+let end_steps steps ~name : Walk_end.game_steps =
+  {
+    walk = walk_steps steps ~name;
+    race = race_story steps;
+    battle_start = battle_start_steps steps ~name;
+    orthworm =
+      {
+        read_orthworm = steps.read_orthworm;
+        now = steps.now;
+        failed = failed ~name;
+        log = log steps ~name;
+      };
+    retry_over_wild_battle = retry_on_wild_battle steps ~name;
+    log = log steps ~name;
+  }
 
 let walk_on steps ~name ~travel ~ends_on_foot
     ({ by; recenter; path; until } : Walk.t) =
   if recenter then Camera_turn.recenter (turn_steps steps ~name);
   let* () = play_path steps ~name ~by ~until path in
-  let* () = finish_walk steps ~name until in
+  let* () = Walk_end.finish (end_steps steps ~name) until in
   (* No ride indoors (a door puts the player on foot), nor Plus in a battle. *)
   let after : Walk.travel = if until = Some Enter_door then On_foot else by in
   let off = ends_on_foot && until <> Some Battle in

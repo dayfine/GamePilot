@@ -52,8 +52,11 @@ type quiet = { quiet_since : float option; no_battle_since : float option }
 
 let no_quiet = { quiet_since = None; no_battle_since = None }
 
+(* The white text box counts: {!Event_rule} presses it on once [Back]. *)
 let is_no_battle m =
-  Battle_look.classify (Battle_look.of_measurements m) = Battle_look.No_battle
+  match Battle_look.classify (Battle_look.of_measurements m) with
+  | No_battle | White_box -> true
+  | _ -> false
 
 let since_or_now prev = Some (Option.value prev ~default:(Effects.now ()))
 

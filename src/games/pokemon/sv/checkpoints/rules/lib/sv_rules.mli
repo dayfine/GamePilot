@@ -18,6 +18,9 @@ module Move_type = Move_type
 module Remember_move = Remember_move
 (** {!Remember_move}: one move a party member remembers. *)
 
+module Mart_order = Mart_order
+(** {!Mart_order}: what a Pokémon Center's shop counter is to sell. *)
+
 (** Where the player stands: a zone ({!Engine_rules.Zone_pose}). *)
 module Pose :
   Engine_rules.POSE
@@ -74,6 +77,14 @@ module Action : sig
   (** [[0; 2; 3; 1]]: the move slots a battle tries, in order, when its plan
       names none. *)
 
+  type party_slot = {
+    slot : int;  (** The party slot, 1 (the lead) to 6. *)
+    moves : Move_type.t list;
+        (** The types its moves page shows, top first, 1 to 4; the slots below
+            them must be empty. *)
+  }
+  (** What a [party_check] expects of one party member. *)
+
   (** An SV checkpoint action. *)
   type t =
     | Opening_movie
@@ -106,17 +117,17 @@ module Action : sig
             after a ride no walk started (such as the ride tutorial), so the
             checkpoint ends on foot. *)
     | Trainer_battle of {
-        heal_max_uses : int;
+        heal : Heal_policy.Heal_rule.t list;
         terastallize : bool;
         confirm_intro : bool;
         end_on_dialog : bool;
         double : bool;
         moves : int list;
       }
-        (** A plan's [trainer_battle]: a trainer battle through
-            {!Pokemon_battle.Scripted_battle}, its fields as
-            {!Sv_actions.Trainer_battle.run}'s arguments; [moves] (default
-            {!default_move_slots}) are the move slots tried in order. *)
+        (** A plan's [trainer_battle] ({!Sv_actions.Trainer_battle.run}): the
+            lead heals by [heal] (a plan's ["heal"], or its older
+            ["heal_max_uses"]); [moves] (default {!default_move_slots}) are
+            tried in order, a slot left out never used. *)
     | Titan_battle of {
         phases : int;
         ends : titan_end;
@@ -156,11 +167,29 @@ module Action : sig
         (** A plan's [remember_moves]: have party slot [member] (1 to 6)
             remember [moves] in order through the summary menu, checking each
             move's type icon, then return to the overworld. *)
+    | Lead_with of { moves : Move_type.t list }
+        (** A plan's [lead_with]: put the party member whose moves page shows
+            [moves]' types, top first, in slot 1 (the lead) through the main
+            menu's "Move", then check the lead's moves page. *)
+    | Party_check of { slots : party_slot list }
+        (** A plan's [party_check]: read each of [slots]' moves pages from the
+            main menu and fail, naming every slot that differs with what it
+            expected and read, unless each shows exactly its [moves]. Changes
+            nothing in the game. *)
     | Mash_until_white_triangle of { button : button; limit_ms : int }
         (** A plan's [mash_until_white_triangle]: mash [button] (["A"] or ["B"])
             until the Levincia gym's hide-and-seek triangle shows at the top
             right; fails after [limit_ms] (default 200000 for A, 100000 for B,
             the fork's checkpoint 52). *)
+    | Mash_until_prompt of { settle_ms : int; limit_ms : int }
+        (** A plan's [mash_until_prompt]: A on each finished dialog line until a
+            box has stayed without its advance arrow for [settle_ms] (a choice
+            prompt); fails after [limit_ms] (defaults 2000 and 60000). *)
+    | Mart of Mart_order.t
+        (** A plan's [mart]: standing at a Pokémon Center's counter, buy
+            {!Mart_order.t}'s lines from its shop, as the fork's Mass Purchase
+            (Programs/General/PokemonSV_MassPurchase.cpp) buys them, then leave
+            the shop. *)
 
   include Engine_rules.ACTION with type t := t
 end

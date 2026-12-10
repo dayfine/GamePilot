@@ -20,8 +20,9 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
       ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
       | Open_menu | Ensure_overworld | Dismount | Trainer_battle _
       | Titan_battle _ | Olive_roll | Star_barrage _ | Fly _
-      | Fly_to_overlapping_flypoint | Remember_moves _
-      | Mash_until_white_triangle _ ) ->
+      | Fly_to_overlapping_flypoint | Remember_moves _ | Lead_with _
+      | Party_check _ | Mash_until_white_triangle _ | Mash_until_prompt _
+      | Mart _ ) ->
       true
   | Talk -> true
   | Save | Answer _ | Scene | Named_action _ | Game Opening_movie -> false
@@ -80,6 +81,12 @@ let remember_moves ~(backend : Wire.backend) ~log ~member ~moves =
     (Effects.with_probes (RM.probes ~picture:backend.viewport) (fun () ->
          RM.run (RM.live_game_steps ~log) ~member ~moves))
 
+(* An event that reads the party's summary pages: [lead_with], [party_check]. *)
+let party_event name probes play ~(backend : Wire.backend) =
+  Result.map_error
+    (Engine_run.Failure.cause ~repeats:false name)
+    (Effects.with_probes (probes ~picture:backend.viewport) play)
+
 (* The triangle's template is read from the repo when the event runs, as
    Live_map_tutorial reads its own. *)
 let mash_until_white_triangle ~(backend : Wire.backend) ~button ~limit_ms =
@@ -110,27 +117,49 @@ let after_other_event ~travel (event : Sv_engine.Plan.event) =
   | Game (Walk _) -> ()
   | _ -> travel := Travel_change.after_other_event !travel
 
-let trainer_battle ~(backend : Wire.backend) ~log ~heal_max_uses ~terastallize
+(* A heal rule of an item kind finds its item by the Bag's icons, read from
+   the repo when the battle starts. *)
+let bag_icons heal =
+  let by_kind (r : Heal_policy.Heal_rule.t) =
+    match r.item with Kind _ -> true | Row _ -> false
+  in
+  if not (List.exists by_kind heal) then Ok None
+  else
+    Result.bind
+      (Repo_io.Repo_files.read_json Sv_readers.Battle_bag_icons.asset)
+      Sv_readers.Battle_bag_icons.of_json
+    |> Result.map Option.some
+
+let fight_trainer ~(backend : Wire.backend) ~log ~heal ~terastallize
+    ~confirm_intro ~end_on_dialog ~double ~moves ~wild_template bag_icons =
+  Sv_actions.Trainer_battle.run ~heal ?bag_icons ~terastallize ~confirm_intro
+    ~end_on_dialog ~double ~moves ~wild_template ~picture:backend.viewport ~log
+    ()
+
+(* The wild ball button's template is read from the repo when the battle
+   starts, as the white triangle's is above. *)
+let trainer_battle ~(backend : Wire.backend) ~log ~heal ~terastallize
     ~confirm_intro ~end_on_dialog ~double ~moves =
-  Result.map_error
-    (Engine_run.Failure.cause ~repeats:false "trainer_battle")
-    (Sv_actions.Trainer_battle.run ~heal_max_uses ~terastallize ~confirm_intro
-       ~end_on_dialog ~double ~moves ~picture:backend.viewport ~log ())
+  match Repo_io.Repo_files.read_bytes Sv_readers.Wild_ball_button.template with
+  | Error e -> Error (Engine_run.Failure.cause ~repeats:true "trainer_battle" e)
+  | Ok png ->
+      let wild_template = Effects.upload_template png in
+      Result.bind (bag_icons heal)
+        (fight_trainer ~backend ~log ~heal ~terastallize ~confirm_intro
+           ~end_on_dialog ~double ~moves ~wild_template)
+      |> Result.map_error
+           (Engine_run.Failure.cause ~repeats:false "trainer_battle")
+
+let mart ~name ~picture order steps =
+  Sv_walk.Mart_purchase.run_in_checkpoint steps ~picture ~name order
 
 (* The game's own actions past walking and talking: battles, the Olive roll,
    Star barrages, flights and move reminders. *)
 let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
     ~name : Sv_rules.Action.t -> _ = function
   | Trainer_battle
-      {
-        heal_max_uses;
-        terastallize;
-        confirm_intro;
-        end_on_dialog;
-        double;
-        moves;
-      } ->
-      trainer_battle ~backend ~log ~heal_max_uses ~terastallize ~confirm_intro
+      { heal; terastallize; confirm_intro; end_on_dialog; double; moves } ->
+      trainer_battle ~backend ~log ~heal ~terastallize ~confirm_intro
         ~end_on_dialog ~double ~moves
   | Titan_battle { phases; ends; double_phases; moves; _ } ->
       titan_battle ~backend ~log ~phases ~ends ~double_phases ~moves
@@ -147,13 +176,47 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
         Overworld_menu.fly_to_overlapping_flypoint
   | Remember_moves { member; moves } ->
       remember_moves ~backend ~log ~member ~moves
+  | Lead_with { moves } ->
+      party_event "lead_with" Sv_actions.Party_lead.probes ~backend (fun () ->
+          Sv_actions.Party_lead.(run (live_game_steps ~log) ~moves))
+  | Party_check { slots } ->
+      party_event "party_check" Sv_actions.Party_check.probes ~backend
+        (fun () -> Sv_actions.Party_check.(run (live_game_steps ~log) ~slots))
   | Mash_until_white_triangle { button; limit_ms } ->
       mash_until_white_triangle ~backend ~button ~limit_ms
+  | Mart order -> walk_and_talk (mart ~name ~picture:backend.viewport order)
   | Opening_movie | Walk _ | Press_button _ | Mash_button _
-  | Mash_until_overworld _ | Open_menu | Ensure_overworld | Dismount ->
+  | Mash_until_overworld _ | Mash_until_prompt _ | Open_menu | Ensure_overworld
+  | Dismount ->
       Error
         (Engine_run.Failure.cause ~repeats:false "dispatch"
            "a walk or talk action reached the battle and travel dispatch")
+
+let prompt_steps (steps : Walk_and_talk.game_steps) ~name :
+    Sv_walk.Mash_until_prompt.game_steps =
+  let module Input = Sv_actions.Story_input in
+  {
+    read_dialog = (fun () -> (steps.read_screen ()).dialog);
+    press_a = (fun () -> Input.press steps.submit Wire.A);
+    wait = Input.wait steps.submit;
+    now = steps.now;
+    failed =
+      (fun kind message ->
+        Engine_run.Failure.cause kind ("SV " ^ name ^ ": " ^ message));
+  }
+
+let mash_until_prompt ~name ~settle_ms ~limit_ms steps =
+  Result.map
+    (fun () ->
+      steps.Walk_and_talk.log ("SV " ^ name ^ ": a choice prompt shows."))
+    (Sv_walk.Mash_until_prompt.run (prompt_steps steps ~name) ~settle_ms
+       ~limit_ms)
+
+(* Off the ride; on foot after. *)
+let dismount ~walk_and_talk ~travel ~name =
+  let result = walk_and_talk (Walk_and_talk.dismount ~name) in
+  if Result.is_ok result then travel := Travel_change.Known On_foot;
+  result
 
 (* The game's own actions; a {!Walk_and_talk} step's lines start with the
    event's id. *)
@@ -175,12 +238,11 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
       walk_and_talk
         (Walk_and_talk.mash_until_overworld ~name ~button ~b_after_a
            ~stop_on_overworld)
+  | Mash_until_prompt { settle_ms; limit_ms } ->
+      walk_and_talk (mash_until_prompt ~name ~settle_ms ~limit_ms)
   | Open_menu -> walk_and_talk (Walk_and_talk.open_menu ~name)
   | Ensure_overworld -> walk_and_talk (Walk_and_talk.ensure_overworld ~name)
-  | Dismount ->
-      let result = walk_and_talk (Walk_and_talk.dismount ~name) in
-      if Result.is_ok result then travel := Travel_change.Known On_foot;
-      result
+  | Dismount -> dismount ~walk_and_talk ~travel ~name
   | other ->
       run_battle_or_travel ~log ~backend ~walk_and_talk ~travel ~name other
 

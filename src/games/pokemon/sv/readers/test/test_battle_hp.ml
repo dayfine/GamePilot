@@ -33,10 +33,40 @@ let test_hp_colors _ =
     (Battle_hp.is_low empty_frame)
     (equal_to ~printer:string_of_bool false)
 
+let bar_frame ~green ~warm : Wire.frame =
+  let share f = Wire.Color_count { fraction = f; mean = None } in
+  {
+    seq = 1;
+    t_ms = 0.;
+    probes =
+      [
+        ("sv.battle_hp_bar_green", share green);
+        ("sv.battle_hp_bar_warm", share warm);
+      ];
+  }
+
+let fraction = function
+  | None -> "None"
+  | Some f -> Printf.sprintf "Some %.3f" f
+
+let test_bar_fraction _ =
+  let read ~green ~warm = Battle_hp.fraction (bar_frame ~green ~warm) in
+  (* 05.21's frames: 114/132 green, 54/132 and 38/132 orange (testing-10
+     000457 and 000396, testing-5 000457) read 0.854, 0.411, 0.289 offline. *)
+  assert_that
+    (read ~green:0.854 ~warm:0.)
+    (equal_to ~printer:fraction (Some 0.854));
+  assert_that
+    (read ~green:0. ~warm:0.289)
+    (equal_to ~printer:fraction (Some 0.289));
+  assert_that (read ~green:0.7 ~warm:0.5) (equal_to ~printer:fraction (Some 1.));
+  assert_that (Battle_hp.fraction empty_frame) (equal_to ~printer:fraction None)
+
 let () =
   run_test_tt_main
     ("Sv_readers.Battle_hp"
     >::: [
+           "the bar's lit share is the HP left" >:: test_bar_fraction;
            "classifies green, yellow, red, sliver, and missing"
            >:: test_hp_colors;
          ])

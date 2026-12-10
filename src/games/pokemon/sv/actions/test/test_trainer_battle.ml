@@ -57,13 +57,22 @@ let red_hp = stats (169.0, 74.0, 83.0) 2.0
 let with_hp hp (m : Effects.measurements) =
   { m with probes = ("sv.battle_hp_left", hp) :: m.probes }
 
+(* Every probe id the last scripted run subscribed. *)
+let subscribed = ref []
+
 let run_scripted ~on_submit ~current_frame f =
+  subscribed := [];
   let clock = ref 0. in
   let seq = ref 0 in
   let effc : type a.
       a Effect.t -> ((a, 'b) Effect.Deep.continuation -> 'b) option = function
     | Effects.Now -> Some (fun k -> Effect.Deep.continue k !clock)
-    | Effects.Subscribe _ -> Some (fun k -> Effect.Deep.continue k [])
+    | Effects.Subscribe specs ->
+        Some
+          (fun k ->
+            subscribed :=
+              !subscribed @ List.map (fun (p : Wire.probe_spec) -> p.id) specs;
+            Effect.Deep.continue k [])
     | Effects.Unsubscribe _ -> Some (fun k -> Effect.Deep.continue k [])
     | Effects.Submit cmds ->
         Some
@@ -129,6 +138,52 @@ let slots_used ?moves ~refused () =
   assert_that res (equal_to (Ok ()));
   List.rev !used_slots
 
+(* One attack from the action menu ends the battle; [ball] puts the wild
+   ball button's X under the menu (its search scoring 0.0, as on a wild
+   battle's menu). The battle is run with the button's template. *)
+let one_attack_battle ~ball =
+  let state = ref `Battle_menu in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A -> state := `Overworld
+    | _ -> ()
+  in
+  let x_mark (m : Effects.measurements) =
+    let score = if ball then 0.0 else 0.13 in
+    {
+      m with
+      probes =
+        ( "sv.wild_ball_button",
+          Wire.Template_match { score; x = 0.49; y = 0.86 } )
+        :: m.probes;
+    }
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> x_mark (battle_menu_m 0)
+    | `Move_menu -> move_menu_m 0
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~wild_template:"wild-x" ~picture ~log:ignore ())
+  in
+  (res, !state)
+
+(* A wild battle met where the trainer's was due is fought to the overworld,
+   then fails: never taken for the trainer's. *)
+let test_wild_battle_fought_then_fails _ =
+  let res, state = one_attack_battle ~ball:true in
+  assert_that (state = `Overworld) (equal_to true);
+  assert_that res (is_error_and_holds (contains_substring "a wild one"))
+
+(* No ball button under the menu: the trainer's battle, as before. *)
+let test_no_ball_button_is_the_trainers _ =
+  let res, _ = one_attack_battle ~ball:false in
+  assert_that res (equal_to (Ok ()))
+
 (* Simulates Venonat disabling slot 0: slot 2 is next and ends the battle. *)
 let test_disabled_move_backs_out_and_rotates _ =
   assert_that (slots_used ~refused:0 ()) (equal_to [ 0; 2 ])
@@ -167,50 +222,6 @@ let test_forced_switch_in _ =
   in
   assert_that res (equal_to (Ok ()));
   assert_that !confirmed_slot (equal_to ~printer:string_of_int 1)
-
-(* Simulates low HP triggering a Potion from Bag before attacking on the next
-   action menu: first A opens "Use this item", second A enters the party
-   column, third A applies the Potion. *)
-let test_heals_when_hp_low _ =
-  let state = ref `Battle_menu in
-  let menu_cursor = ref 0 in
-  let hp = ref yellow_hp in
-  let healed = ref false in
-  let attacked = ref false in
-  let on_submit cmds =
-    match (!state, first_button cmds) with
-    | `Battle_menu, Some Wire.Down -> menu_cursor := min 3 (!menu_cursor + 1)
-    | `Battle_menu, Some Wire.Up -> menu_cursor := max 0 (!menu_cursor - 1)
-    | `Battle_menu, Some Wire.A when !menu_cursor = 2 -> state := `Bag
-    | `Battle_menu, Some Wire.A when !menu_cursor = 0 -> state := `Move_menu
-    | `Bag, Some Wire.A -> state := `Bag_submenu
-    | `Bag_submenu, Some Wire.A -> state := `Party_menu
-    | `Party_menu, Some Wire.A ->
-        healed := true;
-        hp := green_hp;
-        menu_cursor := 0;
-        state := `Battle_menu
-    | `Move_menu, Some Wire.A ->
-        attacked := true;
-        state := `Overworld
-    | _ -> ()
-  in
-  let current_frame () =
-    match !state with
-    | `Battle_menu -> with_hp !hp (battle_menu_m !menu_cursor)
-    | `Bag -> blank_m
-    | `Bag_submenu | `Party_menu -> party_menu_m 0
-    | `Move_menu -> move_menu_m 0
-    | `Overworld -> overworld_m
-  in
-  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
-  let res =
-    run_scripted ~on_submit ~current_frame (fun () ->
-        Trainer_battle.run ~heal_max_uses:5 ~picture ~log:ignore ())
-  in
-  assert_that res (equal_to (Ok ()));
-  assert_that !healed (equal_to ~printer:string_of_bool true);
-  assert_that !attacked (equal_to ~printer:string_of_bool true)
 
 (* Simulates an arena intro pan falsely matching the overworld probe before
    Turn 1 starts: next_event must ignore overworld until a battle or party
@@ -276,20 +287,103 @@ let test_backs_out_of_an_open_move_list _ =
   assert_that !backed_out (equal_to ~printer:string_of_bool true);
   assert_that !attacked (equal_to ~printer:string_of_bool true)
 
-(* Simulates empty Medicine pocket: pressing A in Bag never opens party menu,
-   so battle steps back out with B and fall through to attacking. *)
-let test_heal_unavailable_falls_through _ =
+let magenta_badge = Wire.Color_count { fraction = 0.2; mean = None }
+
+module Icons = Sv_readers.Battle_bag_icons
+
+(* The recorded icons, from the repo's asset. *)
+let bag_icons =
+  match
+    Icons.of_json
+      (Yojson.Safe.from_file "../../assets/battle-bag/item-icons.json")
+  with
+  | Ok t -> t
+  | Error e -> failwith e
+
+(* Each row's icon cells: the recorded colours of the item [held] on it, the
+   list's dark blue elsewhere. *)
+let icon_cells held =
+  List.concat
+    (List.init Sv_readers.Battle_bag.rows (fun row ->
+         let cells =
+           match if row < Array.length held then held.(row) else None with
+           | Some item -> Icons.recorded bag_icons item
+           | None -> []
+         in
+         List.concat
+           (List.init 6 (fun i ->
+                List.init 4 (fun j ->
+                    let { Wire.r; g; b } =
+                      Option.value
+                        ~default:{ Wire.r = 40.; g = 62.; b = 82. }
+                        (List.assoc_opt (i, j) cells)
+                    in
+                    (Icons.cell_id ~row i j, stats (r, g, b) 2.0))))))
+
+(* The battle's Bag, as Sv_readers.Battle_bag reads it: its header, the list's
+   lit [row] and the Use box beside [box]; with [held], the rows' icons. *)
+let bag_m ?box ?(held = [||]) row : Effects.measurements =
+  let share on =
+    Wire.Color_count { fraction = (if on then 1.0 else 0.0); mean = None }
+  in
+  {
+    seq = 1;
+    t_ms = 0.;
+    probes =
+      ("sv.battle_bag.header", stats (217.0, 99.0, 4.0) 3.0)
+      :: List.concat
+           (List.init Sv_readers.Battle_bag.rows (fun i ->
+                [
+                  (Printf.sprintf "sv.battle_bag.row%d" i, share (Some i = row));
+                  (Printf.sprintf "sv.battle_bag.use%d" i, share (Some i = box));
+                  ( Printf.sprintf "sv.battle_bag.cancel%d" i,
+                    share (Some i = box) );
+                ]))
+      @ icon_cells held;
+  }
+
+type bag_battle = {
+  rows_used : int list;  (** the Bag rows whose item was used, in order *)
+  attacked : bool;
+  lines : string list;
+}
+
+(* A trainer battle whose lead shows [hp] and, while [poisoned], the poison
+   badge; the Bag holds [stock.(r)] items on row r (an empty row opens no Use
+   box: A there does nothing). An item on row [potion_row] restores the HP, any
+   other cures the poison. The list opens on row [opens_on]. The game drops
+   the first [dropped_as] A presses on the list (no Use box opens). The battle
+   ends at the first attack. *)
+let run_bag_battle ?(opens_on = 0) ?(potion_row = 0) ?(held = [||])
+    ?(dropped_as = 0) ~stock ~hp ~poisoned heal =
+  let stock = Array.copy stock in
+  let dropped_as = ref dropped_as in
   let state = ref `Battle_menu in
-  let menu_cursor = ref 0 in
-  let attacked = ref false in
+  let menu_cursor = ref 0 and bag_row = ref 0 in
+  let hp = ref hp and poisoned = ref poisoned in
+  let rows_used = ref [] and attacked = ref false and lines = ref [] in
   let on_submit cmds =
     match (!state, first_button cmds) with
     | `Battle_menu, Some Wire.Down -> menu_cursor := min 3 (!menu_cursor + 1)
     | `Battle_menu, Some Wire.Up -> menu_cursor := max 0 (!menu_cursor - 1)
-    | `Battle_menu, Some Wire.A when !menu_cursor = 2 -> state := `Bag
+    | `Battle_menu, Some Wire.A when !menu_cursor = 2 ->
+        bag_row := opens_on;
+        state := `Bag
     | `Battle_menu, Some Wire.A when !menu_cursor = 0 -> state := `Move_menu
-    | `Bag, Some Wire.B ->
-        menu_cursor := 2;
+    | `Bag, Some Wire.Down -> bag_row := min 5 (!bag_row + 1)
+    | `Bag, Some Wire.Up -> bag_row := max 0 (!bag_row - 1)
+    | `Bag, Some Wire.A when !dropped_as > 0 -> decr dropped_as
+    | `Bag, Some Wire.A when stock.(!bag_row) > 0 -> state := `Use_box
+    | `Bag, Some Wire.B -> state := `Battle_menu
+    | `Use_box, Some Wire.A -> state := `Party_column
+    | `Use_box, Some Wire.B -> state := `Bag
+    | `Party_column, Some Wire.B -> state := `Bag
+    | `Party_column, Some Wire.A ->
+        let r = !bag_row in
+        stock.(r) <- stock.(r) - 1;
+        rows_used := r :: !rows_used;
+        if r = potion_row then hp := green_hp else poisoned := false;
+        menu_cursor := 0;
         state := `Battle_menu
     | `Move_menu, Some Wire.A ->
         attacked := true;
@@ -298,18 +392,281 @@ let test_heal_unavailable_falls_through _ =
   in
   let current_frame () =
     match !state with
-    | `Battle_menu -> with_hp red_hp (battle_menu_m !menu_cursor)
-    | `Bag -> blank_m
+    | `Battle_menu ->
+        let m = with_hp !hp (battle_menu_m !menu_cursor) in
+        if !poisoned then
+          {
+            m with
+            probes = ("sv.battle_status_badge", magenta_badge) :: m.probes;
+          }
+        else m
+    | `Bag -> bag_m ~held (Some !bag_row)
+    | `Use_box -> bag_m ~held ~box:!bag_row (Some !bag_row)
+    | `Party_column -> bag_m None
     | `Move_menu -> move_menu_m 0
     | `Overworld -> overworld_m
   in
   let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
   let res =
     run_scripted ~on_submit ~current_frame (fun () ->
-        Trainer_battle.run ~heal_max_uses:5 ~picture ~log:ignore ())
+        Trainer_battle.run ~heal ~bag_icons ~picture
+          ~log:(fun l -> lines := l :: !lines)
+          ())
   in
   assert_that res (equal_to (Ok ()));
-  assert_that !attacked (equal_to ~printer:string_of_bool true)
+  {
+    rows_used = List.rev !rows_used;
+    attacked = !attacked;
+    lines = List.rev !lines;
+  }
+
+let rows_printer l = String.concat "," (List.map string_of_int l)
+
+let assert_bag_battle ~rows (b : bag_battle) =
+  assert_that b.rows_used (equal_to ~printer:rows_printer rows);
+  assert_that b.attacked (equal_to ~printer:string_of_bool true)
+
+(* Low HP: a Potion from row 0 (Use box, then the lead) before the attack. *)
+let test_heals_when_hp_low _ =
+  run_bag_battle ~stock:[| 3; 0; 0; 0; 0; 0 |] ~hp:yellow_hp ~poisoned:false
+    (Heal_policy.Heal_rule.of_max_uses 5)
+  |> assert_bag_battle ~rows:[ 0 ]
+
+(* An empty Medicine row opens no Use box: B back to the action menu, and
+   the lead attacks. *)
+let test_heal_unavailable_falls_through _ =
+  run_bag_battle ~stock:[| 0; 0; 0; 0; 0; 0 |] ~hp:red_hp ~poisoned:false
+    (Heal_policy.Heal_rule.of_max_uses 5)
+  |> assert_bag_battle ~rows:[]
+
+(* A rule by item kind is not found in SV's Bag yet: it drops without opening
+   the Bag, and the lead attacks. *)
+let test_kind_rule_drops _ =
+  run_bag_battle ~stock:[| 3; 0; 0; 0; 0; 0 |] ~hp:yellow_hp ~poisoned:false
+    [
+      {
+        item = Kind Hp_restore;
+        trigger = Hp_yellow;
+        max_uses = 2;
+        stock = None;
+        hp_below = None;
+      };
+    ]
+  |> assert_bag_battle ~rows:[]
+
+(* A poisoned lead with yellow HP, two rules: a Super Potion first (row 0, one
+   in the Bag), then a Full Heal on poison (row 2 at the start). The potion
+   heals at menu 1 and runs out, so the Full Heal is on row 1 at menu 2; the
+   lead attacks at menu 3. *)
+let test_heal_rules_poison_after_potion _ =
+  let heal : Heal_policy.Heal_rule.t list =
+    [
+      {
+        item = Row 0;
+        trigger = Hp_yellow;
+        max_uses = 1;
+        stock = Some 1;
+        hp_below = None;
+      };
+      {
+        item = Row 2;
+        trigger = Poisoned;
+        max_uses = 1;
+        stock = None;
+        hp_below = None;
+      };
+    ]
+  in
+  let b =
+    run_bag_battle ~stock:[| 1; 1; 0; 0; 0; 0 |] ~hp:yellow_hp ~poisoned:true
+      heal
+  in
+  assert_bag_battle ~rows:[ 0; 1 ] b;
+  assert_that
+    (List.mem "sv.battle_status_badge" !subscribed)
+    (equal_to ~printer:string_of_bool true)
+
+(* 05.21's plan: a Full Heal on row 2 when poisoned, first. Its Use box shows
+   beside row 2 (where the party list's boxes never read), so the heal is
+   used, and then the Super Potion on row 0 for the yellow HP. *)
+let atticus_rules : Heal_policy.Heal_rule.t list =
+  [
+    {
+      item = Row 2;
+      trigger = Poisoned;
+      max_uses = 2;
+      stock = None;
+      hp_below = None;
+    };
+    {
+      item = Row 0;
+      trigger = Hp_yellow;
+      max_uses = 3;
+      stock = Some 3;
+      hp_below = None;
+    };
+  ]
+
+let test_full_heal_on_row_2 _ =
+  run_bag_battle ~potion_row:0 ~stock:[| 3; 3; 3; 3; 0; 0 |] ~hp:yellow_hp
+    ~poisoned:true atticus_rules
+  |> assert_bag_battle ~rows:[ 2; 0 ]
+
+(* The Bag reopens on the row last used: the cursor steps up to row 0. *)
+let test_bag_reopens_on_a_lower_row _ =
+  run_bag_battle ~opens_on:2 ~potion_row:0 ~stock:[| 3; 3; 3; 3; 0; 0 |]
+    ~hp:yellow_hp ~poisoned:false atticus_rules
+  |> assert_bag_battle ~rows:[ 0 ]
+
+(* Row 2 holds nothing, so the poison rule fails: it alone is dropped (logged),
+   and the HP rule still heals from row 0 at the next menu. *)
+let test_failed_rule_drops_only_itself _ =
+  let b =
+    run_bag_battle ~potion_row:0 ~stock:[| 3; 3; 0; 3; 0; 0 |] ~hp:yellow_hp
+      ~poisoned:true atticus_rules
+  in
+  assert_bag_battle ~rows:[ 0 ] b;
+  assert_that
+    (String.concat "\n" b.lines)
+    (contains_substring "row 2 when poisoned x2 (0 used) dropped after 2")
+
+(* 05.21's Violet run: the game dropped the A on the Super Potion's row. The
+   list still lights the row, so A is pressed again and the potion is used. *)
+let test_use_box_on_second_a _ =
+  let b =
+    run_bag_battle ~dropped_as:1 ~stock:[| 3; 0; 0; 0; 0; 0 |] ~hp:yellow_hp
+      ~poisoned:false
+      (Heal_policy.Heal_rule.of_max_uses 5)
+  in
+  assert_bag_battle ~rows:[ 0 ] b;
+  assert_that
+    (String.concat "\n" b.lines)
+    (contains_substring "no Use box beside row 0 after A 1 of 3")
+
+(* Every A of one menu dropped: the rule is kept (not dropped for the battle)
+   and the next menu uses the potion. *)
+let test_failed_use_tried_next_menu _ =
+  let b =
+    run_bag_battle ~dropped_as:3 ~stock:[| 3; 0; 0; 0; 0; 0 |] ~hp:yellow_hp
+      ~poisoned:false
+      (Heal_policy.Heal_rule.of_max_uses 5)
+  in
+  assert_bag_battle ~rows:[ 0 ] b;
+  assert_that
+    (String.concat "\n" b.lines)
+    (all_of
+       [
+         contains_substring "failed (1 of 2); tried again at the next menu";
+         not_ (contains_substring "dropped");
+       ])
+
+(* 05.21's rules by kind: a poison cure when poisoned, then an HP item when
+   HP turns yellow, whatever rows the Bag holds them on. *)
+let kind_rules : Heal_policy.Heal_rule.t list =
+  [
+    {
+      item = Kind Poison_cure;
+      trigger = Poisoned;
+      max_uses = 2;
+      stock = None;
+      hp_below = None;
+    };
+    {
+      item = Kind Hp_restore;
+      trigger = Hp_yellow;
+      max_uses = 3;
+      stock = None;
+      hp_below = None;
+    };
+  ]
+
+(* Scarlet's Bag: Super Potion, Revive, Full Heal, Ether. The Full Heal's row
+   (2) for the poison, then the Super Potion's (0). *)
+let test_kinds_on_scarlet_bag _ =
+  run_bag_battle ~potion_row:0
+    ~held:[| Some Icons.Super_potion; Some Revive; Some Full_heal; Some Ether |]
+    ~stock:[| 3; 3; 3; 3; 0; 0 |] ~hp:yellow_hp ~poisoned:true kind_rules
+  |> assert_bag_battle ~rows:[ 2; 0 ]
+
+(* Violet's Bag: Potion, Super Potion, Revive, Ether, no Full Heal. The poison
+   rule finds no cure and is dropped (never the Revive on row 2); the HP rule
+   takes the Super Potion on row 1 over the Potion. *)
+let test_kinds_on_violet_bag _ =
+  let b =
+    run_bag_battle ~potion_row:1
+      ~held:[| Some Icons.Potion; Some Super_potion; Some Revive; Some Ether |]
+      ~stock:[| 2; 3; 3; 3; 0; 0 |] ~hp:yellow_hp ~poisoned:true kind_rules
+  in
+  assert_bag_battle ~rows:[ 1 ] b;
+  assert_that
+    (String.concat "\n" b.lines)
+    (all_of
+       [
+         contains_substring "no poison_cure item read in the Bag";
+         contains_substring "super_potion for hp on row 1";
+       ])
+
+(* A Bag with both poison cures: the Antidote, a cure for poison only, comes
+   before the Full Heal, whatever their rows. *)
+let test_poison_cure_prefers_antidote _ =
+  assert_that
+    (Heal_item_choice.row_for Poison_cure
+       [ (0, Icons.Super_potion); (1, Full_heal); (2, Antidote) ])
+    (equal_to (Some (2, Icons.Antidote)))
+
+(* Without an Antidote, the Full Heal. *)
+let test_poison_cure_full_heal_alone _ =
+  assert_that
+    (Heal_item_choice.row_for Poison_cure
+       [ (0, Icons.Super_potion); (1, Revive); (2, Full_heal) ])
+    (equal_to (Some (2, Icons.Full_heal)))
+
+(* Neither cure: no row, so the battle drops the rule. *)
+let test_poison_cure_none _ =
+  assert_that
+    (Heal_item_choice.row_for Poison_cure
+       [ (0, Icons.Potion); (1, Super_potion); (2, Revive) ])
+    (equal_to None)
+
+(* A poisoned lead and a Bag of Super Potion, Full Heal, Antidote: the
+   Antidote's row (2) for the poison, then the Super Potion's (0). *)
+let test_kinds_use_antidote_first _ =
+  run_bag_battle ~potion_row:0
+    ~held:
+      [| Some Icons.Super_potion; Some Full_heal; Some Antidote; Some Ether |]
+    ~stock:[| 3; 3; 3; 3; 0; 0 |] ~hp:yellow_hp ~poisoned:true kind_rules
+  |> assert_bag_battle ~rows:[ 2; 0 ]
+
+(* A battle with only the older heal_max_uses rule subscribes no badge probe,
+   so its replays read what they read before. *)
+let test_hp_rule_reads_no_badge _ =
+  let state = ref `Battle_menu in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A -> state := `Overworld
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> with_hp green_hp (battle_menu_m 0)
+    | `Move_menu -> move_menu_m 0
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run
+          ~heal:(Heal_policy.Heal_rule.of_max_uses 3)
+          ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that
+    ( List.mem "sv.battle_status_badge" !subscribed,
+      List.mem "sv.battle_hp_left" !subscribed )
+    (equal_to
+       ~printer:(fun (a, b) -> Printf.sprintf "badge %b, hp %b" a b)
+       (false, true))
 
 (* Simulates terastallize:true over two turns: presses R before A on turn 1
    and does not press R again on turn 2. *)
@@ -474,6 +831,81 @@ let use_next_m : Effects.measurements =
 
 let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 
+(* The black court after a battle: every party-row and action-menu box at the
+   loss's measured black (21 summed, no spread), each made [shade] of it, plus
+   [extra] probes on top. *)
+let black_m ?(shade = fun (c : float) -> c) extra : Effects.measurements =
+  let box = stats (shade 7.0, shade 7.0, shade 7.0) 0.0 in
+  {
+    seq = 1;
+    t_ms = 0.;
+    probes =
+      extra
+      @ List.init 6 (fun i -> (Printf.sprintf "sv.battle_party_menu.%d" i, box))
+      @ List.init 4 (fun i -> (Printf.sprintf "sv.battle_menu.%d" i, box));
+  }
+
+(* The loss line on the black screen: a person's light grey box, printing. *)
+let loss_line = [ ("sv.dialog_band", stats (242.0, 242.0, 242.0) 0.0) ]
+
+(* One attack, then [after] frames for [ms_each] of clock each (past the
+   move's 3.2 s refusal check), then the overworld; the battle's result. *)
+let battle_then ?(ms_each = 4_000) after =
+  let state = ref `Battle_menu in
+  let since = ref 0. in
+  let rest = ref after in
+  let clock = ref 0. in
+  let on_submit cmds =
+    clock := !clock +. 100.;
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A ->
+        since := !clock;
+        state := `After
+    | _ -> ()
+  in
+  let rec current_frame () =
+    match !state with
+    | `Battle_menu -> battle_menu_m 0
+    | `Move_menu -> move_menu_m 0
+    | `After -> (
+        match !rest with
+        | [] -> overworld_m
+        | m :: tl ->
+            if !clock -. !since >= float_of_int ms_each then (
+              since := !clock;
+              rest := tl;
+              current_frame ())
+            else m)
+  in
+  run_scripted ~on_submit ~current_frame (fun () ->
+      Trainer_battle.run ~picture ~log:ignore ())
+
+(* A loss: the fade to black, the loss line on black, black again, then the
+   overworld at the Pokecenter. The overworld is not taken for a won battle.
+   The black reads the same at 0.9x and 1.1x brightness, every channel +12 and
+   10% contrast toward grey. *)
+let test_loss_fails_the_battle _ =
+  List.iter
+    (fun shade ->
+      let res =
+        battle_then [ black_m ~shade []; black_m ~shade loss_line; black_m [] ]
+      in
+      assert_that res
+        (is_error_and_holds (contains_substring "the battle was lost")))
+    [
+      Fun.id;
+      (fun c -> c *. 0.9);
+      (fun c -> c *. 1.1);
+      (fun c -> c +. 12.);
+      (fun c -> c +. (0.1 *. (128. -. c)));
+    ]
+
+(* A win's fade to a cutscene: black with no dialog box (3.2 s at the Poison
+   base's gate), then the overworld: the battle is over. *)
+let test_win_black_without_talk_is_over _ =
+  assert_that (battle_then ~ms_each:3_200 [ black_m [] ]) (equal_to (Ok ()))
+
 let titan_phase () =
   (Titan_battle.live_game_steps ~moves:Sv_rules.Action.default_move_slots
      ~picture ~log:ignore)
@@ -636,6 +1068,10 @@ let () =
   run_test_tt_main
     ("Sv_actions.Trainer_battle"
     >::: [
+           "a wild battle is fought, then fails"
+           >:: test_wild_battle_fought_then_fails;
+           "no ball button: the trainer's battle"
+           >:: test_no_ball_button_is_the_trainers;
            "disabled move backing out to action menu rotates to slot 2"
            >:: test_disabled_move_backs_out_and_rotates;
            "a plan's moves are tried in its order" >:: test_plan_moves_in_order;
@@ -647,6 +1083,32 @@ let () =
            >:: test_backs_out_of_an_open_move_list;
            "backs out of empty Bag and attacks"
            >:: test_heal_unavailable_falls_through;
+           "heal rules: potion, then Full Heal on its shifted row"
+           >:: test_heal_rules_poison_after_potion;
+           "a Full Heal on row 2, then a potion on row 0"
+           >:: test_full_heal_on_row_2;
+           "by kind on Scarlet's Bag: Full Heal, then Super Potion"
+           >:: test_kinds_on_scarlet_bag;
+           "by kind on Violet's Bag: no cure, the Super Potion"
+           >:: test_kinds_on_violet_bag;
+           "the Bag reopening on row 2 steps up to row 0"
+           >:: test_bag_reopens_on_a_lower_row;
+           "a rule by item kind drops, for now" >:: test_kind_rule_drops;
+           "a poison cure prefers the Antidote"
+           >:: test_poison_cure_prefers_antidote;
+           "a poison cure falls back to the Full Heal"
+           >:: test_poison_cure_full_heal_alone;
+           "no poison cure in the Bag gives no row" >:: test_poison_cure_none;
+           "kind rules use the Antidote before the Full Heal"
+           >:: test_kinds_use_antidote_first;
+           "a failed heal rule drops only itself"
+           >:: test_failed_rule_drops_only_itself;
+           "a dropped A on the list is pressed again"
+           >:: test_use_box_on_second_a;
+           "a failed use is tried again at the next menu"
+           >:: test_failed_use_tried_next_menu;
+           "the older HP rule subscribes no badge probe"
+           >:: test_hp_rule_reads_no_badge;
            "terastallizes once on turn 1 and not turn 2"
            >:: test_terastallizes_once_on_turn_1;
            "step_cursor survives a single None frame on move menu"
@@ -663,4 +1125,8 @@ let () =
            >:: test_titan_talk_cleared_to_battle_menu;
            "an evolution after the battle runs with A, never B"
            >:: test_evolution_after_battle_runs;
+           "a loss (a talk on a black screen) fails the battle"
+           >:: test_loss_fails_the_battle;
+           "a win's black fade without a talk ends the battle"
+           >:: test_win_black_without_talk_is_over;
          ])

@@ -125,6 +125,7 @@ let walk ?react ~from:((map, x, y, facing) as from) goal =
           S.show screen ~at_ms:screen.S.clock_ms S.Overworld;
           Ok ());
       watch_trainers = true;
+      walked = Frlg_overworld.Walked_trail.create ();
       log = (fun line -> log := line :: !log);
     }
   in

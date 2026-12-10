@@ -1,0 +1,74 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "own route: a heal and a party check after the Poison base, before the ride to Medali (the fork's checkpoint 60 rides on without one); the fly's offset measured on the map opened where 05.21 ends (console A, Scarlet, 2026-12-09)",
+    "notes": "Starts where 05.21 ends: on foot on the forest path just north-west of the Team Star (Poison) base's gate. Flies to the East Province (Area Three) Pokecenter that 05.19 registered, which lands facing the camera with the counter behind the player; heals there as 05.10 does (north into the counter pressing A, A through the heal, B to the overworld), then reads the lead's moves page: the fire lead (two fire moves, a Normal attack, a Dark move) still leads after Atticus. Ends at the counter, healed."
+  },
+  "checkpoint": {
+    "id": "06.01-heal-after-atticus",
+    "title": "Heal at the Area Three Pokecenter after Atticus",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought or fled before the map opens"
+      },
+      {
+        "id": "fly_to_center",
+        "kind": "fly",
+        "why": "to the Area Three Pokecenter by the Poison base, the nearest registered one",
+        "args": {
+          "from": "poison_base_gate",
+          "to": "area_three_pokecenter"
+        }
+      },
+      {
+        "id": "walk_to_counter",
+        "kind": "walk",
+        "why": "north into the nurse's counter, A until her first line",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "yes to resting the party, through the heal",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "close",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "check_lead",
+        "kind": "party_check",
+        "why": "the lead's moves page: two fire moves, a Normal attack and a Dark move",
+        "args": {
+          "slots": [
+            {
+              "slot": 1,
+              "moves": ["fire", "fire", "normal", "dark"]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

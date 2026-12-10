@@ -45,7 +45,8 @@
         "kind": "game_action",
         "action": "use_item",
         "args": {
-          "item": "super-repel"
+          "item": "super-repel",
+          "if_held": true
         },
         "why": "No wild battles on the walk to the candy: one cut the walk short a tile (its position after a battle is reckoned), and A faced nothing (console B, 2026-11-24)."
       },

@@ -1,0 +1,49 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "handoff": "starter_rng",
+    "menu": "before_pokemon"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starter RNG starts from a save south of the table, facing the ball. The fork's 00.04: GamePilot puts a lettered id before the bare one, so it is 00.04a here. Ported from the fork's AutoStory plan (PokemonSimulation data/story/frlg-authored/frlg-00.04.plan.json; the fork's StoryData). Its sections: lab_table (Oak's lab, below Squirtle's ball): below_squirtle.",
+    "postconditions": {
+      "position": {
+        "map": "PalletTown_ProfessorOaksLab",
+        "tiles": [
+          [9, 5]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "00.04a",
+    "title": "to Squirtle's ball, south of the table",
+    "start": {
+      "map": "PalletTown_ProfessorOaksLab",
+      "tiles": [
+        [6, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "below_squirtle",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "PalletTown_ProfessorOaksLab",
+            "tiles": [
+              [9, 5]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "under Squirtle's ball (9, 4)"
+      }
+    ]
+  }
+}

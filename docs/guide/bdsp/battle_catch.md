@@ -22,10 +22,10 @@ Runs on: the Switch.
 - A status move that leaves the foe without a status twice in a row is given up (`status_tries`,
   default 2): a miss is luck, but two usually mean the foe cannot be affected. The catcher then
   uses a fallback status user if you give one (`fallback_status_slot` / `fallback_status_move`,
-  0 = none), and otherwise pauses with "status move has no effect on the foe" instead of burning
-  turns and PP.
+  0 = none), and otherwise goes on without a status: False Swipe chips the foe awake and balls
+  follow, instead of burning turns and PP.
 - A status move that hits counts its misses from zero again. With an inaccurate move (Sleep
-  Powder hits three times in four), raise `status_tries` if you would rather retry than pause.
+  Powder hits three times in four), raise `status_tries` if you would rather retry than go on.
 - Latias (and anything else with Reflect Type) copies the type of our active Pokémon. Once it is
   Electric, Thunder Wave no longer affects it; once it is Grass, Sleep Powder and Stun Spore fail.
   Lead with a Thunder Wave user faster than Latias, so paralysis lands before Reflect Type, and
@@ -79,7 +79,7 @@ Give each as `--options KEY=VALUE`:
 | `status_move` | 1 to 4 | default `3` | 1-based move slot of the status move (e.g. Sleep Powder, Stun Spore). |
 | `fallback_status_slot` | 0 to 6 | default `0` | Optional 1-based party slot of a fallback status move's user, tried once the first status move is given up (0 disables). |
 | `fallback_status_move` | 1 to 4 | default `3` | 1-based move slot of the fallback status move. |
-| `status_tries` | 1 to 15 | default `2` | Status turns in a row that may leave the foe without a status before that status move is given up (for the second one, or a pause). |
+| `status_tries` | 1 to 15 | default `2` | Status turns in a row that may leave the foe without a status before that status move is given up (for the second one, or none). |
 | `false_swipe_slot` | 0 to 6 | default `1` | 1-based party slot of False Swipe user (0 disables). |
 | `false_swipe_move` | 1 to 4 | default `2` | 1-based move slot of False Swipe. |
 | `setup_slot` | 0 to 6 | default `0` | Optional 1-based party slot for stat-boosting setup (0 disables). |
@@ -186,8 +186,8 @@ A move no option names (Electrode's Discharge) is never used.
    `chipper_move` while foe HP is above `chipper_floor_pct` (default 30%), stopping well above KO
    range.
 3. **False Swipe to 1 HP:** Switches back to `false_swipe_slot` and uses `false_swipe_move` until
-   foe HP is in red (≤ 15%). If the False Swiper faints first, a paralysed or sleeping foe at a
-   fifth of its HP or less gets balls; any other foe pauses ("false swiper fainted").
+   foe HP is in red (≤ 15%). If the False Swiper faints first, the catcher throws balls at
+   whatever HP the foe has left: with nobody to chip, a ball is the only try left.
 4. **Ball loop:** Switches to `wall_slot` (when configured) and throws `ball` until caught,
    re-applying the status if the foe wakes up or its paralysis is gone (a miss, Limber, Rest) and
    re-chipping if it heals (e.g. Rest / Aqua Ring). A foe asleep from its own Rest counts as
@@ -211,7 +211,7 @@ A move no option names (Electrode's Discharge) is never used.
 
    Without its heal move the wall heals from the Bag (a Full Restore or Max Potion when you give
    `full_restores` / `max_potions`, else `heal_row`). Without the status move, the fallback
-   status user takes over; without False Swipe, a foe above the HP target pauses.
+   status user takes over; without False Swipe, the catcher throws balls.
 
    PP spent in earlier battles counts: console A's Venusaur came into battle-catch-testing-13
    with Synthesis at 2/5, so give the wall medicine for a long catch.
@@ -246,9 +246,9 @@ on the console.
 - Not handled yet: a party member learning a move, or evolving, at the end of the battle. Either
   makes a catch read as a failure (never as a false catch); finish the screens by hand and check
   the Box.
-- **Paused:** Stops safely on turn limit, ball limit, a status move with no effect on the foe,
-  False Swipe out of PP with the foe's HP high, a ball not in the carousel (left open, nothing
-  thrown), unexpected dialog, or timeout — never clicks Run.
+- **Paused:** Stops safely on turn limit, ball limit, a ball not in the carousel (left open,
+  nothing thrown), unexpected dialog, or timeout — never clicks Run. A plan it cannot follow (no
+  status user left, no False Swiper) does not pause: it throws balls.
 
 ## How it works
 

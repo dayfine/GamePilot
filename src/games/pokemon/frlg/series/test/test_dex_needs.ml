@@ -1,5 +1,5 @@
-(* Dex_needs: the needs ledger's decoding, where it sits beside a program's
-   plans, and the dex collection's own ledger. *)
+(* Dex_needs: the living dex requirement's decoding, and FireRed's own
+   requirement file. *)
 
 open OUnit2
 open Matchers
@@ -8,7 +8,7 @@ open Frlg_series
 let ledger entries =
   `Assoc
     [
-      ("format", `String "gamepilot-dex-needs/1");
+      ("format", `String "gamepilot-living-dex/1");
       ("game", `String "frlg");
       ( "needs",
         `List
@@ -44,38 +44,16 @@ let test_decode _ =
     (is_error
        (decode (`Assoc [ ("format", `String "x"); ("needs", `List []) ])))
 
-let test_path _ =
-  let expected =
-    Filename.concat (Filename.concat "a" "dex_collection") "needs.json"
-  in
-  let plans = Filename.concat (Filename.concat "a" "dex_collection") "plans" in
-  assert_that
-    (Dex_needs.path ~plan_dir:plans)
-    (equal_to ~printer:Fun.id expected);
-  assert_that
-    (Dex_needs.path ~plan_dir:(plans ^ Filename.dir_sep))
-    (equal_to ~printer:Fun.id expected)
-
-let plan_dir program =
-  Result.get_ok
-    (Repo_io.Repo_files.require
-       (Filename.concat "src/games/pokemon/frlg/programs" (program ^ "/plans")))
-
-let test_dex_collection_ledger _ =
-  let wanted =
-    Result.get_ok (Dex_needs.load ~plan_dir:(plan_dir "dex_collection"))
-  in
+let test_frlg_requirement _ =
+  let wanted = Result.get_ok (Dex_needs.load ()) in
   assert_that (List.assoc_opt "shellder" wanted) (equal_to (Some 2));
-  assert_that (List.assoc_opt "jigglypuff" wanted) (equal_to (Some 2));
-  assert_that
-    (show (Dex_needs.load ~plan_dir:(plan_dir "mail_glitch")))
-    (equal_to ~printer:Fun.id "")
+  assert_that (List.assoc_opt "jigglypuff" wanted) (equal_to (Some 2))
 
 let test_also _ =
   let line =
     `Assoc
       [
-        ("format", `String "gamepilot-dex-needs/1");
+        ("format", `String "gamepilot-living-dex/1");
         ( "needs",
           `List
             [
@@ -94,10 +72,8 @@ let test_also _ =
        (Dex_needs.decode_lines ~where:"" line))
     (equal_to (Ok [ [ "seadra" ] ]))
 
-let test_dex_collection_lines _ =
-  let lines =
-    Result.get_ok (Dex_needs.load_lines ~plan_dir:(plan_dir "dex_collection"))
-  in
+let test_frlg_lines _ =
+  let lines = Result.get_ok (Dex_needs.load_lines ()) in
   let also species =
     List.find_map
       (fun (l : Frlg_actions.Census_ledger.line) ->
@@ -119,8 +95,7 @@ let () =
     ("dex_needs"
     >::: [
            "decode" >:: test_decode;
-           "path" >:: test_path;
-           "dex collection ledger" >:: test_dex_collection_ledger;
+           "FireRed's requirement" >:: test_frlg_requirement;
            "also: the evolutions a census counts as the line" >:: test_also;
-           "dex collection's lines" >:: test_dex_collection_lines;
+           "FireRed's lines" >:: test_frlg_lines;
          ])

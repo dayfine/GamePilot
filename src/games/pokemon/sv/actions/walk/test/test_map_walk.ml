@@ -273,6 +273,8 @@ let test_misread_far_away_is_dropped _ =
         Some (pt 300. 700.);
         Some (pt 900. 300.);
         Some (pt 600. 900.);
+        Some (pt 100. 71.);
+        Some (pt 100. 71.);
       ]
   in
   let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 70. ] in
@@ -308,7 +310,14 @@ let test_estimates_carry_over_waypoints _ =
 
 let test_missed_read_reckons_hold _ =
   let steps, _, walks =
-    fake_game_steps [ Some (pt 100. 100.); None; Some (pt 130. 70.) ]
+    fake_game_steps
+      [
+        Some (pt 100. 100.);
+        None;
+        Some (pt 100. 71.);
+        Some (pt 100. 71.);
+        Some (pt 130. 70.);
+      ]
   in
   let res =
     MW.walk_route steps ~name:"test" ~by:Walk
@@ -319,7 +328,10 @@ let test_missed_read_reckons_hold _ =
 
 let test_arrival_on_estimate_reads_near_it _ =
   let lasts = ref [] in
-  let steps, _, _ = fake_game_steps ~lasts [ Some (pt 100. 100.); None ] in
+  let steps, _, _ =
+    fake_game_steps ~lasts
+      [ Some (pt 100. 100.); None; Some (pt 100. 71.); Some (pt 100. 70.5) ]
+  in
   let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "north" 100. 70. ] in
   assert_that res (is_ok_and_holds (equal_to ()));
   let near_estimate (p : Leg.point) = Float.abs (p.y -. 70.) < 4. in
@@ -339,18 +351,44 @@ let test_far_first_read_is_read_again_near_the_waypoint _ =
     (equal_to [ None; Some (pt 100. 70.); Some (pt 100. 100.) ]);
   assert_that (List.length !walks) (equal_to 1)
 
-let test_far_first_read_gives_way_to_the_plan_start _ =
+let test_far_first_read_fails_at_the_plan_start _ =
+  let steps, _, walks =
+    fake_game_steps [ Some (pt 539. 892.); Some (pt 539. 892.) ]
+  in
+  let res =
+    MW.walk_route ~start:(pt 100. 100.) steps ~name:"test" ~by:Walk
+      [ wp "north" 100. 70. ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to "off_start"));
+  assert_that (List.length !walks) (equal_to 0)
+
+let test_unread_start_fails _ =
+  let steps, _, walks = fake_game_steps [ None; None; None; None ] in
+  let res =
+    MW.walk_route ~start:(pt 100. 100.) steps ~name:"test" ~by:Walk
+      [ wp "north" 100. 70. ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to "off_start"));
+  assert_that (List.length !walks) (equal_to 0)
+
+let test_one_misread_at_the_start_is_skipped _ =
   let lasts = ref [] in
   let steps, _, walks =
-    fake_game_steps ~lasts [ Some (pt 539. 892.); Some (pt 100. 71.) ]
+    fake_game_steps ~lasts
+      [
+        Some (pt 539. 892.);
+        Some (pt 101. 100.);
+        Some (pt 101. 101.);
+        Some (pt 100. 71.);
+      ]
   in
   let res =
     MW.walk_route ~start:(pt 100. 100.) steps ~name:"test" ~by:Walk
       [ wp "north" 100. 70. ]
   in
   assert_that res (is_ok_and_holds (equal_to ()));
-  assert_that (List.rev !lasts)
-    (equal_to [ Some (pt 100. 100.); Some (pt 100. 100.) ]);
   assert_that (List.length !walks) (equal_to 1)
 
 let test_unmeasured_method_fails _ =
@@ -456,6 +494,43 @@ let test_read_off_the_hold_is_checked_on_the_map _ =
         | _ -> false)
   | _ -> assert_failure "expected one map check"
 
+(* 07.01 (Asado Desert): after a wild battle the minimap misread a spot 122
+   px off twice in a row; the map check reads where the player is, between
+   the walk's last read and the repeated one. *)
+let test_repeated_jump_is_checked_on_the_map _ =
+  let calls, read_on_map = map_reads (Ok (pt 100. 71.)) in
+  let steps, _, walks =
+    fake_game_steps ~read_on_map
+      [ Some (pt 100. 100.); Some (pt 300. 300.); Some (pt 303. 298.) ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 70. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !walks) (equal_to 1);
+  match !calls with
+  | (c, r) :: _ ->
+      let reaches (p : Leg.point) =
+        Float.abs (p.x -. c.x) <= r && Float.abs (p.y -. c.y) <= r
+      in
+      assert_bool "the map check reaches both reads"
+        (reaches (pt 100. 70.) && reaches (pt 303. 298.))
+  | [] -> assert_failure "expected a map check"
+
+(* 07.02 (Porto Marinada): a confident whole-map first read 419 px from the
+   first waypoint was right; the map check confirms it, and the walk heads
+   from there rather than from a later read near the waypoint. *)
+let test_far_first_read_is_checked_on_the_map _ =
+  let lasts = ref [] in
+  let calls, read_on_map = map_reads (Ok (pt 400. 71.)) in
+  let steps, turns, _ =
+    fake_game_steps ~lasts ~read_on_map
+      [ Some (pt 401. 70.); Some (pt 100. 71.) ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ wp "west" 100. 71. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !calls) (equal_to 1);
+  assert_that (List.rev !turns) (equal_to [ 270. ]);
+  assert_that (List.rev !lasts) (equal_to [ None; Some (pt 400. 71.) ])
+
 let test_read_on_the_hold_opens_no_map _ =
   let calls, read_on_map = map_reads (Ok (pt 0. 0.)) in
   let steps, _, _ =
@@ -476,7 +551,7 @@ let test_second_read_on_the_hold_opens_no_map _ =
   assert_that (List.length !calls) (equal_to 0)
 
 (* A failed map check goes on from the hold's end, as an estimate: the
-   arrival there reads once more near it. *)
+   arrival there stands once two reads near it agree. *)
 let test_failed_map_check_goes_on_from_the_estimate _ =
   let lasts = ref [] in
   let calls, read_on_map =
@@ -484,13 +559,63 @@ let test_failed_map_check_goes_on_from_the_estimate _ =
   in
   let steps, _, walks =
     fake_game_steps ~lasts ~read_on_map
-      [ Some bridge_start; Some (pt 736. 867.); Some (pt 736. 867.) ]
+      [
+        Some bridge_start;
+        Some (pt 736. 867.);
+        Some (pt 736. 867.);
+        Some (pt 829. 795.);
+        Some (pt 829. 796.);
+      ]
   in
   let res = MW.walk_route steps ~name:"test" ~by:Ride [ bridge_end ] in
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that (List.length !calls) (equal_to 1);
   assert_that (List.length !walks) (equal_to 1);
-  assert_that (List.length !lasts) (equal_to 4)
+  assert_that (List.length !lasts) (equal_to 5)
+
+(* The same walk with no read after the estimate: it is not taken as an
+   arrival at the walk's end (console A, 05.17 on Violet, 2026-12-09). *)
+let test_unconfirmed_estimate_at_the_end_fails _ =
+  let _, read_on_map =
+    map_reads (Error (Engine_run.Failure.cause "map_failed" "no map"))
+  in
+  let steps, _, _ =
+    fake_game_steps ~read_on_map
+      [ Some bridge_start; Some (pt 736. 867.); Some (pt 736. 867.) ]
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Ride [ bridge_end ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to "arrival_not_confirmed"))
+
+(* Console A, 05.17 on Violet (2026-12-09): the player stood at (660, 199),
+   114 px east of the chase start; every read said so, the map check failed,
+   and the walk declared arrival on the dead-reckoned (546, 204). Two reads
+   that agree away from the pin now walk on from them, west to the start. *)
+let test_estimate_contradicted_by_two_reads_walks_on _ =
+  let far = Some (pt 660. 199.) in
+  let steps, turns, walks =
+    fake_game_steps
+      [
+        Some (pt 540. 200.);
+        Some (pt 540. 200.);
+        far;
+        far;
+        far;
+        far;
+        far;
+        Some (pt 546. 204.5);
+      ]
+  in
+  let res =
+    MW.walk_route ~start:(pt 540. 200.) steps ~name:"to_start" ~by:Walk
+      [ wp ~radius:3. "start" 546. 204. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !walks) (equal_to 2);
+  assert_that (List.nth_opt !turns 0)
+    (is_some_and (float_equal ~epsilon:2. 267.5))
 
 let test_map_that_does_not_close_fails _ =
   let _, read_on_map =
@@ -551,7 +676,7 @@ let () =
            >:: test_ride_uses_faster_physics;
            "a read farther than the hold could go is dropped"
            >:: test_misread_far_away_is_dropped;
-           "a far read that comes back at the same spot is where the player is"
+           "a far read that comes back, with no map, is where the player is"
            >:: test_far_read_that_repeats_is_taken;
            "estimates in a row carry over to the next waypoint"
            >:: test_estimates_carry_over_waypoints;
@@ -561,18 +686,29 @@ let () =
            >:: test_arrival_on_estimate_reads_near_it;
            "a first read far from the first waypoint is read again near it"
            >:: test_far_first_read_is_read_again_near_the_waypoint;
-           "a first read far from the plan's start gives way to the start"
-           >:: test_far_first_read_gives_way_to_the_plan_start;
+           "reads that agree far from the plan's start fail"
+           >:: test_far_first_read_fails_at_the_plan_start;
+           "no read at the plan's start fails" >:: test_unread_start_fails;
+           "one misread at the plan's start is read past"
+           >:: test_one_misread_at_the_start_is_skipped;
            "unmeasured move method fails with bad_args"
            >:: test_unmeasured_method_fails;
            "a read off the hold's end is checked on the map"
            >:: test_read_off_the_hold_is_checked_on_the_map;
+           "a far read that comes back is checked on the map"
+           >:: test_repeated_jump_is_checked_on_the_map;
+           "a far first read is checked on the map"
+           >:: test_far_first_read_is_checked_on_the_map;
            "a read on the hold's end opens no map"
            >:: test_read_on_the_hold_opens_no_map;
            "a second read on the hold's end opens no map"
            >:: test_second_read_on_the_hold_opens_no_map;
            "a failed map check goes on from the estimate"
            >:: test_failed_map_check_goes_on_from_the_estimate;
+           "an unconfirmed estimate at the walk's end fails"
+           >:: test_unconfirmed_estimate_at_the_end_fails;
+           "an estimate two reads contradict walks on from them"
+           >:: test_estimate_contradicted_by_two_reads_walks_on;
            "a map that does not close fails the walk"
            >:: test_map_that_does_not_close_fails;
            "the tolerance grows with the hold" >:: test_reckon_tolerance;

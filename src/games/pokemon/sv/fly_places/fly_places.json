@@ -95,6 +95,37 @@
       "region": "paldea",
       "at": [857, 390],
       "note": "Levincia (South) Pokecenter's flypoint (registered: the wing shows by its icon), where 05.04 lands: 10 px west and 42 px south of levincia_gym's point (432), so it carries that point's 19 px shift north of the measured door (413), on the map at default zoom in a 640-wide frame (console A, Scarlet)"
+    },
+    "levincia_north_pokecenter": {
+      "region": "paldea",
+      "at": [872, 467],
+      "note": "Levincia (North) Pokecenter's flypoint: 77 px north of levincia_south_pokecenter's icon at default zoom in a 640-wide frame, where the snap found it, and about 15 px east of it on the map opened outside the gym (console A, Scarlet, 2026-12-07); the x is an estimate the snap corrects"
+    },
+    "levincia_north_ridge": {
+      "region": "paldea",
+      "at": [870, 606],
+      "note": "the road at the ridge's north end, where 05.09-ride-north-of-levincia ends: levincia_north_pokecenter's icon was 58 px south and 1 px west of the cursor on the map zoomed out one step in a 640-wide frame (console A, Scarlet, 2026-12-08), about 2.4x at default zoom; an estimate the Pokecenter snap corrects"
+    },
+    "orthworm_arena": {
+      "region": "paldea",
+      "at": [818, 608],
+      "note": "Orthworm's arena in East Province (Area Three), where 05.18 ends (east_province_three (641, 160)): placed from levincia_north_ridge by the stitched map's offset (-126, -4) at 0.41 fly px per map px; an estimate, as only area_three_watchtower's offset from it is measured"
+    },
+    "area_three_watchtower": {
+      "region": "paldea",
+      "at": [716, 547],
+      "flypoint": "fast_travel",
+      "note": "East Province (Area Three) Watchtower's flypoint (a blue feather, no Pokecenter): 102 px west and 61 px south of the cursor on the map opened in Orthworm's arena after 05.18, at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-09)"
+    },
+    "area_three_pokecenter": {
+      "region": "paldea",
+      "at": [589, 738],
+      "note": "East Province (Area Three) Pokecenter by the Team Star (Poison) base, registered by 05.19; set about 40 px north of its icon, so a fly from here stops where the snap sees the icon past the cursor's ring (console A, Scarlet, 2026-12-09)"
+    },
+    "poison_base_gate": {
+      "region": "paldea",
+      "at": [509, 776],
+      "note": "the forest path just north-west of the Team Star (Poison) base's gate, where 05.21 ends, measured from area_three_pokecenter's icon on the map opened there at default zoom in a 640-wide frame; set so the fly stops about 40 px short of that icon, where the snap still sees it past the cursor's ring (console A, Scarlet, 2026-12-09)"
     }
   }
 }

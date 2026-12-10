@@ -18,7 +18,11 @@ type deposit =
 
 type t =
   | Mart of Mart_plan.t
-  | Use_item of { item : string; on : Action_args.member option }
+  | Use_item of {
+      item : string;
+      on : Action_args.member option;
+      if_held : bool;
+    }
   | Give_bag_item of { item : string; to_ : Action_args.member }
   | Party_swap of swap
   | Mart_sell of Mart_sell.t
@@ -29,7 +33,7 @@ type t =
   | Cut_tree of Grid_geometry.Direction.t
   | Surf
   | Verify_mail_glitch of Action_args.member
-  | Pc_deposit of deposit
+  | Pc_deposit of deposit * Deposit_target.t option
   | Pc_withdraw of Pc_withdraw_steps.pick list
   | Pick_up_item of string
   | Read_caught of { at_least : int option }
@@ -65,9 +69,14 @@ let identity ~where args =
 
 let identified ~where args =
   let+ members = J.records ~where "members" args identity in
-  Pc_deposit (Identified members)
+  Identified members
 
-let pc_deposit ~where args =
+let deposit_count = function
+  | Members l -> List.length l
+  | Identified l -> List.length l
+  | Holding_no_mail -> 1
+
+let deposit ~where args =
   let* member = J.string_opt ~where "member" args in
   let named = List.filter (fun k -> J.has k args) [ "species"; "members" ] in
   match member with
@@ -75,12 +84,18 @@ let pc_deposit ~where args =
     ->
       J.error "%sname species, members or member, only one." where
   | None when named = [ "members" ] -> identified ~where args
-  | Some m when m = holding_no_mail -> Ok (Pc_deposit Holding_no_mail)
+  | Some m when m = holding_no_mail -> Ok Holding_no_mail
   | Some m -> J.error "%smember is %s, not %s." where m holding_no_mail
   | None ->
       let* species = J.field ~where "species" args in
       let+ species = J.strings (where ^ "species") species in
-      Pc_deposit (Members species)
+      Members species
+
+let pc_deposit ~where args =
+  let* d = deposit ~where args in
+  let members = deposit_count d in
+  let+ to_ = Deposit_target.decode ~where ~members args in
+  Pc_deposit (d, to_)
 
 let use_item ~options ~where args =
   let* on =
@@ -88,8 +103,9 @@ let use_item ~options ~where args =
     then Result.map Option.some (Action_args.member ~options ~where args)
     else Ok None
   in
-  let+ item = J.string ~where "item" args in
-  Use_item { item; on }
+  let* item = J.string ~where "item" args in
+  let+ if_held = J.bool_or ~where ~default:false "if_held" args in
+  Use_item { item; on; if_held }
 
 let give_bag_item ~options ~where args =
   let* to_ = Action_args.member ~options ~where args in
@@ -150,7 +166,10 @@ let no_args request ~where:_ _ = Ok request
 
 let readers ~options stocks =
   [
-    ("mart", into (fun p -> Mart p) (Mart_plan.of_args stocks));
+    ( "mart",
+      into
+        (fun p -> Mart (Mart_plan.apply_options options p))
+        (Mart_plan.of_args stocks) );
     ("use_item", use_item ~options);
     ("give_bag_item", give_bag_item ~options);
     ("party_swap", party_swap ~options);
@@ -182,27 +201,7 @@ let readers ~options stocks =
     ("heal_party", into (fun c -> Heal_party c) Party_heal.of_args);
   ]
 
-let names =
-  [
-    "mart";
-    "use_item";
-    "give_bag_item";
-    "party_swap";
-    "mart_sell";
-    "buy_coins";
-    "redeem_prize_mon";
-    "ingame_trade";
-    "spin_for_encounter";
-    "cut_tree";
-    "surf";
-    "verify_mail_glitch";
-    "pc_deposit";
-    "pc_withdraw";
-    "pick_up_item";
-    "read_caught";
-    "register_item";
-    "heal_party";
-  ]
+let names = List.map fst (readers ~options:Run_options.none Mart_plan.empty)
 
 let decode ?(options = Run_options.none) stocks name args =
   match List.assoc_opt name (readers ~options stocks) with
@@ -232,11 +231,6 @@ let deposit_species = function
       List.filter_map (fun (i : identity) -> i.species) identities
   | Holding_no_mail -> []
 
-let deposit_count = function
-  | Members l -> List.length l
-  | Identified l -> List.length l
-  | Holding_no_mail -> 1
-
 let identity_text { species; slot; knows } =
   String.concat " "
     (Option.to_list species
@@ -245,11 +239,20 @@ let identity_text { species; slot; knows } =
         slot
     @ if knows = [] then [] else [ "knowing " ^ String.concat ", " knows ])
 
+let deposit_text = function
+  | Members l -> "deposit " ^ String.concat ", " l ^ " at the PC"
+  | Holding_no_mail -> "deposit the member holding no Mail at the PC"
+  | Identified l ->
+      "deposit " ^ String.concat ", " (List.map identity_text l) ^ " at the PC"
+
+let use_text item on if_held =
+  "use " ^ item
+  ^ (if if_held then " if held" else "")
+  ^ Option.fold ~none:"" ~some:(fun m -> " on " ^ member_text m) on
+
 let to_string = function
   | Mart p -> mart_text p
-  | Use_item { item; on } ->
-      "use " ^ item
-      ^ Option.fold ~none:"" ~some:(fun m -> " on " ^ member_text m) on
+  | Use_item { item; on; if_held } -> use_text item on if_held
   | Give_bag_item { item; to_ } -> "give " ^ item ^ " to " ^ member_text to_
   | Party_swap (By_species (s, n)) -> Printf.sprintf "swap %s to slot %d" s n
   | Party_swap (By_identity (id, n)) ->
@@ -265,10 +268,7 @@ let to_string = function
   | Cut_tree d -> "cut the tree to the " ^ Grid_geometry.Direction.name d
   | Surf -> "surf onto water"
   | Verify_mail_glitch m -> "verify the mail glitch on " ^ member_text m
-  | Pc_deposit (Members l) -> "deposit " ^ String.concat ", " l ^ " at the PC"
-  | Pc_deposit Holding_no_mail -> "deposit the member holding no Mail at the PC"
-  | Pc_deposit (Identified l) ->
-      "deposit " ^ String.concat ", " (List.map identity_text l) ^ " at the PC"
+  | Pc_deposit (d, to_) -> deposit_text d ^ Deposit_target.suffix to_
   | Pc_withdraw [ { species = None; holding = Nothing } ] ->
       "withdraw the first Pokemon in the box at the PC"
   | Pc_withdraw [ { species = Some s; holding = Nothing } ] ->

@@ -1,0 +1,10 @@
+(test
+ (name test_pose_routes)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.grid_geometry
+  gamepilot.grid_maps
+  gamepilot.grid_planning
+  gamepilot.grid_pose_routes
+  gamepilot.pokemon_engine))

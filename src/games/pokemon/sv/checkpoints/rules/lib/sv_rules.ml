@@ -4,6 +4,7 @@ module Fly_route = Fly_route
 module Barrage_step = Barrage_step
 module Move_type = Move_type
 module Remember_move = Remember_move
+module Mart_order = Mart_order
 
 module Action = struct
   type button =
@@ -63,16 +64,34 @@ module Action = struct
     if moves = default_move_slots then []
     else [ "moves " ^ String.concat " " (List.map string_of_int moves) ]
 
-  let trainer_battle_name ~heal_max_uses ~terastallize ~moves =
+  (* The older single rule keeps its old name, "heal x3". *)
+  let heal_note (r : Heal_policy.Heal_rule.t) =
+    match r with
+    | {
+     item = Row 0;
+     trigger = Hp_yellow;
+     max_uses;
+     stock = None;
+     hp_below = None;
+    } ->
+        Printf.sprintf "heal x%d" max_uses
+    | r -> "heal " ^ Heal_policy.Heal_rule.to_string r
+
+  let trainer_battle_name ~heal ~terastallize ~moves =
     let notes =
-      (if heal_max_uses > 0 then [ Printf.sprintf "heal x%d" heal_max_uses ]
-       else [])
+      List.map heal_note heal
       @ (if terastallize then [ "tera" ] else [])
       @ moves_note moves
     in
     match notes with
     | [] -> "trainer_battle"
     | notes -> Printf.sprintf "trainer_battle (%s)" (String.concat ", " notes)
+
+  type party_slot = { slot : int; moves : Move_type.t list }
+
+  let party_slot_to_string { slot; moves } =
+    Printf.sprintf "slot %d: %s" slot
+      (String.concat ", " (List.map Move_type.name moves))
 
   type t =
     | Opening_movie
@@ -88,7 +107,7 @@ module Action = struct
     | Ensure_overworld
     | Dismount
     | Trainer_battle of {
-        heal_max_uses : int;
+        heal : Heal_policy.Heal_rule.t list;
         terastallize : bool;
         confirm_intro : bool;
         end_on_dialog : bool;
@@ -116,7 +135,11 @@ module Action = struct
       }
     | Fly_to_overlapping_flypoint
     | Remember_moves of { member : int; moves : Remember_move.t list }
+    | Lead_with of { moves : Move_type.t list }
+    | Party_check of { slots : party_slot list }
     | Mash_until_white_triangle of { button : button; limit_ms : int }
+    | Mash_until_prompt of { settle_ms : int; limit_ms : int }
+    | Mart of Mart_order.t
 
   let list_text label words =
     match words with
@@ -131,6 +154,13 @@ module Action = struct
       (list_text "unlocks" (List.map Walk_args.ability_name unlocks))
       (String.concat "" (List.map (( ^ ) ", ") (moves_note moves)))
 
+  let mash_until_overworld_text ~button ~b_after_a ~stop_on_overworld =
+    String.concat " "
+      ([ "mash_until_overworld" ]
+      @ (if button = A then [] else [ button_name button ])
+      @ (if b_after_a then [ "b_after_a" ] else [])
+      @ if stop_on_overworld then [ "stop_on_overworld" ] else [])
+
   let to_string = function
     | Opening_movie -> "opening_movie"
     | Walk walk -> Walk_args.to_string walk
@@ -141,16 +171,15 @@ module Action = struct
         Printf.sprintf "mash_button %s %dms (wait %dms)" (button_name button)
           duration_ms wait_ms
     | Mash_until_overworld { button; b_after_a; stop_on_overworld } ->
-        String.concat " "
-          ([ "mash_until_overworld" ]
-          @ (if button = A then [] else [ button_name button ])
-          @ (if b_after_a then [ "b_after_a" ] else [])
-          @ if stop_on_overworld then [ "stop_on_overworld" ] else [])
+        mash_until_overworld_text ~button ~b_after_a ~stop_on_overworld
+    | Mash_until_prompt { settle_ms; limit_ms } ->
+        Printf.sprintf "mash_until_prompt (settle %dms, limit %dms)" settle_ms
+          limit_ms
     | Open_menu -> "open_menu"
     | Ensure_overworld -> "ensure_overworld"
     | Dismount -> "dismount"
-    | Trainer_battle { heal_max_uses; terastallize; moves; _ } ->
-        trainer_battle_name ~heal_max_uses ~terastallize ~moves
+    | Trainer_battle { heal; terastallize; moves; _ } ->
+        trainer_battle_name ~heal ~terastallize ~moves
     | Titan_battle { phases; ends; double_phases; unlocks; moves } ->
         titan_text ~phases ~ends ~double_phases ~unlocks ~moves
     | Olive_roll -> "olive_roll"
@@ -165,9 +194,16 @@ module Action = struct
     | Remember_moves { member; moves } ->
         Printf.sprintf "remember_moves (member %d: %s)" member
           (String.concat ", " (List.map Remember_move.to_string moves))
+    | Lead_with { moves } ->
+        Printf.sprintf "lead_with (moves %s)"
+          (String.concat ", " (List.map Move_type.name moves))
+    | Party_check { slots } ->
+        Printf.sprintf "party_check (%s)"
+          (String.concat "; " (List.map party_slot_to_string slots))
     | Mash_until_white_triangle { button; limit_ms } ->
         Printf.sprintf "mash_until_white_triangle %s (limit %dms)"
           (button_name button) limit_ms
+    | Mart order -> Mart_order.to_string order
 end
 
 module Postconditions = struct

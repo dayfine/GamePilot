@@ -27,4 +27,5 @@
   gamepilot.pokemon_battle
   gamepilot.frlg_battle
   gamepilot.frlg_rng
-  gamepilot.run_options))
+  gamepilot.run_options
+  gamepilot.shop_order))

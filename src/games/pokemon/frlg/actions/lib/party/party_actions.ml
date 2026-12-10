@@ -185,6 +185,17 @@ let use ~log ~item ~slot =
   if warps item && Option.is_none slot then use_warp ~log ~item
   else use_on ~log ~item ~slot
 
+(* None in the bag fails in {!Bag_items} with the bag open on its pocket. *)
+let use_if_held ~log ~item ~slot =
+  match M.run (fun () -> use ~log ~item ~slot) with
+  | Ok () -> ()
+  | Error { Pokemon_engine.Failure.code = "not_in_bag"; _ } ->
+      log ("Bag: no " ^ item ^ "; going on without it.");
+      M.close_through_fades "the bag" bag_or_party;
+      M.settle_back ~label:("no " ^ item) ~log
+  | Error cause -> M.raise_error (Error cause)
+
+let use_item ~log ~if_held = if if_held then use_if_held ~log else use ~log
 let party_settle_ms = 800
 
 let verified_line who slot =

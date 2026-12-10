@@ -1,0 +1,61 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "hand probe on console A (Scarlet, 2026-12-08): Skeledirge at 33/111 HP and Flamethrower 6/15 before Orthworm's two battles",
+    "notes": "Starts where 05.09-ride-north-of-levincia ends: on the road at the ridge's north end. Flies back to Levincia (North) Pokecenter, which lands facing the camera with the counter behind the player; walks north into the red counter pressing A, says yes to resting the party (A), presses A through the heal and the Profile app tutorial the first heal shows, then B until the overworld (A there would talk to the nurse again). Ends at the counter, healed. Where it differs: the fork does not heal before Orthworm; a picnic would heal too but refused to start by the ridge (no room, a wild Pokemon near)."
+  },
+  "checkpoint": {
+    "id": "05.10-heal-at-levincia-north",
+    "title": "Heal at Levincia (North) Pokecenter",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought or fled before the map opens"
+      },
+      {
+        "id": "fly_to_levincia_north",
+        "kind": "fly",
+        "why": "back to the Pokecenter from the ridge",
+        "args": {
+          "from": "levincia_north_ridge",
+          "to": "levincia_north_pokecenter"
+        }
+      },
+      {
+        "id": "walk_to_counter",
+        "kind": "walk",
+        "why": "north into the nurse's counter, A until her first line",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "yes to resting the party, through the heal and the Profile app tutorial",
+        "args": {
+          "button": "A",
+          "duration_ms": 16000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "close",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

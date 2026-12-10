@@ -9,11 +9,12 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 
 | Program | Id | Runs on | What it does |
 |---|---|---|---|
-| [Sevii Story](frlg/sevii_story.md) | `frlg.sevii_story` | mGBA | Plays the Sevii Islands story after the Cinnabar Gym. |
+| [AutoStory](frlg/autostory.md) | `frlg.autostory` | mGBA | Plays the story from a new game to Lavender Town. |
+| [Sevii Story](frlg/sevii_story.md) | `frlg.sevii_story` | mGBA, the Switch | Plays the Sevii Islands story after the Cinnabar Gym. |
 | [Mail Glitch](frlg/mail_glitch.md) | `frlg.mail_glitch` | mGBA, the Switch | Turns on the Mail Glitch against Lea & Jed on Route 16 and copies one item with it. |
 | [ACE Setup](frlg/ace_setup.md) | `frlg.ace_setup` | mGBA | Sets up arbitrary code execution: the ? Mail puts species 0x0351 in Box 3 slot 1. |
 | [ACE](frlg/ace.md) | `frlg.ace` | mGBA | Runs code typed as PC box names through species 0x0351: 999 of an item in the PC, some of them to the bag. |
-| [Supplies](frlg/supplies.md) | `frlg.supplies` | mGBA, the Switch | Stocks what the duplication programs use: Retro Mail and Super Repels. |
+| [Supplies](frlg/supplies.md) | `frlg.supplies` | mGBA, the Switch | Stocks what other programs use up: Retro Mail and Super Repels, and battle medicine for legendary catches. |
 | [Team Training](frlg/team_training.md) | `frlg.team_training` | mGBA, the Switch | Copies Rare Candies with the Mail Glitch to level the team. |
 | [Catcher Prep](frlg/catcher_prep.md) | `frlg.catcher_prep` | mGBA, the Switch | Catches Paras and levels it into a Spore Parasect for wild hunts. |
 | [Dex Collection](frlg/dex_collection.md) | `frlg.dex_collection` | mGBA, the Switch | Catches Pokemon the Pokedex lacks, toward the National Pokedex. |
@@ -44,6 +45,7 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 | [Grand Underground](bdsp/underground.md) | `bdsp.underground` | the Switch | Farms Mysterious Shards and treasures in the Grand Underground. |
 | [Static Legendary RNG](bdsp/static_rng.md) | `bdsp.static_rng` | the Switch | Hunts shiny static legendaries using 0PK pedestal player-blink seed recovery, in-chamber 1PK re-identification, and timed encounter triggers. |
 | [Battle Catch](bdsp/battle_catch.md) | `bdsp.battle_catch` | the Switch | Catches an active BDSP wild encounter using Sleep or Paralysis, optional tank heavy-chipping to 20–30%, False Swipe to 1 HP, and Poké Balls. |
+| [AutoStory](bdsp/autostory.md) | `bdsp.autostory` | the Switch | Plays the story from a new game, checkpoint by checkpoint. |
 
 ### [Pokémon Scarlet and Violet](sv/README.md)
 

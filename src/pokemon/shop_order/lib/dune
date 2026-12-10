@@ -1,0 +1,3 @@
+(library
+ (name shop_order)
+ (public_name gamepilot.shop_order))

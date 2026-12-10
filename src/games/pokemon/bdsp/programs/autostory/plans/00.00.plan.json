@@ -1,0 +1,32 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "bdsp",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Ported from the fork's AutoStory plan (Arduino-Source bdsp/lean, PokemonBDSP/Programs/AutoStory/StoryData/bdsp-00.00.plan.json) by dev/plans/port_bdsp_authored.py. The fork's execution: on_failure stop, saves in no place."
+  },
+  "checkpoint": {
+    "id": "00.00",
+    "title": "New game: the intro and the settings",
+    "events": [
+      {
+        "id": "intro",
+        "kind": "new_game",
+        "declared_after": {
+          "map": "PlayerHouse2F",
+          "tiles": [
+            [4, 6]
+          ],
+          "facing": "north"
+        },
+        "why": "language, appearance, the player's name, Barry's default name"
+      },
+      {
+        "id": "settings",
+        "kind": "game_settings",
+        "why": "fast text, Send to Boxes automatic, no nickname prompt, Autosave off"
+      }
+    ]
+  }
+}

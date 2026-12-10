@@ -1,0 +1,39 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "03-lugia-front",
+    "title": "From Navel Rock Summit back down to the fork and down Base Path to Lugia",
+    "start": {
+      "map": "NavelRock_Summit",
+      "tiles": [
+        [9, 12]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "to_lugia_base",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "NavelRock_Base",
+            "tiles": [
+              [10, 16]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Walk back down NavelRock_Summit -> NavelRock_SummitPath_5F..2F to NavelRock_Fork, then take the east/down stairs at (26, 1) through NavelRock_BasePath_B1F..B11F to NavelRock_Base (10, 16) facing north, directly in front of Lugia at (10, 15). Starts at NavelRock_Summit (not NavelRock_Exterior) because pret/pokefirered sets allow_escaping=false on all 22 NavelRock_* maps (Escape Rope and Dig do not work anywhere in Navel Rock), and walking straight to NavelRock_Fork avoids retracing NavelRock_Exterior..B1F. Blocked on exporting NavelRock_* maps into third_party/PokemonSimulation/data/games/frlg/maps/base/."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "draft",
+    "notes": "Draft return-and-approach skeleton from NavelRock_Summit (after Ho-Oh) to Lugia at NavelRock_Base. Because pret/pokefirered disables Escape Rope and Dig on every NavelRock_* map (allow_escaping=false), this checkpoint walks down SummitPath_5F..2F to NavelRock_Fork and down BasePath_B1F..B11F to NavelRock_Base (10, 16) north. Blocked on exporting NavelRock_* maps into third_party/PokemonSimulation/data/games/frlg/maps/base/."
+  }
+}

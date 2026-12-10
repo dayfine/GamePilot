@@ -144,18 +144,50 @@ let skip_reason ~wanted ~mode ~counts species =
       else species ^ " is not a version exclusive"
   | Specific_list _ -> species ^ " not in --options species list"
 
-let filter_one ~plan_dir ~wanted ~mode ~counts (kept, skipped) id =
+(* The modes that count the census: a catch is planned once per copy. *)
+let counts_copies = function
+  | Everything | Missing_on_dex | Version_exclusive_uncaught -> true
+  | Version_exclusive | Specific_list _ -> false
+
+(* What a chain still owes: each species's copies, planned at the first
+   checkpoint that catches it. *)
+type owed = {
+  kept : string list;
+  skipped : (string * string) list;
+  planned : (string * string) list;
+}
+
+(* The species's copies at this checkpoint, or none when an earlier one has
+   them. *)
+let plan_copies ~wanted ~counts owed id s =
+  match List.assoc_opt s owed.planned with
+  | Some at ->
+      let why = Printf.sprintf "%s's copies are caught at %s" s at in
+      { owed with skipped = (id, why) :: owed.skipped }
+  | None ->
+      let n = remaining ~wanted ~counts s in
+      let kept = List.init n (fun _ -> id) @ owed.kept in
+      { owed with kept; planned = (s, id) :: owed.planned }
+
+let copies ~wanted ~mode ~counts owed id = function
+  | Some s when counts_copies mode -> plan_copies ~wanted ~counts owed id s
+  | Some _ | None -> { owed with kept = id :: owed.kept }
+
+let filter_one ~plan_dir ~wanted ~mode ~counts owed id =
   let* plan = Plan_dir.load_plan ~plan_dir id in
   let species = plan_species plan in
-  if should_run ~wanted ~mode ~counts species then Ok (id :: kept, skipped)
+  if should_run ~wanted ~mode ~counts species then
+    Ok (copies ~wanted ~mode ~counts owed id species)
   else
     let name = Option.value species ~default:id in
-    Ok (kept, (id, skip_reason ~wanted ~mode ~counts name) :: skipped)
+    let why = skip_reason ~wanted ~mode ~counts name in
+    Ok { owed with skipped = (id, why) :: owed.skipped }
 
 let filter_checkpoints ~plan_dir ~wanted ~mode ~counts ids =
   let step acc id =
-    Result.bind acc (fun pair ->
-        filter_one ~plan_dir ~wanted ~mode ~counts pair id)
+    Result.bind acc (fun owed ->
+        filter_one ~plan_dir ~wanted ~mode ~counts owed id)
   in
-  let* kept, skipped = List.fold_left step (Ok ([], [])) ids in
-  Ok (List.rev kept, List.rev skipped)
+  let none = { kept = []; skipped = []; planned = [] } in
+  let* owed = List.fold_left step (Ok none) ids in
+  Ok (List.rev owed.kept, List.rev owed.skipped)

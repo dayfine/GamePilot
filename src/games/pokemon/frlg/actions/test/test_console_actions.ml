@@ -59,19 +59,19 @@ let reset_cases =
     ( "soft reset: the combo, SELECT through the intro, A at the title, \
        CONTINUE, B over the recap, the overworld",
       (fun () -> reset (game ())),
-      "ok; A+B+Select+Start 360, Select x15, A x3, B x14; ends on overworld" );
+      "ok; A+B+Select+Start 360, Select x15, A x3, B x12; ends on overworld" );
     ( "soft reset: console B's CONTINUE goes black after 3.6 s (2026-11-23)",
       (fun () -> reset (game ~black_after_ms:3600 ())),
-      "ok; A+B+Select+Start 360, Select x15, A x3, B x14; ends on overworld" );
+      "ok; A+B+Select+Start 360, Select x15, A x3, B x12; ends on overworld" );
     ( "soft reset: a reset the game missed is tried again",
       (fun () -> reset (game ~ignored:1 ())),
       "ok; A+B+Select+Start 360, Select x15, A x3, A+B+Select+Start 360, \
-       Select x15, A x3, B x14; ends on overworld" );
+       Select x15, A x3, B x12; ends on overworld" );
     ( "soft reset: a reset taken as START, the menu open on SAVE: B, never A, \
        and the next reset",
       (fun () -> reset (game ~ignored:1 ~menu_on_save:true ())),
       "ok; A+B+Select+Start 360, Select x15, B, A+B+Select+Start 360, Select \
-       x15, A x3, B x14; ends on overworld" );
+       x15, A x3, B x12; ends on overworld" );
     ( "soft reset: no load menu in five attempts fails, repeating",
       (fun () -> reset (game ~title_answers:false ())),
       "failed soft_reset_failed: 5 attempts; the last: soft_reset_no_menu: the \

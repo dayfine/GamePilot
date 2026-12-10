@@ -70,15 +70,19 @@ let check_start (checkpoint : PE.Plan.checkpoint) =
        ^ " begins with a fly event")
   | _ -> Ok ()
 
+(* The fork's StoryData has shorter Start menus too (AutoStoryTable.cpp);
+   FireRed finds a row by its name, so it plays all three alike. *)
+let menus = [ "full"; "before_pokemon"; "before_pokedex" ]
+
 let check_menu (plan : PE.Plan.t) =
   let menu = Json_field.string_opt ~where:"execution." "menu" plan.execution in
   if plan.game <> "frlg" then
     Error ("the plan is for " ^ plan.game ^ ", not frlg")
   else
     Result.bind menu (function
-      | None | Some "full" -> Ok ()
-      | Some other ->
-          Error (Printf.sprintf "execution.menu %S is not \"full\"" other))
+      | Some m when not (List.mem m menus) ->
+          Error (Printf.sprintf "execution.menu %S is no Start menu" m)
+      | _ -> Ok ())
 
 (* Species names: loaded only when a condition reads the Pokédex or party. *)
 let read_species () =

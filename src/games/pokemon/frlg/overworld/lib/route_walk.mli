@@ -1,12 +1,10 @@
 (** Walks planned legs on FireRed through the shared walker
-    ({!Grid_walker.Leg_walker}), with FireRed's interrupts and warp fade-ins
-    ({!Warp_fade_in}) waited out. Ported from the fork's
-    Overworld/PokemonFRLG_OverworldWalk.
-
-    The walk is dead reckoned (FireRed can't show where the player stands): each
-    leg ends on its planned tile, or on a sign's or a trainer's stop it replans
-    from. With [watch_trainers], a leg in an unbeaten trainer's sight is walked
-    by {!Trainer_crossing} on land or {!Held_crossing} on water. *)
+    ({!Grid_walker.Leg_walker}), warps waited out ({!Warp_wait}). Ported from
+    the fork's Overworld/PokemonFRLG_OverworldWalk. Dead reckoned: each leg ends
+    on its planned tile, a sign's or trainer's stop it replans from, or the tile
+    a trainer's battle places the player on ([walked]). With [watch_trainers], a
+    leg in an unbeaten trainer's sight is walked by {!Trainer_crossing} on land
+    or {!Held_crossing} on water. *)
 
 open Grid_maps
 open Grid_geometry
@@ -23,29 +21,23 @@ type t = {
       (** Whether legs across a trainer's sight are walked by
           {!Trainer_crossing}; else they are held as any other, for a save that
           has beaten the maps' trainers. *)
+  walked : Walked_trail.t;
+      (** The tiles walked since the walks last knew where the player stood,
+          shared by a checkpoint's walks: a trainer's battle mid-leg places the
+          player on the one a trainer not yet beaten may see. *)
   log : string -> unit;
 }
 
 type at = { place : Connected_maps.place; facing : Direction.t option }
 (** Where the player stands and faces, as the walk reckons it. *)
 
-val warp_fade_timeout_ms : int
-(** 3000: after a hold onto a warp, how long its fade may take to show. *)
-
-val fade_up_timeout_ms : int
-(** 5000: how long a warp's fade may take to come back up, and then how long the
-    screen may take to stand still in full light (past that the walk goes on).
-*)
-
-val door_step_out_ms : int
-(** 1000: from a warp's fade coming up, how long the game takes to walk the
-    player out of a doorway, ignoring presses. *)
-
 val after_leg_watch_ms : int
 (** 500: a message the last step set off shows after the hold. *)
 
 val after_wild_leg_watch_ms : int
-(** 3500: a wild battle the last step set off shows after the hold. *)
+(** 3500: a wild battle the last step set off shows after the hold; the cap of
+    the watch, which ends sooner once the screen stands still
+    ({!Leg_end_still}). *)
 
 val walk :
   t ->
@@ -53,7 +45,7 @@ val walk :
   Connected_maps.place Grid_planning.Leg.t list ->
   (at, Pokemon_engine.Failure.cause) result
 (** Walks the legs from [at], with {!Walk_interrupts.probes} subscribed. Fails
-    with [route_unsupported] (an action leg), [leg_blocked], [interrupted],
-    [no_warp_fade], [fade_stuck], [trainer_battle], [message_stuck],
-    [still_surfing], [trainer_unplaced], or as [flee] or [fight_trainer] fails.
+    as [route_unsupported], [leg_blocked], [interrupted], [no_warp_fade],
+    [fade_stuck], [trainer_battle], [message_stuck], [still_surfing],
+    [trainer_unplaced], [walk_blocked], or as [flee] or [fight_trainer] fails.
 *)

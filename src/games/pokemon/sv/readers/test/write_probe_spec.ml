@@ -16,8 +16,9 @@
    the cursor ({!Sv_readers.Map_region}); given [map-place-menu], the menu A
    opens at the map's cursor ({!Sv_readers.Map_place_menu}); given
    [pokecenter-icons], the map's Pokémon Center icons
-   ({!Sv_readers.Map_pokecenter_icons}); given [ride], the
-   main menu's ride row ({!Sv_readers.Ride_indicator}) and the dialog box
+   ({!Sv_readers.Map_pokecenter_icons}); given [fast-travel-icons], the map's
+   fast-travel icons ({!Sv_readers.Map_fast_travel_icons}) with the Centers';
+   given [ride], the main menu's ride row ({!Sv_readers.Ride_indicator}) and the dialog box
    ({!Sv_readers.Dialog_box}); given [battle-menu], the action and move
    menus' rows ({!Sv_readers.Battle_menu}, {!Sv_readers.Battle_move_menu});
    given [dex-rewards], the readers of the
@@ -31,7 +32,17 @@
    {!Sv_readers.Yes_no}; given [evolution], the evolution scene's boxes
    ({!Sv_readers.Evolution_scene}), {!Sv_readers.Dialog_box},
    {!Sv_readers.Yes_no} and {!Sv_readers.Overworld}; given [white-triangle],
-   the hide-and-seek's white triangle ({!Sv_readers.White_triangle}). Each
+   the hide-and-seek's white triangle ({!Sv_readers.White_triangle}); given
+   [battle-status], the lead card's poison badge ({!Sv_readers.Battle_status})
+   with the HP bar's tip ({!Sv_readers.Battle_hp}); given [battle-bag], the
+   battle's Bag ({!Sv_readers.Battle_bag}); given [battle-bag-icons], the
+   Bag with its rows' icons ({!Sv_readers.Battle_bag_icons}); given
+   [orthworm], Orthworm's body above the player
+   ({!Sv_readers.Orthworm_in_sight}); given [main-menu], the main menu's
+   cursor on either side ({!Sv_readers.Main_menu}, {!Sv_readers.Menu_highlight},
+   {!Sv_readers.Menu_rows}); given [wild-ball], the X under a wild
+   battle's ball button ({!Sv_readers.Wild_ball_button}); given [mart],
+   a Poké Mart's clerk menu and buying list ({!Sv_readers.Mart_screens}). Each
    template is named by
    its file, which the script copies beside the spec. *)
 
@@ -98,6 +109,18 @@ let dex_rewards_probes ~gray =
   in
   List.filter (fun (p : Wire.probe_spec) -> p.kind = gray_kind = gray) screens
 
+(* The main menu's readers, the party cards' strips once. *)
+let main_menu_probes () =
+  let open Sv_readers in
+  let party = Main_menu.party_probes ~picture:native in
+  let others probes =
+    List.filter (fun (p : Wire.probe_spec) -> not (List.mem p party)) probes
+  in
+  Main_menu.probes ~picture:native
+  @ party
+  @ others (Menu_highlight.probes ~picture:native)
+  @ others (Menu_rows.probes ~picture:native)
+
 let () =
   match Sys.argv with
   | [| _; "radar" |] ->
@@ -124,6 +147,12 @@ let () =
       print
         (Sv_readers.Map_pokecenter_icons.probes ~picture:native
            ~template:(base Sv_readers.Map_pokecenter_icons.template))
+  | [| _; "fast-travel-icons" |] ->
+      print
+        (Sv_readers.Map_fast_travel_icons.probes ~picture:native
+           ~template:(base Sv_readers.Map_fast_travel_icons.template)
+        @ Sv_readers.Map_pokecenter_icons.probes ~picture:native
+            ~template:(base Sv_readers.Map_pokecenter_icons.template))
   | [| _; "ride" |] ->
       print
         (Sv_readers.Ride_indicator.probes ~picture:native
@@ -149,6 +178,24 @@ let () =
       print
         (Sv_readers.White_triangle.probes ~picture:native
            ~template:(base Sv_readers.White_triangle.template))
+  | [| _; "battle-status" |] ->
+      print
+        (Sv_readers.Battle_status.probes ~picture:native
+        @ Sv_readers.Battle_hp.probes ~picture:native)
+  | [| _; "battle-bag" |] ->
+      print (Sv_readers.Battle_bag.probes ~picture:native)
+  | [| _; "battle-bag-icons" |] ->
+      print
+        (Sv_readers.Battle_bag.probes ~picture:native
+        @ Sv_readers.Battle_bag_icons.probes ~picture:native)
+  | [| _; "orthworm" |] ->
+      print (Sv_readers.Orthworm_in_sight.probes ~picture:native)
+  | [| _; "main-menu" |] -> print (main_menu_probes ())
+  | [| _; "wild-ball" |] ->
+      print
+        (Sv_readers.Wild_ball_button.probes ~picture:native
+           ~template:(base Sv_readers.Wild_ball_button.template))
+  | [| _; "mart" |] -> print (Sv_readers.Mart_screens.probes ~picture:native)
   | [| _; "dex-rewards" |] -> print (dex_rewards_probes ~gray:false)
   | [| _; "dex-counts" |] -> print (dex_rewards_probes ~gray:true)
   | [| _; tag |] -> print (new_game_probes tag)
@@ -156,6 +203,7 @@ let () =
       prerr_endline
         "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
          map-tutorial [LANGUAGE] | starter | radar | player-arrow | map-region \
-         | map-place-menu | pokecenter-icons | ride | battle-menu | \
-         dex-rewards | dex-counts | remember-moves | evolution | \
-         white-triangle"
+         | map-place-menu | pokecenter-icons | fast-travel-icons | ride | \
+         battle-menu | dex-rewards | dex-counts | remember-moves | evolution | \
+         white-triangle | battle-status | battle-bag | orthworm | main-menu | \
+         wild-ball | battle-bag-icons | mart"

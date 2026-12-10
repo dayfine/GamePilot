@@ -63,9 +63,15 @@ let sweeper_option =
 let sevii_story =
   program ~id:"frlg.sevii_story" ~name:"Sevii Story" ~category:Story
     ~description:"Plays the Sevii Islands story after the Cinnabar Gym."
-    ~dir:"sevii_story" ~backends:[ Mgba ]
+    ~dir:"sevii_story" ~backends:[ Mgba; Switch ]
     ~options:[ sweeper_option; fly_slot_option ]
     ()
+
+(* The fork's FRLG AutoStory (its StoryData plans), new game to Lavender. *)
+let autostory =
+  program ~id:"frlg.autostory" ~name:"AutoStory" ~category:Story
+    ~description:"Plays the story from a new game to Lavender Town."
+    ~dir:"autostory" ~backends:[ Mgba ] ()
 
 let mail_glitch_options : Run_options.declared list =
   [
@@ -121,29 +127,13 @@ let ace =
        in the PC, some of them to the bag."
     ~dir:"ace" ~backends:[ Mgba ] ~options:ace_options ()
 
-let max_repels = 99
-
-let supplies_options : Run_options.declared list =
-  [
-    {
-      key = "retro-mail";
-      value = Int_range (0, bag_most);
-      presence = Default "100";
-      doc = "how many Retro Mail to buy at Celadon Dept. Store 4F (0 to skip)";
-    };
-    {
-      key = "super-repel";
-      value = Int_range (0, max_repels);
-      presence = Default "5";
-      doc = "how many Super Repels to buy at Lavender Mart (0 to skip)";
-    };
-    fly_slot_option;
-  ]
+let supplies_options = Frlg_supplies_options.options @ [ fly_slot_option ]
 
 let supplies =
   program ~id:"frlg.supplies" ~name:"Supplies" ~category:Farming
     ~description:
-      "Stocks what the duplication programs use: Retro Mail and Super Repels."
+      "Stocks what other programs use up: Retro Mail and Super Repels, and \
+       battle medicine for legendary catches."
     ~dir:"supplies" ~backends:[ Mgba; Switch ] ~options:supplies_options ()
 
 let max_candies = 99
@@ -284,6 +274,7 @@ let gift_rng =
 
 let all =
   [
+    autostory;
     sevii_story;
     mail_glitch;
     ace_setup;

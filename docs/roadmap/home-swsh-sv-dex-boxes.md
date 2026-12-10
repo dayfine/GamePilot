@@ -213,6 +213,19 @@ with **74 missing**. The full HOME layout has
 **441 of 817 slots filled** and **376 missing**.
 The December 4 stocktake above records the state before these moves.
 
+### December 9, 2026 spare pass (HOME box 296)
+
+A scan of HOME boxes 261–289 found 6 slots filled by hand since the
+December 8 tracker (277/17, 278/16–18, 279/13–14). Box 296 held the
+newest catches; five of them filled missing slots: Oricorio (276/9),
+Araquanid (266/30), Metagross (279/30), Corviknight (267/25) and Diglett
+(261/13). Boxes 297–299 still hold the December 8 leftovers: species
+already in their slots, two Hisuian copies (Sneasel, Sliggoo) that a
+shared slot can't take, and a Falinks that Sword blocks. After the pass,
+**499 of 817 slots are filled and 318 missing**: 81 shared, 71 SwSh-only
+and 166 SV-only. The layout boxes were then synced into Scarlet and
+Violet.
+
 ### December 8, 2026 spare pass (HOME boxes 296–300)
 
 A fresh scan of all 29 destination boxes found **446 of 817 slots filled**;

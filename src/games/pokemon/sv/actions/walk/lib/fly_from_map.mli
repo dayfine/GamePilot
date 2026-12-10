@@ -13,9 +13,10 @@ type screen = {
 
 type game_steps = {
   read_screen : unit -> screen;
-  snap_to_pokecenter : unit -> unit;
-      (** The cursor put on the nearest Pokémon Center icon
-          ({!Pokecenter_snap.run}). *)
+  snap_to_flypoint : unit -> unit;
+      (** The cursor put on the nearest icon of the fly's flypoint kind
+          ({!Pokecenter_snap.run}): a Pokémon Center's, or a fast-travel icon's.
+      *)
   submit : Wire.command list -> unit;
   now : unit -> float;  (** The daemon's clock, ms. *)
   failed : string -> string -> Engine_run.Failure.cause;
@@ -26,14 +27,7 @@ type game_steps = {
 
 val fly :
   game_steps -> snap_again:bool -> (unit, Engine_run.Failure.cause) result
-(** A (1.2 s after), then up to 2 s for a menu at the cursor (read once the
-    map's frame has gone); while none opens and the map still shows, A again, at
-    most 3 presses (else [fly_failed]). A menu with no "Fly here" (the cursor is
-    off a flypoint) fails as [fly_failed], where the fork returns false to its
-    caller; with [snap_again] it is first closed with B (480 ms, 800 ms after,
-    as the fork's fly to a Pokémon Center closes it), the map awaited 2 s (else
-    [fly_failed]), the cursor snapped onto the nearest Pokémon Center and the
-    menu opened once more. On "Fly here", A on it and A on "Fly to this spot?"
-    (1.2 s apart), then up to 30 s for the overworld (else [fly_failed]). The
-    fork presses each A as it sees the menu and the prompt, and waits 2 minutes.
-*)
+(** From the map, flies to the flypoint at the cursor (as the fork's fly in
+    PokemonSV_WorldNavigation.cpp); with [snap_again], a menu with no "Fly here"
+    is closed, the cursor snapped onto the nearest flypoint icon and the menu
+    opened once more. Any failure is [fly_failed]. *)

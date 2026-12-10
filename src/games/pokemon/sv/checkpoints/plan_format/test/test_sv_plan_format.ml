@@ -62,6 +62,7 @@ type until = Sv_rules.Walk_args.until =
   | Enter_door
   | Talk_probe
   | Battle
+  | Orthworm_in_sight
 [@@deriving show]
 
 type walk = Sv_rules.Walk_args.t = {
@@ -99,11 +100,15 @@ type fly_pulse = Sv_rules.Fly_route.pulse = {
 }
 [@@deriving show]
 
+type flypoint = Sv_rules.Fly_route.flypoint = Pokecenter | Fast_travel
+[@@deriving show]
+
 type fly_route = Sv_rules.Fly_route.t = {
   switch_to : region option;
   east_px : float;
   north_px : float;
   pulses : fly_pulse list;
+  snap_to : flypoint;
 }
 [@@deriving show]
 
@@ -114,6 +119,7 @@ type barrage_step = Sv_rules.Barrage_step.t =
   | Hold of int
   | Face of float
   | Lets_go
+  | Wait of int
 [@@deriving show]
 
 type move_type = Sv_rules.Move_type.t =
@@ -144,6 +150,52 @@ type remember_move = Sv_rules.Remember_move.t = {
 }
 [@@deriving show]
 
+type heal_trigger = Heal_policy.Heal_rule.trigger =
+  | Poisoned
+  | Hp_yellow
+  | Hp_below
+[@@deriving show]
+
+type heal_item_kind = Heal_policy.Heal_rule.item_kind =
+  | Hp_restore
+  | Poison_cure
+[@@deriving show]
+
+type heal_item = Heal_policy.Heal_rule.item =
+  | Row of int
+  | Kind of heal_item_kind
+[@@deriving show]
+
+type heal_rule = Heal_policy.Heal_rule.t = {
+  item : heal_item;
+  trigger : heal_trigger;
+  max_uses : int;
+  stock : int option;
+  hp_below : int option;
+}
+[@@deriving show]
+
+type mart_buy = Sv_rules.Mart_order.buy = {
+  row : int;
+  item : string;
+  quantity : int;
+  price : int;
+}
+[@@deriving show]
+
+type mart_order = Sv_rules.Mart_order.t = {
+  badges : int;
+  budget : int option;
+  buys : mart_buy list;
+}
+[@@deriving show]
+
+type party_slot = Sv_rules.Action.party_slot = {
+  slot : int;
+  moves : move_type list;
+}
+[@@deriving show]
+
 type action = Sv_rules.Action.t =
   | Opening_movie
   | Walk of walk
@@ -158,7 +210,7 @@ type action = Sv_rules.Action.t =
   | Ensure_overworld
   | Dismount
   | Trainer_battle of {
-      heal_max_uses : int;
+      heal : heal_rule list;
       terastallize : bool;
       confirm_intro : bool;
       end_on_dialog : bool;
@@ -181,7 +233,11 @@ type action = Sv_rules.Action.t =
   | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
   | Fly_to_overlapping_flypoint
   | Remember_moves of { member : int; moves : remember_move list }
+  | Lead_with of { moves : move_type list }
+  | Party_check of { slots : party_slot list }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
+  | Mash_until_prompt of { settle_ms : int; limit_ms : int }
+  | Mart of mart_order
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -429,6 +485,20 @@ let decode_cases =
                path = Legs [ { angle_deg = 225.; walk_ms = 300 } ];
                until = Some Talk_probe;
              });
+    "a ride, then Orthworm in sight"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "legs": [[10.0, 100]], "end": "orthworm_in_sight"}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               path = Legs [ { angle_deg = 10.; walk_ms = 100 } ];
+               until = Some Orthworm_in_sight;
+             });
+    "Orthworm in sight takes no stick"
+    >:: refused "walk"
+          {|{"legs": [], "end": "orthworm_in_sight", "stick": [0, 1]}|}
+          "mode and stick do not belong with \"end\": \"orthworm_in_sight\".";
     "a talk probe takes no mode"
     >:: refused "walk"
           {|{"legs": [], "end": "talk_probe", "mode": "directional"}|}
@@ -477,7 +547,7 @@ let decode_cases =
     "an end other than a dialog"
     >:: refused "walk" {|{"legs": [[0, 0]], "end": "fade_white"}|}
           "end must be \"dialog\", \"dialog_race\", \"enter_door\", \
-           \"talk_probe\", or \"battle\".";
+           \"talk_probe\", \"battle\", or \"orthworm_in_sight\".";
     "dialog_race with default stick"
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
           (Walk
@@ -638,7 +708,7 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -649,7 +719,16 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{"heal_max_uses": 5}|}
           (Trainer_battle
              {
-               heal_max_uses = 5;
+               heal =
+                 [
+                   {
+                     item = Row 0;
+                     trigger = Hp_yellow;
+                     max_uses = 5;
+                     stock = None;
+                     hp_below = None;
+                   };
+                 ];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -660,7 +739,7 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{"terastallize": true}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = true;
                confirm_intro = false;
                end_on_dialog = false;
@@ -672,7 +751,16 @@ let decode_cases =
           {|{"heal_max_uses": 5, "terastallize": true}|}
           (Trainer_battle
              {
-               heal_max_uses = 5;
+               heal =
+                 [
+                   {
+                     item = Row 0;
+                     trigger = Hp_yellow;
+                     max_uses = 5;
+                     stock = None;
+                     hp_below = None;
+                   };
+                 ];
                terastallize = true;
                confirm_intro = false;
                end_on_dialog = false;
@@ -683,7 +771,7 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{"confirm_intro": true}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = false;
@@ -695,7 +783,7 @@ let decode_cases =
           {|{"confirm_intro": true, "end_on_dialog": true}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = true;
@@ -706,7 +794,7 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{"confirm_intro": true, "double": true}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = false;
@@ -717,7 +805,7 @@ let decode_cases =
     >:: decodes_to "trainer_battle" {|{"moves": [1, 0]}|}
           (Trainer_battle
              {
-               heal_max_uses = 0;
+               heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -736,6 +824,90 @@ let decode_cases =
     "trainer_battle negative heal_max_uses refused"
     >:: refused "trainer_battle" {|{"heal_max_uses": -1}|}
           "heal_max_uses must be non-negative.";
+    "trainer_battle with heal rules, in plan order"
+    >:: decodes_to "trainer_battle"
+          {|{"heal": [{"row": 2, "when": "poisoned", "max_uses": 2},
+                      {"row": 0, "when": "hp_yellow", "max_uses": 3, "stock": 3}]}|}
+          (Trainer_battle
+             {
+               heal =
+                 [
+                   {
+                     item = Row 2;
+                     trigger = Poisoned;
+                     max_uses = 2;
+                     stock = None;
+                     hp_below = None;
+                   };
+                   {
+                     item = Row 0;
+                     trigger = Hp_yellow;
+                     max_uses = 3;
+                     stock = Some 3;
+                     hp_below = None;
+                   };
+                 ];
+               terastallize = false;
+               confirm_intro = false;
+               end_on_dialog = false;
+               double = false;
+               moves = [ 0; 2; 3; 1 ];
+             });
+    "trainer_battle heal rules with HP limits"
+    >:: decodes_to "trainer_battle"
+          {|{"heal": [{"row": 2, "when": "poisoned", "max_uses": 2, "hp_below": 60},
+                      {"row": 0, "when": "hp_below", "max_uses": 3, "hp_below": 35}]}|}
+          (Trainer_battle
+             {
+               heal =
+                 [
+                   {
+                     item = Row 2;
+                     trigger = Poisoned;
+                     max_uses = 2;
+                     stock = None;
+                     hp_below = Some 60;
+                   };
+                   {
+                     item = Row 0;
+                     trigger = Hp_below;
+                     max_uses = 3;
+                     stock = None;
+                     hp_below = Some 35;
+                   };
+                 ];
+               terastallize = false;
+               confirm_intro = false;
+               end_on_dialog = false;
+               double = false;
+               moves = [ 0; 2; 3; 1 ];
+             });
+    "trainer_battle heal when hp_below without a percent refused"
+    >:: refused "trainer_battle"
+          {|{"heal": [{"row": 0, "when": "hp_below", "max_uses": 1}]}|}
+          "heal when hp_below needs hp_below.";
+    "trainer_battle heal hp_below out of range refused"
+    >:: refused "trainer_battle"
+          {|{"heal": [{"row": 0, "when": "hp_below", "max_uses": 1, "hp_below": 0}]}|}
+          "heal's hp_below must be a percent, 1 to 100.";
+    "trainer_battle heal and heal_max_uses together refused"
+    >:: refused "trainer_battle" {|{"heal": [], "heal_max_uses": 3}|}
+          "give heal or heal_max_uses, not both.";
+    "trainer_battle heal with an unknown trigger refused"
+    >:: refused "trainer_battle"
+          {|{"heal": [{"row": 2, "when": "burned", "max_uses": 1}]}|}
+          "heal's when must be poisoned, hp_yellow or hp_below.";
+    "trainer_battle heal with no uses refused"
+    >:: refused "trainer_battle"
+          {|{"heal": [{"row": 2, "when": "poisoned", "max_uses": 0}]}|}
+          "heal's max_uses must be an integer of at least 1.";
+    "trainer_battle heal with a negative row refused"
+    >:: refused "trainer_battle"
+          {|{"heal": [{"row": -1, "when": "poisoned", "max_uses": 1}]}|}
+          "heal's row must be an integer of at least 0.";
+    "trainer_battle heal that is not a list refused"
+    >:: refused "trainer_battle" {|{"heal": {"row": 0}}|}
+          "heal must be a list of rule objects.";
     "fly within Paldea: from Cortondo Gym, as 02.10 measured it"
     >:: fly_measured {|{"from": "cortondo_gym", "to": "naranja_uva_academy"}|}
           ~switch_to:None ~east_px:477. ~north_px:97.;
@@ -765,6 +937,34 @@ let decode_cases =
     "fly with the old stick args refused"
     >:: refused "fly" {|{"from": "cortondo_gym", "to": "area_zero", "x": 1}|}
           "x is not a known field.";
+    "mart: rows and prices from the 3-badge stock, cut to the budget"
+    >:: decodes_to "mart"
+          {|{"badges": 3, "budget": 5000, "items": [{"item": "super-potion", "quantity": 6}, {"item": "antidote", "quantity": 4}]}|}
+          (Mart
+             {
+               badges = 3;
+               budget = Some 5000;
+               buys =
+                 [
+                   { row = 1; item = "super-potion"; quantity = 6; price = 700 };
+                   { row = 6; item = "antidote"; quantity = 4; price = 200 };
+                 ];
+             });
+    "mart: an item the 3-badge stock does not sell refused"
+    >:: refused "mart"
+          {|{"badges": 3, "items": [{"item": "full-heal", "quantity": 1}]}|}
+          "no Pokémon Center item \"full-heal\"; did you mean burn-heal?";
+    "mart with too few badges for any stock refused"
+    >:: refused "mart"
+          {|{"badges": 0, "items": [{"item": "potion", "quantity": 1}]}|}
+          "no Pokémon Center stock is known for 0 badges.";
+    "mart with an unknown field refused"
+    >:: refused "mart" {|{"badges": 3, "items": [], "map": "x"}|}
+          "map is not a known field.";
+    "mart item with an unknown field refused"
+    >:: refused "mart"
+          {|{"badges": 3, "items": [{"item": "potion", "count": 1}]}|}
+          "items[0].count is not a known field.";
     "fly unknown zoom refused"
     >:: refused "fly"
           {|{"from": "cortondo_gym", "to": "area_zero", "zoom": "far"}|}
@@ -998,12 +1198,22 @@ let barrage_cases =
              "end_wait_ms": 0}|}
           (Star_barrage
              { steps = [ Lets_go ]; lets_go_wait_ms = 5000; end_wait_ms = 0 });
+    "a barrage's explicit wait step"
+    >:: decodes_to "star_barrage"
+          {|{"steps": [["lets_go"], ["wait", 8000]], "lets_go_wait_ms": 0}|}
+          (Star_barrage
+             {
+               steps = [ Lets_go; Wait 8000 ];
+               lets_go_wait_ms = 0;
+               end_wait_ms = 20000;
+             });
     "no steps refused"
     >:: refused "star_barrage" {|{"steps": []}|}
           "steps must be a list of at least one step.";
     "an unknown step refused"
     >:: refused "star_barrage" {|{"steps": [["run", 1000]]}|}
-          "steps must be [\"hold\", ms], [\"face\", degrees] or [\"lets_go\"].";
+          "steps must be [\"hold\", ms], [\"face\", degrees], [\"lets_go\"] or \
+           [\"wait\", ms].";
     "a negative wait refused"
     >:: refused "star_barrage" {|{"steps": [["lets_go"]], "end_wait_ms": -1}|}
           "end_wait_ms must be a non-negative integer.";
@@ -1011,6 +1221,43 @@ let barrage_cases =
 
 let remember_cases =
   [
+    "lead with the member whose moves show these types"
+    >:: decodes_to "lead_with"
+          {|{"moves": ["fire", "normal", "normal", "dark"]}|}
+          (Lead_with { moves = [ Fire; Normal; Normal; Dark ] });
+    "lead_with: an unknown type refused"
+    >:: refused "lead_with" {|{"moves": ["sound"]}|}
+          "moves: unknown move type \"sound\".";
+    "lead_with: no moves refused"
+    >:: refused "lead_with" {|{"moves": []}|}
+          "moves must list 1 to 4 move types.";
+    "party check: each slot's moves, top first"
+    >:: decodes_to "party_check"
+          {|{"slots": [{"slot": 1, "moves": ["fire", "fire", "normal", "dark"]},
+                       {"slot": 2, "moves": ["normal", "flying"]}]}|}
+          (Party_check
+             {
+               slots =
+                 [
+                   { slot = 1; moves = [ Fire; Fire; Normal; Dark ] };
+                   { slot = 2; moves = [ Normal; Flying ] };
+                 ];
+             });
+    "party_check: no slots refused"
+    >:: refused "party_check" {|{"slots": []}|}
+          "slots must list at least one slot.";
+    "party_check: a slot past the party refused"
+    >:: refused "party_check" {|{"slots": [{"slot": 7, "moves": ["fire"]}]}|}
+          "slots[0].slot must be a party slot from 1 to 6.";
+    "party_check: a slot listed twice refused"
+    >:: refused "party_check"
+          {|{"slots": [{"slot": 1, "moves": ["fire"]},
+                       {"slot": 1, "moves": ["dark"]}]}|}
+          "slots: a party slot is listed twice.";
+    "party_check: five moves refused"
+    >:: refused "party_check"
+          {|{"slots": [{"slot": 1, "moves": ["fire", "fire", "normal", "dark", "dark"]}]}|}
+          "slots[0].moves must list 1 to 4 move types.";
     "remember a move into a free slot, forget_slot left out"
     >:: decodes_to "remember_moves"
           {|{"member": 1, "moves": [{"row": 0, "type": "fire"}]}|}
@@ -1087,11 +1334,31 @@ let white_triangle_cases =
           "limit_ms must be positive.";
   ]
 
+let prompt_cases =
+  [
+    "the defaults: 2 s without the arrow, the fork's 60 s"
+    >:: decodes_to "mash_until_prompt" {|{}|}
+          (Mash_until_prompt { settle_ms = 2_000; limit_ms = 60_000 });
+    "a settle and limit of its own"
+    >:: decodes_to "mash_until_prompt"
+          {|{"settle_ms": 1500, "limit_ms": 30000}|}
+          (Mash_until_prompt { settle_ms = 1_500; limit_ms = 30_000 });
+    "a zero settle refused"
+    >:: refused "mash_until_prompt" {|{"settle_ms": 0}|}
+          "settle_ms must be positive.";
+    "a zero limit refused"
+    >:: refused "mash_until_prompt" {|{"limit_ms": 0}|}
+          "limit_ms must be positive.";
+    "a button refused: A is the only one pressed"
+    >:: refused "mash_until_prompt" {|{"button": "B"}|}
+          "button is not a known field.";
+  ]
+
 let () =
   run_test_tt_main
     ("SV plan format"
     >::: decode_cases @ battle_cases @ titan_cases @ barrage_cases
-         @ remember_cases @ white_triangle_cases
+         @ remember_cases @ white_triangle_cases @ prompt_cases
          @ [
              enter_door_case;
              "01.06's plan: save, walk, mash, verify overworld"

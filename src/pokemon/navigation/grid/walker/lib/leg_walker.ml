@@ -157,12 +157,14 @@ let walk_leg ?(max_interruptions = default_max_interruptions)
   walk_rest walker ~max_interruptions ~hold_watchers leg
     { remaining = leg.tiles; interruptions = 0; exact = true }
 
-(* The interrupt seen within [watch_ms], if one is. *)
-let late_interrupt walker ~watch_ms =
+(* The interrupt seen within [watch_ms], if one is: none once [settled]
+   says the screen has settled. *)
+let late_interrupt walker ~settled ~watch_ms =
   let seen = ref None in
+  let settled = settled () in
   let stop m =
     seen := first_seen walker m;
-    Option.is_some !seen
+    Option.is_some !seen || settled m
   in
   match Effects.await ~timeout_ms:watch_ms stop with
   | Effects.Holds _ -> !seen
@@ -173,10 +175,12 @@ let clear_late walker (interrupt : Leg_interrupt.t) =
   trace walker (fun tracer -> Leg_tracer.interrupted tracer interrupt.kind);
   interrupt.clear ()
 
+let never_settled () _ = false
+
 let clear_late_interrupts ?(max_interruptions = default_max_interruptions)
-    walker ~watch_ms =
+    ?(settled = never_settled) walker ~watch_ms =
   let rec clear_from count =
-    match late_interrupt walker ~watch_ms with
+    match late_interrupt walker ~settled ~watch_ms with
     | None -> count
     | Some interrupt ->
         if count >= max_interruptions then

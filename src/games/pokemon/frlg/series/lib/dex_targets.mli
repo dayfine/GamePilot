@@ -1,8 +1,8 @@
 (** Catch-target selection for [frlg.dex_collection] ([--options target=...] and
     [--options species=...]): [everything], [missing-on-dex] and
     [version-exclusive-uncaught] skip species whose shiny count in the save's
-    box census ({!Census_command}) has reached their target (the program's needs
-    ledger, {!Dex_needs}). *)
+    box census ({!Census_command}) has reached their target (the game's living
+    dex requirement, {!Dex_needs}). *)
 
 (** Which species checkpoints to run. *)
 type mode =
@@ -29,7 +29,7 @@ val is_version_exclusive : string -> bool
     exclusive. *)
 
 type wanted = (string * int) list
-(** How many shinies of each species a program wants (its [needs.json]:
+(** How many shinies of each species the game wants (its living dex requirement:
     {!Dex_needs.load}); a species not listed wants 1. *)
 
 val count_of : counts -> string -> int
@@ -60,6 +60,6 @@ val filter_checkpoints :
   counts:counts ->
   string list ->
   (string list * (string * string) list, string) result
-(** [filter_checkpoints ~plan_dir ~wanted ~mode ~counts ids] returns
-    [(kept, skipped)] where each entry of [skipped] is
-    [(checkpoint_id, reason)]. *)
+(** [(kept, skipped)], [skipped] as [(checkpoint_id, reason)]. A mode that
+    counts the census keeps a catch checkpoint once per copy still needed
+    ({!remaining}), all at the first checkpoint catching that species. *)

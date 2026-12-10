@@ -39,6 +39,8 @@ let builtin t (event : Pokemon_engine.Plan.event) =
   | Answer yes -> Talk.answer ~log ~yes ()
   | Scene -> Talk.scene ~log ()
   | Game Heal -> Menu_input.run (Heal_and_save.heal_at_nurse ~log)
+  | Game New_game -> New_game_intro.play ~log ()
+  | Game Game_settings -> Game_options.set ~log ()
   | Save -> Menu_input.run (Heal_and_save.save ~log)
   | _ ->
       not_implemented
@@ -91,12 +93,22 @@ let adopting t (name, (handler : Pokemon_engine.Game.game_action)) =
   in
   (name, adopted)
 
-let walk_route t (route : Pokemon_engine.Pokemon_action.route) =
-  walk_to ~watch_trainers:route.fight_trainers ~avoid_holes:route.avoid_holes t
-    route.target
+(* A route or legs event whose action is "walk" walks, as the fork's walk
+   without its "run" variant does (move_speed in
+   Programs/AutoStory/PokemonFRLG_AutoStoryItemUse.cpp): before the Running
+   Shoes, B held with the D-pad walks, and a run's hold times end the walk
+   short. Any other action takes the run's gait. *)
+let event_gait (event : Pokemon_engine.Plan.event) =
+  if event.way = Some "walk" then Some Route_legs.Walking else None
+
+let walk_route t event (route : Pokemon_engine.Pokemon_action.route) =
+  walk_to ?gait:(event_gait event) ~watch_trainers:route.fight_trainers
+    ~avoid_holes:route.avoid_holes t route.target
 
 let run_own t event : Pokemon_engine.Pokemon_action.t -> _ = function
-  | Route route -> regrowing t (fun () -> walk_route t route)
+  | Route route -> regrowing t (fun () -> walk_route t event route)
+  | Legs { legs; fight_wild = _ } ->
+      regrowing t (fun () -> walk_fixed_legs ?gait:(event_gait event) t legs)
   | Step direction -> step t event direction
   | Train battles ->
       forget_party_moves t;
@@ -126,6 +138,7 @@ let party_moves_kept =
     "pick_up_item";
     "read_caught";
     "register_item";
+    "talk_check";
   ]
 
 let forgetting_moves t (name, (handler : Pokemon_engine.Game.game_action)) =
@@ -202,11 +215,7 @@ let flag_holds t flag =
       t.config.log (Printf.sprintf "[Skip] %s: %s." flag (where_now here map));
       here = Some map
 
-let pose_matches (t : t) (declared : Pokemon_engine.Pose.t)
-    (observed : Pokemon_engine.Pose.observed) =
-  match declared with
-  | Anywhere Outdoors -> Route_target.is_outdoors t.world observed.at_map
-  | Grid _ | Zone _ -> Pokemon_engine.Pose.matches declared observed
+let pose_matches (t : t) = Route_target.pose_matches t.world
 
 (* Move to a checkpoint's declared start when reckoned elsewhere before the
    first event. *)

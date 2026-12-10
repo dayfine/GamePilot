@@ -58,15 +58,15 @@ Runs on: mGBA, the Switch (in its GBA app).
   and fails without buying when it falls short. Clefairy's (`23`) coins come later. When fewer
   Dratini are still needed, `--options coins=N` fills the Coin Case to `N` instead (2,800 for one,
   at most ¥56,000).
-- `26-seafoam-west-entrance` catches nothing: it flies to Fuchsia, uses a Super Repel and surfs
+- `26-seafoam-west-entrance` catches nothing: it flies to Fuchsia, uses a Super Repel if the bag holds one and surfs
   from Route 19's beach path down Route 19 and west along Route 20, with the sweeper in front for
   any swimmer not yet beaten who sees the player (Swimmer Shirley at least). It steps off onto
   the plateau west of Seafoam Islands, walks in by the west entrance and ends on 1F with
-  Parasect in front again. Bring a Super Repel and a Surf user.
+  Parasect in front again. Bring a Surf user; a Super Repel is optional but saves wild battles.
 - `27-seafoam-1f-boulders` catches nothing: from where `26` ends, it pushes both of 1F's
   Strength boulders into their holes, walking round each boulder where it now stands, uses a
-  Super Repel once 26's has run out, drops through the east hole to B1F. Bring a
-  Strength user and a second Super Repel.
+  Super Repel (if held) once 26's has run out, drops through the east hole to B1F. Bring a
+  Strength user; a second Super Repel is optional.
 - `28-seafoam-b1f-boulders` catches nothing: from where `27` drops, it pushes B1F's east boulder
   into its hole, climbs to 1F and drops back down its west hole beside B1F's west boulder, pushes
   that one in too, drops to B2F. 27's Super Repel lasts it.
@@ -75,7 +75,7 @@ Runs on: mGBA, the Switch (in its GBA app).
   east hole beside B2F's east boulder, pushes that one in too (B3F's current stops), drops onto
   B3F's water.
 - `30-seafoam-b3f-boulders` catches nothing: from B3F's water it climbs to the middle ledge, uses
-  a Super Repel once 29's has run out, pushes the two boulders whose fall stops B4F's current into
+  a Super Repel (if held) once 29's has run out, pushes the two boulders whose fall stops B4F's current into
   B3F's holes (the other two out of the way), drops onto B4F's water.
 - `31-seafoam-articuno-front` catches nothing: it surfs up B4F to the tile below Articuno and puts
   the Spore Parasect first. It refuses to start when the party has no free slot.
@@ -85,7 +85,7 @@ Runs on: mGBA, the Switch (in its GBA app).
   `--options target=specific-list --options species=articuno`.
 
 <!-- generated:needs -->
-- 2 free party slots (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea, articuno in 32-articuno, pidgey in 33-switch-pidgey, rattata in 34-switch-rattata, caterpie in 35-switch-caterpie, metapod in 36-switch-metapod, weedle in 37-switch-weedle, kakuna in 38-switch-kakuna, nidoran-m in 39-switch-nidoran-m, nidoran-f in 40-switch-nidoran-f, mankey in 41-switch-mankey, zubat in 42-switch-zubat, geodude in 43-switch-geodude, spearow in 44-switch-spearow, abra in 45-switch-abra, electabuzz in 46-switch-electabuzz, gastly in 47-switch-gastly, haunter in 48-switch-haunter, cubone in 49-switch-cubone, doduo in 50-switch-doduo, venonat in 51-switch-venonat, gloom in 52-switch-gloom, pidgeotto in 53-switch-pidgeotto, ditto in 54-switch-ditto, porygon in 55-switch-porygon, fearow in 56-switch-fearow, raticate in 57-switch-raticate, arbok in 58-switch-arbok, golbat in 59-switch-golbat, machop in 60-switch-machop, machoke in 61-switch-machoke, onix in 62-switch-onix, marowak in 63-switch-marowak, primeape in 64-switch-primeape, magikarp in 65-switch-magikarp, poliwag in 66-switch-poliwag, poliwhirl in 67-switch-poliwhirl, gyarados in 68-switch-gyarados, seadra in 69-switch-seadra, krabby in 71-switch-krabby)
+- 2 free party slots (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea, articuno in 32-articuno, pidgey in 33-switch-pidgey, rattata in 34-switch-rattata, caterpie in 35-switch-caterpie, metapod in 36-switch-metapod, weedle in 37-switch-weedle, kakuna in 38-switch-kakuna, nidoran-m in 39-switch-nidoran-m, nidoran-f in 40-switch-nidoran-f, mankey in 41-switch-mankey, zubat in 42-switch-zubat, geodude in 43-switch-geodude, spearow in 44-switch-spearow, abra in 45-switch-abra, electabuzz in 46-switch-electabuzz, gastly in 47-switch-gastly, haunter in 48-switch-haunter, cubone in 49-switch-cubone, doduo in 50-switch-doduo, venonat in 51-switch-venonat, gloom in 52-switch-gloom, pidgeotto in 53-switch-pidgeotto, ditto in 54-switch-ditto, porygon in 55-switch-porygon, fearow in 56-switch-fearow, raticate in 57-switch-raticate, arbok in 58-switch-arbok, golbat in 59-switch-golbat, machop in 60-switch-machop, machoke in 61-switch-machoke, onix in 62-switch-onix, marowak in 63-switch-marowak, primeape in 64-switch-primeape, magikarp in 65-switch-magikarp, poliwag in 66-switch-poliwag, poliwhirl in 67-switch-poliwhirl, gyarados in 68-switch-gyarados, seadra in 69-switch-seadra, krabby in 71-switch-krabby, moltres in 74-moltres)
 - blastoise in the party (party_swap)
 - parasect in the party (party_swap)
 - a member holds no Mail (pc_deposit)
@@ -98,11 +98,11 @@ Runs on: mGBA, the Switch (in its GBA app).
 - the rainbow badge (push_boulder)
 - money at least ¥24000 (all the purchases)
 - rare-candy at least x1 (mart_sell)
-- super-repel at least x4 (use_item)
-- full-heal at least x2 (heal_party)
-- hyper-potion at least x2 (heal_party)
-- luxury-ball at least x129 (wild_rng)
 - poke-ball at least x1307 (wild_rng)
+- full-heal at least x4 (heal_party)
+- hyper-potion at least x4 (heal_party)
+- luxury-ball at least x228 (wild_rng)
+- escape-rope at least x1 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -140,11 +140,11 @@ catch the target species (or claim a Game Corner prize) directly.
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 71-switch-krabby --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 75-leave-mt-ember --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 71-switch-krabby --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 71-switch-krabby
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 75-leave-mt-ember --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 75-leave-mt-ember
 ```
 <!-- /generated -->
 
@@ -224,8 +224,12 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 69-switch-seadra | From anywhere outdoors: Seadra in Pallet Town (4% Super Rod, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 70-good-rod | From anywhere outdoors: the Good Rod from Fuchsia City's Fishing Guru, registered on SELECT, outside his house |
 | 71-switch-krabby | From anywhere outdoors: Krabby in Pallet Town (20% Good Rod, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 72-to-mt-ember | From anywhere outdoors: Fly to Vermilion, take the Seagallop to One Island, Surf and walk Kindle Road to Mt. Ember Exterior, saved |
+| 73-mt-ember-moltres-front | From Mt. Ember Exterior's entrance: climb through Summit Path, push the Summit Strength boulders, stand facing Moltres, saved |
+| 74-moltres | In front of Moltres on Mt. Ember Summit: hard reset timed for a shiny Moltres, caught, summary star checked, saved |
+| 75-leave-mt-ember | From Moltres's spot on Mt. Ember Summit: Escape Rope out to Mt. Ember's exterior, outdoors for Fly |
 
-<!-- plans: 606ce7c444c3 -->
+<!-- plans: 4617b21706c0 -->
 <!-- /generated -->
 
 
@@ -244,7 +248,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 08-wake-snorlax | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 09-shiny-shellder | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 10-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 11-shiny-paras | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 11-shiny-paras | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x30 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 12-super-rod | party includes paras; blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 13-shiny-meowth | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); super-rod at least x1 (promised before); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 14-switch-voltorb | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
@@ -259,11 +263,11 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 23-switch-clefairy | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 24-switch-jigglypuff | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x19 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 25-switch-horsea | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 26-seafoam-west-entrance | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
-| 27-seafoam-1f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); super-repel at least x1 (use_item); at the start, SeafoamIslands_1F |
+| 26-seafoam-west-entrance | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); at the start, anywhere outdoors where Fly works |
+| 27-seafoam-1f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, SeafoamIslands_1F |
 | 28-seafoam-b1f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, SeafoamIslands_B1F |
 | 29-seafoam-b2f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, SeafoamIslands_B2F |
-| 30-seafoam-b3f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); super-repel at least x1 (use_item); at the start, SeafoamIslands_B3F |
+| 30-seafoam-b3f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, SeafoamIslands_B3F |
 | 31-seafoam-articuno-front | a free party slot; parasect in the party (party_swap); at the start, SeafoamIslands_B4F |
 | 32-articuno | a free party slot; full-heal at least x2 (heal_party); hyper-potion at least x2 (heal_party); luxury-ball at least x99 (static_rng); at the start, SeafoamIslands_B4F |
 | 33-switch-pidgey | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
@@ -305,17 +309,29 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 69-switch-seadra | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x45 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 70-good-rod | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 71-switch-krabby | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); good-rod at least x1 (promised before); poke-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 72-to-mt-ember | a free party slot; a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); at the start, anywhere outdoors where Fly works |
+| 73-mt-ember-moltres-front | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, MtEmber_Exterior |
+| 74-moltres | a free party slot; full-heal at least x2 (heal_party); hyper-potion at least x2 (heal_party); luxury-ball at least x99 (static_rng); at the start, MtEmber_Summit |
+| 75-leave-mt-ember | escape-rope at least x1 (use_item); at the start, MtEmber_Summit |
 <!-- /generated -->
 
 ## How many of each
 
-`needs.json`, next to the plans, says how many shinies of each species the program wants: one per
-species, plus one for each evolution in its line that FireRed has no wild encounter of (that one
-has to come from this line), with the reason and the checkpoint that catches it.
+FireRed's shiny living dex requirement, `src/games/pokemon/frlg/assets/shiny_living_dex.json`
+(one file for the game, which every FRLG program reads), says how many shinies of each species
+the game wants, for all of dex #1-#150: one per species, plus one more of a line's first stage for
+each later stage FireRed has no source of in Kanto (that one is evolved from a copy: two Caterpie,
+one kept and one for Butterfree), with the reason and the checkpoint that catches it.
+
+A line's `evolve` says how each of those stages is reached: Rare Candies to a level, or a stone.
 
 An evolution wild only out of reach counts the same: Dragonair only from the Safari Zone's Super
 Rod, Persian only on the Sevii Islands, Seadra only by Super Rod off Cinnabar or the Sevii Islands.
 A static encounter counts as a source (Electrode in the Power Plant, Hypno in the story).
+
+A line's `requires` says what it needs beyond FireRed's catches: `eggs` (a Ditto at the Day Care,
+also for a gift line's extra copies), `link trade` (Alakazam, Machamp, Golem, Gengar),
+`leafgreen` or `second save` (the starters and fossil not picked). No checkpoint catches those.
 
 Each entry's `also` lists the evolutions its reason says that line must supply: not wild in
 FireRed, or wild only out of this program's reach (Seadra, Persian, Dragonair). A box census counts
@@ -329,7 +345,10 @@ every party member's and every box Pokémon's species at its Center's PC, and th
 star for the ledger's species and the chain's catches, then saves nothing.
 
 A species whose shinies already reach its wanted count is skipped; one the file doesn't list wants
-one. The run prints each
+one. A species still short of more than one runs its first catch checkpoint once per copy
+(`[Checkpoints] 35-switch-caterpie: 2 copies to catch`), and skips its later ones.
+
+The run prints each
 line's have (`[Census] horsea: 2 shiny of 2 wanted ...`), and the census's own run shows them on the
 watch page.
 
@@ -337,34 +356,11 @@ watch page.
 `GAMEPILOT_FRLG_CONFIG`, defaulting to `~/.local/share/gamepilot/frlg`, in `census/`) is newer
 than the save's last passing checkpoint.
 
-<!-- generated:dex-needs -->
-| Species | Wanted | Evolutions counted as it | Checkpoint |
-|---|---|---|---|
-| magnemite | 1 |  | 16-switch-magnemite |
-| magneton | 1 |  | 18-switch-magneton |
-| jigglypuff | 2 | wigglytuff | 24-switch-jigglypuff |
-| dratini | 3 | dragonair, dragonite | 22-switch-dratini |
-| articuno | 1 |  |  |
-| horsea | 2 | seadra | 25-switch-horsea |
-| shellder | 2 | cloyster | 09-shiny-shellder |
-| pikachu | 2 | raichu | 17-switch-pikachu |
-| tentacool | 1 |  | 19-switch-tentacool |
-| clefairy | 2 | clefable | 23-switch-clefairy |
-| ekans | 1 |  | 04-shiny-ekans |
-| growlithe | 2 | arcanine | 05-shiny-growlithe |
-| oddish | 2 | vileplume | 06-shiny-oddish |
-| psyduck | 1 |  | 07-shiny-psyduck |
-| paras | 1 |  | 11-shiny-paras |
-| meowth | 2 | persian | 13-shiny-meowth |
-| voltorb | 1 |  | 14-switch-voltorb |
-| drowzee | 1 |  | 15-switch-drowzee |
-| scyther | 1 |  | 10-shiny-scyther |
-| electabuzz | 1 |  |  |
-| hitmonchan | 1 |  | frlg.gift_rng (target=hitmonchan) |
-| omanyte | 2 | omastar | frlg.gift_rng (target=omanyte) |
-| hitmonlee | 1 |  |  |
-| hitmontop | 1 |  |  |
-<!-- /generated -->
+Each census also keeps what the save has, beside it: `dex/console-<id>.have.json` (an mGBA state:
+`dex/mgba-<hash>.have.json`), its shinies by species, when they were read and from which
+`census.json`. It is local, never in the repo; the run prints how many requirement lines are still
+short (`[Census] 87 of 112 lines short of their wanted count`).
+
 
 ## Known limits
 

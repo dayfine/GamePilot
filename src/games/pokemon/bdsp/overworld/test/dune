@@ -1,0 +1,54 @@
+(test
+ (name test_bdsp_steps)
+ (modules test_bdsp_steps)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.grid_geometry
+  gamepilot.grid_maps
+  gamepilot.grid_planning
+  gamepilot.bdsp_overworld))
+
+(executables
+ (names plan_routes sim_walks)
+ (modules plan_routes sim_walks planned_walks bdsp_overworld_sim)
+ (libraries
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.grid_geometry
+  gamepilot.grid_maps
+  gamepilot.grid_planning
+  gamepilot.pokemon_engine
+  gamepilot.bdsp_overworld
+  grid_sim_fixtures))
+
+; plan_routes and sim_walks read PokemonSimulation's maps, outside this dune
+; project: (universe) reruns the rules every test run.
+
+(rule
+ (deps
+  (universe)
+  (glob_files ../../programs/autostory/plans/*.plan.json))
+ (action
+  (with-stdout-to
+   plan_routes.txt
+   (run ./plan_routes.exe ../../programs/autostory/plans))))
+
+(rule
+ (alias runtest)
+ (action
+  (diff plan_routes.golden plan_routes.txt)))
+
+(rule
+ (deps
+  (universe)
+  (glob_files ../../programs/autostory/plans/*.plan.json))
+ (action
+  (with-stdout-to
+   sim_walks.txt
+   (run ./sim_walks.exe ../../programs/autostory/plans))))
+
+(rule
+ (alias runtest)
+ (action
+  (diff sim_walks.golden sim_walks.txt)))

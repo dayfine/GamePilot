@@ -32,3 +32,29 @@ val read_slot :
   Room_policy.member
 (** From the overworld: opens only [slot]'s summary (from 1), reads its species
     and optionally its level and moves, then returns to the overworld. *)
+
+val read_after :
+  log:(string -> unit) -> known:int -> unit -> int * Room_policy.member list
+(** From the overworld and back: the member count the party menu shows, and
+    every member after the first [known], as {!read_all} reads them (none when
+    the party shows no more). Run it inside {!Menu_input.run}. *)
+
+(** What {!read_unless_unchanged} found. *)
+type menu_read =
+  | Unchanged of Frlg_readers.Party_menu_text.t
+      (** The party menu looked as the kept look: no summary opened. *)
+  | Read of {
+      look : Frlg_readers.Party_menu_text.t option;
+          (** The menu's look; [None] when it did not settle. *)
+      members : Room_policy.member list;  (** As {!read_all} reads them. *)
+    }  (** It looked otherwise, or no look was kept: every member read. *)
+
+val read_unless_unchanged :
+  log:(string -> unit) ->
+  kept:Frlg_readers.Party_menu_text.t option ->
+  unit ->
+  menu_read
+(** From the overworld and back: the party menu's settled look
+    ({!Frlg_readers.Party_menu_text}); when it is [kept], no summary opened,
+    else every member read in the same pass. Run it inside {!Menu_input.run};
+    fails as {!read}. *)

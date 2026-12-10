@@ -2,9 +2,8 @@ module J = Json_field
 module L = Frlg_actions.Census_ledger
 
 let ( let* ) = Result.bind
-let file_name = "needs.json"
-let format = "gamepilot-dex-needs/1"
-let path ~plan_dir = Filename.concat (Filename.dirname plan_dir) file_name
+let asset = "src/games/pokemon/frlg/assets/shiny_living_dex.json"
+let format = "gamepilot-living-dex/1"
 let slug s = String.lowercase_ascii (String.trim s)
 
 let entry ~where acc (i, json) =
@@ -37,11 +36,8 @@ let decode_lines ~where json =
 let wanted_of lines = List.map (fun (l : L.line) -> (l.species, l.wanted)) lines
 let decode ~where json = Result.map wanted_of (decode_lines ~where json)
 
-let load_lines ~plan_dir =
-  let file = path ~plan_dir in
-  if not (Sys.file_exists file) then Ok []
-  else
-    let* json = Repo_io.Json_file.read file in
-    decode_lines ~where:(file ^ ": ") json
+let load_lines () =
+  let* json = Repo_io.Repo_files.read_json asset in
+  decode_lines ~where:(Filename.basename asset ^ ": ") json
 
-let load ~plan_dir = Result.map wanted_of (load_lines ~plan_dir)
+let load () = Result.map wanted_of (load_lines ())

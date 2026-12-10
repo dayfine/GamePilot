@@ -61,6 +61,10 @@ let () =
            ])
         {|{"id":"buy.walk","kind":"route","args":{"target":{"place":"corner_clerk"}},"why":"to the clerk of corner","skip_if":["stocked"]}
 {"id":"buy","kind":"talk","skip_if":["stocked"],"why":"stock up"}|};
+      case "a call with no id: the fragment's own ids"
+        (expanded [ {|{"fragment": "buy_at", "args": {"shop": "corner"}}|} ])
+        {|{"id":"walk","kind":"route","args":{"target":{"place":"corner_clerk"}},"why":"to the clerk of corner"}
+{"id":"","kind":"talk"}|};
       case "an event's own skip_if, then the call's"
         (expanded_skipping
            [

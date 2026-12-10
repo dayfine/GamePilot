@@ -1,7 +1,11 @@
 (test
  (name test_dex_targets)
  (modules test_dex_targets)
- (libraries gamepilot.frlg_series gamepilot.run_options gamepilot.table_test))
+ (libraries
+  gamepilot.frlg_series
+  gamepilot.run_options
+  gamepilot.repo_io
+  gamepilot.table_test))
 
 (test
  (name test_series_plans)
@@ -55,3 +59,24 @@
   gamepilot.run_record
   gamepilot.frlg_actions
   gamepilot.frlg_series))
+
+(test
+ (name test_party_cache)
+ (modules test_party_cache)
+ (libraries ounit2 matchers gamepilot.frlg_series gamepilot.room_policy unix))
+
+(test
+ (name test_party_look)
+ (modules test_party_look)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.frlg_readers
+  gamepilot.frlg_series
+  gamepilot.room_policy))
+
+(test
+ (name test_dex_have)
+ (modules test_dex_have)
+ (libraries ounit2 matchers gamepilot.frlg_series gamepilot.frlg_actions))

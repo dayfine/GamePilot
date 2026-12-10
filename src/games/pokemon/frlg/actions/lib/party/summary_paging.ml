@@ -60,21 +60,65 @@ let open_first_summary () =
   Party_menu.members shown
 
 (* [read] on each member from [slot] on, the reads so far in [acc], newest
-   first. *)
-let rec visit ~stop read slot n acc =
-  if slot > n then List.rev acc else visit_member ~stop read slot n acc
+   first; the pass opened on slot [first]. *)
+let rec visit ?(first = 1) ~stop read slot n acc =
+  if slot > n then List.rev acc else visit_member ~first ~stop read slot n acc
 
-and visit_member ~stop read slot n acc =
-  if slot > 1 then next_member ();
+and visit_member ~first ~stop read slot n acc =
+  if slot > first then next_member ();
   let r = read slot in
   if stop r then List.rev (r :: acc)
-  else visit ~stop read (slot + 1) n (r :: acc)
+  else visit ~first ~stop read (slot + 1) n (r :: acc)
 
 let until_member ~label ~log ~stop read =
   Effects.with_probes Summary_screen.probes (fun () ->
       let members = visit ~stop read 1 (open_first_summary ()) [] in
       M.close_to_overworld ~label ~log;
       members)
+
+(* The party opened; slot [first]'s summary on its info page. *)
+let open_summary_of first =
+  Party_actions.on_member_menu first (fun () ->
+      Party_actions.choose_member_row Member_menu.summary_row
+        ~taken:summary_opening);
+  ignore
+    (M.await_screen ~timeout_ms:summary_timeout_ms ~code:"no_summary"
+       "the summary"
+       (Summary_moves.on_page info_page))
+
+(* Slots [known + 1] to [n], from the open party. *)
+let read_later read ~known n =
+  if n <= known then []
+  else (
+    open_summary_of (known + 1);
+    visit ~first:(known + 1) ~stop:(fun _ -> false) read (known + 1) n [])
+
+let after_known ~label ~log ~known read =
+  Effects.with_probes Summary_screen.probes (fun () ->
+      Party_actions.open_party ();
+      let shown =
+        M.await_screen ~code:"no_party" "the party" Party_menu.party_menu
+      in
+      let n = Party_menu.members shown in
+      let reads = read_later read ~known n in
+      M.close_to_overworld ~label ~log;
+      (n, reads))
+
+(* Every member from the open party, unless [unchanged] holds for its look. *)
+let read_unless_unchanged ~unchanged l read shown =
+  if unchanged l then None
+  else Some (read_later read ~known:0 (Party_menu.members shown))
+
+let unless_unchanged ~label ~log ~look ~unchanged read =
+  Effects.with_probes Summary_screen.probes (fun () ->
+      Party_actions.open_party ();
+      let shown =
+        M.await_screen ~code:"no_party" "the party" Party_menu.party_menu
+      in
+      let l = look () in
+      let reads = read_unless_unchanged ~unchanged l read shown in
+      M.close_to_overworld ~label ~log;
+      (l, reads))
 
 let each_member ~label ~log read =
   until_member ~label ~log ~stop:(fun _ -> false) read

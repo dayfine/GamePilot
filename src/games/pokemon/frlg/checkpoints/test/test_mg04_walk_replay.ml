@@ -2,14 +2,17 @@
    event, the walk from Lavender's Center to Pokemon Tower 5F (8, 9), which
    fled two wild battles and cleared the PurifiedZone message on the way.
 
-   Re-record: daemon/build/gamepilot_daemon --backend mgba --mgba-port 47810
-   --log run.wire.jsonl, then gamepilot run --plan on 04-grind-farfetchd (mg-04 then) cut to its first
-   event, its postconditions emptied, with --state 04-grind-farfetchd.start.ss
-   (formerly mg04_start.ss; a save state, not committed); rewrite the
-   load_state path in the log to "mg04_start.ss" (replay does not compare it)
-   and gzip -9n it to mg04_walk_two_fled_battles.wire.jsonl.gz. Last
-   re-recorded at 4x for the walker's wait for a warp's fade-in
-   (Warp_fade_in), again two wild battles fled. *)
+   Re-record: a plans folder holding 04-grind-farfetchd (mg-04 then) cut to its
+   first event, its postconditions emptied, run on mGBA with
+   run/run_checkpoints_on_mgba.sh (--mode testing --speed 4
+   --no-save-after-pass) from 04-grind-farfetchd.start.ss (formerly
+   mg04_start.ss; a save state, not committed); from the run's wire.jsonl keep
+   the program's connection, drop the event state's backend.save_state (this
+   test keeps none) and renumber the request ids after it, rewrite the
+   load_state path to "mg04_start.ss" (replay does not compare it) and gzip -9n
+   it to mg04_walk_two_fled_battles.wire.jsonl.gz. Last re-recorded when
+   the flee settled on the closed-menu rule's 0.5 s quiet, again two wild
+   battles fled. *)
 
 open Frlg_checkpoints
 

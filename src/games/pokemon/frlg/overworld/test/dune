@@ -1,12 +1,14 @@
 (library
  (name frlg_overworld_fixtures)
- (modules scripted_screen scripted_party frlg_world)
+ (modules scripted_screen scripted_party frlg_world sim_timing overworld_sim)
  (libraries
   gamepilot.wire
   gamepilot.effects
+  grid_sim_fixtures
   gamepilot.grid_geometry
   gamepilot.grid_maps
   gamepilot.grid_planning
+  gamepilot.pokemon_engine
   gamepilot.frlg_overworld
   image_probe_fixtures))
 
@@ -34,8 +36,14 @@
   test_standard_center
   test_joyful_game_corner
   test_trainer_crossing
+  test_walked_tiles
+  test_kindle_joggers
+  test_kindle_swimmers
+  test_loop_trainer
   test_berry_forest
-  test_route12_snorlax)
+  test_route12_snorlax
+  test_one_island_harbor
+  test_fixed_legs)
  (modules
   test_route_target
   test_route_walk
@@ -43,14 +51,22 @@
   test_standard_center
   test_joyful_game_corner
   test_trainer_crossing
+  test_walked_tiles
+  test_kindle_joggers
+  test_kindle_swimmers
+  test_loop_trainer
   test_berry_forest
-  test_route12_snorlax)
+  test_route12_snorlax
+  test_one_island_harbor
+  test_fixed_legs)
  (deps
   mgba.probes.jsonl
   menus.mgba.probes.jsonl
   switch.probes.jsonl
   menus.switch.probes.jsonl)
  (libraries
+  ounit2
+  matchers
   gamepilot.table_test
   gamepilot.wire
   gamepilot.effects
@@ -59,7 +75,9 @@
   gamepilot.grid_planning
   gamepilot.pokemon_engine
   gamepilot.frlg_overworld
-  frlg_overworld_fixtures))
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
 
 (test
  (name test_surf_route)
@@ -124,5 +142,39 @@
   gamepilot.wire
   gamepilot.effects
   gamepilot.frlg_readers
+  gamepilot.frlg_overworld
+  image_probe_fixtures))
+
+(test
+ (name test_overworld_sim)
+ (modules test_overworld_sim)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.grid_geometry
+  gamepilot.pokemon_engine
+  gamepilot.frlg_overworld
+  frlg_overworld_fixtures))
+
+(test
+ (name test_leg_end_still)
+ (modules test_leg_end_still)
+ (deps
+  fixtures/mt_ember_wall_hold.fade.jsonl
+  fixtures/mt_ember_hold_flash.fade.jsonl
+  fixtures/viridian_forest_walk_flash.fade.jsonl
+  fixtures/viridian_forest_quiet_steps.fade.jsonl
+  fixtures/route3_walk_flash.fade.jsonl)
+ (libraries
+  gamepilot.table_test
+  gamepilot.wire
+  gamepilot.effects
   gamepilot.frlg_overworld
   image_probe_fixtures))

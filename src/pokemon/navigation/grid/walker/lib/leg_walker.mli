@@ -34,8 +34,13 @@ val walk_leg :
     hold's frames but stop nothing. Raises {!Interrupted_too_often} past
     [max_interruptions] (default {!default_max_interruptions}). *)
 
-val clear_late_interrupts : ?max_interruptions:int -> t -> watch_ms:int -> int
-(** After a leg: waits [watch_ms] for an interrupt the last step set off, which
-    shows after the hold has ended, and clears it, until a wait sees none.
-    Returns how many it cleared. Raises {!Interrupted_too_often} when one more
-    shows after [max_interruptions] in a row. *)
+val clear_late_interrupts :
+  ?max_interruptions:int ->
+  ?settled:(unit -> Effects.measurements -> bool) ->
+  t ->
+  watch_ms:int ->
+  int
+(** After a leg: clears the interrupts its last step set off, until a wait of
+    [watch_ms] (ended early by a fresh [settled] reader, default never) sees
+    none; how many it cleared. Raises {!Interrupted_too_often} past
+    [max_interruptions] in a row. *)

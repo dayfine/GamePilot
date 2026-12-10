@@ -31,7 +31,13 @@ type deposit =
 (** Each action with the args a plan gives it. *)
 type t =
   | Mart of Mart_plan.t  (** [mart]: see {!Mart_plan.t}. *)
-  | Use_item of { item : string; on : Action_args.member option }
+  | Use_item of {
+      item : string;
+      on : Action_args.member option;
+      if_held : bool;
+          (** ["if_held": true]: none in the bag is not a failure; the event
+              goes on without it (a repel that only helps). *)
+    }
       (** [use_item]: ["item"], and ["species"] or ["target_slot"] for an item
           used on a member. *)
   | Give_bag_item of { item : string; to_ : Action_args.member }
@@ -52,10 +58,11 @@ type t =
           ({!Surf}). *)
   | Verify_mail_glitch of Action_args.member
       (** [verify_mail_glitch]: ["species"] or ["target_slot"]. *)
-  | Pc_deposit of deposit
+  | Pc_deposit of deposit * Deposit_target.t option
       (** [pc_deposit], facing a Pokémon Center's PC ({!Pc_deposit}):
           ["species"], a list; or ["members"], each by ["target_slot"] or by
-          ["species"] and ["knows"]; or ["member"]: ["holding_no_mail"]. *)
+          ["species"] and ["knows"]; or ["member"]: ["holding_no_mail"].
+          Optional ["to"] ({!Deposit_target}) for one member. *)
   | Pc_withdraw of Pc_withdraw_steps.pick list
       (** [pc_withdraw] ({!Pc_withdraw}): optional ["species"], one or a list,
           each the first of its kind in the box the PC opens on, in one session;
@@ -87,7 +94,8 @@ val decode :
   Json_field.obj ->
   (t, Pokemon_engine.Failure.cause) result
 (** The action of that name with its args (see {!t}); [bad_args] naming the
-    field, or [unknown_action]. *)
+    field, or [unknown_action]. [options] set a ["mart"]'s quantities
+    ({!Mart_plan.apply_options}) and ["buy_coins"]' coins. *)
 
 val deposit_species : deposit -> string list
 (** The species a deposit names, in order; none for {!Holding_no_mail}. *)

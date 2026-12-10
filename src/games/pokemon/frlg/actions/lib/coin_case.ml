@@ -42,5 +42,5 @@ let read ~log =
   M.press Wire.B;
   M.close "the bag" Bag_screen.bag_open;
   M.await_fade_in ~code:"not_closed" "the overworld after the bag";
-  M.settle_back ~label:"coin case" ~log;
+  M.settle_closed ~label:"coin case" ~log;
   coins

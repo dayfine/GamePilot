@@ -55,14 +55,7 @@ let grid_guide : Guide_blocks.rules_guide =
     needs = Grid.Guide_tables.needs;
     preflight = Grid.Guide_tables.preflight;
     commands = Guide_blocks.grid_commands;
-    program_block =
-      (fun p name ->
-        match name with
-        | "dex-needs" ->
-            Some
-              (Result.bind (Guide_blocks.plans_of p) (fun plans ->
-                   Grid.Guide_tables.dex_needs ~plan_dir:plans.dir))
-        | _ -> None);
+    program_block = (fun _ _ -> None);
   }
 
 let grid =
@@ -193,6 +186,35 @@ let bdsp_battle_catch =
   switch_only_family ~game:"BDSP" ~load_title:bdsp_load_title
     ~run_series:Bdsp_battle_catch_series.Battle_catch_runs.run_series ()
 
+(* BDSP AutoStory's plans are Pokémon grid plans for bdsp; nothing runs them
+   on the console yet, so a run stops before the console moves. *)
+let bdsp_story_title ~plan_dir id =
+  let path = Filename.concat plan_dir (id ^ ".plan.json") in
+  Result.map
+    (fun (plan : Pokemon_engine.Plan.t) ->
+      (plan.checkpoint.checkpoint_id, plan.checkpoint.title))
+    (Pokemon_engine.Plan_decode.load path)
+
+let bdsp_story_commands _ ~args:_ =
+  String.concat "\n"
+    [
+      "# no console runner yet: the plans' walks, planned on BDSP's maps";
+      "cd src && opam exec -- dune build \
+       @games/pokemon/bdsp/overworld/test/runtest";
+    ]
+
+let bdsp_story =
+  let family =
+    switch_only_family ~game:"BDSP" ~load_title:bdsp_story_title
+      ~run_series:(fun ~program:_ ~options:_ ~viewport:_ _ _ ->
+        Error
+          "bdsp.autostory cannot run yet: GamePilot has no BDSP story runner \
+           to drive its walks, scenes and actions (its plans are only planned \
+           on BDSP's maps, in tests). Nothing was pressed.")
+      ()
+  in
+  { family with guide = { family.guide with commands = bdsp_story_commands } }
+
 let all =
   [
     grid;
@@ -206,6 +228,7 @@ let all =
     bdsp_underground;
     bdsp_static_rng;
     bdsp_battle_catch;
+    bdsp_story;
   ]
 
 let of_rules = function
@@ -220,6 +243,7 @@ let of_rules = function
   | R.Bdsp_underground -> bdsp_underground
   | R.Bdsp_static_rng -> bdsp_static_rng
   | R.Bdsp_battle_catch -> bdsp_battle_catch
+  | R.Bdsp_story -> bdsp_story
 
 let of_program (p : R.t option) =
   of_rules (match p with Some p -> p.rules | None -> R.Pokemon_grid)

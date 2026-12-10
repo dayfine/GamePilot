@@ -86,19 +86,20 @@ let gain acc (item, quantity) =
 let mart stocks (t : A.Mart_plan.t) acc =
   let stock = Option.value (A.Mart_plan.stock stocks t.map) ~default:[] in
   let buys = A.Mart_plan.buys stock t in
-  let cost =
-    List.fold_left (fun s (b : A.Mart_plan.buy) -> s + b.cost) 0 buys
-  in
+  let cost = List.fold_left (fun s b -> s + Shop_order.cost b) 0 buys in
   let lines =
     List.map (fun (l : A.Mart_plan.line) -> (l.line_item, l.quantity)) t.lines
   in
   List.fold_left gain { acc with money = (cost, "mart") :: acc.money } lines
 
+(* An item used only if held is no start need: the event goes on without it. *)
+let use_request action acc item on if_held =
+  let acc = Option.fold ~none:acc ~some:(use_action_member action acc) on in
+  if if_held then acc else use_item action acc item
+
 let of_request stocks action acc : A.Action_requests.t -> acc = function
   | Mart t -> mart stocks t acc
-  | Use_item { item; on } ->
-      let acc = Option.fold ~none:acc ~some:(use_action_member action acc) on in
-      use_item action acc item
+  | Use_item { item; on; if_held } -> use_request action acc item on if_held
   | Give_bag_item { item; to_ } ->
       use_item action (use_action_member action acc to_) item
   | Party_swap (By_species (s, _)) -> use_member action acc s
@@ -118,10 +119,10 @@ let of_request stocks action acc : A.Action_requests.t -> acc = function
       bring (Option.to_list receive) (use_member action acc offer)
   | Cut_tree _ | Surf -> field_move action (use_badge action acc)
   | Verify_mail_glitch member -> use_action_member action acc member
-  | Pc_deposit Holding_no_mail ->
+  | Pc_deposit (Holding_no_mail, _) ->
       let first = Option.value acc.without_mail ~default:action in
       { acc with without_mail = Some first }
-  | Pc_deposit d ->
+  | Pc_deposit (d, _) ->
       let species = A.Action_requests.deposit_species d in
       List.fold_left (deposit action)
         (List.fold_left (use_member action) acc species)

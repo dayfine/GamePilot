@@ -1,10 +1,11 @@
-(** The Seagallop from a Sevii Islands harbor: the sailor's list of islands and
-    the crossing. The story's ["ferry"] game action. Not in the fork (its story
-    never sails); from pokefirered data/scripts/seagallop.inc and
-    src/seagallop.c. Only the list of the two other islands of One, Two and
-    Three, then EXIT (MULTICHOICE_ISLAND_23 and _13), is read: they share one
-    window ({!Frlg_readers.Script_menu.seagallop_islands}); the other lists are
-    other windows. *)
+(** The Seagallop from a Sevii Islands harbor or Vermilion Harbor: the sailor's
+    list of islands and the crossing. The story's ["ferry"] game action. Not in
+    the fork; from pokefirered data/scripts/seagallop.inc,
+    data/maps/VermilionCity/scripts.inc and src/seagallop.c. Lists read: One and
+    Two Island's, Vermilion's with the Tri-Pass, and Vermilion's with the
+    Rainbow Pass and a ticket (Navel Rock, Birth Island), and the first of a
+    Sevii sailor's destination pages with the Rainbow Pass (Vermilion, One to
+    Four Island); not their second page, nor Vermilion's SEVII ISLANDS row. *)
 
 type island = {
   name : string;  (** The island as a plan names it: ["TwoIsland"]. *)
@@ -12,15 +13,27 @@ type island = {
 }
 (** One Sevii island and its harbor map. *)
 
+type choice = {
+  list : Frlg_readers.Script_menu.t;  (** A list the sailor may show. *)
+  row : int;  (** The island's row on it, from 0 at the top. *)
+}
+(** Where the island is on one of the sailor's lists. *)
+
 type trip = {
-  from : string;  (** The harbor's map: ["OneIsland_Harbor"]. *)
+  from : string;
+      (** The harbor's map: ["OneIsland_Harbor"], or ["VermilionCity"]. *)
   to_ : island;  (** The island sailed to, and its harbor map. *)
-  row : int;  (** Its row on the sailor's list, from 0 at the top. *)
+  choices : choice list;
+      (** The lists the sailor may show for it, in the order read: which one
+          depends on the tickets held. *)
 }
 (** One Seagallop crossing. *)
 
 val islands : (string * island list) list
-(** Each harbor read and its list's islands, top first (EXIT follows). *)
+(** Each harbor read and its list's islands without the Rainbow Pass, top first
+    (EXIT follows); with it, a Sevii harbor's destination page is read too.
+    Navel Rock and Birth Island are sailed to from ["VermilionCity"] with a
+    ticket. *)
 
 val trip_of_args :
   from:string option ->
@@ -31,15 +44,14 @@ val trip_of_args :
     or does not have the island. *)
 
 val arrival : trip -> Pokemon_engine.Pose.observed
-(** Where the crossing leaves the player: (8, 5) of the island's harbor, above
-    its sailor (sSeagallopSpawnLocations), facing south. *)
+(** Where the crossing leaves the player (sSeagallopSpawnLocations): (8, 5) of
+    the island's harbor, above its sailor, facing south (Navel Rock's and Birth
+    Island's too); (23, 32) of Vermilion's pier, its facing not known. *)
 
 val sail : log:(string -> unit) -> trip -> unit
-(** Facing the sailor: A, the list read until its cursor is on the island, A,
-    then the crossing settled until the harbor has faded in. Fails as
-    [no_seagallop_list] when the list does not show or its cursor does not reach
-    the row, [seagallop_list_open] when it stays open, or as the settle's cause.
-*)
+(** Facing the sailor: A, pages turned until a list shows, its cursor moved to
+    the island, A, the crossing settled. Fails as [no_seagallop_list] (no list,
+    or its cursor stuck), [seagallop_list_open], or the settle's cause. *)
 
 val run :
   log:(string -> unit) ->

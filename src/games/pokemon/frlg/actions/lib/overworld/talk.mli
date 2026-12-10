@@ -2,6 +2,10 @@
     then the talk settle ({!Scene_readings.settle}); a scene is the settle
     alone. The fork's AutoStory [talk] and [scene] events. *)
 
+val press_a : unit -> Wire.command
+(** A as a talk presses it: held 160 ms, then 500 ms for the text box to open.
+*)
+
 val talk :
   log:(string -> unit) -> unit -> (unit, Pokemon_engine.Failure.cause) result
 (** Ends at a quiet overworld, or at a battle (a trainer's, which the plan's

@@ -1,7 +1,7 @@
 (** SV trainer battle runner over {!Pokemon_battle.Scripted_battle}: selects
     moves in priority order (rotating past Disabled / 0-PP moves on refusal) and
     sends in healthy party members if the lead faints, until the overworld
-    returns. *)
+    returns. A loss ({!Battle_blackout}) fails the battle. *)
 
 val script : moves:int list -> unit Pokemon_battle.Battle_script.t
 (** Attacks with the move slots [moves] in order (the next on a refusal) and
@@ -9,17 +9,19 @@ val script : moves:int list -> unit Pokemon_battle.Battle_script.t
     {!Battle_level_up_steps.policy}: evolutions run, no move is learned. *)
 
 val run :
-  ?heal_max_uses:int ->
+  ?heal:Heal_policy.Heal_rule.t list ->
+  ?bag_icons:Sv_readers.Battle_bag_icons.t ->
   ?terastallize:bool ->
   ?confirm_intro:bool ->
   ?end_on_dialog:bool ->
   ?double:bool ->
   ?moves:int list ->
+  ?wild_template:Effects.template_hash ->
   picture:Wire.box ->
   log:(string -> unit) ->
   unit ->
   (unit, string) result
-(** Plays the trainer battle to completion with {!script} over [moves], healing
-    ([heal_max_uses]), Terastallizing, confirming the intro, ending at the talk
-    after it ([end_on_dialog]) or playing a double as asked; each option's how
-    is at its definition. *)
+(** Plays the trainer battle with {!script} over [moves]: heals by [heal] (a
+    kind's item found by [bag_icons]), Terastallizes, confirms the intro, ends
+    at the talk after it or plays a double as asked; with [wild_template], a
+    wild battle (its ball button at a menu) is fought, then fails. *)

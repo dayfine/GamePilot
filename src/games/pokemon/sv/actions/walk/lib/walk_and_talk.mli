@@ -15,6 +15,9 @@ type screen = {
       (** {!Sv_readers.Main_menu.cursor} or {!Sv_readers.Menu_highlight.shown}.
       *)
   dialog : Sv_readers.Dialog_box.t;  (** {!Sv_readers.Dialog_box.read}. *)
+  grey_box : bool;
+      (** {!Sv_readers.Dialog_box.grey_box}: a person's light grey box, which a
+          fade to black never reads as. *)
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)
   map : Sv_readers.Map_screen.t;  (** {!Sv_readers.Map_screen.read}. *)
   map_region : Sv_readers.Map_region.t option;
@@ -58,9 +61,16 @@ type game_steps = {
   read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
       (** {!Sv_readers.Map_pokecenter_icons.read} on a fresh frame, while a fly
           puts the map's cursor on a Pokémon Center ({!Overworld_menu.fly}). *)
+  read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
+      (** The fast-travel icons away from the Centers on a fresh frame
+          ({!Sv_readers.Map_fast_travel_icons}), while a fly to a fast-travel
+          place puts the map's cursor on one. *)
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
       (** {!Sv_readers.Ride_indicator.read} on a fresh frame, while a travel
           change has the main menu open ({!Travel_change}). *)
+  read_orthworm : unit -> bool;
+      (** {!Sv_readers.Orthworm_in_sight.shown} on a fresh frame, for a walk's
+          ["end": "orthworm_in_sight"]. *)
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
       (** Run a batch of commands via {!Effects.race}, stopping on the first

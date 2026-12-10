@@ -71,6 +71,7 @@ type probe_spec = Probe.probe_spec = {
 module Line_shares = Line_shares
 module Blob_find = Blob_find
 module Motion_flow = Motion_flow
+module Base64 = Base64
 
 let color_stats_probe = Probe.color_stats_probe
 let template_match_probe = Probe.template_match_probe

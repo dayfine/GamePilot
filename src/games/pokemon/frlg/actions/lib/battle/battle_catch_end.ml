@@ -39,11 +39,15 @@ let probes =
   @ Frlg_readers.Battle_screen.probes @ Frlg_readers.Screen_facts.probes
   @ Frlg_readers.Start_menu.probes
 
-(* The battle's own box on the Switch, the overworld's arrow (mGBA). With an
-   HP box up it is another question: a move to learn (the player's box) or
-   "Use next POKéMON?" (the foe's), where B answers No and flees. *)
+(* The battle's own box on the Switch, the overworld's arrow (mGBA). Which HP
+   boxes are up tells the battle's questions apart: a move to learn has only
+   the player's (the foe fainted), "Use next POKéMON?" only the foe's (the
+   player's battler fainted, B answers No and flees), and the nickname question
+   both, the caught Pokémon back on screen with its box. *)
 let other_yes_no m =
-  Battle_yes_no.move_learn m || Frlg_readers.Battle_screen.foe_box m
+  let foe = Frlg_readers.Battle_screen.foe_box m in
+  (Battle_yes_no.move_learn m && not foe)
+  || (foe && not (Frlg_readers.Battle_screen.player_box_left m))
 
 (* A catch always asks the nickname question first (pokefirered
    battle_script_1.s, [BattleScript_SuccessBallThrow]); a fainted foe or a

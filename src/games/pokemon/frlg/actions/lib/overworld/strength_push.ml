@@ -22,32 +22,6 @@ let args_of a = Action_args.decode ~action:"push_boulder" decode a
 
 module Q = Quiet_overworld
 
-(* After A, the overworld this long quiet means A found nothing to use;
-   Strength's question shows well within the look. *)
-let nothing_quiet_ms = 1000
-let nothing_look_timeout_ms = 3000
-
-(* The fork's A for Strength: 160 ms held, 800 ms released. *)
-let strength_release_ms = 800
-
-(* A, then the quiet watch: nothing showing means no boulder; else YES to
-   "Would you like to use STRENGTH?" (the arrow read, where the fork presses B
-   and gives up after 60 s) and its message closed with the talk settle. *)
-let use_strength ~log direction =
-  M.press ~cooldown_ms:strength_release_ms Wire.A;
-  let s =
-    Q.wait ~quiet_ms:nothing_quiet_ms ~timeout_ms:nothing_look_timeout_ms
-  in
-  log (Printf.sprintf "Boulder: after A for Strength, %s." (Q.describe s));
-  if Q.quiet s ~quiet_ms:nothing_quiet_ms then
-    M.fail "boulder_push"
-      (Printf.sprintf "no boulder %s: A for Strength showed nothing."
-         (Grid_geometry.Direction.name direction));
-  M.answer_yes ~code:"boulder_push"
-    ~taken:(fun m -> not (Frlg_readers.Dialog.dialog_up m))
-    "the boulder's Strength question";
-  M.settle_back ~label:"strength" ~log
-
 let shot () = Option.bind (Effects.read ()) Press.screen
 let wait ms = ignore (Effects.await ~timeout_ms:ms (fun _ -> false))
 
@@ -144,7 +118,7 @@ let note_pushed (t : Checkpoint_state.t) at (a : args) =
   | Error _ -> ()
 
 let pushed (t : Checkpoint_state.t) at (a : args) =
-  if a.activate then use_strength ~log:t.config.log a.direction;
+  if a.activate then Use_strength.use ~log:t.config.log a.direction;
   let p = taps t a in
   t.at <- Some (Boulder_push.walked_to at a.direction p.walked);
   match p.failure with

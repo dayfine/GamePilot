@@ -320,7 +320,10 @@ let () =
       case "execution.menu omitted: accepted" (check_execution {|{}|}) "frlg";
       case "execution.menu short: refused"
         (check_execution {|{"menu": "short"}|})
-        "execution.menu \"short\" is not \"full\"";
+        "execution.menu \"short\" is no Start menu";
+      case "execution.menu before_pokemon: accepted"
+        (check_execution {|{"menu": "before_pokemon"}|})
+        "frlg";
       case "execution.menu non-string: refused"
         (check_execution {|{"menu": 1}|})
         "execution.menu is not a string.";
@@ -330,6 +333,11 @@ let () =
       case "su-01's walks plan on the maps" (walks "su-01.plan.json")
         "lavender_mart_clerk 7; out_of_lavender_mart 1; to_4f_clerk 7; \
          to_4f_clerk.walk 3; out_of_dept_store 3; out_of_dept_store.walk 3";
+      case "su-02"
+        (summary "su-02.plan.json")
+        "frlg; from anywhere outdoors; missing: none";
+      case "su-02's walks plan on the maps" (walks "su-02.plan.json")
+        "to_clerk 5; out_of_center 5";
       case "tt-01"
         (summary "tt-01.plan.json")
         "frlg; from anywhere outdoors; missing: none";

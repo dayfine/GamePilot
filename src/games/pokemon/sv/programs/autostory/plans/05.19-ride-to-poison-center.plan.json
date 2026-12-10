@@ -1,0 +1,147 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "the fork's checkpoint 56 (AutoStory Segment 24, PokemonSV_AutoStory_Segment_24.cpp): fly back to the East Province (Area Three) Watchtower, markers to the Pokecenter, fly_to_overlapping_flypoint; the ride is a route on east_province_three_west (stitched from two map captures on console A, Scarlet, 2026-12-09: tile folders poison (watchtower to the Pokecenter, 5x4) and base (the base's forest, 4x4) in the lab captures folder sv-maps-2026-12-09-east-province-three-west, joined by that folder's combine.py at poison (0, 0) = (553, 126), the watchtower's player icons patched from east_province_three.pgm) first planned by dev/maps/sv_route_plan.py, then straightened by hand",
+    "notes": "Starts where 05.18 ends: in Orthworm's arena after phase 2's talk. Flies to East Province (Area Three) Watchtower (the fork's fly to the fast-travel point, which also clears Pokemon off the minimap), rides west across the plain to the Area Three Pokecenter by the Team Star (Poison) base, flies to its flypoint underfoot (registers it, as the fork's checkpoint 56 ends), then heals at the counter. Ends at the counter on foot, healed. Where it differs: the ride follows map points where the fork walks marker to marker; the heal is not in the fork (the party comes from Orthworm's two battles and Atticus's base is next)."
+  },
+  "checkpoint": {
+    "id": "05.19-ride-to-poison-center",
+    "title": "Ride to the Area Three Pokecenter by the Poison base",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought or fled before the map opens"
+      },
+      {
+        "id": "fly_to_watchtower",
+        "kind": "fly",
+        "why": "to the East Province (Area Three) Watchtower's flypoint, as the fork's fly to the fast-travel point from Orthworm's arena",
+        "args": {
+          "from": "orthworm_arena",
+          "to": "area_three_watchtower"
+        }
+      },
+      {
+        "id": "ride_to_center",
+        "kind": "walk",
+        "why": "north-west off the watchtower's hill and west across the plain to the Pokecenter, ending within 5 px of its icon, where its flypoint registers",
+        "args": {
+          "map": "east_province_three_west",
+          "by": "ride",
+          "route": [
+            {
+              "name": "tower_north",
+              "to": [1315, 596],
+              "radius": 8
+            },
+            {
+              "name": "tower_road_nw",
+              "to": [1288, 569],
+              "radius": 10
+            },
+            {
+              "name": "plain_ne",
+              "to": [1239, 485],
+              "radius": 8
+            },
+            {
+              "name": "plain_rise",
+              "to": [1212, 457],
+              "radius": 8
+            },
+            {
+              "name": "plain_north",
+              "to": [1181, 451],
+              "radius": 8
+            },
+            {
+              "name": "plain_mid",
+              "to": [1131, 451],
+              "radius": 8
+            },
+            {
+              "name": "plain_mid_w",
+              "to": [1077, 451],
+              "radius": 8
+            },
+            {
+              "name": "plain_west",
+              "to": [1023, 458],
+              "radius": 8
+            },
+            {
+              "name": "hill_east",
+              "to": [988, 458],
+              "radius": 8
+            },
+            {
+              "name": "hill_north",
+              "to": [960, 444],
+              "radius": 8
+            },
+            {
+              "name": "center_east",
+              "to": [938, 430],
+              "radius": 8
+            },
+            {
+              "name": "center_road",
+              "to": [915, 418],
+              "radius": 6
+            },
+            {
+              "name": "center_steps",
+              "to": [903, 402],
+              "radius": 5
+            },
+            {
+              "name": "center",
+              "to": [899, 394],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "register_flypoint",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "fly to the flypoint the player stands on, as the fork's checkpoint 56 ends: it registers the Area Three Pokecenter and lands facing the camera with the counter behind"
+      },
+      {
+        "id": "to_nurse",
+        "kind": "walk",
+        "why": "north (camera-forward) from the flypoint into the counter behind the player, pressing A until the nurse talks",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "A through the nurse's talk, yes to resting the party, and the heal",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "after_heal",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines to the overworld (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

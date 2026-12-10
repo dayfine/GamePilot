@@ -1,5 +1,8 @@
 module R = Action_requests
 
+let ( let* ) = Result.bind
+let ( let+ ) r f = Result.map f r
+
 type context = {
   log : string -> unit;
   party : Party_roster.t ref;
@@ -131,6 +134,24 @@ let after_deposit party (targets : Pc_deposit_steps.target list) =
     (Party_roster.of_list kept)
     targets
 
+(* One member, placed in its slot by MOVE POKéMON ({!Party_to_box}). *)
+let deposit_to ctx targets to_ =
+  let stored =
+    match targets with
+    | [ (t : Pc_deposit_steps.target) ] ->
+        let* slot =
+          Deposit_target.slot (Text_data.species_names ()) t.species to_
+        in
+        let steps = Move_pokemon.screen_game_steps ~log:ctx.log in
+        let+ k = Party_to_box.run ~log:ctx.log steps t slot in
+        Pc_deposit_steps.in_slot ~slot:k t.species
+    | _ ->
+        Error (Pokemon_engine.Failure.cause "bad_args" "to stores one member")
+  in
+  match stored with
+  | Ok t -> ctx.party := after_deposit !(ctx.party) [ t ]
+  | Error cause -> raise (Menu_input.Action_failed cause)
+
 let facing ctx =
   Option.value (ctx.facing ()) ~default:Grid_geometry.Direction.North
 
@@ -138,8 +159,9 @@ let body ctx (request : R.t) () =
   let log = ctx.log in
   match request with
   | Mart plan -> mart ctx plan
-  | Use_item { item; on } ->
-      Party_actions.use ~log ~item ~slot:(Option.map (resolve ctx) on)
+  | Use_item { item; on; if_held } ->
+      Party_actions.use_item ~log ~if_held ~item
+        ~slot:(Option.map (resolve ctx) on)
   | Give_bag_item { item; to_ } ->
       Party_actions.give ~log ~item ~slot:(resolve ctx to_)
   | Party_swap s -> swap ctx s
@@ -154,10 +176,11 @@ let body ctx (request : R.t) () =
       Spin_for_encounter.spin ~log ~facing:(facing ctx) ~max_batches
   | Cut_tree d -> Cut_tree.cut ~log d
   | Surf -> Surf.surf ~log
-  | Pc_deposit deposit ->
+  | Pc_deposit (deposit, None) ->
       let targets = deposited ctx deposit in
       Pc_deposit.deposit_targets ~log targets;
       ctx.party := after_deposit !(ctx.party) targets
+  | Pc_deposit (deposit, Some to_) -> deposit_to ctx (deposited ctx deposit) to_
   | Pc_withdraw picks ->
       let species = Pc_withdraw.withdraw_all ~log picks in
       ctx.party := List.fold_left Party_roster.add !(ctx.party) species
@@ -194,3 +217,5 @@ let handlers ctx =
   @ Ace_code.handlers ~log:ctx.log ~options:ctx.options
   @ Ace_item.handlers ~log:ctx.log ~options:ctx.options
   @ Fossil_revival_steps.handlers ~log:ctx.log ~options:ctx.options
+  @ Overworld_return.handlers ~log:ctx.log
+  @ Talk_check.handlers ~log:ctx.log

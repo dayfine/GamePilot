@@ -1,0 +1,51 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "02-ho-oh",
+    "title": "At Navel Rock Summit before Ho-Oh: hard reset timed for a shiny Ho-Oh, caught, summary star checked, saved",
+    "events": [
+      {
+        "id": "cure",
+        "fragment": "cure_party",
+        "args": {
+          "item": "full-heal"
+        }
+      },
+      {
+        "id": "save_cured",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Each RNG attempt resets the console and boots this save: the cure must be in it."
+      },
+      {
+        "id": "static_rng",
+        "time_limit_s": 1800,
+        "kind": "game_action",
+        "action": "static_rng",
+        "args": {
+          "species": "ho-oh",
+          "advances": [900, 4000],
+          "ball": "luxury-ball",
+          "balls": 99,
+          "catch_mode": "phase1",
+          "visual_shiny_check": true,
+          "cal_ball_row": 1,
+          "attempts": 25
+        },
+        "why": "Hard-reset and time the title screen and Start-menu wait for the soonest shiny Method 1 Ho-Oh (Lv 70, pret NavelRock_Summit/scripts.inc: setwildbattle SPECIES_HO_OH, 70) matching the save's TID/SID (--options tid/sid, GAMEPILOT_FRLG_TID/SID or trainer_ids.json). Note: Ho-Oh triggers on stepping forward onto the summit coord event at (9, 12) rather than pressing A, so running this live requires a step trigger in Static_encounter_presses (or testing once added). Moveset hazard: Lv 70 Ho-Oh knows Recover, Fire Blast, Sunny Day, and Swift \u2014 Recover undoes False Swipe and Sunny Day + Fire Blast is a 4x lethal hazard for a Phase 1 Parasect (and threatens Scyther) if Ho-Oh wakes up."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "draft",
+    "preconditions": {
+      "free_party_slots": 1
+    },
+    "notes": "Draft plan for Navel Rock Summit Ho-Oh (MysticTicket). Omit start pose until NavelRock_* maps are exported in third_party/PokemonSimulation/data/games/frlg/maps/base/. Save at NavelRock_Summit (9, 13) facing north (one tile south of Ho-Oh's coord event at (9, 12)) with at least one free party slot, sound set to Mono, and button mode Help. No Escape Rope step after Ho-Oh: pret/pokefirered sets allow_escaping=false on all 22 NavelRock_* maps, so Escape Rope and Dig cannot be used inside Navel Rock; 03-lugia-front walks back down SummitPath_5F..2F to NavelRock_Fork instead. Because Lv 70 Ho-Oh has Recover, Fire Blast, Sunny Day, and Swift, Phase 1 Parasect/Scyther is vulnerable to Fire Blast on wakeup and Recover resets HP; see docs/roadmap/frlg-navel-rock.md for catcher and Master Ball trade-offs. static_rng's time_limit_s, 30 min: matches 32-articuno and 01-static-rng."
+  }
+}

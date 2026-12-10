@@ -1,0 +1,10 @@
+(library
+ (name grid_sim_fixtures)
+ (modules screen_timeline overworld_game overworld_sim)
+ (libraries
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.grid_geometry
+  gamepilot.grid_maps
+  gamepilot.grid_planning
+  gamepilot.pokemon_engine))

@@ -253,8 +253,6 @@ let park_shiny (steps : Wild_rng.game_steps) ~attempts ~party =
       park_attempt ~log:steps.log ~party ~left:attempts pc detect
   | _ -> Error "Static RNG: parking on a shiny needs visual_shiny_check."
 
-let is_retryable e = Wild_rng.(e = Not_shiny || e = Not_shiny_intro)
-
 let run game_steps ~attempts (plan : Capture_plan.t) ~party =
   if party >= Capture.party_size then
     { end_ = Wild_rng.Party_full; attempts = 0; capture = None }
@@ -265,7 +263,7 @@ let run game_steps ~attempts (plan : Capture_plan.t) ~party =
         Wild_rng.run ~label:"Static RNG" ~attempt:n ~total:attempts game_steps
           single_plan ~party
       in
-      if n < attempts && is_retryable r.end_ then loop (n + 1)
+      if n < attempts && Wild_rng.is_miss r.end_ then loop (n + 1)
       else { end_ = r.end_; attempts = n; capture = r.capture }
     in
     loop 1
@@ -278,6 +276,7 @@ let failure_code = function
   | Capture_ended e -> Some ("static_rng_" ^ Capture.end_name e)
   | Party_full -> Some "static_rng_party_full"
   | Shiny_needs_takeover _ -> Some Pokemon_engine.needs_takeover_code
+  | Shiny_lost _ -> Some "static_rng_shiny_lost"
 
 let message r =
   match r.end_ with
@@ -297,3 +296,4 @@ let message r =
   | Party_full ->
       "Static RNG: the party is full; the catch's summary needs a slot."
   | Shiny_needs_takeover why -> "Static RNG: shiny left for a person: " ^ why
+  | Shiny_lost why -> "Static RNG: the last attempt's shiny was lost: " ^ why

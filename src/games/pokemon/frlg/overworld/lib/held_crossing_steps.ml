@@ -48,6 +48,9 @@ let walker d seen : Grid_walker.Leg_walker.t =
 
 let fresh () = { read_at = None; fought = None }
 
+(* The last hold's start and its time a tile, for a text read after it. *)
+type hold_timing = { start : float; tile_ms : int }
+
 let fought seen =
   Option.value seen.fought
     ~default:
@@ -74,7 +77,7 @@ let hold_spec d ~facing leg =
   | Error e -> Error e
 
 (* Holds [leg] whole, open and stopping at its first interrupt. *)
-let hold_leg d facing (leg : Trainer_crossing.leg) =
+let hold_leg d facing last_hold (leg : Trainer_crossing.leg) =
   match hold_spec d ~facing:!facing leg with
   | Error e -> Error (Failure.cause "route_unsupported" e)
   | Ok (spec, turn_first) ->
@@ -85,19 +88,37 @@ let hold_leg d facing (leg : Trainer_crossing.leg) =
       let seen = fresh () in
       let spec = { spec with stop_on_interrupt = true; to_wall = false } in
       let start = Effects.now () in
+      last_hold := Some { start; tile_ms = spec.tile_ms };
       let result = Grid_walker.Leg_walker.walk_leg (walker d seen) spec in
       Ok (held_after seen ~start spec result)
 
 let after_hold_watch_ms = 3500
 
-let watch_after d () : Held_crossing.after =
+(* The text's time from the hold's start, and the hold's time a tile; with no
+   hold timed, as late as can be: the leg's end. *)
+let text_timing last_hold seen =
+  match (last_hold, seen.read_at) with
+  | Some h, Some t -> (Float.to_int (t -. h.start), h.tile_ms)
+  | _ -> (max_int, 0)
+
+let trainer_after last_hold seen fought : Held_crossing.after =
+  let elapsed_ms, tile_ms = text_timing last_hold seen in
+  Trainer_after { elapsed_ms; tile_ms; fought }
+
+let watch_after d last_hold () : Held_crossing.after =
   let seen = fresh () in
   ignore
     (Grid_walker.Leg_walker.clear_late_interrupts (walker d seen)
        ~watch_ms:after_hold_watch_ms
       : int);
-  match seen.fought with Some f -> Trainer_after f | None -> Quiet
+  match seen.fought with
+  | Some f -> trainer_after !last_hold seen f
+  | None -> Quiet
 
 let make d ~facing : Held_crossing.game_steps =
-  let facing = ref facing in
-  { hold_leg = hold_leg d facing; watch_after = watch_after d; log = d.log }
+  let facing = ref facing and last_hold = ref None in
+  {
+    hold_leg = hold_leg d facing last_hold;
+    watch_after = watch_after d last_hold;
+    log = d.log;
+  }

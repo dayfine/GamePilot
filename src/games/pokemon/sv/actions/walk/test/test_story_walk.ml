@@ -364,14 +364,16 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_screen;
     read_position =
       (fun ~map:_ ~last:_ -> assert_failure "unexpected position read");
-    (* No battle on screen: ensure_overworld looks for one first. *)
+    (* No battle on screen: ensure_overworld's wait fails before it looks. *)
     read_battle_slot = (fun () -> None);
     read_map_position = (fun ~map:_ ~around:_ -> None);
     read_north_by_map = (fun () -> None);
     read_move_slot = (fun () -> assert_failure "unexpected move read");
     level_up = unexpected_level_up;
     read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
+    read_fast_travel_icons = (fun () -> assert_failure "unexpected icon read");
     read_ride = (fun () -> assert_failure "unexpected ride read");
+    read_orthworm = (fun () -> assert_failure "unexpected Orthworm read");
     submit;
     race = (fun _ ~stop:_ -> assert_failure "unexpected race");
     now = (fun () -> !clock);
@@ -502,7 +504,9 @@ let recording_game_steps ?(riding = false) ?(refuse = false) ?ride
       read_move_slot = (fun () -> assert_failure "unexpected move read");
       level_up = unexpected_level_up;
       read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
+      read_fast_travel_icons = (fun () -> assert_failure "unexpected icon read");
       read_ride;
+      read_orthworm = (fun () -> assert_failure "unexpected Orthworm read");
       submit = record;
       race =
         (fun cs ~stop ->
@@ -563,6 +567,35 @@ let test_jump_holds_b _ =
   in
   ignore (walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false walk);
   assert_that !sent (equal_to ~printer:sent_printer [ Jump { hold_ms = 1600 } ])
+
+(* A walk that ends looking for Orthworm, reading [frames] one by one (100 ms
+   each, then no Orthworm): passes on 2 in a row within 3 s, else
+   walk_no_end. *)
+let looks_for_orthworm frames =
+  let steps, _ = recording_game_steps ~riding:true () in
+  let clock = ref 0. and left = ref frames in
+  let read_orthworm () =
+    clock := !clock +. 100.;
+    match !left with
+    | seen :: rest ->
+        left := rest;
+        seen
+    | [] -> false
+  in
+  let steps = { steps with read_orthworm; now = (fun () -> !clock) } in
+  walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false
+    (forward ~until:Orthworm_in_sight Ride)
+  |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+
+let orthworm_twice_in_a_row _ =
+  assert_that
+    (looks_for_orthworm [ false; true; false; true; true ])
+    (is_ok_and_holds (equal_to ~printer:travel_printer Ride))
+
+let orthworm_never_twice _ =
+  assert_that
+    (looks_for_orthworm (List.init 40 (fun i -> i mod 2 = 0)))
+    (is_error_and_holds (equal_to ~printer:Fun.id "walk_no_end"))
 
 (* A dash leg south: the minimap's N reads pi, so the camera faces south
    with no push. *)
@@ -713,6 +746,8 @@ let travel_cases =
     >:: ride_after_event ~riding:true
           ~sends:(menu_read @ [ Stick { hold_ms = 2000 } ]);
     "a jump stick move holds B with the stick" >:: test_jump_holds_b;
+    "Orthworm on two frames in a row ends the walk" >:: orthworm_twice_in_a_row;
+    "Orthworm never twice in a row: walk_no_end" >:: orthworm_never_twice;
     "on foot, a ride walk mounts first (the menu read, Plus, 1.5 s)"
     >:: walks_to ~from:On_foot Ride
           ~sends:(menu_read @ [ mount; Stick { hold_ms = 2000 } ])
@@ -974,8 +1009,44 @@ let leg_on_foot_runs_through _ =
     (is_ok_and_holds (equal_to ~printer:travel_printer On_foot));
   assert_that g.holds (equal_to ~printer:holds_printer [ 10_000 ])
 
+(* ensure_overworld started in a wild battle's intro (99.80 testing-2, a
+   Foongus by the fence): the fade reads as the teal box printing, with no
+   overworld and no battle menu, for longer than ensure_overworld's 3 s
+   wait. It waits the intro out for the menu, fights, and is done once the
+   overworld is back, where it failed in the intro. *)
+let intro_game_steps g ~menu_at : WT.game_steps =
+  let steps = leg_game_steps g ~cut_ms:0 ~after_cut:ignore in
+  let in_intro () = g.battle && g.clock < menu_at in
+  {
+    steps with
+    read_screen =
+      (fun () ->
+        if in_intro () then { WT.nothing with dialog = Printing }
+        else leg_screen g);
+    read_battle_slot =
+      (fun () -> if g.battle && not (in_intro ()) then Some 0 else None);
+  }
+
+let ensure_overworld_fights_after_intro _ =
+  let g = { (leg_game ~cuts:0) with battle = true } in
+  let steps = intro_game_steps g ~menu_at:6_000. in
+  assert_that
+    (WT.ensure_overworld steps ~name:"w"
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
+    (is_ok_and_holds (equal_to ()));
+  assert_that g.presses (equal_to ~printer:sent_printer [ Another_press ]);
+  assert_that
+    (List.filter (String.starts_with ~prefix:"SV w: ") g.lines)
+    (equal_to ~printer:[%show: string list]
+       [
+         "SV w: wild battle interrupted the walk; fighting.";
+         "SV w: won wild battle in 1 turn(s); back in the overworld.";
+       ])
+
 let leg_cases =
   [
+    "ensure_overworld in a wild battle's intro waits for the menu and fights"
+    >:: ensure_overworld_fights_after_intro;
     "a wild battle cuts into a ride's leg: fought, then the time left"
     >:: leg_resumes_after_a_battle;
     "a leg cut into again and again fails (leg_interrupted)"

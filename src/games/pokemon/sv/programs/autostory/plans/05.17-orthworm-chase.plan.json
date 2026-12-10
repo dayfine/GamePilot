@@ -1,0 +1,63 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "console A 2026-12-08: the user's fast hand drive (pad-p3-2259), simplified to 5 legs, run by script (legs.py) before this plan",
+    "notes": "Starts where 05.16-orthworm-tunnel ends, outside the tunnel at (540, 200) on foot. Walks to (546, 204), mounts, and dashes hole 1 -> hole 2 in one steered charge (camera turned once, to 78 deg; no stops). Orthworm gives up and comes up on the ground north of hole 2. The last event turns the camera north so the end frame shows Orthworm on the ground. 05.18 rides into it for the scene and the battle."
+  },
+  "checkpoint": {
+    "id": "05.17-orthworm-chase",
+    "title": "Orthworm phase 2: chase it out of the holes",
+    "events": [
+      {
+        "id": "to_start",
+        "kind": "walk",
+        "why": "walk out of the no-ride strip to the dash's start point (546, 204)",
+        "time_limit_s": 60,
+        "args": {
+          "map": "east_province_three",
+          "by": "on_foot",
+          "start": [540, 200],
+          "route": [
+            {
+              "name": "start",
+              "to": [546, 204],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "chase",
+        "kind": "walk",
+        "why": "one dash through hole 1 and hole 2 with no stop (78, 141, 100, 62, 21 deg)",
+        "time_limit_s": 60,
+        "args": {
+          "by": "dash",
+          "legs": [
+            [78, 2100],
+            [141, 1600],
+            [100, 1600],
+            [62, 2100],
+            [21, 1500]
+          ]
+        }
+      },
+      {
+        "id": "look",
+        "kind": "walk",
+        "why": "camera north: Orthworm on the ground in the end frame",
+        "time_limit_s": 30,
+        "args": {
+          "by": "ride",
+          "legs": [
+            [10, 100]
+          ]
+        }
+      }
+    ]
+  }
+}

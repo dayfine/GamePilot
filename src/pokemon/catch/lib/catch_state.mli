@@ -64,6 +64,14 @@ type t = {
           (no PP left, read when the move was chosen): the policy never picks
           one again, and falls back as it does when that role's Pokémon has
           fainted or its counted PP ran out. *)
+  hp_seen : (int * float) list;
+      (** [(party slot, HP ratio)] each member had when last seen on the field
+          at an action menu, as {!Catch_runner} keeps it; a slot not listed is
+          unseen. *)
+  largest_hit : (int * float) list;
+      (** [(party slot, HP ratio)] the most each member lost in one turn so far
+          (a faint counts the HP it had), as {!Catch_runner} keeps it; read by
+          {!Member_hits}. A slot not listed took no hit yet. *)
 }
 (** Observed battle state at an action menu. *)
 
@@ -77,8 +85,15 @@ val observed :
   t
 (** The state a game's steps read at an action menu: no fainted slots, and the
     counts {!Pokemon_catch.Catch_runner} keeps itself (setup, wall heals, status
-    uses and misses, moves out of PP) at zero for the runner to fill in, and no
-    medicines. *)
+    uses and misses, moves out of PP, HP seen and hits taken) at zero for the
+    runner to fill in, and no medicines. *)
+
+val is_fainted : t -> int -> bool
+(** Whether the party slot is listed in [fainted]. *)
+
+val move_out : t -> int -> int -> bool
+(** [move_out state slot move_slot]: whether the move is listed in [moves_out].
+*)
 
 type setup_config = {
   slot : int;  (** 1-based party slot that uses the setup move. *)
@@ -86,7 +101,8 @@ type setup_config = {
       (** 1-based move slot of the setup move (e.g. Swords Dance). *)
   uses : int;  (** Number of setup turns to execute before chipping. *)
   require_status : bool;
-      (** When [true], apply status (e.g. Sleep) before setting up. *)
+      (** When [true], apply status (e.g. Sleep) before setting up; with no
+          status user left, setup is skipped. *)
 }
 (** Configuration for an optional stat-boosting setup phase during the foe's
     first sleep (e.g. 2× Swords Dance before False Swiping). *)
@@ -109,8 +125,8 @@ type heavy_chipper_config = {
       (** Stop heavy-chipping once the foe's HP ratio is at or below this floor
           (e.g. [0.30] for 30%) so a critical hit cannot KO the target. *)
   require_status : bool;
-      (** When [true], apply a status condition before sending in the chipper.
-      *)
+      (** When [true], apply a status condition before sending in the chipper
+          while a status user is left. *)
 }
 (** Configuration for an optional bruiser/tank that winds a healthy foe down to
     [foe_hp_floor] before handing off to {!false_swipe_config}. *)
@@ -119,8 +135,9 @@ type false_swipe_config = {
   slot : int;  (** 1-based party slot of the False Swipe user. *)
   move_slot : int;  (** 1-based move slot of False Swipe. *)
   require_status : bool;
-      (** When [true], apply a status condition before sending in the False
-          Swiper and switch to a healthy wall before throwing balls. *)
+      (** When [true], apply a status before sending in the False Swiper while a
+          status user is left, and switch to a healthy wall before throwing
+          balls. *)
   hp_floor : float;
       (** Minimum HP ratio before retreating to the wall (or healing). *)
 }
@@ -147,8 +164,8 @@ type policy = {
   status_tries : int option;
       (** Consecutive status turns that may leave the foe without a status
           before that status move is given up; once every configured status move
-          is given up this way, the policy pauses instead of burning turns.
-          [None] never gives a status move up for missing. *)
+          is given up this way, the catch goes on without a status. [None] never
+          gives a status move up for missing. *)
   setup : setup_config option;
       (** Optional stat-boosting setup phase (e.g. Swords Dance) executed during
           the foe's first sleep before chipping. *)
@@ -197,6 +214,11 @@ type policy = {
           members can fight than this reserve: a faint brings the next in for no
           turn, a heal costs a ball. [Some 0] never heals then; [None] always
           heals. *)
+  lasting_status_move : int option;
+      (** Optional move slot of [status_setter]'s lasting status move (e.g. Stun
+          Spore: paralysis does not wear off), used instead of its own move once
+          the status user could move only {!Member_hits.few_moves} times more.
+      *)
 }
 (** Complete catching strategy for a target encounter. *)
 
@@ -209,7 +231,8 @@ type command =
   | Use_medicine of string
       (** Use the named medicine from the Bag on the active member. *)
   | Pause_for_user of string
-      (** Stop automation safely and hand control back to the player. *)
+      (** Stop automation safely and hand control back to the player: only at
+          [max_turns] or [max_balls]. *)
 
 val describe_command : command -> string
 (** Short human-readable description of a {!command} for logs. *)

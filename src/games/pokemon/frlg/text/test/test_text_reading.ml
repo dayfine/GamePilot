@@ -26,6 +26,7 @@ let screens =
     "pokedex_list";
     "pokedex_numbers";
     "pc_message";
+    "dialog";
     "player_pc_menu";
     "naming_entry";
     "box_title";
@@ -112,9 +113,16 @@ let frames =
         ("fixtures/" ^ screen ^ ".probes.jsonl"))
     screens
 
+let dialog_prefix = "dialog."
+let is_dialog e = String.starts_with ~prefix:dialog_prefix e.line
+
+let dialog_line e =
+  let n = String.length dialog_prefix in
+  int_of_string (String.sub e.line n (String.length e.line - n))
+
 (* The candidates are the line's probes in the frame: the spec drew them. An
    image probed for several screens has their probes together. *)
-let reading (e : expectation) =
+let frame_of (e : expectation) =
   let probes =
     List.concat_map
       (fun (image, probes) -> if image = e.image then probes else [])
@@ -131,20 +139,55 @@ let reading (e : expectation) =
         else None)
       probes
   in
-  let m : Effects.measurements = { seq = 0; t_ms = 0.; probes } in
-  let picked =
-    if e.line = mail_field then Mail_fields.pick glyphs candidates m
-    else if e.line = "pc_box_title" then Box_title.pick glyphs candidates m
-    else if String.starts_with ~prefix:"naming_entry." e.line then
-      let line, max_score = line_of_id e.line in
-      Line_reading.pick_preferring ~max_score line
-        (List.filter (fun c -> c <> " ") candidates)
-        ~fallback:[ " " ] m
-    else
-      let line, max_score = line_of_id e.line in
-      Line_reading.pick ~max_score line candidates m
+  (candidates, ({ seq = 0; t_ms = 0.; probes } : Effects.measurements))
+
+let picked (e : expectation) =
+  let candidates, m = frame_of e in
+  if e.line = mail_field then Mail_fields.pick glyphs candidates m
+  else if is_dialog e then Dialog_lines.pick glyphs (dialog_line e) candidates m
+  else if e.line = "pc_box_title" then Box_title.pick glyphs candidates m
+  else if String.starts_with ~prefix:"naming_entry." e.line then
+    let line, max_score = line_of_id e.line in
+    Line_reading.pick_preferring ~max_score line
+      (List.filter (fun c -> c <> " ") candidates)
+      ~fallback:[ " " ] m
+  else
+    let line, max_score = line_of_id e.line in
+    Line_reading.pick ~max_score line candidates m
+
+let reading e =
+  match picked e with Read { text; _ } -> text | No_match _ -> "-"
+
+(* The message box's headroom: the weakest score of a line read right
+   against the strongest of a candidate the line does not show (known misses
+   aside). *)
+let score_of : Line_reading.reading -> float = function
+  | Read { score; _ } | No_match { score; _ } -> score
+
+let print_dialog_headroom () =
+  let dialog =
+    List.filter (fun e -> is_dialog e && e.reads = e.shows) expectations
   in
-  match picked with Read { text; _ } -> text | No_match _ -> "-"
+  let right =
+    List.filter_map
+      (fun e -> if e.shows = "-" then None else Some (score_of (picked e)))
+      dialog
+  and wrong =
+    List.map
+      (fun e ->
+        let candidates, m = frame_of e in
+        score_of
+          (Dialog_lines.pick glyphs (dialog_line e)
+             (List.filter (fun c -> c <> e.shows) candidates)
+             m))
+      dialog
+  in
+  Printf.printf
+    "dialog: right reads score %.4f at most, a candidate the line does not \
+     show %.4f at least (max_score %.4f)\n"
+    (List.fold_left Float.max 0. right)
+    (List.fold_left Float.min Float.infinity wrong)
+    Dialog_lines.max_score
 
 let source image = List.hd (String.split_on_char '/' image)
 
@@ -162,6 +205,7 @@ let print_accuracy () =
 
 let () =
   print_accuracy ();
+  print_dialog_headroom ();
   Table_test.run "text_reading"
     (List.map
        (fun e ->

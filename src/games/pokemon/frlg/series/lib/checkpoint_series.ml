@@ -102,6 +102,7 @@ let finish_attempts cp n (attempt, (record, outcome), verdict) =
    decides; the last attempt's folder and the run's outcome, noted in that
    folder's summary.txt. [Error] when an attempt's folder could not be made. *)
 let attempts setup cp n ~trial_ctx ~progress =
+  Party_upkeep.before_run setup cp;
   let rec go tried =
     let attempt = List.length tried + 1 in
     let already_at_start =
@@ -158,17 +159,22 @@ let census_stale (setup : Run.setup) =
         (Census_cache.mark_pass (Console id))
   | _ -> ()
 
-(* The last passing run's record, for a caller that reads what it kept. *)
-let last_pass runs =
-  List.find_map
+(* The records of the passing runs, in order. *)
+let passes runs =
+  List.filter_map
     (fun (record, o) -> match o with Run.Passed _ -> Some record | _ -> None)
-    (List.rev runs)
+    runs
+
+(* The last passing run's record, for a caller that reads what it kept. *)
+let last_pass runs = List.nth_opt (List.rev (passes runs)) 0
 
 let on_pass ?passed ~last_at (setup : Run.setup) (cp : Run.checkpoint) ~next
     runs =
   Option.iter (fun f -> Option.iter f (last_pass runs)) passed;
   last_at := Run.carried_position setup cp runs;
+  let held = Party_upkeep.held setup in
   if cp.id <> Census_command.id then census_stale setup;
+  Party_upkeep.after_pass setup cp (passes runs) held;
   if Event_range.keeps_end (Run.partial_range cp) setup.policy then
     keep_uncapped_end setup cp.id ~next runs
 
@@ -203,6 +209,8 @@ let rounds_ended ~last_at (setup : Run.setup) (cp : Run.checkpoint) chain ~next
     (Run.capped_note setup cp);
   chain :=
     Chain_progress.end_rounds !chain ~passed ~now_ms:(Run_record.now_ms ());
+  (* A round's pass changes the party in ways its plan does not count. *)
+  Party_upkeep.forget setup;
   if passed then (
     last_at := Run.carried_position setup cp runs;
     census_stale setup);
@@ -286,5 +294,6 @@ let run ?passed ~plan_dir (setup : Run.setup) ids ~after =
       ~override:(repeat_if_needed ~last_at setup)
       hooks ids
   in
+  if not passed then Party_upkeep.forget setup;
   Series_daemons.finish_series setup.daemons ~close_game:setup.close_game
     ?tile:setup.home_tile ~passed ()

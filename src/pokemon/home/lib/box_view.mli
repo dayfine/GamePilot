@@ -11,6 +11,16 @@ type pane =
 type slot = { pane : pane; row : int; col : int }
 (** A slot of a box, row and column 0-based from the top left. *)
 
+type rgb_bounds = {
+  min_r : int;
+  min_g : int;
+  min_b : int;
+  max_r : int;
+  max_g : int;
+  max_b : int;
+}
+(** A colour range, each channel's bounds inclusive. *)
+
 val columns : int
 (** 6. *)
 

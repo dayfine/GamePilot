@@ -45,6 +45,9 @@
  (copy ../../programs/supplies/plans/su-01.plan.json su-01.plan.json))
 
 (rule
+ (copy ../../programs/supplies/plans/su-02.plan.json su-02.plan.json))
+
+(rule
  (copy
   ../../programs/catcher_prep/plans/01-catch-paras.plan.json
   01-catch-paras.plan.json))
@@ -91,6 +94,7 @@
   08-activate-and-verify.plan.json
   tt-01.plan.json
   su-01.plan.json
+  su-02.plan.json
   16-switch-magnemite.plan.json
   17-switch-pikachu.plan.json
   18-switch-magneton.plan.json)
@@ -153,6 +157,7 @@
  (modules test_console_start)
  (deps
   tt-01.plan.json
+  su-02.plan.json
   01-celadon-setup.plan.json
   02-trade-farfetchd.plan.json
   03-trade-mr-mime.plan.json
@@ -306,6 +311,17 @@
   gamepilot.frlg_checkpoints))
 
 (test
+ (name test_party_effects)
+ (modules test_party_effects)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.room_policy
+  gamepilot.run_options
+  gamepilot.frlg_checkpoints))
+
+(test
  (name test_party_room_pairing)
  (modules test_party_room_pairing)
  (libraries yojson ounit2 matchers gamepilot.frlg_checkpoints))
@@ -332,3 +348,60 @@
   gamepilot.frlg_actions
   gamepilot.frlg_checkpoints
   frlg_overworld_fixtures))
+
+(executable
+ (name walk_plans)
+ (modules sim_walk fault_sweep walk_plans)
+ (libraries
+  gamepilot.json_field
+  gamepilot.frlg_actions
+  gamepilot.grid_geometry
+  gamepilot.grid_maps
+  gamepilot.grid_planning
+  gamepilot.pokemon_engine
+  gamepilot.frlg_overworld
+  gamepilot.frlg_checkpoints
+  frlg_overworld_fixtures))
+
+; walk_plans reads PokemonSimulation's maps, outside this dune project:
+; (universe) reruns the rule every test run, as for plans.txt. It writes the
+; clean walks and their fault sweep from one planning of each route.
+
+(rule
+ (targets plan_walks.txt plan_faults.txt)
+ (deps
+  (universe)
+  (glob_files_rec ../../programs/*.plan.json)
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (action
+  (run ./walk_plans.exe ../../programs plan_walks.txt plan_faults.txt)))
+
+(rule
+ (alias runtest)
+ (action
+  (diff plan_walks.golden plan_walks.txt)))
+
+(rule
+ (alias runtest)
+ (action
+  (diff plan_faults.golden plan_faults.txt)))
+
+; The walk test's own cases (walk_cases/<case>/plans): legs short of their
+; declared end fail, as the runner fails them. Their fault sweep is written
+; but not checked.
+
+(rule
+ (targets walk_cases.txt walk_cases_faults.txt)
+ (deps
+  (universe)
+  (glob_files_rec walk_cases/*.plan.json))
+ (action
+  (run ./walk_plans.exe walk_cases walk_cases.txt walk_cases_faults.txt)))
+
+(rule
+ (alias runtest)
+ (action
+  (diff walk_cases.golden walk_cases.txt)))

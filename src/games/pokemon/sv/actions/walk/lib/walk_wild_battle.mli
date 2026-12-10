@@ -10,6 +10,9 @@ type screen = Story_walk.screen = { dialog : bool; overworld : bool }
 
 type game_steps = {
   read_screen : unit -> screen;
+  read_grey_box : unit -> bool;
+      (** {!Sv_readers.Dialog_box.grey_box}: a person's light grey box shows.
+          Off the overworld, only it is the expected talk. *)
   read_battle_slot : unit -> int option;
       (** {!Sv_readers.Battle_menu.read}: the selected slot, 0 Fight .. 3 Run.
       *)
@@ -31,9 +34,9 @@ val check_interrupt :
   unit ->
   (Map_walk.interrupt, Engine_run.Failure.cause) result
 (** When a walk or ride leaves the overworld: a wild battle ended
-    ([Battle_over]), the expected dialog ([Talk_started]), or a dialog over the
-    overworld with no talk expected gone through
-    ({!After_wild_win.clear_dialog}). [Error] when one does not end in time. *)
+    ([Battle_over]), the expected dialog ([Talk_started], {!Talk_confirm.held}
+    if over the overworld), or a dialog over the overworld with no talk expected
+    gone through ({!After_wild_win.clear_dialog}); [Error] past the time. *)
 
 val clear : game_steps -> (unit, Engine_run.Failure.cause) result
 (** After a failed end save: presses B (closing the ball wheel the save's X

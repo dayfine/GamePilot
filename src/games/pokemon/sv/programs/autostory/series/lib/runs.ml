@@ -259,8 +259,8 @@ let replay_decls =
   Sv_actions.New_game_choices.decls
   @ [ Sv_actions.Game_choice.decl; Sv_actions.Starter_choice.decl ]
 
-let replay ?(reload = false) ?(save_end = false) ?(check_game = false) wirelog
-    file args =
+let replay ?(reload = false) ?(save_end = false) ?(check_game = false)
+    ?new_probes ?new_templates wirelog file args =
   let* pairs =
     Engine_expand.Table_decode.all_ok (List.map Run_options.pair args)
   in
@@ -268,6 +268,6 @@ let replay ?(reload = false) ?(save_end = false) ?(check_game = false) wirelog
   let* plan = Series.read_plan file in
   let* log = Replay.log_of_file wirelog in
   let* inputs = Sv_inputs.read ~options [ plan ] in
-  Replay.check_with_backend log
+  Replay.check_with_backend ?new_probes ?new_templates log
     (replay_attempt ~reload ~save_end ~check_game
        ~dir:(Filename.dirname wirelog) inputs plan.checkpoint)

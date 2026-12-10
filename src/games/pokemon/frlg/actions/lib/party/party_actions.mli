@@ -65,6 +65,12 @@ val use : log:(string -> unit) -> item:string -> slot:int option -> unit
     ({!dismiss_use_message}); with no slot it acts on the field (an Escape Rope
     ends after its warp). Then the bag closed and the talk settle. *)
 
+val use_item :
+  log:(string -> unit) -> if_held:bool -> item:string -> slot:int option -> unit
+(** A plan's [use_item]: {!use}; with [if_held] (a plan's ["if_held"]), none in
+    the bag is not a failure: the bag closed again, the log says so, and the run
+    goes on. *)
+
 val dismiss_use_message : log:(string -> unit) -> unit
 (** After the A on the member an item is used on: B past the member's message
     until the bag shows again; nothing when the party's prompt stays for 3 s.

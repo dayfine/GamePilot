@@ -21,6 +21,8 @@ let button_field ~where args =
   let* name = F.string ~where "button" args in
   button_of_name ~where name
 
+(* [mash_until_overworld]: optional [button] (default ["A"]), [b_after_a]
+   (default false) and [stop_on_overworld] (default false). *)
 let mash_until_overworld ~where args =
   let* () =
     known_fields_only ~where [ "button"; "b_after_a"; "stop_on_overworld" ] args
@@ -90,6 +92,24 @@ let mash_until_white_triangle ~where args =
   if limit_ms < 1 then F.error "%slimit_ms must be positive." where
   else Ok (T.Action.Mash_until_white_triangle { button; limit_ms })
 
+(* A plan's [mash_until_prompt]: optional [settle_ms] (how long a box stays
+   without its arrow to be a prompt) and [limit_ms] (60 s by default), both
+   positive. *)
+let default_prompt_settle_ms = 2_000
+let default_prompt_limit_ms = 60_000
+
+let mash_until_prompt ~where args =
+  let* () = known_fields_only ~where [ "settle_ms"; "limit_ms" ] args in
+  let* settle_ms =
+    int_or ~where ~default:default_prompt_settle_ms "settle_ms" args
+  in
+  let* limit_ms =
+    int_or ~where ~default:default_prompt_limit_ms "limit_ms" args
+  in
+  if settle_ms < 1 then F.error "%ssettle_ms must be positive." where
+  else if limit_ms < 1 then F.error "%slimit_ms must be positive." where
+  else Ok (T.Action.Mash_until_prompt { settle_ms; limit_ms })
+
 let zoom_of_name ~where = function
   | "keep" -> Ok T.Action.Keep_zoom
   | "in" -> Ok T.Action.Zoom_in
@@ -104,6 +124,9 @@ let fly_place ~where key args =
   | Ok _ -> Ok name
   | Error e -> F.error "%s%s: %s" where key e
 
+(* [fly]: [from] and [to] places of the fly place table and optional [zoom]
+   (["keep"], the default, ["in"] or ["out"]); an unknown place, or two places
+   with no measured way between them, is an error. *)
 let fly ~where args =
   let* () = known_fields_only ~where [ "from"; "to"; "zoom" ] args in
   let* from = fly_place ~where "from" args in
@@ -143,6 +166,7 @@ let trainer_battle ~where args =
   let* () =
     known_fields_only ~where
       [
+        "heal";
         "heal_max_uses";
         "terastallize";
         "confirm_intro";
@@ -152,25 +176,15 @@ let trainer_battle ~where args =
       ]
       args
   in
-  let* heal_max_uses = int_or ~where ~default:0 "heal_max_uses" args in
+  let* heal = Heal_decode.heal_rules ~where args in
   let* terastallize = F.bool_or ~where ~default:false "terastallize" args in
   let* confirm_intro = F.bool_or ~where ~default:false "confirm_intro" args in
   let* end_on_dialog = F.bool_or ~where ~default:false "end_on_dialog" args in
   let* double = F.bool_or ~where ~default:false "double" args in
   let* moves = move_slots ~where args in
-  if heal_max_uses < 0 then
-    F.error "%sheal_max_uses must be non-negative." where
-  else
-    Ok
-      (T.Action.Trainer_battle
-         {
-           heal_max_uses;
-           terastallize;
-           confirm_intro;
-           end_on_dialog;
-           double;
-           moves;
-         })
+  Ok
+    (T.Action.Trainer_battle
+       { heal; terastallize; confirm_intro; end_on_dialog; double; moves })
 
 let titan_end ~where args =
   let* name = F.string_opt ~where "end" args in
@@ -208,6 +222,9 @@ let unlocks ~where args =
       let* names = F.strings (where ^ "unlocks") json in
       F.map_list (ability_of_word ~where) names
 
+(* [titan_battle]: optional [phases] (default 1, at least 1), [end]
+   (["dialog"], the default, or ["overworld"]), [double_phases] and [unlocks]
+   (ability names, as [Walk_args.ability_name] writes them). *)
 let titan_battle ~where args =
   let* () =
     known_fields_only ~where
@@ -223,6 +240,38 @@ let titan_battle ~where args =
     let* moves = move_slots ~where args in
     Ok (T.Action.Titan_battle { phases; ends; double_phases; unlocks; moves })
 
+module Stock = Sv_mart_stock.Mart_stock
+
+let mart_line ~where obj =
+  let* () = known_fields_only ~where [ "item"; "quantity" ] obj in
+  let* line_item = F.string ~where "item" obj in
+  let* quantity = F.int ~where "quantity" obj in
+  Ok { Stock.line_item; quantity }
+
+let budget ~where args =
+  match List.assoc_opt "budget" args with
+  | None -> Ok None
+  | Some (`Int b) -> Ok (Some b)
+  | Some _ -> F.error "%sbudget must be an integer." where
+
+(* [mart]: [badges] (picks the stock of
+   [src/games/pokemon/sv/mart_stock/pokecenter_stock.json]), [items] (each an
+   [item] the stock sells and a [quantity]) and an optional [budget], as
+   FRLG's [mart] writes its items and budget. *)
+let mart ~where args =
+  let* () = known_fields_only ~where [ "badges"; "items"; "budget" ] args in
+  let* badges = F.int ~where "badges" args in
+  let* lines = F.records ~where "items" args mart_line in
+  let* budget = budget ~where args in
+  let* table = Stock.load () in
+  let order =
+    let* stock = Stock.stock table ~badges in
+    Stock.order stock ~badges ~budget lines
+  in
+  match order with
+  | Ok order -> Ok (T.Action.Mart order)
+  | Error e -> F.error "%s%s" where e
+
 let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action T.Action.Opening_movie)
   | "walk" -> Some walk
@@ -237,10 +286,13 @@ let action_of_plan ~game:_ = function
   | "olive_roll" -> Some (no_args_action T.Action.Olive_roll)
   | "star_barrage" -> Some Barrage_decode.star_barrage
   | "fly" -> Some fly
+  (* No args: fly to the flypoint the player stands at, as the fork's walks
+     that end at a Pokémon Center prove their end. *)
   | "fly_to_overlapping_flypoint" ->
       Some (no_args_action T.Action.Fly_to_overlapping_flypoint)
-  | "remember_moves" -> Some Remember_moves_decode.remember_moves
   | "mash_until_white_triangle" -> Some mash_until_white_triangle
-  | _ -> None
+  | "mash_until_prompt" -> Some mash_until_prompt
+  | "mart" -> Some mart
+  | kind -> Remember_moves_decode.action_of_plan kind
 
 let postconditions_of_plan ~where obj = known_fields_only ~where [] obj

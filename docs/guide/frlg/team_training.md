@@ -21,7 +21,6 @@ Runs on: mGBA, the Switch (in its GBA app).
 <!-- generated:needs -->
 - a member knows fly (fly)
 - the thunder badge (fly)
-- super-repel at least x1 (use_item)
 - retro-mail at least x99 (duplicate_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
@@ -60,7 +59,7 @@ sh run/run_checkpoints_on_switch.sh frlg.team_training --from tt-01 --to tt-01
 |---|---|
 | tt-01 | Rare Candy farm: pick up Route 6's hidden Rare Candy, duplicate it to 99 |
 
-<!-- plans: 86aabc6a6203 -->
+<!-- plans: 4de80b88684d -->
 <!-- /generated -->
 
 ## When it stops
@@ -68,7 +67,7 @@ sh run/run_checkpoints_on_switch.sh frlg.team_training --from tt-01 --to tt-01
 <!-- generated:preflight -->
 | Resume from | The pre-flight checks |
 |---|---|
-| tt-01 | a member knows fly (fly); the thunder badge (fly); super-repel at least x1 (use_item); retro-mail at least x99 (duplicate_item); at the start, anywhere outdoors where Fly works |
+| tt-01 | a member knows fly (fly); the thunder badge (fly); retro-mail at least x99 (duplicate_item); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## Known limits
