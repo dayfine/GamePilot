@@ -26,7 +26,7 @@
       "how": "code",
       "code": "ENJ0YH0L1DAYS",
       "expires": "2027-02-04",
-      "home_boxes": [168, 169],
+      "home_scan_from": 166,
       "home_order": "left_to_right",
       "source": "https://www.nintendolife.com/guides/pokemon-legends-z-a-mystery-gift-code-list"
     },

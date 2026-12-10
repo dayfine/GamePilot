@@ -5,6 +5,7 @@ module B = Pokemon_home.Box_view
 type t = { moves : M.t list; skipped : string list }
 
 let slots_per_box = B.columns * B.slot_rows
+let home_box_most = 300
 
 let move (g : C.gift) (box_slot : C.box_slot) (p : C.pokemon) :
     (M.t, string) result =
@@ -15,12 +16,17 @@ let move (g : C.gift) (box_slot : C.box_slot) (p : C.pokemon) :
          box_slot.box slot slots_per_box)
   else
     let index = slot - 1 in
+    let scan =
+      Option.map
+        (fun start_box -> { M.start_box; max_box = home_box_most })
+        p.home_scan_from
+    in
     Ok
       {
         name = g.name;
         source = { box = 1; row = index / B.columns; col = index mod B.columns };
         destination =
-          { boxes = p.home_boxes; fallback = []; order = p.home_order };
+          { boxes = p.home_boxes; fallback = []; scan; order = p.home_order };
       }
 
 let all_ok results =

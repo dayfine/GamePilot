@@ -20,10 +20,16 @@ let order_text = function
   | Pokemon_home.Box_view.Left_to_right -> "left_to_right"
   | Right_to_left -> "right_to_left"
 
+let dest_text (d : M.destination) =
+  let boxes = String.concat "," (List.map string_of_int d.boxes) in
+  match (boxes, d.scan) with
+  | "", Some s -> Printf.sprintf "scan:%d..%d" s.start_box s.max_box
+  | b, None -> b
+  | b, Some s -> Printf.sprintf "%s+scan:%d..%d" b s.start_box s.max_box
+
 let move_text (m : M.t) =
   Printf.sprintf "%s box %d row %d col %d boxes %s %s" m.name m.source.box
-    m.source.row m.source.col
-    (String.concat "," (List.map string_of_int m.destination.boxes))
+    m.source.row m.source.col (dest_text m.destination)
     (order_text m.destination.order)
 
 let day s = Result.get_ok (C.date_of_string s)
@@ -87,7 +93,8 @@ let () =
          left_to_right";
       case "the catalog's third Pokémon: Yveltal from slot 2"
         (fun () -> nth 2)
-        "Shiny Yveltal (holiday) box 1 row 0 col 1 boxes 168,169 left_to_right";
+        "Shiny Yveltal (holiday) box 1 row 0 col 1 boxes scan:166..300 \
+         left_to_right";
       case "items are not moved"
         (fun () ->
           string_of_int
@@ -113,12 +120,12 @@ let () =
         "Vivillon (Poké Ball Pattern) box 1 row 0 col 2 boxes 166,167 \
          right_to_left; Shiny Xerneas (30th anniversary) box 1 row 0 col 0 \
          boxes 165,164 left_to_right; Shiny Yveltal (holiday) box 1 row 0 col \
-         1 boxes 168,169 left_to_right";
+         1 boxes scan:166..300 left_to_right";
       case "the day after: Xerneas skipped, Vivillon and Yveltal shift to 2,1"
         (fun () -> text (moves_on "2027-01-08"))
         "Vivillon (Poké Ball Pattern) box 1 row 0 col 1 boxes 166,167 \
          right_to_left; Shiny Yveltal (holiday) box 1 row 0 col 0 boxes \
-         168,169 left_to_right";
+         scan:166..300 left_to_right";
       case "past Yveltal's last day too: Vivillon alone shifts to slot 1"
         (fun () -> text (moves_on "2027-02-05"))
         "Vivillon (Poké Ball Pattern) box 1 row 0 col 0 boxes 166,167 \
@@ -136,7 +143,7 @@ let () =
         "Vivillon (Poké Ball Pattern) box 1 row 0 col 2 boxes 166,167 \
          right_to_left; Shiny Xerneas (30th anniversary) box 1 row 0 col 0 \
          boxes 165,164 left_to_right; Shiny Yveltal (holiday) box 1 row 0 col \
-         1 boxes 168,169 left_to_right";
+         1 boxes scan:166..300 left_to_right";
       case "every Pokémon expired: nothing to move"
         (fun () -> text (moves_on "2027-02-26"))
         "error: every Pokémon gift of the catalog has expired, nothing to \

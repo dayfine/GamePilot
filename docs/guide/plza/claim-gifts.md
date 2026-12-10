@@ -48,7 +48,7 @@ Give each as `--options KEY=VALUE`:
 |---|---|---|---|---|---|
 | Vivillon (Poké Ball Pattern) | internet |  | 2027-02-25 | Box 1 | 166, 167 |
 | Shiny Xerneas (30th anniversary) | code | `CELEBRATE30TH` | 2027-01-07 | Box 1 | 165, 164 |
-| Shiny Yveltal (holiday) | code | `ENJ0YH0L1DAYS` | 2027-02-04 | Box 1 | 168, 169 |
+| Shiny Yveltal (holiday) | code | `ENJ0YH0L1DAYS` | 2027-02-04 | Box 1 | scan from 166 |
 | 5 Max Revives, 10 Full Restores, 10 Ultra Balls | code | `PREPAR1NG` | 2027-03-31 | none (items) |  |
 <!-- /generated -->
 
