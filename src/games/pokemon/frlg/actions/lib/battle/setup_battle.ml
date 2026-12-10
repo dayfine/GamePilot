@@ -82,19 +82,20 @@ let other_status_slugs =
 let exhausted state slug = List.mem slug state.exhausted
 
 let next_setup cfg state =
-  if
-    cfg.setup_guard_accuracy && (not state.mist_used)
-    && not (exhausted state "guard-spec")
-  then Some { slugs = [ "guard-spec" ]; needs_party = false; kind = Guard_spec }
-  else if state.spa < cfg.setup_spa && not (exhausted state "x-special") then
-    Some { slugs = [ "x-special" ]; needs_party = false; kind = X_special }
-  else if
-    cfg.setup_outspeed && state.speed < 1 && not (exhausted state "x-speed")
-  then Some { slugs = [ "x-speed" ]; needs_party = false; kind = X_speed }
-  else if
-    state.accuracy < cfg.setup_accuracy && not (exhausted state "x-accuracy")
-  then Some { slugs = [ "x-accuracy" ]; needs_party = false; kind = X_accuracy }
-  else None
+  let candidates =
+    [
+      (cfg.setup_guard_accuracy && not state.mist_used, "guard-spec", Guard_spec);
+      (state.spa < cfg.setup_spa, "x-special", X_special);
+      (cfg.setup_outspeed && state.speed < 1, "x-speed", X_speed);
+      (state.accuracy < cfg.setup_accuracy, "x-accuracy", X_accuracy);
+    ]
+  in
+  List.find_map
+    (fun (needed, slug, kind) ->
+      if needed && not (exhausted state slug) then
+        Some { slugs = [ slug ]; needs_party = false; kind }
+      else None)
+    candidates
 
 let heal_allowed ~log history hp =
   let view = Heal_policy.Hit_history.view !history ~rule:0 ~hp ~max_hp:1.0 in
@@ -104,27 +105,50 @@ let heal_allowed ~log history hp =
       log ("Setup battle heal skipped: " ^ reason ^ ".");
       false
 
-let decide_item ~log cfg history state =
-  let hp = Option.bind (Effects.read ()) Battle_hud.player_hp_ratio in
-  history := Heal_policy.Hit_history.menu !history ~hp;
-  let status = Option.bind (Effects.read ()) Battle_hud.player_status in
-  let hp_val = Option.value hp ~default:1.0 in
-  let needs_hp = hp_val < heal_floor && heal_allowed ~log history hp_val in
-  if status = Some Battle_hud.Asleep && not state.no_sleep then
-    Some { slugs = sleep_slugs; needs_party = true; kind = Sleep }
-  else if needs_hp then
+let status_cure state = function
+  | Some Battle_hud.Asleep when not state.no_sleep ->
+      Some { slugs = sleep_slugs; needs_party = true; kind = Sleep }
+  | Some Battle_hud.Paralyzed when not state.no_par ->
+      Some { slugs = par_slugs; needs_party = true; kind = Par }
+  | Some Battle_hud.Other_status when not state.no_other ->
+      Some
+        { slugs = other_status_slugs; needs_party = true; kind = Other_status }
+  | _ -> None
+
+let hp_heal ~log history hp_val status =
+  if hp_val < heal_floor && heal_allowed ~log history hp_val then
     let slugs =
       if hp_val < heavy_heal_floor || status <> Some Battle_hud.Healthy then
         heavy_heal_slugs
       else light_heal_slugs
     in
     Some { slugs; needs_party = true; kind = Heal }
-  else if status = Some Battle_hud.Paralyzed && not state.no_par then
-    Some { slugs = par_slugs; needs_party = true; kind = Par }
-  else if status = Some Battle_hud.Other_status && not state.no_other then
-    Some { slugs = other_status_slugs; needs_party = true; kind = Other_status }
-  else if hp_val >= setup_hp_floor then next_setup cfg state
   else None
+
+let rec first_some = function
+  | [] -> None
+  | f :: rest -> ( match f () with Some _ as x -> x | None -> first_some rest)
+
+let decide_item ~log cfg history state =
+  let hp = Option.bind (Effects.read ()) Battle_hud.player_hp_ratio in
+  history := Heal_policy.Hit_history.menu !history ~hp;
+  let status = Option.bind (Effects.read ()) Battle_hud.player_status in
+  let hp_val = Option.value hp ~default:1.0 in
+  let sleep () =
+    if status = Some Battle_hud.Asleep && not state.no_sleep then
+      Some { slugs = sleep_slugs; needs_party = true; kind = Sleep }
+    else None
+  in
+  let setup () =
+    if hp_val >= setup_hp_floor then next_setup cfg state else None
+  in
+  first_some
+    [
+      sleep;
+      (fun () -> hp_heal ~log history hp_val status);
+      (fun () -> status_cure state status);
+      setup;
+    ]
 
 let record_used state = function
   | Guard_spec -> state.mist_used <- true
@@ -142,7 +166,11 @@ let record_missing state p =
       state.exhausted <- p.slugs @ state.exhausted
   | Heal -> ()
 
-let apply_pending ~log history state p =
+let is_setup_kind = function
+  | Guard_spec | X_special | X_speed | X_accuracy -> true
+  | Heal | Sleep | Par | Other_status -> false
+
+let rec apply_pending ~log cfg history state p =
   match
     Checkpoint_battles.use_bag_item ~log ~needs_party:p.needs_party p.slugs
   with
@@ -151,9 +179,11 @@ let apply_pending ~log history state p =
       if p.needs_party then
         history := Heal_policy.Hit_history.acted !history (Heal 0);
       true
-  | None ->
+  | None -> (
       record_missing state p;
-      false
+      match if is_setup_kind p.kind then next_setup cfg state else None with
+      | Some next -> apply_pending ~log cfg history state next
+      | None -> false)
 
 let wrap_steps ~log cfg
     (base : Bag_screen.pocket Pokemon_battle.Battle.game_steps) =
@@ -167,7 +197,7 @@ let wrap_steps ~log cfg
     match state.pending with
     | Some p when item.row < 0 ->
         state.pending <- None;
-        apply_pending ~log history state p
+        apply_pending ~log cfg history state p
     | _ -> base.use_item item
   in
   let use_move ~slot ~target ~expect =

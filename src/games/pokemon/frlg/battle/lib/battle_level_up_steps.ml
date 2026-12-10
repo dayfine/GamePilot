@@ -106,6 +106,9 @@ and step_quiet is_switch_offer m ~started q =
       Pokemon_battle.Level_up.Back
     else
       next_look is_switch_offer ~started { quiet_since = None; no_battle_since }
+  else if Battle_screen.move_menu m then (
+    tap_all [ Wire.B ];
+    next_look is_switch_offer ~started no_quiet)
   else if Battle_screen.battle_text_box m then
     let quiet_since = since_or_now q.quiet_since in
     if elapsed_at_least (float_of_int still_ms) quiet_since then (

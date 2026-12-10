@@ -87,6 +87,7 @@ let actions t =
     ("poster_switch", poster_switch t);
     ("level", Story_grind.level t);
     ("setup_battle", Setup_battle.run t);
+    ("waterfall", Waterfall.run t);
   ]
   @ Story_slope.actions t
 
@@ -102,5 +103,6 @@ let party_moves_kept =
     "grind_check";
     "level";
     "setup_battle";
+    "waterfall";
   ]
   @ Story_slope.party_moves_kept

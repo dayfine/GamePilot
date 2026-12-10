@@ -378,6 +378,113 @@ land_beach: ok (no trainer on the sim), on Route21_South (8, 49) east
 cinnabar_north_wall: ok, on CinnabarIsland (16, 2) east
 down_column_16: ok, on CinnabarIsland (16, 7) south
 mansion_door: ok, on CinnabarIsland (8, 4) north
+== autostory/plans/13.01-mansion-to-3f-holes.plan.json
+mansion_2f_east_wall: ok, on PokemonMansion_2F (17, 17) north
+mansion_3f: ok, on PokemonMansion_3F (8, 3) east
+statue_row: ok, on PokemonMansion_3F (8, 5) south
+statue_wall: ok, on PokemonMansion_3F (11, 5) east
+statue_tile: ok, on PokemonMansion_3F (12, 6) east
+face_3f_statue: ok, on PokemonMansion_3F (12, 6) north
+mansion_holes: FAILED: bad legs: no step south from (19, 10)
+== autostory/plans/13.02-mansion-3f-to-b1f.plan.json
+to_ted_room: ok, on PokemonMansion_1F (17, 23) south
+past_ted: ok, on PokemonMansion_1F (17, 25) south
+down_to_b1f: ok, on PokemonMansion_B1F (34, 29) west
+== autostory/plans/13.03-mansion-b1f-tm14-blizzard.plan.json
+above_b1f_barrier3: ok, on PokemonMansion_B1F (21, 20) south
+to_b1f_south_statue: FAILED: bad legs: no step south from (21, 21)
+face_b1f_south_statue: not walked: no start pose: to_b1f_south_statue (legs) was not walked
+to_elixir: ok, on PokemonMansion_B1F (34, 5) east
+to_tm14: ok, on PokemonMansion_B1F (23, 5) north
+== autostory/plans/13.04-mansion-secret-key.plan.json
+b1f_east_wall: ok, on PokemonMansion_B1F (36, 10) north
+face_b1f_north_statue: ok, on PokemonMansion_B1F (27, 6) north
+east_of_b1f_barrier: ok, on PokemonMansion_B1F (14, 11) west
+through_b1f_barrier: FAILED: bad legs: no step west from (13, 11)
+to_key: not walked: no start pose: through_b1f_barrier (legs) was not walked
+== autostory/plans/14.01-cinnabar-gym-quiz.plan.json
+below_center_door: ok, on CinnabarIsland (14, 12) north
+to_gym_east_room: ok, on CinnabarIsland_Gym (25, 16) north
+below_quiz_1: ok, on CinnabarIsland_Gym (23, 11) north
+below_door_1: ok, on CinnabarIsland_Gym (26, 11) north
+to_quiz_2_machine: ok, on CinnabarIsland_Gym (17, 2) west
+below_quiz_2: ok, on CinnabarIsland_Gym (16, 3) north
+above_door_2: ok, on CinnabarIsland_Gym (17, 7) east
+below_quiz_3: ok, on CinnabarIsland_Gym (14, 11) north
+above_door_3: ok, on CinnabarIsland_Gym (17, 14) east
+below_quiz_4: ok, on CinnabarIsland_Gym (14, 18) north
+east_of_door_4: ok, on CinnabarIsland_Gym (13, 22) west
+below_quiz_5: ok, on CinnabarIsland_Gym (2, 19) north
+below_door_5: ok, on CinnabarIsland_Gym (5, 19) north
+below_quiz_6: ok, on CinnabarIsland_Gym (2, 11) north
+below_door_6: ok, on CinnabarIsland_Gym (5, 11) north
+below_blaine: ok, on CinnabarIsland_Gym (5, 5) north
+== autostory/plans/14.02b-decline-bill-heal.plan.json
+above_door_6: ok, on CinnabarIsland_Gym (5, 7) south
+above_door_5: ok, on CinnabarIsland_Gym (5, 15) south
+west_of_door_4: ok, on CinnabarIsland_Gym (9, 22) east
+below_door_3: ok, on CinnabarIsland_Gym (17, 18) north
+below_door_2: ok, on CinnabarIsland_Gym (17, 11) north
+above_door_1: ok, on CinnabarIsland_Gym (26, 7) west
+onto_gym_mat: ok, on CinnabarIsland_Gym (25, 23) west
+below_center_door: ok, on CinnabarIsland (14, 12) north
+== autostory/plans/14.03-celadon-gym-to-erika.plan.json
+cinnabar_outside: ok, on CinnabarIsland (14, 12) south
+above_gym_tree: ok, on CeladonCity (40, 34) south
+yard_west_wall: ok, on CeladonCity (4, 37) west
+below_gym_gap: ok, on CeladonCity (11, 37) east
+below_tamia_line: ok, on CeladonCity_Gym (2, 11) north
+column_1_west: ok, on CeladonCity_Gym (1, 10) west
+column_1_to_wall: ok, on CeladonCity_Gym (1, 5) north
+beside_inner_tree: ok, on CeladonCity_Gym (2, 5) east
+beside_erika: ok, on CeladonCity_Gym (6, 5) east
+below_erika: ok, on CeladonCity_Gym (6, 5) north
+== autostory/plans/14.04b-celadon-gym-out-heal.plan.json
+below_lori: ok, on CeladonCity_Gym (5, 5) west
+row_5_to_wall: FAILED: bad legs: no step west from (4, 5)
+column_1_down_to_wall: not walked: no start pose: row_5_to_wall (legs) was not walked
+onto_column_2: not walked: no start pose: column_1_down_to_wall (legs) was not walked
+column_2_to_wall: not walked: no start pose: onto_column_2 (legs) was not walked
+out_of_gym: not walked: no start pose: column_2_to_wall (legs) was not walked
+celadon_below_center: ok, on CeladonCity (48, 12) north
+== autostory/plans/15.01-celadon-to-saffron.plan.json
+to_gate_wall: ok, on Route7 (15, 11) north
+west_of_tea_guard: ok, on Route7_EastEntrance (5, 4) east
+into_saffron: FAILED: on SaffronCity (9, 27) east, not its declared end SaffronCity (8, 27) east
+below_center_door: ok, on SaffronCity (24, 39) north
+== autostory/plans/16.01-silph-co-to-5f.plan.json
+silph_3f_by_pad: ok, on SilphCo_3F (5, 6) west
+== autostory/plans/16.02-silph-co-card-key.plan.json
+to_corridor: ok, on SilphCo_5F (12, 20) east
+to_card_key_ball: ok, on SilphCo_5F (21, 21) east
+== autostory/plans/16.03-silph-co-rival.plan.json
+north_of_5f_rocket: not walked: no start pose: teach_blizzard (teach) declares no single-tile end
+to_3f_trainer: ok (no trainer on the sim), on SilphCo_3F (22, 9) south
+east_of_3f_door: ok, on SilphCo_3F (22, 13) west
+to_3f_door: FAILED: bad legs: no step west from (22, 13)
+to_3f_pad_row: not walked: no start pose: to_3f_door (legs) was not walked
+to_rival_trigger: ok, on SilphCo_7F (3, 4) west
+== autostory/plans/16.03b-silph-co-to-lapras.plan.json
+to_lapras_guy: FAILED: bad legs: no step south from (2, 5)
+== autostory/plans/16.05-silph-co-giovanni.plan.json
+below_center_door: ok, on SaffronCity (24, 39) north
+to_3f_door: ok, on SilphCo_3F (22, 13) west
+through_3f_door: FAILED: bad legs: no step west from (22, 13)
+to_left_wall: not walked: no start pose: through_3f_door (legs) was not walked
+to_rocket_column: ok (no trainer on the sim), on SilphCo_11F (2, 18) east
+before_giovanni_door: ok, on SilphCo_11F (5, 18) north
+through_giovanni_door: FAILED: bad legs: no step north from (5, 18)
+== autostory/plans/16.05b-silph-co-master-ball.plan.json
+below_president_walk: ok, on SilphCo_11F (9, 10) east
+below_president: ok, on SilphCo_11F (9, 10) north
+== autostory/plans/16.06-silph-co-escape-heal.plan.json
+below_center_door: ok, on SaffronCity (24, 39) north
+== autostory/plans/16.06b-saffron-to-gym.plan.json
+below_center_row_40: ok, on SaffronCity (24, 40) south
+east_wall_row_40: ok, on SaffronCity (52, 40) east
+below_row_14_wall: ok, on SaffronCity (52, 15) north
+below_gym_door: ok, on SaffronCity (46, 15) west
+into_gym: FAILED: bad legs: no step north from (46, 14)
 == birth_island/plans/00-to-birth-island.plan.json
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 to_birth_island_exterior: ok, on BirthIsland_Exterior (15, 24) north
@@ -889,4 +996,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 737 route events: 618 ok, 10 failed, 109 not walked
+== 827 route events: 689 ok, 20 failed, 118 not walked
