@@ -2417,12 +2417,12 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 1 fail; first: wild step 3 (Route10 (12, 8)): FAILED: on Route10 (12, 8) north, not the target
-== wild battle: 971 variants, 132 fail, on 68 route events
-== wild battle, flash missed: 971 variants, 888 fail, on 114 route events
-== late warp fade: 257 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 257 variants, 0 fail, on 0 route events
-== warp no-op once: 376 variants, 29 fail, on 20 route events
-== warp no-op: 376 variants, 0 fail, on 0 route events
-== dropped turn tap: 1278 variants, 572 fail, on 355 route events
-== wild battle, flash seen late: 582 variants, 118 fail, on 55 route events
-== wild battle seen after a hold to a wall: 205 variants, 205 fail, on 63 route events
+== wild battle: 1078 variants, 157 fail, on 80 route events
+== wild battle, flash missed: 1078 variants, 981 fail, on 134 route events
+== late warp fade: 285 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 285 variants, 0 fail, on 0 route events
+== warp no-op once: 419 variants, 35 fail, on 26 route events
+== warp no-op: 419 variants, 0 fail, on 0 route events
+== dropped turn tap: 1429 variants, 656 fail, on 411 route events
+== wild battle, flash seen late: 651 variants, 129 fail, on 61 route events
+== wild battle seen after a hold to a wall: 218 variants, 218 fail, on 73 route events
