@@ -63,9 +63,9 @@ let decode_config args =
     setup_guard_accuracy = bool_or ~default:false "setup_guard_accuracy" args;
   }
 
-let heal_floor = 0.50
-let heavy_heal_floor = 0.35
-let setup_hp_floor = 0.55
+let heal_floor = 0.65
+let heavy_heal_floor = 0.40
+let setup_hp_floor = 0.65
 
 let heavy_heal_slugs =
   [ "full-restore"; "hyper-potion"; "super-potion"; "potion" ]
