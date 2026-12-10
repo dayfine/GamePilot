@@ -20,7 +20,3 @@ val normal_encounter : string list
 val of_ingredients : string list -> t
 (** Counts the slugs, a filling's ({!Filling.is_filling}) as servings, any other
     as a condiment. *)
-
-val shopping : t -> sandwiches:int -> (string * int) list
-(** What [sandwiches] of the recipe take, fillings then condiments, each slug
-    with its count. *)

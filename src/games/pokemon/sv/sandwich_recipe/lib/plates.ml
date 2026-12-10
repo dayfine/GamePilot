@@ -92,17 +92,16 @@ let right_plate : Wire.box = { x = 0.715; y = 0.140; w = 0.108; h = 0.033 }
 (* Plates past the right one are paged to the left spot with R. *)
 let first_paged_plate = 3
 let last_paged_plate = 6
+let first_plate = centre_plate
 
-let plate_target i =
+let plate_target ~previous i =
   match i with
-  | 0 -> Ok { side = Centre; r_presses = 0; box = centre_plate }
-  | 1 -> Ok { side = Left; r_presses = 0; box = left_plate }
-  | 2 -> Ok { side = Right; r_presses = 0; box = right_plate }
+  | 0 -> { side = Centre; r_presses = 0; box = centre_plate }
+  | 1 -> { side = Left; r_presses = 0; box = left_plate }
+  | 2 -> { side = Right; r_presses = 0; box = right_plate }
   | i when i >= first_paged_plate && i <= last_paged_plate ->
-      Ok { side = Left; r_presses = i - 2; box = left_plate }
-  | i ->
-      Error
-        (Printf.sprintf "no plate %d on screen (0 to %d)" i last_paged_plate)
+      { side = Left; r_presses = i - 2; box = left_plate }
+  | _ -> { side = Centre; r_presses = 0; box = previous }
 
 let plate_indices ~plate_order slug =
   let found =

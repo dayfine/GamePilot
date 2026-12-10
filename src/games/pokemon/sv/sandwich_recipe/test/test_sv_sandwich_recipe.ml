@@ -52,6 +52,30 @@ let nth_placement slug servings i want _ =
        (Filling.placement (get slug) ~servings))
     (is_ok_and_holds (box want))
 
+let fork_box (x, y, w, h) : Wire.box = { x; y; w; h }
+
+let fork_lists_of (f : Filling.t) =
+  match f.layout with
+  | Flat_circle -> Fork_placements.flat_circle
+  | Big_single -> Fork_placements.big_single
+  | Four_pieces -> Fork_placements.four_pieces
+  | Cherry_tomato -> Fork_placements.cherry_tomato
+
+(* All 24 of the fork's lists, through every filling that uses each. *)
+let fork_lists _ =
+  assert_that
+    (List.length (List.concat_map snd Fork_placements.all))
+    (int (4 * Filling.max_servings));
+  List.iter
+    (fun (f : Filling.t) ->
+      List.iter
+        (fun (servings, want) ->
+          assert_that
+            (Filling.placement f ~servings)
+            (is_ok_and_holds (boxes (List.map fork_box want))))
+        (fork_lists_of f))
+    Filling.all
+
 let refused r _ = assert_that r (is_error_and_holds (fun _ -> ()))
 
 let filling_tests =
@@ -87,6 +111,7 @@ let filling_tests =
     >:: nth_placement "cherry-tomatoes" 5 12 left;
     "cherry tomatoes, 6: the flat circle twice after four rows"
     >:: nth_placement "cherry-tomatoes" 6 17 right;
+    "every layout, 1 to 6 servings: the fork's lists" >:: fork_lists;
     "no placement for 0 servings"
     >:: refused (Filling.placement (get "egg") ~servings:0);
     "no placement for 7 servings"
@@ -101,16 +126,6 @@ let recipe_tests =
     >:: fun _ ->
       assert_that normal.condiments
         (counts [ ("mayonnaise", 3); ("whipped-cream", 1) ]) );
-    ( "five sandwiches' shopping" >:: fun _ ->
-      assert_that
-        (Recipe.shopping normal ~sandwiches:5)
-        (counts
-           [
-             ("banana", 10);
-             ("chorizo", 20);
-             ("mayonnaise", 15);
-             ("whipped-cream", 5);
-           ]) );
   ]
 
 let amounts slugs want _ =
@@ -119,11 +134,8 @@ let amounts slugs want _ =
     (is_ok_and_holds (ints want))
 
 let target i side r_presses _ =
-  assert_that
-    (Result.map
-       (fun (t : Plates.plate_target) -> (t.side, t.r_presses))
-       (Plates.plate_target i))
-    (is_ok_and_holds (equal_to (side, r_presses)))
+  let t = Plates.plate_target ~previous:Plates.first_plate i in
+  assert_that (t.side, t.r_presses) (equal_to (side, r_presses))
 
 let plate_tests =
   [
@@ -150,7 +162,11 @@ let plate_tests =
     "plate 0: centre" >:: target 0 Plates.Centre 0;
     "plate 2: right" >:: target 2 Plates.Right 0;
     "plate 5: left after 3 R" >:: target 5 Plates.Left 3;
-    "no plate 7" >:: refused (Plates.plate_target 7);
+    ( "plate 7: the previous plate's box, read on the centre" >:: fun _ ->
+      let previous = (Plates.plate_target ~previous:Plates.first_plate 2).box in
+      let t = Plates.plate_target ~previous 7 in
+      assert_that (t.side, t.r_presses) (equal_to (Plates.Centre, 0));
+      assert_that t.box (box previous) );
     ( "two chorizo plates" >:: fun _ ->
       assert_that
         (Plates.plate_indices

@@ -32,14 +32,18 @@ type plate_target = {
   side : side;
   r_presses : int;
       (** R presses to bring the plate to the left spot first (L as many after),
-          for plates 4 to 7. *)
+          for plates 3 to 6. *)
   box : Wire.box;  (** Where the free hand goes to grab. *)
 }
 (** How the hand reaches plate [i]. *)
 
-val plate_target : int -> (plate_target, string) result
-(** Plate [i] counted as the fork reads labels: 0 centre, 1 left, 2 right, 3 to
-    6 the left spot after [i - 2] R presses. An [Error] past 6. *)
+val first_plate : Wire.box
+(** The centre plate's box: the fork's [target_plate] before the first plate. *)
+
+val plate_target : previous:Wire.box -> int -> plate_target
+(** Plate [i] as the fork's [switch] counts: 0 centre, 1 left, 2 right, 3 to 6
+    the left spot after [i - 2] R presses. Otherwise, as its [default]: the
+    [previous] box ({!first_plate} at first), no R, the centre label. *)
 
 val plate_indices :
   plate_order:string list -> string -> (int list, string) result

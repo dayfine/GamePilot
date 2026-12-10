@@ -24,8 +24,3 @@ let counts slugs =
 let of_ingredients slugs =
   let fillings, condiments = List.partition Filling.is_filling slugs in
   { fillings = counts fillings; condiments = counts condiments }
-
-let shopping recipe ~sandwiches =
-  List.map
-    (fun (slug, n) -> (slug, n * sandwiches))
-    (recipe.fillings @ recipe.condiments)
