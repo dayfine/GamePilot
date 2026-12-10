@@ -35,7 +35,9 @@ val after_leg_watch_ms : int
 (** 500: a message the last step set off shows after the hold. *)
 
 val after_wild_leg_watch_ms : int
-(** 3500: a wild battle the last step set off shows after the hold. *)
+(** 3500: a wild battle the last step set off shows after the hold; the cap of
+    the watch, which ends sooner once the screen stands still
+    ({!Leg_end_still}). *)
 
 val walk :
   t ->

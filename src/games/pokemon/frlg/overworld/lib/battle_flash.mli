@@ -26,6 +26,9 @@ val sign : t -> Effects.measurements -> sign option
 (** Feeds the watcher one frame, as {!seen}: the flash, or the screen going
     black, by it. *)
 
+val brightness : Effects.measurements -> float option
+(** The fade box's brightness: the sum of its mean R, G and B. *)
+
 val seen : t -> Effects.measurements -> bool
 (** Feeds the watcher one frame: whether a flash shows by it. Frames go in
     order; one without the fade probe is skipped. A flash fires once: the
