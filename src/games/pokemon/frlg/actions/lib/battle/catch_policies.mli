@@ -47,10 +47,12 @@ val phase1_policy :
   ?ball_name:string ->
   ?max_balls:int ->
   ?max_turns:int ->
+  ?medicines:string list ->
   phase1_slots ->
   Pokemon_catch.Catch_state.policy
 (** Catch policy for the Phase 1 2-Pokémon catcher pair (Spore first, False
-    Swipe while asleep, optional sleeper wall, re-apply Spore on wake). *)
+    Swipe while asleep, optional sleeper wall, re-apply Spore on wake), with the
+    Bag's [medicines] (none by default) in the order tried. *)
 
 val phase2_policy :
   ?ball_name:string ->
