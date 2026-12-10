@@ -25,6 +25,9 @@ let load ~game_icon_path : (Home_bank.templates, string) result =
   let* no_entry_mark =
     Repo_io.Repo_files.read_bytes (home_assets ^ "box-no-entry-mark.png")
   in
+  let* no_entry_shield =
+    Repo_io.Repo_files.read_bytes (home_assets ^ "box-no-entry-shield.png")
+  in
   let* game_icon = Repo_io.Repo_files.read_bytes game_icon_path in
   Ok
     Home_bank.
@@ -35,4 +38,5 @@ let load ~game_icon_path : (Home_bank.templates, string) result =
         slash;
         digits = digits ();
         no_entry_mark;
+        no_entry_shield;
       }

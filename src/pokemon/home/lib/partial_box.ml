@@ -237,7 +237,10 @@ let steady ~what pane ~known test =
   | Some a, Some b when a = b -> Ok a
   | _ -> Error (Printf.sprintf "%s did not read steadily%s" what unsaved)
 
-let mark_read m s = Option.is_some (No_entry_mark.score m s)
+let mark_read m s =
+  Option.is_some (No_entry_mark.score m s)
+  && Option.is_some (No_entry_mark.shield_score m s)
+
 let slot_read m s = B.empty m s || B.occupied m s
 
 let landed m ~from ~into =
@@ -261,7 +264,7 @@ let live_game_steps ~log =
     read_marks =
       (fun () ->
         steady ~what:"HOME's no-entry marks" Home_box ~known:mark_read
-          No_entry_mark.marked);
+          No_entry_mark.no_entry);
     read_occupied =
       (fun pane -> steady ~what:"a box" pane ~known:slot_read B.occupied);
     find_cursor = Box_pane.find_cursor;

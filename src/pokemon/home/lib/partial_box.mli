@@ -1,6 +1,6 @@
 (** Moving part of a box between HOME's box and the game's, each Pokémon to the
-    same slot: a box sync's deposit of a HOME box where some Pokémon show HOME's
-    no-entry mark ({!No_entry_mark}: they cannot enter the game), and its
+    same slot: a box sync's deposit of a HOME box where some Pokémon show a
+    no-entry badge ({!No_entry_mark}: they cannot enter the game), and its
     return. Marked Pokémon never move; every error ends "; Pokémon HOME left
     open, unsaved". GamePilot's own; no C++ counterpart. *)
 
@@ -23,7 +23,7 @@ val selection : area -> Wire.button list
 
 type game_steps = {
   read_marks : unit -> (Box_view.slot list, string) result;
-      (** The slots of HOME's box that show the no-entry mark, read steadily. *)
+      (** The slots of HOME's box that show a no-entry badge, read steadily. *)
   read_occupied : Box_view.pane -> (Box_view.slot list, string) result;
       (** The pane's slots that hold a Pokémon, every slot read, steadily. *)
   find_cursor : Box_view.pane -> (Box_view.slot, string) result;
