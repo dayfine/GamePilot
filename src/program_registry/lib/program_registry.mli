@@ -28,6 +28,8 @@ type rules =
   | Bdsp_underground
   | Bdsp_static_rng
   | Bdsp_battle_catch
+  | Bdsp_story
+      (** BDSP AutoStory: Pokémon grid plans, no console runner yet. *)
 
 (** Shared program grouping across games, shown by [gamepilot programs] and
     recorded in [run.json]. *)

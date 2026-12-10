@@ -13,6 +13,7 @@ type rules =
   | Bdsp_underground
   | Bdsp_static_rng
   | Bdsp_battle_catch
+  | Bdsp_story
 
 type category =
   | Testing
