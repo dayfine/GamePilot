@@ -21,10 +21,9 @@ type game_steps = {
 
 val run : game_steps -> (unit, Engine_run.Failure.cause) result
 (** From the overworld (or the main menu), the lead Auto Healed and the
-    overworld back. [lead_fainted] when the lead's card still shows a fainted
-    Pokémon after; [auto_heal_failed] when the cursor does not reach the lead's
-    card, past 5 minutes, or after 60 s with no screen read. An unread HP bar is
-    logged and not taken as fainted. *)
+    overworld back. [lead_fainted] when the lead's card still shows fainted
+    after; [auto_heal_failed] when the cursor misses the lead's card, past 5
+    minutes, or after 60 s unread. An unread HP bar is not taken as fainted. *)
 
 val after_flee :
   game_steps -> Wild_flee.fled -> (unit, Engine_run.Failure.cause) result
