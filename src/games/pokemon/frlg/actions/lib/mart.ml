@@ -1,5 +1,6 @@
 open Frlg_readers
 module M = Menu_input
+module Text = Frlg_text
 
 let how_many_wait_ms = 2500
 
@@ -34,14 +35,55 @@ let quantity_and_confirm ~back ~back_name what quantity =
   M.press_until ~code:"mart_not_back" back_name Wire.A
     ~cooldown_ms:M.screen_timeout_ms back
 
-let buy_one ~log cursor (b : Mart_plan.buy) =
-  M.moves ~from:cursor ~to_:b.row;
-  quantity_and_confirm ~back:list_back ~back_name:"the BUY list" b.item
-    b.quantity;
-  log
-    (Printf.sprintf "Mart: bought %d %s for $%d." b.quantity b.item
-       (Shop_order.cost b));
-  b.row
+let small_glyphs () = Text_data.small_glyphs ()
+
+let read_money_once () =
+  Text.Number_reading.read_right_aligned
+    ~max_score:Text.Number_reading.small_max_score (small_glyphs ())
+    Text.Mart_lines.money_digit ~max_cells:Text.Mart_lines.money_max_digits
+
+(* Twice alike: the box redraws as a purchase's text prints. *)
+let read_money () =
+  match read_money_once () with
+  | Some m when read_money_once () = Some m -> Some m
+  | _ -> None
+
+(* Both cells or nothing: a cell that does not read would turn "36" into 3. *)
+let read_quantity () =
+  let cells =
+    Text.Number_reading.read_cells ~max_score:Text.Mart_lines.quantity_max_score
+      (small_glyphs ()) Text.Mart_lines.quantity_digit
+      ~max_cells:Text.Mart_lines.quantity_digits
+  in
+  if List.length cells = Text.Mart_lines.quantity_digits then
+    int_of_string_opt (String.concat "" cells)
+  else None
+
+let ask_how_many ~cursor ~row =
+  M.moves ~from:cursor ~to_:row;
+  M.press_until ~max_presses:3 ~code:"mart_no_quantity" "the quantity box"
+    Wire.A ~cooldown_ms:how_many_wait_ms Dialog.dialog_up
+
+let confirm what =
+  Effects.with_probes Dialog.yes_no_probes (fun () ->
+      M.press_until ~max_presses:3 ~code:"mart_no_confirm"
+        ("the price of " ^ what) Wire.A ~cooldown_ms:how_many_wait_ms (fun m ->
+          Dialog.yes_no_cursor m <> None));
+  M.answer_yes ~code:"mart_no_confirm" ~taken:list_back ("the price of " ^ what);
+  M.press_until ~code:"mart_not_back" "the BUY list" Wire.A
+    ~cooldown_ms:M.screen_timeout_ms list_back
+
+let console_game_steps ~log : Mart_buy.game_steps =
+  {
+    read_money;
+    read_quantity;
+    ask_how_many;
+    tap = (fun b -> M.taps b 1);
+    confirm;
+    wait = Switch.Switch_presses.wait;
+    now_ms = Effects.now;
+    log;
+  }
 
 let run ~log stock (plan : Mart_plan.t) =
   let buys = Mart_plan.buys stock plan in
@@ -52,6 +94,6 @@ let run ~log stock (plan : Mart_plan.t) =
       (M.await_screen ~code:"mart_no_clerk" "the clerk's menu" Dialog.dialog_up);
     M.press Wire.A ~cooldown_ms:clerk_menu_wait_ms;
     ignore (M.await_screen ~code:"mart_no_buy_list" "the BUY list" list_back);
-    ignore (List.fold_left (buy_one ~log) 0 buys);
+    M.raise_error (Mart_buy.buy_all (console_game_steps ~log) buys);
     M.close "the BUY list" Money_box.money_box;
     M.settle_back ~label:"leave the Mart" ~log)
