@@ -172,6 +172,9 @@ let use_on ~log ~item ~slot =
       ignore
         (M.await_screen ~code:"no_party" "the party to use it on"
            Party_menu.party_menu);
+      (* As for give_to: an A sooner than party_input_ms is dropped (console B,
+         Revive on slot 1 before Lugia: the party stayed up, B closed it). *)
+      ignore (Effects.submit [ Wire.Wait { wait_ms = party_input_ms } ]);
       choose_slot slot;
       dismiss_use_message ~log;
       M.close_through_fades "the bag" bag_or_party;
