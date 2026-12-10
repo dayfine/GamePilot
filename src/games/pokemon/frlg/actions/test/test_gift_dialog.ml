@@ -19,7 +19,7 @@ type dialog = Gift_dialog.t =
   | Lapras_gift
 [@@deriving show]
 
-type trigger = Static_encounter_presses.trigger = Talk | Poke_flute
+type trigger = Static_encounter_presses.trigger = Talk | Poke_flute | Walk_up
 [@@deriving show]
 
 type prize = Gift_targets.prize = { row : int; coins : int } [@@deriving show]
@@ -37,6 +37,7 @@ type press_sequence = Frlg_rng.Press_sequence.t =
   | Gift_lapras
   | Static_talk
   | Static_poke_flute
+  | Static_walk_up
 [@@deriving show]
 
 let command_text = function
@@ -238,6 +239,14 @@ let static_targets_tests =
       assert_that
         (Static_targets.find "snorlax")
         (is_some_and (has_trigger Poke_flute)) );
+    ( "ho-oh is started by a step up" >:: fun _ ->
+      assert_that
+        (Static_targets.find "ho-oh")
+        (is_some_and (has_trigger Walk_up)) );
+    ( "lugia and deoxys are talk encounters" >:: fun _ ->
+      assert_that
+        (List.map Static_targets.find [ "lugia"; "deoxys" ])
+        (each (is_some_and (has_trigger Talk))) );
     ( "zapdos is a talk encounter" >:: fun _ ->
       assert_that
         (Static_targets.find "zapdos")

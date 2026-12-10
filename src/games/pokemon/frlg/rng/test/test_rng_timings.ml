@@ -61,6 +61,17 @@ let snorlax_case name model ~seed ~advances ?(teachy = false)
     expectation;
   }
 
+let hooh_case name model ~seed ~advances expectation =
+  {
+    Table_test.name;
+    input =
+      (fun () ->
+        text
+          (Rng_timings.hooh model ~seed_delay_ms:seed ~advances
+             ~use_teachy_tv:false Rng_timings.no_calibrations));
+    expectation;
+  }
+
 let () =
   Table_test.run "rng_timings"
     [
@@ -181,4 +192,15 @@ let () =
       snorlax_case "snorlax, one advance under the floor" Rng_timings.switch
         ~seed:50920 ~advances:1959
         "error: The in-game delay is too short for the Snorlax presses.";
+      (* Ho-Oh: the static offset, the same 20500 ms at 2500 advances. *)
+      hooh_case "ho-oh, switch, no calibration" Rng_timings.switch ~seed:50920
+        ~advances:2500
+        "seed 50075 csf 3333 recap 1450 teachy 0 ingame 20500 total 73908";
+      (* Its floor: 4000 ms, the save load and recap only. *)
+      hooh_case "ho-oh, switch at its 4000 ms floor" Rng_timings.switch
+        ~seed:50920 ~advances:520
+        "seed 50075 csf 3333 recap 1450 teachy 0 ingame 4000 total 57408";
+      hooh_case "ho-oh, one advance under the floor" Rng_timings.switch
+        ~seed:50920 ~advances:519
+        "error: The in-game delay is too short for the Ho-Oh presses.";
     ]

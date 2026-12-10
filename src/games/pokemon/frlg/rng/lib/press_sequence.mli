@@ -29,6 +29,9 @@ type t =
   | Static_poke_flute
       (** The ["static_rng"] action's ["poke_flute"] trigger: waking a Snorlax
           with the Poké Flute (["static_poke_flute"]). *)
+  | Static_walk_up
+      (** The ["static_rng"] action's ["walk_up"] trigger: Ho-Oh's step onto its
+          coord event (["static_walk_up"]). *)
 
 val all : t list
 (** Every sequence, in the order the calibration file lists them. *)
@@ -40,7 +43,7 @@ val wild : super_rod:bool -> t
 val name : t -> string
 (** The sequence's key in the calibration file: ["wild"], ["super_rod"],
     ["gift"], ["gift_dojo"], ["gift_fossil"], ["gift_eevee"], ["gift_lapras"],
-    ["static_talk"] or ["static_poke_flute"]. *)
+    ["static_talk"], ["static_poke_flute"] or ["static_walk_up"]. *)
 
 val of_name : string -> t option
 (** The sequence of this key; [None] for any other word. *)
