@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "own stop, no AutoStory checkpoint: the fork never buys potions; the buying is the fork's Mass Purchase (Programs/General/PokemonSV_MassPurchase.cpp), as 99.94",
-    "notes": "Starts on Porto Marinada's plaza, where 07.04 ends. Flies to Cascarrafa (West) Pokecenter, which lands facing the counter on the nurse's column (06.02's last frame, console A, 2026-12-09); heals there as 06.01 does (north into the counter pressing A, A through the heal, B to the overworld), then buys 10 Super Potions from the Mart clerk with 99.94's steps from the nurse's counter (0.35 s right, forward pressing A until he talks). The heal rule of 07.07 (Kofu) found no Super Potion in the Bag; the sim gives Larry 38% without potions. Ends at the Mart counter, on foot."
+    "notes": "Starts on Porto Marinada's plaza, where 07.04 ends. Flies to Cascarrafa (West) Pokecenter, which lands facing the counter on the nurse's column; heals there as 06.01 does (north into the counter pressing A, A through the heal, B to the overworld), then buys 10 Super Potions from the Mart clerk with 99.94's steps from the nurse's counter (0.35 s right, forward pressing A until he talks). The potions are for 07.07's heal rule (Kofu) and the battles after it. Ends at the Mart counter, on foot."
   },
   "checkpoint": {
     "id": "07.05-cascarrafa-west-heal-and-mart",
