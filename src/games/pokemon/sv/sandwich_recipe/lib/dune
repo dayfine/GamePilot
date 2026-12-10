@@ -1,0 +1,4 @@
+(library
+ (name sv_sandwich_recipe)
+ (public_name gamepilot.sv_sandwich_recipe)
+ (libraries gamepilot.wire))
