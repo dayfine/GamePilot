@@ -65,9 +65,8 @@ let apply_heal_item ~log ~row target_slot =
   | None -> give_up ~log (Printf.sprintf "row %d's item was not used" row)
 
 (* A on [row] until its Use box shows, at most [use_box_presses] times: the
-   game can drop an A on the list (05.21's Violet run: the list stayed, Super
-   Potion lit, through 2.5 s). A is pressed again only while the list still
-   lights [row], so a box opened late is never pressed through. *)
+   game can drop an A on the list. A is pressed again only while the list
+   still lights [row], so a box opened late is never pressed through. *)
 let no_box_line row press_no =
   Printf.sprintf
     "SV battle: no Use box beside row %d after A %d of %d; the list still \
