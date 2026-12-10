@@ -185,11 +185,11 @@ let accepts layout slots = function
   | _ -> false
 
 (* A greyed row (a move with 0 PP) may be any dim, lightly textured row, slot
-   0 included: greyed rows reach 104 with stddevs to 41, while a scene behind a
+   0 included: greyed rows reach 107 with stddevs to 41, while a scene behind a
    red patch is brighter or busier. *)
 type greyed_limits = { channel_max : float; stddev_max : float }
 
-let greyed_row = { channel_max = 105.; stddev_max = 45. }
+let greyed_row = { channel_max = 112.; stddev_max = 45. }
 
 let is_dim_textured (s : Switch.Solid_color.stats) =
   Float.max s.mean.r (Float.max s.mean.g s.mean.b) <= greyed_row.channel_max
