@@ -147,6 +147,29 @@ let slow_page () =
         ~taken:(fun _ -> false)
         "the offer")
 
+(* Celio with the Ruby (pret GiveCelioRuby): a page with no arrow (a script's
+   button wait), then no box while he walks to his machine, then the
+   question. *)
+let arrowless_then_walk () =
+  let react screen (p : S.press) =
+    let show d s = S.show screen ~at_ms:(p.at_ms + d) s in
+    if a p then
+      match S.screen_at screen p.at_ms with
+      | S.Overworld -> show 100 S.Dialog
+      | S.Dialog ->
+          show 100 S.Overworld;
+          show 4000 S.Question
+      | S.Question ->
+          show 100 S.Dialog;
+          show 1600 S.Overworld
+      | _ -> ()
+  in
+  run ~react (fun () ->
+      Menu_input.press Wire.A;
+      Menu_input.answer_yes ~code:"no_question"
+        ~taken:(fun _ -> false)
+        "the favor")
+
 (* Each A shows the next group of screens, each a delay after the press. *)
 let on_each_a groups =
   let left = ref groups in
@@ -559,6 +582,10 @@ let () =
         "a page that took the first A as a hurry gets another (mg-02 testing \
          run 10: Elyssa's question)"
         slow_page "ok; A x4";
+      case
+        "a page with no arrow is turned once still, and the question waited \
+         for through a walk with no box (10-rainbow-pass testing 6: Celio)"
+        arrowless_then_walk "ok; A x3";
       case "berry numbers in the pouch: the fork's Leppa 6, Oran 7, Sitrus 10"
         (fun () ->
           List.map
