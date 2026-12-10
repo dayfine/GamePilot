@@ -1,0 +1,153 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "the fork's checkpoints 58 (empty) and 59 (AutoStory Segment 25, PokemonSV_AutoStory_Segment_25.cpp), its walk to Clive, his talk, the walk to the gate and the Team Star grunt's battle; map points measured on console A (Scarlet, 2026-12-09) with probes 99.97 and 99.99",
+    "notes": "Starts where 05.19 ends: at the Area Three Pokecenter's counter, on foot, healed. Walks on foot south round the crates west of the Pokecenter, west along the path, round the rock south of the forest's edge and into the forest until Clive's talk (it starts at about (781, 399)), A through it, then on foot north-west through the forest along the base's east fence until the gate grunt's talk (about (635, 272)), beats the grunt and clears the talk after. Ends in front of the gate's bell. Each approach to a talk is two walks: map points to just short of the trigger, then the last steps until the dialog. Where it differs: the fork walks marker to marker; this walks map points, on foot all the way (a dismount by the base can be cut off by a wild battle)."
+  },
+  "checkpoint": {
+    "id": "05.20-poison-base-clive-grunt",
+    "title": "Poison base: Clive and the gate grunt",
+    "events": [
+      {
+        "id": "walk_west",
+        "kind": "walk",
+        "why": "on foot from the counter south of the crates west of the Pokecenter, west along the path and under the rock to the forest's edge just short of Clive's trigger, where the walk that waits for his talk starts",
+        "args": {
+          "map": "east_province_three_west",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "center_south",
+              "to": [895, 409],
+              "radius": 6
+            },
+            {
+              "name": "path_mid",
+              "to": [858, 407],
+              "radius": 8
+            },
+            {
+              "name": "path_west",
+              "to": [825, 398],
+              "radius": 8
+            },
+            {
+              "name": "rock_south",
+              "to": [815, 402],
+              "radius": 4
+            },
+            {
+              "name": "forest_edge",
+              "to": [788, 400],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_to_clive",
+        "kind": "walk",
+        "why": "the last steps west into the forest until Clive's talk (it starts just past (781, 399)), as the fork's walk to its marker until the dialog",
+        "args": {
+          "map": "east_province_three_west",
+          "by": "on_foot",
+          "end": "dialog",
+          "route": [
+            {
+              "name": "forest_gap",
+              "to": [781, 399],
+              "radius": 5
+            },
+            {
+              "name": "forest_west",
+              "to": [758, 384],
+              "radius": 5
+            },
+            {
+              "name": "clive",
+              "to": [746, 373],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "after_clive",
+        "kind": "mash_until_overworld",
+        "why": "A through Clive's talk to the overworld, as the fork's mash_button_till_overworld",
+        "args": {}
+      },
+      {
+        "id": "walk_to_fence",
+        "kind": "walk",
+        "why": "on foot north-west through the forest along the base's east fence, west of the big tree by the fence (its trunk at about (683, 319) stops a walk east of it) and short of the gate's trigger, where the walk that waits for the grunt's talk starts",
+        "args": {
+          "map": "east_province_three_west",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "fence_east",
+              "to": [683, 346],
+              "radius": 5
+            },
+            {
+              "name": "tree_west",
+              "to": [680, 322],
+              "radius": 4
+            },
+            {
+              "name": "fence_north",
+              "to": [675, 305],
+              "radius": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_to_grunt",
+        "kind": "walk",
+        "why": "the last steps north-west to the gate until the grunt's talk (the area's banner and its cutscene bring him), as the fork's walk to its marker until the dialog",
+        "args": {
+          "map": "east_province_three_west",
+          "by": "on_foot",
+          "end": "dialog",
+          "route": [
+            {
+              "name": "fence_nw",
+              "to": [645, 278],
+              "radius": 5
+            },
+            {
+              "name": "gate_trail",
+              "to": [615, 265],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "grunt_battle",
+        "kind": "trainer_battle",
+        "why": "the gate grunt's battle, as the fork's clear_dialog to the battle and run_trainer_battle_press_A",
+        "args": {
+          "confirm_intro": true
+        }
+      },
+      {
+        "id": "after_grunt",
+        "kind": "mash_until_overworld",
+        "why": "the grunt's talk after the battle, as the fork's mash_button_till_overworld",
+        "args": {}
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in front of the gate"
+      }
+    ]
+  }
+}
