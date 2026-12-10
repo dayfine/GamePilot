@@ -13,6 +13,7 @@ type config = {
       (** Runs from a wild battle, back to the overworld. *)
   fight_trainer : unit -> (unit, Pokemon_engine.Failure.cause) result;
       (** Plays a trainer's battle from their text to the overworld. *)
+  flash_delay_ms : int;  (** As {!Route_walk.t}'s. *)
   log : string -> unit;
 }
 (** What the steps walk with: {!Route_walk.t}'s. *)

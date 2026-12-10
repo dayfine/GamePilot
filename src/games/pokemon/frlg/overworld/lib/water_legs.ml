@@ -22,7 +22,7 @@ let mover direction hold_ms =
 let walker ~flee ~log : Grid_walker.Leg_walker.t =
   {
     mover;
-    interrupts = Walk_interrupts.for_leg ~flee ~wild:true;
+    interrupts = Walk_interrupts.for_leg ~flee ~wild:true ();
     log;
     tracer = None;
   }

@@ -33,6 +33,8 @@ let walker screen log fought : Route_walk.t =
         Ok ());
     watch_trainers = true;
     walked = Frlg_overworld.Walked_trail.create ();
+    flash_delay_ms =
+      Frlg_overworld.Walk_interrupts.wild_flash_delay_ms ~console:false;
     log = (fun line -> log := line :: !log);
   }
 

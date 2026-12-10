@@ -8,6 +8,7 @@ type t = {
   fight_trainer : unit -> (unit, Pokemon_engine.Failure.cause) result;
   watch_trainers : bool;
   walked : Walked_trail.t;
+  flash_delay_ms : int;
   log : string -> unit;
 }
 
@@ -66,12 +67,12 @@ let fight_placing t ~beaten leg () =
     (t.fight_trainer ())
 
 let walker t ~beaten leg ~running ~wild : Grid_walker.Leg_walker.t =
+  let flash_delay_ms = t.flash_delay_ms and flee = t.flee in
   let interrupts =
     if t.watch_trainers then
-      Walk_interrupts.for_leg_fighting ~flee:t.flee
+      Walk_interrupts.for_leg_fighting ~flash_delay_ms ~flee ~wild ()
         ~fight_trainer:(fight_placing t ~beaten leg)
-        ~wild
-    else Walk_interrupts.for_leg ~flee:t.flee ~wild
+    else Walk_interrupts.for_leg ~flash_delay_ms ~flee ~wild ()
   in
   { mover = mover ~running ~wild; interrupts; log = t.log; tracer = None }
 
@@ -173,6 +174,7 @@ let held_steps t (at : at) =
       gait = t.gait;
       flee = t.flee;
       fight_trainer = t.fight_trainer;
+      flash_delay_ms = t.flash_delay_ms;
       log = t.log;
     }
     ~facing:at.facing
