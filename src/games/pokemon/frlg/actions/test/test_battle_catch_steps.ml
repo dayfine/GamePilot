@@ -188,8 +188,8 @@ let test_phase1_two_mon_catch () =
   in
   let battle, get_actions = make_fake_battle events in
   let policy =
-    Battle_catch_steps.phase1_policy ~ball_name:"luxury-ball"
-      Battle_catch_steps.default_phase1_slots
+    Catch_policies.phase1_policy ~ball_name:"luxury-ball"
+      Catch_policies.default_phase1_slots
   in
   let outcome, sub_count =
     run_with_hud frames (fun () ->
@@ -220,7 +220,7 @@ let test_phase2_one_mon_catch () =
   in
   let battle, get_actions = make_fake_battle events in
   let policy =
-    Battle_catch_steps.phase2_policy Battle_catch_steps.default_phase2_slots
+    Catch_policies.phase2_policy Catch_policies.default_phase2_slots
   in
   let outcome, _ =
     run_with_hud frames (fun () ->
@@ -272,7 +272,7 @@ let test_phase2_paralysis_catch () =
   in
   let battle, get_actions = make_fake_battle events in
   let policy =
-    Battle_catch_steps.phase2_policy Battle_catch_steps.default_phase2_slots
+    Catch_policies.phase2_policy Catch_policies.default_phase2_slots
   in
   let outcome, _ =
     run_with_hud frames (fun () ->
@@ -292,8 +292,8 @@ let test_use_next_and_forced_switch () =
   let frames = [ hud_frame ~foe_filled:1 ~player_filled:12 ~asleep:true ] in
   let battle, get_actions = make_fake_battle events in
   let policy =
-    Battle_catch_steps.phase1_policy
-      { Battle_catch_steps.default_phase1_slots with wall_slot = None }
+    Catch_policies.phase1_policy
+      { Catch_policies.default_phase1_slots with wall_slot = None }
   in
   let outcome, _ =
     run_with_hud frames (fun () ->
@@ -313,7 +313,7 @@ let test_no_balls_and_foe_ended_and_pause () =
   (* No_balls when bag use_item returns false. *)
   let battle_nb, _ = make_fake_battle ~item_ok:false [ B.Action_menu ] in
   let policy =
-    Battle_catch_steps.phase2_policy Battle_catch_steps.default_phase2_slots
+    Catch_policies.phase2_policy Catch_policies.default_phase2_slots
   in
   let outcome_nb, _ =
     run_with_hud
@@ -359,7 +359,7 @@ let test_no_balls_and_foe_ended_and_pause () =
 let test_battle_over_after_throw_asks_the_end () =
   let battle, _ = make_fake_battle [ B.Action_menu; B.Battle_over ] in
   let policy =
-    Battle_catch_steps.phase2_policy Battle_catch_steps.default_phase2_slots
+    Catch_policies.phase2_policy Catch_policies.default_phase2_slots
   in
   let outcome, _ =
     run_with_hud
@@ -382,8 +382,8 @@ let test_battle_over_after_throw_asks_the_end () =
 let test_phase1_hurt_sleeper_throws () =
   let battle, get_actions = make_fake_battle [ B.Action_menu; B.Battle_over ] in
   let policy =
-    Battle_catch_steps.phase1_policy ~ball_name:"luxury-ball"
-      Battle_catch_steps.default_phase1_slots
+    Catch_policies.phase1_policy ~ball_name:"luxury-ball"
+      Catch_policies.default_phase1_slots
   in
   let outcome, _ =
     run_with_hud
@@ -419,8 +419,8 @@ let test_use_next_after_a_ball () =
   let frame = hud_frame ~foe_filled:1 ~player_filled:12 ~asleep:true in
   let battle, get_actions = make_fake_battle events in
   let policy =
-    Battle_catch_steps.phase1_policy ~ball_name:"luxury-ball"
-      Battle_catch_steps.default_phase1_slots
+    Catch_policies.phase1_policy ~ball_name:"luxury-ball"
+      Catch_policies.default_phase1_slots
   in
   let ends = ref 0 in
   let outcome, _ =

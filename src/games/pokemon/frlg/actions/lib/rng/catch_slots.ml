@@ -1,4 +1,4 @@
-module B = Battle_catch_steps
+module P = Catch_policies
 module J = Json_field
 
 let ( let* ) = Result.bind
@@ -22,7 +22,7 @@ let wall_first wall order =
   match wall with Some w -> w :: List.filter (( <> ) w) order | None -> order
 
 let phase1 ~where args =
-  let s = B.default_phase1_slots in
+  let s = P.default_phase1_slots in
   let* spore_move = status_move ~where ~default:s.spore_move args in
   let* wall_slot = int_in ~where ~high:max_party_slot "wall_slot" args in
   Ok
@@ -34,7 +34,7 @@ let phase1 ~where args =
     }
 
 let phase2 ~where args =
-  let s = B.default_phase2_slots in
+  let s = P.default_phase2_slots in
   let* spore_move = status_move ~where ~default:s.spore_move args in
   Ok { s with spore_move }
 
