@@ -22,12 +22,9 @@ val spot_to_string : spot -> string
 (** ["title"], ["slot 7"] (row-major, from 0), ["button 1"]. *)
 
 val step : spot -> Wire.button -> spot option
-(** Where one press takes the hand. UP from the top row goes to the title and
-    DOWN from the bottom row to the button below (columns 0-2 PARTY POKéMON, 3-5
-    CLOSE BOX); LEFT and RIGHT wrap within the row; START goes to the title from
-    a slot or a button. [None] for a press that does not move the hand: LEFT and
-    RIGHT on the title (they change the box), START on the title, any other
-    button, or a spot off the screen. *)
+(** Where one press takes the hand, as the game's box screen moves it (LEFT and
+    RIGHT wrap within a row). [None] for a press that does not move the hand,
+    such as LEFT or RIGHT on the title, which change the box. *)
 
 val path :
   ?start:bool ->
@@ -36,10 +33,7 @@ val path :
   to_:spot ->
   unit ->
   (Wire.button list, string) result
-(** The fewest presses of UP, DOWN, LEFT, RIGHT and (unless [~start:false])
-    START from [from] to [to_], by breadth-first search; among equally short
-    paths the one whose presses come first in that order, so START only when it
-    is strictly shorter. The hand never stops on a slot of [avoid] on the way;
-    [from] and [to_] themselves may be avoided slots (the hand must start or end
-    there). Never LEFT or RIGHT on the title. Fails for a spot off the screen or
-    a [to_] that [avoid] walls off. *)
+(** The fewest presses from [from] to [to_] (START only when [~start] is not
+    false and it is strictly shorter), never stopping on a slot of [avoid] on
+    the way. Fails for a spot off the screen or a [to_] that [avoid] walls off.
+*)

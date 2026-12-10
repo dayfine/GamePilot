@@ -49,6 +49,10 @@ let from_button b (press : Wire.button) =
   | Left | Right -> Some (Button ((b + 1) mod buttons))
   | _ -> None
 
+(* UP from the top row goes to the title and DOWN from the bottom row to the
+   button below (columns 0-2 PARTY POKéMON, 3-5 CLOSE BOX); START goes to the
+   title from a slot or a button. START on the title, any other button and a
+   spot off the screen do not move the hand. *)
 let step spot press =
   if not (on_screen spot) then None
   else
@@ -112,6 +116,10 @@ let no_way ~avoid from to_ =
        (spot_to_string to_)
        (String.concat ", " (List.map string_of_int avoid)))
 
+(* Breadth-first over UP, DOWN, LEFT, RIGHT, START: among equally short paths
+   the one whose presses come first in that order. [from] and [to_] may be
+   avoided slots (the hand starts or ends there); never LEFT or RIGHT on the
+   title. *)
 let path ?(start = true) ?(avoid = []) ~from ~to_ () =
   match List.find_opt (fun s -> not (on_screen s)) [ from; to_ ] with
   | Some s -> Error (spot_to_string s ^ " is not on the box screen")
