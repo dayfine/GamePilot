@@ -1,10 +1,9 @@
-(* Rows are read by their text (Line_reading on Text_lines.tm_case_row, and
-   an HM's line 13 pixels right of it, from pokefirered's font widths). There
-   is no reader of the case's cursor: the list is held UP to its top, the
-   item's row found by reading the rows down, and the cursor tapped there;
-   from the list's fourth row on, the row under the cursor is read back. The
-   fork's lab teach step (TeachScreenReader, frlg/check-levels) reads the
-   cursor's arrow instead. *)
+(* Rows are read by their text (Frlg_text.Tm_case_lines: a TM's line and an
+   HM's). There is no reader of the case's cursor: the list is held UP to its
+   top, the item's row found by reading the rows down, and the cursor tapped
+   there; from the list's fourth row on, the row under the cursor is read
+   back. The fork's teach step (Inference/Menus/PokemonFRLG_TeachScreenReader
+   on its lab branch) reads the cursor's arrow instead. *)
 
 open Frlg_readers
 module M = Menu_input
@@ -15,42 +14,8 @@ let case_slug = "tm-case"
 let open_row = 0
 let shown_rows = 5
 let scroll_row = 3
-let tm_count = 50
 let max_list_rows = 60
-
-(* pokefirered tm_case.c [GetTMNumberAndMoveString]: an HM's number starts
-   at CLEAR_TO 18 and has one digit, so its name starts 13 pixels right of a
-   TM's (small font: "No" 8, CLEAR 1, a digit 5, the space 5; the same sum
-   puts a TM's at the measured x 112). Not yet seen on a capture. *)
-let hm_shift = 13
-
-let hm_case_row row : Text.Text_lines.t =
-  let tm = Text.Text_lines.tm_case_row row in
-  {
-    tm with
-    id = Printf.sprintf "hm_case.%d" row;
-    left = tm.left + hm_shift;
-    width = tm.width - hm_shift;
-  }
-
-(* The TM case's rows: a TM's name on {!Text.Text_lines.tm_case_row}, an
-   HM's on {!hm_case_row}; each line with its own names as candidates. CLOSE
-   matches neither. *)
-let tm_names () =
-  List.filteri
-    (fun i _ -> i < tm_count)
-    (Text.Tm_moves.names (Text_data.tm_moves ()))
-
-let hm_names () =
-  List.filteri
-    (fun i _ -> i >= tm_count)
-    (Text.Tm_moves.names (Text_data.tm_moves ()))
-
-let lines row =
-  [
-    (Text.Text_lines.tm_case_row row, tm_names ());
-    (hm_case_row row, hm_names ());
-  ]
+let lines row = Text.Tm_case_lines.lines (Text_data.tm_moves ()) row
 
 let line_probes acc (line, names) =
   let* probes = acc in
@@ -64,13 +29,8 @@ let probes () =
     (Pokemon_engine.Failure.cause ~repeats:true "no_text_data")
     (row_probes 0)
 
-let picked m (line, names) =
-  match Text.Line_reading.pick line names m with
-  | Read { text; _ } -> Some text
-  | No_match _ -> None
-
-let row_name row m = List.find_map (picked m) (lines row)
-let shown m = Option.is_some (row_name 0 m)
+let shown m =
+  Option.is_some (Text.Tm_case_lines.pick (Text_data.tm_moves ()) 0 m)
 
 let read_row row =
   let read (line, names) =
