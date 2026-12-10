@@ -48,8 +48,7 @@ let probes = Screen_facts.probes
 let run_flee flee () =
   Result.iter_error (fun cause -> raise (Flee_failed cause)) (flee ())
 
-let wild_flash ?(delay_ms = mgba_flash_delay_ms) ~flee () :
-    Grid_walker.Leg_interrupt.t =
+let wild_flash ~delay_ms ~flee : Grid_walker.Leg_interrupt.t =
   {
     name = "a wild battle";
     kind = Wild_battle;
@@ -107,8 +106,7 @@ let clear_message ?fight_trainer () =
           | Error cause -> raise (Flee_failed cause)))
   | Holds _ | Timeout -> ()
 
-let message ?(delay_ms = mgba_message_delay_ms) ?fight_trainer () :
-    Grid_walker.Leg_interrupt.t =
+let message ~delay_ms ?fight_trainer () : Grid_walker.Leg_interrupt.t =
   {
     name = "a message";
     kind = Dialogue;
@@ -117,17 +115,16 @@ let message ?(delay_ms = mgba_message_delay_ms) ?fight_trainer () :
     clear = clear_message ?fight_trainer;
   }
 
-let for_leg ?(delays = delays ~console:false) ~flee ~wild () =
+let for_leg ~delays ~flee ~wild =
   let msg = message ~delay_ms:delays.message_ms () in
   if wild then
-    [ wild_flash ~delay_ms:delays.flash_ms ~flee (); wild_battle ~flee; msg ]
+    [ wild_flash ~delay_ms:delays.flash_ms ~flee; wild_battle ~flee; msg ]
   else [ msg ]
 
-let for_leg_fighting ?(delays = delays ~console:false) ~flee ~fight_trainer
-    ~wild () =
+let for_leg_fighting ~delays ~flee ~fight_trainer ~wild =
   let msg = message ~delay_ms:delays.message_ms ~fight_trainer () in
   if wild then
-    [ wild_flash ~delay_ms:delays.flash_ms ~flee (); wild_battle ~flee; msg ]
+    [ wild_flash ~delay_ms:delays.flash_ms ~flee; wild_battle ~flee; msg ]
   else [ msg ]
 
 let watched f =

@@ -70,9 +70,7 @@ let walker ?party ?(watch_trainers = false) ?(world_of = Fun.id) ?gait t :
     fight_trainer = fight_trainer t party;
     watch_trainers;
     walked = t.walked;
-    delays =
-      Frlg_overworld.Walk_interrupts.delays
-        ~console:(t.config.default_frame_model = "switch");
+    delays = walk_delays t;
     log = t.config.log;
   }
 

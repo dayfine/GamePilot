@@ -49,13 +49,12 @@ val delays : console:bool -> delays
 (** mGBA's, or the console's. *)
 
 val wild_flash :
-  ?delay_ms:int ->
+  delay_ms:int ->
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
-  unit ->
   Grid_walker.Leg_interrupt.t
 (** A wild battle's first flashes, cleared by [flee] (which leaves the player on
-    the overworld), timed back by [delay_ms] (default mGBA's). Each call watches
-    with a fresh {!Battle_flash.t}. *)
+    the overworld), timed back by [delay_ms] ({!wild_flash_delay_ms}). Each call
+    watches with a fresh {!Battle_flash.t}. *)
 
 val wild_battle :
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
@@ -63,31 +62,27 @@ val wild_battle :
 (** A wild battle's screen, when its flashes were missed; cleared by [flee]. *)
 
 val message :
-  ?delay_ms:int ->
+  delay_ms:int ->
   ?fight_trainer:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   unit ->
   Grid_walker.Leg_interrupt.t
-(** The white text box (a sign, someone speaking, a trainer who saw the player):
-    B until it closes, then a watch for a trainer's battle. With
-    [fight_trainer], fights the trainer (raising its failure if it fails); else
-    raises {!Trainer_battle}. Raises {!Message_stuck} if the box does not close.
-*)
+(** The white text box, timed back by [delay_ms]: B until it closes, then a
+    trainer's battle fought with [fight_trainer], else {!Trainer_battle}.
+    Raises {!Message_stuck} if the box does not close. *)
 
 val for_leg :
-  ?delays:delays ->
+  delays:delays ->
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   wild:bool ->
-  unit ->
   Grid_walker.Leg_interrupt.t list
 (** A battle's flashes, its screen, then a message, on a leg where a wild battle
-    can start; else only a message; timed back by [delays] (default mGBA's). *)
+    can start; else only a message; timed back by [delays]. *)
 
 val for_leg_fighting :
-  ?delays:delays ->
+  delays:delays ->
   flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   fight_trainer:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   wild:bool ->
-  unit ->
   Grid_walker.Leg_interrupt.t list
 (** As {!for_leg}, but a trainer's battle after a message is fought with
     [fight_trainer] instead of raising {!Trainer_battle}. *)

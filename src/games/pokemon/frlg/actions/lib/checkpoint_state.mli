@@ -66,3 +66,8 @@ val forget_party_moves : t -> unit
 (** After an event that may change the party's order or moves (a swap, a battle,
     a catch, the PC, a taught move, a reload): the next walk that fights
     trainers reads them again. *)
+
+val walk_delays : t -> Frlg_overworld.Walk_interrupts.delays
+(** The run's backend's delays from a step to the interrupt it set off being
+    seen: the console's when the run's frame model is the Switch's, else mGBA's.
+*)

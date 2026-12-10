@@ -70,9 +70,9 @@ let walker t ~beaten leg ~running ~wild : Grid_walker.Leg_walker.t =
   let delays = t.delays and flee = t.flee in
   let interrupts =
     if t.watch_trainers then
-      Walk_interrupts.for_leg_fighting ~delays ~flee ~wild ()
+      Walk_interrupts.for_leg_fighting ~delays ~flee ~wild
         ~fight_trainer:(fight_placing t ~beaten leg)
-    else Walk_interrupts.for_leg ~delays ~flee ~wild ()
+    else Walk_interrupts.for_leg ~delays ~flee ~wild
   in
   { mover = mover ~running ~wild; interrupts; log = t.log; tracer = None }
 
