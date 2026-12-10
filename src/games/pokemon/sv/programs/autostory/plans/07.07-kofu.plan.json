@@ -30,7 +30,7 @@
         "id": "kofu_battle",
         "kind": "trainer_battle",
         "time_limit_s": 900,
-        "why": "the receptionist's talk, its prompt (A) and Kofu's battle, as the fork's clear_dialog to the battle and run_trainer_battle_press_A. Moves: slot 0 (the lead's first fire move), then 1, 3, 2. A Super Potion (the best HP item the Bag holds; 07.05 buys 10) on the lead when its HP bar is under 50%, up to 10.",
+        "why": "the receptionist's talk, its prompt (A) and Kofu's battle, as the fork's clear_dialog to the battle and run_trainer_battle_press_A. Moves: slot 0 (the lead's first fire move), then 1, 3, 2. A Super Potion (the best HP item the Bag holds; 07.05 buys 10) on the lead when its HP bar is under 70% (about 95/136), up to 10; the heal guards attack instead when a potion would heal no more than the last hit, or after two heals in a row (07.07 testing 1-3 lost to heal loops and a late heal before Crabominable).",
         "args": {
           "confirm_intro": true,
           "moves": [
@@ -43,7 +43,7 @@
             {
               "use": "hp",
               "when": "hp_below",
-              "hp_below": 50,
+              "hp_below": 70,
               "max_uses": 10
             }
           ]
