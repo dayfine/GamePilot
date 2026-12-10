@@ -187,13 +187,16 @@
 (test
  (name test_battle_hp)
  (modules test_battle_hp)
+ (deps
+  (glob_files fixtures/*.jsonl))
  (libraries
   ounit2
   matchers
   gamepilot.effects
   gamepilot.wire
   gamepilot.switch
-  gamepilot.sv_readers))
+  gamepilot.sv_readers
+  image_probe_fixtures))
 
 (test
  (name test_map_region)
