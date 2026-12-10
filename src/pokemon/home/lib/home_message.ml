@@ -27,7 +27,7 @@ let came_back what =
      open, unsaved"
     what
 
-let refused what =
+let refusal_error what =
   Printf.sprintf
     "HOME refuses: the group holds Pokémon this game can't take (%s); Pokémon \
      HOME left open, unsaved"
@@ -60,7 +60,7 @@ let settle_drop steps ~what =
   let rec go ~drops ~accepts =
     match steps.await_drop () with
     | Landed -> Ok ()
-    | Refused -> Error (refused what)
+    | Refused -> Error (refusal_error what)
     | Warning when accepts < drops ->
         let* () = accept steps ~what in
         go ~drops ~accepts:(accepts + 1)
