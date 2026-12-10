@@ -174,6 +174,15 @@
 # and Battle_bag_icons' cells (write_probe_spec.exe battle-bag-icons), shifted
 # as the radar's.
 #
+# And fixtures/battle-hp.probes.jsonl and its .shifted.probes.jsonl:
+# images/battle-hp (console A's 1080p action menus: Scarlet in Traditional
+# Chinese in Kofu's battle, 07.07 of 2026-12-09, at 136, 96, 88, 48 and 28 of
+# 136 HP and the dialog after it, and failure frames of 2026-12-03 to 12-07 at
+# 9/38, 81/108, 122/130 and 126/126, each named by the HP its digits show; PNG,
+# each redacted to the probed box by redact_frame.py with KEEP
+# 'sv\.battle_hp_bar') probed with Battle_hp's bar (write_probe_spec.exe
+# battle-hp), shifted as the radar's.
+#
 # And fixtures/mart.probes.jsonl and its .shifted.probes.jsonl: images/mart
 # (console A's Violet at the Area Three Pokécenter's Mart, 2026-12-09: the
 # clerk's menu, the buying list with its quantity box and pay prompt, the
@@ -536,3 +545,16 @@ cp "$here"/images/mart/*.png "$mt"
   "$mt/shifted" $(ls *.png))
 (cd "$mt/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/mart.shifted.probes.jsonl"
+
+bh="$work/battle-hp"
+mkdir -p "$bh/shifted"
+for dir in "$bh" "$bh/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" battle-hp > "$dir/spec.json"
+done
+cp "$here"/images/battle-hp/*.png "$bh"
+(cd "$bh" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/battle-hp.probes.jsonl"
+(cd "$here/images/battle-hp" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$bh/shifted" $(ls *.png))
+(cd "$bh/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/battle-hp.shifted.probes.jsonl"

@@ -97,9 +97,12 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
     ignore (Effects.submit (Route_legs.turn_tap spec.direction));
   let walker = walker t ~beaten leg ~running ~wild in
   let spec = { spec with stop_if_blocked = true } in
+  let still = Leg_end_still.create () in
   let hold_spec spec =
     let fade = Grid_walker.Watch_along.create Warp_wait.faded in
-    let hold_watchers = if leg.warps then [ fade ] else [] in
+    let hold_watchers =
+      if leg.warps then [ fade ] else [ Leg_end_still.hold_watcher still ]
+    in
     let result = Grid_walker.Leg_walker.walk_leg ~hold_watchers walker spec in
     if result.stopped then raise (Leg_blocked Sign_ahead);
     fade
@@ -116,8 +119,7 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
      let watch_ms =
        if wild then after_wild_leg_watch_ms else after_leg_watch_ms
      in
-     ignore
-       (Grid_walker.Leg_walker.clear_late_interrupts walker ~watch_ms : int));
+     ignore (Leg_end_still.clear_late still walker ~watch_ms : int));
   Result.iter_error
     (fun c -> raise (Walk_failed c))
     (Walked_tiles.walk_rest ~log:t.log

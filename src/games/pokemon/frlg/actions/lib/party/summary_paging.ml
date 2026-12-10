@@ -104,5 +104,21 @@ let after_known ~label ~log ~known read =
       M.close_to_overworld ~label ~log;
       (n, reads))
 
+(* Every member from the open party, unless [unchanged] holds for its look. *)
+let read_unless_unchanged ~unchanged l read shown =
+  if unchanged l then None
+  else Some (read_later read ~known:0 (Party_menu.members shown))
+
+let unless_unchanged ~label ~log ~look ~unchanged read =
+  Effects.with_probes Summary_screen.probes (fun () ->
+      Party_actions.open_party ();
+      let shown =
+        M.await_screen ~code:"no_party" "the party" Party_menu.party_menu
+      in
+      let l = look () in
+      let reads = read_unless_unchanged ~unchanged l read shown in
+      M.close_to_overworld ~label ~log;
+      (l, reads))
+
 let each_member ~label ~log read =
   until_member ~label ~log ~stop:(fun _ -> false) read

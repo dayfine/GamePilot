@@ -16,7 +16,7 @@ type dialog = Gift_dialog.t =
   | Lapras_gift
 [@@deriving show]
 
-type trigger = Static_encounter_presses.trigger = Talk | Poke_flute
+type trigger = Static_encounter_presses.trigger = Talk | Poke_flute | Walk_up
 [@@deriving show]
 
 (* Re-declared so [ppx_test_matcher] derives [match_plan]. *)

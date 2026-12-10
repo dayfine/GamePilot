@@ -137,8 +137,9 @@ let execute_move ~log (battle : _ B.game_steps) tr move_slot =
   | B.Chosen ->
       tr.turns <- tr.turns + 1;
       Ok CR.Done
-  (* 0 PP or Disable: back on the action menu, the policy chooses again. *)
+  (* 0 PP, or blocked by Taunt: back on the action menu, the policy chooses. *)
   | B.Refused -> Ok CR.Move_refused
+  | B.Blocked -> Ok CR.Move_blocked
   | B.Other_move name -> Error ("unexpected move in slot: " ^ name)
   | B.Not_done reason -> Error reason
 

@@ -206,6 +206,12 @@
       "stand": [42, 22],
       "facing": "east"
     },
+    "one_island_center_outside": {
+      "map": "OneIsland",
+      "object": {"warp": "warp_0", "to_map": "OneIsland_PokemonCenter_1F"},
+      "stand": [14, 6],
+      "facing": "south"
+    },
     "one_island_harbor_sailor": {
       "map": "OneIsland_Harbor",
       "object": {"npc": "OneIsland_Harbor_EventScript_Sailor"},

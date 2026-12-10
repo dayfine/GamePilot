@@ -175,7 +175,7 @@ let short_text save lines entries =
     (List.length (Dex_have.short lines have))
     (List.length lines)
 
-let counts ?cache_dir ~options ~run_series save lines catch_species =
+let entries ?cache_dir ~options ~run_series save lines catch_species =
   let* save = save in
   let* entries =
     census ?cache_dir ~options ~run_series save lines catch_species
@@ -183,7 +183,7 @@ let counts ?cache_dir ~options ~run_series save lines catch_species =
   List.iter (fun h -> say (L.have_text h)) (L.tally lines entries);
   say (short_text save lines entries);
   if L.unread entries > 0 then say (L.unread_text (L.unread entries));
-  Ok (L.shiny_counts lines entries)
+  Ok entries
 
 (* The chain's catch species: the census reads their star too. *)
 let catch_species ~plan_dir ids =
@@ -209,20 +209,75 @@ let dex_target options =
   | None -> Ok None
   | Some _ -> Dex_targets.of_options options
 
+(* A checkpoint kept more than once catches that many copies. *)
+let say_copies kept =
+  let say_one id =
+    match List.length (List.filter (( = ) id) kept) with
+    | 1 -> ()
+    | n -> Printf.printf "[Checkpoints] %s: %d copies to catch\n%!" id n
+  in
+  List.iter say_one (List.sort_uniq compare kept)
+
+(* {1 What each copy becomes} A line's copies fill the stages the census
+   lacks, its species first; one meant for a later stage runs with --options
+   evolve, the line's steps up to that stage. *)
+
+let owns entries s =
+  List.exists
+    (fun (e : Frlg_actions.Box_census_steps.entry) ->
+      e.species = Some s && e.shiny = Some true)
+    entries
+
+let stage_options ~options id paths stage =
+  match List.assoc_opt stage paths with
+  | None -> options
+  | Some steps ->
+      let evolve = Frlg_actions.Evolve_catch.to_text steps in
+      Printf.printf "[Checkpoints] %s: a copy for %s (evolve=%s)\n%!" id stage
+        evolve;
+      Run_options.set options Frlg_actions.Evolve_catch.declared.key evolve
+
+(* The k-th copy of [id]: the k-th stage its line lacks, else the species. *)
+let copy_options ~plan_dir ~options ledger entries id k =
+  let* plan = Plan_dir.load_plan ~plan_dir id in
+  let of_line ((l : L.line), _) =
+    Dex_targets.plan_species plan = Some l.species
+  in
+  match List.find_opt of_line ledger with
+  | None -> Ok options
+  | Some (l, paths) -> (
+      let lacking =
+        List.filter (fun s -> not (owns entries s)) (l.species :: l.also)
+      in
+      match List.nth_opt lacking k with
+      | Some stage -> Ok (stage_options ~options id paths stage)
+      | None -> Ok options)
+
+let with_copies ~plan_dir ~options ledger entries kept =
+  let step acc id =
+    let* seen, chain = acc in
+    let k = List.length (List.filter (( = ) id) seen) in
+    let* o = copy_options ~plan_dir ~options ledger entries id k in
+    Ok (id :: seen, (id, o) :: chain)
+  in
+  Result.map (fun (_, c) -> List.rev c) (List.fold_left step (Ok ([], [])) kept)
+
 let filter ?cache_dir ~plan_dir ~options ~run_series save ids =
-  let census = counts ?cache_dir ~options ~run_series save in
+  let census = entries ?cache_dir ~options ~run_series save in
   let* target = dex_target options in
-  let* lines = Dex_needs.load_lines () in
+  let* ledger = Dex_needs.load_ledger () in
+  let lines = List.map fst ledger in
   let wanted = Dex_needs.wanted_of lines in
   match target with
-  | None -> Ok ids
+  | None -> Ok (List.map (fun id -> (id, options)) ids)
   | Some mode ->
-      let* counts =
+      let* held =
         if counts_census mode then
           let* catch = catch_species ~plan_dir ids in
           census lines catch
         else Ok []
       in
+      let counts = L.shiny_counts lines held in
       let* kept, skipped =
         Dex_targets.filter_checkpoints ~plan_dir ~wanted ~mode ~counts ids
       in
@@ -230,4 +285,5 @@ let filter ?cache_dir ~plan_dir ~options ~run_series save ids =
         (fun (id, why) ->
           Printf.printf "[Checkpoints] %s: skipped (%s)\n%!" id why)
         skipped;
-      Ok kept
+      say_copies kept;
+      with_copies ~plan_dir ~options ledger held kept

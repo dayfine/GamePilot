@@ -132,12 +132,12 @@ let traced_leg () =
 
 (* After a leg: a battle the last step set off shows 100ms into the watch, then
    nothing does. *)
-let late_interrupts () =
+let late_interrupts ?settled () =
   let world = Scripted_interrupts.create ~late:[ Some 100; None ] [] in
   let lines = ref [] in
   let cleared =
     Scripted_interrupts.run world (fun () ->
-        Leg_walker.clear_late_interrupts
+        Leg_walker.clear_late_interrupts ?settled
           (walker world (fun l -> lines := l :: !lines))
           ~watch_ms:1000)
   in
@@ -296,6 +296,16 @@ let cases : Table_test.case list =
       input = late_interrupts;
       expectation =
         "cleared 1, clock 1100ms\nLeg: a battle at the end of the leg.";
+    };
+    {
+      (* The battle shows before the screen settles; the next watch settles
+         at once. *)
+      name = "a settled screen ends the watch after a leg";
+      input =
+        late_interrupts ~settled:(fun () (m : Effects.measurements) ->
+            m.t_ms >= 200.);
+      expectation =
+        "cleared 1, clock 200ms\nLeg: a battle at the end of the leg.";
     };
   ]
 

@@ -148,7 +148,10 @@ let () =
            ~react:(fun screen p ->
              during_hold ~nth:1 ~after_ms:300 S.Dialog screen p;
              if p.buttons = [ Wire.B ] then (
+               (* The transition flashes 180 ms after the B (Switch,
+                  08-super-rod testing-2), its screen later. *)
                S.show screen ~at_ms:(p.at_ms + 100) S.Overworld;
+               S.show screen ~at_ms:(p.at_ms + 180) S.Flash;
                S.show screen ~at_ms:(p.at_ms + 2000) S.Battle))
            ~from:route1_top
            (target "Route1" [ (7, 24) ]))

@@ -73,6 +73,10 @@ val snorlax_fixed_duration_ms : int
     recap, 1500 ms talking, 10000 ms for YES and the Poké Flute tune, and 200 ms
     for the press on "woke up!". *)
 
+val hooh_fixed_duration_ms : int
+(** 4000: Ho-Oh's own share of the in-game wait, in ms: the save load and recap
+    only, as [PokemonFRLG_BlindNavigation.cpp]'s HOOH_FIXED_DURATION. *)
+
 val super_rod_fixed_duration_ms : int
 (** 4200: the fork's fixed fishing duration, the 4000 ms of loading the save and
     the recap and the 200 ms cast press. *)
@@ -186,6 +190,17 @@ val snorlax :
 (** The waits for a Method 1 Snorlax woken by the Poké Flute: {!static}'s
     timing, checked against {!snorlax_fixed_duration_ms} plus the C++'s 300 ms
     press gap (an in-game wait of at least 16000 ms). *)
+
+val hooh :
+  frame_model ->
+  seed_delay_ms:int ->
+  advances:int ->
+  use_teachy_tv:bool ->
+  calibrations ->
+  (t, string) result
+(** The waits for Ho-Oh on Navel Rock's summit, started by a step: {!static}'s
+    advances offset (the fork's DEFAULT_ADVANCES_OFFSET for both), checked
+    against {!hooh_fixed_duration_ms} with no extra minimum wait. *)
 
 val super_rod :
   frame_model ->

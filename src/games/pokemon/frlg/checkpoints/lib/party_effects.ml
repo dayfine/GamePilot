@@ -174,3 +174,12 @@ let after_plan ~options (plan : P.t) members =
   List.fold_left
     (fun members e -> List.fold_left apply members (of_event ~options e))
     members plan.checkpoint.events
+
+let shows_on_menu = function
+  | Keeps | Battles | Removes _ | Swaps _ -> true
+  | From_slot _ | From_species _ | Unknown -> false
+
+let move_changes_show ~options (plan : P.t) =
+  List.for_all
+    (fun e -> List.for_all shows_on_menu (of_event ~options e))
+    plan.checkpoint.events

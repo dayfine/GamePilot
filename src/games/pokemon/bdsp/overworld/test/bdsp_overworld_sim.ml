@@ -82,6 +82,7 @@ let game : (Bdsp_steps.world, screen) G.game =
         black = Black;
         dialog = Dialog;
         flash = Flash;
+        faint_flash = Overworld;
         battle = Battle;
       };
     new_screen = (fun () -> T.create ~game:screen_game ~frame_ms ());

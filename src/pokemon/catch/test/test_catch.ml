@@ -159,6 +159,8 @@ let menu ?(fainted = []) ~active_slot ~active_hp ~foe_hp ~foe_status () =
       fallback_status_misses = 0;
       medicines_left = [];
       moves_out = [];
+      moves_blocked = [];
+      status_blocks = 0;
       hp_seen = [];
       largest_hit = [];
     }
@@ -577,6 +579,8 @@ let test_regression_fainted_swiper_and_status_pp _ =
       fallback_status_misses = 0;
       medicines_left = [];
       moves_out = [];
+      moves_blocked = [];
+      status_blocks = 0;
       hp_seen = [];
       largest_hit = [];
     }
@@ -603,7 +607,8 @@ let test_regression_fainted_swiper_and_status_pp _ =
 
 (* A Stun Spore catcher (FRLG console B's Parasect: status and False Swipe on
    one Pokémon): once the foe reads Paralyzed it counts as statused, so the
-   loop never casts again and False Swipe goes ahead, as with Sleep. *)
+   loop never casts again and False Swipe goes ahead, as with Sleep. Another
+   status (poison or burn, read with freeze) gets balls instead. *)
 let test_paralysis_counts_as_status _ =
   let one_mon_policy : Catch_state.policy =
     {
@@ -654,14 +659,16 @@ let test_paralysis_counts_as_status _ =
       fallback_status_misses = 0;
       medicines_left = [];
       moves_out = [];
+      moves_blocked = [];
+      status_blocks = 0;
       hp_seen = [];
       largest_hit = [];
     }
   in
   assert_that
     (Catch_policy.decide one_mon_policy other_status)
-    (is_command ~msg:"any other status also lets False Swipe go ahead"
-       (Use_move 2))
+    (is_command ~msg:"poison or burn: no False Swipe, a ball"
+       (Throw_ball "Ultra Ball"))
 
 (* Console A, 2026-11-29 (battle-catch-testing-2 to -4): Latias's Reflect
    Type copied Electrode's Electric type, so Thunder Wave had no effect and
@@ -814,6 +821,8 @@ let hurt_state ~active_slot ~foe_hp ~fainted ~medicines : Catch_state.t =
     fallback_status_misses = 0;
     medicines_left = (if medicines then [ ("Full Restore", 1) ] else []);
     moves_out = [];
+    moves_blocked = [];
+    status_blocks = 0;
     hp_seen = [];
     largest_hit = [];
   }

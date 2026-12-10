@@ -16,6 +16,20 @@ val decode :
 (** Each entry's species (lower-case) and wanted count (at least 1); a species
     listed twice is an error. *)
 
+type ledger =
+  (Frlg_actions.Census_ledger.line
+  * (string * Frlg_actions.Evolve_catch.step list) list)
+  list
+(** Each line with each stage its ["evolve"] reaches and the steps to it from
+    the line's species (Eevee's three each one stone). *)
+
+val decode_ledger : where:string -> Yojson.Safe.t -> (ledger, string) result
+(** Each entry, in the file's order; each ["evolve"] step's ["from"] is the
+    line's species or a stage reached before. Errors as {!decode}. *)
+
+val load_ledger : unit -> (ledger, string) result
+(** {!decode_ledger} of {!asset}. *)
+
 val decode_lines :
   where:string ->
   Yojson.Safe.t ->

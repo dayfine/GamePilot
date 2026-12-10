@@ -23,6 +23,8 @@ type t = {
   fallback_status_misses : int;
   medicines_left : (string * int) list;
   moves_out : (int * int) list;
+  moves_blocked : (int * int) list;
+  status_blocks : int;
   hp_seen : (int * float) list;
   largest_hit : (int * float) list;
 }
@@ -45,12 +47,17 @@ let observed ~turn ~active_slot ~active_hp_ratio ~foe_hp_ratio ~foe_status
     fallback_status_misses = 0;
     medicines_left = [];
     moves_out = [];
+    moves_blocked = [];
+    status_blocks = 0;
     hp_seen = [];
     largest_hit = [];
   }
 
 let is_fainted state slot = List.mem slot state.fainted
 let move_out state slot move_slot = List.mem (slot, move_slot) state.moves_out
+
+let move_blocked state slot move_slot =
+  slot = state.active_slot && List.mem (slot, move_slot) state.moves_blocked
 
 type setup_config = {
   slot : int;

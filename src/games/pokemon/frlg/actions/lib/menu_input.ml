@@ -48,6 +48,11 @@ let await_screen ?(timeout_ms = screen_timeout_ms) ~code what reader =
 let settle_back ~label ~log =
   raise_error (Scene_readings.settle Talk ~label ~battle_ends:false ~log)
 
+let settle_closed ~label ~log =
+  raise_error
+    (Scene_readings.settle ~await_fade_in:true Menu_closed ~label
+       ~battle_ends:false ~log)
+
 module Fade_in = Frlg_overworld.Warp_fade_in
 
 (* A menu's close: its fade out, the black, the dim spell, the steps up and
@@ -99,9 +104,36 @@ let answer_yes_to m =
 
 let page_press_ms = 600
 
+(* A script's button wait (pret's msgbox, waitbuttonpress) shows no arrow: a
+   box held still this long with no arrow is a page to turn. *)
+let arrowless_page_ms = 2000
+
+(* A speaker may walk off between pages with no box up (Celio to his machine
+   in pret's GiveCelioRuby): this many waits of [arrowless_page_ms]. *)
+let scene_gap_waits = 5
+
 (* One look, one move: Screen_state.Choice_talk on the FRLG readers. *)
 let choice_reading ~taken m : Screen_state.Choice_talk.reading =
   { choice = question m; page = Dialog.advance_arrow m; past_choice = taken m }
+
+let arrowless_box () =
+  match Effects.read () with
+  | Some m -> Dialog.dialog_up m && not (question m)
+  | None -> false
+
+(* The next screen to act on: [Some m] once the move is not [Wait], [None] for
+   a still box with no arrow (a page all the same). *)
+let rec next_screen ~code what ready waits =
+  match Effects.await ~timeout_ms:arrowless_page_ms ready with
+  | Holds m -> Some m
+  | Timeout when arrowless_box () -> None
+  | Timeout when waits < scene_gap_waits ->
+      next_screen ~code what ready (waits + 1)
+  | Timeout -> fail code (what ^ " did not show")
+
+let turn_page page ~code what =
+  if page > max_pages then fail code (what ^ " did not show")
+  else press ~cooldown_ms:page_press_ms Wire.A
 
 (* The last page's A can land on the Yes/No box as it draws (red text reads as
    the arrow while it prints; console frames lag 160-335 ms), so the question
@@ -110,14 +142,17 @@ let rec answer_yes_from page ~code ~taken what =
   let move m =
     Screen_state.Choice_talk.move ~pressed:(page > 1) (choice_reading ~taken m)
   in
-  let m = await_screen ~code what (fun m -> move m <> Wait) in
-  match move m with
-  | Pick -> answer_yes_to m
-  | Answered | Wait -> ()
-  | Next_page when page > max_pages -> fail code (what ^ " did not show")
-  | Next_page ->
-      press ~cooldown_ms:page_press_ms Wire.A;
-      answer_yes_from (page + 1) ~code ~taken what
+  let next () =
+    turn_page page ~code what;
+    answer_yes_from (page + 1) ~code ~taken what
+  in
+  match next_screen ~code what (fun m -> move m <> Wait) 0 with
+  | None -> next ()
+  | Some m -> (
+      match move m with
+      | Pick -> answer_yes_to m
+      | Answered | Wait -> ()
+      | Next_page -> next ())
 
 let answer_yes ~code ~taken what =
   Effects.with_probes Dialog.yes_no_probes (fun () ->

@@ -52,18 +52,17 @@ val census :
     [at_pc:true], runs [box_census] directly facing the current PC instead of
     flying to Celadon first. *)
 
-val counts :
+val entries :
   ?cache_dir:string ->
   options:Run_options.t ->
   run_series:(plan_dir:string -> string list -> Run_record.t option) ->
   (Census_cache.save, string) result ->
   Frlg_actions.Census_ledger.line list ->
   string list ->
-  (Dex_targets.counts, string) result
-(** The shiny Pokémon of the save by the species they count as
-    ({!Frlg_actions.Census_ledger.shiny_counts}), from a census run with
-    [run_series] or the kept one. Fails when the census fails, when the save is
-    an [Error], or on mGBA without the chain's start state. *)
+  (Frlg_actions.Box_census_steps.entry list, string) result
+(** The save's Pokémon, from a census run with [run_series] or the kept one,
+    each line's count printed. Fails when the census fails, when the save is an
+    [Error], or on mGBA without the chain's start state. *)
 
 val filter :
   ?cache_dir:string ->
@@ -72,8 +71,8 @@ val filter :
   run_series:(plan_dir:string -> string list -> Run_record.t option) ->
   (Census_cache.save, string) result ->
   string list ->
-  (string list, string) result
-(** The checkpoints of [ids] the [target] option keeps ({!Dex_targets}), each
-    skipped one printed with why, counted by {!counts} first. All of them
-    without [target], or for a program that declares no [census] option (its
-    [target] is its own). *)
+  ((string * Run_options.t) list, string) result
+(** The checkpoints of [ids] the [target] option keeps ({!Dex_targets}) after
+    {!entries}, each with its run's options: a copy for a later stage the census
+    lacks gets [evolve] ({!Frlg_actions.Evolve_catch}). All of [ids] without
+    [target], or for a program with no [census] option. *)

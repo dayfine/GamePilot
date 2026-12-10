@@ -120,6 +120,9 @@ let () =
         "CeladonCity";
       case "Indigo Plateau: not its own Center, which has no PC at (11, 2)"
         (nearest "IndigoPlateau") "PewterCity";
+      case "One Island: never a Kanto Center, a Fly stays in its region"
+        (nearest "OneIsland")
+        "error: no Fly town of sevii_123 has a standard Center in the maps";
       case "a route: no Fly town" (nearest "Route16")
         "error: Route16 is in no Fly town: give a town's map";
       case "console B: each deposit by its slot as read" deposit_args

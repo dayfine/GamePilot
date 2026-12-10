@@ -1,9 +1,8 @@
 (* The selected checkpoints in order, each run until its policy decides
-   (Engine_run.Checkpoint_trials), stopping at the first that does not pass; the
-   exit code. In verification mode a pass's end is the next start state. A
+   (Engine_run.Checkpoint_trials), stopping at the first that does not pass;
+   the exit code. In verification mode a pass's end is the next start state. A
    repeating checkpoint (Pokemon_engine.Plan.repeat) runs a round per run.
-   StoryEngine::run_checkpoints() and verify_checkpoint() on the fork's
-   frlg/lean. *)
+   StoryEngine::run_checkpoints() and verify_checkpoint() on fork frlg/lean. *)
 
 open Engine_run
 open Engine_series
@@ -38,7 +37,7 @@ let start_and_partial (setup : Run.setup) id (plan : Plan.t) =
            plan.checkpoint events)
 
 (* The checkpoint [id], its end declared by [next]'s plan. *)
-let checkpoint ~plan_dir ~first ~at (setup : Run.setup) id ~next =
+let checkpoint ~plan_dir ~first ~at (setup : Run.setup) (id, options) ~next =
   let* plan = load_plan ~plan_dir id in
   let apply =
     Option.map
@@ -46,8 +45,8 @@ let checkpoint ~plan_dir ~first ~at (setup : Run.setup) id ~next =
          setup.program_options)
   in
   let plan = { plan with postconditions = apply plan.postconditions } in
-  let next_id = next in
-  let* next = next_plan ~plan_dir next in
+  let next_id = Option.map fst next in
+  let* next = next_plan ~plan_dir next_id in
   let* start_state, partial = start_and_partial setup id plan in
   let* before = Plan_dir.promised_before ~plan_dir id in
   let before = apply before in
@@ -59,6 +58,7 @@ let checkpoint ~plan_dir ~first ~at (setup : Run.setup) id ~next =
   Ok
     {
       Run.id;
+      options;
       plan;
       at;
       start_state;
@@ -102,6 +102,7 @@ let finish_attempts cp n (attempt, (record, outcome), verdict) =
    decides; the last attempt's folder and the run's outcome, noted in that
    folder's summary.txt. [Error] when an attempt's folder could not be made. *)
 let attempts setup cp n ~trial_ctx ~progress =
+  Party_upkeep.before_run setup cp;
   let rec go tried =
     let attempt = List.length tried + 1 in
     let already_at_start =
@@ -175,7 +176,7 @@ let on_pass ?passed ~last_at (setup : Run.setup) (cp : Run.checkpoint) ~next
   if cp.id <> Census_command.id then census_stale setup;
   Party_upkeep.after_pass setup cp (passes runs) held;
   if Event_range.keeps_end (Run.partial_range cp) setup.policy then
-    keep_uncapped_end setup cp.id ~next runs
+    keep_uncapped_end setup cp.id ~next:(Option.map fst next) runs
 
 (* {1 A repeating checkpoint} Each round is one run (its attempts inside it),
    saved like any checkpoint's pass: in the game (--save-after-pass), and on
@@ -254,7 +255,7 @@ let repeat_if_needed ~last_at setup ~chain ~run_trial ((cp : Run.checkpoint), _)
     ~continuing_from_pass ~next =
   Option.map
     (repeat ~last_at ~chain ~run_trial setup cp ~from_pass:continuing_from_pass
-       ~next)
+       ~next:(Option.map fst next))
     cp.plan.repeat
 
 let run_trial_of setup (cp, round) (trial_ctx : Series_chain.trial) ~progress =
@@ -262,26 +263,25 @@ let run_trial_of setup (cp, round) (trial_ctx : Series_chain.trial) ~progress =
   attempts setup cp n ~trial_ctx ~progress
 
 let hooks_of ?passed ~last_at ~plan_dir ~first (setup : Run.setup) :
-    ( string,
-      Run.checkpoint * int option,
-      Run_record.t * Run.outcome )
-    Series_runner.hooks =
+    (_, _, _) Series_runner.hooks =
   {
-    entry_id = Fun.id;
+    entry_id = fst;
     prepare =
-      (fun id ~next ->
+      (fun e ~next ->
         Result.map
           (fun cp -> (cp, None))
-          (checkpoint ~plan_dir ~first ~at:!last_at setup id ~next));
+          (checkpoint ~plan_dir ~first ~at:!last_at setup e ~next));
     run_trial = run_trial_of setup;
     trial_of = (fun (_, o) -> Run.trial o);
     verdict_note = (fun (cp, _) -> Run.capped_note setup cp);
-    on_pass =
-      (fun (cp, _) ~next runs -> on_pass ?passed ~last_at setup cp ~next runs);
+    on_pass = (fun (cp, _) -> on_pass ?passed ~last_at setup cp);
   }
 
-let run ?passed ~plan_dir (setup : Run.setup) ids ~after =
+let run ?passed ?(options = []) ~plan_dir (setup : Run.setup) ids ~after =
   let last_at = ref None in
+  let with_options i id =
+    (id, Option.value (List.nth_opt options i) ~default:setup.program_options)
+  in
   let hooks =
     hooks_of ?passed ~last_at ~plan_dir
       ~first:(Option.value (List.nth_opt ids 0) ~default:"")
@@ -289,9 +289,11 @@ let run ?passed ~plan_dir (setup : Run.setup) ids ~after =
   in
   let passed =
     Series_runner.run ~mode:setup.mode ~policy:setup.policy
-      ~now_ms:Run_record.now_ms ~log:print_endline ?after
+      ~now_ms:Run_record.now_ms ~log:print_endline
+      ?after:(Option.map (with_options (List.length ids)) after)
       ~override:(repeat_if_needed ~last_at setup)
-      hooks ids
+      hooks
+      (List.mapi with_options ids)
   in
   if not passed then Party_upkeep.forget setup;
   Series_daemons.finish_series setup.daemons ~close_game:setup.close_game

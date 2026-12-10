@@ -1,0 +1,61 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00-to-navel-rock",
+    "title": "From anywhere outdoors: Fly to Vermilion City, walk to the harbor sailor, sail to Navel Rock",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_vermilion",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "VermilionCity"
+        },
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [15, 7]
+          ],
+          "facing": "south"
+        },
+        "skip_if": ["on_map:VermilionCity"],
+        "why": "Fly to Vermilion City's Pokemon Center door (15, 7) from anywhere outdoors."
+      },
+      {
+        "id": "to_vermilion_harbor_sailor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [24, 32]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "Walk south to the Vermilion pier directly above the Seagallop Ferry sailor at (24, 33) (pret VermilionCity_EventScript_FerrySailor)."
+      },
+      {
+        "id": "sail_navel_rock",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "NavelRock"
+        },
+        "why": "Take the Seagallop Ferry to Navel Rock (requires Rainbow Pass / VAR_MAP_SCENE_ONE_ISLAND_POKEMON_CENTER_1F >= 5, MysticTicket in Key Items, and FLAG_ENABLE_SHIP_NAVEL_ROCK). Blocked on OCaml Seagallop.ml support: add VermilionCity as a departure harbor, add \"NavelRock\" (harbor \"NavelRock_Harbor\") to Seagallop.islands, handle the one-time FLAG_SHOWN_MYSTIC_TICKET dialog, and read MULTICHOICE_SEVII_NAVEL (17, 6) / MULTICHOICE_SEVII_NAVEL_BIRTH (13, 5) where Navel Rock is row 1."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "draft",
+    "notes": "Draft entry checkpoint for Navel Rock from anywhere outdoors. Flies to VermilionCity, walks to the ferry sailor on the pier at (24, 32) facing south (sailor at (24, 33)), and sails to NavelRock_Harbor (8, 5). Blocked on extending Frlg_actions.Seagallop (currently only OneIsland_Harbor and TwoIsland_Harbor) to support VermilionCity -> NavelRock and its ticket multichoice window."
+  }
+}

@@ -53,6 +53,9 @@ type 'screen screens = {
   black : 'screen;
   dialog : 'screen;
   flash : 'screen;
+  faint_flash : 'screen;
+      (** A flash the game's flash reader misses: a battle's transition still
+          moves the screen. *)
   battle : 'screen;
 }
 

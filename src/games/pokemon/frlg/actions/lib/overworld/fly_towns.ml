@@ -2,6 +2,7 @@ module J = Json_field
 
 type town = {
   name : string;
+  region : string;
   cell : Grid_geometry.Tile_pos.t;
   landing : Pokemon_engine.Pose.observed;
 }
@@ -11,7 +12,8 @@ type t = { columns : int; rows : int; towns : town list }
 (* pokefirered src/field_effect.c, FlyInFieldEffect_End: the player gets off
    the bird turned south. *)
 let landing_facing = Grid_geometry.Direction.South
-let asset = "src/games/pokemon/frlg/assets/kanto_fly_towns.json"
+let asset = "src/games/pokemon/frlg/assets/fly_towns.json"
+let file = "fly_towns.json: "
 let ( let* ) = J.( let* )
 let ( let+ ) = J.( let+ )
 
@@ -23,8 +25,8 @@ let tile ~where key obj : (Grid_geometry.Tile_pos.t, string) result =
 
 (* Each record's fields are read last field first, the order in which the
    decoder that raised read them. *)
-let town i json =
-  let where = J.item_where "kanto_fly_towns.json: " "towns" i in
+let town ~region ~region_where i json =
+  let where = J.item_where region_where "towns" i in
   let* obj = J.as_object where json in
   let* landing = J.field ~where "landing" obj in
   let* landing = J.as_object where landing in
@@ -34,16 +36,28 @@ let town i json =
   let+ name = J.string ~where "name" obj in
   {
     name;
+    region;
     cell;
     landing =
       { Pokemon_engine.Pose.at_map; at_tile; faces = Some landing_facing };
   }
 
-let parse json =
-  let where = "kanto_fly_towns.json: " in
+(* A region map's towns, each told its region's name. *)
+let region_towns r json =
+  let where = J.item_where file "regions" r in
   let* obj = J.as_object where json in
   let* towns = J.list_opt ~where "towns" obj in
-  let* towns = J.mapi_list town (Option.value towns ~default:[]) in
+  let* region = J.string ~where "name" obj in
+  J.mapi_list
+    (town ~region ~region_where:where)
+    (Option.value towns ~default:[])
+
+let parse json =
+  let where = file in
+  let* obj = J.as_object where json in
+  let* regions = J.list_opt ~where "regions" obj in
+  let* towns = J.mapi_list region_towns (Option.value regions ~default:[]) in
+  let towns = List.concat towns in
   let* rows = J.int ~where "rows" obj in
   let+ columns = J.int ~where "columns" obj in
   { columns; rows; towns }
@@ -52,6 +66,7 @@ let read () = Result.bind (Repo_io.Repo_files.read_json asset) parse
 let table = lazy (read ())
 let load () = Lazy.force table
 let find t name = List.find_opt (fun town -> town.name = name) t.towns
+let same_region a b = a.region = b.region
 
 (* A cursor step takes 4 frames; the release lets it stop. Up-left to the
    corner: 21 cells at 4 frames is 1.4 s. *)

@@ -60,6 +60,6 @@ val filter_checkpoints :
   counts:counts ->
   string list ->
   (string list * (string * string) list, string) result
-(** [filter_checkpoints ~plan_dir ~wanted ~mode ~counts ids] returns
-    [(kept, skipped)] where each entry of [skipped] is
-    [(checkpoint_id, reason)]. *)
+(** [(kept, skipped)], [skipped] as [(checkpoint_id, reason)]. A mode that
+    counts the census keeps a catch checkpoint once per copy still needed
+    ({!remaining}), all at the first checkpoint catching that species. *)

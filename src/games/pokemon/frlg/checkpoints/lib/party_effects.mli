@@ -32,3 +32,9 @@ val after_plan :
   Room_policy.member list ->
   Room_policy.member list
 (** The members known before the plan, after all its events ran. *)
+
+val move_changes_show : options:Run_options.t -> Pokemon_engine.Plan.t -> bool
+(** Whether every change the plan may make to a member's moves also shows on the
+    party menu: its events only keep, fight (a move is learnt with a new level),
+    remove or swap members. An item used on a member (a TM), an evolution or a
+    change not known is false. *)

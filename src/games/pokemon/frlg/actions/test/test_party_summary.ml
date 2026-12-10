@@ -62,6 +62,28 @@ let species_of ?latencies members () =
     (Party.count screen Wire.Start)
     (ends_on screen)
 
+(* read_unless_unchanged on a party whose look does not read (the scripted
+   screens carry no text boxes): every member read in the same single pass. *)
+let unless_unchanged_of members () =
+  let screen = screen members in
+  let read = ref [] and look = ref "" in
+  let result =
+    S.run screen (fun () ->
+        Menu_input.run (fun () ->
+            match
+              Party_summary.read_unless_unchanged ~log:ignore ~kept:None ()
+            with
+            | Unchanged _ -> look := "unchanged"
+            | Read { look = l; members } ->
+                look := if l = None then "no look" else "a look";
+                read := members))
+  in
+  Printf.sprintf "%s: %s; %s; START x%d; ends on %s" (outcome result)
+    (String.concat "; " (List.map Room_policy.member_to_string !read))
+    !look
+    (Party.count screen Wire.Start)
+    (ends_on screen)
+
 let read_six =
   "ok: blastoise Lv 59 (bite, strength, surf, blizzard); eevee Lv 25 (growl, \
    quick-attack); pidgey Lv 24 (gust, fly); oddish Lv 12 (absorb, cut); lapras \
@@ -89,6 +111,12 @@ let () =
       case "console B's capture latency (160 and 335 ms)"
         (summary_of ~latencies:console_b (six ()))
         read_six;
+      case "unless unchanged, with no look: every member, the party opened once"
+        (unless_unchanged_of (six ()))
+        "ok: blastoise Lv 59 (bite, strength, surf, blizzard); eevee Lv 25 \
+         (growl, quick-attack); pidgey Lv 24 (gust, fly); oddish Lv 12 \
+         (absorb, cut); lapras Lv 25 (mist, body-slam); magikarp Lv 5 \
+         (splash); no look; START x1; ends on overworld";
       case "species only: one pass on the info pages"
         (species_of ~latencies:console_b (six ~late:600 ()))
         "ok: blastoise, eevee, pidgey, oddish, lapras, magikarp; START x1; \

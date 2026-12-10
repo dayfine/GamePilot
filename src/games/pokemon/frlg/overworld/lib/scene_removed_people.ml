@@ -13,6 +13,15 @@ let flags =
        MtEmber_Exterior_EventScript_DefeatedBothGrunts removes them (their
        removeobject sets the hide flag). *)
     "FLAG_HIDE_MT_EMBER_EXTERIOR_ROCKETS";
+    (* One Island's Bill at (12, 16), on the harbor's walk: the first arrival
+       walks him into the Center and removes him for good
+       (OneIsland_EventScript_EnterOneIslandFirstTime). *)
+    "FLAG_HIDE_ONE_ISLAND_BILL";
+    (* Birth Island's triangle (meteorite) at (15, 12): every touch moves it
+       to the next of sDeoxysCoords, so its map tile is free after the first
+       and the puzzle's last steps cross it (BirthIsland_Exterior_EventScript_
+       Triangle); where it stands is the plan's to keep. *)
+    "FLAG_HIDE_BIRTH_ISLAND_METEORITE";
   ]
 
 let hidden (o : Grid_maps.Map_features.map_object) =

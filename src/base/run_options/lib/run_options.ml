@@ -111,5 +111,6 @@ let check decls pairs =
 
 let pairs t = t
 let find t key = List.assoc_opt key t
+let set t key value = List.remove_assoc key t @ [ (key, value) ]
 let int t key = Option.bind (find t key) int_of_string_opt
 let to_text t = String.concat " " (List.map (fun (k, v) -> k ^ "=" ^ v) t)

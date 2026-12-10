@@ -494,6 +494,43 @@ let test_read_off_the_hold_is_checked_on_the_map _ =
         | _ -> false)
   | _ -> assert_failure "expected one map check"
 
+(* 07.01 (Asado Desert): after a wild battle the minimap misread a spot 122
+   px off twice in a row; the map check reads where the player is, between
+   the walk's last read and the repeated one. *)
+let test_repeated_jump_is_checked_on_the_map _ =
+  let calls, read_on_map = map_reads (Ok (pt 100. 71.)) in
+  let steps, _, walks =
+    fake_game_steps ~read_on_map
+      [ Some (pt 100. 100.); Some (pt 300. 300.); Some (pt 303. 298.) ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 70. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !walks) (equal_to 1);
+  match !calls with
+  | (c, r) :: _ ->
+      let reaches (p : Leg.point) =
+        Float.abs (p.x -. c.x) <= r && Float.abs (p.y -. c.y) <= r
+      in
+      assert_bool "the map check reaches both reads"
+        (reaches (pt 100. 70.) && reaches (pt 303. 298.))
+  | [] -> assert_failure "expected a map check"
+
+(* 07.02 (Porto Marinada): a confident whole-map first read 419 px from the
+   first waypoint was right; the map check confirms it, and the walk heads
+   from there rather than from a later read near the waypoint. *)
+let test_far_first_read_is_checked_on_the_map _ =
+  let lasts = ref [] in
+  let calls, read_on_map = map_reads (Ok (pt 400. 71.)) in
+  let steps, turns, _ =
+    fake_game_steps ~lasts ~read_on_map
+      [ Some (pt 401. 70.); Some (pt 100. 71.) ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ wp "west" 100. 71. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !calls) (equal_to 1);
+  assert_that (List.rev !turns) (equal_to [ 270. ]);
+  assert_that (List.rev !lasts) (equal_to [ None; Some (pt 400. 71.) ])
+
 let test_read_on_the_hold_opens_no_map _ =
   let calls, read_on_map = map_reads (Ok (pt 0. 0.)) in
   let steps, _, _ =
@@ -639,7 +676,7 @@ let () =
            >:: test_ride_uses_faster_physics;
            "a read farther than the hold could go is dropped"
            >:: test_misread_far_away_is_dropped;
-           "a far read that comes back at the same spot is where the player is"
+           "a far read that comes back, with no map, is where the player is"
            >:: test_far_read_that_repeats_is_taken;
            "estimates in a row carry over to the next waypoint"
            >:: test_estimates_carry_over_waypoints;
@@ -658,6 +695,10 @@ let () =
            >:: test_unmeasured_method_fails;
            "a read off the hold's end is checked on the map"
            >:: test_read_off_the_hold_is_checked_on_the_map;
+           "a far read that comes back is checked on the map"
+           >:: test_repeated_jump_is_checked_on_the_map;
+           "a far first read is checked on the map"
+           >:: test_far_first_read_is_checked_on_the_map;
            "a read on the hold's end opens no map"
            >:: test_read_on_the_hold_opens_no_map;
            "a second read on the hold's end opens no map"

@@ -9,6 +9,7 @@ type t
 
 val make :
   ?pitch:float ->
+  ?last_row_text_px:int ->
   prefix:string ->
   left:int ->
   top:int ->
@@ -16,12 +17,13 @@ val make :
   rows:int ->
   unit ->
   t
-(** The window whose inside starts at tile ([left], [top]) and is [width] tiles
-    wide, with [rows] choices [pitch] pixels apart (a multichoice's 14 when not
-    given). Probe ids start with [prefix]. *)
+(** The window whose inside starts at tile ([left], [top]), [width] tiles wide,
+    [rows] choices [pitch] pixels apart (14 if not given); probe ids start with
+    [prefix]. Its white margin is beside every row, or beside the last row's
+    text, [last_row_text_px] wide, when a row's text reaches the right edge. *)
 
 val probes : t -> Wire.probe_spec list
-(** The window's right margin, its arrow's row boxes and {!Dialog.probes}. *)
+(** The window's white margin, its arrow's row boxes and {!Dialog.probes}. *)
 
 val cursor_row : t -> Effects.measurements -> int option
 (** The arrow's row from 0 at the top while the window shows: the text box up,
@@ -36,8 +38,9 @@ val seagallop_islands : t
 
 val seagallop_vermilion : t
 (** The Vermilion Harbor sailor's list with the Tri-Pass: ONE, TWO and THREE
-    ISLAND, then EXIT (MULTICHOICE_SEAGALLOP_123). The Rainbow Pass's list is
-    another menu, not read. *)
+    ISLAND, then EXIT (MULTICHOICE_SEAGALLOP_123). With the Rainbow Pass it
+    shows {!seagallop_destinations} instead, after a ticket's list when one is
+    held. *)
 
 val seagallop_navel_birth : t
 (** The Vermilion sailor's list with the Rainbow Pass and both tickets: SEVII
@@ -52,7 +55,17 @@ val seagallop_birth : t
 (** The same with the AuroraTicket only: SEVII ISLANDS, BIRTH ISLAND, EXIT
     (MULTICHOICE_SEVII_BIRTH). *)
 
+val seagallop_return : t
+(** The sailor's list at Navel Rock's or Birth Island's harbor: VERMILION, EXIT
+    (MULTICHOICE_SEAGALLOP_VERMILION). *)
+
 val seagallop_destinations : t
-(** A Sevii sailor's list with the Rainbow Pass, page 0 of the destination pages
-    (DrawSeagallopDestinationMenu): VERMILION and ONE to FOUR ISLAND less the
-    harbor sailed from, OTHER, EXIT, 16 pixels apart. *)
+(** A sailor's list with the Rainbow Pass, page 0 of the destination pages
+    (DrawSeagallopDestinationMenu): the first four of VERMILION and ONE to SEVEN
+    ISLAND less the harbor sailed from, OTHER, EXIT, 16 pixels apart. *)
+
+val seagallop_more_destinations : t
+(** Page 1 of the destination pages, after page 0's OTHER: FIVE to SEVEN ISLAND,
+    or FOUR to SEVEN ISLAND less the harbor sailed from (Five Island's and
+    past), then OTHER, EXIT, 16 pixels apart. Page 0 with its arrow below the
+    top reads as this page, so read {!seagallop_destinations} first. *)

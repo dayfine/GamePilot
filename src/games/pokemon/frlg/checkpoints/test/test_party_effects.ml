@@ -63,6 +63,13 @@ let all = species_slots party
 let check ?opts events expected =
   assert_that (after ?opts events) (is_ok_and_holds (slots expected))
 
+let shows events expected =
+  assert_that
+    (Result.map
+       (Party_effects.move_changes_show ~options:(options []))
+       (plan events))
+    (is_ok_and_holds (equal_to ~printer:string_of_bool expected))
+
 let suite =
   "party effects"
   >::: [
@@ -118,6 +125,27 @@ let suite =
            check [ action "e" "evolve_member" "{}" ] [] );
          ( "an action it does not know drops every member" >:: fun _ ->
            check [ action "a" "ace_trigger" "{}" ] [] );
+         ( "moves changed by a battle, a deposit, a swap or a repel show"
+         >:: fun _ ->
+           shows
+             [
+               {|{"id": "b", "kind": "battle"}|};
+               action "d" "pc_deposit" {|{"members": [{"target_slot": 2}]}|};
+               action "w" "party_swap" {|{"slot_a": 1, "slot_b": 3}|};
+               action "r" "use_item" {|{"item": "super-repel"}|};
+             ]
+             true );
+         ( "a TM on a member, an evolution or an unknown action may not show"
+         >:: fun _ ->
+           List.iter
+             (fun event -> shows [ event ] false)
+             [
+               action "t" "use_item" {|{"item": "tm26", "species": "scyther"}|};
+               action "e" "evolve_member" "{}";
+               action "a" "ace_trigger" "{}";
+               action ~skip:"pokedex_seen:seadra" "d" "pc_deposit"
+                 {|{"members": [{"target_slot": 2}]}|};
+             ] );
        ]
 
 let () = run_test_tt_main suite

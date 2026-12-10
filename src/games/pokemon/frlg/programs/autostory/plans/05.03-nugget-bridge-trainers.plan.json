@@ -1,0 +1,246 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Cerulean 05.03: beat 5 Nugget Bridge trainers and heal at Cerulean Center. Ported from the fork's AutoStory plan (Arduino-Source frlg/lean StoryData/frlg-05.03.plan.json).",
+    "postconditions": {
+      "position": {
+        "map": "CeruleanCity_PokemonCenter_1F",
+        "tiles": [
+          [7, 4]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "05.03-nugget-bridge-trainers",
+    "title": "Nugget Bridge: Beat 5 trainers, return to Center",
+    "start": {
+      "map": "CeruleanCity_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "below_cale_line",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route24",
+            "tiles": [
+              [11, 32]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "onto Nugget Bridge below Cale's row"
+      },
+      {
+        "id": "cale_line",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (11, 31), beside Cale (The fork's trainer_line step: GamePilot steps one tile.)"
+      },
+      {
+        "id": "bug_catcher_cale",
+        "kind": "battle",
+        "declared_after": {
+          "map": "Route24",
+          "tiles": [
+            [11, 31]
+          ],
+          "facing": "north"
+        },
+        "why": "trainer 1 on Nugget Bridge"
+      },
+      {
+        "id": "below_ali_line",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route24",
+            "tiles": [
+              [11, 29]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "up to (11, 29)"
+      },
+      {
+        "id": "ali_line",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (11, 28), beside Ali (The fork's trainer_line step: GamePilot steps one tile.)"
+      },
+      {
+        "id": "lass_ali",
+        "kind": "battle",
+        "declared_after": {
+          "map": "Route24",
+          "tiles": [
+            [11, 28]
+          ],
+          "facing": "north"
+        },
+        "why": "trainer 2 on Nugget Bridge"
+      },
+      {
+        "id": "below_timmy_line",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route24",
+            "tiles": [
+              [11, 26]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "up to (11, 26)"
+      },
+      {
+        "id": "timmy_line",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (11, 25), beside Timmy (The fork's trainer_line step: GamePilot steps one tile.)"
+      },
+      {
+        "id": "youngster_timmy",
+        "kind": "battle",
+        "declared_after": {
+          "map": "Route24",
+          "tiles": [
+            [11, 25]
+          ],
+          "facing": "north"
+        },
+        "why": "trainer 3 on Nugget Bridge"
+      },
+      {
+        "id": "below_reli_line",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route24",
+            "tiles": [
+              [11, 23]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "up to (11, 23)"
+      },
+      {
+        "id": "reli_line",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (11, 22), beside Reli (The fork's trainer_line step: GamePilot steps one tile.)"
+      },
+      {
+        "id": "lass_reli",
+        "kind": "battle",
+        "declared_after": {
+          "map": "Route24",
+          "tiles": [
+            [11, 22]
+          ],
+          "facing": "north"
+        },
+        "why": "trainer 4 on Nugget Bridge"
+      },
+      {
+        "id": "below_ethan_line",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route24",
+            "tiles": [
+              [11, 20]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "up to (11, 20)"
+      },
+      {
+        "id": "ethan_line",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (11, 19), beside Ethan (The fork's trainer_line step: GamePilot steps one tile.)"
+      },
+      {
+        "id": "camper_ethan",
+        "kind": "battle",
+        "declared_after": {
+          "map": "Route24",
+          "tiles": [
+            [11, 19]
+          ],
+          "facing": "north"
+        },
+        "why": "trainer 5 on Nugget Bridge"
+      },
+      {
+        "id": "cerulean_house_wall",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCity",
+            "tiles": [
+              [23, 15]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "south down column 23 to the wall at (23, 15) to absorb the Route24->CeruleanCity connection stall"
+      },
+      {
+        "id": "cerulean_nurse",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCity_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "heal at Cerulean Center after Nugget Bridge"
+      },
+      {
+        "id": "heal_cerulean",
+        "kind": "heal",
+        "why": "full HP"
+      }
+    ]
+  }
+}

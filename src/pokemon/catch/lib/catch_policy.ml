@@ -1,8 +1,11 @@
 open Catch_state
 
-(* A role's Pokémon that cannot use its move: fainted, or the move out. *)
+(* A role's Pokémon that cannot use its move: fainted, the move out, or the
+   move blocked while it stays in. *)
 let role_lost state slot move_slot =
-  is_fainted state slot || move_out state slot move_slot
+  is_fainted state slot
+  || move_out state slot move_slot
+  || move_blocked state slot move_slot
 
 let other_hp_floor policy active_slot =
   match (policy.heavy_chipper, policy.false_swiper, policy.wall) with
@@ -35,7 +38,8 @@ let wall_heal policy state (w : wall_config) =
   match w.heal_move_slot with
   | Some m
     when state.wall_move_heals_done < wall_heal_move_pp
-         && not (move_out state w.slot m) ->
+         && (not (move_out state w.slot m))
+         && not (move_blocked state w.slot m) ->
       Some (Use_move m)
   | Some _ | None -> bag_heal policy
 
@@ -101,12 +105,18 @@ let chip_turn policy state ~require_status ~slot ~move_slot =
   | None ->
       use_or_switch ~active_slot:state.active_slot ~target_slot:slot ~move_slot
 
+(* Poison or burn takes the foe's HP down each turn: no chipping or setup,
+   and no switch in for them; balls instead ({!Foe_condition}). *)
+let hurt_each_turn policy state =
+  (Foe_condition.of_state policy state).status = Hurt_each_turn
+
 (* Setup only pays while the foe's HP is high: with it low, setup is not
    allowed, and neither is switching in for it. *)
 let setup_for policy state (su : setup_config) =
   if
     state.balls_thrown > 0
     || (Foe_condition.of_state policy state).hp = Low
+    || hurt_each_turn policy state
     || state.setup_uses_done >= su.uses
     || role_lost state su.slot su.move_slot
   then None
@@ -123,6 +133,7 @@ let setup_command policy state =
 let heavy_chip_for policy state ratio (hc : heavy_chipper_config) =
   if
     state.balls_thrown > 0 || ratio <= hc.foe_hp_floor
+    || hurt_each_turn policy state
     || role_lost state hc.slot hc.move_slot
   then None
   else
@@ -136,7 +147,8 @@ let heavy_chip_command policy state =
   | _ -> None
 
 let chip_for_swiper policy state (fs : false_swipe_config) =
-  if role_lost state fs.slot fs.move_slot then None
+  if role_lost state fs.slot fs.move_slot || hurt_each_turn policy state then
+    None
   else
     Some
       (chip_turn policy state ~require_status:fs.require_status ~slot:fs.slot
@@ -150,7 +162,8 @@ let chip_command policy state =
       else Option.bind policy.false_swiper (chip_for_swiper policy state)
 
 (* At low foe HP a status move that just missed gives way to balls: its user
-   may be frozen. *)
+   may be frozen. A blocked one (Taunt) did not miss: its user goes out and
+   back in ({!Status_users.use}). *)
 let status_gives_way policy state =
   (Foe_condition.of_state policy state).hp = Low
   && (state.status_misses > 0 || state.fallback_status_misses > 0)
@@ -201,7 +214,8 @@ let steps =
   ]
 
 (* The first step whose command the foe's HP and status allow; a ball when
-   none has one. Only a limit stops the catch: a plan it cannot follow
+   none has one. Losing a target is the worst outcome, so a ball stands in
+   where no step can help. Only a limit stops the catch: a plan it cannot follow
    (no status user left, no False Swiper) throws balls. *)
 let decide policy state =
   let condition = Foe_condition.of_state policy state in

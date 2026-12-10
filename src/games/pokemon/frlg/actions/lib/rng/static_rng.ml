@@ -3,7 +3,7 @@ module R = Frlg_rng
 module T = Frlg_rng.Rng_timings
 module W = Wild_rng_plan
 
-type trigger = Static_encounter_presses.trigger = Talk | Poke_flute
+type trigger = Static_encounter_presses.trigger = Talk | Poke_flute | Walk_up
 
 type plan = {
   species : string;
@@ -51,7 +51,9 @@ let read_trigger ~where args =
   match name with
   | None | Some "talk" -> Ok Talk
   | Some "poke_flute" -> Ok Poke_flute
-  | Some other -> J.error "%strigger is %s, not talk or poke_flute" where other
+  | Some "walk_up" -> Ok Walk_up
+  | Some other ->
+      J.error "%strigger is %s, not talk, poke_flute or walk_up" where other
 
 (* Fields read last first, as the decoder that raised read them: same error. *)
 let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
@@ -97,10 +99,7 @@ let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)
     (read ~options ~fallback ~default_frame_model)
     args
 
-let press_sequence : trigger -> R.Switch_rng_calibration.press_sequence =
-  function
-  | Talk -> Static_talk
-  | Poke_flute -> Static_poke_flute
+let press_sequence = Static_encounter_presses.press_sequence
 
 let apply_calibration (entry : R.Switch_rng_calibration.entry) p =
   let ingame =
@@ -112,8 +111,6 @@ let apply_calibration (entry : R.Switch_rng_calibration.entry) p =
     seed_shift = (p.seed_shift + entry.seed_shift) land W.seed_mask;
     ingame_offset = p.ingame_offset + ingame;
   }
-
-let timing_of = function Talk -> T.static | Poke_flute -> T.snorlax
 
 let target ?(exclude_targets = []) ?csf_offset p =
   let* delays, seeds =
@@ -133,7 +130,8 @@ let target ?(exclude_targets = []) ?csf_offset p =
       p.seeds p.min_advance p.max_advance
   in
   Option.to_result ~none
-    (R.Gift_target.find ~calibrations ~timing:(timing_of p.trigger)
+    (R.Gift_target.find ~calibrations
+       ~timing:(Static_encounter_presses.timing p.trigger)
        ~exclude_targets model ~delays ~seeds ~tid_xor_sid:(p.tid lxor p.sid)
        ~min_advance:p.min_advance ~max_advance:p.max_advance)
 

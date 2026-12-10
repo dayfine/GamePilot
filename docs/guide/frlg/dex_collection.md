@@ -126,6 +126,7 @@ Give each as `--options KEY=VALUE`:
 | `keep-rare-candy` | 0 to 999 | optional | Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20) |
 | `coins` | 1 to 9999 | optional | coins 21-game-corner-coins fills the Coin Case to (plan: 5600, two Dratini; 2800 for one) |
 | `census` | run \| reuse | default `run` | run: walk every box at Celadon's PC before the chain to count what the save holds (target=everything and missing-on-dex); reuse: the save's last census, if nothing passed since |
+| `evolve` | text | optional | evolve each catch before its deposit, <into>:<level or stone>,... (e.g. metapod:7,butterfree:10); set per copy from the census |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
@@ -345,7 +346,16 @@ every party member's and every box Pokémon's species at its Center's PC, and th
 star for the ledger's species and the chain's catches, then saves nothing.
 
 A species whose shinies already reach its wanted count is skipped; one the file doesn't list wants
-one. The run prints each
+one. A species still short of more than one runs its first catch checkpoint once per copy
+(`[Checkpoints] 35-switch-caterpie: 2 copies to catch`), and skips its later ones.
+
+A copy for a later stage the census lacks evolves before its deposit: the catch plan's `evolve`
+step feeds Rare Candies until each level evolution and uses the stone where the requirement's
+`evolve` names one (`[Checkpoints] 35-switch-caterpie: a copy for butterfree
+(evolve=metapod:7,butterfree:10)`), and the deposit stores what it became. Keep Rare Candies and
+those stones in the bag: `--preflight --from <id> --options evolve=...` checks them.
+
+The run prints each
 line's have (`[Census] horsea: 2 shiny of 2 wanted ...`), and the census's own run shows them on the
 watch page.
 

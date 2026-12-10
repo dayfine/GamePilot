@@ -55,6 +55,11 @@ val find : t -> string -> string option
 (** The key's value; [None] for an optional key not given (or one not declared).
 *)
 
+val set : t -> string -> string -> t
+(** The options with [key] given this value, in place of any: what a series
+    chooses for one of its runs (Dex Collection's [evolve] for a catch copy),
+    not read against the declaration. *)
+
 val int : t -> string -> int option
 (** An [Int_range] key's value as a number. *)
 
