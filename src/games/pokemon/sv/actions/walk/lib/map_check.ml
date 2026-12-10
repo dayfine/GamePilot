@@ -2,9 +2,9 @@
    zooms in, as the fork does before a marker; B closes it, again every 2 s.
    Unlike Overworld_menu.fly, no 2.5 s watch for the tutorial: the view is read
    at once, as the fork's open_map_from_overworld returns on its first fixed
-   view, and a tutorial page is turned only when it reads. testing-7 of 09.09:
-   21 checks, no tutorial, 3.1 s of each 5.2 s from Y to the first read spent
-   watching for one. *)
+   view, and a tutorial page is turned only when it reads. The tutorial shows only the
+   first time the map opens, so a watch on every check costs time for
+   nothing. *)
 
 module Input = Sv_actions.Story_input
 module Position = Sv_readers.Minimap_position
