@@ -1,6 +1,7 @@
 (* Unit tests for Pokemon_home.Box_sync: ring-distance math, config validation,
    the full deposit -> save -> reopen -> return -> save -> close round-trip and
-   its presses, console run 2026-12-05-01-dex-sync-testing-3's boxes (a drop
+   its presses, boxes with Pokémon marked as unable to enter the game
+   (Partial_box: they stay in HOME), console run 2026-12-05-01-dex-sync-testing-3's boxes (a drop
    that leaves the cursor off row 0 column 0), run -5's (HOME's "?" warning
    after a drop), resuming a stopped sync, and the refusals. *)
 
@@ -9,6 +10,7 @@ open Matchers
 module S = Pokemon_home.Box_sync
 module B = Pokemon_home.Box_view
 module R = Pokemon_home.Cursor_route
+module P = Pokemon_home.Partial_box
 
 let home_total = 300
 let game_total = 32
@@ -26,9 +28,11 @@ type box = string option array
    cursor on column 1). Every press is counted, and each walk's route kept;
    [walks] false loses a walk's presses. Dropping a Pokémon named in [warn_on]
    raises HOME's message box, which dims the boxes (no read passes) until A
-   answers it, or never with [message_sticks]. Protocol breaks (a pane move
-   off the screen, a drop onto a Pokémon, a press under the message box) are
-   kept in [violations]. *)
+   answers it, or never with [message_sticks]. A Pokémon named in [marked]
+   shows HOME's no-entry mark; [marks_after_save] replaces them at the first
+   save, as a reader that reads them differently on the return. Protocol
+   breaks (a pane move off the screen, a drop onto a Pokémon, a press under
+   the message box, a marked Pokémon picked up from HOME's box) are kept in [violations]. *)
 type state = {
   home : box array;
   game : box array;
@@ -51,10 +55,17 @@ type state = {
   mutable message : bool;
   mutable accepted : int;
   mutable logs : string list;
+  mutable marked : string list;
+  marks_after_save : string list option;
+  mutable selections : int;
 }
 
-let make_state ?(walks = true) ?(warn_on = []) ?(message_sticks = false) () =
+let make_state ?(walks = true) ?(warn_on = []) ?(message_sticks = false)
+    ?(marked = []) ?marks_after_save () =
   {
+    marked;
+    marks_after_save;
+    selections = 0;
     home = Array.init home_total (fun _ -> Array.make slots None);
     game = Array.init game_total (fun _ -> Array.make slots None);
     home_box = 1;
@@ -142,8 +153,8 @@ let select_move st (button : Wire.button) =
     st.row <- row;
     st.col <- col)
 
-let select st corner =
-  let presses = R.selection corner in
+let select_presses st presses =
+  st.selections <- st.selections + 1;
   st.presses <- st.presses + List.length presses;
   let r0 = st.row and c0 = st.col in
   List.iter (select_move st) (List.filter (fun b -> b <> Wire.A) presses);
@@ -162,9 +173,15 @@ let select st corner =
       every_slot
   in
   if st.holding <> None then violate st "picked up while holding";
+  if
+    st.pane = Home_box
+    && List.exists (fun (_, _, p) -> List.mem p st.marked) held
+  then violate st "picked up a marked Pokémon";
   st.holding <- Some held;
   st.row <- top;
   st.col <- left
+
+let select st corner = select_presses st (R.selection corner)
 
 let place st box (dr, dc, p) =
   let row = st.row + dr and col = st.col + dc in
@@ -223,6 +240,44 @@ let dismiss_message st () =
     st.accepted <- st.accepted + 1;
     true)
 
+let slot_at st (s : B.slot) = (active st s.pane).(idx s.row s.col)
+
+let slots_where st pane test =
+  Ok (List.filter (fun s -> test (slot_at st s)) (B.all_slots pane))
+
+let is_marked st = function Some p -> List.mem p st.marked | None -> false
+
+let select_area st (a : P.area) =
+  if st.row <> a.top || st.col <> a.left then
+    violate st "selected off its corner";
+  select_presses st (P.selection a)
+
+let moved st ~from ~into =
+  (not st.message)
+  && List.for_all (fun s -> slot_at st s = None) from
+  && List.for_all (fun s -> slot_at st s <> None) into
+
+(* Partial_box.game_steps backed by [state]. *)
+let fake_partial_steps st : P.game_steps =
+  {
+    read_marks = (fun () -> slots_where st Home_box (is_marked st));
+    read_occupied = (fun pane -> slots_where st pane Option.is_some);
+    find_cursor = find_cursor st;
+    walk = walk st;
+    expect_cursor = expect_cursor st;
+    select_area = select_area st;
+    carry =
+      (function
+      | Home_box -> carry st ~from:Home_box Right
+      | Game_box -> carry st ~from:Game_box Left);
+    drop = (fun () -> drop st);
+    await_drop = (fun ~from:_ ~into:_ -> st.message);
+    dismiss_message = dismiss_message st;
+    expect_moved =
+      (fun ~from ~into msg -> if moved st ~from ~into then Ok () else Error msg);
+    log = (fun line -> st.logs <- line :: st.logs);
+  }
+
 (* Box_sync.game_steps backed by [state]. *)
 let fake_game_steps st : S.game_steps =
   {
@@ -254,6 +309,7 @@ let fake_game_steps st : S.game_steps =
     save =
       (fun () ->
         st.saves <- st.saves + 1;
+        Option.iter (fun m -> st.marked <- m) st.marks_after_save;
         Ok ());
     reopen_game =
       (fun () ->
@@ -267,6 +323,7 @@ let fake_game_steps st : S.game_steps =
       (fun () ->
         st.closed <- true;
         Ok ());
+    partial = fake_partial_steps st;
     log = (fun line -> st.logs <- line :: st.logs);
   }
 
@@ -513,6 +570,127 @@ let test_refuses_non_empty_game_box _ =
     (st.saves, st.game.(30 - 1).(idx 2 2))
     (pair (equal_to 0) (is_some_and (equal_to "existing")))
 
+(* Boxes with marked Pokémon: the living dex's odd boxes, one a run, each
+   slot numbered 1 to 30 row by row as the user counts them. *)
+let one_box home_start : S.config =
+  { home_start; box_count = 1; game_boxes = 32 }
+
+let slot_name box n = name box ((n - 1) / B.columns) ((n - 1) mod B.columns)
+
+let logged st prefix =
+  List.filter (String.starts_with ~prefix) (List.rev st.logs)
+
+let clean st =
+  assert_that
+    (st.violations, st.holding, st.closed)
+    (all_of
+       [
+         (fun (v, _, _) -> assert_that v is_empty);
+         (fun (_, h, _) -> assert_that h is_none);
+         (fun (_, _, c) -> assert_that c (equal_to true));
+       ])
+
+(* Box 61: slot 23 (902-905's neighbour, blocked for SV) stays; the rest go as
+   rows 1-3, row 4's columns 1-4 and 6, and row 5: 4 groups each way. *)
+let test_mixed_box _ =
+  let st = make_state ~marked:[ slot_name 61 23 ] () in
+  fill st 61 every_slot;
+  let before = copy st in
+  assert_that (S.run_sync (fake_game_steps st) (one_box 61)) is_ok;
+  restored before st (one_box 61);
+  clean st;
+  assert_that st.selections (equal_to ~printer:string_of_int 8);
+  assert_that (logged st "HOME box 61")
+    (elements_are
+       [
+         equal_to ~printer:Fun.id
+           "HOME box 61: slots 23 show the no-entry mark and stay; the other \
+            29 Pokémon go to game box 32 in 4 groups.";
+       ])
+
+(* Box 63's five (slots 1, 7, 21, 22, 30): rows 1-2's columns 2-6, row 3, row
+   4's columns 1-2 and 5-6, row 5's columns 1-5: 5 groups each way. *)
+let box_63_marks = [ 1; 7; 21; 22; 30 ]
+
+let test_five_marks _ =
+  let st = make_state ~marked:(List.map (slot_name 63) box_63_marks) () in
+  fill st 63 every_slot;
+  let before = copy st in
+  assert_that (S.run_sync (fake_game_steps st) (one_box 63)) is_ok;
+  restored before st (one_box 63);
+  clean st;
+  assert_that st.selections (equal_to ~printer:string_of_int 10);
+  assert_that st.saves (equal_to 2)
+
+(* No mark: the whole-box path, one selection each way. *)
+let test_no_marks _ =
+  let st = make_state () in
+  fill st 65 every_slot;
+  let before = copy st in
+  assert_that (S.run_sync (fake_game_steps st) (one_box 65)) is_ok;
+  restored before st (one_box 65);
+  assert_that st.selections (equal_to ~printer:string_of_int 2);
+  assert_that (logged st "HOME box 65") is_empty
+
+let test_all_marked _ =
+  let st =
+    make_state ~marked:(List.init slots (fun i -> slot_name 61 (i + 1))) ()
+  in
+  fill st 61 every_slot;
+  let before = copy st in
+  assert_that
+    (S.run_sync (fake_game_steps st) (one_box 61))
+    (is_error_and_holds
+       (equal_to ~printer:Fun.id
+          "every Pokémon in HOME box 61 shows the no-entry mark: nothing to \
+           move; Pokémon HOME left open, unsaved"));
+  assert_that st.home (equal_to before);
+  assert_that
+    (st.selections, st.saves, st.violations)
+    (all_of
+       [
+         (fun (n, _, _) -> assert_that n (equal_to 0));
+         (fun (_, saves, _) -> assert_that saves (equal_to 0));
+         (fun (_, _, v) -> assert_that v is_empty);
+       ])
+
+(* After the save the reader no longer sees slot 23's mark: the return goes
+   round the Pokémon that stayed, not the marks, and logs the difference. *)
+let test_marks_read_differently _ =
+  let st = make_state ~marked:[ slot_name 61 23 ] ~marks_after_save:[] () in
+  fill st 61 every_slot;
+  let before = copy st in
+  assert_that (S.run_sync (fake_game_steps st) (one_box 61)) is_ok;
+  restored before st (one_box 61);
+  clean st;
+  assert_that
+    (logged st "HOME box 61's no-entry")
+    (elements_are
+       [
+         equal_to ~printer:Fun.id
+           "HOME box 61's no-entry marks now read on slots none; returning \
+            around slots 23, the Pokémon that stayed.";
+       ])
+
+(* A run stopped after its first save: HOME 61 holds only slot 23, game box
+   32 the rest. The pair is skipped, nothing saved first, and the return
+   restores box 61. *)
+let test_resume_partial _ =
+  let st = make_state ~marked:[ slot_name 61 23 ] () in
+  fill st 61 every_slot;
+  let before = copy st in
+  let h = st.home.(61 - 1) and g = st.game.(32 - 1) in
+  Array.iteri
+    (fun k p ->
+      if k <> 22 then (
+        g.(k) <- p;
+        h.(k) <- None))
+    h;
+  assert_that (S.run_sync (fake_game_steps st) (one_box 61)) is_ok;
+  restored before st (one_box 61);
+  clean st;
+  assert_that (st.saves, st.reopens) (pair (equal_to 1) (equal_to 0))
+
 let () =
   run_test_tt_main
     ("box_sync"
@@ -533,4 +711,11 @@ let () =
            "a half-returned box" >:: test_half_returned_box;
            "a pair both empty" >:: test_both_empty;
            "refuses a non-empty game box" >:: test_refuses_non_empty_game_box;
+           "marks: a mixed box" >:: test_mixed_box;
+           "marks: five in one box" >:: test_five_marks;
+           "marks: none, the whole box" >:: test_no_marks;
+           "marks: every slot, nothing moved" >:: test_all_marked;
+           "marks: read differently on the return"
+           >:: test_marks_read_differently;
+           "marks: resume after a part deposit" >:: test_resume_partial;
          ])

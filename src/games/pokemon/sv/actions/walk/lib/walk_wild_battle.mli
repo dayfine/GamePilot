@@ -4,7 +4,8 @@
     it flees instead, or when every move is refused ({!Move_menu_watch}); a flee
     that cannot run fights on with Tackle. A battle screen no reader knows for 5
     s gets B (out of a missed move menu). A Rotom Phone call that interrupts a
-    ride is gone through with B. *)
+    ride is gone through with B, once no late evolution scene or move Yes/No
+    shows ({!After_wild_win.answer_shown}). *)
 
 type screen = Story_walk.screen = { dialog : bool; overworld : bool }
 (** The screen facts needed to tell a wild battle from overworld dialog. *)

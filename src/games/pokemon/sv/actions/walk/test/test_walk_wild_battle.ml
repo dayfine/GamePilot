@@ -222,6 +222,73 @@ let test_late_evolution_is_not_the_talk _ =
   assert_that (look ()) (is_ok_and_holds (equal_to Sv_walk.Map_walk.Continue));
   assert_that (no_waits (pressed ())) (buttons [ "A"; "A"; "B"; "A"; "A"; "A" ])
 
+(* The overworld back after the win, with no dialog: the walk resumes about
+   2 s later. *)
+let test_no_dialog_resumes_after_2_s _ =
+  let steps, pressed, _ =
+    fake_game_steps [ menu 0; moves; dialog; overworld ]
+  in
+  let back_at = ref None in
+  let read_screen () =
+    let s = steps.read_screen () in
+    if s.overworld && Option.is_none !back_at then
+      back_at := Some (steps.now ());
+    s
+  in
+  let res =
+    WB.check_interrupt { steps with read_screen } ~ride:true ~expect_talk:false
+      ()
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res battle_over;
+  let waited = steps.now () -. Option.value !back_at ~default:0. in
+  assert_that waited (ge (module Float_ord) 2000.);
+  assert_that waited (le (module Float_ord) 2500.);
+  assert_that (no_waits (pressed ())) (buttons [ "A"; "A"; "B" ])
+
+(* The resumed walk's legs: about 3 s of reads, turns and holds. *)
+let walk_on steps =
+  List.iter steps.WB.submit
+    (List.init 8 (fun _ -> [ Wire.Wait { wait_ms = 400 } ]))
+
+let look_on_ride steps =
+  WB.check_interrupt steps ~ride:true ~expect_talk:false ()
+  |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+
+(* 05.11's rides: an evolution's "Oh!?" 3.6-5.6 s after the win, over the
+   overworld, shows after the walk has resumed: its next look goes through
+   it with A, never B. *)
+let test_late_dialog_on_the_resumed_walk_gets_a _ =
+  let steps, pressed, lines = fake_game_steps late_evolution in
+  assert_that (look_on_ride steps) battle_over;
+  walk_on steps;
+  assert_that (look_on_ride steps)
+    (is_ok_and_holds (equal_to Sv_walk.Map_walk.Continue));
+  walk_on steps;
+  assert_that (look_on_ride steps) battle_over;
+  assert_that (no_waits (pressed ())) (buttons [ "A"; "A"; "B"; "A"; "A"; "A" ]);
+  logged
+    "a dialog over the overworld (a late evolution?); going through it with A."
+    (lines ())
+
+(* The late evolution's scene, off the overworld, is what the resumed walk's
+   look sees ("What? ... is evolving!" waits on A): no battle menu and a
+   dialog by the ride's deadline, which a call's B would have cancelled.
+   Level_up answers it with A and lets it run. *)
+let test_late_evolution_scene_on_the_walk_runs _ =
+  let evolving = { before with dialog = true; until_a = true } in
+  let steps, pressed, lines =
+    fake_game_steps
+      ([ menu 0; moves; dialog; overworld ]
+      @ List.init 7 (fun _ -> overworld)
+      @ [ evolving; before; { lit with dialog = true }; overworld ])
+  in
+  assert_that (look_on_ride steps) battle_over;
+  walk_on steps;
+  assert_that (look_on_ride steps) battle_over;
+  assert_that (no_waits (after 3 (pressed ()))) (buttons [ "A"; "A"; "A" ]);
+  logged "Level up: slot 1: evolving, let it run." (lines ())
+
 (* A wild battle's intro on a walk that waits for a talk (05.20's walk to
    Clive): 8 s of transition frames (no overworld, no dialog, no menu), then the
    battle menu. The walk waits out the intro for the menu and fights, rather
@@ -563,6 +630,12 @@ let () =
            >:: test_dialog_on_the_walk_gets_a;
            "a late evolution after the win does not start the talk"
            >:: test_late_evolution_is_not_the_talk;
+           "no dialog after the win: the walk resumes after 2 s"
+           >:: test_no_dialog_resumes_after_2_s;
+           "a late dialog on the resumed walk gets A"
+           >:: test_late_dialog_on_the_resumed_walk_gets_a;
+           "a late evolution scene on the resumed walk runs, not cancelled"
+           >:: test_late_evolution_scene_on_the_walk_runs;
            "a flee backs out of the move menu with B"
            >:: test_flee_backs_out_of_move_menu;
            "a refused move tries the next slot"
