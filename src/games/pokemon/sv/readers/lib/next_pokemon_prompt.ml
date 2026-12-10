@@ -1,4 +1,5 @@
-(* Strips (1080p) on the prompt's bars, right of the longest text seen
+(* The box is right-aligned at x 1632, row 0 at y 570 to 648 and row 1 at
+   y 650 to 736. Strips (1080p) on the prompt's bars, right of the longest text seen
    ("Keep current Pokémon" ends near x 1580) and clear of each row's text
    vertically; and one right of the box, where longer menus go on. *)
 let row_strips : Switch.Native_box.t list =

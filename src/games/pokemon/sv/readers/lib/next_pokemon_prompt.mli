@@ -1,16 +1,9 @@
-(** Reader: SV's two-row prompt right of the middle of a battle (1080p), as the
-    fork's [GradientArrowWatcher next_pokemon] reads it in the box (0.50, 0.51,
-    0.30, 0.10) (Programs/PokemonSV_WorldNavigation.cpp, Battles/
-    PokemonSV_SinglesBattler.cpp, PokemonSV_Battles.cpp). A wild battle shows it
-    when the lead faints ("Send in the next Pokémon" over "Run"; 選擇下一隻 寶可夢 / 逃走
-    in Traditional Chinese); a trainer battle, before the trainer sends a
-    Pokémon in ("Switch Pokémon" over "Keep current Pokémon"). Its box is
-    right-aligned at x 1632, row 0 at y 570 to 648 and row 1 at y 650 to 736.
-
-    GamePilot's own: the fork finds the gradient arrow left of the highlighted
-    row; this reads the rows' bars right of their text instead, as {!Yes_no}
-    does, so it also tells which row is highlighted. Colours only, so any
-    language. *)
+(** Reader: SV's two-row battle prompt right of the middle (1080p): a fainted
+    lead's "next Pokémon / Run" in a wild battle, "Switch / Keep" before a
+    trainer's next Pokémon. The fork reads its gradient arrow in box (0.50,
+    0.51, 0.30, 0.10) (PokemonSV_WorldNavigation.cpp, PokemonSV_Battles.cpp,
+    PokemonSV_SinglesBattler.cpp); GamePilot's own: this reads the rows' bars,
+    as {!Yes_no} does, so it also tells the lit row. Any language. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** [core.color_stats@1] over a strip of each row's bar right of its text (x
@@ -18,12 +11,10 @@ val probes : picture:Wire.box -> Wire.probe_spec list
     and a strip right of the box (x 1660 to 1700, y 700 to 730). *)
 
 val read : Effects.measurements -> int option
-(** The highlighted row ([0] or [1]) when one row's strip is {!lit} and the
-    other's light grey ({!Menu_colors.light_grey}), and the strip right of the
-    box is neither yellow ({!Menu_colors.yellow}) nor light grey: a longer menu
-    (the Pokémon Center's list, a Yes/No, a meal's servings) goes on there.
-    [None] otherwise, or when a strip is unread. A snowfield as flat and white
-    as the box behind it reads [None]. *)
+(** The lit row ([0] or [1]): one strip {!lit}, the other light grey, and the
+    strip right of the box neither yellow nor light grey (a longer menu there).
+    [None] otherwise; a flat white snowfield behind the box also reads [None].
+*)
 
 val lit : Switch.Solid_color.stats -> bool
 (** The highlight's yellow, about (251, 208, 5): red 200 up, green 150 to 250,
