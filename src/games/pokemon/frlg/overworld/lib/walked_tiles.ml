@@ -135,12 +135,15 @@ let retry_gap_ms n = first_gap_ms + (gap_step_ms * (n - 1))
 let pause ms =
   ignore (Effects.await ~timeout_ms:ms (fun _ -> false) : Effects.awaited)
 
+(* A count of {!most_tiles} on a longer leg says only "at least that many":
+   the shots cannot tell more, so it is no count. *)
 let short_by (spec : Grid_walker.Leg_spec.t) before after =
   match (before, after) with
   | Some before, Some after -> (
       match
         tiles_walked ~before ~after spec.direction ~max_tiles:spec.tiles
       with
+      | Some walked when walked = most_tiles spec.direction -> None
       | Some walked when walked < spec.tiles -> Some walked
       | Some _ | None -> None)
   | _ -> None
@@ -189,19 +192,22 @@ let short_cause (spec : Grid_walker.Leg_spec.t) walked =
 (* A hold to a wall that ends short may have started nearer the wall than
    reckoned: the rest is held again, and a hold again that moves nothing is at
    the wall, the leg's end (the fork's judge_movement takes such a bump as
-   walked). *)
-let verdict ~may_be_blocked ~held_again (spec : Grid_walker.Leg_spec.t) ~short =
+   walked). So is the rest of a leg with wild battles: a battle mid-leg is
+   placed by its flash's timing, which the Switch's video lag (about 200 ms)
+   puts a tile too far on a running leg. *)
+let verdict ~may_be_blocked ~wild ~held_again (spec : Grid_walker.Leg_spec.t)
+    ~short =
   match short with
   | None -> Walked_all
   | Some 0 when held_again && spec.to_wall -> Walked_all
-  | Some walked when may_be_blocked || spec.to_wall -> Hold_rest walked
+  | Some walked when may_be_blocked || wild || spec.to_wall -> Hold_rest walked
   | Some walked -> Stopped_short (short_cause spec walked)
 
-let walk_rest ~log ~may_be_blocked ~hold spec ~before =
+let walk_rest ~log ~may_be_blocked ~wild ~hold spec ~before =
   let rec check n (spec : Grid_walker.Leg_spec.t) before =
     let after = shot () in
     let short = short_by spec before after in
-    match verdict ~may_be_blocked ~held_again:(n > 1) spec ~short with
+    match verdict ~may_be_blocked ~wild ~held_again:(n > 1) spec ~short with
     | Walked_all -> Ok ()
     | Stopped_short cause -> Error cause
     | Hold_rest walked when n > max_retries -> Error (blocked_cause spec walked)
