@@ -35,6 +35,7 @@ let status_cure : Party_heal.config =
     status_item = "full-heal";
     hp_item = None;
     hp_threshold = Party_heal.default_hp_threshold;
+    revive_item = "revive";
   }
 
 let cure_statuses t =
