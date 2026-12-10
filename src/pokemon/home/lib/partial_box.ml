@@ -22,7 +22,7 @@ type game_steps = {
   select_area : area -> unit;
   carry : B.pane -> unit;
   drop : unit -> unit;
-  await_drop : from:B.slot list -> into:B.slot list -> bool;
+  await_drop : from:B.slot list -> into:B.slot list -> Home_message.drop;
   dismiss_message : unit -> bool;
   expect_moved :
     from:B.slot list -> into:B.slot list -> string -> (unit, string) result;
@@ -84,12 +84,16 @@ let other : B.pane -> B.pane = function
 let on pane slots =
   List.map (fun (s : B.slot) -> ({ s with pane } : B.slot)) slots
 
+(* A drop that raises HOME's warning stays held until A after it. *)
 let settle steps ~from ~into what =
-  if steps.await_drop ~from ~into then
-    Home_message.accept
-      { dismiss = steps.dismiss_message; log = steps.log }
-      ~what
-  else Ok ()
+  Home_message.settle_drop
+    {
+      await_drop = (fun () -> steps.await_drop ~from ~into);
+      drop = steps.drop;
+      dismiss = steps.dismiss_message;
+      log = steps.log;
+    }
+    ~what
 
 (* Walk to the area's top left on [from], select it, carry it across, drop it
    and check it landed. *)
@@ -244,8 +248,8 @@ let await_drop ~from ~into =
     Effects.await ~timeout_ms:read_ms (fun m ->
         Home_menus.message_box m || landed m ~from ~into)
   with
-  | Holds m -> Home_menus.message_box m
-  | Timeout -> false
+  | Holds m -> if Home_menus.message_box m then Home_message.Warning else Landed
+  | Timeout -> Not_landed
 
 let expect_moved ~from ~into msg =
   match Effects.await ~timeout_ms:read_ms (landed ~from ~into) with
@@ -270,7 +274,7 @@ let live_game_steps ~log =
       | Game_box -> Box_pane.to_home_pane ());
     drop = Box_pane.drop_box;
     await_drop;
-    dismiss_message = (Home_message.live_game_steps ~log).dismiss;
+    dismiss_message = Home_message.dismiss;
     expect_moved;
     log;
   }

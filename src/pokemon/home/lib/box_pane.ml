@@ -133,8 +133,8 @@ let await_drop from =
     Effects.await ~timeout_ms:read_ms (fun m ->
         Home_menus.message_box m || landed m)
   with
-  | Holds m -> Home_menus.message_box m
-  | Timeout -> false
+  | Holds m -> if Home_menus.message_box m then Home_message.Warning else Landed
+  | Timeout -> Not_landed
 
 let home_boxes = 300
 
