@@ -37,3 +37,38 @@ let phase2 ~where args =
   let s = B.default_phase2_slots in
   let* spore_move = status_move ~where ~default:s.spore_move args in
   Ok { s with spore_move }
+
+let max_stat = 999
+
+let stat_opt ~where name obj =
+  match J.find name obj with
+  | None -> Ok None
+  | Some _ ->
+      let* n = J.int ~where name obj in
+      if n >= 1 && n <= max_stat then Ok (Some n)
+      else J.error "%s%s is %d, not 1..%d" where name n max_stat
+
+let read_chipper ~where ~slot obj : (Catch_chip_plan.chipper, string) result =
+  let where = where ^ "chipper." in
+  let* species = J.string ~where "species" obj in
+  let* level = J.int ~where "level" obj in
+  let* raw_moves = J.field ~where "moves" obj in
+  let* moves = J.strings (where ^ "moves") raw_moves in
+  let* attack = stat_opt ~where "attack" obj in
+  let* sp_attack = stat_opt ~where "sp_attack" obj in
+  if List.length moves > max_move_slot then
+    J.error "%smoves lists more than %d" where max_move_slot
+  else
+    Ok
+      ({ slot; species; level; moves; attack; sp_attack }
+        : Catch_chip_plan.chipper)
+
+let chipper ~where args =
+  let* obj = J.object_opt ~where "chipper" args in
+  let* wall_slot = int_in ~where ~high:max_party_slot "wall_slot" args in
+  match (obj, wall_slot) with
+  | None, _ -> Ok None
+  | Some _, None ->
+      J.error "%schipper needs wall_slot (the chipper's slot)" where
+  | Some obj, Some slot ->
+      Result.map Option.some (read_chipper ~where ~slot obj)

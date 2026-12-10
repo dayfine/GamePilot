@@ -1,23 +1,35 @@
 type t = {
   species : string;
+  level : int;
   place : string;
   trigger : Static_encounter_presses.trigger;
 }
 
-let talk species place = { species; place; trigger = Talk }
+let bird_level = 50
+let legendary_level = 70
+let electrode_level = 34
+let deoxys_level = 30
+let snorlax_level = 30
+let talk species level place = { species; level; place; trigger = Talk }
 
 let all =
   [
-    talk "articuno" "Seafoam Islands B4F";
-    talk "zapdos" "Power Plant";
-    talk "moltres" "Mt. Ember summit";
-    talk "mewtwo" "Cerulean Cave B1F";
-    talk "electrode" "Power Plant";
-    { species = "ho-oh"; place = "Navel Rock summit"; trigger = Walk_up };
-    talk "lugia" "Navel Rock base";
-    talk "deoxys" "Birth Island";
+    talk "articuno" bird_level "Seafoam Islands B4F";
+    talk "zapdos" bird_level "Power Plant";
+    talk "moltres" bird_level "Mt. Ember summit";
+    talk "mewtwo" legendary_level "Cerulean Cave B1F";
+    talk "electrode" electrode_level "Power Plant";
+    {
+      species = "ho-oh";
+      level = legendary_level;
+      place = "Navel Rock summit";
+      trigger = Walk_up;
+    };
+    talk "lugia" legendary_level "Navel Rock base";
+    talk "deoxys" deoxys_level "Birth Island";
     {
       species = "snorlax";
+      level = snorlax_level;
       place = "Route 12 or Route 16";
       trigger = Poke_flute;
     };
@@ -50,3 +62,26 @@ let arg ~options ~where args =
   Result.map
     (fun (species, t) -> (species, Option.map (fun t -> t.trigger) t))
     (Target_option.arg ~ids ~find ~options ~where args)
+
+(* The plan's chipper worked out against the foe the target generates. *)
+let chip_policy ~log species chipper
+    (pokemon : Frlg_rng.Pokemon_generation.result) =
+  match (chipper, find species) with
+  | Some c, Some t ->
+      let foe : Catch_chip_plan.foe =
+        { species; level = t.level; nature = pokemon.nature; ivs = pokemon.ivs }
+      in
+      fun (policy : Pokemon_catch.Catch_state.policy) ->
+        Catch_chip_plan.apply ~log ~ball:policy.ball_name c foe policy
+  | _ -> Fun.id
+
+let rng_target ~log ~species ~chipper (tgt : Frlg_rng.Gift_target.t) :
+    Rng_calibrated_steps.rng_target =
+  {
+    seed = tgt.seed;
+    table_delay_ms = tgt.table_delay_ms;
+    advance = tgt.advance;
+    timings = tgt.timings;
+    description = Frlg_rng.Gift_target.describe tgt;
+    adapt_policy = chip_policy ~log species chipper tgt.pokemon;
+  }
