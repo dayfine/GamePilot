@@ -35,6 +35,15 @@ let mover ~running direction hold_ms =
 
 let turn_ms = mechanics.turn_tap_ms + turn_settle_ms
 
+(* A bump into a wall is pokefirered's slow walk in place, 32 frames
+   (PlayerNotOnBikeCollide in src/field_player_avatar.c, 32 in
+   MovementAction_WalkInPlaceSlowDown_Step0 in src/event_object_movement.c),
+   played again while the D-pad is held and whole once let go. A direction
+   pressed during it ends it with a step, not a turn
+   (TryInterruptObjectEventSpecialAnim, CheckMovementInputNotOnBike). *)
+let wall_bump_ms = 533
+let wait_out_bump = [ Wire.Wait { wait_ms = wall_bump_ms } ]
+
 let turn_tap direction =
   [
     Wire.press ~hold_ms:mechanics.turn_tap_ms ~cooldown_ms:turn_settle_ms

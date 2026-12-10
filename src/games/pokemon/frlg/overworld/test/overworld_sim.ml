@@ -11,6 +11,9 @@
    a sign walked into going north or south speaks until B closes it; a turn
    tap only turns, a step tap steps once unless it comes inside the lockout
    after the last one; a hold through a turn loses a walking tile.
+   Ours: a wall bump plays whole, 32 frames, and a turn tap during it walks
+   (pokefirered's TryInterruptObjectEventSpecialAnim and
+   CheckMovementInputNotOnBike, src/field_player_avatar.c).
 
    Faults are injected through [faults], a hook per step, warp and turn tap
    and two warp delays, as the fork's sim script injects them.
@@ -121,6 +124,7 @@ type ('world, 'screen) sim = ('world, 'screen) G.t = {
   mutable scene : int;
   mutable camera : Grid_geometry.Tile_pos.t;
   mutable free_at : int;
+  mutable bump_ends : int;
   mutable battle : bool;
   mutable taps_from : int;
   mutable last_step_tap : int option;

@@ -64,6 +64,7 @@ type ('world, 'screen) t = {
       (** How far the map has scrolled on [scene], in tiles: a step each step
           taken, as the screen follows the player across a map's edge too. *)
   mutable free_at : int;  (** From this ms the game takes the D-pad. *)
+  mutable bump_ends : int;  (** The last wall bump plays until this ms. *)
   mutable battle : bool;  (** A wild battle shows or is about to. *)
   mutable taps_from : int;  (** Taps count from this ms: a battle's lockout. *)
   mutable last_step_tap : int option;  (** When the last step tap started. *)
@@ -91,9 +92,13 @@ let timing t = t.game.timing
 let screens t = t.game.screens
 let place_text t = t.game.steps.place_text t.world t.place
 
-(* Blocked holding [d] at [at]: a sign walked into going north or south
-   speaks until B closes it. *)
-let bump t d ~at =
+(* Blocked holding [d] from [at] until [until]: the bump plays again while
+   held, the last one whole; a sign walked into going north or south speaks
+   until B closes it. *)
+let bump t d ~at ~until =
+  let bump_ms = (timing t).bump_ms in
+  if bump_ms > 0 then
+    t.bump_ends <- at + ((until - at + bump_ms - 1) / bump_ms * bump_ms);
   if t.game.steps.sign_ahead t.world t.place d then (
     t.free_at <- max_int;
     show t ~at_ms:(at + (timing t).message_ms) (screens t).dialog;
@@ -155,7 +160,7 @@ let dead_warp t (step : _ Grid_planning.Leg.step) =
 let rec take_steps t d ~running ~at ~until =
   if at < until then
     match t.game.steps.press t.world t.place d with
-    | None -> bump t d ~at
+    | None -> bump t d ~at ~until
     | Some { special_step = Some _; _ } -> ()
     | Some step when dead_warp t step -> note t "the warp ahead does nothing."
     | Some step ->
@@ -184,9 +189,11 @@ and walk_step t d step ~running ~at ~until =
         wild_battle t ~flash:true ~at:(flash_at - (timing t).flash_ms)
     | Walks -> take_steps t d ~running ~at:ends ~until
 
-(* A hold that starts facing another way loses a walking tile to the turn. *)
+(* A hold that starts facing another way loses a walking tile to the turn,
+   unless it comes during a bump, which it ends with a step. *)
 let walk_hold t d ~running ~at ~until =
-  let at = if t.facing <> d then at + t.game.steps.walk_tile_ms d else at in
+  let turns = t.facing <> d && at >= t.bump_ends in
+  let at = if turns then at + t.game.steps.walk_tile_ms d else at in
   t.facing <- d;
   take_steps t d ~running ~at ~until
 
@@ -225,7 +232,7 @@ let dpad t d ~running ~at ~hold_ms =
   let on_screen = Screen_timeline.screen_at t.screen at in
   if on_screen <> (screens t).overworld || at < t.free_at then stuck t d
   else if tap && at < t.taps_from then stuck t d
-  else if tap && t.facing <> d then turn t d
+  else if tap && t.facing <> d && at >= t.bump_ends then turn t d
   else if tap then step_tap t d ~running ~at ~until
   else walk_hold t d ~running ~at ~until
 
@@ -253,6 +260,7 @@ let create ?(faults = no_faults) ~game world place facing =
       scene = 0;
       camera = { x = 0; y = 0 };
       free_at = 0;
+      bump_ends = 0;
       battle = false;
       taps_from = 0;
       last_step_tap = None;

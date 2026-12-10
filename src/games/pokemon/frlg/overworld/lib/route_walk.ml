@@ -125,7 +125,9 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
     (Walked_tiles.walk_rest ~log:t.log
        ~may_be_blocked:(Walked_tiles.may_be_blocked t.world leg)
        ~wild spec ~before ~hold:(fun rest ->
-         ignore (hold_spec rest : Grid_walker.Watch_along.t)))
+         ignore (hold_spec rest : Grid_walker.Watch_along.t);
+         (* Held again with no watch after it: a bump the next turn waits on. *)
+         if rest.to_wall then ignore (Effects.submit Route_legs.wait_out_bump)))
 
 let check_step_off t (leg : Connected_maps.place Grid_planning.Leg.t) =
   if

@@ -63,6 +63,7 @@ let timing : G.timing =
     battle_exit_lockout_ms = 500;
     longest_tap_ms = 133;
     step_tap_lockout_ms = 620;
+    bump_ms = 0;
   }
 
 let screen_game : screen T.game =

@@ -43,3 +43,10 @@ val turn_tap : Direction.t -> Wire.command list
 
 val turn_ms : int
 (** How long {!turn_tap} takes: the tap and the wait. *)
+
+val wait_out_bump : Wire.command list
+(** After a hold that ends bumping into a wall, the wait for the bump to end:
+    pokefirered's 32-frame walk in place, played whole once the D-pad is let go.
+    A turn tap during it steps instead of turning. GamePilot's own: the fork
+    holds no leg again, and its walker's watch after a hold outlasts the bump.
+*)

@@ -1,5 +1,8 @@
 (* The overworld sim's times (Overworld_sim), as the fork's SimTiming in
-   Overworld/PokemonFRLG_OverworldSimState.h. *)
+   Overworld/PokemonFRLG_OverworldSimState.h. Ours: a wall bump is
+   pokefirered's 32-frame walk in place (PlayerNotOnBikeCollide,
+   src/field_player_avatar.c; MovementAction_WalkInPlaceSlowDown_Step0 in
+   src/event_object_movement.c). *)
 
 (* How long after a step's press each thing shows, in ms, and the battle's
    own times. *)
@@ -14,6 +17,7 @@ type timing = Grid_sim_fixtures.Overworld_sim.timing = {
   battle_exit_lockout_ms : int;
   longest_tap_ms : int;  (** The longest press that is a tap. *)
   step_tap_lockout_ms : int;
+  bump_ms : int;
 }
 
 let timing =
@@ -28,4 +32,5 @@ let timing =
     battle_exit_lockout_ms = 500;
     longest_tap_ms = 133;
     step_tap_lockout_ms = 620;
+    bump_ms = 533;
   }

@@ -17,6 +17,9 @@ type timing = {
   battle_exit_lockout_ms : int;
   longest_tap_ms : int;  (** The longest press that is a tap. *)
   step_tap_lockout_ms : int;
+  bump_ms : int;
+      (** A bump into a wall, played whole once begun; 0 for none. A direction
+          pressed during it walks, where it would only turn. *)
 }
 
 (* What a game's overworld does with a press: its step model and timings. *)

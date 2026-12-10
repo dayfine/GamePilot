@@ -61,6 +61,17 @@ let moves =
     ( "a wall keeps the player on their tile" >:: fun _ ->
       let sim = after (pallet 14 9) [ press Wire.Down 667 ] in
       assert_that sim.place (at "PalletTown" (14, 9)) );
+    ( "a turn tap during a wall bump walks" >:: fun _ ->
+      let sim =
+        after (pallet 14 9) [ press Wire.Down 667; press Wire.Left 40 ]
+      in
+      assert_that sim.place (at "PalletTown" (13, 9)) );
+    ( "a turn tap once the wall bump is over only turns" >:: fun _ ->
+      let sim =
+        after (pallet 14 9)
+          [ press Wire.Down 667; wait 433; press Wire.Left 40 ]
+      in
+      assert_that sim.place (at "PalletTown" (14, 9)) );
     ( "a turn tap only turns the player" >:: fun _ ->
       let sim = after ~facing:North (pallet 12 2) [ press Wire.Down 40 ] in
       assert_that sim.facing (direction South) );
@@ -168,10 +179,15 @@ let faults =
       assert_that sim.place (at "PalletTown" (6, 8)) );
   ]
 
-(* Walks the planned legs from [from] facing [facing] to [goal] on the sim. *)
-let walk_on_sim ~from:(map, x, y) ~facing goal =
+(* Walks the planned legs from [from] facing [facing] to [goal] on the sim,
+   whose player stands on [sim_from] (by default [from]); with [shows_map],
+   the walker counts its holds on the screen. *)
+let walk_on_sim ?sim_from ?shows_map ~from:(map, x, y) ~facing goal =
   let from = place w map x y in
-  let sim = Sim.create w from facing in
+  let sim_place =
+    Option.fold ~none:from ~some:(fun (m, x, y) -> place w m x y) sim_from
+  in
+  let sim = Sim.create ?shows_map w sim_place facing in
   let legs =
     Result.get_ok
       (Frlg_overworld.Route_target.plan w ~from ~facing:(Some facing) goal)
@@ -210,6 +226,17 @@ let walks =
         walk_on_sim ~from:house ~facing:North (goal "Route1" (10, 30))
       in
       assert_that walked is_ok );
+    (* The player a tile nearer the wall of "west 4 (to wall)" than reckoned:
+       the hold walks 3, the hold again bumps, and a turn tap south during
+       that bump would step (console B, 11-to-vermilion, 2026-12-09). *)
+    ( "a leg to a wall held again: the next turn tap waits out the bump"
+    >:: fun _ ->
+      let sim, _ =
+        walk_on_sim ~shows_map:true ~sim_from:(pallet 13 6) ~from:(pallet 14 6)
+          ~facing:South
+          (goal "PalletTown" (13, 9))
+      in
+      assert_that sim.place (at "PalletTown" (13, 9)) );
     ( "a walk out of the house takes one warp" >:: fun _ ->
       let sim, _ =
         walk_on_sim ~from:house ~facing:North (goal "Route1" (10, 30))
