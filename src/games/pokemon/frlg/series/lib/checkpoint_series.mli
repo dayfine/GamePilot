@@ -14,6 +14,6 @@ val run :
   after:string option ->
   int
 (** The checkpoints [ids] of the folder, [after] the id after the last (its plan
-    declares the last one's end); the exit code. [passed] gets each passing run
-    (the box census reads its log); [options], each one's [--options] by
-    position (else the setup's). *)
+    declares the last one's end); the exit code. [passed] gets each passing
+    checkpoint's last passing run (the box census reads its log); [options],
+    each one's [--options] by position (else the setup's). *)
