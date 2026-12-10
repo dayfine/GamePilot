@@ -2027,12 +2027,13 @@ postconditions:
 position FourIsland_Harbor (8, 5) south
 no repeat
 == sevii_story/plans/12-icefall-hm07.plan.json
-frlg 12-icefall-hm07 from FourIsland_Harbor (8, 5) south: 7 game_action, 6 route, 1 scene
+frlg 12-icefall-hm07 from FourIsland_Harbor (8, 5) south: 8 game_action, 6 route, 1 scene
 lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 onto_four_island: [run] route to FourIsland (10, 28) north
 rival_scene: scene => FourIsland (9, 28) east
 to_east_shore: [run] route to FourIsland (39, 23) north
-repel: [use_item] game_action {"item":"super-repel","if_held":true}
+max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
+super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
 surf_four_island: [surf] game_action {} => FourIsland (39, 22) north
 into_icefall_cave: [run] route to FourIsland_IcefallCave_Entrance (17, 28) north
 surf_entrance: [surf] game_action {} => FourIsland_IcefallCave_Entrance (17, 27) north

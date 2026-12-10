@@ -85,7 +85,7 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 11-to-four-island | Fly to Vermilion and the Seagallop to Four Island on the Rainbow Pass |
 | 12-icefall-hm07 | The rival's scene on Four Island, Surf into Icefall Cave, down through its thin ice and over B1F's ice to HM07 |
 
-<!-- plans: a98fefcd1ee3 -->
+<!-- plans: 71deccfa12f5 -->
 <!-- /generated -->
 
 ## When it stops
@@ -104,7 +104,7 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 09-ruby-path | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, MtEmber_RubyPath_1F |
 | 10-rainbow-pass | a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, MtEmber_RubyPath_B5F |
 | 11-to-four-island | a member knows fly (fly); the thunder badge (fly); rainbow-pass at least x1 (promised before); ruby x0; tri-pass x0; at the start, anywhere outdoors where Fly works |
-| 12-icefall-hm07 | blastoise in the party (party_swap); a member knows surf (surf); the soul badge (surf); at the start, FourIsland_Harbor |
+| 12-icefall-hm07 | one of super-repel, max-repel; blastoise in the party (party_swap); a member knows surf (surf); the soul badge (surf); at the start, FourIsland_Harbor |
 <!-- /generated -->
 
 ## Known limits
@@ -117,9 +117,10 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
   Vermilion and every Sevii harbor, so a plan can sail anywhere.
 - 11 starts from a Kanto save, outdoors, not from 10's end in One Island's Center: Fly does not
   reach Vermilion from the Sevii Islands. Give `--options fly_slot=N`.
-- Bring a Super Repel to 12 and a lead above Icefall Cave's wild Pokemon: without one the run goes
-  on, but a wild battle on 1F's thin ice can leave the program a tile off, and a second step on
-  thin ice drops you a floor.
+- 12 needs a Super Repel or a Max Repel (the pre-flight stops without one; Lavender's Mart sells
+  Super Repels, Indigo Plateau's Max Repels) and a lead above Icefall Cave's wild Pokemon: a wild
+  battle on 1F's thin ice can leave the program a tile off, and a second step on thin ice drops
+  you a floor.
 - Keep room in the bag's Items pocket for the Moon Stone: with none, Lostelle's father keeps it and
   the run fails its end check.
 - Bring two Super Repels if you can: without them the run goes on, but a wild battle in Bond

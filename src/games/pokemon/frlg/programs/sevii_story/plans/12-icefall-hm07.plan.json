@@ -6,7 +6,13 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "From Four Island's harbor (8, 5) after 11, with Surf; a Super Repel is used if held, and without one the run goes on (use_item if_held). Four Island's first arrival runs the rival's scene at once (pret FourIsland_EventScript_RivalScene, VAR_MAP_SCENE_FOUR_ISLAND 0): he walks from (8, 25) to above the player on the harbor's mat (10, 28), talks about the Day Care egg, the player steps west to (9, 28) and faces east, and he leaves through the harbor. Icefall Cave's mouth (38, 12) is reached over the water east of the town, Surf from the shore at (39, 23); inside, Surf again from the Entrance's south bank (17, 28) to its west bank and the mouth to 1F (10, 21). HM07 (1F (12, 16)) lies east of 1F's ledges, reached only by B1F's ladder (15, 16), which only B1F's ice field leads to; the ice field is reached only by falling through 1F's thin ice at (16, 9) (IcefallCaveIcePerStepCallback in src/field_tasks.c: a first step cracks thin ice, a second breaks it, and FourIsland_IcefallCave_1F_EventScript_FallDownHole warps the player to the same tile of B1F), and (16, 9)'s room only by B1F's ladder (12, 3), in B1F's top room, under 1F's thin ice at (8, 3). So: over 1F's thin ice (8, 14), (8, 10) and (8, 9), each stepped on once, to (8, 4); down through (8, 3); up B1F's ladder (12, 3) to above (16, 9); down through it onto the ice at B1F (16, 9); the ice slid north, east, south and west to (17, 13) (ForcedMovement_Slip in src/field_player_avatar.c), south off it to the ladder (15, 16) and up beside HM07. Every tile checked against pret's layouts (map.bin) and the Seafoam tileset's behaviours. Teaching Waterfall is a later checkpoint (teach_move, PR #1304).",
+    "notes": "From Four Island's harbor (8, 5) after 11, with Surf; and a Super Repel or a Max Repel (the pre-flight stops without one): a wild battle mid-leg leaves the walker on a tile estimated from the battle's timing, off by one on console B's first run (2026-12-10), which on 1F's thin ice can step a cracked tile twice. The Super Repel is used when held, else the Max Repel. Four Island's first arrival runs the rival's scene at once (pret FourIsland_EventScript_RivalScene, VAR_MAP_SCENE_FOUR_ISLAND 0): he walks from (8, 25) to above the player on the harbor's mat (10, 28), talks about the Day Care egg, the player steps west to (9, 28) and faces east, and he leaves through the harbor. Icefall Cave's mouth (38, 12) is reached over the water east of the town, Surf from the shore at (39, 23); inside, Surf again from the Entrance's south bank (17, 28) to its west bank and the mouth to 1F (10, 21). HM07 (1F (12, 16)) lies east of 1F's ledges, reached only by B1F's ladder (15, 16), which only B1F's ice field leads to; the ice field is reached only by falling through 1F's thin ice at (16, 9) (IcefallCaveIcePerStepCallback in src/field_tasks.c: a first step cracks thin ice, a second breaks it, and FourIsland_IcefallCave_1F_EventScript_FallDownHole warps the player to the same tile of B1F), and (16, 9)'s room only by B1F's ladder (12, 3), in B1F's top room, under 1F's thin ice at (8, 3). So: over 1F's thin ice (8, 14), (8, 10) and (8, 9), each stepped on once, to (8, 4); down through (8, 3); up B1F's ladder (12, 3) to above (16, 9); down through it onto the ice at B1F (16, 9); the ice slid north, east, south and west to (17, 13) (ForcedMovement_Slip in src/field_player_avatar.c), south off it to the ladder (15, 16) and up beside HM07. Every tile checked against pret's layouts (map.bin) and the Seafoam tileset's behaviours. Teaching Waterfall is a later checkpoint (teach_move, PR #1304).",
+    "preconditions": {
+      "any_item": [
+        "super-repel",
+        "max-repel"
+      ]
+    },
     "postconditions": {
       "position": {
         "map": "FourIsland_IcefallCave_1F",
@@ -97,14 +103,27 @@
         "why": "East through town and round to the shore below the water east of it."
       },
       {
-        "id": "repel",
+        "id": "max_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "max-repel",
+          "if_held": true
+        },
+        "skip_if": [
+          "bag_has_item:super-repel:1"
+        ],
+        "why": "A Max Repel when no Super Repel is held: no wild battles on the water and in Icefall Cave."
+      },
+      {
+        "id": "super_repel",
         "kind": "game_action",
         "action": "use_item",
         "args": {
           "item": "super-repel",
           "if_held": true
         },
-        "why": "No wild battles on the water and in Icefall Cave."
+        "why": "A Super Repel when held (with none, the Max Repel before is on)."
       },
       {
         "id": "surf_four_island",

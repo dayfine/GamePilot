@@ -49,12 +49,23 @@ let free_party_slots : Yojson.Safe.t -> (Need.t, string) result = function
       Ok (Need.Free_party_slots n)
   | _ -> Error (where ^ ".free_party_slots: a count of 1 to 6")
 
+let item_name = function
+  | `String item -> Ok item
+  | _ -> Error (where ^ ".any_item: an item is named by a string")
+
+(* One of these bag items held: a Super Repel or a Max Repel. *)
+let any_item : Yojson.Safe.t -> (Need.t, string) result = function
+  | `List (_ :: _ as items) ->
+      Result.map (fun l -> Need.Any_item l) (all_ok (List.map item_name items))
+  | _ -> Error (where ^ ".any_item: a list of one or more item names")
+
 let field (key, value) =
   match key with
   | "badges" -> badges value
   | "hall_of_fame" -> hall_of_fame value
   | "caught" -> caught value
   | "free_party_slots" -> free_party_slots value
+  | "any_item" -> any_item value
   | _ -> Error (Printf.sprintf "%s.%s is not a known field." where key)
 
 let needs (plan : Pokemon_engine.Plan.t) =
