@@ -40,7 +40,7 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 02.17-back-to-cortondo goes back to the Paldea main story: from the Terarium's overlook it flies to Cortondo West Pokécenter, switching the fly map from Blueberry to Paldea, and lands facing the Pokécenter's counter, where PA's next segment starts. It passed three times on Scarlet and once on Violet; it is still in testing.
 
-02.21 to 02.24 ride from Area One Central south along the road, north by the lake and up the valley to the Open Sky Titan, and battle Bombirdier (its second phase a double battle). 02.25 to 02.28 go on to West Province (Area One) North, ride north to Cassiopeia's call at the Segin Squad's base, beat the grunt at its gate, and play the Star Barrage and the boss. 02.29 rides through the desert to Cascarrafa (West)'s Pokécenter and 02.30 rides up Cascarrafa's two lifts to the Gym, where Kofu runs off. They ride waypoints on `west_province_one` and two more stitched maps, `cascarrafa_south` and `cascarrafa`. 02.21 to 02.29 passed three times on Scarlet and once on Violet; 02.30 passed two of three on Scarlet so far. All are still in testing.
+02.21 to 02.24 ride from Area One Central south along the road, north by the lake and up the valley to the Open Sky Titan, and battle Bombirdier (its second phase a double battle). 02.25 to 02.28 go on to West Province (Area One) North, ride north to Cassiopeia's call at the Segin Squad's base, beat the grunt at its gate, and play the Star Barrage and the boss. 02.29 rides through the desert to Cascarrafa (North)'s Pokécenter and 02.30 rides up Cascarrafa's two lifts to the Gym, where Kofu runs off. They ride waypoints on `west_province_one` and two more stitched maps, `cascarrafa_south` and `cascarrafa`. 02.21 to 02.29 passed three times on Scarlet and once on Violet; 02.30 passed two of three on Scarlet so far. All are still in testing.
 
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
@@ -143,7 +143,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.26-cassiopeia-call | Ride north to Cassiopeia's call |
 | 02.27-segin-gate-grunt | Beat the grunt at the Segin Squad's gate |
 | 02.28-segin-star-barrage | The Segin Squad's Star Barrage and boss |
-| 02.29-cascarrafa-west | Ride to Cascarrafa (West)'s Pokecenter |
+| 02.29-cascarrafa-north | Ride to Cascarrafa (North)'s Pokecenter |
 | 02.30-cascarrafa-elevator | Up Cascarrafa's lifts to the Gym, where Kofu runs off |
 | 03.01-fly-to-mesagoza | Fly to Mesagoza |
 | 03.02-south-province-area-three | South Province (Area Three) Pokecenter |
@@ -178,16 +178,20 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 05.20-poison-base-clive-grunt | Poison base: Clive and the gate grunt |
 | 05.21-poison-base-barrage-atticus | Poison base: Star Barrage and Atticus |
 | 06.01-heal-after-atticus | Heal at the Area Three Pokecenter after Atticus |
-| 06.02-fly-to-cascarrafa-west | Fly to Cascarrafa (West) Pokecenter |
-| 07.01-ride-into-asado-desert | Ride from Cascarrafa (West) into the Asado Desert's rocks |
+| 06.02-fly-to-cascarrafa-north | Fly to Cascarrafa (North) Pokecenter |
+| 07.01-ride-into-asado-desert | Ride from Cascarrafa (North) into the Asado Desert's rocks |
 | 07.02-ride-along-the-rocks | Ride west along the rocks to Porto Marinada's road |
 | 07.03-ride-to-porto-marinada | Ride up the road to Porto Marinada's Pokecenter |
+| 07.04-porto-marinada-auction | Return Kofu's wallet and win the auction at Porto Marinada |
+| 07.05-cascarrafa-west-heal-and-mart | Fly to Cascarrafa (West), heal and buy Super Potions |
+| 07.06-cascarrafa-gym-nemona | Fly to Cascarrafa (North), ride up to the Gym and take Nemona's warm-up battle |
+| 07.07-kofu | Beat Kofu, the Cascarrafa Gym Leader |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: c8624081bd31 -->
+<!-- plans: e7bb709d2d8c -->
 <!-- /generated -->
 
 ## When it stops

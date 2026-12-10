@@ -1,0 +1,135 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 037, PokemonSV_AutoStory_Segment_17.cpp (checkpoint_37)",
+    "notes": "Starts at Porto Marinada Pokecenter, (428, 281) on asado_desert, where 07.03 ends. Heals there first, as 06.01 does, after a fly to the Pokecenter's own flypoint so the walk to the counter starts from the fly's landing pose whether the save was reloaded or 07.03 just passed: the party's HP and PP are restored after the desert's wild battles, before the auction's battle. Where it differs from the fork: the fork puts a map marker down-left of the Pokecenter, walks west 1.6 s, rides straight at the marker, then puts a second marker on Kofu and walks forward until his talk; this rides waypoints on asado_desert instead, south-west off the plateau to the town's east edge and in by the street that bends onto the central plaza's east side, (275, 372), then on foot turns west (259 degrees, the heading from there to Kofu's icon at the plaza's west side, (213, 384)) and walks forward until his talk, without A, as the fork (A would talk to a stall's vendor in the covered market). A ride across the plaza runs into the talk, and the walk's call handling then presses B at its prompt; a waypoint walk to him stops on the hedge in front of the market hall. The talk, the auction's prompts (A answers the first choice) and the battle after it are the fork's clear_dialog to the battle and run_trainer_battle_press_A. Ends on the plaza after the talk."
+  },
+  "checkpoint": {
+    "id": "07.04-porto-marinada-auction",
+    "title": "Return Kofu's wallet and win the auction at Porto Marinada",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "land_at_counter",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "fly to Porto Marinada's own flypoint, which lands facing the camera with the counter behind the player, the pose 06.01's heal walks from (a reloaded save faces the other way)",
+        "args": {}
+      },
+      {
+        "id": "walk_to_counter",
+        "kind": "walk",
+        "why": "north into the nurse's counter, A until her first line, as 06.01's heal",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "yes to resting the party, through the heal",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "close",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "off_counter",
+        "kind": "walk",
+        "why": "back off the counter 1.2 s on foot, out from under the roof where the game refuses the ride",
+        "args": {
+          "sticks": [
+            [0, -1, 1200],
+            [0, 0, 400]
+          ]
+        }
+      },
+      {
+        "id": "ride_to_plaza",
+        "kind": "walk",
+        "why": "south-west off the plateau into Porto Marinada and onto its central plaza's east side, as the fork's ride at its first marker",
+        "args": {
+          "map": "asado_desert",
+          "by": "ride",
+          "route": [
+            {
+              "name": "plateau_sw",
+              "to": [380, 300],
+              "radius": 8
+            },
+            {
+              "name": "town_east",
+              "to": [320, 320],
+              "radius": 8
+            },
+            {
+              "name": "street_bend",
+              "to": [300, 366],
+              "radius": 6
+            },
+            {
+              "name": "plaza_east",
+              "to": [275, 372],
+              "radius": 6
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_to_kofu",
+        "kind": "walk",
+        "why": "on foot, turned west across the plaza, forward until Kofu's talk, as the fork's walk_forward_until_dialog (directional only) at its second marker",
+        "args": {
+          "legs": [
+            [259.0, 0]
+          ],
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "auction_battle",
+        "kind": "trainer_battle",
+        "why": "Kofu's talk, the auction (its prompts answered with A) and the battle after it, as the fork's clear_dialog to the battle and run_trainer_battle_press_A. A Super Potion (the best HP item the Bag holds) on the lead when its HP bar is under 50%, up to 10",
+        "args": {
+          "confirm_intro": true,
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 50,
+              "max_uses": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "after_battle",
+        "kind": "mash_until_overworld",
+        "why": "the talk after the battle, as the fork's mash of A to the overworld",
+        "args": {}
+      }
+    ]
+  }
+}

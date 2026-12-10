@@ -64,7 +64,12 @@
     "cascarrafa_west_pokecenter": {
       "region": "paldea",
       "at": [-439, 580],
-      "note": "Cascarrafa (West) Pokecenter's flypoint, where PA 034 ends: 38 px west and 73 px north of cascarrafa_gym on the map at default zoom (640-wide frame)"
+      "note": "Cascarrafa (West) Pokecenter's flypoint, the fly map's \u7834\u74f6\u5e02\uff1a\u897f: the town's south-west Center, (412, 476) on the cascarrafa map, where 07.05 lands; 38 px west and 73 px north of cascarrafa_gym on the map at default zoom (640-wide frame)"
+    },
+    "cascarrafa_north_pokecenter": {
+      "region": "paldea",
+      "at": [-427, 664],
+      "note": "Cascarrafa (North) Pokecenter's flypoint, the fly map's \u7834\u74f6\u5e02\uff1a\u5317: the town's north-west Center, (444, 263) on the cascarrafa map, where 02.29 and 06.02 end and 02.30's lift waypoints and 07.01 start. Its icon is 12 px east and 84 px north of the cursor on the map opened at cascarrafa_west_pokecenter's Mart counter, at default zoom in a 640-wide frame; the point is on the icon"
     },
     "artazon_gym": {
       "region": "paldea",
@@ -126,6 +131,11 @@
       "region": "paldea",
       "at": [509, 776],
       "note": "the forest path just north-west of the Team Star (Poison) base's gate, where 05.21 ends, measured from area_three_pokecenter's icon on the map opened there at default zoom in a 640-wide frame; set so the fly stops about 40 px short of that icon, where the snap still sees it past the cursor's ring (console A, Scarlet, 2026-12-09)"
+    },
+    "porto_marinada_plaza": {
+      "region": "paldea",
+      "at": [-892, 724],
+      "note": "Porto Marinada's central plaza by Kofu, where 07.04 ends: Porto Marinada Pokecenter's icon is 370 px west and 181 px south of cascarrafa_west_pokecenter at default zoom in a 640-wide frame (measured on the map zoomed out one step, x0.8 from 1080p), and the plaza 83 px west and 37 px south of that icon"
     }
   }
 }

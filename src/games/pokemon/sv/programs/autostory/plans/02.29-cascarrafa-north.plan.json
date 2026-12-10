@@ -6,11 +6,11 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 034, PokemonSV_AutoStory_Segment_15.cpp (checkpoint 34)",
-    "notes": "Starts at West Province (Area One) North's Pokecenter counter (873, 341), where the game puts the player after 02.28's boss. Rides up 02.26's road north, then on cascarrafa_south (its (0, 0) at (563, -602) on west_province_one, stitched 2026-12-06 on console A, Scarlet) up into the desert and across it to Cascarrafa (West)'s Pokecenter (the road north is shut by the Segin Squad's fence), a least-cost path on the colour mosaic with the desert open and the fence blocked, and flies to it there, as the fork's sections 1 to 4 and fly_to_overlapping_flypoint."
+    "notes": "Starts at West Province (Area One) North's Pokecenter counter (873, 341), where the game puts the player after 02.28's boss. Rides up 02.26's road north, then on cascarrafa_south (its (0, 0) at (563, -602) on west_province_one) up into the desert and across it to Cascarrafa (North)'s Pokecenter, the town's north-west Center, (444, 263) on the cascarrafa map (the road north is shut by the Segin Squad's fence), a least-cost path on the colour mosaic with the desert open and the fence blocked, and flies to it there, as the fork's sections 1 to 4 and fly_to_overlapping_flypoint."
   },
   "checkpoint": {
-    "id": "02.29-cascarrafa-west",
-    "title": "Ride to Cascarrafa (West)'s Pokecenter",
+    "id": "02.29-cascarrafa-north",
+    "title": "Ride to Cascarrafa (North)'s Pokecenter",
     "events": [
       {
         "id": "ride_north",
@@ -249,7 +249,7 @@
       {
         "id": "fly_here",
         "kind": "fly_to_overlapping_flypoint",
-        "why": "register Cascarrafa (West)'s flypoint and prove the place, as the fork's fly_to_overlapping_flypoint",
+        "why": "register Cascarrafa (North)'s flypoint (the fly map's \u7834\u74f6\u5e02\uff1a\u5317) and prove the place, as the fork's fly_to_overlapping_flypoint",
         "args": {}
       }
     ]
