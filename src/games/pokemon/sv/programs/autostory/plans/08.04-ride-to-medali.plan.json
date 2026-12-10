@@ -19,6 +19,7 @@
       },
       {
         "id": "ride_to_medali",
+        "time_limit_s": 900,
         "kind": "walk",
         "why": "south-east along the road into Medali to its west Pokecenter, as the fork's markers 7 to 10",
         "args": {
