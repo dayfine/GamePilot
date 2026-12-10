@@ -2582,6 +2582,13 @@ retries 0
 postconditions:
 none
 no repeat
+== roaming_rng/plans/01-roaming-rng.plan.json
+frlg 01-roaming-rng from (no start): 1 game_action
+roaming_rng: [static_rng] game_action {"species":"raikou","species_option":"target","seeds":"rng_seeds_mgba_sevii_save.json","advances":[3300,8000],"ball":"ultra-ball","balls":1,"attempts":50,"catch_mode":"throw_only","visual_shiny_check":true,"cal_ball_row":0,"park_on_shiny":true,"repel":"max-repel"} time_limit_s 3600
+retries 0
+postconditions:
+none
+no repeat
 == sevii_story/plans/01-to-one-island.plan.json
 frlg 01-to-one-island from anywhere outdoors: 1 game_action, 1 route, 1 answer, 1 scene
 fly_cinnabar: [fly] game_action {"town":"CinnabarIsland"} => CinnabarIsland (14, 12) south
