@@ -222,8 +222,9 @@ let lit_card_not_fainted _ =
     (fun (path, probes) ->
       match (List.assoc (frame_name path) expected).party with
       | Some k ->
-          assert_equal ~msg:path ~printer:[%show: bool option] (Some false)
+          assert_that
             (Main_menu.party_fainted (measurements probes) k)
+            (equal_to ~msg:path ~printer:[%show: bool option] (Some false))
       | None -> ())
     (frames @ shifted)
 
