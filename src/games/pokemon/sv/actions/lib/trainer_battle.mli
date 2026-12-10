@@ -16,12 +16,13 @@ val run :
   ?end_on_dialog:bool ->
   ?double:bool ->
   ?moves:int list ->
+  ?partner_moves:int list ->
   ?wild_template:Effects.template_hash ->
   picture:Wire.box ->
   log:(string -> unit) ->
   unit ->
   (unit, string) result
-(** Plays the trainer battle with {!script} over [moves]: heals by [heal] as
-    {!Heal_policy.Heal_guard} allows, Terastallizes, confirms the intro, ends at
-    the talk or plays a double (healing the left battler: {!Double_turn}); with
-    [wild_template], a wild battle (its ball button) is fought, then fails. *)
+(** Plays the battle with {!script} over [moves] (a double's partner:
+    {!Partner_moves}): heals by [heal] as {!Heal_policy.Heal_guard} allows (a
+    double's left battler only), Terastallizes, confirms the intro, ends at the
+    talk; a wild battle ([wild_template]) is fought, then fails. *)

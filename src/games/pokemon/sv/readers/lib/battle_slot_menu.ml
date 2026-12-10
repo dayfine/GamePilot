@@ -184,13 +184,34 @@ let accepts layout slots = function
       && not (is_fading_over_floor layout slots slot)
   | _ -> false
 
-let read layout m =
+(* A greyed row (a move with 0 PP) may be any dim, lightly textured row, slot
+   0 included: greyed rows reach 107 with stddevs to 41, while a scene behind a
+   red patch is brighter or busier. *)
+type greyed_limits = { channel_max : float; stddev_max : float }
+
+let greyed_row = { channel_max = 112.; stddev_max = 45. }
+
+let is_dim_textured (s : Switch.Solid_color.stats) =
+  Float.max s.mean.r (Float.max s.mean.g s.mean.b) <= greyed_row.channel_max
+  && Switch.Solid_color.sum s.stddev <= greyed_row.stddev_max
+
+let is_greyed_row layout = function
+  | Some s ->
+      (not (is_selected s)) && (is_unselected layout s || is_dim_textured s)
+  | None -> false
+
+let slot_0_ok layout ~greyed slots =
+  (not layout.require_slot_0)
+  || is_strict_row layout slots.(0)
+  || (List.mem 0 greyed && is_greyed_row layout slots.(0))
+
+let read ?(greyed = []) layout m =
   let slots =
     Array.init layout.slot_count (fun slot ->
         Switch.Solid_color.stats m (id_of layout slot))
   in
   let scanned = scan layout slots in
-  if layout.require_slot_0 && not (is_strict_row layout slots.(0)) then None
+  if not (slot_0_ok layout ~greyed slots) then None
   else if accepts layout slots scanned then
     Option.bind scanned (fun s -> s.selected)
   else None
@@ -200,11 +221,14 @@ let is_plain_row layout = function
   | Some s -> (not (is_selected s)) && is_unselected layout s
   | None -> false
 
-let without_cursor layout m =
+let without_cursor layout m ~greyed =
   let slots =
     Array.init layout.slot_count (fun slot ->
         Switch.Solid_color.stats m (id_of layout slot))
   in
+  let row_ok slot s =
+    if slot = greyed then is_greyed_row layout s else is_plain_row layout s
+  in
   Array.length slots > 0
-  && Array.for_all (is_plain_row layout) slots
-  && ((not layout.require_slot_0) || is_strict_row layout slots.(0))
+  && Array.for_all Fun.id (Array.mapi row_ok slots)
+  && slot_0_ok layout ~greyed:[ greyed ] slots

@@ -11,5 +11,6 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 
 val read : Effects.measurements -> int option
 (** The cursor's slot ([0..3]): the one yellow row, with slot 0 a row and
-    another row navy (or dark and even, over orange sand); with no yellow row,
-    the one red pill, every row unselected (a 0-PP move under the cursor). *)
+    another navy (or dark and even, over sand); else the one red pill's slot (a
+    0-PP move under the cursor). A row under a red pill may be merely dim and
+    lightly textured. *)

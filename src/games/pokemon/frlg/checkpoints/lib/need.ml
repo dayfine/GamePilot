@@ -23,6 +23,7 @@ type t =
   | Hall_of_fame
   | Caught_at_least of int
   | Free_party_slots of int
+  | Any_item of string list
 
 let species_list l = String.concat ", " l
 
@@ -62,9 +63,10 @@ let describe = function
   | Caught_at_least n -> Printf.sprintf "at least %d species caught" n
   | Free_party_slots 1 -> "a free party slot"
   | Free_party_slots n -> Printf.sprintf "at least %d free party slots" n
+  | Any_item items -> "one of " ^ String.concat ", " items
 
 let asks_something = function
-  | Party_in_order l | Badges l -> l <> []
+  | Party_in_order l | Badges l | Any_item l -> l <> []
   | Party_includes { members; slots } -> members <> [] || slots <> []
   | Money_at_least { amount = n; _ }
   | Item_at_least { count = n; _ }

@@ -2,7 +2,7 @@
 
 Plays the Sevii Islands story after the Cinnabar Gym: Bill's trip to One Island, the Meteorite
 errand and Lostelle's rescue, back to Cinnabar Island; then, with the National Pokedex, Celio's
-Ruby from Mt. Ember and the Rainbow Pass.
+Ruby from Mt. Ember and the Rainbow Pass; then HM07 from Four Island's Icefall Cave.
 
 Your save must have turned Bill down when he asked after the Cinnabar Gym, so that he still waits
 in the Center. "What happens" below lists each checkpoint.
@@ -59,11 +59,11 @@ stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its 
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.sevii_story --from 01-to-one-island --to 10-rainbow-pass --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.sevii_story --from 01-to-one-island --to 12-icefall-hm07 --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 10-rainbow-pass --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 10-rainbow-pass
+sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 12-icefall-hm07 --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 12-icefall-hm07
 ```
 <!-- /generated -->
 
@@ -82,8 +82,10 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 08-mt-ember-rockets | Kindle Road to Mt. Ember; the Rockets' password, both grunts beaten, into the Ruby Path |
 | 09-ruby-path | Down the Ruby Path: B2F's and B3F's boulders, the Ruby on B5F |
 | 10-rainbow-pass | Escape Rope out of the Ruby Path, Fly to One Island; Celio takes the Ruby and gives the Rainbow Pass |
+| 11-to-four-island | Fly to Vermilion and the Seagallop to Four Island on the Rainbow Pass |
+| 12-icefall-hm07 | The rival's scene on Four Island, Surf into Icefall Cave, down through its thin ice and over B1F's ice to HM07 |
 
-<!-- plans: 22ae0b2f6c0e -->
+<!-- plans: 6d1f62bb0f08 -->
 <!-- /generated -->
 
 ## When it stops
@@ -101,16 +103,24 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 08-mt-ember-rockets | blastoise in the party (party_swap); a member knows surf (surf); the soul badge (surf); tri-pass at least x1 (promised before); at the start, OneIsland_PokemonCenter_1F |
 | 09-ruby-path | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, MtEmber_RubyPath_1F |
 | 10-rainbow-pass | a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, MtEmber_RubyPath_B5F |
+| 11-to-four-island | a member knows fly (fly); the thunder badge (fly); rainbow-pass at least x1 (promised before); ruby x0; tri-pass x0; at the start, anywhere outdoors where Fly works |
+| 12-icefall-hm07 | one of super-repel, max-repel; blastoise in the party (party_swap); a member knows surf (surf); the soul badge (surf); at the start, FourIsland_Harbor |
 <!-- /generated -->
 
 ## Known limits
 
 - Once Celio has given you the Tri-Pass, Bill's PC storage stays off until you reach Three Island's
   port. That is the game's own rule, so a program that uses the PC can't run in between.
-- It stops in One Island's Pokemon Center with the Rainbow Pass, before the Sapphire. Fly does not
-  cross between Kanto and the Sevii Islands (nor between the Sevii maps for 1 to 3, 4 and 5, and 6
-  and 7). With the Rainbow Pass `ferry` reads both destination pages from Vermilion and every
-  Sevii harbor, so a plan can sail anywhere, but no checkpoint here goes on past the Pass yet.
+- It stops in Icefall Cave beside where HM07 lay, before Waterfall is taught and before the
+  Sapphire. Fly does not cross between Kanto and the Sevii Islands (nor between the Sevii maps for
+  1 to 3, 4 and 5, and 6 and 7). With the Rainbow Pass `ferry` reads both destination pages from
+  Vermilion and every Sevii harbor, so a plan can sail anywhere.
+- 11 starts from a Kanto save, outdoors, not from 10's end in One Island's Center: Fly does not
+  reach Vermilion from the Sevii Islands. Give `--options fly_slot=N`.
+- 12 needs a Super Repel or a Max Repel (the pre-flight stops without one; Lavender's Mart sells
+  Super Repels, Indigo Plateau's Max Repels) and a lead above Icefall Cave's wild Pokemon: a wild
+  battle on 1F's thin ice can leave the program a tile off, and a second step on thin ice drops
+  you a floor.
 - Keep room in the bag's Items pocket for the Moon Stone: with none, Lostelle's father keeps it and
   the run fails its end check.
 - Bring two Super Repels if you can: without them the run goes on, but a wild battle in Bond
@@ -137,7 +147,7 @@ leaves (`FLAG_HIDE_CERULEAN_CAVE_GUARD`). The roadmap plans the checkpoints afte
 | Stage | Planned checkpoints | First missing feature |
 |---|---|---|
 | National Dex and the Ruby | done: 07-celio-asks-for-ruby to 10-rainbow-pass | |
-| Icefall Cave (it moves Ruin Valley's scientist) | 12-icefall-hm07, 13-icefall-lorelei | ice floors, Waterfall |
+| Icefall Cave (it moves Ruin Valley's scientist) | 11-to-four-island, 12-icefall-hm07; 13-icefall-lorelei | teach Waterfall, Waterfall |
 | The Sapphire | 14-dotted-hole, 15-rocket-warehouse, 16-celio-sapphire | Cut from the party menu, holes, spinners |
 | Proof | 17-cerulean-cave | Surf |
 
@@ -298,3 +308,16 @@ corner works there as in Kanto.
 **10, Celio.** He takes the Ruby and asks "May I ask one more favor?"; an `answer` YES, then a
 `scene`: the Tri-Pass for the Rainbow Pass and the map's page for Four to Seven Island
 (`OneIsland_PokemonCenter_1F_EventScript_GiveRainbowPass`), and his VAR goes to 5.
+
+**11 and 12, Four Island.** 11 flies to Vermilion and sails on the Rainbow Pass's pages to Four
+Island's harbor. Its first arrival runs the rival's scene at once
+(`FourIsland_EventScript_RivalScene`); the player ends a tile west of the harbor's mat.
+
+**12, the way to HM07.** HM07 lies on 1F east of its ledges, reached only by B1F's ladder (15, 16)
+from B1F's ice field. Only a fall through 1F's thin ice at (16, 9) reaches the field, and that room
+only B1F's ladder (12, 3), under the thin ice at (8, 3).
+
+**12, thin ice and ice.** Thin ice cracks under a first step; the next drops the player to the same
+tile a floor down (`IcefallCaveIcePerStepCallback`). Walks step on each thin tile once, and
+`thin_ice_drop` steps on, back and on again. On ice the walker slides as the game does
+(`Frlg_overworld.Ice_floor`): B1F's field is slid north, east, south and west to (17, 13).

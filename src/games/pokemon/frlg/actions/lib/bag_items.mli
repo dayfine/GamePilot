@@ -62,6 +62,11 @@ val row_at_cursor : string -> int option
     the item's name, [None] when it reads another or none (a row that does not
     read yet is read again a few times). No tap. *)
 
+val cursor_name : Frlg_readers.Bag_screen.pocket -> string option
+(** In the open pocket: the name the cursor's row reads among the pocket's names
+    and ["CANCEL"] (["SUPER ROD"]), [None] when it reads none (read again a few
+    times first). No tap. *)
+
 val use_selected : string -> int -> unit
 (** In an open bag with the cursor on the item: the action on this row (from 0)
     of its item menu. Fails as [no_bag], [not_in_bag] (the cursor's row no

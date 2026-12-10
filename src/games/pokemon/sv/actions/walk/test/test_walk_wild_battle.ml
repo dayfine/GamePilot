@@ -113,10 +113,10 @@ let fake_game_steps frames =
   in
   (steps, (fun () -> List.rev !pressed), fun () -> List.rev !lines)
 
-let check ?(ride = false) frames =
+let check ?(ride = false) ?wild_move frames =
   let steps, pressed, lines = fake_game_steps frames in
   let res =
-    WB.check_interrupt steps ~ride ~expect_talk:false ()
+    WB.check_interrupt steps ~wild_move ~ride ~expect_talk:false ()
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
   (res, pressed (), lines ())
@@ -212,7 +212,7 @@ let late_evolution =
 let test_late_evolution_is_not_the_talk _ =
   let steps, pressed, _ = fake_game_steps late_evolution in
   let look () =
-    WB.check_interrupt steps ~ride:false ~expect_talk:true ()
+    WB.check_interrupt steps ~wild_move:None ~ride:false ~expect_talk:true ()
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
   assert_that (look ()) battle_over;
@@ -236,8 +236,8 @@ let test_no_dialog_resumes_after_2_s _ =
     s
   in
   let res =
-    WB.check_interrupt { steps with read_screen } ~ride:true ~expect_talk:false
-      ()
+    WB.check_interrupt { steps with read_screen } ~wild_move:None ~ride:true
+      ~expect_talk:false ()
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
   assert_that res battle_over;
@@ -252,7 +252,7 @@ let walk_on steps =
     (List.init 8 (fun _ -> [ Wire.Wait { wait_ms = 400 } ]))
 
 let look_on_ride steps =
-  WB.check_interrupt steps ~ride:true ~expect_talk:false ()
+  WB.check_interrupt steps ~wild_move:None ~ride:true ~expect_talk:false ()
   |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
 
 (* 05.11's rides: an evolution's "Oh!?" 3.6-5.6 s after the win, over the
@@ -299,7 +299,7 @@ let intro_then_battle =
 let look_for_talk frames =
   let steps, pressed, _ = fake_game_steps frames in
   let res =
-    WB.check_interrupt steps ~ride:false ~expect_talk:true ()
+    WB.check_interrupt steps ~wild_move:None ~ride:false ~expect_talk:true ()
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
   (res, pressed ())
@@ -554,6 +554,74 @@ let test_turns_count_moves_taken _ =
   in
   logged "won wild battle in 3 turn(s); back in the overworld." lines
 
+(* A walk's [wild_move]: SV puts the move cursor on slot 0 at each wild
+   battle's start (Scarlet's lead: Torch Song 0, Flamethrower 1, Tackle 2,
+   Snarl 3). On 09.02-09.05 about 10 Lv34 wilds spent all of Torch Song's 10
+   PP. [cursor_on n] stays until Down moves the cursor on. *)
+let cursor_on n = { blank with move = Some n; until_down = true }
+let move_at n = { blank with move = Some n }
+
+(* Down to Flamethrower before the first A: it wins, Torch Song untouched. *)
+let test_wild_move_goes_down_to_its_slot _ =
+  let res, pressed, lines =
+    check ~wild_move:1 [ menu 0; cursor_on 0; move_at 1; dialog; overworld ]
+  in
+  assert_that res battle_over;
+  assert_that (first 4 (no_waits pressed)) (buttons [ "A"; "Down"; "A"; "B" ]);
+  logged "won wild battle in 1 turn(s); back in the overworld." lines
+
+(* A cursor left below the first move (Snarl, last turn's move): Up. *)
+let test_wild_move_goes_up_to_its_slot _ =
+  let res, pressed, _ =
+    check ~wild_move:1 [ menu 0; move_at 3; move_at 1; dialog; overworld ]
+  in
+  assert_that res battle_over;
+  assert_that (first 4 (no_waits pressed)) (buttons [ "A"; "Up"; "A"; "B" ])
+
+(* Flamethrower out of PP too: refused after 2 s of A, then Down to the next
+   slot (Tackle), never back up to it. *)
+let test_refused_wild_move_falls_back_to_the_next _ =
+  let res, pressed, lines =
+    check ~wild_move:1
+      [ menu 0; cursor_on 0; refused 1; move_at 2; dialog; overworld ]
+  in
+  assert_that res battle_over;
+  logged "move slot 1 refused (no PP left?)." lines;
+  assert_that
+    (first 7 (no_waits pressed))
+    (buttons [ "A"; "Down"; "A"; "A"; "Down"; "A"; "B" ])
+
+(* Each turn starts on the walk's move again. *)
+let test_wild_move_holds_every_turn _ =
+  let turn = [ menu 0; cursor_on 0; move_at 1; dialog ] in
+  let res, pressed, lines = check ~wild_move:1 (turn @ turn @ [ overworld ]) in
+  assert_that res battle_over;
+  logged "won wild battle in 2 turn(s); back in the overworld." lines;
+  assert_that
+    (first 8 (no_waits pressed))
+    (buttons [ "A"; "Down"; "A"; "B"; "A"; "Down"; "A"; "B" ])
+
+(* A lead with 2 moves and a [wild_move] of 3: the cursor wraps between them,
+   so after 4 presses A goes on the cursor's move. *)
+let test_missing_wild_move_gives_up_after_four_presses _ =
+  let res, pressed, _ =
+    check ~wild_move:3
+      [
+        menu 0;
+        move_at 0;
+        move_at 1;
+        move_at 0;
+        move_at 1;
+        move_at 0;
+        dialog;
+        overworld;
+      ]
+  in
+  assert_that res battle_over;
+  assert_that
+    (first 7 (no_waits pressed))
+    (buttons [ "A"; "Down"; "Down"; "Down"; "Down"; "A"; "B" ])
+
 let unknown = List.init 20 (fun _ -> blank)
 
 (* A move menu the reader misses (04.01 testing-5): after 5 s of a screen no
@@ -689,6 +757,16 @@ let () =
            >:: test_refused_move_tries_the_next;
            "all moves refused flee the battle" >:: test_all_moves_refused_flees;
            "two moves refused flee the battle" >:: test_two_refused_moves_flee;
+           "a walk's wild_move: Down to its slot before A"
+           >:: test_wild_move_goes_down_to_its_slot;
+           "a walk's wild_move: Up to its slot before A"
+           >:: test_wild_move_goes_up_to_its_slot;
+           "a refused wild_move falls back to the next slot"
+           >:: test_refused_wild_move_falls_back_to_the_next;
+           "a walk's wild_move holds every turn"
+           >:: test_wild_move_holds_every_turn;
+           "a wild_move the lead lacks gives up after 4 presses"
+           >:: test_missing_wild_move_gives_up_after_four_presses;
            "a screen no reader knows gets B after 5 s"
            >:: test_unknown_screen_gets_b;
            "backing out of an unread move menu is no turn (09.04)"
