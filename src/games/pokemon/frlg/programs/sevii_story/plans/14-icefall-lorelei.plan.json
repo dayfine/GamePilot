@@ -1,0 +1,200 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From Icefall Cave 1F (13, 16) facing west after 13, with Blastoise leading and knowing Surf and Waterfall, and the Volcano Badge. 1F's ledges (column 10 and row 13) only go west and south, so the way to the Entrance's falls is back out through 1F's mouth (3, 17): south off HM07's tile, west along row 17 over the ledge, out to the Entrance (10, 21), stepped out to (10, 22), and east to its west bank (12, 22). Surf east onto the water, east along row 22 and north to (17, 21), below the falls. Pret's layout (map.bin, the Seafoam tileset's MB_WATERFALL 0x13) puts the falls at x 15 to 19, y 14 to 20; the maps draw them as water, so the waterfall event declares where the climb ends: Task_UseWaterfall (src/field_effect.c) walks the player north while the tile reached is still falls, so the climb from (17, 21) ends on the water at (17, 13). Surfing onto the falls any other way pushes the player back south (ForcedMovement_PushedSouthByCurrent), and only a player surfing north is asked (GetInteractedWaterScript, src/field_control_avatar.c). From the top: north to (17, 9), west ashore at (9, 9), north onto the Entrance's warp (9, 7) to 1F's north part (2, 8), and up through (3, 6) to the Back (12, 23). Lorelei's scene runs from a coord event on row 18 (x 11 to 13) while VAR_MAP_SCENE_ICEFALL_CAVE_BACK is 0 (FourIsland_IcefallCave_Back_EventScript_LoreleiRocketsScene): stepped onto at (12, 18) with nothing watched, Lorelei and a Grunt talk, the player is walked up, up, right, up to (13, 15), the Grunt (TRAINER_TEAM_ROCKET_GRUNT_45: Zubat, Zubat, Golbat, all Lv 38) battles at once (trainerbattle_no_intro), then more lines, Lapras's cry, the three Grunts leave, Lorelei steps right to (12, 15) and the player turns west to her for her thanks; the scene sets the VAR to 1 and FLAG_HIDE_RUIN_VALLEY_SCIENTIST. The prize is 4 x 38 x the Team Rocket class's 8 (gTrainerMoneyTable): $1,216. No save: the next checkpoint chains on.",
+    "postconditions": {
+      "money": {
+        "spent": -1216
+      },
+      "position": {
+        "map": "FourIsland_IcefallCave_Back",
+        "tiles": [
+          [
+            13,
+            15
+          ]
+        ],
+        "facing": "west"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "14-icefall-lorelei",
+    "title": "Waterfall up Icefall Cave's falls, to the back: Lorelei and the Rockets, one Grunt",
+    "start": {
+      "map": "FourIsland_IcefallCave_1F",
+      "tiles": [
+        [
+          13,
+          16
+        ]
+      ],
+      "facing": "west"
+    },
+    "events": [
+      {
+        "id": "lead_blastoise",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "blastoise",
+          "role": "sweeper",
+          "target_slot": 1
+        },
+        "why": "The sweeper leads: the repel goes by the lead's level, and the Grunt's battle opens on it."
+      },
+      {
+        "id": "max_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "max-repel",
+          "if_held": true
+        },
+        "skip_if": [
+          "bag_has_item:super-repel:1"
+        ],
+        "why": "A Max Repel when no Super Repel is held: no wild battles on the Entrance's water or in the Back. If 12's still lingers, the game keeps this one and says so."
+      },
+      {
+        "id": "super_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel",
+          "if_held": true
+        },
+        "why": "A Super Repel when held (with none, the Max Repel before is on)."
+      },
+      {
+        "id": "to_entrance_bank",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland_IcefallCave_Entrance",
+            "tiles": [
+              [
+                12,
+                22
+              ]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "South off HM07's tile, west along row 17 over the ledge to 1F's mouth (3, 17), out to the Entrance (10, 22) and east to its west bank."
+      },
+      {
+        "id": "surf_entrance",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {},
+        "why": "Surf east onto the Entrance's water.",
+        "declared_after": {
+          "map": "FourIsland_IcefallCave_Entrance",
+          "tiles": [
+            [
+              13,
+              22
+            ]
+          ],
+          "facing": "east"
+        }
+      },
+      {
+        "id": "below_falls",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland_IcefallCave_Entrance",
+            "tiles": [
+              [
+                17,
+                21
+              ]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "East along row 22 and north to (17, 21), below the falls, facing them."
+      },
+      {
+        "id": "climb_falls",
+        "kind": "game_action",
+        "action": "waterfall",
+        "args": {},
+        "why": "Waterfall: up the falls (y 20 to 14) to the water above them.",
+        "declared_after": {
+          "map": "FourIsland_IcefallCave_Entrance",
+          "tiles": [
+            [
+              17,
+              13
+            ]
+          ],
+          "facing": "north"
+        }
+      },
+      {
+        "id": "below_lorelei_row",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland_IcefallCave_Back",
+            "tiles": [
+              [
+                12,
+                19
+              ]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "North to (17, 9), west ashore at (9, 9), onto the warp (9, 7) to 1F's north part (2, 8), up through (3, 6) to the Back (12, 23), and north below the scene's row."
+      },
+      {
+        "id": "onto_lorelei_row",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "Onto (12, 18): Lorelei's scene starts at once.",
+        "declared_after": {
+          "map": "FourIsland_IcefallCave_Back",
+          "tiles": [
+            [
+              12,
+              18
+            ]
+          ],
+          "facing": "north"
+        }
+      },
+      {
+        "id": "lorelei_grunt",
+        "kind": "train",
+        "args": {
+          "battles": 1
+        },
+        "why": "Lorelei and the Grunts' lines, the player walked up beside them, the Grunt's battle, Lapras's cry, the Grunts gone, Lorelei's thanks.",
+        "declared_after": {
+          "map": "FourIsland_IcefallCave_Back",
+          "tiles": [
+            [
+              13,
+              15
+            ]
+          ],
+          "facing": "west"
+        }
+      }
+    ]
+  }
+}
