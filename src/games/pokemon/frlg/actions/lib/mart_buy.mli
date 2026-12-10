@@ -62,9 +62,7 @@ val buy_all :
   game_steps ->
   Shop_order.buy list ->
   (unit, Pokemon_engine.Failure.cause) result
-(** On the BUY list with its cursor on the top row: the money read, then
-    {!short_of_money} checked before any purchase, then each buy in order: its
-    quantity set, confirmed, and the money read again until it dropped by the
-    buy's cost, logged as bought only then. Fails as [mart_money_unread],
-    [mart_short_of_money], {!set_quantity}'s causes, or [mart_not_paid] when the
-    money did not drop by the cost. *)
+(** From the BUY list's top row: {!short_of_money} on the money read, then each
+    buy's quantity set and confirmed, logged once the money dropped by its cost.
+    Fails as [mart_money_unread], [mart_short_of_money], {!set_quantity}'s
+    causes or [mart_not_paid]. *)
