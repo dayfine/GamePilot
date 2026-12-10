@@ -12,7 +12,8 @@ Each event keeps its id, kind, args and declared end; its notes are appended
 to its why. The fork's options event is GamePilot's game_settings, and a
 game_action names its variant as its action, and a route or legs event
 walks (action "walk") unless the fork's variant is "run". The execution's handoff (to SID
-Helper) and live_start are left out: GamePilot chains the next checkpoint. Sections become a list in metadata.notes. A step's variant
+Helper) and live_start are left out: GamePilot chains the next checkpoint.
+A talk right before an answer folds into it. Sections become a list in metadata.notes. A step's variant
 (trainer_line, trainer_wait) is named in its why: GamePilot steps one tile.
 """
 import json
@@ -98,6 +99,20 @@ def end_pose(events):
             return None
     return None
 
+def fold_talks(events):
+    """The fork's talk before an answer starts the talk the answer answers;
+    GamePilot's talk presses B through the text, the question too (NO), and
+    its answer presses the A that starts the talk. The talk folds into the
+    answer: its why goes first."""
+    out = []
+    for e in events:
+        if e["kind"] == "answer" and out and out[-1]["kind"] == "talk":
+            talk = out.pop()
+            assert set(talk) <= {"id", "kind", "why"}, talk["id"]
+            e = dict(e, why=" ".join(w for w in (sentence(talk["why"]), e["why"]) if w))
+        out.append(e)
+    return out
+
 ALL = [f[5:-10] for f in os.listdir(SRC) if f.startswith("frlg-00.")]
 
 def gp_id(cid):
@@ -109,7 +124,7 @@ for cid in IDS:
     src = json.load(open(os.path.join(SRC, f"frlg-{cid}.plan.json")))
     gid = gp_id(cid)
     c = src["checkpoint"]
-    events = [event(e) for s in c["sections"] for e in s["events"]]
+    events = fold_talks([event(e) for s in c["sections"] for e in s["events"]])
     ids = [e["id"] for e in events]
     assert len(ids) == len(set(ids)), cid
     notes = list(c.get("notes", []))

@@ -47,14 +47,9 @@
         "why": "below the Clefairy (10, 6), facing it"
       },
       {
-        "id": "bill_clefairy",
-        "kind": "talk",
-        "why": "\"Hiya! I'm a POKEMON... ...No I'm not!\" ... \"Help me out!\""
-      },
-      {
         "id": "help_bill",
         "kind": "answer",
-        "why": "YES: \"run the Cell Separation on the PC\""
+        "why": "\"Hiya! I'm a POKEMON... ...No I'm not!\" ... \"Help me out!\" YES: \"run the Cell Separation on the PC\""
       },
       {
         "id": "bill_into_teleporter",
