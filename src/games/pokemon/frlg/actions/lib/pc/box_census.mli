@@ -1,11 +1,12 @@
 (** The box census on the game ({!Box_census_steps}): from the overworld facing
     a Pokémon Center's PC, every party member's summary (species and shiny star,
-    {!Summary_paging}), then every slot of all 14 boxes, read as
-    {!Party_species.read_shown}, {!Frlg_readers.Shiny_star} (the fork's
-    ShinySymbolDetector) and {!Pc_box_look.look} read them. Each walked box's
-    title frame is kept and read ({!Frlg_readers.Box_wallpaper},
-    {!Frlg_text.Box_title}) so {!Box_numbering} resolves absolute box numbers.
-    New: the fork has no census. *)
+    {!Summary_paging}), then every Pokémon of all 14 boxes, found by
+    {!Frlg_readers.Pc_box_occupancy} and read as {!Party_species.read_shown},
+    {!Frlg_readers.Shiny_star} (the fork's ShinySymbolDetector) and
+    {!Pc_box_look.look} read them. Each walked box's title frame is kept and
+    read ({!Frlg_readers.Box_wallpaper}, {!Frlg_text.Box_title}) so
+    {!Box_numbering} resolves absolute box numbers. New: the fork has no census.
+*)
 
 type count = {
   species : string;
