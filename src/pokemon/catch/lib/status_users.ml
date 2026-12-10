@@ -6,9 +6,10 @@ let needs_status state =
   | None -> false
 
 let status_move_pp = 15
+let max_status_misses = 6
 
 let out_of_tries policy misses =
-  match policy.status_tries with Some n -> misses >= n | None -> false
+  misses >= Option.value ~default:max_status_misses policy.status_tries
 
 (* Each configured status user in the order tried, with its uses and
    consecutive misses so far. *)
@@ -88,3 +89,25 @@ let use policy state (ss : role_config) =
     match (move_blocked state ss.slot move, relief policy state) with
     | true, Some slot -> Switch_to slot
     | true, None | false, _ -> Use_move move
+
+(* Why a configured status user is given up, for the log. *)
+let why_given_up policy state (((ss : role_config), uses, misses) as setter) =
+  if is_fainted state ss.slot then
+    Printf.sprintf "slot %d fainted or cannot come in" ss.slot
+  else if move_out state ss.slot ss.move_slot then
+    Printf.sprintf "slot %d's move %d is out (no PP, or it hurt the foe)"
+      ss.slot ss.move_slot
+  else if out_of_tries policy misses then
+    Printf.sprintf "slot %d's move %d missed %d times in a row" ss.slot
+      ss.move_slot misses
+  else if uses >= status_move_pp then
+    Printf.sprintf "slot %d's move %d is out of PP" ss.slot ss.move_slot
+  else if spent policy state setter then
+    Printf.sprintf "slot %d was blocked %d times" ss.slot state.status_blocks
+  else Printf.sprintf "slot %d would faint on its switch-in" ss.slot
+
+let given_up policy state =
+  match (setters policy state, live policy state) with
+  | [], _ | _, Some _ -> None
+  | setters, None ->
+      Some (String.concat "; " (List.map (why_given_up policy state) setters))

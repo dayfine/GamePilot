@@ -203,8 +203,8 @@ type policy = {
   status_tries : int option;
       (** Consecutive status turns that may leave the foe without a status
           before that status move is given up; once every configured status move
-          is given up this way, the catch goes on without a status. [None] never
-          gives a status move up for missing. *)
+          is given up this way, the catch goes on without a status. [None] gives
+          it up after {!Status_users.max_status_misses}. *)
   setup : setup_config option;
       (** Optional stat-boosting setup phase (e.g. Swords Dance) executed during
           the foe's first sleep before chipping. *)
