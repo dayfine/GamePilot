@@ -30,9 +30,10 @@ val hold_watcher : t -> Grid_walker.Watch_along.t
 (** {!see_hold} along a hold. Not for a leg onto a warp: its fade is a dip, and
     the warp's own wait ({!Warp_wait}) comes before the watch. *)
 
-val settled : t -> unit -> Effects.measurements -> bool
+val settled : ?still_ms:int -> t -> unit -> Effects.measurements -> bool
 (** A fresh reader for one watch after the leg's hold: true once the screen has
-    stood still for {!still_ms} since the watch began, unless the leg dipped. *)
+    stood still for [still_ms] (default {!still_ms}) since the watch began,
+    unless the leg dipped. *)
 
 val clear_late : t -> Grid_walker.Leg_walker.t -> watch_ms:int -> int
 (** {!Grid_walker.Leg_walker.clear_late_interrupts}, each wait ended by

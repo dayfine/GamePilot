@@ -61,19 +61,30 @@ let rec close_message presses =
         | Some m when closed m -> ()
         | _ -> close_message (presses + 1))
 
+(* A trainer's battle starts its transition as their text closes: a screen
+   that stood still this long after the box closed shows no battle coming. *)
+let after_message_still_ms = 1000
+
+let battle_or_still () =
+  let still =
+    Leg_end_still.settled ~still_ms:after_message_still_ms
+      (Leg_end_still.create ()) ()
+  in
+  fun m -> Battle_screen.battle_shows m || still m
+
 let clear_message ?fight_trainer () =
   close_message 0;
   match
-    Effects.await ~timeout_ms:trainer_battle_watch_ms Battle_screen.battle_shows
+    Effects.await ~timeout_ms:trainer_battle_watch_ms (battle_or_still ())
   with
-  | Holds _ -> (
+  | Holds m when Battle_screen.battle_shows m -> (
       match fight_trainer with
       | None -> raise Trainer_battle
       | Some fight -> (
           match fight () with
           | Ok () -> ()
           | Error cause -> raise (Flee_failed cause)))
-  | Timeout -> ()
+  | Holds _ | Timeout -> ()
 
 let message ?fight_trainer () : Grid_walker.Leg_interrupt.t =
   {
