@@ -1441,7 +1441,7 @@ fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 
 to_vermilion_sailor: [run] route to VermilionCity (24, 32) south
 sail_one_island: [ferry] game_action {"to":"OneIsland"} => OneIsland_Harbor (8, 5) south
 to_kindle_south_shore: [run] route to OneIsland_KindleRoad (3, 132) east
-repel: [use_item] game_action {"item":"super-repel"}
+repel: [use_item] game_action {"item":"super-repel","if_held":true}
 surf_kindle_south: [surf] game_action {} => OneIsland_KindleRoad (4, 132) east
 to_kindle_mid_landing: [run] route to OneIsland_KindleRoad (9, 123) north fighting trainers
 to_kindle_joggers_gap: [run] route to OneIsland_KindleRoad (13, 66) north fighting trainers
@@ -1462,11 +1462,11 @@ push_exterior_boulder_1: [push_boulder] game_action {"direction":"west","tiles":
 to_exterior_boulder_2: [run] route to MtEmber_Exterior (18, 46) west
 push_exterior_boulder_2: [push_boulder] game_action {"direction":"west","tiles":3}
 to_jocelyn_stairs: [run] route to MtEmber_Exterior (25, 40) north fighting trainers time_limit_s 420
-slope_repel: [use_item] game_action {"item":"repel"}
+slope_repel: [use_item] game_action {"item":"repel","if_held":true}
 to_summit_path: [run] route to MtEmber_SummitPath_1F (2, 14) north fighting trainers time_limit_s 600
-cave_repel: [use_item] game_action {"item":"super-repel"}
+cave_repel: [use_item] game_action {"item":"super-repel","if_held":true}
 to_summit_path_2f: [run] route to MtEmber_SummitPath_2F (8, 38) north
-cave_repel_2f: [use_item] game_action {"item":"repel"}
+cave_repel_2f: [use_item] game_action {"item":"repel","if_held":true}
 to_summit_boulder_1: [run] route to MtEmber_Summit (10, 13) north fighting trainers time_limit_s 600
 push_summit_boulder_1: [push_boulder] game_action {"direction":"north","tiles":1,"activate":true}
 push_summit_boulder_2: [push_boulder] game_action {"direction":"west","tiles":1}
