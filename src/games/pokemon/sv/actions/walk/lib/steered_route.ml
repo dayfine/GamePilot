@@ -174,7 +174,7 @@ let rec go w ~prev ~pos ~resumes points =
       let heading = start_heading ~physics ~prev ~from run in
       let* () =
         if Steer_ride.needs_turn w.rider.steps ~heading then
-          w.map.face ~heading_deg:heading
+          Map_walk.face w.map ~heading_deg:heading
         else Ok ()
       in
       let* ending = Steer_ride.ride w.rider.steps ~physics ~dash ~from course in

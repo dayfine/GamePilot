@@ -1223,6 +1223,8 @@ module Steered = struct
     battle_leaves_at : Leg.point option;
         (** where a battle leaves the player *)
     mutable trail_at_battle : int;
+    mutable battle_in_turn : bool;
+        (** the next camera turn starts a wild battle: its N goes *)
     rate : float;
     north_lag_ms : float;  (** how old the camera an N read shows is *)
     mutable norths : int;
@@ -1230,8 +1232,9 @@ module Steered = struct
     mutable headings : float list;  (** the camera's, each 10 ms of a ride *)
   }
 
-  let console ?(heading = 90.) ?battle_at ?battle_leaves_at ?(wrong_reads = [])
-      ?(bend = fun _ p -> p) ?(north_jitter = fun _ -> 0.) at =
+  let console ?(heading = 90.) ?battle_at ?battle_leaves_at
+      ?(battle_in_turn = false) ?(wrong_reads = []) ?(bend = fun _ p -> p)
+      ?(north_jitter = fun _ -> 0.) at =
     {
       at;
       heading;
@@ -1251,6 +1254,7 @@ module Steered = struct
       bend;
       battle_leaves_at;
       trail_at_battle = 0;
+      battle_in_turn;
       rate = 0.083;
       north_lag_ms = 450.;
       norths = 0;
@@ -1384,9 +1388,14 @@ module Steered = struct
       face =
         (fun ~heading_deg ->
           c.faces <- c.faces + 1;
-          c.heading <- heading_deg;
           c.clock <- c.clock +. 1000.;
-          Ok ());
+          if c.battle_in_turn then (
+            c.battle_in_turn <- false;
+            c.in_battle <- true;
+            Error (Engine_run.Failure.cause "direction_unread" "no N"))
+          else (
+            c.heading <- heading_deg;
+            Ok ()));
       walk_forward =
         (fun ~hold_ms ->
           c.holds <- c.holds + 1;
@@ -1720,6 +1729,15 @@ module Steered = struct
     assert_that c.releases (equal_to 1);
     near_end c valley_road
 
+  (* The camera faces away from the road, and a wild battle starts while it
+   turns (testing-17 of 12.02): the N goes, so the turn fails unread. The
+   battle is fought, the turn made again and the ride goes on. *)
+  let test_battle_in_turn_is_fought _ =
+    let c = console ~heading:270. ~battle_in_turn:true { x = 0.; y = 0. } in
+    assert_that (walk c road) (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (equal_to 2);
+    near_end c road
+
   let tests =
     [
       "a 10-point route rides in one hold, released at the end"
@@ -1746,6 +1764,8 @@ module Steered = struct
       >:: test_12_02_coastal_road_replayed;
       "12.01's valley road dashed with jittering N reads"
       >:: test_12_01_valley_road_dashed;
+      "a wild battle that starts in a turn is fought, then the ride goes on"
+      >:: test_battle_in_turn_is_fought;
     ]
 end
 
