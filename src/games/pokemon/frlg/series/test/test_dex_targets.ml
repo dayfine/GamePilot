@@ -90,7 +90,8 @@ let test_counts_and_filtering () =
        ~target:3 "voltorb");
   let check_run name mode counts species expected =
     check ~show:show_bool name expected
-      (Dex_targets.should_run ~wanted ~mode ~counts species)
+      (Dex_targets.should_run ~wanted ~exclusives:[ "ekans" ] ~mode ~counts
+         species)
   in
   check_run "non-catch checkpoint always runs" (Specific_list [ "ekans" ])
     [ ("ekans", 2) ]
@@ -142,7 +143,7 @@ let test_copies () =
       (fun (kept, skipped) -> (kept, List.map fst skipped))
       (Dex_targets.filter_checkpoints ~plan_dir
          ~wanted:[ ("voltorb", 3) ]
-         ~mode ~counts ids)
+         ~exclusives:[] ~mode ~counts ids)
   in
   check ~show:show_filter "the copies still needed, at the first catch"
     (Ok
@@ -153,8 +154,33 @@ let test_copies () =
     (Ok (ids, []))
     (filter (Specific_list [ "voltorb" ]) [])
 
+(* The save's game picks its version exclusives from the ledger's "only_in". *)
+let test_exclusives () =
+  let runs game species =
+    let exclusives = Result.get_ok (Dex_needs.exclusives game) in
+    Dex_targets.should_run ~wanted:[] ~exclusives ~mode:Version_exclusive
+      ~counts:[] (Some species)
+  in
+  let check_game name game species expected =
+    check ~show:show_bool name expected (runs game species)
+  in
+  check_game "a FireRed save's version exclusives have Elekid" Firered "elekid"
+    true;
+  check_game "a FireRed save's version exclusives have Scizor" Firered "scizor"
+    true;
+  check_game "a FireRed save's version exclusives lack Magby" Firered "magby"
+    false;
+  check_game "a LeafGreen save's version exclusives have Magby" Leafgreen
+    "magby" true;
+  check_game "a LeafGreen save's version exclusives have Slowking" Leafgreen
+    "slowking" true;
+  check_game "a LeafGreen save's version exclusives lack Elekid" Leafgreen
+    "elekid" false;
+  check_game "neither has Pikachu" Firered "pikachu" false
+
 let () =
   test_options ();
+  test_exclusives ();
   test_counts_and_filtering ();
   test_copies ();
   if !failures = 0 then Printf.printf "dex_targets: %d ok\n%!" !ran

@@ -39,6 +39,16 @@ val decode_ledger :
 val load_ledger : ?game:game -> unit -> (ledger, string) result
 (** {!decode_ledger} of {!asset}. *)
 
+val decode_exclusives :
+  game:game -> where:string -> Yojson.Safe.t -> (string list, string) result
+(** [game]'s version exclusives: the species of each line ["only_in"] [game],
+    its ["also"] stages after it, in the file's order. Errors as
+    {!decode_ledger}. *)
+
+val exclusives : game -> (string list, string) result
+(** {!decode_exclusives} of {!asset}: what [--options target=version-exclusive]
+    catches on a [game] save. *)
+
 val decode_lines :
   where:string ->
   Yojson.Safe.t ->
