@@ -1,0 +1,280 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From a step inside the warehouse after 16b. The planner does not walk spin floors (Frlg_steps), so the way is tapped tile by tile: a spin tile slides the player on until a stop tile or a wall (Tap_walk.slide_spin), worked out on PokemonSimulation's map. Each grunt stands on the only way, so each is fought where the walk meets them. Ends on the stop (22, 17).",
+    "postconditions": {
+      "position": {
+        "map": "FiveIsland_RocketWarehouse",
+        "tiles": [
+          [22, 17]
+        ],
+        "facing": "east"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "16c-warehouse-spinners",
+    "title": "Rocket Warehouse: over the spin floor past three grunts, to the east stop below the Admins",
+    "start": {
+      "map": "FiveIsland_RocketWarehouse",
+      "tiles": [
+        [24, 24]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "to_grunt_west",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 2
+            },
+            {
+              "direction": "west",
+              "tiles": 6
+            },
+            {
+              "direction": "east",
+              "tiles": 3
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FiveIsland_RocketWarehouse",
+          "tiles": [
+            [5, 6]
+          ],
+          "facing": "east"
+        },
+        "why": "not_using_planner_route: up to (24, 22), west along row 22 to (20, 22), onto the left arrows (19, 22): they slide the player west, the up arrow (13, 22) turns them north onto row 21's left arrows, and they stop on (3, 21); a tap west onto (2, 21) slides them up column 2 to the wall at (2, 6); three taps east to (5, 6), beside the grunt (6, 6), who looks north and east, not west."
+      },
+      {
+        "id": "challenge_grunt_west",
+        "kind": "talk",
+        "why": "The grunt at (6, 6) (TRAINER_TEAM_ROCKET_GRUNT_42), talked to from his west: his line and the battle."
+      },
+      {
+        "id": "grunt_west",
+        "kind": "battle",
+        "declared_after": {
+          "map": "FiveIsland_RocketWarehouse",
+          "tiles": [
+            [5, 6]
+          ],
+          "facing": "east"
+        },
+        "why": "TRAINER_TEAM_ROCKET_GRUNT_42."
+      },
+      {
+        "id": "below_grunt_middle",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            },
+            {
+              "direction": "east",
+              "tiles": 3
+            },
+            {
+              "direction": "south",
+              "tiles": 3
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            },
+            {
+              "direction": "south",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 7
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FiveIsland_RocketWarehouse",
+          "tiles": [
+            [15, 13]
+          ],
+          "facing": "north"
+        },
+        "why": "not_using_planner_route: round the beaten grunt by (6, 5) and row 3 to (9, 3), down to (9, 6), east and down onto (10, 7); a tap south onto the down arrows (10, 8) slides the player down column 10, west along row 12, down column 6 and east along row 20 to the stop (15, 20); up column 15 (between the down arrows of columns 14 and 16) to (15, 13), below the grunt's south tile."
+      },
+      {
+        "id": "grunt_middle_line",
+        "kind": "step",
+        "action": "trainer_wait",
+        "args": {
+          "direction": "north"
+        },
+        "why": "Onto (15, 12), below the grunt at (15, 11), who turns between south and west (MOVEMENT_TYPE_FACE_DOWN_AND_LEFT, sight 1): the wait lasts until he faces south and sees the player."
+      },
+      {
+        "id": "grunt_middle",
+        "kind": "battle",
+        "declared_after": {
+          "map": "FiveIsland_RocketWarehouse",
+          "tiles": [
+            [15, 12]
+          ],
+          "facing": "north"
+        },
+        "why": "TRAINER_TEAM_ROCKET_GRUNT_47: Machop, Machop, Machoke, Lv 48."
+      },
+      {
+        "id": "above_grunt_east",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "west",
+              "tiles": 1
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "west",
+              "tiles": 3
+            },
+            {
+              "direction": "north",
+              "tiles": 6
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 4
+            },
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            },
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            },
+            {
+              "direction": "south",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FiveIsland_RocketWarehouse",
+          "tiles": [
+            [18, 14]
+          ],
+          "facing": "south"
+        },
+        "why": "not_using_planner_route: west and up past the beaten grunt to (14, 11); a tap west onto the left arrows (13, 11) slides the player along row 11, down column 8 and east along row 19 to the stop (12, 19); west, up and west along row 18 to (8, 18), up column 8 to (8, 12), and up and east by rows 11, 10 and 9 to (16, 9); down to (16, 10), a tap east onto the down arrows (17, 10) slides to the stop (17, 12); down, east and down to (18, 14), above the east grunt's line."
+      },
+      {
+        "id": "grunt_east_line",
+        "kind": "step",
+        "action": "trainer_line",
+        "args": {
+          "direction": "south"
+        },
+        "why": "Onto (18, 15), beside the grunt at (17, 15), who looks east (sight 1)."
+      },
+      {
+        "id": "grunt_east",
+        "kind": "battle",
+        "declared_after": {
+          "map": "FiveIsland_RocketWarehouse",
+          "tiles": [
+            [18, 15]
+          ],
+          "facing": "south"
+        },
+        "why": "TRAINER_TEAM_ROCKET_GRUNT_48: Hypno, Hypno, Lv 49."
+      },
+      {
+        "id": "to_east_stop",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 2
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FiveIsland_RocketWarehouse",
+          "tiles": [
+            [22, 17]
+          ],
+          "facing": "east"
+        },
+        "why": "not_using_planner_route: down to (18, 16) and onto the right arrow (18, 17): it slides the player east to the stop (22, 17), below the Admins' part."
+      }
+    ]
+  }
+}

@@ -3555,6 +3555,123 @@ retries 0
 postconditions:
 position SixIsland_DottedHole_SapphireRoom (7, 8) east
 no repeat
+== sevii_story/plans/16a-to-five-island.plan.json
+frlg 16a-to-five-island from SixIsland_DottedHole_SapphireRoom (7, 8) east: 3 game_action, 2 route, 1 heal
+escape_rope: [use_item] game_action {"item":"escape-rope"} => SixIsland_RuinValley (24, 25)
+fly_six_island: [fly] game_action {"town":"SixIsland","slot":3} => SixIsland (11, 12) south
+to_six_island_sailor: [run] route to SixIsland_Harbor (8, 5) south
+sail_five_island: [ferry] game_action {"to":"FiveIsland"} => FiveIsland_Harbor (8, 5) south
+to_nurse: [run] route to FiveIsland_PokemonCenter_1F (7, 4) north
+heal: heal
+retries 0
+postconditions:
+position FiveIsland_PokemonCenter_1F (7, 4) north
+no repeat
+== sevii_story/plans/16b-meadow-warehouse-door.plan.json
+frlg 16b-meadow-warehouse-door from FiveIsland_PokemonCenter_1F (7, 4) north: 4 game_action, 2 route, 1 talk
+lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
+super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
+below_warehouse_door: [run] route to FiveIsland_Meadow (12, 22) north fighting trainers
+enter_passwords: talk
+door_open: [talk_check] game_action {"expect":["The WAREHOUSE’s door is already"]}
+into_warehouse: [run] route to FiveIsland_RocketWarehouse (24, 24) north
+retries 0
+postconditions:
+position FiveIsland_RocketWarehouse (24, 24) north
+no repeat
+== sevii_story/plans/16c-warehouse-spinners.plan.json
+frlg 16c-warehouse-spinners from FiveIsland_RocketWarehouse (24, 24) north: 4 legs, 1 talk, 3 battle, 2 step
+to_grunt_west: [taps] legs north 2, west 6, east 3 => FiveIsland_RocketWarehouse (5, 6) east
+challenge_grunt_west: talk
+grunt_west: battle => FiveIsland_RocketWarehouse (5, 6) east
+below_grunt_middle: [taps] legs north 1, east 1, north 2, east 3, south 3, east 1, south 2, north 7 => FiveIsland_RocketWarehouse (15, 13) north
+grunt_middle_line: [trainer_wait] step north
+grunt_middle: battle => FiveIsland_RocketWarehouse (15, 12) north
+above_grunt_east: [taps] legs west 1, north 1, west 2, north 1, west 3, north 6, east 1, north 1, east 2, north 1, east 1, north 1, east 4, south 1, east 1, south 1, east 1, south 1 => FiveIsland_RocketWarehouse (18, 14) south
+grunt_east_line: [trainer_line] step south
+grunt_east: battle => FiveIsland_RocketWarehouse (18, 15) south
+to_east_stop: [taps] legs south 2 => FiveIsland_RocketWarehouse (22, 17) east
+retries 0
+postconditions:
+position FiveIsland_RocketWarehouse (22, 17) east
+no repeat
+== sevii_story/plans/16d-warehouse-gideon.plan.json
+frlg 16d-warehouse-gideon from FiveIsland_RocketWarehouse (22, 17) east: 3 route, 1 step, 3 battle, 3 scene, 2 talk, 1 game_action
+before_admin_line: [run] route to FiveIsland_RocketWarehouse (23, 16) east
+admin_line: [trainer_line] step east
+admin_f: battle => FiveIsland_RocketWarehouse (24, 16) east
+admin_f_switch: scene => FiveIsland_RocketWarehouse (24, 16) east
+below_admin_m: [run] route to FiveIsland_RocketWarehouse (25, 12) north
+challenge_admin_m: talk
+admin_m: battle => FiveIsland_RocketWarehouse (25, 12) north
+rockets_leave: scene => FiveIsland_RocketWarehouse (25, 12) north
+below_gideon: [run] route to FiveIsland_RocketWarehouse (27, 5) north
+challenge_gideon: talk
+gideon: battle => FiveIsland_RocketWarehouse (27, 5) north
+sapphire_back: scene => FiveIsland_RocketWarehouse (27, 5) north
+gideon_done: [talk_check] game_action {"expect":["Go on, get lost, leave me be."]}
+retries 0
+postconditions:
+position FiveIsland_RocketWarehouse (27, 5) north
+item sapphire at least 1
+no repeat
+== sevii_story/plans/17a-to-celio-with-sapphire.plan.json
+frlg 17a-to-celio-with-sapphire from FiveIsland_RocketWarehouse (27, 5) north: 3 game_action, 3 route
+escape_rope: [use_item] game_action {"item":"escape-rope"} => FiveIsland_Meadow (12, 22)
+super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
+meadow_south_shore: [run] route to FiveIsland_Meadow (12, 34) south
+to_five_island_sailor: [run] route to FiveIsland_Harbor (8, 5) south
+sail_one_island: [ferry] game_action {"to":"OneIsland"} => OneIsland_Harbor (8, 5) south
+below_celio: [run] route to OneIsland_PokemonCenter_1F (15, 7) north
+retries 0
+postconditions:
+position OneIsland_PokemonCenter_1F (15, 7) north
+item sapphire at least 1
+no repeat
+== sevii_story/plans/17b-celio-links-hoenn.plan.json
+frlg 17b-celio-links-hoenn from OneIsland_PokemonCenter_1F (15, 7) north: 1 talk, 1 scene, 1 game_action
+give_sapphire: talk
+network_linked: scene => OneIsland_PokemonCenter_1F (15, 7) north
+celio_done: [talk_check] game_action {"expect":["I’m not crying."]}
+retries 0
+postconditions:
+position OneIsland_PokemonCenter_1F (15, 7) north
+item sapphire x0
+no repeat
+== sevii_story/plans/18a-to-cerulean-cave.plan.json
+frlg 18a-to-cerulean-cave from OneIsland_PokemonCenter_1F (15, 7) north: 5 route, 3 game_action, 1 heal, 1 step
+to_one_island_sailor: [run] route to OneIsland_Harbor (8, 5) south
+sail_vermilion: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+fly_cerulean: [fly] game_action {"town":"CeruleanCity","slot":3} => CeruleanCity (22, 20) south
+to_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal: heal
+route24_bank: [run] route to Route24 (8, 15) south
+surf_river: [surf] game_action {} => Route24 (8, 16) south
+beside_guard_tile: [run] route to CeruleanCity (2, 13) west
+onto_guard_tile: step west => CeruleanCity (1, 13) west
+into_cave_mouth: [run] route to CeruleanCave_1F (33, 21) north
+retries 0
+postconditions:
+position CeruleanCave_1F (33, 21) north
+no repeat
+== sevii_story/plans/18b-mewtwo-front.plan.json
+frlg 18b-mewtwo-front from CeruleanCave_1F (33, 21) north: 7 game_action, 4 route
+lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
+super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
+onto_1f_bank: [run] route to CeruleanCave_1F (36, 13) north
+surf_1f: [surf] game_action {} => CeruleanCave_1F (36, 12) north
+to_b1f_stairs: [run] route to CeruleanCave_B1F (13, 5) south
+max_repel_b1f: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
+super_repel_b1f: [use_item] game_action {"item":"super-repel","if_held":true}
+to_b1f_bank: [run] route to CeruleanCave_B1F (17, 19) south
+surf_b1f: [surf] game_action {} => CeruleanCave_B1F (17, 20) south
+below_mewtwo: [run] route to CeruleanCave_B1F (7, 13) north
+retries 0
+postconditions:
+position CeruleanCave_B1F (7, 13) north
+no repeat
 == static_rng/plans/01-static-rng.plan.json
 frlg 01-static-rng from (no start): 3 game_action
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}

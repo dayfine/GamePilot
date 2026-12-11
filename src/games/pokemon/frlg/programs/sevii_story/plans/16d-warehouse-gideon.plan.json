@@ -1,0 +1,184 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From the east stop (22, 17) after 16c. The first Admin's win turns the arrows (26, 20) and (27, 20) up (a way back in, not used here); the second's removes every Rocket here and in the Meadow (FLAG_HIDE_FIVE_ISLAND_ROCKETS). Gideon (sight 0) gives the Sapphire after his battle (FLAG_RECOVERED_SAPPHIRE). No Center since 16a.",
+    "postconditions": {
+      "items": [
+        {
+          "item": "sapphire",
+          "at_least": 1
+        }
+      ],
+      "position": {
+        "map": "FiveIsland_RocketWarehouse",
+        "tiles": [
+          [27, 5]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "16d-warehouse-gideon",
+    "title": "Rocket Warehouse: both Admins, then Gideon; the Sapphire back",
+    "start": {
+      "map": "FiveIsland_RocketWarehouse",
+      "tiles": [
+        [22, 17]
+      ],
+      "facing": "east"
+    },
+    "events": [
+      {
+        "id": "before_admin_line",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FiveIsland_RocketWarehouse",
+            "tiles": [
+              [23, 16]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "North and east to (23, 16), a tile short of the first Admin's line: she stands at (27, 16) looking west, sight 3 (24..26, 16)."
+      },
+      {
+        "id": "admin_line",
+        "kind": "step",
+        "action": "trainer_line",
+        "args": {
+          "direction": "east"
+        },
+        "why": "Onto (24, 16): she sees the player and walks up to (25, 16)."
+      },
+      {
+        "id": "admin_f",
+        "kind": "battle",
+        "declared_after": {
+          "map": "FiveIsland_RocketWarehouse",
+          "tiles": [
+            [24, 16]
+          ],
+          "facing": "east"
+        },
+        "why": "TRAINER_TEAM_ROCKET_ADMIN: Muk Lv 52, Arbok Lv 53, Vileplume Lv 54."
+      },
+      {
+        "id": "admin_f_switch",
+        "kind": "scene",
+        "declared_after": {
+          "map": "FiveIsland_RocketWarehouse",
+          "tiles": [
+            [24, 16]
+          ],
+          "facing": "east"
+        },
+        "why": "Her line, she walks back right two tiles to the switch, the arrows turn up with a ping, and \"made it so you can come back through\" (FiveIsland_RocketWarehouse_EventScript_DefeatedAdmin1)."
+      },
+      {
+        "id": "below_admin_m",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FiveIsland_RocketWarehouse",
+            "tiles": [
+              [25, 12]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Up column 24 and east to (25, 12), below the second Admin (25, 11), who looks east. Row 11's (22..24, 11) turn him west (Admin2Trigger), so the walk keeps off that row."
+      },
+      {
+        "id": "challenge_admin_m",
+        "kind": "talk",
+        "why": "His line and the battle (trainerbattle_single)."
+      },
+      {
+        "id": "admin_m",
+        "kind": "battle",
+        "declared_after": {
+          "map": "FiveIsland_RocketWarehouse",
+          "tiles": [
+            [25, 12]
+          ],
+          "facing": "north"
+        },
+        "why": "TRAINER_TEAM_ROCKET_ADMIN_2: Golbat Lv 53, Weezing Lv 54, Houndoom Lv 55."
+      },
+      {
+        "id": "rockets_leave",
+        "kind": "scene",
+        "declared_after": {
+          "map": "FiveIsland_RocketWarehouse",
+          "tiles": [
+            [25, 12]
+          ],
+          "facing": "north"
+        },
+        "why": "His line, the fade, and all four Rockets left here are gone (FiveIsland_RocketWarehouse_EventScript_DefeatedAdmin2); the scene's VAR goes to 1."
+      },
+      {
+        "id": "below_gideon",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FiveIsland_RocketWarehouse",
+            "tiles": [
+              [27, 5]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "West over row 11 (its trigger spent), up column 22 to row 6, east and up to (27, 5), below Gideon (27, 4)."
+      },
+      {
+        "id": "challenge_gideon",
+        "kind": "talk",
+        "why": "Gideon turns to the player: his line and the battle."
+      },
+      {
+        "id": "gideon",
+        "kind": "battle",
+        "declared_after": {
+          "map": "FiveIsland_RocketWarehouse",
+          "tiles": [
+            [27, 5]
+          ],
+          "facing": "north"
+        },
+        "why": "TRAINER_SCIENTIST_GIDEON: Voltorb, Electrode, Magnemite, Magneton, Porygon, all Lv 46. Electric moves hit a Water sweeper hard, and Voltorb and Electrode may explode."
+      },
+      {
+        "id": "sapphire_back",
+        "kind": "scene",
+        "declared_after": {
+          "map": "FiveIsland_RocketWarehouse",
+          "tiles": [
+            [27, 5]
+          ],
+          "facing": "north"
+        },
+        "why": "\"If I can't sell it, it's worthless! Go ahead, take it!\" and the Sapphire into the Key Items pocket."
+      },
+      {
+        "id": "gideon_done",
+        "kind": "game_action",
+        "action": "talk_check",
+        "args": {
+          "expect": ["Go on, get lost, leave me be."]
+        },
+        "why": "Talked to again before Celio links up, Gideon's second line is \"Go on, get lost, leave me be.\" (FiveIsland_RocketWarehouse_Text_GetLostLeaveMeBe; a line is matched from its start): the proof his battle was won."
+      }
+    ]
+  }
+}

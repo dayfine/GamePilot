@@ -1,0 +1,174 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From Cerulean Cave's mat after 18a. Catches nothing: the end of the walk to Mewtwo (Lv 70), as dex_collection's 31 ends in front of Articuno. A shiny Mewtwo is a static RNG (static_targets has it), a dex_collection checkpoint from a save here. The rock-smash rocks are off the way.",
+    "postconditions": {
+      "position": {
+        "map": "CeruleanCave_B1F",
+        "tiles": [
+          [7, 13]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "18b-mewtwo-front",
+    "title": "Cerulean Cave: 1F, 2F and back down to B1F, below Mewtwo",
+    "start": {
+      "map": "CeruleanCave_1F",
+      "tiles": [
+        [33, 21]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "lead_blastoise",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "blastoise",
+          "role": "sweeper",
+          "target_slot": 1
+        },
+        "why": "The sweeper (--options sweeper=...) leads: the repel goes by the lead's level, and every trainer's battle opens on it."
+      },
+      {
+        "id": "max_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "max-repel",
+          "if_held": true
+        },
+        "skip_if": ["bag_has_item:super-repel:1"],
+        "why": "A Max Repel when no Super Repel is held. If one still lingers, the game keeps it and says so."
+      },
+      {
+        "id": "super_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel",
+          "if_held": true
+        },
+        "why": "A Super Repel when held (with none, the Max Repel before is on)."
+      },
+      {
+        "id": "onto_1f_bank",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCave_1F",
+            "tiles": [
+              [36, 13]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "North up column 33 and east to the bank (36, 13) below 1F's east water."
+      },
+      {
+        "id": "surf_1f",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {},
+        "declared_after": {
+          "map": "CeruleanCave_1F",
+          "tiles": [
+            [36, 12]
+          ],
+          "facing": "north"
+        },
+        "why": "Surf north onto the water."
+      },
+      {
+        "id": "to_b1f_stairs",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCave_B1F",
+            "tiles": [
+              [13, 5]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "North on the water to (36, 7), west ashore at (34, 8), down and west to the ladder (24, 11) up to 2F (23, 10); west, round by rows 12 to 18 and up column 31, and west along row 8 to the ladder (5, 6) down to 1F (2, 4); down to the ladder (1, 7) to B1F (5, 7); up to row 3, east to (13, 3) and down the stairs to (13, 5). The Super Repel's 200 steps run out at (13, 3) (its message comes on row 3's east leg), so the next repel goes on here."
+      },
+      {
+        "id": "max_repel_b1f",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "max-repel",
+          "if_held": true
+        },
+        "skip_if": ["bag_has_item:super-repel:1"],
+        "why": "B1F's wild Pokémon are Lv 52-67: with the Lv 65 lead a repel keeps off all but the Lv 67 Kadabra and Ditto (10% of B1F's encounters), so the cave's lowest floor is walked under one. A Max Repel when no Super Repel is held."
+      },
+      {
+        "id": "super_repel_b1f",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel",
+          "if_held": true
+        },
+        "why": "A Super Repel when held (with none, the Max Repel before is on). About 95 steps are left to Mewtwo, inside either repel."
+      },
+      {
+        "id": "to_b1f_bank",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCave_B1F",
+            "tiles": [
+              [17, 19]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "From the stairs' foot (13, 5): east along row 5, round to row 7, down column 16 and 18 to (17, 19), above B1F's south water."
+      },
+      {
+        "id": "surf_b1f",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {},
+        "declared_after": {
+          "map": "CeruleanCave_B1F",
+          "tiles": [
+            [17, 20]
+          ],
+          "facing": "south"
+        },
+        "why": "Surf south onto the water."
+      },
+      {
+        "id": "below_mewtwo",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCave_B1F",
+            "tiles": [
+              [7, 13]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "West on the water to (7, 16), ashore at (7, 15) and north to (7, 13), below Mewtwo (7, 12), facing it. The walk must not press A."
+      }
+    ]
+  }
+}

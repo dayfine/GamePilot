@@ -2964,6 +2964,100 @@ below_sapphire: slow fade-in after every warp: 1 variants, 0 fail
 below_sapphire: warp no-op once: 6 variants, 0 fail
 below_sapphire: warp no-op: 6 variants, 0 fail
 below_sapphire: dropped turn tap: 4 variants, 0 fail
+== sevii_story/plans/16a-to-five-island.plan.json
+to_six_island_sailor: late warp fade: 1 variants, 0 fail
+to_six_island_sailor: slow fade-in after every warp: 1 variants, 0 fail
+to_six_island_sailor: warp no-op once: 1 variants, 0 fail
+to_six_island_sailor: warp no-op: 1 variants, 0 fail
+to_nurse: late warp fade: 1 variants, 0 fail
+to_nurse: slow fade-in after every warp: 1 variants, 0 fail
+to_nurse: warp no-op once: 2 variants, 0 fail
+to_nurse: warp no-op: 2 variants, 0 fail
+to_nurse: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+== sevii_story/plans/16b-meadow-warehouse-door.plan.json
+below_warehouse_door: wild battle: 11 variants, 0 fail
+below_warehouse_door: wild battle, flash missed: 11 variants, 7 fail; first: wild step 7 (FiveIsland_Meadow (8, 6)): FAILED: on FiveIsland_Meadow (2, 7) north, reckoned on FiveIsland_Meadow (12, 22) north
+below_warehouse_door: late warp fade: 1 variants, 0 fail
+below_warehouse_door: slow fade-in after every warp: 1 variants, 0 fail
+below_warehouse_door: warp no-op once: 1 variants, 0 fail
+below_warehouse_door: warp no-op: 1 variants, 0 fail
+below_warehouse_door: dropped turn tap: 7 variants, 4 fail; first: turn tap 4: FAILED: on FiveIsland_Meadow (0, 11) north, reckoned on FiveIsland_Meadow (12, 22) north
+below_warehouse_door: wild battle, flash seen late: 6 variants, 0 fail
+below_warehouse_door: wild battle seen after a hold to a wall: 3 variants, 0 fail
+== sevii_story/plans/16d-warehouse-gideon.plan.json
+before_admin_line: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on FiveIsland_RocketWarehouse (22, 16) east, reckoned on FiveIsland_RocketWarehouse (23, 16) east
+below_admin_m: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FiveIsland_RocketWarehouse (25, 13) north, reckoned on FiveIsland_RocketWarehouse (25, 12) north
+below_gideon: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FiveIsland_RocketWarehouse (27, 5) east, not the target
+== sevii_story/plans/17a-to-celio-with-sapphire.plan.json
+meadow_south_shore: wild battle: 2 variants, 0 fail
+meadow_south_shore: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (FiveIsland_Meadow (12, 32)): FAILED: on FiveIsland_Meadow (12, 32) south, reckoned on FiveIsland_Meadow (12, 34) south
+meadow_south_shore: wild battle, flash seen late: 2 variants, 0 fail
+meadow_south_shore: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 2 (FiveIsland_Meadow (12, 33)): FAILED: on FiveIsland_Meadow (12, 33) south, reckoned on FiveIsland_Meadow (12, 34) south
+to_five_island_sailor: wild battle: 10 variants, 0 fail
+to_five_island_sailor: wild battle, flash missed: 10 variants, 7 fail; first: wild step 1 (FiveIsland_Meadow (13, 34)): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_five_island_sailor: late warp fade: 1 variants, 0 fail
+to_five_island_sailor: slow fade-in after every warp: 1 variants, 0 fail
+to_five_island_sailor: warp no-op once: 1 variants, 0 fail
+to_five_island_sailor: warp no-op: 1 variants, 0 fail
+to_five_island_sailor: dropped turn tap: 6 variants, 1 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_five_island_sailor: wild battle, flash seen late: 6 variants, 0 fail
+to_five_island_sailor: wild battle seen after a hold to a wall: 4 variants, 0 fail
+below_celio: late warp fade: 1 variants, 0 fail
+below_celio: slow fade-in after every warp: 1 variants, 0 fail
+below_celio: warp no-op once: 2 variants, 0 fail
+below_celio: warp no-op: 2 variants, 0 fail
+below_celio: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on OneIsland_PokemonCenter_1F (14, 6) north, reckoned on OneIsland_PokemonCenter_1F (15, 7) north
+== sevii_story/plans/18a-to-cerulean-cave.plan.json
+to_one_island_sailor: late warp fade: 1 variants, 0 fail
+to_one_island_sailor: slow fade-in after every warp: 1 variants, 0 fail
+to_one_island_sailor: warp no-op once: 2 variants, 0 fail
+to_one_island_sailor: warp no-op: 2 variants, 0 fail
+to_one_island_sailor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_nurse: late warp fade: 1 variants, 0 fail
+to_nurse: slow fade-in after every warp: 1 variants, 0 fail
+to_nurse: warp no-op once: 1 variants, 0 fail
+to_nurse: warp no-op: 1 variants, 0 fail
+to_nurse: dropped turn tap: 1 variants, 0 fail
+route24_bank: late warp fade: 1 variants, 0 fail
+route24_bank: slow fade-in after every warp: 1 variants, 0 fail
+route24_bank: warp no-op once: 1 variants, 0 fail
+route24_bank: warp no-op: 1 variants, 0 fail
+route24_bank: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on CeruleanCity (18, 12) south, reckoned on Route24 (8, 15) south
+beside_guard_tile: wild battle: 19 variants, 1 fail; first: wild step 52 (CeruleanCity (4, 12)): FAILED: on CeruleanCity (4, 12) west, reckoned on CeruleanCity (2, 13) west
+beside_guard_tile: wild battle, flash missed: 19 variants, 14 fail; first: wild step 10 (Route24 (8, 26)): FAILED: on Route24 (3, 31) west, reckoned on CeruleanCity (2, 13) west
+beside_guard_tile: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeruleanCity (3, 13) west, reckoned on CeruleanCity (2, 13) west
+beside_guard_tile: wild battle, flash seen late: 10 variants, 1 fail; first: wild step 49 (CeruleanCity (4, 9)): FAILED: walk_blocked: 0 of 1 tiles walked west after 3 holds again: something stands in the way.
+beside_guard_tile: wild battle seen after a hold to a wall: 2 variants, 2 fail; first: wild step 27 (CeruleanCity (20, 3)): FAILED: walk_blocked: 0 of 1 tiles walked west after 3 holds again: something stands in the way.
+into_cave_mouth: late warp fade: 1 variants, 0 fail
+into_cave_mouth: slow fade-in after every warp: 1 variants, 0 fail
+into_cave_mouth: warp no-op once: 1 variants, 0 fail
+into_cave_mouth: warp no-op: 1 variants, 0 fail
+into_cave_mouth: dropped turn tap: 1 variants, 0 fail
+== sevii_story/plans/18b-mewtwo-front.plan.json
+onto_1f_bank: wild battle: 5 variants, 0 fail
+onto_1f_bank: wild battle, flash missed: 5 variants, 2 fail; first: wild step 1 (CeruleanCave_1F (33, 20)): FAILED: on CeruleanCave_1F (34, 17) north, reckoned on CeruleanCave_1F (36, 13) north
+onto_1f_bank: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeruleanCave_1F (34, 13) north, reckoned on CeruleanCave_1F (36, 13) north
+onto_1f_bank: wild battle, flash seen late: 3 variants, 0 fail
+onto_1f_bank: wild battle seen after a hold to a wall: 1 variants, 0 fail
+to_b1f_stairs: wild battle: 64 variants, 3 fail; first: wild step 49 (CeruleanCave_1F (11, 14)): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_b1f_stairs: wild battle, flash missed: 64 variants, 46 fail; first: wild step 1 (CeruleanCave_1F (36, 11)): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_b1f_stairs: late warp fade: 1 variants, 0 fail
+to_b1f_stairs: slow fade-in after every warp: 1 variants, 0 fail
+to_b1f_stairs: warp no-op once: 3 variants, 0 fail
+to_b1f_stairs: warp no-op: 3 variants, 0 fail
+to_b1f_stairs: dropped turn tap: 14 variants, 8 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_b1f_stairs: wild battle, flash seen late: 33 variants, 5 fail; first: wild step 61 (CeruleanCave_1F (15, 17)): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_b1f_stairs: wild battle seen after a hold to a wall: 22 variants, 4 fail; first: wild step 45 (CeruleanCave_1F (14, 13)): FAILED: walk_blocked: 0 of 1 tiles walked north after 3 holds again: something stands in the way.
+to_b1f_bank: wild battle: 30 variants, 4 fail; first: wild step 7 (CeruleanCave_B1F (18, 3)): FAILED: on CeruleanCave_B1F (9, 5) south, reckoned on CeruleanCave_B1F (17, 19) south
+to_b1f_bank: wild battle, flash missed: 30 variants, 19 fail; first: wild step 1 (CeruleanCave_B1F (14, 5)): FAILED: on CeruleanCave_B1F (9, 5) south, reckoned on CeruleanCave_B1F (17, 19) south
+to_b1f_bank: dropped turn tap: 8 variants, 3 fail; first: turn tap 7: FAILED: on CeruleanCave_B1F (9, 5) south, reckoned on CeruleanCave_B1F (17, 19) south
+to_b1f_bank: wild battle, flash seen late: 16 variants, 3 fail; first: wild step 31 (CeruleanCave_B1F (33, 10)): FAILED: walk_blocked: 0 of 3 tiles walked west after 3 holds again: something stands in the way.
+to_b1f_bank: wild battle seen after a hold to a wall: 11 variants, 1 fail; first: wild step 79 (CeruleanCave_B1F (23, 20)): FAILED: walk_blocked: 0 of 3 tiles walked north after 3 holds again: something stands in the way.
+below_mewtwo: wild battle: 6 variants, 0 fail
+below_mewtwo: wild battle, flash missed: 6 variants, 3 fail; first: wild step 1 (CeruleanCave_B1F (16, 20)): FAILED: on CeruleanCave_B1F (16, 20) north, reckoned on CeruleanCave_B1F (7, 13) north
+below_mewtwo: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeruleanCave_B1F (9, 16) north, reckoned on CeruleanCave_B1F (7, 13) north
+below_mewtwo: wild battle, flash seen late: 4 variants, 0 fail
+below_mewtwo: wild battle seen after a hold to a wall: 1 variants, 0 fail
 == supplies/plans/su-01.plan.json
 lavender_mart_clerk: late warp fade: 1 variants, 0 fail
 lavender_mart_clerk: slow fade-in after every warp: 1 variants, 0 fail
@@ -3017,12 +3111,12 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
-== wild battle: 1349 variants, 116 fail, on 59 route events
-== wild battle, flash missed: 1349 variants, 931 fail, on 159 route events
-== late warp fade: 322 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 322 variants, 0 fail, on 0 route events
-== warp no-op once: 474 variants, 40 fail, on 31 route events
-== warp no-op: 474 variants, 0 fail, on 0 route events
-== dropped turn tap: 1727 variants, 826 fail, on 538 route events
-== wild battle, flash seen late: 835 variants, 113 fail, on 41 route events
-== wild battle seen after a hold to a wall: 251 variants, 54 fail, on 38 route events
+== wild battle: 1496 variants, 124 fail, on 62 route events
+== wild battle, flash missed: 1496 variants, 1030 fail, on 167 route events
+== late warp fade: 332 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 332 variants, 0 fail, on 0 route events
+== warp no-op once: 489 variants, 40 fail, on 31 route events
+== warp no-op: 489 variants, 0 fail, on 0 route events
+== dropped turn tap: 1787 variants, 854 fail, on 552 route events
+== wild battle, flash seen late: 915 variants, 122 fail, on 44 route events
+== wild battle seen after a hold to a wall: 296 variants, 62 fail, on 42 route events
