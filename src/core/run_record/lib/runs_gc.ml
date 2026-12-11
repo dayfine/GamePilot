@@ -1,0 +1,174 @@
+module P = Runs_gc_policy
+
+let io f = Repo_io.File_io.result f
+let ( let* ) = Result.bind
+let ms_per_s = 1000.
+
+type options = {
+  runs_dir : string;
+  kept_dir : string;
+  ttl : P.ttl;
+  apply : bool;
+  is_run : string -> bool;
+}
+
+type report = {
+  heavy : int;
+  whole : int;
+  bytes : int;
+  unended : int;
+  errors : string list;
+}
+
+let field k = function `Assoc fields -> List.assoc_opt k fields | _ -> None
+
+let end_of_json dir json =
+  match (field "result" json, field "ended_ms" json) with
+  | Some (`String r), Some (`Int ms) when r <> "" ->
+      Some (float_of_int ms /. ms_per_s)
+  | Some (`String r), _ when r <> "" ->
+      Result.to_option (File_tree.newest_mtime dir)
+  | _ -> None
+
+let ended_s dir =
+  let run_json = Filename.concat dir "run.json" in
+  if Sys.file_exists run_json then
+    Option.bind
+      (Result.to_option (Repo_io.Json_file.read run_json))
+      (end_of_json dir)
+  else Result.to_option (File_tree.newest_mtime dir)
+
+(* lstat: a symlink is not a run folder, so the gc never reaches its target. *)
+let is_dir path =
+  match io (fun () -> (Unix.lstat path).st_kind) with
+  | Ok S_DIR -> true
+  | Ok _ | Error _ -> false
+
+let is_run_folder o name =
+  let dir = Filename.concat o.runs_dir name in
+  (not (String.starts_with ~prefix:"." name))
+  && is_dir dir
+  && (o.is_run name || Sys.file_exists (Filename.concat dir "run.json"))
+
+let folder o name : P.folder =
+  let dir = Filename.concat o.runs_dir name in
+  let entries =
+    Result.value ~default:[] (io (fun () -> Array.to_list (Sys.readdir dir)))
+  in
+  {
+    name;
+    ended_s = ended_s dir;
+    entries;
+    saved = Kept_files.saved ~kept_dir:o.kept_dir ~run:name;
+  }
+
+let targets dir (step : P.step) =
+  match step.drop with
+  | Whole -> [ dir ]
+  | Heavy names -> List.map (Filename.concat dir) names
+
+let rec each f = function
+  | [] -> Ok ()
+  | x :: rest ->
+      let* () = f x in
+      each f rest
+
+let total_bytes paths =
+  List.fold_left
+    (fun acc p ->
+      let* sum = acc in
+      Result.map (( + ) sum) (File_tree.bytes p))
+    (Ok 0) paths
+
+(* The bytes the step frees; on --apply, kept files first, then the drop. *)
+let do_step o (step : P.step) =
+  let dir = Filename.concat o.runs_dir step.folder in
+  let paths = targets dir step in
+  let* bytes = total_bytes paths in
+  if not o.apply then Ok bytes
+  else
+    let* () = Kept_files.save ~kept_dir:o.kept_dir ~run_dir:dir step.save in
+    let* () = each File_tree.remove paths in
+    Ok bytes
+
+let count report (step : P.step) = function
+  | Error e ->
+      { report with errors = (step.folder ^ ": " ^ e) :: report.errors }
+  | Ok bytes -> (
+      let report = { report with bytes = report.bytes + bytes } in
+      match step.drop with
+      | Whole -> { report with whole = report.whole + 1 }
+      | Heavy _ -> { report with heavy = report.heavy + 1 })
+
+let run o ~now_s =
+  let* names = io (fun () -> Sys.readdir o.runs_dir) in
+  let folders =
+    List.map (folder o)
+      (List.filter (is_run_folder o) (List.sort compare (Array.to_list names)))
+  in
+  let unended =
+    List.length (List.filter (fun (f : P.folder) -> f.ended_s = None) folders)
+  in
+  let empty = { heavy = 0; whole = 0; bytes = 0; unended; errors = [] } in
+  let report =
+    List.fold_left
+      (fun report step -> count report step (do_step o step))
+      empty
+      (P.plan o.ttl ~now_s folders)
+  in
+  Ok { report with errors = List.rev report.errors }
+
+let bytes_per_gib = 1_073_741_824.
+let gib bytes = float_of_int bytes /. bytes_per_gib
+
+let report_line ~apply r =
+  Printf.sprintf
+    "runs gc: %s %.2f GiB: bulk of %d runs, %d whole folders; %d runs with no \
+     end left alone%s"
+    (if apply then "freed" else "would free")
+    (gib r.bytes) r.heavy r.whole r.unended
+    (match r.errors with
+    | [] -> ""
+    | errors -> "; errors: " ^ String.concat "; " errors)
+
+let auto_interval_s = 21_600.
+
+let due stamp ~now_s =
+  match io (fun () -> (Unix.stat stamp).st_mtime) with
+  | Ok mtime -> now_s -. mtime >= auto_interval_s
+  | Error _ -> true
+
+let auto_options ~runs_dir ~is_run =
+  {
+    runs_dir;
+    kept_dir = Kept_files.default_dir ();
+    ttl = P.default_ttl;
+    apply = true;
+    is_run;
+  }
+
+let touch stamp ~now_s =
+  io (fun () ->
+      Out_channel.with_open_bin stamp (fun out ->
+          Out_channel.output_string out (Printf.sprintf "%.0f\n" now_s)))
+
+let auto ~runs_dir ~is_run =
+  let now_s = Unix.gettimeofday () in
+  let stamp = Filename.concat runs_dir ".gc-stamp" in
+  if Sys.getenv_opt "GAMEPILOT_RUNS_GC" = Some "off" || not (due stamp ~now_s)
+  then None
+  else
+    let o = auto_options ~runs_dir ~is_run in
+    match Result.bind (touch stamp ~now_s) (fun () -> run o ~now_s) with
+    | Error e -> Some ("runs gc: " ^ e)
+    | Ok r when r.heavy + r.whole = 0 && r.errors = [] -> None
+    | Ok r -> Some (report_line ~apply:true r)
+
+let after_run ~runs_dir ~run_dir ~is_run =
+  let kept_dir = Kept_files.default_dir () in
+  let kept =
+    match Kept_files.save_run ~kept_dir ~run_dir with
+    | Ok () -> []
+    | Error e -> [ "kept folder: " ^ e ]
+  in
+  kept @ Option.to_list (auto ~runs_dir ~is_run)

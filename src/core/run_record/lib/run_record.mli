@@ -121,10 +121,14 @@ val start :
   (run, string) result
 (** The run's folder ({!create}) and its run.json. *)
 
+val is_run : string -> bool
+(** Whether a folder's name is a run's ({!parse_name}). *)
+
 val finish : runs_dir:string -> run -> summary:string -> ending -> unit
-(** summary.txt, KEEP on a failure or when the folder holds {!kept_frames} (the
-    disk cleanup deletes no folder with KEEP), run.json with the result and the
-    kept frames, the RESULTS.tsv row. *)
+(** summary.txt, KEEP on a failure or when the folder holds {!kept_frames},
+    run.json with the result and the kept frames, the RESULTS.tsv row; then the
+    folder's kept files copied to the kept folder and the runs folder's cleanup
+    when it is due ({!Runs_gc.after_run}), which never fail the run. *)
 
 type save = Frame | State
 
@@ -139,3 +143,12 @@ module Folder_facts = Folder_facts
 module Frame_sheet = Frame_sheet
 (** A run's recorded frames, picked for a contact sheet (gamepilot runs frames).
 *)
+
+module Runs_gc_policy = Runs_gc_policy
+(** What the runs folder's cleanup deletes (gamepilot runs gc). *)
+
+module Runs_gc = Runs_gc
+(** The cleanup on disk. *)
+
+module Kept_files = Kept_files
+(** The kept folder: what a run keeps beyond its folder. *)
