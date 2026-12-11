@@ -88,10 +88,14 @@ val mash_plan_button :
 (** A plan's [mash_button]: [button] mashed for [duration_ms], then [wait_ms] of
     nothing. *)
 
+val stick_move_press :
+  release_ms:int -> Sv_rules.Walk_args.stick_move -> Wire.command option
+(** A plan's stick move as one press: both sticks' tilts for its time, with B
+    held when it jumps; [None] for a move of 0 ms. *)
+
 val stick_move :
   submit -> release_ms:int -> Sv_rules.Walk_args.stick_move -> unit
-(** A plan's stick move: its tilt for its time, with B held when it jumps; a
-    move of 0 ms sends nothing. *)
+(** {!stick_move_press} submitted on its own; a move of 0 ms sends nothing. *)
 
 val wait_for :
   submit:submit ->

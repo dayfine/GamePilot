@@ -24,10 +24,12 @@ let play_sticks steps ~name moves =
       Ok (Input.stick_move steps.submit move ~release_ms:indoor_release_ms))
     moves
 
-(* Back to back as recorded: no rest, no read between (the fork's timed
-   sequence under one run_until). *)
+(* Back to back as recorded, in one batch: no rest, no read between (the
+   fork's timed sequence under one run_until). *)
 let play_timed_sticks steps moves =
-  List.iter (Input.stick_move steps.submit ~release_ms:0) moves;
+  (match List.filter_map (Input.stick_move_press ~release_ms:0) moves with
+  | [] -> ()
+  | presses -> steps.submit presses);
   Ok ()
 
 (* Only a mounted hold races: on foot, doors and ladders hide the map. *)
