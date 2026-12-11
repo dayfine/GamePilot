@@ -163,3 +163,18 @@
   gamepilot.sv_readers
   gamepilot.sv_actions
   image_probe_fixtures))
+
+(test
+ (name test_move_menu_already_open)
+ (modules test_move_menu_already_open)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.pokemon_battle
+  gamepilot.sv_readers
+  gamepilot.sv_actions
+  image_probe_fixtures))
