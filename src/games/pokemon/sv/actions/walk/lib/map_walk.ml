@@ -275,20 +275,19 @@ let first_position steps ~name = function
   | None -> Ok None
   | Some s -> Result.map Option.some (Walk_reads.start_at (reads steps ~name) s)
 
-let with_physics by f =
-  match physics_of by with
-  | Error e -> Error (Engine_run.Failure.cause ~repeats:true "bad_args" e)
-  | Ok physics -> f physics
+let checked_physics by =
+  Result.map_error
+    (Engine_run.Failure.cause ~repeats:true "bad_args")
+    (physics_of by)
 
 let walk_waypoints ?(confirm = []) steps ~name ~by ~from ~prev waypoints =
-  with_physics by (fun physics ->
-      fold_waypoints steps ~name physics ~confirm ~first:(Some from) ~prev
-        waypoints)
+  let* physics = checked_physics by in
+  fold_waypoints steps ~name physics ~confirm ~first:(Some from) ~prev waypoints
 
 let walk_route ?start ?(confirm = []) steps ~name ~by waypoints =
-  with_physics by (fun physics ->
-      let* first = first_position steps ~name start in
-      let* walked =
-        fold_waypoints steps ~name physics ~confirm ~first ~prev:None waypoints
-      in
-      Arrival_check.at_walk_end ~name waypoints walked)
+  let* physics = checked_physics by in
+  let* first = first_position steps ~name start in
+  let* walked =
+    fold_waypoints steps ~name physics ~confirm ~first ~prev:None waypoints
+  in
+  Arrival_check.at_walk_end ~name waypoints walked

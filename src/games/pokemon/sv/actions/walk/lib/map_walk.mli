@@ -86,6 +86,11 @@ val walk_route :
     [Battle_over]; arrivals stand as {!Arrival_check} says, at the [confirm]
     waypoints (by name) as {!Confirm_arrival} does. *)
 
+val checked_physics :
+  Stick_walk.Move_method.t ->
+  (Stick_walk.Move_physics.t, Engine_run.Failure.cause) result
+(** {!physics_of}, its error a [bad_args] failure. *)
+
 val walk_waypoints :
   ?confirm:string list ->
   game_steps ->

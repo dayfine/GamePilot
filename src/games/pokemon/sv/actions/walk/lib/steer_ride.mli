@@ -1,7 +1,7 @@
-(** A ride along a route's points in one hold: the left stick held forward
-    (dashing when asked) across short queued chunks, the minimap read between
-    them, and the camera steered with the right stick toward a point ahead on
-    the route (pure pursuit). Not in the fork, which stops at every point. *)
+(** A ride along a course in one hold: the left stick held forward (dashing when
+    asked) across short queued chunks, the minimap read between them, and the
+    camera steered with the right stick toward the point the course gives. Not
+    in the fork, which stops at every point. *)
 
 type game_steps = {
   queue : Wire.command list -> unit;
@@ -19,18 +19,30 @@ type game_steps = {
       (** {!Sv_readers.Radar_north}'s angle on the latest frame. *)
   overworld : unit -> bool;  (** The overworld shows (no battle, no dialog). *)
   now : unit -> float;  (** Daemon time, ms. *)
-  log : string -> unit;
+  log : string -> unit;  (** Log a progress line. *)
 }
 (** What a steered ride reads and does in the game. *)
 
 type rider = { steps : game_steps; dash_from_px : float option }
-(** A walk's steered rides: dashing when the route left is [dash_from_px] or
-    longer. *)
+(** A walk's steered rides: dashing when the route left to the next stop is
+    [dash_from_px] or longer ({!Sv_rules.Walk_args.route}). *)
 
-(** How a ride ended, the stick let go; [passed]: the route's points behind. *)
+type course = {
+  start : int;  (** The points behind at the ride's start. *)
+  length_px : float;  (** Its length from the ride's start, for its time. *)
+  steer_at :
+    passed:int ->
+    Stick_walk.Map_leg.point ->
+    (int * Stick_walk.Map_leg.point) option;
+      (** From a read and the points behind: the points now behind and the point
+          to steer at; [None] once past the last. *)
+}
+(** Where a ride goes ({!Steered_route}'s route). *)
+
+(** How a ride ended, the stick let go; [passed]: the course's points behind. *)
 type ending =
   | Arrived of Stick_walk.Map_leg.point
-      (** A trusted read at the route's last point or past it. *)
+      (** A trusted read past the course's last point. *)
   | Interrupted of { at : Stick_walk.Map_leg.point; passed : int }
       (** The overworld went (a battle, a call); the last trusted read. *)
   | Lost of {
@@ -51,22 +63,13 @@ val ride :
   physics:Stick_walk.Move_physics.t ->
   dash:bool ->
   from:Stick_walk.Map_leg.point ->
-  prev:Stick_walk.Map_leg.point ->
-  Stick_walk.Map_leg.waypoint list ->
+  course ->
   (ending, Engine_run.Failure.cause) result
-(** Ride from [from] (a read) along [prev] then the points, from the route's
-    nearest segment. A read is trusted within reach of the spot reckoned from
-    the last trusted one; the heading turns only on two trusted reads in a row.
-*)
+(** Ride from [from] (a read) along the course. A read is trusted within reach
+    of the spot reckoned from the last trusted one; the heading turns only on
+    two reads in a row that agree with that spot. [bad_stick] for a tilt out of
+    range. *)
 
 val needs_turn : game_steps -> heading:float -> bool
 (** The camera is over 60 degrees off [heading], or its N does not read: the
     camera turns before the ride. *)
-
-val start_heading :
-  physics:Stick_walk.Move_physics.t ->
-  from:Stick_walk.Map_leg.point ->
-  prev:Stick_walk.Map_leg.point ->
-  Stick_walk.Map_leg.waypoint list ->
-  float
-(** The bearing from [from] to the ride's first point ahead on the route. *)
