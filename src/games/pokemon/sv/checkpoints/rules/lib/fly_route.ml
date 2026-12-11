@@ -1,3 +1,11 @@
+(* A place's point is in pixels of the map at its default zoom in a 640-wide
+   frame (a third of 1080p's), where the map is centred on the cursor: the
+   map's own coordinates are not known. The map opens on the player's region
+   with the cursor on the player, so a fly within one region starts at the
+   plan's [from] place; after a switch to another region's map the cursor sits
+   on that region's anchor (Paldea's Great Crater), so the fly starts there
+   instead. *)
+
 type region = Paldea | Kitakami | Blueberry
 
 let region_name = function
@@ -56,12 +64,13 @@ let start ~from ~to_ ~anchor =
   | None -> no_anchor to_.region
   | Some anchor -> tagged (Some to_.region) anchor
 
-(* A short hold of [ms] moves the map [start_px + px_per_ms * ms] px at the
-   default zoom. *)
+(* A hold of [ms] moves the map [start_px + px_per_ms * ms] px at the default
+   zoom: holds of 152, 302 and 460 ms moved it 48, 89 and 131 px, so a pulse is
+   held at most the longest measured. *)
 type hold_model = { start_px : float; px_per_ms : float }
 
 let hold_model = { start_px = 7.; px_per_ms = 0.27 }
-let pulse_max_ms = 150
+let pulse_max_ms = 460
 let pulse_min_ms = 10
 let arrive_px = 3.
 
@@ -72,7 +81,10 @@ let pulse_ms px =
   let ms = (px -. hold_model.start_px) /. hold_model.px_per_ms in
   max pulse_min_ms (Float.to_int (Float.round ms))
 
-(* [px] along one axis in equal pulses of at most [pulse_max_ms]. *)
+(* The cursor speeds up on a long hold, so one long hold misses a far place.
+   The move is cut instead into pulses along x then y, each released before the
+   next, so each starts from rest: [px] along one axis in equal pulses of at
+   most [pulse_max_ms]; an axis under 3 px gets none. *)
 let axis_pulses ~stick px =
   let length = Float.abs px in
   if length < arrive_px then []

@@ -447,6 +447,10 @@ cp "$here"/images/map-place-menu/*.jpg "$here"/images/map-tutorial/map-place-men
 (cd "$mp/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/map-place-menu.shifted.probes.jsonl"
 
+# fixtures/pokecenter-icons-wire.probes.jsonl is not remade here: it holds
+# the readings console A's daemon took live at a fly's first snap read (12.01,
+# 11.01, 11.03 and 10.01 runs of 2026-12-10 and 12-11), cut from the runs' wire
+# logs, as test_map_pokecenter_icons.ml lists them.
 pi="$work/pokecenter-icons"
 mkdir -p "$pi/shifted"
 for dir in "$pi" "$pi/shifted"; do

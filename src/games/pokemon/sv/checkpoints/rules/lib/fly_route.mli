@@ -1,21 +1,10 @@
-(** Where a plan's [fly] moves the map's cursor, from the places it names: the
-    map of the region to fly to, and the cursor's move from where it starts to
-    the place, as short stick pulses. Pure: the places come from SV's fly places
-    table ([Sv_fly_places.Fly_place_table]).
-
-    A place's point is in pixels of the map at its default zoom in a 640-wide
-    frame (a third of 1080p's), where the map is centred on the cursor: the
-    map's own coordinates are not known. The map opens on the player's region
-    with the cursor on the player, so a fly within one region starts at the
-    plan's [from] place; after a switch to another region's map the cursor sits
-    on that region's anchor (Paldea's Great Crater), so the fly starts there
-    instead.
-
-    The cursor speeds up on a long hold, so one long hold misses a far place.
-    The move is cut instead into pulses along x then y, each held at most 150 ms
-    and released before the next, so each starts from rest; a short hold of [ms]
-    moves the map [7 + 0.27 * ms] px. An axis's pulses are equal, as many as
-    keep each under 150 ms; an axis under 3 px gets none. *)
+(** Where a plan's [fly] moves the map's cursor: the region's map to fly to, and
+    the cursor's move from where it starts to the place, as stick pulses. Pure:
+    the places come from SV's fly places table
+    ([Sv_fly_places.Fly_place_table]), in px of the map at its default zoom in a
+    640-wide frame. A fly within one region starts at its [from] place; after a
+    switch, at the region's anchor. The move is pulses along x then y, each of
+    at most 460 ms, since one long hold speeds the cursor up. *)
 
 (** One of SV's three maps; R on the map cycles Blueberry, Paldea, Kitakami. *)
 type region =
@@ -87,5 +76,5 @@ val plan : from:place -> to_:place -> anchor:place option -> (t, string) result
     no measured point. *)
 
 val to_string : t -> string
-(** ["map paldea, cursor -52 px east, -321 px north (2 x 70 ms west, 7 x 144 ms
+(** ["map paldea, cursor -52 px east, -321 px north (1 x 167 ms west, 3 x 370 ms
      south)"], the map left out when it stays. *)
