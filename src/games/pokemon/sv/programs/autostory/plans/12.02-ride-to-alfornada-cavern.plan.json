@@ -1,0 +1,56 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own route on the south_province_six mosaic, probed on console A (Scarlet) 2026-12-11; the user's drive (tulip.tsv) goes the same way",
+    "notes": "Draft. From above the ledges west of Cortondo (12.01's end, on foot) remounts and rides south along the tan path down the valley to its end at the cliff, where Alfornada Cavern opens with a signpost beside it. The cave itself is 12.03."
+  },
+  "checkpoint": {
+    "id": "12.02-ride-to-alfornada-cavern",
+    "title": "Ride down the valley path to Alfornada Cavern's mouth",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began at 12.01's end is fought before the remount"
+      },
+      {
+        "id": "ride_valley_path",
+        "kind": "walk",
+        "time_limit_s": 240,
+        "why": "south along the tan path's west side on south_province_six to its end at the cliff (the cave mouth ~20 px further, heading ~198); pins kept east of the brown ridge that a first probe (880, 330) -> (872, 400) ran into; wild battles on Flamethrower (move slot 1)",
+        "args": {
+          "map": "south_province_six",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "path_0",
+              "to": [900, 320],
+              "radius": 8
+            },
+            {
+              "name": "path_1",
+              "to": [895, 370],
+              "radius": 8
+            },
+            {
+              "name": "path_2",
+              "to": [890, 400],
+              "radius": 8
+            },
+            {
+              "name": "path_end",
+              "to": [878, 440],
+              "radius": 8,
+              "confirm": true
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
