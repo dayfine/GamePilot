@@ -2,8 +2,15 @@
    (images/remember-moves, Scarlet in Traditional Chinese, 640-wide run frames):
    Summary_moves' slots, Move_list's list and cursor, each type icon told by
    Type_icon.shows among the three types these frames show (Fire, Normal,
-   Dark: exactly one must match), Dialog_box, Yes_no and the main menu's lead
-   card, each frame read as the screen it is. Each frame with its colours
+   Dark: exactly one must match), Dialog_box, Yes_no, Move_learn_choice and
+   the main menu's lead card, each frame read as the screen it is. With them,
+   three 640-wide run frames of Violet in English (09.06 testing-6,
+   2026-12-10) after Kirlia evolved into Gardevoir in the field: the message
+   offering Dazzling Gleam, the "Forget a move" / "Keep current moves" choice
+   (whose labels cover Yes_no's strips: only Move_learn_choice reads it) and
+   the list to forget from; and the save's Yes/No over the main menu
+   (01.09 testing-1, 2026-12-01, English), which both Yes_no and
+   Move_learn_choice read. Each frame with its colours
    shifted as another capture card might show it
    (fixtures/remember-moves.shifted.probes.jsonl, named <shift>/<frame>) reads
    the same, but for Dialog_box, whose arrow a darker frame can hide (the
@@ -49,11 +56,15 @@ type move_list = { kind : kind; cursor : int; cursor_icon : icon }
 type dialog = Dialog_box.t = No_dialog | Printing | Finished [@@deriving show]
 type yes_no = Yes_no.t = On_yes | On_no | Not_shown [@@deriving show]
 
+type choice = Move_learn_choice.t = On_forget | On_keep | Not_shown
+[@@deriving show]
+
 type screen = {
   slots : icon list option;
   list : move_list option;
   dialog : dialog;
   yes_no : yes_no;
+  choice : choice;
   lead_card : bool;
 }
 [@@deriving show]
@@ -85,6 +96,7 @@ let read ~dialog (probes : (string * Wire.probe_result) list) =
     list = Option.map move_list (Move_list.read m);
     dialog = (if dialog then Dialog_box.read m else No_dialog);
     yes_no = Yes_no.read m;
+    choice = Move_learn_choice.read m;
     lead_card = Menu_highlight.on_lead_card m;
   }
 
@@ -94,6 +106,7 @@ let nothing =
     list = None;
     dialog = No_dialog;
     yes_no = Not_shown;
+    choice = Not_shown;
     lead_card = false;
   }
 
@@ -118,6 +131,7 @@ let expected =
         list = remember ~cursor:0 Fire;
         dialog = Finished;
         yes_no = On_yes;
+        choice = On_forget;
       } );
     ( "remembered",
       { nothing with list = remember ~cursor:0 Fire; dialog = Finished } );
@@ -127,9 +141,32 @@ let expected =
       { nothing with list = remember ~cursor:2 Fire; dialog = Finished } );
     ("forget-list", { nothing with list = forget });
     ( "forget-yes-no",
-      { nothing with list = forget; dialog = Finished; yes_no = On_yes } );
+      {
+        nothing with
+        list = forget;
+        dialog = Finished;
+        yes_no = On_yes;
+        choice = On_forget;
+      } );
     ("forgetting", { nothing with slots = four_moves; dialog = Finished });
     ("forgot", { nothing with slots = four_moves; dialog = Finished });
+    ("evolution-learn-message", { nothing with dialog = Printing });
+    ( "evolution-forget-or-keep",
+      { nothing with dialog = Printing; choice = On_forget } );
+    ( "save-yes-no",
+      {
+        nothing with
+        dialog = Printing;
+        yes_no = On_yes;
+        choice = On_forget;
+        lead_card = true;
+      } );
+    ( "evolution-forget-list",
+      {
+        nothing with
+        list =
+          Some { kind = Forget_list; cursor = 0; cursor_icon = Icon Normal };
+      } );
   ]
 
 let fixture name =

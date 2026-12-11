@@ -70,9 +70,11 @@
 # 2026-12-06, 640-wide run frames: the main menu, the summary's info and moves
 # pages, the moves page's menu, the remember list at its top and scrolled,
 # its Yes/No and message, the forget prompt, the forget list and its Yes/No,
-# the messages after, and the moves page with the move learned) probed with the
-# remember_moves event's readers (write_probe_spec.exe remember-moves), shifted
-# as the radar's. And
+# the messages after, and the moves page with the move learned; and three
+# 640-wide run frames of Violet in English, 09.06 testing-6 of 2026-12-10: an
+# evolution's move offer, its forget-or-keep choice and its list to forget
+# from, and 01.09 testing-1's save Yes/No of 2026-12-01) probed with the remember_moves event's readers and Move_learn_choice
+# (write_probe_spec.exe remember-moves), shifted as the radar's. And
 # fixtures/battle-menu.probes.jsonl and its .shifted.probes.jsonl:
 # images/battle-menu (console A's battle menus over South Province (Area
 # Three)'s orange sand, the two 1080p failure frames of 99.91 testing-48 and
