@@ -10,7 +10,11 @@
    - the partner fainted (Ryme's double in 10.03): on the send-in list, its
      cursor on the lead in battle, the first able member past the two on the
      field is sent in, and takes the partner's [partner_moves] (they belong to
-     the partner's place, not to one Pokémon).
+     the partner's place, not to one Pokémon);
+   - with [partner_heal] rules the partner's menu heals the lower of the two
+     cards under the rule's limit, the potion aimed by the party column's
+     cursor; a cursor never read heals no one, and a battler the left one
+     heals this turn is not healed again.
 
    Fakes: [run_scripted] handles [Effects] ([Submit], [Read], [Now], [Await],
    [Subscribe], [Unsubscribe]) with an in-memory double battle standing in for
@@ -34,8 +38,8 @@ let menu prefix count selected =
   List.init count (fun i ->
       (Printf.sprintf "%s.%d" prefix i, if i = selected then yellow else navy))
 
-let share on =
-  Wire.Color_count { fraction = (if on then 1.0 else 0.0); mean = None }
+let share_of f = Wire.Color_count { fraction = f; mean = None }
+let share on = share_of (if on then 1.0 else 0.0)
 
 let overworld =
   measured
@@ -107,6 +111,25 @@ let send_in_list ~able cursor =
           ( Printf.sprintf "sv.battle_party_hp.%d" i,
             if List.mem i able then able_bar else fainted_bar )))
 
+(* Both cards' bars at the action menu, lit [left] and [partner]. *)
+let bar_probes = function
+  | None -> []
+  | Some (left, partner) ->
+      [
+        ("sv.battle_hp_bar_green", share_of left);
+        ("sv.battle_hp_bar_warm", share_of 0.);
+        ("sv.battle_hp_partner_bar_green", share_of partner);
+        ("sv.battle_hp_partner_bar_warm", share_of 0.);
+      ]
+
+(* The Bag's party column, its cursor's arrow on row [row] when shown. *)
+let party_column ~cursor_shown row =
+  measured
+    (("sv.battle_bag.header", stats (217.0, 99.0, 4.0) 3.0)
+    :: List.init 6 (fun i ->
+           ( Printf.sprintf "sv.battle_bag.party%d" i,
+             share (cursor_shown && i = row) )))
+
 (* [turns] turns of a double: the left battler (0) then its partner (1)
    choose; the battle ends once the partner has, the last turn. The left card
    shows low HP all turn (a medicine heals when the turn plays). A move in
@@ -118,7 +141,8 @@ let send_in_list ~able cursor =
    closes it. With [menu_open], an A pressed as the list came up has already
    opened the lead's menu (Ryme, testing-19). *)
 let run_double ?(turns = 1) ?(refuses = []) ?(partner_faints = false)
-    ?(menu_open = false) ?(able = [ 0; 2 ]) ?plan_moves ?partner_moves heal =
+    ?(menu_open = false) ?(able = [ 0; 2 ]) ?plan_moves ?partner_moves ?bars
+    ?(cursor_shown = true) ?partner_heal heal =
   let state = ref `Menu and battler = ref 0 and cursor = ref 0 in
   let move_cursor = ref 0 and turns_left = ref turns in
   let downs = ref 0 and heals = ref [] and moves = ref [] in
@@ -188,9 +212,11 @@ let run_double ?(turns = 1) ?(refuses = []) ?(partner_faints = false)
     match !state with
     | `Menu ->
         measured
-          (("sv.battle_hp_left", low_hp) :: menu "sv.battle_menu" 4 !cursor)
+          (("sv.battle_hp_left", low_hp)
+          :: (menu "sv.battle_menu" 4 !cursor @ bar_probes bars))
     | `Moves -> measured (menu "sv.battle_move_menu" 4 !move_cursor)
-    | `Target | `Party -> measured []
+    | `Target -> measured []
+    | `Party -> party_column ~cursor_shown !downs
     | `Bag -> bag ~box:false
     | `Use_box -> bag ~box:true
     | `Send_in -> send_in_list ~able !list_cursor
@@ -199,8 +225,8 @@ let run_double ?(turns = 1) ?(refuses = []) ?(partner_faints = false)
   let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
   let res =
     run_scripted ~on_submit ~current_frame (fun () ->
-        Trainer_battle.run ~double:true ~heal ?moves:plan_moves ?partner_moves
-          ~picture ~log:ignore ())
+        Trainer_battle.run ~double:true ~heal ?partner_heal ?moves:plan_moves
+          ?partner_moves ~picture ~log:ignore ())
   in
   assert_that res
     (equal_to ~printer:(function Ok () -> "Ok" | Error e -> e) (Ok ()));
@@ -266,6 +292,48 @@ let test_send_in_closes_open_menu _ =
   in
   assert_that o.sent_in (equal_to ~printer:ints [ 2 ])
 
+let below percent : Heal_policy.Heal_rule.t list =
+  [
+    {
+      item = Row 0;
+      trigger = Hp_below;
+      max_uses = 3;
+      stock = None;
+      hp_below = Some percent;
+    };
+  ]
+
+(* The partner under 60%, the left battler full: the partner's potion goes on
+   the partner (one Down from the lead), the left battler attacks. *)
+let test_partner_heals_partner _ =
+  let o =
+    run_double ~bars:(0.95, 0.3) ~partner_heal:(below 60) ~plan_moves:[ 0 ] []
+  in
+  assert_that o.heals (equal_to ~printer:pairs [ (1, 1) ]);
+  assert_that o.moves (equal_to ~printer:pairs [ (0, 0) ])
+
+(* Both under 60%, the left battler lower: the partner heals it. *)
+let test_partner_heals_lowest _ =
+  let o = run_double ~bars:(0.4, 0.5) ~partner_heal:(below 60) [] in
+  assert_that o.heals (equal_to ~printer:pairs [ (1, 0) ])
+
+(* No cursor read in the party column: no potion is pressed on anyone; the
+   rule fails twice, is dropped, and the partner attacks. *)
+let test_partner_heal_needs_cursor _ =
+  let o =
+    run_double ~bars:(0.95, 0.3) ~cursor_shown:false ~partner_heal:(below 60) []
+  in
+  assert_that o.heals (equal_to ~printer:pairs []);
+  assert_that o.moves (equal_to ~printer:pairs [ (0, 0); (1, 0) ])
+
+(* The left battler heals itself by its own rule: the partner, the higher,
+   is over its limit, so it attacks; the left card's old HP is not healed
+   twice. *)
+let test_left_heal_not_doubled _ =
+  let o = run_double ~bars:(0.3, 0.9) ~partner_heal:(below 60) (below 35) in
+  assert_that o.heals (equal_to ~printer:pairs [ (0, 0) ]);
+  assert_that o.moves (equal_to ~printer:pairs [ (1, 0) ])
+
 let () =
   run_test_tt_main
     ("Sv_actions.Trainer_battle (double)"
@@ -280,4 +348,9 @@ let () =
            >:: test_partner_faint_sends_in_first_able;
            "a menu opened on the send-in list is closed first"
            >:: test_send_in_closes_open_menu;
+           "the partner heals the partner" >:: test_partner_heals_partner;
+           "the partner heals the lower battler" >:: test_partner_heals_lowest;
+           "no cursor read, no partner heal" >:: test_partner_heal_needs_cursor;
+           "a left battler healing itself is not healed twice"
+           >:: test_left_heal_not_doubled;
          ])

@@ -191,9 +191,10 @@ let with_heal_rules ~log ~heal ~use_kind ~double ~turn
 
 (* A kind rule's item, found by the Bag's icons; with no icons read from the
    repo, no item of any kind. *)
-let use_kind ~log ~picture ~bag_icons ~on_slot kind =
+let use_kind ~check_target ~log ~picture ~bag_icons ~on_slot kind =
   match bag_icons with
-  | Some icons -> Battle_bag_use.use_kind ~log ~picture ~icons ~on_slot kind
+  | Some icons ->
+      Battle_bag_use.use_kind ~check_target ~log ~picture ~icons ~on_slot kind
   | None ->
       log "SV battle: no Bag icons loaded: a heal by kind cannot find its item";
       false
@@ -256,17 +257,20 @@ let probes ~heal ~confirm_intro ~end_on_dialog ~double ~picture =
     Sv_readers.Battle_hp.bar_probes ~picture
   else []
 
-(* Heals by [heal]'s rules ({!Heal_policy.Heal_tally}); confirms an intro line only while
-   no battle screen shows ({!Battle_intro}); with [end_on_dialog] ends at the
-   talk after the battle, as the fork's [BattleStopCondition::STOP_DIALOG],
-   where no overworld follows (Levincia's Hide-and-Seek hides the minimap);
-   tries [moves] in order, the next once the game refuses one; with
-   [wild_template] fails a wild battle ({!watch_for_wild}). *)
-let run ?(heal = []) ?bag_icons ?(terastallize = false) ?(confirm_intro = false)
-    ?(end_on_dialog = false) ?(event_timeout_ms = default_event_timeout_ms)
-    ?(double = false) ?(moves = Sv_rules.Action.default_move_slots)
-    ?partner_moves ?wild_template ~picture ~log () =
-  let script = script_for ~heal ~event_timeout_ms ~moves in
+(* Heals by [heal]'s rules ({!Heal_policy.Heal_tally}), a double's partner by
+   [partner_heal]'s ({!Partner_heal}); confirms an intro line only while no
+   battle screen shows ({!Battle_intro}); [end_on_dialog] ends at the talk after
+   the battle, where no overworld follows (the fork's STOP_DIALOG: Levincia's
+   Hide-and-Seek hides the minimap); tries [moves] in order, the next once the
+   game refuses one; [wild_template] fails a wild battle ({!watch_for_wild}). *)
+let run ?(heal = []) ?(partner_heal = []) ?bag_icons ?(terastallize = false)
+    ?(confirm_intro = false) ?(end_on_dialog = false)
+    ?(event_timeout_ms = default_event_timeout_ms) ?(double = false)
+    ?(moves = Sv_rules.Action.default_move_slots) ?partner_moves ?wild_template
+    ~picture ~log () =
+  let script =
+    script_for ~heal:(heal @ partner_heal) ~event_timeout_ms ~moves
+  in
   let wild = ref false in
   let turn = Double_turn.create () in
   let steps () =
@@ -280,12 +284,17 @@ let run ?(heal = []) ?bag_icons ?(terastallize = false) ?(confirm_intro = false)
           Partner_moves.wrap ~turn ~partner_moves ~moves battle
       | Some _ | None -> battle
     in
-    watch_for_wild ~wild
-      (with_heal_rules ~log ~heal ~double ~turn
-         ~use_kind:(use_kind ~log ~picture ~bag_icons)
-         battle)
+    with_heal_rules ~log ~heal ~double ~turn
+      ~use_kind:(use_kind ~check_target:false ~log ~picture ~bag_icons)
+      battle
+    |> Partner_heal.wrap ~log ~turn
+         ~rules:(if double then partner_heal else [])
+         ~use_kind:(use_kind ~check_target:true ~log ~picture ~bag_icons)
+    |> watch_for_wild ~wild
   in
   Effects.with_probes
     (probes ~heal ~confirm_intro ~end_on_dialog ~double ~picture
-    @ wild_probes ~picture wild_template)
+    @ wild_probes ~picture wild_template
+    @ if double && partner_heal <> [] then Partner_heal.probes ~picture else []
+    )
     (fun () -> fight ~log ~wild (steps ()) script)
