@@ -253,7 +253,9 @@ let pick_move_slot ~log ~double ~turn ~terastallize ~terastallized slot =
     B.Refused)
 
 (* The move menu (A on Battle), or one already up with PP digits: an intro A
-   landing as the action menu fades in opens it (Grusha, 11.04 testing-2). *)
+   landing as the action menu fades in opens it. As the fork's
+   run_battle_press_A (PokemonSV_WorldNavigation.cpp), which acts on whichever
+   menu shows first. *)
 let open_move_menu () =
   let shown () = Option.bind (read_frame ()) Battle_move_menu.shown_with_pp in
   match wait_until ~timeout_ms:settle_ms (move_or_action_menu ~move:shown) with
