@@ -115,21 +115,25 @@ pushed (B2F: Slugma 60%); B3F (100%, and Rock Smash) is past B2F's three boulder
 
 ## Plan
 
-One trip per island, in this order, each a `dex_collection` checkpoint that starts outdoors in
-Kanto, takes the Seagallop from Vermilion (Fly from the Sevii Islands reaches no Kanto town), catches
-with `wild_rng`, sails back and ends healed at Vermilion's Center with the catch deposited.
+Each plan is a `dex_collection` checkpoint that starts outdoors in Kanto and takes the Seagallop
+from Vermilion (Fly from the Sevii Islands reaches no Kanto town). It catches with `wild_rng`, sails
+back, and ends healed at Vermilion's Center with the catch deposited.
 
-1. **Sun Stone** from Ruin Valley (three Strength boulders), for Bellossom at the end.
-2. **Six Island trip:** Natu, Yanma, Wooper (and Xatu, Quagsire from second copies).
-3. **Three Island / Berry Forest trip** (Bond Bridge, Berry Forest): Spinarak, Ledyba, Heracross
-   (Pattern Bush), Wobbuffet, and Ariados, Ledian.
-4. **Five Island Water Labyrinth trip:** Qwilfish (Super Rod).
-5. **Seven Island trip:** Sentret and Furret (Sevault Canyon Entrance), Phanpy and Donphan,
-   Skarmory, Larvitar, Pupitar, Tyranitar.
-6. **Four Island trip:** Hoppip, Skiploom, Jumpluff (and Swinub, Piloswine, Delibird from Icefall
-   Cave).
-7. **Ruby Path trip:** Slugma, Magcargo (B1F/B2F, no boulder).
-8. **Bellossom:** a Gloom copy and the Sun Stone.
+Each plan is one species: a round trip, Vermilion → Seagallop → island → catch → back. Plans that
+share an island run one after another:
+
+1. **Sun Stone** from Ruin Valley (behind three Strength boulders), for Bellossom at the end.
+2. **Six Island:**
+   - Ruin Valley: Natu and Xatu, Yanma, Wooper and Quagsire, Wobbuffet.
+   - Pattern Bush: Spinarak and Ariados, Ledyba and Ledian, Heracross.
+   - Water Path, Super Rod: Qwilfish.
+3. **Seven Island:**
+   - Sevault Canyon Entrance: Sentret and Furret, Phanpy and Donphan.
+   - Sevault Canyon: Skarmory, Larvitar, Pupitar, Tyranitar.
+4. **Five Island Meadow:** Hoppip, Skiploom, Jumpluff.
+5. **Four Island, Icefall Cave 1F:** Swinub and Piloswine, Delibird.
+6. **One Island, Ruby Path B2F:** Slugma, Magcargo.
+7. **Bellossom:** a Gloom copy from Route 15 and the Sun Stone.
 
 Then (c): Raikou (`frlg.roaming_rng`) **before** Sevii 17b hands over the Sapphire, Lugia, Ho-Oh
 and Deoxys with their programs, and Togepi once `gift_rng` has its target. Murkrow and Dunsparce
