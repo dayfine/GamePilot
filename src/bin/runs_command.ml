@@ -13,7 +13,7 @@ module R = Wire.Watch_registry
 let usage =
   "  gamepilot runs [--runs-dir DIR]\n\
   \  gamepilot runs --backfill [--apply] [--runs-dir DIR]\n"
-  ^ Runs_frames_command.usage
+  ^ Runs_frames_command.usage ^ Runs_gc_command.usage
 
 (* Whether the process exists (EPERM: someone else's). Windows has no signal
    0 to send, so there every entry counts as alive. *)
@@ -166,7 +166,9 @@ let runs args =
       Run_backfill.main ~apply ~live runs_dir
   | Ok { cli; _ } -> show (Console_cli.runs_dir_or_default cli)
 
-(* [frames]: a contact sheet of a run's frames (Runs_frames_command). *)
+(* [frames]: a contact sheet of a run's frames (Runs_frames_command); [gc]:
+   the runs folder's cleanup (Runs_gc_command). *)
 let main = function
   | "frames" :: rest -> Runs_frames_command.main rest
+  | "gc" :: rest -> Runs_gc_command.main rest
   | args -> runs args

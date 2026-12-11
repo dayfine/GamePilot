@@ -53,12 +53,20 @@ again. It takes its paths from the environment, or from `~/.config/gamepilot/env
 | `GAMEPILOT_MGBA_APP` | the mGBA app | `/Applications/mGBA.app` |
 | `GAMEPILOT_STATES` | checkpoint start states, `<ID>.start.ss` | `~/.local/share/gamepilot/states` |
 | `GAMEPILOT_RUNS` | run records, one folder per run | `~/.local/share/gamepilot/runs` |
+| `GAMEPILOT_KEPT` | what each run keeps for good (kept and proof frames, `failure.png`, `failure.ss`, `run.json`), one folder per run; never cleaned up | `~/.local/share/gamepilot/kept` |
+| `GAMEPILOT_RUNS_GC` | `off` stops the cleanup after each run | on |
 | `GAMEPILOT_BIN` | the `gamepilot` binary; unset, the run scripts build it first | `src/_build/default/bin/gamepilot.exe` |
 | `GAMEPILOT_WATCH_LISTEN` | the watch pages' address; `127.0.0.1` keeps them on this machine | `0.0.0.0` |
 | `GAMEPILOT_LAB_GAME` | the lab console's game id (its HOME tile, its lab panel) for `ctl park`/`resume`, `console`, `switch-devices`; unset, `resume` presses A on the cursor's tile | the one game with Switch HOME data (`frlg`) |
 
 `gamepilot run` reads `GAMEPILOT_STATES` and `GAMEPILOT_RUNS` too (`--states` and
 `--runs-dir` override them).
+
+Run folders grow fast (`frames/` and `wire.jsonl`). When a run finishes, its kept files are
+copied to `GAMEPILOT_KEPT`, and at most every 6 hours the runs folder is cleaned up: a run's
+`frames/` and wire log go 2 days after it ended, its whole folder after 30 days. Runs with no end
+(live, or died) and other folders are left alone. `gamepilot runs gc` shows what a cleanup would
+free; `--apply` does it, `--heavy-days N` and `--days N` change the two limits.
 
 ## Run checkpoints
 

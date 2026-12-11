@@ -1,0 +1,48 @@
+(** The runs folder's cleanup on disk (gamepilot runs gc, and after a run's
+    finish): reads each run folder's facts, plans with {!Runs_gc_policy}, and
+    copies kept files then deletes. Only run folders are looked at: a name
+    [is_run] accepts or a folder with a run.json; dot-folders never. *)
+
+type options = {
+  runs_dir : string;
+  kept_dir : string;
+  ttl : Runs_gc_policy.ttl;
+  apply : bool;  (** False: a dry run that only counts. *)
+  is_run : string -> bool;
+}
+(** Where and how to clean up. *)
+
+type report = {
+  heavy : int;  (** Folders whose bulk goes. *)
+  whole : int;  (** Folders that go. *)
+  bytes : int;  (** What goes, in bytes. *)
+  unended : int;  (** Run folders left alone: their run has no end. *)
+  errors : string list;  (** A folder each, left as it was. *)
+}
+(** What a cleanup deleted, or would. *)
+
+val ended_s : string -> float option
+(** When the run in the folder ended: run.json's [ended_ms] once it has a
+    [result], else the folder's newest mtime; with no run.json, the newest
+    mtime; none for a run.json with no result or that does not parse. *)
+
+val run : options -> now_s:float -> (report, string) result
+(** [Error] only when the runs folder cannot be listed. *)
+
+val report_line : apply:bool -> report -> string
+(** One line: GiB freed (or that would be), folder counts, errors. *)
+
+val auto_interval_s : float
+(** Six hours. *)
+
+val auto : runs_dir:string -> is_run:(string -> bool) -> string option
+(** The cleanup with the default TTLs and kept folder, at most once per
+    {!auto_interval_s} (the mtime of [<runs_dir>/.gc-stamp]), unless
+    $GAMEPILOT_RUNS_GC is [off]: the line to log when it deleted something or
+    failed. *)
+
+val after_run :
+  runs_dir:string -> run_dir:string -> is_run:(string -> bool) -> string list
+(** At a run's finish: its kept files copied to the kept folder
+    ({!Kept_files.save_run}), then {!auto}. The lines to log; a failure is one
+    of them, never an error of the run's. *)

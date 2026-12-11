@@ -274,7 +274,9 @@ mean. `sh run/test_ctl.sh` checks all of it against the fake board and a replaye
 
 A Switch run's daemon saves a 640-wide JPEG of the frame every second, and one at each story event
 and at a failure, into the run folder's `frames/`. `index.jsonl` lists them with the step and time,
-and `--no-record` turns it off. At about 41 KB a frame, that is about 150 MB an hour of console time.
+and `--no-record` turns it off. At about 41 KB a frame, that is about 150 MB an hour of console time,
+so the frames and the wire log go 2 days after the run ended (`gamepilot runs gc`, `docs/mgba.md`);
+the failure frame and kept frames stay in `$GAMEPILOT_KEPT`.
 The hub's page of a finished run scrubs through them (`docs/design/Watch-Page.md`, Past runs).
 `gamepilot runs frames RUN_DIR [--step S] [--from S] [--to S] [--out FILE]` puts them in one image,
 a grid of 320x180 frames labelled with their time and event: at most 48, spread over the run or one

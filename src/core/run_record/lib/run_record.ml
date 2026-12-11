@@ -260,12 +260,14 @@ let start ?attempt ?events ~runs_dir info ~checkpoint ~mode =
     (started ?attempt ?events info ~checkpoint ~mode)
     (create ~runs_dir ~checkpoint ~mode)
 
-(* Why the disk GC keeps the folder, if it does: KEEP holds it. *)
+(* Why the run is worth a look: KEEP holds it. *)
 let keep_reason ~kept_frames ending =
   match (ending.result = "fail", kept_frames) with
   | true, _ -> Some "a failing run"
   | false, [] -> None
   | false, names -> Some ("kept frames: " ^ String.concat " " names)
+
+let is_run name = Option.is_some (parse_name name)
 
 (* summary.txt: PASS, or FAIL with the step and the reason. *)
 let finish ~runs_dir run ~summary ending =
@@ -276,7 +278,9 @@ let finish ~runs_dir run ~summary ending =
     (keep_reason ~kept_frames ending);
   write_run_json ~kept_frames run (Some ending);
   append_result ~runs_dir run.record ~checkpoint:run.checkpoint ~mode:run.mode
-    ~result:ending.result ~at:ending.at ~reason:ending.reason
+    ~result:ending.result ~at:ending.at ~reason:ending.reason;
+  List.iter print_endline
+    (Runs_gc.after_run ~runs_dir ~run_dir:run.record.dir ~is_run)
 
 type save = Frame | State
 
@@ -287,3 +291,6 @@ let failure_saves ~save_states =
 
 module Folder_facts = Folder_facts
 module Frame_sheet = Frame_sheet
+module Runs_gc_policy = Runs_gc_policy
+module Runs_gc = Runs_gc
+module Kept_files = Kept_files

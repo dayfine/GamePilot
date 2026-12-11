@@ -5,6 +5,13 @@
 
 module R = Run_record
 
+(* Runs finished here copy their kept files to a scratch kept folder and
+   skip the runs folder's cleanup. *)
+let () =
+  Unix.putenv "GAMEPILOT_KEPT"
+    (Filename.concat (Filename.get_temp_dir_name ()) "gamepilot-test-kept");
+  Unix.putenv "GAMEPILOT_RUNS_GC" "off"
+
 let case name input expectation = { Table_test.name; input; expectation }
 let mail_glitch = [ ("game", "frlg"); ("program", "frlg.mail_glitch") ]
 
