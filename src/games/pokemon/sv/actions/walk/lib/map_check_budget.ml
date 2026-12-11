@@ -1,6 +1,4 @@
-(* Twenty of about 7.5 s each, two and a half minutes: passing console walks
-   took 1 to 16, save one whose 49 checks all failed to read (six minutes of
-   map screens), and a failed walk took 22. *)
+(* Twenty checks of about 7.5 s each: two and a half minutes of map screens. *)
 let per_walk = 20
 
 type t = { mutable used : int }

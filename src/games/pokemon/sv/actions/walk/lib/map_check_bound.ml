@@ -1,12 +1,7 @@
 module Leg = Stick_walk.Map_leg
 
-(* Each place the code may open the map: up to 3 checks after a hold (a
-   repeated far read, a read off the dead-reckoned end, the read after a
-   sidestep); per leg, its counted holds with Dead_reckoning.limit estimate
-   holds after each, plus a confirm waypoint's capped holds by distance (each
-   assumed to move the player, else Stall_watch fails); one per arrival, tries
-   at a confirm waypoint; one for a far first read with no start; per restart,
-   the battle's check, a rejoin leg and the leg again. *)
+(* Counts every place the walk may open the map, from the route alone: per
+   hold, leg, arrival, start and restart. *)
 
 type t = { planned : int; clean : int; per_restart : int; restarts : int }
 
