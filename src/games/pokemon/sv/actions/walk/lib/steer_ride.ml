@@ -28,9 +28,7 @@ type ending =
 let chunk_ms = 300
 let max_doubts = 3
 
-(* The ride stops when it has not steered on a read for [blind_chunks]
-   chunks: reads it trusts but that do not agree can slide along a narrow
-   ridge's minimap (12.02's neck) and would let it ride on unsteered. *)
+(* Chunks without a read to steer on before the ride stops. *)
 let blind_chunks = 4
 let max_blind_ms = blind_chunks * chunk_ms
 
@@ -153,8 +151,6 @@ let trusted_read steps ~physics st ~now =
       | _ -> None)
     (steps.read_position ~last:(Some spot))
 
-(* A lost ride hands on the last read it steered on, not the last trusted
-   one: a trusted read that did not agree may have slid off the player. *)
 let lost steps st ~now ~why =
   release steps;
   steps.log ("SV steered ride: " ^ why ^ "; stopping to read.");

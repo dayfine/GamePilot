@@ -1767,8 +1767,8 @@ module Steered = struct
      (the third agreeing with the second), then right again. The ride trusted
      the slipped reads, so the right ones lay too far ahead and it stopped
      lost, handing on the last slipped read: the held walk took the right
-     read 49 px off it for a misread. The ride hands on the last read it
-     steered on instead, and its reckoned end lies near the player. *)
+     read 49 px off it for a misread. Handed the last read it steered on,
+     the held walk's reckoned end lies near the player. *)
   let test_reads_sliding_back_hand_on_the_steered_read _ =
     let slip = function 10 -> 9. | 11 -> 19. | 12 -> 24. | _ -> 0. in
     let bend n (p : Leg.point) : Leg.point = { p with x = p.x -. slip n } in
