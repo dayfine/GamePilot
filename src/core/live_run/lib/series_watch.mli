@@ -10,6 +10,11 @@
 type t
 (** A series' record and where it is written; nothing without a watch page. *)
 
+val with_sequence : Series_record.sequence_step -> (unit -> 'a) -> 'a
+(** Runs [f] with [step] attached to any series started inside [f], naming each
+    series ["<seq_id>-<step>"] so repeated steps do not overwrite one another.
+*)
+
 val start :
   Daemon_process.watch option ->
   Run_record.info ->

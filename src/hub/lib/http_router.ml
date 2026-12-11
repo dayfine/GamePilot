@@ -38,6 +38,41 @@ let handle_post_run ?views st body =
   | Ok j -> json_resp http_created j
   | Error (code, msg) -> err_resp code msg
 
+let handle_post_sequence ?views st body =
+  let run =
+    let* json = map_err http_bad_request (Repo_io.Json_file.of_string body) in
+    let* req = map_err http_bad_request (Sequence_api.decode_launch json) in
+    release_view views req.console_id;
+    Run_manager.spawn_argv st ~console_id:req.console_id
+      ~build:(fun ~gamepilot ~console ->
+        Sequence_api.build_launch_argv ~gamepilot
+          ?listen:(Run_manager.listen st) ~runs_dir:(Run_manager.runs_dir st)
+          ~console req)
+  in
+  match run with
+  | Ok j -> json_resp http_created j
+  | Error (code, msg) -> err_resp code msg
+
+let resume_builder st seq_id req ~gamepilot ~console =
+  let listen = Run_manager.listen st and runs_dir = Run_manager.runs_dir st in
+  let argv =
+    Sequence_api.build_resume_argv ~gamepilot ?listen ~runs_dir ~console ~seq_id
+      req
+  in
+  Result.map (fun args -> ("sequence:" ^ seq_id, args)) argv
+
+let handle_resume_sequence ?views st seq_id body =
+  let run =
+    let* json = map_err http_bad_request (Repo_io.Json_file.of_string body) in
+    let* req = map_err http_bad_request (Sequence_api.decode_resume json) in
+    release_view views req.console_id;
+    Run_manager.spawn_argv st ~console_id:req.console_id
+      ~build:(resume_builder st seq_id req)
+  in
+  match run with
+  | Ok j -> json_resp http_created j
+  | Error (code, msg) -> err_resp code msg
+
 let handle_get_consoles st =
   let ext = Run_manager.detect_external () in
   let path = Run_manager.config_path st in
@@ -116,14 +151,17 @@ let handle_post st ?manual ?views caller path body =
   match
     ( Manual_control.action_of_path path,
       Console_view.action_of_path path,
-      Keepawake_api.toggle_of_path path )
+      Keepawake_api.toggle_of_path path,
+      Sequence_api.resume_id_of_path path )
   with
-  | Some (console, action), _, _ ->
+  | Some (console, action), _, _, _ ->
       if action = Manual_control.Start then release_view views console;
       handle_manual manual caller console action body
-  | None, Some (console, action), _ -> handle_view views console action
-  | None, None, Some toggle -> handle_keepawake st toggle
-  | None, None, None -> handle_stop st path
+  | None, Some (console, action), _, _ -> handle_view views console action
+  | None, None, Some toggle, _ -> handle_keepawake st toggle
+  | None, None, None, Some seq_id ->
+      handle_resume_sequence ?views st seq_id body
+  | None, None, None, None -> handle_stop st path
 
 let handle_get st path =
   match Keepawake_api.watch_port_of_path path with
@@ -145,7 +183,13 @@ let route ?manual ?views ?(caller = Manual_access.nobody) st meth path body =
       serve_asset "application/javascript; charset=utf-8" Ui_page.manual_js
   | "GET", "/view.js" ->
       serve_asset "application/javascript; charset=utf-8" Ui_page.view_js
+  | "GET", "/sequences.js" ->
+      serve_asset "application/javascript; charset=utf-8" Ui_page.sequences_js
   | "GET", "/api/programs" -> json_resp http_ok (Ui_api.programs_json ())
+  | "GET", "/api/sequences" ->
+      json_resp http_ok
+        (Sequence_api.list_json ~runs_dir:(Run_manager.runs_dir st))
+  | "POST", "/api/sequences" -> handle_post_sequence ?views st body
   | "GET", "/api/devices" -> json_resp http_ok (Ui_api.devices_json ())
   | "GET", "/api/consoles" -> handle_get_consoles st
   | "POST", "/api/consoles" -> handle_post_console st body

@@ -147,12 +147,28 @@ let next_iter_steps (c : C.checked_step) rest =
     rest
 
 let run_step_now ~held ~base_flags st (c : C.checked_step) =
+  let total_steps = List.length st.S.steps in
   Printf.printf "[Sequence] Step %d/%d (%s, iter %d/%d)\n%!" c.step.index
-    (List.length st.S.steps) c.program.id c.step.iteration
-    c.step.total_iterations;
+    total_steps c.program.id c.step.iteration c.step.total_iterations;
   let st = S.mark_step st ~index:c.step.index Running in
   save_state st;
-  let outcome = run_one_step ~base_flags c in
+  let seq_step : Live_run.Series_record.sequence_step =
+    {
+      seq_id = st.S.seq_id;
+      sequence_id = st.S.sequence_id;
+      title = st.S.title;
+      step = c.step.index;
+      total_steps;
+      iteration = c.step.iteration;
+      total_iterations = c.step.total_iterations;
+      program = c.program.id;
+      options = Run_options.pairs c.checked_options;
+    }
+  in
+  let outcome =
+    Live_run.Series_watch.with_sequence seq_step (fun () ->
+        run_one_step ~base_flags c)
+  in
   clear_daemon_opt held;
   (st, outcome)
 
