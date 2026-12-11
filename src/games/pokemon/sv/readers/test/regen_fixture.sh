@@ -194,7 +194,15 @@
 # off their digits and named in the file, one with the left side fainted and
 # one with the right card empty; PNG, each redacted to the probed boxes by
 # redact_frame.py with KEEP 'sv\.battle_hp') probed with both cards' bars
-# (write_probe_spec.exe battle-hp-double), shifted as the radar's.
+# (write_probe_spec.exe battle-hp-double), shifted as the radar's. And
+# fixtures/battle-bag-party.probes.jsonl and its .shifted.probes.jsonl:
+# images/battle-bag-party (console A's 640-wide run frames of 2026-12-09 and
+# 12-10, Scarlet and Violet: the Bag's party column with its cursor on row 0
+# as a heal asks "Which Pokémon", and frames with no cursor: the Bag's list,
+# its Use box, the prompt fading in, the field and the action menu; PNG, each
+# redacted to the probed boxes by redact_frame.py with KEEP 'sv\.battle_bag')
+# probed with Battle_bag's boxes and its party cursor
+# (write_probe_spec.exe battle-bag-party), shifted as the radar's.
 #
 # And fixtures/mart.probes.jsonl and its .shifted.probes.jsonl: images/mart
 # (console A's Violet at the Area Three Pokécenter's Mart, 2026-12-09: the
@@ -613,6 +621,19 @@ cp "$here"/images/battle-hp-double/*.png "$bd"
   "$bd/shifted" $(ls *.png))
 (cd "$bd/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/battle-hp-double.shifted.probes.jsonl"
+
+bp="$work/battle-bag-party"
+mkdir -p "$bp/shifted"
+for dir in "$bp" "$bp/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" battle-bag-party > "$dir/spec.json"
+done
+cp "$here"/images/battle-bag-party/*.png "$bp"
+(cd "$bp" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/battle-bag-party.probes.jsonl"
+(cd "$here/images/battle-bag-party" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$bp/shifted" $(ls *.png))
+(cd "$bp/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/battle-bag-party.shifted.probes.jsonl"
 
 np="$work/next-pokemon-prompt"
 mkdir -p "$np/shifted"
