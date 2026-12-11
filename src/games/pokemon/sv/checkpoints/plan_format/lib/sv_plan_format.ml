@@ -142,9 +142,11 @@ let fly ~where args =
   | Ok route -> Ok (T.Action.Fly { from; to_; zoom; route })
   | Error e -> F.error "%scannot fly from %s to %s: %s" where from to_ e
 
+let default_battle_event_timeout_s = 240
+
 (* [trainer_battle]: optional [heal] or [heal_max_uses] ({!Heal_decode}),
    [terastallize], [confirm_intro], [end_on_dialog] and [double] (default
-   false), [moves] and, for a double's partner, [partner_moves]
+   false), [event_timeout_s] (default 240), [moves] and, for a double's partner, [partner_moves]
    ({!Move_slots_decode}). *)
 let trainer_battle ~where args =
   let* () =
@@ -155,6 +157,7 @@ let trainer_battle ~where args =
         "terastallize";
         "confirm_intro";
         "end_on_dialog";
+        "event_timeout_s";
         "double";
         "moves";
         "partner_moves";
@@ -165,6 +168,9 @@ let trainer_battle ~where args =
   let* terastallize = F.bool_or ~where ~default:false "terastallize" args in
   let* confirm_intro = F.bool_or ~where ~default:false "confirm_intro" args in
   let* end_on_dialog = F.bool_or ~where ~default:false "end_on_dialog" args in
+  let* event_timeout_s =
+    int_or ~where ~default:default_battle_event_timeout_s "event_timeout_s" args
+  in
   let* double = F.bool_or ~where ~default:false "double" args in
   let* moves = Move_slots_decode.move_slots ~where args in
   let* partner_moves = Move_slots_decode.partner_move_slots ~where args in
@@ -175,6 +181,7 @@ let trainer_battle ~where args =
          terastallize;
          confirm_intro;
          end_on_dialog;
+         event_timeout_s;
          double;
          moves;
          partner_moves;

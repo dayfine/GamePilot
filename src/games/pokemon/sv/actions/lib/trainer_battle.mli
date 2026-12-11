@@ -14,6 +14,7 @@ val run :
   ?terastallize:bool ->
   ?confirm_intro:bool ->
   ?end_on_dialog:bool ->
+  ?event_timeout_ms:int ->
   ?double:bool ->
   ?moves:int list ->
   ?partner_moves:int list ->
@@ -22,7 +23,7 @@ val run :
   log:(string -> unit) ->
   unit ->
   (unit, string) result
-(** Plays the battle with {!script} over [moves] (a double's partner:
-    {!Partner_moves}): heals by [heal] as {!Heal_policy.Heal_guard} allows (a
-    double's left battler only), Terastallizes, confirms the intro, ends at the
-    talk; a wild battle ([wild_template]) is fought, then fails. *)
+(** Plays the battle with {!script} over [moves] (partner: {!Partner_moves}),
+    heals by [heal] (left battler), Terastallizes, confirms the intro, ends at
+    the talk. Fails on a wild battle ([wild_template]) or when no battle event
+    comes within [event_timeout_ms] (240 s by default). *)
