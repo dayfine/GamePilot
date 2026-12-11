@@ -31,8 +31,8 @@
    alone; given [remember-moves], the summary's moves page and move lists
    ({!Sv_readers.Summary_moves}, {!Sv_readers.Move_list}), the main menu's
    lead card ({!Sv_readers.Menu_highlight}), {!Sv_readers.Dialog_box},
-   {!Sv_readers.Yes_no} and {!Sv_readers.Move_learn_choice}; given [evolution], the evolution scene's boxes
-   ({!Sv_readers.Evolution_scene}), {!Sv_readers.Dialog_box},
+   {!Sv_readers.Yes_no} and {!Sv_readers.Move_learn_choice}; given
+   [evolution], the evolution scene's boxes ({!Sv_readers.Evolution_scene}), {!Sv_readers.Dialog_box},
    {!Sv_readers.Yes_no} and {!Sv_readers.Overworld}; given [white-triangle],
    the hide-and-seek's white triangle ({!Sv_readers.White_triangle}); given
    [battle-status], the lead card's poison badge ({!Sv_readers.Battle_status})

@@ -10,13 +10,19 @@
    (whose labels cover Yes_no's strips: only Move_learn_choice reads it) and
    the list to forget from; and the save's Yes/No over the main menu
    (01.09 testing-1, 2026-12-01, English), which both Yes_no and
-   Move_learn_choice read. Each frame with its colours
+   Move_learn_choice read. And 640-wide run frames of other Yes/Nos and of
+   the choice once more: 09.06 testing-7's choice (Violet, 2026-12-10), a
+   Yes/No on No (Scarlet in Traditional Chinese, 02.12 testing-1,
+   2026-12-03) and on Yes (10.03 testing-2, 2026-12-10), a remember Yes/No in
+   English (03.03 testing-8, 2026-12-07), and the nurse's menu on Cancel
+   (08.06 testing-3, 2026-12-10), which reads as a No. Each frame with its colours
    shifted as another capture card might show it
    (fixtures/remember-moves.shifted.probes.jsonl, named <shift>/<frame>) reads
    the same, but for Dialog_box, whose arrow a darker frame can hide (the
    event's steps press A on a box that stays printing). The worst distance of
    a matched icon to its type's colour is printed, the headroom under
-   Type_icon's 50. No fakes: the probe results are the daemon's on those
+   Type_icon's 50, and Move_learn_choice's least margins to its colour tests
+   over every frame it reads. No fakes: the probe results are the daemon's on those
    frames. *)
 
 open OUnit2
@@ -167,6 +173,25 @@ let expected =
         list =
           Some { kind = Forget_list; cursor = 0; cursor_icon = Icon Normal };
       } );
+    ( "evolution-forget-or-keep-2",
+      { nothing with dialog = Printing; choice = On_forget } );
+    ( "yes-no-on-no",
+      { nothing with dialog = Printing; yes_no = On_no; choice = On_keep } );
+    ( "yes-no-on-yes",
+      { nothing with dialog = Printing; yes_no = On_yes; choice = On_forget } );
+    ( "remember-yes-no-english",
+      {
+        nothing with
+        list =
+          Some { kind = Remember_list; cursor = 2; cursor_icon = Icon Dark };
+        dialog = Finished;
+        yes_no = On_yes;
+        choice = On_forget;
+      } );
+    (* The nurse's four-row menu on its last row, Cancel: both readers take
+       its last two rows for their answers. *)
+    ( "nurse-menu-cancel",
+      { nothing with dialog = Printing; yes_no = On_no; choice = On_keep } );
   ]
 
 let fixture name =
@@ -206,9 +231,7 @@ let choice_strips (_, probes) =
     | On_keep -> ("sv.move_learn_keep", "sv.move_learn_forget")
     | Not_shown -> ("", "")
   in
-  match
-    (Switch.Solid_color.stats m lit, Switch.Solid_color.stats m unlit)
-  with
+  match (Switch.Solid_color.stats m lit, Switch.Solid_color.stats m unlit) with
   | Some l, Some u -> Some (l, u)
   | _ -> None
 
