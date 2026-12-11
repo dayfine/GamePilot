@@ -20,6 +20,10 @@ attempt holds no Start menu: it waits out the in-game delay where it stands, one
 steps up. Lugia (Navel Rock's base) and Deoxys (Birth Island) are talked to like the birds. These
 targets need the MysticTicket or AuroraTicket: the Seagallop from Vermilion sails there.
 
+Mewtwo (Cerulean Cave B1F) makes its battle only on the A after its cry line, so its attempt
+holds no Start menu either: it talks to Mewtwo at once, waits out the in-game delay on the cry
+line and times that A.
+
 It checks the battle intro visually to reset immediately on a non-shiny miss,
 catches the shiny using the Phase 1 catch policy, confirms the shiny star on Summary, and saves
 the game. The run folder keeps the shiny's frames for good, at the intro's verdict and on the Summary
@@ -147,8 +151,8 @@ catch it, check the Summary star, and save manually.
   is refused before any button. Run calibration if attempts consistently miss the target seed or
   advance.
 - The boot offset is the console's; the in-game offset is kept per trigger (`static_talk`,
-  `static_poke_flute`, `static_walk_up`), since a Poké Flute tune or a step lands the advances far
-  from a talk. A trigger that
+  `static_poke_flute`, `static_walk_up`, `static_talk_then_a`), since a Poké Flute tune, a step
+  or Mewtwo's cry line lands the advances far from a talk. A trigger that
   has learned none starts from 0 and corrects it on its first miss.
 - Plan-level parameters (`trigger`, `attempts`, `catch_mode`, `status_move`, `wall_slot`, `medicines`,
   `boot_offset_ms`, `ingame_offset`, `visual_shiny_check`) are configured in the plans; `--options`

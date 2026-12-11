@@ -32,6 +32,9 @@ type t =
   | Static_walk_up
       (** The ["static_rng"] action's ["walk_up"] trigger: Ho-Oh's step onto its
           coord event (["static_walk_up"]). *)
+  | Static_talk_then_a
+      (** The ["static_rng"] action's ["talk_then_a"] trigger: Mewtwo's talk,
+          then the timed A on its cry line (["static_talk_then_a"]). *)
   | Roamer
       (** The roaming legendary's release: Celio's lines after he is given the
           Sapphire, the timed A on the last one (["roamer"]). *)
@@ -46,7 +49,8 @@ val wild : super_rod:bool -> t
 val name : t -> string
 (** The sequence's key in the calibration file: ["wild"], ["super_rod"],
     ["gift"], ["gift_dojo"], ["gift_fossil"], ["gift_eevee"], ["gift_lapras"],
-    ["static_talk"], ["static_poke_flute"], ["static_walk_up"] or ["roamer"]. *)
+    ["static_talk"], ["static_poke_flute"], ["static_walk_up"],
+    ["static_talk_then_a"] or ["roamer"]. *)
 
 val of_name : string -> t option
 (** The sequence of this key; [None] for any other word. *)

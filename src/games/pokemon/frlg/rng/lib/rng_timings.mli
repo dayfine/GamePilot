@@ -77,6 +77,10 @@ val hooh_fixed_duration_ms : int
 (** 4000: Ho-Oh's own share of the in-game wait, in ms: the save load and recap
     only, as [PokemonFRLG_BlindNavigation.cpp]'s HOOH_FIXED_DURATION. *)
 
+val mewtwo_fixed_duration_ms : int
+(** 4200: Mewtwo's own share of the in-game wait, in ms: the save load and recap
+    and the 200 ms talk press, as in [PokemonFRLG_BlindNavigation.cpp]. *)
+
 val super_rod_fixed_duration_ms : int
 (** 4200: the fork's fixed fishing duration, the 4000 ms of loading the save and
     the recap and the 200 ms cast press. *)
@@ -206,6 +210,17 @@ val hooh :
 (** The waits for Ho-Oh on Navel Rock's summit, started by a step: {!static}'s
     advances offset (the fork's DEFAULT_ADVANCES_OFFSET for both), checked
     against {!hooh_fixed_duration_ms} with no extra minimum wait. *)
+
+val mewtwo :
+  frame_model ->
+  seed_delay_ms:int ->
+  advances:int ->
+  use_teachy_tv:bool ->
+  calibrations ->
+  (t, string) result
+(** The waits for Mewtwo in Cerulean Cave, whose battle the A on its cry line
+    starts: {!static}'s advances offset, checked against
+    {!mewtwo_fixed_duration_ms} plus the C++'s 300 ms press gap. *)
 
 val super_rod :
   frame_model ->
