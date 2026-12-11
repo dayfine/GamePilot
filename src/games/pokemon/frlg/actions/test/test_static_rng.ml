@@ -155,8 +155,8 @@ let test_poke_flute_trigger () =
   | Ok _ -> failwith "expected an unknown trigger to fail"
   | Error c ->
       check_eq ~show:Fun.id "unknown trigger"
-        "bad_args: static_rng: trigger is whistle, not talk, poke_flute or \
-         walk_up"
+        "bad_args: static_rng: trigger is whistle, not talk, poke_flute, \
+         walk_up or talk_then_a"
         (Pokemon_engine.Failure.cause_to_string c));
   let target = Result.get_ok (Static_rng.target plan) in
   check_eq ~show:string_of_bool "Snorlax target waits at least 16000 ms" true
@@ -175,6 +175,30 @@ let test_poke_flute_trigger () =
   check_eq ~show:Fun.id "Poke Flute Snorlax blind presses"
     "wait 50075, A 3000/0, wait 333, A 50/1450, B 50/2450, A 200/1300, A \
      200/9800, A 200/4800, A 200/200"
+    cmds
+
+(* Mewtwo: no Start menu hold, the talk, the in-game wait less 4200 ms, the A
+   that starts the battle; a plan names the trigger, a target option picks it. *)
+let test_mewtwo_trigger () =
+  let decoded json = Result.get_ok (Static_rng.decode ~fallback (obj json)) in
+  let named = decoded {|{"species": "mewtwo", "trigger": "talk_then_a"}|} in
+  let picked = decoded {|{"species": "mewtwo", "species_option": "target"}|} in
+  check_eq ~show:string_of_bool "mewtwo's trigger, named and picked" true
+    (named.trigger = Talk_then_a && picked.trigger = Talk_then_a);
+  let cmds =
+    Static_encounter_presses.blind_presses ~trigger:Talk_then_a
+      {
+        seed_delay_ms = 50075;
+        csf_delay_ms = 3333;
+        recap_delay_ms = 1450;
+        teachy_delay_ms = 0;
+        ingame_delay_ms = 20500;
+      }
+    |> List.map command_text |> String.concat ", "
+  in
+  check_eq ~show:Fun.id "Mewtwo blind presses"
+    "wait 50075, A 3000/0, wait 333, A 50/1450, B 50/2450, A 200/16300, A \
+     200/200"
     cmds
 
 (* Ho-Oh: no Start menu hold, the in-game wait less 4000 ms, a step up. *)
@@ -605,6 +629,7 @@ let () =
   test_target_and_presses ();
   test_poke_flute_trigger ();
   test_walk_up_trigger ();
+  test_mewtwo_trigger ();
   test_visual_shiny_and_reset_loop ();
   test_park_shiny ();
   test_legacy_retry_loop ();
