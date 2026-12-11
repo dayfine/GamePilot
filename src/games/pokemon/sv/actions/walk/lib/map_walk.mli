@@ -71,21 +71,13 @@ val estimate_hold_ms : int
 
 val walk_route :
   ?start:Stick_walk.Map_leg.point ->
+  ?confirm:string list ->
   game_steps ->
   name:string ->
   by:Stick_walk.Move_method.t ->
   Stick_walk.Map_leg.waypoint list ->
   (unit, Engine_run.Failure.cause) result
-(** Walk [waypoints] in order using [by]'s physics, from [start] once two reads
-    agree by it ({!Walk_reads.start_at}). Stops early on [Talk_started] or
-    [Battle_started], resumes after [Battle_over]; arrivals on estimates stand
-    on two agreeing reads ({!Arrival_check}). Fails with a [Failure.cause]. *)
-
-val of_travel : Sv_rules.Walk_args.travel -> Stick_walk.Move_method.t
-(** A plan walk's [by]: on foot walks, a ride rides, a dash dashes. *)
-
-val of_point : Sv_rules.Walk_args.point -> Stick_walk.Map_leg.point
-(** A plan walk's map point. *)
-
-val of_waypoint : Sv_rules.Walk_args.waypoint -> Stick_walk.Map_leg.waypoint
-(** A plan walk's waypoint, for {!walk_route}. *)
+(** Walk [waypoints] in order by [by], from [start] once two reads agree by it.
+    Stops early on [Talk_started] or [Battle_started], resumes after
+    [Battle_over]; arrivals stand as {!Arrival_check} says, at the [confirm]
+    waypoints (by name) as {!Confirm_arrival} does. *)
