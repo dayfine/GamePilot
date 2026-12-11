@@ -32,6 +32,11 @@ val encounter :
     shiny's) shows, its intro's reading left in [reading]; false when a step
     fails or {!max_attempts} pass. *)
 
+val flee : log:(string -> unit) -> unit
+(** From a wild battle on Route 1: RUN until the battle ends (a roamer that
+    flees on its first turn ends it too), checked gone, then the overworld
+    settled. Fails as [roamer_not_fled]. Needs the screen facts' probes. *)
+
 val with_stashed_reading :
   log:(string -> unit) ->
   species:string ->
