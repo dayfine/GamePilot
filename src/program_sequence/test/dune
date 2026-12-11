@@ -1,0 +1,9 @@
+(tests
+ (names test_program_sequence)
+ (deps ../../games/pokemon/plza/sequences/language-sweep.sequence.json)
+ (libraries
+  yojson
+  gamepilot.table_test
+  gamepilot.run_options
+  gamepilot.program_registry
+  gamepilot.program_sequence))

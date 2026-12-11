@@ -51,13 +51,16 @@ let walks_28 =
       ~from:(b1f 22 8)
       (target "SeafoamIslands_B2F" [ (22, 7) ])
       [
-        walks South 4 "SeafoamIslands_B1F" (22, 12);
-        walks West 5 "SeafoamIslands_B1F" (17, 12);
-        walks ~warps:true North 3 "SeafoamIslands_B2F" (17, 9);
-        walks South 1 "SeafoamIslands_B2F" (17, 10);
-        walks East 4 "SeafoamIslands_B2F" (21, 10);
-        walks North 3 "SeafoamIslands_B2F" (21, 7);
-        walks East 1 "SeafoamIslands_B2F" (22, 7);
+        walks North 4 "SeafoamIslands_B1F" (22, 4);
+        walks ~to_wall:true West 7 "SeafoamIslands_B1F" (15, 4);
+        walks ~to_wall:true South 11 "SeafoamIslands_B1F" (15, 15);
+        walks West 2 "SeafoamIslands_B1F" (13, 15);
+        walks South 2 "SeafoamIslands_B1F" (13, 17);
+        walks West 9 "SeafoamIslands_B1F" (4, 17);
+        walks ~to_wall:true North 14 "SeafoamIslands_B1F" (4, 3);
+        walks ~warps:true East 3 "SeafoamIslands_B2F" (7, 4);
+        walks East 15 "SeafoamIslands_B2F" (22, 4);
+        walks South 3 "SeafoamIslands_B2F" (22, 7);
       ];
     plan_case "28: to the west of B1F's west boulder" (dropping b1f_east_in)
       ~from:(place fresh "SeafoamIslands_1F" 21 9)
@@ -83,8 +86,8 @@ let walks_29 =
       [
         walks North 4 "SeafoamIslands_B2F" (23, 4);
         walks ~warps:true West 16 "SeafoamIslands_B1F" (7, 3);
-        walks ~to_wall:true West 4 "SeafoamIslands_B1F" (3, 3);
-        walks South 1 "SeafoamIslands_B1F" (3, 4);
+        walks ~to_wall:true South 1 "SeafoamIslands_B1F" (7, 4);
+        walks ~to_wall:true West 4 "SeafoamIslands_B1F" (3, 4);
       ];
     plan_case "29: down B1F's west side" b2f_west_in ~from:(b1f 3 4)
       (target "SeafoamIslands_B1F" [ (3, 12) ])

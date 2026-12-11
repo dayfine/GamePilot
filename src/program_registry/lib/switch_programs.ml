@@ -21,6 +21,14 @@ let game_option games : Run_options.declared =
     doc = "the game whose save data is deleted (by its delete-save icon key)";
   }
 
+let delete_save_states ~first_checkpoint:_ options : Console_state.endpoints =
+  let leaves =
+    match Run_options.find options "game" with
+    | Some g -> Console_state.Switch_home_no_save g
+    | None -> Console_state.Switch_home
+  in
+  { starts_on = Any; leaves }
+
 let delete_save ~games =
   {
     id = "switch.delete-save";
@@ -35,6 +43,7 @@ let delete_save ~games =
     viewport = Native;
     rules = Switch_delete_save;
     options = [ game_option games ];
+    console_states = delete_save_states;
   }
 
 let all ~games = [ delete_save ~games ]

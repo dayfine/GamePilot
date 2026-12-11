@@ -1,12 +1,8 @@
-(** The new game's choices, 00.00-new-game's: the language, the look and the
-    name, and whether 00.00-new-game can play them. Ported from
-    PokemonLZA_AutoStoryNewGame.h and .cpp (branch [lab/dev-plza-slice1]): its
-    languages in the list's order, each one's tag, entry and name limit, its
-    defaults (English, look 1, "Kosmos") and its refusals.
-
-    Simplified Chinese's keyboard opens in Pinyin; 00.00-new-game presses its
-    English key first, as the fork does ({!Letters_mode}), and types on the
-    Latin page there. *)
+(** New-game choices: language, look and name, and whether the intro can play
+    them. Ported from PokemonLZA_AutoStoryNewGame.h and .cpp: languages in list
+    order, name limits, defaults (English, look 1, "Kosmos") and refusals.
+    Simplified Chinese and Korean keyboards switch to English mode first
+    ({!Letters_mode}). *)
 
 (** In the language list's order: down the left column, then the right one. *)
 type language =
@@ -26,8 +22,9 @@ type language_info = {
   list_entry : int;  (** Its entry in the language list, 0 to 9. *)
   name_limit : int;  (** The name keyboard's limit: 12, or 6 in East Asian. *)
   typed : bool;
-      (** Whether 00.00-new-game types a name on its keyboard: not Korean's
-          (Hangul). *)
+      (** Whether the intro types a name on this language's keyboard (true for
+          all languages; Simplified Chinese and Korean switch to English mode
+          first). *)
 }
 (** What 00.00-new-game needs to know of a language. *)
 
