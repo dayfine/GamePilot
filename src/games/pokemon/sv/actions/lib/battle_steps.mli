@@ -18,7 +18,6 @@ val probes :
 val make :
   ?terastallize:bool ->
   ?confirm_intro:bool ->
-  ?may_not_start:bool ->
   ?double:bool ->
   ?turn:Double_turn.t ->
   ?end_on_dialog:bool ->
@@ -29,5 +28,5 @@ val make :
   unit Pokemon_battle.Battle.game_steps
 (** Live {!Pokemon_battle.Battle.game_steps} for SV battles (subscribe {!probes}
     with matching flags first): Terastallizing, intro confirmation, a double's
-    targets, dialog-ended battles, "Use next Pokemon?" prompts and, with
-    [may_not_start], an overworld before any battle as its end. *)
+    targets (each move moving [turn] to the next battler), dialog-ended battles
+    and wild-battle "Use next Pokemon?" prompts. *)

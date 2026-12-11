@@ -16,11 +16,6 @@ type waits = { post_battle_a_after_ms : int; idle_limit_ms : int }
 
 let waits = { post_battle_a_after_ms = 65_000; idle_limit_ms = 30_000 }
 
-(* How long the overworld must stay, nothing pressed, before a battle that may
-   not start counts as not started: a battle's intro can show the overworld for
-   a moment ({!poll_screen}). *)
-let no_battle_hold_ms = 3_000
-
 let overworld_shown () =
   Option.fold ~none:false ~some:Overworld.shown (read_frame ())
 
@@ -78,43 +73,31 @@ let confirm holds ev =
   | Some m when holds m -> `Event ev
   | Some _ | None -> `Retry
 
-(* The overworld, still there after {!no_battle_hold_ms} with nothing
-   pressed: a battle that may not start did not. *)
-let no_battle () =
-  wait_ms no_battle_hold_ms;
-  if overworld_shown () then `Event B.Battle_over else `Retry
-
-let before_battle ~seen_battle ~may_not_start m =
-  if may_not_start && Overworld.shown m then no_battle ()
-  else poll_menu ~seen_battle
-
-let after_battle ~seen_battle ~end_on_dialog ~wild m =
-  if end_on_dialog && closing_line m then confirm closing_line B.Battle_over
+let poll_screen ~seen_battle ~end_on_dialog ~wild m =
+  if Option.is_some (Battle_menu.read m) then (
+    seen_battle := true;
+    `Event B.Action_menu)
+  else if Option.is_some (Battle_party_menu.read m) then
+    confirm_switch_in ~seen_battle
+  else if not !seen_battle then poll_menu ~seen_battle
+  else if end_on_dialog && closing_line m then
+    confirm closing_line B.Battle_over
   else if wild && use_next_prompt m then `Event B.Use_next
   else if Overworld.shown m then (
     wait_ms settle_ms;
     if overworld_shown () then `Event B.Battle_over else `Retry)
   else poll_menu ~seen_battle
 
-let poll_screen ~seen_battle ~may_not_start ~end_on_dialog ~wild m =
-  if Option.is_some (Battle_menu.read m) then (
-    seen_battle := true;
-    `Event B.Action_menu)
-  else if Option.is_some (Battle_party_menu.read m) then
-    confirm_switch_in ~seen_battle
-  else if not !seen_battle then before_battle ~seen_battle ~may_not_start m
-  else after_battle ~seen_battle ~end_on_dialog ~wild m
-
 (* An evolution after the battle is {!Battle_level_up_steps}' to answer: the
    B pressed below would cancel it. A loss fails the battle once it still
    shows a moment later ({!confirm}). *)
-let poll_event ~seen_battle ~may_not_start ~end_on_dialog ~wild =
+let poll_event ~seen_battle ~end_on_dialog ~wild =
   match read_frame () with
   | Some m when !seen_battle && Evolution_scene.read m = Before ->
       `Event B.Evolution
   | Some m when !seen_battle && Battle_blackout.shown m ->
       confirm Battle_blackout.shown (B.Stalled Battle_blackout.reason)
-  | Some m -> poll_screen ~seen_battle ~may_not_start ~end_on_dialog ~wild m
+  | Some m -> poll_screen ~seen_battle ~end_on_dialog ~wild m
   | None -> poll_menu ~seen_battle
 
 (* An intro line is pressed only if it still shows, with no battle screen up,
@@ -139,24 +122,18 @@ let printing_line () =
       && not (Battle_intro.battle_screen m)
   | None -> false
 
-(* Before a battle that may not start, A through the talk to it, as the fork's
-   clear_dialog to a battle (STOP_BATTLE). *)
-let advance_button ~seen_battle ~confirm_intro ~may_not_start ~end_on_dialog
-    ~start now =
+let advance_button ~seen_battle ~confirm_intro ~end_on_dialog ~start now =
   if !seen_battle && end_on_dialog && printing_line () then None
   else if !seen_battle then
     Some
       (if now - start >= waits.post_battle_a_after_ms then Wire.A else Wire.B)
   else if confirm_intro then intro_button ()
-  else if may_not_start then Some Wire.A
   else Some Wire.B
 
 (* Presses the advance button if there is one; the time of the last press. *)
-let advance ~seen_battle ~confirm_intro ~may_not_start ~end_on_dialog ~start
-    last_press =
+let advance ~seen_battle ~confirm_intro ~end_on_dialog ~start last_press =
   match
-    advance_button ~seen_battle ~confirm_intro ~may_not_start ~end_on_dialog
-      ~start (now_ms ())
+    advance_button ~seen_battle ~confirm_intro ~end_on_dialog ~start (now_ms ())
   with
   | Some button ->
       press ~cooldown_ms:dialog_cooldown_ms button;
@@ -172,15 +149,11 @@ let stall_reason () =
     "nothing to press for %d s: no intro line, battle menu or party list"
     (waits.idle_limit_ms / ms_per_s)
 
-let next_event ~seen_battle ~confirm_intro ~may_not_start ~end_on_dialog ~wild
-    ~timeout_ms =
+let next_event ~seen_battle ~confirm_intro ~end_on_dialog ~wild ~timeout_ms =
   let start = now_ms () in
   let deadline = start + timeout_ms in
-  let press_next =
-    advance ~seen_battle ~confirm_intro ~may_not_start ~end_on_dialog ~start
-  in
   let rec loop last_press =
-    match poll_event ~seen_battle ~may_not_start ~end_on_dialog ~wild with
+    match poll_event ~seen_battle ~end_on_dialog ~wild with
     | `Event ev -> ev
     | `Retry -> loop last_press
     | `Advance when now_ms () >= deadline -> B.Timed_out
@@ -189,7 +162,9 @@ let next_event ~seen_battle ~confirm_intro ~may_not_start ~end_on_dialog ~wild
        over. *)
     | `Advance when now_ms () - last_press >= waits.idle_limit_ms ->
         B.Stalled (stall_reason ())
-    | `Advance -> loop (press_next last_press)
+    | `Advance ->
+        loop
+          (advance ~seen_battle ~confirm_intro ~end_on_dialog ~start last_press)
   in
   loop start
 
@@ -274,15 +249,13 @@ let answer_use_next yes =
     press ~cooldown_ms:dialog_cooldown_ms Wire.A)
   else press ~cooldown_ms:dialog_cooldown_ms Wire.B
 
-let make ?(terastallize = false) ?(confirm_intro = false)
-    ?(may_not_start = false) ?(double = false) ?(turn = Double_turn.create ())
-    ?(end_on_dialog = false) ?(wild = false) ~picture ~log () :
-    unit B.game_steps =
+let make ?(terastallize = false) ?(confirm_intro = false) ?(double = false)
+    ?(turn = Double_turn.create ()) ?(end_on_dialog = false) ?(wild = false)
+    ~picture ~log () : unit B.game_steps =
   let seen_battle = ref false in
   let terastallized = ref false in
   {
-    next_event =
-      next_event ~seen_battle ~confirm_intro ~may_not_start ~end_on_dialog ~wild;
+    next_event = next_event ~seen_battle ~confirm_intro ~end_on_dialog ~wild;
     use_move = use_move ~log ~double ~turn ~terastallize ~terastallized;
     switch_to = (fun ~slot:_ -> false);
     send_in = Battle_send_in.send_in ~log ~double;

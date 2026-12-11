@@ -255,66 +255,6 @@ let test_ignores_overworld_before_first_menu _ =
   assert_that res (equal_to (Ok ()));
   assert_that !attacked (equal_to ~printer:string_of_bool true)
 
-(* A battle that may not start: A through the talk, and the overworld that
-   stays ends the event with no battle and no press while it shows. *)
-let test_may_not_start_ends_at_overworld _ =
-  let state = ref `Talk in
-  let a_in_talk = ref 0 in
-  let presses_in_overworld = ref 0 in
-  let on_submit cmds =
-    match (!state, first_button cmds) with
-    | `Talk, Some Wire.A ->
-        incr a_in_talk;
-        if !a_in_talk >= 3 then state := `Overworld
-    | `Overworld, Some _ -> incr presses_in_overworld
-    | _ -> ()
-  in
-  let current_frame () =
-    match !state with `Talk -> blank_m | `Overworld -> overworld_m
-  in
-  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
-  let res =
-    run_scripted ~on_submit ~current_frame (fun () ->
-        Trainer_battle.run ~may_not_start:true ~picture ~log:ignore ())
-  in
-  assert_that res (equal_to (Ok ()));
-  assert_that !a_in_talk (equal_to ~printer:string_of_int 3);
-  assert_that !presses_in_overworld (equal_to ~printer:string_of_int 0)
-
-(* A battle that may not start, which does: a moment of overworld in its intro
-   does not end it, and the battle is fought. *)
-let test_may_not_start_fights_a_battle_that_starts _ =
-  let state = ref `Talk in
-  let reads_in_flash = ref 0 in
-  let attacked = ref false in
-  let on_submit cmds =
-    match (!state, first_button cmds) with
-    | `Talk, Some Wire.A -> state := `Flash
-    | `Battle_menu, Some Wire.A -> state := `Move_menu
-    | `Move_menu, Some Wire.A ->
-        attacked := true;
-        state := `Overworld
-    | _ -> ()
-  in
-  let current_frame () =
-    match !state with
-    | `Talk -> blank_m
-    | `Flash ->
-        incr reads_in_flash;
-        if !reads_in_flash > 1 then state := `Battle_menu;
-        overworld_m
-    | `Battle_menu -> battle_menu_m 0
-    | `Move_menu -> move_menu_m 0
-    | `Overworld -> overworld_m
-  in
-  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
-  let res =
-    run_scripted ~on_submit ~current_frame (fun () ->
-        Trainer_battle.run ~may_not_start:true ~picture ~log:ignore ())
-  in
-  assert_that res (equal_to (Ok ()));
-  assert_that !attacked (equal_to ~printer:string_of_bool true)
-
 (* A stray A left the move list open before the first action menu: B backs
    out to the action menu, which then attacks. *)
 let test_backs_out_of_an_open_move_list _ =
@@ -1345,10 +1285,6 @@ let () =
            "disabled move backing out to action menu rotates to slot 2"
            >:: test_disabled_move_backs_out_and_rotates;
            "a plan's moves are tried in its order" >:: test_plan_moves_in_order;
-           "a battle that may not start ends at the overworld"
-           >:: test_may_not_start_ends_at_overworld;
-           "a battle that may not start is fought when it starts"
-           >:: test_may_not_start_fights_a_battle_that_starts;
            "forced switch-in selects party slot 1" >:: test_forced_switch_in;
            "heals from Bag when active HP is low" >:: test_heals_when_hp_low;
            "guards: a heal loop broken after two heals"

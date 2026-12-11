@@ -216,7 +216,6 @@ type action = Sv_rules.Action.t =
       heal : heal_rule list;
       terastallize : bool;
       confirm_intro : bool;
-      may_not_start : bool;
       end_on_dialog : bool;
       double : bool;
       moves : int list;
@@ -844,7 +843,6 @@ let decode_cases =
                heal = [];
                terastallize = false;
                confirm_intro = false;
-               may_not_start = false;
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
@@ -866,7 +864,6 @@ let decode_cases =
                  ];
                terastallize = false;
                confirm_intro = false;
-               may_not_start = false;
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
@@ -879,7 +876,6 @@ let decode_cases =
                heal = [];
                terastallize = true;
                confirm_intro = false;
-               may_not_start = false;
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
@@ -902,7 +898,6 @@ let decode_cases =
                  ];
                terastallize = true;
                confirm_intro = false;
-               may_not_start = false;
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
@@ -915,20 +910,6 @@ let decode_cases =
                heal = [];
                terastallize = false;
                confirm_intro = true;
-               may_not_start = false;
-               end_on_dialog = false;
-               double = false;
-               moves = [ 0; 2; 3; 1 ];
-               partner_moves = None;
-             });
-    "trainer battle may not start"
-    >:: decodes_to "trainer_battle" {|{"may_not_start": true}|}
-          (Trainer_battle
-             {
-               heal = [];
-               terastallize = false;
-               confirm_intro = false;
-               may_not_start = true;
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
@@ -942,7 +923,6 @@ let decode_cases =
                heal = [];
                terastallize = false;
                confirm_intro = true;
-               may_not_start = false;
                end_on_dialog = true;
                double = false;
                moves = [ 0; 2; 3; 1 ];
@@ -955,7 +935,6 @@ let decode_cases =
                heal = [];
                terastallize = false;
                confirm_intro = true;
-               may_not_start = false;
                end_on_dialog = false;
                double = true;
                moves = [ 0; 2; 3; 1 ];
@@ -968,7 +947,6 @@ let decode_cases =
                heal = [];
                terastallize = false;
                confirm_intro = false;
-               may_not_start = false;
                end_on_dialog = false;
                double = false;
                moves = [ 1; 0 ];
@@ -982,7 +960,6 @@ let decode_cases =
                heal = [];
                terastallize = false;
                confirm_intro = false;
-               may_not_start = false;
                end_on_dialog = false;
                double = true;
                moves = [ 0; 2; 3; 1 ];
@@ -1028,7 +1005,6 @@ let decode_cases =
                  ];
                terastallize = false;
                confirm_intro = false;
-               may_not_start = false;
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
@@ -1059,7 +1035,6 @@ let decode_cases =
                  ];
                terastallize = false;
                confirm_intro = false;
-               may_not_start = false;
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];

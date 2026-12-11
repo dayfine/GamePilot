@@ -5,8 +5,8 @@
   "metadata": {
     "phase": "testing",
     "retries": 1,
-    "source": "PA 073, PokemonSV_AutoStory_Segment_29.cpp (checkpoint_73); Nemona's battle as PA 075 (Segment_30.cpp); the heal is GamePilot's own, as 09.01",
-    "notes": "From MC Sledge's stage (10.02's end), flies to Montenevera Pokecenter and heals as 09.01, since the Gym test leaves the party hurt, then walks 10.01's legs to the receptionist and beats Ryme. Nemona battles right after on some saves (Violet's, not Scarlet's); the event ends at the lobby when she does not. Ends in the lobby or after her battle."
+    "source": "PA 073, PokemonSV_AutoStory_Segment_29.cpp (checkpoint_73); the heal is GamePilot's own, as 09.01",
+    "notes": "From MC Sledge's stage (10.02's end), flies to Montenevera Pokecenter and heals as 09.01, since the Gym test leaves the party hurt, then walks 10.01's legs to the receptionist and beats Ryme. On Violet, Nemona's battle follows at once and is fought in the same event (the fork meets her at Glaseado, PA 075). Ends in the lobby, or after Nemona."
   },
   "checkpoint": {
     "id": "10.03-ryme",
@@ -90,32 +90,13 @@
       {
         "id": "ryme_battle",
         "kind": "trainer_battle",
-        "time_limit_s": 900,
-        "why": "the receptionist's talk (A at its prompt), Ryme's talk and her double battle, to the talk after it, as the fork's STOP_DIALOG. The lead: slots 0 and 1 (Fire), then 3 (Dark). A potion on the lead under 35% HP",
+        "time_limit_s": 1500,
+        "why": "the receptionist's talk (A at its prompt), Ryme's double battle and the talk and badge after it, as the fork's mash of A to the overworld; where Nemona battles right after (Violet), her battle too, so 1500 s. The lead: slots 0 and 1 (Fire), then 3 (Dark). A potion on the lead under 35% HP",
         "args": {
           "double": true,
           "confirm_intro": true,
           "moves": [0, 1, 3],
           "partner_moves": [3, 1],
-          "heal": [
-            {
-              "use": "hp",
-              "when": "hp_below",
-              "hp_below": 35,
-              "max_uses": 10
-            }
-          ],
-          "end_on_dialog": true
-        }
-      },
-      {
-        "id": "nemona_battle",
-        "kind": "trainer_battle",
-        "time_limit_s": 900,
-        "why": "the talk after Ryme and the badge (A), then Nemona's talk and single battle on saves with one badge more, as the fork's clear_dialog to a battle and run_trainer_battle_press_A; elsewhere the lobby's overworld ends it. Her team's types are unknown: the lead's slots 0, 1, 3, then 2. A potion under 35% HP",
-        "args": {
-          "may_not_start": true,
-          "moves": [0, 1, 3, 2],
           "heal": [
             {
               "use": "hp",
