@@ -1,8 +1,6 @@
-(* GamePilot's own. The colour range, sizes and score bound come from the
-   test's frames (Glaseado's runs): at 1080p badges score 0 to 55 (67
-   shifted), anything else 91 or more (an Ice Tera raid's crystal 99, a scene's
-   flash 92). The portrait's centre is a circle fitted to its red ring in four
-   1080p captures: 23 px left of and above the badge's centre in each. *)
+(* GamePilot's own. At 1080p badges score 67 at most (shifted included),
+   anything else 91 or more. The portrait's centre is 23 px left of and above
+   the badge's. *)
 
 type icon = {
   x : float;

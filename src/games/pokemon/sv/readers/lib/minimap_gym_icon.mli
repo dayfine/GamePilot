@@ -19,8 +19,8 @@ type icon = {
 
 val template : string
 (** ["src/games/pokemon/sv/assets/templates/gym_badge_ice.png"] from the repo
-    root: the badge's blob in this filter's range, cropped from a 1080p capture
-    (the test image [failure-ne] at (1765, 921), 33x34). *)
+    root: the badge's blob in this filter's range, cropped from a 1080p capture.
+*)
 
 val id : string
 (** Probe id (["sv.minimap_gym_icon"]). *)

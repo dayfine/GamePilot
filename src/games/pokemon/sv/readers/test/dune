@@ -568,6 +568,7 @@
   (glob_files fixtures/*.jsonl))
  (libraries
   ounit2
+  matchers
   gamepilot.effects
   gamepilot.wire
   gamepilot.switch

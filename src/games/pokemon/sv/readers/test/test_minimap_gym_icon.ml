@@ -12,6 +12,7 @@
    the weakest badge read and the strongest other blob is printed. *)
 
 open OUnit2
+open Matchers
 open Sv_readers
 
 let read (probes : (string * Wire.probe_result) list) =
@@ -58,25 +59,31 @@ let frames = fixture "gym-icon"
 let shifted = fixture "gym-icon.shifted"
 let shifts = 9
 let listed = List.length icons + List.length none
-let count_is n list _ = assert_equal ~printer:string_of_int n (List.length list)
+let count_is n list _ = assert_that list (size_is n)
+let is_listed name = List.mem_assoc name icons || List.mem name none
+
+let is_icon (x, y, deg) =
+  is_some_and
+    (all_of
+       [
+         field
+           (fun (i : Minimap_gym_icon.icon) -> i.x)
+           (float_equal ~epsilon:near_px x);
+         field
+           (fun (i : Minimap_gym_icon.icon) -> i.y)
+           (float_equal ~epsilon:near_px y);
+         field
+           (fun (i : Minimap_gym_icon.icon) -> i.bearing_deg)
+           (float_equal ~epsilon:near_deg deg);
+       ])
 
 let assert_reads path probes =
   let name = frame_name path in
-  match (List.assoc_opt name icons, read probes) with
-  | Some (x, y, deg), Some icon ->
-      assert_bool
-        (Printf.sprintf
-           "%s: icon at (%.1f, %.1f) %.1f deg, read (%.1f, %.1f) %.1f deg" name
-           x y deg icon.x icon.y icon.bearing_deg)
-        (Float.abs (icon.x -. x) <= near_px
-        && Float.abs (icon.y -. y) <= near_px
-        && Float.abs (icon.bearing_deg -. deg) <= near_deg)
-  | Some _, None -> assert_failure (name ^ ": no icon read")
-  | None, Some icon ->
-      assert_failure
-        (Printf.sprintf "%s: an icon read at (%.0f, %.0f), score %.1f, is none"
-           name icon.x icon.y icon.score)
-  | None, None -> assert_bool (name ^ ": not listed") (List.mem name none)
+  match List.assoc_opt name icons with
+  | Some expected -> assert_that (read probes) (is_icon expected)
+  | None ->
+      assert_that (is_listed name) (equal_to ~msg:(name ^ ": not listed") true);
+      assert_that (read probes) is_none
 
 let case (path, probes) = path >:: fun _ -> assert_reads path probes
 
@@ -84,23 +91,23 @@ let every_frame_listed _ =
   List.iter
     (fun (path, _) ->
       let name = frame_name path in
-      assert_bool (name ^ ": not listed")
-        (List.mem_assoc name icons || List.mem name none))
+      assert_that (is_listed name) (equal_to ~msg:(name ^ ": not listed") true))
     frames
 
 let distance_is_from_centre _ =
-  match
-    List.find_opt (fun (p, _) -> frame_name p = "gym-se-far") frames
-    |> Option.map snd |> Option.map read
-  with
-  | Some (Some icon) ->
-      let cx, cy = Minimap_gym_icon.centre in
-      assert_equal ~printer:string_of_float
-        (Float.round (Float.hypot (icon.x -. cx) (icon.y -. cy)))
-        (Float.round icon.distance_px)
-  | _ -> assert_failure "gym-se-far: no icon read"
+  let cx, cy = Minimap_gym_icon.centre in
+  assert_that
+    (List.find_map
+       (fun (p, probes) ->
+         if frame_name p = "gym-se-far" then read probes else None)
+       frames)
+    (is_some_and (fun (icon : Minimap_gym_icon.icon) ->
+         assert_that
+           (Float.round icon.distance_px)
+           (float_equal
+              (Float.round (Float.hypot (icon.x -. cx) (icon.y -. cy))))))
 
-let missing_probes _ = assert_equal None (read [])
+let missing_probes _ = assert_that (read []) is_none
 
 let scores probes =
   List.filter_map
