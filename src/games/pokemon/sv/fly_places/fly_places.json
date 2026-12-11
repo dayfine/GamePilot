@@ -38,7 +38,8 @@
     },
     "west_province_area_one_central_pokecenter": {
       "region": "paldea",
-      "note": "West Province (Area One)'s central Pokecenter, where 02.20 ends (west_province_one map (600, 907)); no fly measured to it yet"
+      "at": [-772, 88],
+      "note": "West Province (Area One)'s central Pokecenter, where 02.20 ends (west_province_one map (600, 907)): placed from Cortondo (West) Pokecenter's icon on that map (1243, 1282), 643 px west and 375 px north of it, at 2.55 map px per px of this table as glaseado_mountain_pokecenter's note measures it, then moved by the snap of 12.01 testing-2 from montenevera_gym (26 px west, 6 north); testing-1 stopped with no Pokecenter icon within 120 px"
     },
     "west_province_area_one_north_pokecenter": {
       "region": "paldea",

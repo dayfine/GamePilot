@@ -1,0 +1,156 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own route, from the user's hand drive of 2026-12-11 (padbridge, tulip.tsv) from West Province (Area One) Central Pokecenter towards Alfornada; its positions read on west_province_one from a replay's minimap",
+    "notes": "Draft. From Montenevera Gym's lobby (the save until Grusha's checkpoints exist) flies to West Province (Area One) Central Pokecenter and rides the user's drive: 02.21's road south, then the valley road south-south-east to above the ledges west of Cortondo, confirmed on the map. The ride on to Alfornada continues on the south_province_six mosaic."
+  },
+  "checkpoint": {
+    "id": "12.01-ride-towards-alfornada",
+    "title": "Fly to Area One Central and ride the valley road south",
+    "events": [
+      {
+        "id": "leave_gym",
+        "kind": "walk",
+        "why": "backward out of Montenevera Gym's lobby, as 08.06 leaves Medali's: 5.2 s down, then 3 s for the load",
+        "args": {
+          "sticks": [
+            [0, -1, 5200],
+            [0, 0, 3000]
+          ]
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "mash_until_overworld",
+        "why": "the overworld outside the Gym's door; B waits out the load and never starts a talk",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "fly_to_area_one_central",
+        "kind": "fly",
+        "why": "to West Province (Area One) Central Pokecenter, where the user's drive to Alfornada starts",
+        "args": {
+          "from": "montenevera_gym",
+          "to": "west_province_area_one_central_pokecenter"
+        }
+      },
+      {
+        "id": "ride_valley_road",
+        "kind": "walk",
+        "time_limit_s": 600,
+        "why": "02.21's road south of the Pokecenter, then the valley road south-south-east as the user's drive (positions from a replay's minimap), to above the ledges west of Cortondo (confirmed on the map); its wild battles start on Flamethrower (move slot 1), as 11.01's",
+        "args": {
+          "map": "west_province_one",
+          "by": "ride",
+          "start": [606, 908],
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "road_01",
+              "to": [622, 914],
+              "radius": 8
+            },
+            {
+              "name": "road_02",
+              "to": [622, 928],
+              "radius": 8
+            },
+            {
+              "name": "road_03",
+              "to": [616, 943],
+              "radius": 8
+            },
+            {
+              "name": "road_04",
+              "to": [610, 959],
+              "radius": 8
+            },
+            {
+              "name": "road_05",
+              "to": [601, 968],
+              "radius": 8
+            },
+            {
+              "name": "road_06",
+              "to": [592, 977],
+              "radius": 8
+            },
+            {
+              "name": "road_07",
+              "to": [579, 982],
+              "radius": 8
+            },
+            {
+              "name": "road_08",
+              "to": [564, 987],
+              "radius": 8
+            },
+            {
+              "name": "junction",
+              "to": [540, 998],
+              "radius": 6
+            },
+            {
+              "name": "valley_road_0",
+              "to": [550, 1016],
+              "radius": 6
+            },
+            {
+              "name": "valley_road_1",
+              "to": [564, 1033],
+              "radius": 8
+            },
+            {
+              "name": "valley_road_2",
+              "to": [600, 1080],
+              "radius": 8
+            },
+            {
+              "name": "valley_road_3",
+              "to": [629, 1128],
+              "radius": 8
+            },
+            {
+              "name": "valley_road_4",
+              "to": [668, 1174],
+              "radius": 8
+            },
+            {
+              "name": "valley_road_5",
+              "to": [707, 1217],
+              "radius": 8
+            },
+            {
+              "name": "valley_road_6",
+              "to": [739, 1268],
+              "radius": 8
+            },
+            {
+              "name": "valley_road_7",
+              "to": [749, 1298],
+              "radius": 8
+            },
+            {
+              "name": "valley_road_8",
+              "to": [756, 1323],
+              "radius": 8
+            },
+            {
+              "name": "above_ledges",
+              "to": [764, 1363],
+              "radius": 6,
+              "confirm": true
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
