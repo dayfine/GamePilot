@@ -21,6 +21,31 @@
         {"item": "revive", "price": 2000},
         {"item": "poke-doll", "price": 300}
       ]
+    },
+    {
+      "badges": 5,
+      "note": "Medali (West) Pokecenter's list, read off console A (Scarlet, 5 badges: Katy, Brassius, Iono, Kofu, Larry, 2026-12-10): 19 rows; down from the last row wraps to the top. Since the 3-badge list it adds Hyper Potion, Ultra Ball, Repeat Ball, Nest Ball, Luxury Ball and Dive Ball (at 4 badges, 08.06's frames at the same shop show Repeat Ball and Nest Ball but no Hyper Potion).",
+      "stock": [
+        {"item": "potion", "price": 200},
+        {"item": "super-potion", "price": 700},
+        {"item": "hyper-potion", "price": 1500},
+        {"item": "poke-ball", "price": 200},
+        {"item": "great-ball", "price": 600},
+        {"item": "ultra-ball", "price": 800},
+        {"item": "heal-ball", "price": 300},
+        {"item": "net-ball", "price": 1000},
+        {"item": "repeat-ball", "price": 1000},
+        {"item": "nest-ball", "price": 1000},
+        {"item": "luxury-ball", "price": 3000},
+        {"item": "dive-ball", "price": 1000},
+        {"item": "antidote", "price": 200},
+        {"item": "burn-heal", "price": 200},
+        {"item": "ice-heal", "price": 200},
+        {"item": "awakening", "price": 200},
+        {"item": "paralyze-heal", "price": 200},
+        {"item": "revive", "price": 2000},
+        {"item": "poke-doll", "price": 300}
+      ]
     }
   ]
 }

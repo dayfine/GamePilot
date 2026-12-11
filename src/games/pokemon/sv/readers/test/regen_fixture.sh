@@ -70,10 +70,14 @@
 # 2026-12-06, 640-wide run frames: the main menu, the summary's info and moves
 # pages, the moves page's menu, the remember list at its top and scrolled,
 # its Yes/No and message, the forget prompt, the forget list and its Yes/No,
-# the messages after, and the moves page with the move learned; and three
-# 640-wide run frames of Violet in English, 09.06 testing-6 of 2026-12-10: an
+# the messages after, and the moves page with the move learned; and 640-wide
+# run frames of Violet in English, 09.06 testing-6 of 2026-12-10: an
 # evolution's move offer, its forget-or-keep choice and its list to forget
-# from, and 01.09 testing-1's save Yes/No of 2026-12-01) probed with the remember_moves event's readers and Move_learn_choice
+# from, 09.06 testing-7's choice, 01.09 testing-1's save Yes/No of
+# 2026-12-01, a remember Yes/No (03.03 testing-8, 2026-12-07), and of other
+# Yes/Nos: Scarlet's on No (02.12 testing-1, 2026-12-03) and on Yes (10.03
+# testing-2), and the nurse's menu on Cancel (08.06 testing-3)) probed with
+# the remember_moves event's readers and Move_learn_choice
 # (write_probe_spec.exe remember-moves), shifted as the radar's. And
 # fixtures/battle-menu.probes.jsonl and its .shifted.probes.jsonl:
 # images/battle-menu (console A's battle menus over South Province (Area
@@ -212,7 +216,15 @@
 # one frame the 1080p failure.png of the run that read it as a box, and a
 # stage floor; 640 wide but that one; PNG, each redacted to the probed boxes
 # by redact_frame.py with KEEP 'sv\.dialog') probed with Dialog_box
-# (write_probe_spec.exe dialog-box), shifted as the radar's.
+# (write_probe_spec.exe dialog-box), shifted as the radar's. And
+# fixtures/destination-marker.probes.jsonl and its .shifted.probes.jsonl:
+# images/minimap-destination-marker (console A's and B's run frames of
+# 2026-12-05 to 12-10 with the destination marker or the story's objective
+# marker on the minimap: five 1080p failure.png, four 640-wide frames; PNG,
+# each redacted to the probed box by redact_frame.py with KEEP
+# 'sv\.minimap_destination') probed with Minimap_destination_marker
+# (write_probe_spec.exe destination-marker), the two templates beside the
+# spec, shifted as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -607,3 +619,19 @@ cp "$here"/images/dialog-box/*.png "$dbx"
   "$dbx/shifted" $(ls *.png))
 (cd "$dbx/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/dialog-box.shifted.probes.jsonl"
+
+dm="$work/destination-marker"
+mkdir -p "$dm/shifted"
+for dir in "$dm" "$dm/shifted"; do
+  cp games/pokemon/sv/assets/templates/destination_marker.png "$dir"
+  cp games/pokemon/sv/assets/templates/destination_marker_yellow.png "$dir"
+  "_build/default/$here/write_probe_spec.exe" destination-marker > "$dir/spec.json"
+done
+mkdir -p "$dm/frames"
+cp "$here"/images/minimap-destination-marker/*.png "$dm/frames"
+(cd "$dm" && "$tool" --spec spec.json --viewport native $(ls -d frames/*.png)) \
+  > "$here/fixtures/destination-marker.probes.jsonl"
+(cd "$here/images/minimap-destination-marker" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$dm/shifted" $(ls *.png))
+(cd "$dm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/destination-marker.shifted.probes.jsonl"

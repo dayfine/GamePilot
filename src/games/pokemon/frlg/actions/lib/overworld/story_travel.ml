@@ -88,6 +88,7 @@ let actions t =
     ("level", Story_grind.level t);
     ("setup_battle", Setup_battle.run t);
     ("waterfall", Waterfall.run t);
+    ("cut_from_party", Party_field_move.run ~move:"cut" t);
     ("league_top_up", League_actions.league_top_up t);
     ("hall_of_fame", League_actions.hall_of_fame t);
   ]
@@ -106,6 +107,7 @@ let party_moves_kept =
     "level";
     "setup_battle";
     "waterfall";
+    "cut_from_party";
     "league_top_up";
     "hall_of_fame";
   ]

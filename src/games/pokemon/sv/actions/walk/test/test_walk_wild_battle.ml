@@ -692,6 +692,22 @@ let test_refused_wild_move_falls_back_to_the_next _ =
     (first 7 (no_waits pressed))
     (buttons [ "A"; "Down"; "A"; "A"; "Down"; "A"; "B" ])
 
+(* Violet's 09.07 testing-7: the battle's opening flash read as
+   the move menu on Flamethrower, so its A (which took Fight) started
+   Flamethrower's 2 s. The menu opened on Torch Song, Down went back to
+   Flamethrower, and it was called refused on sight, with no A on it, and
+   Tackle was used on a Ghost. Steering drops the old A: A on Flamethrower. *)
+let test_steer_drops_an_earlier_a _ =
+  let flash = { blank with move = Some 1; until_a = true } in
+  let res, pressed, lines =
+    check ~wild_move:1 [ flash; cursor_on 0; move_at 1; dialog; overworld ]
+  in
+  assert_that res battle_over;
+  assert_that
+    (List.exists (String.ends_with ~suffix:"refused (no PP left?).") lines)
+    (equal_to false);
+  assert_that (first 4 (no_waits pressed)) (buttons [ "A"; "Down"; "A"; "B" ])
+
 (* Each turn starts on the walk's move again. *)
 let test_wild_move_holds_every_turn _ =
   let turn = [ menu 0; cursor_on 0; move_at 1; dialog ] in
@@ -990,6 +1006,8 @@ let () =
            >:: test_wild_move_goes_up_to_its_slot;
            "a refused wild_move falls back to the next slot"
            >:: test_refused_wild_move_falls_back_to_the_next;
+           "steering to the wild_move drops an earlier A on it"
+           >:: test_steer_drops_an_earlier_a;
            "a walk's wild_move holds every turn"
            >:: test_wild_move_holds_every_turn;
            "a wild_move the lead lacks gives up after 4 presses"

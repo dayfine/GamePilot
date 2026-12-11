@@ -1,0 +1,135 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 063, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_63), move_from_medali_to_glaseado_mountain markers 7 to 11 and its fly_to_overlapping_flypoint; the heal is GamePilot's own",
+    "notes": "From the road's Y fork (09.04's end), rides the west branch to its end and over the snow in straight legs to the foot of a snow wall the map does not show, east along it to its end and up onto the Pokecenter's plateau (the way round found by hand probes, 2026-12-10). Ends within 3 px of Glaseado Mountain Pokecenter's icon, flies to it to register it, and heals (wild Pokemon here are Lv34 to 42). Ends at the counter, on foot."
+  },
+  "checkpoint": {
+    "id": "09.05-ride-to-glaseado-mountain",
+    "title": "Ride up the snow to Glaseado Mountain Pokecenter and heal",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "ride_to_pokecenter",
+        "time_limit_s": 900,
+        "kind": "walk",
+        "why": "the road's west branch to its end, then straight legs over the snow and up the ridge, east along the foot of the snow wall below the Pokecenter to its east end, north up the slope there onto the plateau and west to Glaseado Mountain Pokecenter, as the fork's markers 7 to 11; its wild battles start on Flamethrower (move slot 1), keeping Torch Song's 10 PP for the bosses",
+        "args": {
+          "map": "medali_montenevera",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "road_83",
+              "to": [856, 556],
+              "radius": 8
+            },
+            {
+              "name": "road_84",
+              "to": [842, 551],
+              "radius": 8
+            },
+            {
+              "name": "road_85",
+              "to": [831, 542],
+              "radius": 8
+            },
+            {
+              "name": "road_86",
+              "to": [821, 534],
+              "radius": 8
+            },
+            {
+              "name": "snow_01",
+              "to": [770, 495],
+              "radius": 6
+            },
+            {
+              "name": "snow_02",
+              "to": [763, 461],
+              "radius": 6
+            },
+            {
+              "name": "ridge_top",
+              "to": [740, 391],
+              "radius": 6
+            },
+            {
+              "name": "snow_03",
+              "to": [785, 374],
+              "radius": 6
+            },
+            {
+              "name": "wall_foot",
+              "to": [812, 378],
+              "radius": 5
+            },
+            {
+              "name": "wall_east_end",
+              "to": [831, 374],
+              "radius": 5
+            },
+            {
+              "name": "slope_top",
+              "to": [833, 357],
+              "radius": 5
+            },
+            {
+              "name": "plateau",
+              "to": [822, 346],
+              "radius": 5
+            },
+            {
+              "name": "pokecenter",
+              "to": [805, 349],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "fly_here",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "register Glaseado Mountain's flypoint and prove the place, as the fork's fly_to_overlapping_flypoint"
+      },
+      {
+        "id": "walk_to_counter",
+        "kind": "walk",
+        "why": "north into the nurse's counter, A until her first line, as 07.05 at Cascarrafa (West): the fly lands facing the counter",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "yes to resting the party, through the heal",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "close",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

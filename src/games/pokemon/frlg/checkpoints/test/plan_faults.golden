@@ -2747,7 +2747,7 @@ below_celio: late warp fade: 1 variants, 0 fail
 below_celio: slow fade-in after every warp: 1 variants, 0 fail
 below_celio: warp no-op once: 2 variants, 0 fail
 below_celio: warp no-op: 2 variants, 0 fail
-below_celio: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on OneIsland_PokemonCenter_1F (14, 7) north, reckoned on OneIsland_PokemonCenter_1F (15, 7) north
+below_celio: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on OneIsland_PokemonCenter_1F (14, 6) north, reckoned on OneIsland_PokemonCenter_1F (15, 7) north
 == sevii_story/plans/08-mt-ember-rockets.plan.json
 to_kindle_south_shore: late warp fade: 1 variants, 0 fail
 to_kindle_south_shore: slow fade-in after every warp: 1 variants, 0 fail

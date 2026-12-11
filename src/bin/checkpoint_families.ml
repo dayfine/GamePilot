@@ -153,6 +153,14 @@ let plza_gifts =
     ~guide_blocks:Plza_claim_gifts_series.Claim_gifts_runs.guide_blocks
     ~run_series:Plza_claim_gifts_series.Claim_gifts_runs.run_series ()
 
+let switch_delete_save =
+  switch_only_family ~game:"Switch" ~checkpoint_label:"switch.delete-save"
+    ~load_title:Switch_delete_save_series.Delete_save_runs.load_title
+    ~run_series:
+      (Switch_delete_save_series.Delete_save_runs.run_series
+         ~read_icon:Delete_save_command.read_icon)
+    ()
+
 let sv =
   let module Runs = Sv_autostory_series.Runs in
   let family =
@@ -225,6 +233,7 @@ let all =
     sv;
     swsh;
     plza_gifts;
+    switch_delete_save;
     bdsp_underground;
     bdsp_static_rng;
     bdsp_battle_catch;
@@ -240,6 +249,7 @@ let of_rules = function
   | R.Pokemon_home_dex_sync_sv -> sv_home_dex_sync
   | R.Sv_dex_rewards -> sv_dex_rewards
   | R.Plza_gifts -> plza_gifts
+  | R.Switch_delete_save -> switch_delete_save
   | R.Bdsp_underground -> bdsp_underground
   | R.Bdsp_static_rng -> bdsp_static_rng
   | R.Bdsp_battle_catch -> bdsp_battle_catch
