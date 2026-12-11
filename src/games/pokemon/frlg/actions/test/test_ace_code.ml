@@ -20,8 +20,7 @@ type fake = {
   walls : W.wallpaper option array;
   stars_boxes : int list;  (** 1-based box numbers whose bar reads as Stars *)
   mutable box : int;
-  mutable on_title : bool;
-  mutable slot : int;  (** 0-based *)
+  mutable at : Box_hand.spot;  (** where the hand is ({!Box_hand.step}) *)
   mutable typed : string list;
   unread : int option;  (** a box (0-based) whose title reads as nothing *)
   mutable drops : int;  (** RIGHT presses on the title still to drop *)
@@ -30,26 +29,18 @@ type fake = {
 }
 
 let press f (b : Wire.button) =
-  match b with
-  | Up when not f.on_title ->
-      if f.slot < 6 then f.on_title <- true else f.slot <- f.slot - 6
-  | Down when f.on_title ->
-      f.on_title <- false;
-      f.slot <- 2
-  | Right when f.on_title && f.drops > 0 -> f.drops <- f.drops - 1
-  | Right when f.on_title -> f.box <- (f.box + 1) mod 14
-  | Left when f.on_title -> f.box <- (f.box + 13) mod 14
-  | Down -> f.slot <- f.slot + 6
-  | Right -> f.slot <- f.slot + 1
-  | Left -> f.slot <- f.slot - 1
-  | _ -> ()
+  match (f.at, b) with
+  | Title, Right when f.drops > 0 -> f.drops <- f.drops - 1
+  | Title, Right -> f.box <- (f.box + 1) mod 14
+  | Title, Left -> f.box <- (f.box + 13) mod 14
+  | at, b -> Option.iter (fun s -> f.at <- s) (Box_hand.step at b)
+
+let held f = match f.at with Slot s -> f.slots.(f.box).(s) | _ -> None
+let on_slot f = match f.at with Slot _ -> true | _ -> false
 
 let steps f : C.game_steps =
   {
-    open_move_pokemon =
-      (fun () ->
-        f.on_title <- false;
-        f.slot <- 0);
+    open_move_pokemon = (fun () -> f.at <- Slot 0);
     press = press f;
     read_title =
       (fun cs ->
@@ -62,8 +53,8 @@ let steps f : C.game_steps =
           C.No_box_screen)
         else if List.mem (f.box + 1) f.stars_boxes then C.Stars
         else C.Shows f.walls.(f.box));
-    slot_empty = (fun () -> Some (f.slots.(f.box).(f.slot) = None));
-    ace_at_hand = (fun () -> f.slots.(f.box).(f.slot) = Some ace);
+    slot_empty = (fun () -> if on_slot f then Some (held f = None) else None);
+    ace_at_hand = (fun () -> held f = Some ace);
     name_title =
       (fun ~others:_ name ->
         f.typed <- Printf.sprintf "%d:%s" (f.box + 1) name :: f.typed;
@@ -87,8 +78,7 @@ let make ?(box = 2) ?(titles = fun i -> Printf.sprintf "BOX%d" (i + 1))
     walls = Array.init 14 walls;
     stars_boxes;
     box;
-    on_title = false;
-    slot = 0;
+    at = Slot 0;
     typed = [];
     unread;
     drops = 0;

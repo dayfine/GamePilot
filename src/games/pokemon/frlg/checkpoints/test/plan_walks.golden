@@ -622,6 +622,8 @@ below_agathas_door: ok, on PokemonLeague_AgathasRoom (6, 3) north
 before_lance: not walked: no start pose: top_up_before_lance (league_top_up) declares no single-tile end
 below_champions_door: ok, on PokemonLeague_LancesRoom (6, 6) north
 == birth_island/plans/00-to-birth-island.plan.json
+off_aide_row: ok, on VermilionCity (15, 8) south
+east_on_row_8: ok, on VermilionCity (24, 8) east
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 to_birth_island_exterior: ok, on BirthIsland_Exterior (15, 24) north
 == birth_island/plans/01-triangle-puzzle.plan.json
@@ -1050,6 +1052,8 @@ to_4f_clerk.walk: ok, on CeladonCity_DepartmentStore_4F (3, 11) south
 to_1f_save_spot: ok, on CeladonCity_DepartmentStore_4F (6, 2) north
 out_of_dept_store: not walked: no start pose: duplicate_item (duplicate_item) declares no single-tile end
 == navel_rock/plans/00-to-navel-rock.plan.json
+off_aide_row: ok, on VermilionCity (15, 8) south
+east_on_row_8: ok, on VermilionCity (24, 8) east
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 == navel_rock/plans/01-ho-oh-front.plan.json
 to_ho_oh_step: ok, on NavelRock_Summit (9, 13) north
@@ -1107,6 +1111,8 @@ to_ruby: ok, on MtEmber_RubyPath_B5F (8, 7) west
 == sevii_story/plans/10-rainbow-pass.plan.json
 below_celio: ok, on OneIsland_PokemonCenter_1F (15, 7) north
 == sevii_story/plans/11-to-four-island.plan.json
+off_aide_row: ok, on VermilionCity (15, 8) south
+east_on_row_8: ok, on VermilionCity (24, 8) east
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 == sevii_story/plans/12-icefall-hm07.plan.json
 onto_four_island: ok, on FourIsland (10, 28) north
@@ -1115,6 +1121,11 @@ into_icefall_cave: ok, on FourIsland_IcefallCave_Entrance (17, 28) north
 below_top_thin_ice: ok, on FourIsland_IcefallCave_1F (8, 4) north
 above_east_thin_ice: ok, on FourIsland_IcefallCave_1F (16, 8) south
 beside_hm07: ok, on FourIsland_IcefallCave_1F (13, 16) west
+== sevii_story/plans/14-icefall-lorelei.plan.json
+slide_to_west_wall: ok, on FourIsland_IcefallCave_1F (2, 17) west
+to_entrance_bank: ok, on FourIsland_IcefallCave_Entrance (12, 22) east
+below_falls: ok, on FourIsland_IcefallCave_Entrance (17, 21) north
+below_lorelei_row: ok, on FourIsland_IcefallCave_Back (12, 19) north
 == supplies/plans/su-01.plan.json
 lavender_mart_clerk: ok, on LavenderTown_Mart (4, 3) west
 out_of_lavender_mart: ok, on LavenderTown (20, 16) south
@@ -1132,4 +1143,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 943 route events: 782 ok, 27 failed, 134 not walked
+== 953 route events: 792 ok, 27 failed, 134 not walked

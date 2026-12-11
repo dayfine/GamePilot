@@ -3,17 +3,10 @@
   "gifts": [
     {
       "id": "vivillon-poke-ball",
-      "name": "Vivillon (Poké Ball Pattern)",
+      "name": "Vivillon (Pok\u00e9 Ball Pattern)",
       "how": "internet",
       "expires": "2027-02-25",
-      "box_slot": {
-        "box": 1,
-        "slot": 2
-      },
-      "home_boxes": [
-        166,
-        167
-      ],
+      "home_boxes": [166, 167],
       "home_order": "right_to_left",
       "source": "https://www.dittobase.com/legends-za/events/poke-ball-pattern-vivillon-mystery-gift"
     },
@@ -23,14 +16,17 @@
       "how": "code",
       "code": "CELEBRATE30TH",
       "expires": "2027-01-07",
-      "box_slot": {
-        "box": 1,
-        "slot": 1
-      },
-      "home_boxes": [
-        165,
-        164
-      ],
+      "home_boxes": [165, 164],
+      "home_order": "left_to_right",
+      "source": "https://www.nintendolife.com/guides/pokemon-legends-z-a-mystery-gift-code-list"
+    },
+    {
+      "id": "yveltal-holiday",
+      "name": "Shiny Yveltal (holiday)",
+      "how": "code",
+      "code": "ENJ0YH0L1DAYS",
+      "expires": "2027-02-04",
+      "home_boxes": [168, 169],
       "home_order": "left_to_right",
       "source": "https://www.nintendolife.com/guides/pokemon-legends-z-a-mystery-gift-code-list"
     },
