@@ -239,7 +239,16 @@
 # each redacted to the probed box by redact_frame.py with KEEP
 # 'sv\.minimap_destination') probed with Minimap_destination_marker
 # (write_probe_spec.exe destination-marker), the two templates beside the
-# spec, shifted as the radar's.
+# spec, shifted as the radar's. And fixtures/battle-blackout.probes.jsonl and
+# its .shifted.probes.jsonl: images/battle-blackout (console A's run frames
+# of 2026-12-06 to 12-10, 640 wide: the loss's line on black, printing and
+# finished, in English and Traditional Chinese, and what is no loss: the
+# battle, its fade, black with and without the Center's compass, the nurse at
+# the Center, a won battle's banner and talk; PNG, each redacted to the probed
+# boxes by redact_frame.py with KEEP
+# 'sv\.(battle_party_menu|battle_menu|dialog)') probed with Battle_blackout's
+# boxes (write_probe_spec.exe blackout), shifted as the radar's. The actions'
+# test_battle_blackout reads them.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -676,3 +685,16 @@ cp "$here"/images/minimap-destination-marker/*.png "$dm/frames"
   "$dm/shifted" $(ls *.png))
 (cd "$dm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/destination-marker.shifted.probes.jsonl"
+
+bbo="$work/battle-blackout"
+mkdir -p "$bbo/shifted"
+for dir in "$bbo" "$bbo/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" blackout > "$dir/spec.json"
+done
+cp "$here"/images/battle-blackout/*.png "$bbo"
+(cd "$bbo" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/battle-blackout.probes.jsonl"
+(cd "$here/images/battle-blackout" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$bbo/shifted" $(ls *.png))
+(cd "$bbo/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/battle-blackout.shifted.probes.jsonl"

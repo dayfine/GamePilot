@@ -83,6 +83,17 @@ let roamer_case name ~advances expectation =
     expectation;
   }
 
+let mewtwo_case name model ~seed ~advances expectation =
+  {
+    Table_test.name;
+    input =
+      (fun () ->
+        text
+          (Rng_timings.mewtwo model ~seed_delay_ms:seed ~advances
+             ~use_teachy_tv:false Rng_timings.no_calibrations));
+    expectation;
+  }
+
 let () =
   Table_test.run "rng_timings"
     [
@@ -214,6 +225,16 @@ let () =
       hooh_case "ho-oh, one advance under the floor" Rng_timings.switch
         ~seed:50920 ~advances:519
         "error: The in-game delay is too short for the Ho-Oh presses.";
+      (* Mewtwo: the static offset too; its floor 4200 ms plus the 300 ms gap. *)
+      mewtwo_case "mewtwo, switch, no calibration" Rng_timings.switch
+        ~seed:50920 ~advances:2500
+        "seed 50075 csf 3333 recap 1450 teachy 0 ingame 20500 total 73908";
+      mewtwo_case "mewtwo, switch at its 4500 ms floor" Rng_timings.switch
+        ~seed:50920 ~advances:580
+        "seed 50075 csf 3333 recap 1450 teachy 0 ingame 4500 total 57908";
+      mewtwo_case "mewtwo, one advance under the floor" Rng_timings.switch
+        ~seed:50920 ~advances:579
+        "error: The in-game delay is too short for the Mewtwo presses.";
       (* The roamer: the static offset, (5000 - 200 + 160) * 16.6667 / 2. *)
       roamer_case "roamer, switch, no calibration" ~advances:5000
         "seed 50075 csf 3333 recap 1450 teachy 0 ingame 41333 total 94741";

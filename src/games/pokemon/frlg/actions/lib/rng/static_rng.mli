@@ -13,6 +13,7 @@ type trigger = Static_encounter_presses.trigger =
   | Talk
   | Poke_flute
   | Walk_up
+  | Talk_then_a
   | Give_sapphire
 
 type plan = {
@@ -75,10 +76,8 @@ val decode :
     trigger comes from {!Static_targets} in place of ["trigger"]. *)
 
 val press_sequence : trigger -> Frlg_rng.Switch_rng_calibration.press_sequence
-(** The calibration's press sequence for [trigger]: [Talk] learns
-    {!Frlg_rng.Switch_rng_calibration.Static_talk}'s in-game offset,
-    [Poke_flute] {!Frlg_rng.Switch_rng_calibration.Static_poke_flute}'s,
-    [Walk_up] {!Frlg_rng.Switch_rng_calibration.Static_walk_up}'s. *)
+(** The calibration's press sequence that learns [trigger]'s in-game offset
+    ({!Static_encounter_presses.press_sequence}): one per trigger. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** Applies a persisted per-console Switch calibration entry to [plan]: its boot

@@ -17,7 +17,12 @@ let all =
     talk "articuno" bird_level "Seafoam Islands B4F";
     talk "zapdos" bird_level "Power Plant";
     talk "moltres" bird_level "Mt. Ember summit";
-    talk "mewtwo" legendary_level "Cerulean Cave B1F";
+    {
+      species = "mewtwo";
+      level = legendary_level;
+      place = "Cerulean Cave B1F";
+      trigger = Talk_then_a;
+    };
     talk "electrode" electrode_level "Power Plant";
     {
       species = "ho-oh";
@@ -76,6 +81,7 @@ let trigger_text : Static_encounter_presses.trigger -> string = function
   | Talk -> "started by talking to it"
   | Poke_flute -> "woken by the Poke Flute"
   | Walk_up -> "started by stepping up to it"
+  | Talk_then_a -> "started by the A on its cry after talking to it"
   | Give_sapphire -> "found on Route 1 after the Sapphire is given"
 
 let describe t =

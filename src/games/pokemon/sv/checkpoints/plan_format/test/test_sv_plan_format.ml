@@ -215,6 +215,7 @@ type action = Sv_rules.Action.t =
   | Dismount
   | Trainer_battle of {
       heal : heal_rule list;
+      partner_heal : heal_rule list;
       terastallize : bool;
       confirm_intro : bool;
       end_on_dialog : bool;
@@ -844,6 +845,7 @@ let decode_cases =
           (Trainer_battle
              {
                heal = [];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -866,6 +868,7 @@ let decode_cases =
                      hp_below = None;
                    };
                  ];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -879,6 +882,7 @@ let decode_cases =
           (Trainer_battle
              {
                heal = [];
+               partner_heal = [];
                terastallize = true;
                confirm_intro = false;
                end_on_dialog = false;
@@ -902,6 +906,7 @@ let decode_cases =
                      hp_below = None;
                    };
                  ];
+               partner_heal = [];
                terastallize = true;
                confirm_intro = false;
                end_on_dialog = false;
@@ -915,6 +920,7 @@ let decode_cases =
           (Trainer_battle
              {
                heal = [];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = false;
@@ -928,6 +934,7 @@ let decode_cases =
           (Trainer_battle
              {
                heal = [];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -942,6 +949,7 @@ let decode_cases =
           (Trainer_battle
              {
                heal = [];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = true;
@@ -955,6 +963,7 @@ let decode_cases =
           (Trainer_battle
              {
                heal = [];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = false;
@@ -968,6 +977,7 @@ let decode_cases =
           (Trainer_battle
              {
                heal = [];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -982,6 +992,7 @@ let decode_cases =
           (Trainer_battle
              {
                heal = [];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -990,6 +1001,34 @@ let decode_cases =
                moves = [ 0; 2; 3; 1 ];
                partner_moves = Some [ 2; 0 ];
              });
+    "trainer_battle with partner heal rules"
+    >:: decodes_to "trainer_battle"
+          {|{"double": true, "partner_heal": [{"use": "hp", "when": "hp_below", "hp_below": 60, "max_uses": 10}]}|}
+          (Trainer_battle
+             {
+               heal = [];
+               partner_heal =
+                 [
+                   {
+                     item = Kind Hp_restore;
+                     trigger = Hp_below;
+                     max_uses = 10;
+                     stock = None;
+                     hp_below = Some 60;
+                   };
+                 ];
+               terastallize = false;
+               confirm_intro = false;
+               end_on_dialog = false;
+               event_timeout_s = 240;
+               double = true;
+               moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
+             });
+    "trainer_battle partner heal on poison refused"
+    >:: refused "trainer_battle"
+          {|{"partner_heal": [{"use": "poison_cure", "when": "poisoned", "max_uses": 1}]}|}
+          "partner_heal rules must heal \"when\": \"hp_below\".";
     "trainer_battle repeated partner move refused"
     >:: refused "trainer_battle" {|{"partner_moves": [2, 2]}|}
           "partner_moves must be distinct move slots from 0 to 3.";
@@ -1028,6 +1067,7 @@ let decode_cases =
                      hp_below = None;
                    };
                  ];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -1059,6 +1099,7 @@ let decode_cases =
                      hp_below = Some 35;
                    };
                  ];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;

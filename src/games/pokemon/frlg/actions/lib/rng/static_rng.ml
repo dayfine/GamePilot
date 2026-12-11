@@ -7,6 +7,7 @@ type trigger = Static_encounter_presses.trigger =
   | Talk
   | Poke_flute
   | Walk_up
+  | Talk_then_a
   | Give_sapphire
 
 type plan = {

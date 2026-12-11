@@ -23,6 +23,7 @@ type trigger = Static_encounter_presses.trigger =
   | Talk
   | Poke_flute
   | Walk_up
+  | Talk_then_a
   | Give_sapphire
 [@@deriving show]
 
@@ -42,6 +43,7 @@ type press_sequence = Frlg_rng.Press_sequence.t =
   | Static_talk
   | Static_poke_flute
   | Static_walk_up
+  | Static_talk_then_a
   | Roamer
 [@@deriving show]
 
@@ -248,6 +250,10 @@ let static_targets_tests =
       assert_that
         (Static_targets.find "ho-oh")
         (is_some_and (has_trigger Walk_up)) );
+    ( "mewtwo's battle starts on the A after its cry" >:: fun _ ->
+      assert_that
+        (Static_targets.find "mewtwo")
+        (is_some_and (has_trigger Talk_then_a)) );
     ( "lugia and deoxys are talk encounters" >:: fun _ ->
       assert_that
         (List.map Static_targets.find [ "lugia"; "deoxys" ])
