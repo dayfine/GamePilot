@@ -8,6 +8,9 @@ let game =
     switch = None;
   }
 
+let home_states ~first_checkpoint:_ _ : Console_state.endpoints =
+  { starts_on = Any; leaves = Switch_home }
+
 let plza_bank_home =
   {
     id = "pokemon_home.bank-plza";
@@ -23,6 +26,7 @@ let plza_bank_home =
     viewport = Native;
     rules = Pokemon_home;
     options = [];
+    console_states = home_states;
   }
 
 let sv_game_boxes = 32
@@ -54,6 +58,7 @@ let sv_dex_sync =
     viewport = Native;
     rules = Pokemon_home_dex_sync_sv;
     options = dex_sync_sv_options;
+    console_states = home_states;
   }
 
 let all = [ plza_bank_home; sv_dex_sync ]

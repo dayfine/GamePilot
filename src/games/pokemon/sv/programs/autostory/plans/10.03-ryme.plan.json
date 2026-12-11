@@ -1,0 +1,54 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 073, PokemonSV_AutoStory_Segment_29.cpp (checkpoint_73)",
+    "notes": "From MC Sledge's stage, where 10.02 ends, walks back into the Gym pressing A to the receptionist and beats Ryme in a double battle. The lead opens with slot 0 (Fire); the partner uses its slot 3, then 1. Ends in the Gym's lobby after the badge."
+  },
+  "checkpoint": {
+    "id": "10.03-ryme",
+    "title": "Beat Ryme, the Montenevera Gym Leader",
+    "events": [
+      {
+        "id": "to_receptionist",
+        "kind": "walk",
+        "why": "turn to 46.1 (the fork's 5.478851 rad) and forward pressing A, into the Gym and on to the receptionist, as the fork's walk_forward_until_dialog spamming A",
+        "args": {
+          "legs": [[46.1, 0]],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "ryme_battle",
+        "kind": "trainer_battle",
+        "time_limit_s": 900,
+        "why": "the receptionist's talk (A at its prompt), Ryme's talk and her double battle, as the fork's mash of A to the overworld. The lead: slots 0 and 1 (Fire), then 3 (Dark). A potion on the lead under 35% HP",
+        "args": {
+          "double": true,
+          "confirm_intro": true,
+          "moves": [0, 1, 3],
+          "partner_moves": [3, 1],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "after_ryme",
+        "kind": "mash_until_overworld",
+        "why": "the talk after the battle and the badge, as the fork's mash of A to the overworld, in the Gym's lobby",
+        "args": {}
+      }
+    ]
+  }
+}

@@ -52,7 +52,12 @@ type t = {
   viewport : viewport;
   rules : rules;
   options : Run_options.declared list;
+  console_states :
+    first_checkpoint:string option -> Run_options.t -> Console_state.endpoints;
 }
+
+let in_game_states ~first_checkpoint:_ _ : Console_state.endpoints =
+  { starts_on = In_game; leaves = In_game }
 
 let category_name = function
   | Testing -> "Testing"

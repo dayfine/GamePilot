@@ -332,10 +332,13 @@ let () =
       case "options: plza.autostory, none given: the plan's"
         (fun () -> options_for (Some "plza.autostory") [])
         "ok ";
-      case "options: plza.autostory refuses Korean"
+      case "options: plza.autostory accepts Korean"
         (fun () -> options_for (Some "plza.autostory") [ ("language", "ko") ])
-        "error: --options language=ko: language is en | es-ES | es-419 | fr | \
-         de | it | ja | zh-Hans | zh-Hant";
+        "ok language=ko";
+      case "options: plza.autostory refuses unknown language"
+        (fun () -> options_for (Some "plza.autostory") [ ("language", "xx") ])
+        "error: --options language=xx: language is en | es-ES | es-419 | fr | \
+         de | it | ja | ko | zh-Hans | zh-Hant";
       case "options: switch.delete-save requires game"
         (fun () -> options_for (Some "switch.delete-save") [])
         "error: --options game=plza | scarlet | shield | firered is required";
@@ -354,4 +357,42 @@ let () =
         "game=frlg; game_name=Pokémon FireRed/LeafGreen; \
          program=frlg.mail_glitch; program_name=Mail Glitch; group=Glitch \
          Setup";
+      case "console states: plza sweep connects across all 4 steps and wraps"
+        (fun () ->
+          let state id ?first opts =
+            let p = Option.get (R.find id) in
+            let o = Result.get_ok (R.check_options (Some p) opts) in
+            p.console_states ~first_checkpoint:first o
+          in
+          let s1 = state "plza.autostory" [] in
+          let s2 = state "plza.claim-gifts" [] in
+          let s3 = state "pokemon_home.bank-plza" [] in
+          let s4 = state "switch.delete-save" [ ("game", "plza") ] in
+          let pairs =
+            [
+              (s1.leaves, s2.starts_on);
+              (s2.leaves, s3.starts_on);
+              (s3.leaves, s4.starts_on);
+              (s4.leaves, s1.starts_on);
+            ]
+          in
+          List.filter_map
+            (fun (after, before) -> R.Console_state.mismatch ~after ~before)
+            pairs
+          |> String.concat "; ")
+        "";
+      case "console states: skipping delete-save fails wrap-around"
+        (fun () ->
+          let bank =
+            (Option.get (R.find "pokemon_home.bank-plza")).console_states
+              ~first_checkpoint:None Run_options.none
+          in
+          let auto =
+            (Option.get (R.find "plza.autostory")).console_states
+              ~first_checkpoint:None Run_options.none
+          in
+          Option.value ~default:"ok"
+            (R.Console_state.mismatch ~after:bank.leaves ~before:auto.starts_on))
+        "previous step leaves Switch HOME, next step starts on Switch HOME (no \
+         plza save)";
     ]

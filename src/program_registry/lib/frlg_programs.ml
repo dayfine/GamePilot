@@ -42,6 +42,7 @@ let program ~id ~name ~category ~description ~dir ~backends ?(options = []) () =
     viewport = Nso_gba;
     rules = Pokemon_grid;
     options;
+    console_states = in_game_states;
   }
 
 let opt ?(presence = Run_options.Optional) key value doc : Run_options.declared
