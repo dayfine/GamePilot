@@ -95,10 +95,6 @@ type outcome = {
   turned_down : int;  (** A pressed on a fainted row or one in battle *)
 }
 
-(* [turns] turns of a double: the left battler (0) then its partner (1)
-   choose; the battle ends once the partner has, the last turn. The left card
-   shows low HP all turn (a medicine heals when the turn plays). A move in
-   [refuses] (battler, slot) keeps the move menu up, the game's refusal. *)
 (* The send-in list after the partner fainted: rows [able] still battle, the
    rest fainted; the cursor starts on the lead (row 0). *)
 let able_bar = stats (32.0, 222.0, 30.0) 3.0
@@ -111,9 +107,13 @@ let send_in_list ~able cursor =
           ( Printf.sprintf "sv.battle_party_hp.%d" i,
             if List.mem i able then able_bar else fainted_bar )))
 
-(* With [partner_faints], the partner faints as the first turn plays and the
-   game opens the send-in list over rows [able]; A on a row picks it, a second
-   A sends it out (the game turns down a fainted row or one in battle). *)
+(* [turns] turns of a double: the left battler (0) then its partner (1)
+   choose; the battle ends once the partner has, the last turn. The left card
+   shows low HP all turn (a medicine heals when the turn plays). A move in
+   [refuses] (battler, slot) keeps the move menu up, the game's refusal. With
+   [partner_faints], the partner faints as the first turn plays and the game
+   opens the send-in list over rows [able]; A on a row picks it, a second A
+   sends it out (the game turns down a fainted row or one in battle). *)
 let run_double ?(turns = 1) ?(refuses = []) ?(partner_faints = false)
     ?(able = [ 0; 2 ]) ?plan_moves ?partner_moves heal =
   let state = ref `Menu and battler = ref 0 and cursor = ref 0 in
@@ -238,7 +238,8 @@ let test_partner_refused_every_own_slot _ =
 
 (* Ryme's double: the partner faints in the first turn; the list's cursor is on
    the lead, the partner's row reads fainted, row 2 (Gardevoir) able. Row 2
-   goes out with no A on a fainted row or the lead's, and in the second turn takes the partner's own slot. *)
+   goes out with no A on a fainted row or the lead's, and in the second turn
+   takes the partner's own slot. *)
 let test_partner_faint_sends_in_first_able _ =
   let o =
     run_double ~turns:2 ~partner_faints:true ~plan_moves:[ 0 ]
