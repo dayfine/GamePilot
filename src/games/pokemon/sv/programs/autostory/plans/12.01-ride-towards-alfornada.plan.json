@@ -42,6 +42,47 @@
         }
       },
       {
+        "id": "walk_to_counter",
+        "kind": "walk",
+        "why": "north into the nurse's counter, A until her first line, as 09.09: the fly lands facing the counter",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "yes to resting the party, through the heal, so Alfornada Cavern's wild battles and Tulip start at full HP and PP",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "close",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "step_back",
+        "kind": "walk",
+        "why": "back out from under the Pokecenter's roof: Plus at the counter is refused (no ride here, testing-17)",
+        "args": {
+          "sticks": [
+            [0, -1, 1500],
+            [0, 0, 300]
+          ]
+        }
+      },
+      {
         "id": "ride_valley_road",
         "kind": "walk",
         "time_limit_s": 600,
