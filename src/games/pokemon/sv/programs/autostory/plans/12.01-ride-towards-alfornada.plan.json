@@ -45,7 +45,7 @@
         "id": "ride_valley_road",
         "kind": "walk",
         "time_limit_s": 600,
-        "why": "02.21's road south of the Pokecenter, then the valley road south-south-east as the user's drive (positions from a replay's minimap), to above the ledges west of Cortondo (confirmed on the map); its wild battles start on Flamethrower (move slot 1), as 11.01's",
+        "why": "02.21's road south of the Pokecenter, then the valley road south-south-east as the user's drive (positions from a replay's minimap), to the valley road's last pin inside the map (confirmed on the map: west_province_one's minimap reads stick at y 1347, 61 px from its south edge); its wild battles start on Flamethrower (move slot 1), as 11.01's",
         "args": {
           "map": "west_province_one",
           "by": "ride",
@@ -140,11 +140,26 @@
             {
               "name": "valley_road_8",
               "to": [756, 1323],
-              "radius": 8
-            },
+              "radius": 8,
+              "confirm": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "ride_to_ledges",
+        "kind": "walk",
+        "time_limit_s": 180,
+        "why": "on south_province_six (its (0, 0) at (-128.1, 1091.8) on west_province_one), the last 40 px to above the ledges west of Cortondo, confirmed on the map",
+        "args": {
+          "map": "south_province_six",
+          "by": "ride",
+          "start": [884, 231],
+          "wild_move": 1,
+          "route": [
             {
               "name": "above_ledges",
-              "to": [764, 1363],
+              "to": [892, 271],
               "radius": 6,
               "confirm": true
             }
