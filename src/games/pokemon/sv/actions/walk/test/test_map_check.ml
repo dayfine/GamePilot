@@ -13,19 +13,24 @@ module MC = Sv_walk.Map_check
 module OM = Sv_walk.Overworld_menu
 module Position = Sv_readers.Minimap_position
 
-type stage = Overworld | Map
+type stage = Overworld | Map | Battle
 
 (* A fake game: Y opens the map (unless [opens] is false) in [view]; the right
    stick's click turns a rotating view fixed unless [stuck]; A turns the
-   tutorial's one page; B closes the map.
+   tutorial's one page; B closes the map. From the [battle_after_presses]th
+   press on (from the start when 0), a wild battle shows: no overworld, no
+   map, and presses change nothing.
    Each read of the window returns the next of [scores] at (100, 200). *)
 let fake_game ?(opens = true) ?(view = Sv_readers.Map_screen.Fixed)
-    ?(stuck = false) ~scores () =
+    ?(stuck = false) ?(battle_after_presses = -1) ~scores () =
   let clock = ref 0. and pressed = ref [] and stage = ref Overworld in
+  if battle_after_presses = 0 then stage := Battle;
   let shown = ref view and left = ref scores in
   let press button =
     pressed := button :: !pressed;
     match button with
+    | _ when List.length !pressed = battle_after_presses -> stage := Battle
+    | _ when !stage = Battle -> ()
     | Wire.Y when opens -> stage := Map
     | Wire.RStick when not stuck -> shown := Fixed
     | Wire.A when !shown = Tutorial -> shown := Fixed
@@ -187,6 +192,26 @@ let test_map_that_never_opens _ =
   assert_that (read steps) (is_error_and_holds (equal_to "map_failed"));
   assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; Y ])
 
+(* A wild battle that starts as the map check begins (12.99 testing-37: the
+   overworld gone 0.8 s before Y) gets no Y: the map check fails at once, and
+   the walk's next look finds the battle and fights it. *)
+let test_battle_before_y_gets_no_press _ =
+  let steps, pressed, _ =
+    fake_game ~battle_after_presses:0 ~scores:[ 0.94 ] ()
+  in
+  assert_that (read steps) (is_error_and_holds (equal_to "map_failed"));
+  assert_that (pressed ()) (equal_to ~printer:buttons [])
+
+(* A wild battle that starts with the first Y gets no second one: on the
+   battle's menu Y opens a status view no reader knows, which hid the menu
+   from the walk's look until its deadline took the battle for the talk. *)
+let test_battle_after_y_gets_no_second_y _ =
+  let steps, pressed, _ =
+    fake_game ~battle_after_presses:1 ~scores:[ 0.94 ] ()
+  in
+  assert_that (read steps) (is_error_and_holds (equal_to "map_failed"));
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y ])
+
 let () =
   run_test_tt_main
     ("map_check"
@@ -212,4 +237,8 @@ let () =
            "stuck rotating fails after closing"
            >:: test_stuck_rotating_fails_after_closing;
            "map that never opens" >:: test_map_that_never_opens;
+           "a battle before Y gets no press"
+           >:: test_battle_before_y_gets_no_press;
+           "a battle after Y gets no second Y"
+           >:: test_battle_after_y_gets_no_second_y;
          ])

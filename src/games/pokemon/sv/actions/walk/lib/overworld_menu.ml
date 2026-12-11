@@ -114,20 +114,23 @@ let map_wait_ms = 10_000
 let click = { Input.hold = 160; release = 160 }
 let unlock_gap_ms = 7000
 
-(* Right after a save loads, the first Y can be dropped: press it once more if
-   the map has not shown after half the wait. *)
+(* Right after a save loads, the first Y can be dropped: Y once more if the map
+   has not shown after half the wait, from the overworld alone (Y on a wild
+   battle's menu opens a status view). *)
 let map_shown steps =
   Option.is_some
     (wait_for steps ~timeout_ms:(map_wait_ms / 2) (fun s -> s.map <> Not_shown))
 
 let open_map_again steps =
-  press steps Wire.Y;
-  if map_shown steps then Ok ()
-  else Error (steps.failed "map_failed" "the map did not open after Y, twice.")
+  (steps.read_screen ()).overworld
+  &&
+  (press steps Wire.Y;
+   map_shown steps)
 
 let open_map steps =
   press steps Wire.Y;
-  if map_shown steps then Ok () else open_map_again steps
+  if map_shown steps || open_map_again steps then Ok ()
+  else Error (steps.failed "map_failed" "the map did not open after Y.")
 
 let unlock_minimap steps =
   let* () = open_map steps in
