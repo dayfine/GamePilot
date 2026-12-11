@@ -1,0 +1,42 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own route through Alfornada Cavern, probed on console A (Scarlet) 2026-12-11; the user's hand drive (tulip.tsv 453-466 s) goes the same way",
+    "notes": "Draft. From Alfornada Cavern's mouth (12.02's end) rides into the cave, down to its dark floor and south-south-east along the torch-lit passage to the slope up onto the Alfornada plateau. Wild battles come every few seconds in the cave and are fought on move slot 1."
+  },
+  "checkpoint": {
+    "id": "12.03-through-alfornada-cavern",
+    "title": "Ride through Alfornada Cavern up to the plateau",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began at 12.02's end is fought before the cave"
+      },
+      {
+        "id": "cave_legs",
+        "kind": "walk",
+        "time_limit_s": 600,
+        "why": "from the cave's mouth south-east along the upper ledge (the user's line; 200 degrees drops into a walled pocket on the floor), ridden so each hold resumes after a wild battle (Flamethrower, move slot 1)",
+        "args": {
+          "by": "ride",
+          "wild_move": 1,
+          "legs": [
+            [
+              134,
+              2600
+            ],
+            [
+              152,
+              1800
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}
