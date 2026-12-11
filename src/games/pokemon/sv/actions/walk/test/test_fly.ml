@@ -4,8 +4,11 @@
    until Map_region reads the route's region, at most twice (R cycles the
    unlocked maps), else map_failed; a route within one region presses no R.
    After the pulses the cursor is moved onto the nearest Pokémon Center icon
-   within reach, read again after each move, at most five moves; an icon out of
-   reach, or none, leaves it. Then A opens the menu at the cursor: "Fly here" is
+   within reach (a quarter of the route's move, 120 px at least), read again
+   after each move, at most five moves; with none within reach on the map's
+   box, the map is zoomed out one step (ZL) and read once more, zoomed back in
+   (ZR) and the cursor moved onto the nearest found there; none at all leaves
+   it. Then A opens the menu at the cursor: "Fly here" is
    chosen and confirmed; a menu with no "Fly here" is closed with B, the cursor
    moved onto the icon again and A pressed once more, then fly_failed; a
    dropped A is pressed again while the map shows, at most three times, else
@@ -38,7 +41,9 @@ type stage = Overworld | Map | Menu | Prompt
    centre) while the map shows, but for the first [missed] reads; A's menu
    offers "Fly here" when the cursor is within 6 px of it (half the icon), and
    [menu] is not used. With [fast_travel], the icon is a fast-travel icon,
-   which only the fast-travel read sees.
+   which only the fast-travel read sees. An icon reads only inside the
+   reader's box of the map (x 378 to 1680, y 196 to 879), and ZL shows the map
+   2.4 times smaller around the cursor until ZR.
 
    A fly to a fast-travel place puts the cursor on a fast-travel icon instead
    (a watchtower's), as the fork's fly to a fast-travel point. *)
@@ -62,6 +67,7 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
     icon := Option.map (fun (e, n) -> (e -. (sx *. px), n -. (sy *. px))) !icon
   in
   let pressed = ref [] in
+  let zoom = ref 1. in
   let stage = ref Overworld in
   let pages = ref 0 in
   let drops = ref dropped in
@@ -91,6 +97,8 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
         pages := tutorial_pages
     | Wire.A -> press_a ()
     | Wire.R when !stage = Map -> region := next !region
+    | Wire.ZL when !stage = Map -> zoom := 2.4
+    | Wire.ZR when !stage = Map -> zoom := 1.
     | Wire.B when !stage = Menu -> stage := Map
     | _ -> ()
   in
@@ -137,7 +145,10 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
         decr misses;
         []
     | None -> []
-    | Some (e, n) -> [ { x = 960. +. (3. *. e); y = 540. -. (3. *. n) } ]
+    | Some (e, n) ->
+        let x = 960. +. (3. *. e /. !zoom) and y = 540. -. (3. *. n /. !zoom) in
+        if x >= 378. && x <= 1680. && y >= 196. && y <= 879. then [ { x; y } ]
+        else []
   in
   let read_pokecenter_icons () = if fast_travel then [] else read_icons () in
   let read_fast_travel_icons () = if fast_travel then read_icons () else [] in
@@ -310,14 +321,57 @@ let test_on_icon_no_move _ =
   assert_that !sticks (equal_to []);
   assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; A; A ])
 
+(* 11.03 testing-13's short fly ended by Cascarrafa, its Centers 139 and 152
+   px off: out of a short fly's reach, zoomed out too, so left. *)
 let test_icon_out_of_reach_left _ =
   let sticks = ref [] in
-  let steps, pressed, _ = snap_game ~sticks (150., 0.) in
+  let steps, pressed, _ = snap_game ~sticks (147., 36.) in
   assert_that
     (fly ~route:in_place steps)
     (is_error_and_holds (equal_to "fly_failed"));
   assert_that !sticks (equal_to []);
-  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; B; A ])
+  assert_that (pressed ())
+    (equal_to ~printer:buttons [ Wire.Y; ZL; ZR; A; B; ZL; ZR; A ])
+
+(* 12.01's fly from Glaseado Gym to West Province (Area One) Central, 1073 px
+   west and 937 px south (console A, 2026-12-11). *)
+let to_area_one_central : Sv_rules.Fly_route.t =
+  {
+    switch_to = None;
+    east_px = -1073.;
+    north_px = -937.;
+    pulses = Sv_rules.Fly_route.pulses ~east_px:(-1073.) ~north_px:(-937.);
+    snap_to = Pokecenter;
+  }
+
+(* The stick moved the map a tenth more than the model, as in 12.01 testing-34
+   and 35: the Center 107 px east and 94 px north of the cursor, in the map's
+   box but past 120 px, is taken. *)
+let test_long_fly_far_off _ =
+  let sticks = ref [] in
+  let steps, pressed, icon = snap_game ~speed:1.1 ~sticks (-1073., -937.) in
+  assert_that (fly ~route:to_area_one_central steps) is_ok;
+  assert_bool "on the icon" (within_icon !icon);
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; A; A ])
+
+(* A fifth more, as 12.01 testing-32's cursor out at sea: the Center 215 px
+   east and 187 px north, past the map's box, is found zoomed out. *)
+let test_long_fly_past_the_box _ =
+  let sticks = ref [] in
+  let steps, pressed, icon = snap_game ~speed:1.2 ~sticks (-1073., -937.) in
+  assert_that (fly ~route:to_area_one_central steps) is_ok;
+  assert_bool "on the icon" (within_icon !icon);
+  assert_that (pressed ())
+    (equal_to ~printer:buttons [ Wire.Y; ZL; ZR; A; A; A ])
+
+(* 12.01's move in at most 17 pulses (it was 43 of 150 ms). *)
+let test_long_fly_few_pulses _ =
+  let sticks = ref [] in
+  let steps, _, _ = snap_game ~sticks (-1073., -937.) in
+  assert_that (fly ~route:to_area_one_central steps) is_ok;
+  assert_bool
+    (Printf.sprintf "%d stick holds" (List.length !sticks))
+    (List.length !sticks <= 17)
 
 (* The stick does not move the map: the snap gives up after 5 moves, and
    again after B. *)
@@ -404,7 +458,14 @@ let () =
            "a fast stick still ends on the Center"
            >:: test_snap_converges_when_fast;
            "a cursor on the Center is not moved" >:: test_on_icon_no_move;
-           "a Center out of reach is left" >:: test_icon_out_of_reach_left;
+           "a Center out of reach is left, zoomed out too"
+           >:: test_icon_out_of_reach_left;
+           "12.01: a Center 142 px off after a long fly is taken"
+           >:: test_long_fly_far_off;
+           "12.01: a Center past the map's box is found zoomed out"
+           >:: test_long_fly_past_the_box;
+           "12.01: the long move in at most 17 stick holds"
+           >:: test_long_fly_few_pulses;
            "the snap gives up after 5 moves" >:: test_snap_gives_up_after_five;
            "a Center missed before A is found after B"
            >:: test_icon_found_after_b;
