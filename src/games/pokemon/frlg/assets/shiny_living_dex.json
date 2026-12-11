@@ -1038,7 +1038,7 @@
       "species": "sentret",
       "wanted": 2,
       "why": "Five Island Meadow, Six Island Water Path and Seven Island Sevault Canyon Entrance grass 30% Lv10-15; Furret not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "86-switch-sentret",
       "also": ["furret"],
       "evolve": [
         {
@@ -1335,7 +1335,7 @@
       "species": "skarmory",
       "wanted": 1,
       "why": "Seven Island Sevault Canyon grass 5% Lv30",
-      "checkpoint": null,
+      "checkpoint": "88-switch-skarmory",
       "only_in": "firered"
     },
     {
@@ -1349,7 +1349,7 @@
       "species": "phanpy",
       "wanted": 2,
       "why": "Seven Island Sevault Canyon grass 20% Lv15, Sevault Canyon Entrance grass 15% Lv10-15; Donphan not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "87-switch-phanpy",
       "also": ["donphan"],
       "evolve": [
         {
@@ -1426,7 +1426,7 @@
       "species": "larvitar",
       "wanted": 3,
       "why": "Seven Island Sevault Canyon grass 5% Lv15-20; Pupitar, Tyranitar not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "89-switch-larvitar",
       "also": ["pupitar", "tyranitar"],
       "evolve": [
         {

@@ -602,7 +602,7 @@
       ]
     },
     "sevii_wild_rng_grass_catch": {
-      "notes": "From a Sevii island's harbor (seagallop_to_sevii first, same call id) to its grass and a catch, then sevii_to_vermilion_center. Needs the Rainbow Pass, Surf and a Sweet Scent user last of five. No repel: one still on stops the regular catch's (shiny=false) encounters, and its wore-off message its pacing; the walk runs from wild battles. catch's 1 h time limit as wild_rng_grass_catch's.",
+      "notes": "From a Sevii island's harbor (seagallop_to_sevii first, same call id) to its grass and a catch, then sevii_to_vermilion_center. Needs the Rainbow Pass, a Sweet Scent user last of five and Surf if the walk crosses water. No repel: one still on stops the regular catch's (shiny=false) encounters, and its wore-off message its pacing; the walk runs from wild battles. catch's 1 h time limit as wild_rng_grass_catch's.",
       "params": {
         "spot": "place",
         "location": "string",

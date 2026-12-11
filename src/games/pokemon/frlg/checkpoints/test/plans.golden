@@ -3249,6 +3249,102 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/86-switch-sentret.plan.json
+frlg 86-switch-sentret from anywhere outdoors: 9 game_action, 8 route, 1 heal
+sentret.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+sentret.off_aide_row: [run] route to VermilionCity (15, 8) south
+sentret.east_on_row_8: [run] route to VermilionCity (24, 8) east
+sentret.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+sentret.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
+sentret.to_spot: [run] route to SevenIsland_SevaultCanyon_Entrance (7, 9) south fighting trainers
+sentret.save_before: [save_game] game_action {}
+sentret.catch: [wild_rng] game_action {"method":"grass","species":"sentret","location":"sevault_canyon_entrance"} time_limit_s 3600
+sentret.save_catch: [save_game] game_action {}
+sentret.fly_island: [fly] game_action {"town":"SevenIsland"} => SevenIsland (12, 4) south
+sentret.to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
+sentret.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+sentret.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+sentret.evolve: [evolve_catch] game_action {"species":"sentret"} time_limit_s 1200
+sentret.deposit: [pc_deposit] game_action {"species":["sentret"],"evolved":true}
+sentret.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+sentret.heal: heal
+sentret.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/87-switch-phanpy.plan.json
+frlg 87-switch-phanpy from anywhere outdoors: 9 game_action, 8 route, 1 heal
+phanpy.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+phanpy.off_aide_row: [run] route to VermilionCity (15, 8) south
+phanpy.east_on_row_8: [run] route to VermilionCity (24, 8) east
+phanpy.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+phanpy.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
+phanpy.to_spot: [run] route to SevenIsland_SevaultCanyon (8, 9) east fighting trainers
+phanpy.save_before: [save_game] game_action {}
+phanpy.catch: [wild_rng] game_action {"method":"grass","species":"phanpy","location":"sevault_canyon"} time_limit_s 3600
+phanpy.save_catch: [save_game] game_action {}
+phanpy.fly_island: [fly] game_action {"town":"SevenIsland"} => SevenIsland (12, 4) south
+phanpy.to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
+phanpy.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+phanpy.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+phanpy.evolve: [evolve_catch] game_action {"species":"phanpy"} time_limit_s 1200
+phanpy.deposit: [pc_deposit] game_action {"species":["phanpy"],"evolved":true}
+phanpy.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+phanpy.heal: heal
+phanpy.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/88-switch-skarmory.plan.json
+frlg 88-switch-skarmory from anywhere outdoors: 9 game_action, 8 route, 1 heal
+skarmory.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+skarmory.off_aide_row: [run] route to VermilionCity (15, 8) south
+skarmory.east_on_row_8: [run] route to VermilionCity (24, 8) east
+skarmory.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+skarmory.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
+skarmory.to_spot: [run] route to SevenIsland_SevaultCanyon (8, 9) east fighting trainers
+skarmory.save_before: [save_game] game_action {}
+skarmory.catch: [wild_rng] game_action {"method":"grass","species":"skarmory","location":"sevault_canyon"} time_limit_s 3600
+skarmory.save_catch: [save_game] game_action {}
+skarmory.fly_island: [fly] game_action {"town":"SevenIsland"} => SevenIsland (12, 4) south
+skarmory.to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
+skarmory.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+skarmory.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+skarmory.evolve: [evolve_catch] game_action {"species":"skarmory"} time_limit_s 1200
+skarmory.deposit: [pc_deposit] game_action {"species":["skarmory"],"evolved":true}
+skarmory.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+skarmory.heal: heal
+skarmory.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/89-switch-larvitar.plan.json
+frlg 89-switch-larvitar from anywhere outdoors: 9 game_action, 8 route, 1 heal
+larvitar.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+larvitar.off_aide_row: [run] route to VermilionCity (15, 8) south
+larvitar.east_on_row_8: [run] route to VermilionCity (24, 8) east
+larvitar.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+larvitar.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
+larvitar.to_spot: [run] route to SevenIsland_SevaultCanyon (8, 9) east fighting trainers
+larvitar.save_before: [save_game] game_action {}
+larvitar.catch: [wild_rng] game_action {"method":"grass","species":"larvitar","location":"sevault_canyon"} time_limit_s 3600
+larvitar.save_catch: [save_game] game_action {}
+larvitar.fly_island: [fly] game_action {"town":"SevenIsland"} => SevenIsland (12, 4) south
+larvitar.to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
+larvitar.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+larvitar.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+larvitar.evolve: [evolve_catch] game_action {"species":"larvitar"} time_limit_s 1200
+larvitar.deposit: [pc_deposit] game_action {"species":["larvitar"],"evolved":true}
+larvitar.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+larvitar.heal: heal
+larvitar.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolve.plan.json
 frlg 01-evolve from (no start): 1 game_action
 evolve: [evolve_member] game_action {} time_limit_s 1200

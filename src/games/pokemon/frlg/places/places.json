@@ -518,6 +518,30 @@
       "stand": [29, 8],
       "facing": "south"
     },
+    "sevault_canyon_entrance_grass": {
+      "map": "SevenIsland_SevaultCanyon_Entrance",
+      "object": {"not_in_maps": "Sevault Canyon Entrance's west grass (x 5 to 9, y 8 to 15) on column 7, its second grass tile south from the path's row 7 down from Seven Island, with grass on all four sides; below Miah's sight row 6"},
+      "stand": [7, 9],
+      "facing": "south"
+    },
+    "sevault_canyon_west_grass": {
+      "map": "SevenIsland_SevaultCanyon",
+      "object": {"not_in_maps": "Sevault Canyon's first grass (x 7 to 12, y 9 to 10) on row 9, its second grass tile east from the path (x 3 to 6) in from the Entrance, rock to its north; no trainer sees it"},
+      "stand": [8, 9],
+      "facing": "east"
+    },
+    "seven_island_center_outside": {
+      "map": "SevenIsland",
+      "object": {"warp": "warp_2", "to_map": "SevenIsland_PokemonCenter_1F"},
+      "stand": [12, 4],
+      "facing": "south"
+    },
+    "seven_island_harbor_sailor": {
+      "map": "SevenIsland_Harbor",
+      "object": {"npc": "SevenIsland_Harbor_EventScript_Sailor"},
+      "stand": [8, 5],
+      "facing": "south"
+    },
     "six_island_center_outside": {
       "map": "SixIsland",
       "object": {"warp": "warp_1", "to_map": "SixIsland_PokemonCenter_1F"},

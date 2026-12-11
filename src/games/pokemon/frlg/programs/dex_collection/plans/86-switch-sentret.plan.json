@@ -1,0 +1,41 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "86-switch-sentret",
+    "title": "From anywhere outdoors in Kanto: Sentret in Seven Island's Sevault Canyon Entrance (30% grass, Lv 10-15) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {"id": "sentret", "fragment": "vermilion_to_ferry_sailor"},
+      {"id": "sentret", "fragment": "seagallop_to_sevii", "args": {"island": "SevenIsland", "harbor": "seven_island_harbor_sailor"}},
+      {
+        "id": "sentret",
+        "fragment": "sevii_wild_rng_grass_catch",
+        "args": {
+          "spot": "sevault_canyon_entrance_grass",
+          "location": "sevault_canyon_entrance",
+          "species": "sentret"
+        }
+      },
+      {
+        "id": "sentret",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
+          "island": "SevenIsland",
+          "landing": "seven_island_center_outside",
+          "harbor": "seven_island_harbor_sailor",
+          "species": "sentret"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Needs the Rainbow Pass (sevii_story 10) and Fly (--options fly_slot=N); the walk passes Seven Island, so Fly back finds it. The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Vermilion's PC. The walk fights any Entrance trainer that sees it and stops two tiles into the Entrance's west grass."
+  }
+}
