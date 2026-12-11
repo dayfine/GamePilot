@@ -30,6 +30,7 @@ jobs:
           sh dev/review/test_format_only_changes.sh
           sh dev/review/test_gate_row.sh
           sh dev/review/test_merge_pr.sh
+          sh dev/review/test_pr_labels.sh
           sh dev/review/test_pr_shape.sh
           sh dev/review/test_rule_recipes.sh
           python3 -m unittest dev/lib/test_run_diag.py
