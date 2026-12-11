@@ -557,7 +557,7 @@
       ]
     },
     "sevii_wild_rng_grass_catch": {
-      "notes": "From outdoors in Kanto over the Seagallop to a Sevii island's grass and back to Vermilion's Center. Needs the Rainbow Pass, Fly, Surf and a Sweet Scent user last in a party of five. No repel: one still on stops the regular catch's (shiny=false) encounters, and its wore-off message its pacing; the walk runs from wild battles. catch's time_limit_s, 1 h, as wild_rng_grass_catch's.",
+      "notes": "From Vermilion's pier (vermilion_to_ferry_sailor first, same call id) over the Seagallop to a Sevii island's grass and back to Vermilion's Center. Needs the Rainbow Pass, Fly, Surf and a Sweet Scent user last of five. No repel: one still on stops the regular catch's (shiny=false) encounters, and its wore-off message its pacing; the walk runs from wild battles. catch's 1 h time limit as wild_rng_grass_catch's.",
       "params": {
         "island": "string",
         "landing": "place",
@@ -567,36 +567,6 @@
         "species": "string"
       },
       "events": [
-        {
-          "id": "fly_vermilion",
-          "kind": "game_action",
-          "action": "fly",
-          "args": {"town": "VermilionCity"},
-          "skip_if": ["on_map:VermilionCity"],
-          "declared_after": {"place": "vermilion_center_outside"},
-          "why": "Fly to Vermilion City, whose harbor's Seagallop sails to the Sevii Islands."
-        },
-        {
-          "id": "off_aide_row",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"map": "VermilionCity", "tiles": [[15, 8]], "facing": "south"}},
-          "why": "One step south off the Center's row 7, where Oak's Aide may stand east of the Center."
-        },
-        {
-          "id": "east_on_row_8",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"map": "VermilionCity", "tiles": [[24, 8]], "facing": "east"}},
-          "why": "East along row 8 to the pier's column."
-        },
-        {
-          "id": "to_vermilion_sailor",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"map": "VermilionCity", "tiles": [[24, 32]], "facing": "south"}},
-          "why": "South down the pier to the tile above the Seagallop's sailor (24, 33)."
-        },
         {
           "id": "sail_out",
           "kind": "game_action",
@@ -696,6 +666,42 @@
           "action": "run",
           "args": {"target": {"place": "vermilion_center_outside"}},
           "why": "Step outdoors where the next checkpoint starts."
+        }
+      ]
+    },
+    "vermilion_to_ferry_sailor": {
+      "notes": "From anywhere outdoors in Kanto: Fly to Vermilion and walk to the pier above the Seagallop's sailor (24, 33). Needs Fly (--options fly_slot=N). The walk steps off the Center's row first: Oak's Aide may stand on it east of the Center, and an east walk to him stops short. Called before a ferry; its event ids are kept or take the call's id.",
+      "params": {},
+      "events": [
+        {
+          "id": "fly_vermilion",
+          "kind": "game_action",
+          "action": "fly",
+          "args": {"town": "VermilionCity"},
+          "skip_if": ["on_map:VermilionCity"],
+          "declared_after": {"place": "vermilion_center_outside"},
+          "why": "Fly to Vermilion City's Pokemon Center door (15, 7), whose harbor's Seagallop sails to the Sevii Islands."
+        },
+        {
+          "id": "off_aide_row",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "VermilionCity", "tiles": [[15, 8]], "facing": "south"}},
+          "why": "One step south off the Center's row 7: once Oak's Aide shows, he stands on row 7 east of the Center (about (23, 7) on the console, the map has (25, 7)), and an east walk to him stops short without a check."
+        },
+        {
+          "id": "east_on_row_8",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "VermilionCity", "tiles": [[24, 8]], "facing": "east"}},
+          "why": "East along row 8 to the pier's column: no wall at the leg's end, so a short walk is caught."
+        },
+        {
+          "id": "to_vermilion_harbor_sailor",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "vermilion_harbor_sailor"}},
+          "why": "South down the pier to the tile above the Seagallop's sailor (24, 33) (pret VermilionCity_EventScript_FerrySailor), facing him."
         }
       ]
     },

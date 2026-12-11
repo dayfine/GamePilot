@@ -554,6 +554,12 @@
       "stand": [11, 2],
       "facing": "north"
     },
+    "vermilion_harbor_sailor": {
+      "map": "VermilionCity",
+      "object": {"npc": "VermilionCity_EventScript_FerrySailor"},
+      "stand": [24, 32],
+      "facing": "south"
+    },
     "vermilion_nurse": {
       "map": "VermilionCity_PokemonCenter_1F",
       "object": {"npc": "VermilionCity_PokemonCenter_1F_EventScript_Nurse"},

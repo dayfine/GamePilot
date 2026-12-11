@@ -8,6 +8,7 @@
       "anywhere": "outdoors"
     },
     "events": [
+      {"id": "yanma", "fragment": "vermilion_to_ferry_sailor"},
       {
         "id": "yanma",
         "fragment": "sevii_wild_rng_grass_catch",

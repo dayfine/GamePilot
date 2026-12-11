@@ -50,7 +50,7 @@
         "kind": "route",
         "action": "run",
         "args": {
-          "target": {"map": "VermilionCity", "tiles": [[24, 32]], "facing": "south"}
+          "target": {"place": "vermilion_harbor_sailor"}
         },
         "why": "South and east through Vermilion to the pier, above the ferry sailor (24, 33), facing him (the way #1105's 72 took on console B)."
       },
