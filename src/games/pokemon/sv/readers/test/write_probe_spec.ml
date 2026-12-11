@@ -38,7 +38,8 @@
    [battle-status], the lead card's poison badge ({!Sv_readers.Battle_status})
    with the HP bar's tip ({!Sv_readers.Battle_hp}); given [battle-hp], the
    HP bar's lit share ({!Sv_readers.Battle_hp.bar_probes}); given
-   [battle-bag], the
+   [battle-hp-double], both cards' bars in a double (with
+   {!Sv_readers.Battle_hp.partner_bar_probes}); given [battle-bag], the
    battle's Bag ({!Sv_readers.Battle_bag}); given [battle-bag-icons], the
    Bag with its rows' icons ({!Sv_readers.Battle_bag_icons}); given
    [orthworm], Orthworm's body above the player
@@ -198,6 +199,10 @@ let () =
         @ Sv_readers.Battle_hp.probes ~picture:native)
   | [| _; "battle-hp" |] ->
       print (Sv_readers.Battle_hp.bar_probes ~picture:native)
+  | [| _; "battle-hp-double" |] ->
+      print
+        (Sv_readers.Battle_hp.bar_probes ~picture:native
+        @ Sv_readers.Battle_hp.partner_bar_probes ~picture:native)
   | [| _; "battle-bag" |] ->
       print (Sv_readers.Battle_bag.probes ~picture:native)
   | [| _; "battle-bag-icons" |] ->
@@ -226,5 +231,6 @@ let () =
          | map-place-menu | pokecenter-icons | destination-marker | \
          fast-travel-icons | ride | battle-menu | dex-rewards | dex-counts | \
          remember-moves | evolution | white-triangle | battle-status | \
-         battle-hp | battle-bag | orthworm | main-menu | wild-ball | \
-         battle-bag-icons | mart | next-pokemon-prompt | dialog-box"
+         battle-hp | battle-hp-double | battle-bag | orthworm | main-menu | \
+         wild-ball | battle-bag-icons | mart | next-pokemon-prompt | \
+         dialog-box"

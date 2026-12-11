@@ -19,6 +19,16 @@ val fraction : Wire.frame -> float option
     when the probes are absent. Only meaningful at the action menu, where the
     card shows. *)
 
+val partner_bar_probes : picture:Wire.box -> Wire.probe_spec list
+(** {!bar_probes} over a double battle's right card, the partner's: the same bar
+    moved 330 px right (1080p x 430-709, y 947-949)
+    ([sv.battle_hp_partner_bar_green], [sv.battle_hp_partner_bar_warm]). *)
+
+val partner_fraction : Wire.frame -> float option
+(** {!fraction} of the right card's bar: the partner's HP left, 0 to 1. Read
+    from 640-wide frames within about 0.03. Only meaningful at a double's action
+    menu, where both cards show. *)
+
 val is_low : Wire.frame -> bool
 (** [true] when [sv.battle_hp_left] is present and not green (yellow, orange,
     red, or sliver); [false] when green or when the probe is absent. *)

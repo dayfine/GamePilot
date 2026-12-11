@@ -187,7 +187,14 @@
 # 9/38, 81/108, 122/130 and 126/126, each named by the HP its digits show; PNG,
 # each redacted to the probed box by redact_frame.py with KEEP
 # 'sv\.battle_hp_bar') probed with Battle_hp's bar (write_probe_spec.exe
-# battle-hp), shifted as the radar's.
+# battle-hp), shifted as the radar's. And
+# fixtures/battle-hp-double.probes.jsonl and its .shifted.probes.jsonl:
+# images/battle-hp-double (console A's 640-wide run frames of Ryme's double
+# at the action menu, 10.03 testing runs of 2026-12-10, both cards' HP read
+# off their digits and named in the file, one with the left side fainted and
+# one with the right card empty; PNG, each redacted to the probed boxes by
+# redact_frame.py with KEEP 'sv\.battle_hp') probed with both cards' bars
+# (write_probe_spec.exe battle-hp-double), shifted as the radar's.
 #
 # And fixtures/mart.probes.jsonl and its .shifted.probes.jsonl: images/mart
 # (console A's Violet at the Area Three Pokécenter's Mart, 2026-12-09: the
@@ -593,6 +600,19 @@ cp "$here"/images/battle-hp/*.png "$bh"
   "$bh/shifted" $(ls *.png))
 (cd "$bh/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/battle-hp.shifted.probes.jsonl"
+
+bd="$work/battle-hp-double"
+mkdir -p "$bd/shifted"
+for dir in "$bd" "$bd/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" battle-hp-double > "$dir/spec.json"
+done
+cp "$here"/images/battle-hp-double/*.png "$bd"
+(cd "$bd" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/battle-hp-double.probes.jsonl"
+(cd "$here/images/battle-hp-double" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$bd/shifted" $(ls *.png))
+(cd "$bd/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/battle-hp-double.shifted.probes.jsonl"
 
 np="$work/next-pokemon-prompt"
 mkdir -p "$np/shifted"
