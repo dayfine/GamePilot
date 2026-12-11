@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 033, PokemonSV_AutoStory_Segment_15.cpp (checkpoint 33, section 5 and the Team Star grunt's battle)",
-    "notes": "Starts where 02.26 ends: on foot by the Segin Squad's north-west fence (about (1077, 160), 02.27 testing-1). Rides south-east toward the base's gate and walks on; the grunt stops the walk on a save before their battle, which is fought and its talk cleared. A save past it reaches the gate's west side with no talk, and both are skipped."
+    "notes": "Starts where 02.26 ends: on foot by the Segin Squad's north-west fence, about (1077, 160) after the call (testing-1), or (1163, 213) after Clive's scene (Violet, 2026-12-11). Rides south-east toward the base's gate and walks on; the grunt stops the walk on a save before their battle, which is fought and its talk cleared. A save past it reaches the gate's west side with no talk, and both are skipped."
   },
   "checkpoint": {
     "id": "02.27-segin-gate-grunt",
@@ -15,11 +15,10 @@
       {
         "id": "ride_to_gate",
         "kind": "walk",
-        "why": "ride south-east between the ridges toward the Segin Squad's base (its map icon (1414, 240)), as the fork's section 5 marker south-east",
+        "why": "ride south-east between the ridges toward the Segin Squad's base (its map icon (1414, 240)), as the fork's section 5 marker south-east. No start: the talk 02.26 ends in leaves the player in more than one place",
         "args": {
           "map": "west_province_one",
           "by": "ride",
-          "start": [1077, 160],
           "route": [
             {
               "name": "ridge_east",
