@@ -59,7 +59,8 @@ the gift rows are https://github.com/dayfine/GamePilot/issues/600.
 `src/games/pokemon/frlg/assets/shiny_living_dex.json`, format `gamepilot-living-dex/1` (generic to
 Pokémon games, so BDSP can have its own file in it), read by every FRLG program through
 `Dex_needs`. It is committed; the guide does not copy its list (the file is the one place to read
-it), and it holds no run data.
+it), and it holds no run data. The National Dex's #152-#386 have their own file beside it,
+`shiny_living_dex_beyond_151.json` (`FRLG-Dex-Beyond-151.md`).
 
 **What a save has** is a second file, local and never in the repo: each census writes
 `<GAMEPILOT_FRLG_CONFIG>/dex/<save key>.have.json` (`Dex_have`, format

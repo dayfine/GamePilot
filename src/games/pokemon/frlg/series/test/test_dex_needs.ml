@@ -118,6 +118,42 @@ let test_evolve _ =
   assert_bool "a step from a stage not reached"
     (is_error (Dex_needs.decode_ledger ~where:"" bad))
 
+(* The National Dex's #152-#386 beside the Kanto file: it decodes, each line
+   evolving into a stage keeps a copy for it, and no stage is also a line. *)
+let test_beyond_151 _ =
+  let asset =
+    "src/games/pokemon/frlg/assets/shiny_living_dex_beyond_151.json"
+  in
+  let ledger =
+    Result.bind
+      (Repo_io.Repo_files.read_json asset)
+      (Dex_needs.decode_ledger ~where:"")
+    |> Result.get_ok
+  in
+  let lines = List.map fst ledger in
+  let line species =
+    List.find_opt
+      (fun (l : Frlg_actions.Census_ledger.line) -> l.species = species)
+      lines
+  in
+  let also species =
+    Option.map
+      (fun (l : Frlg_actions.Census_ledger.line) -> l.also)
+      (line species)
+  in
+  assert_that (List.length lines) (equal_to ~printer:string_of_int 221);
+  assert_that (also "slugma") (equal_to (Some [ "magcargo" ]));
+  assert_that (also "larvitar") (equal_to (Some [ "pupitar"; "tyranitar" ]));
+  assert_bool "Magcargo is Slugma's copy, not a line" (line "magcargo" = None);
+  assert_that
+    (List.filter
+       (fun (l : Frlg_actions.Census_ledger.line) ->
+         l.wanted <= List.length l.also
+         || List.exists (fun s -> line s <> None) l.also)
+       lines
+    |> List.map (fun (l : Frlg_actions.Census_ledger.line) -> l.species))
+    (equal_to ~printer:(String.concat ",") [])
+
 let () =
   run_test_tt_main
     ("dex_needs"
@@ -127,4 +163,5 @@ let () =
            "also: the evolutions a census counts as the line" >:: test_also;
            "FireRed's lines" >:: test_frlg_lines;
            "evolve: each stage's steps" >:: test_evolve;
+           "the National Dex beyond #151" >:: test_beyond_151;
          ])
