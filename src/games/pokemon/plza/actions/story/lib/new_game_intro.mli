@@ -1,11 +1,9 @@
-(** 00.00-new-game (the fork's 01.00a): from the Switch HOME with no PLZA save,
-    a new game up to "Confirm Choices", confirming nothing; ported from
-    PokemonLZA_AutoStoryNewGame.cpp and PokemonLZA_AutoStoryLaunch.cpp. A
-    refusal or failure ends with {!New_game_choices.by_hand_hint}.
-
-    Where it differs: the keyboard's "0/N" counter is not read (OCR), the
-    language's limit holds; Korean is refused; no debug captures; the launch is
-    the caller's ([launch]), matching PLZA's tile by a template, not OCR. *)
+(** New-game intro: from Switch HOME with no PLZA save, play through language,
+    look and name up to "Confirm Choices", confirming nothing; ported from
+    PokemonLZA_AutoStoryNewGame.cpp and PokemonLZA_AutoStoryLaunch.cpp. Differs
+    by checking the language's name limit without OCR, switching Korean to
+    English mode via {!Letters_mode} alongside Simplified Chinese, and matching
+    PLZA's HOME tile by template. *)
 
 type game_steps = {
   read_screen : unit -> New_game_screen.t;
