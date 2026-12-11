@@ -2,13 +2,13 @@
     PokemonLZA_AutoStoryActionTable.cpp, PokemonLZA_AutoStoryConsoleActions.cpp
     and PokemonLZA_TrainerBattle.cpp.
 
-    Where it differs: a black fade with the lead's HP near empty fails
-    [battle_lost]; tied-effectiveness moves rotate round-robin instead of always
-    picking slot 0; and ZL is held with no 200 ms release gap between hits
-    (releasing only on a miss so N-to-1 battles still re-acquire targets). *)
+    Differs from the fork: a low-HP black fade fails [battle_lost] unless
+    [allow_loss] is [true]; tied moves rotate round-robin; ZL stays held across
+    consecutive hits (releasing on misses for N-to-1 re-targeting). *)
 
-val run : Steps.game_steps -> Steps.outcome
-(** The story battle, fought to its end as above. *)
+val run : ?allow_loss:bool -> Steps.game_steps -> Steps.outcome
+(** The story battle, fought to its end as above. With [allow_loss:true], a
+    black fade at low HP is treated as a cutscene rather than [battle_lost]. *)
 
 val attempt_one_attack :
   ?last_move:int ref -> Steps.game_steps -> int ref -> bool

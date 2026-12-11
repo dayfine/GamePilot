@@ -77,6 +77,14 @@ let scene_with_start_window ~jump steps (event : Plan.event)
   | _ ->
       bad_args event "the only arg is start_window_ms, a positive number of ms"
 
+(* A story battle: optional "allow_loss" boolean when losing still advances the
+   story (e.g. Taunie's second Pokémon in 03.03). *)
+let story_battle steps (event : Plan.event) (args : Json_field.obj) =
+  match args with
+  | [] -> Battle.run steps
+  | [ ("allow_loss", `Bool allow_loss) ] -> Battle.run ~allow_loss steps
+  | _ -> bad_args event "the only arg is allow_loss, a boolean"
+
 let talk_steps steps : Plza_walk.Talk_prompt.game_steps =
   let walk = Steps.walk_game_steps steps in
   {
@@ -179,7 +187,7 @@ let story_actions ~options ~new_game:run ~reload ~jump =
     ("scene_to_battle", no_args scene_to_battle);
     ("scene_with_start_window", scene_with_start_window ~jump);
     ("scene_through_prompt", scene_through_prompt ~jump);
-    ("story_battle", no_args Battle.run);
+    ("story_battle", story_battle);
     ("talk_through_map_screen", no_args Map_talk.run);
     ( "climb_ladder",
       no_args (fun steps -> Plza_walk.Ladder_climb.run (talk_steps steps)) );
