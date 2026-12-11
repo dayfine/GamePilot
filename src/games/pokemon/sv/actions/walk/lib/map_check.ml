@@ -109,7 +109,17 @@ let close steps =
   Input.press_with click steps.menu.submit Wire.B;
   Overworld_menu.back_to_overworld steps.menu ~gap_ms:close_gap_ms
 
+(* Y only from the overworld: a wild battle that began as the walk stopped
+   is the walk's to fight, and Y on its menu opens a status view. *)
+let from_overworld steps =
+  if (steps.menu.read_screen ()).overworld then Ok ()
+  else
+    Error
+      (steps.menu.failed "map_failed"
+         "SV map check: no overworld to open the map from.")
+
 let read steps ~around =
+  let* () = from_overworld steps in
   let* () = Overworld_menu.open_map steps.menu in
   let found = on_map steps ~around in
   let* () = close steps in

@@ -38,10 +38,10 @@ val read :
   game_steps ->
   around:Sv_readers.Minimap_position.point * float ->
   (Sv_readers.Minimap_position.point, Engine_run.Failure.cause) result
-(** [read steps ~around:(hint, radius)]: the first read within [radius] of
-    [hint] that stands (over {!Sv_readers.Map_position.min_score}, or a low one
-    near [hint]); the map is closed whatever the read. [map_failed] when the map
-    won't open or fix its view, [map_position_not_read] when nothing stands. *)
+(** The first read within [radius] of [hint] that stands (over the reader's bar,
+    or a low one near [hint]), the map closed whatever the read. [map_failed]
+    when the map won't open or fix its view, or, unpressed, off the overworld;
+    [map_position_not_read] when nothing stands. *)
 
 val read_point :
   game_steps ->

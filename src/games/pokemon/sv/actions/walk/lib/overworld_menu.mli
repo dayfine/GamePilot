@@ -67,8 +67,9 @@ val open_menu_unless_interrupted :
     battle [battle_shown] reads: no press after either shows. *)
 
 val open_map : game_steps -> (unit, Engine_run.Failure.cause) result
-(** Y, and Y again if the map has not shown within 5 s; [map_failed] when it has
-    not shown 5 s after the second. *)
+(** Y, and Y again if the map has not shown within 5 s and the overworld still
+    shows; [map_failed] when it has not shown 5 s after the second, or the
+    overworld has gone (a wild battle began) with no map. *)
 
 val clear_map_tutorial : game_steps -> (unit, Engine_run.Failure.cause) result
 (** A on each page of the map's tutorial while one shows, at most 4; then
