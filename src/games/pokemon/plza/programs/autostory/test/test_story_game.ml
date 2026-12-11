@@ -1794,14 +1794,13 @@ let cases_03_03 =
     case "03.04-rock-pile-scene: Taunie runs off, the gate walk, the rock pile"
       (result "03.04-rock-pile-scene" rock_pile)
       "passed";
-    case "03.04-rock-pile-scene: the gate walk runs with B, once"
+    case "03.04-rock-pile-scene: the gate walk runs with B until dialog"
       (run_count "03.04-rock-pile-scene" rock_pile)
-      "1";
-    case
-      "03.04-rock-pile-scene lost: no rock pile scene, yet it passes (the \
-       fork's plain scene)"
+      "27";
+    case "03.04-rock-pile-scene lost: no rock pile dialog"
       (result "03.04-rock-pile-scene" (rock_pile ~lost:true))
-      "passed";
+      "03.04-rock-pile-scene event 2 (through_hotel_gate): walk_no_end: \
+       through_hotel_gate: no end event within 10002 ms of the last leg";
     case "03.05-up-to-the-rooftop: the side street, the ladder, the rooftop"
       (result "03.05-up-to-the-rooftop" ladder)
       "passed";
