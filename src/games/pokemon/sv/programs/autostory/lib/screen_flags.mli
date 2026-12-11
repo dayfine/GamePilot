@@ -1,7 +1,7 @@
 (** The flags a plan's [skip_if] names, read from the screen when the event
     comes up, as PLZA's [Resume_flags]: ["no_talk_shows"] (the overworld with no
     dialog box: no talk, scene or battle is up), for a talk's events after a
-    walk's ["end": "dialog_if_any"] that a save past the scene no longer shows.
+    walk's ["end": "dialog_if_any"] that a save past the scene does not show.
     GamePilot's own: the fork's segments run on a save at their start. *)
 
 val no_talk_shows : string
