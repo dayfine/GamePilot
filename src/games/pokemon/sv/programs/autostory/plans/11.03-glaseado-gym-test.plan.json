@@ -15,11 +15,10 @@
       {
         "id": "leave_gym",
         "kind": "walk",
-        "why": "backward out of the Gym building, then 3 s for the load, as the fork's 2.4 s down; 1 s still first and 3 s down, as 10.02 leaves Montenevera's",
+        "why": "backward out of the Gym building, 5.2 s down, then 3 s for the load, as 09.01 leaves Medali's: the fork's 2.4 s, and 3 s (testing-1), stopped in the lobby's middle, short of the doors",
         "args": {
           "sticks": [
-            [0, 0, 1000],
-            [0, -1, 3000],
+            [0, -1, 5200],
             [0, 0, 3000]
           ]
         }

@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 076, PokemonSV_AutoStory_Segment_30.cpp (checkpoint_76), from the end of the Snow Slope Run; the heal is GamePilot's own, as 10.03",
-    "notes": "From the foot of the Snow Slope Run, where 11.03 ends, flies away and back to the Pokecenter by Glaseado Gym and heals, then rides 11.01's legs into the Gym and beats Grusha. Ends in the Gym's lobby with the Ice badge."
+    "notes": "From the foot of the Snow Slope Run, where 11.03 ends, flies away and back to the Pokecenter by Glaseado Gym, heals and buys Hyper Potions, then rides 11.01's legs into the Gym and beats Grusha. Ends in the Gym's lobby with the Ice badge."
   },
   "checkpoint": {
     "id": "11.04-grusha",
@@ -60,6 +60,45 @@
         "id": "close",
         "kind": "mash_until_overworld",
         "why": "B through her last lines (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "to_clerk",
+        "kind": "walk",
+        "why": "from the nurse, 0.35 s right to the Mart clerk (09.01's step), then forward into the counter pressing A until he talks",
+        "args": {
+          "sticks": [["right", 350]],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "clerk_prompt",
+        "kind": "mash_until_prompt",
+        "why": "A through his welcome to his choices, the cursor on buying"
+      },
+      {
+        "id": "buy",
+        "kind": "mart",
+        "why": "5 Hyper Potions for Grusha: Nemona's battle in 11.02 can take 7 Super Potions; six badges here (Ryme's is the sixth)",
+        "args": {
+          "badges": 6,
+          "items": [
+            {
+              "item": "hyper-potion",
+              "quantity": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "leave_mart",
+        "kind": "mash_until_overworld",
+        "why": "B through the clerk's last lines to the overworld (A would talk to him again)",
         "args": {
           "button": "B",
           "stop_on_overworld": true
