@@ -36,6 +36,7 @@ let gift : C.gift =
       Some
         {
           home_boxes = [ 165; 164 ];
+          home_scan_from = None;
           home_order = Pokemon_home.Box_view.Left_to_right;
         };
     source = "https://www.nintendolife.com/guides/x";

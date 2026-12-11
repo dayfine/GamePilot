@@ -4,7 +4,15 @@ module B = Box_view
 let ( let* ) = Result.bind
 
 type source = { box : int; row : int; col : int }
-type destination = { boxes : int list; fallback : int list; order : B.order }
+type scan = { start_box : int; max_box : int }
+
+type destination = {
+  boxes : int list;
+  fallback : int list;
+  scan : scan option;
+  order : B.order;
+}
+
 type t = { name : string; source : source; destination : destination }
 type move_error = { message : string; holding : bool }
 
@@ -14,8 +22,36 @@ let home_first : B.slot = { pane = Home_box; row = 0; col = 0 }
 let game_slot move : B.slot =
   { pane = Game_box; row = move.source.row; col = move.source.col }
 
+let slot_matches matcher m slot =
+  match Box_icon.window m slot with
+  | None -> false
+  | Some win -> (
+      match Icon_match.guess matcher win with
+      | Some g -> g.score >= Icon_match.min_score
+      | None -> false)
+
+let box_matches_source ~source_icon m =
+  if B.pane_empty m Home_box then true
+  else
+    let tmpl : Icon_templates.t =
+      { national_dex = 0; box = 0; slot = 1; icon = source_icon }
+    in
+    let matcher = Icon_match.prepare [ tmpl ] in
+    let occupied = List.filter (B.occupied m) (B.all_slots Home_box) in
+    Icon_match.size matcher > 0
+    && List.for_all (slot_matches matcher m) occupied
+
+let scan_probes moves =
+  let scanning = List.filter (fun m -> m.destination.scan <> None) moves in
+  match scanning with
+  | [] -> []
+  | ms ->
+      Box_icon.probes ()
+      @ List.map (fun m -> Box_icon.slot_probe (game_slot m)) ms
+
 let cursor_probes moves =
   List.concat_map B.cursor_probes (home_first :: List.map game_slot moves)
+  @ scan_probes moves
 
 let read_ms = 1500
 
@@ -89,15 +125,68 @@ let rec try_boxes ~log order = function
           log (Printf.sprintf "HOME box %d is full." box);
           try_boxes ~log order rest)
 
+let read_source_icon move =
+  match
+    Option.bind (Effects.read ()) (fun m -> Box_icon.window m (game_slot move))
+  with
+  | Some win -> Ok (Box_icon.icon win)
+  | None ->
+      fail
+        (Printf.sprintf "could not read source icon for %s before box scan"
+           move.name)
+
+let check_box_frame ~log ~source_icon order box m =
+  match B.first_empty m order with
+  | None ->
+      log (Printf.sprintf "HOME box %d is full." box);
+      None
+  | Some slot when box_matches_source ~source_icon m -> Some (box, slot)
+  | Some _ ->
+      log (Printf.sprintf "HOME box %d holds another species; skipping." box);
+      None
+
+let scan_box_slot ~log ~source_icon order box =
+  let* () = goto_box box in
+  Ok
+    (Option.bind (Effects.read ())
+       (check_box_frame ~log ~source_icon order box))
+
+let scan_boxes ~log ~source_icon order { start_box; max_box } =
+  let rec go box =
+    if box > max_box then Ok None
+    else
+      let* found = scan_box_slot ~log ~source_icon order box in
+      match found with Some _ -> Ok found | None -> go (box + 1)
+  in
+  go start_box
+
+let run_scan ~log move scan =
+  let* source_icon = read_source_icon move in
+  log
+    (Printf.sprintf "Scanning HOME boxes %d..%d for %s." scan.start_box
+       scan.max_box move.name);
+  let* found = scan_boxes ~log ~source_icon move.destination.order scan in
+  match found with
+  | Some slot -> Ok slot
+  | None ->
+      fail
+        (Printf.sprintf "no empty or matching HOME box in %d..%d for %s"
+           scan.start_box scan.max_box move.name)
+
+let try_scan ~log move =
+  match move.destination.scan with
+  | None -> fail (all_full move)
+  | Some scan -> run_scan ~log move scan
+
 let try_fallback ~log move =
   match move.destination.fallback with
-  | [] -> fail (all_full move)
+  | [] -> try_scan ~log move
   | fb -> (
       log
         (Printf.sprintf "Primary HOME boxes full for %s; trying fallback."
            move.name);
       let* found = try_boxes ~log move.destination.order fb in
-      match found with Some slot -> Ok slot | None -> fail (all_full move))
+      match found with Some slot -> Ok slot | None -> try_scan ~log move)
 
 let find_slot ~log move =
   let* primary = try_boxes ~log move.destination.order move.destination.boxes in

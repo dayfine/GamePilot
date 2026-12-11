@@ -7,7 +7,8 @@ let mk_move name : Box_moves.t =
   {
     name;
     source = { box = 1; row = 0; col = 0 };
-    destination = { boxes = [ 152 ]; fallback = []; order = Left_to_right };
+    destination =
+      { boxes = [ 152 ]; fallback = []; scan = None; order = Left_to_right };
   }
 
 let run_case ~results ?(save_res = Ok ()) ?(close_res = Ok ()) on_failure () =
