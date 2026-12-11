@@ -97,12 +97,14 @@ and visit_entry ~rel_prefix dir name =
 let catalog_entry_result (rel, full) =
   let* seq = F.load full in
   let* decls = E.declared_options seq in
+  let steps = List.map (fun (s : F.step_spec) -> `String s.program) seq.steps in
   Ok
     (`Assoc
        [
          ("id", `String seq.id);
          ("title", `String seq.title);
          ("file", `String rel);
+         ("steps", `List steps);
          ("options", `List (List.map Ui_api.option_json decls));
        ])
 

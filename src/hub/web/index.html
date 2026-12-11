@@ -110,10 +110,14 @@
       </label>
       <button onclick="launchSequence()">Run Sequence (--watch)</button>
     </div>
-    <div id="seqDesc" class="muted" style="margin-top:8px"></div>
+    <div id="seqDesc" class="muted seq-pipeline"></div>
     <div id="seqOptsGrid" class="opts"></div>
+    <div id="seqSummary" class="muted seq-summary"></div>
     <div id="seqLaunchErr" class="err-banner"></div>
-    <div id="seqRunsList" class="muted" style="margin-top:12px">Loading sequences...</div>
+    <div class="seq-runs-wrap">
+      <h3 class="seq-subhead">Recent sequence runs</h3>
+      <div id="seqRunsList" class="muted">Loading sequences...</div>
+    </div>
   </section>
 
   <section>
