@@ -47,6 +47,11 @@ type plan = {
           [--options cal_ball_row=N]). *)
   park_on_shiny : bool;
       (** Leave the battle at turn 1 when the intro confirms a shiny. *)
+  shiny_ball_row : int option;
+      (** With ["shiny_ball_row": "cal"], [Some cal_ball_row]: the catch of an
+          intro that may be shiny throws that row's ball (a Master Ball for a
+          roamer, which flees on its first turn) in place of the plan's
+          ["ball"]. Not with [park_on_shiny]. *)
   trigger : trigger;
       (** What starts the encounter ([Talk] by default), which also picks the
           in-game timing. *)
@@ -137,11 +142,6 @@ val run :
     with [party] members via {!Wild_rng.run}, resetting on visual misses,
     non-shiny catches or a shiny the catch did not get, until a shiny is
     confirmed on Summary. *)
-
-val park_shiny :
-  Wild_rng.game_steps -> attempts:int -> party:int -> (string, string) result
-(** Calibrate visual misses and stop at turn 1 on a confirmed shiny encounter.
-*)
 
 val failure_code : Wild_rng.end_ -> string option
 (** [None] for {!Wild_rng.Shiny}; a short machine code for every failure end. *)
