@@ -1,12 +1,10 @@
-(** FRLG's shiny living dex requirement, one file for every FRLG program
-    ({!asset}); what a save holds is its box census. Format
-    ["gamepilot-living-dex/1"]:
+(** FRLG's shiny living dex requirement ({!asset}), one file for every FRLG
+    program. Format ["gamepilot-living-dex/1"]:
     [{"format", "game", "rule", "needs": [{"species", "wanted", "why",
      "checkpoint", "also", "evolve", "only_in", "requires"}]}]; ["also"]: the
-    evolutions counted as the line ({!Frlg_actions.Census_ledger.line});
-    ["evolve"]: how they are reached; ["only_in"]: the one game that has the
-    line (both when absent); ["requires"]: what it needs beyond the save's own
-    catches. *)
+    evolutions counted as the line; ["evolve"]: how they are reached;
+    ["only_in"]: the one game that has the line (both when absent);
+    ["requires"]: what it needs beyond the save's own catches. *)
 
 val asset : string
 (** ["src/games/pokemon/frlg/assets/shiny_living_dex.json"], from the repo root.

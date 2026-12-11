@@ -1,7 +1,7 @@
 {
   "format": "gamepilot-living-dex/1",
   "game": "frlg",
-  "rule": "One shiny per species, plus one more of a line's species for each later stage FireRed has no source of in Kanto (wild outside the Sevii Islands, static, gift or prize): that stage is evolved from a copy and listed in \"also\", which a box census counts as the line. \"evolve\": each evolution from the line's species to its \"also\" stages, by Rare Candies to a level or by a stone. \"only_in\": the one game, firered or leafgreen, that has the line (in its wild tables, or through the species it evolves or breeds from); without it both games have it. A save wants its own game's lines and the lines both have; either game may be run. \"requires\": what the line needs beyond the save's own catches (eggs, link trade, second save); no checkpoint catches those. National Dex #152-#386 follow the same rule from FireRed's side (a later stage gets its own copy when wild_rng reaches no source of it), and \"requires\" adds \"event ticket\" (Navel Rock, Birth Island; reached here through ACE) and \"other game\" (not in FRLG at all). Read from pret pokefirered ce6406d and checked against PokemonSimulation's FireRed maps; docs/design/FRLG-Shiny-Living-Dex.md, section 7.",
+  "rule": "One shiny per species, plus one more of a line's species for each later stage FireRed has no source of in Kanto (wild outside the Sevii Islands, static, gift or prize): that stage is evolved from a copy and listed in \"also\", which a box census counts as the line. \"evolve\": each evolution from the line's species to its \"also\" stages, by Rare Candies to a level or by a stone. \"only_in\": the one game, firered or leafgreen, that has the line (in its wild tables, or through the species it evolves or breeds from); without it both games have it. A save wants its own game's lines and the lines both have; either game may be run. \"requires\": what the line needs beyond the save's own catches (eggs, link trade, second save); no checkpoint catches those. National Dex #152-#386 follow the same rule from FireRed's side (a later stage gets its own copy when wild_rng reaches no source of it), and \"requires\" adds \"event ticket\" (Navel Rock, Birth Island; reached here through ACE). Species in neither FireRed nor LeafGreen (Ruby, Sapphire, Emerald, Colosseum, XD, events) are not listed. Read from pret pokefirered ce6406d and checked against PokemonSimulation's FireRed maps; docs/design/FRLG-Shiny-Living-Dex.md, section 7.",
   "needs": [
     {
       "species": "magnemite",
@@ -1035,69 +1035,6 @@
       "checkpoint": null
     },
     {
-      "species": "chikorita",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "bayleef",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Chikorita)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "meganium",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Bayleef)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "cyndaquil",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "quilava",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Cyndaquil)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "typhlosion",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Quilava)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "totodile",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "croconaw",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Totodile)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "feraligatr",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Croconaw)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
       "species": "sentret",
       "wanted": 2,
       "why": "Five Island Meadow, Six Island Water Path and Seven Island Sevault Canyon Entrance grass 30% Lv10-15; Furret not wild: evolved from a copy",
@@ -1110,20 +1047,6 @@
           "level": 15
         }
       ]
-    },
-    {
-      "species": "hoothoot",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "noctowl",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Hoothoot)",
-      "checkpoint": null,
-      "requires": "other game"
     },
     {
       "species": "ledyba",
@@ -1158,20 +1081,6 @@
       "wanted": 1,
       "why": "evolve a Golbat by friendship (220 at a level-up); candy_level and the ledger's evolve steps know only levels and stones",
       "checkpoint": null
-    },
-    {
-      "species": "chinchou",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "lanturn",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Chinchou)",
-      "checkpoint": null,
-      "requires": "other game"
     },
     {
       "species": "pichu",
@@ -1222,27 +1131,6 @@
       ]
     },
     {
-      "species": "mareep",
-      "wanted": 1,
-      "why": "not in FRLG: wild only in Six Island Altering Cave set 2, which needs a Mystery Gift event",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "flaaffy",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Mareep)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "ampharos",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Flaaffy)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
       "species": "bellossom",
       "wanted": 1,
       "why": "evolve a Gloom (Routes 12-15 grass, Kanto's 52-switch-gloom) with the Sun Stone in Six Island Ruin Valley (43, 32), behind three Strength boulders",
@@ -1263,13 +1151,6 @@
         }
       ],
       "only_in": "leafgreen"
-    },
-    {
-      "species": "sudowoodo",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
     },
     {
       "species": "politoed",
@@ -1298,27 +1179,6 @@
       ]
     },
     {
-      "species": "aipom",
-      "wanted": 1,
-      "why": "not in FRLG: wild only in Six Island Altering Cave set 6, which needs a Mystery Gift event",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "sunkern",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "sunflora",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Sunkern)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
       "species": "yanma",
       "wanted": 1,
       "why": "Six Island Ruin Valley grass 10% Lv18",
@@ -1338,20 +1198,6 @@
         }
       ],
       "only_in": "firered"
-    },
-    {
-      "species": "espeon",
-      "wanted": 1,
-      "why": "not in FRLG: Eevee friendship by day: FRLG has no clock, pret comments the check out (pokemon.c)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "umbreon",
-      "wanted": 1,
-      "why": "not in FRLG: Eevee friendship by night: FRLG has no clock, pret comments the check out (pokemon.c)",
-      "checkpoint": null,
-      "requires": "other game"
     },
     {
       "species": "murkrow",
@@ -1388,38 +1234,10 @@
       "checkpoint": null
     },
     {
-      "species": "girafarig",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "pineco",
-      "wanted": 1,
-      "why": "not in FRLG: wild only in Six Island Altering Cave set 3, which needs a Mystery Gift event",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "forretress",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Pineco)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
       "species": "dunsparce",
       "wanted": 1,
       "why": "Three Island Port grass 100% Lv5-35",
       "checkpoint": null
-    },
-    {
-      "species": "gligar",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
     },
     {
       "species": "steelix",
@@ -1427,20 +1245,6 @@
       "why": "evolve Onix (link trade holding Metal Coat (Five Island Memorial Pillar)); Onix: wild (Rock Tunnel, Victory Road)",
       "checkpoint": null,
       "requires": "link trade"
-    },
-    {
-      "species": "snubbull",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "granbull",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Snubbull)",
-      "checkpoint": null,
-      "requires": "other game"
     },
     {
       "species": "qwilfish",
@@ -1458,13 +1262,6 @@
       "only_in": "firered"
     },
     {
-      "species": "shuckle",
-      "wanted": 1,
-      "why": "not in FRLG: wild only in Six Island Altering Cave set 7, which needs a Mystery Gift event",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
       "species": "heracross",
       "wanted": 1,
       "why": "Six Island Pattern Bush grass 20% Lv15-30",
@@ -1476,20 +1273,6 @@
       "why": "Four Island Icefall Cave grass 5% Lv30",
       "checkpoint": null,
       "only_in": "leafgreen"
-    },
-    {
-      "species": "teddiursa",
-      "wanted": 1,
-      "why": "not in FRLG: wild only in Six Island Altering Cave set 5, which needs a Mystery Gift event",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "ursaring",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Teddiursa)",
-      "checkpoint": null,
-      "requires": "other game"
     },
     {
       "species": "slugma",
@@ -1518,13 +1301,6 @@
           "level": 33
         }
       ]
-    },
-    {
-      "species": "corsola",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
     },
     {
       "species": "remoraid",
@@ -1563,20 +1339,6 @@
       "only_in": "firered"
     },
     {
-      "species": "houndour",
-      "wanted": 1,
-      "why": "not in FRLG: wild only in Six Island Altering Cave set 4, which needs a Mystery Gift event",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "houndoom",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Houndour)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
       "species": "kingdra",
       "wanted": 1,
       "why": "evolve Seadra (link trade holding Dragon Scale (Six Island Water Path)); Seadra: FR wild (Super Rod); LG Horsea Lv32",
@@ -1603,20 +1365,6 @@
       "why": "evolve Porygon (link trade holding Up-Grade (Five Island Rocket Warehouse)); Porygon: Game Corner prize",
       "checkpoint": null,
       "requires": "link trade"
-    },
-    {
-      "species": "stantler",
-      "wanted": 1,
-      "why": "not in FRLG: wild only in Six Island Altering Cave set 8, which needs a Mystery Gift event",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "smeargle",
-      "wanted": 1,
-      "why": "not in FRLG: wild only in Six Island Altering Cave set 9, which needs a Mystery Gift event",
-      "checkpoint": null,
-      "requires": "other game"
     },
     {
       "species": "tyrogue",
@@ -1647,13 +1395,6 @@
       "checkpoint": null,
       "requires": "eggs",
       "only_in": "leafgreen"
-    },
-    {
-      "species": "miltank",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
     },
     {
       "species": "blissey",
@@ -1715,335 +1456,6 @@
       "requires": "event ticket"
     },
     {
-      "species": "celebi",
-      "wanted": 1,
-      "why": "not in FRLG: event only (no FRLG event)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "treecko",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "grovyle",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Treecko)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "sceptile",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Grovyle)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "torchic",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "combusken",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Torchic)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "blaziken",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Combusken)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "mudkip",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "marshtomp",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Mudkip)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "swampert",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Marshtomp)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "poochyena",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "mightyena",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Poochyena)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "zigzagoon",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "linoone",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Zigzagoon)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "wurmple",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "silcoon",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Wurmple)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "beautifly",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Silcoon)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "cascoon",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Wurmple)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "dustox",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Cascoon)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "lotad",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "lombre",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Lotad)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "ludicolo",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Lombre)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "seedot",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "nuzleaf",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Seedot)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "shiftry",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Nuzleaf)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "taillow",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "swellow",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Taillow)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "wingull",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "pelipper",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Wingull)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "ralts",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "kirlia",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Ralts)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "gardevoir",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Kirlia)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "surskit",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "masquerain",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Surskit)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "shroomish",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "breloom",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Shroomish)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "slakoth",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "vigoroth",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Slakoth)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "slaking",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Vigoroth)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "nincada",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "ninjask",
-      "wanted": 1,
-      "why": "not in FRLG: evolves from Nincada, not in FRLG",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "shedinja",
-      "wanted": 1,
-      "why": "not in FRLG: evolves from Nincada, not in FRLG",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "whismur",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "loudred",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Whismur)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "exploud",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Loudred)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "makuhita",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "hariyama",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Makuhita)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
       "species": "azurill",
       "wanted": 1,
       "why": "breed Marill (or its line) with Ditto, holding Sea Incense (Five Island Lost Cave room 12)",
@@ -2052,613 +1464,11 @@
       "only_in": "leafgreen"
     },
     {
-      "species": "nosepass",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "skitty",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "delcatty",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Skitty)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "sableye",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "mawile",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "aron",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "lairon",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Aron)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "aggron",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Lairon)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "meditite",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "medicham",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Meditite)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "electrike",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "manectric",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Electrike)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "plusle",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "minun",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "volbeat",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "illumise",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "roselia",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "gulpin",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "swalot",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Gulpin)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "carvanha",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "sharpedo",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Carvanha)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "wailmer",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "wailord",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Wailmer)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "numel",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "camerupt",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Numel)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "torkoal",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "spoink",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "grumpig",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Spoink)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "spinda",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "trapinch",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "vibrava",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Trapinch)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "flygon",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Vibrava)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "cacnea",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "cacturne",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Cacnea)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "swablu",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "altaria",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Swablu)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "zangoose",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "seviper",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "lunatone",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "solrock",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "barboach",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "whiscash",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Barboach)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "corphish",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "crawdaunt",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Corphish)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "baltoy",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "claydol",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Baltoy)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "lileep",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "cradily",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Lileep)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "anorith",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "armaldo",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Anorith)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "feebas",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "milotic",
-      "wanted": 1,
-      "why": "not in FRLG: evolves from Feebas, not in FRLG",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "castform",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "kecleon",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "shuppet",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "banette",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Shuppet)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "duskull",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "dusclops",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Duskull)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "tropius",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "chimecho",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "absol",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
       "species": "wynaut",
       "wanted": 1,
       "why": "breed Wobbuffet (or its line) with Ditto, holding Lax Incense (Five Island Lost Cave room 11)",
       "checkpoint": null,
       "requires": "eggs"
-    },
-    {
-      "species": "snorunt",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "glalie",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Snorunt)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "spheal",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "sealeo",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Spheal)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "walrein",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Sealeo)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "clamperl",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "huntail",
-      "wanted": 1,
-      "why": "not in FRLG: evolves from Clamperl, not in FRLG",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "gorebyss",
-      "wanted": 1,
-      "why": "not in FRLG: evolves from Clamperl, not in FRLG",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "relicanth",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "luvdisc",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "bagon",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "shelgon",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Bagon)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "salamence",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Shelgon)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "beldum",
-      "wanted": 1,
-      "why": "not in FRLG: no FRLG wild table, gift or trade",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "metang",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Beldum)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "metagross",
-      "wanted": 1,
-      "why": "not in FRLG: line not in FRLG (evolves from Metang)",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "regirock",
-      "wanted": 1,
-      "why": "not in FRLG: legendary/mythical not in FRLG",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "regice",
-      "wanted": 1,
-      "why": "not in FRLG: legendary/mythical not in FRLG",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "registeel",
-      "wanted": 1,
-      "why": "not in FRLG: legendary/mythical not in FRLG",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "latias",
-      "wanted": 1,
-      "why": "not in FRLG: legendary/mythical not in FRLG",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "latios",
-      "wanted": 1,
-      "why": "not in FRLG: legendary/mythical not in FRLG",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "kyogre",
-      "wanted": 1,
-      "why": "not in FRLG: legendary/mythical not in FRLG",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "groudon",
-      "wanted": 1,
-      "why": "not in FRLG: legendary/mythical not in FRLG",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "rayquaza",
-      "wanted": 1,
-      "why": "not in FRLG: legendary/mythical not in FRLG",
-      "checkpoint": null,
-      "requires": "other game"
-    },
-    {
-      "species": "jirachi",
-      "wanted": 1,
-      "why": "not in FRLG: event only (Colosseum bonus disc / RSE events)",
-      "checkpoint": null,
-      "requires": "other game"
     },
     {
       "species": "deoxys",

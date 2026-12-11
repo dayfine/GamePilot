@@ -132,7 +132,7 @@ let test_beyond_151 _ =
       (fun (l : Frlg_actions.Census_ledger.line) -> l.also)
       (line species)
   in
-  assert_that (List.length lines) (equal_to ~printer:string_of_int 332);
+  assert_that (List.length lines) (equal_to ~printer:string_of_int 162);
   assert_that (also "slugma") (equal_to (Some [ "magcargo" ]));
   assert_that (also "larvitar") (equal_to (Some [ "pupitar"; "tyranitar" ]));
   assert_bool "Magcargo is Slugma's copy, not a line" (line "magcargo" = None);
@@ -170,7 +170,7 @@ let test_version_exclusives _ =
     (has "pikachu" firered && has "pikachu" leafgreen);
   assert_that
     (List.length firered, List.length leafgreen)
-    (equal_to (332 - 15, 332 - 18));
+    (equal_to (162 - 15, 162 - 18));
   let opts pairs =
     Result.get_ok
       (Run_options.check [ Frlg_actions.Census_ledger.game_declared ] pairs)

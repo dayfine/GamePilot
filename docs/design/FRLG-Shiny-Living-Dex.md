@@ -234,8 +234,8 @@ Sources: pret pokefirered `ce6406d` (`src/data/wild_encounters.json`, `evolution
 `ingame_trades.h`, `species.h`), PokemonSimulation's FireRed maps (items, boulders, gates) and
 `assets/encounter_slots_firered.json` (the tables `wild_rng` searches). Of the 235 species
 #152-#386, 46 are in both games, 9 only in FireRed and 10 only in LeafGreen: **55 per FireRed
-save, 56 per LeafGreen save**. The other 170 are in neither: those need Ruby, Sapphire, Emerald,
-Colosseum, XD or an event, and the file lists them with `"requires": "other game"`.
+save, 56 per LeafGreen save**. The species available only in other games (Ruby, Sapphire,
+Emerald, Colosseum, XD, events) are not listed.
 
 ### The 55, by how we would get them
 
@@ -412,6 +412,5 @@ and Azurill eggs.
 
 ### Not checked here
 
-LeafGreen's rows (checked against `encounter_slots_leafgreen.json`, not walked) and the 170 "other game" rows. The
-Lost Cave's incense rooms, Memorial Pillar's Metal Coat and the Togepi gentleman's terms are the
+LeafGreen's rows (checked against `encounter_slots_leafgreen.json`, not walked). The Lost Cave's incense rooms, Memorial Pillar's Metal Coat and the Togepi gentleman's terms are the
 first draft's reading of pret's map scripts, not re-read (no map file holds them).
