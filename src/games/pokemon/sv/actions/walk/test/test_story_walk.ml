@@ -580,6 +580,43 @@ let test_jump_holds_b _ =
   ignore (walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false walk);
   assert_that !sent (equal_to ~printer:sent_printer [ Jump { hold_ms = 1600 } ])
 
+(* Timed sticks play every move back to back, with no rest after a hold, and
+   go on past a dialog the first move brings up, as the fork's recorded Snow
+   Slope Run (checkpoint 76). *)
+let test_timed_sticks_back_to_back _ =
+  let steps, _ = recording_game_steps ~scene:Scene_after_stick () in
+  let holds = ref [] in
+  let submit cs =
+    List.iter
+      (function
+        | Wire.Press { hold_ms; cooldown_ms; _ } ->
+            holds := !holds @ [ (hold_ms, cooldown_ms) ]
+        | Wire.Wait _ -> ())
+      cs;
+    steps.submit cs
+  in
+  let walk : Sv_rules.Walk_args.t =
+    {
+      by = On_foot;
+      recenter = false;
+      wild_move = None;
+      path =
+        Timed_sticks
+          [
+            { x = 0.; y = 1.; hold_ms = 2412; jump = false };
+            { x = 0.; y = 0.; hold_ms = 3612; jump = false };
+            { x = -1.; y = 1.; hold_ms = 2861; jump = false };
+          ];
+      until = None;
+    }
+  in
+  ignore
+    (walk_known { steps with submit } ~name:"w" ~from:On_foot
+       ~ends_on_foot:false walk);
+  assert_that !holds
+    (equal_to ~printer:[%show: (int * int) list]
+       [ (2412, 0); (3612, 0); (2861, 0) ])
+
 (* A walk that ends looking for Orthworm, reading [frames] one by one (100 ms
    each, then no Orthworm): passes on 2 in a row within 3 s, else
    walk_no_end. *)
@@ -760,6 +797,8 @@ let travel_cases =
     >:: ride_after_event ~riding:true
           ~sends:(menu_read @ [ Stick { hold_ms = 2000 } ]);
     "a jump stick move holds B with the stick" >:: test_jump_holds_b;
+    "timed sticks play back to back past a dialog"
+    >:: test_timed_sticks_back_to_back;
     "Orthworm on two frames in a row ends the walk" >:: orthworm_twice_in_a_row;
     "Orthworm never twice in a row: walk_no_end" >:: orthworm_never_twice;
     "on foot, a ride walk mounts first (the menu read, Plus, 1.5 s)"

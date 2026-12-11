@@ -53,6 +53,7 @@ type path = Sv_rules.Walk_args.path =
   | Legs of leg list
   | Route of route
   | Sticks of stick_move list
+  | Timed_sticks of stick_move list
 [@@deriving show]
 
 type mode = Sv_rules.Walk_args.mode = Directional | Directional_spam_a
@@ -749,7 +750,27 @@ let decode_cases =
           "legs[0] is not [angle degrees, walk ms].";
     "no legs or route"
     >:: refused "walk" {|{"end": "dialog"}|}
-          "needs \"legs\", \"route\", or \"sticks\".";
+          "needs \"legs\", \"route\", \"sticks\", or \"timed_sticks\".";
+    "timed sticks: a recorded sequence, waits as (0, 0) holds"
+    >:: decodes_to "walk" {|{"timed_sticks": [[0, 1, 2412], [0, 0, 3612]]}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               wild_move = None;
+               path =
+                 Timed_sticks
+                   [
+                     { x = 0.; y = 1.; hold_ms = 2412; jump = false };
+                     { x = 0.; y = 0.; hold_ms = 3612; jump = false };
+                   ];
+               until = None;
+             });
+    "timed sticks beside sticks refused"
+    >:: refused "walk"
+          {|{"sticks": [[0, 1, 100]], "timed_sticks": [[0, 1, 100]]}|}
+          "give only one of \"legs\", \"route\", \"sticks\", or \
+           \"timed_sticks\".";
     "indoor sticks walk"
     >:: decodes_to "walk" {|{"sticks": [[-1, 0, 3200], [0, -1, 2400]]}|}
           (Walk

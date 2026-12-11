@@ -75,6 +75,12 @@ type path =
   | Sticks of stick_move list
       (** Camera-relative indoor stick moves played in order; each after the
           first is skipped once a dialog starts. *)
+  | Timed_sticks of stick_move list
+      (** A plan's ["timed_sticks"]: a recorded stick sequence played back to
+          back, with no rest after a hold and no screen read between moves, as
+          the fork's [pbf_move_left_joystick] and [pbf_wait] calls under one
+          [run_until] (the Snow Slope Run, PokemonSV_AutoStory_Segment_30.cpp):
+          a wait is a hold of [(0, 0)]. *)
 
 (** How the walk goes forward until the dialog, as the fork's walks choose. *)
 type mode =

@@ -24,6 +24,12 @@ let play_sticks steps ~name moves =
       Ok (Input.stick_move steps.submit move ~release_ms:indoor_release_ms))
     moves
 
+(* Back to back as recorded: no rest, no read between (the fork's timed
+   sequence under one run_until). *)
+let play_timed_sticks steps moves =
+  List.iter (Input.stick_move steps.submit ~release_ms:0) moves;
+  Ok ()
+
 (* Only a mounted hold races: on foot, doors and ladders hide the map. *)
 let hold_legs steps ~name ~by ~until ~wild_move (first : Walk.leg) legs ~send =
   let face () =
@@ -70,6 +76,7 @@ let play_path steps ~name ~by ~until ~wild_move = function
            ~wild_move)
         ~name ~by waypoints
   | Walk.Sticks moves -> play_sticks steps ~name moves
+  | Walk.Timed_sticks moves -> play_timed_sticks steps moves
 
 let then_log steps ~name line result =
   Result.map (fun () -> log steps ~name line) result
