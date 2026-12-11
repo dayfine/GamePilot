@@ -1,8 +1,9 @@
 (* Sevii story 15's walks (pret pokefirered SixIsland_*, FourIsland): from
    Four Island's Fly landing to the Seagallop's sailor; from Six Island's
    harbor over the Water Path to its south end, past the hiker Earl's lines;
-   over Ruin Valley to the tile below the Dotted Hole's door (24, 25), past the
-   hikers Stanly and Foster; and down the Dotted Hole's holes, 1F (6, 5), B1F
+   over Ruin Valley to the tile below the Dotted Hole's door (24, 25), round by
+   its west stairs since its grass (elevation 3) does not step onto its plateau
+   (5), past the hikers Stanly and Foster; and down the Dotted Hole's holes, 1F (6, 5), B1F
    north (6, 1), B2F west (1, 5), B3F east (11, 5), B4F south (6, 9), to below
    the Sapphire. Each floor's landing (6, 7) is plain floor, not a warp. Planned
    and walked on the overworld sim, running. *)
@@ -42,8 +43,10 @@ let goal map (x, y) facing : Pokemon_engine.Pose.grid =
 let sailor = goal "FourIsland_Harbor" (8, 5) Direction.South
 let path_end = goal "SixIsland_WaterPath" (3, 90) Direction.West
 let east_wall = goal "SixIsland_RuinValley" (36, 10) Direction.West
-let corridor_east = goal "SixIsland_RuinValley" (34, 13) Direction.South
-let corridor_west = goal "SixIsland_RuinValley" (31, 13) Direction.West
+let west_column = goal "SixIsland_RuinValley" (7, 24) Direction.South
+let west_stairs_top = goal "SixIsland_RuinValley" (15, 19) Direction.North
+let plateau_east = goal "SixIsland_RuinValley" (29, 14) Direction.East
+let column_32_end = goal "SixIsland_RuinValley" (32, 25) Direction.South
 let below_door = goal "SixIsland_RuinValley" (24, 25) Direction.North
 
 let below_sapphire =
@@ -116,28 +119,46 @@ let routes =
       assert_that
         (legs_of (p "SixIsland_WaterPath" 3 90) West east_wall)
         (text "west 15 (to wall) -> SixIsland_RuinValley (36, 10) west") );
-    ( "Ruin Valley: south to the wall at (34, 13), then west to (31, 13)"
-    >:: fun _ ->
+    ( "Ruin Valley: west along the grass and down its west column" >:: fun _ ->
       assert_that
-        ( legs_of (p "SixIsland_RuinValley" 36 10) West corridor_east,
-          legs_of (p "SixIsland_RuinValley" 34 13) South corridor_west )
-        (equal_to
-           ( "north 1 -> SixIsland_RuinValley (36, 9) north; west 2 -> \
-              SixIsland_RuinValley (34, 9) west; south 4 (to wall) -> \
-              SixIsland_RuinValley (34, 13) south",
-             "west 3 (to wall) -> SixIsland_RuinValley (31, 13) west" )) );
-    ( "Ruin Valley: down column 32 to below the door, the scientist gone"
-    >:: fun _ ->
-      assert_that
-        (legs_of (p "SixIsland_RuinValley" 31 13) West below_door)
+        (legs_of (p "SixIsland_RuinValley" 36 10) West west_column)
         (text
-           "east 1 -> SixIsland_RuinValley (32, 13) east; south 12 (to wall) \
-            -> SixIsland_RuinValley (32, 25) south; east 1 -> \
-            SixIsland_RuinValley (33, 25) east; south 2 -> \
+           "north 3 -> SixIsland_RuinValley (36, 7) north; west 26 -> \
+            SixIsland_RuinValley (10, 7) west; south 2 (to wall) -> \
+            SixIsland_RuinValley (10, 9) south; west 3 -> SixIsland_RuinValley \
+            (7, 9) west; south 15 (to wall) -> SixIsland_RuinValley (7, 24) \
+            south") );
+    ( "Ruin Valley: up the west stairs (17, 31) onto the plateau" >:: fun _ ->
+      assert_that
+        (legs_of (p "SixIsland_RuinValley" 7 24) South west_stairs_top)
+        (text
+           "east 5 (to wall) -> SixIsland_RuinValley (12, 24) east; south 8 -> \
+            SixIsland_RuinValley (12, 32) south; east 5 (to wall) -> \
+            SixIsland_RuinValley (17, 32) east; north 2 -> \
+            SixIsland_RuinValley (17, 30) north; west 2 (to wall) -> \
+            SixIsland_RuinValley (15, 30) west; north 11 (to wall) -> \
+            SixIsland_RuinValley (15, 19) north") );
+    ( "Ruin Valley: east over the plateau, then down column 32" >:: fun _ ->
+      assert_that
+        ( legs_of (p "SixIsland_RuinValley" 15 19) North plateau_east,
+          legs_of (p "SixIsland_RuinValley" 29 14) East column_32_end )
+        (equal_to
+           ( "east 3 (to wall) -> SixIsland_RuinValley (18, 19) east; north 5 \
+              (to wall) -> SixIsland_RuinValley (18, 14) north; east 11 (to \
+              wall) -> SixIsland_RuinValley (29, 14) east",
+             "north 2 -> SixIsland_RuinValley (29, 12) north; east 3 -> \
+              SixIsland_RuinValley (32, 12) east; south 13 (to wall) -> \
+              SixIsland_RuinValley (32, 25) south" )) );
+    ( "Ruin Valley: down the south stairs (27, 30) to below the door"
+    >:: fun _ ->
+      assert_that
+        (legs_of (p "SixIsland_RuinValley" 32 25) South below_door)
+        (text
+           "east 1 -> SixIsland_RuinValley (33, 25) east; south 2 -> \
             SixIsland_RuinValley (33, 27) south; west 6 (to wall) -> \
-            SixIsland_RuinValley (27, 27) west; north 2 (to wall) -> \
-            SixIsland_RuinValley (27, 25) north; west 3 -> \
-            SixIsland_RuinValley (24, 25) west; face north -> \
+            SixIsland_RuinValley (27, 27) west; south 4 -> \
+            SixIsland_RuinValley (27, 31) south; west 3 -> \
+            SixIsland_RuinValley (24, 31) west; north 6 -> \
             SixIsland_RuinValley (24, 25) north") );
     ( "the Dotted Hole: through the door and down the five right holes"
     >:: fun _ ->
@@ -175,9 +196,26 @@ let walks =
       assert_that walked is_ok;
       assert_that sim.place (at (p "SixIsland_WaterPath" 3 90)) );
     ( "Ruin Valley walked on the sim ends below the door" >:: fun _ ->
-      let sim, walked = walk (p "SixIsland_RuinValley" 31 13) West below_door in
-      assert_that walked is_ok;
-      assert_that sim.place (at (p "SixIsland_RuinValley" 24 25)) );
+      let rv = p "SixIsland_RuinValley" in
+      let ends =
+        List.map
+          (fun (from, facing, target) ->
+            let sim, walked = walk from facing target in
+            assert_that walked is_ok;
+            place_text w sim.place)
+          [
+            (rv 36 10, Direction.West, west_column);
+            (rv 7 24, Direction.South, west_stairs_top);
+            (rv 15 19, Direction.North, plateau_east);
+            (rv 29 14, Direction.East, column_32_end);
+            (rv 32 25, Direction.South, below_door);
+          ]
+      in
+      assert_that (String.concat "; " ends)
+        (text
+           "SixIsland_RuinValley (7, 24); SixIsland_RuinValley (15, 19); \
+            SixIsland_RuinValley (29, 14); SixIsland_RuinValley (32, 25); \
+            SixIsland_RuinValley (24, 25)") );
     ( "the holes dropped through on the sim end below the Sapphire" >:: fun _ ->
       let sim, walked =
         walk ~world:dropping

@@ -622,6 +622,8 @@ below_agathas_door: ok, on PokemonLeague_AgathasRoom (6, 3) north
 before_lance: not walked: no start pose: top_up_before_lance (league_top_up) declares no single-tile end
 below_champions_door: ok, on PokemonLeague_LancesRoom (6, 6) north
 == birth_island/plans/00-to-birth-island.plan.json
+off_aide_row: ok, on VermilionCity (15, 8) south
+east_on_row_8: ok, on VermilionCity (24, 8) east
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 to_birth_island_exterior: ok, on BirthIsland_Exterior (15, 24) north
 == birth_island/plans/01-triangle-puzzle.plan.json
@@ -778,7 +780,7 @@ to_west_boulder: ok, on SeafoamIslands_B1F (21, 8) east
 drop_to_b2f: ok, on SeafoamIslands_B2F (22, 7) south
 == dex_collection/plans/29-seafoam-b2f-boulders.plan.json
 to_west_boulder: ok, on SeafoamIslands_B2F (21, 8) east
-up_to_b1f_ledge: ok, on SeafoamIslands_B1F (3, 4) south
+up_to_b1f_ledge: ok, on SeafoamIslands_B1F (3, 4) west
 down_b1f_west_side: ok, on SeafoamIslands_B1F (3, 12) south
 to_b1f_stairs: ok, on SeafoamIslands_B1F (8, 12) east
 up_to_1f: ok, on SeafoamIslands_1F (30, 9) north
@@ -1050,6 +1052,8 @@ to_4f_clerk.walk: ok, on CeladonCity_DepartmentStore_4F (3, 11) south
 to_1f_save_spot: ok, on CeladonCity_DepartmentStore_4F (6, 2) north
 out_of_dept_store: not walked: no start pose: duplicate_item (duplicate_item) declares no single-tile end
 == navel_rock/plans/00-to-navel-rock.plan.json
+off_aide_row: ok, on VermilionCity (15, 8) south
+east_on_row_8: ok, on VermilionCity (24, 8) east
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 == navel_rock/plans/01-ho-oh-front.plan.json
 to_ho_oh_step: ok, on NavelRock_Summit (9, 13) north
@@ -1107,6 +1111,8 @@ to_ruby: ok, on MtEmber_RubyPath_B5F (8, 7) west
 == sevii_story/plans/10-rainbow-pass.plan.json
 below_celio: ok, on OneIsland_PokemonCenter_1F (15, 7) north
 == sevii_story/plans/11-to-four-island.plan.json
+off_aide_row: ok, on VermilionCity (15, 8) south
+east_on_row_8: ok, on VermilionCity (24, 8) east
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 == sevii_story/plans/12-icefall-hm07.plan.json
 onto_four_island: ok, on FourIsland (10, 28) north
@@ -1126,8 +1132,10 @@ to_four_island_sailor: ok, on FourIsland_Harbor (8, 5) south
 to_water_path_end: ok (no trainer on the sim), on SixIsland_WaterPath (3, 90) west
 == sevii_story/plans/15c-ruin-valley-door.plan.json
 to_ruin_valley_east_wall: ok (no trainer on the sim), on SixIsland_RuinValley (36, 10) west
-above_corridor_east: ok (no trainer on the sim), on SixIsland_RuinValley (34, 13) south
-corridor_west_wall: ok (no trainer on the sim), on SixIsland_RuinValley (31, 13) west
+west_column_south: ok (no trainer on the sim), on SixIsland_RuinValley (7, 24) south
+up_the_west_stairs: ok (no trainer on the sim), on SixIsland_RuinValley (15, 19) north
+plateau_east_wall: ok (no trainer on the sim), on SixIsland_RuinValley (29, 14) east
+down_column_32: ok (no trainer on the sim), on SixIsland_RuinValley (32, 25) south
 below_dotted_hole_door: ok (no trainer on the sim), on SixIsland_RuinValley (24, 25) north
 == sevii_story/plans/15d-dotted-hole.plan.json
 below_sapphire: ok, on SixIsland_DottedHole_SapphireRoom (7, 8) north
@@ -1148,4 +1156,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 954 route events: 793 ok, 27 failed, 134 not walked
+== 962 route events: 801 ok, 27 failed, 134 not walked

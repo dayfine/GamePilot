@@ -6,7 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "From the Water Path's south end after 15b, with a repel, the Cascade Badge and Cut in slot 5. Every Ruin Valley leg ends at a wall where it can; Stanly (32, 11) and Foster (33, 16) may battle. Cut from the party opens the door only from (24, 25) facing north (CutMoveRuinValleyCheck).",
+    "notes": "From the Water Path's south end after 15b, with a repel and Cut in slot 5. The walk keeps to the game's levels: grass, round by the west stairs onto the plateau, down column 32 and the south stairs; Stanly and Foster may battle. Cut opens the door only from (24, 25) facing north.",
     "preconditions": {
       "any_item": [
         "super-repel",
@@ -94,7 +94,7 @@
         "why": "West along the Path's row 90 over the connection into Ruin Valley's row 10, to its wall (35, 10): one leg that ends at a wall, so the crossing's tile count does not matter."
       },
       {
-        "id": "above_corridor_east",
+        "id": "west_column_south",
         "kind": "route",
         "action": "run",
         "args": {
@@ -102,18 +102,18 @@
             "map": "SixIsland_RuinValley",
             "tiles": [
               [
-                34,
-                13
+                7,
+                24
               ]
             ],
             "facing": "south"
           },
           "fight_trainers": true
         },
-        "why": "North onto row 9, west 2 over the grass, and south to the wall below (34, 13), east of Stanly's south line (x 32)."
+        "why": "The grass (elevation 3) does not step down onto the plateau (5) east of the door: west along row 7 to the valley's west side and south down column 7 to the wall below (7, 24)."
       },
       {
-        "id": "corridor_west_wall",
+        "id": "up_the_west_stairs",
         "kind": "route",
         "action": "run",
         "args": {
@@ -121,15 +121,53 @@
             "map": "SixIsland_RuinValley",
             "tiles": [
               [
-                31,
-                13
+                15,
+                19
               ]
             ],
-            "facing": "west"
+            "facing": "north"
           },
           "fight_trainers": true
         },
-        "why": "West to the corridor's west wall (30, 13), clear of Stanly's lines."
+        "why": "Down to the floor by (12, 32), up the stairs (17, 31) onto the plateau, and north up column 15 to the wall above (15, 19)."
+      },
+      {
+        "id": "plateau_east_wall",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_RuinValley",
+            "tiles": [
+              [
+                29,
+                14
+              ]
+            ],
+            "facing": "east"
+          },
+          "fight_trainers": true
+        },
+        "why": "East 3 and north 5 to walls, then east along row 14 to the wall at (30, 14)."
+      },
+      {
+        "id": "down_column_32",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_RuinValley",
+            "tiles": [
+              [
+                32,
+                25
+              ]
+            ],
+            "facing": "south"
+          },
+          "fight_trainers": true
+        },
+        "why": "North 2 and east along row 12, then south down column 32 to the wall (32, 25), past Stanly's and Foster's lines (fought if they see the player)."
       },
       {
         "id": "below_dotted_hole_door",
@@ -148,7 +186,7 @@
           },
           "fight_trainers": true
         },
-        "why": "East 1 and south down column 32 to the wall (32, 25), past Stanly's and Foster's lines (fought if they see the player), and round west below the door."
+        "why": "Round east of the door's rock, west along row 27 to the wall, down the stairs (27, 30) and north up column 24 to below the door."
       },
       {
         "id": "cut_the_door",
