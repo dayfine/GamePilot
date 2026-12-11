@@ -17,11 +17,10 @@ let console_flash_delay_ms = 380
 let wild_flash_delay_ms ~console =
   if console then console_flash_delay_ms else mgba_flash_delay_ms
 
-(* The box shows as the step ends; then video lag. 400 is the overworld sim's
-   and not calibrated on mGBA. On the Switch a Repel's message ending a running
-   leg's second step was seen 497 ms into the hold, which 400 reckons a tile
-   short: 250 places it on its tile, within half a running tile. *)
-let mgba_message_delay_ms = 400
+(* The box shows as the step ends; then video lag, shorter on mGBA than
+   through the Switch's capture. Each value places every measured message on
+   its tile (test_message_lag). *)
+let mgba_message_delay_ms = 125
 let console_message_delay_ms = 250
 
 let message_delay_ms ~console =
