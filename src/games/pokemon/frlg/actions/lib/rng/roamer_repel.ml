@@ -26,13 +26,29 @@ let held repels =
       Option.is_some (Bag_items.list_row repel))
     repels
 
+(* The bag keeps the pocket's cursor: after the first use it rests on the
+   Repel, which is used again with no search. *)
+let at_cursor repels =
+  List.find_opt
+    (fun repel -> Option.is_some (Bag_items.row_at_cursor repel))
+    repels
+
+let found repels =
+  match at_cursor repels with
+  | Some repel -> Some repel
+  | None -> (
+      match held repels with
+      | None -> None
+      | Some repel ->
+          Bag_items.to_top ();
+          Bag_items.select repel;
+          Some repel)
+
 let use ~log repels =
-  Bag_items.open_pocket_top Frlg_readers.Bag_screen.Items;
-  match held repels with
+  Bag_items.open_pocket Frlg_readers.Bag_screen.Items;
+  match found repels with
   | None ->
       M.fail "no_repel" ("the bag holds none of " ^ String.concat ", " repels)
   | Some repel ->
-      Bag_items.to_top ();
-      Bag_items.select repel;
       Bag_items.use_selected repel 0;
       log ("Roamer: using " ^ repel ^ ".")

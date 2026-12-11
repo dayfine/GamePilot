@@ -42,6 +42,10 @@ val to_top : unit -> unit
 (** In the open pocket: UP until the cursor reads on the list's top row (none
     when it is there). Fails as [no_pocket]. *)
 
+val open_pocket : Frlg_readers.Bag_screen.pocket -> unit
+(** From the overworld: the bag open on the pocket, its cursor where the pocket
+    last left it. *)
+
 val open_pocket_top : Frlg_readers.Bag_screen.pocket -> unit
 (** From the overworld: the bag open on the pocket (turned to by LEFT or RIGHT
     as its arrows read) with the cursor on the list's top row. Fails as [no_bag]

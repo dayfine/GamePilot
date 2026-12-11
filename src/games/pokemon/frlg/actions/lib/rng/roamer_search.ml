@@ -108,13 +108,28 @@ let down_mashing_a ms =
       Wire.press ~hold_ms:fork.mash_half_ms ~cooldown_ms:0
         (if i mod 2 = 0 then [ Wire.Down; Wire.A ] else [ Wire.Down ]))
 
-let a_taps ms =
+let taps button ms =
   List.init
     (ms / (2 * fork.mash_half_ms))
     (fun _ ->
-      M.hold ~hold_ms:fork.mash_half_ms ~cooldown_ms:fork.mash_half_ms Wire.A)
+      M.hold ~hold_ms:fork.mash_half_ms ~cooldown_ms:fork.mash_half_ms button)
+
+(* Celio's last lines can still be on screen after the timed A; the dialog
+   reader can miss his box, and the game drops a held direction for a moment
+   after it closes: B for a while, then until no box reads, then a pause (not
+   in the fork). *)
+let celio_b_ms = 3000
+let after_dialog_ms = 1000
+
+let close_celio_dialog () =
+  M.mash Wire.B celio_b_ms;
+  ignore
+    (stopped (taps Wire.B fork.ferry_mash_ms) ~stop:(fun m ->
+         not (Dialog.dialog_up m)));
+  wait after_dialog_ms
 
 let travel_from_celio_to_kanto ~log =
+  close_celio_dialog ();
   walk to_ferry_sign;
   leave_pokecenter ~log 0;
   if
@@ -127,7 +142,7 @@ let travel_from_celio_to_kanto ~log =
   walk to_ferry_sailor;
   if not (stopped (down_mashing_a fork.ferry_mash_ms) ~stop:Dialog.dialog_up)
   then M.fail "roamer_travel" "failed to start the Seagallop ferry dialog";
-  if not (stopped (a_taps fork.ferry_mash_ms) ~stop:faded) then
+  if not (stopped (taps Wire.A fork.ferry_mash_ms) ~stop:faded) then
     M.fail "roamer_travel" "failed to take the Seagallop ferry";
   wait fork.arrival_wait_ms;
   log "Roamer: arrived at the Vermilion docks."

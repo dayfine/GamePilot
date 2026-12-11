@@ -23,4 +23,5 @@ val roams : options:Run_options.t -> Json_field.obj -> bool
 
 val use : log:(string -> unit) -> string list -> unit
 (** From the overworld: the first of these Repels the Items pocket holds, used
-    ({!Bag_items}). Fails as [no_repel] when it holds none. *)
+    ({!Bag_items}): the one under the pocket's cursor with no search when it is
+    one of them. Fails as [no_repel] when it holds none. *)
