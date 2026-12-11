@@ -1,3 +1,4 @@
+module Console_state = Console_state
 include Descriptor
 
 let games =
