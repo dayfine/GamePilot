@@ -39,7 +39,7 @@ user's party slot with `--options fly_slot=N`.
 <!-- generated:needs -->
 - 1 free party slot (joining: raikou in 01-roaming-rng)
 - oddish in the party (party_swap)
-- ultra-ball at least x1 (static_rng)
+- master-ball at least x1 (static_rng)
 - at the start, OneIsland_PokemonCenter_1F
 <!-- /generated -->
 
@@ -77,7 +77,7 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 | 00-celio-west | From below Celio with the Sapphire: to his west, a lead of level 50 or lower, saved for the roaming RNG |
 | 01-roaming-rng | Beside Celio with the Sapphire: hard reset timed for a shiny roaming legendary, ferry and Fly to Route 1, find it, visual shiny check, Master Ball on turn 1 |
 
-<!-- plans: f5f6bb510875 -->
+<!-- plans: a0cca418f4c3 -->
 <!-- /generated -->
 
 1. **Target search:** finds the earliest shiny advance between 3300 and 8000 for your TID and SID

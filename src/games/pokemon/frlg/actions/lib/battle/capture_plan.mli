@@ -30,7 +30,7 @@ val default_ball : string
 
 val balls : string list
 (** The supported Poké Balls: ["poke-ball"], ["great-ball"], ["ultra-ball"],
-    ["luxury-ball"]. *)
+    ["luxury-ball"], ["master-ball"]. *)
 
 val read : where:string -> Json_field.obj -> (t, string) result
 (** {!decode}'s reader, for an action whose args hold a capture's

@@ -14,7 +14,7 @@
           "species": "raikou",
           "species_option": "target",
           "advances": [3300, 8000],
-          "ball": "ultra-ball",
+          "ball": "master-ball",
           "balls": 1,
           "attempts": 50,
           "catch_mode": "throw_only",
