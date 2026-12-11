@@ -10,8 +10,7 @@ let misses_before_recovery = 3
 let a_hold_ms = 160
 let a_release_ms = 400
 let move_hold_ms = 160
-let zl_hold_ms = 800
-let zl_release_ms = 200
+let zl_hold_ms = 600
 let recovery_ms = 1000
 let mash_ms = 40
 
@@ -49,16 +48,18 @@ let rank : L.effectiveness -> int = function
 let move_buttons = [ Wire.X; Wire.Y; Wire.A; Wire.B ]
 let move_names = [ "Top"; "Left"; "Right"; "Bottom" ]
 
-(* The most effective move's index, the first of equals; none without one. *)
-let best_move moves =
-  let pick (best, i) symbol =
-    match (best, symbol) with
-    | _, None -> (best, i + 1)
-    | None, Some s -> (Some (i, s), i + 1)
-    | Some (_, b), Some s when rank s > rank b -> (Some (i, s), i + 1)
-    | Some _, Some _ -> (best, i + 1)
+(* The most effective move's index, breaking ties round-robin starting at
+   [start_at] so equal-effectiveness moves alternate across cooldowns. *)
+let best_move ~start_at moves =
+  let slots = List.init 4 (fun k -> (start_at + k) mod 4) in
+  let pick best i =
+    match (best, Option.join (List.nth_opt moves i)) with
+    | _, None -> best
+    | None, Some s -> Some (i, s)
+    | Some (_, b), Some s when rank s > rank b -> Some (i, s)
+    | Some _, Some _ -> best
   in
-  Option.map fst (fst (List.fold_left pick (None, 0) moves))
+  Option.map fst (List.fold_left pick None slots)
 
 let symbol_text : L.effectiveness option -> string = function
   | Some No_effect -> "No Effect"
@@ -76,15 +77,16 @@ let log_moves steps (look : L.t) =
     ("[PLZA] story_battle: Move Effectiveness:"
     ^ String.concat "" (List.map2 move_text move_names (four look.moves)))
 
-(* The move in place of the watch's ZL, ZL still held: the move's button
-   with ZL for 160 ms, ZL alone to 800 ms, then 200 ms released (the fork
-   presses ZL for 800 ms, then 200 released, beside the move for 160 ms, then
-   320 released). *)
-let attack steps (look : L.t) =
+(* The move in place of the watch's ZL, ZL still held with no release gap
+   between consecutive hits; a miss releases ZL via [miss_wait_ms] so N-to-1
+   battles still re-acquire the next target. *)
+let attack ~last_move steps (look : L.t) =
   log_moves steps look;
+  let start_at = (!last_move + 1) mod 4 in
   let buttons =
-    match best_move look.moves with
+    match best_move ~start_at look.moves with
     | Some i ->
+        last_move := i;
         S.(steps.log)
           ("[PLZA] story_battle: Picking Move: " ^ List.nth move_names i);
         [ Wire.ZL; List.nth move_buttons i ]
@@ -94,9 +96,7 @@ let attack steps (look : L.t) =
   in
   [
     Wire.press ~hold_ms:move_hold_ms ~cooldown_ms:0 buttons;
-    Wire.press
-      ~hold_ms:(zl_hold_ms - move_hold_ms)
-      ~cooldown_ms:zl_release_ms [ Wire.ZL ];
+    Wire.press ~hold_ms:(zl_hold_ms - move_hold_ms) ~cooldown_ms:0 [ Wire.ZL ];
   ]
 
 (* The camera turned left while ZL is mashed, for 1 s: the fork's
@@ -115,11 +115,11 @@ let recover steps =
 (* One attack: ZL held up to 1 s for the symbols, the move replacing that
    hold as they show with no release between ([cancel] with [then]), as the
    fork dispatches it over the running hold; whether a move went. *)
-let attempt_one_attack steps misses =
+let attempt_one_attack ?(last_move = ref (-1)) steps misses =
   match
     S.(steps.race_then)
       (Wire.press ~hold_ms:watch_ms ~cooldown_ms:0 [ Wire.ZL ])
-      L.moves_shown (attack steps)
+      L.moves_shown (attack ~last_move steps)
   with
   | Some _ ->
       misses := 0;
@@ -176,17 +176,21 @@ type seen = { hp : float option; faded : bool }
    taken for a loss; a loss whose fade or HP the reads miss takes the heal's
    line for a win, and the next scene fails. Until the first attack, a dialogue
    box or a missed attack gets an A. *)
+let try_turn steps ~last_move ~misses ~attacked (look : L.t) =
+  if look.story_dialog || not (attempt_one_attack ~last_move steps misses) then (
+    if not attacked then
+      S.press steps Wire.A ~hold_ms:a_hold_ms ~release_ms:a_release_ms;
+    attacked)
+  else true
+
 let fight steps =
-  let misses = ref 0 in
+  let misses = ref 0 and last_move = ref (-1) in
   let rec go ~deadline ~attacked before =
     let look = S.(steps.read_screen) () in
     let deadline =
       Option.value deadline ~default:(look.at_ms +. fight_timeout_ms)
     in
-    let hp = if Option.is_some look.lead_hp then look.lead_hp else before.hp in
-    let next attacked =
-      go ~deadline:(Some deadline) ~attacked { hp; faded = look.fade_black }
-    in
+    let hp = Option.fold ~none:before.hp ~some:Option.some look.lead_hp in
     if look.home_menu then Error S.game_not_running
     else if look.fade_black && lead_near_empty hp then log_lost steps hp
     else if look.story_dialog && attacked then (
@@ -197,11 +201,8 @@ let fight steps =
     else if look.at_ms > deadline then Error no_dialogue
     else (
       if look.fade_black && not before.faded then log_cutscene steps hp;
-      if look.story_dialog || not (attempt_one_attack steps misses) then (
-        if not attacked then
-          S.press steps Wire.A ~hold_ms:a_hold_ms ~release_ms:a_release_ms;
-        next attacked)
-      else next true)
+      let attacked = try_turn steps ~last_move ~misses ~attacked look in
+      go ~deadline:(Some deadline) ~attacked { hp; faded = look.fade_black })
   in
   go ~deadline:None ~attacked:false { hp = None; faded = false }
 

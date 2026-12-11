@@ -1230,9 +1230,9 @@ let cases =
     (* A fade shorter than the fight's reads (one per attack, 1.25 s or more
        apart) goes unseen: the heal's line reads as the won battle's. *)
     case
-      "01.04-starter-and-andi lost with a fade the reads miss (0.5 s): the \
+      "01.04-starter-and-andi lost with a fade the reads miss (10 ms): the \
        next scene fails"
-      (result "01.04-starter-and-andi" (starter_lost ~fade_ms:500.0))
+      (result "01.04-starter-and-andi" (starter_lost ~fade_ms:10.0))
       "01.04-starter-and-andi event 4 (after_andi): scene_timeout: scene: Did \
        not finish within 360 s (expecting the controls hint, the party bar or \
        the A prompt).";
