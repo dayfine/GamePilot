@@ -9,6 +9,7 @@ val run :
   terastallize:bool ->
   confirm_intro:bool ->
   end_on_dialog:bool ->
+  event_timeout_s:int ->
   double:bool ->
   moves:int list ->
   partner_moves:int list option ->

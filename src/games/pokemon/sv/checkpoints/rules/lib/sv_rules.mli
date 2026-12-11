@@ -125,6 +125,10 @@ module Action : sig
         terastallize : bool;
         confirm_intro : bool;
         end_on_dialog : bool;
+        event_timeout_s : int;
+            (** How long the battle waits for its next menu or its end before it
+                fails (default 240 s): longer where a story scene runs between
+                two battles fought as one. *)
         double : bool;
         moves : int list;
         partner_moves : int list option;
