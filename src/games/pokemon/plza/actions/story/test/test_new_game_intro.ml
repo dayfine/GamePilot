@@ -294,6 +294,20 @@ let runs =
     case "Simplified Chinese opened in English: Kosmos typed"
       (played name ~choices:simplified_3 (pinyin ~letters:true ()))
       "Kosmos";
+    case "Korean: passed"
+      (played outcome ~choices:{ C.default with language = Korean } (pinyin ()))
+      "passed";
+    case "Korean: the eighth entry"
+      (played entry ~choices:{ C.default with language = Korean } (pinyin ()))
+      "7";
+    case "Korean: Kosmos typed after the English key"
+      (played name ~choices:{ C.default with language = Korean } (pinyin ()))
+      "Kosmos";
+    case "Korean opened in English: Kosmos typed"
+      (played name
+         ~choices:{ C.default with language = Korean }
+         (pinyin ~letters:true ()))
+      "Kosmos";
     case "Simplified Chinese: 54 presses, 9 of them to the English key and back"
       (played presses ~choices:simplified_3 (pinyin ()))
       "54";
@@ -367,7 +381,12 @@ let problems =
       "AutoStory: the player look must be 1 to 8, not 9.";
     case "Korean, six Hangul characters"
       (refused { C.default with language = Korean; name = hangul_6 })
-      "AutoStory: the program cannot type a name on the ko keyboard (Hangul).";
+      ("AutoStory: the player name \"" ^ hangul_6
+     ^ "\" has a character that is not on the name keyboard's first page \
+        (letters, digits and - / : ' , . ? !).");
+    case "Korean: typed after its English key"
+      (refused { C.default with language = Korean; name = "Kosmos" })
+      "no problem";
     case "Simplified Chinese: typed after its English key"
       (refused { C.default with language = Chinese_simplified; name = "q" })
       "no problem";

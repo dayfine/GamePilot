@@ -1,0 +1,140 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 063, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_63), move_from_medali_to_glaseado_mountain markers 5 and 6",
+    "notes": "Starts at the T junction north of the creek, (827, 834) on medali_montenevera, where 09.03 ends. Rides the road north-east then north to its Y fork at (865, 564), below the snow line: about 329 px, 25 s, waypoints on the centreline as 09.02's. Ends at the fork, on foot."
+  },
+  "checkpoint": {
+    "id": "09.04-ride-to-road-fork",
+    "title": "Ride the road north to its Y fork below the snow",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "ride_to_fork",
+        "time_limit_s": 900,
+        "kind": "walk",
+        "why": "north along the road to its Y fork below the snow, as the fork's markers 5 and 6; its wild battles start on Flamethrower (move slot 1), keeping Torch Song's 10 PP for the bosses",
+        "args": {
+          "map": "medali_montenevera",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "road_62",
+              "to": [841, 820],
+              "radius": 8
+            },
+            {
+              "name": "road_63",
+              "to": [858, 807],
+              "radius": 8
+            },
+            {
+              "name": "road_64",
+              "to": [868, 800],
+              "radius": 8
+            },
+            {
+              "name": "road_65",
+              "to": [882, 789],
+              "radius": 8
+            },
+            {
+              "name": "road_66",
+              "to": [892, 779],
+              "radius": 8
+            },
+            {
+              "name": "road_67",
+              "to": [902, 769],
+              "radius": 8
+            },
+            {
+              "name": "road_68",
+              "to": [911, 757],
+              "radius": 8
+            },
+            {
+              "name": "road_69",
+              "to": [920, 744],
+              "radius": 8
+            },
+            {
+              "name": "road_70",
+              "to": [929, 726],
+              "radius": 8
+            },
+            {
+              "name": "road_71",
+              "to": [931, 712],
+              "radius": 8
+            },
+            {
+              "name": "road_72",
+              "to": [931, 704],
+              "radius": 8
+            },
+            {
+              "name": "road_73",
+              "to": [931, 689],
+              "radius": 8
+            },
+            {
+              "name": "road_74",
+              "to": [927, 680],
+              "radius": 8
+            },
+            {
+              "name": "road_75",
+              "to": [921, 666],
+              "radius": 8
+            },
+            {
+              "name": "road_76",
+              "to": [914, 651],
+              "radius": 8
+            },
+            {
+              "name": "road_77",
+              "to": [904, 632],
+              "radius": 8
+            },
+            {
+              "name": "road_78",
+              "to": [896, 617],
+              "radius": 8
+            },
+            {
+              "name": "road_79",
+              "to": [887, 604],
+              "radius": 8
+            },
+            {
+              "name": "road_80",
+              "to": [881, 593],
+              "radius": 8
+            },
+            {
+              "name": "road_81",
+              "to": [875, 582],
+              "radius": 8
+            },
+            {
+              "name": "road_82",
+              "to": [865, 564],
+              "radius": 8
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

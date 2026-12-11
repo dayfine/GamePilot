@@ -1,0 +1,118 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 072, PokemonSV_AutoStory_Segment_29.cpp (checkpoint_72)",
+    "notes": "From the Gym's lobby, where 10.01 ends, walks out, turns to MC Sledge and talks to him, then wins the Gym test's three double battles. The lead opens with slot 3 (a Dark move hitting both foes), keeping slot 0 (Fire) for Ryme; the partner uses its slot 3, then 1 (no Normal moves into Ghosts). Ends outside in front of MC Sledge."
+  },
+  "checkpoint": {
+    "id": "10.02-montenevera-gym-test",
+    "title": "Win Montenevera Gym's test: MC Sledge's three double battles",
+    "events": [
+      {
+        "id": "leave_gym",
+        "kind": "walk",
+        "why": "backward out of the Gym building, then 3 s for the load, as the fork's 2.4 s down; GamePilot's own: 1 s still first and 3 s down, as a walk right after a save can stop short of the door",
+        "args": {
+          "sticks": [
+            [0, 0, 1000],
+            [0, -1, 3000],
+            [0, 0, 3000]
+          ]
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "mash_until_overworld",
+        "why": "the overworld outside the Gym's door, as the fork's wait_for_overworld; B never starts a talk",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "talk_mc_sledge",
+        "kind": "walk",
+        "why": "turn to 218.9 (the fork's 2.462858 rad) and forward pressing A until MC Sledge talks, as the fork's walk_forward_until_dialog spamming A",
+        "args": {
+          "legs": [[218.9, 0]],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "battle_one",
+        "kind": "trainer_battle",
+        "time_limit_s": 900,
+        "why": "MC Sledge's talk to the first double battle and the battle, as the fork's clear_dialog to the battle and run_trainer_double_battle_press_A; ends at the talk after. The lead: slot 3 (a Dark move hitting both foes), then slots 1 and 0 (Fire); never slot 2, a Normal move the Ghosts are immune to. Slot 3 first: slot 1's fire close-up on this night stage reads as the party list for ~300 ms and fails the battle as 'slot 1 could not be sent in'. A potion on the lead under 35% HP",
+        "args": {
+          "double": true,
+          "confirm_intro": true,
+          "end_on_dialog": true,
+          "moves": [3, 1, 0],
+          "partner_moves": [3, 1],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "battle_two",
+        "kind": "trainer_battle",
+        "time_limit_s": 900,
+        "why": "the talk to the second double battle and the battle, as battle_one",
+        "args": {
+          "double": true,
+          "confirm_intro": true,
+          "end_on_dialog": true,
+          "moves": [3, 1, 0],
+          "partner_moves": [3, 1],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "battle_sledge",
+        "kind": "trainer_battle",
+        "time_limit_s": 900,
+        "why": "the talk to MC Sledge's own double battle and the battle, as battle_one",
+        "args": {
+          "double": true,
+          "confirm_intro": true,
+          "end_on_dialog": true,
+          "moves": [3, 1, 0],
+          "partner_moves": [3, 1],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "after_test",
+        "kind": "mash_until_overworld",
+        "why": "the talk after the test to the overworld, as the fork's clear_dialog with its prompts (A)",
+        "args": {}
+      }
+    ]
+  }
+}

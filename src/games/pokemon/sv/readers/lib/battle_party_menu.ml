@@ -30,14 +30,26 @@ let selected_b_max = 35.
    gradient whose green varies at least 1.77 times as much as its red (limit
    1.4). The list's own selected row is solid (stddevs summing to about 13 once
    shown; limit 30) or carries a Pokémon's dark name, whose green varies at most
-   1.10 times its red. *)
-type texture_limits = { solid_stddev_max : float; g_over_r_stddev_max : float }
+   1.10 times its red, or Skeledirge's party icon, whose orange varies in green
+   as much as a fire's gradient (1.70 to 2.20 times red) but keeps its blue
+   nearly flat (stddev 9.4 to 13.4, where the gradient's is 18.2 or more). *)
+type texture_limits = {
+  solid_stddev_max : float;
+  g_over_r_stddev_max : float;
+  icon_b_stddev_max : float;
+}
 
-let texture = { solid_stddev_max = 30.; g_over_r_stddev_max = 1.4 }
+let texture =
+  {
+    solid_stddev_max = 30.;
+    g_over_r_stddev_max = 1.4;
+    icon_b_stddev_max = 15.5;
+  }
 
 let is_card_texture (s : Switch.Solid_color.stats) =
   Switch.Solid_color.sum s.stddev <= texture.solid_stddev_max
   || s.stddev.g <= texture.g_over_r_stddev_max *. s.stddev.r
+  || s.stddev.b <= texture.icon_b_stddev_max
 
 let is_pure_yellow m slot =
   match Switch.Solid_color.stats m (row_id slot) with

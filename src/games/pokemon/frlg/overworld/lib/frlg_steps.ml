@@ -111,9 +111,8 @@ let in_trainer_line w = People_reach.in_trainer_line ~hidden:w.hidden
 (* Whether a tile can be stepped onto moving [d], on foot. *)
 let enterable kind d =
   match (kind : Tile_kind.t) with
-  | Open | Tall_grass | Stop_spin | Strength_button | Fall_hole | Ice | Thin_ice
-    ->
-      true
+  | Open | Tall_grass | Stop_spin | Strength_button -> true
+  | Fall_hole | Ice | Thin_ice -> true
   | Closed_side side -> side <> Direction.opposite d
   | Wall | Water | Ledge _ | Door | Sign | Outside | Spin _ | Gate -> false
 
@@ -174,13 +173,14 @@ let costed w (place : Connected_maps.place) (next : Connected_maps.place) d =
 
 (* Where a step onto [target] (on [place]'s map or across its edge) lands:
    over a ledge walked into its way (not surfing), two tiles on. Walls, signs,
-   shut gates, objects and boulders stop it; so does water, on foot. *)
+   shut gates, objects, boulders and levels stop it; so does water, on foot. *)
 let landing w ~surfing d (target : Connected_maps.place) =
   let map = map_of w target in
   let free (p : Connected_maps.place) =
     match walk_tile w map p.tile with
     | Some kind ->
         Surf_tiles.enters ~surfing map p.tile ~on_foot:(enterable kind d)
+        && (not (Level_change.step_blocked ~surfing map d target.tile p.tile))
         && Option.is_none (object_at w map p.tile)
         && not (walked_up_to w p)
     | None -> false

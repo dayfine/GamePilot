@@ -32,7 +32,7 @@ let info = function
   | German -> row "de" 4 latin_limit
   | Italian -> row "it" 5 latin_limit
   | Japanese -> row "ja" 6 east_asian_limit
-  | Korean -> { (row "ko" 7 east_asian_limit) with typed = false }
+  | Korean -> row "ko" 7 east_asian_limit
   | Chinese_simplified -> row "zh-Hans" 8 east_asian_limit
   | Chinese_traditional -> row "zh-Hant" 9 east_asian_limit
 
@@ -121,6 +121,6 @@ let decls =
         "the new game's look, left to right along the top row, then the bottom \
          (not given: the plan's)";
       name_doc =
-        "the player's name: at most 12 characters (6 in Japanese and Chinese), \
-         letters, digits and - / : ' , . ? ! (not given: the plan's)";
+        "the player's name: at most 12 characters (6 in Japanese, Korean and \
+         Chinese), letters, digits and - / : ' , . ? ! (not given: the plan's)";
     }

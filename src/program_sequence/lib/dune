@@ -1,0 +1,9 @@
+(library
+ (name program_sequence)
+ (public_name gamepilot.program_sequence)
+ (libraries
+  yojson
+  gamepilot.json_field
+  gamepilot.run_options
+  gamepilot.repo_io
+  gamepilot.program_registry))
