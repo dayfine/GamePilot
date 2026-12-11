@@ -556,6 +556,149 @@
         }
       ]
     },
+    "sevii_wild_rng_grass_catch": {
+      "notes": "From outdoors in Kanto over the Seagallop to a Sevii island's grass and back to Vermilion's Center. Needs the Rainbow Pass, Fly, Surf and a Sweet Scent user last in a party of five. No repel: one still on stops the regular catch's (shiny=false) encounters, and its wore-off message its pacing; the walk runs from wild battles. catch's time_limit_s, 1 h, as wild_rng_grass_catch's.",
+      "params": {
+        "island": "string",
+        "landing": "place",
+        "harbor": "place",
+        "spot": "place",
+        "location": "string",
+        "species": "string"
+      },
+      "events": [
+        {
+          "id": "fly_vermilion",
+          "kind": "game_action",
+          "action": "fly",
+          "args": {"town": "VermilionCity"},
+          "skip_if": ["on_map:VermilionCity"],
+          "declared_after": {"place": "vermilion_center_outside"},
+          "why": "Fly to Vermilion City, whose harbor's Seagallop sails to the Sevii Islands."
+        },
+        {
+          "id": "off_aide_row",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "VermilionCity", "tiles": [[15, 8]], "facing": "south"}},
+          "why": "One step south off the Center's row 7, where Oak's Aide may stand east of the Center."
+        },
+        {
+          "id": "east_on_row_8",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "VermilionCity", "tiles": [[24, 8]], "facing": "east"}},
+          "why": "East along row 8 to the pier's column."
+        },
+        {
+          "id": "to_vermilion_sailor",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "VermilionCity", "tiles": [[24, 32]], "facing": "south"}},
+          "why": "South down the pier to the tile above the Seagallop's sailor (24, 33)."
+        },
+        {
+          "id": "sail_out",
+          "kind": "game_action",
+          "action": "ferry",
+          "args": {"to": "{island}"},
+          "declared_after": {"place": "{harbor}"},
+          "why": "The Rainbow Pass's destination pages: {island}."
+        },
+        {
+          "id": "to_spot",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "{spot}"}, "fight_trainers": true},
+          "why": "Walk to {spot} for {species}."
+        },
+        {
+          "id": "save_before",
+          "kind": "game_action",
+          "action": "save_game",
+          "args": {},
+          "why": "Save at {spot} so the RNG reset boots here."
+        },
+        {
+          "id": "catch",
+          "time_limit_s": 3600,
+          "kind": "game_action",
+          "action": "wild_rng",
+          "args": {"method": "grass", "species": "{species}", "location": "{location}"},
+          "why": "Timed Wild RNG encounter and shiny catch for {species}."
+        },
+        {
+          "id": "save_catch",
+          "kind": "game_action",
+          "action": "save_game",
+          "args": {},
+          "why": "Keep the shiny {species}."
+        },
+        {
+          "id": "fly_island",
+          "kind": "game_action",
+          "action": "fly",
+          "args": {"town": "{island}"},
+          "declared_after": {"place": "{landing}"},
+          "why": "Fly to {island}, below its Pokemon Center's door."
+        },
+        {
+          "id": "to_harbor",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "{harbor}"}},
+          "why": "Into the harbor, above the Seagallop's sailor."
+        },
+        {
+          "id": "sail_home",
+          "kind": "game_action",
+          "action": "ferry",
+          "args": {"to": "VermilionCity"},
+          "declared_after": {"map": "VermilionCity", "tiles": [[23, 32]]},
+          "why": "The top row of the Rainbow Pass's page: VERMILION, landing on its pier (23, 32)."
+        },
+        {
+          "id": "to_pc",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "vermilion_center_pc"}},
+          "why": "Up the pier into Vermilion's Pokemon Center, below its PC."
+        },
+        {
+          "id": "evolve",
+          "time_limit_s": 1200,
+          "kind": "game_action",
+          "action": "evolve_catch",
+          "args": {"species": "{species}"},
+          "why": "With --options evolve (Dex Collection's copy meant for a later stage): Rare Candies take {species} to that stage; nothing without it."
+        },
+        {
+          "id": "deposit",
+          "kind": "game_action",
+          "action": "pc_deposit",
+          "args": {"species": ["{species}"], "evolved": true},
+          "why": "Deposit {species}, or the stage it evolved into, so party slot 6 is free again."
+        },
+        {
+          "id": "to_nurse",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "vermilion_nurse"}},
+          "why": "To Vermilion's Pokemon Center nurse."
+        },
+        {
+          "id": "heal",
+          "kind": "heal"
+        },
+        {
+          "id": "outside",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "vermilion_center_outside"}},
+          "why": "Step outdoors where the next checkpoint starts."
+        }
+      ]
+    },
     "kindle_road_to_mt_ember": {
       "notes": "From One Island (the call's why says from where) up Kindle Road to the north landing (11, 19) below Mt. Ember's stairs: Surf over the south channel, the land trail north between the joggers Hugh and Shea (column 13), Surf over the north channel. Needs Surf and a Super Repel. Called with no id, so its events keep these ids.",
       "params": {},

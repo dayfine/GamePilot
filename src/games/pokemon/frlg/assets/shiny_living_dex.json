@@ -1120,7 +1120,7 @@
       "species": "natu",
       "wanted": 2,
       "why": "Six Island Ruin Valley grass 25% Lv15-20; Xatu not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "78-switch-natu",
       "also": ["xatu"],
       "evolve": [
         {
@@ -1182,13 +1182,13 @@
       "species": "yanma",
       "wanted": 1,
       "why": "Six Island Ruin Valley grass 10% Lv18",
-      "checkpoint": null
+      "checkpoint": "79-switch-yanma"
     },
     {
       "species": "wooper",
       "wanted": 2,
       "why": "Six Island Ruin Valley surf 100% Lv5-25 and grass 10% Lv15; Four Island surf 70% Lv5-25; Icefall Cave Entrance surf 5% Lv5-15; Quagsire not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "80-switch-wooper",
       "also": ["quagsire"],
       "evolve": [
         {
@@ -1231,7 +1231,7 @@
       "species": "wobbuffet",
       "wanted": 1,
       "why": "Six Island Ruin Valley grass 5% Lv25; Cerulean Cave grass 1-5% Lv55-61",
-      "checkpoint": null
+      "checkpoint": "81-switch-wobbuffet"
     },
     {
       "species": "dunsparce",
