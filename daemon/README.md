@@ -15,9 +15,10 @@ The daemon holds the emulator in lockstep: before each frame it sends the frame'
 (`KEYS <seq> <mask>`), grants exactly one frame (`GRANT <seq+1>`), waits for it, and, while a probe is
 subscribed, reads that frame (`FRAME`) and sends one `frame` notification for it. Frames are paced to
 the backend's rate (59.7275 fps on the GBA); `--speed S` paces them at S times that rate, and
-`--fast` steps as fast as the emulator goes (mGBA must not throttle itself for either: audio and video
-sync off, as `run/run_checkpoints_on_mgba.sh --speed S` starts it). Presses and waits are whole
-frames, and a `frame`'s or `batch_done`'s `t_ms` is game time (contracts v1.10), so a program's
+`--fast` steps as fast as the emulator goes (mGBA must not throttle itself below that rate:
+`run/run_checkpoints_on_mgba.sh --speed S` keeps audio sync on with `fpsTarget` 120 x S, since mGBA
+0.11 with audio sync off runs no script frame callbacks and the bridge never answers). Presses and
+waits are whole frames, and a `frame`'s or `batch_done`'s `t_ms` is game time (contracts v1.10), so a program's
 timing means the same at any speed. Everything
 runs on one thread (the client is served between frames) except the watch page's stream encoder.
 

@@ -22,8 +22,16 @@ type stick_move = {
 type point = { x : float; y : float }
 (** A point on a north-up reference map, in minimap pixels. *)
 
-type waypoint = { name : string; pin : point; stop_radius : float }
-(** One waypoint of a route: its label, map point, and optional stop radius. *)
+type waypoint = {
+  name : string;
+  pin : point;
+  stop_radius : float;
+  confirm : bool;
+      (** A plan's ["confirm": true]: a high-risk waypoint (a ramp's foot under
+          a cliff) the walk arrives at only on a read that stands. *)
+}
+(** One waypoint of a route: its label, map point, optional stop radius, and
+    whether its arrival must be confirmed. *)
 
 (** How the player travels on a walk (a plan's [by]): the walk mounts or
     dismounts Koraidon/Miraidon as needed before moving. *)

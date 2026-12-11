@@ -10,6 +10,7 @@ type rules =
   | Pokemon_home_dex_sync_sv
   | Sv_dex_rewards
   | Plza_gifts
+  | Switch_delete_save
   | Bdsp_underground
   | Bdsp_static_rng
   | Bdsp_battle_catch
@@ -24,6 +25,7 @@ type category =
   | Shiny_hunting
   | Gifts
   | Storage
+  | System
 
 type switch = {
   title : string;
@@ -61,3 +63,4 @@ let category_name = function
   | Shiny_hunting -> "Shiny Hunting"
   | Gifts -> "Gifts"
   | Storage -> "Storage"
+  | System -> "System"

@@ -1,0 +1,12 @@
+(library
+ (name switch_delete_save_series)
+ (public_name gamepilot.switch_delete_save_series)
+ (libraries
+  gamepilot.run_flags
+  gamepilot.run_options
+  gamepilot.engine_run
+  gamepilot.engine_series
+  gamepilot.live_run
+  gamepilot.watch_report
+  gamepilot.switch
+  gamepilot.switch_delete_save))

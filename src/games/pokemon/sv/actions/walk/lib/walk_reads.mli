@@ -56,6 +56,9 @@ val read_near :
     that comes back within {!agree_px} is checked on the map, and is [None] if
     the map does not read. [overworld_failed] when the map does not close. *)
 
+val read_near_map_checks : int
+(** The most map checks {!read_near} or {!read_near_from} opens (1). *)
+
 (** Where a read came from. *)
 type source =
   | Minimap  (** a minimap read *)
@@ -71,6 +74,11 @@ val read_near_from :
     jump was read on the map, so the caller does not check it on the map again.
 *)
 
+val budget_spent_code : string
+(** ["map_check_budget"]: the walk has opened the map as often as it may
+    ({!Map_check_budget.per_walk}). Like [overworld_failed], it stops the walk
+    rather than fall back. *)
+
 val map_check :
   game_steps ->
   around:Stick_walk.Map_leg.point * float ->
@@ -78,7 +86,8 @@ val map_check :
   (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result
 (** The map check's read of the player within [around] ([(hint, radius)]),
     logged; [Ok None], logged with [fallback], when it fails with the overworld
-    back. [overworld_failed] when the map does not close. *)
+    back. [overworld_failed] when the map does not close, and
+    {!budget_spent_code} when the walk may open it no more. *)
 
 val map_check_between :
   game_steps ->
@@ -100,6 +109,9 @@ val start_read :
     first read can be right); when the map does not read, the minimap is read
     again near the waypoint. [overworld_failed] when the map does not close. *)
 
+val start_read_map_checks : int
+(** The most map checks {!start_read} opens (1). *)
+
 val start_at :
   game_steps ->
   Stick_walk.Map_leg.point ->
@@ -112,6 +124,9 @@ val reckon_tolerance_px : hold_px:float -> float
 (** How far (in map px) a read after a hold of [hold_px] may lie from the hold's
     dead-reckoned end ({!Dead_reckoning.reckon}): 0.35 of [hold_px], at least
     25. *)
+
+val check_reckoned_map_checks : int
+(** The most map checks {!check_reckoned} opens (1). *)
 
 val check_reckoned :
   game_steps ->

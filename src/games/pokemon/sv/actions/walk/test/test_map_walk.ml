@@ -1031,6 +1031,84 @@ let test_leg_line_rejoin _ =
   assert_that (rejoin (pt 130. 108.)) (equal_to None);
   assert_that (rejoin (pt 130. 262.)) (equal_to (Some (pt 100. 247.)))
 
+(* A confirm waypoint (09.09's ramp_entry, at a cliff's foot) reached on an
+   estimate, with no map and no reads: the walk fails there, never going on. *)
+let test_confirm_waypoint_on_estimates_fails _ =
+  let steps, _, _ = fake_game_steps [ Some (pt 100. 100.) ] in
+  let res =
+    MW.walk_route ~confirm:[ "ramp" ] steps ~name:"test" ~by:Walk
+      [ wp "ramp" 100. 90. ]
+  in
+  assert_that res
+    (is_error_and_holds
+       (matching
+          (fun (c : Engine_run.Failure.cause) -> Some c.code)
+          (equal_to "waypoint_unconfirmed")))
+
+(* The minimap says arrived; the map check puts the player 7 px short, so the
+   walk corrects north from the map's read, and the next check confirms. *)
+let test_confirm_waypoint_corrects_from_the_map _ =
+  let answers = ref [ pt 100. 97.; pt 100. 90.2 ] in
+  let calls = ref 0 in
+  let read_on_map ~around:_ =
+    incr calls;
+    match !answers with
+    | p :: rest ->
+        answers := rest;
+        Ok p
+    | [] -> no_map ~around:(pt 0. 0., 0.)
+  in
+  let steps, turns, _ =
+    fake_game_steps ~read_on_map
+      [ Some (pt 100. 100.); Some (pt 100. 90.5); Some (pt 100. 90.) ]
+  in
+  let res =
+    MW.walk_route ~confirm:[ "ramp" ] steps ~name:"test" ~by:Walk
+      [ wp "ramp" 100. 90. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !calls (equal_to 2);
+  assert_that (List.hd !turns) (equal_to 0.)
+
+(* The walk arrives on a read, and two more minimap reads agree inside the
+   radius: the confirm waypoint stands without opening the map. *)
+let test_confirm_waypoint_on_agreeing_minimap_opens_no_map _ =
+  let calls, read_on_map = map_reads (Ok (pt 100. 90.)) in
+  let steps, _, _ =
+    fake_game_steps ~read_on_map
+      [
+        Some (pt 100. 100.);
+        Some (pt 100. 90.5);
+        Some (pt 100. 90.2);
+        Some (pt 100. 90.1);
+      ]
+  in
+  let res =
+    MW.walk_route ~confirm:[ "ramp" ] steps ~name:"test" ~by:Walk
+      [ wp "ramp" 100. 90. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !calls) (equal_to 0)
+
+(* Two agreeing minimap reads outside the radius go to the map. *)
+let test_confirm_waypoint_minimap_off_the_pin_opens_the_map _ =
+  let calls, read_on_map = map_reads (Ok (pt 100. 90.)) in
+  let steps, _, _ =
+    fake_game_steps ~read_on_map
+      [
+        Some (pt 100. 100.);
+        Some (pt 100. 90.5);
+        Some (pt 120. 90.);
+        Some (pt 120. 90.);
+      ]
+  in
+  let res =
+    MW.walk_route ~confirm:[ "ramp" ] steps ~name:"test" ~by:Walk
+      [ wp "ramp" 100. 90. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !calls) (equal_to 1)
+
 (* 09.09 run 7: after a battle the minimap jumped to one far spot twice, and
    the map check read the player 30 px off the ride; that read is where the
    walk goes on from, not checked on the map a second time. *)
@@ -1053,10 +1131,72 @@ let test_map_read_after_a_battle_is_not_checked_again _ =
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that (List.length !calls) (equal_to 1)
 
+(* A 200 px ride into a confirm waypoint holds at most 2000 ms, then reads. *)
+let test_hold_into_a_confirm_waypoint_is_capped _ =
+  let steps, _, walks = fake_game_steps [ Some (pt 100. 300.) ] in
+  ignore
+    (MW.walk_route ~confirm:[ "ramp" ] steps ~name:"test" ~by:Ride
+       [ wp "ramp" 100. 100. ]);
+  assert_that (List.rev !walks)
+    (matching
+       (function first :: _ -> Some first | [] -> None)
+       (equal_to Sv_walk.Confirm_arrival.hold_ms))
+
+(* A plan's confirm waypoints on one spot, each standing on one map check: a
+   walk that would open the map more than its budget fails on the next, and
+   logs how many it took. *)
+let confirm_walk n =
+  let calls, read_on_map = map_reads (Ok (pt 100. 100.)) in
+  let steps, _, _ = fake_game_steps ~read_on_map [ Some (pt 100. 100.) ] in
+  let lines = ref [] in
+  let steps = { steps with log = (fun l -> lines := l :: !lines) } in
+  let spot i : Sv_rules.Walk_args.waypoint =
+    {
+      name = Printf.sprintf "spot_%d" i;
+      pin = { x = 100.; y = 100. };
+      stop_radius = 0.;
+      confirm = true;
+    }
+  in
+  let res =
+    Sv_walk.Plan_route.walk steps ~name:"test" ~by:Ride (List.init n spot)
+  in
+  (res, List.length !calls, List.hd !lines)
+
+let test_map_checks_within_the_budget_pass _ =
+  let res, calls, last = confirm_walk Sv_walk.Map_check_budget.per_walk in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that calls (equal_to Sv_walk.Map_check_budget.per_walk);
+  assert_that last (equal_to "SV test: map checks: 20 of 20.")
+
+let test_map_check_past_the_budget_fails _ =
+  let res, calls, last = confirm_walk (Sv_walk.Map_check_budget.per_walk + 5) in
+  assert_that res
+    (is_error_and_holds
+       (matching
+          (fun (c : Engine_run.Failure.cause) -> Some (c.code, c.repeats))
+          (equal_to ("map_check_budget", true))));
+  assert_that calls (equal_to Sv_walk.Map_check_budget.per_walk);
+  assert_that last (equal_to "SV test: map checks: 20 of 20.")
+
 let () =
   run_test_tt_main
     ("Sv_walk.Map_walk"
     >::: [
+           "map checks within the budget pass"
+           >:: test_map_checks_within_the_budget_pass;
+           "a map check past the budget fails"
+           >:: test_map_check_past_the_budget_fails;
+           "a confirm waypoint on estimates fails"
+           >:: test_confirm_waypoint_on_estimates_fails;
+           "a confirm waypoint corrects from the map"
+           >:: test_confirm_waypoint_corrects_from_the_map;
+           "a hold into a confirm waypoint is capped"
+           >:: test_hold_into_a_confirm_waypoint_is_capped;
+           "a confirm waypoint on agreeing minimap reads opens no map"
+           >:: test_confirm_waypoint_on_agreeing_minimap_opens_no_map;
+           "a confirm waypoint's minimap pair off the pin opens the map"
+           >:: test_confirm_waypoint_minimap_off_the_pin_opens_the_map;
            "a map read after a battle is not checked again"
            >:: test_map_read_after_a_battle_is_not_checked_again;
            "09.09: a jump after a battle is checked on the map"

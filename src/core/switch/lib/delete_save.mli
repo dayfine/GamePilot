@@ -1,8 +1,9 @@
 (** Deleting one game's save data from System Settings (on a firmware whose Data
-    Management lists Delete Save Data last): fixed presses, holds and waits, in
-    two steps so that a person looks before anything is deleted. The screens are
-    read by {!Delete_save_screen}, on the whole frame (the daemon's [native]
-    viewport); a screen that is not there stops the steps with an error. *)
+    Management lists Delete Save Data last): fixed presses, holds and waits,
+    either attended in two steps ({!to_caution}, then {!confirm} after a person
+    looks) or unattended ({!delete}, for sequences). The screens are read by
+    {!Delete_save_screen} on the whole frame ([native] viewport); an unexpected
+    screen stops with an error. *)
 
 type game = { key : string; icon_png : string }
 (** The game whose save is deleted: a short key and its icon on its "Delete Save
@@ -24,3 +25,20 @@ val confirm : log:(string -> unit) -> picture:Wire.box -> (unit, string) result
     on it, OK on "Successfully deleted save data.", HOME. [Error] without a
     press when the red button is not showing selected, and after the one A when
     the success popup does not show. *)
+
+(** Result of an unattended {!delete} run. *)
+type outcome =
+  | Deleted  (** Save data was found, deleted, and HOME reached. *)
+  | Not_in_list
+      (** The game had no save in the first rows of the list; HOME reached. *)
+
+val delete :
+  log:(string -> unit) ->
+  picture:Wire.box ->
+  Home_screen.tile_color ->
+  game ->
+  (outcome, string) result
+(** Unattended delete for sequences: closes any running game, deletes [game]'s
+    save data from System Settings, and returns to HOME. Returns
+    [Ok Not_in_list] on HOME when [game] has no save in the first rows; [Error]
+    on an unexpected screen. *)
