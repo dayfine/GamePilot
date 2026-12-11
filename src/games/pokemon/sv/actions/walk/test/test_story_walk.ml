@@ -1063,6 +1063,48 @@ let ensure_overworld_fights_after_intro _ =
          "SV w: won wild battle in 1 turn(s); back in the overworld.";
        ])
 
+(* The ride row's check meets a wild battle: the first X starts one, whose menu
+   shows until the first press in it; X after it opens the main menu, whose
+   ride row reads on foot, and B closes it. *)
+let battle_at_menu_steps g : WT.game_steps =
+  let steps = leg_game_steps g ~cut_ms:0 ~after_cut:ignore in
+  let menu = ref false and xs = ref 0 in
+  let pressed s =
+    g.clock <- g.clock +. 1000.;
+    g.presses <- g.presses @ [ s ]
+  in
+  let send c =
+    match sent_of c with
+    | X ->
+        incr xs;
+        pressed X;
+        if !xs = 1 then g.battle <- true else menu := true
+    | B when !menu ->
+        pressed B;
+        menu := false
+    | _ -> leg_send g c
+  in
+  {
+    steps with
+    read_screen =
+      (fun () ->
+        let s = leg_screen g in
+        { s with overworld = s.overworld && not !menu; menu_open = !menu });
+    read_ride = (fun () -> if !menu then Some Ride_indicator.On_foot else None);
+    submit = List.iter send;
+  }
+
+let ride_check_fights_a_wild_battle _ =
+  let g = leg_game ~cuts:0 in
+  let steps = battle_at_menu_steps g in
+  assert_that
+    (walk_known steps ~name:"w" ~from:On_foot ~ends_on_foot:false (forward Ride)
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
+    (is_ok_and_holds (equal_to ~printer:travel_printer Ride));
+  assert_that g.presses
+    (equal_to ~printer:sent_printer [ X; Another_press; X; B; mount ]);
+  assert_that g.holds (equal_to ~printer:holds_printer [ 2000 ])
+
 let leg_cases =
   [
     "ensure_overworld in a wild battle's intro waits for the menu and fights"
@@ -1074,6 +1116,8 @@ let leg_cases =
     "a talk cuts a ride's leg: the legs left are skipped" >:: leg_ends_at_a_talk;
     "on foot, a leg is held to its end through a lost minimap"
     >:: leg_on_foot_runs_through;
+    "a wild battle where the ride check opens the menu: fought, then the check"
+    >:: ride_check_fights_a_wild_battle;
   ]
 
 (* [talk_within]: a fake clock that each wait moves on; the screen turns to

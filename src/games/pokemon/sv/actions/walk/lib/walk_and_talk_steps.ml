@@ -89,13 +89,6 @@ let walk_steps steps ~name : Story_walk.game_steps =
     failed = failed ~name;
   }
 
-let travel_steps steps ~name : Travel_change.game_steps =
-  {
-    walk = walk_steps steps ~name;
-    menu = menu_steps steps ~name;
-    read_ride = steps.read_ride;
-  }
-
 let turn_steps steps ~name : Camera_turn.game_steps =
   {
     read_north = (fun () -> (steps.read_screen ()).north);
@@ -134,6 +127,14 @@ let battle_steps steps ~name : Walk_wild_battle.game_steps =
     now = steps.now;
     failed = failed ~name;
     log = log steps ~name;
+  }
+
+let travel_steps steps ~name : Travel_change.game_steps =
+  {
+    walk = walk_steps steps ~name;
+    menu = menu_steps steps ~name;
+    read_ride = steps.read_ride;
+    wild_battle = battle_steps steps ~name;
   }
 
 let battle_start_steps steps ~name =

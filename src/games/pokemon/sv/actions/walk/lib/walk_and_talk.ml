@@ -88,6 +88,7 @@ let walk_on steps ~name ~travel ~ends_on_foot
 let walk steps ~name ~from ~ends_on_foot (w : Walk.t) =
   let travel =
     Travel_change.change (travel_steps steps ~name) ~log:(log steps ~name)
+      ~wild_move:w.wild_move
   in
   Travel_change.unless_talk (travel ~from ~into:w.by) ~kept:from (fun () ->
       walk_on steps ~name ~travel ~ends_on_foot w)
