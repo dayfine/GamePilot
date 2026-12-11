@@ -334,6 +334,19 @@
   image_probe_fixtures))
 
 (test
+ (name test_minimap_destination_marker)
+ (modules test_minimap_destination_marker)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_remember_moves_screens)
  (modules test_remember_moves_screens)
  (deps
