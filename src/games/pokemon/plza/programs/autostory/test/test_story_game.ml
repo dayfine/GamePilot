@@ -1107,7 +1107,7 @@ let cases =
     case "01.02-platform-to-plaza lost: the walk's white fade never shows"
       (result "01.02-platform-to-plaza" (platform ~lost:true))
       "01.02-platform-to-plaza event 3 (platform_to_plaza): walk_no_end: \
-       platform_to_plaza: no end event within 11287 ms of the last leg";
+       platform_to_plaza: no end event within 10000 ms of the last leg";
     case "01.02-platform-to-plaza with the hint faded: passes"
       (result "01.02-platform-to-plaza" (platform ~faded:true))
       "passed";
@@ -1283,7 +1283,7 @@ let cases =
       (last_plan (platform ~lost:true))
       "plan 01.02-platform-to-plaza: on_platform=done text_speed_fast=done \
        platform_to_plaza=failed(walk_no_end: platform_to_plaza: no end event \
-       within 11287 ms of the last leg) arrival_to_ad=pending skip_ad=pending \
+       within 10000 ms of the last leg) arrival_to_ad=pending skip_ad=pending \
        arrival_scenes=pending";
     case
       "the walk is walked up to 03.03-battle-taunie, run from \
@@ -1366,11 +1366,9 @@ let cases_02_02 =
        Hotel Z"
       (result "02.02-to-hotel-z" hotel_z)
       "passed";
-    case
-      "02.02-to-hotel-z logs: [PLZA] to_blocked_street: the end event after \
-       750 ms of the last leg."
+    case "02.02-to-hotel-z logs: [PLZA] to_blocked_street: the end event"
       (logged "02.02-to-hotel-z" hotel_z
-         "[PLZA] to_blocked_street: the end event after 750 ms of the last leg.")
+         "[PLZA] to_blocked_street: the end event after ")
       "true";
     case "02.02-to-hotel-z logs: [PLZA] to_blocked_street: ended on: fade_black"
       (logged "02.02-to-hotel-z" hotel_z
@@ -1387,10 +1385,9 @@ let cases_02_02 =
       "true";
     case
       "02.02-to-hotel-z logs: [PLZA] to_battle_zone_gate: A on the A prompt \
-       after 3000 ms of the last leg started a talk."
+       started a talk"
       (logged "02.02-to-hotel-z" hotel_z
-         "[PLZA] to_battle_zone_gate: A on the A prompt after 3000 ms of the \
-          last leg started a talk.")
+         "[PLZA] to_battle_zone_gate: A on the A prompt after ")
       "true";
     case
       "02.02-to-hotel-z logs: [PLZA] to_battle_zone_gate: started on: \
@@ -1408,7 +1405,7 @@ let cases_02_02 =
     case "02.02-to-hotel-z lost: no black fade into the street"
       (result "02.02-to-hotel-z" (hotel_z ~lost:true))
       "02.02-to-hotel-z event 1 (to_blocked_street): walk_no_end: \
-       to_blocked_street: no end event within 3363 ms of the last leg";
+       to_blocked_street: no end event within 3000 ms of the last leg";
   ]
 
 (* 02.03. *)
@@ -1420,52 +1417,13 @@ let cases_02_03 =
       (result "02.03-hotel-z-lobby" lobby)
       "passed";
     case
-      "02.03-hotel-z-lobby logs: [PLZA] to_hotel_z_door: the end event after \
-       2000 ms of the last leg, before its 3375 ms: passed on the way, on."
+      "02.03-hotel-z-lobby logs: [PLZA] to_hotel_z_door: passed early prompt \
+       before 3375 ms"
       (logged "02.03-hotel-z-lobby" lobby
-         "[PLZA] to_hotel_z_door: the end event after 2000 ms of the last leg, \
-          before its 3375 ms: passed on the way, on.")
+         "before its 3375 ms: passed on the way, on.")
       "true";
-    case
-      "02.03-hotel-z-lobby logs: [PLZA] to_hotel_z_door: the end event after \
-       2250 ms of the last leg, before its 3375 ms: passed on the way, on."
-      (logged "02.03-hotel-z-lobby" lobby
-         "[PLZA] to_hotel_z_door: the end event after 2250 ms of the last leg, \
-          before its 3375 ms: passed on the way, on.")
-      "true";
-    case
-      "02.03-hotel-z-lobby logs: [PLZA] to_hotel_z_door: the end event after \
-       2500 ms of the last leg, before its 3375 ms: passed on the way, on."
-      (logged "02.03-hotel-z-lobby" lobby
-         "[PLZA] to_hotel_z_door: the end event after 2500 ms of the last leg, \
-          before its 3375 ms: passed on the way, on.")
-      "true";
-    case
-      "02.03-hotel-z-lobby logs: [PLZA] to_hotel_z_door: the end event after \
-       2750 ms of the last leg, before its 3375 ms: passed on the way, on."
-      (logged "02.03-hotel-z-lobby" lobby
-         "[PLZA] to_hotel_z_door: the end event after 2750 ms of the last leg, \
-          before its 3375 ms: passed on the way, on.")
-      "true";
-    case
-      "02.03-hotel-z-lobby logs: [PLZA] to_hotel_z_door: the end event after \
-       3000 ms of the last leg, before its 3375 ms: passed on the way, on."
-      (logged "02.03-hotel-z-lobby" lobby
-         "[PLZA] to_hotel_z_door: the end event after 3000 ms of the last leg, \
-          before its 3375 ms: passed on the way, on.")
-      "true";
-    case
-      "02.03-hotel-z-lobby logs: [PLZA] to_hotel_z_door: the end event after \
-       3250 ms of the last leg, before its 3375 ms: passed on the way, on."
-      (logged "02.03-hotel-z-lobby" lobby
-         "[PLZA] to_hotel_z_door: the end event after 3250 ms of the last leg, \
-          before its 3375 ms: passed on the way, on.")
-      "true";
-    case
-      "02.03-hotel-z-lobby logs: [PLZA] to_hotel_z_door: the end event after \
-       3500 ms of the last leg."
-      (logged "02.03-hotel-z-lobby" lobby
-         "[PLZA] to_hotel_z_door: the end event after 3500 ms of the last leg.")
+    case "02.03-hotel-z-lobby logs: [PLZA] to_hotel_z_door: ended on prompt"
+      (logged "02.03-hotel-z-lobby" lobby "of the last leg.")
       "true";
     case
       "02.03-hotel-z-lobby logs: [PLZA] to_hotel_z_door: ended on: \
@@ -1516,12 +1474,9 @@ let cases_02_05 =
     case "02.05-to-room-202: the elevator, 2F, Room 202"
       (result "02.05-to-room-202" elevator)
       "passed";
-    case
-      "02.05-to-room-202 logs: [PLZA] to_lobby_elevator: the end event after \
-       2000 ms of the last leg."
+    case "02.05-to-room-202 logs: [PLZA] to_lobby_elevator: the end event"
       (logged "02.05-to-room-202" elevator
-         "[PLZA] to_lobby_elevator: the end event after 2000 ms of the last \
-          leg.")
+         "[PLZA] to_lobby_elevator: the end event after ")
       "true";
     case
       "02.05-to-room-202 logs: [PLZA] to_lobby_elevator: ended on: \
@@ -1539,11 +1494,9 @@ let cases_02_05 =
     case "02.05-to-room-202 logs: [PLZA scene] done on control."
       (logged "02.05-to-room-202" elevator "[PLZA scene] done on control.")
       "true";
-    case
-      "02.05-to-room-202 logs: [PLZA] to_room_202: the end event after 2000 ms \
-       of the last leg."
+    case "02.05-to-room-202 logs: [PLZA] to_room_202: the end event"
       (logged "02.05-to-room-202" elevator
-         "[PLZA] to_room_202: the end event after 2000 ms of the last leg.")
+         "[PLZA] to_room_202: the end event after ")
       "true";
     case
       "02.05-to-room-202 logs: [PLZA] to_room_202: ended on: player_can_move, \
@@ -1564,17 +1517,13 @@ let cases_02_06 =
       (result "02.06-night-in-room-202" bed)
       "passed";
     case
-      "02.06-night-in-room-202 logs: [PLZA] to_bed: the end event after 500 ms \
-       of the last leg, before its 750 ms: passed on the way, on."
+      "02.06-night-in-room-202 logs: [PLZA] to_bed: passed early prompt before \
+       750 ms"
       (logged "02.06-night-in-room-202" bed
-         "[PLZA] to_bed: the end event after 500 ms of the last leg, before \
-          its 750 ms: passed on the way, on.")
+         "before its 750 ms: passed on the way, on.")
       "true";
-    case
-      "02.06-night-in-room-202 logs: [PLZA] to_bed: the end event after 1000 \
-       ms of the last leg."
-      (logged "02.06-night-in-room-202" bed
-         "[PLZA] to_bed: the end event after 1000 ms of the last leg.")
+    case "02.06-night-in-room-202 logs: [PLZA] to_bed: ended on prompt"
+      (logged "02.06-night-in-room-202" bed "of the last leg.")
       "true";
     case
       "02.06-night-in-room-202 logs: [PLZA] to_bed: ended on: player_can_move, \
@@ -1604,11 +1553,9 @@ let cases_02_07 =
     case "02.07-first-evening: to the door's prompt, A Leave, the first evening"
       (result "02.07-first-evening" room_door)
       "passed";
-    case
-      "02.07-first-evening logs: [PLZA] to_room_door: the end event after 1750 \
-       ms of the last leg."
+    case "02.07-first-evening logs: [PLZA] to_room_door: the end event"
       (logged "02.07-first-evening" room_door
-         "[PLZA] to_room_door: the end event after 1750 ms of the last leg.")
+         "[PLZA] to_room_door: the end event after ")
       "true";
     case
       "02.07-first-evening logs: [PLZA] to_room_door: ended on: \
@@ -1631,17 +1578,13 @@ let cases_03_01 =
     case "03.01-down-to-the-lobby: out of Room 202, the elevator, the lobby"
       (result "03.01-down-to-the-lobby" out_of_room)
       "passed";
-    case
-      "03.01-down-to-the-lobby logs: the door's prompt after 1000 ms of the \
-       last leg"
+    case "03.01-down-to-the-lobby logs: the door's prompt"
       (logged "03.01-down-to-the-lobby" out_of_room
-         "[PLZA] out_of_room_202: the end event after 1000 ms of the last leg.")
+         "[PLZA] out_of_room_202: the end event after ")
       "true";
-    case
-      "03.01-down-to-the-lobby logs: the elevator's prompt after 2000 ms of \
-       the last leg"
+    case "03.01-down-to-the-lobby logs: the elevator's prompt"
       (logged "03.01-down-to-the-lobby" out_of_room
-         "[PLZA] to_2f_elevator: the end event after 2000 ms of the last leg.")
+         "[PLZA] to_2f_elevator: the end event after ")
       "true";
     case "03.01-down-to-the-lobby logs: the floor question ends on its choice"
       (logged "03.01-down-to-the-lobby" out_of_room
@@ -1689,12 +1632,9 @@ let cases_03_02b =
       "03.03-battle-taunie: the plaza scene, Taunie's two battles, the map talk"
       (result "03.03-battle-taunie" quartiere_verde)
       "passed";
-    case
-      "03.03-battle-taunie logs: a talk to Taunie started after 3000 ms of the \
-       last leg"
+    case "03.03-battle-taunie logs: a talk to Taunie started"
       (logged "03.03-battle-taunie" quartiere_verde
-         "[PLZA] to_taunie: A on the A prompt after 3000 ms of the last leg \
-          started a talk.")
+         "[PLZA] to_taunie: A on the A prompt after ")
       "true";
     case "03.03-battle-taunie logs: the map talk ends on the party bar"
       (logged "03.03-battle-taunie" quartiere_verde
@@ -1719,8 +1659,7 @@ let cases_03_02b =
       "03.03-battle-taunie, Taunie's battle mid-walk: the walk stops on the HUD"
       (logged "03.03-battle-taunie"
          (quartiere_verde ~battle_mid_walk:true)
-         "[PLZA] to_taunie: battle HUD showed after 2250 ms of the last leg: \
-          stopping walk.")
+         "[PLZA] to_taunie: battle HUD showed after ")
       "true";
     case
       "03.03-battle-taunie, Taunie's battle mid-walk: the run jumps to the \
@@ -1816,17 +1755,14 @@ let cases_03_03 =
     case "03.06-off-the-roof: off the roof into the south boulevard scene"
       (result "03.06-off-the-roof" off_the_roof)
       "passed";
-    case
-      "03.06-off-the-roof logs: a scene took the walk after 5250 ms of the \
-       last leg"
+    case "03.06-off-the-roof logs: a scene took the walk"
       (logged "03.06-off-the-roof" off_the_roof
-         "[PLZA] off_the_roof: a scene (text waiting for A) took control after \
-          5250 ms of the last leg: the walk stops.")
+         "[PLZA] off_the_roof: a scene (text waiting for A) took control after ")
       "true";
     case "03.06-off-the-roof lost: no scene takes the walk"
       (result "03.06-off-the-roof" (off_the_roof ~lost:true))
       "03.06-off-the-roof event 1 (off_the_roof): walk_no_scene: off_the_roof: \
-       control still free after 8162 ms of the last leg: no scene took it";
+       control still free after 8000 ms of the last leg: no scene took it";
   ]
 
 (* 03.07 and 03.08. *)

@@ -72,6 +72,42 @@ let no_scene walk elapsed_ms =
 let no_end_event walk elapsed_ms =
   Printf.sprintf "%s: no end event within %d ms of the last leg" walk elapsed_ms
 
+type race_hit =
+  | Battle_hit of int
+  | Done_hit
+  | Prompt_hit of Walk_screen.t * int
+  | Talk_hit of int
+
+let check_event_end ~log ~log_detail walk event ~earliest_end_ms screen ~held_ms
+    =
+  let verdict =
+    check_end_event ~log ~log_detail
+      ~prompt_steady:(fun () -> true)
+      walk event ~earliest_end_ms screen ~held_ms
+  in
+  if verdict = Ended then Some Done_hit else None
+
+let pure_event_check ~log ~log_detail walk event ~earliest_end_ms
+    (screen : Walk_screen.t) ~held_ms =
+  if
+    event = Plza_rules.Walk_args.Prompt
+    && Walk_screen.shows Prompt screen
+    && held_ms >= earliest_end_ms
+  then Some (Prompt_hit (screen, held_ms))
+  else
+    check_event_end ~log ~log_detail walk event ~earliest_end_ms screen ~held_ms
+
+let make_stop_check ~log ~log_detail walk ~earliest_end_ms = function
+  | Plza_rules.Walk_args.Scene ->
+      let check = check_scene log walk in
+      fun screen ~held_ms ->
+        if check screen ~held_ms = Ended then Some Done_hit else None
+  | Event event -> pure_event_check ~log ~log_detail walk event ~earliest_end_ms
+  | Talk { after_legs = true } -> fun _ ~held_ms:_ -> None
+  | Talk { after_legs = false } ->
+      fun screen ~held_ms ->
+        if screen.interact_prompt then Some (Talk_hit held_ms) else None
+
 let timed_out walk (until : Plza_rules.Walk_args.until) ~elapsed_ms =
   match until with
   | Scene -> Failure.cause "walk_no_scene" (no_scene walk elapsed_ms)
