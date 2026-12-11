@@ -43,7 +43,7 @@ type trust = { slack_px : float; share : float; agree_px : float }
 let trust = { slack_px = 12.; share = 0.5; agree_px = 6. }
 
 (* The right stick turns the camera [rate] degrees per ms of full tilt
-   (0.080 to 0.086 over three console rides, riding and dashing). A chunk aims
+   (0.080 to 0.086 measured, riding and dashing). A chunk aims
    to turn [aim] of the heading's error, none within [deadband_deg]. *)
 type steering = { rate : float; aim : float; deadband_deg : float }
 
