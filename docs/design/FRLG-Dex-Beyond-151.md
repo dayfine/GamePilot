@@ -113,6 +113,40 @@ leave once both are beaten (`FLAG_HIDE_MT_EMBER_EXTERIOR_ROCKETS`). That is
 `frlg.sevii_story` 07-08, already run on B. Inside, B1F and B2F are reachable with no boulder
 pushed (B2F: Slugma 60%); B3F (100%, and Rock Smash) is past B2F's three boulders (09-ruby-path).
 
+## Plan
+
+One trip per island, in this order, each a `dex_collection` checkpoint that starts outdoors in
+Kanto, takes the Seagallop from Vermilion (Fly from the Sevii Islands reaches no Kanto town), catches
+with `wild_rng`, sails back and ends healed at Vermilion's Center with the catch deposited.
+
+1. **Sun Stone** from Ruin Valley (three Strength boulders), for Bellossom at the end.
+2. **Six Island trip:** Natu, Yanma, Wooper (and Xatu, Quagsire from second copies).
+3. **Three Island / Berry Forest trip** (Bond Bridge, Berry Forest): Spinarak, Ledyba, Heracross
+   (Pattern Bush), Wobbuffet, and Ariados, Ledian.
+4. **Five Island Water Labyrinth trip:** Qwilfish (Super Rod).
+5. **Seven Island trip:** Sentret and Furret (Sevault Canyon Entrance), Phanpy and Donphan,
+   Skarmory, Larvitar, Pupitar, Tyranitar.
+6. **Four Island trip:** Hoppip, Skiploom, Jumpluff (and Swinub, Piloswine, Delibird from Icefall
+   Cave).
+7. **Ruby Path trip:** Slugma, Magcargo (B1F/B2F, no boulder).
+8. **Bellossom:** a Gloom copy and the Sun Stone.
+
+Then (c): Raikou (`frlg.roaming_rng`) **before** Sevii 17b hands over the Sapphire, Lugia, Ho-Oh
+and Deoxys with their programs, and Togepi once `gift_rng` has its target. Murkrow and Dunsparce
+join a trip once their maps are in PokemonSimulation. (d) waits for its programs, eggs (#601)
+first, as they give 9 species.
+
+**Before the first trip:**
+- Enough Rare Candies for the 13 evolutions: about 40 for Tyranitar alone; duplicate them first if
+  short (`frlg.supplies`).
+- Luxury Balls for each wild catch, up to 30 a plan.
+- The Super Rod, and Max Repels for the walks.
+- Two things the simulator can't confirm: Fly out of Pattern Bush, and the walks that follow a
+  catch or candy step (14 of 216; the Kanto plans have the same gap).
+
+The plans are generated (one per species, as the Kanto ones in `dex_collection`) and land in the
+program's plan folder trip by trip, each after its trip passes on the console.
+
 ## (d): what each new piece would need
 
 - **Eggs (#601).** A Four Island Day Care program: deposit a parent and a Ditto, walk until the
