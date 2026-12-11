@@ -1,0 +1,283 @@
+module Leg = Stick_walk.Map_leg
+
+type game_steps = {
+  queue : Wire.command list -> unit;
+  wait_until : float -> unit;
+  submit : Wire.command list -> unit;
+  read_position :
+    last:Leg.point option -> (Leg.point option, Engine_run.Failure.cause) result;
+  read_north : unit -> float option;
+  overworld : unit -> bool;
+  now : unit -> float;
+  log : string -> unit;
+}
+
+type rider = { steps : game_steps; dash_from_px : float option }
+
+type ending =
+  | Arrived of Leg.point
+  | Interrupted of { at : Leg.point; passed : int }
+  | Lost of { from : Leg.point; heading : float; ridden_ms : int; passed : int }
+
+let chunk_ms = 300
+let max_doubts = 3
+
+(* [lead_ms]: the stick alone before the dash's click, as
+   Story_input.dash_forward leads. [release_ms]: centred after the ride. *)
+type timing = { lead_ms : int; release_ms : int }
+
+let timing = { lead_ms = 400; release_ms = 400 }
+
+(* A read within [slack_px] plus [share] of the ridden distance of the spot
+   reckoned from the last trusted read is trusted: the minimap's icons can
+   pull reads 50 to 100 px off. *)
+type trust = { slack_px : float; share : float }
+
+let trust = { slack_px = 12.; share = 0.5 }
+
+(* The right stick turns the camera [rate] degrees per ms of full tilt at
+   first (a hand drive turned 0.04 to 0.1), then as measured. A
+   chunk aims to turn [aim] of the heading's error, none within
+   [deadband_deg]; a measured rate outside [min_rate]..[max_rate] is a
+   misread N. *)
+type steering = {
+  rate : float;
+  aim : float;
+  deadband_deg : float;
+  min_rate : float;
+  max_rate : float;
+}
+
+let steering =
+  { rate = 0.06; aim = 0.5; deadband_deg = 2.; min_rate = 0.01; max_rate = 0.3 }
+
+(* The ride stops after [factor] times the ideal ride's ms plus [slack_ms]. *)
+type budget = { factor : float; slack_ms : float }
+
+let budget = { factor = 2.; slack_ms = 5000. }
+
+type state = {
+  trusted : Leg.point;
+  trusted_ms : float;
+  agreed : bool;  (** the last read was trusted too *)
+  heading : float;
+  rate : float;
+  turning : float;  (** the right stick of the chunk that ran since the read *)
+  queued : float;  (** the right stick of the chunk queued after it *)
+  doubts : int;
+  queued_end : float;
+  passed : int;  (** the route's points behind *)
+}
+
+let half_turn_deg = 180.
+let full_turn_deg = 360.
+
+let relative_deg d =
+  Float.rem (d +. half_turn_deg +. (2. *. full_turn_deg)) full_turn_deg
+  -. half_turn_deg
+
+(* The camera's compass heading for the N at angle [n] (radians): the N sits
+   clockwise of the minimap's top by as much as the camera faces
+   anticlockwise of north, as {!Camera_turn} turns by it. *)
+let heading_of_north n =
+  let h =
+    Float.rem (full_turn_deg -. (n *. half_turn_deg /. Float.pi)) full_turn_deg
+  in
+  if h < 0. then h +. full_turn_deg else h
+
+let clamp_tilt x = Float.max (-1.) (Float.min 1. x)
+
+let chunk_press ~dash ~hold_ms left_stick right_stick =
+  let buttons = if dash then [ Wire.LStick ] else [] in
+  Wire.press ~left_stick ~right_stick ~hold_ms ~cooldown_ms:0 buttons
+
+(* The left stick forward, the right at [right_x], held [hold_ms]. *)
+let chunk steps ~dash ~right_x ~hold_ms =
+  match (Wire.stick 0. 1., Wire.stick right_x 0.) with
+  | Ok l, Ok r -> steps.queue [ chunk_press ~dash ~hold_ms l r ]
+  | _ -> ()
+
+let release steps = Sv_actions.Story_input.wait steps.submit timing.release_ms
+
+let heading_now steps st =
+  match steps.read_north () with
+  | Some n -> heading_of_north n
+  | None -> st.heading
+
+(* The rate the last chunk turned at, when its N reads made sense. *)
+let plausible r = r >= steering.min_rate && r <= steering.max_rate
+
+let measured_rate st heading =
+  let turned = st.turning *. float_of_int chunk_ms in
+  let r =
+    if turned = 0. then 0. else relative_deg (heading -. st.heading) /. turned
+  in
+  if plausible r then (st.rate +. r) /. 2. else st.rate
+
+let steer_x ~rate ~heading ~target =
+  let e = relative_deg (target -. heading) in
+  if Float.abs e < steering.deadband_deg then 0.
+  else clamp_tilt (steering.aim *. e /. (rate *. float_of_int chunk_ms))
+
+(* The read, when it lies within reach of where the last trusted one and the
+   ms since put the player. *)
+let trusted_read steps ~physics st ~now =
+  let ridden_ms = int_of_float (now -. st.trusted_ms) in
+  let spot =
+    Dead_reckoning.reckon physics st.trusted ~heading:st.heading
+      ~hold_ms:ridden_ms
+  in
+  let reach =
+    trust.slack_px
+    +. (trust.share *. Dead_reckoning.hold_px physics ~hold_ms:ridden_ms)
+  in
+  Result.map
+    (function
+      | Some p when Walk_reads.distance p spot <= reach -> Some p | _ -> None)
+    (steps.read_position ~last:(Some spot))
+
+let lost steps st ~now ~why =
+  release steps;
+  steps.log ("steered ride: " ^ why ^ "; stopping to read.");
+  Lost
+    {
+      from = st.trusted;
+      heading = st.heading;
+      ridden_ms = int_of_float (now -. st.trusted_ms);
+      passed = st.passed;
+    }
+
+(* The camera's heading once the chunk queued now has run, and the right
+   stick toward [target] after it. *)
+let steer st ~rate ~heading ~target =
+  let ahead = heading +. (st.queued *. rate *. float_of_int chunk_ms) in
+  steer_x ~rate ~heading:ahead ~target
+
+let ( let* ) = Result.bind
+
+type ride = {
+  steps : game_steps;
+  physics : Stick_walk.Move_physics.t;
+  dash : bool;
+  route : Route_pursuit.t;
+  deadline : float;
+}
+
+let rec tick ride st =
+  let steps = ride.steps in
+  steps.wait_until (st.queued_end -. float_of_int chunk_ms);
+  let now = steps.now () in
+  if not (steps.overworld ()) then (
+    release steps;
+    Ok (Interrupted { at = st.trusted; passed = st.passed }))
+  else if now > ride.deadline then Ok (lost steps st ~now ~why:"out of time")
+  else
+    let heading = heading_now steps st in
+    let rate = measured_rate st heading in
+    let* read = trusted_read steps ~physics:ride.physics st ~now in
+    match read with
+    | Some p -> on_read ride { st with heading; rate } p ~now
+    | None when st.doubts + 1 >= max_doubts ->
+        Ok (lost steps st ~now ~why:"no trusted read")
+    | None ->
+        let st = { st with agreed = false; doubts = st.doubts + 1 } in
+        next ride { st with heading; rate } 0.
+
+and on_read ride st p ~now =
+  let passed = Route_pursuit.passed ride.route st.passed p in
+  if passed >= Route_pursuit.points ride.route then (
+    release ride.steps;
+    Ok (Arrived p))
+  else
+    let target =
+      Leg.bearing p
+        (Route_pursuit.pursuit ride.route ~physics:ride.physics passed p)
+    in
+    let right_x =
+      if st.agreed then steer st ~rate:st.rate ~heading:st.heading ~target
+      else 0.
+    in
+    next ride
+      {
+        st with
+        trusted = p;
+        trusted_ms = now;
+        agreed = true;
+        doubts = 0;
+        passed;
+      }
+      right_x
+
+and next ride st right_x =
+  chunk ride.steps ~dash:ride.dash ~right_x ~hold_ms:chunk_ms;
+  tick ride
+    {
+      st with
+      turning = st.queued;
+      queued = right_x;
+      queued_end = st.queued_end +. float_of_int chunk_ms;
+    }
+
+(* The stick alone for the dash's lead, then one chunk queued ahead. *)
+let start steps ~dash =
+  let first = if dash then timing.lead_ms else chunk_ms in
+  let t = steps.now () in
+  chunk steps ~dash:false ~right_x:0. ~hold_ms:first;
+  chunk steps ~dash ~right_x:0. ~hold_ms:chunk_ms;
+  t +. float_of_int (first + chunk_ms)
+
+let ms_per_s = 1000.
+
+let ride steps ~physics ~dash ~from ~prev waypoints =
+  let r = Route_pursuit.make ~physics ~prev waypoints in
+  let k = Route_pursuit.nearest_segment r from in
+  let ideal_ms =
+    Route_pursuit.length_px r k from
+    /. physics.Stick_walk.Move_physics.speed *. ms_per_s
+  in
+  let t0 = steps.now () in
+  let heading =
+    match steps.read_north () with
+    | Some n -> heading_of_north n
+    | None -> Leg.bearing from (Route_pursuit.pursuit r ~physics k from)
+  in
+  steps.log
+    (Printf.sprintf "steered ride from %s through %d points%s."
+       (Walk_reads.point_text (Some from))
+       (Route_pursuit.points r - k)
+       (if dash then ", dashing" else ""));
+  let queued_end = start steps ~dash in
+  tick
+    {
+      steps;
+      physics;
+      dash;
+      route = r;
+      deadline = t0 +. (budget.factor *. ideal_ms) +. budget.slack_ms;
+    }
+    {
+      trusted = from;
+      trusted_ms = t0;
+      agreed = true;
+      heading;
+      rate = steering.rate;
+      turning = 0.;
+      queued = 0.;
+      doubts = 0;
+      queued_end;
+      passed = k;
+    }
+
+(* A ride can't turn the camera this far while riding: it turns first. *)
+let big_turn_deg = 60.
+
+let needs_turn steps ~heading =
+  match steps.read_north () with
+  | Some n ->
+      Float.abs (relative_deg (heading -. heading_of_north n)) > big_turn_deg
+  | None -> true
+
+let start_heading ~physics ~from ~prev waypoints =
+  let r = Route_pursuit.make ~physics ~prev waypoints in
+  let k = Route_pursuit.nearest_segment r from in
+  Leg.bearing from (Route_pursuit.pursuit r ~physics k from)
