@@ -220,14 +220,15 @@ let read_again_near steps ~hold_px ~reach ~reckoned =
       map_check steps ~around:(reckoned, reach)
         ~fallback:(from_reckoned reckoned)
 
+(* One: [check_reckoned]'s map check. *)
+let check_reckoned_map_checks = 1
+
 (* [p] stands within {!reckon_tolerance_px} of [reckoned], or stopped short
    by {!Sidestep.stuck} (the walk steps aside). Otherwise the minimap is read
    again near [reckoned]; a read that agrees stands, else the map check reads
    the position within [reach] of [reckoned]; when it fails with the overworld
    back, the walk goes on from its estimate. Each step is logged with the
    source taken. *)
-let check_reckoned_map_checks = 1
-
 let check_reckoned steps ~reach ~from ~reckoned ~hold_px (p : Leg.point) =
   if
     near_reckoned ~hold_px ~reckoned p
