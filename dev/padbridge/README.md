@@ -19,6 +19,7 @@ It needs the Xcode command line tools (`xcode-select --install`). No CI job buil
     ./padbridge --console console-b                       # the daemon console-b's holder runs now
     ./padbridge --console console-b --record route.tsv    # and record every input
     ./padbridge --port 47900                              # a daemon by its RPC port
+    ./padbridge --console console-b --record route.tsv --frames route-frames   # and frames
 
 - `--console ID` finds the console's daemon the way `gamepilot console status` does: from its
   claim, `$GAMEPILOT_RUNS/.consoles/<ID>/claim.json` (`$GAMEPILOT_RUNS` defaults to
@@ -26,6 +27,8 @@ It needs the Xcode command line tools (`xcode-select --install`). No CI job buil
   Hand. `--port N` overrides the port it finds, or replaces the lookup.
 - It prints the console and port it drives, then the controller it found.
 - `--record FILE` writes the recording (below); without it nothing is written.
+- `--frames DIR` saves the console's picture every 500 ms (`--frame-ms N` to change it) as
+  `DIR/<t_ms>.jpg`, 640 px wide (below).
 - Stop it with Ctrl-C: the daemon drops its connection's queue and releases every button.
 
 It speaks the daemon's JSON-RPC protocol (`protocol/v1/README.md`) on one connection: `hello`,
@@ -60,3 +63,21 @@ start time as unix milliseconds:
 - `left_x left_y right_x right_y`: each stick from -1 to 1 (up is +y), 0 inside the deadzone.
 - `buttons`: the buttons held, comma-separated, as the protocol names them (`A`, `ZL`, `Plus`,
   `Home`, ...); empty when none.
+
+## Frames
+
+With `--frames DIR`, padbridge opens a second connection to the daemon and asks it for a frame
+every `--frame-ms` (500 ms by default) with `backend.save_frame`, as `gamepilot ctl shot` does. The
+daemon writes a full-size PNG into DIR; padbridge shrinks it to a 640 px wide JPEG,
+`DIR/<t_ms>.jpg`, and deletes the PNG. `t_ms` is the recording's clock: the milliseconds since
+padbridge started, when it asked for the frame, so `1505.jpg` sits between the TSV lines around
+1505. At 640x360 a frame is about 60 KB, so a 2 minute drive is about 15 MB.
+
+- The controller keeps its own connection: a slow shot never delays an input. While a shot is still
+  pending, the next tick is skipped, so a busy daemon gives fewer frames rather than a backlog.
+- Ctrl-C prints how many frames were saved and how many ticks were skipped.
+- The daemon runs on this Mac, so DIR is a local path; padbridge creates it if it is missing.
+- A `backend.save_frame` from a client that holds no lease, sent while no one holds it, marks a
+  failure in the daemon's frame recording, if it records (`protocol/v1/README.md`). The frames
+  connection never holds the lease: while padbridge drives, its shots mark nothing; while it has let
+  the lease go (3 s idle), at most one shot every 5 s marks one.
