@@ -1,6 +1,7 @@
 (** How an SV walk ends after its path ({!Sv_rules.Walk_args.until}): forward
-    until a dialog box, through a door, pushing for a talk, into a battle, or
-    with Orthworm in sight. The dialog end follows PokemonSV_WorldNavigation.cpp
+    until a dialog box, on foot until a dialog box if one shows (else where the
+    path ends), through a door, pushing for a talk, into a battle, or with
+    Orthworm in sight. The dialog end follows PokemonSV_WorldNavigation.cpp
     and the battle end AutoStoryTools.cpp; the others are GamePilot's own. *)
 
 type game_steps = {
