@@ -18,13 +18,11 @@ let wild_flash_delay_ms ~console =
   if console then console_flash_delay_ms else mgba_flash_delay_ms
 
 (* The box shows as the step ends; then video lag. On mGBA a Repel's message
-   ending a running leg's 13th step (Nugget Bridge, north) was seen 1892 ms
-   into the hold, which 400 reckoned 11 tiles, so the leg walked on 2 too far:
-   anything from 97 to 229 places it on its tile, and 160 is the middle. On
-   the Switch a Repel's message ending a running leg's second step was seen
-   497 ms into the hold, which 400 reckons a tile short: 250 places it on its
-   tile, within half a running tile. *)
-let mgba_message_delay_ms = 160
+   after a running leg's 13th step (Nugget Bridge) showed 1892 ms into the
+   hold, and after an east 6's sixth (Cerulean Cave B1F) 887 ms in: 97 to 229
+   and 23 to 155 place them on their tiles, and 125 is in both. On the Switch
+   one after a running leg's second step showed 497 ms in: 250 places it. *)
+let mgba_message_delay_ms = 125
 let console_message_delay_ms = 250
 
 let message_delay_ms ~console =
