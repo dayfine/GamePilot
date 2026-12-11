@@ -79,6 +79,8 @@ dayfine/PokemonSimulation#125.
 | 17 | `17-celio-sapphire` | Ferry to One Island, Celio takes the Sapphire: the network is linked and the guard is gone. Needs nothing new |
 | 18 | `18-cerulean-cave` | Fly to Cerulean, north onto Route 24, Surf west and south down Cerulean's river to the cave's ledge (1, 13), into `CeruleanCave_1F`; the screenshot. Needs Surf |
 
+16 to 18 are in as `16a-to-five-island` to `18b-mewtwo-front`: 16c taps over the spinners as fixed legs, and 18b goes on through the cave to below Mewtwo.
+
 Optional on the way, not planned: the Ember Spa's HM06, Moltres at the summit, Lorelei's house,
 the Rocket Warehouse's items, the other Sevii trainers.
 
