@@ -28,6 +28,29 @@ val check_scene :
     ({!Ended}) on the second busy read in a row (text, a box or a fade). Each
     call makes a fresh check. *)
 
+(** What stopped a continuous last-leg race on a frame. *)
+type race_hit =
+  | Battle_hit of int
+      (** Battle HUD held after this many walk-equivalent ms. *)
+  | Done_hit  (** The scene/fade/dialog end condition held. *)
+  | Prompt_hit of Walk_screen.t * int
+      (** An A prompt appeared; caller checks steadiness outside [race]. *)
+  | Talk_hit of int
+      (** An A prompt appeared during a talk walk; caller talks outside [race].
+      *)
+
+val make_stop_check :
+  log:(string -> unit) ->
+  log_detail:(string -> unit) ->
+  string ->
+  earliest_end_ms:int ->
+  Plza_rules.Walk_args.until ->
+  Walk_screen.t ->
+  held_ms:int ->
+  race_hit option
+(** Pure per-frame stop check for [race]: returns [Some hit] to cancel the hold
+    without performing effects. *)
+
 val timed_out :
   string ->
   Plza_rules.Walk_args.until ->
