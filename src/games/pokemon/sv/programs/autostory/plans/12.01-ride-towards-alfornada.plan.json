@@ -95,22 +95,22 @@
           "route": [
             {
               "name": "road_01",
-              "to": [622, 914],
+              "to": [614, 918],
               "radius": 8
             },
             {
               "name": "road_02",
-              "to": [622, 928],
+              "to": [615, 930],
               "radius": 8
             },
             {
               "name": "road_03",
-              "to": [616, 943],
+              "to": [612, 942],
               "radius": 8
             },
             {
               "name": "road_04",
-              "to": [610, 959],
+              "to": [606, 957],
               "radius": 8
             },
             {
@@ -135,7 +135,7 @@
             },
             {
               "name": "junction",
-              "to": [540, 998],
+              "to": [531, 997],
               "radius": 6
             },
             {
@@ -145,22 +145,22 @@
             },
             {
               "name": "valley_road_1",
-              "to": [564, 1033],
+              "to": [557, 1033],
               "radius": 8
             },
             {
               "name": "valley_road_2",
-              "to": [600, 1080],
+              "to": [595, 1080],
               "radius": 8
             },
             {
               "name": "valley_road_3",
-              "to": [629, 1128],
+              "to": [624, 1126],
               "radius": 8
             },
             {
               "name": "valley_road_4",
-              "to": [668, 1174],
+              "to": [664, 1172],
               "radius": 8
             },
             {
@@ -175,12 +175,12 @@
             },
             {
               "name": "valley_road_7",
-              "to": [749, 1298],
+              "to": [757, 1298],
               "radius": 8
             },
             {
               "name": "valley_road_8",
-              "to": [756, 1323],
+              "to": [763, 1323],
               "radius": 8,
               "confirm": true
             }
@@ -190,17 +190,17 @@
       {
         "id": "ride_to_ledges",
         "kind": "walk",
-        "time_limit_s": 240,
+        "time_limit_s": 420,
         "why": "on south_province_six (its (0, 0) at (-128.1, 1091.8) on west_province_one), down the tan path east of the ledges west of Cortondo to where the user's drive (tulip2, 192-199 s) stopped above them, confirmed on the map",
         "args": {
           "map": "south_province_six",
           "by": "ride",
-          "start": [884, 231],
+          "start": [891, 231],
           "wild_move": 1,
           "route": [
             {
               "name": "above_ledges",
-              "to": [892, 271],
+              "to": [902, 271],
               "radius": 6
             },
             {
