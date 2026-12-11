@@ -1,22 +1,7 @@
-(** Reader: the Boxes' box title ("Box 1", "ボックス1", between the L and R buttons
-    over the box) as its glyphs' ink, left to right, in the pixels of the 1080p
-    frame, and whether it names Box 1. Ours: the fork reads no box title (its
-    box programs start on the box the user picked).
-
-    The title band (320, 336, 290, 34) holds the title alone, between the L
-    button (x 240 to 272) and the R button (615 to 648); a column has ink when
-    0.06 or more of its pixels are white (every channel over 200,
-    {!Pixel_shares.white}), and a glyph is a run of inked columns, as wide as
-    its columns cover. The title is the box's number after a word, and a "1" is
-    a narrow stroke: Box 1's title ends in a glyph 3 to 10 px wide and at most
-    0.6 as wide as the glyph before it: a "1" reads 0.25 to 0.58 of the glyph
-    before it, other digits 0.625 or more (the closest, at 360p). "Box 11" ends
-    in two "1"s (1.0); "Box 21" and "Box 31" would read as Box 1, past the boxes
-    a game holds at first. The name tag over the cursor's cell covers the band's
-    ends when the cursor is on the box's first row: read it with the cursor
-    lower.
-
-    Box names are the game's own: a renamed box reads as any other text. *)
+(** Reader for the Boxes' box title ("Box 1", "ボックス1") as its glyphs' inked
+    1080p columns, and whether it names Box 1. Box 1 ends in a narrow "1" (3 to
+    10 px wide, at most 0.68 of the glyph before it: ~0.67 after Latin "x" and
+    ~0.24–0.58 after CJK; digits 2..9 are 12+ px at 1080p and "11" is 1.0). *)
 
 type t = { glyphs : (int * int) list }
 (** Each glyph's first and last inked column, left to right, in 1080p pixels. *)

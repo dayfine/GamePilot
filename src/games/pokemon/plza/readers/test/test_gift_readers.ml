@@ -544,6 +544,16 @@ let () =
           link_play_margins
           "drawn from 18.4 at 1080p, from 18.9 at 360p; not drawn up to 7.8 \
            (82 frames)";
+        case "Box_title.box_one on English Box 1, Box 2 and Box 11 widths"
+          (fun () ->
+            let of_widths ws =
+              Box_title.box_one { glyphs = List.map (fun w -> (0, w - 1)) ws }
+            in
+            Printf.sprintf "box1=%b box2=%b box11=%b"
+              (of_widths [ 14; 13; 12; 8 ])
+              (of_widths [ 14; 13; 12; 13 ])
+              (of_widths [ 14; 13; 12; 8; 8 ]))
+          "box1=true box2=false box11=false";
       ]
     @ last_saved_cases
         (List.filter
