@@ -21,7 +21,7 @@ type icon_geom = {
 let g =
   {
     home_x = 144;
-    game_x = 1081;
+    game_x = 1090;
     first_y = 256;
     col_pitch = 138;
     row_pitch = 112;
