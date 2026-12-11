@@ -1,0 +1,146 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From below Gideon after 16d, with the Sapphire and an Escape Rope. Fly cannot leave the Sevii 4-5 map for One Island, so the Seagallop. Ends below Celio, not yet talked to: the hand-over rolls the roaming beast (InitRoamer), which roaming_rng times from a save here; 17b hands it over without RNG.",
+    "postconditions": {
+      "items": [
+        {
+          "item": "sapphire",
+          "at_least": 1
+        }
+      ],
+      "position": {
+        "map": "OneIsland_PokemonCenter_1F",
+        "tiles": [
+          [
+            15,
+            7
+          ]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "17a-to-celio-with-sapphire",
+    "title": "Escape Rope out of the warehouse, the Seagallop to One Island, below Celio with the Sapphire",
+    "start": {
+      "map": "FiveIsland_RocketWarehouse",
+      "tiles": [
+        [
+          27,
+          5
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "escape_rope",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "escape-rope"
+        },
+        "declared_after": {
+          "map": "FiveIsland_Meadow",
+          "tiles": [
+            [
+              12,
+              22
+            ]
+          ]
+        },
+        "why": "The warehouse lets the player escape: out to the Meadow below its door (12, 22), the escape warp set on the walk in."
+      },
+      {
+        "id": "super_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel",
+          "if_held": true
+        },
+        "why": "The Meadow's grass: wild battles on the way to the harbor can leave the walk one leg off, blocked west of the warehouse."
+      },
+      {
+        "id": "meadow_south_shore",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FiveIsland_Meadow",
+            "tiles": [
+              [
+                12,
+                34
+              ]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "Straight down column 12 to the sea (12, 35): a hold to the water's edge, which the water stops, so no count of tiles has to be right. The Rocket at (11, 27) is gone since the second Admin's win."
+      },
+      {
+        "id": "to_five_island_sailor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FiveIsland_Harbor",
+            "tiles": [
+              [
+                8,
+                5
+              ]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "East along row 32, up the Meadow's east side (its Rockets are gone since the second Admin's win) and west into Five Island, down into the harbor (12, 14), above the Seagallop's sailor (8, 6)."
+      },
+      {
+        "id": "sail_one_island",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "OneIsland"
+        },
+        "declared_after": {
+          "map": "OneIsland_Harbor",
+          "tiles": [
+            [
+              8,
+              5
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "The Rainbow Pass's destination pages: One Island."
+      },
+      {
+        "id": "below_celio",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "OneIsland_PokemonCenter_1F",
+            "tiles": [
+              [
+                15,
+                7
+              ]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Up the harbor's stairs, north through town into the Pokemon Center, below Celio (15, 6), facing him."
+      }
+    ]
+  }
+}

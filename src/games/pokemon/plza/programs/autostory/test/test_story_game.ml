@@ -771,7 +771,7 @@ let taunie_first c =
       | Some t -> taunie_battles c ~t)
 
 (* 03.04: Taunie's text until two A, the party bar; the rock pile's text once
-   the stick was held 4 s (the gate walk runs: 7 s of walk is 4.2 s held with
+   the stick was held 4 s (the gate walk runs: 10 s of walk is 6 s held with
    B), until two A, then the party bar. [lost]: no rock pile scene. *)
 let rock_pile ?(lost = false) c =
   match C.nth_after c Wire.A ~after:0.0 1 with
@@ -1733,13 +1733,15 @@ let cases_03_03 =
     case "03.04-rock-pile-scene: Taunie runs off, the gate walk, the rock pile"
       (result "03.04-rock-pile-scene" rock_pile)
       "passed";
+    (* One continuous hold raced against the dialog, which the fake plays as
+       100 ms presses: 4 s held when the rock pile's text shows. *)
     case "03.04-rock-pile-scene: the gate walk runs with B until dialog"
       (run_count "03.04-rock-pile-scene" rock_pile)
-      "27";
+      "40";
     case "03.04-rock-pile-scene lost: no rock pile dialog"
       (result "03.04-rock-pile-scene" (rock_pile ~lost:true))
       "03.04-rock-pile-scene event 2 (through_hotel_gate): walk_no_end: \
-       through_hotel_gate: no end event within 10002 ms of the last leg";
+       through_hotel_gate: no end event within 10000 ms of the last leg";
     case "03.05-up-to-the-rooftop: the side street, the ladder, the rooftop"
       (result "03.05-up-to-the-rooftop" ladder)
       "passed";

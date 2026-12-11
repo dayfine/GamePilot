@@ -1,0 +1,65 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From below Celio after 17a. Talked to with FLAG_RECOVERED_SAPPHIRE he takes it (OneIsland_PokemonCenter_1F_EventScript_GiveCelioSapphire): no question asked. The script sets FLAG_SYS_CAN_LINK_WITH_RS, hides the Cerulean Cave guard and starts the roaming beast (InitRoamer). Use roaming_rng from 17a's save instead when a shiny beast is wanted.",
+    "postconditions": {
+      "items": [
+        {
+          "item": "sapphire",
+          "quantity": 0
+        }
+      ],
+      "position": {
+        "map": "OneIsland_PokemonCenter_1F",
+        "tiles": [
+          [15, 7]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "17b-celio-links-hoenn",
+    "title": "Celio takes the Sapphire: the Network Machine links with Hoenn",
+    "start": {
+      "map": "OneIsland_PokemonCenter_1F",
+      "tiles": [
+        [15, 7]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "give_sapphire",
+        "kind": "talk",
+        "why": "\"Handed the SAPPHIRE to CELIO\" with its fanfare, and \"give me time\"."
+      },
+      {
+        "id": "network_linked",
+        "kind": "scene",
+        "declared_after": {
+          "map": "OneIsland_PokemonCenter_1F",
+          "tiles": [
+            [15, 7]
+          ],
+          "facing": "north"
+        },
+        "why": "Celio puts the gem in, checks the machine twice, it switches on, \"linked up with LANETTE\", and his thanks for the link with Hoenn."
+      },
+      {
+        "id": "celio_done",
+        "kind": "game_action",
+        "action": "talk_check",
+        "args": {
+          "expect": ["I’m not crying."]
+        },
+        "why": "Talked to again (his VAR at 6), Celio's first page ends \"I’m not crying.\" (its second line; a line is matched from its start) and he wishes the player luck (OneIsland_PokemonCenter_1F_Text_WishYouBestOfLuck): the proof the hand-over ran to its end."
+      }
+    ]
+  }
+}
