@@ -130,7 +130,9 @@ let rec fight_on_menu steps f slot =
 and fight_until_overworld steps f =
   let s = steps.read_screen () in
   if Wild_flee.blacked_out s then Wild_flee.blackout (flee_steps steps)
-  else if s.overworld then won steps f
+  else if s.overworld then
+    let* over = After_wild_win.over (after_steps steps) in
+    if over then won steps f else fight_until_overworld steps f
   else if steps.now () >= f.deadline then
     give_up steps
       (Printf.sprintf "wild battle not won within %d s"

@@ -57,3 +57,8 @@ val answer_shown : game_steps -> (bool, Engine_run.Failure.cause) result
     a walk: answered by {!Pokemon_battle.Level_up} (never B on the scene), then
     gone through as {!clear_dialog} does; [Ok false], with nothing pressed, when
     neither shows. *)
+
+val over : game_steps -> (bool, Engine_run.Failure.cause) result
+(** Whether the overworld just seen ends a wild battle: it stays for 1 s, or an
+    evolution or a move to learn follows and {!answer_shown} answers it. A fire
+    move's flames read as the overworld mid-turn for about 0.5 s. *)

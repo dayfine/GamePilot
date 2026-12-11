@@ -61,6 +61,9 @@ let moves = { blank with move = Some 0 }
 let dialog = { blank with dialog = true }
 let overworld = { blank with overworld = true }
 
+(* The overworld back for good: on every look of the fight's 1 s hold. *)
+let back = List.init 5 (fun _ -> overworld)
+
 let fake_game_steps frames =
   let frames = ref frames in
   let pressed = ref [] in
@@ -183,22 +186,41 @@ let test_wins_in_one_turn _ =
   assert_that (first 5 pressed) (buttons [ "Up"; "A"; "A"; "wait"; "B" ]);
   logged "won wild battle in 1 turn(s); back in the overworld." lines
 
+(* A fire move's flames cross the radar's ball box for about 0.5 s and read
+   as the overworld for a frame or two. The foe survives the hit, so the
+   battle goes on: the fight waits for the overworld to hold, fights a second
+   turn, and wins then. *)
+let test_move_flash_is_not_the_overworld _ =
+  let res, pressed, lines =
+    check
+      [
+        menu 0;
+        moves;
+        blank;
+        overworld;
+        blank;
+        dialog;
+        dialog;
+        menu 0;
+        moves;
+        blank;
+        dialog;
+        overworld;
+      ]
+  in
+  assert_that res battle_over;
+  assert_that (first 4 (no_waits pressed)) (buttons [ "A"; "A"; "B"; "B" ]);
+  logged "won wild battle in 2 turn(s); back in the overworld." lines
+
 (* A dialog over the overworld after the win: A on it (B could cancel an
    evolution's first line), a wait on the blank frame between. *)
 let test_dialog_after_win_gets_a _ =
   let over_overworld = { overworld with dialog = true } in
   let res, pressed, _ =
     check
-      [
-        menu 0;
-        moves;
-        dialog;
-        overworld;
-        over_overworld;
-        blank;
-        over_overworld;
-        overworld;
-      ]
+      ([ menu 0; moves; dialog ]
+      @ back
+      @ [ over_overworld; blank; over_overworld; overworld ])
   in
   assert_that res battle_over;
   assert_that
@@ -236,7 +258,7 @@ let test_evolution_after_win_runs _ =
 let test_learn_prompt_after_win_declined _ =
   let prompt = { overworld with dialog = true; yes_no = true } in
   let res, pressed, lines =
-    check [ menu 0; moves; dialog; overworld; prompt; overworld ]
+    check ([ menu 0; moves; dialog ] @ back @ [ prompt; overworld ])
   in
   assert_that res battle_over;
   assert_that
@@ -300,7 +322,7 @@ let test_forget_list_left_with_b _ =
 let late_evolution =
   let field n = List.init n (fun _ -> overworld) in
   [ menu 0; moves; dialog ]
-  @ field 14 @ [ line ] @ field 22 @ [ line; line ] @ [ overworld ]
+  @ back @ field 14 @ [ line ] @ field 22 @ [ line; line ] @ [ overworld ]
 
 let test_late_evolution_is_not_the_talk _ =
   let steps, pressed, _ = fake_game_steps late_evolution in
@@ -316,8 +338,8 @@ let test_late_evolution_is_not_the_talk _ =
   assert_that (no_waits (pressed ())) (buttons [ "A"; "A"; "B"; "A"; "A"; "A" ])
 
 (* The overworld back after the win, with no dialog: the walk resumes about
-   2 s later. *)
-let test_no_dialog_resumes_after_2_s _ =
+   3 s later, 1 s that it holds and 2 s of watch. *)
+let test_no_dialog_resumes_after_3_s _ =
   let steps, pressed, _ =
     fake_game_steps [ menu 0; moves; dialog; overworld ]
   in
@@ -335,8 +357,8 @@ let test_no_dialog_resumes_after_2_s _ =
   in
   assert_that res battle_over;
   let waited = steps.now () -. Option.value !back_at ~default:0. in
-  assert_that waited (ge (module Float_ord) 2000.);
-  assert_that waited (le (module Float_ord) 2500.);
+  assert_that waited (ge (module Float_ord) 3000.);
+  assert_that waited (le (module Float_ord) 3500.);
   assert_that (no_waits (pressed ())) (buttons [ "A"; "A"; "B" ])
 
 (* The resumed walk's legs: about 3 s of reads, turns and holds. *)
@@ -372,7 +394,8 @@ let test_late_evolution_scene_on_the_walk_runs _ =
   let evolving = { before with dialog = true; until_a = true } in
   let steps, pressed, lines =
     fake_game_steps
-      ([ menu 0; moves; dialog; overworld ]
+      ([ menu 0; moves; dialog ]
+      @ back
       @ List.init 7 (fun _ -> overworld)
       @ [ evolving; before; { lit with dialog = true }; overworld ])
   in
@@ -949,6 +972,8 @@ let () =
     ("Sv_walk.Walk_wild_battle"
     >::: [
            "one attack wins the battle" >:: test_wins_in_one_turn;
+           "a move's flash over the radar is not the overworld"
+           >:: test_move_flash_is_not_the_overworld;
            "a fade to the battle is not the talk"
            >:: test_fade_to_battle_is_not_the_talk;
            "a teal box with no battle is the talk at the deadline"
@@ -976,8 +1001,8 @@ let () =
            >:: test_dialog_on_the_walk_gets_a;
            "a late evolution after the win does not start the talk"
            >:: test_late_evolution_is_not_the_talk;
-           "no dialog after the win: the walk resumes after 2 s"
-           >:: test_no_dialog_resumes_after_2_s;
+           "no dialog after the win: the walk resumes after 3 s"
+           >:: test_no_dialog_resumes_after_3_s;
            "a late dialog on the resumed walk gets A"
            >:: test_late_dialog_on_the_resumed_walk_gets_a;
            "a late evolution scene on the resumed walk runs, not cancelled"
