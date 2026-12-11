@@ -26,9 +26,25 @@ let row_id slot = Battle_slot_menu.id_of layout slot
    or 5 with a lit row beside it, so the list also wants blue at most 35. *)
 let selected_b_max = 35.
 
+(* A Flamethrower's close-up beside Skeledirge on Montenevera's night stage
+   lights a row's box in a yellow-to-orange gradient for up to about 320 ms
+   (10.02 testing-3 to -5), its green varying 1.77 to 10.6 times as much as its
+   red. The list's own selected row is solid (stddevs summing to about 13 at
+   most, 61 as it fades in) or carries a Pokémon's dark name, whose green
+   varies at most 1.10 times its red: both fall to black together, red from
+   higher up. *)
+type texture_limits = { solid_stddev_max : float; g_over_r_stddev_max : float }
+
+let texture = { solid_stddev_max = 30.; g_over_r_stddev_max = 1.4 }
+
+let is_card_texture (s : Switch.Solid_color.stats) =
+  Switch.Solid_color.sum s.stddev <= texture.solid_stddev_max
+  || s.stddev.g <= texture.g_over_r_stddev_max *. s.stddev.r
+
 let is_pure_yellow m slot =
   match Switch.Solid_color.stats m (row_id slot) with
-  | Some (s : Switch.Solid_color.stats) -> s.mean.b <= selected_b_max
+  | Some (s : Switch.Solid_color.stats) ->
+      s.mean.b <= selected_b_max && is_card_texture s
   | None -> false
 
 let read m =
