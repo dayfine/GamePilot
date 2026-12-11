@@ -1182,8 +1182,10 @@ let test_map_check_past_the_budget_fails _ =
 (* Sv_walk.Steered_route and Steer_ride on a fake console: a player that
    rides along the camera's heading while the left stick is held (dashing at
    Map_walk.dash_physics' speed with the stick clicked, else at the ride's),
-   a camera the right stick turns at [rate] degrees per ms of full tilt, and
-   exact minimap reads unless a test bends them. *)
+   a camera the right stick turns at [rate] degrees per ms of full tilt
+   (0.083, as measured on the console), N reads that show the camera
+   [north_lag_ms] late (450 ms, as on the console), and exact minimap reads
+   unless a test bends them. *)
 module Steered = struct
   module SR = Sv_walk.Steer_ride
 
@@ -1224,10 +1226,15 @@ module Steered = struct
     mutable battle_in_turn : bool;
         (** the next camera turn starts a wild battle: its N goes *)
     rate : float;
+    north_lag_ms : float;  (** how old the camera an N read shows is *)
+    mutable norths : int;
+    north_jitter : int -> float;  (** degrees added to N read [n] *)
+    mutable headings : float list;  (** the camera's, each 10 ms of a ride *)
   }
 
   let console ?(heading = 90.) ?battle_at ?battle_leaves_at
-      ?(battle_in_turn = false) ?(wrong_reads = []) ?(bend = fun _ p -> p) at =
+      ?(battle_in_turn = false) ?(wrong_reads = []) ?(bend = fun _ p -> p)
+      ?(north_jitter = fun _ -> 0.) at =
     {
       at;
       heading;
@@ -1248,7 +1255,11 @@ module Steered = struct
       battle_leaves_at;
       trail_at_battle = 0;
       battle_in_turn;
-      rate = 0.06;
+      rate = 0.083;
+      north_lag_ms = 450.;
+      norths = 0;
+      north_jitter;
+      headings = [];
     }
 
   let rad deg = deg *. Float.pi /. 180.
@@ -1272,6 +1283,7 @@ module Steered = struct
           | None -> 0.
         in
         c.heading <- c.heading +. (rx *. c.rate *. step_ms);
+        c.headings <- c.heading :: c.headings;
         let physics =
           if List.mem Wire.LStick buttons then Sv_walk.Map_walk.dash_physics
           else Sv_walk.Map_walk.ride_physics
@@ -1347,7 +1359,15 @@ module Steered = struct
             c.clock +. List.fold_left (fun a cmd -> a +. duration cmd) 0. cs);
       read_position = (fun ~last:_ -> Ok (read c));
       read_north =
-        (fun () -> if c.in_battle then None else Some (north_angle c.heading));
+        (fun () ->
+          if c.in_battle then None
+          else (
+            c.norths <- c.norths + 1;
+            let lag = int_of_float (c.north_lag_ms /. step_ms) in
+            let shown =
+              Option.value ~default:c.heading (List.nth_opt c.headings lag)
+            in
+            Some (north_angle (shown +. c.north_jitter c.norths))));
       overworld = (fun () -> not c.in_battle);
       now = (fun () -> c.clock);
       log = ignore;
@@ -1541,6 +1561,174 @@ module Steered = struct
     assert_that c.tilts (each (equal_to 0.));
     assert_that c.releases (equal_to 1)
 
+  (* How far [p] lies off the route: [from], then the points. *)
+  let off_route (from : Leg.point) points (p : Leg.point) =
+    let pins = from :: List.map (fun (w : Leg.waypoint) -> w.pin) points in
+    let rec go best = function
+      | a :: (b :: _ as rest) ->
+          go (Float.min best (Sv_walk.Leg_line.distance (a, b) p)) rest
+      | _ -> best
+    in
+    go Float.infinity pins
+
+  let max_off_route c from points =
+    List.fold_left (fun m p -> Float.max m (off_route from points p)) 0. c.trail
+
+  (* A road from (0, 0) east, [seg_px] a point, turning by the turns' degrees
+     at each point. *)
+  let winding ~seg_px turns =
+    let _, _, pts =
+      List.fold_left
+        (fun ((p : Leg.point), h, acc) turn ->
+          let h = h +. turn in
+          let q : Leg.point =
+            {
+              x = p.x +. (seg_px *. Float.sin (rad h));
+              y = p.y -. (seg_px *. Float.cos (rad h));
+            }
+          in
+          (q, h, q :: acc))
+        ({ x = 0.; y = 0. }, 90., [])
+        turns
+    in
+    List.mapi (fun i (p : Leg.point) -> waypoint i (p.x, p.y)) (List.rev pts)
+
+  (* N reads off by up to 9 degrees, as Radar_north's box middle reads a
+     turning N. *)
+  let n_jitter n =
+    let table = [| 0.; 7.; -4.; 9.; -8.; 3.; -6.; 8.; -2.; 5.; -9.; 4. |] in
+    table.(n mod Array.length table)
+
+  (* A winding road: 30 degree bends every 20 px, right twice, left four
+     times, right four times... Jittering N reads keep the ride within 5 px of
+     it. *)
+  let winding_road =
+    let b = 30. in
+    winding ~seg_px:20.
+      [ 0.; b; b; -.b; -.b; -.b; -.b; b; b; b; b; -.b; -.b; -.b; -.b; b; b; 0. ]
+
+  let origin : Leg.point = { x = 0.; y = 0. }
+
+  let test_jittering_n_keeps_a_winding_road _ =
+    let c = console ~north_jitter:n_jitter origin in
+    assert_that
+      (walk ~dash_from_px:None c winding_road)
+      (is_ok_and_holds (equal_to ()));
+    assert_that
+      (max_off_route c origin winding_road)
+      (le (module Float_order) 5.);
+    assert_that c.releases (equal_to 1)
+
+  let max_swing c =
+    List.fold_left (fun m h -> Float.max m (Float.abs (h -. 90.))) 0. c.headings
+
+  (* A straight road east, the camera on it: jittering N reads turn it at most
+     5 degrees. *)
+  let test_jittering_n_on_a_straight_road _ =
+    let straight =
+      List.init 5 (fun i -> waypoint i (float_of_int ((i + 1) * 60), 0.))
+    in
+    let c = console ~north_jitter:n_jitter origin in
+    assert_that
+      (walk ~dash_from_px:None c straight)
+      (is_ok_and_holds (equal_to ()));
+    assert_that (max_swing c) (le (module Float_order) 5.);
+    near_end c straight
+
+  (* 12.02's ride_to_lump points on Violet (testing-16): from below the third
+     ledge down the coastal road on south_province_six, about 1 s apart. With
+     jittering N reads the ride keeps within 3 px of them. *)
+  let coastal_road =
+    List.mapi waypoint
+      [
+        (703., 372.);
+        (680., 383.);
+        (656., 391.);
+        (643., 397.);
+        (634., 404.);
+        (623., 412.);
+        (615., 419.);
+        (603., 427.);
+        (594., 436.);
+        (588., 443.);
+        (578., 452.);
+        (548., 491.);
+        (538., 500.);
+        (527., 508.);
+        (518., 516.);
+        (510., 523.);
+        (503., 531.);
+      ]
+
+  let test_12_02_coastal_road_replayed _ =
+    let start : Leg.point = { x = 733.; y = 367. } in
+    let c = console ~heading:261.7 ~north_jitter:n_jitter start in
+    assert_that
+      (walk ~dash_from_px:None c coastal_road)
+      (is_ok_and_holds (equal_to ()));
+    assert_that
+      (max_off_route c start coastal_road)
+      (le (module Float_order) 3.);
+    assert_that c.releases (equal_to 1);
+    near_end c coastal_road
+
+  (* A straight road east, the camera on it: one N read 15 degrees off turns
+     it at most 5 degrees. *)
+  let test_one_n_misread_on_a_straight_road _ =
+    let straight =
+      List.init 5 (fun i -> waypoint i (float_of_int ((i + 1) * 60), 0.))
+    in
+    let c = console ~north_jitter:(fun n -> if n = 5 then 15. else 0.) origin in
+    assert_that
+      (walk ~dash_from_px:None c straight)
+      (is_ok_and_holds (equal_to ()));
+    assert_that (max_swing c) (le (module Float_order) 5.);
+    near_end c straight
+
+  (* 12.01's ride_valley_road points on Scarlet (testing-43), from below Area
+     One Central's Pokecenter: a hairpin at (531, 997), then south-east down
+     the valley road. Dashing with jittering N reads, the ride keeps within
+     5 px of the road past the hairpin. *)
+  let valley_road =
+    List.mapi waypoint
+      [
+        (614., 918.);
+        (615., 930.);
+        (612., 942.);
+        (606., 957.);
+        (601., 968.);
+        (592., 977.);
+        (579., 982.);
+        (564., 987.);
+        (531., 997.);
+        (550., 1016.);
+        (557., 1033.);
+        (595., 1080.);
+        (624., 1126.);
+        (664., 1172.);
+        (707., 1217.);
+        (739., 1268.);
+        (757., 1298.);
+        (763., 1323.);
+      ]
+
+  let test_12_01_valley_road_dashed _ =
+    let start : Leg.point = { x = 601.; y = 898. } in
+    let c = console ~heading:150. ~north_jitter:n_jitter start in
+    assert_that
+      (walk ~dash_from_px:(Some 80.) c valley_road)
+      (is_ok_and_holds (equal_to ()));
+    let past_hairpin =
+      List.filter (fun (p : Leg.point) -> p.y > 1045.) c.trail
+    in
+    assert_that
+      (List.fold_left
+         (fun m p -> Float.max m (off_route start valley_road p))
+         0. past_hairpin)
+      (le (module Float_order) 5.);
+    assert_that c.releases (equal_to 1);
+    near_end c valley_road
+
   (* The camera faces away from the road, and a wild battle starts while it
    turns (testing-17 of 12.02): the N goes, so the turn fails unread. The
    battle is fought, the turn made again and the ride goes on. *)
@@ -1566,6 +1754,16 @@ module Steered = struct
       >:: test_wrong_reads_do_not_steer;
       "one read off the road does not steer the ride"
       >:: test_one_offset_read_does_not_steer;
+      "jittering N reads keep the ride on a winding road"
+      >:: test_jittering_n_keeps_a_winding_road;
+      "jittering N reads barely turn the camera on a straight road"
+      >:: test_jittering_n_on_a_straight_road;
+      "one N read 15 degrees off barely turns the camera"
+      >:: test_one_n_misread_on_a_straight_road;
+      "12.02's coastal road replayed with jittering N reads"
+      >:: test_12_02_coastal_road_replayed;
+      "12.01's valley road dashed with jittering N reads"
+      >:: test_12_01_valley_road_dashed;
       "a wild battle that starts in a turn is fought, then the ride goes on"
       >:: test_battle_in_turn_is_fought;
     ]

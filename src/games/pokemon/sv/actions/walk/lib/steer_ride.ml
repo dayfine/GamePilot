@@ -42,20 +42,19 @@ type trust = { slack_px : float; share : float; agree_px : float }
 
 let trust = { slack_px = 12.; share = 0.5; agree_px = 6. }
 
-(* The right stick turns the camera about 0.04 to 0.1 degrees per ms of full
-   tilt: [rate] at first, then as measured. A chunk aims to turn [aim] of the
-   heading's error, none within [deadband_deg]; a measured rate outside
-   [min_rate]..[max_rate] is a misread N. *)
-type steering = {
-  rate : float;
-  aim : float;
-  deadband_deg : float;
-  min_rate : float;
-  max_rate : float;
-}
+(* The right stick turns the camera [rate] degrees per ms of full tilt
+   (0.080 to 0.086 measured, riding and dashing). A chunk aims
+   to turn [aim] of the heading's error, none within [deadband_deg]. *)
+type steering = { rate : float; aim : float; deadband_deg : float }
 
-let steering =
-  { rate = 0.06; aim = 0.5; deadband_deg = 2.; min_rate = 0.01; max_rate = 0.3 }
+let steering = { rate = 0.083; aim = 0.5; deadband_deg = 2. }
+
+(* An N read shows the camera one chunk late, and can be degrees off: the
+   heading moves [weight] of the way from the predicted one toward the read,
+   compared with the heading predicted a chunk earlier. *)
+type north = { weight : float }
+
+let north = { weight = 0.5 }
 
 (* The ride stops after [factor] times the ideal ride's ms plus [slack_ms]. *)
 type budget = { factor : float; slack_ms : float }
@@ -67,7 +66,6 @@ type state = {
   trusted_ms : float;
   agreed : bool;  (** the last read was trusted and agreed *)
   heading : float;
-  rate : float;
   turning : float;  (** the right stick of the chunk that ran since the read *)
   queued : float;  (** the right stick of the chunk queued after it *)
   doubts : int;
@@ -102,31 +100,28 @@ let chunk steps ~dash ~right_x ~hold_ms =
 
 let release steps = Sv_actions.Story_input.wait steps.submit timing.release_ms
 
-let heading_now steps st =
-  match steps.read_north () with
-  | Some n -> Camera_turn.heading_of_north_angle n
-  | None -> st.heading
+let read_heading steps =
+  Option.map Camera_turn.heading_of_north_angle (steps.read_north ())
 
-let plausible r = r >= steering.min_rate && r <= steering.max_rate
+let turn_deg tilt = tilt *. steering.rate *. float_of_int chunk_ms
 
-(* The rate the last chunk turned at, when its N reads made sense. *)
-let measured_rate st heading =
-  let turned = st.turning *. float_of_int chunk_ms in
-  let r =
-    if turned = 0. then 0. else relative_deg (heading -. st.heading) /. turned
-  in
-  if plausible r then (st.rate +. r) /. 2. else st.rate
+(* The camera's heading: the one the chunk that ran since the last read
+   turned it to, moved toward the N's read, which shows the last read's. *)
+let heading_now st read =
+  let p = st.heading +. turn_deg st.turning in
+  match read with
+  | Some h -> p +. (north.weight *. relative_deg (h -. st.heading))
+  | None -> p
 
-let steer_x ~rate ~heading ~target =
+let steer_x ~heading ~target =
   let e = relative_deg (target -. heading) in
   if Float.abs e < steering.deadband_deg then 0.
-  else clamp_tilt (steering.aim *. e /. (rate *. float_of_int chunk_ms))
+  else clamp_tilt (steering.aim *. e /. turn_deg 1.)
 
 (* The camera's heading once the chunk queued now has run, and the right
    stick toward [target] after it. *)
 let steer st ~target =
-  let ahead = st.heading +. (st.queued *. st.rate *. float_of_int chunk_ms) in
-  steer_x ~rate:st.rate ~heading:ahead ~target
+  steer_x ~heading:(st.heading +. turn_deg st.queued) ~target
 
 (* The spot the last trusted read and the ms since put the player. *)
 let reckoned ~physics st ~now =
@@ -185,10 +180,10 @@ let rec tick ride st =
     Ok (Interrupted { at = st.trusted; passed = st.passed }))
   else if now > ride.deadline then Ok (lost steps st ~now ~why:"out of time")
   else
-    let heading = heading_now steps st in
-    let rate = measured_rate st heading in
+    let n = read_heading steps in
+    let heading = heading_now st n in
     let* read = trusted_read steps ~physics:ride.physics st ~now in
-    let st = { st with heading; rate } in
+    let st = { st with heading } in
     match read with
     | Some (p, agrees) -> on_read ride st p ~agrees ~now
     | None when st.doubts + 1 >= max_doubts ->
@@ -236,7 +231,6 @@ let first_state steps ~from ~course ~t0 ~queued_end =
     trusted_ms = t0;
     agreed = true;
     heading;
-    rate = steering.rate;
     turning = 0.;
     queued = 0.;
     doubts = 0;
