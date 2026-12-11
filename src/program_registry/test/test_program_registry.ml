@@ -332,10 +332,13 @@ let () =
       case "options: plza.autostory, none given: the plan's"
         (fun () -> options_for (Some "plza.autostory") [])
         "ok ";
-      case "options: plza.autostory refuses Korean"
+      case "options: plza.autostory accepts Korean"
         (fun () -> options_for (Some "plza.autostory") [ ("language", "ko") ])
-        "error: --options language=ko: language is en | es-ES | es-419 | fr | \
-         de | it | ja | zh-Hans | zh-Hant";
+        "ok language=ko";
+      case "options: plza.autostory refuses unknown language"
+        (fun () -> options_for (Some "plza.autostory") [ ("language", "xx") ])
+        "error: --options language=xx: language is en | es-ES | es-419 | fr | \
+         de | it | ja | ko | zh-Hans | zh-Hant";
       case "options: switch.delete-save requires game"
         (fun () -> options_for (Some "switch.delete-save") [])
         "error: --options game=plza | scarlet | shield | firered is required";

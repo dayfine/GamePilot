@@ -44,10 +44,13 @@ let cases =
       "en";
     case "name=Ana: the name" (played name [ ("name", "Ana") ]) "Ana";
     case "a name keeps its commas" (played name [ ("name", "Ana,B") ]) "Ana,B";
-    case "language=ko: not one it types a name in"
+    case "language=ko: the language"
       (played language [ ("language", "ko") ])
-      "error: --options language=ko: language is en | es-ES | es-419 | fr | de \
-       | it | ja | zh-Hans | zh-Hant";
+      "ko";
+    case "language=xx: unknown language"
+      (played language [ ("language", "xx") ])
+      "error: --options language=xx: language is en | es-ES | es-419 | fr | de \
+       | it | ja | ko | zh-Hans | zh-Hant";
     case "look=9: out of range"
       (played look [ ("look", "9") ])
       "error: --options look=9: look is 1 to 8";

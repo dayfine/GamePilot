@@ -131,8 +131,8 @@ let keyboard : New_game_screen.t Name_keyboard.reads =
     text_pixels = (fun s -> s.text_pixels);
   }
 
-(* In Simplified Chinese the keyboard's English (letters) key comes first
-   ({!Letters_mode}). *)
+(* In Simplified Chinese and Korean the keyboard's English (letters) key comes
+   first ({!Letters_mode}). *)
 let typing_steps steps =
   Name_keyboard.typing_steps (input steps) ~log:steps.log keyboard
 
@@ -177,9 +177,10 @@ let type_name steps (c : Choices.t) =
         limit (%d) holds."
        (Choices.info c.language).name_limit);
   let* () =
-    if c.language = Choices.Chinese_simplified then
-      Result.map_error failed (Letters_mode.switch (typing_steps steps))
-    else Ok ()
+    match c.language with
+    | Choices.Chinese_simplified | Choices.Korean ->
+        Result.map_error failed (Letters_mode.switch (typing_steps steps))
+    | _ -> Ok ()
   in
   steps.log (Printf.sprintf "AutoStory intro: typing \"%s\"." c.name);
   let* () =
