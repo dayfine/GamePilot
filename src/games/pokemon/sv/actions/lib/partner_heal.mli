@@ -1,9 +1,9 @@
 (** A double's partner heals ({!Double_turn}): at the partner's menu, the lower
     of our two cards' HP bars under a rule's [hp_below] gets the rule's item,
     aimed by the party column's cursor and never guessed. GamePilot's own: the
-    fork's doubles mash A. Only [Hp_below] rules: the ask also wants 30+ HP
-    missing, but a bar gives a share, not HP; under 60%, any battler with 75+
-    max HP already misses more than 30, so that check is skipped. *)
+    fork's doubles mash A. Only [Hp_below] rules: a heal is worth an item only
+    with 30+ HP missing, but a bar gives a share, not HP; under 60%, any battler
+    with 75+ max HP already misses more than 30, so that check is skipped. *)
 
 val wrap :
   log:(string -> unit) ->

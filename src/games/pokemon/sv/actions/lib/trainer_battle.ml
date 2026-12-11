@@ -151,11 +151,11 @@ let track_turns ~history ~partner
   let send_in ~slot = changed (steps.send_in ~slot) in
   { steps with use_move; switch_to; send_in }
 
-(* The partner's menu in a double ({!Double_turn}): the HP probes read the left
-   card, and the Bag's party column starts on the left battler, so no heal
-   is due there and the guards' turns skip it. *)
+(* The partner's menu in a double ({!Double_turn}): the lead's rules read the
+   left card only, so none is due there and the guards' turns skip it; the
+   partner's own heal is {!Partner_heal}'s, by the battle's [partner_heal]. *)
 let partner_menu ~log () =
-  log "SV battle: the partner's menu: no heal (only the left card's HP is read)";
+  log "SV battle: the partner's menu: no heal by the lead's rules";
   false
 
 (* The battle's game steps with SV's healing rules: at the lead's action menu
