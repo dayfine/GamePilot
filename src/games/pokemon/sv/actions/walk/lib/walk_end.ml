@@ -5,6 +5,7 @@ type game_steps = {
   race : Wire.command list -> stop:(Story_walk.screen -> bool) -> bool;
   battle_start : Battle_start.game_steps;
   orthworm : Orthworm_sight.game_steps;
+  gym_icon : Gym_icon_push.game_steps;
   retry_over_wild_battle :
     (unit -> (unit, Engine_run.Failure.cause) result) ->
     (unit, Engine_run.Failure.cause) result;
@@ -45,3 +46,6 @@ let finish steps = function
   | Some Walk.Talk_probe -> push_to_talk steps Story_walk.talk_probe
   | Some Walk.Battle -> Battle_start.until_battle steps.battle_start
   | Some Walk.Orthworm_in_sight -> Orthworm_sight.until_in_sight steps.orthworm
+  | Some Walk.Gym_icon_door ->
+      then_log steps "entered the Gym's door (minimap gone)."
+        (Gym_icon_push.until_door steps.gym_icon)

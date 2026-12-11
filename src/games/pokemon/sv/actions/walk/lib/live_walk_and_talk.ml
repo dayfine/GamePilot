@@ -68,6 +68,11 @@ let read_orthworm_live ~picture () =
       Some (Orthworm_in_sight.shown m))
   |> Option.value ~default:false
 
+(* The Gym icon's probe only while a walk's end steers by it. *)
+let read_gym_icon_live ~picture (t : Live_overworld.templates) () =
+  let template = Effects.upload_template t.gym_ice in
+  fresh_read (Minimap_gym_icon.probes ~picture ~template) Minimap_gym_icon.read
+
 let run ?(memory = memory ()) ~picture ~log t play =
   let cache = Hashtbl.create 4 in
   let last_pos = ref None and last_map = ref None in
@@ -87,6 +92,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
       read_fast_travel_icons = Live_overworld.read_fast_travel_icons ~picture t;
       read_ride = read_ride_live ~picture;
       read_orthworm = read_orthworm_live ~picture;
+      read_gym_icon = read_gym_icon_live ~picture t;
       move_to_lead_card = Lead_auto_heal.live_move_to_lead_card;
       read_lead_fainted = Lead_auto_heal.live_read_lead_fainted;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));

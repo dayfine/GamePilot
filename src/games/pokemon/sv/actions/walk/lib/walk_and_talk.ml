@@ -80,7 +80,9 @@ let walk_on steps ~name ~travel ~ends_on_foot
   let* () = play_path steps ~name ~by ~until ~wild_move path in
   let* () = Walk_end.finish (end_steps steps ~name ~wild_move) until in
   (* No ride indoors (a door puts the player on foot), nor Plus in a battle. *)
-  let after : Walk.travel = if until = Some Enter_door then On_foot else by in
+  let after : Walk.travel =
+    match until with Some (Enter_door | Gym_icon_door) -> On_foot | _ -> by
+  in
   let off = ends_on_foot && until <> Some Battle in
   let last : Walk.travel = if off then On_foot else after in
   Travel_change.after_walk travel ~walked:after ~into:last
