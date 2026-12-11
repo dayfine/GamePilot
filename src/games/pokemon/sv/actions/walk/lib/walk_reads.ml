@@ -104,6 +104,9 @@ let read_near_from steps ~reach ~from ~hold_ms =
   in
   go implausible_reads None
 
+(* One: a repeated jump's map check. *)
+let read_near_map_checks = 1
+
 let read_near steps ~reach ~from ~hold_ms =
   Result.map fst (read_near_from steps ~reach ~from ~hold_ms)
 
@@ -150,6 +153,9 @@ let far_start_on_map steps (w : Leg.waypoint) p =
   | Some _ -> Ok checked
   | None ->
       start_read_left steps w ~left:(implausible_reads - 1) ~last:(Some w.pin)
+
+(* One: a far first read's map check. *)
+let start_read_map_checks = 1
 
 let start_read steps (w : Leg.waypoint) ~last =
   let* pos = steps.read_position ~last in
@@ -213,6 +219,9 @@ let read_again_near steps ~hold_px ~reach ~reckoned =
            (point_text again));
       map_check steps ~around:(reckoned, reach)
         ~fallback:(from_reckoned reckoned)
+
+(* One: [check_reckoned]'s map check. *)
+let check_reckoned_map_checks = 1
 
 (* [p] stands within {!reckon_tolerance_px} of [reckoned], or stopped short
    by {!Sidestep.stuck} (the walk steps aside). Otherwise the minimap is read
