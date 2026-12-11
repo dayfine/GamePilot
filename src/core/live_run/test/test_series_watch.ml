@@ -72,4 +72,29 @@ let () =
   let unwatched = Series_watch.start None info ~mode:"testing" [ "mg-01" ] in
   Series_watch.run_started unwatched (run "r2") ~n:1;
   expect "no watch page: no record" (field registry unwatched "result") "no id";
+  let step : Series_record.sequence_step =
+    {
+      seq_id = "sweep-20261210-120000";
+      sequence_id = "plza.language-sweep";
+      title = "PLZA Sweep";
+      step = 7;
+      total_steps = 32;
+      iteration = 2;
+      total_iterations = 8;
+      program = "pokemon_home.bank-plza";
+      options = [ ("language", "es-419") ];
+    }
+  in
+  let seq_series =
+    Series_watch.with_sequence step (fun () ->
+        Series_watch.start
+          (Some (watch registry))
+          info ~mode:"testing" [ "mg-01" ])
+  in
+  expect "sequence series id is <seq_id>-<step>"
+    (Option.value ~default:"none" (Series_watch.id seq_series))
+    "sweep-20261210-120000-7";
+  expect "sequence field written to series record"
+    (field registry seq_series "sequence")
+    {|{"seq_id":"sweep-20261210-120000","sequence_id":"plza.language-sweep","title":"PLZA Sweep","step":7,"total_steps":32,"iteration":2,"total_iterations":8,"program":"pokemon_home.bank-plza","options":{"language":"es-419"}}|};
   Table_test.finish ()

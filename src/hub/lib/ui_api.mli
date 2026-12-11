@@ -21,6 +21,9 @@ type launch_request = {
 val checkpoints_of : Program_registry.t -> string list
 (** Sorted checkpoint IDs discovered in a program's bundled plan directory. *)
 
+val option_json : Run_options.declared -> Yojson.Safe.t
+(** JSON representation of one declared {!Run_options.declared} entry. *)
+
 val programs_json : unit -> Yojson.Safe.t
 (** JSON payload for [GET /api/programs], derived directly from
     {!Program_registry.all} and {!Run_options.declared}. *)

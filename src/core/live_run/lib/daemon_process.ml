@@ -29,6 +29,7 @@ type target = { backend : backend; held : Console_claim.Claim.held option }
 let claimed held backend = { backend; held = Some held }
 let dry_run frames = { backend = Switch { serial = None; frames }; held = None }
 let target_backend t = t.backend
+let target_claim t = t.held
 
 let stop_asked t =
   Option.fold ~none:false ~some:Console_claim.Claim.stop_requested t.held

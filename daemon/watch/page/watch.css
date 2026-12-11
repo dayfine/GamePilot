@@ -230,6 +230,14 @@
   ol.plan li.total .t { color: var(--text); }
   ol.plan li:last-child { border-bottom: 0; }
   ol.plan li.empty { display: block; }
+  .seq-banner { background: color-mix(in srgb, var(--cur) 10%, var(--panel));
+                border: 1px solid color-mix(in srgb, var(--cur) 35%, var(--line));
+                border-left: 4px solid var(--cur); border-radius: 6px;
+                padding: 6px 10px; margin-bottom: 10px; font-size: 13px;
+                display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .seq-banner[hidden] { display: none; }
+  .seq-banner .seq-step { font-weight: 700; color: var(--text); }
+  .seq-banner .seq-meta { color: var(--muted); }
   #run-meta { color: var(--muted); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
   #run-meta b { color: var(--text); font-weight: 600; }
   ol#chain { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }

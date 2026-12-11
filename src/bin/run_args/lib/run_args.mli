@@ -9,6 +9,8 @@ type target =
   | Program of string  (** A program registry id. *)
   | Plan_folder of string  (** A checkpoint plan folder. *)
   | Plan of string  (** One checkpoint plan file. *)
+  | Sequence of string  (** A [*.sequence.json] file. *)
+  | Resume_sequence of string  (** Resume an existing sequence by its run ID. *)
 
 type t = { target : target; flags : string list }
 (** The target and the flags left for its runner, in their order. *)

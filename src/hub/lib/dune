@@ -9,6 +9,7 @@
   gamepilot.live_run
   gamepilot.wire
   gamepilot.program_registry
+  gamepilot.program_sequence
   gamepilot.run_options
   gamepilot.repo_io
   gamepilot.run_record

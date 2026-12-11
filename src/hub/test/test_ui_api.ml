@@ -376,6 +376,44 @@ let test_router_error_codes _ =
     (equal_to ~printer:[%show: int list] ~msg:"status codes"
        [ 400; 404; 404; 404 ])
 
+let test_sequence_api _ =
+  assert_that
+    (Sequence_api.resume_id_of_path "/api/sequences/sweep-1/resume")
+    (equal_to ~printer:[%show: string option] (Some "sweep-1"));
+  assert_that
+    (Sequence_api.resume_id_of_path "/api/sequences/a/b/resume")
+    (equal_to ~printer:[%show: string option] None);
+  let launch_req =
+    Sequence_api.decode_launch
+      (`Assoc
+         [
+           ("console", `String "console-a");
+           ( "file",
+             `String
+               "src/games/pokemon/plza/sequences/language-sweep.sequence.json"
+           );
+           ("options", `Assoc [ ("languages", `String "en,ja") ]);
+         ])
+  in
+  assert_bool "decode_launch succeeds" (Result.is_ok launch_req);
+  let dir = Filename.temp_dir "gp_seq_api_" "" in
+  let st =
+    Run_manager.create
+      ~config_path:(Filename.concat dir "c.json")
+      ~runs_dir:dir ()
+  in
+  let code, _, body = Http_router.route st "GET" "/api/sequences" "" in
+  assert_equal ~printer:string_of_int 200 code;
+  let json = Yojson.Safe.from_string body in
+  let open Yojson.Safe.Util in
+  let catalog = json |> member "catalog" |> to_list in
+  assert_bool "catalog lists plza-language-sweep"
+    (List.exists
+       (fun e -> e |> member "id" |> to_string = "plza-language-sweep")
+       catalog);
+  let js_code, _, _ = Http_router.route st "GET" "/sequences.js" "" in
+  assert_equal ~printer:string_of_int 200 js_code
+
 let () =
   run_test_tt_main
     ("ui_api"
@@ -391,4 +429,6 @@ let () =
            >:: test_router_roundtrip;
            "http_router returns expected 400/404 status codes"
            >:: test_router_error_codes;
+           "sequence_api decode, catalog, and /sequences.js"
+           >:: test_sequence_api;
          ])
