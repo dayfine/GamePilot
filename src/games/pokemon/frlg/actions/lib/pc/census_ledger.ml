@@ -20,6 +20,18 @@ let census_declared : Run_options.declared =
        last census, if nothing passed since";
   }
 
+let game_option = "game"
+
+let game_declared : Run_options.declared =
+  {
+    key = game_option;
+    value = One_of [ "firered"; "leafgreen" ];
+    presence = Default "firered";
+    doc =
+      "the save's game: the dex wants that game's version exclusives, not the \
+       other's";
+  }
+
 (* The line [species] counts toward: its own, else one that lists it in
    [also], else none. *)
 let line_of lines species =

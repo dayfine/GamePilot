@@ -291,15 +291,17 @@ let () =
         (fun () ->
           options_for (Some "frlg.dex_collection") [ ("ball", "luxury-ball") ])
         "ok sweeper=blastoise shiny=true ball=luxury-ball target=everything \
-         census=run";
+         census=run game=firered";
       case "options: frlg.dex_collection accepts shiny=true"
         (fun () ->
           options_for (Some "frlg.dex_collection") [ ("shiny", "true") ])
-        "ok sweeper=blastoise shiny=true target=everything census=run";
+        "ok sweeper=blastoise shiny=true target=everything census=run \
+         game=firered";
       case "options: frlg.dex_collection accepts shiny=false"
         (fun () ->
           options_for (Some "frlg.dex_collection") [ ("shiny", "false") ])
-        "ok sweeper=blastoise shiny=false target=everything census=run";
+        "ok sweeper=blastoise shiny=false target=everything census=run \
+         game=firered";
       case "options: frlg.dex_collection refuses invalid shiny"
         (fun () ->
           options_for (Some "frlg.dex_collection") [ ("shiny", "maybe") ])

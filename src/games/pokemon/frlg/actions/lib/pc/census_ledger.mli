@@ -30,6 +30,14 @@ val census_declared : Run_options.declared
 (** The {!census_option} as Dex Collection declares it: [run] (the default) or
     [reuse] ({!Frlg_series.Census_command}). *)
 
+val game_option : string
+(** ["game"]. *)
+
+val game_declared : Run_options.declared
+(** The {!game_option} as Dex Collection declares it: the save's game, [firered]
+    (the default) or [leafgreen]; the census wants only that game's version
+    exclusives ({!Frlg_series.Dex_needs}). *)
+
 val checks : line list -> string -> bool
 (** The species is a line's or one of its [also]: the census reads its summary
     for the star. *)

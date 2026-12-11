@@ -118,6 +118,76 @@ let test_evolve _ =
   assert_bool "a step from a stage not reached"
     (is_error (Dex_needs.decode_ledger ~where:"" bad))
 
+(* The National Dex's #152-#386 in the same file: each line evolving into a
+   stage keeps a copy for it, and no stage is also a line. *)
+let test_beyond_151 _ =
+  let lines = Result.get_ok (Dex_needs.load_lines ()) in
+  let line species =
+    List.find_opt
+      (fun (l : Frlg_actions.Census_ledger.line) -> l.species = species)
+      lines
+  in
+  let also species =
+    Option.map
+      (fun (l : Frlg_actions.Census_ledger.line) -> l.also)
+      (line species)
+  in
+  assert_that (List.length lines) (equal_to ~printer:string_of_int 162);
+  assert_that (also "slugma") (equal_to (Some [ "magcargo" ]));
+  assert_that (also "larvitar") (equal_to (Some [ "pupitar"; "tyranitar" ]));
+  assert_bool "Magcargo is Slugma's copy, not a line" (line "magcargo" = None);
+  assert_that
+    (List.filter
+       (fun (l : Frlg_actions.Census_ledger.line) ->
+         l.wanted <= List.length l.also
+         || List.exists (fun s -> line s <> None) l.also)
+       lines
+    |> List.map (fun (l : Frlg_actions.Census_ledger.line) -> l.species))
+    (equal_to ~printer:(String.concat ",") [])
+
+(* Either game may be run: a save wants its own game's version exclusives
+   (by the line's own species or the one it evolves or breeds from) and the
+   lines both games have, never the other game's. *)
+let test_version_exclusives _ =
+  let species game =
+    List.map
+      (fun (l : Frlg_actions.Census_ledger.line) -> l.species)
+      (Result.get_ok (Dex_needs.load_lines ~game ()))
+  in
+  let firered = species Dex_needs.Firered
+  and leafgreen = species Dex_needs.Leafgreen in
+  let has name list = List.mem name list in
+  assert_bool "FireRed wants Growlithe" (has "growlithe" firered);
+  assert_bool "FireRed does not want Vulpix" (not (has "vulpix" firered));
+  assert_bool "LeafGreen wants Vulpix" (has "vulpix" leafgreen);
+  assert_bool "LeafGreen does not want Growlithe"
+    (not (has "growlithe" leafgreen));
+  assert_bool "Azurill is LeafGreen's, by Marill"
+    (has "azurill" leafgreen && not (has "azurill" firered));
+  assert_bool "Elekid is FireRed's, by Electabuzz"
+    (has "elekid" firered && not (has "elekid" leafgreen));
+  assert_bool "both want Pikachu"
+    (has "pikachu" firered && has "pikachu" leafgreen);
+  assert_that
+    (List.length firered, List.length leafgreen)
+    (equal_to (162 - 15, 162 - 18));
+  let opts pairs =
+    Result.get_ok
+      (Run_options.check [ Frlg_actions.Census_ledger.game_declared ] pairs)
+  in
+  assert_bool "the game is FireRed when not given"
+    (Dex_needs.game_of_options Run_options.none = Ok Dex_needs.Firered);
+  assert_bool "--options game=leafgreen"
+    (Dex_needs.game_of_options (opts [ ("game", "leafgreen") ])
+    = Ok Dex_needs.Leafgreen);
+  let bad =
+    Yojson.Safe.from_string
+      {|{"format": "gamepilot-living-dex/1", "needs": [{"species": "ekans",
+         "wanted": 1, "only_in": "ruby"}]}|}
+  in
+  assert_bool "only_in names firered or leafgreen"
+    (is_error (Dex_needs.decode_ledger ~where:"" bad))
+
 let () =
   run_test_tt_main
     ("dex_needs"
@@ -127,4 +197,6 @@ let () =
            "also: the evolutions a census counts as the line" >:: test_also;
            "FireRed's lines" >:: test_frlg_lines;
            "evolve: each stage's steps" >:: test_evolve;
+           "the National Dex beyond #151" >:: test_beyond_151;
+           "only_in: each game's version exclusives" >:: test_version_exclusives;
          ])

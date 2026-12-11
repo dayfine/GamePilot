@@ -233,6 +233,7 @@ let dex_collection_options : Run_options.declared list =
       [
         Game_corner.coins_declared;
         Census_ledger.census_declared;
+        Census_ledger.game_declared;
         Evolve_catch.declared;
       ]
   @ trainer_id_options @ [ fly_slot_option ]
