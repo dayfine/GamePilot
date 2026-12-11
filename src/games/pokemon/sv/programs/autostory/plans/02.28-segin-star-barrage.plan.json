@@ -15,7 +15,7 @@
       {
         "id": "walk_to_gate",
         "kind": "walk",
-        "why": "walk to the base's gate, just south-east of where 02.27 ends (read at (1232, 293) standing at its bars by hand, 2026-12-06), pushing on into it pressing A until the talk, as the fork's \"enter the base\" (a marker to the south-east, directional, spamming A)",
+        "why": "walk to the base's gate, just south-east of where 02.27 ends (read at (1232, 293) standing at its bars by hand, 2026-12-06; 6 px: from the west wall the walk stopped 5 px short, at the bars, 2026-12-11), pushing on into it pressing A until the talk, as the fork's \"enter the base\" (a marker to the south-east, directional, spamming A)",
         "args": {
           "map": "west_province_one",
           "by": "on_foot",
@@ -25,7 +25,7 @@
             {
               "name": "base_gate",
               "to": [1232, 293],
-              "radius": 3
+              "radius": 6
             }
           ]
         }
