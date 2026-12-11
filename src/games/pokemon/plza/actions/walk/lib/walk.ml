@@ -24,13 +24,9 @@ let log_final_screen steps walk =
 
 type last_leg_result = Ended of outcome | Spent of int
 
-let talk_game_steps steps : Talk_prompt.game_steps =
-  {
-    submit = steps.submit;
-    read_screen = steps.read_screen;
-    log = steps.log;
-    log_detail = steps.log_detail;
-  }
+let talk_game_steps { submit; read_screen; log; log_detail; _ } :
+    Talk_prompt.game_steps =
+  { submit; read_screen; log; log_detail }
 
 (* How long a walk into a talk looks for the prompt after its last leg. *)
 let talk_tail_ms = 1000
@@ -60,13 +56,8 @@ let resolve_hit steps walk = function
       | Talk_prompt.Nothing_started -> None)
 
 let elapsed_since ~walk_only start_ms (screen : Walk_screen.t) =
-  let base =
-    match !start_ms with
-    | Some s -> s
-    | None ->
-        start_ms := Some screen.at_ms;
-        screen.at_ms
-  in
+  let base = Option.value !start_ms ~default:screen.at_ms in
+  if !start_ms = None then start_ms := Some base;
   Walk_inputs.walk_ms_of_hold ~walk_only (screen.at_ms -. base)
 
 let make_race_stop ~walk_only ~stop_on_battle ~start_ms ~streak ~check_stop ~hit
@@ -102,6 +93,21 @@ let flush_logs ctx =
     (List.rev !(ctx.pending));
   ctx.pending := []
 
+let check_after_finish ctx =
+  let screen = ctx.steps.read_screen () in
+  let streak =
+    Battle_stop.streak ~stop_on_battle:ctx.stop_on_battle !(ctx.streak) screen
+  in
+  ctx.streak := streak;
+  let hit =
+    if Battle_stop.holds streak then Some (Last_leg_end.Battle_hit ctx.budget)
+    else ctx.check_stop screen ~held_ms:ctx.budget
+  in
+  flush_logs ctx;
+  match Option.bind hit (resolve_hit ctx.steps ctx.walk) with
+  | Some outcome -> Ok (Ended outcome, streak)
+  | None -> Ok (Spent ctx.budget, streak)
+
 let rec race_loop ctx remaining =
   if remaining <= 0 then Ok (Spent ctx.budget, !(ctx.streak))
   else
@@ -118,7 +124,7 @@ let rec race_loop ctx remaining =
     flush_logs ctx;
     match (raced, !hit) with
     | Some screen, Some h -> finish_hit ctx screen h
-    | _ -> Ok (Spent ctx.budget, !(ctx.streak))
+    | _ -> check_after_finish ctx
 
 and finish_hit ctx screen h =
   match resolve_hit ctx.steps ctx.walk h with

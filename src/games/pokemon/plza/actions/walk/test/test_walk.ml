@@ -239,16 +239,10 @@ let until_cases =
     case "an end event before earliest_end_ms: passed on the way, walk on"
       (fun () ->
         scripted
-          [
-            platform 0.0;
-            screen ~fade_white:true 250.0;
-            screen ~fade_white:true 500.0;
-          ]
+          [ platform 0.0; screen ~fade_white:true 250.0; platform 500.0 ]
           (until ~earliest_end_ms:400 white [ leg 0.0 500 ]))
       "stick (0.00, 1.00) 500/0\n\
        log [PLZA] walk: the end event after 0 ms of the last leg, before its \
-       400 ms: passed on the way, on.\n\
-       log [PLZA] walk: the end event after 250 ms of the last leg, before its \
        400 ms: passed on the way, on.\n\
        walk_no_end: walk: no end event within 500 ms of the last leg";
     case "an end event past earliest_end_ms stops the continuous hold"
