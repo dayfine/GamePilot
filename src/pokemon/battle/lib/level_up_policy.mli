@@ -16,8 +16,10 @@ type move_rule = {
 
 type policy = {
   rules : move_rule list;
-      (** in the plan's order; the first that learns the move offered is taken,
-          any move no rule names is declined *)
+      (** in the plan's order; of the rules that learn the move offered, the
+          first whose move to forget is known and not kept is taken (several
+          name fallbacks for a member whose moves are not known ahead), any move
+          no rule names is declined *)
   evolve : bool;  (** let an evolution run; else cancel it with B *)
   keep : string list;
       (** moves never forgotten, slugs: a rule that would forget one is declined
