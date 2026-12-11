@@ -45,7 +45,8 @@
   test_one_island_harbor
   test_fixed_legs
   test_icefall_cave
-  test_level_change)
+  test_level_change
+  test_scene_removed_people)
  (modules
   test_route_target
   test_route_walk
@@ -62,7 +63,8 @@
   test_one_island_harbor
   test_fixed_legs
   test_icefall_cave
-  test_level_change)
+  test_level_change
+  test_scene_removed_people)
  (deps
   mgba.probes.jsonl
   menus.mgba.probes.jsonl
