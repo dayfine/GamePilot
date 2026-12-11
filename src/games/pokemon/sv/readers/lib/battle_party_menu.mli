@@ -11,6 +11,6 @@ val row_id : int -> string
     ({!Evolution_scene}). *)
 
 val read : Effects.measurements -> int option
-(** [Some slot] ([0..5]) when exactly one party row is bright yellow with blue
-    at most 35 (a yellow battle court reads blue about 57) and at least one
-    other row is solid dark navy; [None] otherwise. *)
+(** [Some slot] ([0..5]) when one row is a list's yellow (blue at most 35, solid
+    or no more textured in green than a name on it, unlike a fire move's
+    gradient) and at least one other row is navy; [None] otherwise. *)

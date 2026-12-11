@@ -9,20 +9,11 @@ let where = "gifts.json: "
 (* A gift:
    { "id": "xerneas-30th", "name": "Shiny Xerneas", "how": "code",
      "code": "CELEBRATE30TH", "expires": "2026-12-31",
-     "box_slot": { "box": 1, "slot": 1 },
      "home_boxes": [165, 164], "home_order": "left_to_right",
      "source": "https://www.nintendolife.com/..." } *)
 let fields =
   [
-    "id";
-    "name";
-    "how";
-    "code";
-    "expires";
-    "box_slot";
-    "home_boxes";
-    "home_order";
-    "source";
+    "id"; "name"; "how"; "code"; "expires"; "home_boxes"; "home_order"; "source";
   ]
 
 let ( let+ ) = F.( let+ )
@@ -50,12 +41,6 @@ let date ~where obj =
   | Ok d -> Ok d
   | Error e -> F.error "%sexpires: %s" where e
 
-let box_slot ~where obj : (C.box_slot, string) result =
-  let where = where ^ "box_slot." in
-  let* slot = F.int ~where "slot" obj in
-  let+ box = F.int ~where "box" obj in
-  { C.box; slot }
-
 let home_order ~where = function
   | "left_to_right" -> Ok Pokemon_home.Box_view.Left_to_right
   | "right_to_left" -> Ok Pokemon_home.Box_view.Right_to_left
@@ -69,20 +54,19 @@ let home_boxes ~where obj =
       | `Int b -> Ok b | _ -> F.error "%shome_boxes holds box numbers" where)
     (Option.value ~default:[] boxes)
 
-let pokemon_of ~where ~slot obj =
+let pokemon_of ~where obj =
   let* order = F.string ~where "home_order" obj in
   let* home_order = home_order ~where order in
-  let* home_boxes = home_boxes ~where obj in
-  let+ box_slot = box_slot ~where slot in
-  Some { C.box_slot; home_boxes; home_order }
+  let+ home_boxes = home_boxes ~where obj in
+  Some { C.home_boxes; home_order }
 
 let pokemon ~where obj =
-  let home_boxes = F.find "home_boxes" obj in
-  let* slot = F.object_opt ~where "box_slot" obj in
-  match (slot, home_boxes) with
-  | None, None when not (F.has "home_order" obj) -> Ok None
-  | Some slot, Some _ -> pokemon_of ~where ~slot obj
-  | _ -> F.error "%sbox_slot, home_boxes and home_order go together" where
+  let has_boxes = F.has "home_boxes" obj in
+  let has_order = F.has "home_order" obj in
+  match (has_boxes, has_order) with
+  | false, false -> Ok None
+  | true, true -> pokemon_of ~where obj
+  | _ -> F.error "%shome_boxes and home_order go together" where
 
 let gift ~where obj : (C.gift, string) result =
   let* () = known_fields ~where obj in
@@ -134,12 +118,12 @@ let check_code (g : C.gift) =
   | (Internet | Home), Some _ -> Error "only a code gift has a code"
   | (Internet | Home), None -> Ok ()
 
-let check_slot (g : C.gift) =
+let check_home (g : C.gift) =
   match g.pokemon with
-  | Some { box_slot = { box; slot }; home_boxes; _ }
-    when box < 1 || slot < 1 || slot > max_slot || home_boxes = []
+  | Some { home_boxes; _ }
+    when home_boxes = []
          || List.exists (fun b -> b < 1 || b > home_box_most) home_boxes ->
-      Error "box is 1 or more, slot 1 to 30, home_boxes some of 1 to 300"
+      Error "home_boxes is some of 1 to 300"
   | Some _ | None -> Ok ()
 
 let check_source (g : C.gift) =
@@ -152,7 +136,7 @@ let check_gift (g : C.gift) =
     (List.fold_left
        (fun acc check -> Result.bind acc (fun () -> check g))
        (Ok ())
-       [ check_id; check_code; check_slot; check_source ])
+       [ check_id; check_code; check_home; check_source ])
 
 let twice what keys =
   let sorted = List.sort compare keys in
@@ -164,9 +148,6 @@ let twice what keys =
   | Some k -> Error (Printf.sprintf "%s%s %s is given twice" where what k)
   | None -> Ok ()
 
-let slot_name (p : C.pokemon) =
-  Printf.sprintf "box %d slot %d" p.box_slot.box p.box_slot.slot
-
 let check (catalog : C.t) =
   let* () =
     List.fold_left
@@ -174,10 +155,14 @@ let check (catalog : C.t) =
       (Ok ()) catalog
   in
   let* () = twice "id" (List.map (fun (g : C.gift) -> g.id) catalog) in
-  twice "the"
-    (List.filter_map
-       (fun (g : C.gift) -> Option.map slot_name g.pokemon)
-       catalog)
+  let pokemon_count =
+    List.length (List.filter (fun (g : C.gift) -> g.pokemon <> None) catalog)
+  in
+  if pokemon_count > max_slot then
+    Error
+      (Printf.sprintf "%sat most %d Pokémon gifts fit in Box 1 (got %d)" where
+         max_slot pokemon_count)
+  else Ok ()
 
 let of_json json =
   let* catalog = decode json in

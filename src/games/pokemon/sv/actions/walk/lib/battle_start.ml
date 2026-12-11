@@ -81,7 +81,10 @@ let forward_until_overworld_gone ~race ~limit_ms =
 
 let story_game_steps (battle : Walk_wild_battle.game_steps) ~race =
   {
-    read_screen = battle.read_screen;
+    read_screen =
+      (fun () ->
+        let s = battle.read_screen () in
+        { dialog = s.dialog; overworld = s.overworld });
     read_battle_slot = battle.read_battle_slot;
     walk_forward_until_overworld_gone = forward_until_overworld_gone ~race;
     submit = battle.submit;

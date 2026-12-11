@@ -12,6 +12,20 @@
   gamepilot.sv_autostory_series))
 
 (test
+ (name test_map_check_bound)
+ (modules test_map_check_bound)
+ (deps
+  (glob_files ../../plans/*.plan.json))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.stick_walk
+  gamepilot.sv_rules
+  gamepilot.sv_walk
+  gamepilot.sv_engine
+  gamepilot.engine_series))
+
+(test
  (name test_opening_series)
  (modules test_opening_series)
  (deps

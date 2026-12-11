@@ -226,6 +226,17 @@
   gamepilot.frlg_actions))
 
 (test
+ (name test_party_field_move)
+ (modules test_party_field_move)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions))
+
+(test
  (name test_waterfall)
  (modules test_waterfall)
  (libraries

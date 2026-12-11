@@ -48,9 +48,12 @@ let between_slack_px = 25.0
 let midpoint (a : Leg.point) (b : Leg.point) : Leg.point =
   { x = (a.x +. b.x) /. 2.; y = (a.y +. b.y) /. 2. }
 
-(* A map screen that will not close stops the walk; any other failure leaves
+(* A map screen that will not close stops the walk, and so does a spent
+   map-check budget ({!Map_check_budget.per_walk}); any other failure leaves
    the overworld up, and the walk goes on as [fallback] says. *)
 let map_stuck_code = "overworld_failed"
+let budget_spent_code = "map_check_budget"
+let stops_walk code = code = map_stuck_code || code = budget_spent_code
 
 (* The map check's read of the player within [around]: [Ok None] when it
    fails with the overworld back, and the walk goes on as [fallback] says. *)
@@ -61,7 +64,7 @@ let map_check steps ~around ~fallback =
         (Printf.sprintf "the map check read %s: going on from it."
            (point_text (Some p)));
       Ok (Some p)
-  | Error c when c.code = map_stuck_code -> Error c
+  | Error c when stops_walk c.code -> Error c
   | Error c ->
       steps.log
         (Printf.sprintf "the map check failed (%s); %s." c.code fallback);
@@ -100,6 +103,9 @@ let read_near_from steps ~reach ~from ~hold_ms =
         go (left - 1) pos))
   in
   go implausible_reads None
+
+(* One: a repeated jump's map check. *)
+let read_near_map_checks = 1
 
 let read_near steps ~reach ~from ~hold_ms =
   Result.map fst (read_near_from steps ~reach ~from ~hold_ms)
@@ -147,6 +153,9 @@ let far_start_on_map steps (w : Leg.waypoint) p =
   | Some _ -> Ok checked
   | None ->
       start_read_left steps w ~left:(implausible_reads - 1) ~last:(Some w.pin)
+
+(* One: a far first read's map check. *)
+let start_read_map_checks = 1
 
 let start_read steps (w : Leg.waypoint) ~last =
   let* pos = steps.read_position ~last in
@@ -210,6 +219,9 @@ let read_again_near steps ~hold_px ~reach ~reckoned =
            (point_text again));
       map_check steps ~around:(reckoned, reach)
         ~fallback:(from_reckoned reckoned)
+
+(* One: [check_reckoned]'s map check. *)
+let check_reckoned_map_checks = 1
 
 (* [p] stands within {!reckon_tolerance_px} of [reckoned], or stopped short
    by {!Sidestep.stuck} (the walk steps aside). Otherwise the minimap is read

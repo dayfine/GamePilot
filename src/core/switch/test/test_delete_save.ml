@@ -53,6 +53,17 @@ let to_caution ?(picture = native) key () =
 
 let confirm () = Delete_save.confirm ~log:ignore ~picture:native
 
+let run_delete ?(picture = native) c key () =
+  S.play ~presses:S.presses_counted ~start:S.Home_fire_red_last (console c)
+    (fun () ->
+      match
+        Delete_save.delete ~log:ignore ~picture Fire_red.tile
+          { key; icon_png = "png" }
+      with
+      | Ok Deleted -> "deleted"
+      | Ok Not_in_list -> "not_in_list"
+      | Error e -> "error: " ^ e)
+
 (* Close, then the presses to the list but its last A (counted with the A on
    the first row that follows it). *)
 let to_list = "X x13, A, Down, Right, Left, A, Up, Down x7, A, Down"
@@ -111,4 +122,28 @@ let () =
         (run S.Caution_red_selected { za_first with deletes = false } confirm)
         "error: A on the red button, then no \"Successfully deleted save \
          data.\"; A; ends on Caution (red selected)";
+      case "delete Z-A on first row: deletes and returns to HOME"
+        (run_delete za_first "plza")
+        ("deleted; " ^ to_list
+       ^ ", A x3, Up, A x2, Home; ends on HOME (BDSP last)");
+      case "delete Z-A on third row: backs out of two other games, then deletes"
+        (run_delete
+           { za_first with rows = [| "violet"; "firered"; "plza" |] }
+           "plza")
+        ("deleted; " ^ to_list
+       ^ ", A x2, B, Down, A, B, Down, A x2, Up, A x2, Home; ends on HOME \
+          (BDSP last)");
+      case "delete Z-A with greyed red button: stops without pressing delete"
+        (run_delete { za_first with red_after = None } "plza")
+        ("error: the red Delete Save Data button stayed greyed; nothing \
+          deleted; " ^ to_list ^ ", A x3; ends on Caution (greyed)");
+      case "delete Z-A not in list: passes as not_in_list and returns to HOME"
+        (run_delete { za_first with rows = [| "violet"; "firered" |] } "plza")
+        ("not_in_list; " ^ to_list
+       ^ ", A x2, B, Down, A, B, Down, A, B, Down, A, B, Down, A, B, Down, A, \
+          B, Down, Home; ends on HOME (BDSP last)");
+      case "delete with GBA picture: refused before any press"
+        (run_delete ~picture:Fire_red.nso_gba_picture za_first "plza")
+        "error: delete-save reads System Settings on the whole frame: run the \
+         daemon with --viewport native; no press; ends on HOME (FireRed last)";
     ]

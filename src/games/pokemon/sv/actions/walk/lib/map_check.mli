@@ -3,9 +3,8 @@
     The map is opened, its view fixed and zoomed as the fork does
     (Programs/PokemonSV_MenuNavigation.cpp,
     AutoStory/PokemonSV_AutoStoryTools.cpp), read up to {!reads} times until a
-    read stands or repeats, then closed.
-
-    Not in the fork, which never reads the player's place on the map. *)
+    read stands or repeats, then closed; a tutorial page is turned only if it
+    reads. Not in the fork, which never reads the player's place on the map. *)
 
 type game_steps = {
   menu : Overworld_menu.game_steps;

@@ -60,6 +60,12 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 | Program | Id | Runs on | What it does |
 |---|---|---|---|
 | [AutoStory](swsh/autostory.md) | `swsh.autostory` | the Switch | Plays the Sword and Shield story checkpoint by checkpoint to unlock the Crown Tundra DLC. |
+
+### [Nintendo Switch](switch/README.md)
+
+| Program | Id | Runs on | What it does |
+|---|---|---|---|
+| [Delete Save Data](switch/delete-save.md) | `switch.delete-save` | the Switch | Deletes one game's save data from System Settings and returns to HOME. |
 <!-- /generated -->
 
 The Mail Glitch has a second page for its last checkpoint:

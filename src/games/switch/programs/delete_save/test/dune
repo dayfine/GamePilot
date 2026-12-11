@@ -1,0 +1,8 @@
+(tests
+ (names test_delete_save_game)
+ (deps
+  (glob_files ../plans/*.plan.json))
+ (libraries
+  gamepilot.table_test
+  gamepilot.switch
+  gamepilot.switch_delete_save))

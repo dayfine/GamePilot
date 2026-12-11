@@ -1,7 +1,6 @@
 open Sv_rules.Walk_args
 open Engine_plan_format.Plan_fields
 module F = Json_field
-module Route_decode = Engine_plan_format.Waypoint_route_decode
 
 let ( let* ) = F.( let* )
 let ( let+ ) = F.( let+ )
@@ -104,52 +103,6 @@ let travel ~where args =
   let* name = F.string_opt ~where "by" args in
   match name with None -> Ok On_foot | Some name -> travel_of_word ~where name
 
-let to_walk_waypoint (w : Stick_walk.Map_leg.waypoint) : waypoint =
-  {
-    name = w.name;
-    pin = { x = w.pin.x; y = w.pin.y };
-    stop_radius = w.stop_radius;
-  }
-
-let start_opt ~where args =
-  match List.assoc_opt "start" args with
-  | None -> Ok None
-  | Some (`List [ a; b ]) -> (
-      match (num_of_json a, num_of_json b) with
-      | Some x, Some y -> Ok (Some { x; y })
-      | _ -> F.error "%sstart must be [x, y] numbers." where)
-  | Some _ -> F.error "%sstart must be [x, y] numbers." where
-
-(* A ride's [dash_from_px]: a positive number of minimap px. *)
-let dash_from_px ~where args =
-  match List.assoc_opt "dash_from_px" args with
-  | None -> Ok None
-  | Some json -> (
-      match num_of_json json with
-      | Some px when Float.is_finite px && px > 0. -> Ok (Some px)
-      | _ -> F.error "%sdash_from_px must be a positive number." where)
-
-let route_path ~where args =
-  let* map = F.string ~where "map" args in
-  if String.trim map = "" then F.error "%smap must not be empty." where
-  else
-    (* [by] is the walk's travel ({!travel}), not the engine's move method. *)
-    let* start = start_opt ~where args in
-    let* dash_from_px = dash_from_px ~where args in
-    let+ { waypoints; _ } =
-      Route_decode.route ~where
-        (List.filter
-           (fun (k, _) -> not (List.mem k [ "start"; "by"; "dash_from_px" ]))
-           args)
-    in
-    Route
-      {
-        map;
-        start;
-        waypoints = List.map to_walk_waypoint waypoints;
-        dash_from_px;
-      }
-
 let has_field key args = List.mem_assoc key args
 
 let check_stick_move ~where idx a b hold_ms =
@@ -232,7 +185,7 @@ let path ~where args =
       else
         let+ legs = Engine_plan_format.Stick_leg_decode.legs ~where args in
         Legs legs
-  | false, true, false -> route_path ~where args
+  | false, true, false -> Route_path_decode.route_path ~where args
   | false, false, true -> sticks_path ~where args
   | false, false, false ->
       F.error "%sneeds \"legs\", \"route\", or \"sticks\"." where

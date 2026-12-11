@@ -25,6 +25,9 @@ type rules =
   | Pokemon_home_dex_sync_sv
   | Sv_dex_rewards
   | Plza_gifts
+  | Switch_delete_save
+      (** Switch System Settings delete-save plan (Switch_delete_save_series).
+      *)
   | Bdsp_underground
   | Bdsp_static_rng
   | Bdsp_battle_catch
@@ -42,6 +45,7 @@ type category =
   | Shiny_hunting  (** RNG manipulation and shiny hunts. *)
   | Gifts  (** Mystery Gift claiming. *)
   | Storage  (** Pokémon HOME box transfers. *)
+  | System  (** Nintendo Switch system utilities. *)
 
 type switch = {
   title : string;  (** As the ctl usage names it: ["FireRed"]. *)

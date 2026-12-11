@@ -132,45 +132,43 @@ let settle steps run slots =
 let pokemon_gifts run keep =
   List.filter_map
     (fun ((g : C.gift), o) ->
-      match g.pokemon with Some p when keep o -> Some (g, p) | _ -> None)
+      if g.pokemon <> None && keep o then Some g else None)
     run.outcomes
-
-let slots gifts = List.map (fun (_, (p : C.pokemon)) -> p.box_slot) gifts
 
 (* Before the claims, the Boxes settled with the slots of the Pokémon gifts
    not expired nor received in HOME: a gift an earlier run left in party slot 6
    goes to the first empty one, and each slot is read. *)
 let settle_boxes steps run =
-  let due ((g : C.gift), _) =
-    g.how <> Home && not (C.expired ~today:run.today g)
-  in
-  match List.filter due (pokemon_gifts run (fun _ -> true)) with
+  let due (g : C.gift) = g.how <> Home && not (C.expired ~today:run.today g) in
+  match
+    C.assign_slots (List.filter due (pokemon_gifts run (fun _ -> true)))
+  with
   | [] ->
       steps.log "No Pokémon gift due: the Boxes not opened.";
       Ok ()
-  | gifts ->
-      let* reads = settle steps run (slots gifts) in
+  | assigned ->
+      let* reads = settle steps run (List.map snd assigned) in
       run.before <- reads;
       Ok ()
 
 (* A gift received now, its slot read after the claims; a slot that held a
    Pokémon before them holds something else. *)
-let not_in_place run reads ((g : C.gift), (p : C.pokemon)) =
-  let held_before = List.assoc_opt p.box_slot run.before = Some Filled in
-  match List.assoc_opt p.box_slot reads with
+let not_in_place run reads ((g : C.gift), (slot : C.box_slot)) =
+  let held_before = List.assoc_opt slot run.before = Some Filled in
+  match List.assoc_opt slot reads with
   | _ when held_before ->
-      Some (g, slot_name p.box_slot ^ " held a Pokémon before the claims")
+      Some (g, slot_name slot ^ " held a Pokémon before the claims")
   | Some Gift_boxes.Filled -> None
-  | Some r -> Some (g, slot_name p.box_slot ^ " " ^ read_text r)
-  | None -> Some (g, slot_name p.box_slot ^ " not read")
+  | Some r -> Some (g, slot_name slot ^ " " ^ read_text r)
+  | None -> Some (g, slot_name slot ^ " not read")
 
 let missing_text missing =
   String.concat "; "
     (List.map (fun ((g : C.gift), why) -> g.id ^ ": " ^ why) missing)
 
 (* The gifts read out of place failed, the run stopped. *)
-let check_in_place run reads gifts =
-  match List.filter_map (not_in_place run reads) gifts with
+let check_in_place run reads assigned =
+  match List.filter_map (not_in_place run reads) assigned with
   | [] -> Ok ()
   | missing ->
       List.iter (fun (g, why) -> set run g (Failed why)) missing;
@@ -179,13 +177,13 @@ let check_in_place run reads gifts =
 (* After the claims: each Pokémon gift received now in its slot, which held no
    Pokémon at [settle_boxes] (the player's own, or a gift received before). *)
 let check_gift_slots steps run =
-  match pokemon_gifts run (fun o -> o = Claimed) with
+  match C.assign_slots (pokemon_gifts run (fun o -> o = Claimed)) with
   | [] ->
       steps.log "No Pokémon received: no box slot to check.";
       Ok ()
-  | gifts ->
-      let* reads = settle steps run (slots gifts) in
-      check_in_place run reads gifts
+  | assigned ->
+      let* reads = settle steps run (List.map snd assigned) in
+      check_in_place run reads assigned
 
 (* Saved when a gift was received or a Pokémon moved. *)
 let save_progress steps run =

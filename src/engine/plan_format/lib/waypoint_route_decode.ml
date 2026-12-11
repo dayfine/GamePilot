@@ -50,27 +50,29 @@ let radius ~where w =
 
 let known_fields = [ "name"; "to"; "radius" ]
 
-let only_known ~where w =
-  match List.find_opt (fun (k, _) -> not (List.mem k known_fields)) w with
+let only_known ~game_fields ~where w =
+  let fields = known_fields @ game_fields in
+  match List.find_opt (fun (k, _) -> not (List.mem k fields)) w with
   | None -> Ok ()
   | Some (k, _) ->
-      F.error "%s%s is not a waypoint field (name, to, radius)." where k
+      F.error "%s%s is not a waypoint field (%s)." where k
+        (String.concat ", " fields)
 
-let waypoint ~where w : (Map_leg.waypoint, string) result =
-  let* () = only_known ~where w in
+let waypoint ~game_fields ~where w : (Map_leg.waypoint, string) result =
+  let* () = only_known ~game_fields ~where w in
   let* name = F.string ~where "name" w in
   let* pin = point ~where w in
   let* stop_radius = radius ~where w in
   Ok { Map_leg.name; pin; stop_radius }
 
-let waypoints ~where args =
+let waypoints ~game_fields ~where args =
   let* rows = F.field ~where "route" args in
   match rows with
   | `List [] -> F.error "%sroute has no waypoints." where
-  | `List _ -> F.records ~where "route" args waypoint
+  | `List _ -> F.records ~where "route" args (waypoint ~game_fields)
   | _ -> F.error "%sroute is not a list of waypoints." where
 
-let route ~where args =
-  let* waypoints = waypoints ~where args in
+let route ?(game_fields = []) ~where args =
+  let* waypoints = waypoints ~game_fields ~where args in
   let* by = by ~where args in
   Ok { by; waypoints }
