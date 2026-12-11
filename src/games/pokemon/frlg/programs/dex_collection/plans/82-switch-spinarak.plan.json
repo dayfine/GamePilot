@@ -15,11 +15,18 @@
         "id": "spinarak",
         "fragment": "sevii_wild_rng_grass_catch",
         "args": {
+          "spot": "pattern_bush_east_grass",
+          "location": "pattern_bush",
+          "species": "spinarak"
+        }
+      },
+      {
+        "id": "spinarak",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
           "island": "SixIsland",
           "landing": "six_island_center_outside",
           "harbor": "six_island_harbor_sailor",
-          "spot": "pattern_bush_east_grass",
-          "location": "pattern_bush",
           "species": "spinarak"
         }
       }

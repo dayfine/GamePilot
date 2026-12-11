@@ -14,11 +14,18 @@
         "id": "qwilfish",
         "fragment": "sevii_wild_rng_fish_catch",
         "args": {
+          "shore": "water_path_south_shore",
+          "location": "water_path",
+          "species": "qwilfish"
+        }
+      },
+      {
+        "id": "qwilfish",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
           "island": "SixIsland",
           "landing": "six_island_center_outside",
           "harbor": "six_island_harbor_sailor",
-          "shore": "water_path_south_shore",
-          "location": "water_path",
           "species": "qwilfish"
         }
       }
@@ -29,6 +36,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "FireRed only. Needs the Rainbow Pass with Six Island visited (sevii_story 15a), Fly (--options fly_slot=N), Surf and the Super Rod. The party is five; the catch joins as the sixth and is stored at Vermilion's PC. The shore is a few steps in from Six Island, out of the trainers' sight."
+    "notes": "FireRed only. Needs the Rainbow Pass with Six Island visited (sevii_story 15a), Fly (--options fly_slot=N) and the Super Rod. The party is five; the catch joins as the sixth and is stored at Vermilion's PC. The shore is a few steps in from Six Island, out of the trainers' sight."
   }
 }

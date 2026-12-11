@@ -14,11 +14,18 @@
         "id": "wooper",
         "fragment": "sevii_wild_rng_grass_catch",
         "args": {
+          "spot": "ruin_valley_east_grass",
+          "location": "ruin_valley",
+          "species": "wooper"
+        }
+      },
+      {
+        "id": "wooper",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
           "island": "SixIsland",
           "landing": "six_island_center_outside",
           "harbor": "six_island_harbor_sailor",
-          "spot": "ruin_valley_east_grass",
-          "location": "ruin_valley",
           "species": "wooper"
         }
       }

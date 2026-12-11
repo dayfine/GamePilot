@@ -259,7 +259,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 84-switch-heracross | From anywhere outdoors in Kanto: Heracross in Six Island's Pattern Bush (20% grass, Lv 15-30) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 85-switch-qwilfish | From anywhere outdoors in Kanto: Qwilfish on Six Island's Water Path (40% Super Rod, Lv 15-25, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 
-<!-- plans: 3e4df4aac2d7 -->
+<!-- plans: 5cc2edcb6bbd -->
 <!-- /generated -->
 
 
