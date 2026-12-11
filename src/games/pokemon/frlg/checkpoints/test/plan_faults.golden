@@ -1425,7 +1425,8 @@ below_agathas_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAI
 == autostory/plans/20.05-league-lance.plan.json
 below_champions_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on PokemonLeague_LancesRoom (6, 6) west, not the target
 == birth_island/plans/00-to-birth-island.plan.json
-to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
 to_birth_island_exterior: late warp fade: 1 variants, 0 fail
 to_birth_island_exterior: slow fade-in after every warp: 1 variants, 0 fail
 to_birth_island_exterior: warp no-op once: 1 variants, 0 fail
@@ -2639,7 +2640,8 @@ to_4f_clerk: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no
 to_4f_clerk.walk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity_DepartmentStore_4F (4, 11) south, reckoned on CeladonCity_DepartmentStore_4F (3, 11) south
 to_1f_save_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_4F (6, 2) east, not the target
 == navel_rock/plans/00-to-navel-rock.plan.json
-to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
 == navel_rock/plans/01-ho-oh-front.plan.json
 to_ho_oh_step: late warp fade: 1 variants, 0 fail
 to_ho_oh_step: slow fade-in after every warp: 1 variants, 0 fail
@@ -2834,7 +2836,8 @@ below_celio: warp no-op once: 1 variants, 0 fail
 below_celio: warp no-op: 1 variants, 0 fail
 below_celio: dropped turn tap: 2 variants, 0 fail
 == sevii_story/plans/11-to-four-island.plan.json
-to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
 == sevii_story/plans/12-icefall-hm07.plan.json
 onto_four_island: late warp fade: 1 variants, 0 fail
 onto_four_island: slow fade-in after every warp: 1 variants, 0 fail
@@ -2878,6 +2881,32 @@ beside_hm07: warp no-op: 1 variants, 0 fail
 beside_hm07: dropped turn tap: 3 variants, 0 fail
 beside_hm07: wild battle, flash seen late: 2 variants, 0 fail
 beside_hm07: wild battle seen after a hold to a wall: 2 variants, 2 fail; first: wild step 2 (FourIsland_IcefallCave_B1F (17, 15)): FAILED: no_warp_fade: no fade after the hold onto the warp
+== sevii_story/plans/14-icefall-lorelei.plan.json
+slide_to_west_wall: wild battle: 4 variants, 0 fail
+slide_to_west_wall: wild battle, flash missed: 4 variants, 3 fail; first: wild step 1 (FourIsland_IcefallCave_1F (13, 17)): FAILED: a violation on the way: the D-pad held west into a battle.
+slide_to_west_wall: dropped turn tap: 2 variants, 0 fail
+slide_to_west_wall: wild battle, flash seen late: 3 variants, 0 fail
+to_entrance_bank: wild battle: 2 variants, 0 fail
+to_entrance_bank: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (FourIsland_IcefallCave_Entrance (11, 22)): FAILED: on FourIsland_IcefallCave_Entrance (11, 22) east, reckoned on FourIsland_IcefallCave_Entrance (12, 22) east
+to_entrance_bank: late warp fade: 1 variants, 0 fail
+to_entrance_bank: slow fade-in after every warp: 1 variants, 0 fail
+to_entrance_bank: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_entrance_bank: warp no-op: 1 variants, 0 fail
+to_entrance_bank: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_entrance_bank: wild battle, flash seen late: 2 variants, 0 fail
+to_entrance_bank: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 1 (FourIsland_IcefallCave_Entrance (11, 22)): FAILED: on FourIsland_IcefallCave_Entrance (11, 22) east, reckoned on FourIsland_IcefallCave_Entrance (12, 22) east
+below_falls: wild battle: 3 variants, 1 fail; first: wild step 4 (FourIsland_IcefallCave_Entrance (17, 22)): FAILED: on FourIsland_IcefallCave_Entrance (17, 22) north, reckoned on FourIsland_IcefallCave_Entrance (17, 21) north
+below_falls: wild battle, flash missed: 3 variants, 2 fail; first: wild step 1 (FourIsland_IcefallCave_Entrance (14, 22)): FAILED: on FourIsland_IcefallCave_Entrance (14, 22) east, reckoned on FourIsland_IcefallCave_Entrance (17, 21) north
+below_falls: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_IcefallCave_Entrance (17, 22) north, reckoned on FourIsland_IcefallCave_Entrance (17, 21) north
+below_falls: wild battle, flash seen late: 2 variants, 0 fail
+below_lorelei_row: wild battle: 7 variants, 1 fail; first: wild step 4 (FourIsland_IcefallCave_Entrance (17, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
+below_lorelei_row: wild battle, flash missed: 7 variants, 6 fail; first: wild step 1 (FourIsland_IcefallCave_Entrance (17, 12)): FAILED: no_warp_fade: no fade after the hold onto the warp
+below_lorelei_row: late warp fade: 1 variants, 0 fail
+below_lorelei_row: slow fade-in after every warp: 1 variants, 0 fail
+below_lorelei_row: warp no-op once: 2 variants, 0 fail
+below_lorelei_row: warp no-op: 2 variants, 0 fail
+below_lorelei_row: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+below_lorelei_row: wild battle, flash seen late: 4 variants, 0 fail
 == supplies/plans/su-01.plan.json
 lavender_mart_clerk: late warp fade: 1 variants, 0 fail
 lavender_mart_clerk: slow fade-in after every warp: 1 variants, 0 fail
@@ -2931,12 +2960,12 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 1 fail; first: wild step 3 (Route10 (12, 8)): FAILED: on Route10 (12, 8) north, not the target
-== wild battle: 1295 variants, 187 fail, on 96 route events
-== wild battle, flash missed: 1295 variants, 1153 fail, on 168 route events
-== late warp fade: 317 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 317 variants, 0 fail, on 0 route events
-== warp no-op once: 463 variants, 41 fail, on 32 route events
-== warp no-op: 463 variants, 0 fail, on 0 route events
-== dropped turn tap: 1689 variants, 808 fail, on 526 route events
-== wild battle, flash seen late: 800 variants, 154 fail, on 72 route events
-== wild battle seen after a hold to a wall: 243 variants, 243 fail, on 92 route events
+== wild battle: 1311 variants, 189 fail, on 98 route events
+== wild battle, flash missed: 1311 variants, 1165 fail, on 172 route events
+== late warp fade: 319 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 319 variants, 0 fail, on 0 route events
+== warp no-op once: 466 variants, 42 fail, on 33 route events
+== warp no-op: 466 variants, 0 fail, on 0 route events
+== dropped turn tap: 1699 variants, 817 fail, on 532 route events
+== wild battle, flash seen late: 811 variants, 154 fail, on 72 route events
+== wild battle seen after a hold to a wall: 244 variants, 244 fail, on 93 route events

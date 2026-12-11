@@ -10,9 +10,7 @@ module P = Living_dex_plan
 
 type fake_state = {
   mutable cur_box : int;
-  mutable on_title : bool;
-  mutable row : int;
-  mutable col : int;
+  mutable at : Box_hand.spot;
   mutable holding : string option;
   mutable menu_open : bool;
   mutable visited_box3_pos0 : bool;
@@ -26,9 +24,7 @@ let make_fake ~start_box initial =
   let st =
     {
       cur_box = start_box;
-      on_title = false;
-      row = 0;
-      col = 0;
+      at = Slot 0;
       holding = None;
       menu_open = false;
       visited_box3_pos0 = false;
@@ -36,37 +32,18 @@ let make_fake ~start_box initial =
       board;
     }
   in
-  let pos () = (st.row * 6) + st.col in
+  let pos () = match st.at with Slot p -> p | _ -> -1 in
   let check_ace () =
-    if (not st.on_title) && st.cur_box = 3 && pos () = 0 then
-      st.visited_box3_pos0 <- true
+    if st.cur_box = 3 && st.at = Slot 0 then st.visited_box3_pos0 <- true
   in
   let press = function
-    | Wire.Up ->
-        if st.on_title then ()
-        else if st.row = 0 then st.on_title <- true
-        else (
-          st.row <- st.row - 1;
-          check_ace ())
-    | Wire.Down ->
-        if st.on_title then (
-          st.on_title <- false;
-          st.row <- 0;
-          st.col <- 2)
-        else if st.row < 4 then st.row <- st.row + 1;
+    | Wire.Left when st.at = Title ->
+        st.cur_box <- (if st.cur_box = 1 then 14 else st.cur_box - 1)
+    | Wire.Right when st.at = Title ->
+        st.cur_box <- (if st.cur_box = 14 then 1 else st.cur_box + 1)
+    | (Wire.Up | Wire.Down | Wire.Left | Wire.Right | Wire.Start) as b ->
+        Option.iter (fun s -> st.at <- s) (Box_hand.step st.at b);
         check_ace ()
-    | Wire.Left ->
-        if st.on_title then
-          st.cur_box <- (if st.cur_box = 1 then 14 else st.cur_box - 1)
-        else (
-          st.col <- (if st.col = 0 then 5 else st.col - 1);
-          check_ace ())
-    | Wire.Right ->
-        if st.on_title then
-          st.cur_box <- (if st.cur_box = 14 then 1 else st.cur_box + 1)
-        else (
-          st.col <- (if st.col = 5 then 0 else st.col + 1);
-          check_ace ())
     | Wire.A ->
         if not st.menu_open then st.menu_open <- true
         else (
@@ -95,7 +72,7 @@ let make_fake ~start_box initial =
     {
       open_move_pokemon = (fun () -> ());
       press;
-      is_stars = (fun () -> st.on_title && st.cur_box = 1);
+      is_stars = (fun () -> st.at = Title && st.cur_box = 1);
       read_species = (fun () -> Hashtbl.find_opt st.board (st.cur_box, pos ()));
       read_menu_row0;
       close = (fun () -> st.closed <- true);

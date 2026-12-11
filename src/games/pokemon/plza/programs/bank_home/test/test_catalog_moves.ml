@@ -48,15 +48,15 @@ let nth n =
        (fun (t : Moves.t) -> { t with moves = [ List.nth t.moves n ] })
        (Moves.of_catalog ~today catalog))
 
-(* The catalog with the Xerneas' slot moved to [(box, slot)]. *)
-let xerneas_at ?(box = 1) slot =
-  List.map
-    (fun (g : C.gift) ->
-      match g.pokemon with
-      | Some p when g.id = "xerneas-30th" ->
-          { g with pokemon = Some { p with box_slot = { box; slot } } }
-      | _ -> g)
-    catalog
+(* Seven live Pokémon gifts: slot 7 lands in row 1 col 0. *)
+let seven_pokemon =
+  let base = List.hd catalog in
+  List.init 7 (fun i -> { base with id = Printf.sprintf "gift-%d" (i + 1) })
+
+(* More than 30 live Pokémon gifts: rejected because Box 1 holds 30. *)
+let thirty_one_pokemon =
+  let base = List.hd catalog in
+  List.init 31 (fun i -> { base with id = Printf.sprintf "gift-%d" (i + 1) })
 
 (* The catalog with the Xerneas a HOME gift, which claim-gifts reports "not
    supported" and never claims. *)
@@ -77,38 +77,51 @@ let plan_check () =
 let () =
   Table_test.run "catalog_moves"
     [
-      case "the catalog's first Pokémon: Vivillon from slot 2"
+      case "the catalog's first Pokémon: Vivillon from slot 3"
         (fun () -> nth 0)
-        "Vivillon (Poké Ball Pattern) box 1 row 0 col 1 boxes 166,167 \
+        "Vivillon (Poké Ball Pattern) box 1 row 0 col 2 boxes 166,167 \
          right_to_left";
       case "the catalog's second Pokémon: Xerneas from slot 1"
         (fun () -> nth 1)
         "Shiny Xerneas (30th anniversary) box 1 row 0 col 0 boxes 165,164 \
          left_to_right";
+      case "the catalog's third Pokémon: Yveltal from slot 2"
+        (fun () -> nth 2)
+        "Shiny Yveltal (holiday) box 1 row 0 col 1 boxes 168,169 left_to_right";
       case "items are not moved"
         (fun () ->
           string_of_int
             (List.length (Result.get_ok (Moves.of_catalog ~today catalog)).moves))
-        "2";
-      case "a slot in row 2 (slot 7) is supported"
-        (fun () -> text (Moves.of_catalog ~today (xerneas_at 7)))
-        "Vivillon (Poké Ball Pattern) box 1 row 0 col 1 boxes 166,167 \
-         right_to_left; Shiny Xerneas (30th anniversary) box 1 row 1 col 0 \
-         boxes 165,164 left_to_right";
-      case "a slot outside Box 1 is rejected"
-        (fun () -> text (Moves.of_catalog ~today (xerneas_at ~box:2 1)))
-        "error: xerneas-30th: Box 2 slot 1 is not in Box 1 (slots 1 to 30)";
+        "3";
+      case "a slot in row 2 (7th Pokémon in slot 7) is supported"
+        (fun () ->
+          let first =
+            List.hd
+              (Result.get_ok (Moves.of_catalog ~today seven_pokemon)).moves
+          in
+          move_text first)
+        "Vivillon (Poké Ball Pattern) box 1 row 1 col 0 boxes 166,167 \
+         right_to_left";
+      case "more than 30 Pokémon in Box 1 is rejected"
+        (fun () -> text (Moves.of_catalog ~today thirty_one_pokemon))
+        "error: gift-1: Box 1 slot 31 is not in Box 1 (slots 1 to 30)";
       case "no Pokémon at all"
         (fun () -> text (Moves.of_catalog ~today items_only))
         "error: the gift catalog has no Pokémon to move";
-      case "on the Xerneas' last day: both moved"
+      case "on the Xerneas' last day: all three moved"
         (fun () -> text (moves_on "2027-01-07"))
-        "Vivillon (Poké Ball Pattern) box 1 row 0 col 1 boxes 166,167 \
+        "Vivillon (Poké Ball Pattern) box 1 row 0 col 2 boxes 166,167 \
          right_to_left; Shiny Xerneas (30th anniversary) box 1 row 0 col 0 \
-         boxes 165,164 left_to_right";
-      case "the day after: the Xerneas skipped, as claim-gifts skips it"
+         boxes 165,164 left_to_right; Shiny Yveltal (holiday) box 1 row 0 col \
+         1 boxes 168,169 left_to_right";
+      case "the day after: Xerneas skipped, Vivillon and Yveltal shift to 2,1"
         (fun () -> text (moves_on "2027-01-08"))
         "Vivillon (Poké Ball Pattern) box 1 row 0 col 1 boxes 166,167 \
+         right_to_left; Shiny Yveltal (holiday) box 1 row 0 col 0 boxes \
+         168,169 left_to_right";
+      case "past Yveltal's last day too: Vivillon alone shifts to slot 1"
+        (fun () -> text (moves_on "2027-02-05"))
+        "Vivillon (Poké Ball Pattern) box 1 row 0 col 0 boxes 166,167 \
          right_to_left";
       case "the day after: the skip's log line"
         (fun () -> skipped_on "2027-01-08")
@@ -120,13 +133,15 @@ let () =
         "a gift claim-gifts cannot claim, not expired: still moved, so its \
          empty slot fails the bank"
         (fun () -> text (Moves.of_catalog ~today xerneas_by_home))
-        "Vivillon (Poké Ball Pattern) box 1 row 0 col 1 boxes 166,167 \
+        "Vivillon (Poké Ball Pattern) box 1 row 0 col 2 boxes 166,167 \
          right_to_left; Shiny Xerneas (30th anniversary) box 1 row 0 col 0 \
-         boxes 165,164 left_to_right";
+         boxes 165,164 left_to_right; Shiny Yveltal (holiday) box 1 row 0 col \
+         1 boxes 168,169 left_to_right";
       case "every Pokémon expired: nothing to move"
         (fun () -> text (moves_on "2027-02-26"))
         "error: every Pokémon gift of the catalog has expired, nothing to \
          move: Skipping vivillon-poke-ball: its last day was 2027-02-25. \
-         Skipping xerneas-30th: its last day was 2027-01-07.";
+         Skipping xerneas-30th: its last day was 2027-01-07. Skipping \
+         yveltal-holiday: its last day was 2027-02-04.";
       case "the program's plan checks" plan_check "ok";
     ]

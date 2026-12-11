@@ -6,12 +6,13 @@ type t = { moves : M.t list; skipped : string list }
 
 let slots_per_box = B.columns * B.slot_rows
 
-let move (g : C.gift) (p : C.pokemon) : (M.t, string) result =
-  let slot = p.box_slot.slot in
-  if p.box_slot.box <> 1 || slot < 1 || slot > slots_per_box then
+let move (g : C.gift) (box_slot : C.box_slot) (p : C.pokemon) :
+    (M.t, string) result =
+  let slot = box_slot.slot in
+  if box_slot.box <> 1 || slot < 1 || slot > slots_per_box then
     Error
       (Printf.sprintf "%s: Box %d slot %d is not in Box 1 (slots 1 to %d)" g.id
-         p.box_slot.box slot slots_per_box)
+         box_slot.box slot slots_per_box)
   else
     let index = slot - 1 in
     Ok
@@ -27,9 +28,11 @@ let all_ok results =
     (fun m acc -> Result.bind m (fun m -> Result.map (List.cons m) acc))
     results (Ok [])
 
-let moves_of gifts =
+let moves_of assigned =
   all_ok
-    (List.filter_map (fun (g : C.gift) -> Option.map (move g) g.pokemon) gifts)
+    (List.filter_map
+       (fun ((g : C.gift), box_slot) -> Option.map (move g box_slot) g.pokemon)
+       assigned)
 
 let of_catalog ~today (catalog : C.t) =
   let pokemon = List.filter (fun (g : C.gift) -> g.pokemon <> None) catalog in
@@ -41,4 +44,7 @@ let of_catalog ~today (catalog : C.t) =
       Error
         ("every Pokémon gift of the catalog has expired, nothing to move: "
        ^ String.concat " " skipped)
-  | live -> Result.map (fun moves -> { moves; skipped }) (moves_of live)
+  | live ->
+      Result.map
+        (fun moves -> { moves; skipped })
+        (moves_of (C.assign_slots live))

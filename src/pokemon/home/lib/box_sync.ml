@@ -197,12 +197,6 @@ let return_one steps cfg i =
        (i + 1) cfg.box_count);
   Ok ()
 
-let rec repeat_index n f i =
-  if i >= n then Ok ()
-  else
-    let* () = f i in
-    repeat_index n f (i + 1)
-
 let rec sum_index n f i acc =
   if i >= n then Ok acc
   else
@@ -236,65 +230,34 @@ let save_and_reopen steps cfg ~deposited =
     let* () = steps.reopen_game () in
     return_from_menu steps cfg
 
-let run_sync steps cfg =
-  let* () = validate_config cfg in
+(* One range, from its boxes to HOME's main menu after the second save. *)
+let sync_range steps cfg =
   let* deposited = deposit_pass steps cfg in
   let* () = save_and_reopen steps cfg ~deposited in
-  let* () = repeat_index cfg.box_count (return_one steps cfg) 0 in
-  let* () = steps.save () in
+  let returned i = Result.map (fun () -> 0) (return_one steps cfg i) in
+  let* _ = sum_index cfg.box_count returned 0 0 in
+  steps.save ()
+
+let validate_ranges = function
+  | [] -> Error "no HOME boxes to sync"
+  | cfgs ->
+      List.fold_left
+        (fun acc cfg -> Result.bind acc (fun () -> validate_config cfg))
+        (Ok ()) cfgs
+
+(* A later range reopens the game's boxes from HOME's main menu. *)
+let run_ranges steps cfgs =
+  let* () = validate_ranges cfgs in
+  let after_reopen acc cfg =
+    let* () = acc in
+    let* () = steps.reopen_game () in
+    sync_range steps cfg
+  in
+  let* () =
+    match cfgs with
+    | [] -> Ok ()
+    | first :: rest -> List.fold_left after_reopen (sync_range steps first) rest
+  in
   steps.close ()
 
-(* Live console steps. *)
-let page_button = function Prev_box -> Wire.L | Next_box -> Wire.R
-
-let live_game_steps ~log ~picture : game_steps =
-  {
-    ensure_multi_select = Box_pane.ensure_multi_select ~log;
-    goto_home_box = Box_pane.goto_home_box;
-    expect_home_box = Box_pane.expect_home_box;
-    expect_pane_empty = Box_pane.expect B.pane_empty;
-    expect_pane_occupied = Box_pane.expect B.pane_occupied;
-    read_pane = Box_pane.read;
-    find_cursor = Box_pane.find_cursor;
-    walk = Box_pane.walk;
-    expect_cursor = Box_pane.expect_cursor;
-    move_cursor_right_pane = Box_pane.to_game_pane;
-    move_cursor_left_pane = Box_pane.to_home_pane;
-    shift_box = (fun dir n -> Box_pane.page (page_button dir) n);
-    select_full_box = Box_pane.select_full_box;
-    drop_box = Box_pane.drop_box;
-    await_drop = Box_pane.await_drop;
-    dismiss_message = Home_message.dismiss;
-    save = (fun () -> Home_bank.save ~log);
-    reopen_game = (fun () -> Home_launch.open_game_from_menu ~log);
-    close =
-      (fun () ->
-        log "Closing Pokémon HOME.";
-        Switch.Game_entry.close_game ~log ~picture Home_tile.tile_color);
-    partial = Partial_box_steps.make ~log;
-    log;
-  }
-
-let launch_and_sync ~log ~picture (t : Home_bank.templates) box_templates cfg =
-  let game_icon = Effects.upload_template t.game_icon in
-  let marks = Home_bank.sync_probes t in
-  let run_with_menus () =
-    Effects.with_probes (Home_menus.probes ~game_icon) (fun () ->
-        run_sync (live_game_steps ~log ~picture) cfg)
-  in
-  Effects.with_probes
-    (B.probes box_templates @ Box_pane.cursor_probes @ marks)
-    (fun () ->
-      let* () =
-        Home_launch.to_boxes ~log ~picture ~home_art:t.home_art
-          ~home_title:t.home_title ~game_icon
-      in
-      run_with_menus ())
-
-let run ~log ~picture (t : Home_bank.templates) cfg =
-  if not (Switch.Picture_box.native picture) then Error Home_bank.not_native
-  else
-    let* () = validate_config cfg in
-    let box_templates = Home_bank.upload t in
-    if not (B.complete box_templates) then Error Home_bank.no_digits
-    else launch_and_sync ~log ~picture t box_templates cfg
+let run_sync steps cfg = run_ranges steps [ cfg ]

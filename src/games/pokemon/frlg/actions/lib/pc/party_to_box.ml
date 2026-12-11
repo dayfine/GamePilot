@@ -7,7 +7,6 @@ let fail ?repeats code detail =
   Error (Pokemon_engine.Failure.cause ?repeats code detail)
 
 let party_slots = 6
-let columns = 6
 let species_reads = 2
 
 let rec read_species (steps : M.game_steps) tries =
@@ -25,15 +24,16 @@ let slot_str (s : P.slot) = Printf.sprintf "Box %d pos %d" s.box (s.pos + 1)
 
 (* Back to the box title, then out of the PC. *)
 let leave_from (steps : M.game_steps) (s : P.slot) =
-  M.from_pos_to_title steps ~box:s.box s.pos;
-  steps.close ()
+  let* () = M.from_pos_to_title steps ~box:s.box s.pos in
+  steps.close ();
+  Ok ()
 
 (* With the hand on the target slot: PKMN DATA names nothing. *)
 let check_empty steps (to_ : P.slot) =
   match read_species steps species_reads with
   | None -> Ok ()
   | Some held ->
-      leave_from steps to_;
+      let* () = leave_from steps to_ in
       fail ~repeats:true "deposit_slot_occupied"
         (Printf.sprintf "%s holds %s" (slot_str to_) held)
 
@@ -76,21 +76,21 @@ let to_member (steps : M.game_steps) (t : Pc_deposit_steps.target) =
 
 (* Party hidden: the hand is on the box's position 0 (pret
    Task_HidePartyPokemon, the saved position cleared on showing the party). *)
-let from_first_to_pos (steps : M.game_steps) pos =
-  repeat_press steps (pos / columns) Wire.Down;
-  repeat_press steps (pos mod columns) Wire.Right
+let from_first_to_pos (steps : M.game_steps) (to_ : P.slot) =
+  M.hand_to steps ~box:to_.box ~from:(Box_hand.Slot 0)
+    ~to_:(Box_hand.Slot to_.pos)
 
 let place ~log (steps : M.game_steps) species (to_ : P.slot) =
   let where = slot_str to_ in
   steps.press Wire.B;
-  from_first_to_pos steps to_.pos;
+  let* () = from_first_to_pos steps to_ in
   steps.press Wire.A;
   let* () = M.expect_place_menu steps ~where in
   steps.press Wire.A;
   let* () =
     M.expect_species steps ~cause:"move_place_unconfirmed" ~where species
   in
-  leave_from steps to_;
+  let* () = leave_from steps to_ in
   log (Printf.sprintf "PC move: %s party -> %s." species where);
   Ok ()
 
@@ -100,9 +100,9 @@ let run ~log (steps : M.game_steps) (t : Pc_deposit_steps.target) (to_ : P.slot)
   steps.press Wire.Up;
   let* () = M.find_box1 steps (Pc_box_walk.total_boxes - 1) in
   M.scroll_title steps ~from:1 ~to_:to_.box;
-  M.from_title_to_pos steps to_.pos;
+  let* () = M.from_title_to_pos steps ~box:to_.box to_.pos in
   let* () = check_empty steps to_ in
-  M.from_pos_to_title steps ~box:to_.box to_.pos;
+  let* () = M.from_pos_to_title steps ~box:to_.box to_.pos in
   (* UP from the title: PARTY POKéMON; A shows the party, hand on slot 1. *)
   steps.press Wire.Up;
   steps.press Wire.A;
