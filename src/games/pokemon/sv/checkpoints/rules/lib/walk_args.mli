@@ -116,7 +116,8 @@ type until =
   | Gym_icon_door of { aim_offset_px : float * float }
       (** A plan's ["end": "gym_icon_door"]: on foot toward the minimap's Gym
           icon plus [aim_offset_px] (1080p minimap px, x right, y down) until
-          the door's fade. GamePilot's own. *)
+          the door's fade. Reads only Glaseado's Ice badge today
+          ({!Sv_readers.Minimap_gym_icon}). GamePilot's own. *)
 
 type t = {
   by : travel;  (** How the whole walk travels. *)

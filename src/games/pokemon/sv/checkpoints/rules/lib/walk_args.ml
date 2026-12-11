@@ -97,7 +97,7 @@ let until_words = function
   | Some Orthworm_in_sight -> [ "until orthworm_in_sight" ]
   | Some (Gym_icon_door { aim_offset_px = 0., 0. }) -> [ "until gym_icon_door" ]
   | Some (Gym_icon_door { aim_offset_px = x, y }) ->
-      [ Printf.sprintf "until gym_icon_door(%.0f,%.0f)" x y ]
+      [ Printf.sprintf "until gym_icon_door(%g,%g)" x y ]
 
 let waypoint_text (w : waypoint) =
   Printf.sprintf "%s(%.0f,%.0f)%s" w.name w.pin.x w.pin.y
