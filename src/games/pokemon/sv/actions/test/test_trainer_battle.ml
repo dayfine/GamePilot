@@ -266,16 +266,8 @@ let test_event_timeout_is_the_callers _ =
       (fun () ->
         Trainer_battle.run ~event_timeout_ms:5_000 ~picture ~log:ignore ())
   in
-  match res with
-  | Error e ->
-      let expected = "no battle event within 5000 ms" in
-      let n = String.length expected in
-      let found = ref false in
-      for i = 0 to String.length e - n do
-        if String.sub e i n = expected then found := true
-      done;
-      assert_that !found (equal_to ~printer:string_of_bool true)
-  | Ok () -> assert_failure "a battle that never came passed"
+  assert_that res
+    (is_error_and_holds (contains_substring "no battle event within 5000 ms"))
 
 (* A stray A left the move list open before the first action menu: B backs
    out to the action menu, which then attacks. *)
