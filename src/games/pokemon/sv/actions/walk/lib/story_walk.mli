@@ -60,6 +60,11 @@ val talk_probe :
     or at once when a push leaves the overworld with no dialog (a wild battle,
     left on screen for the caller to fight). *)
 
+val talk_within : game_steps -> limit_ms:int -> bool
+(** Whether a talk (a dialog box, or no overworld: a scene) shows within
+    [limit_ms], read every poll ({!Sv_actions.Story_input}) with nothing
+    pressed. *)
+
 val mash_until_overworld :
   ?button:Wire.button ->
   ?b_after_a:bool ->

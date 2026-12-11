@@ -18,10 +18,14 @@ type game_steps = {
 }
 (** What a walk's end reads and does in the game. *)
 
+val talk_watch_ms : int
+(** How long [Dialog_if_any] watches for a talk after the route (3 s). *)
+
 val finish :
   game_steps ->
   Sv_rules.Walk_args.until option ->
   (unit, Engine_run.Failure.cause) result
-(** The walk's end, [Ok ()] at once for [None]; a dialog box waited for 20 s at
-    most. Fails as the end's own check does ([walk_failed], [door_failed],
+(** The walk's end, [Ok ()] at once for [None] and, after {!talk_watch_ms}'s
+    watch for a talk, for [Dialog_if_any]; a dialog box waited for 20 s at most.
+    Fails as the end's own check does ([walk_failed], [door_failed],
     [battle_not_started], [walk_no_end]). *)

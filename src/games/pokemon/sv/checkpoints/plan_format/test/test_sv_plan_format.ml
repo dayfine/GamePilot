@@ -61,6 +61,7 @@ type mode = Sv_rules.Walk_args.mode = Directional | Directional_spam_a
 type until = Sv_rules.Walk_args.until =
   | Dialog of mode
   | Dialog_race of { mode : mode; stick : float * float }
+  | Dialog_if_any
   | Enter_door
   | Talk_probe
   | Battle
@@ -672,8 +673,9 @@ let decode_cases =
           "mode needs an \"end\".";
     "an end other than a dialog"
     >:: refused "walk" {|{"legs": [[0, 0]], "end": "fade_white"}|}
-          "end must be \"dialog\", \"dialog_race\", \"enter_door\", \
-           \"talk_probe\", \"battle\", or \"orthworm_in_sight\".";
+          "end must be \"dialog\", \"dialog_race\", \"dialog_if_any\", \
+           \"enter_door\", \"talk_probe\", \"battle\", or \
+           \"orthworm_in_sight\".";
     "dialog_race with default stick"
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
           (Walk
@@ -1520,11 +1522,66 @@ let prompt_cases =
           "button is not a known field.";
   ]
 
+let dialog_if_any_cases =
+  [
+    "dialog_if_any after a route ending on a confirm waypoint"
+    >:: decodes_to "walk"
+          {|{"map": "m", "end": "dialog_if_any",
+             "route": [{"name": "a", "to": [1, 2], "confirm": true}]}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               wild_move = None;
+               path =
+                 Route
+                   {
+                     map = "m";
+                     start = None;
+                     dash_from_px = None;
+                     waypoints =
+                       [
+                         {
+                           name = "a";
+                           pin = { x = 1.; y = 2. };
+                           stop_radius = 0.;
+                           confirm = true;
+                         };
+                       ];
+                   };
+               until = Some Dialog_if_any;
+             });
+    "dialog_if_any whose last waypoint is not a confirm one refused"
+    >:: refused "walk"
+          {|{"map": "m", "end": "dialog_if_any",
+             "route": [{"name": "a", "to": [1, 2], "confirm": true},
+                       {"name": "b", "to": [3, 4]}]}|}
+          "\"end\": \"dialog_if_any\" needs a \"route\" whose last waypoint \
+           has \"confirm\": true, so a walk with no talk passes on a confirmed \
+           arrival.";
+    "dialog_if_any after legs refused"
+    >:: refused "walk" {|{"legs": [[0, 500]], "end": "dialog_if_any"}|}
+          "\"end\": \"dialog_if_any\" needs a \"route\" whose last waypoint \
+           has \"confirm\": true, so a walk with no talk passes on a confirmed \
+           arrival.";
+    "dialog_if_any on a ride refused"
+    >:: refused "walk"
+          {|{"map": "m", "by": "ride", "end": "dialog_if_any",
+             "route": [{"name": "a", "to": [1, 2], "confirm": true}]}|}
+          "a ride does not end in a dialog: ride to the spot, then walk on \
+           foot to the talk.";
+    "dialog_if_any with a mode refused"
+    >:: refused "walk"
+          {|{"map": "m", "end": "dialog_if_any", "mode": "directional",
+             "route": [{"name": "a", "to": [1, 2], "confirm": true}]}|}
+          "mode and stick do not belong with \"end\": \"dialog_if_any\".";
+  ]
+
 let () =
   run_test_tt_main
     ("SV plan format"
-    >::: decode_cases @ battle_cases @ titan_cases @ barrage_cases
-         @ remember_cases @ white_triangle_cases @ prompt_cases
+    >::: decode_cases @ dialog_if_any_cases @ battle_cases @ titan_cases
+         @ barrage_cases @ remember_cases @ white_triangle_cases @ prompt_cases
          @ [
              enter_door_case;
              "01.06's plan: save, walk, mash, verify overworld"

@@ -46,6 +46,10 @@ let build_until ~where word mode stick =
       let mode = Option.value ~default:Directional mode in
       let stick = Option.value ~default:(0., 1.) stick in
       Ok (Some (Dialog_race { mode; stick }))
+  | Some "dialog_if_any", None, None -> Ok (Some Dialog_if_any)
+  | Some "dialog_if_any", _, _ ->
+      F.error "%smode and stick do not belong with \"end\": \"dialog_if_any\"."
+        where
   | Some "enter_door", None, None -> Ok (Some Enter_door)
   | Some "enter_door", _, _ ->
       F.error "%smode and stick do not belong with \"end\": \"enter_door\"."
@@ -64,15 +68,16 @@ let build_until ~where word mode stick =
         where
   | Some _, _, _ ->
       F.error
-        "%send must be \"dialog\", \"dialog_race\", \"enter_door\", \
-         \"talk_probe\", \"battle\", or \"orthworm_in_sight\"."
+        "%send must be \"dialog\", \"dialog_race\", \"dialog_if_any\", \
+         \"enter_door\", \"talk_probe\", \"battle\", or \"orthworm_in_sight\"."
         where
   | None, Some _, _ -> F.error "%smode needs an \"end\"." where
   | None, None, Some _ ->
       F.error "%sstick needs \"end\": \"dialog_race\"." where
   | None, None, None -> Ok None
 
-(* [end]: ["dialog"], ["dialog_race"], ["enter_door"], ["talk_probe"],
+(* [end]: ["dialog"], ["dialog_race"], ["dialog_if_any"], ["enter_door"],
+   ["talk_probe"],
    ["orthworm_in_sight"], ["battle"] after a
    [route] alone, or left out for the path alone (a ride or a dash ends in no
    dialog); [mode]: ["directional"], the default, or ["directional_spam_a"],
@@ -194,6 +199,13 @@ let path ~where args =
 let is_route = function Route _ -> true | Legs _ | Sticks _ -> false
 let is_sticks = function Sticks _ -> true | Legs _ | Route _ -> false
 
+(* A walk that may pass with no talk stands on its arrival alone: its route's
+   last waypoint is a confirm one, read twice at the pin (Confirm_arrival). *)
+let ends_confirmed = function
+  | Route { waypoints; _ } -> (
+      match List.rev waypoints with w :: _ -> w.confirm | [] -> false)
+  | Legs _ | Sticks _ -> false
+
 (* A dash already dashes every move; on foot there is no ride to dash. *)
 let check_dash_from ~where args ~by path =
   match by with
@@ -231,7 +243,7 @@ let walk ~where args =
   match (by, until) with
   (* A ride into a scene that starts by itself on arrival would want an end
      kind for a trigger scene, not a ride that ends in a dialog. *)
-  | (Ride | Ride_dash), Some (Dialog _ | Dialog_race _) ->
+  | (Ride | Ride_dash), Some (Dialog _ | Dialog_race _ | Dialog_if_any) ->
       F.error
         "%sa ride does not end in a dialog: ride to the spot, then walk on \
          foot to the talk."
@@ -241,6 +253,12 @@ let walk ~where args =
      it (Walk_args.Battle). *)
   | _, Some Battle when not (is_route path) ->
       F.error "%s\"end\": \"battle\" needs a \"route\"." where
+  | _, Some Dialog_if_any when not (ends_confirmed path) ->
+      F.error
+        "%s\"end\": \"dialog_if_any\" needs a \"route\" whose last waypoint \
+         has \"confirm\": true, so a walk with no talk passes on a confirmed \
+         arrival."
+        where
   (* Sticks are indoor moves, where the ride does not dash. *)
   | Ride_dash, _ when is_sticks path ->
       F.error "%sby \"dash\" needs \"legs\" or a \"route\"." where
