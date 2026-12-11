@@ -118,19 +118,10 @@ let test_evolve _ =
   assert_bool "a step from a stage not reached"
     (is_error (Dex_needs.decode_ledger ~where:"" bad))
 
-(* The National Dex's #152-#386 beside the Kanto file: it decodes, each line
-   evolving into a stage keeps a copy for it, and no stage is also a line. *)
+(* The National Dex's #152-#386 in the same file: each line evolving into a
+   stage keeps a copy for it, and no stage is also a line. *)
 let test_beyond_151 _ =
-  let asset =
-    "src/games/pokemon/frlg/assets/shiny_living_dex_beyond_151.json"
-  in
-  let ledger =
-    Result.bind
-      (Repo_io.Repo_files.read_json asset)
-      (Dex_needs.decode_ledger ~where:"")
-    |> Result.get_ok
-  in
-  let lines = List.map fst ledger in
+  let lines = Result.get_ok (Dex_needs.load_lines ()) in
   let line species =
     List.find_opt
       (fun (l : Frlg_actions.Census_ledger.line) -> l.species = species)
@@ -141,7 +132,7 @@ let test_beyond_151 _ =
       (fun (l : Frlg_actions.Census_ledger.line) -> l.also)
       (line species)
   in
-  assert_that (List.length lines) (equal_to ~printer:string_of_int 221);
+  assert_that (List.length lines) (equal_to ~printer:string_of_int 332);
   assert_that (also "slugma") (equal_to (Some [ "magcargo" ]));
   assert_that (also "larvitar") (equal_to (Some [ "pupitar"; "tyranitar" ]));
   assert_bool "Magcargo is Slugma's copy, not a line" (line "magcargo" = None);
