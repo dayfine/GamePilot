@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 072, PokemonSV_AutoStory_Segment_29.cpp (checkpoint_72)",
-    "notes": "From the Gym's lobby, where 10.01 ends, walks out, turns to MC Sledge and talks to him, then wins the Gym test's three double battles. Skeledirge leads on Snarl (Dark, both foes), keeping Torch Song for Ryme; the partner uses its slot 3, then 1 (no Normal moves into Ghosts). Ends outside in front of MC Sledge."
+    "notes": "From the Gym's lobby, where 10.01 ends, walks out, turns to MC Sledge and talks to him, then wins the Gym test's three double battles. The lead opens with slot 3 (a Dark move hitting both foes), keeping slot 0 (Fire) for Ryme; the partner uses its slot 3, then 1 (no Normal moves into Ghosts). Ends outside in front of MC Sledge."
   },
   "checkpoint": {
     "id": "10.02-montenevera-gym-test",
@@ -15,7 +15,7 @@
       {
         "id": "leave_gym",
         "kind": "walk",
-        "why": "backward out of the Gym building, then 3 s for the load, as the fork's 2.4 s down; GamePilot's own: 1 s still first and 3 s down, as a chained run's walk right after 10.01's save stopped short of the door (testing-2)",
+        "why": "backward out of the Gym building, then 3 s for the load, as the fork's 2.4 s down; GamePilot's own: 1 s still first and 3 s down, as a walk right after a save can stop short of the door",
         "args": {
           "sticks": [
             [0, 0, 1000],
@@ -48,7 +48,7 @@
         "id": "battle_one",
         "kind": "trainer_battle",
         "time_limit_s": 900,
-        "why": "MC Sledge's talk to the first double battle and the battle, as the fork's clear_dialog to the battle and run_trainer_double_battle_press_A; ends at the talk after. Skeledirge: Snarl (3, Dark, both foes), then Flamethrower (1) and Torch Song (0); never Tackle (2), as Ghosts are immune. Snarl first: Flamethrower's close-up beside Skeledirge on this night stage reads as the party list for ~300 ms and fails the battle 'slot 1 could not be sent in' (testing-3 to -5). A potion on the lead under 35% HP",
+        "why": "MC Sledge's talk to the first double battle and the battle, as the fork's clear_dialog to the battle and run_trainer_double_battle_press_A; ends at the talk after. The lead: slot 3 (a Dark move hitting both foes), then slots 1 and 0 (Fire); never slot 2, a Normal move the Ghosts are immune to. Slot 3 first: slot 1's fire close-up on this night stage reads as the party list for ~300 ms and fails the battle as 'slot 1 could not be sent in'. A potion on the lead under 35% HP",
         "args": {
           "double": true,
           "confirm_intro": true,

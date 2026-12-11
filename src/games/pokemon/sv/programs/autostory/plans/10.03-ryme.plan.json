@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 073, PokemonSV_AutoStory_Segment_29.cpp (checkpoint_73)",
-    "notes": "From MC Sledge's stage, where 10.02 ends, walks back into the Gym pressing A to the receptionist and beats Ryme in a double battle. Skeledirge leads on Torch Song; the partner uses its slot 3, then 1. Ends in the Gym's lobby after the badge."
+    "notes": "From MC Sledge's stage, where 10.02 ends, walks back into the Gym pressing A to the receptionist and beats Ryme in a double battle. The lead opens with slot 0 (Fire); the partner uses its slot 3, then 1. Ends in the Gym's lobby after the badge."
   },
   "checkpoint": {
     "id": "10.03-ryme",
@@ -27,7 +27,7 @@
         "id": "ryme_battle",
         "kind": "trainer_battle",
         "time_limit_s": 900,
-        "why": "the receptionist's talk (A at its prompt), Ryme's talk and her double battle, as the fork's mash of A to the overworld. Skeledirge: Torch Song (0), Flamethrower (1), Snarl (3). A potion on the lead under 35% HP",
+        "why": "the receptionist's talk (A at its prompt), Ryme's talk and her double battle, as the fork's mash of A to the overworld. The lead: slots 0 and 1 (Fire), then 3 (Dark). A potion on the lead under 35% HP",
         "args": {
           "double": true,
           "confirm_intro": true,
