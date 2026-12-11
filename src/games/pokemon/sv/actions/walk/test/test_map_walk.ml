@@ -1221,11 +1221,13 @@ module Steered = struct
     battle_leaves_at : Leg.point option;
         (** where a battle leaves the player *)
     mutable trail_at_battle : int;
+    mutable battle_in_turn : bool;
+        (** the next camera turn starts a wild battle: its N goes *)
     rate : float;
   }
 
-  let console ?(heading = 90.) ?battle_at ?battle_leaves_at ?(wrong_reads = [])
-      ?(bend = fun _ p -> p) at =
+  let console ?(heading = 90.) ?battle_at ?battle_leaves_at
+      ?(battle_in_turn = false) ?(wrong_reads = []) ?(bend = fun _ p -> p) at =
     {
       at;
       heading;
@@ -1245,6 +1247,7 @@ module Steered = struct
       bend;
       battle_leaves_at;
       trail_at_battle = 0;
+      battle_in_turn;
       rate = 0.06;
     }
 
@@ -1365,9 +1368,14 @@ module Steered = struct
       face =
         (fun ~heading_deg ->
           c.faces <- c.faces + 1;
-          c.heading <- heading_deg;
           c.clock <- c.clock +. 1000.;
-          Ok ());
+          if c.battle_in_turn then (
+            c.battle_in_turn <- false;
+            c.in_battle <- true;
+            Error (Engine_run.Failure.cause "direction_unread" "no N"))
+          else (
+            c.heading <- heading_deg;
+            Ok ()));
       walk_forward =
         (fun ~hold_ms ->
           c.holds <- c.holds + 1;
@@ -1533,6 +1541,15 @@ module Steered = struct
     assert_that c.tilts (each (equal_to 0.));
     assert_that c.releases (equal_to 1)
 
+  (* The camera faces away from the road, and a wild battle starts while it
+   turns (testing-17 of 12.02): the N goes, so the turn fails unread. The
+   battle is fought, the turn made again and the ride goes on. *)
+  let test_battle_in_turn_is_fought _ =
+    let c = console ~heading:270. ~battle_in_turn:true { x = 0.; y = 0. } in
+    assert_that (walk c road) (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (equal_to 2);
+    near_end c road
+
   let tests =
     [
       "a 10-point route rides in one hold, released at the end"
@@ -1549,6 +1566,8 @@ module Steered = struct
       >:: test_wrong_reads_do_not_steer;
       "one read off the road does not steer the ride"
       >:: test_one_offset_read_does_not_steer;
+      "a wild battle that starts in a turn is fought, then the ride goes on"
+      >:: test_battle_in_turn_is_fought;
     ]
 end
 
