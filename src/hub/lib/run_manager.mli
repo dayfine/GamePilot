@@ -60,6 +60,17 @@ val spawn : t -> Ui_api.launch_request -> (Yojson.Safe.t, int * string) result
     options are valid. [Error (http_code, msg)] on conflict (a held claim: 409
     naming its holder) or bad input. *)
 
+val spawn_argv :
+  t ->
+  console_id:string ->
+  build:
+    (gamepilot:string ->
+    console:Console_config.console ->
+    (string * string list, string) result) ->
+  (Yojson.Safe.t, int * string) result
+(** Checks that [console_id] exists and is free, invokes [build] to produce
+    [(label, argv)], and spawns the child process tracked in the run table. *)
+
 val stop : t -> string -> (Yojson.Safe.t, int * string) result
 (** Sends [SIGTERM] to a hub-launched run and any child [gamepilot_daemon]
     holding its console's serial/mGBA port so the console is freed immediately.

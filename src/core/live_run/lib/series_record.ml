@@ -20,9 +20,22 @@ type checkpoint = {
   runs : run list;
 }
 
+type sequence_step = {
+  seq_id : string;
+  sequence_id : string;
+  title : string;
+  step : int;
+  total_steps : int;
+  iteration : int;
+  total_iterations : int;
+  program : string;
+  options : (string * string) list;
+}
+
 type t = {
   id : string;
   pid : int;
+  sequence : sequence_step option;
   info : Run_record.info;
   mode : string;
   started_ms : int;
@@ -35,10 +48,11 @@ type t = {
 let pending cp =
   { cp; state = Pending; cp_started_ms = None; cp_ended_ms = None; runs = [] }
 
-let create ~id ~pid info ~mode ~started_ms ids =
+let create ~id ~pid ?sequence info ~mode ~started_ms ids =
   {
     id;
     pid;
+    sequence;
     info;
     mode;
     started_ms;
@@ -175,9 +189,27 @@ let checkpoint_json c =
     @ int_field "ended_ms" c.cp_ended_ms
     @ [ ("runs", `List (List.map run_json c.runs)) ])
 
+let sequence_json (s : sequence_step) =
+  let opts = List.map (fun (k, v) -> (k, `String v)) s.options in
+  `Assoc
+    [
+      ("seq_id", `String s.seq_id);
+      ("sequence_id", `String s.sequence_id);
+      ("title", `String s.title);
+      ("step", `Int s.step);
+      ("total_steps", `Int s.total_steps);
+      ("iteration", `Int s.iteration);
+      ("total_iterations", `Int s.total_iterations);
+      ("program", `String s.program);
+      ("options", `Assoc opts);
+    ]
+
 let to_json t =
   `Assoc
     ([ ("series", `String t.id); ("pid", `Int t.pid) ]
+    @ Option.fold ~none:[]
+        ~some:(fun s -> [ ("sequence", sequence_json s) ])
+        t.sequence
     @ List.map (fun (k, v) -> (k, `String v)) t.info.program
     @ [
         ("from", `String t.info.from_id);

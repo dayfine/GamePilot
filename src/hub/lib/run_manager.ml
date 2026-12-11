@@ -132,18 +132,16 @@ let hub_active st cid =
   List.find_opt (fun r -> r.console = cid && r.status = "running") st.runs
   |> Option.map run_to_json
 
-let active_for_console st ext (c : Console_config.console) =
-  match hub_active st c.id with
-  | Some _ as r -> r
-  | None ->
-      External_runs.match_console ext c
-      |> Option.map (External_runs.to_json ~console_id:c.id)
-
 let external_entry_for st ext (c : Console_config.console) =
   if hub_active st c.id <> None then None
   else
     External_runs.match_console ext c
     |> Option.map (External_runs.to_json ~console_id:c.id)
+
+let active_for_console st ext (c : Console_config.console) =
+  match hub_active st c.id with
+  | Some _ as r -> r
+  | None -> external_entry_for st ext c
 
 let all_runs_json st =
   let ext = detect_external () in
@@ -174,7 +172,7 @@ let run_log_path n =
   Filename.concat (Filename.get_temp_dir_name ()) name
 
 (* Log to a file rather than a pipe so hub restarts never SIGPIPE a child. *)
-let launch_process st (req : Ui_api.launch_request) gp argv =
+let launch_process st ~console ~program gp argv =
   st.next_id <- st.next_id + 1;
   let log_path = run_log_path st.next_id in
   let pid = spawn_to st ~gp argv ~env:[] ~out:log_path in
@@ -183,8 +181,8 @@ let launch_process st (req : Ui_api.launch_request) gp argv =
   let entry =
     {
       id = Printf.sprintf "run-%d" st.next_id;
-      console = req.console_id;
-      program = req.program_id;
+      console;
+      program;
       command = String.concat " " argv;
       pid;
       fd = Some r_fd;
@@ -233,36 +231,40 @@ let check_console_free st console =
     let* () = check_external_free console in
     map_err http_conflict (Console_occupant.check_free console)
 
-let spawn st (req : Ui_api.launch_request) =
+let spawn_argv st ~console_id ~build =
   reap_all st;
-  let* consoles =
+  let* cs =
     map_err http_server_error (Console_config.load ~path:st.config_path ())
   in
   let* console =
     Option.to_result
-      ~none:(http_not_found, "unknown console " ^ req.console_id)
-      (Console_config.find consoles req.console_id)
+      ~none:(http_not_found, "unknown console " ^ console_id)
+      (Console_config.find cs console_id)
   in
   let* () = check_console_free st console in
   let gp = Sys.executable_name in
-  let* argv =
-    map_err http_bad_request
-      (Ui_api.build_run_argv ~gamepilot:gp ?listen:st.listen
-         ~runs_dir:st.runs_dir ~console req)
+  let* program, argv =
+    map_err http_bad_request (build ~gamepilot:gp ~console)
   in
-  launch_process st req gp argv
+  launch_process st ~console:console_id ~program gp argv
+
+let build_run st (req : Ui_api.launch_request) ~gamepilot ~console =
+  Ui_api.build_run_argv ~gamepilot ?listen:st.listen ~runs_dir:st.runs_dir
+    ~console req
+  |> Result.map (fun args -> (req.program_id, args))
+
+let spawn st (req : Ui_api.launch_request) =
+  spawn_argv st ~console_id:req.console_id ~build:(build_run st req)
 
 let kill_external_for console =
-  let ext = detect_external () in
   Option.iter
     (fun (d : External_runs.t) -> Unix.kill d.pid Sys.sigterm)
-    (External_runs.match_console ext console)
+    (External_runs.match_console (detect_external ()) console)
 
 let stop_matching_daemon st console_id =
   match Console_config.load ~path:st.config_path () with
+  | Ok cs -> Option.iter kill_external_for (Console_config.find cs console_id)
   | Error _ -> ()
-  | Ok consoles ->
-      Option.iter kill_external_for (Console_config.find consoles console_id)
 
 let stop st id =
   reap_all st;
@@ -282,19 +284,17 @@ let start_background st argv ~env ~out =
          st.background <- pid :: st.background;
          pid)
 
-(* gamepilot stop --console ID in the background: the stop waits out the
-   holder's grace (10 s) and forcing, which the hub must not; it is reaped by
-   the next [reap_all]. The hub acts as the OS user. *)
 let stop_console st console_id ~force =
   let* key = map_err http_bad_request (Claim.key_of_console console_id) in
   match Claim.read ~root:(claims_root st) key with
   | Claim.Free -> Error (http_not_found, "console " ^ console_id ^ " is free")
   | Held _ | Held_unread _ ->
-      let force = if force then [ "--force" ] else [] in
-      let stopping _pid =
+      let args =
+        "stop" :: "--console" :: console_id
+        :: (if force then [ "--force" ] else [])
+      in
+      let ok _ =
         `Assoc [ ("console", `String console_id); ("stopping", `Bool true) ]
       in
-      start_background st
-        ([ "stop"; "--console"; console_id ] @ force)
-        ~env:[] ~out:"/dev/null"
-      |> Result.map stopping |> map_err http_server_error
+      start_background st args ~env:[] ~out:"/dev/null"
+      |> Result.map ok |> map_err http_server_error

@@ -5,12 +5,26 @@
     the series: the runner keeps this record and {!Series_watch} writes it where
     the hub reads it. Pure; the caller gives the clock (Unix ms). *)
 
+type sequence_step = {
+  seq_id : string;  (** Unique execution ID of the sequence run. *)
+  sequence_id : string;  (** Sequence definition ID from the spec file. *)
+  title : string;  (** Human-readable sequence title. *)
+  step : int;  (** 1-based step index within the sequence. *)
+  total_steps : int;  (** Total number of steps in the sequence. *)
+  iteration : int;  (** 1-based iteration index. *)
+  total_iterations : int;  (** Total number of iterations. *)
+  program : string;  (** Registered program ID for this step. *)
+  options : (string * string) list;  (** Resolved option pairs for this step. *)
+}
+(** Context of a sequence step when a series runs inside a program sequence. *)
+
 type t
 (** One series' record. *)
 
 val create :
   id:string ->
   pid:int ->
+  ?sequence:sequence_step ->
   Run_record.info ->
   mode:string ->
   started_ms:int ->

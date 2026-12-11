@@ -16,3 +16,7 @@ val manual_js : unit -> (string, string) result
 
 val view_js : unit -> (string, string) result
 (** Contents of [src/hub/web/view.js]: the View panel. *)
+
+val sequences_js : unit -> (string, string) result
+(** Contents of [src/hub/web/sequences.js]: the Sequences launcher and status
+    panel. *)
