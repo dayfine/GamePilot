@@ -1,0 +1,131 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "PA 063, PokemonSV_AutoStory_Segment_26.cpp (checkpoint_63), up to its flies; the heal and the Mart are GamePilot's own, as 08.06 (the buying is the fork's Mass Purchase, Programs/General/PokemonSV_MassPurchase.cpp)",
+    "notes": "From Medali Gym's lobby after Larry (08.08's end), walks out, flies to Cascarrafa (North) and back to clear the minimap as the fork does, heals, and buys 5 Hyper Potions for the ride north and Ryme. The heal and shop are ours. Ends at Medali (West) Pokecenter's Mart counter, on foot."
+  },
+  "checkpoint": {
+    "id": "09.01-medali-heal-and-mart",
+    "title": "Fly to Medali (West) Pokecenter, heal and buy Hyper Potions",
+    "events": [
+      {
+        "id": "leave_gym",
+        "kind": "walk",
+        "why": "backward out of the Gym building, 5.2 s down (as 02.04 at Cortondo), then 3 s for the load: the fork's 2.4 s stopped in the lobby's middle, short of the doors. Timed, as the lobby's camera is fixed (a turn to a heading cannot be read there) and enter_door pushes only forward, into the lobby; a walk that stops short fails at the fly next, which cannot leave a building",
+        "args": {
+          "sticks": [
+            [0, -1, 5200],
+            [0, 0, 3000]
+          ]
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "mash_until_overworld",
+        "why": "the overworld outside the Gym's door, as the fork's wait_for_overworld; B waits out the load and never starts a talk",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "fly_to_cascarrafa_north",
+        "kind": "fly",
+        "why": "the fork's first fly, to Cascarrafa (North), which clears the minimap",
+        "args": {
+          "from": "medali_gym",
+          "to": "cascarrafa_north_pokecenter"
+        }
+      },
+      {
+        "id": "fly_to_medali_west",
+        "kind": "fly",
+        "why": "the fork's second fly, back to Medali: to Medali (West) Pokecenter, where the fork's cursor push lands too (its log: \"Then Medali West\"); a cursor aimed at Medali (East) snaps to West's icon",
+        "args": {
+          "from": "cascarrafa_north_pokecenter",
+          "to": "medali_west_pokecenter"
+        }
+      },
+      {
+        "id": "land_at_pokecenter",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "the fork's third fly, to the flypoint the player stands at; its log says it ends at Medali East, but it lands at Medali (West), where this heal is"
+      },
+      {
+        "id": "walk_to_counter",
+        "kind": "walk",
+        "why": "north into the nurse's counter, A until her first line, as 07.05 at Cascarrafa (West): the fly lands facing the counter",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "yes to resting the party, through the heal",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "close",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "to_clerk",
+        "kind": "walk",
+        "why": "from the nurse, 0.35 s right to the Mart clerk (07.05's step), then forward into the counter pressing A until he talks",
+        "args": {
+          "sticks": [
+            ["right", 350]
+          ],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "clerk_prompt",
+        "kind": "mash_until_prompt",
+        "why": "A through \"Welcome to the Pok\u00e9 Mart!\" to his choices, the cursor on \"I'd like to buy\""
+      },
+      {
+        "id": "buy",
+        "kind": "mart",
+        "why": "5 Hyper Potions (\u20bd7,500) for the ride north and Ryme's Gym, with the heal rule's Hyper Potions first; five badges here (Larry's is the fifth)",
+        "args": {
+          "badges": 5,
+          "items": [
+            {
+              "item": "hyper-potion",
+              "quantity": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "leave_mart",
+        "kind": "mash_until_overworld",
+        "why": "B through the clerk's last lines to the overworld (A would talk to him again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
