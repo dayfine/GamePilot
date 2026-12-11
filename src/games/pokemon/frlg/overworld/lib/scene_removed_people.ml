@@ -17,6 +17,14 @@ let flags =
        walks him into the Center and removes him for good
        (OneIsland_EventScript_EnterOneIslandFirstTime). *)
     "FLAG_HIDE_ONE_ISLAND_BILL";
+    (* Bill beside Celio on the Center's 1F at (14, 6): his Sevii scene there
+       ends with him gone (FLAG_HIDE_ONE_ISLAND_POKECENTER_BILL), and later
+       walks to Celio cross his tile. *)
+    "FLAG_HIDE_ONE_ISLAND_POKECENTER_BILL";
+    (* Cerulean Cave's guard at (1, 13), on the cave's mouth: he leaves once
+       the Sevii network is linked (FLAG_HIDE_CERULEAN_CAVE_GUARD), before any
+       walk goes there. *)
+    "FLAG_HIDE_CERULEAN_CAVE_GUARD";
     (* Birth Island's triangle (meteorite) at (15, 12): every touch moves it
        to the next of sDeoxysCoords, so its map tile is free after the first
        and the puzzle's last steps cross it (BirthIsland_Exterior_EventScript_
