@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "GamePilot's own route, from the user's hand drive of 2026-12-10 (padbridge) from Montenevera Pokecenter to the Pokecenter by Glaseado Gym; the heal is ours, as 09.05's",
-    "notes": "From the valley's bottom (09.08's end), rides the user's hand drive of 2026-12-10 up the slope, along the ridge and down the dogleg to the ramp at its south-east corner. The ramp's two points are confirm waypoints, as rides there were pinned on the channel's east wall while the estimate went on; two timed legs then reach the plaza, where minimap reads are not trusted. Flies to the Pokecenter by Glaseado Gym, which registers only next to it and so proves the place, and heals. Ends at the counter, on foot."
+    "notes": "Rides the user's hand drive of 2026-12-10 from the valley bottom up the slope, along the ridge and down the dogleg to the ramp, confirmed on the map at its foot. Timed legs climb the ramp onto the plaza, where icons spoil map reads. The fly to the Pokecenter by Glaseado Gym registers only next to it, proving the place; heals at the counter."
   },
   "checkpoint": {
     "id": "09.09-ride-to-glaseado-gym-pokecenter",
@@ -21,7 +21,7 @@
         "id": "ride_to_pokecenter",
         "time_limit_s": 900,
         "kind": "walk",
-        "why": "up from the valley's bottom, east along the ridge, south down the dogleg to the ramp at its south-east corner, up the ramp and east onto the plaza of the Pokecenter by Glaseado Gym, as the user's hand drive; its wild battles start on Flamethrower (move slot 1), keeping Torch Song's 10 PP for the bosses",
+        "why": "up from the valley's bottom, east along the ridge, south down the dogleg to the foot of the ramp at its south-east corner (ramp_entry, confirmed on the map), as the user's hand drive; ride_onto_plaza goes on from there; its wild battles start on Flamethrower (move slot 1), keeping Torch Song's 10 PP for the bosses",
         "args": {
           "map": "medali_montenevera",
           "by": "ride",
@@ -75,15 +75,6 @@
               ],
               "radius": 5,
               "confirm": true
-            },
-            {
-              "name": "ramp_top",
-              "to": [
-                1561,
-                754
-              ],
-              "radius": 5,
-              "confirm": true
             }
           ]
         }
@@ -91,10 +82,14 @@
       {
         "id": "ride_onto_plaza",
         "kind": "walk",
-        "why": "from ramp_top east onto the Pokecenter plaza by timed ride legs, no map reads: the minimap's icons hide the plaza (map check 0.32-0.35 in testing-7); fly_here proves the place. 12 px/s, measured on plain holds in testing-7",
+        "why": "from ramp_entry up the ramp and east onto the Pokecenter plaza by timed ride legs, no map reads: the minimap's icons hide the ramp top and plaza (map check 0.21-0.35 in testing-7 to 15); fly_here proves the place. The first leg is ramp_top's walk in testing-11, the others 12 px/s holds measured in testing-7",
         "args": {
           "by": "ride",
           "legs": [
+            [
+              130.3,
+              1650
+            ],
             [
               109.2,
               2030
