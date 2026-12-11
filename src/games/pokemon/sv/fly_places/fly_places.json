@@ -40,6 +40,11 @@
       "region": "paldea",
       "note": "West Province (Area One)'s central Pokecenter, where 02.20 ends (west_province_one map (600, 907)); no fly measured to it yet"
     },
+    "west_province_area_one_north_pokecenter": {
+      "region": "paldea",
+      "at": [-620, 415],
+      "note": "West Province (Area One) North's Pokecenter, where 02.25 ends (west_province_one map (874, 342)), just south-west of the Segin Squad's base: on the map zoomed out one step (2.47x default, from Cascarrafa's two Pokecenters 84 px apart), 76 px west and 67 px south of cascarrafa_west_pokecenter's icon and 77 px west and 101 px south of cascarrafa_north_pokecenter's, which put it at (-627, 415) and (-616, 415) (console A, Violet, 2026-12-11); the snap corrects the x"
+    },
     "crystal_pool": {
       "region": "kitakami",
       "note": "where the cursor sits after a switch to Kitakami's map; no fly measured on Kitakami's map yet"

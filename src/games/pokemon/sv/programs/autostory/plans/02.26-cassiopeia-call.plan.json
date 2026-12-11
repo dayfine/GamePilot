@@ -6,12 +6,26 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 033, PokemonSV_AutoStory_Segment_15.cpp (checkpoint 33, sections 1 to 4 and the mash after them)",
-    "notes": "Starts at West Province (Area One) North's Pokecenter counter (874, 342), where 02.25 ends. Rides up the road north and walks on until Cassiopeia calls (about (1010, 180), testing-3, 2026-12-06), then A through the call."
+    "notes": "Flies to West Province (Area One) North's Pokecenter (874, 342), where 02.25 ends, rides up the road north and walks on toward the Segin Squad's base. Cassiopeia calls on the way (about (1010, 180), testing-3, 2026-12-06) on a save before her call; a save past it reaches the ridge top with no call, and the call's event is skipped."
   },
   "checkpoint": {
     "id": "02.26-cassiopeia-call",
     "title": "Ride north to Cassiopeia's call",
     "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the fly"
+      },
+      {
+        "id": "fly_to_pokecenter",
+        "kind": "fly",
+        "why": "to the Pokecenter's flypoint, where the ride starts: from its counter, or near enough for the snap to find its icon",
+        "args": {
+          "from": "west_province_area_one_north_pokecenter",
+          "to": "west_province_area_one_north_pokecenter"
+        }
+      },
       {
         "id": "ride_to_base",
         "kind": "walk",
@@ -57,16 +71,17 @@
       {
         "id": "walk_to_call",
         "kind": "walk",
-        "why": "walk on north-east until Cassiopeia calls (testing-3: the call came on the leg from (1000, 185) to (1050, 150))",
+        "why": "walk on north-east to the ridge top; Cassiopeia calls on the way on a save before her call (testing-3: on the leg from (1000, 185) to (1050, 150)). A save past it arrives with no call, the arrival confirmed",
         "args": {
           "map": "west_province_one",
           "by": "on_foot",
-          "end": "dialog",
+          "end": "dialog_if_any",
           "route": [
             {
               "name": "ridge_top",
               "to": [1050, 150],
-              "radius": 6
+              "radius": 6,
+              "confirm": true
             }
           ]
         }
@@ -74,7 +89,8 @@
       {
         "id": "call",
         "kind": "mash_until_overworld",
-        "why": "Cassiopeia's call: A through it and its yes, as the fork's mash after section 4",
+        "why": "Cassiopeia's call: A through it and its yes, as the fork's mash after section 4; skipped when the walk ended with no call",
+        "skip_if": ["no_talk_shows"],
         "args": {}
       }
     ]
