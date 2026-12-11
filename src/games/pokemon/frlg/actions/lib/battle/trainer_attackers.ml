@@ -26,6 +26,36 @@ let read ~log =
   in
   Result.map (fun () -> !party) (Menu_input.run read_party)
 
+let count_and_after ~log known =
+  let got = ref (0, []) in
+  let read () =
+    got := Party_summary.read_after ~log ~known:(List.length known) ()
+  in
+  Result.map (fun () -> !got) (Menu_input.run read)
+
+let all_read ~log ~known count =
+  log
+    (Printf.sprintf
+       "Party: %d members kept from the start, the party menu shows %d: \
+        reading every member."
+       known count);
+  read ~log
+
+let kept_and_after ~log kept count later =
+  log
+    (Printf.sprintf
+       "Party: slots 1-%d as kept from the start; the party menu shows %d."
+       (List.length kept) count);
+  Ok (kept @ later)
+
+let read_with_kept ~log ~kept =
+  let known = List.length kept in
+  let use (count, later) =
+    if count < known then all_read ~log ~known count
+    else kept_and_after ~log kept count later
+  in
+  if known = 0 then read ~log else Result.bind (count_and_after ~log kept) use
+
 let move_powers =
   lazy
     (Result.bind
