@@ -1,12 +1,23 @@
+(* A cancelling policy gets B held over the backdrop before the scene (the
+   fork's battles never press B). Skip Move Learning does not cover an
+   evolution's move: a member with four is asked to forget one, over a choice
+   {!Sv_readers.Yes_no} cannot read. The decline is B, on a Yes/No and on
+   the choice ({!Sv_readers.Move_learn_choice}) alike; an A meant for the
+   message before can take "Forget a move" as the choice shows, and the list
+   to forget from is then left with B. *)
+
 module Input = Story_input
 module L = Pokemon_battle.Level_up
 module P = Pokemon_battle.Level_up_policy
 module Scene = Sv_readers.Evolution_scene
+module Choice = Sv_readers.Move_learn_choice
 
 type screen = {
   scene : Scene.t;
   dialog : Sv_readers.Dialog_box.t;
   yes_no : bool;
+  choice : Choice.t;
+  forget_cursor : int option;
 }
 
 type timing = { ended_ms : int; look_ms : int; second_prompt_ms : int }
@@ -29,17 +40,27 @@ type game_steps = {
   now : unit -> float;
 }
 
-let prompt s = s.yes_no && s.dialog <> Sv_readers.Dialog_box.No_dialog
+let prompt s =
+  (s.yes_no || s.choice <> Choice.Not_shown)
+  && s.dialog <> Sv_readers.Dialog_box.No_dialog
 
-(* A Yes/No that follows no scene or other Yes/No is first told as the next
-   member's EXP ([Exp None]): Level_up gives a question to the member whose
-   screens came before it, and SV's EXP lines were in the battle. *)
+let follows_member : L.look -> bool = function
+  | Evolving _ | Move_prompt | Forget_list | Exp _ -> true
+  | Stats _ | Back | Timed_out -> false
+
+(* A Yes/No or a list to forget from that follows no scene or other question
+   is first told as the next member's EXP ([Exp None]): Level_up gives a
+   question to the member whose screens came before it, and SV's EXP lines
+   were in the battle. *)
 let look ~(last : L.look) s : L.look =
-  match last with
-  | _ when not (prompt s) ->
-      if s.scene <> Scene.Not_shown then Evolving None else Back
-  | Evolving _ | Move_prompt | Exp _ -> Move_prompt
-  | Stats _ | Forget_list | Back | Timed_out -> Exp None
+  let asked : L.look option =
+    if prompt s then Some Move_prompt
+    else if s.forget_cursor <> None then Some Forget_list
+    else None
+  in
+  match asked with
+  | None -> if s.scene <> Scene.Not_shown then Evolving None else Back
+  | Some q -> if follows_member last then q else Exp None
 
 (* [last]: what [next] last reported. *)
 let next r last () =
@@ -75,8 +96,9 @@ let wait_for r ~timeout_ms check =
   Input.wait_for ~submit:r.submit ~now:r.now ~read:r.read_screen ~timeout_ms
     check
 
-(* No (B); once that Yes/No has gone, Yes (A) to a second one ("give up on
-   learning?") if it shows within [second_prompt_ms]. *)
+(* B (No, or "Keep current moves"); once that question has gone, Yes (A) to
+   a second one ("give up on learning?") if it shows within
+   [second_prompt_ms]. *)
 let decline r () =
   Input.press r.submit Wire.B;
   match wait_for r ~timeout_ms:timing.look_ms (fun s -> not (prompt s)) with
@@ -86,6 +108,23 @@ let decline r () =
       | Some _ -> Input.press r.submit Wire.A
       | None -> ());
       true
+
+let on_list s = s.forget_cursor <> None
+
+(* After B on the list: Yes (A) to a question that follows ("give up on
+   learning?"), until neither the list nor a question shows. *)
+let rec until_list_gone r ~start =
+  let s = r.read_screen () in
+  if not (on_list s || prompt s) then true
+  else if elapsed r start timing.look_ms then false
+  else (
+    if prompt s then Input.press r.submit Wire.A
+    else Input.wait r.submit Input.poll_ms;
+    until_list_gone r ~start)
+
+let leave_list r () =
+  Input.press r.submit Wire.B;
+  until_list_gone r ~start:(r.now ())
 
 let unsupported log what () =
   log
@@ -100,7 +139,7 @@ let make ~read_screen ~submit ~now ~log : L.game_steps =
     open_list = unsupported log "learning a move";
     read_list = (fun () -> { offered = None; known = [] });
     forget = (fun _ -> unsupported log "forgetting a move" ());
-    leave_list = unsupported log "leaving the list to forget from";
+    leave_list = leave_list r;
     decline = decline r;
     evolution = evolution r;
     log;
