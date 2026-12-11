@@ -21,4 +21,5 @@ val step_blocked :
   Grid_geometry.Tile_pos.t ->
   bool
 (** A step that way into the first tile, landing on the second (beyond it over a
-    ledge): {!blocks} from the tile the step leaves. *)
+    ledge): {!blocks} from the tile the step leaves. Never blocked while
+    [surfing] ([Surf_tiles] judges those steps). *)

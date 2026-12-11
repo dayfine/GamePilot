@@ -116,8 +116,8 @@ let enterable kind d =
   | Closed_side side -> side <> Direction.opposite d
   | Wall | Water | Ledge _ | Door | Sign | Outside | Spin _ | Gate -> false
 
-let leaves (k : Tile_kind.t) d =
-  match k with Closed_side s -> s <> d | _ -> true
+let leaves kind d =
+  match (kind : Tile_kind.t) with Closed_side side -> side <> d | _ -> true
 
 (* Where an arrival leaves the player and their facing, pressing [d]: a drop
    lands them on its tile facing south (GetAdjustedInitialDirection); a door or
