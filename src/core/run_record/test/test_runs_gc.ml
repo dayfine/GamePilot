@@ -73,8 +73,8 @@ let policy =
 (* OUnit runs cases in forked workers that inherit one temp-name generator
    (the module-level [temp_dir] below seeds it before the fork), so workers
    draw the same names. [Filename.temp_dir] makes the folder in one mkdir and
-   tries the next name on a clash; a temp file removed, then made a folder,
-   left a window another worker could take. *)
+   tries the next name on a clash, so no worker takes a name another already
+   holds. *)
 let temp_dir () = Filename.temp_dir "runs_gc" ""
 
 let write path text =
