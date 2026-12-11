@@ -299,7 +299,7 @@ const sampleFixtures = () => ({
           game_name: 'Pokemon FireRed / LeafGreen',
           description: 'Stock Retro Mail and Super Repel.',
           backends: ['mgba', 'switch'],
-          checkpoints: ['su-01'],
+          checkpoints: ['01-mail-and-repels'],
           options: [
             {
               key: 'retro-mail',
@@ -370,9 +370,9 @@ const sampleFixtures = () => ({
           program: 'frlg.supplies',
           program_name: 'Supplies',
           group: 'Farming',
-          checkpoint: 'su-01',
-          from: 'su-01',
-          to: 'su-02',
+          checkpoint: '01-mail-and-repels',
+          from: '01-mail-and-repels',
+          to: '02-battle-medicine',
           backend: 'mgba',
           mode: 'testing',
           result: 'fail',
@@ -416,7 +416,7 @@ test('Initial load renders consoles, Newest Live Run link, and full 9-column Run
     /http:\/\/Mac-mini\.local:47901\/runs\/2026-11-26-bdsp\.underground-run-15\//
   );
   assert.match(els.historyList.innerHTML, /<span class="tag">frames<\/span>/);
-  assert.match(els.historyList.innerHTML, /<b>su-01<\/b> → su-02/);
+  assert.match(els.historyList.innerHTML, /<b>01-mail-and-repels<\/b> → 02-battle-medicine/);
   assert.match(els.historyList.innerHTML, /failed at #4 mart/);
   assert.match(els.historyList.innerHTML, /menu cursor timed out/);
   assert.match(els.historyList.innerHTML, /Switch/);
@@ -497,8 +497,8 @@ test('Launch posts default mode and surfaces 409 conflict error banner', async (
   await sandbox.loadPrograms();
   await sandbox.refreshAll();
   els.progSelect.value = 'frlg.supplies';
-  els.fromSelect.value = 'su-01';
-  els.toSelect.value = 'su-01';
+  els.fromSelect.value = '01-mail-and-repels';
+  els.toSelect.value = '01-mail-and-repels';
   els.modeSelect.value = 'default';
   await sandbox.launch(false);
   const post = fetchLog.find((x) => x.method === 'POST' && x.url === '/api/runs');
@@ -517,9 +517,9 @@ test('Series Run History entry links to /series/<id>/ with series tag', async ()
     program: 'frlg.supplies',
     program_name: 'Supplies',
     group: 'Farming',
-    checkpoint: 'su-02',
-    from: 'su-01',
-    to: 'su-02',
+    checkpoint: '02-battle-medicine',
+    from: '01-mail-and-repels',
+    to: '02-battle-medicine',
     backend: 'switch',
     mode: 'testing',
     result: 'fail',
@@ -541,7 +541,7 @@ test('Series Run History entry links to /series/<id>/ with series tag', async ()
     /\/runs\/2026-11-26-su-01-su-02-42\//
   );
   assert.match(els.historyList.innerHTML, /<span class="tag">series<\/span>/);
-  assert.match(els.historyList.innerHTML, /su-01 → <b>su-02<\/b>/);
+  assert.match(els.historyList.innerHTML, /01-mail-and-repels → <b>02-battle-medicine<\/b>/);
 });
 
 test('Hub CSS makes active run log box vertically resizable without max-height cap', () => {

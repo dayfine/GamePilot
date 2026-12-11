@@ -67,8 +67,8 @@ trap 'rm -rf "$TMPDIR_TEST"' EXIT
   }
 
   echo "[smoke] gamepilot guide frlg.supplies (loads bundled plans out of tree)"
-  "$GP" guide frlg.supplies | grep -q "su-01" || {
-    echo "smoke_test.sh: expected su-01 from bundled plans out of tree" >&2
+  "$GP" guide frlg.supplies | grep -q "01-mail-and-repels" || {
+    echo "smoke_test.sh: expected 01-mail-and-repels from bundled plans out of tree" >&2
     exit 1
   }
 

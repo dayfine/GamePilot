@@ -3,4 +3,4 @@
     them. [frlg.supplies] adds the Fly slot. *)
 
 val options : Run_options.declared list
-(** su-01's Retro Mail and Super Repels, su-02's battle medicine. *)
+(** The Retro Mail and Super Repels, and the battle medicine, Supplies buys. *)

@@ -39,13 +39,19 @@
   08-activate-and-verify.plan.json))
 
 (rule
- (copy ../../programs/team_training/plans/tt-01.plan.json tt-01.plan.json))
+ (copy
+  ../../programs/team_training/plans/01-rare-candy-farm.plan.json
+  01-rare-candy-farm.plan.json))
 
 (rule
- (copy ../../programs/supplies/plans/su-01.plan.json su-01.plan.json))
+ (copy
+  ../../programs/supplies/plans/01-mail-and-repels.plan.json
+  01-mail-and-repels.plan.json))
 
 (rule
- (copy ../../programs/supplies/plans/su-02.plan.json su-02.plan.json))
+ (copy
+  ../../programs/supplies/plans/02-battle-medicine.plan.json
+  02-battle-medicine.plan.json))
 
 (rule
  (copy
@@ -92,9 +98,9 @@
   06-grind-return.plan.json
   07-glitch-prep.plan.json
   08-activate-and-verify.plan.json
-  tt-01.plan.json
-  su-01.plan.json
-  su-02.plan.json
+  01-rare-candy-farm.plan.json
+  01-mail-and-repels.plan.json
+  02-battle-medicine.plan.json
   16-switch-magnemite.plan.json
   17-switch-pikachu.plan.json
   18-switch-magneton.plan.json)
@@ -156,8 +162,8 @@
  (name test_console_start)
  (modules test_console_start)
  (deps
-  tt-01.plan.json
-  su-02.plan.json
+  01-rare-candy-farm.plan.json
+  02-battle-medicine.plan.json
   01-celadon-setup.plan.json
   02-trade-farfetchd.plan.json
   03-trade-mr-mime.plan.json
@@ -262,7 +268,7 @@
 (test
  (name test_plan_preconditions)
  (modules test_plan_preconditions)
- (deps tt-01.plan.json)
+ (deps 01-rare-candy-farm.plan.json)
  (libraries
   yojson
   gamepilot.table_test

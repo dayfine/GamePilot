@@ -1,0 +1,58 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From anywhere outdoors on the Sevii Islands, home to Kanto for Lavender's Super Repels: Fly to Six Island, into its harbor, and the Seagallop to Vermilion's pier, outdoors in Kanto. Needs the Rainbow Pass and Fly (--options fly_slot=N). Run it only from the Sevii Islands."
+  },
+  "checkpoint": {
+    "id": "00-sail-home-from-sevii",
+    "title": "From the Sevii Islands home to Vermilion on the Seagallop",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_six_island",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "SixIsland"
+        },
+        "declared_after": {
+          "place": "six_island_center_outside"
+        },
+        "why": "Fly to Six Island, below its Pokemon Center's door: every Sevii island flies there."
+      },
+      {
+        "id": "to_harbor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "six_island_harbor_sailor"
+          }
+        },
+        "why": "Into the harbor, above the Seagallop's sailor."
+      },
+      {
+        "id": "sail_home",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "VermilionCity"
+        },
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [23, 32]
+          ]
+        },
+        "why": "The top row of the Rainbow Pass's page: VERMILION, landing on its pier (23, 32), outdoors in Kanto where the repels starts."
+      }
+    ]
+  }
+}

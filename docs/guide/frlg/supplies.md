@@ -19,9 +19,9 @@ Runs on: mGBA, the Switch (in its GBA app).
 
 ## Before you start
 
-Save anywhere outdoors in Kanto, where Fly works. su-01 ends outside the Celadon Dept. Store's
-west door, where Team Training can start; su-02 starts anywhere outdoors too (run it alone with
-`--from su-02 --to su-02`) and ends outside the Indigo Plateau Pokémon Center.
+Save anywhere outdoors in Kanto, where Fly works. The mail and repels end outside the Celadon Dept.
+Store's west door, where Team Training can start; the medicine can be bought alone, from anywhere
+outdoors, and ends outside the Indigo Plateau Pokémon Center.
 
 <!-- generated:needs -->
 - a member knows fly (fly)
@@ -54,11 +54,11 @@ stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its 
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.supplies --from su-01 --to su-02 --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.supplies --from 01-mail-and-repels --to 02-battle-medicine --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.supplies --from su-01 --to su-02 --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.supplies --from su-01 --to su-02
+sh run/run_checkpoints_on_switch.sh frlg.supplies --from 01-mail-and-repels --to 02-battle-medicine --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.supplies --from 01-mail-and-repels --to 02-battle-medicine
 ```
 <!-- /generated -->
 
@@ -67,10 +67,10 @@ sh run/run_checkpoints_on_switch.sh frlg.supplies --from su-01 --to su-02
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
-| su-01 | Stock 100 Retro Mail (Celadon 4F) and 5 Super Repels (Lavender) |
-| su-02 | Stock 20 each of Full Restore, Max Potion, Revive and Full Heal (Indigo Plateau) |
+| 01-mail-and-repels | Stock 100 Retro Mail (Celadon 4F) and 5 Super Repels (Lavender) |
+| 02-battle-medicine | Stock 20 each of Full Restore, Max Potion, Revive and Full Heal (Indigo Plateau) |
 
-<!-- plans: c3f6e23feea0 -->
+<!-- plans: 99b82cdda46b -->
 <!-- /generated -->
 
 ## When it stops
@@ -78,22 +78,21 @@ sh run/run_checkpoints_on_switch.sh frlg.supplies --from su-01 --to su-02
 <!-- generated:preflight -->
 | Resume from | The pre-flight checks |
 |---|---|
-| su-01 | a member knows fly (fly); the thunder badge (fly); money at least ¥7500 (mart, mart); at the start, anywhere outdoors where Fly works |
-| su-02 | a member knows fly (fly); the thunder badge (fly); money at least ¥152000 (mart); at the start, anywhere outdoors where Fly works |
+| 01-mail-and-repels | a member knows fly (fly); the thunder badge (fly); money at least ¥7500 (mart, mart); at the start, anywhere outdoors where Fly works |
+| 02-battle-medicine | a member knows fly (fly); the thunder badge (fly); money at least ¥152000 (mart); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## Known limits
 
 - The money comes from your own pocket. Pre-flight checks each checkpoint's cost with the counts
   given (¥7,500 and ¥152,000 at the defaults; the list above sums both).
-- su-02 flies to Indigo Plateau, so the save must have visited it (Fly lists it only then).
+- The medicine run flies to Indigo Plateau, so the save must have visited it (Fly lists it only then).
 
 ## How it works
 
-Two checkpoints, their plans in `src/games/pokemon/frlg/programs/supplies/plans/`. su-01: Fly to
-Lavender, 5 Super Repels at the Mart, Fly to Celadon, 100 Retro Mail at the Dept. Store 4F, and out
-of its west door. su-02: Fly to Indigo Plateau, into the Pokémon Center to the clerk at the left
-counter, 20 each of the four medicines, and back outdoors.
+The mail and repels: Fly to Lavender, 5 Super Repels at the Mart, Fly to Celadon, 100 Retro Mail
+at the Dept. Store 4F, and out of its west door. The medicine: Fly to Indigo Plateau, into the
+Pokémon Center to the clerk at the left counter, 20 each of the four medicines, and back outdoors.
 
 Each option is keyed by its item's slug, which is how the `mart` action (and the pre-flight's money
 check) matches it to a line of the plan (`Mart_plan.apply_options`); counts over 99 are split into

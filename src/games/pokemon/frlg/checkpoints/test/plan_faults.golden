@@ -3406,7 +3406,12 @@ below_mewtwo: wild battle, flash missed: 6 variants, 3 fail; first: wild step 1 
 below_mewtwo: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeruleanCave_B1F (9, 16) north, reckoned on CeruleanCave_B1F (7, 13) north
 below_mewtwo: wild battle, flash seen late: 4 variants, 0 fail
 below_mewtwo: wild battle seen after a hold to a wall: 1 variants, 0 fail
-== supplies/plans/su-01.plan.json
+== supplies/plans/00-sail-home-from-sevii.plan.json
+to_harbor: late warp fade: 1 variants, 0 fail
+to_harbor: slow fade-in after every warp: 1 variants, 0 fail
+to_harbor: warp no-op once: 1 variants, 0 fail
+to_harbor: warp no-op: 1 variants, 0 fail
+== supplies/plans/01-mail-and-repels.plan.json
 lavender_mart_clerk: late warp fade: 1 variants, 0 fail
 lavender_mart_clerk: slow fade-in after every warp: 1 variants, 0 fail
 lavender_mart_clerk: warp no-op once: 1 variants, 0 fail
@@ -3429,7 +3434,7 @@ out_of_dept_store.walk: slow fade-in after every warp: 1 variants, 0 fail
 out_of_dept_store.walk: warp no-op once: 1 variants, 0 fail
 out_of_dept_store.walk: warp no-op: 1 variants, 0 fail
 out_of_dept_store.walk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== supplies/plans/su-02.plan.json
+== supplies/plans/02-battle-medicine.plan.json
 to_clerk: late warp fade: 1 variants, 0 fail
 to_clerk: slow fade-in after every warp: 1 variants, 0 fail
 to_clerk: warp no-op once: 1 variants, 0 fail
@@ -3440,7 +3445,7 @@ out_of_center: slow fade-in after every warp: 1 variants, 0 fail
 out_of_center: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 out_of_center: warp no-op: 1 variants, 0 fail
 out_of_center: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
-== team_training/plans/tt-01.plan.json
+== team_training/plans/01-rare-candy-farm.plan.json
 face_route6_rare_candy: wild battle: 4 variants, 0 fail
 face_route6_rare_candy: wild battle, flash missed: 4 variants, 4 fail; first: wild step 1 (Route6 (15, 26)): FAILED: on Route6 (21, 20) north, reckoned on Route6 (19, 6) north
 face_route6_rare_candy: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (10, 5) north, reckoned on Route6 (19, 6) north
@@ -3461,10 +3466,10 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 1595 variants, 131 fail, on 69 route events
 == wild battle, flash missed: 1595 variants, 1108 fail, on 180 route events
-== late warp fade: 383 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 383 variants, 0 fail, on 0 route events
-== warp no-op once: 540 variants, 40 fail, on 31 route events
-== warp no-op: 540 variants, 0 fail, on 0 route events
+== late warp fade: 384 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 384 variants, 0 fail, on 0 route events
+== warp no-op once: 541 variants, 40 fail, on 31 route events
+== warp no-op: 541 variants, 0 fail, on 0 route events
 == dropped turn tap: 2010 variants, 943 fail, on 603 route events
 == wild battle, flash seen late: 975 variants, 126 fail, on 48 route events
 == wild battle seen after a hold to a wall: 305 variants, 62 fail, on 42 route events

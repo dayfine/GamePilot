@@ -123,9 +123,9 @@ let () =
       case "expand --console injects backend flags before user flags"
         (expand_with
            [ sample_switch; sample_mgba ]
-           [ "--console"; "console-a"; "--from"; "su-01" ])
+           [ "--console"; "console-a"; "--from"; "01-mail-and-repels" ])
         "--backend switch --capture Cam 1 --serial /dev/cu.usbserial-1 --from \
-         su-01";
+         01-mail-and-repels";
       case "live Switch uses its configured watch port by default"
         (expand_with all_consoles [ "--console"; "console-b" ])
         "--backend switch --capture Cam 2 --serial /dev/cu.usbserial-2 \
@@ -136,9 +136,11 @@ let () =
          --no-watch";
       case "expand --console with --watch injects configured watch_port"
         (expand_with all_consoles
-           [ "--console"; "console-b"; "--watch"; "--from"; "su-01" ])
+           [
+             "--console"; "console-b"; "--watch"; "--from"; "01-mail-and-repels";
+           ])
         "--backend switch --capture Cam 2 --serial /dev/cu.usbserial-2 \
-         --watch-port 47910 --watch --from su-01";
+         --watch-port 47910 --watch --from 01-mail-and-repels";
       case "expand --console with --listen injects configured watch_port"
         (expand_with all_consoles
            [ "--console"; "console-b"; "--listen"; "0.0.0.0" ])
@@ -168,8 +170,8 @@ let () =
          --capture Cam 2 --watch";
       case "expand resolves watch_port from GAMEPILOT_CONSOLE_ID"
         (expand_with ~env_console_id:(Some "console-b") all_consoles
-           [ "--watch"; "--from"; "su-01" ])
-        "--watch-port 47910 --watch --from su-01";
+           [ "--watch"; "--from"; "01-mail-and-repels" ])
+        "--watch-port 47910 --watch --from 01-mail-and-repels";
       case "expand prefers --serial/--capture match over GAMEPILOT_CONSOLE_ID"
         (expand_with ~env_console_id:(Some "console-a") all_consoles
            [
