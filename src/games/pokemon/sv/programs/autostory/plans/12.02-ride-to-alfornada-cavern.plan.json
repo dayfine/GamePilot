@@ -5,8 +5,8 @@
   "metadata": {
     "phase": "testing",
     "retries": 1,
-    "source": "GamePilot's own route on the south_province_six mosaic, probed on console A (Scarlet) 2026-12-11; the user's drive (tulip.tsv) goes the same way",
-    "notes": "Draft. From above the ledges west of Cortondo (12.01's end, on foot) remounts and rides south along the tan path down the valley to its end at the cliff, where Alfornada Cavern opens with a signpost beside it. The cave itself is 12.03."
+    "source": "The user's hand drive of 2026-12-11 (padbridge, tulip2.tsv, 232-311 s), positions read on south_province_six from its frames; the user confirmed the route",
+    "notes": "From above the ledges west of Cortondo (12.01's end) rides west down the ledges, south-west down the tan path to the coast and along it, south on the narrow coastal ridge and through the switchbacks to Alfornada Cavern's mouth, confirmed on the map. Mounted all the way, no dash. The cave is 12.03."
   },
   "checkpoint": {
     "id": "12.02-ride-to-alfornada-cavern",
@@ -18,34 +18,420 @@
         "why": "a wild battle that began at 12.01's end is fought before the remount"
       },
       {
-        "id": "ride_valley_path",
+        "id": "ride_to_ledge_1",
         "kind": "walk",
-        "time_limit_s": 240,
-        "why": "south along the tan path's west side on south_province_six to its end at the cliff (the cave mouth ~20 px further, heading ~198); pins kept east of the brown ridge that a first probe (880, 330) -> (872, 400) ran into; wild battles on Flamethrower (move slot 1)",
+        "time_limit_s": 180,
+        "why": "mounted west from 12.01's end to just above the first ledge (the user jumped at about (881, 379), 232.96 s)",
         "args": {
           "map": "south_province_six",
           "by": "ride",
           "wild_move": 1,
           "route": [
             {
-              "name": "path_0",
-              "to": [900, 320],
+              "name": "ledge_1_edge",
+              "to": [889, 380],
+              "radius": 5
+            }
+          ],
+          "start": [909, 382]
+        }
+      },
+      {
+        "id": "face_ledge_1",
+        "kind": "walk",
+        "why": "face the first ledge at compass 295, the user's line (880,379) -> (870,374): due west lands on the slope below and rides into its cliff (testing-8)",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [295, 200]
+          ]
+        }
+      },
+      {
+        "id": "jump_ledge_1",
+        "kind": "walk",
+        "why": "B over the first ledge as the user (a drop ridden off unjumped throws the rider off, testing-7)",
+        "args": {
+          "by": "ride",
+          "sticks": [
+            [0, 1200, "jump"]
+          ]
+        }
+      },
+      {
+        "id": "ride_to_ledge_2",
+        "kind": "walk",
+        "time_limit_s": 180,
+        "why": "west along the ledge band to just above the second ledge (the user's B at about (783, 367), 242.28 s)",
+        "args": {
+          "map": "south_province_six",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "ledges_b",
+              "to": [857, 371],
               "radius": 8
             },
             {
-              "name": "path_1",
-              "to": [895, 370],
+              "name": "ledges_c",
+              "to": [830, 367],
               "radius": 8
             },
             {
-              "name": "path_2",
-              "to": [890, 400],
+              "name": "ledges_d",
+              "to": [812, 366],
               "radius": 8
             },
             {
-              "name": "path_end",
-              "to": [878, 440],
-              "radius": 8,
+              "name": "ledge_2_edge",
+              "to": [791, 367],
+              "radius": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "face_ledge_2",
+        "kind": "walk",
+        "why": "face the ledge at compass 268, the user's line, with a short hold toward it",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [268, 200]
+          ]
+        }
+      },
+      {
+        "id": "jump_ledge_2",
+        "kind": "walk",
+        "why": "B over the second ledge as the user",
+        "args": {
+          "by": "ride",
+          "sticks": [
+            [0, 1200, "jump"]
+          ]
+        }
+      },
+      {
+        "id": "ride_to_ledge_3",
+        "kind": "walk",
+        "time_limit_s": 180,
+        "why": "on to just above the third ledge, where the user paused (747, 366) before B at about (738, 367), 246.79 s",
+        "args": {
+          "map": "south_province_six",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "ledge_3_edge",
+              "to": [747, 366],
+              "radius": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "face_ledge_3",
+        "kind": "walk",
+        "why": "face the ledge at compass 262, the user's line, with a short hold toward it",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [262, 200]
+          ]
+        }
+      },
+      {
+        "id": "jump_ledge_3",
+        "kind": "walk",
+        "why": "B over the third ledge as the user; testing-7 fell off the ride here unjumped",
+        "args": {
+          "by": "ride",
+          "sticks": [
+            [0, 1200, "jump"]
+          ]
+        }
+      },
+      {
+        "id": "ride_to_lump",
+        "kind": "walk",
+        "time_limit_s": 420,
+        "why": "from below the third ledge, the user's drive on south_province_six (positions every second from its frames) down the tan path south-west to the coast, dense pins so the ride follows the road as the user asked, to the ridge's lump, confirmed on the map before the icons; wild battles on Flamethrower (move slot 1); across the ridge's neck (y 456-492) the points sit on its centre as the map's land band reads (south_province_six), since the user's track jumps there at the area banner and a straight line from road_06 to road_09 runs off its west edge into the sea (Violet testing-16)",
+        "args": {
+          "map": "south_province_six",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "ledges_09",
+              "to": [703, 372],
+              "radius": 8
+            },
+            {
+              "name": "ledges_10",
+              "to": [680, 383],
+              "radius": 8
+            },
+            {
+              "name": "ledges_11",
+              "to": [656, 391],
+              "radius": 8
+            },
+            {
+              "name": "ledges_12",
+              "to": [643, 397],
+              "radius": 8
+            },
+            {
+              "name": "road_00",
+              "to": [634, 404],
+              "radius": 6
+            },
+            {
+              "name": "road_01",
+              "to": [623, 412],
+              "radius": 6
+            },
+            {
+              "name": "road_02",
+              "to": [615, 419],
+              "radius": 6
+            },
+            {
+              "name": "road_03",
+              "to": [603, 427],
+              "radius": 6
+            },
+            {
+              "name": "road_04",
+              "to": [594, 436],
+              "radius": 6
+            },
+            {
+              "name": "road_05",
+              "to": [588, 443],
+              "radius": 6
+            },
+            {
+              "name": "road_06",
+              "to": [578, 452],
+              "radius": 6
+            },
+            {
+              "name": "ridge_neck_0",
+              "to": [576, 460],
+              "radius": 5
+            },
+            {
+              "name": "ridge_neck_1",
+              "to": [575, 466],
+              "radius": 5
+            },
+            {
+              "name": "ridge_neck_2",
+              "to": [570, 472],
+              "radius": 5
+            },
+            {
+              "name": "ridge_neck_3",
+              "to": [565, 477],
+              "radius": 5
+            },
+            {
+              "name": "ridge_neck_4",
+              "to": [561, 481],
+              "radius": 5
+            },
+            {
+              "name": "ridge_neck_5",
+              "to": [557, 486],
+              "radius": 5
+            },
+            {
+              "name": "road_09",
+              "to": [548, 491],
+              "radius": 8
+            },
+            {
+              "name": "road_10",
+              "to": [538, 500],
+              "radius": 6
+            },
+            {
+              "name": "road_11",
+              "to": [527, 508],
+              "radius": 6
+            },
+            {
+              "name": "road_12",
+              "to": [518, 516],
+              "radius": 6
+            },
+            {
+              "name": "road_13",
+              "to": [510, 523],
+              "radius": 6
+            },
+            {
+              "name": "road_14",
+              "to": [503, 531],
+              "radius": 6,
+              "confirm": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "ride_past_icons",
+        "kind": "walk",
+        "time_limit_s": 240,
+        "why": "timed ride legs along the narrow ridge past the minimap's Pokemon icons (testing-10: reads there jumped 50-100 px and a correction rode off the ridge into the sea): the user's line (506,530) -> (495,572) -> (474,571) -> (467,581) -> (464,608) at the ride's 13.3 px/s",
+        "args": {
+          "by": "ride",
+          "wild_move": 1,
+          "legs": [
+            [195, 3250],
+            [267, 1580],
+            [215, 920],
+            [186, 2040]
+          ]
+        }
+      },
+      {
+        "id": "ride_to_cave_mouth",
+        "kind": "walk",
+        "time_limit_s": 420,
+        "why": "from the ridge below the icons, the narrow coastal ridge south and the switchbacks to the cave mouth, the user's drive at radius 6, confirmed on the map; wild battles on Flamethrower (move slot 1)",
+        "args": {
+          "map": "south_province_six",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "ridge_00",
+              "to": [462, 621],
+              "radius": 6
+            },
+            {
+              "name": "ridge_01",
+              "to": [461, 640],
+              "radius": 6
+            },
+            {
+              "name": "ridge_02",
+              "to": [461, 660],
+              "radius": 6
+            },
+            {
+              "name": "ridge_03",
+              "to": [461, 680],
+              "radius": 6
+            },
+            {
+              "name": "ridge_04",
+              "to": [461, 698],
+              "radius": 6
+            },
+            {
+              "name": "ridge_05",
+              "to": [463, 712],
+              "radius": 6
+            },
+            {
+              "name": "switchback_00",
+              "to": [471, 725],
+              "radius": 6
+            },
+            {
+              "name": "switchback_01",
+              "to": [481, 727],
+              "radius": 6
+            },
+            {
+              "name": "switchback_02",
+              "to": [495, 718],
+              "radius": 6
+            },
+            {
+              "name": "switchback_03",
+              "to": [509, 706],
+              "radius": 6
+            },
+            {
+              "name": "switchback_04",
+              "to": [520, 686],
+              "radius": 6
+            },
+            {
+              "name": "switchback_05",
+              "to": [531, 678],
+              "radius": 6
+            },
+            {
+              "name": "switchback_06",
+              "to": [535, 686],
+              "radius": 6
+            },
+            {
+              "name": "switchback_07",
+              "to": [540, 698],
+              "radius": 6
+            },
+            {
+              "name": "switchback_08",
+              "to": [540, 711],
+              "radius": 6
+            },
+            {
+              "name": "switchback_09",
+              "to": [538, 725],
+              "radius": 6
+            },
+            {
+              "name": "switchback_10",
+              "to": [531, 743],
+              "radius": 6
+            },
+            {
+              "name": "switchback_11",
+              "to": [520, 752],
+              "radius": 6
+            },
+            {
+              "name": "switchback_12",
+              "to": [504, 748],
+              "radius": 6
+            },
+            {
+              "name": "switchback_13",
+              "to": [486, 750],
+              "radius": 6
+            },
+            {
+              "name": "switchback_14",
+              "to": [478, 762],
+              "radius": 6
+            },
+            {
+              "name": "switchback_15",
+              "to": [471, 777],
+              "radius": 6
+            },
+            {
+              "name": "switchback_16",
+              "to": [490, 787],
+              "radius": 6
+            },
+            {
+              "name": "switchback_17",
+              "to": [510, 789],
+              "radius": 6
+            },
+            {
+              "name": "cave_mouth",
+              "to": [530, 795],
+              "radius": 6,
               "confirm": true
             }
           ]

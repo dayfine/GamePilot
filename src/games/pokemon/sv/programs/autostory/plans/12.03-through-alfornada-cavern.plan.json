@@ -5,12 +5,12 @@
   "metadata": {
     "phase": "testing",
     "retries": 1,
-    "source": "GamePilot's own route through Alfornada Cavern, probed on console A (Scarlet) 2026-12-11; the user's hand drive (tulip.tsv 453-466 s) goes the same way",
-    "notes": "Draft. From Alfornada Cavern's mouth (12.02's end) rides into the cave, down to its dark floor and south-south-east along the torch-lit passage to the slope up onto the Alfornada plateau. Wild battles come every few seconds in the cave and are fought on move slot 1."
+    "source": "The user's hand drive of 2026-12-11 (padbridge, tulip2.tsv, 352-405 s): its holds and headings, read from the drive's frames; the user confirmed the route",
+    "notes": "From Alfornada Cavern's mouth (12.02's end) rides the user's timed legs into the cave and across its floor, then dashes the user's one charge along the torch-lit passage, round the U-turn and up to the exit onto the Alfornada plateau, confirmed on the map. Inside, the minimap shows the outdoor map but does not match it, hence timed legs."
   },
   "checkpoint": {
     "id": "12.03-through-alfornada-cavern",
-    "title": "Ride through Alfornada Cavern up to the plateau",
+    "title": "Ride and dash through Alfornada Cavern up to the plateau",
     "events": [
       {
         "id": "clear_wild_battle",
@@ -18,22 +18,59 @@
         "why": "a wild battle that began at 12.02's end is fought before the cave"
       },
       {
-        "id": "cave_legs",
+        "id": "ride_into_cave",
         "kind": "walk",
-        "time_limit_s": 600,
-        "why": "from the cave's mouth south-east along the upper ledge (the user's line; 200 degrees drops into a walled pocket on the floor), ridden so each hold resumes after a wild battle (Flamethrower, move slot 1)",
+        "time_limit_s": 420,
+        "why": "the user's ride legs from the mouth down onto the cave's floor (compass headings, 0 north): 2 s at 146, 9 s at 115, 3 s at 88, 5 s at 58, 3 s at 125; each resumes after a wild battle (Flamethrower, move slot 1)",
         "args": {
           "by": "ride",
           "wild_move": 1,
           "legs": [
-            [
-              134,
-              2600
-            ],
-            [
-              152,
-              1800
-            ]
+            [146, 2000],
+            [115, 9000],
+            [88, 3000],
+            [58, 5000],
+            [125, 3000]
+          ]
+        }
+      },
+      {
+        "id": "dash_to_exit",
+        "kind": "walk",
+        "time_limit_s": 420,
+        "why": "the user's dash, one charge steered leg by leg: 8.5 s at 120, the U-turn 1.5 s at 203, then 260, 285, 320, 295, 249 and 217 up to the exit at (545, 887)",
+        "args": {
+          "by": "dash",
+          "wild_move": 1,
+          "legs": [
+            [120, 8500],
+            [203, 1500],
+            [260, 6000],
+            [285, 4500],
+            [320, 6000],
+            [295, 1500],
+            [249, 2000],
+            [217, 2000]
+          ]
+        }
+      },
+      {
+        "id": "out_on_plateau",
+        "kind": "walk",
+        "time_limit_s": 120,
+        "why": "out of the exit onto the plateau, the user's next second, confirmed on the map: proves the cave is behind",
+        "args": {
+          "map": "south_province_six",
+          "by": "ride",
+          "start": [545, 887],
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "plateau",
+              "to": [556, 899],
+              "radius": 8,
+              "confirm": true
+            }
           ]
         }
       }

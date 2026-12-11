@@ -1,0 +1,92 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "The user's hand drive of 2026-12-11 (padbridge, tulip2.tsv, 405-415 s) from Alfornada Cavern's exit to Alfornada's Pokecenter, positions read on south_province_six from its frames",
+    "notes": "From the plateau by Alfornada Cavern's exit (12.03's end) rides east to Alfornada's Pokecenter, confirmed on the map beside it. The fly to it registers its flypoint and proves the place; heals at the counter before Tulip."
+  },
+  "checkpoint": {
+    "id": "12.04-ride-to-alfornada-pokecenter",
+    "title": "Ride to Alfornada's Pokecenter and heal",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began at 12.03's end is fought before the ride"
+      },
+      {
+        "id": "ride_to_pokecenter",
+        "time_limit_s": 240,
+        "kind": "walk",
+        "why": "east across the plateau to beside Alfornada's Pokecenter as the user's drive, confirmed on the map 6 px south of its icon (686, 889); wild battles on Flamethrower (move slot 1)",
+        "args": {
+          "map": "south_province_six",
+          "by": "ride",
+          "start": [556, 899],
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "plateau_0",
+              "to": [566, 899],
+              "radius": 6
+            },
+            {
+              "name": "plateau_1",
+              "to": [613, 914],
+              "radius": 6
+            },
+            {
+              "name": "plateau_2",
+              "to": [658, 910],
+              "radius": 6
+            },
+            {
+              "name": "pokecenter",
+              "to": [686, 895],
+              "radius": 5,
+              "confirm": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "fly_here",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "register Alfornada Pokecenter's flypoint and prove the place, as the fork's fly_to_overlapping_flypoint"
+      },
+      {
+        "id": "walk_to_counter",
+        "kind": "walk",
+        "why": "north into the nurse's counter, A until her first line, as 09.09: the fly lands facing the counter",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "yes to resting the party, through the heal, so Tulip starts at full HP and PP",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "close",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
