@@ -1011,7 +1011,7 @@ to_moltres: ok, on MtEmber_Summit (9, 7) north
 == dex_collection/plans/78-switch-natu.plan.json
 natu.off_aide_row: ok, on VermilionCity (15, 8) south
 natu.east_on_row_8: ok, on VermilionCity (24, 8) east
-natu.to_vermilion_sailor: ok, on VermilionCity (24, 32) south
+natu.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 natu.to_spot: ok (no trainer on the sim), on SixIsland_RuinValley (42, 11) west
 natu.to_harbor: ok, on SixIsland_Harbor (8, 5) south
 natu.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
@@ -1020,7 +1020,7 @@ natu.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/79-switch-yanma.plan.json
 yanma.off_aide_row: ok, on VermilionCity (15, 8) south
 yanma.east_on_row_8: ok, on VermilionCity (24, 8) east
-yanma.to_vermilion_sailor: ok, on VermilionCity (24, 32) south
+yanma.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 yanma.to_spot: ok (no trainer on the sim), on SixIsland_RuinValley (42, 11) west
 yanma.to_harbor: ok, on SixIsland_Harbor (8, 5) south
 yanma.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
@@ -1029,7 +1029,7 @@ yanma.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/80-switch-wooper.plan.json
 wooper.off_aide_row: ok, on VermilionCity (15, 8) south
 wooper.east_on_row_8: ok, on VermilionCity (24, 8) east
-wooper.to_vermilion_sailor: ok, on VermilionCity (24, 32) south
+wooper.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 wooper.to_spot: ok (no trainer on the sim), on SixIsland_RuinValley (42, 11) west
 wooper.to_harbor: ok, on SixIsland_Harbor (8, 5) south
 wooper.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
@@ -1038,7 +1038,7 @@ wooper.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/81-switch-wobbuffet.plan.json
 wobbuffet.off_aide_row: ok, on VermilionCity (15, 8) south
 wobbuffet.east_on_row_8: ok, on VermilionCity (24, 8) east
-wobbuffet.to_vermilion_sailor: ok, on VermilionCity (24, 32) south
+wobbuffet.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 wobbuffet.to_spot: ok (no trainer on the sim), on SixIsland_RuinValley (42, 11) west
 wobbuffet.to_harbor: ok, on SixIsland_Harbor (8, 5) south
 wobbuffet.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north

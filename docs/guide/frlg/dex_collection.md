@@ -250,7 +250,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 80-switch-wooper | From anywhere outdoors in Kanto: Wooper in Six Island's Ruin Valley (10% grass, Lv 15, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 81-switch-wobbuffet | From anywhere outdoors in Kanto: Wobbuffet in Six Island's Ruin Valley (5% grass, Lv 25) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 
-<!-- plans: fe2fe2fc3a02 -->
+<!-- plans: 6a5d01e7de92 -->
 <!-- /generated -->
 
 
