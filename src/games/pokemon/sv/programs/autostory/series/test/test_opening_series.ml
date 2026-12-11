@@ -286,14 +286,24 @@ let party_card_ids =
 
 let party_cards = Replay.Allowed party_card_ids
 
+(* A recording from before camera turns sized each push by the last one's
+   turn ({!Sv_walk.Camera_turn}): it replays up to where the first sized turn
+   leaves the log (a push sized otherwise, or a turn done sooner), at wire log
+   line [line]. *)
+let diverges_at_sized_turn line =
+  is_error_and_holds
+    (contains_substring (Printf.sprintf "wire log line %d:" line))
+
 let replay ?(reload = false) ?(save_end = false) ?(check_game = false)
     ?new_probes ?new_templates ?(plan = plan) ?(options = [])
-    ?(recorded_menu = false) ?before_event log code _ =
+    ?(recorded_menu = false) ?before_event ?sized_turn_at log code _ =
   let run path =
     assert_that
       (Runs.replay ~reload ~save_end ~check_game ?new_probes ?new_templates log
          path options)
-      (is_ok_and_holds (equal_to ~printer:string_of_int code))
+      (match sized_turn_at with
+      | Some line -> diverges_at_sized_turn line
+      | None -> is_ok_and_holds (equal_to ~printer:string_of_int code))
   in
   if recorded_menu then with_recorded_menu ?before_event plan run else run plan
 
@@ -347,30 +357,10 @@ let replay_to_heal_read ?new_probes ~plan log ~line ~subscribe_id _ =
                   (Printf.sprintf "log has subscribe (id %d)" subscribe_id);
               ])))
 
-(* A recording whose double battle took a lead's move back on a false refusal
-   (the partner's action menu read as the move menu): it replays, with the
-   wild check, up to that B at wire log line [line]. *)
-let replay_to_false_refusal ~plan log ~line _ =
-  let template = Sv_readers.Wild_ball_button.template in
-  match Repo_io.Repo_files.read_bytes template with
-  | Error e -> assert_failure e
-  | Ok png ->
-      assert_that
-        (Runs.replay
-           ~new_probes:(Allowed ("sv.wild_ball_button" :: party_card_ids))
-           ~new_templates:[ { name = template; png } ]
-           log plan [])
-        (is_error_and_holds
-           (all_of
-              [
-                contains_substring (Printf.sprintf "wire log line %d:" line);
-                contains_substring "[press B hold 80 cooldown 450]";
-              ]))
-
 (* A recording from before a trainer battle looked for the wild ball button
    (Trainer_battle's [wild_template]) replays with the button's template
    upload and probe allowed: the probe reads missing, so no battle is wild. *)
-let replay_with_wild_check ?options ~plan log code ctx =
+let replay_with_wild_check ?options ?sized_turn_at ~plan log code ctx =
   let template = Sv_readers.Wild_ball_button.template in
   match Repo_io.Repo_files.read_bytes template with
   | Error e -> assert_failure e
@@ -378,7 +368,7 @@ let replay_with_wild_check ?options ~plan log code ctx =
       replay ?options ~plan
         ~new_probes:(Allowed ("sv.wild_ball_button" :: party_card_ids))
         ~new_templates:[ { name = template; png } ]
-        log code ctx
+        ?sized_turn_at log code ctx
 
 let no_repeat _ =
   let flags =
@@ -448,47 +438,52 @@ let () =
            >:: replay ~plan:settings_plan "settings.wire.jsonl" 0;
            "recorded map tutorial"
            >:: replay ~plan:map_tutorial_plan "map_tutorial.wire.jsonl" 0;
-           "recorded pick starter"
+           "recorded pick starter (up to its first sized camera turn)"
            >:: replay ~new_probes:party_cards ~plan:pick_starter_plan
-                 "pick_starter.wire.jsonl" 0;
-           "recorded Nemona battle"
+                 ~sized_turn_at:612 "pick_starter.wire.jsonl" 0;
+           "recorded Nemona battle (up to its first sized camera turn)"
            >:: replay_at_menu ~new_probes:party_cards ~plan:nemona_battle_plan
-                 "nemona_battle.wire.jsonl" 0;
-           "recorded Mom's sandwich"
+                 ~sized_turn_at:630 "nemona_battle.wire.jsonl" 0;
+           "recorded Mom's sandwich (up to its first sized camera turn)"
            >:: replay_at_menu ~new_probes:party_cards ~plan:mom_sandwich_plan
-                 "mom_sandwich.wire.jsonl" 0;
+                 ~sized_turn_at:610 "mom_sandwich.wire.jsonl" 0;
            "recorded mystery cry (up to its wild-battle flee)"
            >:: replay_to_wild_battle ~new_probes:party_cards
                  ~plan:mystery_cry_plan ~options:[ "language=en" ]
                  "mystery_cry.wire.jsonl" ~line:38;
-           "recorded rescue legendary"
+           "recorded rescue legendary (up to its first sized camera turn)"
            >:: replay_at_menu ~new_probes:party_cards
-                 ~plan:rescue_legendary_plan "rescue_legendary.wire.jsonl" 0;
-           "recorded Arven battle"
+                 ~plan:rescue_legendary_plan ~sized_turn_at:60
+                 "rescue_legendary.wire.jsonl" 0;
+           "recorded Arven battle (up to its first sized camera turn)"
            (* Its log ends where its save began: that save waited 22 s for a
               menu the reader now sees at once (Menu_highlight's spread), so
               the rest no longer matched. The other recordings keep the save. *)
            >:: replay_at_menu ~new_probes:party_cards ~plan:arven_battle_plan
-                 "arven_battle.wire.jsonl" 0;
-           "recorded Lighthouse Nemona"
+                 ~sized_turn_at:482 "arven_battle.wire.jsonl" 0;
+           "recorded Lighthouse Nemona (up to its first sized camera turn)"
            >:: replay_at_menu ~new_probes:party_cards
-                 ~plan:lighthouse_nemona_plan "lighthouse_nemona.wire.jsonl" 0;
-           "recorded Los Platos (up to its wild-battle flee)"
-           >:: replay_to_wild_battle ~new_probes:party_cards
-                 ~plan:los_platos_plan "los_platos.wire.jsonl" ~line:1546;
-           "recorded Mesagoza South (up to its wild-battle flee)"
-           >:: replay_to_wild_battle ~new_probes:party_cards
-                 ~plan:mesagoza_south_plan "mesagoza_south.wire.jsonl"
-                 ~line:1713;
+                 ~plan:lighthouse_nemona_plan ~sized_turn_at:48
+                 "lighthouse_nemona.wire.jsonl" 0;
+           "recorded Los Platos (up to its first sized camera turn)"
+           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:los_platos_plan ~sized_turn_at:56 "los_platos.wire.jsonl"
+                 0;
+           "recorded Mesagoza South (up to its first sized camera turn)"
+           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:mesagoza_south_plan ~sized_turn_at:277
+                 "mesagoza_south.wire.jsonl" 0;
            "recorded Nemona Mesagoza"
            >:: replay_at_menu ~new_probes:party_cards ~save_end:true
                  ~plan:nemona_mesagoza_plan "nemona_mesagoza.wire.jsonl" 0;
-           "recorded Team Star"
+           "recorded Team Star (up to its first sized camera turn)"
            >:: replay_at_menu ~new_probes:party_cards ~save_end:true
-                 ~plan:team_star_plan "team_star.wire.jsonl" 0;
-           "recorded Jacq classroom"
+                 ~plan:team_star_plan ~sized_turn_at:108 "team_star.wire.jsonl"
+                 0;
+           "recorded Jacq classroom (up to its first sized camera turn)"
            >:: replay_at_menu ~new_probes:party_cards ~save_end:true
-                 ~plan:jacq_classroom_plan "jacq_classroom.wire.jsonl" 0;
+                 ~plan:jacq_classroom_plan ~sized_turn_at:109
+                 "jacq_classroom.wire.jsonl" 0;
            "recorded Arven cafeteria"
            >:: replay_at_menu ~new_probes:party_cards ~save_end:true
                  ~plan:arven_cafeteria_plan "arven_cafeteria.wire.jsonl" 0;
@@ -508,9 +503,10 @@ let () =
            >:: replay_at_menu ~new_probes:party_cards ~save_end:true
                  ~plan:treasure_hunt_plan ~before_event:"get_off_ride"
                  "treasure_hunt.wire.jsonl" 0;
-           "recorded Mesagoza West Gate"
+           "recorded Mesagoza West Gate (up to its first sized camera turn)"
            >:: replay_at_menu ~new_probes:party_cards ~save_end:true
-                 ~plan:mesagoza_west_gate_plan "mesagoza_west_gate.wire.jsonl" 0;
+                 ~plan:mesagoza_west_gate_plan ~sized_turn_at:74
+                 "mesagoza_west_gate.wire.jsonl" 0;
            "recorded South Province Area Two (up to its mount)"
            >:: replay_to_ride_read ~new_probes:party_cards ~recorded_menu:true
                  ~plan:south_province_area_two_plan
@@ -519,9 +515,9 @@ let () =
            >:: replay_to_ride_read ~new_probes:party_cards ~recorded_menu:true
                  ~plan:cortondo_east_plan "cortondo_east.wire.jsonl" ~line:17;
            "recorded Cortondo Gym reception (register and walk to West \
-            Pokécenter)"
+            Pokécenter) (up to its first sized camera turn)"
            >:: replay_at_menu ~new_probes:party_cards ~save_end:true
-                 ~plan:cortondo_gym_reception_plan
+                 ~plan:cortondo_gym_reception_plan ~sized_turn_at:62
                  "cortondo_gym_reception.wire.jsonl" 0;
            "recorded Olive Roll Trainer 1 (up to its mount)"
            >:: replay_to_ride_read ~new_probes:party_cards
@@ -534,9 +530,9 @@ let () =
                  ~options:[ "language=en"; "game=violet" ]
                  "olive_roll_trainer_1.wire.jsonl" ~line:17;
            "recorded Olive Roll Trainer 2 (Disable rotation, send-in, Auto \
-            Heal)"
+            Heal) (up to its first sized camera turn)"
            >:: replay_with_wild_check ~plan:olive_roll_trainer_2_plan
-                 ~options:[ "language=zh-Hant" ]
+                 ~options:[ "language=zh-Hant" ] ~sized_turn_at:2464
                  "olive_roll_trainer_2.wire.jsonl" 0;
            "recorded Cortondo Gym entry (Pokecenter heal, up to its mount)"
            >:: replay_to_ride_read ~new_probes:party_cards ~reload:true
@@ -546,13 +542,14 @@ let () =
            >:: replay_to_heal_read ~new_probes:party_cards
                  ~plan:cortondo_gym_battle_plan "cortondo_gym_battle.wire.jsonl"
                  ~line:2116 ~subscribe_id:11;
-           "recorded Kitakami bus stop to Mossui Town"
+           "recorded Kitakami bus stop to Mossui Town (up to its first sized \
+            camera push)"
            >:: replay ~new_probes:party_cards ~plan:bus_stop_to_mossui_plan
-                 "bus_stop_to_mossui.wire.jsonl" 0;
-           "recorded Blueberry Academy entrance (welcome double battle, up to \
-            its false refusal)"
-           >:: replay_to_false_refusal ~plan:academy_entrance_plan
-                 "academy_entrance.wire.jsonl" ~line:4817;
+                 ~sized_turn_at:265 "bus_stop_to_mossui.wire.jsonl" 0;
+           "recorded Blueberry Academy entrance (up to its first sized camera \
+            push)"
+           >:: replay_with_wild_check ~plan:academy_entrance_plan
+                 ~sized_turn_at:49 "academy_entrance.wire.jsonl" 0;
            "recorded Terarium (ticket gates, tunnel, Lacey's tour)"
            >:: replay ~new_probes:party_cards ~save_end:true ~plan:terarium_plan
                  ~options:[ "language=zh-Hant" ] "terarium.wire.jsonl" 0;
