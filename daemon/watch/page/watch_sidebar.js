@@ -104,11 +104,14 @@ function seriesItem(s, summaries) {
   const cps = s.checkpoints;
   const cur = cps.findIndex((c) => c.state === "current");
   const [state, cls] = s.run ? runState(summaries.get(s.run)) : ["between runs", ""];
+  const seq = s.sequence;
+  const seqTag = seq ? "[" + seq.step + "/" + seq.total_steps + "] " : "";
+  const seqTitle = seq ? "Step " + seq.step + " of " + seq.total_steps + " (" + seq.title + ")\n" : "";
   return sideItem(seriesPath(s.series), s.series === SERIES_ID,
-    (cur >= 0 ? cps[cur].id + " (" + (cur + 1) + "/" + cps.length + ")" : s.from + " → " + s.to) +
+    seqTag + (cur >= 0 ? cps[cur].id + " (" + (cur + 1) + "/" + cps.length + ")" : s.from + " → " + s.to) +
       " · " + s.backend,
     duration(Date.now() - s.started_ms) + " · " + state, cls,
-    (s.program_name || s.program || "series") + " " + s.from + " → " + s.to);
+    seqTitle + (s.program_name || s.program || "series") + " " + s.from + " → " + s.to);
 }
 
 function renderSide(live, summaries, recent, series) {

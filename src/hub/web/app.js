@@ -897,7 +897,9 @@ async function loadHistory() {
 }
 
 async function refreshAll() {
-  await Promise.all([loadConsoles(), loadRuns(), loadHistory()]);
+  const jobs = [loadConsoles(), loadRuns(), loadHistory()];
+  if (typeof loadSequences === 'function') jobs.push(loadSequences());
+  await Promise.all(jobs);
 }
 
 updateLiveLink();

@@ -8,6 +8,10 @@ Blastoise as Waterfall, and up the cave's falls to Lorelei and the Rockets at it
 Then the Seagallop to Six Island, the Water Path and Ruin Valley, the Dotted Hole's door opened with
 Cut, and down its holes to the Sapphire, which a thief takes.
 
+Then Five Island: the Meadow's Rockets, the warehouse door's two passwords, the warehouse's spin
+floor and its Admins, and Gideon, who gives the Sapphire back. Celio takes it and links the
+network, which sends the Cerulean Cave guard away; the run ends in the cave, below Mewtwo.
+
 Your save must have turned Bill down when he asked after the Cinnabar Gym, so that he still waits
 in the Center. "What happens" below lists each checkpoint.
 
@@ -30,7 +34,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - the rainbow badge (push_boulder)
 - the volcano badge (waterfall)
 - the cascade badge (cut_from_party)
-- escape-rope at least x2 (use_item)
+- escape-rope at least x4 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -67,11 +71,11 @@ stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its 
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.sevii_story --from 01-to-one-island --to 15d-dotted-hole --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.sevii_story --from 01-to-one-island --to 18b-mewtwo-front --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 15d-dotted-hole --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 15d-dotted-hole
+sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 18b-mewtwo-front --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 18b-mewtwo-front
 ```
 <!-- /generated -->
 
@@ -98,8 +102,16 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 15b-water-path | Six Island and the Water Path, past Hiker Earl, to its south end by Ruin Valley |
 | 15c-ruin-valley-door | Ruin Valley past its Ruin Maniacs to the Dotted Hole's door, opened with Cut from the party menu |
 | 15d-dotted-hole | Down the Dotted Hole's holes to the Sapphire, and the thief's scene |
+| 16a-to-five-island | Escape Rope out of the Dotted Hole, Fly to Six Island, the Seagallop to Five Island; healed |
+| 16b-meadow-warehouse-door | Five Island Meadow: three Rockets, both passwords at the warehouse door, into the Rocket Warehouse |
+| 16c-warehouse-spinners | Rocket Warehouse: over the spin floor past three grunts, to the east stop below the Admins |
+| 16d-warehouse-gideon | Rocket Warehouse: both Admins, then Gideon; the Sapphire back |
+| 17a-to-celio-with-sapphire | Escape Rope out of the warehouse, the Seagallop to One Island, below Celio with the Sapphire |
+| 17b-celio-links-hoenn | Celio takes the Sapphire: the Network Machine links with Hoenn |
+| 18a-to-cerulean-cave | The Seagallop to Vermilion, Fly to Cerulean, healed; Surf down the river into Cerulean Cave |
+| 18b-mewtwo-front | Cerulean Cave: 1F, 2F and back down to B1F, below Mewtwo |
 
-<!-- plans: 59780e9e253e -->
+<!-- plans: 9e8f4821685d -->
 <!-- /generated -->
 
 ## When it stops
@@ -125,14 +137,22 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 15b-water-path | one of super-repel, max-repel; blastoise in the party (party_swap); at the start, SixIsland_Harbor |
 | 15c-ruin-valley-door | one of super-repel, max-repel; blastoise in the party (party_swap); a member knows cut (cut_from_party); the cascade badge (cut_from_party); at the start, SixIsland_WaterPath |
 | 15d-dotted-hole | at the start, SixIsland_RuinValley |
+| 16a-to-five-island | a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, SixIsland_DottedHole_SapphireRoom |
+| 16b-meadow-warehouse-door | blastoise in the party (party_swap); at the start, FiveIsland_PokemonCenter_1F |
+| 16c-warehouse-spinners | at the start, FiveIsland_RocketWarehouse |
+| 16d-warehouse-gideon | at the start, FiveIsland_RocketWarehouse |
+| 17a-to-celio-with-sapphire | sapphire at least x1 (promised before); escape-rope at least x1 (use_item); at the start, FiveIsland_RocketWarehouse |
+| 17b-celio-links-hoenn | sapphire at least x1 (promised before); at the start, OneIsland_PokemonCenter_1F |
+| 18a-to-cerulean-cave | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); sapphire x0; at the start, OneIsland_PokemonCenter_1F |
+| 18b-mewtwo-front | blastoise in the party (party_swap); a member knows surf (surf); the soul badge (surf); at the start, CeruleanCave_1F |
 <!-- /generated -->
 
 ## Known limits
 
 - Once Celio has given you the Tri-Pass, Bill's PC storage stays off until you reach Three Island's
   port. That is the game's own rule, so a program that uses the PC can't run in between.
-- It stops in the Dotted Hole's Sapphire Room after the thief's scene, before Five Island's
-  Rocket Warehouse. Fly does not cross between Kanto and the Sevii Islands (nor between the Sevii maps for
+- It stops on Cerulean Cave's B1F below Mewtwo, before the battle: a shiny Mewtwo is a static
+  RNG from a save there (Dex Collection). Fly does not cross between Kanto and the Sevii Islands (nor between the Sevii maps for
   1 to 3, 4 and 5, and 6 and 7). With the Rainbow Pass `ferry` reads both destination pages from
   Vermilion and every Sevii harbor, so a plan can sail anywhere.
 - 11 starts from a Kanto save, outdoors, not from 10's end in One Island's Center: Fly does not
@@ -152,6 +172,11 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
   hikers in the way (Earl on the Water Path; Stanly and Foster in Ruin Valley, Lv 48 to 50 Rock
   and Ground types) with the first Pokemon alone. 15c opens the Dotted Hole's door with Cut chosen
   from the party menu, from the first member whose menu lists CUT, and needs the Cascade Badge.
+- 16a and 17a each use an Escape Rope (out of the Sapphire Room, then out of the warehouse). There
+  is no Center between 16a and 18a: the first Pokemon fights the Meadow's and the warehouse's
+  Rockets alone, both Admins (Lv 52 to 55) and Gideon, so bring one strong enough, or potions.
+  17b's hand-over starts the roaming beast; for a shiny one, run Roaming RNG from 17a's save
+  instead. 18b needs a Super or Max Repel and Surf.
 - Keep room in the bag's Items pocket for the Moon Stone: with none, Lostelle's father keeps it and
   the run fails its end check.
 - Bring two Super Repels if you can: without them the run goes on, but a wild battle in Bond

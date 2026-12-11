@@ -23,7 +23,13 @@ val run_id : string -> string
 val series_label : Run_record.info -> string
 (** A series' label: its program's name, else its checkpoint range. *)
 
+val with_inherited_claim : Console_claim.Claim.held -> (unit -> 'a) -> 'a
+(** Runs a thunk while making [held] the active console claim for any nested
+    {!with_target} calls (used by multi-program sequences to hold one claim
+    across all steps without re-taking or releasing it). *)
+
 val with_target :
+  ?held:Console_claim.Claim.held ->
   ?root:string ->
   ?consoles:Console_config.t ->
   ?handover:Session_handover.steps ->
@@ -34,10 +40,9 @@ val with_target :
   busy:(string -> 'a) ->
   (Daemon_process.target -> 'a) ->
   ('a, string) result
-(** Runs the body on the console's target holding its claim (under [root], with
-    a session's [args]), released after; [busy] instead, with who holds it,
-    unless an idle session does ([handover]). [Error] when [consoles] (default
-    [consoles.json]) is unreadable. *)
+(** Runs the body on the console's target holding its claim (or reusing [held] /
+    {!with_inherited_claim}), released after when taken here; [busy] instead
+    when another holder has it. [Error] when [consoles] is unreadable. *)
 
 val busy_exit : string -> int
 (** A command's [busy]: prints who holds the console and gives exit code 1. *)

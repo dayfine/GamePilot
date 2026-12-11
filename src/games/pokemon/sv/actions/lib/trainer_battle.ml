@@ -5,13 +5,14 @@ let default_max_menus = 60
 let default_event_timeout_ms = 240_000
 let default_send_ins = List.init 5 (fun i -> { BS.slot = i + 1; then_ = None })
 
-let make_script ?heal ~moves () : unit BS.t =
+let make_script ?heal ~event_timeout_ms ~moves () : unit BS.t =
   BS.make ~send_ins:default_send_ins ?heal
     ~level_up:Battle_level_up_steps.policy ~max_menus:default_max_menus
-    ~event_timeout_ms:default_event_timeout_ms
+    ~event_timeout_ms
     (Attack { slots = moves; target = Default; backups = [] })
 
-let script ~moves = make_script ~moves ()
+let script ~moves =
+  make_script ~event_timeout_ms:default_event_timeout_ms ~moves ()
 
 (* The shared script heals with one item; which rule heals, and its row, is
    {!Heal_policy.Heal_tally}'s, through the game steps below. *)
@@ -25,12 +26,14 @@ let max_failed_uses = 2
 
 (* The shared script counts every report as a heal, a failed use too: it
    heals the rules' uses and each rule's failures. *)
-let script_for ~heal ~moves =
+let script_for ~heal ~event_timeout_ms ~moves =
   match Heal_policy.Heal_tally.(total_uses (make heal)) with
-  | 0 -> script ~moves
+  | 0 -> make_script ~event_timeout_ms ~moves ()
   | uses ->
       let max_uses = uses + (max_failed_uses * List.length heal) in
-      make_script ~heal:{ BS.item = heal_item; max_uses } ~moves ()
+      make_script
+        ~heal:{ BS.item = heal_item; max_uses }
+        ~event_timeout_ms ~moves ()
 
 (* How the Bag uses an item: by its row, or by its kind. *)
 type bag = {
@@ -260,10 +263,10 @@ let probes ~heal ~confirm_intro ~end_on_dialog ~double ~picture =
    tries [moves] in order, the next once the game refuses one; with
    [wild_template] fails a wild battle ({!watch_for_wild}). *)
 let run ?(heal = []) ?bag_icons ?(terastallize = false) ?(confirm_intro = false)
-    ?(end_on_dialog = false) ?(double = false)
-    ?(moves = Sv_rules.Action.default_move_slots) ?partner_moves ?wild_template
-    ~picture ~log () =
-  let script = script_for ~heal ~moves in
+    ?(end_on_dialog = false) ?(event_timeout_ms = default_event_timeout_ms)
+    ?(double = false) ?(moves = Sv_rules.Action.default_move_slots)
+    ?partner_moves ?wild_template ~picture ~log () =
+  let script = script_for ~heal ~event_timeout_ms ~moves in
   let wild = ref false in
   let turn = Double_turn.create () in
   let steps () =

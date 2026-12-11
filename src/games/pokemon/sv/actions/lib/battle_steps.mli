@@ -11,9 +11,10 @@ val probes :
   picture:Wire.box ->
   unit ->
   Wire.probe_spec list
-(** Probes {!make} reads: overworld, battle/move/party menus, plus HP when
-    [with_hp], party health when [double], intro/dialog when [confirm_intro] or
-    [end_on_dialog], and Yes/No when [wild]. *)
+(** Probes {!make} reads: overworld, battle/move/party menus and the dialog box
+    (a loss, {!Battle_blackout}), plus HP when [with_hp], party health when
+    [double], the intro's arrow when [confirm_intro] or [end_on_dialog], and
+    Yes/No when [wild]. *)
 
 val make :
   ?terastallize:bool ->

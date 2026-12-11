@@ -29,15 +29,29 @@ let update t f =
       write w)
     t
 
-(* "<date>-<from>-<to>-<pid>": one series per runner. *)
-let series_id (info : Run_record.info) pid =
-  Printf.sprintf "%s-%s-%s-%d" (Run_record.date ()) info.from_id info.to_id pid
+let current_sequence : Series_record.sequence_step option ref = ref None
+
+let with_sequence step f =
+  let prev = !current_sequence in
+  current_sequence := Some step;
+  Fun.protect ~finally:(fun () -> current_sequence := prev) f
+
+(* "<date>-<from>-<to>-<pid>" normally, or "<seq_id>-<step>" inside a sequence
+   so repeated iterations of the same program never overwrite each other. *)
+let series_id (info : Run_record.info) pid = function
+  | Some (s : Series_record.sequence_step) ->
+      Printf.sprintf "%s-%d" s.seq_id s.step
+  | None ->
+      Printf.sprintf "%s-%s-%s-%d" (Run_record.date ()) info.from_id info.to_id
+        pid
 
 let started (watch : Daemon_process.watch) info ~mode ids =
   let pid = Unix.getpid () in
+  let sequence = !current_sequence in
   let record =
-    Series_record.create ~id:(series_id info pid) ~pid info ~mode
-      ~started_ms:(Run_record.now_ms ()) ids
+    Series_record.create
+      ~id:(series_id info pid sequence)
+      ~pid ?sequence info ~mode ~started_ms:(Run_record.now_ms ()) ids
   in
   let w = { registry = watch.registry; record } in
   write w;

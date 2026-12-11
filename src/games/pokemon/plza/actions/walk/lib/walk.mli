@@ -1,15 +1,16 @@
 (** A PLZA walk: timed legs of the left stick ({!Plza_rules.Walk_args}), played
     only once the player has free control, and, with an end, the last leg held
-    in slices until it shows. A transparent port of the walk in
-    [PokemonLZA_AutoStoryWalks.cpp] and [PokemonLZA_AutoStoryActionTable.cpp]:
-    the same presses, order and timings ({!Leg_play}). Every walk asks to run;
-    [walk_only] walks, as before dash is unlocked. With a story battle ahead,
-    the battle HUD ends the walk ([battle_on_screen], {!Battle_stop}) and the
-    caller goes on at the battle, as the fork's walk action does. *)
+    continuously via [race] until the end shows (differing from the fork's 250ms
+    stop-start slices so movement stays smooth). Port of
+    [PokemonLZA_AutoStoryWalks.cpp] and [PokemonLZA_AutoStoryActionTable.cpp].
+*)
 
 type game_steps = Leg_play.game_steps = {
   submit : Wire.command -> unit;
       (** Send one input and return once it is done. *)
+  race : Wire.command -> (Walk_screen.t -> bool) -> Walk_screen.t option;
+      (** Send one input and watch incoming frames until the predicate holds
+          (cancelling the input) or the input finishes. *)
   read_screen : unit -> Walk_screen.t;  (** Read the screen. *)
   log : string -> unit;  (** A line for the log and the watch page. *)
   log_detail : string -> unit;  (** A line for the log alone. *)
@@ -32,10 +33,11 @@ val walk_to_end :
   until:Plza_rules.Walk_args.until ->
   earliest_end_ms:int ->
   outcome
-(** Plays all but the last leg's walk, then holds the last leg in 250 ms slices
-    until [until] shows ({!Last_leg_end}) or a black fade ends it, the leg's
-    time its budget ([walk_no_end]; [walk_no_scene] when control stayed free).
-    With [stop_on_battle], the battle HUD on two reads in a row stops it. *)
+(** Plays all but the last leg's walk, then holds the last leg continuously via
+    [race] until [until] shows ({!Last_leg_end}) or a black fade ends it, the
+    leg's time its budget ([walk_no_end]; [walk_no_scene] when control stayed
+    free). With [stop_on_battle], the battle HUD on two reads in a row stops it.
+*)
 
 val run_event :
   game_steps ->

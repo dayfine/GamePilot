@@ -448,6 +448,19 @@
   image_probe_fixtures))
 
 (test
+ (name test_battle_bag_party)
+ (modules test_battle_bag_party)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_orthworm_in_sight)
  (modules test_orthworm_in_sight)
  (deps

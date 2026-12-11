@@ -205,6 +205,10 @@ let () =
         @ Sv_readers.Battle_hp.partner_bar_probes ~picture:native)
   | [| _; "battle-bag" |] ->
       print (Sv_readers.Battle_bag.probes ~picture:native)
+  | [| _; "battle-bag-party" |] ->
+      print
+        (Sv_readers.Battle_bag.probes ~picture:native
+        @ Sv_readers.Battle_bag.party_cursor_probes ~picture:native)
   | [| _; "battle-bag-icons" |] ->
       print
         (Sv_readers.Battle_bag.probes ~picture:native
@@ -236,6 +240,6 @@ let () =
          | map-place-menu | pokecenter-icons | destination-marker | \
          fast-travel-icons | ride | battle-menu | dex-rewards | dex-counts | \
          remember-moves | evolution | white-triangle | battle-status | \
-         battle-hp | battle-hp-double | battle-bag | orthworm | main-menu | \
-         wild-ball | battle-bag-icons | mart | next-pokemon-prompt | \
-         dialog-box | blackout"
+         battle-hp | battle-hp-double | battle-bag | battle-bag-party | \
+         orthworm | main-menu | wild-ball | battle-bag-icons | mart | \
+         next-pokemon-prompt | dialog-box | blackout"

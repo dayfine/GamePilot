@@ -1,7 +1,8 @@
 (** SV trainer battle runner over {!Pokemon_battle.Scripted_battle}: selects
     moves in priority order (rotating past Disabled / 0-PP moves on refusal) and
     sends in healthy party members if the lead faints, until the overworld
-    returns. A loss ({!Battle_blackout}) fails the battle. *)
+    returns. A loss ({!Battle_blackout}) fails the battle, with or without
+    [confirm_intro] or [end_on_dialog]. *)
 
 val script : moves:int list -> unit Pokemon_battle.Battle_script.t
 (** Attacks with the move slots [moves] in order (the next on a refusal) and
@@ -14,6 +15,7 @@ val run :
   ?terastallize:bool ->
   ?confirm_intro:bool ->
   ?end_on_dialog:bool ->
+  ?event_timeout_ms:int ->
   ?double:bool ->
   ?moves:int list ->
   ?partner_moves:int list ->
@@ -22,7 +24,7 @@ val run :
   log:(string -> unit) ->
   unit ->
   (unit, string) result
-(** Plays the battle with {!script} over [moves] (a double's partner:
-    {!Partner_moves}): heals by [heal] as {!Heal_policy.Heal_guard} allows (a
-    double's left battler only), Terastallizes, confirms the intro, ends at the
-    talk; a wild battle ([wild_template]) is fought, then fails. *)
+(** Plays the battle with {!script} over [moves] (partner: {!Partner_moves}),
+    heals by [heal] (left battler), Terastallizes, confirms the intro, ends at
+    the talk. Fails on a wild battle ([wild_template]) or when no battle event
+    comes within [event_timeout_ms] (240 s by default). *)

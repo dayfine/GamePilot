@@ -158,9 +158,28 @@ function seriesChip(c) {
   return chip;
 }
 
+function renderSequenceBanner(seq) {
+  const banner = $("seq-banner");
+  if (!banner) return;
+  if (!seq) {
+    banner.hidden = true;
+    banner.replaceChildren();
+    return;
+  }
+  const optPairs = Object.entries(seq.options || {}).map(([k, v]) => k + "=" + v);
+  const optText = optPairs.length ? " (" + optPairs.join(", ") + ")" : "";
+  banner.hidden = false;
+  banner.replaceChildren(
+    el("span", "seq-step", "Step " + seq.step + " of " + seq.total_steps + ": " + seq.program + optText),
+    el("span", "seq-meta",
+       "iteration " + seq.iteration + " of " + seq.total_iterations +
+       (seq.title ? " · " + seq.title : "")));
+}
+
 function renderSeries() {
   const series = lastSeries;
   if (!series) return;
+  renderSequenceBanner(series.sequence || null);
   seriesMeta(series);
   const chain = $("chain");
   chain.replaceChildren(...series.checkpoints.map((c) => {
@@ -174,7 +193,9 @@ function renderSeries() {
     const last = cur.runs.length ? cur.runs[cur.runs.length - 1] : null;
     if (last && last.attempt > 1) updateAttemptFromStructured(last.attempt, null);
   }
-  document.title = (series.program_name || series.program || "series") + " " + series.from +
+  const seqPrefix = series.sequence ?
+    "[" + series.sequence.step + "/" + series.sequence.total_steps + "] " : "";
+  document.title = seqPrefix + (series.program_name || series.program || "series") + " " + series.from +
     " → " + series.to + " · GamePilot Watch";
 }
 

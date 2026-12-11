@@ -5,6 +5,9 @@
 type game_steps = {
   submit : Wire.command -> unit;
       (** Send one input and return once it is done. *)
+  race : Wire.command -> (Walk_screen.t -> bool) -> Walk_screen.t option;
+      (** Send one input and watch incoming frames until the predicate holds
+          (cancelling the input) or the input finishes. *)
   read_screen : unit -> Walk_screen.t;  (** Read the screen. *)
   log : string -> unit;  (** A line for the log and the watch page. *)
   log_detail : string -> unit;  (** A line for the log alone. *)
@@ -24,6 +27,14 @@ val play_legs_but_last_walk :
   Plza_rules.Walk_args.move ->
   (unit, Engine_run.Failure.cause) result
 (** Every leg but the last one's walk (its facing, or its L when steered). *)
+
+val last_leg_command :
+  walk_only:bool ->
+  Plza_rules.Walk_args.move ->
+  int ->
+  (Wire.command, Engine_run.Failure.cause) result
+(** Builds one continuous stick-hold command for [duration_ms] of the last leg,
+    at its angle when steered or straight ahead otherwise. *)
 
 val hold_last_leg :
   game_steps ->
