@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "retries": 1,
-    "source": "GamePilot's own route, from the user's hand drive of 2026-12-11 (padbridge, grusha.tsv) from the Pokecenter by Glaseado Gym to the Gym's door; the fork's PA 075 starts the same way",
+    "source": "GamePilot's own route, from the user's hand drive from the Pokecenter by Glaseado Gym to the Gym's door; the fork's PA 075 starts the same way",
     "notes": "Draft. From Montenevera Gym's lobby, where 10.03 ends, walks out and flies to the Pokecenter by Glaseado Gym, rides the user's drive down the slope south-east of the Pokecenter and west along its foot. Ends below the Gym's plaza in the overworld, so its end can be saved (a save under Nemona's first line fails)."
   },
   "checkpoint": {
@@ -45,7 +45,7 @@
         "id": "ride_to_gym",
         "kind": "walk",
         "time_limit_s": 600,
-        "why": "the user's drive as compass legs (headings from the minimap's N in three replays of the recording, times from its stick holds): 133 for 1.2 s off the plaza, 180 for 2.5 s down the slope (the drive's 2.8 s left testing-1 south of the doors' line), 252 for 3 s along its foot, which ends below the Gym's plaza; its wild battles start on Flamethrower (move slot 1), as 09.09's",
+        "why": "the user's drive as compass legs (headings from the minimap's N, times from its stick holds): 133 for 1.2 s off the plaza, 180 for 2.5 s down the slope (the drive's 2.8 s ends south of the doors' line), 252 for 3 s along its foot, which ends below the Gym's plaza; its wild battles start on Flamethrower (move slot 1), as 09.09's",
         "args": {
           "by": "ride",
           "wild_move": 1,

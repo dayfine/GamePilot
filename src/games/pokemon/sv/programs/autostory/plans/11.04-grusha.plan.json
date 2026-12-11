@@ -70,7 +70,9 @@
         "kind": "walk",
         "why": "from the nurse, 0.35 s right to the Mart clerk (09.01's step), then forward into the counter pressing A until he talks",
         "args": {
-          "sticks": [["right", 350]],
+          "sticks": [
+            ["right", 350]
+          ],
           "end": "dialog_race",
           "mode": "directional_spam_a",
           "stick": [0, 1]
@@ -127,7 +129,7 @@
       {
         "id": "walk_into_gym",
         "kind": "walk",
-        "why": "off the ride and on foot toward the minimap's Gym icon into the doors, as 11.01's walk_into_gym (the camera at 180, the push aimed 9 px left of and 5.5 px above the icon)",
+        "why": "off the ride and on foot toward the minimap's Gym icon into the doors, as 11.02's walk_into_gym (the camera at 180, the push aimed 9 px left of and 5.5 px above the icon)",
         "args": {
           "legs": [
             [180.0, 0]

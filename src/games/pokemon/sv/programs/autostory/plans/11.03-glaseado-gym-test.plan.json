@@ -5,8 +5,8 @@
   "metadata": {
     "phase": "testing",
     "retries": 1,
-    "source": "PA 076, PokemonSV_AutoStory_Segment_30.cpp (checkpoint_76), up to the end of the Snow Slope Run",
-    "notes": "From Glaseado Gym's lobby, where 11.02 ends, walks out, flies away and back to the Pokecenter by the Gym, walks to the Snow Slope Run's staff and runs the fork's timed sticks down the slope. Ends at the foot of the course after the talk; whether the run was in time shows at 11.04's receptionist, as in the fork."
+    "source": "PA 076, PokemonSV_AutoStory_Segment_30.cpp (checkpoint_76), up to the end of the Snow Slope Run; the slope run itself is the user's hand run with both sticks, not the fork's timed left stick",
+    "notes": "From Glaseado Gym's lobby, where 11.02 ends, walks out, flies away and back to the Pokecenter by the Gym, walks to the Snow Slope Run's staff and replays the user's hand run, both sticks, down the slope. Ends at the foot of the course after the talk; whether the run was in time shows at 11.04's receptionist, as in the fork."
   },
   "checkpoint": {
     "id": "11.03-glaseado-gym-test",
@@ -15,7 +15,7 @@
       {
         "id": "leave_gym",
         "kind": "walk",
-        "why": "backward out of the Gym building, 5.2 s down, then 3 s for the load, as 09.01 leaves Medali's: the fork's 2.4 s, and 3 s (testing-1), stopped in the lobby's middle, short of the doors",
+        "why": "backward out of the Gym building, 5.2 s down, then 3 s for the load, as 09.01 leaves Medali's; shorter holds, as the fork's 2.4 s, stop in the lobby's middle, short of the doors",
         "args": {
           "sticks": [
             [0, -1, 5200],
@@ -44,7 +44,7 @@
       {
         "id": "fly_back",
         "kind": "fly",
-        "why": "back to the Pokecenter by Glaseado Gym, where the fork's walk to the course starts; from montenevera_gym, 11.01's fly, which lands the cursor on the icon: from montenevera_pokecenter (testing-3) it stopped about 87 px off, where the icon (beside the Gym's) was not read",
+        "why": "back to the Pokecenter by Glaseado Gym, where the fork's walk to the course starts; from montenevera_gym, 11.01's fly, which lands the cursor on the Pokecenter's icon; from montenevera_pokecenter the cursor stops too far off for the icon, beside the Gym's, to be read",
         "args": {
           "from": "montenevera_gym",
           "to": "glaseado_gym_pokecenter"
@@ -75,7 +75,7 @@
       {
         "id": "snow_slope_run",
         "kind": "walk",
-        "why": "the user's hand run (2026-12-11, console A, padbridge), both sticks, from the race's start (68.2 s of the recording; the 3-2-1 taps dropped) for 49.1 s, merged into 330 moves of at least 60 ms (time-weighted) and sent as one batch; the course's overworld shows only after the countdown, so it starts at once. The fork's left-stick list (PokemonSV_AutoStory_Segment_30.cpp) lost here twice",
+        "why": "the user's hand run, both sticks, from the race's start (68.2 s into the recording; the 3-2-1 taps dropped) for 49.1 s, merged into 330 moves of at least 60 ms (time-weighted) and sent as one batch; the course's overworld shows only after the countdown, so it starts at once. The fork's left-stick list (PokemonSV_AutoStory_Segment_30.cpp) is too slow for the course's time",
         "args": {
           "timed_sticks": [
             [-0.01, 0.01, 0.0, 0.0, 2983],
