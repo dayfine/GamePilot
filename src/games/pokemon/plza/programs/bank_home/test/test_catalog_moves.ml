@@ -85,15 +85,15 @@ let () =
     [
       case "the catalog's first Pokémon: Vivillon from slot 3"
         (fun () -> nth 0)
-        "Vivillon (Poké Ball Pattern) box 1 row 0 col 2 boxes 166,167 \
-         right_to_left";
+        "Vivillon (Poké Ball Pattern) box 1 row 0 col 2 boxes \
+         166,167+scan:168..300 right_to_left";
       case "the catalog's second Pokémon: Xerneas from slot 1"
         (fun () -> nth 1)
-        "Shiny Xerneas (30th anniversary) box 1 row 0 col 0 boxes 165,164 \
-         left_to_right";
+        "Shiny Xerneas (30th anniversary) box 1 row 0 col 0 boxes \
+         165,164+scan:168..300 left_to_right";
       case "the catalog's third Pokémon: Yveltal from slot 2"
         (fun () -> nth 2)
-        "Shiny Yveltal (holiday) box 1 row 0 col 1 boxes scan:166..300 \
+        "Shiny Yveltal (holiday) box 1 row 0 col 1 boxes scan:170..300 \
          left_to_right";
       case "items are not moved"
         (fun () ->
@@ -107,8 +107,8 @@ let () =
               (Result.get_ok (Moves.of_catalog ~today seven_pokemon)).moves
           in
           move_text first)
-        "Vivillon (Poké Ball Pattern) box 1 row 1 col 0 boxes 166,167 \
-         right_to_left";
+        "Vivillon (Poké Ball Pattern) box 1 row 1 col 0 boxes \
+         166,167+scan:168..300 right_to_left";
       case "more than 30 Pokémon in Box 1 is rejected"
         (fun () -> text (Moves.of_catalog ~today thirty_one_pokemon))
         "error: gift-1: Box 1 slot 31 is not in Box 1 (slots 1 to 30)";
@@ -117,19 +117,19 @@ let () =
         "error: the gift catalog has no Pokémon to move";
       case "on the Xerneas' last day: all three moved"
         (fun () -> text (moves_on "2027-01-07"))
-        "Vivillon (Poké Ball Pattern) box 1 row 0 col 2 boxes 166,167 \
-         right_to_left; Shiny Xerneas (30th anniversary) box 1 row 0 col 0 \
-         boxes 165,164 left_to_right; Shiny Yveltal (holiday) box 1 row 0 col \
-         1 boxes scan:166..300 left_to_right";
+        "Vivillon (Poké Ball Pattern) box 1 row 0 col 2 boxes \
+         166,167+scan:168..300 right_to_left; Shiny Xerneas (30th anniversary) \
+         box 1 row 0 col 0 boxes 165,164+scan:168..300 left_to_right; Shiny \
+         Yveltal (holiday) box 1 row 0 col 1 boxes scan:170..300 left_to_right";
       case "the day after: Xerneas skipped, Vivillon and Yveltal shift to 2,1"
         (fun () -> text (moves_on "2027-01-08"))
-        "Vivillon (Poké Ball Pattern) box 1 row 0 col 1 boxes 166,167 \
-         right_to_left; Shiny Yveltal (holiday) box 1 row 0 col 0 boxes \
-         scan:166..300 left_to_right";
+        "Vivillon (Poké Ball Pattern) box 1 row 0 col 1 boxes \
+         166,167+scan:168..300 right_to_left; Shiny Yveltal (holiday) box 1 \
+         row 0 col 0 boxes scan:170..300 left_to_right";
       case "past Yveltal's last day too: Vivillon alone shifts to slot 1"
         (fun () -> text (moves_on "2027-02-05"))
-        "Vivillon (Poké Ball Pattern) box 1 row 0 col 0 boxes 166,167 \
-         right_to_left";
+        "Vivillon (Poké Ball Pattern) box 1 row 0 col 0 boxes \
+         166,167+scan:168..300 right_to_left";
       case "the day after: the skip's log line"
         (fun () -> skipped_on "2027-01-08")
         "Skipping xerneas-30th: its last day was 2027-01-07.";
@@ -140,10 +140,10 @@ let () =
         "a gift claim-gifts cannot claim, not expired: still moved, so its \
          empty slot fails the bank"
         (fun () -> text (Moves.of_catalog ~today xerneas_by_home))
-        "Vivillon (Poké Ball Pattern) box 1 row 0 col 2 boxes 166,167 \
-         right_to_left; Shiny Xerneas (30th anniversary) box 1 row 0 col 0 \
-         boxes 165,164 left_to_right; Shiny Yveltal (holiday) box 1 row 0 col \
-         1 boxes scan:166..300 left_to_right";
+        "Vivillon (Poké Ball Pattern) box 1 row 0 col 2 boxes \
+         166,167+scan:168..300 right_to_left; Shiny Xerneas (30th anniversary) \
+         box 1 row 0 col 0 boxes 165,164+scan:168..300 left_to_right; Shiny \
+         Yveltal (holiday) box 1 row 0 col 1 boxes scan:170..300 left_to_right";
       case "every Pokémon expired: nothing to move"
         (fun () -> text (moves_on "2027-02-26"))
         "error: every Pokémon gift of the catalog has expired, nothing to \

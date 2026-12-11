@@ -7,6 +7,7 @@
       "how": "internet",
       "expires": "2027-02-25",
       "home_boxes": [166, 167],
+      "home_scan_from": 168,
       "home_order": "right_to_left",
       "source": "https://www.dittobase.com/legends-za/events/poke-ball-pattern-vivillon-mystery-gift"
     },
@@ -17,6 +18,7 @@
       "code": "CELEBRATE30TH",
       "expires": "2027-01-07",
       "home_boxes": [165, 164],
+      "home_scan_from": 168,
       "home_order": "left_to_right",
       "source": "https://www.nintendolife.com/guides/pokemon-legends-z-a-mystery-gift-code-list"
     },
@@ -26,7 +28,7 @@
       "how": "code",
       "code": "ENJ0YH0L1DAYS",
       "expires": "2027-02-04",
-      "home_scan_from": 166,
+      "home_scan_from": 170,
       "home_order": "left_to_right",
       "source": "https://www.nintendolife.com/guides/pokemon-legends-z-a-mystery-gift-code-list"
     },
