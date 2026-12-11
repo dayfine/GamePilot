@@ -303,6 +303,16 @@
   (diff plans.golden plans.txt)))
 
 (test
+ (name test_roamer_repel_need)
+ (modules test_roamer_repel_need)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.frlg_actions
+  gamepilot.frlg_checkpoints))
+
+(test
  (name test_spore_lead)
  (modules test_spore_lead)
  (preprocess

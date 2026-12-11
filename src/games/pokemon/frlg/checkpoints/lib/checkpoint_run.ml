@@ -241,10 +241,10 @@ let keeping_states ?on_event ~keep ~first
    action and a battle add their own. [end_at] is where the walks reckon the
    player: FireRed reads no position. *)
 let run_with_center ?at ?end_at ?on_event ~actions ?from_event ?keep_event_state
-    options ~center world (plan : Pokemon_engine.Plan.t) =
+    ?kept_party options ~center world (plan : Pokemon_engine.Plan.t) =
   Option.iter (fun s -> ignore (Effects.load_state s)) options.state;
   let game =
-    A.Checkpoint_game.create
+    A.Checkpoint_game.create ?kept_party
       (config options ~center world)
       ~start:(start_pose ?at plan from_event)
   in
@@ -285,12 +285,12 @@ let run_with_center ?at ?end_at ?on_event ~actions ?from_event ?keep_event_state
       |> Result.map (fun () -> game.position ()))
 
 let run ?at ?end_at ?on_event ?(actions = []) ?from_event ?keep_event_state
-    options world (plan : Pokemon_engine.Plan.t) =
+    ?kept_party options world (plan : Pokemon_engine.Plan.t) =
   match resolve_center options.center with
   | Error msg -> Error (bad_center plan msg)
   | Ok center ->
       run_with_center ?at ?end_at ?on_event ~actions ?from_event
-        ?keep_event_state options ~center world plan
+        ?keep_event_state ?kept_party options ~center world plan
 
 let goal_holds ~log ~id (goal : Pokemon_engine.Postconditions.t) =
   let module C = Pokemon_engine.Postcondition_check in

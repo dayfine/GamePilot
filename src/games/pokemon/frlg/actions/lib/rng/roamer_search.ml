@@ -3,15 +3,14 @@
    Center exit (PokemonFRLG_Navigation.cpp), on the D-pad. The intro is checked
    for a shiny before the name is read, as the fork does; a Pidgey or Rattata
    is fled and the Repel renewed. The Fly is by the [fly_slot] member; the
-   Repel is found by name ({!Bag_items}), not on the bag's second row. *)
+   Repel is found by name ({!Roamer_repel}), not on the bag's second row. *)
 
 open Frlg_readers
 module M = Menu_input
 module Shiny = Shiny_encounter_reader
 
-type config = { fly_slot : int; repel : string }
+type config = { fly_slot : int; repels : string list }
 
-let default_repel = "repel"
 let max_attempts = 250
 let travel_every = 5
 let route1_species = [ "pidgey"; "rattata" ]
@@ -133,7 +132,17 @@ let travel_from_celio_to_kanto ~log =
   wait fork.arrival_wait_ms;
   log "Roamer: arrived at the Vermilion docks."
 
-(* travel_to_route1: Fly to Pallet Town, then the walk to Route 1's edge. *)
+(* The first held of the config's Repels, by name rather than the bag's second
+   row. *)
+let use_repel ~log config =
+  Roamer_repel.use ~log config.repels;
+  M.mash Wire.A fork.repel_use_ms;
+  M.mash Wire.B fork.repel_close_ms
+
+(* travel_to_route1: Fly to Pallet Town, then the walk to Route 1's edge. The
+   Repel is renewed in Pallet Town before each walk, not once at Route 1 as the
+   fork does: the walks of many travels outlast one Repel, and its "wore off"
+   box would stop a walk. A Repel used while one lasts is not spent. *)
 let travel_to_route1 ~log config =
   let town =
     Result.bind (Fly_towns.load ()) (fun table ->
@@ -143,17 +152,10 @@ let travel_to_route1 ~log config =
   (match town with
   | Error e -> M.fail "roamer_travel" e
   | Ok town -> M.raise_error (Fly.fly ~log { town; slot = config.fly_slot }));
+  use_repel ~log config;
   List.iter (fun leg -> walk leg) pallet_to_route1;
   wait fork.sign_wait_ms;
   log "Roamer: arrived at Route 1."
-
-(* use_repel, by the item's name rather than the bag's second row. *)
-let use_repel ~log config =
-  Bag_items.open_to_item config.repel;
-  Bag_items.use_selected config.repel 0;
-  M.mash Wire.A fork.repel_use_ms;
-  M.mash Wire.B fork.repel_close_ms;
-  log ("Roamer: used " ^ config.repel ^ ".")
 
 let spin_presses =
   let tap = M.hold ~hold_ms:spin.tap_ms ~cooldown_ms:spin.release_ms in
@@ -172,12 +174,19 @@ let grass_spin () =
   | Holds _ -> true
   | Timeout -> false
 
+(* The flee reads the battle's own probes, without which an action menu reads
+   as no battle and the flee as done; the battle checked gone after it. *)
 let flee ~log =
   match
-    Pokemon_battle.Wild_flee.run (Frlg_battle.Battle_steps.make ()) ~log
+    Effects.with_probes Frlg_battle.Battle_look.probes (fun () ->
+        Pokemon_battle.Wild_flee.run (Frlg_battle.Battle_steps.make ()) ~log)
   with
-  | Fled _ -> M.settle_closed ~label:"flee" ~log
   | Not_fled why -> M.fail "roamer_not_fled" why
+  | Fled _
+    when Option.fold ~none:false ~some:Battle_screen.battle_shows
+           (Effects.read ()) ->
+      M.fail "roamer_not_fled" "a battle still shows after the flee"
+  | Fled _ -> M.settle_closed ~label:"flee" ~log
 
 let read_species () =
   Effects.with_probes Frlg_battle.Battle_look.probes
@@ -216,7 +225,6 @@ let rec attempt ~log config ~reading n =
     false)
   else (
     if n mod travel_every = 0 then travel_to_route1 ~log config;
-    if n = 0 then use_repel ~log config;
     step_up ();
     match classify ~log ~reading with
     | Roamer_battle -> true
@@ -258,14 +266,13 @@ let with_stashed_reading ~log ~species ~reading (steps : Wild_rng.game_steps) =
 
 let config ~options args =
   let fly_slot = Run_options.int options Fly_args.option_key in
-  match (fly_slot, Json_field.string_opt ~where:"" "repel" args) with
+  match (fly_slot, Roamer_repel.of_args args) with
   | _, Error e -> Error (Pokemon_engine.Failure.cause "bad_args" e)
   | None, _ ->
       Error
         (Pokemon_engine.Failure.cause ~repeats:true "fly_slot_unset"
            "the roamer's search flies to Pallet Town: pass --options fly_slot=N")
-  | Some fly_slot, Ok repel ->
-      Ok { fly_slot; repel = Option.value repel ~default:default_repel }
+  | Some fly_slot, Ok repels -> Ok { fly_slot; repels }
 
 let live_calibrated_game_steps ~log ?reset_mode ?persistence config
     (plan : Static_rng.plan) target =
