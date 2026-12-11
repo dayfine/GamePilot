@@ -68,9 +68,17 @@
               "radius": 5
             },
             {
+              "name": "pc_north_west",
+              "to": [
+                1385,
+                354
+              ],
+              "radius": 5
+            },
+            {
               "name": "pc_west",
               "to": [
-                1370,
+                1381,
                 372
               ],
               "radius": 5
