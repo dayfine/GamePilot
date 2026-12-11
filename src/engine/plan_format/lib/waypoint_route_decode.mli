@@ -14,7 +14,12 @@ type t = {
 }
 (** A route as a plan writes it: its waypoints in order, all by one method. *)
 
-val route : where:string -> Json_field.obj -> (t, string) result
+val route :
+  ?game_fields:string list ->
+  where:string ->
+  Json_field.obj ->
+  (t, string) result
 (** Reads [route] (a list of one or more waypoints) and [by] from the object;
     its other fields are the caller's. A waypoint with a field other than
-    [name], [to] and [radius] is an error. *)
+    [name], [to], [radius] and the [game_fields] (the game reads those) is an
+    error. *)

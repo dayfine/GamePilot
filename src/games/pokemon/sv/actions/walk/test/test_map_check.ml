@@ -1,6 +1,8 @@
-(* Map_check.read: Y opens the map, a tutorial page is turned, a rotating view is clicked fixed, ZR, the
-   window read up to three times until a read reaches Map_position.min_score,
-   then B back to the overworld; the map is closed whatever the read. A map
+(* Map_check.read: Y opens the map, read at once (no watch for a tutorial page
+   that does not show), a tutorial page that reads is turned, a rotating view is clicked fixed, ZR, the
+   window read up to three times, stopping at the first read that reaches
+   Map_position.min_score or is a low read near the hint, or at a read that
+   repeats the one before, then B back to the overworld; the map is closed whatever the read. A map
    that never opens fails as map_failed, one that stays rotating as
    map_failed after closing, and reads all under the threshold as
    map_position_not_read. *)
@@ -92,15 +94,86 @@ let test_tutorial_page_turned _ =
   assert_that (read steps) is_ok;
   assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; ZR; B ])
 
+(* When ZR is pressed, on the fake clock. *)
+let zr_at (steps : MC.game_steps) =
+  let at = ref None in
+  let has_zr = function
+    | Wire.Press { buttons; _ } -> List.mem Wire.ZR buttons
+    | Wire.Wait _ -> false
+  in
+  let submit commands =
+    if List.exists has_zr commands then at := Some (steps.menu.now ());
+    steps.menu.submit commands
+  in
+  ({ steps with menu = { steps.menu with submit } }, at)
+
+(* A map that opens with no tutorial is zoomed (ZR) right after Y's 1 s wait,
+   with no watch for a tutorial first. *)
+let test_no_tutorial_watch_on_a_plain_map _ =
+  let steps, _, _ = fake_game ~scores:[ 0.94 ] () in
+  let steps, at = zr_at steps in
+  assert_that (read steps) is_ok;
+  assert_that !at (equal_to (Some 1000.))
+
 let test_weak_reads_read_again _ =
   let steps, _, _ = fake_game ~scores:[ 0.4; 0.5; 0.8 ] () in
   assert_that (read steps) is_ok
 
 let test_no_read_fails_after_closing _ =
-  let steps, _, stage = fake_game ~scores:[ 0.4; 0.5; 0.6; 0.9 ] () in
+  let steps, _, stage = fake_game ~scores:[ 0.3; 0.35; 0.38; 0.9 ] () in
   assert_that (read steps)
     (is_error_and_holds (equal_to "map_position_not_read"));
   assert_bool "back in the overworld" (!stage = Overworld)
+
+(* 09.09 runs 3 and 4: the right place at 0.50 near the dead-reckoned end. *)
+let test_low_read_near_the_hint_stands _ =
+  let steps, _, stage = fake_game ~scores:[ 0.5; 0.5; 0.5 ] () in
+  assert_that (read steps)
+    (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }));
+  assert_bool "back in the overworld" (!stage = Overworld)
+
+(* 09.09 run 8: the ramp top read 0.445 at the right place, nine times. *)
+let test_band_edge_read_near_the_hint_stands _ =
+  let steps, _, _ = fake_game ~scores:[ 0.445; 0.445; 0.445 ] () in
+  assert_that (read steps)
+    (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }))
+
+let test_low_read_far_from_the_hint_fails _ =
+  let steps, _, _ = fake_game ~scores:[ 0.6; 0.6; 0.6 ] () in
+  assert_that
+    (MC.read steps ~around:({ x = 140.; y = 200. }, 150.)
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
+    (is_error_and_holds (equal_to "map_position_not_read"))
+
+(* Counts the reads of the map window. *)
+let counted (steps : MC.game_steps) =
+  let n = ref 0 in
+  let read_position ~around =
+    incr n;
+    steps.read_position ~around
+  in
+  ({ steps with read_position }, n)
+
+let test_good_read_ends_the_reads _ =
+  let steps, _, _ = fake_game ~scores:[ 0.94; 0.94; 0.94 ] () in
+  let steps, n = counted steps in
+  assert_that (read steps) is_ok;
+  assert_that !n (equal_to 1)
+
+let test_low_read_near_the_hint_ends_the_reads _ =
+  let steps, _, _ = fake_game ~scores:[ 0.5; 0.9; 0.9 ] () in
+  let steps, n = counted steps in
+  assert_that (read steps)
+    (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }));
+  assert_that !n (equal_to 1)
+
+(* 09.09 runs 6 to 8: a weak read came back the same three times. *)
+let test_repeated_weak_read_stops_at_two _ =
+  let steps, _, _ = fake_game ~scores:[ 0.3; 0.3; 0.9 ] () in
+  let steps, n = counted steps in
+  assert_that (read steps)
+    (is_error_and_holds (equal_to "map_position_not_read"));
+  assert_that !n (equal_to 2)
 
 let test_stuck_rotating_fails_after_closing _ =
   let steps, _, stage =
@@ -121,8 +194,21 @@ let () =
            "reads and closes" >:: test_reads_and_closes;
            "rotating view clicked fixed" >:: test_rotating_view_clicked_fixed;
            "tutorial page turned" >:: test_tutorial_page_turned;
+           "no tutorial watch on a plain map"
+           >:: test_no_tutorial_watch_on_a_plain_map;
            "weak reads read again" >:: test_weak_reads_read_again;
            "no read fails after closing" >:: test_no_read_fails_after_closing;
+           "a low read near the hint stands"
+           >:: test_low_read_near_the_hint_stands;
+           "a read at the band edge near the hint stands"
+           >:: test_band_edge_read_near_the_hint_stands;
+           "a low read far from the hint fails"
+           >:: test_low_read_far_from_the_hint_fails;
+           "a good read ends the reads" >:: test_good_read_ends_the_reads;
+           "a low read near the hint ends the reads"
+           >:: test_low_read_near_the_hint_ends_the_reads;
+           "a repeated weak read stops at two"
+           >:: test_repeated_weak_read_stops_at_two;
            "stuck rotating fails after closing"
            >:: test_stuck_rotating_fails_after_closing;
            "map that never opens" >:: test_map_that_never_opens;

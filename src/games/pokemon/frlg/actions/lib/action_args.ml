@@ -56,6 +56,7 @@ let named_species ~where args =
 let field_move_users =
   [
     ("cut_tree", "cut");
+    ("cut_from_party", "cut");
     ("fly", "fly");
     ("surf", "surf");
     ("push_boulder", "strength");

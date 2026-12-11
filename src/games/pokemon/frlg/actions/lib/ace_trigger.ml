@@ -36,25 +36,19 @@ let rec scroll_to steps ~toward name tries =
       steps.press toward;
       scroll_to steps ~toward name (tries - 1)
 
-(* The box grid: six slots a row, five rows; DOWN from the title lands on
-   the top row's third slot. *)
-let slots_per_row = 6
-let below_title = 2
 let presses n b = List.init n (fun _ -> b)
 
-(* From the title to slot [slot] (from 1): DOWN, LEFT or RIGHT across, DOWN
-   to its row. *)
-let title_to_slot steps slot =
-  let col = (slot - 1) mod slots_per_row and row = (slot - 1) / slots_per_row in
-  let across = col - below_title in
-  steps.press Wire.Down;
-  List.iter steps.press
-    (presses (abs across) (if across < 0 then Wire.Left else Wire.Right));
-  List.iter steps.press (presses row Wire.Down)
+(* The hand the shortest way (Box_hand) in box [box], slots from 1; in Box 3
+   never over slot 1 (0x0351) on the way, only onto it. *)
+let hand steps box ~from ~to_ =
+  let avoid = if box = ace_box then [ 0 ] else [] in
+  match Box_hand.path ~avoid ~from ~to_ () with
+  | Ok moves -> List.iter steps.press moves
+  | Error e -> M.fail "box_hand_no_path" (Printf.sprintf "Box %d: %s" box e)
 
-(* From slot [slot] UP to the title. *)
-let slot_to_title steps slot =
-  List.iter steps.press (presses (((slot - 1) / slots_per_row) + 1) Wire.Up)
+let spot slot = Box_hand.Slot (slot - 1)
+let title_to_slot steps box slot = hand steps box ~from:Title ~to_:(spot slot)
+let slot_to_title steps box slot = hand steps box ~from:(spot slot) ~to_:Title
 
 (* With the hand on the title: [count] boxes from Box 3 to [box], LEFT
    below it and RIGHT above it (pokemon_storage_system_tasks.c
@@ -79,15 +73,7 @@ let quick_off steps =
   if steps.hand_quick () <> Some false then
     M.fail "ace_hand_not_quick" "SELECT did not turn the hand back"
 
-(* From slot [a] to slot [b] of the same box: DOWN or UP to [b]'s row, LEFT
-   or RIGHT to its column. *)
-let slot_to_slot steps a b =
-  let row s = (s - 1) / slots_per_row and col s = (s - 1) mod slots_per_row in
-  let down = row b - row a and across = col b - col a in
-  List.iter steps.press
-    (presses (abs down) (if down < 0 then Wire.Up else Wire.Down));
-  List.iter steps.press
-    (presses (abs across) (if across < 0 then Wire.Left else Wire.Right))
+let slot_to_slot steps box a b = hand steps box ~from:(spot a) ~to_:(spot b)
 
 (* Box 3's first slots are 0x0351 and the empty slot 2. *)
 let first_searched box = if box = ace_box then 3 else 1
@@ -104,7 +90,7 @@ let rec first_occupied steps box slot =
       M.fail "ace_partner_missing"
         (Printf.sprintf "Box %d holds no Pokémon" box)
   | Some true ->
-      slot_to_slot steps slot (slot + 1);
+      slot_to_slot steps box slot (slot + 1);
       first_occupied steps box (slot + 1)
 
 (* With the hand on [box]'s title: to the partner's slot, the one given or
@@ -112,37 +98,37 @@ let rec first_occupied steps box slot =
 let find_partner steps t =
   match t.partner_slot with
   | Some slot ->
-      title_to_slot steps slot;
+      title_to_slot steps t.partner_box slot;
       if steps.slot_empty () <> Some false then
         M.fail "ace_partner_missing"
           (Printf.sprintf "Box %d slot %d holds no Pokémon" t.partner_box slot);
       slot
   | None ->
       let first = first_searched t.partner_box in
-      title_to_slot steps first;
+      title_to_slot steps t.partner_box first;
       first_occupied steps t.partner_box first
 
 (* The partner, any Pokémon in [partner_box] ({!find_partner}), to Box 3
    slot 2, carried in the quick hand (left on); the hand starts on Box 3
    slot 2, which is empty, and ends there. *)
 let fetch_partner steps ~log t =
-  slot_to_title steps 2;
+  slot_to_title steps ace_box 2;
   scroll_boxes steps t.partner_box;
   let slot = find_partner steps t in
   (* The quick hand reads only over the first slot. *)
-  slot_to_slot steps slot 1;
+  slot_to_slot steps t.partner_box slot 1;
   quick_on steps;
-  slot_to_slot steps 1 slot;
+  slot_to_slot steps t.partner_box 1 slot;
   steps.press Wire.A;
-  slot_to_title steps slot;
+  slot_to_title steps t.partner_box slot;
   scroll_boxes steps ~back:true t.partner_box;
-  title_to_slot steps 2;
+  title_to_slot steps ace_box 2;
   steps.press Wire.A;
   steps.press Wire.Up;
   if steps.read_title [ t.box3_title ] = None then
     M.fail "ace_box_not_found"
       ("the partner was put down in a box not titled " ^ quoted t.box3_title);
-  title_to_slot steps 2;
+  title_to_slot steps ace_box 2;
   if steps.slot_empty () <> Some false then
     M.fail "ace_partner_missing" "the partner did not land in Box 3 slot 2";
   log
@@ -153,7 +139,7 @@ let fetch_partner steps ~log t =
 let place_partner steps ~log t =
   steps.press Wire.Up;
   scroll_to steps ~toward:Wire.Right t.box3_title boxes;
-  title_to_slot steps 2;
+  title_to_slot steps ace_box 2;
   match steps.slot_empty () with
   | Some false -> log "PC: Box 3 slot 2 holds the partner."
   | Some true -> fetch_partner steps ~log t

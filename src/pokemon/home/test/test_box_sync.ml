@@ -3,7 +3,8 @@
    its presses, boxes with Pokémon marked as unable to enter the game
    (Partial_box: they stay in HOME), console run 2026-12-05-01-dex-sync-testing-3's boxes (a drop
    that leaves the cursor off row 0 column 0), run -5's (HOME's "?" warning
-   after a drop), resuming a stopped sync, and the refusals. *)
+   after a drop), resuming a stopped sync, the refusals, and several ranges
+   in one HOME session. *)
 
 open OUnit2
 open Matchers
@@ -387,6 +388,7 @@ let fake_game_steps st : S.game_steps =
         Ok ());
     reopen_game =
       (fun () ->
+        if st.closed then violate st "reopen after HOME closed";
         st.reopens <- st.reopens + 1;
         st.game_box <- 1;
         st.pane <- Home_box;
@@ -395,6 +397,7 @@ let fake_game_steps st : S.game_steps =
         Ok ());
     close =
       (fun () ->
+        if st.closed then violate st "HOME closed twice";
         st.closed <- true;
         Ok ());
     partial = fake_partial_steps st;
@@ -961,6 +964,60 @@ let test_resume_partial_box_63 _ =
             already deposited (1/1).";
        ])
 
+(* The odd living-dex boxes in one HOME session: 61 and 63 with their marks,
+   65-66 joined as one range. Each range saves twice and reopens once; a later
+   range reopens first; HOME closes once, after the last. *)
+let session_ranges =
+  Pokemon_home.Box_sync_options.ranges_of_boxes ~game_boxes:32
+    [ 61; 63; 65; 66 ]
+
+let session_boxes st boxes = List.iter (fun b -> fill st b every_slot) boxes
+
+let test_ranges_one_session _ =
+  let marked = slot_name 61 23 :: List.map (slot_name 63) box_63_marks in
+  let st = make_state ~marked () in
+  session_boxes st [ 61; 63; 65; 66 ];
+  let before = copy st in
+  assert_that (S.run_ranges (fake_game_steps st) session_ranges) is_ok;
+  List.iter (restored before st) session_ranges;
+  clean st;
+  assert_that (st.saves, st.reopens) (pair (equal_to 6) (equal_to 5));
+  assert_that (logged st "Deposited")
+    (elements_are
+       (List.map (equal_to ~printer:Fun.id)
+          [
+            "Deposited HOME 61 -> game box 32 (1/1).";
+            "Deposited HOME 63 -> game box 32 (1/1).";
+            "Deposited HOME 65 -> game box 32 (1/2).";
+            "Deposited HOME 66 -> game box 31 (2/2).";
+          ]))
+
+(* A failed range stops the session there, HOME open: the ranges before it
+   are back in HOME and saved, the ones after it untouched. *)
+let test_ranges_stop_at_failure _ =
+  let st = make_state () in
+  session_boxes st [ 61; 65; 66 ];
+  let before = copy st in
+  assert_that
+    (S.run_ranges (fake_game_steps st) session_ranges)
+    (is_error_and_holds
+       (equal_to ~printer:Fun.id
+          "HOME box 63 and game box 32 are both empty; Pokémon HOME left open, \
+           unsaved"));
+  assert_that
+    (List.map (fun b -> st.home.(b - 1) = before.(b - 1)) [ 61; 65; 66 ])
+    (each (equal_to true));
+  assert_that
+    (box_empty st.game.(31), st.violations)
+    (pair (equal_to true) is_empty);
+  assert_that (st.saves, st.closed) (pair (equal_to 2) (equal_to false));
+  assert_that (logged st "Deposited HOME 65") is_empty
+
+let test_no_ranges _ =
+  let st = make_state () in
+  assert_that (S.run_ranges (fake_game_steps st) []) is_error;
+  assert_that st.closed (equal_to false)
+
 let () =
   run_test_tt_main
     ("box_sync"
@@ -1001,4 +1058,9 @@ let () =
            >:: test_marks_read_differently;
            "marks: resume after a part deposit" >:: test_resume_partial;
            "marks: resume run 7's box 63" >:: test_resume_partial_box_63;
+           "ranges: the odd boxes in one HOME session"
+           >:: test_ranges_one_session;
+           "ranges: a failed range stops the session, HOME open"
+           >:: test_ranges_stop_at_failure;
+           "ranges: none is an error" >:: test_no_ranges;
          ])

@@ -1,4 +1,4 @@
-(** Round-trip syncing a contiguous range of Pokémon HOME boxes into a game's
+(** Round-trip syncing contiguous ranges of Pokémon HOME boxes into a game's
     boxes and back, to register them in the game's Pokédex: the HOME boxes go
     into the game's last boxes, backwards, HOME saves, the game is reopened
     ({!Home_launch.open_game_from_menu}), and each box returns to its own HOME
@@ -20,7 +20,7 @@ type box_step =
   | Next_box  (** Press R to move to the next box. *)
 
 (** What a box reads as. *)
-type fill =
+type fill = Box_pane.fill =
   | Empty  (** every slot reads empty *)
   | Holds_pokemon  (** at least one slot holds a Pokémon *)
 
@@ -81,15 +81,15 @@ val shortest_delta : current:int -> target:int -> int
 (** Shortest signed step count from [current] to [target] on HOME's 300-box ring
     (in [-149 .. 150]). *)
 
-val run_sync : game_steps -> config -> (unit, string) result
-(** Run the full deposit -> save -> reopen -> return -> save -> close routine
-    through [game_steps]. *)
+val validate_ranges : config list -> (unit, string) result
+(** Validate every range of a run; an empty list is an error. *)
 
-val run :
-  log:(string -> unit) ->
-  picture:Wire.box ->
-  Home_bank.templates ->
-  config ->
-  (unit, string) result
-(** From the Switch's HOME menu: open Pokémon HOME on the game, sync [config],
-    and close Pokémon HOME. *)
+val run_ranges : game_steps -> config list -> (unit, string) result
+(** Sync each range in turn in one Pokémon HOME session: deposit -> save ->
+    reopen -> return -> save per range, a later range first reopening the game's
+    boxes from HOME's main menu ([reopen_game]), and close HOME once after the
+    last. Each range maps onto the game's last boxes on its own. *)
+
+val run_sync : game_steps -> config -> (unit, string) result
+(** {!run_ranges} with the one range: deposit -> save -> reopen -> return ->
+    save -> close. *)

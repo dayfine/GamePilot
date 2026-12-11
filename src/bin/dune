@@ -47,6 +47,7 @@
   gamepilot.plza_checkpoint_series
   gamepilot.plza_claim_gifts_series
   gamepilot.plza_bank_home_series
+  gamepilot.switch_delete_save_series
   gamepilot.run_flags
   gamepilot.run_args
   gamepilot.pokemon_flags

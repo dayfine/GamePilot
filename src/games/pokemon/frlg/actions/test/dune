@@ -226,6 +226,17 @@
   gamepilot.frlg_actions))
 
 (test
+ (name test_party_field_move)
+ (modules test_party_field_move)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions))
+
+(test
  (name test_waterfall)
  (modules test_waterfall)
  (libraries
@@ -353,7 +364,7 @@
 
 (test
  (name test_box_census_steps)
- (modules test_box_census_steps)
+ (modules test_box_census_steps fake_pc)
  (libraries ounit2 matchers gamepilot.frlg_actions)
  (preprocess
   (pps ppx_deriving.show)))
@@ -412,6 +423,11 @@
   gamepilot.repo_io
   gamepilot.frlg_text
   gamepilot.frlg_actions))
+
+(test
+ (name test_box_hand)
+ (modules test_box_hand)
+ (libraries ounit2 matchers gamepilot.wire gamepilot.frlg_actions))
 
 (test
  (name test_move_pokemon)

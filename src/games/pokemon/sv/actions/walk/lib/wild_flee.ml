@@ -1,6 +1,9 @@
 module Input = Sv_actions.Story_input
 
-type screen = Story_walk.screen = { dialog : bool; overworld : bool }
+type screen = { dialog : bool; overworld : bool; grey_box : bool }
+
+let story_screen s : Story_walk.screen =
+  { dialog = s.dialog; overworld = s.overworld }
 
 type game_steps = {
   read_screen : unit -> screen;
@@ -85,6 +88,20 @@ let trapped_step steps s =
       if s.dialog then Input.press steps.submit Wire.B
       else Input.wait steps.submit step_wait_ms
 
+(* A wild battle shows no person's grey box (its lines sit on a dark band):
+   off the overworld it is the blackout's line (hurrying to a Pokémon Center)
+   on a black screen, then the nurse's at the counter. *)
+let blacked_out s = s.grey_box && not s.overworld
+
+let blackout steps =
+  Error
+    (steps.failed "blacked_out"
+       "the party blacked out in a wild battle (a person's grey box off the \
+        overworld: the line about hurrying to a Pokémon Center); the player is \
+        at a Pokémon Center, off the route.")
+
+type fled = Fled | Fled_fainted
+
 let flee_timeout steps =
   Error
     (steps.failed "flee_failed"
@@ -98,7 +115,8 @@ let trapped_timeout steps =
 
 let rec fight_trapped steps ~deadline =
   let s = steps.read_screen () in
-  if s.overworld then (
+  if blacked_out s then blackout steps
+  else if s.overworld then (
     steps.log "trapped wild battle over; back in the overworld.";
     Ok ())
   else if steps.now () >= deadline then trapped_timeout steps
@@ -110,11 +128,13 @@ let trapped steps =
   steps.log "Run did not work 3 times (trapped?); fighting on with Tackle.";
   fight_trapped steps ~deadline:(steps.now () +. float_of_int trapped_limit_ms)
 
-(* [runs]: times the battle menu came back after a Run; [ran]: Run was
-   pressed and the menu has not come back yet; [left]: the menu has gone since
-   that Run, so a menu still on screen right after the press is not a return;
-   [pressed_at]: when a button was last pressed. *)
+(* [fainted]: Run was chosen on the faint prompt; [runs]: times the battle
+   menu came back after a Run; [ran]: Run was pressed and the menu has not
+   come back yet; [left]: the menu has gone since that Run, so a menu still on
+   screen right after the press is not a return; [pressed_at]: when a button
+   was last pressed. *)
 type flee = {
+  fainted : bool;
   runs : int;
   ran : bool;
   left : bool;
@@ -126,9 +146,10 @@ let returned f = f.ran && f.left
 
 let rec flee_until_overworld steps f =
   let s = steps.read_screen () in
-  if s.overworld then (
+  if blacked_out s then blackout steps
+  else if s.overworld then (
     steps.log "fled wild battle; back in the overworld.";
-    Ok ())
+    Ok (if f.fainted then Fled_fainted else Fled))
   else if steps.now () >= f.deadline then flee_timeout steps
   else
     match steps.read_battle_slot () with
@@ -137,25 +158,29 @@ let rec flee_until_overworld steps f =
 
 and flee_off_menu steps f s =
   let move = steps.read_move_slot () in
-  let pressed_at =
+  let pressed_at, fainted =
     match off_menu steps s ~move ~on_moves:Wire.B ~pressed_at:f.pressed_at with
-    | Pressed_at t -> t
-    | Lead_fainted row -> answer_prompt steps row
+    | Pressed_at t -> (t, f.fainted)
+    | Lead_fainted row -> (answer_prompt steps row, true)
   in
-  flee_until_overworld steps { f with left = f.ran; pressed_at }
+  flee_until_overworld steps { f with left = f.ran; pressed_at; fainted }
 
 and flee_on_menu steps f slot =
   let runs = if returned f then f.runs + 1 else f.runs in
-  if runs >= trapped_runs then trapped steps
+  if runs >= trapped_runs then
+    Result.map
+      (fun () -> if f.fainted then Fled_fainted else Fled)
+      (trapped steps)
   else (
     step_toward_run steps slot;
     let ran = slot = run_slot || (f.ran && not f.left) in
     flee_until_overworld steps
       { f with runs; ran; left = false; pressed_at = steps.now () })
 
-let start steps ~pressed_at =
+let start steps ~fainted ~pressed_at =
   flee_until_overworld steps
     {
+      fainted;
       runs = 0;
       ran = false;
       left = false;
@@ -163,8 +188,8 @@ let start steps ~pressed_at =
       pressed_at;
     }
 
-let flee steps = start steps ~pressed_at:(steps.now ())
+let flee steps = start steps ~fainted:false ~pressed_at:(steps.now ())
 
 let flee_fainted steps row =
   let pressed_at = answer_prompt steps row in
-  start steps ~pressed_at
+  start steps ~fainted:true ~pressed_at

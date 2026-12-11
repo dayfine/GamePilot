@@ -3,7 +3,6 @@ type how = Code | Internet | Home
 type box_slot = { box : int; slot : int }
 
 type pokemon = {
-  box_slot : box_slot;
   home_boxes : int list;
   home_order : Pokemon_home.Box_view.order;
 }
@@ -79,9 +78,14 @@ let line g =
 
 let lines = List.map line
 
-let slot_cell = function
-  | None -> "none (items)"
-  | Some p -> Printf.sprintf "Box %d slot %d" p.box_slot.box p.box_slot.slot
+let assign_slots = function
+  | [] -> []
+  | first :: rest ->
+      let n = 1 + List.length rest in
+      let boxed = List.mapi (fun i g -> (g, { box = 1; slot = i + 1 })) rest in
+      (first, { box = 1; slot = n }) :: boxed
+
+let slot_cell = function None -> "none (items)" | Some _ -> "Box 1"
 
 let home_cell = function
   | None -> ""

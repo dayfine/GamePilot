@@ -5,6 +5,7 @@
   ounit2
   matchers
   gamepilot.stick_walk
+  gamepilot.sv_rules
   gamepilot.sv_walk
   gamepilot.engine_run))
 

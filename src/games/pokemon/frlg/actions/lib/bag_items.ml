@@ -90,20 +90,17 @@ let pocket_top pocket =
   turn_to pocket;
   to_top ()
 
-(* After A on BAG, before the bag is looked at: the fork's 1300 ms
-   (PokemonFRLG_Navigation.cpp, the A's cooldown when it opens the bag from the
-   overworld). The pocket reads while the bag still fades in, and the bag drops
-   input until its fade is over: on mGBA at 1x (ace-02 verification run 9) the
-   pocket read 900 ms after the A, the fade ended at 960 ms, and an A on the top
-   row's item as it read was lost. A tap that comes first (a pocket turn, UP or
-   DOWN) is tapped again, but the item's A is not. We count from the Start
-   menu's close, which cuts the A's own cooldown, not from its release. *)
+(* In the open bag, wait for fade-in then turn to pocket. *)
 let bag_open_ms = 1300
 
-let open_pocket_top pocket =
+let open_pocket pocket =
   Menu_cursor.open_start_menu_row bag_row;
   ignore (Effects.submit [ Wire.Wait { wait_ms = bag_open_ms } ]);
-  pocket_top pocket
+  turn_to pocket
+
+let open_pocket_top pocket =
+  open_pocket pocket;
+  to_top ()
 
 let text_pocket : Bag_screen.pocket -> Text.Item_names.pocket = function
   | Items -> Items
@@ -244,10 +241,6 @@ let choose_in_item_menu item row =
   to_item_menu_row item row;
   M.press Wire.A
 
-let open_to_item item =
-  open_pocket_top (pocket_of_item item);
-  select item
-
 let read_cursor_name_tries = 10
 let max_item_menu_presses = 5
 
@@ -269,6 +262,15 @@ let row_at_cursor item =
   match read_cursor candidates read_cursor_name_tries with
   | row, Some text when text = name -> Some row
   | _ -> None
+
+let select_if_away item =
+  if Option.is_none (row_at_cursor item) then (
+    to_top ();
+    select item)
+
+let open_to_item item =
+  open_pocket (pocket_of_item item);
+  select_if_away item
 
 let confirm_selected item =
   let pocket, candidates, name = pocket_names item in
