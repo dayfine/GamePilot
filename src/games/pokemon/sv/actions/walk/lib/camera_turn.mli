@@ -5,7 +5,8 @@
 
     Where it differs: headings are compass degrees clockwise from north (the
     fork uses radians running the opposite way), and a hidden N is nudged or
-    retried instead of failing immediately. *)
+    retried instead of failing immediately; a push after a measured one is sized
+    by that push's turn rate, not by the fork's fixed scale. *)
 
 type game_steps = {
   read_north : unit -> float option;

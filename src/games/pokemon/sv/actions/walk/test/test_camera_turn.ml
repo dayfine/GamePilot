@@ -3,7 +3,8 @@
    flickers and failing with [direction_unread] when N stays unreadable.
 
    Fakes: [fake_game_steps] feeds a scripted queue of north-angle readings and
-   records right-stick pushes without a live console. *)
+   records right-stick pushes without a live console; [fake_camera] turns at a
+   set rate per ms of push. *)
 
 open OUnit2
 open Matchers
@@ -114,6 +115,110 @@ let test_hidden_north_at_start_nudges _ =
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that !pushes (equal_to 2)
 
+(* A camera that turns at [deg_per_ms_at magnitude] for each ms the right
+   stick is held, x < 0 turning the N anticlockwise (its angle up); [rates]
+   scales the turn of push k by its k-th entry (then 1). The N reads
+   exactly. *)
+type camera = { angles : float list ref; pushes : int ref }
+
+let deg_to_rad deg = deg /. 360. *. 2. *. Float.pi
+
+let fake_camera ?(rates = []) ~deg_per_ms_at heading_deg =
+  let angle = ref (north_angle_of_deg heading_deg) in
+  let rates = ref rates in
+  let cam = { angles = ref [ !angle ]; pushes = ref 0 } in
+  let turn hold_ms (x, _) =
+    let rate =
+      match !rates with
+      | [] -> 1.
+      | r :: rest ->
+          rates := rest;
+          r
+    in
+    let deg = rate *. deg_per_ms_at (Float.abs x) *. float_of_int hold_ms in
+    angle := !angle +. if x < 0. then deg_to_rad deg else -.deg_to_rad deg;
+    incr cam.pushes;
+    cam.angles := !angle :: !(cam.angles)
+  in
+  let submit =
+    List.iter (function
+      | Wire.Press { right_stick = Some s; hold_ms; _ } ->
+          turn hold_ms (s :> float * float)
+      | _ -> ())
+  in
+  let steps : CT.game_steps =
+    {
+      read_north = (fun () -> Some !angle);
+      read_north_by_map = (fun () -> None);
+      submit;
+      unlock_minimap = (fun () -> Ok ());
+      log = (fun _ -> ());
+    }
+  in
+  (steps, cam)
+
+(* The console's floor push, magnitude 0.117 for 64 ms, turned about 1 deg
+   (2026-12-11 log); the camera here turns in proportion to the tilt. *)
+let console_rate magnitude = magnitude /. 0.117 /. 64.
+
+let gaps_deg cam ~target_deg =
+  List.rev_map
+    (fun a ->
+      Float.abs (CT.gap ~current:a ~target:(north_angle_of_deg target_deg))
+      *. 360. /. (2. *. Float.pi))
+    !(cam.angles)
+
+module Float_order = struct
+  type t = float
+
+  let compare = Float.compare
+  let show = string_of_float
+end
+
+module Int_order = struct
+  type t = int
+
+  let compare = Int.compare
+  let show = string_of_int
+end
+
+let within_close_enough = lt (module Float_order) 0.6
+
+let test_small_gap_settles_in_two_pushes _ =
+  let steps, cam = fake_camera ~deg_per_ms_at:console_rate 25. in
+  let res = CT.face steps ~heading_deg:30. in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !(cam.pushes) (le (module Int_order) 2);
+  assert_that
+    (List.nth (gaps_deg cam ~target_deg:30.) !(cam.pushes))
+    within_close_enough
+
+let test_large_gap_settles_in_few_pushes _ =
+  let steps, cam = fake_camera ~deg_per_ms_at:console_rate 10. in
+  let res = CT.face steps ~heading_deg:100. in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !(cam.pushes) (le (module Int_order) 4)
+
+(* Each push's change in the gap, in degrees. *)
+let rec gap_changes = function
+  | a :: (b :: _ as rest) -> (b -. a) :: gap_changes rest
+  | _ -> []
+
+(* The camera turns 30% faster or slower from push to push: the gap still
+   shrinks every push and the turn stops within close_enough. *)
+let test_changing_rate_converges_without_oscillating _ =
+  let steps, cam =
+    fake_camera
+      ~rates:[ 1.; 1.3; 0.7; 1.3; 0.7; 1.3; 0.7; 1.3 ]
+      ~deg_per_ms_at:console_rate 25.
+  in
+  let res = CT.face steps ~heading_deg:30. in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  let gaps = gaps_deg cam ~target_deg:30. in
+  assert_that (gap_changes gaps) (each (lt (module Float_order) 0.));
+  assert_that (List.nth gaps !(cam.pushes)) within_close_enough;
+  assert_that !(cam.pushes) (le (module Int_order) 5)
+
 let () =
   run_test_tt_main
     ("Sv_walk.Camera_turn"
@@ -130,4 +235,10 @@ let () =
            >:: test_hidden_north_waits_for_an_icon_to_move;
            "a north the waits do not uncover is read from the map"
            >:: test_hidden_north_read_from_the_map;
+           "a 5 deg gap settles in two pushes"
+           >:: test_small_gap_settles_in_two_pushes;
+           "a 90 deg gap settles in a few pushes"
+           >:: test_large_gap_settles_in_few_pushes;
+           "a changing turn rate still converges without oscillating"
+           >:: test_changing_rate_converges_without_oscillating;
          ])
