@@ -236,13 +236,8 @@ let path ~where args =
          \"timed_sticks\"."
         where
 
-let is_route = function
-  | Route _ -> true
-  | Legs _ | Sticks _ | Timed_sticks _ -> false
-
-let is_sticks = function
-  | Sticks _ | Timed_sticks _ -> true
-  | Legs _ | Route _ -> false
+let is_route = function Route _ -> true | _ -> false
+let is_sticks = function Sticks _ | Timed_sticks _ -> true | _ -> false
 
 (* A walk that may pass with no talk stands on its arrival alone: its route's
    last waypoint is a confirm one, read twice at the pin (Confirm_arrival). *)
@@ -261,27 +256,14 @@ let check_dash_from ~where args ~by path =
       F.error "%s\"dash_from_px\" needs a \"route\"." where
   | Ride -> Ok ()
 
+(* Every field a walk may give. *)
+let walk_fields =
+  String.split_on_char ' '
+    "legs route sticks timed_sticks by recenter map start dash_from_px end \
+     mode stick aim_offset_px wild_move"
+
 let walk ~where args =
-  let* () =
-    known_fields_only ~where
-      [
-        "legs";
-        "route";
-        "sticks";
-        "timed_sticks";
-        "by";
-        "recenter";
-        "map";
-        "start";
-        "dash_from_px";
-        "end";
-        "mode";
-        "stick";
-        "aim_offset_px";
-        "wild_move";
-      ]
-      args
-  in
+  let* () = known_fields_only ~where walk_fields args in
   let* by = travel ~where args in
   let* recenter = F.bool_or ~where ~default:false "recenter" args in
   let* path = path ~where args in
