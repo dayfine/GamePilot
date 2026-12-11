@@ -11,13 +11,15 @@ type stick_move = {
   x : float;
       (** Left stick X in [[-1., 1.]] (negative left, positive right). *)
   y : float;  (** Left stick Y in [[-1., 1.]] (negative down, positive up). *)
-  hold_ms : int;  (** How long the stick is held, 800 ms released after. *)
+  hold_ms : int;
+      (** How long the stick is held: 800 ms released after under [Sticks], none
+          under [Timed_sticks]. *)
   jump : bool;
       (** B held with the stick (a plan's ["jump"] after the time): a jump, as
           the fork boards Cascarrafa's lift (PokemonSV_AutoStory_Segment_16.cpp,
           checkpoint 35). *)
 }
-(** One camera-relative stick move, for indoor walks with no minimap compass. *)
+(** One camera-relative stick move, for walks with no minimap compass. *)
 
 type point = { x : float; y : float }
 (** A point on a north-up reference map, in minimap pixels. *)
@@ -77,9 +79,9 @@ type path =
           first is skipped once a dialog starts. *)
   | Timed_sticks of stick_move list
       (** A plan's ["timed_sticks"]: a recorded stick sequence played back to
-          back, no rest after a hold and no read between moves, as the fork's
-          Snow Slope Run (PokemonSV_AutoStory_Segment_30.cpp); a wait is a hold
-          of [(0, 0)]. *)
+          back, every move with no rest and no read between (the fork's Snow
+          Slope Run, Segment_30.cpp, stops early when the minimap goes); a wait
+          is a hold of [(0, 0)]. *)
 
 (** How the walk goes forward until the dialog, as the fork's walks choose. *)
 type mode =

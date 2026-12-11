@@ -288,7 +288,7 @@ let walk ~where args =
          has \"confirm\": true, so a walk with no talk passes on a confirmed \
          arrival."
         where
-  (* Sticks are indoor moves, where the ride does not dash. *)
+  (* Stick moves play camera-relative holds; a dash wants a heading. *)
   | Ride_dash, _ when is_sticks path ->
       F.error "%sby \"dash\" needs \"legs\" or a \"route\"." where
   | _ ->
