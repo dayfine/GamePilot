@@ -16,7 +16,8 @@ type acc = {
   without_mail : string option;
       (** the first action storing the member holding no Mail *)
   capture_extras : Need.t list;
-      (** capture events' other needs ({!Capture_needs.extra}); newest first *)
+      (** capture events' other needs ({!Capture_needs.add_extra}); newest first
+      *)
 }
 
 let empty =

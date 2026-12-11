@@ -1,8 +1,8 @@
 (** Which Repel the roamer's search ({!Roamer_search}) uses at Route 1's edge,
     and whether a [static_rng] runs that search. Any Repel keeps Route 1's wild
-    Pokémon (Lv 2 to 5) away from a lead of Lv 5 or more and lets the roamer (Lv
-    50) through, so the search takes the plan's named Repel when the bag holds
-    it, else the first of {!fallbacks} it holds. Not in the fork, which uses the
+    Pokémon (Lv 2 to 5) away from a lead above Lv 5 and lets the roamer (Lv 50)
+    through, so the search takes the plan's named Repel when the bag holds it,
+    else the first of {!fallbacks} it holds. Not in the fork, which uses the
     bag's second row. *)
 
 val fallbacks : string list
