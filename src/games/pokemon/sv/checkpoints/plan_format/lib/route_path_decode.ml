@@ -10,20 +10,26 @@ let num_of_json = function
   | `Int n -> Some (float_of_int n)
   | _ -> None
 
-let to_walk_waypoint (w : Stick_walk.Map_leg.waypoint) confirm : waypoint =
+let to_walk_waypoint (w : Stick_walk.Map_leg.waypoint) (confirm, steady) :
+    waypoint =
   {
     name = w.name;
     pin = { x = w.pin.x; y = w.pin.y };
     stop_radius = w.stop_radius;
     confirm;
+    steady;
   }
 
-(* SV's own waypoint field: ["confirm": true] marks a high-risk waypoint. *)
+(* SV's own waypoint fields: ["confirm": true] marks a high-risk waypoint,
+   ["steady": true] one whose leg a ride rides steadily (a narrow ridge). *)
 let confirm_field = "confirm"
+let steady_field = "steady"
 
-let confirms ~where args =
+let flags ~where args =
   F.records ~where "route" args (fun ~where w ->
-      F.bool_or ~where ~default:false confirm_field w)
+      let* confirm = F.bool_or ~where ~default:false confirm_field w in
+      let+ steady = F.bool_or ~where ~default:false steady_field w in
+      (confirm, steady))
 
 (* The walk marks confirm waypoints by name (Sv_walk.Plan_route), so a route with a
    confirm waypoint names each waypoint once. *)
@@ -68,13 +74,29 @@ let route_path ~where args =
     let* start = start_opt ~where args in
     let* dash_from_px = dash_from_px ~where args in
     let* { waypoints; _ } =
-      Route_decode.route ~game_fields:[ confirm_field ] ~where
+      Route_decode.route
+        ~game_fields:[ confirm_field; steady_field ]
+        ~where
         (List.filter
            (fun (k, _) -> not (List.mem k [ "start"; "by"; "dash_from_px" ]))
            args)
     in
-    let* confirms = confirms ~where args in
+    let* flags = flags ~where args in
     let+ waypoints =
-      unique_names ~where (List.map2 to_walk_waypoint waypoints confirms)
+      unique_names ~where (List.map2 to_walk_waypoint waypoints flags)
     in
     Route { map; start; waypoints; dash_from_px }
+
+(* A steady waypoint slows a ride (Sv_walk.Steady_ride): on foot is slow
+   already, and a dash is the opposite of steady. *)
+let has_steady = function
+  | Route { waypoints; _ } ->
+      List.exists (fun (w : waypoint) -> w.steady) waypoints
+  | Legs _ | Sticks _ | Timed_sticks _ -> false
+
+let check_steady ~where ~by path =
+  match by with
+  | Ride -> Ok ()
+  | (On_foot | Ride_dash) when has_steady path ->
+      F.error "%s\"steady\" waypoints belong with by \"ride\"." where
+  | On_foot | Ride_dash -> Ok ()

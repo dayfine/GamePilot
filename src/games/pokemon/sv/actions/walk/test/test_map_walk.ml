@@ -1156,6 +1156,7 @@ let confirm_walk n =
       pin = { x = 100.; y = 100. };
       stop_radius = 0.;
       confirm = true;
+      steady = false;
     }
   in
   let res =

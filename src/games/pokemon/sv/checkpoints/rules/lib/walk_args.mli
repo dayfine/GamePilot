@@ -34,9 +34,14 @@ type waypoint = {
   confirm : bool;
       (** A plan's ["confirm": true]: a high-risk waypoint (a ramp's foot under
           a cliff) the walk arrives at only on a read that stands. *)
+  steady : bool;
+      (** A plan's ["steady": true] on a ride: the leg into this waypoint runs
+          on a narrow stretch (a ridge over the sea) and is ridden steadily, in
+          short slow holds from reads that agree and lie on the route
+          ([Sv_walk.Steady_ride]). *)
 }
-(** One waypoint of a route: its label, map point, optional stop radius, and
-    whether its arrival must be confirmed. *)
+(** One waypoint of a route: its label, map point, optional stop radius, whether
+    its arrival must be confirmed, and whether it is ridden steadily. *)
 
 (** How the player travels on a walk (a plan's [by]): the walk mounts or
     dismounts Koraidon/Miraidon as needed before moving. *)
