@@ -3,9 +3,9 @@
     and the list to forget from. Ported from PokemonSV_WorldNavigation.cpp,
     whose battles press A and never B (B cancels an evolution); the fork has no
     evolution reader or move-learning steps. The default {!policy} learns no
-    move (plans set moves with [remember_moves]): the choice gets "Keep current
-    moves", a list shown all the same its last row, the move offered. SV shows
-    no stats window, so scenes go to {!party}'s slots in order. *)
+    move (plans set moves with [remember_moves]): B on the question, the choice
+    or a list to forget from (inferred to keep the moves on the last two). SV
+    shows no stats window, so scenes go to {!party}'s slots in order. *)
 
 type screen = {
   scene : Sv_readers.Evolution_scene.t;
@@ -25,10 +25,7 @@ type timing = {
           between the backdrop and the flash. *)
   look_ms : int;
       (** The longest a scene, or a declined Yes/No's going, is waited out. *)
-  second_prompt_ms : int;
-      (** How long a decline watches for a second Yes/No. *)
-  cursor_ms : int;
-      (** How long the decline waits for the cursor on "Keep current moves". *)
+  second_prompt_ms : int;  (** How long a decline watches for a second Yes/No. *)
 }
 (** The steps' waits. *)
 

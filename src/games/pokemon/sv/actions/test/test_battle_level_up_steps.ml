@@ -1,9 +1,8 @@
 (* Sv_actions.Battle_level_up_steps under Pokemon_battle.Level_up: a scene let
    run with A, a cancelled one held with B, a move declined with B and a
    second Yes/No ("give up on learning?") answered with A; an evolution's
-   "Forget a move" / "Keep current moves" choice declined with Down and A on
-   "Keep current moves", and a list to forget from that showed all the same
-   left by choosing its last row, the move offered.
+   "Forget a move" / "Keep current moves" choice declined with B, and a list
+   to forget from that showed all the same left with B.
 
    Fakes: [run] plays a scripted list of screens, one per command batch
    submitted (the last one stays), recording each button pressed and advancing
@@ -95,30 +94,28 @@ let test_move_after_the_scene_declined _ =
   assert_that (slot_1 result).declined (size_is 1);
   assert_that pressed (buttons [ "A"; "A"; "B" ])
 
-(* The choice read: Down onto "Keep current moves", then A on it. *)
-let test_choice_keeps_moves _ =
-  let result, pressed = run [ on_forget; on_keep; gone ] in
+(* The choice read, on either answer: B. *)
+let test_choice_declined_with_b _ =
+  let result, pressed = run [ on_forget; gone ] in
   assert_that (slot_1 result).declined (size_is 1);
-  assert_that pressed (buttons [ "Down"; "A" ])
+  assert_that pressed (buttons [ "B" ]);
+  let _, pressed = run [ on_keep; gone ] in
+  assert_that pressed (buttons [ "B" ])
 
-(* The list after an A took "Forget a move": Down to row 4, the move offered,
-   A on it, A on the question after; the member keeps its four. *)
-let test_list_left_by_the_offered_move _ =
+(* The list after an A took "Forget a move": B, then A on the question after
+   ("give up on learning?"); the member keeps its four. *)
+let test_list_left_with_b _ =
   let result, pressed =
     run
       [
         forget_list 0;
-        forget_list 1;
-        forget_list 2;
-        forget_list 3;
-        forget_list 4;
-        screen ~dialog:true ~yes_no:true ~forget_cursor:4 ();
+        screen ~dialog:true ~yes_no:true ~forget_cursor:0 ();
         gone;
       ]
   in
   assert_that (slot_1 result).declined (size_is 1);
   assert_that (slot_1 result).learned is_empty;
-  assert_that pressed (buttons [ "Down"; "Down"; "Down"; "Down"; "A"; "A" ])
+  assert_that pressed (buttons [ "B"; "A" ])
 
 let test_nothing_shows_back _ =
   let result, pressed = run [ gone ] in
@@ -137,9 +134,8 @@ let () =
            >:: test_second_yes_no_confirmed;
            "a move after the scene is declined, the scene let run"
            >:: test_move_after_the_scene_declined;
-           "the evolution's choice: Keep current moves"
-           >:: test_choice_keeps_moves;
-           "a list to forget from: the move offered chosen"
-           >:: test_list_left_by_the_offered_move;
+           "the evolution's choice is declined with B"
+           >:: test_choice_declined_with_b;
+           "a list to forget from is left with B" >:: test_list_left_with_b;
            "no scene and no Yes/No: back at once" >:: test_nothing_shows_back;
          ])
