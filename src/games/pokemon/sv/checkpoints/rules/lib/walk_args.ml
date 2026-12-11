@@ -19,7 +19,12 @@ type route = {
   dash_from_px : float option;
 }
 
-type path = Legs of leg list | Route of route | Sticks of stick_move list
+type path =
+  | Legs of leg list
+  | Route of route
+  | Sticks of stick_move list
+  | Timed_sticks of stick_move list
+
 type mode = Directional | Directional_spam_a
 
 type until =
@@ -118,6 +123,7 @@ let path_words = function
          @ List.map waypoint_text waypoints
          @ Option.to_list (Option.map dash_from_text dash_from_px))
   | Sticks moves -> List.map stick_text moves
+  | Timed_sticks moves -> "timed" :: List.map stick_text moves
 
 let travel_words = function
   | On_foot -> []

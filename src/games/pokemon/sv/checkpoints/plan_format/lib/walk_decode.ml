@@ -195,44 +195,56 @@ let rec decode_stick_moves ~where idx acc = function
       let* m = decode_stick_move ~where idx item in
       decode_stick_moves ~where (idx + 1) (m :: acc) rest
 
-let sticks_path ~where args =
+(* [key]'s stick moves: ["sticks"] (rests between, a dialog stops them) or
+   ["timed_sticks"] (back to back, as recorded), the same items. *)
+let sticks_path ~where ~key make args =
   if has_field "map" args then
     F.error "%s\"map\" only belongs with \"route\"." where
   else
-    match List.assoc_opt "sticks" args with
+    match List.assoc_opt key args with
     | Some (`List items) ->
         let+ moves = decode_stick_moves ~where 0 [] items in
-        Sticks moves
-    | _ -> F.error "%ssticks must be a list of stick moves." where
+        make moves
+    | _ -> F.error "%s%s must be a list of stick moves." where key
 
 (* One path: [legs] ([[heading degrees, walk ms]] each, a compass bearing), a
    [route] on a [map] (an optional [start], [[x, y]], where the walk begins on
-   it), or [sticks]. *)
+   it), [sticks], or [timed_sticks]. *)
 let path ~where args =
-  match
-    (has_field "legs" args, has_field "route" args, has_field "sticks" args)
-  with
-  | true, false, false ->
+  let given =
+    List.filter
+      (fun key -> has_field key args)
+      [ "legs"; "route"; "sticks"; "timed_sticks" ]
+  in
+  match given with
+  | [ "legs" ] ->
       if has_field "map" args then
         F.error "%s\"map\" only belongs with \"route\"." where
       else
         let+ legs = Engine_plan_format.Stick_leg_decode.legs ~where args in
         Legs legs
-  | false, true, false -> Route_path_decode.route_path ~where args
-  | false, false, true -> sticks_path ~where args
-  | false, false, false ->
-      F.error "%sneeds \"legs\", \"route\", or \"sticks\"." where
-  | _ -> F.error "%sgive only one of \"legs\", \"route\", or \"sticks\"." where
+  | [ "route" ] -> Route_path_decode.route_path ~where args
+  | [ "sticks" ] -> sticks_path ~where ~key:"sticks" (fun m -> Sticks m) args
+  | [ "timed_sticks" ] ->
+      sticks_path ~where ~key:"timed_sticks" (fun m -> Timed_sticks m) args
+  | [] ->
+      F.error "%sneeds \"legs\", \"route\", \"sticks\", or \"timed_sticks\"."
+        where
+  | _ ->
+      F.error
+        "%sgive only one of \"legs\", \"route\", \"sticks\", or \
+         \"timed_sticks\"."
+        where
 
-let is_route = function Route _ -> true | Legs _ | Sticks _ -> false
-let is_sticks = function Sticks _ -> true | Legs _ | Route _ -> false
+let is_route = function Route _ -> true | _ -> false
+let is_sticks = function Sticks _ | Timed_sticks _ -> true | _ -> false
 
 (* A walk that may pass with no talk stands on its arrival alone: its route's
    last waypoint is a confirm one, read twice at the pin (Confirm_arrival). *)
 let ends_confirmed = function
   | Route { waypoints; _ } -> (
       match List.rev waypoints with w :: _ -> w.confirm | [] -> false)
-  | Legs _ | Sticks _ -> false
+  | Legs _ | Sticks _ | Timed_sticks _ -> false
 
 (* A dash already dashes every move; on foot there is no ride to dash. *)
 let check_dash_from ~where args ~by path =
@@ -244,26 +256,14 @@ let check_dash_from ~where args ~by path =
       F.error "%s\"dash_from_px\" needs a \"route\"." where
   | Ride -> Ok ()
 
+(* Every field a walk may give. *)
+let walk_fields =
+  String.split_on_char ' '
+    "legs route sticks timed_sticks by recenter map start dash_from_px end \
+     mode stick aim_offset_px wild_move"
+
 let walk ~where args =
-  let* () =
-    known_fields_only ~where
-      [
-        "legs";
-        "route";
-        "sticks";
-        "by";
-        "recenter";
-        "map";
-        "start";
-        "dash_from_px";
-        "end";
-        "mode";
-        "stick";
-        "aim_offset_px";
-        "wild_move";
-      ]
-      args
-  in
+  let* () = known_fields_only ~where walk_fields args in
   let* by = travel ~where args in
   let* recenter = F.bool_or ~where ~default:false "recenter" args in
   let* path = path ~where args in
@@ -288,7 +288,7 @@ let walk ~where args =
          has \"confirm\": true, so a walk with no talk passes on a confirmed \
          arrival."
         where
-  (* Sticks are indoor moves, where the ride does not dash. *)
+  (* Stick moves play camera-relative holds; a dash wants a heading. *)
   | Ride_dash, _ when is_sticks path ->
       F.error "%sby \"dash\" needs \"legs\" or a \"route\"." where
   | _ ->

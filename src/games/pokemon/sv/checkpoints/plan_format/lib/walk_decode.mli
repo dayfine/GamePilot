@@ -1,10 +1,11 @@
 (** A walk event's args, read from a plan, as PLZA's walks are
     ([Plza_plan_format]'s [Walk_decode]), in SV's own JSON shape: how the player
-    travels ([by]), one path ([legs], a [route] on a [map], or [sticks]), and
-    optionally how it ends ([end], [mode]), an L after mounting ([recenter]) and
-    the move a wild battle on the walk fights with first ([wild_move]). Each
-    field's forms sit beside its decoder in the [.ml]. A malformed or unknown
-    field is an [Error], as {!Json_field}'s readers return. *)
+    travels ([by]), one path ([legs], a [route] on a [map], [sticks] or
+    [timed_sticks]), and optionally how it ends ([end], [mode]), an L after
+    mounting ([recenter]) and the move a wild battle on the walk fights with
+    first ([wild_move]). Each field's forms sit beside its decoder in the [.ml].
+    A malformed or unknown field is an [Error], as {!Json_field}'s readers
+    return. *)
 
 val walk :
   where:string -> Json_field.obj -> (Sv_rules.Walk_args.t, string) result
