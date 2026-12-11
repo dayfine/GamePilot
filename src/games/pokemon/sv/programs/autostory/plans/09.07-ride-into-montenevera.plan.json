@@ -1,0 +1,137 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 070, PokemonSV_AutoStory_Segment_28.cpp (checkpoint_70), move_from_glaseado_mountain_to_montenevera's end and fly_to_overlapping_flypoint; the heal is GamePilot's own",
+    "notes": "From the top of the climb (09.06's end), rides the user's hand drive of 2026-12-10 east along the top, south down Montenevera's north arm to the Pokecenter's icon at (1393, 367), within 3 px, as the flypoint registers only next to the building. Flies to it to register it and heals at the counter. Ends at the counter, on foot."
+  },
+  "checkpoint": {
+    "id": "09.07-ride-into-montenevera",
+    "title": "Ride down into Montenevera and heal at its Pokecenter",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the ride"
+      },
+      {
+        "id": "ride_to_pokecenter",
+        "time_limit_s": 900,
+        "kind": "walk",
+        "why": "east along the top to where the way turns, round its east end and back west-south-west below the rocks, then south down Montenevera's north arm to its Pokecenter, as the user's hand drive; its wild battles start on Flamethrower (move slot 1), keeping Torch Song's 10 PP for the bosses",
+        "args": {
+          "map": "medali_montenevera",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "top_east",
+              "to": [
+                1525,
+                163
+              ],
+              "radius": 6
+            },
+            {
+              "name": "east_end_south",
+              "to": [
+                1518,
+                192
+              ],
+              "radius": 6
+            },
+            {
+              "name": "below_rocks_east",
+              "to": [
+                1440,
+                208
+              ],
+              "radius": 6
+            },
+            {
+              "name": "below_rocks_west",
+              "to": [
+                1382,
+                242
+              ],
+              "radius": 6
+            },
+            {
+              "name": "north_arm",
+              "to": [
+                1378,
+                330
+              ],
+              "radius": 5
+            },
+            {
+              "name": "pc_north_west",
+              "to": [
+                1385,
+                354
+              ],
+              "radius": 5
+            },
+            {
+              "name": "pc_west",
+              "to": [
+                1381,
+                372
+              ],
+              "radius": 5
+            },
+            {
+              "name": "pokecenter",
+              "to": [
+                1393,
+                367
+              ],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "fly_here",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "register Montenevera's flypoint and prove the place, as the fork's fly_to_overlapping_flypoint"
+      },
+      {
+        "id": "walk_to_counter",
+        "kind": "walk",
+        "why": "north into the nurse's counter, A until her first line, as 07.05 at Cascarrafa (West): the fly lands facing the counter",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "yes to resting the party, through the heal",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "close",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

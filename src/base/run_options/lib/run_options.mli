@@ -9,6 +9,8 @@
 (** What a key's value may be. *)
 type value =
   | One_of of string list  (** One of these words, as written. *)
+  | Some_of of string list
+      (** Comma-separated non-empty subset of these words, no duplicates. *)
   | Int_range of int * int
       (** A whole number from the first to the second, both included. *)
   | Text  (** Any text but the empty one. *)
@@ -62,6 +64,9 @@ val set : t -> string -> string -> t
 
 val int : t -> string -> int option
 (** An [Int_range] key's value as a number. *)
+
+val list : t -> string -> string list option
+(** A [Some_of] key's comma-separated values. *)
 
 val value_text : value -> string
 (** ["master-ball | luxury-ball"], ["1 to 999"], ["text"]. *)

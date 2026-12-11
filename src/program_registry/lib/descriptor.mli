@@ -105,8 +105,15 @@ type t = {
           with the values it takes and a line of what it chooses; [[]]: none.
           [gamepilot programs] and its guide page's [options] block list them.
       *)
+  console_states :
+    first_checkpoint:string option -> Run_options.t -> Console_state.endpoints;
+      (** Entry and exit console states for static sequence-handoff checks. *)
 }
 (** A registered program's descriptor. *)
+
+val in_game_states :
+  first_checkpoint:string option -> Run_options.t -> Console_state.endpoints
+(** Default console states: starts [In_game] and leaves [In_game]. *)
 
 val category_name : category -> string
 (** Display name of a category, e.g. ["Glitch Setup"], ["Shiny Hunting"]. *)

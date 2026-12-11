@@ -273,16 +273,24 @@ Add closed-loop corrections only where that drifts.
 
 - Why: "try to keep the working set under 5, also we should label the PRs" (user, 2026-12-06).
   Many open PRs at once hide which ones need the user, and stacks drift from main.
-- Apply: before starting or delegating new PR work for a game, count its open PRs
-  (`gh pr list --label game:<game>`). At five, merge, finish or close one first. Label each PR at
-  creation and keep the labels current:
-  - `game:<game>` (`game:sv`, `game:swsh`, ...) for game code, plans or maps.
+- Apply: before starting or delegating new PR work for a game, and again right before
+  `gh pr create`, run `python3 -I dev/review/pr_labels.py --check-new game:<game>`: it fails when
+  the game already has five open PRs (drafts count). At five, merge, finish or close one first.
+  Set the scope label at creation (`gh pr create --repo dayfine/GamePilot --draft --label game:sv`)
+  and keep the labels current:
+  - exactly one scope label: `game:<game>` (`game:frlg`, `game:bdsp`, `game:sv`, `game:plza`,
+    `game:swsh`) for game code, plans or maps, or `core` for the engine, base, core and tooling
+    (no single game; no cap).
   - `review:user` while it waits on the user (a design doc, a PR reworked twice, a `gate/policy`
     change, or a design question; enforced as Tier 3 by `dev/review/gate_row.py`); remove it once
     the user has answered.
   - `stacked` while its base is another open PR; remove it when it is retargeted to main.
   - `design` for a design doc or a PR whose main question is a design call.
-  Briefs for agents that open PRs say which labels to set.
+  Briefs for agents that open PRs say which labels to set. The `PR labels` workflow
+  (`dev/review/pr_labels.py`) fails a PR with no scope label or two, and the sixth and later open
+  PR of a game by creation time; `sh dev/review/pr_gate_status.sh` shows them as `add label` or
+  `over cap`. An over-cap PR passes once an older one closes and its check reruns (a push, or the
+  label removed and added again).
 
 ### Hold some structural PRs for the user, and read inline comments first
 
