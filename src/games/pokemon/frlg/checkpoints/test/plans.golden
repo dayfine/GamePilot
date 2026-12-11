@@ -3048,13 +3048,14 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/78-switch-natu.plan.json
-frlg 78-switch-natu from anywhere outdoors: 9 game_action, 8 route, 1 heal
+frlg 78-switch-natu from anywhere outdoors: 10 game_action, 8 route, 1 heal
 natu.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 natu.off_aide_row: [run] route to VermilionCity (15, 8) south
 natu.east_on_row_8: [run] route to VermilionCity (24, 8) east
 natu.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 natu.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
 natu.to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers
+natu.catcher_leads: [party_swap] game_action {"knows":["spore"],"target_slot":1}
 natu.save_before: [save_game] game_action {}
 natu.catch: [wild_rng] game_action {"method":"grass","species":"natu","location":"ruin_valley"} time_limit_s 3600
 natu.save_catch: [save_game] game_action {}
@@ -3072,13 +3073,14 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/79-switch-yanma.plan.json
-frlg 79-switch-yanma from anywhere outdoors: 9 game_action, 8 route, 1 heal
+frlg 79-switch-yanma from anywhere outdoors: 10 game_action, 8 route, 1 heal
 yanma.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 yanma.off_aide_row: [run] route to VermilionCity (15, 8) south
 yanma.east_on_row_8: [run] route to VermilionCity (24, 8) east
 yanma.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 yanma.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
 yanma.to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers
+yanma.catcher_leads: [party_swap] game_action {"knows":["spore"],"target_slot":1}
 yanma.save_before: [save_game] game_action {}
 yanma.catch: [wild_rng] game_action {"method":"grass","species":"yanma","location":"ruin_valley"} time_limit_s 3600
 yanma.save_catch: [save_game] game_action {}
@@ -3096,13 +3098,14 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/80-switch-wooper.plan.json
-frlg 80-switch-wooper from anywhere outdoors: 9 game_action, 8 route, 1 heal
+frlg 80-switch-wooper from anywhere outdoors: 10 game_action, 8 route, 1 heal
 wooper.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 wooper.off_aide_row: [run] route to VermilionCity (15, 8) south
 wooper.east_on_row_8: [run] route to VermilionCity (24, 8) east
 wooper.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 wooper.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
 wooper.to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers
+wooper.catcher_leads: [party_swap] game_action {"knows":["spore"],"target_slot":1}
 wooper.save_before: [save_game] game_action {}
 wooper.catch: [wild_rng] game_action {"method":"grass","species":"wooper","location":"ruin_valley"} time_limit_s 3600
 wooper.save_catch: [save_game] game_action {}
@@ -3120,13 +3123,14 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/81-switch-wobbuffet.plan.json
-frlg 81-switch-wobbuffet from anywhere outdoors: 9 game_action, 8 route, 1 heal
+frlg 81-switch-wobbuffet from anywhere outdoors: 10 game_action, 8 route, 1 heal
 wobbuffet.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 wobbuffet.off_aide_row: [run] route to VermilionCity (15, 8) south
 wobbuffet.east_on_row_8: [run] route to VermilionCity (24, 8) east
 wobbuffet.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 wobbuffet.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
 wobbuffet.to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers
+wobbuffet.catcher_leads: [party_swap] game_action {"knows":["spore"],"target_slot":1}
 wobbuffet.save_before: [save_game] game_action {}
 wobbuffet.catch: [wild_rng] game_action {"method":"grass","species":"wobbuffet","location":"ruin_valley"} time_limit_s 3600
 wobbuffet.save_catch: [save_game] game_action {}
@@ -3144,7 +3148,7 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/82-switch-spinarak.plan.json
-frlg 82-switch-spinarak from anywhere outdoors: 10 game_action, 10 route, 1 heal
+frlg 82-switch-spinarak from anywhere outdoors: 11 game_action, 10 route, 1 heal
 spinarak.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 spinarak.off_aide_row: [run] route to VermilionCity (15, 8) south
 spinarak.east_on_row_8: [run] route to VermilionCity (24, 8) east
@@ -3154,6 +3158,7 @@ spinarak.to_surf_shore: [run] route to SixIsland_WaterPath (12, 55) east fightin
 spinarak.surf_north: [surf] game_action {"direction":"east"} => SixIsland_WaterPath (13, 55) east
 spinarak.land_north: [run] route to SixIsland_WaterPath (7, 25) north fighting trainers
 spinarak.to_spot: [run] route to SixIsland_PatternBush (52, 23) west fighting trainers
+spinarak.catcher_leads: [party_swap] game_action {"knows":["spore"],"target_slot":1}
 spinarak.save_before: [save_game] game_action {}
 spinarak.catch: [wild_rng] game_action {"method":"grass","species":"spinarak","location":"pattern_bush"} time_limit_s 3600
 spinarak.save_catch: [save_game] game_action {}
@@ -3171,7 +3176,7 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/83-switch-ledyba.plan.json
-frlg 83-switch-ledyba from anywhere outdoors: 10 game_action, 10 route, 1 heal
+frlg 83-switch-ledyba from anywhere outdoors: 11 game_action, 10 route, 1 heal
 ledyba.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 ledyba.off_aide_row: [run] route to VermilionCity (15, 8) south
 ledyba.east_on_row_8: [run] route to VermilionCity (24, 8) east
@@ -3181,6 +3186,7 @@ ledyba.to_surf_shore: [run] route to SixIsland_WaterPath (12, 55) east fighting 
 ledyba.surf_north: [surf] game_action {"direction":"east"} => SixIsland_WaterPath (13, 55) east
 ledyba.land_north: [run] route to SixIsland_WaterPath (7, 25) north fighting trainers
 ledyba.to_spot: [run] route to SixIsland_PatternBush (52, 23) west fighting trainers
+ledyba.catcher_leads: [party_swap] game_action {"knows":["spore"],"target_slot":1}
 ledyba.save_before: [save_game] game_action {}
 ledyba.catch: [wild_rng] game_action {"method":"grass","species":"ledyba","location":"pattern_bush"} time_limit_s 3600
 ledyba.save_catch: [save_game] game_action {}
@@ -3198,7 +3204,7 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/84-switch-heracross.plan.json
-frlg 84-switch-heracross from anywhere outdoors: 10 game_action, 10 route, 1 heal
+frlg 84-switch-heracross from anywhere outdoors: 11 game_action, 10 route, 1 heal
 heracross.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 heracross.off_aide_row: [run] route to VermilionCity (15, 8) south
 heracross.east_on_row_8: [run] route to VermilionCity (24, 8) east
@@ -3208,6 +3214,7 @@ heracross.to_surf_shore: [run] route to SixIsland_WaterPath (12, 55) east fighti
 heracross.surf_north: [surf] game_action {"direction":"east"} => SixIsland_WaterPath (13, 55) east
 heracross.land_north: [run] route to SixIsland_WaterPath (7, 25) north fighting trainers
 heracross.to_spot: [run] route to SixIsland_PatternBush (52, 23) west fighting trainers
+heracross.catcher_leads: [party_swap] game_action {"knows":["spore"],"target_slot":1}
 heracross.save_before: [save_game] game_action {}
 heracross.catch: [wild_rng] game_action {"method":"grass","species":"heracross","location":"pattern_bush"} time_limit_s 3600
 heracross.save_catch: [save_game] game_action {}
@@ -3225,7 +3232,7 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/85-switch-qwilfish.plan.json
-frlg 85-switch-qwilfish from anywhere outdoors: 10 game_action, 8 route, 1 heal
+frlg 85-switch-qwilfish from anywhere outdoors: 11 game_action, 8 route, 1 heal
 qwilfish.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 qwilfish.off_aide_row: [run] route to VermilionCity (15, 8) south
 qwilfish.east_on_row_8: [run] route to VermilionCity (24, 8) east
@@ -3233,6 +3240,7 @@ qwilfish.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 qwilfish.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
 qwilfish.to_shore: [run] route to SixIsland_WaterPath (12, 55) east fighting trainers
 qwilfish.register_rod: [register_item] game_action {"item":"super-rod"}
+qwilfish.catcher_leads: [party_swap] game_action {"knows":["spore"],"target_slot":1}
 qwilfish.save_before: [save_game] game_action {}
 qwilfish.catch: [wild_rng] game_action {"method":"super_rod","species":"qwilfish","location":"water_path","advances":[1400,4000]} time_limit_s 3600
 qwilfish.save_catch: [save_game] game_action {}
@@ -3250,13 +3258,14 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/86-switch-sentret.plan.json
-frlg 86-switch-sentret from anywhere outdoors: 9 game_action, 8 route, 1 heal
+frlg 86-switch-sentret from anywhere outdoors: 10 game_action, 8 route, 1 heal
 sentret.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 sentret.off_aide_row: [run] route to VermilionCity (15, 8) south
 sentret.east_on_row_8: [run] route to VermilionCity (24, 8) east
 sentret.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 sentret.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
 sentret.to_spot: [run] route to SevenIsland_SevaultCanyon_Entrance (7, 9) south fighting trainers
+sentret.catcher_leads: [party_swap] game_action {"knows":["spore"],"target_slot":1}
 sentret.save_before: [save_game] game_action {}
 sentret.catch: [wild_rng] game_action {"method":"grass","species":"sentret","location":"sevault_canyon_entrance"} time_limit_s 3600
 sentret.save_catch: [save_game] game_action {}
@@ -3274,13 +3283,14 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/87-switch-phanpy.plan.json
-frlg 87-switch-phanpy from anywhere outdoors: 9 game_action, 8 route, 1 heal
+frlg 87-switch-phanpy from anywhere outdoors: 10 game_action, 8 route, 1 heal
 phanpy.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 phanpy.off_aide_row: [run] route to VermilionCity (15, 8) south
 phanpy.east_on_row_8: [run] route to VermilionCity (24, 8) east
 phanpy.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 phanpy.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
 phanpy.to_spot: [run] route to SevenIsland_SevaultCanyon (8, 9) east fighting trainers
+phanpy.catcher_leads: [party_swap] game_action {"knows":["spore"],"target_slot":1}
 phanpy.save_before: [save_game] game_action {}
 phanpy.catch: [wild_rng] game_action {"method":"grass","species":"phanpy","location":"sevault_canyon"} time_limit_s 3600
 phanpy.save_catch: [save_game] game_action {}
@@ -3298,13 +3308,14 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/88-switch-skarmory.plan.json
-frlg 88-switch-skarmory from anywhere outdoors: 9 game_action, 8 route, 1 heal
+frlg 88-switch-skarmory from anywhere outdoors: 10 game_action, 8 route, 1 heal
 skarmory.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 skarmory.off_aide_row: [run] route to VermilionCity (15, 8) south
 skarmory.east_on_row_8: [run] route to VermilionCity (24, 8) east
 skarmory.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 skarmory.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
 skarmory.to_spot: [run] route to SevenIsland_SevaultCanyon (8, 9) east fighting trainers
+skarmory.catcher_leads: [party_swap] game_action {"knows":["spore"],"target_slot":1}
 skarmory.save_before: [save_game] game_action {}
 skarmory.catch: [wild_rng] game_action {"method":"grass","species":"skarmory","location":"sevault_canyon"} time_limit_s 3600
 skarmory.save_catch: [save_game] game_action {}
@@ -3322,13 +3333,14 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/89-switch-larvitar.plan.json
-frlg 89-switch-larvitar from anywhere outdoors: 9 game_action, 8 route, 1 heal
+frlg 89-switch-larvitar from anywhere outdoors: 10 game_action, 8 route, 1 heal
 larvitar.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 larvitar.off_aide_row: [run] route to VermilionCity (15, 8) south
 larvitar.east_on_row_8: [run] route to VermilionCity (24, 8) east
 larvitar.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 larvitar.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
 larvitar.to_spot: [run] route to SevenIsland_SevaultCanyon (8, 9) east fighting trainers
+larvitar.catcher_leads: [party_swap] game_action {"knows":["spore"],"target_slot":1}
 larvitar.save_before: [save_game] game_action {}
 larvitar.catch: [wild_rng] game_action {"method":"grass","species":"larvitar","location":"sevault_canyon"} time_limit_s 3600
 larvitar.save_catch: [save_game] game_action {}

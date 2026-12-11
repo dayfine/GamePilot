@@ -617,6 +617,13 @@
           "why": "Walk to {spot} for {species}."
         },
         {
+          "id": "catcher_leads",
+          "kind": "game_action",
+          "action": "party_swap",
+          "args": {"knows": ["spore"], "target_slot": 1},
+          "why": "The Spore user leads the catch: the Sevii story leaves the sweeper first."
+        },
+        {
           "id": "save_before",
           "kind": "game_action",
           "action": "save_game",
@@ -654,6 +661,13 @@
           "action": "register_item",
           "args": {"item": "super-rod"},
           "why": "The SUPER ROD on SELECT, saved next: the catch casts with SELECT after every reset."
+        },
+        {
+          "id": "catcher_leads",
+          "kind": "game_action",
+          "action": "party_swap",
+          "args": {"knows": ["spore"], "target_slot": 1},
+          "why": "The Spore user leads the catch: the Sevii story leaves the sweeper first."
         },
         {
           "id": "save_before",
