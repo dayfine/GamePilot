@@ -3,8 +3,7 @@
    Dialog_box.read's teal box, so only the grey box counts. The black boxes are
    every party-row (Battle_party_menu) and action-menu (Battle_menu) box,
    left and right of the dialog box, black as Switch.Black_screen reads black
-   (means summing to 100 at most, stddevs to 10). The dialog box's probes come
-   from the story's walk probes or [confirm_intro]'s. *)
+   (means summing to 100 at most, stddevs to 10). *)
 open Sv_readers
 
 (* Switch.Black_screen's thresholds, on boxes that read sums of 21 and 0 on
@@ -26,6 +25,7 @@ let black_court m =
     (List.init party_rows Battle_party_menu.row_id
     @ List.init menu_rows Battle_menu.row_id)
 
+let probes ~picture = Dialog_box.probes ~picture
 let shown m = black_court m && Dialog_box.grey_box m
 
 let reason =

@@ -43,3 +43,20 @@ val header_mean : Effects.measurements -> Wire.rgb option
 
 val lit : float
 (** Every share's limit: 0.5. *)
+
+val party_rows : int
+(** Party column rows read: 6. *)
+
+val party_cursor_probes : picture:Wire.box -> Wire.probe_spec list
+(** The party column's cursor arrow, one [core.color_count@1] lime share per row
+    ([sv.battle_bag.party<i>]): the column left of the list, where an item's Use
+    asks which Pokémon it goes on. Not part of {!probes}: a battle subscribes
+    them only when it reads where a potion goes. *)
+
+val party_cursor : Effects.measurements -> int option
+(** The party row (from 0, battle order: a double's left battler, then its
+    partner, then the rest) the column's cursor is on: [Some] only while the
+    Bag's header shows and exactly one row's arrow reads lit. *)
+
+val party_share : Effects.measurements -> int -> float
+(** Row [i]'s arrow lime share, for headroom reports. *)

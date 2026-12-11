@@ -3,6 +3,7 @@ module Failure = Engine_run.Failure
 
 type game_steps = Leg_play.game_steps = {
   submit : Wire.command -> unit;
+  race : Wire.command -> (Walk_screen.t -> bool) -> Walk_screen.t option;
   read_screen : unit -> Walk_screen.t;
   log : string -> unit;
   log_detail : string -> unit;
@@ -13,9 +14,6 @@ type outcome = (unit, Failure.cause) result
 let ( let* ) = Result.bind
 let play_legs = Leg_play.play_legs
 
-module Last_leg = Stick_walk.Last_leg
-module Last_leg_hold = Stick_walk.Last_leg_hold
-
 (* Reads the screen once the legs are done, so queued inputs have finished
     before the event ends, and logs what it shows. *)
 let log_final_screen steps walk =
@@ -24,54 +22,11 @@ let log_final_screen steps walk =
     (Printf.sprintf "[PLZA] %s: legs done, screen now: %s" walk
        (Walk_screen.describe screen))
 
-let outcome_of (verdict : Last_leg_end.verdict) =
-  match verdict with
-  | Walk_on -> None
-  | Ended -> Some (Ok ())
-  | Failed cause -> Some (Error cause)
+type last_leg_result = Ended of outcome | Spent of int
 
-(* What one slice's read says: the walk's end, if any, and the battle HUD's
-   reads in a row. *)
-let slice_end steps ~stop_on_battle walk ~check ~streak screen ~held_ms =
-  let streak = Battle_stop.streak ~stop_on_battle streak screen in
-  if Battle_stop.holds streak then
-    (Some (Battle_stop.stopped steps.log walk ~held_ms), streak)
-  else (outcome_of (check screen ~held_ms), streak)
-
-(* Plays the earlier legs, then holds the last until an endpoint, an
-   interrupted battle, or the time budget. *)
-let walk_last_leg steps ~walk_only ~stop_on_battle walk move ~check =
-  let budget = match List.rev move.legs with [] -> 0 | l :: _ -> l.walk_ms in
-  let* () = Leg_play.play_legs_but_last_walk steps ~walk_only move in
-  let game_steps : Walk_screen.t Last_leg.game_steps =
-    {
-      hold_direction = Leg_play.hold_last_leg steps ~walk_only move;
-      read_screen = steps.read_screen;
-      read_at_ms = (fun screen -> screen.at_ms);
-    }
-  in
-  let streak = ref 0 in
-  let check screen ~held_ms =
-    let outcome, next =
-      slice_end steps ~stop_on_battle walk ~check ~streak:!streak screen
-        ~held_ms
-    in
-    streak := next;
-    outcome
-  in
-  let* verdict =
-    Last_leg.play game_steps ~budget:Command_and_screen_time ~duration_ms:budget
-      ~check
-  in
-  Ok (verdict, !streak)
-
-let talk_game_steps steps : Talk_prompt.game_steps =
-  {
-    submit = steps.submit;
-    read_screen = steps.read_screen;
-    log = steps.log;
-    log_detail = steps.log_detail;
-  }
+let talk_game_steps { submit; read_screen; log; log_detail; _ } :
+    Talk_prompt.game_steps =
+  { submit; read_screen; log; log_detail }
 
 (* How long a walk into a talk looks for the prompt after its last leg. *)
 let talk_tail_ms = 1000
@@ -80,6 +35,123 @@ let talk_retry_gap_ms = 1000
 
 let talk_at_prompt steps walk ~held_ms =
   Talk_prompt.talk (talk_game_steps steps) walk ~held_ms
+
+let resolve_hit steps walk = function
+  | Last_leg_end.Battle_hit held_ms ->
+      Battle_stop.stopped steps.log walk ~held_ms
+  | Done_hit | Prompt_hit _ | Talk_hit _ -> Ok ()
+
+let elapsed_since ~walk_only start_ms (screen : Walk_screen.t) =
+  let base = Option.value !start_ms ~default:screen.at_ms in
+  if !start_ms = None then start_ms := Some base;
+  Walk_inputs.walk_ms_of_hold ~walk_only (screen.at_ms -. base)
+
+let flush_logs steps pending =
+  List.iter
+    (function `Log s -> steps.log s | `Detail s -> steps.log_detail s)
+    (List.rev !pending);
+  pending := []
+
+let make_race_stop ~walk_only ~stop_on_battle ~start_ms ~streak ~check_stop ~hit
+    screen =
+  let held_ms = elapsed_since ~walk_only start_ms screen in
+  streak := Battle_stop.streak ~stop_on_battle !streak screen;
+  if Battle_stop.holds !streak then (
+    hit := Some (Last_leg_end.Battle_hit held_ms);
+    true)
+  else
+    match check_stop screen ~held_ms with
+    | Some h ->
+        hit := Some h;
+        true
+    | None -> false
+
+(* One continuous hold via [race] for scene/fade/dialog triggers that cannot
+   overshoot a narrow prompt hitbox. *)
+let race_last_leg steps ~walk_only ~stop_on_battle walk move ~until
+    ~earliest_end_ms =
+  let budget = match List.rev move.legs with [] -> 0 | l :: _ -> l.walk_ms in
+  let* () = Leg_play.play_legs_but_last_walk steps ~walk_only move in
+  if budget <= 0 then Ok (Spent 0, 0)
+  else
+    let* cmd = Leg_play.last_leg_command ~walk_only move budget in
+    let start_ms = ref None and streak = ref 0 and pending = ref [] in
+    let log s = pending := `Log s :: !pending
+    and log_detail s = pending := `Detail s :: !pending in
+    let check_stop =
+      Last_leg_end.make_stop_check ~log ~log_detail walk ~earliest_end_ms until
+    in
+    let hit = ref None in
+    let stop =
+      make_race_stop ~walk_only ~stop_on_battle ~start_ms ~streak ~check_stop
+        ~hit
+    in
+    let raced = steps.race cmd stop in
+    flush_logs steps pending;
+    match (raced, !hit) with
+    | Some _, Some h -> Ok (Ended (resolve_hit steps walk h), !streak)
+    | _ -> Ok (Spent budget, !streak)
+
+let talk_slice_check steps walk ~after_legs (screen : Walk_screen.t) ~held_ms =
+  if after_legs || not screen.interact_prompt then Last_leg_end.Walk_on
+  else
+    match talk_at_prompt steps walk ~held_ms with
+    | Talk_prompt.Started -> Last_leg_end.Ended
+    | Talk_prompt.Prompt_stayed cause -> Last_leg_end.Failed cause
+    | Talk_prompt.Nothing_started -> Last_leg_end.Walk_on
+
+let slice_end_check steps walk ~earliest_end_ms = function
+  | Event Prompt ->
+      Last_leg_end.check_end_event ~log:steps.log ~log_detail:steps.log_detail
+        ~prompt_steady:(fun () -> Talk_prompt.steady (talk_game_steps steps))
+        walk Prompt ~earliest_end_ms
+  | Talk { after_legs } -> talk_slice_check steps walk ~after_legs
+  | Scene | Event (Dialog | Fade_black | Fade_white) ->
+      fun _ ~held_ms:_ -> Last_leg_end.Walk_on
+
+let verdict_outcome = function
+  | Last_leg_end.Walk_on -> None
+  | Ended -> Some (Ok ())
+  | Failed cause -> Some (Error cause)
+
+(* 250 ms stop-and-check slices for Prompt/Talk walks so full-speed momentum
+   does not overshoot narrow interactable prompt hitboxes. *)
+let slice_last_leg steps ~walk_only ~stop_on_battle walk move ~until
+    ~earliest_end_ms =
+  let budget = match List.rev move.legs with [] -> 0 | l :: _ -> l.walk_ms in
+  let* () = Leg_play.play_legs_but_last_walk steps ~walk_only move in
+  let game_steps : Walk_screen.t Stick_walk.Last_leg.game_steps =
+    {
+      hold_direction = Leg_play.hold_last_leg steps ~walk_only move;
+      read_screen = steps.read_screen;
+      read_at_ms = (fun screen -> screen.at_ms);
+    }
+  in
+  let streak = ref 0 in
+  let check_end = slice_end_check steps walk ~earliest_end_ms until in
+  let check screen ~held_ms =
+    streak := Battle_stop.streak ~stop_on_battle !streak screen;
+    if Battle_stop.holds !streak then
+      Some (Battle_stop.stopped steps.log walk ~held_ms)
+    else verdict_outcome (check_end screen ~held_ms)
+  in
+  let* verdict =
+    Stick_walk.Last_leg.play game_steps ~budget:Command_and_screen_time
+      ~duration_ms:budget ~check
+  in
+  match verdict with
+  | Stick_walk.Last_leg.Ended outcome -> Ok (Ended outcome, !streak)
+  | Spent hold -> Ok (Spent (Stick_walk.Last_leg_hold.elapsed_ms hold), !streak)
+
+let run_last_leg steps ~walk_only ~stop_on_battle walk move ~until
+    ~earliest_end_ms =
+  match until with
+  | Scene | Event (Dialog | Fade_black | Fade_white) ->
+      race_last_leg steps ~walk_only ~stop_on_battle walk move ~until
+        ~earliest_end_ms
+  | Event Prompt | Talk _ ->
+      slice_last_leg steps ~walk_only ~stop_on_battle walk move ~until
+        ~earliest_end_ms
 
 let prompt_steady steps walk =
   let steady =
@@ -123,23 +195,12 @@ and talk_read steps ~stop_on_battle walk ~held_ms ~streak tail =
     | Talk_prompt.Prompt_stayed cause -> Error cause
     | Talk_prompt.Nothing_started -> next (tail + talk_retry_gap_ms)
 
-let talk_check steps walk ~after_legs (screen : Walk_screen.t) ~held_ms :
-    Last_leg_end.verdict =
-  if after_legs || not screen.interact_prompt then Walk_on
-  else
-    match talk_at_prompt steps walk ~held_ms with
-    | Talk_prompt.Started -> Ended
-    | Talk_prompt.Prompt_stayed cause -> Failed cause
-    | Talk_prompt.Nothing_started -> Walk_on
-
 (* The last leg's end, or the reads for the prompt after it. *)
 let talk_after_last_leg steps ~stop_on_battle walk = function
   | Error failure -> Error failure
-  | Ok (Last_leg.Ended outcome, _) -> outcome
-  | Ok (Last_leg.Spent hold, streak) ->
-      talk_tail steps ~stop_on_battle walk
-        ~held_ms:(Last_leg_hold.sliced_ms hold)
-        ~streak 0
+  | Ok (Ended outcome, _) -> outcome
+  | Ok (Spent held_ms, streak) ->
+      talk_tail steps ~stop_on_battle walk ~held_ms ~streak 0
 
 (* A walk into a talk, as PokemonLZA_AutoStoryWalks.cpp walks it. *)
 let walk_into_talk steps ~walk_only ~stop_on_battle walk move ~after_legs =
@@ -153,16 +214,9 @@ let walk_into_talk steps ~walk_only ~stop_on_battle walk move ~after_legs =
   | Talk_prompt.Prompt_stayed cause -> Error cause
   | Talk_prompt.Nothing_started ->
       talk_after_last_leg steps ~stop_on_battle walk
-        (walk_last_leg steps ~walk_only ~stop_on_battle walk move
-           ~check:(talk_check steps walk ~after_legs))
-
-let end_check steps walk ~earliest_end_ms = function
-  | Scene -> Last_leg_end.check_scene steps.log walk
-  | Event event ->
-      Last_leg_end.check_end_event ~log:steps.log ~log_detail:steps.log_detail
-        ~prompt_steady:(fun () -> Talk_prompt.steady (talk_game_steps steps))
-        walk event ~earliest_end_ms
-  | Talk _ -> fun _ ~held_ms:_ -> Last_leg_end.Walk_on
+        (run_last_leg steps ~walk_only ~stop_on_battle walk move
+           ~until:(Talk { after_legs })
+           ~earliest_end_ms:0)
 
 (* As PokemonLZA_AutoStoryWalks.cpp ends a walk before it walks: a walk of
    one straight leg to the first A
@@ -176,15 +230,13 @@ let ends_before_walking steps walk move ~until ~earliest_end_ms =
 let walk_last_leg_to_event steps ~walk_only ~stop_on_battle walk move ~until
     ~earliest_end_ms =
   match
-    walk_last_leg steps ~walk_only ~stop_on_battle walk move
-      ~check:(end_check steps walk ~earliest_end_ms until)
+    run_last_leg steps ~walk_only ~stop_on_battle walk move ~until
+      ~earliest_end_ms
   with
   | Error failure -> Error failure
-  | Ok (Last_leg.Ended outcome, _) -> outcome
-  | Ok (Last_leg.Spent hold, _) ->
-      Error
-        (Last_leg_end.timed_out walk until
-           ~elapsed_ms:(Last_leg_hold.elapsed_ms hold))
+  | Ok (Ended outcome, _) -> outcome
+  | Ok (Spent elapsed_ms, _) ->
+      Error (Last_leg_end.timed_out walk until ~elapsed_ms)
 
 let walk_to_event steps ~walk_only ~stop_on_battle walk move ~until
     ~earliest_end_ms =
@@ -212,7 +264,7 @@ let walk_step steps ~walk_only ~battle_ahead walk
     (args : Plza_rules.Walk_args.t) =
   if args.move.wait_before_ms > 0 then
     steps.submit (Walk_inputs.wait args.move.wait_before_ms);
-  let { submit; read_screen; log; log_detail } = steps in
+  let { submit; read_screen; log; log_detail; _ } = steps in
   let free = Free_control_wait.screen_game_steps ~submit ~read_screen ~log in
   let* () = Free_control_wait.wait free walk in
   let face = Face_heading.screen_game_steps ~submit ~read_screen ~log_detail in

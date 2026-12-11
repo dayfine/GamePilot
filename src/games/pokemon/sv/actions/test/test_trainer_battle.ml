@@ -255,6 +255,20 @@ let test_ignores_overworld_before_first_menu _ =
   assert_that res (equal_to (Ok ()));
   assert_that !attacked (equal_to ~printer:string_of_bool true)
 
+(* The wait for the battle's next event is the caller's: a screen with no
+   battle fails once it has passed. *)
+let test_event_timeout_is_the_callers _ =
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted
+      ~on_submit:(fun _ -> ())
+      ~current_frame:(fun () -> blank_m)
+      (fun () ->
+        Trainer_battle.run ~event_timeout_ms:5_000 ~picture ~log:ignore ())
+  in
+  assert_that res
+    (is_error_and_holds (contains_substring "no battle event within 5000 ms"))
+
 (* A stray A left the move list open before the first action menu: B backs
    out to the action menu, which then attacks. *)
 let test_backs_out_of_an_open_move_list _ =
@@ -1058,8 +1072,16 @@ let black_m ?(shade = fun (c : float) -> c) extra : Effects.measurements =
 (* The loss line on the black screen: a person's light grey box, printing. *)
 let loss_line = [ ("sv.dialog_band", stats (242.0, 242.0, 242.0) 0.0) ]
 
+(* [m] as the daemon measures it: only the probes the run subscribed. *)
+let measured (m : Effects.measurements) =
+  {
+    m with
+    probes = List.filter (fun (id, _) -> List.mem id !subscribed) m.probes;
+  }
+
 (* One attack, then [after] frames for [ms_each] of clock each (past the
-   move's 3.2 s refusal check), then the overworld; the battle's result. *)
+   move's 3.2 s refusal check), then the overworld; the battle's result. Each
+   frame carries only the probes the battle subscribed ({!measured}). *)
 let battle_then ?(ms_each = 4_000) after =
   let state = ref `Battle_menu in
   let since = ref 0. in
@@ -1088,11 +1110,13 @@ let battle_then ?(ms_each = 4_000) after =
               current_frame ())
             else m)
   in
-  run_scripted ~on_submit ~current_frame (fun () ->
-      Trainer_battle.run ~picture ~log:ignore ())
+  run_scripted ~on_submit
+    ~current_frame:(fun () -> measured (current_frame ()))
+    (fun () -> Trainer_battle.run ~picture ~log:ignore ())
 
 (* A loss: the fade to black, the loss line on black, black again, then the
-   overworld at the Pokecenter. The overworld is not taken for a won battle.
+   overworld at the Pokecenter. The overworld is not taken for a won battle,
+   in a battle without [confirm_intro] too (Katy's, Carmine's).
    The black reads the same at 0.9x and 1.1x brightness, every channel +12 and
    10% contrast toward grey. *)
 let test_loss_fails_the_battle _ =
@@ -1285,6 +1309,8 @@ let () =
            "disabled move backing out to action menu rotates to slot 2"
            >:: test_disabled_move_backs_out_and_rotates;
            "a plan's moves are tried in its order" >:: test_plan_moves_in_order;
+           "the wait for the next event is the caller's"
+           >:: test_event_timeout_is_the_callers;
            "forced switch-in selects party slot 1" >:: test_forced_switch_in;
            "heals from Bag when active HP is low" >:: test_heals_when_hp_low;
            "guards: a heal loop broken after two heals"

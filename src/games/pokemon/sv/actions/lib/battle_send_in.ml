@@ -15,8 +15,18 @@ let confirm_send_in ~log slot =
     List.iter (press ~cooldown_ms:settle_ms) [ Wire.B; Wire.B ];
     false)
 
+let reach_slot slot = step_cursor ~read:party_menu ~max_steps:party_slots slot
+
+(* An A pressed as the list came up (the battle mashes A while a turn plays)
+   opens a row's menu (Swap in), and Up/Down then move in it, not the list: a
+   cursor that never reaches [slot] is closed with B, then stepped again
+   (Ryme, testing-19). *)
 let send_in_slot ~log slot =
-  step_cursor ~read:party_menu ~max_steps:party_slots slot
+  (reach_slot slot
+  ||
+  (log "SV battle: the send-in list's cursor did not move; B, then again";
+   press ~cooldown_ms:settle_ms Wire.B;
+   reach_slot slot))
   && confirm_send_in ~log slot
 
 (* Each slot in turn; the game refuses a fainted one. *)

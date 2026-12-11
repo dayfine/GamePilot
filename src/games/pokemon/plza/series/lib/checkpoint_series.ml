@@ -96,7 +96,8 @@ let run setup (plan : P.Plan.t) (t : Chain.trial) ~reload =
   in
   Attempts.run
     ~has_start:(Option.is_some plan.checkpoint.start)
-    ~retries:plan.retries ~reload_first:reload
+    ~retries:(Option.value setup.flags.retries ~default:plan.retries)
+    ~reload_first:reload
     ~log:(fun line ->
       Printf.printf "[Checkpoints] %s run %d: %s\n%!" id t.number line)
     one

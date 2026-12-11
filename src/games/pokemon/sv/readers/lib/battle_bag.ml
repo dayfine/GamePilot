@@ -161,3 +161,42 @@ let row m = match read m with List r -> r | Closed | Use_box _ -> None
 
 let use_box m =
   match read m with Use_box i -> Some i | Closed | List _ -> None
+
+(* The party column left of the list, once an item's Use asks "Which Pokémon
+   will you use it on": a yellow-green arrow left of the member the cursor is
+   on. Its left edge, read 50% lime over a strip 7 px wide (row 0 reads 64% to
+   100% on 640-wide run frames and their shifts, other rows 0%), 135 px apart.
+   The other rows' boxes are row 0's moved down by the pitch, so a misplaced
+   box reads no cursor rather than another row. *)
+let party_rows = 6
+let party_row_step = 135
+let party_arrow_box : Switch.Native_box.t = { x = 30; y = 189; w = 7; h = 54 }
+let lime_red_lo = 170
+let lime_green_lo = 200
+let lime_blue_hi = 120
+
+let lime : Wire.color_range =
+  { min = (lime_red_lo, lime_green_lo, 0); max = (top, top, lime_blue_hi) }
+
+let party_id i = Printf.sprintf "sv.battle_bag.party%d" i
+
+let party_box i =
+  ( party_id i,
+    Switch.Native_box.shifted ~dy:(i * party_row_step) party_arrow_box,
+    lime )
+
+let party_cursor_probes ~picture =
+  List.filter_map (count_probe ~picture) (List.init party_rows party_box)
+
+let party_share m i = share m (party_id i)
+
+let party_cursor m =
+  if not (header_shown m) then None
+  else
+    match
+      List.filter
+        (fun i -> party_share m i >= lit)
+        (List.init party_rows Fun.id)
+    with
+    | [ i ] -> Some i
+    | _ -> None

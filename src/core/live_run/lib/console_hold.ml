@@ -105,15 +105,33 @@ let on_console ?args ~root ~handover k backend ~kind ~id ~busy body =
         (fun () -> held_body held ~owner backend body)
   | Error e -> busy e
 
-let with_target ?root ?consoles ?handover ?args backend ~kind ~id ~busy body =
-  let root = Option.value root ~default:(Claim.default_root ()) in
-  let handover =
-    Option.value handover ~default:(Session_handover.console_steps ~root)
-  in
-  let* consoles =
-    Option.fold ~none:(Console_config.load ()) ~some:Result.ok consoles
-  in
-  match place consoles backend with
-  | Dry_run frames -> Ok (body (Daemon_process.dry_run frames))
-  | Console k ->
-      Ok (on_console ?args ~root ~handover k backend ~kind ~id ~busy body)
+let inherited_claim : Claim.held option ref = ref None
+
+let with_inherited_claim held f =
+  let prev = !inherited_claim in
+  inherited_claim := Some held;
+  Fun.protect ~finally:(fun () -> inherited_claim := prev) f
+
+let with_existing_claim held backend body =
+  Live.with_run_stop
+    ~requested:(fun () -> Claim.stop_requested held)
+    ~request:(fun () -> Claim.ask_stop held ~owner:"the watch page")
+    (fun () -> body (Daemon_process.claimed held backend))
+
+let with_target ?held ?root ?consoles ?handover ?args backend ~kind ~id ~busy
+    body =
+  let existing = match held with Some _ -> held | None -> !inherited_claim in
+  match existing with
+  | Some h -> Ok (with_existing_claim h backend body)
+  | None -> (
+      let root = Option.value root ~default:(Claim.default_root ()) in
+      let handover =
+        Option.value handover ~default:(Session_handover.console_steps ~root)
+      in
+      let* consoles =
+        Option.fold ~none:(Console_config.load ()) ~some:Result.ok consoles
+      in
+      match place consoles backend with
+      | Dry_run frames -> Ok (body (Daemon_process.dry_run frames))
+      | Console k ->
+          Ok (on_console ?args ~root ~handover k backend ~kind ~id ~busy body))

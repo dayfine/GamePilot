@@ -25,5 +25,9 @@ val tilt :
 val button : Wire.button -> hold_ms:int -> release_ms:int -> Wire.command
 (** A button held for [hold_ms], then released for [release_ms]. *)
 
+val walk_ms_of_hold : walk_only:bool -> float -> int
+(** Converts wall-clock hold time in ms to walk-equivalent ms (multiplying by
+    [run_speedup] when running with B). *)
+
 val wait : int -> Wire.command
 (** Nothing pressed for that many ms. *)

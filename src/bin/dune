@@ -27,8 +27,10 @@
   gamepilot.bdsp_static_rng_series
   gamepilot.bdsp_battle_catch_series
   gamepilot.program_registry
+  gamepilot.program_sequence
   gamepilot.guide_page
   gamepilot.run_record
+  gamepilot.engine_run
   gamepilot.engine_series
   gamepilot.frlg_ctl_readers
   gamepilot.swsh_ctl_readers

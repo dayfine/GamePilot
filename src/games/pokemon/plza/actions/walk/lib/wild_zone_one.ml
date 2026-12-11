@@ -25,10 +25,10 @@ let outline =
   ]
 
 let map_centre = { x = 401.; y = 224. }
-let map_centre_radius = 3.
+let map_centre_radius = 4.
 
-(* Within 3 of (401, 224): the street outside the far gate reads (401, 223)
-   to (401, 225); tight, so a catch at (402, 230) stays in the zone. *)
+(* Within 4 of (401, 224): the street outside the far gate reads (401, 223)
+   to (401, 227); tight, so a catch at (402, 230) stays in the zone. *)
 let at_map_centre p =
   Float.hypot (p.x -. map_centre.x) (p.y -. map_centre.y) <= map_centre_radius
 

@@ -40,6 +40,9 @@ val dry_run : frames -> target
 val target_backend : target -> backend
 (** The backend the target drives. *)
 
+val target_claim : target -> Console_claim.Claim.held option
+(** The held console claim, or [None] for a dry run. *)
+
 val stop_asked : target -> bool
 (** Whether anyone asked the console's holder to stop (gamepilot stop, the hub);
     never for a dry run. *)

@@ -54,10 +54,31 @@ let steps ?(party = fun _ -> None) ?(lock = fun _ -> None) ?link_play c screen :
         screen c);
     race =
       (fun command check ->
-        submit c command;
-        c.now <- c.now +. frame_ms;
-        let look = screen c in
-        if check look then Some look else None);
+        match command with
+        | Wire.Press ({ left_stick = Some _; hold_ms; _ } as p)
+          when hold_ms > 100 ->
+            let step = 100 in
+            let rec run_step rem =
+              if rem <= 0 then None
+              else
+                let chunk = min step rem in
+                submit c
+                  (Wire.Press { p with hold_ms = chunk; cooldown_ms = 0 });
+                c.now <- c.now +. frame_ms;
+                let look = screen c in
+                if check look then Some look else run_step (rem - chunk)
+            in
+            run_step hold_ms
+        | _ ->
+            submit c command;
+            let rec poll n =
+              if n <= 0 then None
+              else (
+                c.now <- c.now +. frame_ms;
+                let look = screen c in
+                if check look then Some look else poll (n - 1))
+            in
+            poll 2);
     race_batch =
       (fun commands check ->
         List.find_map

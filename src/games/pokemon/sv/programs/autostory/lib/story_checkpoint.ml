@@ -130,12 +130,13 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
         terastallize;
         confirm_intro;
         end_on_dialog;
+        event_timeout_s;
         double;
         moves;
         partner_moves;
       } ->
       Trainer_battle_event.run ~backend ~log ~heal ~terastallize ~confirm_intro
-        ~end_on_dialog ~double ~moves ~partner_moves
+        ~end_on_dialog ~event_timeout_s ~double ~moves ~partner_moves
   | Titan_battle { phases; ends; double_phases; moves; _ } ->
       titan_battle ~backend ~log ~phases ~ends ~double_phases ~moves
   | Olive_roll ->

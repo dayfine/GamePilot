@@ -28,7 +28,10 @@
         "kind": "walk",
         "why": "through the Hotel Z gate passage into the rock pile scene. not planned: no tile grid in Lumiose",
         "args": {
-          "legs": [[0, 7000]]
+          "legs": [
+            [0, 10000]
+          ],
+          "end": "dialog"
         }
       },
       {

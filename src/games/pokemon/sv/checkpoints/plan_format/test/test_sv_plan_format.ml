@@ -218,6 +218,7 @@ type action = Sv_rules.Action.t =
       terastallize : bool;
       confirm_intro : bool;
       end_on_dialog : bool;
+      event_timeout_s : int;
       double : bool;
       moves : int list;
       partner_moves : int list option;
@@ -846,6 +847,7 @@ let decode_cases =
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
+               event_timeout_s = 240;
                double = false;
                moves = [ 0; 2; 3; 1 ];
                partner_moves = None;
@@ -867,6 +869,7 @@ let decode_cases =
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
+               event_timeout_s = 240;
                double = false;
                moves = [ 0; 2; 3; 1 ];
                partner_moves = None;
@@ -879,6 +882,7 @@ let decode_cases =
                terastallize = true;
                confirm_intro = false;
                end_on_dialog = false;
+               event_timeout_s = 240;
                double = false;
                moves = [ 0; 2; 3; 1 ];
                partner_moves = None;
@@ -901,6 +905,7 @@ let decode_cases =
                terastallize = true;
                confirm_intro = false;
                end_on_dialog = false;
+               event_timeout_s = 240;
                double = false;
                moves = [ 0; 2; 3; 1 ];
                partner_moves = None;
@@ -913,6 +918,20 @@ let decode_cases =
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = false;
+               event_timeout_s = 240;
+               double = false;
+               moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
+             });
+    "trainer battle can wait longer for its next event"
+    >:: decodes_to "trainer_battle" {|{"event_timeout_s": 600}|}
+          (Trainer_battle
+             {
+               heal = [];
+               terastallize = false;
+               confirm_intro = false;
+               end_on_dialog = false;
+               event_timeout_s = 600;
                double = false;
                moves = [ 0; 2; 3; 1 ];
                partner_moves = None;
@@ -926,6 +945,7 @@ let decode_cases =
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = true;
+               event_timeout_s = 240;
                double = false;
                moves = [ 0; 2; 3; 1 ];
                partner_moves = None;
@@ -938,6 +958,7 @@ let decode_cases =
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = false;
+               event_timeout_s = 240;
                double = true;
                moves = [ 0; 2; 3; 1 ];
                partner_moves = None;
@@ -950,6 +971,7 @@ let decode_cases =
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
+               event_timeout_s = 240;
                double = false;
                moves = [ 1; 0 ];
                partner_moves = None;
@@ -963,6 +985,7 @@ let decode_cases =
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
+               event_timeout_s = 240;
                double = true;
                moves = [ 0; 2; 3; 1 ];
                partner_moves = Some [ 2; 0 ];
@@ -1008,6 +1031,7 @@ let decode_cases =
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
+               event_timeout_s = 240;
                double = false;
                moves = [ 0; 2; 3; 1 ];
                partner_moves = None;
@@ -1038,6 +1062,7 @@ let decode_cases =
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
+               event_timeout_s = 240;
                double = false;
                moves = [ 0; 2; 3; 1 ];
                partner_moves = None;

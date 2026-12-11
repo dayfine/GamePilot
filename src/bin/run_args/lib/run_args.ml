@@ -1,7 +1,13 @@
 (* gamepilot run's args, and the old checkpoints and checkpoint commands it
    replaces (Run_args.mli). *)
 
-type target = Program of string | Plan_folder of string | Plan of string
+type target =
+  | Program of string
+  | Plan_folder of string
+  | Plan of string
+  | Sequence of string
+  | Resume_sequence of string
+
 type t = { target : target; flags : string list }
 
 (* The value of [flag] wherever it is in [args], and the other args. *)
@@ -19,12 +25,14 @@ let is_flag a = String.length a > 0 && a.[0] = '-'
 (* A plan folder given bare: a path, never a name alone, which is a program
    id's. *)
 let is_path a = String.exists (fun c -> c = '/' || c = '\\') a
+let is_sequence a = Filename.check_suffix a ".sequence.json"
 
 let named_targets =
   [
     ("--plan", fun file -> Plan file);
     ("--program", fun id -> Program id);
     ("--plan-dir", fun dir -> Plan_folder dir);
+    ("--resume", fun id -> Resume_sequence id);
   ]
 
 (* The targets the flags name, and the args left. *)
@@ -51,7 +59,10 @@ let parse_with ~bare args =
   | Ok (_, _) -> Error "--plan, --program and --plan-dir: give one"
 
 let parse =
-  parse_with ~bare:(fun a -> if is_path a then Plan_folder a else Program a)
+  parse_with ~bare:(fun a ->
+      if is_sequence a then Sequence a
+      else if is_path a then Plan_folder a
+      else Program a)
 
 type old_command = Not_old_command | Invalid_old_args of string | Run of t
 
@@ -83,6 +94,8 @@ let command_line t =
     | Plan_folder dir when is_path dir -> [ dir ]
     | Plan_folder dir -> [ "--plan-dir"; dir ]
     | Plan file -> [ "--plan"; file ]
+    | Sequence file -> [ file ]
+    | Resume_sequence id -> [ "--resume"; id ]
   in
   String.concat " " ("gamepilot" :: "run" :: List.map quote (target @ t.flags))
 
