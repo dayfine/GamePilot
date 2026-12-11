@@ -44,7 +44,8 @@
   test_route12_snorlax
   test_one_island_harbor
   test_fixed_legs
-  test_icefall_cave)
+  test_icefall_cave
+  test_level_change)
  (modules
   test_route_target
   test_route_walk
@@ -60,7 +61,8 @@
   test_route12_snorlax
   test_one_island_harbor
   test_fixed_legs
-  test_icefall_cave)
+  test_icefall_cave
+  test_level_change)
  (deps
   mgba.probes.jsonl
   menus.mgba.probes.jsonl

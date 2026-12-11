@@ -817,7 +817,7 @@ into_north_area: warp no-op once: 1 variants, 0 fail
 into_north_area: warp no-op: 1 variants, 0 fail
 to_west_area: wild battle: 8 variants, 1 fail; first: wild step 16 (SafariZone_North (34, 8)): FAILED: on SafariZone_North (30, 13) south, reckoned on SafariZone_North (11, 33) south
 to_west_area: wild battle, flash missed: 8 variants, 8 fail; first: wild step 1 (SafariZone_North (33, 29)): FAILED: on SafariZone_North (29, 33) south, reckoned on SafariZone_North (11, 33) south
-to_west_area: dropped turn tap: 7 variants, 5 fail; first: turn tap 1: FAILED: leg_blocked: south: a message at every hold; no sign on the maps is ahead: off the route
+to_west_area: dropped turn tap: 7 variants, 5 fail; first: turn tap 1: FAILED: on SafariZone_North (17, 33) south, reckoned on SafariZone_North (11, 33) south
 to_west_area: wild battle, flash seen late: 5 variants, 2 fail; first: wild step 1 (SafariZone_North (33, 29)): FAILED: walk_blocked: 0 of 2 tiles walked north after 3 holds again: something stands in the way.
 into_west_area: late warp fade: 1 variants, 0 fail
 into_west_area: slow fade-in after every warp: 1 variants, 0 fail
@@ -1860,11 +1860,12 @@ up_to_b1f_ledge: late warp fade: 1 variants, 0 fail
 up_to_b1f_ledge: slow fade-in after every warp: 1 variants, 0 fail
 up_to_b1f_ledge: warp no-op once: 1 variants, 0 fail
 up_to_b1f_ledge: warp no-op: 1 variants, 0 fail
-up_to_b1f_ledge: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+up_to_b1f_ledge: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 up_to_b1f_ledge: wild battle, flash seen late: 5 variants, 0 fail
-up_to_b1f_ledge: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 22 (SeafoamIslands_B1F (4, 3)): FAILED: on SeafoamIslands_B1F (4, 4) south, reckoned on SeafoamIslands_B1F (3, 4) south
+up_to_b1f_ledge: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 23 (SeafoamIslands_B1F (4, 4)): FAILED: on SeafoamIslands_B1F (4, 4) west, reckoned on SeafoamIslands_B1F (3, 4) west
 down_b1f_west_side: wild battle: 4 variants, 1 fail; first: wild step 7 (SeafoamIslands_B1F (3, 11)): FAILED: on SeafoamIslands_B1F (3, 11) south, reckoned on SeafoamIslands_B1F (3, 12) south
 down_b1f_west_side: wild battle, flash missed: 4 variants, 3 fail; first: wild step 1 (SeafoamIslands_B1F (3, 5)): FAILED: on SeafoamIslands_B1F (3, 5) south, reckoned on SeafoamIslands_B1F (3, 12) south
+down_b1f_west_side: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SeafoamIslands_B1F (3, 10) south, reckoned on SeafoamIslands_B1F (3, 12) south
 down_b1f_west_side: wild battle, flash seen late: 3 variants, 2 fail; first: wild step 1 (SeafoamIslands_B1F (3, 5)): FAILED: on SeafoamIslands_B1F (3, 11) south, reckoned on SeafoamIslands_B1F (3, 12) south
 to_b1f_stairs: wild battle: 3 variants, 1 fail; first: wild step 4 (SeafoamIslands_B1F (7, 12)): FAILED: on SeafoamIslands_B1F (7, 12) east, reckoned on SeafoamIslands_B1F (8, 12) east
 to_b1f_stairs: wild battle, flash missed: 3 variants, 2 fail; first: wild step 1 (SeafoamIslands_B1F (4, 12)): FAILED: on SeafoamIslands_B1F (4, 12) east, reckoned on SeafoamIslands_B1F (8, 12) east
@@ -2966,6 +2967,6 @@ to_grass: wild battle, flash seen late: 2 variants, 1 fail; first: wild step 3 (
 == slow fade-in after every warp: 319 variants, 0 fail, on 0 route events
 == warp no-op once: 466 variants, 42 fail, on 33 route events
 == warp no-op: 466 variants, 0 fail, on 0 route events
-== dropped turn tap: 1699 variants, 817 fail, on 532 route events
+== dropped turn tap: 1700 variants, 817 fail, on 533 route events
 == wild battle, flash seen late: 811 variants, 154 fail, on 72 route events
 == wild battle seen after a hold to a wall: 244 variants, 244 fail, on 93 route events
