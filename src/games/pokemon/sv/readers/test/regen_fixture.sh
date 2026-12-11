@@ -248,7 +248,7 @@
 # boxes by redact_frame.py with KEEP
 # 'sv\.(battle_party_menu|battle_menu|dialog)') probed with Battle_blackout's
 # boxes (write_probe_spec.exe blackout), shifted as the radar's. The actions'
-# test_trainer_battle reads them.
+# test_battle_blackout reads them.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
