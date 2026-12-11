@@ -18,11 +18,13 @@ change `Console_hold`.
   `plza.claim-gifts` takes `language` (default `en`), the language its Internet gifts' names are
   found in. `pokemon_home.bank-plza` (code in `src/games/pokemon/plza/programs/bank_home`, PLZA
   engine) moves the gift catalog's Pokémon from Box 1 into their HOME boxes and saves HOME.
-- **Delete-save is not a program.** It is `gamepilot ctl delete-save GAME`, then
+- **Delete-save.** Attended deletion is `gamepilot ctl delete-save GAME`, then
   `delete-save --confirm` after a person looks at the Caution screen
-  (`src/bin/delete_save_command.ml`). Its steps are game-agnostic, in
-  `src/core/switch/lib/delete_save.ml`; GAME is a key of a game's `delete_save_icons` (`plza`,
-  `firered`). When no row of the list is the game, `to_caution` is an `Error`, nothing deleted.
+  (`src/bin/delete_save_command.ml`); unattended deletion for sequences is
+  `Switch.Delete_save.delete` (returns `Ok Not_in_list` on HOME when no row of the
+  first 6 is the game) and `src/games/switch/programs/delete_save`. Its steps are
+  game-agnostic, in `src/core/switch/lib/delete_save.ml`; GAME is a key of a
+  game's `delete_save_icons` (`plza`, `scarlet`, `shield`, `firered`).
 - **Chains and rounds** (`src/engine/series`) cover one program's checkpoints and their trials.
   Nothing runs one program after another.
 - **The claim is taken once per program run**: `Console_hold.with_target`, called by
@@ -176,8 +178,8 @@ Expanded, the sweep is 4 iterations of 4 steps, 16 runs. Ten languages would be 
   01.04-starter-and-andi (`New_game_event`, `Starter_option`).
 - **The other steps restart whole**, which each already allows: claim-gifts reads a gift an earlier
   run left in party slot 6 and a gift already received; a failed bank leaves HOME unsaved
-  (`Stop_open`), so nothing was moved; delete-save counts "not in the list" as done (PR 2: today's
-  `to_caution` makes that an `Error`).
+  (`Stop_open`), so nothing was moved; `Switch.Delete_save.delete` counts
+  "not in the list" as done (`Ok Not_in_list`, returning to HOME).
 
 ## The claim
 

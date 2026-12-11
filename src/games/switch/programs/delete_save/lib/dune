@@ -1,0 +1,9 @@
+(library
+ (name switch_delete_save)
+ (public_name gamepilot.switch_delete_save)
+ (libraries
+  yojson
+  gamepilot.json_field
+  gamepilot.repo_io
+  gamepilot.wire
+  gamepilot.switch))

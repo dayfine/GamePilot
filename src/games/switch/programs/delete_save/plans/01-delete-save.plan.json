@@ -1,0 +1,21 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "switch",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "Switch System Settings > Data Management > Delete Save Data (Switch.Delete_save.delete); the target game comes from --options game=GAME"
+  },
+  "checkpoint": {
+    "id": "01-delete-save",
+    "title": "Delete the game's save data from System Settings and return to HOME",
+    "events": [
+      {
+        "id": "delete_save",
+        "kind": "game_action",
+        "action": "delete_save",
+        "why": "Close any running game, find the target game by its icon on Delete Save Data, confirm deletion, and return to Switch HOME (passes if no save is listed)"
+      }
+    ]
+  }
+}
