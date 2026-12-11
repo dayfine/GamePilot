@@ -38,6 +38,10 @@ let wait steps wait_ms = steps.submit (Wire.Wait { wait_ms })
 let walk_game_steps steps : Plza_walk.Walk.game_steps =
   {
     submit = steps.submit;
+    race =
+      (fun c check ->
+        Option.map Look.to_walk_screen
+          (steps.race c (fun look -> check (Look.to_walk_screen look))));
     read_screen = (fun () -> Look.to_walk_screen (steps.read_screen ()));
     log = steps.log;
     log_detail = steps.log_detail;

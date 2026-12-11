@@ -15,4 +15,8 @@ let tilt ~walk_only pace ~degrees ~duration_ms ~release_ms =
 let button b ~hold_ms ~release_ms =
   Wire.press ~hold_ms ~cooldown_ms:release_ms [ b ]
 
+let walk_ms_of_hold ~walk_only wall_ms =
+  let scale = if walk_only then 1.0 else run_speedup in
+  max 0 (int_of_float (Float.round (wall_ms *. scale)))
+
 let wait wait_ms = Wire.Wait { wait_ms }

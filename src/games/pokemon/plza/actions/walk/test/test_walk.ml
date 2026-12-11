@@ -87,6 +87,18 @@ let recorded screens run outcome =
   let steps : Walk.game_steps =
     {
       submit = (fun c -> say (input_text c));
+      race =
+        (fun c stop ->
+          say (input_text c);
+          let rec poll () =
+            match !screens with
+            | [] -> None
+            | [ last ] -> if stop last then Some last else None
+            | l :: rest ->
+                screens := rest;
+                if stop l then Some l else poll ()
+          in
+          poll ());
       read_screen = (fun () -> next ());
       log = (fun line -> say ("log " ^ line));
       log_detail = (fun line -> say ("detail " ^ line));
@@ -182,13 +194,19 @@ let until_cases =
     case "a white fade stops the last leg early (the C++'s first case)"
       (fun () ->
         scripted
-          [ platform 0.0; platform 250.0; screen ~fade_white:true 500.0 ]
+          [
+            platform 0.0;
+            platform 0.0;
+            platform 250.0;
+            platform 250.0;
+            screen ~fade_white:true 500.0;
+          ]
           (until white [ leg 0.0 500; leg 90.0 1000 ]))
       "stick (0.00, 1.00) 500/0\n\
        L 100/150\n\
        stick (1.00, 0.00) 150/100\n\
        L 100/150\n\
-       stick (0.00, 1.00) 250/0\n\
+       stick (0.00, 1.00) 1000/0\n\
        log [PLZA] walk: the end event after 250 ms of the last leg.\n\
        detail [PLZA] walk: ended on: fade_white\n\
        ok";
@@ -199,7 +217,7 @@ let until_cases =
           (until white [ leg 0.0 250 ]))
       "stick (0.00, 1.00) 250/0\n\
        walk_no_end: walk: no end event within 250 ms of the last leg";
-    case "the last leg in 250 ms slices, the rest of the budget last"
+    case "the last leg held continuously for the whole budget"
       (fun () ->
         inputs
           [
@@ -210,62 +228,74 @@ let until_cases =
             platform 800.0;
           ]
           (until white [ leg 0.0 700 ]))
-      "stick (0.00, 1.00) 250/0\n\
-       stick (0.00, 1.00) 250/0\n\
-       stick (0.00, 1.00) 200/0\n\
+      "stick (0.00, 1.00) 700/0\n\
        walk_no_end: walk: no end event within 700 ms of the last leg";
-    case "slices run with B, each its time over 1.65"
+    case "continuous run with B, its time over 1.65"
       (fun () ->
         inputs
           [ platform 0.0; screen ~fade_white:true 250.0 ]
           (until ~walk_only:false white [ leg 0.0 500 ]))
-      "B+stick (0.00, 1.00) 151/0\nok";
-    case "the clock runs slower than the slices: held until the reads' time too"
-      (fun () ->
-        inputs
-          [ platform 0.0; platform 100.0; platform 200.0; platform 400.0 ]
-          (until white [ leg 0.0 500 ]))
-      "stick (0.00, 1.00) 250/0\n\
-       stick (0.00, 1.00) 250/0\n\
-       stick (0.00, 1.00) 250/0\n\
-       walk_no_end: walk: no end event within 550 ms of the last leg";
+      "B+stick (0.00, 1.00) 303/0\nok";
     case "an end event before earliest_end_ms: passed on the way, walk on"
       (fun () ->
         scripted
-          [ screen ~fade_white:true 0.0; screen ~fade_white:true 250.0 ]
+          [
+            platform 0.0;
+            screen ~fade_white:true 250.0;
+            screen ~fade_white:true 500.0;
+          ]
           (until ~earliest_end_ms:400 white [ leg 0.0 500 ]))
-      "stick (0.00, 1.00) 250/0\n\
+      "stick (0.00, 1.00) 500/0\n\
+       log [PLZA] walk: the end event after 0 ms of the last leg, before its \
+       400 ms: passed on the way, on.\n\
        log [PLZA] walk: the end event after 250 ms of the last leg, before its \
        400 ms: passed on the way, on.\n\
-       stick (0.00, 1.00) 250/0\n\
+       walk_no_end: walk: no end event within 500 ms of the last leg";
+    case "an end event past earliest_end_ms stops the continuous hold"
+      (fun () ->
+        scripted
+          [
+            platform 0.0;
+            platform 0.0;
+            screen ~fade_white:true 250.0;
+            screen ~fade_white:true 500.0;
+          ]
+          (until ~earliest_end_ms:400 white [ leg 0.0 500 ]))
+      "stick (0.00, 1.00) 500/0\n\
+       log [PLZA] walk: the end event after 250 ms of the last leg, before its \
+       400 ms: passed on the way, on.\n\
        log [PLZA] walk: the end event after 500 ms of the last leg.\n\
        detail [PLZA] walk: ended on: fade_white\n\
        ok";
     case "a black fade ends a walk to a dialog: the scene takes over"
       (fun () ->
         scripted
-          [ screen ~fade_black:true 0.0 ]
+          [ platform 0.0; platform 0.0; screen ~fade_black:true 250.0 ]
           (until (Event Dialog) [ leg 0.0 500 ]))
-      "stick (0.00, 1.00) 250/0\n\
+      "stick (0.00, 1.00) 500/0\n\
        log [PLZA] walk: a black fade after 250 ms of the last leg: the scene \
        takes over.\n\
        ok";
     case "until a scene: the second busy read in a row stops the walk"
       (fun () ->
         scripted
-          [ screen ~dialog:true 0.0; platform 250.0; screen ~arrow:true 500.0 ]
+          [
+            platform 0.0;
+            platform 0.0;
+            screen ~dialog:true 250.0;
+            platform 500.0;
+            screen ~dialog:true 750.0;
+            screen ~arrow:true 1000.0;
+          ]
           (until Scene [ leg 0.0 2000 ]))
-      "stick (0.00, 1.00) 250/0\n\
-       stick (0.00, 1.00) 250/0\n\
-       stick (0.00, 1.00) 250/0\n\
-       log [PLZA] walk: a scene (text waiting for A) took control after 750 ms \
-       of the last leg: the walk stops.\n\
+      "stick (0.00, 1.00) 2000/0\n\
+       log [PLZA] walk: a scene (text waiting for A) took control after 1000 \
+       ms of the last leg: the walk stops.\n\
        ok";
     case "until a scene, control free all along: walk_no_scene"
       (fun () ->
         inputs [ platform 0.0; platform 250.0 ] (until Scene [ leg 0.0 500 ]))
-      "stick (0.00, 1.00) 250/0\n\
-       stick (0.00, 1.00) 250/0\n\
+      "stick (0.00, 1.00) 500/0\n\
        walk_no_scene: walk: control still free after 500 ms of the last leg: \
        no scene took it";
     case
@@ -275,6 +305,7 @@ let until_cases =
         scripted
           [
             platform 0.0;
+            platform 0.0;
             platform 250.0;
             hud 500.0;
             platform 750.0;
@@ -282,11 +313,7 @@ let until_cases =
             hud 1250.0;
           ]
           (until ~stop_on_battle:true white [ leg 0.0 3000 ]))
-      "stick (0.00, 1.00) 250/0\n\
-       stick (0.00, 1.00) 250/0\n\
-       stick (0.00, 1.00) 250/0\n\
-       stick (0.00, 1.00) 250/0\n\
-       stick (0.00, 1.00) 250/0\n\
+      "stick (0.00, 1.00) 3000/0\n\
        log [PLZA] walk: battle HUD showed after 1250 ms of the last leg: \
        stopping walk.\n\
        battle_on_screen: battle on screen";
@@ -308,10 +335,9 @@ let until_cases =
         inputs
           [ platform 0.0; hud 250.0; hud 500.0 ]
           (until white [ leg 0.0 500 ]))
-      "stick (0.00, 1.00) 250/0\n\
-       stick (0.00, 1.00) 250/0\n\
+      "stick (0.00, 1.00) 500/0\n\
        walk_no_end: walk: no end event within 500 ms of the last leg";
-    case "steered: the last leg sliced at its own angle, after its L"
+    case "steered: the last leg held continuously at its own angle, after its L"
       (fun () ->
         inputs
           [ screen ~fade_white:true 0.0 ]
@@ -319,7 +345,7 @@ let until_cases =
             Walk.walk_to_end steps ~walk_only:true ~stop_on_battle:false "walk"
               (move ~style:Steer [ leg 0.0 300; leg 90.0 500 ])
               ~until:white ~earliest_end_ms:0))
-      "stick (0.00, 1.00) 300/0\nL 100/150\nstick (1.00, 0.00) 250/0\nok";
+      "stick (0.00, 1.00) 300/0\nL 100/150\nstick (1.00, 0.00) 500/0\nok";
   ]
 
 (* --- free control, and the walk event --- *)
@@ -386,7 +412,7 @@ let free_cases =
         inputs
           [ overworld 0.0; overworld 250.0; screen ~fade_white:true 500.0 ]
           (step ~until:(Some white) [ leg 0.0 400 ]))
-      "wait 250\nstick (0.00, 1.00) 250/0\nok";
+      "wait 250\nstick (0.00, 1.00) 400/0\nok";
     case
       "a story battle ahead, the battle HUD before the walk (two reads 250 ms \
        apart): no walk, battle_on_screen"
@@ -408,8 +434,7 @@ let free_cases =
           ]
           (step ~battle_ahead:true ~until:(Some white) [ leg 0.0 500 ]))
       "wait 250\n\
-       stick (0.00, 1.00) 250/0\n\
-       stick (0.00, 1.00) 250/0\n\
+       stick (0.00, 1.00) 500/0\n\
        wait 250\n\
        battle_on_screen: battle on screen";
     case "no story battle ahead, the same walk: walk_no_end"
@@ -425,8 +450,7 @@ let free_cases =
           ]
           (step ~until:(Some white) [ leg 0.0 500 ]))
       "wait 250\n\
-       stick (0.00, 1.00) 250/0\n\
-       stick (0.00, 1.00) 250/0\n\
+       stick (0.00, 1.00) 500/0\n\
        walk_no_end: walk: no end event within 500 ms of the last leg";
     case "a walk event without free control sends no stick"
       (fun () -> inputs [ screen ~home:true 0.0 ] (step [ leg 0.0 400 ]))
@@ -457,7 +481,7 @@ let talk_outcome = function
 
 let talk screens =
   recorded screens
-    (fun { Walk.submit; read_screen; log; log_detail } ->
+    (fun { Walk.submit; read_screen; log; log_detail; _ } ->
       Talk_prompt.talk
         { submit; read_screen; log; log_detail }
         "walk" ~held_ms:0)
@@ -521,8 +545,7 @@ let prompt_end_cases =
       "true";
     case "the prompt end: a prompt gone 300 ms on is walked past"
       (fun () ->
-        has_line
-          "log [PLZA] walk: the A prompt after 250 ms of the last leg went"
+        has_line "log [PLZA] walk: the A prompt after 0 ms of the last leg went"
           (prompt_end (before_legs @ [ prompt 250.0; platform 500.0 ])))
       "true";
     case "the prompt end: a prompt that went never ends the walk"

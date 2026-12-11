@@ -3,6 +3,7 @@ module Failure = Engine_run.Failure
 
 type game_steps = {
   submit : Wire.command -> unit;
+  race : Wire.command -> (Walk_screen.t -> bool) -> Walk_screen.t option;
   read_screen : unit -> Walk_screen.t;
   log : string -> unit;
   log_detail : string -> unit;
@@ -108,8 +109,19 @@ let play_legs_but_last_walk steps ~walk_only move =
       let head = all_but_last legs @ [ { (last legs) with walk_ms = 0 } ] in
       play_legs steps ~walk_only { move with legs = head }
 
+let last_leg_command ~walk_only move duration_ms =
+  let degrees =
+    match (move.style, move.legs) with
+    | Steer, (_ :: _ as legs) -> (last legs).angle_deg
+    | _ -> 0.0
+  in
+  match
+    Walk_inputs.tilt ~walk_only Walk_inputs.Run ~degrees ~duration_ms
+      ~release_ms:0
+  with
+  | Ok cmd -> Ok cmd
+  | Error e -> Error (Failure.cause ~repeats:true "walk_stick" e)
+
 let hold_last_leg steps ~walk_only move slice =
-  match (move.style, move.legs) with
-  | Steer, (_ :: _ as legs) ->
-      run steps ~walk_only ~degrees:(last legs).angle_deg slice
-  | _ -> run steps ~walk_only ~degrees:0.0 slice
+  let* cmd = last_leg_command ~walk_only move slice in
+  Ok (steps.submit cmd)
