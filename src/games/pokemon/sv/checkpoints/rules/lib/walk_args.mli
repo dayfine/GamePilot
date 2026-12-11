@@ -124,9 +124,10 @@ type t = {
   until : until option;  (** [None]: the path alone. *)
   wild_move : int option;
       (** A plan's ["wild_move"]: the move slot (0..3) a wild battle met on the
-          walk fights with first, the cursor moved there before the first A.
-          [None], the default: A on the cursor's move, where SV puts it (slot 0
-          when a battle starts, else last turn's move). *)
+          walk fights with first, then the slots after it up to 3 as each is
+          refused, never lower. [None], the default: A on the cursor's move,
+          where SV puts it (slot 0 when a battle starts, else last turn's move).
+      *)
 }
 (** A walk event's args. *)
 

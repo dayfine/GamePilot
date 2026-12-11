@@ -707,6 +707,42 @@ let test_refused_wild_move_falls_back_to_the_next _ =
     (first 7 (no_waits pressed))
     (buttons [ "A"; "Down"; "A"; "A"; "Down"; "A"; "B" ])
 
+(* Every slot from the wild_move to slot 3 refused: Down from slot 3 wraps to the
+   boss move in slot 0, which the walk keeps, so the battle is fled instead. *)
+let test_wild_rotation_stops_at_slot_3 _ =
+  let res, pressed, lines =
+    check ~wild_move:1
+      [
+        menu 0;
+        cursor_on 0;
+        refused 1;
+        refused 2;
+        refused 3;
+        move_at 0;
+        menu 3;
+        overworld;
+      ]
+  in
+  assert_that res battle_over;
+  logged "every move was refused (no PP left?); fleeing." lines;
+  assert_that (no_waits pressed)
+    (buttons
+       [
+         "A";
+         "Down";
+         "A";
+         "A";
+         "Down";
+         "A";
+         "A";
+         "Down";
+         "A";
+         "A";
+         "Down";
+         "B";
+         "A";
+       ])
+
 (* Violet's 09.07 testing-7: the battle's opening flash read as
    the move menu on Flamethrower, so its A (which took Fight) started
    Flamethrower's 2 s. The menu opened on Torch Song, Down went back to
@@ -1023,6 +1059,8 @@ let () =
            >:: test_wild_move_goes_up_to_its_slot;
            "a refused wild_move falls back to the next slot"
            >:: test_refused_wild_move_falls_back_to_the_next;
+           "the wild rotation stops at slot 3, never wraps below it"
+           >:: test_wild_rotation_stops_at_slot_3;
            "steering to the wild_move drops an earlier A on it"
            >:: test_steer_drops_an_earlier_a;
            "a walk's wild_move holds every turn"

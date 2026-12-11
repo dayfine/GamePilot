@@ -59,8 +59,17 @@ let on_slot t ~now slot =
   | Some (s, _) when s = slot -> (Press_a, t)
   | _ -> (Press_a, { t with cursor = Some (slot, now) })
 
+(* The cursor below [first] once [first] is refused: Down from slot 3
+   wrapped round. The slots below [first] are kept for other fights, so
+   nothing is left. *)
+let wrapped_below_first t slot =
+  match t.first with
+  | Some first -> slot < first && List.mem first t.refused
+  | None -> false
+
 let on_menu t ~now slot =
-  if List.mem slot t.refused then on_refused t
+  if wrapped_below_first t slot then (All_refused, t)
+  else if List.mem slot t.refused then on_refused t
   else match steer t slot with Some s -> s | None -> on_slot t ~now slot
 
 let step t ~now ~move =
