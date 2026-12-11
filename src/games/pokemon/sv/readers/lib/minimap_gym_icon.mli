@@ -2,12 +2,9 @@
     disc with a white snowflake at the leader portrait's lower right), and the
     bearing and distance from the player (the minimap's centre) to the icon. The
     minimap turns with the camera, so the bearing is the left stick's angle that
-    walks at the Gym. The fork has no such reader; this one is GamePilot's own.
-
-    The badge alone is read: the portrait differs by leader and the type badge
-    by type, so another Gym needs its type's colour and template. Under the
-    radar's yellow beam or the player's dot the badge changes colour or breaks
-    up and reads nothing. *)
+    walks at the Gym. GamePilot's own: the fork has no such reader. Another Gym
+    needs its type's colour and template. Under the radar's yellow beam or the
+    player's dot the badge breaks up and reads nothing. *)
 
 type icon = {
   x : float;  (** the portrait's centre, pixels of the 1920x1080 frame *)
