@@ -10,7 +10,7 @@ Runs on: the Switch.
 
 ## Before you start
 
-- The gifts are in the game's Box 1, first row, in the slots of the gift catalog
+- The gifts are in the game's Box 1 in the slots assigned by the gift catalog's order
   ([Claim Gifts](../plza/claim-gifts.md#the-gifts)), where Claim Gifts leaves them.
 - Legends: Z-A and Pokémon HOME are installed, and their tiles are among the first 8 on the
   Switch's HOME menu. The console may be anywhere the HOME button reaches the HOME menu; a running
@@ -58,7 +58,7 @@ the box number and HOME's box, moving nothing (close HOME by hand afterwards, wi
 
 - Legends: Z-A's tile is not among HOME's first 8 tiles: `home_tile_not_found`, before anything
   opens.
-- A catalog gift's slot past Box 1's first row, or every Pokémon gift expired: refused before
+- More than 30 live Pokémon gifts in the catalog, or every Pokémon gift expired: refused before
   the console moves (the catalog itself refuses a HOME box that is not 1 to 300).
 - A move fails its check (the game's slot empty, the cursor off its slot, every HOME box full, a
   box number unread): `home_bank_failed`. Pokémon HOME stays open and unsaved; closing it from

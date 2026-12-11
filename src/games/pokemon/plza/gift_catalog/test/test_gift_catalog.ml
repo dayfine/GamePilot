@@ -20,7 +20,8 @@ let shipped_cases : Table_test.case list =
     {
       name = "gifts.json decodes and passes its checks";
       input = (fun () -> decoded "gifts.json" (shipped ()));
-      expectation = "vivillon-poke-ball xerneas-30th prepar1ng-items";
+      expectation =
+        "vivillon-poke-ball xerneas-30th yveltal-holiday prepar1ng-items";
     };
   ]
 
@@ -34,7 +35,6 @@ let gift : C.gift =
     pokemon =
       Some
         {
-          box_slot = { box = 1; slot = 1 };
           home_boxes = [ 165; 164 ];
           home_order = Pokemon_home.Box_view.Left_to_right;
         };
@@ -92,7 +92,6 @@ let one_gift edits =
       ("how", `String "code");
       ("code", `String "CELEBRATE30TH");
       ("expires", `String "2027-01-07");
-      ("box_slot", `Assoc [ ("box", `Int 1); ("slot", `Int 1) ]);
       ("home_boxes", `List [ `Int 165; `Int 164 ]);
       ("home_order", `String "left_to_right");
       ("source", `String "https://www.nintendolife.com/guides/x");
@@ -134,18 +133,12 @@ let refusal_cases =
       [ ("code", `String "celebrate30th") ]
       "refused: gifts.json: gift xerneas-30th: the code is upper-case letters \
        and digits";
-    refused "a box slot without its HOME box"
+    refused "a home_order without its HOME box"
       [ ("home_boxes", `Null) ]
-      "refused: gifts.json: gifts[0].box_slot, home_boxes and home_order go \
-       together";
-    refused "slot 31"
-      [ ("box_slot", `Assoc [ ("box", `Int 1); ("slot", `Int 31) ]) ]
-      "refused: gifts.json: gift xerneas-30th: box is 1 or more, slot 1 to 30, \
-       home_boxes some of 1 to 300";
+      "refused: gifts.json: gifts[0].home_boxes and home_order go together";
     refused "HOME box 301"
       [ ("home_boxes", `List [ `Int 301 ]) ]
-      "refused: gifts.json: gift xerneas-30th: box is 1 or more, slot 1 to 30, \
-       home_boxes some of 1 to 300";
+      "refused: gifts.json: gift xerneas-30th: home_boxes is some of 1 to 300";
     refused "an unknown HOME order"
       [ ("home_order", `String "spiral") ]
       "refused: gifts.json: gifts[0].home_order is \"spiral\", not \
@@ -181,6 +174,37 @@ let twice_cases : Table_test.case list =
     };
   ]
 
+let assign_cases : Table_test.case list =
+  let mk id = { gift with id } in
+  let show gs =
+    C.assign_slots gs
+    |> List.map (fun ((g : C.gift), (s : C.box_slot)) ->
+           Printf.sprintf "%s=%d" g.id s.slot)
+    |> String.concat " "
+  in
+  [
+    {
+      name = "assign_slots empty";
+      input = (fun () -> show []);
+      expectation = "";
+    };
+    {
+      name = "assign_slots one gift: slot 1";
+      input = (fun () -> show [ mk "a" ]);
+      expectation = "a=1";
+    };
+    {
+      name = "assign_slots two gifts: first in 2, second in 1";
+      input = (fun () -> show [ mk "a"; mk "b" ]);
+      expectation = "a=2 b=1";
+    };
+    {
+      name = "assign_slots three gifts: first in 3, second in 1, third in 2";
+      input = (fun () -> show [ mk "a"; mk "b"; mk "c" ]);
+      expectation = "a=3 b=1 c=2";
+    };
+  ]
+
 let () =
   Table_test.run "gift_catalog"
-    (shipped_cases @ date_cases @ refusal_cases @ twice_cases)
+    (shipped_cases @ date_cases @ assign_cases @ refusal_cases @ twice_cases)
