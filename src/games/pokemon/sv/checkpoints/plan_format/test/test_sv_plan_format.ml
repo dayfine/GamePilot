@@ -399,7 +399,7 @@ let decode_cases =
     >:: refused "walk"
           {|{"legs": [[0, 500]], "map": "poco_path",
              "route": [{"name": "a", "to": [1, 2]}]}|}
-          "give only one of \"legs\", \"route\", or \"sticks\".";
+          "give only one of \"legs\", \"route\", \"sticks\", or \"timed_sticks\".";
     "a confirm waypoint decodes"
     >:: decodes_to "walk"
           {|{"map": "glaseado", "by": "ride",
