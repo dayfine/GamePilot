@@ -217,8 +217,8 @@ let dex_collection_options : Run_options.declared list =
            "version-exclusive-uncaught";
            "specific-list";
          ])
-      "which species to catch (everything and missing-on-dex skip species \
-       whose shinies the box census counts enough of)";
+      "which species to catch (everything, missing-on-dex: those short in the \
+       box census; version-exclusive: lines only the save's game has)";
     opt "species" Text
       "comma-separated species slugs for target=specific-list (e.g. \
        ekans,voltorb)";
@@ -233,6 +233,7 @@ let dex_collection_options : Run_options.declared list =
       [
         Game_corner.coins_declared;
         Census_ledger.census_declared;
+        Census_ledger.game_declared;
         Evolve_catch.declared;
       ]
   @ trainer_id_options @ [ fly_slot_option ]

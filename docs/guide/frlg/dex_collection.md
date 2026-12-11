@@ -120,12 +120,13 @@ Give each as `--options KEY=VALUE`:
 | `catch_mode` | throw_only \| phase1 \| phase2 \| spore_ball | optional | wild catch strategy (overrides each plan's catch_mode) |
 | `cal_ball_row` | 0 to 20 | optional | 0-based Poké Balls pocket row for non-shiny calibration catches (default 0; e.g. 1 for Master Ball) |
 | `attempts` | 1 to 99 | optional | max RNG reset attempts per checkpoint (overrides plan default) |
-| `target` | everything \| missing-on-dex \| version-exclusive \| version-exclusive-uncaught \| specific-list | default `everything` | which species to catch (everything and missing-on-dex skip species whose shinies the box census counts enough of) |
+| `target` | everything \| missing-on-dex \| version-exclusive \| version-exclusive-uncaught \| specific-list | default `everything` | which species to catch (everything, missing-on-dex: those short in the box census; version-exclusive: lines only the save's game has) |
 | `species` | text | optional | comma-separated species slugs for target=specific-list (e.g. ekans,voltorb) |
 | `sell-rare-candy` | 0 to 99 | optional | most Rare Candies 20-sell-rare-candies sells (plan: 47; 0 skips it) |
 | `keep-rare-candy` | 0 to 999 | optional | Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20) |
 | `coins` | 1 to 9999 | optional | coins 21-game-corner-coins fills the Coin Case to (plan: 5600, two Dratini; 2800 for one) |
 | `census` | run \| reuse | default `run` | run: walk every box at Celadon's PC before the chain to count what the save holds (target=everything and missing-on-dex); reuse: the save's last census, if nothing passed since |
+| `game` | firered \| leafgreen | default `firered` | the save's game: the dex wants that game's version exclusives, not the other's |
 | `evolve` | text | optional | evolve each catch before its deposit, <into>:<level or stone>,... (e.g. metapod:7,butterfree:10); set per copy from the census |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
@@ -330,9 +331,13 @@ An evolution wild only out of reach counts the same: Dragonair only from the Saf
 Rod, Persian only on the Sevii Islands, Seadra only by Super Rod off Cinnabar or the Sevii Islands.
 A static encounter counts as a source (Electrode in the Power Plant, Hypno in the story).
 
-A line's `requires` says what it needs beyond FireRed's catches: `eggs` (a Ditto at the Day Care,
-also for a gift line's extra copies), `link trade` (Alakazam, Machamp, Golem, Gengar),
-`leafgreen` or `second save` (the starters and fossil not picked). No checkpoint catches those.
+A line's `requires` says what it needs beyond the save's own catches: `eggs` (a Ditto at the Day
+Care, also for a gift line's extra copies), `link trade` (Alakazam, Machamp, Golem, Gengar) or
+`second save` (the starters and fossil not picked). No checkpoint catches those.
+
+A version exclusive line carries `only_in` (`firered` or `leafgreen`). The census wants only the
+save's own game's exclusives: `--options game=leafgreen` on a LeafGreen save (FireRed when not
+given).
 
 Each entry's `also` lists the evolutions its reason says that line must supply: not wild in
 FireRed, or wild only out of this program's reach (Seadra, Persian, Dragonair). A box census counts
@@ -344,6 +349,10 @@ Voltorb still needed.
 first run the box census: the generated checkpoint `00-box-census` flies to Celadon City, reads
 every party member's and every box Pokémon's species at its Center's PC, and the summary's shiny
 star for the ledger's species and the chain's catches, then saves nothing.
+
+`version-exclusive` and `version-exclusive-uncaught` keep only the save's own version exclusives:
+the lines the requirement marks `only_in` the `game` option's game (FireRed by default), with their
+`also` stages: Elekid and Scizor on FireRed, Magby and Slowking on LeafGreen, for example.
 
 A species whose shinies already reach its wanted count is skipped; one the file doesn't list wants
 one. A species still short of more than one runs its first catch checkpoint once per copy

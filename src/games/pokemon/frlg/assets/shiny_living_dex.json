@@ -1,7 +1,7 @@
 {
   "format": "gamepilot-living-dex/1",
   "game": "frlg",
-  "rule": "One shiny per species, plus one more of a line's species for each later stage FireRed has no source of in Kanto (wild outside the Sevii Islands, static, gift or prize): that stage is evolved from a copy and listed in \"also\", which a box census counts as the line. \"evolve\": each evolution from the line's species to its \"also\" stages, by Rare Candies to a level or by a stone. \"requires\": what the line needs beyond FireRed's catches (eggs, link trade, leafgreen, second save); no checkpoint catches those.",
+  "rule": "One shiny per species, plus one more of a line's species for each later stage FireRed has no source of in Kanto (wild outside the Sevii Islands, static, gift or prize): that stage is evolved from a copy and listed in \"also\", which a box census counts as the line. \"evolve\": each evolution from the line's species to its \"also\" stages, by Rare Candies to a level or by a stone. \"only_in\": the one game, firered or leafgreen, that has the line (in its wild tables, or through the species it evolves or breeds from); without it both games have it. A save wants its own game's lines and the lines both have; either game may be run. \"requires\": what the line needs beyond the save's own catches (eggs, link trade, second save); no checkpoint catches those. National Dex #152-#386 follow the same rule from FireRed's side (a later stage gets its own copy when wild_rng reaches no source of it), and \"requires\" adds \"event ticket\" (Navel Rock, Birth Island; reached here through ACE). Species in neither FireRed nor LeafGreen (Ruby, Sapphire, Emerald, Colosseum, XD, events) are not listed. Read from pret pokefirered ce6406d and checked against PokemonSimulation's FireRed maps; docs/design/FRLG-Shiny-Living-Dex.md, section 7.",
   "needs": [
     {
       "species": "magnemite",
@@ -80,7 +80,8 @@
           "into": "cloyster",
           "stone": "water-stone"
         }
-      ]
+      ],
+      "only_in": "firered"
     },
     {
       "species": "pikachu",
@@ -120,7 +121,8 @@
       "species": "ekans",
       "wanted": 1,
       "why": "Arbok is wild",
-      "checkpoint": "04-shiny-ekans"
+      "checkpoint": "04-shiny-ekans",
+      "only_in": "firered"
     },
     {
       "species": "growlithe",
@@ -134,7 +136,8 @@
           "into": "arcanine",
           "stone": "fire-stone"
         }
-      ]
+      ],
+      "only_in": "firered"
     },
     {
       "species": "oddish",
@@ -153,13 +156,15 @@
           "into": "vileplume",
           "stone": "leaf-stone"
         }
-      ]
+      ],
+      "only_in": "firered"
     },
     {
       "species": "psyduck",
       "wanted": 1,
       "why": "Golduck is wild",
-      "checkpoint": "07-shiny-psyduck"
+      "checkpoint": "07-shiny-psyduck",
+      "only_in": "firered"
     },
     {
       "species": "paras",
@@ -197,13 +202,15 @@
       "species": "scyther",
       "wanted": 1,
       "why": "no Kanto evolution",
-      "checkpoint": "10-shiny-scyther"
+      "checkpoint": "10-shiny-scyther",
+      "only_in": "firered"
     },
     {
       "species": "electabuzz",
       "wanted": 1,
       "why": "no Kanto evolution",
-      "checkpoint": null
+      "checkpoint": null,
+      "only_in": "firered"
     },
     {
       "species": "hitmonchan",
@@ -237,7 +244,8 @@
       "species": "hitmontop",
       "wanted": 1,
       "why": "only from a Tyrogue (bred from Hitmonchan with a Ditto) evolved at Lv 20 with Attack equal to Defense; needs a Ditto, not planned now",
-      "checkpoint": null
+      "checkpoint": null,
+      "requires": "eggs"
     },
     {
       "species": "bulbasaur",
@@ -402,7 +410,8 @@
       "species": "arbok",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "58-switch-arbok"
+      "checkpoint": "58-switch-arbok",
+      "only_in": "firered"
     },
     {
       "species": "sandshrew",
@@ -417,7 +426,7 @@
           "level": 22
         }
       ],
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "nidoran-f",
@@ -482,7 +491,7 @@
           "stone": "fire-stone"
         }
       ],
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "zubat",
@@ -500,7 +509,8 @@
       "species": "gloom",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "52-switch-gloom"
+      "checkpoint": "52-switch-gloom",
+      "only_in": "firered"
     },
     {
       "species": "parasect",
@@ -536,7 +546,8 @@
       "species": "golduck",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": null
+      "checkpoint": null,
+      "only_in": "firered"
     },
     {
       "species": "mankey",
@@ -631,7 +642,7 @@
           "stone": "leaf-stone"
         }
       ],
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "tentacruel",
@@ -685,7 +696,7 @@
           "level": 37
         }
       ],
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "farfetchd",
@@ -887,7 +898,7 @@
           "stone": "water-stone"
         }
       ],
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "mr-mime",
@@ -908,14 +919,14 @@
       "wanted": 1,
       "why": "a LeafGreen line",
       "checkpoint": null,
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "pinsir",
       "wanted": 1,
       "why": "a LeafGreen line",
       "checkpoint": null,
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "tauros",
@@ -1022,6 +1033,449 @@
       "wanted": 1,
       "why": "static in FireRed",
       "checkpoint": null
+    },
+    {
+      "species": "sentret",
+      "wanted": 2,
+      "why": "Five Island Meadow, Six Island Water Path and Seven Island Sevault Canyon Entrance grass 30% Lv10-15; Furret not wild: evolved from a copy",
+      "checkpoint": null,
+      "also": ["furret"],
+      "evolve": [
+        {
+          "from": "sentret",
+          "into": "furret",
+          "level": 15
+        }
+      ]
+    },
+    {
+      "species": "ledyba",
+      "wanted": 2,
+      "why": "Six Island Pattern Bush grass 5% Lv9-14; Ledian not wild: evolved from a copy",
+      "checkpoint": null,
+      "also": ["ledian"],
+      "evolve": [
+        {
+          "from": "ledyba",
+          "into": "ledian",
+          "level": 18
+        }
+      ]
+    },
+    {
+      "species": "spinarak",
+      "wanted": 2,
+      "why": "Six Island Pattern Bush grass 30% Lv9-14; Ariados not wild: evolved from a copy",
+      "checkpoint": null,
+      "also": ["ariados"],
+      "evolve": [
+        {
+          "from": "spinarak",
+          "into": "ariados",
+          "level": 22
+        }
+      ]
+    },
+    {
+      "species": "crobat",
+      "wanted": 1,
+      "why": "evolve a Golbat by friendship (220 at a level-up); candy_level and the ledger's evolve steps know only levels and stones",
+      "checkpoint": null
+    },
+    {
+      "species": "pichu",
+      "wanted": 1,
+      "why": "breed Pikachu (or its line) with Ditto",
+      "checkpoint": null,
+      "requires": "eggs"
+    },
+    {
+      "species": "cleffa",
+      "wanted": 1,
+      "why": "breed Clefairy (or its line) with Ditto",
+      "checkpoint": null,
+      "requires": "eggs"
+    },
+    {
+      "species": "igglybuff",
+      "wanted": 1,
+      "why": "breed Jigglypuff (or its line) with Ditto",
+      "checkpoint": null,
+      "requires": "eggs"
+    },
+    {
+      "species": "togepi",
+      "wanted": 1,
+      "why": "Five Island Water Labyrinth: an egg from the gentleman when the lead's friendship is at its highest (FiveIsland_WaterLabyrinth giveegg); not a gift_rng target yet",
+      "checkpoint": null
+    },
+    {
+      "species": "togetic",
+      "wanted": 1,
+      "why": "evolve Togepi (friendship); the gift is one Togepi, so keeping both needs a second, bred (Togepi with Ditto)",
+      "checkpoint": null,
+      "requires": "eggs"
+    },
+    {
+      "species": "natu",
+      "wanted": 2,
+      "why": "Six Island Ruin Valley grass 25% Lv15-20; Xatu not wild: evolved from a copy",
+      "checkpoint": null,
+      "also": ["xatu"],
+      "evolve": [
+        {
+          "from": "natu",
+          "into": "xatu",
+          "level": 25
+        }
+      ]
+    },
+    {
+      "species": "bellossom",
+      "wanted": 1,
+      "why": "evolve a Gloom (Routes 12-15 grass, Kanto's 52-switch-gloom) with the Sun Stone in Six Island Ruin Valley (43, 32), behind three Strength boulders",
+      "checkpoint": null,
+      "only_in": "firered"
+    },
+    {
+      "species": "marill",
+      "wanted": 2,
+      "why": "Six Island Ruin Valley surf 100% Lv5-25; Four Island surf 70% Lv5-25; Six Island Ruin Valley grass 10% Lv15; +1 more; Azumarill not wild: evolved from a copy",
+      "checkpoint": null,
+      "also": ["azumarill"],
+      "evolve": [
+        {
+          "from": "marill",
+          "into": "azumarill",
+          "level": 18
+        }
+      ],
+      "only_in": "leafgreen"
+    },
+    {
+      "species": "politoed",
+      "wanted": 1,
+      "why": "evolve Poliwhirl (link trade holding King's Rock (Seven Island Sevault Canyon)); Poliwhirl: wild",
+      "checkpoint": null,
+      "requires": "link trade"
+    },
+    {
+      "species": "hoppip",
+      "wanted": 3,
+      "why": "Five Island Memorial Pillar grass 100% Lv6-16; Five Island Meadow grass 15% Lv10-15; surf 30% Lv5-15 off Five Island, the Meadow, Memorial Pillar, Resort Gorgeous and the Water Labyrinth; Skiploom, Jumpluff not wild: evolved from a copy",
+      "checkpoint": null,
+      "also": ["skiploom", "jumpluff"],
+      "evolve": [
+        {
+          "from": "hoppip",
+          "into": "skiploom",
+          "level": 18
+        },
+        {
+          "from": "skiploom",
+          "into": "jumpluff",
+          "level": 27
+        }
+      ]
+    },
+    {
+      "species": "yanma",
+      "wanted": 1,
+      "why": "Six Island Ruin Valley grass 10% Lv18",
+      "checkpoint": null
+    },
+    {
+      "species": "wooper",
+      "wanted": 2,
+      "why": "Six Island Ruin Valley surf 100% Lv5-25 and grass 10% Lv15; Four Island surf 70% Lv5-25; Icefall Cave Entrance surf 5% Lv5-15; Quagsire not wild: evolved from a copy",
+      "checkpoint": null,
+      "also": ["quagsire"],
+      "evolve": [
+        {
+          "from": "wooper",
+          "into": "quagsire",
+          "level": 20
+        }
+      ],
+      "only_in": "firered"
+    },
+    {
+      "species": "murkrow",
+      "wanted": 1,
+      "why": "Five Island Lost Cave grass: rooms 11-14 20% Lv15-22, rooms 1-10 5% Lv22 (encounter_slots_firered.json's lost_cave is the rooms 1-10 table)",
+      "checkpoint": null,
+      "only_in": "firered"
+    },
+    {
+      "species": "slowking",
+      "wanted": 1,
+      "why": "evolve Slowpoke (link trade holding King's Rock (Seven Island Sevault Canyon)); Slowpoke: wild",
+      "checkpoint": null,
+      "requires": "link trade",
+      "only_in": "leafgreen"
+    },
+    {
+      "species": "misdreavus",
+      "wanted": 1,
+      "why": "Five Island Lost Cave grass 20% Lv15-22 (14 maps)",
+      "checkpoint": null,
+      "only_in": "leafgreen"
+    },
+    {
+      "species": "unown",
+      "wanted": 1,
+      "why": "Seven Island Tanoby Ruins' seven chambers grass 100% Lv25, once the Tanoby Key puzzle (Sevault Canyon) is solved; not in encounter_slots_firered.json, and an Unown's PID must match its chamber's letters",
+      "checkpoint": null
+    },
+    {
+      "species": "wobbuffet",
+      "wanted": 1,
+      "why": "Six Island Ruin Valley grass 5% Lv25; Cerulean Cave grass 1-5% Lv55-61",
+      "checkpoint": null
+    },
+    {
+      "species": "dunsparce",
+      "wanted": 1,
+      "why": "Three Island Port grass 100% Lv5-35",
+      "checkpoint": null
+    },
+    {
+      "species": "steelix",
+      "wanted": 1,
+      "why": "evolve Onix (link trade holding Metal Coat (Five Island Memorial Pillar)); Onix: wild (Rock Tunnel, Victory Road)",
+      "checkpoint": null,
+      "requires": "link trade"
+    },
+    {
+      "species": "qwilfish",
+      "wanted": 1,
+      "why": "Super Rod 40% Lv15-25 at Five Island Meadow, Memorial Pillar, Resort Gorgeous and the Water Labyrinth, Six Island Water Path, Green Path and Outcast Island, Seven Island Tanoby Ruins and Trainer Tower",
+      "checkpoint": null,
+      "only_in": "firered"
+    },
+    {
+      "species": "scizor",
+      "wanted": 1,
+      "why": "evolve Scyther (link trade holding Metal Coat (Five Island Memorial Pillar)); Scyther: Safari Zone / Game Corner prize",
+      "checkpoint": null,
+      "requires": "link trade",
+      "only_in": "firered"
+    },
+    {
+      "species": "heracross",
+      "wanted": 1,
+      "why": "Six Island Pattern Bush grass 20% Lv15-30",
+      "checkpoint": null
+    },
+    {
+      "species": "sneasel",
+      "wanted": 1,
+      "why": "Four Island Icefall Cave grass 5% Lv30",
+      "checkpoint": null,
+      "only_in": "leafgreen"
+    },
+    {
+      "species": "slugma",
+      "wanted": 2,
+      "why": "Mt. Ember Ruby Path grass B1F 30%, B2F 60%, B3F 100% Lv18-36 (B1F and B2F stairs rooms too); Magcargo is wild only by Rock Smash on B3F (10% Lv25-45), which wild_rng does not do: evolved from a copy (Lv 38). The Ruby Path's mouth opens once Celio asks for the Ruby (National Dex) and both Rocket grunts are beaten (sevii_story 07-08)",
+      "checkpoint": null,
+      "also": ["magcargo"],
+      "evolve": [
+        {
+          "from": "slugma",
+          "into": "magcargo",
+          "level": 38
+        }
+      ]
+    },
+    {
+      "species": "swinub",
+      "wanted": 2,
+      "why": "Four Island Icefall Cave grass 50% Lv23-31; Piloswine not wild: evolved from a copy",
+      "checkpoint": null,
+      "also": ["piloswine"],
+      "evolve": [
+        {
+          "from": "swinub",
+          "into": "piloswine",
+          "level": 33
+        }
+      ]
+    },
+    {
+      "species": "remoraid",
+      "wanted": 2,
+      "why": "Five Island Meadow Super Rod 40% Lv15-25; Five Island Memorial Pillar Super Rod 40% Lv15-25; Five Island Resort Gorgeous Super Rod 40% Lv15-25; +6 more; Octillery not wild: evolved from a copy",
+      "checkpoint": null,
+      "also": ["octillery"],
+      "evolve": [
+        {
+          "from": "remoraid",
+          "into": "octillery",
+          "level": 25
+        }
+      ],
+      "only_in": "leafgreen"
+    },
+    {
+      "species": "delibird",
+      "wanted": 1,
+      "why": "Four Island Icefall Cave grass 5% Lv30",
+      "checkpoint": null,
+      "only_in": "firered"
+    },
+    {
+      "species": "mantine",
+      "wanted": 1,
+      "why": "Seven Island Tanoby Ruins surf 5% Lv35-40; Seven Island Trainer Tower surf 5% Lv35-40",
+      "checkpoint": null,
+      "only_in": "leafgreen"
+    },
+    {
+      "species": "skarmory",
+      "wanted": 1,
+      "why": "Seven Island Sevault Canyon grass 5% Lv30",
+      "checkpoint": null,
+      "only_in": "firered"
+    },
+    {
+      "species": "kingdra",
+      "wanted": 1,
+      "why": "evolve Seadra (link trade holding Dragon Scale (Six Island Water Path)); Seadra: FR wild (Super Rod); LG Horsea Lv32",
+      "checkpoint": null,
+      "requires": "link trade"
+    },
+    {
+      "species": "phanpy",
+      "wanted": 2,
+      "why": "Seven Island Sevault Canyon grass 20% Lv15, Sevault Canyon Entrance grass 15% Lv10-15; Donphan not wild: evolved from a copy",
+      "checkpoint": null,
+      "also": ["donphan"],
+      "evolve": [
+        {
+          "from": "phanpy",
+          "into": "donphan",
+          "level": 25
+        }
+      ]
+    },
+    {
+      "species": "porygon2",
+      "wanted": 1,
+      "why": "evolve Porygon (link trade holding Up-Grade (Five Island Rocket Warehouse)); Porygon: Game Corner prize",
+      "checkpoint": null,
+      "requires": "link trade"
+    },
+    {
+      "species": "tyrogue",
+      "wanted": 1,
+      "why": "breed Hitmonchan (or its line) with Ditto",
+      "checkpoint": null,
+      "requires": "eggs"
+    },
+    {
+      "species": "smoochum",
+      "wanted": 1,
+      "why": "breed Jynx (or its line) with Ditto",
+      "checkpoint": null,
+      "requires": "eggs"
+    },
+    {
+      "species": "elekid",
+      "wanted": 1,
+      "why": "breed Electabuzz (or its line) with Ditto",
+      "checkpoint": null,
+      "requires": "eggs",
+      "only_in": "firered"
+    },
+    {
+      "species": "magby",
+      "wanted": 1,
+      "why": "breed Magmar (or its line) with Ditto",
+      "checkpoint": null,
+      "requires": "eggs",
+      "only_in": "leafgreen"
+    },
+    {
+      "species": "blissey",
+      "wanted": 1,
+      "why": "evolve a Chansey (Safari Zone) by friendship (220 at a level-up); candy_level and the ledger's evolve steps know only levels and stones",
+      "checkpoint": null
+    },
+    {
+      "species": "raikou",
+      "wanted": 1,
+      "why": "roams Kanto at Lv50 if the starter was Squirtle (src/roamer.c)",
+      "checkpoint": "frlg.roaming_rng 01-roaming-rng"
+    },
+    {
+      "species": "entei",
+      "wanted": 1,
+      "why": "roams Kanto at Lv50 if the starter was Bulbasaur",
+      "checkpoint": null,
+      "requires": "second save"
+    },
+    {
+      "species": "suicune",
+      "wanted": 1,
+      "why": "roams Kanto at Lv50 if the starter was Charmander",
+      "checkpoint": null,
+      "requires": "second save"
+    },
+    {
+      "species": "larvitar",
+      "wanted": 3,
+      "why": "Seven Island Sevault Canyon grass 5% Lv15-20; Pupitar, Tyranitar not wild: evolved from a copy",
+      "checkpoint": null,
+      "also": ["pupitar", "tyranitar"],
+      "evolve": [
+        {
+          "from": "larvitar",
+          "into": "pupitar",
+          "level": 30
+        },
+        {
+          "from": "pupitar",
+          "into": "tyranitar",
+          "level": 55
+        }
+      ]
+    },
+    {
+      "species": "lugia",
+      "wanted": 1,
+      "why": "Navel Rock Base, Lv70 (Mystic Ticket; event item, here via ACE)",
+      "checkpoint": "frlg.navel_rock 04-lugia",
+      "requires": "event ticket"
+    },
+    {
+      "species": "ho-oh",
+      "wanted": 1,
+      "why": "Navel Rock Summit, Lv70 (Mystic Ticket; event item, here via ACE)",
+      "checkpoint": "frlg.navel_rock 02-ho-oh",
+      "requires": "event ticket"
+    },
+    {
+      "species": "azurill",
+      "wanted": 1,
+      "why": "breed Marill (or its line) with Ditto, holding Sea Incense (Five Island Lost Cave room 12)",
+      "checkpoint": null,
+      "requires": "eggs",
+      "only_in": "leafgreen"
+    },
+    {
+      "species": "wynaut",
+      "wanted": 1,
+      "why": "breed Wobbuffet (or its line) with Ditto, holding Lax Incense (Five Island Lost Cave room 11)",
+      "checkpoint": null,
+      "requires": "eggs"
+    },
+    {
+      "species": "deoxys",
+      "wanted": 1,
+      "why": "Birth Island, Lv30, triangle puzzle (Aurora Ticket; event item, here via ACE)",
+      "checkpoint": "frlg.birth_island 02-deoxys",
+      "requires": "event ticket"
     }
   ]
 }

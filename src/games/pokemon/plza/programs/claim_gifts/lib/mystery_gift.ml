@@ -144,6 +144,47 @@ let choose_gift ~log =
       T.press claim_a;
       Ok ()
 
+let return_after_wrap ~at =
+  T.press (dpad Up);
+  match Effects.await ~timeout_ms:read_ms (on_gift at) with
+  | Holds _ -> Ok at
+  | Timeout ->
+      Error
+        (Printf.sprintf "the cursor wrapped past item %d and did not step back"
+           (at + 1))
+
+let rec step_to_last at remaining =
+  if remaining <= 0 then Ok at
+  else (
+    T.press (dpad Down);
+    let moved m =
+      S.list_active m
+      && match S.selected_item m with Some k -> k <> at | None -> false
+    in
+    match Effects.await ~timeout_ms:read_ms moved with
+    | Timeout -> Ok at
+    | Holds m -> (
+        match S.selected_item m with
+        | Some next when next > at -> step_to_last next (remaining - 1)
+        | Some _ -> return_after_wrap ~at
+        | None -> Ok at))
+
+let choose_last_gift ~log =
+  let* m = read_list () in
+  let* at =
+    match S.selected_item m with
+    | Some k -> Ok k
+    | None -> Error ("no selected item on the gift list: " ^ S.describe m)
+  in
+  let* last = step_to_last at S.items in
+  log
+    (Printf.sprintf
+       "No name template for this language; claiming last Internet gift (item \
+        %d)."
+       (last + 1));
+  T.press claim_a;
+  Ok ()
+
 let plus_ms = 5000
 
 let open_keyboard ~log =

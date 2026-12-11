@@ -265,7 +265,8 @@ let with_copies ~plan_dir ~options ledger entries kept =
 let filter ?cache_dir ~plan_dir ~options ~run_series save ids =
   let census = entries ?cache_dir ~options ~run_series save in
   let* target = dex_target options in
-  let* ledger = Dex_needs.load_ledger () in
+  let* game = Dex_needs.game_of_options options in
+  let* ledger = Dex_needs.load_ledger ~game () in
   let lines = List.map fst ledger in
   let wanted = Dex_needs.wanted_of lines in
   match target with
@@ -278,8 +279,10 @@ let filter ?cache_dir ~plan_dir ~options ~run_series save ids =
         else Ok []
       in
       let counts = L.shiny_counts lines held in
+      let* exclusives = Dex_needs.exclusives game in
       let* kept, skipped =
-        Dex_targets.filter_checkpoints ~plan_dir ~wanted ~mode ~counts ids
+        Dex_targets.filter_checkpoints ~plan_dir ~wanted ~exclusives ~mode
+          ~counts ids
       in
       List.iter
         (fun (id, why) ->

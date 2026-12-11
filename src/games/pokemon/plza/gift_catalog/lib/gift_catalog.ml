@@ -4,6 +4,7 @@ type box_slot = { box : int; slot : int }
 
 type pokemon = {
   home_boxes : int list;
+  home_scan_from : int option;
   home_order : Pokemon_home.Box_view.order;
 }
 
@@ -89,7 +90,14 @@ let slot_cell = function None -> "none (items)" | Some _ -> "Box 1"
 
 let home_cell = function
   | None -> ""
-  | Some p -> String.concat ", " (List.map string_of_int p.home_boxes)
+  | Some p ->
+      let explicit = List.map string_of_int p.home_boxes in
+      let scan =
+        match p.home_scan_from with
+        | None -> []
+        | Some b -> [ Printf.sprintf "scan from %d" b ]
+      in
+      String.concat ", " (explicit @ scan)
 
 let row g =
   Printf.sprintf "| %s | %s | %s | %s | %s | %s |" g.name (how_name g.how)

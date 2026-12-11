@@ -9,13 +9,60 @@
 open Pokemon_home
 module S = Scripted_boxes
 
-let move ?(boxes = [ 152 ]) ?(fallback = []) ?(box = 1) ?(row = 0) ?(col = 0) ()
-    : Box_moves.t =
+let move ?(boxes = [ 152 ]) ?(fallback = []) ?(scan = None) ?(box = 1)
+    ?(row = 0) ?(col = 0) () : Box_moves.t =
   {
     name = "Turtwig";
     source = { box; row; col };
-    destination = { boxes; fallback; order = Left_to_right };
+    destination = { boxes; fallback; scan; order = Left_to_right };
   }
+
+let synth_icon seed =
+  String.init (Box_icon.width * Box_icon.height) (fun i ->
+      Char.chr (((i * seed) + (i / Box_icon.width * 7)) land 0xff))
+
+let synth_window icon =
+  let pad = String.make (Box_icon.bob * Box_icon.width) '\x00' in
+  pad ^ icon ^ pad
+
+let home_slot_probes ~occupied_icons : Effects.measurements =
+  let empty_color =
+    Wire.Color_stats
+      {
+        mean = { r = 220.; g = 220.; b = 220. };
+        stddev = { r = 1.; g = 1.; b = 1. };
+      }
+  in
+  let full_color =
+    Wire.Color_stats
+      {
+        mean = { r = 100.; g = 100.; b = 100. };
+        stddev = { r = 40.; g = 40.; b = 40. };
+      }
+  in
+  let slots = Box_view.all_slots Home_box in
+  let probes =
+    List.concat_map
+      (fun (s : Box_view.slot) ->
+        let idx = (s.row * Box_view.columns) + s.col in
+        let color_id = Printf.sprintf "home.slot.home.%d.%d" s.row s.col in
+        let icon_id = Printf.sprintf "home.icon.%d.%d" s.row s.col in
+        match List.assoc_opt idx occupied_icons with
+        | None -> [ (color_id, empty_color) ]
+        | Some icon ->
+            [
+              (color_id, full_color);
+              ( icon_id,
+                Wire.Gray_pixels
+                  {
+                    width = Box_icon.width;
+                    height = Box_icon.window_height;
+                    pixels = synth_window icon;
+                  } );
+            ])
+      slots
+  in
+  { Wire.seq = 1; t_ms = 0.; probes }
 
 (* The console: three Lefts after the drop bring the cursor home. *)
 let console ~drops () =
@@ -72,4 +119,23 @@ let () =
         (run S.Before (move ~box:2 ()))
         "error: Turtwig: game box 2 is not supported (box 1 only); no press; \
          ends on before";
+      case "box_matches_source: empty HOME box always matches"
+        (fun () ->
+          let src = synth_icon 13 in
+          let m = home_slot_probes ~occupied_icons:[] in
+          string_of_bool (Box_moves.box_matches_source ~source_icon:src m))
+        "true";
+      case "box_matches_source: HOME box with only matching species matches"
+        (fun () ->
+          let src = synth_icon 13 in
+          let m = home_slot_probes ~occupied_icons:[ (0, src); (5, src) ] in
+          string_of_bool (Box_moves.box_matches_source ~source_icon:src m))
+        "true";
+      case
+        "box_matches_source: HOME box with a different species does not match"
+        (fun () ->
+          let src = synth_icon 13 and other = synth_icon 53 in
+          let m = home_slot_probes ~occupied_icons:[ (0, src); (5, other) ] in
+          string_of_bool (Box_moves.box_matches_source ~source_icon:src m))
+        "false";
     ]

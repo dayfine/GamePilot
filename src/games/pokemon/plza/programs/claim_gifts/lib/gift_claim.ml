@@ -21,7 +21,11 @@ let reach ~log ~picture ~gift_name (gift : C.gift) =
       let* () = G.open_internet_list ~log in
       let* () = G.choose_gift ~log in
       Ok Pressed
-  | Internet, _, None -> Error "no template of its name in the game's language"
+  | Internet, _, None ->
+      let* () = G.open_gifts ~log in
+      let* () = G.open_internet_list ~log in
+      let* () = G.choose_last_gift ~log in
+      Ok Pressed
   | Code, Some code, _ ->
       let* () = G.open_gifts ~log in
       let* () = G.open_keyboard ~log in

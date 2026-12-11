@@ -110,7 +110,7 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
       let watch_ms =
         if wild then after_wild_leg_watch_ms else after_leg_watch_ms
       in
-      if leg.warps && Leg_end_still.clear_late still walker ~watch_ms > 0 then (
+      if Leg_end_still.clear_late still walker ~watch_ms > 0 && leg.warps then (
         t.log "Route: wild battle instead of warp; holding warp leg again.";
         do_hold spec)
   in

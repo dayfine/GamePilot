@@ -38,7 +38,6 @@ val claim :
   gift_name:string option ->
   Plza_gift_catalog.Gift_catalog.gift ->
   claim
-(** One gift claimed as above, from the main menu. [gift_name]: the uploaded
-    template of an Internet gift's name in the game's language; an Internet gift
-    without one, a code gift without its code and a HOME gift are [Not_received]
-    before any press. *)
+(** Claim one gift from the main menu. [gift_name] is the uploaded Internet-gift
+    name template; when [None], an Internet gift falls back to the last item in
+    the list. Code gifts without a code and HOME gifts return [Not_received]. *)

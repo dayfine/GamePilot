@@ -1,20 +1,21 @@
 (** {!Pokemon_battle.Level_up}'s game steps for SV after a won battle: evolution
-    scenes ({!Sv_readers.Evolution_scene}) and a move's Yes/No.
-
-    Ported from PokemonSV_WorldNavigation.cpp, whose battles press A and never
-    B: B cancels an evolution, A does not. Differs: the fork has no evolution
-    reader, and a policy that cancels gets B held while the backdrop before the
-    evolution shows.
-
-    SV's default {!policy} learns no move (AutoStory turns Skip Move Learning
-    on; plans set moves with [remember_moves]), so opening the list to forget a
-    move is not supported. SV shows no stats window, so scenes go to {!party}'s
-    slots in order. *)
+    scenes, a move's Yes/No or "Forget a move" / "Keep current moves" choice,
+    and the list to forget from. Ported from PokemonSV_WorldNavigation.cpp,
+    whose battles press A and never B (B cancels an evolution); the fork has no
+    evolution reader or move-learning steps. The default {!policy} learns no
+    move (plans set moves with [remember_moves]): B on the question, the choice
+    or a list to forget from (inferred to keep the moves on the last two). SV
+    shows no stats window, so scenes go to {!party}'s slots in order. *)
 
 type screen = {
   scene : Sv_readers.Evolution_scene.t;
   dialog : Sv_readers.Dialog_box.t;
   yes_no : bool;  (** {!Sv_readers.Yes_no.read} other than [Not_shown]. *)
+  choice : Sv_readers.Move_learn_choice.t;
+      (** {!Sv_readers.Move_learn_choice.read}. *)
+  forget_cursor : int option;
+      (** The cursor's row (0 to 4) when {!Sv_readers.Move_list} reads the list
+          to forget from. *)
 }
 (** What the steps read. *)
 
@@ -43,8 +44,6 @@ val make :
   now:(unit -> float) ->
   log:(string -> unit) ->
   Pokemon_battle.Level_up.game_steps
-(** The steps. [next] reports a Yes/No over a message as
-    {!Pokemon_battle.Level_up.Move_prompt}, a scene
-    ({!Sv_readers.Evolution_scene.Before} or [Lit]) as
-    {!Pokemon_battle.Level_up.Evolving}, anything else at once as
-    {!Pokemon_battle.Level_up.Back}: the caller goes on from there. *)
+(** The steps. [next] reports a question as [Move_prompt], the list to forget
+    from as [Forget_list], a scene as [Evolving] and anything else at once as
+    [Back]: the caller goes on from there. *)

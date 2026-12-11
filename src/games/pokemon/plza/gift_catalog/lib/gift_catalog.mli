@@ -34,6 +34,10 @@ type pokemon = {
   home_boxes : int list;
       (** The Pokémon HOME boxes it is banked in later (pokemon_home.bank-plza),
           tried in order: the first with an empty slot takes it. *)
+  home_scan_from : int option;
+      (** Optional HOME box number to start scanning from (up to 300) for the
+          first empty or same-species-only box when [home_boxes] are full or
+          empty. *)
   home_order : Pokemon_home.Box_view.order;
       (** How each of them is searched for its first empty slot: bank-home's
           scan order, so the catalog names the reader's type, not a copy. *)

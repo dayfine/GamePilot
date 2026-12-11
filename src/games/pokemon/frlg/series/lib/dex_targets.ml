@@ -12,57 +12,9 @@ type counts = (string * int) list
 let ( let* ) = Result.bind
 let default_target_count = 1
 
-(* FireRed and LeafGreen Kanto / Sevii version-exclusive species slugs. *)
-let version_exclusives =
-  [
-    (* FireRed *)
-    "ekans";
-    "arbok";
-    "oddish";
-    "gloom";
-    "vileplume";
-    "psyduck";
-    "golduck";
-    "growlithe";
-    "arcanine";
-    "shellder";
-    "cloyster";
-    "electabuzz";
-    "scyther";
-    "qwilfish";
-    "delibird";
-    "skarmory";
-    "wooper";
-    "quagsire";
-    "murkrow";
-    (* LeafGreen *)
-    "sandshrew";
-    "sandslash";
-    "vulpix";
-    "ninetales";
-    "bellsprout";
-    "weepinbell";
-    "victreebel";
-    "slowpoke";
-    "slowbro";
-    "staryu";
-    "starmie";
-    "magmar";
-    "pinsir";
-    "magby";
-    "marill";
-    "azumarill";
-    "misdreavus";
-    "sneasel";
-    "remoraid";
-    "octillery";
-    "mantine";
-  ]
-
 type wanted = (string * int) list
 
 let normalize slug = String.lowercase_ascii (String.trim slug)
-let is_version_exclusive slug = List.mem (normalize slug) version_exclusives
 
 let count_of counts slug =
   Option.value ~default:0 (List.assoc_opt (normalize slug) counts)
@@ -106,15 +58,15 @@ let of_options options =
   | Some "specific-list" -> parse_specific species
   | Some other -> Error ("unknown target mode: " ^ other)
 
-let should_run ~wanted ~mode ~counts = function
+let should_run ~wanted ~exclusives ~mode ~counts = function
   | None -> true
   | Some slug -> (
       let s = normalize slug in
       match mode with
       | Everything | Missing_on_dex -> remaining ~wanted ~counts s > 0
-      | Version_exclusive -> is_version_exclusive s
+      | Version_exclusive -> List.mem s exclusives
       | Version_exclusive_uncaught ->
-          is_version_exclusive s && remaining ~wanted ~counts s > 0
+          List.mem s exclusives && remaining ~wanted ~counts s > 0
       | Specific_list want -> List.mem s want)
 
 let event_species (e : Pokemon_engine.Plan.event) =
@@ -134,14 +86,16 @@ let quota_met_reason ~wanted ~counts species =
     (count_of counts species)
     (required_count ~wanted species)
 
-let skip_reason ~wanted ~mode ~counts species =
+let not_exclusive species = species ^ " is not this save's version exclusive"
+
+let skip_reason ~wanted ~exclusives ~mode ~counts species =
   match mode with
   | Everything | Missing_on_dex -> quota_met_reason ~wanted ~counts species
-  | Version_exclusive -> species ^ " is not a version exclusive"
+  | Version_exclusive -> not_exclusive species
   | Version_exclusive_uncaught ->
-      if is_version_exclusive species then
+      if List.mem species exclusives then
         quota_met_reason ~wanted ~counts species
-      else species ^ " is not a version exclusive"
+      else not_exclusive species
   | Specific_list _ -> species ^ " not in --options species list"
 
 (* The modes that count the census: a catch is planned once per copy. *)
@@ -173,20 +127,20 @@ let copies ~wanted ~mode ~counts owed id = function
   | Some s when counts_copies mode -> plan_copies ~wanted ~counts owed id s
   | Some _ | None -> { owed with kept = id :: owed.kept }
 
-let filter_one ~plan_dir ~wanted ~mode ~counts owed id =
+let filter_one ~plan_dir ~wanted ~exclusives ~mode ~counts owed id =
   let* plan = Plan_dir.load_plan ~plan_dir id in
   let species = plan_species plan in
-  if should_run ~wanted ~mode ~counts species then
+  if should_run ~wanted ~exclusives ~mode ~counts species then
     Ok (copies ~wanted ~mode ~counts owed id species)
   else
     let name = Option.value species ~default:id in
-    let why = skip_reason ~wanted ~mode ~counts name in
+    let why = skip_reason ~wanted ~exclusives ~mode ~counts name in
     Ok { owed with skipped = (id, why) :: owed.skipped }
 
-let filter_checkpoints ~plan_dir ~wanted ~mode ~counts ids =
+let filter_checkpoints ~plan_dir ~wanted ~exclusives ~mode ~counts ids =
   let step acc id =
     Result.bind acc (fun owed ->
-        filter_one ~plan_dir ~wanted ~mode ~counts owed id)
+        filter_one ~plan_dir ~wanted ~exclusives ~mode ~counts owed id)
   in
   let none = { kept = []; skipped = []; planned = [] } in
   let* owed = List.fold_left step (Ok none) ids in

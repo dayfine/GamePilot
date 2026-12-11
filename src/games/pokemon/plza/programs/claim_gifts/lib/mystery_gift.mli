@@ -29,6 +29,11 @@ val choose_gift : log:(string -> unit) -> (unit, string) result
     be reached, then A to claim it. [Error] before A when the gift is not
     listed. *)
 
+val choose_last_gift : log:(string -> unit) -> (unit, string) result
+(** Fallback when no gift-name template exists for the language: step Down to
+    the last listed Internet gift (stepping back Up if the list wraps) and press
+    A to claim it. *)
+
 val open_keyboard : log:(string -> unit) -> (unit, string) result
 (** Down and A on the Mystery Gift menu; the code keyboard must show, A pressed
     while it does not. *)

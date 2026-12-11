@@ -14,10 +14,19 @@ type source = {
 }
 (** Where to pick up the Pokémon in the game's boxes. *)
 
+type scan = {
+  start_box : int;  (** First HOME box to inspect (1 to 300). *)
+  max_box : int;  (** Last HOME box to inspect, inclusive (1 to 300). *)
+}
+(** Range of HOME boxes scanned when primary and fallback boxes are full. *)
+
 type destination = {
   boxes : int list;  (** Primary HOME boxes to try in order, e.g. [166; 167]. *)
   fallback : int list;
       (** Fallback HOME boxes tried in order when every primary box is full. *)
+  scan : scan option;
+      (** Optional scan from [start_box] to [max_box] for the first box that has
+          room and is empty or holds only Pokémon matching the source icon. *)
   order : Box_view.order;  (** The scan order over each HOME box. *)
 }
 (** Where to deposit the Pokémon in Pokémon HOME. *)
@@ -39,8 +48,13 @@ type move_error = {
 }
 (** Why a move failed, with whether the cursor may still hold a Pokémon. *)
 
+val box_matches_source : source_icon:string -> Effects.measurements -> bool
+(** [true] when HOME's box is completely empty or every occupied slot's icon
+    matches [source_icon] ({!Box_icon} + {!Icon_match}). *)
+
 val cursor_probes : t list -> Wire.probe_spec list
-(** The cursor's probes over HOME's first slot and each move's game slot. *)
+(** The cursor's probes over HOME's first slot and each move's game slot, plus
+    icon probes when any move uses {!scan}. *)
 
 val home_first : Box_view.slot
 (** HOME's box, row 1, column 1: where every move starts and ends. *)

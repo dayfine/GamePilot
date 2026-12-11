@@ -369,6 +369,17 @@ let leave screen =
   let ended = match r with Ok () -> screen_text c.screen | Error e -> e in
   ended ^ "; " ^ claims c
 
+let choose_last ~list =
+  let c = start (Gift_list 0) in
+  let log = ref [] in
+  let r =
+    on_console ~list c (fun () ->
+        G.choose_last_gift ~log:(fun l -> log := !log @ [ l ]))
+  in
+  match r with
+  | Ok () -> String.concat "; " !log ^ " -> " ^ screen_text c.screen
+  | Error e -> "error: " ^ e
+
 let choose ~list =
   let c = start (Gift_list 0) in
   let log = ref [] in
@@ -549,6 +560,10 @@ let () =
             (List.length (List.filter (fun (_, b) -> b = Wire.R) c.presses))
             (List.length (List.filter (fun (_, b) -> b = Wire.B) c.presses)))
         "saved; 5 R, 5 B";
+      case "no name template: falls back to last Internet gift (item 4)"
+        (fun () -> choose_last ~list:english_list)
+        "No name template for this language; claiming last Internet gift (item \
+         4). -> card";
       case "the dialog opened 10 s before the minute changes: waits, then saved"
         (save_a ()) "saved; the clock in minute 1; 2 A";
       case "the clock stands still: no A, not saved" (save_a ~clock_ms:None ())

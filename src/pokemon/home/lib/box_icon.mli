@@ -22,12 +22,15 @@ val bob : int
 val window_height : int
 (** [height + 2 * bob]. *)
 
+val slot_probe : Box_view.slot -> Wire.probe_spec
+(** Window probe for one slot of either HOME's box or the game's box. *)
+
 val probes : unit -> Wire.probe_spec list
 (** One window probe per slot of HOME's box. *)
 
 val window : Effects.measurements -> Box_view.slot -> string option
-(** The slot's window, [width * window_height] gray bytes row by row; [None] for
-    a slot of the game's box or when the probe did not read. *)
+(** The slot's window, [width * window_height] gray bytes row by row; [None]
+    when the probe did not read. *)
 
 val icon : string -> string
 (** A window's middle rows, the icon at rest: [width * height] bytes. *)
