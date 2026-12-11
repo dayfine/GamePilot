@@ -1,0 +1,106 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 076, PokemonSV_AutoStory_Segment_30.cpp (checkpoint_76), up to the end of the Snow Slope Run",
+    "notes": "From Glaseado Gym's lobby, where 11.02 ends, walks out, flies away and back to the Pokecenter by the Gym, walks to the Snow Slope Run's staff and runs the fork's timed sticks down the slope. Ends at the foot of the course after the talk; whether the run was in time shows at 11.04's receptionist, as in the fork."
+  },
+  "checkpoint": {
+    "id": "11.03-glaseado-gym-test",
+    "title": "Run Glaseado Gym's test: the Snow Slope Run",
+    "events": [
+      {
+        "id": "leave_gym",
+        "kind": "walk",
+        "why": "backward out of the Gym building, then 3 s for the load, as the fork's 2.4 s down; 1 s still first and 3 s down, as 10.02 leaves Montenevera's",
+        "args": {
+          "sticks": [
+            [0, 0, 1000],
+            [0, -1, 3000],
+            [0, 0, 3000]
+          ]
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "mash_until_overworld",
+        "why": "the overworld outside the Gym's door, as the fork's wait_for_overworld; B never starts a talk",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "fly_away",
+        "kind": "fly",
+        "why": "to Montenevera Pokecenter, the first half of the fork's fly away and back, which clears the minimap; the Gym is a short ride from the Pokecenter by it, and the fly snaps to the icon",
+        "args": {
+          "from": "glaseado_gym_pokecenter",
+          "to": "montenevera_pokecenter"
+        }
+      },
+      {
+        "id": "fly_back",
+        "kind": "fly",
+        "why": "back to the Pokecenter by Glaseado Gym, where the fork's walk to the course starts",
+        "args": {
+          "from": "montenevera_pokecenter",
+          "to": "glaseado_gym_pokecenter"
+        }
+      },
+      {
+        "id": "talk_staff",
+        "kind": "walk",
+        "why": "the fork's legs (its radians as headings, 360 - rad x 180 / pi): 305.9 for 1.6 s, then 216.0 pressing A until the course's staff talks, as its walk_forward_until_dialog spamming A",
+        "args": {
+          "legs": [
+            [305.9, 1600],
+            [216.0, 0]
+          ],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "start_run",
+        "kind": "mash_until_overworld",
+        "why": "A through the staff's talk and the yes to start, to the course's overworld, as the fork's mash_button_till_overworld",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "snow_slope_run",
+        "kind": "walk",
+        "why": "the fork's recorded sticks down the slope, stopping at the talk at its end. Each hold here is followed by 800 ms of rest, so the fork's waits are 800 ms shorter on each side (3612 to 2028, 6431 to 4031, 10485 to 9685, the last 12000 to 11200), its 16 ms forward is dropped, its 79 ms gap joins the 753 and 75 ms forwards, and its 1615 ms wait after the back is dropped (the rests cover it, 254 ms early)",
+        "args": {
+          "sticks": [
+            [0, 1, 2412],
+            [0, 0, 2028],
+            [-1, 1, 2861],
+            [0, 1, 309],
+            [0, 0, 4031],
+            [-1, 0, 5081],
+            [0, -1, 961],
+            [0, 1, 907],
+            [0, 0, 9685],
+            [0, 1, 7930],
+            [0, 0, 11200]
+          ]
+        }
+      },
+      {
+        "id": "after_run",
+        "kind": "mash_until_overworld",
+        "why": "the talk at the course's end to the overworld, as the fork's clear_dialog with its prompts (A)",
+        "args": {
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

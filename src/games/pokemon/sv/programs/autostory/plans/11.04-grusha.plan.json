@@ -1,0 +1,142 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 076, PokemonSV_AutoStory_Segment_30.cpp (checkpoint_76), from the end of the Snow Slope Run; the heal is GamePilot's own, as 10.03",
+    "notes": "From the foot of the Snow Slope Run, where 11.03 ends, flies away and back to the Pokecenter by Glaseado Gym and heals, then rides 11.01's legs into the Gym and beats Grusha. Ends in the Gym's lobby with the Ice badge."
+  },
+  "checkpoint": {
+    "id": "11.04-grusha",
+    "title": "Beat Grusha, the Glaseado Gym Leader",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the fly"
+      },
+      {
+        "id": "fly_away",
+        "kind": "fly",
+        "why": "to Montenevera Pokecenter, the first half of the fork's fly away and back, which clears the minimap for the ride; the course ends near the Pokecenter by the Gym, and the fly snaps to the icon",
+        "args": {
+          "from": "glaseado_gym_pokecenter",
+          "to": "montenevera_pokecenter"
+        }
+      },
+      {
+        "id": "fly_back",
+        "kind": "fly",
+        "why": "back to the Pokecenter by Glaseado Gym, where the fork's walk to the Gym starts; the fly lands facing the counter",
+        "args": {
+          "from": "montenevera_pokecenter",
+          "to": "glaseado_gym_pokecenter"
+        }
+      },
+      {
+        "id": "walk_to_counter",
+        "kind": "walk",
+        "why": "north into the nurse's counter, A until her first line, as 10.03: the test can leave the party hurt from wild battles, and Grusha is fought at full HP",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "yes to resting the party, through the heal",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "close",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "land_at_pokecenter",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "back to the flypoint's landing spot, where 11.01's ride to the Gym starts"
+      },
+      {
+        "id": "ride_to_gym",
+        "kind": "walk",
+        "time_limit_s": 600,
+        "why": "11.01's ride from the landing: 133 for 1.2 s off the plaza, 180 for 2.5 s down the slope, 252 for 3 s along its foot, below the Gym's plaza; wild battles start on Flamethrower (move slot 1)",
+        "args": {
+          "by": "ride",
+          "wild_move": 1,
+          "legs": [
+            [133.0, 1180],
+            [180.0, 2500],
+            [252.0, 3010]
+          ]
+        }
+      },
+      {
+        "id": "walk_into_gym",
+        "kind": "walk",
+        "why": "off the ride and on foot toward the minimap's Gym icon into the doors, as 11.01's walk_into_gym (the camera at 180, the push aimed 9 px left of and 5.5 px above the icon)",
+        "args": {
+          "legs": [
+            [180.0, 0]
+          ],
+          "end": "gym_icon_door",
+          "aim_offset_px": [-9.0, -5.5]
+        }
+      },
+      {
+        "id": "talk_receptionist",
+        "kind": "walk",
+        "why": "forward pressing A to the receptionist, as the fork's walk_forward_until_dialog spamming A",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "grusha_battle",
+        "kind": "trainer_battle",
+        "time_limit_s": 1200,
+        "why": "the receptionist's talk (A at its prompt; no battle here means the Snow Slope Run was not in time, as the fork reads it), Grusha's battle and the talk and badge after it, as the fork's clear_dialog to the battle, run_trainer_battle_press_A and mash of A; 600 s for the next screen, as Ryme's. Moves: slot 0 (Torch Song), then 1 (Flamethrower), 3 (Snarl), 2 (Tackle); the lead Terastallizes (Fire) on its first turn, as at Ryme. A potion on the lead under 35% HP",
+        "args": {
+          "confirm_intro": true,
+          "terastallize": true,
+          "moves": [0, 1, 3, 2],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ],
+          "event_timeout_s": 600
+        }
+      },
+      {
+        "id": "after_grusha",
+        "kind": "mash_until_overworld",
+        "why": "the talk and badge after Grusha's battle to the overworld, as the fork's mash of A, in the Gym's lobby",
+        "args": {
+          "b_after_a": true,
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
