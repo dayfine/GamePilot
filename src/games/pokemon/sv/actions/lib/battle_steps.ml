@@ -173,8 +173,8 @@ let back_to_battle_menu () =
   press ~cooldown_ms:settle_ms Wire.B;
   ignore (wait_until ~timeout_ms:move_open_timeout_ms battle_menu)
 
-let move_or_action_menu () =
-  if Option.is_some (move_menu ()) then Some `Move
+let move_or_action_menu ?(move = move_menu) () =
+  if Option.is_some (move ()) then Some `Move
   else if Option.is_some (battle_menu ()) then Some `Action
   else None
 
@@ -252,14 +252,22 @@ let pick_move_slot ~log ~double ~turn ~terastallize ~terastallized slot =
     back_to_battle_menu ();
     B.Refused)
 
+(* The move menu (A on Battle), or one already up with PP digits: an intro A
+   landing as the action menu fades in opens it (Grusha, 11.04 testing-2). *)
+let open_move_menu () =
+  let shown () = Option.bind (read_frame ()) Battle_move_menu.shown_with_pp in
+  match wait_until ~timeout_ms:settle_ms (move_or_action_menu ~move:shown) with
+  | Some `Move -> true
+  | Some `Action | None ->
+      ignore (step_cursor ~read:battle_menu ~max_steps:4 0);
+      press ~cooldown_ms:settle_ms Wire.A;
+      Option.is_some (wait_until ~timeout_ms:move_open_timeout_ms move_menu)
+
 let use_move ~log ~double ~turn ~terastallize ~terastallized ~slot ~target:_
     ~expect:_ =
-  ignore (step_cursor ~read:battle_menu ~max_steps:4 0);
-  press ~cooldown_ms:settle_ms Wire.A;
-  match wait_until ~timeout_ms:move_open_timeout_ms move_menu with
-  | None -> B.Not_done "SV move menu did not open"
-  | Some _ ->
-      pick_move_slot ~log ~double ~turn ~terastallize ~terastallized slot
+  if open_move_menu () then
+    pick_move_slot ~log ~double ~turn ~terastallize ~terastallized slot
+  else B.Not_done "SV move menu did not open"
 
 let active_hp_low () =
   Option.fold ~none:false ~some:Battle_hp.is_low (read_frame ())
