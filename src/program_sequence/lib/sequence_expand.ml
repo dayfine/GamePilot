@@ -44,9 +44,20 @@ let own_option_decl seq (d : F.option_decl) :
            d.key d.selects)
   | vals -> Ok (make_some_of d vals)
 
+let repeat_key = "repeat"
+let max_repeat = 100
+
+let repeat_decl : Run_options.declared =
+  {
+    key = repeat_key;
+    value = Int_range (1, max_repeat);
+    presence = Default "1";
+    doc = "times to repeat the selected iterations";
+  }
+
 let own_option_decls seq =
   let rec go acc = function
-    | [] -> Ok (List.rev acc)
+    | [] -> Ok (List.rev (repeat_decl :: acc))
     | d :: rest ->
         let* decl = own_option_decl seq d in
         go (decl :: acc) rest
@@ -70,7 +81,9 @@ let add_step_decls ~blocked acc (s : F.step_spec) =
 
 let step_program_decls (seq : F.t) =
   let fixed = step_fixed_keys seq in
-  let own_keys = List.map (fun (d : F.option_decl) -> d.key) seq.options in
+  let own_keys =
+    repeat_key :: List.map (fun (d : F.option_decl) -> d.key) seq.options
+  in
   List.fold_left (add_step_decls ~blocked:(fixed @ own_keys)) [] seq.steps
 
 let declared_options seq =
@@ -116,7 +129,9 @@ let check_duplicate_keys pairs =
   go [] pairs
 
 let split_options (seq : F.t) pairs =
-  let own_keys = List.map (fun (d : F.option_decl) -> d.key) seq.options in
+  let own_keys =
+    repeat_key :: List.map (fun (d : F.option_decl) -> d.key) seq.options
+  in
   List.partition (fun (k, _) -> List.mem k own_keys) pairs
 
 let replace_one acc (k, v) =
@@ -197,6 +212,10 @@ let expand_all (seq : F.t) iterations passthrough =
     steps;
   }
 
+let repeat_list n xs =
+  let rec go acc k = if k <= 0 then acc else go (xs @ acc) (k - 1) in
+  go [] n
+
 let expand seq ~options =
   let* () = check_duplicate_keys options in
   let* own_decls = own_option_decls seq in
@@ -207,7 +226,8 @@ let expand seq ~options =
       (fun acc p -> Result.bind acc (fun () -> check_passthrough seq p))
       (Ok ()) passthrough
   in
-  let iterations = filter_iterations seq own_opts in
+  let repeat = Option.value (Run_options.int own_opts repeat_key) ~default:1 in
+  let iterations = filter_iterations seq own_opts |> repeat_list repeat in
   if iterations = [] then
     Error ("sequence " ^ seq.id ^ ": no for_each iterations match the options")
   else Ok (expand_all seq iterations passthrough)
