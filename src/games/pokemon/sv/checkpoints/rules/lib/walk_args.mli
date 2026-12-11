@@ -11,6 +11,9 @@ type stick_move = {
   x : float;
       (** Left stick X in [[-1., 1.]] (negative left, positive right). *)
   y : float;  (** Left stick Y in [[-1., 1.]] (negative down, positive up). *)
+  right_stick : float * float;
+      (** Right stick (camera) [(x, y)], each in [[-1., 1.]]; [(0., 0.)],
+          centred, unless a plan's item is [[x, y, right x, right y, ms]]. *)
   hold_ms : int;
       (** How long the stick is held: 800 ms released after under [Sticks], none
           under [Timed_sticks]. *)

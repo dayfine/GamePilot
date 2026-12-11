@@ -143,10 +143,24 @@ let mash_plan_button submit ~button ~duration_ms ~wait_ms =
   mash submit (plan_button button) duration_ms;
   if wait_ms > 0 then wait submit wait_ms
 
-let stick_move submit ~release_ms
-    ({ x; y; hold_ms; jump } : Sv_rules.Walk_args.stick_move) =
+(* A centred right stick is left out of the press ([None]): the daemon
+   centres it. *)
+let right_tilt = function
+  | 0., 0. -> Ok None
+  | rx, ry -> Result.map Option.some (Wire.stick rx ry)
+
+let stick_move_press ~release_ms
+    ({ x; y; right_stick; hold_ms; jump } : Sv_rules.Walk_args.stick_move) =
   let buttons = if jump then [ Wire.B ] else [] in
-  if hold_ms > 0 then stick_with ~buttons submit (x, y) ~hold_ms ~release_ms
+  match (Wire.stick x y, right_tilt right_stick) with
+  | Ok left, Ok right_stick when hold_ms > 0 ->
+      Some
+        (Wire.press ~left_stick:left ?right_stick ~hold_ms
+           ~cooldown_ms:release_ms buttons)
+  | _ -> None
+
+let stick_move submit ~release_ms move =
+  Option.iter (fun p -> submit [ p ]) (stick_move_press ~release_ms move)
 
 let wait_for ~submit ~now ~read ~timeout_ms check =
   let deadline = now () +. float_of_int timeout_ms in

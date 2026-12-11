@@ -1,5 +1,13 @@
 type leg = Engine_rules.Stick_leg.t = { angle_deg : float; walk_ms : int }
-type stick_move = { x : float; y : float; hold_ms : int; jump : bool }
+
+type stick_move = {
+  x : float;
+  y : float;
+  right_stick : float * float;
+  hold_ms : int;
+  jump : bool;
+}
+
 type point = { x : float; y : float }
 
 type waypoint = {
@@ -111,8 +119,14 @@ let waypoint_text (w : waypoint) =
 let start_text (p : point) = Printf.sprintf "start(%.0f,%.0f)" p.x p.y
 let dash_from_text px = Printf.sprintf "dash_from(%.0f)" px
 
-let stick_text ({ x; y; hold_ms; jump } : stick_move) =
-  Printf.sprintf "stick(%.1f,%.1f,%dms%s)" x y hold_ms
+let right_stick_text = function
+  | 0., 0. -> ""
+  | rx, ry -> Printf.sprintf ",right(%.1f,%.1f)" rx ry
+
+let stick_text ({ x; y; right_stick; hold_ms; jump } : stick_move) =
+  Printf.sprintf "stick(%.1f,%.1f%s,%dms%s)" x y
+    (right_stick_text right_stick)
+    hold_ms
     (if jump then ", jump" else "")
 
 let path_words = function

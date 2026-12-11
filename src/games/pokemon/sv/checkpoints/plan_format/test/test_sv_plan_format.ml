@@ -44,6 +44,7 @@ type route = Sv_rules.Walk_args.route = {
 type stick_move = Sv_rules.Walk_args.stick_move = {
   x : float;
   y : float;
+  right_stick : float * float;
   hold_ms : int;
   jump : bool;
 }
@@ -660,7 +661,17 @@ let decode_cases =
                by = Ride;
                recenter = false;
                wild_move = None;
-               path = Sticks [ { x = 0.; y = 1.; hold_ms = 500; jump = false } ];
+               path =
+                 Sticks
+                   [
+                     {
+                       x = 0.;
+                       y = 1.;
+                       right_stick = (0., 0.);
+                       hold_ms = 500;
+                       jump = false;
+                     };
+                   ];
                until = None;
              });
     "by ride, recentered with L first"
@@ -767,11 +778,55 @@ let decode_cases =
                path =
                  Timed_sticks
                    [
-                     { x = 0.; y = 1.; hold_ms = 2412; jump = false };
-                     { x = 0.; y = 0.; hold_ms = 3612; jump = false };
+                     {
+                       x = 0.;
+                       y = 1.;
+                       right_stick = (0., 0.);
+                       hold_ms = 2412;
+                       jump = false;
+                     };
+                     {
+                       x = 0.;
+                       y = 0.;
+                       right_stick = (0., 0.);
+                       hold_ms = 3612;
+                       jump = false;
+                     };
                    ];
                until = None;
              });
+    "timed sticks with the right stick: [lx, ly, rx, ry, ms]"
+    >:: decodes_to "walk"
+          {|{"timed_sticks": [[0, 1, -0.5, 0.25, 120], [1, 0, 300]]}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               wild_move = None;
+               path =
+                 Timed_sticks
+                   [
+                     {
+                       x = 0.;
+                       y = 1.;
+                       right_stick = (-0.5, 0.25);
+                       hold_ms = 120;
+                       jump = false;
+                     };
+                     {
+                       x = 1.;
+                       y = 0.;
+                       right_stick = (0., 0.);
+                       hold_ms = 300;
+                       jump = false;
+                     };
+                   ];
+               until = None;
+             });
+    "a right stick tilt past 1 refused"
+    >:: refused "walk" {|{"timed_sticks": [[0, 1, 0, 1.5, 120]]}|}
+          "sticks[0] must be [x, y, hold_ms] or [x, y, right x, right y, \
+           hold_ms], each tilt in [-1, 1].";
     "timed sticks beside sticks refused"
     >:: refused "walk"
           {|{"sticks": [[0, 1, 100]], "timed_sticks": [[0, 1, 100]]}|}
@@ -787,8 +842,20 @@ let decode_cases =
                path =
                  Sticks
                    [
-                     { x = -1.; y = 0.; hold_ms = 3200; jump = false };
-                     { x = 0.; y = -1.; hold_ms = 2400; jump = false };
+                     {
+                       x = -1.;
+                       y = 0.;
+                       right_stick = (0., 0.);
+                       hold_ms = 3200;
+                       jump = false;
+                     };
+                     {
+                       x = 0.;
+                       y = -1.;
+                       right_stick = (0., 0.);
+                       hold_ms = 2400;
+                       jump = false;
+                     };
                    ];
                until = None;
              });
@@ -804,11 +871,41 @@ let decode_cases =
                path =
                  Sticks
                    [
-                     { x = 0.; y = 1.; hold_ms = 2000; jump = false };
-                     { x = 0.; y = -1.; hold_ms = 0; jump = false };
-                     { x = -1.; y = 0.; hold_ms = 300; jump = false };
-                     { x = 1.; y = 0.; hold_ms = 400; jump = false };
-                     { x = 0.5; y = 0.5; hold_ms = 600; jump = false };
+                     {
+                       x = 0.;
+                       y = 1.;
+                       right_stick = (0., 0.);
+                       hold_ms = 2000;
+                       jump = false;
+                     };
+                     {
+                       x = 0.;
+                       y = -1.;
+                       right_stick = (0., 0.);
+                       hold_ms = 0;
+                       jump = false;
+                     };
+                     {
+                       x = -1.;
+                       y = 0.;
+                       right_stick = (0., 0.);
+                       hold_ms = 300;
+                       jump = false;
+                     };
+                     {
+                       x = 1.;
+                       y = 0.;
+                       right_stick = (0., 0.);
+                       hold_ms = 400;
+                       jump = false;
+                     };
+                     {
+                       x = 0.5;
+                       y = 0.5;
+                       right_stick = (0., 0.);
+                       hold_ms = 600;
+                       jump = false;
+                     };
                    ];
                until = None;
              });
@@ -820,7 +917,17 @@ let decode_cases =
                by = Ride;
                recenter = false;
                wild_move = None;
-               path = Sticks [ { x = 0.; y = 1.; hold_ms = 1600; jump = true } ];
+               path =
+                 Sticks
+                   [
+                     {
+                       x = 0.;
+                       y = 1.;
+                       right_stick = (0., 0.);
+                       hold_ms = 1600;
+                       jump = true;
+                     };
+                   ];
                until = None;
              });
     "sticks by camera-relative degrees, the shared stick leg"
@@ -837,7 +944,7 @@ let decode_cases =
                    (List.map
                       (fun (deg, hold_ms, jump) ->
                         let x, y = tilt deg in
-                        { x; y; hold_ms; jump })
+                        { x; y; right_stick = (0., 0.); hold_ms; jump })
                       [
                         (0., 100, false);
                         (90., 200, false);
