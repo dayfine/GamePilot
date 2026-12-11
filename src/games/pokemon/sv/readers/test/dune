@@ -588,3 +588,9 @@
   gamepilot.switch
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_map_ground)
+ (modules test_map_ground)
+ (deps ../../assets/maps/poco_path.pgm)
+ (libraries ounit2 matchers gamepilot.sv_readers))
