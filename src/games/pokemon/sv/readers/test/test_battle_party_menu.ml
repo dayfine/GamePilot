@@ -15,7 +15,10 @@
    (seq 17837) and 99.81 testing-12 (seq 13518, 13535) and -13 (seq 17776);
    and Scarlet's Flamethrower close-ups on Montenevera's night stage that are
    no list, from 2026-12-10's 10.02 testing-3 (seq 4661, 4665), -4 (seq 3482,
-   4843, 8278, 8296) and -5 (seq 4757, 6128, 6133, 8311). *)
+   4843, 8278, 8296) and -5 (seq 4757, 6128, 6133, 8311). Violet's list after
+   the partner fainted in a double, the cursor on Skeledirge, its icon in slot
+   0's box, from 2026-12-10's 10.03 testing-3 (seq 10779, 11857, 12845, 13001)
+   and 10.02 testing-8 (seq 14135, 15110). *)
 
 open OUnit2
 open Matchers
@@ -249,6 +252,62 @@ let flamethrower_flashes =
     ];
   ]
 
+(* Violet's send-in list after the partner fainted in Ryme's and MC Sledge's
+   doubles: Skeledirge (slot 0, in battle) under the cursor, its icon in the
+   box: green's stddev 1.70 to 2.20 times red's, as a fire's gradient, but
+   blue's 9.4 to 13.4. Slot 1 the fainted partner, slot 2 Gardevoir. *)
+let skeledirge_party_lists =
+  [
+    [
+      ((245.73, 186.55, 2.06), (21.53, 36.62, 9.43));
+      ((35.57, 56.42, 80.76), (26.32, 24.72, 22.07));
+      ((32.18, 53.23, 78.51), (0.42, 0.61, 1.45));
+      ((104.03, 99.93, 120.1), (9.57, 12.63, 18.91));
+      ((100.86, 102.09, 119.99), (13.25, 9.47, 8.83));
+      ((62.34, 75.55, 101.69), (7.4, 5.14, 3.6));
+    ];
+    [
+      ((251.8, 218.6, 12.69), (16.36, 35.85, 13.38));
+      ((35.57, 56.42, 80.76), (26.31, 24.71, 22.06));
+      ((32.18, 53.23, 78.51), (0.42, 0.61, 1.45));
+      ((103.78, 99.78, 119.7), (9.42, 12.58, 18.72));
+      ((100.84, 102.09, 119.98), (13.26, 9.47, 8.84));
+      ((62.32, 75.53, 101.67), (7.4, 5.14, 3.61));
+    ];
+    [
+      ((245.72, 186.6, 2.03), (21.46, 36.57, 9.38));
+      ((35.83, 56.76, 80.83), (26.23, 24.64, 21.97));
+      ((36.21, 57.88, 81.99), (4.72, 4.67, 4.15));
+      ((97.24, 94.66, 117.13), (10.92, 11.58, 15.3));
+      ((101.87, 104.42, 121.62), (12.01, 9.12, 8.21));
+      ((65.01, 77.09, 103.25), (7.29, 5.43, 3.92));
+    ];
+    [
+      ((251.81, 219.45, 13.48), (16.44, 36.14, 13.23));
+      ((36.41, 57.75, 81.32), (26.4, 24.54, 22.04));
+      ((32.48, 53.78, 78.79), (0.69, 1.02, 1.41));
+      ((104.83, 101.99, 120.12), (8.58, 11.82, 18.48));
+      ((103.47, 106.89, 123.54), (11.08, 8.32, 7.67));
+      ((68.59, 80.64, 105.26), (6.89, 5.07, 4.07));
+    ];
+    [
+      ((245.39, 186.3, 2.03), (21.51, 36.53, 9.37));
+      ((41.49, 63.35, 92.78), (39.42, 36.43, 31.37));
+      ((43.2, 62.29, 91.35), (4.9, 5.12, 6.93));
+      ((75.06, 109.4, 153.4), (0.87, 0.75, 1.18));
+      ((66.22, 99.24, 145.03), (1.01, 1.42, 1.59));
+      ((55.38, 81.9, 122.29), (7.06, 7.86, 8.51));
+    ];
+    [
+      ((251.76, 218.55, 12.69), (16.42, 35.86, 13.22));
+      ((42.32, 63.32, 90.67), (39.25, 36.42, 31.65));
+      ((39.56, 60.41, 88.84), (2.36, 2.3, 3.68));
+      ((72.81, 99.68, 136.47), (0.92, 1.19, 1.41));
+      ((66.83, 91.95, 132.64), (0.54, 0.67, 1.32));
+      ((59.3, 80.89, 115.66), (4.57, 5.35, 5.57));
+    ];
+  ]
+
 let clamp v = Float.min 255. (Float.max 0. v)
 
 (* The capture-card shifts of dev/reader_fixtures/shift_frame.py, applied to a
@@ -352,6 +411,18 @@ let test_named_party_lists _ =
         (is_some_and (equal_to ~printer:string_of_int slot)))
     named_party_lists named_party_slots
 
+let test_skeledirge_party_lists _ =
+  List.iter
+    (fun (name, shift) ->
+      List.iter
+        (fun frame ->
+          assert_that
+            (name, Battle_party_menu.read (shifted shift frame))
+            (pair (equal_to name)
+               (is_some_and (equal_to ~printer:string_of_int 0))))
+        skeledirge_party_lists)
+    shifts
+
 let test_flamethrower_rejected _ =
   List.iter
     (fun (name, shift) ->
@@ -386,6 +457,13 @@ let headroom _ =
     (List.fold_left Float.max 0. solid)
     (List.fold_left Float.min Float.infinity
        (List.filter_map lit_row flamethrower_flashes |> List.map sum_of));
+  let blue rows =
+    List.filter_map lit_row rows |> List.map (fun (_, _, sb) -> sb)
+  in
+  Printf.printf
+    "party list: icon row blue stddev <= %.2f, flamethrower >= %.2f (limit 15.5)\n"
+    (List.fold_left Float.max 0. (blue skeledirge_party_lists))
+    (List.fold_left Float.min Float.infinity (blue flamethrower_flashes));
   assert_that (List.length no)
     (equal_to ~printer:string_of_int (List.length flamethrower_flashes))
 
@@ -398,6 +476,8 @@ let () =
            "rejects non-party combinations" >:: test_non_party_rejected;
            "reads console party lists, shifted too"
            >:: test_recorded_party_lists;
+           "reads the list with Skeledirge's icon under the cursor, shifted too"
+           >:: test_skeledirge_party_lists;
            "rejects a yellow court under Terastallize, shifted too"
            >:: test_tera_court_rejected;
            "reads lists with the Pokemon's name on the row"

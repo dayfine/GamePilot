@@ -11,6 +11,7 @@ val row_id : int -> string
     ({!Evolution_scene}). *)
 
 val read : Effects.measurements -> int option
-(** [Some slot] ([0..5]) when one row is a list's yellow (blue at most 35, solid
-    or no more textured in green than a name on it, unlike a fire move's
-    gradient) and at least one other row is navy; [None] otherwise. *)
+(** [Some slot] ([0..5]) when one row is a list's yellow (blue at most 35,
+    solid, no more textured in green than a name on it, or flat in blue under a
+    Pokémon's icon, unlike a fire move's gradient) and at least one other row is
+    navy; [None] otherwise. *)
