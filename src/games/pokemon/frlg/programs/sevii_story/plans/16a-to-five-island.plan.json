@@ -57,8 +57,7 @@
         "kind": "game_action",
         "action": "fly",
         "args": {
-          "town": "SixIsland",
-          "slot": 3
+          "town": "SixIsland"
         },
         "declared_after": {
           "map": "SixIsland",

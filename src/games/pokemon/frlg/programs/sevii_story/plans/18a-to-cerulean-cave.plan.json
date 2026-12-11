@@ -68,8 +68,7 @@
         "kind": "game_action",
         "action": "fly",
         "args": {
-          "town": "CeruleanCity",
-          "slot": 3
+          "town": "CeruleanCity"
         },
         "declared_after": {
           "place": "cerulean_center_outside"
@@ -146,24 +145,6 @@
         "why": "South down the river into Cerulean City (20, 0), west along row 4, south down column 6 and ashore at (3, 13), to (2, 13), beside the tile (1, 13) below the cave's mouth."
       },
       {
-        "id": "onto_guard_tile",
-        "kind": "step",
-        "args": {
-          "direction": "west"
-        },
-        "declared_after": {
-          "map": "CeruleanCity",
-          "tiles": [
-            [
-              1,
-              13
-            ]
-          ],
-          "facing": "west"
-        },
-        "why": "Onto (1, 13), where the guard stood until Celio's link hid him (FLAG_HIDE_CERULEAN_CAVE_GUARD, set in 17b). The walker's maps still show him there (his hide flag is in neither Scene_only_people nor Scene_removed_people), so no route plans over the tile and this step is taken blind."
-      },
-      {
         "id": "into_cave_mouth",
         "kind": "route",
         "action": "run",
@@ -179,7 +160,7 @@
             "facing": "north"
           }
         },
-        "why": "North into the cave's mouth (1, 12), onto 1F's mat (33, 21). A route, not a blind step: it waits out the warp's fade, so the save after it finds the Start menu: a blind step's Start presses can land mid-fade."
+        "why": "West onto the tile below the mouth (1, 13), where the guard stood until Celio's link hid him, then north into the mouth (1, 12), onto 1F's mat (33, 21). A route, not a blind step: it waits out the warp's fade, so the save after it finds the Start menu: a blind step's Start presses can land mid-fade."
       }
     ]
   }

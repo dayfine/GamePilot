@@ -6,7 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "From a step inside the warehouse after 16b. The planner does not walk spin floors (Frlg_steps), so the way is tapped tile by tile: a spin tile slides the player on until a stop tile or a wall (Tap_walk.slide_spin), worked out on PokemonSimulation's map. Each grunt stands on the only way, so each is fought where the walk meets them. Ends on the stop (22, 17).",
+    "notes": "From a step inside the warehouse after 16b. The planner does not walk spin floors (Frlg_steps), so the way is tapped tile by tile: a spin tile slides the player on until a stop tile or a wall (Tap_walk.slide_spin). Each grunt stands on the only way, so each is fought where the walk meets them. Ends on the stop (22, 17).",
     "postconditions": {
       "position": {
         "map": "FiveIsland_RocketWarehouse",

@@ -3558,7 +3558,7 @@ no repeat
 == sevii_story/plans/16a-to-five-island.plan.json
 frlg 16a-to-five-island from SixIsland_DottedHole_SapphireRoom (7, 8) east: 3 game_action, 2 route, 1 heal
 escape_rope: [use_item] game_action {"item":"escape-rope"} => SixIsland_RuinValley (24, 25)
-fly_six_island: [fly] game_action {"town":"SixIsland","slot":3} => SixIsland (11, 12) south
+fly_six_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
 to_six_island_sailor: [run] route to SixIsland_Harbor (8, 5) south
 sail_five_island: [ferry] game_action {"to":"FiveIsland"} => FiveIsland_Harbor (8, 5) south
 to_nurse: [run] route to FiveIsland_PokemonCenter_1F (7, 4) north
@@ -3640,16 +3640,15 @@ position OneIsland_PokemonCenter_1F (15, 7) north
 item sapphire x0
 no repeat
 == sevii_story/plans/18a-to-cerulean-cave.plan.json
-frlg 18a-to-cerulean-cave from OneIsland_PokemonCenter_1F (15, 7) north: 5 route, 3 game_action, 1 heal, 1 step
+frlg 18a-to-cerulean-cave from OneIsland_PokemonCenter_1F (15, 7) north: 5 route, 3 game_action, 1 heal
 to_one_island_sailor: [run] route to OneIsland_Harbor (8, 5) south
 sail_vermilion: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
-fly_cerulean: [fly] game_action {"town":"CeruleanCity","slot":3} => CeruleanCity (22, 20) south
+fly_cerulean: [fly] game_action {"town":"CeruleanCity"} => CeruleanCity (22, 20) south
 to_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
 heal: heal
 route24_bank: [run] route to Route24 (8, 15) south
 surf_river: [surf] game_action {} => Route24 (8, 16) south
 beside_guard_tile: [run] route to CeruleanCity (2, 13) west
-onto_guard_tile: step west => CeruleanCity (1, 13) west
 into_cave_mouth: [run] route to CeruleanCave_1F (33, 21) north
 retries 0
 postconditions:

@@ -84,7 +84,7 @@
             "facing": "south"
           }
         },
-        "why": "Straight down column 12 to the sea (12, 35): a hold to the water's edge, where a hold sized to stop on row 31 ran a tile on in the sim. The Rocket at (11, 27) is gone since the second Admin's win."
+        "why": "Straight down column 12 to the sea (12, 35): a hold to the water's edge, which the water stops, so no count of tiles has to be right. The Rocket at (11, 27) is gone since the second Admin's win."
       },
       {
         "id": "to_five_island_sailor",

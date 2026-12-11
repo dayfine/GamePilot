@@ -113,7 +113,7 @@
           "if_held": true
         },
         "skip_if": ["bag_has_item:super-repel:1"],
-        "why": "B1F's wild Pokémon are Lv 52-67: with the Lv 65 lead a repel keeps off all but the Lv 67 Kadabra and Ditto (10% of B1F's encounters), so the cave's lowest floor is walked under one. A Max Repel when no Super Repel is held."
+        "why": "B1F's wild Pokémon are Lv 52-67: a repel keeps off every wild Pokémon below the lead's level, so the cave's lowest floor is walked under one. A Max Repel when no Super Repel is held."
       },
       {
         "id": "super_repel_b1f",
