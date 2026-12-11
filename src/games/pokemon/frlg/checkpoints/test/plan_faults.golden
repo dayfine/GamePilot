@@ -2916,23 +2916,33 @@ to_four_island_sailor: warp no-op: 1 variants, 0 fail
 to_four_island_sailor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == sevii_story/plans/15b-water-path.plan.json
 to_water_path_end: wild battle: 6 variants, 0 fail
-to_water_path_end: wild battle, flash missed: 6 variants, 6 fail; first: wild step 1 (SixIsland_WaterPath (9, 59)): FAILED: on SixIsland_WaterPath (8, 62) west, reckoned on SixIsland_WaterPath (3, 90) west
+to_water_path_end: wild battle, flash missed: 6 variants, 6 fail; first: wild step 1 (SixIsland_WaterPath (9, 59)): FAILED: on SixIsland_WaterPath (8, 62) west, reckoned on SixIsland_WaterPath (3, 91) west
 to_water_path_end: late warp fade: 1 variants, 0 fail
 to_water_path_end: slow fade-in after every warp: 1 variants, 0 fail
 to_water_path_end: warp no-op once: 1 variants, 0 fail
 to_water_path_end: warp no-op: 1 variants, 0 fail
-to_water_path_end: dropped turn tap: 6 variants, 3 fail; first: turn tap 7: FAILED: on SixIsland_WaterPath (9, 67) west, reckoned on SixIsland_WaterPath (3, 90) west
-to_water_path_end: wild battle, flash seen late: 4 variants, 1 fail; first: wild step 13 (SixIsland_WaterPath (16, 71)): FAILED: walk_short: south 11: the screen moved 0 of 11 tiles: the walk ended short of the leg's end, and no one wanders onto it.
+to_water_path_end: dropped turn tap: 6 variants, 2 fail; first: turn tap 7: FAILED: on SixIsland_WaterPath (9, 67) west, reckoned on SixIsland_WaterPath (3, 91) west
+to_water_path_end: wild battle, flash seen late: 4 variants, 1 fail; first: wild step 13 (SixIsland_WaterPath (16, 71)): FAILED: walk_short: west 4: the screen moved 0 of 4 tiles: the walk ended short of the leg's end, and no one wanders onto it.
 == sevii_story/plans/15c-ruin-valley-door.plan.json
-to_ruin_valley_east_wall: wild battle: 4 variants, 0 fail
-to_ruin_valley_east_wall: wild battle, flash missed: 4 variants, 3 fail; first: wild step 1 (SixIsland_RuinValley (44, 10)): FAILED: on SixIsland_RuinValley (44, 10) west, reckoned on SixIsland_RuinValley (36, 10) west
-to_ruin_valley_east_wall: wild battle, flash seen late: 3 variants, 0 fail
-to_ruin_valley_east_wall: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 8 (SixIsland_RuinValley (37, 10)): FAILED: on SixIsland_RuinValley (37, 10) west, reckoned on SixIsland_RuinValley (36, 10) west
-west_column_south: wild battle: 11 variants, 0 fail
-west_column_south: wild battle, flash missed: 11 variants, 10 fail; first: wild step 1 (SixIsland_RuinValley (36, 9)): FAILED: on SixIsland_RuinValley (28, 9) south, reckoned on SixIsland_RuinValley (7, 24) south
-west_column_south: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on SixIsland_RuinValley (28, 9) south, reckoned on SixIsland_RuinValley (7, 24) south
-west_column_south: wild battle, flash seen late: 6 variants, 2 fail; first: wild step 7 (SixIsland_RuinValley (32, 7)): FAILED: on SixIsland_RuinValley (8, 10) south, reckoned on SixIsland_RuinValley (7, 24) south
-west_column_south: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 28 (SixIsland_RuinValley (7, 23)): FAILED: on SixIsland_RuinValley (7, 23) south, reckoned on SixIsland_RuinValley (7, 24) south
+to_ruin_valley_east_wall: wild battle: 3 variants, 0 fail
+to_ruin_valley_east_wall: wild battle, flash missed: 3 variants, 2 fail; first: wild step 1 (SixIsland_RuinValley (43, 11)): FAILED: on SixIsland_RuinValley (43, 11) west, reckoned on SixIsland_RuinValley (37, 11) west
+to_ruin_valley_east_wall: wild battle, flash seen late: 2 variants, 0 fail
+to_ruin_valley_east_wall: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 6 (SixIsland_RuinValley (38, 11)): FAILED: on SixIsland_RuinValley (38, 11) west, reckoned on SixIsland_RuinValley (37, 11) west
+grass_north_wall: wild battle: 3 variants, 0 fail
+grass_north_wall: wild battle, flash missed: 3 variants, 2 fail; first: wild step 1 (SixIsland_RuinValley (37, 10)): FAILED: on SixIsland_RuinValley (37, 10) north, reckoned on SixIsland_RuinValley (37, 6) north
+grass_north_wall: dropped turn tap: 1 variants, 0 fail
+grass_north_wall: wild battle, flash seen late: 2 variants, 0 fail
+grass_north_wall: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 4 (SixIsland_RuinValley (37, 7)): FAILED: on SixIsland_RuinValley (37, 7) north, reckoned on SixIsland_RuinValley (37, 6) north
+grass_west_wall: wild battle: 7 variants, 0 fail
+grass_west_wall: wild battle, flash missed: 7 variants, 5 fail; first: wild step 4 (SixIsland_RuinValley (33, 6)): FAILED: on SixIsland_RuinValley (33, 6) west, reckoned on SixIsland_RuinValley (14, 6) west
+grass_west_wall: dropped turn tap: 1 variants, 0 fail
+grass_west_wall: wild battle, flash seen late: 4 variants, 0 fail
+grass_west_wall: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 16 (SixIsland_RuinValley (15, 6)): FAILED: on SixIsland_RuinValley (15, 6) west, reckoned on SixIsland_RuinValley (14, 6) west
+west_column_south: wild battle: 5 variants, 0 fail
+west_column_south: wild battle, flash missed: 5 variants, 4 fail; first: wild step 1 (SixIsland_RuinValley (10, 7)): FAILED: a violation on the way: the D-pad held west into a battle.
+west_column_south: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on SixIsland_RuinValley (11, 9) south, reckoned on SixIsland_RuinValley (7, 24) south
+west_column_south: wild battle, flash seen late: 3 variants, 0 fail
+west_column_south: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 11 (SixIsland_RuinValley (7, 23)): FAILED: on SixIsland_RuinValley (7, 23) south, reckoned on SixIsland_RuinValley (7, 24) south
 up_the_west_stairs: wild battle: 7 variants, 1 fail; first: wild step 7 (SixIsland_RuinValley (12, 31)): FAILED: on SixIsland_RuinValley (11, 20) north, reckoned on SixIsland_RuinValley (15, 19) north
 up_the_west_stairs: wild battle, flash missed: 7 variants, 7 fail; first: wild step 1 (SixIsland_RuinValley (8, 24)): FAILED: on SixIsland_RuinValley (8, 20) north, reckoned on SixIsland_RuinValley (15, 19) north
 up_the_west_stairs: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on SixIsland_RuinValley (13, 29) north, reckoned on SixIsland_RuinValley (15, 19) north
@@ -3007,12 +3017,12 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 1 fail; first: wild step 3 (Route10 (12, 8)): FAILED: on Route10 (12, 8) north, not the target
-== wild battle: 1346 variants, 190 fail, on 99 route events
-== wild battle, flash missed: 1346 variants, 1198 fail, on 178 route events
+== wild battle: 1349 variants, 190 fail, on 99 route events
+== wild battle, flash missed: 1349 variants, 1198 fail, on 180 route events
 == late warp fade: 322 variants, 0 fail, on 0 route events
 == slow fade-in after every warp: 322 variants, 0 fail, on 0 route events
 == warp no-op once: 474 variants, 42 fail, on 33 route events
 == warp no-op: 474 variants, 0 fail, on 0 route events
-== dropped turn tap: 1725 variants, 828 fail, on 539 route events
-== wild battle, flash seen late: 833 variants, 158 fail, on 75 route events
-== wild battle seen after a hold to a wall: 249 variants, 249 fail, on 97 route events
+== dropped turn tap: 1727 variants, 827 fail, on 539 route events
+== wild battle, flash seen late: 835 variants, 156 fail, on 74 route events
+== wild battle seen after a hold to a wall: 251 variants, 251 fail, on 99 route events

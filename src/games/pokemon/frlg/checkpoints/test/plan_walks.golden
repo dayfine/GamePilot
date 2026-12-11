@@ -1129,9 +1129,11 @@ below_lorelei_row: ok, on FourIsland_IcefallCave_Back (12, 19) north
 == sevii_story/plans/15a-to-six-island.plan.json
 to_four_island_sailor: ok, on FourIsland_Harbor (8, 5) south
 == sevii_story/plans/15b-water-path.plan.json
-to_water_path_end: ok (no trainer on the sim), on SixIsland_WaterPath (3, 90) west
+to_water_path_end: ok (no trainer on the sim), on SixIsland_WaterPath (3, 91) west
 == sevii_story/plans/15c-ruin-valley-door.plan.json
-to_ruin_valley_east_wall: ok (no trainer on the sim), on SixIsland_RuinValley (36, 10) west
+to_ruin_valley_east_wall: ok (no trainer on the sim), on SixIsland_RuinValley (37, 11) west
+grass_north_wall: ok (no trainer on the sim), on SixIsland_RuinValley (37, 6) north
+grass_west_wall: ok (no trainer on the sim), on SixIsland_RuinValley (14, 6) west
 west_column_south: ok (no trainer on the sim), on SixIsland_RuinValley (7, 24) south
 up_the_west_stairs: ok (no trainer on the sim), on SixIsland_RuinValley (15, 19) north
 plateau_east_wall: ok (no trainer on the sim), on SixIsland_RuinValley (29, 14) east
@@ -1156,4 +1158,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 962 route events: 801 ok, 27 failed, 134 not walked
+== 964 route events: 803 ok, 27 failed, 134 not walked
