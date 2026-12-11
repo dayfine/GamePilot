@@ -239,7 +239,23 @@
 # each redacted to the probed box by redact_frame.py with KEEP
 # 'sv\.minimap_destination') probed with Minimap_destination_marker
 # (write_probe_spec.exe destination-marker), the two templates beside the
-# spec, shifted as the radar's. And fixtures/battle-blackout.probes.jsonl and
+# spec, shifted as the radar's. And fixtures/battle-move-pp.probes.jsonl and
+# its .shifted.probes.jsonl: images/battle-move-pp (console A's run frames of
+# 2026-12-03 to 12-11: move menus, Scarlet in Traditional Chinese at 1080p on
+# a court and Violet in English, at 1080p on a plain and 640 wide on grass,
+# Iono's stage, Montenevera's gym and Ryme's double, the cursor on slots 0 to
+# 2 and on a move with no PP; action menus with the cursor on Battle, four at
+# 1080p from failure.png or a capture (Ryme's double, the Olive Roll arena, a
+# Team Star base, a field at night), and Ryme's target screen; PNG, each
+# redacted to the probed boxes by redact_frame.py with KEEP 'sv\.battle_')
+# probed with Battle_menu's and Battle_move_menu's rows and PP pills
+# (write_probe_spec.exe battle-menu), shifted as the radar's.
+# fixtures/battle-move-pp-wire.probes.jsonl is not remade here: it holds
+# readings console A's daemon measured in Ryme's double (10.03 testing-4 to
+# 19, 2026-12-10), cut from the runs' wire logs, each frame's battle-menu
+# probes: the 30 move menus (cursor on slot 0, 2 or 3) whose pills 2 and 3
+# are least textured and the 30 action menus whose are most.
+# And fixtures/battle-blackout.probes.jsonl and
 # its .shifted.probes.jsonl: images/battle-blackout (console A's run frames
 # of 2026-12-06 to 12-10, 640 wide: the loss's line on black, printing and
 # finished, in English and Traditional Chinese, and what is no loss: the
@@ -686,6 +702,18 @@ cp "$here"/images/minimap-destination-marker/*.png "$dm/frames"
 (cd "$dm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/destination-marker.shifted.probes.jsonl"
 
+bv="$work/battle-move-pp"
+mkdir -p "$bv/shifted"
+for dir in "$bv" "$bv/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" battle-menu > "$dir/spec.json"
+done
+cp "$here"/images/battle-move-pp/*.png "$bv"
+(cd "$bv" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/battle-move-pp.probes.jsonl"
+(cd "$here/images/battle-move-pp" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$bv/shifted" $(ls *.png))
+(cd "$bv/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/battle-move-pp.shifted.probes.jsonl"
 bbo="$work/battle-blackout"
 mkdir -p "$bbo/shifted"
 for dir in "$bbo" "$bbo/shifted"; do

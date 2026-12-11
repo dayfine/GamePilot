@@ -119,6 +119,21 @@
   image_probe_fixtures))
 
 (test
+ (name test_battle_move_pp)
+ (modules test_battle_move_pp)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  yojson
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_battle_move_menu)
  (modules test_battle_move_menu)
  (deps
