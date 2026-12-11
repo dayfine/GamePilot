@@ -2512,6 +2512,110 @@ to_summit_boulder_1: wild battle seen after a hold to a wall: 16 variants, 0 fai
 to_summit_boulder_3: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on MtEmber_Summit (9, 11) north, not the target
 to_summit_boulder_4_west: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on MtEmber_Summit (7, 9) north, not the target
 to_moltres: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/78-switch-natu.plan.json
+natu.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+natu.to_vermilion_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+natu.to_spot: wild battle: 7 variants, 1 fail; first: wild step 16 (SixIsland_RuinValley (43, 11)): FAILED: on SixIsland_RuinValley (43, 11) west, reckoned on SixIsland_RuinValley (42, 11) west
+natu.to_spot: wild battle, flash missed: 7 variants, 6 fail; first: wild step 1 (SixIsland_WaterPath (9, 59)): FAILED: on SixIsland_WaterPath (8, 62) west, reckoned on SixIsland_RuinValley (42, 11) west
+natu.to_spot: late warp fade: 1 variants, 0 fail
+natu.to_spot: slow fade-in after every warp: 1 variants, 0 fail
+natu.to_spot: warp no-op once: 1 variants, 0 fail
+natu.to_spot: warp no-op: 1 variants, 0 fail
+natu.to_spot: dropped turn tap: 6 variants, 2 fail; first: turn tap 7: FAILED: on SixIsland_WaterPath (9, 67) west, reckoned on SixIsland_RuinValley (42, 11) west
+natu.to_spot: wild battle, flash seen late: 4 variants, 1 fail; first: wild step 13 (SixIsland_WaterPath (16, 71)): FAILED: walk_blocked: 0 of 13 tiles walked west after 3 holds again: something stands in the way.
+natu.to_harbor: late warp fade: 1 variants, 0 fail
+natu.to_harbor: slow fade-in after every warp: 1 variants, 0 fail
+natu.to_harbor: warp no-op once: 1 variants, 0 fail
+natu.to_harbor: warp no-op: 1 variants, 0 fail
+natu.to_pc: late warp fade: 1 variants, 0 fail
+natu.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+natu.to_pc: warp no-op once: 1 variants, 0 fail
+natu.to_pc: warp no-op: 1 variants, 0 fail
+natu.to_pc: dropped turn tap: 4 variants, 0 fail
+natu.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
+natu.outside: late warp fade: 1 variants, 0 fail
+natu.outside: slow fade-in after every warp: 1 variants, 0 fail
+natu.outside: warp no-op once: 1 variants, 0 fail
+natu.outside: warp no-op: 1 variants, 0 fail
+natu.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/79-switch-yanma.plan.json
+yanma.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+yanma.to_vermilion_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+yanma.to_spot: wild battle: 7 variants, 1 fail; first: wild step 16 (SixIsland_RuinValley (43, 11)): FAILED: on SixIsland_RuinValley (43, 11) west, reckoned on SixIsland_RuinValley (42, 11) west
+yanma.to_spot: wild battle, flash missed: 7 variants, 6 fail; first: wild step 1 (SixIsland_WaterPath (9, 59)): FAILED: on SixIsland_WaterPath (8, 62) west, reckoned on SixIsland_RuinValley (42, 11) west
+yanma.to_spot: late warp fade: 1 variants, 0 fail
+yanma.to_spot: slow fade-in after every warp: 1 variants, 0 fail
+yanma.to_spot: warp no-op once: 1 variants, 0 fail
+yanma.to_spot: warp no-op: 1 variants, 0 fail
+yanma.to_spot: dropped turn tap: 6 variants, 2 fail; first: turn tap 7: FAILED: on SixIsland_WaterPath (9, 67) west, reckoned on SixIsland_RuinValley (42, 11) west
+yanma.to_spot: wild battle, flash seen late: 4 variants, 1 fail; first: wild step 13 (SixIsland_WaterPath (16, 71)): FAILED: walk_blocked: 0 of 13 tiles walked west after 3 holds again: something stands in the way.
+yanma.to_harbor: late warp fade: 1 variants, 0 fail
+yanma.to_harbor: slow fade-in after every warp: 1 variants, 0 fail
+yanma.to_harbor: warp no-op once: 1 variants, 0 fail
+yanma.to_harbor: warp no-op: 1 variants, 0 fail
+yanma.to_pc: late warp fade: 1 variants, 0 fail
+yanma.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+yanma.to_pc: warp no-op once: 1 variants, 0 fail
+yanma.to_pc: warp no-op: 1 variants, 0 fail
+yanma.to_pc: dropped turn tap: 4 variants, 0 fail
+yanma.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
+yanma.outside: late warp fade: 1 variants, 0 fail
+yanma.outside: slow fade-in after every warp: 1 variants, 0 fail
+yanma.outside: warp no-op once: 1 variants, 0 fail
+yanma.outside: warp no-op: 1 variants, 0 fail
+yanma.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/80-switch-wooper.plan.json
+wooper.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+wooper.to_vermilion_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+wooper.to_spot: wild battle: 7 variants, 1 fail; first: wild step 16 (SixIsland_RuinValley (43, 11)): FAILED: on SixIsland_RuinValley (43, 11) west, reckoned on SixIsland_RuinValley (42, 11) west
+wooper.to_spot: wild battle, flash missed: 7 variants, 6 fail; first: wild step 1 (SixIsland_WaterPath (9, 59)): FAILED: on SixIsland_WaterPath (8, 62) west, reckoned on SixIsland_RuinValley (42, 11) west
+wooper.to_spot: late warp fade: 1 variants, 0 fail
+wooper.to_spot: slow fade-in after every warp: 1 variants, 0 fail
+wooper.to_spot: warp no-op once: 1 variants, 0 fail
+wooper.to_spot: warp no-op: 1 variants, 0 fail
+wooper.to_spot: dropped turn tap: 6 variants, 2 fail; first: turn tap 7: FAILED: on SixIsland_WaterPath (9, 67) west, reckoned on SixIsland_RuinValley (42, 11) west
+wooper.to_spot: wild battle, flash seen late: 4 variants, 1 fail; first: wild step 13 (SixIsland_WaterPath (16, 71)): FAILED: walk_blocked: 0 of 13 tiles walked west after 3 holds again: something stands in the way.
+wooper.to_harbor: late warp fade: 1 variants, 0 fail
+wooper.to_harbor: slow fade-in after every warp: 1 variants, 0 fail
+wooper.to_harbor: warp no-op once: 1 variants, 0 fail
+wooper.to_harbor: warp no-op: 1 variants, 0 fail
+wooper.to_pc: late warp fade: 1 variants, 0 fail
+wooper.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+wooper.to_pc: warp no-op once: 1 variants, 0 fail
+wooper.to_pc: warp no-op: 1 variants, 0 fail
+wooper.to_pc: dropped turn tap: 4 variants, 0 fail
+wooper.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
+wooper.outside: late warp fade: 1 variants, 0 fail
+wooper.outside: slow fade-in after every warp: 1 variants, 0 fail
+wooper.outside: warp no-op once: 1 variants, 0 fail
+wooper.outside: warp no-op: 1 variants, 0 fail
+wooper.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/81-switch-wobbuffet.plan.json
+wobbuffet.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+wobbuffet.to_vermilion_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+wobbuffet.to_spot: wild battle: 7 variants, 1 fail; first: wild step 16 (SixIsland_RuinValley (43, 11)): FAILED: on SixIsland_RuinValley (43, 11) west, reckoned on SixIsland_RuinValley (42, 11) west
+wobbuffet.to_spot: wild battle, flash missed: 7 variants, 6 fail; first: wild step 1 (SixIsland_WaterPath (9, 59)): FAILED: on SixIsland_WaterPath (8, 62) west, reckoned on SixIsland_RuinValley (42, 11) west
+wobbuffet.to_spot: late warp fade: 1 variants, 0 fail
+wobbuffet.to_spot: slow fade-in after every warp: 1 variants, 0 fail
+wobbuffet.to_spot: warp no-op once: 1 variants, 0 fail
+wobbuffet.to_spot: warp no-op: 1 variants, 0 fail
+wobbuffet.to_spot: dropped turn tap: 6 variants, 2 fail; first: turn tap 7: FAILED: on SixIsland_WaterPath (9, 67) west, reckoned on SixIsland_RuinValley (42, 11) west
+wobbuffet.to_spot: wild battle, flash seen late: 4 variants, 1 fail; first: wild step 13 (SixIsland_WaterPath (16, 71)): FAILED: walk_blocked: 0 of 13 tiles walked west after 3 holds again: something stands in the way.
+wobbuffet.to_harbor: late warp fade: 1 variants, 0 fail
+wobbuffet.to_harbor: slow fade-in after every warp: 1 variants, 0 fail
+wobbuffet.to_harbor: warp no-op once: 1 variants, 0 fail
+wobbuffet.to_harbor: warp no-op: 1 variants, 0 fail
+wobbuffet.to_pc: late warp fade: 1 variants, 0 fail
+wobbuffet.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+wobbuffet.to_pc: warp no-op once: 1 variants, 0 fail
+wobbuffet.to_pc: warp no-op: 1 variants, 0 fail
+wobbuffet.to_pc: dropped turn tap: 4 variants, 0 fail
+wobbuffet.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
+wobbuffet.outside: late warp fade: 1 variants, 0 fail
+wobbuffet.outside: slow fade-in after every warp: 1 variants, 0 fail
+wobbuffet.outside: warp no-op once: 1 variants, 0 fail
+wobbuffet.outside: warp no-op: 1 variants, 0 fail
+wobbuffet.outside: dropped turn tap: 1 variants, 0 fail
 == mail_glitch/plans/01-celadon-setup.plan.json
 to_coin_case_man: late warp fade: 1 variants, 0 fail
 to_coin_case_man: slow fade-in after every warp: 1 variants, 0 fail
@@ -3113,12 +3217,12 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
-== wild battle: 1496 variants, 124 fail, on 62 route events
-== wild battle, flash missed: 1496 variants, 1030 fail, on 167 route events
-== late warp fade: 332 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 332 variants, 0 fail, on 0 route events
-== warp no-op once: 489 variants, 40 fail, on 31 route events
-== warp no-op: 489 variants, 0 fail, on 0 route events
-== dropped turn tap: 1789 variants, 856 fail, on 553 route events
-== wild battle, flash seen late: 915 variants, 122 fail, on 44 route events
+== wild battle: 1524 variants, 128 fail, on 66 route events
+== wild battle, flash missed: 1524 variants, 1054 fail, on 171 route events
+== late warp fade: 348 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 348 variants, 0 fail, on 0 route events
+== warp no-op once: 505 variants, 40 fail, on 31 route events
+== warp no-op: 505 variants, 0 fail, on 0 route events
+== dropped turn tap: 1857 variants, 884 fail, on 569 route events
+== wild battle, flash seen late: 931 variants, 126 fail, on 48 route events
 == wild battle seen after a hold to a wall: 296 variants, 62 fail, on 42 route events

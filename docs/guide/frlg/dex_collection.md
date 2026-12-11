@@ -90,9 +90,15 @@ Runs on: mGBA, the Switch (in its GBA app).
   a re-sleep) and Luxury Balls, Lv 100 Blastoise in slot 4 as the wall. Run it with
   `--options target=specific-list --options species=mewtwo`.
 - `77-leave-cerulean-cave` uses an Escape Rope out to Cerulean City.
+- `78-switch-natu` to `81-switch-wobbuffet` catch Natu, Yanma, Wooper (FireRed) and Wobbuffet in
+  Six Island's Ruin Valley. Each flies to Vermilion, sails there on the Seagallop and walks over
+  the Water Path into the valley's east grass. After the catch it flies back to Six Island and
+  sails home, and it stores the catch at Vermilion's Center.
+- Bring the Rainbow Pass with Six Island visited ([Sevii Story](sevii_story.md) `15a`) and a
+  Surf user. No repel is used: the walk runs from wild battles, two tiles into the grass.
 
 <!-- generated:needs -->
-- 3 free party slots (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea, articuno in 32-articuno, pidgey in 33-switch-pidgey, rattata in 34-switch-rattata, caterpie in 35-switch-caterpie, metapod in 36-switch-metapod, weedle in 37-switch-weedle, kakuna in 38-switch-kakuna, nidoran-m in 39-switch-nidoran-m, nidoran-f in 40-switch-nidoran-f, mankey in 41-switch-mankey, zubat in 42-switch-zubat, geodude in 43-switch-geodude, spearow in 44-switch-spearow, abra in 45-switch-abra, electabuzz in 46-switch-electabuzz, gastly in 47-switch-gastly, haunter in 48-switch-haunter, cubone in 49-switch-cubone, doduo in 50-switch-doduo, venonat in 51-switch-venonat, gloom in 52-switch-gloom, pidgeotto in 53-switch-pidgeotto, ditto in 54-switch-ditto, porygon in 55-switch-porygon, fearow in 56-switch-fearow, raticate in 57-switch-raticate, arbok in 58-switch-arbok, golbat in 59-switch-golbat, machop in 60-switch-machop, machoke in 61-switch-machoke, onix in 62-switch-onix, marowak in 63-switch-marowak, primeape in 64-switch-primeape, magikarp in 65-switch-magikarp, poliwag in 66-switch-poliwag, poliwhirl in 67-switch-poliwhirl, gyarados in 68-switch-gyarados, seadra in 69-switch-seadra, krabby in 71-switch-krabby, moltres in 74-moltres, mewtwo in 76-mewtwo)
+- 4 free party slots (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea, articuno in 32-articuno, pidgey in 33-switch-pidgey, rattata in 34-switch-rattata, caterpie in 35-switch-caterpie, metapod in 36-switch-metapod, weedle in 37-switch-weedle, kakuna in 38-switch-kakuna, nidoran-m in 39-switch-nidoran-m, nidoran-f in 40-switch-nidoran-f, mankey in 41-switch-mankey, zubat in 42-switch-zubat, geodude in 43-switch-geodude, spearow in 44-switch-spearow, abra in 45-switch-abra, electabuzz in 46-switch-electabuzz, gastly in 47-switch-gastly, haunter in 48-switch-haunter, cubone in 49-switch-cubone, doduo in 50-switch-doduo, venonat in 51-switch-venonat, gloom in 52-switch-gloom, pidgeotto in 53-switch-pidgeotto, ditto in 54-switch-ditto, porygon in 55-switch-porygon, fearow in 56-switch-fearow, raticate in 57-switch-raticate, arbok in 58-switch-arbok, golbat in 59-switch-golbat, machop in 60-switch-machop, machoke in 61-switch-machoke, onix in 62-switch-onix, marowak in 63-switch-marowak, primeape in 64-switch-primeape, magikarp in 65-switch-magikarp, poliwag in 66-switch-poliwag, poliwhirl in 67-switch-poliwhirl, gyarados in 68-switch-gyarados, seadra in 69-switch-seadra, krabby in 71-switch-krabby, moltres in 74-moltres, mewtwo in 76-mewtwo, natu in 78-switch-natu, yanma in 79-switch-yanma, wooper in 80-switch-wooper, wobbuffet in 81-switch-wobbuffet)
 - blastoise in the party (party_swap)
 - parasect in the party (party_swap)
 - a member holds no Mail (pc_deposit)
@@ -105,11 +111,11 @@ Runs on: mGBA, the Switch (in its GBA app).
 - the rainbow badge (push_boulder)
 - money at least ¥24000 (all the purchases)
 - rare-candy at least x1 (mart_sell)
-- poke-ball at least x1307 (wild_rng)
 - full-heal at least x6 (heal_party)
 - hyper-potion at least x6 (heal_party)
 - luxury-ball at least x528 (wild_rng)
 - escape-rope at least x2 (use_item)
+- poke-ball at least x1457 (wild_rng)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -149,11 +155,11 @@ catch the target species (or claim a Game Corner prize) directly.
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 77-leave-cerulean-cave --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 81-switch-wobbuffet --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 77-leave-cerulean-cave --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 77-leave-cerulean-cave
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 81-switch-wobbuffet --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 81-switch-wobbuffet
 ```
 <!-- /generated -->
 
@@ -239,8 +245,12 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 75-leave-mt-ember | From Moltres's spot on Mt. Ember Summit: Escape Rope out to Mt. Ember's exterior, outdoors for Fly |
 | 76-mewtwo | In front of Mewtwo in Cerulean Cave B1F: hard reset timed for a shiny Mewtwo, caught in a Luxury Ball, summary star checked, saved |
 | 77-leave-cerulean-cave | From Mewtwo's spot in Cerulean Cave B1F: Escape Rope out to Cerulean City, outdoors for Fly |
+| 78-switch-natu | From anywhere outdoors in Kanto: Natu in Six Island's Ruin Valley (25% grass, Lv 15-20) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
+| 79-switch-yanma | From anywhere outdoors in Kanto: Yanma in Six Island's Ruin Valley (10% grass, Lv 18) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
+| 80-switch-wooper | From anywhere outdoors in Kanto: Wooper in Six Island's Ruin Valley (10% grass, Lv 15, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
+| 81-switch-wobbuffet | From anywhere outdoors in Kanto: Wobbuffet in Six Island's Ruin Valley (5% grass, Lv 25) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 
-<!-- plans: 1c189a392af4 -->
+<!-- plans: fe2fe2fc3a02 -->
 <!-- /generated -->
 
 
@@ -326,6 +336,10 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 75-leave-mt-ember | escape-rope at least x1 (use_item); at the start, MtEmber_Summit |
 | 76-mewtwo | a free party slot; parasect in the party (party_swap); full-heal at least x2 (heal_party); hyper-potion at least x2 (heal_party); luxury-ball at least x300 (static_rng); at the start, CeruleanCave_B1F |
 | 77-leave-cerulean-cave | escape-rope at least x1 (use_item); at the start, CeruleanCave_B1F |
+| 78-switch-natu | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 79-switch-yanma | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x45 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 80-switch-wooper | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 81-switch-wobbuffet | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## How many of each

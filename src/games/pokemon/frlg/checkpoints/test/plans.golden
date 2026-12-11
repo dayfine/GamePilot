@@ -3047,6 +3047,102 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/78-switch-natu.plan.json
+frlg 78-switch-natu from anywhere outdoors: 9 game_action, 8 route, 1 heal
+natu.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+natu.off_aide_row: [run] route to VermilionCity (15, 8) south
+natu.east_on_row_8: [run] route to VermilionCity (24, 8) east
+natu.to_vermilion_sailor: [run] route to VermilionCity (24, 32) south
+natu.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
+natu.to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers
+natu.save_before: [save_game] game_action {}
+natu.catch: [wild_rng] game_action {"method":"grass","species":"natu","location":"ruin_valley"} time_limit_s 3600
+natu.save_catch: [save_game] game_action {}
+natu.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
+natu.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
+natu.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+natu.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+natu.evolve: [evolve_catch] game_action {"species":"natu"} time_limit_s 1200
+natu.deposit: [pc_deposit] game_action {"species":["natu"],"evolved":true}
+natu.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+natu.heal: heal
+natu.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/79-switch-yanma.plan.json
+frlg 79-switch-yanma from anywhere outdoors: 9 game_action, 8 route, 1 heal
+yanma.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+yanma.off_aide_row: [run] route to VermilionCity (15, 8) south
+yanma.east_on_row_8: [run] route to VermilionCity (24, 8) east
+yanma.to_vermilion_sailor: [run] route to VermilionCity (24, 32) south
+yanma.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
+yanma.to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers
+yanma.save_before: [save_game] game_action {}
+yanma.catch: [wild_rng] game_action {"method":"grass","species":"yanma","location":"ruin_valley"} time_limit_s 3600
+yanma.save_catch: [save_game] game_action {}
+yanma.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
+yanma.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
+yanma.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+yanma.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+yanma.evolve: [evolve_catch] game_action {"species":"yanma"} time_limit_s 1200
+yanma.deposit: [pc_deposit] game_action {"species":["yanma"],"evolved":true}
+yanma.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+yanma.heal: heal
+yanma.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/80-switch-wooper.plan.json
+frlg 80-switch-wooper from anywhere outdoors: 9 game_action, 8 route, 1 heal
+wooper.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+wooper.off_aide_row: [run] route to VermilionCity (15, 8) south
+wooper.east_on_row_8: [run] route to VermilionCity (24, 8) east
+wooper.to_vermilion_sailor: [run] route to VermilionCity (24, 32) south
+wooper.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
+wooper.to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers
+wooper.save_before: [save_game] game_action {}
+wooper.catch: [wild_rng] game_action {"method":"grass","species":"wooper","location":"ruin_valley"} time_limit_s 3600
+wooper.save_catch: [save_game] game_action {}
+wooper.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
+wooper.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
+wooper.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+wooper.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+wooper.evolve: [evolve_catch] game_action {"species":"wooper"} time_limit_s 1200
+wooper.deposit: [pc_deposit] game_action {"species":["wooper"],"evolved":true}
+wooper.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+wooper.heal: heal
+wooper.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/81-switch-wobbuffet.plan.json
+frlg 81-switch-wobbuffet from anywhere outdoors: 9 game_action, 8 route, 1 heal
+wobbuffet.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+wobbuffet.off_aide_row: [run] route to VermilionCity (15, 8) south
+wobbuffet.east_on_row_8: [run] route to VermilionCity (24, 8) east
+wobbuffet.to_vermilion_sailor: [run] route to VermilionCity (24, 32) south
+wobbuffet.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
+wobbuffet.to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers
+wobbuffet.save_before: [save_game] game_action {}
+wobbuffet.catch: [wild_rng] game_action {"method":"grass","species":"wobbuffet","location":"ruin_valley"} time_limit_s 3600
+wobbuffet.save_catch: [save_game] game_action {}
+wobbuffet.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
+wobbuffet.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
+wobbuffet.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+wobbuffet.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+wobbuffet.evolve: [evolve_catch] game_action {"species":"wobbuffet"} time_limit_s 1200
+wobbuffet.deposit: [pc_deposit] game_action {"species":["wobbuffet"],"evolved":true}
+wobbuffet.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+wobbuffet.heal: heal
+wobbuffet.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolve.plan.json
 frlg 01-evolve from (no start): 1 game_action
 evolve: [evolve_member] game_action {} time_limit_s 1200

@@ -452,6 +452,12 @@
       "stand": [11, 6],
       "facing": "north"
     },
+    "ruin_valley_east_grass": {
+      "map": "SixIsland_RuinValley",
+      "object": {"not_in_maps": "Ruin Valley's east grass (x 37 to 43, y 5 to 13) on row 11, its second grass tile west from the Water Path's row 91, with grass on all four sides"},
+      "stand": [42, 11],
+      "facing": "west"
+    },
     "saffron_center_outside": {
       "map": "SaffronCity",
       "object": {"warp": "warp_6", "to_map": "SaffronCity_PokemonCenter_1F"},
@@ -504,6 +510,18 @@
       "map": "SeafoamIslands_B1F",
       "object": {"not_in_maps": "where a drop through Seafoam Islands 1F's east hole (30, 8) lands the player (warp_10), facing south as every drop leaves them; B1F's second boulder appears at (30, 8) once 1F's second boulder fell"},
       "stand": [29, 8],
+      "facing": "south"
+    },
+    "six_island_center_outside": {
+      "map": "SixIsland",
+      "object": {"warp": "warp_1", "to_map": "SixIsland_PokemonCenter_1F"},
+      "stand": [11, 12],
+      "facing": "south"
+    },
+    "six_island_harbor_sailor": {
+      "map": "SixIsland_Harbor",
+      "object": {"npc": "SixIsland_Harbor_EventScript_Sailor"},
+      "stand": [8, 5],
       "facing": "south"
     },
     "two_island_game_corner_outside": {

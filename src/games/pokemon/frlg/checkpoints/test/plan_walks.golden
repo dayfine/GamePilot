@@ -1008,6 +1008,42 @@ to_summit_boulder_1: ok (no trainer on the sim), on MtEmber_Summit (10, 13) nort
 to_summit_boulder_3: ok, on MtEmber_Summit (9, 11) west
 to_summit_boulder_4_west: ok, on MtEmber_Summit (7, 9) east
 to_moltres: ok, on MtEmber_Summit (9, 7) north
+== dex_collection/plans/78-switch-natu.plan.json
+natu.off_aide_row: ok, on VermilionCity (15, 8) south
+natu.east_on_row_8: ok, on VermilionCity (24, 8) east
+natu.to_vermilion_sailor: ok, on VermilionCity (24, 32) south
+natu.to_spot: ok (no trainer on the sim), on SixIsland_RuinValley (42, 11) west
+natu.to_harbor: ok, on SixIsland_Harbor (8, 5) south
+natu.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+natu.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+natu.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/79-switch-yanma.plan.json
+yanma.off_aide_row: ok, on VermilionCity (15, 8) south
+yanma.east_on_row_8: ok, on VermilionCity (24, 8) east
+yanma.to_vermilion_sailor: ok, on VermilionCity (24, 32) south
+yanma.to_spot: ok (no trainer on the sim), on SixIsland_RuinValley (42, 11) west
+yanma.to_harbor: ok, on SixIsland_Harbor (8, 5) south
+yanma.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+yanma.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+yanma.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/80-switch-wooper.plan.json
+wooper.off_aide_row: ok, on VermilionCity (15, 8) south
+wooper.east_on_row_8: ok, on VermilionCity (24, 8) east
+wooper.to_vermilion_sailor: ok, on VermilionCity (24, 32) south
+wooper.to_spot: ok (no trainer on the sim), on SixIsland_RuinValley (42, 11) west
+wooper.to_harbor: ok, on SixIsland_Harbor (8, 5) south
+wooper.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+wooper.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+wooper.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/81-switch-wobbuffet.plan.json
+wobbuffet.off_aide_row: ok, on VermilionCity (15, 8) south
+wobbuffet.east_on_row_8: ok, on VermilionCity (24, 8) east
+wobbuffet.to_vermilion_sailor: ok, on VermilionCity (24, 32) south
+wobbuffet.to_spot: ok (no trainer on the sim), on SixIsland_RuinValley (42, 11) west
+wobbuffet.to_harbor: ok, on SixIsland_Harbor (8, 5) south
+wobbuffet.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+wobbuffet.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+wobbuffet.outside: ok, on VermilionCity (15, 7) south
 == mail_glitch/plans/01-celadon-setup.plan.json
 to_coin_case_man: ok, on CeladonCity_Restaurant (2, 2) west
 to_4f_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
@@ -1190,4 +1226,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 988 route events: 822 ok, 31 failed, 135 not walked
+== 1020 route events: 854 ok, 31 failed, 135 not walked
