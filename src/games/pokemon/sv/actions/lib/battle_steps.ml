@@ -25,7 +25,8 @@ let move_menu () = Option.bind (read_frame ()) Battle_move_menu.read
 let probes ?(with_hp = false) ?(confirm_intro = false) ?(double = false)
     ?(end_on_dialog = false) ?(wild = false) ~picture () =
   Overworld.probes ~picture
-  @ (if confirm_intro || end_on_dialog then Battle_intro.probes ~picture else [])
+  @ (if confirm_intro || end_on_dialog then Battle_intro.probes ~picture
+     else Battle_blackout.probes ~picture)
   @ (if wild then Yes_no.probes ~picture else [])
   @ Battle_menu.probes ~picture
   @ Battle_move_menu.probes ~picture
