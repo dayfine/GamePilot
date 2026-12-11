@@ -38,7 +38,7 @@ val trainer_battle_watch_ms : int
 
 val message_delay_ms : console:bool -> int
 (** From the step that set a message off to its box being seen: 125 on mGBA, 250
-    on the console, each measured on Repel messages ending running legs. *)
+    on the console. *)
 
 type delays = { flash_ms : int; message_ms : int }
 (** A wild battle's flash and a message's box, each from the step that set it
