@@ -116,6 +116,12 @@
       "stand": [7, 4],
       "facing": "north"
     },
+    "five_island_nurse": {
+      "map": "FiveIsland_PokemonCenter_1F",
+      "object": {"npc": "FiveIsland_PokemonCenter_1F_EventScript_Nurse"},
+      "stand": [7, 4],
+      "facing": "north"
+    },
     "fuchsia_center_outside": {
       "map": "FuchsiaCity",
       "object": {"warp": "warp_6", "to_map": "FuchsiaCity_PokemonCenter_1F"},

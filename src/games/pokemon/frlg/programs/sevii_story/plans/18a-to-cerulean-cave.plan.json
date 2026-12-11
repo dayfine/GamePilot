@@ -1,0 +1,161 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From below Celio after 17b (FLAG_HIDE_CERULEAN_CAVE_GUARD set), with a Fly user and a Surf user. The cave's mouth (1, 12) is reached only over water: Surf from Route 24's west bank (8, 15) down the river. Ends on the cave's mat (33, 21).",
+    "postconditions": {
+      "position": {
+        "map": "CeruleanCave_1F",
+        "tiles": [
+          [33, 21]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "18a-to-cerulean-cave",
+    "title": "The Seagallop to Vermilion, Fly to Cerulean, healed; Surf down the river into Cerulean Cave",
+    "start": {
+      "map": "OneIsland_PokemonCenter_1F",
+      "tiles": [
+        [15, 7]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "to_one_island_sailor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "one_island_harbor_sailor"
+          }
+        },
+        "why": "Out of the Center and south into the harbor, above the sailor (8, 6)."
+      },
+      {
+        "id": "sail_vermilion",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "VermilionCity"
+        },
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [23, 32]
+          ]
+        },
+        "why": "The top row of the Rainbow Pass's page: VERMILION."
+      },
+      {
+        "id": "fly_cerulean",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "CeruleanCity"
+        },
+        "declared_after": {
+          "place": "cerulean_center_outside"
+        },
+        "why": "Fly to Cerulean City, below its Pokemon Center's door."
+      },
+      {
+        "id": "to_nurse",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "cerulean_nurse"
+          }
+        },
+        "why": "Into the Center, to its nurse."
+      },
+      {
+        "id": "heal",
+        "kind": "heal",
+        "why": "Full HP and PP before the cave."
+      },
+      {
+        "id": "route24_bank",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route24",
+            "tiles": [
+              [8, 15]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "Out, north through Cerulean onto Route 24 up column 10, west to the bank (8, 15) above the river (8, 16). The bridge's trainers are beaten since the main story."
+      },
+      {
+        "id": "surf_river",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {},
+        "declared_after": {
+          "map": "Route24",
+          "tiles": [
+            [8, 16]
+          ],
+          "facing": "south"
+        },
+        "why": "Surf south onto the river."
+      },
+      {
+        "id": "beside_guard_tile",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCity",
+            "tiles": [
+              [2, 13]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "South down the river into Cerulean City (20, 0), west along row 4, south down column 6 and ashore at (3, 13), to (2, 13), beside the tile (1, 13) below the cave's mouth."
+      },
+      {
+        "id": "onto_guard_tile",
+        "kind": "step",
+        "args": {
+          "direction": "west"
+        },
+        "declared_after": {
+          "map": "CeruleanCity",
+          "tiles": [
+            [1, 13]
+          ],
+          "facing": "west"
+        },
+        "why": "Onto (1, 13), where the guard stood until Celio's link hid him (FLAG_HIDE_CERULEAN_CAVE_GUARD, set in 17b). The walker's maps still show him there (his hide flag is in neither Scene_only_people nor Scene_removed_people), so no route plans over the tile and this step is taken blind."
+      },
+      {
+        "id": "into_cave_mouth",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "declared_after": {
+          "map": "CeruleanCave_1F",
+          "tiles": [
+            [33, 21]
+          ],
+          "facing": "north"
+        },
+        "why": "North into the cave's mouth (1, 12), onto 1F's mat (33, 21)."
+      }
+    ]
+  }
+}

@@ -1120,6 +1120,34 @@ slide_to_west_wall: ok, on FourIsland_IcefallCave_1F (2, 17) west
 to_entrance_bank: ok, on FourIsland_IcefallCave_Entrance (12, 22) east
 below_falls: ok, on FourIsland_IcefallCave_Entrance (17, 21) north
 below_lorelei_row: ok, on FourIsland_IcefallCave_Back (12, 19) north
+== sevii_story/plans/16a-to-five-island.plan.json
+to_six_island_sailor: ok, on SixIsland_Harbor (8, 5) south
+to_nurse: ok, on FiveIsland_PokemonCenter_1F (7, 4) north
+== sevii_story/plans/16b-meadow-warehouse-door.plan.json
+below_warehouse_door: ok (no trainer on the sim), on FiveIsland_Meadow (12, 22) north
+into_warehouse: not walked: no start pose: door_open (talk_check) declares no single-tile end
+== sevii_story/plans/16c-warehouse-spinners.plan.json
+to_grunt_west: FAILED: bad legs: no step west from (20, 22)
+below_grunt_middle: FAILED: bad legs: no step south from (10, 7)
+above_grunt_east: FAILED: bad legs: no step west from (14, 11)
+to_east_stop: FAILED: bad legs: no step south from (18, 16)
+== sevii_story/plans/16d-warehouse-gideon.plan.json
+before_admin_line: ok, on FiveIsland_RocketWarehouse (23, 16) east
+below_admin_m: ok, on FiveIsland_RocketWarehouse (25, 12) north
+below_gideon: ok, on FiveIsland_RocketWarehouse (27, 5) north
+== sevii_story/plans/17a-to-celio-with-sapphire.plan.json
+meadow_south_shore: ok, on FiveIsland_Meadow (12, 34) south
+to_five_island_sailor: ok, on FiveIsland_Harbor (8, 5) south
+below_celio: ok, on OneIsland_PokemonCenter_1F (15, 7) north
+== sevii_story/plans/18a-to-cerulean-cave.plan.json
+to_one_island_sailor: ok, on OneIsland_Harbor (8, 5) south
+to_nurse: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
+route24_bank: ok, on Route24 (8, 15) south
+beside_guard_tile: ok, on CeruleanCity (2, 13) west
+== sevii_story/plans/18b-mewtwo-front.plan.json
+onto_1f_bank: ok, on CeruleanCave_1F (36, 13) north
+to_b1f_bank: ok, on CeruleanCave_B1F (17, 19) south
+below_mewtwo: ok, on CeruleanCave_B1F (7, 13) north
 == supplies/plans/su-01.plan.json
 lavender_mart_clerk: ok, on LavenderTown_Mart (4, 3) west
 out_of_lavender_mart: ok, on LavenderTown (20, 16) south
@@ -1137,4 +1165,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 947 route events: 786 ok, 27 failed, 134 not walked
+== 968 route events: 802 ok, 31 failed, 135 not walked

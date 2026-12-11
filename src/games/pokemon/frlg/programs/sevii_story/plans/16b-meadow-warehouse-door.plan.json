@@ -1,0 +1,110 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From Five Island's nurse after 16a. The Meadow's three grunts (GRUNT_49 to _51, Lv 48-49) stand across its only way south to the door (12, 21). The door opens on A only with FLAG_LEARNED_YES_NAH_CHANSEY, set by 15d's thief (FiveIsland_Meadow_EventScript_WarehouseDoor). Ends a step inside the warehouse.",
+    "postconditions": {
+      "position": {
+        "map": "FiveIsland_RocketWarehouse",
+        "tiles": [
+          [24, 24]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "16b-meadow-warehouse-door",
+    "title": "Five Island Meadow: three Rockets, both passwords at the warehouse door, into the Rocket Warehouse",
+    "start": {
+      "map": "FiveIsland_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "lead_blastoise",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "blastoise",
+          "role": "sweeper",
+          "target_slot": 1
+        },
+        "why": "The sweeper (--options sweeper=...) leads: the repel goes by the lead's level, and every trainer's battle opens on it."
+      },
+      {
+        "id": "max_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "max-repel",
+          "if_held": true
+        },
+        "skip_if": ["bag_has_item:super-repel:1"],
+        "why": "A Max Repel when no Super Repel is held. If one still lingers, the game keeps it and says so."
+      },
+      {
+        "id": "super_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel",
+          "if_held": true
+        },
+        "why": "A Super Repel when held (with none, the Max Repel before is on)."
+      },
+      {
+        "id": "below_warehouse_door",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FiveIsland_Meadow",
+            "tiles": [
+              [12, 22]
+            ],
+            "facing": "north"
+          },
+          "fight_trainers": true
+        },
+        "why": "Out of the Center, east onto the Meadow (its west edge is Five Island's row 12), north and round by row 6 (column 17 is the only crossing, in grunt _49's south line from (17, 5)), down columns 17 to 19 past grunt _51, who wanders (17..19, 17..19), down to row 32 and up columns 12 and 13 past grunt _50's line (12..14, 27) to below the door. The cut trees (8, 9) and (19, 12) are off the way."
+      },
+      {
+        "id": "enter_passwords",
+        "kind": "talk",
+        "why": "A on the door (a sign, any facing): \"GOLDEEN need log.\" and \"Yes, nah, CHANSEY.\", the door opens with a click (FLAG_UNLOCKED_ROCKET_WAREHOUSE; the Meadow's OnLoad keeps it open)."
+      },
+      {
+        "id": "door_open",
+        "kind": "game_action",
+        "action": "talk_check",
+        "args": {
+          "expect": ["already"]
+        },
+        "why": "Read again, the door says it is already open (FiveIsland_Meadow_Text_WarehouseDoorAlreadyOpen): the proof the passwords took. Before 15d it asks for another password."
+      },
+      {
+        "id": "into_warehouse",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FiveIsland_RocketWarehouse",
+            "tiles": [
+              [24, 24]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "North through the door (12, 21) onto the warehouse's mat (24, 25) and a step in."
+      }
+    ]
+  }
+}

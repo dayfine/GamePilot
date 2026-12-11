@@ -5,6 +5,11 @@ errand and Lostelle's rescue, back to Cinnabar Island; then, with the National P
 Ruby from Mt. Ember and the Rainbow Pass; then HM07 from Four Island's Icefall Cave, taught to
 Blastoise as Waterfall, and up the cave's falls to Lorelei and the Rockets at its back.
 
+After the Dotted Hole (15), Five Island's Rocket Warehouse: the Meadow's Rockets, both passwords at
+the door, the spin floor and its grunts, both Admins and Gideon, who gives the Sapphire back. Celio
+takes it and links with Hoenn, which opens Cerulean Cave; the program walks you down to Mewtwo and
+stops in front of it.
+
 Your save must have turned Bill down when he asked after the Cinnabar Gym, so that he still waits
 in the Center. "What happens" below lists each checkpoint.
 
@@ -25,7 +30,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - the soul badge (surf)
 - the rainbow badge (push_boulder)
 - the volcano badge (waterfall)
-- escape-rope at least x1 (use_item)
+- escape-rope at least x3 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -39,6 +44,8 @@ Also:
 - For 08 to 10, a member that knows Surf and one that knows Strength; for 10, an Escape Rope
   each (in 10 Fly brings you back to One Island). No Rock Smash: every walk goes round the rocks. Super Repels help
   (fewer wild battles mid-walk) but are not required: a repel step with none in the bag is passed by.
+- For 16a and 17a an Escape Rope each; for 18 a member that knows Surf (Route 24's river and the
+  cave's water), and Super or Max Repels for the Meadow and Cerulean Cave.
 - Bring a strong sweeper (default `blastoise`; pass `--options sweeper=SPECIES` for another
   starter): the program moves it to the front before Three Island's Bikers, and it fights every
   trainer battle on its own (see "Known limits").
@@ -62,11 +69,11 @@ stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its 
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.sevii_story --from 01-to-one-island --to 14-icefall-lorelei --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.sevii_story --from 01-to-one-island --to 18b-mewtwo-front --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 14-icefall-lorelei --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 14-icefall-lorelei
+sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 18b-mewtwo-front --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 18b-mewtwo-front
 ```
 <!-- /generated -->
 
@@ -89,8 +96,16 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 12-icefall-hm07 | The rival's scene on Four Island, Surf into Icefall Cave, down through its thin ice and over B1F's ice to HM07 |
 | 13-teach-waterfall | HM07 Waterfall to Blastoise over Bite, in Icefall Cave |
 | 14-icefall-lorelei | Waterfall up Icefall Cave's falls, to the back: Lorelei and the Rockets, one Grunt |
+| 16a-to-five-island | Escape Rope out of the Dotted Hole, Fly to Six Island, the Seagallop to Five Island; healed |
+| 16b-meadow-warehouse-door | Five Island Meadow: three Rockets, both passwords at the warehouse door, into the Rocket Warehouse |
+| 16c-warehouse-spinners | Rocket Warehouse: over the spin floor past three grunts, to the east stop below the Admins |
+| 16d-warehouse-gideon | Rocket Warehouse: both Admins, then Gideon; the Sapphire back |
+| 17a-to-celio-with-sapphire | Escape Rope out of the warehouse, the Seagallop to One Island, below Celio with the Sapphire |
+| 17b-celio-links-hoenn | Celio takes the Sapphire: the Network Machine links with Hoenn |
+| 18a-to-cerulean-cave | The Seagallop to Vermilion, Fly to Cerulean, healed; Surf down the river into Cerulean Cave |
+| 18b-mewtwo-front | Cerulean Cave: 1F, 2F and back down to B1F, below Mewtwo |
 
-<!-- plans: 6b6e05367ad4 -->
+<!-- plans: 20d4def08cc0 -->
 <!-- /generated -->
 
 ## When it stops
@@ -112,13 +127,22 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 12-icefall-hm07 | one of super-repel, max-repel; blastoise in the party (party_swap); a member knows surf (surf); the soul badge (surf); at the start, FourIsland_Harbor |
 | 13-teach-waterfall | blastoise in the party (teach); at the start, FourIsland_IcefallCave_1F |
 | 14-icefall-lorelei | blastoise in the party (party_swap); a member knows surf (surf); a member knows waterfall (waterfall); the soul badge (surf); the volcano badge (waterfall); at the start, FourIsland_IcefallCave_1F |
+| 16a-to-five-island | a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, SixIsland_DottedHole_SapphireRoom |
+| 16b-meadow-warehouse-door | blastoise in the party (party_swap); at the start, FiveIsland_PokemonCenter_1F |
+| 16c-warehouse-spinners | at the start, FiveIsland_RocketWarehouse |
+| 16d-warehouse-gideon | at the start, FiveIsland_RocketWarehouse |
+| 17a-to-celio-with-sapphire | sapphire at least x1 (promised before); escape-rope at least x1 (use_item); at the start, FiveIsland_RocketWarehouse |
+| 17b-celio-links-hoenn | sapphire at least x1 (promised before); at the start, OneIsland_PokemonCenter_1F |
+| 18a-to-cerulean-cave | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); sapphire x0; at the start, OneIsland_PokemonCenter_1F |
+| 18b-mewtwo-front | blastoise in the party (party_swap); a member knows surf (surf); the soul badge (surf); at the start, CeruleanCave_1F |
 <!-- /generated -->
 
 ## Known limits
 
 - Once Celio has given you the Tri-Pass, Bill's PC storage stays off until you reach Three Island's
   port. That is the game's own rule, so a program that uses the PC can't run in between.
-- It stops at the back of Icefall Cave after Lorelei's scene, before the Sapphire. Fly does not cross between Kanto and the Sevii Islands (nor between the Sevii maps for
+- It stops in front of Mewtwo (18b), without a battle: a shiny Mewtwo is a static RNG, which
+  belongs with `dex_collection`'s other legendaries. Fly does not cross between Kanto and the Sevii Islands (nor between the Sevii maps for
   1 to 3, 4 and 5, and 6 and 7). With the Rainbow Pass `ferry` reads both destination pages from
   Vermilion and every Sevii harbor, so a plan can sail anywhere.
 - 11 starts from a Kanto save, outdoors, not from 10's end in One Island's Center: Fly does not
@@ -133,6 +157,14 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
   Golbat, Lv 38) is fought by the first Pokemon alone, as the Bikers are. A Max or Super Repel is
   used when held; without one a wild battle on the Entrance's water can leave the program a tile
   off below the falls.
+- 16 to 18 are drafts not yet run on a console. 16c's spin floor is tapped tile by tile (the route
+  planner does not walk spin tiles). Gideon's Electric team (Lv 46, Voltorb and Electrode may
+  explode) hits a Water sweeper hard, and there is no Center between 16a's heal and Gideon: nine
+  trainers, the Admins up to Lv 55.
+- 17b hands Celio the Sapphire, which starts the roaming beast: run `roaming_rng` from 17a's save
+  instead when you want it shiny.
+- 18a steps blind onto the tile below Cerulean Cave's mouth: the walker's maps still show the guard
+  Celio's link sent away.
 - Keep room in the bag's Items pocket for the Moon Stone: with none, Lostelle's father keeps it and
   the run fails its end check.
 - Bring two Super Repels if you can: without them the run goes on, but a wild battle in Bond
@@ -153,15 +185,15 @@ the Trainer Card: Blaine's win sets it and starts Bill's scene
 one line of Celio's scene. Celio asks for the Ruby only once the National Dex is on
 (`OneIsland_PokemonCenter_1F_EventScript_Celio`): that is the later stages' gate.
 
-**The end.** The program ends when Cerulean Cave opens: Celio takes the Sapphire and the guard
-leaves (`FLAG_HIDE_CERULEAN_CAVE_GUARD`). The roadmap plans the checkpoints after 06, from pret:
+**The end.** The story ends when Cerulean Cave opens: Celio takes the Sapphire and the guard
+leaves (`FLAG_HIDE_CERULEAN_CAVE_GUARD`). 18 proves it by walking in, down to Mewtwo. The roadmap plans the checkpoints after 06, from pret:
 
 | Stage | Planned checkpoints | First missing feature |
 |---|---|---|
 | National Dex and the Ruby | done: 07-celio-asks-for-ruby to 10-rainbow-pass | |
 | Icefall Cave (it moves Ruin Valley's scientist) | done: 11-to-four-island to 14-icefall-lorelei | |
-| The Sapphire | 15-dotted-hole, 16-rocket-warehouse, 17-celio-sapphire | Cut from the party menu, holes, spinners |
-| Proof | 18-cerulean-cave | Surf |
+| The Sapphire | 15-dotted-hole, then drafted: 16a-to-five-island to 17b-celio-links-hoenn | spinners in the planner (16c taps) |
+| Proof | drafted: 18a-to-cerulean-cave, 18b-mewtwo-front | the guard's hide flag (18a steps blind) |
 
 **01, the first trip.** Bill offers it when you leave Cinnabar Gym with the seventh badge; a player
 who said no finds him in the Cinnabar Pokemon Center, even after the Hall of Fame
