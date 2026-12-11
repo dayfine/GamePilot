@@ -9,7 +9,8 @@
   test_switch_rng_calibration
   test_base_stats
   test_rng_miss_search
-  test_rolling_calibrator)
+  test_rolling_calibrator
+  test_egg_search)
  (modules
   fixture_lines
   search_fixture
@@ -22,7 +23,8 @@
   test_switch_rng_calibration
   test_base_stats
   test_rng_miss_search
-  test_rolling_calibrator)
+  test_rolling_calibrator
+  test_egg_search)
  (deps
   (glob_files fixtures/*.txt)
   ../../assets/rng_seeds_mgba_sevii_save.json
@@ -43,3 +45,10 @@
  (libraries ounit2 matchers gamepilot.frlg_rng)
  (preprocess
   (pps ppx_test_matcher)))
+
+(test
+ (name test_egg_search_facts)
+ (modules test_egg_search_facts)
+ (libraries ounit2 matchers gamepilot.frlg_rng)
+ (preprocess
+  (pps ppx_deriving.show)))

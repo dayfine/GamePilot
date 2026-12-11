@@ -11,7 +11,9 @@
 # RESOURCES is a PokemonAutomation Packages Resources folder (default: the
 # third_party/Packages submodule, commit c4603991d). The seed list is cut to
 # its first 300 rows (python3) before the C++ reads it, so the fixture stays
-# small. Commit the regenerated fixtures with the commits used.
+# small. generate_egg_golden.cpp writes egg_search.txt the same way.
+# egg_pokefinder.txt comes from PokeFinder instead (pokefinder_egg3.py).
+# Commit the regenerated fixtures with the commits used.
 set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -42,3 +44,10 @@ clang++ -std=c++23 -O2 -I"$FORK" -I"$SOURCE" -I"$SOURCE/VideoGames" -o "$WORK/ge
   "$FORK/Common/Cpp/Json/JsonTools.cpp" \
   "$HERE/link_stubs.cpp"
 "$WORK/generate_golden" "$HERE/../fixtures" "$WORK/res"
+
+clang++ -std=c++23 -O2 -I"$FORK" -I"$SOURCE" -I"$SOURCE/VideoGames" -o "$WORK/generate_egg_golden" \
+  "$HERE/generate_egg_golden.cpp" \
+  "$SOURCE/Pokemon/Pokemon_AdvRng.cpp" \
+  "$SOURCE/Pokemon/Pokemon_StatsCalculation.cpp" \
+  "$HERE/link_stubs.cpp"
+"$WORK/generate_egg_golden" "$HERE/../fixtures"
