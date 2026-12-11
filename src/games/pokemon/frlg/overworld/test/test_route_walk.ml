@@ -102,6 +102,15 @@ let flash_after_release screen (p : S.press) =
     S.show screen ~at_ms:(p.at_ms + 760) S.Overworld;
     S.show screen ~at_ms:(p.at_ms + 2500) S.Battle)
 
+(* A battle whose flash comes well after a grass leg's release: the watch after
+   every leg sees it (mGBA, 2026-12-10: with no watch the next leg's turn tap
+   came mid-step and walked a tile too many). *)
+let flash_late screen (p : S.press) =
+  if S.holds_dpad p && p.index = 1 then (
+    S.show screen ~at_ms:(p.at_ms + 1500) S.Flash;
+    S.show screen ~at_ms:(p.at_ms + 1560) S.Overworld;
+    S.show screen ~at_ms:(p.at_ms + 3000) S.Battle)
+
 let in_house = place pallet "PalletTown_PlayersHouse_1F" 4 6
 let route1_top = place pallet "Route1" 12 5
 let case name input expectation = { Table_test.name; input; expectation }
@@ -144,6 +153,11 @@ let () =
         "at Route1 (14, 6) south; fled 1; down, down 667, down\n\
          Route: south 3\n\
          Leg: a wild battle after 760ms, about 2 tiles walked, 1 to go.";
+      case "a battle flashing a second after the hold: the watch flees it"
+        (walk ~react:flash_late
+           ~from:(place pallet "Route1" 14 3)
+           (target "Route1" [ (14, 6) ]))
+        "at Route1 (14, 6) south; fled 1; down, down 667";
       case "a message, then a trainer's battle: the walk stops"
         (walk
            ~react:(fun screen p ->
