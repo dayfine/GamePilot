@@ -8,9 +8,13 @@
 type mode =
   | Everything  (** All species whose census shiny count is below target. *)
   | Missing_on_dex  (** Missing species: as [Everything], by the census. *)
-  | Version_exclusive  (** FireRed/LeafGreen version-exclusive species. *)
+  | Version_exclusive
+      (** The save's own version exclusives: the species of the lines only its
+          game has (the ledger's ["only_in"], {!Dex_needs.exclusives}), caught
+          there for its living dex and to trade for the other game's. *)
   | Version_exclusive_uncaught
-      (** Version-exclusive species whose census shiny count is below target. *)
+      (** [Version_exclusive] species whose census shiny count is below target.
+      *)
   | Specific_list of string list
       (** Only the species named in [--options species=...]. *)
 
@@ -23,10 +27,6 @@ val of_options : Run_options.t -> (mode option, string) result
     program does not declare [target]; returns [Error] when
     [target=specific-list] has no species or when [species] is passed with
     another target mode. *)
-
-val is_version_exclusive : string -> bool
-(** Whether [species] (slug, lower-case) is a FireRed or LeafGreen version
-    exclusive. *)
 
 type wanted = (string * int) list
 (** How many shinies of each species the game wants (its living dex requirement:
@@ -43,10 +43,16 @@ val remaining : wanted:wanted -> counts:counts -> ?target:int -> string -> int
     defaulting [target] to {!required_count}. *)
 
 val should_run :
-  wanted:wanted -> mode:mode -> counts:counts -> string option -> bool
+  wanted:wanted ->
+  exclusives:string list ->
+  mode:mode ->
+  counts:counts ->
+  string option ->
+  bool
 (** Whether a checkpoint whose catch target is [species] ([None] for non-catch
     checkpoints such as shopping) should run under [mode] given the census
-    [counts]. *)
+    [counts]; [exclusives] are the save's version exclusives
+    ({!Dex_needs.exclusives}). *)
 
 val plan_species : Pokemon_engine.Plan.t -> string option
 (** The first [wild_rng], [capture], [gift_rng], or [static_rng] event's
@@ -56,6 +62,7 @@ val plan_species : Pokemon_engine.Plan.t -> string option
 val filter_checkpoints :
   plan_dir:string ->
   wanted:wanted ->
+  exclusives:string list ->
   mode:mode ->
   counts:counts ->
   string list ->

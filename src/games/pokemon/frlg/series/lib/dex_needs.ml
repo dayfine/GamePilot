@@ -90,6 +90,18 @@ let decode_ledger ?game ~where json =
     in
     Result.map List.rev (List.fold_left (entry ?game ~where) (Ok []) needs)
 
+let other = function Firered -> Leafgreen | Leafgreen -> Firered
+
+(* A line the other game's ledger leaves out is "only_in" [game]. *)
+let decode_exclusives ~game ~where json =
+  let* mine = decode_ledger ~game ~where json in
+  let* theirs = decode_ledger ~game:(other game) ~where json in
+  let shared = List.map (fun ((l : L.line), _) -> l.species) theirs in
+  let species ((l : L.line), _) =
+    if List.mem l.species shared then [] else l.species :: l.also
+  in
+  Ok (List.concat_map species mine)
+
 let decode_lines ~where json =
   Result.map (List.map fst) (decode_ledger ~where json)
 
@@ -99,6 +111,10 @@ let decode ~where json = Result.map wanted_of (decode_lines ~where json)
 let load_ledger ?game () =
   let* json = Repo_io.Repo_files.read_json asset in
   decode_ledger ?game ~where:(Filename.basename asset ^ ": ") json
+
+let exclusives game =
+  let* json = Repo_io.Repo_files.read_json asset in
+  decode_exclusives ~game ~where:(Filename.basename asset ^ ": ") json
 
 let load_lines ?game () = Result.map (List.map fst) (load_ledger ?game ())
 let load () = Result.map wanted_of (load_lines ())
