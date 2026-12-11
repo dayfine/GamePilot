@@ -41,8 +41,8 @@ let refuse t slot =
 (* Toward [first] while it is not refused, at most [slots] presses: a lead
    with fewer moves than [first + 1] wraps round and never reaches it. The
    cursor's A time is dropped: an A on [first] read on an earlier frame (the
-   battle's opening flash read as the menu, 09.07 testing-7) would refuse it
-   on sight once the cursor is back on it. *)
+   battle's opening flash read as the menu) would refuse it on sight once
+   the cursor is back on it. *)
 let steer t slot =
   match t.first with
   | Some first

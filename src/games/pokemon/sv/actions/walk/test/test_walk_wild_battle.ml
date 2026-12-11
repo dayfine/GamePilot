@@ -629,7 +629,7 @@ let test_refused_wild_move_falls_back_to_the_next _ =
     (first 7 (no_waits pressed))
     (buttons [ "A"; "Down"; "A"; "A"; "Down"; "A"; "B" ])
 
-(* Violet's 09.07 testing-7 (2026-12-10): the battle's opening flash read as
+(* Violet's 09.07 testing-7: the battle's opening flash read as
    the move menu on Flamethrower, so its A (which took Fight) started
    Flamethrower's 2 s. The menu opened on Torch Song, Down went back to
    Flamethrower, and it was called refused on sight, with no A on it, and
