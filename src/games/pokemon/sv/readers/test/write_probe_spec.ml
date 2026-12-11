@@ -30,9 +30,9 @@
    {!Sv_readers.Overworld}); given [dex-counts], the counts' grey pixels
    alone; given [remember-moves], the summary's moves page and move lists
    ({!Sv_readers.Summary_moves}, {!Sv_readers.Move_list}), the main menu's
-   lead card ({!Sv_readers.Menu_highlight}), {!Sv_readers.Dialog_box} and
-   {!Sv_readers.Yes_no}; given [evolution], the evolution scene's boxes
-   ({!Sv_readers.Evolution_scene}), {!Sv_readers.Dialog_box},
+   lead card ({!Sv_readers.Menu_highlight}), {!Sv_readers.Dialog_box},
+   {!Sv_readers.Yes_no} and {!Sv_readers.Move_learn_choice}; given
+   [evolution], the evolution scene's boxes ({!Sv_readers.Evolution_scene}), {!Sv_readers.Dialog_box},
    {!Sv_readers.Yes_no} and {!Sv_readers.Overworld}; given [white-triangle],
    the hide-and-seek's white triangle ({!Sv_readers.White_triangle}); given
    [battle-status], the lead card's poison badge ({!Sv_readers.Battle_status})
@@ -176,7 +176,8 @@ let () =
         @ Sv_readers.Move_list.probes ~picture:native
         @ Sv_readers.Menu_highlight.probes ~picture:native
         @ Sv_readers.Dialog_box.probes ~picture:native
-        @ Sv_readers.Yes_no.probes ~picture:native)
+        @ Sv_readers.Yes_no.probes ~picture:native
+        @ Sv_readers.Move_learn_choice.probes ~picture:native)
   | [| _; "battle-menu" |] ->
       print
         (Sv_readers.Battle_menu.probes ~picture:native
