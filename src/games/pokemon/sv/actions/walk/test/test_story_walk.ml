@@ -904,7 +904,13 @@ let leg_send g = function
 let leg_level_up g =
   Sv_actions.Battle_level_up_steps.make
     ~read_screen:(fun () ->
-      { scene = Not_shown; dialog = No_dialog; yes_no = false })
+      {
+        scene = Not_shown;
+        dialog = No_dialog;
+        yes_no = false;
+        choice = Not_shown;
+        forget_cursor = None;
+      })
     ~submit:(List.iter (leg_send g))
     ~now:(fun () -> g.clock)
     ~log:ignore

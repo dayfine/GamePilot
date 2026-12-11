@@ -1,7 +1,9 @@
 (* Sv_walk.Walk_wild_battle: a wild battle that interrupts a walk is fought
    (Fight, then the selected move), B on dialog, and fled after 3 turns not won;
-   after a win, an evolution runs with A (never B) and a move's Yes/No is
-   declined, by the shared Level_up's decisions on SV's level-up steps; when
+   after a win, an evolution runs with A (never B), a move's Yes/No is
+   declined and an evolution's move is not learned ("Keep current moves", or
+   the move offered chosen on a list to forget from that an A opened), by the
+   shared Level_up's decisions on SV's level-up steps; when
    the lead faints, Run is chosen on the next-Pokémon prompt.
 
    Fakes: [fake_game_steps] plays a scripted list of screens, one per command
@@ -21,6 +23,8 @@ type frame = {
   prompt : int option;  (** the faint prompt's lit row *)
   scene : Sv_readers.Evolution_scene.t;
   yes_no : bool;
+  choice : Sv_readers.Move_learn_choice.t;
+  forget_cursor : int option;  (** the list to forget from's cursor row *)
   until_a : bool;  (** stays until A is pressed, as a line the game waits on *)
   until_b : bool;  (** stays until B is pressed, as a submenu B closes *)
   until_down : bool;
@@ -40,6 +44,8 @@ let blank =
     prompt = None;
     scene = Not_shown;
     yes_no = false;
+    choice = Not_shown;
+    forget_cursor = None;
     until_a = false;
     until_b = false;
     until_down = false;
@@ -96,6 +102,8 @@ let fake_game_steps frames =
       scene = f.scene;
       dialog = (if f.dialog then Finished else No_dialog);
       yes_no = f.yes_no;
+      choice = f.choice;
+      forget_cursor = f.forget_cursor;
     }
   in
   let steps : WB.game_steps =
@@ -235,6 +243,62 @@ let test_learn_prompt_after_win_declined _ =
     (buttons [ "A"; "A"; "B"; "B" ]);
   logged "Level up: slot 1: declined an unread move." lines
 
+(* 09.06 testing-6: Kirlia evolved into Gardevoir in the field after the win
+   and was offered Dazzling Gleam with four moves known. The choice read:
+   Down onto "Keep current moves", A, then A on "did not learn". *)
+let line = { overworld with dialog = true; until_a = true }
+
+let test_evolution_move_kept_out _ =
+  let choice c = { overworld with dialog = true; choice = c } in
+  let res, pressed, lines =
+    check
+      [
+        menu 0;
+        moves;
+        dialog;
+        overworld;
+        line;
+        choice On_forget;
+        { (choice On_keep) with until_a = true };
+        line;
+        overworld;
+      ]
+  in
+  assert_that res battle_over;
+  assert_that (no_waits pressed)
+    (buttons [ "A"; "A"; "B"; "A"; "Down"; "A"; "A" ]);
+  logged "Level up: slot 1: declined an unread move." lines
+
+(* 09.06 testing-6 again: the A on the message before took "Forget a move" as
+   the choice showed, and the list to forget from came up. Down to its last
+   row, the move offered, A, and A on the question after: the four moves
+   stay. *)
+let test_forget_list_left_by_the_offered_move _ =
+  let row r = { blank with forget_cursor = Some r; until_down = true } in
+  let res, pressed, lines =
+    check
+      [
+        menu 0;
+        moves;
+        dialog;
+        overworld;
+        line;
+        row 0;
+        row 1;
+        row 2;
+        row 3;
+        { (row 4) with until_down = false; until_a = true };
+        { line with yes_no = true; forget_cursor = Some 4 };
+        line;
+        overworld;
+      ]
+  in
+  assert_that res battle_over;
+  assert_that (no_waits pressed)
+    (buttons
+       [ "A"; "A"; "B"; "A"; "Down"; "Down"; "Down"; "Down"; "A"; "A"; "A" ]);
+  logged "Level up: slot 1: declined an unread move." lines
+
 (* 05.01 testing-4: a walk that ends in a talk meets a wild battle; 5.6 s
    after the overworld is back, the lead's evolution starts in the field with
    "Oh!?" (a dialog over the overworld the game waits on), plays 9 s with no
@@ -243,7 +307,6 @@ let test_learn_prompt_after_win_declined _ =
    it), so the walk's next look sees the overworld, not a talk. *)
 let late_evolution =
   let field n = List.init n (fun _ -> overworld) in
-  let line = { overworld with dialog = true; until_a = true } in
   [ menu 0; moves; dialog ]
   @ field 14 @ [ line ] @ field 22 @ [ line; line ] @ [ overworld ]
 
@@ -916,6 +979,10 @@ let () =
            "a refused move tries the next slot"
            >:: test_refused_move_tries_the_next;
            "all moves refused flee the battle" >:: test_all_moves_refused_flees;
+           "an evolution's move: Keep current moves"
+           >:: test_evolution_move_kept_out;
+           "an evolution's list to forget from: the move offered chosen"
+           >:: test_forget_list_left_by_the_offered_move;
            "two moves refused flee the battle" >:: test_two_refused_moves_flee;
            "a walk's wild_move: Down to its slot before A"
            >:: test_wild_move_goes_down_to_its_slot;

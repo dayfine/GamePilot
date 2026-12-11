@@ -1,17 +1,41 @@
+(* A cancelling policy gets B held over the backdrop before the scene (the
+   fork's battles never press B). Skip Move Learning does not cover an
+   evolution's move: a member with four is asked to forget one, over a choice
+   {!Sv_readers.Yes_no} cannot read. The decline takes "Keep current moves";
+   an A meant for the message before can take "Forget a move" as the choice
+   shows, and the list is then left by its last row, the move offered. *)
+
 module Input = Story_input
 module L = Pokemon_battle.Level_up
 module P = Pokemon_battle.Level_up_policy
 module Scene = Sv_readers.Evolution_scene
+module Choice = Sv_readers.Move_learn_choice
 
 type screen = {
   scene : Scene.t;
   dialog : Sv_readers.Dialog_box.t;
   yes_no : bool;
+  choice : Choice.t;
+  forget_cursor : int option;
 }
 
-type timing = { ended_ms : int; look_ms : int; second_prompt_ms : int }
+type timing = {
+  ended_ms : int;
+  look_ms : int;
+  second_prompt_ms : int;
+  cursor_ms : int;
+}
 
-let timing = { ended_ms = 1_500; look_ms = 60_000; second_prompt_ms = 2_000 }
+let timing =
+  {
+    ended_ms = 1_500;
+    look_ms = 60_000;
+    second_prompt_ms = 2_000;
+    cursor_ms = 2_000;
+  }
+
+(* The list to forget from: rows 0-3 the known moves, row 4 the one offered. *)
+let offered_row = 4
 let party_size = 6
 
 let party =
@@ -29,17 +53,27 @@ type game_steps = {
   now : unit -> float;
 }
 
-let prompt s = s.yes_no && s.dialog <> Sv_readers.Dialog_box.No_dialog
+let prompt s =
+  (s.yes_no || s.choice <> Choice.Not_shown)
+  && s.dialog <> Sv_readers.Dialog_box.No_dialog
 
-(* A Yes/No that follows no scene or other Yes/No is first told as the next
-   member's EXP ([Exp None]): Level_up gives a question to the member whose
-   screens came before it, and SV's EXP lines were in the battle. *)
+let follows_member : L.look -> bool = function
+  | Evolving _ | Move_prompt | Forget_list | Exp _ -> true
+  | Stats _ | Back | Timed_out -> false
+
+(* A Yes/No or a list to forget from that follows no scene or other question
+   is first told as the next member's EXP ([Exp None]): Level_up gives a
+   question to the member whose screens came before it, and SV's EXP lines
+   were in the battle. *)
 let look ~(last : L.look) s : L.look =
-  match last with
-  | _ when not (prompt s) ->
-      if s.scene <> Scene.Not_shown then Evolving None else Back
-  | Evolving _ | Move_prompt | Exp _ -> Move_prompt
-  | Stats _ | Forget_list | Back | Timed_out -> Exp None
+  let asked : L.look option =
+    if prompt s then Some Move_prompt
+    else if s.forget_cursor <> None then Some Forget_list
+    else None
+  in
+  match asked with
+  | None -> if s.scene <> Scene.Not_shown then Evolving None else Back
+  | Some q -> if follows_member last then q else Exp None
 
 (* [last]: what [next] last reported. *)
 let next r last () =
@@ -75,10 +109,24 @@ let wait_for r ~timeout_ms check =
   Input.wait_for ~submit:r.submit ~now:r.now ~read:r.read_screen ~timeout_ms
     check
 
-(* No (B); once that Yes/No has gone, Yes (A) to a second one ("give up on
-   learning?") if it shows within [second_prompt_ms]. *)
+(* The lower answer ("Keep current moves", No) chosen: Down onto it and A
+   once {!Choice} reads it there; B when it reads neither answer (a Yes/No
+   only {!Sv_readers.Yes_no} sees) or the cursor did not move. *)
+let choose_keep r =
+  let on_keep s = s.choice = Choice.On_keep in
+  match (r.read_screen ()).choice with
+  | Choice.On_keep -> Input.press r.submit Wire.A
+  | Choice.Not_shown -> Input.press r.submit Wire.B
+  | Choice.On_forget -> (
+      Input.press r.submit Wire.Down;
+      match wait_for r ~timeout_ms:timing.cursor_ms on_keep with
+      | Some _ -> Input.press r.submit Wire.A
+      | None -> Input.press r.submit Wire.B)
+
+(* The lower answer; once that question has gone, Yes (A) to a second one
+   ("give up on learning?") if it shows within [second_prompt_ms]. *)
 let decline r () =
-  Input.press r.submit Wire.B;
+  choose_keep r;
   match wait_for r ~timeout_ms:timing.look_ms (fun s -> not (prompt s)) with
   | None -> false
   | Some _ ->
@@ -86,6 +134,35 @@ let decline r () =
       | Some _ -> Input.press r.submit Wire.A
       | None -> ());
       true
+
+let on_list s = s.forget_cursor <> None
+
+(* Down until the list's cursor reads on [row], at most [presses] times. *)
+let rec cursor_to r ~row ~presses =
+  match (r.read_screen ()).forget_cursor with
+  | Some c when c = row -> true
+  | Some _ when presses > 0 ->
+      Input.press r.submit Wire.Down;
+      cursor_to r ~row ~presses:(presses - 1)
+  | _ -> false
+
+(* The offered move, the list's last row, chosen as the move to forget: the
+   member keeps its four. Yes (A) to a question that follows ("give up on
+   learning?"), until neither the list nor a question shows. *)
+let rec until_list_gone r ~start =
+  let s = r.read_screen () in
+  if not (on_list s || prompt s) then true
+  else if elapsed r start timing.look_ms then false
+  else (
+    if prompt s then Input.press r.submit Wire.A
+    else Input.wait r.submit Input.poll_ms;
+    until_list_gone r ~start)
+
+let leave_list r () =
+  cursor_to r ~row:offered_row ~presses:(2 * offered_row)
+  &&
+  (Input.press r.submit Wire.A;
+   until_list_gone r ~start:(r.now ()))
 
 let unsupported log what () =
   log
@@ -100,7 +177,7 @@ let make ~read_screen ~submit ~now ~log : L.game_steps =
     open_list = unsupported log "learning a move";
     read_list = (fun () -> { offered = None; known = [] });
     forget = (fun _ -> unsupported log "forgetting a move" ());
-    leave_list = unsupported log "leaving the list to forget from";
+    leave_list = leave_list r;
     decline = decline r;
     evolution = evolution r;
     log;
