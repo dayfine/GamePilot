@@ -1163,7 +1163,7 @@
       "species": "hoppip",
       "wanted": 3,
       "why": "Five Island Memorial Pillar grass 100% Lv6-16; Five Island Meadow grass 15% Lv10-15; surf 30% Lv5-15 off Five Island, the Meadow, Memorial Pillar, Resort Gorgeous and the Water Labyrinth; Skiploom, Jumpluff not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "90-switch-hoppip",
       "also": ["skiploom", "jumpluff"],
       "evolve": [
         {
@@ -1278,7 +1278,7 @@
       "species": "slugma",
       "wanted": 2,
       "why": "Mt. Ember Ruby Path grass B1F 30%, B2F 60%, B3F 100% Lv18-36 (B1F and B2F stairs rooms too); Magcargo is wild only by Rock Smash on B3F (10% Lv25-45), which wild_rng does not do: evolved from a copy (Lv 38). The Ruby Path's mouth opens once Celio asks for the Ruby (National Dex) and both Rocket grunts are beaten (sevii_story 07-08)",
-      "checkpoint": null,
+      "checkpoint": "93-switch-slugma",
       "also": ["magcargo"],
       "evolve": [
         {
@@ -1292,7 +1292,7 @@
       "species": "swinub",
       "wanted": 2,
       "why": "Four Island Icefall Cave grass 50% Lv23-31; Piloswine not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "91-switch-swinub",
       "also": ["piloswine"],
       "evolve": [
         {
@@ -1321,7 +1321,7 @@
       "species": "delibird",
       "wanted": 1,
       "why": "Four Island Icefall Cave grass 5% Lv30",
-      "checkpoint": null,
+      "checkpoint": "92-switch-delibird",
       "only_in": "firered"
     },
     {

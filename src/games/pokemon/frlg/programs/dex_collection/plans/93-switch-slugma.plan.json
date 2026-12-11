@@ -1,0 +1,43 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "93-switch-slugma",
+    "title": "From anywhere outdoors in Kanto: Slugma in One Island's Mt. Ember Ruby Path B2F (60% cave, Lv 22-32) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {"id": "slugma", "fragment": "vermilion_to_ferry_sailor"},
+      {"id": "slugma", "fragment": "seagallop_to_sevii", "args": {"island": "OneIsland", "harbor": "one_island_harbor_sailor"}},
+      {"id": "slugma", "fragment": "kindle_road_to_mt_ember"},
+      {
+        "id": "slugma",
+        "fragment": "sevii_wild_rng_grass_catch",
+        "args": {
+          "spot": "ruby_path_b2f_floor",
+          "location": "mt_ember_ruby_path_b2f",
+          "species": "slugma"
+        }
+      },
+      {"id": "slugma", "fragment": "sevii_cave_escape", "args": {"exit": "ruby_path_mouth_outside", "species": "slugma"}},
+      {
+        "id": "slugma",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
+          "island": "OneIsland",
+          "landing": "one_island_center_outside",
+          "harbor": "one_island_harbor_sailor",
+          "species": "slugma"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Needs the Ruby Path open (sevii_story 07-08), the Rainbow Pass, Fly (--options fly_slot=N), Surf and an Escape Rope. The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Vermilion's PC. Kindle Road's Super Repel wears off on the way down, about 240 steps; no boulder is pushed to B2F's west floor."
+  }
+}

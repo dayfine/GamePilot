@@ -3345,6 +3345,125 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/90-switch-hoppip.plan.json
+frlg 90-switch-hoppip from anywhere outdoors: 9 game_action, 8 route, 1 heal
+hoppip.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+hoppip.off_aide_row: [run] route to VermilionCity (15, 8) south
+hoppip.east_on_row_8: [run] route to VermilionCity (24, 8) east
+hoppip.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+hoppip.sail_out: [ferry] game_action {"to":"FiveIsland"} => FiveIsland_Harbor (8, 5) south
+hoppip.to_spot: [run] route to FiveIsland_Meadow (5, 7) north fighting trainers
+hoppip.save_before: [save_game] game_action {}
+hoppip.catch: [wild_rng] game_action {"method":"grass","species":"hoppip","location":"five_isle_meadow"} time_limit_s 3600
+hoppip.save_catch: [save_game] game_action {}
+hoppip.fly_island: [fly] game_action {"town":"FiveIsland"} => FiveIsland (18, 7) south
+hoppip.to_harbor: [run] route to FiveIsland_Harbor (8, 5) south
+hoppip.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+hoppip.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+hoppip.evolve: [evolve_catch] game_action {"species":"hoppip"} time_limit_s 1200
+hoppip.deposit: [pc_deposit] game_action {"species":["hoppip"],"evolved":true}
+hoppip.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+hoppip.heal: heal
+hoppip.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/91-switch-swinub.plan.json
+frlg 91-switch-swinub from anywhere outdoors: 13 game_action, 10 route, 1 heal
+swinub.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+swinub.off_aide_row: [run] route to VermilionCity (15, 8) south
+swinub.east_on_row_8: [run] route to VermilionCity (24, 8) east
+swinub.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+swinub.sail_out: [ferry] game_action {"to":"FourIsland"} => FourIsland_Harbor (8, 5) south
+swinub.to_east_shore: [run] route to FourIsland (39, 23) north
+swinub.surf_four_island: [surf] game_action {} => FourIsland (39, 22) north
+swinub.into_icefall_cave: [run] route to FourIsland_IcefallCave_Entrance (17, 28) north
+swinub.surf_entrance: [surf] game_action {} => FourIsland_IcefallCave_Entrance (17, 27) north
+swinub.to_spot: [run] route to FourIsland_IcefallCave_1F (3, 15) north fighting trainers
+swinub.save_before: [save_game] game_action {}
+swinub.catch: [wild_rng] game_action {"method":"grass","species":"swinub","location":"icefall_cave_1f"} time_limit_s 3600
+swinub.save_in_cave: [save_game] game_action {}
+swinub.escape_rope: [use_item] game_action {"item":"escape-rope"} => FourIsland (38, 13) south
+swinub.save_catch: [save_game] game_action {}
+swinub.fly_island: [fly] game_action {"town":"FourIsland"} => FourIsland (18, 21) south
+swinub.to_harbor: [run] route to FourIsland_Harbor (8, 5) south
+swinub.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+swinub.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+swinub.evolve: [evolve_catch] game_action {"species":"swinub"} time_limit_s 1200
+swinub.deposit: [pc_deposit] game_action {"species":["swinub"],"evolved":true}
+swinub.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+swinub.heal: heal
+swinub.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/92-switch-delibird.plan.json
+frlg 92-switch-delibird from anywhere outdoors: 13 game_action, 10 route, 1 heal
+delibird.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+delibird.off_aide_row: [run] route to VermilionCity (15, 8) south
+delibird.east_on_row_8: [run] route to VermilionCity (24, 8) east
+delibird.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+delibird.sail_out: [ferry] game_action {"to":"FourIsland"} => FourIsland_Harbor (8, 5) south
+delibird.to_east_shore: [run] route to FourIsland (39, 23) north
+delibird.surf_four_island: [surf] game_action {} => FourIsland (39, 22) north
+delibird.into_icefall_cave: [run] route to FourIsland_IcefallCave_Entrance (17, 28) north
+delibird.surf_entrance: [surf] game_action {} => FourIsland_IcefallCave_Entrance (17, 27) north
+delibird.to_spot: [run] route to FourIsland_IcefallCave_1F (3, 15) north fighting trainers
+delibird.save_before: [save_game] game_action {}
+delibird.catch: [wild_rng] game_action {"method":"grass","species":"delibird","location":"icefall_cave_1f"} time_limit_s 3600
+delibird.save_in_cave: [save_game] game_action {}
+delibird.escape_rope: [use_item] game_action {"item":"escape-rope"} => FourIsland (38, 13) south
+delibird.save_catch: [save_game] game_action {}
+delibird.fly_island: [fly] game_action {"town":"FourIsland"} => FourIsland (18, 21) south
+delibird.to_harbor: [run] route to FourIsland_Harbor (8, 5) south
+delibird.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+delibird.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+delibird.evolve: [evolve_catch] game_action {"species":"delibird"} time_limit_s 1200
+delibird.deposit: [pc_deposit] game_action {"species":["delibird"],"evolved":true}
+delibird.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+delibird.heal: heal
+delibird.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/93-switch-slugma.plan.json
+frlg 93-switch-slugma from anywhere outdoors: 14 game_action, 14 route, 1 heal
+slugma.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+slugma.off_aide_row: [run] route to VermilionCity (15, 8) south
+slugma.east_on_row_8: [run] route to VermilionCity (24, 8) east
+slugma.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+slugma.sail_out: [ferry] game_action {"to":"OneIsland"} => OneIsland_Harbor (8, 5) south
+slugma.to_kindle_south_shore: [run] route to OneIsland_KindleRoad (3, 132) east
+slugma.repel: [use_item] game_action {"item":"super-repel","if_held":true}
+slugma.surf_kindle_south: [surf] game_action {} => OneIsland_KindleRoad (4, 132) east
+slugma.to_kindle_mid_landing: [run] route to OneIsland_KindleRoad (9, 123) north fighting trainers
+slugma.to_kindle_joggers_gap: [run] route to OneIsland_KindleRoad (13, 66) north fighting trainers
+slugma.through_joggers_gap: [run] route to OneIsland_KindleRoad (13, 61) north fighting trainers
+slugma.to_kindle_north_shore: [run] route to OneIsland_KindleRoad (11, 52) north fighting trainers
+slugma.surf_kindle_north: [surf] game_action {} => OneIsland_KindleRoad (11, 51) north
+slugma.to_kindle_north_landing: [run] route to OneIsland_KindleRoad (11, 19) north fighting trainers
+slugma.to_spot: [run] route to MtEmber_RubyPath_B2F (3, 7) east fighting trainers
+slugma.save_before: [save_game] game_action {}
+slugma.catch: [wild_rng] game_action {"method":"grass","species":"slugma","location":"mt_ember_ruby_path_b2f"} time_limit_s 3600
+slugma.save_in_cave: [save_game] game_action {}
+slugma.escape_rope: [use_item] game_action {"item":"escape-rope"} => MtEmber_Exterior (42, 40) south
+slugma.save_catch: [save_game] game_action {}
+slugma.fly_island: [fly] game_action {"town":"OneIsland"} => OneIsland (14, 6) south
+slugma.to_harbor: [run] route to OneIsland_Harbor (8, 5) south
+slugma.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+slugma.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+slugma.evolve: [evolve_catch] game_action {"species":"slugma"} time_limit_s 1200
+slugma.deposit: [pc_deposit] game_action {"species":["slugma"],"evolved":true}
+slugma.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+slugma.heal: heal
+slugma.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolve.plan.json
 frlg 01-evolve from (no start): 1 game_action
 evolve: [evolve_member] game_action {} time_limit_s 1200
