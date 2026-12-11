@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "GamePilot's own route, from the user's hand drive of 2026-12-11 (padbridge, tulip.tsv) from West Province (Area One) Central Pokecenter towards Alfornada; its positions read on west_province_one from a replay's minimap",
-    "notes": "Draft. From Montenevera Gym's lobby (the save until Grusha's checkpoints exist) flies to West Province (Area One) Central Pokecenter and rides the user's drive: 02.21's road south, then the valley road south-south-east to above the ledges west of Cortondo, confirmed on the map. The ride on to Alfornada continues on the south_province_six mosaic."
+    "notes": "From Glaseado Gym's lobby (11.04's end) flies to West Province (Area One) Central Pokecenter, heals, and rides the user's drive: 02.21's road south, then the valley road south-south-east and on south_province_six down the tan path east of the ledges to where the user stopped above them, confirmed on the map."
   },
   "checkpoint": {
     "id": "12.01-ride-towards-alfornada",
@@ -15,7 +15,7 @@
       {
         "id": "leave_gym",
         "kind": "walk",
-        "why": "backward out of Montenevera Gym's lobby, as 08.06 leaves Medali's: 5.2 s down, then 3 s for the load",
+        "why": "backward out of Glaseado Gym's lobby, as 11.03 leaves it: 5.2 s down, then 3 s for the load",
         "args": {
           "sticks": [
             [0, -1, 5200],
@@ -37,7 +37,7 @@
         "kind": "fly",
         "why": "to West Province (Area One) Central Pokecenter, where the user's drive to Alfornada starts",
         "args": {
-          "from": "montenevera_gym",
+          "from": "glaseado_gym_pokecenter",
           "to": "west_province_area_one_central_pokecenter"
         }
       },
@@ -190,8 +190,8 @@
       {
         "id": "ride_to_ledges",
         "kind": "walk",
-        "time_limit_s": 180,
-        "why": "on south_province_six (its (0, 0) at (-128.1, 1091.8) on west_province_one), the last 40 px to above the ledges west of Cortondo, confirmed on the map",
+        "time_limit_s": 240,
+        "why": "on south_province_six (its (0, 0) at (-128.1, 1091.8) on west_province_one), down the tan path east of the ledges west of Cortondo to where the user's drive (tulip2, 192-199 s) stopped above them, confirmed on the map",
         "args": {
           "map": "south_province_six",
           "by": "ride",
@@ -201,6 +201,36 @@
             {
               "name": "above_ledges",
               "to": [892, 271],
+              "radius": 6
+            },
+            {
+              "name": "path_0",
+              "to": [908, 286],
+              "radius": 6
+            },
+            {
+              "name": "path_1",
+              "to": [915, 305],
+              "radius": 6
+            },
+            {
+              "name": "path_2",
+              "to": [922, 325],
+              "radius": 6
+            },
+            {
+              "name": "path_bend",
+              "to": [929, 345],
+              "radius": 6
+            },
+            {
+              "name": "path_3",
+              "to": [924, 364],
+              "radius": 6
+            },
+            {
+              "name": "path_end",
+              "to": [909, 382],
               "radius": 6,
               "confirm": true
             }
