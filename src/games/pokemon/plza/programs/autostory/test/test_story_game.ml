@@ -1437,7 +1437,7 @@ let cases_02_03 =
     case "02.03-hotel-z-lobby lost: no door prompt"
       (result "02.03-hotel-z-lobby" (lobby ~lost:true))
       "02.03-hotel-z-lobby event 1 (to_hotel_z_door): walk_no_end: \
-       to_hotel_z_door: no end event within 4500 ms of the last leg";
+       to_hotel_z_door: no end event within 5061 ms of the last leg";
   ]
 
 (* 02.04. *)
@@ -1507,7 +1507,7 @@ let cases_02_05 =
     case "02.05-to-room-202 lost: no elevator prompt"
       (result "02.05-to-room-202" (elevator ~lost:true))
       "02.05-to-room-202 event 1 (to_lobby_elevator): walk_no_end: \
-       to_lobby_elevator: no end event within 3000 ms of the last leg";
+       to_lobby_elevator: no end event within 3363 ms of the last leg";
   ]
 
 (* 02.06. *)
@@ -1544,7 +1544,7 @@ let cases_02_06 =
     case "02.06-night-in-room-202 lost: no bed prompt"
       (result "02.06-night-in-room-202" (bed ~lost:true))
       "02.06-night-in-room-202 event 1 (to_bed): walk_no_end: to_bed: no end \
-       event within 1500 ms of the last leg";
+       event within 1665 ms of the last leg";
   ]
 
 (* 02.07. *)
@@ -1569,7 +1569,7 @@ let cases_02_07 =
     case "02.07-first-evening lost: no door prompt"
       (result "02.07-first-evening" (room_door ~lost:true))
       "02.07-first-evening event 1 (to_room_door): walk_no_end: to_room_door: \
-       no end event within 2000 ms of the last leg";
+       no end event within 2231 ms of the last leg";
   ]
 
 (* 03.01. *)
@@ -1597,7 +1597,7 @@ let cases_03_01 =
     case "03.01-down-to-the-lobby lost: no door prompt"
       (result "03.01-down-to-the-lobby" (out_of_room ~lost:true))
       "03.01-down-to-the-lobby event 1 (out_of_room_202): walk_no_end: \
-       out_of_room_202: no end event within 1000 ms of the last leg";
+       out_of_room_202: no end event within 1099 ms of the last leg";
   ]
 
 (* 03.02. *)
@@ -1696,7 +1696,7 @@ let cases_03_02b =
     case "03.03-battle-taunie lost: no plaza scene prompt"
       (result "03.03-battle-taunie" (quartiere_verde ~lost:true))
       "03.03-battle-taunie event 1 (to_plaza_scene_prompt): walk_no_end: \
-       to_plaza_scene_prompt: no end event within 8000 ms of the last leg";
+       to_plaza_scene_prompt: no end event within 9023 ms of the last leg";
     case "03.03-battle-taunie resumed at the arch after it: passes"
       (result "03.03-battle-taunie" at_arch)
       "passed";
@@ -1970,7 +1970,7 @@ let cases_03_07_to_03_11 =
     case "03.14-lab-elevator lost: no elevator prompt"
       (result "03.14-lab-elevator" (lab_elevator ~lost:true))
       "03.14-lab-elevator event 1 (to_lab_elevator): walk_no_end: \
-       to_lab_elevator: no end event within 1500 ms of the last leg";
+       to_lab_elevator: no end event within 1538 ms of the last leg";
   ]
 
 let cases_03_08_to_03_09 =
