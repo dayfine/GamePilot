@@ -1182,8 +1182,10 @@ let test_map_check_past_the_budget_fails _ =
 (* Sv_walk.Steered_route and Steer_ride on a fake console: a player that
    rides along the camera's heading while the left stick is held (dashing at
    Map_walk.dash_physics' speed with the stick clicked, else at the ride's),
-   a camera the right stick turns at [rate] degrees per ms of full tilt, and
-   exact minimap reads unless a test bends them. *)
+   a camera the right stick turns at [rate] degrees per ms of full tilt
+   (0.083, as measured on the console), N reads that show the camera
+   [north_lag_ms] late (450 ms, as on the console), and exact minimap reads
+   unless a test bends them. *)
 module Steered = struct
   module SR = Sv_walk.Steer_ride
 
@@ -1222,6 +1224,7 @@ module Steered = struct
         (** where a battle leaves the player *)
     mutable trail_at_battle : int;
     rate : float;
+    north_lag_ms : float;  (** how old the camera an N read shows is *)
     mutable norths : int;
     north_jitter : int -> float;  (** degrees added to N read [n] *)
     mutable headings : float list;  (** the camera's, each 10 ms of a ride *)
@@ -1248,7 +1251,8 @@ module Steered = struct
       bend;
       battle_leaves_at;
       trail_at_battle = 0;
-      rate = 0.06;
+      rate = 0.083;
+      north_lag_ms = 450.;
       norths = 0;
       north_jitter;
       headings = [];
@@ -1355,7 +1359,11 @@ module Steered = struct
           if c.in_battle then None
           else (
             c.norths <- c.norths + 1;
-            Some (north_angle (c.heading +. c.north_jitter c.norths))));
+            let lag = int_of_float (c.north_lag_ms /. step_ms) in
+            let shown =
+              Option.value ~default:c.heading (List.nth_opt c.headings lag)
+            in
+            Some (north_angle (shown +. c.north_jitter c.norths))));
       overworld = (fun () -> not c.in_battle);
       now = (fun () -> c.clock);
       log = ignore;
@@ -1668,6 +1676,50 @@ module Steered = struct
     assert_that (max_swing c) (le (module Float_order) 5.);
     near_end c straight
 
+  (* 12.01's ride_valley_road points on Scarlet (testing-43), from below Area
+     One Central's Pokecenter: a hairpin at (531, 997), then south-east down
+     the valley road. Dashing with jittering N reads, the ride keeps within
+     5 px of the road past the hairpin. *)
+  let valley_road =
+    List.mapi waypoint
+      [
+        (614., 918.);
+        (615., 930.);
+        (612., 942.);
+        (606., 957.);
+        (601., 968.);
+        (592., 977.);
+        (579., 982.);
+        (564., 987.);
+        (531., 997.);
+        (550., 1016.);
+        (557., 1033.);
+        (595., 1080.);
+        (624., 1126.);
+        (664., 1172.);
+        (707., 1217.);
+        (739., 1268.);
+        (757., 1298.);
+        (763., 1323.);
+      ]
+
+  let test_12_01_valley_road_dashed _ =
+    let start : Leg.point = { x = 601.; y = 898. } in
+    let c = console ~heading:150. ~north_jitter:n_jitter start in
+    assert_that
+      (walk ~dash_from_px:(Some 80.) c valley_road)
+      (is_ok_and_holds (equal_to ()));
+    let past_hairpin =
+      List.filter (fun (p : Leg.point) -> p.y > 1045.) c.trail
+    in
+    assert_that
+      (List.fold_left
+         (fun m p -> Float.max m (off_route start valley_road p))
+         0. past_hairpin)
+      (le (module Float_order) 5.);
+    assert_that c.releases (equal_to 1);
+    near_end c valley_road
+
   let tests =
     [
       "a 10-point route rides in one hold, released at the end"
@@ -1692,6 +1744,8 @@ module Steered = struct
       >:: test_one_n_misread_on_a_straight_road;
       "12.02's coastal road replayed with jittering N reads"
       >:: test_12_02_coastal_road_replayed;
+      "12.01's valley road dashed with jittering N reads"
+      >:: test_12_01_valley_road_dashed;
     ]
 end
 
