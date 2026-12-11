@@ -56,6 +56,9 @@ val read_near :
     that comes back within {!agree_px} is checked on the map, and is [None] if
     the map does not read. [overworld_failed] when the map does not close. *)
 
+val read_near_map_checks : int
+(** The most map checks {!read_near} or {!read_near_from} opens (1). *)
+
 (** Where a read came from. *)
 type source =
   | Minimap  (** a minimap read *)
@@ -106,6 +109,9 @@ val start_read :
     first read can be right); when the map does not read, the minimap is read
     again near the waypoint. [overworld_failed] when the map does not close. *)
 
+val start_read_map_checks : int
+(** The most map checks {!start_read} opens (1). *)
+
 val start_at :
   game_steps ->
   Stick_walk.Map_leg.point ->
@@ -118,6 +124,9 @@ val reckon_tolerance_px : hold_px:float -> float
 (** How far (in map px) a read after a hold of [hold_px] may lie from the hold's
     dead-reckoned end ({!Dead_reckoning.reckon}): 0.35 of [hold_px], at least
     25. *)
+
+val check_reckoned_map_checks : int
+(** The most map checks {!check_reckoned} opens (1). *)
 
 val check_reckoned :
   game_steps ->

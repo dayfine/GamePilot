@@ -69,6 +69,10 @@ val estimate_hold_ms : int
 (** The longest hold from an estimate (3000 ms): a spot no read confirmed
     ({!Dead_reckoning}) is held from that long, then read. *)
 
+val map_checks_per_hold : int
+(** The most map checks one hold's reads open: the read after it
+    ({!Dead_reckoning.read_or_reckon}) and a sidestep's read again (3). *)
+
 val max_resumes : int
 (** Restarts of one waypoint's leg (a wild battle or call, or an arrival the
     reads put elsewhere) before the walk fails [leg_interrupted] (8). *)

@@ -93,6 +93,9 @@ let check_estimate (steps : Walk_reads.game_steps) physics (w : Leg.waypoint)
   in
   Ok (verdict steps physics w estimate read)
 
+(* One: [checked_read]'s or [unread_on_map]'s, never both. *)
+let check_map_checks = 1
+
 let check (steps : Walk_reads.game_steps) physics (w : Leg.waypoint) pos
     ~reckoned =
   if reckoned = 0 then (

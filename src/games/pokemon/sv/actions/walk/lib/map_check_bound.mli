@@ -16,7 +16,7 @@ type t = {
 (** A walk's map-check bound. *)
 
 val checks_per_hold : int
-(** Map checks after one hold, at most (3). *)
+(** Map checks after one hold, at most: {!Map_walk.map_checks_per_hold}. *)
 
 val route :
   Stick_walk.Move_physics.t ->

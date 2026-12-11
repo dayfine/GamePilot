@@ -5,10 +5,10 @@ module Leg = Stick_walk.Map_leg
 
 type t = { planned : int; clean : int; per_restart : int; restarts : int }
 
-let checks_per_hold = 3
-let far_start_checks = 1
-let after_battle_checks = 1
-let plain_arrival_checks = 1
+let checks_per_hold = Map_walk.map_checks_per_hold
+let far_start_checks = Walk_reads.start_read_map_checks
+let after_battle_checks = Dead_reckoning.after_battle_map_checks
+let plain_arrival_checks = Arrival_check.check_map_checks
 
 let arrival_checks ~confirm =
   if confirm then Confirm_arrival.tries else plain_arrival_checks
