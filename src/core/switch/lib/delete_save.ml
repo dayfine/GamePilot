@@ -59,6 +59,7 @@ let after_deleted : T.t list =
     { button = Home; hold_ms = 100; cooldown_ms = 2000 };
   ]
 
+let back_to_home : T.t = { button = Home; hold_ms = 100; cooldown_ms = 2000 }
 let red_check_ms = 1000
 let deleted_wait_ms = 3000
 
@@ -81,19 +82,29 @@ let no_row key =
 let no_page number =
   Printf.sprintf "row %d: A showed no game page; nothing deleted" number
 
+type find_result = Found | Absent | Unexpected of string
+
 (* Row [row] (from 0): opens it, and backs out to the next unless it is the
    game's. *)
-let rec find_row ~log key row =
+let rec scan_rows ~log key row =
   let number = row + 1 in
-  if row >= max_rows then Error (no_row key)
+  if row >= max_rows then Absent
   else
     match opened_page key with
-    | None -> Error (no_page number)
-    | Some true -> Ok (log (Printf.sprintf "Row %d is %s." number key))
+    | None -> Unexpected (no_page number)
+    | Some true ->
+        log (Printf.sprintf "Row %d is %s." number key);
+        Found
     | Some false ->
         log (Printf.sprintf "Row %d is another game." number);
         T.press_all next_row;
-        find_row ~log key number
+        scan_rows ~log key number
+
+let find_row ~log key =
+  match scan_rows ~log key 0 with
+  | Found -> Ok ()
+  | Absent -> Error (no_row key)
+  | Unexpected e -> Error e
 
 let caution_is c m = S.caution m = c
 
@@ -113,7 +124,7 @@ let select_red_button ~log =
       Error "the red Delete Save Data button stayed greyed; nothing deleted"
   | Holds _ -> selected_after_up ~log
 
-let to_caution ~log ~picture tile game =
+let on_save_list ~log ~picture tile game k =
   if not (Picture_box.native picture) then Error not_native
   else
     let* () = Game_entry.close_game ~log ~picture tile in
@@ -122,8 +133,12 @@ let to_caution ~log ~picture tile game =
     Effects.with_probes probes (fun () ->
         P.wait after_close_ms;
         T.press_all to_list;
-        let* () = find_row ~log game.key 0 in
-        select_red_button ~log)
+        k game.key)
+
+let to_caution ~log ~picture tile game =
+  on_save_list ~log ~picture tile game (fun key ->
+      let* () = find_row ~log key in
+      select_red_button ~log)
 
 let press_delete ~log =
   T.press delete;
@@ -146,3 +161,23 @@ let on_red ~log =
 let confirm ~log ~picture =
   if not (Picture_box.native picture) then Error not_native
   else Effects.with_probes S.colour_probes (fun () -> on_red ~log)
+
+type outcome = Deleted | Not_in_list
+
+let delete_from_list ~log key =
+  match scan_rows ~log key 0 with
+  | Found ->
+      let* () = select_red_button ~log in
+      let* () = press_delete ~log in
+      Ok Deleted
+  | Absent ->
+      log
+        (Printf.sprintf
+           "No save for %s in the first %d rows; returning to HOME." key
+           max_rows);
+      T.press back_to_home;
+      Ok Not_in_list
+  | Unexpected e -> Error e
+
+let delete ~log ~picture tile game =
+  on_save_list ~log ~picture tile game (delete_from_list ~log)
