@@ -34,6 +34,12 @@ let navy = stats (40.0, 62.0, 82.0) 2.0
 let low_hp = stats (247.0, 153.0, 11.0) 2.0
 let measured probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
 
+(* The move menu's PP pills, their digits ("10/10") a textured box. *)
+let pp_pills =
+  List.init 4 (fun i ->
+      ( Printf.sprintf "sv.battle_move_menu.pp.%d" i,
+        stats (140., 150., 165.) 80. ))
+
 let menu prefix count selected =
   List.init count (fun i ->
       (Printf.sprintf "%s.%d" prefix i, if i = selected then yellow else navy))
@@ -214,7 +220,7 @@ let run_double ?(turns = 1) ?(refuses = []) ?(partner_faints = false)
         measured
           (("sv.battle_hp_left", low_hp)
           :: (menu "sv.battle_menu" 4 !cursor @ bar_probes bars))
-    | `Moves -> measured (menu "sv.battle_move_menu" 4 !move_cursor)
+    | `Moves -> measured (menu "sv.battle_move_menu" 4 !move_cursor @ pp_pills)
     | `Target -> measured []
     | `Party -> party_column ~cursor_shown !downs
     | `Bag -> bag ~box:false
