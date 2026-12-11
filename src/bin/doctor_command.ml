@@ -58,7 +58,7 @@ let main args =
   let* consoles = Console_config.load ~path () in
   let* targets = selected_consoles consoles f.cli.console in
   let sample_plan =
-    "src/games/pokemon/frlg/programs/supplies/plans/su-01.plan.json"
+    "src/games/pokemon/frlg/programs/supplies/plans/01-mail-and-repels.plan.json"
   in
   let data_ok =
     match Repo_io.Repo_files.locate sample_plan with

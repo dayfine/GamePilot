@@ -4003,8 +4003,17 @@ retries 0
 postconditions:
 none
 no repeat
-== supplies/plans/su-01.plan.json
-frlg su-01 from anywhere outdoors: 6 game_action, 6 route
+== supplies/plans/00-sail-home-from-sevii.plan.json
+frlg 00-sail-home-from-sevii from anywhere outdoors: 2 game_action, 1 route
+fly_six_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
+to_harbor: [run] route to SixIsland_Harbor (8, 5) south
+sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+retries 0
+postconditions:
+none
+no repeat
+== supplies/plans/01-mail-and-repels.plan.json
+frlg 01-mail-and-repels from anywhere outdoors: 6 game_action, 6 route
 fly_lavender: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
 lavender_mart_clerk: [run] route to LavenderTown_Mart (4, 3) west
 buy_super_repels: [mart] game_action {"map":"LavenderTown_Mart","items":[{"item":"super-repel","quantity":5}]}
@@ -4021,8 +4030,8 @@ retries 0
 postconditions:
 none
 no repeat
-== supplies/plans/su-02.plan.json
-frlg su-02 from anywhere outdoors: 2 game_action, 2 route
+== supplies/plans/02-battle-medicine.plan.json
+frlg 02-battle-medicine from anywhere outdoors: 2 game_action, 2 route
 fly_indigo: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south
 to_clerk: [run] route to IndigoPlateau_PokemonCenter_1F (2, 7) west
 buy_medicine: [mart] game_action {"map":"IndigoPlateau_PokemonCenter_1F","items":[{"item":"full-restore","quantity":20},{"item":"max-potion","quantity":20},{"item":"revive","quantity":20},{"item":"full-heal","quantity":20}]}
@@ -4031,8 +4040,19 @@ retries 0
 postconditions:
 none
 no repeat
-== team_training/plans/tt-01.plan.json
-frlg tt-01 from anywhere outdoors: 9 game_action, 3 route, 1 scene
+== supplies/plans/03-sail-to-six-island.plan.json
+frlg 03-sail-to-six-island from anywhere outdoors: 2 game_action, 3 route
+six_island.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+six_island.off_aide_row: [run] route to VermilionCity (15, 8) south
+six_island.east_on_row_8: [run] route to VermilionCity (24, 8) east
+six_island.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+six_island.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
+retries 0
+postconditions:
+none
+no repeat
+== team_training/plans/01-rare-candy-farm.plan.json
+frlg 01-rare-candy-farm from anywhere outdoors: 9 game_action, 3 route, 1 scene
 fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
 check_marks_before: [check_party_marks] game_action {"marks":["held_item","mail","mail","mail","mail","mail"]}
 super_repel: [use_item] game_action {"item":"super-repel","if_held":true}

@@ -9,7 +9,7 @@
     "notes": "Stocks battle medicine for legendary catches at the Indigo Plateau Pokemon Center's Mart: Full Restores ($3,000), Max Potions ($2,500), Revives ($1,500) and Full Heals ($600). Each defaults to 20 ($152,000 in all) and can be overridden with --options full-restore=N, max-potion=N, revive=N, full-heal=N (0 skips that purchase). Starts anywhere outdoors in Kanto and ends outside the Center, outdoors."
   },
   "checkpoint": {
-    "id": "su-02",
+    "id": "02-battle-medicine",
     "title": "Stock 20 each of Full Restore, Max Potion, Revive and Full Heal (Indigo Plateau)",
     "start": {
       "anywhere": "outdoors"

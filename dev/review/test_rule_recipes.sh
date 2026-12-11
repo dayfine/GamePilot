@@ -29,10 +29,6 @@ mkdir -p "$clean/docs/guide" "$clean/src/base/lib" "$clean/src/games/demo/progra
 printf 'type game_steps = { press : unit -> unit }\n' >"$clean/src/base/lib/good.ml"
 printf '{"checkpoint":{"events":[{"id":"a","kind":"walk"},{"id":"b","kind":"talk"}]}}\n' \
     >"$clean/src/games/demo/programs/p/plans/01-start-here.plan.json"
-printf '{"checkpoint":{"events":[{"id":"c","kind":"fly"}]}}\n' \
-    >"$clean/src/games/demo/programs/p/plans/su-01.plan.json"
-printf '{"checkpoint":{"events":[{"id":"d","kind":"heal"}]}}\n' \
-    >"$clean/src/games/demo/programs/p/plans/tt-01.plan.json"
 printf '{"path":"/home/example/game"}\n' >"$clean/docs/guide/example.md"
 set +e
 out=$(python3 -I "$script" --strict --root "$clean" 2>&1)

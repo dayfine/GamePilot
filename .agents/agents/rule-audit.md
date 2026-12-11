@@ -67,8 +67,8 @@ Recipes cover `src/`, `docs/` and the plans (`src/games/*/programs/*/plans`). Ne
 A recipe's hit is a candidate. Open each one and decide against the rule's bad and good examples:
 
 - **Finding**: the rule is broken here. Note `path:line` and the fix in a few words.
-- **Not a finding**: the rule's own exceptions (a species the story needs, `su-01`/`tt-01` names
-  kept on purpose, a story-specific `story`), or the hit is not what the recipe looks for. Do
+- **Not a finding**: the rule's own exceptions (a species the story needs, a story-specific
+  `story`), or the hit is not what the recipe looks for. Do
   not list these; count them ("12 hits, 3 findings").
 - **Unsure**: list it as a finding with "(question)" after the fix, for the user.
 

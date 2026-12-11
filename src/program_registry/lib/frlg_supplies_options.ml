@@ -4,7 +4,7 @@ let max_repels = 99
 let opt ~presence key value doc : Run_options.declared =
   { key; value; presence; doc }
 
-(* su-02's Indigo Plateau Mart lines. *)
+(* The battle medicine's Indigo Plateau Mart lines. *)
 let medicine (item, name) =
   opt ~presence:(Default "20") item
     (Int_range (0, bag_most))

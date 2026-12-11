@@ -87,11 +87,11 @@ The rest of this page uses mGBA.
 ## A first run
 
 A good first program is [Supplies](guide/frlg/supplies.md): it stocks Retro Mail and Super Repels
-in one checkpoint (`su-01`). Set up `~/.config/gamepilot/env` and a save state for `su-01`
+in one checkpoint. Set up `~/.config/gamepilot/env` and a save state saved outdoors in Kanto
 ([Running on mGBA](mgba.md)), then run it with its watch page:
 
 ```sh
-sh run/run_checkpoints_on_mgba.sh frlg.supplies --from su-01 --to su-01
+sh run/run_checkpoints_on_mgba.sh frlg.supplies --from 01-mail-and-repels --to 01-mail-and-repels
 ```
 
 It starts mGBA and its own daemon, prints the watch page's URL and the hub's
@@ -116,7 +116,7 @@ probe boxes a program reads, its plan and log, the daemon's health, and a Stop b
 
 ```
 CHECKPOINT MODE         TRIAL  ELAPSED  STATE                                    PAGE
-su-01      testing      1/1    0:41     -                                        http://127.0.0.1:47902/
+01-mail-and-repels  testing      1/1    0:41     -                                        http://127.0.0.1:47902/
 all runs: http://127.0.0.1:47901/
 ```
 

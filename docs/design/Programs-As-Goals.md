@@ -1,7 +1,7 @@
 # Programs as goals (draft, 2026-11-24)
 
-Today every program is a fixed chain of hand-written checkpoint plans: su-01 always buys 100 Retro
-Mail and 5 Super Repels, tt-01 always picks up Route 6's Rare Candy. This note proposes programs that
+Today every program is a fixed chain of hand-written checkpoint plans: 01-mail-and-repels always buys 100 Retro
+Mail and 5 Super Repels, 01-rare-candy-farm always picks up Route 6's Rare Candy. This note proposes programs that
 state a goal (what the save should hold when they finish), take a checked configuration, check their
 preconditions, and get their plans partly generated from data. It answers the three review threads
 on #25 (Supplies' configuration, Team Training's checkpoints, the repeated "go to Dept. Store 4F")
@@ -17,8 +17,8 @@ for these things.
 |---|---|---|
 | **Program** | What you run: registered, takes a configuration | Supplies, Team Training |
 | **Goal** | What the program must achieve, as facts the runner can check on the save | at least 100 Retro Mail; Blastoise Lv 100 |
-| **Checkpoints** | The chain the goal is split into. Each starts from a known save and ends in a checked state, so a failure resumes there | su-01; tt-01 → tt-02 → tt-03 |
-| **Plan** | One checkpoint's script: its start, its events, its postconditions | `tt-01.plan.json` |
+| **Checkpoints** | The chain the goal is split into. Each starts from a known save and ends in a checked state, so a failure resumes there | 01-mail-and-repels; 01-rare-candy-farm → tt-02 → tt-03 |
+| **Plan** | One checkpoint's script: its start, its events, its postconditions | `01-rare-candy-farm.plan.json` |
 | **Event** | One entry of a plan: a walk or a game action | `fly_vermilion`, `duplicate_item` |
 | **Game steps** | What an action reads and does on the screen (`game_steps`, the record a deciding module takes) | `open_list`, `find_battle` |
 | **Inputs** | Button presses on the wire | A, DOWN, hold B |
@@ -40,7 +40,7 @@ always means one checkpoint's plan. The library that runs them is renamed from `
   the save (Trainer Card money, bag, party summary) and refuses when one does not hold.
 - **Walks** are planned from PokemonSimulation's maps, so no path is copied. But the sequence of
   targets is: "stand below the 1F lift door, `lift_floor` 1F to 4F, walk to the clerk, back to the
-  lift, ride down" appears in 01-celadon-setup, 08-activate-and-verify and su-01, each with its own tiles.
+  lift, ride down" appears in 01-celadon-setup, 08-activate-and-verify and 01-mail-and-repels, each with its own tiles.
 - **Skipping** exists per event only (`skip_if`, flags fixed by the run's configuration), not per
   checkpoint, and nothing tries an alternative when an event cannot succeed.
 - **Configuration** does not exist: the registry (`src/program_registry`) gives each program a name,
@@ -97,7 +97,7 @@ sells it ("master-ball: no Kanto mart sells it"); the count is 1 to 999 (the bag
 errors are listed at once and nothing runs. The generator then picks, per item, the first mart in a
 fixed preference list that sells it (Celadon Dept. Store first: one Fly covers several floors), groups
 the lines by mart, orders the marts by Fly town, splits counts above 99 into lines of at most 99
-(as su-01's 50 + 50), and adds the total cost as a money need. The stock table has 11 marts today;
+(as 01-mail-and-repels's 50 + 50), and adds the total cost as a money need. The stock table has 11 marts today;
 the Dept. Store 2F (two counters, the most common items) is missing and comes with this step.
 
 ## 2. Preconditions are checked facts
@@ -183,13 +183,13 @@ Team Training (the worked example) becomes three checkpoints:
 
 | Checkpoint | Skipped when | Does |
 |---|---|---|
-| tt-01 get a Rare Candy | the bag holds at least 1 `rare-candy` | tries hidden candies in order, nearest the save spot first: Route 6 (19, 5), Cerulean City (18, 7), Route 9 (63, 2), Route 12 (9, 116) (from PokemonSimulation's `hidden_items`). A hidden item picked up once is gone for good and the save does not tell us which, so each spot is tried until one yields |
+| 01-rare-candy-farm get a Rare Candy | the bag holds at least 1 `rare-candy` | tries hidden candies in order, nearest the save spot first: Route 6 (19, 5), Cerulean City (18, 7), Route 9 (63, 2), Route 12 (9, 116) (from PokemonSimulation's `hidden_items`). A hidden item picked up once is gone for good and the save does not tell us which, so each spot is tried until one yields |
 | tt-02 duplicate | `rare-candy` at least N | gives the candy to slot 1, Retro Mail to the top, `duplicate_item` until N; needs `retro-mail` at least rounds + 1 (Supplies provides it) |
 | tt-03 level | every target level reached | `candy_level` (#26) per member in the configuration |
 
 Configuration: the targets (`[ { "species": "blastoise", "level": 100 } ]`) and a margin. N is the
 candies the targets need from the levels read at the pre-flight, plus the margin ("dup more than
-needed"). If all four spots are empty, tt-01 fails and says so; no mart sells Rare Candies.
+needed"). If all four spots are empty, 01-rare-candy-farm fails and says so; no mart sells Rare Candies.
 
 ## 5. Level-ups are decided before the run
 
@@ -222,11 +222,11 @@ plan working. The structure comes first, so that other programs can be written i
    with the naming rule in `AGENTS.md`. Renames only.
 3. **Learnsets, evolutions and HMs** extracted in PokemonSimulation.
 4. **Places and fragments.** The table, route targets that name a place, the expansion with the
-   lift case. 01-celadon-setup, 08-activate-and-verify, su-01 and tt-01 use them; a test checks that each expands to the same
+   lift case. 01-celadon-setup, 08-activate-and-verify, 01-mail-and-repels and 01-rare-candy-farm use them; a test checks that each expands to the same
    walks, rides and end poses as today's hand-written plan.
 5. **Goals.** The typed decoder, `goal describe` and `goal check`, the goal in `run.json`. Then
    configurable Supplies (the checked item list, mart choice and generator, the Dept. Store 2F in the
-   stock table; a test checks that the default goal generates today's su-01), and Team Training's goal
+   stock table; a test checks that the default goal generates today's 01-mail-and-repels), and Team Training's goal
    generating its plans and its level-up policy.
 6. **Checkpoint skip, alternatives and needs/provides** in `checkpoints`, and `pick_up_item`'s
    `no_item`. Tested with a scripted game. Then Team Training in three checkpoints as above, on mGBA

@@ -2,14 +2,14 @@
    judges them on the Trainer Card as read (Preflight.compare): badges by count
    or by name, the Hall of Fame and the caught count. (The Sevii Islands chain
    once declared 8 badges and the Hall of Fame; it now names the Volcano Badge,
-   R24.) The plan is tt-01's with its metadata replaced; the card is a
+   R24.) The plan is 01-rare-candy-farm's with its metadata replaced; the card is a
    Trainer_card_front.t as the reader would give it, with no frame behind it. *)
 
 open Frlg_checkpoints
 module Card = Frlg_readers.Trainer_card_front
 
 let base =
-  match Plan_file.load "tt-01.plan.json" with
+  match Plan_file.load "01-rare-candy-farm.plan.json" with
   | Ok p -> p
   | Error e -> failwith e
 
