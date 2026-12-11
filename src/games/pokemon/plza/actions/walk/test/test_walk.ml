@@ -539,7 +539,7 @@ let prompt_end_cases =
       "true";
     case "the prompt end: a prompt gone 300 ms on is walked past"
       (fun () ->
-        has_line "log [PLZA] walk: the A prompt after 0 ms of the last leg went"
+        has_line "log [PLZA] walk: the A prompt after 250 ms of the last leg went"
           (prompt_end (before_legs @ [ prompt 250.0; platform 500.0 ])))
       "true";
     case "the prompt end: a prompt that went never ends the walk"
