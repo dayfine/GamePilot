@@ -702,7 +702,7 @@ let map_talk c ~y =
    move; then the map talk. [ko_fade]: Totodile beaten, the HUD (the lead at
    21/25) 1 s, then a black fade 2 s before "We're not done", as console B's
    French run (2026-11-25) showed it. *)
-let taunie_from_battle ?(ko_fade = false) c ~after =
+let taunie_from_battle ?(ko_fade = false) ?(second_lost = false) c ~after =
   let y n = C.nth_after c Wire.Y ~after n in
   match (y 0, y 1) with
   | None, _ -> battle c
@@ -715,14 +715,17 @@ let taunie_from_battle ?(ko_fade = false) c ~after =
       | None, _ -> { (text c) with story_dialog = true }
       | Some _, None -> { (look c) with tutorial_card = true }
       | Some _, Some _ -> battle c)
+  | Some _, Some y1 when second_lost && since c y1 < 1000.0 ->
+      { (battle c) with lead_hp = Some 0.04 }
+  | Some _, Some y1 when second_lost && since c y1 < 3000.0 -> black c
   | Some _, Some y1 -> map_talk c ~y:y1
 
 (* 03.03's battles after Taunie's prompt [t]: her text until two A, then
    the battles. *)
-let taunie_battles ?ko_fade c ~t =
+let taunie_battles ?ko_fade ?second_lost c ~t =
   match C.nth_after c Wire.A ~after:t 2 with
   | None -> text c
-  | Some _ -> taunie_from_battle ?ko_fade c ~after:t
+  | Some _ -> taunie_from_battle ?ko_fade ?second_lost c ~after:t
 
 (* 03.03: the plaza's party bar, the scene's A prompt once the stick was held
    4 s, until A; a black fade 1.5 s, the Smart Rotom card until A, the party
@@ -732,7 +735,7 @@ let taunie_battles ?ko_fade c ~t =
    console B (2026-11-19). [hud_flicker]: the battle HUD on one read of the
    party bar after the card. *)
 let quartiere_verde ?(lost = false) ?(battle_mid_walk = false)
-    ?(hud_flicker = false) ?ko_fade c =
+    ?(hud_flicker = false) ?ko_fade ?second_lost c =
   let flicker a =
     match C.nth_after c Wire.A ~after:a 0 with
     | Some card -> hud_flicker && since c card < 250.0
@@ -756,7 +759,7 @@ let quartiere_verde ?(lost = false) ?(battle_mid_walk = false)
           | Some w -> (
               match C.nth_after c Wire.A ~after:w 0 with
               | None -> { (party c) with interact_prompt = true }
-              | Some t -> taunie_battles ?ko_fade c ~t)))
+              | Some t -> taunie_battles ?ko_fade ?second_lost c ~t)))
   | _ -> party c
 
 (* 03.03 after 03.02 in a chain (console B, 2026-11-25): 03.02 left the
@@ -1643,6 +1646,9 @@ let cases_03_02b =
       "true";
     case "03.03-battle-taunie, a black fade before \"We're not done\": passes"
       (result "03.03-battle-taunie" (quartiere_verde ~ko_fade:true))
+      "passed";
+    case "03.03-battle-taunie, losing second_battle (low HP fade): still passes"
+      (result "03.03-battle-taunie" (quartiere_verde ~second_lost:true))
       "passed";
     case
       "03.03-battle-taunie, a black fade before \"We're not done\": a \

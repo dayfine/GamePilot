@@ -9,6 +9,8 @@ type templates = {
       (** The map's Pokémon Center icon ({!Sv_readers.Map_pokecenter_icons}). *)
   fast_travel : string;
       (** The map's fast-travel icon ({!Sv_readers.Map_fast_travel_icons}). *)
+  gym_ice : string;
+      (** The minimap's Ice Gym badge ({!Sv_readers.Minimap_gym_icon}). *)
 }
 (** The template PNGs. *)
 

@@ -104,6 +104,18 @@
   gamepilot.sv_walk))
 
 (test
+ (name test_talk_refusing_choice)
+ (modules test_talk_refusing_choice)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_readers
+  gamepilot.sv_walk
+  gamepilot.engine_run)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
  (name test_mash_until_prompt)
  (modules test_mash_until_prompt)
  (libraries
@@ -123,5 +135,15 @@
   matchers
   gamepilot.wire
   gamepilot.sv_rules
+  gamepilot.sv_walk
+  gamepilot.engine_run))
+
+(test
+ (name test_gym_icon_push)
+ (modules test_gym_icon_push)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_readers
   gamepilot.sv_walk
   gamepilot.engine_run))

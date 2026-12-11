@@ -101,7 +101,7 @@ snapshot, Surf, Bite, Blizzard, Strength), CH'DING (Farfetch'd), Pidgey (Fly), R
 
 Blastoise alone outclasses everything up to Mt. Ember. The Warehouse is the hard stretch: the Admins'
 Houndoom and Weezing (Lv 55, 54) and Gideon's Electrode, Magneton and Voltorb against a Water
-type. The save has 98 Rare Candies from tt-01; spending some on Blastoise (and on Mr. Mime as a
+type. The save has 98 Rare Candies from 01-rare-candy-farm; spending some on Blastoise (and on Mr. Mime as a
 second battler) before 16 is the cheap fix.
 
 ## Missing features, in build order

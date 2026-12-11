@@ -210,7 +210,15 @@
 # screens around them, a Star barrage and its bell's Yes/No prompt upscaled
 # from 640x360; PNG, each redacted to the probed boxes by
 # redact_frame.py with KEEP 'sv\.mart') probed with Mart_screens' boxes
-# (write_probe_spec.exe mart), shifted as the radar's.
+# (write_probe_spec.exe mart), shifted as the radar's. And
+# fixtures/talk-menu.probes.jsonl and its .shifted.probes.jsonl:
+# images/talk-menu (console A's Scarlet in Traditional Chinese at the
+# Glaseado Gym test's staff after a lost Snow Slope Run, 2026-12-11: the
+# staff's menu with its cursor on the top row, the post-run talk's lines (one
+# mid-fade), the overworld beside the staff and the question before the menu;
+# PNG, each redacted to the probed boxes by redact_frame.py with KEEP
+# 'sv\.talk_menu') probed with Talk_menu's rows (write_probe_spec.exe
+# talk-menu), shifted as the radar's.
 #
 # And fixtures/next-pokemon-prompt.probes.jsonl and its .shifted.probes.jsonl:
 # images/next-pokemon-prompt (console A's run frames of 2026-12-03 to 12-10:
@@ -264,7 +272,16 @@
 # boxes by redact_frame.py with KEEP
 # 'sv\.(battle_party_menu|battle_menu|dialog)') probed with Battle_blackout's
 # boxes (write_probe_spec.exe blackout), shifted as the radar's. The actions'
-# test_battle_blackout reads them.
+# test_battle_blackout reads them. And fixtures/gym-icon.probes.jsonl and its
+# .shifted.probes.jsonl: images/minimap-gym-icon (1080p failure.png of console
+# A's 09.09 and 11.01 Glaseado runs of 2026-12-10 and 12-11 with the Gym's icon
+# on the minimap, and what must not read: Ice and Water Tera raid crystals on a
+# minimap, a battle's opening flash, a 640-wide scene flash; PNG, each
+# redacted to the probed box by redact_frame.py with KEEP 'sv\.minimap_gym')
+# with images/minimap-destination-marker's frames, probed with
+# Minimap_gym_icon (write_probe_spec.exe gym-icon), the template beside the
+# spec, shifted as the radar's. The template is gym-se-near.png's crop at
+# (1765, 921), 33x34.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -621,6 +638,19 @@ cp "$here"/images/mart/*.png "$mt"
 (cd "$mt/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/mart.shifted.probes.jsonl"
 
+tm="$work/talk-menu"
+mkdir -p "$tm/shifted"
+for dir in "$tm" "$tm/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" talk-menu > "$dir/spec.json"
+done
+cp "$here"/images/talk-menu/*.png "$tm"
+(cd "$tm" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/talk-menu.probes.jsonl"
+(cd "$here/images/talk-menu" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$tm/shifted" $(ls *.png))
+(cd "$tm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/talk-menu.shifted.probes.jsonl"
+
 bh="$work/battle-hp"
 mkdir -p "$bh/shifted"
 for dir in "$bh" "$bh/shifted"; do
@@ -726,3 +756,18 @@ cp "$here"/images/battle-blackout/*.png "$bbo"
   "$bbo/shifted" $(ls *.png))
 (cd "$bbo/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/battle-blackout.shifted.probes.jsonl"
+
+gi="$work/gym-icon"
+mkdir -p "$gi/frames" "$gi/shifted"
+for dir in "$gi" "$gi/shifted"; do
+  cp games/pokemon/sv/assets/templates/gym_badge_ice.png "$dir"
+  "_build/default/$here/write_probe_spec.exe" gym-icon > "$dir/spec.json"
+done
+cp "$here"/images/minimap-gym-icon/*.png "$here"/images/minimap-destination-marker/*.png \
+  "$gi/frames"
+(cd "$gi" && "$tool" --spec spec.json --viewport native $(ls -d frames/*.png)) \
+  > "$here/fixtures/gym-icon.probes.jsonl"
+(cd "$gi/frames" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$gi/shifted" $(ls *.png))
+(cd "$gi/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/gym-icon.shifted.probes.jsonl"

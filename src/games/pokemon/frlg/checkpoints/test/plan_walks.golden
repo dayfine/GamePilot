@@ -1333,21 +1333,27 @@ onto_1f_bank: ok, on CeruleanCave_1F (36, 13) north
 to_b1f_stairs: ok, on CeruleanCave_B1F (13, 5) south
 to_b1f_bank: ok, on CeruleanCave_B1F (17, 19) south
 below_mewtwo: ok, on CeruleanCave_B1F (7, 13) north
-== supplies/plans/su-01.plan.json
+== supplies/plans/00-sail-home-from-sevii.plan.json
+to_harbor: ok, on SixIsland_Harbor (8, 5) south
+== supplies/plans/01-mail-and-repels.plan.json
 lavender_mart_clerk: ok, on LavenderTown_Mart (4, 3) west
 out_of_lavender_mart: ok, on LavenderTown (20, 16) south
 to_4f_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
 to_4f_clerk.walk: ok, on CeladonCity_DepartmentStore_4F (3, 11) south
 out_of_dept_store: ok, on CeladonCity_DepartmentStore_4F (6, 2) north
 out_of_dept_store.walk: ok, on CeladonCity (11, 15) south
-== supplies/plans/su-02.plan.json
+== supplies/plans/02-battle-medicine.plan.json
 to_clerk: ok, on IndigoPlateau_PokemonCenter_1F (2, 7) west
 out_of_center: ok, on IndigoPlateau_Exterior (11, 7) south
-== team_training/plans/tt-01.plan.json
+== supplies/plans/03-sail-to-six-island.plan.json
+six_island.off_aide_row: ok, on VermilionCity (15, 8) south
+six_island.east_on_row_8: ok, on VermilionCity (24, 8) east
+six_island.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+== team_training/plans/01-rare-candy-farm.plan.json
 face_route6_rare_candy: ok, on Route6 (19, 6) north
 to_save_spot: ok, on CeladonCity_DepartmentStore_1F (6, 2) south
 out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_item) declares no single-tile end
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1132 route events: 966 ok, 31 failed, 135 not walked
+== 1136 route events: 970 ok, 31 failed, 135 not walked

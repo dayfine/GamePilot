@@ -13,6 +13,8 @@ type screen = {
       (** {!Sv_readers.Dialog_box.grey_box}: a person's light grey box, which a
           fade to black never reads as. *)
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)
+  yes_no : bool;
+      (** {!Sv_readers.Yes_no.read} other than [Not_shown]: a Yes/No choice. *)
   map : Sv_readers.Map_screen.t;  (** {!Sv_readers.Map_screen.read}. *)
   map_region : Sv_readers.Map_region.t option;
       (** {!Sv_readers.Map_region.read}, while a fly holds its probes. *)
@@ -68,6 +70,13 @@ type game_steps = {
   read_orthworm : unit -> bool;
       (** {!Sv_readers.Orthworm_in_sight.shown} on a fresh frame, for a walk's
           ["end": "orthworm_in_sight"]. *)
+  read_gym_icon : unit -> Sv_readers.Minimap_gym_icon.icon option;
+      (** {!Sv_readers.Minimap_gym_icon.read} on a fresh frame, for a walk's
+          ["end": "gym_icon_door"]. *)
+  read_talk_menu : unit -> bool;
+      (** {!Sv_readers.Talk_menu.on_top_row} on a fresh frame: a talk's menu at
+          the right with its cursor on the top row, for a
+          [talk_refusing_choice]. *)
   move_to_lead_card : unit -> (unit, string) result;
       (** {!Sv_actions.Main_menu_cursor.to_lead_card}, while the lead is Auto
           Healed after a wild battle it fainted in ({!Lead_auto_heal}). *)
@@ -75,6 +84,10 @@ type game_steps = {
       (** {!Sv_readers.Main_menu.party_fainted} of the lead's card on a fresh
           frame, after that Auto Heal. *)
   submit : Wire.command list -> unit;
+  queue : Wire.command list -> unit;
+      (** {!Effects.queue}: returns once the daemon took the commands. *)
+  wait_until : float -> unit;
+      (** Returns at daemon time [t_ms]: the first frame at or past it. *)
   race : Wire.command list -> stop:(screen -> bool) -> bool;
       (** Run a batch of commands via {!Effects.race}, stopping on the first
           frame matching [stop]; returns [true] if stopped, [false] if the batch
@@ -117,6 +130,14 @@ val face_heading :
 val battle_steps : game_steps -> name:string -> Walk_wild_battle.game_steps
 (** The reads and presses {!Walk_wild_battle} needs, from a walk's [game_steps];
     its failures and log lines are named [name]. *)
+
+val rider :
+  game_steps ->
+  map:string ->
+  by:Sv_rules.Walk_args.travel ->
+  dash_from_px:float option ->
+  Steer_ride.rider option
+(** A ride's steered route on [map] ({!Steered_route}); [None] on foot. *)
 
 val map_walk_steps :
   game_steps ->

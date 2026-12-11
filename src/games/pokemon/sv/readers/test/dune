@@ -532,6 +532,20 @@
   image_probe_fixtures))
 
 (test
+ (name test_talk_menu)
+ (modules test_talk_menu)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  gamepilot.switch
+  image_probe_fixtures))
+
+(test
  (name test_next_pokemon_prompt)
  (modules test_next_pokemon_prompt)
  (deps
@@ -552,6 +566,20 @@
   (glob_files fixtures/*.jsonl))
  (preprocess
   (pps ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
+ (name test_minimap_gym_icon)
+ (modules test_minimap_gym_icon)
+ (deps
+  (glob_files fixtures/*.jsonl))
  (libraries
   ounit2
   matchers

@@ -57,6 +57,7 @@ let run_checkpoint setup ?picture cp watch log () =
       ~on_event:(Frlg_checkpoints.Plan_watch.on_event watch)
       ?from_event:cp.partial
       ?keep_event_state:(keep_event_state setup cp log)
+      ~kept_party:(Party_upkeep.at_start setup cp)
       (options setup ?picture cp log)
       setup.world cp.plan
     |> Result.map (fun at -> (goal_after cp log, at))

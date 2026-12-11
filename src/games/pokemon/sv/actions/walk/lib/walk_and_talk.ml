@@ -24,6 +24,14 @@ let play_sticks steps ~name moves =
       Ok (Input.stick_move steps.submit move ~release_ms:indoor_release_ms))
     moves
 
+(* Back to back as recorded, in one batch: no rest, no read between (the
+   fork's timed sequence under one run_until). *)
+let play_timed_sticks steps moves =
+  (match List.filter_map (Input.stick_move_press ~release_ms:0) moves with
+  | [] -> ()
+  | presses -> steps.submit presses);
+  Ok ()
+
 (* Only a mounted hold races: on foot, doors and ladders hide the map. *)
 let hold_legs steps ~name ~by ~until ~wild_move (first : Walk.leg) legs ~send =
   let face () =
@@ -66,10 +74,12 @@ let play_path steps ~name ~by ~until ~wild_move = function
   | Walk.Route { map; start; waypoints; dash_from_px } ->
       let expect_talk = Option.is_some until || not (Walk.mounted by) in
       Plan_route.walk ?start
+        ?rider:(rider steps ~map ~by ~dash_from_px)
         (map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until
            ~wild_move)
         ~name ~by waypoints
   | Walk.Sticks moves -> play_sticks steps ~name moves
+  | Walk.Timed_sticks moves -> play_timed_sticks steps moves
 
 let then_log steps ~name line result =
   Result.map (fun () -> log steps ~name line) result
@@ -80,7 +90,9 @@ let walk_on steps ~name ~travel ~ends_on_foot
   let* () = play_path steps ~name ~by ~until ~wild_move path in
   let* () = Walk_end.finish (end_steps steps ~name ~wild_move) until in
   (* No ride indoors (a door puts the player on foot), nor Plus in a battle. *)
-  let after : Walk.travel = if until = Some Enter_door then On_foot else by in
+  let after : Walk.travel =
+    match until with Some (Enter_door | Gym_icon_door _) -> On_foot | _ -> by
+  in
   let off = ends_on_foot && until <> Some Battle in
   let last : Walk.travel = if off then On_foot else after in
   Travel_change.after_walk travel ~walked:after ~into:last
@@ -101,6 +113,30 @@ let mash_until_overworld steps ~name ~button ~b_after_a ~stop_on_overworld =
   then_log steps ~name "back in the overworld."
     (Story_walk.mash_until_overworld ~button:(Input.plan_button button)
        ~b_after_a ?race (walk_steps steps ~name) ~limit_ms:mash_limit_ms)
+
+let refusing_choice_steps steps ~name : Talk_refusing_choice.game_steps =
+  {
+    read_screen =
+      (fun () ->
+        let s = steps.read_screen () in
+        let choice = s.yes_no || steps.read_talk_menu () in
+        { dialog = s.dialog; choice; overworld = s.overworld });
+    press_a = (fun () -> Input.press steps.submit Wire.A);
+    press_b = (fun () -> Input.press steps.submit Wire.B);
+    wait = Input.wait steps.submit;
+    now = steps.now;
+    failed = (walk_steps steps ~name).failed;
+  }
+
+let refusing_choice_line : Talk_refusing_choice.outcome -> string = function
+  | Talked -> "the talk is over with no choice: back in the overworld."
+  | No_talk -> "no talk after A: nothing asked."
+
+let talk_refusing_choice steps ~name ~wait_for_talk ~pass_on_no_talk ~limit_ms =
+  Talk_refusing_choice.run
+    (refusing_choice_steps steps ~name)
+    ~wait_for_talk ~pass_on_no_talk ~limit_ms
+  |> Result.map (fun o -> log steps ~name (refusing_choice_line o))
 
 let talk steps ~name =
   then_log steps ~name "the talk is over: back in the overworld."

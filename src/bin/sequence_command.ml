@@ -17,10 +17,7 @@ let usage =
   \  gamepilot sequence info FILE.sequence.json [--options KEY=VALUE]\n\
   \  gamepilot sequence abandon SEQ_ID\n"
 
-let runs_root () =
-  match Sys.getenv_opt "GAMEPILOT_RUNS" with
-  | Some d when d <> "" -> d
-  | _ -> "runs"
+let runs_root () = Run_record.default_runs_dir ()
 
 let seq_dir seq_id =
   Filename.concat (Filename.concat (runs_root ()) "sequences") seq_id

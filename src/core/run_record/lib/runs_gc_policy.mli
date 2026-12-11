@@ -1,0 +1,47 @@
+(** What the runs folder's cleanup deletes, decided from what each run folder
+    holds and when its run ended; no I/O ({!Runs_gc} reads the folders and does
+    it). A run's bulk (frames/, its wire log) goes after [heavy_s], the whole
+    folder after [folder_s]; what is worth keeping goes to the kept folder
+    first. A folder whose run has no end is never touched. *)
+
+type ttl = { heavy_s : float; folder_s : float }
+(** Seconds after a run's end before its bulk goes, and before its folder goes.
+*)
+
+val default_ttl : ttl
+(** Two days for the bulk, thirty for the folder. *)
+
+val day_s : float
+(** Seconds in a day. *)
+
+val heavy_names : string list
+(** A run folder's bulk: ["frames"], ["wire.jsonl"], ["wire.jsonl.gz"]. *)
+
+val kept_names : string list -> string list
+(** Of a run folder's entries, those the kept folder holds: kept-*.png,
+    proof-*.png, failure.png and failure.ss, with run.json, summary.txt and KEEP
+    beside them; none when the folder has nothing of the first four. Sorted. *)
+
+type folder = {
+  name : string;
+  ended_s : float option;  (** When the run ended; none while it has no end. *)
+  entries : string list;  (** The names in the folder. *)
+  saved : string list;  (** The names already in its kept folder. *)
+}
+(** A run folder, as the plan sees it. *)
+
+(** What goes of a folder. *)
+type drop =
+  | Heavy of string list  (** These of its {!heavy_names}. *)
+  | Whole  (** The folder and everything in it. *)
+
+type step = {
+  folder : string;
+  save : string list;
+      (** Copied to the kept folder first; the drop waits for them. *)
+  drop : drop;
+}
+(** One folder's cleanup. *)
+
+val plan : ttl -> now_s:float -> folder list -> step list
+(** A step per folder that has something to delete, in the folders' order. *)

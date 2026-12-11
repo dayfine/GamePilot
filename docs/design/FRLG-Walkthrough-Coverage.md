@@ -51,10 +51,10 @@ for deciding what to build next; nothing here runs.
 | 3 | Viridian Forest, Pewter City, Brock | authored 00.08-00.10 | 3 authored |
 | 4 | Route 3, Mt. Moon, Route 4 | authored 00.11-00.14 | 6 authored |
 | 5 | Cerulean, Misty, Nugget Bridge, Bill, Route 5 | authored 00.14b-00.21 | 10 authored |
-| 6 | Route 6, Vermilion, S.S. Anne, Lt. Surge | authored 00.22-00.26; tt-01, 02-trade-farfetchd touch Route 6 and Vermilion | 5 authored |
+| 6 | Route 6, Vermilion, S.S. Anne, Lt. Surge | authored 00.22-00.26; 01-rare-candy-farm, 02-trade-farfetchd touch Route 6 and Vermilion | 5 authored |
 | 7 | Route 11, Diglett's Cave, Flash, Route 9, Route 10 | authored 00.27; 03-trade-mr-mime touches Route 2 east | 1 authored, 2 drafts (opt.) |
 | 8 | Rock Tunnel, Lavender, Route 8, Route 7 | authored 00.28-00.29; drafted Route 8 to Celadon | 2 authored, 1 draft |
-| 9 | Celadon, Erika, Rocket Hideout, Pokémon Tower | 01-celadon-setup, 08-activate-and-verify, su-01, tt-01 run in Celadon; story drafted | 8 drafts |
+| 9 | Celadon, Erika, Rocket Hideout, Pokémon Tower | 01-celadon-setup, 08-activate-and-verify, 01-mail-and-repels, 01-rare-candy-farm run in Celadon; story drafted | 8 drafts |
 | 10 | Routes 12-18, Fuchsia, Koga, Safari Zone, Fly | 02-trade-farfetchd, 08-activate-and-verify run on Route 16; story drafted | 6 drafts |
 | 11 | Saffron, Silph Co., Sabrina | drafted | 5 drafts (1 opt.) |
 | 12 | Routes 19-20, Seafoam Islands | drafted | 3 drafts |
@@ -79,8 +79,8 @@ events carry over to the drafts where they meet.
 | 04-grind-farfetchd to 06-grind-return | Escape Rope; Fly to Indigo Plateau; its nurse; Victory Road 2F grind | 16 |
 | 07-glitch-prep | Route 16's cut tree (41, 11), Route 8's hidden Leppa Berry | 10 |
 | 08-activate-and-verify | Route 16: Lea & Jed's double battle; Route 16 to Celadon Dept. Store | 9, 10 |
-| su-01 | Celadon 4F, Lavender Mart | 8, 9 |
-| tt-01 | Route 6's hidden Rare Candy | 6 |
+| 01-mail-and-repels | Celadon 4F, Lavender Mart | 8, 9 |
+| 01-rare-candy-farm | Route 6's hidden Rare Candy | 6 |
 
 Exists today in FireRed and used across the drafts: route walks planned on PokemonSimulation's maps
 (ledges, doors, ladders, step-on warps, cut trees, trainer lines avoided), `talk`, `scene`, `heal`,

@@ -7,6 +7,7 @@ let screen_of m : Walk_and_talk.screen =
     dialog = Dialog_box.read m;
     grey_box = Dialog_box.grey_box m;
     overworld = Overworld.shown m;
+    yes_no = Yes_no.read m <> Yes_no.Not_shown;
     map = Map_screen.read m;
     map_region = Map_region.read m;
     place_menu = Map_place_menu.read m;
@@ -68,6 +69,27 @@ let read_orthworm_live ~picture () =
       Some (Orthworm_in_sight.shown m))
   |> Option.value ~default:false
 
+(* The Gym icon's probe only while a walk's end steers by it. *)
+let read_gym_icon_live ~picture (t : Live_overworld.templates) () =
+  let template = Effects.upload_template t.gym_ice in
+  fresh_read (Minimap_gym_icon.probes ~picture ~template) Minimap_gym_icon.read
+
+(* The menu's probes only while a [talk_refusing_choice] reads it: walks'
+   recorded wire logs hold none. *)
+let read_talk_menu_live ~picture () =
+  fresh_read (Talk_menu.probes ~picture) (fun m ->
+      Some (Talk_menu.on_top_row m))
+  |> Option.value ~default:false
+
+(* The frames up to daemon time [t]: a frame at or past it, or [t] passed. *)
+let wait_until t =
+  let ms = int_of_float (t -. Effects.now ()) in
+  if ms > 0 then
+    ignore
+      (Effects.await ~timeout_ms:ms (fun (m : Effects.measurements) ->
+           m.t_ms >= t)
+        : Effects.awaited)
+
 let run ?(memory = memory ()) ~picture ~log t play =
   let cache = Hashtbl.create 4 in
   let last_pos = ref None and last_map = ref None in
@@ -87,9 +109,13 @@ let run ?(memory = memory ()) ~picture ~log t play =
       read_fast_travel_icons = Live_overworld.read_fast_travel_icons ~picture t;
       read_ride = read_ride_live ~picture;
       read_orthworm = read_orthworm_live ~picture;
+      read_gym_icon = read_gym_icon_live ~picture t;
+      read_talk_menu = read_talk_menu_live ~picture;
       move_to_lead_card = Lead_auto_heal.live_move_to_lead_card;
       read_lead_fainted = Lead_auto_heal.live_read_lead_fainted;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
+      queue = Effects.queue;
+      wait_until;
       race =
         (fun cs ~stop ->
           match Effects.race cs ~stop:(fun m -> stop (screen_of m)) with

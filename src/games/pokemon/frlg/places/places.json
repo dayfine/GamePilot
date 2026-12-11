@@ -22,7 +22,7 @@
     },
     "celadon_dept_store_1f_save": {
       "map": "CeladonCity_DepartmentStore_1F",
-      "object": {"not_in_maps": "a save spot below the lift door, where su-01 ends and tt-01 starts"},
+      "object": {"not_in_maps": "a save spot below the lift door, where 01-mail-and-repels ends and 01-rare-candy-farm starts"},
       "stand": [6, 2],
       "facing": "south"
     },

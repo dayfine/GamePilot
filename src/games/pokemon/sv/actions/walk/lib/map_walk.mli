@@ -65,6 +65,12 @@ type game_steps = {
 }
 (** What waypoint walking reads and does in the game. *)
 
+val face :
+  game_steps -> heading_deg:float -> (unit, Engine_run.Failure.cause) result
+(** [steps.face], checked for an interrupt when it fails: a wild battle that
+    starts in the turn hides the minimap's N, so it is fought
+    ([check_interrupt]) and the turn made once more; else the turn's failure. *)
+
 val estimate_hold_ms : int
 (** The longest hold from an estimate (3000 ms): a spot no read confirmed
     ({!Dead_reckoning}) is held from that long, then read. *)
@@ -85,3 +91,23 @@ val walk_route :
     Stops early on [Talk_started] or [Battle_started], resumes after
     [Battle_over]; arrivals stand as {!Arrival_check} says, at the [confirm]
     waypoints (by name) as {!Confirm_arrival} does. *)
+
+val checked_physics :
+  Stick_walk.Move_method.t ->
+  (Stick_walk.Move_physics.t, Engine_run.Failure.cause) result
+(** {!physics_of}, its error a [bad_args] failure. *)
+
+val walk_waypoints :
+  ?confirm:string list ->
+  game_steps ->
+  name:string ->
+  by:Stick_walk.Move_method.t ->
+  from:Stick_walk.Map_leg.point option ->
+  prev:Stick_walk.Map_leg.point option ->
+  Stick_walk.Map_leg.waypoint list ->
+  ( Stick_walk.Map_leg.point option option * bool * int,
+    Engine_run.Failure.cause )
+  result
+(** {!walk_route}'s walk from [from] ([None]: read first), its line from [prev],
+    without the end check: the last position, whether a talk or battle stopped
+    the walk, and the estimates in a row behind it. *)

@@ -448,14 +448,15 @@ without `.plan.json`.
 
 - Why: the user's calls on plan file names (2026-11-24, in a working session), paraphrased: short
   descriptive names, one or two words ideally and at most five, using species, not nicknames;
-  applied in #43. `su-01` and `tt-01` keep their ids until their programs are split by goal. On PLZA
+  applied in #43. On 2026-12-11 the user dropped the last exceptions, `su-01` and `tt-01`:
+  "console run su-01 etc is a bad name". On PLZA
   (2026-11-25): the story's mission number in front; then the fork's split letters dropped and the
   checkpoints renumbered `NN.NN` in run order, the fork's file name kept in each plan's `source`
   as the trail back to it.
 - Bad: `mg-03.plan.json`, `03-trade-mimien.plan.json`, `03.02b.plan.json`,
   `03.02b-battle-taunie.plan.json`.
 - Good: `03-trade-mr-mime.plan.json`, `03.10-fourth-species.plan.json`.
-- Find: recipe (`su-01`, `tt-01` are known):
+- Find: recipe:
   `find src/games -path '*/programs/*/plans/*.plan.json' | grep -vE '/[0-9]{2}(\.[0-9]{2})?-[a-z0-9]+(-[a-z0-9]+){0,4}\.plan\.json$'`.
 
 ### R23 No runtime dependency on Packages; per-language assets are committed
@@ -916,6 +917,23 @@ PR (R37), which is usually the first cut.
   -l`); at 20 or more, look for the stated reason in the body and check the per-file line counts
   with `git diff --stat`. Lint: `dev/review/pr_shape.sh` (the Review tools check fails 20 or more
   files without an `R38:` line in the body).
+
+## From the session of 2026-12-11 (guide prose)
+
+### R39 A guide's prose names no checkpoint ids or numbers
+
+The hand-written prose of a guide (`docs/guide/<game>/<program>.md`, outside the generated blocks)
+says where the player starts and what to do in game terms (a place, a story point, an item), not by
+checkpoint id (`00-celio-west`), number or plan file name. Checkpoint ids change with plan renames
+and splits; the generated checkpoints block already lists them. This widens R25 from the intro to the
+whole page.
+
+- Why: "these docs are too detailed to describe checkpoint number and names -- we should eliminate
+  those details" (user, 2026-12-11, in session, on the FRLG supplies and roaming guides).
+- Bad: `Start from the save 17a-to-celio-with-sapphire leaves, then run 00-celio-west.`
+- Good: `Start from a save beside Celio on One Island, after the Sapphire is delivered.`
+- Find: for each guide, the lines outside the generated blocks:
+  `for f in docs/guide/*/*.md; do awk '/<!-- generated:/{g=1} /<!-- \/generated/{g=0; next} !g {print FILENAME": "$0}' "$f"; done | grep -nE '\b[0-9]{2}[a-z]?-[a-z]|\b[0-9]{2}\.[0-9]{2}\b|\.plan\.json'`.
 
 ## AGENTS.md hard rules no lint checks yet
 

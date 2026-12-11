@@ -66,19 +66,45 @@ let build_until ~where word mode stick =
       F.error
         "%smode and stick do not belong with \"end\": \"orthworm_in_sight\"."
         where
+  | Some "gym_icon_door", None, None ->
+      Ok (Some (Gym_icon_door { aim_offset_px = (0., 0.) }))
+  | Some "gym_icon_door", _, _ ->
+      F.error "%smode and stick do not belong with \"end\": \"gym_icon_door\"."
+        where
   | Some _, _, _ ->
       F.error
         "%send must be \"dialog\", \"dialog_race\", \"dialog_if_any\", \
-         \"enter_door\", \"talk_probe\", \"battle\", or \"orthworm_in_sight\"."
+         \"enter_door\", \"talk_probe\", \"battle\", \"orthworm_in_sight\", or \
+         \"gym_icon_door\"."
         where
   | None, Some _, _ -> F.error "%smode needs an \"end\"." where
   | None, None, Some _ ->
       F.error "%sstick needs \"end\": \"dialog_race\"." where
   | None, None, None -> Ok None
 
+let aim_offset_opt ~where args =
+  match List.assoc_opt "aim_offset_px" args with
+  | None -> Ok None
+  | Some (`List [ a; b ]) -> (
+      match (num_of_json a, num_of_json b) with
+      | Some x, Some y when Float.is_finite x && Float.is_finite y ->
+          Ok (Some (x, y))
+      | _ -> F.error "%saim_offset_px must be [dx, dy] numbers." where)
+  | Some _ -> F.error "%saim_offset_px must be [dx, dy] numbers." where
+
+(* [aim_offset_px] only with ["gym_icon_door"]. *)
+let with_aim ~where aim until =
+  match (aim, until) with
+  | Some aim_offset_px, Some (Gym_icon_door _) ->
+      Ok (Some (Gym_icon_door { aim_offset_px }))
+  | Some _, _ ->
+      F.error "%saim_offset_px belongs with \"end\": \"gym_icon_door\"." where
+  | None, until -> Ok until
+
 (* [end]: ["dialog"], ["dialog_race"], ["dialog_if_any"], ["enter_door"],
    ["talk_probe"],
-   ["orthworm_in_sight"], ["battle"] after a
+   ["orthworm_in_sight"], ["gym_icon_door"] (with an optional
+   [aim_offset_px]), ["battle"] after a
    [route] alone, or left out for the path alone (a ride or a dash ends in no
    dialog); [mode]: ["directional"], the default, or ["directional_spam_a"],
    only with an [end]. *)
@@ -86,7 +112,9 @@ let until ~where args =
   let* word = F.string_opt ~where "end" args in
   let* mode = mode ~where args in
   let* stick = stick_opt ~where args in
-  build_until ~where word mode stick
+  let* aim = aim_offset_opt ~where args in
+  let* until = build_until ~where word mode stick in
+  with_aim ~where aim until
 
 (* [by]: ["on_foot"], the default, ["ride"], or ["dash"]; ["swim"],
    ["high_jump"], ["glide"] and ["climb"] have no movement yet and are refused.
@@ -110,17 +138,21 @@ let travel ~where args =
 
 let has_field key args = List.mem_assoc key args
 
-let check_stick_move ~where idx a b hold_ms =
-  match (num_of_json a, num_of_json b) with
-  | Some x, Some y when in_unit x && in_unit y && hold_ms >= 0 ->
-      Ok { x; y; hold_ms; jump = false }
+let check_stick_move ~where idx ?(right = (`Int 0, `Int 0)) a b hold_ms =
+  match List.map num_of_json [ a; b; fst right; snd right ] with
+  | [ Some x; Some y; Some rx; Some ry ]
+    when List.for_all in_unit [ x; y; rx; ry ] && hold_ms >= 0 ->
+      Ok { x; y; right_stick = (rx, ry); hold_ms; jump = false }
   | _ ->
-      F.error "%ssticks[%d] must be [x, y, hold_ms] with x,y in [-1, 1]." where
-        idx
+      F.error
+        "%ssticks[%d] must be [x, y, hold_ms] or [x, y, right x, right y, \
+         hold_ms], each tilt in [-1, 1]."
+        where idx
 
 let named_stick_move ?(jump = false) ~where idx name hold_ms =
   match stick_of_direction name with
-  | Some (x, y) when hold_ms >= 0 -> Ok { x; y; hold_ms; jump }
+  | Some (x, y) when hold_ms >= 0 ->
+      Ok { x; y; right_stick = (0., 0.); hold_ms; jump }
   | Some _ -> F.error "%ssticks[%d]'s hold_ms must be non-negative." where idx
   | None ->
       F.error
@@ -137,14 +169,15 @@ let leg_stick_move ?(jump = false) ~where idx leg_json =
   match Switch.Stick_tilt.toward ~degrees:angle_deg with
   | Ok stick when walk_ms >= 0 ->
       let x, y = (stick :> float * float) in
-      Ok { x; y; hold_ms = walk_ms; jump }
+      Ok { x; y; right_stick = (0., 0.); hold_ms = walk_ms; jump }
   | Ok _ -> F.error "%ssticks[%d]'s hold_ms must be non-negative." where idx
   | Error e -> F.error "%ssticks[%d]: %s" where idx e
 
 (* One of [sticks]: [[direction, ms]] (["forward"], ["back"], ["left"] or
    ["right"]); [[degrees, ms]], the shared stick leg ({!Engine_rules.Stick_leg})
    camera-relative at full tilt (0 forward, 90 right, -90 left, 180 back);
-   either with ["jump"] after, for B held; or [[x, y, ms]] for any other tilt. *)
+   either with ["jump"] after, for B held; [[x, y, ms]] for any other tilt;
+   or [[x, y, right x, right y, ms]], the right stick too. *)
 let decode_stick_move ~where idx = function
   | `List [ (`Int _ | `Float _); `Int _ ] as leg ->
       leg_stick_move ~where idx leg
@@ -155,56 +188,65 @@ let decode_stick_move ~where idx = function
   | `List [ `String name; `Int hold_ms; `String "jump" ] ->
       named_stick_move ~jump:true ~where idx name hold_ms
   | `List [ a; b; `Int hold_ms ] -> check_stick_move ~where idx a b hold_ms
+  | `List [ a; b; rx; ry; `Int hold_ms ] ->
+      check_stick_move ~where idx ~right:(rx, ry) a b hold_ms
   | _ ->
       F.error
         "%ssticks[%d] must be [direction, hold_ms], [degrees, hold_ms], either \
-         with \"jump\" after, or [x, y, hold_ms]."
+         with \"jump\" after, [x, y, hold_ms] or [x, y, right x, right y, \
+         hold_ms]."
         where idx
 
-let rec decode_stick_moves ~where idx acc = function
-  | [] -> Ok (List.rev acc)
-  | item :: rest ->
-      let* m = decode_stick_move ~where idx item in
-      decode_stick_moves ~where (idx + 1) (m :: acc) rest
-
-let sticks_path ~where args =
+(* [key]'s stick moves: ["sticks"] (rests between, a dialog stops them) or
+   ["timed_sticks"] (back to back, as recorded), the same items. *)
+let sticks_path ~where ~key make args =
   if has_field "map" args then
     F.error "%s\"map\" only belongs with \"route\"." where
   else
-    match List.assoc_opt "sticks" args with
+    match List.assoc_opt key args with
     | Some (`List items) ->
-        let+ moves = decode_stick_moves ~where 0 [] items in
-        Sticks moves
-    | _ -> F.error "%ssticks must be a list of stick moves." where
+        let+ moves = F.mapi_list (decode_stick_move ~where) items in
+        make moves
+    | _ -> F.error "%s%s must be a list of stick moves." where key
 
 (* One path: [legs] ([[heading degrees, walk ms]] each, a compass bearing), a
    [route] on a [map] (an optional [start], [[x, y]], where the walk begins on
-   it), or [sticks]. *)
+   it), [sticks], or [timed_sticks]. *)
 let path ~where args =
-  match
-    (has_field "legs" args, has_field "route" args, has_field "sticks" args)
-  with
-  | true, false, false ->
+  let given =
+    List.filter
+      (fun key -> has_field key args)
+      [ "legs"; "route"; "sticks"; "timed_sticks" ]
+  in
+  match given with
+  | [ "legs" ] ->
       if has_field "map" args then
         F.error "%s\"map\" only belongs with \"route\"." where
       else
         let+ legs = Engine_plan_format.Stick_leg_decode.legs ~where args in
         Legs legs
-  | false, true, false -> Route_path_decode.route_path ~where args
-  | false, false, true -> sticks_path ~where args
-  | false, false, false ->
-      F.error "%sneeds \"legs\", \"route\", or \"sticks\"." where
-  | _ -> F.error "%sgive only one of \"legs\", \"route\", or \"sticks\"." where
+  | [ "route" ] -> Route_path_decode.route_path ~where args
+  | [ "sticks" ] -> sticks_path ~where ~key:"sticks" (fun m -> Sticks m) args
+  | [ "timed_sticks" ] ->
+      sticks_path ~where ~key:"timed_sticks" (fun m -> Timed_sticks m) args
+  | [] ->
+      F.error "%sneeds \"legs\", \"route\", \"sticks\", or \"timed_sticks\"."
+        where
+  | _ ->
+      F.error
+        "%sgive only one of \"legs\", \"route\", \"sticks\", or \
+         \"timed_sticks\"."
+        where
 
-let is_route = function Route _ -> true | Legs _ | Sticks _ -> false
-let is_sticks = function Sticks _ -> true | Legs _ | Route _ -> false
+let is_route = function Route _ -> true | _ -> false
+let is_sticks = function Sticks _ | Timed_sticks _ -> true | _ -> false
 
 (* A walk that may pass with no talk stands on its arrival alone: its route's
    last waypoint is a confirm one, read twice at the pin (Confirm_arrival). *)
 let ends_confirmed = function
   | Route { waypoints; _ } -> (
       match List.rev waypoints with w :: _ -> w.confirm | [] -> false)
-  | Legs _ | Sticks _ -> false
+  | Legs _ | Sticks _ | Timed_sticks _ -> false
 
 (* A dash already dashes every move; on foot there is no ride to dash. *)
 let check_dash_from ~where args ~by path =
@@ -216,25 +258,14 @@ let check_dash_from ~where args ~by path =
       F.error "%s\"dash_from_px\" needs a \"route\"." where
   | Ride -> Ok ()
 
+(* Every field a walk may give. *)
+let walk_fields =
+  String.split_on_char ' '
+    "legs route sticks timed_sticks by recenter map start dash_from_px end \
+     mode stick aim_offset_px wild_move"
+
 let walk ~where args =
-  let* () =
-    known_fields_only ~where
-      [
-        "legs";
-        "route";
-        "sticks";
-        "by";
-        "recenter";
-        "map";
-        "start";
-        "dash_from_px";
-        "end";
-        "mode";
-        "stick";
-        "wild_move";
-      ]
-      args
-  in
+  let* () = known_fields_only ~where walk_fields args in
   let* by = travel ~where args in
   let* recenter = F.bool_or ~where ~default:false "recenter" args in
   let* path = path ~where args in
@@ -259,7 +290,7 @@ let walk ~where args =
          has \"confirm\": true, so a walk with no talk passes on a confirmed \
          arrival."
         where
-  (* Sticks are indoor moves, where the ride does not dash. *)
+  (* Stick moves play camera-relative holds; a dash wants a heading. *)
   | Ride_dash, _ when is_sticks path ->
       F.error "%sby \"dash\" needs \"legs\" or a \"route\"." where
   | _ ->

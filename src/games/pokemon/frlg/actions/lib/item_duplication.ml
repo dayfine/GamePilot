@@ -101,7 +101,7 @@ let count_of item =
 
 (* The bag back after the editor: a fade passes first, black on the frame
    (round 2 read black there), and the list takes no A for a moment after it
-   shows (round 2's A was dropped, so DOWN, A chose the next row; mGBA, tt-01
+   shows (round 2's A was dropped, so DOWN, A chose the next row; mGBA, 01-rare-candy-farm
    testing runs 2 and 3), so the party's input wait comes after it. *)
 let await_bag () =
   ignore

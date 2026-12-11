@@ -49,7 +49,6 @@ R8_RECORD_RE = re.compile(r"\btype\s+([a-z_][a-z0-9_]*)\s*=\s*\{")
 R22_VALID_RE = re.compile(
     r"^[0-9]{2}(?:\.[0-9]{2})?-[a-z0-9]+(?:-[a-z0-9]+){0,4}\.plan\.json$"
 )
-R22_ALLOWED_LEGACY = frozenset({"su-01.plan.json", "tt-01.plan.json"})
 
 # Constructed without literal machine paths or ROM extensions so this script never self-matches.
 A5_SCAN_ROOTS = ("src", "docs", "dev", "run", "protocol", "daemon")
@@ -193,8 +192,6 @@ def check_r22(root: pathlib.Path) -> list[str]:
         if "plans" not in rel_path.parts:
             continue
         name = path.name
-        if name in R22_ALLOWED_LEGACY:
-            continue
         if not R22_VALID_RE.match(name):
             findings.append(rel_path.as_posix())
     return findings

@@ -417,3 +417,40 @@ and Azurill eggs.
 
 LeafGreen's rows (checked against `encounter_slots_leafgreen.json`, not walked). The Lost Cave's incense rooms, Memorial Pillar's Metal Coat and the Togepi gentleman's terms are the
 first draft's reading of pret's map scripts, not re-read (no map file holds them).
+
+## 8. Boxes and eggs beyond #151 (2026-12-11)
+
+The user asked (2026-12-11): "plan out how to store the 151+ in the boxes - do we need to use
+boxes 4-8?" and "we need egg RNG?".
+
+### Boxes 5-7 hold #152-#386
+
+A national-order layout of all 386 needs 13 boxes, which would overlap the holding boxes (1-2)
+and the boxes ACE keeps (13 from slot 7, 14). Only 65 species past #151 can come to a FireRed or
+LeafGreen save at all (46 in both, 9 FireRed only, 10 LeafGreen only; section 7), so they are
+packed in national order into Boxes 5-7 (90 slots), each at a fixed position. Species the save
+can't have yet (LeafGreen only, link trades, eggs, second save) keep their slot empty, so later
+arrivals never shift the rest. The 25 spare slots stay at the end of Box 7.
+
+| Box | Holds |
+|---|---|
+| 1-2 | holding: duplicates and non-shinies (section 2) |
+| 3 | spare: holding overflow, if ever needed |
+| 4 | intake: catches land here and a batch leaves the PC open on it (section 2) |
+| 5-7 | #152-#386, the 65 FRLG species in national order |
+| 8-12 | #1-#150 (section 2) |
+| 13 (slot 7 on), 14 | kept for ACE (section 3) |
+
+The positions are data: each line past #151 in `shiny_living_dex.json` gets its box and position,
+so the planner reads the layout instead of computing it from the dex number.
+
+### Eggs need RNG
+
+Eggs are the largest bucket left: 9 Kanto slots (Hitmonlee from a Tyrogue; Farfetch'd,
+Lickitung, Mr. Mime and Jynx, whose only FireRed copies are never-shiny in-game trades; Vaporeon,
+Jolteon and Flareon past the one gift Eevee; a second Omanyte) and 9 past #151 (section 7's (d)).
+Without RNG an egg is shiny 1 time in 8192, too slow for 18 hatches, so the egg target in
+`Frlg_rng` and a Four Island Day Care program (#601) are the next pieces after the wild trips.
+First check how FRLG makes an egg's PID (when each half is drawn) and whether Ten Lines covers
+FRLG eggs. Writing the Pokémon with ACE instead would be faster but is not RNG; that is the
+user's call.

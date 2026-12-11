@@ -5,6 +5,7 @@ type screen = {
   dialog : Sv_readers.Dialog_box.t;
   grey_box : bool;
   overworld : bool;
+  yes_no : bool;
   map : Sv_readers.Map_screen.t;
   map_region : Sv_readers.Map_region.t option;
   place_menu : Sv_readers.Map_place_menu.t;
@@ -17,6 +18,7 @@ let nothing =
     dialog = No_dialog;
     grey_box = false;
     overworld = false;
+    yes_no = false;
     map = Not_shown;
     map_region = None;
     place_menu = No_menu;
@@ -42,9 +44,13 @@ type game_steps = {
   read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
   read_orthworm : unit -> bool;
+  read_gym_icon : unit -> Sv_readers.Minimap_gym_icon.icon option;
+  read_talk_menu : unit -> bool;
   move_to_lead_card : unit -> (unit, string) result;
   read_lead_fainted : unit -> bool option;
   submit : Wire.command list -> unit;
+  queue : Wire.command list -> unit;
+  wait_until : float -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
   now : unit -> float;
   log : string -> unit;
@@ -153,6 +159,24 @@ let hold_measured steps ~by =
   Timed_hold.hold_measured ~by ~race:(race_story steps) ~now:steps.now
     ~submit:steps.submit
 
+let steer_steps steps ~map : Steer_ride.game_steps =
+  {
+    queue = steps.queue;
+    wait_until = steps.wait_until;
+    submit = steps.submit;
+    read_position = steps.read_position ~map;
+    read_north = (fun () -> (steps.read_screen ()).north);
+    overworld = (fun () -> (steps.read_screen ()).overworld);
+    now = steps.now;
+    log = steps.log;
+  }
+
+(* A ride's route is steered in one hold ({!Steered_route}); on foot it is
+   held and read. *)
+let rider steps ~map ~by ~dash_from_px : Steer_ride.rider option =
+  if Walk.mounted by then Some { steps = steer_steps steps ~map; dash_from_px }
+  else None
+
 let map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until
     ~wild_move : Map_walk.game_steps =
   {
@@ -189,6 +213,16 @@ let hold_steps steps ~name ~by ~until ~wild_move ~face_heading :
     log = log steps ~name;
   }
 
+(* The stick held at [stick] on foot, raced against the overworld going (a
+   door's fade). *)
+let push_toward steps ~stick:(x, y) ~hold_ms =
+  match Wire.stick x y with
+  | Error _ -> false
+  | Ok s ->
+      race_story steps
+        [ Wire.press ~left_stick:s ~hold_ms ~cooldown_ms:0 [] ]
+        ~stop:(fun (s : Story_walk.screen) -> not s.overworld)
+
 let end_steps steps ~name ~wild_move : Walk_end.game_steps =
   {
     walk = walk_steps steps ~name;
@@ -197,6 +231,14 @@ let end_steps steps ~name ~wild_move : Walk_end.game_steps =
     orthworm =
       {
         read_orthworm = steps.read_orthworm;
+        now = steps.now;
+        failed = failed ~name;
+        log = log steps ~name;
+      };
+    gym_icon =
+      {
+        read_icon = steps.read_gym_icon;
+        push = push_toward steps;
         now = steps.now;
         failed = failed ~name;
         log = log steps ~name;

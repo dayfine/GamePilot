@@ -213,11 +213,11 @@ let preflight_cases =
         |> String.concat " | ")
       "at the start, CeladonCity: no kept start frame to compare";
     case
-      "preflight tt-01, console B: slot 1 is targeted by slot (no hardcoded \
-       species); its Retro Mail comes from su-01 and its Super Repel is used \
-       only if held"
+      "preflight 01-rare-candy-farm, console B: slot 1 is targeted by slot (no \
+       hardcoded species); its Retro Mail comes from 01-mail-and-repels and \
+       its Super Repel is used only if held"
       (fun () ->
-        preflight "tt-01" None
+        preflight "01-rare-candy-farm" None
           {
             observed =
               observed
@@ -932,7 +932,7 @@ let revive_fossil_cases =
       "";
   ]
 
-(* su-02's money follows the program's item options, as its Mart does. *)
+(* 02-battle-medicine's money follows the program's item options, as its Mart does. *)
 let medicine_options pairs =
   let decl : Run_options.declared list =
     List.map
@@ -950,14 +950,14 @@ let money_needs ?options id =
 
 let medicine_cases =
   [
-    case "su-02 needs the defaults' money: 20 of each item"
-      (fun () -> money_needs "su-02")
+    case "02-battle-medicine needs the defaults' money: 20 of each item"
+      (fun () -> money_needs "02-battle-medicine")
       "money at least ¥152000 (mart)";
-    case "su-02 with options: an item set to 0 is not paid for"
+    case "02-battle-medicine with options: an item set to 0 is not paid for"
       (fun () ->
         money_needs
           ~options:(medicine_options [ ("full-restore", "0"); ("revive", "0") ])
-          "su-02")
+          "02-battle-medicine")
       "money at least ¥62000 (mart)";
   ]
 

@@ -160,6 +160,27 @@ let test_run_id _ =
        (Console_hold.run_id "frlg.mail_glitch"))
     (equal_to true)
 
+let test_inherited_claim _ =
+  let root = temp_root () in
+  match Claim.take ~root "console-a" ~kind:R.Run ~id:"seq-1" ~owner:"test" with
+  | Error e -> assert_failure ("take failed: " ^ e)
+  | Ok held_claim ->
+      let inner =
+        Console_hold.with_inherited_claim held_claim (fun () ->
+            hold root (switch (Some "/dev/cu.board-a")) (fun _ -> state root))
+      in
+      let after = state root in
+      Claim.release held_claim;
+      assert_that inner
+        (is_ok_and_holds
+           (matching ~msg:"Held by seq-1"
+              (function Claim.Held v -> Some v.holder.id | _ -> None)
+              (equal_to "seq-1")));
+      assert_that after
+        (matching ~msg:"Still held by seq-1 after inner finishes"
+           (function Claim.Held v -> Some v.holder.id | _ -> None)
+           (equal_to "seq-1"))
+
 let () =
   run_test_tt_main
     ("console_hold"
@@ -184,4 +205,6 @@ let () =
            "a run ID is the label and the time" >:: test_run_id;
            "a run ends the keep-awake toggle" >:: test_run_ends_toggle;
            "a session keeps the keep-awake toggle" >:: test_session_keeps_toggle;
+           "an inherited claim is reused without contending or releasing"
+           >:: test_inherited_claim;
          ])

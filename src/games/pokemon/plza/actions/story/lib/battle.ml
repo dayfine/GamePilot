@@ -183,7 +183,7 @@ let try_turn steps ~last_move ~misses ~attacked (look : L.t) =
     attacked)
   else true
 
-let fight steps =
+let fight ~allow_loss steps =
   let misses = ref 0 and last_move = ref (-1) in
   let rec go ~deadline ~attacked before =
     let look = S.(steps.read_screen) () in
@@ -192,7 +192,8 @@ let fight steps =
     in
     let hp = Option.fold ~none:before.hp ~some:Option.some look.lead_hp in
     if look.home_menu then Error S.game_not_running
-    else if look.fade_black && lead_near_empty hp then log_lost steps hp
+    else if (not allow_loss) && look.fade_black && lead_near_empty hp then
+      log_lost steps hp
     else if look.story_dialog && attacked then (
       S.(steps.log)
         "[PLZA] story_battle: a dialogue box after the attacks: the battle is \
@@ -206,6 +207,6 @@ let fight steps =
   in
   go ~deadline:None ~attacked:false { hp = None; faded = false }
 
-let run steps =
+let run ?(allow_loss = false) steps =
   Result.bind (wait_for_start steps ~start:None ~waited:0) (fun () ->
-      fight steps)
+      fight ~allow_loss steps)

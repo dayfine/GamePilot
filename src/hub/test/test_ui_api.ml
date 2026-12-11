@@ -174,8 +174,8 @@ let merged_full_entry =
     ~game_name:__
     ~program:(equal_to ~printer:quoted "frlg.supplies")
     ~program_name:__ ~group:__ ~checkpoint:__
-    ~from:(equal_to ~printer:quoted "su-01")
-    ~to_:(equal_to ~printer:quoted "su-02")
+    ~from:(equal_to ~printer:quoted "01-mail-and-repels")
+    ~to_:(equal_to ~printer:quoted "02-battle-medicine")
     ~backend:(equal_to ~printer:quoted "switch")
     ~mode:__ ~result:__ ~at:__ ~reason:__ ~started_ms:__ ~ended_ms:__
     ~recorded:(equal_to ~printer:string_of_bool true)
@@ -197,7 +197,7 @@ let test_run_history_merge _ =
      fade\n";
   write_file
     (Filename.concat r1 "run.json")
-    {|{"game":"frlg","game_name":"Pokemon FireRed / LeafGreen","program":"frlg.supplies","program_name":"Supplies","group":"Farming","from":"su-01","to":"su-02","checkpoint":"su-01","backend":"switch","mode":"testing","result":"pass","started_ms":1700000000000,"ended_ms":1700000060000}|};
+    {|{"game":"frlg","game_name":"Pokemon FireRed / LeafGreen","program":"frlg.supplies","program_name":"Supplies","group":"Farming","from":"01-mail-and-repels","to":"02-battle-medicine","checkpoint":"01-mail-and-repels","backend":"switch","mode":"testing","result":"pass","started_ms":1700000000000,"ended_ms":1700000060000}|};
   write_file (Filename.concat (Filename.concat r1 "frames") "index.jsonl") "";
   write_file
     (Filename.concat r2 "daemon.json")
@@ -227,9 +227,9 @@ let series_entry =
     ~game_name:__
     ~program:(equal_to ~printer:quoted "frlg.supplies")
     ~program_name:__ ~group:__
-    ~checkpoint:(equal_to ~printer:quoted "su-02")
-    ~from:(equal_to ~printer:quoted "su-01")
-    ~to_:(equal_to ~printer:quoted "su-02")
+    ~checkpoint:(equal_to ~printer:quoted "02-battle-medicine")
+    ~from:(equal_to ~printer:quoted "01-mail-and-repels")
+    ~to_:(equal_to ~printer:quoted "02-battle-medicine")
     ~backend:__ ~mode:__
     ~result:(equal_to ~printer:quoted "fail")
     ~at:(equal_to ~printer:quoted "#3 mart")
@@ -275,7 +275,7 @@ let test_run_history_series _ =
      child\n";
   write_file
     (Filename.concat series_dir "2026-11-26-su-01-su-02-42.json")
-    {|{"series":"2026-11-26-su-01-su-02-42","pid":42,"game":"frlg","game_name":"Pokemon FireRed / LeafGreen","program":"frlg.supplies","program_name":"Supplies","group":"Farming","from":"su-01","to":"su-02","mode":"testing","backend":"switch","started_ms":1700000200000,"ended_ms":1700000260000,"result":"fail","checkpoints":[{"id":"su-01","state":"passed","runs":[{"run":"2026-11-26-su-01-testing-1","result":"pass"}]},{"id":"su-02","state":"failed","runs":[{"run":"2026-11-26-su-02-testing-1","result":"fail","at":"#3 mart","reason":"menu timed out"},{"run":"2026-11-26-su-02-testing-tsv-only","result":"fail","at":"#4","reason":"tsv child"}]}]}|};
+    {|{"series":"2026-11-26-su-01-su-02-42","pid":42,"game":"frlg","game_name":"Pokemon FireRed / LeafGreen","program":"frlg.supplies","program_name":"Supplies","group":"Farming","from":"01-mail-and-repels","to":"02-battle-medicine","mode":"testing","backend":"switch","started_ms":1700000200000,"ended_ms":1700000260000,"result":"fail","checkpoints":[{"id":"01-mail-and-repels","state":"passed","runs":[{"run":"2026-11-26-su-01-testing-1","result":"pass"}]},{"id":"02-battle-medicine","state":"failed","runs":[{"run":"2026-11-26-su-02-testing-1","result":"fail","at":"#3 mart","reason":"menu timed out"},{"run":"2026-11-26-su-02-testing-tsv-only","result":"fail","at":"#4","reason":"tsv child"}]}]}|};
   let entries = Run_history.load ~runs_dir:dir () in
   rm_rf dir;
   (* The series collapses its child runs into one row. *)
@@ -291,7 +291,7 @@ let build_run_case name ?console ?runs_dir json expected =
     (build_run ?console ?runs_dir json ())
     (equal_to ~printer:quoted expected)
 
-(* frlg.supplies' su-02 options, at their defaults when the request leaves
+(* frlg.supplies' 02-battle-medicine options, at their defaults when the request leaves
    them out. *)
 let medicine_defaults =
   " --options full-restore=20 --options max-potion=20 --options revive=20 \
@@ -300,40 +300,42 @@ let medicine_defaults =
 let build_run_cases =
   [
     build_run_case "default mode uses --mode testing for checkpoints"
-      {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","mode":"default","options":{"retro-mail":"20","super-repel":"0"}}|}
+      {|{"console":"console-a","program":"frlg.supplies","from":"01-mail-and-repels","to":"01-mail-and-repels","mode":"default","options":{"retro-mail":"20","super-repel":"0"}}|}
       ("gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-        /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
-        --options retro-mail=20 --options super-repel=0" ^ medicine_defaults);
-    build_run_case "explicit verification mode passes --mode"
-      {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","mode":"verification","options":{"retro-mail":"20","super-repel":"0"}}|}
-      ("gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-        /dev/cu.usbserial-1 --from su-01 --to su-01 --mode verification \
-        --watch --options retro-mail=20 --options super-repel=0"
+        /dev/cu.usbserial-1 --from 01-mail-and-repels --to 01-mail-and-repels \
+        --mode testing --watch --options retro-mail=20 --options super-repel=0"
      ^ medicine_defaults);
-    build_run_case "for preflight omits --watch"
-      {|{"console":"console-a","program":"frlg.supplies","from":"su-01","preflight":true}|}
+    build_run_case "explicit verification mode passes --mode"
+      {|{"console":"console-a","program":"frlg.supplies","from":"01-mail-and-repels","to":"01-mail-and-repels","mode":"verification","options":{"retro-mail":"20","super-repel":"0"}}|}
       ("gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-        /dev/cu.usbserial-1 --preflight --from su-01 --options retro-mail=100 \
-        --options super-repel=5" ^ medicine_defaults);
+        /dev/cu.usbserial-1 --from 01-mail-and-repels --to 01-mail-and-repels \
+        --mode verification --watch --options retro-mail=20 --options \
+        super-repel=0" ^ medicine_defaults);
+    build_run_case "for preflight omits --watch"
+      {|{"console":"console-a","program":"frlg.supplies","from":"01-mail-and-repels","preflight":true}|}
+      ("gamepilot run frlg.supplies --backend switch --capture 0 --serial \
+        /dev/cu.usbserial-1 --preflight --from 01-mail-and-repels --options \
+        retro-mail=100 --options super-repel=5" ^ medicine_defaults);
     build_run_case "includes console watch_port when configured"
       ~console:{ sample_console with watch_port = Some 47910 }
-      {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","options":{"retro-mail":"20","super-repel":"0"}}|}
+      {|{"console":"console-a","program":"frlg.supplies","from":"01-mail-and-repels","to":"01-mail-and-repels","options":{"retro-mail":"20","super-repel":"0"}}|}
       ("gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-        /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
-        --watch-port 47910 --options retro-mail=20 --options super-repel=0"
-     ^ medicine_defaults);
+        /dev/cu.usbserial-1 --from 01-mail-and-repels --to 01-mail-and-repels \
+        --mode testing --watch --watch-port 47910 --options retro-mail=20 \
+        --options super-repel=0" ^ medicine_defaults);
     build_run_case "includes --runs-dir when configured"
       ~runs_dir:"/var/lib/gamepilot/runs"
-      {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","options":{"retro-mail":"20","super-repel":"0"}}|}
+      {|{"console":"console-a","program":"frlg.supplies","from":"01-mail-and-repels","to":"01-mail-and-repels","options":{"retro-mail":"20","super-repel":"0"}}|}
       ("gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-        /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
-        --runs-dir /var/lib/gamepilot/runs --options retro-mail=20 --options \
-        super-repel=0" ^ medicine_defaults);
+        /dev/cu.usbserial-1 --from 01-mail-and-repels --to 01-mail-and-repels \
+        --mode testing --watch --runs-dir /var/lib/gamepilot/runs --options \
+        retro-mail=20 --options super-repel=0" ^ medicine_defaults);
     build_run_case "omits --runs-dir when empty" ~runs_dir:""
-      {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","options":{"retro-mail":"20","super-repel":"0"}}|}
+      {|{"console":"console-a","program":"frlg.supplies","from":"01-mail-and-repels","to":"01-mail-and-repels","options":{"retro-mail":"20","super-repel":"0"}}|}
       ("gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-        /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
-        --options retro-mail=20 --options super-repel=0" ^ medicine_defaults);
+        /dev/cu.usbserial-1 --from 01-mail-and-repels --to 01-mail-and-repels \
+        --mode testing --watch --options retro-mail=20 --options super-repel=0"
+     ^ medicine_defaults);
     build_run_case "rejects invalid option value"
       {|{"console":"console-a","program":"frlg.supplies","options":{"retro-mail":"9999"}}|}
       "build error: --options retro-mail=9999: retro-mail is 0 to 999";

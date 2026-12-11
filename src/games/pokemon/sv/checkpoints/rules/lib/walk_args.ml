@@ -1,5 +1,13 @@
 type leg = Engine_rules.Stick_leg.t = { angle_deg : float; walk_ms : int }
-type stick_move = { x : float; y : float; hold_ms : int; jump : bool }
+
+type stick_move = {
+  x : float;
+  y : float;
+  right_stick : float * float;
+  hold_ms : int;
+  jump : bool;
+}
+
 type point = { x : float; y : float }
 
 type waypoint = {
@@ -19,7 +27,12 @@ type route = {
   dash_from_px : float option;
 }
 
-type path = Legs of leg list | Route of route | Sticks of stick_move list
+type path =
+  | Legs of leg list
+  | Route of route
+  | Sticks of stick_move list
+  | Timed_sticks of stick_move list
+
 type mode = Directional | Directional_spam_a
 
 type until =
@@ -30,6 +43,7 @@ type until =
   | Talk_probe
   | Battle
   | Orthworm_in_sight
+  | Gym_icon_door of { aim_offset_px : float * float }
 
 type t = {
   by : travel;
@@ -94,6 +108,9 @@ let until_words = function
   | Some Talk_probe -> [ "until talk_probe" ]
   | Some Battle -> [ "until battle" ]
   | Some Orthworm_in_sight -> [ "until orthworm_in_sight" ]
+  | Some (Gym_icon_door { aim_offset_px = 0., 0. }) -> [ "until gym_icon_door" ]
+  | Some (Gym_icon_door { aim_offset_px = x, y }) ->
+      [ Printf.sprintf "until gym_icon_door(%g,%g)" x y ]
 
 let waypoint_text (w : waypoint) =
   Printf.sprintf "%s(%.0f,%.0f)%s" w.name w.pin.x w.pin.y
@@ -102,8 +119,14 @@ let waypoint_text (w : waypoint) =
 let start_text (p : point) = Printf.sprintf "start(%.0f,%.0f)" p.x p.y
 let dash_from_text px = Printf.sprintf "dash_from(%.0f)" px
 
-let stick_text ({ x; y; hold_ms; jump } : stick_move) =
-  Printf.sprintf "stick(%.1f,%.1f,%dms%s)" x y hold_ms
+let right_stick_text = function
+  | 0., 0. -> ""
+  | rx, ry -> Printf.sprintf ",right(%.1f,%.1f)" rx ry
+
+let stick_text ({ x; y; right_stick; hold_ms; jump } : stick_move) =
+  Printf.sprintf "stick(%.1f,%.1f%s,%dms%s)" x y
+    (right_stick_text right_stick)
+    hold_ms
     (if jump then ", jump" else "")
 
 let path_words = function
@@ -114,6 +137,7 @@ let path_words = function
          @ List.map waypoint_text waypoints
          @ Option.to_list (Option.map dash_from_text dash_from_px))
   | Sticks moves -> List.map stick_text moves
+  | Timed_sticks moves -> "timed" :: List.map stick_text moves
 
 let travel_words = function
   | On_foot -> []

@@ -143,6 +143,21 @@ let gift_rng t (_ : Pokemon_engine.Plan.event) args =
     in
     Menu_input.run (run_gift_rng t ?persistence plan)
 
+(* A shiny parked at turn 1: left there for a person, or a roamer's fled so
+   the save keeps it roaming ({!Roamer_hunt}). *)
+let park ~log ~roamer steps ~attempts ~party =
+  let parked =
+    match roamer with
+    | None -> Shiny_park.run steps ~attempts ~party
+    | Some _ ->
+        Roamer_hunt.run steps
+          ~leave:(Roamer_hunt.leave_battle ~log)
+          ~attempts ~party
+  in
+  match parked with
+  | Ok line -> log line
+  | Error reason -> Menu_input.fail "static_rng_park_failed" reason
+
 let run_static_rng t ?persistence ?roamer (plan : Static_rng.plan) () =
   let log = t.config.log in
   let target =
@@ -161,18 +176,11 @@ let run_static_rng t ?persistence ?roamer (plan : Static_rng.plan) () =
         Roamer_search.live_calibrated_game_steps ~log ~reset_mode ?persistence
           config plan target
   in
+  let party = Party_roster.size !(t.party) in
   if plan.park_on_shiny then
-    match
-      Shiny_park.run steps ~attempts:plan.attempts
-        ~party:(Party_roster.size !(t.party))
-    with
-    | Ok line -> log line
-    | Error reason -> Menu_input.fail "static_rng_park_failed" reason
+    park ~log ~roamer steps ~attempts:plan.attempts ~party
   else
-    let r =
-      Static_rng.run steps ~attempts:plan.attempts plan.capture
-        ~party:(Party_roster.size !(t.party))
-    in
+    let r = Static_rng.run steps ~attempts:plan.attempts plan.capture ~party in
     Option.iter (fun c -> t.party := Capture.party_after !(t.party) c) r.capture;
     log (Static_rng.message r);
     let repeats = Wild_rng.needs_takeover r.end_ in

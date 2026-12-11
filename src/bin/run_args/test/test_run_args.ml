@@ -88,4 +88,15 @@ let () =
             { target = Program "frlg.mail_glitch"; flags = [ "--from"; "a" ] })
         "gamepilot checkpoints is now gamepilot run: gamepilot run \
          frlg.mail_glitch --from a";
+      case "a sequence file"
+        (run [ "farm.sequence.json"; "--console"; "console-b" ])
+        "gamepilot run farm.sequence.json --console console-b";
+      case "a sequence file in a folder"
+        (run [ "sequences/farm.sequence.json"; "--dry-run" ])
+        "gamepilot run sequences/farm.sequence.json --dry-run";
+      case "--resume a sequence"
+        (run [ "--resume"; "farm-20261210"; "--after"; "4" ])
+        "gamepilot run --resume farm-20261210 --after 4";
+      case "--resume with no value" (run [ "--resume" ])
+        "error: --resume needs a value";
     ]

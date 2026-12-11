@@ -24,11 +24,10 @@ let control_hold_ms = 1000.0
 let control_instead_hold_ms = 5000.0
 let text_a_again_ms = 2000.0
 let poll_ms = 250
-let press_hold_ms = S.press_hold_ms
-let press_release_ms = S.press_release_ms
 let timeout_ms = 360_000
 let short_timeout_ms = 120_000
 let battle_timeout_ms = 90_000
+let home_menu_hits = 3
 
 type screen =
   | Battle
@@ -157,8 +156,7 @@ let text_button config tl (l : L.t) =
   else if L.hud_shows l || tl.overworld_seen then Some Wire.B
   else Some config.button
 
-(* None after a battle's fade (A there is a move) or with stop_at_choice (an
-   A in flight as the choice opens takes its top row). *)
+(* None after a battle's fade (A is a move) or with stop_at_choice. *)
 let other_button config tl =
   if config.stop_at_choice || (config.stop_at_battle && tl.lock.after_fade) then
     None
@@ -271,20 +269,23 @@ let new_timeline () =
 let act steps label tl screen = function
   | _ when screen = Lock_on -> Lock_on.run tl.lock steps label
   | Some b ->
-      S.press steps b ~hold_ms:press_hold_ms ~release_ms:press_release_ms
+      S.press steps b ~hold_ms:S.press_hold_ms ~release_ms:S.press_release_ms
   | None -> if not (terminal screen) then S.wait steps poll_ms
 
 let run steps label config =
   S.(steps.log)
     (Printf.sprintf "[PLZA %s] start, expecting %s." label (expected_end config));
-  let tl = new_timeline () and last = ref "" in
-  let limit = timeout_of config in
+  let tl = new_timeline () and last = ref "" and limit = timeout_of config in
   let max_looks = (limit / poll_ms) + 1 in
-  let rec go ~start looks =
+  let rec go ~start ~home looks =
     let look = S.(steps.read_screen) () in
     let start = Option.value start ~default:look.at_ms in
     tl.start <- Some start;
-    if look.home_menu then Error S.game_not_running
+    if look.home_menu then
+      if home + 1 >= home_menu_hits then Error S.game_not_running
+      else (
+        S.wait steps poll_ms;
+        go ~start:(Some start) ~home:(home + 1) (looks + 1))
     else
       let screen = classify config tl look in
       let b = button steps config tl screen look in
@@ -294,6 +295,6 @@ let run steps label config =
       if terminal screen then outcome steps config label screen
       else if look.at_ms -. start >= float_of_int limit || looks >= max_looks
       then Error (timed_out config label)
-      else go ~start:(Some start) (looks + 1)
+      else go ~start:(Some start) ~home:0 (looks + 1)
   in
-  go ~start:None 1
+  go ~start:None ~home:0 1

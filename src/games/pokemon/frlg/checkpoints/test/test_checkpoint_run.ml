@@ -327,20 +327,23 @@ let () =
       case "execution.menu non-string: refused"
         (check_execution {|{"menu": 1}|})
         "execution.menu is not a string.";
-      case "su-01"
-        (summary "su-01.plan.json")
+      case "01-mail-and-repels"
+        (summary "01-mail-and-repels.plan.json")
         "frlg; from anywhere outdoors; missing: none";
-      case "su-01's walks plan on the maps" (walks "su-01.plan.json")
+      case "01-mail-and-repels's walks plan on the maps"
+        (walks "01-mail-and-repels.plan.json")
         "lavender_mart_clerk 7; out_of_lavender_mart 1; to_4f_clerk 7; \
          to_4f_clerk.walk 3; out_of_dept_store 3; out_of_dept_store.walk 3";
-      case "su-02"
-        (summary "su-02.plan.json")
+      case "02-battle-medicine"
+        (summary "02-battle-medicine.plan.json")
         "frlg; from anywhere outdoors; missing: none";
-      case "su-02's walks plan on the maps" (walks "su-02.plan.json")
+      case "02-battle-medicine's walks plan on the maps"
+        (walks "02-battle-medicine.plan.json")
         "to_clerk 5; out_of_center 5";
-      case "tt-01"
-        (summary "tt-01.plan.json")
+      case "01-rare-candy-farm"
+        (summary "01-rare-candy-farm.plan.json")
         "frlg; from anywhere outdoors; missing: none";
-      case "tt-01's walks plan on the maps" (walks "tt-01.plan.json")
+      case "01-rare-candy-farm's walks plan on the maps"
+        (walks "01-rare-candy-farm.plan.json")
         "face_route6_rare_candy 10; to_save_spot 8; out_of_dept_store 3";
     ]

@@ -1,0 +1,32 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From anywhere outdoors in Kanto back to the Sevii Islands after shopping: Fly to Vermilion, onto the pier above the Seagallop's sailor, and sail to Six Island's harbor, where the Sevii story's Water Path walk starts. Needs the Rainbow Pass and Fly (--options fly_slot=N)."
+  },
+  "checkpoint": {
+    "id": "03-sail-to-six-island",
+    "title": "From Kanto back to Six Island's harbor on the Seagallop",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "six_island",
+        "fragment": "vermilion_to_ferry_sailor"
+      },
+      {
+        "id": "six_island",
+        "fragment": "seagallop_to_sevii",
+        "args": {
+          "island": "SixIsland",
+          "harbor": "six_island_harbor_sailor"
+        }
+      }
+    ]
+  }
+}

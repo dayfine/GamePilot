@@ -1,14 +1,7 @@
 let list_rows = 10
-let buy_id = "sv.mart.clerk_buy"
-let sell_id = "sv.mart.clerk_sell"
 let footer_id = "sv.mart.list_footer"
 let bar_id = "sv.mart.list_bar"
 let row_id i = Printf.sprintf "sv.mart.list_row%d" i
-
-(* The menu's rows right of their text: "I'd like to buy" (about (255, 208,
-   0)) and "I'd like to sell" (about (231, 236, 236)) 80 lower. *)
-let buy_row : Switch.Native_box.t = { x = 1660; y = 545; w = 70; h = 30 }
-let menu_step = 80
 
 (* The list: its footer's blue bar (about (9, 88, 161)), the "Shop Inventory"
    bar's dark blue (about (27, 49, 74)), and a strip of each row between the
@@ -19,16 +12,15 @@ let top_row : Switch.Native_box.t = { x = 510; y = 207; w = 180; h = 24 }
 let row_step = 80
 
 let boxes =
-  (buy_id, buy_row)
-  :: (sell_id, Switch.Native_box.shifted ~dy:menu_step buy_row)
-  :: (footer_id, footer) :: (bar_id, bar)
+  (footer_id, footer) :: (bar_id, bar)
   :: List.init list_rows (fun i ->
          (row_id i, Switch.Native_box.shifted ~dy:(i * row_step) top_row))
 
 let probes ~picture =
-  List.concat_map
-    (fun (id, box) -> Switch.Box_color.probe ~picture ~id box)
-    boxes
+  Talk_menu.probes ~picture
+  @ List.concat_map
+      (fun (id, box) -> Switch.Box_color.probe ~picture ~id box)
+      boxes
 
 (* The footer's channel shares, (9, 88, 161) over their sum; channel shifts
    of 12 move them by 0.05. *)
@@ -56,7 +48,4 @@ let list_row m =
   else None
 
 (* The list's pay prompt lights the same rows. *)
-let clerk_on_buy m =
-  holds m buy_id lit
-  && holds m sell_id Menu_colors.light_grey
-  && Option.is_none (list_row m)
+let clerk_on_buy m = Talk_menu.on_top_row m && Option.is_none (list_row m)

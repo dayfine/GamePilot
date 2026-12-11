@@ -11,13 +11,18 @@ type stick_move = {
   x : float;
       (** Left stick X in [[-1., 1.]] (negative left, positive right). *)
   y : float;  (** Left stick Y in [[-1., 1.]] (negative down, positive up). *)
-  hold_ms : int;  (** How long the stick is held, 800 ms released after. *)
+  right_stick : float * float;
+      (** Right stick (camera) [(x, y)], each in [[-1., 1.]]; [(0., 0.)],
+          centred, unless a plan's item is [[x, y, right x, right y, ms]]. *)
+  hold_ms : int;
+      (** How long the stick is held: 800 ms released after under [Sticks], none
+          under [Timed_sticks]. *)
   jump : bool;
       (** B held with the stick (a plan's ["jump"] after the time): a jump, as
           the fork boards Cascarrafa's lift (PokemonSV_AutoStory_Segment_16.cpp,
           checkpoint 35). *)
 }
-(** One camera-relative stick move, for indoor walks with no minimap compass. *)
+(** One camera-relative stick move, for walks with no minimap compass. *)
 
 type point = { x : float; y : float }
 (** A point on a north-up reference map, in minimap pixels. *)
@@ -59,10 +64,10 @@ type route = {
   waypoints : waypoint list;
       (** Map points walked in order, in minimap pixels of [map]. *)
   dash_from_px : float option;
-      (** A plan's ["dash_from_px"] on a ride: each move of at least this many
-          minimap px dashes ({!ability} [Dash]), shorter ones ride. [None] (left
-          out): every move rides. GamePilot's own; the fork's walks do not dash.
-      *)
+      (** A plan's ["dash_from_px"] on a ride: a steered ride dashes ({!ability}
+          [Dash]) when the route left to its next stop (a confirm waypoint or
+          the end) is this many minimap px or more, a held move when it is.
+          [None]: rides. GamePilot's own; the fork's walks do not dash. *)
 }
 (** A closed-loop waypoint route on a reference map. *)
 
@@ -75,6 +80,11 @@ type path =
   | Sticks of stick_move list
       (** Camera-relative indoor stick moves played in order; each after the
           first is skipped once a dialog starts. *)
+  | Timed_sticks of stick_move list
+      (** A plan's ["timed_sticks"]: a recorded stick sequence played back to
+          back, every move with no rest and no read between (the fork's Snow
+          Slope Run, Segment_30.cpp, stops early when the minimap goes); a wait
+          is a hold of [(0, 0)]. *)
 
 (** How the walk goes forward until the dialog, as the fork's walks choose. *)
 type mode =
@@ -113,6 +123,11 @@ type until =
       (** A plan's ["end": "orthworm_in_sight"]: after the path, Orthworm in
           sight ({!Sv_readers.Orthworm_in_sight}) or the walk fails, so a missed
           Titan chase never saves. GamePilot's own; the fork checks nothing. *)
+  | Gym_icon_door of { aim_offset_px : float * float }
+      (** A plan's ["end": "gym_icon_door"]: on foot toward the minimap's Gym
+          icon plus [aim_offset_px] (1080p minimap px, x right, y down) until
+          the door's fade. Reads only Glaseado's Ice badge today
+          ({!Sv_readers.Minimap_gym_icon}). GamePilot's own. *)
 
 type t = {
   by : travel;  (** How the whole walk travels. *)

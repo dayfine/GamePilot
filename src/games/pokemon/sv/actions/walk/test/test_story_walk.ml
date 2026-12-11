@@ -376,9 +376,13 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_fast_travel_icons = (fun () -> assert_failure "unexpected icon read");
     read_ride = (fun () -> assert_failure "unexpected ride read");
     read_orthworm = (fun () -> assert_failure "unexpected Orthworm read");
+    read_gym_icon = (fun () -> assert_failure "unexpected Gym icon read");
+    read_talk_menu = (fun () -> assert_failure "unexpected talk menu read");
     move_to_lead_card = (fun () -> assert_failure "unexpected menu cursor");
     read_lead_fainted = (fun () -> assert_failure "unexpected lead card read");
     submit;
+    queue = (fun _ -> assert_failure "unexpected queue");
+    wait_until = (fun _ -> assert_failure "unexpected wait");
     race = (fun _ ~stop:_ -> assert_failure "unexpected race");
     now = (fun () -> !clock);
     log = ignore;
@@ -513,9 +517,13 @@ let recording_game_steps ?(riding = false) ?(refuse = false) ?ride
       read_fast_travel_icons = (fun () -> assert_failure "unexpected icon read");
       read_ride;
       read_orthworm = (fun () -> assert_failure "unexpected Orthworm read");
+      read_gym_icon = (fun () -> assert_failure "unexpected Gym icon read");
+      read_talk_menu = (fun () -> assert_failure "unexpected talk menu read");
       move_to_lead_card = (fun () -> assert_failure "unexpected menu cursor");
       read_lead_fainted = (fun () -> assert_failure "unexpected lead card read");
       submit = record;
+      queue = record;
+      wait_until = ignore;
       race =
         (fun cs ~stop ->
           record cs;
@@ -540,7 +548,17 @@ let forward ?until (by : Sv_rules.Walk_args.travel) : Sv_rules.Walk_args.t =
     by;
     recenter = false;
     wild_move = None;
-    path = Sticks [ { x = 0.; y = 1.; hold_ms = 2000; jump = false } ];
+    path =
+      Sticks
+        [
+          {
+            x = 0.;
+            y = 1.;
+            right_stick = (0., 0.);
+            hold_ms = 2000;
+            jump = false;
+          };
+        ];
     until;
   }
 
@@ -571,12 +589,123 @@ let test_jump_holds_b _ =
       by = Ride;
       recenter = false;
       wild_move = None;
-      path = Sticks [ { x = 0.; y = 1.; hold_ms = 1600; jump = true } ];
+      path =
+        Sticks
+          [
+            {
+              x = 0.;
+              y = 1.;
+              right_stick = (0., 0.);
+              hold_ms = 1600;
+              jump = true;
+            };
+          ];
       until = None;
     }
   in
   ignore (walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false walk);
   assert_that !sent (equal_to ~printer:sent_printer [ Jump { hold_ms = 1600 } ])
+
+(* Timed sticks play every move back to back, with no rest after a hold, and
+   go on past a dialog the first move brings up, as the fork's recorded Snow
+   Slope Run (checkpoint 76). *)
+let test_timed_sticks_back_to_back _ =
+  let steps, _ = recording_game_steps ~scene:Scene_after_stick () in
+  let holds = ref [] in
+  let submit cs =
+    List.iter
+      (function
+        | Wire.Press { hold_ms; cooldown_ms; _ } ->
+            holds := !holds @ [ (hold_ms, cooldown_ms) ]
+        | Wire.Wait _ -> ())
+      cs;
+    steps.submit cs
+  in
+  let walk : Sv_rules.Walk_args.t =
+    {
+      by = On_foot;
+      recenter = false;
+      wild_move = None;
+      path =
+        Timed_sticks
+          [
+            {
+              x = 0.;
+              y = 1.;
+              right_stick = (0., 0.);
+              hold_ms = 2412;
+              jump = false;
+            };
+            {
+              x = 0.;
+              y = 0.;
+              right_stick = (0., 0.);
+              hold_ms = 3612;
+              jump = false;
+            };
+            {
+              x = -1.;
+              y = 1.;
+              right_stick = (0., 0.);
+              hold_ms = 2861;
+              jump = false;
+            };
+          ];
+      until = None;
+    }
+  in
+  ignore
+    (walk_known { steps with submit } ~name:"w" ~from:On_foot
+       ~ends_on_foot:false walk);
+  assert_that !holds
+    (equal_to ~printer:[%show: (int * int) list]
+       [ (2412, 0); (3612, 0); (2861, 0) ])
+
+let tilt = Option.map (fun (s : Wire.stick) -> (s :> float * float))
+
+(* Timed sticks go out as one batch, each move with both sticks (a centred
+   right stick left out): a recorded hand run turns the camera as it walks. *)
+let test_timed_sticks_send_both_sticks_in_one_batch _ =
+  let steps, _ = recording_game_steps ~scene:Scene_after_stick () in
+  let batches = ref [] in
+  let press = function
+    | Wire.Press { left_stick; right_stick; hold_ms; _ } ->
+        Some (tilt left_stick, tilt right_stick, hold_ms)
+    | Wire.Wait _ -> None
+  in
+  let submit cs =
+    batches := !batches @ [ List.filter_map press cs ];
+    steps.submit cs
+  in
+  let move x y right_stick hold_ms : Sv_rules.Walk_args.stick_move =
+    { x; y; right_stick; hold_ms; jump = false }
+  in
+  let walk : Sv_rules.Walk_args.t =
+    {
+      by = On_foot;
+      recenter = false;
+      wild_move = None;
+      path =
+        Timed_sticks
+          [
+            move 0. 1. (-0.5, 0.25) 120;
+            move 0. 0. (0., 0.) 0;
+            move 1. 0. (0., 0.) 300;
+          ];
+      until = None;
+    }
+  in
+  ignore
+    (walk_known { steps with submit } ~name:"w" ~from:On_foot
+       ~ends_on_foot:false walk);
+  assert_that !batches
+    (equal_to
+       ~printer:
+         [%show:
+           ((float * float) option * (float * float) option * int) list list]
+       [
+         [ (Some (0., 1.), Some (-0.5, 0.25), 120); (Some (1., 0.), None, 300) ];
+       ])
 
 (* A walk that ends looking for Orthworm, reading [frames] one by one (100 ms
    each, then no Orthworm): passes on 2 in a row within 3 s, else
@@ -758,6 +887,10 @@ let travel_cases =
     >:: ride_after_event ~riding:true
           ~sends:(menu_read @ [ Stick { hold_ms = 2000 } ]);
     "a jump stick move holds B with the stick" >:: test_jump_holds_b;
+    "timed sticks play back to back past a dialog"
+    >:: test_timed_sticks_back_to_back;
+    "timed sticks send both sticks in one batch"
+    >:: test_timed_sticks_send_both_sticks_in_one_batch;
     "Orthworm on two frames in a row ends the walk" >:: orthworm_twice_in_a_row;
     "Orthworm never twice in a row: walk_no_end" >:: orthworm_never_twice;
     "on foot, a ride walk mounts first (the menu read, Plus, 1.5 s)"

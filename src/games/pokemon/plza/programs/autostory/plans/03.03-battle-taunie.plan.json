@@ -60,7 +60,10 @@
         "id": "second_battle",
         "kind": "game_action",
         "action": "story_battle",
-        "why": "beat her second Pokémon, until Taunie's speech"
+        "why": "fight her second Pokémon until Taunie's speech; losing also advances into after_taunie_battle",
+        "args": {
+          "allow_loss": true
+        }
       },
       {
         "id": "after_taunie_battle",

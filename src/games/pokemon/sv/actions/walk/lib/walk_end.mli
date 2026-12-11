@@ -1,8 +1,9 @@
 (** How an SV walk ends after its path ({!Sv_rules.Walk_args.until}): forward
     until a dialog box, on foot until a dialog box if one shows (else where the
-    path ends), through a door, pushing for a talk, into a battle, or with
-    Orthworm in sight. The dialog end follows PokemonSV_WorldNavigation.cpp and
-    the battle end AutoStoryTools.cpp; the others are GamePilot's own. *)
+    path ends), through a door, toward a Gym's icon into its door, pushing for a
+    talk, into a battle, or with Orthworm in sight. The dialog end follows
+    PokemonSV_WorldNavigation.cpp and the battle end AutoStoryTools.cpp; the
+    others are GamePilot's own. *)
 
 type game_steps = {
   walk : Story_walk.game_steps;  (** The walk's reads, presses and failures. *)
@@ -11,6 +12,7 @@ type game_steps = {
   battle_start : Battle_start.game_steps;  (** For ["end": "battle"]. *)
   orthworm : Orthworm_sight.game_steps;
       (** For ["end": "orthworm_in_sight"]. *)
+  gym_icon : Gym_icon_push.game_steps;  (** For ["end": "gym_icon_door"]. *)
   retry_over_wild_battle :
     (unit -> (unit, Engine_run.Failure.cause) result) ->
     (unit, Engine_run.Failure.cause) result;

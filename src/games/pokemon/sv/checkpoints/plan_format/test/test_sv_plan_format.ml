@@ -44,6 +44,7 @@ type route = Sv_rules.Walk_args.route = {
 type stick_move = Sv_rules.Walk_args.stick_move = {
   x : float;
   y : float;
+  right_stick : float * float;
   hold_ms : int;
   jump : bool;
 }
@@ -53,6 +54,7 @@ type path = Sv_rules.Walk_args.path =
   | Legs of leg list
   | Route of route
   | Sticks of stick_move list
+  | Timed_sticks of stick_move list
 [@@deriving show]
 
 type mode = Sv_rules.Walk_args.mode = Directional | Directional_spam_a
@@ -66,6 +68,7 @@ type until = Sv_rules.Walk_args.until =
   | Talk_probe
   | Battle
   | Orthworm_in_sight
+  | Gym_icon_door of { aim_offset_px : float * float }
 [@@deriving show]
 
 type walk = Sv_rules.Walk_args.t = {
@@ -244,6 +247,11 @@ type action = Sv_rules.Action.t =
   | Party_check of { slots : party_slot list }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
   | Mash_until_prompt of { settle_ms : int; limit_ms : int }
+  | Talk_refusing_choice of {
+      wait_for_talk : bool;
+      pass_on_no_talk : bool;
+      limit_ms : int;
+    }
   | Mart of mart_order
 [@@deriving show]
 
@@ -397,7 +405,8 @@ let decode_cases =
     >:: refused "walk"
           {|{"legs": [[0, 500]], "map": "poco_path",
              "route": [{"name": "a", "to": [1, 2]}]}|}
-          "give only one of \"legs\", \"route\", or \"sticks\".";
+          "give only one of \"legs\", \"route\", \"sticks\", or \
+           \"timed_sticks\".";
     "a confirm waypoint decodes"
     >:: decodes_to "walk"
           {|{"map": "glaseado", "by": "ride",
@@ -608,6 +617,39 @@ let decode_cases =
     >:: refused "walk"
           {|{"legs": [], "end": "orthworm_in_sight", "stick": [0, 1]}|}
           "mode and stick do not belong with \"end\": \"orthworm_in_sight\".";
+    "a walk on foot into the Gym's doors by its icon"
+    >:: decodes_to "walk" {|{"legs": [[287.0, 300]], "end": "gym_icon_door"}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               wild_move = None;
+               path = Legs [ { angle_deg = 287.; walk_ms = 300 } ];
+               until = Some (Gym_icon_door { aim_offset_px = (0., 0.) });
+             });
+    "a walk into the Gym's doors aimed off its icon"
+    >:: decodes_to "walk"
+          {|{"legs": [], "end": "gym_icon_door", "aim_offset_px": [-9, -7.5]}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               wild_move = None;
+               path = Legs [];
+               until = Some (Gym_icon_door { aim_offset_px = (-9., -7.5) });
+             });
+    "an aim offset needs the Gym icon's door"
+    >:: refused "walk"
+          {|{"legs": [], "end": "enter_door", "aim_offset_px": [1, 2]}|}
+          "aim_offset_px belongs with \"end\": \"gym_icon_door\".";
+    "an aim offset is two numbers"
+    >:: refused "walk"
+          {|{"legs": [], "end": "gym_icon_door", "aim_offset_px": [1]}|}
+          "aim_offset_px must be [dx, dy] numbers.";
+    "the Gym icon's door takes no mode"
+    >:: refused "walk"
+          {|{"legs": [], "end": "gym_icon_door", "mode": "directional"}|}
+          "mode and stick do not belong with \"end\": \"gym_icon_door\".";
     "a talk probe takes no mode"
     >:: refused "walk"
           {|{"legs": [], "end": "talk_probe", "mode": "directional"}|}
@@ -619,7 +661,17 @@ let decode_cases =
                by = Ride;
                recenter = false;
                wild_move = None;
-               path = Sticks [ { x = 0.; y = 1.; hold_ms = 500; jump = false } ];
+               path =
+                 Sticks
+                   [
+                     {
+                       x = 0.;
+                       y = 1.;
+                       right_stick = (0., 0.);
+                       hold_ms = 500;
+                       jump = false;
+                     };
+                   ];
                until = None;
              });
     "by ride, recentered with L first"
@@ -676,8 +728,8 @@ let decode_cases =
     "an end other than a dialog"
     >:: refused "walk" {|{"legs": [[0, 0]], "end": "fade_white"}|}
           "end must be \"dialog\", \"dialog_race\", \"dialog_if_any\", \
-           \"enter_door\", \"talk_probe\", \"battle\", or \
-           \"orthworm_in_sight\".";
+           \"enter_door\", \"talk_probe\", \"battle\", \"orthworm_in_sight\", \
+           or \"gym_icon_door\".";
     "dialog_race with default stick"
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
           (Walk
@@ -715,7 +767,71 @@ let decode_cases =
           "legs[0] is not [angle degrees, walk ms].";
     "no legs or route"
     >:: refused "walk" {|{"end": "dialog"}|}
-          "needs \"legs\", \"route\", or \"sticks\".";
+          "needs \"legs\", \"route\", \"sticks\", or \"timed_sticks\".";
+    "timed sticks: a recorded sequence, waits as (0, 0) holds"
+    >:: decodes_to "walk" {|{"timed_sticks": [[0, 1, 2412], [0, 0, 3612]]}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               wild_move = None;
+               path =
+                 Timed_sticks
+                   [
+                     {
+                       x = 0.;
+                       y = 1.;
+                       right_stick = (0., 0.);
+                       hold_ms = 2412;
+                       jump = false;
+                     };
+                     {
+                       x = 0.;
+                       y = 0.;
+                       right_stick = (0., 0.);
+                       hold_ms = 3612;
+                       jump = false;
+                     };
+                   ];
+               until = None;
+             });
+    "timed sticks with the right stick: [lx, ly, rx, ry, ms]"
+    >:: decodes_to "walk"
+          {|{"timed_sticks": [[0, 1, -0.5, 0.25, 120], [1, 0, 300]]}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               wild_move = None;
+               path =
+                 Timed_sticks
+                   [
+                     {
+                       x = 0.;
+                       y = 1.;
+                       right_stick = (-0.5, 0.25);
+                       hold_ms = 120;
+                       jump = false;
+                     };
+                     {
+                       x = 1.;
+                       y = 0.;
+                       right_stick = (0., 0.);
+                       hold_ms = 300;
+                       jump = false;
+                     };
+                   ];
+               until = None;
+             });
+    "a right stick tilt past 1 refused"
+    >:: refused "walk" {|{"timed_sticks": [[0, 1, 0, 1.5, 120]]}|}
+          "sticks[0] must be [x, y, hold_ms] or [x, y, right x, right y, \
+           hold_ms], each tilt in [-1, 1].";
+    "timed sticks beside sticks refused"
+    >:: refused "walk"
+          {|{"sticks": [[0, 1, 100]], "timed_sticks": [[0, 1, 100]]}|}
+          "give only one of \"legs\", \"route\", \"sticks\", or \
+           \"timed_sticks\".";
     "indoor sticks walk"
     >:: decodes_to "walk" {|{"sticks": [[-1, 0, 3200], [0, -1, 2400]]}|}
           (Walk
@@ -726,8 +842,20 @@ let decode_cases =
                path =
                  Sticks
                    [
-                     { x = -1.; y = 0.; hold_ms = 3200; jump = false };
-                     { x = 0.; y = -1.; hold_ms = 2400; jump = false };
+                     {
+                       x = -1.;
+                       y = 0.;
+                       right_stick = (0., 0.);
+                       hold_ms = 3200;
+                       jump = false;
+                     };
+                     {
+                       x = 0.;
+                       y = -1.;
+                       right_stick = (0., 0.);
+                       hold_ms = 2400;
+                       jump = false;
+                     };
                    ];
                until = None;
              });
@@ -743,11 +871,41 @@ let decode_cases =
                path =
                  Sticks
                    [
-                     { x = 0.; y = 1.; hold_ms = 2000; jump = false };
-                     { x = 0.; y = -1.; hold_ms = 0; jump = false };
-                     { x = -1.; y = 0.; hold_ms = 300; jump = false };
-                     { x = 1.; y = 0.; hold_ms = 400; jump = false };
-                     { x = 0.5; y = 0.5; hold_ms = 600; jump = false };
+                     {
+                       x = 0.;
+                       y = 1.;
+                       right_stick = (0., 0.);
+                       hold_ms = 2000;
+                       jump = false;
+                     };
+                     {
+                       x = 0.;
+                       y = -1.;
+                       right_stick = (0., 0.);
+                       hold_ms = 0;
+                       jump = false;
+                     };
+                     {
+                       x = -1.;
+                       y = 0.;
+                       right_stick = (0., 0.);
+                       hold_ms = 300;
+                       jump = false;
+                     };
+                     {
+                       x = 1.;
+                       y = 0.;
+                       right_stick = (0., 0.);
+                       hold_ms = 400;
+                       jump = false;
+                     };
+                     {
+                       x = 0.5;
+                       y = 0.5;
+                       right_stick = (0., 0.);
+                       hold_ms = 600;
+                       jump = false;
+                     };
                    ];
                until = None;
              });
@@ -759,7 +917,17 @@ let decode_cases =
                by = Ride;
                recenter = false;
                wild_move = None;
-               path = Sticks [ { x = 0.; y = 1.; hold_ms = 1600; jump = true } ];
+               path =
+                 Sticks
+                   [
+                     {
+                       x = 0.;
+                       y = 1.;
+                       right_stick = (0., 0.);
+                       hold_ms = 1600;
+                       jump = true;
+                     };
+                   ];
                until = None;
              });
     "sticks by camera-relative degrees, the shared stick leg"
@@ -776,7 +944,7 @@ let decode_cases =
                    (List.map
                       (fun (deg, hold_ms, jump) ->
                         let x, y = tilt deg in
-                        { x; y; hold_ms; jump })
+                        { x; y; right_stick = (0., 0.); hold_ms; jump })
                       [
                         (0., 100, false);
                         (90., 200, false);
@@ -1260,6 +1428,20 @@ let enter_door_case =
              until = Some Enter_door;
            })
 
+(* A half-pixel aim offset prints as written, not rounded. *)
+let gym_icon_door_text_case =
+  "a Gym icon door walk's text keeps a half-pixel aim offset" >:: fun _ ->
+  assert_that
+    (Sv_rules.Walk_args.to_string
+       {
+         by = On_foot;
+         recenter = false;
+         wild_move = None;
+         path = Legs [];
+         until = Some (Gym_icon_door { aim_offset_px = (-9., -5.5) });
+       })
+    (equal_to ~printer:Fun.id "walk until gym_icon_door(-9,-5.5)")
+
 let battle_cases =
   [
     "a ride route into a battle"
@@ -1588,6 +1770,41 @@ let prompt_cases =
           "button is not a known field.";
   ]
 
+let refusing_choice_cases =
+  [
+    "the default: A starts the talk, the fork's 60 s"
+    >:: decodes_to "talk_refusing_choice" {|{}|}
+          (Talk_refusing_choice
+             {
+               wait_for_talk = false;
+               pass_on_no_talk = false;
+               limit_ms = 60_000;
+             });
+    "a talk the game starts, a limit of its own"
+    >:: decodes_to "talk_refusing_choice"
+          {|{"wait_for_talk": true, "limit_ms": 30000}|}
+          (Talk_refusing_choice
+             {
+               wait_for_talk = true;
+               pass_on_no_talk = false;
+               limit_ms = 30_000;
+             });
+    "a talk that may start none"
+    >:: decodes_to "talk_refusing_choice" {|{"pass_on_no_talk": true}|}
+          (Talk_refusing_choice
+             {
+               wait_for_talk = false;
+               pass_on_no_talk = true;
+               limit_ms = 60_000;
+             });
+    "a zero limit refused"
+    >:: refused "talk_refusing_choice" {|{"limit_ms": 0}|}
+          "limit_ms must be positive.";
+    "a settle refused: the choice is read, not timed"
+    >:: refused "talk_refusing_choice" {|{"settle_ms": 2000}|}
+          "settle_ms is not a known field.";
+  ]
+
 let dialog_if_any_cases =
   [
     "dialog_if_any after a route ending on a confirm waypoint"
@@ -1648,8 +1865,10 @@ let () =
     ("SV plan format"
     >::: decode_cases @ dialog_if_any_cases @ battle_cases @ titan_cases
          @ barrage_cases @ remember_cases @ white_triangle_cases @ prompt_cases
+         @ refusing_choice_cases
          @ [
              enter_door_case;
+             gym_icon_door_text_case;
              "01.06's plan: save, walk, mash, verify overworld"
              >:: catch_tutorial_plan;
            ])
