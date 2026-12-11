@@ -103,8 +103,7 @@ let flash_after_release screen (p : S.press) =
     S.show screen ~at_ms:(p.at_ms + 2500) S.Battle)
 
 (* A battle whose flash comes well after a grass leg's release: the watch after
-   every leg sees it (mGBA, 2026-12-10: with no watch the next leg's turn tap
-   came mid-step and walked a tile too many). *)
+   every leg sees it. *)
 let flash_late screen (p : S.press) =
   if S.holds_dpad p && p.index = 1 then (
     S.show screen ~at_ms:(p.at_ms + 1500) S.Flash;
