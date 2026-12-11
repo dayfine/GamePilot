@@ -99,7 +99,7 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 15c-ruin-valley-door | Ruin Valley past its Ruin Maniacs to the Dotted Hole's door, opened with Cut from the party menu |
 | 15d-dotted-hole | Down the Dotted Hole's holes to the Sapphire, and the thief's scene |
 
-<!-- plans: 02d0dbf43410 -->
+<!-- plans: 59780e9e253e -->
 <!-- /generated -->
 
 ## When it stops

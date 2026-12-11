@@ -206,38 +206,42 @@ let walks =
       let sim, walked = walk (p "SixIsland_Harbor" 8 5) South path_end in
       assert_that walked is_ok;
       assert_that sim.place (at (p "SixIsland_WaterPath" 3 91)) );
-    ( "Ruin Valley walked on the sim ends below the door" >:: fun _ ->
-      let rv = p "SixIsland_RuinValley" in
-      let ends =
-        List.map
-          (fun (from, facing, target) ->
-            let sim, walked = walk from facing target in
-            assert_that walked is_ok;
-            place_text w sim.place)
-          [
-            (rv 37 11, Direction.West, grass_north);
-            (rv 37 6, Direction.North, grass_west);
-            (rv 14 6, Direction.West, west_column);
-            (rv 7 24, Direction.South, west_stairs_top);
-            (rv 15 19, Direction.North, plateau_east);
-            (rv 29 14, Direction.East, column_32_end);
-            (rv 32 25, Direction.South, below_door);
-          ]
-      in
-      assert_that (String.concat "; " ends)
-        (text
-           "SixIsland_RuinValley (37, 6); SixIsland_RuinValley (14, 6); \
-            SixIsland_RuinValley (7, 24); SixIsland_RuinValley (15, 19); \
-            SixIsland_RuinValley (29, 14); SixIsland_RuinValley (32, 25); \
-            SixIsland_RuinValley (24, 25)") );
-    ( "the holes dropped through on the sim end below the Sapphire" >:: fun _ ->
-      let sim, walked =
-        walk ~world:dropping
-          (p "SixIsland_RuinValley" 24 25)
-          North below_sapphire
-      in
-      assert_that walked is_ok;
-      assert_that sim.place (at (p "SixIsland_DottedHole_SapphireRoom" 7 8)) );
   ]
+  @ List.map
+      (fun (name, (fx, fy), facing, target, (ex, ey)) ->
+        Printf.sprintf "Ruin Valley walked on the sim: %s" name >:: fun _ ->
+        let rv = p "SixIsland_RuinValley" in
+        let sim, walked = walk (rv fx fy) facing target in
+        assert_that walked is_ok;
+        assert_that sim.place (at (rv ex ey)))
+      [
+        ("the grass, north", (37, 11), Direction.West, grass_north, (37, 6));
+        ("the grass, west", (37, 6), Direction.North, grass_west, (14, 6));
+        ("the west column", (14, 6), Direction.West, west_column, (7, 24));
+        ( "up the west stairs",
+          (7, 24),
+          Direction.South,
+          west_stairs_top,
+          (15, 19) );
+        ( "east over the plateau",
+          (15, 19),
+          Direction.North,
+          plateau_east,
+          (29, 14) );
+        ("down column 32", (29, 14), Direction.East, column_32_end, (32, 25));
+        ("below the door", (32, 25), Direction.South, below_door, (24, 25));
+      ]
+  @ [
+      ( "the holes dropped through on the sim end below the Sapphire"
+      >:: fun _ ->
+        let sim, walked =
+          walk ~world:dropping
+            (p "SixIsland_RuinValley" 24 25)
+            North below_sapphire
+        in
+        assert_that walked is_ok;
+        assert_that sim.place (at (p "SixIsland_DottedHole_SapphireRoom" 7 8))
+      );
+    ]
 
 let () = run_test_tt_main ("six_island" >::: routes @ walks)

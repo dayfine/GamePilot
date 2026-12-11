@@ -6,7 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "From the Water Path's bottom row (3, 91) after 15b, with Cut in slot 5. The walk keeps to the game's levels: the grass, round by the west stairs onto the plateau, down column 32 and the south stairs; Stanly and Foster may battle. Cut opens the door only from (24, 25) facing north.",
+    "notes": "From the Water Path's bottom row (3, 91) after 15b, with a member that knows Cut. The walk keeps to the game's levels: the grass, round by the west stairs onto the plateau, down column 32 and the south stairs; Stanly and Foster may battle. Cut opens the door only from (24, 25) facing north.",
     "preconditions": {
       "any_item": [
         "super-repel",
@@ -230,10 +230,7 @@
         "id": "cut_the_door",
         "kind": "game_action",
         "action": "cut_from_party",
-        "args": {
-          "slot": 5
-        },
-        "why": "Cut from the party menu by slot 5 (Oddish on this save): the door opens with a bang, and the player stays below it."
+        "why": "Cut from the party menu, by the first member whose menu lists CUT: the door opens with a bang, and the player stays below it."
       }
     ]
   }

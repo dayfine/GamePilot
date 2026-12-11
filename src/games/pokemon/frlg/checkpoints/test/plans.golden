@@ -3541,7 +3541,7 @@ up_the_west_stairs: [run] route to SixIsland_RuinValley (15, 19) north fighting 
 plateau_east_wall: [run] route to SixIsland_RuinValley (29, 14) east fighting trainers
 down_column_32: [run] route to SixIsland_RuinValley (32, 25) south fighting trainers
 below_dotted_hole_door: [run] route to SixIsland_RuinValley (24, 25) north fighting trainers
-cut_the_door: [cut_from_party] game_action {"slot":5}
+cut_the_door: [cut_from_party] game_action {}
 retries 0
 postconditions:
 position SixIsland_RuinValley (24, 25) north
