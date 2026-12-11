@@ -113,11 +113,10 @@ type until =
       (** A plan's ["end": "orthworm_in_sight"]: after the path, Orthworm in
           sight ({!Sv_readers.Orthworm_in_sight}) or the walk fails, so a missed
           Titan chase never saves. GamePilot's own; the fork checks nothing. *)
-  | Gym_icon_door
+  | Gym_icon_door of { aim_offset_px : float * float }
       (** A plan's ["end": "gym_icon_door"]: on foot toward the minimap's Gym
-          icon ({!Sv_readers.Minimap_gym_icon}), read between short pushes,
-          until the minimap goes (a door's fade, as [Enter_door]). GamePilot's
-          own, for Glaseado Gym's narrow doors. *)
+          icon plus [aim_offset_px] (1080p minimap px, x right, y down) until
+          the door's fade. GamePilot's own. *)
 
 type t = {
   by : travel;  (** How the whole walk travels. *)

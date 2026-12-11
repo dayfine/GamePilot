@@ -46,6 +46,6 @@ let finish steps = function
   | Some Walk.Talk_probe -> push_to_talk steps Story_walk.talk_probe
   | Some Walk.Battle -> Battle_start.until_battle steps.battle_start
   | Some Walk.Orthworm_in_sight -> Orthworm_sight.until_in_sight steps.orthworm
-  | Some Walk.Gym_icon_door ->
+  | Some (Walk.Gym_icon_door { aim_offset_px }) ->
       then_log steps "entered the Gym's door (minimap gone)."
-        (Gym_icon_push.until_door steps.gym_icon)
+        (Gym_icon_push.until_door ~aim_offset_px steps.gym_icon)

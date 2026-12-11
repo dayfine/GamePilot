@@ -1,10 +1,10 @@
-(** A walk's ["end": "gym_icon_door"]: on foot at the minimap Gym icon's bearing
-    ({!Sv_readers.Minimap_gym_icon}; the minimap turns with the camera, so it is
-    the stick's angle), read again after each {!push_ms} push, until the minimap
-    goes (a door's fade, as {!Story_walk.enter_door}). A lost icon keeps the
-    last bearing for {!lost_grace_ms}; a walk {!stall_pushes} pushes no closer
-    steps aside ({!side_ms}). GamePilot's own: the fork walks into Glaseado Gym
-    by timed legs. *)
+(** A walk's ["end": "gym_icon_door"]: on foot toward the minimap Gym icon
+    ({!Sv_readers.Minimap_gym_icon}; the minimap turns with the camera) plus an
+    offset to the doors, as the icon marks the building's middle; read again
+    after each {!push_ms} push until the minimap goes (a door's fade, as
+    {!Story_walk.enter_door}). Near the aim, a lost icon or a stall keep the
+    last bearing or step aside. GamePilot's own: the fork walks into Glaseado
+    Gym by timed legs. *)
 
 type game_steps = {
   read_icon : unit -> Sv_readers.Minimap_gym_icon.icon option;
@@ -28,6 +28,9 @@ val lost_grace_ms : int
 val limit_ms : int
 (** How long the push may take in all (20 s). *)
 
+val near_aim_px : float
+(** How near the aim a read stops turning the stick (3 px). *)
+
 val stall_pushes : int
 (** Fresh reads with the icon no closer (by 1 px) before a side-step (3). *)
 
@@ -37,7 +40,11 @@ val side_ms : int list
 val stick_of_bearing : float -> float * float
 (** The stick's [(x, y)] for a bearing in degrees clockwise from up. *)
 
-val until_door : game_steps -> (unit, Engine_run.Failure.cause) result
-(** [Ok] once a push ends with the overworld gone; [door_failed] when no icon
-    reads at the start, when it reads nothing for {!lost_grace_ms}, or after
-    {!limit_ms}. *)
+val until_door :
+  aim_offset_px:float * float ->
+  game_steps ->
+  (unit, Engine_run.Failure.cause) result
+(** Toward the icon plus [aim_offset_px] (1080p minimap pixels, x right, y down;
+    valid while the camera faces the same way). [Ok] once a push ends with the
+    overworld gone; [door_failed] when no icon reads at the start, when it reads
+    nothing for {!lost_grace_ms}, or after {!limit_ms}. *)

@@ -66,7 +66,7 @@ type until = Sv_rules.Walk_args.until =
   | Talk_probe
   | Battle
   | Orthworm_in_sight
-  | Gym_icon_door
+  | Gym_icon_door of { aim_offset_px : float * float }
 [@@deriving show]
 
 type walk = Sv_rules.Walk_args.t = {
@@ -617,8 +617,27 @@ let decode_cases =
                recenter = false;
                wild_move = None;
                path = Legs [ { angle_deg = 287.; walk_ms = 300 } ];
-               until = Some Gym_icon_door;
+               until = Some (Gym_icon_door { aim_offset_px = (0., 0.) });
              });
+    "a walk into the Gym's doors aimed off its icon"
+    >:: decodes_to "walk"
+          {|{"legs": [], "end": "gym_icon_door", "aim_offset_px": [-9, -7.5]}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               wild_move = None;
+               path = Legs [];
+               until = Some (Gym_icon_door { aim_offset_px = (-9., -7.5) });
+             });
+    "an aim offset needs the Gym icon's door"
+    >:: refused "walk"
+          {|{"legs": [], "end": "enter_door", "aim_offset_px": [1, 2]}|}
+          "aim_offset_px belongs with \"end\": \"gym_icon_door\".";
+    "an aim offset is two numbers"
+    >:: refused "walk"
+          {|{"legs": [], "end": "gym_icon_door", "aim_offset_px": [1]}|}
+          "aim_offset_px must be [dx, dy] numbers.";
     "the Gym icon's door takes no mode"
     >:: refused "walk"
           {|{"legs": [], "end": "gym_icon_door", "mode": "directional"}|}

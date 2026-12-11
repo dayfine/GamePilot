@@ -18,7 +18,7 @@ let closing ?(from = 100.) bearing n =
 (* Reads [reads] in turn (then nothing); each push takes its hold on the
    clock and sees the door on push number [door_on] (never when [None]).
    Returns the outcome's failure code and the bearings pushed. *)
-let pushes ?door_on reads =
+let pushes ?(aim_offset_px = (0., 0.)) ?door_on reads =
   let clock = ref 0. and left = ref reads and pushed = ref [] in
   let read_icon () =
     match !left with
@@ -43,7 +43,7 @@ let pushes ?door_on reads =
     }
   in
   let outcome =
-    Push.until_door steps
+    Push.until_door ~aim_offset_px steps
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
   (outcome, List.rev !pushed)
@@ -88,6 +88,80 @@ let steps_aside_when_no_closer _ =
   assert_that pushed
     (float_list [ 100.; 100.; 100.; 190.; 100.; 100.; 10.; 100.; 100. ])
 
+(* The icon 20 px right of the player and an aim 20 px above it: the push
+   is up and right. *)
+let aims_at_the_offset _ =
+  let outcome, pushed =
+    pushes ~aim_offset_px:(0., -20.) ~door_on:1
+      [ Some (icon ~distance_px:20. 90.) ]
+  in
+  assert_that outcome unit_result;
+  assert_that pushed (float_list [ 45. ])
+
+(* Within a few pixels of the aim the next pushes hold the last bearing
+   rather than turn on a read that close. *)
+let holds_bearing_near_the_aim _ =
+  let outcome, pushed =
+    pushes ~aim_offset_px:(-10., 0.) ~door_on:3
+      [
+        Some (icon ~distance_px:20. 90.);
+        Some (icon ~distance_px:12. 80.);
+        Some (icon ~distance_px:11. 100.);
+      ]
+  in
+  assert_that outcome unit_result;
+  assert_that pushed (float_list [ 90.; 90.; 90. ])
+
+(* A minimap world: the player moves 3 px per push along the stick; the
+   door is 2 px about [door] (from the icon, minimap px, y down); the
+   player's dot hides the icon within 10 px. *)
+let walk_world ~aim_offset_px ~start ~door =
+  let px, py = start and dx, dy = door in
+  let pos = ref (px, py) and pushed = ref 0 and clock = ref 0. in
+  let read_icon () =
+    let x, y = !pos in
+    let ix = -.x and iy = -.y in
+    let d = Float.hypot ix iy in
+    if d < 10. then None
+    else
+      let deg = Float.atan2 ix (-.iy) *. 180. /. Float.pi in
+      Some (icon ~distance_px:d (Float.rem (deg +. 360.) 360.))
+  in
+  let push ~stick:(sx, sy) ~hold_ms =
+    clock := !clock +. float_of_int hold_ms;
+    incr pushed;
+    let x, y = !pos in
+    let x = x +. (3. *. sx) and y = y -. (3. *. sy) in
+    pos := (x, y);
+    Float.hypot (x -. dx) (y -. dy) <= 2.
+  in
+  let steps : Push.game_steps =
+    {
+      read_icon;
+      push;
+      now = (fun () -> !clock);
+      failed = Engine_run.Failure.cause;
+      log = ignore;
+    }
+  in
+  Push.until_door ~aim_offset_px steps
+  |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+
+(* From an icon at 105 deg, 40 px, a door 11 px left of and 6.5 px above
+   the icon: straight at the icon misses it, aimed at it enters. *)
+let from_105 = (-38.6, -10.4)
+let doors = (-10.5, -6.5)
+
+let icon_centre_misses_the_doors _ =
+  assert_that
+    (walk_world ~aim_offset_px:(0., 0.) ~start:from_105 ~door:doors)
+    door_failed
+
+let aimed_at_the_doors_enters _ =
+  assert_that
+    (walk_world ~aim_offset_px:(-9., -7.) ~start:from_105 ~door:doors)
+    unit_result
+
 let fails_at_the_limit _ =
   let outcome, pushed = pushes (closing ~from:1000. 100. 100) in
   assert_that outcome door_failed;
@@ -110,5 +184,11 @@ let () =
            "no icon at the start fails" >:: fails_with_no_icon;
            "a walk no closer steps aside" >:: steps_aside_when_no_closer;
            "the time limit fails" >:: fails_at_the_limit;
+           "an aim offset turns the bearing" >:: aims_at_the_offset;
+           "near the aim the bearing holds" >:: holds_bearing_near_the_aim;
+           "from 105 deg the icon's centre misses the doors"
+           >:: icon_centre_misses_the_doors;
+           "from 105 deg the aim at the doors enters"
+           >:: aimed_at_the_doors_enters;
            "bearing 90 is the stick right" >:: stick_angles;
          ])
