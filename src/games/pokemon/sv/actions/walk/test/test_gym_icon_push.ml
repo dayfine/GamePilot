@@ -7,8 +7,13 @@ open OUnit2
 open Matchers
 module Push = Sv_walk.Gym_icon_push
 
-let icon bearing_deg : Sv_readers.Minimap_gym_icon.icon =
-  { x = 0.; y = 0.; bearing_deg; distance_px = 50.; score = 10. }
+let icon ?(distance_px = 50.) bearing_deg : Sv_readers.Minimap_gym_icon.icon =
+  { x = 0.; y = 0.; bearing_deg; distance_px; score = 10. }
+
+(* Icons at [bearing], each read 5 px closer than the last. *)
+let closing ?(from = 100.) bearing n =
+  List.init n (fun i ->
+      Some (icon ~distance_px:(from -. (5. *. float_of_int i)) bearing))
 
 (* Reads [reads] in turn (then nothing); each push takes its hold on the
    clock and sees the door on push number [door_on] (never when [None]).
@@ -73,8 +78,18 @@ let fails_with_no_icon _ =
   assert_that outcome door_failed;
   assert_that pushed (float_list [])
 
+(* The fourth read no closer than the first side-steps right of the
+   bearing; the third after that, left. *)
+let steps_aside_when_no_closer _ =
+  let outcome, pushed =
+    pushes ~door_on:9 (List.init 9 (fun _ -> Some (icon 100.)))
+  in
+  assert_that outcome unit_result;
+  assert_that pushed
+    (float_list [ 100.; 100.; 100.; 190.; 100.; 100.; 10.; 100.; 100. ])
+
 let fails_at_the_limit _ =
-  let outcome, pushed = pushes (List.init 100 (fun _ -> Some (icon 100.))) in
+  let outcome, pushed = pushes (closing ~from:1000. 100. 100) in
   assert_that outcome door_failed;
   assert_that (List.length pushed)
     (equal_to ~printer:string_of_int (Push.limit_ms / Push.push_ms))
@@ -93,6 +108,7 @@ let () =
            "a lost icon keeps the last bearing" >:: keeps_last_bearing_when_lost;
            "a lost icon fails after its grace" >:: fails_once_lost_past_grace;
            "no icon at the start fails" >:: fails_with_no_icon;
+           "a walk no closer steps aside" >:: steps_aside_when_no_closer;
            "the time limit fails" >:: fails_at_the_limit;
            "bearing 90 is the stick right" >:: stick_angles;
          ])

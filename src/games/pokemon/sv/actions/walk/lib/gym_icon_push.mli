@@ -1,12 +1,10 @@
-(** A walk's ["end": "gym_icon_door"] ({!Sv_rules.Walk_args.until}): on foot
-    toward the Gym icon on the minimap ({!Sv_readers.Minimap_gym_icon}), the
-    stick at the icon's bearing (the minimap turns with the camera, so the
-    bearing is the stick's angle), read again after each push of {!push_ms},
-    until the overworld minimap disappears (the door's fade, as
-    {!Story_walk.enter_door} watches for it). An icon that reads nothing (under
-    the radar's beam or the player's dot, at the doors) keeps the last bearing
-    for {!lost_grace_ms}. GamePilot's own: the fork walks into Glaseado Gym by
-    timed legs. *)
+(** A walk's ["end": "gym_icon_door"]: on foot at the minimap Gym icon's bearing
+    ({!Sv_readers.Minimap_gym_icon}; the minimap turns with the camera, so it is
+    the stick's angle), read again after each {!push_ms} push, until the minimap
+    goes (a door's fade, as {!Story_walk.enter_door}). A lost icon keeps the
+    last bearing for {!lost_grace_ms}; a walk {!stall_pushes} pushes no closer
+    steps aside ({!side_ms}). GamePilot's own: the fork walks into Glaseado Gym
+    by timed legs. *)
 
 type game_steps = {
   read_icon : unit -> Sv_readers.Minimap_gym_icon.icon option;
@@ -29,6 +27,12 @@ val lost_grace_ms : int
 
 val limit_ms : int
 (** How long the push may take in all (20 s). *)
+
+val stall_pushes : int
+(** Fresh reads with the icon no closer (by 1 px) before a side-step (3). *)
+
+val side_ms : int list
+(** The side-steps' lengths in turn, right of the bearing then left. *)
 
 val stick_of_bearing : float -> float * float
 (** The stick's [(x, y)] for a bearing in degrees clockwise from up. *)
