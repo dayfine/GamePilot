@@ -1,0 +1,75 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 071, PokemonSV_AutoStory_Segment_29.cpp (checkpoint_71)",
+    "notes": "From the counter by Glaseado Gym, where 09.09 ends, flies to Montenevera Pokecenter (the fork flies away and back to clear the minimap), walks the fork's four legs into the Gym and clears Jacq's talk and the receptionist's. Ends in the Gym's lobby."
+  },
+  "checkpoint": {
+    "id": "10.01-montenevera-gym-reception",
+    "title": "Fly to Montenevera and talk to the Gym's receptionist",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the fly"
+      },
+      {
+        "id": "fly_to_montenevera",
+        "kind": "fly",
+        "why": "to Montenevera Pokecenter, which also clears the minimap, as the fork's fly away and back",
+        "args": {
+          "from": "glaseado_gym_pokecenter",
+          "to": "montenevera_pokecenter"
+        }
+      },
+      {
+        "id": "walk_into_gym",
+        "kind": "walk",
+        "why": "the fork's legs on foot from the landing (its radians as headings, 360 - rad x 180 / pi): 272 for 4 s, 143 for 8.8 s, 88 for 1.6 s, 118.1 for 4.8 s, then 98 into the Gym's doors, side-stepping when a push stops on the front",
+        "args": {
+          "legs": [
+            [272.0, 4000],
+            [143.0, 8800],
+            [88.0, 1600],
+            [118.1, 4800],
+            [98.0, 0]
+          ],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "jacq_talk",
+        "kind": "mash_until_overworld",
+        "why": "Jacq's talk inside the Gym, as the fork's mash of A to the overworld; A then B so he is not talked to again",
+        "args": {
+          "b_after_a": true,
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "talk_receptionist",
+        "kind": "walk",
+        "why": "forward pressing A to the receptionist, as the fork's walk_forward_until_dialog spamming A",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "after_receptionist",
+        "kind": "mash_until_overworld",
+        "why": "her talk (the Gym test is MC Sledge's show outside), as the fork's clear_dialog to the overworld; B only, as at Medali's reception, so a queued A does not talk to her again",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
