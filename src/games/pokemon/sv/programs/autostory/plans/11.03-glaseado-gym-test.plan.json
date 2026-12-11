@@ -76,20 +76,25 @@
       {
         "id": "snow_slope_run",
         "kind": "walk",
-        "why": "the fork's recorded sticks down the slope, stopping at the talk at its end. Each hold here is followed by 800 ms of rest, so the fork's waits are 800 ms shorter on each side (3612 to 2028, 6431 to 4031, 10485 to 9685, the last 12000 to 11200), its 16 ms forward is dropped, its 79 ms gap joins the 753 and 75 ms forwards, and its 1615 ms wait after the back is dropped (the rests cover it, 254 ms early)",
+        "why": "the fork's recorded sticks down the slope, verbatim and back to back (its pbf_move_left_joystick holds and pbf_wait calls, a wait as a centred stick): forward 2412, wait 3612, forward 16, up-left 2861, forward 309, wait 6431, left 5081, wait 239, back 961, wait 1615, forward 753, wait 79, forward 75, wait 10485, forward 7930, wait 12000. The fork stops it once the minimap is gone 5 s (the talk at the end); here the talk waits for the sequence, and after_run clears it",
         "args": {
-          "sticks": [
+          "timed_sticks": [
             [0, 1, 2412],
-            [0, 0, 2028],
+            [0, 0, 3612],
+            [0, 1, 16],
             [-1, 1, 2861],
             [0, 1, 309],
-            [0, 0, 4031],
+            [0, 0, 6431],
             [-1, 0, 5081],
+            [0, 0, 239],
             [0, -1, 961],
-            [0, 1, 907],
-            [0, 0, 9685],
+            [0, 0, 1615],
+            [0, 1, 753],
+            [0, 0, 79],
+            [0, 1, 75],
+            [0, 0, 10485],
             [0, 1, 7930],
-            [0, 0, 11200]
+            [0, 0, 12000]
           ]
         }
       },
