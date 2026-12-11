@@ -124,13 +124,21 @@ let max_bar_spread = 50.
 let within band v = v >= band.lo && v <= band.hi
 let in_hue (c : Wire.rgb) h = within h.r c.r && within h.g c.g && within h.b c.b
 
+let track_colour (c : Wire.rgb) =
+  within bar_track c.r && within bar_track c.g
+  && c.b <= c.r -. track_blue_under_red
+
 let bar_colour (c : Wire.rgb) =
-  List.exists (in_hue c) bar_fills
-  || within bar_track c.r && within bar_track c.g
-     && c.b <= c.r -. track_blue_under_red
+  List.exists (in_hue c) bar_fills || track_colour c
 
 let bar_lit (s : Switch.Solid_color.stats) =
   Switch.Solid_color.sum s.stddev <= max_bar_spread && bar_colour s.mean
+
+let bar_track_shown (s : Switch.Solid_color.stats) =
+  Switch.Solid_color.sum s.stddev <= max_bar_spread && track_colour s.mean
+
+let party_fainted m k =
+  Option.map bar_track_shown (Switch.Solid_color.stats m (party_bar_id k))
 
 let card_lit m k =
   Switch.Solid_color.holds m (party_name_id k) name_lit

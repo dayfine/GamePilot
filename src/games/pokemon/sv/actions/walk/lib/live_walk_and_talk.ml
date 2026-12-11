@@ -259,6 +259,8 @@ let run ?(memory = memory ()) ~picture ~log t play =
       read_fast_travel_icons = Live_overworld.read_fast_travel_icons ~picture t;
       read_ride = read_ride_live ~picture;
       read_orthworm = read_orthworm_live ~picture;
+      move_to_lead_card = Lead_auto_heal.live_move_to_lead_card;
+      read_lead_fainted = Lead_auto_heal.live_read_lead_fainted;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
       race =
         (fun cs ~stop ->
