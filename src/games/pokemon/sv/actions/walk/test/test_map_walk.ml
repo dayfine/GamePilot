@@ -1738,6 +1738,64 @@ module Steered = struct
     assert_that c.faces (equal_to 2);
     near_end c road
 
+  (* A straight course east to x = 600, steered at 20 px ahead of the read. *)
+  let east_course : SR.course =
+    {
+      start = 0;
+      length_px = 600.;
+      steer_at =
+        (fun ~passed (p : Leg.point) ->
+          if p.x >= 600. then None
+          else Some (passed, ({ x = p.x +. 20.; y = 0. } : Leg.point)));
+    }
+
+  let ride_east c =
+    SR.ride (ride_steps c) ~physics:Sv_walk.Map_walk.ride_physics ~dash:false
+      ~from:origin east_course
+
+  (* Where a lost ride's end hands the held walk: its [from] moved [ridden_ms]
+     along its heading. *)
+  let lost_end = function
+    | SR.Lost { from; heading; ridden_ms; _ } ->
+        Some
+          (Sv_walk.Dead_reckoning.reckon Sv_walk.Map_walk.ride_physics from
+             ~heading ~hold_ms:ridden_ms)
+    | Arrived _ | Interrupted _ -> None
+
+  (* 12.02's ride_to_lump on Violet (testing-19): on the ridge's narrow neck
+     the minimap matched 9, 19 and 24 px behind the player along the ridge
+     (the third agreeing with the second), then right again. The ride trusted
+     the slipped reads, so the right ones lay too far ahead and it stopped
+     lost, handing on the last slipped read: the held walk took the right
+     read 49 px off it for a misread. The ride hands on the last read it
+     steered on instead, and its reckoned end lies near the player. *)
+  let test_reads_sliding_back_hand_on_the_steered_read _ =
+    let slip = function 10 -> 9. | 11 -> 19. | 12 -> 24. | _ -> 0. in
+    let bend n (p : Leg.point) : Leg.point = { p with x = p.x -. slip n } in
+    let c = console ~bend origin in
+    let ending = ride_east c in
+    let off =
+      Result.map (fun e -> Option.map (distance c.at) (lost_end e)) ending
+    in
+    assert_that off
+      (is_ok_and_holds (is_some_and (le (module Float_order) 10.)))
+
+  (* Reads 5 px either side of the road in turn: each trusted, none agreeing
+     with the spot the ride had the player at, so none steers. The ride stops
+     within about a second instead of riding the whole course unsteered. *)
+  let test_no_steering_read_stops_the_ride _ =
+    let bend n (p : Leg.point) : Leg.point =
+      if n < 4 then p else { p with y = (if n mod 2 = 0 then 5. else -5.) }
+    in
+    let c = console ~bend origin in
+    let ending = ride_east c in
+    assert_that
+      (Result.map
+         (function SR.Lost { ridden_ms; _ } -> Some ridden_ms | _ -> None)
+         ending)
+      (is_ok_and_holds (is_some_and (le (module Int_order) (5 * SR.chunk_ms))));
+    assert_that c.at.x (le (module Float_order) 100.)
+
   let tests =
     [
       "a 10-point route rides in one hold, released at the end"
@@ -1766,6 +1824,10 @@ module Steered = struct
       >:: test_12_01_valley_road_dashed;
       "a wild battle that starts in a turn is fought, then the ride goes on"
       >:: test_battle_in_turn_is_fought;
+      "reads sliding back along the road hand on the steered read"
+      >:: test_reads_sliding_back_hand_on_the_steered_read;
+      "no read to steer on stops the ride within a second"
+      >:: test_no_steering_read_stops_the_ride;
     ]
 end
 
