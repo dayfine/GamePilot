@@ -55,7 +55,16 @@ type steering = {
 }
 
 let steering =
-  { rate = 0.06; aim = 0.5; deadband_deg = 2.; min_rate = 0.01; max_rate = 0.3 }
+  { rate = 0.06; aim = 0.5; deadband_deg = 2.; min_rate = 0.04; max_rate = 0.1 }
+
+(* An N read can be degrees off (Violet's 12.02 read 238, 249, 238 in three
+   chunks); taken as the heading, it halved the measured rate and the doubled
+   tilts swung the ride off a coastal road. The heading moves [weight] of the
+   way from the predicted one to the N's; a rate is measured over a chunk that
+   turned [measure_deg] or more. *)
+type north = { weight : float; measure_deg : float }
+
+let north = { weight = 0.5; measure_deg = 6. }
 
 (* The ride stops after [factor] times the ideal ride's ms plus [slack_ms]. *)
 type budget = { factor : float; slack_ms : float }
@@ -102,20 +111,30 @@ let chunk steps ~dash ~right_x ~hold_ms =
 
 let release steps = Sv_actions.Story_input.wait steps.submit timing.release_ms
 
-let heading_now steps st =
-  match steps.read_north () with
-  | Some n -> Camera_turn.heading_of_north_angle n
-  | None -> st.heading
+let read_heading steps =
+  Option.map Camera_turn.heading_of_north_angle (steps.read_north ())
+
+(* The heading the chunk that ran since the last read turned the camera to. *)
+let predicted st = st.heading +. (st.turning *. st.rate *. float_of_int chunk_ms)
+
+(* The camera's heading: the predicted one, moved toward the N's read. *)
+let heading_now st read =
+  let p = predicted st in
+  match read with
+  | Some h -> p +. (north.weight *. relative_deg (h -. p))
+  | None -> p
 
 let plausible r = r >= steering.min_rate && r <= steering.max_rate
 
-(* The rate the last chunk turned at, when its N reads made sense. *)
-let measured_rate st heading =
+(* The rate the last chunk turned at, when it turned enough to measure and
+   its N reads made sense. *)
+let measured_rate st read =
   let turned = st.turning *. float_of_int chunk_ms in
-  let r =
-    if turned = 0. then 0. else relative_deg (heading -. st.heading) /. turned
-  in
-  if plausible r then (st.rate +. r) /. 2. else st.rate
+  match read with
+  | Some h when Float.abs (turned *. st.rate) >= north.measure_deg ->
+      let r = relative_deg (h -. st.heading) /. turned in
+      if plausible r then (st.rate +. r) /. 2. else st.rate
+  | _ -> st.rate
 
 let steer_x ~rate ~heading ~target =
   let e = relative_deg (target -. heading) in
@@ -185,8 +204,9 @@ let rec tick ride st =
     Ok (Interrupted { at = st.trusted; passed = st.passed }))
   else if now > ride.deadline then Ok (lost steps st ~now ~why:"out of time")
   else
-    let heading = heading_now steps st in
-    let rate = measured_rate st heading in
+    let n = read_heading steps in
+    let heading = heading_now st n in
+    let rate = measured_rate st n in
     let* read = trusted_read steps ~physics:ride.physics st ~now in
     let st = { st with heading; rate } in
     match read with
