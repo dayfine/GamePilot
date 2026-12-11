@@ -95,9 +95,6 @@ let side_steps steps ~name : Sidestep.game_steps =
     log = log steps ~name;
   }
 
-let map_checks_per_hold =
-  Dead_reckoning.read_or_reckon_map_checks + Walk_reads.read_near_map_checks
-
 let unstick steps ~name physics ~from ~heading ~hold_ms ~correction next_pos =
   match (from, next_pos) with
   | Some f, Some p
