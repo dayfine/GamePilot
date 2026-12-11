@@ -112,10 +112,13 @@ let send_in_list ~able cursor =
    shows low HP all turn (a medicine heals when the turn plays). A move in
    [refuses] (battler, slot) keeps the move menu up, the game's refusal. With
    [partner_faints], the partner faints as the first turn plays and the game
-   opens the send-in list over rows [able]; A on a row picks it, a second A
-   sends it out (the game turns down a fainted row or one in battle). *)
+   opens the send-in list over rows [able]; A on a row opens its menu (Swap
+   in), a second A sends it out (the game turns down a fainted row or one in
+   battle). While that menu is open Up and Down move in it, not the list, and B
+   closes it. With [menu_open], an A pressed as the list came up has already
+   opened the lead's menu (Ryme, testing-19). *)
 let run_double ?(turns = 1) ?(refuses = []) ?(partner_faints = false)
-    ?(able = [ 0; 2 ]) ?plan_moves ?partner_moves heal =
+    ?(menu_open = false) ?(able = [ 0; 2 ]) ?plan_moves ?partner_moves heal =
   let state = ref `Menu and battler = ref 0 and cursor = ref 0 in
   let move_cursor = ref 0 and turns_left = ref turns in
   let downs = ref 0 and heals = ref [] and moves = ref [] in
@@ -133,12 +136,15 @@ let run_double ?(turns = 1) ?(refuses = []) ?(partner_faints = false)
       if !faint_due then (
         faint_due := false;
         list_cursor := 0;
+        picked := menu_open;
         state := `Send_in)
       else if !turns_left > 0 then menu_of 0
       else state := `Over)
   in
   let on_list button =
     match button with
+    | Some (Wire.Down | Wire.Up) when !picked -> ()
+    | Some Wire.B -> picked := false
     | Some Wire.Down -> list_cursor := min 2 (!list_cursor + 1)
     | Some Wire.Up -> list_cursor := max 0 (!list_cursor - 1)
     | Some Wire.A when !list_cursor < 2 || not (List.mem !list_cursor able) ->
@@ -250,6 +256,16 @@ let test_partner_faint_sends_in_first_able _ =
   assert_that o.moves
     (equal_to ~printer:pairs [ (0, 0); (1, 3); (0, 0); (1, 3) ])
 
+(* Ryme, testing-19: an A pressed while the turn played landed on the send-in
+   list as it came up and opened the lead's menu; Down then moved in that menu
+   and row 2 was never reached. *)
+let test_send_in_closes_open_menu _ =
+  let o =
+    run_double ~turns:2 ~partner_faints:true ~menu_open:true ~plan_moves:[ 0 ]
+      ~partner_moves:[ 3 ] []
+  in
+  assert_that o.sent_in (equal_to ~printer:ints [ 2 ])
+
 let () =
   run_test_tt_main
     ("Sv_actions.Trainer_battle (double)"
@@ -262,4 +278,6 @@ let () =
            >:: test_partner_refused_every_own_slot;
            "the partner fainted: the first able member goes out"
            >:: test_partner_faint_sends_in_first_able;
+           "a menu opened on the send-in list is closed first"
+           >:: test_send_in_closes_open_menu;
          ])
