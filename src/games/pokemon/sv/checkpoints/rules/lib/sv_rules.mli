@@ -122,6 +122,9 @@ module Action : sig
             checkpoint ends on foot. *)
     | Trainer_battle of {
         heal : Heal_policy.Heal_rule.t list;
+        partner_heal : Heal_policy.Heal_rule.t list;
+            (** A double's partner heals the lower of the two battlers by these
+                [hp_below] rules ({!Sv_actions.Partner_heal}); [[]], never. *)
         terastallize : bool;
         confirm_intro : bool;
         end_on_dialog : bool;
