@@ -83,9 +83,11 @@ module Action = struct
     | Some moves ->
         [ "partner moves " ^ String.concat " " (List.map string_of_int moves) ]
 
-  let trainer_battle_name ~heal ~terastallize ~moves ~partner_moves =
+  let trainer_battle_name ~heal ~partner_heal ~terastallize ~moves
+      ~partner_moves =
     let notes =
       List.map heal_note heal
+      @ List.map (fun r -> "partner " ^ heal_note r) partner_heal
       @ (if terastallize then [ "tera" ] else [])
       @ moves_note moves
       @ partner_moves_note partner_moves
@@ -115,6 +117,7 @@ module Action = struct
     | Dismount
     | Trainer_battle of {
         heal : Heal_policy.Heal_rule.t list;
+        partner_heal : Heal_policy.Heal_rule.t list;
         terastallize : bool;
         confirm_intro : bool;
         end_on_dialog : bool;
@@ -187,8 +190,10 @@ module Action = struct
     | Open_menu -> "open_menu"
     | Ensure_overworld -> "ensure_overworld"
     | Dismount -> "dismount"
-    | Trainer_battle { heal; terastallize; moves; partner_moves; _ } ->
-        trainer_battle_name ~heal ~terastallize ~moves ~partner_moves
+    | Trainer_battle
+        { heal; partner_heal; terastallize; moves; partner_moves; _ } ->
+        trainer_battle_name ~heal ~partner_heal ~terastallize ~moves
+          ~partner_moves
     | Titan_battle { phases; ends; double_phases; unlocks; moves } ->
         titan_text ~phases ~ends ~double_phases ~unlocks ~moves
     | Olive_roll -> "olive_roll"

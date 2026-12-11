@@ -50,19 +50,42 @@ let give_up ~log why =
   log ("SV battle: bag item unavailable: " ^ why);
   false
 
-(* Use, then the member: the party column's cursor starts on the lead. The
-   item is used once the Bag closes for the turn; a Bag still open (the item
-   would have no effect) is backed out of. *)
-let apply_heal_item ~log ~row target_slot =
+let party_cursor () = Option.bind (read_frame ()) Battle_bag.party_cursor
+
+(* The party column's cursor stepped to [target_slot] by its arrow
+   ({!Battle_bag.party_cursor}): read once it shows, and on that row before A
+   is pressed. *)
+let cursor_on_target target_slot =
+  Option.is_some (wait_until ~timeout_ms:open_timeout_ms party_cursor)
+  && step_cursor ~read:party_cursor ~max_steps:Battle_bag.party_rows target_slot
+
+(* Use, then the member. Unchecked, the party column's cursor is taken to
+   start on the lead and Down is pressed [target_slot] times; with
+   [check_target], the cursor is read onto the member, and a column not read
+   there gives up rather than heal someone else. The item is used once the
+   Bag closes for the turn; a Bag still open (the item would have no effect)
+   is backed out of. *)
+let apply_heal_item ~log ~check_target ~row target_slot =
   press ~cooldown_ms:settle_ms Wire.A;
   ignore (wait_until ~timeout_ms:open_timeout_ms use_box_gone);
-  press_times target_slot Wire.Down;
-  press ~cooldown_ms:settle_ms Wire.A;
-  match wait_until ~timeout_ms:bag_apply_wait_ms bag_closed with
-  | Some () ->
-      log (Printf.sprintf "SV battle: used healing item (Medicine row %d)" row);
-      true
-  | None -> give_up ~log (Printf.sprintf "row %d's item was not used" row)
+  let on_target =
+    if check_target then cursor_on_target target_slot
+    else (
+      press_times target_slot Wire.Down;
+      true)
+  in
+  if not on_target then
+    give_up ~log
+      (Printf.sprintf "the party column's cursor was not read on row %d"
+         target_slot)
+  else (
+    press ~cooldown_ms:settle_ms Wire.A;
+    match wait_until ~timeout_ms:bag_apply_wait_ms bag_closed with
+    | Some () ->
+        log
+          (Printf.sprintf "SV battle: used healing item (Medicine row %d)" row);
+        true
+    | None -> give_up ~log (Printf.sprintf "row %d's item was not used" row))
 
 (* A on [row] until its Use box shows, at most [use_box_presses] times: the
    game can drop an A on the list. A is pressed again only while the list
@@ -84,11 +107,11 @@ let rec open_use_box ~log row press_no =
 
 (* The item on [row]: stepped to by the list's highlight, A, and the Use box
    read beside that row before Use is pressed. *)
-let use_row ~log ~on_slot row =
+let use_row ~log ~check_target ~on_slot row =
   if not (step_cursor ~read:bag_row ~max_steps:bag_row_steps row) then
     give_up ~log (Printf.sprintf "row %d not reached in the Bag" row)
   else if open_use_box ~log row 1 then
-    apply_heal_item ~log ~row (Option.value ~default:0 on_slot)
+    apply_heal_item ~log ~check_target ~row (Option.value ~default:0 on_slot)
   else give_up ~log (Printf.sprintf "no Use box beside row %d" row)
 
 (* Bag on the action menu, then a wait while it opens. *)
@@ -99,9 +122,9 @@ let open_bag () =
   wait_ms bag_settle_ms
 
 (* GamePilot's own (the fork's SV battles never use an item). *)
-let use_item ~log (item : unit B.item) =
+let use_item ?(check_target = false) ~log (item : unit B.item) =
   open_bag ();
-  use_row ~log ~on_slot:item.on_slot item.row
+  use_row ~log ~check_target ~on_slot:item.on_slot item.row
 
 (* Each row's item over a few frames: the lit row's icon sways, so a row
    unread on one frame may read on the next. Rows in order. *)
@@ -134,7 +157,7 @@ let rows_to_string rows =
          Printf.sprintf "row %d %s" r (Battle_bag_icons.item_name item))
        rows)
 
-let use_kind ~log ~picture ~icons ~on_slot kind =
+let use_kind ?(check_target = false) ~log ~picture ~icons ~on_slot kind =
   open_bag ();
   let rows =
     Effects.with_probes (Battle_bag_icons.probes ~picture) (fun () ->
@@ -152,4 +175,4 @@ let use_kind ~log ~picture ~icons ~on_slot kind =
            (Battle_bag_icons.item_name item)
            (Heal_policy.Heal_rule.item_kind_name kind)
            row);
-      use_row ~log ~on_slot row
+      use_row ~log ~check_target ~on_slot row

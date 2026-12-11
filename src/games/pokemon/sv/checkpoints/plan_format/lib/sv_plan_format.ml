@@ -142,105 +142,6 @@ let fly ~where args =
   | Ok route -> Ok (T.Action.Fly { from; to_; zoom; route })
   | Error e -> F.error "%scannot fly from %s to %s: %s" where from to_ e
 
-let default_battle_event_timeout_s = 240
-
-(* [trainer_battle]: optional [heal] or [heal_max_uses] ({!Heal_decode}),
-   [terastallize], [confirm_intro], [end_on_dialog] and [double] (default
-   false), [event_timeout_s] (default 240), [moves] and, for a double's partner, [partner_moves]
-   ({!Move_slots_decode}). *)
-let trainer_battle ~where args =
-  let* () =
-    known_fields_only ~where
-      [
-        "heal";
-        "heal_max_uses";
-        "terastallize";
-        "confirm_intro";
-        "end_on_dialog";
-        "event_timeout_s";
-        "double";
-        "moves";
-        "partner_moves";
-      ]
-      args
-  in
-  let* heal = Heal_decode.heal_rules ~where args in
-  let* terastallize = F.bool_or ~where ~default:false "terastallize" args in
-  let* confirm_intro = F.bool_or ~where ~default:false "confirm_intro" args in
-  let* end_on_dialog = F.bool_or ~where ~default:false "end_on_dialog" args in
-  let* event_timeout_s =
-    int_or ~where ~default:default_battle_event_timeout_s "event_timeout_s" args
-  in
-  let* double = F.bool_or ~where ~default:false "double" args in
-  let* moves = Move_slots_decode.move_slots ~where args in
-  let* partner_moves = Move_slots_decode.partner_move_slots ~where args in
-  Ok
-    (T.Action.Trainer_battle
-       {
-         heal;
-         terastallize;
-         confirm_intro;
-         end_on_dialog;
-         event_timeout_s;
-         double;
-         moves;
-         partner_moves;
-       })
-
-let titan_end ~where args =
-  let* name = F.string_opt ~where "end" args in
-  match name with
-  | None -> Ok T.Action.Closing_dialog
-  | Some name -> (
-      match T.Action.titan_end_of_name name with
-      | Some ends -> Ok ends
-      | None -> F.error "%send must be \"dialog\" or \"overworld\"." where)
-
-let double_phases ~where ~phases args =
-  match List.assoc_opt "double_phases" args with
-  | None -> Ok []
-  | Some (`List items) ->
-      let in_range = function
-        | `Int p when p >= 1 && p <= phases -> Some p
-        | _ -> None
-      in
-      let ps = List.filter_map in_range items in
-      if List.length ps = List.length items then Ok ps
-      else
-        F.error "%sdouble_phases must be phase numbers from 1 to %d." where
-          phases
-  | Some _ -> F.error "%sdouble_phases must be a list of phase numbers." where
-
-let ability_of_word ~where name =
-  match T.Walk_args.ability_of_name name with
-  | Some ability -> Ok ability
-  | None -> F.error "%sunlocks: unknown ability %S." where name
-
-let unlocks ~where args =
-  match List.assoc_opt "unlocks" args with
-  | None -> Ok []
-  | Some json ->
-      let* names = F.strings (where ^ "unlocks") json in
-      F.map_list (ability_of_word ~where) names
-
-(* [titan_battle]: optional [phases] (default 1, at least 1), [end]
-   (["dialog"], the default, or ["overworld"]), [double_phases] and [unlocks]
-   (ability names, as [Walk_args.ability_name] writes them). *)
-let titan_battle ~where args =
-  let* () =
-    known_fields_only ~where
-      [ "phases"; "end"; "double_phases"; "unlocks"; "moves" ]
-      args
-  in
-  let* phases = int_or ~where ~default:1 "phases" args in
-  let* ends = titan_end ~where args in
-  if phases < 1 then F.error "%sphases must be at least 1." where
-  else
-    let* double_phases = double_phases ~where ~phases args in
-    let* unlocks = unlocks ~where args in
-    let* moves = Move_slots_decode.move_slots ~where args in
-    Ok (T.Action.Titan_battle { phases; ends; double_phases; unlocks; moves })
-
 module Stock = Sv_mart_stock.Mart_stock
 
 let mart_line ~where obj =
@@ -282,8 +183,8 @@ let action_of_plan ~game:_ = function
   | "open_menu" -> Some (no_args_action T.Action.Open_menu)
   | "ensure_overworld" -> Some (no_args_action T.Action.Ensure_overworld)
   | "dismount" -> Some (no_args_action T.Action.Dismount)
-  | "trainer_battle" -> Some trainer_battle
-  | "titan_battle" -> Some titan_battle
+  | "trainer_battle" -> Some Battle_decode.trainer_battle
+  | "titan_battle" -> Some Battle_decode.titan_battle
   | "olive_roll" -> Some (no_args_action T.Action.Olive_roll)
   | "star_barrage" -> Some Barrage_decode.star_barrage
   | "fly" -> Some fly

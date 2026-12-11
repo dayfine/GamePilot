@@ -11,6 +11,7 @@ val script : moves:int list -> unit Pokemon_battle.Battle_script.t
 
 val run :
   ?heal:Heal_policy.Heal_rule.t list ->
+  ?partner_heal:Heal_policy.Heal_rule.t list ->
   ?bag_icons:Sv_readers.Battle_bag_icons.t ->
   ?terastallize:bool ->
   ?confirm_intro:bool ->
@@ -25,6 +26,6 @@ val run :
   unit ->
   (unit, string) result
 (** Plays the battle with {!script} over [moves] (partner: {!Partner_moves}),
-    heals by [heal] (left battler), Terastallizes, confirms the intro, ends at
-    the talk. Fails on a wild battle ([wild_template]) or when no battle event
-    comes within [event_timeout_ms] (240 s by default). *)
+    heals by [heal] (left battler) and [partner_heal] ({!Partner_heal}),
+    Terastallizes, confirms the intro, ends at the talk. Fails on a wild battle
+    ([wild_template]) or no battle event within [event_timeout_ms] (240 s). *)
