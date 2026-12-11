@@ -64,6 +64,9 @@ let checked_read steps physics ~from ~heading ~hold_ms =
   let* read = read_near steps physics ~from ~hold_ms in
   check_reckoned steps physics ~heading ~hold_ms (read, from)
 
+let read_or_reckon_map_checks =
+  Walk_reads.read_near_map_checks + Walk_reads.check_reckoned_map_checks
+
 let read_or_reckon steps physics ~from ~heading ~hold_ms ~reckoned =
   let* pos = checked_read steps physics ~from ~heading ~hold_ms in
   match pos with
@@ -124,6 +127,10 @@ let no_battle_read (steps : Walk_reads.game_steps) physics ~from:f ~heading
     let est = reckon physics f ~heading ~hold_ms in
     log_battle_estimate steps ~from:f ~hold_ms est;
     (Some est, reckoned + 1)
+
+(* One: [battle_read] checks a jump on the map only when [read_near_from] did
+   not. *)
+let after_battle_map_checks = Walk_reads.read_near_map_checks
 
 let after_battle (steps : Walk_reads.game_steps) physics ~from ~heading ~hold_ms
     ~reckoned =

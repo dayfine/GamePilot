@@ -196,26 +196,16 @@ let battle steps ~wild_move ~expect_talk =
   steps.log "wild battle interrupted the walk; fighting.";
   fight steps ~wild_move ~expect_talk
 
-(* A dialog with no battle menu by the deadline is a Rotom Phone call: B goes
-   through it (A could take an answer) until the overworld is back. *)
-let call_limit_ms = 60_000
+let call_steps steps : Rotom_call.game_steps =
+  {
+    read_overworld = (fun () -> (steps.read_screen ()).overworld);
+    submit = steps.submit;
+    now = steps.now;
+    failed = steps.failed;
+    log = steps.log;
+  }
 
-let call_timeout steps =
-  Error
-    (steps.failed "call_not_over"
-       (Printf.sprintf "the call did not end in %d s." (call_limit_ms / ms_per_s)))
-
-let clear_call steps =
-  steps.log "a call interrupted the walk; going through it with B.";
-  let deadline = steps.now () +. float_of_int call_limit_ms in
-  let rec go () =
-    if (steps.read_screen ()).overworld then Ok Map_walk.Battle_over
-    else if steps.now () >= deadline then call_timeout steps
-    else (
-      Input.press steps.submit Wire.B;
-      go ())
-  in
-  go ()
+let clear_call steps = Rotom_call.clear (call_steps steps)
 
 (* Off the overworld, the talk a walk waits for is a person's grey box: a
    wild battle's opening fades to black, which reads as the teal box printing.
