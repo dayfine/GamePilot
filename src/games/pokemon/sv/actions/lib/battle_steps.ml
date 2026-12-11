@@ -181,15 +181,53 @@ let move_or_action_menu () =
 (* A double battle's move opens the target screen (the foes' cards, no menu
    rows) once the move menu has slid away; an A pressed before it shows is
    lost. A then takes the default target. No B after: on the partner's action
-   menu B takes back the move just chosen. A move menu that stays up is a
-   refusal, read by the caller. *)
+   menu B takes back the move just chosen. A move menu that never goes is a
+   refusal ([false]). *)
 let confirm_target () =
-  let menu_gone () = if Option.is_none (move_menu ()) then Some () else None in
-  match wait_until ~timeout_ms:move_open_timeout_ms menu_gone with
+  match
+    wait_until ~timeout_ms:move_open_timeout_ms Double_move_read.menu_gone
+  with
   | Some () ->
       wait_ms settle_ms;
-      press ~cooldown_ms:settle_ms Wire.A
-  | None -> ()
+      press ~cooldown_ms:settle_ms Wire.A;
+      true
+  | None -> false
+
+let refused ~log ~why slot =
+  log (Printf.sprintf "SV battle: move slot %d refused (%s)" slot why);
+  back_to_battle_menu ();
+  B.Refused
+
+(* After a single's move, A then B: a move menu still up is a refusal, an
+   action menu the menu backed out to (a refusal, already back on the battle
+   menu); nothing is the turn playing. *)
+let read_single_choice ~log ~turn slot =
+  match wait_until ~timeout_ms:refuse_check_ms move_or_action_menu with
+  | Some `Move -> refused ~log ~why:"disabled/0 PP" slot
+  | Some `Action ->
+      log
+        (Printf.sprintf
+           "SV battle: move slot %d refused (backed out to action menu)" slot);
+      B.Refused
+  | None ->
+      Double_turn.acted turn ~menu_followed:false;
+      B.Chosen
+
+(* After a double's move: a move menu held on [slot] is a refusal, an action
+   menu the partner's, nothing the turn playing; read again once. *)
+let rec read_double_choice ?(again = true) ~log ~turn slot =
+  match
+    wait_until ~timeout_ms:refuse_check_ms (Double_move_read.after_choice slot)
+  with
+  | Some `Move when Double_move_read.refusal_holds slot ->
+      refused ~log ~why:"disabled/0 PP" slot
+  | Some `Move when again -> read_double_choice ~again:false ~log ~turn slot
+  | Some `Action ->
+      Double_turn.acted turn ~menu_followed:true;
+      B.Chosen
+  | Some `Move | None ->
+      Double_turn.acted turn ~menu_followed:false;
+      B.Chosen
 
 let confirm_move ~log ~double ~turn ~terastallize ~terastallized slot =
   if terastallize && not !terastallized then (
@@ -200,26 +238,11 @@ let confirm_move ~log ~double ~turn ~terastallize ~terastallized slot =
      pressed while it moves. *)
   if double then wait_ms settle_ms;
   press ~cooldown_ms:settle_ms Wire.A;
-  if double then confirm_target () else press ~cooldown_ms:settle_ms Wire.B;
-  match wait_until ~timeout_ms:refuse_check_ms move_or_action_menu with
-  | Some `Move ->
-      log
-        (Printf.sprintf "SV battle: move slot %d refused (disabled/0 PP)" slot);
-      back_to_battle_menu ();
-      B.Refused
-  (* In a double battle the next action menu is the partner's turn: the move
-     was taken. *)
-  | Some `Action when double ->
-      Double_turn.acted turn ~menu_followed:true;
-      B.Chosen
-  | Some `Action ->
-      log
-        (Printf.sprintf
-           "SV battle: move slot %d refused (backed out to action menu)" slot);
-      B.Refused
-  | None ->
-      Double_turn.acted turn ~menu_followed:false;
-      B.Chosen
+  if not double then (
+    press ~cooldown_ms:settle_ms Wire.B;
+    read_single_choice ~log ~turn slot)
+  else if confirm_target () then read_double_choice ~log ~turn slot
+  else refused ~log ~why:"its move menu stayed up" slot
 
 let pick_move_slot ~log ~double ~turn ~terastallize ~terastallized slot =
   if step_cursor ~read:move_menu ~max_steps:4 slot then
