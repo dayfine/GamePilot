@@ -70,11 +70,12 @@ let policy =
       [ step ~save:[ "KEEP"; "kept-shiny.png"; "proof-1.png" ] Whole ];
   ]
 
-let temp_dir () =
-  let dir = Filename.temp_file "runs_gc" "" in
-  Sys.remove dir;
-  Sys.mkdir dir 0o755;
-  dir
+(* OUnit runs cases in forked workers that inherit one temp-name generator
+   (the module-level [temp_dir] below seeds it before the fork), so workers
+   draw the same names. [Filename.temp_dir] makes the folder in one mkdir and
+   tries the next name on a clash; a temp file removed, then made a folder,
+   left a window another worker could take. *)
+let temp_dir () = Filename.temp_dir "runs_gc" ""
 
 let write path text =
   Out_channel.with_open_bin path (fun out -> Out_channel.output_string out text)
