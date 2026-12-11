@@ -66,19 +66,45 @@ let build_until ~where word mode stick =
       F.error
         "%smode and stick do not belong with \"end\": \"orthworm_in_sight\"."
         where
+  | Some "gym_icon_door", None, None ->
+      Ok (Some (Gym_icon_door { aim_offset_px = (0., 0.) }))
+  | Some "gym_icon_door", _, _ ->
+      F.error "%smode and stick do not belong with \"end\": \"gym_icon_door\"."
+        where
   | Some _, _, _ ->
       F.error
         "%send must be \"dialog\", \"dialog_race\", \"dialog_if_any\", \
-         \"enter_door\", \"talk_probe\", \"battle\", or \"orthworm_in_sight\"."
+         \"enter_door\", \"talk_probe\", \"battle\", \"orthworm_in_sight\", or \
+         \"gym_icon_door\"."
         where
   | None, Some _, _ -> F.error "%smode needs an \"end\"." where
   | None, None, Some _ ->
       F.error "%sstick needs \"end\": \"dialog_race\"." where
   | None, None, None -> Ok None
 
+let aim_offset_opt ~where args =
+  match List.assoc_opt "aim_offset_px" args with
+  | None -> Ok None
+  | Some (`List [ a; b ]) -> (
+      match (num_of_json a, num_of_json b) with
+      | Some x, Some y when Float.is_finite x && Float.is_finite y ->
+          Ok (Some (x, y))
+      | _ -> F.error "%saim_offset_px must be [dx, dy] numbers." where)
+  | Some _ -> F.error "%saim_offset_px must be [dx, dy] numbers." where
+
+(* [aim_offset_px] only with ["gym_icon_door"]. *)
+let with_aim ~where aim until =
+  match (aim, until) with
+  | Some aim_offset_px, Some (Gym_icon_door _) ->
+      Ok (Some (Gym_icon_door { aim_offset_px }))
+  | Some _, _ ->
+      F.error "%saim_offset_px belongs with \"end\": \"gym_icon_door\"." where
+  | None, until -> Ok until
+
 (* [end]: ["dialog"], ["dialog_race"], ["dialog_if_any"], ["enter_door"],
    ["talk_probe"],
-   ["orthworm_in_sight"], ["battle"] after a
+   ["orthworm_in_sight"], ["gym_icon_door"] (with an optional
+   [aim_offset_px]), ["battle"] after a
    [route] alone, or left out for the path alone (a ride or a dash ends in no
    dialog); [mode]: ["directional"], the default, or ["directional_spam_a"],
    only with an [end]. *)
@@ -86,7 +112,9 @@ let until ~where args =
   let* word = F.string_opt ~where "end" args in
   let* mode = mode ~where args in
   let* stick = stick_opt ~where args in
-  build_until ~where word mode stick
+  let* aim = aim_offset_opt ~where args in
+  let* until = build_until ~where word mode stick in
+  with_aim ~where aim until
 
 (* [by]: ["on_foot"], the default, ["ride"], or ["dash"]; ["swim"],
    ["high_jump"], ["glide"] and ["climb"] have no movement yet and are refused.
@@ -231,6 +259,7 @@ let walk ~where args =
         "end";
         "mode";
         "stick";
+        "aim_offset_px";
         "wild_move";
       ]
       args
