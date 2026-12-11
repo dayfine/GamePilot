@@ -194,8 +194,44 @@ let case ~dialog (path, probes) =
       in
       assert_that (read ~dialog probes) (equal_to ~printer:show_screen screen)
 
+(* Move_learn_choice's strips on every frame it reads, raw and shifted: the lit
+   strip's least margin to Menu_colors.yellow's limits (red 200 up, green 150
+   to 250, blue 80 at most), the unlit strip's to light_grey's (every channel
+   200 up, stddevs summing to 30 at most). *)
+let choice_strips (_, probes) =
+  let m : Effects.measurements = { seq = 1; t_ms = 0.; probes } in
+  let lit, unlit =
+    match Move_learn_choice.read m with
+    | On_forget -> ("sv.move_learn_forget", "sv.move_learn_keep")
+    | On_keep -> ("sv.move_learn_keep", "sv.move_learn_forget")
+    | Not_shown -> ("", "")
+  in
+  match
+    (Switch.Solid_color.stats m lit, Switch.Solid_color.stats m unlit)
+  with
+  | Some l, Some u -> Some (l, u)
+  | _ -> None
+
+let yellow_margin (s : Switch.Solid_color.stats) =
+  List.fold_left Float.min Float.infinity
+    [ s.mean.r -. 200.; s.mean.g -. 150.; 250. -. s.mean.g; 80. -. s.mean.b ]
+
+let grey_margin (s : Switch.Solid_color.stats) =
+  List.fold_left Float.min
+    (30. -. Switch.Solid_color.sum s.stddev)
+    [ s.mean.r -. 200.; s.mean.g -. 200.; s.mean.b -. 200. ]
+
+let least f l = List.fold_left (fun a x -> Float.min a (f x)) Float.infinity l
+
 let headroom _ =
-  Printf.printf "type icons: worst distance %.1f (limit 50)\n" !worst
+  Printf.printf "type icons: worst distance %.1f (limit 50)\n" !worst;
+  let read = List.filter_map choice_strips (frames @ shifted) in
+  Printf.printf
+    "move learn choice (%d reads): lit strip's least margin to yellow %.1f, \
+     unlit strip's to light grey %.1f\n"
+    (List.length read)
+    (least (fun (l, _) -> yellow_margin l) read)
+    (least (fun (_, u) -> grey_margin u) read)
 
 let () =
   run_test_tt_main
