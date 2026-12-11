@@ -90,7 +90,8 @@ let run setup (plan : P.Plan.t) (t : Chain.trial) ~reload =
   let id = plan.checkpoint.checkpoint_id in
   let one ~attempt ~reload =
     let already_at_start =
-      Chain.trial_already_at_start t ~attempt && not reload
+      (Chain.trial_already_at_start t ~attempt && not reload)
+      || (attempt > 1 && reload)
     in
     run_attempt setup plan t.number ~attempt ~reload ~already_at_start
   in
