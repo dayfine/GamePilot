@@ -71,6 +71,11 @@ val read_near_from :
     jump was read on the map, so the caller does not check it on the map again.
 *)
 
+val budget_spent_code : string
+(** ["map_check_budget"]: the walk has opened the map as often as it may
+    ({!Map_check_budget.per_walk}). Like [overworld_failed], it stops the walk
+    rather than fall back. *)
+
 val map_check :
   game_steps ->
   around:Stick_walk.Map_leg.point * float ->
@@ -78,7 +83,8 @@ val map_check :
   (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result
 (** The map check's read of the player within [around] ([(hint, radius)]),
     logged; [Ok None], logged with [fallback], when it fails with the overworld
-    back. [overworld_failed] when the map does not close. *)
+    back. [overworld_failed] when the map does not close, and
+    {!budget_spent_code} when the walk may open it no more. *)
 
 val map_check_between :
   game_steps ->

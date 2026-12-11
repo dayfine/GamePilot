@@ -48,9 +48,12 @@ let between_slack_px = 25.0
 let midpoint (a : Leg.point) (b : Leg.point) : Leg.point =
   { x = (a.x +. b.x) /. 2.; y = (a.y +. b.y) /. 2. }
 
-(* A map screen that will not close stops the walk; any other failure leaves
+(* A map screen that will not close stops the walk, and so does a spent
+   map-check budget ({!Map_check_budget.per_walk}); any other failure leaves
    the overworld up, and the walk goes on as [fallback] says. *)
 let map_stuck_code = "overworld_failed"
+let budget_spent_code = "map_check_budget"
+let stops_walk code = code = map_stuck_code || code = budget_spent_code
 
 (* The map check's read of the player within [around]: [Ok None] when it
    fails with the overworld back, and the walk goes on as [fallback] says. *)
@@ -61,7 +64,7 @@ let map_check steps ~around ~fallback =
         (Printf.sprintf "the map check read %s: going on from it."
            (point_text (Some p)));
       Ok (Some p)
-  | Error c when c.code = map_stuck_code -> Error c
+  | Error c when stops_walk c.code -> Error c
   | Error c ->
       steps.log
         (Printf.sprintf "the map check failed (%s); %s." c.code fallback);
