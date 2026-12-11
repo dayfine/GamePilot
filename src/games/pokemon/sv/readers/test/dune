@@ -204,6 +204,20 @@
   image_probe_fixtures))
 
 (test
+ (name test_battle_hp_double)
+ (modules test_battle_hp_double)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_map_region)
  (modules test_map_region)
  (deps
