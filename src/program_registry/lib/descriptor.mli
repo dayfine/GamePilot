@@ -32,6 +32,9 @@ type rules =
   | Plza_gifts
       (** PLZA's plans run from its main menu's Mystery Gift (Plza_engine,
           Plza_claim_gifts_series). *)
+  | Switch_delete_save
+      (** Switch System Settings delete-save plan (Switch_delete_save_series).
+      *)
   | Bdsp_underground
       (** BDSP's Grand Underground checkpoint series (Bdsp_engine,
           Bdsp_underground_series). *)
@@ -57,6 +60,7 @@ type category =
   | Shiny_hunting  (** RNG manipulation and shiny hunts. *)
   | Gifts  (** Mystery Gift claiming. *)
   | Storage  (** Pokémon HOME box transfers. *)
+  | System  (** Nintendo Switch system utilities. *)
 
 type switch = {
   title : string;  (** As the ctl usage names it: ["FireRed"]. *)

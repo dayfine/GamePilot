@@ -107,8 +107,8 @@ let zr_at (steps : MC.game_steps) =
   in
   ({ steps with menu = { steps.menu with submit } }, at)
 
-(* testing-7 of 09.09: Y to ZR took 4.1 s, 3.1 s of it a watch for a tutorial
-   that never showed. A map that opens fixed is zoomed right after Y's 1 s. *)
+(* A map that opens with no tutorial is zoomed (ZR) right after Y's 1 s wait,
+   with no watch for a tutorial first. *)
 let test_no_tutorial_watch_on_a_plain_map _ =
   let steps, _, _ = fake_game ~scores:[ 0.94 ] () in
   let steps, at = zr_at steps in

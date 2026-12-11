@@ -1,0 +1,33 @@
+# harness: project
+# The PR label gates (dev/review/pr_labels.py, .agents/rules/operating-rules.md): every open PR
+# carries exactly one scope label (game:<game> or core), and no game has more than five open PRs
+# (drafts count; the sixth and later by creation time fail). A label change reruns the check; a
+# PR over the cap passes on its next run once an older one merges or closes. Its tests run in
+# review-tools.yml.
+name: PR labels
+on:
+  pull_request:
+    types: [opened, reopened, labeled, unlabeled, synchronize, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: pr-labels-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  pr-labels:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scope label and open-PR cap
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GAMEPILOT_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          status=0
+          out=$(python3 -I dev/review/pr_labels.py "$PR" 2>&1) || status=$?
+          printf '%s\n' "$out"
+          [ "$status" -eq 0 ] || printf '::error::%s\n' "$out"
+          { echo "### PR labels"; echo; printf '%s\n' "$out"; } >>"$GITHUB_STEP_SUMMARY"
+          exit "$status"

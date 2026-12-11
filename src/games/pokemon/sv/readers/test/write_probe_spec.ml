@@ -16,7 +16,9 @@
    the cursor ({!Sv_readers.Map_region}); given [map-place-menu], the menu A
    opens at the map's cursor ({!Sv_readers.Map_place_menu}); given
    [pokecenter-icons], the map's Pokémon Center icons
-   ({!Sv_readers.Map_pokecenter_icons}); given [fast-travel-icons], the map's
+   ({!Sv_readers.Map_pokecenter_icons}); given [destination-marker], the
+   minimap's destination marker ({!Sv_readers.Minimap_destination_marker});
+   given [fast-travel-icons], the map's
    fast-travel icons ({!Sv_readers.Map_fast_travel_icons}) with the Centers';
    given [ride], the main menu's ride row ({!Sv_readers.Ride_indicator}) and the dialog box
    ({!Sv_readers.Dialog_box}); given [battle-menu], the action and move
@@ -152,6 +154,12 @@ let () =
       print
         (Sv_readers.Map_pokecenter_icons.probes ~picture:native
            ~template:(base Sv_readers.Map_pokecenter_icons.template))
+  | [| _; "destination-marker" |] ->
+      print
+        (Sv_readers.Minimap_destination_marker.probes ~picture:native
+           ~template:(base Sv_readers.Minimap_destination_marker.template)
+           ~yellow_template:
+             (base Sv_readers.Minimap_destination_marker.yellow_template))
   | [| _; "fast-travel-icons" |] ->
       print
         (Sv_readers.Map_fast_travel_icons.probes ~picture:native
@@ -215,8 +223,8 @@ let () =
       prerr_endline
         "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
          map-tutorial [LANGUAGE] | starter | radar | player-arrow | map-region \
-         | map-place-menu | pokecenter-icons | fast-travel-icons | ride | \
-         battle-menu | dex-rewards | dex-counts | remember-moves | evolution | \
-         white-triangle | battle-status | battle-hp | battle-bag | orthworm | \
-         main-menu | wild-ball | battle-bag-icons | mart | next-pokemon-prompt \
-         | dialog-box"
+         | map-place-menu | pokecenter-icons | destination-marker | \
+         fast-travel-icons | ride | battle-menu | dex-rewards | dex-counts | \
+         remember-moves | evolution | white-triangle | battle-status | \
+         battle-hp | battle-bag | orthworm | main-menu | wild-ball | \
+         battle-bag-icons | mart | next-pokemon-prompt | dialog-box"

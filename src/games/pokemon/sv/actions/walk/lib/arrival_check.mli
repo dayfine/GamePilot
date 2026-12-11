@@ -39,6 +39,9 @@ val check :
     it, or on the map check when two agree far off it or none agree; else it
     stays [Unconfirmed]. *)
 
+val check_map_checks : int
+(** The most map checks {!check} opens (1). *)
+
 val at_walk_end :
   name:string ->
   Stick_walk.Map_leg.waypoint list ->
