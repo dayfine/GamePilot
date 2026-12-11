@@ -24,30 +24,49 @@ let failed message =
 let log steps line = steps.log ("SV save: " ^ line)
 let press steps = Input.press steps.submit
 let wait steps = Input.wait steps.submit
-
-let wait_for steps ~timeout_ms check =
-  Input.wait_for ~submit:steps.submit ~now:steps.now ~read:steps.read_screen
-    ~timeout_ms check
-
 let menu_wait_ms = 4000
 let menu_presses = 10
-let on_menu s = s.menu_open
 
-let rec open_menu_after steps pressed =
+(* The menu's 4 s wait, as Input.wait_for's, keeping the screen read last. *)
+let wait_menu steps =
+  let deadline = steps.now () +. float_of_int menu_wait_ms in
+  let rec go () =
+    let s = steps.read_screen () in
+    if s.menu_open || steps.now () >= deadline then s
+    else (
+      wait steps Input.poll_ms;
+      go ())
+  in
+  go ()
+
+(* X opens the menu only from the overworld. A talk left up, its advance arrow
+   shown, takes B, as the fork's save_game_from_overworld (the save its
+   checkpoint_save makes) answers its AdvanceDialogWatcher. *)
+let menu_button steps (last : screen) =
+  match last.dialog with
+  | Finished ->
+      log steps "a dialog is up: B.";
+      Wire.B
+  | No_dialog | Printing -> Wire.X
+
+let rec open_menu_after steps ~last pressed =
   if pressed >= menu_presses then
-    Error (failed "the main menu did not open after 10 presses of X.")
-  else (
-    press steps Wire.X;
-    match wait_for steps ~timeout_ms:menu_wait_ms on_menu with
-    | Some _ -> Ok ()
-    | None -> open_menu_after steps (pressed + 1))
+    Error
+      (failed
+         "the main menu did not open after 10 presses of X (B on a dialog).")
+  else press_for_menu steps ~last pressed
 
-let open_menu steps = open_menu_after steps 0
+and press_for_menu steps ~last pressed =
+  press steps (menu_button steps last);
+  let s = wait_menu steps in
+  if s.menu_open then Ok () else open_menu_after steps ~last:s (pressed + 1)
+
+let unread = { menu_open = false; yes_no = Not_shown; dialog = No_dialog }
+let open_menu steps = open_menu_after steps ~last:unread 0
 
 let first_menu steps =
-  match wait_for steps ~timeout_ms:menu_wait_ms on_menu with
-  | Some _ -> Ok ()
-  | None -> open_menu steps
+  let s = wait_menu steps in
+  if s.menu_open then Ok () else open_menu_after steps ~last:s 0
 
 let save_limit_ms = 60_000
 

@@ -65,6 +65,12 @@ type game_steps = {
 }
 (** What waypoint walking reads and does in the game. *)
 
+val face :
+  game_steps -> heading_deg:float -> (unit, Engine_run.Failure.cause) result
+(** [steps.face], checked for an interrupt when it fails: a wild battle that
+    starts in the turn hides the minimap's N, so it is fought
+    ([check_interrupt]) and the turn made once more; else the turn's failure. *)
+
 val estimate_hold_ms : int
 (** The longest hold from an estimate (3000 ms): a spot no read confirmed
     ({!Dead_reckoning}) is held from that long, then read. *)

@@ -80,7 +80,7 @@ let read_near steps ~name = Dead_reckoning.read_near (reads steps ~name)
 
 let side_steps steps ~name : Sidestep.game_steps =
   {
-    face = steps.face;
+    face = face steps;
     walk_forward = (fun ~hold_ms -> ignore (steps.walk_forward ~hold_ms : int));
     log = log steps ~name;
   }

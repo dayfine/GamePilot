@@ -1,0 +1,15 @@
+{"line":"SV close: back in the overworld.","unix_ms":1797017380964}
+{"line":"[Run] 12.01-ride-towards-alfornada #6 close: done","unix_ms":1797017380964}
+{"line":"[Run] 12.01-ride-towards-alfornada #7 step_back: start (back out from under the Pokecenter's roof: Plus at the counter is refused (no ride here, testing-17))","unix_ms":1797017380964}
+{"line":"[Run] 12.01-ride-towards-alfornada #7 step_back: done","unix_ms":1797017384398}
+{"line":"[Run] 12.01-ride-towards-alfornada #8 ride_valley_road: start (02.21's road south of the Pokecenter, then the valley road south-south-east as the user's drive (positions from a replay's minimap), to the valley road's last pin inside the map (confirmed on the map: west_province_one's minimap reads stick at y 1347, 61 px from its south edge); its wild battles start on Flamethrower (move slot 1), as 11.01's)","unix_ms":1797017384398}
+{"line":"SV ride_valley_road: by ride: Plus.","unix_ms":1797017387388}
+{"line":"SV ride_valley_road: road_01 walk from (601.0, 898.0) -> (622.0, 914.0), heading 127.3, hold 1985 ms.","unix_ms":1797017389516}
+{"line":"SV ride_valley_road: arrived at road_01 (622.0, 915.0).","unix_ms":1797017396283}
+{"line":"SV ride_valley_road: road_02 walk from (622.0, 915.0) -> (622.0, 928.0), heading 180.0, hold 977 ms.","unix_ms":1797017396315}
+{"line":"SV camera turn: 20 pushes; stopping where it is.","unix_ms":1797017414690}
+{"line":"SV ride_valley_road: arrived at road_02 (623.0, 928.0).","unix_ms":1797017416219}
+{"line":"SV ride_valley_road: road_03 walk from (623.0, 928.0) -> (616.0, 943.0), heading 205.0, hold 1244 ms.","unix_ms":1797017416251}
+{"line":"SV ride_valley_road: wild battle interrupted the walk; fighting.","unix_ms":1797017426145}
+{"line":"SV ride_valley_road: won wild battle in 1 turn(s); back in the overworld.","unix_ms":1797017439307}
+{"line":"SV ride_valley_road: resuming road_03 after a wild battle 912 ms into the hold.","unix_ms":1797017441404}

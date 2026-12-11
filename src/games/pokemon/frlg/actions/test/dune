@@ -463,6 +463,19 @@
   gamepilot.frlg_actions))
 
 (test
+ (name test_kept_party)
+ (modules test_kept_party)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.run_options
+  gamepilot.room_policy
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
  (name test_start_walk)
  (modules test_start_walk)
  (libraries

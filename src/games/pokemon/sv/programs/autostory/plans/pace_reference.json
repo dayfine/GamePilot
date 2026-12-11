@@ -1,0 +1,19 @@
+{
+  "doc": "The user's hand runs of SV AutoStory route checkpoints, the pace dev/eval/route_pace.py measures a run against. reference_s is the hand run's seconds from the start of the checkpoint's from_event to the checkpoint's end; window_ms is that stretch in the recording (padbridge TSV t_ms), which lives outside the repo.",
+  "checkpoints": {
+    "12.01-ride-towards-alfornada": {
+      "reference_s": 115.8,
+      "from_event": "fly_to_area_one_central",
+      "recording": "tulip2.tsv, console A (Scarlet), 2026-12-11",
+      "window_ms": [84772, 200532],
+      "note": "X opens the menu at 84.8 s, fly to Area One Central, heal, ride the valley road with a dash from 169.9 s, stop at (908, 382) on south_province_six at 200.5 s"
+    },
+    "12.02-ride-to-alfornada-cavern": {
+      "reference_s": 80.1,
+      "from_event": "clear_wild_battle",
+      "recording": "tulip2.tsv, console A (Scarlet), 2026-12-11",
+      "window_ms": [230484, 310627],
+      "note": "from 12.01's end, west over the three ledges (B jumps them), dash from 301.2 s, stop at the cave mouth (524, 796) at 310.6 s"
+    }
+  }
+}

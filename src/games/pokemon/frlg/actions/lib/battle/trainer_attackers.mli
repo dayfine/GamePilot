@@ -30,6 +30,14 @@ val read :
     then back to the overworld. Fails as [no_party], [no_member_menu] or
     [no_summary]. *)
 
+val read_with_kept :
+  log:(string -> unit) ->
+  kept:Room_policy.member list ->
+  (Room_policy.member list, Pokemon_engine.Failure.cause) result
+(** As {!read}, taking slots 1 to N from [kept] (the party at the checkpoint's
+    start): only the menu's count and the members after them are read. Every
+    member is read when [kept] is empty or the menu shows fewer. *)
+
 val plan :
   Room_policy.member list ->
   (Frlg_battle.Attack_choice.plan, Pokemon_engine.Failure.cause) result

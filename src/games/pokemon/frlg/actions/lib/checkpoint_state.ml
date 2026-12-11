@@ -23,10 +23,11 @@ type t = {
   party : Party_roster.t ref;
   reading : Party_reading.t;
   mutable party_moves : Room_policy.member list option;
+  mutable kept_party : Room_policy.member list;
   walked : Frlg_overworld.Walked_trail.t;
 }
 
-let create config ~start =
+let create ?(kept_party = []) config ~start =
   let reading = Party_reading.create ~log:config.log config.party in
   {
     config;
@@ -35,6 +36,7 @@ let create config ~start =
     party = Party_reading.roster reading;
     reading;
     party_moves = None;
+    kept_party;
     walked = Frlg_overworld.Walked_trail.create ();
   }
 
@@ -62,7 +64,16 @@ let lands t at outcome =
   outcome
 
 let declared t event = Result.map (fun () -> adopt_declared t event)
-let forget_party_moves t = t.party_moves <- None
+
+let forget_party_moves t =
+  t.party_moves <- None;
+  t.kept_party <- []
+
+let changing_party t run =
+  t.party_moves <- None;
+  let outcome = run () in
+  t.kept_party <- [];
+  outcome
 
 let walk_delays t =
   Frlg_overworld.Walk_interrupts.delays

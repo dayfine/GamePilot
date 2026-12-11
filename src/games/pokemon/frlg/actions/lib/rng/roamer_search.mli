@@ -3,16 +3,15 @@
     battle. Ported from [encounter_roamer] and its travels in
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp]. Unlike
     the fork: a visual intro shiny check (not audio), GamePilot's {!Fly}, and
-    the Repel found by name; the .ml says more. *)
+    the Repel found by name ({!Roamer_repel}); the .ml says more. *)
 
 type config = {
   fly_slot : int;  (** The party slot of the member that flies, from 1. *)
-  repel : string;  (** The Repel's slug: ["repel"], ["super-repel"], ... *)
+  repels : string list;
+      (** The Repels to use, in order of preference ({!Roamer_repel.choices}):
+          the first the bag holds. *)
 }
-(** What a run gives the search: who flies and which Repel. *)
-
-val default_repel : string
-(** ["repel"]. *)
+(** What a run gives the search: who flies and which Repels. *)
 
 val max_attempts : int
 (** 250 turns of 8 s at Route 1's edge, as the fork's. *)
@@ -33,6 +32,11 @@ val encounter :
     shiny's) shows, its intro's reading left in [reading]; false when a step
     fails or {!max_attempts} pass. *)
 
+val flee : log:(string -> unit) -> unit
+(** From a wild battle on Route 1: RUN until the battle ends (a roamer that
+    flees on its first turn ends it too), checked gone, then the overworld
+    settled. Fails as [roamer_not_fled]. Needs the screen facts' probes. *)
+
 val with_stashed_reading :
   log:(string -> unit) ->
   species:string ->
@@ -47,7 +51,8 @@ val config :
   Json_field.obj ->
   (config, Pokemon_engine.Failure.cause) result
 (** The run's [--options fly_slot=N] (none fails as [fly_slot_unset], which
-    repeats) and the action's optional ["repel"] (default {!default_repel}). *)
+    repeats) and the Repels for the action's optional ["repel"]
+    ({!Roamer_repel.of_args}). *)
 
 val live_calibrated_game_steps :
   log:(string -> unit) ->

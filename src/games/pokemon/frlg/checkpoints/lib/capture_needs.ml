@@ -40,3 +40,17 @@ let spore_lead ?(shiny = true) action args =
   if shiny && action = "wild_rng" && may_run_on_switch args then
     Some (lead_spore action)
   else None
+
+let roamer_repel ~options action args =
+  if action = "static_rng" && A.Roamer_repel.roams ~options args then
+    match A.Roamer_repel.of_args args with
+    | Ok repels -> Some (Need.Any_item repels)
+    | Error _ -> None
+  else None
+
+let add_extra ~options ~shiny action args known =
+  let needs =
+    Option.to_list (spore_lead ~shiny action args)
+    @ Option.to_list (roamer_repel ~options action args)
+  in
+  List.rev_append (List.filter (fun n -> not (List.mem n known)) needs) known

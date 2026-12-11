@@ -4,6 +4,9 @@
     the save starts from the overworld or from the main menu a checkpoint may
     end with. *)
 
+val screen_of : Effects.measurements -> Tutorial_save.screen
+(** What the save reads on one frame of its probes. *)
+
 val run :
   picture:Wire.box ->
   log:(string -> unit) ->

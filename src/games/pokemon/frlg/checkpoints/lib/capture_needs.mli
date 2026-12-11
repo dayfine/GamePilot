@@ -1,6 +1,7 @@
 (** What a capture event ([capture], [wild_rng], [static_rng]) needs of the save
-    beside its species, for {!Plan_needs}: its ball budget, and for a wild RNG
-    that may run on the Switch, a lead that knows Spore. *)
+    beside its species, for {!Plan_needs}: its ball budget, for a wild RNG that
+    may run on the Switch a lead that knows Spore, and for a roamer's
+    [static_rng] a Repel. *)
 
 val mode :
   ?shiny:bool ->
@@ -24,3 +25,21 @@ val spore_lead : ?shiny:bool -> string -> Json_field.obj -> Need.t option
     (no [frame_model], or ["switch"]): it catches each miss
     ({!Frlg_actions.Wild_calibration_catch}). [None] for non-shiny or other
     actions. *)
+
+val roamer_repel :
+  options:Run_options.t -> string -> Json_field.obj -> Need.t option
+(** One of the Repels a roamer's [static_rng] may use at Route 1
+    ({!Frlg_actions.Roamer_repel.of_args}): {!Need.Any_item}, as the search
+    takes whichever the bag holds. [None] for other actions, other targets or a
+    ["repel"] that is no string. *)
+
+val add_extra :
+  options:Run_options.t ->
+  shiny:bool ->
+  string ->
+  Json_field.obj ->
+  Need.t list ->
+  Need.t list
+(** The event's needs beyond balls and species ({!spore_lead} and
+    {!roamer_repel}) added to [known] (newest first), each need once: the Spore
+    lead is the first wild RNG's that asks for it. *)

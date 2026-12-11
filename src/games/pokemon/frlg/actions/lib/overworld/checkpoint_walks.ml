@@ -105,7 +105,7 @@ let party_for ~needs_moves t =
         (fun party ->
           t.party_moves <- Some party;
           Some party)
-        (Trainer_attackers.read ~log:t.config.log)
+        (Trainer_attackers.read_with_kept ~log:t.config.log ~kept:t.kept_party)
 
 let arrived t (ended : Route_walk.at) =
   t.at <- Some (Route_target.observed_of t.world ended.place ended.facing)

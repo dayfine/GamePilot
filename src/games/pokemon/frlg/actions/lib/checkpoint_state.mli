@@ -33,6 +33,10 @@ type t = {
       (** The members' moves as last read for a walk's trainer battles
           ({!Trainer_attackers.read}), kept until an event that may change them
           ({!forget_party_moves}). *)
+  mutable kept_party : Room_policy.member list;
+      (** The first members with their moves as the party stood at the
+          checkpoint's start (the console's kept party), while no event since
+          may have changed them; [[]] when none was given or one may have. *)
   walked : Frlg_overworld.Walked_trail.t;
       (** The tiles walked since the walks last knew where the player stood
           ({!Frlg_overworld.Route_walk.t}'s [walked]), kept from one walk event
@@ -40,8 +44,14 @@ type t = {
 }
 (** One checkpoint run's state. *)
 
-val create : config -> start:Pokemon_engine.Pose.observed option -> t
-(** [start]: where the player stands at the checkpoint's start, if known. *)
+val create :
+  ?kept_party:Room_policy.member list ->
+  config ->
+  start:Pokemon_engine.Pose.observed option ->
+  t
+(** [start]: where the player stands at the checkpoint's start, if known.
+    [kept_party]: the first members as they stand there, with their moves
+    ({!t.kept_party}); [[]] by default. *)
 
 val party : t -> Party_roster.t
 (** The party as reckoned now. *)
@@ -65,7 +75,12 @@ val lands :
 val forget_party_moves : t -> unit
 (** After an event that may change the party's order or moves (a swap, a battle,
     a catch, the PC, a taught move, a reload): the next walk that fights
-    trainers reads them again. *)
+    trainers reads them again, and the kept party is dropped. *)
+
+val changing_party : t -> (unit -> 'a) -> 'a
+(** Runs an event that may change the party's order or moves: the moves read for
+    walks forgotten before it, the kept party (which the event's own read, made
+    before it changes anything, may still use) dropped after it. *)
 
 val walk_delays : t -> Frlg_overworld.Walk_interrupts.delays
 (** The run's backend's delays from a step to the interrupt it set off being

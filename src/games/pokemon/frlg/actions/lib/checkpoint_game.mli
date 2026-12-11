@@ -47,8 +47,15 @@ type config = Checkpoint_state.config = {
 
 type t
 
-val create : config -> start:Pokemon_engine.Pose.observed option -> t
-(** [start]: where the player stands at the checkpoint's start, if known. *)
+val create :
+  ?kept_party:Room_policy.member list ->
+  config ->
+  start:Pokemon_engine.Pose.observed option ->
+  t
+(** [start]: where the player stands at the checkpoint's start, if known.
+    [kept_party]: the first members there with their moves, which trainer
+    battles use until an event may change them
+    ({!Trainer_attackers.read_with_kept}). *)
 
 val game : t -> Pokemon_engine.Game.t
 

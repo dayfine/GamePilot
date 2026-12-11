@@ -16,6 +16,7 @@ on:
       - "dev/lib/probe_frame.py"
       - "dev/lib/test_probe_frame.py"
       - "dev/maps/**"
+      - "dev/eval/**"
       - "dev/worktree/**"
       - ".github/workflows/review-tools.yml"
 jobs:
@@ -35,6 +36,8 @@ jobs:
           sh dev/review/test_rule_recipes.sh
           python3 -m unittest dev/lib/test_run_diag.py
           python3 -m unittest dev/lib/test_probe_frame.py
+      - name: Test the route pace eval (dev/eval/)
+        run: python3 -m unittest dev/eval/test_route_pace.py
       - name: Test the worktree tools (dev/worktree/)
         run: sh dev/worktree/test_link_submodules.sh
       - name: Test the SV map tools (dev/maps/)
