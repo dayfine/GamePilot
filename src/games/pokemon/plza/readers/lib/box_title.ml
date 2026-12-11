@@ -4,7 +4,7 @@ let min_ink = 0.06
 let tolerance_px = 3
 let one_min_px = 3
 let one_max_px = 10
-let one_max_share = 0.6
+let one_max_share = 0.68
 
 type t = { glyphs : (int * int) list }
 
