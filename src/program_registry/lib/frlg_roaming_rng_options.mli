@@ -1,5 +1,6 @@
 (** Options and program descriptor for [frlg.roaming_rng]: the roamer target,
-    the Fly user's slot and the trainer IDs. *)
+    the Fly user's slot, the low-level lead, the Master Ball's row and the
+    trainer IDs. *)
 
 val program :
   (id:string ->

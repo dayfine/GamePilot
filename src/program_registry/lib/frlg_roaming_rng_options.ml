@@ -1,5 +1,29 @@
 (* The fork's RoamingLegendaryRng: the static_rng action with a roamer target. *)
 
+let max_cal_ball_row = 20
+
+(* Per-save choices: the low-level lead the Repel lets the roamer meet, and
+   the Master Ball's row for the calibration catches. *)
+let save_options : Run_options.declared list =
+  [
+    {
+      key = "lead";
+      value = Text;
+      presence = Optional;
+      doc =
+        "party member of level 50 or lower that 00-celio-west puts first \
+         (species slug; default oddish, the plan's)";
+    };
+    {
+      key = "cal_ball_row";
+      value = Int_range (0, max_cal_ball_row);
+      presence = Optional;
+      doc =
+        "0-based Poké Balls pocket row of the Master Ball that catches a \
+         non-shiny roamer for calibration (default 0)";
+    };
+  ]
+
 let program
     (program :
       id:string ->
@@ -19,5 +43,6 @@ let program
     ~backends:[ Descriptor.Mgba; Switch ]
     ~options:
       (Frlg_actions.Static_targets.roamer_target_declared :: fly_slot
-     :: trainer_ids)
+       :: save_options
+      @ trainer_ids)
     ()

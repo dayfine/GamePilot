@@ -3030,6 +3030,23 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/76-mewtwo.plan.json
+frlg 76-mewtwo from CeruleanCave_B1F (7, 13) north: 4 game_action
+catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
+cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
+save_cured: [save_game] game_action {}
+static_rng: [static_rng] game_action {"species":"mewtwo","trigger":"talk_then_a","advances":[1200,5000],"ball":"luxury-ball","balls":300,"catch_mode":"phase1","status_move":2,"wall_slot":4,"chipper":{"species":"blastoise","level":100,"moves":["bite","strength","surf","blizzard"],"attack":204,"sp_attack":221},"visual_shiny_check":true,"cal_ball_row":1,"attempts":25} => CeruleanCave_B1F (7, 13) north time_limit_s 30000
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/77-leave-cerulean-cave.plan.json
+frlg 77-leave-cerulean-cave from CeruleanCave_B1F (7, 13) north: 1 game_action
+escape_rope_cave: [use_item] game_action {"item":"escape-rope"} => CeruleanCity (1, 13)
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolve.plan.json
 frlg 01-evolve from (no start): 1 game_action
 evolve: [evolve_member] game_action {} time_limit_s 1200
@@ -3287,9 +3304,17 @@ retries 0
 postconditions:
 none
 no repeat
+== roaming_rng/plans/00-celio-west.plan.json
+frlg 00-celio-west from OneIsland_PokemonCenter_1F (15, 7) north: 1 route, 1 game_action
+west_of_celio: [run] route to OneIsland_PokemonCenter_1F (14, 6) east
+low_lead: [party_swap] game_action {"species":"oddish","role":"lead","target_slot":1}
+retries 0
+postconditions:
+none
+no repeat
 == roaming_rng/plans/01-roaming-rng.plan.json
 frlg 01-roaming-rng from (no start): 1 game_action
-roaming_rng: [static_rng] game_action {"species":"raikou","species_option":"target","seeds":"rng_seeds_mgba_sevii_save.json","advances":[3300,8000],"ball":"ultra-ball","balls":1,"attempts":50,"catch_mode":"throw_only","visual_shiny_check":true,"cal_ball_row":0,"park_on_shiny":true,"repel":"max-repel"} time_limit_s 3600
+roaming_rng: [static_rng] game_action {"species":"raikou","species_option":"target","advances":[3300,8000],"ball":"ultra-ball","balls":1,"attempts":50,"catch_mode":"throw_only","visual_shiny_check":true,"park_on_shiny":true,"repel":"max-repel"} time_limit_s 3600
 retries 0
 postconditions:
 none

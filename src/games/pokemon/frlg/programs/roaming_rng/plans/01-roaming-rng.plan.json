@@ -13,24 +13,24 @@
         "args": {
           "species": "raikou",
           "species_option": "target",
-          "seeds": "rng_seeds_mgba_sevii_save.json",
           "advances": [3300, 8000],
           "ball": "ultra-ball",
           "balls": 1,
           "attempts": 50,
           "catch_mode": "throw_only",
           "visual_shiny_check": true,
-          "cal_ball_row": 0,
           "park_on_shiny": true,
           "repel": "max-repel"
         },
-        "why": "The species is --options target (default raikou, the beast a Squirtle save gets), a roamer of the static targets table, which picks the give_sapphire trigger. Hard-reset and time the A on Celio's last line for the soonest shiny Method 1 roamer matching the run's TID/SID, then ferry to Vermilion, Fly to Pallet Town (--options fly_slot=N), use a Max Repel and turn at Route 1's edge until the roamer's battle. A visual miss is caught with the Poke Balls pocket's top row (a Master Ball: the reset gives it back) and its Summary calibrates the next attempt; a shiny intro parks at turn 1, as the roamer flees on its first turn and two of the three know Roar."
+        "why": "The species is --options target (default raikou, the beast a Squirtle save gets), a roamer of the static targets table, which picks the give_sapphire trigger. Hard-reset and time the A on Celio's last line for the soonest shiny Method 1 roamer matching the run's TID/SID, then ferry to Vermilion, Fly to Pallet Town (--options fly_slot=N), use a Max Repel and turn at Route 1's edge until the roamer's battle. A visual miss is caught with a Master Ball (the reset gives it back), the Poke Balls pocket's top row unless --options cal_ball_row=N names another, and its Summary calibrates the next attempt; the seed table is the backend's own; a shiny intro parks at turn 1, as the roamer flees on its first turn and two of the three know Roar."
       }
     ]
   },
-  "execution": {"menu": "full"},
+  "execution": {
+    "menu": "full"
+  },
   "metadata": {
     "phase": "testing",
-    "notes": "Port of the fork's RoamingLegendaryRng (50 resets, Master Balls). Save standing on Celio's left (west) in One Island's Pokemon Center with the Sapphire in the bag (after the Ruby, before handing him the Sapphire), at least one free party slot, sound Mono, button mode Help, text speed fast, a Fly user in the party and Max Repels in the bag. The lead must be at most level 50 so the Repel lets the Lv50 roamer through. Not run on a console yet. advances start at 3300: Celio's lines take 26700 ms of the in-game wait. time_limit_s 3600: each attempt adds the ferry, a Fly and up to 250 8 s turns."
+    "notes": "Port of the fork's RoamingLegendaryRng (50 resets, Master Balls). Starts where 00-celio-west saves: on Celio's west with the Sapphire, a lead of Lv 50 or lower, a Fly user, Max Repels, a Master Ball, a free party slot, Mono sound and Help button mode. advances start at 3300: Celio's lines take 26700 ms of the in-game wait. time_limit_s 3600: each attempt adds the ferry, a Fly and up to 250 8 s turns."
   }
 }
