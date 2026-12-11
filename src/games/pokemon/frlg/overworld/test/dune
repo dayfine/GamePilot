@@ -46,6 +46,8 @@
   test_fixed_legs
   test_icefall_cave
   test_six_island
+  test_five_island
+  test_cerulean_cave
   test_level_change
   test_scene_removed_people)
  (modules
@@ -65,6 +67,8 @@
   test_fixed_legs
   test_icefall_cave
   test_six_island
+  test_five_island
+  test_cerulean_cave
   test_level_change
   test_scene_removed_people)
  (deps

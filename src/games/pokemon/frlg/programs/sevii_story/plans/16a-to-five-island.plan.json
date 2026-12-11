@@ -1,0 +1,136 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From the Sapphire Room after 15d (the thief gone, FLAG_LEARNED_YES_NAH_CHANSEY set), with an Escape Rope, the Rainbow Pass and a Fly user (--options fly_slot=N). Five Island has not been visited, so no Fly there: Fly to Six Island and sail. Ends healed at Five Island's nurse.",
+    "postconditions": {
+      "position": {
+        "map": "FiveIsland_PokemonCenter_1F",
+        "tiles": [
+          [
+            7,
+            4
+          ]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "16a-to-five-island",
+    "title": "Escape Rope out of the Dotted Hole, Fly to Six Island, the Seagallop to Five Island; healed",
+    "start": {
+      "map": "SixIsland_DottedHole_SapphireRoom",
+      "tiles": [
+        [
+          7,
+          8
+        ]
+      ],
+      "facing": "east"
+    },
+    "events": [
+      {
+        "id": "escape_rope",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "escape-rope"
+        },
+        "declared_after": {
+          "map": "SixIsland_RuinValley",
+          "tiles": [
+            [
+              24,
+              25
+            ]
+          ]
+        },
+        "why": "The Dotted Hole lets the player escape: out to Ruin Valley below the door (24, 25), the escape warp set when the player walked north in from outdoors (UpdateEscapeWarp, src/overworld.c)."
+      },
+      {
+        "id": "fly_six_island",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "SixIsland"
+        },
+        "declared_after": {
+          "map": "SixIsland",
+          "tiles": [
+            [
+              11,
+              12
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "Ruin Valley is on the Sevii 6-7 region map, Six Island's (FLAG_WORLD_MAP_SIX_ISLAND set on 15a's arrival); Fly lands below its Pokemon Center's door."
+      },
+      {
+        "id": "to_six_island_sailor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_Harbor",
+            "tiles": [
+              [
+                8,
+                5
+              ]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "South through town into the harbor (11, 23), to the tile above the Seagallop's sailor (8, 6)."
+      },
+      {
+        "id": "sail_five_island",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "FiveIsland"
+        },
+        "declared_after": {
+          "map": "FiveIsland_Harbor",
+          "tiles": [
+            [
+              8,
+              5
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "The Rainbow Pass's destination pages: Five Island. The crossing lands at Five Island's harbor (8, 5), facing south (sSeagallopSpawnLocations)."
+      },
+      {
+        "id": "to_nurse",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FiveIsland_PokemonCenter_1F",
+            "tiles": [
+              [
+                7,
+                4
+              ]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Up out of the harbor and east into Five Island's Pokemon Center (18, 6), to its nurse."
+      },
+      {
+        "id": "heal",
+        "kind": "heal",
+        "why": "Full HP and PP before the Meadow's three Rockets and the warehouse: no Center from here to Gideon."
+      }
+    ]
+  }
+}
