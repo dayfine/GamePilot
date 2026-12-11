@@ -83,11 +83,18 @@ module Action = struct
     | Some moves ->
         [ "partner moves " ^ String.concat " " (List.map string_of_int moves) ]
 
-  let trainer_battle_name ~heal ~terastallize ~moves ~partner_moves =
+  let move_schedule_note = function
+    | [] -> []
+    | slots ->
+        [ "move schedule " ^ String.concat " " (List.map string_of_int slots) ]
+
+  let trainer_battle_name ~heal ~terastallize ~moves ~move_schedule
+      ~partner_moves =
     let notes =
       List.map heal_note heal
       @ (if terastallize then [ "tera" ] else [])
       @ moves_note moves
+      @ move_schedule_note move_schedule
       @ partner_moves_note partner_moves
     in
     match notes with
@@ -120,6 +127,7 @@ module Action = struct
         end_on_dialog : bool;
         double : bool;
         moves : int list;
+        move_schedule : int list;
         partner_moves : int list option;
       }
     | Titan_battle of {
@@ -186,8 +194,10 @@ module Action = struct
     | Open_menu -> "open_menu"
     | Ensure_overworld -> "ensure_overworld"
     | Dismount -> "dismount"
-    | Trainer_battle { heal; terastallize; moves; partner_moves; _ } ->
-        trainer_battle_name ~heal ~terastallize ~moves ~partner_moves
+    | Trainer_battle
+        { heal; terastallize; moves; move_schedule; partner_moves; _ } ->
+        trainer_battle_name ~heal ~terastallize ~moves ~move_schedule
+          ~partner_moves
     | Titan_battle { phases; ends; double_phases; unlocks; moves } ->
         titan_text ~phases ~ends ~double_phases ~unlocks ~moves
     | Olive_roll -> "olive_roll"

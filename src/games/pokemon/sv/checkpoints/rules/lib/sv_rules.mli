@@ -127,6 +127,9 @@ module Action : sig
         end_on_dialog : bool;
         double : bool;
         moves : int list;
+        move_schedule : int list;
+            (** The left battler's slot for each of its moves in turn, the last
+                held past the end, before [moves]; [[]], none. *)
         partner_moves : int list option;
             (** A double's partner's own slots, tried before [moves]; [None],
                 [moves] alone. *)

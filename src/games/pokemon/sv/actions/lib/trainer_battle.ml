@@ -257,12 +257,13 @@ let probes ~heal ~confirm_intro ~end_on_dialog ~double ~picture =
    no battle screen shows ({!Battle_intro}); with [end_on_dialog] ends at the
    talk after the battle, as the fork's [BattleStopCondition::STOP_DIALOG],
    where no overworld follows (Levincia's Hide-and-Seek hides the minimap);
-   tries [moves] in order, the next once the game refuses one; with
+   tries [moves] in order, the next once the game refuses one, after
+   [move_schedule]'s slot for the lead's turn ({!Lead_move_schedule}); with
    [wild_template] fails a wild battle ({!watch_for_wild}). *)
 let run ?(heal = []) ?bag_icons ?(terastallize = false) ?(confirm_intro = false)
     ?(end_on_dialog = false) ?(double = false)
-    ?(moves = Sv_rules.Action.default_move_slots) ?partner_moves ?wild_template
-    ~picture ~log () =
+    ?(moves = Sv_rules.Action.default_move_slots) ?(move_schedule = [])
+    ?partner_moves ?wild_template ~picture ~log () =
   let script = script_for ~heal ~moves in
   let wild = ref false in
   let turn = Double_turn.create () in
@@ -270,6 +271,7 @@ let run ?(heal = []) ?bag_icons ?(terastallize = false) ?(confirm_intro = false)
     let battle =
       Battle_steps.make ~terastallize ~confirm_intro ~end_on_dialog ~double
         ~turn ~picture ~log ()
+      |> Lead_move_schedule.wrap ~turn ~schedule:move_schedule
     in
     let battle =
       match partner_moves with

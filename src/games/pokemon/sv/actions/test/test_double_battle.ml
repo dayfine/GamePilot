@@ -10,7 +10,10 @@
    - the partner fainted (Ryme's double in 10.03): on the send-in list, its
      cursor on the lead in battle, the first able member past the two on the
      field is sent in, and takes the partner's [partner_moves] (they belong to
-     the partner's place, not to one Pokémon).
+     the partner's place, not to one Pokémon);
+   - with a [move_schedule] the left battler's nth move takes entry n, the
+     last past the end, a heal using no entry up; a scheduled slot the game
+     refuses gives the turn back to [moves].
 
    Fakes: [run_scripted] handles [Effects] ([Submit], [Read], [Now], [Await],
    [Subscribe], [Unsubscribe]) with an in-memory double battle standing in for
@@ -115,7 +118,7 @@ let send_in_list ~able cursor =
    opens the send-in list over rows [able]; A on a row picks it, a second A
    sends it out (the game turns down a fainted row or one in battle). *)
 let run_double ?(turns = 1) ?(refuses = []) ?(partner_faints = false)
-    ?(able = [ 0; 2 ]) ?plan_moves ?partner_moves heal =
+    ?(able = [ 0; 2 ]) ?plan_moves ?move_schedule ?partner_moves heal =
   let state = ref `Menu and battler = ref 0 and cursor = ref 0 in
   let move_cursor = ref 0 and turns_left = ref turns in
   let downs = ref 0 and heals = ref [] and moves = ref [] in
@@ -193,8 +196,8 @@ let run_double ?(turns = 1) ?(refuses = []) ?(partner_faints = false)
   let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
   let res =
     run_scripted ~on_submit ~current_frame (fun () ->
-        Trainer_battle.run ~double:true ~heal ?moves:plan_moves ?partner_moves
-          ~picture ~log:ignore ())
+        Trainer_battle.run ~double:true ~heal ?moves:plan_moves ?move_schedule
+          ?partner_moves ~picture ~log:ignore ())
   in
   assert_that res
     (equal_to ~printer:(function Ok () -> "Ok" | Error e -> e) (Ok ()));
@@ -250,6 +253,41 @@ let test_partner_faint_sends_in_first_able _ =
   assert_that o.moves
     (equal_to ~printer:pairs [ (0, 0); (1, 3); (0, 0); (1, 3) ])
 
+let left_moves o =
+  List.filter_map (fun (b, s) -> if b = 0 then Some s else None) o.moves
+
+(* Ryme's [0; 0; 3]: Torch Song twice, then Snarl each turn after; the
+   partner keeps its own slot. *)
+let test_move_schedule _ =
+  let o =
+    run_double ~turns:4 ~plan_moves:[ 0; 3 ] ~move_schedule:[ 0; 0; 3 ]
+      ~partner_moves:[ 1 ] []
+  in
+  assert_that (left_moves o) (equal_to ~printer:ints [ 0; 0; 3; 3 ]);
+  assert_that
+    (List.filter (fun (b, _) -> b = 1) o.moves)
+    (equal_to ~printer:pairs [ (1, 1); (1, 1); (1, 1); (1, 1) ])
+
+(* A heal at the left battler's menu uses no entry up: its two moves after
+   the heal are still the schedule's first two. *)
+let test_move_schedule_counts_moves _ =
+  let o =
+    run_double ~turns:3 ~plan_moves:[ 0; 3 ] ~move_schedule:[ 3; 0 ]
+      (Heal_policy.Heal_rule.of_max_uses 1)
+  in
+  assert_that o.heals (equal_to ~printer:pairs [ (0, 0) ]);
+  assert_that (left_moves o) (equal_to ~printer:ints [ 3; 0 ])
+
+(* Snarl out of PP: the scheduled slot refused, the turn takes [moves]'s
+   first, and the schedule's slot is not asked for again. *)
+let test_move_schedule_refused _ =
+  let o =
+    run_double ~turns:3
+      ~refuses:[ (0, 3) ]
+      ~plan_moves:[ 0 ] ~move_schedule:[ 3 ] []
+  in
+  assert_that (left_moves o) (equal_to ~printer:ints [ 0; 0; 0 ])
+
 let () =
   run_test_tt_main
     ("Sv_actions.Trainer_battle (double)"
@@ -262,4 +300,9 @@ let () =
            >:: test_partner_refused_every_own_slot;
            "the partner fainted: the first able member goes out"
            >:: test_partner_faint_sends_in_first_able;
+           "the left battler follows its move schedule" >:: test_move_schedule;
+           "a heal uses no schedule entry up"
+           >:: test_move_schedule_counts_moves;
+           "a refused scheduled slot falls back to moves"
+           >:: test_move_schedule_refused;
          ])

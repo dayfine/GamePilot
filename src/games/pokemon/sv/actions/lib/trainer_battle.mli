@@ -16,13 +16,15 @@ val run :
   ?end_on_dialog:bool ->
   ?double:bool ->
   ?moves:int list ->
+  ?move_schedule:int list ->
   ?partner_moves:int list ->
   ?wild_template:Effects.template_hash ->
   picture:Wire.box ->
   log:(string -> unit) ->
   unit ->
   (unit, string) result
-(** Plays the battle with {!script} over [moves] (a double's partner:
-    {!Partner_moves}): heals by [heal] as {!Heal_policy.Heal_guard} allows (a
-    double's left battler only), Terastallizes, confirms the intro, ends at the
-    talk; a wild battle ([wild_template]) is fought, then fails. *)
+(** Plays the battle with {!script} over [moves], the left battler's scheduled
+    slot first ([move_schedule], {!Lead_move_schedule}; empty, none), a double's
+    partner by {!Partner_moves}: heals by [heal] as {!Heal_policy.Heal_guard}
+    allows (a double's left battler only), Terastallizes, confirms the intro,
+    ends at the talk; a wild battle ([wild_template]) is fought, then fails. *)

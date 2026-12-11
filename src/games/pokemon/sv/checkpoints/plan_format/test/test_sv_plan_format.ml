@@ -219,6 +219,7 @@ type action = Sv_rules.Action.t =
       end_on_dialog : bool;
       double : bool;
       moves : int list;
+      move_schedule : int list;
       partner_moves : int list option;
     }
   | Titan_battle of {
@@ -846,6 +847,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               move_schedule = [];
                partner_moves = None;
              });
     "trainer_battle with heal_max_uses"
@@ -867,6 +869,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               move_schedule = [];
                partner_moves = None;
              });
     "trainer_battle with terastallize"
@@ -879,6 +882,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               move_schedule = [];
                partner_moves = None;
              });
     "trainer_battle with heal_max_uses and terastallize"
@@ -901,6 +905,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               move_schedule = [];
                partner_moves = None;
              });
     "trainer battle can accept a challenge in its intro"
@@ -913,6 +918,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               move_schedule = [];
                partner_moves = None;
              });
     "trainer battle can end at the talk after it"
@@ -926,6 +932,7 @@ let decode_cases =
                end_on_dialog = true;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               move_schedule = [];
                partner_moves = None;
              });
     "trainer battle in a double battle"
@@ -938,6 +945,7 @@ let decode_cases =
                end_on_dialog = false;
                double = true;
                moves = [ 0; 2; 3; 1 ];
+               move_schedule = [];
                partner_moves = None;
              });
     "trainer_battle with a plan's move order"
@@ -950,6 +958,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 1; 0 ];
+               move_schedule = [];
                partner_moves = None;
              });
     "trainer_battle with the partner's own moves"
@@ -963,8 +972,29 @@ let decode_cases =
                end_on_dialog = false;
                double = true;
                moves = [ 0; 2; 3; 1 ];
+               move_schedule = [];
                partner_moves = Some [ 2; 0 ];
              });
+    "trainer_battle with the lead's move schedule"
+    >:: decodes_to "trainer_battle"
+          {|{"double": true, "moves": [0, 3], "move_schedule": [0, 0, 3]}|}
+          (Trainer_battle
+             {
+               heal = [];
+               terastallize = false;
+               confirm_intro = false;
+               end_on_dialog = false;
+               double = true;
+               moves = [ 0; 3 ];
+               move_schedule = [ 0; 0; 3 ];
+               partner_moves = None;
+             });
+    "trainer_battle move schedule out of range refused"
+    >:: refused "trainer_battle" {|{"move_schedule": [0, 4]}|}
+          "move_schedule must be move slots from 0 to 3.";
+    "trainer_battle empty move schedule refused"
+    >:: refused "trainer_battle" {|{"move_schedule": []}|}
+          "move_schedule must be a non-empty list of move slots.";
     "trainer_battle repeated partner move refused"
     >:: refused "trainer_battle" {|{"partner_moves": [2, 2]}|}
           "partner_moves must be distinct move slots from 0 to 3.";
@@ -1008,6 +1038,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               move_schedule = [];
                partner_moves = None;
              });
     "trainer_battle heal rules with HP limits"
@@ -1038,6 +1069,7 @@ let decode_cases =
                end_on_dialog = false;
                double = false;
                moves = [ 0; 2; 3; 1 ];
+               move_schedule = [];
                partner_moves = None;
              });
     "trainer_battle heal when hp_below without a percent refused"

@@ -11,6 +11,11 @@ val partner_move_slots :
 (** [partner_moves], a double's partner's own slots before [moves]; absent,
     [None] (the partner takes [moves]). *)
 
+val move_schedule : where:string -> Json_field.obj -> (int list, string) result
+(** [move_schedule], the left battler's slot for each of its moves in turn, the
+    last held past the end ({!Sv_actions.Lead_move_schedule}): slots 0 to 3,
+    repeats allowed, at least one; absent, [[]] (no schedule). *)
+
 val wild_move : where:string -> Json_field.obj -> (int option, string) result
 (** A walk's [wild_move] ({!Walk_decode}): the slot a wild battle on the walk
     fights with first; absent, [None] (the cursor's move). *)
