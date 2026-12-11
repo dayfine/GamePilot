@@ -1,7 +1,8 @@
 (** The runs folder's cleanup on disk (gamepilot runs gc, and after a run's
     finish): reads each run folder's facts, plans with {!Runs_gc_policy}, and
-    copies kept files then deletes. Only run folders are looked at: a name
-    [is_run] accepts or a folder with a run.json; dot-folders never. *)
+    copies kept files then deletes. Only run folders are looked at: a real
+    directory (not a symlink) whose name [is_run] accepts or that holds a
+    run.json; dot-folders never. *)
 
 type options = {
   runs_dir : string;

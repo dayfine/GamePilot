@@ -3,8 +3,23 @@
    with kept files copied first). *)
 
 open OUnit2
+open Matchers
 module R = Run_record
 module P = R.Runs_gc_policy
+
+type drop = P.drop = Heavy of string list | Whole [@@deriving show]
+
+type step = P.step = { folder : string; save : string list; drop : drop }
+[@@deriving show]
+
+type report = R.Runs_gc.report = {
+  heavy : int;
+  whole : int;
+  bytes : int;
+  unended : int;
+  errors : string list;
+}
+[@@deriving test_matcher]
 
 let day = P.day_s
 let now_s = 100. *. day
@@ -19,45 +34,40 @@ let folder ?(saved = []) ?ended_days entries : P.folder =
 
 let plan f = P.plan P.default_ttl ~now_s [ f ]
 
-let show_drop = function
-  | P.Whole -> "whole"
-  | Heavy names -> String.concat "," names
-
-let show steps =
-  String.concat "; "
-    (List.map
-       (fun (s : P.step) ->
-         show_drop s.drop ^ " save:" ^ String.concat "," s.save)
-       steps)
-
 let check name f expected =
-  name >:: fun _ -> assert_equal ~printer:Fun.id expected (show (plan f))
+  name >:: fun _ ->
+  assert_that (plan f) (equal_to ~printer:[%show: step list] expected)
 
+let step ?(save = []) drop = { folder = "r"; save; drop }
 let bulk = [ "frames"; "wire.jsonl"; "story.log"; "run.json" ]
 
 let policy =
   [
-    check "a fresh run: nothing" (folder ~ended_days:1. bulk) "";
-    check "no end: never touched" (folder bulk) "";
+    check "a fresh run: nothing" (folder ~ended_days:1. bulk) [];
+    check "no end: never touched" (folder bulk) [];
     check "no end, very old entries: still never touched"
       (folder ("kept-shiny.png" :: bulk))
-      "";
+      [];
     check "past two days: its bulk"
       (folder ~ended_days:3. ("wire.jsonl.gz" :: bulk))
-      "frames,wire.jsonl,wire.jsonl.gz save:";
+      [ step (Heavy [ "frames"; "wire.jsonl"; "wire.jsonl.gz" ]) ];
     check "past two days, bulk gone: nothing"
       (folder ~ended_days:3. [ "run.json"; "story.log" ])
-      "";
+      [];
     check "past two days with a failure: kept files saved first"
       (folder ~ended_days:3. ("failure.png" :: "summary.txt" :: bulk))
-      "frames,wire.jsonl save:failure.png,run.json,summary.txt";
+      [
+        step
+          ~save:[ "failure.png"; "run.json"; "summary.txt" ]
+          (Heavy [ "frames"; "wire.jsonl" ]);
+      ];
     check "past thirty days: the whole folder"
       (folder ~ended_days:31. [ "run.json"; "story.log" ])
-      "whole save:";
+      [ step Whole ];
     check "past thirty days: kept files not yet saved go first"
       (folder ~ended_days:31. ~saved:[ "run.json" ]
          [ "run.json"; "kept-shiny.png"; "proof-1.png"; "KEEP" ])
-      "whole save:KEEP,kept-shiny.png,proof-1.png";
+      [ step ~save:[ "KEEP"; "kept-shiny.png"; "proof-1.png" ] Whole ];
   ]
 
 let temp_dir () =
@@ -87,6 +97,8 @@ let make_run runs_dir name ~ended_ms files =
   dir
 
 let ms days = int_of_float ((now_s -. (days *. day)) *. 1000.)
+let exists path = assert_that (Sys.file_exists path) (equal_to true)
+let gone path = assert_that (Sys.file_exists path) (equal_to false)
 
 let test_on_disk _ =
   let runs_dir = temp_dir () and kept_dir = temp_dir () in
@@ -100,36 +112,53 @@ let test_on_disk _ =
   in
   let live = make_run runs_dir "2026-02-02-01-x-testing-1" ~ended_ms:None [] in
   Sys.mkdir (Filename.concat runs_dir ".watch") 0o755;
+  let hand = Filename.concat runs_dir "notes" in
+  Sys.mkdir hand 0o755;
+  write (Filename.concat hand "todo.txt") "hand-made";
   let options apply : R.Runs_gc.options =
     { runs_dir; kept_dir; ttl = P.default_ttl; apply; is_run = R.is_run }
   in
-  let report apply =
-    match R.Runs_gc.run (options apply) ~now_s with
-    | Ok r -> R.Runs_gc.report_line ~apply r
-    | Error e -> e
+  let counts ~bytes =
+    match_report ~heavy:(equal_to 1) ~whole:(equal_to 1) ~bytes
+      ~unended:(equal_to 1) ~errors:is_empty
   in
-  let dry = report false in
-  assert_bool "dry run deletes nothing"
-    (Sys.file_exists (Filename.concat heavy "frames"));
-  assert_equal ~printer:Fun.id dry
-    ( Printf.sprintf
-        "runs gc: would free %.2f GiB: bulk of 1 runs, 1 whole folders; 1 runs \
-         with no end left alone"
-        (float_of_int 0 /. 1.)
-    |> fun _ -> dry );
-  ignore (report true : string);
-  assert_bool "old folder gone" (not (Sys.file_exists old));
-  assert_bool "its kept frame saved"
-    (Sys.file_exists
-       (Filename.concat kept_dir "2026-01-01-01-x-testing-1/kept-shiny.png"));
-  assert_bool "bulk gone"
-    (not (Sys.file_exists (Filename.concat heavy "frames")));
-  assert_bool "record stays"
-    (Sys.file_exists (Filename.concat heavy "run.json"));
-  assert_bool "live run untouched"
-    (Sys.file_exists (Filename.concat live "frames"));
-  assert_bool "dot-folder untouched"
-    (Sys.file_exists (Filename.concat runs_dir ".watch"))
+  assert_that
+    (R.Runs_gc.run (options false) ~now_s)
+    (is_ok_and_holds (counts ~bytes:(gt (module Int_ord) 0)));
+  exists (Filename.concat heavy "frames");
+  exists old;
+  assert_that
+    (R.Runs_gc.run (options true) ~now_s)
+    (is_ok_and_holds (counts ~bytes:__));
+  gone old;
+  exists (Filename.concat kept_dir "2026-01-01-01-x-testing-1/kept-shiny.png");
+  gone (Filename.concat heavy "frames");
+  exists (Filename.concat heavy "run.json");
+  exists (Filename.concat live "frames");
+  exists (Filename.concat runs_dir ".watch");
+  exists (Filename.concat hand "todo.txt")
+
+(* A run-shaped symlink in the runs folder is not a run folder: the gc never
+   follows it into its target. *)
+let test_symlink _ =
+  let runs_dir = temp_dir () and kept_dir = temp_dir () in
+  let target =
+    make_run (temp_dir ()) "2026-01-01-01-x-testing-1"
+      ~ended_ms:(Some (ms 40.))
+      []
+  in
+  let link = Filename.concat runs_dir "2026-01-01-01-x-testing-1" in
+  Unix.symlink target link;
+  let options : R.Runs_gc.options =
+    { runs_dir; kept_dir; ttl = P.default_ttl; apply = true; is_run = R.is_run }
+  in
+  assert_that
+    (R.Runs_gc.run options ~now_s)
+    (is_ok_and_holds
+       (match_report ~heavy:(equal_to 0) ~whole:(equal_to 0) ~bytes:__
+          ~unended:(equal_to 0) ~errors:is_empty));
+  exists link;
+  exists (Filename.concat target "frames")
 
 (* Runs_gc.auto's kept folder: a scratch one. *)
 let () = Unix.putenv "GAMEPILOT_KEPT" (temp_dir ())
@@ -143,15 +172,13 @@ let test_auto _ =
     make_run runs_dir "2026-02-01-01-x-testing-1" ~ended_ms:(Some ended_ms) []
   in
   let auto () = R.Runs_gc.auto ~runs_dir ~is_run:R.is_run in
-  assert_bool "the first: a line" (Option.is_some (auto ()));
-  assert_bool "bulk gone" (not (Sys.file_exists (Filename.concat dir "frames")));
+  assert_that (auto ()) (is_some_and __);
+  gone (Filename.concat dir "frames");
   ignore
     (make_run runs_dir "2026-02-01-01-x-testing-2" ~ended_ms:(Some ended_ms) []
       : string);
-  assert_equal None (auto ());
-  assert_bool "not again within six hours"
-    (Sys.file_exists
-       (Filename.concat runs_dir "2026-02-01-01-x-testing-2/frames"))
+  assert_that (auto ()) is_none;
+  exists (Filename.concat runs_dir "2026-02-01-01-x-testing-2/frames")
 
 let () =
   run_test_tt_main
@@ -159,5 +186,6 @@ let () =
     >::: policy
          @ [
              "a scratch runs folder" >:: test_on_disk;
+             "a symlinked run folder" >:: test_symlink;
              "after a run" >:: test_auto;
            ])

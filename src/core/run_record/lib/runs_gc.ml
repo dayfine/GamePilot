@@ -38,8 +38,11 @@ let ended_s dir =
       (end_of_json dir)
   else Result.to_option (File_tree.newest_mtime dir)
 
+(* lstat: a symlink is not a run folder, so the gc never reaches its target. *)
 let is_dir path =
-  Result.value ~default:false (io (fun () -> Sys.is_directory path))
+  match io (fun () -> (Unix.lstat path).st_kind) with
+  | Ok S_DIR -> true
+  | Ok _ | Error _ -> false
 
 let is_run_folder o name =
   let dir = Filename.concat o.runs_dir name in

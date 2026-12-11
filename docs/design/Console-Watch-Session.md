@@ -184,9 +184,19 @@ in wire logs, and 483 logs were never gzipped. A session that never ends must no
 - **A floor on free space**, checked by the session each minute and by `run` at its start: under
   50 GB, a banner on the page, the hub and `console status`; under 10 GB, new runs are refused and
   the daemon stops recording frames. A run going on keeps its wire log.
-- **Pruning moves into the repo**: `gamepilot runs prune` (dry by default), run hourly by the
-  session. A wire log goes 2 days after a pass and 7 days after anything else; a folder with KEEP
-  keeps its frames and notes. This is the lab's `disk_gc.sh` policy the user approved that day.
+- **Cleanup moves into the repo, on a TTL**: `gamepilot runs gc` (dry by default, `--apply` to
+  delete), also run by the runner after each run's finish, at most every 6 h (`.gc-stamp` in the
+  runs folder; `GAMEPILOT_RUNS_GC=off` turns it off). A run's `frames/` and wire log go 2 days after
+  the run ended (`--heavy-days`), whatever its result; the whole folder goes after 30 days
+  (`--days`). Before anything goes, the run's kept, proof and failure files (`kept-*.png`,
+  `proof-*.png`, `failure.png`, `failure.ss`, with `run.json`, `summary.txt` and `KEEP`) are copied
+  to the kept folder (`$GAMEPILOT_KEPT/<run>/`), which nothing cleans; the runner also copies them
+  at each finish. A folder whose run has no end, a dot-folder, a symlink and a hand-made folder are
+  never touched. KEEP no longer protects a run folder: its kept files live on in the kept folder.
+  This replaces the first plan here (`runs prune`: wire logs 2 days after a pass and 7 after
+  anything else, KEEP folders kept whole, the lab's `disk_gc.sh` policy approved on 2026-11-30), at
+  the user's request on 2026-12-11: "can we have a more sustainable approach? TTL by default? and
+  move interesting frames to a separate directory?"
 
 ## Orphans and crashes
 
@@ -238,7 +248,7 @@ Each is one PR unless said. Console A first; B after three days without surprise
    checkpoint series, with a replay of each wire log.
 5. **One page for hand control.** Take Control takes the slot; the hub's own session and its
    30 s keep-up go; #978's recording as the `on_input` mode.
-6. **Disk.** The floor, gzip at run end, `runs prune`.
+6. **Disk.** The floor, gzip at run end, `runs gc`.
 7. **Links and the hub.** Redirects, the hub's restorer for Free consoles, the stale-daemon
    restart, guide and contract table.
 

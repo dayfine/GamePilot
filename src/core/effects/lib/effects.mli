@@ -160,8 +160,8 @@ val save_run_frame : string -> unit
 
 val kept_frame_prefix : string
 (** ["kept-"]: the start of the name of every frame {!keep_run_frame} keeps. The
-    run record lists them in run.json and keeps their folder from the disk
-    cleanup (Run_record.finish). *)
+    run record lists them in run.json and copies them to the kept folder
+    ($GAMEPILOT_KEPT), which outlives the run folder's 30-day cleanup. *)
 
 val keep_run_frame : string -> string option
 (** [keep_run_frame stem] writes the current frame into the run folder as
