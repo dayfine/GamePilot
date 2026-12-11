@@ -25,6 +25,7 @@ type mode = Directional | Directional_spam_a
 type until =
   | Dialog of mode
   | Dialog_race of { mode : mode; stick : float * float }
+  | Dialog_if_any
   | Enter_door
   | Talk_probe
   | Battle
@@ -88,6 +89,7 @@ let until_words = function
   | Some (Dialog mode) -> [ "until dialog"; mode_name mode ]
   | Some (Dialog_race { mode; stick = x, y }) ->
       [ Printf.sprintf "until dialog_race(%.1f,%.1f)" x y; mode_name mode ]
+  | Some Dialog_if_any -> [ "until dialog_if_any" ]
   | Some Enter_door -> [ "until enter_door" ]
   | Some Talk_probe -> [ "until talk_probe" ]
   | Some Battle -> [ "until battle" ]

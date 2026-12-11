@@ -91,6 +91,11 @@ type until =
       (** A plan's ["end": "dialog_race"]: one continuous stick hold in [stick]
           (default [(0., 1.)] forward), cancelled via [Effects.race] the moment
           a dialog box shows. *)
+  | Dialog_if_any
+      (** A plan's ["end": "dialog_if_any"] (on foot, after a [route] ending on
+          a confirm waypoint): as [Dialog]'s route, a talk stops it; with no
+          talk the confirmed arrival stands, for a scene a save past it skips
+          ({!Walk_end}; its events' [skip_if] ["no_talk_shows"]). *)
   | Enter_door
       (** A plan's ["end": "enter_door"]: push straight forward until the
           overworld minimap disappears, sweeping alternately left and right on

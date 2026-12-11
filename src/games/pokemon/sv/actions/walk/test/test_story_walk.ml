@@ -1076,10 +1076,50 @@ let leg_cases =
     >:: leg_on_foot_runs_through;
   ]
 
+(* [talk_within]: a fake clock that each wait moves on; the screen turns to
+   [later] once [at_ms] have passed. *)
+let watched_steps ~later ~at_ms =
+  let clock = ref 0. in
+  let steps : SW.game_steps =
+    {
+      read_screen =
+        (fun () ->
+          if !clock >= at_ms then later
+          else SW.{ dialog = false; overworld = true });
+      submit = (fun _ -> clock := !clock +. 250.);
+      now = (fun () -> !clock);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  steps
+
+let talk_within_cases =
+  let talk = SW.{ dialog = true; overworld = true } in
+  let scene = SW.{ dialog = false; overworld = false } in
+  let free = SW.{ dialog = false; overworld = true } in
+  [
+    ( "talk_within: a dialog box 1 s in" >:: fun _ ->
+      assert_that
+        (SW.talk_within (watched_steps ~later:talk ~at_ms:1000.) ~limit_ms:3000)
+        (equal_to true) );
+    ( "talk_within: a scene (no minimap) counts as a talk" >:: fun _ ->
+      assert_that
+        (SW.talk_within (watched_steps ~later:scene ~at_ms:0.) ~limit_ms:3000)
+        (equal_to true) );
+    ( "talk_within: the free overworld for the whole watch" >:: fun _ ->
+      assert_that
+        (SW.talk_within (watched_steps ~later:free ~at_ms:0.) ~limit_ms:3000)
+        (equal_to false) );
+    ( "talk_within: a talk after the watch is not seen" >:: fun _ ->
+      assert_that
+        (SW.talk_within (watched_steps ~later:talk ~at_ms:5000.) ~limit_ms:3000)
+        (equal_to false) );
+  ]
+
 let () =
   run_test_tt_main
     ("SV story_walk"
-    >::: travel_cases @ dash_cases @ leg_cases
+    >::: travel_cases @ dash_cases @ leg_cases @ talk_within_cases
          @ [
              "a mount the game refuses fails the walk (mount_refused)"
              >:: mount_refused;

@@ -163,7 +163,9 @@ let load_selected ~plan_dir (range : Plan_folder.selection) =
   let selected (p : Sv_engine.Plan.t) =
     List.mem p.checkpoint.checkpoint_id range.selected
   in
-  Result.map (fun () -> List.filter selected all) (Ability_gate.check all)
+  let* () = Ability_gate.check all in
+  let* () = Sv_autostory.Screen_flags.check all in
+  Ok (List.filter selected all)
 
 let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
   let* mode = Run_flags.require_whole_checkpoint ~game:"SV" f in

@@ -12,6 +12,7 @@ type game_steps = {
 }
 
 let door_limit_ms = 20_000
+let talk_watch_ms = 3_000
 let then_log steps line result = Result.map (fun () -> steps.log line) result
 
 let push_to_talk steps push =
@@ -21,6 +22,15 @@ let push_to_talk steps push =
 let race_to_dialog ~mode ~stick ~race w =
   Story_walk.race_until_dialog ~stick ~race w mode ~limit_ms:door_limit_ms
 
+let dialog_if_any steps =
+  if Story_walk.talk_within steps.walk ~limit_ms:talk_watch_ms then
+    steps.log "a dialog box: the talk starts."
+  else
+    steps.log
+      "no talk came: the route's last waypoint is confirmed; this save is past \
+       the scene.";
+  Ok ()
+
 let finish steps = function
   | None -> Ok ()
   | Some (Walk.Dialog mode) ->
@@ -28,6 +38,7 @@ let finish steps = function
         (Story_walk.until_dialog steps.walk mode ~limit_ms:door_limit_ms)
   | Some (Walk.Dialog_race { mode; stick }) ->
       push_to_talk steps (race_to_dialog ~mode ~stick)
+  | Some Walk.Dialog_if_any -> dialog_if_any steps
   | Some Walk.Enter_door ->
       then_log steps "entered door (minimap gone)."
         (Story_walk.enter_door ~race:steps.race steps.walk)
