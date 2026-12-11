@@ -5,6 +5,9 @@ errand and Lostelle's rescue, back to Cinnabar Island; then, with the National P
 Ruby from Mt. Ember and the Rainbow Pass; then HM07 from Four Island's Icefall Cave, taught to
 Blastoise as Waterfall, and up the cave's falls to Lorelei and the Rockets at its back.
 
+Then the Seagallop to Six Island, the Water Path and Ruin Valley, the Dotted Hole's door opened with
+Cut, and down its holes to the Sapphire, which a thief takes.
+
 Your save must have turned Bill down when he asked after the Cinnabar Gym, so that he still waits
 in the Center. "What happens" below lists each checkpoint.
 
@@ -21,11 +24,13 @@ Runs on: mGBA, the Switch (in its GBA app).
 - a member knows surf (surf)
 - a member knows strength (push_boulder)
 - a member knows waterfall (waterfall)
+- a member knows cut (cut_from_party)
 - the thunder badge (fly)
 - the soul badge (surf)
 - the rainbow badge (push_boulder)
 - the volcano badge (waterfall)
-- escape-rope at least x1 (use_item)
+- the cascade badge (cut_from_party)
+- escape-rope at least x2 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -62,11 +67,11 @@ stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its 
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.sevii_story --from 01-to-one-island --to 14-icefall-lorelei --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.sevii_story --from 01-to-one-island --to 15d-dotted-hole --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 14-icefall-lorelei --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 14-icefall-lorelei
+sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 15d-dotted-hole --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --to 15d-dotted-hole
 ```
 <!-- /generated -->
 
@@ -89,8 +94,12 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 12-icefall-hm07 | The rival's scene on Four Island, Surf into Icefall Cave, down through its thin ice and over B1F's ice to HM07 |
 | 13-teach-waterfall | HM07 Waterfall to Blastoise over Bite, in Icefall Cave |
 | 14-icefall-lorelei | Waterfall up Icefall Cave's falls, to the back: Lorelei and the Rockets, one Grunt |
+| 15a-to-six-island | An Escape Rope out of Icefall Cave, Fly to Four Island, and the Seagallop to Six Island |
+| 15b-water-path | Six Island and the Water Path, past Hiker Earl, to its south end by Ruin Valley |
+| 15c-ruin-valley-door | Ruin Valley past its Ruin Maniacs to the Dotted Hole's door, opened with Cut from the party menu |
+| 15d-dotted-hole | Down the Dotted Hole's holes to the Sapphire, and the thief's scene |
 
-<!-- plans: 3cdda258d272 -->
+<!-- plans: 59780e9e253e -->
 <!-- /generated -->
 
 ## When it stops
@@ -112,13 +121,18 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 12-icefall-hm07 | one of super-repel, max-repel; blastoise in the party (party_swap); a member knows surf (surf); the soul badge (surf); at the start, FourIsland_Harbor |
 | 13-teach-waterfall | blastoise in the party (teach); at the start, FourIsland_IcefallCave_1F |
 | 14-icefall-lorelei | blastoise in the party (party_swap); a member knows surf (surf); a member knows waterfall (waterfall); the soul badge (surf); the volcano badge (waterfall); at the start, FourIsland_IcefallCave_1F |
+| 15a-to-six-island | a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, FourIsland_IcefallCave_Back |
+| 15b-water-path | one of super-repel, max-repel; blastoise in the party (party_swap); at the start, SixIsland_Harbor |
+| 15c-ruin-valley-door | one of super-repel, max-repel; blastoise in the party (party_swap); a member knows cut (cut_from_party); the cascade badge (cut_from_party); at the start, SixIsland_WaterPath |
+| 15d-dotted-hole | at the start, SixIsland_RuinValley |
 <!-- /generated -->
 
 ## Known limits
 
 - Once Celio has given you the Tri-Pass, Bill's PC storage stays off until you reach Three Island's
   port. That is the game's own rule, so a program that uses the PC can't run in between.
-- It stops at the back of Icefall Cave after Lorelei's scene, before the Sapphire. Fly does not cross between Kanto and the Sevii Islands (nor between the Sevii maps for
+- It stops in the Dotted Hole's Sapphire Room after the thief's scene, before Five Island's
+  Rocket Warehouse. Fly does not cross between Kanto and the Sevii Islands (nor between the Sevii maps for
   1 to 3, 4 and 5, and 6 and 7). With the Rainbow Pass `ferry` reads both destination pages from
   Vermilion and every Sevii harbor, so a plan can sail anywhere.
 - 11 starts from a Kanto save, outdoors, not from 10's end in One Island's Center: Fly does not
@@ -133,6 +147,11 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
   Golbat, Lv 38) is fought by the first Pokemon alone, as the Bikers are. A Max or Super Repel is
   used when held; without one a wild battle on the Entrance's water can leave the program a tile
   off below the falls.
+- 15a needs a second Escape Rope (out of Icefall Cave's back) and Fly to Four Island, as the rope
+  leaves you on a ledge cut off by water. 15b and 15c need a Super or Max Repel and fight the
+  hikers in the way (Earl on the Water Path; Stanly and Foster in Ruin Valley, Lv 48 to 50 Rock
+  and Ground types) with the first Pokemon alone. 15c opens the Dotted Hole's door with Cut chosen
+  from the party menu, from the first member whose menu lists CUT, and needs the Cascade Badge.
 - Keep room in the bag's Items pocket for the Moon Stone: with none, Lostelle's father keeps it and
   the run fails its end check.
 - Bring two Super Repels if you can: without them the run goes on, but a wild battle in Bond

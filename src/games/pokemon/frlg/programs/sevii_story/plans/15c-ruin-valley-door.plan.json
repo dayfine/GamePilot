@@ -1,0 +1,237 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From the Water Path's bottom row (3, 91) after 15b, with a member that knows Cut. The walk keeps to the game's levels: the grass, round by the west stairs onto the plateau, down column 32 and the south stairs; Stanly and Foster may battle. Cut opens the door only from (24, 25) facing north.",
+    "preconditions": {
+      "any_item": [
+        "super-repel",
+        "max-repel"
+      ]
+    },
+    "postconditions": {
+      "position": {
+        "map": "SixIsland_RuinValley",
+        "tiles": [
+          [
+            24,
+            25
+          ]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "15c-ruin-valley-door",
+    "title": "Ruin Valley past its Ruin Maniacs to the Dotted Hole's door, opened with Cut from the party menu",
+    "start": {
+      "map": "SixIsland_WaterPath",
+      "tiles": [
+        [
+          3,
+          91
+        ]
+      ],
+      "facing": "west"
+    },
+    "events": [
+      {
+        "id": "lead_blastoise",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "blastoise",
+          "role": "sweeper",
+          "target_slot": 1
+        },
+        "why": "The sweeper leads: the repel goes by the lead's level, and every trainer's battle opens on it."
+      },
+      {
+        "id": "max_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "max-repel",
+          "if_held": true
+        },
+        "skip_if": [
+          "bag_has_item:super-repel:1"
+        ],
+        "why": "A Max Repel when no Super Repel is held: no wild battles in the grass. If one still lingers, the game keeps it and says so."
+      },
+      {
+        "id": "super_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel",
+          "if_held": true
+        },
+        "why": "A Super Repel when held (with none, the Max Repel before is on)."
+      },
+      {
+        "id": "to_ruin_valley_east_wall",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_RuinValley",
+            "tiles": [
+              [
+                37,
+                11
+              ]
+            ],
+            "facing": "west"
+          },
+          "fight_trainers": true
+        },
+        "why": "West along the Path's row 91 over the connection into Ruin Valley's row 11, to its wall (36, 11): one leg that ends at a wall, so the crossing's tile count does not matter."
+      },
+      {
+        "id": "grass_north_wall",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_RuinValley",
+            "tiles": [
+              [
+                37,
+                6
+              ]
+            ],
+            "facing": "north"
+          },
+          "fight_trainers": true
+        },
+        "why": "North up the east grass to the wall above (37, 6)."
+      },
+      {
+        "id": "grass_west_wall",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_RuinValley",
+            "tiles": [
+              [
+                14,
+                6
+              ]
+            ],
+            "facing": "west"
+          },
+          "fight_trainers": true
+        },
+        "why": "West along row 6 to the wall at (13, 6): long, but it ends at a wall."
+      },
+      {
+        "id": "west_column_south",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_RuinValley",
+            "tiles": [
+              [
+                7,
+                24
+              ]
+            ],
+            "facing": "south"
+          },
+          "fight_trainers": true
+        },
+        "why": "South and west round the plateau's top-left (Daryl (14, 10) looks south, away), then south down column 7 to the wall below (7, 24). The grass (elevation 3) does not step onto the plateau (5)."
+      },
+      {
+        "id": "up_the_west_stairs",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_RuinValley",
+            "tiles": [
+              [
+                15,
+                19
+              ]
+            ],
+            "facing": "north"
+          },
+          "fight_trainers": true
+        },
+        "why": "Down to the floor by (12, 32), up the stairs (17, 31) onto the plateau, and north up column 15 to the wall above (15, 19)."
+      },
+      {
+        "id": "plateau_east_wall",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_RuinValley",
+            "tiles": [
+              [
+                29,
+                14
+              ]
+            ],
+            "facing": "east"
+          },
+          "fight_trainers": true
+        },
+        "why": "East 3 and north 5 to walls, then east along row 14 to the wall at (30, 14)."
+      },
+      {
+        "id": "down_column_32",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_RuinValley",
+            "tiles": [
+              [
+                32,
+                25
+              ]
+            ],
+            "facing": "south"
+          },
+          "fight_trainers": true
+        },
+        "why": "North 2 and east along row 12, then south down column 32 to the wall (32, 25), past Stanly's and Foster's lines (fought if they see the player)."
+      },
+      {
+        "id": "below_dotted_hole_door",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_RuinValley",
+            "tiles": [
+              [
+                24,
+                25
+              ]
+            ],
+            "facing": "north"
+          },
+          "fight_trainers": true
+        },
+        "why": "Round east of the door's rock, west along row 27 to the wall, down the stairs (27, 30) and north up column 24 to below the door."
+      },
+      {
+        "id": "cut_the_door",
+        "kind": "game_action",
+        "action": "cut_from_party",
+        "why": "Cut from the party menu, by the first member whose menu lists CUT: the door opens with a bang, and the player stays below it."
+      }
+    ]
+  }
+}

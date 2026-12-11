@@ -1,0 +1,98 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From Six Island's harbor after 15a, with a Super or Max Repel. Over Six Island onto the Water Path to its south end (3, 91), its bottom row; Hiker Earl (11, 76) battles if he faces west over the corridor.",
+    "preconditions": {
+      "any_item": [
+        "super-repel",
+        "max-repel"
+      ]
+    },
+    "postconditions": {
+      "position": {
+        "map": "SixIsland_WaterPath",
+        "tiles": [
+          [
+            3,
+            91
+          ]
+        ],
+        "facing": "west"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "15b-water-path",
+    "title": "Six Island and the Water Path, past Hiker Earl, to its south end by Ruin Valley",
+    "start": {
+      "map": "SixIsland_Harbor",
+      "tiles": [
+        [
+          8,
+          5
+        ]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "lead_blastoise",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "blastoise",
+          "role": "sweeper",
+          "target_slot": 1
+        },
+        "why": "The sweeper leads: the repel goes by the lead's level, and every trainer's battle opens on it."
+      },
+      {
+        "id": "max_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "max-repel",
+          "if_held": true
+        },
+        "skip_if": [
+          "bag_has_item:super-repel:1"
+        ],
+        "why": "A Max Repel when no Super Repel is held: no wild battles in the grass. If one still lingers, the game keeps it and says so."
+      },
+      {
+        "id": "super_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel",
+          "if_held": true
+        },
+        "why": "A Super Repel when held (with none, the Max Repel before is on)."
+      },
+      {
+        "id": "to_water_path_end",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_WaterPath",
+            "tiles": [
+              [
+                3,
+                91
+              ]
+            ],
+            "facing": "west"
+          },
+          "fight_trainers": true
+        },
+        "why": "North out of the harbor, east over Six Island onto the Water Path, and south along it to the wall at its bottom row (91), fighting Hiker Earl if he sees the player."
+      }
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From below the open door after 15c. Down the right holes (1F (6, 5), B1F north, B2F west, B3F east, B4F south; wrong ones drop back to 1F), A on the Sapphire, and the thief's scene; the player ends facing east.",
+    "postconditions": {
+      "position": {
+        "map": "SixIsland_DottedHole_SapphireRoom",
+        "tiles": [
+          [
+            7,
+            8
+          ]
+        ],
+        "facing": "east"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "15d-dotted-hole",
+    "title": "Down the Dotted Hole's holes to the Sapphire, and the thief's scene",
+    "start": {
+      "map": "SixIsland_RuinValley",
+      "tiles": [
+        [
+          24,
+          25
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "below_sapphire",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_DottedHole_SapphireRoom",
+            "tiles": [
+              [
+                7,
+                8
+              ]
+            ],
+            "facing": "north"
+          },
+          "avoid_holes": false
+        },
+        "why": "Through the door, down 1F's (6, 5), B1F's north (6, 1), B2F's west (1, 5), B3F's east (11, 5) and B4F's south (6, 9) holes, and east and north below the Sapphire."
+      },
+      {
+        "id": "take_sapphire",
+        "kind": "talk",
+        "why": "A on the Sapphire: its fanfare, the thief's fall, his lines and his exit."
+      },
+      {
+        "id": "thief_leaves",
+        "kind": "scene",
+        "why": "The rest of the thief's scene, to the quiet room.",
+        "declared_after": {
+          "map": "SixIsland_DottedHole_SapphireRoom",
+          "tiles": [
+            [
+              7,
+              8
+            ]
+          ],
+          "facing": "east"
+        }
+      }
+    ]
+  }
+}

@@ -74,7 +74,7 @@ dayfine/PokemonSimulation#125.
 | 11 | `11-rainbow-pass` | Back to One Island (Surf down Kindle Road, or Fly), Celio: YES, the Rainbow Pass. Needs Surf, or **Fly to a Sevii town** |
 | 12 | `12-icefall-hm07` (sevii_story's `11-to-four-island` from Kanto and `12-icefall-hm07`, without the teach) | Ferry to Four Island (the Rainbow Pass's paged list), rival's scene, Surf to Icefall Cave, 1F's thin ice dropped on purpose, B1F's sliding ice to the ladder at (15, 16), HM07 at 1F (12, 16); teach Waterfall to Blastoise. Needs **ferry pages**, **ice floors**, holes, **teach** |
 | 14 | `14-icefall-lorelei` (sevii_story's numbering from here on: 13 is the teach) | Entrance: Surf and Waterfall north to (9, 7), 1F's north part to the back (3, 6), Lorelei's scene with one Grunt (Zubat, Zubat, Golbat Lv 38). Needs **Waterfall**, a trainer battle inside a scene |
-| 15 | `15-dotted-hole` | Ferry to Six Island, Water Path (one trainer in the way), Ruin Valley (24, 25) north, Cut from the party menu; the Dotted Hole's holes: 1F (6, 5), B1F north (6, 1), B2F west (1, 5), B3F east (11, 5), B4F south (6, 9); the Sapphire and the thief's scene. Needs the **party-menu field move**, **holes** in the walker |
+| 15 | `15a-to-six-island` to `15d-dotted-hole` | Escape Rope and Fly to Four Island, ferry to Six Island, Water Path (Hiker Earl in the way), Ruin Valley (Ruin Maniacs Stanly and Foster) to (24, 25) north, Cut from the party menu; the Dotted Hole's holes: 1F (6, 5), B1F north (6, 1), B2F west (1, 5), B3F east (11, 5), B4F south (6, 9); the Sapphire and the thief's scene. Needs the **party-menu field move**, **holes** in the walker |
 | 16 | `16-rocket-warehouse` | Ferry to Five Island, the Meadow (a Grunt in the way), the door, the spinner maze, Grunts (Lv 48-49), the Admins (Lv 52-55), Gideon (five Electric types, Lv 46): the Sapphire. Needs **spinners**, trainer battles at that level |
 | 17 | `17-celio-sapphire` | Ferry to One Island, Celio takes the Sapphire: the network is linked and the guard is gone. Needs nothing new |
 | 18 | `18-cerulean-cave` | Fly to Cerulean, north onto Route 24, Surf west and south down Cerulean's river to the cave's ledge (1, 13), into `CeruleanCave_1F`; the screenshot. Needs Surf |
@@ -131,10 +131,12 @@ Size: S a few days of one PR, M one feature PR with readers, L several PRs or a 
 8. **Teach an HM** (S-M), for 12: the bag's TM Case, the member, the move to forget.
 9. **Ice and holes** (M), for 12 and 15: thin ice (`I`, cracks then drops), sliding ice (`i`),
    one-way holes (`H`) in `Frlg_steps`. Ice slides and thin ice are in (`Ice_floor`, the
-   `thin_ice_drop` action); holes for 15 remain.
+   `thin_ice_drop` action). Holes were already in the walker (Seafoam, `avoid_holes`); 15d's route
+   opts in to them.
 10. **Waterfall** (S), for 14: the prompt on a falls tile. The maps draw falls as plain water `w`, so
     the plan says where. Done: the `waterfall` action (`Frlg_actions.Waterfall`).
 11. **Field move from the party menu** (S), for 15: Cut with no tree, from (24, 25) facing north.
+    Done: the `cut_from_party` action (`Party_field_move`).
 12. **Spinners** (M), for 16: `u d l r o` in `Frlg_steps`, the slide as one move.
 
 Trainer battles first: 04 is blocked on nothing else, and 05, 09, 14 and 16 reuse them. Then the
@@ -150,8 +152,8 @@ then Surf.
 - **Landing points read as doors.** The generator marks a warp event on a plain floor tile, with
   no warp behavior, as `walk_into`. In the Dotted Hole each floor's landing (6, 7) is one; the
   player walks over 1F's on the way in, and a planner taking `walk_into` as a door would expect a
-  warp there. The same pattern is in the Mansion and Seafoam; GamePilot's walker should treat a
-  `walk_into` warp on a floor tile as an arrival only.
+  warp there. The same pattern is in the Mansion and Seafoam; GamePilot's walker treats every
+  hole's landing as plain floor (`Warp_steps`), and 15d walks over 1F's.
 - **Waterfall tiles are water.** The map format has no falls glyph; 14's plan names the falls (x 15 to 19, y 14 to 20).
 - **Icefall's ice.** B1F's sliding floor and 1F's thin ice are the only route to HM07; a wrong
   step drops the player back a floor. Plan it as fixed legs and check every leg on mGBA.
