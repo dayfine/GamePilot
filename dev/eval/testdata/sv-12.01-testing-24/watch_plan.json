@@ -1,0 +1,1 @@
+{"checkpoint":"12.01-ride-towards-alfornada","events":[{"detail":"","ended_ms":1797017384392,"id":"step_back","started_ms":1797017380958,"state":"done"},{"detail":"","ended_ms":1797017441404,"id":"ride_valley_road","started_ms":1797017384392,"state":"done"},{"detail":"","id":"ride_to_ledges","state":"pending"}]}
