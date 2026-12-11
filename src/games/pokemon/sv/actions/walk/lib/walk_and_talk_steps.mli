@@ -13,6 +13,8 @@ type screen = {
       (** {!Sv_readers.Dialog_box.grey_box}: a person's light grey box, which a
           fade to black never reads as. *)
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)
+  yes_no : bool;
+      (** {!Sv_readers.Yes_no.read} other than [Not_shown]: a Yes/No choice. *)
   map : Sv_readers.Map_screen.t;  (** {!Sv_readers.Map_screen.read}. *)
   map_region : Sv_readers.Map_region.t option;
       (** {!Sv_readers.Map_region.read}, while a fly holds its probes. *)
@@ -71,6 +73,10 @@ type game_steps = {
   read_gym_icon : unit -> Sv_readers.Minimap_gym_icon.icon option;
       (** {!Sv_readers.Minimap_gym_icon.read} on a fresh frame, for a walk's
           ["end": "gym_icon_door"]. *)
+  read_talk_menu : unit -> bool;
+      (** {!Sv_readers.Talk_menu.on_top_row} on a fresh frame: a talk's menu at
+          the right with its cursor on the top row, for a
+          [talk_refusing_choice]. *)
   move_to_lead_card : unit -> (unit, string) result;
       (** {!Sv_actions.Main_menu_cursor.to_lead_card}, while the lead is Auto
           Healed after a wild battle it fainted in ({!Lead_auto_heal}). *)

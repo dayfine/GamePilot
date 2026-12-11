@@ -111,6 +111,30 @@ let mash_until_overworld steps ~name ~button ~b_after_a ~stop_on_overworld =
     (Story_walk.mash_until_overworld ~button:(Input.plan_button button)
        ~b_after_a ?race (walk_steps steps ~name) ~limit_ms:mash_limit_ms)
 
+let refusing_choice_steps steps ~name : Talk_refusing_choice.game_steps =
+  {
+    read_screen =
+      (fun () ->
+        let s = steps.read_screen () in
+        let choice = s.yes_no || steps.read_talk_menu () in
+        { dialog = s.dialog; choice; overworld = s.overworld });
+    press_a = (fun () -> Input.press steps.submit Wire.A);
+    press_b = (fun () -> Input.press steps.submit Wire.B);
+    wait = Input.wait steps.submit;
+    now = steps.now;
+    failed = (walk_steps steps ~name).failed;
+  }
+
+let refusing_choice_line : Talk_refusing_choice.outcome -> string = function
+  | Talked -> "the talk is over with no choice: back in the overworld."
+  | No_talk -> "no talk after A: nothing asked."
+
+let talk_refusing_choice steps ~name ~wait_for_talk ~pass_on_no_talk ~limit_ms =
+  Talk_refusing_choice.run
+    (refusing_choice_steps steps ~name)
+    ~wait_for_talk ~pass_on_no_talk ~limit_ms
+  |> Result.map (fun o -> log steps ~name (refusing_choice_line o))
+
 let talk steps ~name =
   then_log steps ~name "the talk is over: back in the overworld."
     (Story_walk.talk ~race:(race_story steps) (walk_steps steps ~name)
