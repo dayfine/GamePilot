@@ -84,22 +84,26 @@ let no_battle () =
   wait_ms no_battle_hold_ms;
   if overworld_shown () then `Event B.Battle_over else `Retry
 
+let before_battle ~seen_battle ~may_not_start m =
+  if may_not_start && Overworld.shown m then no_battle ()
+  else poll_menu ~seen_battle
+
+let after_battle ~seen_battle ~end_on_dialog ~wild m =
+  if end_on_dialog && closing_line m then confirm closing_line B.Battle_over
+  else if wild && use_next_prompt m then `Event B.Use_next
+  else if Overworld.shown m then (
+    wait_ms settle_ms;
+    if overworld_shown () then `Event B.Battle_over else `Retry)
+  else poll_menu ~seen_battle
+
 let poll_screen ~seen_battle ~may_not_start ~end_on_dialog ~wild m =
   if Option.is_some (Battle_menu.read m) then (
     seen_battle := true;
     `Event B.Action_menu)
   else if Option.is_some (Battle_party_menu.read m) then
     confirm_switch_in ~seen_battle
-  else if (not !seen_battle) && may_not_start && Overworld.shown m then
-    no_battle ()
-  else if not !seen_battle then poll_menu ~seen_battle
-  else if end_on_dialog && closing_line m then
-    confirm closing_line B.Battle_over
-  else if wild && use_next_prompt m then `Event B.Use_next
-  else if Overworld.shown m then (
-    wait_ms settle_ms;
-    if overworld_shown () then `Event B.Battle_over else `Retry)
-  else poll_menu ~seen_battle
+  else if not !seen_battle then before_battle ~seen_battle ~may_not_start m
+  else after_battle ~seen_battle ~end_on_dialog ~wild m
 
 (* An evolution after the battle is {!Battle_level_up_steps}' to answer: the
    B pressed below would cancel it. A loss fails the battle once it still
@@ -172,6 +176,9 @@ let next_event ~seen_battle ~confirm_intro ~may_not_start ~end_on_dialog ~wild
     ~timeout_ms =
   let start = now_ms () in
   let deadline = start + timeout_ms in
+  let press_next =
+    advance ~seen_battle ~confirm_intro ~may_not_start ~end_on_dialog ~start
+  in
   let rec loop last_press =
     match poll_event ~seen_battle ~may_not_start ~end_on_dialog ~wild with
     | `Event ev -> ev
@@ -182,10 +189,7 @@ let next_event ~seen_battle ~confirm_intro ~may_not_start ~end_on_dialog ~wild
        over. *)
     | `Advance when now_ms () - last_press >= waits.idle_limit_ms ->
         B.Stalled (stall_reason ())
-    | `Advance ->
-        loop
-          (advance ~seen_battle ~confirm_intro ~may_not_start ~end_on_dialog
-             ~start last_press)
+    | `Advance -> loop (press_next last_press)
   in
   loop start
 

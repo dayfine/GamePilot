@@ -24,8 +24,6 @@ val run :
   unit ->
   (unit, string) result
 (** Plays the battle with {!script} over [moves] (a double's partner:
-    {!Partner_moves}): heals by [heal] as {!Heal_policy.Heal_guard} allows (a
-    double's left battler only), Terastallizes, confirms the intro, ends at the
-    talk; a wild battle ([wild_template]) is fought, then fails. With
-    [may_not_start] the overworld before any battle ends it
-    ({!Battle_steps.make}). *)
+    {!Partner_moves}), heals by [heal] (a double's left battler only), ends at
+    the talk or, [may_not_start], an overworld before any battle; a wild battle
+    ([wild_template]) is fought, then fails. *)

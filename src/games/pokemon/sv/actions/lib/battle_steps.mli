@@ -29,8 +29,5 @@ val make :
   unit Pokemon_battle.Battle.game_steps
 (** Live {!Pokemon_battle.Battle.game_steps} for SV battles (subscribe {!probes}
     with matching flags first): Terastallizing, intro confirmation, a double's
-    targets (each move moving [turn] to the next battler), dialog-ended battles
-    and wild-battle "Use next Pokemon?" prompts. With [may_not_start], A through
-    the talk before the battle, and an overworld that stays 3 s before any
-    battle ends it with no battle fought (a battle the game starts on some saves
-    only). *)
+    targets, dialog-ended battles, "Use next Pokemon?" prompts and, with
+    [may_not_start], an overworld before any battle as its end. *)
