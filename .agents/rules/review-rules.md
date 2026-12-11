@@ -918,6 +918,23 @@ PR (R37), which is usually the first cut.
   with `git diff --stat`. Lint: `dev/review/pr_shape.sh` (the Review tools check fails 20 or more
   files without an `R38:` line in the body).
 
+## From the session of 2026-12-11 (guide prose)
+
+### R39 A guide's prose names no checkpoint ids or numbers
+
+The hand-written prose of a guide (`docs/guide/<game>/<program>.md`, outside the generated blocks)
+says where the player starts and what to do in game terms (a place, a story point, an item), not by
+checkpoint id (`00-celio-west`), number or plan file name. Checkpoint ids change with plan renames
+and splits; the generated checkpoints block already lists them. This widens R25 from the intro to the
+whole page.
+
+- Why: "these docs are too detailed to describe checkpoint number and names -- we should eliminate
+  those details" (user, 2026-12-11, in session, on the FRLG supplies and roaming guides).
+- Bad: `Start from the save 17a-to-celio-with-sapphire leaves, then run 00-celio-west.`
+- Good: `Start from a save beside Celio on One Island, after the Sapphire is delivered.`
+- Find: for each guide, the lines outside the generated blocks:
+  `for f in docs/guide/*/*.md; do awk '/<!-- generated:/{g=1} /<!-- \/generated/{g=0; next} !g {print FILENAME": "$0}' "$f"; done | grep -nE '\b[0-9]{2}[a-z]?-[a-z]|\b[0-9]{2}\.[0-9]{2}\b|\.plan\.json'`.
+
 ## AGENTS.md hard rules no lint checks yet
 
 Each is stated in `AGENTS.md` (the name below is its bold lead); the auditor runs the recipe and
