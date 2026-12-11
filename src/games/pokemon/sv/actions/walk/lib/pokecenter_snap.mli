@@ -35,8 +35,7 @@ type limits = {
   moves : int;  (** 5 moves at most. *)
   zoomed_out_scale : float;
       (** 2.4: one zoom step out shows the map this many times smaller around
-          the cursor (2.3 from 10.03's map before and after ZL, 2.47 from
-          Cascarrafa's two Centers). *)
+          the cursor. *)
 }
 (** How near an icon is taken and how long the snap tries. *)
 
