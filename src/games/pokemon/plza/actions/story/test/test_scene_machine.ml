@@ -77,6 +77,21 @@ let late_scene c =
   if c.C.now < 1000.0 || c.C.now >= 3000.0 then hint c else text c
 
 let party c = { (look c) with party_bar = true }
+let home c = { (look c) with home_menu = true }
+
+(* One transient home_menu read during a fade, then control. *)
+let transient_home c =
+  if c.C.now < 250.0 then { (look c) with fade_black = true }
+  else if c.C.now < 500.0 then home c
+  else hint c
+
+(* Two home_menu reads separated by a normal read reset the streak. *)
+let split_home c =
+  if c.C.now < 500.0 then home c
+  else if c.C.now < 1000.0 then text c
+  else if c.C.now < 1500.0 then home c
+  else hint c
+
 let window = { M.default with start_window_ms = Some 2000 }
 let at_choice = { M.default with stop_at_choice = true }
 let at_battle = { M.default with stop_at_battle = true }
@@ -117,6 +132,14 @@ let cases =
       (outcome at_choice party) "scene_ended_in_control";
     case "text that never ends: the scene times out" (outcome M.default text)
       "scene_timeout";
+    case "transient HOME read during a dark fade does not abort"
+      (outcome M.default transient_home)
+      "passed";
+    case "split HOME reads reset the streak and do not abort"
+      (outcome M.default split_home)
+      "passed";
+    case "three consecutive HOME reads abort with game_not_running"
+      (outcome M.default home) "game_not_running";
   ]
 
 let () = Table_test.run "plza_scene_machine" cases
