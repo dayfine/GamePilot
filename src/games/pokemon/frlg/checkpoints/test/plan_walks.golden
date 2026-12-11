@@ -1086,6 +1086,42 @@ qwilfish.to_harbor: ok, on SixIsland_Harbor (8, 5) south
 qwilfish.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
 qwilfish.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 qwilfish.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/86-switch-sentret.plan.json
+sentret.off_aide_row: ok, on VermilionCity (15, 8) south
+sentret.east_on_row_8: ok, on VermilionCity (24, 8) east
+sentret.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+sentret.to_spot: ok (no trainer on the sim), on SevenIsland_SevaultCanyon_Entrance (7, 9) south
+sentret.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
+sentret.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+sentret.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+sentret.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/87-switch-phanpy.plan.json
+phanpy.off_aide_row: ok, on VermilionCity (15, 8) south
+phanpy.east_on_row_8: ok, on VermilionCity (24, 8) east
+phanpy.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+phanpy.to_spot: ok (no trainer on the sim), on SevenIsland_SevaultCanyon (8, 9) east
+phanpy.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
+phanpy.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+phanpy.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+phanpy.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/88-switch-skarmory.plan.json
+skarmory.off_aide_row: ok, on VermilionCity (15, 8) south
+skarmory.east_on_row_8: ok, on VermilionCity (24, 8) east
+skarmory.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+skarmory.to_spot: ok (no trainer on the sim), on SevenIsland_SevaultCanyon (8, 9) east
+skarmory.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
+skarmory.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+skarmory.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+skarmory.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/89-switch-larvitar.plan.json
+larvitar.off_aide_row: ok, on VermilionCity (15, 8) south
+larvitar.east_on_row_8: ok, on VermilionCity (24, 8) east
+larvitar.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+larvitar.to_spot: ok (no trainer on the sim), on SevenIsland_SevaultCanyon (8, 9) east
+larvitar.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
+larvitar.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+larvitar.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+larvitar.outside: ok, on VermilionCity (15, 7) south
 == mail_glitch/plans/01-celadon-setup.plan.json
 to_coin_case_man: ok, on CeladonCity_Restaurant (2, 2) west
 to_4f_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
@@ -1268,4 +1304,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1058 route events: 892 ok, 31 failed, 135 not walked
+== 1090 route events: 924 ok, 31 failed, 135 not walked
