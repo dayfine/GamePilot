@@ -4040,6 +4040,17 @@ retries 0
 postconditions:
 none
 no repeat
+== supplies/plans/03-sail-to-six-island.plan.json
+frlg 03-sail-to-six-island from anywhere outdoors: 2 game_action, 3 route
+six_island.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+six_island.off_aide_row: [run] route to VermilionCity (15, 8) south
+six_island.east_on_row_8: [run] route to VermilionCity (24, 8) east
+six_island.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+six_island.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
+retries 0
+postconditions:
+none
+no repeat
 == team_training/plans/01-rare-candy-farm.plan.json
 frlg 01-rare-candy-farm from anywhere outdoors: 9 game_action, 3 route, 1 scene
 fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south

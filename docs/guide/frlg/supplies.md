@@ -21,7 +21,9 @@ Runs on: mGBA, the Switch (in its GBA app).
 
 Save anywhere outdoors in Kanto, where Fly works. The mail and repels end outside the Celadon Dept.
 Store's west door, where Team Training can start; the medicine can be bought alone, from anywhere
-outdoors, and ends outside the Indigo Plateau Pokémon Center.
+outdoors, and ends outside the Indigo Plateau Pokémon Center. A save on the Sevii Islands sails
+home to Vermilion first and, after shopping, back to Six Island's harbor; run those legs only on a
+Sevii trip.
 
 <!-- generated:needs -->
 - a member knows fly (fly)
@@ -54,11 +56,11 @@ stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its 
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.supplies --from 01-mail-and-repels --to 02-battle-medicine --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.supplies --from 00-sail-home-from-sevii --to 03-sail-to-six-island --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.supplies --from 01-mail-and-repels --to 02-battle-medicine --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.supplies --from 01-mail-and-repels --to 02-battle-medicine
+sh run/run_checkpoints_on_switch.sh frlg.supplies --from 00-sail-home-from-sevii --to 03-sail-to-six-island --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.supplies --from 00-sail-home-from-sevii --to 03-sail-to-six-island
 ```
 <!-- /generated -->
 
@@ -67,10 +69,12 @@ sh run/run_checkpoints_on_switch.sh frlg.supplies --from 01-mail-and-repels --to
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
+| 00-sail-home-from-sevii | From the Sevii Islands home to Vermilion on the Seagallop |
 | 01-mail-and-repels | Stock 100 Retro Mail (Celadon 4F) and 5 Super Repels (Lavender) |
 | 02-battle-medicine | Stock 20 each of Full Restore, Max Potion, Revive and Full Heal (Indigo Plateau) |
+| 03-sail-to-six-island | From Kanto back to Six Island's harbor on the Seagallop |
 
-<!-- plans: 99b82cdda46b -->
+<!-- plans: 78f9562d7b20 -->
 <!-- /generated -->
 
 ## When it stops
@@ -78,8 +82,10 @@ sh run/run_checkpoints_on_switch.sh frlg.supplies --from 01-mail-and-repels --to
 <!-- generated:preflight -->
 | Resume from | The pre-flight checks |
 |---|---|
+| 00-sail-home-from-sevii | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 01-mail-and-repels | a member knows fly (fly); the thunder badge (fly); money at least ¥7500 (mart, mart); at the start, anywhere outdoors where Fly works |
 | 02-battle-medicine | a member knows fly (fly); the thunder badge (fly); money at least ¥152000 (mart); at the start, anywhere outdoors where Fly works |
+| 03-sail-to-six-island | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## Known limits
@@ -93,6 +99,8 @@ sh run/run_checkpoints_on_switch.sh frlg.supplies --from 01-mail-and-repels --to
 The mail and repels: Fly to Lavender, 5 Super Repels at the Mart, Fly to Celadon, 100 Retro Mail
 at the Dept. Store 4F, and out of its west door. The medicine: Fly to Indigo Plateau, into the
 Pokémon Center to the clerk at the left counter, 20 each of the four medicines, and back outdoors.
+The Sevii legs: Fly to Six Island and the Seagallop to Vermilion's pier; then Fly to Vermilion and
+the Seagallop back to Six Island's harbor, where the Sevii story's Water Path walk starts.
 
 Each option is keyed by its item's slug, which is how the `mart` action (and the pre-flight's money
 check) matches it to a line of the plan (`Mart_plan.apply_options`); counts over 99 are split into

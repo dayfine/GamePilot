@@ -3445,6 +3445,9 @@ out_of_center: slow fade-in after every warp: 1 variants, 0 fail
 out_of_center: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 out_of_center: warp no-op: 1 variants, 0 fail
 out_of_center: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+== supplies/plans/03-sail-to-six-island.plan.json
+six_island.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+six_island.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
 == team_training/plans/01-rare-candy-farm.plan.json
 face_route6_rare_candy: wild battle: 4 variants, 0 fail
 face_route6_rare_candy: wild battle, flash missed: 4 variants, 4 fail; first: wild step 1 (Route6 (15, 26)): FAILED: on Route6 (21, 20) north, reckoned on Route6 (19, 6) north
@@ -3470,6 +3473,6 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == slow fade-in after every warp: 384 variants, 0 fail, on 0 route events
 == warp no-op once: 541 variants, 40 fail, on 31 route events
 == warp no-op: 541 variants, 0 fail, on 0 route events
-== dropped turn tap: 2010 variants, 943 fail, on 603 route events
+== dropped turn tap: 2014 variants, 946 fail, on 605 route events
 == wild battle, flash seen late: 975 variants, 126 fail, on 48 route events
 == wild battle seen after a hold to a wall: 305 variants, 62 fail, on 42 route events
