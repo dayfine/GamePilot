@@ -3,16 +3,21 @@
 //
 //   padbridge --console ID [--record FILE]    the daemon the console's holder runs now
 //   padbridge --port N [--record FILE]        a daemon by its RPC port
+//   ... [--frames DIR [--frame-ms N]]         and save a frame every N ms as DIR/<t_ms>.jpg
 //
 // The controller's whole state (both sticks past a deadzone, the buttons held) is sent on every
 // change as one long hold that replaces the last (`cancel` + `then`), so a hold is unbroken.
 // Letting everything go sends `cancel` (drops the queue, releases all). The input lease is taken on
 // the first input and released after 3 s idle, so other tools can drive in between. A lease held by
 // someone else (-32004, e.g. a program run) stops padbridge with the holder's name.
+// Frames come over a second connection (`backend.save_frame`, as `gamepilot ctl shot`), so a slow
+// shot never delays the controller's.
 import Darwin
 import Foundation
 import GameController
+import ImageIO
 import Network
+import UniformTypeIdentifiers
 
 let t0 = Date()
 let deadzone: Float = 0.2
@@ -23,6 +28,9 @@ let renewLeaseSeconds = 10.0
 let leaseTtlMs = 30000
 let holdMsLong = 10000
 let leaseHeld = -32004
+let frameWidth = 640
+let frameJpegQuality = 0.8
+let frameReplySeconds = 5.0
 
 func ms() -> Int { Int(Date().timeIntervalSince(t0) * 1000) }
 func say(_ s: String) { print("\(ms())\t\(s)"); fflush(stdout) }
@@ -32,16 +40,21 @@ func fail(_ s: String) -> Never {
 }
 
 let usage = """
-    usage: padbridge --console ID [--port N] [--record FILE]
+    usage: padbridge --console ID [--port N] [--record FILE] [--frames DIR [--frame-ms N]]
       --console ID   the console to drive: its holder's daemon, as `gamepilot console status` shows it
       --port N       the daemon's RPC port, instead of looking it up (or to override it)
       --record FILE  write every controller state change to FILE (TSV); off by default
+      --frames DIR   save the daemon's frame every --frame-ms as DIR/<t_ms>.jpg, 640 px wide,
+                     t_ms on the recording's clock; off by default
+      --frame-ms N   milliseconds between frames (default 500)
     """
 
 // --- arguments ---
 var consoleId: String?
 var portArg: UInt16?
 var recordPath: String?
+var framesDir: String?
+var frameMs = 500
 var args = Array(CommandLine.arguments.dropFirst())
 while !args.isEmpty {
     let a = args.removeFirst()
@@ -54,6 +67,10 @@ while !args.isEmpty {
         guard let p = UInt16(v), p > 0 else { fail("bad --port \(v)") }
         portArg = p
     case "--record": recordPath = v
+    case "--frames": framesDir = v
+    case "--frame-ms":
+        guard let n = Int(v), n > 0 else { fail("bad --frame-ms \(v)") }
+        frameMs = n
     default: fail("unknown argument \(a)\n\(usage)")
     }
 }
@@ -109,6 +126,115 @@ if let path = recordPath {
 func record(_ s: String) { rec?.write("\(ms())\t\(s)\n".data(using: .utf8)!) }
 rec?.write("# t_ms\tleft_x\tleft_y\tright_x\tright_y\tbuttons (unix start \(Int(t0.timeIntervalSince1970 * 1000)))\n"
     .data(using: .utf8)!)
+
+// --- frames: a second connection asks for one frame at a time ---
+// The daemon writes a PNG beside the JPEG (it saves PNG only); a conversion queue shrinks it to
+// frameWidth px wide, writes DIR/<t_ms>.jpg and deletes the PNG. A tick while a shot is still
+// pending is skipped, so a slow daemon gets fewer frames rather than a backlog.
+let shotQ = DispatchQueue(label: "frames")
+let jpegQ = DispatchQueue(label: "jpeg")
+var shotConn: NWConnection?
+var shotBuf = Data()
+var shotId = 0
+var shotPending: (id: Int, t: Int, at: Date)?
+var shotsSaved = 0
+var shotsSkipped = 0
+
+func toJpeg(_ png: String, _ jpg: String) {
+    defer { try? FileManager.default.removeItem(atPath: png) }
+    let opts: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                                 kCGImageSourceThumbnailMaxPixelSize: frameWidth,
+                                 kCGImageSourceCreateThumbnailWithTransform: true]
+    guard let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: png) as CFURL, nil),
+          let img = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary),
+          let dst = CGImageDestinationCreateWithURL(URL(fileURLWithPath: jpg) as CFURL,
+                                                    UTType.jpeg.identifier as CFString, 1, nil)
+    else { say("frames: cannot convert \(png)"); return }
+    CGImageDestinationAddImage(dst, img, [kCGImageDestinationLossyCompressionQuality: frameJpegQuality] as CFDictionary)
+    if !CGImageDestinationFinalize(dst) { say("frames: cannot write \(jpg)") }
+}
+
+func shotSend(_ method: String, _ params: [String: Any]) -> Int {
+    shotId += 1
+    let msg: [String: Any] = ["jsonrpc": "2.0", "id": shotId, "method": method, "params": params]
+    var d = try! JSONSerialization.data(withJSONObject: msg)
+    d.append(0x0A)
+    shotConn?.send(content: d, completion: .contentProcessed { e in if let e = e { say("frames: send error: \(e)") } })
+    return shotId
+}
+
+func shoot(_ dir: String) {
+    if let p = shotPending {
+        if Date().timeIntervalSince(p.at) < frameReplySeconds { shotsSkipped += 1; return }
+        say("frames: no reply to the shot at \(p.t) ms in \(Int(frameReplySeconds)) s, asking again")
+    }
+    let t = ms()
+    let id = shotSend("backend.save_frame", ["path": "\(dir)/\(t).png"])
+    shotPending = (id, t, Date())
+}
+
+func shotReply(_ o: [String: Any], _ dir: String) {
+    guard let id = o["id"] as? Int, let p = shotPending, p.id == id else { return }
+    shotPending = nil
+    if let e = o["error"] as? [String: Any] { say("frames: daemon error: \(e["message"] ?? e)"); return }
+    shotsSaved += 1
+    jpegQ.async { toJpeg("\(dir)/\(p.t).png", "\(dir)/\(p.t).jpg") }
+}
+
+func shotReceive(_ c: NWConnection, _ dir: String) {
+    c.receive(minimumIncompleteLength: 1, maximumLength: 65536) { data, _, done, err in
+        shotQ.async {
+            if let data = data { shotBuf.append(data) }
+            while let i = shotBuf.firstIndex(of: 0x0A) {
+                let line = shotBuf.subdata(in: shotBuf.startIndex..<i)
+                shotBuf.removeSubrange(shotBuf.startIndex...i)
+                if let o = try? JSONSerialization.jsonObject(with: line) as? [String: Any] { shotReply(o, dir) }
+            }
+        }
+        if err != nil || done {
+            say("frames: daemon connection closed, no more frames \(String(describing: err))"); return
+        }
+        shotReceive(c, dir)
+    }
+}
+
+// The absolute folder (the daemon resolves the path, not padbridge), created if missing.
+func startFrames(_ dirArg: String, _ port: UInt16) {
+    let url = URL(fileURLWithPath: dirArg).standardizedFileURL
+    do { try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true) }
+    catch { fail("cannot create \(dirArg): \(error)") }
+    let dir = url.path
+    let c = NWConnection(host: "127.0.0.1", port: NWEndpoint.Port(rawValue: port)!, using: .tcp)
+    shotConn = c
+    c.stateUpdateHandler = { st in
+        guard case .ready = st else {
+            if case .failed(let e) = st { say("frames: daemon connection failed: \(e)") }
+            return
+        }
+        _ = shotSend("hello", ["protocol": 1, "client": "padbridge-frames"])
+        shotReceive(c, dir)
+        let timer = DispatchSource.makeTimerSource(queue: shotQ)
+        timer.schedule(deadline: .now(), repeating: .milliseconds(frameMs))
+        timer.setEventHandler { shoot(dir) }
+        timer.resume()
+        shotTimer = timer
+    }
+    c.start(queue: shotQ)
+}
+var shotTimer: DispatchSourceTimer?
+
+// Ctrl-C: say how many frames were saved, then let the conversions finish before exiting.
+signal(SIGINT, SIG_IGN)
+let sigint = DispatchSource.makeSignalSource(signal: SIGINT, queue: .main)
+sigint.setEventHandler {
+    if framesDir != nil {
+        let (n, k) = shotQ.sync { (shotsSaved, shotsSkipped) }
+        jpegQ.sync {}
+        say("frames: \(n) saved, \(k) ticks skipped while a shot was pending")
+    }
+    exit(0)
+}
+sigint.resume()
 
 // --- daemon connection: one JSON object per line ---
 let conn = NWConnection(host: "127.0.0.1", port: NWEndpoint.Port(rawValue: port)!, using: .tcp)
@@ -230,7 +356,10 @@ func use(_ c: GCController) {
 }
 
 say("padbridge drives \(target) on 127.0.0.1:\(port), "
-    + (recordPath.map { "recording to \($0)" } ?? "not recording"))
+    + (recordPath.map { "recording to \($0)" } ?? "not recording")
+    + (framesDir.map { ", a frame every \(frameMs) ms to \($0)" } ?? "")
+    + " (unix start \(Int(t0.timeIntervalSince1970 * 1000)))")
+if let d = framesDir { startFrames(d, port) }
 conn.stateUpdateHandler = { st in
     if case .ready = st {
         say("connected to the daemon on port \(port)")
