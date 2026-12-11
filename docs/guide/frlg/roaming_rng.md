@@ -18,22 +18,28 @@ Runs on: mGBA, the Switch (in its GBA app).
 
 ## Before you start
 
-Save standing on Celio's left (west) in One Island's Pokémon Center with the Sapphire in the bag,
-before handing it to him: the Ruby delivered, the Sevii story done to that point. The save needs
-at least one free party slot, **Mono** sound, **Help** button mode and fast text, a party member
-that knows Fly, and Max Repels in the bag (`"repel"` in the plan). The lead must be level 50 or
-lower, so the Repel still lets the level 50 roamer through.
+Start from a save below Celio in One Island's Pokémon Center with the Sapphire in the bag, before
+handing it to him, where the [Sevii Story](sevii_story.md)'s `17a-to-celio-with-sapphire` ends.
+The first checkpoint, `00-celio-west`, walks to his left (west), puts a party member of level 50
+or lower first (`--options lead=<species>`, Oddish when not given) so the Repel still lets the
+level 50 roamer through, and the run saves there.
 
-Put Master Balls at the top of the Poké Balls pocket: each attempt whose intro is not shiny throws
-one to catch the roamer for its Summary, which calibrates the next attempt. The roamer flees on its
-first turn, so only a Master Ball is sure. The reset gives the ball back.
+The save needs at least one free party slot, **Mono** sound, **Help** button mode and fast text,
+a party member that knows Fly, and Max Repels in the bag (`"repel"` in the plan).
+
+Keep a Master Ball in the Poké Balls pocket: each attempt whose intro is not shiny throws one to
+catch the roamer for its Summary, which calibrates the next attempt. The roamer flees on its first
+turn, so only a Master Ball is sure. The reset gives the ball back. It throws the pocket's top row;
+`--options cal_ball_row=N` names another row (from 0) when the Master Ball is not on top.
 
 Give your trainer ID (TID) and secret ID (SID) as for [Static RNG](static_rng.md), and the Fly
 user's party slot with `--options fly_slot=N`.
 
 <!-- generated:needs -->
 - 1 free party slot (joining: raikou in 01-roaming-rng)
+- oddish in the party (party_swap)
 - ultra-ball at least x1 (static_rng)
+- at the start, OneIsland_PokemonCenter_1F
 <!-- /generated -->
 
 ## Running it
@@ -45,6 +51,8 @@ Give each as `--options KEY=VALUE`:
 |---|---|---|---|
 | `target` | raikou \| entei \| suicune | optional | the roaming legendary the save's starter gives (Squirtle: raikou, Bulbasaur: entei, Charmander: suicune; default raikou, the plan's) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
+| `lead` | text | optional | party member of level 50 or lower that 00-celio-west puts first (species slug; default oddish, the plan's) |
+| `cal_ball_row` | 0 to 20 | optional | 0-based Poké Balls pocket row of the Master Ball that catches a non-shiny roamer for calibration (default 0) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
 <!-- /generated -->
@@ -52,11 +60,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.roaming_rng --from 01-roaming-rng --to 01-roaming-rng --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.roaming_rng --from 00-celio-west --to 01-roaming-rng --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 01-roaming-rng --to 01-roaming-rng --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 01-roaming-rng --to 01-roaming-rng
+sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 01-roaming-rng --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 01-roaming-rng
 ```
 <!-- /generated -->
 
@@ -65,9 +73,10 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 01-roaming-rng --to 
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
+| 00-celio-west | From below Celio with the Sapphire: to his west, a lead of level 50 or lower, saved for the roaming RNG |
 | 01-roaming-rng | Beside Celio with the Sapphire: hard reset timed for a shiny roaming legendary, ferry and Fly to Route 1, find it, visual shiny check, park at turn 1 |
 
-<!-- plans: 14b417f66a75 -->
+<!-- plans: 51fd9a316410 -->
 <!-- /generated -->
 
 1. **Target search:** finds the earliest shiny advance between 3300 and 8000 for your TID and SID

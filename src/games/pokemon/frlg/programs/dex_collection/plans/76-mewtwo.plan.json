@@ -1,0 +1,85 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "76-mewtwo",
+    "title": "In front of Mewtwo in Cerulean Cave B1F: hard reset timed for a shiny Mewtwo, caught in a Luxury Ball, summary star checked, saved",
+    "start": {
+      "map": "CeruleanCave_B1F",
+      "tiles": [
+        [7, 13]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "catcher_leads",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "parasect",
+          "target_slot": 1
+        },
+        "why": "The Stun Spore Parasect leads the catch: the walk to Mewtwo left the sweeper first, and this puts Blastoise back in slot 4."
+      },
+      {
+        "id": "cure",
+        "fragment": "cure_party",
+        "args": {
+          "item": "full-heal"
+        }
+      },
+      {
+        "id": "save_cured",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Each RNG attempt resets the console and boots this save: the catching party's order and the cure must be in it."
+      },
+      {
+        "id": "static_rng",
+        "time_limit_s": 30000,
+        "kind": "game_action",
+        "action": "static_rng",
+        "args": {
+          "species": "mewtwo",
+          "trigger": "talk_then_a",
+          "advances": [1200, 5000],
+          "ball": "luxury-ball",
+          "balls": 300,
+          "catch_mode": "phase1",
+          "status_move": 2,
+          "wall_slot": 4,
+          "chipper": {
+            "species": "blastoise",
+            "level": 100,
+            "moves": ["bite", "strength", "surf", "blizzard"],
+            "attack": 204,
+            "sp_attack": 221
+          },
+          "visual_shiny_check": true,
+          "cal_ball_row": 1,
+          "attempts": 25
+        },
+        "declared_after": {
+          "map": "CeruleanCave_B1F",
+          "tiles": [
+            [7, 13]
+          ],
+          "facing": "north"
+        },
+        "why": "Hard-reset and time the A on Mewtwo's cry line for the soonest shiny Method 1 Mewtwo (Lv 70, pret CeruleanCave_B1F/scripts.inc: setwildbattle SPECIES_MEWTWO, 70, after the waitbuttonpress) matching the save's TID/SID. Advances start at 1200 so the cry line is up before that A. Non-shiny intros are caught with the cal_ball_row ball (row 1) to calibrate and never saved. A shiny is caught with the Phase 1 policy in a Luxury Ball. At Lv 70 Mewtwo knows Swift, Recover, Safeguard and Psychic: Safeguard blocks a re-sleep and Psychic can knock out Parasect on a switch-in, so Stun Spore (move 2) paralyses once for good. Blastoise (slot 4, Lv 100) walls Psychic and chips Mewtwo down when False Swipe is not enough."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "preconditions": {
+      "free_party_slots": 1
+    },
+    "notes": "Starts where sevii_story's 18b-mewtwo-front saves, facing Mewtwo. Party: Stun Spore Parasect, False Swipe Scyther in slot 2, Lv 100 Blastoise wall, a free slot; Full Heals and Luxury Balls in the bag. static_rng gets 30000 s, as Lugia's: 25 calibration attempts and a shiny battle of up to 300 balls."
+  }
+}

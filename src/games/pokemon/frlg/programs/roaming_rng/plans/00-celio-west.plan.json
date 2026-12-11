@@ -1,0 +1,50 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00-celio-west",
+    "title": "From below Celio with the Sapphire: to his west, a lead of level 50 or lower, saved for the roaming RNG",
+    "start": {
+      "map": "OneIsland_PokemonCenter_1F",
+      "tiles": [
+        [15, 7]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "west_of_celio",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "OneIsland_PokemonCenter_1F",
+            "tiles": [
+              [14, 6]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "From below Celio (15, 6) to his west (14, 6), facing him: 01-roaming-rng's blind presses talk to him from here."
+      },
+      {
+        "id": "low_lead",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "oddish",
+          "role": "lead",
+          "target_slot": 1
+        },
+        "why": "A lead of Lv 50 or lower (--options lead=SPECIES, the plan's oddish by default): the Max Repel on Route 1 keeps off only wild Pok\u00e9mon below the lead's level, so the Lv 50 roamer still meets it."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts where sevii_story's 17a-to-celio-with-sapphire saves, below Celio with the Sapphire, not yet handed over. Needs a party member of Lv 50 or lower (--options lead). The runner saves after the pass, on Celio's west: each attempt of 01-roaming-rng boots that save."
+  }
+}
