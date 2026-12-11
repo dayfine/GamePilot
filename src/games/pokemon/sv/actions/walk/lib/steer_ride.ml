@@ -57,14 +57,11 @@ type steering = {
 let steering =
   { rate = 0.06; aim = 0.5; deadband_deg = 2.; min_rate = 0.04; max_rate = 0.1 }
 
-(* An N read can be degrees off (Violet's 12.02 read 238, 249, 238 in three
-   chunks); taken as the heading, it halved the measured rate and the doubled
-   tilts swung the ride off a coastal road. The heading moves [weight] of the
-   way from the predicted one to the N's; a rate is measured over a chunk that
-   turned [measure_deg] or more. *)
-type north = { weight : float; measure_deg : float }
+(* The heading moves [weight] of the way from the one the last chunk's turn
+   predicts to the N's read: one N read can be degrees off. *)
+type north = { weight : float }
 
-let north = { weight = 0.5; measure_deg = 6. }
+let north = { weight = 0.5 }
 
 (* The ride stops after [factor] times the ideal ride's ms plus [slack_ms]. *)
 type budget = { factor : float; slack_ms : float }
@@ -126,12 +123,11 @@ let heading_now st read =
 
 let plausible r = r >= steering.min_rate && r <= steering.max_rate
 
-(* The rate the last chunk turned at, when it turned enough to measure and
-   its N reads made sense. *)
+(* The rate the last chunk turned at, when its N reads made sense. *)
 let measured_rate st read =
   let turned = st.turning *. float_of_int chunk_ms in
   match read with
-  | Some h when Float.abs (turned *. st.rate) >= north.measure_deg ->
+  | Some h when turned <> 0. ->
       let r = relative_deg (h -. st.heading) /. turned in
       if plausible r then (st.rate +. r) /. 2. else st.rate
   | _ -> st.rate

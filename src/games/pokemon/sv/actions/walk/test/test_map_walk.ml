@@ -1577,14 +1577,14 @@ module Steered = struct
     List.mapi (fun i (p : Leg.point) -> waypoint i (p.x, p.y)) (List.rev pts)
 
   (* N reads off by up to 9 degrees, as Radar_north's box middle reads a
-     turning N (12.02 on Violet read 238, 249, 238 in three chunks). *)
+     turning N. *)
   let n_jitter n =
     let table = [| 0.; 7.; -4.; 9.; -8.; 3.; -6.; 8.; -2.; 5.; -9.; 4. |] in
     table.(n mod Array.length table)
 
   (* A winding road: 30 degree bends every 20 px, right twice, left four
      times, right four times... Jittering N reads keep the ride within 5 px of
-     it (22 when each read was taken as the heading). *)
+     it. *)
   let winding_road =
     let b = 30. in
     winding ~seg_px:20.
@@ -1606,7 +1606,7 @@ module Steered = struct
     List.fold_left (fun m h -> Float.max m (Float.abs (h -. 90.))) 0. c.headings
 
   (* A straight road east, the camera on it: jittering N reads turn it at most
-     5 degrees (9 when each read was taken as the heading). *)
+     5 degrees. *)
   let test_jittering_n_on_a_straight_road _ =
     let straight =
       List.init 5 (fun i -> waypoint i (float_of_int ((i + 1) * 60), 0.))
@@ -1618,12 +1618,9 @@ module Steered = struct
     assert_that (max_swing c) (le (module Float_order) 5.);
     near_end c straight
 
-  (* 12.02's ride_to_lump on Violet (testing-16): from below the third ledge
-     down the coastal road on south_province_six, its points about 1 s apart.
-     Its N reads swung the camera 30 degrees either way and the ride went 9 px
-     off the road near road_06. Here, with exact position reads but jittering
-     N ones, it keeps within 3 px (4 when each N read was taken as the
-     heading). *)
+  (* 12.02's ride_to_lump points on Violet (testing-16): from below the third
+     ledge down the coastal road on south_province_six, about 1 s apart. With
+     jittering N reads the ride keeps within 3 px of them. *)
   let coastal_road =
     List.mapi waypoint
       [
@@ -1658,6 +1655,19 @@ module Steered = struct
     assert_that c.releases (equal_to 1);
     near_end c coastal_road
 
+  (* A straight road east, the camera on it: one N read 15 degrees off turns
+     it at most 5 degrees. *)
+  let test_one_n_misread_on_a_straight_road _ =
+    let straight =
+      List.init 5 (fun i -> waypoint i (float_of_int ((i + 1) * 60), 0.))
+    in
+    let c = console ~north_jitter:(fun n -> if n = 5 then 15. else 0.) origin in
+    assert_that
+      (walk ~dash_from_px:None c straight)
+      (is_ok_and_holds (equal_to ()));
+    assert_that (max_swing c) (le (module Float_order) 5.);
+    near_end c straight
+
   let tests =
     [
       "a 10-point route rides in one hold, released at the end"
@@ -1678,6 +1688,8 @@ module Steered = struct
       >:: test_jittering_n_keeps_a_winding_road;
       "jittering N reads barely turn the camera on a straight road"
       >:: test_jittering_n_on_a_straight_road;
+      "one N read 15 degrees off barely turns the camera"
+      >:: test_one_n_misread_on_a_straight_road;
       "12.02's coastal road replayed with jittering N reads"
       >:: test_12_02_coastal_road_replayed;
     ]
