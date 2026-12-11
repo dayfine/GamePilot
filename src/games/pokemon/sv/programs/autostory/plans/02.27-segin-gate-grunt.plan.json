@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 033, PokemonSV_AutoStory_Segment_15.cpp (checkpoint 33, section 5 and the Team Star grunt's battle)",
-    "notes": "Starts where 02.26 ends: on foot by the Segin Squad's north-west fence, after Cassiopeia's call (about (1077, 160), 02.27 testing-1). Rides south-east to the base's gate, walks on to the grunt, beats them and clears the talk after."
+    "notes": "Starts where 02.26 ends: on foot by the Segin Squad's north-west fence, about (1077, 160) after the call (testing-1), or (1163, 213) after Clive's scene (Violet, 2026-12-11). Rides south-east toward the base's gate and walks on; the grunt stops the walk on a save before their battle, which is fought and its talk cleared. A save past it reaches the base's west wall with no talk, and both are skipped."
   },
   "checkpoint": {
     "id": "02.27-segin-gate-grunt",
@@ -15,11 +15,10 @@
       {
         "id": "ride_to_gate",
         "kind": "walk",
-        "why": "ride south-east between the ridges toward the Segin Squad's base (its map icon (1414, 240)), as the fork's section 5 marker south-east",
+        "why": "ride south-east between the ridges toward the Segin Squad's base (its map icon (1414, 240)), as the fork's section 5 marker south-east. No start: the talk 02.26 ends in leaves the player in more than one place",
         "args": {
           "map": "west_province_one",
           "by": "ride",
-          "start": [1077, 160],
           "route": [
             {
               "name": "ridge_east",
@@ -42,21 +41,17 @@
       {
         "id": "walk_to_grunt",
         "kind": "walk",
-        "why": "walk on toward the gate until the grunts talk (testing-2, 2026-12-06: on the leg from (1221, 241) toward (1275, 268)), as the fork's section 5",
+        "why": "walk on toward the gate, as the fork's section 5: the grunts talk on the way on a save before their battle (testing-2, 2026-12-06: on the leg from (1221, 241) toward (1275, 268)). A save past it arrives with no talk at the base's west wall, read there on the way (1242, 264) to (1251, 267); (1275, 268), past it, is behind the wall (2026-12-11)",
         "args": {
           "map": "west_province_one",
           "by": "on_foot",
-          "end": "dialog",
+          "end": "dialog_if_any",
           "route": [
             {
-              "name": "gate_west",
-              "to": [1275, 268],
-              "radius": 6
-            },
-            {
-              "name": "base_gate",
-              "to": [1310, 262],
-              "radius": 4
+              "name": "base_wall",
+              "to": [1246, 266],
+              "radius": 6,
+              "confirm": true
             }
           ]
         }
@@ -64,7 +59,8 @@
       {
         "id": "grunt_battle",
         "kind": "trainer_battle",
-        "why": "the grunt's battle, as the fork's run_trainer_battle_press_A",
+        "why": "the grunt's battle, as the fork's run_trainer_battle_press_A; skipped when the walk ended with no talk",
+        "skip_if": ["no_talk_shows"],
         "args": {
           "confirm_intro": true
         }
@@ -72,7 +68,8 @@
       {
         "id": "after_grunt",
         "kind": "mash_until_overworld",
-        "why": "the talk after the battle, as the fork's clear_dialog to the overworld",
+        "why": "the talk after the battle, as the fork's clear_dialog to the overworld; skipped with the battle",
+        "skip_if": ["no_talk_shows"],
         "args": {}
       }
     ]

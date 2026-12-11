@@ -134,3 +134,32 @@
   gamepilot.heal_policy
   gamepilot.pokemon_battle
   gamepilot.sv_actions))
+
+(test
+ (name test_battle_blackout)
+ (modules test_battle_blackout)
+ (deps
+  ../../readers/test/fixtures/battle-blackout.probes.jsonl
+  ../../readers/test/fixtures/battle-blackout.shifted.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.switch
+  gamepilot.sv_actions
+  image_probe_fixtures))
+
+(test
+ (name test_move_refusal)
+ (modules test_move_refusal)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.pokemon_battle
+  gamepilot.sv_readers
+  gamepilot.sv_actions
+  image_probe_fixtures))

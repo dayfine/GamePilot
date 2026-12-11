@@ -53,6 +53,7 @@ type path = Sv_rules.Walk_args.path =
   | Legs of leg list
   | Route of route
   | Sticks of stick_move list
+  | Timed_sticks of stick_move list
 [@@deriving show]
 
 type mode = Sv_rules.Walk_args.mode = Directional | Directional_spam_a
@@ -61,10 +62,12 @@ type mode = Sv_rules.Walk_args.mode = Directional | Directional_spam_a
 type until = Sv_rules.Walk_args.until =
   | Dialog of mode
   | Dialog_race of { mode : mode; stick : float * float }
+  | Dialog_if_any
   | Enter_door
   | Talk_probe
   | Battle
   | Orthworm_in_sight
+  | Gym_icon_door of { aim_offset_px : float * float }
 [@@deriving show]
 
 type walk = Sv_rules.Walk_args.t = {
@@ -214,6 +217,7 @@ type action = Sv_rules.Action.t =
   | Dismount
   | Trainer_battle of {
       heal : heal_rule list;
+      partner_heal : heal_rule list;
       terastallize : bool;
       confirm_intro : bool;
       end_on_dialog : bool;
@@ -395,7 +399,8 @@ let decode_cases =
     >:: refused "walk"
           {|{"legs": [[0, 500]], "map": "poco_path",
              "route": [{"name": "a", "to": [1, 2]}]}|}
-          "give only one of \"legs\", \"route\", or \"sticks\".";
+          "give only one of \"legs\", \"route\", \"sticks\", or \
+           \"timed_sticks\".";
     "a confirm waypoint decodes"
     >:: decodes_to "walk"
           {|{"map": "glaseado", "by": "ride",
@@ -606,6 +611,39 @@ let decode_cases =
     >:: refused "walk"
           {|{"legs": [], "end": "orthworm_in_sight", "stick": [0, 1]}|}
           "mode and stick do not belong with \"end\": \"orthworm_in_sight\".";
+    "a walk on foot into the Gym's doors by its icon"
+    >:: decodes_to "walk" {|{"legs": [[287.0, 300]], "end": "gym_icon_door"}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               wild_move = None;
+               path = Legs [ { angle_deg = 287.; walk_ms = 300 } ];
+               until = Some (Gym_icon_door { aim_offset_px = (0., 0.) });
+             });
+    "a walk into the Gym's doors aimed off its icon"
+    >:: decodes_to "walk"
+          {|{"legs": [], "end": "gym_icon_door", "aim_offset_px": [-9, -7.5]}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               wild_move = None;
+               path = Legs [];
+               until = Some (Gym_icon_door { aim_offset_px = (-9., -7.5) });
+             });
+    "an aim offset needs the Gym icon's door"
+    >:: refused "walk"
+          {|{"legs": [], "end": "enter_door", "aim_offset_px": [1, 2]}|}
+          "aim_offset_px belongs with \"end\": \"gym_icon_door\".";
+    "an aim offset is two numbers"
+    >:: refused "walk"
+          {|{"legs": [], "end": "gym_icon_door", "aim_offset_px": [1]}|}
+          "aim_offset_px must be [dx, dy] numbers.";
+    "the Gym icon's door takes no mode"
+    >:: refused "walk"
+          {|{"legs": [], "end": "gym_icon_door", "mode": "directional"}|}
+          "mode and stick do not belong with \"end\": \"gym_icon_door\".";
     "a talk probe takes no mode"
     >:: refused "walk"
           {|{"legs": [], "end": "talk_probe", "mode": "directional"}|}
@@ -673,8 +711,9 @@ let decode_cases =
           "mode needs an \"end\".";
     "an end other than a dialog"
     >:: refused "walk" {|{"legs": [[0, 0]], "end": "fade_white"}|}
-          "end must be \"dialog\", \"dialog_race\", \"enter_door\", \
-           \"talk_probe\", \"battle\", or \"orthworm_in_sight\".";
+          "end must be \"dialog\", \"dialog_race\", \"dialog_if_any\", \
+           \"enter_door\", \"talk_probe\", \"battle\", \"orthworm_in_sight\", \
+           or \"gym_icon_door\".";
     "dialog_race with default stick"
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
           (Walk
@@ -712,7 +751,27 @@ let decode_cases =
           "legs[0] is not [angle degrees, walk ms].";
     "no legs or route"
     >:: refused "walk" {|{"end": "dialog"}|}
-          "needs \"legs\", \"route\", or \"sticks\".";
+          "needs \"legs\", \"route\", \"sticks\", or \"timed_sticks\".";
+    "timed sticks: a recorded sequence, waits as (0, 0) holds"
+    >:: decodes_to "walk" {|{"timed_sticks": [[0, 1, 2412], [0, 0, 3612]]}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               wild_move = None;
+               path =
+                 Timed_sticks
+                   [
+                     { x = 0.; y = 1.; hold_ms = 2412; jump = false };
+                     { x = 0.; y = 0.; hold_ms = 3612; jump = false };
+                   ];
+               until = None;
+             });
+    "timed sticks beside sticks refused"
+    >:: refused "walk"
+          {|{"sticks": [[0, 1, 100]], "timed_sticks": [[0, 1, 100]]}|}
+          "give only one of \"legs\", \"route\", \"sticks\", or \
+           \"timed_sticks\".";
     "indoor sticks walk"
     >:: decodes_to "walk" {|{"sticks": [[-1, 0, 3200], [0, -1, 2400]]}|}
           (Walk
@@ -842,6 +901,7 @@ let decode_cases =
           (Trainer_battle
              {
                heal = [];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -864,6 +924,7 @@ let decode_cases =
                      hp_below = None;
                    };
                  ];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -877,6 +938,7 @@ let decode_cases =
           (Trainer_battle
              {
                heal = [];
+               partner_heal = [];
                terastallize = true;
                confirm_intro = false;
                end_on_dialog = false;
@@ -900,6 +962,7 @@ let decode_cases =
                      hp_below = None;
                    };
                  ];
+               partner_heal = [];
                terastallize = true;
                confirm_intro = false;
                end_on_dialog = false;
@@ -913,6 +976,7 @@ let decode_cases =
           (Trainer_battle
              {
                heal = [];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = false;
@@ -926,6 +990,7 @@ let decode_cases =
           (Trainer_battle
              {
                heal = [];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -940,6 +1005,7 @@ let decode_cases =
           (Trainer_battle
              {
                heal = [];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = true;
@@ -953,6 +1019,7 @@ let decode_cases =
           (Trainer_battle
              {
                heal = [];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = true;
                end_on_dialog = false;
@@ -966,6 +1033,7 @@ let decode_cases =
           (Trainer_battle
              {
                heal = [];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -980,6 +1048,7 @@ let decode_cases =
           (Trainer_battle
              {
                heal = [];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -988,6 +1057,34 @@ let decode_cases =
                moves = [ 0; 2; 3; 1 ];
                partner_moves = Some [ 2; 0 ];
              });
+    "trainer_battle with partner heal rules"
+    >:: decodes_to "trainer_battle"
+          {|{"double": true, "partner_heal": [{"use": "hp", "when": "hp_below", "hp_below": 60, "max_uses": 10}]}|}
+          (Trainer_battle
+             {
+               heal = [];
+               partner_heal =
+                 [
+                   {
+                     item = Kind Hp_restore;
+                     trigger = Hp_below;
+                     max_uses = 10;
+                     stock = None;
+                     hp_below = Some 60;
+                   };
+                 ];
+               terastallize = false;
+               confirm_intro = false;
+               end_on_dialog = false;
+               event_timeout_s = 240;
+               double = true;
+               moves = [ 0; 2; 3; 1 ];
+               partner_moves = None;
+             });
+    "trainer_battle partner heal on poison refused"
+    >:: refused "trainer_battle"
+          {|{"partner_heal": [{"use": "poison_cure", "when": "poisoned", "max_uses": 1}]}|}
+          "partner_heal rules must heal \"when\": \"hp_below\".";
     "trainer_battle repeated partner move refused"
     >:: refused "trainer_battle" {|{"partner_moves": [2, 2]}|}
           "partner_moves must be distinct move slots from 0 to 3.";
@@ -1026,6 +1123,7 @@ let decode_cases =
                      hp_below = None;
                    };
                  ];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -1057,6 +1155,7 @@ let decode_cases =
                      hp_below = Some 35;
                    };
                  ];
+               partner_heal = [];
                terastallize = false;
                confirm_intro = false;
                end_on_dialog = false;
@@ -1216,6 +1315,20 @@ let enter_door_case =
              path = Legs [ { angle_deg = 195.0; walk_ms = 0 } ];
              until = Some Enter_door;
            })
+
+(* A half-pixel aim offset prints as written, not rounded. *)
+let gym_icon_door_text_case =
+  "a Gym icon door walk's text keeps a half-pixel aim offset" >:: fun _ ->
+  assert_that
+    (Sv_rules.Walk_args.to_string
+       {
+         by = On_foot;
+         recenter = false;
+         wild_move = None;
+         path = Legs [];
+         until = Some (Gym_icon_door { aim_offset_px = (-9., -5.5) });
+       })
+    (equal_to ~printer:Fun.id "walk until gym_icon_door(-9,-5.5)")
 
 let battle_cases =
   [
@@ -1545,13 +1658,69 @@ let prompt_cases =
           "button is not a known field.";
   ]
 
+let dialog_if_any_cases =
+  [
+    "dialog_if_any after a route ending on a confirm waypoint"
+    >:: decodes_to "walk"
+          {|{"map": "m", "end": "dialog_if_any",
+             "route": [{"name": "a", "to": [1, 2], "confirm": true}]}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               wild_move = None;
+               path =
+                 Route
+                   {
+                     map = "m";
+                     start = None;
+                     dash_from_px = None;
+                     waypoints =
+                       [
+                         {
+                           name = "a";
+                           pin = { x = 1.; y = 2. };
+                           stop_radius = 0.;
+                           confirm = true;
+                         };
+                       ];
+                   };
+               until = Some Dialog_if_any;
+             });
+    "dialog_if_any whose last waypoint is not a confirm one refused"
+    >:: refused "walk"
+          {|{"map": "m", "end": "dialog_if_any",
+             "route": [{"name": "a", "to": [1, 2], "confirm": true},
+                       {"name": "b", "to": [3, 4]}]}|}
+          "\"end\": \"dialog_if_any\" needs a \"route\" whose last waypoint \
+           has \"confirm\": true, so a walk with no talk passes on a confirmed \
+           arrival.";
+    "dialog_if_any after legs refused"
+    >:: refused "walk" {|{"legs": [[0, 500]], "end": "dialog_if_any"}|}
+          "\"end\": \"dialog_if_any\" needs a \"route\" whose last waypoint \
+           has \"confirm\": true, so a walk with no talk passes on a confirmed \
+           arrival.";
+    "dialog_if_any on a ride refused"
+    >:: refused "walk"
+          {|{"map": "m", "by": "ride", "end": "dialog_if_any",
+             "route": [{"name": "a", "to": [1, 2], "confirm": true}]}|}
+          "a ride does not end in a dialog: ride to the spot, then walk on \
+           foot to the talk.";
+    "dialog_if_any with a mode refused"
+    >:: refused "walk"
+          {|{"map": "m", "end": "dialog_if_any", "mode": "directional",
+             "route": [{"name": "a", "to": [1, 2], "confirm": true}]}|}
+          "mode and stick do not belong with \"end\": \"dialog_if_any\".";
+  ]
+
 let () =
   run_test_tt_main
     ("SV plan format"
-    >::: decode_cases @ battle_cases @ titan_cases @ barrage_cases
-         @ remember_cases @ white_triangle_cases @ prompt_cases
+    >::: decode_cases @ dialog_if_any_cases @ battle_cases @ titan_cases
+         @ barrage_cases @ remember_cases @ white_triangle_cases @ prompt_cases
          @ [
              enter_door_case;
+             gym_icon_door_text_case;
              "01.06's plan: save, walk, mash, verify overworld"
              >:: catch_tutorial_plan;
            ])

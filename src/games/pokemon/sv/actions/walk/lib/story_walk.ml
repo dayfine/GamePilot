@@ -162,6 +162,19 @@ let talk_probe ~race steps =
       (steps.failed "walk_failed"
          "no dialog box after pushing forward pressing A, left and right.")
 
+(* A talk is a dialog box, or a scene that took the minimap away. *)
+let talk_shows (s : screen) = s.dialog || not s.overworld
+
+let rec watch_for_talk steps ~deadline =
+  if talk_shows (steps.read_screen ()) then true
+  else if steps.now () >= deadline then false
+  else (
+    Input.wait steps.submit Input.poll_ms;
+    watch_for_talk steps ~deadline)
+
+let talk_within steps ~limit_ms =
+  watch_for_talk steps ~deadline:(steps.now () +. float_of_int limit_ms)
+
 let mash_chunk_ms = 2000
 let race_mash_chunk_ms = 5000
 let is_overworld s = s.overworld && not s.dialog

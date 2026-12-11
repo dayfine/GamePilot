@@ -179,10 +179,15 @@ let bus_stop_to_mossui_plan =
 (* academy_entrance: 02.15-academy-entrance's Violet pass (en, 2026-12-05,
    testing-27: along the bridge into the entrance plaza, the welcome double
    battle with a refused move and a send-in by the party's HP bars, the talk
-   after it). Its save then failed (the menu cursor had been left on Options by
-   hand), so the log is cut where that save began and ends with a synthetic
-   unsubscribe and shutdown. Scarlet's passes were recorded before the HP-bar
-   send-in, whose probes the battle now subscribes. terarium: 02.16-terarium's
+   after it). Its refused move was a false one: the partner's action menu read
+   as the move menu on slot 1 and B took the lead's move back. The battle reads
+   that menu as the partner's, so the replay matches up to that B (wire log line
+   4817) and diverges there; the send-in and the talk after it go unreplayed
+   until the entrance is recorded again. Its save then failed (the menu cursor
+   had been left on Options by hand), so the log is cut where that save began
+   and ends with a synthetic unsubscribe and shutdown. Scarlet's passes were
+   recorded before the HP-bar send-in, whose probes the battle subscribes.
+   terarium: 02.16-terarium's
    Scarlet pass (zh-Hant, 2026-12-05, testing-8: through the ticket gates, the
    destination panel, down the tunnel, Lacey's tour, the end saved). back_to_cortondo: 02.17-back-to-cortondo's
    Violet pass (English, 2026-12-06, testing-2: the fly from the Terarium's
@@ -341,6 +346,26 @@ let replay_to_heal_read ?new_probes ~plan log ~line ~subscribe_id _ =
                 contains_substring
                   (Printf.sprintf "log has subscribe (id %d)" subscribe_id);
               ])))
+
+(* A recording whose double battle took a lead's move back on a false refusal
+   (the partner's action menu read as the move menu): it replays, with the
+   wild check, up to that B at wire log line [line]. *)
+let replay_to_false_refusal ~plan log ~line _ =
+  let template = Sv_readers.Wild_ball_button.template in
+  match Repo_io.Repo_files.read_bytes template with
+  | Error e -> assert_failure e
+  | Ok png ->
+      assert_that
+        (Runs.replay
+           ~new_probes:(Allowed ("sv.wild_ball_button" :: party_card_ids))
+           ~new_templates:[ { name = template; png } ]
+           log plan [])
+        (is_error_and_holds
+           (all_of
+              [
+                contains_substring (Printf.sprintf "wire log line %d:" line);
+                contains_substring "[press B hold 80 cooldown 450]";
+              ]))
 
 (* A recording from before a trainer battle looked for the wild ball button
    (Trainer_battle's [wild_template]) replays with the button's template
@@ -524,10 +549,10 @@ let () =
            "recorded Kitakami bus stop to Mossui Town"
            >:: replay ~new_probes:party_cards ~plan:bus_stop_to_mossui_plan
                  "bus_stop_to_mossui.wire.jsonl" 0;
-           "recorded Blueberry Academy entrance (welcome double battle, \
-            send-in by HP bars, up to its save)"
-           >:: replay_with_wild_check ~plan:academy_entrance_plan
-                 "academy_entrance.wire.jsonl" 0;
+           "recorded Blueberry Academy entrance (welcome double battle, up to \
+            its false refusal)"
+           >:: replay_to_false_refusal ~plan:academy_entrance_plan
+                 "academy_entrance.wire.jsonl" ~line:4817;
            "recorded Terarium (ticket gates, tunnel, Lacey's tour)"
            >:: replay ~new_probes:party_cards ~save_end:true ~plan:terarium_plan
                  ~options:[ "language=zh-Hant" ] "terarium.wire.jsonl" 0;

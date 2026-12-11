@@ -224,6 +224,12 @@
       "stand": [8, 16],
       "facing": "south"
     },
+    "pattern_bush_east_grass": {
+      "map": "SixIsland_PatternBush",
+      "object": {"not_in_maps": "Pattern Bush's south grass (rows 23 and 24) on row 23, its second grass tile west from the east path (x 54 to 56) up from Green Path, with grass on all four sides; below Cordell's row 20"},
+      "stand": [52, 23],
+      "facing": "west"
+    },
     "pewter_center_outside": {
       "map": "PewterCity",
       "object": {"warp": "warp_5", "to_map": "PewterCity_PokemonCenter_1F"},
@@ -452,6 +458,12 @@
       "stand": [11, 6],
       "facing": "north"
     },
+    "ruin_valley_east_grass": {
+      "map": "SixIsland_RuinValley",
+      "object": {"not_in_maps": "Ruin Valley's east grass (x 37 to 43, y 5 to 13) on row 11, its second grass tile west from the Water Path's row 91, with grass on all four sides"},
+      "stand": [42, 11],
+      "facing": "west"
+    },
     "saffron_center_outside": {
       "map": "SaffronCity",
       "object": {"warp": "warp_6", "to_map": "SaffronCity_PokemonCenter_1F"},
@@ -506,6 +518,42 @@
       "stand": [29, 8],
       "facing": "south"
     },
+    "sevault_canyon_entrance_grass": {
+      "map": "SevenIsland_SevaultCanyon_Entrance",
+      "object": {"not_in_maps": "Sevault Canyon Entrance's west grass (x 5 to 9, y 8 to 15) on column 7, its second grass tile south from the path's row 7 down from Seven Island, with grass on all four sides; below Miah's sight row 6"},
+      "stand": [7, 9],
+      "facing": "south"
+    },
+    "sevault_canyon_west_grass": {
+      "map": "SevenIsland_SevaultCanyon",
+      "object": {"not_in_maps": "Sevault Canyon's first grass (x 7 to 12, y 9 to 10) on row 9, its second grass tile east from the path (x 3 to 6) in from the Entrance, rock to its north; no trainer sees it"},
+      "stand": [8, 9],
+      "facing": "east"
+    },
+    "seven_island_center_outside": {
+      "map": "SevenIsland",
+      "object": {"warp": "warp_2", "to_map": "SevenIsland_PokemonCenter_1F"},
+      "stand": [12, 4],
+      "facing": "south"
+    },
+    "seven_island_harbor_sailor": {
+      "map": "SevenIsland_Harbor",
+      "object": {"npc": "SevenIsland_Harbor_EventScript_Sailor"},
+      "stand": [8, 5],
+      "facing": "south"
+    },
+    "six_island_center_outside": {
+      "map": "SixIsland",
+      "object": {"warp": "warp_1", "to_map": "SixIsland_PokemonCenter_1F"},
+      "stand": [11, 12],
+      "facing": "south"
+    },
+    "six_island_harbor_sailor": {
+      "map": "SixIsland_Harbor",
+      "object": {"npc": "SixIsland_Harbor_EventScript_Sailor"},
+      "stand": [8, 5],
+      "facing": "south"
+    },
     "two_island_game_corner_outside": {
       "map": "TwoIsland",
       "object": {"warp": "warp_0", "to_map": "TwoIsland_JoyfulGameCorner"},
@@ -535,6 +583,12 @@
       "object": {"not_in_maps": "the Pokemon Center's PC, at the counter's east end"},
       "stand": [11, 2],
       "facing": "north"
+    },
+    "vermilion_harbor_sailor": {
+      "map": "VermilionCity",
+      "object": {"npc": "VermilionCity_EventScript_FerrySailor"},
+      "stand": [24, 32],
+      "facing": "south"
     },
     "vermilion_nurse": {
       "map": "VermilionCity_PokemonCenter_1F",
@@ -589,6 +643,12 @@
       "object": {"not_in_maps": "the east shore of Viridian City's pond (x 17, y 27), facing west into water to surf for Psyduck"},
       "stand": [17, 27],
       "facing": "west"
+    },
+    "water_path_south_shore": {
+      "map": "SixIsland_WaterPath",
+      "object": {"not_in_maps": "the Water Path's west bank (x 7 to 12, y 55 to 56) south of the sign (12, 54), in from Six Island's east edge, facing east into water for fishing"},
+      "stand": [12, 55],
+      "facing": "east"
     }
   },
   "towns": {

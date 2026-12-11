@@ -24,6 +24,12 @@ let play_sticks steps ~name moves =
       Ok (Input.stick_move steps.submit move ~release_ms:indoor_release_ms))
     moves
 
+(* Back to back as recorded: no rest, no read between (the fork's timed
+   sequence under one run_until). *)
+let play_timed_sticks steps moves =
+  List.iter (Input.stick_move steps.submit ~release_ms:0) moves;
+  Ok ()
+
 (* Only a mounted hold races: on foot, doors and ladders hide the map. *)
 let hold_legs steps ~name ~by ~until ~wild_move (first : Walk.leg) legs ~send =
   let face () =
@@ -70,6 +76,7 @@ let play_path steps ~name ~by ~until ~wild_move = function
            ~wild_move)
         ~name ~by waypoints
   | Walk.Sticks moves -> play_sticks steps ~name moves
+  | Walk.Timed_sticks moves -> play_timed_sticks steps moves
 
 let then_log steps ~name line result =
   Result.map (fun () -> log steps ~name line) result
@@ -80,7 +87,9 @@ let walk_on steps ~name ~travel ~ends_on_foot
   let* () = play_path steps ~name ~by ~until ~wild_move path in
   let* () = Walk_end.finish (end_steps steps ~name ~wild_move) until in
   (* No ride indoors (a door puts the player on foot), nor Plus in a battle. *)
-  let after : Walk.travel = if until = Some Enter_door then On_foot else by in
+  let after : Walk.travel =
+    match until with Some (Enter_door | Gym_icon_door _) -> On_foot | _ -> by
+  in
   let off = ends_on_foot && until <> Some Battle in
   let last : Walk.travel = if off then On_foot else after in
   Travel_change.after_walk travel ~walked:after ~into:last
@@ -88,6 +97,7 @@ let walk_on steps ~name ~travel ~ends_on_foot
 let walk steps ~name ~from ~ends_on_foot (w : Walk.t) =
   let travel =
     Travel_change.change (travel_steps steps ~name) ~log:(log steps ~name)
+      ~wild_move:w.wild_move
   in
   Travel_change.unless_talk (travel ~from ~into:w.by) ~kept:from (fun () ->
       walk_on steps ~name ~travel ~ends_on_foot w)

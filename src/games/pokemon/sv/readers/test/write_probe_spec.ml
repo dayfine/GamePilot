@@ -18,6 +18,7 @@
    [pokecenter-icons], the map's Pokémon Center icons
    ({!Sv_readers.Map_pokecenter_icons}); given [destination-marker], the
    minimap's destination marker ({!Sv_readers.Minimap_destination_marker});
+   given [gym-icon], the minimap's Gym icon ({!Sv_readers.Minimap_gym_icon});
    given [fast-travel-icons], the map's
    fast-travel icons ({!Sv_readers.Map_fast_travel_icons}) with the Centers';
    given [ride], the main menu's ride row ({!Sv_readers.Ride_indicator}) and the dialog box
@@ -161,6 +162,10 @@ let () =
            ~template:(base Sv_readers.Minimap_destination_marker.template)
            ~yellow_template:
              (base Sv_readers.Minimap_destination_marker.yellow_template))
+  | [| _; "gym-icon" |] ->
+      print
+        (Sv_readers.Minimap_gym_icon.probes ~picture:native
+           ~template:(base Sv_readers.Minimap_gym_icon.template))
   | [| _; "fast-travel-icons" |] ->
       print
         (Sv_readers.Map_fast_travel_icons.probes ~picture:native
@@ -225,6 +230,11 @@ let () =
       print (Sv_readers.Next_pokemon_prompt.probes ~picture:native)
   | [| _; "dialog-box" |] ->
       print (Sv_readers.Dialog_box.probes ~picture:native)
+  | [| _; "blackout" |] ->
+      print
+        (Sv_readers.Battle_party_menu.probes ~picture:native
+        @ Sv_readers.Battle_menu.probes ~picture:native
+        @ Sv_readers.Dialog_box.probes ~picture:native)
   | [| _; "dex-rewards" |] -> print (dex_rewards_probes ~gray:false)
   | [| _; "dex-counts" |] -> print (dex_rewards_probes ~gray:true)
   | [| _; tag |] -> print (new_game_probes tag)
@@ -237,4 +247,4 @@ let () =
          remember-moves | evolution | white-triangle | battle-status | \
          battle-hp | battle-hp-double | battle-bag | battle-bag-party | \
          orthworm | main-menu | wild-ball | battle-bag-icons | mart | \
-         next-pokemon-prompt | dialog-box"
+         next-pokemon-prompt | dialog-box | blackout | gym-icon"

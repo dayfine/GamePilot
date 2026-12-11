@@ -50,6 +50,7 @@ type fixed_durations = {
   static_encounter : int;
   snorlax : int;
   hooh : int;
+  mewtwo : int;
   super_rod : int;
   roamer : int;
 }
@@ -61,6 +62,7 @@ let fixed_durations =
     static_encounter = 5000;
     snorlax = 15700;
     hooh = 4000;
+    mewtwo = 4200;
     super_rod = 4200;
     roamer = 26700;
   }
@@ -70,6 +72,7 @@ let gift_fixed_duration_ms = fixed_durations.gift
 let static_fixed_duration_ms = fixed_durations.static_encounter
 let snorlax_fixed_duration_ms = fixed_durations.snorlax
 let hooh_fixed_duration_ms = fixed_durations.hooh
+let mewtwo_fixed_duration_ms = fixed_durations.mewtwo
 let super_rod_fixed_duration_ms = fixed_durations.super_rod
 
 (* 5500 + 4 x 1500 + 3500 + 5500 + 4 x 1500 + 200 ms, the fork's sum. *)
@@ -206,6 +209,11 @@ let hooh m ~seed_delay_ms ~advances ~use_teachy_tv c =
   compute ~advances_offset:m.static_advances_offset
     ~fixed_duration_ms:hooh_fixed_duration_ms ~min_wait_ms:0 ~label:"Ho-Oh" m
     ~seed_delay_ms ~advances ~use_teachy_tv c
+
+let mewtwo m ~seed_delay_ms ~advances ~use_teachy_tv c =
+  compute ~advances_offset:m.static_advances_offset
+    ~fixed_duration_ms:mewtwo_fixed_duration_ms ~min_wait_ms:min_press_gap_ms
+    ~label:"Mewtwo" m ~seed_delay_ms ~advances ~use_teachy_tv c
 
 let super_rod m ~seed_delay_ms ~advances ~use_teachy_tv c =
   compute ~advances_offset:m.super_rod_advances_offset

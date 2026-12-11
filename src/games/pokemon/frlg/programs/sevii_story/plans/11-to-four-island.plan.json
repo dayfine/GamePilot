@@ -6,7 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "From anywhere outdoors in Kanto, with the Rainbow Pass and a member that knows Fly (--options fly_slot=N). Fly does not cross to the Sevii Islands, so Fly to Vermilion, walk to the pier above the Seagallop's sailor (24, 33) (pret VermilionCity_EventScript_FerrySailor), and sail on the Rainbow Pass's destination pages to Four Island (with the MysticTicket or AuroraTicket the sailor's first list's SEVII ISLANDS row opens them). The crossing lands at Four Island's harbor (8, 5), facing south. The Vermilion steps are navel_rock's 00-to-navel-rock's. 10 ends in One Island's Center, so this checkpoint does not chain from it: it starts from a Kanto save.",
+    "notes": "From anywhere outdoors in Kanto, with the Rainbow Pass and a member that knows Fly (--options fly_slot=N). Fly does not cross to the Sevii Islands, so Fly to Vermilion, walk to the pier above the Seagallop's sailor (24, 33) (pret VermilionCity_EventScript_FerrySailor), and sail on the Rainbow Pass's destination pages to Four Island (with the MysticTicket or AuroraTicket the sailor's first list's SEVII ISLANDS row opens them). The crossing lands at Four Island's harbor (8, 5), facing south. The Vermilion steps are the vermilion_to_ferry_sailor fragment. 10 ends in One Island's Center, so this checkpoint does not chain from it: it starts from a Kanto save.",
     "postconditions": {
       "position": {
         "map": "FourIsland_Harbor",
@@ -28,80 +28,7 @@
     },
     "events": [
       {
-        "id": "fly_vermilion",
-        "kind": "game_action",
-        "action": "fly",
-        "args": {
-          "town": "VermilionCity"
-        },
-        "declared_after": {
-          "map": "VermilionCity",
-          "tiles": [
-            [
-              15,
-              7
-            ]
-          ],
-          "facing": "south"
-        },
-        "skip_if": [
-          "on_map:VermilionCity"
-        ],
-        "why": "Fly to Vermilion City's Pokemon Center door (15, 7) from anywhere outdoors."
-      },
-      {
-        "id": "off_aide_row",
-        "kind": "route",
-        "action": "run",
-        "args": {
-          "target": {
-            "map": "VermilionCity",
-            "tiles": [
-              [
-                15,
-                8
-              ]
-            ],
-            "facing": "south"
-          }
-        },
-        "why": "One step south off the Center's row 7: once Oak's Aide shows, he stands on row 7 east of the Center (about (23, 7) on the console, the map has (25, 7)), and an east walk to him stops short without a check."
-      },
-      {
-        "id": "east_on_row_8",
-        "kind": "route",
-        "action": "run",
-        "args": {
-          "target": {
-            "map": "VermilionCity",
-            "tiles": [
-              [
-                24,
-                8
-              ]
-            ],
-            "facing": "east"
-          }
-        },
-        "why": "East along row 8 to the pier's column: no wall at the leg's end, so a short walk is caught."
-      },
-      {
-        "id": "to_vermilion_harbor_sailor",
-        "kind": "route",
-        "action": "run",
-        "args": {
-          "target": {
-            "map": "VermilionCity",
-            "tiles": [
-              [
-                24,
-                32
-              ]
-            ],
-            "facing": "south"
-          }
-        },
-        "why": "South to the pier above the Seagallop's sailor (24, 33)."
+        "fragment": "vermilion_to_ferry_sailor"
       },
       {
         "id": "sail_four_island",

@@ -130,7 +130,9 @@ let rec fight_on_menu steps f slot =
 and fight_until_overworld steps f =
   let s = steps.read_screen () in
   if Wild_flee.blacked_out s then Wild_flee.blackout (flee_steps steps)
-  else if s.overworld then won steps f
+  else if s.overworld then
+    let* over = After_wild_win.over (after_steps steps) in
+    if over then won steps f else fight_until_overworld steps f
   else if steps.now () >= f.deadline then
     give_up steps
       (Printf.sprintf "wild battle not won within %d s"
@@ -141,9 +143,9 @@ and fight_until_overworld steps f =
     | None -> fight_off_menu steps f s
 
 (* On the move menu: Up or Down to the walk's first move, A on the cursor's
-   move, Down past a refused one, a flee once all 4 are refused. GamePilot's
-   own: the fork's walk battles press Down after 3 tries of a move and never
-   flee ({!Move_menu_watch}). *)
+   move, Down past a refused one, a flee once all 4 are refused, or all from
+   the walk's first move to slot 3. GamePilot's own: the fork's walk battles
+   press Down after 3 tries of a move and never flee ({!Move_menu_watch}). *)
 and fight_on_moves steps f step =
   match step with
   | Move_menu_watch.All_refused ->

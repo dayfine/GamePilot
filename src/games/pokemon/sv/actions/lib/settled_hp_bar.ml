@@ -1,6 +1,5 @@
-(* The lead's HP bar, its lit share, at the latest frame. *)
-let hp_fraction () =
-  Option.bind (Battle_press.read_frame ()) Sv_readers.Battle_hp.fraction
+(* A card's HP bar, its lit share, at the latest frame. *)
+let hp_fraction fraction () = Option.bind (Battle_press.read_frame ()) fraction
 
 (* The HP bar slides in with the action menu's card: a menu's first frames
    light part of it (0.02 read for 0.59), which fed the heal guards heals of 0
@@ -21,9 +20,9 @@ let push share reads =
 let settled reads =
   List.length reads = settle_reads && spread reads <= settle_tolerance
 
-let read () =
+let read_with fraction =
   let rec settle frames reads =
-    match hp_fraction () with
+    match hp_fraction fraction () with
     | None -> None
     | Some share ->
         let reads = if share > 0. then push share reads else [] in
@@ -32,3 +31,6 @@ let read () =
         else settle (frames + 1) reads
   in
   settle 0 []
+
+let read () = read_with Sv_readers.Battle_hp.fraction
+let read_partner () = read_with Sv_readers.Battle_hp.partner_fraction

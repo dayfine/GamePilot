@@ -1038,7 +1038,7 @@
       "species": "sentret",
       "wanted": 2,
       "why": "Five Island Meadow, Six Island Water Path and Seven Island Sevault Canyon Entrance grass 30% Lv10-15; Furret not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "86-switch-sentret",
       "also": ["furret"],
       "evolve": [
         {
@@ -1052,7 +1052,7 @@
       "species": "ledyba",
       "wanted": 2,
       "why": "Six Island Pattern Bush grass 5% Lv9-14; Ledian not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "83-switch-ledyba",
       "also": ["ledian"],
       "evolve": [
         {
@@ -1066,7 +1066,7 @@
       "species": "spinarak",
       "wanted": 2,
       "why": "Six Island Pattern Bush grass 30% Lv9-14; Ariados not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "82-switch-spinarak",
       "also": ["ariados"],
       "evolve": [
         {
@@ -1120,7 +1120,7 @@
       "species": "natu",
       "wanted": 2,
       "why": "Six Island Ruin Valley grass 25% Lv15-20; Xatu not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "78-switch-natu",
       "also": ["xatu"],
       "evolve": [
         {
@@ -1182,13 +1182,13 @@
       "species": "yanma",
       "wanted": 1,
       "why": "Six Island Ruin Valley grass 10% Lv18",
-      "checkpoint": null
+      "checkpoint": "79-switch-yanma"
     },
     {
       "species": "wooper",
       "wanted": 2,
       "why": "Six Island Ruin Valley surf 100% Lv5-25 and grass 10% Lv15; Four Island surf 70% Lv5-25; Icefall Cave Entrance surf 5% Lv5-15; Quagsire not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "80-switch-wooper",
       "also": ["quagsire"],
       "evolve": [
         {
@@ -1231,7 +1231,7 @@
       "species": "wobbuffet",
       "wanted": 1,
       "why": "Six Island Ruin Valley grass 5% Lv25; Cerulean Cave grass 1-5% Lv55-61",
-      "checkpoint": null
+      "checkpoint": "81-switch-wobbuffet"
     },
     {
       "species": "dunsparce",
@@ -1250,7 +1250,7 @@
       "species": "qwilfish",
       "wanted": 1,
       "why": "Super Rod 40% Lv15-25 at Five Island Meadow, Memorial Pillar, Resort Gorgeous and the Water Labyrinth, Six Island Water Path, Green Path and Outcast Island, Seven Island Tanoby Ruins and Trainer Tower",
-      "checkpoint": null,
+      "checkpoint": "85-switch-qwilfish",
       "only_in": "firered"
     },
     {
@@ -1265,7 +1265,7 @@
       "species": "heracross",
       "wanted": 1,
       "why": "Six Island Pattern Bush grass 20% Lv15-30",
-      "checkpoint": null
+      "checkpoint": "84-switch-heracross"
     },
     {
       "species": "sneasel",
@@ -1335,7 +1335,7 @@
       "species": "skarmory",
       "wanted": 1,
       "why": "Seven Island Sevault Canyon grass 5% Lv30",
-      "checkpoint": null,
+      "checkpoint": "88-switch-skarmory",
       "only_in": "firered"
     },
     {
@@ -1349,7 +1349,7 @@
       "species": "phanpy",
       "wanted": 2,
       "why": "Seven Island Sevault Canyon grass 20% Lv15, Sevault Canyon Entrance grass 15% Lv10-15; Donphan not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "87-switch-phanpy",
       "also": ["donphan"],
       "evolve": [
         {
@@ -1426,7 +1426,7 @@
       "species": "larvitar",
       "wanted": 3,
       "why": "Seven Island Sevault Canyon grass 5% Lv15-20; Pupitar, Tyranitar not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "89-switch-larvitar",
       "also": ["pupitar", "tyranitar"],
       "evolve": [
         {

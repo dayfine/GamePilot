@@ -58,18 +58,28 @@ val make_policy_catch :
     battle; a shiny stuck in the dialogs is handed over
     ({!Rng_reset.hand_over}). *)
 
+val ball_row_catch :
+  ball_row:int ->
+  Battle_catch_steps.config * policy ->
+  Battle_catch_steps.config * policy
+(** The catch with its balls thrown from [ball_row] of the Poké Balls pocket,
+    whatever they are, and named ["row N's ball"] in the log. *)
+
 val policy_catch_for :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
   find_encounter:(unit -> bool) ->
   ?on_miss:(party:int -> unit) ->
   ?adapt:(unit -> policy -> policy) ->
+  ?shiny_ball_row:int ->
   catch_mode:Wild_rng_plan.catch_mode ->
   visual_shiny_check:bool ->
   Capture_plan.t ->
   Wild_rng.policy_catch_steps option
 (** Selects {!Wild_rng.policy_catch_steps} or [None] (legacy throw-only) from
-    [catch_mode] and [visual_shiny_check]; [adapt] as {!make_policy_catch}. *)
+    [catch_mode] and [visual_shiny_check]; [adapt] as {!make_policy_catch}. With
+    [shiny_ball_row], the catch of an intro that may be shiny throws from that
+    row ({!ball_row_catch}). *)
 
 val check_summary :
   log:(string -> unit) ->
@@ -147,6 +157,8 @@ val make :
   log:(string -> unit) ->
   ?show_counters:(Wire.Watch.counter list -> unit) ->
   ?initial_csf_offset:float ->
+  ?shiny_ball_row:int ->
   spec ->
   Wild_rng.game_steps
-(** Builds live {!Wild_rng.game_steps} with rolling Switch auto-calibration. *)
+(** Builds live {!Wild_rng.game_steps} with rolling Switch auto-calibration;
+    [shiny_ball_row] as {!policy_catch_for}'s. *)

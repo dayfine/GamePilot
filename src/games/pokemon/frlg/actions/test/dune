@@ -534,3 +534,18 @@
   gamepilot.frlg_actions)
  (preprocess
   (pps ppx_test_matcher)))
+
+(test
+ (name test_static_rng_shiny_ball)
+ (modules test_static_rng_shiny_ball)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.pokemon_catch
+  gamepilot.run_options
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))

@@ -7,6 +7,7 @@ type trigger = Static_encounter_presses.trigger =
   | Talk
   | Poke_flute
   | Walk_up
+  | Talk_then_a
   | Give_sapphire
 
 type plan = {
@@ -26,6 +27,7 @@ type plan = {
   visual_shiny_check : bool;
   cal_ball_row : int;
   park_on_shiny : bool;
+  shiny_ball_row : int option;
   trigger : trigger;
   chipper : Catch_chip_plan.chipper option;
 }
@@ -51,6 +53,16 @@ let read_first ~options ~default_frame_model ~where args =
   let+ mode = W.catch_mode ~where ~options capture args in
   (advances, attempts, capture, model, mode)
 
+(* ["shiny_ball_row": "cal"]: the shiny's catch throws the cal_ball_row ball. *)
+let read_shiny_ball_row ~where ~cal_ball_row ~park_on_shiny args =
+  match J.string_opt ~where "shiny_ball_row" args with
+  | Error e -> Error e
+  | Ok None -> Ok None
+  | Ok (Some "cal") when park_on_shiny ->
+      J.error "%sshiny_ball_row catches the shiny park_on_shiny parks" where
+  | Ok (Some "cal") -> Ok (Some cal_ball_row)
+  | Ok (Some other) -> J.error "%sshiny_ball_row %S is not \"cal\"" where other
+
 (* Fields read last first, as the decoder that raised read them: same error. *)
 let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* (min_advance, max_advance), attempts, capture, frame_model, catch_mode =
@@ -61,6 +73,9 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* trigger = Static_encounter_presses.read_trigger ~where args in
   let* park_on_shiny = J.bool_or ~where ~default:false "park_on_shiny" args in
   let* cal_ball_row = W.resolved_cal_ball_row ~where ~options args in
+  let* shiny_ball_row =
+    read_shiny_ball_row ~where ~cal_ball_row ~park_on_shiny args
+  in
   let* visual_shiny_check = W.visual_shiny_check ~where ~frame_model args in
   let most = W.max_ingame_offset and boot = max_boot_offset_ms in
   let* ingame_offset = opt "ingame_offset" ~low:(-most) ~high:most in
@@ -87,6 +102,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     visual_shiny_check;
     cal_ball_row;
     park_on_shiny;
+    shiny_ball_row;
     trigger = Option.value ~default:trigger listed;
     chipper;
   }
@@ -198,6 +214,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
   in
   let initial_csf_offset = Rng_miss_calibration.saved_csf persistence in
   Rng_calibrated_steps.make ~log ?initial_csf_offset
+    ?shiny_ball_row:plan.shiny_ball_row
     {
       prefix = "Static RNG";
       is_switch;
@@ -217,36 +234,6 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       reset_mode;
       calibrate_miss;
     }
-
-let calibrate_park_miss ~log ~party (pc : Wild_rng.policy_catch_steps) =
-  match Menu_input.run (fun () -> pc.on_miss ~party) with
-  | Ok () -> ()
-  | Error cause ->
-      log
-        ("Static RNG: calibration skipped: "
-        ^ Pokemon_engine.Failure.cause_to_string cause)
-
-let rec park_attempt ~log ~party ~left (pc : Wild_rng.policy_catch_steps) detect
-    =
-  if left <= 0 then Error "Static RNG: no shiny battle in the attempt budget."
-  else if not (pc.find_encounter ()) then
-    Error "Static RNG: could not enter the encounter."
-  else
-    let module Shiny = Frlg_readers.Shiny_encounter_reader in
-    let reading = detect () in
-    log ("Static RNG: " ^ Shiny.format_reading reading);
-    match reading.verdict with
-    | Shiny.Shiny -> Ok "Static RNG: shiny encounter parked at turn 1."
-    | Shiny.Not_shiny ->
-        calibrate_park_miss ~log ~party pc;
-        park_attempt ~log ~party ~left:(left - 1) pc detect
-    | Shiny.Unknown -> park_attempt ~log ~party ~left:(left - 1) pc detect
-
-let park_shiny (steps : Wild_rng.game_steps) ~attempts ~party =
-  match steps.policy_catch with
-  | Some ({ detect_shiny = Some detect; _ } as pc) ->
-      park_attempt ~log:steps.log ~party ~left:attempts pc detect
-  | _ -> Error "Static RNG: parking on a shiny needs visual_shiny_check."
 
 let run game_steps ~attempts (plan : Capture_plan.t) ~party =
   if party >= Capture.party_size then

@@ -42,6 +42,7 @@ type game_steps = {
   read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
   read_orthworm : unit -> bool;
+  read_gym_icon : unit -> Sv_readers.Minimap_gym_icon.icon option;
   move_to_lead_card : unit -> (unit, string) result;
   read_lead_fainted : unit -> bool option;
   submit : Wire.command list -> unit;
@@ -89,13 +90,6 @@ let walk_steps steps ~name : Story_walk.game_steps =
     failed = failed ~name;
   }
 
-let travel_steps steps ~name : Travel_change.game_steps =
-  {
-    walk = walk_steps steps ~name;
-    menu = menu_steps steps ~name;
-    read_ride = steps.read_ride;
-  }
-
 let turn_steps steps ~name : Camera_turn.game_steps =
   {
     read_north = (fun () -> (steps.read_screen ()).north);
@@ -134,6 +128,14 @@ let battle_steps steps ~name : Walk_wild_battle.game_steps =
     now = steps.now;
     failed = failed ~name;
     log = log steps ~name;
+  }
+
+let travel_steps steps ~name : Travel_change.game_steps =
+  {
+    walk = walk_steps steps ~name;
+    menu = menu_steps steps ~name;
+    read_ride = steps.read_ride;
+    wild_battle = battle_steps steps ~name;
   }
 
 let battle_start_steps steps ~name =
@@ -188,6 +190,16 @@ let hold_steps steps ~name ~by ~until ~wild_move ~face_heading :
     log = log steps ~name;
   }
 
+(* The stick held at [stick] on foot, raced against the overworld going (a
+   door's fade). *)
+let push_toward steps ~stick:(x, y) ~hold_ms =
+  match Wire.stick x y with
+  | Error _ -> false
+  | Ok s ->
+      race_story steps
+        [ Wire.press ~left_stick:s ~hold_ms ~cooldown_ms:0 [] ]
+        ~stop:(fun (s : Story_walk.screen) -> not s.overworld)
+
 let end_steps steps ~name ~wild_move : Walk_end.game_steps =
   {
     walk = walk_steps steps ~name;
@@ -196,6 +208,14 @@ let end_steps steps ~name ~wild_move : Walk_end.game_steps =
     orthworm =
       {
         read_orthworm = steps.read_orthworm;
+        now = steps.now;
+        failed = failed ~name;
+        log = log steps ~name;
+      };
+    gym_icon =
+      {
+        read_icon = steps.read_gym_icon;
+        push = push_toward steps;
         now = steps.now;
         failed = failed ~name;
         log = log steps ~name;

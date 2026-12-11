@@ -376,6 +376,7 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_fast_travel_icons = (fun () -> assert_failure "unexpected icon read");
     read_ride = (fun () -> assert_failure "unexpected ride read");
     read_orthworm = (fun () -> assert_failure "unexpected Orthworm read");
+    read_gym_icon = (fun () -> assert_failure "unexpected Gym icon read");
     move_to_lead_card = (fun () -> assert_failure "unexpected menu cursor");
     read_lead_fainted = (fun () -> assert_failure "unexpected lead card read");
     submit;
@@ -513,6 +514,7 @@ let recording_game_steps ?(riding = false) ?(refuse = false) ?ride
       read_fast_travel_icons = (fun () -> assert_failure "unexpected icon read");
       read_ride;
       read_orthworm = (fun () -> assert_failure "unexpected Orthworm read");
+      read_gym_icon = (fun () -> assert_failure "unexpected Gym icon read");
       move_to_lead_card = (fun () -> assert_failure "unexpected menu cursor");
       read_lead_fainted = (fun () -> assert_failure "unexpected lead card read");
       submit = record;
@@ -577,6 +579,43 @@ let test_jump_holds_b _ =
   in
   ignore (walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false walk);
   assert_that !sent (equal_to ~printer:sent_printer [ Jump { hold_ms = 1600 } ])
+
+(* Timed sticks play every move back to back, with no rest after a hold, and
+   go on past a dialog the first move brings up, as the fork's recorded Snow
+   Slope Run (checkpoint 76). *)
+let test_timed_sticks_back_to_back _ =
+  let steps, _ = recording_game_steps ~scene:Scene_after_stick () in
+  let holds = ref [] in
+  let submit cs =
+    List.iter
+      (function
+        | Wire.Press { hold_ms; cooldown_ms; _ } ->
+            holds := !holds @ [ (hold_ms, cooldown_ms) ]
+        | Wire.Wait _ -> ())
+      cs;
+    steps.submit cs
+  in
+  let walk : Sv_rules.Walk_args.t =
+    {
+      by = On_foot;
+      recenter = false;
+      wild_move = None;
+      path =
+        Timed_sticks
+          [
+            { x = 0.; y = 1.; hold_ms = 2412; jump = false };
+            { x = 0.; y = 0.; hold_ms = 3612; jump = false };
+            { x = -1.; y = 1.; hold_ms = 2861; jump = false };
+          ];
+      until = None;
+    }
+  in
+  ignore
+    (walk_known { steps with submit } ~name:"w" ~from:On_foot
+       ~ends_on_foot:false walk);
+  assert_that !holds
+    (equal_to ~printer:[%show: (int * int) list]
+       [ (2412, 0); (3612, 0); (2861, 0) ])
 
 (* A walk that ends looking for Orthworm, reading [frames] one by one (100 ms
    each, then no Orthworm): passes on 2 in a row within 3 s, else
@@ -758,6 +797,8 @@ let travel_cases =
     >:: ride_after_event ~riding:true
           ~sends:(menu_read @ [ Stick { hold_ms = 2000 } ]);
     "a jump stick move holds B with the stick" >:: test_jump_holds_b;
+    "timed sticks play back to back past a dialog"
+    >:: test_timed_sticks_back_to_back;
     "Orthworm on two frames in a row ends the walk" >:: orthworm_twice_in_a_row;
     "Orthworm never twice in a row: walk_no_end" >:: orthworm_never_twice;
     "on foot, a ride walk mounts first (the menu read, Plus, 1.5 s)"
@@ -1063,6 +1104,48 @@ let ensure_overworld_fights_after_intro _ =
          "SV w: won wild battle in 1 turn(s); back in the overworld.";
        ])
 
+(* The ride row's check meets a wild battle: the first X starts one, whose menu
+   shows until the first press in it; X after it opens the main menu, whose
+   ride row reads on foot, and B closes it. *)
+let battle_at_menu_steps g : WT.game_steps =
+  let steps = leg_game_steps g ~cut_ms:0 ~after_cut:ignore in
+  let menu = ref false and xs = ref 0 in
+  let pressed s =
+    g.clock <- g.clock +. 1000.;
+    g.presses <- g.presses @ [ s ]
+  in
+  let send c =
+    match sent_of c with
+    | X ->
+        incr xs;
+        pressed X;
+        if !xs = 1 then g.battle <- true else menu := true
+    | B when !menu ->
+        pressed B;
+        menu := false
+    | _ -> leg_send g c
+  in
+  {
+    steps with
+    read_screen =
+      (fun () ->
+        let s = leg_screen g in
+        { s with overworld = s.overworld && not !menu; menu_open = !menu });
+    read_ride = (fun () -> if !menu then Some Ride_indicator.On_foot else None);
+    submit = List.iter send;
+  }
+
+let ride_check_fights_a_wild_battle _ =
+  let g = leg_game ~cuts:0 in
+  let steps = battle_at_menu_steps g in
+  assert_that
+    (walk_known steps ~name:"w" ~from:On_foot ~ends_on_foot:false (forward Ride)
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
+    (is_ok_and_holds (equal_to ~printer:travel_printer Ride));
+  assert_that g.presses
+    (equal_to ~printer:sent_printer [ X; Another_press; X; B; mount ]);
+  assert_that g.holds (equal_to ~printer:holds_printer [ 2000 ])
+
 let leg_cases =
   [
     "ensure_overworld in a wild battle's intro waits for the menu and fights"
@@ -1074,12 +1157,54 @@ let leg_cases =
     "a talk cuts a ride's leg: the legs left are skipped" >:: leg_ends_at_a_talk;
     "on foot, a leg is held to its end through a lost minimap"
     >:: leg_on_foot_runs_through;
+    "a wild battle where the ride check opens the menu: fought, then the check"
+    >:: ride_check_fights_a_wild_battle;
+  ]
+
+(* [talk_within]: a fake clock that each wait moves on; the screen turns to
+   [later] once [at_ms] have passed. *)
+let watched_steps ~later ~at_ms =
+  let clock = ref 0. in
+  let steps : SW.game_steps =
+    {
+      read_screen =
+        (fun () ->
+          if !clock >= at_ms then later
+          else SW.{ dialog = false; overworld = true });
+      submit = (fun _ -> clock := !clock +. 250.);
+      now = (fun () -> !clock);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  steps
+
+let talk_within_cases =
+  let talk = SW.{ dialog = true; overworld = true } in
+  let scene = SW.{ dialog = false; overworld = false } in
+  let free = SW.{ dialog = false; overworld = true } in
+  [
+    ( "talk_within: a dialog box 1 s in" >:: fun _ ->
+      assert_that
+        (SW.talk_within (watched_steps ~later:talk ~at_ms:1000.) ~limit_ms:3000)
+        (equal_to true) );
+    ( "talk_within: a scene (no minimap) counts as a talk" >:: fun _ ->
+      assert_that
+        (SW.talk_within (watched_steps ~later:scene ~at_ms:0.) ~limit_ms:3000)
+        (equal_to true) );
+    ( "talk_within: the free overworld for the whole watch" >:: fun _ ->
+      assert_that
+        (SW.talk_within (watched_steps ~later:free ~at_ms:0.) ~limit_ms:3000)
+        (equal_to false) );
+    ( "talk_within: a talk after the watch is not seen" >:: fun _ ->
+      assert_that
+        (SW.talk_within (watched_steps ~later:talk ~at_ms:5000.) ~limit_ms:3000)
+        (equal_to false) );
   ]
 
 let () =
   run_test_tt_main
     ("SV story_walk"
-    >::: travel_cases @ dash_cases @ leg_cases
+    >::: travel_cases @ dash_cases @ leg_cases @ talk_within_cases
          @ [
              "a mount the game refuses fails the walk (mount_refused)"
              >:: mount_refused;

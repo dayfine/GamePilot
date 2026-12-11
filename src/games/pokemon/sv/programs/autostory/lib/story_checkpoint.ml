@@ -127,6 +127,7 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
   | Trainer_battle
       {
         heal;
+        partner_heal;
         terastallize;
         confirm_intro;
         end_on_dialog;
@@ -135,8 +136,9 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
         moves;
         partner_moves;
       } ->
-      Trainer_battle_event.run ~backend ~log ~heal ~terastallize ~confirm_intro
-        ~end_on_dialog ~event_timeout_s ~double ~moves ~partner_moves
+      Trainer_battle_event.run ~backend ~log ~heal ~partner_heal ~terastallize
+        ~confirm_intro ~end_on_dialog ~event_timeout_s ~double ~moves
+        ~partner_moves
   | Titan_battle { phases; ends; double_phases; moves; _ } ->
       titan_battle ~backend ~log ~phases ~ends ~double_phases ~moves
   | Olive_roll ->
@@ -250,6 +252,16 @@ let end_save ~log ~save (checkpoint : Sv_engine.Plan.checkpoint) () =
     Ok ())
   else save ()
 
+(* A [skip_if] flag read on the screen as the event comes up
+   ({!Screen_flags}). *)
+let flag_holds ~walk_and_talk flag =
+  let held = ref false in
+  let read (steps : Sv_walk.Walk_and_talk.game_steps) =
+    held := Screen_flags.holds (steps.read_screen ()) flag;
+    Ok ()
+  in
+  match walk_and_talk read with Ok () -> !held | Error _ -> false
+
 let run ?on_event ?save_end ~log ~backend ~l_stick_png ~options ~new_game
     ~change_settings ~map_tutorial ~pick_starter
     ?(rescue_legendary = fun () -> unsupported "rescue_legendary")
@@ -264,7 +276,7 @@ let run ?on_event ?save_end ~log ~backend ~l_stick_png ~options ~new_game
       game_actions =
         game_actions ~options ~new_game ~change_settings ~map_tutorial
           ~pick_starter ~rescue_legendary;
-      flag_holds = (fun _ -> false);
+      flag_holds = flag_holds ~walk_and_talk;
       position = (fun () -> None);
       pose_matches = None;
       move_to_start = None;

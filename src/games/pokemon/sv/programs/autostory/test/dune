@@ -25,3 +25,14 @@
   gamepilot.sv_readers
   gamepilot.sv_autostory
   gamepilot.engine_run))
+
+(test
+ (name test_screen_flags)
+ (modules test_screen_flags)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_walk
+  gamepilot.sv_engine
+  gamepilot.sv_autostory))

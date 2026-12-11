@@ -46,6 +46,10 @@ let build_until ~where word mode stick =
       let mode = Option.value ~default:Directional mode in
       let stick = Option.value ~default:(0., 1.) stick in
       Ok (Some (Dialog_race { mode; stick }))
+  | Some "dialog_if_any", None, None -> Ok (Some Dialog_if_any)
+  | Some "dialog_if_any", _, _ ->
+      F.error "%smode and stick do not belong with \"end\": \"dialog_if_any\"."
+        where
   | Some "enter_door", None, None -> Ok (Some Enter_door)
   | Some "enter_door", _, _ ->
       F.error "%smode and stick do not belong with \"end\": \"enter_door\"."
@@ -62,18 +66,45 @@ let build_until ~where word mode stick =
       F.error
         "%smode and stick do not belong with \"end\": \"orthworm_in_sight\"."
         where
+  | Some "gym_icon_door", None, None ->
+      Ok (Some (Gym_icon_door { aim_offset_px = (0., 0.) }))
+  | Some "gym_icon_door", _, _ ->
+      F.error "%smode and stick do not belong with \"end\": \"gym_icon_door\"."
+        where
   | Some _, _, _ ->
       F.error
-        "%send must be \"dialog\", \"dialog_race\", \"enter_door\", \
-         \"talk_probe\", \"battle\", or \"orthworm_in_sight\"."
+        "%send must be \"dialog\", \"dialog_race\", \"dialog_if_any\", \
+         \"enter_door\", \"talk_probe\", \"battle\", \"orthworm_in_sight\", or \
+         \"gym_icon_door\"."
         where
   | None, Some _, _ -> F.error "%smode needs an \"end\"." where
   | None, None, Some _ ->
       F.error "%sstick needs \"end\": \"dialog_race\"." where
   | None, None, None -> Ok None
 
-(* [end]: ["dialog"], ["dialog_race"], ["enter_door"], ["talk_probe"],
-   ["orthworm_in_sight"], ["battle"] after a
+let aim_offset_opt ~where args =
+  match List.assoc_opt "aim_offset_px" args with
+  | None -> Ok None
+  | Some (`List [ a; b ]) -> (
+      match (num_of_json a, num_of_json b) with
+      | Some x, Some y when Float.is_finite x && Float.is_finite y ->
+          Ok (Some (x, y))
+      | _ -> F.error "%saim_offset_px must be [dx, dy] numbers." where)
+  | Some _ -> F.error "%saim_offset_px must be [dx, dy] numbers." where
+
+(* [aim_offset_px] only with ["gym_icon_door"]. *)
+let with_aim ~where aim until =
+  match (aim, until) with
+  | Some aim_offset_px, Some (Gym_icon_door _) ->
+      Ok (Some (Gym_icon_door { aim_offset_px }))
+  | Some _, _ ->
+      F.error "%saim_offset_px belongs with \"end\": \"gym_icon_door\"." where
+  | None, until -> Ok until
+
+(* [end]: ["dialog"], ["dialog_race"], ["dialog_if_any"], ["enter_door"],
+   ["talk_probe"],
+   ["orthworm_in_sight"], ["gym_icon_door"] (with an optional
+   [aim_offset_px]), ["battle"] after a
    [route] alone, or left out for the path alone (a ride or a dash ends in no
    dialog); [mode]: ["directional"], the default, or ["directional_spam_a"],
    only with an [end]. *)
@@ -81,7 +112,9 @@ let until ~where args =
   let* word = F.string_opt ~where "end" args in
   let* mode = mode ~where args in
   let* stick = stick_opt ~where args in
-  build_until ~where word mode stick
+  let* aim = aim_offset_opt ~where args in
+  let* until = build_until ~where word mode stick in
+  with_aim ~where aim until
 
 (* [by]: ["on_foot"], the default, ["ride"], or ["dash"]; ["swim"],
    ["high_jump"], ["glide"] and ["climb"] have no movement yet and are refused.
@@ -162,37 +195,56 @@ let rec decode_stick_moves ~where idx acc = function
       let* m = decode_stick_move ~where idx item in
       decode_stick_moves ~where (idx + 1) (m :: acc) rest
 
-let sticks_path ~where args =
+(* [key]'s stick moves: ["sticks"] (rests between, a dialog stops them) or
+   ["timed_sticks"] (back to back, as recorded), the same items. *)
+let sticks_path ~where ~key make args =
   if has_field "map" args then
     F.error "%s\"map\" only belongs with \"route\"." where
   else
-    match List.assoc_opt "sticks" args with
+    match List.assoc_opt key args with
     | Some (`List items) ->
         let+ moves = decode_stick_moves ~where 0 [] items in
-        Sticks moves
-    | _ -> F.error "%ssticks must be a list of stick moves." where
+        make moves
+    | _ -> F.error "%s%s must be a list of stick moves." where key
 
 (* One path: [legs] ([[heading degrees, walk ms]] each, a compass bearing), a
    [route] on a [map] (an optional [start], [[x, y]], where the walk begins on
-   it), or [sticks]. *)
+   it), [sticks], or [timed_sticks]. *)
 let path ~where args =
-  match
-    (has_field "legs" args, has_field "route" args, has_field "sticks" args)
-  with
-  | true, false, false ->
+  let given =
+    List.filter
+      (fun key -> has_field key args)
+      [ "legs"; "route"; "sticks"; "timed_sticks" ]
+  in
+  match given with
+  | [ "legs" ] ->
       if has_field "map" args then
         F.error "%s\"map\" only belongs with \"route\"." where
       else
         let+ legs = Engine_plan_format.Stick_leg_decode.legs ~where args in
         Legs legs
-  | false, true, false -> Route_path_decode.route_path ~where args
-  | false, false, true -> sticks_path ~where args
-  | false, false, false ->
-      F.error "%sneeds \"legs\", \"route\", or \"sticks\"." where
-  | _ -> F.error "%sgive only one of \"legs\", \"route\", or \"sticks\"." where
+  | [ "route" ] -> Route_path_decode.route_path ~where args
+  | [ "sticks" ] -> sticks_path ~where ~key:"sticks" (fun m -> Sticks m) args
+  | [ "timed_sticks" ] ->
+      sticks_path ~where ~key:"timed_sticks" (fun m -> Timed_sticks m) args
+  | [] ->
+      F.error "%sneeds \"legs\", \"route\", \"sticks\", or \"timed_sticks\"."
+        where
+  | _ ->
+      F.error
+        "%sgive only one of \"legs\", \"route\", \"sticks\", or \
+         \"timed_sticks\"."
+        where
 
-let is_route = function Route _ -> true | Legs _ | Sticks _ -> false
-let is_sticks = function Sticks _ -> true | Legs _ | Route _ -> false
+let is_route = function Route _ -> true | _ -> false
+let is_sticks = function Sticks _ | Timed_sticks _ -> true | _ -> false
+
+(* A walk that may pass with no talk stands on its arrival alone: its route's
+   last waypoint is a confirm one, read twice at the pin (Confirm_arrival). *)
+let ends_confirmed = function
+  | Route { waypoints; _ } -> (
+      match List.rev waypoints with w :: _ -> w.confirm | [] -> false)
+  | Legs _ | Sticks _ | Timed_sticks _ -> false
 
 (* A dash already dashes every move; on foot there is no ride to dash. *)
 let check_dash_from ~where args ~by path =
@@ -204,25 +256,14 @@ let check_dash_from ~where args ~by path =
       F.error "%s\"dash_from_px\" needs a \"route\"." where
   | Ride -> Ok ()
 
+(* Every field a walk may give. *)
+let walk_fields =
+  String.split_on_char ' '
+    "legs route sticks timed_sticks by recenter map start dash_from_px end \
+     mode stick aim_offset_px wild_move"
+
 let walk ~where args =
-  let* () =
-    known_fields_only ~where
-      [
-        "legs";
-        "route";
-        "sticks";
-        "by";
-        "recenter";
-        "map";
-        "start";
-        "dash_from_px";
-        "end";
-        "mode";
-        "stick";
-        "wild_move";
-      ]
-      args
-  in
+  let* () = known_fields_only ~where walk_fields args in
   let* by = travel ~where args in
   let* recenter = F.bool_or ~where ~default:false "recenter" args in
   let* path = path ~where args in
@@ -231,7 +272,7 @@ let walk ~where args =
   match (by, until) with
   (* A ride into a scene that starts by itself on arrival would want an end
      kind for a trigger scene, not a ride that ends in a dialog. *)
-  | (Ride | Ride_dash), Some (Dialog _ | Dialog_race _) ->
+  | (Ride | Ride_dash), Some (Dialog _ | Dialog_race _ | Dialog_if_any) ->
       F.error
         "%sa ride does not end in a dialog: ride to the spot, then walk on \
          foot to the talk."
@@ -241,7 +282,13 @@ let walk ~where args =
      it (Walk_args.Battle). *)
   | _, Some Battle when not (is_route path) ->
       F.error "%s\"end\": \"battle\" needs a \"route\"." where
-  (* Sticks are indoor moves, where the ride does not dash. *)
+  | _, Some Dialog_if_any when not (ends_confirmed path) ->
+      F.error
+        "%s\"end\": \"dialog_if_any\" needs a \"route\" whose last waypoint \
+         has \"confirm\": true, so a walk with no talk passes on a confirmed \
+         arrival."
+        where
+  (* Stick moves play camera-relative holds; a dash wants a heading. *)
   | Ride_dash, _ when is_sticks path ->
       F.error "%sby \"dash\" needs \"legs\" or a \"route\"." where
   | _ ->

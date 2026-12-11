@@ -19,16 +19,23 @@ type route = {
   dash_from_px : float option;
 }
 
-type path = Legs of leg list | Route of route | Sticks of stick_move list
+type path =
+  | Legs of leg list
+  | Route of route
+  | Sticks of stick_move list
+  | Timed_sticks of stick_move list
+
 type mode = Directional | Directional_spam_a
 
 type until =
   | Dialog of mode
   | Dialog_race of { mode : mode; stick : float * float }
+  | Dialog_if_any
   | Enter_door
   | Talk_probe
   | Battle
   | Orthworm_in_sight
+  | Gym_icon_door of { aim_offset_px : float * float }
 
 type t = {
   by : travel;
@@ -88,10 +95,14 @@ let until_words = function
   | Some (Dialog mode) -> [ "until dialog"; mode_name mode ]
   | Some (Dialog_race { mode; stick = x, y }) ->
       [ Printf.sprintf "until dialog_race(%.1f,%.1f)" x y; mode_name mode ]
+  | Some Dialog_if_any -> [ "until dialog_if_any" ]
   | Some Enter_door -> [ "until enter_door" ]
   | Some Talk_probe -> [ "until talk_probe" ]
   | Some Battle -> [ "until battle" ]
   | Some Orthworm_in_sight -> [ "until orthworm_in_sight" ]
+  | Some (Gym_icon_door { aim_offset_px = 0., 0. }) -> [ "until gym_icon_door" ]
+  | Some (Gym_icon_door { aim_offset_px = x, y }) ->
+      [ Printf.sprintf "until gym_icon_door(%g,%g)" x y ]
 
 let waypoint_text (w : waypoint) =
   Printf.sprintf "%s(%.0f,%.0f)%s" w.name w.pin.x w.pin.y
@@ -112,6 +123,7 @@ let path_words = function
          @ List.map waypoint_text waypoints
          @ Option.to_list (Option.map dash_from_text dash_from_px))
   | Sticks moves -> List.map stick_text moves
+  | Timed_sticks moves -> "timed" :: List.map stick_text moves
 
 let travel_words = function
   | On_foot -> []

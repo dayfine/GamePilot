@@ -68,6 +68,9 @@ type game_steps = {
   read_orthworm : unit -> bool;
       (** {!Sv_readers.Orthworm_in_sight.shown} on a fresh frame, for a walk's
           ["end": "orthworm_in_sight"]. *)
+  read_gym_icon : unit -> Sv_readers.Minimap_gym_icon.icon option;
+      (** {!Sv_readers.Minimap_gym_icon.read} on a fresh frame, for a walk's
+          ["end": "gym_icon_door"]. *)
   move_to_lead_card : unit -> (unit, string) result;
       (** {!Sv_actions.Main_menu_cursor.to_lead_card}, while the lead is Auto
           Healed after a wild battle it fainted in ({!Lead_auto_heal}). *)

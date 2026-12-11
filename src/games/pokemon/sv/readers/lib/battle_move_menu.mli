@@ -14,3 +14,12 @@ val read : Effects.measurements -> int option
     another navy (or dark and even, over sand); else the one red pill's slot (a
     0-PP move under the cursor). A row under a red pill may be merely dim and
     lightly textured. *)
+
+val pills_with_digits : Effects.measurements -> int list
+(** The slots whose PP pill shows digits (["10/10"]), in order. *)
+
+val shown_with_pp : Effects.measurements -> int option
+(** {!read}, only with PP digits on slot 2's or slot 3's pill. An action menu
+    with its cursor on Battle can read as this menu on slot 1, and only those
+    two pills lie over its plain rows. A move menu of one or two moves is not
+    read; neither is one whose pills 2 and 3 went unmeasured. *)

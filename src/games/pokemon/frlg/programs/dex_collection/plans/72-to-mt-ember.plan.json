@@ -25,13 +25,7 @@
         "kind": "route",
         "action": "run",
         "args": {
-          "target": {
-            "map": "VermilionCity",
-            "tiles": [
-              [24, 32]
-            ],
-            "facing": "south"
-          }
+          "target": {"place": "vermilion_harbor_sailor"}
         },
         "why": "South and east through Vermilion City to the harbor dock, directly above the Seagallop sailor (24, 33), facing him."
       },

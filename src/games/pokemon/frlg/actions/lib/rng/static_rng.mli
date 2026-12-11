@@ -13,6 +13,7 @@ type trigger = Static_encounter_presses.trigger =
   | Talk
   | Poke_flute
   | Walk_up
+  | Talk_then_a
   | Give_sapphire
 
 type plan = {
@@ -46,6 +47,11 @@ type plan = {
           [--options cal_ball_row=N]). *)
   park_on_shiny : bool;
       (** Leave the battle at turn 1 when the intro confirms a shiny. *)
+  shiny_ball_row : int option;
+      (** With ["shiny_ball_row": "cal"], [Some cal_ball_row]: the catch of an
+          intro that may be shiny throws that row's ball (a Master Ball for a
+          roamer, which flees on its first turn) in place of the plan's
+          ["ball"]. Not with [park_on_shiny]. *)
   trigger : trigger;
       (** What starts the encounter ([Talk] by default), which also picks the
           in-game timing. *)
@@ -75,10 +81,8 @@ val decode :
     trigger comes from {!Static_targets} in place of ["trigger"]. *)
 
 val press_sequence : trigger -> Frlg_rng.Switch_rng_calibration.press_sequence
-(** The calibration's press sequence for [trigger]: [Talk] learns
-    {!Frlg_rng.Switch_rng_calibration.Static_talk}'s in-game offset,
-    [Poke_flute] {!Frlg_rng.Switch_rng_calibration.Static_poke_flute}'s,
-    [Walk_up] {!Frlg_rng.Switch_rng_calibration.Static_walk_up}'s. *)
+(** The calibration's press sequence that learns [trigger]'s in-game offset
+    ({!Static_encounter_presses.press_sequence}): one per trigger. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** Applies a persisted per-console Switch calibration entry to [plan]: its boot
@@ -138,11 +142,6 @@ val run :
     with [party] members via {!Wild_rng.run}, resetting on visual misses,
     non-shiny catches or a shiny the catch did not get, until a shiny is
     confirmed on Summary. *)
-
-val park_shiny :
-  Wild_rng.game_steps -> attempts:int -> party:int -> (string, string) result
-(** Calibrate visual misses and stop at turn 1 on a confirmed shiny encounter.
-*)
 
 val failure_code : Wild_rng.end_ -> string option
 (** [None] for {!Wild_rng.Shiny}; a short machine code for every failure end. *)

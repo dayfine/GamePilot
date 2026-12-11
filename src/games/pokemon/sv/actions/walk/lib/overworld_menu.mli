@@ -55,14 +55,21 @@ type opened =
   | Menu_opened  (** The main menu. *)
   | Dialog_shown
       (** A dialog box showed instead: a talk or a scene the game started. *)
+  | Battle_shown
+      (** A wild battle's menu showed instead: the battle began as X was
+          pressed. *)
 
-val open_menu_unless_dialog :
-  game_steps -> (opened, Engine_run.Failure.cause) result
-(** {!open_menu}, ended at once by a dialog box: no press after it shows. *)
+val open_menu_unless_interrupted :
+  game_steps ->
+  battle_shown:(unit -> bool) ->
+  (opened, Engine_run.Failure.cause) result
+(** {!open_menu}, ended at once by a dialog box or, off the overworld, by a wild
+    battle [battle_shown] reads: no press after either shows. *)
 
 val open_map : game_steps -> (unit, Engine_run.Failure.cause) result
-(** Y, and Y again if the map has not shown within 5 s; [map_failed] when it has
-    not shown 5 s after the second. *)
+(** Y, and Y again if the map has not shown within 5 s and the overworld still
+    shows; [map_failed] when it has not shown 5 s after the second, or the
+    overworld has gone (a wild battle began) with no map. *)
 
 val clear_map_tutorial : game_steps -> (unit, Engine_run.Failure.cause) result
 (** A on each page of the map's tutorial while one shows, at most 4; then

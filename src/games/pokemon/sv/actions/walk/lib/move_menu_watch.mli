@@ -1,10 +1,11 @@
 (** Which moves a wild battle's move menu refused this turn, after the cursor
     went to the walk's first move ({!start}). A cursor slot whose menu is still
     up {!refuse_ms} after its first A is refused (no PP, or disabled), and the
-    cursor goes Down to the next slot. Each slot is tried once a turn; the tries
-    restart once the menu has gone for {!gap_ms}. GamePilot's own: the fork's
-    walk battles (PokemonSV_WorldNavigation.cpp) press A on the cursor's move,
-    Down after 3 tries of a move, and never give up. *)
+    cursor goes Down, at most to slot 3 from the first move. Each slot is tried
+    once a turn; the tries restart once the menu has gone for {!gap_ms}.
+    GamePilot's own: the fork's walk battles (PokemonSV_WorldNavigation.cpp)
+    press A on the cursor's move, Down after 3 tries of a move, and never give
+    up. *)
 
 type t
 (** The move to start on, the cursor's slot and since when A has been pressed on
@@ -14,7 +15,7 @@ type t
 type step =
   | Press_a  (** the cursor's move: A (again, as A can drop on the menu) *)
   | Next_slot  (** the cursor's move was refused: Down to the next slot *)
-  | All_refused  (** every move was refused: the fight cannot go on *)
+  | All_refused  (** every move (from the first) was refused: flee *)
   | Up_to_first  (** the cursor is below the first move: Up *)
   | Down_to_first  (** the cursor is above the first move: Down *)
 

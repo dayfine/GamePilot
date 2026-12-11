@@ -1,0 +1,41 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "79-switch-yanma",
+    "title": "From anywhere outdoors in Kanto: Yanma in Six Island's Ruin Valley (10% grass, Lv 18) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {"id": "yanma", "fragment": "vermilion_to_ferry_sailor"},
+      {"id": "yanma", "fragment": "seagallop_to_sevii", "args": {"island": "SixIsland", "harbor": "six_island_harbor_sailor"}},
+      {
+        "id": "yanma",
+        "fragment": "sevii_wild_rng_grass_catch",
+        "args": {
+          "spot": "ruin_valley_east_grass",
+          "location": "ruin_valley",
+          "species": "yanma"
+        }
+      },
+      {
+        "id": "yanma",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
+          "island": "SixIsland",
+          "landing": "six_island_center_outside",
+          "harbor": "six_island_harbor_sailor",
+          "species": "yanma"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Needs the Rainbow Pass with Six Island visited (sevii_story 15a), Fly (--options fly_slot=N) and Surf. The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Vermilion's PC. The walk enters the valley's grass two tiles deep, so few wild battles are met there."
+  }
+}

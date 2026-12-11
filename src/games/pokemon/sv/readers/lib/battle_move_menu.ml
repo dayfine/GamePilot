@@ -80,3 +80,22 @@ let read m =
   match Battle_slot_menu.read layout m ~greyed:(red_pill_slots m) with
   | Some slot -> Some slot
   | None -> zero_pp_cursor m
+
+(* A pill shows its PP digits ("10/10") when its channels' standard
+   deviations sum to this much: a plain row, as an action menu's Bag and Run
+   rows put under pills 2 and 3, sums to far less. *)
+let pp_digits_stddev_min = 95.
+
+let digits_shown m slot =
+  match Switch.Solid_color.stats m (pill_id slot) with
+  | Some s -> Switch.Solid_color.sum s.stddev >= pp_digits_stddev_min
+  | None -> false
+
+let pills_with_digits m =
+  List.filter (digits_shown m) (List.init layout.slot_count Fun.id)
+
+let shown_with_pp m =
+  match read m with
+  | Some s when List.exists (fun slot -> slot >= 2) (pills_with_digits m) ->
+      Some s
+  | _ -> None

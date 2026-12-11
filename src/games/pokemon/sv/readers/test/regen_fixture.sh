@@ -239,7 +239,41 @@
 # each redacted to the probed box by redact_frame.py with KEEP
 # 'sv\.minimap_destination') probed with Minimap_destination_marker
 # (write_probe_spec.exe destination-marker), the two templates beside the
-# spec, shifted as the radar's.
+# spec, shifted as the radar's. And fixtures/battle-move-pp.probes.jsonl and
+# its .shifted.probes.jsonl: images/battle-move-pp (console A's run frames of
+# 2026-12-03 to 12-11: move menus, Scarlet in Traditional Chinese at 1080p on
+# a court and Violet in English, at 1080p on a plain and 640 wide on grass,
+# Iono's stage, Montenevera's gym and Ryme's double, the cursor on slots 0 to
+# 2 and on a move with no PP; action menus with the cursor on Battle, four at
+# 1080p from failure.png or a capture (Ryme's double, the Olive Roll arena, a
+# Team Star base, a field at night), and Ryme's target screen; PNG, each
+# redacted to the probed boxes by redact_frame.py with KEEP 'sv\.battle_')
+# probed with Battle_menu's and Battle_move_menu's rows and PP pills
+# (write_probe_spec.exe battle-menu), shifted as the radar's.
+# fixtures/battle-move-pp-wire.probes.jsonl is not remade here: it holds
+# readings console A's daemon measured in Ryme's double (10.03 testing-4 to
+# 19, 2026-12-10), cut from the runs' wire logs, each frame's battle-menu
+# probes: the 30 move menus (cursor on slot 0, 2 or 3) whose pills 2 and 3
+# are least textured and the 30 action menus whose are most.
+# And fixtures/battle-blackout.probes.jsonl and
+# its .shifted.probes.jsonl: images/battle-blackout (console A's run frames
+# of 2026-12-06 to 12-10, 640 wide: the loss's line on black, printing and
+# finished, in English and Traditional Chinese, and what is no loss: the
+# battle, its fade, black with and without the Center's compass, the nurse at
+# the Center, a won battle's banner and talk; PNG, each redacted to the probed
+# boxes by redact_frame.py with KEEP
+# 'sv\.(battle_party_menu|battle_menu|dialog)') probed with Battle_blackout's
+# boxes (write_probe_spec.exe blackout), shifted as the radar's. The actions'
+# test_battle_blackout reads them. And fixtures/gym-icon.probes.jsonl and its
+# .shifted.probes.jsonl: images/minimap-gym-icon (1080p failure.png of console
+# A's 09.09 and 11.01 Glaseado runs of 2026-12-10 and 12-11 with the Gym's icon
+# on the minimap, and what must not read: Ice and Water Tera raid crystals on a
+# minimap, a battle's opening flash, a 640-wide scene flash; PNG, each
+# redacted to the probed box by redact_frame.py with KEEP 'sv\.minimap_gym')
+# with images/minimap-destination-marker's frames, probed with
+# Minimap_gym_icon (write_probe_spec.exe gym-icon), the template beside the
+# spec, shifted as the radar's. The template is gym-se-near.png's crop at
+# (1765, 921), 33x34.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -676,3 +710,43 @@ cp "$here"/images/minimap-destination-marker/*.png "$dm/frames"
   "$dm/shifted" $(ls *.png))
 (cd "$dm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/destination-marker.shifted.probes.jsonl"
+
+bv="$work/battle-move-pp"
+mkdir -p "$bv/shifted"
+for dir in "$bv" "$bv/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" battle-menu > "$dir/spec.json"
+done
+cp "$here"/images/battle-move-pp/*.png "$bv"
+(cd "$bv" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/battle-move-pp.probes.jsonl"
+(cd "$here/images/battle-move-pp" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$bv/shifted" $(ls *.png))
+(cd "$bv/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/battle-move-pp.shifted.probes.jsonl"
+bbo="$work/battle-blackout"
+mkdir -p "$bbo/shifted"
+for dir in "$bbo" "$bbo/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" blackout > "$dir/spec.json"
+done
+cp "$here"/images/battle-blackout/*.png "$bbo"
+(cd "$bbo" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/battle-blackout.probes.jsonl"
+(cd "$here/images/battle-blackout" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$bbo/shifted" $(ls *.png))
+(cd "$bbo/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/battle-blackout.shifted.probes.jsonl"
+
+gi="$work/gym-icon"
+mkdir -p "$gi/frames" "$gi/shifted"
+for dir in "$gi" "$gi/shifted"; do
+  cp games/pokemon/sv/assets/templates/gym_badge_ice.png "$dir"
+  "_build/default/$here/write_probe_spec.exe" gym-icon > "$dir/spec.json"
+done
+cp "$here"/images/minimap-gym-icon/*.png "$here"/images/minimap-destination-marker/*.png \
+  "$gi/frames"
+(cd "$gi" && "$tool" --spec spec.json --viewport native $(ls -d frames/*.png)) \
+  > "$here/fixtures/gym-icon.probes.jsonl"
+(cd "$gi/frames" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$gi/shifted" $(ls *.png))
+(cd "$gi/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/gym-icon.shifted.probes.jsonl"

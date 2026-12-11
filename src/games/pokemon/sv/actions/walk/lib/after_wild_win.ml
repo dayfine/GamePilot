@@ -73,6 +73,23 @@ let rec go_through steps ~start ~quiet_since =
         Input.wait steps.submit poll_ms;
         go_through steps ~start ~quiet_since:(Some since)
 
+let hold_ms = 1000
+let hold_poll_ms = 250
+
+(* The overworld on every look for [hold_ms]: a fire move's flames cross the
+   minimap's ball box for about 0.5 s and read as the overworld mid-turn, where
+   the overworld after a win stays. GamePilot's own: the fork's walk battles
+   take one look. *)
+let held steps =
+  let start = steps.now () in
+  let rec look () =
+    elapsed_since steps start hold_ms
+    ||
+    (Input.wait steps.submit hold_poll_ms;
+     (steps.read_screen ()).overworld && look ())
+  in
+  look ()
+
 let rec watch steps ~start ~watch_ms =
   let* answered = answer_level_up steps in
   if answered || (steps.read_screen ()).dialog then (
@@ -96,6 +113,10 @@ let answer_shown steps =
     steps.log "an evolution or a move to learn during the walk; answered.";
     Result.map (fun () -> true) (go_through steps ~start ~quiet_since:None))
   else Ok false
+
+(* Not held: an evolution or a move to learn after a real win is answered
+   here, as the fight's B on it would cancel an evolution. *)
+let over steps = if held steps then Ok true else answer_shown steps
 
 let clear_dialog steps =
   steps.log

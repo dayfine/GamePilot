@@ -1,0 +1,42 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "84-switch-heracross",
+    "title": "From anywhere outdoors in Kanto: Heracross in Six Island's Pattern Bush (20% grass, Lv 15-30) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {"id": "heracross", "fragment": "vermilion_to_ferry_sailor"},
+      {"id": "heracross", "fragment": "seagallop_to_sevii", "args": {"island": "SixIsland", "harbor": "six_island_harbor_sailor"}},
+      {"id": "heracross", "fragment": "six_island_water_path_north"},
+      {
+        "id": "heracross",
+        "fragment": "sevii_wild_rng_grass_catch",
+        "args": {
+          "spot": "pattern_bush_east_grass",
+          "location": "pattern_bush",
+          "species": "heracross"
+        }
+      },
+      {
+        "id": "heracross",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
+          "island": "SixIsland",
+          "landing": "six_island_center_outside",
+          "harbor": "six_island_harbor_sailor",
+          "species": "heracross"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Needs the Rainbow Pass with Six Island visited (sevii_story 15a), Fly (--options fly_slot=N) and Surf. The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Vermilion's PC. The walk surfs up the Water Path to Green Path and fights Pattern Bush's trainers on its way."
+  }
+}
