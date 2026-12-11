@@ -558,12 +558,12 @@ let () =
                  ~plan:cortondo_gym_battle_plan "cortondo_gym_battle.wire.jsonl"
                  ~line:2116 ~subscribe_id:11;
            "recorded Kitakami bus stop to Mossui Town (up to its first sized \
-            camera push)"
+            camera turn)"
            >:: replay_to_sized_turn ~new_probes:party_cards
                  ~plan:bus_stop_to_mossui_plan "bus_stop_to_mossui.wire.jsonl"
                  ~line:265;
            "recorded Blueberry Academy entrance (up to its first sized camera \
-            push)"
+            turn)"
            >:: sized_turn_with_wild_check ~plan:academy_entrance_plan
                  "academy_entrance.wire.jsonl" ~line:49;
            "recorded Terarium (ticket gates, tunnel, Lacey's tour)"
