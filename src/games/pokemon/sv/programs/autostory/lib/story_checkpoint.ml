@@ -22,7 +22,7 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
       | Titan_battle _ | Olive_roll | Star_barrage _ | Fly _
       | Fly_to_overlapping_flypoint | Remember_moves _ | Lead_with _
       | Party_check _ | Mash_until_white_triangle _ | Mash_until_prompt _
-      | Mart _ ) ->
+      | Talk_refusing_choice _ | Mart _ ) ->
       true
   | Talk -> true
   | Save | Answer _ | Scene | Named_action _ | Game Opening_movie -> false
@@ -164,8 +164,8 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
       mash_until_white_triangle ~backend ~button ~limit_ms
   | Mart order -> walk_and_talk (mart ~name ~picture:backend.viewport order)
   | Opening_movie | Walk _ | Press_button _ | Mash_button _
-  | Mash_until_overworld _ | Mash_until_prompt _ | Open_menu | Ensure_overworld
-  | Dismount ->
+  | Mash_until_overworld _ | Mash_until_prompt _ | Talk_refusing_choice _
+  | Open_menu | Ensure_overworld | Dismount ->
       Error
         (Engine_run.Failure.cause ~repeats:false "dispatch"
            "a walk or talk action reached the battle and travel dispatch")
@@ -219,6 +219,9 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
            ~stop_on_overworld)
   | Mash_until_prompt { settle_ms; limit_ms } ->
       walk_and_talk (mash_until_prompt ~name ~settle_ms ~limit_ms)
+  | Talk_refusing_choice { wait_for_talk; limit_ms } ->
+      walk_and_talk
+        (Walk_and_talk.talk_refusing_choice ~name ~wait_for_talk ~limit_ms)
   | Open_menu -> walk_and_talk (Walk_and_talk.open_menu ~name)
   | Ensure_overworld -> walk_and_talk (Walk_and_talk.ensure_overworld ~name)
   | Dismount -> dismount ~walk_and_talk ~travel ~name

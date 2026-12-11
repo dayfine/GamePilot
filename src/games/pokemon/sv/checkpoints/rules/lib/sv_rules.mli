@@ -199,6 +199,10 @@ module Action : sig
         (** A plan's [mash_until_prompt]: A on each finished dialog line until a
             box has stayed without its advance arrow for [settle_ms] (a choice
             prompt); fails after [limit_ms] (defaults 2000 and 60000). *)
+    | Talk_refusing_choice of { wait_for_talk : bool; limit_ms : int }
+        (** A plan's [talk_refusing_choice]: a talk cleared with A that fails if
+            it offers a choice, backing out with B; fails after [limit_ms]
+            (default 60000). *)
     | Mart of Mart_order.t
         (** A plan's [mart]: standing at a Pokémon Center's counter, buy
             {!Mart_order.t}'s lines from its shop, as the fork's Mass Purchase

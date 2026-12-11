@@ -151,6 +151,7 @@ module Action = struct
     | Party_check of { slots : party_slot list }
     | Mash_until_white_triangle of { button : button; limit_ms : int }
     | Mash_until_prompt of { settle_ms : int; limit_ms : int }
+    | Talk_refusing_choice of { wait_for_talk : bool; limit_ms : int }
     | Mart of Mart_order.t
 
   let list_text label words =
@@ -187,6 +188,9 @@ module Action = struct
     | Mash_until_prompt { settle_ms; limit_ms } ->
         Printf.sprintf "mash_until_prompt (settle %dms, limit %dms)" settle_ms
           limit_ms
+    | Talk_refusing_choice { wait_for_talk; limit_ms } ->
+        Printf.sprintf "talk_refusing_choice (wait_for_talk %b, limit %dms)"
+          wait_for_talk limit_ms
     | Open_menu -> "open_menu"
     | Ensure_overworld -> "ensure_overworld"
     | Dismount -> "dismount"

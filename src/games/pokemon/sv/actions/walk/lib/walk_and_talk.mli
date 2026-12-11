@@ -51,6 +51,17 @@ val mash_until_overworld :
     [true], races the mash batch and cancels on the first overworld frame
     without dialog. *)
 
+val talk_refusing_choice :
+  game_steps ->
+  name:string ->
+  wait_for_talk:bool ->
+  limit_ms:int ->
+  (unit, Engine_run.Failure.cause) result
+(** A plan's [talk_refusing_choice] ({!Talk_refusing_choice.run}): a talk,
+    started with A or with [wait_for_talk] by the game, cleared with A to the
+    overworld; a Yes/No or a talk's menu is backed out of with B and fails with
+    [choice_refused]. *)
+
 val talk : game_steps -> name:string -> (unit, Engine_run.Failure.cause) result
 (** A plan's built-in [talk] ({!Story_walk.talk}): A to whoever the player faces
     until a dialog box shows ([talk_failed] after 5 presses), then A mashed

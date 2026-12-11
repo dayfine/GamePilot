@@ -377,6 +377,7 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_ride = (fun () -> assert_failure "unexpected ride read");
     read_orthworm = (fun () -> assert_failure "unexpected Orthworm read");
     read_gym_icon = (fun () -> assert_failure "unexpected Gym icon read");
+    read_talk_menu = (fun () -> assert_failure "unexpected talk menu read");
     move_to_lead_card = (fun () -> assert_failure "unexpected menu cursor");
     read_lead_fainted = (fun () -> assert_failure "unexpected lead card read");
     submit;
@@ -515,6 +516,7 @@ let recording_game_steps ?(riding = false) ?(refuse = false) ?ride
       read_ride;
       read_orthworm = (fun () -> assert_failure "unexpected Orthworm read");
       read_gym_icon = (fun () -> assert_failure "unexpected Gym icon read");
+      read_talk_menu = (fun () -> assert_failure "unexpected talk menu read");
       move_to_lead_card = (fun () -> assert_failure "unexpected menu cursor");
       read_lead_fainted = (fun () -> assert_failure "unexpected lead card read");
       submit = record;

@@ -5,6 +5,7 @@ type screen = {
   dialog : Sv_readers.Dialog_box.t;
   grey_box : bool;
   overworld : bool;
+  yes_no : bool;
   map : Sv_readers.Map_screen.t;
   map_region : Sv_readers.Map_region.t option;
   place_menu : Sv_readers.Map_place_menu.t;
@@ -17,6 +18,7 @@ let nothing =
     dialog = No_dialog;
     grey_box = false;
     overworld = false;
+    yes_no = false;
     map = Not_shown;
     map_region = None;
     place_menu = No_menu;
@@ -43,6 +45,7 @@ type game_steps = {
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
   read_orthworm : unit -> bool;
   read_gym_icon : unit -> Sv_readers.Minimap_gym_icon.icon option;
+  read_talk_menu : unit -> bool;
   move_to_lead_card : unit -> (unit, string) result;
   read_lead_fainted : unit -> bool option;
   submit : Wire.command list -> unit;

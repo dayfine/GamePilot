@@ -246,6 +246,7 @@ type action = Sv_rules.Action.t =
   | Party_check of { slots : party_slot list }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
   | Mash_until_prompt of { settle_ms : int; limit_ms : int }
+  | Talk_refusing_choice of { wait_for_talk : bool; limit_ms : int }
   | Mart of mart_order
 [@@deriving show]
 
@@ -1658,6 +1659,23 @@ let prompt_cases =
           "button is not a known field.";
   ]
 
+let refusing_choice_cases =
+  [
+    "the default: A starts the talk, the fork's 60 s"
+    >:: decodes_to "talk_refusing_choice" {|{}|}
+          (Talk_refusing_choice { wait_for_talk = false; limit_ms = 60_000 });
+    "a talk the game starts, a limit of its own"
+    >:: decodes_to "talk_refusing_choice"
+          {|{"wait_for_talk": true, "limit_ms": 30000}|}
+          (Talk_refusing_choice { wait_for_talk = true; limit_ms = 30_000 });
+    "a zero limit refused"
+    >:: refused "talk_refusing_choice" {|{"limit_ms": 0}|}
+          "limit_ms must be positive.";
+    "a settle refused: the choice is read, not timed"
+    >:: refused "talk_refusing_choice" {|{"settle_ms": 2000}|}
+          "settle_ms is not a known field.";
+  ]
+
 let dialog_if_any_cases =
   [
     "dialog_if_any after a route ending on a confirm waypoint"
@@ -1718,6 +1736,7 @@ let () =
     ("SV plan format"
     >::: decode_cases @ dialog_if_any_cases @ battle_cases @ titan_cases
          @ barrage_cases @ remember_cases @ white_triangle_cases @ prompt_cases
+         @ refusing_choice_cases
          @ [
              enter_door_case;
              gym_icon_door_text_case;
