@@ -42,6 +42,8 @@ type game_steps = {
   read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
   read_orthworm : unit -> bool;
+  move_to_lead_card : unit -> (unit, string) result;
+  read_lead_fainted : unit -> bool option;
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
   now : unit -> float;
@@ -111,14 +113,27 @@ let mash_limit_ms = 360_000
 let max_wild_battles = 3
 let face_heading steps ~name = Camera_turn.face (turn_steps steps ~name)
 
+let battle_screen (s : screen) : Walk_wild_battle.screen =
+  {
+    dialog = s.dialog <> No_dialog;
+    overworld = s.overworld;
+    grey_box = s.grey_box;
+  }
+
 let battle_steps steps ~name : Walk_wild_battle.game_steps =
   {
-    read_screen = (fun () -> story_screen (steps.read_screen ()));
+    read_screen = (fun () -> battle_screen (steps.read_screen ()));
     read_grey_box = (fun () -> (steps.read_screen ()).grey_box);
     read_battle_slot = steps.read_battle_slot;
     read_move_slot = steps.read_move_slot;
     read_next_pokemon_prompt = steps.read_next_pokemon_prompt;
     level_up = steps.level_up;
+    auto_heal =
+      {
+        menu = menu_steps steps ~name;
+        move_to_lead_card = steps.move_to_lead_card;
+        read_lead_fainted = steps.read_lead_fainted;
+      };
     submit = steps.submit;
     now = steps.now;
     failed = failed ~name;
