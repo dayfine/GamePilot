@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 033, PokemonSV_AutoStory_Segment_15.cpp (checkpoint 33, section 5 and the Team Star grunt's battle)",
-    "notes": "Starts where 02.26 ends: on foot by the Segin Squad's north-west fence, about (1077, 160) after the call (testing-1), or (1163, 213) after Clive's scene (Violet, 2026-12-11). Rides south-east toward the base's gate and walks on; the grunt stops the walk on a save before their battle, which is fought and its talk cleared. A save past it reaches the gate's west side with no talk, and both are skipped."
+    "notes": "Starts where 02.26 ends: on foot by the Segin Squad's north-west fence, about (1077, 160) after the call (testing-1), or (1163, 213) after Clive's scene (Violet, 2026-12-11). Rides south-east toward the base's gate and walks on; the grunt stops the walk on a save before their battle, which is fought and its talk cleared. A save past it reaches the base's west wall with no talk, and both are skipped."
   },
   "checkpoint": {
     "id": "02.27-segin-gate-grunt",
@@ -41,15 +41,15 @@
       {
         "id": "walk_to_grunt",
         "kind": "walk",
-        "why": "walk on toward the gate, as the fork's section 5: the grunts talk on the way on a save before their battle (testing-2, 2026-12-06: on the leg from (1221, 241) toward (1275, 268)). A save past it arrives with no talk, the arrival confirmed",
+        "why": "walk on toward the gate, as the fork's section 5: the grunts talk on the way on a save before their battle (testing-2, 2026-12-06: on the leg from (1221, 241) toward (1275, 268)). A save past it arrives with no talk at the base's west wall, read there on the way (1242, 264) to (1251, 267); (1275, 268), past it, is behind the wall (2026-12-11)",
         "args": {
           "map": "west_province_one",
           "by": "on_foot",
           "end": "dialog_if_any",
           "route": [
             {
-              "name": "gate_west",
-              "to": [1275, 268],
+              "name": "base_wall",
+              "to": [1246, 266],
               "radius": 6,
               "confirm": true
             }
