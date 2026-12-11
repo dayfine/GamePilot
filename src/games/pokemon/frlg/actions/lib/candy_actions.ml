@@ -35,6 +35,8 @@ let candy_level_game_steps ~log ~party ~read_moves
     (steps : Rare_candy.game_steps) : Candy_level.game_steps =
   {
     read_level = (fun ~slot -> level ~log ~slot);
+    count_candies =
+      (fun () -> Menu_step.result (fun () -> Bag_items.count ~log "rare-candy"));
     open_bag = steps.open_bag;
     use_candy =
       (fun ~slot policy ->

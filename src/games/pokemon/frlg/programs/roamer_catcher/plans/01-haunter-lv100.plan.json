@@ -1,0 +1,140 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "01-haunter-lv100",
+    "title": "From anywhere outdoors: Fly to Viridian City, Haunter out of the Center's PC and to Lv 100 with Rare Candies, Mean Look learned, out of the Center",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_viridian",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "ViridianCity"
+        },
+        "declared_after": {
+          "map": "ViridianCity",
+          "tiles": [
+            [26, 27]
+          ],
+          "facing": "south"
+        },
+        "why": "From anywhere outdoors, by the Fly user (--options fly_slot=N): Viridian City's Center has a PC. Fly lands below its door (pokefirered HEAL_LOCATION_VIRIDIAN_CITY)."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "viridian_center_pc"
+          }
+        },
+        "why": "Below the Center's PC, at the counter's east end."
+      },
+      {
+        "id": "withdraw_haunter",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": "haunter",
+          "holding": "anything"
+        },
+        "skip_if": ["party_has_species:haunter"],
+        "why": "The roamer's catcher joins the party's last slot: a Lv 100 Haunter outspeeds the Lv 50 roamer, so its Mean Look lands before the roamer flees."
+      },
+      {
+        "id": "haunter_lv100",
+        "time_limit_s": 3600,
+        "kind": "game_action",
+        "action": "candy_level",
+        "args": {
+          "species": "haunter",
+          "target_level": 100,
+          "evolve": false,
+          "keep_moves": ["hypnosis", "night-shade"],
+          "learn": [
+            {
+              "move": "mean-look",
+              "replacing": "lick"
+            },
+            {
+              "move": "mean-look",
+              "replacing": "spite"
+            },
+            {
+              "move": "mean-look",
+              "replacing": "curse"
+            },
+            {
+              "move": "mean-look",
+              "replacing": "nightmare"
+            },
+            {
+              "move": "mean-look",
+              "replacing": "dream-eater"
+            },
+            {
+              "move": "mean-look",
+              "replacing": "destiny-bond"
+            },
+            {
+              "move": "mean-look",
+              "replacing": "confuse-ray"
+            },
+            {
+              "move": "mean-look",
+              "replacing": "shadow-punch"
+            },
+            {
+              "move": "mean-look",
+              "replacing": "shadow-ball"
+            }
+          ],
+          "expect_species": "haunter",
+          "expect_moves": ["mean-look", "hypnosis", "night-shade"]
+        },
+        "why": "The summaries are read first: a Haunter without Hypnosis and Night Shade fails before any candy, as does a bag with fewer Rare Candies than the levels to go. Mean Look comes at Lv 64 (pokefirered sHaunterLevelUpLearnset) over the first of its other level-up moves it knows; every other move offered is declined. Night Shade's fixed 100 damage at Lv 100 and Hypnosis are the catch's chip and sleep."
+      },
+      {
+        "id": "out_of_center",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "viridian_center_outside"
+          }
+        },
+        "why": "Out of the Center onto Viridian City: outdoors, where frlg.roaming_rng's catch can start."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "The roaming legendary's catcher for frlg.roaming_rng's catch, before or after its hunt: the catch searches again for a roamer the Fly and the doors move. Needs Haunter in a PC box knowing Hypnosis and Night Shade, Rare Candies for every level to 100, and a free party slot for Haunter. The runner saves outside Viridian City's Center.",
+    "preconditions": {
+      "free_party_slots": 1
+    },
+    "postconditions": {
+      "party_includes": ["haunter"],
+      "knows": [
+        {
+          "species": "haunter",
+          "moves": ["mean-look", "hypnosis", "night-shade"]
+        }
+      ],
+      "levels": [
+        {
+          "species": "haunter",
+          "min": 100
+        }
+      ]
+    }
+  }
+}

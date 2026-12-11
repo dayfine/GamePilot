@@ -3721,6 +3721,19 @@ retries 0
 postconditions:
 none
 no repeat
+== roamer_catcher/plans/01-haunter-lv100.plan.json
+frlg 01-haunter-lv100 from anywhere outdoors: 3 game_action, 2 route
+fly_viridian: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south
+to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
+withdraw_haunter: [pc_withdraw] game_action {"species":"haunter","holding":"anything"} skip_if party_has_species:haunter
+haunter_lv100: [candy_level] game_action {"species":"haunter","target_level":100,"evolve":false,"keep_moves":["hypnosis","night-shade"],"learn":[{"move":"mean-look","replacing":"lick"},{"move":"mean-look","replacing":"spite"},{"move":"mean-look","replacing":"curse"},{"move":"mean-look","replacing":"nightmare"},{"move":"mean-look","replacing":"dream-eater"},{"move":"mean-look","replacing":"destiny-bond"},{"move":"mean-look","replacing":"confuse-ray"},{"move":"mean-look","replacing":"shadow-punch"},{"move":"mean-look","replacing":"shadow-ball"}],"expect_species":"haunter","expect_moves":["mean-look","hypnosis","night-shade"]} time_limit_s 3600
+out_of_center: [run] route to ViridianCity (26, 27) south
+retries 0
+postconditions:
+party includes haunter
+haunter knows mean-look, hypnosis, night-shade
+haunter at least Lv 100
+no repeat
 == roaming_rng/plans/00-celio-west.plan.json
 frlg 00-celio-west from OneIsland_PokemonCenter_1F (15, 7) north: 1 route, 1 game_action
 west_of_celio: [run] route to OneIsland_PokemonCenter_1F (14, 6) east

@@ -9,6 +9,9 @@ type game_steps = {
   read_level : slot:int -> (int option, Pokemon_engine.Failure.cause) result;
       (** From the overworld: the member's level on its summary; [None] when it
           did not read, [Error] when a menu step on the way failed. *)
+  count_candies : unit -> (int option, Pokemon_engine.Failure.cause) result;
+      (** From the overworld and back: the bag's Rare Candies; [None] when the
+          count did not read, [Error] when a menu step on the way failed. *)
   open_bag : unit -> (Rare_candy.opened, Pokemon_engine.Failure.cause) result;
       (** From the overworld: opens the bag to Rare Candy. On [No_candy], the
           bag is closed back to the overworld. *)
@@ -43,10 +46,10 @@ val run :
   Candy_plan.goal ->
   slot:int ->
   (report, Pokemon_engine.Failure.cause) result
-(** The bag is not opened for a member at the target already. Fails as
-    [level_unread], [no_effect] (a Lv 100 member), [rare_candy_failed],
-    [out_of_candies], [max_candies], a menu step's cause, or at the summary's
-    check as [no_summary], [level_short], [species_wrong] or [moves_*]. *)
+(** No candy for a member at the target; too few in the bag fail before the
+    first. Fails as [level_unread], [no_effect], [rare_candy_failed],
+    [out_of_candies], [max_candies], a menu step's cause, or on the summary as
+    [no_summary], [level_short], [species_wrong] or [moves_*]. *)
 
 val run_until_evolve :
   game_steps ->
