@@ -39,14 +39,17 @@ let refuse t slot =
   else (Next_slot, { t with cursor = None; refused; downs = 1 })
 
 (* Toward [first] while it is not refused, at most [slots] presses: a lead
-   with fewer moves than [first + 1] wraps round and never reaches it. *)
+   with fewer moves than [first + 1] wraps round and never reaches it. The
+   cursor's A time is dropped: an A on [first] read on an earlier frame (the
+   battle's opening flash read as the menu, 09.07 testing-7) would refuse it
+   on sight once the cursor is back on it. *)
 let steer t slot =
   match t.first with
   | Some first
     when slot <> first && (not (List.mem first t.refused)) && t.steers < slots
     ->
       let step = if slot < first then Down_to_first else Up_to_first in
-      Some (step, { t with steers = t.steers + 1 })
+      Some (step, { t with steers = t.steers + 1; cursor = None })
   | _ -> None
 
 let on_slot t ~now slot =
