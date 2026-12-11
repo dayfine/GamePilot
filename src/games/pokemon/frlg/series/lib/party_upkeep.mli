@@ -25,6 +25,13 @@ val held : Live_checkpoint.setup -> Party_cache.t option
 (** The console save's kept party while fresh: read it before a pass is marked
     ({!Census_cache.mark_pass}). [None] on mGBA. *)
 
+val at_start :
+  Live_checkpoint.setup -> Live_checkpoint.checkpoint -> Room_policy.member list
+(** The party's first members, with their moves, at the start of a run of the
+    checkpoint from the console's save: the {!held} ones. [[]] for a run from a
+    later event, for a repeating checkpoint (a round starts from the last
+    round's end, which no pass has kept), on mGBA, or when none is held. *)
+
 val after_pass :
   Live_checkpoint.setup ->
   Live_checkpoint.checkpoint ->

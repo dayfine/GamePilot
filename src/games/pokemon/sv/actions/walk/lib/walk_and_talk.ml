@@ -74,6 +74,7 @@ let play_path steps ~name ~by ~until ~wild_move = function
   | Walk.Route { map; start; waypoints; dash_from_px } ->
       let expect_talk = Option.is_some until || not (Walk.mounted by) in
       Plan_route.walk ?start
+        ?rider:(rider steps ~map ~by ~dash_from_px)
         (map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until
            ~wild_move)
         ~name ~by waypoints

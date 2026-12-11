@@ -64,10 +64,10 @@ type route = {
   waypoints : waypoint list;
       (** Map points walked in order, in minimap pixels of [map]. *)
   dash_from_px : float option;
-      (** A plan's ["dash_from_px"] on a ride: each move of at least this many
-          minimap px dashes ({!ability} [Dash]), shorter ones ride. [None] (left
-          out): every move rides. GamePilot's own; the fork's walks do not dash.
-      *)
+      (** A plan's ["dash_from_px"] on a ride: a steered ride dashes ({!ability}
+          [Dash]) when the route left to its next stop (a confirm waypoint or
+          the end) is this many minimap px or more, a held move when it is.
+          [None]: rides. GamePilot's own; the fork's walks do not dash. *)
 }
 (** A closed-loop waypoint route on a reference map. *)
 
