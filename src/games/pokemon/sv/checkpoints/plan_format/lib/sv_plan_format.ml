@@ -110,16 +110,27 @@ let mash_until_prompt ~where args =
   else if limit_ms < 1 then F.error "%slimit_ms must be positive." where
   else Ok (T.Action.Mash_until_prompt { settle_ms; limit_ms })
 
-(* A plan's [talk_refusing_choice]: an optional [wait_for_talk] (false by
-   default) and positive [limit_ms] (60 s by default). *)
+(* A plan's [talk_refusing_choice]: optional [wait_for_talk] and
+   [pass_on_no_talk] (false by default) and positive [limit_ms] (60 s by
+   default). *)
 let talk_refusing_choice ~where args =
-  let* () = known_fields_only ~where [ "wait_for_talk"; "limit_ms" ] args in
+  let* () =
+    known_fields_only ~where
+      [ "wait_for_talk"; "pass_on_no_talk"; "limit_ms" ]
+      args
+  in
   let* wait_for_talk = F.bool_or ~where ~default:false "wait_for_talk" args in
+  let* pass_on_no_talk =
+    F.bool_or ~where ~default:false "pass_on_no_talk" args
+  in
   let* limit_ms =
     int_or ~where ~default:default_prompt_limit_ms "limit_ms" args
   in
   if limit_ms < 1 then F.error "%slimit_ms must be positive." where
-  else Ok (T.Action.Talk_refusing_choice { wait_for_talk; limit_ms })
+  else
+    Ok
+      (T.Action.Talk_refusing_choice
+         { wait_for_talk; pass_on_no_talk; limit_ms })
 
 let zoom_of_name ~where = function
   | "keep" -> Ok T.Action.Keep_zoom

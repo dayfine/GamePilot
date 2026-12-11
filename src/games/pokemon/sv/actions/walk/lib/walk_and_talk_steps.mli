@@ -74,9 +74,9 @@ type game_steps = {
       (** {!Sv_readers.Minimap_gym_icon.read} on a fresh frame, for a walk's
           ["end": "gym_icon_door"]. *)
   read_talk_menu : unit -> bool;
-      (** {!Sv_readers.Mart_screens.clerk_on_buy} on a fresh frame: a talk's
-          menu of three rows or more at the right with its cursor on the top
-          row, for a [talk_refusing_choice]. *)
+      (** {!Sv_readers.Talk_menu.on_top_row} on a fresh frame: a talk's menu at
+          the right with its cursor on the top row, for a
+          [talk_refusing_choice]. *)
   move_to_lead_card : unit -> (unit, string) result;
       (** {!Sv_actions.Main_menu_cursor.to_lead_card}, while the lead is Auto
           Healed after a wild battle it fainted in ({!Lead_auto_heal}). *)

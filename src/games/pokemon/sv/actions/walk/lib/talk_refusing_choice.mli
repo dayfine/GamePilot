@@ -9,8 +9,8 @@ type screen = {
   dialog : Sv_readers.Dialog_box.t;  (** {!Sv_readers.Dialog_box.read}. *)
   choice : bool;
       (** {!Sv_readers.Yes_no.read} other than [Not_shown], or a talk's menu
-          with its cursor on the top row
-          ({!Sv_readers.Mart_screens.clerk_on_buy}). *)
+          with its cursor on the top row ({!Sv_readers.Talk_menu.on_top_row}).
+      *)
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)
 }
 (** What the talk reads on a frame. *)
@@ -30,22 +30,23 @@ type game_steps = {
 type outcome =
   | Talked  (** A talk showed and ended at the overworld. *)
   | No_talk
-      (** A pressed at the overworld and no box within {!no_talk_ms}: nothing
-          was asked. *)
+      (** A pressed at the overworld and no box within {!no_talk_ms}, with
+          [pass_on_no_talk]: nothing was asked. *)
 
 val poll_ms : int
 (** 250: the wait between two reads while no button is pressed. *)
 
 val no_talk_ms : int
 (** 3000: how long the overworld may stay after the A that starts the talk
-    before the talk counts as {!No_talk}. *)
+    before the talk counts as not started. *)
 
 val run :
   game_steps ->
   wait_for_talk:bool ->
+  pass_on_no_talk:bool ->
   limit_ms:int ->
   (outcome, Engine_run.Failure.cause) result
-(** A once at the overworld to start the talk (none with [wait_for_talk]), A on
-    each line with its arrow, until the overworld after it. A choice is backed
-    out of with B and fails with ["choice_refused"]; ["overworld_failed"] after
-    [limit_ms]. *)
+(** A to start the talk (none with [wait_for_talk]), A on each line with its
+    arrow, until the overworld. Fails with ["choice_refused"] on a choice (left
+    with B), ["no_talk"] when A starts none (passes with [pass_on_no_talk]),
+    ["overworld_failed"] after [limit_ms]. *)

@@ -219,9 +219,10 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
            ~stop_on_overworld)
   | Mash_until_prompt { settle_ms; limit_ms } ->
       walk_and_talk (mash_until_prompt ~name ~settle_ms ~limit_ms)
-  | Talk_refusing_choice { wait_for_talk; limit_ms } ->
+  | Talk_refusing_choice { wait_for_talk; pass_on_no_talk; limit_ms } ->
       walk_and_talk
-        (Walk_and_talk.talk_refusing_choice ~name ~wait_for_talk ~limit_ms)
+        (Walk_and_talk.talk_refusing_choice ~name ~wait_for_talk
+           ~pass_on_no_talk ~limit_ms)
   | Open_menu -> walk_and_talk (Walk_and_talk.open_menu ~name)
   | Ensure_overworld -> walk_and_talk (Walk_and_talk.ensure_overworld ~name)
   | Dismount -> dismount ~walk_and_talk ~travel ~name

@@ -129,10 +129,10 @@ let refusing_choice_line : Talk_refusing_choice.outcome -> string = function
   | Talked -> "the talk is over with no choice: back in the overworld."
   | No_talk -> "no talk after A: nothing asked."
 
-let talk_refusing_choice steps ~name ~wait_for_talk ~limit_ms =
+let talk_refusing_choice steps ~name ~wait_for_talk ~pass_on_no_talk ~limit_ms =
   Talk_refusing_choice.run
     (refusing_choice_steps steps ~name)
-    ~wait_for_talk ~limit_ms
+    ~wait_for_talk ~pass_on_no_talk ~limit_ms
   |> Result.map (fun o -> log steps ~name (refusing_choice_line o))
 
 let talk steps ~name =

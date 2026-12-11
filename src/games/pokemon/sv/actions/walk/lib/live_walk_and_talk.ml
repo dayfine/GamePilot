@@ -77,8 +77,8 @@ let read_gym_icon_live ~picture (t : Live_overworld.templates) () =
 (* The menu's probes only while a [talk_refusing_choice] reads it: walks'
    recorded wire logs hold none. *)
 let read_talk_menu_live ~picture () =
-  fresh_read (Mart_screens.probes ~picture) (fun m ->
-      Some (Mart_screens.clerk_on_buy m))
+  fresh_read (Talk_menu.probes ~picture) (fun m ->
+      Some (Talk_menu.on_top_row m))
   |> Option.value ~default:false
 
 let run ?(memory = memory ()) ~picture ~log t play =

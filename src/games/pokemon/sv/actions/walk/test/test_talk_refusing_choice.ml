@@ -3,8 +3,8 @@
    its advance arrow and never on a box without one, and ends at the overworld
    after the talk. A choice is backed out of with B, B on each line after it,
    and fails with "choice_refused" at the overworld. An A that starts no talk
-   within 3 s passes as No_talk. The talk fails with "overworld_failed" at its
-   limit.
+   within 3 s fails with "no_talk", or with pass_on_no_talk passes as No_talk.
+   The talk fails with "overworld_failed" at its limit.
 
    The lost-run script follows console A's Scarlet frames of 2026-12-11 at
    Glaseado Gym's Snow Slope Run: the staff's talk again, one line with its
@@ -58,12 +58,13 @@ let fake_game_steps script =
   in
   (steps, seen)
 
-let run ?(wait_for_talk = false) ?(limit_ms = 60_000) script =
+let run ?(wait_for_talk = false) ?(pass_on_no_talk = false) ?(limit_ms = 60_000)
+    script =
   let steps, seen = fake_game_steps script in
   let result =
     Result.map_error
       (fun (c : Engine_run.Failure.cause) -> c.code)
-      (M.run steps ~wait_for_talk ~limit_ms)
+      (M.run steps ~wait_for_talk ~pass_on_no_talk ~limit_ms)
   in
   (result, seen)
 
@@ -107,8 +108,13 @@ let test_talk_without_choice_passes _ =
   assert_that result (outcome_is Talked);
   assert_that seen.presses (equal_to [ "A"; "A"; "A" ])
 
-let test_no_talk_after_a_passes _ =
+let test_no_talk_after_a_fails _ =
   let result, seen = run [ overworld ] in
+  assert_that result (is_error_and_holds (equal_to "no_talk"));
+  assert_that seen.presses (equal_to [ "A" ])
+
+let test_no_talk_after_a_passes_when_allowed _ =
+  let result, seen = run ~pass_on_no_talk:true [ overworld ] in
   assert_that result (outcome_is No_talk);
   assert_that seen.presses (equal_to [ "A" ])
 
@@ -146,7 +152,9 @@ let () =
            >:: test_lost_run_menu_backed_out_and_failed;
            "lines after the choice get B" >:: test_lines_after_the_choice_get_b;
            "a talk without a choice passes" >:: test_talk_without_choice_passes;
-           "an A that starts no talk passes" >:: test_no_talk_after_a_passes;
+           "an A that starts no talk fails" >:: test_no_talk_after_a_fails;
+           "an A that starts no talk passes with pass_on_no_talk"
+           >:: test_no_talk_after_a_passes_when_allowed;
            "a waited talk gets no starting A"
            >:: test_waited_talk_gets_no_start_a;
            "a choice gets no A, even beside an arrow"
