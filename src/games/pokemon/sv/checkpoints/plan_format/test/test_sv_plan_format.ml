@@ -1294,6 +1294,20 @@ let enter_door_case =
              until = Some Enter_door;
            })
 
+(* A half-pixel aim offset prints as written, not rounded. *)
+let gym_icon_door_text_case =
+  "a Gym icon door walk's text keeps a half-pixel aim offset" >:: fun _ ->
+  assert_that
+    (Sv_rules.Walk_args.to_string
+       {
+         by = On_foot;
+         recenter = false;
+         wild_move = None;
+         path = Legs [];
+         until = Some (Gym_icon_door { aim_offset_px = (-9., -5.5) });
+       })
+    (equal_to ~printer:Fun.id "walk until gym_icon_door(-9,-5.5)")
+
 let battle_cases =
   [
     "a ride route into a battle"
@@ -1684,6 +1698,7 @@ let () =
          @ barrage_cases @ remember_cases @ white_triangle_cases @ prompt_cases
          @ [
              enter_door_case;
+             gym_icon_door_text_case;
              "01.06's plan: save, walk, mash, verify overworld"
              >:: catch_tutorial_plan;
            ])

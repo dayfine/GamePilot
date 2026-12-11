@@ -4,7 +4,8 @@
     after each {!push_ms} push until the minimap goes (a door's fade, as
     {!Story_walk.enter_door}). Near the aim, a lost icon or a stall keep the
     last bearing or step aside. GamePilot's own: the fork walks into Glaseado
-    Gym by timed legs. *)
+    Gym by timed legs. The reader finds only Glaseado's Ice-type badge today;
+    another Gym needs its type's colour and template. *)
 
 type game_steps = {
   read_icon : unit -> Sv_readers.Minimap_gym_icon.icon option;
