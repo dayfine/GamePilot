@@ -13,6 +13,9 @@ type game_steps = {
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
       (** {!Sv_readers.Ride_indicator.read} on a fresh frame, with the main menu
           open. *)
+  wild_battle : Walk_wild_battle.game_steps;
+      (** A wild battle that began as X opened the main menu, fought before the
+          menu is opened again. *)
 }
 (** What a travel change reads and does in the game. *)
 
@@ -40,19 +43,20 @@ val after_other_event : tracked -> tracked
 val change :
   game_steps ->
   log:(string -> unit) ->
+  wild_move:int option ->
   from:tracked ->
   into:Sv_rules.Walk_args.travel ->
   (outcome, Engine_run.Failure.cause) result
-(** Nothing when [from] is known and it and [into] are both on foot or both
-    mounted (a ride and a dash, {!Sv_rules.Walk_args.mounted}); else Plus unless
-    the menu shows the player already travels as [into]. A mount the game
-    refuses (a dialog box) is closed and fails with [mount_refused]. *)
+(** Nothing when [from] is known and as mounted as [into]
+    ({!Sv_rules.Walk_args.mounted}); else Plus unless the menu shows the player
+    already travels as [into]. A refused mount fails with [mount_refused]; a
+    wild battle in the menu's place is fought on move slot [wild_move]. *)
 
 val dismount :
   game_steps -> log:(string -> unit) -> (unit, Engine_run.Failure.cause) result
 (** A plan's [dismount] event: Plus unless the menu shows the player on foot,
     with 1.5 s after it, as recorded wire logs hold it; no Plus over a dialog
-    box. *)
+    box; a wild battle in the menu's place is fought with no move slot. *)
 
 val unless_talk :
   (outcome, Engine_run.Failure.cause) result ->

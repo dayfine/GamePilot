@@ -56,44 +56,60 @@ let menu_wait_ms = 10_000
 let menu_retry_ms = 60_000
 let menu_look_ms = 3000
 
-type opened = Menu_opened | Dialog_shown
+type opened = Menu_opened | Dialog_shown | Battle_shown
 
-(* What a wait for the menu stops on: the menu, or a dialog box when
-   [on_dialog]. *)
-let opened_by ~on_dialog s =
+(* What a wait for the menu stops on: the menu, a dialog box when [on_dialog],
+   or a wild battle [battle_shown] reads off the overworld. *)
+let opened_by ~on_dialog ~battle_shown s =
   if s.menu_open then Some Menu_opened
   else if on_dialog && s.dialog <> No_dialog then Some Dialog_shown
+  else if (not s.overworld) && battle_shown () then Some Battle_shown
   else None
 
+let read_opened steps ~on_dialog ~battle_shown () =
+  let s = steps.read_screen () in
+  (s, opened_by ~on_dialog ~battle_shown s)
+
+let wait_opened steps ~on_dialog ~battle_shown ~timeout_ms check =
+  Input.wait_for ~submit:steps.submit ~now:steps.now
+    ~read:(read_opened steps ~on_dialog ~battle_shown)
+    ~timeout_ms check
+
 (* The fork's loop: X again whenever the overworld shows, until the menu. *)
-let rec retry_menu steps ~on_dialog ~until =
-  let seen s = Option.is_some (opened_by ~on_dialog s) || s.overworld in
-  let look () = wait_for steps ~timeout_ms:menu_look_ms seen in
+let rec retry_menu steps ~on_dialog ~battle_shown ~until =
+  let seen (s, opened) = Option.is_some opened || s.overworld in
   if steps.now () > until then
     Error
       (steps.failed "menu_failed" "the main menu did not open within 1 minute.")
   else
-    match Option.map (opened_by ~on_dialog) (look ()) with
-    | Some (Some opened) -> Ok opened
-    | Some None ->
+    match
+      wait_opened steps ~on_dialog ~battle_shown ~timeout_ms:menu_look_ms seen
+    with
+    | Some (_, Some opened) -> Ok opened
+    | Some (_, None) ->
         steps.log "SV menu: the overworld again: X.";
         press steps Wire.X;
-        retry_menu steps ~on_dialog ~until
-    | None -> retry_menu steps ~on_dialog ~until
+        retry_menu steps ~on_dialog ~battle_shown ~until
+    | None -> retry_menu steps ~on_dialog ~battle_shown ~until
 
-let open_menu_watching steps ~on_dialog =
+let open_menu_watching steps ~on_dialog ~battle_shown =
   press steps Wire.X;
-  let shown s = Option.is_some (opened_by ~on_dialog s) in
-  match wait_for steps ~timeout_ms:menu_wait_ms shown with
-  | Some s -> Ok (if s.menu_open then Menu_opened else Dialog_shown)
-  | None ->
-      retry_menu steps ~on_dialog
+  let shown (_, opened) = Option.is_some opened in
+  match
+    wait_opened steps ~on_dialog ~battle_shown ~timeout_ms:menu_wait_ms shown
+  with
+  | Some (_, Some opened) -> Ok opened
+  | Some (_, None) | None ->
+      retry_menu steps ~on_dialog ~battle_shown
         ~until:(steps.now () +. float_of_int menu_retry_ms)
 
 let open_menu steps =
-  Result.map ignore (open_menu_watching steps ~on_dialog:false)
+  Result.map ignore
+    (open_menu_watching steps ~on_dialog:false ~battle_shown:(fun () -> false))
 
-let open_menu_unless_dialog steps = open_menu_watching steps ~on_dialog:true
+let open_menu_unless_interrupted steps ~battle_shown =
+  open_menu_watching steps ~on_dialog:true ~battle_shown
+
 let map_wait_ms = 10_000
 let click = { Input.hold = 160; release = 160 }
 let unlock_gap_ms = 7000

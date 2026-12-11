@@ -6,6 +6,7 @@ type game_steps = {
   walk : Story_walk.game_steps;
   menu : Overworld_menu.game_steps;
   read_ride : unit -> Ride.t option;
+  wild_battle : Walk_wild_battle.game_steps;
 }
 
 let ( let* ) = Result.bind
@@ -26,10 +27,31 @@ let after_other_event = function
    or a dialog box in its place, left on screen. *)
 type menu_read = Row of Ride.t option | Dialog
 
-let read_ride steps =
-  let* opened = Overworld_menu.open_menu_unless_dialog steps.menu in
+let max_wild_battles = 3
+
+let battle_shown steps () =
+  Option.is_some (steps.wild_battle.read_battle_slot ())
+
+(* A wild battle that began as X was pressed is fought on [wild_move], then
+   the menu opened again, at most [max_wild_battles] times. *)
+let rec read_ride steps ~log ~wild_move ~battles =
+  let* opened =
+    Overworld_menu.open_menu_unless_interrupted steps.menu
+      ~battle_shown:(battle_shown steps)
+  in
   match opened with
   | Dialog_shown -> Ok Dialog
+  | Battle_shown when battles >= max_wild_battles ->
+      Error
+        (steps.menu.failed "menu_failed"
+           "a wild battle again each time X opened the main menu.")
+  | Battle_shown ->
+      log "a wild battle instead of the main menu: fighting it first.";
+      let* _ =
+        Walk_wild_battle.check_interrupt steps.wild_battle ~wild_move
+          ~ride:false ~expect_talk:false ()
+      in
+      read_ride steps ~log ~wild_move ~battles:(battles + 1)
   | Menu_opened ->
       let ride = steps.read_ride () in
       let* () =
@@ -43,8 +65,8 @@ type need = Plus | No_plus | Talk
 
 (* [Plus] when needed to get into [mounted]: the menu shows otherwise, or
    shows neither (then the tracked travel is trusted). *)
-let needs_plus steps ~log ~mounted =
-  let* ride = read_ride steps in
+let needs_plus steps ~log ~wild_move ~mounted =
+  let* ride = read_ride steps ~log ~wild_move ~battles:0 in
   match ride with
   | Dialog ->
       log "a dialog box instead of the main menu: a talk started; no Plus.";
@@ -93,12 +115,12 @@ let after_need ~press = function
   | No_plus -> Ok Ready
   | Plus -> Result.map (fun () -> Ready) (press ())
 
-let change steps ~log ~(from : tracked) ~(into : Walk.travel) =
+let change steps ~log ~wild_move ~(from : tracked) ~(into : Walk.travel) =
   let mounted = Walk.mounted into in
   match from with
   | Known travel when Walk.mounted travel = mounted -> Ok Ready
   | Known _ | Maybe_mounted ->
-      let* need = needs_plus steps ~log ~mounted in
+      let* need = needs_plus steps ~log ~wild_move ~mounted in
       after_need need ~press:(fun () ->
           if mounted then mount steps ~log ~into
           else get_off steps ~log "by on_foot: Plus.")
@@ -106,7 +128,7 @@ let change steps ~log ~(from : tracked) ~(into : Walk.travel) =
 let dismount_release_ms = 1500
 
 let dismount steps ~log =
-  let* need = needs_plus steps ~log ~mounted:false in
+  let* need = needs_plus steps ~log ~wild_move:None ~mounted:false in
   Result.map ignore
     (after_need need ~press:(fun () ->
          get_off ~release_ms:dismount_release_ms steps ~log "dismount: Plus."))
