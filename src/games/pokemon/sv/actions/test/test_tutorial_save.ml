@@ -90,7 +90,8 @@ let test_flash_reads_overworld _ =
   let probes = List.assoc "slope-flash-overworld" frames in
   let m : Effects.measurements = { seq = 5069; t_ms = 0.; probes } in
   assert_that (Sv_readers.Overworld.shown m) (equal_to true);
-  assert_that (Sv_readers.Dialog_box.read m)
+  assert_that
+    (Sv_readers.Dialog_box.read m)
     (equal_to Sv_readers.Dialog_box.No_dialog)
 
 let test_overworld_save _ =
