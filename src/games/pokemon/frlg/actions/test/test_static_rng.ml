@@ -621,7 +621,7 @@ let test_park_shiny () =
       show_counters = ignore;
     }
   in
-  let result = Static_rng.park_shiny steps ~attempts:3 ~party:5 in
+  let result = Shiny_park.run steps ~attempts:3 ~party:5 in
   check_eq ~show:string_of_bool "park on shiny" true (Result.is_ok result);
   check_eq ~show:string_of_int "one retry before parking" 2 !finds;
   check_eq ~show:string_of_int "unknown intro does not calibrate" 0 !misses

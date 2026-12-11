@@ -3,7 +3,7 @@
 let max_cal_ball_row = 20
 
 (* Per-save choices: the low-level lead the Repel lets the roamer meet, and
-   the Master Ball's row for the calibration catches. *)
+   the Master Ball's row for every catch, the shiny's included. *)
 let save_options : Run_options.declared list =
   [
     {
@@ -19,8 +19,8 @@ let save_options : Run_options.declared list =
       value = Int_range (0, max_cal_ball_row);
       presence = Optional;
       doc =
-        "0-based Poké Balls pocket row of the Master Ball that catches a \
-         non-shiny roamer for calibration (default 0)";
+        "0-based Poké Balls pocket row of the Master Ball that catches the \
+         roamer: a shiny on turn 1, a miss for calibration (default 0)";
     };
   ]
 

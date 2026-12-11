@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "01-roaming-rng",
-    "title": "Beside Celio with the Sapphire: hard reset timed for a shiny roaming legendary, ferry and Fly to Route 1, find it, visual shiny check, park at turn 1",
+    "title": "Beside Celio with the Sapphire: hard reset timed for a shiny roaming legendary, ferry and Fly to Route 1, find it, visual shiny check, Master Ball on turn 1",
     "events": [
       {
         "id": "roaming_rng",
@@ -19,10 +19,10 @@
           "attempts": 50,
           "catch_mode": "throw_only",
           "visual_shiny_check": true,
-          "park_on_shiny": true,
+          "shiny_ball_row": "cal",
           "repel": "max-repel"
         },
-        "why": "The species is --options target (default raikou, the beast a Squirtle save gets), a roamer of the static targets table, which picks the give_sapphire trigger. Hard-reset and time the A on Celio's last line for the soonest shiny Method 1 roamer matching the run's TID/SID, then ferry to Vermilion, Fly to Pallet Town (--options fly_slot=N), use a Max Repel and turn at Route 1's edge until the roamer's battle. A visual miss is caught with a Master Ball (the reset gives it back), the Poke Balls pocket's top row unless --options cal_ball_row=N names another, and its Summary calibrates the next attempt; the seed table is the backend's own; a shiny intro parks at turn 1, as the roamer flees on its first turn and two of the three know Roar."
+        "why": "The species is --options target (default raikou, the beast a Squirtle save gets), a roamer of the static targets table, which picks the give_sapphire trigger. Hard-reset and time the A on Celio's last line for the soonest shiny Method 1 roamer matching the run's TID/SID, then ferry to Vermilion, Fly to Pallet Town (--options fly_slot=N), use a Max Repel and turn at Route 1's edge until the roamer's battle. A visual miss is caught with a Master Ball (the reset gives it back), the Poke Balls pocket's top row unless --options cal_ball_row=N names another, and its Summary calibrates the next attempt; the seed table is the backend's own. A shiny intro gets the same ball on turn 1 (shiny_ball_row cal), as the roamer flees on its first turn and two of the three know Roar; its Summary confirms the star."
       }
     ]
   },
@@ -31,6 +31,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Port of the fork's RoamingLegendaryRng (50 resets, Master Balls). Starts where 00-celio-west saves: on Celio's west with the Sapphire, a lead of Lv 50 or lower, a Fly user, Max Repels, a Master Ball, a free party slot, Mono sound and Help button mode. advances start at 3300: Celio's lines take 26700 ms of the in-game wait. time_limit_s 3600: each attempt adds the ferry, a Fly and up to 250 8 s turns."
+    "notes": "Port of the fork's RoamingLegendaryRng (50 resets, a Master Ball per catch). From 00-celio-west's save: Celio's west with the Sapphire, a lead of Lv 50 or lower, a Fly user, Max Repels, a Master Ball, a free party slot and Mono sound, Help buttons. advances start at 3300: Celio's lines take 26700 ms of the in-game wait; time_limit_s 3600: each attempt adds the ferry, a Fly and up to 250 8 s turns."
   }
 }

@@ -163,7 +163,7 @@ let run_static_rng t ?persistence ?roamer (plan : Static_rng.plan) () =
   in
   if plan.park_on_shiny then
     match
-      Static_rng.park_shiny steps ~attempts:plan.attempts
+      Shiny_park.run steps ~attempts:plan.attempts
         ~party:(Party_roster.size !(t.party))
     with
     | Ok line -> log line
