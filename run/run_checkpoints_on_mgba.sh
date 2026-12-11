@@ -24,9 +24,9 @@
 # The daemons pick free ports (one per run), so runs on other backends do not collide with this
 # one.
 #
-# --speed S runs the game S times as fast (default 1): mGBA starts with audio and video sync off,
-# so it never throttles itself, and the daemon steps it at S x 59.7275 frames a second. Presses,
-# waits and timeouts stay in game time (protocol/v1/README.md, Clock and frames).
+# --speed S runs the game S times as fast (default 1): the daemon steps it at S x 59.7275 frames
+# a second, and mGBA's fpsTarget (120 x S, with audio sync) only caps it. Presses, waits and
+# timeouts stay in game time (protocol/v1/README.md, Clock and frames).
 #
 # The run's watch page is served (`--watch` is passed unless an argument already sets the page or
 # `--no-watch` turns it off). The pages listen on the LAN;
@@ -111,11 +111,13 @@ done
 if [ -n "$watch" ]; then
     set -- "$@" "$watch"
 fi
-# At 1x mGBA paces itself by its audio, as before; faster, the daemon paces it.
-if [ "$speed" = 1 ]; then
-    sync="-C audioSync=1 -C videoSync=0 -C fpsTarget=120"
-else
-    sync="-C audioSync=0 -C videoSync=0"
+# The daemon paces the game (it grants mGBA one frame at a time); mGBA's own audio sync only caps
+# it, at twice the wanted rate, so it never holds the daemon back. Keep audio sync on: with
+# audioSync=0 mGBA 0.11 runs no script frame callbacks, so the bridge never answers and the
+# daemon never starts listening.
+fps_target=$(awk -v s="$speed" 'BEGIN { printf "%d", 120 * s }')
+sync="-C audioSync=1 -C videoSync=0 -C fpsTarget=$fps_target"
+if [ "$speed" != 1 ]; then
     set -- "$@" --speed "$speed"
 fi
 
