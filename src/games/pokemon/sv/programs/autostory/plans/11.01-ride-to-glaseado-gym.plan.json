@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "GamePilot's own route, from the user's hand drive of 2026-12-11 (padbridge, grusha.tsv) from the Pokecenter by Glaseado Gym to the Gym's door; the fork's PA 075 starts the same way",
-    "notes": "Draft. From Montenevera Gym's lobby, where 10.03 ends, walks out and flies to the Pokecenter by Glaseado Gym, rides the user's drive down the slope south-east of the Pokecenter and west along its foot, then walks up the plaza into Glaseado Gym's doors. Ends inside the Gym, at Nemona's first line. The walk to the doors steers by the minimap's Gym icon, since where the ride ends varies by metres."
+    "notes": "Draft. From Montenevera Gym's lobby, where 10.03 ends, walks out and flies to the Pokecenter by Glaseado Gym, rides the user's drive down the slope south-east of the Pokecenter and west along its foot. Ends below the Gym's plaza in the overworld, so its end can be saved (a save under Nemona's first line fails)."
   },
   "checkpoint": {
     "id": "11.01-ride-to-glaseado-gym",
@@ -54,27 +54,6 @@
             [180.0, 2500],
             [252.0, 3010]
           ]
-        }
-      },
-      {
-        "id": "walk_into_gym",
-        "kind": "walk",
-        "why": "off the ride and on foot, the camera turned to 180 so the Gym (west-north-west, 287, from the ride's end) shows on the minimap's right, clear of the radar's beam; then on foot toward its icon, read again every 400 ms, into the doors. A straight push at 287 (enter_door) passed 3 of 11 runs: where the ride ends varies by metres and the doors are narrow. The icon marks the building's middle: walks that entered had the icon 12-15 px off at about 118-121 deg as the fade began, walks at 100-108 deg stopped on the wall below the doors, one aimed 7 px above the icon on the wall above them, so the push aims 9 px left of and 5.5 px above the icon (camera at 180)",
-        "args": {
-          "legs": [
-            [180.0, 0]
-          ],
-          "end": "gym_icon_door",
-          "aim_offset_px": [-9.0, -5.5]
-        }
-      },
-      {
-        "id": "nemona_greets",
-        "kind": "walk",
-        "why": "inside, Nemona's first line shows by itself (seen in three replays of the drive): the end check that the ride reached Glaseado Gym",
-        "args": {
-          "sticks": [],
-          "end": "dialog"
         }
       }
     ]
