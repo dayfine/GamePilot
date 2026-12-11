@@ -556,15 +556,11 @@
         }
       ]
     },
-    "sevii_wild_rng_grass_catch": {
-      "notes": "From Vermilion's pier (vermilion_to_ferry_sailor first, same call id) over the Seagallop to a Sevii island's grass and back to Vermilion's Center. Needs the Rainbow Pass, Fly, Surf and a Sweet Scent user last of five. No repel: one still on stops the regular catch's (shiny=false) encounters, and its wore-off message its pacing; the walk runs from wild battles. catch's 1 h time limit as wild_rng_grass_catch's.",
+    "seagallop_to_sevii": {
+      "notes": "From the tile above Vermilion's Seagallop sailor (vermilion_to_ferry_sailor first) to a Sevii island's harbor, on the Rainbow Pass.",
       "params": {
         "island": "string",
-        "landing": "place",
-        "harbor": "place",
-        "spot": "place",
-        "location": "string",
-        "species": "string"
+        "harbor": "place"
       },
       "events": [
         {
@@ -574,7 +570,48 @@
           "args": {"to": "{island}"},
           "declared_after": {"place": "{harbor}"},
           "why": "The Rainbow Pass's destination pages: {island}."
+        }
+      ]
+    },
+    "six_island_water_path_north": {
+      "notes": "From Six Island's harbor up the Water Path to its north half, on the way to Green Path and Pattern Bush: the walk crosses no water by itself, so Surf from the shore below the sign and land on the north bank. Swimmers Denise and Samir watch the channel; their battles are fought.",
+      "params": {},
+      "events": [
+        {
+          "id": "to_surf_shore",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "water_path_south_shore"}, "fight_trainers": true},
+          "why": "Out of Six Island east onto the Water Path, to its west bank below the sign (12, 54), facing the water."
         },
+        {
+          "id": "surf_north",
+          "kind": "game_action",
+          "action": "surf",
+          "args": {"direction": "east"},
+          "declared_after": {"map": "SixIsland_WaterPath", "tiles": [[13, 55]], "facing": "east"},
+          "why": "Surf from the bank onto (13, 55)."
+        },
+        {
+          "id": "land_north",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "SixIsland_WaterPath", "tiles": [[7, 25]], "facing": "north"}, "fight_trainers": true},
+          "why": "North up the channel and up column 7 until the player lands on the north half's bank (7, 26), one more tile to the wall at (7, 24): a hold that lands and ends at a wall."
+        }
+      ]
+    },
+    "sevii_wild_rng_grass_catch": {
+      "notes": "From a Sevii island's harbor (seagallop_to_sevii first, same call id) to its grass and back to Vermilion's Center. Needs the Rainbow Pass, Fly, Surf and a Sweet Scent user last of five. No repel: one still on stops the regular catch's (shiny=false) encounters, and its wore-off message its pacing; the walk runs from wild battles. catch's 1 h time limit as wild_rng_grass_catch's.",
+      "params": {
+        "island": "string",
+        "landing": "place",
+        "harbor": "place",
+        "spot": "place",
+        "location": "string",
+        "species": "string"
+      },
+      "events": [
         {
           "id": "to_spot",
           "kind": "route",
@@ -596,6 +633,123 @@
           "action": "wild_rng",
           "args": {"method": "grass", "species": "{species}", "location": "{location}"},
           "why": "Timed Wild RNG encounter and shiny catch for {species}."
+        },
+        {
+          "id": "save_catch",
+          "kind": "game_action",
+          "action": "save_game",
+          "args": {},
+          "why": "Keep the shiny {species}."
+        },
+        {
+          "id": "fly_island",
+          "kind": "game_action",
+          "action": "fly",
+          "args": {"town": "{island}"},
+          "declared_after": {"place": "{landing}"},
+          "why": "Fly to {island}, below its Pokemon Center's door."
+        },
+        {
+          "id": "to_harbor",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "{harbor}"}},
+          "why": "Into the harbor, above the Seagallop's sailor."
+        },
+        {
+          "id": "sail_home",
+          "kind": "game_action",
+          "action": "ferry",
+          "args": {"to": "VermilionCity"},
+          "declared_after": {"map": "VermilionCity", "tiles": [[23, 32]]},
+          "why": "The top row of the Rainbow Pass's page: VERMILION, landing on its pier (23, 32)."
+        },
+        {
+          "id": "to_pc",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "vermilion_center_pc"}},
+          "why": "Up the pier into Vermilion's Pokemon Center, below its PC."
+        },
+        {
+          "id": "evolve",
+          "time_limit_s": 1200,
+          "kind": "game_action",
+          "action": "evolve_catch",
+          "args": {"species": "{species}"},
+          "why": "With --options evolve (Dex Collection's copy meant for a later stage): Rare Candies take {species} to that stage; nothing without it."
+        },
+        {
+          "id": "deposit",
+          "kind": "game_action",
+          "action": "pc_deposit",
+          "args": {"species": ["{species}"], "evolved": true},
+          "why": "Deposit {species}, or the stage it evolved into, so party slot 6 is free again."
+        },
+        {
+          "id": "to_nurse",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "vermilion_nurse"}},
+          "why": "To Vermilion's Pokemon Center nurse."
+        },
+        {
+          "id": "heal",
+          "kind": "heal"
+        },
+        {
+          "id": "outside",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "vermilion_center_outside"}},
+          "why": "Step outdoors where the next checkpoint starts."
+        }
+      ]
+    },
+    "sevii_wild_rng_fish_catch": {
+      "notes": "From a Sevii island's harbor (seagallop_to_sevii first, same call id) to its shore, a Super Rod catch, and back to Vermilion's Center. Needs the Rainbow Pass, Fly, Surf and the Super Rod. catch's 1 h time limit and advances as wild_rng_fish_catch's.",
+      "params": {
+        "island": "string",
+        "landing": "place",
+        "harbor": "place",
+        "shore": "place",
+        "location": "string",
+        "species": "string"
+      },
+      "events": [
+        {
+          "id": "to_shore",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "{shore}"}, "fight_trainers": true},
+          "why": "Walk to {shore} to fish for {species}."
+        },
+        {
+          "id": "register_rod",
+          "kind": "game_action",
+          "action": "register_item",
+          "args": {"item": "super-rod"},
+          "why": "The SUPER ROD on SELECT, saved next: the catch casts with SELECT after every reset."
+        },
+        {
+          "id": "save_before",
+          "kind": "game_action",
+          "action": "save_game",
+          "args": {},
+          "why": "Save at {shore} so the RNG reset boots here."
+        },
+        {
+          "id": "catch",
+          "time_limit_s": 3600,
+          "kind": "game_action",
+          "action": "wild_rng",
+          "args": {
+            "method": "super_rod",
+            "species": "{species}",
+            "location": "{location}",
+            "advances": [1400, 4000]
+          },
+          "why": "Timed Wild RNG Super Rod encounter and shiny catch for {species}."
         },
         {
           "id": "save_catch",

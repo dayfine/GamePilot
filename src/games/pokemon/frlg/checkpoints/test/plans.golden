@@ -3143,6 +3143,112 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/82-switch-spinarak.plan.json
+frlg 82-switch-spinarak from anywhere outdoors: 10 game_action, 10 route, 1 heal
+spinarak.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+spinarak.off_aide_row: [run] route to VermilionCity (15, 8) south
+spinarak.east_on_row_8: [run] route to VermilionCity (24, 8) east
+spinarak.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+spinarak.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
+spinarak.to_surf_shore: [run] route to SixIsland_WaterPath (12, 55) east fighting trainers
+spinarak.surf_north: [surf] game_action {"direction":"east"} => SixIsland_WaterPath (13, 55) east
+spinarak.land_north: [run] route to SixIsland_WaterPath (7, 25) north fighting trainers
+spinarak.to_spot: [run] route to SixIsland_PatternBush (52, 23) west fighting trainers
+spinarak.save_before: [save_game] game_action {}
+spinarak.catch: [wild_rng] game_action {"method":"grass","species":"spinarak","location":"pattern_bush"} time_limit_s 3600
+spinarak.save_catch: [save_game] game_action {}
+spinarak.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
+spinarak.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
+spinarak.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+spinarak.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+spinarak.evolve: [evolve_catch] game_action {"species":"spinarak"} time_limit_s 1200
+spinarak.deposit: [pc_deposit] game_action {"species":["spinarak"],"evolved":true}
+spinarak.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+spinarak.heal: heal
+spinarak.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/83-switch-ledyba.plan.json
+frlg 83-switch-ledyba from anywhere outdoors: 10 game_action, 10 route, 1 heal
+ledyba.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+ledyba.off_aide_row: [run] route to VermilionCity (15, 8) south
+ledyba.east_on_row_8: [run] route to VermilionCity (24, 8) east
+ledyba.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+ledyba.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
+ledyba.to_surf_shore: [run] route to SixIsland_WaterPath (12, 55) east fighting trainers
+ledyba.surf_north: [surf] game_action {"direction":"east"} => SixIsland_WaterPath (13, 55) east
+ledyba.land_north: [run] route to SixIsland_WaterPath (7, 25) north fighting trainers
+ledyba.to_spot: [run] route to SixIsland_PatternBush (52, 23) west fighting trainers
+ledyba.save_before: [save_game] game_action {}
+ledyba.catch: [wild_rng] game_action {"method":"grass","species":"ledyba","location":"pattern_bush"} time_limit_s 3600
+ledyba.save_catch: [save_game] game_action {}
+ledyba.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
+ledyba.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
+ledyba.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+ledyba.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+ledyba.evolve: [evolve_catch] game_action {"species":"ledyba"} time_limit_s 1200
+ledyba.deposit: [pc_deposit] game_action {"species":["ledyba"],"evolved":true}
+ledyba.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+ledyba.heal: heal
+ledyba.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/84-switch-heracross.plan.json
+frlg 84-switch-heracross from anywhere outdoors: 10 game_action, 10 route, 1 heal
+heracross.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+heracross.off_aide_row: [run] route to VermilionCity (15, 8) south
+heracross.east_on_row_8: [run] route to VermilionCity (24, 8) east
+heracross.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+heracross.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
+heracross.to_surf_shore: [run] route to SixIsland_WaterPath (12, 55) east fighting trainers
+heracross.surf_north: [surf] game_action {"direction":"east"} => SixIsland_WaterPath (13, 55) east
+heracross.land_north: [run] route to SixIsland_WaterPath (7, 25) north fighting trainers
+heracross.to_spot: [run] route to SixIsland_PatternBush (52, 23) west fighting trainers
+heracross.save_before: [save_game] game_action {}
+heracross.catch: [wild_rng] game_action {"method":"grass","species":"heracross","location":"pattern_bush"} time_limit_s 3600
+heracross.save_catch: [save_game] game_action {}
+heracross.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
+heracross.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
+heracross.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+heracross.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+heracross.evolve: [evolve_catch] game_action {"species":"heracross"} time_limit_s 1200
+heracross.deposit: [pc_deposit] game_action {"species":["heracross"],"evolved":true}
+heracross.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+heracross.heal: heal
+heracross.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/85-switch-qwilfish.plan.json
+frlg 85-switch-qwilfish from anywhere outdoors: 10 game_action, 8 route, 1 heal
+qwilfish.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+qwilfish.off_aide_row: [run] route to VermilionCity (15, 8) south
+qwilfish.east_on_row_8: [run] route to VermilionCity (24, 8) east
+qwilfish.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+qwilfish.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
+qwilfish.to_shore: [run] route to SixIsland_WaterPath (12, 55) east fighting trainers
+qwilfish.register_rod: [register_item] game_action {"item":"super-rod"}
+qwilfish.save_before: [save_game] game_action {}
+qwilfish.catch: [wild_rng] game_action {"method":"super_rod","species":"qwilfish","location":"water_path","advances":[1400,4000]} time_limit_s 3600
+qwilfish.save_catch: [save_game] game_action {}
+qwilfish.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
+qwilfish.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
+qwilfish.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+qwilfish.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+qwilfish.evolve: [evolve_catch] game_action {"species":"qwilfish"} time_limit_s 1200
+qwilfish.deposit: [pc_deposit] game_action {"species":["qwilfish"],"evolved":true}
+qwilfish.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+qwilfish.heal: heal
+qwilfish.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolve.plan.json
 frlg 01-evolve from (no start): 1 game_action
 evolve: [evolve_member] game_action {} time_limit_s 1200

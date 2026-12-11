@@ -9,6 +9,7 @@
     },
     "events": [
       {"id": "wooper", "fragment": "vermilion_to_ferry_sailor"},
+      {"id": "wooper", "fragment": "seagallop_to_sevii", "args": {"island": "SixIsland", "harbor": "six_island_harbor_sailor"}},
       {
         "id": "wooper",
         "fragment": "sevii_wild_rng_grass_catch",
