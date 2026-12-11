@@ -49,6 +49,8 @@ type game_steps = {
   move_to_lead_card : unit -> (unit, string) result;
   read_lead_fainted : unit -> bool option;
   submit : Wire.command list -> unit;
+  queue : Wire.command list -> unit;
+  wait_until : float -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
   now : unit -> float;
   log : string -> unit;
@@ -156,6 +158,24 @@ let path_interrupt steps ~name ~by ~until ~wild_move ~expect_talk =
 let hold_measured steps ~by =
   Timed_hold.hold_measured ~by ~race:(race_story steps) ~now:steps.now
     ~submit:steps.submit
+
+let steer_steps steps ~map : Steer_ride.game_steps =
+  {
+    queue = steps.queue;
+    wait_until = steps.wait_until;
+    submit = steps.submit;
+    read_position = steps.read_position ~map;
+    read_north = (fun () -> (steps.read_screen ()).north);
+    overworld = (fun () -> (steps.read_screen ()).overworld);
+    now = steps.now;
+    log = steps.log;
+  }
+
+(* A ride's route is steered in one hold ({!Steered_route}); on foot it is
+   held and read. *)
+let rider steps ~map ~by ~dash_from_px : Steer_ride.rider option =
+  if Walk.mounted by then Some { steps = steer_steps steps ~map; dash_from_px }
+  else None
 
 let map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until
     ~wild_move : Map_walk.game_steps =

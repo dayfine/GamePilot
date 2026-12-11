@@ -17,15 +17,19 @@ let confirm_names waypoints =
       if w.confirm then Some w.name else None)
     waypoints
 
-let walk ?start (steps : Map_walk.game_steps) ~name ~by waypoints =
+let walk ?start ?rider (steps : Map_walk.game_steps) ~name ~by waypoints =
   let budget = Map_check_budget.create () in
   let read_on_map = Map_check_budget.counted budget ~name steps.read_on_map in
+  let start = Option.map of_point start in
+  let confirm = confirm_names waypoints in
+  let steps = { steps with read_on_map } in
+  let by = of_travel by in
+  let waypoints = List.map of_waypoint waypoints in
   let walked =
-    Map_walk.walk_route
-      ?start:(Option.map of_point start)
-      ~confirm:(confirm_names waypoints) { steps with read_on_map } ~name
-      ~by:(of_travel by)
-      (List.map of_waypoint waypoints)
+    match rider with
+    | Some rider ->
+        Steered_route.walk_route ?start ~confirm steps rider ~name ~by waypoints
+    | None -> Map_walk.walk_route ?start ~confirm steps ~name ~by waypoints
   in
   steps.log (Printf.sprintf "SV %s: %s" name (Map_check_budget.summary budget));
   walked

@@ -28,6 +28,10 @@ val face :
 (** [face steps ~heading_deg]: the camera faces [heading_deg] (compass degrees,
     clockwise from north); [direction_unread] when the N does not read. *)
 
+val heading_of_north_angle : float -> float
+(** The camera's compass heading (degrees, 0 to under 360) for the N at that
+    angle (radians), as {!Sv_readers.Radar_north} reads it. *)
+
 val gap : current:float -> target:float -> float
 (** The turn from [current] to [target], in (-pi, pi]. *)
 

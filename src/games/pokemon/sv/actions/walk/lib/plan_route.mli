@@ -15,10 +15,12 @@ val confirm_names : Sv_rules.Walk_args.waypoint list -> string list
 
 val walk :
   ?start:Sv_rules.Walk_args.point ->
+  ?rider:Steer_ride.rider ->
   Map_walk.game_steps ->
   name:string ->
   by:Sv_rules.Walk_args.travel ->
   Sv_rules.Walk_args.waypoint list ->
   (unit, Engine_run.Failure.cause) result
-(** {!Map_walk.walk_route} on a plan walk's route, opening the map at most
+(** {!Map_walk.walk_route} on a plan walk's route (steered by [rider],
+    {!Steered_route}, when given), opening the map at most
     {!Map_check_budget.per_walk} times; logs how often it did. *)
