@@ -1,7 +1,7 @@
 {
   "format": "gamepilot-living-dex/1",
   "game": "frlg",
-  "rule": "One shiny per species, plus one more of a line's species for each later stage FireRed has no source of in Kanto (wild outside the Sevii Islands, static, gift or prize): that stage is evolved from a copy and listed in \"also\", which a box census counts as the line. \"evolve\": each evolution from the line's species to its \"also\" stages, by Rare Candies to a level or by a stone. \"requires\": what the line needs beyond FireRed's catches (eggs, link trade, leafgreen, second save); no checkpoint catches those. National Dex #152-#386 follow the same rule from FireRed's side (a later stage gets its own copy when wild_rng reaches no source of it), and \"requires\" adds \"event ticket\" (Navel Rock, Birth Island; reached here through ACE) and \"other game\" (not in FRLG at all). Read from pret pokefirered ce6406d and checked against PokemonSimulation's FireRed maps; docs/design/FRLG-Shiny-Living-Dex.md, section 7.",
+  "rule": "One shiny per species, plus one more of a line's species for each later stage FireRed has no source of in Kanto (wild outside the Sevii Islands, static, gift or prize): that stage is evolved from a copy and listed in \"also\", which a box census counts as the line. \"evolve\": each evolution from the line's species to its \"also\" stages, by Rare Candies to a level or by a stone. \"only_in\": the one game, firered or leafgreen, that has the line (in its wild tables, or through the species it evolves or breeds from); without it both games have it. A save wants its own game's lines and the lines both have; either game may be run. \"requires\": what the line needs beyond the save's own catches (eggs, link trade, second save); no checkpoint catches those. National Dex #152-#386 follow the same rule from FireRed's side (a later stage gets its own copy when wild_rng reaches no source of it), and \"requires\" adds \"event ticket\" (Navel Rock, Birth Island; reached here through ACE) and \"other game\" (not in FRLG at all). Read from pret pokefirered ce6406d and checked against PokemonSimulation's FireRed maps; docs/design/FRLG-Shiny-Living-Dex.md, section 7.",
   "needs": [
     {
       "species": "magnemite",
@@ -80,7 +80,8 @@
           "into": "cloyster",
           "stone": "water-stone"
         }
-      ]
+      ],
+      "only_in": "firered"
     },
     {
       "species": "pikachu",
@@ -120,7 +121,8 @@
       "species": "ekans",
       "wanted": 1,
       "why": "Arbok is wild",
-      "checkpoint": "04-shiny-ekans"
+      "checkpoint": "04-shiny-ekans",
+      "only_in": "firered"
     },
     {
       "species": "growlithe",
@@ -134,7 +136,8 @@
           "into": "arcanine",
           "stone": "fire-stone"
         }
-      ]
+      ],
+      "only_in": "firered"
     },
     {
       "species": "oddish",
@@ -153,13 +156,15 @@
           "into": "vileplume",
           "stone": "leaf-stone"
         }
-      ]
+      ],
+      "only_in": "firered"
     },
     {
       "species": "psyduck",
       "wanted": 1,
       "why": "Golduck is wild",
-      "checkpoint": "07-shiny-psyduck"
+      "checkpoint": "07-shiny-psyduck",
+      "only_in": "firered"
     },
     {
       "species": "paras",
@@ -197,13 +202,15 @@
       "species": "scyther",
       "wanted": 1,
       "why": "no Kanto evolution",
-      "checkpoint": "10-shiny-scyther"
+      "checkpoint": "10-shiny-scyther",
+      "only_in": "firered"
     },
     {
       "species": "electabuzz",
       "wanted": 1,
       "why": "no Kanto evolution",
-      "checkpoint": null
+      "checkpoint": null,
+      "only_in": "firered"
     },
     {
       "species": "hitmonchan",
@@ -403,7 +410,8 @@
       "species": "arbok",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "58-switch-arbok"
+      "checkpoint": "58-switch-arbok",
+      "only_in": "firered"
     },
     {
       "species": "sandshrew",
@@ -418,7 +426,7 @@
           "level": 22
         }
       ],
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "nidoran-f",
@@ -483,7 +491,7 @@
           "stone": "fire-stone"
         }
       ],
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "zubat",
@@ -501,7 +509,8 @@
       "species": "gloom",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "52-switch-gloom"
+      "checkpoint": "52-switch-gloom",
+      "only_in": "firered"
     },
     {
       "species": "parasect",
@@ -537,7 +546,8 @@
       "species": "golduck",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": null
+      "checkpoint": null,
+      "only_in": "firered"
     },
     {
       "species": "mankey",
@@ -632,7 +642,7 @@
           "stone": "leaf-stone"
         }
       ],
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "tentacruel",
@@ -686,7 +696,7 @@
           "level": 37
         }
       ],
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "farfetchd",
@@ -888,7 +898,7 @@
           "stone": "water-stone"
         }
       ],
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "mr-mime",
@@ -909,14 +919,14 @@
       "wanted": 1,
       "why": "a LeafGreen line",
       "checkpoint": null,
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "pinsir",
       "wanted": 1,
       "why": "a LeafGreen line",
       "checkpoint": null,
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "tauros",
@@ -1236,7 +1246,8 @@
       "species": "bellossom",
       "wanted": 1,
       "why": "evolve a Gloom (Routes 12-15 grass, Kanto's 52-switch-gloom) with the Sun Stone in Six Island Ruin Valley (43, 32), behind three Strength boulders",
-      "checkpoint": null
+      "checkpoint": null,
+      "only_in": "firered"
     },
     {
       "species": "marill",
@@ -1251,7 +1262,7 @@
           "level": 18
         }
       ],
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "sudowoodo",
@@ -1325,7 +1336,8 @@
           "into": "quagsire",
           "level": 20
         }
-      ]
+      ],
+      "only_in": "firered"
     },
     {
       "species": "espeon",
@@ -1345,21 +1357,23 @@
       "species": "murkrow",
       "wanted": 1,
       "why": "Five Island Lost Cave grass: rooms 11-14 20% Lv15-22, rooms 1-10 5% Lv22 (encounter_slots_firered.json's lost_cave is the rooms 1-10 table)",
-      "checkpoint": null
+      "checkpoint": null,
+      "only_in": "firered"
     },
     {
       "species": "slowking",
       "wanted": 1,
       "why": "evolve Slowpoke (link trade holding King's Rock (Seven Island Sevault Canyon)); Slowpoke: wild",
       "checkpoint": null,
-      "requires": "leafgreen"
+      "requires": "link trade",
+      "only_in": "leafgreen"
     },
     {
       "species": "misdreavus",
       "wanted": 1,
       "why": "Five Island Lost Cave grass 20% Lv15-22 (14 maps)",
       "checkpoint": null,
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "unown",
@@ -1432,14 +1446,16 @@
       "species": "qwilfish",
       "wanted": 1,
       "why": "Super Rod 40% Lv15-25 at Five Island Meadow, Memorial Pillar, Resort Gorgeous and the Water Labyrinth, Six Island Water Path, Green Path and Outcast Island, Seven Island Tanoby Ruins and Trainer Tower",
-      "checkpoint": null
+      "checkpoint": null,
+      "only_in": "firered"
     },
     {
       "species": "scizor",
       "wanted": 1,
       "why": "evolve Scyther (link trade holding Metal Coat (Five Island Memorial Pillar)); Scyther: Safari Zone / Game Corner prize",
       "checkpoint": null,
-      "requires": "link trade"
+      "requires": "link trade",
+      "only_in": "firered"
     },
     {
       "species": "shuckle",
@@ -1459,7 +1475,7 @@
       "wanted": 1,
       "why": "Four Island Icefall Cave grass 5% Lv30",
       "checkpoint": null,
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "teddiursa",
@@ -1523,26 +1539,28 @@
           "level": 25
         }
       ],
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "delibird",
       "wanted": 1,
       "why": "Four Island Icefall Cave grass 5% Lv30",
-      "checkpoint": null
+      "checkpoint": null,
+      "only_in": "firered"
     },
     {
       "species": "mantine",
       "wanted": 1,
       "why": "Seven Island Tanoby Ruins surf 5% Lv35-40; Seven Island Trainer Tower surf 5% Lv35-40",
       "checkpoint": null,
-      "requires": "leafgreen"
+      "only_in": "leafgreen"
     },
     {
       "species": "skarmory",
       "wanted": 1,
       "why": "Seven Island Sevault Canyon grass 5% Lv30",
-      "checkpoint": null
+      "checkpoint": null,
+      "only_in": "firered"
     },
     {
       "species": "houndour",
@@ -1619,14 +1637,16 @@
       "wanted": 1,
       "why": "breed Electabuzz (or its line) with Ditto",
       "checkpoint": null,
-      "requires": "eggs"
+      "requires": "eggs",
+      "only_in": "firered"
     },
     {
       "species": "magby",
       "wanted": 1,
       "why": "breed Magmar (or its line) with Ditto",
       "checkpoint": null,
-      "requires": "leafgreen"
+      "requires": "eggs",
+      "only_in": "leafgreen"
     },
     {
       "species": "miltank",
@@ -2028,7 +2048,8 @@
       "wanted": 1,
       "why": "breed Marill (or its line) with Ditto, holding Sea Incense (Five Island Lost Cave room 12)",
       "checkpoint": null,
-      "requires": "leafgreen"
+      "requires": "eggs",
+      "only_in": "leafgreen"
     },
     {
       "species": "nosepass",

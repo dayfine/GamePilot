@@ -29,7 +29,12 @@
 (test
  (name test_dex_needs)
  (modules test_dex_needs)
- (libraries ounit2 matchers gamepilot.frlg_series gamepilot.repo_io))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.frlg_series
+  gamepilot.repo_io
+  gamepilot.run_options))
 
 (test
  (name test_census_cache)

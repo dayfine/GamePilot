@@ -27,7 +27,7 @@ One table, 150 rows, one per national dex number #1-#150 (Mew is left out):
 | shiny owned (yes / no / unread) | the save's box census (`census.json`, `Census_cache`, keyed by save) |
 | where (Box N slot P, party, or none) | the same census, with absolute box numbers (section 3) |
 | how FireRed gets it | the requirement, `assets/shiny_living_dex.json` (hand-edited): a line's `also` and `evolve` |
-| requires | the same line's `requires`: eggs, link trade, leafgreen, second save |
+| requires | the same line's `requires` (eggs, link trade, second save) and `only_in` (firered or leafgreen; section 7) |
 | covered by | the requirement's `checkpoint`, plus each program's catch checkpoints |
 
 **Obtainability** is plain data, typed by hand into the requirement (its first lines were read once
@@ -233,9 +233,9 @@ program we don't have. Its rows are in the same file, `shiny_living_dex.json`, a
 Sources: pret pokefirered `ce6406d` (`src/data/wild_encounters.json`, `evolution.h`,
 `ingame_trades.h`, `species.h`), PokemonSimulation's FireRed maps (items, boulders, gates) and
 `assets/encounter_slots_firered.json` (the tables `wild_rng` searches). Of the 235 species
-#152-#386, **55 are in FireRed** (9 FireRed only), 56 in LeafGreen (10 LeafGreen only), and 170 in
-neither: those need Ruby, Sapphire, Emerald, Colosseum, XD or an event, and the file lists them
-with `"requires": "other game"`.
+#152-#386, 46 are in both games, 9 only in FireRed and 10 only in LeafGreen: **55 per FireRed
+save, 56 per LeafGreen save**. The other 170 are in neither: those need Ruby, Sapphire, Emerald,
+Colosseum, XD or an event, and the file lists them with `"requires": "other game"`.
 
 ### The 55, by how we would get them
 
@@ -393,13 +393,25 @@ program's plan folder trip by trip, each after its trip passes on the console.
 - **Entei, Suicune.** A FireRed save that chose Bulbasaur or Charmander, as for the Kanto
   starters (`requires: second save`).
 
-### LeafGreen only
+### Version exclusives
 
-Marill, Azumarill, Slowking, Misdreavus, Sneasel, Remoraid, Octillery, Mantine, Magby, Azurill:
-`"requires": "leafgreen"` in the file (the draft's LeafGreen columns, not re-walked).
+Either game may be run, so the file marks each version exclusive line with `"only_in"` and a
+save's census wants its own game's lines and the lines both games have (Dex Collection's
+`--options game=firered|leafgreen`, FireRed when not given). A line is exclusive by its own wild
+slots or by the species it evolves or breeds from. Kanto's are by wild slot only:
+`encounter_slots_firered.json` and `encounter_slots_leafgreen.json` differ by these species, and
+pret's in-game trades and prizes give none of them to the other game.
+
+| Game | Kanto (#1-#151) | #152-#386 |
+|---|---|---|
+| FireRed | Ekans, Arbok, Oddish, Gloom, Vileplume, Psyduck, Golduck, Growlithe, Arcanine, Shellder, Cloyster, Electabuzz, Scyther | Wooper, Quagsire, Murkrow, Qwilfish, Delibird, Skarmory; Bellossom (Gloom), Scizor (Scyther), Elekid (Electabuzz) |
+| LeafGreen | Sandshrew, Sandslash, Vulpix, Ninetales, Bellsprout, Weepinbell, Victreebel, Slowpoke, Slowbro, Staryu, Starmie, Magmar, Pinsir | Marill, Azumarill, Misdreavus, Sneasel, Remoraid, Octillery, Mantine; Azurill (Marill), Slowking (Slowpoke), Magby (Magmar) |
+
+An exclusive's other needs stay in `requires`: Scizor and Slowking a link trade, Elekid, Magby
+and Azurill eggs.
 
 ### Not checked here
 
-LeafGreen's rows (taken from the same tables, not walked) and the 170 "other game" rows. The
+LeafGreen's rows (checked against `encounter_slots_leafgreen.json`, not walked) and the 170 "other game" rows. The
 Lost Cave's incense rooms, Memorial Pillar's Metal Coat and the Togepi gentleman's terms are the
 first draft's reading of pret's map scripts, not re-read (no map file holds them).
