@@ -41,8 +41,10 @@ let goal map (x, y) facing : Pokemon_engine.Pose.grid =
   { map; tiles = [ { x; y } ]; facing = Some facing }
 
 let sailor = goal "FourIsland_Harbor" (8, 5) Direction.South
-let path_end = goal "SixIsland_WaterPath" (3, 90) Direction.West
-let east_wall = goal "SixIsland_RuinValley" (36, 10) Direction.West
+let path_end = goal "SixIsland_WaterPath" (3, 91) Direction.West
+let east_wall = goal "SixIsland_RuinValley" (37, 11) Direction.West
+let grass_north = goal "SixIsland_RuinValley" (37, 6) Direction.North
+let grass_west = goal "SixIsland_RuinValley" (14, 6) Direction.West
 let west_column = goal "SixIsland_RuinValley" (7, 24) Direction.South
 let west_stairs_top = goal "SixIsland_RuinValley" (15, 19) Direction.North
 let plateau_east = goal "SixIsland_RuinValley" (29, 14) Direction.East
@@ -112,18 +114,27 @@ let routes =
             west; north 2 (to wall) -> SixIsland_WaterPath (13, 72) north; \
             west 4 (to wall) -> SixIsland_WaterPath (9, 72) west; south 7 (to \
             wall) -> SixIsland_WaterPath (9, 79) south; west 2 (to wall) -> \
-            SixIsland_WaterPath (7, 79) west; south 11 -> SixIsland_WaterPath \
-            (7, 90) south; west 4 -> SixIsland_WaterPath (3, 90) west") );
-    ( "Ruin Valley: over the connection to the wall (35, 10), one leg"
+            SixIsland_WaterPath (7, 79) west; south 12 (to wall) -> \
+            SixIsland_WaterPath (7, 91) south; west 4 -> SixIsland_WaterPath \
+            (3, 91) west") );
+    ( "Ruin Valley: over the connection to the wall (36, 11), one leg"
     >:: fun _ ->
       assert_that
-        (legs_of (p "SixIsland_WaterPath" 3 90) West east_wall)
-        (text "west 15 (to wall) -> SixIsland_RuinValley (36, 10) west") );
+        (legs_of (p "SixIsland_WaterPath" 3 91) West east_wall)
+        (text "west 14 (to wall) -> SixIsland_RuinValley (37, 11) west") );
+    ( "Ruin Valley: up the east grass and west along row 6, to walls"
+    >:: fun _ ->
+      assert_that
+        ( legs_of (p "SixIsland_RuinValley" 37 11) West grass_north,
+          legs_of (p "SixIsland_RuinValley" 37 6) North grass_west )
+        (equal_to
+           ( "north 5 (to wall) -> SixIsland_RuinValley (37, 6) north",
+             "west 23 (to wall) -> SixIsland_RuinValley (14, 6) west" )) );
     ( "Ruin Valley: west along the grass and down its west column" >:: fun _ ->
       assert_that
-        (legs_of (p "SixIsland_RuinValley" 36 10) West west_column)
+        (legs_of (p "SixIsland_RuinValley" 14 6) West west_column)
         (text
-           "north 3 -> SixIsland_RuinValley (36, 7) north; west 26 -> \
+           "south 1 -> SixIsland_RuinValley (14, 7) south; west 4 -> \
             SixIsland_RuinValley (10, 7) west; south 2 (to wall) -> \
             SixIsland_RuinValley (10, 9) south; west 3 -> SixIsland_RuinValley \
             (7, 9) west; south 15 (to wall) -> SixIsland_RuinValley (7, 24) \
@@ -194,7 +205,7 @@ let walks =
     ( "the Water Path walked on the sim ends at its south end" >:: fun _ ->
       let sim, walked = walk (p "SixIsland_Harbor" 8 5) South path_end in
       assert_that walked is_ok;
-      assert_that sim.place (at (p "SixIsland_WaterPath" 3 90)) );
+      assert_that sim.place (at (p "SixIsland_WaterPath" 3 91)) );
     ( "Ruin Valley walked on the sim ends below the door" >:: fun _ ->
       let rv = p "SixIsland_RuinValley" in
       let ends =
@@ -204,7 +215,9 @@ let walks =
             assert_that walked is_ok;
             place_text w sim.place)
           [
-            (rv 36 10, Direction.West, west_column);
+            (rv 37 11, Direction.West, grass_north);
+            (rv 37 6, Direction.North, grass_west);
+            (rv 14 6, Direction.West, west_column);
             (rv 7 24, Direction.South, west_stairs_top);
             (rv 15 19, Direction.North, plateau_east);
             (rv 29 14, Direction.East, column_32_end);
@@ -213,7 +226,8 @@ let walks =
       in
       assert_that (String.concat "; " ends)
         (text
-           "SixIsland_RuinValley (7, 24); SixIsland_RuinValley (15, 19); \
+           "SixIsland_RuinValley (37, 6); SixIsland_RuinValley (14, 6); \
+            SixIsland_RuinValley (7, 24); SixIsland_RuinValley (15, 19); \
             SixIsland_RuinValley (29, 14); SixIsland_RuinValley (32, 25); \
             SixIsland_RuinValley (24, 25)") );
     ( "the holes dropped through on the sim end below the Sapphire" >:: fun _ ->

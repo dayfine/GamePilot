@@ -6,7 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "From Six Island's harbor after 15a, with a Super or Max Repel. Over Six Island onto the Water Path to its south end (3, 90); Hiker Earl (11, 76) battles if he faces west over the corridor.",
+    "notes": "From Six Island's harbor after 15a, with a Super or Max Repel. Over Six Island onto the Water Path to its south end (3, 91), its bottom row; Hiker Earl (11, 76) battles if he faces west over the corridor.",
     "preconditions": {
       "any_item": [
         "super-repel",
@@ -19,7 +19,7 @@
         "tiles": [
           [
             3,
-            90
+            91
           ]
         ],
         "facing": "west"
@@ -84,14 +84,14 @@
             "tiles": [
               [
                 3,
-                90
+                91
               ]
             ],
             "facing": "west"
           },
           "fight_trainers": true
         },
-        "why": "North out of the harbor, east over Six Island onto the Water Path, and south along it to its south end, fighting Hiker Earl if he sees the player."
+        "why": "North out of the harbor, east over Six Island onto the Water Path, and south along it to the wall at its bottom row (91), fighting Hiker Earl if he sees the player. Row 91, not 90: console B's save at 15b's end stood there (15c run 3)."
       }
     ]
   }

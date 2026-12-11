@@ -6,7 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "From the Water Path's south end after 15b, with a repel and Cut in slot 5. The walk keeps to the game's levels: grass, round by the west stairs onto the plateau, down column 32 and the south stairs; Stanly and Foster may battle. Cut opens the door only from (24, 25) facing north.",
+    "notes": "From the Water Path's bottom row (3, 91) after 15b, with Cut in slot 5. The walk keeps to the game's levels: the grass, round by the west stairs onto the plateau, down column 32 and the south stairs; Stanly and Foster may battle. Cut opens the door only from (24, 25) facing north.",
     "preconditions": {
       "any_item": [
         "super-repel",
@@ -34,7 +34,7 @@
       "tiles": [
         [
           3,
-          90
+          91
         ]
       ],
       "facing": "west"
@@ -83,15 +83,53 @@
             "map": "SixIsland_RuinValley",
             "tiles": [
               [
-                36,
-                10
+                37,
+                11
               ]
             ],
             "facing": "west"
           },
           "fight_trainers": true
         },
-        "why": "West along the Path's row 90 over the connection into Ruin Valley's row 10, to its wall (35, 10): one leg that ends at a wall, so the crossing's tile count does not matter."
+        "why": "West along the Path's row 91 over the connection into Ruin Valley's row 11, to its wall (36, 11): one leg that ends at a wall, so the crossing's tile count does not matter."
+      },
+      {
+        "id": "grass_north_wall",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_RuinValley",
+            "tiles": [
+              [
+                37,
+                6
+              ]
+            ],
+            "facing": "north"
+          },
+          "fight_trainers": true
+        },
+        "why": "North up the east grass to the wall above (37, 6)."
+      },
+      {
+        "id": "grass_west_wall",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_RuinValley",
+            "tiles": [
+              [
+                14,
+                6
+              ]
+            ],
+            "facing": "west"
+          },
+          "fight_trainers": true
+        },
+        "why": "West along row 6 to the wall at (13, 6): long, but it ends at a wall."
       },
       {
         "id": "west_column_south",
@@ -110,7 +148,7 @@
           },
           "fight_trainers": true
         },
-        "why": "The grass (elevation 3) does not step down onto the plateau (5) east of the door: west along row 7 to the valley's west side and south down column 7 to the wall below (7, 24)."
+        "why": "South and west round the plateau's top-left (Daryl (14, 10) looks south, away), then south down column 7 to the wall below (7, 24). The grass (elevation 3) does not step onto the plateau (5)."
       },
       {
         "id": "up_the_west_stairs",
