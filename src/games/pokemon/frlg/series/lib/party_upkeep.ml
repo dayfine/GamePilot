@@ -120,6 +120,11 @@ let before_run (setup : Live_checkpoint.setup) (cp : Live_checkpoint.checkpoint)
 
 let held setup = Option.bind (console_save setup) (fresh ~log:print_endline)
 
+let at_start setup (cp : Live_checkpoint.checkpoint) =
+  match (cp.partial, cp.plan.repeat, held setup) with
+  | None, None, Some kept -> kept.members
+  | _ -> []
+
 let forget setup =
   Option.iter
     (fun save -> report ~log:print_endline "dropped" (Party_cache.drop save))

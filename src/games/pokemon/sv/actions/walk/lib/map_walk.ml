@@ -38,16 +38,6 @@ type game_steps = {
 let point_text = Walk_reads.point_text
 let log steps ~name line = steps.log ("SV " ^ name ^ ": " ^ line)
 
-let off_target ~name (w : Leg.waypoint) pos =
-  Engine_run.Failure.cause "leg_off_target"
-    (Printf.sprintf "SV %s: wanted %s %s, at %s." name w.name
-       (point_text (Some w.pin)) (point_text pos))
-
-let pin_lost ~name (w : Leg.waypoint) =
-  Engine_run.Failure.cause "map_pin_not_read"
-    (Printf.sprintf "SV %s: minimap position not read on the way to %s." name
-       w.name)
-
 (* A wild battle that starts while the camera turns hides the minimap's N: a
    failed turn checks the screen and, after a battle, turns once more. *)
 let face steps ~heading_deg =
@@ -110,19 +100,14 @@ let unstick steps ~name physics ~from ~heading ~hold_ms ~correction next_pos =
    again and again; the event's time limit bounds the walk. *)
 let max_resumes = 8
 
-let interrupted ~name (w : Leg.waypoint) ~resumes =
-  Engine_run.Failure.cause "leg_interrupted"
-    (Printf.sprintf
-       "SV %s: %s interrupted %d times; something stops the walk there." name
-       w.name resumes)
-
 let watch_stall ~name ~watch w ~hold_ms pos =
   match Option.map (Stall_watch.check watch ~name w ~hold_ms) pos with
   | Some (Error e) -> Error e
   | _ -> Ok pos
 
 let resume ~name w ~resumes =
-  if resumes >= max_resumes then Error (interrupted ~name w ~resumes)
+  if resumes >= max_resumes then
+    Error (Map_walk_failure.interrupted ~name w ~resumes)
   else Ok (resumes + 1)
 
 (* What a leg walks along: its stall watch, its line ({!Leg_line}), and
@@ -175,8 +160,8 @@ let rec after_walk steps ~name ~along physics (w : Leg.waypoint) leg ~from
 and follow_move steps ~name ~along physics (w : Leg.waypoint) pos ~reckoned
     ~resumes ~before = function
   | _, Leg.Arrived -> arrive steps ~name ~along physics w pos ~reckoned ~resumes
-  | _, Off_target -> Error (off_target ~name w pos)
-  | _, Pin_not_read -> Error (pin_lost ~name w)
+  | _, Off_target -> Error (Map_walk_failure.off_target ~name w pos)
+  | _, Pin_not_read -> Error (Map_walk_failure.pin_lost ~name w)
   | leg, Read_again ->
       steps.wait_ms Walk_reads.retry_wait_ms;
       let* next_pos = steps.read_position ~last:pos in
@@ -275,14 +260,14 @@ let walk_waypoint steps ~name physics ~confirm ~prev (pos, stopped, reckoned)
     in
     follow_leg steps ~name ~along physics w leg pos ~reckoned ~resumes:0
 
-let fold_waypoints steps ~name physics ~confirm ~first waypoints =
+let fold_waypoints steps ~name physics ~confirm ~first ~prev waypoints =
   let go acc (w : Leg.waypoint) =
     let* state, prev = acc in
     walk_waypoint steps ~name physics ~confirm ~prev state w
     |> Result.map (fun state -> (state, Some w.pin))
   in
-  let* walked, _ = List.fold_left go (Ok ((first, false, 0), None)) waypoints in
-  Arrival_check.at_walk_end ~name waypoints walked
+  let* walked, _ = List.fold_left go (Ok ((first, false, 0), prev)) waypoints in
+  Ok walked
 
 (* [Some p]: the walk starts from [p] (a plan start's read, or the start); [None]:
    the first waypoint's walk reads where it starts. *)
@@ -290,9 +275,19 @@ let first_position steps ~name = function
   | None -> Ok None
   | Some s -> Result.map Option.some (Walk_reads.start_at (reads steps ~name) s)
 
+let checked_physics by =
+  Result.map_error
+    (Engine_run.Failure.cause ~repeats:true "bad_args")
+    (physics_of by)
+
+let walk_waypoints ?(confirm = []) steps ~name ~by ~from ~prev waypoints =
+  let* physics = checked_physics by in
+  fold_waypoints steps ~name physics ~confirm ~first:(Some from) ~prev waypoints
+
 let walk_route ?start ?(confirm = []) steps ~name ~by waypoints =
-  match physics_of by with
-  | Error e -> Error (Engine_run.Failure.cause ~repeats:true "bad_args" e)
-  | Ok physics ->
-      let* first = first_position steps ~name start in
-      fold_waypoints steps ~name physics ~confirm ~first waypoints
+  let* physics = checked_physics by in
+  let* first = first_position steps ~name start in
+  let* walked =
+    fold_waypoints steps ~name physics ~confirm ~first ~prev:None waypoints
+  in
+  Arrival_check.at_walk_end ~name waypoints walked

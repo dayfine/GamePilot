@@ -5,7 +5,8 @@
 
     Where it differs: headings are compass degrees clockwise from north (the
     fork uses radians running the opposite way), and a hidden N is nudged or
-    retried instead of failing immediately. *)
+    retried instead of failing immediately; a push after a measured one is sized
+    by that push's turn rate, not by the fork's fixed scale. *)
 
 type game_steps = {
   read_north : unit -> float option;
@@ -26,6 +27,10 @@ val face :
   game_steps -> heading_deg:float -> (unit, Engine_run.Failure.cause) result
 (** [face steps ~heading_deg]: the camera faces [heading_deg] (compass degrees,
     clockwise from north); [direction_unread] when the N does not read. *)
+
+val heading_of_north_angle : float -> float
+(** The camera's compass heading (degrees, 0 to under 360) for the N at that
+    angle (radians), as {!Sv_readers.Radar_north} reads it. *)
 
 val gap : current:float -> target:float -> float
 (** The turn from [current] to [target], in (-pi, pi]. *)

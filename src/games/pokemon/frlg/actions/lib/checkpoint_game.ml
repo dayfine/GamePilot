@@ -97,11 +97,13 @@ let keeps_party_moves (event : Pokemon_engine.Plan.event) =
   match event.kind with Game (Ready _) | Game Heal | Save -> true | _ -> false
 
 let run_builtin t (event : Pokemon_engine.Plan.event) =
-  if not (keeps_party_moves event) then forget_party_moves t;
-  regrowing t (fun () ->
-      let outcome = builtin t event in
-      if Result.is_ok outcome then adopt_declared t event;
-      outcome)
+  let run () =
+    regrowing t (fun () ->
+        let outcome = builtin t event in
+        if Result.is_ok outcome then adopt_declared t event;
+        outcome)
+  in
+  if keeps_party_moves event then run () else changing_party t run
 
 (* Between loop rounds: to the configured Center's nurse, then the nurse. *)
 let heal t () =
@@ -157,9 +159,7 @@ let run_own t event : Pokemon_engine.Pokemon_action.t -> _ = function
            else walk_fixed_legs ?gait:(event_gait event) ~fight_wild t legs)
           |> declared t event)
   | Step direction -> step t event direction
-  | Train battles ->
-      forget_party_moves t;
-      train t event battles
+  | Train battles -> changing_party t (fun () -> train t event battles)
   | Battle { may_lose } ->
       let res = story_battle t event may_lose in
       forget_party_moves t;
@@ -193,11 +193,7 @@ let party_moves_kept =
 
 let forgetting_moves t (name, (handler : Pokemon_engine.Game.game_action)) =
   if List.mem name party_moves_kept then (name, handler)
-  else
-    ( name,
-      fun event args ->
-        forget_party_moves t;
-        handler event args )
+  else (name, fun event args -> changing_party t (fun () -> handler event args))
 
 (* A game action as the run sees it: the party read first when needed, the
    declared pose adopted, the moves read for walks forgotten when it may change

@@ -87,25 +87,63 @@ let definitely_locked steps =
   | Some d -> pointing_north d
   | None -> false
 
-let push_once steps ~push ~n d =
+(* A push made: the N's angle before it, its hold and tilt, and the way it
+   turns the N (+1. anticlockwise). *)
+type pushed = { from : float; hold_ms : int; magnitude : float; way : float }
+
+(* Not in the fork: a push sized by the turn the last one made, to [aim] of
+   the gap, so a camera a little faster than measured still stops short, and
+   held at most [max_hold_ms]. A last turn under [min_measured] rad (a read's
+   jitter, or a turn the wrong way) measures nothing. *)
+type sizing = { aim : float; min_measured : float; max_hold_ms : float }
+
+let sizing = { aim = 0.9; min_measured = 0.0035; max_hold_ms = 1500. }
+
+(* Radians per ms of hold per unit of tilt the last push turned. *)
+let measured_rate ~current = function
+  | Some p ->
+      let turned = p.way *. gap ~current:p.from ~target:current in
+      if turned < sizing.min_measured then None
+      else Some (turned /. float_of_int p.hold_ms /. p.magnitude)
+  | None -> None
+
+(* The rule's tilt, eased down to the floor when even [min_push_ms] at it
+   would pass [aim] of the gap; the turn taken as tilt times [rate]. *)
+let sized_hold ~rate ~magnitude d =
+  let wanted = sizing.aim *. Float.abs d /. rate in
+  let magnitude =
+    if wanted /. magnitude >= stick_timing.min_push_ms then magnitude
+    else
+      Float.max (wanted /. stick_timing.min_push_ms) stick_timing.min_magnitude
+  in
+  let hold = wanted /. magnitude in
+  ( Float.min (Float.max hold stick_timing.min_push_ms) sizing.max_hold_ms,
+    magnitude )
+
+let push_once steps ~push ~n ~rate ~current d =
   let push =
     if Float.abs d < turn_limits.near then
       { fine with scale = Float.min push.scale fine.scale }
     else push
-  in
-  let hold_ms =
-    int_of_float
-      (Float.max (Float.abs d *. push.scale) stick_timing.min_push_ms)
   in
   let magnitude =
     Float.max
       (push.magnitude /. float_of_int (n + 1))
       stick_timing.min_magnitude
   in
-  let x = if d > 0. then -.magnitude else magnitude in
-  Sv_actions.Story_input.right_stick steps.submit (x, 0.) ~hold_ms
-    ~release_ms:stick_timing.release_ms;
-  push
+  let hold_ms, magnitude =
+    match rate with
+    | Some rate -> sized_hold ~rate ~magnitude d
+    | None ->
+        ( Float.max (Float.abs d *. push.scale) stick_timing.min_push_ms,
+          magnitude )
+  in
+  let hold_ms = int_of_float hold_ms in
+  let way = if d > 0. then 1. else -1. in
+  Sv_actions.Story_input.right_stick steps.submit
+    (-.way *. magnitude, 0.)
+    ~hold_ms ~release_ms:stick_timing.release_ms;
+  (push, { from = current; hold_ms; magnitude; way })
 
 (* The N hides under an objective marker that sits in the target's direction
    (the Academy's, seen from its flypoint). A camera whose N vanishes right
@@ -153,15 +191,16 @@ let rec turn steps target ~push ~n ~unlocked ~last ~hidden ~by_map =
     Ok ())
   else
     match read_north_retry steps turn_limits.max_unread with
-    | None when by_map -> map_north steps target ~push ~n
+    | None when by_map -> map_north steps target ~push ~n ~last
     | None -> unread_north steps target ~push ~n ~unlocked ~last ~hidden
     | Some current when (not unlocked) && pointing_north current ->
         unlock_if_locked steps target ~push
-    | Some current -> turn_from steps target ~push ~n ~by_map:false current
+    | Some current ->
+        turn_from steps target ~push ~n ~last ~by_map:false current
 
-and map_north steps target ~push ~n =
+and map_north steps target ~push ~n ~last =
   match north_by_map steps with
-  | Some current -> turn_from steps target ~push ~n ~by_map:true current
+  | Some current -> turn_from steps target ~push ~n ~last ~by_map:true current
   | None -> Error unread
 
 and unread_north steps target ~push ~n ~unlocked ~last ~hidden =
@@ -170,9 +209,9 @@ and unread_north steps target ~push ~n ~unlocked ~last ~hidden =
   | `Retry ->
       turn steps target ~push ~n ~unlocked ~last ~hidden:(hidden + 1)
         ~by_map:false
-  | `Unread -> map_north steps target ~push ~n
+  | `Unread -> map_north steps target ~push ~n ~last
 
-and turn_from steps target ~push ~n ~by_map current =
+and turn_from steps target ~push ~n ~last ~by_map current =
   let d = gap ~current ~target in
   log steps
     (Printf.sprintf "at %.1f deg, target %.1f deg, gap %.1f deg."
@@ -182,8 +221,9 @@ and turn_from steps target ~push ~n ~by_map current =
   if Float.abs d < if by_map then map_close_enough else turn_limits.close_enough
   then Ok ()
   else
-    let push = push_once steps ~push ~n d in
-    turn steps target ~push ~n:(n + 1) ~unlocked:true ~last:(Some current)
+    let rate = if by_map then None else measured_rate ~current last in
+    let push, pushed = push_once steps ~push ~n ~rate ~current d in
+    turn steps target ~push ~n:(n + 1) ~unlocked:true ~last:(Some pushed)
       ~hidden:1 ~by_map
 
 and unlock_if_locked steps target ~push =

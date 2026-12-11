@@ -81,6 +81,15 @@ let read_talk_menu_live ~picture () =
       Some (Talk_menu.on_top_row m))
   |> Option.value ~default:false
 
+(* The frames up to daemon time [t]: a frame at or past it, or [t] passed. *)
+let wait_until t =
+  let ms = int_of_float (t -. Effects.now ()) in
+  if ms > 0 then
+    ignore
+      (Effects.await ~timeout_ms:ms (fun (m : Effects.measurements) ->
+           m.t_ms >= t)
+        : Effects.awaited)
+
 let run ?(memory = memory ()) ~picture ~log t play =
   let cache = Hashtbl.create 4 in
   let last_pos = ref None and last_map = ref None in
@@ -105,6 +114,8 @@ let run ?(memory = memory ()) ~picture ~log t play =
       move_to_lead_card = Lead_auto_heal.live_move_to_lead_card;
       read_lead_fainted = Lead_auto_heal.live_read_lead_fainted;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
+      queue = Effects.queue;
+      wait_until;
       race =
         (fun cs ~stop ->
           match Effects.race cs ~stop:(fun m -> stop (screen_of m)) with

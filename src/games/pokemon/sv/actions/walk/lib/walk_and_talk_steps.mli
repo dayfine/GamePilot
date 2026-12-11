@@ -84,6 +84,10 @@ type game_steps = {
       (** {!Sv_readers.Main_menu.party_fainted} of the lead's card on a fresh
           frame, after that Auto Heal. *)
   submit : Wire.command list -> unit;
+  queue : Wire.command list -> unit;
+      (** {!Effects.queue}: returns once the daemon took the commands. *)
+  wait_until : float -> unit;
+      (** Returns at daemon time [t_ms]: the first frame at or past it. *)
   race : Wire.command list -> stop:(screen -> bool) -> bool;
       (** Run a batch of commands via {!Effects.race}, stopping on the first
           frame matching [stop]; returns [true] if stopped, [false] if the batch
@@ -126,6 +130,14 @@ val face_heading :
 val battle_steps : game_steps -> name:string -> Walk_wild_battle.game_steps
 (** The reads and presses {!Walk_wild_battle} needs, from a walk's [game_steps];
     its failures and log lines are named [name]. *)
+
+val rider :
+  game_steps ->
+  map:string ->
+  by:Sv_rules.Walk_args.travel ->
+  dash_from_px:float option ->
+  Steer_ride.rider option
+(** A ride's steered route on [map] ({!Steered_route}); [None] on foot. *)
 
 val map_walk_steps :
   game_steps ->
