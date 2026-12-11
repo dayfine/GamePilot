@@ -1142,10 +1142,51 @@ let test_hold_into_a_confirm_waypoint_is_capped _ =
        (function first :: _ -> Some first | [] -> None)
        (equal_to Sv_walk.Confirm_arrival.hold_ms))
 
+(* A plan's confirm waypoints on one spot, each standing on one map check: a
+   walk that would open the map more than its budget fails on the next, and
+   logs how many it took. *)
+let confirm_walk n =
+  let calls, read_on_map = map_reads (Ok (pt 100. 100.)) in
+  let steps, _, _ = fake_game_steps ~read_on_map [ Some (pt 100. 100.) ] in
+  let lines = ref [] in
+  let steps = { steps with log = (fun l -> lines := l :: !lines) } in
+  let spot i : Sv_rules.Walk_args.waypoint =
+    {
+      name = Printf.sprintf "spot_%d" i;
+      pin = { x = 100.; y = 100. };
+      stop_radius = 0.;
+      confirm = true;
+    }
+  in
+  let res =
+    Sv_walk.Plan_route.walk steps ~name:"test" ~by:Ride (List.init n spot)
+  in
+  (res, List.length !calls, List.hd !lines)
+
+let test_map_checks_within_the_budget_pass _ =
+  let res, calls, last = confirm_walk Sv_walk.Map_check_budget.per_walk in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that calls (equal_to Sv_walk.Map_check_budget.per_walk);
+  assert_that last (equal_to "SV test: map checks: 20 of 20.")
+
+let test_map_check_past_the_budget_fails _ =
+  let res, calls, last = confirm_walk (Sv_walk.Map_check_budget.per_walk + 5) in
+  assert_that res
+    (is_error_and_holds
+       (matching
+          (fun (c : Engine_run.Failure.cause) -> Some c.code)
+          (equal_to "map_check_budget")));
+  assert_that calls (equal_to Sv_walk.Map_check_budget.per_walk);
+  assert_that last (equal_to "SV test: map checks: 20 of 20.")
+
 let () =
   run_test_tt_main
     ("Sv_walk.Map_walk"
     >::: [
+           "map checks within the budget pass"
+           >:: test_map_checks_within_the_budget_pass;
+           "a map check past the budget fails"
+           >:: test_map_check_past_the_budget_fails;
            "a confirm waypoint on estimates fails"
            >:: test_confirm_waypoint_on_estimates_fails;
            "a confirm waypoint corrects from the map"
