@@ -780,7 +780,7 @@ to_west_boulder: ok, on SeafoamIslands_B1F (21, 8) east
 drop_to_b2f: ok, on SeafoamIslands_B2F (22, 7) south
 == dex_collection/plans/29-seafoam-b2f-boulders.plan.json
 to_west_boulder: ok, on SeafoamIslands_B2F (21, 8) east
-up_to_b1f_ledge: ok, on SeafoamIslands_B1F (3, 4) south
+up_to_b1f_ledge: ok, on SeafoamIslands_B1F (3, 4) west
 down_b1f_west_side: ok, on SeafoamIslands_B1F (3, 12) south
 to_b1f_stairs: ok, on SeafoamIslands_B1F (8, 12) east
 up_to_1f: ok, on SeafoamIslands_1F (30, 9) north
