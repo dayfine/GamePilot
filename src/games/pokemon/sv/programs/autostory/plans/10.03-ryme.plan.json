@@ -91,7 +91,7 @@
         "id": "ryme_battle",
         "kind": "trainer_battle",
         "time_limit_s": 1500,
-        "why": "the receptionist's talk (A at its prompt), Ryme's double battle and the talk and badge after it, as the fork's mash of A to the overworld; where Nemona battles right after (Violet), her battle too, so 1500 s. The lead: slots 0 and 1 (Fire), then 3 (Dark). A potion on the lead under 35% HP",
+        "why": "the receptionist's talk (A at its prompt), Ryme's double battle and the talk and badge after it, as the fork's mash of A to the overworld; where Nemona battles right after (Violet), her battle too, so 1500 s. The lead: slots 0 and 1 (Fire), then 3 (Dark). A potion on the lead under 20% HP: the lead moves first, so above that an attack can finish a foe in the red where a potion spends the turn",
         "args": {
           "double": true,
           "confirm_intro": true,
@@ -101,7 +101,7 @@
             {
               "use": "hp",
               "when": "hp_below",
-              "hp_below": 35,
+              "hp_below": 20,
               "max_uses": 10
             }
           ]
