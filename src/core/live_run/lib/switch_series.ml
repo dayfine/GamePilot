@@ -42,10 +42,14 @@ type check_game =
 let ending_of ~result_of name outcome =
   Series_daemons.format_ending ~name (result_of outcome)
 
-(* A reload closes the game anyway: a game or HOME will do. *)
-let check_initial_screen ~already_at_start ~reload_save ~log ~picture
+(* A retry reload follows a live attempt that may have ended on a black fade
+   (e.g. a battle loss) and presses HOME to close the game anyway. *)
+let check_initial_screen ~attempt ~already_at_start ~reload_save ~log ~picture
     expectation =
   match reload_save with
+  | Some _ when attempt > 1 ->
+      log "[Console] retrying after a reload (skipping initial-screen check)";
+      Ok ()
   | Some _ ->
       Switch.Initial_screen.check ~log ~picture
         Switch.Initial_screen.In_game_or_home
@@ -74,12 +78,12 @@ let run_with_step ~failed ~step ~log ~picture report body =
       | Ok () -> body ()
       | Error reason -> fail_report ~failed report ~repeats:true ~at ~reason)
 
-let run_guarded ~failed ~already_at_start ~log ~picture ~expectation ?check_game
-    ?reload_save report body =
+let run_guarded_attempt ~failed ~attempt ~already_at_start ~log ~picture
+    ~expectation ?check_game ?reload_save report body =
   let step = step_before ~already_at_start ~check_game ~reload_save in
   let fail = fail_report ~failed report in
   match
-    check_initial_screen ~already_at_start ~reload_save ~log ~picture
+    check_initial_screen ~attempt ~already_at_start ~reload_save ~log ~picture
       expectation
   with
   | Error reason -> fail ~repeats:true ~at:"start" ~reason
@@ -90,7 +94,12 @@ let run_guarded ~failed ~already_at_start ~log ~picture ~expectation ?check_game
           fail ~repeats:false ~at:"raised" ~reason:(Printexc.to_string e))
         (fun () -> run_with_step ~failed ~step ~log ~picture report body)
 
-let in_session ~already_at_start ~expectation ?check_game ?reload_save
+let run_guarded ~failed ~already_at_start ~log ~picture ~expectation ?check_game
+    ?reload_save report body =
+  run_guarded_attempt ~failed ~attempt:1 ~already_at_start ~log ~picture
+    ~expectation ?check_game ?reload_save report body
+
+let in_session ~attempt ~already_at_start ~expectation ?check_game ?reload_save
     ~create_report ~failed ~result_of body ~log record (backend : Wire.backend)
     =
   (* The picture's place in the frame; readers scale to game pixels by it. *)
@@ -98,8 +107,9 @@ let in_session ~already_at_start ~expectation ?check_game ?reload_save
   let log = Watch_report.log log in
   let report = create_report () in
   let outcome =
-    run_guarded ~failed ~already_at_start ~log ~picture ~expectation ?check_game
-      ?reload_save report (fun () -> body ~log ~backend report)
+    run_guarded_attempt ~failed ~attempt ~already_at_start ~log ~picture
+      ~expectation ?check_game ?reload_save report (fun () ->
+        body ~log ~backend report)
   in
   if Result.is_error (result_of outcome) then
     Daemon_run.save_failure ~log record ~save_states:false;
@@ -123,8 +133,8 @@ let run_attempt ~daemons ~runs_dir ~checkpoint_id ?(mode = "testing") ~n
       ~mode ~n ~failed:of_runner
       ~ending:(ending_of ~result_of name)
       ~banner
-      (in_session ~already_at_start ~expectation ?check_game ?reload_save
-         ~create_report ~failed ~result_of body)
+      (in_session ~attempt ~already_at_start ~expectation ?check_game
+         ?reload_save ~create_report ~failed ~result_of body)
   with
   | Error reason -> failed ~repeats:true ~at:"run folder" ~reason
   | Ok (_, outcome) -> outcome
