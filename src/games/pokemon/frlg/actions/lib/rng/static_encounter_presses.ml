@@ -65,7 +65,7 @@ let hooh_presses (t : T.t) =
     M.hold ~hold_ms:walk_up.hold_ms ~cooldown_ms:walk_up.release_ms Wire.Up;
   ]
 
-(* encounter_mewtwo_after_delay: talk to Mewtwo at once (no Start menu hold),
+(* Mewtwo: talk to it at once (no Start menu hold),
    its cry line up for the remaining in-game wait, then the A that starts the
    battle (pret CeruleanCave_B1F: setwildbattle comes after waitbuttonpress). *)
 let mewtwo_press_hold_ms = 200

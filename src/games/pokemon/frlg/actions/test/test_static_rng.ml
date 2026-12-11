@@ -183,8 +183,10 @@ let test_mewtwo_trigger () =
   let decoded json = Result.get_ok (Static_rng.decode ~fallback (obj json)) in
   let named = decoded {|{"species": "mewtwo", "trigger": "talk_then_a"}|} in
   let picked = decoded {|{"species": "mewtwo", "species_option": "target"}|} in
-  check_eq ~show:string_of_bool "mewtwo's trigger, named and picked" true
-    (named.trigger = Talk_then_a && picked.trigger = Talk_then_a);
+  check_eq ~show:string_of_bool "the trigger a plan names" true
+    (named.trigger = Talk_then_a);
+  check_eq ~show:string_of_bool "the trigger the target option picks" true
+    (picked.trigger = Talk_then_a);
   let cmds =
     Static_encounter_presses.blind_presses ~trigger:Talk_then_a
       {

@@ -79,8 +79,7 @@ val hooh_fixed_duration_ms : int
 
 val mewtwo_fixed_duration_ms : int
 (** 4200: Mewtwo's own share of the in-game wait, in ms: the save load and recap
-    and the 200 ms talk press, as [PokemonFRLG_BlindNavigation.cpp]'s
-    MEWTWO_FIXED_DURATION. *)
+    and the 200 ms talk press, as in [PokemonFRLG_BlindNavigation.cpp]. *)
 
 val super_rod_fixed_duration_ms : int
 (** 4200: the fork's fixed fishing duration, the 4000 ms of loading the save and
@@ -220,9 +219,8 @@ val mewtwo :
   calibrations ->
   (t, string) result
 (** The waits for Mewtwo in Cerulean Cave, whose battle the A on its cry line
-    starts: {!static}'s advances offset (the fork's DEFAULT_ADVANCES_OFFSET),
-    checked against {!mewtwo_fixed_duration_ms} plus the C++'s 300 ms press gap.
-*)
+    starts: {!static}'s advances offset, checked against
+    {!mewtwo_fixed_duration_ms} plus the C++'s 300 ms press gap. *)
 
 val super_rod :
   frame_model ->
