@@ -117,6 +117,7 @@ module Action = struct
         heal : Heal_policy.Heal_rule.t list;
         terastallize : bool;
         confirm_intro : bool;
+        may_not_start : bool;
         end_on_dialog : bool;
         double : bool;
         moves : int list;

@@ -5,19 +5,83 @@
   "metadata": {
     "phase": "testing",
     "retries": 1,
-    "source": "PA 073, PokemonSV_AutoStory_Segment_29.cpp (checkpoint_73)",
-    "notes": "From MC Sledge's stage, where 10.02 ends, walks back into the Gym pressing A to the receptionist and beats Ryme in a double battle. The lead opens with slot 0 (Fire); the partner uses its slot 3, then 1. Ends in the Gym's lobby after the badge."
+    "source": "PA 073, PokemonSV_AutoStory_Segment_29.cpp (checkpoint_73); Nemona's battle as PA 075 (Segment_30.cpp); the heal is GamePilot's own, as 09.01",
+    "notes": "From MC Sledge's stage (10.02's end), flies to Montenevera Pokecenter and heals as 09.01, since the Gym test leaves the party hurt, then walks 10.01's legs to the receptionist and beats Ryme. Nemona battles right after on some saves (Violet's, not Scarlet's); the event ends at the lobby when she does not. Ends in the lobby or after her battle."
   },
   "checkpoint": {
     "id": "10.03-ryme",
     "title": "Beat Ryme, the Montenevera Gym Leader",
     "events": [
       {
-        "id": "to_receptionist",
-        "kind": "walk",
-        "why": "turn to 46.1 (the fork's 5.478851 rad) and forward pressing A, into the Gym and on to the receptionist, as the fork's walk_forward_until_dialog spamming A",
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought before the fly"
+      },
+      {
+        "id": "fly_to_pokecenter",
+        "kind": "fly",
+        "why": "to Montenevera Pokecenter to heal: the Gym test's three battles leave the party hurt and nothing heals before Ryme",
         "args": {
-          "legs": [[46.1, 0]],
+          "from": "montenevera_gym",
+          "to": "montenevera_pokecenter"
+        }
+      },
+      {
+        "id": "walk_to_counter",
+        "kind": "walk",
+        "why": "north into the nurse's counter, A until her first line, as 07.05 at Cascarrafa (West): the fly lands facing the counter",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "yes to resting the party, through the heal",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "close",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "land_at_pokecenter",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "back to the flypoint's landing spot, where 10.01's legs into the Gym start: the counter is a few steps north of it"
+      },
+      {
+        "id": "walk_into_gym",
+        "kind": "walk",
+        "why": "the fork's legs on foot from the landing (its radians as headings, 360 - rad x 180 / pi): 272 for 4 s, 143 for 8.8 s, 88 for 1.6 s, 118.1 for 4.8 s, then 98 into the Gym's doors, side-stepping when a push stops on the front",
+        "args": {
+          "legs": [
+            [272.0, 4000],
+            [143.0, 8800],
+            [88.0, 1600],
+            [118.1, 4800],
+            [98.0, 0]
+          ],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "talk_receptionist",
+        "kind": "walk",
+        "why": "forward pressing A to the receptionist, as the fork's walk_forward_until_dialog spamming A",
+        "args": {
+          "sticks": [],
           "end": "dialog_race",
           "mode": "directional_spam_a",
           "stick": [0, 1]
@@ -27,7 +91,7 @@
         "id": "ryme_battle",
         "kind": "trainer_battle",
         "time_limit_s": 900,
-        "why": "the receptionist's talk (A at its prompt), Ryme's talk and her double battle, as the fork's mash of A to the overworld. The lead: slots 0 and 1 (Fire), then 3 (Dark). A potion on the lead under 35% HP",
+        "why": "the receptionist's talk (A at its prompt), Ryme's talk and her double battle, to the talk after it, as the fork's STOP_DIALOG. The lead: slots 0 and 1 (Fire), then 3 (Dark). A potion on the lead under 35% HP",
         "args": {
           "double": true,
           "confirm_intro": true,
@@ -40,14 +104,27 @@
               "hp_below": 35,
               "max_uses": 10
             }
-          ]
+          ],
+          "end_on_dialog": true
         }
       },
       {
-        "id": "after_ryme",
-        "kind": "mash_until_overworld",
-        "why": "the talk after the battle and the badge, as the fork's mash of A to the overworld, in the Gym's lobby",
-        "args": {}
+        "id": "nemona_battle",
+        "kind": "trainer_battle",
+        "time_limit_s": 900,
+        "why": "the talk after Ryme and the badge (A), then Nemona's talk and single battle on saves with one badge more, as the fork's clear_dialog to a battle and run_trainer_battle_press_A; elsewhere the lobby's overworld ends it. Her team's types are unknown: the lead's slots 0, 1, 3, then 2. A potion under 35% HP",
+        "args": {
+          "may_not_start": true,
+          "moves": [0, 1, 3, 2],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ]
+        }
       }
     ]
   }

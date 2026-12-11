@@ -143,8 +143,8 @@ let fly ~where args =
   | Error e -> F.error "%scannot fly from %s to %s: %s" where from to_ e
 
 (* [trainer_battle]: optional [heal] or [heal_max_uses] ({!Heal_decode}),
-   [terastallize], [confirm_intro], [end_on_dialog] and [double] (default
-   false), [moves] and, for a double's partner, [partner_moves]
+   [terastallize], [confirm_intro], [may_not_start], [end_on_dialog] and
+   [double] (default false), [moves] and, for a double's partner, [partner_moves]
    ({!Move_slots_decode}). *)
 let trainer_battle ~where args =
   let* () =
@@ -154,6 +154,7 @@ let trainer_battle ~where args =
         "heal_max_uses";
         "terastallize";
         "confirm_intro";
+        "may_not_start";
         "end_on_dialog";
         "double";
         "moves";
@@ -164,6 +165,7 @@ let trainer_battle ~where args =
   let* heal = Heal_decode.heal_rules ~where args in
   let* terastallize = F.bool_or ~where ~default:false "terastallize" args in
   let* confirm_intro = F.bool_or ~where ~default:false "confirm_intro" args in
+  let* may_not_start = F.bool_or ~where ~default:false "may_not_start" args in
   let* end_on_dialog = F.bool_or ~where ~default:false "end_on_dialog" args in
   let* double = F.bool_or ~where ~default:false "double" args in
   let* moves = Move_slots_decode.move_slots ~where args in
@@ -174,6 +176,7 @@ let trainer_battle ~where args =
          heal;
          terastallize;
          confirm_intro;
+         may_not_start;
          end_on_dialog;
          double;
          moves;
