@@ -1,7 +1,8 @@
 (** PLZA's Mystery Gift catalog: the gifts [plza.claim-gifts] claims and
     [pokemon_home.bank-plza] banks in Pokémon HOME, as [gifts.json] beside this
     library lists them ({!Gift_catalog_decode} reads it): the one place each
-    gift's box slot and HOME boxes are written. Pure: the gifts, the date a run
+    gift's HOME boxes are written, while Box 1 slots are derived from the live
+    gifts in claim order ({!assign_slots}). Pure: the gifts, the date a run
     compares their expiry with, and the lines that print them. Ours: the fork
     has no Mystery Gift program. *)
 
@@ -30,11 +31,6 @@ type box_slot = { box : int; slot : int }
 (** A Boxes slot: box 1 the first, slot 1 to 30 left to right, then down. *)
 
 type pokemon = {
-  box_slot : box_slot;
-      (** Where the program leaves the gift's Pokémon: the first free box slot
-          the game gives it, on a save with a full party (or five, the first
-          gift then moved from party slot 6) and Box 1 empty, the gifts claimed
-          in the catalog's order. *)
   home_boxes : int list;
       (** The Pokémon HOME boxes it is banked in later (pokemon_home.bank-plza),
           tried in order: the first with an empty slot takes it. *)
@@ -73,6 +69,12 @@ val line : gift -> string
 val lines : t -> string list
 (** {!line} of each gift. *)
 
+val assign_slots : gift list -> (gift * box_slot) list
+(** Box 1 slots for an ordered list of Pokémon gifts (in claim order) on a save
+    with five Pokémon in the party and Box 1 empty: the 2nd through [n]th gifts
+    land in Box 1 slots [1] to [n - 1], and the 1st lands in party slot 6 and is
+    moved into Box 1 slot [n]. Preserves the input list's order. *)
+
 val guide_table : t -> string
 (** The catalog as the guide's [gifts] block shows it: a Markdown table of name,
-    how, code, last day, box slot and HOME boxes. *)
+    how, code, last day, box and HOME boxes. *)
