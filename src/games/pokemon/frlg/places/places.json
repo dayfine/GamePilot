@@ -224,6 +224,12 @@
       "stand": [8, 16],
       "facing": "south"
     },
+    "pattern_bush_east_grass": {
+      "map": "SixIsland_PatternBush",
+      "object": {"not_in_maps": "Pattern Bush's south grass (rows 23 and 24) on row 23, its second grass tile west from the east path (x 54 to 56) up from Green Path, with grass on all four sides; below Cordell's row 20"},
+      "stand": [52, 23],
+      "facing": "west"
+    },
     "pewter_center_outside": {
       "map": "PewterCity",
       "object": {"warp": "warp_5", "to_map": "PewterCity_PokemonCenter_1F"},
@@ -613,6 +619,12 @@
       "object": {"not_in_maps": "the east shore of Viridian City's pond (x 17, y 27), facing west into water to surf for Psyduck"},
       "stand": [17, 27],
       "facing": "west"
+    },
+    "water_path_south_shore": {
+      "map": "SixIsland_WaterPath",
+      "object": {"not_in_maps": "the Water Path's west bank (x 7 to 12, y 55 to 56) south of the sign (12, 54), in from Six Island's east edge, facing east into water for fishing"},
+      "stand": [12, 55],
+      "facing": "east"
     }
   },
   "towns": {

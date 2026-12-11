@@ -1,0 +1,41 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "85-switch-qwilfish",
+    "title": "From anywhere outdoors in Kanto: Qwilfish on Six Island's Water Path (40% Super Rod, Lv 15-25, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {"id": "qwilfish", "fragment": "vermilion_to_ferry_sailor"},
+      {"id": "qwilfish", "fragment": "seagallop_to_sevii", "args": {"island": "SixIsland", "harbor": "six_island_harbor_sailor"}},
+      {
+        "id": "qwilfish",
+        "fragment": "sevii_wild_rng_fish_catch",
+        "args": {
+          "shore": "water_path_south_shore",
+          "location": "water_path",
+          "species": "qwilfish"
+        }
+      },
+      {
+        "id": "qwilfish",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
+          "island": "SixIsland",
+          "landing": "six_island_center_outside",
+          "harbor": "six_island_harbor_sailor",
+          "species": "qwilfish"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "FireRed only. Needs the Rainbow Pass with Six Island visited (sevii_story 15a), Fly (--options fly_slot=N) and the Super Rod. The party is five; the catch joins as the sixth and is stored at Vermilion's PC. The shore is a few steps in from Six Island, out of the trainers' sight."
+  }
+}

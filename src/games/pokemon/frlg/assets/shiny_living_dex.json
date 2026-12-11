@@ -1052,7 +1052,7 @@
       "species": "ledyba",
       "wanted": 2,
       "why": "Six Island Pattern Bush grass 5% Lv9-14; Ledian not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "83-switch-ledyba",
       "also": ["ledian"],
       "evolve": [
         {
@@ -1066,7 +1066,7 @@
       "species": "spinarak",
       "wanted": 2,
       "why": "Six Island Pattern Bush grass 30% Lv9-14; Ariados not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "82-switch-spinarak",
       "also": ["ariados"],
       "evolve": [
         {
@@ -1250,7 +1250,7 @@
       "species": "qwilfish",
       "wanted": 1,
       "why": "Super Rod 40% Lv15-25 at Five Island Meadow, Memorial Pillar, Resort Gorgeous and the Water Labyrinth, Six Island Water Path, Green Path and Outcast Island, Seven Island Tanoby Ruins and Trainer Tower",
-      "checkpoint": null,
+      "checkpoint": "85-switch-qwilfish",
       "only_in": "firered"
     },
     {
@@ -1265,7 +1265,7 @@
       "species": "heracross",
       "wanted": 1,
       "why": "Six Island Pattern Bush grass 20% Lv15-30",
-      "checkpoint": null
+      "checkpoint": "84-switch-heracross"
     },
     {
       "species": "sneasel",
