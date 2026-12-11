@@ -1058,8 +1058,16 @@ let black_m ?(shade = fun (c : float) -> c) extra : Effects.measurements =
 (* The loss line on the black screen: a person's light grey box, printing. *)
 let loss_line = [ ("sv.dialog_band", stats (242.0, 242.0, 242.0) 0.0) ]
 
+(* [m] as the daemon measures it: only the probes the run subscribed. *)
+let measured (m : Effects.measurements) =
+  {
+    m with
+    probes = List.filter (fun (id, _) -> List.mem id !subscribed) m.probes;
+  }
+
 (* One attack, then [after] frames for [ms_each] of clock each (past the
-   move's 3.2 s refusal check), then the overworld; the battle's result. *)
+   move's 3.2 s refusal check), then the overworld; the battle's result. Each
+   frame carries only the probes the battle subscribed ({!measured}). *)
 let battle_then ?(ms_each = 4_000) after =
   let state = ref `Battle_menu in
   let since = ref 0. in
@@ -1088,11 +1096,13 @@ let battle_then ?(ms_each = 4_000) after =
               current_frame ())
             else m)
   in
-  run_scripted ~on_submit ~current_frame (fun () ->
-      Trainer_battle.run ~picture ~log:ignore ())
+  run_scripted ~on_submit
+    ~current_frame:(fun () -> measured (current_frame ()))
+    (fun () -> Trainer_battle.run ~picture ~log:ignore ())
 
 (* A loss: the fade to black, the loss line on black, black again, then the
-   overworld at the Pokecenter. The overworld is not taken for a won battle.
+   overworld at the Pokecenter. The overworld is not taken for a won battle,
+   in a battle without [confirm_intro] too (Katy's, Carmine's).
    The black reads the same at 0.9x and 1.1x brightness, every channel +12 and
    10% contrast toward grey. *)
 let test_loss_fails_the_battle _ =
