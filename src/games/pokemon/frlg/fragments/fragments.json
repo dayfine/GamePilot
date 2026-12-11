@@ -601,6 +601,66 @@
         }
       ]
     },
+    "four_island_to_icefall_cave": {
+      "notes": "From Four Island's harbor to Icefall Cave Entrance's water, on the way to 1F: the walk crosses no water by itself, so Surf from the shore east of town to the cave mouth (38, 12), and again from the Entrance's south bank. The same legs as sevii_story 12, without its repel.",
+      "params": {},
+      "events": [
+        {
+          "id": "to_east_shore",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "FourIsland", "tiles": [[39, 23]], "facing": "north"}},
+          "why": "North out of the harbor, east through town and round to the shore below the water east of it."
+        },
+        {
+          "id": "surf_four_island",
+          "kind": "game_action",
+          "action": "surf",
+          "args": {},
+          "declared_after": {"map": "FourIsland", "tiles": [[39, 22]], "facing": "north"},
+          "why": "Surf north onto the water."
+        },
+        {
+          "id": "into_icefall_cave",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "FourIsland_IcefallCave_Entrance", "tiles": [[17, 28]], "facing": "north"}},
+          "why": "North over the water, ashore below the mouth (38, 12), and into the Entrance, to its south bank facing the water."
+        },
+        {
+          "id": "surf_entrance",
+          "kind": "game_action",
+          "action": "surf",
+          "args": {},
+          "declared_after": {"map": "FourIsland_IcefallCave_Entrance", "tiles": [[17, 27]], "facing": "north"},
+          "why": "Surf north onto the Entrance's water; the walk on lands on its west bank and takes the mouth (10, 21) to 1F."
+        }
+      ]
+    },
+    "sevii_cave_escape": {
+      "notes": "After a catch in a Sevii cave (same call id), before sevii_to_vermilion_center: save the catch, then an Escape Rope out to where the cave was entered from outdoors, so Fly works. Needs an Escape Rope.",
+      "params": {
+        "exit": "place",
+        "species": "string"
+      },
+      "events": [
+        {
+          "id": "save_in_cave",
+          "kind": "game_action",
+          "action": "save_game",
+          "args": {},
+          "why": "Keep the shiny {species} before the Escape Rope's menus."
+        },
+        {
+          "id": "escape_rope",
+          "kind": "game_action",
+          "action": "use_item",
+          "args": {"item": "escape-rope"},
+          "declared_after": {"place": "{exit}"},
+          "why": "Out to {exit}, the tile below the mouth the cave was entered by from outdoors (UpdateEscapeWarp, src/overworld.c)."
+        }
+      ]
+    },
     "sevii_wild_rng_grass_catch": {
       "notes": "From a Sevii island's harbor (seagallop_to_sevii first, same call id) to its grass and a catch, then sevii_to_vermilion_center. Needs the Rainbow Pass, a Sweet Scent user last of five and Surf if the walk crosses water. No repel: one still on stops the regular catch's (shiny=false) encounters, and its wore-off message its pacing; the walk runs from wild battles. catch's 1 h time limit as wild_rng_grass_catch's.",
       "params": {
