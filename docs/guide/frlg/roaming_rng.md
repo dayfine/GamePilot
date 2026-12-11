@@ -9,7 +9,8 @@ game, presses A on the title screen to land on a known initial seed, loads the s
 and gives him the Sapphire, timing the A on his last line for the target advance.
 
 It then walks out of the Pokémon Center, takes the Seagallop ferry to Vermilion, flies to Pallet
-Town, uses a Repel and turns in place at the edge of Route 1 until a battle starts. It steps off
+Town, uses a Repel there before each walk to Route 1 and turns in place at its edge until a battle
+starts. It steps off
 and back on between tries to move the roamer, flies back every fifth try, and stops at 250.
 
 <!-- generated:backends -->
@@ -25,7 +26,8 @@ or lower first (`--options lead=<species>`, Oddish when not given) so the Repel 
 level 50 roamer through, and the run saves there.
 
 The save needs at least one free party slot, **Mono** sound, **Help** button mode and fast text,
-a party member that knows Fly, and Max Repels in the bag (`"repel"` in the plan).
+a party member that knows Fly, and a Repel of any kind in the bag: the plan's `"repel"` (Max
+Repel) when the bag holds it, else a Super Repel or a Repel.
 
 Keep a Master Ball in the Poké Balls pocket: each attempt whose intro is not shiny throws one to
 catch the roamer for its Summary, which calibrates the next attempt, and a shiny intro throws one
@@ -39,6 +41,7 @@ user's party slot with `--options fly_slot=N`.
 <!-- generated:needs -->
 - 1 free party slot (joining: raikou in 01-roaming-rng)
 - oddish in the party (party_swap)
+- one of max-repel, super-repel, repel
 - ultra-ball at least x1 (static_rng)
 - at the start, OneIsland_PokemonCenter_1F
 <!-- /generated -->
@@ -77,7 +80,7 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 | 00-celio-west | From below Celio with the Sapphire: to his west, a lead of level 50 or lower, saved for the roaming RNG |
 | 01-roaming-rng | Beside Celio with the Sapphire: hard reset timed for a shiny roaming legendary, ferry and Fly to Route 1, find it, visual shiny check, Master Ball on turn 1 |
 
-<!-- plans: f5f6bb510875 -->
+<!-- plans: 189a3460bb3c -->
 <!-- /generated -->
 
 1. **Target search:** finds the earliest shiny advance between 3300 and 8000 for your TID and SID
@@ -85,8 +88,9 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
    `roamer`).
 2. **Timed release:** hard-resets, sets the seed on the title screen, loads the save and presses
    through Celio's lines, the last A at the target advance.
-3. **The search:** the ferry, the Fly, the Repel and the turns at Route 1's edge. A Pidgey or
-   Rattata is fled and the Repel renewed.
+3. **The search:** the ferry, the Fly, the Repel (renewed at each Fly, so it never wears off on
+   the walk) and the turns at Route 1's edge. A Pidgey or Rattata is fled, the battle checked
+   gone, and the Repel renewed.
 4. **Visual shiny check:** a battle's intro is checked for a shiny before its name is read. A
    shiny gets the `cal_ball_row` ball on turn 1 (`"shiny_ball_row": "cal"`), as the roamer flees
    on its first turn and Raikou and Entei know Roar; its Summary star confirms the catch, and the

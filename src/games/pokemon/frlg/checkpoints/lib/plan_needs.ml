@@ -15,8 +15,8 @@ type acc = {
       (** the save's members stored, with the action; newest first *)
   without_mail : string option;
       (** the first action storing the member holding no Mail *)
-  spore_lead : Need.t option;
-      (** the lead's Spore, for the first wild RNG that may run on the Switch *)
+  capture_extras : Need.t list;
+      (** capture events' other needs ({!Capture_needs.extra}); newest first *)
 }
 
 let empty =
@@ -30,7 +30,7 @@ let empty =
     badges = [];
     deposits = [];
     without_mail = None;
-    spore_lead = None;
+    capture_extras = [];
   }
 
 (* Any member that knows Cut cuts, and the first that knows Fly flies: some
@@ -167,11 +167,9 @@ let decode_duplicate ~options ~where args =
   let+ member = A.Action_args.member ~options ~where args in
   (member, plan)
 
-(* The first wild RNG that may run on the Switch needs the Spore lead. *)
-let calibration_catch action args acc =
-  match acc.spore_lead with
-  | Some _ -> acc
-  | None -> { acc with spore_lead = Capture_needs.spore_lead action args }
+let capture_extras ~options ~shiny action args acc =
+  let add = Capture_needs.add_extra ~options ~shiny action args in
+  { acc with capture_extras = add acc.capture_extras }
 
 let capture_action ~options action args acc plan =
   let shiny = A.Non_shiny_rng.is_shiny options in
@@ -180,7 +178,7 @@ let capture_action ~options action args acc plan =
     || Option.is_some (Run_options.int options "balls")
   in
   let mode = Capture_needs.mode ~shiny action args in
-  let acc = if shiny then calibration_catch action args acc else acc in
+  let acc = capture_extras ~options ~shiny action args acc in
   let plan =
     if (not shiny) && action = "wild_rng" then
       match A.Non_shiny_rng.decode_wild ~options args with
@@ -263,7 +261,7 @@ let party_needs before acc =
       ~some:(fun for_ -> [ Holding_no_mail { for_ } ])
       acc.without_mail
   @ List.rev_map (fun (move, for_) -> Knows_move { move; for_ }) acc.knows
-  @ Option.to_list acc.spore_lead
+  @ List.rev acc.capture_extras
   @ List.rev_map (fun (badge, for_) -> Badge { badge; for_ }) acc.badges
 
 let money_needs before acc =
