@@ -7,9 +7,10 @@ generator makes from held seed 0 (advances 0-9) and pickup seed 0 (advances
 
     python3 pokefinder_egg3.py egg3.json
 
-with egg3.json fetched by
+with egg3.json fetched, at the PokeFinder commit the fixture was made from, by
     gh api -H "Accept: application/vnd.github.raw" \
-        repos/Admiral-Fish/PokeFinder/contents/Test/Gen3/egg3.json > egg3.json
+        "repos/Admiral-Fish/PokeFinder/contents/Test/Gen3/egg3.json?ref=865c72d99f15d8df5ca886e79e26d860f6dc2267" \
+        > egg3.json
 
 Lines: "pokefinder METHOD HELD PICKUP : PID IVs(hp atk def spa spd spe)
 INHERITANCE(same order; 0 none, 1 parent A, 2 parent B) NATURE ABILITY SHINY",

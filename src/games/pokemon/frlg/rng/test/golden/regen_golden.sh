@@ -12,7 +12,7 @@
 # third_party/Packages submodule, commit c4603991d). The seed list is cut to
 # its first 300 rows (python3) before the C++ reads it, so the fixture stays
 # small. generate_egg_golden.cpp writes egg_search.txt the same way.
-# egg_pokefinder.txt comes from PokeFinder instead (pokefinder_egg3.py).
+# egg_pokefinder.txt comes from PokeFinder instead (pokefinder_egg3.py), commit 865c72d99f15.
 # Commit the regenerated fixtures with the commits used.
 set -eu
 
