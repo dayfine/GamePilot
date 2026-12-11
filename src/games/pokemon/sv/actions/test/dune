@@ -163,3 +163,17 @@
   gamepilot.sv_readers
   gamepilot.sv_actions
   image_probe_fixtures))
+
+(test
+ (name test_tutorial_save)
+ (modules test_tutorial_save)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  gamepilot.sv_actions
+  image_probe_fixtures))
