@@ -7,8 +7,10 @@ type t = { mutable used : int }
 
 let create () = { used = 0 }
 
+(* [repeats]: the checkpoint stops without a reload, so one checkpoint run
+   takes at most [per_walk] per walk, not that once per attempt. *)
 let spent ~name used =
-  Engine_run.Failure.cause Walk_reads.budget_spent_code
+  Engine_run.Failure.cause ~repeats:true Walk_reads.budget_spent_code
     (Printf.sprintf
        "SV %s: the walk has opened the map %d times, its budget: a walk that \
         needs more is lost."

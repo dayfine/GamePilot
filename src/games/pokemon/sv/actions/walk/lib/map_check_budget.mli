@@ -23,7 +23,7 @@ val counted :
   (Stick_walk.Map_leg.point, Engine_run.Failure.cause) result
 (** [counted t ~name read_on_map]: [read_on_map], counted in [t]; past
     {!per_walk} it opens no map and fails the walk [name] with
-    {!Walk_reads.budget_spent_code}. *)
+    {!Walk_reads.budget_spent_code}, a failure that repeats (no retry). *)
 
 val summary : t -> string
 (** ["map checks: 7 of 20."], for the walk's last log line. *)

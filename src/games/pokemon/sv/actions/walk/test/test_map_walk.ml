@@ -1174,8 +1174,8 @@ let test_map_check_past_the_budget_fails _ =
   assert_that res
     (is_error_and_holds
        (matching
-          (fun (c : Engine_run.Failure.cause) -> Some c.code)
-          (equal_to "map_check_budget")));
+          (fun (c : Engine_run.Failure.cause) -> Some (c.code, c.repeats))
+          (equal_to ("map_check_budget", true))));
   assert_that calls (equal_to Sv_walk.Map_check_budget.per_walk);
   assert_that last (equal_to "SV test: map checks: 20 of 20.")
 
