@@ -190,14 +190,16 @@ let test_tutorial_closed_before_switch _ =
     fake_game ~cycle:two_maps ~start:Kitakami ~tutorial_pages:1 ()
   in
   assert_that (fly steps) is_ok;
-  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; R; A; A; A ])
+  assert_that (pressed ())
+    (equal_to ~printer:buttons [ Wire.Y; A; R; ZL; ZR; A; A; A ])
 
 let test_no_tutorial _ =
   let steps, pressed =
     fake_game ~cycle:two_maps ~start:Kitakami ~tutorial_pages:0 ()
   in
   assert_that (fly steps) is_ok;
-  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; A; A; A ])
+  assert_that (pressed ())
+    (equal_to ~printer:buttons [ Wire.Y; R; ZL; ZR; A; A; A ])
 
 let test_tutorial_that_stays_fails _ =
   let steps, _ =
@@ -210,7 +212,8 @@ let test_one_r_from_blueberry _ =
     fake_game ~cycle:three_maps ~start:Blueberry ~tutorial_pages:0 ()
   in
   assert_that (fly steps) is_ok;
-  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; A; A; A ])
+  assert_that (pressed ())
+    (equal_to ~printer:buttons [ Wire.Y; R; ZL; ZR; A; A; A ])
 
 (* Each pulse is held and released 250 ms before the next; the last 800 ms
    before A. *)
@@ -228,7 +231,8 @@ let test_two_rs_from_kitakami _ =
     fake_game ~cycle:three_maps ~start:Kitakami ~tutorial_pages:0 ()
   in
   assert_that (fly steps) is_ok;
-  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; R; A; A; A ])
+  assert_that (pressed ())
+    (equal_to ~printer:buttons [ Wire.Y; R; R; ZL; ZR; A; A; A ])
 
 let test_unread_region_fails _ =
   let steps, pressed =
@@ -244,7 +248,8 @@ let test_same_region_no_r _ =
   in
   let route = { to_paldea with switch_to = None } in
   assert_that (fly ~route steps) is_ok;
-  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; A; A ])
+  assert_that (pressed ())
+    (equal_to ~printer:buttons [ Wire.Y; ZL; ZR; A; A; A ])
 
 let test_no_fly_here_fails_on_the_second _ =
   let steps, pressed =
@@ -252,7 +257,8 @@ let test_no_fly_here_fails_on_the_second _ =
       ~tutorial_pages:0 ()
   in
   assert_that (fly steps) (is_error_and_holds (equal_to "fly_failed"));
-  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; A; B; A ])
+  assert_that (pressed ())
+    (equal_to ~printer:buttons [ Wire.Y; R; ZL; ZR; A; B; ZL; ZR; A ])
 
 (* A route of no pulses within Paldea: the cursor stays where the map opens. *)
 let in_place : Sv_rules.Fly_route.t =
@@ -321,7 +327,7 @@ let test_on_icon_no_move _ =
   assert_that !sticks (equal_to []);
   assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; A; A ])
 
-(* 11.03 testing-13's short fly ended by Cascarrafa, its Centers 139 and 152
+(* 11.03 testing-13's short fly ended by Cascarrafa, its Centers 142 and 151
    px off: out of a short fly's reach, zoomed out too, so left. *)
 let test_icon_out_of_reach_left _ =
   let sticks = ref [] in
@@ -383,27 +389,30 @@ let test_snap_gives_up_after_five _ =
     (is_error_and_holds (equal_to "fly_failed"));
   assert_that (List.length !sticks) (equal_to ~printer:string_of_int 10)
 
-(* The first read misses the icon: A opens a menu with no Fly here, B closes
-   it, the icon reads and the cursor moves onto it. *)
+(* The first read and the zoomed-out one miss the icon: A opens a menu with no
+   Fly here, B closes it, the icon reads and the cursor moves onto it. *)
 let test_icon_found_after_b _ =
-  let steps, pressed, icon = snap_game ~missed:1 (29., 27.) in
+  let steps, pressed, icon = snap_game ~missed:2 (29., 27.) in
   assert_that (fly ~route:in_place steps) is_ok;
   assert_bool "on the icon" (within_icon !icon);
-  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; B; A; A; A ])
+  assert_that (pressed ())
+    (equal_to ~printer:buttons [ Wire.Y; ZL; ZR; A; B; A; A; A ])
 
 let test_dropped_a_pressed_again _ =
   let steps, pressed =
     fake_game ~dropped:1 ~cycle:two_maps ~start:Kitakami ~tutorial_pages:0 ()
   in
   assert_that (fly steps) is_ok;
-  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; A; A; A; A ])
+  assert_that (pressed ())
+    (equal_to ~printer:buttons [ Wire.Y; R; ZL; ZR; A; A; A; A ])
 
 let test_no_menu_fails_after_three_as _ =
   let steps, pressed =
     fake_game ~dropped:10 ~cycle:two_maps ~start:Kitakami ~tutorial_pages:0 ()
   in
   assert_that (fly steps) (is_error_and_holds (equal_to "fly_failed"));
-  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; A; A; A ])
+  assert_that (pressed ())
+    (equal_to ~printer:buttons [ Wire.Y; R; ZL; ZR; A; A; A ])
 
 let fly_in_place steps =
   OM.fly_to_overlapping_flypoint steps

@@ -7,10 +7,10 @@
    few px.
 
    The reach grows with the fly's move, a quarter of it and 120 px at least:
-   console A's 12.01 flies of 2026-12-11 (1427 px) ended 36 to 138 px off
+   console A's 12.01 flies of 2026-12-11 (1427 px) ended 69 to 155 px off
    their Center, 11.01 testing-34's (1107 px) 130 px off, all taken; 11.03
-   testing-13's short fly (221 px) ended by Cascarrafa, whose two Centers 139
-   and 152 px off are not taken; 11.03 testing-1's takes its Center 54 px east
+   testing-13's short fly (221 px) ended by Cascarrafa, whose two Centers 142
+   and 151 px off are not taken; 11.03 testing-1's takes its Center 54 px east
    over the other 176 px west. *)
 
 open OUnit2
