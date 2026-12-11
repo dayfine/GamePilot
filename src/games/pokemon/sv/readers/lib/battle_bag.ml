@@ -165,10 +165,9 @@ let use_box m =
 (* The party column left of the list, once an item's Use asks "Which Pokémon
    will you use it on": a yellow-green arrow left of the member the cursor is
    on. Its left edge, read 50% lime over a strip 7 px wide (row 0 reads 64% to
-   100% on 640-wide run frames and their shifts, other rows 0%), 135 px apart. Only
-   row 0 has been seen lit (every heal so far went on the lead); the other
-   rows' boxes are row 0's moved down by the pitch, so a misplaced box reads no
-   cursor rather than another row. *)
+   100% on 640-wide run frames and their shifts, other rows 0%), 135 px apart.
+   The other rows' boxes are row 0's moved down by the pitch, so a misplaced
+   box reads no cursor rather than another row. *)
 let party_rows = 6
 let party_row_step = 135
 let party_arrow_box : Switch.Native_box.t = { x = 30; y = 189; w = 7; h = 54 }
