@@ -34,6 +34,11 @@ let option_json (d : Run_options.declared) =
           ("kind", `String "one_of");
           ("values", `List (List.map (fun s -> `String s) vs));
         ]
+    | Some_of vs ->
+        [
+          ("kind", `String "some_of");
+          ("values", `List (List.map (fun s -> `String s) vs));
+        ]
     | Int_range (lo, hi) ->
         [ ("kind", `String "int_range"); ("min", `Int lo); ("max", `Int hi) ]
     | Text -> [ ("kind", `String "text") ]

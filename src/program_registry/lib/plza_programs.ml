@@ -11,6 +11,18 @@ let game =
     switch = None;
   }
 
+let autostory_states ~first_checkpoint _ : Console_state.endpoints =
+  let from_new_game =
+    match first_checkpoint with
+    | None -> true
+    | Some id -> String.starts_with ~prefix:"00.00" id
+  in
+  let starts_on =
+    if from_new_game then Console_state.Switch_home_no_save "plza"
+    else Console_state.In_game
+  in
+  { starts_on; leaves = In_game }
+
 let autostory =
   {
     id = "plza.autostory";
@@ -24,6 +36,7 @@ let autostory =
     viewport = Native;
     rules = Plza_story;
     options = Plza_story.New_game_choices.decls @ Plza_story.Starter.decls;
+    console_states = autostory_states;
   }
 
 let claim_gifts =
@@ -51,6 +64,7 @@ let claim_gifts =
              Internet gifts' names are found in their list";
         };
       ];
+    console_states = in_game_states;
   }
 
 let all = [ autostory; claim_gifts ]

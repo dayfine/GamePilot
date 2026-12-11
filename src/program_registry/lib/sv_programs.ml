@@ -28,6 +28,7 @@ let autostory =
     options =
       Sv_actions.New_game_choices.decls
       @ [ Sv_actions.Game_choice.decl; Sv_actions.Starter_choice.decl ];
+    console_states = in_game_states;
   }
 
 let dex_rewards =
@@ -57,6 +58,7 @@ let dex_rewards =
           doc = "the party slot the Exp. Candies are used on (1 when not given)";
         };
       ];
+    console_states = in_game_states;
   }
 
 let all = [ autostory; dex_rewards ]

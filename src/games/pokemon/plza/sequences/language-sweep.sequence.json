@@ -1,0 +1,50 @@
+{
+  "format": "gamepilot-sequence/1",
+  "id": "plza-language-sweep",
+  "title": "Every language: story to 03.15, gifts, HOME, delete",
+  "options": [
+    {
+      "key": "languages",
+      "selects": "language",
+      "doc": "the languages to run, in the order below (not given: all of them)"
+    }
+  ],
+  "for_each": [
+    {
+      "language": "en"
+    },
+    {
+      "language": "fr"
+    },
+    {
+      "language": "ja"
+    },
+    {
+      "language": "zh-Hans"
+    }
+  ],
+  "steps": [
+    {
+      "program": "plza.autostory",
+      "options": {
+        "language": "{language}"
+      }
+    },
+    {
+      "program": "plza.claim-gifts",
+      "options": {
+        "language": "{language}"
+      }
+    },
+    {
+      "program": "pokemon_home.bank-plza"
+    },
+    {
+      "program": "switch.delete-save",
+      "options": {
+        "game": "plza"
+      }
+    }
+  ],
+  "on_failure": "stop"
+}

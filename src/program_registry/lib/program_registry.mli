@@ -6,6 +6,9 @@
     program needs of the save is not declared here but derived from its
     checkpoint plans. *)
 
+module Console_state = Console_state
+(** Console screen states for static sequence-handoff checks. *)
+
 type backend = Mgba | Switch
 
 (** Where the game picture sits in a Switch capture: the daemon's [--viewport]
@@ -88,6 +91,9 @@ type t = {
           with the values it takes and a line of what it chooses; [[]]: none.
           [gamepilot programs] and its guide page's [options] block list them.
       *)
+  console_states :
+    first_checkpoint:string option -> Run_options.t -> Console_state.endpoints;
+      (** Entry and exit console states for static sequence-handoff checks. *)
 }
 
 val games : game list
