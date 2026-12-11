@@ -183,7 +183,8 @@ let prompt_steps (steps : Walk_and_talk.game_steps) ~name :
 let mash_until_prompt ~name ~settle_ms ~limit_ms steps =
   Result.map
     (fun () ->
-      steps.Walk_and_talk.log ("SV " ^ name ^ ": a choice prompt shows."))
+      steps.Sv_walk.Walk_and_talk_steps.log
+        ("SV " ^ name ^ ": a choice prompt shows."))
     (Sv_walk.Mash_until_prompt.run (prompt_steps steps ~name) ~settle_ms
        ~limit_ms)
 
