@@ -210,7 +210,15 @@
 # screens around them, a Star barrage and its bell's Yes/No prompt upscaled
 # from 640x360; PNG, each redacted to the probed boxes by
 # redact_frame.py with KEEP 'sv\.mart') probed with Mart_screens' boxes
-# (write_probe_spec.exe mart), shifted as the radar's.
+# (write_probe_spec.exe mart), shifted as the radar's. And
+# fixtures/talk-menu.probes.jsonl and its .shifted.probes.jsonl:
+# images/talk-menu (console A's Scarlet in Traditional Chinese at the
+# Glaseado Gym test's staff after a lost Snow Slope Run, 2026-12-11: the
+# staff's menu with its cursor on the top row, the post-run talk's lines (one
+# mid-fade), the overworld beside the staff and the question before the menu;
+# PNG, each redacted to the probed boxes by redact_frame.py with KEEP
+# 'sv\.talk_menu') probed with Talk_menu's rows (write_probe_spec.exe
+# talk-menu), shifted as the radar's.
 #
 # And fixtures/next-pokemon-prompt.probes.jsonl and its .shifted.probes.jsonl:
 # images/next-pokemon-prompt (console A's run frames of 2026-12-03 to 12-10:
@@ -629,6 +637,19 @@ cp "$here"/images/mart/*.png "$mt"
   "$mt/shifted" $(ls *.png))
 (cd "$mt/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/mart.shifted.probes.jsonl"
+
+tm="$work/talk-menu"
+mkdir -p "$tm/shifted"
+for dir in "$tm" "$tm/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" talk-menu > "$dir/spec.json"
+done
+cp "$here"/images/talk-menu/*.png "$tm"
+(cd "$tm" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/talk-menu.probes.jsonl"
+(cd "$here/images/talk-menu" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$tm/shifted" $(ls *.png))
+(cd "$tm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/talk-menu.shifted.probes.jsonl"
 
 bh="$work/battle-hp"
 mkdir -p "$bh/shifted"

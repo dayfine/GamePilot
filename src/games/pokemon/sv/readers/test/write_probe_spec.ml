@@ -49,6 +49,7 @@
    {!Sv_readers.Menu_rows}); given [wild-ball], the X under a wild
    battle's ball button ({!Sv_readers.Wild_ball_button}); given [mart],
    a Poké Mart's clerk menu and buying list ({!Sv_readers.Mart_screens});
+   given [talk-menu], a talk's menu at the right ({!Sv_readers.Talk_menu});
    given [next-pokemon-prompt], a battle's two-row next-Pokémon prompt
    ({!Sv_readers.Next_pokemon_prompt}); given [dialog-box], the dialog box
    alone ({!Sv_readers.Dialog_box}). Each
@@ -226,6 +227,7 @@ let () =
         (Sv_readers.Wild_ball_button.probes ~picture:native
            ~template:(base Sv_readers.Wild_ball_button.template))
   | [| _; "mart" |] -> print (Sv_readers.Mart_screens.probes ~picture:native)
+  | [| _; "talk-menu" |] -> print (Sv_readers.Talk_menu.probes ~picture:native)
   | [| _; "next-pokemon-prompt" |] ->
       print (Sv_readers.Next_pokemon_prompt.probes ~picture:native)
   | [| _; "dialog-box" |] ->
@@ -247,4 +249,4 @@ let () =
          remember-moves | evolution | white-triangle | battle-status | \
          battle-hp | battle-hp-double | battle-bag | battle-bag-party | \
          orthworm | main-menu | wild-ball | battle-bag-icons | mart | \
-         next-pokemon-prompt | dialog-box | blackout | gym-icon"
+         talk-menu | next-pokemon-prompt | dialog-box | blackout | gym-icon"

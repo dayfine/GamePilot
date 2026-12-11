@@ -124,12 +124,12 @@ let headroom _ =
   let not_clerk f = not (is_clerk f || is_list f) in
   let footer_yes = values is_list all "sv.mart.list_footer" footer_distance
   and footer_no = values not_list all "sv.mart.list_footer" footer_distance
-  and clerk_yes = values is_clerk all "sv.mart.clerk_buy" yellow_gap
+  and clerk_yes = values is_clerk all "sv.talk_menu.top" yellow_gap
   and clerk_no =
-    values not_clerk all "sv.mart.clerk_buy" (fun s ->
+    values not_clerk all "sv.talk_menu.top" (fun s ->
         if spread s <= 30. then yellow_gap s else 999.)
   and sell_yes =
-    values is_clerk all "sv.mart.clerk_sell" (fun s ->
+    values is_clerk all "sv.talk_menu.second" (fun s ->
         Float.min s.mean.r (Float.min s.mean.g s.mean.b))
   in
   Printf.printf

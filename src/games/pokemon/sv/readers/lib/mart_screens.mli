@@ -7,13 +7,12 @@ val list_rows : int
 (** The rows the list shows at once: 10. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
-(** The clerk menu's two top rows', and the list's footer, bar and rows'
+(** {!Talk_menu.probes} (the clerk's menu), and the list's footer, bar and rows'
     colours. *)
 
 val clerk_on_buy : Effects.measurements -> bool
-(** The clerk's menu, "I'd like to buy" yellow and "I'd like to sell" light grey
-    below it, and no list behind; a Yes/No prompt (a Team Star bell's) lights a
-    lower row. *)
+(** The clerk's menu with its cursor on "I'd like to buy"
+    ({!Talk_menu.on_top_row}) and no list behind. *)
 
 val list_row : Effects.measurements -> int option
 (** The list's cursor row, 0 at the top; [None] on any other screen. The
