@@ -221,6 +221,11 @@ let () =
       print (Sv_readers.Next_pokemon_prompt.probes ~picture:native)
   | [| _; "dialog-box" |] ->
       print (Sv_readers.Dialog_box.probes ~picture:native)
+  | [| _; "blackout" |] ->
+      print
+        (Sv_readers.Battle_party_menu.probes ~picture:native
+        @ Sv_readers.Battle_menu.probes ~picture:native
+        @ Sv_readers.Dialog_box.probes ~picture:native)
   | [| _; "dex-rewards" |] -> print (dex_rewards_probes ~gray:false)
   | [| _; "dex-counts" |] -> print (dex_rewards_probes ~gray:true)
   | [| _; tag |] -> print (new_game_probes tag)
@@ -233,4 +238,4 @@ let () =
          remember-moves | evolution | white-triangle | battle-status | \
          battle-hp | battle-hp-double | battle-bag | orthworm | main-menu | \
          wild-ball | battle-bag-icons | mart | next-pokemon-prompt | \
-         dialog-box"
+         dialog-box | blackout"
