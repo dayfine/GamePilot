@@ -46,7 +46,9 @@ type plan = {
           calibration catches on Switch (default [0], overridable via
           [--options cal_ball_row=N]). *)
   park_on_shiny : bool;
-      (** Leave the battle at turn 1 when the intro confirms a shiny. *)
+      (** Leave the battle at turn 1 when the intro confirms a shiny: parked for
+          a person, or for a roamer fled ({!Roamer_hunt}) so the save keeps it
+          roaming. *)
   shiny_ball_row : int option;
       (** With ["shiny_ball_row": "cal"], [Some cal_ball_row]: the catch of an
           intro that may be shiny throws that row's ball (a Master Ball for a

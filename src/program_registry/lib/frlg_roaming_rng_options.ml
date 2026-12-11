@@ -19,8 +19,8 @@ let save_options : Run_options.declared list =
       value = Int_range (0, max_cal_ball_row);
       presence = Optional;
       doc =
-        "0-based Poké Balls pocket row of the Master Ball that catches the \
-         roamer: a shiny on turn 1, a miss for calibration (default 0)";
+        "0-based Poké Balls pocket row of the Master Ball that catches a \
+         missed roamer for calibration; a shiny gets no ball (default 0)";
     };
   ]
 
