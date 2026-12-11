@@ -29,9 +29,9 @@
       {
         "id": "fly_back",
         "kind": "fly",
-        "why": "back to the Pokecenter by Glaseado Gym, where the fork's walk to the Gym starts; the fly lands facing the counter",
+        "why": "back to the Pokecenter by Glaseado Gym, where the fork's walk to the Gym starts; the fly lands facing the counter. From montenevera_gym, 11.01's fly, as 11.03's fly_back",
         "args": {
-          "from": "montenevera_pokecenter",
+          "from": "montenevera_gym",
           "to": "glaseado_gym_pokecenter"
         }
       },

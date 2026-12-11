@@ -44,9 +44,9 @@
       {
         "id": "fly_back",
         "kind": "fly",
-        "why": "back to the Pokecenter by Glaseado Gym, where the fork's walk to the course starts",
+        "why": "back to the Pokecenter by Glaseado Gym, where the fork's walk to the course starts; from montenevera_gym, 11.01's fly, which lands the cursor on the icon: from montenevera_pokecenter (testing-3) it stopped about 87 px off, where the icon (beside the Gym's) was not read",
         "args": {
-          "from": "montenevera_pokecenter",
+          "from": "montenevera_gym",
           "to": "glaseado_gym_pokecenter"
         }
       },
