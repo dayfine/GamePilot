@@ -115,9 +115,7 @@ let step_flags ~plan_dir base_flags (c : C.checked_step) =
     Engine_series.Plan_folder.select_optional_range ~plan_dir ~from_id:None
       ~to_id:None
   in
-  let range_flags =
-    [ "--from"; sel.from_id; "--to"; sel.to_id; "--mode"; "testing" ]
-  in
+  let range_flags = [ "--from"; sel.from_id; "--to"; sel.to_id ] in
   let opt_flags =
     List.concat_map
       (fun (k, v) -> [ "--options"; k ^ "=" ^ v ])
