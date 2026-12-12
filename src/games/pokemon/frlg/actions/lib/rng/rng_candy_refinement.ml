@@ -91,11 +91,25 @@ let rec refine l ~used hits =
       let force_finish =
         used >= l.candies.max_rare_candies || S.determined l.search obs hits
       in
-      next l ~used hits (decide l ~force_finish hits)
+      next l ~used obs hits (decide l ~force_finish hits)
 
-and next l ~used hits = function
+(* GamePilot's own: no candy is spent when no level the rest can reach tells
+   the states apart. *)
+and next l ~used obs hits = function
   | RMC.Decided r -> r
-  | Undetermined -> refine l ~used hits
+  | Undetermined ->
+      let left = l.candies.max_rare_candies - used in
+      if Option.is_some (S.separating_level l.search ~candies:left obs hits)
+      then refine l ~used hits
+      else unsplittable l ~left hits
+
+and unsplittable l ~left hits =
+  l.log
+    (Printf.sprintf
+       "%s: no level within %d Rare Candies tells the %d states apart; \
+        deciding."
+       l.label left (List.length hits));
+  forced l hits
 
 let no_candies =
   {
@@ -120,4 +134,4 @@ let calibrate ~log ~label ~species ~encounter ~target ?persistence
       let force_finish =
         candies.max_rare_candies <= 0 || S.determined search obs hits
       in
-      next l ~used:0 hits (decide l ~force_finish hits)
+      next l ~used:0 obs hits (decide l ~force_finish hits)
