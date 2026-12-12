@@ -12,8 +12,9 @@ module Leg = Stick_walk.Map_leg
 let ( let* ) = Result.bind
 
 type game_steps = {
-  ride_slowly : hold_ms:int -> int;
+  ride_slowly : stick_deg:float -> hold_ms:int -> int;
   on_land : Leg.point -> bool option;
+  read_heading : unit -> float option;
 }
 
 type points = { names : string list; steps : game_steps }
@@ -178,7 +179,7 @@ let rec go r pos (at : progress) =
     let heading, hold_ms = hold_toward pos target in
     log_hold r passed pos target ~heading ~hold_ms;
     let* () = Map_walk.face r.walk ~heading_deg:heading in
-    let held_ms = r.steps.ride_slowly ~hold_ms in
+    let held_ms = r.steps.ride_slowly ~stick_deg:0. ~hold_ms in
     let hint = Dead_reckoning.reckon physics pos ~heading ~hold_ms:held_ms in
     let* intr = r.walk.check_interrupt () in
     let check =
@@ -202,7 +203,7 @@ and step_aside r pos ~heading at =
           %.0f deg."
          (point_text pos) at.blocked max_blocked side);
     let* () = Map_walk.face r.walk ~heading_deg:side in
-    let held_ms = r.steps.ride_slowly ~hold_ms:aside_ms in
+    let held_ms = r.steps.ride_slowly ~stick_deg:0. ~hold_ms:aside_ms in
     let hint =
       Dead_reckoning.reckon physics pos ~heading:side ~hold_ms:held_ms
     in

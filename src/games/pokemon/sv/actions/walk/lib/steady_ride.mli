@@ -5,12 +5,16 @@
     never sends it off the ridge. Ours: the fork never reads the position. *)
 
 type game_steps = {
-  ride_slowly : hold_ms:int -> int;
-      (** Hold the left stick forward at {!tilt} for [hold_ms]; the ms held
-          before the overworld went (a wild battle). *)
+  ride_slowly : stick_deg:float -> hold_ms:int -> int;
+      (** Hold the left stick at {!tilt}, [stick_deg] clockwise of the camera's
+          forward, for [hold_ms]; the ms held before the overworld went (a wild
+          battle). *)
   on_land : Stick_walk.Map_leg.point -> bool option;
       (** Whether the route's map shows land at the point; [None] when there is
           no map to tell. *)
+  read_heading : unit -> float option;
+      (** The camera's compass heading from the minimap's N; [None] when the N
+          does not read. *)
 }
 (** What riding steadily does in the game beyond a map walk's
     ({!Map_walk.game_steps}). *)

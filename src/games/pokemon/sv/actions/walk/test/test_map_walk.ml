@@ -1898,13 +1898,21 @@ module Steered = struct
      a guess (Steady_ride.tilt is not yet calibrated). *)
   let steady_speed = Sv_walk.Map_walk.ride_physics.speed /. 2.
 
-  let steady_steps c : Sv_walk.Steady_ride.game_steps =
+  (* The stick at [stick_deg] off the camera moves the player that way; the
+     camera stays where it is. The N reads unless [no_north]. *)
+  let steady_steps ?(no_north = false) c : Sv_walk.Steady_ride.game_steps =
     {
       ride_slowly =
-        (fun ~hold_ms ->
+        (fun ~stick_deg ~hold_ms ->
           c.holds <- c.holds + 1;
-          ride_held c ~speed:steady_speed hold_ms);
+          let camera = c.heading in
+          c.heading <- camera +. stick_deg;
+          let held = ride_held c ~speed:steady_speed hold_ms in
+          c.heading <- camera;
+          held);
       on_land = (fun p -> Some (off_ridge p <= ridge_half_px));
+      read_heading =
+        (fun () -> if no_north then None else Some (Float.rem c.heading 360.));
     }
 
   let ridge_steady c : Sv_walk.Steady_ride.points =
@@ -1988,8 +1996,42 @@ module Steered = struct
       (le (module Float_order) 3.);
     near_end c around_sign
 
+  (* A steady stretch back west, behind the camera (east): the stick points
+     the ride there and the camera never turns. *)
+  let west_ridge = [ waypoint 0 (-30., 0.); waypoint 1 (-60., 0.) ]
+
+  let walk_west ?no_north c =
+    let steady : Sv_walk.Steady_ride.points =
+      {
+        names = List.map (fun (w : Leg.waypoint) -> w.name) west_ridge;
+        steps =
+          { (steady_steps ?no_north c) with on_land = (fun _ -> Some true) };
+      }
+    in
+    Sv_walk.Steered_route.walk_route ~steady (map_steps c)
+      { steps = ride_steps c; dash_from_px = None }
+      ~name:"test" ~by:Ride west_ridge
+
+  let test_steady_target_behind_turns_no_camera _ =
+    let c = console ~heading:90. { x = 0.; y = 0. } in
+    assert_that (walk_west c) (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (equal_to 0);
+    assert_that c.heading (float_equal 90.);
+    near_end c west_ridge
+
+  (* With no N to read, the ride turns the camera as before. *)
+  let test_steady_without_north_turns_the_camera _ =
+    let c = console ~heading:90. { x = 0.; y = 0. } in
+    assert_that (walk_west ~no_north:true c) (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (gt (module Int_order) 0);
+    near_end c west_ridge
+
   let tests =
     [
+      "a steady target behind the rider turns no camera"
+      >:: test_steady_target_behind_turns_no_camera;
+      "a steady ride with no N turns the camera"
+      >:: test_steady_without_north_turns_the_camera;
       "a steady ride reaches a short leg's pin before the next leg"
       >:: test_steady_ride_reaches_a_short_leg_pin;
       "a steady ride steps around a signpost"
