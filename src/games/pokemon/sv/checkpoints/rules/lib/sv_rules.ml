@@ -134,6 +134,7 @@ module Action = struct
         moves : int list;
       }
     | Olive_roll
+    | Esp_training
     | Star_barrage of {
         steps : Barrage_step.t list;
         lets_go_wait_ms : int;
@@ -178,6 +179,11 @@ module Action = struct
       @ (if b_after_a then [ "b_after_a" ] else [])
       @ if stop_on_overworld then [ "stop_on_overworld" ] else [])
 
+  let star_barrage_text ~steps ~lets_go_wait_ms ~end_wait_ms =
+    Printf.sprintf "star_barrage (%s; wait %dms, end %dms)"
+      (String.concat ", " (List.map Barrage_step.to_string steps))
+      lets_go_wait_ms end_wait_ms
+
   let to_string = function
     | Opening_movie -> "opening_movie"
     | Walk walk -> Walk_args.to_string walk
@@ -207,10 +213,9 @@ module Action = struct
     | Titan_battle { phases; ends; double_phases; unlocks; moves } ->
         titan_text ~phases ~ends ~double_phases ~unlocks ~moves
     | Olive_roll -> "olive_roll"
+    | Esp_training -> "esp_training"
     | Star_barrage { steps; lets_go_wait_ms; end_wait_ms } ->
-        Printf.sprintf "star_barrage (%s; wait %dms, end %dms)"
-          (String.concat ", " (List.map Barrage_step.to_string steps))
-          lets_go_wait_ms end_wait_ms
+        star_barrage_text ~steps ~lets_go_wait_ms ~end_wait_ms
     | Fly { from; to_; zoom; route } ->
         Printf.sprintf "fly %s -> %s (zoom %s, %s)" from to_ (zoom_name zoom)
           (Fly_route.to_string route)

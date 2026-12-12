@@ -156,6 +156,10 @@ module Action : sig
     | Olive_roll
         (** A plan's [olive_roll]: run the Cortondo Olive Roll minigame course
             inside the arena until the finish line cutscene starts. *)
+    | Esp_training
+        (** A plan's [esp_training]: answer Dendra's ESP training, the Alfornada
+            Gym test, until her speech bubble stops showing
+            ({!Sv_actions.Esp_training}, PokemonSV_ESPTraining.cpp). *)
     | Star_barrage of {
         steps : Barrage_step.t list;
         lets_go_wait_ms : int;

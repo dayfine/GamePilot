@@ -235,6 +235,7 @@ type action = Sv_rules.Action.t =
       moves : int list;
     }
   | Olive_roll
+  | Esp_training
   | Star_barrage of {
       steps : barrage_step list;
       lets_go_wait_ms : int;
@@ -1008,6 +1009,7 @@ let decode_cases =
     "ensure_overworld" >:: decodes_to "ensure_overworld" {|{}|} Ensure_overworld;
     "dismount" >:: decodes_to "dismount" {|{}|} Dismount;
     "olive_roll" >:: decodes_to "olive_roll" {|{}|} Olive_roll;
+    "esp_training" >:: decodes_to "esp_training" {|{}|} Esp_training;
     "trainer_battle default heal_max_uses and terastallize"
     >:: decodes_to "trainer_battle" {|{}|}
           (Trainer_battle
