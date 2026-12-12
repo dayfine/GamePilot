@@ -14,8 +14,8 @@ type game_steps = {
       (** {!Sv_readers.Ride_indicator.read} on a fresh frame, with the main menu
           open. *)
   wild_battle : Walk_wild_battle.game_steps;
-      (** A wild battle that began as X opened the main menu, fought before the
-          menu is opened again. *)
+      (** A wild battle that began as X opened the main menu, met as the walk's
+          [wild] says before the menu is opened again. *)
 }
 (** What a travel change reads and does in the game. *)
 
@@ -43,14 +43,14 @@ val after_other_event : tracked -> tracked
 val change :
   game_steps ->
   log:(string -> unit) ->
-  wild_move:int option ->
+  wild:Sv_rules.Walk_args.wild ->
   from:tracked ->
   into:Sv_rules.Walk_args.travel ->
   (outcome, Engine_run.Failure.cause) result
 (** Nothing when [from] is known and as mounted as [into]; else Plus unless the
     menu shows the player as [into] (an unread row trusts [from]). A refused
-    mount fails with [mount_refused]; a wild battle in the menu's place is
-    fought on move slot [wild_move]. *)
+    mount fails with [mount_refused]; a wild battle in the menu's place is met
+    as [wild] says. *)
 
 val dismount :
   game_steps -> log:(string -> unit) -> (unit, Engine_run.Failure.cause) result
