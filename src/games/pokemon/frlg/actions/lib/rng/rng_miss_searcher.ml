@@ -83,6 +83,15 @@ let determined t obs hits =
   || R.Rng_miss_refine.indistinguishable (generator t) ~base_stats:t.base_stats
        obs hits
 
+(* Gen 3 levels stop at 100. *)
+let max_level = 100
+
+let separating_level t ~candies obs hits =
+  R.Rng_miss_refine.first_separating_level (generator t)
+    ~base_stats:t.base_stats
+    ~max_level:(min max_level (obs.MS.level + candies))
+    obs hits
+
 let report t hits =
   MS.format_miss_report ~target_seed:t.target.seed
     ~target_delay_ms:t.target.delay_ms ~target_advance:t.target.advance hits

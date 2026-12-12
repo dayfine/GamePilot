@@ -58,6 +58,17 @@ val determined :
 (** The fork's [result_determined]: the hits all one state, or all the same
     Pokémon, so no Rare Candy can tell them apart. *)
 
+val separating_level :
+  t ->
+  candies:int ->
+  Frlg_rng.Rng_miss_search.observation ->
+  Frlg_rng.Rng_miss_search.hit list ->
+  int option
+(** The first level [candies] more Rare Candies can reach (at most 100) at which
+    the hits show different stats
+    ({!Frlg_rng.Rng_miss_refine.first_separating_level}); [None]: no candy in
+    reach tells them apart. *)
+
 val report : t -> Frlg_rng.Rng_miss_search.hit list -> string
 (** {!Frlg_rng.Rng_miss_search.format_miss_report} for the target. *)
 
