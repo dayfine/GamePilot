@@ -1224,6 +1224,9 @@ to_navel_sailor: ok, on NavelRock_Harbor (8, 5) south
 == navel_rock/plans/06-restock.plan.json
 to_clerk: ok, on IndigoPlateau_PokemonCenter_1F (2, 7) west
 out_of_center: ok, on IndigoPlateau_Exterior (11, 7) south
+== roamer_catcher/plans/01-haunter-lv100.plan.json
+to_pc: ok, on ViridianCity_PokemonCenter_1F (11, 2) north
+out_of_center: not walked: no start pose: haunter_lv100 (candy_level) declares no single-tile end
 == roaming_rng/plans/00-celio-west.plan.json
 west_of_celio: ok, on OneIsland_PokemonCenter_1F (14, 6) east
 == sevii_story/plans/01-to-one-island.plan.json
@@ -1356,4 +1359,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1136 route events: 970 ok, 31 failed, 135 not walked
+== 1138 route events: 971 ok, 31 failed, 136 not walked

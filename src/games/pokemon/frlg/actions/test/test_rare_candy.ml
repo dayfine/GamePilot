@@ -126,6 +126,7 @@ let candies =
 type trainer = {
   start_level : int option;
   has_bag_candy : bool;
+  held : int option;  (** the bag's Rare Candies as counted *)
   mutable outcomes : Rare_candy.result list;
   mutable level_reads : int;
   mutable bag_opens : int;
@@ -153,6 +154,7 @@ let fake_level_game_steps t : Candy_level.game_steps =
       (fun ~slot:_ ->
         t.level_reads <- t.level_reads + 1;
         Ok t.start_level);
+    count_candies = (fun () -> Ok t.held);
     open_bag =
       (fun () ->
         t.bag_opens <- t.bag_opens + 1;
@@ -199,8 +201,9 @@ let counts t =
   Printf.sprintf "reads=%d/%d bag=%d/%d" t.level_reads t.member_reads
     t.bag_opens t.bag_closes
 
-let train ?(has_bag_candy = true) ?outcomes ?(candies = 10) ?final_level
-    ?(species = "haunter") ?(moves = [ "hypnosis" ]) start_level goal () =
+let train ?(has_bag_candy = true) ?(held = Some 99) ?outcomes ?(candies = 10)
+    ?final_level ?(species = "haunter") ?(moves = [ "hypnosis" ]) start_level
+    goal () =
   let outcomes =
     match outcomes with
     | Some xs -> xs
@@ -215,6 +218,7 @@ let train ?(has_bag_candy = true) ?outcomes ?(candies = 10) ?final_level
     {
       start_level;
       has_bag_candy;
+      held;
       outcomes;
       level_reads = 0;
       bag_opens = 0;
@@ -268,6 +272,7 @@ let train_events () =
     {
       start_level = Some 24;
       has_bag_candy = true;
+      held = Some 99;
       outcomes;
       level_reads = 0;
       bag_opens = 0;
@@ -329,6 +334,13 @@ let leveling =
       (train (Some 60) (goal ~max_candies:2 64))
       "max_candies: 2 candies used and slot 1 is Lv 62, not 64 (2 used, \
        reads=1/0 bag=1/1)";
+    case "too few candies counted: none used"
+      (train ~held:(Some 2) (Some 61) (goal 64))
+      "out_of_candies: 2 Rare Candies in the bag, 3 needed: slot 1 is Lv 61, \
+       not 64 (0 used, reads=1/0 bag=0/0)";
+    case "the count unread: fed anyway"
+      (train ~held:None (Some 61) (goal 64))
+      "Lv 64 haunter after 3 candies (reads=1/1 bag=1/1)";
     case "starting level not read"
       (train None (goal 64))
       "level_unread: slot 1's level did not read (0 used, reads=1/0 bag=0/0)";
@@ -361,6 +373,7 @@ let evolve_with ?(has_bag_candy = true) ?(outcomes = []) ?(evolutions = 1)
     {
       start_level = Some 20;
       has_bag_candy;
+      held = Some 99;
       outcomes;
       level_reads = 0;
       bag_opens = 0;

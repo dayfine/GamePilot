@@ -294,7 +294,7 @@ let all =
     Frlg_living_dex_options.program program;
     wild_rng;
     static_rng;
-    Frlg_roaming_rng_options.program program ~fly_slot:fly_slot_option
-      ~trainer_ids:trainer_id_options;
-    gift_rng;
   ]
+  @ Frlg_roaming_rng_options.programs program ~fly_slot:fly_slot_option
+      ~trainer_ids:trainer_id_options
+  @ [ gift_rng ]

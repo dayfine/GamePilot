@@ -20,6 +20,7 @@ Programs for Pokémon FireRed and LeafGreen on mGBA and the Switch (NSO GBA app)
 | [Wild RNG](wild_rng.md) | `frlg.wild_rng` | mGBA | Catches a chosen shiny wild Pokemon by timing the game's random numbers. |
 | [Static RNG](static_rng.md) | `frlg.static_rng` | mGBA, the Switch | Catches a shiny static Pokemon by timing the game's random numbers. |
 | [Roaming RNG](roaming_rng.md) | `frlg.roaming_rng` | mGBA, the Switch | Finds a shiny roaming legendary by timing the game's random numbers. |
+| [Roamer Catcher](roamer_catcher.md) | `frlg.roamer_catcher` | mGBA, the Switch | Trains a level 100 Haunter with Mean Look to catch a roaming legendary. |
 | [Gift RNG](gift_rng.md) | `frlg.gift_rng` | mGBA, the Switch | Claims a shiny gift Pokemon by timing the game's random numbers. |
 <!-- /generated -->
 

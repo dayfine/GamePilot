@@ -3174,6 +3174,12 @@ out_of_center: slow fade-in after every warp: 1 variants, 0 fail
 out_of_center: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 out_of_center: warp no-op: 1 variants, 0 fail
 out_of_center: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+== roamer_catcher/plans/01-haunter-lv100.plan.json
+to_pc: late warp fade: 1 variants, 0 fail
+to_pc: slow fade-in after every warp: 1 variants, 0 fail
+to_pc: warp no-op once: 1 variants, 0 fail
+to_pc: warp no-op: 1 variants, 0 fail
+to_pc: dropped turn tap: 2 variants, 0 fail
 == roaming_rng/plans/00-celio-west.plan.json
 west_of_celio: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on OneIsland_PokemonCenter_1F (15, 7) east, reckoned on OneIsland_PokemonCenter_1F (14, 6) east
 == sevii_story/plans/01-to-one-island.plan.json
@@ -3625,10 +3631,10 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 1670 variants, 137 fail, on 74 route events
 == wild battle, flash missed: 1670 variants, 1163 fail, on 188 route events
-== late warp fade: 405 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 405 variants, 0 fail, on 0 route events
-== warp no-op once: 565 variants, 40 fail, on 31 route events
-== warp no-op: 565 variants, 0 fail, on 0 route events
-== dropped turn tap: 2105 variants, 980 fail, on 627 route events
+== late warp fade: 406 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 406 variants, 0 fail, on 0 route events
+== warp no-op once: 566 variants, 40 fail, on 31 route events
+== warp no-op: 566 variants, 0 fail, on 0 route events
+== dropped turn tap: 2107 variants, 980 fail, on 627 route events
 == wild battle, flash seen late: 1021 variants, 140 fail, on 52 route events
 == wild battle seen after a hold to a wall: 318 variants, 66 fail, on 44 route events

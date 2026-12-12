@@ -23,6 +23,7 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 | [Wild RNG](frlg/wild_rng.md) | `frlg.wild_rng` | mGBA | Catches a chosen shiny wild Pokemon by timing the game's random numbers. |
 | [Static RNG](frlg/static_rng.md) | `frlg.static_rng` | mGBA, the Switch | Catches a shiny static Pokemon by timing the game's random numbers. |
 | [Roaming RNG](frlg/roaming_rng.md) | `frlg.roaming_rng` | mGBA, the Switch | Finds a shiny roaming legendary by timing the game's random numbers. |
+| [Roamer Catcher](frlg/roamer_catcher.md) | `frlg.roamer_catcher` | mGBA, the Switch | Trains a level 100 Haunter with Mean Look to catch a roaming legendary. |
 | [Gift RNG](frlg/gift_rng.md) | `frlg.gift_rng` | mGBA, the Switch | Claims a shiny gift Pokemon by timing the game's random numbers. |
 
 ### [Pokémon Legends: Z-A](plza/README.md)

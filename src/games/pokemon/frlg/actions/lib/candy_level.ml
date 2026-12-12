@@ -3,6 +3,7 @@ module Level_up_policy = Pokemon_battle.Level_up_policy
 
 type game_steps = {
   read_level : slot:int -> (int option, Pokemon_engine.Failure.cause) result;
+  count_candies : unit -> (int option, Pokemon_engine.Failure.cause) result;
   open_bag : unit -> (Rare_candy.opened, Pokemon_engine.Failure.cause) result;
   use_candy : slot:int -> Level_up_policy.policy -> Rare_candy.result;
   close_bag : unit -> (unit, Pokemon_engine.Failure.cause) result;
@@ -107,13 +108,30 @@ let feed_batch game_steps (goal : Candy_plan.goal) ~slot ~start_level ~needed =
       start_level goal.target_level
   else open_and_feed game_steps goal ~slot ~start_level ~needed ~planned
 
+(* The bag counted before the first candy: too few fail with none used. An
+   unread count goes on, the candies' own end telling. *)
+let enough_candies game_steps (goal : Candy_plan.goal) ~slot ~start_level
+    ~needed =
+  let* held = game_steps.count_candies () in
+  match held with
+  | Some n when n < needed ->
+      fail "out_of_candies"
+        "%d Rare Candies in the bag, %d needed: slot %d is Lv %d, not %d" n
+        needed slot start_level goal.target_level
+  | Some _ -> Ok ()
+  | None ->
+      game_steps.log "Candy level: the Rare Candy count did not read.";
+      Ok ()
+
 let feed game_steps (goal : Candy_plan.goal) ~slot =
   let* start_level = read_level game_steps ~slot in
   game_steps.log
     (Printf.sprintf "Candy level: slot %d starts at Lv %d." slot start_level);
   let needed = goal.target_level - start_level in
   if needed <= 0 then Ok start
-  else feed_batch game_steps goal ~slot ~start_level ~needed
+  else
+    let* () = enough_candies game_steps goal ~slot ~start_level ~needed in
+    feed_batch game_steps goal ~slot ~start_level ~needed
 
 let missing_moves (goal : Candy_plan.goal) known =
   List.filter (fun m -> not (List.mem m known)) goal.moves

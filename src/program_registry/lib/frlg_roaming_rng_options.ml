@@ -24,7 +24,7 @@ let save_options : Run_options.declared list =
     };
   ]
 
-let program
+let roaming_rng
     (program :
       id:string ->
       name:string ->
@@ -46,3 +46,27 @@ let program
        :: save_options
       @ trainer_ids)
     ()
+
+(* The catch's catcher, trained on its own (frlg.roamer_catcher): run it, or
+   keep a trained Haunter in the party, before the catch. *)
+let catcher
+    (program :
+      id:string ->
+      name:string ->
+      category:Descriptor.category ->
+      description:string ->
+      dir:string ->
+      backends:Descriptor.backend list ->
+      ?options:Run_options.declared list ->
+      unit ->
+      Descriptor.t) ~fly_slot =
+  program ~id:"frlg.roamer_catcher" ~name:"Roamer Catcher"
+    ~category:Descriptor.Farming
+    ~description:
+      "Trains a level 100 Haunter with Mean Look to catch a roaming legendary."
+    ~dir:"roamer_catcher"
+    ~backends:[ Descriptor.Mgba; Switch ]
+    ~options:[ fly_slot ] ()
+
+let programs program ~fly_slot ~trainer_ids =
+  [ roaming_rng program ~fly_slot ~trainer_ids; catcher program ~fly_slot ]
