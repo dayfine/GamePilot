@@ -1,0 +1,7 @@
+(tests
+ (names test_home_team_check_game)
+ (libraries
+  gamepilot.run_options
+  gamepilot.pokemon_home
+  gamepilot.sv_actions
+  gamepilot.sv_home_team_check))

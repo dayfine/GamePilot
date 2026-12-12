@@ -26,6 +26,9 @@ type rules =
   | Plza_story
   | Pokemon_home
   | Pokemon_home_dex_sync_sv
+  | Pokemon_home_team_check_sv
+      (** Pokémon HOME's check of the SV team in a box row
+          (Sv_home_team_check_series). *)
   | Sv_dex_rewards
   | Plza_gifts
   | Switch_delete_save

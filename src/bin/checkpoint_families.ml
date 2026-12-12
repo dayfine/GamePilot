@@ -142,6 +142,11 @@ let sv_home_dex_sync =
     ~load_title:Sv_dex_sync_series.Dex_sync_runs.load_title
     ~run_series:Sv_dex_sync_series.Dex_sync_runs.run_series ()
 
+let sv_home_team_check =
+  switch_only_family ~game:"SV" ~checkpoint_label:"pokemon_home.check-sv-team"
+    ~load_title:Sv_home_team_check_series.Home_team_check_runs.load_title
+    ~run_series:Sv_home_team_check_series.Home_team_check_runs.run_series ()
+
 let sv_dex_rewards =
   switch_only_family ~game:"SV" ~checkpoint_label:"sv.dex_rewards"
     ~load_title:Sv_dex_rewards_series.Dex_rewards_runs.load_title
@@ -229,6 +234,7 @@ let all =
     plza;
     plza_home;
     sv_home_dex_sync;
+    sv_home_team_check;
     sv_dex_rewards;
     sv;
     swsh;
@@ -247,6 +253,7 @@ let of_rules = function
   | R.Plza_story -> plza
   | R.Pokemon_home -> plza_home
   | R.Pokemon_home_dex_sync_sv -> sv_home_dex_sync
+  | R.Pokemon_home_team_check_sv -> sv_home_team_check
   | R.Sv_dex_rewards -> sv_dex_rewards
   | R.Plza_gifts -> plza_gifts
   | R.Switch_delete_save -> switch_delete_save

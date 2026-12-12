@@ -26,6 +26,9 @@ type rules =
   | Pokemon_home_dex_sync_sv
       (** Pokémon HOME round-trip box sync for Scarlet and Violet (Sv_engine,
           Sv_dex_sync_series). *)
+  | Pokemon_home_team_check_sv
+      (** Pokémon HOME's check of the SV team in a box row (Sv_engine,
+          Sv_home_team_check_series). *)
   | Sv_dex_rewards
       (** SV's Pokédex rewards and Exp. Candies, run from the overworld
           (Sv_engine, Sv_dex_rewards_series). *)

@@ -1,0 +1,30 @@
+{
+  "format": "gamepilot-home-team/1",
+  "source": "PokemonSimulation data/games/sv/battles/team.json (PR dayfine/PokemonSimulation#134, the late-game SV team of 2026-12-10)",
+  "members": [
+    {
+      "species": "Skeledirge",
+      "national_dex": 911
+    },
+    {
+      "species": "Iron Hands",
+      "national_dex": 992
+    },
+    {
+      "species": "Sylveon",
+      "national_dex": 700
+    },
+    {
+      "species": "Gholdengo",
+      "national_dex": 1000
+    },
+    {
+      "species": "Azumarill",
+      "national_dex": 184
+    },
+    {
+      "species": "Annihilape",
+      "national_dex": 979
+    }
+  ]
+}
