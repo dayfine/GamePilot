@@ -11,7 +11,7 @@ let cooldown_checks = 5
 let check_ms = 183
 
 (* Through the gate and back less the spin: two warps and eight taps, an
-   estimate. A Fly cycle's is 45.5 s and the step up. *)
+   estimate. A Fly cycle's is the Fly, the Repel, the walk and the step up. *)
 let round_ms = 10000
 let fly_round_ms = 47500
 
@@ -63,7 +63,6 @@ let burn_first repel ~round_steps =
 
 (* Steps a round's count may run high by, over the rounds since a Repel: each
    round counts the two gate warps, which may take no step, so a Super Repel's
-   20-odd rounds can run 40 high, and a margin of 16 ended walks with no box
-   and a Fly back. *)
+   20-odd rounds can run 40 high. *)
 let burn_margin = 48
 let burn_limit = function Left n -> n + burn_margin | No_repel | Unknown -> 0

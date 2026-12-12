@@ -1,11 +1,10 @@
-(** Finding the roaming legendary after its timed release: the ferry from One
-    Island, a Fly to Celadon City and a Repel, then rounds ({!Roamer_round})
-    through Route 7's east gate and up into its grass until its battle. Ported
-    from [encounter_roamer] and its travels in
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp]. Unlike
-    the fork: a visual shiny check, GamePilot's {!Fly}, the Repel found by name
-    ({!Roamer_repel}), and Route 7's gate in place of a Fly to Pallet Town every
-    fifth turn; the .ml says more. *)
+(** Finding the roaming legendary after its timed release: {!encounter} from
+    Celio's west by the ferry, {!search} from anywhere outdoors in Kanto; then a
+    Fly to Celadon City and a Repel ({!Roamer_travel}), and rounds
+    ({!Roamer_round}) through Route 7's east gate into its grass until a battle.
+    Ported from [encounter_roamer] in [PokemonFRLG_RngNavigation.cpp]. Unlike
+    the fork: a visual shiny check, GamePilot's {!Fly}, the Repel found by name,
+    and Route 7's gate in place of a Fly to Pallet Town every fifth turn. *)
 
 type config = {
   fly_slot : int;  (** The party slot of the member that flies, from 1. *)

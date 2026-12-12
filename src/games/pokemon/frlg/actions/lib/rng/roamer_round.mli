@@ -21,8 +21,8 @@ val round_ms : int
 (** 10000: a gate round less its spin, estimated from its taps and two warps. *)
 
 val fly_round_ms : int
-(** 47500: a Fly cycle less its spin (45.5 s for the Fly, Repel and walk on the
-    console, and the step up). *)
+(** 47500: a Fly cycle less its spin (the Fly, the Repel, the walk and the step
+    up). *)
 
 val find_chance : q:float -> cooldown:int -> int -> float
 (** The chance a spin of [n] checks finds the roamer when it is on the route: 1
@@ -39,7 +39,7 @@ val best_checks : round_ms:int -> int
 
 val spin_checks : int
 (** 40 turns (7.3 s): {!best_checks} is 38 for a gate round, and 30 to 44 come
-    within 3% of it. A 4 s spin (22 turns) would get 87%. *)
+    within 3% of it. *)
 
 val max_rounds : int
 (** 300 rounds of about 17 s, near the fork's 250 turns of 8 s with a Fly every

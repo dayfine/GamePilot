@@ -142,7 +142,7 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 - **No shiny in the save:** the catch's intro reads not shiny; it stops without retrying.
 - **Not fled:** the battle still shows after the RUNs; the checkpoint fails before saving.
 - **Attempts exhausted:** fails before saving, the original save intact.
-- **The search fails:** a step of the ferry, the Fly or the bag that does not come, or 250 rounds
+- **The search fails:** a step of the ferry, the Fly or the bag that does not come, or 300 rounds
   without a battle, counts as an attempt without an encounter.
 
 ## Known limits
