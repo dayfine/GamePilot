@@ -1,0 +1,43 @@
+(** The ["roamer_catch"] action's plan and its catch policy: a trapping move on
+    turn 1, one fixed-damage chip while the foe's HP is high, a status move
+    re-applied whenever it wears off, then balls. Pure. GamePilot's own: the
+    fork catches a roamer with a Master Ball on turn 1. *)
+
+type t = {
+  capture : Capture_plan.t;
+      (** The roamer (["species"], or ["species_option"]'s run option), the ball
+          and the ball budget (["balls"]). *)
+  catcher : string;  (** The lead that traps and sleeps it, e.g. haunter. *)
+  catcher_level : int;
+      (** Its lowest level, e.g. 100: high enough to move before the roamer
+          flees. *)
+  trap_move : string;  (** Used on turn 1, e.g. mean-look. *)
+  chip_move : string;  (** Used while the foe's HP is high, e.g. night-shade. *)
+  status_move : string;  (** e.g. hypnosis. *)
+  chip_above : float;
+      (** The foe's HP ratio above which the chip is used: 0.67 keeps a fixed
+          100 damage off a Lv 50 roamer's last 150 HP. *)
+  medicines : string list;  (** HP medicines for the catcher, by slug. *)
+}
+(** One roamer catch: what is caught with what, and by whom. *)
+
+type moves = { trap : int; chip : int; status : int }
+(** The three moves' slots (from 1) on the catcher's move list. *)
+
+val decode :
+  ?options:Run_options.t ->
+  Json_field.obj ->
+  (t, Pokemon_engine.Failure.cause) result
+(** ["catcher"], ["catcher_level"] (1-100), ["trap_move"], ["chip_move"],
+    ["status_move"] (slugs), ["chip_above_percent"] (1-99, default 67), optional
+    ["medicines"], and {!Capture_plan.read}'s fields with [--options] applied.
+*)
+
+val moves : t -> string list -> (moves, string) result
+(** The slots of the plan's moves among the catcher's known moves, in order;
+    [Error] naming each move it does not know. *)
+
+val policy : t -> moves -> Pokemon_catch.Catch_state.policy
+(** The catcher alone in slot 1, no send-in after a faint (the catch pauses), no
+    wall: Mean Look as a one-use setup, the chip as a heavy chipper down to
+    [chip_above], the status move re-applied, then balls up to the budget. *)

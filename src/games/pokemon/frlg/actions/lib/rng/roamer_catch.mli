@@ -1,0 +1,47 @@
+(** The ["roamer_catch"] action: the shiny roamer a hunt left in the save
+    ({!Roamer_hunt}) found again on Route 1 and caught with the plan's ball, its
+    catcher leading ({!Roamer_catch_plan.policy}). A catch that ends any other
+    way (Roar, a faint, out of balls) fails without repeating, so the runner
+    reloads the save and tries again: the roamer is never left fainted in a
+    save. GamePilot's own; the game steps come as {!game_steps}, so the steps'
+    order runs on fakes in tests. *)
+
+(** What the found battle's intro read. *)
+type found =
+  | Shiny_intro  (** the hunt's shiny *)
+  | Unread_intro  (** a battle the shiny check could not read: caught anyway *)
+  | Plain_intro  (** not shiny: the save's roamer is not the hunt's *)
+  | No_battle  (** the search ended without the roamer's battle *)
+
+type game_steps = {
+  read_lead : unit -> (Room_policy.member, Pokemon_engine.Failure.cause) result;
+      (** From the overworld: slot 1's species and moves on its summary. *)
+  ball_row : string -> (int option, Pokemon_engine.Failure.cause) result;
+      (** From the overworld and back: the ball's row in the Poké Balls pocket
+          ([None]: not held). *)
+  find_roamer : unit -> found;
+      (** Fly to Pallet Town and turn at Route 1's edge, no Repel, until a
+          battle that is not a Pidgey's or a Rattata's. *)
+  catch :
+    ball_row:int ->
+    Pokemon_catch.Catch_state.policy ->
+    Pokemon_catch.Catch_runner.outcome;
+      (** The catch loop in the battle, balls thrown from [ball_row]. *)
+  finish_catch : unit -> bool;
+      (** Past the nickname question and the Pokédex to the overworld. *)
+  shiny_at : int -> bool;  (** The party slot's summary shows the star. *)
+  hand_over : string -> unit;
+      (** A caught shiny whose dialogs did not end: left for a person. *)
+  log : string -> unit;
+}
+(** What the catch reads and does in the game. *)
+
+val run :
+  game_steps ->
+  Roamer_catch_plan.t ->
+  party:int ->
+  (unit, Pokemon_engine.Failure.cause) result
+(** The lead and ball checked, the roamer found, caught into slot [party + 1].
+    Fails, repeating, as [party_full], [catcher_wrong], [catcher_level],
+    [catcher_moves], [no_ball], [roamer_not_shiny] or a takeover; for another
+    try, as [catcher_unread], [roamer_not_found] or [roamer_catch_lost]. *)

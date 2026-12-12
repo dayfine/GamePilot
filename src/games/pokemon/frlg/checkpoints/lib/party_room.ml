@@ -81,6 +81,10 @@ let of_capture ~single (plan : A.Capture_plan.t) =
 let decode_error ~where (cause : Pokemon_engine.Failure.cause) =
   where ^ cause.detail
 
+(* A roamer catch's catcher stays: it leads the catch. *)
+let of_roamer_catch (p : A.Roamer_catch_plan.t) =
+  { (of_capture ~single:true p.capture) with eff_used = [ p.catcher ] }
+
 let action_effect ~where action args =
   let map f r = Result.map f (Result.map_error (decode_error ~where) r) in
   if action = "mart" then Ok no_effect
@@ -93,6 +97,7 @@ let action_effect ~where action args =
         map (of_capture ~single:false) (A.Capture_plan.decode args)
     | "wild_rng", _ | "static_rng", _ ->
         map (of_capture ~single:true) (A.Capture_plan.decode args)
+    | "roamer_catch", _ -> map of_roamer_catch (A.Roamer_catch_plan.decode args)
     (* Its species is the gift's, read for the fossil: no member used. *)
     | "revive_fossil", _ -> Ok no_effect
     | "gift_rng", _ ->

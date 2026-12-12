@@ -1,0 +1,216 @@
+(* The roamer catch: its plan's decode, the catch policy's choice at each
+   state of a trap-chip-sleep-ball catch, and the action's steps in order on
+   fakes (what fails before the search, what a lost catch leaves for a
+   retry). *)
+
+open OUnit2
+open Matchers
+open Frlg_actions
+module CS = Pokemon_catch.Catch_state
+module CR = Pokemon_catch.Catch_runner
+
+let obj json =
+  Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))
+
+let args =
+  {|{"species": "raikou", "species_option": "target", "ball": "luxury-ball",
+     "balls": 60, "catcher": "haunter", "catcher_level": 100,
+     "trap_move": "mean-look",
+     "chip_move": "night-shade", "status_move": "hypnosis"}|}
+
+let options pairs =
+  Result.get_ok
+    (Run_options.check [ Static_targets.roamer_target_declared ] pairs)
+
+let plan ?(pairs = []) () =
+  match Roamer_catch_plan.decode ~options:(options pairs) (obj args) with
+  | Ok p -> p
+  | Error c -> assert_failure (Pokemon_engine.Failure.cause_to_string c)
+
+let known = [ "hypnosis"; "night-shade"; "mean-look"; "curse" ]
+
+let moves () =
+  match Roamer_catch_plan.moves (plan ()) known with
+  | Ok m -> m
+  | Error e -> assert_failure e
+
+let decode_tests =
+  [
+    ( "the chip stops at 67% by default" >:: fun _ ->
+      assert_that (plan ()).chip_above (equal_to 0.67) );
+    ( "the target option names the roamer" >:: fun _ ->
+      assert_that
+        (Capture_plan.target_name
+           (plan ~pairs:[ ("target", "entei") ] ()).capture.target)
+        (equal_to "entei") );
+    ( "the ball is the plan's" >:: fun _ ->
+      assert_that (plan ()).capture.ball (equal_to "luxury-ball") );
+    ( "the trap move's slot" >:: fun _ ->
+      assert_that (moves ()).trap (equal_to 3) );
+    ( "the chip move's slot" >:: fun _ ->
+      assert_that (moves ()).chip (equal_to 2) );
+    ( "the status move's slot" >:: fun _ ->
+      assert_that (moves ()).status (equal_to 1) );
+    ( "a move not known fails" >:: fun _ ->
+      assert_that
+        (Result.is_error
+           (Roamer_catch_plan.moves (plan ()) [ "hypnosis"; "curse" ]))
+        (equal_to true) );
+  ]
+
+let state ?(setup = 0) ?(balls = 0) ?(misses = 0) ~foe status : CS.t =
+  {
+    (CS.observed ~turn:(setup + balls) ~active_slot:1
+       ~active_hp_ratio:(Some 1.0) ~foe_hp_ratio:(Some foe)
+       ~foe_status:(Some status) ~balls_thrown:balls)
+    with
+    setup_uses_done = setup;
+    status_misses = misses;
+  }
+
+let decide s =
+  CS.describe_command
+    (Pokemon_catch.Catch_policy.decide
+       (Roamer_catch_plan.policy (plan ()) (moves ()))
+       s)
+
+let describe = CS.describe_command
+
+let policy_tests =
+  [
+    ( "turn 1: the trap" >:: fun _ ->
+      assert_that
+        (decide (state ~foe:1.0 Healthy))
+        (equal_to (describe (Use_move 3))) );
+    ( "trapped at full HP: the chip" >:: fun _ ->
+      assert_that
+        (decide (state ~setup:1 ~foe:1.0 Healthy))
+        (equal_to (describe (Use_move 2))) );
+    ( "chipped: the status move" >:: fun _ ->
+      assert_that
+        (decide (state ~setup:1 ~foe:0.35 Healthy))
+        (equal_to (describe (Use_move 1))) );
+    ( "at 60%: no chip a fixed 100 could knock out" >:: fun _ ->
+      assert_that
+        (decide (state ~setup:1 ~foe:0.6 Healthy))
+        (equal_to (describe (Use_move 1))) );
+    ( "a status miss at low HP: the status move again" >:: fun _ ->
+      assert_that
+        (decide (state ~setup:1 ~misses:1 ~foe:0.35 Healthy))
+        (equal_to (describe (Use_move 1))) );
+    ( "asleep: the plan's ball" >:: fun _ ->
+      assert_that
+        (decide (state ~setup:1 ~foe:0.35 Asleep))
+        (equal_to (describe (Throw_ball "luxury-ball"))) );
+    ( "awake after balls: the status move again" >:: fun _ ->
+      assert_that
+        (decide (state ~setup:1 ~balls:5 ~foe:0.35 Healthy))
+        (equal_to (describe (Use_move 1))) );
+  ]
+
+(* The fake game: the lead read, the ball's row, the search's find and the
+   catch's outcome scripted; the steps taken recorded in order. *)
+type fake = { mutable steps : string list }
+
+let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
+    ?(found = Roamer_catch.Shiny_intro) ?(outcome = CR.Caught CR.empty_summary)
+    () =
+  let f = { steps = [] } in
+  let did s = f.steps <- f.steps @ [ s ] in
+  let steps : Roamer_catch.game_steps =
+    {
+      read_lead =
+        (fun () ->
+          did "lead";
+          Ok
+            {
+              slot = 1;
+              species = "haunter";
+              level = lead_level;
+              moves = Some lead_moves;
+            });
+      ball_row =
+        (fun _ ->
+          did "ball";
+          Ok row);
+      find_roamer =
+        (fun () ->
+          did "find";
+          found);
+      catch =
+        (fun ~ball_row _ ->
+          did (Printf.sprintf "catch row %d" ball_row);
+          outcome);
+      finish_catch =
+        (fun () ->
+          did "finish";
+          true);
+      shiny_at =
+        (fun slot ->
+          did (Printf.sprintf "star %d" slot);
+          true);
+      hand_over = (fun _ -> did "hand over");
+      log = ignore;
+    }
+  in
+  (f, steps)
+
+let run ?lead_moves ?lead_level ?row ?found ?outcome () =
+  let f, steps = fake ?lead_moves ?lead_level ?row ?found ?outcome () in
+  (f, Roamer_catch.run steps (plan ()) ~party:4)
+
+let code = function
+  | Ok () -> "ok"
+  | Error (c : Pokemon_engine.Failure.cause) -> c.code
+
+let repeats = function
+  | Ok () -> false
+  | Error (c : Pokemon_engine.Failure.cause) -> c.repeats
+
+let steps_are expected f =
+  assert_that f.steps (elements_are (List.map equal_to expected))
+
+let run_tests =
+  [
+    ( "a catch: its steps in order" >:: fun _ ->
+      let f, _ = run () in
+      steps_are [ "lead"; "ball"; "find"; "catch row 2"; "finish"; "star 5" ] f
+    );
+    ( "a catch passes" >:: fun _ ->
+      let _, r = run () in
+      assert_that (code r) (equal_to "ok") );
+    ( "a lead without the moves: nothing searched" >:: fun _ ->
+      let f, _ = run ~lead_moves:[ "hypnosis"; "curse" ] () in
+      steps_are [ "lead" ] f );
+    ( "a lead without the moves repeats" >:: fun _ ->
+      let _, r = run ~lead_moves:[ "hypnosis"; "curse" ] () in
+      assert_that (repeats r) (equal_to true) );
+    ( "a lead below catcher_level: nothing searched" >:: fun _ ->
+      let f, r = run ~lead_level:64 () in
+      steps_are [ "lead" ] f;
+      assert_that (code r) (equal_to "catcher_level") );
+    ( "a lead at catcher_level: caught" >:: fun _ ->
+      let _, r = run ~lead_level:100 () in
+      assert_that (code r) (equal_to "ok") );
+    ( "no ball: nothing searched" >:: fun _ ->
+      let f, _ = run ~row:None () in
+      steps_are [ "lead"; "ball" ] f );
+    ( "a plain intro: no catch" >:: fun _ ->
+      let f, _ = run ~found:Plain_intro () in
+      steps_are [ "lead"; "ball"; "find" ] f );
+    ( "a plain intro repeats" >:: fun _ ->
+      let _, r = run ~found:Plain_intro () in
+      assert_that (code r) (equal_to "roamer_not_shiny") );
+    ( "a roared battle is lost" >:: fun _ ->
+      let _, r = run ~outcome:(CR.Foe_ended CR.empty_summary) () in
+      assert_that (code r) (equal_to "roamer_catch_lost") );
+    ( "a lost catch is retried" >:: fun _ ->
+      let _, r = run ~outcome:(CR.Foe_ended CR.empty_summary) () in
+      assert_that (repeats r) (equal_to false) );
+    ( "no battle is retried" >:: fun _ ->
+      let _, r = run ~found:No_battle () in
+      assert_that (code r) (equal_to "roamer_not_found") );
+  ]
+
+let () =
+  run_test_tt_main ("roamer_catch" >::: decode_tests @ policy_tests @ run_tests)

@@ -251,6 +251,7 @@ let event ~options stocks acc (e : P.event) =
   | Named_action args, Some "evolve_catch" ->
       evolve_catch ~options ~where:(e.id ^ ": ") args acc
   | Named_action args, Some action ->
+      let action = Capture_needs.counted_as action in
       game_action ~options stocks ~where:(e.id ^ ": ") action args acc
   | _ -> Ok acc
 
