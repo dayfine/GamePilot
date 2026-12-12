@@ -3170,6 +3170,12 @@ out_of_center: slow fade-in after every warp: 1 variants, 0 fail
 out_of_center: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 out_of_center: warp no-op: 1 variants, 0 fail
 out_of_center: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+== roamer_catcher/plans/00-gastly-to-haunter.plan.json
+to_pc: late warp fade: 1 variants, 0 fail
+to_pc: slow fade-in after every warp: 1 variants, 0 fail
+to_pc: warp no-op once: 1 variants, 0 fail
+to_pc: warp no-op: 1 variants, 0 fail
+to_pc: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on LavenderTown_PokemonCenter_1F (11, 2) west, not the target
 == roamer_catcher/plans/01-haunter-lv100.plan.json
 to_pc: late warp fade: 1 variants, 0 fail
 to_pc: slow fade-in after every warp: 1 variants, 0 fail
@@ -3178,6 +3184,19 @@ to_pc: warp no-op: 1 variants, 0 fail
 to_pc: dropped turn tap: 2 variants, 0 fail
 == roaming_rng/plans/00-celio-west.plan.json
 west_of_celio: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on OneIsland_PokemonCenter_1F (15, 7) east, reckoned on OneIsland_PokemonCenter_1F (14, 6) east
+== roaming_rng/plans/03-leave-celio.plan.json
+to_one_island_sailor: late warp fade: 1 variants, 0 fail
+to_one_island_sailor: slow fade-in after every warp: 1 variants, 0 fail
+to_one_island_sailor: warp no-op once: 2 variants, 0 fail
+to_one_island_sailor: warp no-op: 2 variants, 0 fail
+to_one_island_sailor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== roaming_rng/plans/04-back-to-celio.plan.json
+to_vermilion_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+below_celio: late warp fade: 1 variants, 0 fail
+below_celio: slow fade-in after every warp: 1 variants, 0 fail
+below_celio: warp no-op once: 2 variants, 0 fail
+below_celio: warp no-op: 2 variants, 0 fail
+below_celio: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on OneIsland_PokemonCenter_1F (14, 6) north, reckoned on OneIsland_PokemonCenter_1F (15, 7) north
 == sevii_story/plans/01-to-one-island.plan.json
 to_bill: late warp fade: 1 variants, 0 fail
 to_bill: slow fade-in after every warp: 1 variants, 0 fail
@@ -3627,10 +3646,10 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 1670 variants, 137 fail, on 74 route events
 == wild battle, flash missed: 1670 variants, 1163 fail, on 188 route events
-== late warp fade: 406 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 406 variants, 0 fail, on 0 route events
-== warp no-op once: 566 variants, 40 fail, on 31 route events
-== warp no-op: 566 variants, 0 fail, on 0 route events
-== dropped turn tap: 2103 variants, 977 fail, on 625 route events
+== late warp fade: 409 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 409 variants, 0 fail, on 0 route events
+== warp no-op once: 571 variants, 40 fail, on 31 route events
+== warp no-op: 571 variants, 0 fail, on 0 route events
+== dropped turn tap: 2114 variants, 981 fail, on 629 route events
 == wild battle, flash seen late: 1021 variants, 140 fail, on 52 route events
 == wild battle seen after a hold to a wall: 318 variants, 66 fail, on 44 route events
