@@ -146,6 +146,7 @@ let rec rounds ~log config ~reading r =
   if r.n >= Round.max_rounds then (
     log (Printf.sprintf "Roamer: no roamer in %d rounds." Round.max_rounds);
     false)
+  else if !Roamer_walk.encountered then met ~log config ~reading r r.repel
   else if not (Roamer_walk.enter_gate ()) then
     recover ~log config ~reading r r.repel "the gate's door did not open"
   else
@@ -165,12 +166,29 @@ and through ~log config ~reading r repel tries =
 
 and up ~log config ~reading r repel =
   Roamer_walk.walk_up ();
-  if box_up () && not (battle_up ()) then
+  if !Roamer_walk.encountered then met ~log config ~reading r repel
+  else if box_up () && not (battle_up ()) then
     recover ~log config ~reading r repel "a box stopped the walk to the grass"
   else spun ~log config ~reading r repel
 
 and spun ~log config ~reading r repel =
-  match classify ~log ~reading with
+  found ~log config ~reading r repel (classify ~log ~reading)
+
+(* A battle a walk stopped at, its intro read as the spin's. *)
+and met ~log config ~reading r repel =
+  Roamer_walk.encountered := false;
+  let shows =
+    match
+      Effects.await ~timeout_ms:Wild_rng_steps.battle_timeout_ms
+        Battle_screen.battle_shows
+    with
+    | Holds _ -> true
+    | Timeout -> false
+  in
+  found ~log config ~reading r repel
+    (if shows then intro ~log ~reading else No_battle)
+
+and found ~log config ~reading r repel = function
   | Roamer_battle -> true
   | No_battle -> down ~log config ~reading r repel
   | Route_battle ->
@@ -183,7 +201,8 @@ and spun ~log config ~reading r repel =
 
 and down ~log config ~reading r repel =
   Roamer_walk.walk_down ();
-  if box_up () then
+  if !Roamer_walk.encountered then met ~log config ~reading r repel
+  else if box_up () then
     recover ~log config ~reading r repel "a box stopped the walk to the gate"
   else
     rounds ~log config ~reading

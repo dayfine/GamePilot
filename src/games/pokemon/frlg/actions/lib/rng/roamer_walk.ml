@@ -40,7 +40,17 @@ let leg_presses leg =
   :: List.init leg.tiles (fun _ ->
          M.hold ~hold_ms:tile_hold_ms ~cooldown_ms:tile_pause_ms leg.button)
 
-let walk legs = ignore (Effects.submit (List.concat_map leg_presses legs))
+(* A walk through grass stops at a battle's first flash, so its intro
+   is still timed by the shiny check. *)
+let encountered = ref false
+
+let walk legs =
+  if
+    Roamer_travel.stopped
+      (List.concat_map leg_presses legs)
+      ~stop:Spin_for_encounter.encounter
+  then encountered := true
+
 let faded m = (Screen_facts.of_measurements m).fade <> No_fade
 let warp_hold_ms = 3000
 let fade_wait_ms = 5000

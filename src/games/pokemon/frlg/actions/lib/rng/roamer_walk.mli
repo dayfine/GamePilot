@@ -9,6 +9,10 @@ val round_steps : int
 val fly_steps : int
 (** 35: the Repel steps from Celadon's Fly spot to the gate's door. *)
 
+val encountered : bool ref
+(** Set when a walk stopped at a battle's first flash; the search reads its
+    intro and clears it. *)
+
 val walk_up : unit -> unit
 (** From the gate's door (15, 10) four up to the grass (15, 6). *)
 
