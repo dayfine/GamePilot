@@ -1,0 +1,8 @@
+(library
+ (name home_living_index)
+ (public_name gamepilot.home_living_index)
+ (libraries
+  gamepilot.home_dex_plan
+  gamepilot.pokemon_home
+  gamepilot.json_field
+  yojson))
