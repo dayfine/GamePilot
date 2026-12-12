@@ -198,3 +198,14 @@ let record t ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset ~hits =
       in
       (state, estimate t o u best ~advance_delta:ad state))
     chosen
+
+(* GamePilot's own: the same aim at the same target tends to land on the same
+   state again, which adds nothing; another target gives other candidates. *)
+let exclusions_after_miss ~excluded ~target ~used_boot_offset_ms
+    ~used_ingame_offset estimate =
+  let moved e =
+    e.boot_offset_ms <> used_boot_offset_ms
+    || e.ingame_offset <> used_ingame_offset
+  in
+  if Option.fold ~none:false ~some:moved estimate then excluded
+  else target :: excluded
