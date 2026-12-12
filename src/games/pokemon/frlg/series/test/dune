@@ -85,3 +85,13 @@
  (name test_dex_have)
  (modules test_dex_have)
  (libraries ounit2 matchers gamepilot.frlg_series gamepilot.frlg_actions))
+
+(test
+ (name test_roaming_room)
+ (modules test_roaming_room)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.frlg_series
+  gamepilot.frlg_checkpoints
+  gamepilot.repo_io))

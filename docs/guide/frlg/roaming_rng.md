@@ -33,8 +33,8 @@ checkpoint walks to his left (west), puts a party member of level 23 to 50 first
 
 When the lead is the Fly user, pass `--options fly_slot=1`.
 
-The save needs two free party slots (one for a calibration catch during the hunt, one for the
-caught roamer), **Mono** sound, **Help** button mode and fast text,
+The save needs one free party slot (the hunt's calibration catch holds it while it runs, and
+the reset gives it back; the caught roamer takes it at the end), **Mono** sound, **Help** button mode and fast text,
 a party member that knows Fly, and a Repel of any kind in the bag. The first use takes the plan's
 `"repel"` (Max Repel) when the bag holds it, else a Super Repel or a Repel; later uses take the
 Repel left under the bag's cursor, with no search.
@@ -62,7 +62,7 @@ For the catch, keep Luxury Balls (60 by default, `--options balls=N`) and, if yo
 Restores, Max Potions or Hyper Potions for Haunter.
 
 <!-- generated:needs -->
-- 2 free party slots (joining: raikou in 01-roaming-rng, raikou in 02-roamer-catch)
+- 1 free party slot (joining: raikou in 01-roaming-rng, raikou in 02-roamer-catch)
 - pidgeotto in the party (party_swap)
 - haunter in the party (party_swap)
 - a member knows fly (fly)

@@ -31,20 +31,32 @@ type setup = {
 
 let ( let* ) = Result.bind
 
-let needs ~options ~plan_dir from_id =
+(* The checkpoints a run covers: [from_id] through [to_id], or to the folder's
+   end with no [to_id]. *)
+let chain_ids ~plan_dir ~from_id = function
+  | None ->
+      Result.map
+        (Plan_dir.drop_until from_id)
+        (Plan_dir.checkpoint_ids plan_dir)
+  | Some to_id ->
+      Result.map
+        (fun (r : Plan_dir.selection) -> r.selected)
+        (Plan_dir.select_range ~plan_dir ~from_id ~to_id)
+
+let chain_plans ~plan_dir ~from_id ~to_id =
+  let* ids = chain_ids ~plan_dir ~from_id to_id in
+  List.fold_left
+    (fun acc id ->
+      let* acc = acc in
+      let* p = Plan_dir.load_plan ~plan_dir id in
+      Ok (acc @ [ p ]))
+    (Ok []) ids
+
+let needs ~options ~plan_dir ~to_id from_id =
   let* plan = Plan_dir.load_plan ~plan_dir from_id in
   let* before = Plan_dir.promised_before ~plan_dir from_id in
   let* stocks = Frlg_actions.Mart_plan.load () in
-  let* ids = Plan_dir.checkpoint_ids plan_dir in
-  let chain = Plan_dir.drop_until from_id ids in
-  let* plans =
-    List.fold_left
-      (fun acc id ->
-        let* acc = acc in
-        let* p = Plan_dir.load_plan ~plan_dir id in
-        Ok (acc @ [ p ]))
-      (Ok []) chain
-  in
+  let* plans = chain_plans ~plan_dir ~from_id ~to_id in
   let* needs = Pf.needs ~options stocks ~before plan in
   (* A later catch's catcher: no checkpoint before it trains one. *)
   let* catchers = Pf.catchers (match plans with _ :: l -> l | [] -> []) in
@@ -253,8 +265,8 @@ let in_daemon setup record id start needs world log (d : Daemon_process.t) =
   | verdict -> verdict
   | exception Effects.Disconnected e -> Stopped ("disconnected: " ^ e)
 
-let run ~plan_dir ~from_id setup =
-  let* needs = needs ~options:setup.options ~plan_dir from_id in
+let run ~plan_dir ~from_id ?to_id setup =
+  let* needs = needs ~options:setup.options ~plan_dir ~to_id from_id in
   let* plan = Plan_dir.load_plan ~plan_dir from_id in
   let start = plan.checkpoint.start in
   let* world = Frlg_checkpoints.Checkpoint_run.load_world () in

@@ -78,6 +78,21 @@ let of_capture ~single (plan : A.Capture_plan.t) =
   in
   { no_effect with eff_joined }
 
+(* A [static_rng] that parks on a shiny (flees it so the save keeps it) adds
+   no lasting member: its calibration catches are undone by the next reset.
+   It still needs a free slot while it runs: a join that leaves again. *)
+let parks_shiny args =
+  Result.value ~default:false
+    (Json_field.bool_or ~where:"" ~default:false "park_on_shiny" args)
+
+let parked plan =
+  let caught = of_capture ~single:true plan in
+  { caught with eff_freed = List.length caught.eff_joined }
+
+(* One RNG catch: parked when the args say so. *)
+let of_rng args plan =
+  if parks_shiny args then parked plan else of_capture ~single:true plan
+
 let decode_error ~where (cause : Pokemon_engine.Failure.cause) =
   where ^ cause.detail
 
@@ -96,7 +111,7 @@ let action_effect ~where action args =
     | "capture", _ ->
         map (of_capture ~single:false) (A.Capture_plan.decode args)
     | "wild_rng", _ | "static_rng", _ ->
-        map (of_capture ~single:true) (A.Capture_plan.decode args)
+        map (of_rng args) (A.Capture_plan.decode args)
     | "roamer_catch", _ -> map of_roamer_catch (A.Roamer_catch_plan.decode args)
     (* Its species is the gift's, read for the fossil: no member used. *)
     | "revive_fossil", _ -> Ok no_effect
@@ -158,14 +173,16 @@ let apply_effect id ~skip acc eff =
   let pending =
     if skip = [] then pending else pending @ List.init joined (fun _ -> skip)
   in
+  (* An event that both joins and frees (a parked hunt) needs the slot first. *)
   let delta = acc.delta + joined - freed in
+  let peak = max acc.peak (max delta (acc.delta + joined)) in
   {
     scan_joins = acc.scan_joins @ List.map (fun s -> (s, id)) eff.eff_joined;
     scan_used = acc.scan_used @ eff.eff_used;
     scan_traded = Option.to_list eff.eff_traded @ acc.scan_traded;
     scan_moves = eff.eff_moves @ acc.scan_moves;
     delta;
-    peak = max acc.peak delta;
+    peak;
     skipped_joins = pending;
   }
 

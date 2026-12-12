@@ -16,17 +16,6 @@ let ( let* ) = Result.bind
 
 (* rwxr-xr-x: 00-make-room's plan folder. *)
 let dir_perm = 0o755
-
-let chain_plans ~plan_dir from_id =
-  let* ids = Plan_dir.checkpoint_ids plan_dir in
-  List.fold_left
-    (fun acc id ->
-      let* acc = acc in
-      let* p = Plan_dir.load_plan ~plan_dir id in
-      Ok (acc @ [ p ]))
-    (Ok [])
-    (Plan_dir.drop_until from_id ids)
-
 let state (setup : Pf.setup) id = Filename.concat setup.states (id ^ ".start.ss")
 
 (* mGBA: 00-make-room starts from its own state, else from the chain's first. *)
@@ -185,8 +174,8 @@ let ending = function
   | Error why -> { result = "fail"; at = "make-room"; reason = why }
 
 (* A pre-flight run of 00-make-room's own ("<date>-00-make-room-preflight-<n>"). *)
-let prepare ~plan_dir ~from_id ~at (setup : Pf.setup) =
-  let* plans = chain_plans ~plan_dir from_id in
+let prepare ~plan_dir ~from_id ~to_id ~at (setup : Pf.setup) =
+  let* plans = Pf.chain_plans ~plan_dir ~from_id ~to_id in
   let* need = Pr.chain_need plans in
   let* () = ensure_start setup from_id in
   let* world = Frlg_checkpoints.Checkpoint_run.load_world () in
@@ -208,11 +197,11 @@ let prepare ~plan_dir ~from_id ~at (setup : Pf.setup) =
   result
 
 (* --make-room: 00-make-room first when the party needs room, from its plan dir. *)
-let with_room ~plan_dir ~from_id make_room setup =
+let with_room ~plan_dir ~from_id ~to_id make_room setup =
   match make_room with
   | None -> Ok (plan_dir, from_id)
   | Some at -> (
-      let* dir = prepare ~plan_dir ~from_id ~at setup in
+      let* dir = prepare ~plan_dir ~from_id ~to_id:(Some to_id) ~at setup in
       match dir with
       | None -> Ok (plan_dir, from_id)
       | Some dir -> Ok (dir, M.id))

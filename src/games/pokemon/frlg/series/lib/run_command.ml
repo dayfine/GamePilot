@@ -187,7 +187,7 @@ let dispatch_series ~program ~plan_dir ~f ~mode ~policy ~setup_for ~run_series
 let series_on program plan_dir (f : Pokemon_flags.flags) ~mode ~from_id ~to_id
     ~viewport ~console_id backend target =
   let* plan_dir, from_id =
-    Make_room_command.with_room ~plan_dir ~from_id f.game.make_room
+    Make_room_command.with_room ~plan_dir ~from_id ~to_id f.game.make_room
       (preflight_setup program plan_dir f target ~viewport ~from_id ~console_id)
   in
   let* policy = Checkpoint_trials.policy ?runs:f.runs mode in
@@ -230,7 +230,7 @@ let preflight program plan_dir f =
       (console_id ~plan_dir ~from_id ~to_id:from_id backend)
   in
   on_console program plan_dir backend (fun target ->
-      Preflight_command.run ~plan_dir ~from_id
+      Preflight_command.run ~plan_dir ~from_id ?to_id:f.to_id
         (preflight_setup program plan_dir f target ~viewport ~from_id
            ~console_id))
 
