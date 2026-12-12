@@ -38,8 +38,8 @@
     },
     "west_province_area_one_central_pokecenter": {
       "region": "paldea",
-      "at": [-772, 88],
-      "note": "West Province (Area One)'s central Pokecenter, where 02.20 ends (west_province_one map (600, 907)): placed from Cortondo (West) Pokecenter's icon on that map (1243, 1282), 643 px west and 375 px north of it, at 2.55 map px per px of this table as glaseado_mountain_pokecenter's note measures it, then moved by the snap of 12.01 testing-2 from montenevera_gym (26 px west, 6 north); testing-1 stopped with no Pokecenter icon within 120 px"
+      "at": [-729, 195],
+      "note": "West Province (Area One)'s central Pokecenter, where 02.20 ends (west_province_one map (600, 907)): 109 px west and 220 px south of west_province_area_one_north_pokecenter, by the fly between them that overshot 43 px east and 107 px north from this table's earlier (-772, 88) (13.01 testing-3, console A, Scarlet, 2026-12-12); that agrees with the two icons on the map at 2.55 map px per px of this table. The earlier value came from the snap of 12.01's long fly from Glaseado, which now has to find the icon zoomed out"
     },
     "west_province_area_one_north_pokecenter": {
       "region": "paldea",
@@ -177,6 +177,16 @@
       "region": "paldea",
       "at": [221, 1180],
       "note": "Montenevera Gym's icon (the purple Ghost badge) at (1483, 450) on the medali_montenevera map, 1067 px east and 1028 px north of Medali (West) Pokecenter's icon there, at 2.55 map px per px of this table, as glaseado_mountain_pokecenter's note measures it; the door is still to be found on the console"
+    },
+    "alfornada_pokecenter": {
+      "region": "paldea",
+      "at": [-741, -194],
+      "note": "Alfornada's Pokecenter, where 12.04 ends (south_province_six map (687, 888)): 72 px west of alfornada_gym (180 map px; on the map zoomed out one step the two icons stand 28 px apart, at 2.47 px of this table each); no fly measured from it yet"
+    },
+    "alfornada_gym": {
+      "region": "paldea",
+      "at": [-669, -194],
+      "note": "Alfornada Gym, where 12.08 ends (its icon at (867, 890) on the south_province_six map): 60 px east and 389 px south of west_province_area_one_central_pokecenter, by the fly from outside its doors that snapped 16 px east and 43 px south onto that Pokecenter (13.01 testing-3, console A, Scarlet, 2026-12-12). The game refuses a fly from the lobby"
     }
   }
 }
