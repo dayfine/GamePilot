@@ -3,8 +3,9 @@
     never the minimap. The battle is fought, the camera turned back to its
     heading before the cut (the moves are camera-relative), and the moves left
     sent. A piece with no [wild_move] goes out blind. The fork
-    (PokemonSV_AutoStory_Segment_30.cpp) runs its sequence until the minimap
-    goes and then fails; resuming after a battle is GamePilot's own. *)
+    (PokemonSV_AutoStory_Segment_30.cpp) stops its sequence when the minimap
+    goes and fails if it never does; resuming after a battle is GamePilot's own.
+*)
 
 type cut = {
   at_ms : float;
