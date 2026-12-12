@@ -50,6 +50,16 @@ let hold_measured ~by ~race ~now ~submit ~hold_ms =
     | Some held_ms -> min held_ms hold_ms
     | None -> hold_ms
 
+(* A ride's hold at [tilt], raced as a mounted {!hold_measured}. *)
+let ride_at_tilt ~tilt ~race ~now ~hold_ms =
+  let send submit ~hold_ms =
+    if hold_ms > 0 then
+      Input.stick_with submit (0., tilt) ~hold_ms ~release_ms:walk_release_ms
+  in
+  match cut_after ~race ~now ~send ~hold_ms with
+  | Some held_ms -> min held_ms hold_ms
+  | None -> hold_ms
+
 let interrupted steps =
   let message =
     Printf.sprintf

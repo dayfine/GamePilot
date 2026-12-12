@@ -121,6 +121,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
           match Effects.race cs ~stop:(fun m -> stop (screen_of m)) with
           | Effects.Stopped _ -> true
           | Effects.Finished _ -> false);
+      on_land = on_land_live cache;
       now = Effects.now;
       log;
     }

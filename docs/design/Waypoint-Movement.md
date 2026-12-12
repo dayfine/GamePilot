@@ -40,7 +40,7 @@ A route sits in an event's args where `legs` would, read by the engine's
 - `route`: one or more waypoints, walked in order. Each has a `name` (in logs and failures), `to`,
   the map point `[x, y]` in the game's map units (whole or decimal), and an optional stop `radius`
   (0 when left out: only the physics' `arrive_within`). A game may read fields of its own (SV:
-  `confirm`, below); any other field is an error.
+  `confirm` and `steady`, below); any other field is an error.
 - `by`: the move method of the whole route, `walk` (when left out), `run`, `ride`, `ride_dash`,
   `glide` or `fly`. The decoder reads any of them; a game refuses those it has no physics for
   (PLZA walks a route by `walk` alone until its run's speed is measured).
@@ -132,6 +132,18 @@ and destination list, comes with the first program that flies.
   dash. The game drops the dash when the stick is let go (the fork clicks again after every stop),
   so every dashing hold clicks again, including one after a battle. It needs the Dash ability
   (`Ability_gate`).
+
+- **Steady stretches**: on a ride, an SV waypoint may set `"steady": true` when the leg into it
+  runs along a narrow stretch, such as a ridge over the sea (12.02 on south_province_six), where
+  minimap and map reads jump 25 to 100 px and a long hold from a bad one rides into the water
+  (`Steady_ride`). A run of steady waypoints is not steered: the ride stands and reads until two
+  reads agree, each within 12 px of the route's line and not in the sea on the map's reference
+  (`Map_ground`: the sea is drawn a flat gray of 120 to 150); a map check counts as one read and is
+  refused the same way. Then it turns, standing, toward the point 20 px ahead on the line and holds
+  the stick at half tilt for at most the time the full ride takes to go 20 px, and reads again.
+  With no fix in 8 reads (two of them map checks) the walk fails `steady_no_fix` rather than
+  move. The ride's speed at half tilt is not measured yet; holds are sized at the full speed, so
+  they fall short rather than overshoot.
 
 ## The fallback
 

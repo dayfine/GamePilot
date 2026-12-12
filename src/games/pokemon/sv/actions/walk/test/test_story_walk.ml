@@ -368,6 +368,7 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_battle_slot = (fun () -> None);
     read_map_position = (fun ~map:_ ~around:_ -> None);
     read_north_by_map = (fun () -> None);
+    on_land = (fun ~map:_ _ -> None);
     read_move_slot = (fun () -> assert_failure "unexpected move read");
     read_next_pokemon_prompt =
       (fun () -> assert_failure "unexpected prompt read");
@@ -509,6 +510,7 @@ let recording_game_steps ?(riding = false) ?(refuse = false) ?ride
       read_battle_slot = (fun () -> assert_failure "unexpected battle read");
       read_map_position = (fun ~map:_ ~around:_ -> None);
       read_north_by_map = (fun () -> None);
+      on_land = (fun ~map:_ _ -> None);
       read_move_slot = (fun () -> assert_failure "unexpected move read");
       read_next_pokemon_prompt =
         (fun () -> assert_failure "unexpected prompt read");
