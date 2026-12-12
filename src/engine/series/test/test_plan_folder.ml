@@ -176,9 +176,7 @@ let () =
   Unix.mkdir routes_sub 0o755;
   let route_override = Filename.concat routes_sub "alt" in
   Unix.mkdir route_override 0o755;
-  Out_channel.with_open_bin
-    (Filename.concat routes_sub "alt.json")
-    (fun oc ->
+  Out_channel.with_open_bin (Filename.concat routes_sub "alt.json") (fun oc ->
       output_string oc {|["01-start", "02b-extra", "03-end"]|});
   Out_channel.with_open_bin
     (Filename.concat route_override "02b-extra.plan.json")
@@ -190,8 +188,12 @@ let () =
      then Ok ()
      else Error "route manifest order mismatch");
   Table_test.report "plan_file_for prefers route override then falls back"
-    (let extra = F.plan_file_for ~route:(Some "alt") ~plan_dir:route_dir "02b-extra" in
-     let shared = F.plan_file_for ~route:(Some "alt") ~plan_dir:route_dir "01-start" in
+    (let extra =
+       F.plan_file_for ~route:(Some "alt") ~plan_dir:route_dir "02b-extra"
+     in
+     let shared =
+       F.plan_file_for ~route:(Some "alt") ~plan_dir:route_dir "01-start"
+     in
      if
        extra = Filename.concat route_override "02b-extra.plan.json"
        && shared = Filename.concat route_dir "01-start.plan.json"
