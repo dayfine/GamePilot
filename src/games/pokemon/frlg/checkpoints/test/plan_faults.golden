@@ -14,10 +14,6 @@ front_door: warp no-op: 2 variants, 0 fail
 front_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == autostory/plans/01.04-oak-to-lab.plan.json
 below_oaks_trigger: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on PalletTown (12, 4) north, reckoned on PalletTown (12, 2) north
-== autostory/plans/01.05-to-squirtle.plan.json
-below_squirtle: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on PalletTown_ProfessorOaksLab (7, 4) north, reckoned on PalletTown_ProfessorOaksLab (9, 5) north
-== autostory/plans/01.06-squirtle-and-rival.plan.json
-above_rival_trigger: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on PalletTown_ProfessorOaksLab (7, 7) west, not the target
 == autostory/plans/02.01-oaks-parcel.plan.json
 below_mart_door: wild battle: 8 variants, 0 fail
 below_mart_door: wild battle, flash missed: 8 variants, 6 fail; first: wild step 1 (Route1 (12, 39)): FAILED: on Route1 (21, 32) north, reckoned on ViridianCity (36, 20) north
