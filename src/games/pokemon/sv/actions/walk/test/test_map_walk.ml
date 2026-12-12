@@ -1809,6 +1809,88 @@ module Steered = struct
       (Sv_walk.Route_course.off_route_px route (pt 107. 60.))
       (float_equal 7.)
 
+  (* 12.02's ridge on south_province_six (Violet testing-21): a narrow ridge,
+     east, then south-east, then east again, 10 px either side of its line,
+     the sea beyond. Two minimap reads in three land 60 to 70 px off it (the
+     Pokemon icons there), and every other map check reads 65 px off it, in the
+     sea. *)
+  let ridge =
+    [
+      waypoint 0 (60., 0.);
+      waypoint 1 (120., 0.);
+      waypoint 2 (160., 40.);
+      waypoint 3 (200., 80.);
+      waypoint 4 (260., 80.);
+    ]
+
+  let ridge_half_px = 10.
+
+  let off_ridge (p : Leg.point) =
+    let corners =
+      ({ x = 0.; y = 0. } : Leg.point)
+      :: List.map (fun (w : Leg.waypoint) -> w.pin) ridge
+    in
+    let rec go best = function
+      | a :: (b :: _ as rest) ->
+          go (Float.min best (Sv_walk.Leg_line.distance (a, b) p)) rest
+      | _ -> best
+    in
+    go Float.infinity corners
+
+  let max_off_ridge c =
+    List.fold_left (fun m p -> Float.max m (off_ridge p)) 0. c.trail
+
+  let ridge_bend n (p : Leg.point) : Leg.point =
+    match n mod 3 with
+    | _ when p.x < 50. -> p
+    | 1 -> { x = p.x +. 8.; y = p.y +. 62. }
+    | 2 -> { x = p.x -. 30.; y = p.y -. 66. }
+    | _ -> p
+
+  (* A hold of [hold_ms] at [speed], each 10 ms on the trail. *)
+  let ride_held c ~speed hold_ms =
+    let rec go left =
+      if left > 0. then (
+        move c ~speed (Float.min step_ms left);
+        c.trail <- c.at :: c.trail;
+        go (left -. step_ms))
+    in
+    go (float_of_int hold_ms);
+    c.clock <- c.clock +. float_of_int hold_ms;
+    hold_ms
+
+  let ridge_map_steps c =
+    let checks = ref 0 in
+    {
+      (map_steps c) with
+      read_on_map =
+        (fun ~around:_ ->
+          incr checks;
+          Ok
+            (if !checks mod 2 = 1 && c.at.x >= 50. then
+               { c.at with y = c.at.y +. 65. }
+             else c.at));
+      walk_forward =
+        (fun ~hold_ms ->
+          c.holds <- c.holds + 1;
+          ride_held c ~speed:Sv_walk.Map_walk.ride_physics.speed hold_ms);
+    }
+
+  let walk_ridge c =
+    Sv_walk.Steered_route.walk_route (ridge_map_steps c)
+      { steps = ride_steps c; dash_from_px = None }
+      ~name:"test" ~by:Ride ridge
+
+  (* The ride along the ridge must stay on it: within its half-width of the
+     line, through the misreads. Today it does not: lost on the misreads, the
+     steered ride hands on to the held walk, which takes a map check in the
+     sea for a position and rides a long hold from it, 65 px off the ridge. *)
+  let test_ridge_ride_stays_on_the_ridge _ =
+    let c = console ~bend:ridge_bend { x = 0.; y = 0. } in
+    assert_that (walk_ridge c) (is_ok_and_holds (equal_to ()));
+    assert_that (max_off_ridge c) (le (module Float_order) ridge_half_px);
+    near_end c ridge
+
   let tests =
     [
       "a point beside the route lies its distance from the line"
@@ -1843,6 +1925,8 @@ module Steered = struct
       >:: test_reads_sliding_back_hand_on_the_steered_read;
       "no read to steer on stops the ride within a second"
       >:: test_no_steering_read_stops_the_ride;
+      "a ride along a narrow ridge stays on it through its misreads"
+      >:: test_ridge_ride_stays_on_the_ridge;
     ]
 end
 
