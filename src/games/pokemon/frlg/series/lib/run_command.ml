@@ -83,12 +83,12 @@ let on_console program plan_dir backend body =
        ~busy:(fun e -> Ok (Console_hold.busy_exit e))
        body)
 
-let range_plans ~plan_dir ~from_id ~to_id =
-  let* range = Plan_dir.select_range ~plan_dir ~from_id ~to_id in
+let range_plans ~route ~plan_dir ~from_id ~to_id =
+  let* range = Plan_dir.select_range_for ~route ~plan_dir ~from_id ~to_id in
   List.fold_left
     (fun acc id ->
       let* plans = acc in
-      let* plan = Plan_dir.load_plan ~plan_dir id in
+      let* plan = Plan_dir.load_plan ?route ~plan_dir id in
       Ok (plan :: plans))
     (Ok []) range.selected
 
@@ -97,25 +97,29 @@ let range_plans ~plan_dir ~from_id ~to_id =
    actions' calibration (Frlg_rng.Switch_rng_calibration). Refused here, before
    any button, when the board is no configured console and a checkpoint runs
    an RNG action. *)
-let unknown_console ~plan_dir ~from_id ~to_id =
-  let* plans = range_plans ~plan_dir ~from_id ~to_id in
+let unknown_console ~route ~plan_dir ~from_id ~to_id =
+  let* plans = range_plans ~route ~plan_dir ~from_id ~to_id in
   if List.exists Frlg_actions.Checkpoint_rng_actions.runs_rng plans then
     Error Frlg_actions.Checkpoint_rng_actions.no_console
   else Ok None
 
-let switch_console ?consoles ~plan_dir ~from_id ~to_id backend =
+let switch_console ?consoles ?(route = None) ~plan_dir ~from_id ~to_id backend =
   let* consoles =
     Option.fold ~none:(Console_config.load ()) ~some:Result.ok consoles
   in
   match Console_hold.console_id consoles backend with
   | Some _ as id -> Ok id
-  | None -> unknown_console ~plan_dir ~from_id ~to_id
+  | None -> unknown_console ~route ~plan_dir ~from_id ~to_id
 
-let console_id ?consoles ~plan_dir ~from_id ~to_id
+let console_id_for ?consoles ~route ~plan_dir ~from_id ~to_id
     (backend : Daemon_process.backend) =
   match backend with
   | Mgba _ -> Ok None
-  | Switch _ -> switch_console ?consoles ~plan_dir ~from_id ~to_id backend
+  | Switch _ ->
+      switch_console ?consoles ~route ~plan_dir ~from_id ~to_id backend
+
+let console_id ?consoles ~plan_dir ~from_id ~to_id backend =
+  console_id_for ?consoles ~route:None ~plan_dir ~from_id ~to_id backend
 
 let live_setup program (f : Pokemon_flags.flags) ~info ~world ~backend ~target
     ~viewport ~console_id ~mode ~policy checkpoints : Live_checkpoint.setup =
@@ -191,7 +195,8 @@ let series_on program plan_dir (f : Pokemon_flags.flags) ~mode ~from_id ~to_id
       (preflight_setup program plan_dir f target ~viewport ~from_id ~console_id)
   in
   let* policy = Checkpoint_trials.policy ?runs:f.runs mode in
-  let* range = Plan_dir.select_range ~plan_dir ~from_id ~to_id in
+  let route = Plan_dir.route_of_pairs ~plan_dir f.options in
+  let* range = Plan_dir.select_range_for ~route ~plan_dir ~from_id ~to_id in
   let* world = Frlg_checkpoints.Checkpoint_run.load_world () in
   let info =
     run_info program plan_dir f Checkpoints ~from_id:range.from_id
@@ -214,7 +219,8 @@ let run_series program plan_dir (f : Pokemon_flags.flags) =
   let* mode, to_id = mode_and_to f ~from_id in
   let* () = check_from_event f mode ~checkpoints:1 in
   let* backend = daemon_backend f mode in
-  let* console_id = console_id ~plan_dir ~from_id ~to_id backend in
+  let route = Plan_dir.route_of_pairs ~plan_dir f.options in
+  let* console_id = console_id_for ~route ~plan_dir ~from_id ~to_id backend in
   let* viewport = program.viewport in
   on_console program plan_dir backend
     (series_on program plan_dir f ~mode ~from_id ~to_id ~viewport ~console_id

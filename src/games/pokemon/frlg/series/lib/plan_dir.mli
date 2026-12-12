@@ -5,12 +5,24 @@ include module type of struct
   include Engine_series.Plan_folder
 end
 
+val route_of_options : plan_dir:string -> Run_options.t -> string option
+(** Optional route manifest name from [options] ([starter=charmander] ->
+    [Some "charmander"] when [routes/charmander.json] exists in [plan_dir],
+    [None] for the default Squirtle order). *)
+
+val route_of_pairs : plan_dir:string -> (string * string) list -> string option
+(** Same as {!route_of_options} for raw CLI [(key, value)] option pairs. *)
+
 val load_plan :
-  plan_dir:string -> string -> (Pokemon_engine.Plan.t, string) result
+  ?route:string ->
+  plan_dir:string ->
+  string ->
+  (Pokemon_engine.Plan.t, string) result
 (** The checkpoint's plan, loaded and checked
     (Frlg_checkpoints.Checkpoint_run.check_plan). *)
 
 val promised_before :
+  ?route:string ->
   plan_dir:string ->
   string ->
   (Pokemon_engine.Postconditions.t option, string) result

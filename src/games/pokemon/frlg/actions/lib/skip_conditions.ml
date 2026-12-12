@@ -7,6 +7,7 @@ let bag_has_item = Skip_condition_syntax.bag_has_item
 let coins_at_least = Skip_condition_syntax.coins_at_least
 let on_map = Skip_condition_syntax.on_map
 let route12_snorlax_gone = Skip_condition_syntax.route12_snorlax_gone
+let option_holds = Skip_condition_syntax.option_holds
 let on_map_arg = Skip_condition_syntax.on_map_arg
 let check_on_map = Skip_condition_syntax.check_on_map
 let reads_pokedex = Skip_condition_syntax.reads_pokedex

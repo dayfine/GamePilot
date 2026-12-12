@@ -231,8 +231,6 @@ let battle_rng_and_save_actions t =
     ("mail_glitch_double_battle", double_battle t);
   ]
 
-(* [on_map:<map>] from the reckoned position (Skip_conditions.on_map); any
-   other flag is the config's game read. *)
 let where_now here map =
   match here with
   | Some m when m = map -> "on it"
@@ -247,7 +245,6 @@ let faces_route12_snorlax (at : Pokemon_engine.Pose.observed option) =
       true
   | _ -> false
 
-(* [target_not_fossil] from the run's options, logged. *)
 let target_not_fossil t =
   let fossil = Fossil_revival.is_fossil_target t.config.program_options in
   t.config.log
@@ -256,15 +253,19 @@ let target_not_fossil t =
   not fossil
 
 let flag_holds t flag =
-  match Skip_conditions.on_map_arg flag with
-  | None when flag = Fossil_revival.skip_condition -> target_not_fossil t
-  | None when flag = Skip_conditions.route12_snorlax_gone ->
-      faces_route12_snorlax t.at && t.config.flags flag
-  | None -> t.config.flags flag
-  | Some map ->
+  match
+    ( Skip_conditions.option_holds t.config.program_options flag,
+      Skip_conditions.on_map_arg flag )
+  with
+  | Some holds, _ -> holds
+  | None, Some map ->
       let here = map_now t in
       t.config.log (Printf.sprintf "[Skip] %s: %s." flag (where_now here map));
       here = Some map
+  | None, None when flag = Fossil_revival.skip_condition -> target_not_fossil t
+  | None, None when flag = Skip_conditions.route12_snorlax_gone ->
+      faces_route12_snorlax t.at && t.config.flags flag
+  | None, None -> t.config.flags flag
 
 let pose_matches (t : t) = Route_target.pose_matches t.world
 

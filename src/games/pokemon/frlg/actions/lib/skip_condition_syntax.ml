@@ -7,7 +7,27 @@ let bag_has_item = "bag_has_item"
 let coins_at_least = "coins_at_least"
 let on_map = "on_map"
 let route12_snorlax_gone = "route12_snorlax_gone"
+let option_prefix = "option:"
 let max_party_slot = 6
+
+let option_holds options condition =
+  if not (String.starts_with ~prefix:option_prefix condition) then None
+  else
+    let body =
+      String.sub condition
+        (String.length option_prefix)
+        (String.length condition - String.length option_prefix)
+    in
+    match String.index_opt body '=' with
+    | None -> Some false
+    | Some i when i > 0 && body.[i - 1] = '!' ->
+        let key = String.sub body 0 (i - 1) in
+        let want = String.sub body (i + 1) (String.length body - i - 1) in
+        Some (Run_options.find options key <> Some want)
+    | Some i ->
+        let key = String.sub body 0 i in
+        let want = String.sub body (i + 1) (String.length body - i - 1) in
+        Some (Run_options.find options key = Some want)
 
 type pokedex_want = Seen | Not_seen | Caught
 type pokedex = { species : string; want : pokedex_want }

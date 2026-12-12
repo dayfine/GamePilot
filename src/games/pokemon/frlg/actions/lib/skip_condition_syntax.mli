@@ -30,6 +30,10 @@ val on_map : string
 val route12_snorlax_gone : string
 (** ["route12_snorlax_gone"]: exact name for the Route 12 bridge check. *)
 
+val option_holds : Run_options.t -> string -> bool option
+(** Evaluates [option:<key>=<val>] or [option:<key>!=<val>] against the run's
+    options; [None] for any other condition string. *)
+
 (** The entry a Pokédex condition holds for. *)
 type pokedex_want =
   | Seen  (** [pokedex_seen]: seen or caught. *)

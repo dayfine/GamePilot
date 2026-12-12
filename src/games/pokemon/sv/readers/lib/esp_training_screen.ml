@@ -1,9 +1,9 @@
-(* The fork's three detectors: ESPEmotionReader (five colour ratios tried red,
-   yellow, blue, green, grey), ESPStartDetector (two bubble-edge boxes solid
-   white or grey; ESPShowNewEmotionDetector is its negation) and
-   ESPPressedEmotionDetector (any of four diamond boxes solid yellow). Grey's
-   ratio lies within 0.2 of blue's, tried first, so the round-change grey reads
-   Blue, as in the fork ("that works": both answer B). *)
+(* The fork file's three reads: the emotion (the symbol box against five colour
+   ratios tried red, yellow, blue, green, grey), the bubble (two edge boxes
+   flat white or grey; the wait for a new emotion is its negation) and the
+   pressed answer (any of four diamond boxes flat yellow). Grey's ratio lies
+   within 0.2 of blue's, tried first, so the round-change grey reads Blue, as
+   in the fork ("that works": both answer B). *)
 
 type emotion = Red | Yellow | Blue | Green | Grey
 type limits = { ratio : Wire.rgb; max_distance : float; max_stddev_sum : float }
@@ -58,7 +58,7 @@ let probes ~picture =
     (fun (id, b) -> Switch.Box_color.probe ~picture ~id b)
     (((symbol_id, symbol) :: bubble_boxes) @ answer_boxes)
 
-(* ESPEmotionReader: is_solid(symbol, ratio, 0.2, 40). *)
+(* The symbol: within 0.2 of its emotion's ratio, spread at most 40. *)
 let emotion_limit ratio = { ratio; max_distance = 0.2; max_stddev_sum = 40. }
 
 let emotion_limits =
@@ -70,7 +70,7 @@ let emotion_limits =
     (Grey, emotion_limit { r = 0.219; g = 0.355; b = 0.426 });
   ]
 
-(* ESPStartDetector: the fork's default is_solid (0.15, 10). *)
+(* A bubble edge: within 0.15 of thirds, the fork's default spread of 10. *)
 let bubble_limits =
   {
     ratio = { r = 0.332; g = 0.335; b = 0.332 };
@@ -78,7 +78,7 @@ let bubble_limits =
     max_stddev_sum = Switch.Solid_color.solid_max_stddev;
   }
 
-(* ESPPressedEmotionDetector: is_solid(box, ratio, 0.2, 15). *)
+(* A pressed answer box: within 0.2 of its yellow, spread at most 15. *)
 let answer_limits =
   {
     ratio = { r = 0.506; g = 0.439; b = 0.054 };

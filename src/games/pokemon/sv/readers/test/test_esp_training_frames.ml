@@ -12,7 +12,8 @@
    What the reader misreads on these frames is listed, not tuned away
    ([bubble_misreads], [pressed_misreads]); the test fails when a read leaves
    or joins a list. The emotion is read on the training's frames only: as in
-   the fork it is awaited under a shown bubble, and elsewhere sky reads Blue. *)
+   the fork it is awaited under a shown bubble, and elsewhere sky reads Blue.
+   The headroom lines print each read's weakest yes and strongest no. *)
 
 open OUnit2
 open Matchers
@@ -45,7 +46,7 @@ let pressed_shown name =
 
 (* 640-wide JPEG frames: on six of the twelve training frames the bubble's
    left edge box spreads 10.4 to 12.3 over the fork's limit of 10 and reads no
-   bubble (the other six spread 9.7 to 10.0); the console's 1080p frames read
+   bubble (the other six spread 7.5 to 10.0); the console's 1080p frames read
    it in the run. Black (7, 7, 7) and a dark fade are thirds like the bubble's
    white, with no brightness floor in the fork's test, and read a bubble. *)
 let bubble_misreads =
@@ -128,42 +129,84 @@ let share (c : Wire.rgb) : Wire.rgb =
   let s = Switch.Solid_color.sum c in
   { r = c.r /. s; g = c.g /. s; b = c.b /. s }
 
-let values pick id f =
-  List.filter_map
-    (fun (path, probes) ->
-      if pick (frame_name path) then
-        Option.map
-          (f (frame_name path))
-          (Switch.Solid_color.stats (measurements probes) id)
-      else None)
-    all
-
 let most = List.fold_left Float.max Float.neg_infinity
 let least = List.fold_left Float.min Float.infinity
 
-(* The symbol's margin inside its own emotion's 0.2. *)
-let symbol_margin name (s : Switch.Solid_color.stats) =
-  match emotion_shown name with
-  | None -> Float.nan
-  | Some e ->
-      let limits = List.assoc e E.emotion_limits in
-      limits.max_distance
-      -. Switch.Solid_color.distance (share s.mean) limits.ratio
+(* How much of its limits a box has left, as a share of each limit: the lesser
+   of its colour's and its spread's. Positive when the box passes, negative by
+   how far it fails. *)
+let room (limits : E.limits) (s : Switch.Solid_color.stats) =
+  Float.min
+    ((limits.max_distance
+     -. Switch.Solid_color.distance (share s.mean) limits.ratio)
+    /. limits.max_distance)
+    ((limits.max_stddev_sum -. spread s) /. limits.max_stddev_sum)
 
+let rooms limits ids m =
+  List.filter_map
+    (fun id -> Option.map (room limits) (Switch.Solid_color.stats m id))
+    ids
+
+(* Both edges must pass; any answer box may; the symbol against its own
+   emotion's limits on a training frame, against the nearest of the five
+   elsewhere. *)
+let bubble_room _ m = least (rooms E.bubble_limits E.bubble_ids m)
+let answer_room _ m = most (rooms E.answer_limits E.answer_ids m)
+
+let emotion_room name m =
+  let limits =
+    match emotion_shown name with
+    | Some e -> [ List.assoc e E.emotion_limits ]
+    | None -> List.map snd E.emotion_limits
+  in
+  most (List.concat_map (fun l -> rooms l [ E.symbol_id ] m) limits)
+
+(* The weakest yes and the strongest no of one read over [images]. *)
+let yes_and_no ~truth room images =
+  let over pick =
+    List.filter_map
+      (fun (path, probes) ->
+        let name = frame_name path in
+        if pick (truth name) then Some (room name (measurements probes))
+        else None)
+      images
+  in
+  (least (over Fun.id), most (over not))
+
+let print_headroom what ~truth room =
+  let yes, no = yes_and_no ~truth room frames
+  and shifted_yes, shifted_no = yes_and_no ~truth room all in
+  Printf.printf
+    "esp training %s: weakest yes %.2f, strongest no %.2f (shifts included: \
+     %.2f, %.2f)\n"
+    what yes no shifted_yes shifted_no
+
+(* The share of its limits each read has left on the 21 frames (640 wide): a
+   yes below 0 or a no above 0 is a misread, by that much. The emotion's no is
+   the nine other frames, where it is not awaited. *)
 let headroom _ =
-  let margins = values in_training E.symbol_id symbol_margin
-  and symbol_spreads = values in_training E.symbol_id (fun _ -> spread)
-  and left_spreads =
-    values in_training (List.hd E.bubble_ids) (fun _ -> spread)
+  print_headroom "emotion" ~truth:in_training emotion_room;
+  print_headroom "bubble" ~truth:in_training bubble_room;
+  print_headroom "pressed answer" ~truth:pressed_shown answer_room;
+  let left_spreads =
+    List.filter_map
+      (fun (path, probes) ->
+        if in_training (frame_name path) then
+          Option.map spread
+            (Switch.Solid_color.stats (measurements probes)
+               (List.hd E.bubble_ids))
+        else None)
+      frames
   in
   Printf.printf
-    "esp training, 640-wide frames, shifts included: symbol's weakest yes %.3f \
-     inside its 0.2, spread <= %.1f (limit 40); bubble's left edge spread %.1f \
-     to %.1f (limit 10)\n"
-    (least margins) (most symbol_spreads) (least left_spreads)
-    (most left_spreads);
-  assert_bool "symbol inside its limits"
-    (least margins > 0. && most symbol_spreads <= 40.)
+    "esp training bubble's left edge spread on the 12 training frames: %.1f to \
+     %.1f (limit %.0f)\n"
+    (least left_spreads) (most left_spreads) E.bubble_limits.max_stddev_sum;
+  let weakest_emotion, _ = yes_and_no ~truth:in_training emotion_room all in
+  assert_that (weakest_emotion > 0.)
+    (equal_to ~printer:string_of_bool
+       ~msg:"the symbol inside its emotion's limits on every training frame"
+       true)
 
 let () =
   run_test_tt_main

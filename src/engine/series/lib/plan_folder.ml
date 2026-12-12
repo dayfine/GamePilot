@@ -1,6 +1,63 @@
 let plan_suffix = ".plan.json"
+let routes_subdir = "routes"
 
-let checkpoint_ids dir =
+let route_dir ~plan_dir route =
+  Filename.concat (Filename.concat plan_dir routes_subdir) route
+
+let route_manifest ~plan_dir route =
+  Filename.concat (Filename.concat plan_dir routes_subdir) (route ^ ".json")
+
+let plan_file_for ~route ~plan_dir id =
+  let base = Filename.concat plan_dir (id ^ plan_suffix) in
+  match route with
+  | None -> base
+  | Some r ->
+      let override =
+        Filename.concat (route_dir ~plan_dir r) (id ^ plan_suffix)
+      in
+      if Sys.file_exists override then override else base
+
+let plan_file ~plan_dir id = plan_file_for ~route:None ~plan_dir id
+
+let check_unique_ids path ids =
+  let rec go seen = function
+    | [] -> Ok ids
+    | id :: rest ->
+        if List.mem id seen then
+          Error (Printf.sprintf "%s: duplicate checkpoint id %S" path id)
+        else go (id :: seen) rest
+  in
+  go [] ids
+
+let check_files_exist ~route ~plan_dir path ids =
+  let missing id =
+    not (Sys.file_exists (plan_file_for ~route:(Some route) ~plan_dir id))
+  in
+  match List.find_opt missing ids with
+  | None -> Ok ids
+  | Some id ->
+      Error (Printf.sprintf "%s: missing plan file for checkpoint %S" path id)
+
+let decode_route_ids path json =
+  match json with
+  | `List items ->
+      let rec go acc = function
+        | [] -> Ok (List.rev acc)
+        | `String id :: rest -> go (id :: acc) rest
+        | _ :: _ -> Error (path ^ ": route manifest must be a list of strings")
+      in
+      go [] items
+  | _ -> Error (path ^ ": route manifest must be a JSON array of checkpoint ids")
+
+let route_ids ~plan_dir route =
+  let ( let* ) = Result.bind in
+  let path = route_manifest ~plan_dir route in
+  let* json = Repo_io.File_io.result (fun () -> Yojson.Basic.from_file path) in
+  let* ids = decode_route_ids path json in
+  let* ids = check_unique_ids path ids in
+  check_files_exist ~route ~plan_dir path ids
+
+let default_checkpoint_ids dir =
   Result.map
     (fun names ->
       Array.to_list names
@@ -8,6 +65,13 @@ let checkpoint_ids dir =
       |> List.map (fun n -> Filename.chop_suffix n plan_suffix)
       |> List.sort Checkpoint_order.compare)
     (Repo_io.File_io.result (fun () -> Sys.readdir dir))
+
+let checkpoint_ids_for ~route dir =
+  match route with
+  | None -> default_checkpoint_ids dir
+  | Some r -> route_ids ~plan_dir:dir r
+
+let checkpoint_ids dir = checkpoint_ids_for ~route:None dir
 
 let rec drop_until id = function
   | [] -> []
@@ -53,8 +117,12 @@ let range all ~from_id ~to_id =
   let* selected, after = select_resolved all ~from_id ~to_id in
   Ok { from_id; to_id; selected; after; all }
 
+let select_range_for ~route ~plan_dir ~from_id ~to_id =
+  Result.bind (checkpoint_ids_for ~route plan_dir) (fun all ->
+      range all ~from_id ~to_id)
+
 let select_range ~plan_dir ~from_id ~to_id =
-  Result.bind (checkpoint_ids plan_dir) (fun all -> range all ~from_id ~to_id)
+  select_range_for ~route:None ~plan_dir ~from_id ~to_id
 
 let select_optional_range ~plan_dir ~from_id ~to_id =
   let ( let* ) = Result.bind in
@@ -66,8 +134,6 @@ let select_optional_range ~plan_dir ~from_id ~to_id =
   | None, first :: rest ->
       let last = List.fold_left (fun _ id -> id) first rest in
       range all ~from_id:first ~to_id:(Option.value to_id ~default:last)
-
-let plan_file ~plan_dir id = Filename.concat plan_dir (id ^ plan_suffix)
 
 let previous ids id =
   let rec go prev = function
