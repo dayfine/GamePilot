@@ -65,8 +65,14 @@ let by_name ~log =
   | Some s when List.mem s route_species ->
       log ("Roamer: a wild " ^ s ^ "; fleeing.");
       Route_battle
-  | name ->
-      log ("Roamer: battle with " ^ Option.value name ~default:"?" ^ ".");
+  (* Unlike the fork, which takes any other foe for the roamer: a name that
+     did not read is fled as a route battle (a Route 7 Meowth was once taken
+     for a roamer with no shiny). *)
+  | None ->
+      log "Roamer: a battle whose name did not read; fleeing.";
+      Route_battle
+  | Some s ->
+      log ("Roamer: battle with " ^ s ^ ".");
       Roamer_battle
 
 let intro ~log ~reading =
