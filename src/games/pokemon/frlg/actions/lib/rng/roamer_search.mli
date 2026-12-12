@@ -1,14 +1,9 @@
-(** Finding the roaming legendary after its timed release, on Route 1's edge
-    until its battle: {!encounter} starts from Celio's west (the ferry to
-    Vermilion City first), {!search} from anywhere outdoors in Kanto. Ported
-    from [encounter_roamer] in
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp]; the
-    travels (ferry, Fly to Pallet Town, Repel) are {!Roamer_travel}'s. Unlike
-    the fork: a visual intro shiny check (not audio); GamePilot's {!Fly}, its
-    cursor tapped from the cell the player flies from (Vermilion City, then
-    Route 1) or, for {!search}'s first Fly, homed to the map's corner; the Repel
-    found by name ({!Roamer_repel}), and none used when [repels] is empty, where
-    the fork always uses one. *)
+(** Finding the roaming legendary after its release, on Route 1's edge until its
+    battle: {!encounter} from Celio's west, {!search} from anywhere outdoors in
+    Kanto; the travels are {!Roamer_travel}'s. Ported from [encounter_roamer] in
+    [PokemonFRLG_RngNavigation.cpp]. Unlike the fork: a visual shiny check,
+    GamePilot's {!Fly} (its cursor tapped from a known cell, else homed), the
+    Repel found by name and none for an empty list. *)
 
 type config = {
   fly_slot : int;  (** The party slot of the member that flies, from 1. *)
