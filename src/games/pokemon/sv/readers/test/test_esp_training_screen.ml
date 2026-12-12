@@ -2,11 +2,10 @@
    bubble's edges and the pressed answer, each also under colour shifts, and
    the screens it must not read.
 
-   Fakes: [stats] builds synthetic [Wire.Color_stats] probe results. No console
-   frame of the minigame exists in this repo or the fork's (its two
-   ESPPressedEmotionDetector images live in its separate test resources), so
-   every colour here is a fork ratio times an assumed brightness (a channel sum
-   of 300 and of 600) with a stddev of 3 per channel: console frames are owed.
+   Fakes: [stats] builds synthetic [Wire.Color_stats] probe results: every
+   colour here is a fork ratio times an assumed brightness (a channel sum of
+   300 and of 600) with a stddev of 3 per channel. Console frames are read in
+   test_esp_training_frames.
    The headroom lines print, for each test, the weakest yes (the least margin
    left inside the ratio's 0.2 or 0.15 under any shift) and the strongest no. *)
 

@@ -2,8 +2,9 @@
     the emotion she shouts (her bubble symbol's colour), whether her bubble
     shows, and whether the player's answer shows pressed. Port of the fork's
     [VideoGames/PokemonSV/Inference/PokemonSV_ESPEmotionDetector.cpp]; its
-    boxes, ratios and limits. Tested on synthetic colour stats only: no console
-    frames of the minigame exist yet. *)
+    boxes, ratios and limits. On 640-wide run frames the bubble's left edge
+    spreads about the limit of 10 and half read no bubble; black reads a bubble
+    and Grey. *)
 
 (** An emotion Dendra shouts, by its symbol's colour. *)
 type emotion =
