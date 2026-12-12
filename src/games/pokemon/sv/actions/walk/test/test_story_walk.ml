@@ -559,6 +559,7 @@ let forward ?until (by : Sv_rules.Walk_args.travel) : Sv_rules.Walk_args.t =
             right_stick = (0., 0.);
             hold_ms = 2000;
             jump = false;
+            dash = false;
           };
         ];
     until;
@@ -600,6 +601,7 @@ let test_jump_holds_b _ =
               right_stick = (0., 0.);
               hold_ms = 1600;
               jump = true;
+              dash = false;
             };
           ];
       until = None;
@@ -637,6 +639,7 @@ let test_timed_sticks_back_to_back _ =
               right_stick = (0., 0.);
               hold_ms = 2412;
               jump = false;
+              dash = false;
             };
             {
               x = 0.;
@@ -644,6 +647,7 @@ let test_timed_sticks_back_to_back _ =
               right_stick = (0., 0.);
               hold_ms = 3612;
               jump = false;
+              dash = false;
             };
             {
               x = -1.;
@@ -651,6 +655,7 @@ let test_timed_sticks_back_to_back _ =
               right_stick = (0., 0.);
               hold_ms = 2861;
               jump = false;
+              dash = false;
             };
           ];
       until = None;
@@ -680,7 +685,7 @@ let test_timed_sticks_send_both_sticks_in_one_batch _ =
     steps.submit cs
   in
   let move x y right_stick hold_ms : Sv_rules.Walk_args.stick_move =
-    { x; y; right_stick; hold_ms; jump = false }
+    { x; y; right_stick; hold_ms; jump = false; dash = false }
   in
   let walk : Sv_rules.Walk_args.t =
     {
@@ -708,6 +713,27 @@ let test_timed_sticks_send_both_sticks_in_one_batch _ =
        [
          [ (Some (0., 1.), Some (-0.5, 0.25), 120); (Some (1., 0.), None, 300) ];
        ])
+
+(* A timed stick move that dashes holds the left stick's click with the stick,
+   as the hand drives dash on a ride. *)
+let test_timed_sticks_dash_clicks_the_left_stick _ =
+  let steps, sent = recording_game_steps ~riding:true () in
+  let move dash hold_ms : Sv_rules.Walk_args.stick_move =
+    { x = 0.; y = 1.; right_stick = (0., 0.); hold_ms; jump = false; dash }
+  in
+  let walk : Sv_rules.Walk_args.t =
+    {
+      by = Ride;
+      recenter = false;
+      wild_move = None;
+      path = Timed_sticks [ move false 400; move true 1200 ];
+      until = None;
+    }
+  in
+  ignore (walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false walk);
+  assert_that !sent
+    (equal_to ~printer:sent_printer
+       [ Stick { hold_ms = 400 }; Dash_click { hold_ms = 1200 } ])
 
 (* A walk that ends looking for Orthworm, reading [frames] one by one (100 ms
    each, then no Orthworm): passes on 2 in a row within 3 s, else
@@ -902,6 +928,8 @@ let travel_cases =
     >:: test_timed_sticks_back_to_back;
     "timed sticks send both sticks in one batch"
     >:: test_timed_sticks_send_both_sticks_in_one_batch;
+    "a timed stick move that dashes clicks the left stick"
+    >:: test_timed_sticks_dash_clicks_the_left_stick;
     "Orthworm on two frames in a row ends the walk" >:: orthworm_twice_in_a_row;
     "Orthworm never twice in a row: walk_no_end" >:: orthworm_never_twice;
     "on foot, a ride walk mounts first (the menu read, Plus, 1.5 s)"

@@ -47,6 +47,7 @@ type stick_move = Sv_rules.Walk_args.stick_move = {
   right_stick : float * float;
   hold_ms : int;
   jump : bool;
+  dash : bool;
 }
 [@@deriving show]
 
@@ -689,6 +690,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 500;
                        jump = false;
+                       dash = false;
                      };
                    ];
                until = None;
@@ -803,6 +805,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 2412;
                        jump = false;
+                       dash = false;
                      };
                      {
                        x = 0.;
@@ -810,6 +813,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 3612;
                        jump = false;
+                       dash = false;
                      };
                    ];
                until = None;
@@ -831,6 +835,7 @@ let decode_cases =
                        right_stick = (-0.5, 0.25);
                        hold_ms = 120;
                        jump = false;
+                       dash = false;
                      };
                      {
                        x = 1.;
@@ -838,6 +843,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 300;
                        jump = false;
+                       dash = false;
                      };
                    ];
                until = None;
@@ -867,6 +873,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 3200;
                        jump = false;
+                       dash = false;
                      };
                      {
                        x = 0.;
@@ -874,6 +881,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 2400;
                        jump = false;
+                       dash = false;
                      };
                    ];
                until = None;
@@ -896,6 +904,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 2000;
                        jump = false;
+                       dash = false;
                      };
                      {
                        x = 0.;
@@ -903,6 +912,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 0;
                        jump = false;
+                       dash = false;
                      };
                      {
                        x = -1.;
@@ -910,6 +920,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 300;
                        jump = false;
+                       dash = false;
                      };
                      {
                        x = 1.;
@@ -917,6 +928,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 400;
                        jump = false;
+                       dash = false;
                      };
                      {
                        x = 0.5;
@@ -924,6 +936,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 600;
                        jump = false;
+                       dash = false;
                      };
                    ];
                until = None;
@@ -947,6 +960,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 1600;
                        jump = true;
+                       dash = false;
                      };
                    ];
                until = None;
@@ -965,7 +979,14 @@ let decode_cases =
                    (List.map
                       (fun (deg, hold_ms, jump) ->
                         let x, y = tilt deg in
-                        { x; y; right_stick = (0., 0.); hold_ms; jump })
+                        {
+                          x;
+                          y;
+                          right_stick = (0., 0.);
+                          hold_ms;
+                          jump;
+                          dash = false;
+                        })
                       [
                         (0., 100, false);
                         (90., 200, false);
