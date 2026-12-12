@@ -195,6 +195,8 @@ let map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until
         {
           menu = menu_steps steps ~name;
           read_position = steps.read_map_position ~map;
+          read_battle_menu =
+            (fun () -> Option.is_some (steps.read_battle_slot ()));
         };
     wait_ms = (fun ms -> Input.wait steps.submit ms);
     log = steps.log;
