@@ -61,6 +61,9 @@ let spend repel steps =
 let burn_first repel ~round_steps =
   match repel with Left n -> n < round_steps | No_repel | Unknown -> false
 
-(* Steps a round's count may run high by, over the rounds since a Repel. *)
-let burn_margin = 16
+(* Steps a round's count may run high by, over the rounds since a Repel: each
+   round counts the two gate warps, which may take no step, so a Super Repel's
+   20-odd rounds can run 40 high, and a margin of 16 ended walks with no box
+   and a Fly back. *)
+let burn_margin = 48
 let burn_limit = function Left n -> n + burn_margin | No_repel | Unknown -> 0
