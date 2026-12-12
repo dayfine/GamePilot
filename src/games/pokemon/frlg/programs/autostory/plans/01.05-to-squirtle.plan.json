@@ -7,12 +7,14 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Starter RNG starts from a save south of the table, facing the ball. Ported from the fork's AutoStory plan (PokemonSimulation data/story/frlg-authored/frlg-00.04.plan.json; the fork's StoryData). Its sections: lab_table (Oak's lab, below Squirtle's ball): below_squirtle.",
+    "notes": "Starter RNG starts from a save south of the table, facing the chosen starter's ball (Bulbasaur 8,5; Squirtle 9,5; Charmander 10,5). Ported from the fork's AutoStory plan (PokemonSimulation data/story/frlg-authored/frlg-00.04.plan.json; the fork's StoryData).",
     "postconditions": {
       "position": {
         "map": "PalletTown_ProfessorOaksLab",
         "tiles": [
-          [9, 5]
+          [8, 5],
+          [9, 5],
+          [10, 5]
         ],
         "facing": "north"
       }
@@ -20,7 +22,7 @@
   },
   "checkpoint": {
     "id": "01.05-to-squirtle",
-    "title": "to Squirtle's ball, south of the table",
+    "title": "to the starter's ball, south of the table",
     "start": {
       "map": "PalletTown_ProfessorOaksLab",
       "tiles": [
@@ -30,19 +32,13 @@
     },
     "events": [
       {
-        "id": "below_squirtle",
-        "kind": "route",
-        "action": "walk",
+        "id": "below_starter",
+        "kind": "game_action",
+        "action": "choose_starter",
         "args": {
-          "target": {
-            "map": "PalletTown_ProfessorOaksLab",
-            "tiles": [
-              [9, 5]
-            ],
-            "facing": "north"
-          }
+          "step": "approach"
         },
-        "why": "under Squirtle's ball (9, 4)"
+        "why": "under the chosen starter's ball (8, 4 Bulbasaur; 9, 4 Squirtle; 10, 4 Charmander)"
       }
     ]
   }

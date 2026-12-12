@@ -91,6 +91,7 @@ let actions t =
     ("cut_from_party", Party_field_move.run ~move:"cut" t);
     ("league_top_up", League_actions.league_top_up t);
     ("hall_of_fame", League_actions.hall_of_fame t);
+    ("choose_starter", Choose_starter.run t);
   ]
   @ Story_slope.actions t
 
