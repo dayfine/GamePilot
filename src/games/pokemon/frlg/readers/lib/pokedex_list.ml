@@ -6,7 +6,11 @@ let caught_id row = Printf.sprintf "pokedex.caught%d" row
 
 (* (198, 181, 140) over its sum. *)
 let tan : Wire.rgb = { r = 0.381; g = 0.349; b = 0.270 }
+
+(* (178, 208, 0) over its sum. *)
+let lime : Wire.rgb = { r = 0.461; g = 0.539; b = 0.0 }
 let max_tan_distance = 0.04
+let max_lime_distance = 0.06
 let max_bar_stddev_sum = 15.
 let min_panel_channel = 190.
 let max_panel_stddev_sum = 40.
@@ -66,10 +70,13 @@ let probes =
   @ List.init rows (fun row ->
         Color_count.probe ~id:(caught_id row) (ball_box row) red)
 
+let bar_of hue max_distance =
+  Solid_color.is_solid ~ratio:hue ~max_distance
+    ~max_stddev_sum:max_bar_stddev_sum
+
 let bar m id =
-  Solid_color.holds m id
-    (Solid_color.is_solid ~ratio:tan ~max_distance:max_tan_distance
-       ~max_stddev_sum:max_bar_stddev_sum)
+  Solid_color.holds m id (fun s ->
+      bar_of tan max_tan_distance s || bar_of lime max_lime_distance s)
 
 let bars m = bar m top_bar_id && bar m bottom_bar_id
 

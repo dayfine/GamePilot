@@ -3,7 +3,7 @@
     shows, the list's arrow and a row's caught mark. New: the fork reads
     neither. The names and numbers are text, read elsewhere. Headroom on shifted
     mGBA frames: the bars' hue 0.022 against 0.04, the panel's channel 220
-    against 190, the arrows and mark twice their floors; no Switch frame yet. *)
+    against 190, the arrows and mark twice their floors. *)
 
 val probes : Wire.probe_spec list
 (** Every probe the readers below need. *)
@@ -25,8 +25,14 @@ val caught : Effects.measurements -> int -> bool
 val tan : Wire.rgb
 (** The bars' hue, as channel shares: (198, 181, 140) on mGBA. *)
 
+val lime : Wire.rgb
+(** The bars' hue on the Switch's green Pokédex: (178, 208, 0). *)
+
 val max_tan_distance : float
-(** A bar: its hue within this of {!tan}'s ({!Solid_color.is_solid})... *)
+(** A bar: its hue within this of {!tan}'s ({!Solid_color.is_solid}), or... *)
+
+val max_lime_distance : float
+(** ...within this of {!lime}'s (0.046 on a frame shifted grey 10 levels)... *)
 
 val max_bar_stddev_sum : float
 (** ...and flat: the channels' stddev summed at most this. *)
