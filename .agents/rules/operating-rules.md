@@ -292,6 +292,19 @@ Add closed-loop corrections only where that drifts.
   `over cap`. An over-cap PR passes once an older one closes and its check reruns (a push, or the
   label removed and added again).
 
+### One WIP draft per lane; small chunks cut from it onto main
+
+- Why: "the stack keeps modifying the same files, so it's kind of noisy? maybe better to keep a
+  monolith WIP PR and then split out submittable chunks out of it" (user, 2026-12-12), after two
+  FRLG stacks (five and three PRs deep) touching the same files had to be restacked at every squash
+  merge. Folding open PRs into each other was rejected ("not ok").
+- Apply: a lane (one game's feature line, such as FRLG RNG and roamer) keeps one draft PR titled
+  `WIP: <lane>`, labelled `game:<game>` and never marked ready. New work for the lane lands on its
+  branch, and console runs build from it. When a piece stands alone on main, cut it as its own small
+  PR from `origin/main` (no "Depends on"), take it through the gate, and rebase the WIP branch on
+  main once it merges, so the WIP diff shrinks. Never stack a chunk on another open chunk, and never
+  fold open PRs together without the user's word. The WIP draft takes one of the game's five slots.
+
 ### Hold some structural PRs for the user, and read inline comments first
 
 - Why: about twenty structural PRs were once merged with none left to glance at, and one merged
@@ -338,7 +351,8 @@ Add closed-loop corrections only where that drifts.
 
 - Why: "later" items get lost (said in a working session, 2026-11-24).
 - Apply: a bug found but not fixed, code that could move, or a review FLAG with an obvious fix
-  becomes its own commit or PR in the same turn, stacked if it depends on an open PR. Park only big
+  becomes its own commit or PR in the same turn; if it depends on unmerged work, a commit on the
+  lane's WIP branch. Park only big
   items or ones that need the user's decision, and say which.
 
 ### Dune aliases go in backticks on GitHub
