@@ -13,6 +13,7 @@ type request = {
   pace : Grid_geometry.Direction.t;
   heal_every : int;
   nurse : Pokemon_engine.Pose.grid option;
+  round : bool;
 }
 
 let handles args = J.has "slot" args
@@ -22,6 +23,12 @@ let int_or ~where ~default key args =
   | None | Some `Null -> Ok default
   | Some (`Int n) -> Ok n
   | Some _ -> Error (where ^ key ^ " must be an integer")
+
+let bool_or ~where ~default key args =
+  match J.find key args with
+  | None | Some `Null -> Ok default
+  | Some (`Bool b) -> Ok b
+  | Some _ -> Error (where ^ key ^ " must be a boolean")
 
 let decode_tile ~where = function
   | `List [ `Int x; `Int y ] -> Ok { Grid_geometry.Tile_pos.x; y }
@@ -65,7 +72,8 @@ let decode args =
     | Some obj ->
         Result.map Option.some (decode_grid_pose ~where:"grind.nurse." obj)
   in
-  Ok { slot; level; encounters; pace; heal_every; nurse }
+  let* round = bool_or ~where ~default:false "round" args in
+  Ok { slot; level; encounters; pace; heal_every; nurse; round }
 
 let read_level ~log slot =
   let members =
@@ -93,6 +101,17 @@ let maybe_heal t ~log req back_pose since_heal =
       0
   | _ -> since_heal
 
+let on_encounters_done ~log req ~fought lv =
+  if req.round then
+    log
+      (Printf.sprintf
+         "Story grind: round done (%d encounters, slot %d is Lv%d/%d)." fought
+         req.slot lv req.level)
+  else
+    Menu_input.fail "grind_out_of_encounters"
+      (Printf.sprintf "slot %d is Lv%d after %d encounters (wanted %d)" req.slot
+         lv fought req.encounters)
+
 let run_battles t req script (start : Pokemon_engine.Pose.observed) back_pose ()
     =
   let log = t.config.log in
@@ -101,10 +120,7 @@ let run_battles t req script (start : Pokemon_engine.Pose.observed) back_pose ()
       log
         (Printf.sprintf "Story grind: slot %d reached Lv%d (target %d)."
            req.slot lv req.level)
-    else if fought >= req.encounters then
-      Menu_input.fail "grind_out_of_encounters"
-        (Printf.sprintf "slot %d is Lv%d after %d encounters (wanted %d)"
-           req.slot lv fought req.encounters)
+    else if fought >= req.encounters then on_encounters_done ~log req ~fought lv
     else
       let since_heal = maybe_heal t ~log req back_pose since_heal in
       let find = find_battle t ~pace:req.pace ~patch:start.at_tile in

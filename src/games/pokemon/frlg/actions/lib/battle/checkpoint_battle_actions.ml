@@ -95,11 +95,37 @@ let train t event battles =
   declared t event
     (Trainer_battles.play ~log:t.config.log ~fight:(battle t) ~battles ())
 
+let rival_encounter_of_why why =
+  let has sub =
+    let n = String.length sub in
+    let rec go i =
+      if i + n > String.length why then false
+      else if String.sub why i n = sub then true
+      else go (i + 1)
+    in
+    go 0
+  in
+  if has "TRAINER_RIVAL_CERULEAN" then Some Frlg_battle.Rival_teams.Cerulean
+  else if has "TRAINER_RIVAL_SS_ANNE" then Some Ss_anne
+  else if has "TRAINER_RIVAL_POKEMON_TOWER" then Some Pokemon_tower
+  else if has "TRAINER_RIVAL_SILPH" then Some Silph
+  else if has "TRAINER_RIVAL_ROUTE22_LATE" then Some Route22_late
+  else if has "TRAINER_CHAMPION_FIRST" then Some Champion
+  else None
+
+let foes_for_event t (event : Pokemon_engine.Plan.event) =
+  match rival_encounter_of_why event.why with
+  | None -> Frlg_battle.Move_matchup.foes_from_text event.why
+  | Some encounter -> (
+      match Choose_starter.starter_from_options t.config.program_options with
+      | Ok starter -> Frlg_battle.Rival_teams.foes ~starter ~encounter
+      | Error _ -> Frlg_battle.Move_matchup.foes_from_text event.why)
+
 let story_script t (event : Pokemon_engine.Plan.event) =
   match t.party_moves with
   | None -> None
   | Some party -> (
-      let foes = Frlg_battle.Move_matchup.foes_from_text event.why in
+      let foes = foes_for_event t event in
       match Trainer_attackers.plan_for_foes ~foes party with
       | Ok plan -> Some (Trainer_battles.damage_script plan)
       | Error _ -> None)
@@ -120,7 +146,7 @@ let foe_chooser ~log t foes =
 
 let story_battle t event may_lose =
   let script = story_script t event in
-  let foes = Frlg_battle.Move_matchup.foes_from_text event.why in
+  let foes = foes_for_event t event in
   let choose_slots = foe_chooser ~log:t.config.log t foes in
   let fight = battle_on t (fun steps -> { steps with choose_slots }) in
   declared t event

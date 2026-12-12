@@ -168,4 +168,37 @@ let () =
   check_loaded "load_all on empty list returns Ok []"
     (F.load_all ~load ~plan_dir:"plans" [])
     (Ok []);
+  (* Route manifest tests: plans/routes/<route>.json and override fallback. *)
+  let route_dir =
+    folder [ "01-start.plan.json"; "02-mid.plan.json"; "03-end.plan.json" ]
+  in
+  let routes_sub = Filename.concat route_dir "routes" in
+  Unix.mkdir routes_sub 0o755;
+  let route_override = Filename.concat routes_sub "alt" in
+  Unix.mkdir route_override 0o755;
+  Out_channel.with_open_bin
+    (Filename.concat routes_sub "alt.json")
+    (fun oc ->
+      output_string oc {|["01-start", "02b-extra", "03-end"]|});
+  Out_channel.with_open_bin
+    (Filename.concat route_override "02b-extra.plan.json")
+    ignore;
+  Table_test.report "checkpoint_ids_for reads route manifest in order"
+    (if
+       F.checkpoint_ids_for ~route:(Some "alt") route_dir
+       = Ok [ "01-start"; "02b-extra"; "03-end" ]
+     then Ok ()
+     else Error "route manifest order mismatch");
+  Table_test.report "plan_file_for prefers route override then falls back"
+    (let extra = F.plan_file_for ~route:(Some "alt") ~plan_dir:route_dir "02b-extra" in
+     let shared = F.plan_file_for ~route:(Some "alt") ~plan_dir:route_dir "01-start" in
+     if
+       extra = Filename.concat route_override "02b-extra.plan.json"
+       && shared = Filename.concat route_dir "01-start.plan.json"
+     then Ok ()
+     else Error (Printf.sprintf "got extra=%s shared=%s" extra shared));
+  Table_test.report "checkpoint_ids_for rejects missing route manifest"
+    (match F.checkpoint_ids_for ~route:(Some "missing") route_dir with
+    | Error _ -> Ok ()
+    | Ok _ -> Error "expected Error for missing route manifest");
   Table_test.finish ()

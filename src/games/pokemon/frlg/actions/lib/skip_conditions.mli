@@ -43,6 +43,10 @@ val route12_snorlax_gone : string
 (** ["route12_snorlax_gone"]: Route 12's bridge is visibly clear, checked only
     from (14, 69) facing south by {!Checkpoint_game}. *)
 
+val option_holds : Run_options.t -> string -> bool option
+(** Evaluates [option:<key>=<val>] or [option:<key>!=<val>] against the run's
+    options; [None] for any other condition string. *)
+
 val on_map_arg : string -> string option
 (** The map an [on_map:<map>] condition names; [None] for any other. *)
 

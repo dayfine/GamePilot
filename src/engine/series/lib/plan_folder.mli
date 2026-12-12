@@ -9,6 +9,11 @@ val checkpoint_ids : string -> (string list, string) result
 (** Checkpoint ids in the folder, in run order ({!Checkpoint_order.compare}: a
     lettered part first). *)
 
+val checkpoint_ids_for :
+  route:string option -> string -> (string list, string) result
+(** Like {!checkpoint_ids}, or when [route] is [Some name], reads the ordered id
+    list from [routes/<name>.json] inside the folder. *)
+
 val drop_until : string -> string list -> string list
 (** The ids from this one on; [] when it is not there. *)
 
@@ -42,6 +47,14 @@ val select_range :
     with the resolved bounds, the id after the range, and all ids in run order.
 *)
 
+val select_range_for :
+  route:string option ->
+  plan_dir:string ->
+  from_id:string ->
+  to_id:string ->
+  (selection, string) result
+(** Like {!select_range}, using {!checkpoint_ids_for} when [route] is set. *)
+
 val select_optional_range :
   plan_dir:string ->
   from_id:string option ->
@@ -57,6 +70,11 @@ val resolve : string list -> string -> (string, string) result
 
 val plan_file : plan_dir:string -> string -> string
 (** The plan file of a checkpoint id in the folder. *)
+
+val plan_file_for : route:string option -> plan_dir:string -> string -> string
+(** Like {!plan_file}; when [route] is [Some name], prefers
+    [routes/<name>/<id>.plan.json] when present, falling back to
+    [<id>.plan.json]. *)
 
 val previous : string list -> string -> string option
 (** The id before this one in the list's order, if any. *)
