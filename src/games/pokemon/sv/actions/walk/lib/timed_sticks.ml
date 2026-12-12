@@ -1,0 +1,80 @@
+module Walk = Sv_rules.Walk_args
+module Input = Sv_actions.Story_input
+
+type cut = { at_ms : float; heading_deg : float option }
+
+type game_steps = {
+  race_until_battle : Wire.command list -> cut option;
+  check_interrupt :
+    unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
+  face_heading : float -> (unit, Engine_run.Failure.cause) result;
+  now : unit -> float;
+  failed : string -> string -> Engine_run.Failure.cause;
+  log : string -> unit;
+}
+
+let ( let* ) = Result.bind
+let max_resumes = 3
+
+let total_ms moves =
+  List.fold_left (fun a (m : Walk.stick_move) -> a + m.hold_ms) 0 moves
+
+let rec drop ~skip_ms = function
+  | [] -> []
+  | (m : Walk.stick_move) :: rest when m.hold_ms <= skip_ms ->
+      drop ~skip_ms:(skip_ms - m.hold_ms) rest
+  | m :: rest -> { m with hold_ms = m.hold_ms - skip_ms } :: rest
+
+let last ~hold_ms moves = drop ~skip_ms:(total_ms moves - hold_ms) moves
+
+let interrupted steps =
+  steps.failed "leg_interrupted"
+    (Printf.sprintf
+       "the timed sticks were cut %d times; something stops the walk there."
+       max_resumes)
+
+let unaimed steps =
+  steps.failed "direction_unread"
+    "no camera heading read before the wild battle; the timed sticks left are \
+     camera-relative."
+
+let turn_back steps = function
+  | None -> Error (unaimed steps)
+  | Some deg ->
+      steps.log (Printf.sprintf "turning the camera back to %.1f deg." deg);
+      steps.face_heading deg
+
+let rec play_from steps moves ~hold_ms ~resumes =
+  match
+    List.filter_map (Input.stick_move_press ~release_ms:0) (last ~hold_ms moves)
+  with
+  | [] -> Ok ()
+  | presses -> (
+      let start = steps.now () in
+      match steps.race_until_battle presses with
+      | None -> Ok ()
+      | Some cut ->
+          let held = max 0 (min hold_ms (int_of_float (cut.at_ms -. start))) in
+          let* intr = steps.check_interrupt () in
+          after_cut steps moves ~left:(hold_ms - held) ~resumes cut intr)
+
+(* What the battle menu led to: the moves left resume after a wild battle,
+   the camera turned back first; a talk or the walk's own battle ends them. *)
+and after_cut steps moves ~left ~resumes cut (intr : Map_walk.interrupt) =
+  match intr with
+  | Talk_started | Battle_started -> Ok ()
+  | (Continue | Battle_over) when left <= 0 -> Ok ()
+  | (Continue | Battle_over) when resumes >= max_resumes ->
+      Error (interrupted steps)
+  | Continue | Battle_over ->
+      let* () = turn_back steps cut.heading_deg in
+      resume steps moves ~left ~resumes
+
+and resume steps moves ~left ~resumes =
+  steps.log
+    (Printf.sprintf "resuming the timed sticks after a wild battle: %d ms left."
+       left);
+  play_from steps moves ~hold_ms:left ~resumes:(resumes + 1)
+
+let play steps moves =
+  play_from steps moves ~hold_ms:(total_ms moves) ~resumes:0

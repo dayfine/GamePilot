@@ -25,6 +25,8 @@ let nothing =
     north = None;
   }
 
+type raced_frame = { screen : screen; t_ms : float; battle_slot : int option }
+
 type game_steps = {
   read_screen : unit -> screen;
   read_position :
@@ -52,6 +54,7 @@ type game_steps = {
   queue : Wire.command list -> unit;
   wait_until : float -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
+  race_battle : Wire.command list -> stop:(raced_frame -> bool) -> bool;
   now : unit -> float;
   log : string -> unit;
 }
@@ -208,6 +211,43 @@ let hold_steps steps ~name ~by ~until ~wild_move ~face_heading :
     check_interrupt =
       path_interrupt steps ~name ~by ~until ~wild_move ~expect_talk:true;
     face_heading;
+    now = steps.now;
+    failed = failed ~name;
+    log = log steps ~name;
+  }
+
+(* The cut a race to the battle menu saw: the first frame off the overworld
+   after the last one on it, and the camera's heading there ([heading] keeps
+   it across the piece's resumes). *)
+let race_until_battle steps heading cs : Timed_sticks.cut option =
+  let gone_at = ref None in
+  let stop ({ screen; t_ms; battle_slot } : raced_frame) =
+    if screen.overworld then (
+      gone_at := None;
+      Option.iter
+        (fun n -> heading := Some (Camera_turn.heading_of_north_angle n))
+        screen.north)
+    else if Option.is_none !gone_at then gone_at := Some t_ms;
+    Option.is_some battle_slot
+  in
+  if steps.race_battle cs ~stop then
+    Option.map
+      (fun at_ms -> { Timed_sticks.at_ms; heading_deg = !heading })
+      !gone_at
+  else None
+
+let face_back steps ~name ~wild_move heading_deg =
+  retry_on_wild_battle steps ~name ~wild_move (fun () ->
+      face_heading steps ~name ~heading_deg)
+
+let timed_sticks_steps steps ~name ~by ~until ~wild_move :
+    Timed_sticks.game_steps =
+  let heading = ref None in
+  {
+    race_until_battle = race_until_battle steps heading;
+    check_interrupt =
+      path_interrupt steps ~name ~by ~until ~wild_move ~expect_talk:true;
+    face_heading = face_back steps ~name ~wild_move;
     now = steps.now;
     failed = failed ~name;
     log = log steps ~name;

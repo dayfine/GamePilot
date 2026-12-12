@@ -25,12 +25,19 @@ let play_sticks steps ~name moves =
     moves
 
 (* Back to back as recorded, in one batch: no rest, no read between (the
-   fork's timed sequence under one run_until). *)
-let play_timed_sticks steps moves =
-  (match List.filter_map (Input.stick_move_press ~release_ms:0) moves with
-  | [] -> ()
-  | presses -> steps.submit presses);
-  Ok ()
+   fork's timed sequence under one run_until). Only a walk that names a
+   [wild_move] races the batch against a wild battle's menu. *)
+let play_timed_sticks steps ~name ~by ~until ~wild_move moves =
+  match wild_move with
+  | None ->
+      (match List.filter_map (Input.stick_move_press ~release_ms:0) moves with
+      | [] -> ()
+      | presses -> steps.submit presses);
+      Ok ()
+  | Some _ ->
+      Timed_sticks.play
+        (timed_sticks_steps steps ~name ~by ~until ~wild_move)
+        moves
 
 (* Only a mounted hold races: on foot, doors and ladders hide the map. *)
 let hold_legs steps ~name ~by ~until ~wild_move (first : Walk.leg) legs ~send =
@@ -79,7 +86,8 @@ let play_path steps ~name ~by ~until ~wild_move = function
            ~wild_move)
         ~name ~by waypoints
   | Walk.Sticks moves -> play_sticks steps ~name moves
-  | Walk.Timed_sticks moves -> play_timed_sticks steps moves
+  | Walk.Timed_sticks moves ->
+      play_timed_sticks steps ~name ~by ~until ~wild_move moves
 
 let then_log steps ~name line result =
   Result.map (fun () -> log steps ~name line) result
