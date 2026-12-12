@@ -194,9 +194,11 @@ let evolved_into ~party ~slot into =
    after it must be the step's. *)
 let evolve_step ~log ~party ~slot acc (s : Evolve_catch.step) =
   let* () = acc in
-  let item = Evolve_catch.item s.by in
-  let* () = run_evolve_item ~log ~party ~slot ~evolutions:1 item in
-  evolved_into ~party ~slot s.into
+  match Evolve_catch.item s.by with
+  | None -> bad_evolve_arg "evolve_catch: %s evolves by a trade" s.into
+  | Some item ->
+      let* () = run_evolve_item ~log ~party ~slot ~evolutions:1 item in
+      evolved_into ~party ~slot s.into
 
 (* The catch is the last member of its species, as the deposit takes it. *)
 let last_of ~party species =
