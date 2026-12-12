@@ -76,6 +76,20 @@ let play_legs steps ~name ~by ~until ~wild_move legs =
         ~send:(Input.dash_steered ~legs ~release_ms:Timed_hold.walk_release_ms)
   | _ -> play_each_leg steps ~name ~by ~until ~wild_move legs
 
+(* A ride's steady stretch on [map] ({!Steady_ride}): the stick forward at
+   {!Steady_ride.tilt}, raced as a ride's hold, and [map]'s land. *)
+let steady_steps steps ~map : Steady_ride.game_steps =
+  {
+    ride_slowly =
+      Timed_hold.ride_at_tilt ~tilt:Steady_ride.tilt ~race:(race_story steps)
+        ~now:steps.now;
+    on_land = steps.on_land ~map;
+    read_heading =
+      (fun () ->
+        Option.map Camera_turn.heading_of_north_angle
+          (steps.read_screen ()).north);
+  }
+
 let play_path steps ~name ~by ~until ~wild_move = function
   | Walk.Legs legs -> play_legs steps ~name ~by ~until ~wild_move legs
   | Walk.Route { map; start; waypoints; dash_from_px } ->

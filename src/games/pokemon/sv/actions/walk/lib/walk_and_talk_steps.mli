@@ -154,10 +154,6 @@ val rider :
   Steer_ride.rider option
 (** A ride's steered route on [map] ({!Steered_route}); [None] on foot. *)
 
-val steady_steps : game_steps -> map:string -> Steady_ride.game_steps
-(** A ride's steady stretch on [map] ({!Steady_ride}): the stick forward at
-    {!Steady_ride.tilt}, raced as a ride's hold, and [map]'s land. *)
-
 val map_walk_steps :
   game_steps ->
   name:string ->

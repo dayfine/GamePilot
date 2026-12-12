@@ -144,10 +144,12 @@ and destination list, comes with the first program that flies.
   put, and turns toward the target only when the minimap's N does not read. A steady point is
   passed within its own small radius. A hold whose fix lies where it began was blocked (a
   signpost, a rock): the ride steps aside, left and right in turn, and fails `steady_blocked`
-  after a few blocked holds in a row. When no two reads agree, it takes up to three short blind
-  steps from the reckoned position, each of at most 10 px, reading after each; only then does it
-  fail `steady_no_fix`. The ride's speed at the reduced tilt is not measured yet; holds are sized
-  at the full ride's speed, so they fall short rather than overshoot.
+  after a few blocked holds in a row. When no two reads agree after a hold, it takes up to three
+  short blind steps from the reckoned position, each of at most 10 px, reading after each; only
+  then does it fail `steady_no_fix`. The first fix, and the fix after a wild battle, take no
+  blind step: they fail `steady_no_fix` at once. The ride's speed at the reduced tilt is not
+  measured yet; holds are sized at the full ride's speed, so they fall short rather than
+  overshoot.
 
 ## The fallback
 

@@ -181,20 +181,6 @@ let rider steps ~map ~by ~dash_from_px : Steer_ride.rider option =
   if Walk.mounted by then Some { steps = steer_steps steps ~map; dash_from_px }
   else None
 
-(* A ride's steady stretch: the stick at the reduced tilt, and the map's
-   land. *)
-let steady_steps steps ~map : Steady_ride.game_steps =
-  {
-    ride_slowly =
-      Timed_hold.ride_at_tilt ~tilt:Steady_ride.tilt ~race:(race_story steps)
-        ~now:steps.now;
-    on_land = steps.on_land ~map;
-    read_heading =
-      (fun () ->
-        Option.map Camera_turn.heading_of_north_angle
-          (steps.read_screen ()).north);
-  }
-
 let map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until
     ~wild_move : Map_walk.game_steps =
   {
