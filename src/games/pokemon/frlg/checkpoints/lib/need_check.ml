@@ -200,6 +200,43 @@ let caught_row (read : read) ~need n =
   | Some have ->
       { need; read = caught_text ~need:n have; verdict = of_bool (have >= n) }
 
+(* A member of [species] at [min_level] or more knowing every one of [moves],
+   as its summary was read. *)
+let fits ~min_level ~moves (m : Room_policy.member) =
+  Option.fold ~none:false ~some:(fun l -> l >= min_level) m.level
+  && List.for_all (fun move -> knows move m) moves
+
+let member_text (m : Room_policy.member) =
+  Printf.sprintf "%s Lv %s knowing %s" m.species
+    (Option.fold ~none:"?" ~some:string_of_int m.level)
+    (Option.fold ~none:"?" ~some:species_list m.moves)
+
+let catcher_row (read : read) ~need ~species ~min_level ~moves =
+  let row read verdict = { need; read; verdict } in
+  match read.members with
+  | None -> row "not read" Not_read
+  | Some members -> (
+      let kind =
+        List.filter
+          (fun (m : Room_policy.member) -> m.species = species)
+          members
+      in
+      let unread (m : Room_policy.member) = m.level = None || m.moves = None in
+      match List.find_opt (fits ~min_level ~moves) kind with
+      | Some m -> row (member_text m) Ok
+      | None when kind = [] -> row ("no " ^ species ^ " in the party") Mismatch
+      | None when List.exists unread kind ->
+          row "level or moves not read" Not_read
+      | None -> row (String.concat "; " (List.map member_text kind)) Mismatch)
+
+(* A need on one member's moves or level. *)
+let member_row read text : Need.t -> row = function
+  | Lead_move { move; move_slot; _ } ->
+      lead_move_row read ~need:text ~move ~move_slot
+  | Catcher { species; min_level; moves; _ } ->
+      catcher_row read ~need:text ~species ~min_level ~moves
+  | _ -> { need = text; read = "not a party need"; verdict = Not_read }
+
 (* A party need's row. *)
 let party_row read text : Need.t -> row = function
   | Party_in_order l ->
@@ -213,9 +250,7 @@ let party_row read text : Need.t -> row = function
   | Free_party_slots n ->
       with_party read text (fun m -> Party_room.party_size - List.length m >= n)
   | Knows_move { move; _ } -> knows_row read ~need:text move
-  | Lead_move { move; move_slot; _ } ->
-      lead_move_row read ~need:text ~move ~move_slot
-  | _ -> { need = text; read = "not a party need"; verdict = Not_read }
+  | need -> member_row read text need
 
 (* A Trainer Card need's row. *)
 let card_row read text : Need.t -> row = function
@@ -230,7 +265,8 @@ let row read need =
   let text = Need.describe need in
   match need with
   | Party_in_order _ | Party_includes _ | Member _ | No_mail _
-  | Holding_no_mail _ | Free_party_slots _ | Knows_move _ | Lead_move _ ->
+  | Holding_no_mail _ | Free_party_slots _ | Knows_move _ | Lead_move _
+  | Catcher _ ->
       party_row read text need
   | Badge _ | Badges_at_least _ | Badges _ | Hall_of_fame | Caught_at_least _ ->
       card_row read text need

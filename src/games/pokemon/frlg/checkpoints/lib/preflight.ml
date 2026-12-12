@@ -3,13 +3,17 @@ module Postconditions = Pokemon_engine.Postconditions
 
 type need = Need.t
 
+let ( let* ) = Result.bind
+
 (* The declared preconditions first: the save's state the plan's goal implies,
    before what its events' args need. *)
 let needs ?(options = Run_options.none) stocks ~before plan =
-  Result.bind (Plan_preconditions.needs plan) (fun declared ->
-      Result.map
-        (fun derived -> declared @ derived)
-        (Plan_needs.needs ~options stocks ~before plan))
+  let* declared = Plan_preconditions.needs plan in
+  let* derived = Plan_needs.needs ~options stocks ~before plan in
+  let* catchers = Catcher_needs.of_plans [ plan ] in
+  Ok (declared @ derived @ catchers)
+
+let catchers = Catcher_needs.of_plans
 
 type read = Need_check.read = {
   observed : Pokemon_engine.Postcondition_check.observed;

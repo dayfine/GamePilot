@@ -28,6 +28,15 @@ type t =
       (** The lead (party slot 1) knows [move] as its move [move_slot] (from 1):
           a Switch [wild_rng] catches a miss with the lead's Spore, move 1
           ({!Frlg_actions.Wild_calibration_catch}). *)
+  | Catcher of {
+      species : string;
+      min_level : int;
+      moves : string list;
+      for_ : string;
+    }
+      (** A member of this species at [min_level] or more that knows every one
+          of [moves]: a [roamer_catch]'s catcher, which no checkpoint before the
+          catch trains ([frlg.roamer_catcher] does). *)
   | Badge of { badge : string; for_ : string }
       (** The badge a field move needs outside battle (["fly"] needs
           ["thunder"]; [for_] is the action), read off the Trainer Card. The

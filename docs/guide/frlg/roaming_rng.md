@@ -44,7 +44,8 @@ user's party slot with `--options fly_slot=N`.
 
 The catch needs a level 100 Haunter in the party that knows Mean Look, Hypnosis and Night Shade.
 This program does not train it: run [Roamer Catcher](roamer_catcher.md) first (before or after the
-hunt), or keep such a Haunter in the party.
+hunt), or keep such a Haunter in the party. The pre-flight checks it before the first checkpoint
+and stops at once when it is missing, so a hunt never starts without its catcher.
 
 For the catch, keep Luxury Balls (60 by default, `--options balls=N`) and, if you can, Full
 Restores, Max Potions or Hyper Potions for Haunter.
@@ -59,6 +60,7 @@ Restores, Max Potions or Hyper Potions for Haunter.
 - master-ball at least x1 (static_rng)
 - luxury-ball at least x60 (capture)
 - at the start, OneIsland_PokemonCenter_1F
+- haunter at Lv 100 or more knowing mean-look, night-shade, hypnosis (roamer_catch)
 <!-- /generated -->
 
 ## Running it
@@ -125,6 +127,8 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 
 - **Shiny found:** the attempt's intro reads shiny (its frame is kept in the run folder), the
   battle is left, and the run saves with the shiny roaming.
+- **No catcher:** the pre-flight finds no Haunter of level 100 knowing Mean Look, Hypnosis and
+  Night Shade in the party; nothing runs.
 - **Shiny caught:** the Luxury Ball catches it and its Summary shows the star; the run saves.
 - **Catch lost:** Roar, a faint or no balls left; the save is reloaded for another try.
 - **No shiny in the save:** the catch's intro reads not shiny; it stops without retrying.

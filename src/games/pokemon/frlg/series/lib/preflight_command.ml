@@ -46,8 +46,10 @@ let needs ~options ~plan_dir from_id =
       (Ok []) chain
   in
   let* needs = Pf.needs ~options stocks ~before plan in
+  (* A later catch's catcher: no checkpoint before it trains one. *)
+  let* catchers = Pf.catchers (match plans with _ :: l -> l | [] -> []) in
   let* room = Frlg_checkpoints.Party_room.chain_need plans in
-  Ok (needs, room)
+  Ok (needs @ catchers, room)
 
 exception Not_back of string
 
