@@ -60,12 +60,16 @@ val record_miss :
 (** Loads [path], refines [console_id]'s entry with {!refine_offset} for
     [sequence], persists the updated store, and returns the refined {!entry}. *)
 
+val wall_clock_s : unit -> float
+(** The wall clock in Unix seconds: a run reads it once, when it loads its
+    console's calibration, and passes it as [now_s]. *)
+
 val record_timing_miss :
   ?path:string ->
   console_id:string ->
   ?updated_at:string ->
   ?miss:Rng_miss_history.miss ->
-  ?now_s:float ->
+  now_s:float ->
   press_sequence ->
   boot_delta_ms:int ->
   ingame_delta:int ->

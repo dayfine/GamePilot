@@ -26,7 +26,7 @@ type miss = {
       (** The miss's implied boot offset minus the one the attempt used. *)
   ingame_shift : int;
       (** The miss's implied in-game offset minus the one the attempt used. *)
-  window : int;
+  window_size : int;
       (** The rolling window's sample count with this miss
           ({!Rolling_calibrator.estimate}'s [sample_count]): the history keeps
           as many, so it stays the window even after the window dropped older

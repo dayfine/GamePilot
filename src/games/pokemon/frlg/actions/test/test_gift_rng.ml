@@ -432,6 +432,7 @@ let test_miss_calibration () =
           console_id = "console-b";
           press_sequence = Gift;
           saved_entry = None;
+          now_s = 0.0;
         }
       (Rng_miss_calibration.rolling
          ~calibrator:Frlg_rng.Rolling_calibrator.empty ~used_boot_offset_ms:0

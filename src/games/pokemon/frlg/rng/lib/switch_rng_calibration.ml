@@ -212,10 +212,12 @@ let record_miss ?path ~console_id ?updated_at sequence obs =
   update_entry ?path ~console_id (fun e ->
       refine_offset ?updated_at sequence e obs)
 
-let record_timing_miss ?path ~console_id ?updated_at ?miss ?now_s sequence
+let wall_clock_s = Unix.gettimeofday
+
+let record_timing_miss ?path ~console_id ?updated_at ?miss ~now_s sequence
     ~boot_delta_ms ~ingame_delta () =
   update_entry ?path ~console_id (fun e ->
-      refine_timing ?updated_at ?miss ?now_s sequence e ~boot_delta_ms
+      refine_timing ?updated_at ?miss ~now_s sequence e ~boot_delta_ms
         ~ingame_delta)
 
 let record_csf ?path ~console_id ?updated_at sequence csf =

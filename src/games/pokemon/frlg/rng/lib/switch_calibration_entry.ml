@@ -62,14 +62,12 @@ let csf_offset entry sequence = learned entry.csf_offsets sequence
 let with_csf_offset entry sequence csf =
   { entry with csf_offsets = with_offset entry.csf_offsets sequence csf }
 
-let now_or = function Some now_s -> now_s | None -> Unix.gettimeofday ()
-
 (* Exactly [sequence]'s: a sequence that starts from another learns its own
    offset at its first miss, so the other's misses do not describe it. *)
-let miss_history ?now_s entry sequence =
+let miss_history ~now_s entry sequence =
   match List.assoc_opt sequence entry.miss_history with
   | None -> []
-  | Some history -> Rng_miss_history.fresh ~now_s:(now_or now_s) history
+  | Some history -> Rng_miss_history.fresh ~now_s history
 
 let with_miss_history entry sequence history =
   let others = List.filter (fun (s, _) -> s <> sequence) entry.miss_history in
@@ -97,20 +95,19 @@ let refine_offset ?updated_at sequence entry obs =
 
 (* [miss] joins [sequence]'s history at the offsets the attempt used, before
    the deltas move them. *)
-let add_miss ?now_s sequence entry = function
+let add_miss ~now_s sequence entry = function
   | None -> entry
   | Some (miss : Rng_miss_history.miss) ->
-      let now_s = now_or now_s in
       Rng_miss_history.add ~now_s ~boot_offset_ms:entry.boot_offset_ms
         ~ingame_offset:(ingame_offset entry sequence)
         miss
         (miss_history ~now_s entry sequence)
       |> with_miss_history entry sequence
 
-let refine_timing ?updated_at ?miss ?now_s sequence entry ~boot_delta_ms
+let refine_timing ?updated_at ?miss ~now_s sequence entry ~boot_delta_ms
     ~ingame_delta =
   let updated_at = Option.value updated_at ~default:entry.updated_at in
-  let entry = add_miss ?now_s sequence entry miss in
+  let entry = add_miss ~now_s sequence entry miss in
   shift_ingame_offset
     {
       entry with

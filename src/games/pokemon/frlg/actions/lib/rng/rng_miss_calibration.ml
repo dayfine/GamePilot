@@ -54,6 +54,7 @@ type persistence = {
   console_id : string;
   press_sequence : R.Switch_rng_calibration.press_sequence;
   saved_entry : R.Switch_rng_calibration.entry option;
+  now_s : float;
 }
 
 let saved_csf p =
@@ -66,8 +67,8 @@ let saved_csf p =
 let carried_calibrator persistence ~used_boot_offset_ms ~used_ingame_offset =
   let module C = R.Switch_rng_calibration in
   match persistence with
-  | Some { saved_entry = Some e; press_sequence; _ } ->
-      C.miss_history e press_sequence
+  | Some { saved_entry = Some e; press_sequence; now_s; _ } ->
+      C.miss_history ~now_s e press_sequence
       |> R.Rng_miss_history.window
            ~boot_base_ms:(used_boot_offset_ms - e.boot_offset_ms)
            ~ingame_base:(used_ingame_offset - C.ingame_offset e press_sequence)
@@ -105,10 +106,10 @@ let load_search_inputs ~species target =
 
 let persist_delta ~log ~label persistence ~miss ~boot_delta_ms ~ingame_delta =
   Option.iter
-    (fun { path; console_id; press_sequence; _ } ->
+    (fun { path; console_id; press_sequence; now_s; _ } ->
       match
         R.Switch_rng_calibration.record_timing_miss ?path ~console_id ?miss
-          press_sequence ~boot_delta_ms ~ingame_delta ()
+          ~now_s press_sequence ~boot_delta_ms ~ingame_delta ()
       with
       | Ok _ -> ()
       | Error e -> log (Printf.sprintf "%s calibration warning: %s" label e))
@@ -136,7 +137,7 @@ let history_miss ~used_boot_offset_ms ~used_ingame_offset state
       R.Rng_miss_history.boot_shift_ms =
         s.implied_boot_offset_ms -. float_of_int used_boot_offset_ms;
       ingame_shift = s.implied_ingame_offset - used_ingame_offset;
-      window = est.sample_count;
+      window_size = est.sample_count;
     }
   in
   List.nth_opt (R.Rolling_calibrator.samples state) 0 |> Option.map of_sample

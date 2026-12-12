@@ -300,8 +300,8 @@ let test_refine_timing_and_record () =
     }
   in
   assert_eq "refine_timing updates boot and its sequence only"
-    (C.refine_timing ~updated_at:"2026-11-27T09:00:00Z" Static_poke_flute
-       initial ~boot_delta_ms:(-17) ~ingame_delta:3)
+    (C.refine_timing ~updated_at:"2026-11-27T09:00:00Z" ~now_s:0.0
+       Static_poke_flute initial ~boot_delta_ms:(-17) ~ingame_delta:3)
     {
       boot_offset_ms = -67;
       seed_shift = 4;
@@ -329,8 +329,8 @@ let test_refine_timing_and_record () =
         }
       in
       assert_eq "record_timing_miss on a v1 file keeps wild"
-        (C.record_timing_miss ~path ~console_id:"switch-b" Static_poke_flute
-           ~boot_delta_ms:0 ~ingame_delta:25 ())
+        (C.record_timing_miss ~path ~console_id:"switch-b" ~now_s:0.0
+           Static_poke_flute ~boot_delta_ms:0 ~ingame_delta:25 ())
         (Ok expected);
       assert_eq "saved as version 3"
         (Result.map

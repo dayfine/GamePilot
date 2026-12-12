@@ -49,6 +49,10 @@ type persistence = {
       (** The console's calibration as the run loaded it; [None] when it has
           none. The run starts from its CSF offset ({!saved_csf}) and its misses
           ({!carried_calibrator}). *)
+  now_s : float;
+      (** When the run loaded it, in Unix seconds
+          ({!Frlg_rng.Switch_rng_calibration.wall_clock_s}): the age its misses
+          are kept by, and the time the run's misses are recorded at. *)
 }
 (** Where a Switch run saves its corrections. *)
 

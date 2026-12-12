@@ -66,11 +66,11 @@ val csf_offset : entry -> press_sequence -> float option
 val with_csf_offset : entry -> press_sequence -> float -> entry
 (** [entry] with [sequence]'s CSF offset set, the others kept. *)
 
-val miss_history : ?now_s:float -> entry -> press_sequence -> Rng_miss_history.t
+val miss_history : now_s:float -> entry -> press_sequence -> Rng_miss_history.t
 (** [sequence]'s own misses recorded within {!Rng_miss_history.max_age_s} of
-    [now_s] (default: the wall clock), newest first. Unlike {!ingame_offset},
-    never the misses of the sequence it starts from: a sequence learns its own
-    offset at its first miss, so those do not describe it. *)
+    [now_s] (the run's clock), newest first. Unlike {!ingame_offset}, never the
+    misses of the sequence it starts from: a sequence learns its own offset at
+    its first miss, so those do not describe it. *)
 
 val with_miss_history : entry -> press_sequence -> Rng_miss_history.t -> entry
 (** [entry] with [sequence]'s misses set (removed when empty), the others kept.
@@ -85,7 +85,7 @@ val refine_offset :
 val refine_timing :
   ?updated_at:string ->
   ?miss:Rng_miss_history.miss ->
-  ?now_s:float ->
+  now_s:float ->
   press_sequence ->
   entry ->
   boot_delta_ms:int ->
@@ -94,7 +94,7 @@ val refine_timing :
 (** Adds [boot_delta_ms] and [ingame_delta] to [boot_offset_ms] and [sequence]'s
     in-game offset; [seed_shift] and other sequences are kept. With [miss],
     first adds it to [sequence]'s history at the offsets used
-    ({!Rng_miss_history.add}, at [now_s], default the wall clock). *)
+    ({!Rng_miss_history.add}, at [now_s], the run's clock). *)
 
 val to_calibrations : press_sequence -> entry -> Rng_timings.calibrations
 (** Converts [boot_offset_ms] (rounded to {!Rng_timings.switch} frames) and

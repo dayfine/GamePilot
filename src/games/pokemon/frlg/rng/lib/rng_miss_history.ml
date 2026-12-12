@@ -8,18 +8,14 @@ type sample = {
 }
 
 type t = sample list
-type miss = { boot_shift_ms : float; ingame_shift : int; window : int }
+type miss = { boot_shift_ms : float; ingame_shift : int; window_size : int }
 
 let ( let* ) = Result.bind
 let max_samples = Rolling_calibrator.max_history_length
 let seconds_per_day = 86_400.0
 let max_age_days = 14.0
 let max_age_s = max_age_days *. seconds_per_day
-
-let rec take n = function
-  | [] -> []
-  | _ when n <= 0 -> []
-  | x :: xs -> x :: take (n - 1) xs
+let take n = List.filteri (fun i _ -> i < n)
 
 let fresh ~now_s t =
   take max_samples
@@ -33,7 +29,7 @@ let add ~now_s ~boot_offset_ms ~ingame_offset miss t =
       recorded_at_s = now_s;
     }
   in
-  take (max 1 miss.window) (sample :: fresh ~now_s t)
+  take (max 1 miss.window_size) (sample :: fresh ~now_s t)
 
 let window ~boot_base_ms ~ingame_base t =
   List.map
@@ -62,19 +58,14 @@ let number_field ~ctx fields name =
   | Some _ -> Error (Printf.sprintf "%s.%s must be a number" ctx name)
   | None -> Error (Printf.sprintf "%s: missing %s" ctx name)
 
-let int_field ~ctx fields name =
-  match List.assoc_opt name fields with
-  | Some (`Int n) -> Ok n
-  | Some _ -> Error (Printf.sprintf "%s.%s must be an integer" ctx name)
-  | None -> Error (Printf.sprintf "%s: missing %s" ctx name)
-
-let sample_of_json ~ctx = function
-  | `Assoc fields ->
-      let* boot_offset_ms = number_field ~ctx fields "boot_offset_ms" in
-      let* ingame_offset = int_field ~ctx fields "ingame_offset" in
-      let* recorded_at_s = number_field ~ctx fields "recorded_at_s" in
-      Ok { boot_offset_ms; ingame_offset; recorded_at_s }
-  | _ -> Error (ctx ^ ": expected a JSON object")
+let sample_of_json ~ctx j =
+  let* fields = Json_field.as_object ctx j in
+  let* boot_offset_ms = number_field ~ctx fields "boot_offset_ms" in
+  let* ingame_offset =
+    Json_field.int ~where:(ctx ^ ": ") "ingame_offset" fields
+  in
+  let* recorded_at_s = number_field ~ctx fields "recorded_at_s" in
+  Ok { boot_offset_ms; ingame_offset; recorded_at_s }
 
 let cons_sample ~ctx item acc =
   let* rest = acc in

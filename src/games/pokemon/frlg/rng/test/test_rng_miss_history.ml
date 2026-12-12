@@ -5,17 +5,25 @@
    appending at the offsets the attempt used), and
    Rolling_calibrator.carry. *)
 
+open OUnit2
+open Matchers
 open Frlg_rng
 module C = Switch_rng_calibration
 module H = Rng_miss_history
 module RC = Rolling_calibrator
 
-let fail msg =
-  prerr_endline ("FAIL: " ^ msg);
-  exit 1
+type history_sample = H.sample = {
+  boot_offset_ms : float;
+  ingame_offset : int;
+  recorded_at_s : float;
+}
+[@@deriving test_matcher]
 
-let assert_eq label actual expected =
-  if actual <> expected then fail (label ^ ": mismatch")
+type window_sample = RC.sample = {
+  implied_boot_offset_ms : float;
+  implied_ingame_offset : int;
+}
+[@@deriving test_matcher]
 
 let json = Yojson.Safe.from_string
 let day_s = 86_400.0
@@ -28,7 +36,18 @@ let sample ?(age_days = 0.0) boot ingame : H.sample =
     recorded_at_s = now_s -. (age_days *. day_s);
   }
 
+(* A history sample with these offsets, whenever recorded. *)
+let offsets boot ingame =
+  match_history_sample ~boot_offset_ms:(float_equal boot)
+    ~ingame_offset:(equal_to ~printer:string_of_int ingame)
+    ~recorded_at_s:__
+
+let in_run boot ingame =
+  match_window_sample ~implied_boot_offset_ms:(float_equal boot)
+    ~implied_ingame_offset:(equal_to ~printer:string_of_int ingame)
+
 let history = [ sample 363.0 (-99); sample ~age_days:1.0 351.5 (-98) ]
+let history_offsets = [ offsets 363.0 (-99); offsets 351.5 (-98) ]
 
 let entry : C.entry =
   {
@@ -45,134 +64,155 @@ let with_temp_path f =
   f path;
   if Sys.file_exists path then Sys.remove path
 
-let test_fresh () =
-  let stale = sample ~age_days:15.0 300.0 (-90) in
-  assert_eq "drops samples older than 14 days"
-    (H.fresh ~now_s (history @ [ stale ]))
-    history;
-  let many = List.init 12 (fun i -> sample (float_of_int i) i) in
-  assert_eq "keeps the newest 10"
-    (List.length (H.fresh ~now_s many))
-    H.max_samples;
-  assert_eq "entry history is fresh"
-    (C.miss_history ~now_s:(now_s +. (13.5 *. day_s)) entry Static_poke_flute)
-    [ sample 363.0 (-99) ];
-  assert_eq "no fallback to the sequence started from"
-    (C.miss_history ~now_s entry Static_talk)
-    []
+let count = equal_to ~printer:string_of_int
 
-let test_round_trip () =
-  let store = [ ("console-b", entry) ] in
-  assert_eq "json round trip" (C.of_json (C.to_json store)) (Ok store);
-  with_temp_path (fun path ->
-      assert_eq "save" (C.save ~path store) (Ok ());
-      assert_eq "load" (C.load ~path ()) (Ok store));
-  assert_eq "no history, no key"
-    (Yojson.Safe.Util.member "miss_history"
-       (Yojson.Safe.Util.member "console-b"
-          (Yojson.Safe.Util.member "consoles"
-             (C.to_json [ ("console-b", C.empty_entry) ]))))
-    `Null
+let fresh_tests =
+  [
+    ( "drops samples older than 14 days" >:: fun _ ->
+      let stale = sample ~age_days:15.0 300.0 (-90) in
+      assert_that
+        (H.fresh ~now_s (history @ [ stale ]))
+        (elements_are history_offsets) );
+    ( "keeps the newest 10" >:: fun _ ->
+      let many = List.init 12 (fun i -> sample (float_of_int i) i) in
+      assert_that (H.fresh ~now_s many) (size_is H.max_samples) );
+    ( "an entry's history is the fresh part" >:: fun _ ->
+      assert_that
+        (C.miss_history
+           ~now_s:(now_s +. (13.5 *. day_s))
+           entry Static_poke_flute)
+        (elements_are [ offsets 363.0 (-99) ]) );
+    ( "no fallback to the sequence started from" >:: fun _ ->
+      assert_that (C.miss_history ~now_s entry Static_talk) is_empty );
+  ]
 
-let test_old_versions () =
-  let v2 =
-    json
-      {|{"version": 2, "consoles": {"console-b": {"boot_offset_ms": 354,
-         "seed_shift": 0, "ingame_offsets": {"static_poke_flute": -99},
-         "csf_offsets": {"static_poke_flute": 1.5}, "updated_at": ""}}}|}
-  in
-  (match C.of_json v2 with
-  | Ok [ (_, e) ] -> assert_eq "v2 reads with no history" e.miss_history []
-  | _ -> fail "v2 should decode");
-  let v1 =
-    json
-      {|{"version": 1, "consoles": {"console-b": {"boot_offset_ms": 754,
-         "seed_shift": 0, "ingame_offset": -22, "updated_at": ""}}}|}
-  in
-  match C.of_json v1 with
-  | Ok [ (_, e) ] -> assert_eq "v1 reads with no history" e.miss_history []
-  | _ -> fail "v1 should decode"
+let store_tests =
+  [
+    ( "json round trip" >:: fun _ ->
+      let store = [ ("console-b", entry) ] in
+      assert_that (C.of_json (C.to_json store)) (equal_to (Ok store)) );
+    ( "save and load" >:: fun _ ->
+      let store = [ ("console-b", entry) ] in
+      with_temp_path (fun path ->
+          assert_that (C.save ~path store) is_ok;
+          assert_that (C.load ~path ()) (equal_to (Ok store))) );
+    ( "no history, no key" >:: fun _ ->
+      let member = Yojson.Safe.Util.member in
+      assert_that
+        (member "miss_history"
+           (member "console-b"
+              (member "consoles" (C.to_json [ ("console-b", C.empty_entry) ]))))
+        (equal_to `Null) );
+  ]
 
-let test_bad_history () =
-  let bad =
-    json
-      {|{"version": 3, "consoles": {"console-b": {"boot_offset_ms": 0,
-         "seed_shift": 0, "ingame_offsets": {}, "updated_at": "",
-         "miss_history": {"wild": [{"boot_offset_ms": 1.0}]}}}}|}
-  in
-  assert_eq "missing sample field" (C.of_json bad)
-    (Error "consoles.console-b.miss_history.wild[]: missing ingame_offset")
+let no_history =
+  is_ok_and_holds
+    (elements_are
+       [ field (fun (_, (e : C.entry)) -> e.miss_history) (equal_to []) ])
+
+let version_tests =
+  [
+    ( "version 2 reads with no history" >:: fun _ ->
+      assert_that
+        (C.of_json
+           (json
+              {|{"version": 2, "consoles": {"console-b": {"boot_offset_ms": 354,
+                 "seed_shift": 0, "ingame_offsets": {"static_poke_flute": -99},
+                 "csf_offsets": {"static_poke_flute": 1.5}, "updated_at": ""}}}|}))
+        no_history );
+    ( "version 1 reads with no history" >:: fun _ ->
+      assert_that
+        (C.of_json
+           (json
+              {|{"version": 1, "consoles": {"console-b": {"boot_offset_ms": 754,
+                 "seed_shift": 0, "ingame_offset": -22, "updated_at": ""}}}|}))
+        no_history );
+    ( "a sample missing a field is an error naming it" >:: fun _ ->
+      assert_that
+        (C.of_json
+           (json
+              {|{"version": 3, "consoles": {"console-b": {"boot_offset_ms": 0,
+                 "seed_shift": 0, "ingame_offsets": {}, "updated_at": "",
+                 "miss_history": {"wild": [{"boot_offset_ms": 1.0}]}}}}|}))
+        (is_error_and_holds (contains_substring "ingame_offset")) );
+  ]
 
 (* The attempt used boot 354 / in-game -99 (the saved ones); the miss implied
    boot 345.5 / in-game -97. *)
-let miss window : H.miss = { boot_shift_ms = -8.5; ingame_shift = 2; window }
+let miss window_size : H.miss =
+  { boot_shift_ms = -8.5; ingame_shift = 2; window_size }
 
-let test_record () =
-  with_temp_path (fun path ->
-      let _ = C.save ~path [ ("console-b", entry) ] in
-      let recorded =
-        C.record_timing_miss ~path ~console_id:"console-b" ~miss:(miss 3) ~now_s
-          Static_poke_flute ~boot_delta_ms:(-3) ~ingame_delta:1 ()
-      in
-      let added = sample 345.5 (-97) in
-      let expected =
-        {
-          (C.refine_timing Static_poke_flute entry ~boot_delta_ms:(-3)
-             ~ingame_delta:1)
-          with
-          miss_history = [ (Static_poke_flute, added :: history) ];
-        }
-      in
-      assert_eq "appends at the offsets used" recorded (Ok expected);
-      assert_eq "persisted"
-        (C.load_console ~path ~console_id:"console-b" ())
-        (Ok (Some expected));
-      let restarted =
-        C.record_timing_miss ~path ~console_id:"console-b" ~miss:(miss 1) ~now_s
-          Static_poke_flute ~boot_delta_ms:0 ~ingame_delta:0 ()
-      in
-      match restarted with
-      | Ok e ->
-          assert_eq "a restarted window keeps one sample"
-            (List.length (C.miss_history ~now_s e Static_poke_flute))
-            1
-      | Error e -> fail e)
+let history_of (e : C.entry) = C.miss_history ~now_s e Static_poke_flute
 
-let test_window_and_carry () =
-  (* A plan whose base offsets are 100 ms / 5 advances: the run uses 454 /
-     -94. *)
-  let window =
-    H.window ~boot_base_ms:100 ~ingame_base:5
-      (C.miss_history ~now_s entry Static_poke_flute)
-  in
-  assert_eq "window in run terms" window
-    [
-      { RC.implied_boot_offset_ms = 463.0; implied_ingame_offset = -94 };
-      { RC.implied_boot_offset_ms = 451.5; implied_ingame_offset = -93 };
-    ];
-  let carried = RC.carry RC.empty window in
-  assert_eq "carried count" (RC.count carried) 2;
-  let record cal ~seed_delta_frames ~advance_delta =
-    RC.record cal ~used_boot_offset_ms:454 ~used_ingame_offset:(-94)
-      ~used_csf_offset:0.0 ~seed_delta_frames ~advance_delta
-  in
-  (match record carried ~seed_delta_frames:0 ~advance_delta:1 with
-  | Accepted { estimate; _ } ->
-      assert_eq "first miss averages with the carried ones"
-        (estimate.sample_count, estimate.boot_offset_ms, estimate.ingame_offset)
-        (3, 456, -94)
-  | Rejected_outlier _ -> fail "a near miss is not an outlier");
-  match record carried ~seed_delta_frames:60 ~advance_delta:0 with
-  | Accepted { estimate; _ } ->
-      assert_eq "a far first miss drops the carried window"
-        estimate.sample_count 1
-  | Rejected_outlier _ -> fail "a carried window never rejects"
+let record_tests =
+  [
+    ( "a miss joins the history at the offsets the attempt used" >:: fun _ ->
+      with_temp_path (fun path ->
+          let _ = C.save ~path [ ("console-b", entry) ] in
+          let recorded =
+            C.record_timing_miss ~path ~console_id:"console-b" ~miss:(miss 3)
+              ~now_s Static_poke_flute ~boot_delta_ms:(-3) ~ingame_delta:1 ()
+          in
+          let moved =
+            field
+              (fun (e : C.entry) ->
+                (e.boot_offset_ms, C.ingame_offset e Static_poke_flute))
+              (equal_to (351, -98))
+          in
+          let appended =
+            field history_of
+              (elements_are (offsets 345.5 (-97) :: history_offsets))
+          in
+          assert_that recorded (is_ok_and_holds (all_of [ moved; appended ]));
+          assert_that
+            (C.load_console ~path ~console_id:"console-b" ())
+            (is_ok_and_holds (is_some_and (all_of [ moved; appended ])))) );
+    ( "a restarted window keeps one sample" >:: fun _ ->
+      with_temp_path (fun path ->
+          let _ = C.save ~path [ ("console-b", entry) ] in
+          assert_that
+            (C.record_timing_miss ~path ~console_id:"console-b" ~miss:(miss 1)
+               ~now_s Static_poke_flute ~boot_delta_ms:0 ~ingame_delta:0 ())
+            (is_ok_and_holds (field history_of (size_is 1)))) );
+  ]
+
+(* A plan whose base offsets are 100 ms / 5 advances: the run uses 454 / -94. *)
+let window = H.window ~boot_base_ms:100 ~ingame_base:5 (history_of entry)
+
+let record_near cal ~seed_delta_frames ~advance_delta =
+  RC.record cal ~used_boot_offset_ms:454 ~used_ingame_offset:(-94)
+    ~used_csf_offset:0.0 ~seed_delta_frames ~advance_delta
+
+let estimate_of = function
+  | RC.Accepted { estimate; _ } -> Some estimate
+  | Rejected_outlier _ -> None
+
+let carry_tests =
+  [
+    ( "the window in the run's terms" >:: fun _ ->
+      assert_that window
+        (elements_are [ in_run 463.0 (-94); in_run 451.5 (-93) ]) );
+    ( "a carried window holds the saved misses" >:: fun _ ->
+      assert_that (RC.count (RC.carry RC.empty window)) (count 2) );
+    ( "a first miss averages with the carried ones" >:: fun _ ->
+      assert_that
+        (record_near (RC.carry RC.empty window) ~seed_delta_frames:0
+           ~advance_delta:1)
+        (matching estimate_of
+           (field
+              (fun (e : RC.estimate) ->
+                (e.sample_count, e.boot_offset_ms, e.ingame_offset))
+              (equal_to (3, 456, -94)))) );
+    ( "a far first miss drops the carried window" >:: fun _ ->
+      assert_that
+        (record_near (RC.carry RC.empty window) ~seed_delta_frames:60
+           ~advance_delta:0)
+        (matching estimate_of
+           (field (fun (e : RC.estimate) -> e.sample_count) (count 1))) );
+  ]
 
 let () =
-  test_fresh ();
-  test_round_trip ();
-  test_old_versions ();
-  test_bad_history ();
-  test_record ();
-  test_window_and_carry ();
-  print_endline "OK"
+  run_test_tt_main
+    ("rng_miss_history"
+    >::: fresh_tests @ store_tests @ version_tests @ record_tests @ carry_tests
+    )
