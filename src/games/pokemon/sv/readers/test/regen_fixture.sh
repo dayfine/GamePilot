@@ -282,6 +282,14 @@
 # Minimap_gym_icon (write_probe_spec.exe gym-icon), the template beside the
 # spec, shifted as the radar's. The template is gym-se-near.png's crop at
 # (1765, 921), 33x34.
+# And fixtures/esp-training.probes.jsonl and its .shifted.probes.jsonl:
+# images/esp-training (console A's Scarlet in Traditional Chinese, the
+# Alfornada Gym test's ESP training of 2026-12-12, 640-wide run frames: three
+# of each emotion, one with its answer pressed, and nine others: the
+# overworld, three dialogs, two battle frames, the test's title card, black
+# and a dark fade; PNG, each redacted to the probed boxes by redact_frame.py
+# with KEEP 'sv\.esp') probed with Esp_training_screen's boxes
+# (write_probe_spec.exe esp-training), shifted as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -775,3 +783,16 @@ cp "$here"/images/minimap-gym-icon/*.png "$here"/images/minimap-destination-mark
   "$gi/shifted" $(ls *.png))
 (cd "$gi/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/gym-icon.shifted.probes.jsonl"
+
+esp="$work/esp-training"
+mkdir -p "$esp/shifted"
+for dir in "$esp" "$esp/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" esp-training > "$dir/spec.json"
+done
+cp "$here"/images/esp-training/*.png "$esp"
+(cd "$esp" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/esp-training.probes.jsonl"
+(cd "$here/images/esp-training" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$esp/shifted" $(ls *.png))
+(cd "$esp/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/esp-training.shifted.probes.jsonl"
