@@ -1,0 +1,152 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00-gastly-to-haunter",
+    "title": "From anywhere outdoors: Rare Candies and a Gastly out of Lavender's PC, candied to a Haunter Lv 100 with Mean Look, Hypnosis and Night Shade",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_lavender",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "LavenderTown"
+        },
+        "declared_after": {
+          "map": "LavenderTown",
+          "tiles": [
+            [6, 6]
+          ]
+        },
+        "why": "Lavender's PC holds the Gastly and the candies."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "lavender_center_pc"
+          }
+        },
+        "why": "The PC holds the Gastly and the Rare Candies."
+      },
+      {
+        "id": "candies",
+        "kind": "game_action",
+        "action": "withdraw_from_item_storage",
+        "args": {
+          "item": "rare-candy",
+          "count": 60
+        },
+        "why": "With the bag's 30, enough for Lv 14 to 100 (86)."
+      },
+      {
+        "id": "withdraw_gastly",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": "gastly",
+          "holding": "anything"
+        },
+        "why": "The Gastly (Hypnosis kept) into the party's free slot."
+      },
+      {
+        "id": "gastly_lv48",
+        "time_limit_s": 2400,
+        "kind": "game_action",
+        "action": "candy_level",
+        "args": {
+          "species": "gastly",
+          "target_level": 48,
+          "evolve": false,
+          "keep_moves": ["hypnosis"],
+          "learn": [
+            {
+              "move": "night-shade",
+              "replacing": "lick"
+            },
+            {
+              "move": "mean-look",
+              "replacing": "curse"
+            }
+          ],
+          "expect_species": "gastly",
+          "expect_moves": ["hypnosis", "night-shade", "mean-look"]
+        },
+        "why": "pokefirered sGastlyLevelUpLearnset: Night Shade at 16 over Lick, Mean Look at 48 over Curse (Haunter learns it only at 64); evolution declined till then."
+      },
+      {
+        "id": "to_haunter",
+        "time_limit_s": 600,
+        "kind": "game_action",
+        "action": "candy_level",
+        "args": {
+          "species": "gastly",
+          "target_level": 49,
+          "evolve": true,
+          "keep_moves": ["hypnosis", "night-shade", "mean-look"],
+          "learn": [],
+          "expect_species": "haunter",
+          "expect_moves": ["hypnosis", "night-shade", "mean-look"]
+        },
+        "why": "One candy: Gastly evolves at Lv 49."
+      },
+      {
+        "id": "haunter_lv100",
+        "time_limit_s": 3600,
+        "kind": "game_action",
+        "action": "candy_level",
+        "args": {
+          "species": "haunter",
+          "target_level": 100,
+          "evolve": false,
+          "keep_moves": ["hypnosis", "mean-look", "night-shade"],
+          "learn": [],
+          "expect_species": "haunter",
+          "expect_moves": ["mean-look", "hypnosis", "night-shade"]
+        },
+        "why": "Every other move offered is declined: Night Shade's fixed 100 at Lv 100, Hypnosis and Mean Look are the catch's."
+      },
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "lavender_center_outside"
+          }
+        },
+        "why": "Outdoors for the catch's Fly."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "The roamer catcher from a Gastly when no Haunter is stored: FRLG Gastly learns Night Shade at 16 and Mean Look at 48 (Haunter only at 64), so it stays a Gastly to 48, then evolves. Needs a Gastly knowing Hypnosis in Lavender's PC, 86 Rare Candies between bag and PC, a free party slot.",
+    "preconditions": {
+      "free_party_slots": 1
+    },
+    "postconditions": {
+      "party_includes": ["haunter"],
+      "knows": [
+        {
+          "species": "haunter",
+          "moves": ["mean-look", "hypnosis", "night-shade"]
+        }
+      ],
+      "levels": [
+        {
+          "species": "haunter",
+          "min": 100
+        }
+      ]
+    }
+  }
+}
