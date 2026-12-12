@@ -1,7 +1,7 @@
-(** A wild battle that interrupted an overworld walk or ride is fought with the
-    walk's move: our lead outlevels the early wilds. After 3 turns not won (a
-    turn is a move taken, never a refused press or B out of an unread move
-    menu), 90 s, or every move refused ({!Move_menu_watch}), it flees; a flee
+(** A wild battle that interrupted an overworld walk or ride is met as the
+    walk's [wild] says ({!Wild_battle_policy}): run from, or fought with the
+    walk's move. A fight flees after 3 turns not won (moves taken, never a
+    refused press), 90 s, or every move refused ({!Move_menu_watch}); a flee
     that cannot run fights on with Tackle; a fainted lead's prompt gets Run and
     the lead an Auto Heal ({!Lead_auto_heal.after_flee}), other unknown screens
     B after 5 s; a blackout fails at once ({!Wild_flee.blacked_out}). A ride's
@@ -32,6 +32,10 @@ type game_steps = {
       (** What comes after a win ({!After_wild_win}): evolutions and moves. *)
   auto_heal : Lead_auto_heal.game_steps;
       (** The lead healed after a battle it fainted in. *)
+  last_flee : unit -> float option;
+  record_flee : float -> unit;
+      (** {!Wild_battle_policy.game_steps}' two: the checkpoint run's last flee,
+          read and kept. *)
   submit : Wire.command list -> unit;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
@@ -41,15 +45,15 @@ type game_steps = {
 
 val check_interrupt :
   game_steps ->
-  wild_move:int option ->
+  wild:Sv_rules.Walk_args.wild ->
   ride:bool ->
   expect_talk:bool ->
   unit ->
   (Map_walk.interrupt, Engine_run.Failure.cause) result
-(** When a walk or ride leaves the overworld: a wild battle, started on move
-    slot [wild_move] ({!Sv_rules.Walk_args.t}), ended ([Battle_over]); the
-    expected dialog ([Talk_started], {!Talk_confirm.held} if over the
-    overworld); other dialog gone through; [Error] past the time. *)
+(** When a walk or ride leaves the overworld: a wild battle, met as [wild] says
+    ({!Wild_battle_policy.meet}), ended ([Battle_over]); the expected dialog
+    ([Talk_started], {!Talk_confirm.held} if over the overworld); other dialog
+    gone through; [Error] past the time. *)
 
 val clear : game_steps -> (unit, Engine_run.Failure.cause) result
 (** After a failed end save: presses B (closing the ball wheel the save's X
@@ -58,10 +62,10 @@ val clear : game_steps -> (unit, Engine_run.Failure.cause) result
 
 val retry_over_battle :
   game_steps ->
-  wild_move:int option ->
+  wild:Sv_rules.Walk_args.wild ->
   battles:int ->
   (unit -> (unit, Engine_run.Failure.cause) result) ->
   (unit, Engine_run.Failure.cause) result
 (** [f], tried again after each failure over a wild battle that is then ended
-    ({!check_interrupt}, started on move slot [wild_move]), at most [battles]
-    times; else [f]'s failure. *)
+    ({!check_interrupt}, met as [wild] says), at most [battles] times; else
+    [f]'s failure. *)

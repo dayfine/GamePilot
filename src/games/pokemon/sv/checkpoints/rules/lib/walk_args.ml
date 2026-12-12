@@ -48,12 +48,14 @@ type until =
   | Orthworm_in_sight
   | Gym_icon_door of { aim_offset_px : float * float }
 
+type wild = Fight of int option | Flee
+
 type t = {
   by : travel;
   recenter : bool;
   path : path;
   until : until option;
-  wild_move : int option;
+  wild : wild;
 }
 
 let travel_name = function
@@ -151,12 +153,13 @@ let travel_words = function
 
 let recenter_words recenter = if recenter then [ "recenter" ] else []
 
-let wild_move_words = function
-  | None -> []
-  | Some slot -> [ Printf.sprintf "wild_move %d" slot ]
+let wild_words = function
+  | Fight None -> []
+  | Fight (Some slot) -> [ Printf.sprintf "wild_move %d" slot ]
+  | Flee -> [ "wild flee" ]
 
-let to_string { by; recenter; path; until; wild_move } =
+let to_string { by; recenter; path; until; wild } =
   String.concat " "
     (("walk" :: travel_words by)
     @ recenter_words recenter @ path_words path @ until_words until
-    @ wild_move_words wild_move)
+    @ wild_words wild)

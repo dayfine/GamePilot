@@ -74,12 +74,15 @@ type until = Sv_rules.Walk_args.until =
   | Gym_icon_door of { aim_offset_px : float * float }
 [@@deriving show]
 
+type wild = Sv_rules.Walk_args.wild = Fight of int option | Flee
+[@@deriving show]
+
 type walk = Sv_rules.Walk_args.t = {
   by : travel;
   recenter : bool;
   path : path;
   until : until option;
-  wild_move : int option;
+  wild : wild;
 }
 [@@deriving test_matcher, show]
 
@@ -332,7 +335,7 @@ let nemona_walk _ =
              ~until:
                (is_some_and
                   (equal_to ~printer:show_until (Dialog Directional_spam_a)))
-             ~wild_move:is_none)))
+             ~wild:(equal_to ~printer:show_wild (Fight None)))))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
@@ -344,7 +347,7 @@ let test_dash_element =
        {
          by = Ride;
          recenter = false;
-         wild_move = None;
+         wild = Fight None;
          path =
            Timed_sticks
              [
@@ -377,7 +380,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 90.; walk_ms = 500 } ];
                until = None;
              });
@@ -387,7 +390,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 242.54; walk_ms = 7000 } ];
                until = Some (Dialog Directional);
              });
@@ -398,7 +401,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 0.; walk_ms = 0 } ];
                until = Some (Dialog Directional);
              });
@@ -414,7 +417,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
@@ -458,7 +461,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
@@ -487,7 +490,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
@@ -517,7 +520,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
@@ -573,7 +576,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
@@ -602,7 +605,7 @@ let decode_cases =
              {
                by = Ride_dash;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
@@ -650,7 +653,7 @@ let decode_cases =
                        ];
                    };
                until = None;
-               wild_move = None;
+               wild = Fight None;
              });
     "dash_from_px by dash refused"
     >:: refused "walk"
@@ -677,7 +680,7 @@ let decode_cases =
              {
                by = Ride_dash;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 90.; walk_ms = 3000 } ];
                until = None;
              });
@@ -711,7 +714,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 0.; walk_ms = 3000 } ];
                until = Some Enter_door;
              });
@@ -721,7 +724,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 225.; walk_ms = 300 } ];
                until = Some Talk_probe;
              });
@@ -732,7 +735,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 10.; walk_ms = 100 } ];
                until = Some Orthworm_in_sight;
              });
@@ -746,7 +749,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 287.; walk_ms = 300 } ];
                until = Some (Gym_icon_door { aim_offset_px = (0., 0.) });
              });
@@ -757,7 +760,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [];
                until = Some (Gym_icon_door { aim_offset_px = (-9., -7.5) });
              });
@@ -783,7 +786,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Sticks
                    [
@@ -805,7 +808,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = true;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
                until = None;
              });
@@ -819,7 +822,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = Some 1;
+               wild = Fight (Some 1);
                path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
                until = None;
              });
@@ -829,13 +832,36 @@ let decode_cases =
     "a wild_move that is not a slot number refused"
     >:: refused "walk" {|{"wild_move": "flamethrower", "legs": [[0, 500]]}|}
           "wild_move must be a move slot, 0 to 3.";
+    "a walk that runs from its wild battles"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "wild": "flee", "legs": [[48.0, 2700]]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               wild = Flee;
+               path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
+               until = None;
+             });
+    "a wild other than flee refused"
+    >:: refused "walk" {|{"wild": "fight", "legs": [[0, 500]]}|}
+          "wild must be \"flee\".";
+    "a wild give_up refused, as any unknown word"
+    >:: refused "walk" {|{"wild": "give_up", "legs": [[0, 500]]}|}
+          "wild must be \"flee\".";
+    "a wild that is not a string refused"
+    >:: refused "walk" {|{"wild": true, "legs": [[0, 500]]}|}
+          "wild must be \"flee\".";
+    "a wild and a wild_move together refused"
+    >:: refused "walk" {|{"wild": "flee", "wild_move": 1, "legs": [[0, 500]]}|}
+          "wild takes no wild_move beside it.";
     "on_foot named"
     >:: decodes_to "walk" {|{"by": "on_foot", "legs": [[0, 500]]}|}
           (Walk
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 0.; walk_ms = 500 } ];
                until = None;
              });
@@ -860,7 +886,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [];
                until =
                  Some (Dialog_race { mode = Directional; stick = (0., 1.) });
@@ -872,7 +898,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [];
                until =
                  Some (Dialog_race { mode = Directional; stick = (0., -1.) });
@@ -898,7 +924,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Timed_sticks
                    [
@@ -928,7 +954,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Timed_sticks
                    [
@@ -966,7 +992,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Sticks
                    [
@@ -997,7 +1023,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Sticks
                    [
@@ -1053,7 +1079,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Sticks
                    [
@@ -1076,7 +1102,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Sticks
                    (List.map
@@ -1544,7 +1570,7 @@ let catch_tutorial_plan _ =
                  {
                    by = On_foot;
                    recenter = false;
-                   wild_move = None;
+                   wild = Fight None;
                    path =
                      Legs
                        [
@@ -1569,7 +1595,7 @@ let enter_door_case =
            {
              by = On_foot;
              recenter = false;
-             wild_move = None;
+             wild = Fight None;
              path = Legs [ { angle_deg = 195.0; walk_ms = 0 } ];
              until = Some Enter_door;
            })
@@ -1582,7 +1608,7 @@ let gym_icon_door_text_case =
        {
          by = On_foot;
          recenter = false;
-         wild_move = None;
+         wild = Fight None;
          path = Legs [];
          until = Some (Gym_icon_door { aim_offset_px = (-9., -5.5) });
        })
@@ -1598,7 +1624,7 @@ let battle_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
@@ -1627,7 +1653,7 @@ let battle_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
@@ -1965,7 +1991,7 @@ let dialog_if_any_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
