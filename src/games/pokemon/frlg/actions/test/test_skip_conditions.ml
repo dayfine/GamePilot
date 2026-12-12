@@ -250,6 +250,32 @@ let () =
       case "route12_snorlax_gone"
         (parse_result "route12_snorlax_gone")
         "route12_snorlax_gone";
+      case "option_holds matches, negates, and ignores non-options"
+        (fun () ->
+          let opts = Run_options.set Run_options.none "starter" "charmander" in
+          let show = function
+            | None -> "none"
+            | Some b -> string_of_bool b
+          in
+          String.concat " "
+            [
+              show
+                (Frlg_actions.Skip_condition_syntax.option_holds opts
+                   "option:starter=charmander");
+              show
+                (Frlg_actions.Skip_condition_syntax.option_holds opts
+                   "option:starter=squirtle");
+              show
+                (Frlg_actions.Skip_condition_syntax.option_holds opts
+                   "option:starter!=squirtle");
+              show
+                (Frlg_actions.Skip_condition_syntax.option_holds
+                   Run_options.none "option:starter!=squirtle");
+              show
+                (Frlg_actions.Skip_condition_syntax.option_holds opts
+                   "on_map:CeladonCity");
+            ])
+        "true false true true none";
       case "on_map is Other for evaluator"
         (parse_result "on_map:CeladonCity")
         "other";

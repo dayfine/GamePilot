@@ -15,7 +15,9 @@ val run :
   Pokemon_engine.Plan.event ->
   Json_field.obj ->
   (unit, Pokemon_engine.Failure.cause) result
-(** Paces and fights wild battles until the target slot reaches [level]. *)
+(** Paces and fights wild battles until the target slot reaches [level], or for
+    one round of [encounters] battles when ["round": true] is set (for repeating
+    checkpoints that save at a nurse between rounds). *)
 
 val check :
   Checkpoint_state.t ->

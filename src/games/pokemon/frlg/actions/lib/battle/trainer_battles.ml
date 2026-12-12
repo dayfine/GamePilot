@@ -36,6 +36,15 @@ let starter_level_up : B.Level_up_policy.policy =
         { learn = "bite"; replacing = Named "bubble" };
         { learn = "bite"; replacing = Named "tackle" };
         { learn = "bite"; replacing = Named "tail-whip" };
+        { learn = "ember"; replacing = Named "growl" };
+        { learn = "metal-claw"; replacing = Named "growl" };
+        { learn = "flamethrower"; replacing = Named "ember" };
+        { learn = "flamethrower"; replacing = Named "scratch" };
+        { learn = "flamethrower"; replacing = Named "growl" };
+        { learn = "wing-attack"; replacing = Named "mega-kick" };
+        { learn = "wing-attack"; replacing = Named "metal-claw" };
+        { learn = "wing-attack"; replacing = Named "scratch" };
+        { learn = "wing-attack"; replacing = Named "growl" };
       ];
     evolve = true;
     keep =
@@ -48,6 +57,12 @@ let starter_level_up : B.Level_up_policy.policy =
         "mega-kick";
         "strength";
         "dig";
+        "flamethrower";
+        "fire-blast";
+        "wing-attack";
+        "brick-break";
+        "earthquake";
+        "dragon-claw";
       ];
   }
 
@@ -59,6 +74,9 @@ let story_level_up : B.Level_up_policy.t =
         ("squirtle", starter_level_up);
         ("wartortle", starter_level_up);
         ("blastoise", starter_level_up);
+        ("charmander", starter_level_up);
+        ("charmeleon", starter_level_up);
+        ("charizard", starter_level_up);
       ];
     default = { B.Level_up_policy.decline_all with evolve = true };
   }
