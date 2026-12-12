@@ -1796,8 +1796,22 @@ module Steered = struct
       (is_ok_and_holds (is_some_and (le (module Int_order) (5 * SR.chunk_ms))));
     assert_that c.at.x (le (module Float_order) 100.)
 
+  (* A route east then south: a point beside the corner's second segment
+     lies its distance from that segment, not from the first. *)
+  let test_off_route_px _ =
+    let route =
+      Sv_walk.Route_course.make ~physics:Sv_walk.Map_walk.ride_physics
+        ~prev:(pt 0. 0.)
+        [ wp "east" 100. 0.; wp "south" 100. 100. ]
+    in
+    assert_that
+      (Sv_walk.Route_course.off_route_px route (pt 107. 60.))
+      (float_equal 7.)
+
   let tests =
     [
+      "a point beside the route lies its distance from the line"
+      >:: test_off_route_px;
       "a 10-point route rides in one hold, released at the end"
       >:: test_ten_points_one_release;
       "the stick stays held between chunks" >:: test_stick_held_between_chunks;
