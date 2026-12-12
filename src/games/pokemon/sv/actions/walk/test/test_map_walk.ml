@@ -1843,8 +1843,6 @@ module Steered = struct
       (is_ok_and_holds (is_some_and (le (module Int_order) (5 * SR.chunk_ms))));
     assert_that c.at.x (le (module Float_order) 100.)
 
-  (* A route east then south: a point beside the corner's second segment
-     lies its distance from that segment, not from the first. *)
   (* Aim points on a ride that holds a quarter too long: each leg is one
      straight hold, the confirm's read is where the next leg aims from, and the
      player never turns back to a pin it overshot. *)
@@ -1943,6 +1941,8 @@ module Steered = struct
       (distance c.at { x = 120.; y = 0. })
       (le (module Float_order) 8.)
 
+  (* A route east then south: a point beside the corner's second segment
+     lies its distance from that segment, not from the first. *)
   let test_off_route_px _ =
     let route =
       Sv_walk.Route_course.make ~physics:Sv_walk.Map_walk.ride_physics
