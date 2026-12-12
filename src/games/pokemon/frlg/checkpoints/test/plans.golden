@@ -3719,6 +3719,22 @@ retries 0
 postconditions:
 none
 no repeat
+== roamer_catcher/plans/00-gastly-to-haunter.plan.json
+frlg 00-gastly-to-haunter from anywhere outdoors: 6 game_action, 2 route
+fly_lavender: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6)
+to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north
+candies: [withdraw_from_item_storage] game_action {"item":"rare-candy","count":60}
+withdraw_gastly: [pc_withdraw] game_action {"species":"gastly","holding":"anything"}
+gastly_lv48: [candy_level] game_action {"species":"gastly","target_level":48,"evolve":false,"keep_moves":["hypnosis"],"learn":[{"move":"night-shade","replacing":"lick"},{"move":"mean-look","replacing":"curse"}],"expect_species":"gastly","expect_moves":["hypnosis","night-shade","mean-look"]} time_limit_s 2400
+to_haunter: [candy_level] game_action {"species":"gastly","target_level":49,"evolve":true,"keep_moves":["hypnosis","night-shade","mean-look"],"learn":[],"expect_species":"haunter","expect_moves":["hypnosis","night-shade","mean-look"]} time_limit_s 600
+haunter_lv100: [candy_level] game_action {"species":"haunter","target_level":100,"evolve":false,"keep_moves":["hypnosis","mean-look","night-shade"],"learn":[],"expect_species":"haunter","expect_moves":["mean-look","hypnosis","night-shade"]} time_limit_s 3600
+outside: [run] route to LavenderTown (6, 6) south
+retries 0
+postconditions:
+party includes haunter
+haunter knows mean-look, hypnosis, night-shade
+haunter at least Lv 100
+no repeat
 == roamer_catcher/plans/01-haunter-lv100.plan.json
 frlg 01-haunter-lv100 from anywhere outdoors: 3 game_action, 2 route
 fly_viridian: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south
@@ -3755,6 +3771,24 @@ catch_roamer: [roamer_catch] game_action {"species":"raikou","species_option":"t
 retries 0
 postconditions:
 none
+no repeat
+== roaming_rng/plans/03-leave-celio.plan.json
+frlg 03-leave-celio from OneIsland_PokemonCenter_1F (14, 6) east: 1 route, 1 game_action
+to_one_island_sailor: [run] route to OneIsland_Harbor (8, 5) south
+sail_vermilion: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+retries 0
+postconditions:
+position VermilionCity (23, 32)
+no repeat
+== roaming_rng/plans/04-back-to-celio.plan.json
+frlg 04-back-to-celio from anywhere outdoors: 2 game_action, 2 route
+fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
+to_vermilion_sailor: [run] route to VermilionCity (24, 32) south
+sail_one_island: [ferry] game_action {"to":"OneIsland"} => OneIsland_Harbor (8, 5) south
+below_celio: [run] route to OneIsland_PokemonCenter_1F (15, 7) north
+retries 0
+postconditions:
+position OneIsland_PokemonCenter_1F (15, 7) north
 no repeat
 == sevii_story/plans/01-to-one-island.plan.json
 frlg 01-to-one-island from anywhere outdoors: 1 game_action, 1 route, 1 answer, 1 scene
@@ -4227,9 +4261,21 @@ postconditions:
 party includes ekans
 no repeat
 == frlg-authored/frlg-00.01.plan.json
-error: frlg-00.01.plan.json: checkpoint.events[1].kind "options" is not a built-in event kind.
+frlg 00.01 from (no start): 1 new_game, 1 game_settings
+intro: new_game => PalletTown_PlayersHouse_2F (6, 6) north
+game_settings: game_settings
+retries 0
+postconditions:
+none
+no repeat
 == frlg-authored/frlg-00.01b.plan.json
-error: frlg-00.01b.plan.json: checkpoint.events[1].kind "options" is not a built-in event kind.
+frlg 00.01b from PalletTown_PlayersHouse_2F (6, 6) north: 1 game_action, 1 game_settings
+close_trainer_card: [close_trainer_card] game_action {} => PalletTown_PlayersHouse_2F (6, 6) north
+game_settings: game_settings
+retries 0
+postconditions:
+none
+no repeat
 == frlg-authored/frlg-00.02.plan.json
 frlg 00.02 from PalletTown_PlayersHouse_2F (6, 6) north: 1 route
 front_door: route to PalletTown (6, 8)
