@@ -1,4 +1,4 @@
-(* Port of all_indistinguishable / are_indistinguishable from
+(* Port of all_equal, all_indistinguishable / are_indistinguishable from
    PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp. *)
 
 module MS = Rng_miss_search
@@ -55,3 +55,10 @@ let indistinguishable generator ~base_stats obs hits =
   match List.filter_map (shown generator ~base_stats obs) hits with
   | [] | [ _ ] -> true
   | first :: rest -> List.for_all (same ~base_stats first) rest
+
+let same_state (a : MS.hit) (b : MS.hit) =
+  a.seed = b.seed && a.advance = b.advance
+
+let all_equal = function
+  | [] | [ _ ] -> true
+  | first :: rest -> List.for_all (same_state first) rest

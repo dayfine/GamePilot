@@ -7,7 +7,6 @@
   test_rng_timings
   test_wild_target
   test_switch_rng_calibration
-  test_rng_uncertain_history
   test_rng_miss_refine
   test_base_stats
   test_rng_miss_search
@@ -24,7 +23,6 @@
   test_rng_timings
   test_wild_target
   test_switch_rng_calibration
-  test_rng_uncertain_history
   test_rng_miss_refine
   test_base_stats
   test_rng_miss_search
@@ -65,3 +63,11 @@
  (libraries ounit2 matchers gamepilot.frlg_rng)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_rng_offset_scores)
+ (modules test_rng_offset_scores)
+ (deps
+  ../../assets/rng_seeds_switch_fr_eng.json
+  ../../assets/base_stats.json)
+ (libraries ounit2 matchers yojson gamepilot.frlg_rng))

@@ -48,7 +48,8 @@ intro gets no ball.
 On the Switch, `--options max_rare_candies=N` lets a missed catch whose Summary matches several
 RNG states use up to N Rare Candies on it, reading its stats again after each, to tell the states
 apart before calibrating. The pre-flight then wants N Rare Candies in the bag; the soft reset gives
-them back. Without it (0), such a miss waits for later misses to agree.
+them back. Without it (0), every state the miss matches counts toward the calibration, and later
+misses settle which one.
 
 Give your trainer ID (TID) and secret ID (SID) as for [Static RNG](static_rng.md), and the Fly
 user's party slot with `--options fly_slot=N`.
@@ -137,6 +138,13 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
    battle ends any other way (Roar, Haunter fainting, out of balls), the checkpoint fails and is
    retried from the save there, up to 30 times (`--retries N`).
 
+## What to expect
+
+On the Switch, each miss narrows down the console's timing: the next attempt aims where most misses
+agree. If the console lands within a couple of advances of where it aims, a hunt takes about 10 to
+12 attempts, roughly 2.5 hours. If it lands exactly where it aims, the shiny follows in under an
+hour once the calibration settles, in 3 or 4 attempts.
+
 ## When it stops
 
 - **Shiny found:** the attempt's intro reads shiny (its frame is kept in the run folder), the
@@ -171,3 +179,6 @@ Uses the `static_rng` game action with the `give_sapphire` trigger, ported from 
 `PokemonFRLG_RngNavigation` (`encounter_roamer`): `roamer_search.ml` finds the roamer, and the
 miss search generates its IVs as the game's roamer bug does (HP and three bits of Attack, the rest
 0).
+
+The Switch calibration departs from the fork: where the fork votes on one RNG state per miss,
+`rng_offset_scores.ml` keeps every state a miss matches and aims at the timing most misses agree on.

@@ -15,6 +15,11 @@ type sample = {
       (** The sequence's in-game offset this miss implied: the one the attempt
           used, moved by the advance it hit. *)
   recorded_at_s : float;  (** When the miss was recorded, in Unix seconds. *)
+  candidates : (float * int) list;
+      (** Every state the miss matched, as the [(boot_offset_ms, ingame_offset)]
+          it implied, this one included, so a later run rebuilds the offset
+          scores ({!Rolling_calibrator.carry}); [[]] (a history saved before
+          they were kept) stands for this one alone. *)
 }
 (** One miss of the rolling window, in console-calibration terms. *)
 
@@ -26,6 +31,9 @@ type miss = {
       (** The miss's implied boot offset minus the one the attempt used. *)
   ingame_shift : int;
       (** The miss's implied in-game offset minus the one the attempt used. *)
+  candidate_shifts : (float * int) list;
+      (** Every matched state's implied offsets minus the ones the attempt used,
+          as [(boot ms, advances)]. *)
   window_size : int;
       (** The rolling window's sample count with this miss
           ({!Rolling_calibrator.estimate}'s [sample_count]): the history keeps
@@ -59,7 +67,9 @@ val window :
 
 val to_json : t -> Yojson.Safe.t
 (** A JSON list of [{"boot_offset_ms", "ingame_offset", "recorded_at_s"}]
-    objects, newest first. *)
+    objects, newest first, each with ["candidates"], a list of
+    [[boot_offset_ms, ingame_offset]] pairs, when it has any. *)
 
 val of_json : ctx:string -> Yojson.Safe.t -> (t, string) result
-(** Decodes {!to_json}'s list; [ctx] names it in errors. *)
+(** Decodes {!to_json}'s list, ["candidates"] optional; [ctx] names it in
+    errors. *)

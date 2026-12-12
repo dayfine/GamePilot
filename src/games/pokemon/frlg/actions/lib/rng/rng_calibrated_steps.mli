@@ -148,9 +148,8 @@ type spec = {
     used_csf_offset:float ->
     Rng_miss_calibration.summary_miss ->
     Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate option;
-      (** Calibrates on [slot]'s Summary miss with the calibrated offsets (the
-          target was found with the seed bump,
-          {!Rng_miss_calibration.attempt_boot_offset_ms}). *)
+      (** Calibrates on [slot]'s Summary miss with the offsets the attempt used.
+      *)
 }
 (** Encounter-specific hooks supplied to {!make}. *)
 

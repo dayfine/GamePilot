@@ -3,9 +3,10 @@
 
     A non-shiny Summary reading is searched for among nearby seeds and advances
     ({!Frlg_rng.Rng_miss_search}); the miss is logged and its correction may be
-    persisted. A miss matching several states is resolved across attempts as the
-    fork's [update_history] ([PokemonFRLG_RngCalibration.cpp],
-    {!Frlg_rng.Rng_uncertain_history}). *)
+    persisted. Every state the miss matched feeds the console's offset scores
+    ({!Frlg_rng.Rng_offset_scores}), and the next attempt aims at their best:
+    GamePilot's own, in place of the fork's [update_history] vote
+    ([PokemonFRLG_RngCalibration.cpp]). *)
 
 type summary_miss = {
   species : string option;
@@ -69,21 +70,20 @@ val carried_calibrator :
   used_boot_offset_ms:int ->
   used_ingame_offset:int ->
   Frlg_rng.Rolling_calibrator.t
-(** The rolling window a Switch run starts from: the misses the console's
-    calibration kept for the sequence, at the run's first offsets
-    ([used_boot_offset_ms], [used_ingame_offset]); empty without persistence. *)
+(** The calibration a Switch run starts from: the misses the console's
+    calibration kept for the sequence, and their offset scores, relative to the
+    run's first offsets ([used_boot_offset_ms], [used_ingame_offset]); empty
+    without persistence. *)
 
 type correction = {
   calibrator : Frlg_rng.Rolling_calibrator.t;
-      (** The rolling window the miss joins. *)
-  used_boot_offset_ms : int;
-      (** The calibrated boot offset, before the seed bump
-          ({!attempt_boot_offset_ms}). *)
+      (** The calibration the miss joins. *)
+  used_boot_offset_ms : int;  (** The boot offset the attempt used. *)
   used_ingame_offset : int;  (** The in-game offset the attempt used. *)
   used_csf_offset : float;  (** The CSF offset the attempt used. *)
 }
-(** How a miss changes the existing offsets: it joins the rolling window, which
-    rejects outliers. *)
+(** How a miss changes the existing offsets: its states join the offset scores.
+*)
 
 val rolling :
   calibrator:Frlg_rng.Rolling_calibrator.t ->
@@ -91,17 +91,9 @@ val rolling :
   used_ingame_offset:int ->
   used_csf_offset:float ->
   correction
-(** A {!correction} with the offsets the attempt used; the boot offset is the
-    calibrated one, before the seed bump ({!attempt_boot_offset_ms}). *)
+(** A {!correction} with the offsets the attempt used. *)
 
-val attempt_boot_offset_ms : Frlg_rng.Rolling_calibrator.t -> int -> int
-(** The boot offset the next attempt presses with: the calibrated one plus the
-    fork's seed bump while misses are uncertain
-    ({!Frlg_rng.Rng_uncertain_history.seed_bump_frames}, one frame a row). Pass
-    the calibrated one, unbumped, to {!rolling}. *)
-
-(** What one attempt's hits decide ({!Frlg_rng.Rng_uncertain_history.update}).
-*)
+(** What one attempt's hits decide. *)
 type decision =
   | Undetermined
       (** More than one state and not forced: refine the reading (a Rare Candy)
@@ -109,8 +101,8 @@ type decision =
   | Decided of
       (Frlg_rng.Rolling_calibrator.t
       * Frlg_rng.Rolling_calibrator.estimate option)
-      (** The calibrator after the decision, and the new estimate when hits were
-          committed, persisted as {!report_and_calibrate} says. *)
+      (** The calibrator after the decision, and the new estimate when there
+          were hits, persisted as {!report_and_calibrate} says. *)
 
 val decide :
   log:(string -> unit) ->
@@ -120,7 +112,9 @@ val decide :
   correction ->
   Frlg_rng.Rng_miss_search.hit list ->
   decision
-(** The fork's [update_history] for one attempt's hits. *)
+(** One attempt's hits: more than one state, not all one, and not [force_finish]
+    is {!Undetermined} (the fork's [MAX_ADVANCE_POSSIBILITIES] check); otherwise
+    every hit joins the offset scores. *)
 
 val search_miss :
   log:(string -> unit) ->
@@ -148,7 +142,7 @@ val report_and_calibrate :
   correction ->
   Frlg_rng.Rng_miss_search.observation ->
   Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate option
-(** Logs the miss, then {!Frlg_rng.Rng_uncertain_history.update} (forced): an
-    ambiguous miss waits in the calibrator; a decided one commits every waiting
-    attempt's hit to the window and persists them. The estimate is [None] when
-    nothing was committed. [correction] holds unbumped offsets. *)
+(** Logs the miss, then {!decide} (forced): every state the search matched joins
+    the offset scores, the miss joins the console's history and the next
+    offsets, their best, are persisted. The estimate is [None] when nothing
+    matched. *)

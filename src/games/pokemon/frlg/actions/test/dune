@@ -50,7 +50,7 @@
   test_non_shiny_rng
   test_gift_rng
   test_static_rng
-  test_rng_miss_uncertain
+  test_rng_miss_scores
   test_pokedex_entry
   test_skip_conditions
   test_naming_entry
@@ -100,7 +100,7 @@
   test_non_shiny_rng
   test_gift_rng
   test_static_rng
-  test_rng_miss_uncertain
+  test_rng_miss_scores
   test_pokedex_entry
   test_skip_conditions
   test_naming_entry

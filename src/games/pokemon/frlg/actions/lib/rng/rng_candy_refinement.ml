@@ -110,9 +110,7 @@ let no_candies =
 
 let calibrate ~log ~label ~species ~encounter ~target ?persistence
     ?(candies = no_candies) correction obs =
-  let advances_radius =
-    Frlg_rng.Rolling_calibrator.advances_radius correction.RMC.calibrator
-  in
+  let advances_radius = Frlg_rng.Rolling_calibrator.advances_radius in
   match
     RMC.search_miss ~log ~label ~species ~encounter ~target ~advances_radius obs
   with

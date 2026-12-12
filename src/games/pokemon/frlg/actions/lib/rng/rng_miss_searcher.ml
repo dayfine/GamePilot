@@ -79,7 +79,7 @@ let refine t obs hits =
   R.Rng_miss_refine.refine (generator t) ~base_stats:t.base_stats obs hits
 
 let determined t obs hits =
-  R.Rng_uncertain_history.all_equal hits
+  R.Rng_miss_refine.all_equal hits
   || R.Rng_miss_refine.indistinguishable (generator t) ~base_stats:t.base_stats
        obs hits
 

@@ -811,7 +811,7 @@ let policy_decisions =
             let has_history_log =
               List.exists
                 (fun s ->
-                  String.starts_with ~prefix:"Wild RNG calibration (history=1):"
+                  String.starts_with ~prefix:"Wild RNG calibration (1 miss(es)"
                     s)
                 !logs
             in

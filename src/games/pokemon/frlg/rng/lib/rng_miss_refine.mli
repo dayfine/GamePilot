@@ -1,10 +1,11 @@
 (** A miss's hits narrowed by a later reading of the same Pokémon (after a Rare
     Candy), and whether they all generate the same Pokémon.
 
-    Port of [all_indistinguishable] and [are_indistinguishable] from
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp], and
-    of the narrowing the fork gets from [update_filters] (IV ranges kept across
-    levels): here the earlier hits are kept that also show the new reading. *)
+    Port of [all_equal], [all_indistinguishable] and [are_indistinguishable]
+    from [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp],
+    and of the narrowing the fork gets from [update_filters] (IV ranges kept
+    across levels): here the earlier hits are kept that also show the new
+    reading. *)
 
 (** How the Pokémon was generated. *)
 type generator =
@@ -29,3 +30,6 @@ val indistinguishable :
   bool
 (** Every hit generates the same species, level, nature, gender and IVs (fewer
     than two hits: [true]): no reading tells them apart. *)
+
+val all_equal : Rng_miss_search.hit list -> bool
+(** Every hit the same seed and advance (fewer than two hits: [true]). *)
