@@ -81,6 +81,11 @@ type route = {
           [Dash]) when the route left to its next stop (a confirm waypoint or
           the end) is this many minimap px or more, a held move when it is.
           [None]: rides. GamePilot's own; the fork's walks do not dash. *)
+  start_unread : bool;
+      (** A plan's ["start_unread": true]: [start] is where no reader sees the
+          player (icons over the minimap, a cave roof), so the walk takes it as
+          given and makes no first read; a later read or confirm waypoint proves
+          the place. *)
 }
 (** A closed-loop waypoint route on a reference map. *)
 

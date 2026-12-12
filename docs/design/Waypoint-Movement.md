@@ -117,6 +117,11 @@ and destination list, comes with the first program that flies.
   `hold_ms`.
 - **Physics**: SV's walk, run and ride speeds in reference pixels a second, measured between two
   readable points.
+- **Stated start**: an SV route may set `"start": [x, y]`, its checkpoint's save spot. Before it
+  moves, the walk wants two agreeing minimap reads within 30 px of it, else one map check, else it
+  fails `off_start`. Where the position cannot be read at the start (icons over the minimap, a cave
+  roof), `"start_unread": true` beside the start skips that first read: the walk aims its first
+  move from the stated start, and its later reads or a confirm waypoint prove the place.
 - **Confirm waypoints**: an SV waypoint may set `"confirm": true` for a high-risk spot, such as the
   foot of a ramp under a cliff (`Confirm_arrival`). Each hold into it goes at most 2000 ms, then
   reads. The walk never arrives there on an estimate. An arrival on a trusted read stands on two

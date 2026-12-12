@@ -28,6 +28,7 @@ type route = {
   start : point option;
   waypoints : waypoint list;
   dash_from_px : float option;
+  start_unread : bool;
 }
 
 type path =
@@ -139,7 +140,7 @@ let stick_text ({ x; y; right_stick; hold_ms; jump; dash } : stick_move) =
 
 let path_words = function
   | Legs legs -> List.map Engine_rules.Stick_leg.to_string legs
-  | Route { map; start; waypoints; dash_from_px } ->
+  | Route { map; start; waypoints; dash_from_px; _ } ->
       Printf.sprintf "route(%s)" map
       :: (Option.to_list (Option.map start_text start)
          @ List.map waypoint_text waypoints

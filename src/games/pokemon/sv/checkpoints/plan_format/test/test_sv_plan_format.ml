@@ -40,6 +40,7 @@ type route = Sv_rules.Walk_args.route = {
   start : point option;
   waypoints : waypoint list;
   dash_from_px : float option;
+  start_unread : bool;
 }
 [@@deriving show]
 
@@ -293,6 +294,19 @@ let refused kind args message _ =
   assert_that (decode kind args)
     (is_error_and_holds (equal_to ~printer:Fun.id (where ^ message)))
 
+(* A route walk's start and whether the plan calls it unread. *)
+let start_decodes args ~start ~start_unread _ =
+  let stated = function
+    | Ok (Walk { path = Route r; _ }) ->
+        Ok (Option.map (fun (p : point) -> (p.x, p.y)) r.start, r.start_unread)
+    | Ok _ -> Error "not a route walk"
+    | Error e -> Error e
+  in
+  assert_that
+    (stated (decode "walk" args))
+    (equal_to ~printer:[%show: ((float * float) option * bool, string) result]
+       (Ok (start, start_unread)))
+
 (* A fly's route: its map and the cursor's move in px, which the pulses
    follow (Sv_rules.Fly_route). *)
 let fly_measured args ~switch_to ~east_px ~north_px _ =
@@ -424,6 +438,7 @@ let decode_cases =
                      map = "poco_path";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
                      waypoints =
                        [
                          {
@@ -468,6 +483,7 @@ let decode_cases =
                      map = "glaseado";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
                      waypoints =
                        [
                          {
@@ -497,6 +513,7 @@ let decode_cases =
                      map = "south_province_six";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
                      waypoints =
                        [
                          {
@@ -526,6 +543,7 @@ let decode_cases =
                    {
                      map = "alfornada";
                      start = None;
+                     start_unread = false;
                      dash_from_px = None;
                      waypoints =
                        [
@@ -583,6 +601,7 @@ let decode_cases =
                      map = "mesagoza_cortondo";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
                      waypoints =
                        [
                          {
@@ -612,6 +631,7 @@ let decode_cases =
                      map = "poco_path";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
                      waypoints =
                        [
                          {
@@ -640,6 +660,7 @@ let decode_cases =
                      map = "poco_path";
                      start = None;
                      dash_from_px = Some 80.;
+                     start_unread = false;
                      waypoints =
                        [
                          {
@@ -1631,6 +1652,7 @@ let battle_cases =
                      map = "west_province_one";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
                      waypoints =
                        [
                          {
@@ -1660,6 +1682,7 @@ let battle_cases =
                      map = "west_province_one";
                      start = Some { x = 606.; y = 908. };
                      dash_from_px = None;
+                     start_unread = false;
                      waypoints =
                        [
                          {
@@ -1678,6 +1701,33 @@ let battle_cases =
     >:: refused "walk"
           {|{"map": "m", "start": [1], "route": [{"name": "a", "to": [1, 2]}]}|}
           "start must be [x, y] numbers.";
+    "a start with no start_unread is read"
+    >:: start_decodes
+          {|{"map": "m", "start": [3, 4], "route": [{"name": "a", "to": [1, 2]}]}|}
+          ~start:(Some (3., 4.))
+          ~start_unread:false;
+    "an unread start decodes"
+    >:: start_decodes
+          {|{"map": "m", "start": [3, 4], "start_unread": true,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          ~start:(Some (3., 4.))
+          ~start_unread:true;
+    "start_unread false decodes as a read start"
+    >:: start_decodes
+          {|{"map": "m", "start": [3, 4], "start_unread": false,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          ~start:(Some (3., 4.))
+          ~start_unread:false;
+    "start_unread with no start refused"
+    >:: refused "walk"
+          {|{"map": "m", "start_unread": true,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "start_unread needs a start.";
+    "a start_unread that is not a boolean refused"
+    >:: refused "walk"
+          {|{"map": "m", "start": [3, 4], "start_unread": "yes",
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "start_unread must be true or false.";
     "legs into a battle refused"
     >:: refused "walk" {|{"legs": [[0, 500]], "end": "battle"}|}
           "\"end\": \"battle\" needs a \"route\".";
@@ -1998,6 +2048,7 @@ let dialog_if_any_cases =
                      map = "m";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
                      waypoints =
                        [
                          {

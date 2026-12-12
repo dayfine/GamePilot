@@ -249,26 +249,26 @@ and interrupted w ~prev ~resumes at points intr =
   | Continue, _ -> go w ~prev ~pos:(Some at) ~resumes:(resumes + 1) points
 
 (* The walk's first read: the plan's start, else read near the first point. *)
-let first_read w ~start (p : Leg.waypoint) =
+let first_read w ~start ~unread (p : Leg.waypoint) =
   match start with
-  | Some s -> Walk_reads.start_at (reads w) s
+  | Some s -> Walk_reads.start_at ~unread (reads w) s
   | None -> Walk_reads.start_read (reads w) p ~last:None
 
-let walk w ~start waypoints =
+let walk w ~start ~unread waypoints =
   match waypoints with
   | [] -> Ok (None, false, 0)
   | (p : Leg.waypoint) :: _ ->
-      let* first = first_read w ~start p in
+      let* first = first_read w ~start ~unread p in
       go w
         ~prev:(Option.value first ~default:p.pin)
         ~pos:first ~resumes:0 waypoints
 
-let walk_route ?start ?(confirm = []) ?(aim = []) ?steady map rider ~name ~by
-    waypoints =
+let walk_route ?start ?(start_unread = false) ?(confirm = []) ?(aim = [])
+    ?steady map rider ~name ~by waypoints =
   let* physics = Map_walk.checked_physics by in
   let* walked =
     walk
       { map; rider; name; by; confirm; aim; physics; steady }
-      ~start waypoints
+      ~start ~unread:start_unread waypoints
   in
   Arrival_check.at_walk_end ~name waypoints walked
