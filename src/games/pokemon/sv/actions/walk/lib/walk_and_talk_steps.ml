@@ -180,6 +180,13 @@ let rider steps ~map ~by ~dash_from_px : Steer_ride.rider option =
   if Walk.mounted by then Some { steps = steer_steps steps ~map; dash_from_px }
   else None
 
+let map_check_steps steps ~name ~map : Map_check.game_steps =
+  {
+    menu = menu_steps steps ~name;
+    read_position = steps.read_map_position ~map;
+    read_battle_menu = (fun () -> Option.is_some (steps.read_battle_slot ()));
+  }
+
 let map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until
     ~wild_move : Map_walk.game_steps =
   {
@@ -190,14 +197,7 @@ let map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until
     walk_forward =
       Long_dash.forward dash_from_px ~by ~hold:(hold_measured steps)
         ~log:(log steps ~name);
-    read_on_map =
-      Map_check.read_point
-        {
-          menu = menu_steps steps ~name;
-          read_position = steps.read_map_position ~map;
-          read_battle_menu =
-            (fun () -> Option.is_some (steps.read_battle_slot ()));
-        };
+    read_on_map = Map_check.read_point (map_check_steps steps ~name ~map);
     wait_ms = (fun ms -> Input.wait steps.submit ms);
     log = steps.log;
   }
