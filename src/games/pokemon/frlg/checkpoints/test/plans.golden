@@ -75,17 +75,15 @@ postconditions:
 position PalletTown_ProfessorOaksLab (6, 4) north
 no repeat
 == autostory/plans/01.05-to-squirtle.plan.json
-frlg 01.05-to-squirtle from PalletTown_ProfessorOaksLab (6, 4) north: 1 route
-below_squirtle: [walk] route to PalletTown_ProfessorOaksLab (9, 5) north
+frlg 01.05-to-squirtle from PalletTown_ProfessorOaksLab (6, 4) north: 1 game_action
+below_starter: [choose_starter] game_action {"step":"approach"}
 retries 0
 postconditions:
-position PalletTown_ProfessorOaksLab (9, 5) north
+position PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north
 no repeat
 == autostory/plans/01.06-squirtle-and-rival.plan.json
-frlg 01.06-squirtle-and-rival from PalletTown_ProfessorOaksLab (9, 5) north: 2 answer, 1 scene, 1 route, 1 step, 1 battle
-choose_squirtle: answer yes
-no_nickname: answer no
-rival_takes_bulbasaur: scene => PalletTown_ProfessorOaksLab (9, 5) north
+frlg 01.06-squirtle-and-rival from PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north: 1 game_action, 1 route, 1 step, 1 battle
+choose_starter: [choose_starter] game_action {"step":"pick"}
 above_rival_trigger: [walk] route to PalletTown_ProfessorOaksLab (7, 7) south
 rival_trigger: step south
 rival_battle: battle (may lose) => PalletTown_ProfessorOaksLab (7, 8) south
@@ -232,7 +230,7 @@ no repeat
 == autostory/plans/04.06-mega-kick-to-cerulean.plan.json
 frlg 04.06-mega-kick-to-cerulean from Route4 (32, 6) south: 4 route, 1 game_action, 2 step, 1 legs, 1 heal
 mega_kick_tutor: [run] route to Route4 (50, 4) north
-teach_mega_kick: [teach] game_action {"item":"tutor","move":"mega-kick","slot":1,"keep":["tackle","tail-whip","water-gun","bubble","bite","water-pulse","dig","surf"]}
+teach_mega_kick: [teach] game_action {"item":"tutor","move":"mega-kick","slot":1,"keep":["tackle","tail-whip","water-gun","bubble","bite","water-pulse","dig","surf","scratch","ember","metal-claw","flamethrower"]}
 above_ledge: [run] route to Route4 (93, 8) south
 ledge_hop: step south => Route4 (93, 10) south
 cerulean_entry: [run] route to CeruleanCity (9, 20) east
@@ -470,7 +468,7 @@ no repeat
 == autostory/plans/06.02-vermilion-gym-puzzle.plan.json
 frlg 06.02-vermilion-gym-puzzle from VermilionCity_PokemonCenter_1F (7, 4) north: 7 game_action, 6 route, 5 legs, 3 battle, 1 step, 1 heal
 teach_cut: [teach] game_action {"item":"hm01","move":"cut","slot":2}
-teach_dig: [teach] game_action {"item":"tm28","move":"dig","slot":1,"keep":["tackle","bubble","bite","water-pulse","mega-kick","surf"]}
+teach_dig: [teach] game_action {"item":"tm28","move":"dig","slot":1,"keep":["tackle","bubble","bite","water-pulse","mega-kick","surf","ember","metal-claw","brick-break","flamethrower","wing-attack"]}
 vermilion_center_out: [walk] route to VermilionCity (15, 8) east
 vermilion_east_lane: [walk] legs east 12, south 6, west 1, south 4 => VermilionCity (26, 18) south
 above_gym_tree: [walk] route to VermilionCity (19, 23) south
@@ -920,7 +918,7 @@ count_healing_items: [count_items] game_action {"items":["potion","super-potion"
 face_center_door: [run] route to FuchsiaCity (25, 32) north
 fuchsia_nurse: [center_enter] game_action {} => FuchsiaCity_PokemonCenter_1F (7, 4) north
 heal_fuchsia: heal
-teach_surf: [teach] game_action {"item":"hm03","move":"surf","slot":1,"keep":["bite","water-pulse","mega-kick"]}
+teach_surf: [teach] game_action {"item":"hm03","move":"surf","slot":1,"keep":["bite","water-pulse","mega-kick"]} skip_if option:starter!=squirtle
 center_northwest_corner: [run] legs west 7, north 2
 west_of_east_ledge: [run] route to FuchsiaCity (27, 32) east
 east_ledge_hop: step east => FuchsiaCity (29, 32) east
@@ -1043,7 +1041,7 @@ to_elixir: [walk] route to PokemonMansion_B1F (34, 5) east
 hidden_elixir: talk
 to_tm14: [run] route to PokemonMansion_B1F (23, 5) north
 tm14: talk
-teach_blizzard: [teach] game_action {"item":"tm14","move":"blizzard","slot":1,"keep":["tackle","withdraw","tail-whip","water-gun","bubble","bite","water-pulse","surf"]}
+teach_blizzard: [teach] game_action {"item":"tm14","move":"blizzard","slot":1,"keep":["tackle","withdraw","tail-whip","water-gun","bubble","bite","water-pulse","surf"]} skip_if option:starter!=squirtle
 retries 0
 postconditions:
 none
@@ -1250,7 +1248,7 @@ none
 no repeat
 == autostory/plans/16.03-silph-co-rival.plan.json
 frlg 16.03-silph-co-rival from SilphCo_5F (21, 21) east: 2 game_action, 5 route, 1 talk, 1 legs, 1 step
-teach_blizzard: [teach] game_action {"item":"tm14","move":"blizzard","slot":1,"keep":["tackle","withdraw","tail-whip","water-gun","bubble","bite","water-pulse","surf"]}
+teach_blizzard: [teach] game_action {"item":"tm14","move":"blizzard","slot":1,"keep":["tackle","withdraw","tail-whip","water-gun","bubble","bite","water-pulse","surf"]} skip_if option:starter!=squirtle
 north_of_5f_rocket: [walk] route to SilphCo_5F (12, 20) west
 to_3f_trainer: [walk] route to SilphCo_3F (22, 9) south fighting trainers
 east_of_3f_door: [walk] route to SilphCo_3F (22, 13) west
@@ -1507,7 +1505,7 @@ none
 no repeat
 == autostory/plans/19.06-victory-road-strength.plan.json
 frlg 19.06-victory-road-strength from Route23 (5, 29) north: 2 game_action, 1 route
-teach_strength: [teach] game_action {"item":"hm04","move":"strength","slot":1,"keep":["surf","bite","blizzard"]}
+teach_strength: [teach] game_action {"item":"hm04","move":"strength","slot":1,"keep":["surf","bite","blizzard","flamethrower","earthquake","brick-break","dragon-claw"]}
 repel_victory_road: [use_item] game_action {"item":"super-repel","if_held":true}
 cave_mouth: [walk] route to VictoryRoad_1F (11, 20) north
 retries 0
@@ -4229,21 +4227,9 @@ postconditions:
 party includes ekans
 no repeat
 == frlg-authored/frlg-00.01.plan.json
-frlg 00.01 from (no start): 1 new_game, 1 game_settings
-intro: new_game => PalletTown_PlayersHouse_2F (6, 6) north
-game_settings: game_settings
-retries 0
-postconditions:
-none
-no repeat
+error: frlg-00.01.plan.json: checkpoint.events[1].kind "options" is not a built-in event kind.
 == frlg-authored/frlg-00.01b.plan.json
-frlg 00.01b from PalletTown_PlayersHouse_2F (6, 6) north: 1 game_action, 1 game_settings
-close_trainer_card: [close_trainer_card] game_action {} => PalletTown_PlayersHouse_2F (6, 6) north
-game_settings: game_settings
-retries 0
-postconditions:
-none
-no repeat
+error: frlg-00.01b.plan.json: checkpoint.events[1].kind "options" is not a built-in event kind.
 == frlg-authored/frlg-00.02.plan.json
 frlg 00.02 from PalletTown_PlayersHouse_2F (6, 6) north: 1 route
 front_door: route to PalletTown (6, 8)

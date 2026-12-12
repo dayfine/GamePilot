@@ -94,11 +94,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.roaming_rng --from 00-celio-west --to 02-roamer-catch --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.roaming_rng --from 00-celio-west --to 04-back-to-celio --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 02-roamer-catch --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 02-roamer-catch
+sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 04-back-to-celio --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 04-back-to-celio
 ```
 <!-- /generated -->
 
@@ -110,8 +110,10 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 | 00-celio-west | From below Celio with the Sapphire: to his west, a lead of level 23 to 50, saved for the roaming RNG |
 | 01-roaming-rng | Beside Celio with the Sapphire: hard reset timed for a shiny roaming legendary, ferry and Fly to Celadon City, find it on Route 7, visual shiny check, flee the shiny so the save keeps it roaming |
 | 02-roamer-catch | From the hunt's save, a Lv 100 Haunter in the party: Fly to Celadon City, Haunter leads, find the shiny roamer again with no Repel, Mean Look, Night Shade, Hypnosis, Luxury Balls |
+| 03-leave-celio | From Celio's west, the Sapphire not handed over: the Seagallop to Vermilion, saved there |
+| 04-back-to-celio | From anywhere outdoors in Kanto: Fly to Vermilion, the Seagallop to One Island, below Celio |
 
-<!-- plans: 24d8e70e0809 -->
+<!-- plans: 72306a9fd8dc -->
 <!-- /generated -->
 
 1. **Target search:** finds the earliest shiny advance between 3300 and 8000 for your TID and SID

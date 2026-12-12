@@ -27,7 +27,7 @@
           "item": "hm04",
           "move": "strength",
           "slot": 1,
-          "keep": ["surf", "bite", "blizzard"]
+          "keep": ["surf", "bite", "blizzard", "flamethrower", "earthquake", "brick-break", "dragon-claw"]
         },
         "why": "HM04 Strength in place of Water Pulse, as pokeguy at Victory Road (PokemonSimulation docs/progression/pokeguy-moves.md: Strength, Surf, Bite, Blizzard; docs/battles/pokeguy-conditions.md, the move-learning table: STRENGTH replaces WATER_PULSE); an HM, so not a one-shot TM; keep list: Surf, Bite and Blizzard stay and the one other move (Water Pulse) goes; fails if none or several are outside the list. The Rainbow Badge it needs is 14.04's"
       },
