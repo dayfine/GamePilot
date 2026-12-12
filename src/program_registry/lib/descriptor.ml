@@ -8,6 +8,7 @@ type rules =
   | Plza_story
   | Pokemon_home
   | Pokemon_home_dex_sync_sv
+  | Pokemon_home_team_check_sv
   | Sv_dex_rewards
   | Plza_gifts
   | Switch_delete_save

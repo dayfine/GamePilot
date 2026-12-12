@@ -68,7 +68,8 @@ let bad_plans () =
                   | Error e -> Some (file ^ ": " ^ e))
             | Bdsp_underground | Bdsp_static_rng | Bdsp_battle_catch ->
                 bdsp_plan_error
-            | Sv_story | Pokemon_home_dex_sync_sv | Sv_dex_rewards -> (
+            | Sv_story | Pokemon_home_dex_sync_sv | Pokemon_home_team_check_sv
+            | Sv_dex_rewards -> (
                 fun file ->
                   match Sv_engine.Plan_decode.load file with
                   | Ok _ -> None

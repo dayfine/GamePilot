@@ -44,6 +44,7 @@
   gamepilot.plza_autostory_series
   gamepilot.sv_autostory_series
   gamepilot.sv_dex_sync_series
+  gamepilot.sv_home_team_check_series
   gamepilot.sv_dex_rewards_series
   gamepilot.swsh_autostory_series
   gamepilot.plza_checkpoint_series

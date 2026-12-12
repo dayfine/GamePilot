@@ -61,4 +61,36 @@ let sv_dex_sync =
     console_states = home_states;
   }
 
-let all = [ plza_bank_home; sv_dex_sync ]
+let home_box_total = 300
+
+let check_sv_team_options : Run_options.declared list =
+  [
+    dex_sync_sv_game_decl;
+    {
+      key = "box";
+      value = Int_range (1, home_box_total);
+      presence = Default "91";
+      doc = "The HOME box whose first row holds the team (91 when not given).";
+    };
+  ]
+
+let sv_team_check =
+  {
+    id = "pokemon_home.check-sv-team";
+    game;
+    name = "Check SV Team in HOME";
+    category = Storage;
+    description =
+      "Checks that the first row of a Pokémon HOME box holds the late-game SV \
+       team (Skeledirge, Iron Hands, Sylveon, Gholdengo, Azumarill, \
+       Annihilape), in any order; nothing is moved.";
+    doc = "docs/guide/pokemon_home/check-sv-team.md";
+    checkpoints = Some "src/games/pokemon/sv/programs/home_team_check/plans";
+    backends = [ Switch ];
+    viewport = Native;
+    rules = Pokemon_home_team_check_sv;
+    options = check_sv_team_options;
+    console_states = home_states;
+  }
+
+let all = [ plza_bank_home; sv_dex_sync; sv_team_check ]

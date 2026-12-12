@@ -1,0 +1,12 @@
+(library
+ (name sv_home_team_check)
+ (public_name gamepilot.sv_home_team_check)
+ (libraries
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.repo_io
+  gamepilot.run_options
+  gamepilot.engine_run
+  gamepilot.pokemon_home
+  gamepilot.sv_engine
+  gamepilot.sv_actions))

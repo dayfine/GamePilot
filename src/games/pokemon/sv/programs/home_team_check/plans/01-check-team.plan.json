@@ -1,0 +1,21 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "the late-game SV team's six species in a Pokémon HOME box row"
+  },
+  "checkpoint": {
+    "id": "01-check-team",
+    "title": "HOME box 91's first row holds the six team members",
+    "events": [
+      {
+        "id": "check_team",
+        "kind": "game_action",
+        "action": "check_team_in_home",
+        "why": "Pokémon HOME opened on Scarlet or Violet; icon templates harvested from the living dex's boxes, the box's first row read, its species compared with team.json as a set, and HOME closed unsaved"
+      }
+    ]
+  }
+}
