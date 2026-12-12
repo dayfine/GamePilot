@@ -78,12 +78,31 @@ let state_of_frame tr m : CS.t =
   in
   { s with medicines_left = medicines_left tr }
 
+(* What the HUD read at the action menu, for the log: the policy statuses,
+   chips and throws by it. *)
+let describe_read (s : CS.t) =
+  let hp =
+    Option.fold ~none:"unread"
+      ~some:(fun r -> Printf.sprintf "%.0f%%" (r *. 100.0))
+      s.foe_hp_ratio
+  and status =
+    match s.foe_status with
+    | None -> "unread"
+    | Some CS.Healthy -> "healthy"
+    | Some CS.Asleep -> "asleep"
+    | Some CS.Paralyzed -> "paralyzed"
+    | Some CS.Other_status -> "other status"
+  in
+  Printf.sprintf "FRLG catch: foe read HP %s, status %s" hp status
+
 let rec next_live_event ~log (battle : _ B.game_steps) cfg tr =
   ensure_probes tr;
   match battle.next_event ~timeout_ms:cfg.event_timeout_ms with
   | B.Action_menu ->
       tr.last_action_was_throw <- false;
-      Ok (CR.Action_menu (state_of_frame tr (Effects.read ())))
+      let state = state_of_frame tr (Effects.read ()) in
+      log (describe_read state);
+      Ok (CR.Action_menu state)
   | B.Use_next ->
       log "FRLG catch: answering YES to 'Use next POKéMON?'";
       battle.answer_use_next true;

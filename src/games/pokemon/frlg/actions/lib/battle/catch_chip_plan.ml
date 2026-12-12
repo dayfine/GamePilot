@@ -131,12 +131,44 @@ let share (c : chipper) (foe : side) ~base ~types move_slot
     hits = hits ~of_hp (hit high) m;
   }
 
-let chip_move t c foe ~base ~types move_slot slug =
+(* Damage the game sets whatever the stats (pret's data/battle_scripts_1.s:
+   [dmgtolevel] for Night Shade and Seismic Toss, [setword gBattleMoveDamage]
+   20 for Sonic Boom and 40 for Dragon Rage): no roll, no critical hit, and
+   [typecalc] still leaves an immune type (Ghost to Seismic Toss and Sonic
+   Boom, Normal to Night Shade) untouched. *)
+let sonic_boom_damage = 20
+let dragon_rage_damage = 40
+
+let fixed_damage ~level = function
+  | "level-damage" -> Some level
+  | "sonicboom" -> Some sonic_boom_damage
+  | "dragon-rage" -> Some dragon_rage_damage
+  | _ -> None
+
+let immune ~move_type (foe : side) =
+  List.mem T.Immune (T.matchups ~move_type ~defender:foe.types)
+
+(* Its one damage: it knocks the foe out only from that HP or less. *)
+let fixed_share (c : chipper) (foe : side) move_slot damage : CP.move =
+  let share = float_of_int damage /. float_of_int foe.stats.hp in
+  {
+    slot = c.slot;
+    move_slot;
+    least = share;
+    most = share;
+    hits = [ { share; chance = 1.0 } ];
+  }
+
+let chip_move t (c : chipper) foe ~base ~types move_slot slug =
   let* m = find "move" (Frlg_battle.Move_powers.find t.moves) slug in
-  match m.move_type with
-  | Some move_type when m.power > 1 && List.mem m.effect_name chip_effects ->
+  match (m.move_type, fixed_damage ~level:c.level m.effect_name) with
+  | Some move_type, Some damage ->
+      if immune ~move_type foe then Ok None
+      else Ok (Some (fixed_share c foe move_slot damage))
+  | Some move_type, None when m.power > 1 && List.mem m.effect_name chip_effects
+    ->
       Ok (Some (share c foe ~base ~types move_slot m move_type))
-  | Some _ | None -> Ok None
+  | Some _, None | None, _ -> Ok None
 
 let chip_moves t (c : chipper) (foe : foe) =
   let* entry = find "base stat" (BS.find t.base_stats) c.species in
