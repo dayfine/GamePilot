@@ -20,6 +20,7 @@ type waypoint = Sv_rules.Walk_args.waypoint = {
   stop_radius : float;
   confirm : bool;
   steady : bool;
+  aim : bool;
 }
 [@@deriving show]
 
@@ -427,6 +428,7 @@ let decode_cases =
                            stop_radius = 0.;
                            confirm = false;
                            steady = false;
+                           aim = false;
                          };
                          {
                            name = "cliff";
@@ -434,6 +436,7 @@ let decode_cases =
                            stop_radius = 8.;
                            confirm = false;
                            steady = false;
+                           aim = false;
                          };
                        ];
                    };
@@ -469,6 +472,7 @@ let decode_cases =
                            stop_radius = 0.;
                            confirm = true;
                            steady = false;
+                           aim = false;
                          };
                        ];
                    };
@@ -497,6 +501,37 @@ let decode_cases =
                            stop_radius = 0.;
                            confirm = false;
                            steady = true;
+                           aim = false;
+                         };
+                       ];
+                   };
+               until = None;
+             });
+    "an aim waypoint decodes"
+    >:: decodes_to "walk"
+          {|{"map": "alfornada", "by": "ride",
+             "route": [{"name": "ridge_mid", "to": [551, 491], "aim": true,
+                        "confirm": true}]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               wild_move = None;
+               path =
+                 Route
+                   {
+                     map = "alfornada";
+                     start = None;
+                     dash_from_px = None;
+                     waypoints =
+                       [
+                         {
+                           name = "ridge_mid";
+                           pin = { x = 551.; y = 491. };
+                           stop_radius = 0.;
+                           confirm = true;
+                           steady = false;
+                           aim = true;
                          };
                        ];
                    };
@@ -511,17 +546,21 @@ let decode_cases =
           {|{"map": "m", "by": "dash",
              "route": [{"name": "a", "to": [1, 2], "steady": true}]}|}
           "\"steady\" waypoints belong with by \"ride\".";
+    "an aim waypoint on foot refused"
+    >:: refused "walk"
+          {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "aim": true}]}|}
+          "\"aim\" waypoints belong with by \"ride\".";
     "a repeated name in a route with a confirm waypoint refused"
     >:: refused "walk"
           {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "confirm": true},
                                    {"name": "a", "to": [3, 4]}]}|}
-          "route names a twice; a route with a confirm waypoint names each \
-           waypoint once.";
+          "route names a twice; a route with a confirm or aim waypoint names \
+           each waypoint once.";
     "a waypoint's unknown field refused"
     >:: refused "walk"
           {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "stop": 1}]}|}
           "route[0].stop is not a waypoint field (name, to, radius, confirm, \
-           steady).";
+           steady, aim).";
     "route without map refused"
     >:: refused "walk" {|{"route": [{"name": "a", "to": [1, 2]}]}|}
           "map is missing.";
@@ -548,6 +587,7 @@ let decode_cases =
                            stop_radius = 0.;
                            confirm = false;
                            steady = false;
+                           aim = false;
                          };
                        ];
                    };
@@ -576,6 +616,7 @@ let decode_cases =
                            stop_radius = 0.;
                            confirm = false;
                            steady = false;
+                           aim = false;
                          };
                        ];
                    };
@@ -603,6 +644,7 @@ let decode_cases =
                            stop_radius = 0.;
                            confirm = false;
                            steady = false;
+                           aim = false;
                          };
                        ];
                    };
@@ -1569,6 +1611,7 @@ let battle_cases =
                            stop_radius = 0.;
                            confirm = false;
                            steady = false;
+                           aim = false;
                          };
                        ];
                    };
@@ -1597,6 +1640,7 @@ let battle_cases =
                            stop_radius = 0.;
                            confirm = false;
                            steady = false;
+                           aim = false;
                          };
                        ];
                    };
@@ -1934,6 +1978,7 @@ let dialog_if_any_cases =
                            stop_radius = 0.;
                            confirm = true;
                            steady = false;
+                           aim = false;
                          };
                        ];
                    };

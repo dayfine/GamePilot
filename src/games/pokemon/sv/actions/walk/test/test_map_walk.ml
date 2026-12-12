@@ -1197,6 +1197,7 @@ let confirm_walk n =
       stop_radius = 0.;
       confirm = true;
       steady = false;
+      aim = false;
     }
   in
   let res =
@@ -1844,6 +1845,70 @@ module Steered = struct
 
   (* A route east then south: a point beside the corner's second segment
      lies its distance from that segment, not from the first. *)
+  (* Aim points on a ride that holds a quarter too long: each leg is one
+     straight hold, the confirm's read is where the next leg aims from, and the
+     player never turns back to a pin it overshot. *)
+  let test_aim_points_never_step_back _ =
+    let c = console { x = 0.; y = 0. } in
+    let xs = ref [] in
+    let steps = map_steps c in
+    let steps =
+      {
+        steps with
+        walk_forward =
+          (fun ~hold_ms ->
+            ignore (steps.walk_forward ~hold_ms:(hold_ms * 5 / 4));
+            xs := c.at.x :: !xs;
+            hold_ms);
+      }
+    in
+    let route =
+      [
+        { (waypoint 0 (60., 0.)) with name = "ridge" };
+        { (waypoint 1 (120., 0.)) with name = "neck" };
+      ]
+    in
+    assert_that
+      (Sv_walk.Steered_route.walk_route steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~confirm:[ "ridge" ] ~aim:[ "ridge"; "neck" ] ~name:"test" ~by:Ride
+         route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.holds (equal_to 2);
+    let xs = List.rev !xs in
+    assert_that (List.sort Float.compare xs = xs) (equal_to true);
+    assert_that c.at.x (gt (module Float_order) 120.)
+
+  (* A wild battle that starts as an aim's full hold ends (a crowded cave):
+     it is fought before the confirm opens the map, which no battle allows. *)
+  let test_aim_fights_a_battle_before_its_confirm _ =
+    let c = console { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let held = ref 0 in
+    let steps =
+      {
+        steps with
+        walk_forward =
+          (fun ~hold_ms ->
+            let ms = steps.walk_forward ~hold_ms in
+            incr held;
+            if !held = 1 then c.in_battle <- true;
+            ms);
+        read_on_map =
+          (fun ~around ->
+            if c.in_battle then
+              Error (Engine_run.Failure.cause "map_failed" "in a battle")
+            else steps.read_on_map ~around);
+      }
+    in
+    let route = [ { (waypoint 0 (60., 0.)) with name = "ridge" } ] in
+    assert_that
+      (Sv_walk.Steered_route.walk_route steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~confirm:[ "ridge" ] ~aim:[ "ridge" ] ~name:"test" ~by:Ride route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.in_battle (equal_to false)
+
   let test_off_route_px _ =
     let route =
       Sv_walk.Route_course.make ~physics:Sv_walk.Map_walk.ride_physics
@@ -2193,6 +2258,9 @@ module Steered = struct
       >:: test_steady_ride_blocked_fails_soon;
       "a point beside the route lies its distance from the line"
       >:: test_off_route_px;
+      "aim points never step back" >:: test_aim_points_never_step_back;
+      "an aim fights a battle before its confirm"
+      >:: test_aim_fights_a_battle_before_its_confirm;
       "a 10-point route rides in one hold, released at the end"
       >:: test_ten_points_one_release;
       "the stick stays held between chunks" >:: test_stick_held_between_chunks;

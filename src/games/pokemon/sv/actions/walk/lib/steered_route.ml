@@ -8,6 +8,7 @@ type walk = {
   name : string;
   by : Stick_walk.Move_method.t;
   confirm : string list;
+  aim : string list;
   physics : Stick_walk.Move_physics.t;
   steady : Steady_ride.points option;
 }
@@ -24,13 +25,26 @@ let reads w : Walk_reads.game_steps =
 
 let steady_names w = match w.steady with Some s -> s.names | None -> []
 let is_steady w (p : Leg.waypoint) = List.mem p.name (steady_names w)
+let is_aim w (p : Leg.waypoint) = List.mem p.name w.aim
+let ms_per_s = 1000.
+
+(* An aim point's one straight hold: the distance to its pin at the ride's
+   speed. *)
+let aim_hold_ms (physics : Stick_walk.Move_physics.t) ~from (p : Leg.waypoint) =
+  int_of_float (Walk_reads.distance from p.pin /. physics.speed *. ms_per_s)
+
+(* Where an aim's confirm read put the ride: the next leg aims from here. *)
+let checked_at (p : Leg.waypoint) = function
+  | Arrival_check.Confirmed (Some q) | Elsewhere q -> q
+  | Confirmed None | Unconfirmed -> p.pin
 
 (* The points up to the first confirm one (it included) or before the first
-   steady one, and the rest: a ride stops at a confirm point to check it, and
-   rides a steady stretch in its own holds ({!Steady_ride}). *)
+   steady or aim one, and the rest: a ride stops at a confirm point to check
+   it, rides a steady stretch in its own holds ({!Steady_ride}) and reaches an
+   aim point in its own hold. *)
 let rec split_run w = function
   | [] -> ([], [])
-  | p :: _ as all when is_steady w p -> ([], all)
+  | p :: _ as all when is_steady w p || is_aim w p -> ([], all)
   | (p : Leg.waypoint) :: rest when List.mem p.name w.confirm -> ([ p ], rest)
   | p :: rest ->
       let run, after = split_run w rest in
@@ -110,6 +124,7 @@ let pin_before ~prev run passed =
 let rec go w ~prev ~pos ~resumes points =
   match (points, pos, w.steady) with
   | [], _, _ -> Ok (Some pos, false, 0)
+  | p :: rest, _, _ when is_aim w p -> aim w ~prev ~pos ~resumes p rest
   | p :: _, _, Some steady when is_steady w p ->
       ride_steady w steady ~prev ~pos ~resumes points
   | (p : Leg.waypoint) :: rest, None, _ -> (
@@ -169,6 +184,41 @@ and ride_steady w (steady : Steady_ride.points) ~prev ~pos ~resumes points =
   else if ends_confirmed w stretch then settle w ~prev ~resumes stretch rest at
   else go w ~prev:(last_pin ~prev stretch) ~pos:(Some at) ~resumes rest
 
+(* An aim point: one straight hold from where the ride is (the last read, or
+   the last aim's end), no corrections. A confirm on it reads where the hold
+   got to, and the route goes on from that read, never back to the pin. A
+   battle that cuts the hold resumes as any other ({!resume}). *)
+and aim w ~prev ~pos ~resumes (p : Leg.waypoint) rest =
+  let from = Option.value pos ~default:prev in
+  let heading = Leg.bearing from p.pin in
+  let hold_ms = aim_hold_ms w.physics ~from p in
+  log w
+    (Printf.sprintf "%s aim from %s, heading %.1f, hold %d ms." p.name
+       (Walk_reads.point_text (Some from))
+       heading hold_ms);
+  let* () = Map_walk.face w.map ~heading_deg:heading in
+  let held_ms = w.map.walk_forward ~hold_ms in
+  let at = Dead_reckoning.reckon w.physics from ~heading ~hold_ms:held_ms in
+  (* A battle can start as a full hold ends (a crowded cave): it is fought
+     before the confirm opens the map. *)
+  let* intr = w.map.check_interrupt () in
+  match intr with
+  | Continue when held_ms >= hold_ms -> aimed w ~resumes p rest ~at
+  | _ -> interrupted w ~prev ~resumes at (p :: rest) intr
+
+(* An aim point reached in full: read on the map if it is a confirm. *)
+and aimed w ~resumes (p : Leg.waypoint) rest ~at =
+  if List.mem p.name w.confirm then (
+    let* verdict =
+      Confirm_arrival.check (reads w) w.physics ~name:w.name p ~reckoned:1
+    in
+    let q = checked_at p verdict in
+    log w
+      (Printf.sprintf "%s checked at %s: the next leg aims from there." p.name
+         (Walk_reads.point_text (Some q)));
+    go w ~prev:p.pin ~pos:(Some q) ~resumes rest)
+  else go w ~prev:p.pin ~pos:(Some at) ~resumes rest
+
 (* The run's last point settled held: its arrival check or confirm. *)
 and settle w ~prev ~resumes run rest p =
   let before = List.filteri (fun i _ -> i < List.length run - 1) run in
@@ -182,6 +232,9 @@ and settle w ~prev ~resumes run rest p =
    battle the ride resumes from the route's nearest segment. *)
 and resume w ~prev ~resumes at points =
   let* intr = w.map.check_interrupt () in
+  interrupted w ~prev ~resumes at points intr
+
+and interrupted w ~prev ~resumes at points intr =
   match (intr, points) with
   | (Talk_started | Battle_started), _ -> Ok (Some (Some at), true, 0)
   | _, [] -> Ok (Some (Some at), false, 0)
@@ -210,9 +263,12 @@ let walk w ~start waypoints =
         ~prev:(Option.value first ~default:p.pin)
         ~pos:first ~resumes:0 waypoints
 
-let walk_route ?start ?(confirm = []) ?steady map rider ~name ~by waypoints =
+let walk_route ?start ?(confirm = []) ?(aim = []) ?steady map rider ~name ~by
+    waypoints =
   let* physics = Map_walk.checked_physics by in
   let* walked =
-    walk { map; rider; name; by; confirm; physics; steady } ~start waypoints
+    walk
+      { map; rider; name; by; confirm; aim; physics; steady }
+      ~start waypoints
   in
   Arrival_check.at_walk_end ~name waypoints walked
