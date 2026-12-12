@@ -725,8 +725,8 @@ let policy_decisions =
                ~used_boot_offset_ms:0 ~used_ingame_offset:0 ~used_csf_offset:0.0)
             obs
         with
-        | None -> "none"
-        | Some (_, est) ->
+        | _, None -> "none"
+        | _, Some est ->
             (* One seed row late: one frame back. *)
             let expected_boot =
               -Float.to_int
@@ -802,8 +802,8 @@ let policy_decisions =
                ~used_boot_offset_ms:0 ~used_ingame_offset:0 ~used_csf_offset:0.0)
             obs
         with
-        | None -> "none"
-        | Some (_cal, est) ->
+        | _, None -> "none"
+        | _cal, Some est ->
             let _, cals =
               Wild_rng_plan.calibrated_model ~boot_offset_ms:est.boot_offset_ms
                 ~ingame_offset:est.ingame_offset Frlg_rng.Rng_timings.switch

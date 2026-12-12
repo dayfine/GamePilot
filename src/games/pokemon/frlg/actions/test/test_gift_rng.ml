@@ -445,7 +445,7 @@ let test_miss_calibration () =
     Float.to_int
       (Float.round Frlg_rng.Rolling_calibrator.default_frame_duration_ms)
   in
-  let _, est = Option.get delta in
+  let est = Option.get (snd delta) in
   check_eq ~show:string_of_int "calibrated boot_offset_ms"
     (-expected_delay_delta) est.boot_offset_ms;
   check_eq ~show:string_of_int "calibrated ingame_offset" (-25)

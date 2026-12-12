@@ -21,7 +21,12 @@ val start :
     for an unknown [frame_model]). *)
 
 val boot_offset_ms : t -> int
-(** The boot offset in ms the next attempt uses. *)
+(** The calibrated boot offset in ms. *)
+
+val attempt_boot_offset_ms : t -> int
+(** The boot offset in ms the next attempt presses with: {!boot_offset_ms} plus
+    the seed bump while misses are uncertain
+    ({!Rng_miss_calibration.attempt_boot_offset_ms}). *)
 
 val ingame_offset : t -> int
 (** The in-game offset in advances the next attempt uses (CSF included). *)
@@ -40,5 +45,5 @@ val record :
   t
 (** Reports a non-shiny claim's miss
     ({!Rng_miss_calibration.report_and_calibrate} with its [Rolling] correction)
-    and returns the offsets for the next attempt; [t] unchanged when no hit is
-    found or the miss is an outlier. *)
+    and returns the offsets for the next attempt; the offsets unchanged when
+    nothing was committed (no hit, an outlier, or a miss kept uncertain). *)

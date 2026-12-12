@@ -477,7 +477,26 @@ let test_csf_half_frame_bump () =
   check_eq ~show:string_of_int "one past: in-game mean" 21 est.ingame_offset;
   check_eq ~show "one past: csf -0.5" (-0.5) est.csf_offset
 
+(* get_advances_radius: 1024 halved per miss in the window, at least 4. *)
+let test_advances_radius () =
+  let window n =
+    Rolling_calibrator.carry Rolling_calibrator.empty
+      (List.init n (fun _ ->
+           {
+             Rolling_calibrator.implied_boot_offset_ms = 0.0;
+             implied_ingame_offset = 0;
+           }))
+  in
+  List.iter
+    (fun (n, radius) ->
+      check_eq ~show:string_of_int
+        (Printf.sprintf "advances radius after %d misses" n)
+        radius
+        (Rolling_calibrator.advances_radius (window n)))
+    [ (0, 1024); (1, 512); (3, 128); (7, 8); (8, 4); (10, 4) ]
+
 let () =
+  test_advances_radius ();
   test_jitter_spike_damping ();
   test_window_cap_at_10 ();
   test_advance_convergence ();

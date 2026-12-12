@@ -3,7 +3,9 @@
 
     A non-shiny Summary reading is searched for among nearby seeds and advances
     ({!Frlg_rng.Rng_miss_search}); the miss is logged and its correction may be
-    persisted ({!Frlg_rng.Switch_rng_calibration.record_timing_miss}). *)
+    persisted. A miss matching several states is resolved across attempts as the
+    fork's [update_history] ([PokemonFRLG_RngCalibration.cpp],
+    {!Frlg_rng.Rng_uncertain_history}). *)
 
 type summary_miss = {
   species : string option;
@@ -89,6 +91,12 @@ val rolling :
   correction
 (** A {!correction} with the offsets the attempt used. *)
 
+val attempt_boot_offset_ms : Frlg_rng.Rolling_calibrator.t -> int -> int
+(** The boot offset the next attempt presses with: the calibrated one plus the
+    fork's seed bump while misses are uncertain
+    ({!Frlg_rng.Rng_uncertain_history.seed_bump_frames}, one frame a row). Pass
+    the calibrated one, unbumped, to {!rolling}. *)
+
 val report_and_calibrate :
   log:(string -> unit) ->
   label:string ->
@@ -98,8 +106,8 @@ val report_and_calibrate :
   ?persistence:persistence ->
   correction ->
   Frlg_rng.Rng_miss_search.observation ->
-  (Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate) option
-(** Logs the observation and miss report. Uses the closest hit to correct the
-    timing, optionally persisting the resulting change and the accepted miss
-    (the console's miss history keeps the rolling window). Returns [None] when
-    no hit is found or the rolling correction rejects the hit as an outlier. *)
+  Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate option
+(** Logs the miss, then {!Frlg_rng.Rng_uncertain_history.update} (forced): an
+    ambiguous miss waits in the calibrator; a decided one commits every waiting
+    attempt's hit to the window and persists them. The estimate is [None] when
+    nothing was committed. [correction] holds unbumped offsets. *)

@@ -524,7 +524,7 @@ let test_method1_rolling_miss_calibration () =
          ~used_ingame_offset:0 ~used_csf_offset:0.0)
       obs
   in
-  let _cal, est = Option.get res in
+  let est = Option.get (snd res) in
   let expected_boot = -(delays.(miss_idx) - tgt.table_delay_ms) in
   check_eq ~show:string_of_int "rolling sample_count" 1 est.sample_count;
   check_eq ~show:string_of_int "rolling boot_offset_ms" expected_boot

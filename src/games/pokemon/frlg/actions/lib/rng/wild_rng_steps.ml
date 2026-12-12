@@ -176,7 +176,7 @@ let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence ~label
   match P.slots plan with
   | Error e ->
       log (label ^ " miss search skipped: " ^ e);
-      None
+      (calibrator, None)
   | Ok slots ->
       let encounter : Rng_miss_calibration.encounter =
         Wild { slots; super_rod = plan.encounter_method = P.Super_rod }
