@@ -134,16 +134,20 @@ and destination list, comes with the first program that flies.
   (`Ability_gate`).
 
 - **Steady stretches**: on a ride, an SV waypoint may set `"steady": true` when the leg into it
-  runs along a narrow stretch, such as a ridge over the sea (12.02 on south_province_six), where
-  minimap and map reads jump 25 to 100 px and a long hold from a bad one rides into the water
-  (`Steady_ride`). A run of steady waypoints is not steered: the ride stands and reads until two
-  reads agree, each within 12 px of the route's line and not in the sea on the map's reference
-  (`Map_ground`: the sea is drawn a flat gray of 120 to 150); a map check counts as one read and is
-  refused the same way. Then it turns, standing, toward the point 20 px ahead on the line and holds
-  the stick at half tilt for at most the time the full ride takes to go 20 px, and reads again.
-  With no fix in 8 reads (two of them map checks) the walk fails `steady_no_fix` rather than
-  move. The ride's speed at half tilt is not measured yet; holds are sized at the full speed, so
-  they fall short rather than overshoot.
+  runs along a narrow stretch, such as a ridge over the sea, where minimap and map reads jump
+  25 to 100 px and a long hold from a bad one rides into the water (`Steady_ride`). A run of
+  steady waypoints is not steered: the ride stands and reads until two reads agree, each near the
+  route's line and not in the sea by the map's reference (`Map_ground` decides land or sea); a
+  map check counts as one read and is refused the same way. From that fix it aims a short step
+  ahead on the line, never past the next point, and holds the left stick at a reduced tilt,
+  pointed at the target relative to the camera's heading, as a player would: the camera stays
+  put, and turns toward the target only when the minimap's N does not read. A steady point is
+  passed within its own small radius. A hold whose fix lies where it began was blocked (a
+  signpost, a rock): the ride steps aside, left and right in turn, and fails `steady_blocked`
+  after a few blocked holds in a row. When no two reads agree, it takes up to three short blind
+  steps from the reckoned position, each of at most 10 px, reading after each; only then does it
+  fail `steady_no_fix`. The ride's speed at the reduced tilt is not measured yet; holds are sized
+  at the full ride's speed, so they fall short rather than overshoot.
 
 ## The fallback
 
