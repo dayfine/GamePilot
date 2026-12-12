@@ -313,6 +313,20 @@
   gamepilot.frlg_checkpoints))
 
 (test
+ (name test_catcher_need)
+ (modules test_catcher_need)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.pokemon_engine
+  gamepilot.room_policy
+  gamepilot.frlg_actions
+  gamepilot.frlg_checkpoints))
+
+(test
  (name test_spore_lead)
  (modules test_spore_lead)
  (preprocess

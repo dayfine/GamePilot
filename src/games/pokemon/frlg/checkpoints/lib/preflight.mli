@@ -19,6 +19,10 @@ val needs :
     the declared preconditions, then the party, the money, the items, the place.
     [Error] for declared preconditions or plan args that do not decode. *)
 
+val catchers : Pokemon_engine.Plan.t list -> (need list, string) result
+(** {!Catcher_needs.of_plans}: the catchers the plans' [roamer_catch] events
+    need, which the pre-flight of a run checks before its first checkpoint. *)
+
 type read = Need_check.read = {
   observed : Pokemon_engine.Postcondition_check.observed;
   place : Frlg_readers.Start_frame.difference option;
