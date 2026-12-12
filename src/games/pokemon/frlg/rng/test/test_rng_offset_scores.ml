@@ -214,6 +214,35 @@ let hunt_tests =
       assert_that (Sys.time () -. start) (lt (module Seconds) 10.0) );
   ]
 
+(* An aim a miss left unchanged would land on the same Raikou: the next
+   attempt times another target (Rolling_calibrator.exclusions_after_miss). *)
+let aim_tests =
+  let after est =
+    Rolling_calibrator.exclusions_after_miss
+      ~excluded:[ (1, 2) ]
+      ~target:(0xF492, 3758) ~used_boot_offset_ms:724 ~used_ingame_offset:(-468)
+      est
+  in
+  let estimate boot ingame : Rolling_calibrator.estimate =
+    {
+      boot_offset_ms = boot;
+      ingame_offset = ingame;
+      csf_offset = 0.0;
+      sample_count = 1;
+    }
+  in
+  [
+    ( "unchanged aim: the missed target excluded" >:: fun _ ->
+      assert_that
+        (after (Some (estimate 724 (-468))))
+        (equal_to [ (0xF492, 3758); (1, 2) ]) );
+    ( "nothing matched: the missed target excluded" >:: fun _ ->
+      assert_that (after None) (equal_to [ (0xF492, 3758); (1, 2) ]) );
+    ( "a moved aim keeps the target" >:: fun _ ->
+      assert_that (after (Some (estimate 741 (-468)))) (equal_to [ (1, 2) ]) );
+  ]
+
 let () =
   run_test_tt_main
-    ("rng_offset_scores" >::: unit_tests @ console_b_tests @ hunt_tests)
+    ("rng_offset_scores"
+    >::: unit_tests @ console_b_tests @ hunt_tests @ aim_tests)

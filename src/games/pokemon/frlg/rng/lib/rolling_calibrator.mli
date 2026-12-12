@@ -95,3 +95,14 @@ val next_csf : used_csf_offset:float -> advance_delta:int -> float
 (** The fork's CSF bump: a miss by one advance moves [used_csf_offset] half a
     frame against it ([-0.5] for [+1], [+0.5] for [-1]), remainder 2 frames
     (keeping its sign, as C's floating remainder); any other miss keeps it. *)
+
+val exclusions_after_miss :
+  excluded:(int * int) list ->
+  target:int * int ->
+  used_boot_offset_ms:int ->
+  used_ingame_offset:int ->
+  estimate option ->
+  (int * int) list
+(** The [(seed, advance)] targets the next attempt avoids: [excluded], plus the
+    missed [target] when the miss left the offsets unchanged (or matched
+    nothing): the same aim there tends to land on the same Pokémon again. *)

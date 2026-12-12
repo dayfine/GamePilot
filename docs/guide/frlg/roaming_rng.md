@@ -143,7 +143,8 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 On the Switch, each miss narrows down the console's timing: the next attempt aims where most misses
 agree. If the console lands within a couple of advances of where it aims, a hunt takes about 10 to
 12 attempts, roughly 2.5 hours. If it lands exactly where it aims, the shiny follows in under an
-hour once the calibration settles, in 3 or 4 attempts.
+hour once the calibration settles, in 3 or 4 attempts. When a miss leaves the aim unchanged, the
+next attempt times another target, so it does not catch the same roamer again.
 
 ## When it stops
 

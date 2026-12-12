@@ -184,6 +184,19 @@ let apply_rolling_update ~log st tgt (next_cal, (est : RC.estimate)) =
     skip_parity_locked ~log st tgt next_cal
   else st.calibrator := next_cal
 
+(* An aim a miss left unchanged tends to land on the same state again: time
+   another target ({!RC.exclusions_after_miss}). *)
+let keep_aim_moving ~log st (tgt : rng_target) est =
+  let before = !(st.excluded) in
+  st.excluded :=
+    RC.exclusions_after_miss ~excluded:before ~target:(tgt.seed, tgt.advance)
+      ~used_boot_offset_ms:!(st.boot_offset_ms)
+      ~used_ingame_offset:!(st.ingame_offset) est;
+  if List.length !(st.excluded) > List.length before then
+    log
+      (Printf.sprintf "%s: aim unchanged; next, a target other than %04X / %d."
+         (st.label ()) tgt.seed tgt.advance)
+
 let calibrated_shiny_at ~log st slot =
   let species = Capture_plan.target_name st.spec.capture.target in
   match check_summary ~log ~species ~slot ~read_miss:st.spec.is_switch with
@@ -195,9 +208,11 @@ let calibrated_shiny_at ~log st slot =
           ~calibrator:!(st.calibrator) ~used_boot_offset_ms:!(st.boot_offset_ms)
           ~used_ingame_offset:!(st.ingame_offset)
           ~used_csf_offset:!(st.csf_offset) miss
-      |> function
-        | next_cal, Some est -> apply_rolling_update ~log st tgt (next_cal, est)
-        | next_cal, None -> st.calibrator := next_cal );
+      |> fun (next_cal, est) ->
+        keep_aim_moving ~log st tgt est;
+        match est with
+        | Some est -> apply_rolling_update ~log st tgt (next_cal, est)
+        | None -> st.calibrator := next_cal );
       false
 
 (* A catch on a visual Not_shiny miss with the spec's calibration catch (its
