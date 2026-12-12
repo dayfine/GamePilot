@@ -141,13 +141,30 @@ let learn r i (rule : P.move_rule) known =
       update r i (fun o -> { o with learned = o.learned @ [ rule ] });
       Ok (log r i "learned %s" (P.describe_rule rule))
 
+(* Whether a rule's move to forget reads among the known ones and is not
+   kept. *)
+let usable r i known (rule : P.move_rule) =
+  match row_of known rule.replacing with
+  | Some row -> not (P.kept (policy r i) (Option.join (List.nth_opt known row)))
+  | None -> false
+
+(* Of the rules that learn the move offered, the first usable one; else the
+   first, which leaves the list saying why. *)
+let rule_offered r i known ~offered =
+  let rules =
+    List.filter (fun (x : P.move_rule) -> x.learn = offered) (policy r i).rules
+  in
+  match List.find_opt (usable r i known) rules with
+  | Some rule -> Some rule
+  | None -> P.rule_for rules ~offered
+
 let on_list r =
   let* i = current r in
   let { offered; known } = r.game_steps.read_list () in
   match offered with
   | None -> leave r i None "the move offered did not read"
   | Some move -> (
-      match P.rule_for (policy r i).rules ~offered:move with
+      match rule_offered r i known ~offered:move with
       | Some rule -> learn r i rule known
       | None -> leave r i offered ("no rule learns " ^ move))
 
