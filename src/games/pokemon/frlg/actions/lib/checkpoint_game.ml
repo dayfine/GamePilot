@@ -225,14 +225,14 @@ let battle_rng_and_save_actions t =
     ("wild_rng", wild_rng t);
     ("gift_rng", gift_rng t);
     ("static_rng", static_rng t);
+    ("egg_rng", egg_rng t);
     ("roamer_catch", roamer_catch t);
     ("save_game", save_game t);
     ("prepare_berry_pp", prepare_berry_pp t);
     ("mail_glitch_double_battle", double_battle t);
   ]
 
-(* [on_map:<map>] from the reckoned position (Skip_conditions.on_map); any
-   other flag is the config's game read. *)
+(* [on_map:<map>] from the reckoned position; any other flag: the game read. *)
 let where_now here map =
   match here with
   | Some m when m = map -> "on it"

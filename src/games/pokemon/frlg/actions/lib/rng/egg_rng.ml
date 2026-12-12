@@ -1,0 +1,99 @@
+module P = Egg_rng_plan
+
+type game_steps = {
+  prepare : unit -> bool;
+  make_held : unit -> unit;
+  collect_egg : unit -> unit;
+  hatch : unit -> bool;
+  shiny_at : int -> bool;
+  log : string -> unit;
+}
+
+type end_ =
+  | Prepared
+  | Prep_failed
+  | Held_made
+  | Shiny
+  | Not_shiny
+  | No_hatch
+  | Party_full
+
+type outcome = { end_ : end_; attempts : int }
+
+let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
+    (target : P.target) =
+  log ("Egg RNG: " ^ Frlg_rng.Egg_target.describe target.egg ^ ".");
+  let make_held () =
+    let t = target.held_timings in
+    Rng_reset.reset_and_submit ~log reset_mode
+      (Wild_rng_steps.title_presses t
+      @ Egg_presses.held_presses t @ Egg_presses.leave_day_care)
+  in
+  let collect_egg () =
+    let t = target.pickup_timings in
+    Rng_reset.reset_and_submit ~log reset_mode
+      (Wild_rng_steps.title_presses t @ Egg_presses.pickup_presses t);
+    Menu_input.mash Wire.B Egg_presses.pickup_mash_ms;
+    Menu_input.settle_back ~label:"egg rng pickup" ~log
+  in
+  let prepare () =
+    ignore (Roamer_repel.use ~log [ "max-repel" ] : string);
+    Egg_presses.daycare_steps ~log ()
+  in
+  {
+    prepare;
+    make_held;
+    collect_egg;
+    hatch = Egg_presses.hatch ~log;
+    shiny_at = Wild_rng_steps.shiny_at ~log ~species:plan.species;
+    log;
+  }
+
+let pickup_attempt steps ~slot ~attempt ~total =
+  steps.log (Printf.sprintf "Egg RNG pickup (attempt %d/%d)" attempt total);
+  steps.collect_egg ();
+  if not (steps.hatch ()) then No_hatch
+  else if steps.shiny_at slot then Shiny
+  else Not_shiny
+
+let run_pickups steps ~attempts ~party =
+  let slot = party + 1 in
+  let rec loop n =
+    if n > attempts then { end_ = Not_shiny; attempts = n - 1 }
+    else
+      match pickup_attempt steps ~slot ~attempt:n ~total:attempts with
+      | Not_shiny -> loop (n + 1)
+      | end_ -> { end_; attempts = n }
+  in
+  loop 1
+
+let run steps (plan : P.plan) ~party =
+  match plan.phase with
+  | P.Prep ->
+      let end_ = if steps.prepare () then Prepared else Prep_failed in
+      { end_; attempts = 1 }
+  | P.Held ->
+      steps.make_held ();
+      { end_ = Held_made; attempts = 1 }
+  | P.Pickup when party >= Capture.party_size ->
+      { end_ = Party_full; attempts = 0 }
+  | P.Pickup -> run_pickups steps ~attempts:(max 1 plan.attempts) ~party
+
+let failure_code = function
+  | Prepared | Held_made | Shiny -> None
+  | Prep_failed -> Some "egg_rng_prep_failed"
+  | Not_shiny -> Some "egg_rng_not_shiny"
+  | No_hatch -> Some "egg_rng_no_hatch"
+  | Party_full -> Some "egg_rng_party_full"
+
+let message r =
+  match r.end_ with
+  | Prepared -> "Egg RNG: 254 steps taken since the drop-off; save next."
+  | Prep_failed -> "Egg RNG: the Max Repel's end never showed."
+  | Held_made -> "Egg RNG: held step taken (not verified); save next."
+  | Shiny ->
+      Printf.sprintf "Egg RNG: the egg hatched shiny (attempt %d)." r.attempts
+  | Not_shiny ->
+      Printf.sprintf "Egg RNG: no shiny egg after %d attempt(s)." r.attempts
+  | No_hatch -> "Egg RNG: the egg did not hatch in 45 minutes."
+  | Party_full -> "Egg RNG: the party is full; the egg needs a slot."
