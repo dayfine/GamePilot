@@ -2,8 +2,8 @@
    Frlg_rng.Rng_miss_history (age and length limits, the window in a run's
    terms), its place in Switch_rng_calibration's version 3 file (load/save
    round trip, version 2 and 1 files read with no history, record_timing_miss
-   appending at the offsets the attempt used), and
-   Rolling_calibrator.carry. *)
+   appending at the offsets the attempt used, with its candidates), and
+   Rolling_calibrator.carry (the window and the offset scores). *)
 
 open OUnit2
 open Matchers
@@ -16,12 +16,14 @@ type history_sample = H.sample = {
   boot_offset_ms : float;
   ingame_offset : int;
   recorded_at_s : float;
+  candidates : (float * int) list;
 }
 [@@deriving test_matcher]
 
 type window_sample = RC.sample = {
   implied_boot_offset_ms : float;
   implied_ingame_offset : int;
+  candidates : (float * int) list;
 }
 [@@deriving test_matcher]
 
@@ -34,17 +36,19 @@ let sample ?(age_days = 0.0) boot ingame : H.sample =
     boot_offset_ms = boot;
     ingame_offset = ingame;
     recorded_at_s = now_s -. (age_days *. day_s);
+    candidates = [];
   }
 
 (* A history sample with these offsets, whenever recorded. *)
 let offsets boot ingame =
   match_history_sample ~boot_offset_ms:(float_equal boot)
     ~ingame_offset:(equal_to ~printer:string_of_int ingame)
-    ~recorded_at_s:__
+    ~recorded_at_s:__ ~candidates:__
 
 let in_run boot ingame =
   match_window_sample ~implied_boot_offset_ms:(float_equal boot)
     ~implied_ingame_offset:(equal_to ~printer:string_of_int ingame)
+    ~candidates:__
 
 let history = [ sample 363.0 (-99); sample ~age_days:1.0 351.5 (-98) ]
 let history_offsets = [ offsets 363.0 (-99); offsets 351.5 (-98) ]
@@ -140,7 +144,12 @@ let version_tests =
 (* The attempt used boot 354 / in-game -99 (the saved ones); the miss implied
    boot 345.5 / in-game -97. *)
 let miss window_size : H.miss =
-  { boot_shift_ms = -8.5; ingame_shift = 2; window_size }
+  {
+    boot_shift_ms = -8.5;
+    ingame_shift = 2;
+    candidate_shifts = [ (-8.5, 2); (25.0, -300) ];
+    window_size;
+  }
 
 let history_of (e : C.entry) = C.miss_history ~now_s e Static_poke_flute
 
@@ -179,40 +188,81 @@ let record_tests =
 (* A plan whose base offsets are 100 ms / 5 advances: the run uses 454 / -94. *)
 let window = H.window ~boot_base_ms:100 ~ingame_base:5 (history_of entry)
 
+let carried =
+  RC.carry RC.empty ~origin_boot_offset_ms:454 ~origin_ingame_offset:(-94)
+
 let record_near cal ~seed_delta_frames ~advance_delta =
   RC.record cal ~used_boot_offset_ms:454 ~used_ingame_offset:(-94)
-    ~used_csf_offset:0.0 ~seed_delta_frames ~advance_delta
+    ~used_csf_offset:0.0
+    ~hits:[ (seed_delta_frames, advance_delta) ]
 
-let estimate_of = function
-  | RC.Accepted { estimate; _ } -> Some estimate
-  | Rejected_outlier _ -> None
+let estimate_is expected =
+  is_some_and
+    (field
+       (fun (_, (e : RC.estimate)) ->
+         (e.sample_count, e.boot_offset_ms, e.ingame_offset))
+       (equal_to expected))
+
+let with_candidates =
+  { (sample 363.0 (-99)) with candidates = [ (363.0, -99); (380.0, 200) ] }
+
+let candidate_tests =
+  [
+    ( "candidates round trip" >:: fun _ ->
+      assert_that
+        (H.of_json ~ctx:"h" (H.to_json [ with_candidates ]))
+        (equal_to (Ok [ with_candidates ])) );
+    ( "a recorded miss keeps its candidates at the offsets used" >:: fun _ ->
+      with_temp_path (fun path ->
+          let _ = C.save ~path [ ("console-b", entry) ] in
+          assert_that
+            (C.record_timing_miss ~path ~console_id:"console-b" ~miss:(miss 3)
+               ~now_s Static_poke_flute ~boot_delta_ms:0 ~ingame_delta:0 ())
+            (is_ok_and_holds
+               (field history_of
+                  (matching
+                     (fun l -> List.nth_opt l 0)
+                     (field
+                        (fun (s : H.sample) -> s.candidates)
+                        (equal_to [ (345.5, -97); (379.0, -399) ])))))) );
+    ( "a malformed candidate is an error" >:: fun _ ->
+      assert_that
+        (H.of_json ~ctx:"h"
+           (json
+              {|[{"boot_offset_ms": 1.0, "ingame_offset": 2,
+                  "recorded_at_s": 3.0, "candidates": [[1.0]]}]|}))
+        (is_error_and_holds (contains_substring "candidates")) );
+  ]
 
 let carry_tests =
   [
     ( "the window in the run's terms" >:: fun _ ->
       assert_that window
         (elements_are [ in_run 463.0 (-94); in_run 451.5 (-93) ]) );
-    ( "a carried window holds the saved misses" >:: fun _ ->
-      assert_that (RC.count (RC.carry RC.empty window)) (count 2) );
-    ( "a first miss averages with the carried ones" >:: fun _ ->
+    ( "a carried window holds the saved misses, and the scores them" >:: fun _ ->
+      let cal = carried window in
+      assert_that (RC.count cal) (count 2);
       assert_that
-        (record_near (RC.carry RC.empty window) ~seed_delta_frames:0
-           ~advance_delta:1)
-        (matching estimate_of
-           (field
-              (fun (e : RC.estimate) ->
-                (e.sample_count, e.boot_offset_ms, e.ingame_offset))
-              (equal_to (3, 456, -94)))) );
-    ( "a far first miss drops the carried window" >:: fun _ ->
+        (Rng_offset_scores.misses (RC.scores cal))
+        (elements_are [ size_is 1; size_is 1 ]) );
+    ( "a first miss joins the carried scores" >:: fun _ ->
       assert_that
-        (record_near (RC.carry RC.empty window) ~seed_delta_frames:60
-           ~advance_delta:0)
-        (matching estimate_of
-           (field (fun (e : RC.estimate) -> e.sample_count) (count 1))) );
+        (record_near (carried window) ~seed_delta_frames:0 ~advance_delta:1)
+        (estimate_is (3, 454, -94)) );
+    ( "a carried sample's candidates all join the scores" >:: fun _ ->
+      let w = H.window ~boot_base_ms:0 ~ingame_base:0 [ with_candidates ] in
+      assert_that
+        (Rng_offset_scores.misses (RC.scores (carried w)))
+        (elements_are [ size_is 2 ]) );
+    ( "a far first miss keeps the carried misses" >:: fun _ ->
+      assert_that
+        (record_near (carried window) ~seed_delta_frames:60 ~advance_delta:0)
+        (is_some_and
+           (field (fun (_, (e : RC.estimate)) -> e.sample_count) (count 3))) );
   ]
 
 let () =
   run_test_tt_main
     ("rng_miss_history"
-    >::: fresh_tests @ store_tests @ version_tests @ record_tests @ carry_tests
-    )
+    >::: fresh_tests @ store_tests @ version_tests @ record_tests
+         @ candidate_tests @ carry_tests)

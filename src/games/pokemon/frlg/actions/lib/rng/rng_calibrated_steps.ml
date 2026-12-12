@@ -153,10 +153,7 @@ let next_target st =
   incr st.attempt;
   if !(st.attempt) = 1 then Ok !(st.target)
   else
-    st.spec.find_target
-      ~boot_offset_ms:
-        (Rng_miss_calibration.attempt_boot_offset_ms !(st.calibrator)
-           !(st.boot_offset_ms))
+    st.spec.find_target ~boot_offset_ms:!(st.boot_offset_ms)
       ~ingame_offset:!(st.ingame_offset) ~csf_offset:!(st.csf_offset)
       ~exclude_targets:!(st.excluded)
 

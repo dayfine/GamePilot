@@ -338,11 +338,11 @@ let test_frame_model_auto_selection () =
   check_eq ~show:Fun.id "gift_rng explicit switch preserved on mgba" "switch"
     gift_explicit_switch.frame_model
 
-(* The fork's get_calibrations: the next offsets are the mean over the misses,
-   not the last miss alone. The same hit twice (seed +1 frame, advance +25)
-   moves the offsets by the whole miss, then by half of it more (the last miss
-   alone would give boot -34, in-game -50). *)
-let test_rolling_mean ~plan ~goal obs =
+(* The offset scores, not the fork's mean: the same hit twice (seed +1 frame,
+   advance +25) from the moved aim implies an offset twice as far, which no
+   miss shares; the first, nearer the start (the prior), keeps the offsets
+   (the fork's mean would give boot -25, in-game -38). *)
+let test_repeated_miss ~plan ~goal obs =
   let record cal =
     Gift_calibration.record ~log:ignore ~label:"Gift RNG"
       ~species:plan.Gift_rng.species ~target:goal cal obs
@@ -362,7 +362,7 @@ let test_rolling_mean ~plan ~goal obs =
       (Gift_calibration.ingame_offset c)
   in
   check "one miss" ~boot:(-17) ~ingame:(-25) once;
-  check "the same miss again: the mean" ~boot:(-25) ~ingame:(-38) twice
+  check "the same miss again: kept" ~boot:(-17) ~ingame:(-25) twice
 
 let test_miss_calibration () =
   let fallback : Wild_rng_plan.trainer_ids =
@@ -468,7 +468,7 @@ let test_miss_calibration () =
     (Frlg_rng.Switch_rng_calibration.ingame_offset persisted Gift);
   check_eq ~show:string_of_int "wild ingame_offset untouched" 0
     (Frlg_rng.Switch_rng_calibration.ingame_offset persisted Wild);
-  test_rolling_mean ~plan ~goal obs;
+  test_repeated_miss ~plan ~goal obs;
   if Sys.file_exists cal_path then Sys.remove cal_path
 
 let test_attempt_logging () =

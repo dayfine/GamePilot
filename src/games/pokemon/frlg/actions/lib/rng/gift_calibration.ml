@@ -25,10 +25,6 @@ let start ?persistence ~frame_model ~boot_offset_ms ~ingame_offset () =
   { calibrator; boot_offset_ms; ingame_offset; csf_offset }
 
 let boot_offset_ms t = t.boot_offset_ms
-
-let attempt_boot_offset_ms t =
-  Rng_miss_calibration.attempt_boot_offset_ms t.calibrator t.boot_offset_ms
-
 let ingame_offset t = t.ingame_offset
 let csf_offset t = t.csf_offset
 

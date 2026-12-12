@@ -1,61 +1,42 @@
-(** 10-attempt rolling-average RNG timing calibrator.
-
-    Port of the rolling calibration history from
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp]. Where
-    it differs: the seed offset is in ms, one boot moving the next by [1 / N];
-    outliers are rejected once the window holds a miss of this run; a window may
-    start from earlier runs' misses ({!carry}); [ingame_offset] is one
-    whole-advance mean; uncertain attempts ride along ({!uncertain}); the fork's
-    egg-only CSF-first calibration is not ported. *)
+(** A Switch hunt's timing calibration across misses: the offset scores
+    ({!Rng_offset_scores}) and a 10-miss window kept for the console's history
+    and the parity lock. Started as a port of the rolling history in
+    [PokemonFRLG_RngCalibration.cpp]; deliberately differs: the next offsets are
+    the scores' best, not the window's mean; every matched state counts (the
+    fork votes first); no outlier rejection; the search radius stays 1024. *)
 
 type sample = {
   implied_boot_offset_ms : float;
-      (** Implied ideal [boot_offset_ms] for this attempt:
+      (** Implied ideal [boot_offset_ms] for the state nearest the grid's best
+          offset:
           [float_of_int used_boot_offset_ms -. float_of_int seed_delta_frames *.
            frame_duration_ms]. *)
   implied_ingame_offset : int;
-      (** Implied ideal [ingame_offset] for this attempt:
+      (** Its implied ideal [ingame_offset]:
           [used_ingame_offset - advance_delta]. *)
+  candidates : (float * int) list;
+      (** Every matched state's implied [(boot_offset_ms, ingame_offset)], this
+          one included; [[]] stands for this one alone (a history saved before
+          candidates were kept). *)
 }
-(** One accepted calibration observation in the rolling window. *)
+(** One miss in the window. *)
 
 type estimate = {
   boot_offset_ms : int;
-      (** Rounded mean of [implied_boot_offset_ms] across the rolling window. *)
+      (** The origin's boot offset moved by the grid's best frames. *)
   ingame_offset : int;
-      (** Rounded mean of [implied_ingame_offset] across the rolling window (the
-          total advance calibration, CSF included); kept as used when the miss
-          hit the target advance. *)
+      (** The origin's in-game offset (CSF included) moved by the grid's best
+          advances. *)
   csf_offset : float;  (** The next CSF offset in frames, from {!next_csf}. *)
-  sample_count : int;
-      (** Number of samples currently in the rolling window ([1..max_history]).
-      *)
+  sample_count : int;  (** Misses in the window ([1..max_history]). *)
 }
-(** Next timing offsets computed from the rolling window. *)
+(** The offsets the next attempt aims with. *)
 
 type t
-(** Immutable rolling calibration history capped at [max_history] samples. *)
-
-(** Result of feeding one miss observation into {!record}. *)
-type outcome =
-  | Accepted of { state : t; estimate : estimate }
-      (** Observation was within outlier bounds; [state] holds the updated
-          rolling window and [estimate] gives the new rounded means. *)
-  | Rejected_outlier of { seed_delta_frames : int; advance_delta : int }
-      (** Observation exceeded {!max_seed_delta_frames} or {!max_advance_delta}
-          with samples from this run already in the window, and was ignored
-          without modifying it. *)
+(** The grid, its origin, and the window capped at [max_history] misses. *)
 
 val max_history_length : int
-(** Default rolling window cap ([10]). *)
-
-val max_seed_delta_frames : int
-(** Maximum accepted [abs seed_delta_frames] ([30]); larger misses are rejected
-    as outliers. *)
-
-val max_advance_delta : int
-(** Maximum accepted [abs advance_delta] ([50]); larger misses are rejected as
-    outliers. *)
+(** Default window cap ([10]). *)
 
 val min_parity_lock_samples : int
 (** Minimum number of recent samples ([3]) required to declare a parity lock. *)
@@ -64,64 +45,51 @@ val default_frame_duration_ms : float
 (** Frame duration in ms used to convert [seed_delta_frames] to milliseconds
     ({!Rng_timings.switch}[.frame_duration_ms], [≈ 16.6667 ms]). *)
 
-val create :
-  ?max_history:int ->
-  ?frame_duration_ms:float ->
-  ?max_seed_delta:int ->
-  ?max_advance_delta:int ->
-  unit ->
-  t
-(** Creates an empty rolling calibrator with configurable window cap (clamped to
-    at least [1]), frame duration, and outlier thresholds. *)
+val advances_radius : int
+(** [1024]: how far from the target advance a miss is searched, every miss (the
+    fork's [get_advances_radius] halves it per miss). *)
+
+val create : ?max_history:int -> ?frame_duration_ms:float -> unit -> t
+(** An empty calibration with the window cap (at least [1]) and frame duration.
+*)
 
 val empty : t
-(** Empty rolling calibrator with default settings ([max_history = 10], Switch
-    frame duration, outlier bounds [30] frames / [50] advances). *)
+(** Empty, with default settings. *)
 
 val count : t -> int
-(** Number of accepted samples currently retained in the rolling window. *)
-
-val advances_radius : t -> int
-(** The fork's [get_advances_radius] (PokemonFRLG_RngCalibration.cpp): how far
-    from the target advance a miss is searched, 1024 halved once per miss in the
-    window, at least 4. *)
+(** Misses in the window. *)
 
 val samples : t -> sample list
-(** Accepted samples in the rolling window, newest first. *)
+(** The window, newest first. *)
+
+val scores : t -> Rng_offset_scores.t
+(** The grid's misses, relative to the origin. *)
 
 val parity_locked : t -> bool
 (** [true] when the target advance looks unreachable on a 2-advance-per-frame
     console: nothing hit it, and the last {!min_parity_lock_samples} samples
     missed by [±1] from offsets that bracket it. *)
 
-val uncertain : t -> Rng_uncertain_history.t
-(** The attempts whose miss matched more than one state, not yet in the window
-    (empty at first). *)
-
-val with_uncertain : t -> Rng_uncertain_history.t -> t
-(** [t] with its uncertain attempts replaced. *)
-
 val reset : t -> t
-(** Clears all retained samples, advance observations and uncertain attempts
-    while keeping the calibrator's configuration. *)
+(** Clears the window, the advance observations, the grid and its origin, while
+    keeping the configuration. *)
 
-val carry : t -> sample list -> t
+val carry :
+  t -> origin_boot_offset_ms:int -> origin_ingame_offset:int -> sample list -> t
 (** [t] reset, its window holding [samples] (newest first) carried from earlier
-    runs ({!Rng_miss_history}). A run's first miss that would be an outlier
-    drops them and starts the window afresh. *)
+    runs ({!Rng_miss_history}) and its grid their candidates, relative to the
+    run's first offsets (the origin). *)
 
 val record :
   t ->
   used_boot_offset_ms:int ->
   used_ingame_offset:int ->
   used_csf_offset:float ->
-  seed_delta_frames:int ->
-  advance_delta:int ->
-  outcome
-(** Adds the miss's implied offsets to the rolling window (unless an outlier; a
-    first miss far from a carried window replaces it, see {!carry}) and returns
-    the new {!estimate}: the rounded means, except that a hit on the target
-    advance keeps [used_ingame_offset], and the CSF from {!next_csf}. *)
+  hits:(int * int) list ->
+  (t * estimate) option
+(** One miss's hits, each [(seed_delta_frames, advance_delta)]: all join the
+    scores (the first miss sets the origin), the one nearest their best joins
+    the window, and the estimate is that best. [None] for no hits. *)
 
 val next_csf : used_csf_offset:float -> advance_delta:int -> float
 (** The fork's CSF bump: a miss by one advance moves [used_csf_offset] half a
