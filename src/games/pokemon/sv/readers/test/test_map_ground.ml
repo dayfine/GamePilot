@@ -1,4 +1,4 @@
-(* Sv_readers.Map_ground on committed reference maps: open sea on four maps
+(* Sv_readers.Map_ground on committed reference maps: open sea on five maps
    is sea; land the sea's gray is easily confused with (roofs, a tree clump
    and a large flat one, a town plaza, the shore, a path) is land; a point off
    the map is neither; synthetic flat and striped fields. Each map point prints
@@ -96,7 +96,7 @@ let () =
   run_test_tt_main
     ("SV map ground"
     >::: [
-           "open sea on four maps reads as sea" >:: test_open_sea;
+           "open sea on five maps reads as sea" >:: test_open_sea;
            "roofs, trees, a plaza, the shore and a path read as land"
            >:: test_confusable_land;
            "off the map reads as neither" >:: test_off_the_map;
