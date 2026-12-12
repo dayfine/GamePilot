@@ -45,3 +45,11 @@ val read_north_by_map_live :
   float option
 (** {!Walk_and_talk_steps.game_steps}' [read_north_by_map]: the radar's N, or
     the minimap matched against the last read's map near its last position. *)
+
+val on_land_live :
+  (string, Sv_readers.Minimap_position.reference) Hashtbl.t ->
+  map:string ->
+  Stick_walk.Map_leg.point ->
+  bool option
+(** {!Walk_and_talk_steps.game_steps}' [on_land]: {!Sv_readers.Map_ground} on
+    [map]'s reference; [None] when it does not load. *)

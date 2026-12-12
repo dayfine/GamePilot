@@ -133,6 +133,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
           | Effects.Stopped _ -> true
           | Effects.Finished _ -> false);
       race_battle = race_battle_live ~picture;
+      on_land = on_land_live cache;
       now = Effects.now;
       log;
     }

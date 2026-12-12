@@ -1876,18 +1876,47 @@ module Steered = struct
           ride_held c ~speed:Sv_walk.Map_walk.ride_physics.speed hold_ms);
     }
 
-  let walk_ridge c =
-    Sv_walk.Steered_route.walk_route (ridge_map_steps c)
+  let walk_ridge ?steady c =
+    Sv_walk.Steered_route.walk_route ?steady (ridge_map_steps c)
       { steps = ride_steps c; dash_from_px = None }
       ~name:"test" ~by:Ride ridge
 
-  (* The ride along the ridge must stay on it: within its half-width of the
-     line, through the misreads. Today it does not: lost on the misreads, the
-     steered ride hands on to the held walk, which takes a map check in the
-     sea for a position and rides a long hold from it, 65 px off the ridge. *)
-  let test_ridge_ride_stays_on_the_ridge _ =
+  (* Today: the ride, lost on the misreads, hands on to the held walk, which
+     takes a map check in the sea for a position and rides a long hold from
+     it: it leaves the ridge. *)
+  let test_ridge_misreads_drive_a_ride_off _ =
     let c = console ~bend:ridge_bend { x = 0.; y = 0. } in
-    assert_that (walk_ridge c) (is_ok_and_holds (equal_to ()));
+    ignore (walk_ridge c : (unit, Engine_run.Failure.cause) result);
+    assert_that (max_off_ridge c) (gt (module Float_order) 30.)
+
+  (* The ride's speed at the steady tilt in the fake: half the full ride's,
+     a guess (Steady_ride.tilt is not yet calibrated). *)
+  let steady_speed = Sv_walk.Map_walk.ride_physics.speed /. 2.
+
+  let steady_steps c : Sv_walk.Steady_ride.game_steps =
+    {
+      ride_slowly =
+        (fun ~hold_ms ->
+          c.holds <- c.holds + 1;
+          ride_held c ~speed:steady_speed hold_ms);
+      on_land = (fun p -> Some (off_ridge p <= ridge_half_px));
+    }
+
+  let ridge_steady c : Sv_walk.Steady_ride.points =
+    {
+      names = List.map (fun (w : Leg.waypoint) -> w.name) (List.tl ridge);
+      steps = steady_steps c;
+    }
+
+  (* The same ridge, its points steady: the ride stands and reads until two
+     reads agree on the ridge, refusing those off it and the map checks in
+     the sea, and rides short slow holds: it stays on the ridge and reaches
+     its end. *)
+  let test_steady_ride_stays_on_the_ridge _ =
+    let c = console ~bend:ridge_bend { x = 0.; y = 0. } in
+    assert_that
+      (walk_ridge ~steady:(ridge_steady c) c)
+      (is_ok_and_holds (equal_to ()));
     assert_that (max_off_ridge c) (le (module Float_order) ridge_half_px);
     near_end c ridge
 
@@ -1925,8 +1954,10 @@ module Steered = struct
       >:: test_reads_sliding_back_hand_on_the_steered_read;
       "no read to steer on stops the ride within a second"
       >:: test_no_steering_read_stops_the_ride;
-      "a ride along a narrow ridge stays on it through its misreads"
-      >:: test_ridge_ride_stays_on_the_ridge;
+      "a narrow ridge's misreads drive a ride off it"
+      >:: test_ridge_misreads_drive_a_ride_off;
+      "a steady ride stays on the ridge through its misreads"
+      >:: test_steady_ride_stays_on_the_ridge;
     ]
 end
 

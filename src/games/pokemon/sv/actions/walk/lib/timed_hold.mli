@@ -41,6 +41,15 @@ val hold_measured :
     ride there); on foot (doors and ladders hide the map) it runs blind, and
     counts whole. A map walk's hold ({!Map_walk}). *)
 
+val ride_at_tilt :
+  tilt:float ->
+  race:(Wire.command list -> stop:(Story_walk.screen -> bool) -> bool) ->
+  now:(unit -> float) ->
+  hold_ms:int ->
+  int
+(** A ride's {!hold_measured} with the stick forward at [tilt] only, for a
+    steady stretch ({!Steady_ride.tilt}). *)
+
 val hold :
   game_steps ->
   send:(Sv_actions.Story_input.submit -> hold_ms:int -> unit) ->

@@ -103,6 +103,10 @@ type game_steps = {
       (** [race] with {!Sv_readers.Battle_menu}'s probes held for the batch, so
           [stop] sees each frame's battle menu and time: only timed sticks with
           a [wild_move] race it ({!Timed_sticks}). *)
+  on_land : map:string -> Stick_walk.Map_leg.point -> bool option;
+      (** Whether [map]'s reference shows land at the point
+          ({!Sv_readers.Map_ground}); [None] off the map or with no map. A
+          steady stretch takes no read in the sea ({!Steady_ride}). *)
   now : unit -> float;
   log : string -> unit;
 }
@@ -149,6 +153,10 @@ val rider :
   dash_from_px:float option ->
   Steer_ride.rider option
 (** A ride's steered route on [map] ({!Steered_route}); [None] on foot. *)
+
+val steady_steps : game_steps -> map:string -> Steady_ride.game_steps
+(** A ride's steady stretch on [map] ({!Steady_ride}): the stick forward at
+    {!Steady_ride.tilt}, raced as a ride's hold, and [map]'s land. *)
 
 val map_walk_steps :
   game_steps ->
