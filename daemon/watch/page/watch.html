@@ -80,12 +80,58 @@
         <button type="button" data-mode="changed" title="Only probes whose value changed in the last second">Changed</button>
         <button type="button" data-mode="all">All</button>
       </span>
+      <span class="view-modes" role="group" aria-label="Game window view">
+        <button id="view-wide" class="view-btn" type="button" data-view-action="wide" aria-pressed="false"
+                title="Fit to window width">
+          <svg class="icon-wide-enter" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <rect x="2" y="4.5" width="16" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          </svg>
+          <svg class="icon-wide-exit" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <rect x="4" y="5.5" width="12" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M1.5 5v10M18.5 5v10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span class="view-label">Fit width</span>
+        </button>
+        <button id="view-fullscreen" class="view-btn" type="button" data-view-action="fullscreen" aria-pressed="false"
+                title="Fullscreen">
+          <svg class="icon-fs-enter" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-fs-exit" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path d="M7.5 3v4.5H3M17 7.5h-4.5V3M12.5 17v-4.5H17M3 12.5h4.5V17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="view-label">Fullscreen</span>
+        </button>
+      </span>
     </div>
     <div id="frame-body">
       <div id="stage-wrap">
         <div id="stage">
-          <img id="screen" alt="" width="240" height="160">
-          <canvas id="overlay"></canvas>
+          <div id="stage-frame">
+            <img id="screen" alt="" width="240" height="160">
+            <canvas id="overlay"></canvas>
+          </div>
+          <div id="stage-controls" class="stage-controls" role="group" aria-label="Game window view">
+            <button type="button" class="stage-btn" data-view-action="wide" aria-pressed="false"
+                    aria-label="Fit to window width" title="Fit to window width">
+              <svg class="icon-wide-enter" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <rect x="2" y="4.5" width="16" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+              <svg class="icon-wide-exit" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <rect x="4" y="5.5" width="12" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M1.5 5v10M18.5 5v10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <button type="button" class="stage-btn" data-view-action="fullscreen" aria-pressed="false"
+                    aria-label="Fullscreen" title="Fullscreen">
+              <svg class="icon-fs-enter" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <svg class="icon-fs-exit" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <path d="M7.5 3v4.5H3M17 7.5h-4.5V3M12.5 17v-4.5H17M3 12.5h4.5V17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
         </div>
         <div id="frame-meta">
           <span id="frame-meta-text">waiting for a frame</span>
