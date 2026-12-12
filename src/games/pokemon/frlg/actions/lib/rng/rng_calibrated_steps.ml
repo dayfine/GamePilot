@@ -127,6 +127,7 @@ type spec = {
   reset_mode : Rng_reset.mode;
   calibrate_miss :
     label:string ->
+    slot:int ->
     target:rng_target ->
     calibrator:RC.t ->
     used_boot_offset_ms:int ->
@@ -193,7 +194,7 @@ let calibrated_shiny_at ~log st slot =
   | `Not_shiny None -> false
   | `Not_shiny (Some miss) ->
       let tgt = !(st.target) in
-      ( st.spec.calibrate_miss ~label:(st.label ()) ~target:tgt
+      ( st.spec.calibrate_miss ~label:(st.label ()) ~slot ~target:tgt
           ~calibrator:!(st.calibrator) ~used_boot_offset_ms:!(st.boot_offset_ms)
           ~used_ingame_offset:!(st.ingame_offset)
           ~used_csf_offset:!(st.csf_offset) miss

@@ -168,18 +168,15 @@ let dex_evolutions =
     ~dir:"dex_evolutions" ~backends:[ Mgba; Switch ]
     ~options:Frlg_dex_evolutions_options.options ()
 
-(* 16-bit trainer and secret IDs (0..65535), max RNG attempts (99), max ball row (20). *)
-let max_trainer_id = 0xffff
-let max_rng_attempts = 99
-let max_cal_ball_row = 20
+module W = Frlg_actions.Wild_rng_plan
 
 let trainer_id_options : Run_options.declared list =
   [
     opt "tid"
-      (Int_range (0, max_trainer_id))
+      (Int_range (0, W.max_id))
       "your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json)";
     opt "sid"
-      (Int_range (0, max_trainer_id))
+      (Int_range (0, W.max_id))
       "your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json)";
   ]
 
@@ -202,11 +199,11 @@ let dex_collection_options : Run_options.declared list =
       (One_of [ "throw_only"; "phase1"; "phase2"; "spore_ball" ])
       "wild catch strategy (overrides each plan's catch_mode)";
     opt "cal_ball_row"
-      (Int_range (0, max_cal_ball_row))
+      (Int_range (0, W.max_cal_ball_row))
       "0-based Poké Balls pocket row for non-shiny calibration catches \
        (default 0; e.g. 1 for Master Ball)";
     opt "attempts"
-      (Int_range (1, max_rng_attempts))
+      (Int_range (1, W.max_attempts))
       "max RNG reset attempts per checkpoint (overrides plan default)";
     opt ~presence:(Default "everything") "target"
       (One_of
@@ -267,6 +264,7 @@ let static_rng =
          opt ~presence:(Default "99") "balls"
            (Int_range (1, bag_most))
            "max balls to throw per catch attempt";
+         Frlg_actions.Calibration_candies.declared;
        ]
       @ trainer_id_options)
     ()
@@ -276,7 +274,9 @@ let gift_rng =
     ~description:
       "Claims a shiny gift Pokemon by timing the game's random numbers."
     ~dir:"gift_rng" ~backends:[ Mgba; Switch ]
-    ~options:(Frlg_actions.Gift_targets.target_declared :: trainer_id_options)
+    ~options:
+      (Frlg_actions.Gift_targets.target_declared
+     :: Frlg_actions.Calibration_candies.declared :: trainer_id_options)
     ()
 
 let all =

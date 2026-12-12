@@ -35,7 +35,7 @@ let read_summary_miss () =
       { species; observation = { MS.nature; gender; level; stats } })
     level
 
-type target = {
+type target = Rng_miss_searcher.target = {
   seeds : string;
   seed_shift : int;
   seed : int;
@@ -43,7 +43,7 @@ type target = {
   advance : int;
 }
 
-type encounter =
+type encounter = Rng_miss_searcher.encounter =
   | Method1
   | Roamer
   | Wild of { slots : R.Wild_encounter.slot array; super_rod : bool }
@@ -80,28 +80,6 @@ type correction = {
   used_ingame_offset : int;
   used_csf_offset : float;
 }
-
-let ( let* ) = Result.bind
-
-let load_search_inputs ~species target =
-  let* db = R.Base_stats.load () in
-  let* base_stats =
-    Option.to_result
-      ~none:("base stats not found for species " ^ species)
-      (R.Base_stats.find db species)
-  in
-  let* delays, seed_col =
-    Wild_rng_plan.seed_column_of ~seeds:target.seeds
-      ~seed_shift:target.seed_shift
-  in
-  let* target_seed_index =
-    Option.to_result
-      ~none:
-        (Printf.sprintf "target seed %04X not in %s" target.seed target.seeds)
-      (MS.find_seed_index ~delays ~seeds:seed_col ~seed:target.seed
-         ~table_delay_ms:target.delay_ms)
-  in
-  Ok (base_stats, delays, seed_col, target_seed_index)
 
 let warn ~log ~label = function
   | Ok _ -> ()
@@ -245,56 +223,47 @@ let keep_uncertain ~log ~label (c : correction) uncertain =
        (R.Rng_uncertain_history.length uncertain));
   (R.Rolling_calibrator.with_uncertain c.calibrator uncertain, None)
 
-(* The fork's update_history, forced to finish (no Rare Candy refinement). *)
-let decide ~log ~label ~persistence (c : correction) hits =
+type decision =
+  | Undetermined
+  | Decided of (R.Rolling_calibrator.t * R.Rolling_calibrator.estimate option)
+
+(* The fork's update_history (max 1 possibility, radius 2). *)
+let decide ~log ~label ?persistence ~force_finish (c : correction) hits =
   let uncertain = R.Rolling_calibrator.uncertain c.calibrator in
   match
-    R.Rng_uncertain_history.update ~force_finish:true uncertain (attempt_used c)
-      hits
+    R.Rng_uncertain_history.update ~force_finish uncertain (attempt_used c) hits
   with
-  | No_hits | Undetermined -> (c.calibrator, None)
-  | Tie uncertain -> keep_uncertain ~log ~label c uncertain
-  | Commit committed -> commit ~log ~label ~persistence c committed
+  | Undetermined -> Undetermined
+  | No_hits -> Decided (c.calibrator, None)
+  | Tie uncertain -> Decided (keep_uncertain ~log ~label c uncertain)
+  | Commit committed -> Decided (commit ~log ~label ~persistence c committed)
 
-let search encounter ~species ~target ~advances_radius
-    (base_stats, delays, seeds, target_seed_index) obs =
-  let target_advance = target.advance in
-  match encounter with
-  | Method1 ->
-      MS.search_method1 ~base_stats ~delays ~seeds ~target_seed_index
-        ~target_advance ~advances_radius obs
-  | Roamer ->
-      (* The fork's RoamingLegendaryRng reads the level as 50, the roamer's. *)
-      MS.search_method1 ~roaming:true ~base_stats ~delays ~seeds
-        ~target_seed_index ~target_advance ~advances_radius
-        { obs with level = R.Pokemon_generation.roamer_level }
-  | Wild { slots; super_rod } ->
-      MS.search_wild ~slots ~super_rod ~species ~base_stats ~delays ~seeds
-        ~target_seed_index ~target_advance ~advances_radius obs
-
-let log_observation ~log ~label ~species encounter obs =
-  let description = MS.format_observation obs in
-  let observed =
-    match encounter with
-    | Method1 | Roamer -> description
-    | Wild _ -> species ^ " (" ^ description ^ ")"
-  in
-  log (Printf.sprintf "%s: observed %s." label observed)
+let search_miss ~log ~label ~species ~encounter ~target ~advances_radius obs =
+  log
+    (Printf.sprintf "%s: observed %s." label
+       (Rng_miss_searcher.describe_observation ~species encounter obs));
+  match Rng_miss_searcher.load ~species ~encounter target with
+  | Error e ->
+      log (Printf.sprintf "%s miss search skipped: %s" label e);
+      None
+  | Ok s ->
+      let obs = Rng_miss_searcher.observed s ~levels_gained:0 obs in
+      let hits = Rng_miss_searcher.search s ~advances_radius obs in
+      log (Rng_miss_searcher.report s hits);
+      Some (s, obs, hits)
 
 let report_and_calibrate ~log ~label ~species ~encounter ~target ?persistence
     correction obs =
-  log_observation ~log ~label ~species encounter obs;
-  match load_search_inputs ~species target with
-  | Error e ->
-      log (Printf.sprintf "%s miss search skipped: %s" label e);
-      (correction.calibrator, None)
-  | Ok inputs ->
-      let advances_radius = R.Rolling_calibrator.advances_radius in
-      let advances_radius = advances_radius correction.calibrator in
-      let hits =
-        search encounter ~species ~target ~advances_radius inputs obs
-      in
-      log
-        (MS.format_miss_report ~target_seed:target.seed
-           ~target_delay_ms:target.delay_ms ~target_advance:target.advance hits);
-      decide ~log ~label ~persistence correction hits
+  let advances_radius =
+    R.Rolling_calibrator.advances_radius correction.calibrator
+  in
+  match
+    search_miss ~log ~label ~species ~encounter ~target ~advances_radius obs
+  with
+  | None -> (correction.calibrator, None)
+  | Some (_, _, hits) -> (
+      match
+        decide ~log ~label ?persistence ~force_finish:true correction hits
+      with
+      | Decided r -> r
+      | Undetermined -> (correction.calibrator, None))

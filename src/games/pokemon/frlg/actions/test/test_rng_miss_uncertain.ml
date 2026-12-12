@@ -2,7 +2,10 @@
    Summary read without stats matches many states, so the miss waits among the
    calibrator's uncertain attempts, nothing persisted and the next target's
    seed bumped a frame; a later exact read commits both attempts' hits into
-   the rolling window and the console's miss history. *)
+   the rolling window and the console's miss history. Then the Rare Candy
+   refinement (the fork's refine_calibration_with_rare_candy) on fake game
+   steps: a candy's Lv 51 reading decides the miss at once; a failed candy, an
+   unread Summary or the last candy force the decision. *)
 
 open Frlg_actions
 module R = Frlg_rng
@@ -37,7 +40,7 @@ let target : Rng_miss_calibration.target =
   }
 
 (* Zapdos from the row after the target's, 15 advances late. *)
-let miss_obs ~with_stats =
+let miss_obs ?(level = 50) ~with_stats () =
   let delays, seeds =
     Result.get_ok
       (Wild_rng_plan.seed_column_of ~seeds:plan.seeds
@@ -58,12 +61,12 @@ let miss_obs ~with_stats =
   let zapdos = Option.get (R.Base_stats.find db "zapdos") in
   let stats =
     R.Base_stats.compute_stats ~base:zapdos.base ~nature:gen.nature ~ivs:gen.ivs
-      ~level:50
+      ~level
   in
   {
     R.Rng_miss_search.nature = Some gen.nature;
     gender = Genderless;
-    level = 50;
+    level;
     stats = (if with_stats then Some stats else None);
   }
 
@@ -91,7 +94,7 @@ let test_ambiguous_then_exact () =
   Sys.remove cal_path;
   let logs = ref [] in
   let cal, est =
-    calibrate ~logs ~cal_path RC.empty (miss_obs ~with_stats:false)
+    calibrate ~logs ~cal_path RC.empty (miss_obs ~with_stats:false ())
   in
   check_eq ~show:string_of_bool "ambiguous miss commits nothing" true
     (est = None);
@@ -104,7 +107,7 @@ let test_ambiguous_then_exact () =
     (logged logs "Static RNG: more than 1 possible advances value hit");
   check_eq ~show:string_of_int "next attempt's seed one frame later" 17
     (Rng_miss_calibration.attempt_boot_offset_ms cal 0);
-  let cal, est = calibrate ~logs ~cal_path cal (miss_obs ~with_stats:true) in
+  let cal, est = calibrate ~logs ~cal_path cal (miss_obs ~with_stats:true ()) in
   let est = Option.get est in
   check_eq ~show:string_of_int "both attempts in the window" 2 est.sample_count;
   check_eq ~show:string_of_int "uncertain cleared" 0
@@ -128,6 +131,90 @@ let test_ambiguous_then_exact () =
     (R.Switch_rng_calibration.ingame_offset persisted Static_talk);
   Sys.remove cal_path
 
+(* Fake candies: [used] counts them; [ok] says whether one works; the reading
+   after the n-th is [reading n]. *)
+let fake_game_steps ?(ok = true) ~used reading : Rng_candy_refinement.game_steps
+    =
+  {
+    use_rare_candy =
+      (fun ~slot ->
+        check_eq ~show:string_of_int "candy slot" 2 slot;
+        if ok then incr used;
+        ok);
+    read_miss =
+      (fun ~slot:_ ->
+        Option.map
+          (fun observation : Rng_miss_calibration.summary_miss ->
+            { species = Some "zapdos"; observation })
+          (reading !used));
+  }
+
+let refine ?(max_rare_candies = 3) steps obs =
+  Rng_candy_refinement.calibrate ~log:ignore ~label:"Static RNG"
+    ~species:"zapdos" ~encounter:Method1 ~target
+    ~candies:{ max_rare_candies; steps; slot = 2 }
+    (Rng_miss_calibration.rolling ~calibrator:RC.empty ~used_boot_offset_ms:0
+       ~used_ingame_offset:0 ~used_csf_offset:0.0)
+    obs
+
+let uncertain cal = R.Rng_uncertain_history.length (RC.uncertain cal)
+let ambiguous = miss_obs ~with_stats:false ()
+
+(* One candy: the Lv 51 stats leave the one state, committed at once. *)
+let test_candy_decides () =
+  let used = ref 0 in
+  let steps =
+    fake_game_steps ~used (fun n ->
+        Some (miss_obs ~level:(50 + n) ~with_stats:true ()))
+  in
+  let cal, est = refine steps ambiguous in
+  check_eq ~show:string_of_int "candies used" 1 !used;
+  check_eq ~show:string_of_int "committed" 1
+    (Option.fold ~none:0 ~some:(fun (e : RC.estimate) -> e.sample_count) est);
+  check_eq ~show:string_of_int "nothing uncertain" 0 (uncertain cal)
+
+(* Readings that never tell the states apart: the last candy forces a tie. *)
+let test_last_candy_forces () =
+  let used = ref 0 in
+  let steps =
+    fake_game_steps ~used (fun n ->
+        Some (miss_obs ~level:(50 + n) ~with_stats:false ()))
+  in
+  let cal, est = refine ~max_rare_candies:2 steps ambiguous in
+  check_eq ~show:string_of_int "candies used" 2 !used;
+  check_eq ~show:string_of_bool "nothing committed" true (est = None);
+  check_eq ~show:string_of_int "kept uncertain" 1 (uncertain cal)
+
+let test_failed_candy_forces () =
+  let used = ref 0 in
+  let steps = fake_game_steps ~ok:false ~used (fun _ -> None) in
+  let cal, est = refine steps ambiguous in
+  check_eq ~show:string_of_int "candies used" 0 !used;
+  check_eq ~show:string_of_bool "nothing committed" true (est = None);
+  check_eq ~show:string_of_int "kept uncertain" 1 (uncertain cal)
+
+let test_unread_summary_forces () =
+  let used = ref 0 in
+  let cal, _ = refine (fake_game_steps ~used (fun _ -> None)) ambiguous in
+  check_eq ~show:string_of_int "candies used" 1 !used;
+  check_eq ~show:string_of_int "kept uncertain" 1 (uncertain cal)
+
+(* An exact reading is one state: no candy. *)
+let test_determined_uses_none () =
+  let used = ref 0 in
+  let _, est =
+    refine
+      (fake_game_steps ~used (fun _ -> None))
+      (miss_obs ~with_stats:true ())
+  in
+  check_eq ~show:string_of_int "candies used" 0 !used;
+  check_eq ~show:string_of_bool "committed" true (est <> None)
+
 let () =
   test_ambiguous_then_exact ();
+  test_candy_decides ();
+  test_last_candy_forces ();
+  test_failed_candy_forces ();
+  test_unread_summary_forces ();
+  test_determined_uses_none ();
   print_endline "test_rng_miss_uncertain: ok"

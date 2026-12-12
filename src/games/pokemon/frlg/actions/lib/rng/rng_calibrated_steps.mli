@@ -140,6 +140,7 @@ type spec = {
           handed over ({!Rng_reset.hand_over}). *)
   calibrate_miss :
     label:string ->
+    slot:int ->
     target:rng_target ->
     calibrator:Frlg_rng.Rolling_calibrator.t ->
     used_boot_offset_ms:int ->
@@ -147,8 +148,8 @@ type spec = {
     used_csf_offset:float ->
     Rng_miss_calibration.summary_miss ->
     Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate option;
-      (** {!Rng_miss_calibration.report_and_calibrate} on a Summary miss, with
-          the calibrated offsets (the target was found with the seed bump,
+      (** Calibrates on [slot]'s Summary miss with the calibrated offsets (the
+          target was found with the seed bump,
           {!Rng_miss_calibration.attempt_boot_offset_ms}). *)
 }
 (** Encounter-specific hooks supplied to {!make}. *)

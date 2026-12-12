@@ -60,6 +60,8 @@ type plan = {
   chipper : Catch_chip_plan.chipper option;
       (** The plan's ["chipper"] ({!Catch_slots.chipper}), worked out against
           each target's foe ({!Static_targets.rng_target}). *)
+  max_rare_candies : int;
+      (** Rare Candies a Switch miss may use ({!Calibration_candies}). *)
 }
 (** Decoded arguments for one ["static_rng"] action. *)
 

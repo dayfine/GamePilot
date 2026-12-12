@@ -1,6 +1,7 @@
 (* A roamer's static_rng needs one of the Repels its search may use
    (Capture_needs.roamer_repel), the plan's named one first; another static
-   target needs none. *)
+   target needs none. A Switch calibration allowed Rare Candies needs them in
+   the bag (Capture_needs.calibration_candies). *)
 
 open OUnit2
 open Matchers
@@ -55,6 +56,26 @@ let tests =
     ( "a static target needs no Repel" >:: fun _ ->
       assert_that
         (repel_needs {|"species": "snorlax", "trigger": "poke_flute"|})
+        (elements_are []) );
+    ( "max_rare_candies 3 needs 3 Rare Candies" >:: fun _ ->
+      assert_that
+        (List.map Need.describe
+           (List.filter
+              (function
+                | Need.Item_at_least { item = "rare-candy"; _ } -> true
+                | _ -> false)
+              (needs (roamer ^ {|, "max_rare_candies": 3|}))))
+        (names [ "rare-candy at least x3 (static_rng)" ]) );
+    ( "no Rare Candy by default or on mGBA" >:: fun _ ->
+      let candies args =
+        List.filter
+          (function
+            | Need.Item_at_least { item = "rare-candy"; _ } -> true | _ -> false)
+          (needs args)
+      in
+      assert_that (candies roamer) (elements_are []);
+      assert_that
+        (candies (roamer ^ {|, "max_rare_candies": 3, "frame_model": "mgba"|}))
         (elements_are []) );
   ]
 

@@ -17,6 +17,7 @@ type plan = {
   min_advance : int;
   max_advance : int;
   attempts : int;
+  max_rare_candies : int;
 }
 
 type game_steps = {
@@ -100,6 +101,7 @@ let read ~options ~(fallback : Wild_rng_plan.trainer_ids) ~default_frame_model
     W.opt_int ~where ~default:0 ~low:0 ~high:W.max_id "seed_shift" args
   in
   let* seeds = J.string_opt ~where "seeds" args in
+  let* max_rare_candies = Calibration_candies.read ~where ~options args in
   let* sid = W.resolved_id ~where ~options ~fallback:fallback.sid "sid" args in
   let* tid = W.resolved_id ~where ~options ~fallback:fallback.tid "tid" args in
   let+ species, dialog, prize_row = species_and_dialog ~options ~where args in
@@ -117,6 +119,7 @@ let read ~options ~(fallback : Wild_rng_plan.trainer_ids) ~default_frame_model
     min_advance;
     max_advance;
     attempts;
+    max_rare_candies;
   }
 
 let decode ?(options = Run_options.none)
@@ -191,7 +194,7 @@ let next_gift_target ~attempt ~plan ~cal ~current_target =
         ingame_offset = Gift_calibration.ingame_offset cal;
       }
 
-let calibrate_miss ~log ~label ~is_switch ?persistence (plan : plan) cal
+let calibrate_miss ~log ~label ~is_switch ?persistence (plan : plan) cal ~slot
     ~(tgt : R.Gift_target.t) obs =
   let target : Rng_miss_calibration.target =
     {
@@ -204,7 +207,7 @@ let calibrate_miss ~log ~label ~is_switch ?persistence (plan : plan) cal
   in
   let persistence = if is_switch then persistence else None in
   Gift_calibration.record ~log ~label ~species:plan.species ~target ?persistence
-    cal obs
+    ~max_rare_candies:plan.max_rare_candies ~slot cal obs
 
 let calibrated_shiny_at ~log ~label ~is_switch ?persistence plan cal
     current_target slot =
@@ -217,7 +220,7 @@ let calibrated_shiny_at ~log ~label ~is_switch ?persistence plan cal
   | `Not_shiny (Some (miss : Rng_miss_calibration.summary_miss)) ->
       cal :=
         calibrate_miss ~log ~label:(label ()) ~is_switch ?persistence plan !cal
-          ~tgt:!current_target miss.observation;
+          ~slot ~tgt:!current_target miss.observation;
       false
 
 let start_calibration ?persistence (plan : plan) =

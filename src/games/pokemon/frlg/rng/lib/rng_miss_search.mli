@@ -98,6 +98,14 @@ val search_wild :
     over Methods 1, 2 and 4), matching species, level, nature, gender and stats;
     at most one hit per [(seed_index, advance)]. *)
 
+val matches_observation :
+  base_stats:Base_stats.entry ->
+  observation ->
+  Pokemon_generation.result ->
+  bool
+(** The generated Pokémon shows [observation]: its nature, gender and, when
+    read, stats at the observed level. *)
+
 val format_observation : observation -> string
 (** Formats an {!observation} as a single log line (e.g.
     ["Calm Female Lv16 (45/21/29/25/33/23)"]). *)

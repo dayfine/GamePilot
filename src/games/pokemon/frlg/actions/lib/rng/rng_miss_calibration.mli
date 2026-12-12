@@ -21,7 +21,7 @@ val read_summary_miss : unit -> summary_miss option
     turns to Page 2 to read the 6 stats ({!Frlg_text.Summary_stats}). Returns
     [None] if level cannot be read. *)
 
-type target = {
+type target = Rng_miss_searcher.target = {
   seeds : string;
   seed_shift : int;
   seed : int;
@@ -31,7 +31,7 @@ type target = {
 (** The seed table and encounter timing the attempt targeted. *)
 
 (** How the game generates the encounter. *)
-type encounter =
+type encounter = Rng_miss_searcher.encounter =
   | Method1  (** A stationary Method 1 gift. *)
   | Roamer
       (** A roaming legendary: Method 1 with the roamer's IVs, at level 50. *)
@@ -99,6 +99,44 @@ val attempt_boot_offset_ms : Frlg_rng.Rolling_calibrator.t -> int -> int
     fork's seed bump while misses are uncertain
     ({!Frlg_rng.Rng_uncertain_history.seed_bump_frames}, one frame a row). Pass
     the calibrated one, unbumped, to {!rolling}. *)
+
+(** What one attempt's hits decide ({!Frlg_rng.Rng_uncertain_history.update}).
+*)
+type decision =
+  | Undetermined
+      (** More than one state and not forced: refine the reading (a Rare Candy)
+          and decide again. *)
+  | Decided of
+      (Frlg_rng.Rolling_calibrator.t
+      * Frlg_rng.Rolling_calibrator.estimate option)
+      (** The calibrator after the decision, and the new estimate when hits were
+          committed, persisted as {!report_and_calibrate} says. *)
+
+val decide :
+  log:(string -> unit) ->
+  label:string ->
+  ?persistence:persistence ->
+  force_finish:bool ->
+  correction ->
+  Frlg_rng.Rng_miss_search.hit list ->
+  decision
+(** The fork's [update_history] for one attempt's hits. *)
+
+val search_miss :
+  log:(string -> unit) ->
+  label:string ->
+  species:string ->
+  encounter:encounter ->
+  target:target ->
+  advances_radius:int ->
+  Frlg_rng.Rng_miss_search.observation ->
+  (Rng_miss_searcher.t
+  * Frlg_rng.Rng_miss_search.observation
+  * Frlg_rng.Rng_miss_search.hit list)
+  option
+(** Logs the reading, searches it and logs the miss report: the search, the
+    reading as searched ({!Rng_miss_searcher.observed}) and its hits; [None]
+    (logged) when the search inputs are missing. *)
 
 val report_and_calibrate :
   log:(string -> unit) ->

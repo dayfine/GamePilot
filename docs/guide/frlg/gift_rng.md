@@ -58,6 +58,11 @@ Give your trainer ID (TID) and secret ID (SID) via `--options tid=N --options si
 `~/.local/share/gamepilot/frlg`). `--options` overrides the environment variables, which override
 `trainer_ids.json`.
 
+On the Switch, `--options max_rare_candies=N` lets a missed catch whose Summary matches several
+RNG states use up to N Rare Candies on it, reading its stats again after each, to tell the states
+apart before calibrating. The pre-flight then wants N Rare Candies in the bag; the soft reset gives
+them back. Without it (0), such a miss waits for later misses to agree.
+
 <!-- generated:needs -->
 - 1 free party slot (joining: hitmonchan in 01-gift-rng)
 <!-- /generated -->
@@ -87,6 +92,7 @@ Give each as `--options KEY=VALUE`:
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
 | `target` | abra \| clefairy \| dratini \| scyther \| porygon \| hitmonchan \| hitmonlee \| omanyte \| kabuto \| aerodactyl \| lapras \| eevee | optional | the gift or Game Corner prize to claim shiny (default hitmonchan, the plan's) |
+| `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back (default 0: none) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
 <!-- /generated -->

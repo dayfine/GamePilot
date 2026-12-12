@@ -30,6 +30,7 @@ type plan = {
   shiny_ball_row : int option;
   trigger : trigger;
   chipper : Catch_chip_plan.chipper option;
+  max_rare_candies : int;
 }
 
 type outcome = {
@@ -69,6 +70,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     read_first ~options ~default_frame_model ~where args
   in
   let opt name ~low ~high = W.opt_int ~where ~default:0 ~low ~high name args in
+  let* max_rare_candies = Calibration_candies.read ~where ~options args in
   let* chipper = Catch_slots.chipper ~where args in
   let* trigger = Static_encounter_presses.read_trigger ~where args in
   let* park_on_shiny = J.bool_or ~where ~default:false "park_on_shiny" args in
@@ -105,6 +107,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     shiny_ball_row;
     trigger = Option.value ~default:trigger listed;
     chipper;
+    max_rare_candies;
   }
 
 let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)
@@ -190,6 +193,20 @@ let miss_target (plan : plan) (target : Rng_calibrated_steps.rng_target) :
     advance = target.advance;
   }
 
+let calibrate_miss ~log ~persistence (plan : plan) ~label ~slot
+    ~(target : Rng_calibrated_steps.rng_target) ~calibrator ~used_boot_offset_ms
+    ~used_ingame_offset ~used_csf_offset
+    (miss : Rng_miss_calibration.summary_miss) =
+  Rng_candy_refinement.calibrate ~log ~label ~species:plan.species
+    ~encounter:(miss_encounter plan.trigger)
+    ~target:(miss_target plan target) ?persistence
+    ?candies:
+      (Rng_candy_refinement.live ~log ~species:plan.species
+         ~max_rare_candies:plan.max_rare_candies ~slot)
+    (Rng_miss_calibration.rolling ~calibrator ~used_boot_offset_ms
+       ~used_ingame_offset ~used_csf_offset)
+    miss.observation
+
 let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     ?find_battle (plan : plan) (tgt : R.Gift_target.t) : Wild_rng.game_steps =
   let is_switch = plan.frame_model = "switch" in
@@ -200,17 +217,10 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     let p = { plan with boot_offset_ms; ingame_offset } in
     target ~exclude_targets ~csf_offset p |> Result.map of_gift
   in
-  let calibrate_miss ~label ~(target : Rng_calibrated_steps.rng_target)
-      ~calibrator ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset
-      (miss : Rng_miss_calibration.summary_miss) =
-    let timing = miss_target plan target in
-    let persistence = if is_switch then persistence else None in
-    Rng_miss_calibration.report_and_calibrate ~log ~label ~species:plan.species
-      ~encounter:(miss_encounter plan.trigger)
-      ~target:timing ?persistence
-      (Rng_miss_calibration.rolling ~calibrator ~used_boot_offset_ms
-         ~used_ingame_offset ~used_csf_offset)
-      miss.observation
+  let calibrate_miss =
+    calibrate_miss ~log
+      ~persistence:(if is_switch then persistence else None)
+      plan
   in
   let initial_csf_offset = Rng_miss_calibration.saved_csf persistence in
   let calibrator =
