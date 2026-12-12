@@ -56,7 +56,7 @@ val ride :
   from:Stick_walk.Map_leg.point ->
   Stick_walk.Map_leg.waypoint list ->
   (Stick_walk.Map_leg.point * bool, Engine_run.Failure.cause) result
-(** Ride from [from] (a hint) through the points, each reached in turn: the last
-    fix, and whether a talk or battle stopped the walk. A hold that moves
-    nothing steps aside; [steady_no_fix] when no two reads agree on the line,
-    [steady_blocked] after more than {!max_blocked} blocked holds in a row. *)
+(** Ride from [from] (a hint) through the points, each in turn, the stick
+    pointed off the camera's heading: the last fix, and whether a talk or battle
+    stopped the walk. [steady_no_fix] when no two reads agree on the line;
+    [steady_blocked] after {!max_blocked} step-asides that did not help. *)

@@ -1,11 +1,11 @@
 (* A read off the line or in the sea is never a position, minimap or map
    check: the ride moves only from two agreeing reads on the line. Each hold
    aims [step_px] ahead on the line and is sized at the full ride's speed, so
-   it covers at most [step_px] whatever the tilt does. The camera turns only
-   standing, toward a point on the line, so a turn stays small. A hold never
-   aims past the next point, which is passed within its own stop radius, so a
-   short leg round a signpost is ridden, not cut. A hold that moves nothing
-   steps aside before the ride goes on. *)
+   it covers at most [step_px] whatever the tilt does. The left stick points
+   the hold off the camera's heading, as a player would, so the camera never
+   turns (unless the N does not read). A hold never aims past the next point,
+   so a short leg round a signpost is ridden, not cut. A hold that moves
+   nothing steps aside before the ride goes on. *)
 
 module Leg = Stick_walk.Map_leg
 
@@ -148,6 +148,26 @@ let log_hold r k pos target ~heading ~hold_ms =
     (Printf.sprintf "toward %s from %s -> %s, heading %.1f, hold %d ms."
        r.waypoints.(k).name (point_text pos) (point_text target) heading hold_ms)
 
+let full_turn_deg = 360.
+
+(* [deg] turned into 0 to under 360, clockwise. *)
+let clockwise_deg deg =
+  Float.rem (Float.rem deg full_turn_deg +. full_turn_deg) full_turn_deg
+
+(* A hold toward the compass [heading]: the stick that far off the camera's
+   heading; with no N to read, the camera turned there and the stick
+   forward. The ms held. *)
+let hold_along r ~heading ~hold_ms =
+  match r.steps.read_heading () with
+  | Some camera ->
+      let stick_deg = clockwise_deg (heading -. camera) in
+      log r
+        (Printf.sprintf "camera %.1f, stick %.1f deg off it." camera stick_deg);
+      Ok (r.steps.ride_slowly ~stick_deg ~hold_ms)
+  | None ->
+      let* () = Map_walk.face r.walk ~heading_deg:heading in
+      Ok (r.steps.ride_slowly ~stick_deg:0. ~hold_ms)
+
 type progress = {
   passed : int;
   holds_left : int;
@@ -178,8 +198,7 @@ let rec go r pos (at : progress) =
     let target = aim r passed pos in
     let heading, hold_ms = hold_toward pos target in
     log_hold r passed pos target ~heading ~hold_ms;
-    let* () = Map_walk.face r.walk ~heading_deg:heading in
-    let held_ms = r.steps.ride_slowly ~stick_deg:0. ~hold_ms in
+    let* held_ms = hold_along r ~heading ~hold_ms in
     let hint = Dead_reckoning.reckon physics pos ~heading ~hold_ms:held_ms in
     let* intr = r.walk.check_interrupt () in
     let check =
@@ -202,8 +221,7 @@ and step_aside r pos ~heading at =
          "the hold from %s moved nothing (blocked %d of %d); stepping aside to \
           %.0f deg."
          (point_text pos) at.blocked max_blocked side);
-    let* () = Map_walk.face r.walk ~heading_deg:side in
-    let held_ms = r.steps.ride_slowly ~stick_deg:0. ~hold_ms:aside_ms in
+    let* held_ms = hold_along r ~heading:side ~hold_ms:aside_ms in
     let hint =
       Dead_reckoning.reckon physics pos ~heading:side ~hold_ms:held_ms
     in
