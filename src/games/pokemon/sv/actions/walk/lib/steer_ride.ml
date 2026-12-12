@@ -28,6 +28,10 @@ type ending =
 let chunk_ms = 300
 let max_doubts = 3
 
+(* Chunks without a read to steer on before the ride stops. *)
+let blind_chunks = 4
+let max_blind_ms = blind_chunks * chunk_ms
+
 (* [lead_ms]: the stick alone before the dash's click, as
    Story_input.dash_forward leads. [release_ms]: centred after the ride. *)
 type timing = { lead_ms : int; release_ms : int }
@@ -65,6 +69,9 @@ type state = {
   trusted : Leg.point;
   trusted_ms : float;
   agreed : bool;  (** the last read was trusted and agreed *)
+  steered_at : Leg.point;
+      (** the last read that agreed after one that agreed: steered on *)
+  steered_ms : float;
   heading : float;
   turning : float;  (** the right stick of the chunk that ran since the read *)
   queued : float;  (** the right stick of the chunk queued after it *)
@@ -149,9 +156,9 @@ let lost steps st ~now ~why =
   steps.log ("SV steered ride: " ^ why ^ "; stopping to read.");
   Lost
     {
-      from = st.trusted;
+      from = st.steered_at;
       heading = st.heading;
-      ridden_ms = int_of_float (now -. st.trusted_ms);
+      ridden_ms = int_of_float (now -. st.steered_ms);
       passed = st.passed;
     }
 
@@ -165,11 +172,27 @@ type ride = {
 
 (* Steering on two agreeing reads in a row; a lone read only moves the spot
    the next is checked against. *)
+let steers st ~agrees = st.agreed && agrees
+
 let steered st p ~agrees ~toward =
-  if st.agreed && agrees then steer st ~target:(Leg.bearing p toward) else 0.
+  if steers st ~agrees then steer st ~target:(Leg.bearing p toward) else 0.
 
 let read_state st p ~agrees ~now ~passed =
-  { st with trusted = p; trusted_ms = now; agreed = agrees; doubts = 0; passed }
+  let steered_at, steered_ms =
+    if steers st ~agrees then (p, now) else (st.steered_at, st.steered_ms)
+  in
+  {
+    st with
+    trusted = p;
+    trusted_ms = now;
+    agreed = agrees;
+    doubts = 0;
+    passed;
+    steered_at;
+    steered_ms;
+  }
+
+let blind st ~now = now -. st.steered_ms > float_of_int max_blind_ms
 
 let rec tick ride st =
   let steps = ride.steps in
@@ -185,6 +208,8 @@ let rec tick ride st =
     let* read = trusted_read steps ~physics:ride.physics st ~now in
     let st = { st with heading } in
     match read with
+    | Some (p, agrees) when steers st ~agrees -> on_read ride st p ~agrees ~now
+    | _ when blind st ~now -> Ok (lost steps st ~now ~why:"no read to steer on")
     | Some (p, agrees) -> on_read ride st p ~agrees ~now
     | None when st.doubts + 1 >= max_doubts ->
         Ok (lost steps st ~now ~why:"no trusted read")
@@ -230,6 +255,8 @@ let first_state steps ~from ~course ~t0 ~queued_end =
     trusted = from;
     trusted_ms = t0;
     agreed = true;
+    steered_at = from;
+    steered_ms = t0;
     heading;
     turning = 0.;
     queued = 0.;
