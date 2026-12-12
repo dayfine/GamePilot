@@ -7,7 +7,7 @@
     "events": [
       {
         "id": "roaming_rng",
-        "time_limit_s": 18000,
+        "time_limit_s": 3600,
         "kind": "game_action",
         "action": "static_rng",
         "args": {
@@ -16,7 +16,7 @@
           "advances": [3300, 8000],
           "ball": "master-ball",
           "balls": 1,
-          "attempts": 20,
+          "attempts": 50,
           "catch_mode": "throw_only",
           "visual_shiny_check": true,
           "park_on_shiny": true,
@@ -31,6 +31,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "The fork's RoamingLegendaryRng search, ending at a fled shiny, not a catch. From Celio's west with the Sapphire: a lead of Lv 50 or lower, a Fly user, any Repel, a Master Ball for misses, a free party slot, Mono sound, Help buttons. advances start at 3300: Celio's lines take 26700 ms of the in-game wait. 20 attempts of up to 15 min each fit time_limit_s 18000; a rerun keeps the console's calibration."
+    "notes": "The fork's RoamingLegendaryRng search, ending at a fled shiny, not a catch. From Celio's west with the Sapphire: a lead of Lv 50 or lower, a Fly user, any Repel, a Master Ball for misses, a free party slot, Mono sound, Help buttons. advances start at 3300: Celio's lines take 26700 ms of the in-game wait; time_limit_s 3600: each attempt adds the ferry, a Fly and up to 250 8 s turns."
   }
 }
