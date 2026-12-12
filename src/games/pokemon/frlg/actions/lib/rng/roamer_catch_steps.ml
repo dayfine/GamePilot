@@ -19,11 +19,19 @@ let ball_row ~log ball =
       M.settle_closed ~label:"ball row" ~log;
       row)
 
-(* TODO(roamer area): read the roamer's route on the Pokédex AREA page
-   before searching (https://github.com/dayfine/GamePilot/issues/1515). *)
+(* The roamer's route off its AREA page; an unread page searches anyway. *)
+let roamer_route ~log ~species () =
+  match Roamer_area.route ~log species with
+  | Ok route -> route
+  | Error cause ->
+      log ("Roamer: " ^ Pokemon_engine.Failure.cause_to_string cause);
+      None
+
 let find_roamer ~log ~fly_slot ~species () : Roamer_catch.found =
   let reading = ref None in
-  let config : Roamer_search.config = { fly_slot; repels = [] } in
+  let config : Roamer_search.config =
+    { fly_slot; repels = []; roamer_route = Some (roamer_route ~log ~species) }
+  in
   if not (Roamer_search.search ~log config ~reading ()) then No_battle
   else
     match !reading with
