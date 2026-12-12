@@ -868,14 +868,15 @@ let dash_cases =
 
 (* A ride walk, then another event (a titan battle), then a ride walk: the
    second reads the ride row, as the battle may have left the player on foot
-   ([riding] after it). *)
-let ride_after_event ~riding ~sends _ =
-  let steps, sent = recording_game_steps ~riding () in
+   ([riding] after it). [ride] is what the menu's ride row reads, if not
+   the truth. *)
+let ride_after_event ?ride ?(by = Sv_rules.Walk_args.Ride) ~riding ~sends _ =
+  let steps, sent = recording_game_steps ?ride ~riding () in
   let module TC = Sv_walk.Travel_change in
   let from = TC.after_other_event (Known Ride) in
   assert_that
-    (WT.walk steps ~name:"w" ~from ~ends_on_foot:false (forward Ride))
-    (is_ok_and_holds (equal_to (TC.Known Ride)));
+    (WT.walk steps ~name:"w" ~from ~ends_on_foot:false (forward by))
+    (is_ok_and_holds (equal_to (TC.Known by)));
   assert_that !sent (equal_to ~printer:sent_printer sends)
 
 let travel_cases =
@@ -886,6 +887,14 @@ let travel_cases =
     "a ride walk after a battle that kept the ride presses no Plus"
     >:: ride_after_event ~riding:true
           ~sends:(menu_read @ [ Stick { hold_ms = 2000 } ]);
+    "after a ride and another event, a ride row that reads neither keeps the \
+     ride (no Plus)"
+    >:: ride_after_event ~ride:None ~riding:true
+          ~sends:(menu_read @ [ Stick { hold_ms = 2000 } ]);
+    "after a ride and another event, a ride row that reads neither: Plus to \
+     walk on foot"
+    >:: ride_after_event ~ride:None ~by:On_foot ~riding:true
+          ~sends:(menu_read @ [ get_off; Stick { hold_ms = 2000 } ]);
     "a jump stick move holds B with the stick" >:: test_jump_holds_b;
     "timed sticks play back to back past a dialog"
     >:: test_timed_sticks_back_to_back;
