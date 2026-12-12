@@ -2,7 +2,10 @@
    check: the ride moves only from two agreeing reads on the line. Each hold
    aims [step_px] ahead on the line and is sized at the full ride's speed, so
    it covers at most [step_px] whatever the tilt does. The camera turns only
-   standing, toward a point on the line, so a turn stays small. *)
+   standing, toward a point on the line, so a turn stays small. A hold never
+   aims past the next point, which is passed within its own stop radius, so a
+   short leg round a signpost is ridden, not cut. A hold that moves nothing
+   steps aside before the ride goes on. *)
 
 module Leg = Stick_walk.Map_leg
 
@@ -35,10 +38,33 @@ let slowest_share = 0.25
 let least_progress_px = step_px *. slowest_share
 let spare_holds = 8
 
+(* A hold whose fix lies within this of the fix before it moved nothing:
+   something the map does not show (a signpost, a rock) is in the way. *)
+let stall_px = 2.
+
+(* Only a hold meant to go this far is judged: at a slower tilt a shorter
+   one may move less than [stall_px] and still be free. *)
+let min_judged_px = 6.
+
+(* A steady point is passed within its own radius, or this if smaller, not
+   the full ride's wider arrival: on a ridge the point is where to be. *)
+let arrive_px = 3.
+
+(* Blocked holds in a row, each followed by a step aside, before the ride
+   fails rather than press on. *)
+let max_blocked = 3
+
+(* A step aside: a short hold sized at the full ride's speed, so it goes at
+   most this far, about two thirds of it across the ridge. *)
+let aside_px = 8.
+
 (* Holds are sized at the full ride's speed: at the reduced tilt they cover
    less, never more. *)
 let physics = Map_walk.ride_physics
 let ms_per_s = 1000.
+
+let aside_ms =
+  int_of_float (Float.round (aside_px /. physics.speed *. ms_per_s))
 
 type ride = {
   walk : Map_walk.game_steps;
@@ -103,7 +129,14 @@ and on_read r ~hint ~taken i p =
       Ok p
   | None -> fix r ~hint ~taken:(p :: taken) (i + 1)
 
-(* The next hold from [pos]: toward the point [step_px] ahead on the line. *)
+(* The point a hold aims at: [step_px] ahead on the line, but never past the
+   next point to pass, so a short leg (round a signpost) is ridden, not cut. *)
+let aim r k pos =
+  let pin = r.waypoints.(k).pin in
+  if Walk_reads.distance pos pin <= step_px then pin
+  else Route_course.ahead r.route k pos ~ahead_px:step_px
+
+(* The next hold from [pos]: toward the point it aims at. *)
 let hold_toward (pos : Leg.point) (target : Leg.point) =
   let px = Float.min step_px (Walk_reads.distance pos target) in
   let ms = px /. physics.speed *. ms_per_s in
@@ -114,7 +147,25 @@ let log_hold r k pos target ~heading ~hold_ms =
     (Printf.sprintf "toward %s from %s -> %s, heading %.1f, hold %d ms."
        r.waypoints.(k).name (point_text pos) (point_text target) heading hold_ms)
 
-type progress = { passed : int; holds_left : int; resumes : int }
+type progress = {
+  passed : int;
+  holds_left : int;
+  resumes : int;
+  blocked : int;  (** blocked holds in a row *)
+}
+
+(* After a hold that moves, the next fix is checked against where it began
+   ([Moved_from]); after a step aside it is not. *)
+type stall_check = Moved_from of Leg.point * float | Unchecked
+
+let blocked_failure r pos =
+  Engine_run.Failure.cause "steady_blocked"
+    (Printf.sprintf
+       "SV %s: the steady ride is blocked at %s: %d holds in a row \
+        moved         nothing, each followed by a step aside. Reload the save \
+        made at the         checkpoint's start; the plan may need a point \
+        around what is in the         way."
+       r.name (point_text pos) (max_blocked + 1))
 
 let rec go r pos (at : progress) =
   let passed = Route_course.passed r.route at.passed pos in
@@ -123,18 +174,49 @@ let rec go r pos (at : progress) =
     Error
       (Map_walk_failure.off_target ~name:r.name r.waypoints.(passed) (Some pos))
   else
-    let target = Route_course.ahead r.route passed pos ~ahead_px:step_px in
+    let target = aim r passed pos in
     let heading, hold_ms = hold_toward pos target in
     log_hold r passed pos target ~heading ~hold_ms;
     let* () = Map_walk.face r.walk ~heading_deg:heading in
     let held_ms = r.steps.ride_slowly ~hold_ms in
     let hint = Dead_reckoning.reckon physics pos ~heading ~hold_ms:held_ms in
     let* intr = r.walk.check_interrupt () in
-    after_hold r pos ~hint
+    let check =
+      if Walk_reads.distance pos target >= min_judged_px then
+        Moved_from (pos, heading)
+      else Unchecked
+    in
+    after_hold r pos ~hint ~check
       { at with passed; holds_left = at.holds_left - 1 }
       intr
 
-and after_hold r pos ~hint at = function
+(* Blocked: step aside, left and right in turn ({!Sidestep.heading}). *)
+and step_aside r pos ~heading at =
+  let at = { at with blocked = at.blocked + 1 } in
+  if at.blocked > max_blocked then Error (blocked_failure r pos)
+  else
+    let side = Sidestep.heading ~heading ~correction:(at.blocked - 1) in
+    log r
+      (Printf.sprintf
+         "the hold from %s moved nothing (blocked %d of %d); stepping aside to \
+          %.0f deg."
+         (point_text pos) at.blocked max_blocked side);
+    let* () = Map_walk.face r.walk ~heading_deg:side in
+    let held_ms = r.steps.ride_slowly ~hold_ms:aside_ms in
+    let hint =
+      Dead_reckoning.reckon physics pos ~heading:side ~hold_ms:held_ms
+    in
+    let* intr = r.walk.check_interrupt () in
+    after_hold r pos ~hint ~check:Unchecked at intr
+
+and after_fix r next ~check at =
+  match check with
+  | Moved_from (pos, heading) when Walk_reads.distance pos next <= stall_px ->
+      step_aside r next ~heading at
+  | Moved_from _ -> go r next { at with blocked = 0 }
+  | Unchecked -> go r next at
+
+and after_hold r pos ~hint ~check at = function
   | Map_walk.Talk_started | Battle_started -> Ok (pos, true)
   | Battle_over when at.resumes >= Map_walk.max_resumes ->
       Error
@@ -142,10 +224,10 @@ and after_hold r pos ~hint at = function
            ~resumes:at.resumes)
   | Battle_over ->
       let* pos = fix r ~hint ~taken:[] 1 in
-      go r pos { at with resumes = at.resumes + 1 }
+      go r pos { at with resumes = at.resumes + 1; blocked = 0 }
   | Continue ->
-      let* pos = fix r ~hint ~taken:[] 1 in
-      go r pos at
+      let* next = fix r ~hint ~taken:[] 1 in
+      after_fix r next ~check at
 
 let holds_for route from =
   let px =
@@ -154,7 +236,11 @@ let holds_for route from =
   int_of_float (Float.ceil (px /. least_progress_px)) + spare_holds
 
 let ride walk steps ~name ~prev ~from waypoints =
-  let route = Route_course.make ~physics ~prev waypoints in
+  let route =
+    Route_course.make
+      ~physics:{ physics with arrive_within = arrive_px }
+      ~prev waypoints
+  in
   let r = { walk; steps; name; route; waypoints = Array.of_list waypoints } in
   log r
     (Printf.sprintf "%d points from %s." (List.length waypoints)
@@ -165,4 +251,5 @@ let ride walk steps ~name ~prev ~from waypoints =
       passed = Route_course.nearest_segment route pos;
       holds_left = holds_for route pos;
       resumes = 0;
+      blocked = 0;
     }
