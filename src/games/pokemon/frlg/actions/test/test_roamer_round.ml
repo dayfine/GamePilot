@@ -1,5 +1,5 @@
-(* The roamer search's door rounds: the spin's length from its model, the
-   Repel's steps counted, and when they are walked off inside the house. *)
+(* The roamer search's gate rounds: the spin's length from its model, the
+   Repel's steps counted, and when they are walked off inside the gate. *)
 
 open OUnit2
 open Matchers
@@ -17,8 +17,8 @@ let relative ~round_ms n =
 
 let spin_tests =
   [
-    ( "a door round's best spin is 42 checks" >:: fun _ ->
-      assert_that (R.best_checks ~round_ms:R.round_ms) (int 42) );
+    ( "a gate round's best spin is 38 checks" >:: fun _ ->
+      assert_that (R.best_checks ~round_ms:R.round_ms) (int 38) );
     ( "the spin is within 1% of the best" >:: fun _ ->
       assert_that
         (relative ~round_ms:R.round_ms R.spin_checks)
@@ -27,7 +27,7 @@ let spin_tests =
       assert_that (relative ~round_ms:R.round_ms 22) (lt (module Float_ord) 0.9)
     );
     ( "a Fly cycle wants a longer spin" >:: fun _ ->
-      assert_that (R.best_checks ~round_ms:R.fly_round_ms) (int 58) );
+      assert_that (R.best_checks ~round_ms:R.fly_round_ms) (int 59) );
     ( "no find inside the cooldown" >:: fun _ ->
       assert_that
         (R.find_chance ~q:R.roamer_per_check ~cooldown:R.cooldown_checks
@@ -59,15 +59,15 @@ let repel_tests =
       assert_that (R.burn_limit (R.Left 10)) (gt (module Int_ord) 10) );
   ]
 
-let door_tests =
+let walk_tests =
   [
-    ( "a round walks 25 tiles and the door's 3" >:: fun _ ->
-      assert_that Roamer_door.round_steps (int 28) );
-    ( "the Fly spot is 9 tiles from the door" >:: fun _ ->
-      assert_that Roamer_door.fly_steps (int 12) );
-    ( "a Max Repel lasts eight rounds" >:: fun _ ->
-      assert_that (250 / Roamer_door.round_steps) (int 8) );
+    ( "a round walks 8 tiles and the gate's 2 warps" >:: fun _ ->
+      assert_that Roamer_walk.round_steps (int 10) );
+    ( "Celadon's Fly spot is 35 tiles from the gate" >:: fun _ ->
+      assert_that Roamer_walk.fly_steps (int 35) );
+    ( "a Max Repel lasts 25 rounds" >:: fun _ ->
+      assert_that (250 / Roamer_walk.round_steps) (int 25) );
   ]
 
 let () =
-  run_test_tt_main ("roamer_round" >::: spin_tests @ repel_tests @ door_tests)
+  run_test_tt_main ("roamer_round" >::: spin_tests @ repel_tests @ walk_tests)

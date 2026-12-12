@@ -9,6 +9,6 @@ val make :
   fly_slot:int ->
   species:string ->
   Roamer_catch.game_steps
-(** [fly_slot]: the member that flies to Pallet Town; [species]: the roamer,
+(** [fly_slot]: the member that flies to Celadon City; [species]: the roamer,
     whose shiny frame is kept under its name; [reset_mode]: where a caught shiny
     is left for a person ({!Rng_reset.hand_over}). *)

@@ -1,19 +1,18 @@
-(* The roamer search's door rounds: a pure policy, not in the fork
+(* The roamer search's gate rounds: a pure policy, not in the fork
    (encounter_roamer, PokemonFRLG_RngNavigation.cpp, flies back every fifth
    turn instead). *)
 
-(* pokefirered wild_encounter.c: a grass check passes Route 1's rate (21 x 16
+(* pokefirered wild_encounter.c: a grass check passes Route 7's rate (21 x 16
    in 1600) and then the roamer's quarter when it is there; the first six
-   checks after a map loads mostly fail (HandleWildEncounterCooldown), two of
-   them the walk's steps into the grass. *)
+   checks after a map loads mostly fail (HandleWildEncounterCooldown), one of
+   them the walk's step into the grass. *)
 let roamer_per_check = 0.0525
-let cooldown_checks = 4
+let cooldown_checks = 5
 let check_ms = 183
 
-(* Out of the house and back less the spin, the walks by taps (Roamer_door):
-   an estimate from the taps and two warps. A Fly cycle's is 45.5 s and the
-   step up. *)
-let round_ms = 15000
+(* Through the gate and back less the spin: two warps and eight taps, an
+   estimate. A Fly cycle's is 45.5 s and the step up. *)
+let round_ms = 10000
 let fly_round_ms = 47500
 
 let find_chance ~q ~cooldown checks =
@@ -35,7 +34,7 @@ let best_checks ~round_ms =
     (List.init most_checks (fun i -> i + 1))
 
 let spin_checks = 40
-let max_rounds = 250
+let max_rounds = 300
 let repel_lasts_steps = 100
 let super_repel_lasts_steps = 200
 let max_repel_lasts_steps = 250

@@ -1,11 +1,11 @@
 (** Finding the roaming legendary after its timed release: the ferry from One
-    Island, a Fly to Pallet Town and a Repel, then door rounds ({!Roamer_round})
-    out of the rival's house into Route 1's grass and back until its battle.
-    Ported from [encounter_roamer] and its travels in
+    Island, a Fly to Celadon City and a Repel, then rounds ({!Roamer_round})
+    through Route 7's east gate and up into its grass until its battle. Ported
+    from [encounter_roamer] and its travels in
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp]. Unlike
     the fork: a visual shiny check, GamePilot's {!Fly}, the Repel found by name
-    ({!Roamer_repel}), and door warps in place of a Fly every fifth turn; the
-    .ml says more. *)
+    ({!Roamer_repel}), and Route 7's gate in place of a Fly to Pallet Town every
+    fifth turn; the .ml says more. *)
 
 type config = {
   fly_slot : int;  (** The party slot of the member that flies, from 1. *)
@@ -15,8 +15,9 @@ type config = {
 }
 (** What a run gives the search: who flies and which Repels. *)
 
-val route1_species : string list
-(** ["pidgey"] and ["rattata"]: the foes that are fled, not the roamer. *)
+val route_species : string list
+(** Route 7's wild species, FireRed's and LeafGreen's: the foes that are fled,
+    not the roamer. *)
 
 val encounter :
   log:(string -> unit) ->
@@ -29,7 +30,7 @@ val encounter :
     fails or {!Roamer_round.max_rounds} pass. *)
 
 val flee : log:(string -> unit) -> unit
-(** From a wild battle on Route 1: RUN until the battle ends (a roamer that
+(** From a wild battle on Route 7: RUN until the battle ends (a roamer that
     flees on its first turn ends it too), checked gone, then the overworld
     settled. Fails as [roamer_not_fled]. Needs the screen facts' probes. *)
 
@@ -39,8 +40,8 @@ val search :
   reading:Frlg_readers.Shiny_encounter_reader.reading option ref ->
   unit ->
   bool
-(** {!encounter} from anywhere outdoors in Kanto: no ferry, the Fly to Pallet
-    Town first. *)
+(** {!encounter} from anywhere outdoors in Kanto: no ferry, the Fly to Celadon
+    City first. *)
 
 val with_stashed_reading :
   log:(string -> unit) ->

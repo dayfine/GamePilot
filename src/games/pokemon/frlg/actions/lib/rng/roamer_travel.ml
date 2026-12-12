@@ -127,13 +127,13 @@ let use_repel ~log repels =
       M.mash Wire.B fork.repel_close_ms;
       Some used
 
-(* travel_to_route1's Fly to Pallet Town; the walk from there is
-   Roamer_door's. *)
-let fly_to_pallet ~log ~fly_slot =
+(* travel_to_route1's Fly, to Celadon City rather than Pallet Town; the walk
+   from there is Roamer_walk's. *)
+let fly_to_celadon ~log ~fly_slot =
   let town =
     Result.bind (Fly_towns.load ()) (fun table ->
-        Option.to_result ~none:"no PalletTown in the fly table"
-          (Fly_towns.find table "PalletTown"))
+        Option.to_result ~none:"no CeladonCity in the fly table"
+          (Fly_towns.find table "CeladonCity"))
   in
   match town with
   | Error e -> M.fail "roamer_travel" e
