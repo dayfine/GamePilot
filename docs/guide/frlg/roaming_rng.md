@@ -27,8 +27,9 @@ checkpoint walks to his left (west), puts a party member of level 50 or lower fi
 through, and the run saves there.
 
 The save needs at least one free party slot, **Mono** sound, **Help** button mode and fast text,
-a party member that knows Fly, and a Repel of any kind in the bag: the plan's `"repel"` (Max
-Repel) when the bag holds it, else a Super Repel or a Repel.
+a party member that knows Fly, and a Repel of any kind in the bag. The first use takes the plan's
+`"repel"` (Max Repel) when the bag holds it, else a Super Repel or a Repel; later uses take the
+Repel left under the bag's cursor, with no search.
 
 Keep a Master Ball in the Poké Balls pocket: each attempt whose intro is not shiny throws one to
 catch the roamer for its Summary, which calibrates the next attempt. The roamer flees on its first
@@ -43,7 +44,7 @@ user's party slot with `--options fly_slot=N`.
 - 1 free party slot (joining: raikou in 01-roaming-rng)
 - oddish in the party (party_swap)
 - one of max-repel, super-repel, repel
-- ultra-ball at least x1 (static_rng)
+- master-ball at least x1 (static_rng)
 - at the start, OneIsland_PokemonCenter_1F
 <!-- /generated -->
 
@@ -81,7 +82,7 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 | 00-celio-west | From below Celio with the Sapphire: to his west, a lead of level 50 or lower, saved for the roaming RNG |
 | 01-roaming-rng | Beside Celio with the Sapphire: hard reset timed for a shiny roaming legendary, ferry and Fly to Route 1, find it, visual shiny check, flee the shiny so the save keeps it roaming |
 
-<!-- plans: 1e6a8cf310de -->
+<!-- plans: fc6c22400a1c -->
 <!-- /generated -->
 
 1. **Target search:** finds the earliest shiny advance between 3300 and 8000 for your TID and SID
