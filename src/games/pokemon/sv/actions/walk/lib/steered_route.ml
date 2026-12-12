@@ -9,6 +9,7 @@ type walk = {
   by : Stick_walk.Move_method.t;
   confirm : string list;
   physics : Stick_walk.Move_physics.t;
+  steady : Steady_ride.points option;
 }
 
 let log w line = w.map.log ("SV " ^ w.name ^ ": " ^ line)
@@ -21,14 +22,35 @@ let reads w : Walk_reads.game_steps =
     log = log w;
   }
 
-(* The points up to the first confirm one (it included), and the rest: a
-   ride stops at a confirm point to check it. *)
-let rec split_run confirm = function
+let steady_names w = match w.steady with Some s -> s.names | None -> []
+let is_steady w (p : Leg.waypoint) = List.mem p.name (steady_names w)
+
+(* The points up to the first confirm one (it included) or before the first
+   steady one, and the rest: a ride stops at a confirm point to check it, and
+   rides a steady stretch in its own holds ({!Steady_ride}). *)
+let rec split_run w = function
   | [] -> ([], [])
-  | (p : Leg.waypoint) :: rest when List.mem p.name confirm -> ([ p ], rest)
+  | p :: _ as all when is_steady w p -> ([], all)
+  | (p : Leg.waypoint) :: rest when List.mem p.name w.confirm -> ([ p ], rest)
   | p :: rest ->
-      let run, after = split_run confirm rest in
+      let run, after = split_run w rest in
       (p :: run, after)
+
+(* The steady points at the head, up to the first confirm one (it
+   included), and the rest. *)
+let rec split_steady w = function
+  | (p : Leg.waypoint) :: rest when is_steady w p && List.mem p.name w.confirm
+    ->
+      ([ p ], rest)
+  | p :: rest when is_steady w p ->
+      let stretch, after = split_steady w rest in
+      (p :: stretch, after)
+  | rest -> ([], rest)
+
+let ends_confirmed w points =
+  match List.rev points with
+  | (p : Leg.waypoint) :: _ -> List.mem p.name w.confirm
+  | [] -> false
 
 let rec drop n l =
   match l with _ :: rest when n > 0 -> drop (n - 1) rest | _ -> l
@@ -86,15 +108,17 @@ let pin_before ~prev run passed =
   else last_pin ~prev (List.filteri (fun i _ -> i < passed) run)
 
 let rec go w ~prev ~pos ~resumes points =
-  match (points, pos) with
-  | [], _ -> Ok (Some pos, false, 0)
-  | (p : Leg.waypoint) :: rest, None -> (
+  match (points, pos, w.steady) with
+  | [], _, _ -> Ok (Some pos, false, 0)
+  | p :: _, _, Some steady when is_steady w p ->
+      ride_steady w steady ~prev ~pos ~resumes points
+  | (p : Leg.waypoint) :: rest, None, _ -> (
       let* pos, stopped, reckoned = held w ~from:None ~prev points in
       match stopped with
       | true -> Ok (Some pos, true, reckoned)
       | false -> go w ~prev:p.pin ~pos ~resumes rest)
-  | _, Some from ->
-      let run, rest = split_run w.confirm points in
+  | _, Some from, _ ->
+      let run, rest = split_run w points in
       let dash =
         dashing w ~course:(course ~physics:w.physics ~prev ~from run)
       in
@@ -122,11 +146,28 @@ and after_ride w ~prev ~physics ~resumes run rest = function
         Dead_reckoning.read_or_reckon (reads w) physics ~from:(Some from)
           ~heading ~hold_ms:ridden_ms ~reckoned:0
       in
-      let* pos, stopped, reckoned = held w ~from:pos ~prev points in
-      match (stopped, points) with
-      | true, _ | _, [] -> Ok (Some pos, stopped, reckoned)
-      | false, (p : Leg.waypoint) :: rest -> go w ~prev:p.pin ~pos ~resumes rest
-      )
+      match points with
+      | p :: _ when is_steady w p -> go w ~prev ~pos ~resumes points
+      | _ -> held_on w ~prev ~pos ~resumes points)
+
+(* The held walk to the next point, then the route goes on. *)
+and held_on w ~prev ~pos ~resumes points =
+  let* pos, stopped, reckoned = held w ~from:pos ~prev points in
+  match (stopped, points) with
+  | true, _ | _, [] -> Ok (Some pos, stopped, reckoned)
+  | false, (p : Leg.waypoint) :: rest -> go w ~prev:p.pin ~pos ~resumes rest
+
+(* A steady stretch ({!Steady_ride}), its last point settled held when it is
+   a confirm one. *)
+and ride_steady w (steady : Steady_ride.points) ~prev ~pos ~resumes points =
+  let stretch, rest = split_steady w points in
+  let from = Option.value pos ~default:prev in
+  let* at, stopped =
+    Steady_ride.ride w.map steady.steps ~name:w.name ~prev ~from stretch
+  in
+  if stopped then Ok (Some (Some at), true, 0)
+  else if ends_confirmed w stretch then settle w ~prev ~resumes stretch rest at
+  else go w ~prev:(last_pin ~prev stretch) ~pos:(Some at) ~resumes rest
 
 (* The run's last point settled held: its arrival check or confirm. *)
 and settle w ~prev ~resumes run rest p =
@@ -169,9 +210,9 @@ let walk w ~start waypoints =
         ~prev:(Option.value first ~default:p.pin)
         ~pos:first ~resumes:0 waypoints
 
-let walk_route ?start ?(confirm = []) map rider ~name ~by waypoints =
+let walk_route ?start ?(confirm = []) ?steady map rider ~name ~by waypoints =
   let* physics = Map_walk.checked_physics by in
   let* walked =
-    walk { map; rider; name; by; confirm; physics } ~start waypoints
+    walk { map; rider; name; by; confirm; physics; steady } ~start waypoints
   in
   Arrival_check.at_walk_end ~name waypoints walked

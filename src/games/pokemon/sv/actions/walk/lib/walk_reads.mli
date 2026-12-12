@@ -79,6 +79,10 @@ val budget_spent_code : string
     ({!Map_check_budget.per_walk}). Like [overworld_failed], it stops the walk
     rather than fall back. *)
 
+val stops_walk : string -> bool
+(** Whether a map check failing with this code stops the walk: the map would not
+    close ([overworld_failed]), or {!budget_spent_code}. *)
+
 val map_check :
   game_steps ->
   around:Stick_walk.Map_leg.point * float ->

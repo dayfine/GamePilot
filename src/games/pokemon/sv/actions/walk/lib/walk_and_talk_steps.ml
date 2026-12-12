@@ -55,6 +55,7 @@ type game_steps = {
   wait_until : float -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
   race_battle : Wire.command list -> stop:(raced_frame -> bool) -> bool;
+  on_land : map:string -> Stick_walk.Map_leg.point -> bool option;
   now : unit -> float;
   log : string -> unit;
 }

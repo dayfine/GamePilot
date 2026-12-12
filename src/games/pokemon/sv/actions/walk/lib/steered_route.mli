@@ -2,11 +2,14 @@
     ({!Steer_ride}): its points are passed, never stopped at. The ride stops
     only at the last point or a confirm point (settled as {!Map_walk} does), for
     a talk or battle, or when its reads are lost (then the held walk takes the
-    next point). After a wild battle it resumes from the nearest segment. *)
+    next point). After a wild battle it resumes from the nearest segment. A
+    stretch of [steady] points is ridden in short slow holds instead
+    ({!Steady_ride}). *)
 
 val walk_route :
   ?start:Stick_walk.Map_leg.point ->
   ?confirm:string list ->
+  ?steady:Steady_ride.points ->
   Map_walk.game_steps ->
   Steer_ride.rider ->
   name:string ->

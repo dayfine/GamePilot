@@ -1231,11 +1231,12 @@ module Steered = struct
     mutable norths : int;
     north_jitter : int -> float;  (** degrees added to N read [n] *)
     mutable headings : float list;  (** the camera's, each 10 ms of a ride *)
+    wall : Leg.point -> bool;  (** where the player cannot go *)
   }
 
   let console ?(heading = 90.) ?battle_at ?battle_leaves_at
       ?(battle_in_turn = false) ?(wrong_reads = []) ?(bend = fun _ p -> p)
-      ?(north_jitter = fun _ -> 0.) at =
+      ?(north_jitter = fun _ -> 0.) ?(wall = fun _ -> false) at =
     {
       at;
       heading;
@@ -1261,18 +1262,22 @@ module Steered = struct
       norths = 0;
       north_jitter;
       headings = [];
+      wall;
     }
 
   let rad deg = deg *. Float.pi /. 180.
   let step_ms = 10.
 
+  (* A move into the wall leaves the player where it was. *)
   let move c ~speed ms =
     let d = speed *. ms /. 1000. in
-    c.at <-
+    let next : Leg.point =
       {
         x = c.at.x +. (d *. Float.sin (rad c.heading));
         y = c.at.y -. (d *. Float.cos (rad c.heading));
       }
+    in
+    if not (c.wall next) then c.at <- next
 
   (* One 10 ms step of a held press. *)
   let press_step c (cmd : Wire.command) =
@@ -1809,8 +1814,282 @@ module Steered = struct
       (Sv_walk.Route_course.off_route_px route (pt 107. 60.))
       (float_equal 7.)
 
+  (* 12.02's ridge on south_province_six (Violet testing-21): a narrow ridge,
+     east, then south-east, then east again, 10 px either side of its line,
+     the sea beyond. Two minimap reads in three land 60 to 70 px off it (the
+     Pokemon icons there), and every other map check reads 65 px off it, in the
+     sea. *)
+  let ridge =
+    [
+      waypoint 0 (60., 0.);
+      waypoint 1 (120., 0.);
+      waypoint 2 (160., 40.);
+      waypoint 3 (200., 80.);
+      waypoint 4 (260., 80.);
+    ]
+
+  let ridge_half_px = 10.
+
+  let off_ridge (p : Leg.point) =
+    let corners =
+      ({ x = 0.; y = 0. } : Leg.point)
+      :: List.map (fun (w : Leg.waypoint) -> w.pin) ridge
+    in
+    let rec go best = function
+      | a :: (b :: _ as rest) ->
+          go (Float.min best (Sv_walk.Leg_line.distance (a, b) p)) rest
+      | _ -> best
+    in
+    go Float.infinity corners
+
+  let max_off_ridge c =
+    List.fold_left (fun m p -> Float.max m (off_ridge p)) 0. c.trail
+
+  let ridge_bend n (p : Leg.point) : Leg.point =
+    match n mod 3 with
+    | _ when p.x < 50. -> p
+    | 1 -> { x = p.x +. 8.; y = p.y +. 62. }
+    | 2 -> { x = p.x -. 30.; y = p.y -. 66. }
+    | _ -> p
+
+  (* A hold of [hold_ms] at [speed], each 10 ms on the trail. *)
+  let ride_held c ~speed hold_ms =
+    let rec go left =
+      if left > 0. then (
+        move c ~speed (Float.min step_ms left);
+        c.trail <- c.at :: c.trail;
+        go (left -. step_ms))
+    in
+    go (float_of_int hold_ms);
+    c.clock <- c.clock +. float_of_int hold_ms;
+    hold_ms
+
+  let ridge_map_steps c =
+    let checks = ref 0 in
+    {
+      (map_steps c) with
+      read_on_map =
+        (fun ~around:_ ->
+          incr checks;
+          Ok
+            (if !checks mod 2 = 1 && c.at.x >= 50. then
+               { c.at with y = c.at.y +. 65. }
+             else c.at));
+      walk_forward =
+        (fun ~hold_ms ->
+          c.holds <- c.holds + 1;
+          ride_held c ~speed:Sv_walk.Map_walk.ride_physics.speed hold_ms);
+    }
+
+  let walk_ridge ?steady c =
+    Sv_walk.Steered_route.walk_route ?steady (ridge_map_steps c)
+      { steps = ride_steps c; dash_from_px = None }
+      ~name:"test" ~by:Ride ridge
+
+  (* Today: the ride, lost on the misreads, hands on to the held walk, which
+     takes a map check in the sea for a position and rides a long hold from
+     it: it leaves the ridge. *)
+  let test_ridge_misreads_drive_a_ride_off _ =
+    let c = console ~bend:ridge_bend { x = 0.; y = 0. } in
+    ignore (walk_ridge c : (unit, Engine_run.Failure.cause) result);
+    assert_that (max_off_ridge c) (gt (module Float_order) 30.)
+
+  (* The ride's speed at the steady tilt in the fake: half the full ride's,
+     a guess (Steady_ride.tilt is not yet calibrated). *)
+  let steady_speed = Sv_walk.Map_walk.ride_physics.speed /. 2.
+
+  (* The stick at [stick_deg] off the camera moves the player that way; the
+     camera stays where it is. The N reads unless [no_north]. *)
+  let steady_steps ?(no_north = false) c : Sv_walk.Steady_ride.game_steps =
+    {
+      ride_slowly =
+        (fun ~stick_deg ~hold_ms ->
+          c.holds <- c.holds + 1;
+          let camera = c.heading in
+          c.heading <- camera +. stick_deg;
+          let held = ride_held c ~speed:steady_speed hold_ms in
+          c.heading <- camera;
+          held);
+      on_land = (fun p -> Some (off_ridge p <= ridge_half_px));
+      read_heading =
+        (fun () -> if no_north then None else Some (Float.rem c.heading 360.));
+    }
+
+  let ridge_steady c : Sv_walk.Steady_ride.points =
+    {
+      names = List.map (fun (w : Leg.waypoint) -> w.name) (List.tl ridge);
+      steps = steady_steps c;
+    }
+
+  (* The same ridge, its points steady: the ride stands and reads until two
+     reads agree on the ridge, refusing those off it and the map checks in
+     the sea, and rides short slow holds: it stays on the ridge and reaches
+     its end. *)
+  let test_steady_ride_stays_on_the_ridge _ =
+    let c = console ~bend:ridge_bend { x = 0.; y = 0. } in
+    assert_that
+      (walk_ridge ~steady:(ridge_steady c) c)
+      (is_ok_and_holds (equal_to ()));
+    assert_that (max_off_ridge c) (le (module Float_order) ridge_half_px);
+    near_end c ridge
+
+  (* A signpost on the ridge, a little right of its line (3 px across): the
+     ride presses into it and reads the same spot after each hold. *)
+  let signpost (p : Leg.point) = distance p { x = 90.; y = 2. } < 3.
+
+  (* A fence across the whole ridge: no step aside gets by. *)
+  let fence (p : Leg.point) = p.x >= 88. && p.x <= 92.
+
+  (* A steady hold that reads the same spot after it steps aside and rides
+     on: past the signpost to the ridge's end, still on it. *)
+  let test_steady_ride_steps_around_a_signpost _ =
+    let c = console ~wall:signpost { x = 0.; y = 0. } in
+    assert_that
+      (walk_ridge ~steady:(ridge_steady c) c)
+      (is_ok_and_holds (equal_to ()));
+    assert_that (max_off_ridge c) (le (module Float_order) ridge_half_px);
+    near_end c ridge
+
+  (* Blocked after each step aside, the ride fails [steady_blocked] within a
+     few holds rather than press on until the event's time runs out. *)
+  let test_steady_ride_blocked_fails_soon _ =
+    let c = console ~wall:fence { x = 0.; y = 0. } in
+    assert_that
+      (walk_ridge ~steady:(ridge_steady c) c)
+      (is_error_and_holds
+         (field
+            (fun (f : Engine_run.Failure.cause) -> f.code)
+            (equal_to "steady_blocked")));
+    assert_that c.holds (le (module Int_order) 12)
+
+  (* 12.02 by the signpost below the icons: a short steady leg east past the
+     sign (8 px, radius 3), then south. Aimed 20 px ahead the ride
+     would cut the corner straight into the sign; it must reach each steady
+     point within its radius first. *)
+  let around_sign : Leg.waypoint list =
+    [
+      { name = "to_sign"; pin = { x = 40.; y = 0. }; stop_radius = 3. };
+      { name = "past_sign"; pin = { x = 48.; y = 2. }; stop_radius = 3. };
+      { name = "below_sign"; pin = { x = 48.; y = 30. }; stop_radius = 3. };
+    ]
+
+  let sign (p : Leg.point) = distance p { x = 41.; y = 6. } < 3.
+
+  let test_steady_ride_reaches_a_short_leg_pin _ =
+    let c = console ~wall:sign { x = 0.; y = 0. } in
+    let steady : Sv_walk.Steady_ride.points =
+      {
+        names = List.map (fun (w : Leg.waypoint) -> w.name) around_sign;
+        steps = { (steady_steps c) with on_land = (fun _ -> Some true) };
+      }
+    in
+    assert_that
+      (Sv_walk.Steered_route.walk_route ~steady (map_steps c)
+         { steps = ride_steps c; dash_from_px = None }
+         ~name:"test" ~by:Ride around_sign)
+      (is_ok_and_holds (equal_to ()));
+    let past = (List.nth around_sign 1).pin in
+    assert_that
+      (List.fold_left
+         (fun m p -> Float.min m (distance p past))
+         infinity c.trail)
+      (le (module Float_order) 3.);
+    near_end c around_sign
+
+  (* A steady stretch back west, behind the camera (east): the stick points
+     the ride there and the camera never turns. *)
+  let west_ridge = [ waypoint 0 (-30., 0.); waypoint 1 (-60., 0.) ]
+
+  let walk_west ?no_north c =
+    let steady : Sv_walk.Steady_ride.points =
+      {
+        names = List.map (fun (w : Leg.waypoint) -> w.name) west_ridge;
+        steps =
+          { (steady_steps ?no_north c) with on_land = (fun _ -> Some true) };
+      }
+    in
+    Sv_walk.Steered_route.walk_route ~steady (map_steps c)
+      { steps = ride_steps c; dash_from_px = None }
+      ~name:"test" ~by:Ride west_ridge
+
+  let test_steady_target_behind_turns_no_camera _ =
+    let c = console ~heading:90. { x = 0.; y = 0. } in
+    assert_that (walk_west c) (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (equal_to 0);
+    assert_that c.heading (float_equal 90.);
+    near_end c west_ridge
+
+  (* With no N to read, the ride turns the camera as before. *)
+  let test_steady_without_north_turns_the_camera _ =
+    let c = console ~heading:90. { x = 0.; y = 0. } in
+    assert_that (walk_west ~no_north:true c) (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (gt (module Int_order) 0);
+    near_end c west_ridge
+
+  (* 12.02 past the icons below the sign (Scarlet testing-36): a straight
+     steady stretch east where, between [x0] and [x1], every read, minimap
+     and map check alike, lands 18 px off the line, as the icons on the
+     minimap pull it. *)
+  let icon_stretch = [ waypoint 0 (60., 0.); waypoint 1 (120., 0.) ]
+
+  let walk_past_icons ~x0 ~x1 c =
+    let pulled (p : Leg.point) : Leg.point =
+      if p.x >= x0 && p.x <= x1 then { p with y = p.y +. 18. } else p
+    in
+    let steady : Sv_walk.Steady_ride.points =
+      {
+        names = List.map (fun (w : Leg.waypoint) -> w.name) icon_stretch;
+        steps = { (steady_steps c) with on_land = (fun _ -> Some true) };
+      }
+    in
+    let walk_steps =
+      {
+        (map_steps c) with
+        read_position = (fun ~last:_ -> Ok (Some (pulled c.at)));
+        read_on_map = (fun ~around:_ -> Ok (pulled c.at));
+      }
+    in
+    Sv_walk.Steered_route.walk_route ~steady walk_steps
+      { steps = ride_steps c; dash_from_px = None }
+      ~name:"test" ~by:Ride icon_stretch
+
+  (* A short stretch of pulled reads: a few short blind steps on the
+     reckoned position carry the ride past it to reads that agree again. *)
+  let test_steady_blind_steps_past_icons _ =
+    let c = console { x = 0.; y = 0. } in
+    assert_that
+      (walk_past_icons ~x0:40. ~x1:50. c)
+      (is_ok_and_holds (equal_to ()));
+    near_end c icon_stretch
+
+  (* A long stretch of pulled reads: at most three blind steps, then
+     [steady_no_fix], the ride not far past where the reads went. *)
+  let test_steady_blind_steps_are_bounded _ =
+    let c = console { x = 0.; y = 0. } in
+    assert_that
+      (walk_past_icons ~x0:40. ~x1:200. c)
+      (is_error_and_holds
+         (field
+            (fun (f : Engine_run.Failure.cause) -> f.code)
+            (equal_to "steady_no_fix")));
+    assert_that c.at.x (le (module Float_order) 75.)
+
   let tests =
     [
+      "a steady ride takes short blind steps past a stretch of misreads"
+      >:: test_steady_blind_steps_past_icons;
+      "a steady ride's blind steps are bounded"
+      >:: test_steady_blind_steps_are_bounded;
+      "a steady target behind the rider turns no camera"
+      >:: test_steady_target_behind_turns_no_camera;
+      "a steady ride with no N turns the camera"
+      >:: test_steady_without_north_turns_the_camera;
+      "a steady ride reaches a short leg's pin before the next leg"
+      >:: test_steady_ride_reaches_a_short_leg_pin;
+      "a steady ride steps around a signpost"
+      >:: test_steady_ride_steps_around_a_signpost;
+      "a steady ride blocked again and again fails soon"
+      >:: test_steady_ride_blocked_fails_soon;
       "a point beside the route lies its distance from the line"
       >:: test_off_route_px;
       "a 10-point route rides in one hold, released at the end"
@@ -1843,6 +2122,10 @@ module Steered = struct
       >:: test_reads_sliding_back_hand_on_the_steered_read;
       "no read to steer on stops the ride within a second"
       >:: test_no_steering_read_stops_the_ride;
+      "a narrow ridge's misreads drive a ride off it"
+      >:: test_ridge_misreads_drive_a_ride_off;
+      "a steady ride stays on the ridge through its misreads"
+      >:: test_steady_ride_stays_on_the_ridge;
     ]
 end
 

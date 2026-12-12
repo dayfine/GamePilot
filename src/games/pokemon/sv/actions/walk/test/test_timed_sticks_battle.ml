@@ -206,6 +206,7 @@ let fake_console ~start_deg ~battle_after_ms =
           incr battle_races;
           play cs ~stop:(fun screen ->
               stop { screen; t_ms = !clock; battle_slot = (frame ()).slot }));
+      on_land = (fun ~map:_ _ -> None);
       now = (fun () -> !clock);
       log;
     }
