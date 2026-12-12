@@ -76,7 +76,9 @@ val carried_calibrator :
 type correction = {
   calibrator : Frlg_rng.Rolling_calibrator.t;
       (** The rolling window the miss joins. *)
-  used_boot_offset_ms : int;  (** The boot offset the attempt used. *)
+  used_boot_offset_ms : int;
+      (** The calibrated boot offset, before the seed bump
+          ({!attempt_boot_offset_ms}). *)
   used_ingame_offset : int;  (** The in-game offset the attempt used. *)
   used_csf_offset : float;  (** The CSF offset the attempt used. *)
 }
@@ -89,7 +91,8 @@ val rolling :
   used_ingame_offset:int ->
   used_csf_offset:float ->
   correction
-(** A {!correction} with the offsets the attempt used. *)
+(** A {!correction} with the offsets the attempt used; the boot offset is the
+    calibrated one, before the seed bump ({!attempt_boot_offset_ms}). *)
 
 val attempt_boot_offset_ms : Frlg_rng.Rolling_calibrator.t -> int -> int
 (** The boot offset the next attempt presses with: the calibrated one plus the

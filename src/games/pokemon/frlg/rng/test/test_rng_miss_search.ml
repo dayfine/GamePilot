@@ -251,41 +251,8 @@ let test_search_roaming () =
   check_eq ~show:string_of_bool "plain search misses the roamer" false
     (found (search ~roaming:false))
 
-(* A target one row from the table's start searches one row on each side, so
-   a state two rows late is out of reach, as one two rows early would be. *)
-let test_centred_window () =
-  let db =
-    Result.get_ok (Base_stats.load ~path:"../../assets/base_stats.json" ())
-  in
-  let scyther = Option.get (Base_stats.find db "scyther") in
-  let delays = [| 30000; 30017; 30033; 30050; 30067 |] in
-  let seeds = [| 0x1166; 0x1167; 0x1168; 0x1169; 0x116A |] in
-  let gen =
-    Pokemon_generation.pokemon_of_state
-      (Rng_state.of_seed ~seed:seeds.(3) ~advance:1337 Method1)
-  in
-  let obs : Rng_miss_search.observation =
-    {
-      nature = Some gen.nature;
-      gender = Unknown;
-      level = 25;
-      stats =
-        Some
-          (Base_stats.compute_stats ~base:scyther.base ~nature:gen.nature
-             ~ivs:gen.ivs ~level:25);
-    }
-  in
-  let hits =
-    Rng_miss_search.search_method1 ~base_stats:scyther ~delays ~seeds
-      ~target_seed_index:1 ~target_advance:1297 obs
-  in
-  check_eq ~show:string_of_bool "rows beyond the mirrored edge are not searched"
-    false
-    (List.exists (fun (h : Rng_miss_search.hit) -> h.seed_index > 2) hits)
-
 let () =
   test_miss_search ();
-  test_centred_window ();
   test_search_wild ();
   test_search_roaming ();
   print_endline "rng_miss_search: all passed"

@@ -167,13 +167,8 @@ let rec fold_seed_rows ~check ~delays ~seeds ~min_adv ~max_adv ~hi_seed i acc =
 let search_window ~check ~delays ~seeds ~target_seed_index ~target_advance
     ~seed_radius ~adv_radius =
   let n = min (Array.length delays) (Array.length seeds) in
-  (* As many rows on each side: a window clamped at the table's edge reaches
-     further on the other, and its hits lean that way. *)
-  let reach =
-    min seed_radius (min target_seed_index (n - 1 - target_seed_index))
-  in
-  let lo_seed = target_seed_index - reach in
-  let hi_seed = target_seed_index + reach in
+  let lo_seed = max 0 (target_seed_index - seed_radius) in
+  let hi_seed = min (n - 1) (target_seed_index + seed_radius) in
   let min_adv = max 0 (target_advance - adv_radius) in
   let max_adv = target_advance + adv_radius in
   fold_seed_rows ~check ~delays ~seeds ~min_adv ~max_adv ~hi_seed lo_seed []
