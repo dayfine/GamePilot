@@ -45,11 +45,9 @@ val decode :
   ?default_frame_model:string ->
   Json_field.obj ->
   (plan, Pokemon_engine.Failure.cause) result
-(** Decodes ["phase"] (["prep"], ["held"] or ["pickup"]), ["compatibility"]
-    (["low"], ["medium"], ["high"]; default low), ["held_advances"] (default
-    [[600, 4000]]), ["pickup_advances"] (default [[2000, 6000]]),
-    ["egg_species"], and the trainer IDs, seeds, offsets and attempts as
-    ["gift_rng"] does. *)
+(** Decodes ["phase"] (["prep"], ["held"], ["pickup"]), ["compatibility"]
+    (default low), ["held_advances"] and ["pickup_advances"] ([[min, max]]),
+    ["egg_species"], and IDs, seeds, offsets and attempts as ["gift_rng"]. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** The console's boot offset and seed shift, and the in-game offset it learned

@@ -38,9 +38,9 @@ let held_presses (t : T.t) =
     M.hold ~hold_ms:w.hold ~cooldown_ms:w.step_release Wire.Left;
   ]
 
-(* leave_pokecenter holds down until the fade; this holds it the fork's
-   longest single try less the walk on outside. *)
-let leave_hold_ms = 2000
+(* leave_pokecenter holds down until the fade; this lets go after 1 s, before
+   the fade-in, so the door's own step out leaves the player below it. *)
+let leave_hold_ms = 1000
 let leave_day_care = [ M.hold ~hold_ms:leave_hold_ms ~cooldown_ms:0 Wire.Down ]
 
 (* daycare_steps: down to the south wall, to the southeast corner, then back

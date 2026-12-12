@@ -1,14 +1,11 @@
-(** The ["egg_rng"] game action: a shiny Day Care egg on Four Island, made in
-    two timed phases from two saves, as
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp] runs them: the
-    held step that rolls the egg's PID low half, then the man's egg at the
-    pickup advance, hatched and checked on Summary.
+(** The ["egg_rng"] game action: a shiny Day Care egg on Four Island in the
+    phases of [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp]: 254
+    steps, the timed held step that rolls the PID's low half, and the man's egg
+    at the pickup advance, hatched and checked on Summary.
 
-    Where it differs: the fork identifies each attempt's seed by catching a pond
-    Pokémon and refines held and pickup hits from the egg's stats with Rare
-    Candies before it commits to (saves) the held frame. GamePilot has none of
-    that yet: the held phase steps once and the plan saves, unverified, and a
-    pickup miss only resets. No Rock Smash. *)
+    Where it differs: the fork's pond catch and egg-stat refinement (Rare
+    Candies) that verify the held hit before saving are not ported, so the held
+    phase saves unverified and a pickup miss only resets. No Rock Smash. *)
 
 type game_steps = {
   prepare : unit -> bool;
