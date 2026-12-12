@@ -1,15 +1,8 @@
 (** A ride's steady stretch: a route's [steady] waypoints (a narrow ridge over
     the sea, 12.02's neck on south_province_six), ridden in short slow holds
-    rather than one steered hold ({!Steered_route}). Before each hold the ride
-    stands and reads until two reads agree, each near the route's line and, as
-    far as the map tells, on land; a read off the line or in the sea is never
-    taken as a position, however it was read (minimap or map check). Each hold
-    then aims a short way ahead along the line, at a reduced tilt, and covers at
-    most {!step_px} even at the full ride's speed. The camera only turns
-    standing, from agreeing reads, toward a point on the line ahead, so a turn
-    is at most the angle to it from the band's edge.
-
-    Ours: the fork's WorldNavigation never reads the player's position. *)
+    rather than one steered hold ({!Steered_route}). The ride moves only from
+    two agreeing reads near the route's line and not in the sea, so a misread
+    never sends it off the ridge. Ours: the fork never reads the position. *)
 
 type game_steps = {
   ride_slowly : hold_ms:int -> int;
@@ -52,8 +45,6 @@ val ride :
   from:Stick_walk.Map_leg.point ->
   Stick_walk.Map_leg.waypoint list ->
   (Stick_walk.Map_leg.point * bool, Engine_run.Failure.cause) result
-(** [ride walk steps ~name ~prev ~from points]: ride from [from] (a hint) along
-    the line from [prev] through [points], steadily, until the last is passed:
-    the last fix, and whether a talk or battle stopped the walk. [steady_no_fix]
-    when no two reads agree on the line; [leg_off_target] when the stretch is
-    not ridden in its holds; [leg_interrupted] after too many wild battles. *)
+(** Ride from [from] (a hint) along the line from [prev] through the points
+    until the last is passed: the last fix, and whether a talk or battle stopped
+    the walk. [steady_no_fix] when no two reads agree on the line. *)

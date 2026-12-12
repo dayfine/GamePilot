@@ -1,3 +1,9 @@
+(* A read off the line or in the sea is never a position, minimap or map
+   check: the ride moves only from two agreeing reads on the line. Each hold
+   aims [step_px] ahead on the line and is sized at the full ride's speed, so
+   it covers at most [step_px] whatever the tilt does. The camera turns only
+   standing, toward a point on the line, so a turn stays small. *)
+
 module Leg = Stick_walk.Map_leg
 
 let ( let* ) = Result.bind
