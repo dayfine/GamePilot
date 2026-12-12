@@ -38,8 +38,8 @@ val find : t -> string -> town option
 val same_region : town -> town -> bool
 (** Whether a Fly from one town can reach the other: one region map. *)
 
-val cursor_presses : town -> Wire.command list
-(** On the fly map: up-left held to the corner, then taps right and down to the
-    town's cell. The cursor starts on the player's cell and stops at the map's
-    edge on every region's map (pokefirered src/region_map.c, CreateMapCursor
-    and HandleRegionMapInput), so the corner is (0, 0) on each. *)
+val cursor_presses : ?from:Grid_geometry.Tile_pos.t -> town -> Wire.command list
+(** On the fly map: up-left held to the corner, then taps to the town's cell.
+    The cursor starts on the player's cell and stops at the map's edge
+    (pokefirered src/region_map.c, CreateMapCursor, HandleRegionMapInput). With
+    [from], the cell it starts on when the caller knows it, only those taps. *)

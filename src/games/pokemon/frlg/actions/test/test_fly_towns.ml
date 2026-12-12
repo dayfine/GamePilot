@@ -2,7 +2,8 @@
    test_fly_map checks them: every cell on the map, no two towns of a region
    on one cell, no two of one name; and the cursor's presses to a town. The
    Sevii regions' cells and landings are pokefirered's
-   (region_map_layout_sevii_*.h, heal_locations.json). *)
+   (region_map_layout_sevii_*.h, heal_locations.json). From a known start
+   cell, only the taps from it. *)
 
 open Frlg_actions
 
@@ -21,14 +22,21 @@ let distinct key =
   let keys = List.map key table.towns in
   string_of_bool (List.length (List.sort_uniq compare keys) = List.length keys)
 
-let presses town =
-  Fly_towns.cursor_presses (Option.get (Fly_towns.find table town))
+let presses ?from town =
+  Fly_towns.cursor_presses ?from (Option.get (Fly_towns.find table town))
   |> List.map (function
        | Wire.Press { buttons; hold_ms; _ } ->
            String.concat "+" (List.map Wire.string_of_button buttons)
            ^ " " ^ string_of_int hold_ms
        | Wire.Wait { wait_ms } -> "wait " ^ string_of_int wait_ms)
   |> String.concat ", "
+
+let roamer_presses start =
+  match Roamer_fly.plan table ~slot:3 start with
+  | Error e -> e
+  | Ok plan ->
+      Fly_towns.cursor_presses ?from:plan.from_cell plan.town
+      |> List.length |> string_of_int
 
 let in_region region =
   List.filter (fun (t : Fly_towns.town) -> t.region = region) table.towns
@@ -63,6 +71,27 @@ let () =
         (fun () -> presses "ViridianCity")
         "Up+Left 3000, Right 80, Right 80, Right 80, Right 80, Down 80, Down \
          80, Down 80, Down 80, Down 80, Down 80, Down 80, Down 80";
+      case "to Pallet Town from Route 1's lower cell: 1 down, no corner"
+        (fun () -> presses ~from:{ x = 4; y = 10 } "PalletTown")
+        "Down 80";
+      case "to Pallet Town from Vermilion City: 10 left, 2 down"
+        (fun () -> presses ~from:{ x = 14; y = 9 } "PalletTown")
+        "Left 80, Left 80, Left 80, Left 80, Left 80, Left 80, Left 80, Left \
+         80, Left 80, Left 80, Down 80, Down 80";
+      case "to Cerulean City from Pallet Town: 10 right, 8 up"
+        (fun () -> presses ~from:{ x = 4; y = 11 } "CeruleanCity")
+        "Right 80, Right 80, Right 80, Right 80, Right 80, Right 80, Right 80, \
+         Right 80, Right 80, Right 80, Up 80, Up 80, Up 80, Up 80, Up 80, Up \
+         80, Up 80, Up 80";
+      case "from the town's own cell: no press"
+        (fun () -> presses ~from:{ x = 4; y = 8 } "ViridianCity")
+        "";
+      case "the roamer's Fly from Route 1: one press"
+        (fun () -> roamer_presses Roamer_fly.From_route1)
+        "1";
+      case "the roamer's Fly from Vermilion City: twelve presses"
+        (fun () -> roamer_presses Roamer_fly.From_vermilion)
+        "12";
       case "Indigo Plateau lands outside"
         (fun () ->
           match Fly_towns.find table "IndigoPlateau" with

@@ -10,6 +10,10 @@
 type plan = {
   town : Fly_towns.town;
   slot : int;  (** The Fly user's party slot, from 1 ({!Fly_args.slot}). *)
+  from_cell : Grid_geometry.Tile_pos.t option;
+      (** The fly map's cell the cursor starts on, when the caller knows where
+          the player stands: then the cursor taps from it
+          ({!Fly_towns.cursor_presses}) instead of homing to the corner. *)
 }
 
 val menu_drawn_ms : int
