@@ -33,33 +33,6 @@ let ms_per_s = 1000.
 let aim_hold_ms (physics : Stick_walk.Move_physics.t) ~from (p : Leg.waypoint) =
   int_of_float (Walk_reads.distance from p.pin /. physics.speed *. ms_per_s)
 
-(* An aim's check stands within [aim_trust_px] of the hold's dead-reckoned
-   end: a good map read lands within about 30 px of it, while the minimap a
-   cave misreads (a standing read 80 px off) is no place to aim from. *)
-let aim_trust_px = 45.0
-
-let trusted_check w (p : Leg.waypoint) ~at q =
-  if Walk_reads.distance q at <= aim_trust_px then (
-    log w
-      (Printf.sprintf "%s checked at %s: the next leg aims from there." p.name
-         (Walk_reads.point_text (Some q)));
-    q)
-  else (
-    log w
-      (Printf.sprintf
-         "%s read at %s, %.0f px from the hold's end %s: the next leg aims \
-          from the hold's end."
-         p.name
-         (Walk_reads.point_text (Some q))
-         (Walk_reads.distance q at)
-         (Walk_reads.point_text (Some at)));
-    at)
-
-(* Where an aim's confirm read put the ride: the next leg aims from here. *)
-let checked_at (p : Leg.waypoint) = function
-  | Arrival_check.Confirmed (Some q) | Elsewhere q -> q
-  | Confirmed None | Unconfirmed -> p.pin
-
 (* The points up to the first confirm one (it included) or before the first
    steady or aim one, and the rest: a ride stops at a confirm point to check
    it, rides a steady stretch in its own holds ({!Steady_ride}) and reaches an
@@ -232,12 +205,16 @@ and aim w ~prev ~pos ~resumes (p : Leg.waypoint) rest =
 (* Each aim point reached starts its leg's count of battles afresh: a crowded
    cave interrupts a long route more often than [Map_walk.max_resumes]. *)
 and aimed w (p : Leg.waypoint) rest ~at =
-  if List.mem p.name w.confirm then
-    let* verdict =
-      Confirm_arrival.check (reads w) w.physics ~name:w.name p ~reckoned:1
+  if List.mem p.name w.confirm then (
+    let* checked =
+      Walk_reads.map_check_between (reads w) at p.pin
+        ~fallback:"the next leg aims from the hold's end"
     in
-    let q = trusted_check w p ~at (checked_at p verdict) in
-    go w ~prev:p.pin ~pos:(Some q) ~resumes:0 rest
+    let q = Option.value checked ~default:at in
+    log w
+      (Printf.sprintf "%s checked at %s: the next leg aims from there." p.name
+         (Walk_reads.point_text (Some q)));
+    go w ~prev:p.pin ~pos:(Some q) ~resumes:0 rest)
   else go w ~prev:p.pin ~pos:(Some at) ~resumes:0 rest
 
 (* The run's last point settled held: its arrival check or confirm. *)

@@ -1909,16 +1909,18 @@ module Steered = struct
       (is_ok_and_holds (equal_to ()));
     assert_that c.in_battle (equal_to false)
 
-  (* A check far from the hold's end (a cave's standing minimap misread, 80
-     px off) is not aimed from: the next leg aims from the hold's end and
-     reaches the next pin. *)
-  let test_aim_ignores_a_far_check _ =
+  (* An aim's check is the map alone: when the map does not read, the next
+     leg aims from the hold's end, never from the minimap (which a cave
+     misreads, a standing read 80 px off), and reaches the next pin. *)
+  let test_aim_takes_no_minimap_read _ =
     let c = console { x = 0.; y = 0. } in
     let steps = map_steps c in
     let steps =
       {
         steps with
-        read_on_map = (fun ~around:_ -> Ok { Leg.x = 60.; y = 80. });
+        read_on_map =
+          (fun ~around:_ ->
+            Error (Engine_run.Failure.cause "map_position_not_read" "no read"));
         read_position =
           (fun ~last ->
             if c.holds = 0 then steps.read_position ~last
@@ -2293,8 +2295,7 @@ module Steered = struct
       "aim points never step back" >:: test_aim_points_never_step_back;
       "an aim fights a battle before its confirm"
       >:: test_aim_fights_a_battle_before_its_confirm;
-      "an aim ignores a check far from the hold's end"
-      >:: test_aim_ignores_a_far_check;
+      "an aim takes no minimap read" >:: test_aim_takes_no_minimap_read;
       "a 10-point route rides in one hold, released at the end"
       >:: test_ten_points_one_release;
       "the stick stays held between chunks" >:: test_stick_held_between_chunks;
