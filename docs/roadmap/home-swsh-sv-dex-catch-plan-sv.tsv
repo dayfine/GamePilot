@@ -1,0 +1,231 @@
+sv_dex	sv_dex_no	paldea_no	kitakami_no	blueberry_no	national_dex	name_en	name_zh_hant	section	home_box	home_slot	odd_box_status	version	how	also_in_swsh	swsh_version	shared_slot	regional_form	note
+paldea	2	2			907	Floragato	蒂蕾喵	sv_only	286	30	eligible	both	starter: evolve from Sprigatito					one starter line per save (Scarlet and Violet saves give two); the third by trade, then breed
+paldea	3	3			908	Meowscarada	魔幻假面喵	sv_only	287	1	absent	both	starter: evolve from Floragato					one starter line per save (Scarlet and Violet saves give two); the third by trade, then breed
+paldea	5	5			910	Crocalor	炙燙鱷	sv_only	287	3	eligible	both	starter: evolve from Fuecoco					one starter line per save (Scarlet and Violet saves give two); the third by trade, then breed
+paldea	6	6			911	Skeledirge	骨紋巨聲鱷	sv_only	287	4	absent	both	starter: evolve from Crocalor					one starter line per save (Scarlet and Violet saves give two); the third by trade, then breed
+paldea	8	8			913	Quaxwell	湧躍鴨	sv_only	287	6	eligible	both	starter: evolve from Quaxly					one starter line per save (Scarlet and Violet saves give two); the third by trade, then breed
+paldea	9	9			914	Quaquaval	狂歡浪舞鴨	sv_only	287	7	eligible	both	starter: evolve from Quaxwell					one starter line per save (Scarlet and Violet saves give two); the third by trade, then breed
+paldea	11	11			916	Oinkologne	飄香豚	sv_only	287	9	eligible	both	evolve from Lechonk or wild					
+paldea	12	12			917	Tarountula	團珠蛛	sv_only	287	10	eligible	both	wild					
+paldea	13	13			918	Spidops	操陷蛛	sv_only	287	11	eligible	both	evolve from Tarountula or wild					
+paldea	15	15			920	Lokix	烈腿蝗	sv_only	287	13	eligible	both	evolve from Nymble					
+paldea	17	17			188	Skiploom	毽子花	sv_only	284	29	eligible	both	evolve from Hoppip or wild					
+paldea	19	19		87	661	Fletchling	小箭雀	sv_only	283	7	blocked	both	wild	ioa 022	both			
+paldea	23	23			922	Pawmo	布土撥	sv_only	287	15	eligible	both	evolve from Pawmi or wild					
+paldea	24	24			923	Pawmot	巴布土撥	sv_only	287	16	blocked	both	evolve from Pawmo (1000 steps with Let's Go, then level up)					
+paldea	25	25	123		228	Houndour	戴魯比	sv_only	277	2	blocked	both	wild					
+paldea	28	28			735	Gumshoos	貓鼬探長	sv_only	286	25	eligible	both	evolve from Yungoos or wild					
+paldea	35	35			664	Scatterbug	粉蝶蟲	sv_only	286	10	blocked	both	wild					
+paldea	36	36			665	Spewpa	粉蝶蛹	sv_only	286	11	blocked	both	evolve from Scatterbug					
+paldea	37	37			666	Vivillon	彩粉蝶	sv_only	286	12	blocked	both	evolve from Spewpa or wild					
+paldea	40	40			821	Rookidee	稚山雀	swsh_sv_overlap	267	23	eligible	both	wild	galar 021, ct 163	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	41	41			822	Corvisquire	藍鴉	swsh_sv_overlap	267	24	blocked	both	evolve from Rookidee or wild	galar 022, ct 164	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	47	47			183	Marill	瑪力露	sv_only	284	26	eligible	both	wild (or evolve from baby Azurill)	ioa 140	both			
+paldea	53	53	5		194	Wooper	烏波	swsh_sv_overlap	262	17	eligible	both	wild	galar 100, ioa 058	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME	shared slot wants JOHTONIAN Wooper (Paldean Wooper cannot enter SwSh); Johtonian is wild in Kitakami and in Galar	
+paldea	58	58	184		834	Drednaw	暴噬龜	swsh_sv_overlap	267	27	eligible	both	evolve from Chewtle or wild	galar 043, ioa 057	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	62	62	57		280	Ralts	拉魯拉絲	swsh_sv_overlap	263	9	blocked	both	wild	galar 120, ioa 034	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	63	63	58		281	Kirlia	奇魯莉安	swsh_sv_overlap	263	10	blocked	both	evolve from Ralts	galar 121, ioa 035	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	64	64	59		282	Gardevoir	沙奈朵	swsh_sv_overlap	263	11	blocked	both	evolve from Kirlia	galar 122, ioa 036	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	71	71	97		924	Tandemaus	一對鼠	sv_only	282	13	eligible	both	wild					
+paldea	72	72	98		925	Maushold	一家鼠	sv_only	282	14	eligible	both	evolve from Tandemaus (Lv25)					
+paldea	82	82			762	Steenee	甜舞妮	swsh_sv_overlap	267	4	eligible	both	evolve from Bounsweet	galar 053	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	84	84			928	Smoliv	迷你芙	sv_only	287	19	eligible	both	wild					
+paldea	85	85			929	Dolliv	奧利紐	sv_only	287	20	eligible	both	evolve from Smoliv or wild					
+paldea	86	86			930	Arboliva	奧利瓦	sv_only	287	21	eligible	both	evolve from Dolliv					
+paldea	90	90	71		745	Lycanroc	鬃岩狼人	sv_only	282	8	eligible	both	evolve from Rockruff (Lv25; form by time of day) or wild	ioa 158	both			
+paldea	93	93			839	Coalossal	巨炭山	swsh_sv_overlap	267	30	eligible	both	evolve from Carkol	galar 163, ct 178	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	103	103			181	Ampharos	電龍	sv_only	284	25	blocked	both	evolve from Flaaffy					
+paldea	106	106			285	Shroomish	蘑蘑菇	sv_only	285	11	eligible	both	wild					
+paldea	109	109	34		841	Flapple	蘋裹龍	swsh_sv_overlap	268	2	eligible	both	evolve from Applin with Tart Apple	galar 206, ioa 020	sword	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (sword), else SV (both) copy checked in HOME		Tart Apple sold in both versions
+paldea	110	110	35		842	Appletun	豐蜜龍	swsh_sv_overlap	268	3	eligible	both	evolve from Applin with Sweet Apple	galar 207, ioa 021	shield	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (shield), else SV (both) copy checked in HOME		Sweet Apple sold in both versions
+paldea	111	111	125		325	Spoink	跳跳豬	sv_only	277	12	eligible	both	wild					
+paldea	113	113			931	Squawkabilly	怒鸚哥	sv_only	287	22	blocked	both	wild					
+paldea	114	114			200	Misdreavus	夢妖	sv_only	285	4	eligible	violet	wild					
+paldea	118	118		72	739	Crabrawler	好勝蟹	sv_only	283	24	blocked	both	wild					
+paldea	119	119		73	740	Crabominable	好勝毛蟹	sv_only	283	25	blocked	both	evolve from Crabrawler with Ice Stone					
+paldea	121	121	169		758	Salazzle	焰后蜥	swsh_sv_overlap	267	2	eligible	both	evolve from Salandit (female only, Lv33)	galar 245, ioa 160	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	125	125			879	Copperajah	大王銅象	swsh_sv_overlap	268	30	eligible	both	evolve from Cufant	galar 303, ct 109	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	135	135	44		130	Gyarados	暴鯉龍	swsh_sv_overlap	262	1	blocked	both	evolve from Magikarp or wild	galar 145, ioa 043, ct 063	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	139	139			316	Gulpin	溶食獸	sv_only	285	18	blocked	violet	wild					
+paldea	145	145			669	Flabébé	花蓓蓓	sv_only	286	13	blocked	both	wild					
+paldea	146	146			670	Floette	花葉蒂	sv_only	286	14	blocked	both	evolve from Flabébé or wild					
+paldea	147	147			671	Florges	花潔夫人	sv_only	286	15	blocked	both	evolve from Floette with Shiny Stone					
+paldea	160	160	101		979	Annihilape	棄世猴	sv_only	282	21	eligible	both	evolve from Primeape (use Rage Fist 20 times, then level up)					
+paldea	162	162			308	Medicham	恰雷姆	sv_only	285	17	blocked	both	evolve from Meditite or wild					
+paldea	164	164	65		448	Lucario	路卡利歐	swsh_sv_overlap	264	10	blocked	both	evolve from Riolu (friendship, daytime) or wild	galar 299, ct 135	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	165	165			935	Charcadet	炭小侍	sv_only	287	26	eligible	both	wild					
+paldea	167	167			937	Ceruledge	蒼炎刃鬼	sv_only	287	28	blocked	violet	evolve from Charcadet with Malicious Armor					armor only in Violet (10 Sinistea Chips, Zapapico); the item can be traded over
+paldea	173	173	179		705	Sliggoo	黏美兒	swsh_sv_overlap	266	12	blocked	both	evolve from Goomy	galar 390, ioa 061	shield	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (shield), else SV (both) copy checked in HOME	shared slot wants KALOSIAN Sliggoo (Hisuian cannot enter SwSh)	
+paldea	174	174	180		706	Goodra	黏美龍	swsh_sv_overlap	266	13	blocked	both	evolve from Sliggoo	galar 391, ioa 062	shield	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (shield), else SV (both) copy checked in HOME	shared slot wants KALOSIAN Goodra (Hisuian cannot enter SwSh)	
+paldea	177	177			940	Wattrel	電海燕	sv_only	288	1	eligible	both	wild					
+paldea	189	189	161		982	Dudunsparce	土龍節節	sv_only	282	22	eligible	both	evolve from Dunsparce (level up knowing Hyper Drill)					
+paldea	196	196			942	Maschiff	偶叫獒	sv_only	288	3	blocked	both	wild					
+paldea	199	199			849	Toxtricity	顫弦蠑螈	swsh_sv_overlap	268	10	blocked	both	evolve from Toxel (Lv30; form by nature)	galar 311	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	221	221			672	Skiddo	坐騎小羊	sv_only	286	16	blocked	both	wild					
+paldea	230	230	170		215	Sneasel	狃拉	swsh_sv_overlap	262	22	eligible	both	wild	galar 292, ct 028	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME	shared slot wants JOHTONIAN Sneasel (Hisuian cannot enter SwSh)	
+paldea	237	237		127	854	Sinistea	來悲茶	swsh_sv_overlap	268	11	eligible	both	wild	galar 335, ct 132	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	238	238		128	855	Polteageist	怖思壺	swsh_sv_overlap	268	12	eligible	both	evolve from Sinistea with Cracked/Chipped Pot	galar 336, ct 133	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	241	241	193		876	Indeedee	愛管侍	swsh_sv_overlap	268	27	eligible	both	wild	galar 337, ct 171	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	242	242			946	Bramblin	納噬草	sv_only	288	7	eligible	both	wild					
+paldea	243	243			947	Brambleghast	怖納噬草	sv_only	288	8	eligible	both	evolve from Bramblin (1000 steps with Let's Go)					
+paldea	244	244	74		948	Toedscool	原野水母	sv_only	282	15	eligible	both	wild					
+paldea	245	245	75		949	Toedscruel	陸地水母	sv_only	282	16	eligible	both	evolve from Toedscool or wild					
+paldea	248	248	32		754	Lurantis	蘭螳花	sv_only	282	10	eligible	both	evolve from Fomantis (Lv34, daytime)	ioa 018	both			
+paldea	250	250			951	Capsakid	熱辣娃	sv_only	288	10	blocked	both	wild					
+paldea	251	251			952	Scovillain	狠辣椒	sv_only	288	11	blocked	both	evolve from Capsakid or wild					
+paldea	254	254		30	953	Rellor	蟲滾泥	sv_only	284	1	eligible	both	wild					
+paldea	255	255		31	954	Rabsca	蟲甲聖	sv_only	284	2	eligible	both	evolve from Rellor (1000 steps with Let's Go)					
+paldea	256	256		8	48	Venonat	毛球	sv_only	277	22	eligible	both	wild					
+paldea	258	258			204	Pineco	榛果球	sv_only	285	5	eligible	both	wild					
+paldea	261	261		20	212	Scizor	巨鉗螳螂	sv_only	278	29	blocked	both	trade evolution: Scyther holding Metal Coat	ioa 119	both			? may also be a 5/6-star Tera raid
+paldea	264	264			956	Espathra	超能豔鴕	sv_only	288	13	eligible	both	evolve from Flittle or wild					
+paldea	265	265			449	Hippopotas	沙河馬	swsh_sv_overlap	264	11	blocked	both	wild	galar 314	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	268	268		28	552	Krokorok	混混鱷	sv_only	281	3	blocked	both	evolve from Sandile or wild	ioa 177	both			
+paldea	269	269		29	553	Krookodile	流氓鱷	sv_only	281	4	eligible	both	evolve from Krokorok	ioa 178	both			
+paldea	271	271			844	Sandaconda	沙螺蟒	swsh_sv_overlap	268	5	eligible	both	evolve from Silicobra or wild	galar 313, ioa 175	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	272	272	129		749	Mudbray	泥驢仔	swsh_sv_overlap	266	27	eligible	both	wild	galar 084	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	276	276			371	Bagon	寶貝龍	sv_only	285	25	blocked	violet	wild	ct 113	sword			
+paldea	277	277			372	Shelgon	甲殼龍	sv_only	285	26	blocked	violet	evolve from Bagon	ct 114	sword			
+paldea	278	278			373	Salamence	暴飛龍	sv_only	285	27	blocked	violet	evolve from Shelgon	ct 115	sword			
+paldea	282	282	92		856	Hatenna	迷布莉姆	swsh_sv_overlap	268	13	eligible	both	wild	galar 241, ct 040	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	283	283	93		857	Hattrem	提布莉姆	swsh_sv_overlap	268	14	eligible	both	evolve from Hatenna or wild	galar 242, ct 041	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	284	284	94		858	Hatterene	布莉姆溫	swsh_sv_overlap	268	15	eligible	both	evolve from Hattrem	galar 243, ct 042	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	288	288			960	Wiglett	海地鼠	sv_only	288	17	eligible	both	wild					
+paldea	291	291			963	Finizen	波普海豚	sv_only	288	19	eligible	both	wild					
+paldea	292	292			964	Palafin	海豚俠	sv_only	288	20	eligible	both	evolve from Finizen (Lv38 while in a Union Circle with another player)					needs multiplayer; ? may also be a 5/6-star Tera raid
+paldea	293	293			965	Varoom	噗隆隆	sv_only	288	21	eligible	both	wild					
+paldea	294	294			966	Revavroom	普隆隆姆	sv_only	288	22	eligible	both	evolve from Varoom or wild					
+paldea	296	296	96		968	Orthworm	拖拖蚓	sv_only	282	18	eligible	both	wild					
+paldea	297	297			302	Sableye	勾魂眼	swsh_sv_overlap	263	12	blocked	both	wild	galar 294, ct 174	shield	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (shield), else SV (both) copy checked in HOME		
+paldea	298	298			353	Shuppet	怨影娃娃	sv_only	285	22	blocked	both	wild					
+paldea	299	299			354	Banette	詛咒娃娃	sv_only	285	23	blocked	both	evolve from Shuppet or wild					
+paldea	300	300			870	Falinks	列陣兵	swsh_sv_overlap	268	21	blocked	both	wild	galar 345	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	301	301			701	Hawlucha	摔角鷹人	swsh_sv_overlap	266	10	blocked	both	wild	galar 320	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	303	303	88		714	Noibat	嗡蝠	swsh_sv_overlap	266	18	blocked	both	wild	galar 176, ct 181	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	307	307			887	Dragapult	多龍巴魯托	swsh_sv_overlap	269	4	eligible	violet	evolve from Drakloak	galar 397, ct 112	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (violet) copy checked in HOME		
+paldea	313	313			765	Oranguru	智揮猩	swsh_sv_overlap	267	6	eligible	scarlet	wild	galar 342, ioa 089	shield	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (shield), else SV (scarlet) copy checked in HOME		
+paldea	316	316			246	Larvitar	幼基拉斯	swsh_sv_overlap	262	28	eligible	scarlet	wild	galar 383, ct 139	shield	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (shield), else SV (scarlet) copy checked in HOME		
+paldea	317	317			247	Pupitar	沙基拉斯	swsh_sv_overlap	262	29	blocked	scarlet	evolve from Larvitar or wild	galar 384, ct 140	shield	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (shield), else SV (scarlet) copy checked in HOME		
+paldea	318	318			248	Tyranitar	班基拉斯	swsh_sv_overlap	262	30	eligible	scarlet	evolve from Pupitar	galar 385, ct 141	shield	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (shield), else SV (scarlet) copy checked in HOME		
+paldea	320	320			875	Eiscue	冰砌鵝	swsh_sv_overlap	268	26	eligible	violet	wild	galar 370, ct 090	shield	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (shield), else SV (violet) copy checked in HOME		
+paldea	326	326		77	199	Slowking	呆呆王	sv_only	278	25	eligible	both	trade evolution: Slowpoke holding King's Rock	ioa 003	both		Johtonian or Galarian both register	? may also be a Tera raid
+paldea	327	327			422	Shellos	無殼海兔	swsh_sv_overlap	263	29	eligible	both	wild	galar 230	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	329	329			90	Shellder	大舌貝	swsh_sv_overlap	261	19	eligible	both	wild	galar 150, ioa 131	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	331	331		146	211	Qwilfish	千針魚	swsh_sv_overlap	262	21	blocked	both	wild	galar 304	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME	shared slot wants JOHTONIAN Qwilfish (Hisuian cannot enter SwSh)	
+paldea	332	332		82	370	Luvdisc	愛心魚	sv_only	279	27	eligible	both	wild					
+paldea	333	333		83	456	Finneon	螢光魚	sv_only	280	15	eligible	both	wild					
+paldea	335	335		55	779	Bruxish	磨牙彩皮魚	sv_only	283	28	eligible	both	wild					
+paldea	337	337			690	Skrelp	垃垃藻	sv_only	286	18	blocked	scarlet	wild	ioa 194	shield			
+paldea	338	338			691	Dragalge	毒藻龍	sv_only	286	19	blocked	scarlet	evolve from Skrelp or wild	ioa 195	shield			
+paldea	342	342	176	135	603	Eelektrik	麻麻鰻	sv_only	276	7	blocked	both	evolve from Tynamo or wild					
+paldea	343	343	177	136	604	Eelektross	麻麻鰻魚王	sv_only	276	8	blocked	both	evolve from Eelektrik					
+paldea	349	349			149	Dragonite	快龍	sv_only	284	21	blocked	both	evolve from Dragonair	ct 196	both			
+paldea	355	355		153	613	Cubchoo	噴嚏熊	swsh_sv_overlap	265	22	eligible	both	wild	galar 279, ct 121	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	358	358	173		362	Glalie	冰鬼護	swsh_sv_overlap	263	26	eligible	both	evolve from Snorunt	galar 080, ct 026	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	361	361			974	Cetoddle	走鯨	sv_only	288	27	eligible	both	wild					
+paldea	362	362			975	Cetitan	浩大鯨	sv_only	288	28	eligible	both	evolve from Cetoddle or wild					
+paldea	364	364			713	Avalugg	冰岩怪	swsh_sv_overlap	266	17	blocked	both	evolve from Bergmite	galar 359, ct 143	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME	shared slot wants KALOSIAN Avalugg (Hisuian cannot enter SwSh)	
+paldea	366	366		33	628	Braviary	勇士雄鷹	swsh_sv_overlap	265	29	eligible	both	evolve from Rufflet	galar 282, ioa 180	sword	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (sword), else SV (both) copy checked in HOME	shared slot wants UNOVAN Braviary (Hisuian cannot enter SwSh)	
+paldea	367	367	186		624	Pawniard	駒刀小兵	swsh_sv_overlap	265	26	eligible	both	wild	galar 246, ioa 029	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+paldea	369	369	188		983	Kingambit	仆斬將軍	sv_only	282	23	eligible	both	evolve from Bisharp (defeat 3 Bisharp that hold a Leader's Crest)					
+paldea	370	370			633	Deino	單首龍	swsh_sv_overlap	266	2	eligible	scarlet	wild	galar 386, ct 136	sword	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (sword), else SV (scarlet) copy checked in HOME		
+paldea	371	371			634	Zweilous	雙首暴龍	swsh_sv_overlap	266	3	eligible	scarlet	evolve from Deino or wild	galar 387, ct 137	sword	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (sword), else SV (scarlet) copy checked in HOME		
+paldea	373	373			976	Veluza	輕身鱈	sv_only	288	29	eligible	both	wild					
+paldea	375	375			978	Tatsugiri	米立龍	sv_only	289	1	blocked	both	wild					
+paldea	376	376			984	Great Tusk	雄偉牙	sv_only	289	3	eligible	scarlet	wild (paradox, Area Zero)					wild in Area Zero after the main story
+paldea	377	377			985	Scream Tail	吼叫尾	sv_only	289	4	eligible	scarlet	wild (paradox, Area Zero)					wild in Area Zero after the main story
+paldea	378	378			986	Brute Bonnet	猛惡菇	sv_only	289	5	eligible	scarlet	wild (paradox, Area Zero)					wild in Area Zero after the main story
+paldea	379	379			987	Flutter Mane	振翼髮	sv_only	289	6	eligible	scarlet	wild (paradox, Area Zero)					wild in Area Zero after the main story
+paldea	380	380			988	Slither Wing	爬地翅	sv_only	289	7	eligible	scarlet	wild (paradox, Area Zero)					wild in Area Zero after the main story
+paldea	381	381			989	Sandy Shocks	沙鐵皮	sv_only	289	8	eligible	scarlet	wild (paradox, Area Zero)					wild in Area Zero after the main story
+paldea	382	382			990	Iron Treads	鐵轍跡	sv_only	289	9	absent	violet	wild (paradox, Area Zero)					wild in Area Zero after the main story
+paldea	386	386			994	Iron Moth	鐵毒蛾	sv_only	289	13	eligible	violet	wild (paradox, Area Zero)					wild in Area Zero after the main story
+paldea	387	387			995	Iron Thorns	鐵荊棘	sv_only	289	14	eligible	violet	wild (paradox, Area Zero)					wild in Area Zero after the main story
+paldea	389	389			997	Arctibax	凍脊龍	sv_only	289	16	blocked	both	evolve from Frigibax or wild					
+paldea	390	390			998	Baxcalibur	戟脊龍	sv_only	289	17	eligible	both	evolve from Arctibax					
+paldea	392	392			1000	Gholdengo	賽富豪	sv_only	289	19	eligible	both	evolve from Gimmighoul (999 Gimmighoul Coins)					
+paldea	393	393			1001	Wo-Chien	古簡蝸	sv_only	289	20	eligible	both	static: shrine, after pulling the 8 purple stakes					one per save
+paldea	394	394			1002	Chien-Pao	古劍豹	sv_only	289	21	eligible	both	static: shrine, after pulling the 8 yellow stakes					one per save
+paldea	395	395			1003	Ting-Lu	古鼎鹿	sv_only	289	22	eligible	both	static: shrine, after pulling the 8 green stakes					one per save
+paldea	396	396			1004	Chi-Yu	古玉魚	sv_only	289	23	eligible	both	static: shrine, after pulling the 8 blue stakes					one per save
+paldea	399	399			1007	Koraidon	故勒頓	sv_only	289	26	absent	scarlet	static: second Koraidon in Area Zero after the main story					Scarlet; one spare per save
+paldea	400	400			1008	Miraidon	密勒頓	sv_only	289	27	eligible	violet	static: second Miraidon in Area Zero after the main story					Violet; one spare per save
+kitakami	13		13		540	Sewaddle	蟲寶包	sv_only	281	27	eligible	both	wild					
+kitakami	16		16		742	Cutiefly	萌虻	swsh_sv_overlap	266	23	eligible	both	wild	galar 187	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+kitakami	17		17		743	Ribombee	蝶結萌虻	swsh_sv_overlap	266	24	eligible	both	evolve from Cutiefly	galar 188	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+kitakami	36		36		1011	Dipplin	裹蜜蟲	sv_only	282	24	eligible	both	evolve from Applin with Syrupy Apple (Kitakami)					
+kitakami	55		55		274	Nuzleaf	長鼻葉	swsh_sv_overlap	263	5	eligible	both	evolve from Seedot	galar 040	sword	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (sword), else SV (both) copy checked in HOME		
+kitakami	68		68		708	Phantump	小木靈	swsh_sv_overlap	266	14	blocked	both	wild	galar 338, ct 033	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+kitakami	77		77		1013	Sinistcha	來悲粗茶	sv_only	282	26	eligible	both	evolve from Poltchageist with Unremarkable/Masterpiece Teacup					
+kitakami	81		81	97	75	Graveler	隆隆石	sv_only	276	4	eligible	both	evolve from Geodude				Kantonian or Alolan both register	
+kitakami	85		85		532	Timburr	搬運小匠	swsh_sv_overlap	264	28	eligible	both	wild	galar 171, ct 057	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+kitakami	112		112		736	Grubbin	強顎雞母蟲	swsh_sv_overlap	266	20	eligible	both	wild	galar 016	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+kitakami	116		116	155	27	Sandshrew	穿山鼠	sv_only	276	1	eligible	both	wild	ioa 168	both		Kantonian or Alolan both register; Alolan Sandshrew is Violet only (Blueberry)	
+kitakami	121		121		207	Gligar	天蠍	sv_only	276	28	eligible	scarlet	wild					
+kitakami	131		131		782	Jangmo-o	心鱗寶	swsh_sv_overlap	267	9	eligible	both	wild	galar 392, ioa 165	sword	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (sword), else SV (both) copy checked in HOME		
+kitakami	132		132		783	Hakamo-o	鱗甲龍	swsh_sv_overlap	267	10	eligible	both	evolve from Jangmo-o	galar 393, ioa 166	sword	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (sword), else SV (both) copy checked in HOME		
+kitakami	133		133		784	Kommo-o	杖尾鱗甲龍	swsh_sv_overlap	267	11	eligible	both	evolve from Hakamo-o	galar 394, ioa 167	sword	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (sword), else SV (both) copy checked in HOME		
+kitakami	135		135		109	Koffing	瓦斯彈	swsh_sv_overlap	261	26	eligible	both	wild	galar 250	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME	single form; evolves to Kantonian Weezing in SV, Galarian in SwSh	
+kitakami	137		137		619	Mienfoo	功夫鼬	sv_only	282	4	eligible	both	wild	ioa 163	both			
+kitakami	143		143		358	Chimecho	風鈴鈴	sv_only	277	14	blocked	both	wild (or evolve from baby Chingling)					
+kitakami	146		146		607	Litwick	燭光靈	swsh_sv_overlap	265	16	blocked	both	wild	galar 287, ct 048	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+kitakami	148		148		609	Chandelure	水晶燈火靈	swsh_sv_overlap	265	18	blocked	both	evolve from Lampent with Dusk Stone	galar 289, ct 050	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+kitakami	181		181		580	Ducklett	鴨寶寶	sv_only	282	2	eligible	both	wild					
+kitakami	182		182		581	Swanna	舞天鵝	sv_only	282	3	eligible	both	evolve from Ducklett					
+kitakami	185		185		845	Cramorant	古月鳥	swsh_sv_overlap	268	6	eligible	both	wild	galar 309, ioa 093	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+kitakami	195		195		902	Basculegion	幽尾玄魚	sv_only	282	12	eligible	both	evolve from white-striped Basculin (Kitakami) after 294 recoil damage without fainting				evolves only from white-striped Basculin	
+kitakami	196		196		901	Ursaluna	月月熊	sv_only	282	11	eligible	both	evolve from Ursaring with Peat Block under a full moon (Kitakami)				standard Ursaluna or Bloodmoon both register	Bloodmoon Ursaluna is a static battle from Perrin's quest (Kitakami dex 150)
+kitakami	197		197		1014	Okidogi	夠讚狗	sv_only	282	27	eligible	both	static: Kitakami, after The Teal Mask story					one per save
+kitakami	198		198		1015	Munkidori	願增猿	sv_only	282	28	eligible	both	static: Kitakami, after The Teal Mask story					one per save
+kitakami	199		199		1016	Fezandipiti	吉雉雞	sv_only	282	29	eligible	both	static: Kitakami, after The Teal Mask story					one per save
+kitakami	200		200		1017	Ogerpon	厄鬼椪	sv_only	282	30	eligible	both	static: The Teal Mask story					one per save
+blueberry	43			43	869	Alcremie	霜奶仙	swsh_sv_overlap	268	20	eligible	both	evolve from Milcery (hold a sweet and spin)	galar 186	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+blueberry	80			80	686	Inkay	好啦魷	swsh_sv_overlap	266	7	blocked	both	wild	galar 290, ioa 108	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+blueberry	81			81	687	Malamar	烏賊王	swsh_sv_overlap	266	8	blocked	both	evolve from Inkay (Lv30, console held upside down)	galar 291, ioa 109	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+blueberry	100			100	530	Excadrill	龍頭地鼠	swsh_sv_overlap	264	27	blocked	both	evolve from Drilbur	galar 167	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+blueberry	105			105	678	Meowstic	超能妙喵	swsh_sv_overlap	266	6	blocked	both	evolve from Espurr	galar 209	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+blueberry	106			106	774	Minior	小隕星	sv_only	283	27	eligible	both	wild					
+blueberry	122			122	560	Scrafty	頭巾混混	swsh_sv_overlap	265	5	blocked	both	evolve from Scraggy	galar 225, ioa 162	sword	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (sword), else SV (both) copy checked in HOME		
+blueberry	124			124	623	Golurk	泥偶巨人	swsh_sv_overlap	265	25	eligible	both	evolve from Golett	galar 089, ct 154	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+blueberry	137			137	374	Beldum	鐵啞鈴	sv_only	279	28	eligible	both	wild	ct 129	both			
+blueberry	138			138	375	Metang	金屬怪	sv_only	279	29	eligible	both	evolve from Beldum	ct 130	both			
+blueberry	145			145	131	Lapras	拉普拉斯	swsh_sv_overlap	262	2	eligible	both	wild	galar 361, ct 190	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+blueberry	161			161	884	Duraludon	鋁鋼龍	swsh_sv_overlap	269	1	eligible	both	wild	galar 371	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		
+blueberry	168			168	5	Charmeleon	火恐龍	swsh_sv_overlap	261	2	unaudited	both	evolve from Charmander	galar 379	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	171			171	8	Wartortle	卡咪龜	sv_only	277	20	eligible	both	evolve from Squirtle	ioa 072	both			base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	177			177	156	Quilava	火岩鼠	sv_only	278	20	eligible	both	evolve from Cyndaquil					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	178			178	157	Typhlosion	火爆獸	sv_only	278	21	eligible	both	evolve from Quilava				SV evolves the Johtonian form; Hisuian only from Legends: Arceus (also registers)	base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	179			179	158	Totodile	小鋸鱷	sv_only	278	22	blocked	both	wild (Blueberry Terarium)					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	180			180	159	Croconaw	藍鱷	sv_only	278	23	blocked	both	evolve from Totodile					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	181			181	160	Feraligatr	大力鱷	sv_only	278	24	blocked	both	evolve from Croconaw					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	186			186	256	Combusken	力壯雞	sv_only	279	11	eligible	both	evolve from Torchic					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	187			187	257	Blaziken	火焰雞	sv_only	279	12	blocked	both	evolve from Combusken					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	194			194	390	Chimchar	小火焰猴	sv_only	280	4	eligible	both	wild (Blueberry Terarium)					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	200			200	495	Snivy	藤藤蛇	sv_only	280	21	eligible	both	wild (Blueberry Terarium)					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	201			201	496	Servine	青藤蛇	sv_only	280	22	eligible	both	evolve from Snivy					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	202			202	497	Serperior	君主蛇	sv_only	280	23	eligible	both	evolve from Servine					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	206			206	501	Oshawott	水水獺	sv_only	280	27	eligible	both	wild (Blueberry Terarium)					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	207			207	502	Dewott	雙刃丸	sv_only	280	28	eligible	both	evolve from Oshawott					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	208			208	503	Samurott	大劍鬼	sv_only	280	29	eligible	both	evolve from Dewott				SV evolves the Unovan form; Hisuian only from Legends: Arceus (also registers)	base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	213			213	654	Braixen	長尾火狐	sv_only	283	2	blocked	both	evolve from Fennekin					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	214			214	655	Delphox	妖火紅狐	sv_only	283	3	blocked	both	evolve from Braixen					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	215			215	656	Froakie	呱呱泡蛙	sv_only	283	4	eligible	both	wild (Blueberry Terarium)					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	216			216	657	Frogadier	呱頭蛙	sv_only	283	5	blocked	both	evolve from Froakie					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	217			217	658	Greninja	甲賀忍蛙	sv_only	283	6	blocked	both	evolve from Frogadier					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	218			218	722	Rowlet	木木梟	sv_only	283	12	eligible	both	wild (Blueberry Terarium)					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	219			219	723	Dartrix	投羽梟	sv_only	283	13	eligible	both	evolve from Rowlet					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	220			220	724	Decidueye	狙射樹梟	sv_only	283	14	eligible	both	evolve from Dartrix				SV evolves the Alolan form; Hisuian only from Legends: Arceus (also registers)	base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	222			222	726	Torracat	炎熱喵	sv_only	283	16	eligible	both	evolve from Litten					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	225			225	729	Brionne	花漾海獅	sv_only	283	19	absent	both	evolve from Popplio					base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	228			228	811	Thwackey	啪咚猴	swsh_sv_overlap	267	13	eligible	both	evolve from Grookey	galar 002	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	229			229	812	Rillaboom	轟擂金剛猩	swsh_sv_overlap	267	14	blocked	both	evolve from Thwackey	galar 003	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	231			231	814	Raboot	騰蹴小將	swsh_sv_overlap	267	16	eligible	both	evolve from Scorbunny	galar 005	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	232			232	815	Cinderace	閃焰王牌	swsh_sv_overlap	267	17	eligible	both	evolve from Raboot	galar 006	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	233			233	816	Sobble	淚眼蜥	swsh_sv_overlap	267	18	eligible	both	wild (Blueberry Terarium)	galar 007	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	234			234	817	Drizzile	變澀蜥	swsh_sv_overlap	267	19	eligible	both	evolve from Sobble	galar 008	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	235			235	818	Inteleon	千面避役	swsh_sv_overlap	267	20	eligible	both	evolve from Drizzile	galar 009	both	yes: one copy must enter both Sword and Violet; SwSh-legal form; sure source = caught in SwSh (both), else SV (both) copy checked in HOME		base stage is wild in the Blueberry Terarium after that biome's BBQ starter upgrade
+blueberry	236			236	1020	Gouging Fire	破空焰	sv_only	284	6	absent	scarlet	static: Area Zero, Perrin's quest after 200 Blueberry dex entries					Scarlet; one per save
+blueberry	237			237	1021	Raging Bolt	猛雷鼓	sv_only	284	7	absent	scarlet	static: Area Zero, Perrin's quest after 200 Blueberry dex entries					Scarlet; one per save
+blueberry	238			238	1023	Iron Crown	鐵頭殼	sv_only	284	9	absent	violet	static: Area Zero, Perrin's quest after 200 Blueberry dex entries					Violet; one per save
+blueberry	239			239	1022	Iron Boulder	鐵磐岩	sv_only	284	8	absent	violet	static: Area Zero, Perrin's quest after 200 Blueberry dex entries					Violet; one per save
+blueberry	240			240	1024	Terapagos	太樂巴戈斯	sv_only	284	10	eligible	both	static: The Indigo Disk story					one per save

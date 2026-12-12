@@ -37,7 +37,8 @@ Kleavor, Ursaluna, Basculegion and Overqwil (900–904) stay in `sv_only`.
 ### Projection from the missing tracker
 
 The counts below come from [`home-swsh-sv-dex-missing.tsv`](home-swsh-sv-dex-missing.tsv)
-(318 rows, the state the layout was synced in) and the regional dexes.
+as it stood on December 9 (318 rows, the state the layout was synced in) and
+the regional dexes.
 “Eligible” is the tracker's `odd_box_status`.
 
 | Regional dex | In the layout, filled | Missing | Gen 9 eligible in odd boxes | Gen 9 blocked / absent | Other `sv_only` eligible | Shared eligible | Shared blocked | With every eligible copy |
@@ -239,7 +240,10 @@ is saved and audited.
 The odd-box columns record the December 4, 2026 audit of HOME boxes 1, 3, …,
 69. The status is `eligible` when at least one copy can enter the required
 game or games, `blocked` when HOME blocks every observed copy for that
-destination, and `absent` when the scan found no copy. A shared slot requires
+destination, and `absent` when the scan found no copy. `unaudited` marks a
+slot that was filled on December 4 and found empty later (Charmeleon, 261/2):
+the scan saw a copy in its odd-box slot, but nobody checked which games take
+it. A shared slot requires
 the same copy to work in both Sword and Violet. Source locations are
 written as box/slot, with `-` for an empty list. The TSV lists every observed
 odd-box location and the subset eligible for that destination.
@@ -296,6 +300,28 @@ The Sword/Shield-only section now holds **82 of 156 species**,
 with **74 missing**. The full HOME layout has
 **441 of 817 slots filled** and **376 missing**.
 The December 4 stocktake above records the state before these moves.
+
+### December 12, 2026 spare pass (HOME box 296)
+
+Box 296 held 20 Pokémon. Nine filled missing slots: Roaring Moon (289/24),
+Skarmory (278/30), Pignite (280/25), Dusknoir (264/23), Rotom (264/25),
+Emboar (280/26), Deerling (281/5), Sawsbuck (281/6) and Kilowattrel (288/2).
+The scan of boxes 261–289 found 9 more slots filled by hand since the
+December 9 tracker: Charizard (261/3), Pikachu (261/4), Treecko, Grovyle and
+Sceptile (279/7–9), Vigoroth (279/17), Camerupt (279/22), Altaria (279/24)
+and Chesnaught (281/10). Slot 261/2 (Charmeleon) was empty and is back in the
+tracker. The other 11 stayed in box 296: their species are already in their
+slots, and Sword blocks Fuecoco and Dondozo. After the pass, **516 of 817
+slots are filled and 301 missing**: 78 shared, 71 SwSh-only and 152 SV-only.
+Boxes 261, 264, 278–281, 288 and 289 were then synced into Scarlet and
+Violet.
+
+Six of the nine moves were staged through an empty Scarlet box, at about
+21 s a carry, against about 35 s for a move made one by one inside HOME.
+
+The [destination snapshot](home-swsh-sv-dex-destination.json) was not
+refreshed. It still has the December 5 state (441 filled slots); the scans
+since then recorded only which slots are filled.
 
 ### December 9, 2026 spare pass (HOME box 296)
 
@@ -397,12 +423,77 @@ the outstanding moves.
 
 [`home-swsh-sv-dex-missing.tsv`](home-swsh-sv-dex-missing.tsv) carries a `paldea_no` column
 (regional number from [PokeAPI's Paldea list](https://pokeapi.co/api/v2/pokedex/paldea/), `-`
-for species outside the Paldea dex). 160 of its rows are Paldea species; the other 240 Paldea
-species have their layout slot filled and were synced into both games on December 9. Of the 160,
-`odd_box_status` `eligible` rows (101) are the pool for moving species into Scarlet and Violet;
-`blocked` rows in `swsh_sv_overlap` (19) are worth a recheck, since Sword alone may have blocked
+for species outside the Paldea dex). 151 of its rows are Paldea species; the other 249 Paldea
+species have their layout slot filled and were synced into both games by December 12. Of the 151,
+`odd_box_status` `eligible` rows (96) are the pool for moving species into Scarlet and Violet;
+`blocked` rows in `swsh_sv_overlap` (17) are worth a recheck, since Sword alone may have blocked
 them. It does not say which entries each game has registered; the plan to reach 290 caught in
 each game is [issue 1287](https://github.com/dayfine/GamePilot/issues/1287).
+
+## Catch plan
+
+Three files list where to get each of the tracker's 301 missing species:
+
+- [`home-swsh-sv-dex-catch-plan-sv.tsv`](home-swsh-sv-dex-catch-plan-sv.tsv): the 230 species
+  in an SV regional dex, each once, under Paldea (151), Kitakami (29) or Blueberry (50) in that
+  dex's order. 18 are Scarlet only and 14 Violet only.
+- [`home-swsh-sv-dex-catch-plan-swsh.tsv`](home-swsh-sv-dex-catch-plan-swsh.tsv): the 71
+  species in a SwSh dex and no SV dex, all in the Galar dex (3 Sword only, 2 Shield only). A
+  second block repeats the 78 shared-slot species with the SwSh way to get them; those are
+  counted in the SV file.
+- [`home-swsh-sv-dex-catch-plan-elsewhere.tsv`](home-swsh-sv-dex-catch-plan-elsewhere.tsv):
+  species in neither. It has no rows.
+
+`odd_box_status` is carried from the tracker. The 199 `eligible` rows have a usable copy in the
+odd boxes and need a move, not a catch; the other 102 have no usable copy on record.
+
+Regional dex numbers and evolution parents come from PokeAPI's CSVs. Version exclusives and the
+`how` column come from a hand table written from memory, so check a row before relying on it.
+A `?` in `note` marks an unsure claim (5 rows: Scizor, Palafin, Slowking, Gigalith, Steelix).
+A shared slot needs one copy that enters both Sword and Violet in a form SwSh knows. A copy
+caught in Sword or Shield is the sure source. A SwSh-legal form caught in SV should also work,
+but that is unverified: check one in HOME before catching many.
+
+Regenerate the three files after the tracker changes (the script's header says how to fetch
+the CSVs into `DATA_DIR`):
+
+```sh
+python3 -I dev/home_dex/catch_plan.py docs/roadmap/home-swsh-sv-dex-missing.tsv \
+  --data DATA_DIR --out docs/roadmap --prefix home-swsh-sv-dex-catch-plan-
+```
+
+## Living index as the sync source (comparison, December 12, 2026)
+
+An open proposal, not a decision: drop the layout boxes and sync each game straight from the
+living index in the odd boxes, leaving behind what the game can't take. A is today's design
+(layout boxes 261–289, plus the odd boxes for Gen 8 and Gen 9). B is the odd boxes only. The
+numbers were computed on the December 9 tracker (318 rows), before the pass above.
+
+| One full sync | A, SV | A, SwSh | B, SV | B, SwSh |
+|---|---:|---:|---:|---:|
+| HOME boxes touched | 24 | 18 | 35 | 30 |
+| Carries (a box or a group, each way) | 82 | 40 | 352 | 248 |
+| Button presses | 1,536 | 846 | 5,842 | 4,098 |
+| Minutes with today's code | 17.6 | 11.6 | 73.8 | 60.4 |
+| Odd-box slots that need an audit first | – | – | 347 in 28 boxes | 258 in 29 boxes |
+
+Every row is modelled. The minutes use the median step times of 22 passed console sync runs;
+no full sync of either design has been timed. The model's group counts match the
+console's logs for odd boxes 61, 63, 65 and 67. B is slow with today's code because each odd
+box is its own range with two saves; one deposit pass for all the boxes, which is not written,
+models at 36.1 min for SV and 27.4 min for SwSh.
+
+Both designs must catch the same 113 species: those with no usable copy in the layout or the
+odd boxes. A also needs a copy in the layout for 130 species whose only usable copy is in an
+odd box (47 SV-only, 52 shared, 31 SwSh-only), so A needs 243 more copies and B 113.
+
+Unverified:
+
+- The audit row: for those slots the layout holds the species, so nobody read whether the
+  odd-box copy enters the game. Each one that doesn't adds to B's 113.
+- The odd-box marks under Sword. Only boxes 61–67 were read on the console, with Scarlet and
+  Violet (the same marks in both).
+- Which regional form sits in an odd-box slot, for the 31 species where one game refuses a form.
 
 ## Notes
 
