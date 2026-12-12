@@ -103,3 +103,15 @@
   gamepilot.table_test
   gamepilot.pokemon_home
   image_probe_fixtures))
+
+(test
+ (name test_team_check)
+ (modules test_team_check)
+ (deps icons.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.wire
+  gamepilot.pokemon_home
+  image_probe_fixtures))
