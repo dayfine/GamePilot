@@ -116,6 +116,36 @@
       "stand": [7, 4],
       "facing": "north"
     },
+    "five_island_center_outside": {
+      "map": "FiveIsland",
+      "object": {"warp": "warp_1", "to_map": "FiveIsland_PokemonCenter_1F"},
+      "stand": [18, 7],
+      "facing": "south"
+    },
+    "five_island_harbor_sailor": {
+      "map": "FiveIsland_Harbor",
+      "object": {"npc": "FiveIsland_Harbor_EventScript_Sailor"},
+      "stand": [8, 5],
+      "facing": "south"
+    },
+    "five_isle_meadow_grass": {
+      "map": "FiveIsland_Meadow",
+      "object": {"not_in_maps": "Five Isle Meadow's west grass on column 5, its second grass tile north from the path (x 2 to 5, y 8 to 12) in from Five Island, with grass on all four sides; out of grunt (17, 5)'s west line on row 5"},
+      "stand": [5, 7],
+      "facing": "north"
+    },
+    "four_island_center_outside": {
+      "map": "FourIsland",
+      "object": {"warp": "warp_0", "to_map": "FourIsland_PokemonCenter_1F"},
+      "stand": [18, 21],
+      "facing": "south"
+    },
+    "four_island_harbor_sailor": {
+      "map": "FourIsland_Harbor",
+      "object": {"npc": "FourIsland_Harbor_EventScript_Sailor"},
+      "stand": [8, 5],
+      "facing": "south"
+    },
     "fuchsia_center_outside": {
       "map": "FuchsiaCity",
       "object": {"warp": "warp_6", "to_map": "FuchsiaCity_PokemonCenter_1F"},
@@ -139,6 +169,18 @@
       "object": {"npc": "FuchsiaCity_PokemonCenter_1F_EventScript_Nurse"},
       "stand": [7, 4],
       "facing": "north"
+    },
+    "icefall_cave_1f_floor": {
+      "map": "FourIsland_IcefallCave_1F",
+      "object": {"not_in_maps": "Icefall Cave 1F's south-west floor (x 2 to 4, y 14 to 17) on column 3, two tiles north of the mouth from the Entrance (3, 17), below the south ledges (2 to 4, 13) and away from the thin ice; no trainer on 1F"},
+      "stand": [3, 15],
+      "facing": "north"
+    },
+    "icefall_cave_mouth_outside": {
+      "map": "FourIsland",
+      "object": {"warp": "warp_3", "to_map": "FourIsland_IcefallCave_Entrance"},
+      "stand": [38, 13],
+      "facing": "south"
     },
     "indigo_plateau_center_outside": {
       "map": "IndigoPlateau_Exterior",
@@ -463,6 +505,18 @@
       "object": {"not_in_maps": "Ruin Valley's east grass (x 37 to 43, y 5 to 13) on row 11, its second grass tile west from the Water Path's row 91, with grass on all four sides"},
       "stand": [42, 11],
       "facing": "west"
+    },
+    "ruby_path_b2f_floor": {
+      "map": "MtEmber_RubyPath_B2F",
+      "object": {"not_in_maps": "Ruby Path B2F's west floor on row 7, two tiles east of the stairs from B1F (1, 7), on the side the three boulders do not close; no trainer on B2F"},
+      "stand": [3, 7],
+      "facing": "east"
+    },
+    "ruby_path_mouth_outside": {
+      "map": "MtEmber_Exterior",
+      "object": {"warp": "warp_5", "to_map": "MtEmber_RubyPath_1F"},
+      "stand": [42, 40],
+      "facing": "south"
     },
     "saffron_center_outside": {
       "map": "SaffronCity",

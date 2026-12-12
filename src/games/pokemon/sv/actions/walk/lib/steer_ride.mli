@@ -50,13 +50,22 @@ type ending =
       heading : float;
       ridden_ms : int;
       passed : int;
-    }  (** No trusted read for {!max_doubts} chunks, or out of time. *)
+    }
+      (** No trusted read for {!max_doubts} chunks, no read steered on for
+          {!max_blind_ms}, or out of time. [from]: the last read the ride
+          steered on (a trusted read that did not agree may have slid off the
+          player), [ridden_ms] since it. *)
 
 val chunk_ms : int
 (** One queued chunk's hold (300 ms): the time between two reads. *)
 
 val max_doubts : int
 (** Chunks in a row with no trusted read before the ride stops (3). *)
+
+val max_blind_ms : int
+(** The longest the ride goes on with no read to steer on (four chunks, 1200
+    ms): trusted reads that do not agree, as on a narrow ridge whose minimap
+    match slides along it, would otherwise let it ride on unsteered. *)
 
 val ride :
   game_steps ->

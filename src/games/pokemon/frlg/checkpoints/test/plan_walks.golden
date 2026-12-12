@@ -1122,6 +1122,52 @@ larvitar.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
 larvitar.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
 larvitar.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 larvitar.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/90-switch-hoppip.plan.json
+hoppip.off_aide_row: ok, on VermilionCity (15, 8) south
+hoppip.east_on_row_8: ok, on VermilionCity (24, 8) east
+hoppip.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+hoppip.to_spot: ok (no trainer on the sim), on FiveIsland_Meadow (5, 7) north
+hoppip.to_harbor: ok, on FiveIsland_Harbor (8, 5) south
+hoppip.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+hoppip.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+hoppip.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/91-switch-swinub.plan.json
+swinub.off_aide_row: ok, on VermilionCity (15, 8) south
+swinub.east_on_row_8: ok, on VermilionCity (24, 8) east
+swinub.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+swinub.to_east_shore: ok, on FourIsland (39, 23) north
+swinub.into_icefall_cave: ok, on FourIsland_IcefallCave_Entrance (17, 28) north
+swinub.to_spot: ok (no trainer on the sim), on FourIsland_IcefallCave_1F (3, 15) north
+swinub.to_harbor: ok, on FourIsland_Harbor (8, 5) south
+swinub.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+swinub.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+swinub.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/92-switch-delibird.plan.json
+delibird.off_aide_row: ok, on VermilionCity (15, 8) south
+delibird.east_on_row_8: ok, on VermilionCity (24, 8) east
+delibird.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+delibird.to_east_shore: ok, on FourIsland (39, 23) north
+delibird.into_icefall_cave: ok, on FourIsland_IcefallCave_Entrance (17, 28) north
+delibird.to_spot: ok (no trainer on the sim), on FourIsland_IcefallCave_1F (3, 15) north
+delibird.to_harbor: ok, on FourIsland_Harbor (8, 5) south
+delibird.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+delibird.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+delibird.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/93-switch-slugma.plan.json
+slugma.off_aide_row: ok, on VermilionCity (15, 8) south
+slugma.east_on_row_8: ok, on VermilionCity (24, 8) east
+slugma.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+slugma.to_kindle_south_shore: ok, on OneIsland_KindleRoad (3, 132) east
+slugma.to_kindle_mid_landing: ok (no trainer on the sim), on OneIsland_KindleRoad (9, 123) north
+slugma.to_kindle_joggers_gap: ok (no trainer on the sim), on OneIsland_KindleRoad (13, 66) north
+slugma.through_joggers_gap: ok (no trainer on the sim), on OneIsland_KindleRoad (13, 61) north
+slugma.to_kindle_north_shore: ok (no trainer on the sim), on OneIsland_KindleRoad (11, 52) north
+slugma.to_kindle_north_landing: ok (no trainer on the sim), on OneIsland_KindleRoad (11, 19) north
+slugma.to_spot: ok (no trainer on the sim), on MtEmber_RubyPath_B2F (3, 7) east
+slugma.to_harbor: ok, on OneIsland_Harbor (8, 5) south
+slugma.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+slugma.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+slugma.outside: ok, on VermilionCity (15, 7) south
 == mail_glitch/plans/01-celadon-setup.plan.json
 to_coin_case_man: ok, on CeladonCity_Restaurant (2, 2) west
 to_4f_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
@@ -1310,4 +1356,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1094 route events: 928 ok, 31 failed, 135 not walked
+== 1136 route events: 970 ok, 31 failed, 135 not walked

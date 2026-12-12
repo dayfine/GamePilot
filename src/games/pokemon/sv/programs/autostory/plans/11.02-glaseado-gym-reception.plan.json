@@ -1,0 +1,85 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 075, PokemonSV_AutoStory_Segment_30.cpp (checkpoint_75), from its talk with Nemona inside the Gym",
+    "notes": "From below Glaseado Gym's plaza, where 11.01 ends, walks into the Gym's doors by the minimap's Gym icon (where the ride ends varies by metres), beats Nemona (on Scarlet she battles here, on Violet after Ryme) and talks to the receptionist. Ends in the Gym's lobby."
+  },
+  "checkpoint": {
+    "id": "11.02-glaseado-gym-reception",
+    "title": "Beat Nemona in Glaseado Gym and talk to the receptionist",
+    "events": [
+      {
+        "id": "walk_into_gym",
+        "kind": "walk",
+        "why": "off the ride and on foot toward the minimap's Gym icon, read every 400 ms, into the doors: where the ride ends varies by metres and the doors are narrow, so a straight push misses them. The camera at 180 keeps the icon (west-north-west from the ride's end) on the minimap's right, clear of the radar's beam; the push aims 9 px left of and 5.5 px above the icon because the icon marks the building's middle, not the doors",
+        "args": {
+          "legs": [
+            [180.0, 0]
+          ],
+          "end": "gym_icon_door",
+          "aim_offset_px": [-9.0, -5.5]
+        }
+      },
+      {
+        "id": "nemona_greets",
+        "kind": "walk",
+        "why": "inside, Nemona's first line shows by itself: the end check that the ride reached Glaseado Gym",
+        "args": {
+          "sticks": [],
+          "end": "dialog"
+        }
+      },
+      {
+        "id": "nemona_battle",
+        "kind": "trainer_battle",
+        "time_limit_s": 900,
+        "why": "Nemona's talk (A at its prompt) and battle, as the fork's clear_dialog to the battle and run_trainer_battle_press_A. Moves: slot 0 (Torch Song), then 1 (Flamethrower), 3 (Snarl), 2 (Tackle), as Larry's; a potion on the lead under 35% HP",
+        "args": {
+          "confirm_intro": true,
+          "moves": [0, 1, 3, 2],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "after_nemona",
+        "kind": "mash_until_overworld",
+        "why": "the talk after Nemona's battle, as the fork's mash of A to the overworld; A then B so she is not talked to again",
+        "args": {
+          "b_after_a": true,
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "talk_receptionist",
+        "kind": "walk",
+        "why": "forward pressing A to the receptionist, as the fork's walk_forward_until_dialog spamming A",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "after_receptionist",
+        "kind": "mash_until_overworld",
+        "why": "her talk (the Gym test is the Snow Slope Run up the mountain), as the fork's clear_dialog to the overworld; B only, as at Montenevera's reception, so a queued A does not talk to her again",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

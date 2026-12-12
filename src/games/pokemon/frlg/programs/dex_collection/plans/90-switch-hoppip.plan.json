@@ -1,0 +1,41 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "90-switch-hoppip",
+    "title": "From anywhere outdoors in Kanto: Hoppip in Five Island's Meadow (15% grass, Lv 10-15) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {"id": "hoppip", "fragment": "vermilion_to_ferry_sailor"},
+      {"id": "hoppip", "fragment": "seagallop_to_sevii", "args": {"island": "FiveIsland", "harbor": "five_island_harbor_sailor"}},
+      {
+        "id": "hoppip",
+        "fragment": "sevii_wild_rng_grass_catch",
+        "args": {
+          "spot": "five_isle_meadow_grass",
+          "location": "five_isle_meadow",
+          "species": "hoppip"
+        }
+      },
+      {
+        "id": "hoppip",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
+          "island": "FiveIsland",
+          "landing": "five_island_center_outside",
+          "harbor": "five_island_harbor_sailor",
+          "species": "hoppip"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Needs the Rainbow Pass (Five Island visited, sevii_story 16a) and Fly (--options fly_slot=N). The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Vermilion's PC. The walk goes east out of Five Island onto the Meadow, fighting any Rocket grunt still there, to its west grass, two tiles in."
+  }
+}

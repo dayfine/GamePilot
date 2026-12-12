@@ -165,9 +165,12 @@ let rec go w ~prev ~pos ~resumes points =
       | false -> go w ~prev:p.pin ~pos ~resumes rest)
   | _, Some from ->
       let run, rest = split_run w.confirm points in
-      let course = course ~physics:w.physics ~prev ~from run in
-      let dash = dashing w ~course in
+      let dash =
+        dashing w ~course:(course ~physics:w.physics ~prev ~from run)
+      in
       let physics = if dash then Map_walk.dash_physics else w.physics in
+      (* Its pursuit point [lookahead_ms] ahead at the speed it rides. *)
+      let course = course ~physics ~prev ~from run in
       let heading = start_heading ~physics ~prev ~from run in
       let* () =
         if Steer_ride.needs_turn w.rider.steps ~heading then

@@ -343,19 +343,21 @@ from Vermilion (Fly from the Sevii Islands reaches no Kanto town). It catches wi
 back, and ends healed at Vermilion's Center with the catch deposited.
 
 Each plan is one species: a round trip, Vermilion → Seagallop → island → catch → back. Plans that
-share an island run one after another:
+share an island run one after another; the numbers are their `dex_collection` checkpoints
+(`78-switch-natu` and on):
 
 1. **Sun Stone** from Ruin Valley (behind three Strength boulders), for Bellossom at the end.
 2. **Six Island:**
-   - Ruin Valley: Natu and Xatu, Yanma, Wooper and Quagsire, Wobbuffet.
-   - Pattern Bush: Spinarak and Ariados, Ledyba and Ledian, Heracross.
-   - Water Path, Super Rod: Qwilfish.
+   - Ruin Valley: Natu and Xatu, Yanma, Wooper and Quagsire, Wobbuffet (`78` to `81`).
+   - Pattern Bush: Spinarak and Ariados, Ledyba and Ledian, Heracross (`82` to `84`).
+   - Water Path, Super Rod: Qwilfish (`85`).
 3. **Seven Island:**
-   - Sevault Canyon Entrance: Sentret and Furret, Phanpy and Donphan.
-   - Sevault Canyon: Skarmory, Larvitar, Pupitar, Tyranitar.
-4. **Five Island Meadow:** Hoppip, Skiploom, Jumpluff.
-5. **Four Island, Icefall Cave 1F:** Swinub and Piloswine, Delibird.
-6. **One Island, Ruby Path B2F:** Slugma, Magcargo.
+   - Sevault Canyon Entrance: Sentret and Furret (`86`).
+   - Sevault Canyon: Phanpy and Donphan (20%, against the Entrance's 15%), Skarmory, Larvitar,
+     Pupitar, Tyranitar (`87` to `89`).
+4. **Five Island Meadow:** Hoppip, Skiploom, Jumpluff (`90`).
+5. **Four Island, Icefall Cave 1F:** Swinub and Piloswine (`91`), Delibird (`92`).
+6. **One Island, Ruby Path B2F:** Slugma, Magcargo (`93`, by Kindle Road; no boulder pushed).
 7. **Bellossom:** a Gloom copy from Route 15 and the Sun Stone.
 
 Then (c): Raikou (`frlg.roaming_rng`) **before** Sevii 17b hands over the Sapphire, Lugia, Ho-Oh
@@ -368,6 +370,7 @@ first, as they give 9 species.
   short (`frlg.supplies`).
 - Luxury Balls for each wild catch, up to 30 a plan.
 - The Super Rod, and Max Repels for the walks.
+- Escape Ropes for the cave trips (`91` to `93`): Fly works only once out of the cave.
 - Two things the simulator can't confirm: Fly out of Pattern Bush, and the walks that follow a
   catch or candy step (14 of 216; the Kanto plans have the same gap).
 

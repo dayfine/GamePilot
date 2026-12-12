@@ -256,28 +256,21 @@ let press_pulses steps pulses =
       Input.stick_with steps.submit stick ~hold_ms ~release_ms)
     pulses
 
-let snap_to_flypoint steps (flypoint : Sv_rules.Fly_route.flypoint) =
-  let icon_name, read_icons =
-    match flypoint with
-    | Pokecenter -> ("Pokémon Center icon", steps.read_pokecenter_icons)
-    | Fast_travel -> ("fast-travel icon", steps.read_fast_travel_icons)
-  in
-  Pokecenter_snap.run
-    { icon_name; read_icons; move = press_pulses steps; log = steps.log }
+let snap_to_flypoint steps flypoint ~move_px =
+  let { read_pokecenter_icons; read_fast_travel_icons; log; _ } = steps in
+  let move = press_pulses steps and zoom = apply_zoom steps in
+  Pokecenter_snap.run ~flypoint ~move_px
+    { read_pokecenter_icons; read_fast_travel_icons; move; zoom; log }
 
-let fly_steps ?(flypoint = Sv_rules.Fly_route.Pokecenter) steps :
-    Fly_from_map.game_steps =
-  {
-    read_screen =
-      (fun () ->
-        let { overworld; map; place_menu; _ } = steps.read_screen () in
-        { overworld; map; place_menu });
-    snap_to_flypoint = (fun () -> snap_to_flypoint steps flypoint);
-    submit = steps.submit;
-    now = steps.now;
-    failed = steps.failed;
-    log = steps.log;
-  }
+let fly_steps ?(flypoint = Sv_rules.Fly_route.Pokecenter) ?(move_px = 0.) steps
+    : Fly_from_map.game_steps =
+  let read_screen () : Fly_from_map.screen =
+    let { overworld; map; place_menu; _ } = steps.read_screen () in
+    { overworld; map; place_menu }
+  in
+  let snap_to_flypoint () = snap_to_flypoint steps flypoint ~move_px in
+  let { submit; now; failed; log; _ } = steps in
+  { read_screen; snap_to_flypoint; submit; now; failed; log }
 
 let fly_here steps = Fly_from_map.fly (fly_steps steps) ~snap_again:false
 
@@ -287,8 +280,10 @@ let fly steps ~zoom ~(route : Sv_rules.Fly_route.t) =
   let* () = switch_map steps route.switch_to in
   apply_zoom steps zoom;
   press_pulses steps route.pulses;
-  snap_to_flypoint steps route.snap_to;
-  Fly_from_map.fly (fly_steps ~flypoint:route.snap_to steps) ~snap_again:true
+  let move_px = Float.hypot route.east_px route.north_px in
+  let fly_steps = fly_steps ~flypoint:route.snap_to ~move_px steps in
+  fly_steps.snap_to_flypoint ();
+  Fly_from_map.fly fly_steps ~snap_again:true
 
 (* The fork's ZL before its fly to the flypoint the player stands on. *)
 let overlap_zoom_out = { Input.hold = 320; release = 800 }

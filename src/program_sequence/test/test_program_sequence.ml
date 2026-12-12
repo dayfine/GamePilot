@@ -125,12 +125,21 @@ let () =
           | Error e -> "error: " ^ e)
         "plza-language-sweep";
       case "shipped sweep CLI options interface (own + pass-through)"
-        declared_keys "languages, look, name, starter";
-      case "shipped sweep full dry run (4 languages, 16 steps)" (expand_text [])
-        "ok: 16 steps (4 iterations)";
+        declared_keys "languages, repeat, look, name, starter";
+      case "shipped sweep full dry run (10 languages, 40 steps)"
+        (expand_text []) "ok: 40 steps (10 iterations)";
       case "languages=en,fr filters to 2 iterations (8 steps)"
         (expand_text [ ("languages", "en,fr") ])
         "ok: 8 steps (2 iterations)";
+      case "languages=en with repeat=3 runs 3 iterations (12 steps)"
+        (expand_text [ ("languages", "en"); ("repeat", "3") ])
+        "ok: 12 steps (3 iterations)";
+      case "languages=en,fr with repeat=2 runs 4 iterations (16 steps)"
+        (expand_text [ ("languages", "en,fr"); ("repeat", "2") ])
+        "ok: 16 steps (4 iterations)";
+      case "refuses repeat=0"
+        (expand_text [ ("repeat", "0") ])
+        "error: --options repeat=0: repeat is 1 to 100";
       case "pass-through options route only to declaring steps"
         passthrough_routing
         "plza.autostory(language=en look=3 name=Difan starter=water); \
@@ -150,12 +159,12 @@ let () =
          plza-language-sweep";
       case "refuses duplicate value in Some_of"
         (expand_text [ ("languages", "en,en") ])
-        "error: --options languages=en,en: languages is some of en | fr | ja | \
-         zh-Hans";
+        "error: --options languages=en,en: languages is some of en | ja | fr | \
+         es-ES | es-419 | de | it | ko | zh-Hans | zh-Hant";
       case "refuses unlisted language in Some_of"
-        (expand_text [ ("languages", "ko") ])
-        "error: --options languages=ko: languages is some of en | fr | ja | \
-         zh-Hans";
+        (expand_text [ ("languages", "xx") ])
+        "error: --options languages=xx: languages is some of en | ja | fr | \
+         es-ES | es-419 | de | it | ko | zh-Hans | zh-Hant";
       case "refuses invalid pass-through value (look=9)"
         (expand_text [ ("look", "9") ])
         "check_error: step 1 (plza.autostory): --options look=9: look is 1 to 8";
@@ -176,5 +185,5 @@ let () =
       case "state resume point, done_by_hand, crash-running, json, abandon"
         state_resume_flow "r1=2 r2=3 r3=3 r4=3 r5=0";
       case "every step gets a unique series ID" unique_series_ids
-        "16/16 first=seq42-1 last=seq42-16";
+        "40/40 first=seq42-1 last=seq42-40";
     ]

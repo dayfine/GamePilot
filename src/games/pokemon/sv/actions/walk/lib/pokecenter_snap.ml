@@ -1,23 +1,50 @@
-(* The icons are read; the one nearest the cursor, which stays at the frame's
-   centre while the map moves under it, is taken when within the limits'
-   reach. While it is more than on_icon_px off along an axis, the cursor moves
-   that far in Fly_route.pulses (a map px is 3 px of the 1080p frame) and the
-   icons are read again, at most [moves] moves. No icon within reach leaves the
-   cursor where it is. *)
+(* The fork reads once, moves once for a time scaled from the distance and
+   takes the nearest icon anywhere; its caller retries the whole fly. Here the
+   nearest icon within the reach is moved onto in Fly_route.pulses (a map px is
+   3 px of the 1080p frame), read again after each move, at most [moves]
+   moves. With none within reach at the first read, the map is zoomed out one
+   step and read; zoomed back in, where the pulses are measured, the cursor
+   moves onto an icon found there. *)
 
 module Icons = Sv_readers.Map_pokecenter_icons
 
 type game_steps = {
+  read_pokecenter_icons : unit -> Icons.icon list;
+  read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
+  move : Sv_rules.Fly_route.pulse list -> unit;
+  zoom : Sv_rules.Action.map_zoom -> unit;
+  log : string -> unit;
+}
+
+(* One kind of icon: its name for the log and its read. *)
+type looked_for = {
   icon_name : string;
   read_icons : unit -> Icons.icon list;
   move : Sv_rules.Fly_route.pulse list -> unit;
+  zoom : Sv_rules.Action.map_zoom -> unit;
   log : string -> unit;
 }
 
 type offset = { east : float; north : float }
-type limits = { reach_px : float; on_icon_px : float; moves : int }
 
-let limits = { reach_px = 120.; on_icon_px = 5.; moves = 5 }
+type limits = {
+  reach_px : float;
+  reach_share : float;
+  on_icon_px : float;
+  moves : int;
+  zoomed_out_scale : float;
+}
+
+let limits =
+  {
+    reach_px = 120.;
+    reach_share = 0.25;
+    on_icon_px = 5.;
+    moves = 5;
+    zoomed_out_scale = 2.4;
+  }
+
+let reach ~move_px = Float.max limits.reach_px (limits.reach_share *. move_px)
 
 (* The map moves under a cursor fixed at the frame's centre; a map px at
    default zoom is 3 px of the 1080p frame (the fly places' 640-wide frame). *)
@@ -30,22 +57,29 @@ let cursor =
     frame_px_per_map_px = 3.;
   }
 
-let offset_of ({ x; y } : Icons.icon) =
+let offset_of ~scale ({ x; y } : Icons.icon) =
   {
-    east = (x -. cursor.x) /. cursor.frame_px_per_map_px;
-    north = (cursor.y -. y) /. cursor.frame_px_per_map_px;
+    east = scale *. (x -. cursor.x) /. cursor.frame_px_per_map_px;
+    north = scale *. (cursor.y -. y) /. cursor.frame_px_per_map_px;
   }
 
 let distance o = Float.hypot o.east o.north
 
-let nearer best o =
+let nearer ~reach best o =
   match best with
   | Some b when distance b <= distance o -> best
-  | _ when distance o <= limits.reach_px -> Some o
+  | _ when distance o <= reach -> Some o
   | _ -> best
 
-let nearest icons =
-  List.fold_left (fun best icon -> nearer best (offset_of icon)) None icons
+let nearest_at ~scale ~reach icons =
+  List.fold_left
+    (fun best icon -> nearer ~reach best (offset_of ~scale icon))
+    None icons
+
+let nearest ~reach icons = nearest_at ~scale:1. ~reach icons
+
+let nearest_zoomed_out ~reach icons =
+  nearest_at ~scale:limits.zoomed_out_scale ~reach icons
 
 let axis px = if Float.abs px <= limits.on_icon_px then 0. else px
 let on_icon o = axis o.east = 0. && axis o.north = 0.
@@ -58,17 +92,17 @@ let offset_text o =
 
 let say steps text = steps.log ("SV fly: " ^ text)
 
-let none_text steps =
-  Printf.sprintf "no %s within %.0f px of the cursor." steps.icon_name
-    limits.reach_px
+let none_text steps ~reach =
+  Printf.sprintf "no %s within %.0f px of the cursor." steps.icon_name reach
 
 let still_off_text steps o =
   Printf.sprintf "still off the %s after %d moves: %s." steps.icon_name
     limits.moves (offset_text o)
 
-let rec go steps moved =
-  match nearest (steps.read_icons ()) with
-  | None -> say steps (none_text steps)
+let rec go steps ~reach moved =
+  match nearest ~reach (steps.read_icons ()) with
+  | None when moved = 0 -> look_wider steps ~reach
+  | None -> say steps (none_text steps ~reach)
   | Some o when on_icon o ->
       say steps
         (Printf.sprintf "the cursor is on a %s, %s." steps.icon_name
@@ -77,7 +111,36 @@ let rec go steps moved =
   | Some o ->
       say steps
         (Printf.sprintf "moving onto the %s %s." steps.icon_name (offset_text o));
-      steps.move (pulses o);
-      go steps (moved + 1)
+      move_onto steps o moved
 
-let run steps = go steps 0
+and move_onto steps o moved =
+  steps.move (pulses o);
+  go steps ~reach:(reach ~move_px:(distance o)) (moved + 1)
+
+(* The fork's fly to the closest Center zooms out to find one it cannot see
+   (PokemonSV_WorldNavigation.cpp); here zoomed back in, where the pulses are
+   measured. *)
+and look_wider steps ~reach =
+  say steps (none_text steps ~reach ^ " Zooming out one step to look wider.");
+  steps.zoom Zoom_out;
+  let found = nearest_zoomed_out ~reach (steps.read_icons ()) in
+  steps.zoom Zoom_in;
+  match found with
+  | None -> say steps (none_text steps ~reach)
+  | Some o ->
+      say steps
+        (Printf.sprintf "zoomed out, moving onto the %s %s." steps.icon_name
+           (offset_text o));
+      move_onto steps o 0
+
+let looked_for (steps : game_steps) (flypoint : Sv_rules.Fly_route.flypoint) =
+  let icon_name, read_icons =
+    match flypoint with
+    | Pokecenter -> ("Pokémon Center icon", steps.read_pokecenter_icons)
+    | Fast_travel -> ("fast-travel icon", steps.read_fast_travel_icons)
+  in
+  let { move; zoom; log; _ } : game_steps = steps in
+  { icon_name; read_icons; move; zoom; log }
+
+let run steps ~flypoint ~move_px =
+  go (looked_for steps flypoint) ~reach:(reach ~move_px) 0

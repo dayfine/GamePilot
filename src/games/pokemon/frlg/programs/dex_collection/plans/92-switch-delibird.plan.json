@@ -1,0 +1,43 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "92-switch-delibird",
+    "title": "From anywhere outdoors in Kanto: Delibird in Four Island's Icefall Cave 1F (5% cave, Lv 30, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {"id": "delibird", "fragment": "vermilion_to_ferry_sailor"},
+      {"id": "delibird", "fragment": "seagallop_to_sevii", "args": {"island": "FourIsland", "harbor": "four_island_harbor_sailor"}},
+      {"id": "delibird", "fragment": "four_island_to_icefall_cave"},
+      {
+        "id": "delibird",
+        "fragment": "sevii_wild_rng_grass_catch",
+        "args": {
+          "spot": "icefall_cave_1f_floor",
+          "location": "icefall_cave_1f",
+          "species": "delibird"
+        }
+      },
+      {"id": "delibird", "fragment": "sevii_cave_escape", "args": {"exit": "icefall_cave_mouth_outside", "species": "delibird"}},
+      {
+        "id": "delibird",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
+          "island": "FourIsland",
+          "landing": "four_island_center_outside",
+          "harbor": "four_island_harbor_sailor",
+          "species": "delibird"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Needs the Rainbow Pass (Four Island visited, sevii_story 11), Fly (--options fly_slot=N), Surf and an Escape Rope. The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Vermilion's PC. The walk surfs to Icefall Cave and over its Entrance, two tiles into 1F; the rope leads out to Four Island for Fly."
+  }
+}

@@ -4,34 +4,88 @@ let sequenceCatalog = [];
 let sequenceRuns = [];
 let selectedSeqFile = '';
 
+function setSeqSomeAll(key, checked) {
+  document.querySelectorAll(`[data-seq-some="${CSS.escape(key)}"]`).forEach((el) => {
+    el.checked = checked;
+  });
+  updateSequenceSummary();
+}
+
 function renderSeqOption(o) {
   const req = o.presence === 'required' ? ' *' : '';
-  let ctrl = '';
-  if (o.kind === 'one_of') {
-    const blank = o.presence === 'optional' ? '<option value="">(default)</option>' : '';
-    ctrl = `<select data-seq-opt="${esc(o.key)}">${blank}${(o.values || [])
-      .map((v) => `<option value="${esc(v)}" ${o.default === v ? 'selected' : ''}>${esc(v)}</option>`)
-      .join('')}</select>`;
-  } else if (o.kind === 'some_of') {
+  if (o.kind === 'some_of') {
     const defaults = new Set(
       String(o.default || '')
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean)
     );
-    const boxes = (o.values || [])
+    const vals = o.values || [];
+    const boxes = vals
       .map((v) => {
         const checked = defaults.size ? defaults.has(v) : true;
-        return `<label class="seq-check"><input type="checkbox" data-seq-some="${esc(o.key)}" value="${esc(v)}" ${checked ? 'checked' : ''}>${esc(v)}</label>`;
+        return `<label class="seq-check"><input type="checkbox" data-seq-some="${esc(o.key)}" value="${esc(v)}" ${checked ? 'checked' : ''} onchange="updateSequenceSummary()">${esc(v)}</label>`;
       })
       .join('');
-    ctrl = `<div class="seq-checks">${boxes}</div>`;
+    return `<div class="seq-opt-wide">
+      <div class="seq-opt-head">
+        <span>${esc(o.key)}${req}</span>
+        <span class="seq-presets">
+          <button type="button" class="secondary" onclick="setSeqSomeAll('${esc(o.key)}', true)">All (${vals.length})</button>
+          <button type="button" class="secondary" onclick="setSeqSomeAll('${esc(o.key)}', false)">None</button>
+        </span>
+      </div>
+      <div class="seq-checks">${boxes}</div>
+    </div>`;
+  }
+  let ctrl = '';
+  if (o.kind === 'one_of') {
+    const blank = o.presence === 'optional' ? '<option value="">(default)</option>' : '';
+    ctrl = `<select data-seq-opt="${esc(o.key)}" onchange="updateSequenceSummary()">${blank}${(o.values || [])
+      .map((v) => `<option value="${esc(v)}" ${o.default === v ? 'selected' : ''}>${esc(v)}</option>`)
+      .join('')}</select>`;
   } else if (o.kind === 'int_range') {
-    ctrl = `<input type="number" data-seq-opt="${esc(o.key)}" min="${o.min}" max="${o.max}" value="${esc(o.default ?? '')}" placeholder="${o.min}..${o.max}">`;
+    ctrl = `<input type="number" data-seq-opt="${esc(o.key)}" min="${o.min}" max="${o.max}" value="${esc(o.default ?? '')}" placeholder="${o.min}..${o.max}" oninput="updateSequenceSummary()">`;
   } else {
     ctrl = `<input type="text" data-seq-opt="${esc(o.key)}" value="${esc(o.default ?? '')}" placeholder="${esc(o.presence)}">`;
   }
-  return `<label title="${esc(o.doc)}">${esc(o.key)}${req}${ctrl}<span class="muted">${esc(o.doc)}</span></label>`;
+  return `<label>${esc(o.key)}${req}${ctrl}</label>`;
+}
+
+function updateSequenceSummary() {
+  const el = document.getElementById('seqSummary');
+  const sel = document.getElementById('seqSelect');
+  if (!el || !sel) return;
+  const spec = sequenceCatalog.find((s) => s.file === sel.value);
+  if (!spec) {
+    el.textContent = '';
+    return;
+  }
+  const someBoxes = Array.from(document.querySelectorAll('[data-seq-some]'));
+  const selectedCount = someBoxes.length
+    ? someBoxes.filter((b) => b.checked).length
+    : 1;
+  const repInput = document.querySelector('[data-seq-opt="repeat"]');
+  const repeat = Math.max(1, parseInt(repInput ? repInput.value : '1', 10) || 1);
+  const iters = selectedCount * repeat;
+  const stepsPerIter = (spec.steps || []).length;
+  if (someBoxes.length && selectedCount === 0) {
+    el.textContent = 'Select at least one item above to run.';
+    return;
+  }
+  const stepsText = stepsPerIter ? ` (${iters * stepsPerIter} steps)` : '';
+  el.textContent = `${selectedCount} selected × ${repeat} = ${iters} iteration${iters === 1 ? '' : 's'}${stepsText}`;
+}
+
+function updateSequenceCount() {
+  const count = document.getElementById('seqCount');
+  if (!count) return;
+  const nCat = sequenceCatalog.length;
+  const nRuns = sequenceRuns.length;
+  const parts = [];
+  if (nCat) parts.push(`${nCat} sequence${nCat === 1 ? '' : 's'}`);
+  if (nRuns) parts.push(`${nRuns} recent run${nRuns === 1 ? '' : 's'}`);
+  count.textContent = parts.join(' · ');
 }
 
 function renderSequenceForm() {
@@ -43,11 +97,16 @@ function renderSequenceForm() {
   if (!spec) {
     if (desc) desc.textContent = sequenceCatalog.length ? '' : 'No sequence files found.';
     if (grid) grid.innerHTML = '';
+    updateSequenceSummary();
     return;
   }
   selectedSeqFile = spec.file;
-  if (desc) desc.textContent = spec.title + ' (' + spec.file + ')';
+  if (desc) {
+    const steps = spec.steps || [];
+    desc.textContent = steps.length ? steps.join(' → ') : spec.id;
+  }
   if (grid) grid.innerHTML = (spec.options || []).map(renderSeqOption).join('');
+  updateSequenceSummary();
 }
 
 function renderSequenceCatalog() {
@@ -62,6 +121,7 @@ function renderSequenceCatalog() {
     if (prev && sequenceCatalog.some((s) => s.file === prev)) sel.value = prev;
     renderSequenceForm();
   }
+  updateSequenceCount();
 }
 
 function collectSequenceOptions() {
@@ -91,6 +151,11 @@ async function launchSequence() {
   const sel = document.getElementById('seqSelect');
   if (!sel || !sel.value) {
     err.textContent = 'Select a sequence first.';
+    return;
+  }
+  const someBoxes = Array.from(document.querySelectorAll('[data-seq-some]'));
+  if (someBoxes.length && !someBoxes.some((b) => b.checked)) {
+    err.textContent = 'Select at least one item before launching.';
     return;
   }
   const body = {
@@ -133,11 +198,10 @@ async function resumeSequence(seqId) {
 
 function renderSequenceRuns() {
   const box = document.getElementById('seqRunsList');
-  const count = document.getElementById('seqCount');
   if (!box) return;
-  if (count) count.textContent = sequenceRuns.length ? sequenceRuns.length + ' sequence(s)' : '';
+  updateSequenceCount();
   if (!sequenceRuns.length) {
-    box.innerHTML = '<span class="muted">No sequences recorded yet.</span>';
+    box.innerHTML = '<span class="muted">No sequence runs recorded yet.</span>';
     return;
   }
   box.innerHTML = sequenceRuns

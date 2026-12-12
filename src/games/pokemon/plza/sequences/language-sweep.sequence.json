@@ -6,7 +6,7 @@
     {
       "key": "languages",
       "selects": "language",
-      "doc": "the languages to run, in the order below (not given: all of them)"
+      "doc": "languages to run"
     }
   ],
   "for_each": [
@@ -14,13 +14,31 @@
       "language": "en"
     },
     {
-      "language": "fr"
-    },
-    {
       "language": "ja"
     },
     {
+      "language": "fr"
+    },
+    {
+      "language": "es-ES"
+    },
+    {
+      "language": "es-419"
+    },
+    {
+      "language": "de"
+    },
+    {
+      "language": "it"
+    },
+    {
+      "language": "ko"
+    },
+    {
       "language": "zh-Hans"
+    },
+    {
+      "language": "zh-Hant"
     }
   ],
   "steps": [
