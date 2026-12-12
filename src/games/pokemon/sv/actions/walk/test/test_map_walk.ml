@@ -1909,6 +1909,38 @@ module Steered = struct
       (is_ok_and_holds (equal_to ()));
     assert_that c.in_battle (equal_to false)
 
+  (* A check far from the hold's end (a cave's standing minimap misread, 80
+     px off) is not aimed from: the next leg aims from the hold's end and
+     reaches the next pin. *)
+  let test_aim_ignores_a_far_check _ =
+    let c = console { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let steps =
+      {
+        steps with
+        read_on_map = (fun ~around:_ -> Ok { Leg.x = 60.; y = 80. });
+        read_position =
+          (fun ~last ->
+            if c.holds = 0 then steps.read_position ~last
+            else Ok (Some { Leg.x = 60.; y = 80. }));
+      }
+    in
+    let route =
+      [
+        { (waypoint 0 (60., 0.)) with name = "ridge" };
+        { (waypoint 1 (120., 0.)) with name = "neck" };
+      ]
+    in
+    assert_that
+      (Sv_walk.Steered_route.walk_route steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~confirm:[ "ridge" ] ~aim:[ "ridge"; "neck" ] ~name:"test" ~by:Ride
+         route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that
+      (distance c.at { x = 120.; y = 0. })
+      (le (module Float_order) 8.)
+
   let test_off_route_px _ =
     let route =
       Sv_walk.Route_course.make ~physics:Sv_walk.Map_walk.ride_physics
@@ -2261,6 +2293,8 @@ module Steered = struct
       "aim points never step back" >:: test_aim_points_never_step_back;
       "an aim fights a battle before its confirm"
       >:: test_aim_fights_a_battle_before_its_confirm;
+      "an aim ignores a check far from the hold's end"
+      >:: test_aim_ignores_a_far_check;
       "a 10-point route rides in one hold, released at the end"
       >:: test_ten_points_one_release;
       "the stick stays held between chunks" >:: test_stick_held_between_chunks;
