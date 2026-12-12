@@ -15,6 +15,7 @@ issue tracks the work, the page holds the plan. Slices S2-S4 are the ones in
 | A4. Legendaries | [frlg-legendaries.md](frlg-legendaries.md) | [#13](https://github.com/dayfine/GamePilot/issues/13) | S4 | yes |
 | A5. Wild and static RNG port | [frlg-rng-port.md](frlg-rng-port.md) | [#14](https://github.com/dayfine/GamePilot/issues/14) | S4 | partly (decisions only) |
 | A6. Dex collection, FireRed exclusives first | [frlg-dex-exclusives.md](frlg-dex-exclusives.md) | [#15](https://github.com/dayfine/GamePilot/issues/15) | S4 | yes |
+| A7. AutoStory with Charmander, for Suicune | [frlg-autostory-charmander.md](frlg-autostory-charmander.md) | none yet | S4 | no |
 | B. SwSh: story to the DLC | [swsh-dlc-access.md](swsh-dlc-access.md) | [#17](https://github.com/dayfine/GamePilot/issues/17) | new | yes |
 | C. BDSP legendary RNG | [bdsp-legendary-rng.md](bdsp-legendary-rng.md) | [#18](https://github.com/dayfine/GamePilot/issues/18) | S2 | yes |
 | D. BDSP Underground mining | [bdsp-underground-mining.md](bdsp-underground-mining.md) | [#19](https://github.com/dayfine/GamePilot/issues/19) | new | no |
