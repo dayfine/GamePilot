@@ -1,6 +1,6 @@
-let window_px = 3
-let sea_min_gray = 120.
-let sea_max_gray = 150.
+let window_px = 20
+let sea_min_gray = 132.
+let sea_max_gray = 139.
 let sea_max_spread = 4.
 
 let gray (m : Gray_pgm.t) x y =
@@ -23,11 +23,16 @@ let spread vs =
   let m = mean vs in
   sqrt (mean (List.map (fun v -> (v -. m) *. (v -. m)) vs))
 
-let sea vs =
-  let m = mean vs in
-  m >= sea_min_gray && m <= sea_max_gray && spread vs <= sea_max_spread
+type square = { mean : float; spread : float }
 
-let on_land (m : Gray_pgm.t) ~x ~y =
+let square (m : Gray_pgm.t) ~x ~y =
   let cx = int_of_float (Float.round x) and cy = int_of_float (Float.round y) in
   if cx < 0 || cy < 0 || cx >= m.width || cy >= m.height then None
-  else Some (not (sea (window m cx cy)))
+  else
+    let vs = window m cx cy in
+    Some { mean = mean vs; spread = spread vs }
+
+let is_sea { mean; spread } =
+  mean >= sea_min_gray && mean <= sea_max_gray && spread <= sea_max_spread
+
+let on_land m ~x ~y = Option.map (fun sq -> not (is_sea sq)) (square m ~x ~y)
