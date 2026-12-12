@@ -16,8 +16,7 @@ type acc = {
   without_mail : string option;
       (** the first action storing the member holding no Mail *)
   capture_extras : Need.t list;
-      (** capture events' other needs ({!Capture_needs.add_extra}); newest first
-      *)
+      (** RNG and capture needs ({!Capture_needs.add_extra}), newest first *)
 }
 
 let empty =
@@ -179,7 +178,6 @@ let capture_action ~options action args acc plan =
     || Option.is_some (Run_options.int options "balls")
   in
   let mode = Capture_needs.mode ~shiny action args in
-  let acc = capture_extras ~options ~shiny action args acc in
   let plan =
     if (not shiny) && action = "wild_rng" then
       match A.Non_shiny_rng.decode_wild ~options args with
@@ -252,7 +250,9 @@ let event ~options stocks acc (e : P.event) =
       evolve_catch ~options ~where:(e.id ^ ": ") args acc
   | Named_action args, Some action ->
       let action = Capture_needs.counted_as action in
+      let shiny = A.Non_shiny_rng.is_shiny options in
       game_action ~options stocks ~where:(e.id ^ ": ") action args acc
+      |> Result.map (capture_extras ~options ~shiny action args)
   | _ -> Ok acc
 
 let party_needs before acc =

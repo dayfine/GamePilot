@@ -39,6 +39,11 @@ turn, so only a Master Ball is sure; the reset gives it back. It throws the pock
 `--options cal_ball_row=N` names another row (from 0) when the Master Ball is not on top. A shiny
 intro gets no ball.
 
+On the Switch, `--options max_rare_candies=N` lets a missed catch whose Summary matches several
+RNG states use up to N Rare Candies on it, reading its stats again after each, to tell the states
+apart before calibrating. The pre-flight then wants N Rare Candies in the bag; the soft reset gives
+them back. Without it (0), such a miss waits for later misses to agree.
+
 Give your trainer ID (TID) and secret ID (SID) as for [Static RNG](static_rng.md), and the Fly
 user's party slot with `--options fly_slot=N`.
 
@@ -72,6 +77,7 @@ Give each as `--options KEY=VALUE`:
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
 | `lead` | text | optional | party member of level 50 or lower that 00-celio-west puts first (species slug; default oddish, the plan's) |
 | `cal_ball_row` | 0 to 20 | optional | 0-based Poké Balls pocket row of the Master Ball that catches a missed roamer for calibration; a shiny gets no ball (default 0) |
+| `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back (default 0: none) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
 <!-- /generated -->

@@ -120,6 +120,9 @@ val seed_mask : int
 val default_attempts : int
 (** Default number of RNG reset attempts when ["attempts"] is omitted ([1]). *)
 
+val max_cal_ball_row : int
+(** The last Poké Balls pocket row a calibration catch may throw from ([20]). *)
+
 val max_attempts : int
 (** Maximum allowed number of RNG reset attempts ([99]). *)
 

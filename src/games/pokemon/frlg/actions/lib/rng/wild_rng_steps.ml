@@ -168,7 +168,7 @@ let report_wild_miss ~log ~label (plan : P.t) ~target ~is_switch ?persistence
   Rng_miss_calibration.report_and_calibrate ~log ~label ~species ~encounter
     ~target:timing ?persistence correction observation
 
-let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence ~label
+let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence ~label ~slot:_
     ~(target : Cal.rng_target) ~calibrator ~used_boot_offset_ms
     ~used_ingame_offset ~used_csf_offset
     (miss : Rng_miss_calibration.summary_miss) =

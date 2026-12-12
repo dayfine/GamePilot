@@ -40,10 +40,12 @@ val record :
   species:string ->
   target:Rng_miss_calibration.target ->
   ?persistence:Rng_miss_calibration.persistence ->
+  ?max_rare_candies:int ->
+  ?slot:int ->
   t ->
   Frlg_rng.Rng_miss_search.observation ->
   t
-(** Reports a non-shiny claim's miss
-    ({!Rng_miss_calibration.report_and_calibrate} with its [Rolling] correction)
-    and returns the offsets for the next attempt; the offsets unchanged when
-    nothing was committed (no hit, an outlier, or a miss kept uncertain). *)
+(** Reports a non-shiny claim's miss ({!Rng_candy_refinement.calibrate}: up to
+    [max_rare_candies], default 0, on the claim in [slot]) and returns the
+    offsets for the next attempt; the offsets unchanged when nothing was
+    committed (no hit, an outlier, or a miss kept uncertain). *)

@@ -48,10 +48,20 @@ let roamer_repel ~options action args =
     | Error _ -> None
   else None
 
+let calibration_candies ~options action args =
+  let count = A.Calibration_candies.of_args ~options args in
+  if
+    count > 0
+    && List.mem action [ "static_rng"; "gift_rng" ]
+    && may_run_on_switch args
+  then Some (Need.Item_at_least { item = "rare-candy"; count; for_ = action })
+  else None
+
 let add_extra ~options ~shiny action args known =
   let needs =
     Option.to_list (spore_lead ~shiny action args)
     @ Option.to_list (roamer_repel ~options action args)
+    @ Option.to_list (calibration_candies ~options action args)
   in
   List.rev_append (List.filter (fun n -> not (List.mem n known)) needs) known
 

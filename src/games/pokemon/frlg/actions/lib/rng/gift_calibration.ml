@@ -32,15 +32,19 @@ let attempt_boot_offset_ms t =
 let ingame_offset t = t.ingame_offset
 let csf_offset t = t.csf_offset
 
-let record ~log ~label ~species ~target ?persistence t obs =
+let record ~log ~label ~species ~target ?persistence ?(max_rare_candies = 0)
+    ?(slot = 0) t obs =
+  let candies =
+    Rng_candy_refinement.live ~log ~species ~max_rare_candies ~slot
+  in
   let correction =
     Rng_miss_calibration.rolling ~calibrator:t.calibrator
       ~used_boot_offset_ms:t.boot_offset_ms ~used_ingame_offset:t.ingame_offset
       ~used_csf_offset:t.csf_offset
   in
   match
-    Rng_miss_calibration.report_and_calibrate ~log ~label ~species
-      ~encounter:Method1 ~target ?persistence correction obs
+    Rng_candy_refinement.calibrate ~log ~label ~species ~encounter:Method1
+      ~target ?persistence ?candies correction obs
   with
   | calibrator, None -> { t with calibrator }
   | calibrator, Some (est : RC.estimate) ->
