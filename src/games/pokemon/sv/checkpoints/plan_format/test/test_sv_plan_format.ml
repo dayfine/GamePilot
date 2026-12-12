@@ -331,24 +331,39 @@ let nemona_walk _ =
                   (equal_to ~printer:show_until (Dialog Directional_spam_a)))
              ~wild_move:is_none)))
 
-(* A walk as the log prints it ({!Sv_rules.Walk_args.to_string}). *)
-let walk_text args =
-  match decode "walk" args with
-  | Ok (Walk w) -> Ok (Sv_rules.Walk_args.to_string w)
-  | Ok _ -> Error "not a walk"
-  | Error e -> Error e
-
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
-let test_dash_element _ =
-  assert_that
-    (walk_text
-       {|{"by": "ride", "timed_sticks": [[0, 1, 0.5, 0, 500, "dash"],
-                                          [0, 1, 0, 0, 300]]}|})
-    (is_ok_and_holds
-       (equal_to ~printer:Fun.id
-          "walk by ride timed stick(0.0,1.0,right(0.5,0.0),500ms, dash) \
-           stick(0.0,1.0,300ms)"))
+let test_dash_element =
+  decodes_to "walk"
+    {|{"by": "ride", "timed_sticks": [[0, 1, 0.5, 0, 500, "dash"],
+                                       [0, 1, 0, 0, 300]]}|}
+    (Walk
+       {
+         by = Ride;
+         recenter = false;
+         wild_move = None;
+         path =
+           Timed_sticks
+             [
+               {
+                 x = 0.;
+                 y = 1.;
+                 right_stick = (0.5, 0.);
+                 hold_ms = 500;
+                 jump = false;
+                 dash = true;
+               };
+               {
+                 x = 0.;
+                 y = 1.;
+                 right_stick = (0., 0.);
+                 hold_ms = 300;
+                 jump = false;
+                 dash = false;
+               };
+             ];
+         until = None;
+       })
 
 let decode_cases =
   [

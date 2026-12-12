@@ -1,6 +1,12 @@
 (** One stick move of a walk's ["sticks"] or ["timed_sticks"]
     ({!Sv_rules.Walk_args.stick_move}). *)
 
+val num_of_json : Yojson.Safe.t -> float option
+(** A JSON number as a float; [None] for anything else. *)
+
+val in_unit : float -> bool
+(** Whether a stick tilt is finite and in [-1, 1]. *)
+
 val decode :
   where:string ->
   int ->

@@ -15,12 +15,8 @@ let mode ~where args =
   let* name = F.string_opt ~where "mode" args in
   F.map_option (mode_of_word ~where) name
 
-let num_of_json = function
-  | `Float f -> Some f
-  | `Int n -> Some (float_of_int n)
-  | _ -> None
-
-let in_unit v = Float.is_finite v && v >= -1. && v <= 1.
+let num_of_json = Stick_move_decode.num_of_json
+let in_unit = Stick_move_decode.in_unit
 
 let decode_stick ~where = function
   | `List [ a; b ] -> (
