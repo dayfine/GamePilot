@@ -588,3 +588,15 @@
   gamepilot.switch
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_map_ground)
+ (modules test_map_ground)
+ (deps
+  ../../assets/maps/poco_path.pgm
+  ../../assets/maps/medali_montenevera.pgm
+  ../../assets/maps/artazon_town.pgm
+  ../../assets/maps/porto_marinada_medali.pgm
+  ../../assets/maps/levincia_south.pgm
+  ../../assets/maps/asado_desert.pgm)
+ (libraries ounit2 matchers gamepilot.sv_readers))
