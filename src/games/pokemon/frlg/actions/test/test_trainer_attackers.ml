@@ -58,7 +58,7 @@ let test_lead_uses_its_one_attack _ =
     ~backups:
       [
         is_backup ~slot:2 ~move_slots:[ 3; 2; 1; 0 ];
-        is_backup ~slot:3 ~move_slots:[ 3; 0; 1; 2 ];
+        is_backup ~slot:3 ~move_slots:[ 0; 1; 2; 3 ];
         is_backup ~slot:1 ~move_slots:[ 1 ];
       ]
 
