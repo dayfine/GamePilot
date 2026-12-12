@@ -2,9 +2,9 @@
     names a [wild_move]: one batch raced against a wild battle's action menu,
     never the minimap. The battle is fought, the camera turned back to its
     heading before the cut (the moves are camera-relative), and the moves left
-    sent. A piece with no [wild_move] (the Snow Slope Run) goes out blind
-    instead. GamePilot's own: the fork's recorded sequences
-    (PokemonSV_AutoStory_Segment_30.cpp) run blind. *)
+    sent. A piece with no [wild_move] goes out blind. The fork
+    (PokemonSV_AutoStory_Segment_30.cpp) runs its sequence until the minimap
+    goes and then fails; resuming after a battle is GamePilot's own. *)
 
 type cut = {
   at_ms : float;

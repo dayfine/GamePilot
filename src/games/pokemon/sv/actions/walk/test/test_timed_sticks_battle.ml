@@ -282,7 +282,7 @@ let test_camera_turned_back_before_the_rest _ =
            1.)
 
 (* The Snow Slope Run's case: no [wild_move], so a battle menu that shows
-   mid-piece stops nothing; the piece is the one batch main always sent. *)
+   mid-piece stops nothing; the piece goes out as one batch. *)
 let test_no_wild_move_sends_one_batch _ =
   let console = fake_console ~start_deg:90. ~battle_after_ms:1500 in
   assert_that

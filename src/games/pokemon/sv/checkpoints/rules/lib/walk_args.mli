@@ -82,9 +82,9 @@ type path =
           first is skipped once a dialog starts. *)
   | Timed_sticks of stick_move list
       (** A plan's ["timed_sticks"]: a recorded stick sequence played back to
-          back with no rest (the fork's Snow Slope Run, Segment_30.cpp); a wait
-          is a hold of [(0, 0)]. With a [wild_move], a wild battle's menu cuts
-          it, the battle is fought and the moves left are played. *)
+          back with no rest (the fork's Snow Slope Run, Segment_30.cpp, stops
+          when the minimap goes); [(0, 0)] waits. With a [wild_move], a wild
+          battle's menu cuts it and the rest plays after the battle. *)
 
 (** How the walk goes forward until the dialog, as the fork's walks choose. *)
 type mode =
