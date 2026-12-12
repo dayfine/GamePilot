@@ -196,8 +196,7 @@ let forgetting_moves t (name, (handler : Pokemon_engine.Game.game_action)) =
   else (name, fun event args -> changing_party t (fun () -> handler event args))
 
 (* A game action as the run sees it: the party read first when needed, the
-   declared pose adopted, the moves read for walks forgotten when it may change
-   them. *)
+   declared pose adopted, walks' move reads forgotten when it may change them. *)
 let game_action t a =
   Party_reading.guard t.reading (forgetting_moves t (adopting t a))
 

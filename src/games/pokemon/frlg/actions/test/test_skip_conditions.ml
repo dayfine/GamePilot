@@ -253,10 +253,7 @@ let () =
       case "option_holds matches, negates, and ignores non-options"
         (fun () ->
           let opts = Run_options.set Run_options.none "starter" "charmander" in
-          let show = function
-            | None -> "none"
-            | Some b -> string_of_bool b
-          in
+          let show = function None -> "none" | Some b -> string_of_bool b in
           String.concat " "
             [
               show
