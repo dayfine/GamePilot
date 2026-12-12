@@ -1935,7 +1935,7 @@ module Steered = struct
     assert_that (max_off_ridge c) (gt (module Float_order) 30.)
 
   (* The ride's speed at the steady tilt in the fake: as measured on console
-     A (12.02 on Violet, 105 steady holds of 400 ms or more: median 5.2 px/s,
+     A (12.02 on Violet, 105 steady holds of 400 ms or more: median 5.3 px/s,
      5.4 for holds of 1 s or more). *)
   let steady_speed = 5.3
 
@@ -2104,7 +2104,8 @@ module Steered = struct
     near_end c icon_stretch
 
   (* A long stretch of pulled reads: at most three blind steps, then
-     [steady_no_fix], the ride not far past where the reads went. *)
+     [steady_no_fix], the ride not far past where the reads went: at most a
+     hold and three blind steps of 10 px. *)
   let test_steady_blind_steps_are_bounded _ =
     let c = console { x = 0.; y = 0. } in
     assert_that
@@ -2113,7 +2114,8 @@ module Steered = struct
          (field
             (fun (f : Engine_run.Failure.cause) -> f.code)
             (equal_to "steady_no_fix")));
-    assert_that c.at.x (le (module Float_order) 75.)
+    assert_that c.at.x
+      (le (module Float_order) (40. +. Sv_walk.Steady_ride.step_px +. 30.))
 
   (* Holds sized at the steady tilt's speed cover about what they aim at, a
      step each: a 120 px straight stretch takes few more holds than it has
