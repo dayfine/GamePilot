@@ -1,0 +1,83 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "04-back-to-celio",
+    "title": "From anywhere outdoors in Kanto: Fly to Vermilion, the Seagallop to One Island, below Celio",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_vermilion",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "VermilionCity"
+        },
+        "why": "The Seagallop leaves from Vermilion's pier.",
+        "declared_after": {
+          "place": "vermilion_center_outside"
+        }
+      },
+      {
+        "id": "to_vermilion_sailor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "vermilion_harbor_sailor"
+          }
+        },
+        "why": "South and east through Vermilion to the pier, above the ferry sailor (24, 33), facing him (the way #1105's 72 took on console B)."
+      },
+      {
+        "id": "sail_one_island",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "OneIsland"
+        },
+        "why": "\"Ah, you have a TRI-PASS.\", then the list: ONE ISLAND on top, and the crossing to One Island's harbor.",
+        "declared_after": {
+          "map": "OneIsland_Harbor",
+          "tiles": [
+            [8, 5]
+          ],
+          "facing": "south"
+        }
+      },
+      {
+        "id": "below_celio",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "OneIsland_PokemonCenter_1F",
+            "tiles": [
+              [15, 7]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Up the harbor's stairs, north through town into the Pokemon Center, below Celio (15, 6), facing him."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Resumes the roamer hunt after 03-leave-celio: Vermilion's ferry to One Island and into the Center, below Celio (15, 6) with the Sapphire not handed over. Then 00-celio-west saves on his west for 01-roaming-rng.",
+    "postconditions": {
+      "position": {
+        "map": "OneIsland_PokemonCenter_1F",
+        "tiles": [
+          [15, 7]
+        ],
+        "facing": "north"
+      }
+    }
+  }
+}
