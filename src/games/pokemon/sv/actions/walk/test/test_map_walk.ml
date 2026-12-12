@@ -1209,7 +1209,7 @@ let test_map_checks_within_the_budget_pass _ =
   let res, calls, last = confirm_walk Sv_walk.Map_check_budget.per_walk in
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that calls (equal_to Sv_walk.Map_check_budget.per_walk);
-  assert_that last (equal_to "SV test: map checks: 20 of 20.")
+  assert_that last (equal_to "SV test: map checks: 40 of 40.")
 
 let test_map_check_past_the_budget_fails _ =
   let res, calls, last = confirm_walk (Sv_walk.Map_check_budget.per_walk + 5) in
@@ -1219,7 +1219,7 @@ let test_map_check_past_the_budget_fails _ =
           (fun (c : Engine_run.Failure.cause) -> Some (c.code, c.repeats))
           (equal_to ("map_check_budget", true))));
   assert_that calls (equal_to Sv_walk.Map_check_budget.per_walk);
-  assert_that last (equal_to "SV test: map checks: 20 of 20.")
+  assert_that last (equal_to "SV test: map checks: 40 of 40.")
 
 (* Sv_walk.Steered_route and Steer_ride on a fake console: a player that
    rides along the camera's heading while the left stick is held (dashing at
@@ -1843,10 +1843,11 @@ module Steered = struct
       (is_ok_and_holds (is_some_and (le (module Int_order) (5 * SR.chunk_ms))));
     assert_that c.at.x (le (module Float_order) 100.)
 
-  (* Aim points on a ride that holds a quarter too long: each leg is one
-     straight hold, the confirm's read is where the next leg aims from, and the
-     player never turns back to a pin it overshot. *)
-  let test_aim_points_never_step_back _ =
+  (* Aim points on a ride that holds a quarter too long: the confirm reads the
+     first hold 15 px past its pin, more than an aim's arrival (12 px), so the
+     pin is aimed at again; the read within it is where the next leg aims
+     from. *)
+  let test_aim_confirm_read_off_its_pin_aims_again _ =
     let c = console { x = 0.; y = 0. } in
     let xs = ref [] in
     let steps = map_steps c in
@@ -1872,9 +1873,12 @@ module Steered = struct
          ~confirm:[ "ridge" ] ~aim:[ "ridge"; "neck" ] ~name:"test" ~by:Ride
          route)
       (is_ok_and_holds (equal_to ()));
-    assert_that c.holds (equal_to 2);
-    let xs = List.rev !xs in
-    assert_that (List.sort Float.compare xs = xs) (equal_to true);
+    assert_that c.holds (equal_to 3);
+    assert_that (List.rev !xs)
+      (matching
+         (function
+           | [ _; again; _ ] -> Some (Float.abs (again -. 60.)) | _ -> None)
+         (le (module Float_order) 12.));
     assert_that c.at.x (gt (module Float_order) 120.)
 
   (* A wild battle that starts as an aim's full hold ends (a crowded cave):
@@ -2329,7 +2333,8 @@ module Steered = struct
       >:: test_steady_ride_blocked_fails_soon;
       "a point beside the route lies its distance from the line"
       >:: test_off_route_px;
-      "aim points never step back" >:: test_aim_points_never_step_back;
+      "an aim confirm read off its pin is aimed at again"
+      >:: test_aim_confirm_read_off_its_pin_aims_again;
       "an aim fights a battle before its confirm"
       >:: test_aim_fights_a_battle_before_its_confirm;
       "an aim takes no minimap read" >:: test_aim_takes_no_minimap_read;

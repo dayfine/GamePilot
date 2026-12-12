@@ -156,12 +156,17 @@ and destination list, comes with the first program that flies.
   steer the leg into it, such as a cave, whose minimap shows the ground above. The leg is one
   straight hold from the last known position (the walk's `start`, or the last confirmed point),
   sized by the ride's speed, with no read during it and no correction after it. An aim point with
-  `"confirm": true` is checked once the hold ends by one map check, never the minimap, searched
-  from the leg's start to its pin; the next leg aims from what it read. Without a confirm the
-  next leg aims from the pin itself, so a run of aim points drifts until one is confirmed. A wild
-  battle that cuts the hold is fought and the ride resumes as on any other leg, aiming at the
-  same point from where it is read to be; each aim point reached starts its leg's count of
-  battles afresh. Aim is refused off a ride (`check_aim`).
+  `"confirm": true` is checked once the hold ends by a map check, never the minimap, searched
+  from the leg's start to its pin (then 120 px around the start). A read within the point's
+  radius (12 px at least) of the pin arrives, and the next leg aims from it. A read farther off
+  aims at the pin again from the read; one under 4 px from the hold's start is a ride held
+  against a rock, which first backs 20 px toward the point before. After 16 such holds again
+  (wild battles count too) the walk fails `aim_not_reached`. A confirm the map does not read is
+  taken at the hold's reckoned end, except the route's last, which fails `aim_end_unread`.
+  Without a confirm the next leg aims from the pin itself, so a run of aim points drifts until
+  one is confirmed. A wild battle that cuts the hold is fought, the map is read along the leg
+  (the minimap is not trusted there), and the ride aims at the same point from that read; each
+  aim point reached starts its leg's count afresh. Aim is refused off a ride (`check_aim`).
 
 ## The fallback
 

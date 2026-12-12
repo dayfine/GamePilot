@@ -5,8 +5,8 @@
     never opens the map to read the player. *)
 
 val per_walk : int
-(** The map checks one walk may take (20): passing console walks took 1 to 16.
-*)
+(** The map checks one walk may take (40): passing road walks took 1 to 16, a
+    cave route of aim points checked at each confirm takes more. *)
 
 type t
 (** One walk's count of map checks. *)

@@ -26,12 +26,20 @@ let reads w : Walk_reads.game_steps =
 let steady_names w = match w.steady with Some s -> s.names | None -> []
 let is_steady w (p : Leg.waypoint) = List.mem p.name (steady_names w)
 let is_aim w (p : Leg.waypoint) = List.mem p.name w.aim
-let ms_per_s = 1000.
 
-(* An aim point's one straight hold: the distance to its pin at the ride's
-   speed. *)
-let aim_hold_ms (physics : Stick_walk.Move_physics.t) ~from (p : Leg.waypoint) =
-  int_of_float (Walk_reads.distance from p.pin /. physics.speed *. ms_per_s)
+let max_tries w p =
+  if is_aim w p then Aim_leg.max_tries else Map_walk.max_resumes
+
+let aim_game_steps w : Aim_leg.game_steps =
+  {
+    face = (fun ~heading_deg -> Map_walk.face w.map ~heading_deg);
+    hold_forward = w.map.walk_forward;
+    check_interrupt = w.map.check_interrupt;
+    reads = reads w;
+  }
+
+let aim_leg w ~prev (p : Leg.waypoint) ~last : Aim_leg.leg =
+  { walk = w.name; point = p; prev; confirm = List.mem p.name w.confirm; last }
 
 (* The points up to the first confirm one (it included) or before the first
    steady or aim one, and the rest: a ride stops at a confirm point to check
@@ -179,45 +187,19 @@ and ride_steady w (steady : Steady_ride.points) ~prev ~pos ~resumes points =
   else if ends_confirmed w stretch then settle w ~prev ~resumes stretch rest at
   else go w ~prev:(last_pin ~prev stretch) ~pos:(Some at) ~resumes rest
 
-(* An aim point: one straight hold from where the ride is (the last read, or
-   the last aim's end), no corrections. A confirm on it reads where the hold
-   got to, and the route goes on from that read, never back to the pin. A
-   battle that cuts the hold resumes as any other ({!resume}). *)
+(* An aim point ({!Aim_leg}): the route goes on from where its leg arrived,
+   never back to the pin, with the next leg's count of tries afresh. A hold
+   that was cut resumes as any other ({!interrupted}), the leg's tries kept. *)
 and aim w ~prev ~pos ~resumes (p : Leg.waypoint) rest =
   let from = Option.value pos ~default:prev in
-  let heading = Leg.bearing from p.pin in
-  let hold_ms = aim_hold_ms w.physics ~from p in
-  log w
-    (Printf.sprintf "%s aim from %s, heading %.1f, hold %d ms." p.name
-       (Walk_reads.point_text (Some from))
-       heading hold_ms);
-  let* () = Map_walk.face w.map ~heading_deg:heading in
-  let held_ms = w.map.walk_forward ~hold_ms in
-  let at = Dead_reckoning.reckon w.physics from ~heading ~hold_ms:held_ms in
-  (* A battle can start as a full hold ends (a crowded cave): it is fought
-     before the confirm opens the map. *)
-  let* intr = w.map.check_interrupt () in
-  match intr with
-  | Continue when held_ms >= hold_ms -> aimed w p rest ~from ~at
-  | _ -> interrupted w ~prev ~resumes at (p :: rest) intr
-
-(* An aim point reached in full: read on the map if it is a confirm. The map
-   is searched from the leg's start to its point: the hold's reckoned end is
-   the point itself, and a ride a rock stopped short lies between. *)
-(* Each aim point reached starts its leg's count of battles afresh: a crowded
-   cave interrupts a long route more often than [Map_walk.max_resumes]. *)
-and aimed w (p : Leg.waypoint) rest ~from ~at =
-  if List.mem p.name w.confirm then (
-    let* checked =
-      Walk_reads.map_check_between (reads w) from p.pin
-        ~fallback:"the next leg aims from the hold's end"
-    in
-    let q = Option.value checked ~default:at in
-    log w
-      (Printf.sprintf "%s checked at %s: the next leg aims from there." p.name
-         (Walk_reads.point_text (Some q)));
-    go w ~prev:p.pin ~pos:(Some q) ~resumes:0 rest)
-  else go w ~prev:p.pin ~pos:(Some at) ~resumes:0 rest
+  let leg = aim_leg w ~prev p ~last:(rest = []) in
+  let* outcome =
+    Aim_leg.ride (aim_game_steps w) w.physics leg ~from ~tries:resumes
+  in
+  match outcome with
+  | Arrived at -> go w ~prev:p.pin ~pos:(Some at) ~resumes:0 rest
+  | Cut { at; interrupt; tries } ->
+      interrupted w ~prev ~resumes:tries at (p :: rest) interrupt
 
 (* The run's last point settled held: its arrival check or confirm. *)
 and settle w ~prev ~resumes run rest p =
@@ -238,8 +220,13 @@ and interrupted w ~prev ~resumes at points intr =
   match (intr, points) with
   | (Talk_started | Battle_started), _ -> Ok (Some (Some at), true, 0)
   | _, [] -> Ok (Some (Some at), false, 0)
-  | _, p :: _ when resumes >= Map_walk.max_resumes ->
+  | _, p :: _ when resumes >= max_tries w p ->
       Error (Map_walk_failure.interrupted ~name:w.name p ~resumes)
+  (* An aim leg has no minimap to trust (a cave): the map is read. *)
+  | Battle_over, p :: rest when is_aim w p ->
+      let leg = aim_leg w ~prev p ~last:(rest = []) in
+      let* pos = Aim_leg.after_battle (aim_game_steps w) leg ~at in
+      go w ~prev ~pos:(Some pos) ~resumes:(resumes + 1) points
   | Battle_over, _ ->
       let* pos, _ =
         Dead_reckoning.after_battle (reads w) w.physics ~from:(Some at)

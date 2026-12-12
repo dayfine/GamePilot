@@ -44,8 +44,9 @@ type waypoint = {
           ([Sv_walk.Steady_ride]). *)
   aim : bool;
       (** A plan's ["aim": true] on a ride: one straight hold into this
-          waypoint, no correction; with a confirm, the next leg aims from the
-          read, never back at the pin (a narrow ridge's edge). *)
+          waypoint, no minimap correction. With a confirm, the map is read after
+          it and the point aimed at again until the read is within its radius
+          (12 px at least); the next leg aims from that read. *)
 }
 (** One waypoint of a route: its label, map point, optional stop radius, whether
     its arrival must be confirmed, and whether it is ridden steadily or aimed.
