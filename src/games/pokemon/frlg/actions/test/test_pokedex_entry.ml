@@ -105,6 +105,11 @@ let entry_cases =
     ( "a name on the row that is not the species'",
       (save, 130, "MAGIKARP"),
       "error: No130's row shows neither MAGIKARP nor dashes" );
+    ( "No243 on the national list, every third tap lost",
+      ( { save with highest = 251; seen = [ (243, "RAIKOU") ]; lose = 3 },
+        243,
+        "RAIKOU" ),
+      "seen" );
     ( "nothing reads",
       ({ save with reads = false }, 130, "GYARADOS"),
       "error: the list's arrow and number did not read" );
@@ -198,5 +203,20 @@ let () =
               | Some n -> string_of_int n
               | None -> "none");
           expectation = "129";
+        };
+        {
+          Table_test.name = "national_number_of raikou";
+          input =
+            (fun () ->
+              match
+                Pokedex_entry.national_number_of
+                  (List.init 386 (fun i ->
+                       if i = 242 then ("raikou", "RAIKOU")
+                       else (string_of_int i, "")))
+                  "raikou"
+              with
+              | Some n -> string_of_int n
+              | None -> "none");
+          expectation = "243";
         };
       ])

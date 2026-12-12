@@ -8,7 +8,19 @@ let look_timeout_ms = 3000
 let reread_ms = 100
 let number_digits = 3
 
-let open_list () =
+let to_list ~national =
+  Switch.Switch_presses.wait settle_ms;
+  if national then (
+    M.taps Wire.Down 1;
+    Switch.Switch_presses.wait settle_ms);
+  M.press Wire.A;
+  ignore
+    (M.await_screen ~code:"no_pokedex" "the Pokedex's numerical list"
+       Pokedex_list.list_shown)
+
+(* The contents' arrow starts on NUMERICAL MODE (KANTO on a save with the
+   National Pokédex); NATIONAL is the row below. *)
+let open_list ~national () =
   Menu_cursor.open_start_menu ();
   match Start_menu_names.row_of "POKéDEX" (Start_menu_names.read_rows ()) with
   | None ->
@@ -20,11 +32,7 @@ let open_list () =
       ignore
         (M.await_screen ~timeout_ms:open_timeout_ms ~code:"no_pokedex"
            "the Pokedex's contents" Pokedex_list.contents_shown);
-      Switch.Switch_presses.wait settle_ms;
-      M.press Wire.A;
-      ignore
-        (M.await_screen ~code:"no_pokedex" "the Pokedex's numerical list"
-           Pokedex_list.list_shown)
+      to_list ~national
 
 let number_on row =
   Text.Number_reading.read_left_aligned
@@ -76,9 +84,9 @@ let close_list ~log () =
   M.close "the Start menu" Start_menu.start_menu_open;
   M.settle_back ~label:"pokedex" ~log
 
-let make ~log : Pokedex_entry.game_steps =
+let make ?(national = false) ~log () : Pokedex_entry.game_steps =
   {
-    open_list;
+    open_list = open_list ~national;
     look;
     tap = (fun button -> M.taps button 1);
     entry_on;
@@ -91,7 +99,7 @@ let failure code detail = Pokemon_engine.Failure.cause ~repeats:true code detail
 let read_number ~log ~number ~name =
   let read () =
     Effects.with_probes Pokedex_list.probes (fun () ->
-        Pokedex_entry.read_with (make ~log) ~number ~name)
+        Pokedex_entry.read_with (make ~log ()) ~number ~name)
   in
   Result.bind (Menu_step.result read)
     (Result.map_error (failure "pokedex_unread"))
