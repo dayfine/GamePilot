@@ -14,154 +14,182 @@ save has to finish the Kanto story and run Sevii Story through `17a-to-celio-wit
 --options target=suicune` (already supported, `static_targets.ml`) gives Celio the Sapphire on each
 RNG attempt.
 
-## Prior art: how Charmander runs work
+## Prior art and battle study
 
-Standard FRLG Any% speedruns pick Squirtle (or Bulbasaur), so Charmander routes live mostly in
-Charmander Any% / Glitchless guides (speedrun.com/pkmnfrlg resources) and solo Charizard runs. The
-recurring patterns that matter for an automated route:
+Standard FRLG Any% speedruns pick Squirtle (or Bulbasaur), so Charmander routes live in Charmander
+Any% / Glitchless guides and solo Charizard runs. A 73-battle `PokemonSimulation` study mirroring
+the Pokeguy Squirtle benchmark lives in
+[`PokemonSimulation/docs/battles/charmander-conditions.md`](https://github.com/dayfine/PokemonSimulation/blob/frlg/charmander-study/docs/battles/charmander-conditions.md)
+([PokemonSimulation#136](https://github.com/dayfine/PokemonSimulation/pull/136), dataset in
+`data/runs/charmander-firered/`). Its key findings:
 
-- **Brock:** Pure-solo runs grind Charmander to Lv 13 for Metal Claw (with a heal before Brock and
-  potions for Rock Tomb's Speed drop). Non-solo runs sometimes catch Mankey on Route 22 (Low Kick
-  at Lv 9), though an extra early catch complicates party slots.
-- **Misty (reordering Cerulean):** Cascade Badge is only needed to *use* Cut outside battle, not to
-  reach Vermilion. Charmander routes routinely clear Nugget Bridge, Route 24/25, Bill, and the S.S.
-  Anne *before* Misty so Charmeleon enters Misty overleveled (mid-20s+ with Mega Kick, Dig, and
-  Rare Candies), or bring an Oddish caught on Route 24/25.
-- **Mid-game gym order (Erika early):** Once Cascade Badge unlocks Cut, Rock Tunnel → Lavender →
-  Celadon is open without beating Surge first (Thunder Badge only unlocks Fly). Squirtle's route
-  leaves Erika for `14.03`/`14.04` after Blaine; Charmander wants **Erika early** upon arriving in
-  Celadon for easy Grass-gym XP and the Rainbow Badge before tackling Koga or Blaine.
-- **Coverage TMs Blastoise never touches:** Charizard's late-game solo kits pair Flamethrower
-  (Lv 34 Charmeleon / Game Corner TM35) or Fire Blast (Blaine TM38) with Brick Break (S.S. Anne /
-  Celadon Dept Store TM31) for Ice/Rock/screens, Earthquake (Viridian Gym TM26) for Onix/Poison/
-  neutral physical damage, and Dragon Claw (Victory Road 1F TM02; Special in Gen 3) for Lance's
-  Dragons.
+- **Brock:** Lv 13–14 Charmander loses heavily to Onix's Rock Tomb (5.8% at Lv 14), while **Lv 16
+  Charmeleon hits 100.0%** (60/60).
+- **Misty (reordered Cerulean):** Cascade Badge is only required to *use* Cut outside battle, not
+  to reach Vermilion. Clearing Nugget Bridge, Route 24/25 (**catch Oddish**), Bill, Dig Rocket,
+  and the S.S. Anne *before* Misty lets **Oddish** handle Starmie (solo Charmeleon stays 53–65%
+  against Starmie's Water Pulse + Recover even at Lv 28–32).
+- **Early Erika & mid-game:** Once Cascade Badge unlocks Cut, Rock Tunnel → Lavender → Celadon is
+  open. Running **Erika right upon reaching Celadon** (100.0%) evolves **Charizard** at Lv 36 with
+  Flamethrower and Wing Attack. Surge with Dig (100.0%), Hideout Giovanni (100.0%), Tower Rival
+  (100.0%), Silph Giovanni (100.0%), Sabrina (100.0%), Koga (88.6%), Blaine (89.4%), and Silph
+  Rival (91.8%) all clear cleanly.
+- **Why early Mail Glitch / Pre-E4 ACE beats late-game League calcs:** Under Blastoise-style Lv
+  50–55 X-item setup, solo Charizard hits hard walls at **Viridian Giovanni** (29.8%, lead Rhyhorn
+  4× Rock Blast), **Lorelei** (5.0%; 30–34% even at Lv 62), **Bruno** (17.8%; lead Onix 4× Rock
+  Tomb + Roar), **Lance** (5.8%; needs Lv 61+ to OHKO Aerodactyl), and **Champion Blue** (29.0%
+  vs Blastoise). Activating **Mail Glitch right after Celadon/Tower** (to duplicate ~50 Rare
+  Candies) — or running the [Pre-E4 ACE route (`frlg-non-jpn-pre-e4-route`, HOCK 2.O)](https://pomeg-letterbombers.github.io/pokemon-ace-notes/frlg-non-jpn-pre-e4-route/)
+  for 999 Rare Candies — levels Charizard to **Lv 85–100** before Koga, turning the entire second
+  half of Kanto and the Elite Four into 100% one-shot sweeps with zero League policy work.
+
+## Full interleaved sequence (New Game → Shiny Suicune)
+
+All `frlg.mail_glitch` prerequisites (Rattata, Oddish/Cut, Pidgey/Fly, hidden Route 6 Sitrus Berry,
+1 seed Rare Candy, 2 free party slots, ¥10,350+, ≥ 10 Poké Balls, Lea & Jed untouched, and Silph
+Scope for Pokémon Tower 5F) are interleaved into the early Kanto route so Mail Glitch runs right
+after Celadon + Silph Scope:
+
+1. **Opening → Brock (`01.01`–`03.03`):** Pick Charmander at `(10, 4)`, walk past the rival at
+   `(9, 5)`. Fight Viridian Forest Bug Catchers / grind to **Lv 16 Charmeleon** before `03.02`
+   Brock (**100%**).
+2. **Route 3 & Mt. Moon (`04.01`–`04.06`):** Same maps; update `04.06` Mega Kick `keep` list for
+   Charmander. Catch Pidgey on Route 3 (later Fly user).
+3. **Reordered Cerulean (`05.01`, `05.02c` → `05.10`, `06.01` → `05.02b` Misty):**
+   - Catch **Rattata** (`05.01`, kept for `frlg.mail_glitch` `07` fainting on Route 8).
+   - Skip `05.02` (Bite grind) and `05.02b` (Misty) at first; clear Cerulean Rival, Nugget Bridge,
+     Route 24/25 (**catch Oddish** in `05.09` for Misty + Cut), Bill, Dig Rocket (TM28 Dig), Route
+     6 (pick up the hidden **Sitrus Berry** at `(5, 5)` for Mail Glitch while passing through),
+     and S.S. Anne (TM31 Brick Break + HM01 Cut).
+   - Walk back up Route 6/5 to beat `05.02b` Misty using **Oddish** (with Lv 28 Charmeleon backup).
+4. **Surge → Celadon (`06.02`–`08.03`):** Teach Cut to Oddish and Dig to Charmeleon (`06.02`,
+   Charmander `keep` list). Dig sweeps Surge (**100%**). Clear Route 9, Rock Tunnel, and Route 8
+   into Celadon.
+5. **Early Erika (`14.03-from-celadon` → `14.04` → `14.04b`) + Hideout (`09.01`–`09.02`) + Fly (`10.01`):**
+   - Beat Celadon Gym immediately upon reaching Celadon (**100%**; evolves **Charizard** at Lv 36
+     with Flamethrower and Wing Attack). **Keep at least 1 Rare Candy** in the bag as the
+     duplication seed.
+   - Clear Rocket Hideout (`09.01`–`09.02`, **100%**) for the **Silph Scope** (unlocks Pokémon
+     Tower 5F's healing pad for Mail Glitch grinding).
+   - Grab **HM02 Fly** on Route 16 (`10.01`, leaving **Lea & Jed** untouched), teach Fly to
+     Pidgey, and leave **2 free party slots** (deposit extra mons if needed).
+6. **Early Mail Glitch + Rare Candy dup (or Pre-E4 ACE):**
+   - Run `frlg.mail_glitch --options sweeper=charizard --options depleted-move=flamethrower`
+     (reusing `01`–`03` for Coin Case / Retro Mail / Abra → MIMIEN / Route 16 Spearow → CH'DING,
+     `04` in Pokémon Tower 5F, and a Celadon-era grind option on `05-grind-mr-mime` in Pokémon
+     Tower 5F instead of Victory Road 2F).
+   - Duplicate the seed Rare Candy ~50 times via Mail Glitch (`frlg.supplies`), **or** run the
+     [Pre-E4 ACE route (`frlg-non-jpn-pre-e4-route`)](https://pomeg-letterbombers.github.io/pokemon-ace-notes/frlg-non-jpn-pre-e4-route/)
+     to create `0x0351` in Box 3 slot 1 and run `frlg.ace` for 999 Rare Candies (plus Master
+     Balls / Full Restores).
+   - Level Charizard from Lv 36 → **Lv 85–100**.
+7. **Rest of Kanto + Elite Four (`10.02`–`20.06`):**
+   - Skip `12.01` Surf-on-starter and `13.03`/`16.03` Blizzard-on-starter; teach Surf, Strength
+     (`19.06`), and later Waterfall to a Water HM carrier (Psyduck/Tentacool, or Silph Co.'s
+     **Lapras** from `16.03b`, which covers all three across Kanto and Sevii; Nidoking lacks
+     Waterfall).
+   - Lv 85–100 Charizard sweeps Pokémon Tower, Koga, Blaine, Silph Co., Sabrina, Viridian Gym,
+     Route 22 Rival, and the entire **Elite Four + Champion** gauntlet at **100%** with simple
+     attack/recovery (no `foe_threats` or complex League setup).
+8. **Sevii → Shiny Suicune:** Run `frlg.sevii_story --options sweeper=charizard` through
+   `17a-to-celio-with-sapphire` (**stopping before `17b`**), run post-E4 `frlg.ace_setup` +
+   `frlg.ace` for Master Balls if not already done via Pre-E4 ACE, then run
+   `frlg.roaming_rng --options target=suicune`.
+
+## Under the hood: per-starter checkpoint sequences
+
+Today `Engine_series.Plan_folder` (`src/engine/series/lib/plan_folder.ml`) builds the checkpoint
+list by sorting every `*.plan.json` in `plans/` by filename (`Checkpoint_order.compare`). To run a
+different order for Charmander without duplicating shared plans, renaming Squirtle IDs, or leaking
+Pokémon concepts into `engine/`:
+
+1. **Shared pool + optional route manifest (`plans/routes/<name>.json`):**
+   - Keep all ~75 shared checkpoints in `plans/` with their existing filenames and IDs (Squirtle's
+     default order and state filenames stay 100% untouched).
+   - Put Charmander-only checkpoints (~8–10 grind/transit plans, e.g. `03.01b-forest-grind-brock`,
+     `14.03-celadon-to-erika-early`) in `plans/routes/charmander/`.
+   - Add `plans/routes/charmander.json`: an explicit ordered list of checkpoint IDs mixing shared
+     IDs (e.g. `14.04-celadon-gym-erika` right after `08.03-lavender-to-celadon`) and
+     Charmander-only IDs.
+2. **Game-agnostic `~route:string option` on `Engine_series.Plan_folder`:**
+   - `route = None` (default): exact current behavior (`plans/*.plan.json` sorted by filename).
+   - `route = Some name`: `checkpoint_ids` reads `plans/routes/<name>.json` in listed order, and
+     `plan_file` checks `plans/routes/<name>/<id>.plan.json` first, falling back to
+     `plans/<id>.plan.json`. `select_range`, `previous`, `load_all`, pre-flight `chain_needs`, and
+     `run_command` all inherit the route order automatically.
+3. **FRLG option wiring:** `Plan_dir` / `run_command.ml` maps `--options starter=squirtle` (or
+   unset) → `None`, and `--options starter=charmander` → `Some "charmander"`.
+4. **Static seam continuity test:** A unit test in `frlg/series/test/` checks that every ID in
+   `plans/routes/charmander.json` resolves, has no duplicates, and that adjacent `(A, B)` pairs
+   match end→start map/tile seams.
+5. **Cross-program handoff:** `gamepilot sequence` (`src/bin/sequence_command.ml`) chains
+   `frlg.autostory` (through `10.01`) → `frlg.mail_glitch` + Rare Candy dup → `frlg.autostory`
+   (`10.02`–`20.06`) → `frlg.sevii_story` (`01`–`17a`) → `frlg.roaming_rng`.
 
 ## What depends on the starter
 
-AutoStory is a Squirtle/Blastoise solo run copied from PokeGuy's route. Walking, maps, most
-puzzles, Fly, Cut, and gift saves are starter-independent. What is not:
-
-- **The choice itself.** `01.05-to-squirtle` walks under Squirtle's ball at (9, 4);
-  `01.06-squirtle-and-rival` answers "WATER POKEMON SQUIRTLE". Charmander's ball is at (10, 4).
-  With Charmander the rival stands at (9, 5), in the walk's way. There is no starter option today
-  (AutoStory's only option is `fly_slot`).
-- **Checkpoint order.** Today `Plan_folder.checkpoint_ids` (`src/engine/series/lib/plan_folder.mli`)
-  runs every plan in `plans/` in filename order. Charmander benefits from reordering gyms and
-  Cerulean (Nugget Bridge / S.S. Anne before Misty; Erika right after arriving in Celadon, before
-  Koga and Blaine). Most gym checkpoints are already self-contained inside their city (e.g.
-  `14.04` Erika and `14.04b` exit/heal), with only the transit checkpoint (`14.03`, currently
-  Cinnabar → Celadon) tied to the previous stop.
-- **Rival teams.** With Charmander the rival takes Squirtle (`trainer_parties.h`'s `*Squirtle`
-  teams: Growlithe, Exeggcute or Arcanine, ending in Wartortle or Blastoise). The plans name
-  Bulbasaur/Ivysaur in `why` text (`05.02c`, `06.01`, read by `Move_matchup.foes_from_text`) and
-  fix `foes`, `foe_threats` and `setup_torrent_power` for Blastoise (`10.03`, `16.03`, `19.03`,
-  `20.06`).
-- **Level-up moves.** `trainer_battles.ml`'s `starter_level_up` lists Squirtle-line moves only, so
-  Charmander would refuse Flamethrower and Slash.
-- **Taught moves and `keep` lists.** Water Pulse (`05.02b`), Surf (`12.01`), Blizzard (`13.03`,
-  `16.03`), and the Lv 19 Bite grind (`05.02`) are Squirtle-only. Mega Kick (`04.06`), Dig
-  (`06.02`), and Strength (`19.06`) are learnable by Charmander, but their `"keep"` lists only name
-  Squirtle-line moves (`water-gun`, `bite`, `surf`, etc.), so `teach` would overwrite `ember` or
-  `metal-claw` unless updated per starter.
-- **Hardcoded party slot 2.** `04.04-magikarp-to-box` (`pc deposit slot: 2`) and
-  `06.02-vermilion-gym-puzzle` (`teach hm01 cut slot: 2` for Oddish) assume no extra catch before
-  Mt. Moon / Cerulean. Any early helper catch (Mankey on Route 22, Nidoran on Route 3, or Oddish
-  before Misty) shifts party slots and would break both unless they target by species (like
-  `10.01`'s `"species": "pidgey"`).
-- **Levels and battle calcs.** Every `level`/`grind_check` (`06.03` through `20.06`), X-item shop
-  list (`10.01`, `17.03`, `20.01`), and `foe_threats`/`foe_stats` table came from Blastoise
-  simulations (`PokemonSimulation`'s `pokeguy-conditions.md` and `frlg-league-plan.md`).
-- **Sevii.** Sevii Story defaults to Blastoise (`sweeper`; `13-teach-waterfall`,
+- **The choice itself:** `01.05-to-squirtle` walks under Squirtle's ball at `(9, 4)`;
+  `01.06-squirtle-and-rival` answers "WATER POKEMON SQUIRTLE". Charmander's ball is at `(10, 4)`,
+  with the rival standing at `(9, 5)` in the walk's way. AutoStory's only option today is
+  `fly_slot`.
+- **Rival teams:** With Charmander the rival takes Squirtle (`trainer_parties.h`'s `*Squirtle`
+  teams). Plans currently name Bulbasaur/Ivysaur in `why` text (`05.02c`, `06.01`, read by
+  `Move_matchup.foes_from_text`) and hardcode `foes` / `foe_threats` / `setup_torrent_power` for
+  Blastoise (`10.03`, `16.03`, `19.03`, `20.06`).
+- **Level-up moves & `keep` lists:** `trainer_battles.ml`'s `starter_level_up` lists Squirtle-line
+  moves only. Shared `teach` events (`04.06` Mega Kick, `06.02` Dig, `19.06` Strength) have
+  Squirtle-only `"keep"` lists that would overwrite `ember`/`metal-claw` unless updated per starter.
+- **Hardcoded party slot 2:** `04.04-magikarp-to-box` (`pc deposit slot: 2`) and
+  `06.02-vermilion-gym-puzzle` (`teach hm01 cut slot: 2` for Oddish) assume fixed party slots and
+  should target by species (like `10.01`'s `"species": "pidgey"`).
+- **Sevii:** `frlg.sevii_story` defaults to `sweeper=blastoise` (`13-teach-waterfall`,
   `14-icefall-lorelei`).
-
-## Elite Four and Champion: completely different calcs
-
-A 73-battle `PokemonSimulation` study mirroring the Pokeguy Squirtle benchmark lives in
-[`PokemonSimulation/docs/battles/charmander-conditions.md`](https://github.com/dayfine/PokemonSimulation/blob/frlg/charmander-study/docs/battles/charmander-conditions.md)
-([PokemonSimulation#136](https://github.com/dayfine/PokemonSimulation/pull/136), dataset in
-`data/runs/charmander-firered/`): every battle in route order with EXP, level, moves, entry HP,
-A/B/C battle style, long-map trainer series, and sensitivity sweeps.
-
-Its main measured findings:
-
-- **Reordered early/mid-game clears cleanly:** Early **Erika** (100.0%), **Surge** with Dig
-  (100.0%), **Hideout Giovanni** (100.0%), **Tower Rival** (100.0%), **Silph Giovanni** (100.0%),
-  **Sabrina** (100.0%), **Koga** (88.6%), **Blaine** (89.4%), and **Silph Rival** (91.8%) all
-  pass on solo Charizard.
-- **Brock & Misty:** Lv13–14 Charmander loses heavily to Onix's Rock Tomb, while **Lv16 Charmeleon
-  hits 100.0%** (60/60). Reordered **Misty** at Lv28–32 stays 53–65% solo against Starmie's Water
-  Pulse + Recover, so bringing Route 24/25 **Oddish** (already caught for Cut) is the cleanest fix.
-- **Viridian Gym & Elite Four cannot reuse Blastoise's Lv51–55 solo X-item plan:** Baseline
-  Lv50–55 Charizard under the current A/B/C policy hits hard walls at **Lorelei** (5.0%; 30–34%
-  even at Lv62 because Dewgong/Slowbro/Lapras resist Fire and hit 2× with Surf), **Bruno** (17.8%;
-  lead Onix has 4× Rock Tomb + Roar; 65% at Lv59), **Giovanni** (29.8%; lead Rhyhorn 4× Rock
-  Blast), **Lance** (5.8% at Lv53, jumping to **78.8% at Lv61** once `+4 SpA` Dragon Claw OHKOs
-  Aerodactyl), and **Champion Blue** (29.0% at Lv55; 35.0% at Lv60 against Blastoise's Hydro
-  Pump). Reaching 95%+ on the League requires one of:
-  - **Sunny Day (TM11, Safari Zone) + SolarBeam (TM22, Mansion)** in `planning.py` (halves Water
-    damage, 1-turn 120 BP Grass hits Rhyhorn/Onix 4× and Lorelei/Blastoise 2×, boosts
-    Flamethrower 1.5×),
-  - a **second attacker** (e.g. Silph Co. **Lapras** with Surf/Ice Beam/Thunderbolt, which also
-    covers Surf/Strength/Waterfall, or **Zapdos**), or
-  - a **higher League entry level (Lv63–66+)** plus a KO-Onix-before-setup rule on Bruno.
 
 ## Plan
 
-All on mGBA: AutoStory runs there, so neither console is needed. Use a separate `GAMEPILOT_STATES`
-folder, since start states are named by checkpoint and would overwrite the Squirtle ones. The
-starter is a program option (`--options starter=charmander`), never a local plan edit; Squirtle
-stays the default and behaves exactly as today.
+All on mGBA (use a separate `GAMEPILOT_STATES` folder so Squirtle start states are never
+overwritten). `--options starter=charmander` selects the route; Squirtle remains the default with
+identical behavior.
 
-1. **`starter` option and rival teams.** The option in `frlg_programs.ml` (as BDSP's
-   `starter_option`), and a table of the rival's team per encounter and starter, from
-   `trainer_parties.h`, with tests. No behaviour change.
-2. **`choose_starter`.** An action that picks the ball from the option; 01.05/01.06 end and start
-   on any of the three tiles, with the rival as an obstacle. Test 01.01–01.06 for all three
-   starters, 3 of 3 each.
-3. **Charmander-line level-ups, `keep` lists, and rival foes by argument.** Level-up rules for the
-   Charmander line; starter-aware `keep` lists on shared `teach` events (`04.06`, `06.02`,
-   `19.06`); species-based targeting on `04.04` and `06.02` so extra party members don't break
-   slot 2; rival battles take a `rival` argument resolved from the table instead of `why` text.
-   Test to 05.02c.
-4. **Starter-gated events and per-starter checkpoint order.** A skip condition
-   `option:starter=<s>` (with pre-flight needs understanding gated events), plus a route/order
-   mechanism in `engine/series` (or `autostory`'s series runner) so `--options starter=charmander`
-   can run a different checkpoint sequence over the shared plan pool — e.g. Nugget Bridge / S.S.
-   Anne before Misty, and Erika right after Celadon instead of after Blaine — while keeping
-   Squirtle's existing IDs and default filename order unchanged.
-5. **Charmander early game (Brock and Misty).** Prove the Brock and Misty lines in
-   `PokemonSimulation` first: either solo Charmander (Metal Claw grind before Brock; Nugget Bridge
-   + S.S. Anne before Misty for level advantage + Mega Kick / Dig + potions), or an early helper
-   (Mankey / Oddish). Add any Charmander-only transit/grind checkpoints and watch Brock and Misty
-   by hand.
-6. **Mid-game route (Erika early, HM carriers, TMs).** Reorder Erika to Celadon arrival; pick a
-   non-starter Surf/Strength carrier for `12.01` and `19.06` (a Water carrier like Psyduck,
-   Tentacool, or Silph Co.'s Lapras from `16.03b` also covers Waterfall for Sevii, whereas
-   Nidoking only covers Surf + Strength); route Charmander's coverage TMs (Brick Break,
-   Earthquake, Dragon Claw) with pre-flight needs.
-7. **Late fights and Elite Four calcs.** Run a full `PokemonSimulation` study for the Charmander
-   route (Koga, Blaine, Sabrina, Giovanni, rival fights `10.03`/`16.03`/`19.03`, and the entire
-   Elite Four + Champion gauntlet), producing Charmander's levels, moveset, PP/X-item shopping
-   budget, `foe_threats`, `foe_stats`, and battle policies (including Blaze if needed). Test
-   through `20.06` on mGBA.
-8. **Sevii and Suicune.** Sevii Story `sweeper=charizard` with a Waterfall carrier through
-   `17a-to-celio-with-sapphire` (stopping before `17b`), update the guides, then run
+1. **`starter` option and rival teams.** Add `starter` to `frlg_programs.ml` (as BDSP's
+   `starter_option`) and a `trainer_parties.h` rival-team table per encounter and starter, with
+   tests. No behaviour change.
+2. **`choose_starter`.** Action picking the ball from the option; `01.05`/`01.06` handle all three
+   tiles with the rival as an obstacle. Test `01.01`–`01.06` for all three starters, 3 of 3 each.
+3. **Charmander level-ups, `keep` lists, species targeting, and rival foes.** Charmander-line
+   level-up rules; starter-aware `keep` lists on `04.06`/`06.02`/`19.06`; species targeting on
+   `04.04`/`06.02`; rival battles resolve foes from a `rival` argument instead of `why` text.
+4. **Starter-gated events and `Plan_folder` route manifests.** Add `option:starter=<s>` skip
+   conditions (understood by pre-flight needs) and `~route:string option` (`plans/routes/<name>.json`)
+   in `Engine_series.Plan_folder` with seam-continuity tests.
+5. **Early Charmander route (`01.01` → `10.01`).** Add Viridian Forest grind to Lv 16 Charmeleon
+   for Brock, reordered Cerulean (Oddish before Misty, Route 6 hidden Sitrus Berry), early Erika
+   transit (`14.03-celadon-to-erika-early`), and Rocket Hideout + Fly (`10.01`). Watch Brock,
+   Misty, and early Erika by hand.
+6. **Early Mail Glitch + Rare Candy dup (and optional Pre-E4 ACE).** Add a Pokémon Tower 5F grind
+   option to `frlg.mail_glitch`'s `05-grind-mr-mime` so it runs right after `10.01` + Silph Scope;
+   dup ~50 Rare Candies to Lv 85–100 Charizard (or evaluate automating Pre-E4 ACE `0x0351` for 999
+   Rare Candies).
+7. **Late Kanto + Elite Four (`10.02` → `20.06`) with Water HM carrier.** Teach Surf/Strength to
+   the Water carrier (Psyduck/Tentacool or Silph Co. Lapras) and run Lv 85–100 Charizard through
+   Hall of Fame on mGBA.
+8. **Sevii (`01` → `17a`) and Suicune.** Run `frlg.sevii_story --options sweeper=charizard`
+   through `17a-to-celio-with-sapphire` (before `17b`), update guides, then run
    `frlg.roaming_rng --options target=suicune` on mGBA.
 
 Checked by hand: the walk past the rival in the lab, Charmander on the summary, Brock and Misty,
-the reordered Erika entry/exit, the first Surf and Strength on a non-starter, the Elite Four
-gauntlet, and the starter variable after 01.06.
+early Erika entry/exit, early Mail Glitch activation & Rare Candy dup, first Surf/Strength on a
+non-starter, and the starter variable after `01.06`.
 
 ## Risks
 
-- Reordering checkpoints (Cerulean before Misty, Erika before Koga/Blaine) changes start/end
-  positions at the seam and what items/badges are held; each reordered boundary needs a clean
-  transit checkpoint and pre-flight check so Squirtle's chain stays untouched.
-- Renaming the `squirtle` checkpoint ids would break existing state file names; keep the ids.
-- The Elite Four + Champion gauntlet needs a complete simulation pass from scratch: Blastoise's
-  levels, moves, X-item budget, and setup policies do not carry over, and Lorelei/Lance/Blue may
-  require a higher entry level or a second attacker if solo Charizard's win rate is too low.
+- Reordering checkpoints (Cerulean before Misty, Erika before Hideout) changes start/end positions
+  at the seam; static continuity tests on `plans/routes/charmander.json` catch any mismatch before
+  mGBA runs.
+- Renaming `squirtle` checkpoint IDs would break existing state filenames; keep the IDs.
+- Early Mail Glitch in Pokémon Tower 5F grinds MIMIEN against lower-level wilds than Victory Road
+  2F (~Lv 18–22 Gastly/Haunter vs Lv 36–46); measure the grind duration in `PokemonSimulation`
+  first (or use Pre-E4 ACE if faster).
 
 ## Shortcut: edit the starter variable
 
