@@ -219,6 +219,8 @@ void check_server() {
   CHECK(page.starts_with("HTTP/1.1 200 OK"));
   CHECK(page.find("text/html") != std::string::npos);
   CHECK(page.find("GamePilot") != std::string::npos);
+  CHECK(page.find("data-view-action=\"wide\"") != std::string::npos);
+  CHECK(page.find("data-view-action=\"fullscreen\"") != std::string::npos);
 
   // Its scripts and styles, beside it, each with its type.
   const std::vector<std::string> assets = test::page_assets(watch_page());

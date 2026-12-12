@@ -24,26 +24,30 @@ const runPath = (name) => HUB + "runs/" + encodeURIComponent(name) + "/";
 const seriesPath = (id) => HUB + "series/" + encodeURIComponent(id) + "/";
 let mySeries = null;       // the series this run's page belongs to
 
-// Wide window: open unless closed before (kept); phone: a closed drawer.
+function sideDrawer() {
+  return PHONE_LAYOUT.matches || document.body.classList.contains("view-wide");
+}
+
+// Wide window: open unless closed before (kept); phone or fit-width: a closed drawer.
 function setSide(open, keep) {
-  const phone = PHONE_LAYOUT.matches;
-  document.body.classList.toggle("side-open", phone && open);
-  document.body.classList.toggle("side-closed", !phone && !open);
-  $("side-backdrop").hidden = !(phone && open);
+  const drawer = sideDrawer();
+  document.body.classList.toggle("side-open", drawer && open);
+  document.body.classList.toggle("side-closed", !drawer && !open);
+  $("side-backdrop").hidden = !(drawer && open);
   $("side-toggle").setAttribute("aria-expanded", String(open));
-  if (keep && !phone) {
+  if (keep && !drawer) {
     try { localStorage.setItem("watch.side", open ? "open" : "closed"); } catch (e) {}
   }
-  if (!phone) layoutFrame();
+  if (!drawer) layoutFrame();
 }
 function sideOpen() {
-  return PHONE_LAYOUT.matches ? document.body.classList.contains("side-open") :
+  return sideDrawer() ? document.body.classList.contains("side-open") :
     !document.body.classList.contains("side-closed");
 }
 function initialSide() {
   let kept = null;
   try { kept = localStorage.getItem("watch.side"); } catch (e) {}
-  setSide(!PHONE_LAYOUT.matches && kept !== "closed", false);
+  setSide(!sideDrawer() && kept !== "closed", false);
 }
 $("side-toggle").addEventListener("click", () => setSide(!sideOpen(), true));
 $("side-backdrop").addEventListener("click", () => setSide(false, false));
