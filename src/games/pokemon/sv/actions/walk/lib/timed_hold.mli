@@ -43,12 +43,14 @@ val hold_measured :
 
 val ride_at_tilt :
   tilt:float ->
+  stick_deg:float ->
   race:(Wire.command list -> stop:(Story_walk.screen -> bool) -> bool) ->
   now:(unit -> float) ->
   hold_ms:int ->
   int
-(** A ride's {!hold_measured} with the stick forward at [tilt] only, for a
-    steady stretch ({!Steady_ride.tilt}). *)
+(** A ride's {!hold_measured} with the stick at [tilt] only, [stick_deg] degrees
+    clockwise of the camera's forward, for a steady stretch
+    ({!Steady_ride.tilt}). *)
 
 val hold :
   game_steps ->

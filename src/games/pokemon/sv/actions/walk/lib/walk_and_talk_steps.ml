@@ -189,6 +189,10 @@ let steady_steps steps ~map : Steady_ride.game_steps =
       Timed_hold.ride_at_tilt ~tilt:Steady_ride.tilt ~race:(race_story steps)
         ~now:steps.now;
     on_land = steps.on_land ~map;
+    read_heading =
+      (fun () ->
+        Option.map Camera_turn.heading_of_north_angle
+          (steps.read_screen ()).north);
   }
 
 let map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until
