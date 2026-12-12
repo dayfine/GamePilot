@@ -180,7 +180,7 @@ none
 no repeat
 == autostory/plans/04.02-to-magikarp-salesman.plan.json
 frlg 04.02-to-magikarp-salesman from Route3 (36, 8) south: 2 route, 1 heal
-route4_nurse: [run] route to Route4_PokemonCenter_1F (7, 4) north
+route4_nurse: [run] route to Route4_PokemonCenter_1F (7, 4) north fighting trainers
 heal_route4: heal
 before_salesman: [run] route to Route4_PokemonCenter_1F (2, 3) west
 retries 0
@@ -691,7 +691,7 @@ beside_lift_key: [taps] legs west 1
 below_lift_key: [run] route to RocketHideout_B4F (3, 3) north
 lift_key: talk
 b4f_east_to_wall: [run] legs east 3
-b4f_to_stairs: [taps] legs south 3, east 5, south 8 => RocketHideout_B4F (11, 15) south
+b4f_to_stairs: [taps] legs south 4, east 5, south 8 => RocketHideout_B4F (11, 15) south
 b3f_from_b4f: [run] route to RocketHideout_B3F (15, 18) east
 b3f_down_to_row_20: [taps] legs south 2
 b3f_row_20_to_wall: [run] legs west 5
@@ -754,7 +754,7 @@ postconditions:
 none
 no repeat
 == autostory/plans/10.01-celadon-store-fly-to-lavender.plan.json
-frlg 10.01-celadon-store-fly-to-lavender from CeladonCity_Condominiums_RoofRoom (7, 4) north: 9 route, 8 game_action, 1 talk, 1 heal
+frlg 10.01-celadon-store-fly-to-lavender from CeladonCity_Condominiums_RoofRoom (7, 4) north: 10 route, 8 game_action, 1 talk, 1 heal
 below_store_lift: [walk] route to CeladonCity_DepartmentStore_1F (6, 2) north
 lift_to_5f: [lift_floor] game_action {"from":"1F","to":"5F"} => CeladonCity_DepartmentStore_5F (6, 2) south
 x_items_clerk: [walk] route to CeladonCity_DepartmentStore_5F (3, 7) west
@@ -763,9 +763,10 @@ buy_x_items: [mart] game_action {"map":"CeladonCity_DepartmentStore_5F","items":
 below_5f_lift: [walk] route to CeladonCity_DepartmentStore_5F (6, 2) north
 lift_to_1f: [lift_floor] game_action {"from":"5F","to":"1F"} => CeladonCity_DepartmentStore_1F (6, 2) south
 out_of_store: [walk] route to CeladonCity (11, 15) south
-ride_bike: [ride_bike] game_action {}
-route16_below_cut_tree: [bike] route to Route16 (41, 12) north
+route16_snorlax_anchor: [run] route to Route16 (32, 13) west
+route16_below_cut_tree: [run] route to Route16 (41, 12) north
 cut_route16_tree: [cut_tree] game_action {"direction":"north"} => Route16 (41, 11) north
+ride_bike: [ride_bike] game_action {}
 east_of_north_gate: [bike] route to Route16 (28, 6) west
 below_fly_woman: [bike] route to Route16_House (4, 4) north
 hm02_fly: [wanderer] talk
