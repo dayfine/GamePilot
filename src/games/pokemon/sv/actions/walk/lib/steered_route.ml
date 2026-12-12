@@ -198,16 +198,18 @@ and aim w ~prev ~pos ~resumes (p : Leg.waypoint) rest =
      before the confirm opens the map. *)
   let* intr = w.map.check_interrupt () in
   match intr with
-  | Continue when held_ms >= hold_ms -> aimed w p rest ~at
+  | Continue when held_ms >= hold_ms -> aimed w p rest ~from ~at
   | _ -> interrupted w ~prev ~resumes at (p :: rest) intr
 
-(* An aim point reached in full: read on the map if it is a confirm. *)
+(* An aim point reached in full: read on the map if it is a confirm. The map
+   is searched from the leg's start to its point: the hold's reckoned end is
+   the point itself, and a ride a rock stopped short lies between. *)
 (* Each aim point reached starts its leg's count of battles afresh: a crowded
    cave interrupts a long route more often than [Map_walk.max_resumes]. *)
-and aimed w (p : Leg.waypoint) rest ~at =
+and aimed w (p : Leg.waypoint) rest ~from ~at =
   if List.mem p.name w.confirm then (
     let* checked =
-      Walk_reads.map_check_between (reads w) at p.pin
+      Walk_reads.map_check_between (reads w) from p.pin
         ~fallback:"the next leg aims from the hold's end"
     in
     let q = Option.value checked ~default:at in

@@ -1941,6 +1941,43 @@ module Steered = struct
       (distance c.at { x = 120.; y = 0. })
       (le (module Float_order) 8.)
 
+  (* An aim hold a rock stops 60 px short of its pin (12.02, Violet): the
+     confirm searches the map from the leg's start to the pin, reads the ride
+     where it stopped, and the next leg aims from there. A window round the
+     pin alone would miss it, and the next leg would aim from the pin. *)
+  let test_aim_stopped_short_reads_where_it_stopped _ =
+    let c = console { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let steps =
+      {
+        steps with
+        walk_forward =
+          (fun ~hold_ms ->
+            let ms = if c.holds = 0 then hold_ms / 2 else hold_ms in
+            ignore (steps.walk_forward ~hold_ms:ms);
+            hold_ms);
+        read_on_map =
+          (fun ~around:(hint, radius) ->
+            if distance c.at hint <= radius then Ok c.at
+            else Error (Engine_run.Failure.cause "map_position_not_read" "none"));
+      }
+    in
+    let route =
+      [
+        { (waypoint 0 (120., 0.)) with name = "ridge" };
+        { (waypoint 1 (120., 60.)) with name = "neck" };
+      ]
+    in
+    assert_that
+      (Sv_walk.Steered_route.walk_route steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~confirm:[ "ridge" ] ~aim:[ "ridge"; "neck" ] ~name:"test" ~by:Ride
+         route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that
+      (distance c.at { x = 120.; y = 60. })
+      (le (module Float_order) 8.)
+
   (* A route east then south: a point beside the corner's second segment
      lies its distance from that segment, not from the first. *)
   let test_off_route_px _ =
@@ -2296,6 +2333,8 @@ module Steered = struct
       "an aim fights a battle before its confirm"
       >:: test_aim_fights_a_battle_before_its_confirm;
       "an aim takes no minimap read" >:: test_aim_takes_no_minimap_read;
+      "an aim stopped short reads where it stopped"
+      >:: test_aim_stopped_short_reads_where_it_stopped;
       "a 10-point route rides in one hold, released at the end"
       >:: test_ten_points_one_release;
       "the stick stays held between chunks" >:: test_stick_held_between_chunks;
