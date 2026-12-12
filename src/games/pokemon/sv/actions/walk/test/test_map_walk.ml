@@ -541,6 +541,46 @@ let map_reads answer =
   in
   (calls, read_on_map)
 
+(* 12.02 (south_province_six): the minimap's Pokémon icons made reads agree
+   35-66 px off the plan's start while the player stood on it; one map check
+   near the start settles it. *)
+let start_reads_off = [ Some (pt 140. 100.); Some (pt 140. 100.) ]
+
+let walk_from_start ~read_on_map reads =
+  let steps, _, walks = fake_game_steps ~read_on_map reads in
+  let res =
+    MW.walk_route ~start:(pt 100. 100.) steps ~name:"test" ~by:Walk
+      [ wp "north" 100. 70. ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  (res, walks)
+
+let test_map_check_confirms_the_start _ =
+  let calls, read_on_map = map_reads (Ok (pt 101. 100.)) in
+  let res, walks =
+    walk_from_start ~read_on_map (start_reads_off @ [ Some (pt 100. 71.) ])
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !walks) (equal_to 1);
+  assert_that !calls (equal_to [ (pt 100. 100., 60.) ])
+
+let test_map_check_elsewhere_fails_off_start _ =
+  let calls, read_on_map = map_reads (Ok (pt 140. 100.)) in
+  let res, walks = walk_from_start ~read_on_map start_reads_off in
+  assert_that res (is_error_and_holds (equal_to "off_start"));
+  assert_that (List.length !walks) (equal_to 0);
+  assert_that (List.length !calls) (equal_to 1)
+
+let test_failed_map_check_fails_off_start _ =
+  let calls, read_on_map =
+    map_reads
+      (Error (Engine_run.Failure.cause "map_position_not_read" "no pin"))
+  in
+  let res, walks = walk_from_start ~read_on_map start_reads_off in
+  assert_that res (is_error_and_holds (equal_to "off_start"));
+  assert_that (List.length !walks) (equal_to 0);
+  assert_that (List.length !calls) (equal_to 1)
+
 let bridge_start = pt 662. 791.
 let bridge_end = wp "bridge_end" 830. 795.
 
@@ -2208,6 +2248,12 @@ let () =
            "no read at the plan's start fails" >:: test_unread_start_fails;
            "one misread at the plan's start is read past"
            >:: test_one_misread_at_the_start_is_skipped;
+           "a map check near the start confirms it"
+           >:: test_map_check_confirms_the_start;
+           "a map check that reads off the start fails off_start"
+           >:: test_map_check_elsewhere_fails_off_start;
+           "a failed map check at the start fails off_start"
+           >:: test_failed_map_check_fails_off_start;
            "unmeasured move method fails with bad_args"
            >:: test_unmeasured_method_fails;
            "a read off the hold's end is checked on the map"

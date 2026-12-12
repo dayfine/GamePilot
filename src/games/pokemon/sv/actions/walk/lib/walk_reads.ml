@@ -172,14 +172,34 @@ let off_start (start : Leg.point) read =
         agree on %s): the player is not where the checkpoint starts."
        start_trust_px (point_text (Some start)) (point_text read))
 
+(* Minimap reads that do not agree near the start (icons on the minimap, a
+   standing misread) are settled by one map check: the player stands where
+   the map reads, if that is near the start. *)
+let start_on_map steps (start : Leg.point) read =
+  steps.log
+    (Printf.sprintf
+       "minimap reads agree on %s, not within %.0f px of the start %s: \
+        checking on the map."
+       (point_text read) start_trust_px (point_text (Some start)));
+  let* checked =
+    map_check steps
+      ~around:(start, 2. *. start_trust_px)
+      ~fallback:"the start stays unconfirmed"
+  in
+  match checked with
+  | Some p when distance p start <= start_trust_px -> Ok (Some p)
+  | _ ->
+      let e =
+        off_start start (Option.fold ~none:read ~some:Option.some checked)
+      in
+      steps.log e.detail;
+      Error e
+
 let start_at steps (start : Leg.point) =
   let* read = agreed_read steps ~last:(Some start) in
   match read with
   | Some p when distance p start <= start_trust_px -> Ok (Some p)
-  | _ ->
-      let e = off_start start read in
-      steps.log e.detail;
-      Error e
+  | _ -> start_on_map steps start read
 
 (* Speeds vary about 5% between holds and a camera turn ends within a few
    degrees; an unmeasured speed (the dash's) or a slope can be a third off.
