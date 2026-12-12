@@ -1,0 +1,27 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "01-egg-prep",
+    "title": "In the Four Island Day Care house just after the second parent is dropped off: a Max Repel, 254 steps counted by its end, saved one step short of the egg roll",
+    "events": [
+      {
+        "id": "egg_prep",
+        "time_limit_s": 600,
+        "kind": "game_action",
+        "action": "egg_rng",
+        "args": {
+          "phase": "prep"
+        },
+        "why": "The fork's held_prep: the Day Care rolls for an egg when the second parent's step count reaches 255, so 254 steps here leave the roll to the held phase's timed step."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Start in the Day Care house facing the lady, right after leaving the second parent (a shiny Ditto and one of ours), no step since. Max Repel on the Items pocket's second row, Bicycle on Select, two free party slots, sound Mono, button mode Help. The runner saves after the 254 steps."
+  }
+}

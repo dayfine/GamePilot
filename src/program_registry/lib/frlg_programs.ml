@@ -276,6 +276,8 @@ let gift_rng =
      :: Frlg_actions.Calibration_candies.declared :: trainer_id_options)
     ()
 
+let trainer_ids = trainer_id_options
+
 let all =
   [
     autostory;
@@ -294,4 +296,4 @@ let all =
   ]
   @ Frlg_roaming_rng_options.programs program ~fly_slot:fly_slot_option
       ~trainer_ids:trainer_id_options
-  @ [ gift_rng ]
+  @ [ gift_rng; Frlg_egg_rng_options.program program ~trainer_ids ]

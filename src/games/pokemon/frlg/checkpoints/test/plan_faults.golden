@@ -3014,6 +3014,8 @@ slugma.outside: slow fade-in after every warp: 1 variants, 0 fail
 slugma.outside: warp no-op once: 1 variants, 0 fail
 slugma.outside: warp no-op: 1 variants, 0 fail
 slugma.outside: dropped turn tap: 1 variants, 0 fail
+== egg_rng/plans/02-egg-held.plan.json
+to_daycare_man: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland (14, 14) north, reckoned on FourIsland (16, 14) north
 == mail_glitch/plans/01-celadon-setup.plan.json
 to_coin_case_man: late warp fade: 1 variants, 0 fail
 to_coin_case_man: slow fade-in after every warp: 1 variants, 0 fail
@@ -3635,6 +3637,6 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == slow fade-in after every warp: 406 variants, 0 fail, on 0 route events
 == warp no-op once: 566 variants, 40 fail, on 31 route events
 == warp no-op: 566 variants, 0 fail, on 0 route events
-== dropped turn tap: 2107 variants, 980 fail, on 627 route events
+== dropped turn tap: 2109 variants, 982 fail, on 628 route events
 == wild battle, flash seen late: 1021 variants, 140 fail, on 52 route events
 == wild battle seen after a hold to a wall: 318 variants, 66 fail, on 44 route events
