@@ -4,8 +4,9 @@
     Port of
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp]: from
     a missed Pokémon's Summary data, finds the seed and advance that landed near
-    the target and the [(boot_delta_ms, ingame_delta)] correction for the next
-    attempt. *)
+    the target and the [(boot_delta_ms, ingame_delta)] correction. Unlike the
+    fork, which clamps the seed window at the table's edge
+    ([PokemonFRLG_SeedsDatabase.cpp]), the window here is centred. *)
 
 (** Observed gender from Summary page 1. *)
 type gender =
@@ -76,10 +77,10 @@ val search_method1 :
   ?advances_radius:int ->
   observation ->
   hit list
-(** Searches Method 1 Pokémon within [seed_radius] rows and [advances_radius]
-    advances of the target, widening the advances up to {!max_advances_radius}
-    while nothing matches. Nearest hits first. [roaming] (default [false])
-    generates a roaming legendary's IVs (HP and 3 Attack bits). *)
+(** Method 1 Pokémon within [seed_radius] rows each side (fewer by the table's
+    edge, alike on both) and [advances_radius] advances, widened up to
+    {!max_advances_radius} while nothing matches; nearest first. [roaming]: a
+    roaming legendary's IVs (HP and 3 Attack bits). *)
 
 val search_wild :
   slots:Wild_encounter.slot array ->
