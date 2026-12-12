@@ -1,33 +1,41 @@
-(* The roamer search's rounds at the Pallet Town / Route 1 border: a pure
-   policy, not in the fork (encounter_roamer, PokemonFRLG_RngNavigation.cpp,
-   flies back every fifth turn instead). *)
+(* The roamer search's door rounds: a pure policy, not in the fork
+   (encounter_roamer, PokemonFRLG_RngNavigation.cpp, flies back every fifth
+   turn instead). *)
 
-(* The model's numbers. A grass check starts a battle at Route 1's land rate
-   x16 in 2880 (about 12% at rate 21), a quarter of them the roamer's when it
-   is on Route 1: about 3%. A turn of the spin is 183 ms; a crossing, a step
-   down and one up of 600 ms each, with their reads, about 1230 ms. *)
-let roamer_per_check = 0.03
+(* pokefirered wild_encounter.c: a grass check passes Route 1's rate (21 x 16
+   in 1600) and then the roamer's quarter when it is there; the first six
+   checks after a map loads mostly fail (HandleWildEncounterCooldown), two of
+   them the walk's steps into the grass. *)
+let roamer_per_check = 0.0525
+let cooldown_checks = 4
 let check_ms = 183
-let cross_ms = 1230
 
-let find_rate ~q ~check_ms ~cross_ms checks =
-  let n = float_of_int checks in
-  (1. -. ((1. -. q) ** n))
-  /. ((n *. float_of_int check_ms) +. float_of_int cross_ms)
+(* Out of the house and back less the spin, the walks by taps (Roamer_door):
+   an estimate from the taps and two warps. A Fly cycle's is 45.5 s and the
+   step up. *)
+let round_ms = 15000
+let fly_round_ms = 47500
 
-let most_checks = 120
+let find_chance ~q ~cooldown checks =
+  1. -. ((1. -. q) ** float_of_int (max 0 (checks - cooldown)))
 
-let best_checks ~q ~check_ms ~cross_ms =
-  let rate = find_rate ~q ~check_ms ~cross_ms in
+let find_rate ~q ~cooldown ~check_ms ~round_ms checks =
+  find_chance ~q ~cooldown checks
+  /. float_of_int ((checks * check_ms) + round_ms)
+
+let most_checks = 200
+
+let best_checks ~round_ms =
+  let rate =
+    find_rate ~q:roamer_per_check ~cooldown:cooldown_checks ~check_ms ~round_ms
+  in
   List.fold_left
     (fun best n -> if rate n > rate best then n else best)
     1
     (List.init most_checks (fun i -> i + 1))
 
-(* 20 turns, 3.7 s: the model's best is 19 at these numbers, and 15 to 25 are
-   within 2% of it. *)
-let spin_checks = 20
-let max_rounds = 1000
+let spin_checks = 40
+let max_rounds = 250
 let repel_lasts_steps = 100
 let super_repel_lasts_steps = 200
 let max_repel_lasts_steps = 250
@@ -41,30 +49,19 @@ let repel_lasts =
 
 let repel_steps repel = List.assoc_opt repel repel_lasts
 
-(* The walk from Pallet Town's Fly spot (about 15 tiles) and a few rounds more
-   than the longest Repel lasts. *)
-let lost_slack_steps = 24
+type repel = No_repel | Unknown | Left of int
 
-let lost_after repels =
-  match List.filter_map repel_steps repels with
-  | [] -> None
-  | steps -> Some (List.fold_left max 0 steps + lost_slack_steps)
+let used = function
+  | None -> No_repel
+  | Some repel -> (
+      match repel_steps repel with Some n -> Left n | None -> Unknown)
 
-type seen = Clear | Box
-type next = Go_on | Renew_repel | Fly_back
+let spend repel steps =
+  match repel with Left n -> Left (max 0 (n - steps)) | r -> r
 
-let after_step ~lost_after ~steps = function
-  | Box -> Renew_repel
-  | Clear -> (
-      match lost_after with
-      | Some limit when steps > limit -> Fly_back
-      | Some _ | None -> Go_on)
+let burn_first repel ~round_steps =
+  match repel with Left n -> n < round_steps | No_repel | Unknown -> false
 
-let max_arrivals = 3
-
-type arrival = Arrived | Fly_again | Give_up
-
-let after_arrival ~tries = function
-  | Clear -> Arrived
-  | Box when tries + 1 < max_arrivals -> Fly_again
-  | Box -> Give_up
+(* Steps a round's count may run high by, over the rounds since a Repel. *)
+let burn_margin = 16
+let burn_limit = function Left n -> n + burn_margin | No_repel | Unknown -> 0

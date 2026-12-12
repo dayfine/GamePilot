@@ -1,12 +1,11 @@
 (** Finding the roaming legendary after its timed release: the ferry from One
-    Island, a Fly to Pallet Town, a Repel, then rounds across the Pallet Town /
-    Route 1 border ({!Roamer_round}) until its battle. Ported from
-    [encounter_roamer] and its travels in
+    Island, a Fly to Pallet Town and a Repel, then door rounds ({!Roamer_round})
+    out of the rival's house into Route 1's grass and back until its battle.
+    Ported from [encounter_roamer] and its travels in
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp]. Unlike
-    the fork: a visual shiny check, GamePilot's {!Fly} with its cursor tapped
-    from Vermilion City after the ferry instead of homed to the map's corner,
-    the Repel found by name ({!Roamer_repel}), shorter spins and a Fly only to
-    start or recover; the .ml says more. *)
+    the fork: a visual shiny check, GamePilot's {!Fly}, the Repel found by name
+    ({!Roamer_repel}), and door warps in place of a Fly every fifth turn; the
+    .ml says more. *)
 
 type config = {
   fly_slot : int;  (** The party slot of the member that flies, from 1. *)

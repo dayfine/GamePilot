@@ -44,14 +44,6 @@ type leg = { button : Wire.button; hold_ms : int }
 let to_ferry_sign = { button = Wire.Left; hold_ms = 1280 }
 let to_ferry_sailor = { button = Wire.Left; hold_ms = 430 }
 
-let pallet_to_route1 =
-  [
-    { button = Wire.Right; hold_ms = 1370 };
-    { button = Wire.Up; hold_ms = 1450 };
-    { button = Wire.Right; hold_ms = 300 };
-    { button = Wire.Up; hold_ms = 800 };
-  ]
-
 let hold ?(release_ms = fork.leg_release_ms) button ~hold_ms =
   ignore (Effects.submit [ M.hold ~hold_ms ~cooldown_ms:release_ms button ])
 
@@ -124,36 +116,26 @@ let travel_from_celio_to_kanto ~log =
   wait fork.arrival_wait_ms;
   log "Roamer: arrived at the Vermilion docks."
 
-(* The first held of the Repels, by name rather than the bag's second row; none
-   for an empty list. *)
+(* The first held of the Repels, by name rather than the bag's second row, and
+   its name; none for an empty list. *)
 let use_repel ~log repels =
-  if repels <> [] then (
-    Roamer_repel.use ~log repels;
-    M.mash Wire.A fork.repel_use_ms;
-    M.mash Wire.B fork.repel_close_ms)
+  match repels with
+  | [] -> None
+  | _ ->
+      let used = Roamer_repel.use ~log repels in
+      M.mash Wire.A fork.repel_use_ms;
+      M.mash Wire.B fork.repel_close_ms;
+      Some used
 
-let fly_plan table ~slot = function
-  | Some start -> Roamer_fly.plan table ~slot start
-  | None ->
-      Option.to_result ~none:"no PalletTown in the fly table"
-        (Fly_towns.find table "PalletTown")
-      |> Result.map (fun town -> { Fly.town; slot; from_cell = None })
-
-(* travel_to_route1: Fly to Pallet Town, then the walk to Route 1's edge. The
-   Repel is renewed in Pallet Town before each walk, not once at Route 1 as the
-   fork does: the walks of many travels outlast one Repel, and its "wore off"
-   box would stop a walk. A Repel used while one lasts is not spent. The Fly's
-   cursor is tapped from [start]'s cell ({!Roamer_fly}); with no known start it
-   is homed to the map's corner, as the fork does. *)
-let travel_to_route1 ~log ~fly_slot ~repels start =
-  let plan =
+(* travel_to_route1's Fly to Pallet Town; the walk from there is
+   Roamer_door's. *)
+let fly_to_pallet ~log ~fly_slot =
+  let town =
     Result.bind (Fly_towns.load ()) (fun table ->
-        fly_plan table ~slot:fly_slot start)
+        Option.to_result ~none:"no PalletTown in the fly table"
+          (Fly_towns.find table "PalletTown"))
   in
-  (match plan with
+  match town with
   | Error e -> M.fail "roamer_travel" e
-  | Ok plan -> M.raise_error (Fly.fly ~log plan));
-  use_repel ~log repels;
-  List.iter (fun leg -> walk leg) pallet_to_route1;
-  wait fork.sign_wait_ms;
-  log "Roamer: arrived at Route 1."
+  | Ok town ->
+      M.raise_error (Fly.fly ~log { town; slot = fly_slot; from_cell = None })

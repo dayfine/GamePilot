@@ -1,72 +1,73 @@
-(** The roamer search's rounds ({!Roamer_search}): a step up across the Pallet
-    Town / Route 1 border into the grass, a spin of {!spin_checks} turns, a step
-    back down. Each map change moves the roamer (FireRed's [RoamerMove]), so the
-    rounds need no Fly; only the steps spend the Repel (a turn in place takes
-    none), renewed when its "wore off" box shows. A Fly recovers a lost player.
-    Not in the fork, which spins 8 s and flies back every fifth turn. *)
+(** The roamer search's rounds ({!Roamer_search}, walked by {!Roamer_door}): out
+    of the rival's house in Pallet Town, up into Route 1's grass, a spin of
+    {!spin_checks} turns, back into the house. The two door warps send the
+    roamer to a random route set's first map and the walk across into Route 1
+    moves it on to a neighbour, as a Fly and the walk do. Not in the fork, which
+    flies back every fifth turn and walks across the border between. *)
 
 val roamer_per_check : float
-(** [q], about 3%: a grass check's battle chance at Route 1's land rate (about
-    12%), times a quarter for the roamer when it is there. *)
+(** [q], 5.25%: Route 1's land rate (21 x 16 in 1600) times a quarter for the
+    roamer when it is there. *)
+
+val cooldown_checks : int
+(** 4: the spin's first checks that seldom start a battle, the cooldown after
+    the walk into Route 1 loaded its map (six checks, two of them the walk's
+    steps into the grass). *)
 
 val check_ms : int
 (** 183: one turn of the spin, a 33 ms tap and 150 ms release (the fork's). *)
 
-val cross_ms : int
-(** 1230: a step down and a step up, 200 ms held and 400 ms released each, with
-    their screen reads (2.08 s with the fork's 800 ms release). *)
+val round_ms : int
+(** 15000: a door round less its spin, estimated from its taps and two warps. *)
 
-val find_rate : q:float -> check_ms:int -> cross_ms:int -> int -> float
-(** A round's chance of a find per ms for a spin of [n] checks: (1 - (1 - q)^n)
-    / (n x [check_ms] + [cross_ms]). The chance that the roamer is on Route 1
-    multiplies every round's alike, so it is left out. *)
+val fly_round_ms : int
+(** 47500: a Fly cycle less its spin (45.5 s for the Fly, Repel and walk on the
+    console, and the step up). *)
 
-val best_checks : q:float -> check_ms:int -> cross_ms:int -> int
-(** The [n] from 1 to 120 with the highest {!find_rate}. *)
+val find_chance : q:float -> cooldown:int -> int -> float
+(** The chance a spin of [n] checks finds the roamer when it is on Route 1: 1 -
+    (1 - q)^(n - cooldown). *)
+
+val find_rate :
+  q:float -> cooldown:int -> check_ms:int -> round_ms:int -> int -> float
+(** {!find_chance} per ms of the round. The chance the roamer is on Route 1
+    (about 5% after the warps and the walk) is alike for every spin length, so
+    it is left out. *)
+
+val best_checks : round_ms:int -> int
+(** The spin length from 1 to 200 checks with the highest {!find_rate} at the
+    numbers above. *)
 
 val spin_checks : int
-(** 20 turns (3.7 s, ten right-left pairs): {!best_checks} is 19 at the numbers
-    above, and 15 to 25 come within 2% of it. The fork's 8 s spin (42 turns)
-    would get 86% of the rate. *)
+(** 40 turns (7.3 s): {!best_checks} is 42 for a door round, and 30 to 58 come
+    within 5% of it. A 4 s spin (22 turns) would get 85%. *)
 
 val max_rounds : int
-(** 1000 rounds of about 4.9 s, near the fork's 250 turns of 8 s with a Fly
-    every fifth. *)
+(** 250 rounds of about 22 s, near the fork's 250 turns of 8 s with a Fly every
+    fifth. *)
 
 val repel_steps : string -> int option
 (** Steps a Repel lasts by its slug: 100, 200 for a Super Repel, 250 for a Max
     Repel; none for another item. *)
 
-val lost_after : string list -> int option
-(** Steps after a Repel's use past which a missing "wore off" box means the
-    steps are not being taken: the longest of these Repels and some slack. None
-    with no Repel, so no such check. *)
+(** The Repel's steps left, as the rounds count them. *)
+type repel =
+  | No_repel  (** The search uses none. *)
+  | Unknown  (** Its steps left are not known. *)
+  | Left of int
+      (** At least this many steps left: the steps walked are counted high. *)
 
-(** What the screen shows after a step or a walk. *)
-type seen =
-  | Clear  (** No box on screen. *)
-  | Box  (** A box: on the border, the Repel's "wore off" line. *)
+val used : string option -> repel
+(** After {!Roamer_travel.use_repel}: [Left] the steps of the Repel used,
+    [No_repel] for none. *)
 
-(** What a round does after a border step. *)
-type next =
-  | Go_on  (** On with the round. *)
-  | Renew_repel  (** Close the box and use a Repel. *)
-  | Fly_back  (** Lost: Fly to Pallet Town and walk back to the border. *)
+val spend : repel -> int -> repel
+(** After walking that many steps. *)
 
-val after_step : lost_after:int option -> steps:int -> seen -> next
-(** After a border step, [steps] counted since the last Repel: a box renews it;
-    past [lost_after] with none, the player is taken for lost. *)
+val burn_first : repel -> round_steps:int -> bool
+(** Whether the Repel would wear off within a round's walk: then steps are spent
+    inside the house until its box shows, so it never stops a walk. *)
 
-val max_arrivals : int
-(** 3 walks from Pallet Town's Fly spot in a row. *)
-
-(** What follows the walk from Pallet Town's Fly spot. *)
-type arrival =
-  | Arrived  (** At the border, no box. *)
-  | Fly_again  (** A box stopped the walk short: renew, Fly and walk again. *)
-  | Give_up  (** {!max_arrivals} walks stopped short. *)
-
-val after_arrival : tries:int -> seen -> arrival
-(** After the walk to the border, [tries] walks stopped short before it. A box
-    there is a Repel that wore off on the way, which stops the walk two tiles
-    short of the grass, where no spin finds a battle. *)
+val burn_limit : repel -> int
+(** Steps spent inside at most waiting for the box: those left and a margin for
+    the count's error; none when the steps left are not known. *)

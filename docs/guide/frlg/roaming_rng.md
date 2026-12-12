@@ -11,10 +11,14 @@ game, presses A on the title screen to land on a known initial seed, loads the s
 and gives him the Sapphire, timing the A on his last line for the target advance.
 
 It then walks out of the Pokémon Center, takes the Seagallop ferry to Vermilion, flies to Pallet
-Town, uses a Repel there and walks to Route 1's edge. Each round steps up into Route 1's grass,
-turns in place for about 4 seconds until a battle starts, and steps back down into Pallet Town.
-Each map change moves the roamer, and only the steps spend the Repel, which is renewed when its
-"wore off" box shows. It flies back only when it seems lost, and stops after 1000 rounds.
+Town, uses a Repel there and walks into the rival's house. Each round walks out of the house, up
+into Route 1's grass, turns in place for about 7 seconds until a battle starts, and walks back into
+the house. Going through a door sends the roamer somewhere new, and walking into Route 1 moves it
+again, as a Fly and the walk from it do, at a third of the time.
+
+The Repel is renewed when its "wore off" box shows; when it is about to wear off, the run walks
+inside the house until it does. It flies back only when a door does not open, and stops after 250
+rounds.
 
 <!-- generated:backends -->
 Runs on: mGBA, the Switch (in its GBA app).
@@ -107,10 +111,10 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
    `roamer`).
 2. **Timed release:** hard-resets, sets the seed on the title screen, loads the save and presses
    through Celio's lines, the last A at the target advance.
-3. **The search:** the ferry, the Fly, the Repel and the rounds across Route 1's edge. A Pidgey
-   or Rattata is fled, the battle checked gone, and the Repel renewed, as it is when its "wore
-   off" box shows. A box that cut the walk from the Fly short, or a Repel that outlasts its steps
-   with no box, sends the run back by Fly.
+3. **The search:** the ferry, the Fly, the Repel and the rounds between the rival's house and
+   Route 1's grass. A Pidgey or Rattata is fled, the battle checked gone, and the Repel renewed,
+   as it is when its "wore off" box shows. A box that stops a walk, or a door that does not open,
+   sends the run back by Fly.
 4. **Visual shiny check:** a battle's intro is checked for a shiny before its name is read. A
    shiny gets no ball: the run picks RUN on turn 1 (if the escape fails, the roamer flees on its
    own turn), checks that the battle has ended, and the run saves on Route 1. Gen 3 keeps a roamer's
@@ -136,7 +140,7 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 - **No shiny in the save:** the catch's intro reads not shiny; it stops without retrying.
 - **Not fled:** the battle still shows after the RUNs; the checkpoint fails before saving.
 - **Attempts exhausted:** fails before saving, the original save intact.
-- **The search fails:** a step of the ferry, the Fly or the bag that does not come, or 1000 rounds
+- **The search fails:** a step of the ferry, the Fly or the bag that does not come, or 250 rounds
   without a battle, counts as an attempt without an encounter.
 
 ## Known limits
@@ -146,8 +150,8 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 - Hypnosis is counted as 15 uses, not its 20 PP: after 15 the catch goes on with balls alone.
 - The catch's search is blind: it does not yet read the roamer's route on the Pokédex's AREA
   page, so it turns at Route 1's edge until the roamer happens by.
-- Nothing reads whether a step reached Route 1's grass: a lost player is found only by a box after
-  the walk from the Fly or a Repel that never wears off.
+- Nothing reads whether the walk reached Route 1's grass: only the doors' fades check where the
+  player is, once each way per round.
 - Seen-but-not-roamer battles other than Pidgey and Rattata are taken as the roamer.
 
 ## How it works
