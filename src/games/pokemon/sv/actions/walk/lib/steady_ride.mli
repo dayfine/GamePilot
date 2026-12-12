@@ -34,6 +34,13 @@ val band_px : float
 val agree_px : float
 (** Two reads this close (6 px) agree. *)
 
+val stall_px : float
+(** A hold whose fix lies this close to where it began moved nothing. *)
+
+val max_blocked : int
+(** Blocked holds in a row, each followed by a step aside, before the ride
+    fails. *)
+
 val reads_per_fix : int
 (** Reads before a fix fails (8), two of them map checks. *)
 
@@ -45,6 +52,7 @@ val ride :
   from:Stick_walk.Map_leg.point ->
   Stick_walk.Map_leg.waypoint list ->
   (Stick_walk.Map_leg.point * bool, Engine_run.Failure.cause) result
-(** Ride from [from] (a hint) along the line from [prev] through the points
-    until the last is passed: the last fix, and whether a talk or battle stopped
-    the walk. [steady_no_fix] when no two reads agree on the line. *)
+(** Ride from [from] (a hint) through the points, each reached in turn: the last
+    fix, and whether a talk or battle stopped the walk. A hold that moves
+    nothing steps aside; [steady_no_fix] when no two reads agree on the line,
+    [steady_blocked] after more than {!max_blocked} blocked holds in a row. *)
