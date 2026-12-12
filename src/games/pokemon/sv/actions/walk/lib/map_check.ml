@@ -55,10 +55,11 @@ let score_text = function
 let low_min_score = 0.40
 let hint_agree_px = 30.0
 
-(* An aim check's hint is the middle of its leg, and its window covers the
-   whole leg: a ride stopped by a rock short of its point reads far from the
-   middle. A read of [window_min_score] or more stands anywhere in the
-   window. *)
+(* Every map check: a read of [window_min_score] or more stands anywhere in
+   the searched window, however far from the hint. The hint can be far from
+   the player when the window covers a whole leg (an aim's confirm, a ride a
+   rock stopped short: 0.88 where it stood, 60 px from the hint), while wrong
+   places read under it. *)
 let window_min_score = 0.55
 
 let from_hint ~around:((hint : Position.point), _) (p : Position.point) =
@@ -85,8 +86,8 @@ let repeats previous m =
       && Float.abs (a.score -. b.score) <= repeat_score
   | _ -> false
 
-(* The first read that stands ends the check: one over the reader's bar, or
-   a low one near the hint. *)
+(* The first read that stands ends the check: one over the reader's bar, a
+   low one near the hint, or a fair one anywhere in the window. *)
 let rec read_window steps ~around ~left ~previous =
   let m = steps.read_position ~around in
   log steps ("read " ^ score_text m ^ ".");
@@ -94,7 +95,7 @@ let rec read_window steps ~around ~left ~previous =
   | Some { point; score }, _ when score >= Sv_readers.Map_position.min_score ->
       Some point
   | _, Some p ->
-      log steps "taking the low read: it agrees with the hint.";
+      log steps "taking the read: near the hint, or fair inside the window.";
       Some p
   | _ when repeats previous m ->
       log steps "the read repeats the one before: the map shows nothing new.";
