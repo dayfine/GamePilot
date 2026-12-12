@@ -6,6 +6,7 @@ type stick_move = {
   right_stick : float * float;
   hold_ms : int;
   jump : bool;
+  dash : bool;
 }
 
 type point = { x : float; y : float }
@@ -125,11 +126,12 @@ let right_stick_text = function
   | 0., 0. -> ""
   | rx, ry -> Printf.sprintf ",right(%.1f,%.1f)" rx ry
 
-let stick_text ({ x; y; right_stick; hold_ms; jump } : stick_move) =
-  Printf.sprintf "stick(%.1f,%.1f%s,%dms%s)" x y
+let stick_text ({ x; y; right_stick; hold_ms; jump; dash } : stick_move) =
+  Printf.sprintf "stick(%.1f,%.1f%s,%dms%s%s)" x y
     (right_stick_text right_stick)
     hold_ms
     (if jump then ", jump" else "")
+    (if dash then ", dash" else "")
 
 let path_words = function
   | Legs legs -> List.map Engine_rules.Stick_leg.to_string legs

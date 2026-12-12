@@ -150,8 +150,11 @@ let right_tilt = function
   | rx, ry -> Result.map Option.some (Wire.stick rx ry)
 
 let stick_move_press ~release_ms
-    ({ x; y; right_stick; hold_ms; jump } : Sv_rules.Walk_args.stick_move) =
-  let buttons = if jump then [ Wire.B ] else [] in
+    ({ x; y; right_stick; hold_ms; jump; dash } : Sv_rules.Walk_args.stick_move)
+    =
+  let buttons =
+    (if jump then [ Wire.B ] else []) @ if dash then [ Wire.LStick ] else []
+  in
   match (Wire.stick x y, right_tilt right_stick) with
   | Ok left, Ok right_stick when hold_ms > 0 ->
       Some

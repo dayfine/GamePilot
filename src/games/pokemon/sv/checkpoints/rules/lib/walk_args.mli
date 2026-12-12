@@ -21,6 +21,9 @@ type stick_move = {
       (** B held with the stick (a plan's ["jump"] after the time): a jump, as
           the fork boards Cascarrafa's lift (PokemonSV_AutoStory_Segment_16.cpp,
           checkpoint 35). *)
+  dash : bool;
+      (** The left stick clicked and held with the move (a plan's ["dash"] after
+          the time): a ride dashes, as the hand drives it. *)
 }
 (** One camera-relative stick move, for walks with no minimap compass. *)
 

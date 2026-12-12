@@ -220,7 +220,7 @@ let fake_console ~start_deg ~battle_after_ms =
   }
 
 let move ?(right = (0., 0.)) x y hold_ms : Sv_rules.Walk_args.stick_move =
-  { x; y; right_stick = right; hold_ms; jump = false }
+  { x; y; right_stick = right; hold_ms; jump = false; dash = false }
 
 (* Forward 1000 ms turning the camera left (90 to about 57 deg), right
    2000 ms, forward 1500 ms; the battle starts 1500 ms in, 500 ms into the

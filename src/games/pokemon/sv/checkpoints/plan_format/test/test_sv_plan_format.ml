@@ -48,6 +48,7 @@ type stick_move = Sv_rules.Walk_args.stick_move = {
   right_stick : float * float;
   hold_ms : int;
   jump : bool;
+  dash : bool;
 }
 [@@deriving show]
 
@@ -330,6 +331,40 @@ let nemona_walk _ =
                (is_some_and
                   (equal_to ~printer:show_until (Dialog Directional_spam_a)))
              ~wild_move:is_none)))
+
+(* A 6th element "dash" holds the left stick's click with the move, as the
+   hand drives dash; 5 elements stay a plain move. *)
+let test_dash_element =
+  decodes_to "walk"
+    {|{"by": "ride", "timed_sticks": [[0, 1, 0.5, 0, 500, "dash"],
+                                       [0, 1, 0, 0, 300]]}|}
+    (Walk
+       {
+         by = Ride;
+         recenter = false;
+         wild_move = None;
+         path =
+           Timed_sticks
+             [
+               {
+                 x = 0.;
+                 y = 1.;
+                 right_stick = (0.5, 0.);
+                 hold_ms = 500;
+                 jump = false;
+                 dash = true;
+               };
+               {
+                 x = 0.;
+                 y = 1.;
+                 right_stick = (0., 0.);
+                 hold_ms = 300;
+                 jump = false;
+                 dash = false;
+               };
+             ];
+         until = None;
+       })
 
 let decode_cases =
   [
@@ -715,6 +750,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 500;
                        jump = false;
+                       dash = false;
                      };
                    ];
                until = None;
@@ -829,6 +865,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 2412;
                        jump = false;
+                       dash = false;
                      };
                      {
                        x = 0.;
@@ -836,6 +873,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 3612;
                        jump = false;
+                       dash = false;
                      };
                    ];
                until = None;
@@ -857,6 +895,7 @@ let decode_cases =
                        right_stick = (-0.5, 0.25);
                        hold_ms = 120;
                        jump = false;
+                       dash = false;
                      };
                      {
                        x = 1.;
@@ -864,6 +903,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 300;
                        jump = false;
+                       dash = false;
                      };
                    ];
                until = None;
@@ -893,6 +933,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 3200;
                        jump = false;
+                       dash = false;
                      };
                      {
                        x = 0.;
@@ -900,6 +941,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 2400;
                        jump = false;
+                       dash = false;
                      };
                    ];
                until = None;
@@ -922,6 +964,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 2000;
                        jump = false;
+                       dash = false;
                      };
                      {
                        x = 0.;
@@ -929,6 +972,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 0;
                        jump = false;
+                       dash = false;
                      };
                      {
                        x = -1.;
@@ -936,6 +980,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 300;
                        jump = false;
+                       dash = false;
                      };
                      {
                        x = 1.;
@@ -943,6 +988,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 400;
                        jump = false;
+                       dash = false;
                      };
                      {
                        x = 0.5;
@@ -950,10 +996,13 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 600;
                        jump = false;
+                       dash = false;
                      };
                    ];
                until = None;
              });
+    "a timed stick move's 6th element \"dash\" clicks the left stick"
+    >:: test_dash_element;
     "a stick move with a jump (Cascarrafa's lift, the fork's checkpoint 35)"
     >:: decodes_to "walk"
           {|{"by": "ride", "sticks": [["forward", 1600, "jump"]]}|}
@@ -971,6 +1020,7 @@ let decode_cases =
                        right_stick = (0., 0.);
                        hold_ms = 1600;
                        jump = true;
+                       dash = false;
                      };
                    ];
                until = None;
@@ -989,7 +1039,14 @@ let decode_cases =
                    (List.map
                       (fun (deg, hold_ms, jump) ->
                         let x, y = tilt deg in
-                        { x; y; right_stick = (0., 0.); hold_ms; jump })
+                        {
+                          x;
+                          y;
+                          right_stick = (0., 0.);
+                          hold_ms;
+                          jump;
+                          dash = false;
+                        })
                       [
                         (0., 100, false);
                         (90., 200, false);
