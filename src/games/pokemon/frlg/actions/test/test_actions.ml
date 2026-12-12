@@ -62,6 +62,7 @@ let fly_run ?(row = 1) ?(after_fly = S.Overworld) ?(fade = true) ?(warp = true)
         Option.get
           (Fly_towns.find (Result.get_ok (Fly_towns.load ())) "PewterCity");
       slot = 3;
+      from_cell = None;
     }
   in
   (* The member's menu lists FLY alone (its text has no scripted frame). *)

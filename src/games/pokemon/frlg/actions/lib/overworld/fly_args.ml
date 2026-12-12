@@ -46,4 +46,4 @@ let slot options request =
   | Some slot -> Ok slot
   | None -> Option.to_result ~none:unset (Run_options.int options option_key)
 
-let plan request ~slot = { Fly.town = request.town; slot }
+let plan request ~slot = { Fly.town = request.town; slot; from_cell = None }

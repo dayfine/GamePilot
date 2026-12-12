@@ -53,6 +53,7 @@ let fly_same_town ~warp =
         Option.get
           (Fly_towns.find (Result.get_ok (Fly_towns.load ())) "PewterCity");
       slot = 3;
+      from_cell = None;
     }
   in
   (* The member's menu lists FLY alone (its text has no scripted frame). *)

@@ -2,8 +2,10 @@
     Island, a Fly to Pallet Town, a Repel and turns at Route 1's edge until its
     battle. Ported from [encounter_roamer] and its travels in
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp]. Unlike
-    the fork: a visual intro shiny check (not audio), GamePilot's {!Fly}, and
-    the Repel found by name ({!Roamer_repel}); the .ml says more. *)
+    the fork: a visual intro shiny check (not audio), GamePilot's {!Fly} with
+    its cursor tapped from the cell the player flies from (Vermilion City, then
+    Route 1) instead of homed to the map's corner, and the Repel found by name
+    ({!Roamer_repel}); the .ml says more. *)
 
 type config = {
   fly_slot : int;  (** The party slot of the member that flies, from 1. *)

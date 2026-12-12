@@ -1,4 +1,8 @@
-type plan = { town : Fly_towns.town; slot : int }
+type plan = {
+  town : Fly_towns.town;
+  slot : int;
+  from_cell : Grid_geometry.Tile_pos.t option;
+}
 
 module F = Pokemon_engine.Failure
 
@@ -163,7 +167,8 @@ let rec judge_landing ~log ~deadline ~warp_faded plan before =
   | Ok Look_again -> judge_landing ~log ~deadline ~warp_faded plan before
 
 let fly_from_map ~log plan before =
-  ignore (Effects.submit (Fly_towns.cursor_presses plan.town));
+  ignore
+    (Effects.submit (Fly_towns.cursor_presses ?from:plan.from_cell plan.town));
   if take_off () then
     let deadline = Effects.now () +. float_of_int landing_timeout_ms in
     let warp_faded = await_warp_fade () in

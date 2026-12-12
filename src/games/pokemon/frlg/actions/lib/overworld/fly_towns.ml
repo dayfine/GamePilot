@@ -80,7 +80,22 @@ let taps button n =
   in
   List.init n (fun _ -> tap)
 
-let cursor_presses town =
-  Wire.press ~hold_ms:to_corner_ms ~cooldown_ms:cursor_release_ms
-    [ Wire.Up; Wire.Left ]
-  :: (taps Wire.Right town.cell.x @ taps Wire.Down town.cell.y)
+(* Taps along one axis: [toward] for a positive [delta], [away] for a
+   negative one. *)
+let axis_taps ~toward ~away delta =
+  if delta >= 0 then taps toward delta else taps away (-delta)
+
+let relative_presses (from : Grid_geometry.Tile_pos.t) town =
+  axis_taps ~toward:Wire.Right ~away:Wire.Left (town.cell.x - from.x)
+  @ axis_taps ~toward:Wire.Down ~away:Wire.Up (town.cell.y - from.y)
+
+(* With [from], left or right, then up or down: a wrong [from] lands the
+   cursor on the wrong cell. Without it, the corner is (0, 0) on every
+   region's map. *)
+let cursor_presses ?from town =
+  match from with
+  | Some from -> relative_presses from town
+  | None ->
+      Wire.press ~hold_ms:to_corner_ms ~cooldown_ms:cursor_release_ms
+        [ Wire.Up; Wire.Left ]
+      :: relative_presses { Grid_geometry.Tile_pos.x = 0; y = 0 } town

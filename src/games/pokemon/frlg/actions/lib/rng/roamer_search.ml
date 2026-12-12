@@ -158,15 +158,14 @@ let use_repel ~log config =
    Repel is renewed in Pallet Town before each walk, not once at Route 1 as the
    fork does: the walks of many travels outlast one Repel, and its "wore off"
    box would stop a walk. A Repel used while one lasts is not spent. *)
-let travel_to_route1 ~log config =
-  let town =
+let travel_to_route1 ~log config start =
+  let plan =
     Result.bind (Fly_towns.load ()) (fun table ->
-        Option.to_result ~none:"no PalletTown in the fly table"
-          (Fly_towns.find table "PalletTown"))
+        Roamer_fly.plan table ~slot:config.fly_slot start)
   in
-  (match town with
+  (match plan with
   | Error e -> M.fail "roamer_travel" e
-  | Ok town -> M.raise_error (Fly.fly ~log { town; slot = config.fly_slot }));
+  | Ok plan -> M.raise_error (Fly.fly ~log plan));
   use_repel ~log config;
   List.iter (fun leg -> walk leg) pallet_to_route1;
   wait fork.sign_wait_ms;
@@ -234,23 +233,25 @@ let step button =
 let step_up () = step Wire.Up
 let step_down () = step Wire.Down
 
-let rec attempt ~log config ~reading n =
+(* [start]: where the next travel's Fly starts; the first from the ferry's
+   Vermilion City, every later one from Route 1's grass. *)
+let rec attempt ~log config ~reading ~start n =
   if n >= max_attempts then (
     log "Roamer: failed to encounter the roamer in 250 attempts.";
     false)
   else (
-    if n mod travel_every = 0 then travel_to_route1 ~log config;
+    if n mod travel_every = 0 then travel_to_route1 ~log config start;
     step_up ();
     match classify ~log ~reading with
     | Roamer_battle -> true
     | No_battle ->
         step_down ();
-        attempt ~log config ~reading (n + 1)
+        attempt ~log config ~reading ~start:Roamer_fly.From_route1 (n + 1)
     | Route1_battle ->
         flee ~log;
         use_repel ~log config;
         step_down ();
-        attempt ~log config ~reading n)
+        attempt ~log config ~reading ~start:Roamer_fly.From_route1 n)
 
 let encounter ~log config ~reading () =
   reading := None;
@@ -258,7 +259,7 @@ let encounter ~log config ~reading () =
   let body () =
     Effects.with_probes Screen_facts.probes (fun () ->
         travel_from_celio_to_kanto ~log;
-        found := attempt ~log config ~reading 0)
+        found := attempt ~log config ~reading ~start:Roamer_fly.From_vermilion 0)
   in
   match M.run body with
   | Ok () -> !found
