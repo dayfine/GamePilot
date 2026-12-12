@@ -29,6 +29,11 @@ val low_min_score : float
 val hint_agree_px : float
 (** How near the hint (30 map px) a low read must lie to stand ({!read}). *)
 
+val window_min_score : float
+(** The least score (0.55) of a read that stands anywhere inside the searched
+    window, however far from the hint ({!read}): an aim's window covers its
+    whole leg. *)
+
 val repeat_px : float
 (** Two reads of the map this close (2 map px), with scores within
     {!repeat_score}, are the same read: the map is a still picture, and the

@@ -55,12 +55,21 @@ let score_text = function
 let low_min_score = 0.40
 let hint_agree_px = 30.0
 
-let near_hint ~around:((hint : Position.point), _) (p : Position.point) =
-  Float.hypot (p.x -. hint.x) (p.y -. hint.y) <= hint_agree_px
+(* An aim check's hint is the middle of its leg, and its window covers the
+   whole leg: a ride stopped by a rock short of its point reads far from the
+   middle. A read of [window_min_score] or more stands anywhere in the
+   window. *)
+let window_min_score = 0.55
+
+let from_hint ~around:((hint : Position.point), _) (p : Position.point) =
+  Float.hypot (p.x -. hint.x) (p.y -. hint.y)
 
 let agreeing ~around = function
   | Some ({ point; score } : Position.match_result)
-    when score >= low_min_score && near_hint ~around point ->
+    when score >= low_min_score && from_hint ~around point <= hint_agree_px ->
+      Some point
+  | Some ({ point; score } : Position.match_result)
+    when score >= window_min_score && from_hint ~around point <= snd around ->
       Some point
   | _ -> None
 
