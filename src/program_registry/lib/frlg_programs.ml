@@ -68,11 +68,8 @@ let sevii_story =
     ~options:[ sweeper_option; fly_slot_option ]
     ()
 
-(* The fork's FRLG AutoStory (its StoryData plans), new game to Lavender. *)
-let autostory =
-  program ~id:"frlg.autostory" ~name:"AutoStory" ~category:Story
-    ~description:"Plays the story from a new game to Lavender Town."
-    ~dir:"autostory" ~backends:[ Mgba ] ~options:[ fly_slot_option ] ()
+(* The fork's FRLG AutoStory (its StoryData plans). *)
+let autostory = Frlg_autostory_options.program program ~fly_slot:fly_slot_option
 
 let mail_glitch_options : Run_options.declared list =
   [
