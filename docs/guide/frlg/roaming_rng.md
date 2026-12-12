@@ -166,11 +166,13 @@ hour once the calibration settles, in 3 or 4 attempts.
 - Not run on a console yet.
 - English game only: Celio's lines are timed as the fork's English sequence.
 - Hypnosis is counted as 15 uses, not its 20 PP: after 15 the catch goes on with balls alone.
-- The catch's search is blind: it does not yet read the roamer's route on the Pokédex's AREA
-  page, so it turns in Route 7's grass until the roamer happens by.
+- The catch reads the roamer's route on its Pokédex AREA page after each pass through Route 7's
+  gate and walks into the grass only while the roamer is on Route 7 (about one pass in 24). The
+  AREA reader knows the Switch's green Pokédex only; an unread page searches blind as before.
 - Nothing reads whether the walk reached Route 7's grass: only the gate's fades check where the
   player is, once each way per round.
-- Seen-but-not-roamer battles other than Route 7's wild species are taken as the roamer.
+- Seen-but-not-roamer battles other than Route 7's wild species are taken as the roamer; a foe
+  whose name does not read is fled.
 - With the default Pidgeotto lead (the Fly user moved to slot 1), the catch's Haunter swap moves it
   again, so the catch needs its own `--options fly_slot`.
 
