@@ -19,15 +19,19 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 
 val emotion : Effects.measurements -> emotion option
 (** The emotion the bubble's symbol shows; [None] when the symbol box is none of
-    the five colours (no bubble, or a frame between two). *)
+    the five colours (no bubble, or a frame between two). Meaningful only while
+    the training shows ({!bubble_shown}): elsewhere sky reads [Blue]. *)
 
 val bubble_shown : Effects.measurements -> bool
-(** Whether Dendra's speech bubble shows (ESPStartDetector); false when either
-    edge box is missing. Its negation is ESPShowNewEmotionDetector: the bubble
-    vanishes for a moment before each new emotion. *)
+(** Whether Dendra's speech bubble shows: its left and right edges are both flat
+    white. False when either edge box is missing. The bubble vanishes for a
+    moment before each new emotion, so a false between two trues is the next
+    emotion coming. *)
 
 val answer_pressed : Effects.measurements -> bool
-(** Whether any of the answer diamond's four boxes shows the pressed yellow. *)
+(** Whether any of the answer diamond's four boxes shows the pressed yellow.
+    Meaningful only while the training shows ({!bubble_shown}): elsewhere sunlit
+    grass under the boxes reads pressed. *)
 
 (** {1 For tests} *)
 
@@ -40,14 +44,25 @@ val bubble_ids : string list
 val answer_ids : string list
 (** The answer diamond's left, right, top and bottom boxes' probe ids. *)
 
-type limits = { ratio : Wire.rgb; max_distance : float; max_stddev_sum : float }
-(** One of the fork's is_solid tests. *)
+type limits = {
+  ratio : Wire.rgb;
+      (** The colour looked for, as channel shares: red, green and blue each
+          over their sum, adding up to 1. *)
+  max_distance : float;
+      (** The furthest (Euclidean) the box's mean's shares may lie from [ratio].
+      *)
+  max_stddev_sum : float;
+      (** The most the box's three channel standard deviations (0 to 255 each)
+          may add up to: how flat it must be. *)
+}
+(** What decides that a box is one flat colour: the box passes when its mean
+    colour is near enough to [ratio] and it is flat enough. *)
 
 val emotion_limits : (emotion * limits) list
-(** Each emotion's test, in the order they are tried. *)
+(** Each emotion's symbol colour, in the order they are tried. *)
 
 val bubble_limits : limits
-(** The bubble edges' test. *)
+(** The bubble edges' white. *)
 
 val answer_limits : limits
-(** The answer boxes' test. *)
+(** The answer boxes' pressed yellow. *)

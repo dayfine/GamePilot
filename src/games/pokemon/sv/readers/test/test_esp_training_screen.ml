@@ -51,6 +51,7 @@ let margin (limits : E.limits) c =
   limits.max_distance -. Switch.Solid_color.distance (share c) limits.ratio
 
 let emotion_of c = E.emotion (measurements [ (E.symbol_id, stats c) ])
+let no = equal_to ~printer:string_of_bool false
 
 let show_emotion = function
   | None -> "none"
@@ -68,11 +69,10 @@ let weakest_yes ~what ~(limits : E.limits) ~read ~expect =
       List.fold_left
         (fun weakest (name, shift) ->
           let c = shift (of_ratio sum limits.ratio) in
-          let got = read c in
-          if got <> expect then
-            assert_failure
-              (Printf.sprintf "%s at sum %.0f, shift %s: read %s" what sum name
-                 (show_emotion got));
+          assert_that (read c)
+            (equal_to ~printer:show_emotion
+               ~msg:(Printf.sprintf "%s at sum %.0f, shift %s" what sum name)
+               expect);
           Float.min weakest (margin limits c))
         weakest shifts)
     Float.infinity sums
@@ -107,8 +107,9 @@ let strongest_no limits_list c =
 let reads_no_emotion _ =
   List.iter
     (fun (name, c, stddev) ->
-      assert_bool name
-        (E.emotion (measurements [ (E.symbol_id, stats ~stddev c) ]) = None))
+      assert_that
+        (E.emotion (measurements [ (E.symbol_id, stats ~stddev c) ]))
+        (equal_to ~printer:show_emotion ~msg:name None))
     emotion_negatives;
   assert_that (E.emotion (measurements [])) (equal_to None);
   let flat_negatives =
@@ -142,7 +143,9 @@ let reads_bubble _ =
     List.fold_left
       (fun weakest (name, shift) ->
         let c = shift white in
-        assert_bool name (E.bubble_shown (bubble (stats c) (stats c)));
+        assert_that
+          (E.bubble_shown (bubble (stats c) (stats c)))
+          (equal_to ~printer:string_of_bool ~msg:name true);
         Float.min weakest (margin E.bubble_limits c))
       Float.infinity shifts
   in
@@ -151,13 +154,14 @@ let reads_bubble _ =
 let sky = { Wire.r = 100.; g = 180.; b = 240. }
 
 let reads_no_bubble _ =
-  assert_bool "sky edge"
-    (not (E.bubble_shown (bubble (stats white) (stats sky))));
-  assert_bool "textured edge"
-    (not (E.bubble_shown (bubble (stats ~stddev:8. white) (stats white))));
-  assert_bool "one edge missing"
-    (not
-       (E.bubble_shown (measurements [ (List.hd E.bubble_ids, stats white) ])));
+  (* A sky edge, a textured edge, one edge missing. *)
+  assert_that (E.bubble_shown (bubble (stats white) (stats sky))) no;
+  assert_that
+    (E.bubble_shown (bubble (stats ~stddev:8. white) (stats white)))
+    no;
+  assert_that
+    (E.bubble_shown (measurements [ (List.hd E.bubble_ids, stats white) ]))
+    no;
   Printf.printf "headroom: bubble strongest no %.3f (sky)\n"
     (margin E.bubble_limits sky)
 
@@ -176,9 +180,11 @@ let reads_answer_pressed _ =
           List.iter
             (fun (name, shift) ->
               let c = shift (of_ratio sum E.answer_limits.ratio) in
-              assert_bool
-                (Printf.sprintf "box %d sum %.0f %s" i sum name)
-                (E.answer_pressed (answer_at i c));
+              assert_that
+                (E.answer_pressed (answer_at i c))
+                (equal_to ~printer:string_of_bool
+                   ~msg:(Printf.sprintf "box %d sum %.0f %s" i sum name)
+                   true);
               weakest := Float.min !weakest (margin E.answer_limits c))
             shifts)
         sums)
@@ -186,13 +192,13 @@ let reads_answer_pressed _ =
   Printf.printf "headroom: answer weakest yes %.3f\n" !weakest
 
 let reads_no_answer _ =
-  assert_bool "all white" (not (E.answer_pressed (answer_at (-1) white)));
+  assert_that (E.answer_pressed (answer_at (-1) white)) no;
   let yellow = of_ratio 500. E.answer_limits.ratio in
   let textured =
     measurements
       (List.map (fun id -> (id, stats ~stddev:6. yellow)) E.answer_ids)
   in
-  assert_bool "textured yellow" (not (E.answer_pressed textured));
+  assert_that (E.answer_pressed textured) no;
   Printf.printf "headroom: answer strongest no %.3f (white)\n"
     (margin E.answer_limits white)
 
