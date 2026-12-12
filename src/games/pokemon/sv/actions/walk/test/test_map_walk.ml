@@ -2026,8 +2026,60 @@ module Steered = struct
     assert_that c.faces (gt (module Int_order) 0);
     near_end c west_ridge
 
+  (* 12.02 past the icons below the sign (Scarlet testing-36): a straight
+     steady stretch east where, between [x0] and [x1], every read, minimap
+     and map check alike, lands 18 px off the line, as the icons on the
+     minimap pull it. *)
+  let icon_stretch = [ waypoint 0 (60., 0.); waypoint 1 (120., 0.) ]
+
+  let walk_past_icons ~x0 ~x1 c =
+    let pulled (p : Leg.point) : Leg.point =
+      if p.x >= x0 && p.x <= x1 then { p with y = p.y +. 18. } else p
+    in
+    let steady : Sv_walk.Steady_ride.points =
+      {
+        names = List.map (fun (w : Leg.waypoint) -> w.name) icon_stretch;
+        steps = { (steady_steps c) with on_land = (fun _ -> Some true) };
+      }
+    in
+    let walk_steps =
+      {
+        (map_steps c) with
+        read_position = (fun ~last:_ -> Ok (Some (pulled c.at)));
+        read_on_map = (fun ~around:_ -> Ok (pulled c.at));
+      }
+    in
+    Sv_walk.Steered_route.walk_route ~steady walk_steps
+      { steps = ride_steps c; dash_from_px = None }
+      ~name:"test" ~by:Ride icon_stretch
+
+  (* A short stretch of pulled reads: a few short blind steps on the
+     reckoned position carry the ride past it to reads that agree again. *)
+  let test_steady_blind_steps_past_icons _ =
+    let c = console { x = 0.; y = 0. } in
+    assert_that
+      (walk_past_icons ~x0:40. ~x1:50. c)
+      (is_ok_and_holds (equal_to ()));
+    near_end c icon_stretch
+
+  (* A long stretch of pulled reads: at most three blind steps, then
+     [steady_no_fix], the ride not far past where the reads went. *)
+  let test_steady_blind_steps_are_bounded _ =
+    let c = console { x = 0.; y = 0. } in
+    assert_that
+      (walk_past_icons ~x0:40. ~x1:200. c)
+      (is_error_and_holds
+         (field
+            (fun (f : Engine_run.Failure.cause) -> f.code)
+            (equal_to "steady_no_fix")));
+    assert_that c.at.x (le (module Float_order) 75.)
+
   let tests =
     [
+      "a steady ride takes short blind steps past a stretch of misreads"
+      >:: test_steady_blind_steps_past_icons;
+      "a steady ride's blind steps are bounded"
+      >:: test_steady_blind_steps_are_bounded;
       "a steady target behind the rider turns no camera"
       >:: test_steady_target_behind_turns_no_camera;
       "a steady ride with no N turns the camera"
