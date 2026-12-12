@@ -187,7 +187,7 @@ let next_gift_target ~attempt ~plan ~cal ~current_target =
       ~csf_offset:(Gift_calibration.csf_offset cal)
       {
         plan with
-        boot_offset_ms = Gift_calibration.boot_offset_ms cal;
+        boot_offset_ms = Gift_calibration.attempt_boot_offset_ms cal;
         ingame_offset = Gift_calibration.ingame_offset cal;
       }
 

@@ -24,6 +24,7 @@ type t = {
   samples : sample list;
   advance_obs : advance_obs list;
   run_samples : int;
+  uncertain : Rng_uncertain_history.t;
 }
 
 type outcome =
@@ -48,12 +49,37 @@ let create ?(max_history = max_history_length)
     samples = [];
     advance_obs = [];
     run_samples = 0;
+    uncertain = Rng_uncertain_history.empty;
   }
 
 let empty = create ()
 let count t = List.length t.samples
+let initial_advances_radius = 1024
+let min_advances_radius = 4
+
+(* get_advances_radius: halved once per miss in the window, at least 4. *)
+let advances_radius t =
+  let rec halve radius n =
+    if n = 0 then radius
+    else
+      let half = radius / 2 in
+      if half <= min_advances_radius then min_advances_radius
+      else halve half (n - 1)
+  in
+  halve initial_advances_radius (count t)
+
 let samples t = t.samples
-let reset t = { t with samples = []; advance_obs = []; run_samples = 0 }
+let uncertain t = t.uncertain
+let with_uncertain t uncertain = { t with uncertain }
+
+let reset t =
+  {
+    t with
+    samples = [];
+    advance_obs = [];
+    run_samples = 0;
+    uncertain = Rng_uncertain_history.empty;
+  }
 
 let rec take n = function
   | [] -> []

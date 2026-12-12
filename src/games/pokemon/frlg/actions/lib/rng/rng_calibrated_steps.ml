@@ -133,7 +133,7 @@ type spec = {
     used_ingame_offset:int ->
     used_csf_offset:float ->
     Rng_miss_calibration.summary_miss ->
-    (RC.t * RC.estimate) option;
+    RC.t * RC.estimate option;
 }
 
 type live_state = {
@@ -152,7 +152,10 @@ let next_target st =
   incr st.attempt;
   if !(st.attempt) = 1 then Ok !(st.target)
   else
-    st.spec.find_target ~boot_offset_ms:!(st.boot_offset_ms)
+    st.spec.find_target
+      ~boot_offset_ms:
+        (Rng_miss_calibration.attempt_boot_offset_ms !(st.calibrator)
+           !(st.boot_offset_ms))
       ~ingame_offset:!(st.ingame_offset) ~csf_offset:!(st.csf_offset)
       ~exclude_targets:!(st.excluded)
 
@@ -190,11 +193,13 @@ let calibrated_shiny_at ~log st slot =
   | `Not_shiny None -> false
   | `Not_shiny (Some miss) ->
       let tgt = !(st.target) in
-      st.spec.calibrate_miss ~label:(st.label ()) ~target:tgt
-        ~calibrator:!(st.calibrator) ~used_boot_offset_ms:!(st.boot_offset_ms)
-        ~used_ingame_offset:!(st.ingame_offset)
-        ~used_csf_offset:!(st.csf_offset) miss
-      |> Option.iter (apply_rolling_update ~log st tgt);
+      ( st.spec.calibrate_miss ~label:(st.label ()) ~target:tgt
+          ~calibrator:!(st.calibrator) ~used_boot_offset_ms:!(st.boot_offset_ms)
+          ~used_ingame_offset:!(st.ingame_offset)
+          ~used_csf_offset:!(st.csf_offset) miss
+      |> function
+        | next_cal, Some est -> apply_rolling_update ~log st tgt (next_cal, est)
+        | next_cal, None -> st.calibrator := next_cal );
       false
 
 (* A catch on a visual Not_shiny miss with the spec's calibration catch (its

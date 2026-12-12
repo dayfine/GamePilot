@@ -2,11 +2,11 @@
 
     Port of the rolling calibration history from
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp]. Where
-    it differs: the seed offset is kept in ms, so one boot's jitter moves the
-    next attempt by [1 / N] only; outliers are rejected once the window holds a
-    sample of this run; a window may start from misses of earlier runs
-    ({!carry}); [ingame_offset] is one whole-advance mean; and the fork's
-    CSF-first calibration (used only by its egg routines) is not ported. *)
+    it differs: the seed offset is in ms, one boot moving the next by [1 / N];
+    outliers are rejected once the window holds a miss of this run; a window may
+    start from earlier runs' misses ({!carry}); [ingame_offset] is one
+    whole-advance mean; uncertain attempts ride along ({!uncertain}); the fork's
+    egg-only CSF-first calibration is not ported. *)
 
 type sample = {
   implied_boot_offset_ms : float;
@@ -81,6 +81,11 @@ val empty : t
 val count : t -> int
 (** Number of accepted samples currently retained in the rolling window. *)
 
+val advances_radius : t -> int
+(** The fork's [get_advances_radius] (PokemonFRLG_RngCalibration.cpp): how far
+    from the target advance a miss is searched, 1024 halved once per miss in the
+    window, at least 4. *)
+
 val samples : t -> sample list
 (** Accepted samples in the rolling window, newest first. *)
 
@@ -89,9 +94,16 @@ val parity_locked : t -> bool
     console: nothing hit it, and the last {!min_parity_lock_samples} samples
     missed by [±1] from offsets that bracket it. *)
 
+val uncertain : t -> Rng_uncertain_history.t
+(** The attempts whose miss matched more than one state, not yet in the window
+    (empty at first). *)
+
+val with_uncertain : t -> Rng_uncertain_history.t -> t
+(** [t] with its uncertain attempts replaced. *)
+
 val reset : t -> t
-(** Clears all retained samples and advance observations while keeping the
-    calibrator's configuration. *)
+(** Clears all retained samples, advance observations and uncertain attempts
+    while keeping the calibrator's configuration. *)
 
 val carry : t -> sample list -> t
 (** [t] reset, its window holding [samples] (newest first) carried from earlier

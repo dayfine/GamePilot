@@ -25,6 +25,10 @@ let start ?persistence ~frame_model ~boot_offset_ms ~ingame_offset () =
   { calibrator; boot_offset_ms; ingame_offset; csf_offset }
 
 let boot_offset_ms t = t.boot_offset_ms
+
+let attempt_boot_offset_ms t =
+  Rng_miss_calibration.attempt_boot_offset_ms t.calibrator t.boot_offset_ms
+
 let ingame_offset t = t.ingame_offset
 let csf_offset t = t.csf_offset
 
@@ -38,8 +42,8 @@ let record ~log ~label ~species ~target ?persistence t obs =
     Rng_miss_calibration.report_and_calibrate ~log ~label ~species
       ~encounter:Method1 ~target ?persistence correction obs
   with
-  | None -> t
-  | Some (calibrator, (est : RC.estimate)) ->
+  | calibrator, None -> { t with calibrator }
+  | calibrator, Some (est : RC.estimate) ->
       {
         calibrator;
         boot_offset_ms = est.boot_offset_ms;

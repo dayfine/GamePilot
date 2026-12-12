@@ -146,10 +146,10 @@ type spec = {
     used_ingame_offset:int ->
     used_csf_offset:float ->
     Rng_miss_calibration.summary_miss ->
-    (Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate)
-    option;
-      (** Searches a Summary miss and feeds it to
-          {!Frlg_rng.Rolling_calibrator}. *)
+    Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate option;
+      (** {!Rng_miss_calibration.report_and_calibrate} on a Summary miss, with
+          the calibrated offsets (the target was found with the seed bump,
+          {!Rng_miss_calibration.attempt_boot_offset_ms}). *)
 }
 (** Encounter-specific hooks supplied to {!make}. *)
 
