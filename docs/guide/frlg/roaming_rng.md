@@ -104,7 +104,7 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 | 01-roaming-rng | Beside Celio with the Sapphire: hard reset timed for a shiny roaming legendary, ferry and Fly to Celadon City, find it on Route 7, visual shiny check, flee the shiny so the save keeps it roaming |
 | 02-roamer-catch | From the hunt's save, a Lv 100 Haunter in the party: Fly to Celadon City, Haunter leads, find the shiny roamer again with no Repel, Mean Look, Night Shade, Hypnosis, Luxury Balls |
 
-<!-- plans: fd53847282a8 -->
+<!-- plans: 24d8e70e0809 -->
 <!-- /generated -->
 
 1. **Target search:** finds the earliest shiny advance between 3300 and 8000 for your TID and SID
