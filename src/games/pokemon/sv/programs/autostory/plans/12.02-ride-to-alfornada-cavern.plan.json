@@ -5,8 +5,8 @@
   "metadata": {
     "phase": "testing",
     "retries": 1,
-    "source": "The user's hand drive of 2026-12-11 (padbridge, tulip2.tsv, 232-311 s), positions read on south_province_six from its frames; the user confirmed the route",
-    "notes": "From above the ledges west of Cortondo (12.01's end) rides west down the ledges, south-west down the tan path to the coast and along it, south on the narrow coastal ridge and through the switchbacks to Alfornada Cavern's mouth, confirmed on the map. Mounted all the way, no dash. The cave is 12.03."
+    "source": "The user's hand drive of 2026-12-11 (padbridge tulip2.tsv, 230.4-301.0 s replayed, both sticks), positions and camera read from its frames on south_province_six",
+    "notes": "Replays the user's hand drive from 12.01's end down the ledges, the tan path and the narrow coastal ridge in six pieces, mounted. Before each piece it checks the minimap against the hand drive's spot, rides there if off, and turns the camera to the hand drive's. The last switchbacks to Alfornada Cavern's mouth are a closed-loop ride; the cave is 12.03."
   },
   "checkpoint": {
     "id": "12.02-ride-to-alfornada-cavern",
@@ -18,370 +18,670 @@
         "why": "a wild battle that began at 12.01's end is fought before the remount"
       },
       {
-        "id": "ride_to_ledge_1",
+        "id": "at_start",
         "kind": "walk",
-        "time_limit_s": 180,
-        "why": "mounted west from 12.01's end to just above the first ledge (the user jumped at about (881, 379), 232.96 s)",
+        "time_limit_s": 120,
+        "why": "mounted at 12.01's end, where the hand drive starts; within 5 px of (909, 382) it goes on, else rides there first (the map check reads poorly here)",
         "args": {
           "map": "south_province_six",
           "by": "ride",
           "wild_move": 1,
           "route": [
             {
-              "name": "ledge_1_edge",
-              "to": [889, 380],
+              "name": "start",
+              "to": [909, 382],
+              "radius": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "face_start",
+        "kind": "walk",
+        "why": "the camera at compass 282, the hand drive's camera there (the minimap's N), so the recorded camera-relative sticks steer the same way",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [282, 0]
+          ]
+        }
+      },
+      {
+        "id": "ride_over_ledge_1",
+        "kind": "walk",
+        "why": "the hand drive 230.40-238.69 s, both sticks, as recorded: west over the first ledge (B at 2.56 s in) to where the user stopped against the slope at (813, 366)",
+        "args": {
+          "by": "ride",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, 0.0, 84],
+            [0.13, 0.94, 0.0, 0.0, 79],
+            [0.14, 1, 0.0, 0.0, 66],
+            [0.15, 1, 0.0, 0.0, 79],
+            [0.08, 1, 0.0, 0.0, 62],
+            [-0.06, 1, 0.0, 0.0, 67],
+            [-0.18, 1, 0.0, 0.0, 63],
+            [-0.33, 1, 0.0, 0.0, 65],
+            [-0.39, 1, 0.0, 0.0, 79],
+            [-0.26, 1, 0.0, 0.0, 65],
+            [0.06, 1, 0.0, 0.0, 286],
+            [0.08, 1, 0.0, 0.0, 1121],
+            [0.13, 1, 0.0, 0.0, 64],
+            [0.17, 1, 0.0, 0.0, 79],
+            [0.18, 1, 0.0, 0.0, 97],
+            [0.2, 1, 0.0, 0.0, 208],
+            [11, 128, "jump"],
+            [0.2, 1, 0.0, 0.0, 1072],
+            [0.18, 1, 0.0, 0.0, 65],
+            [0.15, 1, 0.0, 0.0, 63],
+            [0.13, 1, 0.0, 0.0, 63],
+            [0.13, 1, 0.0, 0.0, 130],
+            [0.12, 1, 0.0, 0.0, 127],
+            [0.1, 1, 0.0, 0.0, 64],
+            [0.04, 1, 0.0, 0.0, 80],
+            [0.02, 1, 0.0, 0.0, 768],
+            [-0.01, 1, 0.0, 0.0, 63],
+            [-0.06, 1, 0.0, 0.0, 64],
+            [-0.09, 1, 0.0, 0.0, 192],
+            [-0.11, 1, 0.0, 0.0, 178],
+            [-0.12, 1, 0.0, 0.0, 79],
+            [-0.15, 1, 0.0, 0.0, 112],
+            [-0.19, 1, 0.0, 0.0, 209],
+            [-0.22, 1, 0.0, 0.0, 95],
+            [-0.23, 1, 0.0, 0.0, 1918],
+            [-0.25, 1, 0.0, 0.0, 146],
+            [-0.2, 1, 0.0, 0.0, 63],
+            [-0.04, 0.82, 0.0, 0.0, 47]
+          ]
+        }
+      },
+      {
+        "id": "at_ledges_stop",
+        "kind": "walk",
+        "time_limit_s": 120,
+        "why": "within 5 px of the user's stop at (813, 366) after the first ledge, else a short ride there",
+        "args": {
+          "map": "south_province_six",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "ledges_stop",
+              "to": [813, 366],
               "radius": 5
             }
           ],
-          "start": [909, 382]
+          "start": [813, 366]
         }
       },
       {
-        "id": "face_ledge_1",
+        "id": "face_ledges_stop",
         "kind": "walk",
-        "why": "face the first ledge at compass 295, the user's line (880,379) -> (870,374): due west lands on the slope below and rides into its cliff (testing-8)",
+        "why": "the camera at compass 283, the hand drive's camera there (the minimap's N), so the recorded camera-relative sticks steer the same way",
         "args": {
           "by": "ride",
           "legs": [
-            [295, 200]
+            [283, 0]
           ]
         }
       },
       {
-        "id": "jump_ledge_1",
+        "id": "ride_over_ledges_2_3",
         "kind": "walk",
-        "why": "B over the first ledge as the user (a drop ridden off unjumped throws the rider off, testing-7)",
+        "why": "the hand drive 239.04-250.30 s: over the second and third ledges (B at 3.24 s and 7.75 s in) to (717, 372) below them, where the ride presses into the rock",
         "args": {
           "by": "ride",
-          "sticks": [
-            [0, 1200, "jump"]
+          "timed_sticks": [
+            [-0.22, 0.87, 0.0, 0.0, 68],
+            [-0.42, 1, 0.0, 0.0, 80],
+            [-0.45, 1, 0.0, 0.0, 80],
+            [-0.44, 1, 0.0, 0.0, 65],
+            [-0.39, 1, 0.0, 0.0, 64],
+            [-0.33, 1, 0.0, 0.0, 78],
+            [-0.32, 1, 0.0, 0.0, 66],
+            [-0.31, 1, 0.0, 0.0, 95],
+            [-0.31, 1, 0.0, 0.0, 64],
+            [-0.31, 1, 0.0, 0.0, 79],
+            [-0.32, 1, 0.0, 0.0, 161],
+            [-0.4, 1, 0.0, 0.0, 64],
+            [-0.6, 1, 0.0, 0.0, 64],
+            [-0.66, 1, 0.0, 0.0, 207],
+            [-0.61, 1, 0.0, 0.0, 65],
+            [-0.53, 1, 0.0, 0.0, 81],
+            [-0.49, 1, 0.0, 0.0, 64],
+            [-0.45, 1, 0.0, 0.0, 62],
+            [-0.39, 1, 0.0, 0.0, 66],
+            [-0.32, 1, 0.0, 0.0, 78],
+            [-0.3, 1, 0.0, 0.0, 192],
+            [-0.28, 1, 0.0, 0.0, 65],
+            [-0.24, 1, 0.0, 0.0, 65],
+            [-0.14, 1, 0.0, 0.0, 63],
+            [-0.09, 1, 0.0, 0.0, 640],
+            [-0.11, 1, 0.0, 0.0, 79],
+            [-0.14, 1, 0.0, 0.0, 130],
+            [-0.17, 1, 0.0, 0.0, 63],
+            [-0.23, 1, 0.0, 0.0, 63],
+            [-0.27, 1, 0.0, 0.0, 65],
+            [-0.3, 1, 0.0, 0.0, 159],
+            [-17, 113, "jump"],
+            [-0.3, 1, 0.0, 0.0, 337],
+            [-0.27, 1, 0.0, 0.0, 63],
+            [-0.2, 1, 0.0, 0.0, 416],
+            [-0.15, 1, 0.0, 0.0, 64],
+            [-0.05, 1, 0.0, 0.0, 63],
+            [-0.02, 1, 0.0, 0.0, 209],
+            [0.01, 1, 0.0, 0.0, 64],
+            [0.13, 1, 0.0, 0.0, 65],
+            [0.23, 1, 0.0, 0.0, 64],
+            [0.28, 1, 0.0, 0.0, 783],
+            [0.25, 1, 0.0, 0.0, 63],
+            [0.2, 1, 0.0, 0.0, 80],
+            [0.18, 1, 0.0, 0.0, 66],
+            [0.15, 1, 0.0, 0.0, 63],
+            [0.12, 1, 0.0, 0.0, 62],
+            [0.09, 1, 0.0, 0.0, 81],
+            [0.07, 1, 0.0, 0.0, 82],
+            [0.03, 1, 0.0, 0.0, 63],
+            [-0.0, 1, 0.0, 0.0, 64],
+            [-0.05, 1, 0.0, 0.0, 97],
+            [-0.08, 1, 0.0, 0.0, 95],
+            [-0.11, 1, 0.0, 0.0, 64],
+            [-0.14, 1, 0.0, 0.0, 63],
+            [-0.18, 1, 0.0, 0.0, 66],
+            [-0.23, 1, 0.0, 0.0, 463],
+            [-0.24, 1, 0.0, 0.0, 95],
+            [-0.26, 1, 0.0, 0.0, 113],
+            [-0.27, 1, 0.0, 0.0, 63],
+            [-0.27, 1, 0.0, 0.0, 129],
+            [-0.27, 1, 0.0, 0.0, 142],
+            [-0.27, 1, -0.32, -0.01, 66],
+            [-0.27, 1, -0.49, 0.04, 62],
+            [-0.27, 1, -0.09, 0.02, 130],
+            [-15, 112, "jump"],
+            [-0.26, 1, 0.0, 0.0, 64],
+            [-0.26, 1, 0.0, 0.0, 112],
+            [-0.27, 1, 0.0, 0.0, 64],
+            [-0.26, 1, 0.0, 0.0, 64],
+            [-0.27, 1, 0.0, 0.0, 64],
+            [-0.27, 1, 0.0, 0.0, 111],
+            [-0.26, 1, 0.0, 0.0, 225],
+            [-0.27, 1, 0.0, 0.0, 79],
+            [-0.26, 1, 0.0, 0.0, 81],
+            [-0.26, 1, 0.0, 0.0, 79],
+            [-0.27, 1, 0.0, 0.0, 207],
+            [-0.26, 1, 0.0, 0.0, 146],
+            [-0.21, 1, 0.0, 0.0, 64],
+            [-0.14, 1, 0.0, 0.0, 609],
+            [-0.13, 1, 0.0, 0.0, 93],
+            [-0.14, 1, 0.0, 0.0, 130],
+            [-0.13, 1, 0.0, 0.0, 143],
+            [-0.14, 1, 0.0, 0.0, 65],
+            [-0.13, 1, 0.0, 0.0, 688],
+            [-0.14, 1, 0.0, 0.0, 65],
+            [-0.13, 1, 0.0, 0.0, 79],
+            [-0.14, 1, 0.0, 0.0, 64],
+            [-0.13, 1, 0.0, 0.0, 80],
+            [-0.13, 1, 0.0, 0.0, 24]
           ]
         }
       },
       {
-        "id": "ride_to_ledge_2",
+        "id": "at_below_ledges",
         "kind": "walk",
-        "time_limit_s": 180,
-        "why": "west along the ledge band to just above the second ledge (the user's B at about (783, 367), 242.28 s)",
+        "time_limit_s": 120,
+        "why": "within 5 px of (717, 372) below the third ledge, else a short ride there",
         "args": {
           "map": "south_province_six",
           "by": "ride",
           "wild_move": 1,
           "route": [
             {
-              "name": "ledges_b",
-              "to": [857, 371],
-              "radius": 8
-            },
-            {
-              "name": "ledges_c",
-              "to": [830, 367],
-              "radius": 8
-            },
-            {
-              "name": "ledges_d",
-              "to": [812, 366],
-              "radius": 8
-            },
-            {
-              "name": "ledge_2_edge",
-              "to": [791, 367],
+              "name": "below_ledges",
+              "to": [717, 372],
               "radius": 5
             }
-          ]
+          ],
+          "start": [717, 372]
         }
       },
       {
-        "id": "face_ledge_2",
+        "id": "face_below_ledges",
         "kind": "walk",
-        "why": "face the ledge at compass 268, the user's line, with a short hold toward it",
+        "why": "the camera at compass 278, the hand drive's camera there (the minimap's N), so the recorded camera-relative sticks steer the same way",
         "args": {
           "by": "ride",
           "legs": [
-            [268, 200]
+            [278, 0]
           ]
         }
       },
       {
-        "id": "jump_ledge_2",
+        "id": "ride_down_path",
         "kind": "walk",
-        "why": "B over the second ledge as the user",
+        "why": "the hand drive 250.30-263.00 s: south-west down the tan path to the coast, to (578, 452) where the narrow ridge starts",
         "args": {
           "by": "ride",
-          "sticks": [
-            [0, 1200, "jump"]
+          "timed_sticks": [
+            [-0.13, 1, 0.0, 0.0, 280],
+            [-0.13, 1, -0.13, 0.35, 64],
+            [-0.14, 1, -0.3, 0.78, 64],
+            [-0.14, 1, -0.6, 1, 64],
+            [-0.13, 1, -0.83, 1, 63],
+            [-0.13, 1, -0.88, 1, 82],
+            [-0.13, 1, -0.84, 1, 62],
+            [-0.13, 1, -0.66, 0.77, 66],
+            [-0.13, 1, -0.06, 0.06, 128],
+            [-0.15, 1, 0.0, 0.0, 62],
+            [-0.17, 1, 0.0, 0.0, 111],
+            [-0.18, 1, 0.0, 0.0, 114],
+            [-0.19, 1, 0.0, 0.0, 112],
+            [-0.19, 1, 0.04, -0.74, 64],
+            [-0.19, 1, 0.18, -1, 64],
+            [-0.19, 1, 0.19, -1, 62],
+            [-0.19, 1, 0.0, -0.04, 546],
+            [-0.18, 1, 0.0, 0.0, 63],
+            [-0.19, 1, 0.0, 0.0, 162],
+            [-0.19, 1, -0.21, 0.69, 63],
+            [-0.19, 1, -0.28, 1, 64],
+            [-0.19, 1, -0.1, 0.35, 64],
+            [-0.14, 1, 0.0, 0.0, 64],
+            [-0.1, 1, 0.0, 0.0, 63],
+            [-0.08, 1, 0.0, 0.0, 66],
+            [-0.06, 1, 0.0, 0.0, 63],
+            [-0.05, 1, 0.0, 0.0, 1120],
+            [-0.02, 1, 0.0, 0.0, 64],
+            [0.04, 1, 0.0, 0.0, 849],
+            [0.03, 1, -0.19, 0.02, 62],
+            [0.03, 1, -0.91, 0.06, 65],
+            [0.04, 1, -1, 0.04, 65],
+            [0.04, 1, -0.97, 0.09, 62],
+            [0.04, 1, -0.06, 0.01, 146],
+            [0.05, 1, 0.0, 0.0, 3805],
+            [0.03, 1, 0.0, 0.0, 67],
+            [-0.01, 1, 0.0, 0.0, 61],
+            [-0.02, 1, 0.0, 0.0, 114],
+            [-0.04, 1, 0.0, 0.0, 80],
+            [-0.07, 1, 0.0, 0.0, 64],
+            [-0.11, 1, 0.0, 0.0, 113],
+            [-0.12, 1, 0.0, 0.0, 1662],
+            [-0.13, 1, 0.0, 0.0, 210],
+            [-0.12, 1, 0.0, 0.0, 141],
+            [-0.12, 1, 0.0, 0.0, 179],
+            [-0.12, 1, -0.73, -0.44, 63],
+            [-0.12, 1, -1, -1, 64],
+            [-0.1, 1, -1, -1, 81],
+            [-0.1, 1, -0.9, -0.42, 63],
+            [-0.1, 1, 0.0, 0.0, 129],
+            [-0.15, 1, 0.0, 0.0, 63],
+            [-0.25, 1, 0.0, 0.0, 65],
+            [-0.32, 1, 0.0, 0.0, 80],
+            [-0.34, 1, 0.0, 0.0, 63],
+            [-0.29, 1, 0.0, 0.0, 63],
+            [-0.12, 1, 0.0, 0.0, 66],
+            [0.02, 1, 0.0, 0.0, 291]
           ]
         }
       },
       {
-        "id": "ride_to_ledge_3",
+        "id": "at_ridge_neck",
         "kind": "walk",
-        "time_limit_s": 180,
-        "why": "on to just above the third ledge, where the user paused (747, 366) before B at about (738, 367), 246.79 s",
+        "time_limit_s": 120,
+        "why": "within 5 px of (578, 452) where the narrow ridge starts, the last clean minimap read before its icons, else a short ride there",
         "args": {
           "map": "south_province_six",
           "by": "ride",
           "wild_move": 1,
           "route": [
             {
-              "name": "ledge_3_edge",
-              "to": [747, 366],
-              "radius": 5
-            }
-          ]
-        }
-      },
-      {
-        "id": "face_ledge_3",
-        "kind": "walk",
-        "why": "face the ledge at compass 262, the user's line, with a short hold toward it",
-        "args": {
-          "by": "ride",
-          "legs": [
-            [262, 200]
-          ]
-        }
-      },
-      {
-        "id": "jump_ledge_3",
-        "kind": "walk",
-        "why": "B over the third ledge as the user; testing-7 fell off the ride here unjumped",
-        "args": {
-          "by": "ride",
-          "sticks": [
-            [0, 1200, "jump"]
-          ]
-        }
-      },
-      {
-        "id": "ride_to_lump",
-        "kind": "walk",
-        "time_limit_s": 420,
-        "why": "from below the third ledge, the user's drive on south_province_six (positions every second from its frames) down the tan path south-west to the coast, dense pins so the ride follows the road as the user asked, to the ridge's lump, confirmed on the map before the icons; wild battles on Flamethrower (move slot 1); across the ridge's neck (y 456-492) the points sit on its centre as the map's land band reads (south_province_six), since the user's track jumps there at the area banner and a straight line from road_06 to road_09 runs off its west edge into the sea (Violet testing-16)",
-        "args": {
-          "map": "south_province_six",
-          "by": "ride",
-          "wild_move": 1,
-          "route": [
-            {
-              "name": "ledges_09",
-              "to": [703, 372],
-              "radius": 8
-            },
-            {
-              "name": "ledges_10",
-              "to": [680, 383],
-              "radius": 8
-            },
-            {
-              "name": "ledges_11",
-              "to": [656, 391],
-              "radius": 8
-            },
-            {
-              "name": "ledges_12",
-              "to": [643, 397],
-              "radius": 8
-            },
-            {
-              "name": "road_00",
-              "to": [634, 404],
-              "radius": 6
-            },
-            {
-              "name": "road_01",
-              "to": [623, 412],
-              "radius": 6
-            },
-            {
-              "name": "road_02",
-              "to": [615, 419],
-              "radius": 6
-            },
-            {
-              "name": "road_03",
-              "to": [603, 427],
-              "radius": 6
-            },
-            {
-              "name": "road_04",
-              "to": [594, 436],
-              "radius": 6
-            },
-            {
-              "name": "road_05",
-              "to": [588, 443],
-              "radius": 6
-            },
-            {
-              "name": "road_06",
+              "name": "ridge_neck",
               "to": [578, 452],
-              "radius": 6
-            },
-            {
-              "name": "ridge_neck_0",
-              "to": [576, 460],
               "radius": 5
+            }
+          ],
+          "start": [578, 452]
+        }
+      },
+      {
+        "id": "step_left_of_sign",
+        "kind": "walk",
+        "why": "a few steps east (left of the ridge's southward line), past the signpost that stands on the line at the ridge's start",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [98, 600]
+          ]
+        }
+      },
+      {
+        "id": "at_below_icons",
+        "kind": "walk",
+        "time_limit_s": 120,
+        "why": "steadily along the narrow ridge's centre (points from the map's land band), half tilt, a read only when two agree near the line, to the user's stop at (474, 571) below the icons, confirmed on the map",
+        "args": {
+          "map": "south_province_six",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "ridge_0",
+              "to": [574, 468],
+              "radius": 5,
+              "steady": true
             },
             {
-              "name": "ridge_neck_1",
-              "to": [575, 466],
-              "radius": 5
+              "name": "ridge_1",
+              "to": [561, 480],
+              "radius": 5,
+              "steady": true
             },
             {
-              "name": "ridge_neck_2",
-              "to": [570, 472],
-              "radius": 5
+              "name": "ridge_2",
+              "to": [549, 492],
+              "radius": 5,
+              "steady": true
             },
             {
-              "name": "ridge_neck_3",
-              "to": [565, 477],
-              "radius": 5
+              "name": "ridge_3",
+              "to": [537, 504],
+              "radius": 5,
+              "steady": true
             },
             {
-              "name": "ridge_neck_4",
-              "to": [561, 481],
-              "radius": 5
-            },
-            {
-              "name": "ridge_neck_5",
-              "to": [557, 486],
-              "radius": 5
-            },
-            {
-              "name": "road_09",
-              "to": [548, 491],
-              "radius": 8
-            },
-            {
-              "name": "road_10",
-              "to": [538, 500],
-              "radius": 6
-            },
-            {
-              "name": "road_11",
-              "to": [527, 508],
-              "radius": 6
-            },
-            {
-              "name": "road_12",
+              "name": "ridge_4",
               "to": [518, 516],
-              "radius": 6
+              "radius": 5,
+              "steady": true
             },
             {
-              "name": "road_13",
-              "to": [510, 523],
-              "radius": 6
+              "name": "ridge_5",
+              "to": [500, 528],
+              "radius": 5,
+              "steady": true
             },
             {
-              "name": "road_14",
-              "to": [503, 531],
-              "radius": 6,
+              "name": "ridge_6",
+              "to": [495, 550],
+              "radius": 5,
+              "steady": true
+            },
+            {
+              "name": "below_icons",
+              "to": [474, 571],
+              "radius": 5,
+              "confirm": true,
+              "steady": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "face_below_icons",
+        "kind": "walk",
+        "why": "the camera at compass 241, the hand drive's camera there (the minimap's N), so the recorded camera-relative sticks steer the same way",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [241, 0]
+          ]
+        }
+      },
+      {
+        "id": "ride_south_ridge",
+        "kind": "walk",
+        "why": "the hand drive 277.92-288.00 s: south along the coastal ridge to (461, 686)",
+        "args": {
+          "by": "ride",
+          "timed_sticks": [
+            [0.0, 0.0, -0.01, 0.0, 276],
+            [0.0, 0.0, -0.6, 0.1, 65],
+            [0.0, 0.0, -1, 0.48, 63],
+            [0.0, 0.0, -1, 0.79, 65],
+            [0.1, 0.53, -1, 0.99, 64],
+            [0.19, 1, -1, 1, 64],
+            [0.1, 1, -1, 1, 63],
+            [0.22, 1, -0.87, 0.74, 62],
+            [0.42, 0.96, -0.05, 0.03, 66],
+            [0.01, 0.02, 0.0, 0.0, 289],
+            [-0.01, 0.93, 0.0, 0.0, 63],
+            [0.11, 1, 0.0, 0.0, 63],
+            [0.18, 1, 0.0, 0.0, 66],
+            [0.15, 1, 0.0, 0.0, 78],
+            [0.14, 1, -0.1, -0.26, 64],
+            [0.14, 1, -0.04, -0.08, 98],
+            [0.11, 1, 0.0, 0.0, 93],
+            [0.1, 1, 0.0, 0.0, 162],
+            [0.08, 1, 0.0, 0.0, 63],
+            [0.02, 1, 0.0, 0.0, 79],
+            [0.0, 1, 0.0, 0.0, 176],
+            [-0.04, 1, 0.0, 0.0, 65],
+            [-0.09, 1, 0.0, 0.0, 65],
+            [-0.1, 1, 0.0, 0.0, 223],
+            [-0.11, 1, 0.0, 0.0, 64],
+            [-0.13, 1, 0.0, 0.0, 65],
+            [-0.19, 1, 0.0, 0.0, 63],
+            [-0.22, 1, 0.0, 0.0, 95],
+            [-0.19, 1, 0.0, 0.0, 81],
+            [-0.17, 1, 0.0, 0.0, 399],
+            [-0.15, 1, 0.0, 0.0, 67],
+            [-0.14, 1, 0.0, 0.0, 208],
+            [-0.14, 1, 0.0, 0.0, 63],
+            [-0.13, 1, 0.0, 0.0, 129],
+            [-0.14, 1, 0.0, 0.0, 191],
+            [-0.14, 1, 0.0, 0.0, 81],
+            [-0.16, 1, 0.0, 0.0, 111],
+            [-0.16, 1, 0.0, 0.0, 912],
+            [-0.16, 1, -0.79, 0.32, 63],
+            [-0.16, 1, -1, 0.55, 80],
+            [-0.15, 1, -1, 0.57, 65],
+            [-0.12, 1, -0.93, 0.42, 63],
+            [-0.1, 1, -0.02, 0.01, 175],
+            [-0.08, 1, 0.0, 0.0, 67],
+            [-0.03, 1, 0.0, 0.0, 62],
+            [0.03, 1, 0.0, 0.0, 80],
+            [0.07, 1, 0.0, 0.0, 64],
+            [0.11, 1, 0.0, 0.0, 64],
+            [0.16, 1, 0.0, 0.0, 255],
+            [0.17, 1, 0.05, -0.1, 67],
+            [0.17, 1, 0.15, -0.27, 62],
+            [0.17, 1, 0.56, -0.56, 64],
+            [0.17, 1, 1, -0.8, 65],
+            [0.17, 1, 0.95, -0.69, 62],
+            [0.17, 1, 0.07, -0.05, 177],
+            [0.16, 1, 0.0, 0.0, 82],
+            [0.17, 1, 0.0, 0.0, 63],
+            [0.15, 1, 0.0, 0.0, 62],
+            [0.1, 1, 0.0, 0.0, 66],
+            [-0.02, 1, 0.0, 0.0, 63],
+            [-0.09, 1, 0.0, 0.0, 159],
+            [-0.09, 1, 0.0, 0.0, 66],
+            [-0.13, 1, 0.0, 0.0, 63],
+            [-0.21, 1, 0.0, 0.0, 64],
+            [-0.26, 1, 0.0, 0.0, 177],
+            [-0.24, 1, 0.0, 0.0, 63],
+            [-0.22, 1, 0.0, 0.0, 561],
+            [-0.2, 1, 0.0, 0.0, 1024],
+            [-0.19, 1, 0.0, 0.0, 1068]
+          ]
+        }
+      },
+      {
+        "id": "at_south_ridge",
+        "kind": "walk",
+        "time_limit_s": 120,
+        "why": "within 5 px of (461, 686) on the coastal ridge, else a short ride there, confirmed on the map",
+        "args": {
+          "map": "south_province_six",
+          "by": "ride",
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "south_ridge",
+              "to": [461, 686],
+              "radius": 5,
               "confirm": true
             }
+          ],
+          "start": [461, 686]
+        }
+      },
+      {
+        "id": "face_south_ridge",
+        "kind": "walk",
+        "why": "the camera at compass 190, the hand drive's camera there (the minimap's N), so the recorded camera-relative sticks steer the same way",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [190, 0]
           ]
         }
       },
       {
-        "id": "ride_past_icons",
+        "id": "ride_switchbacks_1",
         "kind": "walk",
-        "time_limit_s": 240,
-        "why": "timed ride legs along the narrow ridge past the minimap's Pokemon icons (testing-10: reads there jumped 50-100 px and a correction rode off the ridge into the sea): the user's line (506,530) -> (495,572) -> (474,571) -> (467,581) -> (464,608) at the ride's 13.3 px/s",
+        "why": "the hand drive 288.00-301.00 s: through the first switchbacks to (540, 711), where the user's dash starts",
         "args": {
           "by": "ride",
-          "wild_move": 1,
-          "legs": [
-            [195, 3250],
-            [267, 1580],
-            [215, 920],
-            [186, 2040]
+          "timed_sticks": [
+            [-0.19, 1, 0.0, 0.0, 484],
+            [-0.16, 1, 0.0, 0.0, 64],
+            [-0.1, 1, 0.0, 0.0, 208],
+            [-0.09, 1, 0.0, 0.0, 64],
+            [-0.1, 1, 0.0, 0.0, 273],
+            [-0.1, 1, -0.54, 0.04, 64],
+            [-0.1, 1, -1, 0.19, 79],
+            [-0.1, 1, -1, 0.28, 64],
+            [-0.1, 1, -1, 0.38, 63],
+            [-0.1, 1, -1, 0.4, 64],
+            [-0.1, 1, -0.91, 0.33, 66],
+            [-0.09, 1, -0.01, 0.0, 383],
+            [-0.08, 1, 0.0, 0.0, 63],
+            [0.12, 1, 0.0, 0.0, 65],
+            [0.28, 1, 0.0, 0.0, 193],
+            [0.28, 1, -0.68, -0.12, 63],
+            [0.28, 1, -1, -0.29, 64],
+            [0.28, 1, -1, -0.36, 112],
+            [0.28, 1, -1, -0.32, 63],
+            [0.17, 1, -1, -0.11, 65],
+            [-0.05, 1, -1, 0.09, 63],
+            [-0.1, 1, -1, 0.11, 95],
+            [-0.1, 1, -1, 0.13, 81],
+            [-0.1, 1, -1, 0.16, 65],
+            [-0.09, 1, -0.51, 0.09, 64],
+            [0.05, 1, 0.0, 0.0, 62],
+            [0.27, 1, 0.0, 0.0, 65],
+            [0.29, 1, 0.0, 0.0, 65],
+            [0.23, 1, 0.0, 0.0, 192],
+            [0.28, 1, 0.0, 0.0, 65],
+            [0.48, 1, 0.0, 0.0, 62],
+            [0.59, 1, 0.0, 0.0, 113],
+            [0.53, 1, 0.0, 0.0, 63],
+            [0.29, 1, -0.29, 0.03, 66],
+            [0.11, 1, -1, 0.11, 62],
+            [0.05, 1, -1, 0.19, 65],
+            [0.0, 1, -1, 0.27, 64],
+            [-0.03, 1, -1, 0.33, 63],
+            [-0.05, 1, -1, 0.43, 65],
+            [-0.12, 1, -1, 0.48, 64],
+            [-0.32, 1, -0.47, 0.22, 64],
+            [-0.56, 1, 0.0, 0.0, 62],
+            [-0.65, 1, 0.0, 0.0, 178],
+            [-0.58, 1, 0.0, 0.0, 62],
+            [-0.39, 1, 0.0, 0.0, 65],
+            [-0.13, 1, 0.0, 0.0, 65],
+            [0.02, 1, 0.0, 0.0, 63],
+            [0.07, 1, 0.0, 0.0, 257],
+            [0.11, 1, 0.0, 0.0, 63],
+            [0.18, 1, 0.0, 0.0, 146],
+            [0.11, 1, 0.0, 0.0, 63],
+            [0.03, 1, 0.0, 0.0, 64],
+            [0.01, 1, 0.0, 0.0, 352],
+            [-0.02, 1, 0.0, 0.0, 64],
+            [-0.05, 1, 0.0, 0.0, 63],
+            [-0.09, 1, 0.0, 0.0, 65],
+            [-0.12, 1, 0.0, 0.0, 176],
+            [-0.13, 1, 0.0, 0.0, 78],
+            [-0.12, 1, -0.16, -0.01, 67],
+            [-0.12, 1, -0.67, -0.08, 63],
+            [-0.12, 1, -0.96, -0.18, 63],
+            [-0.12, 1, -1, -0.22, 65],
+            [-0.12, 1, -0.14, -0.03, 208],
+            [-0.16, 1, 0.0, 0.0, 63],
+            [-0.24, 1, 0.0, 0.0, 352],
+            [-0.23, 1, 0.0, 0.0, 209],
+            [-0.24, 1, 0.0, 0.0, 943],
+            [-0.24, 1, 0.91, -0.57, 63],
+            [-0.24, 1, 1, -0.99, 145],
+            [-0.26, 1, 0.39, -0.29, 63],
+            [-0.34, 1, 0.0, 0.0, 67],
+            [-0.38, 1, 0.0, 0.0, 95],
+            [-0.43, 1, 0.0, 0.0, 63],
+            [-0.53, 1, 0.0, 0.0, 64],
+            [-0.59, 1, 0.0, 0.0, 145],
+            [-0.59, 1, 0.9, -0.03, 63],
+            [-0.59, 1, 1, 0.06, 65],
+            [-0.59, 1, 1, 0.05, 63],
+            [-0.59, 1, 1, 0.16, 65],
+            [-0.59, 1, 0.14, 0.02, 112],
+            [-0.55, 1, 0.0, 0.0, 65],
+            [-0.43, 1, 0.0, 0.0, 62],
+            [-0.37, 1, 0.4, 0.01, 64],
+            [-0.36, 1, 1, 0.21, 96],
+            [-0.36, 1, 1, 0.18, 65],
+            [-0.36, 1, 0.05, 0.0, 240],
+            [-0.32, 1, 0.51, -0.08, 65],
+            [-0.28, 1, 1, -0.09, 62],
+            [-0.27, 1, 1, -0.04, 64],
+            [-0.27, 1, 1, -0.06, 65],
+            [-0.27, 1, 0.38, -0.01, 96],
+            [-0.18, 1, 0.0, 0.0, 64],
+            [0.15, 1, 0.79, -0.27, 62],
+            [0.56, 1, 1, -0.4, 65],
+            [0.76, 1, 1, -0.49, 113],
+            [0.77, 1, 1, -0.49, 64],
+            [0.64, 1, 1, -0.5, 62],
+            [0.36, 1, 1, -0.48, 66],
+            [0.25, 1, 1, -0.43, 95],
+            [0.23, 1, 1, -0.37, 63],
+            [0.1, 1, 1, -0.19, 67],
+            [-0.1, 1, 1, 0.01, 62],
+            [-0.23, 1, 0.12, 0.01, 64],
+            [-0.42, 1, 0.0, 0.0, 66],
+            [-0.72, 1, 0.0, 0.0, 62],
+            [-0.81, 1, 0.0, 0.0, 81],
+            [-0.78, 1, 0.0, 0.0, 65],
+            [-0.73, 1, 0.0, 0.0, 62],
+            [-0.72, 1, -0.25, 0.67, 65],
+            [-0.67, 1, -0.52, 1, 65],
+            [-0.59, 1, -0.5, 1, 62],
+            [-0.4, 1, -0.47, 1, 65],
+            [-0.18, 1, -0.01, 0.02, 335],
+            [-0.13, 1, 0.0, 0.0, 64],
+            [0.01, 1, 0.0, 0.0, 65],
+            [0.08, 1, 0.0, 0.0, 62],
+            [0.2, 1, 0.0, 0.0, 66],
+            [0.25, 1, 0.26, -0.02, 64],
+            [0.22, 1, 0.99, -0.05, 63],
+            [0.09, 1, 0.79, 0.01, 64],
+            [-0.05, 1, 0.0, 0.0, 65],
+            [-0.1, 1, 0.0, 0.0, 543],
+            [-0.04, 1, 0.0, 0.0, 65],
+            [0.07, 1, 0.0, 0.0, 36]
           ]
         }
       },
       {
         "id": "ride_to_cave_mouth",
         "kind": "walk",
-        "time_limit_s": 420,
-        "why": "from the ridge below the icons, the narrow coastal ridge south and the switchbacks to the cave mouth, the user's drive at radius 6, confirmed on the map; wild battles on Flamethrower (move slot 1)",
+        "time_limit_s": 300,
+        "why": "from (540, 711) the rest of the switchbacks to the cave mouth on the hand drive's points, a closed-loop ride on clean minimap reads (the user dashed here, which a replay cannot press), confirmed on the map; wild battles on Flamethrower (move slot 1)",
         "args": {
           "map": "south_province_six",
           "by": "ride",
           "wild_move": 1,
           "route": [
             {
-              "name": "ridge_00",
-              "to": [462, 621],
-              "radius": 6
-            },
-            {
-              "name": "ridge_01",
-              "to": [461, 640],
-              "radius": 6
-            },
-            {
-              "name": "ridge_02",
-              "to": [461, 660],
-              "radius": 6
-            },
-            {
-              "name": "ridge_03",
-              "to": [461, 680],
-              "radius": 6
-            },
-            {
-              "name": "ridge_04",
-              "to": [461, 698],
-              "radius": 6
-            },
-            {
-              "name": "ridge_05",
-              "to": [463, 712],
-              "radius": 6
-            },
-            {
-              "name": "switchback_00",
-              "to": [471, 725],
-              "radius": 6
-            },
-            {
-              "name": "switchback_01",
-              "to": [481, 727],
-              "radius": 6
-            },
-            {
-              "name": "switchback_02",
-              "to": [495, 718],
-              "radius": 6
-            },
-            {
-              "name": "switchback_03",
-              "to": [509, 706],
-              "radius": 6
-            },
-            {
-              "name": "switchback_04",
-              "to": [520, 686],
-              "radius": 6
-            },
-            {
-              "name": "switchback_05",
-              "to": [531, 678],
-              "radius": 6
-            },
-            {
-              "name": "switchback_06",
-              "to": [535, 686],
-              "radius": 6
-            },
-            {
-              "name": "switchback_07",
-              "to": [540, 698],
-              "radius": 6
-            },
-            {
-              "name": "switchback_08",
+              "name": "switchback_start",
               "to": [540, 711],
-              "radius": 6
+              "radius": 5
             },
             {
               "name": "switchback_09",
