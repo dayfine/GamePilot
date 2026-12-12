@@ -191,6 +191,7 @@
   gamepilot.wire
   gamepilot.sv_readers
   gamepilot.sv_actions
+  gamepilot.engine_run
   image_probe_fixtures))
 
 (test

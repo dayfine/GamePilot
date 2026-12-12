@@ -80,9 +80,11 @@ let wait_for steps ~timeout_ms check =
   Input.wait_for ~submit:steps.submit ~now:steps.now ~read:steps.read_screen
     ~timeout_ms check
 
+(* The tutorial's save never reads the overworld: the bedroom has no minimap. *)
 let save_screen s : Sv_actions.Tutorial_save.screen =
   {
     menu_open = Option.is_some s.main_menu;
+    overworld = false;
     yes_no = s.yes_no;
     dialog = s.dialog;
   }

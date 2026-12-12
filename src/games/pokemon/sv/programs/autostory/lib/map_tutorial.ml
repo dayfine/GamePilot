@@ -52,6 +52,7 @@ let sticks steps = List.iter (fun t -> Input.stick steps.submit (t.x, t.y) t.ms)
 let save_screen s : Sv_actions.Tutorial_save.screen =
   {
     menu_open = Option.is_some s.main_menu;
+    overworld = s.overworld;
     yes_no = s.yes_no;
     dialog = s.dialog;
   }
