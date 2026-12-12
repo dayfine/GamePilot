@@ -165,6 +165,14 @@ let test_window_read_far_from_the_hint_stands _ =
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
     (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }))
 
+(* A cave's plain map reads the right place under 0.55. *)
+let test_window_read_at_the_least_score_stands _ =
+  let steps, _, _ = fake_game ~scores:[ 0.45; 0.45; 0.45 ] () in
+  assert_that
+    (MC.read steps ~around:({ x = 160.; y = 200. }, 80.)
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
+    (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }))
+
 let test_window_read_outside_the_window_fails _ =
   let steps, _, _ = fake_game ~scores:[ 0.6; 0.6; 0.6 ] () in
   assert_that
@@ -266,6 +274,8 @@ let () =
            >:: test_low_read_far_from_the_hint_fails;
            "a window read far from the hint stands"
            >:: test_window_read_far_from_the_hint_stands;
+           "a window read at the least score stands"
+           >:: test_window_read_at_the_least_score_stands;
            "a window read outside the window fails"
            >:: test_window_read_outside_the_window_fails;
            "a good read ends the reads" >:: test_good_read_ends_the_reads;

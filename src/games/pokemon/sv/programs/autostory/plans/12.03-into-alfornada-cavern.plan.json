@@ -118,7 +118,7 @@
           ],
           "ride_speed": 10.6,
           "start_unread": true,
-          "wild_move": 0
+          "wild": "flee"
         }
       }
     ]

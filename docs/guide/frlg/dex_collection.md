@@ -392,15 +392,23 @@ the game wants, for all of dex #1-#150: one per species, plus one more of a line
 each later stage FireRed has no source of in Kanto (that one is evolved from a copy: two Caterpie,
 one kept and one for Butterfree), with the reason and the checkpoint that catches it.
 
-A line's `evolve` says how each of those stages is reached: Rare Candies to a level, or a stone.
+A line's `evolve` says how each of those stages is reached: Rare Candies to a level, a stone, or a
+link trade (`"trade"`: the held item, or `null`). A trade evolution is a stage of the sent stage's
+line (Gengar is a second Haunter, Kingdra a third Horsea): this program catches that copy and keeps
+it unevolved for a trade to a partner save and back.
+
+A line's `later` lists one more copy of a stage for each evolution only later games have
+(Magneton for Magnezone, Piloswine for Mamoswine), kept unevolved. They are counted apart from
+`wanted`: the run prints both totals (`[Census] 192 wanted, 205 with the copies kept for later
+games`).
 
 An evolution wild only out of reach counts the same: Dragonair only from the Safari Zone's Super
 Rod, Persian only on the Sevii Islands, Seadra only by Super Rod off Cinnabar or the Sevii Islands.
 A static encounter counts as a source (Electrode in the Power Plant, Hypno in the story).
 
 A line's `requires` says what it needs beyond the save's own catches: `eggs` (a Ditto at the Day
-Care, also for a gift line's extra copies), `link trade` (Alakazam, Machamp, Golem, Gengar) or
-`second save` (the starters and fossil not picked). No checkpoint catches those.
+Care, also for a gift line's extra copies) or `second save` (the starters and fossil not
+picked). No checkpoint catches those.
 
 A version exclusive line carries `only_in` (`firered` or `leafgreen`). The census wants only the
 save's own game's exclusives: `--options game=leafgreen` on a LeafGreen save (FireRed when not

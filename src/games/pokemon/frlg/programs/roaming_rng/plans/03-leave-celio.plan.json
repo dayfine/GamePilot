@@ -1,0 +1,58 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "03-leave-celio",
+    "title": "From Celio's west, the Sapphire not handed over: the Seagallop to Vermilion, saved there",
+    "start": {
+      "map": "OneIsland_PokemonCenter_1F",
+      "tiles": [
+        [14, 6]
+      ],
+      "facing": "east"
+    },
+    "events": [
+      {
+        "id": "to_one_island_sailor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "one_island_harbor_sailor"
+          }
+        },
+        "why": "Out of the Center and south into the harbor, above the sailor (8, 6)."
+      },
+      {
+        "id": "sail_vermilion",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "VermilionCity"
+        },
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [23, 32]
+          ]
+        },
+        "why": "The top row of the Rainbow Pass's page: VERMILION."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Parks the roamer hunt: from 00-celio-west's save, out of One Island's Center and the ferry to Vermilion (the Rainbow Pass's VERMILION row). The Sapphire stays with the player, so 04-back-to-celio and 00-celio-west can return later; Kanto programs run in between.",
+    "postconditions": {
+      "position": {
+        "map": "VermilionCity",
+        "tiles": [
+          [23, 32]
+        ]
+      }
+    }
+  }
+}

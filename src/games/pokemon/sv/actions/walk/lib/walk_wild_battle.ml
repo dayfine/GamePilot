@@ -14,6 +14,8 @@ type game_steps = {
   read_next_pokemon_prompt : unit -> int option;
   level_up : Pokemon_battle.Level_up.game_steps;
   auto_heal : Lead_auto_heal.game_steps;
+  last_flee : unit -> float option;
+  record_flee : float -> unit;
   submit : Wire.command list -> unit;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
@@ -62,8 +64,7 @@ let step_toward_fight steps slot =
    last showed; [taken]: that menu has gone since, so the move was taken and
    the battle menu's return is a new turn. A press the game refuses leaves
    the menu up, and B out of a move menu the reader misses chose nothing:
-   neither is a turn. GamePilot's own: the fork's walk battles count no
-   turns. *)
+   neither is a turn. GamePilot's own: the fork's walk battles count none. *)
 type fight = {
   expect_talk : bool;
   turns : int;
@@ -109,8 +110,7 @@ let log_refusal steps ~before moves =
       steps.log (Printf.sprintf "move slot %d refused (no PP left?)." slot)
   | _ -> ()
 
-(* The battle menu: a new turn when it is back after a move was taken (or
-   first shows). *)
+(* The battle menu: a new turn when it first shows or a move was taken. *)
 let rec fight_on_menu steps f slot =
   let turns = if f.taken then f.turns + 1 else f.turns in
   if turns > fight_turn_limit then
@@ -148,21 +148,16 @@ and fight_until_overworld steps f =
    the walk's first move to slot 3. GamePilot's own: the fork's walk battles
    press Down after 3 tries of a move and never flee ({!Move_menu_watch}). *)
 and fight_on_moves steps f step =
+  let press button ~chose =
+    Input.press steps.submit button;
+    fight_until_overworld steps { f with chose; pressed_at = steps.now () }
+  in
   match step with
   | Move_menu_watch.All_refused ->
       give_up steps "every move was refused (no PP left?)"
-  | Next_slot | Down_to_first ->
-      Input.press steps.submit Wire.Down;
-      fight_until_overworld steps
-        { f with chose = false; pressed_at = steps.now () }
-  | Up_to_first ->
-      Input.press steps.submit Wire.Up;
-      fight_until_overworld steps
-        { f with chose = false; pressed_at = steps.now () }
-  | Press_a ->
-      Input.press steps.submit Wire.A;
-      fight_until_overworld steps
-        { f with chose = true; pressed_at = steps.now () }
+  | Next_slot | Down_to_first -> press Wire.Down ~chose:false
+  | Up_to_first -> press Wire.Up ~chose:false
+  | Press_a -> press Wire.A ~chose:true
 
 (* Off the battle menu: one read of the move menu, the refusals counted,
    then one step. *)
@@ -195,34 +190,17 @@ let fight steps ~move ~expect_talk =
       moves = Move_menu_watch.start ~first:move;
     }
 
-(* A wild Pokémon fled from stays beside the ride and starts the next battle:
-   one that begins within [refight_window_ms] of a flee is fought. *)
-let refight_window_ms = 15000.
-let last_flee_ms = ref neg_infinity
-
-let soon_after_flee now =
-  let since = now -. !last_flee_ms in
-  since >= 0. && since < refight_window_ms
-
 let battle steps ~wild ~expect_talk =
-  match (wild : Sv_rules.Walk_args.wild) with
-  | Fight move ->
-      steps.log "wild battle interrupted the walk; fighting.";
-      fight steps ~move ~expect_talk
-  | Give_up ->
-      steps.log "wild battle interrupted the walk; fleeing and giving up.";
-      let* _ = flee steps in
-      Error
-        (steps.failed "wild_battle_met"
-           "a wild battle threw the unchecked ride off its line.")
-  | Flee when soon_after_flee (steps.now ()) ->
-      steps.log "wild battle again soon after a flee; fighting it off.";
-      fight steps ~move:None ~expect_talk
-  | Flee ->
-      steps.log "wild battle interrupted the walk; fleeing.";
-      let fled = flee steps in
-      last_flee_ms := steps.now ();
-      fled
+  Wild_battle_policy.meet
+    {
+      fight = (fun ~move -> fight steps ~move ~expect_talk);
+      flee = (fun () -> flee steps);
+      last_flee = steps.last_flee;
+      record_flee = steps.record_flee;
+      now = steps.now;
+      log = steps.log;
+    }
+    wild
 
 let call_steps steps : Rotom_call.game_steps =
   {
@@ -232,8 +210,6 @@ let call_steps steps : Rotom_call.game_steps =
     failed = steps.failed;
     log = steps.log;
   }
-
-let clear_call steps = Rotom_call.clear (call_steps steps)
 
 (* Off the overworld, the talk a walk waits for is a person's grey box: a
    wild battle's opening fades to black, which reads as the teal box printing.
@@ -247,7 +223,7 @@ let talk_off_overworld steps (s : screen) = s.dialog && steps.read_grey_box ()
 let at_deadline steps ~wild ~expect_talk (s : screen) =
   let* answered = After_wild_win.answer_shown (after_steps steps) in
   if answered then Ok Map_walk.Battle_over
-  else if s.dialog then clear_call steps
+  else if s.dialog then Rotom_call.clear (call_steps steps)
   else battle steps ~wild ~expect_talk
 
 (* No battle menu by the deadline (a target choice left open as the battle

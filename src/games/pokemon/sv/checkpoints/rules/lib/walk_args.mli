@@ -161,13 +161,9 @@ type wild =
           (slot 0 when a battle starts, else last turn's move). *)
   | Flee
       (** A plan's ["wild": "flee"]: Run at once, for a stretch whose wild
-          Pokémon are many and not worth the PP; a battle that starts within 15
-          s of a flee is fought (the Pokémon fled from stays beside the ride).
-      *)
-  | Give_up
-      (** A plan's ["wild": "give_up"]: Run, then the walk fails
-          [wild_battle_met], for an unchecked ride that a battle throws off its
-          line: the checkpoint's retry reloads and rides again. *)
+          Pokémon are many and not worth the PP; a battle that starts soon after
+          a flee is fought, as the Pokémon fled from stays beside the player
+          ({!Sv_walk.Wild_battle_policy}). *)
 
 type t = {
   by : travel;  (** How the whole walk travels. *)
@@ -217,5 +213,4 @@ val mode_of_name : string -> mode option
 val to_string : t -> string
 (** Human-readable summary of the walk: ["by ride"] or ["by dash"] when it
     rides, ["recenter"] when it recenters, its legs, route or sticks, then its
-    end and mode, then ["wild_move N"], ["wild flee"] or ["wild give_up"] when
-    it names one. *)
+    end and mode, then ["wild_move N"] or ["wild flee"] when it names one. *)

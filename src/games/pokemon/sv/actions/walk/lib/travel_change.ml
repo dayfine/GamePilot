@@ -46,7 +46,7 @@ let rec read_ride steps ~log ~wild ~battles =
         (steps.menu.failed "menu_failed"
            "a wild battle again each time X opened the main menu.")
   | Battle_shown ->
-      log "a wild battle instead of the main menu: fighting it first.";
+      log "a wild battle instead of the main menu: ending it first.";
       let* _ =
         Walk_wild_battle.check_interrupt steps.wild_battle ~wild ~ride:false
           ~expect_talk:false ()

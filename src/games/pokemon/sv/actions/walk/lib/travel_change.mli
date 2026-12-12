@@ -14,8 +14,8 @@ type game_steps = {
       (** {!Sv_readers.Ride_indicator.read} on a fresh frame, with the main menu
           open. *)
   wild_battle : Walk_wild_battle.game_steps;
-      (** A wild battle that began as X opened the main menu, fought before the
-          menu is opened again. *)
+      (** A wild battle that began as X opened the main menu, met as the walk's
+          [wild] says before the menu is opened again. *)
 }
 (** What a travel change reads and does in the game. *)
 

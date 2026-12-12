@@ -381,6 +381,8 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_talk_menu = (fun () -> assert_failure "unexpected talk menu read");
     move_to_lead_card = (fun () -> assert_failure "unexpected menu cursor");
     read_lead_fainted = (fun () -> assert_failure "unexpected lead card read");
+    last_flee = (fun () -> None);
+    record_flee = ignore;
     submit;
     queue = (fun _ -> assert_failure "unexpected queue");
     wait_until = (fun _ -> assert_failure "unexpected wait");
@@ -524,6 +526,8 @@ let recording_game_steps ?(riding = false) ?(refuse = false) ?ride
       read_talk_menu = (fun () -> assert_failure "unexpected talk menu read");
       move_to_lead_card = (fun () -> assert_failure "unexpected menu cursor");
       read_lead_fainted = (fun () -> assert_failure "unexpected lead card read");
+      last_flee = (fun () -> None);
+      record_flee = ignore;
       submit = record;
       queue = record;
       wait_until = ignore;

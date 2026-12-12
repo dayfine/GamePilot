@@ -15,5 +15,4 @@ val wild :
   where:string -> Json_field.obj -> (Sv_rules.Walk_args.wild, string) result
 (** A walk's ["wild_move"] or ["wild"] ({!Walk_decode}): the slot a wild battle
     on the walk fights with first, absent [Fight None] (the cursor's move); or
-    ["wild": "flee"] ([Flee]) or ["wild": "give_up"] ([Give_up]), neither with a
-    [wild_move]. *)
+    ["wild": "flee"] ([Flee]), with no [wild_move] beside it. *)

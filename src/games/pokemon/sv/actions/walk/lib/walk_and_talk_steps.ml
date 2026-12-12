@@ -50,6 +50,8 @@ type game_steps = {
   read_talk_menu : unit -> bool;
   move_to_lead_card : unit -> (unit, string) result;
   read_lead_fainted : unit -> bool option;
+  last_flee : unit -> float option;
+  record_flee : float -> unit;
   submit : Wire.command list -> unit;
   queue : Wire.command list -> unit;
   wait_until : float -> unit;
@@ -133,6 +135,8 @@ let battle_steps steps ~name : Walk_wild_battle.game_steps =
         move_to_lead_card = steps.move_to_lead_card;
         read_lead_fainted = steps.read_lead_fainted;
       };
+    last_flee = steps.last_flee;
+    record_flee = steps.record_flee;
     submit = steps.submit;
     now = steps.now;
     failed = failed ~name;

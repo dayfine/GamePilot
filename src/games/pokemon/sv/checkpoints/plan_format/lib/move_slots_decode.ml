@@ -31,7 +31,7 @@ let move_slots ~where args =
 let partner_move_slots ~where args = slots_opt ~where "partner_moves" args
 
 (* [wild_move]: a move slot, 0 to 3; none, the cursor's move. [wild]:
-   "flee" or "give_up", neither with a [wild_move]. *)
+   "flee", with no [wild_move] beside it. *)
 let wild_move ~where args =
   match List.assoc_opt "wild_move" args with
   | None -> Ok None
@@ -43,7 +43,6 @@ let wild ~where args =
   match (List.assoc_opt "wild" args, move) with
   | None, _ -> Ok (T.Walk_args.Fight move)
   | Some (`String "flee"), None -> Ok T.Walk_args.Flee
-  | Some (`String "give_up"), None -> Ok T.Walk_args.Give_up
-  | Some (`String ("flee" | "give_up")), Some _ ->
+  | Some (`String "flee"), Some _ ->
       F.error "%swild takes no wild_move beside it." where
-  | Some _, _ -> F.error "%swild must be \"flee\" or \"give_up\"." where
+  | Some _, _ -> F.error "%swild must be \"flee\"." where

@@ -1,7 +1,7 @@
 {
   "format": "gamepilot-living-dex/1",
   "game": "frlg",
-  "rule": "One shiny per species, plus one more of a line's species for each later stage FireRed has no source of in Kanto (wild outside the Sevii Islands, static, gift or prize): that stage is evolved from a copy and listed in \"also\", which a box census counts as the line. \"evolve\": each evolution from the line's species to its \"also\" stages, by Rare Candies to a level or by a stone. \"only_in\": the one game, firered or leafgreen, that has the line (in its wild tables, or through the species it evolves or breeds from); without it both games have it. A save wants its own game's lines and the lines both have; either game may be run. \"requires\": what the line needs beyond the save's own catches (eggs, link trade, second save); no checkpoint catches those. National Dex #152-#386 follow the same rule from FireRed's side (a later stage gets its own copy when wild_rng reaches no source of it), and \"requires\" adds \"event ticket\" (Navel Rock, Birth Island; reached here through ACE). Species in neither FireRed nor LeafGreen (Ruby, Sapphire, Emerald, Colosseum, XD, events) are not listed. Read from pret pokefirered ce6406d and checked against PokemonSimulation's FireRed maps; docs/design/FRLG-Shiny-Living-Dex.md, section 7.",
+  "rule": "One shiny per species, plus one more of a line's species for each later stage FireRed has no source of in Kanto (wild outside the Sevii Islands, static, gift or prize): that stage is evolved from a copy and listed in \"also\", which a box census counts as the line. \"evolve\": each evolution from the line's species to its \"also\" stages, by Rare Candies to a level, by a stone, or by a link trade (\"trade\": the held item, or null): a traded copy goes to a partner save and comes back evolved. \"later\": one more copy of a stage kept unevolved for each evolution only later games have (\"keep\", \"into\", \"how\"), counted apart from \"wanted\". \"only_in\": the one game, firered or leafgreen, that has the line (in its wild tables, or through the species it evolves or breeds from); without it both games have it. A save wants its own game's lines and the lines both have; either game may be run. \"requires\": what the line needs beyond the save's own catches (eggs, second save); no checkpoint catches those. National Dex #152-#386 follow the same rule from FireRed's side (a later stage gets its own copy when wild_rng reaches no source of it), and \"requires\" adds \"event ticket\" (Navel Rock, Birth Island; reached here through ACE). Species in neither FireRed nor LeafGreen (Ruby, Sapphire, Emerald, Colosseum, XD, events) are not listed. Read from pret pokefirered ce6406d and checked against PokemonSimulation's FireRed maps; docs/design/FRLG-Shiny-Living-Dex.md, sections 7 to 10.",
   "needs": [
     {
       "species": "magnemite",
@@ -13,7 +13,14 @@
       "species": "magneton",
       "wanted": 1,
       "why": "wild in the Power Plant, same trip as Magnemite",
-      "checkpoint": "18-switch-magneton"
+      "checkpoint": "18-switch-magneton",
+      "later": [
+        {
+          "keep": "magneton",
+          "into": "magnezone",
+          "how": "Thunder Stone (SwSh, BDSP); level up at a magnetic field"
+        }
+      ]
     },
     {
       "species": "jigglypuff",
@@ -56,15 +63,20 @@
     },
     {
       "species": "horsea",
-      "wanted": 2,
-      "why": "Seadra is wild only by Super Rod off Cinnabar and the Sevii Islands, with no checkpoint there; a second Horsea from 25 (Vermilion) evolves at Lv 32 with Rare Candies (user, 2026-11-30)",
+      "wanted": 3,
+      "why": "Seadra is wild only by Super Rod off Cinnabar and the Sevii Islands, with no checkpoint there; a second Horsea from 25 (Vermilion) evolves at Lv 32 with Rare Candies (user, 2026-11-30); Kingdra evolves only by a link trade holding a Dragon Scale (Six Island Water Path): a third Horsea, at Lv 32 a Seadra, traded there and back, the partner with the National Dex",
       "checkpoint": "25-switch-horsea",
-      "also": ["seadra"],
+      "also": ["seadra", "kingdra"],
       "evolve": [
         {
           "from": "horsea",
           "into": "seadra",
           "level": 32
+        },
+        {
+          "from": "seadra",
+          "into": "kingdra",
+          "trade": "dragon-scale"
         }
       ]
     },
@@ -200,9 +212,24 @@
     },
     {
       "species": "scyther",
-      "wanted": 1,
-      "why": "no Kanto evolution",
+      "wanted": 2,
+      "why": "Scizor evolves only by a link trade holding a Metal Coat (a second one, from the Mail Glitch, after Steelix's): a second Scyther traded there and back, the partner with the National Dex",
       "checkpoint": "10-shiny-scyther",
+      "also": ["scizor"],
+      "evolve": [
+        {
+          "from": "scyther",
+          "into": "scizor",
+          "trade": "metal-coat"
+        }
+      ],
+      "later": [
+        {
+          "keep": "scyther",
+          "into": "kleavor",
+          "how": "Black Augurite (Legends: Arceus only)"
+        }
+      ],
       "only_in": "firered"
     },
     {
@@ -210,6 +237,13 @@
       "wanted": 1,
       "why": "no Kanto evolution",
       "checkpoint": null,
+      "later": [
+        {
+          "keep": "electabuzz",
+          "into": "electivire",
+          "how": "trade holding an Electirizer (the item in Legends: Arceus)"
+        }
+      ],
       "only_in": "firered"
     },
     {
@@ -559,7 +593,14 @@
       "species": "primeape",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "64-switch-primeape"
+      "checkpoint": "64-switch-primeape",
+      "later": [
+        {
+          "keep": "primeape",
+          "into": "annihilape",
+          "how": "use Rage Fist 20 times (SV)"
+        }
+      ]
     },
     {
       "species": "poliwag",
@@ -582,9 +623,17 @@
     },
     {
       "species": "poliwhirl",
-      "wanted": 1,
-      "why": "wild in FireRed",
-      "checkpoint": "67-switch-poliwhirl"
+      "wanted": 2,
+      "why": "Politoed evolves only by a link trade holding a King's Rock (Seven Island Sevault Canyon): a second Poliwhirl traded there and back, the partner with the National Dex",
+      "checkpoint": "67-switch-poliwhirl",
+      "also": ["politoed"],
+      "evolve": [
+        {
+          "from": "poliwhirl",
+          "into": "politoed",
+          "trade": "kings-rock"
+        }
+      ]
     },
     {
       "species": "abra",
@@ -594,16 +643,17 @@
     },
     {
       "species": "kadabra",
-      "wanted": 1,
-      "why": "wild in FireRed",
-      "checkpoint": null
-    },
-    {
-      "species": "alakazam",
-      "wanted": 1,
-      "why": "Alakazam evolves only by a link trade, not planned",
+      "wanted": 2,
+      "why": "Alakazam evolves only by a link trade: a second Kadabra (an Abra from 45, Rare Candies to Lv 16) traded there and back",
       "checkpoint": null,
-      "requires": "link trade"
+      "also": ["alakazam"],
+      "evolve": [
+        {
+          "from": "kadabra",
+          "into": "alakazam",
+          "trade": null
+        }
+      ]
     },
     {
       "species": "machop",
@@ -613,16 +663,17 @@
     },
     {
       "species": "machoke",
-      "wanted": 1,
-      "why": "wild in FireRed",
-      "checkpoint": "61-switch-machoke"
-    },
-    {
-      "species": "machamp",
-      "wanted": 1,
-      "why": "Machamp evolves only by a link trade, not planned",
-      "checkpoint": null,
-      "requires": "link trade"
+      "wanted": 2,
+      "why": "Machamp evolves only by a link trade: a second Machoke traded there and back",
+      "checkpoint": "61-switch-machoke",
+      "also": ["machamp"],
+      "evolve": [
+        {
+          "from": "machoke",
+          "into": "machamp",
+          "trade": null
+        }
+      ]
     },
     {
       "species": "bellsprout",
@@ -658,16 +709,17 @@
     },
     {
       "species": "graveler",
-      "wanted": 1,
-      "why": "wild in FireRed",
-      "checkpoint": null
-    },
-    {
-      "species": "golem",
-      "wanted": 1,
-      "why": "Golem evolves only by a link trade, not planned",
+      "wanted": 2,
+      "why": "Golem evolves only by a link trade: a second Graveler (a Geodude from 43, Rare Candies to Lv 25) traded there and back",
       "checkpoint": null,
-      "requires": "link trade"
+      "also": ["golem"],
+      "evolve": [
+        {
+          "from": "graveler",
+          "into": "golem",
+          "trade": null
+        }
+      ]
     },
     {
       "species": "ponyta",
@@ -685,15 +737,20 @@
     },
     {
       "species": "slowpoke",
-      "wanted": 2,
-      "why": "Slowbro not caught in Kanto: evolved from a copy; a LeafGreen line",
+      "wanted": 3,
+      "why": "Slowbro not caught in Kanto: evolved from a copy; a LeafGreen line; Slowking evolves only by a link trade holding a King's Rock (the Sevault Canyon one, or a second from the Mail Glitch when Politoed used it): a third Slowpoke traded there and back, the partner with the National Dex",
       "checkpoint": null,
-      "also": ["slowbro"],
+      "also": ["slowbro", "slowking"],
       "evolve": [
         {
           "from": "slowpoke",
           "into": "slowbro",
           "level": 37
+        },
+        {
+          "from": "slowpoke",
+          "into": "slowking",
+          "trade": "kings-rock"
         }
       ],
       "only_in": "leafgreen"
@@ -753,22 +810,31 @@
     },
     {
       "species": "haunter",
-      "wanted": 1,
-      "why": "wild in FireRed",
-      "checkpoint": "48-switch-haunter"
-    },
-    {
-      "species": "gengar",
-      "wanted": 1,
-      "why": "Gengar evolves only by a link trade, not planned",
-      "checkpoint": null,
-      "requires": "link trade"
+      "wanted": 2,
+      "why": "Gengar evolves only by a link trade: a second Haunter traded there and back",
+      "checkpoint": "48-switch-haunter",
+      "also": ["gengar"],
+      "evolve": [
+        {
+          "from": "haunter",
+          "into": "gengar",
+          "trade": null
+        }
+      ]
     },
     {
       "species": "onix",
-      "wanted": 1,
-      "why": "wild in FireRed",
-      "checkpoint": "62-switch-onix"
+      "wanted": 2,
+      "why": "Steelix evolves only by a link trade holding a Metal Coat (Five Island Memorial Pillar): a second Onix traded there and back, the partner with the National Dex",
+      "checkpoint": "62-switch-onix",
+      "also": ["steelix"],
+      "evolve": [
+        {
+          "from": "onix",
+          "into": "steelix",
+          "trade": "metal-coat"
+        }
+      ]
     },
     {
       "species": "hypno",
@@ -827,6 +893,13 @@
       "wanted": 1,
       "why": "needs eggs (a Ditto at the Day Care)",
       "checkpoint": null,
+      "later": [
+        {
+          "keep": "lickitung",
+          "into": "lickilicky",
+          "how": "level up knowing Rollout"
+        }
+      ],
       "requires": "eggs"
     },
     {
@@ -853,6 +926,13 @@
           "into": "rhydon",
           "level": 42
         }
+      ],
+      "later": [
+        {
+          "keep": "rhydon",
+          "into": "rhyperior",
+          "how": "trade holding a Protector (the item in Legends: Arceus)"
+        }
       ]
     },
     {
@@ -865,7 +945,14 @@
       "species": "tangela",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": null
+      "checkpoint": null,
+      "later": [
+        {
+          "keep": "tangela",
+          "into": "tangrowth",
+          "how": "level up knowing Ancient Power"
+        }
+      ]
     },
     {
       "species": "kangaskhan",
@@ -919,6 +1006,13 @@
       "wanted": 1,
       "why": "a LeafGreen line",
       "checkpoint": null,
+      "later": [
+        {
+          "keep": "magmar",
+          "into": "magmortar",
+          "how": "trade holding a Magmarizer (the item in Legends: Arceus)"
+        }
+      ],
       "only_in": "leafgreen"
     },
     {
@@ -985,9 +1079,24 @@
     },
     {
       "species": "porygon",
-      "wanted": 1,
-      "why": "prize in FireRed",
-      "checkpoint": "55-switch-porygon"
+      "wanted": 2,
+      "why": "Porygon2 evolves only by a link trade holding an Up-Grade (Five Island Rocket Warehouse): a second Porygon traded there and back, the partner with the National Dex",
+      "checkpoint": "55-switch-porygon",
+      "also": ["porygon2"],
+      "evolve": [
+        {
+          "from": "porygon",
+          "into": "porygon2",
+          "trade": "up-grade"
+        }
+      ],
+      "later": [
+        {
+          "keep": "porygon2",
+          "into": "porygon-z",
+          "how": "trade holding a Dubious Disc (the item in Legends: Arceus)"
+        }
+      ]
     },
     {
       "species": "kabuto",
@@ -1114,6 +1223,13 @@
       "wanted": 1,
       "why": "evolve Togepi (friendship); the gift is one Togepi, so keeping both needs a second, bred (Togepi with Ditto)",
       "checkpoint": null,
+      "later": [
+        {
+          "keep": "togetic",
+          "into": "togekiss",
+          "how": "Shiny Stone"
+        }
+      ],
       "requires": "eggs"
     },
     {
@@ -1153,13 +1269,6 @@
       "only_in": "leafgreen"
     },
     {
-      "species": "politoed",
-      "wanted": 1,
-      "why": "evolve Poliwhirl (link trade holding King's Rock (Seven Island Sevault Canyon)); Poliwhirl: wild",
-      "checkpoint": null,
-      "requires": "link trade"
-    },
-    {
       "species": "hoppip",
       "wanted": 3,
       "why": "Five Island Memorial Pillar grass 100% Lv6-16; Five Island Meadow grass 15% Lv10-15; surf 30% Lv5-15 off Five Island, the Meadow, Memorial Pillar, Resort Gorgeous and the Water Labyrinth; Skiploom, Jumpluff not wild: evolved from a copy",
@@ -1182,7 +1291,14 @@
       "species": "yanma",
       "wanted": 1,
       "why": "Six Island Ruin Valley grass 10% Lv18",
-      "checkpoint": "79-switch-yanma"
+      "checkpoint": "79-switch-yanma",
+      "later": [
+        {
+          "keep": "yanma",
+          "into": "yanmega",
+          "how": "level up knowing Ancient Power"
+        }
+      ]
     },
     {
       "species": "wooper",
@@ -1204,21 +1320,27 @@
       "wanted": 1,
       "why": "Five Island Lost Cave grass: rooms 11-14 20% Lv15-22, rooms 1-10 5% Lv22 (encounter_slots_firered.json's lost_cave is the rooms 1-10 table)",
       "checkpoint": null,
+      "later": [
+        {
+          "keep": "murkrow",
+          "into": "honchkrow",
+          "how": "Dusk Stone"
+        }
+      ],
       "only_in": "firered"
-    },
-    {
-      "species": "slowking",
-      "wanted": 1,
-      "why": "evolve Slowpoke (link trade holding King's Rock (Seven Island Sevault Canyon)); Slowpoke: wild",
-      "checkpoint": null,
-      "requires": "link trade",
-      "only_in": "leafgreen"
     },
     {
       "species": "misdreavus",
       "wanted": 1,
       "why": "Five Island Lost Cave grass 20% Lv15-22 (14 maps)",
       "checkpoint": null,
+      "later": [
+        {
+          "keep": "misdreavus",
+          "into": "mismagius",
+          "how": "Dusk Stone"
+        }
+      ],
       "only_in": "leafgreen"
     },
     {
@@ -1237,28 +1359,20 @@
       "species": "dunsparce",
       "wanted": 1,
       "why": "Three Island Port grass 100% Lv5-35",
-      "checkpoint": null
-    },
-    {
-      "species": "steelix",
-      "wanted": 1,
-      "why": "evolve Onix (link trade holding Metal Coat (Five Island Memorial Pillar)); Onix: wild (Rock Tunnel, Victory Road)",
       "checkpoint": null,
-      "requires": "link trade"
+      "later": [
+        {
+          "keep": "dunsparce",
+          "into": "dudunsparce",
+          "how": "level up knowing Hyper Drill (SV)"
+        }
+      ]
     },
     {
       "species": "qwilfish",
       "wanted": 1,
       "why": "Super Rod 40% Lv15-25 at Five Island Meadow, Memorial Pillar, Resort Gorgeous and the Water Labyrinth, Six Island Water Path, Green Path and Outcast Island, Seven Island Tanoby Ruins and Trainer Tower",
       "checkpoint": "85-switch-qwilfish",
-      "only_in": "firered"
-    },
-    {
-      "species": "scizor",
-      "wanted": 1,
-      "why": "evolve Scyther (link trade holding Metal Coat (Five Island Memorial Pillar)); Scyther: Safari Zone / Game Corner prize",
-      "checkpoint": null,
-      "requires": "link trade",
       "only_in": "firered"
     },
     {
@@ -1272,6 +1386,13 @@
       "wanted": 1,
       "why": "Four Island Icefall Cave grass 5% Lv30",
       "checkpoint": null,
+      "later": [
+        {
+          "keep": "sneasel",
+          "into": "weavile",
+          "how": "level up at night holding a Razor Claw"
+        }
+      ],
       "only_in": "leafgreen"
     },
     {
@@ -1299,6 +1420,13 @@
           "from": "swinub",
           "into": "piloswine",
           "level": 33
+        }
+      ],
+      "later": [
+        {
+          "keep": "piloswine",
+          "into": "mamoswine",
+          "how": "level up knowing Ancient Power"
         }
       ]
     },
@@ -1339,13 +1467,6 @@
       "only_in": "firered"
     },
     {
-      "species": "kingdra",
-      "wanted": 1,
-      "why": "evolve Seadra (link trade holding Dragon Scale (Six Island Water Path)); Seadra: FR wild (Super Rod); LG Horsea Lv32",
-      "checkpoint": null,
-      "requires": "link trade"
-    },
-    {
       "species": "phanpy",
       "wanted": 2,
       "why": "Seven Island Sevault Canyon grass 20% Lv15, Sevault Canyon Entrance grass 15% Lv10-15; Donphan not wild: evolved from a copy",
@@ -1358,13 +1479,6 @@
           "level": 25
         }
       ]
-    },
-    {
-      "species": "porygon2",
-      "wanted": 1,
-      "why": "evolve Porygon (link trade holding Up-Grade (Five Island Rocket Warehouse)); Porygon: Game Corner prize",
-      "checkpoint": null,
-      "requires": "link trade"
     },
     {
       "species": "tyrogue",
@@ -1385,16 +1499,16 @@
       "wanted": 1,
       "why": "breed Electabuzz (or its line) with Ditto",
       "checkpoint": null,
-      "requires": "eggs",
-      "only_in": "firered"
+      "only_in": "firered",
+      "requires": "eggs"
     },
     {
       "species": "magby",
       "wanted": 1,
       "why": "breed Magmar (or its line) with Ditto",
       "checkpoint": null,
-      "requires": "eggs",
-      "only_in": "leafgreen"
+      "only_in": "leafgreen",
+      "requires": "eggs"
     },
     {
       "species": "blissey",
@@ -1460,8 +1574,8 @@
       "wanted": 1,
       "why": "breed Marill (or its line) with Ditto, holding Sea Incense (Five Island Lost Cave room 12)",
       "checkpoint": null,
-      "requires": "eggs",
-      "only_in": "leafgreen"
+      "only_in": "leafgreen",
+      "requires": "eggs"
     },
     {
       "species": "wynaut",

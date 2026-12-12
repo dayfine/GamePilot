@@ -18,6 +18,31 @@
         "why": "a wild battle that began at 12.03's end is fought before the ride"
       },
       {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "the main menu at the u-turn, for Auto Heal: the cave has no heal between its mouth and Alfornada's Pokecenter, and a run meets up to about 20 wild battles",
+        "args": {}
+      },
+      {
+        "id": "auto_heal_lead",
+        "kind": "press_button",
+        "why": "Minus: Auto Heal the lead from the bag's potions",
+        "args": {
+          "button": "Minus",
+          "count": 1,
+          "wait_ms": 2000
+        }
+      },
+      {
+        "id": "close_menu",
+        "kind": "mash_until_overworld",
+        "why": "B out of the menu to the overworld",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
         "id": "camera_up",
         "kind": "walk",
         "why": "the camera tilted up, so each leg's frame shows what is ahead",

@@ -197,6 +197,8 @@ let fake_console ~start_deg ~battle_after_ms =
       read_talk_menu = unexpected "talk menu read";
       move_to_lead_card = unexpected "menu cursor";
       read_lead_fainted = unexpected "lead card read";
+      last_flee = (fun () -> None);
+      record_flee = ignore;
       submit;
       queue = submit;
       wait_until = ignore;

@@ -6,10 +6,8 @@ back_to_pc: ok, on Route4_PokemonCenter_1F (11, 2) north
 front_door: ok, on PalletTown (6, 8) south
 == autostory/plans/01.04-oak-to-lab.plan.json
 below_oaks_trigger: ok, on PalletTown (12, 2) north
-== autostory/plans/01.05-to-squirtle.plan.json
-below_squirtle: ok, on PalletTown_ProfessorOaksLab (9, 5) north
 == autostory/plans/01.06-squirtle-and-rival.plan.json
-above_rival_trigger: ok, on PalletTown_ProfessorOaksLab (7, 7) south
+above_rival_trigger: not walked: no start pose: choose_starter (choose_starter) declares no single-tile end
 == autostory/plans/02.01-oaks-parcel.plan.json
 below_mart_door: ok, on ViridianCity (36, 20) north
 == autostory/plans/02.02-parcel-to-pokedex.plan.json
@@ -1359,4 +1357,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1138 route events: 971 ok, 31 failed, 136 not walked
+== 1137 route events: 969 ok, 31 failed, 137 not walked

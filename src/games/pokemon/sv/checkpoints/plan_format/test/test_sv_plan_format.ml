@@ -76,7 +76,7 @@ type until = Sv_rules.Walk_args.until =
   | Gym_icon_door of { aim_offset_px : float * float }
 [@@deriving show]
 
-type wild = Sv_rules.Walk_args.wild = Fight of int option | Flee | Give_up
+type wild = Sv_rules.Walk_args.wild = Fight of int option | Flee
 [@@deriving show]
 
 type walk = Sv_rules.Walk_args.t = {
@@ -848,6 +848,29 @@ let decode_cases =
     "a wild_move that is not a slot number refused"
     >:: refused "walk" {|{"wild_move": "flamethrower", "legs": [[0, 500]]}|}
           "wild_move must be a move slot, 0 to 3.";
+    "a walk that runs from its wild battles"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "wild": "flee", "legs": [[48.0, 2700]]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               wild = Flee;
+               path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
+               until = None;
+             });
+    "a wild other than flee refused"
+    >:: refused "walk" {|{"wild": "fight", "legs": [[0, 500]]}|}
+          "wild must be \"flee\".";
+    "a wild give_up refused, as any unknown word"
+    >:: refused "walk" {|{"wild": "give_up", "legs": [[0, 500]]}|}
+          "wild must be \"flee\".";
+    "a wild that is not a string refused"
+    >:: refused "walk" {|{"wild": true, "legs": [[0, 500]]}|}
+          "wild must be \"flee\".";
+    "a wild and a wild_move together refused"
+    >:: refused "walk" {|{"wild": "flee", "wild_move": 1, "legs": [[0, 500]]}|}
+          "wild takes no wild_move beside it.";
     "on_foot named"
     >:: decodes_to "walk" {|{"by": "on_foot", "legs": [[0, 500]]}|}
           (Walk
