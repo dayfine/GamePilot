@@ -6,6 +6,7 @@ type stick_move = {
   right_stick : float * float;
   hold_ms : int;
   jump : bool;
+  click : bool;
 }
 
 type point = { x : float; y : float }
@@ -15,6 +16,8 @@ type waypoint = {
   pin : point;
   stop_radius : float;
   confirm : bool;
+  steady : bool;
+  aim : bool;
 }
 
 type travel = On_foot | Ride | Ride_dash
@@ -25,6 +28,8 @@ type route = {
   start : point option;
   waypoints : waypoint list;
   dash_from_px : float option;
+  start_unread : bool;
+  ride_speed : float option;
 }
 
 type path =
@@ -45,12 +50,14 @@ type until =
   | Orthworm_in_sight
   | Gym_icon_door of { aim_offset_px : float * float }
 
+type wild = Fight of int option | Flee
+
 type t = {
   by : travel;
   recenter : bool;
   path : path;
   until : until option;
-  wild_move : int option;
+  wild : wild;
 }
 
 let travel_name = function
@@ -113,8 +120,10 @@ let until_words = function
       [ Printf.sprintf "until gym_icon_door(%g,%g)" x y ]
 
 let waypoint_text (w : waypoint) =
-  Printf.sprintf "%s(%.0f,%.0f)%s" w.name w.pin.x w.pin.y
+  Printf.sprintf "%s(%.0f,%.0f)%s%s%s" w.name w.pin.x w.pin.y
     (if w.confirm then " confirm" else "")
+    (if w.steady then " steady" else "")
+    (if w.aim then " aim" else "")
 
 let start_text (p : point) = Printf.sprintf "start(%.0f,%.0f)" p.x p.y
 let dash_from_text px = Printf.sprintf "dash_from(%.0f)" px
@@ -123,15 +132,16 @@ let right_stick_text = function
   | 0., 0. -> ""
   | rx, ry -> Printf.sprintf ",right(%.1f,%.1f)" rx ry
 
-let stick_text ({ x; y; right_stick; hold_ms; jump } : stick_move) =
+let stick_text ({ x; y; right_stick; hold_ms; jump; click } : stick_move) =
   Printf.sprintf "stick(%.1f,%.1f%s,%dms%s)" x y
     (right_stick_text right_stick)
     hold_ms
     (if jump then ", jump" else "")
+    ^ if click then ", click" else ""
 
 let path_words = function
   | Legs legs -> List.map Engine_rules.Stick_leg.to_string legs
-  | Route { map; start; waypoints; dash_from_px } ->
+  | Route { map; start; waypoints; dash_from_px; _ } ->
       Printf.sprintf "route(%s)" map
       :: (Option.to_list (Option.map start_text start)
          @ List.map waypoint_text waypoints
@@ -145,12 +155,13 @@ let travel_words = function
 
 let recenter_words recenter = if recenter then [ "recenter" ] else []
 
-let wild_move_words = function
-  | None -> []
-  | Some slot -> [ Printf.sprintf "wild_move %d" slot ]
+let wild_words = function
+  | Fight None -> []
+  | Fight (Some slot) -> [ Printf.sprintf "wild_move %d" slot ]
+  | Flee -> [ "wild flee" ]
 
-let to_string { by; recenter; path; until; wild_move } =
+let to_string { by; recenter; path; until; wild } =
   String.concat " "
     (("walk" :: travel_words by)
     @ recenter_words recenter @ path_words path @ until_words until
-    @ wild_move_words wild_move)
+    @ wild_words wild)

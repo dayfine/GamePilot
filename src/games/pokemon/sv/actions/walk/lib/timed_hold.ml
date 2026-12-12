@@ -50,6 +50,23 @@ let hold_measured ~by ~race ~now ~submit ~hold_ms =
     | Some held_ms -> min held_ms hold_ms
     | None -> hold_ms
 
+let half_turn_deg = 180.
+let rad_per_deg = Float.pi /. half_turn_deg
+
+(* A ride's hold at [tilt], [stick_deg] clockwise of the camera's forward,
+   raced as a mounted {!hold_measured}. *)
+let ride_at_tilt ~tilt ~stick_deg ~race ~now ~hold_ms =
+  let a = stick_deg *. rad_per_deg in
+  let send submit ~hold_ms =
+    if hold_ms > 0 then
+      Input.stick_with submit
+        (tilt *. Float.sin a, tilt *. Float.cos a)
+        ~hold_ms ~release_ms:walk_release_ms
+  in
+  match cut_after ~race ~now ~send ~hold_ms with
+  | Some held_ms -> min held_ms hold_ms
+  | None -> hold_ms
+
 let interrupted steps =
   let message =
     Printf.sprintf

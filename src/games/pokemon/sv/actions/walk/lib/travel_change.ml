@@ -32,9 +32,9 @@ let max_wild_battles = 3
 let battle_shown steps () =
   Option.is_some (steps.wild_battle.read_battle_slot ())
 
-(* A wild battle that began as X was pressed is fought on [wild_move], then
+(* A wild battle that began as X was pressed is fought on [wild], then
    the menu opened again, at most [max_wild_battles] times. *)
-let rec read_ride steps ~log ~wild_move ~battles =
+let rec read_ride steps ~log ~wild ~battles =
   let* opened =
     Overworld_menu.open_menu_unless_interrupted steps.menu
       ~battle_shown:(battle_shown steps)
@@ -48,10 +48,10 @@ let rec read_ride steps ~log ~wild_move ~battles =
   | Battle_shown ->
       log "a wild battle instead of the main menu: fighting it first.";
       let* _ =
-        Walk_wild_battle.check_interrupt steps.wild_battle ~wild_move
+        Walk_wild_battle.check_interrupt steps.wild_battle ~wild
           ~ride:false ~expect_talk:false ()
       in
-      read_ride steps ~log ~wild_move ~battles:(battles + 1)
+      read_ride steps ~log ~wild ~battles:(battles + 1)
   | Menu_opened ->
       let ride = steps.read_ride () in
       let* () =
@@ -64,15 +64,22 @@ let ride_name = function Ride.On_foot -> "on foot" | Riding -> "riding"
 type need = Plus | No_plus | Talk
 
 (* [Plus] when needed to get into [mounted]: the menu shows otherwise, or
-   shows neither (then the tracked travel is trusted). *)
-let needs_plus steps ~log ~wild_move ~mounted =
-  let* ride = read_ride steps ~log ~wild_move ~battles:0 in
+   shows neither and the tracked travel ([tracked_mounted]) is otherwise. *)
+let needs_plus steps ~log ~wild ~tracked_mounted ~mounted =
+  let* ride = read_ride steps ~log ~wild ~battles:0 in
   match ride with
   | Dialog ->
       log "a dialog box instead of the main menu: a talk started; no Plus.";
       Ok Talk
+  | Row None when tracked_mounted = mounted ->
+      log
+        "the menu's ride row reads neither on foot nor riding: no Plus, as \
+         tracked.";
+      Ok No_plus
   | Row None ->
-      log "the menu's ride row reads neither on foot nor riding: Plus.";
+      log
+        "the menu's ride row reads neither on foot nor riding: Plus, as \
+         tracked.";
       Ok Plus
   | Row (Some r) when r = Ride.Riding = mounted ->
       log ("the menu shows the player " ^ ride_name r ^ " already: no Plus.");
@@ -115,20 +122,26 @@ let after_need ~press = function
   | No_plus -> Ok Ready
   | Plus -> Result.map (fun () -> Ready) (press ())
 
-let change steps ~log ~wild_move ~(from : tracked) ~(into : Walk.travel) =
+let change steps ~log ~wild ~(from : tracked) ~(into : Walk.travel) =
   let mounted = Walk.mounted into in
   match from with
   | Known travel when Walk.mounted travel = mounted -> Ok Ready
   | Known _ | Maybe_mounted ->
-      let* need = needs_plus steps ~log ~wild_move ~mounted in
+      let tracked_mounted =
+        match from with Known t -> Walk.mounted t | Maybe_mounted -> true
+      in
+      let* need = needs_plus steps ~log ~wild ~tracked_mounted ~mounted in
       after_need need ~press:(fun () ->
           if mounted then mount steps ~log ~into
           else get_off steps ~log "by on_foot: Plus.")
 
 let dismount_release_ms = 1500
 
+(* A plan's dismount stands where its plan has the player mounted. *)
 let dismount steps ~log =
-  let* need = needs_plus steps ~log ~wild_move:None ~mounted:false in
+  let* need =
+    needs_plus steps ~log ~wild:(Sv_rules.Walk_args.Fight None) ~tracked_mounted:true ~mounted:false
+  in
   Result.map ignore
     (after_need need ~press:(fun () ->
          get_off ~release_ms:dismount_release_ms steps ~log "dismount: Plus."))

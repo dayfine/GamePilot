@@ -12,6 +12,7 @@ module Position = Sv_readers.Minimap_position
 type game_steps = {
   menu : Overworld_menu.game_steps;
   read_position : around:Position.point * float -> Position.match_result option;
+  read_battle_menu : unit -> bool;
 }
 
 let ( let* ) = Result.bind
@@ -54,12 +55,22 @@ let score_text = function
 let low_min_score = 0.40
 let hint_agree_px = 30.0
 
-let near_hint ~around:((hint : Position.point), _) (p : Position.point) =
-  Float.hypot (p.x -. hint.x) (p.y -. hint.y) <= hint_agree_px
+(* An aim check's hint is the middle of its leg, and its window covers the
+   whole leg: a ride stopped by a rock short of its point reads far from the
+   middle. A read of [window_min_score] or more stands anywhere in the
+   window. *)
+let window_min_score = 0.55
+
+let from_hint ~around:((hint : Position.point), _) (p : Position.point) =
+  Float.hypot (p.x -. hint.x) (p.y -. hint.y)
 
 let agreeing ~around = function
   | Some ({ point; score } : Position.match_result)
-    when score >= low_min_score && near_hint ~around point ->
+    when score >= low_min_score && from_hint ~around point <= hint_agree_px ->
+      Some point
+  | Some ({ point; score } : Position.match_result)
+    when score >= window_min_score
+         && from_hint ~around point <= snd around ->
       Some point
   | _ -> None
 
@@ -100,6 +111,10 @@ let not_read steps =
 
 let on_map steps ~around =
   let* () = fixed_view steps ~tries:view_tries in
+  (* The map opens zoomed out; a ZR pressed while it is still opening is lost,
+     and a read of the zoomed-out map scores wrong places near 0.7. The zoom
+     stops at its closest, so a second ZR is harmless. *)
+  Input.press_with zoom steps.menu.submit Wire.ZR;
   Input.press_with zoom steps.menu.submit Wire.ZR;
   Option.to_result ~none:(not_read steps)
     (read_window steps ~around ~left:reads ~previous:None)
@@ -107,7 +122,8 @@ let on_map steps ~around =
 (* B closes the map; the overworld is waited for, with B again if not. *)
 let close steps =
   Input.press_with click steps.menu.submit Wire.B;
-  Overworld_menu.back_to_overworld steps.menu ~gap_ms:close_gap_ms
+  Overworld_menu.back_to_overworld ~battle_shown:steps.read_battle_menu
+    steps.menu ~gap_ms:close_gap_ms
 
 (* Y only from the overworld: a wild battle that began as the walk stopped
    is the walk's to fight, and Y on its menu opens a status view. *)

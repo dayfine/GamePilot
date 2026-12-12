@@ -142,7 +142,7 @@ let check_stick_move ~where idx ?(right = (`Int 0, `Int 0)) a b hold_ms =
   match List.map num_of_json [ a; b; fst right; snd right ] with
   | [ Some x; Some y; Some rx; Some ry ]
     when List.for_all in_unit [ x; y; rx; ry ] && hold_ms >= 0 ->
-      Ok { x; y; right_stick = (rx, ry); hold_ms; jump = false }
+      Ok { x; y; right_stick = (rx, ry); hold_ms; jump = false; click = false }
   | _ ->
       F.error
         "%ssticks[%d] must be [x, y, hold_ms] or [x, y, right x, right y, \
@@ -152,7 +152,7 @@ let check_stick_move ~where idx ?(right = (`Int 0, `Int 0)) a b hold_ms =
 let named_stick_move ?(jump = false) ~where idx name hold_ms =
   match stick_of_direction name with
   | Some (x, y) when hold_ms >= 0 ->
-      Ok { x; y; right_stick = (0., 0.); hold_ms; jump }
+      Ok { x; y; right_stick = (0., 0.); hold_ms; jump; click = false }
   | Some _ -> F.error "%ssticks[%d]'s hold_ms must be non-negative." where idx
   | None ->
       F.error
@@ -169,7 +169,7 @@ let leg_stick_move ?(jump = false) ~where idx leg_json =
   match Switch.Stick_tilt.toward ~degrees:angle_deg with
   | Ok stick when walk_ms >= 0 ->
       let x, y = (stick :> float * float) in
-      Ok { x; y; right_stick = (0., 0.); hold_ms = walk_ms; jump }
+      Ok { x; y; right_stick = (0., 0.); hold_ms = walk_ms; jump; click = false }
   | Ok _ -> F.error "%ssticks[%d]'s hold_ms must be non-negative." where idx
   | Error e -> F.error "%ssticks[%d]: %s" where idx e
 
@@ -177,7 +177,8 @@ let leg_stick_move ?(jump = false) ~where idx leg_json =
    ["right"]); [[degrees, ms]], the shared stick leg ({!Engine_rules.Stick_leg})
    camera-relative at full tilt (0 forward, 90 right, -90 left, 180 back);
    either with ["jump"] after, for B held; [[x, y, ms]] for any other tilt;
-   or [[x, y, right x, right y, ms]], the right stick too. *)
+   or [[x, y, right x, right y, ms]], the right stick too, with ["click"]
+   after for the left stick clicked. *)
 let decode_stick_move ~where idx = function
   | `List [ (`Int _ | `Float _); `Int _ ] as leg ->
       leg_stick_move ~where idx leg
@@ -190,6 +191,10 @@ let decode_stick_move ~where idx = function
   | `List [ a; b; `Int hold_ms ] -> check_stick_move ~where idx a b hold_ms
   | `List [ a; b; rx; ry; `Int hold_ms ] ->
       check_stick_move ~where idx ~right:(rx, ry) a b hold_ms
+  | `List [ a; b; rx; ry; `Int hold_ms; `String "click" ] ->
+      Result.map
+        (fun m -> { m with click = true })
+        (check_stick_move ~where idx ~right:(rx, ry) a b hold_ms)
   | _ ->
       F.error
         "%ssticks[%d] must be [direction, hold_ms], [degrees, hold_ms], either \
@@ -261,8 +266,8 @@ let check_dash_from ~where args ~by path =
 (* Every field a walk may give. *)
 let walk_fields =
   String.split_on_char ' '
-    "legs route sticks timed_sticks by recenter map start dash_from_px end \
-     mode stick aim_offset_px wild_move"
+    "legs route sticks timed_sticks by recenter map start start_unread \
+     dash_from_px ride_speed end mode stick aim_offset_px wild_move wild"
 
 let walk ~where args =
   let* () = known_fields_only ~where walk_fields args in
@@ -270,7 +275,7 @@ let walk ~where args =
   let* recenter = F.bool_or ~where ~default:false "recenter" args in
   let* path = path ~where args in
   let* until = until ~where args in
-  let* wild_move = Move_slots_decode.wild_move ~where args in
+  let* wild = Move_slots_decode.wild ~where args in
   match (by, until) with
   (* A ride into a scene that starts by itself on arrival would want an end
      kind for a trigger scene, not a ride that ends in a dialog. *)
@@ -294,5 +299,6 @@ let walk ~where args =
   | Ride_dash, _ when is_sticks path ->
       F.error "%sby \"dash\" needs \"legs\" or a \"route\"." where
   | _ ->
-      let+ () = check_dash_from ~where args ~by path in
-      { by; recenter; path; until; wild_move }
+      let* () = check_dash_from ~where args ~by path in
+      let+ () = Route_path_decode.check_steady ~where ~by path in
+      { by; recenter; path; until; wild }

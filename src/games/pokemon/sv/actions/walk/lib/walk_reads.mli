@@ -79,6 +79,10 @@ val budget_spent_code : string
     ({!Map_check_budget.per_walk}). Like [overworld_failed], it stops the walk
     rather than fall back. *)
 
+val stops_walk : string -> bool
+(** Whether a map check failing with this code stops the walk: the map would not
+    close ([overworld_failed]), or {!budget_spent_code}. *)
+
 val map_check :
   game_steps ->
   around:Stick_walk.Map_leg.point * float ->
@@ -113,12 +117,14 @@ val start_read_map_checks : int
 (** The most map checks {!start_read} opens (1). *)
 
 val start_at :
+  ?unread:bool ->
   game_steps ->
   Stick_walk.Map_leg.point ->
   (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result
 (** A walk's first read with a plan start: two reads that agree ({!agreed_read})
-    within 30 px of it, or [off_start] before it moves. Ours: the fork's
-    WorldNavigation never reads a start, and assumes it. *)
+    within 30 px of it, or [off_start] before it moves; [unread]: the start
+    itself, logged, unread. Ours: the fork's WorldNavigation never reads a
+    start, and assumes it. *)
 
 val reckon_tolerance_px : hold_px:float -> float
 (** How far (in map px) a read after a hold of [hold_px] may lie from the hold's

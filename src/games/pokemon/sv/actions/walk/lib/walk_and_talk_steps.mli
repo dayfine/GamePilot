@@ -92,6 +92,10 @@ type game_steps = {
       (** Run a batch of commands via {!Effects.race}, stopping on the first
           frame matching [stop]; returns [true] if stopped, [false] if the batch
           completed. *)
+  on_land : map:string -> Stick_walk.Map_leg.point -> bool option;
+      (** Whether [map]'s reference shows land at the point
+          ({!Sv_readers.Map_ground}); [None] off the map or with no map. A
+          steady stretch takes no read in the sea ({!Steady_ride}). *)
   now : unit -> float;
   log : string -> unit;
 }
@@ -139,6 +143,10 @@ val rider :
   Steer_ride.rider option
 (** A ride's steered route on [map] ({!Steered_route}); [None] on foot. *)
 
+val steady_steps : game_steps -> map:string -> Steady_ride.game_steps
+(** A ride's steady stretch on [map] ({!Steady_ride}): the stick forward at
+    {!Steady_ride.tilt}, raced as a ride's hold, and [map]'s land. *)
+
 val map_walk_steps :
   game_steps ->
   name:string ->
@@ -147,7 +155,7 @@ val map_walk_steps :
   dash_from_px:float option ->
   expect_talk:bool ->
   until:Sv_rules.Walk_args.until option ->
-  wild_move:int option ->
+  wild:Sv_rules.Walk_args.wild ->
   Map_walk.game_steps
 (** The steps of a waypoint route on [map] ({!Map_walk}): wild battles fought on
     the way, none when the walk ends in a battle ({!Battle_start}). *)
@@ -155,7 +163,7 @@ val map_walk_steps :
 val retry_on_wild_battle :
   game_steps ->
   name:string ->
-  wild_move:int option ->
+  wild:Sv_rules.Walk_args.wild ->
   (unit -> (unit, Engine_run.Failure.cause) result) ->
   (unit, Engine_run.Failure.cause) result
 (** {!Walk_wild_battle.retry_over_battle}, over at most 3 wild battles. *)
@@ -165,11 +173,11 @@ val hold_steps :
   name:string ->
   by:Sv_rules.Walk_args.travel ->
   until:Sv_rules.Walk_args.until option ->
-  wild_move:int option ->
+  wild:Sv_rules.Walk_args.wild ->
   face_heading:(unit -> (unit, Engine_run.Failure.cause) result) ->
   Timed_hold.game_steps
 (** The steps of a mounted timed hold ({!Timed_hold.hold}). *)
 
 val end_steps :
-  game_steps -> name:string -> wild_move:int option -> Walk_end.game_steps
+  game_steps -> name:string -> wild:Sv_rules.Walk_args.wild -> Walk_end.game_steps
 (** The steps of a walk's end ({!Walk_end.finish}). *)

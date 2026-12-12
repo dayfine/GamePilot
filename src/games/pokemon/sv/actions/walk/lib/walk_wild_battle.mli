@@ -41,13 +41,13 @@ type game_steps = {
 
 val check_interrupt :
   game_steps ->
-  wild_move:int option ->
+  wild:Sv_rules.Walk_args.wild ->
   ride:bool ->
   expect_talk:bool ->
   unit ->
   (Map_walk.interrupt, Engine_run.Failure.cause) result
 (** When a walk or ride leaves the overworld: a wild battle, started on move
-    slot [wild_move] ({!Sv_rules.Walk_args.t}), ended ([Battle_over]); the
+    slot [wild] ({!Sv_rules.Walk_args.t}), ended ([Battle_over]); the
     expected dialog ([Talk_started], {!Talk_confirm.held} if over the
     overworld); other dialog gone through; [Error] past the time. *)
 
@@ -58,10 +58,10 @@ val clear : game_steps -> (unit, Engine_run.Failure.cause) result
 
 val retry_over_battle :
   game_steps ->
-  wild_move:int option ->
+  wild:Sv_rules.Walk_args.wild ->
   battles:int ->
   (unit -> (unit, Engine_run.Failure.cause) result) ->
   (unit, Engine_run.Failure.cause) result
 (** [f], tried again after each failure over a wild battle that is then ended
-    ({!check_interrupt}, started on move slot [wild_move]), at most [battles]
+    ({!check_interrupt}, started on move slot [wild]), at most [battles]
     times; else [f]'s failure. *)

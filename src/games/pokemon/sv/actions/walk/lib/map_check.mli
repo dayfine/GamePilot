@@ -13,6 +13,9 @@ type game_steps = {
     around:Sv_readers.Minimap_position.point * float ->
     Sv_readers.Minimap_position.match_result option;
       (** {!Sv_readers.Map_position.read_match} on the latest frame. *)
+  read_battle_menu : unit -> bool;
+      (** A wild battle's menu shows: one that began as the map closed (a
+          crowded cave), left to the walk to fight. *)
 }
 (** What the map check reads and does in the game. *)
 

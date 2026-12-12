@@ -176,3 +176,9 @@ let read_map_position_live ~log ~picture cache ~map ~around =
   | Ok reference ->
       Option.bind (map_frame ~picture ())
         (Map_position.read_match ~around reference)
+
+let on_land_live cache ~map ({ x; y } : Stick_walk.Map_leg.point) =
+  match load_reference cache ~map with
+  | Ok reference ->
+      Map_ground.on_land (Minimap_position.reference_pgm reference) ~x ~y
+  | Error _ -> None

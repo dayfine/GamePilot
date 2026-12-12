@@ -37,8 +37,12 @@ type game_steps = {
 (** What the menu steps read and do in the game. *)
 
 val back_to_overworld :
-  game_steps -> gap_ms:int -> (unit, Engine_run.Failure.cause) result
-(** [gap_ms] first, then B every [gap_ms], at most 10, until the overworld;
+  ?battle_shown:(unit -> bool) ->
+  game_steps ->
+  gap_ms:int ->
+  (unit, Engine_run.Failure.cause) result
+(** [gap_ms] first, then B every [gap_ms], at most 10, until the overworld, or a
+    wild battle [battle_shown] reads (the caller's walk fights it);
     [overworld_failed] after the tenth. *)
 
 val ensure_overworld : game_steps -> (unit, Engine_run.Failure.cause) result
