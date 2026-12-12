@@ -19,7 +19,7 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
   | Game
       ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
       | Open_menu | Ensure_overworld | Dismount | Trainer_battle _
-      | Titan_battle _ | Olive_roll | Star_barrage _ | Fly _
+      | Titan_battle _ | Olive_roll | Esp_training | Star_barrage _ | Fly _
       | Fly_to_overlapping_flypoint | Remember_moves _ | Lead_with _
       | Party_check _ | Mash_until_white_triangle _ | Mash_until_prompt _
       | Talk_refusing_choice _ | Mart _ ) ->
@@ -110,6 +110,13 @@ let star_barrage ~name ~steps:script ~lets_go_wait_ms ~end_wait_ms steps =
     (barrage_steps steps ~name)
     ~steps:script ~lets_go_wait_ms ~end_wait_ms
 
+(* Never fails: the trainer battle after it shows whether it was won. *)
+let esp_training ~(backend : Wire.backend) (steps : Walk_and_talk.game_steps) =
+  let module ET = Sv_actions.Esp_training in
+  Effects.with_probes (ET.probes ~picture:backend.viewport) (fun () ->
+      ignore (ET.run (ET.live_game_steps ~submit:steps.submit ~log:steps.log)));
+  Ok ()
+
 (* Any event but a walk may end a ride (a battle, a scene, a load): the next
    walk reads the main menu's ride row first. *)
 let after_other_event ~travel (event : Sv_engine.Plan.event) =
@@ -121,7 +128,7 @@ let mart ~name ~picture order steps =
   Sv_walk.Mart_purchase.run_in_checkpoint steps ~picture ~name order
 
 (* The game's own actions past walking and talking: battles, the Olive roll,
-   Star barrages, flights and move reminders. *)
+   ESP training, Star barrages, flights and move reminders. *)
 let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
     ~name : Sv_rules.Action.t -> _ = function
   | Trainer_battle
@@ -144,6 +151,7 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
   | Olive_roll ->
       walk_and_talk
         (Live_walk_and_talk.olive_roll ~picture:backend.viewport ~name)
+  | Esp_training -> walk_and_talk (esp_training ~backend)
   | Star_barrage { steps; lets_go_wait_ms; end_wait_ms } ->
       walk_and_talk (star_barrage ~name ~steps ~lets_go_wait_ms ~end_wait_ms)
   | Fly { zoom; route; _ } ->

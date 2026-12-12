@@ -208,6 +208,7 @@ let action_of_plan ~game:_ = function
   | "trainer_battle" -> Some Battle_decode.trainer_battle
   | "titan_battle" -> Some Battle_decode.titan_battle
   | "olive_roll" -> Some (no_args_action T.Action.Olive_roll)
+  | "esp_training" -> Some (no_args_action T.Action.Esp_training)
   | "star_barrage" -> Some Barrage_decode.star_barrage
   | "fly" -> Some fly
   (* No args: fly to the flypoint the player stands at, as the fork's walks

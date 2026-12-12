@@ -1,0 +1,57 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "The fork's checkpoint 84 (PokemonSV_AutoStory_Segment_32.cpp): into the Gym, Nemona's talk, the receptionist",
+    "notes": "Draft. From below Alfornada Gym's doors, where 12.05 ends, walks across the plaza into the Gym, clears Nemona's talk and talks to the receptionist. Ends in the Gym's lobby."
+  },
+  "checkpoint": {
+    "id": "12.06-alfornada-gym-reception",
+    "title": "Alfornada Gym reception",
+    "events": [
+      {
+        "id": "walk_into_gym",
+        "kind": "walk",
+        "why": "on foot across the plaza into the Gym's doors, north-north-west of 12.05's end, as the fork's last push (0.225 rad); the minimap's Gym icon is half under the story marker here, so the doors are not found by it",
+        "args": {
+          "legs": [
+            [345.0, 0]
+          ],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "nemona_talk",
+        "kind": "mash_until_overworld",
+        "why": "Nemona's talk inside the Gym, as the fork's clear_dialog to the overworld; A then B so she is not talked to again",
+        "args": {
+          "b_after_a": true,
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "talk_receptionist",
+        "kind": "walk",
+        "why": "forward pressing A to the receptionist, as the fork's walk_forward_until_dialog spamming A",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "after_receptionist",
+        "kind": "mash_until_overworld",
+        "why": "her talk (the Gym test is Dendra's ESP training outside), as the fork's clear_dialog to the overworld; B only, so a queued A does not talk to her again",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
