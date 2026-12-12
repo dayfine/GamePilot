@@ -1,11 +1,9 @@
-(* A read off the line or in the sea is never a position, minimap or map
-   check: the ride moves only from two agreeing reads on the line. Each hold
-   aims [step_px] ahead on the line and is sized at the full ride's speed, so
-   it covers at most [step_px] whatever the tilt does. The left stick points
-   the hold off the camera's heading, as a player would, so the camera never
-   turns (unless the N does not read). A hold never aims past the next point,
-   so a short leg round a signpost is ridden, not cut. A hold that moves
-   nothing steps aside; one with no fix after it, a few short blind steps. *)
+(* Each hold aims [step_px] ahead on the line ({!Steady_fix} says where the
+   ride is) and is sized at the ride's speed at the steady tilt. The left
+   stick points it off the camera's heading, as a player would, so the camera
+   never turns (unless the N does not read). A hold never aims past the next
+   point, so a short leg round a signpost is ridden, not cut. A hold that
+   moves nothing steps aside; one with no fix after it, a few blind steps. *)
 
 module Leg = Stick_walk.Map_leg
 
@@ -19,22 +17,15 @@ type game_steps = {
 
 type points = { names : string list; steps : game_steps }
 
-(* TODO: calibrate on the console: the ride's speed at this tilt. *)
 let tilt = 0.5
-let step_px = 20.
-let band_px = 12.
-let agree_px = 6.
-let reads_per_fix = 8
 
-(* Map checks third and seventh: a standing minimap misread meets another
-   reader. *)
-let map_check_at = [ 3; 7 ]
+(* The ride's speed at [tilt], the median measured. *)
+let tilt_speed = 5.3
+let step_px = 15.
 
-(* Map check reads within this of the hint (the ride stands). *)
-let map_check_radius_px = 40.
-
-(* The hold budget counts on a quarter step a hold, should the tilt slow the
-   ride that much. *)
+(* The hold budget counts on a quarter step a hold: holds sized at
+   [tilt_speed] cover about their aim, but the last holds onto each point are
+   short and a hold may be blocked. *)
 let slowest_share = 0.25
 let least_progress_px = step_px *. slowest_share
 let spare_holds = 8
@@ -52,9 +43,10 @@ let aside_px = 8.
    ridge the point is where to be. *)
 let arrive_px = 3.
 
-(* Holds are sized at the full ride's speed: at the reduced tilt they cover
-   less, never more. *)
-let physics = Map_walk.ride_physics
+(* Holds are sized, and their ends reckoned, at [tilt_speed]. *)
+let physics =
+  { Map_walk.ride_physics with speed = tilt_speed; arrive_within = arrive_px }
+
 let ms_per_s = 1000.
 
 let aside_ms =
@@ -66,62 +58,11 @@ type ride = {
   name : string;
   route : Route_course.t;
   waypoints : Leg.waypoint array;
+  stretch : Steady_fix.stretch;
 }
 
 let log r line = r.walk.log ("SV " ^ r.name ^ ": steady: " ^ line)
 let point_text p = Walk_reads.point_text (Some p)
-
-(* Why a read is no position: off the line, or in the sea. *)
-let refused r (p : Leg.point) =
-  let off = Route_course.off_route_px r.route p in
-  if off > band_px then Some (Printf.sprintf "%.0f px off the route" off)
-  else
-    match r.steps.on_land p with
-    | Some false -> Some "in the sea on the map"
-    | Some true | None -> None
-
-let read_on_map r ~hint =
-  match r.walk.read_on_map ~around:(hint, map_check_radius_px) with
-  | Ok p -> Ok (Some p)
-  | Error (c : Engine_run.Failure.cause) when Walk_reads.stops_walk c.code ->
-      Error c
-  | Error c ->
-      log r ("the map check failed (" ^ c.code ^ ").");
-      Ok None
-
-let read r ~hint i =
-  if List.mem i map_check_at then read_on_map r ~hint
-  else r.walk.read_position ~last:(Some hint)
-
-let no_fix r ~hint =
-  Engine_run.Failure.cause "steady_no_fix"
-    (Printf.sprintf
-       "SV %s: no two of %d reads near %s agree on the route's line; the ride \
-        stays put rather than ride off it. Reload the save made at the \
-        checkpoint's start and run it again."
-       r.name reads_per_fix (point_text hint))
-
-(* A read taken when it agrees with an earlier one taken. *)
-let rec fix r ~hint ~taken i =
-  if i > reads_per_fix then Error (no_fix r ~hint)
-  else
-    let* p = read r ~hint i in
-    match p with
-    | None ->
-        r.walk.wait_ms Walk_reads.retry_wait_ms;
-        fix r ~hint ~taken (i + 1)
-    | Some p -> on_read r ~hint ~taken i p
-
-and on_read r ~hint ~taken i p =
-  match refused r p with
-  | Some why ->
-      log r (Printf.sprintf "read %s is %s: not a position." (point_text p) why);
-      r.walk.wait_ms Walk_reads.retry_wait_ms;
-      fix r ~hint ~taken (i + 1)
-  | None when List.exists (fun q -> Walk_reads.distance p q <= agree_px) taken
-    ->
-      Ok p
-  | None -> fix r ~hint ~taken:(p :: taken) (i + 1)
 
 (* The point a hold aims at: [step_px] ahead on the line, but never past the
    next point to pass, so a short leg (round a signpost) is ridden, not cut. *)
@@ -130,11 +71,12 @@ let aim r k pos =
   if Walk_reads.distance pos pin <= step_px then pin
   else Route_course.ahead r.route k pos ~ahead_px:step_px
 
-(* The next hold from [pos]: toward the point it aims at. *)
+(* The next hold from [pos]: toward the point it aims at. The heading, the
+   px it covers and the ms held. *)
 let hold_toward ?(most_px = step_px) (pos : Leg.point) (target : Leg.point) =
   let px = Float.min most_px (Walk_reads.distance pos target) in
   let ms = px /. physics.speed *. ms_per_s in
-  (Leg.bearing pos target, int_of_float (Float.round ms))
+  (Leg.bearing pos target, px, int_of_float (Float.round ms))
 
 let log_hold r k pos target ~heading ~hold_ms =
   log r
@@ -195,17 +137,23 @@ let rec go r pos (at : progress) =
       (Map_walk_failure.off_target ~name:r.name r.waypoints.(passed) (Some pos))
   else
     let target = aim r passed pos in
-    let heading, hold_ms = hold_toward pos target in
+    let heading, px, hold_ms = hold_toward pos target in
     log_hold r passed pos target ~heading ~hold_ms;
     let* held_ms = hold_along r ~heading ~hold_ms in
-    let hint = Dead_reckoning.reckon physics pos ~heading ~hold_ms:held_ms in
+    let near : Steady_fix.near =
+      {
+        hint = Dead_reckoning.reckon physics pos ~heading ~hold_ms:held_ms;
+        last = Some pos;
+        reach = px;
+      }
+    in
     let* intr = r.walk.check_interrupt () in
     let check =
       if Walk_reads.distance pos target >= min_judged_px then
         Moved_from (pos, heading)
       else Unchecked
     in
-    after_hold r pos ~hint ~check
+    after_hold r pos near ~check
       { at with passed; holds_left = at.holds_left - 1 }
       intr
 
@@ -221,11 +169,15 @@ and step_aside r pos ~heading at =
           %.0f deg."
          (point_text pos) at.blocked max_blocked side);
     let* held_ms = hold_along r ~heading:side ~hold_ms:aside_ms in
-    let hint =
-      Dead_reckoning.reckon physics pos ~heading:side ~hold_ms:held_ms
+    let near : Steady_fix.near =
+      {
+        hint = Dead_reckoning.reckon physics pos ~heading:side ~hold_ms:held_ms;
+        last = Some pos;
+        reach = aside_px;
+      }
     in
     let* intr = r.walk.check_interrupt () in
-    after_hold r pos ~hint ~check:Unchecked at intr
+    after_hold r pos near ~check:Unchecked at intr
 
 and after_fix r next ~check at =
   match check with
@@ -234,26 +186,28 @@ and after_fix r next ~check at =
   | Moved_from _ -> go r next { at with blocked = 0 }
   | Unchecked -> go r next at
 
-and after_hold r pos ~hint ~check at = function
+and after_hold r pos near ~check at = function
   | Map_walk.Talk_started | Battle_started -> Ok (pos, true)
   | Battle_over when at.resumes >= Map_walk.max_resumes ->
       Error
         (Map_walk_failure.interrupted ~name:r.name r.waypoints.(at.passed)
            ~resumes:at.resumes)
   | Battle_over ->
-      let* pos = fix r ~hint ~taken:[] 1 in
+      let* pos = Steady_fix.fix r.stretch near in
       go r pos { at with resumes = at.resumes + 1; blocked = 0 }
   | Continue -> (
-      match fix r ~hint ~taken:[] 1 with
+      match Steady_fix.fix r.stretch near with
       | Ok next -> after_fix r next ~check { at with blind = 0 }
       | Error (c : Engine_run.Failure.cause)
         when c.code = "steady_no_fix" && at.blind < blind.most_steps ->
-          blind_step r ~reckoned:hint at
+          blind_step r near at
       | Error c -> Error c)
 
 (* No two reads agree: one short step from the reckoned position toward the
-   point it aims at, then read again. *)
-and blind_step r ~reckoned at =
+   point it aims at, then read again, as far from the last fix as all the
+   holds since could carry the ride. *)
+and blind_step r (near : Steady_fix.near) at =
+  let reckoned = near.hint in
   let at = { at with blind = at.blind + 1 } in
   let k =
     min
@@ -261,16 +215,24 @@ and blind_step r ~reckoned at =
       (Route_course.points r.route - 1)
   in
   let target = aim r k reckoned in
-  let heading, hold_ms = hold_toward ~most_px:blind.most_px reckoned target in
+  let heading, px, hold_ms =
+    hold_toward ~most_px:blind.most_px reckoned target
+  in
   log r
     (Printf.sprintf
        "no fix; blind step %d of %d from the reckoned %s, heading %.1f, hold \
         %d ms."
        at.blind blind.most_steps (point_text reckoned) heading hold_ms);
   let* held_ms = hold_along r ~heading ~hold_ms in
-  let hint = Dead_reckoning.reckon physics reckoned ~heading ~hold_ms:held_ms in
+  let near =
+    {
+      near with
+      hint = Dead_reckoning.reckon physics reckoned ~heading ~hold_ms:held_ms;
+      reach = near.reach +. px;
+    }
+  in
   let* intr = r.walk.check_interrupt () in
-  after_hold r reckoned ~hint ~check:Unchecked { at with passed = k } intr
+  after_hold r reckoned near ~check:Unchecked { at with passed = k } intr
 
 let holds_for route from =
   let px =
@@ -279,16 +241,19 @@ let holds_for route from =
   int_of_float (Float.ceil (px /. least_progress_px)) + spare_holds
 
 let ride walk steps ~name ~prev ~from waypoints =
-  let route =
-    Route_course.make
-      ~physics:{ physics with arrive_within = arrive_px }
-      ~prev waypoints
+  let route = Route_course.make ~physics ~prev waypoints in
+  let stretch : Steady_fix.stretch =
+    { walk; on_land = steps.on_land; name; route }
   in
-  let r = { walk; steps; name; route; waypoints = Array.of_list waypoints } in
+  let r =
+    { walk; steps; name; route; waypoints = Array.of_list waypoints; stretch }
+  in
   log r
     (Printf.sprintf "%d points from %s." (List.length waypoints)
        (point_text from));
-  let* pos = fix r ~hint:from ~taken:[] 1 in
+  let* pos =
+    Steady_fix.fix r.stretch { hint = from; last = None; reach = 0. }
+  in
   go r pos
     {
       passed = Route_course.nearest_segment route pos;

@@ -137,8 +137,10 @@ and destination list, comes with the first program that flies.
   runs along a narrow stretch, such as a ridge over the sea, where minimap and map reads jump
   25 to 100 px and a long hold from a bad one rides into the water (`Steady_ride`). A run of
   steady waypoints is not steered: the ride stands and reads until two reads agree, each near the
-  route's line and not in the sea by the map's reference (`Map_ground` decides land or sea); a
-  map check counts as one read and is refused the same way. From that fix it aims a short step
+  route's line, not in the sea by the map's reference (`Map_ground` decides land or sea), and no
+  farther from the last fix than the holds since could carry the ride plus 10 px (a read
+  farther than that is a misread, even on the line); a map check counts as one read and is
+  refused the same way. From that fix it aims a short step
   ahead on the line, never past the next point, and holds the left stick at a reduced tilt,
   pointed at the target relative to the camera's heading, as a player would: the camera stays
   put, and turns toward the target only when the minimap's N does not read. A steady point is
@@ -147,9 +149,8 @@ and destination list, comes with the first program that flies.
   after a few blocked holds in a row. When no two reads agree after a hold, it takes up to three
   short blind steps from the reckoned position, each of at most 10 px, reading after each; only
   then does it fail `steady_no_fix`. The first fix, and the fix after a wild battle, take no
-  blind step: they fail `steady_no_fix` at once. The ride's speed at the reduced tilt is not
-  measured yet; holds are sized at the full ride's speed, so they fall short rather than
-  overshoot.
+  blind step: they fail `steady_no_fix` at once. Holds are sized at the ride's speed at the
+  reduced tilt, the median measured, and cover at most 15 px each.
 
 ## The fallback
 

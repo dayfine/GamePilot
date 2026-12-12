@@ -1934,9 +1934,10 @@ module Steered = struct
     ignore (walk_ridge c : (unit, Engine_run.Failure.cause) result);
     assert_that (max_off_ridge c) (gt (module Float_order) 30.)
 
-  (* The ride's speed at the steady tilt in the fake: half the full ride's,
-     a guess (Steady_ride.tilt is not yet calibrated). *)
-  let steady_speed = Sv_walk.Map_walk.ride_physics.speed /. 2.
+  (* The ride's speed at the steady tilt in the fake: as measured on console
+     A (12.02 on Violet, 105 steady holds of 400 ms or more: median 5.3 px/s,
+     5.4 for holds of 1 s or more). *)
+  let steady_speed = 5.3
 
   (* The stick at [stick_deg] off the camera moves the player that way; the
      camera stays where it is. The N reads unless [no_north]. *)
@@ -2103,7 +2104,8 @@ module Steered = struct
     near_end c icon_stretch
 
   (* A long stretch of pulled reads: at most three blind steps, then
-     [steady_no_fix], the ride not far past where the reads went. *)
+     [steady_no_fix], the ride not far past where the reads went: at most a
+     hold and three blind steps of 10 px. *)
   let test_steady_blind_steps_are_bounded _ =
     let c = console { x = 0.; y = 0. } in
     assert_that
@@ -2112,10 +2114,69 @@ module Steered = struct
          (field
             (fun (f : Engine_run.Failure.cause) -> f.code)
             (equal_to "steady_no_fix")));
-    assert_that c.at.x (le (module Float_order) 75.)
+    assert_that c.at.x
+      (le (module Float_order) (40. +. Sv_walk.Steady_ride.step_px +. 30.))
+
+  (* Holds sized at the steady tilt's speed cover about what they aim at, a
+     step each: a 120 px straight stretch takes few more holds than it has
+     steps. *)
+  let test_steady_holds_cover_their_step _ =
+    let c = console { x = 0.; y = 0. } in
+    assert_that
+      (walk_past_icons ~x0:infinity ~x1:infinity c)
+      (is_ok_and_holds (equal_to ()));
+    near_end c icon_stretch;
+    assert_that c.holds
+      (le
+         (module Int_order)
+         (int_of_float (Float.ceil (120. /. Sv_walk.Steady_ride.step_px)) + 2))
+
+  let contains part line =
+    let n = String.length part in
+    let rec at i =
+      i + n <= String.length line && (String.sub line i n = part || at (i + 1))
+    in
+    at 0
+
+  (* 12.02 on the ridge (Violet testing-51): past the bend, two minimap reads
+     agree on a spot by the route's start, 60 px and more behind the ride but
+     on the line. The ride refuses them, as no hold covers that much, and
+     goes on along the ridge. *)
+  let test_steady_refuses_a_jump_back _ =
+    let c = console { x = 0.; y = 0. } in
+    let lines = ref [] in
+    let jumps = ref 0 in
+    let read_jumping ~last:_ =
+      if c.at.x >= 140. && !jumps < 2 then (
+        incr jumps;
+        Ok (Some ({ x = 62.; y = 0. } : Leg.point)))
+      else Ok (Some c.at)
+    in
+    let walk_steps =
+      {
+        (ridge_map_steps c) with
+        read_position = read_jumping;
+        read_on_map = (fun ~around:_ -> Ok c.at);
+        log = (fun l -> lines := l :: !lines);
+      }
+    in
+    assert_that
+      (Sv_walk.Steered_route.walk_route ~steady:(ridge_steady c) walk_steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~name:"test" ~by:Ride ridge)
+      (is_ok_and_holds (equal_to ()));
+    assert_that !jumps (equal_to 2);
+    assert_that (max_off_ridge c) (le (module Float_order) ridge_half_px);
+    assert_that
+      (List.exists (contains "px from the last fix: not a position") !lines)
+      (equal_to true);
+    near_end c ridge
 
   let tests =
     [
+      "steady holds cover their step" >:: test_steady_holds_cover_their_step;
+      "a steady ride refuses a read that jumps back along the route"
+      >:: test_steady_refuses_a_jump_back;
       "a steady ride takes short blind steps past a stretch of misreads"
       >:: test_steady_blind_steps_past_icons;
       "a steady ride's blind steps are bounded"
