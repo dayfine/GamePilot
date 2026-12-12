@@ -2,19 +2,9 @@
     [run_esp_training] in
     [VideoGames/PokemonSV/Programs/Farming/PokemonSV_ESPTraining.cpp] in the
     fork, which AutoStory calls once per gym trainer
-    ([PokemonSV_AutoStory_Segment_32.cpp], checkpoint 84).
-
-    Each round, as the fork: wait up to 15 s for Dendra's speech bubble (none:
-    the minigame is over, the run ends); wait up to 5 s for the emotion in it;
-    answer it (red X, yellow A, blue B, green Y; grey, the round changing, B);
-    wait up to 1 s for the answer to show pressed and press again if it does
-    not; then wait up to 15 s for the bubble to vanish before the next emotion.
-    No emotion read in 5 s ends the run after that round's press, as the fork's
-    loop does (its default answer X pressed once more). Presses are held 80 ms
-    with 400 ms after, the fork's timings.
-
-    The fork's run never fails: what follows it (a trainer battle) shows whether
-    it won. This returns [Ok] the same way, after logging what it answered. *)
+    ([PokemonSV_AutoStory_Segment_32.cpp], checkpoint 84). It answers each
+    emotion Dendra shouts until no bubble comes, and never fails, as the fork's:
+    the trainer battle that follows shows whether it won. *)
 
 type game_steps = {
   await_bubble : timeout_ms:int -> bool;
