@@ -7,6 +7,11 @@
   gamepilot.pokemon_battle
   gamepilot.frlg_battle))
 
+(test
+ (name test_rival_teams)
+ (modules test_rival_teams)
+ (libraries gamepilot.table_test gamepilot.frlg_battle))
+
 (rule
  (copy
   ../../readers/test/fixtures/battle.mgba.probes.jsonl

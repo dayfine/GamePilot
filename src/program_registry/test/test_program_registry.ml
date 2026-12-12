@@ -280,6 +280,18 @@ let () =
         (fun () ->
           options_for (Some "frlg.sevii_story") [ ("sweeper", "charizard") ])
         "ok sweeper=charizard";
+      case "options: frlg.autostory defaults to squirtle"
+        (fun () -> options_for (Some "frlg.autostory") [])
+        "ok starter=squirtle";
+      case "options: frlg.autostory accepts charmander"
+        (fun () ->
+          options_for (Some "frlg.autostory") [ ("starter", "charmander") ])
+        "ok starter=charmander";
+      case "options: frlg.autostory refuses invalid starter"
+        (fun () ->
+          options_for (Some "frlg.autostory") [ ("starter", "pikachu") ])
+        "error: --options starter=pikachu: starter is bulbasaur | charmander | \
+         squirtle";
       case "options: frlg.mail_glitch defaults to blastoise and blizzard"
         (fun () -> options_for (Some "frlg.mail_glitch") [])
         "ok sweeper=blastoise depleted-move=blizzard";
