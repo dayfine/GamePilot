@@ -77,27 +77,34 @@ puzzles, Fly, Cut, and gift saves are starter-independent. What is not:
 
 ## Elite Four and Champion: completely different calcs
 
-Blastoise's League plan (Surf / Blizzard / Bite + Torrent + X Specials) does not carry over at all;
-Charizard inverts almost every matchup and needs a fresh `PokemonSimulation` study (entry level,
-moveset, PP budget, X-item budget, `foe_threats`, `foe_stats`, and whether Blaze is modelled like
-Torrent in `setup_battle_args.ml`):
+A 73-battle `PokemonSimulation` study mirroring the Pokeguy Squirtle benchmark lives in
+[`PokemonSimulation/docs/battles/charmander-conditions.md`](https://github.com/dayfine/PokemonSimulation/blob/frlg/charmander-study/docs/battles/charmander-conditions.md)
+([PokemonSimulation#136](https://github.com/dayfine/PokemonSimulation/pull/136), dataset in
+`data/runs/charmander-firered/`): every battle in route order with EXP, level, moves, entry HP,
+A/B/C battle style, long-map trainer series, and sensitivity sweeps.
 
-- **Lorelei (Water/Ice):** No longer a safe Torrent/X-Special setup. Dewgong, Cloyster, Slowbro,
-  and Lapras take neutral or resisted damage from Fire and threaten 2× Water hits; Charizard needs
-  its own setup and coverage line (e.g. Brick Break / Earthquake + X Attack / X Special / X Speed
-  and heal/status thresholds).
-- **Bruno (Rock/Fighting):** Both Onix carry Rock moves (4× on Charizard, plus Roar on Onix #1),
-  so Charizard cannot stall on Onix #1 for setup the way Blastoise does. Needs a clean OHKO on
-  Onix (Earthquake / Brick Break / overleveled Flamethrower) and setup on Hitmonchan or a
-  no-setup sweep.
-- **Agatha (Ghost/Poison):** Favorable with Flamethrower and Earthquake, but still needs Guard
-  Spec and status-cure rules for Double Team, Hypnosis, and Confuse Ray.
-- **Lance (Dragon/Flying):** Gyarados, Dragonair, Dragonite, and Aerodactyl all resist Fire, and
-  Aerodactyl outspeeds with 4× AncientPower. Needs Dragon Claw (TM02, Special in Gen 3) plus an
-  X-Speed / X-Special plan and a reliable Aerodactyl answer.
-- **Champion Blue (`*Squirtle` team):** Pidgeot, Alakazam, Rhydon, Exeggutor, Arcanine, Blastoise.
-  Rhydon (4× Rock) and Blastoise (2× Hydro Pump / Rain Dance) are completely different threats from
-  Venusaur and need their own setup/KO calcs.
+Its main measured findings:
+
+- **Reordered early/mid-game clears cleanly:** Early **Erika** (100.0%), **Surge** with Dig
+  (100.0%), **Hideout Giovanni** (100.0%), **Tower Rival** (100.0%), **Silph Giovanni** (100.0%),
+  **Sabrina** (100.0%), **Koga** (88.6%), **Blaine** (89.4%), and **Silph Rival** (91.8%) all
+  pass on solo Charizard.
+- **Brock & Misty:** Lv13–14 Charmander loses heavily to Onix's Rock Tomb, while **Lv16 Charmeleon
+  hits 100.0%** (60/60). Reordered **Misty** at Lv28–32 stays 53–65% solo against Starmie's Water
+  Pulse + Recover, so bringing Route 24/25 **Oddish** (already caught for Cut) is the cleanest fix.
+- **Viridian Gym & Elite Four cannot reuse Blastoise's Lv51–55 solo X-item plan:** Baseline
+  Lv50–55 Charizard under the current A/B/C policy hits hard walls at **Lorelei** (5.0%; 30–34%
+  even at Lv62 because Dewgong/Slowbro/Lapras resist Fire and hit 2× with Surf), **Bruno** (17.8%;
+  lead Onix has 4× Rock Tomb + Roar; 65% at Lv59), **Giovanni** (29.8%; lead Rhyhorn 4× Rock
+  Blast), **Lance** (5.8% at Lv53, jumping to **78.8% at Lv61** once `+4 SpA` Dragon Claw OHKOs
+  Aerodactyl), and **Champion Blue** (29.0% at Lv55; 35.0% at Lv60 against Blastoise's Hydro
+  Pump). Reaching 95%+ on the League requires one of:
+  - **Sunny Day (TM11, Safari Zone) + SolarBeam (TM22, Mansion)** in `planning.py` (halves Water
+    damage, 1-turn 120 BP Grass hits Rhyhorn/Onix 4× and Lorelei/Blastoise 2×, boosts
+    Flamethrower 1.5×),
+  - a **second attacker** (e.g. Silph Co. **Lapras** with Surf/Ice Beam/Thunderbolt, which also
+    covers Surf/Strength/Waterfall, or **Zapdos**), or
+  - a **higher League entry level (Lv63–66+)** plus a KO-Onix-before-setup rule on Bruno.
 
 ## Plan
 
