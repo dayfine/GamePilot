@@ -5,7 +5,7 @@
    the hold off the camera's heading, as a player would, so the camera never
    turns (unless the N does not read). A hold never aims past the next point,
    so a short leg round a signpost is ridden, not cut. A hold that moves
-   nothing steps aside before the ride goes on. *)
+   nothing steps aside; one with no fix after it, a few short blind steps. *)
 
 module Leg = Stick_walk.Map_leg
 
@@ -26,38 +26,31 @@ let band_px = 12.
 let agree_px = 6.
 let reads_per_fix = 8
 
-(* The fix's reads: map checks third and seventh, so that one standing
-   misread on the minimap meets a reader of its own. *)
+(* Map checks third and seventh: a standing minimap misread meets another
+   reader. *)
 let map_check_at = [ 3; 7 ]
 
 (* Map check reads within this of the hint (the ride stands). *)
 let map_check_radius_px = 40.
 
-(* The fewest px a hold is counted on to cover, for the stretch's hold
-   budget: a quarter of a step, should the tilt slow the ride that much. *)
+(* The hold budget counts on a quarter step a hold, should the tilt slow the
+   ride that much. *)
 let slowest_share = 0.25
 let least_progress_px = step_px *. slowest_share
 let spare_holds = 8
 
-(* A hold whose fix lies within this of the fix before it moved nothing:
-   something the map does not show (a signpost, a rock) is in the way. *)
+(* A hold meant to go [min_judged_px] or more whose fix lies within
+   [stall_px] of where it began is blocked (a signpost, a rock); after
+   [max_blocked] of them in a row, each with a step aside of at most
+   [aside_px], the ride fails. *)
 let stall_px = 2.
-
-(* Only a hold meant to go this far is judged: at a slower tilt a shorter
-   one may move less than [stall_px] and still be free. *)
 let min_judged_px = 6.
-
-(* A steady point is passed within its own radius, or this if smaller, not
-   the full ride's wider arrival: on a ridge the point is where to be. *)
-let arrive_px = 3.
-
-(* Blocked holds in a row, each followed by a step aside, before the ride
-   fails rather than press on. *)
 let max_blocked = 3
-
-(* A step aside: a short hold sized at the full ride's speed, so it goes at
-   most this far, about two thirds of it across the ridge. *)
 let aside_px = 8.
+
+(* A steady point is passed within its own radius, or this if smaller: on a
+   ridge the point is where to be. *)
+let arrive_px = 3.
 
 (* Holds are sized at the full ride's speed: at the reduced tilt they cover
    less, never more. *)
@@ -138,8 +131,8 @@ let aim r k pos =
   else Route_course.ahead r.route k pos ~ahead_px:step_px
 
 (* The next hold from [pos]: toward the point it aims at. *)
-let hold_toward (pos : Leg.point) (target : Leg.point) =
-  let px = Float.min step_px (Walk_reads.distance pos target) in
+let hold_toward ?(most_px = step_px) (pos : Leg.point) (target : Leg.point) =
+  let px = Float.min most_px (Walk_reads.distance pos target) in
   let ms = px /. physics.speed *. ms_per_s in
   (Leg.bearing pos target, int_of_float (Float.round ms))
 
@@ -149,6 +142,13 @@ let log_hold r k pos target ~heading ~hold_ms =
        r.waypoints.(k).name (point_text pos) (point_text target) heading hold_ms)
 
 let full_turn_deg = 360.
+
+(* With no fix after a hold, a few short steps on the reckoned position,
+   all of them together within a ridge's misread patch
+   (icons on the minimap). *)
+type blind = { most_px : float; most_steps : int }
+
+let blind = { most_px = 10.; most_steps = 3 }
 
 (* [deg] turned into 0 to under 360, clockwise. *)
 let clockwise_deg deg =
@@ -173,6 +173,7 @@ type progress = {
   holds_left : int;
   resumes : int;
   blocked : int;  (** blocked holds in a row *)
+  blind : int;  (** blind steps in a row *)
 }
 
 (* After a hold that moves, the next fix is checked against where it began
@@ -182,10 +183,8 @@ type stall_check = Moved_from of Leg.point * float | Unchecked
 let blocked_failure r pos =
   Engine_run.Failure.cause "steady_blocked"
     (Printf.sprintf
-       "SV %s: the steady ride is blocked at %s: %d holds in a row \
-        moved         nothing, each followed by a step aside. Reload the save \
-        made at the         checkpoint's start; the plan may need a point \
-        around what is in the         way."
+       "SV %s: blocked at %s, %d holds in a row moved nothing despite stepping \
+        aside. Reload; the plan may need a point round the obstacle."
        r.name (point_text pos) (max_blocked + 1))
 
 let rec go r pos (at : progress) =
@@ -244,9 +243,34 @@ and after_hold r pos ~hint ~check at = function
   | Battle_over ->
       let* pos = fix r ~hint ~taken:[] 1 in
       go r pos { at with resumes = at.resumes + 1; blocked = 0 }
-  | Continue ->
-      let* next = fix r ~hint ~taken:[] 1 in
-      after_fix r next ~check at
+  | Continue -> (
+      match fix r ~hint ~taken:[] 1 with
+      | Ok next -> after_fix r next ~check { at with blind = 0 }
+      | Error (c : Engine_run.Failure.cause)
+        when c.code = "steady_no_fix" && at.blind < blind.most_steps ->
+          blind_step r ~reckoned:hint at
+      | Error c -> Error c)
+
+(* No two reads agree: one short step from the reckoned position toward the
+   point it aims at, then read again. *)
+and blind_step r ~reckoned at =
+  let at = { at with blind = at.blind + 1 } in
+  let k =
+    min
+      (Route_course.passed r.route at.passed reckoned)
+      (Route_course.points r.route - 1)
+  in
+  let target = aim r k reckoned in
+  let heading, hold_ms = hold_toward ~most_px:blind.most_px reckoned target in
+  log r
+    (Printf.sprintf
+       "no fix; blind step %d of %d from the reckoned %s, heading %.1f, hold \
+        %d ms."
+       at.blind blind.most_steps (point_text reckoned) heading hold_ms);
+  let* held_ms = hold_along r ~heading ~hold_ms in
+  let hint = Dead_reckoning.reckon physics reckoned ~heading ~hold_ms:held_ms in
+  let* intr = r.walk.check_interrupt () in
+  after_hold r reckoned ~hint ~check:Unchecked { at with passed = k } intr
 
 let holds_for route from =
   let px =
@@ -271,4 +295,5 @@ let ride walk steps ~name ~prev ~from waypoints =
       holds_left = holds_for route pos;
       resumes = 0;
       blocked = 0;
+      blind = 0;
     }

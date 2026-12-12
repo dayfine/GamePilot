@@ -58,5 +58,5 @@ val ride :
   (Stick_walk.Map_leg.point * bool, Engine_run.Failure.cause) result
 (** Ride from [from] (a hint) through the points, each in turn, the stick
     pointed off the camera's heading: the last fix, and whether a talk or battle
-    stopped the walk. [steady_no_fix] when no two reads agree on the line;
-    [steady_blocked] after {!max_blocked} step-asides that did not help. *)
+    stopped the walk. [steady_no_fix] when reads disagree after a few short
+    blind steps; [steady_blocked] after {!max_blocked} useless step-asides. *)
