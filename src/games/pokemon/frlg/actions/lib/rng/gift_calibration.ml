@@ -12,13 +12,17 @@ let parity_csf ~frame_model ~ingame_offset =
   | Some m -> Wild_rng_plan.parity_csf_offset ~ingame_offset m
   | None -> 0.0
 
-let start ?saved_csf_offset ~frame_model ~boot_offset_ms ~ingame_offset () =
+let start ?persistence ~frame_model ~boot_offset_ms ~ingame_offset () =
+  let calibrator =
+    Rng_miss_calibration.carried_calibrator persistence
+      ~used_boot_offset_ms:boot_offset_ms ~used_ingame_offset:ingame_offset
+  in
   let csf_offset =
-    match saved_csf_offset with
+    match Rng_miss_calibration.saved_csf persistence with
     | Some csf -> csf
     | None -> parity_csf ~frame_model ~ingame_offset
   in
-  { calibrator = RC.empty; boot_offset_ms; ingame_offset; csf_offset }
+  { calibrator; boot_offset_ms; ingame_offset; csf_offset }
 
 let boot_offset_ms t = t.boot_offset_ms
 let ingame_offset t = t.ingame_offset

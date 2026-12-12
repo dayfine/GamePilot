@@ -45,16 +45,27 @@ type persistence = {
   press_sequence : Frlg_rng.Switch_rng_calibration.press_sequence;
       (** The presses the attempt timed, whose in-game offset the corrections
           update; the console's boot offset is shared. *)
-  saved_csf_offset : float option;
-      (** The sequence's CSF offset as the console's calibration saved it
-          ({!Frlg_rng.Switch_rng_calibration.csf_offset}), where the run starts;
-          [None] starts from the in-game offset's parity. A rolling estimate
-          that moves the CSF saves it there. *)
+  saved_entry : Frlg_rng.Switch_rng_calibration.entry option;
+      (** The console's calibration as the run loaded it; [None] when it has
+          none. The run starts from its CSF offset ({!saved_csf}) and its misses
+          ({!carried_calibrator}). *)
 }
 (** Where a Switch run saves its corrections. *)
 
 val saved_csf : persistence option -> float option
-(** [saved_csf_offset] of a Switch run's persistence; [None] without one. *)
+(** The sequence's CSF offset as the console's calibration saved it
+    ({!Frlg_rng.Switch_rng_calibration.csf_offset}), where the run starts;
+    [None] (no persistence, or none saved) starts from the in-game offset's
+    parity. A rolling estimate that moves the CSF saves it there. *)
+
+val carried_calibrator :
+  persistence option ->
+  used_boot_offset_ms:int ->
+  used_ingame_offset:int ->
+  Frlg_rng.Rolling_calibrator.t
+(** The rolling window a Switch run starts from: the misses the console's
+    calibration kept for the sequence, at the run's first offsets
+    ([used_boot_offset_ms], [used_ingame_offset]); empty without persistence. *)
 
 type correction = {
   calibrator : Frlg_rng.Rolling_calibrator.t;
@@ -85,5 +96,6 @@ val report_and_calibrate :
   Frlg_rng.Rng_miss_search.observation ->
   (Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate) option
 (** Logs the observation and miss report. Uses the closest hit to correct the
-    timing, optionally persisting the resulting change. Returns [None] when no
-    hit is found or the rolling correction rejects the hit as an outlier. *)
+    timing, optionally persisting the resulting change and the accepted miss
+    (the console's miss history keeps the rolling window). Returns [None] when
+    no hit is found or the rolling correction rejects the hit as an outlier. *)

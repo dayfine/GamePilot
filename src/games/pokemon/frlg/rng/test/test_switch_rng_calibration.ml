@@ -1,5 +1,6 @@
-(* Typed R28 unit tests for Frlg_rng.Switch_rng_calibration: the version 2
-   JSON codec (one in-game offset per press sequence), the version 1
+(* Typed R28 unit tests for Frlg_rng.Switch_rng_calibration: the version 3
+   JSON codec (one in-game offset per press sequence; the miss history is in
+   test_rng_miss_history), the version 1
    migration, validation errors, pure refine_offset and refine_timing math per
    press sequence (including 16-bit wraparound), Rng_timings.calibrations
    conversion, and file load/save/miss persistence under a temporary
@@ -23,6 +24,7 @@ let entry_a : C.entry =
     seed_shift = 0x0008;
     ingame_offsets = [ (Wild, -22); (Static_poke_flute, 3) ];
     csf_offsets = [];
+    miss_history = [];
     updated_at = "2026-11-27T00:00:00Z";
   }
 
@@ -32,6 +34,7 @@ let entry_b : C.entry =
     seed_shift = 0xfffc;
     ingame_offsets = [ (Gift, 4); (Static_talk, 2) ];
     csf_offsets = [];
+    miss_history = [];
     updated_at = "2026-11-27T01:23:45Z";
   }
 
@@ -48,15 +51,15 @@ let test_json_roundtrip () =
     (Some entry_b);
   assert_eq "find missing" (C.find store ~console_id:"switch-c") None
 
-let test_encode_v2 () =
+let test_encode_v3 () =
   let expected =
     json
-      {|{"version": 2, "consoles": {"switch-a": {"boot_offset_ms": -50,
+      {|{"version": 3, "consoles": {"switch-a": {"boot_offset_ms": -50,
          "seed_shift": 8,
          "ingame_offsets": {"wild": -22, "static_poke_flute": 3},
          "updated_at": "2026-11-27T00:00:00Z"}}}|}
   in
-  assert_eq "encodes version 2 with per-sequence offsets"
+  assert_eq "encodes version 3 with per-sequence offsets"
     (C.to_json [ ("switch-a", entry_a) ])
     expected
 
@@ -94,23 +97,24 @@ let test_decode_v1_migration () =
       seed_shift = 0;
       ingame_offsets = [ (Wild, -22) ];
       csf_offsets = [];
+      miss_history = [];
       updated_at = "2026-11-27T16:23:00Z";
     }
   in
   assert_eq "v1 ingame_offset goes under wild" (C.of_json v1)
     (Ok [ ("console-b", migrated) ]);
-  assert_eq "v1 re-encodes as version 2"
+  assert_eq "v1 re-encodes as version 3"
     (Result.map C.to_json (C.of_json v1))
     (Ok
        (json
-          {|{"version": 2, "consoles": {"console-b": {"boot_offset_ms": 754,
+          {|{"version": 3, "consoles": {"console-b": {"boot_offset_ms": 754,
              "seed_shift": 0, "ingame_offsets": {"wild": -22},
              "updated_at": "2026-11-27T16:23:00Z"}}}|}))
 
 let test_json_validation () =
   assert_eq "unsupported version"
     (C.of_json (json {|{"version": 99, "consoles": {}}|}))
-    (Error "unsupported calibration version 99 (expected 1 or 2)");
+    (Error "unsupported calibration version 99 (expected 1..3)");
   assert_eq "seed_shift out of range"
     (C.of_json
        (json
@@ -160,6 +164,7 @@ let test_refine_offset () =
       seed_shift = 2;
       ingame_offsets = [ (Wild, 1); (Gift, 9) ];
       csf_offsets = [];
+      miss_history = [];
       updated_at = "2026-11-26T00:00:00Z";
     }
   in
@@ -180,6 +185,7 @@ let test_refine_offset () =
       seed_shift = 6;
       ingame_offsets = [ (Wild, -4); (Gift, 9) ];
       csf_offsets = [];
+      miss_history = [];
       updated_at = "2026-11-27T00:00:00Z";
     };
   (* Landing early with 16-bit seed wraparound: 0x0001 -> 0xffff (-2 mod 65536). *)
@@ -250,6 +256,7 @@ let test_file_persistence () =
           seed_shift = 4;
           ingame_offsets = [ (Gift, -3) ];
           csf_offsets = [];
+          miss_history = [];
           updated_at = "2026-11-27T08:00:00Z";
         }
       in
@@ -277,6 +284,7 @@ let test_file_persistence () =
              seed_shift = 3;
              ingame_offsets = [ (Wild, 2); (Gift, -3) ];
              csf_offsets = [];
+             miss_history = [];
              updated_at = "2026-11-27T08:05:00Z";
            }))
 
@@ -287,6 +295,7 @@ let test_refine_timing_and_record () =
       seed_shift = 4;
       ingame_offsets = [ (Wild, -22) ];
       csf_offsets = [];
+      miss_history = [];
       updated_at = "2026-11-26T00:00:00Z";
     }
   in
@@ -298,6 +307,7 @@ let test_refine_timing_and_record () =
       seed_shift = 4;
       ingame_offsets = [ (Wild, -22); (Static_poke_flute, 3) ];
       csf_offsets = [];
+      miss_history = [];
       updated_at = "2026-11-27T09:00:00Z";
     };
   with_temp_path (fun path ->
@@ -314,6 +324,7 @@ let test_refine_timing_and_record () =
           seed_shift = 0;
           ingame_offsets = [ (Wild, -22); (Static_poke_flute, 25) ];
           csf_offsets = [];
+          miss_history = [];
           updated_at = "";
         }
       in
@@ -321,11 +332,11 @@ let test_refine_timing_and_record () =
         (C.record_timing_miss ~path ~console_id:"switch-b" Static_poke_flute
            ~boot_delta_ms:0 ~ingame_delta:25 ())
         (Ok expected);
-      assert_eq "saved as version 2"
+      assert_eq "saved as version 3"
         (Result.map
            (fun j -> Yojson.Safe.Util.member "version" j)
            (Repo_io.Json_file.read path))
-        (Ok (`Int 2));
+        (Ok (`Int 3));
       assert_eq "load_console reads back timing miss"
         (C.load_console ~path ~console_id:"switch-b" ())
         (Ok (Some expected)))
@@ -384,7 +395,7 @@ let test_csf_offsets () =
 
 let () =
   test_json_roundtrip ();
-  test_encode_v2 ();
+  test_encode_v3 ();
   test_decode_v2 ();
   test_decode_v1_migration ();
   test_json_validation ();

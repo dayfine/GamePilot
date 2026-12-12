@@ -238,7 +238,8 @@ let initial_csf_offset ?saved spec =
   | None -> 0.0
 
 let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
-    ?shiny_ball_row (spec : spec) : Wild_rng.game_steps =
+    ?(calibrator = RC.empty) ?shiny_ball_row (spec : spec) : Wild_rng.game_steps
+    =
   let attempt = ref 0 and total = max 1 spec.total_attempts in
   let st =
     {
@@ -247,7 +248,7 @@ let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
       ingame_offset = ref spec.initial_ingame_offset;
       csf_offset = ref (initial_csf_offset ?saved spec);
       target = ref spec.initial_target;
-      calibrator = ref RC.empty;
+      calibrator = ref calibrator;
       excluded = ref [];
       attempt;
       label =

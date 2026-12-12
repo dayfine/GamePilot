@@ -45,17 +45,13 @@ let no_console =
    correction is saved: the console's entry, under the plan's press sequence. *)
 let console_calibration ~apply ~press_sequence plan console_id =
   let calibrated entry =
-    let saved_csf_offset =
-      Option.bind entry (fun e ->
-          Frlg_rng.Switch_rng_calibration.csf_offset e press_sequence)
-    in
     ( Option.fold ~none:plan ~some:(fun e -> apply e plan) entry,
       Some
         {
           Rng_miss_calibration.path = None;
           console_id;
           press_sequence;
-          saved_csf_offset;
+          saved_entry = entry;
         } )
   in
   Frlg_rng.Switch_rng_calibration.load_console ~console_id ()

@@ -4,8 +4,9 @@
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp]. Where
     it differs: the seed offset is kept in ms, so one boot's jitter moves the
     next attempt by [1 / N] only; outliers are rejected once the window holds a
-    sample; [ingame_offset] is one whole-advance mean; and the fork's CSF-first
-    calibration (used only by its egg routines) is not ported. *)
+    sample of this run; a window may start from misses of earlier runs
+    ({!carry}); [ingame_offset] is one whole-advance mean; and the fork's
+    CSF-first calibration (used only by its egg routines) is not ported. *)
 
 type sample = {
   implied_boot_offset_ms : float;
@@ -42,8 +43,8 @@ type outcome =
           rolling window and [estimate] gives the new rounded means. *)
   | Rejected_outlier of { seed_delta_frames : int; advance_delta : int }
       (** Observation exceeded {!max_seed_delta_frames} or {!max_advance_delta}
-          with samples already in the window, and was ignored without modifying
-          it. *)
+          with samples from this run already in the window, and was ignored
+          without modifying it. *)
 
 val max_history_length : int
 (** Default rolling window cap ([10]). *)
@@ -92,6 +93,11 @@ val reset : t -> t
 (** Clears all retained samples and advance observations while keeping the
     calibrator's configuration. *)
 
+val carry : t -> sample list -> t
+(** [t] reset, its window holding [samples] (newest first) carried from earlier
+    runs ({!Rng_miss_history}). A run's first miss that would be an outlier
+    drops them and starts the window afresh. *)
+
 val record :
   t ->
   used_boot_offset_ms:int ->
@@ -100,9 +106,10 @@ val record :
   seed_delta_frames:int ->
   advance_delta:int ->
   outcome
-(** Adds the miss's implied offsets to the rolling window (unless an outlier)
-    and returns the new {!estimate}: the rounded means, except that a hit on the
-    target advance keeps [used_ingame_offset], and the CSF from {!next_csf}. *)
+(** Adds the miss's implied offsets to the rolling window (unless an outlier; a
+    first miss far from a carried window replaces it, see {!carry}) and returns
+    the new {!estimate}: the rounded means, except that a hit on the target
+    advance keeps [used_ingame_offset], and the CSF from {!next_csf}. *)
 
 val next_csf : used_csf_offset:float -> advance_delta:int -> float
 (** The fork's CSF bump: a miss by one advance moves [used_csf_offset] half a

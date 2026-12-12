@@ -61,6 +61,7 @@ let test_decode () =
       ingame_offsets =
         [ (Wild, -22); (Static_talk, 3); (Static_poke_flute, 40) ];
       csf_offsets = [];
+      miss_history = [];
       updated_at = "2026-11-27T00:00:00Z";
     }
   in
@@ -515,7 +516,7 @@ let test_method1_rolling_miss_calibration () =
           path = Some cal_path;
           console_id = "console-b";
           press_sequence = Static_talk;
-          saved_csf_offset = None;
+          saved_entry = None;
         }
       (Rng_miss_calibration.rolling
          ~calibrator:Frlg_rng.Rolling_calibrator.empty ~used_boot_offset_ms:0

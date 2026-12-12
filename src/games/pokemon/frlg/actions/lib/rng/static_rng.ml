@@ -213,7 +213,12 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       miss.observation
   in
   let initial_csf_offset = Rng_miss_calibration.saved_csf persistence in
-  Rng_calibrated_steps.make ~log ?initial_csf_offset
+  let calibrator =
+    Rng_miss_calibration.carried_calibrator persistence
+      ~used_boot_offset_ms:plan.boot_offset_ms
+      ~used_ingame_offset:plan.ingame_offset
+  in
+  Rng_calibrated_steps.make ~log ?initial_csf_offset ~calibrator
     ?shiny_ball_row:plan.shiny_ball_row
     {
       prefix = "Static RNG";

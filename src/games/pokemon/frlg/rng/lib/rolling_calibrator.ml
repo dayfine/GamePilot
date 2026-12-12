@@ -23,6 +23,7 @@ type t = {
   max_advance_delta : int;
   samples : sample list;
   advance_obs : advance_obs list;
+  run_samples : int;
 }
 
 type outcome =
@@ -46,18 +47,23 @@ let create ?(max_history = max_history_length)
     max_advance_delta = max 0 max_advance_delta;
     samples = [];
     advance_obs = [];
+    run_samples = 0;
   }
 
 let empty = create ()
 let count t = List.length t.samples
 let samples t = t.samples
-let reset t = { t with samples = []; advance_obs = [] }
+let reset t = { t with samples = []; advance_obs = []; run_samples = 0 }
 
 let rec take n = function
   | [] -> []
   | _ when n <= 0 -> []
   | x :: xs -> x :: take (n - 1) xs
 
+(* Only the window is carried: the advance observations behind parity_locked
+   belong to one target. A carried window never rejects an outlier
+   (window_for): the console or the plan may have changed since. *)
+let carry t samples = { (reset t) with samples = take t.max_history samples }
 let opt_max acc v = Some (Option.fold ~none:v ~some:(max v) acc)
 let opt_min acc v = Some (Option.fold ~none:v ~some:(min v) acc)
 
@@ -118,33 +124,52 @@ let compute_estimate ~used_ingame_offset ~used_csf_offset ~advance_delta samples
     sample_count;
   }
 
-(* Rejects a Summary misread's wild miss, but never the first: a fresh run's
-   first miss may rightly be large, and rejecting it would stall the run. *)
+let far t ~seed_delta_frames ~advance_delta =
+  abs seed_delta_frames > t.max_seed_delta
+  || abs advance_delta > t.max_advance_delta
+
+(* Rejects a Summary misread's wild miss, but never the run's first: a fresh
+   run's first miss may rightly be large, and rejecting it would stall the run.
+   A window carried from earlier runs is dropped instead (see {!carry}). *)
 let is_outlier t ~seed_delta_frames ~advance_delta =
-  t.samples <> []
-  && (abs seed_delta_frames > t.max_seed_delta
-     || abs advance_delta > t.max_advance_delta)
+  t.run_samples > 0 && far t ~seed_delta_frames ~advance_delta
+
+let window_for t ~seed_delta_frames ~advance_delta =
+  if t.run_samples = 0 && far t ~seed_delta_frames ~advance_delta then reset t
+  else t
+
+let add t sample obs =
+  {
+    t with
+    samples = take t.max_history (sample :: t.samples);
+    advance_obs = take t.max_history (obs :: t.advance_obs);
+    run_samples = t.run_samples + 1;
+  }
+
+let accept t ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset
+    ~seed_delta_frames ~advance_delta =
+  let implied_boot_offset_ms =
+    float_of_int used_boot_offset_ms
+    -. (float_of_int seed_delta_frames *. t.frame_duration_ms)
+  in
+  let implied_ingame_offset = used_ingame_offset - advance_delta in
+  let state =
+    add t
+      { implied_boot_offset_ms; implied_ingame_offset }
+      { used_ingame_offset; seed_delta_frames; advance_delta }
+  in
+  let estimate =
+    compute_estimate ~used_ingame_offset ~used_csf_offset ~advance_delta
+      state.samples
+  in
+  Accepted { state; estimate }
 
 let record t ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset
     ~seed_delta_frames ~advance_delta =
   if is_outlier t ~seed_delta_frames ~advance_delta then
     Rejected_outlier { seed_delta_frames; advance_delta }
   else
-    let implied_boot_offset_ms =
-      float_of_int used_boot_offset_ms
-      -. (float_of_int seed_delta_frames *. t.frame_duration_ms)
-    in
-    let implied_ingame_offset = used_ingame_offset - advance_delta in
-    let sample = { implied_boot_offset_ms; implied_ingame_offset } in
-    let obs = { used_ingame_offset; seed_delta_frames; advance_delta } in
-    let next_samples = take t.max_history (sample :: t.samples) in
-    let next_obs = take t.max_history (obs :: t.advance_obs) in
-    let estimate =
-      compute_estimate ~used_ingame_offset ~used_csf_offset ~advance_delta
-        next_samples
-    in
-    Accepted
-      {
-        state = { t with samples = next_samples; advance_obs = next_obs };
-        estimate;
-      }
+    accept
+      (window_for t ~seed_delta_frames ~advance_delta)
+      ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset
+      ~seed_delta_frames ~advance_delta

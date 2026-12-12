@@ -53,6 +53,7 @@ let test_decode () =
           seed_shift = 4;
           ingame_offsets = [ (Wild, -22); (Gift, -2) ];
           csf_offsets = [];
+          miss_history = [];
           updated_at = "2026-11-27T00:00:00Z";
         }
       in
@@ -430,7 +431,7 @@ let test_miss_calibration () =
           path = Some cal_path;
           console_id = "console-b";
           press_sequence = Gift;
-          saved_csf_offset = None;
+          saved_entry = None;
         }
       (Rng_miss_calibration.rolling
          ~calibrator:Frlg_rng.Rolling_calibrator.empty ~used_boot_offset_ms:0
