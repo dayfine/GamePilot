@@ -1,16 +1,9 @@
 (** The roamer search's rounds ({!Roamer_search}): a step up across the Pallet
     Town / Route 1 border into the grass, a spin of {!spin_checks} turns, a step
-    back down. Each map change moves the roamer (FireRed's [RoamerMove] on a
-    walk across a map connection: to a route next to its own, one time in 16 to
-    a random one), so the rounds need no Fly. Only the two steps spend Repel
-    steps (turning in place takes none), so a Repel is renewed when its "wore
-    off" box shows, and the Fly is kept to recover a lost player. Not in the
-    fork, which spins 8 s and flies back to Pallet Town every fifth turn.
-
-    The spin's length: per round the chance of a find is P(the roamer is on
-    Route 1) x (1 - (1 - q)^n) for [n] grass checks at [q] each, at a cost of n
-    x {!check_ms} + {!cross_ms}. P cancels out, so [n] maximises {!find_rate}.
-*)
+    back down. Each map change moves the roamer (FireRed's [RoamerMove]), so the
+    rounds need no Fly; only the steps spend the Repel (a turn in place takes
+    none), renewed when its "wore off" box shows. A Fly recovers a lost player.
+    Not in the fork, which spins 8 s and flies back every fifth turn. *)
 
 val roamer_per_check : float
 (** [q], about 3%: a grass check's battle chance at Route 1's land rate (about
@@ -21,12 +14,12 @@ val check_ms : int
 
 val cross_ms : int
 (** 1230: a step down and a step up, 200 ms held and 400 ms released each, with
-    their screen reads (2.08 s with the fork's 800 ms release, measured on the
-    console's wire log). *)
+    their screen reads (2.08 s with the fork's 800 ms release). *)
 
 val find_rate : q:float -> check_ms:int -> cross_ms:int -> int -> float
-(** A round's chance of a find per ms, P(present) left out, for a spin of [n]
-    checks. *)
+(** A round's chance of a find per ms for a spin of [n] checks: (1 - (1 - q)^n)
+    / (n x [check_ms] + [cross_ms]). The chance that the roamer is on Route 1
+    multiplies every round's alike, so it is left out. *)
 
 val best_checks : q:float -> check_ms:int -> cross_ms:int -> int
 (** The [n] from 1 to 120 with the highest {!find_rate}. *)
