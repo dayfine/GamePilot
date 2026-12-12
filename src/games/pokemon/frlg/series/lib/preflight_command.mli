@@ -42,6 +42,20 @@ val reload :
     [picture] followed by the soft reset. In the effect context; raises
     {!Not_back}. *)
 
-val run : plan_dir:string -> from_id:string -> setup -> (int, string) result
-(** The pre-flight of checkpoint [from_id]; exit code 1 on a mismatch or a need
-    not read. *)
+val chain_plans :
+  plan_dir:string ->
+  from_id:string ->
+  to_id:string option ->
+  (Pokemon_engine.Plan.t list, string) result
+(** The plans of the checkpoints a run covers, whose party room is judged:
+    [from_id] through [to_id], or to the folder's end with no [to_id]. *)
+
+val run :
+  plan_dir:string ->
+  from_id:string ->
+  ?to_id:string ->
+  setup ->
+  (int, string) result
+(** The pre-flight of checkpoint [from_id]; its party room judged over the
+    checkpoints through [to_id] ({!chain_plans}). Exit code 1 on a mismatch or a
+    need not read. *)

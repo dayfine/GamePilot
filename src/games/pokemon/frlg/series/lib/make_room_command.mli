@@ -6,9 +6,10 @@
 val with_room :
   plan_dir:string ->
   from_id:string ->
+  to_id:string ->
   string option ->
   Preflight_command.setup ->
   (string * string, string) result
 (** The plan folder and first checkpoint the series runs: [plan_dir] and
     [from_id] without --make-room or when no room is needed, else 00-make-room's
-    folder and id. *)
+    folder and id. The room is judged over [from_id] through [to_id]. *)

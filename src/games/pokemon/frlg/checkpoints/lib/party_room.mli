@@ -7,7 +7,9 @@
 
 type need = {
   joins : (string * string) list;
-      (** Each member that joins, with the checkpoint it joins in, in order. *)
+      (** Each member that joins, with the checkpoint it joins in, in order;
+          also a [static_rng] with [park_on_shiny], which needs the slot while
+          it runs but leaves it free (its catches are reset away). *)
   used : string list;  (** Species the plans use or promise in the party. *)
   moves : string list;
       (** Field moves the plans' events need some member to know (Cut for a
