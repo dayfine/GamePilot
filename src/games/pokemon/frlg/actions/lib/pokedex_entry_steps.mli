@@ -21,11 +21,12 @@ val look_timeout_ms : int
 val reread_ms : int
 (** Between those two reads: 100 ms. *)
 
-val make : log:(string -> unit) -> Pokedex_entry.game_steps
-(** English screens only (see above). In the effect context, with
-    {!Frlg_readers.Pokedex_list.probes} and the menu actions' probes subscribed.
-    Fails ({!Menu_input.fail}) as [no_start_menu], [no_pokedex] (no POKéDEX row,
-    or the Pokédex does not show) or [not_closed]. *)
+val make :
+  ?national:bool -> log:(string -> unit) -> unit -> Pokedex_entry.game_steps
+(** English only, as above; [national]: NUMERICAL MODE: NATIONAL. Needs
+    {!Frlg_readers.Pokedex_list.probes} and the menu actions'. Fails as
+    [no_start_menu], [no_pokedex] (no POKéDEX row, or no Pokédex) or
+    [not_closed]. *)
 
 val read :
   log:(string -> unit) ->
