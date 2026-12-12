@@ -24,52 +24,20 @@ let play_sticks steps ~name moves =
       Ok (Input.stick_move steps.submit move ~release_ms:indoor_release_ms))
     moves
 
-(* The camera's heading on the last overworld frame a race saw, kept in
-   [heading]: the moves are camera-relative, so after a wild battle the
-   camera turns back to it before the moves left. *)
-let note_heading heading (s : screen) =
-  if s.overworld then
-    Option.iter
-      (fun n -> heading := Some (Camera_turn.heading_of_north_angle n))
-      s.north
-
-let race_reading_heading steps heading cs ~stop =
-  let story (s : screen) : Story_walk.screen =
-    { dialog = s.dialog <> No_dialog; overworld = s.overworld }
-  in
-  steps.race cs ~stop:(fun s ->
-      note_heading heading s;
-      stop (story s))
-
-let unaimed steps ~name =
-  (walk_steps steps ~name).failed "direction_unread"
-    "no camera heading read before the wild battle; the timed sticks left are \
-     camera-relative."
-
-let face_back steps ~name ~wild_move heading_deg =
-  log steps ~name
-    (Printf.sprintf "turning the camera back to %.1f deg." heading_deg);
-  retry_on_wild_battle steps ~name ~wild_move (fun () ->
-      face_heading steps ~name ~heading_deg)
-
-let turn_back steps ~name ~wild_move heading () =
-  match !heading with
-  | Some deg -> face_back steps ~name ~wild_move deg
-  | None -> Error (unaimed steps ~name)
-
-(* Back to back as recorded, in one batch, raced as a timed hold: a wild
-   battle that cuts in is fought and the moves left are sent after it. *)
+(* Back to back as recorded, in one batch: no rest, no read between (the
+   fork's timed sequence under one run_until). Only a walk that names a
+   [wild_move] races the batch against a wild battle's menu. *)
 let play_timed_sticks steps ~name ~by ~until ~wild_move moves =
-  let heading = ref None in
-  let face_heading = turn_back steps ~name ~wild_move heading in
-  let hold =
-    {
-      (hold_steps steps ~name ~by ~until ~wild_move ~face_heading) with
-      race = race_reading_heading steps heading;
-    }
-  in
-  Timed_hold.hold hold ~send:(Timed_sticks.send moves)
-    ~hold_ms:(Timed_sticks.total_ms moves)
+  match wild_move with
+  | None ->
+      (match List.filter_map (Input.stick_move_press ~release_ms:0) moves with
+      | [] -> ()
+      | presses -> steps.submit presses);
+      Ok ()
+  | Some _ ->
+      Timed_sticks.play
+        (timed_sticks_steps steps ~name ~by ~until ~wild_move)
+        moves
 
 (* Only a mounted hold races: on foot, doors and ladders hide the map. *)
 let hold_legs steps ~name ~by ~until ~wild_move (first : Walk.leg) legs ~send =

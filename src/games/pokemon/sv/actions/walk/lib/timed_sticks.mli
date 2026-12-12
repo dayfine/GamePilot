@@ -1,11 +1,36 @@
-(** A walk's ["timed_sticks"] ({!Sv_rules.Walk_args.Timed_sticks}) as
-    {!Timed_hold.hold} sends it: the moves back to back in one batch, with no
-    rest between. The batch stops when the minimap, once seen, goes; after a
-    wild battle (fought with the walk's [wild_move], the camera turned back to
-    its heading on the last overworld frame) only the moves left are sent, the
-    cut move split at the cut; a talk or a scene ends the piece. GamePilot's
-    own: the fork's recorded sequences (PokemonSV_AutoStory_Segment_30.cpp) run
-    blind. *)
+(** A walk's ["timed_sticks"] ({!Sv_rules.Walk_args.Timed_sticks}) whose walk
+    names a [wild_move]: one batch raced against a wild battle's action menu,
+    never the minimap. The battle is fought, the camera turned back to its
+    heading before the cut (the moves are camera-relative), and the moves left
+    sent. A piece with no [wild_move] (the Snow Slope Run) goes out blind
+    instead. GamePilot's own: the fork's recorded sequences
+    (PokemonSV_AutoStory_Segment_30.cpp) run blind. *)
+
+type cut = {
+  at_ms : float;
+      (** Daemon time of the first frame off the overworld before the battle
+          menu showed (the menu's own frame when none was). *)
+  heading_deg : float option;
+      (** The camera's heading on the last overworld frame seen in the piece. *)
+}
+(** Where a wild battle cut into the piece. *)
+
+type game_steps = {
+  race_until_battle : Wire.command list -> cut option;
+      (** Send the batch, stopping on the first frame the battle's action menu
+          shows: [Some] the cut, [None] when the batch ran out. *)
+  check_interrupt :
+    unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
+      (** The battle on screen fought with the walk's [wild_move], as a route
+          walk checks it ({!Walk_wild_battle.check_interrupt}). *)
+  face_heading : float -> (unit, Engine_run.Failure.cause) result;
+      (** Turn the camera to a compass heading. *)
+  now : unit -> float;  (** The daemon's clock, ms. *)
+  failed : string -> string -> Engine_run.Failure.cause;
+      (** A failure of that kind with that text, as the walk words it. *)
+  log : string -> unit;
+}
+(** What a timed sticks piece reads and does in the game. *)
 
 val total_ms : Sv_rules.Walk_args.stick_move list -> int
 (** The moves' holds, summed: the piece's time. *)
@@ -17,10 +42,11 @@ val last :
 (** The last [hold_ms] of the moves: those before dropped, the one the cut falls
     in shortened to its rest. *)
 
-val send :
+val play :
+  game_steps ->
   Sv_rules.Walk_args.stick_move list ->
-  Sv_actions.Story_input.submit ->
-  hold_ms:int ->
-  unit
-(** {!last}'s moves in one batch, each held with no release after; nothing when
-    no move is left to hold. *)
+  (unit, Engine_run.Failure.cause) result
+(** The moves, resumed after each wild battle for the time left. [Ok] also when
+    a talk or the battle the walk ends in starts: the walk's next leg sees it.
+    [direction_unread] when no camera heading was read before the battle;
+    [leg_interrupted] after 3 resumes. *)

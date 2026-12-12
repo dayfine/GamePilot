@@ -83,8 +83,8 @@ type path =
   | Timed_sticks of stick_move list
       (** A plan's ["timed_sticks"]: a recorded stick sequence played back to
           back with no rest (the fork's Snow Slope Run, Segment_30.cpp); a wait
-          is a hold of [(0, 0)]. A wild battle that cuts in is fought, then the
-          moves left are played, the camera turned back first. *)
+          is a hold of [(0, 0)]. With a [wild_move], a wild battle's menu cuts
+          it, the battle is fought and the moves left are played. *)
 
 (** How the walk goes forward until the dialog, as the fork's walks choose. *)
 type mode =

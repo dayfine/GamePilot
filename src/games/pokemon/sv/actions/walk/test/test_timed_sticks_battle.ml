@@ -1,14 +1,17 @@
 (* Sv_walk.Walk_and_talk: a walk's timed sticks that a wild battle cuts into.
-   The battle is fought with the walk's move, the camera is turned back to the
-   heading read just before the cut, and only the moves left are sent, the cut
-   move split at the cut.
+   With the walk's [wild_move], the battle's action menu stops the piece: the
+   battle is fought with that move, the camera is turned back to the heading
+   read just before the cut, and only the moves left are sent, the cut move
+   split where the overworld went. With no [wild_move] (the Snow Slope Run)
+   the piece goes out in one batch and nothing watches it.
 
    Fakes: [fake_console] plays every stick press frame by frame (one frame per
    100 ms). In the overworld the minimap's N shows the camera's heading, which
    a right-stick tilt turns as the console does (about 1 deg per 64 ms at tilt
    0.117). [battle_after_ms] into the first stick press, a wild battle starts:
-   the camera swings to 200 deg and each batch submitted shows the battle's
-   next screen (the menu, the moves, a line, then the overworld for good).
+   the camera swings to 200 deg, 2000 ms of intro show no menu, then each
+   batch submitted shows the battle's next screen (the menu, the moves, a
+   line, then the overworld for good).
    Stick presses sent while the battle shows are lost; [played] holds each left
    stick move the overworld saw and for how long. *)
 
@@ -38,7 +41,9 @@ let fight_frames =
     { blank with overworld = true };
   ]
 
-type phase = Walking | Fighting of frame list
+type phase = Walking | Intro of float | Fighting of frame list
+
+let intro_ms = 2000.
 
 let north_of_heading deg =
   let d = Float.rem (360. -. deg) 360. in
@@ -61,6 +66,8 @@ let tilt = function
 type console = {
   steps : WT.game_steps;
   played : unit -> ((float * float) * int) list;
+  submitted : unit -> Wire.command list list;
+  battle_races : unit -> int;
   resumed_at : unit -> float option;
       (** The camera's heading when a stick move first played after the battle.
       *)
@@ -80,9 +87,11 @@ let fake_console ~start_deg ~battle_after_ms =
   let clock = ref 0. and angle = ref (north_of_heading start_deg) in
   let phase = ref Walking and battle_at = ref None and fought = ref false in
   let played = ref [] and resumed_at = ref None and lines = ref [] in
+  let submitted = ref [] and battle_races = ref 0 in
   let frame () =
     match !phase with
     | Walking -> { blank with overworld = true }
+    | Intro _ -> blank
     | Fighting frames -> List.hd frames
   in
   let screen () : WT.screen =
@@ -99,8 +108,11 @@ let fake_console ~start_deg ~battle_after_ms =
     | Some at when !phase = Walking && (not !fought) && !clock >= at ->
         fought := true;
         angle := north_of_heading 200.;
-        phase := Fighting fight_frames
-    | _ -> ()
+        phase := Intro (!clock +. intro_ms)
+    | _ -> (
+        match !phase with
+        | Intro until when !clock >= until -> phase := Fighting fight_frames
+        | _ -> ())
   in
   let next_frame () =
     match !phase with
@@ -152,7 +164,10 @@ let fake_console ~start_deg ~battle_after_ms =
         || play ~stop rest
   in
   let submit cs =
-    let fighting = match !phase with Fighting _ -> true | Walking -> false in
+    submitted := !submitted @ [ cs ];
+    let fighting =
+      match !phase with Fighting _ -> true | Walking | Intro _ -> false
+    in
     ignore (play ~stop:(fun _ -> false) cs : bool);
     if fighting then next_frame ()
   in
@@ -186,6 +201,11 @@ let fake_console ~start_deg ~battle_after_ms =
       queue = submit;
       wait_until = ignore;
       race = (fun cs ~stop -> play ~stop cs);
+      race_battle =
+        (fun cs ~stop ->
+          incr battle_races;
+          play cs ~stop:(fun screen ->
+              stop { screen; t_ms = !clock; battle_slot = (frame ()).slot }));
       now = (fun () -> !clock);
       log;
     }
@@ -193,6 +213,8 @@ let fake_console ~start_deg ~battle_after_ms =
   {
     steps;
     played = (fun () -> !played);
+    submitted = (fun () -> !submitted);
+    battle_races = (fun () -> !battle_races);
     resumed_at = (fun () -> !resumed_at);
     lines = (fun () -> List.rev !lines);
   }
@@ -208,12 +230,12 @@ let piece =
 
 let heading_before_cut = 90. -. (0.25 /. 0.117 /. 64. *. 1000.)
 
-let walk_piece console =
+let walk_piece ?(wild_move = Some 0) console =
   let walk : Sv_rules.Walk_args.t =
     {
       by = On_foot;
       recenter = false;
-      wild_move = Some 0;
+      wild_move;
       path = Timed_sticks piece;
       until = None;
     }
@@ -259,10 +281,30 @@ let test_camera_turned_back_before_the_rest _ =
            end)
            1.)
 
+(* The Snow Slope Run's case: no [wild_move], so a battle menu that shows
+   mid-piece stops nothing; the piece is the one batch main always sent. *)
+let test_no_wild_move_sends_one_batch _ =
+  let console = fake_console ~start_deg:90. ~battle_after_ms:1500 in
+  assert_that
+    (walk_piece ~wild_move:None console)
+    (is_ok_and_holds (equal_to ()));
+  let piece_batch =
+    List.filter_map
+      (Sv_actions.Story_input.stick_move_press ~release_ms:0)
+      piece
+  in
+  assert_that
+    (console.submitted () = [ piece_batch ])
+    (equal_to ~printer:string_of_bool true);
+  assert_that (console.battle_races ()) (equal_to ~printer:string_of_int 0);
+  assert_that (console.lines ()) (equal_to ~printer:[%show: string list] [])
+
 let () =
   run_test_tt_main
     ("timed sticks over a wild battle"
     >::: [
+           "with no wild_move the piece is one batch, unwatched"
+           >:: test_no_wild_move_sends_one_batch;
            "the moves after the cut are sent, the cut move split"
            >:: test_moves_after_the_cut_are_sent;
            "the battle is fought with the walk's move"

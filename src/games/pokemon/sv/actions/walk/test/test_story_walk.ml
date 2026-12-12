@@ -384,6 +384,7 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     queue = (fun _ -> assert_failure "unexpected queue");
     wait_until = (fun _ -> assert_failure "unexpected wait");
     race = (fun _ ~stop:_ -> assert_failure "unexpected race");
+    race_battle = (fun _ ~stop:_ -> assert_failure "unexpected race_battle");
     now = (fun () -> !clock);
     log = ignore;
   }
@@ -528,6 +529,7 @@ let recording_game_steps ?(riding = false) ?(refuse = false) ?ride
         (fun cs ~stop ->
           record cs;
           stop WT.nothing);
+      race_battle = (fun _ ~stop:_ -> assert_failure "unexpected race_battle");
       now = (fun () -> !clock);
       log = ignore;
     }
@@ -612,14 +614,14 @@ let test_jump_holds_b _ =
 let test_timed_sticks_back_to_back _ =
   let steps, _ = recording_game_steps ~scene:Scene_after_stick () in
   let holds = ref [] in
-  let race cs ~stop =
+  let submit cs =
     List.iter
       (function
         | Wire.Press { hold_ms; cooldown_ms; _ } ->
             holds := !holds @ [ (hold_ms, cooldown_ms) ]
         | Wire.Wait _ -> ())
       cs;
-    steps.race cs ~stop
+    steps.submit cs
   in
   let walk : Sv_rules.Walk_args.t =
     {
@@ -655,8 +657,8 @@ let test_timed_sticks_back_to_back _ =
     }
   in
   ignore
-    (walk_known { steps with race } ~name:"w" ~from:On_foot ~ends_on_foot:false
-       walk);
+    (walk_known { steps with submit } ~name:"w" ~from:On_foot
+       ~ends_on_foot:false walk);
   assert_that !holds
     (equal_to ~printer:[%show: (int * int) list]
        [ (2412, 0); (3612, 0); (2861, 0) ])
@@ -673,9 +675,9 @@ let test_timed_sticks_send_both_sticks_in_one_batch _ =
         Some (tilt left_stick, tilt right_stick, hold_ms)
     | Wire.Wait _ -> None
   in
-  let race cs ~stop =
+  let submit cs =
     batches := !batches @ [ List.filter_map press cs ];
-    steps.race cs ~stop
+    steps.submit cs
   in
   let move x y right_stick hold_ms : Sv_rules.Walk_args.stick_move =
     { x; y; right_stick; hold_ms; jump = false }
@@ -696,8 +698,8 @@ let test_timed_sticks_send_both_sticks_in_one_batch _ =
     }
   in
   ignore
-    (walk_known { steps with race } ~name:"w" ~from:On_foot ~ends_on_foot:false
-       walk);
+    (walk_known { steps with submit } ~name:"w" ~from:On_foot
+       ~ends_on_foot:false walk);
   assert_that !batches
     (equal_to
        ~printer:

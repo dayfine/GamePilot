@@ -81,6 +81,17 @@ let read_talk_menu_live ~picture () =
       Some (Talk_menu.on_top_row m))
   |> Option.value ~default:false
 
+(* The battle menu's probes only while timed sticks with a [wild_move] race
+   it: walks' recorded wire logs hold none. *)
+let race_battle_live ~picture cs ~stop =
+  let frame (m : Effects.measurements) : Walk_and_talk_steps.raced_frame =
+    { screen = screen_of m; t_ms = m.t_ms; battle_slot = Battle_menu.read m }
+  in
+  Effects.with_probes (Battle_menu.probes ~picture) (fun () ->
+      match Effects.race cs ~stop:(fun m -> stop (frame m)) with
+      | Effects.Stopped _ -> true
+      | Effects.Finished _ -> false)
+
 (* The frames up to daemon time [t]: a frame at or past it, or [t] passed. *)
 let wait_until t =
   let ms = int_of_float (t -. Effects.now ()) in
@@ -121,6 +132,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
           match Effects.race cs ~stop:(fun m -> stop (screen_of m)) with
           | Effects.Stopped _ -> true
           | Effects.Finished _ -> false);
+      race_battle = race_battle_live ~picture;
       now = Effects.now;
       log;
     }

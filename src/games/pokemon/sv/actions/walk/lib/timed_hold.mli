@@ -1,7 +1,7 @@
-(** A walk's timed hold of the stick (a ride's leg, or timed sticks) that a wild
-    battle does not swallow: the hold ends early when the overworld, once seen,
-    is gone; after a wild battle it turns back to its heading and holds for the
-    time it had left, as a route walk resumes its waypoint. *)
+(** A walk's timed hold of the stick (a ride's leg) that a wild battle does not
+    swallow: the hold ends early when the overworld, once seen, is gone; after a
+    wild battle it turns back to its heading and holds for the time it had left,
+    as a route walk resumes its waypoint. *)
 
 type game_steps = {
   race : Wire.command list -> stop:(Story_walk.screen -> bool) -> bool;

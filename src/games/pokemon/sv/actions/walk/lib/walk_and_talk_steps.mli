@@ -27,6 +27,13 @@ type screen = {
 val nothing : screen
 (** No screen read. *)
 
+type raced_frame = {
+  screen : screen;
+  t_ms : float;  (** The frame's daemon time. *)
+  battle_slot : int option;  (** {!Sv_readers.Battle_menu.read}. *)
+}
+(** A frame of {!game_steps}' [race_battle]. *)
+
 type game_steps = {
   read_screen : unit -> screen;
   read_position :
@@ -92,6 +99,10 @@ type game_steps = {
       (** Run a batch of commands via {!Effects.race}, stopping on the first
           frame matching [stop]; returns [true] if stopped, [false] if the batch
           completed. *)
+  race_battle : Wire.command list -> stop:(raced_frame -> bool) -> bool;
+      (** [race] with {!Sv_readers.Battle_menu}'s probes held for the batch, so
+          [stop] sees each frame's battle menu and time: only timed sticks with
+          a [wild_move] race it ({!Timed_sticks}). *)
   now : unit -> float;
   log : string -> unit;
 }
@@ -169,6 +180,16 @@ val hold_steps :
   face_heading:(unit -> (unit, Engine_run.Failure.cause) result) ->
   Timed_hold.game_steps
 (** The steps of a mounted timed hold ({!Timed_hold.hold}). *)
+
+val timed_sticks_steps :
+  game_steps ->
+  name:string ->
+  by:Sv_rules.Walk_args.travel ->
+  until:Sv_rules.Walk_args.until option ->
+  wild_move:int option ->
+  Timed_sticks.game_steps
+(** The steps of timed sticks raced against a wild battle's action menu
+    ({!Timed_sticks.play}): wild battles fought with [wild_move]. *)
 
 val end_steps :
   game_steps -> name:string -> wild_move:int option -> Walk_end.game_steps
