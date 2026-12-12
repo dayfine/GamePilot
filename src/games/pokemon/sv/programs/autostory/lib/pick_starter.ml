@@ -54,6 +54,7 @@ let wait_for steps ~timeout_ms check =
 let save_screen s : Sv_actions.Tutorial_save.screen =
   {
     menu_open = s.main_menu <> None || s.menu_lit;
+    overworld = s.overworld;
     yes_no = s.yes_no;
     dialog = s.dialog;
   }

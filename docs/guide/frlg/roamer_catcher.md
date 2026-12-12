@@ -15,11 +15,11 @@ that knows Hypnosis and Night Shade, Rare Candies for every level it has to go t
 slot and a party member that knows Fly.
 
 <!-- generated:needs -->
-- 1 free party slot (joining: haunter in 01-haunter-lv100)
+- 2 free party slots (joining: gastly in 00-gastly-to-haunter, haunter in 01-haunter-lv100)
 - a free party slot
 - a member knows fly (fly)
 - the thunder badge (fly)
-- rare-candy at least x1 (candy_level)
+- rare-candy at least x4 (candy_level)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -39,11 +39,11 @@ below.
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.roamer_catcher --from 01-haunter-lv100 --to 01-haunter-lv100 --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.roamer_catcher --from 00-gastly-to-haunter --to 01-haunter-lv100 --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.roamer_catcher --from 01-haunter-lv100 --to 01-haunter-lv100 --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.roamer_catcher --from 01-haunter-lv100 --to 01-haunter-lv100
+sh run/run_checkpoints_on_switch.sh frlg.roamer_catcher --from 00-gastly-to-haunter --to 01-haunter-lv100 --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.roamer_catcher --from 00-gastly-to-haunter --to 01-haunter-lv100
 ```
 <!-- /generated -->
 
@@ -52,9 +52,10 @@ sh run/run_checkpoints_on_switch.sh frlg.roamer_catcher --from 01-haunter-lv100 
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
+| 00-gastly-to-haunter | From anywhere outdoors: Rare Candies and a Gastly out of Lavender's PC, candied to a Haunter Lv 100 with Mean Look, Hypnosis and Night Shade |
 | 01-haunter-lv100 | From anywhere outdoors: Fly to Viridian City, Haunter out of the Center's PC and to Lv 100 with Rare Candies, Mean Look learned, out of the Center |
 
-<!-- plans: 6be24e4514ee -->
+<!-- plans: 72b9fd9d3064 -->
 <!-- /generated -->
 
 1. **To the PC:** the run flies to Viridian City and walks to the Pokémon Center's PC.
@@ -74,7 +75,8 @@ sh run/run_checkpoints_on_switch.sh frlg.roamer_catcher --from 01-haunter-lv100 
 <!-- generated:preflight -->
 | Resume from | The pre-flight checks |
 |---|---|
-| 01-haunter-lv100 | a free party slot; a member knows fly (fly); the thunder badge (fly); rare-candy at least x1 (candy_level); at the start, anywhere outdoors where Fly works |
+| 00-gastly-to-haunter | a free party slot; a member knows fly (fly); the thunder badge (fly); rare-candy at least x3 (candy_level); at the start, anywhere outdoors where Fly works |
+| 01-haunter-lv100 | a free party slot; party includes haunter; a member knows fly (fly); the thunder badge (fly); rare-candy at least x1 (candy_level); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## Known limits

@@ -83,7 +83,9 @@ let test_frames_read _ =
   assert_that s.menu_open (equal_to false);
   assert_that (screen "slope-top-overworld").dialog
     (equal_to Sv_readers.Dialog_box.No_dialog);
-  assert_that (screen "grusha-main-menu").menu_open (equal_to true)
+  assert_that (screen "slope-top-overworld").overworld (equal_to true);
+  assert_that (screen "grusha-main-menu").menu_open (equal_to true);
+  assert_that (screen "grusha-main-menu").overworld (equal_to false)
 
 (* The flash after_run stopped on: the overworld's ball, no dialog box. *)
 let test_flash_reads_overworld _ =
@@ -106,6 +108,79 @@ let test_talk_up_takes_b _ =
   assert_that (String.sub pressed 0 5) (equal_to ~printer:Fun.id "BXRAB");
   assert_that (state = Overworld) (equal_to true)
 
+(* The end save's way out of the menu (run_to_overworld), on a game whose menu
+   takes [closes_after] presses of B to close once the save is made ([None]:
+   it never closes) and shows [closed] after that. Each B pressed from then on
+   is counted where it landed: on the menu, or after it closed, where on foot
+   it would toggle the crouch. *)
+type exit_game = {
+  mutable at : state;
+  mutable time : float;
+  mutable menu_b : int;
+  mutable stray_b : int;
+}
+
+let exit_press g ~closes_after (b : Wire.button) =
+  match (g.at, b) with
+  | Saved_menu, B when Some g.menu_b = closes_after ->
+      g.stray_b <- g.stray_b + 1
+  | Saved_menu, B -> g.menu_b <- g.menu_b + 1
+  | _ -> g.at <- next g.at b
+
+let exit_send g ~closes_after (c : Wire.command) =
+  match c with
+  | Wait { wait_ms } -> g.time <- g.time +. float_of_int wait_ms
+  | Press { buttons; hold_ms; cooldown_ms; _ } ->
+      g.time <- g.time +. float_of_int (hold_ms + cooldown_ms);
+      List.iter (exit_press g ~closes_after) buttons
+
+let bedroom : S.screen =
+  {
+    menu_open = false;
+    overworld = false;
+    yes_no = Not_shown;
+    dialog = No_dialog;
+  }
+
+let end_save ?(closed = screen (frame_of Overworld)) ~closes_after () =
+  let g = { at = Overworld; time = 0.; menu_b = 0; stray_b = 0 } in
+  let steps : S.game_steps =
+    {
+      read_screen =
+        (fun () ->
+          if g.at = Saved_menu && Some g.menu_b = closes_after then closed
+          else screen (frame_of g.at));
+      submit = List.iter (exit_send g ~closes_after);
+      now = (fun () -> g.time);
+      log = ignore;
+    }
+  in
+  let result = S.run_to_overworld steps in
+  (result, g.menu_b, g.stray_b)
+
+(* B only while the menu shows: as many as it takes to close, none after. *)
+let test_end_save_no_stray_b presses _ =
+  let result, menu_b, stray_b = end_save ~closes_after:(Some presses) () in
+  assert_that result (is_ok_and_holds (equal_to ()));
+  assert_that menu_b (equal_to presses);
+  assert_that stray_b (equal_to 0)
+
+let test_end_save_menu_stays _ =
+  let result, menu_b, _ = end_save ~closes_after:None () in
+  assert_that
+    (Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code) result)
+    (is_error_and_holds (equal_to "save_failed"));
+  assert_that menu_b (equal_to 10)
+
+(* The bedroom the game starts in has no minimap: the menu gone is the end. *)
+let test_end_save_no_minimap _ =
+  let result, menu_b, stray_b =
+    end_save ~closed:bedroom ~closes_after:(Some 1) ()
+  in
+  assert_that result (is_ok_and_holds (equal_to ()));
+  assert_that menu_b (equal_to 1);
+  assert_that stray_b (equal_to 0)
+
 let () =
   run_test_tt_main
     ("tutorial_save"
@@ -115,4 +190,12 @@ let () =
            >:: test_flash_reads_overworld;
            "from the overworld: X, R, A, B" >:: test_overworld_save;
            "a talk up: B closes it, then X" >:: test_talk_up_takes_b;
+           "end save, menu closed by one B: one B"
+           >:: test_end_save_no_stray_b 1;
+           "end save, menu closed by the third B: three B"
+           >:: test_end_save_no_stray_b 3;
+           "end save, the menu never closes: save_failed after 10 B"
+           >:: test_end_save_menu_stays;
+           "end save with no minimap: one B, then the menu gone"
+           >:: test_end_save_no_minimap;
          ])

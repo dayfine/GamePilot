@@ -320,7 +320,27 @@ let replay_to_sized_turn ?save_end ?new_probes ?new_templates ?plan ?options
             (contains_substring (Printf.sprintf "wire log line %d:" line)
             :: List.map contains_substring recorded_fine_push)))
 
-let replay_at_menu = replay ~recorded_menu:true
+(* A recording from before the save left the menu one read B at a time
+   ({!Sv_actions.Tutorial_save.run_to_overworld}): it replays up to the save's
+   way out, at wire log line [line], where the log has the 1600 ms B mash that
+   went on into the overworld. *)
+let replay_to_save_exit ?save_end ?new_probes ?plan ?options ?recorded_menu
+    ?before_event log ~line _ =
+  replay_matching ?save_end ?new_probes ?plan ?options ?recorded_menu
+    ?before_event log
+    ~expect:
+      (is_error_and_holds
+         (all_of
+            [
+              contains_substring (Printf.sprintf "wire log line %d:" line);
+              contains_substring "log has submit";
+              contains_substring
+                (String.concat "; "
+                   (List.init 8 (fun _ -> "press B hold 80 cooldown 120"))
+                ^ "]");
+            ]))
+
+let save_exit_at_menu = replay_to_save_exit ~recorded_menu:true
 let sized_turn_at_menu = replay_to_sized_turn ~recorded_menu:true
 
 (* A recording from before walks fought wild battles, when they fled at once:
@@ -460,12 +480,12 @@ let () =
            "recorded pick starter (up to its first sized camera turn)"
            >:: replay_to_sized_turn ~new_probes:party_cards
                  ~plan:pick_starter_plan "pick_starter.wire.jsonl" ~line:612;
-           "recorded Nemona battle (up to its first sized camera turn)"
-           >:: sized_turn_at_menu ~new_probes:party_cards
-                 ~plan:nemona_battle_plan "nemona_battle.wire.jsonl" ~line:630;
-           "recorded Mom's sandwich (up to its first sized camera turn)"
-           >:: sized_turn_at_menu ~new_probes:party_cards
-                 ~plan:mom_sandwich_plan "mom_sandwich.wire.jsonl" ~line:610;
+           "recorded Nemona battle (up to its save's way out)"
+           >:: save_exit_at_menu ~new_probes:party_cards
+                 ~plan:nemona_battle_plan "nemona_battle.wire.jsonl" ~line:528;
+           "recorded Mom's sandwich (up to its save's way out)"
+           >:: save_exit_at_menu ~new_probes:party_cards ~plan:mom_sandwich_plan
+                 "mom_sandwich.wire.jsonl" ~line:528;
            "recorded mystery cry (up to its wild-battle flee)"
            >:: replay_to_wild_battle ~new_probes:party_cards
                  ~plan:mystery_cry_plan ~options:[ "language=en" ]
@@ -490,34 +510,37 @@ let () =
            "recorded Mesagoza South (up to its first sized camera turn)"
            >:: sized_turn_at_menu ~new_probes:party_cards ~save_end:true
                  ~plan:mesagoza_south_plan "mesagoza_south.wire.jsonl" ~line:277;
-           "recorded Nemona Mesagoza"
-           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
-                 ~plan:nemona_mesagoza_plan "nemona_mesagoza.wire.jsonl" 0;
+           "recorded Nemona Mesagoza (up to its save's way out)"
+           >:: save_exit_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:nemona_mesagoza_plan "nemona_mesagoza.wire.jsonl"
+                 ~line:10794;
            "recorded Team Star (up to its first sized camera turn)"
            >:: sized_turn_at_menu ~new_probes:party_cards ~save_end:true
                  ~plan:team_star_plan "team_star.wire.jsonl" ~line:108;
            "recorded Jacq classroom (up to its first sized camera turn)"
            >:: sized_turn_at_menu ~new_probes:party_cards ~save_end:true
                  ~plan:jacq_classroom_plan "jacq_classroom.wire.jsonl" ~line:109;
-           "recorded Arven cafeteria"
-           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
-                 ~plan:arven_cafeteria_plan "arven_cafeteria.wire.jsonl" 0;
-           "recorded Staff room"
-           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
-                 ~plan:staff_room_plan "staff_room.wire.jsonl" 0;
-           "recorded Director's office"
-           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
-                 ~plan:directors_office_plan "directors_office.wire.jsonl" 0;
-           "recorded Dorm"
-           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
-                 ~plan:dorm_plan "dorm.wire.jsonl" 0;
+           "recorded Arven cafeteria (up to its save's way out)"
+           >:: save_exit_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:arven_cafeteria_plan "arven_cafeteria.wire.jsonl"
+                 ~line:3184;
+           "recorded Staff room (up to its save's way out)"
+           >:: save_exit_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:staff_room_plan "staff_room.wire.jsonl" ~line:7029;
+           "recorded Director's office (up to its save's way out)"
+           >:: save_exit_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:directors_office_plan "directors_office.wire.jsonl"
+                 ~line:4613;
+           "recorded Dorm (up to its save's way out)"
+           >:: save_exit_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:dorm_plan "dorm.wire.jsonl" ~line:4722;
            (* Recorded before get_off_ride: its log ends riding, and the saves
               are past it, so the dismount is covered at the next fresh
               playthrough. *)
-           "recorded Treasure Hunt (up to its dismount)"
-           >:: replay_at_menu ~new_probes:party_cards ~save_end:true
+           "recorded Treasure Hunt (up to its save's way out)"
+           >:: save_exit_at_menu ~new_probes:party_cards ~save_end:true
                  ~plan:treasure_hunt_plan ~before_event:"get_off_ride"
-                 "treasure_hunt.wire.jsonl" 0;
+                 "treasure_hunt.wire.jsonl" ~line:8263;
            "recorded Mesagoza West Gate (up to its first sized camera turn)"
            >:: sized_turn_at_menu ~new_probes:party_cards ~save_end:true
                  ~plan:mesagoza_west_gate_plan "mesagoza_west_gate.wire.jsonl"
@@ -566,9 +589,11 @@ let () =
             turn)"
            >:: sized_turn_with_wild_check ~plan:academy_entrance_plan
                  "academy_entrance.wire.jsonl" ~line:49;
-           "recorded Terarium (ticket gates, tunnel, Lacey's tour)"
-           >:: replay ~new_probes:party_cards ~save_end:true ~plan:terarium_plan
-                 ~options:[ "language=zh-Hant" ] "terarium.wire.jsonl" 0;
+           "recorded Terarium (ticket gates, tunnel, Lacey's tour, up to its \
+            save's way out)"
+           >:: replay_to_save_exit ~new_probes:party_cards ~save_end:true
+                 ~plan:terarium_plan ~options:[ "language=zh-Hant" ]
+                 "terarium.wire.jsonl" ~line:5557;
            "fly from Blueberry to the academy: diverges at the menu's probes"
            >:: diverges_at_fly ~new_probes:party_cards
                  ~plan:fly_blueberry_to_academy_plan

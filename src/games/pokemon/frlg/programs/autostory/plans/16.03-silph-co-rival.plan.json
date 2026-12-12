@@ -32,6 +32,7 @@
           "slot": 1,
           "keep": ["tackle", "withdraw", "tail-whip", "water-gun", "bubble", "bite", "water-pulse", "surf"]
         },
+        "skip_if": ["option:starter!=squirtle"],
         "why": "TM14 Blizzard over Mega Kick, as 13.03 teaches it (pokeguy's moves here: Surf, Water Pulse, Bite, Blizzard; the user approved the TM spend 2026-11-12), unless the lead knows it; keep list: every move the lead can know except Mega Kick/Dig. 13.03 teaches it first, so this step finds it known; with neither Blizzard nor TM14 the step fails, as the plan picked TM14 up"
       },
       {
