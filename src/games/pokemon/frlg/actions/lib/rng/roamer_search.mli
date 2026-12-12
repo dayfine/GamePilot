@@ -11,7 +11,7 @@ type config = {
   fly_slot : int;  (** The party slot of the member that flies, from 1. *)
   repels : string list;
       (** The Repels to use, in order of preference ({!Roamer_repel.choices}):
-          the first the bag holds. *)
+          the first the bag holds; none for a search with no Repel. *)
 }
 (** What a run gives the search: who flies and which Repels. *)
 
@@ -38,6 +38,15 @@ val flee : log:(string -> unit) -> unit
 (** From a wild battle on Route 1: RUN until the battle ends (a roamer that
     flees on its first turn ends it too), checked gone, then the overworld
     settled. Fails as [roamer_not_fled]. Needs the screen facts' probes. *)
+
+val search :
+  log:(string -> unit) ->
+  config ->
+  reading:Frlg_readers.Shiny_encounter_reader.reading option ref ->
+  unit ->
+  bool
+(** {!encounter} from anywhere outdoors in Kanto: no ferry, the first turn's Fly
+    to Pallet Town first. *)
 
 val with_stashed_reading :
   log:(string -> unit) ->
