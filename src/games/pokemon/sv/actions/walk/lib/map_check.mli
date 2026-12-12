@@ -29,6 +29,10 @@ val low_min_score : float
 val hint_agree_px : float
 (** How near the hint (30 map px) a low read must lie to stand ({!read}). *)
 
+val window_min_score : float
+(** The least score (0.55) of a read under the reader's bar that stands anywhere
+    inside the searched window, however far from the hint ({!read}). *)
+
 val repeat_px : float
 (** Two reads of the map this close (2 map px), with scores within
     {!repeat_score}, are the same read: the map is a still picture, and the
@@ -42,9 +46,9 @@ val read :
   around:Sv_readers.Minimap_position.point * float ->
   (Sv_readers.Minimap_position.point, Engine_run.Failure.cause) result
 (** The first read within [radius] of [hint] that stands (over the reader's bar,
-    or a low one near [hint]), the map closed whatever the read. [map_failed]
-    when the map won't open or fix its view, or, unpressed, off the overworld;
-    [map_position_not_read] when nothing stands. *)
+    {!low_min_score}, {!window_min_score}), the map closed whatever the read.
+    [map_failed] when the map won't open or fix its view, or, unpressed, off the
+    overworld; [map_position_not_read] when nothing stands. *)
 
 val read_point :
   game_steps ->

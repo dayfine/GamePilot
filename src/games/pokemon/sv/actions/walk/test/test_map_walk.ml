@@ -1197,6 +1197,7 @@ let confirm_walk n =
       stop_radius = 0.;
       confirm = true;
       steady = false;
+      aim = false;
     }
   in
   let res =
@@ -1842,6 +1843,141 @@ module Steered = struct
       (is_ok_and_holds (is_some_and (le (module Int_order) (5 * SR.chunk_ms))));
     assert_that c.at.x (le (module Float_order) 100.)
 
+  (* Aim points on a ride that holds a quarter too long: each leg is one
+     straight hold, the confirm's read is where the next leg aims from, and the
+     player never turns back to a pin it overshot. *)
+  let test_aim_points_never_step_back _ =
+    let c = console { x = 0.; y = 0. } in
+    let xs = ref [] in
+    let steps = map_steps c in
+    let steps =
+      {
+        steps with
+        walk_forward =
+          (fun ~hold_ms ->
+            ignore (steps.walk_forward ~hold_ms:(hold_ms * 5 / 4));
+            xs := c.at.x :: !xs;
+            hold_ms);
+      }
+    in
+    let route =
+      [
+        { (waypoint 0 (60., 0.)) with name = "ridge" };
+        { (waypoint 1 (120., 0.)) with name = "neck" };
+      ]
+    in
+    assert_that
+      (Sv_walk.Steered_route.walk_route steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~confirm:[ "ridge" ] ~aim:[ "ridge"; "neck" ] ~name:"test" ~by:Ride
+         route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.holds (equal_to 2);
+    let xs = List.rev !xs in
+    assert_that (List.sort Float.compare xs = xs) (equal_to true);
+    assert_that c.at.x (gt (module Float_order) 120.)
+
+  (* A wild battle that starts as an aim's full hold ends (a crowded cave):
+     it is fought before the confirm opens the map, which no battle allows. *)
+  let test_aim_fights_a_battle_before_its_confirm _ =
+    let c = console { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let held = ref 0 in
+    let steps =
+      {
+        steps with
+        walk_forward =
+          (fun ~hold_ms ->
+            let ms = steps.walk_forward ~hold_ms in
+            incr held;
+            if !held = 1 then c.in_battle <- true;
+            ms);
+        read_on_map =
+          (fun ~around ->
+            if c.in_battle then
+              Error (Engine_run.Failure.cause "map_failed" "in a battle")
+            else steps.read_on_map ~around);
+      }
+    in
+    let route = [ { (waypoint 0 (60., 0.)) with name = "ridge" } ] in
+    assert_that
+      (Sv_walk.Steered_route.walk_route steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~confirm:[ "ridge" ] ~aim:[ "ridge" ] ~name:"test" ~by:Ride route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.in_battle (equal_to false)
+
+  (* An aim's check is the map alone: when the map does not read, the next
+     leg aims from the hold's end, never from the minimap (which a cave
+     misreads, a standing read 80 px off), and reaches the next pin. *)
+  let test_aim_takes_no_minimap_read _ =
+    let c = console { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let steps =
+      {
+        steps with
+        read_on_map =
+          (fun ~around:_ ->
+            Error (Engine_run.Failure.cause "map_position_not_read" "no read"));
+        read_position =
+          (fun ~last ->
+            if c.holds = 0 then steps.read_position ~last
+            else Ok (Some { Leg.x = 60.; y = 80. }));
+      }
+    in
+    let route =
+      [
+        { (waypoint 0 (60., 0.)) with name = "ridge" };
+        { (waypoint 1 (120., 0.)) with name = "neck" };
+      ]
+    in
+    assert_that
+      (Sv_walk.Steered_route.walk_route steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~confirm:[ "ridge" ] ~aim:[ "ridge"; "neck" ] ~name:"test" ~by:Ride
+         route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that
+      (distance c.at { x = 120.; y = 0. })
+      (le (module Float_order) 8.)
+
+  (* An aim hold a rock stops 60 px short of its pin (12.02, Violet): the
+     confirm searches the map from the leg's start to the pin, reads the ride
+     where it stopped, and the next leg aims from there. A window round the
+     pin alone would miss it, and the next leg would aim from the pin. *)
+  let test_aim_stopped_short_reads_where_it_stopped _ =
+    let c = console { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let steps =
+      {
+        steps with
+        walk_forward =
+          (fun ~hold_ms ->
+            let ms = if c.holds = 0 then hold_ms / 2 else hold_ms in
+            ignore (steps.walk_forward ~hold_ms:ms);
+            hold_ms);
+        read_on_map =
+          (fun ~around:(hint, radius) ->
+            if distance c.at hint <= radius then Ok c.at
+            else Error (Engine_run.Failure.cause "map_position_not_read" "none"));
+      }
+    in
+    let route =
+      [
+        { (waypoint 0 (120., 0.)) with name = "ridge" };
+        { (waypoint 1 (120., 60.)) with name = "neck" };
+      ]
+    in
+    assert_that
+      (Sv_walk.Steered_route.walk_route steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~confirm:[ "ridge" ] ~aim:[ "ridge"; "neck" ] ~name:"test" ~by:Ride
+         route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that
+      (distance c.at { x = 120.; y = 60. })
+      (le (module Float_order) 8.)
+
   (* A route east then south: a point beside the corner's second segment
      lies its distance from that segment, not from the first. *)
   let test_off_route_px _ =
@@ -2193,6 +2329,12 @@ module Steered = struct
       >:: test_steady_ride_blocked_fails_soon;
       "a point beside the route lies its distance from the line"
       >:: test_off_route_px;
+      "aim points never step back" >:: test_aim_points_never_step_back;
+      "an aim fights a battle before its confirm"
+      >:: test_aim_fights_a_battle_before_its_confirm;
+      "an aim takes no minimap read" >:: test_aim_takes_no_minimap_read;
+      "an aim stopped short reads where it stopped"
+      >:: test_aim_stopped_short_reads_where_it_stopped;
       "a 10-point route rides in one hold, released at the end"
       >:: test_ten_points_one_release;
       "the stick stays held between chunks" >:: test_stick_held_between_chunks;
