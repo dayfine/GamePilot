@@ -3631,6 +3631,6 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == slow fade-in after every warp: 406 variants, 0 fail, on 0 route events
 == warp no-op once: 566 variants, 40 fail, on 31 route events
 == warp no-op: 566 variants, 0 fail, on 0 route events
-== dropped turn tap: 2107 variants, 980 fail, on 627 route events
+== dropped turn tap: 2103 variants, 977 fail, on 625 route events
 == wild battle, flash seen late: 1021 variants, 140 fail, on 52 route events
 == wild battle seen after a hold to a wall: 318 variants, 66 fail, on 44 route events
