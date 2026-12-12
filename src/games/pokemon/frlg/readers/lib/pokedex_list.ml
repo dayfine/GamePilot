@@ -2,6 +2,7 @@ let top_bar_id = "pokedex.top_bar"
 let bottom_bar_id = "pokedex.bottom_bar"
 let panel_id = "pokedex.panel"
 let contents_arrow_id = "pokedex.contents_arrow"
+let contents_arrow_national_id = "pokedex.contents_arrow_national"
 let caught_id row = Printf.sprintf "pokedex.caught%d" row
 
 (* (198, 181, 140) over its sum. *)
@@ -28,9 +29,14 @@ let top_bar = Game_pixels.box { x = 0.; y = 0.; w = 80.; h = 4. }
 let bottom_bar = Game_pixels.box { x = 0.; y = 148.; w = 60.; h = 10. }
 let panel = Game_pixels.box { x = 206.; y = 40.; w = 30.; h = 90. }
 
-(* NUMERICAL MODE's row of the table of contents: its arrow at x 13 to 17, y
-   34 to 42. *)
+(* NUMERICAL MODE: KANTO's row of the table of contents: its arrow at x 13 to
+   17, y 34 to 42. *)
 let contents_arrow = Game_pixels.box { x = 12.; y = 33.; w = 8.; h = 11. }
+
+(* NUMERICAL MODE: NATIONAL's row, one row pitch (14) below: where the arrow
+   stays after the national list closes (a Switch run's frame, 2026-12-12). *)
+let contents_arrow_national =
+  Game_pixels.box { x = 12.; y = 33. +. row_pitch; w = 8.; h = 11. }
 
 (* The list's arrow at x 21 to 26, left of the No symbol at x 28. *)
 let arrow_box row =
@@ -65,6 +71,8 @@ let probes =
     Solid_color.probe ~id:bottom_bar_id bottom_bar;
     Solid_color.probe ~id:panel_id panel;
     Color_count.probe ~id:contents_arrow_id contents_arrow dark;
+    Color_count.probe ~id:contents_arrow_national_id contents_arrow_national
+      dark;
   ]
   @ Cursor_column.probes arrows
   @ List.init rows (fun row ->
@@ -90,7 +98,8 @@ let share_at_least m id min =
 let contents_shown m =
   bars m
   && (not (Solid_color.holds m panel_id plain_panel))
-  && share_at_least m contents_arrow_id min_arrow_share
+  && (share_at_least m contents_arrow_id min_arrow_share
+     || share_at_least m contents_arrow_national_id min_arrow_share)
 
 let list_shown m = bars m && Solid_color.holds m panel_id plain_panel
 let cursor_row m = if list_shown m then Cursor_column.row arrows m else None

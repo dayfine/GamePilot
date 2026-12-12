@@ -9,7 +9,8 @@ val probes : Wire.probe_spec list
 (** Every probe the readers below need. *)
 
 val contents_shown : Effects.measurements -> bool
-(** The table of contents with its arrow on NUMERICAL MODE. *)
+(** The table of contents with its arrow on NUMERICAL MODE: KANTO or NATIONAL
+    (where it stays after the national list closes). *)
 
 val list_shown : Effects.measurements -> bool
 (** The numerical list. *)
