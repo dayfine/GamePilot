@@ -1,7 +1,7 @@
 (** A walk's route path as a plan writes it ({!Walk_decode}): a [map], an
     optional [start], a ride's [dash_from_px], and the [route]'s waypoints
     ({!Engine_plan_format.Waypoint_route_decode}), each with SV's own optional
-    ["confirm": true] and ["steady": true]. *)
+    ["confirm": true], ["steady": true] and ["aim": true]. *)
 
 val route_path :
   where:string -> Json_field.obj -> (Sv_rules.Walk_args.path, string) result
@@ -14,3 +14,11 @@ val check_steady :
   (unit, string) result
 (** A walk's ["steady": true] waypoints only on a ride ([by] ["ride"]): on foot
     is slow already, and a dash is the opposite of steady. *)
+
+val check_aim :
+  where:string ->
+  by:Sv_rules.Walk_args.travel ->
+  Sv_rules.Walk_args.path ->
+  (unit, string) result
+(** A walk's ["aim": true] waypoints only on a ride ([by] ["ride"]): an aim hold
+    is timed at the ride's speed. *)

@@ -40,7 +40,7 @@ A route sits in an event's args where `legs` would, read by the engine's
 - `route`: one or more waypoints, walked in order. Each has a `name` (in logs and failures), `to`,
   the map point `[x, y]` in the game's map units (whole or decimal), and an optional stop `radius`
   (0 when left out: only the physics' `arrive_within`). A game may read fields of its own (SV:
-  `confirm` and `steady`, below); any other field is an error.
+  `confirm`, `steady` and `aim`, below); any other field is an error.
 - `by`: the move method of the whole route, `walk` (when left out), `run`, `ride`, `ride_dash`,
   `glide` or `fly`. The decoder reads any of them; a game refuses those it has no physics for
   (PLZA walks a route by `walk` alone until its run's speed is measured).
@@ -151,6 +151,17 @@ and destination list, comes with the first program that flies.
   then does it fail `steady_no_fix`. The first fix, and the fix after a wild battle, take no
   blind step: they fail `steady_no_fix` at once. Holds are sized at the ride's speed at the
   reduced tilt, the median measured, and cover at most 15 px each.
+
+- **Aim waypoints**: on a ride, an SV waypoint may set `"aim": true` where position reads cannot
+  steer the leg into it, such as a cave, whose minimap shows the ground above. The leg is one
+  straight hold from the last known position (the walk's `start`, or the last confirmed point),
+  sized by the ride's speed, with no read during it and no correction after it. An aim point with
+  `"confirm": true` is checked once the hold ends by one map check, never the minimap, searched
+  from the leg's start to its pin; the next leg aims from what it read. Without a confirm the
+  next leg aims from the pin itself, so a run of aim points drifts until one is confirmed. A wild
+  battle that cuts the hold is fought and the ride resumes as on any other leg, aiming at the
+  same point from where it is read to be; each aim point reached starts its leg's count of
+  battles afresh. Aim is refused off a ride (`check_aim`).
 
 ## The fallback
 

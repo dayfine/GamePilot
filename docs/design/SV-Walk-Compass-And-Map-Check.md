@@ -38,8 +38,9 @@ map; PLZA's `Map_walk` reads its pin from the full map in the same spirit.
 
 The check (`Map_check`, in the program's library, with its own `game_steps`): Y, the map within
 10 s (else `map_failed`, as `fly` fails), the fixed view, ZR, 840 ms, up to three reads of
-consecutive frames, then B back to the overworld (`Overworld_menu.back_to_overworld`). No read at
-0.7 or over is `map_position_not_read`.
+consecutive frames, then B back to the overworld (`Overworld_menu.back_to_overworld`). A read
+stands at 0.7 or over, at 0.55 or over anywhere in the searched window, or at 0.40 or over within
+30 px of the hint; with none, the check is `map_position_not_read`.
 
 It is always on, with no plan field: it runs only where a walk would otherwise drift or fail.
 `Map_walk` calls it (a) when the estimates run out, where it fails with `map_pin_not_read` today;

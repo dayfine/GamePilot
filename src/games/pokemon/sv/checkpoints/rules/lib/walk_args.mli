@@ -42,9 +42,14 @@ type waypoint = {
           on a narrow stretch (a ridge over the sea) and is ridden steadily, in
           short slow holds from reads that agree and lie on the route
           ([Sv_walk.Steady_ride]). *)
+  aim : bool;
+      (** A plan's ["aim": true] on a ride: one straight hold into this
+          waypoint, no correction; with a confirm, the next leg aims from the
+          read, never back at the pin (a narrow ridge's edge). *)
 }
 (** One waypoint of a route: its label, map point, optional stop radius, whether
-    its arrival must be confirmed, and whether it is ridden steadily. *)
+    its arrival must be confirmed, and whether it is ridden steadily or aimed.
+*)
 
 (** How the player travels on a walk (a plan's [by]): the walk mounts or
     dismounts Koraidon/Miraidon as needed before moving. *)

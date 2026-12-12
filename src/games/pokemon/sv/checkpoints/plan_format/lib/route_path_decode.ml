@@ -10,32 +10,41 @@ let num_of_json = function
   | `Int n -> Some (float_of_int n)
   | _ -> None
 
-let to_walk_waypoint (w : Stick_walk.Map_leg.waypoint) (confirm, steady) :
-    waypoint =
+(* A waypoint's SV-only fields, as the plan gives them. *)
+type flags = { confirm : bool; steady : bool; aim : bool }
+
+let to_walk_waypoint (w : Stick_walk.Map_leg.waypoint)
+    ({ confirm; steady; aim } : flags) : waypoint =
   {
     name = w.name;
     pin = { x = w.pin.x; y = w.pin.y };
     stop_radius = w.stop_radius;
     confirm;
     steady;
+    aim;
   }
 
 (* SV's own waypoint fields: ["confirm": true] marks a high-risk waypoint,
-   ["steady": true] one whose leg a ride rides steadily (a narrow ridge). *)
+   ["steady": true] one whose leg a ride rides steadily (a narrow ridge),
+   ["aim": true] one a ride reaches in one straight hold, uncorrected. *)
 let confirm_field = "confirm"
 let steady_field = "steady"
+let aim_field = "aim"
 
 let flags ~where args =
   F.records ~where "route" args (fun ~where w ->
       let* confirm = F.bool_or ~where ~default:false confirm_field w in
-      let+ steady = F.bool_or ~where ~default:false steady_field w in
-      (confirm, steady))
+      let* steady = F.bool_or ~where ~default:false steady_field w in
+      let+ aim = F.bool_or ~where ~default:false aim_field w in
+      { confirm; steady; aim })
 
-(* The walk marks confirm waypoints by name (Sv_walk.Plan_route), so a route with a
-   confirm waypoint names each waypoint once. *)
+(* The walk marks confirm and aim waypoints by name (Sv_walk.Plan_route), so
+   a route with either names each waypoint once. *)
 let unique_names ~where (waypoints : waypoint list) =
   let names = List.map (fun (w : waypoint) -> w.name) waypoints in
-  let confirmed = List.exists (fun (w : waypoint) -> w.confirm) waypoints in
+  let confirmed =
+    List.exists (fun (w : waypoint) -> w.confirm || w.aim) waypoints
+  in
   match
     List.find_opt
       (fun n -> List.length (List.filter (String.equal n) names) > 1)
@@ -43,8 +52,8 @@ let unique_names ~where (waypoints : waypoint list) =
   with
   | Some n when confirmed ->
       F.error
-        "%sroute names %s twice; a route with a confirm waypoint names each \
-         waypoint once."
+        "%sroute names %s twice; a route with a confirm or aim waypoint names \
+         each waypoint once."
         where n
   | _ -> Ok waypoints
 
@@ -75,7 +84,7 @@ let route_path ~where args =
     let* dash_from_px = dash_from_px ~where args in
     let* { waypoints; _ } =
       Route_decode.route
-        ~game_fields:[ confirm_field; steady_field ]
+        ~game_fields:[ confirm_field; steady_field; aim_field ]
         ~where
         (List.filter
            (fun (k, _) -> not (List.mem k [ "start"; "by"; "dash_from_px" ]))
@@ -100,3 +109,11 @@ let check_steady ~where ~by path =
   | (On_foot | Ride_dash) when has_steady path ->
       F.error "%s\"steady\" waypoints belong with by \"ride\"." where
   | On_foot | Ride_dash -> Ok ()
+
+(* An aim hold is timed at the ride's speed: on foot and dashing go at
+   others. *)
+let check_aim ~where ~by = function
+  | Route { waypoints; _ }
+    when by <> Ride && List.exists (fun (w : waypoint) -> w.aim) waypoints ->
+      F.error "%s\"aim\" waypoints belong with by \"ride\"." where
+  | Route _ | Legs _ | Sticks _ | Timed_sticks _ -> Ok ()

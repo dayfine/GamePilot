@@ -17,6 +17,7 @@ type waypoint = {
   stop_radius : float;
   confirm : bool;
   steady : bool;
+  aim : bool;
 }
 
 type travel = On_foot | Ride | Ride_dash
@@ -115,9 +116,10 @@ let until_words = function
       [ Printf.sprintf "until gym_icon_door(%g,%g)" x y ]
 
 let waypoint_text (w : waypoint) =
-  Printf.sprintf "%s(%.0f,%.0f)%s%s" w.name w.pin.x w.pin.y
+  Printf.sprintf "%s(%.0f,%.0f)%s%s%s" w.name w.pin.x w.pin.y
     (if w.confirm then " confirm" else "")
     (if w.steady then " steady" else "")
+    (if w.aim then " aim" else "")
 
 let start_text (p : point) = Printf.sprintf "start(%.0f,%.0f)" p.x p.y
 let dash_from_text px = Printf.sprintf "dash_from(%.0f)" px

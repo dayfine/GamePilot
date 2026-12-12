@@ -16,6 +16,10 @@ val confirm_names : Sv_rules.Walk_args.waypoint list -> string list
 val steady_names : Sv_rules.Walk_args.waypoint list -> string list
 (** The names of a plan walk's steady waypoints, for {!Steered_route}. *)
 
+val aim_names : Sv_rules.Walk_args.waypoint list -> string list
+(** The names of a plan walk's aim waypoints, for {!Steered_route.walk_route}.
+*)
+
 val walk :
   ?start:Sv_rules.Walk_args.point ->
   ?rider:Steer_ride.rider ->

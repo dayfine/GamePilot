@@ -1,7 +1,8 @@
 (* Map_check.read: Y opens the map, read at once (no watch for a tutorial page
    that does not show), a tutorial page that reads is turned, a rotating view is clicked fixed, ZR, the
    window read up to three times, stopping at the first read that reaches
-   Map_position.min_score or is a low read near the hint, or at a read that
+   Map_position.min_score or is a low read near the hint (or a fair one
+   inside the searched window), or at a read that
    repeats the one before, then B back to the overworld; the map is closed whatever the read. A map
    that never opens fails as map_failed, one that stays rotating as
    map_failed after closing, and reads all under the threshold as
@@ -146,9 +147,26 @@ let test_band_edge_read_near_the_hint_stands _ =
     (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }))
 
 let test_low_read_far_from_the_hint_fails _ =
-  let steps, _, _ = fake_game ~scores:[ 0.6; 0.6; 0.6 ] () in
+  let steps, _, _ = fake_game ~scores:[ 0.5; 0.5; 0.5 ] () in
   assert_that
     (MC.read steps ~around:({ x = 140.; y = 200. }, 150.)
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
+    (is_error_and_holds (equal_to "map_position_not_read"))
+
+(* 12.02 (Violet): an aim's ride a rock stopped short read 0.88 where it
+   stood, 60 px from the middle of its leg; a read of 0.55 or more stands
+   anywhere in the searched window, never outside it. *)
+let test_window_read_far_from_the_hint_stands _ =
+  let steps, _, _ = fake_game ~scores:[ 0.6; 0.6; 0.6 ] () in
+  assert_that
+    (MC.read steps ~around:({ x = 160.; y = 200. }, 80.)
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
+    (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }))
+
+let test_window_read_outside_the_window_fails _ =
+  let steps, _, _ = fake_game ~scores:[ 0.6; 0.6; 0.6 ] () in
+  assert_that
+    (MC.read steps ~around:({ x = 160.; y = 200. }, 50.)
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
     (is_error_and_holds (equal_to "map_position_not_read"))
 
@@ -244,6 +262,10 @@ let () =
            >:: test_band_edge_read_near_the_hint_stands;
            "a low read far from the hint fails"
            >:: test_low_read_far_from_the_hint_fails;
+           "a window read far from the hint stands"
+           >:: test_window_read_far_from_the_hint_stands;
+           "a window read outside the window fails"
+           >:: test_window_read_outside_the_window_fails;
            "a good read ends the reads" >:: test_good_read_ends_the_reads;
            "a low read near the hint ends the reads"
            >:: test_low_read_near_the_hint_ends_the_reads;
