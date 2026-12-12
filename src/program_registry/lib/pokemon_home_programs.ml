@@ -51,7 +51,8 @@ let sv_dex_sync =
     category = Storage;
     description =
       "Moves a range of Pokémon HOME boxes into Scarlet or Violet backwards \
-       from Box 32, saves, reopens, and returns them for Pokédex registration.";
+       from Box 32, saves, reopens, and returns them for Pokédex registration; \
+       with keep_in_game=true, saves once and leaves them in the game.";
     doc = "docs/guide/pokemon_home/dex-sync-sv.md";
     checkpoints = Some "src/games/pokemon/sv/programs/dex_sync/plans";
     backends = [ Switch ];

@@ -3,6 +3,7 @@ module B = Box_view
 let ( let* ) = Result.bind
 
 type config = { home_start : int; box_count : int; game_boxes : int }
+type after_deposit = Return_to_home | Keep_in_game
 type box_step = Prev_box | Next_box
 type fill = Box_pane.fill = Empty | Holds_pokemon
 
@@ -238,6 +239,18 @@ let sync_range steps cfg =
   let* _ = sum_index cfg.box_count returned 0 0 in
   steps.save ()
 
+(* One range left in the game: from its boxes to HOME's main menu after the one
+   save, or still on the boxes, nothing to save, when every pair was deposited
+   by a run before. *)
+let deposit_range steps cfg =
+  let* deposited = deposit_pass steps cfg in
+  if deposited = 0 then (
+    steps.log
+      "Nothing deposited: every game box holds its HOME box already; closing \
+       without saving.";
+    Ok ())
+  else steps.save ()
+
 let validate_ranges = function
   | [] -> Error "no HOME boxes to sync"
   | cfgs ->
@@ -245,18 +258,32 @@ let validate_ranges = function
         (fun acc cfg -> Result.bind acc (fun () -> validate_config cfg))
         (Ok ()) cfgs
 
-(* A later range reopens the game's boxes from HOME's main menu. *)
-let run_ranges steps cfgs =
+let validate_run after_deposit cfgs =
   let* () = validate_ranges cfgs in
+  match (after_deposit, cfgs) with
+  | Keep_in_game, _ :: _ :: _ ->
+      Error
+        "Pokémon kept in the game take one range of consecutive HOME boxes: a \
+         second range would map onto the game boxes the first one filled"
+  | (Keep_in_game | Return_to_home), _ -> Ok ()
+
+(* A later range reopens the game's boxes from HOME's main menu. *)
+let run_ranges ?(after_deposit = Return_to_home) steps cfgs =
+  let* () = validate_run after_deposit cfgs in
+  let range =
+    match after_deposit with
+    | Return_to_home -> sync_range
+    | Keep_in_game -> deposit_range
+  in
   let after_reopen acc cfg =
     let* () = acc in
     let* () = steps.reopen_game () in
-    sync_range steps cfg
+    range steps cfg
   in
   let* () =
     match cfgs with
     | [] -> Ok ()
-    | first :: rest -> List.fold_left after_reopen (sync_range steps first) rest
+    | first :: rest -> List.fold_left after_reopen (range steps first) rest
   in
   steps.close ()
 
