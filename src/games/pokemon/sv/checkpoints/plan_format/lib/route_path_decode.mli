@@ -1,8 +1,16 @@
 (** A walk's route path as a plan writes it ({!Walk_decode}): a [map], an
     optional [start], a ride's [dash_from_px], and the [route]'s waypoints
     ({!Engine_plan_format.Waypoint_route_decode}), each with SV's own optional
-    ["confirm": true]. *)
+    ["confirm": true] and ["steady": true]. *)
 
 val route_path :
   where:string -> Json_field.obj -> (Sv_rules.Walk_args.path, string) result
 (** The [Route] path of a walk's args; [where] prefixes its errors. *)
+
+val check_steady :
+  where:string ->
+  by:Sv_rules.Walk_args.travel ->
+  Sv_rules.Walk_args.path ->
+  (unit, string) result
+(** A walk's ["steady": true] waypoints only on a ride ([by] ["ride"]): on foot
+    is slow already, and a dash is the opposite of steady. *)

@@ -294,5 +294,6 @@ let walk ~where args =
   | Ride_dash, _ when is_sticks path ->
       F.error "%sby \"dash\" needs \"legs\" or a \"route\"." where
   | _ ->
-      let+ () = check_dash_from ~where args ~by path in
+      let* () = check_dash_from ~where args ~by path in
+      let+ () = Route_path_decode.check_steady ~where ~by path in
       { by; recenter; path; until; wild_move }

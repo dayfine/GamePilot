@@ -19,6 +19,7 @@ type waypoint = Sv_rules.Walk_args.waypoint = {
   pin : point;
   stop_radius : float;
   confirm : bool;
+  steady : bool;
 }
 [@@deriving show]
 
@@ -390,12 +391,14 @@ let decode_cases =
                            pin = { x = 415.; y = 290. };
                            stop_radius = 0.;
                            confirm = false;
+                           steady = false;
                          };
                          {
                            name = "cliff";
                            pin = { x = 470.; y = 260. };
                            stop_radius = 8.;
                            confirm = false;
+                           steady = false;
                          };
                        ];
                    };
@@ -430,11 +433,49 @@ let decode_cases =
                            pin = { x = 1545.; y = 743. };
                            stop_radius = 0.;
                            confirm = true;
+                           steady = false;
                          };
                        ];
                    };
                until = None;
              });
+    "a steady waypoint on a ride decodes"
+    >:: decodes_to "walk"
+          {|{"map": "south_province_six", "by": "ride",
+             "route": [{"name": "neck", "to": [530, 505], "steady": true}]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               wild_move = None;
+               path =
+                 Route
+                   {
+                     map = "south_province_six";
+                     start = None;
+                     dash_from_px = None;
+                     waypoints =
+                       [
+                         {
+                           name = "neck";
+                           pin = { x = 530.; y = 505. };
+                           stop_radius = 0.;
+                           confirm = false;
+                           steady = true;
+                         };
+                       ];
+                   };
+               until = None;
+             });
+    "a steady waypoint on foot refused"
+    >:: refused "walk"
+          {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "steady": true}]}|}
+          "\"steady\" waypoints belong with by \"ride\".";
+    "a steady waypoint on a dash refused"
+    >:: refused "walk"
+          {|{"map": "m", "by": "dash",
+             "route": [{"name": "a", "to": [1, 2], "steady": true}]}|}
+          "\"steady\" waypoints belong with by \"ride\".";
     "a repeated name in a route with a confirm waypoint refused"
     >:: refused "walk"
           {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "confirm": true},
@@ -444,7 +485,8 @@ let decode_cases =
     "a waypoint's unknown field refused"
     >:: refused "walk"
           {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "stop": 1}]}|}
-          "route[0].stop is not a waypoint field (name, to, radius, confirm).";
+          "route[0].stop is not a waypoint field (name, to, radius, confirm, \
+           steady).";
     "route without map refused"
     >:: refused "walk" {|{"route": [{"name": "a", "to": [1, 2]}]}|}
           "map is missing.";
@@ -470,6 +512,7 @@ let decode_cases =
                            pin = { x = 1228.; y = 175. };
                            stop_radius = 0.;
                            confirm = false;
+                           steady = false;
                          };
                        ];
                    };
@@ -497,6 +540,7 @@ let decode_cases =
                            pin = { x = 1.; y = 2. };
                            stop_radius = 0.;
                            confirm = false;
+                           steady = false;
                          };
                        ];
                    };
@@ -523,6 +567,7 @@ let decode_cases =
                            pin = { x = 1.; y = 2. };
                            stop_radius = 0.;
                            confirm = false;
+                           steady = false;
                          };
                        ];
                    };
@@ -1466,6 +1511,7 @@ let battle_cases =
                            pin = { x = 10.; y = 20. };
                            stop_radius = 0.;
                            confirm = false;
+                           steady = false;
                          };
                        ];
                    };
@@ -1493,6 +1539,7 @@ let battle_cases =
                            pin = { x = 622.; y = 914. };
                            stop_radius = 0.;
                            confirm = false;
+                           steady = false;
                          };
                        ];
                    };
@@ -1829,6 +1876,7 @@ let dialog_if_any_cases =
                            pin = { x = 1.; y = 2. };
                            stop_radius = 0.;
                            confirm = true;
+                           steady = false;
                          };
                        ];
                    };
