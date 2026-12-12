@@ -92,9 +92,10 @@ by National Dex number, box and slot, with one column per game (`scarlet`, `viol
 and game.
 
 `gamepilot home-sync-plan GAME` reads it and prints the next sync: the odd boxes that hold a
-wanted species not yet `moved` in that game, their ranges, the slots expected to move, a time
+wanted species no sync has read under that game, their ranges, the slots expected to move, a time
 estimate, and the species that need an overflow copy (marked, refused or empty). Run before the
-first audit, it plans every odd box and says how many slots are unread.
+first audit, it plans every odd box, each moving whole. A slot whose Pokémon changes (a new
+catch, a replaced copy) goes back to `-`, so its box is planned again.
 
 Over time this file replaces the layout-oriented missing tracker
 (`home-swsh-sv-dex-missing.tsv`): the catch plan is then "wanted by a game, and neither the
@@ -151,8 +152,8 @@ The marks under Sword have never been read on the odd boxes.
   boxes backwards, one save, reopen, return each, one save. With up to 32 boxes per pass that is 2
   passes for SV and 1 for SwSh: about 36 and 27 minutes (modelled). It needs as many empty
   boxes at the end of the game's storage as the pass has boxes, so the pass size is an option.
-- **Only what is new.** After a game's first full sync, the plan lists only boxes with a slot not
-  yet `moved` in that game: a new catch is one box, about 3 minutes.
+- **Only what is new.** After a game's first full sync, the plan lists only boxes with an unread
+  slot: a new catch is one box, about 3 minutes.
 - Long syncs need `time_limit_s` (PR #1555) and `keep_in_game` (PR #1545).
 
 ## Risks and unknowns
