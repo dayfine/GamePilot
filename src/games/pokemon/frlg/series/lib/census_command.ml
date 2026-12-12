@@ -229,23 +229,26 @@ let owns entries s =
     entries
 
 let stage_options ~options id paths stage =
+  let module E = Frlg_actions.Evolve_catch in
   match List.assoc_opt stage paths with
   | None -> options
   | Some steps ->
-      let evolve = Frlg_actions.Evolve_catch.to_text steps in
-      Printf.printf "[Checkpoints] %s: a copy for %s (evolve=%s)\n%!" id stage
-        evolve;
-      Run_options.set options Frlg_actions.Evolve_catch.declared.key evolve
+      let evolve = E.to_text steps and traded = E.by_hand steps <> steps in
+      Printf.printf "[Checkpoints] %s: a copy for %s (evolve=%s%s)\n%!" id stage
+        evolve
+        (if traded then ", then a trade" else "");
+      if evolve = "" then options
+      else Run_options.set options E.declared.key evolve
 
 (* The k-th copy of [id]: the k-th stage its line lacks, else the species. *)
 let copy_options ~plan_dir ~options ledger entries id k =
   let* plan = Plan_dir.load_plan ~plan_dir id in
-  let of_line ((l : L.line), _) =
-    Dex_targets.plan_species plan = Some l.species
+  let of_line (e : Dex_needs.entry) =
+    Dex_targets.plan_species plan = Some e.line.species
   in
   match List.find_opt of_line ledger with
   | None -> Ok options
-  | Some (l, paths) -> (
+  | Some { line = l; paths; _ } -> (
       let lacking =
         List.filter (fun s -> not (owns entries s)) (l.species :: l.also)
       in
@@ -267,11 +270,12 @@ let filter ?cache_dir ~plan_dir ~options ~run_series save ids =
   let* target = dex_target options in
   let* game = Dex_needs.game_of_options options in
   let* ledger = Dex_needs.load_ledger ~game () in
-  let lines = List.map fst ledger in
+  let lines = Dex_needs.lines_of ledger in
   let wanted = Dex_needs.wanted_of lines in
   match target with
   | None -> Ok (List.map (fun id -> (id, options)) ids)
   | Some mode ->
+      say (Dex_needs.totals_text ledger);
       let* held =
         if counts_census mode then
           let* catch = catch_species ~plan_dir ids in
