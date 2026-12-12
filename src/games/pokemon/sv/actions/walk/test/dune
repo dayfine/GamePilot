@@ -17,7 +17,9 @@
   matchers
   gamepilot.stick_walk
   gamepilot.sv_walk
-  gamepilot.engine_run))
+  gamepilot.engine_run)
+ (preprocess
+  (pps ppx_deriving.show)))
 
 (test
  (name test_story_walk)

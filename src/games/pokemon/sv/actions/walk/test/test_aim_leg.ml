@@ -73,37 +73,69 @@ let ridge ?(confirm = true) ?(last = false) () : Aim.leg =
     last;
   }
 
-(* A whole map px, north of the start never "-0". *)
-let px v = Float.round v +. 0.
+type interrupt = MW.interrupt =
+  | Continue
+  | Talk_started
+  | Battle_started
+  | Battle_over
+[@@deriving show]
 
-(* An outcome in whole map px, or the failure's code. *)
-let outcome_text = function
-  | Ok (Aim.Arrived p) ->
-      Printf.sprintf "arrived (%.0f, %.0f)" (px p.x) (px p.y)
-  | Ok (Cut { at; interrupt; tries }) ->
-      Printf.sprintf "cut (%.0f, %.0f) %s after %d" (px at.x) (px at.y)
-        (match interrupt with
-        | MW.Continue -> "continue"
-        | Talk_started -> "talk"
-        | Battle_started -> "battle"
-        | Battle_over -> "battle over")
-        tries
-  | Error (c : Engine_run.Failure.cause) -> c.code
+(* A hold is whole ms, so the fake's ride ends within half a map px of the
+   distance a test names. *)
+let near v = float_equal ~epsilon:0.5 v
 
-let holds_text r =
-  List.rev_map (fun (h, px) -> Printf.sprintf "%.0f:%.0f" h px) r.holds
-  |> String.concat " "
+let at_point x y : Leg.point matcher =
+  all_of
+    [
+      field (fun (p : Leg.point) -> p.x) (near x);
+      field (fun (p : Leg.point) -> p.y) (near y);
+    ]
 
-let rode ?(from = (0., 0.)) ?(tries = 0) steps leg =
+type result = (Aim.outcome, Engine_run.Failure.cause) Result.t
+
+let arrived_at x y : result matcher =
+  is_ok_and_holds
+    (matching ~msg:"Arrived"
+       (function Aim.Arrived p -> Some p | Cut _ -> None)
+       (at_point x y))
+
+(* One fact of a cut ride: where, on what, or after how many tries. *)
+let cut_at x y : result matcher =
+  is_ok_and_holds
+    (matching ~msg:"Cut"
+       (function Aim.Cut { at; _ } -> Some at | Arrived _ -> None)
+       (at_point x y))
+
+let cut_by interrupt : result matcher =
+  is_ok_and_holds
+    (matching ~msg:"Cut"
+       (function
+         | Aim.Cut { interrupt; _ } -> Some interrupt | Arrived _ -> None)
+       (equal_to ~printer:show_interrupt interrupt))
+
+let cut_after tries : result matcher =
+  is_ok_and_holds
+    (matching ~msg:"Cut"
+       (function Aim.Cut { tries; _ } -> Some tries | Arrived _ -> None)
+       (equal_to ~printer:string_of_int tries))
+
+let fails_with code : ('a, Engine_run.Failure.cause) Result.t matcher =
+  is_error_and_holds
+    (field
+       (fun (c : Engine_run.Failure.cause) -> c.code)
+       (equal_to ~printer:Fun.id code))
+
+(* One hold of the fake: the camera's heading and the px asked. *)
+let hold ~heading ~px : (float * float) matcher = pair (near heading) (near px)
+let holds r = List.rev r.holds
+
+let rode ?(from = (0., 0.)) ?(tries = 0) steps leg : result =
   Aim.ride steps physics leg ~from:{ x = fst from; y = snd from } ~tries
-  |> outcome_text
 
 let test_arrives_first_try _ =
   let r = ride_at 0. 0. in
-  assert_that
-    (rode (fake_game_steps r) (ridge ()))
-    (equal_to ~printer:Fun.id "arrived (60, 0)");
-  assert_that (holds_text r) (equal_to ~printer:Fun.id "90:60");
+  assert_that (rode (fake_game_steps r) (ridge ())) (arrived_at 60. 0.);
+  assert_that (holds r) (elements_are [ hold ~heading:90. ~px:60. ]);
   assert_that r.map_checks (equal_to ~printer:string_of_int 1)
 
 (* The first hold covers half its distance: the read 30 px off the pin is
@@ -111,26 +143,26 @@ let test_arrives_first_try _ =
 let test_read_off_the_pin_aims_again _ =
   let r = ride_at 0. 0. in
   let covered n = if n = 1 then 0.5 else 1. in
-  assert_that
-    (rode (fake_game_steps ~covered r) (ridge ()))
-    (equal_to ~printer:Fun.id "arrived (60, 0)");
-  assert_that (holds_text r) (equal_to ~printer:Fun.id "90:60 90:30");
+  assert_that (rode (fake_game_steps ~covered r) (ridge ())) (arrived_at 60. 0.);
+  assert_that (holds r)
+    (elements_are [ hold ~heading:90. ~px:60.; hold ~heading:90. ~px:30. ]);
   assert_that r.map_checks (equal_to ~printer:string_of_int 2)
 
-(* A read 12 px from the pin arrives; the point's own radius, when wider,
-   takes a read farther off. *)
+(* A read 11.4 px from the pin arrives. *)
 let test_read_within_the_radius_arrives _ =
-  let covered _ = 0.81 in
   let r = ride_at 0. 0. in
   assert_that
-    (rode (fake_game_steps ~covered r) (ridge ()))
-    (equal_to ~printer:Fun.id "arrived (49, 0)");
+    (rode (fake_game_steps ~covered:(fun _ -> 0.81) r) (ridge ()))
+    (arrived_at 48.6 0.)
+
+(* The point's own radius, when wider, takes a read farther off (24 px). *)
+let test_read_within_a_wider_radius_arrives _ =
   let r = ride_at 0. 0. in
   let wide = ridge () in
   let wide = { wide with point = { wide.point with stop_radius = 25. } } in
   assert_that
     (rode (fake_game_steps ~covered:(fun _ -> 0.6) r) wide)
-    (equal_to ~printer:Fun.id "arrived (36, 0)")
+    (arrived_at 36. 0.)
 
 (* Held against a rock from 30 px east of the last point: the read has not
    moved, so the ride backs 20 px toward that point and aims again. *)
@@ -139,8 +171,14 @@ let test_stuck_ride_backs_off _ =
   let covered n = if n = 1 then 0. else 1. in
   assert_that
     (rode ~from:(30., 0.) (fake_game_steps ~covered r) (ridge ()))
-    (equal_to ~printer:Fun.id "arrived (60, 0)");
-  assert_that (holds_text r) (equal_to ~printer:Fun.id "90:30 270:20 90:50")
+    (arrived_at 60. 0.);
+  assert_that (holds r)
+    (elements_are
+       [
+         hold ~heading:90. ~px:30.;
+         hold ~heading:270. ~px:20.;
+         hold ~heading:90. ~px:50.;
+       ])
 
 (* A ride less than 20 px from the last point backs only as far as it. *)
 let test_back_off_stops_at_the_last_point _ =
@@ -148,8 +186,14 @@ let test_back_off_stops_at_the_last_point _ =
   let covered n = if n = 1 then 0. else 1. in
   assert_that
     (rode ~from:(8., 0.) (fake_game_steps ~covered r) (ridge ()))
-    (equal_to ~printer:Fun.id "arrived (60, 0)");
-  assert_that (holds_text r) (equal_to ~printer:Fun.id "90:52 270:8 90:60")
+    (arrived_at 60. 0.);
+  assert_that (holds r)
+    (elements_are
+       [
+         hold ~heading:90. ~px:52.;
+         hold ~heading:270. ~px:8.;
+         hold ~heading:90. ~px:60.;
+       ])
 
 (* A ride that covers nearly twice each hold lands past the pin, then short
    of it, and so on: the first hold and 16 more, then the leg fails. *)
@@ -157,9 +201,8 @@ let test_never_within_reach_fails _ =
   let r = ride_at 0. 0. in
   assert_that
     (rode (fake_game_steps ~covered:(fun _ -> 1.95) r) (ridge ()))
-    (equal_to ~printer:Fun.id "aim_not_reached");
-  assert_that (List.length r.holds)
-    (equal_to ~printer:string_of_int (1 + Aim.max_tries));
+    (fails_with "aim_not_reached");
+  assert_that r.holds (size_is (1 + Aim.max_tries));
   assert_that Aim.max_tries (equal_to ~printer:string_of_int 16)
 
 (* Tries spent before (a wild battle on the leg) count: a miss on the last
@@ -170,62 +213,72 @@ let test_tries_spent_before_count _ =
     (rode ~tries:Aim.max_tries
        (fake_game_steps ~covered:(fun _ -> 1.95) r)
        (ridge ()))
-    (equal_to ~printer:Fun.id "aim_not_reached");
-  assert_that (List.length r.holds) (equal_to ~printer:string_of_int 1)
+    (fails_with "aim_not_reached");
+  assert_that r.holds (size_is 1)
 
 let test_no_confirm_opens_no_map _ =
   let r = ride_at 0. 0. in
   assert_that
     (rode (fake_game_steps ~covered:(fun _ -> 0.5) r) (ridge ~confirm:false ()))
-    (equal_to ~printer:Fun.id "arrived (60, 0)");
+    (arrived_at 60. 0.);
   assert_that r.map_checks (equal_to ~printer:string_of_int 0)
 
 (* The map does not read: a point on the way is taken at the hold's reckoned
-   end after the leg's two checks; the route's end fails. *)
-let test_unread_confirm _ =
+   end after the leg's two checks. *)
+let test_unread_confirm_on_the_way _ =
   let r = ride_at 0. 0. in
   assert_that
     (rode (fake_game_steps ~map_reads:false r) (ridge ()))
-    (equal_to ~printer:Fun.id "arrived (60, 0)");
-  assert_that r.map_checks (equal_to ~printer:string_of_int 2);
+    (arrived_at 60. 0.);
+  assert_that r.map_checks (equal_to ~printer:string_of_int 2)
+
+(* The map does not read at the route's end: the leg fails. *)
+let test_unread_confirm_at_the_end _ =
   let r = ride_at 0. 0. in
   assert_that
     (rode (fake_game_steps ~map_reads:false r) (ridge ~last:true ()))
-    (equal_to ~printer:Fun.id "aim_end_unread")
+    (fails_with "aim_end_unread")
 
-(* A hold the overworld cut at half, and a battle that shows after a full
-   hold: both end the ride before any map check, the tries kept. *)
+(* A hold the overworld cut at half ends the ride at its reckoned end, the
+   tries kept. *)
 let test_cut_hold_is_handed_back _ =
   let r = ride_at 0. 0. in
   let steps =
     fake_game_steps ~held:(fun _ -> 0.5) ~after_hold:(fun _ -> Battle_over) r
   in
-  assert_that
-    (rode ~tries:3 steps (ridge ()))
-    (equal_to ~printer:Fun.id "cut (30, 0) battle over after 3");
+  let outcome = rode ~tries:3 steps (ridge ()) in
+  assert_that outcome (cut_at 30. 0.);
+  assert_that outcome (cut_by Battle_over);
+  assert_that outcome (cut_after 3)
+
+(* A battle that shows after a full hold ends the ride before any map
+   check. *)
+let test_battle_after_a_hold_cuts _ =
   let r = ride_at 0. 0. in
   let steps = fake_game_steps ~after_hold:(fun _ -> MW.Battle_over) r in
-  assert_that
-    (rode steps (ridge ()))
-    (equal_to ~printer:Fun.id "cut (60, 0) battle over after 0");
+  let outcome = rode steps (ridge ()) in
+  assert_that outcome (cut_at 60. 0.);
+  assert_that outcome (cut_by Battle_over);
+  assert_that outcome (cut_after 0);
   assert_that r.map_checks (equal_to ~printer:string_of_int 0)
 
-let point_text = function
-  | Ok (p : Leg.point) -> Printf.sprintf "(%.0f, %.0f)" (px p.x) (px p.y)
-  | Error (c : Engine_run.Failure.cause) -> c.code
+let cut_end : Leg.point = { x = 30.; y = 0. }
 
-(* After a battle the map is read along the leg; when it does not read, the
-   cut hold's reckoned end stands. *)
+(* After a battle the map is read along the leg. *)
 let test_after_battle_reads_the_map _ =
   let r = ride_at 40. 5. in
-  let at : Leg.point = { x = 30.; y = 0. } in
   assert_that
-    (Aim.after_battle (fake_game_steps r) (ridge ()) ~at |> point_text)
-    (equal_to ~printer:Fun.id "(40, 5)");
+    (Aim.after_battle (fake_game_steps r) (ridge ()) ~at:cut_end)
+    (is_ok_and_holds (at_point 40. 5.))
+
+(* When the map does not read, the cut hold's reckoned end stands. *)
+let test_after_battle_unread_keeps_the_cut_end _ =
+  let r = ride_at 40. 5. in
   assert_that
-    (Aim.after_battle (fake_game_steps ~map_reads:false r) (ridge ()) ~at
-    |> point_text)
-    (equal_to ~printer:Fun.id "(30, 0)")
+    (Aim.after_battle
+       (fake_game_steps ~map_reads:false r)
+       (ridge ()) ~at:cut_end)
+    (is_ok_and_holds (at_point 30. 0.))
 
 let () =
   run_test_tt_main
@@ -237,6 +290,8 @@ let () =
            >:: test_read_off_the_pin_aims_again;
            "a read within the radius arrives"
            >:: test_read_within_the_radius_arrives;
+           "a read within a wider radius arrives"
+           >:: test_read_within_a_wider_radius_arrives;
            "a stuck ride backs off 20 px" >:: test_stuck_ride_backs_off;
            "a back-off stops at the last point"
            >:: test_back_off_stops_at_the_last_point;
@@ -244,8 +299,14 @@ let () =
            >:: test_never_within_reach_fails;
            "tries spent before count" >:: test_tries_spent_before_count;
            "no confirm opens no map" >:: test_no_confirm_opens_no_map;
-           "an unread confirm stands on the way, fails at the end"
-           >:: test_unread_confirm;
+           "an unread confirm on the way stands"
+           >:: test_unread_confirm_on_the_way;
+           "an unread confirm at the end fails aim_end_unread"
+           >:: test_unread_confirm_at_the_end;
            "a cut hold is handed back" >:: test_cut_hold_is_handed_back;
+           "a battle after a hold cuts the ride"
+           >:: test_battle_after_a_hold_cuts;
            "after a battle the map is read" >:: test_after_battle_reads_the_map;
+           "after a battle an unread map keeps the cut end"
+           >:: test_after_battle_unread_keeps_the_cut_end;
          ])

@@ -1,9 +1,9 @@
 (** An aim waypoint's leg of a ride ({!Steered_route}): one straight hold at its
     pin with no minimap correction, for ground where the minimap misreads (a
     cave). On a confirm point the hold's end is read on the map and the pin
-    aimed at again until the read is within {!arrive_px} of it; a hold that did
-    not move the ride backs off first. Ours: the fork's walks are timed sticks
-    with no map read. *)
+    aimed at again until the read is at the pin (within the point's stop
+    radius); a hold that did not move the ride backs off first. Ours: the fork's
+    walks are timed sticks with no map read. *)
 
 type game_steps = {
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
@@ -38,18 +38,6 @@ type outcome =
       interrupt : Map_walk.interrupt;  (** What the screen showed. *)
       tries : int;  (** The leg's tries so far. *)
     }  (** A hold ended early, or something showed after it. *)
-
-val arrive_px : Stick_walk.Map_leg.waypoint -> float
-(** How near its pin a confirm's read arrives: the point's stop radius, 12 map
-    px at least (the map read repeats to a few px, a hold's end to more). *)
-
-val stuck_px : float
-(** A read under this (4 map px) from its hold's start is a ride that did not
-    move, held against a rock or a ledge. *)
-
-val back_px : float
-(** How far (20 map px at most) a stuck ride backs toward the last point before
-    it aims again, to come at the pin off the obstacle. *)
 
 val max_tries : int
 (** Holds at a point again (16), after a miss or a wild battle, before the leg

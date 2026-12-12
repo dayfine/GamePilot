@@ -22,9 +22,17 @@ type outcome =
   | Arrived of Leg.point
   | Cut of { at : Leg.point; interrupt : Map_walk.interrupt; tries : int }
 
+(* How near its pin a confirm's read arrives: the point's stop radius, this at
+   least (the map read repeats to a few px, a hold's end to more). *)
 let arrive_least_px = 12.
 let arrive_px (p : Leg.waypoint) = Float.max arrive_least_px p.stop_radius
+
+(* A read under this from its hold's start is a ride that did not move, held
+   against a rock or a ledge. *)
 let stuck_px = 4.
+
+(* How far at most a stuck ride backs toward the last point before it aims
+   again, to come at the pin off the obstacle. *)
 let back_px = 20.
 let max_tries = 16
 
