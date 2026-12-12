@@ -140,6 +140,7 @@
           "slot": 1,
           "keep": ["tackle", "withdraw", "tail-whip", "water-gun", "bubble", "bite", "water-pulse", "surf"]
         },
+        "skip_if": ["option:starter!=squirtle"],
         "why": "TM14 Blizzard over Mega Kick (12.01 replaced Dig with Surf so the lead knows Surf, Water Pulse, Bite, Mega Kick; replacing Mega Kick yields pokeguy's Surf, Water Pulse, Bite, Blizzard for Silph/Blaine/Erika, and 19.04 Strength later replaces Water Pulse), taught as soon as it is picked up; keep list: every move the lead can know except Mega Kick/Dig; fails if none or several are outside the list"
       }
     ]
