@@ -1,3 +1,10 @@
+(* The fork's three detectors: ESPEmotionReader (five colour ratios tried red,
+   yellow, blue, green, grey), ESPStartDetector (two bubble-edge boxes solid
+   white or grey; ESPShowNewEmotionDetector is its negation) and
+   ESPPressedEmotionDetector (any of four diamond boxes solid yellow). Grey's
+   ratio lies within 0.2 of blue's, tried first, so the round-change grey reads
+   Blue, as in the fork ("that works": both answer B). *)
+
 type emotion = Red | Yellow | Blue | Green | Grey
 type limits = { ratio : Wire.rgb; max_distance : float; max_stddev_sum : float }
 

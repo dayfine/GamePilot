@@ -1,28 +1,9 @@
-(** Reader: the screen of ESP training (Dendra's minigame, the Alfornada Gym
-    test), as the fork reads it in
-    [VideoGames/PokemonSV/Inference/PokemonSV_ESPEmotionDetector.cpp]:
-
-    - the emotion Dendra shouts, from the colour of the symbol in her speech
-      bubble (ESPEmotionReader: five solid colour ratios, each within 0.2 and a
-      stddev sum of 40, tried red, yellow, blue, green, grey in that order);
-    - whether her speech bubble shows (ESPStartDetector;
-      ESPShowNewEmotionDetector is its negation): two thin boxes on the bubble's
-      left and right edges, both solid white or grey (the fork's default
-      is_solid, 0.15 and 10);
-    - whether the player's answer shows pressed (ESPPressedEmotionDetector): any
-      of four boxes in the button diamond at the bottom right solid yellow (0.2,
-      15).
-
-    Boxes, ratios and limits are the fork's. As in the fork, the grey symbol's
-    ratio lies within 0.2 of blue's, which is tried first, so the round-change
-    grey usually reads {!Blue} (the fork's comment: "Sometimes picks up the grey
-    as well but that works": both answer B); and a white box reads {!Grey}.
-
-    Tested on synthetic colour stats only: neither the fork's repo nor this one
-    holds console frames of the minigame (the fork's two
-    ESPPressedEmotionDetector test images live in its separate test resources).
-    Colour headroom under the usual shifts (brightness 0.9 and 1.1, one channel
-    plus or minus 12, 10% toward mid-grey) is printed by the test. *)
+(** Reader: ESP training's screen (Dendra's minigame, the Alfornada Gym test):
+    the emotion she shouts (her bubble symbol's colour), whether her bubble
+    shows, and whether the player's answer shows pressed. Port of the fork's
+    [VideoGames/PokemonSV/Inference/PokemonSV_ESPEmotionDetector.cpp]; its
+    boxes, ratios and limits. Tested on synthetic colour stats only: no console
+    frames of the minigame exist yet. *)
 
 (** An emotion Dendra shouts, by its symbol's colour. *)
 type emotion =
