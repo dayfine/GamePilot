@@ -43,3 +43,7 @@ val add_extra :
 (** The event's needs beyond balls and species ({!spore_lead} and
     {!roamer_repel}) added to [known] (newest first), each need once: the Spore
     lead is the first wild RNG's that asks for it. *)
+
+val counted_as : string -> string
+(** The action whose needs an action has: ["capture"] for ["roamer_catch"] (its
+    species joins, its ball budget all thrown), else the action itself. *)

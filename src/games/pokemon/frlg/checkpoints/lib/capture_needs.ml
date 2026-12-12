@@ -54,3 +54,5 @@ let add_extra ~options ~shiny action args known =
     @ Option.to_list (roamer_repel ~options action args)
   in
   List.rev_append (List.filter (fun n -> not (List.mem n known)) needs) known
+
+let counted_as = function "roamer_catch" -> "capture" | action -> action

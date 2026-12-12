@@ -36,6 +36,7 @@ let keeping_actions =
     "capture";
     "wild_rng";
     "static_rng";
+    "roamer_catch";
     "gift_rng";
     "revive_fossil";
   ]

@@ -21,3 +21,7 @@ val gift_rng : Checkpoint_state.t -> Pokemon_engine.Game.game_action
 
 val static_rng : Checkpoint_state.t -> Pokemon_engine.Game.game_action
 (** The static encounter RNG, catching or parked on the shiny. *)
+
+val roamer_catch : Checkpoint_state.t -> Pokemon_engine.Game.game_action
+(** The shiny roamer a hunt saved, found again and caught ({!Roamer_catch});
+    [--options fly_slot=N] flies to Pallet Town. *)

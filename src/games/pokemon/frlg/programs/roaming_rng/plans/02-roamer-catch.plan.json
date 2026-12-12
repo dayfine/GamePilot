@@ -1,0 +1,60 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "02-roamer-catch",
+    "title": "From the hunt's save, a Lv 100 Haunter in the party: Fly to Pallet Town, Haunter leads, find the shiny roamer again with no Repel, Mean Look, Night Shade, Hypnosis, Luxury Balls",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_pallet",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "PalletTown"
+        },
+        "why": "From the hunt's save on Route 1, or wherever frlg.roamer_catcher saved, by the Fly user (--options fly_slot=N): the search starts from Pallet Town too."
+      },
+      {
+        "id": "haunter_lead",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "haunter",
+          "target_slot": 1
+        },
+        "why": "The Lv 100 Haunter leads: it outspeeds the Lv 50 roamer, so its Mean Look lands before the roamer flees on its first turn."
+      },
+      {
+        "id": "catch_roamer",
+        "time_limit_s": 3600,
+        "kind": "game_action",
+        "action": "roamer_catch",
+        "args": {
+          "species": "raikou",
+          "species_option": "target",
+          "ball": "luxury-ball",
+          "balls": 60,
+          "catcher": "haunter",
+          "catcher_level": 100,
+          "trap_move": "mean-look",
+          "chip_move": "night-shade",
+          "status_move": "hypnosis",
+          "chip_above_percent": 67,
+          "medicines": ["full-restore", "max-potion", "hyper-potion"]
+        },
+        "why": "Haunter's level and moves and the ball's row read first; then Route 1's edge with no Repel (a Lv 100 lead's Repel keeps the Lv 50 roamer off too), Pidgey and Rattata fled. Mean Look; Night Shade only above 67% HP, which the roamer survives; Hypnosis until asleep, again when it wakes; then Luxury Balls. Any other end fails, and the retry reloads the save."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full",
+    "retries": 30
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "From the hunt's save, its shiny still roaming (PID, IVs and HP kept). Needs a Lv 100 Haunter knowing Mean Look, Night Shade and Hypnosis (frlg.roamer_catcher trains one), 60 Luxury Balls (--options balls=N), a free party slot and a Fly user (--options fly_slot=N). Each lost catch reloads the save, up to 30 times (--retries N)."
+  }
+}

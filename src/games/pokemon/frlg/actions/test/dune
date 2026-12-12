@@ -62,7 +62,8 @@
   test_battle_catch_steps
   test_battle_medicine
   test_catch_ball_budget
-  test_new_game_steps)
+  test_new_game_steps
+  test_roamer_catch)
  (modules
   test_pc_deposit_steps
   test_pc_deposit_hands
@@ -110,7 +111,8 @@
   test_battle_catch_steps
   test_battle_medicine
   test_catch_ball_budget
-  test_new_game_steps)
+  test_new_game_steps
+  test_roamer_catch)
  (deps
   mgba.probes.jsonl
   menus.mgba.probes.jsonl

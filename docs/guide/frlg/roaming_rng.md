@@ -1,7 +1,8 @@
 # Roaming RNG
 
 Finds a shiny roaming legendary (Raikou, Entei or Suicune) by timing the game's random numbers,
-and leaves it roaming in the save without throwing a ball at it.
+leaves it roaming in the save, then finds it again and catches it in a Luxury Ball with a level
+100 Haunter.
 The beast is the one the save's starter decides: Raikou after Squirtle, Entei after Bulbasaur,
 Suicune after Charmander. `--options target=<species>` names it; without it the plan's Raikou.
 
@@ -26,7 +27,8 @@ checkpoint walks to his left (west), puts a party member of level 50 or lower fi
 (`--options lead=<species>`, Oddish when not given) so the Repel still lets the level 50 roamer
 through, and the run saves there.
 
-The save needs at least one free party slot, **Mono** sound, **Help** button mode and fast text,
+The save needs two free party slots (one for a calibration catch during the hunt, one for the
+caught roamer), **Mono** sound, **Help** button mode and fast text,
 a party member that knows Fly, and a Repel of any kind in the bag. The first use takes the plan's
 `"repel"` (Max Repel) when the bag holds it, else a Super Repel or a Repel; later uses take the
 Repel left under the bag's cursor, with no search.
@@ -40,11 +42,22 @@ intro gets no ball.
 Give your trainer ID (TID) and secret ID (SID) as for [Static RNG](static_rng.md), and the Fly
 user's party slot with `--options fly_slot=N`.
 
+The catch needs a level 100 Haunter in the party that knows Mean Look, Hypnosis and Night Shade.
+This program does not train it: run [Roamer Catcher](roamer_catcher.md) first (before or after the
+hunt), or keep such a Haunter in the party.
+
+For the catch, keep Luxury Balls (60 by default, `--options balls=N`) and, if you can, Full
+Restores, Max Potions or Hyper Potions for Haunter.
+
 <!-- generated:needs -->
-- 1 free party slot (joining: raikou in 01-roaming-rng)
+- 2 free party slots (joining: raikou in 01-roaming-rng, raikou in 02-roamer-catch)
 - oddish in the party (party_swap)
+- haunter in the party (party_swap)
+- a member knows fly (fly)
 - one of max-repel, super-repel, repel
+- the thunder badge (fly)
 - master-ball at least x1 (static_rng)
+- luxury-ball at least x60 (capture)
 - at the start, OneIsland_PokemonCenter_1F
 <!-- /generated -->
 
@@ -66,11 +79,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.roaming_rng --from 00-celio-west --to 01-roaming-rng --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.roaming_rng --from 00-celio-west --to 02-roamer-catch --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 01-roaming-rng --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 01-roaming-rng
+sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 02-roamer-catch --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 02-roamer-catch
 ```
 <!-- /generated -->
 
@@ -81,8 +94,9 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 |---|---|
 | 00-celio-west | From below Celio with the Sapphire: to his west, a lead of level 50 or lower, saved for the roaming RNG |
 | 01-roaming-rng | Beside Celio with the Sapphire: hard reset timed for a shiny roaming legendary, ferry and Fly to Route 1, find it, visual shiny check, flee the shiny so the save keeps it roaming |
+| 02-roamer-catch | From the hunt's save, a Lv 100 Haunter in the party: Fly to Pallet Town, Haunter leads, find the shiny roamer again with no Repel, Mean Look, Night Shade, Hypnosis, Luxury Balls |
 
-<!-- plans: fc6c22400a1c -->
+<!-- plans: 8ea9f58547dc -->
 <!-- /generated -->
 
 1. **Target search:** finds the earliest shiny advance between 3300 and 8000 for your TID and SID
@@ -98,11 +112,22 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
    own turn), checks that the battle has ended, and the run saves on Route 1. Gen 3 keeps a roamer's
    personality value, IVs, HP and status in the save, so the same shiny can be caught later, in a
    Luxury Ball, with a Pokémon that traps it.
+5. **The catch:** from the hunt's save, it flies to Pallet Town, puts Haunter first and reads its
+   level, its moves and the Luxury Ball's row. It then searches Route 1 again with no Repel: a
+   level 100 lead's Repel would keep the level 50 roamer away too, so Pidgey and Rattata are fled.
+6. **The catch's battle:** Mean Look on turn 1, as Haunter moves first. Night Shade's fixed 100
+   damage is used once, only while the roamer has more than 67% of its HP, so it can never faint.
+   Then Hypnosis until it sleeps, again whenever it wakes, and Luxury Balls (about 2% each). If the
+   battle ends any other way (Roar, Haunter fainting, out of balls), the checkpoint fails and is
+   retried from the save there, up to 30 times (`--retries N`).
 
 ## When it stops
 
 - **Shiny found:** the attempt's intro reads shiny (its frame is kept in the run folder), the
   battle is left, and the run saves with the shiny roaming.
+- **Shiny caught:** the Luxury Ball catches it and its Summary shows the star; the run saves.
+- **Catch lost:** Roar, a faint or no balls left; the save is reloaded for another try.
+- **No shiny in the save:** the catch's intro reads not shiny; it stops without retrying.
 - **Not fled:** the battle still shows after the RUNs; the checkpoint fails before saving.
 - **Attempts exhausted:** fails before saving, the original save intact.
 - **The search fails:** a step of the ferry, the Fly or the bag that does not come, or 250 turns
@@ -112,7 +137,9 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 
 - Not run on a console yet.
 - English game only: Celio's lines are timed as the fork's English sequence.
-- It does not catch the shiny: a separate catch is still to come.
+- Hypnosis is counted as 15 uses, not its 20 PP: after 15 the catch goes on with balls alone.
+- The catch's search is blind: it does not yet read the roamer's route on the Pokédex's AREA
+  page, so it turns at Route 1's edge until the roamer happens by.
 - Seen-but-not-roamer battles other than Pidgey and Rattata are taken as the roamer.
 
 ## How it works

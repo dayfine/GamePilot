@@ -1406,7 +1406,7 @@
       "species": "raikou",
       "wanted": 1,
       "why": "roams Kanto at Lv50 if the starter was Squirtle (src/roamer.c)",
-      "checkpoint": "frlg.roaming_rng 01-roaming-rng"
+      "checkpoint": "frlg.roaming_rng 02-roamer-catch"
     },
     {
       "species": "entei",

@@ -206,3 +206,24 @@ let static_rng t (_ : Pokemon_engine.Plan.event) args =
       plan
   in
   Menu_input.run (run_static_rng t ?persistence ?roamer plan)
+
+let no_fly_slot =
+  Failure.cause ~repeats:true "fly_slot_unset"
+    "the roamer's search flies to Pallet Town: pass --options fly_slot=N"
+
+let roamer_catch t (_ : Pokemon_engine.Plan.event) args =
+  let options = t.config.program_options in
+  let* plan = Roamer_catch_plan.decode ~options args in
+  let* fly_slot =
+    Option.to_result ~none:no_fly_slot
+      (Run_options.int options Fly_args.option_key)
+  in
+  let species = Capture_plan.target_name plan.capture.target in
+  let steps =
+    Roamer_catch_steps.make ~log:t.config.log
+      ~reset_mode:t.config.rng_reset_mode ~fly_slot ~species
+  in
+  Menu_input.run (fun () ->
+      Menu_input.raise_error
+        (Roamer_catch.run steps plan ~party:(Party_roster.size !(t.party)));
+      t.party := Party_roster.add !(t.party) species)

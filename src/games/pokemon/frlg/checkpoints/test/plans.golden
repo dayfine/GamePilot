@@ -3749,6 +3749,15 @@ retries 0
 postconditions:
 none
 no repeat
+== roaming_rng/plans/02-roamer-catch.plan.json
+frlg 02-roamer-catch from anywhere outdoors: 3 game_action
+fly_pallet: [fly] game_action {"town":"PalletTown"}
+haunter_lead: [party_swap] game_action {"species":"haunter","target_slot":1}
+catch_roamer: [roamer_catch] game_action {"species":"raikou","species_option":"target","ball":"luxury-ball","balls":60,"catcher":"haunter","catcher_level":100,"trap_move":"mean-look","chip_move":"night-shade","status_move":"hypnosis","chip_above_percent":67,"medicines":["full-restore","max-potion","hyper-potion"]} time_limit_s 3600
+retries 0
+postconditions:
+none
+no repeat
 == sevii_story/plans/01-to-one-island.plan.json
 frlg 01-to-one-island from anywhere outdoors: 1 game_action, 1 route, 1 answer, 1 scene
 fly_cinnabar: [fly] game_action {"town":"CinnabarIsland"} => CinnabarIsland (14, 12) south
