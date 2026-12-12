@@ -56,10 +56,9 @@ let low_min_score = 0.40
 let hint_agree_px = 30.0
 
 (* Every map check: a read of [window_min_score] or more stands anywhere in
-   the searched window, however far from the hint. The hint can be far from
-   the player when the window covers a whole leg (an aim's confirm, a ride a
-   rock stopped short: 0.88 where it stood, 60 px from the hint), while wrong
-   places read under it. *)
+   the searched window, however far from the hint. A window that spans a
+   whole leg has its hint at the leg's middle, far from a player stopped
+   short, while wrong places read under this score. *)
 let window_min_score = 0.55
 
 let from_hint ~around:((hint : Position.point), _) (p : Position.point) =
