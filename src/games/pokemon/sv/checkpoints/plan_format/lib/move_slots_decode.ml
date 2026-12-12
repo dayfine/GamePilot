@@ -43,6 +43,7 @@ let wild ~where args =
   match (List.assoc_opt "wild" args, move) with
   | None, _ -> Ok (T.Walk_args.Fight move)
   | Some (`String "flee"), None -> Ok T.Walk_args.Flee
-  | Some (`String "flee"), Some _ ->
+  | Some (`String "give_up"), None -> Ok T.Walk_args.Give_up
+  | Some (`String ("flee" | "give_up")), Some _ ->
       F.error "%swild flee takes no wild_move." where
-  | Some _, _ -> F.error "%swild must be \"flee\"." where
+  | Some _, _ -> F.error "%swild must be \"flee\" or \"give_up\"." where

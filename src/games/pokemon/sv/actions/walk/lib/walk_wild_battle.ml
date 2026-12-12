@@ -195,14 +195,34 @@ let fight steps ~move ~expect_talk =
       moves = Move_menu_watch.start ~first:move;
     }
 
+(* A wild Pokémon fled from stays beside the ride and starts the next battle:
+   one that begins within [refight_window_ms] of a flee is fought. *)
+let refight_window_ms = 15000.
+let last_flee_ms = ref neg_infinity
+
+let soon_after_flee now =
+  let since = now -. !last_flee_ms in
+  since >= 0. && since < refight_window_ms
+
 let battle steps ~wild ~expect_talk =
   match (wild : Sv_rules.Walk_args.wild) with
   | Fight move ->
       steps.log "wild battle interrupted the walk; fighting.";
       fight steps ~move ~expect_talk
+  | Give_up ->
+      steps.log "wild battle interrupted the walk; fleeing and giving up.";
+      let* _ = flee steps in
+      Error
+        (steps.failed "wild_battle_met"
+           "a wild battle threw the unchecked ride off its line.")
+  | Flee when soon_after_flee (steps.now ()) ->
+      steps.log "wild battle again soon after a flee; fighting it off.";
+      fight steps ~move:None ~expect_talk
   | Flee ->
       steps.log "wild battle interrupted the walk; fleeing.";
-      flee steps
+      let fled = flee steps in
+      last_flee_ms := steps.now ();
+      fled
 
 let call_steps steps : Rotom_call.game_steps =
   {

@@ -49,7 +49,8 @@
               "name": "slope_top",
               "to": [588, 834],
               "radius": 8,
-              "aim": true
+              "aim": true,
+              "confirm": true
             },
             {
               "name": "past_wall",
@@ -62,13 +63,15 @@
               "name": "passage_mid",
               "to": [645, 847],
               "radius": 8,
-              "aim": true
+              "aim": true,
+              "confirm": true
             },
             {
               "name": "passage_bend",
               "to": [677, 835],
               "radius": 8,
-              "aim": true
+              "aim": true,
+              "confirm": true
             },
             {
               "name": "trainer",
@@ -81,26 +84,29 @@
               "name": "wp1",
               "to": [741, 831],
               "radius": 8,
-              "aim": true
+              "aim": true,
+              "confirm": true
             },
             {
               "name": "rock_east",
-              "to": [789, 856],
+              "to": [776, 850],
               "radius": 8,
               "aim": true,
               "confirm": true
             },
             {
               "name": "u_mid",
-              "to": [850, 913],
+              "to": [857, 920],
               "radius": 8,
-              "aim": true
+              "aim": true,
+              "confirm": true
             },
             {
               "name": "u_east",
               "to": [878, 925],
               "radius": 8,
-              "aim": true
+              "aim": true,
+              "confirm": true
             },
             {
               "name": "u_turn",
@@ -110,8 +116,9 @@
               "confirm": true
             }
           ],
-          "wild": "flee",
-          "ride_speed": 10.6
+          "ride_speed": 10.6,
+          "start_unread": true,
+          "wild_move": 0
         }
       }
     ]

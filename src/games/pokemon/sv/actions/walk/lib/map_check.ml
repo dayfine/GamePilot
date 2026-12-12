@@ -59,7 +59,7 @@ let hint_agree_px = 30.0
    whole leg: a ride stopped by a rock short of its point reads far from the
    middle. A read of [window_min_score] or more stands anywhere in the
    window. *)
-let window_min_score = 0.55
+let window_min_score = 0.45
 
 let from_hint ~around:((hint : Position.point), _) (p : Position.point) =
   Float.hypot (p.x -. hint.x) (p.y -. hint.y)

@@ -163,6 +163,10 @@ type wild =
   | Flee
       (** A plan's ["wild": "flee"]: Run at once ({!Sv_walk.Wild_flee}), for a
           stretch whose wild Pokémon are many and not worth the PP. *)
+  | Give_up
+      (** A plan's ["wild": "give_up"]: Run, then the walk fails
+          [wild_battle_met], for an unchecked ride that a battle throws off
+          its line: the checkpoint's retry reloads and rides again. *)
 
 type t = {
   by : travel;  (** How the whole walk travels. *)

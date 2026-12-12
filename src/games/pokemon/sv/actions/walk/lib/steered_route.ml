@@ -25,6 +25,20 @@ let reads w : Walk_reads.game_steps =
 
 let is_aim w (p : Leg.waypoint) = List.mem p.name w.aim
 
+(* An aim point is reached within its radius, or this at least; a read that
+   moved less than [aim_stuck_px] from the leg's start is a stuck ride, backed
+   [aim_back_px] toward the last point; an unread leg is searched
+   [aim_wide_px] around. *)
+let aim_arrive_px (p : Leg.waypoint) = Float.max 12. p.stop_radius
+let aim_stuck_px = 4.
+let aim_back_px = 20.
+let aim_wide_px = 120.
+
+(* A crowded cave interrupts an aim leg more often than a road. *)
+let aim_max_tries = 16
+
+let max_tries w p = if is_aim w p then aim_max_tries else Map_walk.max_resumes
+
 (* An aim point's one straight hold: the distance to its pin at the ride's
    speed. *)
 let aim_hold_ms (physics : Stick_walk.Move_physics.t) ~from (p : Leg.waypoint) =
@@ -231,7 +245,7 @@ and aim_one w ~prev ~pos ~resumes (p : Leg.waypoint) rest =
      before the confirm opens the map. *)
   let* intr = w.map.check_interrupt () in
   match intr with
-  | Continue when held_ms >= hold_ms -> aimed w p rest ~from ~at
+  | Continue when held_ms >= hold_ms -> aimed w p rest ~prev ~resumes ~from ~at
   | _ -> interrupted w ~prev ~resumes at (p :: rest) intr
 
 (* A run of aim points in one hold ({!Aim_chain}): the camera faces the first
@@ -259,7 +273,8 @@ and aim_chain w ~prev ~pos ~resumes chain rest =
   let total = List.fold_left (fun t l -> t + l.hold) 0 legs in
   match (intr, List.rev legs) with
   | Continue, last :: _ when held_ms >= total ->
-      aimed w last.point rest ~from ~at:last.point.pin
+      aimed w last.point rest ~prev:last.start ~resumes ~from:last.start
+        ~at:last.point.pin
   | _ ->
       let at, left = cut_chain w.physics legs held_ms in
       interrupted w ~prev ~resumes at (left @ rest) intr
@@ -269,18 +284,67 @@ and aim_chain w ~prev ~pos ~resumes chain rest =
    the point itself, and a ride a rock stopped short lies between. *)
 (* Each aim point reached starts its leg's count of battles afresh: a crowded
    cave interrupts a long route more often than [Map_walk.max_resumes]. *)
-and aimed w (p : Leg.waypoint) rest ~from ~at =
-  if List.mem p.name w.confirm then (
-    let* checked =
-      Walk_reads.map_check_between (reads w) from p.pin
-        ~fallback:"the next leg aims from the hold's end"
-    in
-    let q = Option.value checked ~default:at in
-    log w
-      (Printf.sprintf "%s checked at %s: the next leg aims from there." p.name
-         (Walk_reads.point_text (Some q)));
-    go w ~prev:p.pin ~pos:(Some q) ~resumes:0 rest)
-  else go w ~prev:p.pin ~pos:(Some at) ~resumes:0 rest
+and aimed w (p : Leg.waypoint) rest ~prev ~resumes ~from ~at =
+  if not (List.mem p.name w.confirm) then
+    go w ~prev:p.pin ~pos:(Some at) ~resumes:0 rest
+  else
+    let* checked = aim_read w ~from ~at p in
+    match checked with
+    | None when rest = [] ->
+        Error
+          (Engine_run.Failure.cause "aim_end_unread"
+             (Printf.sprintf "SV %s: %s, the route's end, was not read." w.name
+                p.name))
+    | None ->
+        log w (p.name ^ " not read: the next leg aims from the hold's end.");
+        go w ~prev:p.pin ~pos:(Some at) ~resumes:0 rest
+    | Some q when Walk_reads.distance q p.pin <= aim_arrive_px p ->
+        log w
+          (Printf.sprintf "%s checked at %s: the next leg aims from there."
+             p.name
+             (Walk_reads.point_text (Some q)));
+        go w ~prev:p.pin ~pos:(Some q) ~resumes:0 rest
+    | Some q when resumes >= aim_max_tries ->
+        Error
+          (Engine_run.Failure.cause "aim_not_reached"
+             (Printf.sprintf "SV %s: %s not reached in %d tries; at %s." w.name
+                p.name resumes
+                (Walk_reads.point_text (Some q))))
+    | Some q when Walk_reads.distance q from < aim_stuck_px ->
+        let* back = back_off w ~from:q ~toward:prev in
+        log w
+          (Printf.sprintf "%s: stuck at %s; backed toward the last point."
+             p.name
+             (Walk_reads.point_text (Some q)));
+        go w ~prev ~pos:(Some back) ~resumes:(resumes + 1) (p :: rest)
+    | Some q ->
+        log w
+          (Printf.sprintf "%s: at %s, %.0f px short; aiming at it again." p.name
+             (Walk_reads.point_text (Some q))
+             (Walk_reads.distance q p.pin));
+        go w ~prev ~pos:(Some q) ~resumes:(resumes + 1) (p :: rest)
+
+(* Where an aim leg's hold got to: read on the map along the leg, then, when
+   that finds nothing (the ride went elsewhere), wide around its start. *)
+and aim_read w ~from ~at:_ (p : Leg.waypoint) =
+  let* near =
+    Walk_reads.map_check_between (reads w) from p.pin
+      ~fallback:"reading wider around the leg's start"
+  in
+  match near with
+  | Some _ -> Ok near
+  | None ->
+      Walk_reads.map_check (reads w) ~around:(from, aim_wide_px)
+        ~fallback:"the leg's end is not read"
+
+(* A stuck ride backs toward the last point it reached, a short hold. *)
+and back_off w ~from ~toward =
+  let heading = Leg.bearing from toward in
+  let px = Float.min aim_back_px (Walk_reads.distance from toward) in
+  let hold_ms = int_of_float (px /. w.physics.speed *. 1000.) in
+  let* () = Map_walk.face w.map ~heading_deg:heading in
+  let held_ms = w.map.walk_forward ~hold_ms in
+  Ok (Dead_reckoning.reckon w.physics from ~heading ~hold_ms:held_ms)
 
 (* The held walk to the next point, then the route goes on. *)
 and held_on w ~prev ~pos ~resumes points =
@@ -320,8 +384,25 @@ and interrupted w ~prev ~resumes at points intr =
   match (intr, points) with
   | (Talk_started | Battle_started), _ -> Ok (Some (Some at), true, 0)
   | _, [] -> Ok (Some (Some at), false, 0)
-  | _, p :: _ when resumes >= Map_walk.max_resumes ->
+  | _, p :: _ when resumes >= max_tries w p ->
       Error (Map_walk_failure.interrupted ~name:w.name p ~resumes)
+  (* An aim leg has no minimap to trust (a cave): after a battle the map is
+     read along the whole leg, from the last pin to the leg's own. *)
+  | Battle_over, p :: _ when is_aim w p ->
+      let* near =
+        Walk_reads.map_check_between (reads w) prev p.pin
+          ~fallback:"reading wider around the reckoned end"
+      in
+      let* checked =
+        match near with
+        | Some _ -> Ok near
+        | None ->
+            Walk_reads.map_check (reads w) ~around:(at, aim_wide_px)
+              ~fallback:"going on from the hold's reckoned end"
+      in
+      go w ~prev
+        ~pos:(Some (Option.value checked ~default:at))
+        ~resumes:(resumes + 1) points
   | Battle_over, _ ->
       let* pos, _ =
         Dead_reckoning.after_battle (reads w) w.physics ~from:(Some at)
