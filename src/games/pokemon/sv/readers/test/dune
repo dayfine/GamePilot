@@ -600,3 +600,14 @@
   ../../assets/maps/levincia_south.pgm
   ../../assets/maps/asado_desert.pgm)
  (libraries ounit2 matchers gamepilot.sv_readers))
+
+(test
+ (name test_esp_training_screen)
+ (modules test_esp_training_screen)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers))
