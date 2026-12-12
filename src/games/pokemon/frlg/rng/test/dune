@@ -10,7 +10,8 @@
   test_base_stats
   test_rng_miss_search
   test_rolling_calibrator
-  test_egg_search)
+  test_egg_search
+  test_egg_target)
  (modules
   fixture_lines
   search_fixture
@@ -24,7 +25,8 @@
   test_base_stats
   test_rng_miss_search
   test_rolling_calibrator
-  test_egg_search)
+  test_egg_search
+  test_egg_target)
  (deps
   (glob_files fixtures/*.txt)
   ../../assets/rng_seeds_mgba_sevii_save.json
