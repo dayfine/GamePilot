@@ -197,6 +197,10 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
   in
   Cal.make ~log
     ?initial_csf_offset:(Rng_miss_calibration.saved_csf persistence)
+    ~calibrator:
+      (Rng_miss_calibration.carried_calibrator persistence
+         ~used_boot_offset_ms:plan.boot_offset_ms
+         ~used_ingame_offset:plan.ingame_offset)
     {
       prefix = "Wild RNG";
       is_switch;

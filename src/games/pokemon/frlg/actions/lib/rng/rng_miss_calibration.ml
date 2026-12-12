@@ -53,10 +53,27 @@ type persistence = {
   path : string option;
   console_id : string;
   press_sequence : R.Switch_rng_calibration.press_sequence;
-  saved_csf_offset : float option;
+  saved_entry : R.Switch_rng_calibration.entry option;
+  now_s : float;
 }
 
-let saved_csf p = Option.bind p (fun p -> p.saved_csf_offset)
+let saved_csf p =
+  Option.bind p (fun p ->
+      Option.bind p.saved_entry (fun e ->
+          R.Switch_rng_calibration.csf_offset e p.press_sequence))
+
+(* The saved misses as this run's window: the run's offsets are the plan's base
+   ones plus the saved entry's, and the history is in the entry's terms. *)
+let carried_calibrator persistence ~used_boot_offset_ms ~used_ingame_offset =
+  let module C = R.Switch_rng_calibration in
+  match persistence with
+  | Some { saved_entry = Some e; press_sequence; now_s; _ } ->
+      C.miss_history ~now_s e press_sequence
+      |> R.Rng_miss_history.window
+           ~boot_base_ms:(used_boot_offset_ms - e.boot_offset_ms)
+           ~ingame_base:(used_ingame_offset - C.ingame_offset e press_sequence)
+      |> R.Rolling_calibrator.carry R.Rolling_calibrator.empty
+  | _ -> R.Rolling_calibrator.empty
 
 type correction = {
   calibrator : R.Rolling_calibrator.t;
@@ -87,12 +104,12 @@ let load_search_inputs ~species target =
   in
   Ok (base_stats, delays, seed_col, target_seed_index)
 
-let persist_delta ~log ~label persistence ~boot_delta_ms ~ingame_delta =
+let persist_delta ~log ~label persistence ~miss ~boot_delta_ms ~ingame_delta =
   Option.iter
-    (fun { path; console_id; press_sequence; _ } ->
+    (fun { path; console_id; press_sequence; now_s; _ } ->
       match
-        R.Switch_rng_calibration.record_timing_miss ?path ~console_id
-          press_sequence ~boot_delta_ms ~ingame_delta ()
+        R.Switch_rng_calibration.record_timing_miss ?path ~console_id ?miss
+          ~now_s press_sequence ~boot_delta_ms ~ingame_delta ()
       with
       | Ok _ -> ()
       | Error e -> log (Printf.sprintf "%s calibration warning: %s" label e))
@@ -112,6 +129,19 @@ let rolling ~calibrator ~used_boot_offset_ms ~used_ingame_offset
     ~used_csf_offset =
   { calibrator; used_boot_offset_ms; used_ingame_offset; used_csf_offset }
 
+(* The accepted miss (the window's newest sample) as the history keeps it. *)
+let history_miss ~used_boot_offset_ms ~used_ingame_offset state
+    (est : R.Rolling_calibrator.estimate) =
+  let of_sample (s : R.Rolling_calibrator.sample) =
+    {
+      R.Rng_miss_history.boot_shift_ms =
+        s.implied_boot_offset_ms -. float_of_int used_boot_offset_ms;
+      ingame_shift = s.implied_ingame_offset - used_ingame_offset;
+      window_size = est.sample_count;
+    }
+  in
+  List.nth_opt (R.Rolling_calibrator.samples state) 0 |> Option.map of_sample
+
 let accept_rolling ~log ~label ~persistence ~used_boot_offset_ms
     ~used_ingame_offset ~used_csf_offset state
     (est : R.Rolling_calibrator.estimate) =
@@ -125,8 +155,8 @@ let accept_rolling ~log ~label ~persistence ~used_boot_offset_ms
        label est.sample_count est.boot_offset_ms boot_delta_ms est.ingame_offset
        ingame_delta est.csf_offset
        (est.csf_offset -. used_csf_offset));
-  if boot_delta_ms <> 0 || ingame_delta <> 0 then
-    persist_delta ~log ~label persistence ~boot_delta_ms ~ingame_delta;
+  let miss = history_miss ~used_boot_offset_ms ~used_ingame_offset state est in
+  persist_delta ~log ~label persistence ~miss ~boot_delta_ms ~ingame_delta;
   if est.csf_offset <> used_csf_offset then
     persist_csf ~log ~label persistence est.csf_offset;
   Some (state, est)

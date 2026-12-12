@@ -33,6 +33,13 @@
  (libraries yojson gamepilot.table_test gamepilot.frlg_rng))
 
 (test
+ (name test_rng_miss_history)
+ (modules test_rng_miss_history)
+ (libraries ounit2 matchers yojson gamepilot.frlg_rng)
+ (preprocess
+  (pps ppx_test_matcher)))
+
+(test
  (name test_gift_calibration)
  (modules test_gift_calibration)
  (libraries ounit2 matchers yojson gamepilot.frlg_rng)

@@ -1,70 +1,14 @@
-type press_sequence = Press_sequence.t
-
-type entry = {
-  boot_offset_ms : int;
-  seed_shift : int;
-  ingame_offsets : (press_sequence * int) list;
-  csf_offsets : (press_sequence * float) list;
-  updated_at : string;
-}
+include Switch_calibration_entry
 
 type store = (string * entry) list
 
-type miss_observation = {
-  target_seed : int;
-  observed_seed : int;
-  target_advance : int;
-  observed_advance : int;
-}
-
 let ( let* ) = Result.bind
-let format_version = 2
+let format_version = 3
+let readable_versions = [ 1; 2; 3 ]
 let legacy_version = 1
 let config_env = "GAMEPILOT_FRLG_CONFIG"
 let calibration_file = "switch_rng_calibration.json"
-let seed_mask = 0xffff
 let dir_perm = 0o755
-
-let empty_entry =
-  {
-    boot_offset_ms = 0;
-    seed_shift = 0;
-    ingame_offsets = [];
-    csf_offsets = [];
-    updated_at = "";
-  }
-
-(* [sequence]'s value in [values], else the one it starts from's. *)
-let learned values sequence =
-  match List.assoc_opt sequence values with
-  | None ->
-      Option.bind (Press_sequence.starts_from sequence) (fun s ->
-          List.assoc_opt s values)
-  | v -> v
-
-let ingame_offset entry sequence =
-  Option.value (learned entry.ingame_offsets sequence) ~default:0
-
-(* [offsets] with [sequence]'s set to [value], in {!Press_sequence.all} order. *)
-let with_offset offsets sequence value =
-  let offset_of s =
-    if s = sequence then Some value else List.assoc_opt s offsets
-  in
-  List.filter_map
-    (fun s -> Option.map (fun o -> (s, o)) (offset_of s))
-    Press_sequence.all
-
-let with_ingame_offset entry sequence offset =
-  {
-    entry with
-    ingame_offsets = with_offset entry.ingame_offsets sequence offset;
-  }
-
-let csf_offset entry sequence = learned entry.csf_offsets sequence
-
-let with_csf_offset entry sequence csf =
-  { entry with csf_offsets = with_offset entry.csf_offsets sequence csf }
-
 let normalize_id = String.trim
 
 let default_path () =
@@ -80,18 +24,25 @@ let entry_to_json e =
     if e.csf_offsets = [] then []
     else [ ("csf_offsets", offsets_json (fun c -> `Float c) e.csf_offsets) ]
   in
+  let history =
+    if e.miss_history = [] then []
+    else
+      [ ("miss_history", offsets_json Rng_miss_history.to_json e.miss_history) ]
+  in
   `Assoc
     ([
        ("boot_offset_ms", `Int e.boot_offset_ms);
        ("seed_shift", `Int e.seed_shift);
        ("ingame_offsets", offsets_json (fun n -> `Int n) e.ingame_offsets);
      ]
-    @ csf
+    @ csf @ history
     @ [ ("updated_at", `String e.updated_at) ])
 
-(* Version 2: {"version": 2, "consoles": {"console-b": {"boot_offset_ms": 754,
+(* Version 3: {"version": 3, "consoles": {"console-b": {"boot_offset_ms": 754,
    "seed_shift": 0, "ingame_offsets": {"wild": -22, "static_poke_flute": 3},
-   "csf_offsets": {"super_rod": 0.5}, "updated_at": ""}}}. *)
+   "csf_offsets": {"super_rod": 0.5}, "miss_history": {"static_poke_flute":
+   [{"boot_offset_ms": 751.7, "ingame_offset": 2, "recorded_at_s": 1.7e9}]},
+   "updated_at": ""}}}; version 2 is the same without "miss_history". *)
 let to_json store =
   let sorted = List.sort (fun (a, _) (b, _) -> String.compare a b) store in
   `Assoc
@@ -156,6 +107,22 @@ let csf_offsets ~ctx fields entry =
   | Some _ -> Error (ctx ^ ".csf_offsets must be a JSON object")
   | None -> Ok entry
 
+let parse_history ~ctx acc (name, value) =
+  let* entry = acc in
+  let* sequence = press_sequence_of_name ~ctx name in
+  let* history =
+    Rng_miss_history.of_json ~ctx:(ctx ^ ".miss_history." ^ name) value
+  in
+  Ok (with_miss_history entry sequence history)
+
+(* Optional in version 3: each sequence's last misses. *)
+let miss_histories ~ctx fields entry =
+  match List.assoc_opt "miss_history" fields with
+  | Some (`Assoc histories) ->
+      List.fold_left (parse_history ~ctx) (Ok entry) histories
+  | Some _ -> Error (ctx ^ ".miss_history must be a JSON object")
+  | None -> Ok entry
+
 (* Version 1: one console-wide in-game offset, the wild RNG runs'; read as the
    ["wild"] offset, and the next save writes version 2. *)
 let ingame_offsets_v1 ~ctx fields entry =
@@ -172,7 +139,8 @@ let entry_of_json ~version ~ctx = function
       if version = legacy_version then ingame_offsets_v1 ~ctx fields entry
       else
         let* entry = ingame_offsets_v2 ~ctx fields entry in
-        csf_offsets ~ctx fields entry
+        let* entry = csf_offsets ~ctx fields entry in
+        miss_histories ~ctx fields entry
   | _ -> Error (ctx ^ ": expected a JSON object")
 
 let find store ~console_id = List.assoc_opt (normalize_id console_id) store
@@ -192,11 +160,11 @@ let parse_console ~version acc (raw_id, value) =
 
 let check_version fields =
   match List.assoc_opt "version" fields with
-  | Some (`Int v) when v = format_version || v = legacy_version -> Ok v
+  | Some (`Int v) when List.mem v readable_versions -> Ok v
   | Some (`Int v) ->
       Error
-        (Printf.sprintf "unsupported calibration version %d (expected %d or %d)"
-           v legacy_version format_version)
+        (Printf.sprintf "unsupported calibration version %d (expected %d..%d)" v
+           legacy_version format_version)
   | Some _ -> Error "version must be an integer"
   | None -> Error "missing version"
 
@@ -209,44 +177,6 @@ let of_json = function
       | Some _ -> Error "consoles must be a JSON object"
       | None -> Error "missing consoles")
   | _ -> Error "expected a JSON object"
-
-let shift_ingame_offset entry sequence delta =
-  with_ingame_offset entry sequence (ingame_offset entry sequence + delta)
-
-let refine_offset ?updated_at sequence entry obs =
-  let seed_delta = obs.observed_seed - obs.target_seed in
-  let seed_shift = (entry.seed_shift + seed_delta) land seed_mask in
-  (* Landing late shortens the in-game wait, landing early lengthens it. *)
-  let advance_delta = obs.target_advance - obs.observed_advance in
-  let updated_at = Option.value updated_at ~default:entry.updated_at in
-  shift_ingame_offset
-    { entry with seed_shift; updated_at }
-    sequence advance_delta
-
-let refine_timing ?updated_at sequence entry ~boot_delta_ms ~ingame_delta =
-  let updated_at = Option.value updated_at ~default:entry.updated_at in
-  shift_ingame_offset
-    {
-      entry with
-      boot_offset_ms = entry.boot_offset_ms + boot_delta_ms;
-      updated_at;
-    }
-    sequence ingame_delta
-
-let to_calibrations sequence entry =
-  let seed_offset =
-    if entry.boot_offset_ms = 0 then 0
-    else
-      int_of_float
-        (Float.round
-           (float_of_int entry.boot_offset_ms
-           /. Rng_timings.switch.frame_duration_ms))
-  in
-  {
-    Rng_timings.no_calibrations with
-    seed_offset;
-    ingame_offset = float_of_int (ingame_offset entry sequence);
-  }
 
 let load ?path () =
   let path = Option.value path ~default:(default_path ()) in
@@ -282,10 +212,13 @@ let record_miss ?path ~console_id ?updated_at sequence obs =
   update_entry ?path ~console_id (fun e ->
       refine_offset ?updated_at sequence e obs)
 
-let record_timing_miss ?path ~console_id ?updated_at sequence ~boot_delta_ms
-    ~ingame_delta () =
+let wall_clock_s = Unix.gettimeofday
+
+let record_timing_miss ?path ~console_id ?updated_at ?miss ~now_s sequence
+    ~boot_delta_ms ~ingame_delta () =
   update_entry ?path ~console_id (fun e ->
-      refine_timing ?updated_at sequence e ~boot_delta_ms ~ingame_delta)
+      refine_timing ?updated_at ?miss ~now_s sequence e ~boot_delta_ms
+        ~ingame_delta)
 
 let record_csf ?path ~console_id ?updated_at sequence csf =
   update_entry ?path ~console_id (fun e ->

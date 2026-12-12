@@ -221,10 +221,8 @@ let calibrated_shiny_at ~log ~label ~is_switch ?persistence plan cal
       false
 
 let start_calibration ?persistence (plan : plan) =
-  Gift_calibration.start
-    ?saved_csf_offset:(Rng_miss_calibration.saved_csf persistence)
-    ~frame_model:plan.frame_model ~boot_offset_ms:plan.boot_offset_ms
-    ~ingame_offset:plan.ingame_offset ()
+  Gift_calibration.start ?persistence ~frame_model:plan.frame_model
+    ~boot_offset_ms:plan.boot_offset_ms ~ingame_offset:plan.ingame_offset ()
 
 let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     (plan : plan) initial_target =

@@ -44,19 +44,19 @@ let no_console =
 (* The plan with the console's calibration applied, and where a miss's
    correction is saved: the console's entry, under the plan's press sequence. *)
 let console_calibration ~apply ~press_sequence plan console_id =
+  let now_s = Frlg_rng.Switch_rng_calibration.wall_clock_s () in
+  let persistence saved_entry =
+    {
+      Rng_miss_calibration.path = None;
+      console_id;
+      press_sequence;
+      saved_entry;
+      now_s;
+    }
+  in
   let calibrated entry =
-    let saved_csf_offset =
-      Option.bind entry (fun e ->
-          Frlg_rng.Switch_rng_calibration.csf_offset e press_sequence)
-    in
     ( Option.fold ~none:plan ~some:(fun e -> apply e plan) entry,
-      Some
-        {
-          Rng_miss_calibration.path = None;
-          console_id;
-          press_sequence;
-          saved_csf_offset;
-        } )
+      Some (persistence entry) )
   in
   Frlg_rng.Switch_rng_calibration.load_console ~console_id ()
   |> Result.map_error (Failure.cause ~repeats:true "bad_args")

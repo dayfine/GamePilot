@@ -9,15 +9,16 @@ type t
 (** The rolling window and the offsets the next attempt uses. *)
 
 val start :
-  ?saved_csf_offset:float ->
+  ?persistence:Rng_miss_calibration.persistence ->
   frame_model:string ->
   boot_offset_ms:int ->
   ingame_offset:int ->
   unit ->
   t
-(** An empty window at the plan's offsets. The CSF offset is [saved_csf_offset]
-    (the console's saved one), else [ingame_offset]'s parity
-    ({!Wild_rng_plan.parity_csf_offset}; 0 for an unknown [frame_model]). *)
+(** The window the console kept ({!Rng_miss_calibration.carried_calibrator};
+    empty without [persistence]) at the plan's offsets; the CSF offset the saved
+    one, else [ingame_offset]'s parity ({!Wild_rng_plan.parity_csf_offset}; 0
+    for an unknown [frame_model]). *)
 
 val boot_offset_ms : t -> int
 (** The boot offset in ms the next attempt uses. *)

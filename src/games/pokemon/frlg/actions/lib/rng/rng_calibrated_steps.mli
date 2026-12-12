@@ -157,8 +157,11 @@ val make :
   log:(string -> unit) ->
   ?show_counters:(Wire.Watch.counter list -> unit) ->
   ?initial_csf_offset:float ->
+  ?calibrator:Frlg_rng.Rolling_calibrator.t ->
   ?shiny_ball_row:int ->
   spec ->
   Wild_rng.game_steps
-(** Builds live {!Wild_rng.game_steps} with rolling Switch auto-calibration;
+(** Builds live {!Wild_rng.game_steps} with rolling Switch auto-calibration,
+    starting from [calibrator] (default empty; a Switch run passes the misses
+    its console kept, {!Rng_miss_calibration.carried_calibrator});
     [shiny_ball_row] as {!policy_catch_for}'s. *)
