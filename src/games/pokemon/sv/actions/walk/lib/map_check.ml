@@ -12,6 +12,7 @@ module Position = Sv_readers.Minimap_position
 type game_steps = {
   menu : Overworld_menu.game_steps;
   read_position : around:Position.point * float -> Position.match_result option;
+  read_battle_menu : unit -> bool;
 }
 
 let ( let* ) = Result.bind
@@ -107,7 +108,8 @@ let on_map steps ~around =
 (* B closes the map; the overworld is waited for, with B again if not. *)
 let close steps =
   Input.press_with click steps.menu.submit Wire.B;
-  Overworld_menu.back_to_overworld steps.menu ~gap_ms:close_gap_ms
+  Overworld_menu.back_to_overworld ~battle_shown:steps.read_battle_menu
+    steps.menu ~gap_ms:close_gap_ms
 
 (* Y only from the overworld: a wild battle that began as the walk stopped
    is the walk's to fight, and Y on its menu opens a status view. *)

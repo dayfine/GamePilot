@@ -4,6 +4,7 @@ module Steps = Sv_actions.Battle_level_up_steps
 
 type game_steps = {
   read_screen : unit -> Story_walk.screen;
+  read_battle_menu : unit -> bool;
   level_up : L.game_steps;
   submit : Wire.command list -> unit;
   now : unit -> float;
@@ -59,7 +60,10 @@ let ( let* ) = Result.bind
 let rec go_through steps ~start ~quiet_since =
   let* answered = answer_level_up steps in
   let s = steps.read_screen () in
-  if answered || not (quiet s) then
+  if (not answered) && steps.read_battle_menu () then (
+    steps.log "a new wild battle's menu after the win: the walk fights it.";
+    Ok ())
+  else if answered || not (quiet s) then
     if elapsed_since steps start timing.limit_ms then not_over steps
     else (
       if s.dialog then Input.press steps.submit Wire.A

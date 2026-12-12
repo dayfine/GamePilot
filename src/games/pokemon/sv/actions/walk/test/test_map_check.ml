@@ -72,7 +72,9 @@ let fake_game ?(opens = true) ?(view = Sv_readers.Map_screen.Fixed)
       log = ignore;
     }
   in
-  ({ MC.menu; read_position }, (fun () -> List.rev !pressed), stage)
+  ( { MC.menu; read_position; read_battle_menu = (fun () -> !stage = Battle) },
+    (fun () -> List.rev !pressed),
+    stage )
 
 let around : Position.point * float = ({ x = 90.; y = 210. }, 150.)
 
@@ -212,6 +214,17 @@ let test_battle_after_y_gets_no_second_y _ =
   assert_that (read steps) (is_error_and_holds (equal_to "map_failed"));
   assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y ])
 
+(* A wild battle that starts as the map closes (a crowded cave) gets no more B:
+   the read stands, and the walk fights the battle, where ten B presses on
+   its menu failed the walk as overworld_failed. *)
+let test_battle_as_the_map_closes_gets_no_more_b _ =
+  let steps, pressed, _ =
+    fake_game ~battle_after_presses:3 ~scores:[ 0.94 ] ()
+  in
+  assert_that (read steps)
+    (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }));
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; ZR; B ])
+
 let () =
   run_test_tt_main
     ("map_check"
@@ -219,6 +232,8 @@ let () =
            "reads and closes" >:: test_reads_and_closes;
            "rotating view clicked fixed" >:: test_rotating_view_clicked_fixed;
            "tutorial page turned" >:: test_tutorial_page_turned;
+           "a battle as the map closes gets no more B"
+           >:: test_battle_as_the_map_closes_gets_no_more_b;
            "no tutorial watch on a plain map"
            >:: test_no_tutorial_watch_on_a_plain_map;
            "weak reads read again" >:: test_weak_reads_read_again;

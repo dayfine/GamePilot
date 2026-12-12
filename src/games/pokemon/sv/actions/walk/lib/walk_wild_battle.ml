@@ -85,6 +85,7 @@ let lead_fainted steps row =
 let after_steps steps : After_wild_win.game_steps =
   {
     read_screen = (fun () -> Wild_flee.story_screen (steps.read_screen ()));
+    read_battle_menu = (fun () -> Option.is_some (steps.read_battle_slot ()));
     level_up = steps.level_up;
     submit = steps.submit;
     now = steps.now;

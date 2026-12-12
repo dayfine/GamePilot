@@ -227,6 +227,20 @@ let test_dialog_after_win_gets_a _ =
     (List.filter (fun b -> b <> "wait") pressed)
     (buttons [ "A"; "A"; "B"; "A"; "A" ])
 
+(* A crowded cave: the next wild battle starts as the win's dialog clears.
+   The clearing stops at its menu (A there would choose Fight and play the
+   battle blind) and hands the battle to the walk. *)
+let test_new_battle_after_win_ends_the_clearing _ =
+  let over_overworld = { overworld with dialog = true } in
+  let res, pressed, lines =
+    check ([ menu 0; moves; dialog ] @ back @ [ over_overworld; menu 0 ])
+  in
+  assert_that res battle_over;
+  logged "a new wild battle's menu after the win: the walk fights it." lines;
+  assert_that
+    (List.filter (fun b -> b <> "wait") pressed)
+    (buttons [ "A"; "A"; "B"; "A" ])
+
 let before = { blank with scene = Before }
 let lit = { blank with scene = Lit }
 
@@ -1026,6 +1040,8 @@ let () =
            >:: test_talk_over_overworld_holds;
            "a dialog after the win gets A until quiet"
            >:: test_dialog_after_win_gets_a;
+           "a new battle's menu after the win ends the clearing"
+           >:: test_new_battle_after_win_ends_the_clearing;
            "an evolution after the win runs with A, never B"
            >:: test_evolution_after_win_runs;
            "a move to learn after the win is declined"

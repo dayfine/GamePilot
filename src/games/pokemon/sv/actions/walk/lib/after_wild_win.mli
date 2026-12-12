@@ -9,6 +9,9 @@
 
 type game_steps = {
   read_screen : unit -> Story_walk.screen;  (** Dialog box and overworld. *)
+  read_battle_menu : unit -> bool;
+      (** A battle menu shows: a crowded cave's next wild battle began, which
+          ends the clearing for the walk to fight. *)
   level_up : Pokemon_battle.Level_up.game_steps;
       (** {!Sv_actions.Live_battle_level_up}: reads the evolution scene and a
           move's Yes/No, and answers them. *)

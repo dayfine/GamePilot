@@ -31,9 +31,10 @@ let b_presses = 10
 let no_overworld_text =
   Printf.sprintf "no overworld after %d presses of B." b_presses
 
-let back_to_overworld steps ~gap_ms =
+let back_to_overworld ?(battle_shown = fun () -> false) steps ~gap_ms =
+  let back s = s.overworld || battle_shown () in
   let rec go pressed =
-    match wait_for steps ~timeout_ms:gap_ms (fun s -> s.overworld) with
+    match wait_for steps ~timeout_ms:gap_ms back with
     | Some _ -> Ok ()
     | None when pressed >= b_presses ->
         Error (steps.failed "overworld_failed" no_overworld_text)
