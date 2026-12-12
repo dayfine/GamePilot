@@ -612,14 +612,14 @@ let test_jump_holds_b _ =
 let test_timed_sticks_back_to_back _ =
   let steps, _ = recording_game_steps ~scene:Scene_after_stick () in
   let holds = ref [] in
-  let submit cs =
+  let race cs ~stop =
     List.iter
       (function
         | Wire.Press { hold_ms; cooldown_ms; _ } ->
             holds := !holds @ [ (hold_ms, cooldown_ms) ]
         | Wire.Wait _ -> ())
       cs;
-    steps.submit cs
+    steps.race cs ~stop
   in
   let walk : Sv_rules.Walk_args.t =
     {
@@ -655,8 +655,8 @@ let test_timed_sticks_back_to_back _ =
     }
   in
   ignore
-    (walk_known { steps with submit } ~name:"w" ~from:On_foot
-       ~ends_on_foot:false walk);
+    (walk_known { steps with race } ~name:"w" ~from:On_foot ~ends_on_foot:false
+       walk);
   assert_that !holds
     (equal_to ~printer:[%show: (int * int) list]
        [ (2412, 0); (3612, 0); (2861, 0) ])
@@ -673,9 +673,9 @@ let test_timed_sticks_send_both_sticks_in_one_batch _ =
         Some (tilt left_stick, tilt right_stick, hold_ms)
     | Wire.Wait _ -> None
   in
-  let submit cs =
+  let race cs ~stop =
     batches := !batches @ [ List.filter_map press cs ];
-    steps.submit cs
+    steps.race cs ~stop
   in
   let move x y right_stick hold_ms : Sv_rules.Walk_args.stick_move =
     { x; y; right_stick; hold_ms; jump = false }
@@ -696,8 +696,8 @@ let test_timed_sticks_send_both_sticks_in_one_batch _ =
     }
   in
   ignore
-    (walk_known { steps with submit } ~name:"w" ~from:On_foot
-       ~ends_on_foot:false walk);
+    (walk_known { steps with race } ~name:"w" ~from:On_foot ~ends_on_foot:false
+       walk);
   assert_that !batches
     (equal_to
        ~printer:
