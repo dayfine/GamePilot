@@ -1,17 +1,15 @@
-(** Finding the roaming legendary after its timed release: the ferry from One
-    Island, a Fly to Pallet Town, a Repel and turns at Route 1's edge until its
-    battle. Ported from [encounter_roamer] and its travels in
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp]. Unlike
-    the fork: a visual intro shiny check (not audio), GamePilot's {!Fly} with
-    its cursor tapped from the cell the player flies from (Vermilion City, then
-    Route 1) instead of homed to the map's corner, and the Repel found by name
-    ({!Roamer_repel}); the .ml says more. *)
+(** Finding the roaming legendary after its release, on Route 1's edge until its
+    battle: {!encounter} from Celio's west, {!search} from anywhere outdoors in
+    Kanto; the travels are {!Roamer_travel}'s. Ported from [encounter_roamer] in
+    [PokemonFRLG_RngNavigation.cpp]. Unlike the fork: a visual shiny check,
+    GamePilot's {!Fly} (its cursor tapped from a known cell, else homed), the
+    Repel found by name and none for an empty list. *)
 
 type config = {
   fly_slot : int;  (** The party slot of the member that flies, from 1. *)
   repels : string list;
       (** The Repels to use, in order of preference ({!Roamer_repel.choices}):
-          the first the bag holds. *)
+          the first the bag holds; none for a search with no Repel. *)
 }
 (** What a run gives the search: who flies and which Repels. *)
 
@@ -38,6 +36,15 @@ val flee : log:(string -> unit) -> unit
 (** From a wild battle on Route 1: RUN until the battle ends (a roamer that
     flees on its first turn ends it too), checked gone, then the overworld
     settled. Fails as [roamer_not_fled]. Needs the screen facts' probes. *)
+
+val search :
+  log:(string -> unit) ->
+  config ->
+  reading:Frlg_readers.Shiny_encounter_reader.reading option ref ->
+  unit ->
+  bool
+(** {!encounter} from anywhere outdoors in Kanto: no ferry, the first turn's Fly
+    to Pallet Town first. *)
 
 val with_stashed_reading :
   log:(string -> unit) ->
