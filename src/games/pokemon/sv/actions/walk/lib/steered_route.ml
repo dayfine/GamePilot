@@ -203,11 +203,13 @@ and aim w ~prev ~pos ~resumes (p : Leg.waypoint) rest =
      before the confirm opens the map. *)
   let* intr = w.map.check_interrupt () in
   match intr with
-  | Continue when held_ms >= hold_ms -> aimed w ~resumes p rest ~at
+  | Continue when held_ms >= hold_ms -> aimed w p rest ~at
   | _ -> interrupted w ~prev ~resumes at (p :: rest) intr
 
 (* An aim point reached in full: read on the map if it is a confirm. *)
-and aimed w ~resumes (p : Leg.waypoint) rest ~at =
+(* Each aim point reached starts its leg's count of battles afresh: a crowded
+   cave interrupts a long route more often than [Map_walk.max_resumes]. *)
+and aimed w (p : Leg.waypoint) rest ~at =
   if List.mem p.name w.confirm then (
     let* verdict =
       Confirm_arrival.check (reads w) w.physics ~name:w.name p ~reckoned:1
@@ -216,8 +218,8 @@ and aimed w ~resumes (p : Leg.waypoint) rest ~at =
     log w
       (Printf.sprintf "%s checked at %s: the next leg aims from there." p.name
          (Walk_reads.point_text (Some q)));
-    go w ~prev:p.pin ~pos:(Some q) ~resumes rest)
-  else go w ~prev:p.pin ~pos:(Some at) ~resumes rest
+    go w ~prev:p.pin ~pos:(Some q) ~resumes:0 rest)
+  else go w ~prev:p.pin ~pos:(Some at) ~resumes:0 rest
 
 (* The run's last point settled held: its arrival check or confirm. *)
 and settle w ~prev ~resumes run rest p =
