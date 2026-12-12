@@ -58,8 +58,10 @@ let hint_agree_px = 30.0
 (* Every map check: a read of [window_min_score] or more stands anywhere in
    the searched window, however far from the hint. A window that spans a
    whole leg has its hint at the leg's middle, far from a player stopped
-   short, while wrong places read under this score. *)
-let window_min_score = 0.55
+   short. The score sits under a cave's reads of the right place, which lie
+   between 0.45 and 0.55 on its plain map; the window bounds how far off a
+   read this low can be. *)
+let window_min_score = 0.45
 
 let from_hint ~around:((hint : Position.point), _) (p : Position.point) =
   Float.hypot (p.x -. hint.x) (p.y -. hint.y)
@@ -110,6 +112,10 @@ let not_read steps =
 
 let on_map steps ~around =
   let* () = fixed_view steps ~tries:view_tries in
+  (* The map opens zoomed out; a ZR pressed while it is still opening is lost,
+     and a read of the zoomed-out map scores wrong places near 0.7. The zoom
+     stops at its closest, so a second ZR is harmless. *)
+  Input.press_with zoom steps.menu.submit Wire.ZR;
   Input.press_with zoom steps.menu.submit Wire.ZR;
   Option.to_result ~none:(not_read steps)
     (read_window steps ~around ~left:reads ~previous:None)
