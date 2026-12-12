@@ -3,19 +3,19 @@
   "game": "frlg",
   "checkpoint": {
     "id": "02-roamer-catch",
-    "title": "From the hunt's save, a Lv 100 Haunter in the party: Fly to Pallet Town, Haunter leads, find the shiny roamer again with no Repel, Mean Look, Night Shade, Hypnosis, Luxury Balls",
+    "title": "From the hunt's save, a Lv 100 Haunter in the party: Fly to Celadon City, Haunter leads, find the shiny roamer again with no Repel, Mean Look, Night Shade, Hypnosis, Luxury Balls",
     "start": {
       "anywhere": "outdoors"
     },
     "events": [
       {
-        "id": "fly_pallet",
+        "id": "fly_celadon",
         "kind": "game_action",
         "action": "fly",
         "args": {
-          "town": "PalletTown"
+          "town": "CeladonCity"
         },
-        "why": "From the hunt's save on Route 1, or wherever frlg.roamer_catcher saved, by the Fly user (--options fly_slot=N): the search starts from Pallet Town too."
+        "why": "From the hunt's save on Route 7, or wherever frlg.roamer_catcher saved, by the Fly user (--options fly_slot=N): the search starts from Celadon City too."
       },
       {
         "id": "haunter_lead",
@@ -45,7 +45,7 @@
           "chip_above_percent": 67,
           "medicines": ["full-restore", "max-potion", "hyper-potion"]
         },
-        "why": "Haunter's level and moves and the ball's row read first; then Route 1's edge with no Repel (a Lv 100 lead's Repel keeps the Lv 50 roamer off too), Pidgey and Rattata fled. Mean Look; Night Shade only above 67% HP, which the roamer survives; Hypnosis until asleep, again when it wakes; then Luxury Balls. Any other end fails, and the retry reloads the save."
+        "why": "Haunter's level and moves and the ball's row read first; then Route 7's east gate with no Repel (a Lv 100 lead's Repel keeps the Lv 50 roamer off too), Route 7's wild ones fled. Mean Look; Night Shade only above 67% HP, which the roamer survives; Hypnosis until asleep, again when it wakes; then Luxury Balls. Any other end fails, and the retry reloads the save."
       }
     ]
   },

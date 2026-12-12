@@ -51,4 +51,5 @@ let use ~log repels =
       M.fail "no_repel" ("the bag holds none of " ^ String.concat ", " repels)
   | Some repel ->
       Bag_items.use_selected repel 0;
-      log ("Roamer: using " ^ repel ^ ".")
+      log ("Roamer: using " ^ repel ^ ".");
+      repel

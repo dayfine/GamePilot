@@ -3737,21 +3737,21 @@ no repeat
 == roaming_rng/plans/00-celio-west.plan.json
 frlg 00-celio-west from OneIsland_PokemonCenter_1F (15, 7) north: 1 route, 1 game_action
 west_of_celio: [run] route to OneIsland_PokemonCenter_1F (14, 6) east
-low_lead: [party_swap] game_action {"species":"oddish","role":"lead","target_slot":1}
+low_lead: [party_swap] game_action {"species":"pidgeotto","role":"lead","target_slot":1}
 retries 0
 postconditions:
 none
 no repeat
 == roaming_rng/plans/01-roaming-rng.plan.json
 frlg 01-roaming-rng from (no start): 1 game_action
-roaming_rng: [static_rng] game_action {"species":"raikou","species_option":"target","advances":[3300,8000],"ball":"master-ball","balls":1,"attempts":50,"catch_mode":"throw_only","visual_shiny_check":true,"park_on_shiny":true,"repel":"max-repel"} time_limit_s 3600
+roaming_rng: [static_rng] game_action {"species":"raikou","species_option":"target","advances":[3300,8000],"ball":"master-ball","balls":1,"attempts":50,"catch_mode":"throw_only","visual_shiny_check":true,"park_on_shiny":true,"repel":"max-repel"} time_limit_s 14400
 retries 0
 postconditions:
 none
 no repeat
 == roaming_rng/plans/02-roamer-catch.plan.json
 frlg 02-roamer-catch from anywhere outdoors: 3 game_action
-fly_pallet: [fly] game_action {"town":"PalletTown"}
+fly_celadon: [fly] game_action {"town":"CeladonCity"}
 haunter_lead: [party_swap] game_action {"species":"haunter","target_slot":1}
 catch_roamer: [roamer_catch] game_action {"species":"raikou","species_option":"target","ball":"luxury-ball","balls":60,"catcher":"haunter","catcher_level":100,"trap_move":"mean-look","chip_move":"night-shade","status_move":"hypnosis","chip_above_percent":67,"medicines":["full-restore","max-potion","hyper-potion"]} time_limit_s 3600
 retries 0

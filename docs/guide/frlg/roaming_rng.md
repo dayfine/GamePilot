@@ -10,10 +10,14 @@ The roamer is made when Celio is given the Sapphire on One Island. On each attem
 game, presses A on the title screen to land on a known initial seed, loads the save beside Celio
 and gives him the Sapphire, timing the A on his last line for the target advance.
 
-It then walks out of the Pokémon Center, takes the Seagallop ferry to Vermilion, flies to Pallet
-Town, uses a Repel there before each walk to Route 1 and turns in place at its edge until a battle
-starts. It steps off
-and back on between tries to move the roamer, flies back every fifth try, and stops at 250.
+It then walks out of the Pokémon Center, takes the Seagallop ferry to Vermilion, flies to Celadon
+City, uses a Repel there and walks east to Route 7's gate to Saffron City. Each round goes into the
+gate and back out, which sends the roamer to a new route, walks up into the grass, turns in place
+for about 7 seconds until a battle starts, and walks back down to the gate.
+
+The Repel is renewed when its "wore off" box shows; when it is about to wear off, the run walks
+inside the gate until it does. It flies back only when the gate does not open, and stops after
+300 rounds.
 
 <!-- generated:backends -->
 Runs on: mGBA, the Switch (in its GBA app).
@@ -23,9 +27,11 @@ Runs on: mGBA, the Switch (in its GBA app).
 
 Start from a save below Celio in One Island's Pokémon Center with the Sapphire in the bag, before
 handing it to him, where the [Sevii Story](sevii_story.md) brings the Sapphire back. The first
-checkpoint walks to his left (west), puts a party member of level 50 or lower first
-(`--options lead=<species>`, Oddish when not given) so the Repel still lets the level 50 roamer
-through, and the run saves there.
+checkpoint walks to his left (west), puts a party member of level 23 to 50 first
+(`--options lead=<species>`, Pidgeotto when not given) so the Repel keeps Route 7's wild Pokémon
+(levels 17 to 22) away but still lets the level 50 roamer through, and the run saves there.
+
+When the lead is the Fly user, pass `--options fly_slot=1`.
 
 The save needs two free party slots (one for a calibration catch during the hunt, one for the
 caught roamer), **Mono** sound, **Help** button mode and fast text,
@@ -57,7 +63,7 @@ Restores, Max Potions or Hyper Potions for Haunter.
 
 <!-- generated:needs -->
 - 2 free party slots (joining: raikou in 01-roaming-rng, raikou in 02-roamer-catch)
-- oddish in the party (party_swap)
+- pidgeotto in the party (party_swap)
 - haunter in the party (party_swap)
 - a member knows fly (fly)
 - one of max-repel, super-repel, repel
@@ -77,7 +83,7 @@ Give each as `--options KEY=VALUE`:
 |---|---|---|---|
 | `target` | raikou \| entei \| suicune | optional | the roaming legendary the save's starter gives (Squirtle: raikou, Bulbasaur: entei, Charmander: suicune; default raikou, the plan's) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
-| `lead` | text | optional | party member of level 50 or lower that 00-celio-west puts first (species slug; default oddish, the plan's) |
+| `lead` | text | optional | party member of level 23 to 50 that 00-celio-west puts first, so a Repel keeps Route 7's wild Pokemon off but not the roamer (species slug; default pidgeotto, the plan's) |
 | `cal_ball_row` | 0 to 20 | optional | 0-based Poké Balls pocket row of the Master Ball that catches a missed roamer for calibration; a shiny gets no ball (default 0) |
 | `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back (default 0: none) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
@@ -100,11 +106,11 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
-| 00-celio-west | From below Celio with the Sapphire: to his west, a lead of level 50 or lower, saved for the roaming RNG |
-| 01-roaming-rng | Beside Celio with the Sapphire: hard reset timed for a shiny roaming legendary, ferry and Fly to Route 1, find it, visual shiny check, flee the shiny so the save keeps it roaming |
-| 02-roamer-catch | From the hunt's save, a Lv 100 Haunter in the party: Fly to Pallet Town, Haunter leads, find the shiny roamer again with no Repel, Mean Look, Night Shade, Hypnosis, Luxury Balls |
+| 00-celio-west | From below Celio with the Sapphire: to his west, a lead of level 23 to 50, saved for the roaming RNG |
+| 01-roaming-rng | Beside Celio with the Sapphire: hard reset timed for a shiny roaming legendary, ferry and Fly to Celadon City, find it on Route 7, visual shiny check, flee the shiny so the save keeps it roaming |
+| 02-roamer-catch | From the hunt's save, a Lv 100 Haunter in the party: Fly to Celadon City, Haunter leads, find the shiny roamer again with no Repel, Mean Look, Night Shade, Hypnosis, Luxury Balls |
 
-<!-- plans: 8ea9f58547dc -->
+<!-- plans: 24d8e70e0809 -->
 <!-- /generated -->
 
 1. **Target search:** finds the earliest shiny advance between 3300 and 8000 for your TID and SID
@@ -112,17 +118,19 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
    `roamer`).
 2. **Timed release:** hard-resets, sets the seed on the title screen, loads the save and presses
    through Celio's lines, the last A at the target advance.
-3. **The search:** the ferry, the Fly, the Repel (renewed at each Fly, so it never wears off on
-   the walk) and the turns at Route 1's edge. A Pidgey or Rattata is fled, the battle checked
-   gone, and the Repel renewed.
+3. **The search:** the ferry, the Fly, the Repel and the rounds between Route 7's gate and its
+   grass. A wild Pokémon of Route 7 is fled, the battle checked gone, and the Repel renewed, as it
+   is when its "wore off" box shows. A box that stops a walk, or a gate that does not open, sends
+   the run back by Fly.
 4. **Visual shiny check:** a battle's intro is checked for a shiny before its name is read. A
    shiny gets no ball: the run picks RUN on turn 1 (if the escape fails, the roamer flees on its
-   own turn), checks that the battle has ended, and the run saves on Route 1. Gen 3 keeps a roamer's
+   own turn), checks that the battle has ended, and the run saves on Route 7. Gen 3 keeps a roamer's
    personality value, IVs, HP and status in the save, so the same shiny can be caught later, in a
    Luxury Ball, with a Pokémon that traps it.
-5. **The catch:** from the hunt's save, it flies to Pallet Town, puts Haunter first and reads its
-   level, its moves and the Luxury Ball's row. It then searches Route 1 again with no Repel: a
-   level 100 lead's Repel would keep the level 50 roamer away too, so Pidgey and Rattata are fled.
+5. **The catch:** from the hunt's save, it flies to Celadon City, puts Haunter first and reads its
+   level, its moves and the Luxury Ball's row. It then searches Route 7 again with no Repel: a
+   level 100 lead's Repel would keep the level 50 roamer away too, so Route 7's wild Pokémon are
+   fled.
 6. **The catch's battle:** Mean Look on turn 1, as Haunter moves first. Night Shade's fixed 100
    damage is used once, only while the roamer has more than 67% of its HP, so it can never faint.
    Then Hypnosis until it sleeps, again whenever it wakes, and Luxury Balls (about 2% each). If the
@@ -140,7 +148,7 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 - **No shiny in the save:** the catch's intro reads not shiny; it stops without retrying.
 - **Not fled:** the battle still shows after the RUNs; the checkpoint fails before saving.
 - **Attempts exhausted:** fails before saving, the original save intact.
-- **The search fails:** a step of the ferry, the Fly or the bag that does not come, or 250 turns
+- **The search fails:** a step of the ferry, the Fly or the bag that does not come, or 300 rounds
   without a battle, counts as an attempt without an encounter.
 
 ## Known limits
@@ -149,8 +157,12 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 - English game only: Celio's lines are timed as the fork's English sequence.
 - Hypnosis is counted as 15 uses, not its 20 PP: after 15 the catch goes on with balls alone.
 - The catch's search is blind: it does not yet read the roamer's route on the Pokédex's AREA
-  page, so it turns at Route 1's edge until the roamer happens by.
-- Seen-but-not-roamer battles other than Pidgey and Rattata are taken as the roamer.
+  page, so it turns in Route 7's grass until the roamer happens by.
+- Nothing reads whether the walk reached Route 7's grass: only the gate's fades check where the
+  player is, once each way per round.
+- Seen-but-not-roamer battles other than Route 7's wild species are taken as the roamer.
+- With the default Pidgeotto lead (the Fly user moved to slot 1), the catch's Haunter swap moves it
+  again, so the catch needs its own `--options fly_slot`.
 
 ## How it works
 

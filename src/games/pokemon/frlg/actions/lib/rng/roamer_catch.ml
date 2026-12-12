@@ -50,7 +50,7 @@ let found steps = function
   | Plain_intro ->
       fail ~repeats:true "roamer_not_shiny"
         "the roamer's intro reads not shiny: the save holds no shiny roamer"
-  | No_battle -> fail "roamer_not_found" "no roamer battle on Route 1"
+  | No_battle -> fail "roamer_not_found" "no roamer battle on Route 7"
 
 let caught steps (plan : Roamer_catch_plan.t) ~party =
   let species = Capture_plan.target_name plan.capture.target in

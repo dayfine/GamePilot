@@ -3,11 +3,11 @@
   "game": "frlg",
   "checkpoint": {
     "id": "01-roaming-rng",
-    "title": "Beside Celio with the Sapphire: hard reset timed for a shiny roaming legendary, ferry and Fly to Route 1, find it, visual shiny check, flee the shiny so the save keeps it roaming",
+    "title": "Beside Celio with the Sapphire: hard reset timed for a shiny roaming legendary, ferry and Fly to Celadon City, find it on Route 7, visual shiny check, flee the shiny so the save keeps it roaming",
     "events": [
       {
         "id": "roaming_rng",
-        "time_limit_s": 3600,
+        "time_limit_s": 14400,
         "kind": "game_action",
         "action": "static_rng",
         "args": {
@@ -22,7 +22,7 @@
           "park_on_shiny": true,
           "repel": "max-repel"
         },
-        "why": "The species is --options target (default raikou, the beast a Squirtle save gets), a roamer of the static targets table, which picks the give_sapphire trigger. Hard-reset and time the A on Celio's last line for the soonest shiny Method 1 roamer matching the run's TID/SID, then ferry to Vermilion, Fly to Pallet Town (--options fly_slot=N), use a Max Repel there before each walk (else a Super Repel or Repel, whichever the bag holds) and turn at Route 1's edge until the roamer's battle. A visual miss is caught with a Master Ball (the reset gives it back), the Poke Balls pocket's top row unless --options cal_ball_row=N names another, and its Summary calibrates the next attempt; the seed table is the backend's own. A shiny intro gets no ball: the run flees on turn 1 (a roamer that flees first ends the battle too) and saves on Route 1, the shiny still roaming with its PID, IVs and HP kept for a catch."
+        "why": "The species is --options target (default raikou, the beast a Squirtle save gets), a roamer of the static targets table, which picks the give_sapphire trigger. Hard-reset and time the A on Celio's last line for the soonest shiny Method 1 roamer matching the run's TID/SID, then ferry to Vermilion, Fly to Celadon City (--options fly_slot=N), use a Max Repel there (else a Super Repel or Repel, whichever the bag holds) and walk to Route 7's east gate; then round after round through the gate and back (the warp onto Route 7 moves the roamer), up into the grass for a 7 s spin and back down, until the roamer's battle; the Repel is renewed when it wears off, and the Fly repeated only when the gate fails. A visual miss is caught with a Master Ball (the reset gives it back), the Poke Balls pocket's top row unless --options cal_ball_row=N names another, and its Summary calibrates the next attempt; the seed table is the backend's own. A shiny intro gets no ball: the run flees on turn 1 (a roamer that flees first ends the battle too) and saves on Route 7, the shiny still roaming with its PID, IVs and HP kept for a catch."
       }
     ]
   },
@@ -31,6 +31,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "The fork's RoamingLegendaryRng search, ending at a fled shiny, not a catch. From Celio's west with the Sapphire: a lead of Lv 50 or lower, a Fly user, any Repel, a Master Ball for misses, a free party slot, Mono sound, Help buttons. advances start at 3300: Celio's lines take 26700 ms of the in-game wait; time_limit_s 3600: each attempt adds the ferry, a Fly and up to 250 8 s turns."
+    "notes": "The fork's RoamingLegendaryRng search, ending at a fled shiny, not a catch. From Celio's west with the Sapphire: a lead of Lv 23 to 50, a Fly user, any Repel, a Master Ball for misses, a free party slot, Mono sound, Help buttons. advances start at 3300: Celio's lines take 26700 ms of the in-game wait; time_limit_s 14400: ~11 min an attempt on console B, ~20 attempts; calibration settled in 4."
   }
 }

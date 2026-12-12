@@ -2,7 +2,7 @@
 
 let max_cal_ball_row = 20
 
-(* Per-save choices: the low-level lead the Repel lets the roamer meet, and
+(* Per-save choices: the lead whose Repel keeps Route 7 off but lets the roamer meet it, and
    the Master Ball's row for every catch, the shiny's included. *)
 let save_options : Run_options.declared list =
   [
@@ -11,8 +11,9 @@ let save_options : Run_options.declared list =
       value = Text;
       presence = Optional;
       doc =
-        "party member of level 50 or lower that 00-celio-west puts first \
-         (species slug; default oddish, the plan's)";
+        "party member of level 23 to 50 that 00-celio-west puts first, so a \
+         Repel keeps Route 7's wild Pokemon off but not the roamer (species \
+         slug; default pidgeotto, the plan's)";
     };
     {
       key = "cal_ball_row";

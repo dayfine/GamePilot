@@ -538,6 +538,13 @@
   (pps ppx_test_matcher ppx_deriving.show)))
 
 (test
+ (name test_roamer_round)
+ (modules test_roamer_round)
+ (libraries ounit2 matchers gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_test_matcher)))
+
+(test
  (name test_roaming_rng)
  (modules test_roaming_rng)
  (libraries

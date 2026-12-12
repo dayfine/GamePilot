@@ -21,7 +21,7 @@ val roams : options:Run_options.t -> Json_field.obj -> bool
     target or its ["trigger"], releases one), so its battle is found by the
     search. False for args that do not decode. *)
 
-val use : log:(string -> unit) -> string list -> unit
+val use : log:(string -> unit) -> string list -> string
 (** From the overworld: the first of these Repels the Items pocket holds, used
-    ({!Bag_items}): the one under the pocket's cursor with no search when it is
-    one of them. Fails as [no_repel] when it holds none. *)
+    ({!Bag_items}), and its name: the one under the pocket's cursor with no
+    search when it is one of them. Fails as [no_repel] when it holds none. *)

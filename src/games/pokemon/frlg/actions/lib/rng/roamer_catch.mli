@@ -1,5 +1,5 @@
 (** The ["roamer_catch"] action: the shiny roamer a hunt left in the save
-    ({!Roamer_hunt}) found again on Route 1 and caught with the plan's ball, its
+    ({!Roamer_hunt}) found again on Route 7 and caught with the plan's ball, its
     catcher leading ({!Roamer_catch_plan.policy}). A catch that ends any other
     way (Roar, a faint, out of balls) fails without repeating, so the runner
     reloads the save and tries again: the roamer is never left fainted in a
@@ -20,8 +20,8 @@ type game_steps = {
       (** From the overworld and back: the ball's row in the Poké Balls pocket
           ([None]: not held). *)
   find_roamer : unit -> found;
-      (** Fly to Pallet Town and turn at Route 1's edge, no Repel, until a
-          battle that is not a Pidgey's or a Rattata's. *)
+      (** Fly to Celadon City and turn in Route 7's grass, no Repel, until a
+          battle that is not one of Route 7's wild species. *)
   catch :
     ball_row:int ->
     Pokemon_catch.Catch_state.policy ->
