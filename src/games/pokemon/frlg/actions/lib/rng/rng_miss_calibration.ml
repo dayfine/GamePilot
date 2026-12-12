@@ -159,7 +159,41 @@ let persist ~log ~label persistence (c : correction) state
 
 let deltas (h : MS.hit) = (h.seed_delta_frames, h.advance_delta)
 
-(* Every hit joins the offset scores; the next offsets are their best. *)
+(* The advance the hits landed on, aimed at [advance - advance_delta]; [None]
+   when they disagree on its parity, as a landing record needs one. *)
+let landing (hits : MS.hit list) =
+  match hits with
+  | [] -> None
+  | h :: rest ->
+      let parity (x : MS.hit) = R.Landing_parity.of_advance x.advance in
+      if List.for_all (fun x -> parity x = parity h) rest then
+        Some (h.advance - h.advance_delta, h.advance)
+      else None
+
+let persist_landing ~log ~label persistence hits =
+  match (persistence, landing hits) with
+  | Some p, Some (aimed, landed) ->
+      R.Switch_rng_calibration.record_landing ?path:p.path
+        ~console_id:p.console_id p.press_sequence ~aimed ~landed
+      |> warn ~log ~label
+  | _ -> ()
+
+(* The console's saved file, not the run's start: a miss this run may have
+   locked or freed the parity. *)
+let locked_parity = function
+  | None -> None
+  | Some p ->
+      let module C = R.Switch_rng_calibration in
+      let entry =
+        match C.load_console ?path:p.path ~console_id:p.console_id () with
+        | Ok e -> e
+        | Error _ -> p.saved_entry
+      in
+      Option.bind entry (fun e -> C.locked_parity e p.press_sequence)
+
+(* Every hit joins the offset scores; the next offsets are their best. The
+   landing joins the console's parity record (GamePilot's own, see
+   Landing_parity). *)
 let record ~log ~label ~persistence (c : correction) hits =
   match
     R.Rolling_calibrator.record c.calibrator
@@ -169,6 +203,7 @@ let record ~log ~label ~persistence (c : correction) hits =
   with
   | None -> (c.calibrator, None)
   | Some (state, est) ->
+      persist_landing ~log ~label persistence hits;
       log_estimate ~log ~label c state est;
       persist ~log ~label persistence c state est;
       (state, Some est)

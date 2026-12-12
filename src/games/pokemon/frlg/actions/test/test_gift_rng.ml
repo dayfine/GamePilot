@@ -54,6 +54,7 @@ let test_decode () =
           ingame_offsets = [ (Wild, -22); (Gift, -2) ];
           csf_offsets = [];
           miss_history = [];
+          landing_parities = [];
           updated_at = "2026-11-27T00:00:00Z";
         }
       in

@@ -3,7 +3,9 @@
 
     New: the fork's [PokemonFRLG_WildRng.cpp] takes its seed and advance from
     the user; here the program searches the whole table (Method 1), timing each
-    hit with {!Rng_timings.sweet_scent} and skipping hits whose timings fail. *)
+    hit with {!Rng_timings.sweet_scent} and skipping hits whose timings fail.
+    Unlike the fork, it can keep to one advance parity ([advance_parity]), the
+    one a console's misses keep landing on ({!Landing_parity}). *)
 
 type t = {
   seed : int;  (** The initial seed, 16 bits, the title screen press sets. *)
@@ -24,6 +26,7 @@ val find :
   ?calibrations:Rng_timings.calibrations ->
   ?super_rod:bool ->
   ?exclude_targets:(int * int) list ->
+  ?advance_parity:Landing_parity.parity ->
   ?min_delay_ms:int ->
   Rng_timings.frame_model ->
   delays:int array ->
@@ -36,8 +39,9 @@ val find :
   t option
 (** Over the rows of one seed column ([seeds.(i)] at [delays.(i)]) and the
     advances [min_advance] to [max_advance] inclusive, timed with
-    [calibrations]; [super_rod] when [slots] are a 5-slot Super Rod table. Skips
-    [exclude_targets] and rows whose delay is under [min_delay_ms]. *)
+    [calibrations]; [super_rod] for a 5-slot Super Rod table. Skips
+    [exclude_targets], advances off [advance_parity], rows under [min_delay_ms].
+*)
 
 val describe : t -> string
 (** ["seed BEF4 at 30740 ms, advance 1555: ekans Lv 15, nature 6, PID 26D0850C"].

@@ -29,20 +29,30 @@ let entry_to_json e =
     else
       [ ("miss_history", offsets_json Rng_miss_history.to_json e.miss_history) ]
   in
+  let parities =
+    if e.landing_parities = [] then []
+    else
+      [
+        ( "landing_parity",
+          offsets_json Landing_parity.to_json e.landing_parities );
+      ]
+  in
   `Assoc
     ([
        ("boot_offset_ms", `Int e.boot_offset_ms);
        ("seed_shift", `Int e.seed_shift);
        ("ingame_offsets", offsets_json (fun n -> `Int n) e.ingame_offsets);
      ]
-    @ csf @ history
+    @ csf @ history @ parities
     @ [ ("updated_at", `String e.updated_at) ])
 
 (* Version 3: {"version": 3, "consoles": {"console-b": {"boot_offset_ms": 754,
    "seed_shift": 0, "ingame_offsets": {"wild": -22, "static_poke_flute": 3},
    "csf_offsets": {"super_rod": 0.5}, "miss_history": {"static_poke_flute":
    [{"boot_offset_ms": 751.7, "ingame_offset": 2, "recorded_at_s": 1.7e9}]},
-   "updated_at": ""}}}; version 2 is the same without "miss_history". *)
+   "landing_parity": {"wild": {"parity": "even", "misses": 13}},
+   "updated_at": ""}}}; version 2 is the same without "miss_history" and
+   "landing_parity", both optional. *)
 let to_json store =
   let sorted = List.sort (fun (a, _) (b, _) -> String.compare a b) store in
   `Assoc
@@ -123,6 +133,22 @@ let miss_histories ~ctx fields entry =
   | Some _ -> Error (ctx ^ ".miss_history must be a JSON object")
   | None -> Ok entry
 
+let parse_parity ~ctx acc (name, value) =
+  let* entry = acc in
+  let* sequence = press_sequence_of_name ~ctx name in
+  let* record =
+    Landing_parity.of_json ~ctx:(ctx ^ ".landing_parity." ^ name) value
+  in
+  Ok (with_landing_parity entry sequence (Some record))
+
+(* Optional in version 3: the parity each sequence's misses keep landing on. *)
+let landing_parities ~ctx fields entry =
+  match List.assoc_opt "landing_parity" fields with
+  | Some (`Assoc records) ->
+      List.fold_left (parse_parity ~ctx) (Ok entry) records
+  | Some _ -> Error (ctx ^ ".landing_parity must be a JSON object")
+  | None -> Ok entry
+
 (* Version 1: one console-wide in-game offset, the wild RNG runs'; read as the
    ["wild"] offset, and the next save writes version 2. *)
 let ingame_offsets_v1 ~ctx fields entry =
@@ -140,7 +166,8 @@ let entry_of_json ~version ~ctx = function
       else
         let* entry = ingame_offsets_v2 ~ctx fields entry in
         let* entry = csf_offsets ~ctx fields entry in
-        miss_histories ~ctx fields entry
+        let* entry = miss_histories ~ctx fields entry in
+        landing_parities ~ctx fields entry
   | _ -> Error (ctx ^ ": expected a JSON object")
 
 let find store ~console_id = List.assoc_opt (normalize_id console_id) store
@@ -224,3 +251,7 @@ let record_csf ?path ~console_id ?updated_at sequence csf =
   update_entry ?path ~console_id (fun e ->
       let updated_at = Option.value updated_at ~default:e.updated_at in
       with_csf_offset { e with updated_at } sequence csf)
+
+let record_landing ?path ~console_id sequence ~aimed ~landed =
+  update_entry ?path ~console_id (fun e ->
+      observe_landing e sequence ~aimed ~landed)

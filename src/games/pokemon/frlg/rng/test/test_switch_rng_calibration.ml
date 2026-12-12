@@ -25,6 +25,7 @@ let entry_a : C.entry =
     ingame_offsets = [ (Wild, -22); (Static_poke_flute, 3) ];
     csf_offsets = [];
     miss_history = [];
+    landing_parities = [];
     updated_at = "2026-11-27T00:00:00Z";
   }
 
@@ -35,6 +36,7 @@ let entry_b : C.entry =
     ingame_offsets = [ (Gift, 4); (Static_talk, 2) ];
     csf_offsets = [];
     miss_history = [];
+    landing_parities = [];
     updated_at = "2026-11-27T01:23:45Z";
   }
 
@@ -98,6 +100,7 @@ let test_decode_v1_migration () =
       ingame_offsets = [ (Wild, -22) ];
       csf_offsets = [];
       miss_history = [];
+      landing_parities = [];
       updated_at = "2026-11-27T16:23:00Z";
     }
   in
@@ -165,6 +168,7 @@ let test_refine_offset () =
       ingame_offsets = [ (Wild, 1); (Gift, 9) ];
       csf_offsets = [];
       miss_history = [];
+      landing_parities = [];
       updated_at = "2026-11-26T00:00:00Z";
     }
   in
@@ -186,6 +190,7 @@ let test_refine_offset () =
       ingame_offsets = [ (Wild, -4); (Gift, 9) ];
       csf_offsets = [];
       miss_history = [];
+      landing_parities = [];
       updated_at = "2026-11-27T00:00:00Z";
     };
   (* Landing early with 16-bit seed wraparound: 0x0001 -> 0xffff (-2 mod 65536). *)
@@ -257,6 +262,7 @@ let test_file_persistence () =
           ingame_offsets = [ (Gift, -3) ];
           csf_offsets = [];
           miss_history = [];
+          landing_parities = [];
           updated_at = "2026-11-27T08:00:00Z";
         }
       in
@@ -285,6 +291,7 @@ let test_file_persistence () =
              ingame_offsets = [ (Wild, 2); (Gift, -3) ];
              csf_offsets = [];
              miss_history = [];
+             landing_parities = [];
              updated_at = "2026-11-27T08:05:00Z";
            }))
 
@@ -296,6 +303,7 @@ let test_refine_timing_and_record () =
       ingame_offsets = [ (Wild, -22) ];
       csf_offsets = [];
       miss_history = [];
+      landing_parities = [];
       updated_at = "2026-11-26T00:00:00Z";
     }
   in
@@ -308,6 +316,7 @@ let test_refine_timing_and_record () =
       ingame_offsets = [ (Wild, -22); (Static_poke_flute, 3) ];
       csf_offsets = [];
       miss_history = [];
+      landing_parities = [];
       updated_at = "2026-11-27T09:00:00Z";
     };
   with_temp_path (fun path ->
@@ -325,6 +334,7 @@ let test_refine_timing_and_record () =
           ingame_offsets = [ (Wild, -22); (Static_poke_flute, 25) ];
           csf_offsets = [];
           miss_history = [];
+          landing_parities = [];
           updated_at = "";
         }
       in

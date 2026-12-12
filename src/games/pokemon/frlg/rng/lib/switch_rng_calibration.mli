@@ -24,11 +24,12 @@ val default_path : unit -> string
 
 val to_json : store -> Yojson.Safe.t
 (** Encodes a calibration {!store} as version 3 JSON: version 2 with each
-    console's ["miss_history"], when it has one. *)
+    console's ["miss_history"] and ["landing_parity"], when it has them. *)
 
 val of_json : Yojson.Safe.t -> (store, string) result
-(** Decodes a version 3 calibration {!store}, a version 2 one (no miss history),
-    or a version 1 one with each console's ["ingame_offset"] under {!Wild}. *)
+(** Decodes a version 3 calibration {!store} (["miss_history"] and
+    ["landing_parity"] optional), a version 2 one (no miss history), or a
+    version 1 one with each console's ["ingame_offset"] under {!Wild}. *)
 
 val find : store -> console_id:string -> entry option
 (** Looks up [console_id] in [store] (after trimming whitespace). *)
@@ -90,3 +91,14 @@ val record_csf :
     store and returns the updated {!entry}: a restart keeps the half-frame bump
     of the rolling calibration (only the whole in-game total was kept before).
 *)
+
+val record_landing :
+  ?path:string ->
+  console_id:string ->
+  press_sequence ->
+  aimed:int ->
+  landed:int ->
+  (entry, string) result
+(** Loads [path], adds a miss aimed at advance [aimed] that landed on [landed]
+    to [console_id]'s landing record for [sequence] ({!observe_landing}),
+    persists the store and returns the updated {!entry}. *)

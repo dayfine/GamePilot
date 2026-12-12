@@ -9,6 +9,7 @@ type entry = {
   ingame_offsets : (press_sequence * int) list;
   csf_offsets : (press_sequence * float) list;
   miss_history : (press_sequence * Rng_miss_history.t) list;
+  landing_parities : (press_sequence * Landing_parity.t) list;
   updated_at : string;
 }
 
@@ -28,6 +29,7 @@ let empty_entry =
     ingame_offsets = [];
     csf_offsets = [];
     miss_history = [];
+    landing_parities = [];
     updated_at = "";
   }
 
@@ -79,6 +81,29 @@ let with_miss_history entry sequence history =
         (fun s -> Option.map (fun h -> (s, h)) (List.assoc_opt s kept))
         Press_sequence.all;
   }
+
+let landing_parity entry sequence =
+  List.assoc_opt sequence entry.landing_parities
+
+let locked_parity entry sequence =
+  Landing_parity.locked (landing_parity entry sequence)
+
+let with_landing_parity entry sequence record =
+  let others = List.remove_assoc sequence entry.landing_parities in
+  let kept =
+    Option.fold ~none:others ~some:(fun r -> (sequence, r) :: others) record
+  in
+  {
+    entry with
+    landing_parities =
+      List.filter_map
+        (fun s -> Option.map (fun r -> (s, r)) (List.assoc_opt s kept))
+        Press_sequence.all;
+  }
+
+let observe_landing entry sequence ~aimed ~landed =
+  Landing_parity.observe (landing_parity entry sequence) ~aimed ~landed
+  |> with_landing_parity entry sequence
 
 let shift_ingame_offset entry sequence delta =
   with_ingame_offset entry sequence (ingame_offset entry sequence + delta)

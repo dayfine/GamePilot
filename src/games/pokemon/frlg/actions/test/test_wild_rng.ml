@@ -359,6 +359,7 @@ let policy_decoding =
             ingame_offsets = [ (Wild, -2); (Static_poke_flute, 3) ];
             csf_offsets = [];
             miss_history = [];
+            landing_parities = [];
             updated_at = "2026-11-27T00:00:00Z";
           }
         in

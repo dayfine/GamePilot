@@ -62,6 +62,7 @@ let test_decode () =
         [ (Wild, -22); (Static_talk, 3); (Static_poke_flute, 40) ];
       csf_offsets = [];
       miss_history = [];
+      landing_parities = [];
       updated_at = "2026-11-27T00:00:00Z";
     }
   in
