@@ -64,15 +64,22 @@ let ride_name = function Ride.On_foot -> "on foot" | Riding -> "riding"
 type need = Plus | No_plus | Talk
 
 (* [Plus] when needed to get into [mounted]: the menu shows otherwise, or
-   shows neither (then the tracked travel is trusted). *)
-let needs_plus steps ~log ~wild_move ~mounted =
+   shows neither and the tracked travel ([tracked_mounted]) is otherwise. *)
+let needs_plus steps ~log ~wild_move ~tracked_mounted ~mounted =
   let* ride = read_ride steps ~log ~wild_move ~battles:0 in
   match ride with
   | Dialog ->
       log "a dialog box instead of the main menu: a talk started; no Plus.";
       Ok Talk
+  | Row None when tracked_mounted = mounted ->
+      log
+        "the menu's ride row reads neither on foot nor riding: no Plus, as \
+         tracked.";
+      Ok No_plus
   | Row None ->
-      log "the menu's ride row reads neither on foot nor riding: Plus.";
+      log
+        "the menu's ride row reads neither on foot nor riding: Plus, as \
+         tracked.";
       Ok Plus
   | Row (Some r) when r = Ride.Riding = mounted ->
       log ("the menu shows the player " ^ ride_name r ^ " already: no Plus.");
@@ -120,15 +127,21 @@ let change steps ~log ~wild_move ~(from : tracked) ~(into : Walk.travel) =
   match from with
   | Known travel when Walk.mounted travel = mounted -> Ok Ready
   | Known _ | Maybe_mounted ->
-      let* need = needs_plus steps ~log ~wild_move ~mounted in
+      let tracked_mounted =
+        match from with Known t -> Walk.mounted t | Maybe_mounted -> true
+      in
+      let* need = needs_plus steps ~log ~wild_move ~tracked_mounted ~mounted in
       after_need need ~press:(fun () ->
           if mounted then mount steps ~log ~into
           else get_off steps ~log "by on_foot: Plus.")
 
 let dismount_release_ms = 1500
 
+(* A plan's dismount stands where its plan has the player mounted. *)
 let dismount steps ~log =
-  let* need = needs_plus steps ~log ~wild_move:None ~mounted:false in
+  let* need =
+    needs_plus steps ~log ~wild_move:None ~tracked_mounted:true ~mounted:false
+  in
   Result.map ignore
     (after_need need ~press:(fun () ->
          get_off ~release_ms:dismount_release_ms steps ~log "dismount: Plus."))
