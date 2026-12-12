@@ -30,7 +30,7 @@ val hint_agree_px : float
 (** How near the hint (30 map px) a low read must lie to stand ({!read}). *)
 
 val window_min_score : float
-(** The least score (0.55) of a read under the reader's bar that stands anywhere
+(** The least score (0.45) of a read under the reader's bar that stands anywhere
     inside the searched window, however far from the hint ({!read}). *)
 
 val repeat_px : float

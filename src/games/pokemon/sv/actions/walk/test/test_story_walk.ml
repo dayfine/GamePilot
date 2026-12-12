@@ -551,7 +551,7 @@ let forward ?until (by : Sv_rules.Walk_args.travel) : Sv_rules.Walk_args.t =
   {
     by;
     recenter = false;
-    wild_move = None;
+    wild = Fight None;
     path =
       Sticks
         [
@@ -593,7 +593,7 @@ let test_jump_holds_b _ =
     {
       by = Ride;
       recenter = false;
-      wild_move = None;
+      wild = Fight None;
       path =
         Sticks
           [
@@ -631,7 +631,7 @@ let test_timed_sticks_back_to_back _ =
     {
       by = On_foot;
       recenter = false;
-      wild_move = None;
+      wild = Fight None;
       path =
         Timed_sticks
           [
@@ -693,7 +693,7 @@ let test_timed_sticks_send_both_sticks_in_one_batch _ =
     {
       by = On_foot;
       recenter = false;
-      wild_move = None;
+      wild = Fight None;
       path =
         Timed_sticks
           [
@@ -727,7 +727,7 @@ let test_timed_sticks_dash_clicks_the_left_stick _ =
     {
       by = Ride;
       recenter = false;
-      wild_move = None;
+      wild = Fight None;
       path = Timed_sticks [ move false 400; move true 1200 ];
       until = None;
     }
@@ -782,7 +782,7 @@ let dash_south ?(ends_on_foot = false) ~from ~walk_ms ~sends ~after _ =
     {
       by = Ride_dash;
       recenter = false;
-      wild_move = None;
+      wild = Fight None;
       path = Legs [ { angle_deg = 180.; walk_ms } ];
       until = None;
     }
@@ -810,7 +810,7 @@ let test_dash_two_legs_one_charge _ =
     {
       by = Ride_dash;
       recenter = false;
-      wild_move = None;
+      wild = Fight None;
       path =
         Legs
           [
@@ -1118,7 +1118,7 @@ let ride_leg_south : Sv_rules.Walk_args.t =
   {
     by = Ride;
     recenter = false;
-    wild_move = None;
+    wild = Fight None;
     path = Legs [ { angle_deg = 180.; walk_ms = 10_000 } ];
     until = None;
   }

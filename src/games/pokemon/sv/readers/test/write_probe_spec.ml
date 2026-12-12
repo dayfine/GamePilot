@@ -52,7 +52,8 @@
    given [talk-menu], a talk's menu at the right ({!Sv_readers.Talk_menu});
    given [next-pokemon-prompt], a battle's two-row next-Pokémon prompt
    ({!Sv_readers.Next_pokemon_prompt}); given [dialog-box], the dialog box
-   alone ({!Sv_readers.Dialog_box}). Each
+   alone ({!Sv_readers.Dialog_box}); given [esp-training], ESP training's
+   symbol, bubble and answer boxes ({!Sv_readers.Esp_training_screen}). Each
    template is named by
    its file, which the script copies beside the spec. *)
 
@@ -232,6 +233,8 @@ let () =
       print (Sv_readers.Next_pokemon_prompt.probes ~picture:native)
   | [| _; "dialog-box" |] ->
       print (Sv_readers.Dialog_box.probes ~picture:native)
+  | [| _; "esp-training" |] ->
+      print (Sv_readers.Esp_training_screen.probes ~picture:native)
   | [| _; "blackout" |] ->
       print
         (Sv_readers.Battle_party_menu.probes ~picture:native
@@ -249,4 +252,5 @@ let () =
          remember-moves | evolution | white-triangle | battle-status | \
          battle-hp | battle-hp-double | battle-bag | battle-bag-party | \
          orthworm | main-menu | wild-ball | battle-bag-icons | mart | \
-         talk-menu | next-pokemon-prompt | dialog-box | blackout | gym-icon"
+         talk-menu | next-pokemon-prompt | dialog-box | blackout | gym-icon | \
+         esp-training"

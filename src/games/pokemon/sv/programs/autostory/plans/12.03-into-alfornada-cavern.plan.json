@@ -1,0 +1,126 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "The user's hand drive of 2026-12-11 (padbridge, tulip2.tsv, 352-400 s): its holds and headings, read from the drive's frames; the west opening found by hand from where the climb ends",
+    "notes": "From Alfornada Cavern's mouth (12.02's end) rides the user's drive into the cave as aim legs between map-checked corners, to the u-turn past the east passage. Inside the minimap does not match; the map reads the cave floor, not under the town."
+  },
+  "checkpoint": {
+    "id": "12.03-into-alfornada-cavern",
+    "title": "Ride into Alfornada Cavern to its u-turn",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began at 12.02's end is fought before the cave"
+      },
+      {
+        "id": "camera_up",
+        "kind": "walk",
+        "why": "the camera tilted up about 30 degrees, so each leg's frame shows what is ahead (walls, the passage) rather than the ground",
+        "args": {
+          "by": "ride",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, 1.0, 200]
+          ],
+          "wild_move": 0
+        }
+      },
+      {
+        "id": "to_u_turn",
+        "kind": "walk",
+        "time_limit_s": 900,
+        "why": "the hand probe of 2026-12-12 (mouth, past Toxtricity on its right, up the slope, past the north wall, the passage's bend; every point read on the map at 0.94-0.98), then the user's waypoints past the trainer and round the rock, one straight SE ride to the u-turn",
+        "args": {
+          "map": "south_province_six",
+          "by": "ride",
+          "start": [524, 793],
+          "route": [
+            {
+              "name": "past_toxtricity",
+              "to": [538, 806],
+              "radius": 8,
+              "aim": true
+            },
+            {
+              "name": "slope_top",
+              "to": [588, 834],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "past_wall",
+              "to": [621, 843],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "passage_mid",
+              "to": [645, 847],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "passage_bend",
+              "to": [677, 835],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "trainer",
+              "to": [725, 819],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "wp1",
+              "to": [741, 831],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "rock_east",
+              "to": [776, 850],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "u_mid",
+              "to": [857, 920],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "u_east",
+              "to": [878, 925],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "u_turn",
+              "to": [897, 939],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            }
+          ],
+          "ride_speed": 10.6,
+          "start_unread": true,
+          "wild_move": 0
+        }
+      }
+    ]
+  }
+}

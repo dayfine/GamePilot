@@ -214,12 +214,21 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 11.02-glaseado-gym-reception | Beat Nemona in Glaseado Gym and talk to the receptionist |
 | 11.03-glaseado-gym-test | Run Glaseado Gym's test: the Snow Slope Run |
 | 11.04-grusha | Beat Grusha, the Glaseado Gym Leader |
+| 12.01-ride-towards-alfornada | Fly to Area One Central and ride the valley road south |
+| 12.02-ride-to-alfornada-cavern | Ride down the valley path to Alfornada Cavern's mouth |
+| 12.03-into-alfornada-cavern | Ride into Alfornada Cavern to its u-turn |
+| 12.04-out-of-alfornada-cavern | Out of Alfornada Cavern to its Pokecenter and heal |
+| 12.05-walk-to-alfornada-gym | Walk to Alfornada Gym |
+| 12.06-alfornada-gym-reception | Alfornada Gym reception |
+| 12.07-alfornada-gym-test | Alfornada Gym test: ESP training |
+| 12.08-tulip | Tulip, Alfornada's Gym Leader |
+| 13.01-fly-to-segin-base | Fly back to the Segin Squad's base |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 918f3edda4e4 -->
+<!-- plans: 9674036867cf -->
 <!-- /generated -->
 
 ## When it stops

@@ -40,6 +40,8 @@ type route = Sv_rules.Walk_args.route = {
   start : point option;
   waypoints : waypoint list;
   dash_from_px : float option;
+  start_unread : bool;
+  ride_speed : float option;
 }
 [@@deriving show]
 
@@ -74,12 +76,15 @@ type until = Sv_rules.Walk_args.until =
   | Gym_icon_door of { aim_offset_px : float * float }
 [@@deriving show]
 
+type wild = Sv_rules.Walk_args.wild = Fight of int option | Flee | Give_up
+[@@deriving show]
+
 type walk = Sv_rules.Walk_args.t = {
   by : travel;
   recenter : bool;
   path : path;
   until : until option;
-  wild_move : int option;
+  wild : wild;
 }
 [@@deriving test_matcher, show]
 
@@ -238,6 +243,7 @@ type action = Sv_rules.Action.t =
       moves : int list;
     }
   | Olive_roll
+  | Esp_training
   | Star_barrage of {
       steps : barrage_step list;
       lets_go_wait_ms : int;
@@ -331,7 +337,7 @@ let nemona_walk _ =
              ~until:
                (is_some_and
                   (equal_to ~printer:show_until (Dialog Directional_spam_a)))
-             ~wild_move:is_none)))
+             ~wild:(equal_to ~printer:show_wild (Fight None)))))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
@@ -343,7 +349,7 @@ let test_dash_element =
        {
          by = Ride;
          recenter = false;
-         wild_move = None;
+         wild = Fight None;
          path =
            Timed_sticks
              [
@@ -376,7 +382,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 90.; walk_ms = 500 } ];
                until = None;
              });
@@ -386,7 +392,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 242.54; walk_ms = 7000 } ];
                until = Some (Dialog Directional);
              });
@@ -397,7 +403,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 0.; walk_ms = 0 } ];
                until = Some (Dialog Directional);
              });
@@ -413,13 +419,15 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "poco_path";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -457,13 +465,15 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "glaseado";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -486,13 +496,15 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "south_province_six";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -516,13 +528,15 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "alfornada";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -572,13 +586,15 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "mesagoza_cortondo";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -601,13 +617,15 @@ let decode_cases =
              {
                by = Ride_dash;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "poco_path";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -636,6 +654,8 @@ let decode_cases =
                      map = "poco_path";
                      start = None;
                      dash_from_px = Some 80.;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -649,7 +669,7 @@ let decode_cases =
                        ];
                    };
                until = None;
-               wild_move = None;
+               wild = Fight None;
              });
     "dash_from_px by dash refused"
     >:: refused "walk"
@@ -676,7 +696,7 @@ let decode_cases =
              {
                by = Ride_dash;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 90.; walk_ms = 3000 } ];
                until = None;
              });
@@ -710,7 +730,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 0.; walk_ms = 3000 } ];
                until = Some Enter_door;
              });
@@ -720,7 +740,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 225.; walk_ms = 300 } ];
                until = Some Talk_probe;
              });
@@ -731,7 +751,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 10.; walk_ms = 100 } ];
                until = Some Orthworm_in_sight;
              });
@@ -745,7 +765,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 287.; walk_ms = 300 } ];
                until = Some (Gym_icon_door { aim_offset_px = (0., 0.) });
              });
@@ -756,7 +776,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [];
                until = Some (Gym_icon_door { aim_offset_px = (-9., -7.5) });
              });
@@ -782,7 +802,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Sticks
                    [
@@ -804,7 +824,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = true;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
                until = None;
              });
@@ -818,7 +838,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = Some 1;
+               wild = Fight (Some 1);
                path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
                until = None;
              });
@@ -834,7 +854,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 0.; walk_ms = 500 } ];
                until = None;
              });
@@ -859,7 +879,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [];
                until =
                  Some (Dialog_race { mode = Directional; stick = (0., 1.) });
@@ -871,7 +891,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [];
                until =
                  Some (Dialog_race { mode = Directional; stick = (0., -1.) });
@@ -897,7 +917,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Timed_sticks
                    [
@@ -927,7 +947,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Timed_sticks
                    [
@@ -965,7 +985,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Sticks
                    [
@@ -996,7 +1016,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Sticks
                    [
@@ -1052,7 +1072,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Sticks
                    [
@@ -1075,7 +1095,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Sticks
                    (List.map
@@ -1152,6 +1172,7 @@ let decode_cases =
     "ensure_overworld" >:: decodes_to "ensure_overworld" {|{}|} Ensure_overworld;
     "dismount" >:: decodes_to "dismount" {|{}|} Dismount;
     "olive_roll" >:: decodes_to "olive_roll" {|{}|} Olive_roll;
+    "esp_training" >:: decodes_to "esp_training" {|{}|} Esp_training;
     "trainer_battle default heal_max_uses and terastallize"
     >:: decodes_to "trainer_battle" {|{}|}
           (Trainer_battle
@@ -1542,7 +1563,7 @@ let catch_tutorial_plan _ =
                  {
                    by = On_foot;
                    recenter = false;
-                   wild_move = None;
+                   wild = Fight None;
                    path =
                      Legs
                        [
@@ -1567,7 +1588,7 @@ let enter_door_case =
            {
              by = On_foot;
              recenter = false;
-             wild_move = None;
+             wild = Fight None;
              path = Legs [ { angle_deg = 195.0; walk_ms = 0 } ];
              until = Some Enter_door;
            })
@@ -1580,7 +1601,7 @@ let gym_icon_door_text_case =
        {
          by = On_foot;
          recenter = false;
-         wild_move = None;
+         wild = Fight None;
          path = Legs [];
          until = Some (Gym_icon_door { aim_offset_px = (-9., -5.5) });
        })
@@ -1596,13 +1617,15 @@ let battle_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "west_province_one";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -1625,13 +1648,15 @@ let battle_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "west_province_one";
                      start = Some { x = 606.; y = 908. };
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -1963,13 +1988,15 @@ let dialog_if_any_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "m";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {

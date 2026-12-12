@@ -1,0 +1,54 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "The fork's checkpoint 84 (PokemonSV_AutoStory_Segment_32.cpp) reaches the Gym from the Pokecenter by map markers; here the same stretch is walked on the map: the street south of the Pokecenter, east through the town, to below the Gym's doors",
+    "notes": "Draft. From Alfornada's Pokecenter, where 12.04 ends, walks the town's street east to below the Gym's doors, which face south. On foot: the game refuses a mount there. Ends in the overworld, so its end can be saved."
+  },
+  "checkpoint": {
+    "id": "12.05-walk-to-alfornada-gym",
+    "title": "Walk to Alfornada Gym",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "nothing is open before the ride"
+      },
+      {
+        "id": "to_gym",
+        "kind": "walk",
+        "time_limit_s": 600,
+        "why": "on foot (the game refuses a mount around the Pokecenter): south off its plaza to the street, east along it, then to below the Gym's doors",
+        "args": {
+          "map": "south_province_six",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "street_west",
+              "to": [694, 912],
+              "radius": 6
+            },
+            {
+              "name": "street_mid",
+              "to": [770, 914],
+              "radius": 6
+            },
+            {
+              "name": "street_east",
+              "to": [845, 918],
+              "radius": 6
+            },
+            {
+              "name": "below_gym",
+              "to": [866, 920],
+              "radius": 6
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

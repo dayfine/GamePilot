@@ -166,7 +166,7 @@ let fake_game_steps frames =
 let check ?(ride = false) ?wild_move frames =
   let steps, pressed, lines = fake_game_steps frames in
   let res =
-    WB.check_interrupt steps ~wild_move ~ride ~expect_talk:false ()
+    WB.check_interrupt steps ~wild:(Fight wild_move) ~ride ~expect_talk:false ()
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
   (res, pressed (), lines ())
@@ -341,7 +341,7 @@ let late_evolution =
 let test_late_evolution_is_not_the_talk _ =
   let steps, pressed, _ = fake_game_steps late_evolution in
   let look () =
-    WB.check_interrupt steps ~wild_move:None ~ride:false ~expect_talk:true ()
+    WB.check_interrupt steps ~wild:(Fight None) ~ride:false ~expect_talk:true ()
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
   assert_that (look ()) battle_over;
@@ -365,7 +365,7 @@ let test_no_dialog_resumes_after_3_s _ =
     s
   in
   let res =
-    WB.check_interrupt { steps with read_screen } ~wild_move:None ~ride:true
+    WB.check_interrupt { steps with read_screen } ~wild:(Fight None) ~ride:true
       ~expect_talk:false ()
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
@@ -381,7 +381,7 @@ let walk_on steps =
     (List.init 8 (fun _ -> [ Wire.Wait { wait_ms = 400 } ]))
 
 let look_on_ride steps =
-  WB.check_interrupt steps ~wild_move:None ~ride:true ~expect_talk:false ()
+  WB.check_interrupt steps ~wild:(Fight None) ~ride:true ~expect_talk:false ()
   |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
 
 (* 05.11's rides: an evolution's "Oh!?" 3.6-5.6 s after the win, over the
@@ -429,7 +429,7 @@ let intro_then_battle =
 let look_for_talk frames =
   let steps, pressed, _ = fake_game_steps frames in
   let res =
-    WB.check_interrupt steps ~wild_move:None ~ride:false ~expect_talk:true ()
+    WB.check_interrupt steps ~wild:(Fight None) ~ride:false ~expect_talk:true ()
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
   (res, pressed ())

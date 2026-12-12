@@ -231,12 +231,12 @@ let piece =
 
 let heading_before_cut = 90. -. (0.25 /. 0.117 /. 64. *. 1000.)
 
-let walk_piece ?(wild_move = Some 0) console =
+let walk_piece ?(wild = Sv_rules.Walk_args.Fight (Some 0)) console =
   let walk : Sv_rules.Walk_args.t =
     {
       by = On_foot;
       recenter = false;
-      wild_move;
+      wild;
       path = Timed_sticks piece;
       until = None;
     }
@@ -287,7 +287,7 @@ let test_camera_turned_back_before_the_rest _ =
 let test_no_wild_move_sends_one_batch _ =
   let console = fake_console ~start_deg:90. ~battle_after_ms:1500 in
   assert_that
-    (walk_piece ~wild_move:None console)
+    (walk_piece ~wild:(Fight None) console)
     (is_ok_and_holds (equal_to ()));
   let piece_batch =
     List.filter_map

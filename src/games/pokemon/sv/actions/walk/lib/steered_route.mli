@@ -3,12 +3,15 @@
     only at the last point or a confirm point (settled as {!Map_walk} does), for
     a talk or battle, or when its reads are lost (then the held walk takes the
     next point). After a wild battle it resumes from the nearest segment. An
-    [aim] point is one straight hold from the last known position; a confirm on
-    it reads where the ride got to, and the route goes on from there. A stretch
-    of [steady] points is ridden in short slow holds ({!Steady_ride}). *)
+    [aim] point is one straight hold ({!Aim_chain} for a run of them); a confirm
+    on it reads where the ride got to and aims again until within its radius. A
+    stretch of [steady] points is ridden in short slow holds ({!Steady_ride}).
+*)
 
 val walk_route :
   ?start:Stick_walk.Map_leg.point ->
+  ?start_unread:bool ->
+  ?ride_speed:float ->
   ?confirm:string list ->
   ?aim:string list ->
   ?steady:Steady_ride.points ->
@@ -18,4 +21,5 @@ val walk_route :
   by:Stick_walk.Move_method.t ->
   Stick_walk.Map_leg.waypoint list ->
   (unit, Engine_run.Failure.cause) result
-(** {!Map_walk.walk_route}'s walk, steered by the rider. *)
+(** {!Map_walk.walk_route}'s walk, steered by the rider; [ride_speed], when
+    given, in place of the ride's usual speed. *)

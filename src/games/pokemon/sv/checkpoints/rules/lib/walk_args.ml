@@ -28,6 +28,8 @@ type route = {
   start : point option;
   waypoints : waypoint list;
   dash_from_px : float option;
+  start_unread : bool;
+  ride_speed : float option;
 }
 
 type path =
@@ -48,12 +50,14 @@ type until =
   | Orthworm_in_sight
   | Gym_icon_door of { aim_offset_px : float * float }
 
+type wild = Fight of int option | Flee | Give_up
+
 type t = {
   by : travel;
   recenter : bool;
   path : path;
   until : until option;
-  wild_move : int option;
+  wild : wild;
 }
 
 let travel_name = function
@@ -137,7 +141,7 @@ let stick_text ({ x; y; right_stick; hold_ms; jump; dash } : stick_move) =
 
 let path_words = function
   | Legs legs -> List.map Engine_rules.Stick_leg.to_string legs
-  | Route { map; start; waypoints; dash_from_px } ->
+  | Route { map; start; waypoints; dash_from_px; _ } ->
       Printf.sprintf "route(%s)" map
       :: (Option.to_list (Option.map start_text start)
          @ List.map waypoint_text waypoints
@@ -151,12 +155,14 @@ let travel_words = function
 
 let recenter_words recenter = if recenter then [ "recenter" ] else []
 
-let wild_move_words = function
-  | None -> []
-  | Some slot -> [ Printf.sprintf "wild_move %d" slot ]
+let wild_words = function
+  | Fight None -> []
+  | Fight (Some slot) -> [ Printf.sprintf "wild_move %d" slot ]
+  | Flee -> [ "wild flee" ]
+  | Give_up -> [ "wild give_up" ]
 
-let to_string { by; recenter; path; until; wild_move } =
+let to_string { by; recenter; path; until; wild } =
   String.concat " "
     (("walk" :: travel_words by)
     @ recenter_words recenter @ path_words path @ until_words until
-    @ wild_move_words wild_move)
+    @ wild_words wild)

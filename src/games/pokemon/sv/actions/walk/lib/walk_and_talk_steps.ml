@@ -152,11 +152,11 @@ let battle_start_steps steps ~name =
     ~race:(race_story steps)
 
 (* A walk that ends in a battle fights no wild one (Battle_start). *)
-let path_interrupt steps ~name ~by ~until ~wild_move ~expect_talk =
+let path_interrupt steps ~name ~by ~until ~wild ~expect_talk =
   if until = Some Walk.Battle then
     Battle_start.check_interrupt (battle_start_steps steps ~name)
   else
-    Walk_wild_battle.check_interrupt (battle_steps steps ~name) ~wild_move
+    Walk_wild_battle.check_interrupt (battle_steps steps ~name) ~wild
       ~ride:(Walk.mounted by) ~expect_talk
 
 let hold_measured steps ~by =
@@ -188,12 +188,11 @@ let map_check_steps steps ~name ~map : Map_check.game_steps =
     read_battle_menu = (fun () -> Option.is_some (steps.read_battle_slot ()));
   }
 
-let map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until
-    ~wild_move : Map_walk.game_steps =
+let map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until ~wild
+    : Map_walk.game_steps =
   {
     read_position = steps.read_position ~map;
-    check_interrupt =
-      path_interrupt steps ~name ~by ~until ~wild_move ~expect_talk;
+    check_interrupt = path_interrupt steps ~name ~by ~until ~wild ~expect_talk;
     face = face_heading steps ~name;
     walk_forward =
       Long_dash.forward dash_from_px ~by ~hold:(hold_measured steps)
@@ -203,16 +202,16 @@ let map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until
     log = steps.log;
   }
 
-let retry_on_wild_battle steps ~name ~wild_move f =
-  Walk_wild_battle.retry_over_battle (battle_steps steps ~name) ~wild_move
+let retry_on_wild_battle steps ~name ~wild f =
+  Walk_wild_battle.retry_over_battle (battle_steps steps ~name) ~wild
     ~battles:max_wild_battles f
 
-let hold_steps steps ~name ~by ~until ~wild_move ~face_heading :
+let hold_steps steps ~name ~by ~until ~wild ~face_heading :
     Timed_hold.game_steps =
   {
     race = race_story steps;
     check_interrupt =
-      path_interrupt steps ~name ~by ~until ~wild_move ~expect_talk:true;
+      path_interrupt steps ~name ~by ~until ~wild ~expect_talk:true;
     face_heading;
     now = steps.now;
     failed = failed ~name;
@@ -239,18 +238,17 @@ let race_until_battle steps heading cs : Timed_sticks.cut option =
       !gone_at
   else None
 
-let face_back steps ~name ~wild_move heading_deg =
-  retry_on_wild_battle steps ~name ~wild_move (fun () ->
+let face_back steps ~name ~wild heading_deg =
+  retry_on_wild_battle steps ~name ~wild (fun () ->
       face_heading steps ~name ~heading_deg)
 
-let timed_sticks_steps steps ~name ~by ~until ~wild_move :
-    Timed_sticks.game_steps =
+let timed_sticks_steps steps ~name ~by ~until ~wild : Timed_sticks.game_steps =
   let heading = ref None in
   {
     race_until_battle = race_until_battle steps heading;
     check_interrupt =
-      path_interrupt steps ~name ~by ~until ~wild_move ~expect_talk:true;
-    face_heading = face_back steps ~name ~wild_move;
+      path_interrupt steps ~name ~by ~until ~wild ~expect_talk:true;
+    face_heading = face_back steps ~name ~wild;
     now = steps.now;
     failed = failed ~name;
     log = log steps ~name;
@@ -266,7 +264,7 @@ let push_toward steps ~stick:(x, y) ~hold_ms =
         [ Wire.press ~left_stick:s ~hold_ms ~cooldown_ms:0 [] ]
         ~stop:(fun (s : Story_walk.screen) -> not s.overworld)
 
-let end_steps steps ~name ~wild_move : Walk_end.game_steps =
+let end_steps steps ~name ~wild : Walk_end.game_steps =
   {
     walk = walk_steps steps ~name;
     race = race_story steps;
@@ -286,6 +284,6 @@ let end_steps steps ~name ~wild_move : Walk_end.game_steps =
         failed = failed ~name;
         log = log steps ~name;
       };
-    retry_over_wild_battle = retry_on_wild_battle steps ~name ~wild_move;
+    retry_over_wild_battle = retry_on_wild_battle steps ~name ~wild;
     log = log steps ~name;
   }
