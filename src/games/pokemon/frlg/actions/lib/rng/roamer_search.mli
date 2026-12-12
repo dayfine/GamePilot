@@ -1,9 +1,12 @@
-(** Finding the roaming legendary after its release, on Route 1's edge until its
-    battle: {!encounter} from Celio's west, {!search} from anywhere outdoors in
-    Kanto; the travels are {!Roamer_travel}'s. Ported from [encounter_roamer] in
-    [PokemonFRLG_RngNavigation.cpp]. Unlike the fork: a visual shiny check,
-    GamePilot's {!Fly} (its cursor tapped from a known cell, else homed), the
-    Repel found by name and none for an empty list. *)
+(** Finding the roaming legendary after its timed release: the ferry from One
+    Island, a Fly to Pallet Town, a Repel, then rounds across the Pallet Town /
+    Route 1 border ({!Roamer_round}) until its battle. Ported from
+    [encounter_roamer] and its travels in
+    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp]. Unlike
+    the fork: a visual shiny check, GamePilot's {!Fly} with its cursor tapped
+    from Vermilion City after the ferry instead of homed to the map's corner,
+    the Repel found by name ({!Roamer_repel}), shorter spins and a Fly only to
+    start or recover; the .ml says more. *)
 
 type config = {
   fly_slot : int;  (** The party slot of the member that flies, from 1. *)
@@ -12,12 +15,6 @@ type config = {
           the first the bag holds; none for a search with no Repel. *)
 }
 (** What a run gives the search: who flies and which Repels. *)
-
-val max_attempts : int
-(** 250 turns of 8 s at Route 1's edge, as the fork's. *)
-
-val travel_every : int
-(** 5: every fifth turn without a battle flies back to Route 1 first. *)
 
 val route1_species : string list
 (** ["pidgey"] and ["rattata"]: the foes that are fled, not the roamer. *)
@@ -30,7 +27,7 @@ val encounter :
   bool
 (** From the overworld after the release: true once the roamer's battle (or a
     shiny's) shows, its intro's reading left in [reading]; false when a step
-    fails or {!max_attempts} pass. *)
+    fails or {!Roamer_round.max_rounds} pass. *)
 
 val flee : log:(string -> unit) -> unit
 (** From a wild battle on Route 1: RUN until the battle ends (a roamer that
@@ -43,8 +40,8 @@ val search :
   reading:Frlg_readers.Shiny_encounter_reader.reading option ref ->
   unit ->
   bool
-(** {!encounter} from anywhere outdoors in Kanto: no ferry, the first turn's Fly
-    to Pallet Town first. *)
+(** {!encounter} from anywhere outdoors in Kanto: no ferry, the Fly to Pallet
+    Town first. *)
 
 val with_stashed_reading :
   log:(string -> unit) ->
