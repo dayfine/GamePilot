@@ -91,11 +91,10 @@ val refine_timing :
   boot_delta_ms:int ->
   ingame_delta:int ->
   entry
-(** Refines [boot_offset_ms] and [sequence]'s in-game offset by adding
-    [boot_delta_ms] and [ingame_delta], leaving [seed_shift] and the other
-    sequences' offsets unchanged. With [miss], first adds it to [sequence]'s
-    history at the offsets the attempt used ({!Rng_miss_history.add}, at
-    [now_s], default the wall clock). *)
+(** Adds [boot_delta_ms] and [ingame_delta] to [boot_offset_ms] and [sequence]'s
+    in-game offset; [seed_shift] and other sequences are kept. With [miss],
+    first adds it to [sequence]'s history at the offsets used
+    ({!Rng_miss_history.add}, at [now_s], default the wall clock). *)
 
 val to_calibrations : press_sequence -> entry -> Rng_timings.calibrations
 (** Converts [boot_offset_ms] (rounded to {!Rng_timings.switch} frames) and

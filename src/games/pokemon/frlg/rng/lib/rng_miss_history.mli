@@ -3,11 +3,9 @@
 
     GamePilot's own: the fork's rolling history
     ([PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp])
-    lives in memory, so every run's first correction rests on one miss. Each
-    sample is stored as the console's calibration offsets the miss implied
-    ({!Switch_rng_calibration.entry}'s [boot_offset_ms] and in-game offset), not
-    the plan's totals, so runs whose plans carry other base offsets or target
-    other seeds share it. *)
+    lives in memory, so each run's first correction rests on one miss. A sample
+    is the console's calibration offsets the miss implied, not the plan's
+    totals, so plans with other offsets share it. *)
 
 type sample = {
   boot_offset_ms : float;
@@ -29,11 +27,10 @@ type miss = {
   ingame_shift : int;
       (** The miss's implied in-game offset minus the one the attempt used. *)
   window : int;
-      (** How many samples the rolling window holds with this miss
+      (** The rolling window's sample count with this miss
           ({!Rolling_calibrator.estimate}'s [sample_count]): the history keeps
-          as many, so it stays the window, including after the window dropped
-          older samples ({!Rolling_calibrator.carry},
-          {!Rolling_calibrator.reset}). *)
+          as many, so it stays the window even after the window dropped older
+          samples ({!Rolling_calibrator.carry}, {!Rolling_calibrator.reset}). *)
 }
 (** One accepted miss, as the rolling calibration saw it. *)
 
