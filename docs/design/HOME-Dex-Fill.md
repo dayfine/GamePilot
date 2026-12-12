@@ -2,6 +2,10 @@
 
 Status: proposed (2026-12-09). Waits for the user's review.
 
+Superseded in part (2026-12-12) by [HOME-Living-Index-Sync.md](HOME-Living-Index-Sync.md): the
+`pokemon_home.dex-fill` program gives way to a generic `pokemon_home.box-move`, and the layout in
+261–289 to a small overflow. The readers below (occupancy, no-entry mark, icon harvest) stand.
+
 ## Problem
 
 The dex-sync layout ([home-swsh-sv-dex-boxes.md](../roadmap/home-swsh-sv-dex-boxes.md)) gives
