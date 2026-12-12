@@ -47,11 +47,10 @@ val change :
   from:tracked ->
   into:Sv_rules.Walk_args.travel ->
   (outcome, Engine_run.Failure.cause) result
-(** Nothing when [from] is known and as mounted as [into]
-    ({!Sv_rules.Walk_args.mounted}); else Plus unless the menu shows the player
-    already travels as [into] (an unread row trusts [from], [Maybe_mounted] as
-    mounted). A refused mount fails with [mount_refused]; a wild battle in the
-    menu's place is fought on move slot [wild_move]. *)
+(** Nothing when [from] is known and as mounted as [into]; else Plus unless the
+    menu shows the player as [into] (an unread row trusts [from]). A refused
+    mount fails with [mount_refused]; a wild battle in the menu's place is
+    fought on move slot [wild_move]. *)
 
 val dismount :
   game_steps -> log:(string -> unit) -> (unit, Engine_run.Failure.cause) result
