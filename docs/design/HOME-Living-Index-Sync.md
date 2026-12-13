@@ -152,6 +152,15 @@ The marks under Sword have never been read on the odd boxes.
   boxes backwards, one save, reopen, return each, one save. With up to 32 boxes per pass that is 2
   passes for SV and 1 for SwSh: about 36 and 27 minutes (modelled). It needs as many empty
   boxes at the end of the game's storage as the pass has boxes, so the pass size is an option.
+- **Return a partial box in one group.** The deposit of a box with marks needs one group per
+  rectangle of unmarked Pokémon, since a selection is a rectangle and must hold no marked one: a
+  box masked `X.X / .X. / X.X` is five groups. The return does not: the game's box then holds
+  only the Pokémon that moved, so the whole box is one selection, and dropped on the HOME box
+  each lands in its own slot, between the Pokémon that stayed. `Partial_box.return` goes group
+  by group today. With 174 groups modelled for SV at about 6 s each, one group per box would
+  save roughly a quarter of an hour of a full sync. Unverified: that HOME accepts a group whose
+  empty slots lie over Pokémon in the destination box. Checked on the first partial box of the
+  audit sync, before the code changes.
 - **Only what is new.** After a game's first full sync, the plan lists only boxes with an unread
   slot: a new catch is one box, about 3 minutes.
 - Long syncs need `time_limit_s` (PR #1555) and `keep_in_game` (PR #1545).
@@ -182,7 +191,7 @@ The marks under Sword have never been read on the odd boxes.
 4. Console: one low odd box under Scarlet, then the audit sync of 1–59 under Scarlet and Violet;
    the audit TSV is committed.
 5. `pokemon_home.dex-sync-swsh`, with its guide page; then the audit under Sword and Shield.
-6. The multi-box pass in `Box_sync` and its options.
+6. The multi-box pass in `Box_sync` and its options; the one-group return of a partial box.
 7. `pokemon_home.box-move`, with its guide page.
 8. The overflow: the move list from `home-sync-plan`, a console pass seeded from 261–289, and
    the roadmap docs marked historical.
