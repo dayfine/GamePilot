@@ -1,4 +1,5 @@
 module B = Box_view
+module Text = Box_sync_text
 
 let ( let* ) = Result.bind
 
@@ -49,7 +50,6 @@ let validate_config cfg =
   else Ok ()
 
 let shortest_delta = Box_pane.shortest_delta
-let unsaved = "; Pokémon HOME left open, unsaved"
 
 let settle_drop steps ~from what =
   Home_message.settle_drop
@@ -84,6 +84,7 @@ let deposit_fills steps cfg i =
   Ok (game, home, corner)
 
 let move_whole_box steps ~home_box ~game_box corner =
+  let occupied = steps.partial.read_occupied Home_box in
   steps.select_full_box corner;
   steps.move_cursor_right_pane ();
   steps.drop_box ();
@@ -92,49 +93,49 @@ let move_whole_box steps ~home_box ~game_box corner =
   in
   let* settled = settle_drop steps ~from:Home_box what in
   if settled = Refused_held then
-    Partial_box.deposit_refused_box steps.partial ~home_box ~game_box
+    let* seen =
+      Partial_box.deposit_refused_box steps.partial ~home_box ~game_box
+    in
+    Ok (Some (Box_observation.of_deposit ~home_box seen))
   else
     let* () =
       steps.expect_pane_empty Home_box
         (Printf.sprintf "HOME box %d did not empty after deposit" home_box)
     in
-    steps.expect_pane_occupied Game_box
-      (Printf.sprintf "game box %d did not receive Pokémon" game_box)
+    let* () =
+      steps.expect_pane_occupied Game_box
+        (Printf.sprintf "game box %d did not receive Pokémon" game_box)
+    in
+    Ok (Box_observation.of_whole_box ~log:steps.log ~home_box occupied)
 
 let move_into_game steps cfg i corner =
   let home_box = cfg.home_start + i in
   let game_box = cfg.game_boxes - i in
   let* marks = steps.partial.read_marks () in
-  let* () =
+  let* observed =
     if marks = [] then move_whole_box steps ~home_box ~game_box corner
-    else Partial_box.deposit steps.partial ~marks ~home_box ~game_box
+    else
+      let* seen =
+        Partial_box.deposit steps.partial ~marks ~home_box ~game_box
+      in
+      Ok (Some (Box_observation.of_deposit ~home_box seen))
   in
   steps.log
-    (Printf.sprintf "Deposited HOME %d -> game box %d (%d/%d)." home_box
-       game_box (i + 1) cfg.box_count);
-  Ok ()
+    (Text.deposited ~home_box ~game_box ~nth:(i + 1) ~count:cfg.box_count);
+  Ok observed
 
-let both_empty ~home_box ~game_box =
-  Printf.sprintf "HOME box %d and game box %d are both empty%s" home_box
-    game_box unsaved
-
-let both_hold ~home_box ~game_box =
-  Printf.sprintf
-    "game box %d is not empty before deposit and HOME box %d holds Pokémon \
-     too%s"
-    game_box home_box unsaved
+(* What a deposit pass did with one pair of boxes. *)
+type deposit = Moved_now of Box_observation.t option | Already_deposited
 
 let skip_deposited steps cfg i =
   let* _ = walk_to_corner steps ~from:Home_box ~pane:Game_box in
   steps.log
-    (Printf.sprintf
-       "HOME %d has nothing left to move and game box %d holds Pokémon: \
-        already deposited (%d/%d)."
-       (cfg.home_start + i) (cfg.game_boxes - i) (i + 1) cfg.box_count);
-  Ok 0
+    (Text.already_deposited ~home_box:(cfg.home_start + i)
+       ~game_box:(cfg.game_boxes - i) ~nth:(i + 1) ~count:cfg.box_count);
+  Ok Already_deposited
 
-(* The number of boxes moved: 1, or 0 for a pair a run before deposited (HOME's
-   box empty or holding only marked Pokémon, the game's holding). Otherwise both
+(* A pair a run before deposited (HOME's box empty or holding only marked
+   Pokémon, the game's holding) is skipped, and not observed. Otherwise both
    empty or both holding (a box half returned among them) is an error. *)
 let deposit_one steps cfg i =
   let home_box = cfg.home_start + i in
@@ -142,13 +143,15 @@ let deposit_one steps cfg i =
   let* game, home, corner = deposit_fills steps cfg i in
   match (game, home) with
   | Empty, Holds_pokemon ->
-      Result.map (fun () -> 1) (move_into_game steps cfg i corner)
+      Result.map
+        (fun seen -> Moved_now seen)
+        (move_into_game steps cfg i corner)
   | Holds_pokemon, Empty -> skip_deposited steps cfg i
-  | Empty, Empty -> Error (both_empty ~home_box ~game_box)
+  | Empty, Empty -> Error (Text.both_empty ~home_box ~game_box)
   | Holds_pokemon, Holds_pokemon ->
       let* partly = Partial_box.deposited steps.partial in
       if partly then skip_deposited steps cfg i
-      else Error (both_hold ~home_box ~game_box)
+      else Error (Text.both_hold ~home_box ~game_box)
 
 (* The first return starts on the game's box; a later one pages HOME's box
    while the cursor is on it after the drop, walks to a corner of the game's
@@ -194,20 +197,26 @@ let return_one steps cfg i =
     | Holds_pokemon -> Partial_box.return steps.partial ~home_box ~game_box
   in
   steps.log
-    (Printf.sprintf "Returned game box %d -> HOME %d (%d/%d)." game_box home_box
-       (i + 1) cfg.box_count);
+    (Text.returned ~home_box ~game_box ~nth:(i + 1) ~count:cfg.box_count);
   Ok ()
 
-let rec sum_index n f i acc =
-  if i >= n then Ok acc
+let rec each_index n f i acc =
+  if i >= n then Ok (List.rev acc)
   else
-    let* k = f i in
-    sum_index n f (i + 1) (acc + k)
+    let* x = f i in
+    each_index n f (i + 1) (x :: acc)
 
+(* The number of boxes moved now, and what was observed of them. *)
 let deposit_pass steps cfg =
   let* () = steps.ensure_multi_select () in
   let* () = steps.goto_home_box cfg.home_start in
-  sum_index cfg.box_count (deposit_one steps cfg) 0 0
+  let* pairs = each_index cfg.box_count (deposit_one steps cfg) 0 [] in
+  let moved = List.filter (fun d -> d <> Already_deposited) pairs in
+  let observed = function
+    | Moved_now seen -> seen
+    | Already_deposited -> None
+  in
+  Ok (List.length moved, List.filter_map observed pairs)
 
 (* After a reopen: HOME's last box, the game's box 1 paged back to its last. *)
 let return_from_menu steps cfg =
@@ -222,9 +231,7 @@ let return_from_menu steps cfg =
    box, the cursor on the game's last box. *)
 let save_and_reopen steps cfg ~deposited =
   if deposited = 0 then (
-    steps.log
-      "Nothing deposited: every game box holds its HOME box already; returning \
-       without saving first.";
+    steps.log (Text.nothing_deposited "returning without saving first.");
     Ok ())
   else
     let* () = steps.save () in
@@ -233,23 +240,21 @@ let save_and_reopen steps cfg ~deposited =
 
 (* One range, from its boxes to HOME's main menu after the second save. *)
 let sync_range steps cfg =
-  let* deposited = deposit_pass steps cfg in
+  let* deposited, observed = deposit_pass steps cfg in
   let* () = save_and_reopen steps cfg ~deposited in
-  let returned i = Result.map (fun () -> 0) (return_one steps cfg i) in
-  let* _ = sum_index cfg.box_count returned 0 0 in
-  steps.save ()
+  let* _ = each_index cfg.box_count (return_one steps cfg) 0 [] in
+  let* () = steps.save () in
+  Ok observed
 
 (* One range left in the game: from its boxes to HOME's main menu after the one
    save, or still on the boxes, nothing to save, when every pair was deposited
    by a run before. *)
 let deposit_range steps cfg =
-  let* deposited = deposit_pass steps cfg in
+  let* deposited, observed = deposit_pass steps cfg in
   if deposited = 0 then (
-    steps.log
-      "Nothing deposited: every game box holds its HOME box already; closing \
-       without saving.";
-    Ok ())
-  else steps.save ()
+    steps.log (Text.nothing_deposited "closing without saving.");
+    Ok observed)
+  else Result.map (fun () -> observed) (steps.save ())
 
 let validate_ranges = function
   | [] -> Error "no HOME boxes to sync"
@@ -276,15 +281,17 @@ let run_ranges ?(after_deposit = Return_to_home) steps cfgs =
     | Keep_in_game -> deposit_range
   in
   let after_reopen acc cfg =
-    let* () = acc in
+    let* before = acc in
     let* () = steps.reopen_game () in
-    range steps cfg
+    let* observed = range steps cfg in
+    Ok (before @ observed)
   in
-  let* () =
+  let* observed =
     match cfgs with
-    | [] -> Ok ()
+    | [] -> Ok []
     | first :: rest -> List.fold_left after_reopen (range steps first) rest
   in
-  steps.close ()
+  let* () = steps.close () in
+  Ok observed
 
 let run_sync steps cfg = run_ranges steps [ cfg ]

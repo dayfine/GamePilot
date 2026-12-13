@@ -7,5 +7,6 @@
   gamepilot.run_options
   gamepilot.engine_run
   gamepilot.pokemon_home
+  gamepilot.home_living_index
   gamepilot.sv_engine
   gamepilot.sv_actions))

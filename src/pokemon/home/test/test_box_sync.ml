@@ -4,7 +4,9 @@
    (Partial_box: they stay in HOME), console run 2026-12-05-01-dex-sync-testing-3's boxes (a drop
    that leaves the cursor off row 0 column 0), run -5's (HOME's "?" warning
    after a drop), resuming a stopped sync, the refusals, several ranges
-   in one HOME session, and boxes kept in the game (keep_in_game: no return). *)
+   in one HOME session, boxes kept in the game (keep_in_game: no return), and
+   what a run reports of each box it deposited (its observations), read back
+   from the log lines into a slot audit. *)
 
 open OUnit2
 open Matchers
@@ -1159,6 +1161,147 @@ let test_keep_in_game_ranges _ =
          is_ok_and_holds (equal_to [ one_box 91; one_box 93 ]);
        ])
 
+let all_slots = List.init slots succ
+let without gone = List.filter (fun n -> not (List.mem n gone)) all_slots
+
+let seen ?(marked = []) ?(refused = []) ?(empty = []) home_box :
+    Pokemon_home.Box_observation.t =
+  {
+    home_box;
+    moved = without (marked @ refused @ empty);
+    marked;
+    refused;
+    empty;
+  }
+
+let observes boxes result =
+  assert_that result
+    (is_ok_and_holds (elements_are (List.map (fun b -> equal_to b) boxes)))
+
+(* Whole boxes: the full ones, and 269's two Pokémon (slots 2 and 3). Box 268
+   goes whole too, its empty slots read before the move. *)
+let test_observes_whole_boxes _ =
+  let st = make_state () in
+  run_boxes st;
+  let slot (row, col) = idx row col + 1 in
+  observes
+    (List.map seen [ 261; 262; 263; 264; 265; 266; 267 ]
+    @ [
+        seen 268 ~empty:(without (List.map slot home_268));
+        seen 269 ~empty:(without [ 2; 3 ]);
+      ])
+    (S.run_sync (fake_game_steps st) run_cfg)
+
+(* Box 65 around its eight marks, slot 30 empty. *)
+let test_observes_marks _ =
+  let st = make_state ~marked:(List.map (slot_name 65) box_65_marks) () in
+  fill st 65 (List.filter (fun p -> p <> (4, 5)) every_slot);
+  observes
+    [ seen 65 ~marked:box_65_marks ~empty:[ 30 ] ]
+    (S.run_sync (fake_game_steps st) (one_box 65))
+
+(* Box 67: slots 6, 7 and 9 marked, slot 5 refused alone. Box 268's whole box
+   refused: slot 7 refused alone, no mark. *)
+let test_observes_refusals _ =
+  let st =
+    make_state
+      ~marked:(List.map (slot_name 67) box_67_marks)
+      ~refuse_on:[ slot_name 67 5 ]
+      ()
+  in
+  fill st 67 every_slot;
+  observes
+    [ seen 67 ~marked:box_67_marks ~refused:[ 5 ] ]
+    (S.run_sync (fake_game_steps st) (one_box 67));
+  let st = make_state ~refuse_on:[ question_mark ] () in
+  fill st 268 every_slot;
+  observes
+    [ seen 268 ~refused:[ 7 ] ]
+    (S.run_sync (fake_game_steps st) (one_box 268))
+
+let session_marked = slot_name 61 23 :: List.map (slot_name 63) box_63_marks
+
+let session_seen =
+  [ seen 61 ~marked:[ 23 ]; seen 63 ~marked:box_63_marks; seen 65; seen 66 ]
+
+(* Every range's boxes, in order; the same when they stay in the game. *)
+let test_observes_ranges _ =
+  let st = make_state ~marked:session_marked () in
+  session_boxes st [ 61; 63; 65; 66 ];
+  observes session_seen (S.run_ranges (fake_game_steps st) session_ranges);
+  let st = make_state ~marked:[ slot_name 61 23 ] () in
+  fill st 61 every_slot;
+  observes [ seen 61 ~marked:[ 23 ] ] (keep [ one_box 61 ] st)
+
+(* A pair a run before deposited is skipped and not observed. *)
+let test_observes_resume _ =
+  let st = make_state () in
+  run_boxes st;
+  List.iter (deposited st run_cfg) [ 261; 262; 263 ];
+  assert_that
+    (Result.map
+       (List.map (fun (o : Pokemon_home.Box_observation.t) -> o.home_box))
+       (keep [ run_cfg ] st))
+    (is_ok_and_holds
+       (elements_are (List.map equal_to [ 264; 265; 266; 267; 268; 269 ])))
+
+(* A whole box whose slots do not read still moves; it is not observed. *)
+let test_unread_whole_box _ =
+  let st = make_state () in
+  fill st 65 every_slot;
+  let steps = fake_game_steps st in
+  let partial =
+    { steps.partial with read_occupied = (fun _ -> Error "unsteady") }
+  in
+  let before = copy st in
+  observes [] (S.run_sync { steps with partial } (one_box 65));
+  restored before st (one_box 65);
+  assert_that
+    (logged st "HOME box 65's slots unread")
+    (elements_are
+       [
+         equal_to ~printer:Fun.id
+           "HOME box 65's slots unread before its move (unsteady): not \
+            observed.";
+       ])
+
+module Audit = Home_living_index.Slot_audit
+module Audit_format = Home_living_index.Slot_audit_format
+
+(* A run's observations as the program logs them, read back from the log among
+   its other lines and folded into the audit: one row per slot of each box. *)
+let test_observations_fold _ =
+  let st = make_state ~marked:session_marked () in
+  session_boxes st [ 61; 63; 65; 66 ];
+  let observed =
+    Result.get_ok (S.run_ranges (fake_game_steps st) session_ranges)
+  in
+  let log =
+    String.concat "\n"
+      (List.rev st.logs @ Audit_format.log_lines Audit.Violet observed)
+  in
+  let audit =
+    Result.map
+      (fun (game, seen) -> (game, Audit.fold Audit.empty game seen))
+      (Audit_format.observations_of_text log)
+  in
+  let outcomes (game, audit) =
+    ( game,
+      List.length (Audit.places audit),
+      List.map
+        (fun (box, slot) -> Audit.outcome audit Violet { box; slot })
+        [ (61, 22); (61, 23); (63, 30); (66, 30) ],
+      Audit.outcome audit Scarlet { box = 61; slot = 22 } )
+  in
+  assert_that
+    (Result.map outcomes audit)
+    (equal_to
+       (Ok
+          ( Audit.Violet,
+            4 * slots,
+            [ Some Audit.Moved; Some Marked; Some Marked; Some Moved ],
+            None )))
+
 let test_no_ranges _ =
   let st = make_state () in
   assert_that (S.run_ranges (fake_game_steps st) []) is_error;
@@ -1222,4 +1365,17 @@ let () =
            >:: test_keep_in_game_one_range;
            "kept in the game: the option" >:: test_keep_in_game_option;
            "kept in the game: the option's ranges" >:: test_keep_in_game_ranges;
+           "observations: whole boxes and their empty slots"
+           >:: test_observes_whole_boxes;
+           "observations: a box around its marks" >:: test_observes_marks;
+           "observations: refused alone, in a group and in a whole box"
+           >:: test_observes_refusals;
+           "observations: every range, and kept in the game"
+           >:: test_observes_ranges;
+           "observations: a pair deposited before is not observed"
+           >:: test_observes_resume;
+           "observations: an unread whole box moves, not observed"
+           >:: test_unread_whole_box;
+           "observations: logged, read back and folded into the audit"
+           >:: test_observations_fold;
          ])

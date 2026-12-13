@@ -84,6 +84,19 @@ cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --fro
 <!-- plans: ae6bdb6fc359 -->
 <!-- /generated -->
 
+A run that passes then logs what it saw of each box it deposited, one line per box in the run
+folder's `story.log`:
+
+```
+home-sync-observations: {"game":"scarlet","boxes":[{"box":1,"moved":[1,2],"marked":[3],"refused":[],"empty":[]}]}
+```
+
+`moved` went into the game's box, `marked` stayed behind a `🚫` or shield badge, `refused` stayed
+because HOME refused it alone, and `empty` held no Pokémon (slots 1 to 30, row by row).
+`gamepilot home-sync-plan --fold <run folder>/story.log` adds them to the living index's slot
+audit. A pair an earlier, stopped run deposited is skipped and has no line, and a run that fails
+logs none.
+
 ## When it stops
 
 <!-- preflight: SV's plans state no pre-flight -->

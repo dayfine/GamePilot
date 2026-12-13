@@ -3,7 +3,8 @@
     game, returns the boxes to their original HOME slots, and saves again; with
     [home_boxes], each range in turn in the same HOME session. HOME closes once,
     at the end. With [keep_in_game] the boxes stay in the game: one save, then
-    HOME closes. *)
+    HOME closes. A run that passes logs what it saw of each box it deposited
+    ({!observation_lines}), for [gamepilot home-sync-plan --fold]. *)
 
 type config = {
   game : Sv_actions.Game_choice.t;
@@ -21,6 +22,11 @@ val sv_game_boxes : int
 val config_of_options : Run_options.t -> (config, string) result
 (** Parse and validate [game], the ranges ([home_start] and [box_count], or
     [home_boxes]) and [keep_in_game] from run options. *)
+
+val observation_lines :
+  config -> Pokemon_home.Box_observation.t list -> string list
+(** The log lines of a sync's observations under the config's game
+    ({!Home_living_index.Slot_audit_format.log_lines}). *)
 
 val check_plan : Sv_engine.Plan.t -> (unit, string) result
 (** Reject a plan whose events name anything but {!action} with no args. *)

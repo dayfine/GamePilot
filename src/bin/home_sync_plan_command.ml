@@ -4,15 +4,16 @@
    Plans the next sync of the living dex's odd HOME boxes with one game
    (docs/design/HOME-Living-Index-Sync.md) from the dex box layout and the
    slot audit, printed as JSON (Home_living_index.Sync_plan_report) or, with
-   --tsv, one row per box. --fold adds one sync's observations to the audit
-   and prints the audit's new TSV. Reads files only. *)
+   --tsv, one row per box. --fold adds one sync's observations (a JSON file, or
+   a dex-sync run's story.log, whose "home-sync-observations: " lines hold them)
+   to the audit and prints the audit's new TSV. Reads files only. *)
 
 open Home_living_index
 
 let usage =
   "  gamepilot home-sync-plan scarlet|violet|sword|shield [--layout FILE]\n\
   \      [--audit FILE] [--pass-boxes N] [--tsv]\n\
-  \  gamepilot home-sync-plan --fold OBSERVATIONS.json [--audit FILE]\n"
+  \  gamepilot home-sync-plan --fold OBSERVATIONS.json|story.log [--audit FILE]\n"
 
 let default_layout = "docs/roadmap/home-swsh-sv-dex-boxes.json"
 let default_audit = "docs/roadmap/home-living-index-audit.tsv"
@@ -41,18 +42,23 @@ let defaults =
 
 let ( let* ) = Result.bind
 
+(* A flag that takes a value. *)
+let set f flag v =
+  match (flag, int_of_string_opt v) with
+  | "--layout", _ -> Ok { f with layout = Some v }
+  | "--audit", _ -> Ok { f with audit = Some v }
+  | "--fold", _ -> Ok { f with fold = Some v }
+  | "--pass-boxes", Some n when n >= 1 -> Ok { f with pass_boxes = n }
+  | "--pass-boxes", _ -> Error ("--pass-boxes takes a positive number, not " ^ v)
+  | _ -> Error ("unknown argument " ^ flag)
+
 let rec parse f = function
   | [] -> Ok f
   | "--tsv" :: rest -> parse { f with tsv = true } rest
-  | "--layout" :: v :: rest -> parse { f with layout = Some v } rest
-  | "--audit" :: v :: rest -> parse { f with audit = Some v } rest
-  | "--fold" :: v :: rest -> parse { f with fold = Some v } rest
-  | "--pass-boxes" :: v :: rest -> (
-      match int_of_string_opt v with
-      | Some n when n >= 1 -> parse { f with pass_boxes = n } rest
-      | _ -> Error ("--pass-boxes takes a positive number, not " ^ v))
-  | a :: _ when String.starts_with ~prefix:"--" a ->
-      Error ("unknown argument " ^ a)
+  | [ flag ] when String.starts_with ~prefix:"--" flag ->
+      Error ("unknown argument " ^ flag)
+  | flag :: v :: rest when String.starts_with ~prefix:"--" flag ->
+      Result.bind (set f flag v) (fun f -> parse f rest)
   | game :: rest when f.game = None -> parse { f with game = Some game } rest
   | _ :: _ -> Error "supply one game"
 
@@ -76,8 +82,11 @@ let read_audit f =
 
 let fold f path =
   let* audit = read_audit f in
-  let* json = Repo_io.Json_file.read path in
-  let* game, seen = Slot_audit_format.observations json in
+  let* text =
+    Repo_io.File_io.result (fun () ->
+        In_channel.with_open_bin path In_channel.input_all)
+  in
+  let* game, seen = Slot_audit_format.observations_of_text text in
   print_string (Slot_audit_format.to_tsv (Slot_audit.fold audit game seen));
   Ok 0
 

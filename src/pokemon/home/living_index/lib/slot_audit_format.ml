@@ -96,3 +96,55 @@ let observations json =
   let* game = Slot_audit.game_of_name name in
   let* boxes = Field.records ~where "boxes" fields read_box in
   Ok (game, List.concat boxes)
+
+let observations_json game (boxes : Pokemon_home.Box_observation.t list) :
+    Yojson.Safe.t =
+  let slots outcome numbers =
+    (Slot_audit.outcome_name outcome, `List (List.map (fun n -> `Int n) numbers))
+  in
+  let box (seen : Pokemon_home.Box_observation.t) =
+    `Assoc
+      [
+        ("box", `Int seen.home_box);
+        slots Moved seen.moved;
+        slots Marked seen.marked;
+        slots Refused seen.refused;
+        slots Empty seen.empty;
+      ]
+  in
+  `Assoc
+    [
+      ("game", `String (Slot_audit.game_name game));
+      ("boxes", `List (List.map box boxes));
+    ]
+
+let log_prefix = "home-sync-observations: "
+
+let log_lines game boxes =
+  List.map
+    (fun box ->
+      log_prefix ^ Yojson.Safe.to_string (observations_json game [ box ]))
+    boxes
+
+(* What follows [log_prefix] in the line, wherever it starts. *)
+let logged line =
+  let n = String.length log_prefix in
+  let rec from i =
+    if i + n > String.length line then None
+    else if String.sub line i n = log_prefix then
+      Some (String.sub line (i + n) (String.length line - i - n))
+    else from (i + 1)
+  in
+  from 0
+
+let of_string text = Result.bind (Repo_io.Json_file.of_string text) observations
+
+let observations_of_text text =
+  match List.filter_map logged (String.split_on_char '\n' text) with
+  | [] -> of_string text
+  | lines -> (
+      let* seen = Field.map_list of_string lines in
+      match seen with
+      | (game, _) :: _ when List.for_all (fun (g, _) -> g = game) seen ->
+          Ok (game, List.concat_map snd seen)
+      | _ -> Error "the log's observations name more than one game")

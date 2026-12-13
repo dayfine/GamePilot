@@ -58,19 +58,26 @@ type game_steps = {
 }
 (** What {!deposit} and {!return} read and do on the box screen. *)
 
+type deposit_outcome = {
+  entered : Box_view.slot list;  (** Now in the same slots of the game's box. *)
+  marked : Box_view.slot list;  (** Stayed: they show a no-entry badge. *)
+  refused : Box_view.slot list;  (** Stayed: no badge, HOME refused each. *)
+}
+(** What a deposit did with each Pokémon of HOME's box, by its slot there. *)
+
 val deposit :
   game_steps ->
   marks:Box_view.slot list ->
   home_box:int ->
   game_box:int ->
-  (unit, string) result
+  (deposit_outcome, string) result
 (** Move every Pokémon of HOME's box not in [marks] to the same slot of the
     game's (empty) box, then check from row 0 that only the marked ones and
     those HOME refused (logged by slot) stayed. An error when every Pokémon is
     marked (nothing pressed) or refused. *)
 
 val deposit_refused_box :
-  game_steps -> home_box:int -> game_box:int -> (unit, string) result
+  game_steps -> home_box:int -> game_box:int -> (deposit_outcome, string) result
 (** After HOME refused a whole box, its refusal showing: put the box back
     ({!Group_move.put_back}), move each Pokémon alone and check as {!deposit}
     does. *)

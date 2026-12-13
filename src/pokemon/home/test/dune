@@ -34,7 +34,13 @@
 (test
  (name test_box_sync)
  (modules test_box_sync)
- (libraries ounit2 matchers gamepilot.wire gamepilot.pokemon_home)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.pokemon_home
+  gamepilot.home_dex_plan
+  gamepilot.home_living_index)
  (preprocess
   (pps ppx_test_matcher)))
 

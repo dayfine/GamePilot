@@ -5,4 +5,5 @@
   gamepilot.home_dex_plan
   gamepilot.pokemon_home
   gamepilot.json_field
+  gamepilot.repo_io
   yojson))

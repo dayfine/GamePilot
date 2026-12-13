@@ -31,6 +31,12 @@ type game_steps = {
   log : string -> unit;
 }
 
+type deposit_outcome = {
+  entered : B.slot list;
+  marked : B.slot list;
+  refused : B.slot list;
+}
+
 let unsaved = "; Pokémon HOME left open, unsaved"
 let place (s : B.slot) = (s.row, s.col)
 let has slots (row, col) = List.exists (fun s -> place s = (row, col)) slots
@@ -196,8 +202,11 @@ let finish_deposit steps ~what ~home_box ~stay ~moving refused =
   match moving_of ~stay:refused moving with
   | [] -> Error (all_refused home_box)
   | landed ->
-      check_boxes steps ~pane:Game_box ~what ~want_home:(stay @ refused)
-        ~want_game:landed
+      let* () =
+        check_boxes steps ~pane:Game_box ~what ~want_home:(stay @ refused)
+          ~want_game:landed
+      in
+      Ok { entered = landed; marked = stay; refused }
 
 let deposit_rest steps ~marks ~home_box ~game_box ~stay moving =
   let found = areas ~stay:marks ~move:moving in

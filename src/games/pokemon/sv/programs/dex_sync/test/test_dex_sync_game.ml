@@ -1,7 +1,8 @@
 (* Unit tests for Sv_dex_sync.Dex_sync_game: run-option parsing, defaults,
    custom game/range overrides, out-of-range HOME box rejection, and
    home_boxes lists (ranges, bad lists, not with home_start/box_count), and
-   keep_in_game (true, false, absent, a bad value, two ranges). *)
+   keep_in_game (true, false, absent, a bad value, two ranges), and the log
+   lines of a sync's observations. *)
 
 open Matchers
 module G = Sv_dex_sync.Dex_sync_game
@@ -102,7 +103,22 @@ let test_keep_in_game () =
          is_error;
        ])
 
+(* One line per box, under the run's game, as home-sync-plan --fold reads. *)
+let test_observation_lines () =
+  let seen : Pokemon_home.Box_observation.t =
+    { home_box = 1; moved = [ 1; 2 ]; marked = [ 3 ]; refused = []; empty = [] }
+  in
+  match parse [ ("game", "violet"); ("home_boxes", "1") ] with
+  | Ok cfg ->
+      assert (
+        G.observation_lines cfg [ seen ]
+        = [
+            {|home-sync-observations: {"game":"violet","boxes":[{"box":1,"moved":[1,2],"marked":[3],"refused":[],"empty":[]}]}|};
+          ])
+  | Error e -> failwith ("unexpected error: " ^ e)
+
 let () =
+  test_observation_lines ();
   test_keep_in_game ();
   test_defaults ();
   test_custom ();

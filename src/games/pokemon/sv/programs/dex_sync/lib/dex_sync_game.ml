@@ -57,13 +57,22 @@ let sync_summary cfg =
     (Sv_actions.Game_choice.name cfg.game)
     (String.concat "; " (List.map range_text cfg.ranges))
 
+let audit_game = function
+  | Sv_actions.Game_choice.Scarlet -> Home_living_index.Slot_audit.Scarlet
+  | Violet -> Violet
+
+let observation_lines cfg observed =
+  Home_living_index.Slot_audit_format.log_lines (audit_game cfg.game) observed
+
 let sync_action ~log ~picture ~templates cfg (event : Plan.event) = function
-  | [] ->
+  | [] -> (
       log (sync_summary cfg);
-      Result.map_error
-        (Failure.cause "home_dex_sync_failed")
-        (Pokemon_home.Box_sync_session.run ~log ~picture
-           ~after_deposit:cfg.after_deposit templates cfg.ranges)
+      match
+        Pokemon_home.Box_sync_session.run ~log ~picture
+          ~after_deposit:cfg.after_deposit templates cfg.ranges
+      with
+      | Ok observed -> Ok (List.iter log (observation_lines cfg observed))
+      | Error e -> Error (Failure.cause "home_dex_sync_failed" e))
   | (key, _) :: _ -> bad_args event (key ^ " is not an arg of " ^ action)
 
 let no_handler what () =

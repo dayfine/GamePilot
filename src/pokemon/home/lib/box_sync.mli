@@ -98,12 +98,12 @@ val run_ranges :
   ?after_deposit:after_deposit ->
   game_steps ->
   config list ->
-  (unit, string) result
+  (Box_observation.t list, string) result
 (** Sync each range in turn in one Pokémon HOME session, closed once after the
-    last: deposit -> save -> reopen -> return -> save, a later range first
-    reopening the game's last boxes ([reopen_game]). With {!Keep_in_game}:
-    deposit -> save -> close, unsaved if a run before deposited every pair. *)
+    last; with {!Keep_in_game} each ends at its deposit's save. What the run saw
+    of each box it deposited, in order: none for a pair a run before deposited,
+    or a whole box whose slots did not read. *)
 
-val run_sync : game_steps -> config -> (unit, string) result
+val run_sync : game_steps -> config -> (Box_observation.t list, string) result
 (** {!run_ranges} with the one range: deposit -> save -> reopen -> return ->
     save -> close. *)

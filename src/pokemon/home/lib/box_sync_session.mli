@@ -9,7 +9,7 @@ val run :
   after_deposit:Box_sync.after_deposit ->
   Home_bank.templates ->
   Box_sync.config list ->
-  (unit, string) result
+  (Box_observation.t list, string) result
 (** From the Switch's HOME menu: open Pokémon HOME on the game, sync each range
     ({!Box_sync.run_ranges}, returning the boxes or not as [after_deposit]
-    says), and close Pokémon HOME. *)
+    says), and close Pokémon HOME. What the run saw of each box it deposited. *)
