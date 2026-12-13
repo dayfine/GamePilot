@@ -46,15 +46,14 @@ let failure code leg detail =
   Engine_run.Failure.cause code
     (Printf.sprintf "SV %s: %s %s" leg.walk leg.point.name detail)
 
-(* The hold that covers [px] at the ride's speed. *)
-let hold_ms_for (physics : Stick_walk.Move_physics.t) px =
+let hold_ms (physics : Stick_walk.Move_physics.t) ~px =
   int_of_float (px /. physics.speed *. ms_per_s)
 
 (* One straight hold from [from] toward [toward], [px] long, logged as
    [what]: its reckoned end and whether it was held in full. *)
 let hold steps physics ~what ~from ~toward ~px =
   let heading = Leg.bearing from toward in
-  let hold_ms = hold_ms_for physics px in
+  let hold_ms = hold_ms physics ~px in
   steps.reads.log
     (Printf.sprintf "%s from %s, heading %.1f, hold %d ms." what (text from)
        heading hold_ms);
@@ -111,8 +110,9 @@ let unread steps leg ~at =
       (leg.point.name ^ " not read: the next leg aims from the hold's end.");
     Ok (Arrived at))
 
-(* A full hold's end at [at]. The map is searched from the hold's start to
-   the pin: a ride a rock stopped short lies between. *)
+(* A full hold's end at [at]. The map is searched from [from], where the leg
+   into the point started, to the pin: a ride a rock stopped short lies
+   between. *)
 let rec confirmed steps physics leg ~from ~at ~tries =
   let* read =
     read_along steps from leg.point.pin ~around:from
@@ -138,10 +138,12 @@ and ride steps physics leg ~from ~tries =
   let* at, full = hold steps physics ~what ~from ~toward:pin ~px in
   let* interrupt = steps.check_interrupt () in
   match interrupt with
-  | Continue when full && leg.confirm ->
-      confirmed steps physics leg ~from ~at ~tries
-  | Continue when full -> Ok (Arrived at)
+  | Continue when full -> after_hold steps physics leg ~from ~at ~tries
   | _ -> Ok (Cut { at; interrupt; tries })
+
+and after_hold steps physics leg ~from ~at ~tries =
+  if leg.confirm then confirmed steps physics leg ~from ~at ~tries
+  else Ok (Arrived at)
 
 let after_battle steps leg ~at =
   let* read =
