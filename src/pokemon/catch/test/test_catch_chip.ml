@@ -63,6 +63,7 @@ let policy ?(ko_risk = 0.05) ?(ko_budget = 0.03) moves : Catch_state.policy =
     heal_reserve = None;
     lasting_status_move = None;
     revives = [];
+    status_cures = [];
     chip_plan =
       Some
         { moves; hp_error = segment; ko_risk; ko_budget; require_status = true };

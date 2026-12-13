@@ -38,6 +38,10 @@ type t = {
   foe_status : foe_status option;
       (** Observed status of the wild foe, or [None] when the HUD reader does
           not supply it (skips status checks). *)
+  active_status : foe_status option;
+      (** Observed major status of our member on the field, in the same classes
+          as [foe_status], or [None] when the game's steps do not read it (no
+          cure is used, {!Status_cure}). *)
   balls_thrown : int;  (** Number of Poké Balls thrown so far in this battle. *)
   fainted : int list;
       (** 1-based party slots known to have fainted in this battle; the policy
@@ -60,8 +64,9 @@ type t = {
   fallback_status_misses : int;
       (** As [status_misses], for [fallback_status_setter]'s move. *)
   medicines_left : (string * int) list;
-      (** How many of each HP medicine and revive the Bag holds now, by name, as
-          the game's steps count them; a name not listed has none. *)
+      (** How many of each HP medicine, status cure and revive the Bag holds
+          now, by name, as the game's steps count them; a name not listed has
+          none. *)
   moves_out : (int * int) list;
       (** [(party slot, move slot)] pairs the game would not use in this battle
           (no PP left, read when the move was chosen): the policy never picks
@@ -97,10 +102,13 @@ val observed :
   foe_status:foe_status option ->
   balls_thrown:int ->
   t
-(** The state a game's steps read at an action menu: no fainted slots, and the
-    counts {!Pokemon_catch.Catch_runner} keeps itself (setup, wall heals, status
-    uses, misses and blocks, moves out of PP or blocked, HP seen, hits taken and
-    knock-out risk) at zero for the runner to fill in, and no medicines. *)
+(** The state a game's steps read at an action menu: the counts
+    {!Pokemon_catch.Catch_runner} keeps itself at zero for it to fill in, no
+    fainted slots, no medicines, and our member's status unread (a game that
+    reads it sets [active_status]). *)
+
+val holds : t -> string -> bool
+(** Whether [medicines_left] counts at least one of the named item. *)
 
 val is_fainted : t -> int -> bool
 (** Whether the party slot is listed in [fainted]. *)
@@ -227,6 +235,12 @@ type policy = {
           Max Potion): once the active member is at half HP or below, the first
           one [medicines_left] still holds heals it, before any switch or the
           wall's heal move. [[]] keeps the move and {!Heal_active}. *)
+  status_cures : string list;
+      (** Status cures by name in the order preferred (e.g. Parlyz Heal, then
+          Full Heal): while our member on the field has a major status, the
+          first one held that cures it ({!Status_cure.cures}) is used on it,
+          after the survival heals and before anything else. [[]] cures nothing.
+      *)
   revives : string list;
       (** Revives by name in the order preferred (Max Revive, then Revive): the
           first one held brings back a fainted [wall] meant for the balls, or a

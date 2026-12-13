@@ -49,6 +49,7 @@ let lugia_policy : Catch_state.policy =
     heal_reserve = None;
     lasting_status_move = None;
     revives = [];
+    status_cures = [];
     chip_plan = None;
   }
 

@@ -10,6 +10,7 @@ type t = {
   status_move : string;
   chip_above : float;
   medicines : string list;
+  status_cures : string list;
 }
 
 type moves = { trap : int; chip : int; status : int }
@@ -44,6 +45,7 @@ let medicines ~where args =
 
 let read ~options ~where args =
   let* medicines = medicines ~where args in
+  let* status_cures = Catch_medicines.status_cures_of_args ~where args in
   let* chip_above = chip_above ~where args in
   let* status_move = J.string ~where "status_move" args in
   let* chip_move = J.string ~where "chip_move" args in
@@ -62,6 +64,7 @@ let read ~options ~where args =
     status_move;
     chip_above;
     medicines;
+    status_cures;
   }
 
 let decode ?(options = Run_options.none) args =
@@ -134,5 +137,6 @@ let policy t m : CS.policy =
     heal_reserve = None;
     lasting_status_move = None;
     revives = [];
+    status_cures = t.status_cures;
     chip_plan = None;
   }

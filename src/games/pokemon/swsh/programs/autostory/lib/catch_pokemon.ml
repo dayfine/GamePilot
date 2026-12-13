@@ -51,6 +51,7 @@ let ball_only_policy ~max_balls : Catch_state.policy =
     heal_reserve = None;
     lasting_status_move = None;
     revives = [];
+    status_cures = [];
     chip_plan = None;
   }
 

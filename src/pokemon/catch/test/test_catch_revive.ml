@@ -58,6 +58,7 @@ let policy : Catch_state.policy =
     heal_reserve = None;
     lasting_status_move = None;
     revives = [ "max-revive"; "revive" ];
+    status_cures = [];
     chip_plan =
       Some
         {

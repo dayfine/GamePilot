@@ -5,6 +5,9 @@ let ( let* ) = Result.bind
 let default = [ "full-restore"; "max-potion" ]
 let default_revives = [ "max-revive"; "revive" ]
 
+let default_status_cures =
+  [ "parlyz-heal"; "awakening"; "full-heal"; "full-restore" ]
+
 (* The Items pocket's names, when the repo's file is found from here. *)
 let items_pocket () =
   Option.map
@@ -39,7 +42,11 @@ let of_args ~where args = listed ~where ~key:"medicines" ~default args
 let revives_of_args ~where args =
   listed ~where ~key:"revives" ~default:default_revives args
 
+let status_cures_of_args ~where args =
+  listed ~where ~key:"status_cures" ~default:default_status_cures args
+
 let bag_of_args ~where args : (Catch_policies.bag, string) result =
   let* medicines = of_args ~where args in
+  let* status_cures = status_cures_of_args ~where args in
   let* revives = revives_of_args ~where args in
-  Ok Catch_policies.{ medicines; revives }
+  Ok Catch_policies.{ medicines; status_cures; revives }
