@@ -5,6 +5,10 @@ val starter_option : Run_options.declared
 (** [--options starter=bulbasaur|charmander|squirtle], defaulting to [squirtle].
 *)
 
+val use_mail_glitch_option : Run_options.declared
+(** [--options use_mail_glitch=true|false]: Mail Glitch + Lv 100 Lapras carry
+    after Safari Zone (default [true]; [false] allowed for [squirtle]). *)
+
 val program :
   (id:string ->
   name:string ->

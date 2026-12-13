@@ -8,10 +8,12 @@ let read_fragments () =
 
 let fragments = lazy (read_fragments ())
 
-let saves (e : Pokemon_engine.Plan.event) =
+let rec saves (e : Pokemon_engine.Plan.event) =
   match e.kind with
   | Save -> true
   | Named_action _ | Game _ -> e.way = Some "save_game"
+  | Branch { then_; else_; _ } ->
+      List.exists saves then_ || List.exists saves else_
   | Talk | Answer _ | Scene -> false
 
 let saved_twice ~source (e : Pokemon_engine.Plan.event) =

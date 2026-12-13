@@ -68,7 +68,7 @@ let stays (event : Plan.event) =
   | (Talk | Answer _ | Save | Game Heal), _ -> true
   | Named_action args, Some "use_item" -> item_stays args
   | Named_action _, Some way -> List.mem way menu_actions
-  | (Scene | Named_action _ | Game _), _ -> false
+  | (Scene | Named_action _ | Game _ | Branch _), _ -> false
 
 (* The pose after a non-route event: its single-tile declared end (the facing
    kept on the same tile when it names none, as the runner adopts it), else
@@ -197,11 +197,23 @@ let after_legs id = function
 let ready_route target : Pokemon_engine.Pokemon_action.route =
   { target; fight_wild = false; fight_trainers = false; avoid_holes = true }
 
+let route_of_event (event : Plan.event) =
+  match event.kind with
+  | Game (Route route) -> Some route
+  | Game (Ready target) -> Some (ready_route target)
+  | _ -> None
+
+let same_known_map p1 p2 =
+  match (p1, p2) with
+  | Known (a : Pokemon_engine.Pose.observed), Known b -> a.at_map = b.at_map
+  | _ -> false
+
 (* Each route, ready and legs event's id, outcome, sweep lines and sweep
-   tallies. *)
+   tallies. Both arms of a [Branch] are walked from the pre-branch pose and
+   checked to converge before the next event. *)
 let walk_plan (plan : Plan.t) =
   let rec go world pose walks = function
-    | [] -> List.rev walks
+    | [] -> (world, pose, walks)
     | (event : Plan.event) :: rest -> (
         let walked route =
           let ((outcome, _, _) as walk) =
@@ -228,9 +240,49 @@ let walk_plan (plan : Plan.t) =
         | Named_action args when event.way = Some "push_boulder" ->
             let world, pose = after_push world pose event args in
             go world pose walks rest
+        | Branch { then_; else_; _ } ->
+            walk_branch world pose walks event then_ else_ rest
         | _ -> go world (after_event pose event) walks rest)
+  and walk_branch world pose walks event then_ else_ rest =
+    let world_t, pose_t, walks = go world pose walks then_ in
+    let _world_e, pose_e, walks = go world pose walks else_ in
+    if event.declared_after <> None then
+      go world_t (after_event pose_t event) walks rest
+    else if pose_t = pose_e then go world_t pose_t walks rest
+    else
+      match rest with
+      | [] -> (world_t, pose_t, walks)
+      | next :: after_next when same_known_map pose_t pose_e -> (
+          match route_of_event next with
+          | Some route ->
+              let ((o_t, _, _) as w_t) =
+                route_outcome ?declared:next.declared_after world_t pose_t route
+              in
+              let ((o_e, _, _) as w_e) =
+                route_outcome ?declared:next.declared_after world_t pose_e route
+              in
+              let walks =
+                (next.id, w_e) :: (next.id ^ " [then]", w_t) :: walks
+              in
+              let end_pose =
+                match (o_t, o_e) with
+                | (Walked _ | Walked_past_trainers _), _ ->
+                    after_route next.id route o_e
+                | _ -> Unknown (next.id ^ " [then] was not walked")
+              in
+              go world_t end_pose walks after_next
+          | None -> diverge world_t walks event rest)
+      | _ -> diverge world_t walks event rest
+  and diverge world walks event rest =
+    let fail =
+      (event.id, (Failed "branch arms end at different poses", [], []))
+    in
+    go world (Unknown (event.id ^ " arms diverge")) (fail :: walks) rest
   in
-  go loaded_world (start_pose plan.checkpoint) [] plan.checkpoint.events
+  let _, _, walks =
+    go loaded_world (start_pose plan.checkpoint) [] plan.checkpoint.events
+  in
+  List.rev walks
 
 let plan_files dir =
   Sys.readdir dir |> Array.to_list
