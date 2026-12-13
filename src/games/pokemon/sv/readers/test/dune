@@ -590,6 +590,20 @@
   image_probe_fixtures))
 
 (test
+ (name test_minimap_objective_marker)
+ (modules test_minimap_objective_marker)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_map_ground)
  (modules test_map_ground)
  (deps
