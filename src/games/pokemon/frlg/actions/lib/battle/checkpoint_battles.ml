@@ -149,14 +149,24 @@ let pick_bag_item ~log ~needs_party slugs =
       in
       if ok then Some slug else None
 
-let use_bag_item ~log ~needs_party slugs =
+let bag_settle_ms = 300
+
+let open_battle_bag () =
   tap_all Frlg_battle.Battle_cursor.bag;
   match Effects.await ~timeout_ms:bag_open_timeout_ms Bag_screen.bag_open with
-  | Effects.Timeout -> None
-  | Holds _ -> (
-      match Menu_input.run (fun () -> Bag_items.turn_to Items) with
-      | Error _ -> close_battle_bag ()
-      | Ok () -> pick_bag_item ~log ~needs_party slugs)
+  | Effects.Timeout -> false
+  | Holds _ ->
+      (* Bag_screen.bag_open can hold on the last frames of the fade-in; wait
+         for input to unlock so a zero-scroll item confirm is not eaten. *)
+      ignore (Effects.submit [ Wire.Wait { wait_ms = bag_settle_ms } ]);
+      true
+
+let use_bag_item ~log ~needs_party slugs =
+  if not (open_battle_bag ()) then None
+  else
+    match Menu_input.run (fun () -> Bag_items.turn_to Items) with
+    | Error _ -> close_battle_bag ()
+    | Ok () -> pick_bag_item ~log ~needs_party slugs
 
 let read_active_foe ~log foes =
   let candidates =
@@ -197,10 +207,7 @@ let use_battle_heal ~log mem
   else
     let status = player_status_now () in
     let items = cure_items_for mem in
-    tap_all Frlg_battle.Battle_cursor.bag;
-    match Effects.await ~timeout_ms:bag_open_timeout_ms Bag_screen.bag_open with
-    | Effects.Timeout -> false
-    | Holds _ -> pick_and_use_heal ~log mem status items ()
+    open_battle_bag () && pick_and_use_heal ~log mem status items ()
 
 let battle_game_steps ~log () =
   let history = ref Heal_policy.Hit_history.start in
