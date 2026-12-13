@@ -6,6 +6,7 @@
   test_seeds_database
   test_rng_timings
   test_wild_target
+  test_landing_parity
   test_switch_rng_calibration
   test_rng_miss_refine
   test_base_stats
@@ -22,6 +23,7 @@
   test_seeds_database
   test_rng_timings
   test_wild_target
+  test_landing_parity
   test_switch_rng_calibration
   test_rng_miss_refine
   test_base_stats

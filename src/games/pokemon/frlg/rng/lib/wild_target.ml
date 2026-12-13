@@ -34,8 +34,9 @@ let excluded ~exclude_targets ~seed ~advance =
   List.exists (fun (s, a) -> s = seed && a = advance) exclude_targets
 
 (* The soonest hit of one seed: the first wanted advance whose timings pass. *)
-let first_hit model calibrations ~super_rod ~exclude_targets slots ~species
-    ~tid_xor_sid ~max_advance ~table_delay_ms ~seed ~min_advance =
+let first_hit model calibrations ~super_rod ~exclude_targets ~advance_parity
+    slots ~species ~tid_xor_sid ~max_advance ~table_delay_ms ~seed ~min_advance
+    =
   let rec walk (state : Rng_state.t) =
     if state.advance > max_advance then None
     else
@@ -43,6 +44,7 @@ let first_hit model calibrations ~super_rod ~exclude_targets slots ~species
       let hit =
         if
           (not (excluded ~exclude_targets ~seed ~advance:state.advance))
+          && Landing_parity.accepts advance_parity state.advance
           && wanted ~species ~tid_xor_sid e
         then timed model calibrations ~super_rod ~table_delay_ms ~seed state e
         else None
@@ -52,14 +54,14 @@ let first_hit model calibrations ~super_rod ~exclude_targets slots ~species
   walk (Rng_state.of_seed ~seed ~advance:min_advance Method1)
 
 let find ?(calibrations = Rng_timings.no_calibrations) ?(super_rod = false)
-    ?(exclude_targets = []) ?(min_delay_ms = 0) model ~delays ~seeds slots
-    ~species ~tid_xor_sid ~min_advance ~max_advance =
+    ?(exclude_targets = []) ?advance_parity ?(min_delay_ms = 0) model ~delays
+    ~seeds slots ~species ~tid_xor_sid ~min_advance ~max_advance =
   let row i =
     if delays.(i) < min_delay_ms then None
     else
-      first_hit model calibrations ~super_rod ~exclude_targets slots ~species
-        ~tid_xor_sid ~max_advance ~table_delay_ms:delays.(i) ~seed:seeds.(i)
-        ~min_advance
+      first_hit model calibrations ~super_rod ~exclude_targets ~advance_parity
+        slots ~species ~tid_xor_sid ~max_advance ~table_delay_ms:delays.(i)
+        ~seed:seeds.(i) ~min_advance
   in
   let rows = min (Array.length delays) (Array.length seeds) in
   List.fold_left
