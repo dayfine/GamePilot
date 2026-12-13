@@ -32,7 +32,8 @@ let meet steps (wild : Sv_rules.Walk_args.wild) =
       if Result.is_ok fled then steps.record_flee (steps.now ());
       fled
   | Abort ->
-      steps.log "wild battle interrupted a replayed stretch: fleeing, then failing.";
+      steps.log
+        "wild battle interrupted a replayed stretch: fleeing, then failing.";
       let _ = steps.flee () in
       Error
         (Engine_run.Failure.cause "wild_displaced"

@@ -137,8 +137,7 @@ let on_map steps ~around =
      stops at its closest, so a second ZR is harmless. *)
   Input.press_with zoom steps.menu.submit Wire.ZR;
   Input.press_with zoom steps.menu.submit Wire.ZR;
-  Option.to_result ~none:(not_read steps)
-    (read_near_or_wide steps ~around)
+  Option.to_result ~none:(not_read steps) (read_near_or_wide steps ~around)
 
 (* B closes the map; the overworld is waited for, with B again if not. *)
 let close steps =
