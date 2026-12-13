@@ -6,10 +6,10 @@
     "phase": "testing",
     "retries": 1,
     "source": "GamePilot's own: the fork's checkpoint 33 without its barrage",
-    "notes": "Draft. For a save that cleared the Segin Squad's Star Barrage but not its boss: from 02.27's end walks to the gate, where the talk goes straight to Giacomo, and presses A through his battle and the talk after. Ends outside the base with the Dark crew's badge."
+    "notes": "A detour, with 99.92, for a save that cleared the Segin Squad's Star Barrage (02.28) but not its boss: from 99.92's end walks to the gate, where the talk goes straight to Giacomo, and presses A through his battle and the talk after. Ends outside the base with the Dark crew's badge, as 02.28 does. Passed on Scarlet (2026-12-12); on Violet, which beat Giacomo in 02.28, it does not apply."
   },
   "checkpoint": {
-    "id": "13.02-giacomo-after-barrage",
+    "id": "99.93-giacomo-after-barrage",
     "title": "Giacomo, with the Star Barrage already cleared",
     "events": [
       {
