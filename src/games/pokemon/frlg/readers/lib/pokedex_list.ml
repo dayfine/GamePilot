@@ -2,11 +2,16 @@ let top_bar_id = "pokedex.top_bar"
 let bottom_bar_id = "pokedex.bottom_bar"
 let panel_id = "pokedex.panel"
 let contents_arrow_id = "pokedex.contents_arrow"
+let contents_arrow_national_id = "pokedex.contents_arrow_national"
 let caught_id row = Printf.sprintf "pokedex.caught%d" row
 
 (* (198, 181, 140) over its sum. *)
 let tan : Wire.rgb = { r = 0.381; g = 0.349; b = 0.270 }
+
+(* (178, 208, 0) over its sum. *)
+let lime : Wire.rgb = { r = 0.461; g = 0.539; b = 0.0 }
 let max_tan_distance = 0.04
+let max_lime_distance = 0.06
 let max_bar_stddev_sum = 15.
 let min_panel_channel = 190.
 let max_panel_stddev_sum = 40.
@@ -24,9 +29,15 @@ let top_bar = Game_pixels.box { x = 0.; y = 0.; w = 80.; h = 4. }
 let bottom_bar = Game_pixels.box { x = 0.; y = 148.; w = 60.; h = 10. }
 let panel = Game_pixels.box { x = 206.; y = 40.; w = 30.; h = 90. }
 
-(* NUMERICAL MODE's row of the table of contents: its arrow at x 13 to 17, y
-   34 to 42. *)
-let contents_arrow = Game_pixels.box { x = 12.; y = 33.; w = 8.; h = 11. }
+(* NUMERICAL MODE: KANTO's row of the table of contents: its arrow at x 13 to
+   17, y 34 to 42. *)
+let kanto_arrow_top = 33.
+let contents_arrow_box y = Game_pixels.box { x = 12.; y; w = 8.; h = 11. }
+let contents_arrow = contents_arrow_box kanto_arrow_top
+
+(* NUMERICAL MODE: NATIONAL's row, one row pitch (14) below: where the arrow
+   stays after the national list closes. *)
+let contents_arrow_national = contents_arrow_box (kanto_arrow_top +. row_pitch)
 
 (* The list's arrow at x 21 to 26, left of the No symbol at x 28. *)
 let arrow_box row =
@@ -61,15 +72,20 @@ let probes =
     Solid_color.probe ~id:bottom_bar_id bottom_bar;
     Solid_color.probe ~id:panel_id panel;
     Color_count.probe ~id:contents_arrow_id contents_arrow dark;
+    Color_count.probe ~id:contents_arrow_national_id contents_arrow_national
+      dark;
   ]
   @ Cursor_column.probes arrows
   @ List.init rows (fun row ->
         Color_count.probe ~id:(caught_id row) (ball_box row) red)
 
+let bar_of hue max_distance =
+  Solid_color.is_solid ~ratio:hue ~max_distance
+    ~max_stddev_sum:max_bar_stddev_sum
+
 let bar m id =
-  Solid_color.holds m id
-    (Solid_color.is_solid ~ratio:tan ~max_distance:max_tan_distance
-       ~max_stddev_sum:max_bar_stddev_sum)
+  Solid_color.holds m id (fun s ->
+      bar_of tan max_tan_distance s || bar_of lime max_lime_distance s)
 
 let bars m = bar m top_bar_id && bar m bottom_bar_id
 
@@ -83,7 +99,8 @@ let share_at_least m id min =
 let contents_shown m =
   bars m
   && (not (Solid_color.holds m panel_id plain_panel))
-  && share_at_least m contents_arrow_id min_arrow_share
+  && (share_at_least m contents_arrow_id min_arrow_share
+     || share_at_least m contents_arrow_national_id min_arrow_share)
 
 let list_shown m = bars m && Solid_color.holds m panel_id plain_panel
 let cursor_row m = if list_shown m then Cursor_column.row arrows m else None

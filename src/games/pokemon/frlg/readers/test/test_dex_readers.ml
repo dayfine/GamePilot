@@ -6,7 +6,10 @@
    (regen_fixtures.sh dex, from dex.mgba.map); the shifted fixture holds every
    frame at brightness x0.9 and x1.1, each channel +-12 and in grey 10 levels
    (dev/reader_fixtures/shift_frame.py), and each must read the same.
-   Headroom: Pokedex_list's doc comment. *)
+   Headroom: Pokedex_list's doc comment. The Switch frames (sw-*,
+   pokedex-area-20261212, the green Pokédex on console B) add its table of
+   contents, the national list past No151, Raikou's entry page and the
+   overworld. *)
 
 open Frlg_readers
 
@@ -39,6 +42,15 @@ let expected =
     ("overworld", "contents false, list false, arrow -, caught []");
     ("start-menu", "contents false, list false, arrow -, caught []");
     ("start-menu-after-close", "contents false, list false, arrow -, caught []");
+    ("sw-entry-raikou", "contents false, list false, arrow -, caught []");
+    ("sw-contents", "contents true, list false, arrow -, caught []");
+    ("sw-list-001", "contents false, list true, arrow 0, caught [6,7,8]");
+    ("sw-list-010", "contents false, list true, arrow 5, caught [2,3,4,5,6,8]");
+    ("sw-list-149", "contents false, list true, arrow 8, caught [3,4,5,6,7,8]");
+    ("sw-list-243", "contents false, list true, arrow 5, caught []");
+    ("sw-list-235", "contents false, list true, arrow 5, caught []");
+    ("sw-overworld-route7", "contents false, list false, arrow -, caught []");
+    ("sw-overworld-gate", "contents false, list false, arrow -, caught []");
   ]
 
 let base image = Filename.remove_extension (Filename.basename image)
@@ -60,4 +72,10 @@ let () =
        (Image_probe_fixtures.read_image_probes "fixtures/dex.mgba.probes.jsonl")
     @ cases "mgba shifted"
         (Image_probe_fixtures.read_image_probes
-           "fixtures/dex.mgba.shifted.probes.jsonl"))
+           "fixtures/dex.mgba.shifted.probes.jsonl")
+    @ cases "switch"
+        (Image_probe_fixtures.read_image_probes
+           "fixtures/dex.switch.probes.jsonl")
+    @ cases "switch shifted"
+        (Image_probe_fixtures.read_image_probes
+           "fixtures/dex.switch.shifted.probes.jsonl"))
