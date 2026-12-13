@@ -59,7 +59,7 @@ let records : Table_test.case list =
       name = "02-trade-farfetchd outline";
       input = (fun () -> outline "02-trade-farfetchd.plan.json");
       expectation =
-        "frlg 02-trade-farfetchd from CeladonCity (39, 21) south: 7 route, 6 \
+        "frlg 02-trade-farfetchd from CeladonCity (39, 21) south: 8 route, 6 \
          game_action, 1 scene";
     };
     {
@@ -94,7 +94,7 @@ let records : Table_test.case list =
       name = "07-glitch-prep outline";
       input = (fun () -> outline "07-glitch-prep.plan.json");
       expectation =
-        "frlg 07-glitch-prep from LavenderTown (18, 7) south: 9 route, 12 \
+        "frlg 07-glitch-prep from LavenderTown (18, 7) south: 10 route, 12 \
          game_action, 1 scene";
     };
     {
