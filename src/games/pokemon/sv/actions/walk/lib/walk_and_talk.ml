@@ -118,6 +118,7 @@ let walk_on steps ~name ~travel ~ends_on_foot
   let off =
     ends_on_foot && until <> Some Battle && until <> Some Titan_marker
     && until <> Some Titan_marker_shown
+    && until <> Some Titan_marker_near
   in
   let last : Walk.travel = if off then On_foot else after in
   Travel_change.after_walk travel ~walked:after ~into:last

@@ -49,6 +49,8 @@ let finish steps = function
   | Some Walk.Orthworm_in_sight -> Orthworm_sight.until_in_sight steps.orthworm
   | Some Walk.Titan_marker_shown ->
       Titan_marker_push.until_shown steps.titan_marker
+  | Some Walk.Titan_marker_near ->
+      Titan_marker_push.until_near steps.titan_marker
   | Some Walk.Titan_marker -> Titan_marker_push.at_battle steps.titan_marker
   | Some (Walk.Gym_icon_door { aim_offset_px }) ->
       then_log steps "entered the Gym's door (minimap gone)."

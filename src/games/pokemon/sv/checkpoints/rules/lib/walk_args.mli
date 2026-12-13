@@ -162,6 +162,9 @@ type until =
           objective marker reads on the minimap (the Titan is within its radius)
           or the walk fails, so a ride that missed the Titan's ground never
           saves. GamePilot's own. *)
+  | Titan_marker_near
+      (** A plan's ["end": "titan_marker_near"]: after the path, a ride at the
+          Titan's marker on the minimap until it reads close by. *)
 
 (** What a walk does with a wild battle that interrupts it. *)
 type wild =

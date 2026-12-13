@@ -27,14 +27,8 @@
           "by": "ride",
           "wild": "flee",
           "legs": [
-            [
-              280,
-              2000
-            ],
-            [
-              264,
-              16000
-            ]
+            [280, 2000],
+            [264, 16000]
           ]
         }
       },
@@ -61,14 +55,8 @@
           "by": "ride",
           "wild": "flee",
           "legs": [
-            [
-              280,
-              2000
-            ],
-            [
-              264,
-              2500
-            ]
+            [280, 2000],
+            [264, 2500]
           ]
         }
       },
@@ -81,12 +69,23 @@
           "by": "ride",
           "wild_move": 0,
           "legs": [
-            [
-              264,
-              30000
-            ]
+            [264, 30000]
           ],
           "end": "titan_marker_shown"
+        }
+      },
+      {
+        "id": "close_on_pin",
+        "kind": "walk",
+        "time_limit_s": 180,
+        "why": "on at the Titan's marker, read off the minimap as it rides, to stop at the marker on the islet where the checkpoint saves: a timed leg overshot the islet when the swim before it met no battle; wild battles are fought with Play Rough",
+        "args": {
+          "by": "ride",
+          "wild_move": 0,
+          "legs": [
+            [280, 500]
+          ],
+          "end": "titan_marker_near"
         }
       }
     ]

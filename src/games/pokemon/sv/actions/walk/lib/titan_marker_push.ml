@@ -37,6 +37,82 @@ let until_shown steps =
               "the Titan's marker did not show on the minimap within %d s."
               (shown_wait_ms / ms_per_s)))
 
+(* The ride at the marker. *)
+let near_px = 15.
+let near_push_ms = 400
+let near_limit_ms = 60_000
+let near_lost_ms = 3000
+let jump_px = 45.
+
+(* The last read kept: its bearing and distance, and when. *)
+type seen = { bearing : float; distance : float; at : float }
+
+(* A read far from the last one is another orange mark (the destination's
+   flag at the minimap's edge read as the marker with the marker under the
+   player's arrow): not taken. *)
+let same_marker ~last (icon : Sv_readers.Minimap_gym_icon.icon) =
+  match last with
+  | None -> true
+  | Some seen -> Float.abs (icon.distance_px -. seen.distance) <= jump_px
+
+let not_near steps message =
+  Error (steps.failed "titan_marker_not_near" message)
+
+(* Close by, the hexagon turns yellow and the read stops (lost at 65 px,
+   console A, 2026-12-12): the rest is one hold on the last bearing, as long
+   as the swim takes for that distance (3 s for 65 px reached the marker). *)
+let fade_px = 75.
+let coast_ms_per_px = 46.
+
+let coast steps (seen : seen) =
+  let hold_ms = int_of_float (seen.distance *. coast_ms_per_px) in
+  steps.log
+    (Printf.sprintf
+       "the Titan's marker turned at %.0f px: on for %d ms on %.0f deg."
+       seen.distance hold_ms seen.bearing);
+  let stick = Gym_icon_push.stick_of_bearing seen.bearing in
+  let (_ : bool) = steps.marker.push ~stick ~hold_ms in
+  Ok ()
+
+let rec ride_near steps ~deadline ~last =
+  let now = steps.marker.now () in
+  let fresh =
+    match steps.marker.read_icon () with
+    | Some icon when same_marker ~last icon ->
+        Some { bearing = icon.bearing_deg; distance = icon.distance_px; at = now }
+    | _ -> None
+  in
+  match (fresh, last) with
+  | Some seen, _ when seen.distance <= near_px ->
+      steps.log
+        (Printf.sprintf "at the Titan's marker (%.0f px)." seen.distance);
+      Ok ()
+  | _ when now >= deadline ->
+      not_near steps
+        (Printf.sprintf "the Titan's marker was not reached within %d s."
+           (near_limit_ms / ms_per_s))
+  | None, None -> not_near steps "no Titan's marker on the minimap."
+  | None, Some seen when seen.distance <= fade_px -> coast steps seen
+  | None, Some seen when now -. seen.at > float_of_int near_lost_ms ->
+      not_near steps
+        (Printf.sprintf
+           "the Titan's marker read nothing for %d s (last %.0f px away)."
+           (near_lost_ms / ms_per_s) seen.distance)
+  | Some seen, _ | None, Some seen ->
+      if fresh <> None then
+        steps.log
+          (Printf.sprintf "the Titan's marker at %.0f deg, %.0f px."
+             seen.bearing seen.distance);
+      let stick = Gym_icon_push.stick_of_bearing seen.bearing in
+      if steps.marker.push ~stick ~hold_ms:near_push_ms then (
+        steps.log "the overworld went on the way to the marker.";
+        Ok ())
+      else ride_near steps ~deadline ~last:(Some seen)
+
+let until_near steps =
+  let deadline = steps.marker.now () +. float_of_int near_limit_ms in
+  ride_near steps ~deadline ~last:None
+
 let not_started steps message =
   Error (steps.failed "battle_not_started" message)
 

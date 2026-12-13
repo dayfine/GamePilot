@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "PA 065-066, PokemonSV_AutoStory_Segment_27.cpp (checkpoints 65 and 66), move_from_casseroya_watchtower3_to_dondozo_titan, markers 2 and 3 and the battle",
-    "notes": "Draft, never run. Starts in the water at the islet's east shore (17.02), where the Titan's marker lies about 70 map px ahead at 264 deg on the minimap; neither Dondozo nor Tatsugiri showed in the 640 px frames of that swim, so where the Titan is seen from there is still open. The fork rides at a marker pressing A until a dialog shows (Tatsugiri on its islet), then fights. The heading is a placeholder; a walk cannot yet press A on a ride's legs."
+    "notes": "Draft. Starts on the islet at the Titan's marker (17.02's save). The Tatsugiri that calls the Titan lies at the islet's south tip, on the minimap's star icon, beside a bush: 159 px from the save at 206 deg on the map at its closest zoom, about 78 minimap px (hand walk, console A, Scarlet, 2026-12-12; A facing it at 110 deg started its talk). A leg at 190 deg left the tail's east shore into the lake."
   },
   "checkpoint": {
     "id": "17.03-false-dragon-titan",
@@ -19,20 +19,17 @@
         "args": {}
       },
       {
-        "id": "ride_at_titan",
+        "id": "walk_at_titan",
         "kind": "walk",
         "time_limit_s": 200,
-        "why": "west at the islet the fork's third marker lies on, into the Titan's talk and its battle's menu; a wild battle (a ball button on its menu) is fought with Play Rough",
+        "why": "on foot (a ride does not end in a talk), the hand walk's route with places read off its frames' minimaps (sv_minimap_route.py): 207 deg from the save until the bush at the south tip stops it (80 px, about 7 px/s with the strait waded), a step west past the bush, on south beside the Tatsugiri (91 px at 208 deg from the save), then pushes pressing A facing it at 112 deg as the hand walk did",
         "args": {
-          "by": "ride",
           "wild_move": 0,
           "legs": [
-            [
-              267,
-              8000
-            ]
+            [207, 12000],
+            [112, 100]
           ],
-          "end": "titan_marker"
+          "end": "talk_probe"
         }
       },
       {
@@ -43,11 +40,7 @@
         "args": {
           "phases": 1,
           "end": "overworld",
-          "moves": [
-            0,
-            2,
-            1
-          ]
+          "moves": [0, 2, 1]
         }
       },
       {

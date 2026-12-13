@@ -64,6 +64,7 @@ let build_until ~where word mode stick =
         where
   | Some "titan_marker", None, None -> Ok (Some Titan_marker)
   | Some "titan_marker_shown", None, None -> Ok (Some Titan_marker_shown)
+  | Some "titan_marker_near", None, None -> Ok (Some Titan_marker_near)
   | Some "titan_marker", _, _ ->
       F.error "%smode and stick do not belong with \"end\": \"titan_marker\"."
         where
