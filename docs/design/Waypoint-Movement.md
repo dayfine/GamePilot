@@ -171,9 +171,11 @@ and destination list, comes with the first program that flies.
   Without a confirm the next leg aims from the pin itself, so a run of aim points drifts until
   one is confirmed. Two or more aim points in a row, up to the first confirm one, are ridden in
   one hold: the camera faces the first leg and the stick turns at each pin, with no stop between
-  them, and a hold that is cut resumes at the leg it was cut on. A wild battle that cuts the hold is fought, the map is read along the leg
-  (the minimap is not trusted there), and the ride aims at the same point from that read; each
-  aim point reached starts its leg's count afresh. Aim is refused off a ride (`check_aim`).
+  them, and a hold that is cut resumes at the leg it was cut on. A wild battle that cuts the
+  hold is fought, the map is read along the leg (the minimap is not trusted there), and the ride
+  aims at the same point from that read. A leg's tries are counted afresh from each aim point
+  reached at the end of a hold; a run that is cut keeps counting across the points it passed,
+  until a hold of it ends at a point. Aim is refused off a ride (`check_aim`).
 
 ## The fallback
 

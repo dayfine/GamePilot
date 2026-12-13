@@ -2090,9 +2090,9 @@ module Steered = struct
          { steps = ride_steps c; dash_from_px = None }
          ~aim:aim_names ~name:"test" ~by:Ride aim_corners)
       (is_ok_and_holds (equal_to ()));
-    assert_that c.faces (equal_to 1);
-    assert_that c.holds (equal_to 0);
-    assert_that c.releases (equal_to 1);
+    assert_that c.faces (equal_to ~printer:string_of_int 1);
+    assert_that c.holds (equal_to ~printer:string_of_int 0);
+    assert_that c.releases (equal_to ~printer:string_of_int 1);
     near_end c aim_corners
 
   (* A run ends at its first confirm point. A wall stops the run's hold 30 px
@@ -2117,7 +2117,7 @@ module Steered = struct
          { steps = ride_steps c; dash_from_px = None }
          ~confirm:[ "neck" ] ~aim:aim_names ~name:"test" ~by:Ride route)
       (is_ok_and_holds (equal_to ()));
-    assert_that c.holds (equal_to 1);
+    assert_that c.holds (equal_to ~printer:string_of_int 1);
     near_end c route
 
   (* A wild battle halfway down a run's second leg: the run resumes from
@@ -2142,8 +2142,8 @@ module Steered = struct
          { steps = ride_steps c; dash_from_px = None }
          ~aim:aim_names ~name:"test" ~by:Ride aim_corners)
       (is_ok_and_holds (equal_to ()));
-    assert_that c.faces (equal_to 2);
-    assert_that c.holds (equal_to 0);
+    assert_that c.faces (equal_to ~printer:string_of_int 2);
+    assert_that c.holds (equal_to ~printer:string_of_int 0);
     let after_battle =
       List.filteri
         (fun i _ -> i < List.length c.trail - c.trail_at_battle)

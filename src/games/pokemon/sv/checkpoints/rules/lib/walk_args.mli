@@ -43,10 +43,10 @@ type waypoint = {
           short slow holds from reads that agree and lie on the route
           ([Sv_walk.Steady_ride]). *)
   aim : bool;
-      (** A plan's ["aim": true] on a ride: one straight hold into this
-          waypoint, no minimap correction. With a confirm, the map is read after
-          it and the point aimed at again until the read is within its radius
-          (12 px at least); the next leg aims from that read. *)
+      (** A plan's ["aim": true] on a ride: a straight hold into this waypoint,
+          no minimap correction; aim points in a row share one hold, with no
+          camera turn between them. A confirm's hold is read on the map and
+          aimed again until the read is within its radius (12 px at least). *)
 }
 (** One waypoint of a route: its label, map point, optional stop radius, whether
     its arrival must be confirmed, and whether it is ridden steadily or aimed.

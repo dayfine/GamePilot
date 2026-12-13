@@ -110,8 +110,9 @@ let unread steps leg ~at =
       (leg.point.name ^ " not read: the next leg aims from the hold's end.");
     Ok (Arrived at))
 
-(* A full hold's end at [at]. The map is searched from the hold's start to
-   the pin: a ride a rock stopped short lies between. *)
+(* A full hold's end at [at]. The map is searched from [from], where the leg
+   into the point started, to the pin: a ride a rock stopped short lies
+   between. *)
 let rec confirmed steps physics leg ~from ~at ~tries =
   let* read =
     read_along steps from leg.point.pin ~around:from
@@ -137,10 +138,10 @@ and ride steps physics leg ~from ~tries =
   let* at, full = hold steps physics ~what ~from ~toward:pin ~px in
   let* interrupt = steps.check_interrupt () in
   match interrupt with
-  | Continue when full -> arrived steps physics leg ~from ~at ~tries
+  | Continue when full -> after_hold steps physics leg ~from ~at ~tries
   | _ -> Ok (Cut { at; interrupt; tries })
 
-and arrived steps physics leg ~from ~at ~tries =
+and after_hold steps physics leg ~from ~at ~tries =
   if leg.confirm then confirmed steps physics leg ~from ~at ~tries
   else Ok (Arrived at)
 

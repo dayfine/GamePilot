@@ -20,18 +20,20 @@ type leg = {
   hold_ms : int;
 }
 
+let leg physics ~from (p : Leg.waypoint) =
+  let px = Walk_reads.distance from p.pin in
+  {
+    point = p;
+    start = from;
+    heading = Leg.bearing from p.pin;
+    hold_ms = Aim_leg.hold_ms physics ~px;
+  }
+
 (* Each leg runs from the pin before it, the first from [from]. *)
 let rec legs physics ~from = function
   | [] -> []
   | (p : Leg.waypoint) :: rest ->
-      let px = Walk_reads.distance from p.pin in
-      {
-        point = p;
-        start = from;
-        heading = Leg.bearing from p.pin;
-        hold_ms = Aim_leg.hold_ms physics ~px;
-      }
-      :: legs physics ~from:p.pin rest
+      leg physics ~from p :: legs physics ~from:p.pin rest
 
 let points legs = List.map (fun l -> l.point) legs
 
@@ -67,18 +69,19 @@ let hold steps ~dash first all =
   let* () = steps.aim.face ~heading_deg:first.heading in
   Aim_chain.ride steps.ride ~dash (List.map (stick first) all)
 
-let ride steps physics ~dash ~prev ~from first_point more_points =
-  match legs physics ~from (first_point :: more_points) with
-  | [] -> Ok (Rode { last = first_point; from })
-  | first :: more as all -> (
-      log steps ~from first all;
-      let* held_ms = hold steps ~dash first all in
-      (* A battle can start as the hold ends: the screen is looked at before
-         the caller opens the map. *)
-      let* interrupt = steps.aim.check_interrupt () in
-      let total = List.fold_left (fun t l -> t + l.hold_ms) 0 all in
-      match interrupt with
-      | Continue when held_ms >= total ->
-          let last = List.fold_left (fun _ l -> l) first more in
-          Ok (Rode { last = last.point; from = last.start })
-      | _ -> Ok (cut physics ~prev first more ~held_ms ~interrupt))
+let ride steps physics ~dash ~prev ~from (first_point : Leg.waypoint)
+    more_points =
+  let first = leg physics ~from first_point in
+  let more = legs physics ~from:first_point.pin more_points in
+  let all = first :: more in
+  log steps ~from first all;
+  let* held_ms = hold steps ~dash first all in
+  (* A battle can start as the hold ends: the screen is looked at before the
+     caller opens the map. *)
+  let* interrupt = steps.aim.check_interrupt () in
+  let total = List.fold_left (fun t l -> t + l.hold_ms) 0 all in
+  match interrupt with
+  | Continue when held_ms >= total ->
+      let last = List.fold_left (fun _ l -> l) first more in
+      Ok (Rode { last = last.point; from = last.start })
+  | _ -> Ok (cut physics ~prev first more ~held_ms ~interrupt)

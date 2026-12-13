@@ -222,7 +222,7 @@ and aim_run w ~prev ~from ~resumes first more rest =
   | Rode { last; from } ->
       let leg = aim_leg w ~prev:from last ~last:(rest = []) in
       let* outcome =
-        Aim_leg.arrived aim w.physics leg ~from ~at:last.pin ~tries:resumes
+        Aim_leg.after_hold aim w.physics leg ~from ~at:last.pin ~tries:resumes
       in
       after_aim w ~prev:from last rest outcome
   | Cut { at; prev; left; interrupt } ->
