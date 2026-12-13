@@ -3,10 +3,10 @@
 
     GamePilot's own: the fork has no reader for it (it rides at the Titan's
     fixed map marker). A [core.find@1] probe over the top 45% of the screen with
-    eighteen colour ranges (the .ml): the crimson of its spikes and toes and
-    the violet of its back plates, colours that sand, rock, sky and the wild
-    Pokémon around it do not have. The largest blob and every blob near it are
-    the Titan when they hold enough pixels.
+    eighteen colour ranges (the .ml): the crimson of its spikes and toes and the
+    violet of its back plates, colours that sand, rock, sky and the wild Pokémon
+    around it do not have. The largest blob and every blob near it are the Titan
+    when they hold enough pixels.
 
     So far it knows Great Tusk's colours only. It does not see a Titan inside
     the dust it raises as it rolls (its colours wash out to sand's), or one
