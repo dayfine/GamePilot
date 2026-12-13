@@ -1,3 +1,11 @@
+(* Great Tusk's crimson and violet are colours that sand, rock and sky do not
+   have: the largest blob and every blob near it are the Titan when they hold
+   enough pixels. Limits: a Titan inside the dust it raises is not seen (its
+   colours wash out), nor one narrower than about 5% of the screen. A town's
+   signs, violet flowers in grass, the ride when the camera pulls far back,
+   and a battle's or a menu's pictures carry the same colours: read it on
+   sand in the overworld only. *)
+
 let id = "sv.titan_in_view"
 
 let search_box =

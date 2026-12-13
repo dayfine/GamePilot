@@ -1,19 +1,10 @@
-(** Reader: a Titan standing in view on open ground, and where: the box of its
-    colours on the screen and how far its middle is from the screen's.
+(** Reader: a Titan in view on open ground in the overworld, and where: the box
+    of its colours and how far its middle is from the screen's.
 
     GamePilot's own: the fork has no reader for it (it rides at the Titan's
-    fixed map marker). A [core.find@1] probe over the top 45% of the screen with
-    eighteen colour ranges (the .ml): the crimson of its spikes and toes and the
-    violet of its back plates, colours that sand, rock, sky and the wild Pokémon
-    around it do not have. The largest blob and every blob near it are the Titan
-    when they hold enough pixels.
-
-    So far it knows Great Tusk's colours only. It does not see a Titan inside
-    the dust it raises as it rolls (its colours wash out to sand's), or one
-    narrower than about 5% of the screen. It is for sand under a day or dusk
-    sky: a town's signs, violet flowers in grass and the ride itself (when the
-    camera pulls far back) carry the same colours, and so do a battle's and a
-    menu's pictures, so read it in the overworld only. *)
+    fixed map marker). A [core.find@1] probe over the top of the screen; so far
+    it knows Great Tusk's colours only. What it cannot see and what it mistakes
+    for a Titan are in the .ml. *)
 
 type sighting = {
   x_offset : float;
