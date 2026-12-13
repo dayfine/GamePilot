@@ -17,8 +17,6 @@ type limits = {
   settle_ms : int;
   between_ms : int;
   last_ms : int;
-  px_per_ms : float;
-  quantum_px : float;
 }
 
 let limits =
@@ -30,8 +28,6 @@ let limits =
     settle_ms = 500;
     between_ms = 250;
     last_ms = 800;
-    px_per_ms = 0.30;
-    quantum_px = 10.;
   }
 
 let press_route steps pulses =
@@ -52,15 +48,12 @@ let step left =
     { east = clip limits.step_east_px left.east; north = 0. }
   else { east = 0.; north = clip limits.step_north_px left.north }
 
-(* A step's pulse: its length rounded to whole quanta, one at least, held for
-   that at the cursor's speed. *)
 let pulse_of pressed : Route.pulse =
   let px = if pressed.east <> 0. then pressed.east else pressed.north in
-  let quanta = Float.max 1. (Float.round (Float.abs px /. limits.quantum_px)) in
-  let hold = quanta *. limits.quantum_px /. limits.px_per_ms in
+  let length = Float.max Route.hold_model.step_px (Float.abs px) in
   let sign = Float.copy_sign 1. px in
   let stick = if pressed.east <> 0. then (sign, 0.) else (0., sign) in
-  { stick; hold_ms = int_of_float (Float.round hold) }
+  { stick; hold_ms = Route.hold_ms ~px:length }
 
 let say steps text = steps.log ("SV fly: " ^ text)
 

@@ -33,12 +33,6 @@ type limits = {
       (** 250: the release between a route's open-loop pulses, so the next
           starts from rest. *)
   last_ms : int;  (** 800: after the last, for the map to settle. *)
-  px_per_ms : float;
-      (** 0.30: the cursor's speed at default zoom, the same from 100 ms to 3 s
-          holds (console, 110 holds). *)
-  quantum_px : float;
-      (** 10: the cursor moves in steps of this (a game frame's), so a pulse is
-          held for whole steps. *)
 }
 (** How far each pulse goes and when the move ends. *)
 
@@ -50,8 +44,8 @@ val step : offset -> offset
     left, at most a step of it. *)
 
 val pulse_of : offset -> Sv_rules.Fly_route.pulse
-(** {!step}'s pulse: along its axis, held for its length in whole [quantum_px]
-    at [px_per_ms], one quantum at least. *)
+(** {!step}'s pulse: along its axis, held as {!Sv_rules.Fly_route.hold_ms} says,
+    one 10 px step at least. *)
 
 val press_route : game_steps -> Sv_rules.Fly_route.pulse list -> unit
 (** A route's pulses open loop, released {!limits}[.between_ms] apart and
@@ -63,11 +57,9 @@ val run :
   east_px:float ->
   north_px:float ->
   offset
-(** From [start], the window before the move, moves the cursor [east_px] east
-    and [north_px] north: a pulse for {!step} of what is left, the window read
-    (twice if it does not read) and the move measured against the last, taken as
-    pressed when it cannot be; each pulse logged. Returns what is left at the
-    end. *)
+(** From [start] (the window before), moves the cursor [east_px] east and
+    [north_px] north, a {!step} at a time, each measured against the last window
+    (read twice at most) or taken as pressed. Returns what is left. *)
 
 val move : game_steps -> Sv_rules.Fly_route.t -> unit
 (** The route's move: {!run} from the window read first, or with none (no probe)

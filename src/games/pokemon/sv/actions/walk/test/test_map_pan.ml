@@ -1,18 +1,19 @@
-(* Map_pan.run against a fake map: a made-up texture of grey discs, 2000x1500
+(* Map_pan.run against a fake map: a made-up texture of grey discs, 2400x2400
    map px, its window (375x198, as Sv_readers.Map_shift.window_of cuts) read
    about the cursor's true spot, so the real Map_shift measures each move. The
-   stick moves the cursor as measured on the console (0.30 px per ms held, in
-   10 px steps) times [gain], plus a
-   random share of the pulse ([spread], each way) along it and across it, as
-   the console's long pans drifted. A window may go unread ([unread]). *)
+   stick moves the cursor as measured on the console: 0.30 px per ms held, in
+   10 px steps, give or take one step at random ([jitter]); [gain] and a random
+   share of the pulse ([spread], each way) along it and across it model a
+   cursor off that model. The cursor may start away from where the fly table
+   says ([start], a wrong table entry). A window may go unread ([unread]). *)
 
 open OUnit2
 open Matchers
 module Pan = Sv_walk.Map_pan
 module Gray_pgm = Sv_readers.Gray_pgm
 
-let map_w = 2000
-let map_h = 1500
+let map_w = 2400
+let map_h = 2400
 let window_w = 375
 let window_h = 198
 
@@ -35,7 +36,7 @@ let texture =
          done
        done
      in
-     for _ = 1 to 12_000 do
+     for _ = 1 to 23_000 do
        disc ()
      done;
      Bytes.to_string px)
@@ -55,17 +56,21 @@ let window_at (east, north) : Gray_pgm.t =
 
 type fake = {
   steps : Pan.game_steps;
-  spot : unit -> float * float;
+  start_window : Gray_pgm.t;  (** The window at the cursor's true start. *)
+  moved : unit -> float * float;  (** The cursor's true move so far. *)
   logs : string list ref;
 }
 
-let fake ?(gain = 1.) ?(spread = 0.) ?(unread = fun _ -> false) ~seed () =
+let fake ?(gain = 1.) ?(spread = 0.) ?(jitter = true) ?(start = (0., 0.))
+    ?(unread = fun _ -> false) ~seed () =
   let rng = Random.State.make [| seed |] in
-  let spot = ref (0., 0.) and reads = ref 0 and logs = ref [] in
+  let spot = ref start and reads = ref 0 and logs = ref [] in
+  let step_jitter () = if jitter then Random.State.int rng 3 - 1 else 0 in
   let noise () = spread *. ((2. *. Random.State.float rng 1.) -. 1.) in
   let press ({ stick = sx, sy; hold_ms } : Sv_rules.Fly_route.pulse)
       ~release_ms:_ =
     let steps = Float.round (0.30 *. float_of_int hold_ms /. 10.) in
+    let steps = Float.max 0. (steps +. float_of_int (step_jitter ())) in
     let px = gain *. 10. *. steps in
     let along = px *. (1. +. noise ()) and across = px *. noise () in
     let e, n = !spot in
@@ -78,13 +83,21 @@ let fake ?(gain = 1.) ?(spread = 0.) ?(unread = fun _ -> false) ~seed () =
     if unread !reads then None else Some (window_at !spot)
   in
   let log line = logs := line :: !logs in
-  { steps = { read_window; press; log }; spot = (fun () -> !spot); logs }
+  {
+    steps = { read_window; press; log };
+    start_window = window_at start;
+    moved =
+      (fun () ->
+        let e, n = !spot and e0, n0 = start in
+        (e -. e0, n -. n0));
+    logs;
+  }
 
 let ends_near ~east ~north f =
   let left =
-    Pan.run f.steps ~start:(window_at (0., 0.)) ~east_px:east ~north_px:north
+    Pan.run f.steps ~start:f.start_window ~east_px:east ~north_px:north
   in
-  let e, n = f.spot () in
+  let e, n = f.moved () in
   let off = Float.hypot (east -. e) (north -. n) in
   Printf.printf
     "map pan to (%.0f, %.0f): at (%.0f, %.0f), %.1f px off, %d pulses\n" east
@@ -123,26 +136,31 @@ let test_unread_windows _ =
    the move ends where the pulses say. *)
 let test_no_window_reads _ =
   let f = fake ~unread:(fun _ -> true) ~seed:9 () in
-  let left =
-    Pan.run f.steps ~start:(window_at (0., 0.)) ~east_px:300. ~north_px:0.
-  in
+  let left = Pan.run f.steps ~start:f.start_window ~east_px:300. ~north_px:0. in
   assert_that left.east (le (module Float_ord) Pan.limits.arrive_px);
   assert_that (List.length !(f.logs)) (equal_to 4)
 
 let test_short_move _ =
   ends_near ~east:25. ~north:(-12.) (fake ~gain:1.2 ~spread:0.15 ~seed:6 ())
 
+(* A wrong fly-table entry: the cursor starts 200 px from where the table
+   says. The move itself still ends within 10 px of what was asked; the place
+   stays 200 px away, for the snap onto its icon to find. *)
+let test_wrong_table_entry _ =
+  ends_near ~east:far_east ~north:far_north
+    (fake ~start:(160., -120.) ~seed:11 ())
+
 let test_already_there _ =
   let f = fake ~seed:7 () in
   ignore
-    (Pan.run f.steps ~start:(window_at (0., 0.)) ~east_px:4. ~north_px:(-6.)
+    (Pan.run f.steps ~start:f.start_window ~east_px:4. ~north_px:(-6.)
       : Pan.offset);
-  assert_that (f.spot ()) (equal_to (0., 0.))
+  assert_that (f.moved ()) (equal_to (0., 0.))
 
 let test_logs_each_pulse _ =
   let f = fake ~seed:8 () in
   ignore
-    (Pan.run f.steps ~start:(window_at (0., 0.)) ~east_px:100. ~north_px:0.
+    (Pan.run f.steps ~start:f.start_window ~east_px:100. ~north_px:0.
       : Pan.offset);
   assert_that (List.rev !(f.logs)) (each (contains_substring "SV fly: "))
 
@@ -156,9 +174,9 @@ let test_move_without_window_presses_the_route _ =
     Sv_rules.Fly_route.
       {
         switch_to = None;
-        east_px = 0.;
+        east_px = 100.;
         north_px = -200.;
-        pulses = pulses ~east_px:0. ~north_px:(-200.);
+        pulses = pulses ~east_px:100. ~north_px:(-200.);
         snap_to = Pokecenter;
       }
   in
@@ -166,7 +184,7 @@ let test_move_without_window_presses_the_route _ =
   assert_that (List.rev !routed)
     (equal_to
        (List.mapi (fun i p -> (p, if i = 1 then 800 else 250)) route.pulses));
-  assert_that (f.spot ()) (equal_to (0., 0.))
+  assert_that (f.moved ()) (equal_to (0., 0.))
 
 let test_pulse_of_whole_steps _ =
   assert_that
@@ -197,6 +215,7 @@ let () =
            "unread windows" >:: test_unread_windows;
            "no window reads" >:: test_no_window_reads;
            "short move" >:: test_short_move;
+           "a wrong table entry" >:: test_wrong_table_entry;
            "already there" >:: test_already_there;
            "logs each pulse" >:: test_logs_each_pulse;
            "move without a window presses the route"
