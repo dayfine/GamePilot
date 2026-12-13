@@ -63,10 +63,26 @@ let ride_name = function Ride.On_foot -> "on foot" | Riding -> "riding"
 
 type need = Plus | No_plus | Talk
 
+(* A dialog box where the menu should open, before a ride: a refusal left on
+   screen (Plus at a counter, "can't ride here") as often as a talk. It is
+   closed and the menu read once more; a dialog again is a talk. Without
+   this, a walk took the refusal for its talk and ended unwalked. *)
+let read_ride_closing_dialog steps ~log ~wild ~mounted =
+  let* ride = read_ride steps ~log ~wild ~battles:0 in
+  match ride with
+  | Dialog when mounted ->
+      log "a dialog box before the ride: closing it and reading the menu again.";
+      let* () =
+        Story_walk.mash_until_overworld ~button:Wire.B steps.walk
+          ~limit_ms:refused_close_limit_ms
+      in
+      read_ride steps ~log ~wild ~battles:0
+  | read -> Ok read
+
 (* [Plus] when needed to get into [mounted]: the menu shows otherwise, or
    shows neither and the tracked travel ([tracked_mounted]) is otherwise. *)
 let needs_plus steps ~log ~wild ~tracked_mounted ~mounted =
-  let* ride = read_ride steps ~log ~wild ~battles:0 in
+  let* ride = read_ride_closing_dialog steps ~log ~wild ~mounted in
   match ride with
   | Dialog ->
       log "a dialog box instead of the main menu: a talk started; no Plus.";

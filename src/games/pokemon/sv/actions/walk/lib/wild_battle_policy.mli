@@ -26,4 +26,5 @@ val meet :
   (Map_walk.interrupt, Engine_run.Failure.cause) result
 (** The battle on screen, ended as the walk's policy says: [Fight] fights on its
     move; [Flee] runs and records the run when it got away, or fights on the
-    cursor's move soon after the last run. *)
+    cursor's move soon after the last run; [Abort] runs, then fails with
+    [wild_displaced]. *)
