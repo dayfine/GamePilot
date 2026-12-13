@@ -1,7 +1,9 @@
 (* Unit tests for Sv_dex_sync.Dex_sync_game: run-option parsing, defaults,
    custom game/range overrides, out-of-range HOME box rejection, and
-   home_boxes lists (ranges, bad lists, not with home_start/box_count). *)
+   home_boxes lists (ranges, bad lists, not with home_start/box_count), and
+   keep_in_game (true, false, absent, a bad value, two ranges). *)
 
+open Matchers
 module G = Sv_dex_sync.Dex_sync_game
 
 let decls : Run_options.declared list =
@@ -15,7 +17,7 @@ let parse pairs =
 
 let test_defaults () =
   match parse [] with
-  | Ok { game; ranges = [ sync ] } ->
+  | Ok { game; ranges = [ sync ]; _ } ->
       assert (game = Sv_actions.Game_choice.Scarlet);
       assert (sync.home_start = 241);
       assert (sync.box_count = 10);
@@ -27,7 +29,7 @@ let test_custom () =
   match
     parse [ ("game", "violet"); ("home_start", "100"); ("box_count", "5") ]
   with
-  | Ok { game; ranges = [ sync ] } ->
+  | Ok { game; ranges = [ sync ]; _ } ->
       assert (game = Sv_actions.Game_choice.Violet);
       assert (sync.home_start = 100);
       assert (sync.box_count = 5)
@@ -76,7 +78,32 @@ let test_home_boxes_rejected () =
       [ ("home_boxes", "61"); ("box_count", "1") ];
     ]
 
+let after_deposit pairs =
+  Result.map (fun (cfg : G.config) -> cfg.after_deposit) (parse pairs)
+
+(* The Lv100 team's box, taken out into Violet to stay; the default returns. *)
+let test_keep_in_game () =
+  let team = [ ("game", "violet"); ("home_start", "91"); ("box_count", "1") ] in
+  assert_that
+    (List.map after_deposit
+       [
+         ("keep_in_game", "true") :: team;
+         ("keep_in_game", "false") :: team;
+         team;
+         ("keep_in_game", "1") :: team;
+         [ ("keep_in_game", "true"); ("home_boxes", "91,93") ];
+       ])
+    (elements_are
+       [
+         is_ok_and_holds (equal_to Pokemon_home.Box_sync.Keep_in_game);
+         is_ok_and_holds (equal_to Pokemon_home.Box_sync.Return_to_home);
+         is_ok_and_holds (equal_to Pokemon_home.Box_sync.Return_to_home);
+         is_error;
+         is_error;
+       ])
+
 let () =
+  test_keep_in_game ();
   test_defaults ();
   test_custom ();
   test_overflow_rejected ();

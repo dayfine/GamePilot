@@ -2,11 +2,13 @@
     Scarlet or Violet's boxes backwards from Box 32, saves HOME, reopens the
     game, returns the boxes to their original HOME slots, and saves again; with
     [home_boxes], each range in turn in the same HOME session. HOME closes once,
-    at the end. *)
+    at the end. With [keep_in_game] the boxes stay in the game: one save, then
+    HOME closes. *)
 
 type config = {
   game : Sv_actions.Game_choice.t;
   ranges : Pokemon_home.Box_sync.config list;
+  after_deposit : Pokemon_home.Box_sync.after_deposit;
 }
 (** Parsed run options for one SV HOME dex sync run. *)
 
@@ -17,8 +19,8 @@ val sv_game_boxes : int
 (** 32, the number of PC boxes in Scarlet and Violet. *)
 
 val config_of_options : Run_options.t -> (config, string) result
-(** Parse and validate [game] and the ranges ([home_start] and [box_count], or
-    [home_boxes]) from run options. *)
+(** Parse and validate [game], the ranges ([home_start] and [box_count], or
+    [home_boxes]) and [keep_in_game] from run options. *)
 
 val check_plan : Sv_engine.Plan.t -> (unit, string) result
 (** Reject a plan whose events name anything but {!action} with no args. *)

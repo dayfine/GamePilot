@@ -14,6 +14,12 @@ type config = {
 }
 (** Which HOME boxes to sync and how many boxes the game has. *)
 
+(** What a run does with the boxes it deposited, once HOME saved. *)
+type after_deposit =
+  | Return_to_home
+      (** Reopen the game and return each box to its own HOME box. *)
+  | Keep_in_game  (** Close HOME: the Pokémon stay in the game's boxes. *)
+
 (** Direction to page a box pane with L / R. *)
 type box_step =
   | Prev_box  (** Press L to move to the previous box. *)
@@ -84,11 +90,19 @@ val shortest_delta : current:int -> target:int -> int
 val validate_ranges : config list -> (unit, string) result
 (** Validate every range of a run; an empty list is an error. *)
 
-val run_ranges : game_steps -> config list -> (unit, string) result
-(** Sync each range in turn in one Pokémon HOME session: deposit -> save ->
-    reopen -> return -> save per range, a later range first reopening the game's
-    boxes from HOME's main menu ([reopen_game]), and close HOME once after the
-    last. Each range maps onto the game's last boxes on its own. *)
+val validate_run : after_deposit -> config list -> (unit, string) result
+(** {!validate_ranges}, and with {!Keep_in_game} one range only: a second would
+    map onto the game boxes the first one filled. *)
+
+val run_ranges :
+  ?after_deposit:after_deposit ->
+  game_steps ->
+  config list ->
+  (unit, string) result
+(** Sync each range in turn in one Pokémon HOME session, closed once after the
+    last: deposit -> save -> reopen -> return -> save, a later range first
+    reopening the game's last boxes ([reopen_game]). With {!Keep_in_game}:
+    deposit -> save -> close, unsaved if a run before deposited every pair. *)
 
 val run_sync : game_steps -> config -> (unit, string) result
 (** {!run_ranges} with the one range: deposit -> save -> reopen -> return ->
