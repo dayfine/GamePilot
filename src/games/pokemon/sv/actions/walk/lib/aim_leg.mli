@@ -43,6 +43,9 @@ val max_tries : int
 (** Holds at a point again (16), after a miss or a wild battle, before the leg
     fails: a crowded cave interrupts more often than {!Map_walk.max_resumes}. *)
 
+val hold_ms : Stick_walk.Move_physics.t -> px:float -> int
+(** The hold, in ms, that covers [px] at the ride's speed. *)
+
 val ride :
   game_steps ->
   Stick_walk.Move_physics.t ->
@@ -53,6 +56,19 @@ val ride :
 (** Ride the leg from [from], with [tries] of {!max_tries} already spent.
     [aim_not_reached] when a confirm's read is still off the pin after them;
     [aim_end_unread] when the route's last confirm does not read on the map. *)
+
+val after_hold :
+  game_steps ->
+  Stick_walk.Move_physics.t ->
+  leg ->
+  from:Stick_walk.Map_leg.point ->
+  at:Stick_walk.Map_leg.point ->
+  tries:int ->
+  (outcome, Engine_run.Failure.cause) result
+(** The leg after a hold held in full to [at], its reckoned end, with a clear
+    screen: [Arrived at], or on a confirm point its read and further holds as
+    {!ride}'s (one may be [Cut]). [from] is where the leg into the point started
+    (after a run, the pin before it): the read is searched from there. *)
 
 val after_battle :
   game_steps ->

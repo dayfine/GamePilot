@@ -1365,21 +1365,21 @@ module Steered = struct
   let rad deg = deg *. Float.pi /. 180.
   let step_ms = 10.
 
-  (* A move into the wall leaves the player where it was. *)
-  let move c ~speed ms =
+  (* A move into the wall leaves the player where it was. [stick] is the left
+     stick's angle off the camera's heading, radians. *)
+  let move ?(stick = 0.) c ~speed ms =
     let d = speed *. ms /. 1000. in
+    let a = rad c.heading +. stick in
     let next : Leg.point =
-      {
-        x = c.at.x +. (d *. Float.sin (rad c.heading));
-        y = c.at.y -. (d *. Float.cos (rad c.heading));
-      }
+      { x = c.at.x +. (d *. Float.sin a); y = c.at.y -. (d *. Float.cos a) }
     in
     if not (c.wall next) then c.at <- next
 
   (* One 10 ms step of a held press. *)
   let press_step c (cmd : Wire.command) =
     match cmd with
-    | Press { left_stick = Some _; right_stick; buttons; _ } ->
+    | Press { left_stick = Some left; right_stick; buttons; _ } ->
+        let lx, ly = (left :> float * float) in
         let rx =
           match right_stick with
           | Some s -> fst (s :> float * float)
@@ -1391,7 +1391,7 @@ module Steered = struct
           if List.mem Wire.LStick buttons then Sv_walk.Map_walk.dash_physics
           else Sv_walk.Map_walk.ride_physics
         in
-        move c ~speed:physics.speed step_ms
+        move c ~stick:(Float.atan2 lx ly) ~speed:physics.speed step_ms
     | _ -> ()
 
   let duration (cmd : Wire.command) =
@@ -2124,6 +2124,91 @@ module Steered = struct
       (distance c.at { x = 120.; y = 60. })
       (le (module Float_order) 8.)
 
+  (* Three aim points round two corners, none a confirm. *)
+  let aim_corners =
+    [
+      { (waypoint 0 (60., 0.)) with name = "ridge" };
+      { (waypoint 1 (60., 60.)) with name = "neck" };
+      { (waypoint 2 (120., 60.)) with name = "ford" };
+    ]
+
+  let aim_names = [ "ridge"; "neck"; "ford" ]
+
+  (* A run of aim points is one hold: the camera is faced once, the stick
+     turns at each pin, and no held walk is made. *)
+  let test_aim_run_rides_its_points_in_one_hold _ =
+    let c = console { x = 0.; y = 0. } in
+    assert_that
+      (Sv_walk.Steered_route.walk_route (map_steps c)
+         { steps = ride_steps c; dash_from_px = None }
+         ~aim:aim_names ~name:"test" ~by:Ride aim_corners)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (equal_to ~printer:string_of_int 1);
+    assert_that c.holds (equal_to ~printer:string_of_int 0);
+    assert_that c.releases (equal_to ~printer:string_of_int 1);
+    near_end c aim_corners
+
+  (* A run ends at its first confirm point. A wall stops the run's hold 30 px
+     short of it: the confirm reads the ride there and the pin is aimed at
+     again, one held walk. *)
+  let test_aim_run_confirm_read_off_its_pin_aims_again _ =
+    let blocked = ref true in
+    let c = console ~wall:(fun p -> !blocked && p.y > 30.) { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let steps =
+      {
+        steps with
+        read_on_map =
+          (fun ~around ->
+            blocked := false;
+            steps.read_on_map ~around);
+      }
+    in
+    let route = [ List.nth aim_corners 0; List.nth aim_corners 1 ] in
+    assert_that
+      (Sv_walk.Steered_route.walk_route steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~confirm:[ "neck" ] ~aim:aim_names ~name:"test" ~by:Ride route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.holds (equal_to ~printer:string_of_int 1);
+    near_end c route
+
+  (* A wild battle halfway down a run's second leg: the run resumes from
+     where the battle left the ride, at the leg it was cut on, and never goes
+     back toward the first pin. *)
+  let test_aim_run_cut_by_a_battle_resumes_at_its_leg _ =
+    let c = console { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let leg_ms = 60. /. Sv_walk.Map_walk.ride_physics.speed *. 1000. in
+    let steps =
+      {
+        steps with
+        face =
+          (fun ~heading_deg ->
+            let faced = steps.face ~heading_deg in
+            if c.faces = 1 then c.battle_at <- Some (c.clock +. (leg_ms *. 1.5));
+            faced);
+      }
+    in
+    assert_that
+      (Sv_walk.Steered_route.walk_route steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~aim:aim_names ~name:"test" ~by:Ride aim_corners)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (equal_to ~printer:string_of_int 2);
+    assert_that c.holds (equal_to ~printer:string_of_int 0);
+    let after_battle =
+      List.filteri
+        (fun i _ -> i < List.length c.trail - c.trail_at_battle)
+        c.trail
+    in
+    assert_that
+      (List.fold_left
+         (fun y (p : Leg.point) -> Float.min y p.y)
+         60. after_battle)
+      (ge (module Float_order) 20.);
+    near_end c aim_corners
+
   (* A route east then south: a point beside the corner's second segment
      lies its distance from that segment, not from the first. *)
   let test_off_route_px _ =
@@ -2482,6 +2567,12 @@ module Steered = struct
       "an aim takes no minimap read" >:: test_aim_takes_no_minimap_read;
       "an aim stopped short reads where it stopped"
       >:: test_aim_stopped_short_reads_where_it_stopped;
+      "an aim run rides its points in one hold"
+      >:: test_aim_run_rides_its_points_in_one_hold;
+      "an aim run's confirm read off its pin is aimed at again"
+      >:: test_aim_run_confirm_read_off_its_pin_aims_again;
+      "an aim run cut by a battle resumes at its leg"
+      >:: test_aim_run_cut_by_a_battle_resumes_at_its_leg;
       "a 10-point route rides in one hold, released at the end"
       >:: test_ten_points_one_release;
       "a ride's stated start is read before it moves"
