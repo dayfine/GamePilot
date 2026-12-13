@@ -2148,6 +2148,29 @@ module Steered = struct
     assert_that c.releases (equal_to ~printer:string_of_int 1);
     near_end c aim_corners
 
+  (* A run's legs too are sized at a route's ride_speed: the three 60 px
+     legs are 18 s of stick held at 10 px/s, not the usual speed's 13.5 s. *)
+  let test_ride_speed_sizes_an_aim_run _ =
+    let c = console { x = 0.; y = 0. } in
+    let ride = ride_steps c in
+    let held_ms = ref 0 in
+    let count (cmd : Wire.command) =
+      match cmd with
+      | Press { left_stick = Some _; hold_ms; _ } ->
+          held_ms := !held_ms + hold_ms
+      | _ -> ()
+    in
+    let queue cs =
+      List.iter count cs;
+      ride.queue cs
+    in
+    ignore
+      (Sv_walk.Steered_route.walk_route ~ride_speed:slow_px_per_s (map_steps c)
+         { steps = { ride with queue }; dash_from_px = None }
+         ~aim:aim_names ~name:"test" ~by:Ride aim_corners
+        : (unit, Engine_run.Failure.cause) result);
+    assert_that !held_ms (equal_to ~printer:string_of_int 18_000)
+
   (* A run ends at its first confirm point. A wall stops the run's hold 30 px
      short of it: the confirm reads the ride there and the pin is aimed at
      again, one held walk. *)
@@ -2569,6 +2592,8 @@ module Steered = struct
       >:: test_aim_stopped_short_reads_where_it_stopped;
       "an aim run rides its points in one hold"
       >:: test_aim_run_rides_its_points_in_one_hold;
+      "a route's ride_speed sizes a run of aim points"
+      >:: test_ride_speed_sizes_an_aim_run;
       "an aim run's confirm read off its pin is aimed at again"
       >:: test_aim_run_confirm_read_off_its_pin_aims_again;
       "an aim run cut by a battle resumes at its leg"
