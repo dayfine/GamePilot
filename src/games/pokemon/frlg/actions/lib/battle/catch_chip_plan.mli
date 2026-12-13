@@ -50,7 +50,8 @@ val hp_bar_segments : int
 
 val chip_effects : string list
 (** The move effects a chip may have: one hit of fixed power that leaves the foe
-    no status hurting it each turn, nor confused. *)
+    no status hurting it each turn, nor confused. Fixed-damage moves (Night
+    Shade, Seismic Toss, Sonic Boom, Dragon Rage) chip too, as one damage. *)
 
 val plan :
   tables ->

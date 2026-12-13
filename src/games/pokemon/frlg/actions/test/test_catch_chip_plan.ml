@@ -182,6 +182,156 @@ let test_chipper_needs_wall _ =
           (Option.map (fun (c : CCP.chipper) -> c.slot))
           (equal_to ~printer:string_of_int 3)))
 
+(* Fixed damage (pret's dmgtolevel, Sonic Boom 20, Dragon Rage 40) against a
+   Lv 70 Mewtwo with 31 HP IVs: 250 HP. One damage each, no critical hit. *)
+let mewtwo : CCP.foe =
+  {
+    species = "mewtwo";
+    level = 70;
+    nature = 0 (* Hardy *);
+    ivs =
+      { hp = 31; attack = 10; defense = 10; spatk = 10; spdef = 10; speed = 10 };
+  }
+
+let haunter ?(slot = 5) moves : CCP.chipper =
+  {
+    slot;
+    species = "haunter";
+    level = 100;
+    moves;
+    attack = None;
+    sp_attack = None;
+    ko_risk = CCP.default_ko_risk;
+    ko_budget = CCP.default_ko_budget;
+  }
+
+let console_haunter =
+  haunter [ "hypnosis"; "night-shade"; "spite"; "mean-look" ]
+
+let plan_on foe chipper =
+  match CCP.plan tables ~ball:"luxury-ball" chipper foe with
+  | Ok p -> p
+  | Error e -> failwith e
+
+let fixed_moves foe chipper =
+  List.map
+    (fun (m : Plan.move) -> (m.move_slot, m.least, m.most))
+    (fst (plan_on foe chipper)).moves
+
+let fixed_move_list =
+  equal_to ~printer:(fun l ->
+      String.concat "; "
+        (List.map (fun (s, a, b) -> Printf.sprintf "%d: %g-%g" s a b) l))
+
+let test_fixed_damage _ =
+  let moves =
+    fixed_moves mewtwo
+      (haunter [ "sonic-boom"; "dragon-rage"; "seismic-toss"; "night-shade" ])
+  in
+  let at n = float_of_int n /. 250.0 in
+  assert_that moves
+    (fixed_move_list
+       [
+         (1, at 20, at 20);
+         (2, at 40, at 40);
+         (3, at 100, at 100);
+         (4, at 100, at 100);
+       ])
+
+(* Night Shade knocks out only from its 100 HP or less. *)
+let test_night_shade_ko _ =
+  match (fst (plan_on mewtwo console_haunter)).moves with
+  | [ m ] ->
+      assert_that m.move_slot (equal_to ~printer:string_of_int 2);
+      assert_that (Plan.ko_chance m (101.0 /. 250.0)) (near 0.0);
+      assert_that (Plan.ko_chance m (100.0 /. 250.0)) (near 1.0)
+  | _ -> assert_failure "Night Shade alone chips"
+
+(* Night Shade does nothing to a Normal type, Seismic Toss and Sonic Boom
+   nothing to a Ghost: neither is a chip there. *)
+let test_fixed_damage_immune _ =
+  let snorlax = { mewtwo with species = "snorlax"; level = 30 }
+  and gengar = { mewtwo with species = "gengar"; level = 30 } in
+  let chipper = haunter [ "night-shade"; "seismic-toss"; "sonic-boom" ] in
+  assert_that
+    (List.map (fun (s, _, _) -> s) (fixed_moves snorlax chipper))
+    (equal_to
+       ~printer:(fun l -> String.concat "," (List.map string_of_int l))
+       [ 2; 3 ]);
+  assert_that
+    (List.map (fun (s, _, _) -> s) (fixed_moves gengar chipper))
+    (equal_to
+       ~printer:(fun l -> String.concat "," (List.map string_of_int l))
+       [ 1 ])
+
+(* The Mewtwo plan: Parasect (slot 1) Stun Spores first, Haunter (slot 5)
+   walls and chips with Night Shade from the same slot, balls below the
+   target; Stun Spore again only once the foe reads Healthy. *)
+let mewtwo_policy () =
+  CCP.apply ~log:ignore ~ball:"luxury-ball" console_haunter mewtwo
+    (Frlg_actions.Catch_policies.phase1_policy ~ball_name:"luxury-ball"
+       {
+         Frlg_actions.Catch_policies.default_phase1_slots with
+         spore_move = 2;
+         wall_slot = Some 5;
+         send_in_order = [ 5; 1; 2; 3; 4 ];
+       })
+
+let decide_on ?(balls = 0) p ~active ~segments ~status =
+  CP.decide p
+    (CS.observed ~turn:3 ~active_slot:active ~active_hp_ratio:(Some 1.0)
+       ~foe_hp_ratio:(Some (float_of_int segments /. 12.0))
+       ~foe_status:(Some status) ~balls_thrown:balls)
+
+let test_ghost_wall_chips _ =
+  let p = mewtwo_policy () in
+  assert_that
+    (Option.map (fun (w : CS.wall_config) -> w.slot) p.wall)
+    (equal_to ~printer:[%show: int option] (Some 5));
+  let d = decide_on p in
+  assert_that
+    (d ~active:1 ~segments:12 ~status:Healthy)
+    (is_command (Use_move 2));
+  assert_that
+    (d ~active:1 ~segments:12 ~status:Paralyzed)
+    (is_command (Switch_to 5));
+  assert_that
+    (d ~active:5 ~segments:12 ~status:Paralyzed)
+    (is_command (Use_move 2));
+  assert_that
+    (d ~active:5 ~segments:7 ~status:Paralyzed)
+    (is_command (Use_move 2));
+  assert_that
+    (d ~active:5 ~segments:5 ~status:Paralyzed)
+    (is_command (Throw_ball "luxury-ball"));
+  assert_that
+    (d ~active:1 ~segments:5 ~status:Paralyzed)
+    (is_command (Switch_to 5));
+  assert_that
+    (decide_on ~balls:3 p ~active:5 ~segments:9 ~status:Healthy)
+    (is_command (Switch_to 1));
+  assert_that
+    (decide_on ~balls:3 p ~active:5 ~segments:9 ~status:Paralyzed)
+    (is_command (Use_move 2))
+
+let test_haunter_chipper_args _ =
+  let args =
+    match
+      Yojson.Safe.from_string
+        {|{"wall_slot": 5, "status_move": 2,
+           "chipper": {"species": "haunter", "level": 100,
+            "moves": ["hypnosis", "night-shade", "spite", "mean-look"]}}|}
+    with
+    | `Assoc fields -> fields
+    | _ -> []
+  in
+  assert_that
+    (Frlg_actions.Catch_slots.chipper ~where:"" args)
+    (is_ok_and_holds
+       (matching
+          (Option.map (fun (c : CCP.chipper) -> (c.slot, c.species)))
+          (equal_to ~printer:[%show: int * string] (5, "haunter"))))
+
 let () =
   run_test_tt_main
     ("catch_chip_plan"
@@ -194,4 +344,9 @@ let () =
            "Strength when Bite out" >:: test_strength_when_bite_out;
            "Surf refused" >:: test_surf_refused;
            "chipper needs wall" >:: test_chipper_needs_wall;
+           "fixed damage" >:: test_fixed_damage;
+           "Night Shade KO" >:: test_night_shade_ko;
+           "fixed damage immune" >:: test_fixed_damage_immune;
+           "Ghost wall chips" >:: test_ghost_wall_chips;
+           "Haunter chipper args" >:: test_haunter_chipper_args;
          ])
