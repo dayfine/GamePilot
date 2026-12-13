@@ -1,4 +1,5 @@
-(* Overworld_menu.fly: the cursor moved in the route's pulses; the map's "Switching between Maps" tutorial page is
+(* Overworld_menu.fly: the cursor moved in the route's pulses (no map window
+   reads here, so open loop; Map_pan's tests close the loop); the map's "Switching between Maps" tutorial page is
    closed with A before the region switch, as a press while it shows is
    dropped, and a page that never closes fails as map_failed; R is pressed
    until Map_region reads the route's region, at most twice (R cycles the
@@ -157,6 +158,7 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
       read_screen;
       read_pokecenter_icons;
       read_fast_travel_icons;
+      read_map_window = (fun () -> None);
       submit;
       now = (fun () -> !clock);
       failed = (fun code detail -> Engine_run.Failure.cause code detail);

@@ -82,6 +82,7 @@ let menu_steps steps : Overworld_menu.game_steps =
     read_screen = (fun () -> menu_screen (steps.read_screen ()));
     read_pokecenter_icons = (fun () -> []);
     read_fast_travel_icons = (fun () -> []);
+    read_map_window = (fun () -> None);
     submit = steps.submit;
     now = steps.now;
     failed;

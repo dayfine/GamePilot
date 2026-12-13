@@ -13,6 +13,7 @@ type game_steps = {
   read_screen : unit -> screen;
   read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
   read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
+  read_map_window : unit -> Sv_readers.Gray_pgm.t option;
   submit : Wire.command list -> unit;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
@@ -173,7 +174,6 @@ let swap_moves steps =
   back_to_overworld steps ~gap_ms:b_gap_ms
 
 let fly_zoom_timing = { Input.hold = 160; release = 800 }
-let fly_stick_release_ms = 800
 
 let apply_zoom steps = function
   | Sv_rules.Action.Keep_zoom -> ()
@@ -243,23 +243,18 @@ let switch_map steps = function
   | None -> Ok ()
   | Some region -> switch_region steps region
 
-(* Released between pulses so the next starts from rest; longer after the
-   last, for the map to settle before A. *)
-let pulse_release_ms = 250
+let press_stick steps ({ stick; hold_ms } : Sv_rules.Fly_route.pulse)
+    ~release_ms =
+  Input.stick_with steps.submit stick ~hold_ms ~release_ms
 
-let press_pulses steps pulses =
-  let last = List.length pulses - 1 in
-  List.iteri
-    (fun i ({ stick; hold_ms } : Sv_rules.Fly_route.pulse) ->
-      let release_ms =
-        if i = last then fly_stick_release_ms else pulse_release_ms
-      in
-      Input.stick_with steps.submit stick ~hold_ms ~release_ms)
-    pulses
+let pan_steps steps : Map_pan.game_steps =
+  let { read_map_window = read_window; log; _ } = steps in
+  { read_window; press = press_stick steps; log }
 
 let snap_to_flypoint steps flypoint ~move_px =
   let { read_pokecenter_icons; read_fast_travel_icons; log; _ } = steps in
-  let move = press_pulses steps and zoom = apply_zoom steps in
+  let move = Map_pan.press_route (pan_steps steps)
+  and zoom = apply_zoom steps in
   Pokecenter_snap.run ~flypoint ~move_px
     { read_pokecenter_icons; read_fast_travel_icons; move; zoom; log }
 
@@ -280,7 +275,7 @@ let fly steps ~zoom ~(route : Sv_rules.Fly_route.t) =
   let* () = clear_map_tutorial steps in
   let* () = switch_map steps route.switch_to in
   apply_zoom steps zoom;
-  press_pulses steps route.pulses;
+  Map_pan.move (pan_steps steps) route;
   let move_px = Float.hypot route.east_px route.north_px in
   let fly_steps = fly_steps ~flypoint:route.snap_to ~move_px steps in
   fly_steps.snap_to_flypoint ();

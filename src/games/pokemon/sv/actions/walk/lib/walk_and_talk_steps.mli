@@ -71,6 +71,9 @@ type game_steps = {
       (** The fast-travel icons away from the Centers on a fresh frame
           ({!Sv_readers.Map_fast_travel_icons}), while a fly to a fast-travel
           place puts the map's cursor on one. *)
+  read_map_window : unit -> Sv_readers.Gray_pgm.t option;
+      (** {!Sv_readers.Map_shift.read} on a fresh frame, while a fly moves the
+          map's cursor ({!Map_pan}). *)
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
       (** {!Sv_readers.Ride_indicator.read} on a fresh frame, while a travel
           change has the main menu open ({!Travel_change}). *)
