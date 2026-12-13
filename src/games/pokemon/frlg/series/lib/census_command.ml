@@ -11,13 +11,12 @@ let say line = print_endline ("[Census] " ^ line)
 let census_option = L.census_option
 let skip_field s = [ ("skip_if", `List [ `String s ]) ]
 let after_field p = [ ("declared_after", `Assoc [ ("place", `String p) ]) ]
-let limit_field s = [ ("time_limit_s", `Int s) ]
 
 let event ?skip_if ?declared_after ?time_limit_s id kind action args why =
   let opt f = Option.fold ~none:[] ~some:f in
   `Assoc
     ([ ("id", `String id); ("kind", `String kind); ("action", `String action) ]
-    @ opt limit_field time_limit_s
+    @ opt (fun s -> [ ("time_limit_s", `Int s) ]) time_limit_s
     @ [ ("args", `Assoc args) ]
     @ opt skip_field skip_if
     @ opt after_field declared_after
@@ -35,8 +34,7 @@ let to_pc =
   let target = `Assoc [ ("place", `String "celadon_center_pc") ] in
   event "to_pc" "route" "run" [ ("target", target) ] "To Celadon's PC."
 
-(* A full census opens every boxed Pokémon's summary: about 20 minutes on the
-   Switch for 14 boxes, so 40 minutes, past the engine's default. *)
+(* Every summary opened: about 20 min on the Switch, so twice that. *)
 let census_time_limit_s = 2400
 
 let census_event ~shiny_check_all lines catch_species =
