@@ -82,12 +82,50 @@
         "why": "the hand drive replayed: on foot from the pad toward the base until Cassiopeia's call starts"
       },
       {
-        "id": "call_and_scene",
+        "id": "call_to_question",
+        "kind": "mash_until_prompt",
+        "why": "A through Cassiopeia's call and Clive's arrival to his question's choices"
+      },
+      {
+        "id": "answer_question",
+        "kind": "press_button",
+        "why": "the top answer to Clive's question",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 1500
+        }
+      },
+      {
+        "id": "scene_to_overworld",
         "kind": "mash_until_overworld",
-        "why": "B through Cassiopeia's call and the scene after it, as the hand drive did",
+        "why": "B through the rest of the scene: A in the overworld after it opens menus",
         "args": {
           "button": "B",
           "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "face_gate",
+        "kind": "walk",
+        "why": "the camera the scene leaves facing the gate (126 deg, read off a run's compass): a wild battle on the way turns it, and the walk below is camera-relative",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [126, 0]
+          ]
+        }
+      },
+      {
+        "id": "walk_toward_gate",
+        "kind": "walk",
+        "why": "most of the way to the gate on foot without A: A-spam stops at item sparkles and the party panel and runs out of time",
+        "args": {
+          "by": "on_foot",
+          "wild": "flee",
+          "sticks": [
+            [0, 1, 4000]
+          ]
         }
       },
       {

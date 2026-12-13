@@ -35,7 +35,7 @@
         "kind": "walk",
         "args": {
           "by": "ride",
-          "wild": "flee",
+          "wild": "abort",
           "timed_sticks": [
             [0.0, 0.0, 44],
             [0.05, 0.3, 16],
@@ -470,6 +470,20 @@
           ]
         },
         "why": "the drive's climb up the rock face, its jumps over the top and its glide east, as recorded (837.2-870.0 s)"
+      },
+      {
+        "id": "climb_to_pad_ledge",
+        "kind": "walk",
+        "why": "the glide ends on the rock face below the Pokecenter (its sign shows above): climb on and B off the lip, as at the ruins",
+        "args": {
+          "by": "ride",
+          "wild": "abort",
+          "timed_sticks": [
+            [0, 1, 2500],
+            [0, 1, 150, "jump"],
+            [0, 1, 1200]
+          ]
+        }
       },
       {
         "id": "ride_to_pad",

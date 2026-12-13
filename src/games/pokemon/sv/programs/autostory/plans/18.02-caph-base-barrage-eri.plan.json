@@ -33,14 +33,41 @@
         "args": {}
       },
       {
+        "id": "step_into_falinks",
+        "kind": "walk",
+        "why": "a wild Falinks pack stands beside the player at the gate and charges on the first step toward the bell: take that battle here, on purpose",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [-0.6, 0.3, 1500]
+          ],
+          "wild_move": 0
+        }
+      },
+      {
+        "id": "beat_falinks",
+        "kind": "ensure_overworld",
+        "why": "Azumarill (Lv100) beats the Falinks"
+      },
+      {
+        "id": "camera_to_gate",
+        "kind": "press_button",
+        "why": "L puts the camera behind the player, who faces the gate after 18.01's save (seen by hand 2026-12-13)",
+        "args": {
+          "button": "L",
+          "count": 1,
+          "wait_ms": 1200
+        }
+      },
+      {
         "id": "talk_at_bell",
         "kind": "walk",
-        "why": "the fork turns to its marker's heading and walks forward pressing A until the bell's talk; heading to be measured from the gate (TODO before the first run)",
+        "why": "toward the gate's right half pressing A: the bell's talk ('challenge Team Star with your front 3?') starts there (found by hand 2026-12-13)",
         "args": {
-          "legs": [
-            [0, 200]
-          ],
-          "end": "talk_probe"
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0.35, 1]
         }
       },
       {
