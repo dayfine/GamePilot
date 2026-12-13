@@ -50,24 +50,33 @@
         "why": "Azumarill (Lv100) beats the Falinks"
       },
       {
-        "id": "camera_to_gate",
-        "kind": "press_button",
-        "why": "L puts the camera behind the player, who faces the gate after 18.01's save (seen by hand 2026-12-13)",
+        "id": "walk_to_gate",
+        "kind": "walk",
         "args": {
-          "button": "L",
-          "count": 1,
-          "wait_ms": 1200
-        }
+          "wild_move": 0,
+          "legs": [
+            [140, 3500]
+          ]
+        },
+        "why": "face the gate by compass (140 deg, hand frames on Violet 2026-12-13) and walk until it stops the player, whatever pose the Falinks battle left; a battle on the way is fought"
+      },
+      {
+        "id": "clear_at_gate",
+        "kind": "ensure_overworld",
+        "args": {},
+        "why": "a battle that began as the walk ended is ended before the talk"
       },
       {
         "id": "talk_at_bell",
         "kind": "walk",
-        "why": "toward the gate's right half pressing A: the bell's talk ('challenge Team Star with your front 3?') starts there (found by hand 2026-12-13)",
+        "why": "the bell spot (where A worked by hand, Violet 2026-12-13) is 9.5 px at 288 deg from where the gate walk stops (sv_minimap_route offset): step there, face the gate (140 deg), push pressing A and sweep left and right until the bell's question shows",
         "args": {
-          "sticks": [],
-          "end": "dialog_race",
-          "mode": "directional_spam_a",
-          "stick": [0.35, 1]
+          "wild_move": 0,
+          "legs": [
+            [288, 1300],
+            [140, 300]
+          ],
+          "end": "talk_probe"
         }
       },
       {

@@ -40,17 +40,31 @@
         }
       },
       {
-        "id": "ride_past_tower_glide",
+        "id": "ride_past_tower",
         "kind": "walk",
-        "why": "probed by hand from the reload pose (2026-12-13): camera right 1.55 s, ride 8.5 s past the tower to the slope's edge, B B, glide 10 s down into the valley",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [44, 8500]
+          ],
+          "wild_move": 0
+        },
+        "why": "the ground part of the hand probe's ride past the tower to the slope's edge, as a heading leg (44 deg, the compass of the passing run testing-2): a leg resumes its hold after a battle, where the replay could not (Violet at night, 2026-12-13: Pok\u00e9mon on the slope interrupted all six replays); wild battles are fought (a Weavile on the slope comes back after a flee)"
+      },
+      {
+        "id": "clear_before_glide",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the ride leg ended (Weavile, Violet at night, 2026-12-13) is ended before the jump, so the glide starts in the overworld",
+        "args": {}
+      },
+      {
+        "id": "glide_to_area_one",
+        "kind": "walk",
+        "why": "from the slope's edge: B to jump, B to open the glider, 10 s forward; a battle in the air still fails the checkpoint (the glide cannot resume)",
         "args": {
           "by": "ride",
           "wild": "abort",
           "timed_sticks": [
-            [0, 0, 1, 0, 1550],
-            [0, 0, 700],
-            [0.2, 1, 2500],
-            [0, 1, 6000],
             [0, 1, 150, "jump"],
             [0, 0, 450],
             [0, 1, 150, "jump"],
