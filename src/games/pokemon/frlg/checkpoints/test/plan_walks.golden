@@ -1176,6 +1176,7 @@ to_coins_clerk.walk: ok, on CeladonCity_GameCorner (6, 4) north
 to_prize_clerk: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
 exit_prize_room: ok, on CeladonCity (39, 21) south
 == mail_glitch/plans/02-trade-farfetchd.plan.json
+to_route16_wall: ok, on Route16 (33, 14) west
 to_route16_cut_tree: ok, on Route16 (41, 12) north
 to_route16_grass: ok, on Route16 (35, 6) east
 to_route6_pond_wall: ok, on Route6 (10, 38) north
@@ -1203,6 +1204,7 @@ to_route8_cut_tree: ok, on Route8 (48, 12) west
 to_route8_grass: ok, on Route8 (45, 12) west
 face_route8_leppa_berry: ok, on Route8 (42, 14) south
 return_to_route8_grass: ok, on Route8 (45, 12) west
+to_route16_wall: ok, on Route16 (33, 14) west
 to_route16_cut_tree: ok, on Route16 (41, 12) north
 to_lea_and_jed: ok, on Route16 (30, 7) north
 == mail_glitch/plans/08-activate-and-verify.plan.json
@@ -1366,4 +1368,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1143 route events: 976 ok, 30 failed, 137 not walked
+== 1145 route events: 978 ok, 30 failed, 137 not walked

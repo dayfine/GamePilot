@@ -1,0 +1,194 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own: the user's recorded hand drive from Alfornada Cavern's u-turn out to Alfornada's Pokecenter; its headings from the frames' minimap N, its holds dead-reckoned",
+    "notes": "From the u-turn (12.03's end) rides the cavern's south side west to its torch-lit tunnel and out to Alfornada's Pokecenter, then heals. Aim legs, each read on the map and aimed again until reached; wild battles are fled."
+  },
+  "checkpoint": {
+    "id": "12.04-out-of-alfornada-cavern",
+    "title": "Out of Alfornada Cavern to its Pokecenter and heal",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began at 12.03's end is fought before the ride"
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "the main menu at the u-turn, for Auto Heal: the cave has no heal between its mouth and Alfornada's Pokecenter, and a run meets up to about 20 wild battles",
+        "args": {}
+      },
+      {
+        "id": "auto_heal_lead",
+        "kind": "press_button",
+        "why": "Minus: Auto Heal the lead from the bag's potions",
+        "args": {
+          "button": "Minus",
+          "count": 1,
+          "wait_ms": 2000
+        }
+      },
+      {
+        "id": "close_menu",
+        "kind": "mash_until_overworld",
+        "why": "B out of the menu to the overworld",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "camera_up",
+        "kind": "walk",
+        "why": "the camera tilted up, so each leg's frame shows what is ahead",
+        "args": {
+          "by": "ride",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, 1.0, 200]
+          ],
+          "wild_move": 3
+        }
+      },
+      {
+        "id": "to_pokecenter",
+        "kind": "walk",
+        "time_limit_s": 900,
+        "why": "the user's drive, each point read from its minimap against the Pokecenter icon: southwest from the turn, west under the town, northwest past the Pokecenter to the torch-lit tunnel, and out",
+        "args": {
+          "map": "south_province_six",
+          "by": "ride",
+          "start": [900, 941],
+          "start_unread": true,
+          "ride_speed": 10.6,
+          "route": [
+            {
+              "name": "south_rim",
+              "to": [860, 966],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "rim_west",
+              "to": [805, 970],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "under_town",
+              "to": [772, 963],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "northwest_one",
+              "to": [702, 933],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "northwest_two",
+              "to": [665, 885],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "third_trainer",
+              "to": [612, 843],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "tunnel_mouth",
+              "to": [575, 848],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "tunnel",
+              "to": [553, 862],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "exit",
+              "to": [553, 885],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "outside",
+              "to": [570, 905],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "road",
+              "to": [625, 911],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            },
+            {
+              "name": "pokecenter",
+              "to": [683, 893],
+              "radius": 8,
+              "aim": true,
+              "confirm": true
+            }
+          ],
+          "wild": "flee"
+        }
+      },
+      {
+        "id": "land_at_pokecenter",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "the Pokecenter's flypoint, just registered, flown to from beside it: the landing faces the nurse"
+      },
+      {
+        "id": "to_counter",
+        "kind": "walk",
+        "why": "the landing stands a few steps off the counter, back to it: up the stick walks to the nurse",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, 0.0, 0.0, 1500]
+          ]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "the nurse heals the party, worn down in the cavern",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "close",
+        "kind": "mash_until_overworld",
+        "why": "her last lines closed",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

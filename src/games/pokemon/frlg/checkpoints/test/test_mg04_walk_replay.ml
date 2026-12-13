@@ -12,7 +12,14 @@
    load_state path to "mg04_start.ss" (replay does not compare it) and gzip -9n
    it to mg04_walk_two_fled_battles.wire.jsonl.gz. Last re-recorded when
    the flee settled on the closed-menu rule's 0.5 s quiet, again two wild
-   battles fled. *)
+   battles fled.
+
+   Edited since, not re-recorded: when Party_menu moved its party.edge,
+   party.double_selected1 and party.double_selected2 boxes (the double battle
+   layout), the log's two subscribes were given the new boxes by hand. The
+   measurements the log holds under those three ids are still the old boxes';
+   this walk never opens the party, so no step of it turns on them. The next
+   re-record replaces them. *)
 
 open Frlg_checkpoints
 

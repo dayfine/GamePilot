@@ -39,9 +39,7 @@ val min_mail_lavender : float
 (** {1 Readers} *)
 
 val layout : Effects.measurements -> layout option
-(** The party menu's layout; [None] when it does not show. The double layout is
-    unverified: written from pokefirered's window templates, with no capture of
-    it yet. *)
+(** The party menu's layout; [None] when it does not show. *)
 
 val party_menu : Effects.measurements -> bool
 (** Either layout shows. *)
