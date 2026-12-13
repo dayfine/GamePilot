@@ -1,0 +1,52 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "05-grind-mr-mime",
+    "title": "Grinding, part 2 (pre-E4, repeats): MIMIEN to Lv 33 + Recycle on Pokemon Tower 5F",
+    "start": {"map": "PokemonTower_5F", "tiles": [[10, 9]], "facing": "east"},
+    "events": [
+      {
+        "id": "grind_mimien_tower_round",
+        "time_limit_s": 1200,
+        "kind": "game_action",
+        "action": "grind",
+        "args": {
+          "species": "mr-mime",
+          "target_level": 33,
+          "learn_move": "recycle",
+          "learn_slot": 1,
+          "sweeper": "blastoise",
+          "sweeper_moves": [3, 2],
+          "strategy": "pokemon_tower_5f_round",
+          "max_battles": 250,
+          "round": true
+        },
+        "declared_after": {"map": "PokemonTower_5F", "tiles": [[10, 9]]},
+        "why": "one round of switch-grinding MIMIEN on Pokemon Tower 5F, ending on the PurifiedZone pad (10, 9) to save"
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Pre-E4 route: repeating rounds on Pokemon Tower 5F, saving on the PurifiedZone pad after each round until MIMIEN reaches Lv 33 and knows Recycle.",
+    "retries": 2,
+    "repeat": {
+      "until": {
+        "knows": [
+          {"species": "mr-mime", "moves": ["recycle"]}
+        ],
+        "levels": [
+          {"species": "mr-mime", "min": 33}
+        ]
+      },
+      "max_rounds": 45
+    },
+    "postconditions": {
+      "position": {"map": "PokemonTower_5F", "tiles": [[10, 9]]},
+      "party_includes": ["blastoise", "mr-mime", "farfetchd"],
+      "money": {"spent": 0}
+    }
+  }
+}
