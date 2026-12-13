@@ -10,6 +10,18 @@
   gamepilot.engine_run))
 
 (test
+ (name test_aim_leg)
+ (modules test_aim_leg)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.stick_walk
+  gamepilot.sv_walk
+  gamepilot.engine_run)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
  (name test_story_walk)
  (modules test_story_walk)
  (libraries

@@ -45,7 +45,12 @@ let waypoint_checks physics ?start ~confirm waypoints =
   in
   snd (List.fold_left go (start, []) waypoints)
 
-let route physics ?start ~confirm waypoints =
+(* An aim point's confirm is one map check of where its hold got to
+   ({!Steered_route}), not a confirm arrival's tries. *)
+let planned_checks ~aim (w : Leg.waypoint) =
+  if List.mem w.name aim then 1 else Confirm_arrival.tries
+
+let route physics ?start ?(aim = []) ~confirm waypoints =
   let legs = waypoint_checks physics ?start ~confirm waypoints in
   let start_checks = if Option.is_some start then 0 else far_start_checks in
   let rejoin = leg_checks physics ~confirm:false ~distance:0. in
@@ -53,7 +58,7 @@ let route physics ?start ~confirm waypoints =
     List.filter (fun (w : Leg.waypoint) -> List.mem w.name confirm) waypoints
   in
   {
-    planned = List.length confirms * Confirm_arrival.tries;
+    planned = List.fold_left (fun n w -> n + planned_checks ~aim w) 0 confirms;
     clean = start_checks + List.fold_left ( + ) 0 legs;
     per_restart = after_battle_checks + rejoin + List.fold_left max 0 legs;
     restarts = Map_walk.max_resumes * List.length waypoints;
@@ -64,6 +69,7 @@ let of_plan_route ~by ({ start; waypoints; _ } : Sv_rules.Walk_args.route) =
     (fun physics ->
       route physics
         ?start:(Option.map Plan_route.of_point start)
+        ~aim:(Plan_route.aim_names waypoints)
         ~confirm:(Plan_route.confirm_names waypoints)
         (List.map Plan_route.of_waypoint waypoints))
     (Map_walk.physics_of (Plan_route.of_travel by))

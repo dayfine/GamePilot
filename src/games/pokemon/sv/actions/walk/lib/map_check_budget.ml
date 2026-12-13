@@ -1,5 +1,5 @@
-(* Twenty checks of about 7.5 s each: two and a half minutes of map screens. *)
-let per_walk = 20
+(* Forty checks of about 7.5 s each: five minutes of map screens. *)
+let per_walk = 40
 
 type t = { mutable used : int }
 
