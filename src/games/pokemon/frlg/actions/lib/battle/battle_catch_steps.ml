@@ -26,7 +26,7 @@ let default_config : config =
   }
 
 let config_for (policy : CS.policy) =
-  { default_config with medicines = policy.medicines }
+  { default_config with medicines = policy.medicines @ policy.revives }
 
 type tracker = {
   mutable subscribed : bool;
@@ -193,23 +193,41 @@ let medicine_used ~log tr name held =
 
 (* None held: back on the action menu with no turn used, the next medicine
    (or no heal) chosen there. *)
+let medicine_outcome ~log tr name = function
+  | Ok (Battle_medicine.Used { held }) ->
+      medicine_used ~log tr name held;
+      Ok CR.Done
+  | Ok Battle_medicine.Not_held ->
+      log ("FRLG catch: " ^ name ^ " ran out: none in the Items pocket");
+      set_count tr name (Some 0);
+      Ok CR.Not_held
+  | Error cause -> Error (Pokemon_engine.Failure.cause_to_string cause)
+
 let execute_medicine ~log use_medicine tr name =
   log (Printf.sprintf "FRLG catch: Bag -> %s on slot %d" name tr.active_slot);
   tr.last_action_was_throw <- false;
-  match use_medicine name with
-  | Ok (Battle_medicine.Used { held }) -> Ok (medicine_used ~log tr name held)
-  | Ok Battle_medicine.Not_held ->
-      log ("FRLG catch: " ^ name ^ " ran out: none in the Items pocket");
-      Ok (set_count tr name (Some 0))
-  | Error cause -> Error (Pokemon_engine.Failure.cause_to_string cause)
+  medicine_outcome ~log tr name (use_medicine name)
+
+(* A revive on the fainted member's row of the battle's party list, which is
+   in battle order; the member stays off the field. *)
+let execute_revive ~log use_revive tr ~item ~slot =
+  match find_battle_index tr slot with
+  | None -> Error (Printf.sprintf "unknown party slot %d" slot)
+  | Some idx ->
+      log
+        (Printf.sprintf "FRLG catch: revive on slot %d (pos %d) with %s" slot
+           (idx + 1) item);
+      tr.last_action_was_throw <- false;
+      medicine_outcome ~log tr item (use_revive ~row:(idx + 1) item)
 
 let done_ = Result.map (fun () -> CR.Done)
 
-let execute_command ~log battle use_medicine cfg tr = function
+let execute_command ~log battle (use_medicine, use_revive) cfg tr = function
   | CS.Use_move move_slot -> execute_move ~log battle tr move_slot
   | CS.Switch_to slot -> execute_switch ~log battle tr slot
   | CS.Throw_ball name -> done_ (execute_throw ~log battle cfg tr name)
-  | CS.Use_medicine name -> done_ (execute_medicine ~log use_medicine tr name)
+  | CS.Use_medicine name -> execute_medicine ~log use_medicine tr name
+  | CS.Revive { item; slot } -> execute_revive ~log use_revive tr ~item ~slot
   | CS.Heal_active -> Error "FRLG heals by name (medicines): nothing pressed"
   | CS.Pause_for_user _ -> Ok CR.Done
 
@@ -222,10 +240,13 @@ let send_in ~log (battle : _ B.game_steps) tr slot =
   | Ok false -> Error (Printf.sprintf "could not send in party slot %d" slot)
   | Error _ as e -> e
 
-let make ?battle ?use_medicine ?catch_end ?(log = ignore) cfg : CR.game_steps =
+let make ?battle ?use_medicine ?use_revive ?catch_end ?(log = ignore) cfg :
+    CR.game_steps =
   let battle = Option.value ~default:(BS.make ~log ()) battle in
   let use_medicine =
     Option.value ~default:(Battle_medicine.use_on_active ~log) use_medicine
+  and use_revive =
+    Option.value ~default:(Battle_medicine.use_on_row ~log) use_revive
   in
   let catch_end =
     Option.value ~default:(Battle_catch_end.on_console ~log) catch_end
@@ -248,6 +269,6 @@ let make ?battle ?use_medicine ?catch_end ?(log = ignore) cfg : CR.game_steps =
     (find_battle_index tr cfg.initial_active_slot);
   {
     next_event = next_event ~log battle cfg tr;
-    execute = execute_command ~log battle use_medicine cfg tr;
+    execute = execute_command ~log battle (use_medicine, use_revive) cfg tr;
     send_in = send_in ~log battle tr;
   }

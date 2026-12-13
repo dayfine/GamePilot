@@ -60,8 +60,8 @@ type t = {
   fallback_status_misses : int;
       (** As [status_misses], for [fallback_status_setter]'s move. *)
   medicines_left : (string * int) list;
-      (** How many of each HP medicine the Bag holds now, by name, as the game's
-          steps count them; a name not listed has none. *)
+      (** How many of each HP medicine and revive the Bag holds now, by name, as
+          the game's steps count them; a name not listed has none. *)
   moves_out : (int * int) list;
       (** [(party slot, move slot)] pairs the game would not use in this battle
           (no PP left, read when the move was chosen): the policy never picks
@@ -227,6 +227,11 @@ type policy = {
           Max Potion): once the active member is at half HP or below, the first
           one [medicines_left] still holds heals it, before any switch or the
           wall's heal move. [[]] keeps the move and {!Heal_active}. *)
+  revives : string list;
+      (** Revives by name in the order preferred (Max Revive, then Revive): the
+          first one held brings back a fainted [wall] meant for the balls, or a
+          fainted [chip_plan] member whose move is the chip wanted ({!Revive}).
+          [[]] revives no one. *)
   heal_reserve : int option;
       (** Once the foe is ready for balls, no heal or survival switch while more
           members can fight than this reserve: a faint brings the next in for no
@@ -252,9 +257,16 @@ type command =
   | Heal_active  (** Use a healing item on the active party member. *)
   | Use_medicine of string
       (** Use the named medicine from the Bag on the active member. *)
+  | Revive of { item : string; slot : int }
+      (** Use the named revive from the Bag on the fainted party [slot]: one
+          turn, the member stays off the field. *)
   | Pause_for_user of string
       (** Stop automation safely and hand control back to the player: only at
           [max_turns] or [max_balls]. *)
 
 val describe_command : command -> string
 (** Short human-readable description of a {!command} for logs. *)
+
+val standing_after : command -> int list -> int list
+(** The fainted slots after a command carried out: a {!Revive}d slot leaves
+    them. *)

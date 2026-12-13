@@ -12,6 +12,7 @@ type command = Catch_state.command =
   | Throw_ball of string
   | Heal_active
   | Use_medicine of string
+  | Revive of { item : string; slot : int }
   | Pause_for_user of string
 [@@deriving show]
 
@@ -67,6 +68,7 @@ let pair_policy : Catch_state.policy =
     medicines = [];
     heal_reserve = None;
     lasting_status_move = Some 2;
+    revives = [];
     chip_plan = None;
   }
 

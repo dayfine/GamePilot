@@ -130,8 +130,8 @@ let catch_mode ~where ~options (c : Capture_plan.t) args =
   | None | Some "throw_only" -> Ok Throw_only
   | Some "phase1" ->
       let* slots = Catch_slots.phase1 ~where args in
-      let* medicines = Catch_medicines.of_args ~where args in
-      wrap (Catch_policies.phase1_policy ~ball_name ~max_balls ~medicines slots)
+      let* bag = Catch_medicines.bag_of_args ~where args in
+      wrap (Catch_policies.phase1_policy ~ball_name ~max_balls ~bag slots)
   | Some "phase2" ->
       let* slots = Catch_slots.phase2 ~where args in
       wrap (Catch_policies.phase2_policy ~ball_name ~max_balls slots)
