@@ -70,11 +70,16 @@ let entry_on ~row ~name : Pokedex_entry.entry option =
       | _ -> Some Seen)
   | Ok (No_match _) | Error _ -> None
 
+(* A B pressed as the list comes back from an entry is dropped (console B,
+   2026-12-12-02-roamer-catch-testing-4: the list stayed after it), so B
+   again until the contents show. *)
+let close_presses = 3
+let close_cooldown_ms = 1000
+
 let close_list ~log () =
-  M.press Wire.B;
-  ignore
-    (M.await_screen ~code:"not_closed" "the Pokedex's contents"
-       Pokedex_list.contents_shown);
+  M.press_until ~max_presses:close_presses ~code:"not_closed"
+    "the Pokedex's contents" Wire.B ~cooldown_ms:close_cooldown_ms
+    Pokedex_list.contents_shown;
   Switch.Switch_presses.wait settle_ms;
   M.press Wire.B;
   M.await_fade_in ~code:"not_closed" "the overworld after the Pokedex";
