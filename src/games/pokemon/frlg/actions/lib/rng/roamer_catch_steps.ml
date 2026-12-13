@@ -27,12 +27,13 @@ let roamer_route ~log ~species () =
       log ("Roamer: " ^ Pokemon_engine.Failure.cause_to_string cause);
       None
 
-let find_roamer ~log ~fly_slot ~species () : Roamer_catch.found =
+let find_roamer ~log ~fly_slot ~species ~from_fly_spot : Roamer_catch.found =
   let reading = ref None in
   let config : Roamer_search.config =
     { fly_slot; repels = []; roamer_route = Some (roamer_route ~log ~species) }
   in
-  if not (Roamer_search.search ~log config ~reading ()) then No_battle
+  if not (Roamer_search.search ~from_fly_spot ~log config ~reading ()) then
+    No_battle
   else
     match !reading with
     | Some { verdict = Shiny.Shiny; _ } ->

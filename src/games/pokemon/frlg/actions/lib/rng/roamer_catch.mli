@@ -20,9 +20,9 @@ type game_steps = {
   ball_row : string -> (int option, Pokemon_engine.Failure.cause) result;
       (** From the overworld and back: the ball's row in the Poké Balls pocket
           ([None]: not held). *)
-  find_roamer : unit -> found;
-      (** Fly to Celadon City and turn in Route 7's grass, no Repel, until a
-          battle that is not one of Route 7's wild species. *)
+  find_roamer : from_fly_spot:bool -> found;
+      (** Fly to Celadon City (not [from_fly_spot]: already there) and turn in
+          Route 7's grass, no Repel, until a battle not of Route 7's species. *)
   catch :
     ball_row:int ->
     Pokemon_catch.Catch_state.policy ->

@@ -5,7 +5,7 @@ type found = Shiny_intro | Unread_intro | Plain_intro | No_battle
 type game_steps = {
   read_lead : unit -> (Room_policy.member, Pokemon_engine.Failure.cause) result;
   ball_row : string -> (int option, Pokemon_engine.Failure.cause) result;
-  find_roamer : unit -> found;
+  find_roamer : from_fly_spot:bool -> found;
   catch : ball_row:int -> Pokemon_catch.Catch_state.policy -> CR.outcome;
   foe_fled : unit -> bool;
   status_move_out : unit -> bool;
@@ -105,7 +105,7 @@ let rec catch steps (plan : Roamer_catch_plan.t) ~party ~row ~fled moves =
   | CR.Foe_ended _ when steps.foe_fled () && fled < plan.lost_battles ->
       steps.log
         (Printf.sprintf "%s (%d of %d)." fled_line (fled + 1) plan.lost_battles);
-      let* () = found steps (steps.find_roamer ()) in
+      let* () = found steps (steps.find_roamer ~from_fly_spot:false) in
       catch steps plan ~party ~row ~fled:(fled + 1) moves
   | outcome ->
       fail "roamer_catch_lost" "%s: reload the save and try again"
@@ -118,5 +118,7 @@ let run steps (plan : Roamer_catch_plan.t) ~party =
     let* lead = steps.read_lead () in
     let* moves = catcher_moves plan lead in
     let* row = ball_row steps plan in
-    let* () = found steps (steps.find_roamer ()) in
+    let* () =
+      found steps (steps.find_roamer ~from_fly_spot:plan.from_fly_spot)
+    in
     catch steps plan ~party ~row ~fled:0 moves

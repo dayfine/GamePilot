@@ -11,6 +11,7 @@ type t = {
   chip_above : float;
   medicines : string list;
   status_cures : string list;
+  from_fly_spot : bool;
   lost_battles : int;
 }
 
@@ -56,6 +57,7 @@ let read ~options ~where args =
   let* medicines = medicines ~where args in
   let* status_cures = Catch_medicines.status_cures_of_args ~where args in
   let* lost_battles = lost_battles ~where args in
+  let* from_fly_spot = J.bool_or ~where ~default:false "from_fly_spot" args in
   let* chip_above = chip_above ~where args in
   let* status_move = J.string ~where "status_move" args in
   let* chip_move = J.string ~where "chip_move" args in
@@ -76,6 +78,7 @@ let read ~options ~where args =
     medicines;
     status_cures;
     lost_battles;
+    from_fly_spot;
   }
 
 let decode ?(options = Run_options.none) args =

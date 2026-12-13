@@ -43,9 +43,10 @@
           "chip_move": "night-shade",
           "status_move": "hypnosis",
           "chip_above_percent": 67,
-          "medicines": ["full-restore", "max-potion", "hyper-potion"]
+          "medicines": ["full-restore", "max-potion", "hyper-potion"],
+          "from_fly_spot": true
         },
-        "why": "Haunter's level and moves and the ball's row read first; then Route 7's east gate with no Repel (a Lv 100 lead's Repel keeps the Lv 50 roamer off too), Route 7's wild ones fled. Mean Look; Night Shade only above 67% HP, which the roamer survives; Hypnosis until asleep, again when it wakes; then Luxury Balls. Any other end fails, and the retry reloads the save."
+        "why": "Haunter's level and moves and the ball's row read first; then, from the fly spot fly_celadon landed on (no second Fly), Route 7's east gate with no Repel (a Lv 100 lead's Repel keeps the Lv 50 roamer off too), Route 7's wild ones fled. Mean Look; Night Shade only above 67% HP, which the roamer survives; Hypnosis until asleep, again when it wakes; then Luxury Balls. A roamer that fled is hunted again (its HP kept); a Roar, or Hypnosis out of PP, fails and the retry reloads the save."
       }
     ]
   },

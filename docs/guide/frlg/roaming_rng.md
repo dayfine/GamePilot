@@ -113,7 +113,7 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 | 03-leave-celio | From Celio's west, the Sapphire not handed over: the Seagallop to Vermilion, saved there |
 | 04-back-to-celio | From anywhere outdoors in Kanto: Fly to Vermilion, the Seagallop to One Island, below Celio |
 
-<!-- plans: 72306a9fd8dc -->
+<!-- plans: 01b2d6837f7c -->
 <!-- /generated -->
 
 1. **Target search:** finds the earliest shiny advance between 3300 and 8000 for your TID and SID

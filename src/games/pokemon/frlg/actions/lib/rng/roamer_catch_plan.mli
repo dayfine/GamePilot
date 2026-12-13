@@ -21,6 +21,9 @@ type t = {
   status_cures : string list;
       (** Cures for the catcher's status, by slug ({!Catch_medicines}): Spark's
           paralysis lets the roamer move first, and its Roar ends the battle. *)
+  from_fly_spot : bool;
+      (** The event before landed on Celadon City's fly spot: the first search
+          does not fly there again. *)
   lost_battles : int;
       (** Flights before the catch fails for a reload: a roamer that fled is
           hunted again, its HP and status kept (a Roar always reloads). *)
@@ -37,10 +40,10 @@ val decode :
   ?options:Run_options.t ->
   Json_field.obj ->
   (t, Pokemon_engine.Failure.cause) result
-(** ["catcher"], ["catcher_level"] (1-100), ["trap_move"], ["chip_move"],
-    ["status_move"] (slugs), ["chip_above_percent"] (1-99, default 67), optional
-    ["medicines"], ["status_cures"] ({!Catch_medicines}), ["lost_battles"] (0 or
-    more), and {!Capture_plan.read}'s fields with [--options] applied. *)
+(** The plan's fields as {!t} names them (["chip_above_percent"] 1-99, default
+    67; ["catcher_level"] 1-100; optional ["medicines"], ["status_cures"],
+    ["lost_battles"] and ["from_fly_spot"]), and {!Capture_plan.read}'s fields
+    with [--options] applied. *)
 
 val moves : t -> string list -> (moves, string) result
 (** The slots of the plan's moves among the catcher's known moves, in order;

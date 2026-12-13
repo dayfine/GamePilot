@@ -23,8 +23,12 @@ let options pairs =
   Result.get_ok
     (Run_options.check [ Static_targets.roamer_target_declared ] pairs)
 
-let plan ?(pairs = []) () =
-  match Roamer_catch_plan.decode ~options:(options pairs) (obj args) with
+let plan ?(pairs = []) ?(extra = "") () =
+  let json =
+    if extra = "" then args
+    else String.sub args 0 (String.length args - 1) ^ ", " ^ extra ^ "}"
+  in
+  match Roamer_catch_plan.decode ~options:(options pairs) (obj json) with
   | Ok p -> p
   | Error c -> assert_failure (Pokemon_engine.Failure.cause_to_string c)
 
@@ -146,8 +150,8 @@ let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
           did "ball";
           Ok row);
       find_roamer =
-        (fun () ->
-          did "find";
+        (fun ~from_fly_spot ->
+          did (if from_fly_spot then "find from the fly spot" else "find");
           found);
       catch =
         (fun ~ball_row _ ->
@@ -170,12 +174,12 @@ let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
   (f, steps)
 
 let run ?lead_moves ?lead_level ?row ?found ?outcome ?outcomes ?fled ?status_out
-    () =
+    ?extra () =
   let f, steps =
     fake ?lead_moves ?lead_level ?row ?found ?outcome ?outcomes ?fled
       ?status_out ()
   in
-  (f, Roamer_catch.run steps (plan ()) ~party:4)
+  (f, Roamer_catch.run steps (plan ?extra ()) ~party:4)
 
 let code = function
   | Ok () -> "ok"
@@ -219,6 +223,28 @@ let run_tests =
     ( "a plain intro repeats" >:: fun _ ->
       let _, r = run ~found:Plain_intro () in
       assert_that (code r) (equal_to "roamer_not_shiny") );
+    ( "from_fly_spot: the first search does not fly, a later one does"
+    >:: fun _ ->
+      let f, _ =
+        run ~extra:{|"from_fly_spot": true|} ~fled:true
+          ~outcomes:
+            [ CR.Foe_ended CR.empty_summary; CR.Caught CR.empty_summary ]
+          ()
+      in
+      steps_are
+        [
+          "lead";
+          "ball";
+          "find from the fly spot";
+          "catch row 2";
+          "find";
+          "catch row 2";
+          "finish";
+          "star 5";
+        ]
+        f );
+    ( "from_fly_spot is false by default" >:: fun _ ->
+      assert_that (plan ()).from_fly_spot (equal_to false) );
     ( "the plan's lost_battles" >:: fun _ ->
       assert_that (plan ()).lost_battles (equal_to 2) );
     ( "a flight: hunted again, then caught, no reload" >:: fun _ ->

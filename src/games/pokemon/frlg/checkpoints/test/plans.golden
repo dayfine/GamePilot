@@ -3775,7 +3775,7 @@ no repeat
 frlg 02-roamer-catch from anywhere outdoors: 3 game_action
 fly_celadon: [fly] game_action {"town":"CeladonCity"}
 haunter_lead: [party_swap] game_action {"species":"haunter","target_slot":1}
-catch_roamer: [roamer_catch] game_action {"species":"raikou","species_option":"target","ball":"luxury-ball","balls":60,"catcher":"haunter","catcher_level":100,"trap_move":"mean-look","chip_move":"night-shade","status_move":"hypnosis","chip_above_percent":67,"medicines":["full-restore","max-potion","hyper-potion"]} time_limit_s 3600
+catch_roamer: [roamer_catch] game_action {"species":"raikou","species_option":"target","ball":"luxury-ball","balls":60,"catcher":"haunter","catcher_level":100,"trap_move":"mean-look","chip_move":"night-shade","status_move":"hypnosis","chip_above_percent":67,"medicines":["full-restore","max-potion","hyper-potion"],"from_fly_spot":true} time_limit_s 3600
 retries 0
 postconditions:
 none
