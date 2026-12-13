@@ -1632,7 +1632,7 @@ let step (event : Sv_engine.Plan.event) =
   match event.kind with
   | Save -> Saved
   | Game action -> Own action
-  | Talk | Answer _ | Scene | Named_action _ -> Other
+  | Talk | Answer _ | Scene | Named_action _ | Branch _ -> Other
 
 let catch_tutorial_plan _ =
   let plan =

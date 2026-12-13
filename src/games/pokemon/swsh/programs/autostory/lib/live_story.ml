@@ -66,7 +66,7 @@ let run_builtin menu_steps mash_steps dialogue (event : Swsh_engine.Plan.event)
   | Talk -> Mash_control.talk mash_steps ~timeout_ms:default_mash_timeout_ms
   | Answer yes -> Live_dialogue.answer dialogue ~prompt_name:event.way ~yes
   | Scene -> Live_dialogue.scene dialogue ~objective_name:event.way
-  | Named_action _ | Game _ ->
+  | Named_action _ | Branch _ | Game _ ->
       Error (Engine_run.Failure.cause ~repeats:true "unsupported" event.id)
 
 let empty_new_game : New_game.screen =

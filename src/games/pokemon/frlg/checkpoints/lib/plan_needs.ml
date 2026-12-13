@@ -4,19 +4,15 @@ open Need
 
 type acc = {
   members : (string * string) list;
-      (** needed, with the action; newest first *)
   brought : string list;
   money : (int * string) list;
-  items : (string * string) list;  (** needed, one per use *)
-  bought : (string * int) list;  (** bought or picked up, not yet used *)
-  knows : (string * string) list;  (** field move, action; newest first *)
-  badges : (string * string) list;  (** badge, action; newest first *)
+  items : (string * string) list;
+  bought : (string * int) list;
+  knows : (string * string) list;
+  badges : (string * string) list;
   deposits : (string * string) list;
-      (** the save's members stored, with the action; newest first *)
   without_mail : string option;
-      (** the first action storing the member holding no Mail *)
   capture_extras : Need.t list;
-      (** RNG and capture needs ({!Capture_needs.add_extra}), newest first *)
 }
 
 let empty =
@@ -33,8 +29,6 @@ let empty =
     capture_extras = [];
   }
 
-(* Any member that knows Cut cuts, and the first that knows Fly flies: some
-   member must know the move. *)
 let field_move_users = A.Action_args.field_move_users
 
 let use_move action acc move =
@@ -60,7 +54,6 @@ let use_action_member action acc = function
   | A.Action_args.Species s -> use_member action acc s
   | A.Action_args.Slot _ -> acc
 
-(* A member the save holds, stored: it must hold no Mail. *)
 let deposit action acc species =
   if List.mem species acc.brought || List.mem_assoc species acc.deposits then
     acc
@@ -144,15 +137,12 @@ let of_capture ~explicit_balls ~mode action acc (plan : A.Capture_plan.t) =
   let acc = use_items action acc plan.ball count in
   match plan.target with Species s -> bring [ s ] acc | Uncaught _ -> acc
 
-(* duplicate_item takes nothing from the bag: it copies the item slot 1 holds,
-   given before it, so an item picked up for it is not counted twice. A round gives one Retro Mail and starts only with two on the row
-   (Item_duplication.min_mail): count + 1 in the bag at the start. *)
+(* duplicate_item needs rounds + min_mail - 1 Retro Mail in the bag. *)
 let of_duplicate action acc (member, (plan : A.Item_duplication.plan)) =
   let acc = use_action_member action acc member in
   use_items action acc "retro-mail"
     (plan.rounds + A.Item_duplication.min_mail - 1)
 
-(* A Rare Candy or a stone; an evolution brings [into] for later actions. *)
 let evolve ?into item action acc member =
   let acc = use_item action (use_action_member action acc member) item in
   bring (Option.to_list into) acc
@@ -160,7 +150,6 @@ let evolve ?into item action acc member =
 let decode_error ~where (cause : Pokemon_engine.Failure.cause) =
   where ^ cause.detail
 
-(* The plan is read before the member, as the pair that raised read them. *)
 let decode_duplicate ~options ~where args =
   let ( let* ) = Json_field.( let* ) and ( let+ ) = Json_field.( let+ ) in
   let* plan = A.Mail_glitch_use.duplication_plan ~options ~where args in
@@ -268,33 +257,44 @@ let party_needs before acc =
 
 let money_needs before acc =
   let total = List.fold_left (fun s (n, _) -> s + n) 0 acc.money in
-  let for_ = String.concat ", " (List.rev_map snd acc.money) in
   Promised_needs.money before
-  @ if total > 0 then [ Money_at_least { amount = total; for_ } ] else []
-
-(* One more use of the item, the first use's action kept. *)
-let count_use l (item, for_) =
-  match List.assoc_opt item l with
-  | Some (n, f) -> (item, (n + 1, f)) :: List.remove_assoc item l
-  | None -> (item, (1, for_)) :: l
+  @
+  if total > 0 then
+    [
+      Money_at_least
+        {
+          amount = total;
+          for_ = String.concat ", " (List.rev_map snd acc.money);
+        };
+    ]
+  else []
 
 let item_needs before acc =
-  let counted = List.fold_left count_use [] (List.rev acc.items) in
+  let count_use l (item, for_) =
+    match List.assoc_opt item l with
+    | Some (n, f) -> (item, (n + 1, f)) :: List.remove_assoc item l
+    | None -> (item, (1, for_)) :: l
+  in
   Promised_needs.items before
   @ List.rev_map
       (fun (item, (count, for_)) -> Item_at_least { item; count; for_ })
-      counted
+      (List.fold_left count_use [] (List.rev acc.items))
 
 let needs ?(options = Run_options.none) stocks ~before (plan : P.t) =
   let step acc e = Result.bind acc (fun acc -> event ~options stocks acc e) in
-  Result.map
-    (fun acc ->
-      let place =
-        match plan.checkpoint.start with
-        | Some (Grid { map; _ }) -> [ Place map ]
-        | Some (Anywhere place_class) -> [ Anywhere_start place_class ]
-        | _ -> []
-      in
-      party_needs before acc @ money_needs before acc @ item_needs before acc
-      @ place)
-    (List.fold_left step (Ok empty) plan.checkpoint.events)
+  let events =
+    P.resolve_branches
+      ~flag_holds:(A.Skip_conditions.option_holds options)
+      plan.checkpoint.events
+  in
+  let place =
+    match plan.checkpoint.start with
+    | Some (Grid { map; _ }) -> [ Place map ]
+    | Some (Anywhere p) -> [ Anywhere_start p ]
+    | _ -> []
+  in
+  let all acc =
+    party_needs before acc @ money_needs before acc @ item_needs before acc
+    @ place
+  in
+  Result.map all (List.fold_left step (Ok empty) events)

@@ -112,15 +112,6 @@ let of_pokemon_action : Pa.t -> change = function
   | Battle _ | Train _ -> Battles
   | New_game -> Unknown
 
-let exact_changes ~options (e : P.event) =
-  match (e.kind, e.way) with
-  | Named_action args, Some action -> of_named ~options action args
-  | Named_action _, None -> [ Unknown ]
-  | Game action, _ -> [ of_pokemon_action action ]
-  | (Talk | Answer _ | Save), _ -> [ Keeps ]
-  (* A scene may hold a battle the plan does not name. *)
-  | Scene, _ -> [ Battles ]
-
 (* An event that may not have run: an exact change only bounds what moved. *)
 let maybe = function
   | Removes [] -> Keeps
@@ -128,7 +119,18 @@ let maybe = function
   | Swaps (a, b) -> From_slot (min a b)
   | (Keeps | Battles | From_slot _ | From_species _ | Unknown) as c -> c
 
-let of_event ~options (e : P.event) =
+let rec exact_changes ~options (e : P.event) =
+  match (e.kind, e.way) with
+  | Named_action args, Some action -> of_named ~options action args
+  | Named_action _, None -> [ Unknown ]
+  | Game action, _ -> [ of_pokemon_action action ]
+  | (Talk | Answer _ | Save), _ -> [ Keeps ]
+  (* A scene may hold a battle the plan does not name. *)
+  | Scene, _ -> [ Battles ]
+  | Branch { then_; else_; _ }, _ ->
+      List.map maybe (List.concat_map (of_event ~options) (then_ @ else_))
+
+and of_event ~options (e : P.event) =
   let changes = exact_changes ~options e in
   if e.skip_if = [] then changes else List.map maybe changes
 

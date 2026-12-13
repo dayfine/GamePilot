@@ -7,15 +7,71 @@ let route_dir ~plan_dir route =
 let route_manifest ~plan_dir route =
   Filename.concat (Filename.concat plan_dir routes_subdir) (route ^ ".json")
 
+let rec collect_strings path field acc = function
+  | [] -> Ok (List.rev acc)
+  | `String s :: rest -> collect_strings path field (s :: acc) rest
+  | _ :: _ ->
+      Error (Printf.sprintf "%s: %s must be a list of strings" path field)
+
+let decode_string_list path field = function
+  | `List items -> collect_strings path field [] items
+  | _ ->
+      Error (Printf.sprintf "%s: %s must be a JSON array of strings" path field)
+
+let decode_overlays path fields =
+  match List.assoc_opt "overlays" fields with
+  | None -> Ok []
+  | Some raw -> decode_string_list path "overlays" raw
+
+let decode_checkpoints path fields =
+  match List.assoc_opt "checkpoints" fields with
+  | None -> Error (path ^ ": route manifest object needs \"checkpoints\"")
+  | Some raw -> decode_string_list path "checkpoints" raw
+
+let decode_manifest_object path fields =
+  let ( let* ) = Result.bind in
+  let* overlays = decode_overlays path fields in
+  let* ids = decode_checkpoints path fields in
+  Ok (overlays, ids)
+
+let decode_route_manifest path = function
+  | `List _ as arr ->
+      Result.map
+        (fun ids -> ([], ids))
+        (decode_string_list path "route manifest" arr)
+  | `Assoc fields -> decode_manifest_object path fields
+  | _ ->
+      Error
+        (path
+       ^ ": route manifest must be a JSON array or {\"overlays\", \
+          \"checkpoints\"}")
+
+let load_route_manifest ~plan_dir route =
+  let ( let* ) = Result.bind in
+  let path = route_manifest ~plan_dir route in
+  let* json = Repo_io.File_io.result (fun () -> Yojson.Basic.from_file path) in
+  decode_route_manifest path json
+
+let route_overlays ~plan_dir route =
+  match load_route_manifest ~plan_dir route with
+  | Ok (overlays, _) -> overlays
+  | Error _ -> []
+
+let first_existing ~plan_dir dirs id =
+  let file r = Filename.concat (route_dir ~plan_dir r) (id ^ plan_suffix) in
+  List.find_map
+    (fun r ->
+      let p = file r in
+      if Sys.file_exists p then Some p else None)
+    dirs
+
 let plan_file_for ~route ~plan_dir id =
   let base = Filename.concat plan_dir (id ^ plan_suffix) in
   match route with
   | None -> base
   | Some r ->
-      let override =
-        Filename.concat (route_dir ~plan_dir r) (id ^ plan_suffix)
-      in
-      if Sys.file_exists override then override else base
+      let dirs = r :: route_overlays ~plan_dir r in
+      Option.value (first_existing ~plan_dir dirs id) ~default:base
 
 let plan_file ~plan_dir id = plan_file_for ~route:None ~plan_dir id
 
@@ -38,22 +94,10 @@ let check_files_exist ~route ~plan_dir path ids =
   | Some id ->
       Error (Printf.sprintf "%s: missing plan file for checkpoint %S" path id)
 
-let decode_route_ids path json =
-  match json with
-  | `List items ->
-      let rec go acc = function
-        | [] -> Ok (List.rev acc)
-        | `String id :: rest -> go (id :: acc) rest
-        | _ :: _ -> Error (path ^ ": route manifest must be a list of strings")
-      in
-      go [] items
-  | _ -> Error (path ^ ": route manifest must be a JSON array of checkpoint ids")
-
 let route_ids ~plan_dir route =
   let ( let* ) = Result.bind in
   let path = route_manifest ~plan_dir route in
-  let* json = Repo_io.File_io.result (fun () -> Yojson.Basic.from_file path) in
-  let* ids = decode_route_ids path json in
+  let* _overlays, ids = load_route_manifest ~plan_dir route in
   let* ids = check_unique_ids path ids in
   check_files_exist ~route ~plan_dir path ids
 

@@ -287,9 +287,88 @@ let time_limit_cases =
       "into_forest: walk north until forest_sign => Forest time_limit_s 600";
   ]
 
+let branch_event =
+  {|{"id": "choose", "kind": "branch", "when": "use_fast",
+     "then": [{"id": "fast_talk", "kind": "talk"}],
+     "else": [{"id": "slow_buy", "kind": "buy", "args": {"item": "bell"}}]}|}
+
+let run_branch ~flags events_json =
+  let plan = Result.get_ok (decode (toy_plan events_json)) in
+  let game, lines = toy_game ~flags () in
+  let status =
+    match Runner.run game plan.checkpoint with
+    | Ok () -> "passed"
+    | Error f -> Failure.to_string f
+  in
+  let ran =
+    List.filter (fun l -> not (String.starts_with ~prefix:"[Run]" l)) (lines ())
+  in
+  status ^ ": " ^ String.concat ", " ran
+
+let branch_cases =
+  [
+    case "branch decodes and prints both arms"
+      (fun () ->
+        decoded
+          (fun p -> Plan_text.event_named p "choose")
+          (toy_plan [ branch_event ]))
+      "choose: branch when use_fast { then: [fast_talk: talk]; else: \
+       [slow_buy: buy bell] }";
+    case "branch runs then arm when flag holds"
+      (fun () -> run_branch ~flags:[ "use_fast" ] [ branch_event ])
+      "passed: builtin fast_talk";
+    case "branch runs else arm when flag is false"
+      (fun () -> run_branch ~flags:[] [ branch_event ])
+      "passed: own buy bell";
+    case "branch rejects empty when"
+      (fun () ->
+        decoded
+          (fun _ -> "ok")
+          (toy_plan
+             [
+               {|{"id": "b", "kind": "branch", "when": "", "then": [{"id": "t", "kind": "talk"}]}|};
+             ]))
+      "toy.plan.json: checkpoint.events[0].when is empty.";
+    case "branch rejects both arms empty"
+      (fun () ->
+        decoded
+          (fun _ -> "ok")
+          (toy_plan
+             [ {|{"id": "b", "kind": "branch", "when": "f", "then": []}|} ]))
+      "toy.plan.json: checkpoint.events[0].branch has neither then nor else \
+       events.";
+    case "non-branch rejects when/then/else"
+      (fun () ->
+        decoded
+          (fun _ -> "ok")
+          (toy_plan [ {|{"id": "t", "kind": "talk", "when": "f"}|} ]))
+      "toy.plan.json: checkpoint.events[0].when/then/else are only valid on a \
+       \"branch\" event.";
+    case "branch rejects duplicate event id across arms"
+      (fun () ->
+        decoded
+          (fun _ -> "ok")
+          (toy_plan
+             [
+               {|{"id": "b", "kind": "branch", "when": "f",
+                  "then": [{"id": "dup", "kind": "talk"}],
+                  "else": [{"id": "dup", "kind": "talk"}]}|};
+             ]))
+      {|toy.plan.json: checkpoint.events[2].id "dup" repeats events[1].|};
+    case "branch checks missing_handler inside unchosen arm too"
+      (fun () ->
+        run_branch ~flags:[ "use_fast" ]
+          [
+            {|{"id": "b", "kind": "branch", "when": "use_fast",
+               "then": [{"id": "t", "kind": "talk"}],
+               "else": [{"id": "bad", "kind": "game_action", "action": "unknown_act"}]}|};
+          ])
+      {|cf event 1 (b): no handler for game action "unknown_act": |};
+  ]
+
 let () =
   Table_test.run "toy_game"
-    (decode_cases @ run_cases @ kept_cases @ time_limit_cases
+    (decode_cases @ run_cases @ kept_cases @ time_limit_cases @ branch_cases
     @ [
         case "a repeat: between rounds after each" repeat_rounds
           "2 rounds, 2 between";
