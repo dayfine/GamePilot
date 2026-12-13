@@ -1,0 +1,42 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own: the fork's checkpoint 33 without its barrage",
+    "notes": "For a save that cleared the Segin Squad's Star Barrage but not its boss: from 02.27's end walks to the gate, where the talk goes straight to Giacomo, and presses A through his battle and the talk after. Ends outside the base with the Dark crew's badge."
+  },
+  "checkpoint": {
+    "id": "13.02-giacomo-after-barrage",
+    "title": "Giacomo, with the Star Barrage already cleared",
+    "events": [
+      {
+        "id": "walk_to_gate",
+        "kind": "walk",
+        "why": "walk to the base's gate, just south-east of where 02.27 ends (read at (1232, 293) standing at its bars by hand; 6 px: from the west wall the walk stops 5 px short, at the bars), pushing on into it pressing A until the talk, as the fork's \"enter the base\" (a marker to the south-east, directional, spamming A)",
+        "args": {
+          "map": "west_province_one",
+          "by": "on_foot",
+          "end": "dialog",
+          "mode": "directional_spam_a",
+          "route": [
+            {
+              "name": "base_gate",
+              "to": [1232, 293],
+              "radius": 6
+            }
+          ]
+        }
+      },
+      {
+        "id": "boss_and_talk",
+        "kind": "mash_until_overworld",
+        "why": "A through the gate's talk, Giacomo's battle and his Starmobile's, the scene, the badge and the TM to the overworld: with the barrage already cleared the gate's talk goes straight to the boss, and the lead is far above his team, so A alone wins",
+        "args": {},
+        "time_limit_s": 900
+      }
+    ]
+  }
+}

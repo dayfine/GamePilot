@@ -1,0 +1,62 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "GamePilot's own: no fork checkpoint; the way back to a Team Star base left unbeaten",
+    "notes": "From Alfornada Gym's lobby, where 12.08 ends, walks out of the Gym and flies in two hops (West Province (Area One)'s central Pokecenter, then its North one) to where 02.26 starts, for the Segin Squad's base."
+  },
+  "checkpoint": {
+    "id": "13.01-fly-to-segin-base",
+    "title": "Fly back to the Segin Squad's base",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "the lobby's overworld before the map opens",
+        "args": {}
+      },
+      {
+        "id": "leave_gym",
+        "kind": "walk",
+        "why": "backward out of the Gym building, as 12.07 leaves it: the game refuses a fly from the lobby",
+        "args": {
+          "sticks": [
+            [0, 0, 1000],
+            [0, -1, 5200],
+            [0, 0, 3000]
+          ]
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "mash_until_overworld",
+        "why": "the overworld outside the Gym's door; B never starts a talk",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "fly_to_central",
+        "kind": "fly",
+        "why": "a first hop to West Province (Area One)'s central Pokecenter, the nearest one north: one long fly from Alfornada overshoots to Porto Marinada",
+        "args": {
+          "from": "alfornada_gym",
+          "to": "west_province_area_one_central_pokecenter"
+        }
+      },
+      {
+        "id": "fly_to_north",
+        "kind": "fly",
+        "why": "on to West Province (Area One) North's Pokecenter, just south-west of the Segin Squad's base",
+        "args": {
+          "from": "west_province_area_one_central_pokecenter",
+          "to": "west_province_area_one_north_pokecenter"
+        }
+      }
+    ]
+  }
+}
