@@ -35,6 +35,7 @@ let describe (d : Box_deposits.deposit) =
   Printf.sprintf "%s%s%s%s" d.species
     (match d.target with
     | Living_dex -> " to its slot"
+    | Living_dex_if_free -> " to its slot if free"
     | Slot s -> Printf.sprintf " to %d/%d" s.box s.pos)
     (match d.shiny with Some true -> " shiny" | _ -> "")
     (if d.caught then " caught" else "")

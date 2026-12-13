@@ -148,9 +148,14 @@ let deposit_to ctx targets to_ =
     | _ ->
         Error (Pokemon_engine.Failure.cause "bad_args" "to stores one member")
   in
-  match stored with
-  | Ok t -> ctx.party := after_deposit !(ctx.party) [ t ]
-  | Error cause -> raise (Menu_input.Action_failed cause)
+  match (stored, to_) with
+  | Ok t, _ -> ctx.party := after_deposit !(ctx.party) [ t ]
+  | Error { code = "deposit_slot_occupied" | "no_living_dex_slot"; detail; _ },
+    Deposit_target.Living_dex_if_free ->
+      ctx.log ("living-dex slot not free (" ^ detail ^ "): the PC's deposit.");
+      Pc_deposit.deposit_targets ~log:ctx.log targets;
+      ctx.party := after_deposit !(ctx.party) targets
+  | Error cause, _ -> raise (Menu_input.Action_failed cause)
 
 let facing ctx =
   Option.value (ctx.facing ()) ~default:Grid_geometry.Direction.North
@@ -220,5 +225,6 @@ let handlers ctx =
   @ Overworld_return.handlers ~log:ctx.log
   @ Talk_check.handlers ~log:ctx.log
   @ Story_pc.handlers ~log:ctx.log ~party:ctx.party
+  @ Daycare_leave.handlers ~log:ctx.log ~party:ctx.party
   @ Teach_move.handlers ~log:ctx.log
   @ [ ("fossil", fun _ _ -> Talk.answer ~log:ctx.log ~yes:true ()) ]
