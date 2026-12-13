@@ -1,0 +1,111 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 039, PokemonSV_AutoStory_Segment_18.cpp (checkpoint 39), sections 1 and 2",
+    "notes": "Draft: passed in two parts (Scarlet, 2026-12-12), the fly and the ride round the cliff in one run, the sand leg in another; not yet in one. From the Pokecenter by Glaseado Gym flies to Porto Marinada, rides 07.03's road east and round the cliff's tip to (635, 500) on asado_desert, then one timed leg south-west over the sand. Ends with the Titan quest's marker on the minimap, where 16.02 starts."
+  },
+  "checkpoint": {
+    "id": "16.01-ride-to-quaking-earth-titan",
+    "title": "Fly to Porto Marinada and ride to Great Tusk's ground in the Asado Desert",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought or fled before the map opens",
+        "args": {}
+      },
+      {
+        "id": "fly_to_porto_marinada",
+        "kind": "fly",
+        "why": "to Porto Marinada Pokecenter, where the fork's way to the Titan starts",
+        "args": {
+          "from": "glaseado_gym_pokecenter",
+          "to": "porto_marinada_pokecenter"
+        }
+      },
+      {
+        "id": "ride_round_cliff",
+        "kind": "walk",
+        "time_limit_s": 420,
+        "why": "07.03's road back east off the plateau, then south-east over the sand round the cliff's east tip, as the fork's marker ride of section 2; flees wild battles",
+        "args": {
+          "map": "asado_desert",
+          "by": "ride",
+          "start": [428, 281],
+          "wild": "flee",
+          "route": [
+            {
+              "name": "plateau_east",
+              "to": [464, 282],
+              "radius": 4
+            },
+            {
+              "name": "cliff_end",
+              "to": [471, 296],
+              "radius": 4
+            },
+            {
+              "name": "road_11",
+              "to": [469, 314],
+              "radius": 6
+            },
+            {
+              "name": "road_10",
+              "to": [494, 307],
+              "radius": 8
+            },
+            {
+              "name": "road_9",
+              "to": [522, 305],
+              "radius": 8
+            },
+            {
+              "name": "road_7",
+              "to": [558, 315],
+              "radius": 10
+            },
+            {
+              "name": "road_6",
+              "to": [571, 330],
+              "radius": 10
+            },
+            {
+              "name": "road_4",
+              "to": [603, 343],
+              "radius": 10
+            },
+            {
+              "name": "sand_gap",
+              "to": [640, 400],
+              "radius": 10
+            },
+            {
+              "name": "cliff_tip",
+              "to": [635, 500],
+              "radius": 8,
+              "confirm": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "ride_over_sand",
+        "kind": "walk",
+        "time_limit_s": 200,
+        "why": "one straight timed leg south-west over the open sand (no minimap match there) into Great Tusk's ground; ends with the Titan's objective marker on the minimap, so its save is where 16.02's chase starts; flees wild battles",
+        "args": {
+          "by": "ride",
+          "wild": "flee",
+          "legs": [
+            [226, 15500]
+          ],
+          "end": "titan_marker_shown"
+        }
+      }
+    ]
+  }
+}

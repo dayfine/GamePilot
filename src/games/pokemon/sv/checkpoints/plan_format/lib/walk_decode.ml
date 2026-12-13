@@ -62,6 +62,11 @@ let build_until ~where word mode stick =
       F.error
         "%smode and stick do not belong with \"end\": \"orthworm_in_sight\"."
         where
+  | Some "titan_marker", None, None -> Ok (Some Titan_marker)
+  | Some "titan_marker_shown", None, None -> Ok (Some Titan_marker_shown)
+  | Some "titan_marker", _, _ ->
+      F.error "%smode and stick do not belong with \"end\": \"titan_marker\"."
+        where
   | Some "gym_icon_door", None, None ->
       Ok (Some (Gym_icon_door { aim_offset_px = (0., 0.) }))
   | Some "gym_icon_door", _, _ ->
@@ -70,8 +75,8 @@ let build_until ~where word mode stick =
   | Some _, _, _ ->
       F.error
         "%send must be \"dialog\", \"dialog_race\", \"dialog_if_any\", \
-         \"enter_door\", \"talk_probe\", \"battle\", \"orthworm_in_sight\", or \
-         \"gym_icon_door\"."
+         \"enter_door\", \"talk_probe\", \"battle\", \"orthworm_in_sight\", \
+         \"titan_marker\", or \"gym_icon_door\"."
         where
   | None, Some _, _ -> F.error "%smode needs an \"end\"." where
   | None, None, Some _ ->

@@ -48,6 +48,8 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 14.01 to 14.03 take on the Ruchbah Squad (Fairy crew, Ortega) in North Province (Area Three). 14.01 flies from outside the Segin Squad's base to Glaseado Mountain's Pokécenter and rides down the mountain's north face to North Province (Area Three)'s Pokécenter, on a stitched map of the slope (north_province_three): the snow steps down in terraces with rock on their edges, and the ride drops off each edge where no rock stands, fleeing the snow's wild battles; it registers the flypoint and heals. 14.02 rides round the Pokécenter and walks north until Clive's talk, which leaves the player on the road by the base, then goes to the gate and beats the grunt. 14.03 puts Azumarill in the lead (Ortega's Dachsbun takes no Fire move), rings the bell, takes the Star Barrage with its own Let's Go script (a zigzag north into the base, Let's Gos to several sides at each stop), beats Ortega and his Starmobile and clears the talk after. 14.03 passed once on Scarlet, the barrage's last Pokémon with 1:40 left; 14.01 and 14.02 are drafts whose parts passed in separate runs, not yet in one.
 
+16.01 to 16.03 beat the Quaking Earth Titan (Great Tusk on Scarlet) in the Asado Desert. 16.01 flies from the Pokécenter by Glaseado Gym to Porto Marinada, rides the road east and round the tip of the cliff under the plateau, then one timed leg south-west over the open sand; it ends with the Titan quest's marker on the minimap, a fixed spot in the ground the Titan rolls round, not the Titan itself. 16.02 rides south-west onto the Titan's track until it runs into the ride, and fights the first phase with Azumarill's Water moves; a wild battle on the way (its menu shows a ball button) is fought and the ride goes on. 16.03 rides at the Titan where it waits under the south-west cliff, fights the second phase beside Arven and clears the talk that gives the ride its glide. Both headings were picked by hand from run frames: no reader finds the Titan in view yet. 16.02 and 16.03 passed once on Scarlet; 16.01 passed in two parts.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -232,12 +234,15 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 15.01-fly-to-glaseado-gym-center | Fly to the Pokecenter by Glaseado Gym |
 | 15.02-ride-to-area-one-center | Ride to the North Province (Area One) Pokecenter |
 | 15.03-ride-to-area-two-center | Ride to the North Province (Area Two) Pokecenter |
+| 16.01-ride-to-quaking-earth-titan | Fly to Porto Marinada and ride to Great Tusk's ground in the Asado Desert |
+| 16.02-quaking-earth-titan | The Quaking Earth Titan (Great Tusk), phase 1 |
+| 16.03-quaking-earth-titan-phase2 | The Quaking Earth Titan (Great Tusk), phase 2 |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 2199448d7615 -->
+<!-- plans: f62e68d3d537 -->
 <!-- /generated -->
 
 ## When it stops

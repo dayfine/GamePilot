@@ -11,6 +11,10 @@ type templates = {
       (** The map's fast-travel icon ({!Sv_readers.Map_fast_travel_icons}). *)
   gym_ice : string;
       (** The minimap's Ice Gym badge ({!Sv_readers.Minimap_gym_icon}). *)
+  titan_marker : string;
+      (** A Titan's objective marker ({!Sv_readers.Minimap_titan_marker}). *)
+  wild_ball : string;
+      (** A wild battle's ball button ({!Sv_readers.Wild_ball_button}). *)
 }
 (** The template PNGs. *)
 

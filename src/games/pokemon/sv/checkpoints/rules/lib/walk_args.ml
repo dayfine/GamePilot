@@ -49,6 +49,8 @@ type until =
   | Battle
   | Orthworm_in_sight
   | Gym_icon_door of { aim_offset_px : float * float }
+  | Titan_marker
+  | Titan_marker_shown
 
 type wild = Fight of int option | Flee
 
@@ -115,6 +117,8 @@ let until_words = function
   | Some Talk_probe -> [ "until talk_probe" ]
   | Some Battle -> [ "until battle" ]
   | Some Orthworm_in_sight -> [ "until orthworm_in_sight" ]
+  | Some Titan_marker -> [ "until titan_marker" ]
+  | Some Titan_marker_shown -> [ "until titan_marker_shown" ]
   | Some (Gym_icon_door { aim_offset_px = 0., 0. }) -> [ "until gym_icon_door" ]
   | Some (Gym_icon_door { aim_offset_px = x, y }) ->
       [ Printf.sprintf "until gym_icon_door(%g,%g)" x y ]

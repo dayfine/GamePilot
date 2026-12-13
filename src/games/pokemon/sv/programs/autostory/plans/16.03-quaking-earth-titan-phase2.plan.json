@@ -1,0 +1,59 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "PA 039, PokemonSV_AutoStory_Segment_18.cpp (checkpoint 39), sections 5 and 6 and phase 2",
+    "notes": "Passed once whole from its save (Scarlet, 2026-12-12, testing-1). Starts in the overworld where Great Tusk's first phase ends (16.02). Rides south-west at the Titan by the rocks under the cliff, a heading picked by hand from a look-around's frames, into the scene and the battle's menu. Fights phase 2 beside Arven (a double battle), then A through the talk that gives the ride its glide."
+  },
+  "checkpoint": {
+    "id": "16.03-quaking-earth-titan-phase2",
+    "title": "The Quaking Earth Titan (Great Tusk), phase 2",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is ended before the ride",
+        "args": {}
+      },
+      {
+        "id": "ride_at_titan",
+        "kind": "walk",
+        "why": "south-west at Great Tusk, which waits by the rocks under the south-west cliff (seen at about 230 deg in a look-around from the start, 2026-12-12), into the scene's talk and its battle's menu; a wild battle (a ball button on its menu) is fought with Liquidation",
+        "time_limit_s": 300,
+        "args": {
+          "by": "ride",
+          "wild_move": 1,
+          "legs": [
+            [230, 20000]
+          ],
+          "end": "titan_marker"
+        }
+      },
+      {
+        "id": "battle_great_tusk_two",
+        "kind": "titan_battle",
+        "why": "Great Tusk's second phase beside Arven (a double battle): Liquidation, then Aqua Jet, then Play Rough; never Belly Drum",
+        "time_limit_s": 900,
+        "args": {
+          "phases": 1,
+          "double_phases": [1],
+          "unlocks": ["glide"],
+          "moves": [1, 2, 0]
+        }
+      },
+      {
+        "id": "glide_talk",
+        "kind": "mash_until_overworld",
+        "why": "A through the talk after the battle, which gives the ride its glide"
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
+      }
+    ]
+  }
+}

@@ -47,6 +47,8 @@ type game_steps = {
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
   read_orthworm : unit -> bool;
   read_gym_icon : unit -> Sv_readers.Minimap_gym_icon.icon option;
+  read_titan_marker : unit -> Sv_readers.Minimap_gym_icon.icon option;
+  read_wild_ball : unit -> bool;
   read_talk_menu : unit -> bool;
   move_to_lead_card : unit -> (unit, string) result;
   read_lead_fainted : unit -> bool option;
@@ -156,9 +158,20 @@ let battle_start_steps steps ~name =
     ~race:(race_story steps)
 
 (* A walk that ends in a battle fights no wild one (Battle_start). *)
+(* On the way to a Titan: through its talk to its battle's menu, which ends
+   the path; a menu with a ball button is a wild battle, met as [wild] says. *)
+let titan_interrupt steps ~name ~by ~wild () =
+  match Battle_start.check_interrupt (battle_start_steps steps ~name) () with
+  | Ok Map_walk.Battle_started when steps.read_wild_ball () ->
+      Walk_wild_battle.check_interrupt (battle_steps steps ~name) ~wild
+        ~ride:(Walk.mounted by) ~expect_talk:false ()
+  | r -> r
+
 let path_interrupt steps ~name ~by ~until ~wild ~expect_talk =
   if until = Some Walk.Battle then
     Battle_start.check_interrupt (battle_start_steps steps ~name)
+  else if until = Some Walk.Titan_marker then
+    titan_interrupt steps ~name ~by ~wild
   else
     Walk_wild_battle.check_interrupt (battle_steps steps ~name) ~wild
       ~ride:(Walk.mounted by) ~expect_talk
@@ -285,6 +298,21 @@ let end_steps steps ~name ~wild : Walk_end.game_steps =
         read_icon = steps.read_gym_icon;
         push = push_toward steps;
         now = steps.now;
+        failed = failed ~name;
+        log = log steps ~name;
+      };
+    titan_marker =
+      {
+        marker =
+          {
+            read_icon = steps.read_titan_marker;
+            push = push_toward steps;
+            now = steps.now;
+            failed = failed ~name;
+            log = log steps ~name;
+          };
+        read_battle_slot = steps.read_battle_slot;
+        read_wild_battle = steps.read_wild_ball;
         failed = failed ~name;
         log = log steps ~name;
       };

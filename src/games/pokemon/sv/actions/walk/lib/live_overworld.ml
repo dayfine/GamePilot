@@ -9,6 +9,8 @@ type templates = {
   pokecenter : string;
   fast_travel : string;
   gym_ice : string;
+  titan_marker : string;
+  wild_ball : string;
 }
 
 let read = Repo_io.Repo_files.read_bytes
@@ -20,7 +22,19 @@ let read_templates ~language =
   let* pokecenter = read Map_pokecenter_icons.template in
   let* fast_travel = read Map_fast_travel_icons.template in
   let* gym_ice = read Minimap_gym_icon.template in
-  Ok { north; exit; rotate; pokecenter; fast_travel; gym_ice }
+  let* titan_marker = read Minimap_titan_marker.template in
+  let* wild_ball = read Wild_ball_button.template in
+  Ok
+    {
+      north;
+      exit;
+      rotate;
+      pokecenter;
+      fast_travel;
+      gym_ice;
+      titan_marker;
+      wild_ball;
+    }
 
 let read_fast_travel_icons ~picture t () =
   let upload = Effects.upload_template in

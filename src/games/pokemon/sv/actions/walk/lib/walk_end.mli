@@ -13,6 +13,8 @@ type game_steps = {
   orthworm : Orthworm_sight.game_steps;
       (** For ["end": "orthworm_in_sight"]. *)
   gym_icon : Gym_icon_push.game_steps;  (** For ["end": "gym_icon_door"]. *)
+  titan_marker : Titan_marker_push.game_steps;
+      (** For ["end": "titan_marker"]. *)
   retry_over_wild_battle :
     (unit -> (unit, Engine_run.Failure.cause) result) ->
     (unit, Engine_run.Failure.cause) result;
