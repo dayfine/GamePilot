@@ -6,11 +6,11 @@
     "phase": "testing",
     "retries": 0,
     "source": "GamePilot's own: no fork checkpoint; the way back to a Team Star base left unbeaten",
-    "notes": "A detour for a save that cleared the Segin Squad's Star Barrage (02.28) but lost to its boss and went on (Scarlet, console A): from Alfornada Gym's lobby, where 12.08 ends, walks out of the Gym and flies in two hops (West Province (Area One)'s central Pokecenter, then its North one) to where 02.26 starts. A save that beat Giacomo in 02.28 skips this and 99.93."
+    "notes": "From Alfornada Gym's lobby, where 12.08 ends, walks out of the Gym and flies in two hops (West Province (Area One)'s central Pokecenter, then its North one), where 14.01's fly north starts and the detour 99.93 begins. Passed on Scarlet and on Violet (2026-12-12)."
   },
   "checkpoint": {
-    "id": "99.92-fly-to-segin-base",
-    "title": "Fly back to the Segin Squad's base",
+    "id": "13.01-fly-north-from-alfornada",
+    "title": "Fly north from Alfornada to West Province (Area One) North",
     "events": [
       {
         "id": "clear_wild_battle",
