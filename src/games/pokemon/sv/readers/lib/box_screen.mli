@@ -1,17 +1,10 @@
 (** Reader: SV's in-game box screen (main menu X, then Boxes), 1080p, any
-    language: the party column at the left (six cards), the box's grid of six
-    columns by five rows, the box's number in the header, where the yellow
-    cursor is, which slots hold a Pokémon, whether the cursor carries one, and
-    whether a Pokémon's action menu (Move ... Release) is open.
-
-    Not a port: the fork reads this screen with [BoxDetector] and
-    [BoxEmptySlotDetector]
-    (PokemonSV/Inference/Boxes/PokemonSV_BoxDetection.cpp), which find the
-    cursor's gradient arrow. This reader reads the yellow highlight's corners
-    instead, and the dark bars and hints around the grid; the slot boxes and the
-    empty-slot test (spread under 20) are the fork's. No text is read but the
-    box's digits, so Violet in English and Scarlet in Traditional Chinese read
-    the same. *)
+    language: whether it is up, where the yellow cursor is, which slots hold a
+    Pokémon, whether the cursor carries one, whether a Pokémon's action menu
+    (Move ... Release) is open, and the header's box number. Not a port: the
+    fork's [BoxDetector] (PokemonSV/Inference/Boxes/PokemonSV_BoxDetection.cpp)
+    finds the cursor's arrow; this reads the highlight's corners. Only digits
+    are read as text. *)
 
 (** A place the cursor can rest on, or a slot that can hold a Pokémon. *)
 type place =
@@ -36,10 +29,9 @@ val probes : picture:Wire.box -> Wire.probe_spec list
     each slot's body. *)
 
 val shown : Effects.measurements -> bool
-(** The box screen is up: the tab bar's strip at the top left and the bottom
-    bar's left end both dark and flat, tinted as the screen's background. The
-    main menu, the overworld, Pokémon HOME and the Switch's dialogs read
-    [false]. *)
+(** The box screen is up: the tab bar at the top left and the bottom bar both
+    dark and flat. The main menu, the overworld, Pokémon HOME and the Switch's
+    dialogs read [false]. *)
 
 val cursor : Effects.measurements -> place option
 (** The one place whose highlight is yellow: two of its four corners or more
@@ -48,11 +40,9 @@ val cursor : Effects.measurements -> place option
     cursor on the header or a button). *)
 
 val occupied : Effects.measurements -> place -> bool option
-(** Whether the place's slot holds a Pokémon: its body's channels spread 20 or
-    more (the fork's empty-slot test). Only meaningful where nothing lies over
-    the slot: not the cursor's place (its yellow and arrow), not under the
-    action menu or a name's tooltip (above the cursor's cell). [None] when the
-    body is not probed. *)
+(** Whether the place's slot holds a Pokémon (the fork's empty-slot test), when
+    nothing lies over it: not the cursor's place, the action menu, nor a name's
+    tooltip over the row above the cursor. [None] when not probed. *)
 
 val holding : Effects.measurements -> bool
 (** The cursor carries a Pokémon (picked up with Y): the box screen is {!shown}

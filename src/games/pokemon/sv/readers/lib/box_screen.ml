@@ -1,10 +1,8 @@
-(* The screen at 1080p. Party cards x 40 to 400 and box slots 120 px square
-   from x 450, both from y 200, 126 px apart down and across. The cursor's
-   place is filled yellow (about (235 to 255, 200 to 212, 0 to 5)); a Pokémon
-   on it, a wide one or a carried one drawn above, hides some of its corners,
-   so a place is lit when two corners of four are. The background behind it
-   all drifts between teal, blue and purple; the bars at the top and bottom
-   are the background darkened (about (14, 86, 80) to (56, 66, 103)). *)
+(* Not the fork's arrow search (PokemonSV_BoxDetection.cpp): colours only,
+   its slot bodies and empty test kept. Cards and 120 px slots both from y
+   200, 126 px apart; slots from x 450. The cursor's place is yellow; a
+   Pokémon on it or carried above hides some corners, so two of four light
+   it. The bars are the drifting background (teal, blue, purple) darkened. *)
 
 type place = Party of int | Cell of { row : int; col : int }
 
