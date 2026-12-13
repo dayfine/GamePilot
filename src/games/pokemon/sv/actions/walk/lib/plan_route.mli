@@ -23,6 +23,7 @@ val aim_names : Sv_rules.Walk_args.waypoint list -> string list
 val walk :
   ?start:Sv_rules.Walk_args.point ->
   ?start_unread:bool ->
+  ?ride_speed:float ->
   ?rider:Steer_ride.rider ->
   ?steady:Steady_ride.game_steps ->
   Map_walk.game_steps ->
@@ -31,6 +32,6 @@ val walk :
   Sv_rules.Walk_args.waypoint list ->
   (unit, Engine_run.Failure.cause) result
 (** {!Map_walk.walk_route} on a plan walk's route (steered by [rider],
-    {!Steered_route}, when given, its steady waypoints ridden by [steady]),
-    opening the map at most {!Map_check_budget.per_walk} times; logs how often
-    it did. [start_unread]: the start is taken as given, unread. *)
+    {!Steered_route}, when given, its steady waypoints ridden by [steady]), at
+    most {!Map_check_budget.per_walk} map checks, their count logged.
+    [start_unread]: the start as given; [ride_speed]: the rider's own speed. *)

@@ -1575,6 +1575,33 @@ module Steered = struct
     assert_that c.releases (equal_to 1);
     near_end c road
 
+  (* A mount at 10 px/s, slower than a ride's usual speed: with that stated as
+     the route's ride_speed, an aim point 100 px away is one 10 s hold, which
+     ends at its pin. *)
+  let test_ride_speed_sizes_an_aim_hold _ =
+    let slow_px_per_s = 10. in
+    let c = console { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let asked = ref [] in
+    let walk_forward ~hold_ms =
+      asked := hold_ms :: !asked;
+      let usual = Sv_walk.Map_walk.ride_physics.speed in
+      let moved_ms = float_of_int hold_ms *. slow_px_per_s /. usual in
+      ignore (steps.walk_forward ~hold_ms:(int_of_float moved_ms));
+      hold_ms
+    in
+    let route = [ { (waypoint 0 (100., 0.)) with name = "ridge" } ] in
+    assert_that
+      (Sv_walk.Steered_route.walk_route ~ride_speed:slow_px_per_s
+         { steps with walk_forward }
+         { steps = ride_steps c; dash_from_px = None }
+         ~aim:[ "ridge" ] ~name:"test" ~by:Ride route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that
+      (String.concat "," (List.map string_of_int !asked))
+      (equal_to ~printer:Fun.id "10000");
+    near_end c route
+
   let test_stick_held_between_chunks _ =
     let c = console { x = 0.; y = 0. } in
     assert_that (walk c road) (is_ok_and_holds (equal_to ()));
@@ -2435,6 +2462,8 @@ module Steered = struct
       >:: test_start_is_read_before_a_ride;
       "a ride's unread start is taken as given, with no read before it moves"
       >:: test_unread_start_is_not_read_before_a_ride;
+      "a route's ride_speed sizes an aim point's hold"
+      >:: test_ride_speed_sizes_an_aim_hold;
       "the stick stays held between chunks" >:: test_stick_held_between_chunks;
       "a 600 px dash takes at most 1.5 times the ideal" >:: test_long_dash_pace;
       "a camera 20 deg off turns while riding"

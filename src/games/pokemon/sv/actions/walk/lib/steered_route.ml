@@ -250,9 +250,14 @@ let walk w ~start ~unread waypoints =
         ~prev:(Option.value first ~default:p.pin)
         ~pos:first ~resumes:0 waypoints
 
-let walk_route ?start ?(start_unread = false) ?(confirm = []) ?(aim = [])
-    ?steady map rider ~name ~by waypoints =
+let walk_route ?start ?(start_unread = false) ?ride_speed ?(confirm = [])
+    ?(aim = []) ?steady map rider ~name ~by waypoints =
   let* physics = Map_walk.checked_physics by in
+  let physics =
+    match ride_speed with
+    | Some speed -> { physics with Stick_walk.Move_physics.speed }
+    | None -> physics
+  in
   let* walked =
     walk
       { map; rider; name; by; confirm; aim; physics; steady }

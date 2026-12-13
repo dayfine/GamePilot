@@ -137,6 +137,12 @@ and destination list, comes with the first program that flies.
   dash. The game drops the dash when the stick is let go (the fork clicks again after every stop),
   so every dashing hold clicks again, including one after a battle. It needs the Dash ability
   (`Ability_gate`).
+- **Stated ride speed**: a route by `ride` or `dash` may set `"ride_speed": N` (minimap px per
+  second; left out, the travel's usual speed from **Physics**). The steered ride then sizes its
+  holds and reckons its position at N px/s. It is for ground where the mount is slower or faster
+  than usual and a hold is sized from a distance alone, as an aim point's is. A `dash_from_px` move
+  that dashes keeps the dash's own speed. On foot, or on a walk with no route, the field is
+  refused.
 
 - **Steady stretches**: on a ride, an SV waypoint may set `"steady": true` when the leg into it
   runs along a narrow stretch, such as a ridge over the sea, where minimap and map reads jump

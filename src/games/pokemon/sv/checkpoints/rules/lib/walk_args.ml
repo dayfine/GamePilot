@@ -29,6 +29,7 @@ type route = {
   waypoints : waypoint list;
   dash_from_px : float option;
   start_unread : bool;
+  ride_speed : float option;
 }
 
 type path =
@@ -126,6 +127,7 @@ let waypoint_text (w : waypoint) =
 
 let start_text (p : point) = Printf.sprintf "start(%.0f,%.0f)" p.x p.y
 let dash_from_text px = Printf.sprintf "dash_from(%.0f)" px
+let ride_speed_text px = Printf.sprintf "ride_speed(%.1f)" px
 
 let right_stick_text = function
   | 0., 0. -> ""
@@ -140,11 +142,12 @@ let stick_text ({ x; y; right_stick; hold_ms; jump; dash } : stick_move) =
 
 let path_words = function
   | Legs legs -> List.map Engine_rules.Stick_leg.to_string legs
-  | Route { map; start; waypoints; dash_from_px; _ } ->
+  | Route { map; start; waypoints; dash_from_px; ride_speed; _ } ->
       Printf.sprintf "route(%s)" map
       :: (Option.to_list (Option.map start_text start)
          @ List.map waypoint_text waypoints
-         @ Option.to_list (Option.map dash_from_text dash_from_px))
+         @ Option.to_list (Option.map dash_from_text dash_from_px)
+         @ Option.to_list (Option.map ride_speed_text ride_speed))
   | Sticks moves -> List.map stick_text moves
   | Timed_sticks moves -> "timed" :: List.map stick_text moves
 

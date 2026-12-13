@@ -195,11 +195,22 @@ let check_dash_from ~where args ~by path =
       F.error "%s\"dash_from_px\" needs a \"route\"." where
   | Ride -> Ok ()
 
+(* On foot there is no mount whose speed to state; only a route sizes holds
+   from distances. *)
+let check_ride_speed ~where args ~by path =
+  match by with
+  | _ when not (has_field "ride_speed" args) -> Ok ()
+  | On_foot ->
+      F.error "%s\"ride_speed\" belongs with by \"ride\" or \"dash\"." where
+  | (Ride | Ride_dash) when not (is_route path) ->
+      F.error "%s\"ride_speed\" needs a \"route\"." where
+  | Ride | Ride_dash -> Ok ()
+
 (* Every field a walk may give. *)
 let walk_fields =
   String.split_on_char ' '
     "legs route sticks timed_sticks by recenter map start start_unread \
-     dash_from_px end mode stick aim_offset_px wild_move wild"
+     dash_from_px ride_speed end mode stick aim_offset_px wild_move wild"
 
 let walk ~where args =
   let* () = known_fields_only ~where walk_fields args in
@@ -232,6 +243,7 @@ let walk ~where args =
       F.error "%sby \"dash\" needs \"legs\" or a \"route\"." where
   | _ ->
       let* () = check_dash_from ~where args ~by path in
+      let* () = check_ride_speed ~where args ~by path in
       let* () = Route_path_decode.check_steady ~where ~by path in
       let+ () = Route_path_decode.check_aim ~where ~by path in
       { by; recenter; path; until; wild }

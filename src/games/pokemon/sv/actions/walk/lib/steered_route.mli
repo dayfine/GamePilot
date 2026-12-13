@@ -10,6 +10,7 @@
 val walk_route :
   ?start:Stick_walk.Map_leg.point ->
   ?start_unread:bool ->
+  ?ride_speed:float ->
   ?confirm:string list ->
   ?aim:string list ->
   ?steady:Steady_ride.points ->
@@ -19,4 +20,5 @@ val walk_route :
   by:Stick_walk.Move_method.t ->
   Stick_walk.Map_leg.waypoint list ->
   (unit, Engine_run.Failure.cause) result
-(** {!Map_walk.walk_route}'s walk, steered by the rider. *)
+(** {!Map_walk.walk_route}'s walk, steered by the rider; [ride_speed] (minimap
+    px per second), when given, in place of the travel's usual speed. *)

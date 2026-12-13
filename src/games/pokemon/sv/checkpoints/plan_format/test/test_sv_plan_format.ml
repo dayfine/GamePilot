@@ -41,6 +41,7 @@ type route = Sv_rules.Walk_args.route = {
   waypoints : waypoint list;
   dash_from_px : float option;
   start_unread : bool;
+  ride_speed : float option;
 }
 [@@deriving show]
 
@@ -307,6 +308,17 @@ let start_decodes args ~start ~start_unread _ =
     (equal_to ~printer:[%show: ((float * float) option * bool, string) result]
        (Ok (start, start_unread)))
 
+(* A route walk's stated ride speed. *)
+let ride_speed_decodes args ~ride_speed _ =
+  let stated = function
+    | Ok (Walk { path = Route r; _ }) -> Ok r.ride_speed
+    | Ok _ -> Error "not a route walk"
+    | Error e -> Error e
+  in
+  assert_that
+    (stated (decode "walk" args))
+    (equal_to ~printer:[%show: (float option, string) result] (Ok ride_speed))
+
 (* A fly's route: its map and the cursor's move in px, which the pulses
    follow (Sv_rules.Fly_route). *)
 let fly_measured args ~switch_to ~east_px ~north_px _ =
@@ -439,6 +451,7 @@ let decode_cases =
                      start = None;
                      dash_from_px = None;
                      start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -484,6 +497,7 @@ let decode_cases =
                      start = None;
                      dash_from_px = None;
                      start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -514,6 +528,7 @@ let decode_cases =
                      start = None;
                      dash_from_px = None;
                      start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -544,6 +559,7 @@ let decode_cases =
                      map = "alfornada";
                      start = None;
                      start_unread = false;
+                     ride_speed = None;
                      dash_from_px = None;
                      waypoints =
                        [
@@ -602,6 +618,7 @@ let decode_cases =
                      start = None;
                      dash_from_px = None;
                      start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -632,6 +649,7 @@ let decode_cases =
                      start = None;
                      dash_from_px = None;
                      start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -661,6 +679,7 @@ let decode_cases =
                      start = None;
                      dash_from_px = Some 80.;
                      start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -1653,6 +1672,7 @@ let battle_cases =
                      start = None;
                      dash_from_px = None;
                      start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -1683,6 +1703,7 @@ let battle_cases =
                      start = Some { x = 606.; y = 908. };
                      dash_from_px = None;
                      start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -1728,6 +1749,39 @@ let battle_cases =
           {|{"map": "m", "start": [3, 4], "start_unread": "yes",
              "route": [{"name": "a", "to": [1, 2]}]}|}
           "start_unread must be true or false.";
+    "a ride's ride_speed decodes"
+    >:: ride_speed_decodes
+          {|{"map": "m", "by": "ride", "ride_speed": 10.5,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          ~ride_speed:(Some 10.5);
+    "a dash's ride_speed decodes"
+    >:: ride_speed_decodes
+          {|{"map": "m", "by": "dash", "ride_speed": 18,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          ~ride_speed:(Some 18.);
+    "a ride with no ride_speed has none"
+    >:: ride_speed_decodes
+          {|{"map": "m", "by": "ride", "route": [{"name": "a", "to": [1, 2]}]}|}
+          ~ride_speed:None;
+    "ride_speed on foot refused"
+    >:: refused "walk"
+          {|{"map": "m", "ride_speed": 10,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "\"ride_speed\" belongs with by \"ride\" or \"dash\".";
+    "ride_speed on legs refused"
+    >:: refused "walk"
+          {|{"by": "ride", "ride_speed": 10, "legs": [[90, 3000]]}|}
+          "\"ride_speed\" needs a \"route\".";
+    "a ride_speed of 0 refused"
+    >:: refused "walk"
+          {|{"map": "m", "by": "ride", "ride_speed": 0,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "ride_speed must be a positive number.";
+    "a ride_speed that is not a number refused"
+    >:: refused "walk"
+          {|{"map": "m", "by": "ride", "ride_speed": "slow",
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "ride_speed must be a positive number.";
     "legs into a battle refused"
     >:: refused "walk" {|{"legs": [[0, 500]], "end": "battle"}|}
           "\"end\": \"battle\" needs a \"route\".";
@@ -2049,6 +2103,7 @@ let dialog_if_any_cases =
                      start = None;
                      dash_from_px = None;
                      start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
