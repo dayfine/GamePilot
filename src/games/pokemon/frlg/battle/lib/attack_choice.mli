@@ -17,6 +17,10 @@ val never_chosen : string list
     foe 1 HP, faint the user, or work only in some conditions (a sleeping foe or
     user, the first turn, after Stockpile, or the damage the user took). *)
 
+val is_two_turn : string -> bool
+(** [true] when the move slug is a two-turn attack (e.g. [dig], [fly],
+    [solar-beam]). *)
+
 type member = {
   slot : int;  (** The party slot, from 1. *)
   moves : string list;  (** Its moves as read, by slug, move slot 0 first. *)

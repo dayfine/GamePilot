@@ -193,7 +193,9 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
   let is_switch = plan.frame_model = "switch" in
   let find_target ~boot_offset_ms ~ingame_offset ~csf_offset ~exclude_targets =
     let p = { plan with boot_offset_ms; ingame_offset } in
-    Result.map rng_target_of_wild (P.target ~exclude_targets ~csf_offset p)
+    let advance_parity = Rng_miss_calibration.locked_parity persistence in
+    P.target ~exclude_targets ?advance_parity ~csf_offset p
+    |> Result.map rng_target_of_wild
   in
   Cal.make ~log
     ?initial_csf_offset:(Rng_miss_calibration.saved_csf persistence)

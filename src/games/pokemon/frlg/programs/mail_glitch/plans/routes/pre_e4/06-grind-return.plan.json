@@ -1,0 +1,40 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "06-grind-return",
+    "title": "Grinding, part 3 (pre-E4): Escape Rope out of Pokemon Tower 5F to Lavender Town (18, 7)",
+    "start": {"map": "PokemonTower_5F", "tiles": [[10, 9]], "facing": "east"},
+    "events": [
+      {
+        "id": "escape_rope_tower",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "escape-rope"
+        },
+        "declared_after": {"map": "LavenderTown", "tiles": [[18, 7]], "facing": "south"},
+        "why": "use Escape Rope out of Pokemon Tower 5F directly to Lavender Town (18, 7) facing south, 07-glitch-prep's start"
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Pre-E4 route: leaves Pokemon Tower 5F via Escape Rope to Lavender Town (18, 7) for 07-glitch-prep.",
+    "postconditions": {
+      "party_includes": ["blastoise", "mr-mime", "farfetchd"],
+      "money": {"spent": 0},
+      "items": [
+        {"item": "escape-rope", "used": 1}
+      ],
+      "knows": [
+        {"species": "farfetchd", "moves": ["knock-off"]},
+        {"species": "mr-mime", "moves": ["recycle"]}
+      ],
+      "levels": [
+        {"species": "mr-mime", "min": 33}
+      ]
+    }
+  }
+}

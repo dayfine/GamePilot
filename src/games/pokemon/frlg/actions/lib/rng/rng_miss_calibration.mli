@@ -75,6 +75,11 @@ val carried_calibrator :
     run's first offsets ([used_boot_offset_ms], [used_ingame_offset]); empty
     without persistence. *)
 
+val locked_parity : persistence option -> Frlg_rng.Landing_parity.parity option
+(** The parity the sequence's targets keep to on this console, read from the
+    saved file so this run's misses count; [None] without persistence or a
+    locked record. GamePilot's own: the fork has no parity filter. *)
+
 type correction = {
   calibrator : Frlg_rng.Rolling_calibrator.t;
       (** The calibration the miss joins. *)
@@ -143,6 +148,6 @@ val report_and_calibrate :
   Frlg_rng.Rng_miss_search.observation ->
   Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate option
 (** Logs the miss, then {!decide} (forced): every state the search matched joins
-    the offset scores, the miss joins the console's history and the next
-    offsets, their best, are persisted. The estimate is [None] when nothing
-    matched. *)
+    the offset scores, the miss joins the console's history and parity record
+    ({!Frlg_rng.Landing_parity}), and the next offsets, their best, are
+    persisted. The estimate is [None] when nothing matched. *)

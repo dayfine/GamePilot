@@ -30,8 +30,10 @@ let two_turn_moves =
     "skull-bash";
   ]
 
+let is_two_turn slug = List.mem slug two_turn_moves
+
 let effective_power slug (m : Move_powers.move) =
-  if List.mem slug two_turn_moves then m.power / 2 else m.power
+  if is_two_turn slug then m.power / 2 else m.power
 
 (* (effective power, move slot) of each damaging move. *)
 let damaging_moves table moves =

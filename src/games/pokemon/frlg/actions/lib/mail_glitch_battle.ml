@@ -47,6 +47,20 @@ type slots = {
   recycle : int;
 }
 
+let first_known known candidates =
+  List.find_map (fun m -> List.find_index (String.equal m) known) candidates
+
+let fallback_holder_move known ~depleted_move ~preferred =
+  match first_known known preferred with
+  | Some i -> Ok i
+  | None -> (
+      let ok m =
+        m <> depleted_move && not (Frlg_battle.Attack_choice.is_two_turn m)
+      in
+      match List.find_index ok known with
+      | Some i -> Ok i
+      | None -> Error ("no member knows " ^ List.hd preferred))
+
 (* The moves are looked for last slot first, as the record that raised looked
    for them, so the first missing one named is the same. *)
 let find_slots ~lead ~holder ~recycler ~depleted_move =
@@ -57,8 +71,13 @@ let find_slots ~lead ~holder ~recycler ~depleted_move =
   in
   let* recycle = slot recycler "recycle" in
   let* depleted = slot holder depleted_move in
-  let* bite = slot holder "bite" in
-  let* surf = slot holder "surf" in
+  let* bite =
+    fallback_holder_move holder ~depleted_move ~preferred:[ "bite"; "ember" ]
+  in
+  let* surf =
+    fallback_holder_move holder ~depleted_move
+      ~preferred:[ "surf"; "flamethrower"; "wing-attack"; "razor-leaf" ]
+  in
   let* sand_attack = slot lead "sand-attack" in
   let+ knock_off = slot lead "knock-off" in
   { knock_off; sand_attack; surf; bite; depleted; recycle }

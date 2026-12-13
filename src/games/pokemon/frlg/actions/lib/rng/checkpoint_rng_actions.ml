@@ -8,7 +8,8 @@ let run_wild_rng t ?persistence (plan : Wild_rng_plan.t) () =
   let log = t.config.log in
   let target =
     let csf_offset = Rng_miss_calibration.saved_csf persistence in
-    match Wild_rng_plan.target ?csf_offset plan with
+    let advance_parity = Rng_miss_calibration.locked_parity persistence in
+    match Wild_rng_plan.target ?advance_parity ?csf_offset plan with
     | Ok target -> target
     | Error e -> Menu_input.fail "wild_rng_no_target" e
   in
