@@ -39,15 +39,14 @@ val kanto_count : int
 (** 151. *)
 
 val hold_ms : pages:int -> int
-(** How long RIGHT is held to page [pages] times, from holds measured from
-    No001: about 0.9 s for the first pages, then 5.67 a second. *)
+(** How long RIGHT is held to page [pages] times. *)
 
 val hold_for : gap:int -> int option
 (** The hold for a number [gap] rows below the arrow: {!hold_ms} of the pages
     that land nearest it; [None] under 12 pages, below the holds measured. *)
 
 val max_taps : int
-(** Taps at most before the read gives up: 60 (No001 to No243 takes 33). *)
+(** Taps at most before the read gives up: 60. *)
 
 val max_still : int
 (** Taps in a row that move nothing, with the target below, before the list is

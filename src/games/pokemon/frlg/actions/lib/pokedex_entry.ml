@@ -24,15 +24,12 @@ let kanto_count = 151
 let page = 9
 let max_taps = 60
 
-(* RIGHT held from No001 paged 12 times in 3 s, 17 or 18 in 4 s and 20 or 21
-   in 4.5 s: a line through them, about 0.9 s for the first pages, then 5.67
-   a second. *)
+(* Pages a second, and pages lost at the start, of a measured RIGHT hold. *)
 let hold_pages_per_s = 5.67
 let hold_lead_pages = 5.0
 let ms_per_s = 1000.0
 
-(* A hold aims at the page nearest the number (No001 to No243: 27 pages to
-   No244, then UP); under 12 pages, below the holds measured, only taps. *)
+(* The fewest pages measured; under them the read only taps. *)
 let min_hold_pages = 12
 
 let hold_ms ~pages =
