@@ -30,15 +30,23 @@
         "why": "the precondition for Lorelei: the lead at least Lv51, pokeguy's Blastoise here (docs/battles/pokeguy-conditions.md lorelei; the Route 22 rival takes it from 49 to 51)"
       },
       {
-        "id": "top_up_before_lorelei",
-        "kind": "game_action",
-        "action": "league_top_up",
-        "args": {
-          "fight": "lorelei",
-          "max_hp": 165,
-          "full_if_unknown": true
-        },
-        "why": "after the reload, before the walk: reads the lead's HP and the Items pocket, then the plan's top-up before the fight (planned_between(): a Super Potion for up to 50 missing HP, two for up to 100 if two are spare, else a Full Restore; the Elixir only before the Champion), then checks the fight's entry contract (contract.entry: the items it starts with); a broken contract fails the row's start; the HP unread is full: the save is after 20.01a's nurse"
+        "id": "top_up_before_lorelei_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [],
+        "else": [
+          {
+            "id": "top_up_before_lorelei",
+            "kind": "game_action",
+            "action": "league_top_up",
+            "args": {
+              "fight": "lorelei",
+              "max_hp": 165,
+              "full_if_unknown": true
+            },
+            "why": "after the reload, before the walk: reads the lead's HP and the Items pocket, then the plan's top-up before the fight (planned_between(): a Super Potion for up to 50 missing HP, two for up to 100 if two are spare, else a Full Restore; the Elixir only before the Champion), then checks the fight's entry contract (contract.entry: the items it starts with); a broken contract fails the row's start; the HP unread is full: the save is after 20.01a's nurse"
+          }
+        ]
       },
       {
         "id": "below_league_door",
@@ -96,44 +104,65 @@
         "why": "Lorelei (6, 5): her intro, then the battle (trainerbattle_no_intro)"
       },
       {
-        "id": "lorelei",
-        "kind": "game_action",
-        "action": "setup_battle",
-        "time_limit_s": 1800,
-        "args": {
-          "trainer": "TRAINER_ELITE_FOUR_LORELEI",
-          "foes": ["dewgong", "cloyster", "slowbro", "jynx", "lapras"],
-          "policy": "budgeted-setup",
-          "setup_spa": 6,
-          "setup_accuracy": 0,
-          "setup_outspeed": false,
-          "setup_guard_accuracy": false,
-          "max_full_restores": 1,
-          "max_elixirs": 0,
-          "reserve_moves": ["blizzard"],
-          "foe_threats": [
-            [93, 17, 10, 37, 30, 0, 0],
-            [91, 0, 0, 0, 12, 0, 0, 0, 1],
-            [45, 21, 7, 49, 24, 0, 0],
-            [110, 22, 10, 48, 24, 0, 0],
-            [94, 28, 12, 62, 31, 0, 0]
-          ],
-          "foe_stats": [
-            [103, 119, 171],
-            [203, 72, 127],
-            [135, 103, 176],
-            [59, 135, 150],
-            [107, 123, 220]
-          ]
-        },
-        "declared_after": {
-          "map": "PokemonLeague_LoreleisRoom",
-          "tiles": [
-            [6, 6]
-          ],
-          "facing": "north"
-        },
-        "why": "Lorelei (TRAINER_ELITE_FOUR_LORELEI): Dewgong Lv52, Cloyster Lv51, Slowbro Lv52, Jynx Lv54, Lapras Lv54, two Full Restores; fought by budgeted C2 (budgeted-setup, the League plan's per-fight item budget; before that goal-based-setup: Sp. Atk +4 by X Specials, X Speed until faster, Guard Spec first against an accuracy drop; the doc's lorelei row, 94.3% at 159/159); foe_threats are the rows PokemonSimulation's player-strategy planning_risk() gives for each foe leading against console B's Lv54 Blastoise (171 HP, Def 135, Sp. Def 150) at full HP: the 80th percentile of the foe's move choice, its mean, its worst case and its worst normal hit. Lapras's worst case is 62. Cloyster's only hit, Dive, hides a turn first (its row's ninth column): no KO risk until it is underwater. Dewgong's worst normal hit is 30, not the generator's 18: console B, 2026-11-16, took 30 of 162 in one turn. foe_stats are each foe's Defense, Sp. Def and HP from the doc's table, for the damage each attack would do and whether the best one KOs (no X item then). Then her door north (6, 2) opens"
+        "id": "lorelei_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "lorelei_mail_glitch",
+            "kind": "battle",
+            "declared_after": {
+              "map": "PokemonLeague_LoreleisRoom",
+              "tiles": [
+                [6, 6]
+              ],
+              "facing": "north"
+            },
+            "why": "Mail Glitch Lv 100 Lapras direct sweep of Lorelei (TRAINER_ELITE_FOUR_LORELEI): Dewgong Lv52, Cloyster Lv51, Slowbro Lv52, Jynx Lv54, Lapras Lv54; then the door north (6, 2) opens."
+          }
+        ],
+        "else": [
+          {
+            "id": "lorelei",
+            "kind": "game_action",
+            "action": "setup_battle",
+            "time_limit_s": 1800,
+            "args": {
+              "trainer": "TRAINER_ELITE_FOUR_LORELEI",
+              "foes": ["dewgong", "cloyster", "slowbro", "jynx", "lapras"],
+              "policy": "budgeted-setup",
+              "setup_spa": 6,
+              "setup_accuracy": 0,
+              "setup_outspeed": false,
+              "setup_guard_accuracy": false,
+              "max_full_restores": 1,
+              "max_elixirs": 0,
+              "reserve_moves": ["blizzard"],
+              "foe_threats": [
+                [93, 17, 10, 37, 30, 0, 0],
+                [91, 0, 0, 0, 12, 0, 0, 0, 1],
+                [45, 21, 7, 49, 24, 0, 0],
+                [110, 22, 10, 48, 24, 0, 0],
+                [94, 28, 12, 62, 31, 0, 0]
+              ],
+              "foe_stats": [
+                [103, 119, 171],
+                [203, 72, 127],
+                [135, 103, 176],
+                [59, 135, 150],
+                [107, 123, 220]
+              ]
+            },
+            "declared_after": {
+              "map": "PokemonLeague_LoreleisRoom",
+              "tiles": [
+                [6, 6]
+              ],
+              "facing": "north"
+            },
+            "why": "Lorelei (TRAINER_ELITE_FOUR_LORELEI): Dewgong Lv52, Cloyster Lv51, Slowbro Lv52, Jynx Lv54, Lapras Lv54, two Full Restores; fought by budgeted C2 (budgeted-setup, the League plan's per-fight item budget; before that goal-based-setup: Sp. Atk +4 by X Specials, X Speed until faster, Guard Spec first against an accuracy drop; the doc's lorelei row, 94.3% at 159/159); foe_threats are the rows PokemonSimulation's player-strategy planning_risk() gives for each foe leading against console B's Lv54 Blastoise (171 HP, Def 135, Sp. Def 150) at full HP: the 80th percentile of the foe's move choice, its mean, its worst case and its worst normal hit. Lapras's worst case is 62. Cloyster's only hit, Dive, hides a turn first (its row's ninth column): no KO risk until it is underwater. Dewgong's worst normal hit is 30, not the generator's 18: console B, 2026-11-16, took 30 of 162 in one turn. foe_stats are each foe's Defense, Sp. Def and HP from the doc's table, for the damage each attack would do and whether the best one KOs (no X item then). Then her door north (6, 2) opens"
+          }
+        ]
       },
       {
         "id": "below_loreleis_door",
