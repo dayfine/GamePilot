@@ -3788,11 +3788,11 @@ retries 0
 postconditions:
 none
 no repeat
-== roaming_rng/plans/01a-roamer-bank.plan.json
-frlg 01a-roamer-bank from anywhere outdoors: 3 game_action
+== roaming_rng/plans/01a-roamer-chip.plan.json
+frlg 01a-roamer-chip from anywhere outdoors: 3 game_action
 fly_celadon: [fly] game_action {"town":"CeladonCity"}
 haunter_lead: [party_swap] game_action {"species":"haunter","target_slot":1}
-bank_roamer: [roamer_catch] game_action {"species":"raikou","species_option":"target","ball":"luxury-ball","balls":60,"catcher":"haunter","catcher_level":100,"trap_move":"mean-look","chip_move":"night-shade","status_move":"hypnosis","chip_above_percent":67,"medicines":["full-restore","max-potion","hyper-potion"],"from_fly_spot":true,"mode":"bank"} time_limit_s 3600
+chip_roamer: [roamer_catch] game_action {"species":"raikou","species_option":"target","ball":"luxury-ball","balls":60,"catcher":"haunter","catcher_level":100,"trap_move":"mean-look","chip_move":"night-shade","status_move":"hypnosis","chip_above_percent":67,"medicines":["full-restore","max-potion","hyper-potion"],"from_fly_spot":true,"mode":"chip"} time_limit_s 3600
 retries 0
 postconditions:
 none

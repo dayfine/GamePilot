@@ -134,6 +134,25 @@ let bank steps (plan : Roamer_catch_plan.t) moves =
         plan.catcher plan.status_move
   | outcome -> lost_catch outcome
 
+(* Chipped: the roamer ran after the chip (or we ran, its HP already low); the
+   save after the event keeps the HP it lost. *)
+let chip steps (plan : Roamer_catch_plan.t) moves =
+  let policy = Roamer_catch_plan.policy plan moves in
+  match
+    steps.catch ~ball_row:0
+      ~decide:(Roamer_catch_plan.decide plan policy)
+      policy
+  with
+  | CR.Foe_ended _ when steps.foe_fled () ->
+      steps.log
+        (Printf.sprintf "Roamer: chipped with %s; it fled." plan.chip_move);
+      Ok ()
+  | CR.Got_away _ ->
+      let* () = steps.finish_run () in
+      steps.log "Roamer: its HP already read low; ran.";
+      Ok ()
+  | outcome -> lost_catch outcome
+
 let rec catch steps (plan : Roamer_catch_plan.t) ~party ~row ~fled moves =
   let policy = Roamer_catch_plan.policy plan moves in
   match
@@ -162,8 +181,16 @@ let banking steps (plan : Roamer_catch_plan.t) moves =
   let* () = found steps (steps.find_roamer ~from_fly_spot:plan.from_fly_spot) in
   bank steps plan moves
 
+let chipping steps (plan : Roamer_catch_plan.t) moves =
+  let* () = found steps (steps.find_roamer ~from_fly_spot:plan.from_fly_spot) in
+  chip steps plan moves
+
 let run steps (plan : Roamer_catch_plan.t) ~party =
   match plan.mode with
+  | Chip ->
+      let* lead = steps.read_lead () in
+      let* moves = catcher_moves plan lead in
+      chipping steps plan moves
   | Bank ->
       let* lead = steps.read_lead () in
       let* moves = catcher_moves plan lead in

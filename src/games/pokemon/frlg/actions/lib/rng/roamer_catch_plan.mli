@@ -12,6 +12,10 @@ type mode =
       (** wind it down and put it to sleep, then run: a roamer keeps its HP and
           status after a battle we ran from (pret battle_main.c,
           UpdateRoamerHPStatus), and the save that follows keeps them *)
+  | Chip
+      (** one chip and no trap: the untrapped roamer runs on its first turn
+          (AI_Roaming), so it never gets a turn to Roar; it keeps the HP lost,
+          and the save that follows keeps it *)
 
 type t = {
   capture : Capture_plan.t;
@@ -37,7 +41,7 @@ type t = {
   lost_battles : int;
       (** Flights before the catch fails for a reload: a roamer that fled is
           hunted again, its HP and status kept (a Roar always reloads). *)
-  mode : mode;  (** ["mode"]: ["catch"] or ["bank"]. *)
+  mode : mode;  (** ["mode"]: ["catch"], ["bank"] or ["chip"]. *)
 }
 (** One roamer catch: what is caught with what, and by whom. *)
 
@@ -57,8 +61,8 @@ val decode :
     {!Capture_plan.read}'s fields with [--options] applied. *)
 
 val banks : Json_field.obj -> bool
-(** The plan's args say ["mode": "bank"] (read without decoding the rest): no
-    ball is used and no one joins. *)
+(** The plan's args say ["mode": "bank"] or ["chip"] (read without decoding the
+    rest): no ball is used and no one joins. *)
 
 val moves : t -> string list -> (moves, string) result
 (** The slots of the plan's moves among the catcher's known moves, in order;

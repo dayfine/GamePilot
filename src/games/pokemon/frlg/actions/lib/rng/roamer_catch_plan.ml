@@ -1,7 +1,7 @@
 module J = Json_field
 module CS = Pokemon_catch.Catch_state
 
-type mode = Catch | Bank
+type mode = Catch | Bank | Chip
 
 type t = {
   capture : Capture_plan.t;
@@ -56,7 +56,8 @@ let mode ~where args =
   match m with
   | None | Some "catch" -> Ok Catch
   | Some "bank" -> Ok Bank
-  | Some other -> J.error "%smode %S is not catch or bank" where other
+  | Some "chip" -> Ok Chip
+  | Some other -> J.error "%smode %S is not catch, bank or chip" where other
 
 let medicines ~where args =
   match J.find "medicines" args with
@@ -94,7 +95,9 @@ let read ~options ~where args =
   }
 
 let banks args =
-  match J.find "mode" args with Some (`String "bank") -> true | _ -> false
+  match J.find "mode" args with
+  | Some (`String ("bank" | "chip")) -> true
+  | _ -> false
 
 let decode ?(options = Run_options.none) args =
   Action_args.decode ~action:"roamer_catch" (read ~options) args
@@ -126,20 +129,26 @@ let turns_per_ball = 4
 let spare_turns = 10
 let catcher_slot = 1
 
+(* A chip only chips: no trap, so the untrapped roamer runs on its first turn
+   (AI_Roaming) and cannot Roar, and no status. *)
 let policy t m : CS.policy =
+  let chips = t.mode = Chip in
   {
     status_setter =
-      Some { slot = catcher_slot; move_slot = m.status; hp_floor = 0.0 };
+      (if chips then None
+       else Some { slot = catcher_slot; move_slot = m.status; hp_floor = 0.0 });
     fallback_status_setter = None;
     status_tries = None;
     setup =
-      Some
-        {
-          slot = catcher_slot;
-          move_slot = m.trap;
-          uses = 1;
-          require_status = false;
-        };
+      (if chips then None
+       else
+         Some
+           {
+             slot = catcher_slot;
+             move_slot = m.trap;
+             uses = 1;
+             require_status = false;
+           });
     heavy_chipper =
       Some
         {
@@ -186,7 +195,15 @@ let bank_decide t policy (s : CS.t) =
            left for it"
     | cmd -> cmd
 
+(* A chip throws no ball either: where the policy would, the HP already reads
+   at or below [chip_above], and we run. *)
+let chip_decide policy (s : CS.t) =
+  match Pokemon_catch.Catch_policy.decide policy s with
+  | CS.Throw_ball _ -> CS.Run_away
+  | cmd -> cmd
+
 let decide t policy s =
   match t.mode with
   | Catch -> Pokemon_catch.Catch_policy.decide policy s
   | Bank -> bank_decide t policy s
+  | Chip -> chip_decide policy s

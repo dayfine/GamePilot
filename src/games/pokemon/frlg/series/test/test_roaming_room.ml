@@ -42,9 +42,9 @@ let tests =
         (each (not_ (equal_to "haunter"))) );
     ( "the catch alone: one" >:: fun _ ->
       assert_that (Pr.free_needed (room "02-roamer-catch")) (int 1) );
-    ( "the bank alone: none, it catches nothing" >:: fun _ ->
+    ( "the chip alone: none, it catches nothing" >:: fun _ ->
       assert_that
-        (Pr.free_needed (room ~to_id:"01a-roamer-bank" "01a-roamer-bank"))
+        (Pr.free_needed (room ~to_id:"01a-roamer-chip" "01a-roamer-chip"))
         (int 0) );
     ( "from the first checkpoint, the catch's catcher is checked" >:: fun _ ->
       match

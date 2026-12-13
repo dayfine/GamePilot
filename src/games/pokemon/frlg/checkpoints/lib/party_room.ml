@@ -100,7 +100,7 @@ let decode_error ~where (cause : Pokemon_engine.Failure.cause) =
    nothing: no one joins. *)
 let of_roamer_catch (p : A.Roamer_catch_plan.t) =
   match p.mode with
-  | Bank -> { no_effect with eff_used = [ p.catcher ] }
+  | Bank | Chip -> { no_effect with eff_used = [ p.catcher ] }
   | Catch ->
       { (of_capture ~single:true p.capture) with eff_used = [ p.catcher ] }
 
