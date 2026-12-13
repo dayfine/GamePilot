@@ -39,21 +39,22 @@ let selected_boxes : Wire.box list =
 (* A double battle's list (pokefirered data/party_menu.h,
    sDoublePartyMenuWindowTemplate): slots 1 and 2 are big boxes on the left,
    8-64 and 64-120 down, and slots 3 to 6 rows on the right, 8, 40, 72 and 104
-   down; the borders' edges where the single layout's are. Unverified: no
-   capture of the list in a double battle yet. *)
+   down; the left boxes' border probes are pixel-verified on mGBA double-battle
+   captures. *)
 let double_selected_boxes : Wire.box list =
   [
-    { x = 0.035000; y = 0.187500; w = 0.003280; h = 0.070000 };
-    { x = 0.035000; y = 0.537500; w = 0.003280; h = 0.070000 };
+    { x = 0.035000; y = 0.250000; w = 0.003280; h = 0.075000 };
+    { x = 0.035000; y = 0.600000; w = 0.003280; h = 0.075000 };
     { x = 0.985000; y = 0.080000; w = 0.003280; h = 0.099663 };
     { x = 0.985000; y = 0.280000; w = 0.003280; h = 0.099663 };
     { x = 0.985000; y = 0.480000; w = 0.003280; h = 0.099663 };
     { x = 0.985000; y = 0.680000; w = 0.003280; h = 0.099663 };
   ]
 
-(* Left of every box in both layouts: x 2-6 of the background, beside slot 1's
-   box of the single layout and slot 2's of the double one. *)
-let edge_box = Game_pixels.box { x = 2.; y = 80.; w = 4.; h = 40. }
+(* Single unstriped teal row between slot 2's bottom (y 120) and the 1-line
+   dialog box (y 130): solid teal in double battles, covered by 2-line give
+   messages (y 112-160). *)
+let edge_box = Game_pixels.box { x = 16.; y = 122.; w = 64.; h = 1. }
 
 (* The fork's empty slot boxes
    (Inference/Menus/PokemonFRLG_PartyEmptySlotDetector.cpp), slots 2 to 6. *)
