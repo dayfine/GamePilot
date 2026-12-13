@@ -46,6 +46,8 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 09.01 to 09.09 go from Larry's Gym north to Glaseado Mountain, east to Montenevera and on to the Pokécenter by Glaseado Gym. 09.01 walks out of the Gym, flies to Medali (West)'s Pokécenter as 08.06 does, heals and buys 5 Hyper Potions (on five badges the shop's list has grown to 19 rows). 09.02 to 09.04 ride the road north out of Medali, over a creek's ford (the ride swims a few steps) and up to the road's fork below the snow, waypoints on the road's centreline on a stitched map of the stretch (medali_montenevera). 09.05 rides straight legs over the snow and up a ridge to Glaseado Mountain's Pokécenter: a snow wall the map does not show stands under the Pokécenter's plateau, so the ride goes round its east end and comes at the Pokécenter from the north-east, then registers the flypoint and heals. The rides' wild battles start on the lead's second move, Flamethrower, keeping Torch Song's PP for bosses. 09.01 to 09.05 passed on Scarlet. The lakes east of Glaseado Mountain are open water and a waterfall blocks the way along them, so 09.06 to 09.09 ride the way the user drove by hand instead of the fork's markers, straight legs split at the drive's turns. 09.06 flies to Glaseado Mountain's flypoint and rides north-east up an unmarked way north of the lakes to the top above Montenevera. 09.07 rides round the top's east end and down Montenevera's north arm to its Pokécenter, registers the flypoint and heals. 09.08 rides south out of Montenevera over its bridge and down the valley west of the lake, and 09.09 rides up from the valley's bottom toward the Pokécenter by Glaseado Gym, to register its flypoint and heal. Wild battles on the snow are frequent. 09.06 to 09.08 passed once on Scarlet. 09.09 is a draft: past the ridge east of the valley the minimap misreads and the map check scores too low to take, so the ride loses its way short of the Pokécenter.
 
+16.01 to 16.03 beat the Quaking Earth Titan (Great Tusk on Scarlet) in the Asado Desert. 16.01 flies from the Pokécenter by Glaseado Gym to Porto Marinada, rides the road east and round the tip of the cliff under the plateau, then one timed leg south-west over the open sand; it ends with the Titan quest's marker on the minimap, a fixed spot in the ground the Titan rolls round, not the Titan itself. 16.02 rides south-west onto the Titan's track until it runs into the ride, and fights the first phase with Azumarill's Water moves; a wild battle on the way (its menu shows a ball button) is fought and the ride goes on. 16.03 rides at the Titan where it waits under the south-west cliff, fights the second phase beside Arven and clears the talk that gives the ride its glide. Both headings were picked by hand from run frames: no reader finds the Titan in view yet. 16.02 and 16.03 passed once on Scarlet; 16.01 passed in two parts.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -223,12 +225,15 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 12.07-alfornada-gym-test | Alfornada Gym test: ESP training |
 | 12.08-tulip | Tulip, Alfornada's Gym Leader |
 | 13.01-fly-north-from-alfornada | Fly north from Alfornada to West Province (Area One) North |
+| 16.01-ride-to-quaking-earth-titan | Fly to Porto Marinada and ride to Great Tusk's ground in the Asado Desert |
+| 16.02-quaking-earth-titan | The Quaking Earth Titan (Great Tusk), phase 1 |
+| 16.03-quaking-earth-titan-phase2 | The Quaking Earth Titan (Great Tusk), phase 2 |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 198f7bafc0e3 -->
+<!-- plans: b8ba9b62d5c6 -->
 <!-- /generated -->
 
 ## When it stops

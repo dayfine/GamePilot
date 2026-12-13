@@ -148,6 +148,11 @@
       "at": [-809, 761],
       "note": "Porto Marinada Pokecenter's flypoint, registered by 07.03, where PA 060 starts the walk to Medali: its icon, 83 px east and 37 px north of porto_marinada_plaza, as that place's note measures it (the plaza was placed from this icon)"
     },
+    "great_tusk_ground": {
+      "region": "paldea",
+      "at": [-855, 560],
+      "note": "Great Tusk's ground on the Asado Desert's west sand, where 16.03 ends and 17.01's fly starts: on the map zoomed out one step (2.47x default) in a 640-wide frame, porto_marinada_pokecenter's icon was 16 px east and 81 px north of the cursor and cascarrafa_west_pokecenter's 171 px east and 9 px north (console A, Scarlet, 2026-12-12), which put it at (-850, 561) and (-861, 558)"
+    },
     "medali_west_pokecenter": {
       "region": "paldea",
       "at": [-197, 777],
