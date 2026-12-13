@@ -1,8 +1,9 @@
-(* GamePilot's own. The quest's icon, a green ring, sits under the hexagon's
-   tip, its centre 43 px below the hexagon's. *)
+(* GamePilot's own. The objective's icon (a Titan's green ring, a Gym's
+   portrait) sits under the hexagon's tip, its centre 43 px below the
+   hexagon's. *)
 
-let template = "src/games/pokemon/sv/assets/templates/titan_marker.png"
-let id = "sv.minimap_titan_marker"
+let template = "src/games/pokemon/sv/assets/templates/objective_marker.png"
+let id = "sv.minimap_objective_marker"
 let box = Minimap_destination_marker.box
 let centre_x, centre_y = Minimap_gym_icon.centre
 

@@ -590,8 +590,8 @@
   image_probe_fixtures))
 
 (test
- (name test_minimap_titan_marker)
- (modules test_minimap_titan_marker)
+ (name test_minimap_objective_marker)
+ (modules test_minimap_objective_marker)
  (deps
   (glob_files fixtures/*.jsonl))
  (libraries

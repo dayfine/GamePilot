@@ -1,4 +1,4 @@
-(* Minimap_titan_marker on run frames (images/minimap-titan-marker with
+(* Minimap_objective_marker on run frames (images/minimap-objective-marker with
    images/minimap-destination-marker's and images/minimap-gym-icon's),
    redacted to the minimap. Eleven show the objective's whole hexagon: the
    Great Tusk's and Dondozo's Titan grounds (1080p failure.png of 16.02 and
@@ -9,7 +9,7 @@
    rest show no hexagon and must read nothing: the destination flag alone
    (over sand, sea and grass, 1080p and 640 wide), Tera raid crystals, a
    battle's flash, a scene's flash and a Pokémon close up. Shifted as another
-   capture card might show them (fixtures/titan-marker.shifted.probes.jsonl,
+   capture card might show them (fixtures/objective-marker.shifted.probes.jsonl,
    named <shift>/<frame>), every frame reads as itself. The headroom between
    the weakest hexagon read and the strongest blob of a frame without one is
    printed. *)
@@ -19,7 +19,7 @@ open Matchers
 open Sv_readers
 
 let read (probes : (string * Wire.probe_result) list) =
-  Minimap_titan_marker.read { seq = 1; t_ms = 0.; probes }
+  Minimap_objective_marker.read { seq = 1; t_ms = 0.; probes }
 
 let fixture name =
   Image_probe_fixtures.read_image_probes ("fixtures/" ^ name ^ ".probes.jsonl")
@@ -76,8 +76,8 @@ let none =
 let near_px = 4.
 let near_deg = 5.
 let hidden_px = 25.
-let frames = fixture "titan-marker"
-let shifted = fixture "titan-marker.shifted"
+let frames = fixture "objective-marker"
+let shifted = fixture "objective-marker.shifted"
 let shifts = 9
 let listed = List.length icons + List.length hidden + List.length none
 let count_is n list _ = assert_that list (size_is n)
@@ -145,7 +145,7 @@ let scores probes =
     (fun (b : Wire.Blob_find.blob) -> b.score)
     (Switch.Find_probe.read
        { seq = 1; t_ms = 0.; probes }
-       Minimap_titan_marker.id)
+       Minimap_objective_marker.id)
 
 (* The weakest read of a whole hexagon, and the strongest blob of a frame with
    no hexagon. *)
@@ -172,9 +172,9 @@ let headroom _ =
     let print_part size part =
       let weakest, strongest = headroom_of part in
       Printf.printf
-        "minimap titan marker (%s, %s): weakest hexagon %.1f, strongest other \
-         %.1f, limit %.0f\n"
-        what size weakest strongest Minimap_titan_marker.max_score
+        "minimap objective marker (%s, %s): weakest hexagon %.1f, strongest \
+         other %.1f, limit %.0f\n"
+        what size weakest strongest Minimap_objective_marker.max_score
     in
     let small, full = List.partition is_small set in
     print_part "1080p" full;
@@ -185,7 +185,7 @@ let headroom _ =
 
 let () =
   run_test_tt_main
-    ("SV minimap titan marker"
+    ("SV minimap objective marker"
     >::: [
            "every frame listed" >:: count_is listed frames;
            "every frame has an expectation" >:: every_frame_listed;

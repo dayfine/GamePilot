@@ -290,15 +290,15 @@
 # and a dark fade; PNG, each redacted to the probed boxes by redact_frame.py
 # with KEEP 'sv\.esp') probed with Esp_training_screen's boxes
 # (write_probe_spec.exe esp-training), shifted as the radar's.
-# And fixtures/titan-marker.probes.jsonl and its .shifted.probes.jsonl:
-# images/minimap-titan-marker (console A's 16.0x Great Tusk and 17.0x Dondozo
+# And fixtures/objective-marker.probes.jsonl and its .shifted.probes.jsonl:
+# images/minimap-objective-marker (console A's 16.0x Great Tusk and 17.0x Dondozo
 # Titan runs of 2026-12-12 and 12-13: 1080p failure.png with the objective's
 # hexagon on the minimap, the hexagon shrunk at the rim and the destination
 # flag alone over sand and sea; 640-wide run frames with the hexagon or the
 # flag alone; PNG, each redacted to the
-# probed box by redact_frame.py with KEEP 'sv\.minimap_titan') with
+# probed box by redact_frame.py with KEEP 'sv\.minimap_objective') with
 # images/minimap-destination-marker's and images/minimap-gym-icon's frames,
-# probed with Minimap_titan_marker (write_probe_spec.exe titan-marker), the
+# probed with Minimap_objective_marker (write_probe_spec.exe objective-marker), the
 # template beside the spec, shifted as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
@@ -807,18 +807,18 @@ cp "$here"/images/esp-training/*.png "$esp"
 (cd "$esp/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/esp-training.shifted.probes.jsonl"
 
-tm="$work/titan-marker"
+tm="$work/objective-marker"
 mkdir -p "$tm/frames" "$tm/shifted"
 for dir in "$tm" "$tm/shifted"; do
-  cp games/pokemon/sv/assets/templates/titan_marker.png "$dir"
-  "_build/default/$here/write_probe_spec.exe" titan-marker > "$dir/spec.json"
+  cp games/pokemon/sv/assets/templates/objective_marker.png "$dir"
+  "_build/default/$here/write_probe_spec.exe" objective-marker > "$dir/spec.json"
 done
-cp "$here"/images/minimap-titan-marker/*.png \
+cp "$here"/images/minimap-objective-marker/*.png \
   "$here"/images/minimap-destination-marker/*.png \
   "$here"/images/minimap-gym-icon/*.png "$tm/frames"
 (cd "$tm" && "$tool" --spec spec.json --viewport native $(ls -d frames/*.png)) \
-  > "$here/fixtures/titan-marker.probes.jsonl"
+  > "$here/fixtures/objective-marker.probes.jsonl"
 (cd "$tm/frames" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
   "$tm/shifted" $(ls *.png))
 (cd "$tm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
-  > "$here/fixtures/titan-marker.shifted.probes.jsonl"
+  > "$here/fixtures/objective-marker.shifted.probes.jsonl"
