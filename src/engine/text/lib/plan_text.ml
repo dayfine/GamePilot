@@ -3,15 +3,19 @@ module Make (T : Engine_rules.GAME_RULES) = struct
 
   let pose = T.Pose.to_string
 
-  let kind : Plan.kind -> string = function
+  let rec kind : Plan.kind -> string = function
     | Talk -> Engine_rules.Builtin_action.to_string Talk
     | Answer yes -> Engine_rules.Builtin_action.to_string (Answer yes)
     | Scene -> Engine_rules.Builtin_action.to_string Scene
     | Save -> Engine_rules.Builtin_action.to_string Save
     | Named_action args -> "game_action " ^ Yojson.Safe.to_string (`Assoc args)
     | Game action -> T.Action.to_string action
+    | Branch { when_; then_; else_ } ->
+        let arm events = String.concat "; " (List.map event events) in
+        Printf.sprintf "branch when %s { then: [%s]; else: [%s] }" when_
+          (arm then_) (arm else_)
 
-  let event (e : Plan.event) =
+  and event (e : Plan.event) =
     let way = Option.fold ~none:"" ~some:(fun a -> "[" ^ a ^ "] ") e.way in
     let after =
       Option.fold ~none:"" ~some:(fun p -> " => " ^ pose p) e.declared_after
@@ -30,13 +34,16 @@ module Make (T : Engine_rules.GAME_RULES) = struct
 
   let event_named (plan : Plan.t) id =
     match
-      List.find_opt (fun (e : Plan.event) -> e.id = id) plan.checkpoint.events
+      List.find_opt
+        (fun (e : Plan.event) -> e.id = id)
+        (Plan.flatten_events plan.checkpoint.events)
     with
     | Some e -> event e
     | None -> "no event " ^ id
 
   let kind_name : Plan.kind -> string = function
     | Named_action _ -> "game_action"
+    | Branch _ -> "branch"
     | other -> List.hd (String.split_on_char ' ' (kind other))
 
   let bump k (k', n) = if k' = k then (k', n + 1) else (k', n)

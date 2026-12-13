@@ -42,22 +42,6 @@ struct
   let game_kind read ~where args =
     Result.map (fun action -> Plan.Game action) (read ~where args)
 
-  let kind ~game ~where obj way : (Plan.kind, string) result =
-    let* name = F.string ~where "kind" obj in
-    let* args = F.object_opt ~where "args" obj in
-    let args = Option.value ~default:[] args in
-    let args_where = where ^ "args." in
-    match
-      (name, Builtin_action_decode.of_plan name, C.action_of_plan ~game name)
-    with
-    | "game_action", _, _ when way = None ->
-        F.error "%saction is missing: a game_action names its action." where
-    | "game_action", _, _ -> Ok (Plan.Named_action args)
-    | _, Some read, _ -> builtin_kind read ~where:args_where args
-    | _, None, Some read -> game_kind read ~where:args_where args
-    | _, None, None ->
-        F.error "%skind \"%s\" is not a built-in event kind." where name
-
   let event_fields =
     [
       "id";
@@ -69,7 +53,29 @@ struct
       "declared_after";
       "once_per_save";
       "time_limit_s";
+      "when";
+      "then";
+      "else";
     ]
+
+  let has_branch_fields obj =
+    Option.is_some (F.find "when" obj)
+    || Option.is_some (F.find "then" obj)
+    || Option.is_some (F.find "else" obj)
+
+  let check_no_branch_fields ~where obj =
+    if has_branch_fields obj then
+      F.error "%swhen/then/else are only valid on a \"branch\" event." where
+    else Ok ()
+
+  let branch_when ~where obj =
+    let* flag = F.string ~where "when" obj in
+    if flag = "" then F.error "%swhen is empty." where else Ok flag
+
+  let optional_event_list ~where key obj read =
+    match F.find key obj with
+    | None -> Ok []
+    | Some _ -> F.records ~where key obj read
 
   let event_id ~where obj =
     let* id = F.string ~where "id" obj in
@@ -86,7 +92,39 @@ struct
         F.error "%stime_limit_s is %d, not 1 or more." where n
     | limit -> Ok limit
 
-  let event ~game ~where obj : (Plan.event, string) result =
+  let rec branch_kind ~game ~where obj way : (Plan.kind, string) result =
+    if way <> None then
+      F.error "%saction is not valid on a \"branch\" event." where
+    else if Option.is_some (F.find "args" obj) then
+      F.error "%sargs is not valid on a \"branch\" event." where
+    else
+      let* when_ = branch_when ~where obj in
+      let* then_ = list_of ~where "then" obj (event ~game) in
+      let* else_ = optional_event_list ~where "else" obj (event ~game) in
+      if then_ = [] && else_ = [] then
+        F.error "%sbranch has neither then nor else events." where
+      else Ok (Plan.Branch { when_; then_; else_ })
+
+  and kind ~game ~where obj way : (Plan.kind, string) result =
+    let* name = F.string ~where "kind" obj in
+    if name = "branch" then branch_kind ~game ~where obj way
+    else
+      let* () = check_no_branch_fields ~where obj in
+      let* args = F.object_opt ~where "args" obj in
+      let args = Option.value ~default:[] args in
+      let args_where = where ^ "args." in
+      match
+        (name, Builtin_action_decode.of_plan name, C.action_of_plan ~game name)
+      with
+      | "game_action", _, _ when way = None ->
+          F.error "%saction is missing: a game_action names its action." where
+      | "game_action", _, _ -> Ok (Plan.Named_action args)
+      | _, Some read, _ -> builtin_kind read ~where:args_where args
+      | _, None, Some read -> game_kind read ~where:args_where args
+      | _, None, None ->
+          F.error "%skind \"%s\" is not a built-in event kind." where name
+
+  and event ~game ~where obj : (Plan.event, string) result =
     let* () = known_fields_only ~where event_fields obj in
     let* time_limit_s = time_limit_s ~where obj in
     let* id = event_id ~where obj in
@@ -125,7 +163,7 @@ struct
         | None -> first_repeat ((event.id, i) :: seen) (i + 1) rest)
 
   let check_unique_ids ~where (events : Plan.event list) =
-    match first_repeat [] 0 events with
+    match first_repeat [] 0 (Plan.flatten_events events) with
     | Some (i, id, first) ->
         F.error "%sevents[%d].id \"%s\" repeats events[%d]." where i id first
     | None -> Ok ()
