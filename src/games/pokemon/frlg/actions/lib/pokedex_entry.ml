@@ -21,7 +21,7 @@ type game_steps = {
    LEFT a page of nine, and the arrow stays on the last number. *)
 let kanto_count = 151
 let page = 9
-let max_taps = 40
+let max_taps = 60
 let max_still = 2
 
 let number_of species slug =
@@ -62,8 +62,18 @@ let unread_row number name =
 let on_row steps ~number ~name row =
   Option.to_result (steps.entry_on ~row ~name) ~none:(unread_row number name)
 
+let seek_number steps ~number = seek steps ~number ~taps:0 ~still:0 None
+
+let national_number_of species slug =
+  let rec find i = function
+    | [] -> None
+    | (s, _) :: _ when s = slug -> Some i
+    | _ :: rest -> find (i + 1) rest
+  in
+  find 1 species
+
 let entry steps ~number ~name =
-  match seek steps ~number ~taps:0 ~still:0 None with
+  match seek_number steps ~number with
   | Error e -> Error e
   | Ok None -> Ok Not_seen
   | Ok (Some row) -> on_row steps ~number ~name row

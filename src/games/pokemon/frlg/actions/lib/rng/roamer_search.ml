@@ -12,7 +12,13 @@ module M = Menu_input
 module Shiny = Shiny_encounter_reader
 module Round = Roamer_round
 
-type config = { fly_slot : int; repels : string list }
+type config = {
+  fly_slot : int;
+  repels : string list;
+  roamer_route : (unit -> int option) option;
+}
+
+let search_route = 7
 
 (* Route 7's grass, FireRed's and LeafGreen's (pokefirered
    wild_encounters.json). *)
@@ -65,8 +71,14 @@ let by_name ~log =
   | Some s when List.mem s route_species ->
       log ("Roamer: a wild " ^ s ^ "; fleeing.");
       Route_battle
-  | name ->
-      log ("Roamer: battle with " ^ Option.value name ~default:"?" ^ ".");
+  (* Unlike the fork, which takes any other foe for the roamer: a name that
+     did not read is fled as a route battle (a Route 7 Meowth was once taken
+     for a roamer with no shiny). *)
+  | None ->
+      log "Roamer: a battle whose name did not read; fleeing.";
+      Route_battle
+  | Some s ->
+      log ("Roamer: battle with " ^ s ^ ".");
       Roamer_battle
 
 let intro ~log ~reading =
@@ -140,7 +152,7 @@ let start ~log config =
 
 let leave_tries = 2
 
-type round = { n : int; repel : Round.repel }
+type round = { n : int; repel : Round.repel; here : bool (* on Route 7 *) }
 
 let rec rounds ~log config ~reading r =
   if r.n >= Round.max_rounds then (
@@ -159,10 +171,19 @@ let rec rounds ~log config ~reading r =
 
 and through ~log config ~reading r repel tries =
   let repel = if box_up () then renew ~log config else repel in
-  if Roamer_walk.leave_gate () then up ~log config ~reading r repel
+  if Roamer_walk.leave_gate () then outside ~log config ~reading r repel
   else if tries + 1 >= leave_tries then
     M.fail "roamer_walk" "the gate did not let the player out"
   else through ~log config ~reading r repel (tries + 1)
+
+(* With the roamer's route read (the catch's), the grass only while it is on
+   Route 7, else the gate again: {!Roamer_area} says why. Not in the fork. *)
+and outside ~log config ~reading r repel =
+  match Option.map (fun read -> read ()) config.roamer_route with
+  | Some (Some n) when n <> search_route ->
+      rounds ~log config ~reading { r with n = r.n + 1; repel }
+  | Some (Some _) -> up ~log config ~reading { r with here = true } repel
+  | Some None | None -> up ~log config ~reading r repel
 
 and up ~log config ~reading r repel =
   Roamer_walk.walk_up ();
@@ -190,14 +211,21 @@ and met ~log config ~reading r repel =
 
 and found ~log config ~reading r repel = function
   | Roamer_battle -> true
-  | No_battle -> down ~log config ~reading r repel
+  | No_battle -> stay ~log config ~reading r repel
   | Route_battle ->
       flee ~log;
       let repel =
         if repel = Round.No_repel then repel
         else Round.used (Roamer_travel.use_repel ~log config.repels)
       in
-      down ~log config ~reading r repel
+      stay ~log config ~reading r repel
+
+(* No map changes while the roamer is on Route 7: it stays (pokefirered
+   moves it only on a map load), so the spins go on in the grass. *)
+and stay ~log config ~reading r repel =
+  if (not r.here) || r.n + 1 >= Round.max_rounds then
+    down ~log config ~reading r repel
+  else spun ~log config ~reading { r with n = r.n + 1 } repel
 
 and down ~log config ~reading r repel =
   Roamer_walk.walk_down ();
@@ -206,13 +234,17 @@ and down ~log config ~reading r repel =
     recover ~log config ~reading r repel "a box stopped the walk to the gate"
   else
     rounds ~log config ~reading
-      { n = r.n + 1; repel = Round.spend repel Roamer_walk.round_steps }
+      {
+        n = r.n + 1;
+        repel = Round.spend repel Roamer_walk.round_steps;
+        here = false;
+      }
 
 and recover ~log config ~reading r repel why =
   log ("Roamer: " ^ why ^ "; flying back.");
   let repel = if box_up () then renew ~log config else repel in
   let repel = fly_in ~log config repel 0 in
-  rounds ~log config ~reading { n = r.n + 1; repel }
+  rounds ~log config ~reading { n = r.n + 1; repel; here = false }
 
 let searched ~log config ~reading ~from_celio () =
   reading := None;
@@ -221,7 +253,7 @@ let searched ~log config ~reading ~from_celio () =
     Effects.with_probes Screen_facts.probes (fun () ->
         if from_celio then Roamer_travel.travel_from_celio_to_kanto ~log;
         let repel = start ~log config in
-        found := rounds ~log config ~reading { n = 0; repel })
+        found := rounds ~log config ~reading { n = 0; repel; here = false })
   in
   match M.run body with
   | Ok () -> !found
@@ -257,7 +289,7 @@ let config ~options args =
   match (fly_slot, Roamer_repel.of_args args) with
   | _, Error e -> Error (Pokemon_engine.Failure.cause "bad_args" e)
   | None, _ -> Error fly_slot_unset
-  | Some fly_slot, Ok repels -> Ok { fly_slot; repels }
+  | Some fly_slot, Ok repels -> Ok { fly_slot; repels; roamer_route = None }
 
 let live_calibrated_game_steps ~log ?reset_mode ?persistence config
     (plan : Static_rng.plan) target =
