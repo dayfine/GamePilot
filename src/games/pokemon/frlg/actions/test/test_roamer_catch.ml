@@ -159,6 +159,28 @@ let accuracy_tests =
              "use x-accuracy";
              describe (Throw_ball "luxury-ball");
            ]) );
+    ( "awake and our member paralysed: Hypnosis, the cure while it sleeps; at \
+       low HP the cure first"
+    >:: fun _ ->
+      let paralysed status hp =
+        {
+          (state ~setup:1 ~balls:3 ~foe:0.42 status) with
+          active_status = Some Paralyzed;
+          active_hp_ratio = Some hp;
+          medicines_left = [ ("parlyz-heal", 1); ("full-restore", 1) ];
+        }
+      in
+      assert_that
+        (decides (plan ())
+           [
+             paralysed Healthy 0.7; paralysed Asleep 0.7; paralysed Healthy 0.2;
+           ])
+        (equal_to
+           [
+             describe (Use_move 1);
+             describe (Use_medicine "parlyz-heal");
+             describe (Use_medicine "parlyz-heal");
+           ]) );
     ( "from a banked save, asleep: the trap, then the X Accuracies" >:: fun _ ->
       let asleep = state ~foe:0.42 Asleep
       and trapped = state ~setup:1 ~foe:0.42 Asleep in

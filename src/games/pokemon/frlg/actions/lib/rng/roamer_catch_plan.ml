@@ -224,12 +224,24 @@ let chip_decide policy (s : CS.t) =
    spent. *)
 let x_accuracy_item = "x-accuracy"
 
+(* Awake and trapped, each turn is the roamer's chance to Roar: Hypnosis comes
+   before a cure or a heal, which then wait for its sleep, unless our HP is
+   below [critical_hp]. *)
+let critical_hp = 0.25
+
+let sleep_first (policy : CS.policy) (s : CS.t) cmd =
+  match (cmd, policy.status_setter, s.foe_status, s.active_hp_ratio) with
+  | CS.Use_medicine _, Some setter, Some CS.Healthy, Some hp
+    when hp > critical_hp ->
+      CS.Use_move setter.move_slot
+  | _ -> cmd
+
 let catch_decide boosts policy s =
   match Pokemon_catch.Catch_policy.decide policy s with
   | CS.Throw_ball _ when !boosts > 0 ->
       decr boosts;
       CS.Use_battle_item x_accuracy_item
-  | cmd -> cmd
+  | cmd -> sleep_first policy s cmd
 
 let decide t policy =
   let boosts = ref t.x_accuracy in
