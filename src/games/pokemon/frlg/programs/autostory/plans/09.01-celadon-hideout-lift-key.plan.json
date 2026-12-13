@@ -297,7 +297,7 @@
           "legs": [
             {
               "direction": "south",
-              "tiles": 3
+              "tiles": 4
             },
             {
               "direction": "east",

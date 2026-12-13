@@ -198,8 +198,8 @@ let check_dash_from ~where args ~by path =
 (* Every field a walk may give. *)
 let walk_fields =
   String.split_on_char ' '
-    "legs route sticks timed_sticks by recenter map start dash_from_px end \
-     mode stick aim_offset_px wild_move wild"
+    "legs route sticks timed_sticks by recenter map start start_unread \
+     dash_from_px end mode stick aim_offset_px wild_move wild"
 
 let walk ~where args =
   let* () = known_fields_only ~where walk_fields args in

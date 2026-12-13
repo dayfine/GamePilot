@@ -81,16 +81,17 @@ val max_resumes : int
 
 val walk_route :
   ?start:Stick_walk.Map_leg.point ->
+  ?start_unread:bool ->
   ?confirm:string list ->
   game_steps ->
   name:string ->
   by:Stick_walk.Move_method.t ->
   Stick_walk.Map_leg.waypoint list ->
   (unit, Engine_run.Failure.cause) result
-(** Walk [waypoints] in order by [by], from [start] once two reads agree by it.
-    Stops early on [Talk_started] or [Battle_started], resumes after
-    [Battle_over]; arrivals stand as {!Arrival_check} says, at the [confirm]
-    waypoints (by name) as {!Confirm_arrival} does. *)
+(** Walk [waypoints] in order by [by], from [start] once two reads agree by it
+    (as given, unread, when [start_unread]). Stops early on [Talk_started] or
+    [Battle_started], resumes after [Battle_over]; arrivals stand as
+    {!Arrival_check} says, [confirm] ones as {!Confirm_arrival} does. *)
 
 val checked_physics :
   Stick_walk.Move_method.t ->

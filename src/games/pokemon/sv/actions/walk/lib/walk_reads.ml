@@ -195,11 +195,19 @@ let start_on_map steps (start : Leg.point) read =
       steps.log e.detail;
       Error e
 
-let start_at steps (start : Leg.point) =
-  let* read = agreed_read steps ~last:(Some start) in
-  match read with
-  | Some p when distance p start <= start_trust_px -> Ok (Some p)
-  | _ -> start_on_map steps start read
+let start_at ?(unread = false) steps (start : Leg.point) =
+  if unread then (
+    steps.log
+      (Printf.sprintf
+         "the start %s is where nothing reads (the plan's start_unread): taken \
+          as given."
+         (point_text (Some start)));
+    Ok (Some start))
+  else
+    let* read = agreed_read steps ~last:(Some start) in
+    match read with
+    | Some p when distance p start <= start_trust_px -> Ok (Some p)
+    | _ -> start_on_map steps start read
 
 (* Speeds vary about 5% between holds and a camera turn ends within a few
    degrees; an unmeasured speed (the dash's) or a slope can be a third off.

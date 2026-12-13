@@ -43,7 +43,8 @@
               [7, 4]
             ],
             "facing": "north"
-          }
+          },
+          "fight_trainers": true
         },
         "why": "east over Route 3, off the grass, north into Route 4 and its Pokemon Center"
       },

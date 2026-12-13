@@ -39,7 +39,7 @@ past_ben: ok, on Route3 (24, 5) east
 above_james_line: ok, on Route3 (36, 5) east
 save_spot: ok, on Route3 (36, 8) south
 == autostory/plans/04.02-to-magikarp-salesman.plan.json
-route4_nurse: ok, on Route4_PokemonCenter_1F (7, 4) north
+route4_nurse: ok (no trainer on the sim), on Route4_PokemonCenter_1F (7, 4) north
 before_salesman: ok, on Route4_PokemonCenter_1F (2, 3) west
 == autostory/plans/04.04-magikarp-to-box.plan.json
 pc_front: ok, on Route4_PokemonCenter_1F (11, 2) north
@@ -253,8 +253,8 @@ hideout_b4f_west: not walked: no start pose: b3f_arrow_maze (legs) was not walke
 beside_lift_key: ok, on RocketHideout_B4F (3, 3) west
 below_lift_key: ok, on RocketHideout_B4F (3, 3) north
 b4f_east_to_wall: ok, on RocketHideout_B4F (6, 3) east
-b4f_to_stairs: FAILED: on RocketHideout_B4F (11, 14) south, not its declared end RocketHideout_B4F (11, 15) south
-b3f_from_b4f: not walked: no start pose: b4f_to_stairs (legs) was not walked
+b4f_to_stairs: ok, on RocketHideout_B4F (11, 15) south
+b3f_from_b4f: ok, on RocketHideout_B3F (15, 18) east
 b3f_down_to_row_20: ok, on RocketHideout_B3F (15, 20) south
 b3f_row_20_to_wall: ok, on RocketHideout_B3F (10, 20) west
 b3f_back_to_candy_row: FAILED: bad legs: no step north from (10, 15)
@@ -286,8 +286,9 @@ below_store_lift: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
 x_items_clerk: ok, on CeladonCity_DepartmentStore_5F (3, 7) west
 below_5f_lift: ok, on CeladonCity_DepartmentStore_5F (6, 2) north
 out_of_store: ok, on CeladonCity (11, 15) south
-route16_below_cut_tree: not walked: no start pose: ride_bike (ride_bike) declares no single-tile end
-east_of_north_gate: ok, on Route16 (28, 6) west
+route16_snorlax_anchor: ok, on Route16 (32, 13) west
+route16_below_cut_tree: ok, on Route16 (41, 12) north
+east_of_north_gate: not walked: no start pose: ride_bike (ride_bike) declares no single-tile end
 below_fly_woman: ok, on Route16_House (4, 4) north
 outside_fly_house: not walked: no start pose: teach_fly (teach) declares no single-tile end
 lavender_nurse: ok, on LavenderTown_PokemonCenter_1F (7, 4) north
@@ -1365,4 +1366,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1142 route events: 973 ok, 31 failed, 138 not walked
+== 1143 route events: 976 ok, 30 failed, 137 not walked

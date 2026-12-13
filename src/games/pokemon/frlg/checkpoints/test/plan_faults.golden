@@ -656,6 +656,12 @@ b3f_off_stairs: warp no-op: 1 variants, 0 fail
 b3f_off_stairs: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 below_lift_key: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on RocketHideout_B4F (3, 3) west, not the target
 b4f_east_to_wall: dropped turn tap: 1 variants, 0 fail
+b4f_to_stairs: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on RocketHideout_B4F (11, 13) south, reckoned on RocketHideout_B4F (11, 15) south
+b3f_from_b4f: late warp fade: 1 variants, 0 fail
+b3f_from_b4f: slow fade-in after every warp: 1 variants, 0 fail
+b3f_from_b4f: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+b3f_from_b4f: warp no-op: 1 variants, 0 fail
+b3f_from_b4f: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 b3f_down_to_row_20: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on RocketHideout_B3F (15, 18) south, reckoned on RocketHideout_B3F (15, 20) south
 b3f_row_20_to_wall: dropped turn tap: 1 variants, 0 fail
 == autostory/plans/09.02-hideout-giovanni-silph-scope.plan.json
@@ -690,7 +696,8 @@ out_of_store: slow fade-in after every warp: 1 variants, 0 fail
 out_of_store: warp no-op once: 1 variants, 0 fail
 out_of_store: warp no-op: 1 variants, 0 fail
 out_of_store: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-east_of_north_gate: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Route16 (30, 6) west, reckoned on Route16 (28, 6) west
+route16_snorlax_anchor: dropped turn tap: 2 variants, 0 fail
+route16_below_cut_tree: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on Route16 (39, 12) north, reckoned on Route16 (41, 12) north
 below_fly_woman: late warp fade: 1 variants, 0 fail
 below_fly_woman: slow fade-in after every warp: 1 variants, 0 fail
 below_fly_woman: warp no-op once: 3 variants, 0 fail
@@ -3646,10 +3653,10 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 1670 variants, 137 fail, on 74 route events
 == wild battle, flash missed: 1670 variants, 1163 fail, on 188 route events
-== late warp fade: 409 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 409 variants, 0 fail, on 0 route events
-== warp no-op once: 571 variants, 40 fail, on 31 route events
-== warp no-op: 571 variants, 0 fail, on 0 route events
-== dropped turn tap: 2114 variants, 981 fail, on 629 route events
+== late warp fade: 410 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 410 variants, 0 fail, on 0 route events
+== warp no-op once: 572 variants, 41 fail, on 32 route events
+== warp no-op: 572 variants, 0 fail, on 0 route events
+== dropped turn tap: 2119 variants, 983 fail, on 631 route events
 == wild battle, flash seen late: 1021 variants, 140 fail, on 52 route events
 == wild battle seen after a hold to a wall: 318 variants, 66 fail, on 44 route events

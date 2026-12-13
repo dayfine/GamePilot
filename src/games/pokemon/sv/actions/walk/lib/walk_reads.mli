@@ -117,13 +117,14 @@ val start_read_map_checks : int
 (** The most map checks {!start_read} opens (1). *)
 
 val start_at :
+  ?unread:bool ->
   game_steps ->
   Stick_walk.Map_leg.point ->
   (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result
 (** A walk's first read with a plan start: two agreeing reads ({!agreed_read})
     within 30 px of it, else one map check within 60 px of it read within 30 px,
-    else [off_start] before it moves. Ours: the fork's WorldNavigation never
-    reads a start. *)
+    else [off_start] before it moves; [unread]: no read, the start itself,
+    logged. Ours: the fork's WorldNavigation never reads a start. *)
 
 val reckon_tolerance_px : hold_px:float -> float
 (** How far (in map px) a read after a hold of [hold_px] may lie from the hold's
