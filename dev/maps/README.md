@@ -154,3 +154,20 @@ be checked against what the camera saw before they run. It needs numpy and OpenC
 
 The script's docstring has the full flags. 05.13 to 05.15's Orthworm legs were drawn this way
 on `east_province_three`.
+
+## A route from minimaps alone
+
+Where no reference map covers the ground (open water, sand, a stretch never stitched),
+`sv_minimap_route.py` places frames against each other by their minimaps: each minimap is turned
+north-up by its N arc and its land is matched on an earlier frame's. It needs numpy and OpenCV,
+and reuses `sv_area_plane.py`'s N arc.
+
+- `offset FRAME_A FRAME_B` prints where B's player stands from A's, as a compass heading and
+  distance in 1080p minimap px: a target seen in a hand drive becomes a leg this way.
+- `track FRAMES...` places each frame from the first.
+- `legs RUN_DIR` pairs the run's stick holds (`wire.jsonl`, or its `.gz`) with the track, each
+  with its heading, distance and speed, and marks a hold that moved nothing as blocked.
+- `explain RUN_DIR --target X,Y` says, for a run that missed a target, when the track came
+  closest and whether the heading or the duration was off.
+
+The script's docstring has the full flags.
