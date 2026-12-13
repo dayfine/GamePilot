@@ -90,6 +90,16 @@
       {"item": "escape-rope", "price": 550},
       {"item": "max-repel", "price": 700}
     ]},
+    {"map": "FourIsland_Mart", "stock": [
+      {"item": "ultra-ball", "price": 1200},
+      {"item": "full-restore", "price": 3000},
+      {"item": "max-potion", "price": 2500},
+      {"item": "revive", "price": 1500},
+      {"item": "ice-heal", "price": 250},
+      {"item": "full-heal", "price": 600},
+      {"item": "escape-rope", "price": 550},
+      {"item": "max-repel", "price": 700}
+    ]},
     {"map": "IndigoPlateau_PokemonCenter_1F", "stock": [
       {"item": "ultra-ball", "price": 1200},
       {"item": "great-ball", "price": 600},
