@@ -79,7 +79,8 @@ let rec ride_near steps ~deadline ~last =
   let fresh =
     match steps.marker.read_icon () with
     | Some icon when same_marker ~last icon ->
-        Some { bearing = icon.bearing_deg; distance = icon.distance_px; at = now }
+        Some
+          { bearing = icon.bearing_deg; distance = icon.distance_px; at = now }
     | _ -> None
   in
   match (fresh, last) with

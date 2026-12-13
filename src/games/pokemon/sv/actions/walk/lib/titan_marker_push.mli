@@ -35,13 +35,13 @@ val near_px : float
 (** How near the marker {!until_near} stops (15 px on the minimap). *)
 
 val until_near : game_steps -> (unit, Engine_run.Failure.cause) result
-(** A plan's ["end": "titan_marker_near"]: rides at the marker, the stick on
-    its bearing read again after each 400 ms push, with no stop between. [Ok]
-    within {!near_px} of it (or the overworld leaves, as {!until_shown});
+(** A plan's ["end": "titan_marker_near"]: rides at the marker, the stick on its
+    bearing read again after each 400 ms push, with no stop between. [Ok] within
+    {!near_px} of it (or the overworld leaves, as {!until_shown});
     [titan_marker_not_near] with no marker at the start, none for 3 s, or after
-    60 s. A read whose distance jumps 45 px from the last is another mark and
-    is not taken. Within 75 px the hexagon turns yellow and reads no more:
-    the rest is one hold on the last bearing, 46 ms a pixel. *)
+    60 s. A read whose distance jumps 45 px from the last is another mark and is
+    not taken. Within 75 px the hexagon turns yellow and reads no more: the rest
+    is one hold on the last bearing, 46 ms a pixel. *)
 
 val at_battle : game_steps -> (unit, Engine_run.Failure.cause) result
 (** [Ok] when a battle menu with no ball button shows; else

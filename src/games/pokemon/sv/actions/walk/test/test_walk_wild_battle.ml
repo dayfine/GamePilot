@@ -1036,9 +1036,21 @@ let test_call_is_gone_through_with_b _ =
   in
   assert_that res battle_over;
   assert_that
-    (List.for_all (fun b -> b = "B" || b = "wait") pressed)
+    (List.for_all (fun b -> b = "B" || b = "A" || b = "wait") pressed)
     (equal_to true);
-  logged "a call interrupted the walk; going through it with B." lines
+  logged
+    "a call interrupted the walk; going through it with B (A every third \
+     press, for a forced choice)."
+    lines
+
+(* A talk's forced choice that B cannot close (Clive's question on the ride to
+   the Ruchbah base's gate): an A in the call's presses takes its top row. *)
+let test_call_choice_is_answered_with_a _ =
+  let choice = { dialog with until_a = true } in
+  let res, _, _ =
+    check ~ride:true (List.init 40 (fun _ -> dialog) @ [ choice; overworld ])
+  in
+  assert_that res battle_over
 
 (* After 3 turns not won, every Run says "Can't escape!" and brings the menu
    back; the third return fights on with Tackle (move 2). *)
@@ -1195,6 +1207,8 @@ let () =
            "a screen that never shows a menu fails" >:: test_no_menu_ever_fails;
            "a call on a ride is gone through with B"
            >:: test_call_is_gone_through_with_b;
+           "a talk's forced choice in a call is answered with A"
+           >:: test_call_choice_is_answered_with_a;
            "a trapped flee ends the battle"
            >:: test_trapped_flee_ends_the_battle;
            "a trapped flee runs three times"
