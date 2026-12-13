@@ -46,6 +46,8 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 09.01 to 09.09 go from Larry's Gym north to Glaseado Mountain, east to Montenevera and on to the Pokécenter by Glaseado Gym. 09.01 walks out of the Gym, flies to Medali (West)'s Pokécenter as 08.06 does, heals and buys 5 Hyper Potions (on five badges the shop's list has grown to 19 rows). 09.02 to 09.04 ride the road north out of Medali, over a creek's ford (the ride swims a few steps) and up to the road's fork below the snow, waypoints on the road's centreline on a stitched map of the stretch (medali_montenevera). 09.05 rides straight legs over the snow and up a ridge to Glaseado Mountain's Pokécenter: a snow wall the map does not show stands under the Pokécenter's plateau, so the ride goes round its east end and comes at the Pokécenter from the north-east, then registers the flypoint and heals. The rides' wild battles start on the lead's second move, Flamethrower, keeping Torch Song's PP for bosses. 09.01 to 09.05 passed on Scarlet. The lakes east of Glaseado Mountain are open water and a waterfall blocks the way along them, so 09.06 to 09.09 ride the way the user drove by hand instead of the fork's markers, straight legs split at the drive's turns. 09.06 flies to Glaseado Mountain's flypoint and rides north-east up an unmarked way north of the lakes to the top above Montenevera. 09.07 rides round the top's east end and down Montenevera's north arm to its Pokécenter, registers the flypoint and heals. 09.08 rides south out of Montenevera over its bridge and down the valley west of the lake, and 09.09 rides up from the valley's bottom toward the Pokécenter by Glaseado Gym, to register its flypoint and heal. Wild battles on the snow are frequent. 09.06 to 09.08 passed once on Scarlet. 09.09 is a draft: past the ridge east of the valley the minimap misreads and the map check scores too low to take, so the ride loses its way short of the Pokécenter.
 
+14.01 to 14.03 take on the Ruchbah Squad (Fairy crew, Ortega) in North Province (Area Three). 14.01 flies from outside the Segin Squad's base to Glaseado Mountain's Pokécenter and rides down the mountain's north face to North Province (Area Three)'s Pokécenter, on a stitched map of the slope (north_province_three): the snow steps down in terraces with rock on their edges, and the ride drops off each edge where no rock stands, fleeing the snow's wild battles; it registers the flypoint and heals. 14.02 rides round the Pokécenter and walks north until Clive's talk, which leaves the player on the road by the base, then goes to the gate and beats the grunt. 14.03 puts Azumarill in the lead (Ortega's Dachsbun takes no Fire move), rings the bell, takes the Star Barrage with its own Let's Go script (a zigzag north into the base, Let's Gos to several sides at each stop), beats Ortega and his Starmobile and clears the talk after. 14.03 passed once on Scarlet, the barrage's last Pokémon with 1:40 left; 14.01 and 14.02 are drafts whose parts passed in separate runs, not yet in one.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -224,12 +226,15 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 12.08-tulip | Tulip, Alfornada's Gym Leader |
 | 13.01-fly-to-segin-base | Fly back to the Segin Squad's base |
 | 13.02-giacomo-after-barrage | Giacomo, with the Star Barrage already cleared |
+| 14.01-ride-to-area-three-center | Ride to the North Province (Area Three) Pokecenter |
+| 14.02-ruchbah-base-clive-grunt | Ruchbah base: Clive and the gate grunt |
+| 14.03-ruchbah-base-barrage-ortega | Ruchbah base: Star Barrage and Ortega |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 871d15fb8cff -->
+<!-- plans: 46238dc2ee92 -->
 <!-- /generated -->
 
 ## When it stops
