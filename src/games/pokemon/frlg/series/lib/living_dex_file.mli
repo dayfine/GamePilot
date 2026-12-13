@@ -1,14 +1,21 @@
 (** The living dex of a save, slot by slot: what each living-dex slot
-    ({!Frlg_actions.Living_dex_plan.living_dex_slot}: dex #1-#150 in Boxes 8-12,
-    the FRLG species past #151 in Boxes 5-7) wants and what its last known
-    census holds there. Local run data, one file per save in the FRLG config
-    folder ([<config>/dex/<save key>.living-dex.json], {!Census_cache.key}),
-    never in the repo; written with every census kept and every pass whose
-    deposits are known ({!Census_after_pass}). Format
-    ["gamepilot-living-dex/1"]:
-    [{"format", "game", "save", "updated_at", "from", "stale_since", "summary":
-     {"filled", "waiting", "empty", "other", "slots"}, "slots": [{"box", "pos",
-     "species", "there", "shiny", "waits"}]}]. GamePilot's own. *)
+    ({!Frlg_actions.Living_dex_plan.living_dex_slot}) is for, what its last
+    known census holds there and its {!status}. Local run data, one file per
+    save ([<config>/dex/<save key>.living-dex.json]), never in the repo; written
+    with every census kept and every pass whose deposits are known
+    ({!Census_after_pass}). Format ["gamepilot-living-dex/1"]. GamePilot's own.
+*)
+
+(** What a slot holds toward the living dex. *)
+type status =
+  | Filled  (** ["filled"]: a shiny of its species. *)
+  | Waiting
+      (** ["waiting"]: its species' stage before a trade ({!row.waits}). *)
+  | Borrowed of Living_dex_borrowed.where
+      (** ["borrowed"]: the save owns its shiny, kept elsewhere on purpose
+          ({!Living_dex_borrowed}); ["where"] says where. *)
+  | Empty  (** ["empty"]. *)
+  | Other  (** ["other"]: another species, or one not shiny or not read. *)
 
 type row = {
   box : int;
@@ -19,6 +26,7 @@ type row = {
   waits : string option;
       (** ["link trade"]: the slot holds its species' stage before a trade
           evolution (a Machoke in Machamp's slot), not known to be plain. *)
+  status : status;
 }
 (** One living-dex slot: where it is, the species it is for, and what the census
     holds there. *)
@@ -43,6 +51,7 @@ val trade_steps : Dex_needs.ledger -> (string * string) list
 
 val of_entries :
   ?trades:(string * string) list ->
+  ?borrowed:Living_dex_borrowed.t ->
   Frlg_text.Species_names.t ->
   save:Census_cache.save ->
   updated_at:string ->
@@ -55,6 +64,7 @@ val of_entries :
 type summary = {
   filled : int;  (** A shiny of the slot's species. *)
   waiting : int;  (** Waiting for a trade ({!row.waits}). *)
+  borrowed : int;  (** Owned, kept elsewhere; ["owned"] is filled + borrowed. *)
   empty : int;
   other : int;  (** Another species, or one not shiny or not read. *)
   slots : int;
@@ -76,7 +86,8 @@ val store :
   from:string ->
   Frlg_actions.Box_census_steps.entry list ->
   (unit, string) result
-(** Writes the save's file from a census's entries, now. *)
+(** Writes the save's file from a census's entries, now, with the save's
+    borrowed entries ({!Living_dex_borrowed}) settled by the census first. *)
 
 val mark_stale : ?dir:string -> Census_cache.save -> (unit, string) result
 (** Sets the save's file's [stale_since] to now, when it has a file. *)

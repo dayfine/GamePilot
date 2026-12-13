@@ -50,7 +50,14 @@ sh run/run_checkpoints_on_switch.sh frlg.living_dex --from 01-organize --to 01-o
 
 ## The living dex file
 
-Every kept census also writes the save's living dex, slot by slot, to `<config>/dex/<save>.living-dex.json` (the FRLG config folder, `GAMEPILOT_FRLG_CONFIG`; on the console `console-<id>.living-dex.json`). Each row names the slot's box and position, the species it is for, what the census holds there and whether it is shiny; a slot holding a shiny of the stage before a link-trade evolution (a Machoke in Machamp's slot) reads `"waits": "link trade"`. The summary counts filled, waiting, empty and other slots.
+Every kept census also writes the save's living dex, slot by slot, to `<config>/dex/<save>.living-dex.json` (the FRLG config folder, `GAMEPILOT_FRLG_CONFIG`; on the console `console-<id>.living-dex.json`). Each row names the slot's box and position, the species it is for, what the census holds there, whether it is shiny, and a `status`:
+
+- `filled`: a shiny of the slot's species.
+- `waiting`: a shiny of the stage before a link-trade evolution (a Machoke in Machamp's slot, `"waits": "link trade"`).
+- `borrowed`: the save owns the shiny but keeps it elsewhere on purpose; `"where"` is `daycare` (an egg RNG parent) or `party`. These are listed in `<save>.borrowed.json` beside it. A census keeps a borrowed slot borrowed until it finds the shiny back in its slot, and switches `where` to `party` when it finds it there.
+- `empty`: nothing there.
+
+Anything else in a slot (another species, or one not shiny or not read) is `other`. The summary counts each status, and `owned` is filled plus borrowed.
 
 The file follows the boxes between censuses. Each batch of moves updates it. So does a checkpoint pass whose only box changes are `pc_deposit` events with a `"to"` (a box slot or `living_dex`): the deposit goes in its slot, and the kept census stays fresh. Any other box change, such as a deposit with no `"to"`, a withdraw, or a catch the plan does not deposit, marks the census out of date and sets the file's `stale_since`; the next census rewrites it.
 

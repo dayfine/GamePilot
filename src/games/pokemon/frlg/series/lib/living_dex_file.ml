@@ -1,8 +1,16 @@
 module E = Frlg_actions.Box_census_steps
 module P = Frlg_actions.Living_dex_plan
+module B = Living_dex_borrowed
 
 let ( let* ) = Result.bind
+
+(* The file: {"format", "game", "save", "updated_at", "from", "stale_since",
+   "summary": {"owned", "filled", "waiting", "borrowed", "empty", "other",
+   "slots"}, "slots": [{"box", "pos", "species", "there", "shiny", "waits",
+   "status", "where"}]}. *)
 let format = "gamepilot-living-dex/1"
+
+type status = Filled | Waiting | Borrowed of B.where | Empty | Other
 
 type row = {
   box : int;
@@ -11,6 +19,7 @@ type row = {
   there : string option;
   shiny : bool option;
   waits : string option;
+  status : status;
 }
 
 type t = {
@@ -48,18 +57,30 @@ let waits_of trades species there shiny =
 
 let at (s : P.slot) (e : E.entry) = e.box = s.box && e.position = s.pos
 
-let row ~trades entries species (s : P.slot) =
+let status_of ~borrowed species there shiny waits =
+  match (there, List.assoc_opt species borrowed) with
+  | Some held, _ when held = species && shiny = Some true -> Filled
+  | _ when waits <> None -> Waiting
+  | _, Some where -> Borrowed where
+  | None, None -> Empty
+  | Some _, None -> Other
+
+let row ~trades ~borrowed entries species (s : P.slot) =
   let held = List.find_opt (at s) entries in
   let there = Option.bind held (fun (e : E.entry) -> e.species) in
   let shiny = Option.bind held (fun (e : E.entry) -> e.shiny) in
   let waits = waits_of trades species there shiny in
-  { box = s.box; pos = s.pos; species; there; shiny; waits }
+  let status = status_of ~borrowed species there shiny waits in
+  { box = s.box; pos = s.pos; species; there; shiny; waits; status }
 
-let row_of ~trades entries order (species, _) =
-  Option.map (row ~trades entries species) (P.living_dex_slot order species)
+let row_of ~trades ~borrowed entries order (species, _) =
+  Option.map
+    (row ~trades ~borrowed entries species)
+    (P.living_dex_slot order species)
 
-let of_entries ?(trades = []) order ~save ~updated_at ~from entries =
-  let rows = List.filter_map (row_of ~trades entries order) order in
+let of_entries ?(trades = []) ?(borrowed = []) order ~save ~updated_at ~from
+    entries =
+  let rows = List.filter_map (row_of ~trades ~borrowed entries order) order in
   {
     save = Census_cache.key save;
     updated_at;
@@ -71,26 +92,29 @@ let of_entries ?(trades = []) order ~save ~updated_at ~from entries =
 type summary = {
   filled : int;
   waiting : int;
+  borrowed : int;
   empty : int;
   other : int;
   slots : int;
 }
 
-let filled r = r.there = Some r.species && r.shiny = Some true
-
 let summary t =
-  let count p = List.length (List.filter p t.rows) in
-  let filled_n = count filled in
-  let waiting = count (fun r -> r.waits <> None) in
-  let empty = count (fun r -> r.there = None) in
-  let slots = List.length t.rows in
+  let count p = List.length (List.filter (fun r -> p r.status) t.rows) in
   {
-    filled = filled_n;
-    waiting;
-    empty;
-    other = slots - filled_n - waiting - empty;
-    slots;
+    filled = count (( = ) Filled);
+    waiting = count (( = ) Waiting);
+    borrowed = count (function Borrowed _ -> true | _ -> false);
+    empty = count (( = ) Empty);
+    other = count (( = ) Other);
+    slots = List.length t.rows;
   }
+
+let status_to_string = function
+  | Filled -> "filled"
+  | Waiting -> "waiting"
+  | Borrowed _ -> "borrowed"
+  | Empty -> "empty"
+  | Other -> "other"
 
 let opt f = function Some v -> f v | None -> `Null
 
@@ -103,14 +127,21 @@ let row_json r =
       ("there", opt (fun s -> `String s) r.there);
       ("shiny", opt (fun b -> `Bool b) r.shiny);
       ("waits", opt (fun s -> `String s) r.waits);
+      ("status", `String (status_to_string r.status));
+      ( "where",
+        match r.status with
+        | Borrowed w -> `String (B.where_to_string w)
+        | _ -> `Null );
     ]
 
 let summary_json t =
   let s = summary t in
   `Assoc
     [
+      ("owned", `Int (s.filled + s.borrowed));
       ("filled", `Int s.filled);
       ("waiting", `Int s.waiting);
+      ("borrowed", `Int s.borrowed);
       ("empty", `Int s.empty);
       ("other", `Int s.other);
       ("slots", `Int s.slots);
@@ -138,16 +169,28 @@ let path ?dir save =
   let dir = Option.value dir ~default:(default_dir ()) in
   Filename.concat dir (Census_cache.key save ^ ".living-dex.json")
 
+(* The borrowed entries a census settles: back in their slot, or seen in the
+   party. *)
+let settled ?dir save t entries =
+  let* borrowed = B.load ?dir save in
+  let filled species =
+    List.exists (fun r -> r.species = species && r.status = Filled) t.rows
+  in
+  let after = B.settle ~filled entries borrowed in
+  let* () = if after = borrowed then Ok () else B.store ?dir save after in
+  Ok after
+
 let store ?dir save ~from entries =
   let* ledger = Dex_needs.load_ledger () in
-  let t =
-    of_entries ~trades:(trade_steps ledger)
+  let build borrowed =
+    of_entries ~trades:(trade_steps ledger) ~borrowed
       (Frlg_actions.Text_data.species_names ())
       ~save ~updated_at:(Dex_have.utc_now ()) ~from entries
   in
+  let* borrowed = settled ?dir save (build []) entries in
   let file = path ?dir save in
   let* () = Census_cache.ensure_dir (Filename.dirname file) in
-  Repo_io.Json_file.write file (to_json t)
+  Repo_io.Json_file.write file (to_json (build borrowed))
 
 let mark_stale ?dir save =
   let file = path ?dir save in

@@ -32,7 +32,7 @@ let of_request (e : P.event) : R.t -> step = function
 
 (* A change the party cache cannot follow, or one that may turn a member into
    another species (an item used on it, an evolution): the census's party rows
-   would no longer hold. *)
+   cannot stand for the party after it. *)
 let party_unknown ~options (e : P.event) =
   List.exists
     (function
