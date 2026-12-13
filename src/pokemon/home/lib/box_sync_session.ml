@@ -31,12 +31,13 @@ let live_game_steps ~log ~picture : Box_sync.game_steps =
     log;
   }
 
-let launch_and_sync ~log ~picture (t : Home_bank.templates) box_templates cfgs =
+let launch_and_sync ~log ~picture ~after_deposit (t : Home_bank.templates)
+    box_templates cfgs =
   let game_icon = Effects.upload_template t.game_icon in
   let marks = Home_bank.sync_probes t in
   let run_with_menus () =
     Effects.with_probes (Home_menus.probes ~game_icon) (fun () ->
-        Box_sync.run_ranges (live_game_steps ~log ~picture) cfgs)
+        Box_sync.run_ranges ~after_deposit (live_game_steps ~log ~picture) cfgs)
   in
   Effects.with_probes
     (B.probes box_templates @ Box_pane.cursor_probes @ marks)
@@ -47,10 +48,10 @@ let launch_and_sync ~log ~picture (t : Home_bank.templates) box_templates cfgs =
       in
       run_with_menus ())
 
-let run ~log ~picture (t : Home_bank.templates) cfgs =
+let run ~log ~picture ~after_deposit (t : Home_bank.templates) cfgs =
   if not (Switch.Picture_box.native picture) then Error Home_bank.not_native
   else
-    let* () = Box_sync.validate_ranges cfgs in
+    let* () = Box_sync.validate_run after_deposit cfgs in
     let box_templates = Home_bank.upload t in
     if not (B.complete box_templates) then Error Home_bank.no_digits
-    else launch_and_sync ~log ~picture t box_templates cfgs
+    else launch_and_sync ~log ~picture ~after_deposit t box_templates cfgs

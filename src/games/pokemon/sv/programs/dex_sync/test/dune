@@ -1,6 +1,7 @@
 (tests
  (names test_dex_sync_game)
  (libraries
+  matchers
   gamepilot.run_options
   gamepilot.pokemon_home
   gamepilot.sv_actions

@@ -3,6 +3,7 @@ let home_box_total = 300
 let home_start_key = "home_start"
 let box_count_key = "box_count"
 let home_boxes_key = "home_boxes"
+let keep_in_game_key = "keep_in_game"
 let default_home_start = 241
 let default_box_count = 10
 
@@ -23,6 +24,13 @@ let home_boxes_doc =
    (61,63,65): each run of consecutive boxes is one range; not with home_start \
    or box_count."
 
+let keep_in_game_doc ~game_boxes =
+  Printf.sprintf
+    "true: leave the Pokémon in game boxes %d downwards (deposit, one save, \
+     HOME closed; no return), one range of consecutive boxes only; false: \
+     return them to HOME."
+    game_boxes
+
 let decls ~game_boxes : Run_options.declared list =
   [
     {
@@ -42,6 +50,12 @@ let decls ~game_boxes : Run_options.declared list =
       value = Run_options.Text;
       presence = Run_options.Optional;
       doc = home_boxes_doc;
+    };
+    {
+      key = keep_in_game_key;
+      value = Run_options.One_of [ "true"; "false" ];
+      presence = Run_options.Default "false";
+      doc = keep_in_game_doc ~game_boxes;
     };
   ]
 
@@ -92,6 +106,11 @@ let one_range ~game_boxes options =
   in
   [ { Box_sync.home_start; box_count; game_boxes } ]
 
+let after_deposit options : Box_sync.after_deposit =
+  match Run_options.find options keep_in_game_key with
+  | Some "true" -> Keep_in_game
+  | Some _ | None -> Return_to_home
+
 let of_options ~game_boxes options =
   let given key = Run_options.find options key <> None in
   let* ranges =
@@ -103,5 +122,5 @@ let of_options ~game_boxes options =
          ^ home_start_key ^ " or " ^ box_count_key)
     | Some text -> Result.map (ranges_of_boxes ~game_boxes) (parse_boxes text)
   in
-  let* () = Box_sync.validate_ranges ranges in
+  let* () = Box_sync.validate_run (after_deposit options) ranges in
   Ok ranges

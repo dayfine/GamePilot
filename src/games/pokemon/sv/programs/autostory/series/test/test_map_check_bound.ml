@@ -51,6 +51,18 @@ let a_confirm_waypoint _ =
         }
          : Bound.t))
 
+(* An aim point's confirm is one map check of where its hold got to, not a
+   confirm arrival's three. *)
+let an_aim_confirm_is_one_planned_check _ =
+  let route = [ wp "a" 0. 100.; wp "b" 0. 180.; wp "c" 0. 260. ] in
+  let planned aim =
+    (Bound.route ride ~start:(pt 0. 0.) ~aim ~confirm:[ "b"; "c" ] route)
+      .planned
+  in
+  assert_that (planned []) (equal_to ~printer:string_of_int 6);
+  assert_that (planned [ "b" ]) (equal_to ~printer:string_of_int 4);
+  assert_that (planned [ "a"; "b"; "c" ]) (equal_to ~printer:string_of_int 2)
+
 let plan_dir = "../../plans"
 
 let load_plans () =
@@ -104,5 +116,7 @@ let () =
            "no start adds the far start's check"
            >:: no_start_adds_the_far_start_check;
            "a confirm waypoint" >:: a_confirm_waypoint;
+           "an aim confirm is one planned check"
+           >:: an_aim_confirm_is_one_planned_check;
            "the program's plans fit the budget" >:: program_plans_fit_the_budget;
          ])
