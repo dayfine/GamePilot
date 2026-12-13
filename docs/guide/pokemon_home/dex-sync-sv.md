@@ -81,7 +81,7 @@ cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --fro
 |---|---|
 | 01-dex-sync | HOME boxes moved into the game, saved, and returned to HOME |
 
-<!-- plans: ccd83defe43c -->
+<!-- plans: ae6bdb6fc359 -->
 <!-- /generated -->
 
 ## When it stops
