@@ -1,8 +1,7 @@
 section	national_dex	paldea_no	box	slot	name_en	name_zh_hant	odd_box_status	odd_box_slots	eligible_odd_box_slots
-swsh_sv_overlap	6	-	261	3	Charizard	噴火龍	blocked	1/6	-
+swsh_sv_overlap	5	-	261	2	Charmeleon	火恐龍	unaudited	1/5	-
 sv_only	8	-	277	20	Wartortle	卡咪龜	eligible	1/8	1/8
 swsh_only	11	-	270	2	Metapod	鐵甲蛹	eligible	1/11	1/11
-swsh_sv_overlap	25	074	261	4	Pikachu	皮卡丘	blocked	1/25	-
 sv_only	27	-	276	1	Sandshrew	穿山鼠	eligible	1/27	1/27
 sv_only	48	256	277	22	Venonat	毛球	eligible	3/18	3/18
 swsh_only	67	-	270	5	Machoke	豪力	blocked	5/7	-
@@ -32,14 +31,10 @@ swsh_sv_overlap	211	331	262	21	Qwilfish	千針魚	blocked	15/1	-
 sv_only	212	261	278	29	Scizor	巨鉗螳螂	blocked	15/2	-
 swsh_sv_overlap	215	230	262	22	Sneasel	狃拉	eligible	15/5	15/5
 swsh_only	223	-	270	24	Remoraid	鐵炮魚	eligible	15/13	15/13
-sv_only	227	-	278	30	Skarmory	盔甲鳥	blocked	15/17	-
 sv_only	228	025	277	2	Houndour	戴魯比	blocked	15/18	-
 swsh_sv_overlap	246	316	262	28	Larvitar	幼基拉斯	eligible	17/6	17/6
 swsh_sv_overlap	247	317	262	29	Pupitar	沙基拉斯	blocked	17/7	-
 swsh_sv_overlap	248	318	262	30	Tyranitar	班基拉斯	eligible	17/8	17/8
-sv_only	252	-	279	7	Treecko	木守宮	blocked	17/12	-
-sv_only	253	-	279	8	Grovyle	森林蜥蜴	blocked	17/13	-
-sv_only	254	-	279	9	Sceptile	蜥蜴王	blocked	17/14	-
 sv_only	256	-	279	11	Combusken	力壯雞	eligible	17/16	17/16
 sv_only	257	-	279	12	Blaziken	火焰雞	blocked	17/17	-
 swsh_sv_overlap	274	-	263	5	Nuzleaf	長鼻葉	eligible	19/4	19/4
@@ -47,7 +42,6 @@ swsh_sv_overlap	280	062	263	9	Ralts	拉魯拉絲	blocked	19/10	-
 swsh_sv_overlap	281	063	263	10	Kirlia	奇魯莉安	blocked	19/11	-
 swsh_sv_overlap	282	064	263	11	Gardevoir	沙奈朵	blocked	19/12	-
 sv_only	285	106	285	11	Shroomish	蘑蘑菇	eligible	19/15	19/15
-sv_only	288	079	279	17	Vigoroth	過動猿	eligible	19/18	19/18
 swsh_only	290	-	270	29	Nincada	土居忍士	eligible	19/20	19/20
 swsh_only	292	-	271	1	Shedinja	脫殼忍者	eligible	19/22	19/22
 swsh_sv_overlap	302	297	263	12	Sableye	勾魂眼	blocked	21/2	-
@@ -57,9 +51,7 @@ swsh_only	309	-	271	3	Electrike	落雷獸	blocked	21/9	-
 swsh_only	315	-	271	5	Roselia	毒薔薇	blocked	21/15	-
 sv_only	316	139	285	18	Gulpin	溶食獸	blocked	21/16	-
 swsh_only	321	-	271	7	Wailord	吼鯨王	eligible	21/21	21/21
-sv_only	323	152	279	22	Camerupt	噴火駝	blocked	21/23	-
 sv_only	325	111	277	12	Spoink	跳跳豬	eligible	21/25	21/25
-sv_only	334	220	279	24	Altaria	七夕青鳥	blocked	23/4	-
 swsh_only	343	-	271	10	Baltoy	天秤偶	eligible	23/13	23/13
 sv_only	353	298	285	22	Shuppet	怨影娃娃	blocked	23/23	-
 sv_only	354	299	285	23	Banette	詛咒娃娃	blocked	23/24	-
@@ -80,13 +72,9 @@ swsh_sv_overlap	448	164	264	10	Lucario	路卡利歐	blocked	29/28	-
 swsh_sv_overlap	449	265	264	11	Hippopotas	沙河馬	blocked	29/29	-
 sv_only	456	333	280	15	Finneon	螢光魚	eligible	31/6	31/6
 swsh_only	468	-	271	21	Togekiss	波克基斯	eligible	31/18	31/18
-swsh_sv_overlap	477	-	264	23	Dusknoir	黑夜魔靈	eligible	31/27	31/27
-swsh_sv_overlap	479	310	264	25	Rotom	洛托姆	blocked	31/29	-
 sv_only	495	-	280	21	Snivy	藤藤蛇	eligible	33/15	33/15
 sv_only	496	-	280	22	Servine	青藤蛇	eligible	33/16	33/16
 sv_only	497	-	280	23	Serperior	君主蛇	eligible	33/17	33/17
-sv_only	499	-	280	25	Pignite	炒炒豬	eligible	33/19	33/19
-sv_only	500	-	280	26	Emboar	炎武王	blocked	33/20	-
 sv_only	501	-	280	27	Oshawott	水水獺	eligible	33/21	33/21
 sv_only	502	-	280	28	Dewott	雙刃丸	eligible	33/22	33/22
 sv_only	503	-	280	29	Samurott	大劍鬼	eligible	33/23	33/23
@@ -112,8 +100,6 @@ swsh_only	568	-	272	17	Trubbish	破破袋	blocked	37/28	-
 sv_only	580	-	282	2	Ducklett	鴨寶寶	eligible	39/10	39/10
 sv_only	581	-	282	3	Swanna	舞天鵝	eligible	39/11	39/11
 swsh_only	583	-	272	20	Vanillish	多多冰	blocked	39/13	-
-sv_only	585	190	281	5	Deerling	四季鹿	eligible	39/15	39/15
-sv_only	586	191	281	6	Sawsbuck	萌芽鹿	eligible	39/16	39/16
 swsh_only	598	-	272	27	Ferrothorn	堅果啞鈴	eligible	39/28	39/28
 swsh_only	599	-	272	28	Klink	齒輪兒	absent	-	-
 sv_only	603	342	276	7	Eelektrik	麻麻鰻	blocked	41/3	-
@@ -130,7 +116,6 @@ swsh_sv_overlap	624	367	265	26	Pawniard	駒刀小兵	eligible	41/24	41/24
 swsh_sv_overlap	628	366	265	29	Braviary	勇士雄鷹	eligible	41/28	41/28
 swsh_sv_overlap	633	370	266	2	Deino	單首龍	eligible	43/3	43/3
 swsh_sv_overlap	634	371	266	3	Zweilous	雙首暴龍	eligible	43/4	43/4
-sv_only	652	-	281	10	Chesnaught	布里卡隆	blocked	43/22	-
 sv_only	654	-	283	2	Braixen	長尾火狐	blocked	43/24	-
 sv_only	655	-	283	3	Delphox	妖火紅狐	blocked	43/25	-
 sv_only	656	-	283	4	Froakie	呱呱泡蛙	eligible	43/26	43/26
@@ -263,7 +248,6 @@ sv_only	931	113	287	22	Squawkabilly	怒鸚哥	blocked	63/1	-
 sv_only	935	165	287	26	Charcadet	炭小侍	eligible	63/5	63/5
 sv_only	937	167	287	28	Ceruledge	蒼炎刃鬼	blocked	63/7	-
 sv_only	940	177	288	1	Wattrel	電海燕	eligible	63/10	63/10
-sv_only	941	178	288	2	Kilowattrel	大電海燕	eligible	63/11	63/11
 sv_only	942	196	288	3	Maschiff	偶叫獒	blocked	63/30	-
 sv_only	946	242	288	7	Bramblin	納噬草	eligible	63/16	63/16
 sv_only	947	243	288	8	Brambleghast	怖納噬草	eligible	63/17	63/17
@@ -303,7 +287,6 @@ sv_only	1001	393	289	20	Wo-Chien	古簡蝸	eligible	67/11	67/11
 sv_only	1002	394	289	21	Chien-Pao	古劍豹	eligible	67/12	67/12
 sv_only	1003	395	289	22	Ting-Lu	古鼎鹿	eligible	67/13	67/13
 sv_only	1004	396	289	23	Chi-Yu	古玉魚	eligible	67/14	67/14
-sv_only	1005	397	289	24	Roaring Moon	轟鳴月	eligible	67/15	67/15
 sv_only	1007	399	289	26	Koraidon	故勒頓	absent	-	-
 sv_only	1008	400	289	27	Miraidon	密勒頓	eligible	67/18	67/18
 sv_only	1011	-	282	24	Dipplin	裹蜜蟲	eligible	67/21	67/21

@@ -17,6 +17,7 @@ on:
       - "dev/lib/test_probe_frame.py"
       - "dev/maps/**"
       - "dev/eval/**"
+      - "dev/home_dex/**"
       - "dev/worktree/**"
       - ".github/workflows/review-tools.yml"
 jobs:
@@ -38,6 +39,8 @@ jobs:
           python3 -m unittest dev/lib/test_probe_frame.py
       - name: Test the route pace eval (dev/eval/)
         run: python3 -m unittest dev/eval/test_route_pace.py
+      - name: Test the HOME dex catch plan (dev/home_dex/)
+        run: python3 -m unittest dev/home_dex/test_catch_plan.py
       - name: Test the worktree tools (dev/worktree/)
         run: sh dev/worktree/test_link_submodules.sh
       - name: Test the SV map tools (dev/maps/)
