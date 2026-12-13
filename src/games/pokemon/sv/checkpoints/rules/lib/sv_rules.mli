@@ -21,6 +21,9 @@ module Remember_move = Remember_move
 module Mart_order = Mart_order
 (** {!Mart_order}: what a Pokémon Center's shop counter is to sell. *)
 
+module Transfer_zone = Transfer_zone
+(** {!Transfer_zone}: the box slots a team crosses through to and from HOME. *)
+
 (** Where the player stands: a zone ({!Engine_rules.Zone_pose}). *)
 module Pose :
   Engine_rules.POSE

@@ -224,4 +224,5 @@
   matchers
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.sv_rules
   gamepilot.sv_actions))

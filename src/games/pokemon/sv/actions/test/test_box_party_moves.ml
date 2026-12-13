@@ -12,7 +12,7 @@
 open OUnit2
 open Matchers
 module M = Sv_actions.Box_party_moves
-module Z = Sv_actions.Transfer_zone
+module Z = Sv_rules.Transfer_zone
 
 type place = M.place
 

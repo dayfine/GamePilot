@@ -1,8 +1,10 @@
 type t = { box : int; row : int; count : int }
 
 let boxes = 32
-let rows = Sv_readers.Box_screen.rows
-let columns = Sv_readers.Box_screen.columns
+
+(* A box's grid, as Sv_readers.Box_screen reads it: 5 rows of 6 slots. *)
+let rows = 5
+let columns = 6
 let within ~lo ~hi n = n >= lo && n <= hi
 
 let make ~box ~row ~count =

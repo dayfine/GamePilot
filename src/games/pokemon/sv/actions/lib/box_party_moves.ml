@@ -16,7 +16,7 @@ type game_steps = {
 }
 
 let ( let* ) = Result.bind
-let boxes = Transfer_zone.boxes
+let boxes = Sv_rules.Transfer_zone.boxes
 let half_ring = boxes / 2
 let lead : place = Party 0
 let party_slots = Sv_readers.Box_screen.party_slots
@@ -121,10 +121,10 @@ let party_size v =
   if List.mem None after_lead then Error "a party card is not read."
   else size_of_filled (List.map (Option.value ~default:false) after_lead)
 
-let zone_slot v (z : Transfer_zone.t) col =
+let zone_slot v (z : Sv_rules.Transfer_zone.t) col =
   v.occupied (Sv_readers.Box_screen.Cell { row = z.row; col })
 
-let zone_cells (z : Transfer_zone.t) =
+let zone_cells (z : Sv_rules.Transfer_zone.t) =
   List.init z.count (fun col ->
       (Sv_readers.Box_screen.Cell { row = z.row; col } : place))
 
@@ -139,7 +139,7 @@ let rec each = function
       let* () = f () in
       each rest
 
-let start steps (z : Transfer_zone.t) =
+let start steps (z : Sv_rules.Transfer_zone.t) =
   let* v = lead_view steps in
   let* size = party_size v in
   let* () = goto_box steps z.box ~presses:0 in
@@ -152,7 +152,7 @@ let finish steps z ~party ~check =
   let* () = expect_party v party in
   check z ~slot:(zone_slot v z)
 
-let deposit steps (z : Transfer_zone.t) =
+let deposit steps (z : Sv_rules.Transfer_zone.t) =
   let* size, v = start steps z in
   let* () =
     if size - 1 < z.count then
@@ -161,27 +161,29 @@ let deposit steps (z : Transfer_zone.t) =
            size z.count)
     else Ok ()
   in
-  let* () = Transfer_zone.check_empty z ~slot:(zone_slot v z) in
+  let* () = Sv_rules.Transfer_zone.check_empty z ~slot:(zone_slot v z) in
   let* () =
     each
       (List.map
          (fun onto () -> carry steps ~from:(Party 1) ~onto)
          (zone_cells z))
   in
-  finish steps z ~party:(size - z.count) ~check:Transfer_zone.check_filled
+  finish steps z ~party:(size - z.count)
+    ~check:Sv_rules.Transfer_zone.check_filled
 
-let withdraw steps (z : Transfer_zone.t) =
+let withdraw steps (z : Sv_rules.Transfer_zone.t) =
   let* size, v = start steps z in
   let* () =
     if size + z.count > party_slots then
       Error (Printf.sprintf "the party of %d has no room for %d." size z.count)
     else Ok ()
   in
-  let* () = Transfer_zone.check_filled z ~slot:(zone_slot v z) in
+  let* () = Sv_rules.Transfer_zone.check_filled z ~slot:(zone_slot v z) in
   let* () =
     each
       (List.mapi
          (fun i from () -> carry steps ~from ~onto:(Party (size + i)))
          (zone_cells z))
   in
-  finish steps z ~party:(size + z.count) ~check:Transfer_zone.check_empty
+  finish steps z ~party:(size + z.count)
+    ~check:Sv_rules.Transfer_zone.check_empty

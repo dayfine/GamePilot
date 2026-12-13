@@ -13,13 +13,13 @@ val with_probes : picture:Wire.box -> (unit -> 'a) -> 'a
 val deposit :
   log:(string -> unit) ->
   picture:Wire.box ->
-  Transfer_zone.t ->
+  Sv_rules.Transfer_zone.t ->
   (unit, string) result
 (** {!Box_party_moves.deposit} on the Switch, the box screen open. *)
 
 val withdraw :
   log:(string -> unit) ->
   picture:Wire.box ->
-  Transfer_zone.t ->
+  Sv_rules.Transfer_zone.t ->
   (unit, string) result
 (** {!Box_party_moves.withdraw} on the Switch, the box screen open. *)
