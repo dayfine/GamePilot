@@ -164,7 +164,9 @@ and destination list, comes with the first program that flies.
   (wild battles count too) the walk fails `aim_not_reached`. A confirm the map does not read is
   taken at the hold's reckoned end, except the route's last, which fails `aim_end_unread`.
   Without a confirm the next leg aims from the pin itself, so a run of aim points drifts until
-  one is confirmed. A wild battle that cuts the hold is fought, the map is read along the leg
+  one is confirmed. Two or more aim points in a row, up to the first confirm one, are ridden in
+  one hold: the camera faces the first leg and the stick turns at each pin, with no stop between
+  them, and a hold that is cut resumes at the leg it was cut on. A wild battle that cuts the hold is fought, the map is read along the leg
   (the minimap is not trusted there), and the ride aims at the same point from that read; each
   aim point reached starts its leg's count afresh. Aim is refused off a ride (`check_aim`).
 

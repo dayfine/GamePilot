@@ -53,15 +53,14 @@ let rec split_run w = function
       let run, after = split_run w rest in
       (p :: run, after)
 
-(* The steady points at the head, up to the first confirm one (it
+(* The points at the head that [is] holds of, up to the first confirm one (it
    included), and the rest. *)
-let rec split_steady w = function
-  | (p : Leg.waypoint) :: rest when is_steady w p && List.mem p.name w.confirm
-    ->
+let rec split_head w is = function
+  | (p : Leg.waypoint) :: rest when is p && List.mem p.name w.confirm ->
       ([ p ], rest)
-  | p :: rest when is_steady w p ->
-      let stretch, after = split_steady w rest in
-      (p :: stretch, after)
+  | p :: rest when is p ->
+      let head, after = split_head w is rest in
+      (p :: head, after)
   | rest -> ([], rest)
 
 let ends_confirmed w points =
@@ -178,7 +177,7 @@ and held_on w ~prev ~pos ~resumes points =
 (* A steady stretch ({!Steady_ride}), its last point settled held when it is
    a confirm one. *)
 and ride_steady w (steady : Steady_ride.points) ~prev ~pos ~resumes points =
-  let stretch, rest = split_steady w points in
+  let stretch, rest = split_head w (is_steady w) points in
   let from = Option.value pos ~default:prev in
   let* at, stopped =
     Steady_ride.ride w.map steady.steps ~name:w.name ~prev ~from stretch
@@ -187,19 +186,47 @@ and ride_steady w (steady : Steady_ride.points) ~prev ~pos ~resumes points =
   else if ends_confirmed w stretch then settle w ~prev ~resumes stretch rest at
   else go w ~prev:(last_pin ~prev stretch) ~pos:(Some at) ~resumes rest
 
-(* An aim point ({!Aim_leg}): the route goes on from where its leg arrived,
-   never back to the pin, with the next leg's count of tries afresh. A hold
-   that was cut resumes as any other ({!interrupted}), the leg's tries kept. *)
+(* An aim point ({!Aim_leg}), or a run of them in one hold ({!Aim_run}) up to
+   its first confirm one. *)
 and aim w ~prev ~pos ~resumes (p : Leg.waypoint) rest =
   let from = Option.value pos ~default:prev in
-  let leg = aim_leg w ~prev p ~last:(rest = []) in
-  let* outcome =
-    Aim_leg.ride (aim_game_steps w) w.physics leg ~from ~tries:resumes
-  in
-  match outcome with
-  | Arrived at -> go w ~prev:p.pin ~pos:(Some at) ~resumes:0 rest
+  match split_head w (is_aim w) (p :: rest) with
+  | first :: (_ :: _ as more), after ->
+      aim_run w ~prev ~from ~resumes first more after
+  | _ ->
+      let leg = aim_leg w ~prev p ~last:(rest = []) in
+      let* outcome =
+        Aim_leg.ride (aim_game_steps w) w.physics leg ~from ~tries:resumes
+      in
+      after_aim w ~prev p rest outcome
+
+(* The route goes on from where an aim leg arrived, never back to the pin,
+   with the next leg's count of tries afresh. A hold that was cut resumes as
+   any other ({!interrupted}), the leg's tries kept. *)
+and after_aim w ~prev (p : Leg.waypoint) rest = function
+  | Aim_leg.Arrived at -> go w ~prev:p.pin ~pos:(Some at) ~resumes:0 rest
   | Cut { at; interrupt; tries } ->
       interrupted w ~prev ~resumes:tries at (p :: rest) interrupt
+
+(* A run held in full ends as its last point's leg does: read when it is a
+   confirm one. A run that was cut resumes from the leg it was cut on. *)
+and aim_run w ~prev ~from ~resumes first more rest =
+  let aim = aim_game_steps w in
+  let dash = w.by = Stick_walk.Move_method.Ride_dash in
+  let* ending =
+    Aim_run.ride
+      { aim; ride = w.rider.steps }
+      w.physics ~dash ~prev ~from first more
+  in
+  match ending with
+  | Rode { last; from } ->
+      let leg = aim_leg w ~prev:from last ~last:(rest = []) in
+      let* outcome =
+        Aim_leg.arrived aim w.physics leg ~from ~at:last.pin ~tries:resumes
+      in
+      after_aim w ~prev:from last rest outcome
+  | Cut { at; prev; left; interrupt } ->
+      interrupted w ~prev ~resumes at (left @ rest) interrupt
 
 (* The run's last point settled held: its arrival check or confirm. *)
 and settle w ~prev ~resumes run rest p =
