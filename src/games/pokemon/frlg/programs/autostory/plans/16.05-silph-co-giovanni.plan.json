@@ -209,34 +209,55 @@
         "why": "onto the trigger (5, 15) (SilphCo_11F_EventScript_GiovanniTriggerLeft): Giovanni (6, 11) turns down, speaks and walks up to the player"
       },
       {
-        "id": "giovanni",
-        "kind": "game_action",
-        "action": "setup_battle",
-        "time_limit_s": 1800,
-        "args": {
-          "trainer": "TRAINER_BOSS_GIOVANNI_2",
-          "foes": ["nidorino", "kangaskhan", "rhyhorn", "nidoqueen"],
-          "policy": "goal-based-setup",
-          "setup_spa": 1,
-          "setup_accuracy": 0,
-          "setup_outspeed": true,
-          "setup_guard_accuracy": true,
-          "foe_threats": [
-            [64, 15, 11, 45, 21, 0, 0],
-            [70, 26, 12, 63, 31, 0, 0],
-            [34, 18, 13, 112, 55, 0, 0],
-            [79, 19, 12, 52, 26, 0, 0]
-          ],
-          "flags_after": ["silph_cleared"]
-        },
-        "declared_after": {
-          "map": "SilphCo_11F",
-          "tiles": [
-            [5, 15]
-          ],
-          "facing": "east"
-        },
-        "why": "Giovanni (TRAINER_BOSS_GIOVANNI_2): Nidorino Lv37, Kangaskhan Lv35, Rhyhorn Lv37, Nidoqueen Lv41; then he and the Rockets leave Silph Co. and Saffron City (FLAG_HIDE_SAFFRON_ROCKETS), the story's maps from here have none. He walks down to (6, 15) and the player turns east to him (SilphCo_11F_Movement_GiovanniApproachLeft, _PlayerFaceGiovanni), so the battle leaves the player facing east. Fought by pokeguy's C2 (PokemonSimulation docs/battles/pokeguy-conditions.md, silph-giovanni: goal-based-setup to Sp. Atk +1, outspeed, Guard Spec first; 100% of the doc's sims from 33/143 HP); foe_threats are planning_risk() for each foe leading against the doc's entry (Blastoise Lv46). Without a policy console B's lead attacked from turn 1 with potions only and lost twice (2026-11-15)"
+        "id": "giovanni_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "giovanni_mail_glitch",
+            "kind": "battle",
+            "declared_after": {
+              "map": "SilphCo_11F",
+              "tiles": [
+                [5, 15]
+              ],
+              "facing": "east"
+            },
+            "why": "Mail Glitch Lv 100 Lapras direct sweep of Silph Co. Giovanni (TRAINER_BOSS_GIOVANNI_2): Nidorino Lv37, Kangaskhan Lv35, Rhyhorn Lv37, Nidoqueen Lv41; then Rockets leave Silph Co. and Saffron City (FLAG_HIDE_SAFFRON_ROCKETS)."
+          }
+        ],
+        "else": [
+          {
+            "id": "giovanni",
+            "kind": "game_action",
+            "action": "setup_battle",
+            "time_limit_s": 1800,
+            "args": {
+              "trainer": "TRAINER_BOSS_GIOVANNI_2",
+              "foes": ["nidorino", "kangaskhan", "rhyhorn", "nidoqueen"],
+              "policy": "goal-based-setup",
+              "setup_spa": 1,
+              "setup_accuracy": 0,
+              "setup_outspeed": true,
+              "setup_guard_accuracy": true,
+              "foe_threats": [
+                [64, 15, 11, 45, 21, 0, 0],
+                [70, 26, 12, 63, 31, 0, 0],
+                [34, 18, 13, 112, 55, 0, 0],
+                [79, 19, 12, 52, 26, 0, 0]
+              ],
+              "flags_after": ["silph_cleared"]
+            },
+            "declared_after": {
+              "map": "SilphCo_11F",
+              "tiles": [
+                [5, 15]
+              ],
+              "facing": "east"
+            },
+            "why": "Giovanni (TRAINER_BOSS_GIOVANNI_2): Nidorino Lv37, Kangaskhan Lv35, Rhyhorn Lv37, Nidoqueen Lv41; then he and the Rockets leave Silph Co. and Saffron City (FLAG_HIDE_SAFFRON_ROCKETS), the story's maps from here have none. He walks down to (6, 15) and the player turns east to him (SilphCo_11F_Movement_GiovanniApproachLeft, _PlayerFaceGiovanni), so the battle leaves the player facing east. Fought by pokeguy's C2 (PokemonSimulation docs/battles/pokeguy-conditions.md, silph-giovanni: goal-based-setup to Sp. Atk +1, outspeed, Guard Spec first; 100% of the doc's sims from 33/143 HP); foe_threats are planning_risk() for each foe leading against the doc's entry (Blastoise Lv46). Without a policy console B's lead attacked from turn 1 with potions only and lost twice (2026-11-15)"
+          }
+        ]
       }
     ]
   }

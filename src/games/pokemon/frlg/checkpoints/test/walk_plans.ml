@@ -55,6 +55,8 @@ let menu_actions =
     "heal_party";
     "save_game";
     "evolve_catch";
+    "level";
+    "league_top_up";
   ]
 
 (* An item used from the bag: all but an Escape Rope leave the player where

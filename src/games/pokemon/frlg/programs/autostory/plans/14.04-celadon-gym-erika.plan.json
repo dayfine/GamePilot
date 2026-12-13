@@ -20,14 +20,22 @@
     },
     "events": [
       {
-        "id": "lead_lv44_for_erika",
-        "kind": "game_action",
-        "action": "level",
-        "args": {
-          "slot": 1,
-          "min": 44
-        },
-        "why": "the precondition for Erika: the lead at least Lv44, pokeguy's Blastoise here (PokemonSimulation docs/battles/pokeguy-conditions.md, erika: C2 setup to Sp. Atk +1, accuracy +2 and outspeed, Guard Spec first, from 35/137 HP: 567/620 wins, 91.5%, 85.2% to 95.8%); at his level or above, those sims stand for this fight and no new one is needed; below it, the run stops here, before the fight"
+        "id": "lead_lv44_for_erika_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [],
+        "else": [
+          {
+            "id": "lead_lv44_for_erika",
+            "kind": "game_action",
+            "action": "level",
+            "args": {
+              "slot": 1,
+              "min": 44
+            },
+            "why": "the precondition for Erika: the lead at least Lv44, pokeguy's Blastoise here (PokemonSimulation docs/battles/pokeguy-conditions.md, erika: C2 setup to Sp. Atk +1, accuracy +2 and outspeed, Guard Spec first, from 35/137 HP: 567/620 wins, 91.5%, 85.2% to 95.8%); at his level or above, those sims stand for this fight and no new one is needed; below it, the run stops here, before the fight"
+          }
+        ]
       },
       {
         "id": "challenge_erika",
@@ -35,32 +43,53 @@
         "why": "Erika (6, 4)"
       },
       {
-        "id": "erika",
-        "kind": "game_action",
-        "action": "setup_battle",
-        "time_limit_s": 1800,
-        "args": {
-          "trainer": "TRAINER_LEADER_ERIKA",
-          "foes": ["victreebel", "tangela", "vileplume"],
-          "policy": "goal-based-setup",
-          "setup_spa": 1,
-          "setup_accuracy": 2,
-          "setup_outspeed": true,
-          "setup_guard_accuracy": true,
-          "foe_threats": [
-            [45, 0, 1, 60, 30, 0, 0],
-            [33, 18, 8, 42, 20, 0, 0],
-            [34, 0, 2, 60, 30, 0, 0]
-          ]
-        },
-        "declared_after": {
-          "map": "CeladonCity_Gym",
-          "tiles": [
-            [6, 5]
-          ],
-          "facing": "north"
-        },
-        "why": "Erika (TRAINER_LEADER_ERIKA), fought by pokeguy's policy C2 (goal-based-setup: Sp. Atk +1, accuracy +2 and outspeed by X items; the doc's erika row, foe_threats the rows PokemonSimulation's planning_risk() gives for each foe leading against the entry state, 35/137): Victreebel Lv29, Tangela Lv24, Vileplume Lv29; then the RAINBOWBADGE and TM19, read to the overworld with the battle's text (pokeguy 1:26:04 to 1:27:06)"
+        "id": "erika_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "erika_mail_glitch",
+            "kind": "battle",
+            "declared_after": {
+              "map": "CeladonCity_Gym",
+              "tiles": [
+                [6, 5]
+              ],
+              "facing": "north"
+            },
+            "why": "Mail Glitch Lv 100 Lapras direct sweep of Erika (TRAINER_LEADER_ERIKA): Victreebel Lv29, Tangela Lv24, Vileplume Lv29; then the RAINBOWBADGE and TM19 Giga Drain."
+          }
+        ],
+        "else": [
+          {
+            "id": "erika",
+            "kind": "game_action",
+            "action": "setup_battle",
+            "time_limit_s": 1800,
+            "args": {
+              "trainer": "TRAINER_LEADER_ERIKA",
+              "foes": ["victreebel", "tangela", "vileplume"],
+              "policy": "goal-based-setup",
+              "setup_spa": 1,
+              "setup_accuracy": 2,
+              "setup_outspeed": true,
+              "setup_guard_accuracy": true,
+              "foe_threats": [
+                [45, 0, 1, 60, 30, 0, 0],
+                [33, 18, 8, 42, 20, 0, 0],
+                [34, 0, 2, 60, 30, 0, 0]
+              ]
+            },
+            "declared_after": {
+              "map": "CeladonCity_Gym",
+              "tiles": [
+                [6, 5]
+              ],
+              "facing": "north"
+            },
+            "why": "Erika (TRAINER_LEADER_ERIKA), fought by pokeguy's policy C2 (goal-based-setup: Sp. Atk +1, accuracy +2 and outspeed by X items; the doc's erika row, foe_threats the rows PokemonSimulation's planning_risk() gives for each foe leading against the entry state, 35/137): Victreebel Lv29, Tangela Lv24, Vileplume Lv29; then the RAINBOWBADGE and TM19, read to the overworld with the battle's text (pokeguy 1:26:04 to 1:27:06)"
+          }
+        ]
       }
     ]
   }
