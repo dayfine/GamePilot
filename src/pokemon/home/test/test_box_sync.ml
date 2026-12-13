@@ -3,8 +3,8 @@
    its presses, boxes with Pokémon marked as unable to enter the game
    (Partial_box: they stay in HOME), console run 2026-12-05-01-dex-sync-testing-3's boxes (a drop
    that leaves the cursor off row 0 column 0), run -5's (HOME's "?" warning
-   after a drop), resuming a stopped sync, the refusals, and several ranges
-   in one HOME session. *)
+   after a drop), resuming a stopped sync, the refusals, several ranges
+   in one HOME session, and boxes kept in the game (keep_in_game: no return). *)
 
 open OUnit2
 open Matchers
@@ -1013,6 +1013,152 @@ let test_ranges_stop_at_failure _ =
   assert_that (st.saves, st.closed) (pair (equal_to 2) (equal_to false));
   assert_that (logged st "Deposited HOME 65") is_empty
 
+(* Kept in the game: every box in its game box, slot for slot, HOME's boxes
+   empty, one save, no reopen, nothing returned, HOME closed. *)
+let kept_in_game before st cfg =
+  all_of
+    [
+      field
+        (fun () -> game_boxes st cfg)
+        (elements_are (List.map (fun b -> equal_to before.(b - 1)) (range cfg)));
+      field
+        (fun () -> List.map box_empty (home_boxes st cfg))
+        (each (equal_to true));
+      field (fun () -> logged st "Returned") is_empty;
+      field (fun () -> st.reopens) (equal_to ~printer:string_of_int 0);
+    ]
+    ();
+  clean st
+
+let keep cfgs st =
+  S.run_ranges ~after_deposit:Keep_in_game (fake_game_steps st) cfgs
+
+let test_keep_in_game _ =
+  let st = make_state () in
+  run_boxes st;
+  let before = copy st in
+  assert_that (keep [ run_cfg ] st) is_ok;
+  kept_in_game before st run_cfg;
+  assert_that st.saves (equal_to ~printer:string_of_int 1)
+
+(* Box 61's marked slot 23 stays in HOME; the other 29 stay in game box 32. *)
+let test_keep_in_game_marked _ =
+  let st = make_state ~marked:[ slot_name 61 23 ] () in
+  fill st 61 every_slot;
+  assert_that (keep [ one_box 61 ] st) is_ok;
+  clean st;
+  let names box = List.filter_map Fun.id (Array.to_list box) in
+  assert_that
+    (names st.home.(60))
+    (elements_are [ equal_to ~printer:Fun.id (slot_name 61 23) ]);
+  assert_that
+    (List.length (names st.game.(31)))
+    (equal_to ~printer:string_of_int 29);
+  assert_that (st.saves, st.reopens) (pair (equal_to 1) (equal_to 0))
+
+(* A run before deposited and saved every pair: nothing to save, HOME closed. *)
+let test_keep_in_game_resume _ =
+  let st = make_state () in
+  run_boxes st;
+  let before = copy st in
+  List.iter (deposited st run_cfg) (range run_cfg);
+  assert_that (keep [ run_cfg ] st) is_ok;
+  kept_in_game before st run_cfg;
+  assert_that (st.saves, st.presses > 0) (pair (equal_to 0) (equal_to true));
+  assert_that
+    (logged st "Nothing deposited")
+    (elements_are
+       [
+         equal_to ~printer:Fun.id
+           "Nothing deposited: every game box holds its HOME box already; \
+            closing without saving.";
+       ])
+
+let test_keep_in_game_resume_some _ =
+  let st = make_state () in
+  run_boxes st;
+  let before = copy st in
+  List.iter (deposited st run_cfg) [ 261; 262; 263 ];
+  assert_that (keep [ run_cfg ] st) is_ok;
+  kept_in_game before st run_cfg;
+  assert_that st.saves (equal_to ~printer:string_of_int 1)
+
+(* A failed check leaves HOME open and unsaved, as on the round trip. *)
+let test_keep_in_game_both_empty _ =
+  let st = make_state () in
+  assert_that
+    (keep [ one_box 91 ] st)
+    (is_error_and_holds
+       (equal_to ~printer:Fun.id
+          "HOME box 91 and game box 32 are both empty; Pokémon HOME left open, \
+           unsaved"));
+  assert_that (st.saves, st.closed) (pair (equal_to 0) (equal_to false))
+
+(* A second range would land on the game boxes the first filled: refused
+   before anything is pressed. *)
+let test_keep_in_game_one_range _ =
+  let st = make_state () in
+  session_boxes st [ 61; 63; 65; 66 ];
+  assert_that (keep session_ranges st) is_error;
+  assert_that
+    (st.presses, st.saves, st.closed)
+    (all_of
+       [
+         (fun (presses, _, _) -> assert_that presses (equal_to 0));
+         (fun (_, saves, _) -> assert_that saves (equal_to 0));
+         (fun (_, _, closed) -> assert_that closed (equal_to false));
+       ])
+
+let keep_option pairs =
+  Result.map Pokemon_home.Box_sync_options.after_deposit
+    (Run_options.check
+       (Pokemon_home.Box_sync_options.decls ~game_boxes:32)
+       pairs)
+
+let test_keep_in_game_option _ =
+  assert_that
+    (List.map keep_option
+       [
+         [ ("keep_in_game", "true") ];
+         [ ("keep_in_game", "false") ];
+         [];
+         [ ("keep_in_game", "yes") ];
+       ])
+    (elements_are
+       [
+         is_ok_and_holds (equal_to S.Keep_in_game);
+         is_ok_and_holds (equal_to S.Return_to_home);
+         is_ok_and_holds (equal_to S.Return_to_home);
+         is_error;
+       ])
+
+let ranges_option pairs =
+  Result.bind
+    (Run_options.check
+       (Pokemon_home.Box_sync_options.decls ~game_boxes:32)
+       pairs)
+    (Pokemon_home.Box_sync_options.of_options ~game_boxes:32)
+
+(* Kept in the game: one range, of one box or several; a list that makes two
+   ranges is refused, and taken on the round trip. *)
+let test_keep_in_game_ranges _ =
+  let keep = ("keep_in_game", "true") in
+  assert_that
+    (List.map ranges_option
+       [
+         [ keep; ("home_start", "91"); ("box_count", "1") ];
+         [ keep; ("home_boxes", "91,92") ];
+         [ keep; ("home_boxes", "91,93") ];
+         [ ("home_boxes", "91,93") ];
+       ])
+    (elements_are
+       [
+         is_ok_and_holds (equal_to [ one_box 91 ]);
+         is_ok_and_holds (equal_to [ { (one_box 91) with S.box_count = 2 } ]);
+         is_error;
+         is_ok_and_holds (equal_to [ one_box 91; one_box 93 ]);
+       ])
+
 let test_no_ranges _ =
   let st = make_state () in
   assert_that (S.run_ranges (fake_game_steps st) []) is_error;
@@ -1063,4 +1209,17 @@ let () =
            "ranges: a failed range stops the session, HOME open"
            >:: test_ranges_stop_at_failure;
            "ranges: none is an error" >:: test_no_ranges;
+           "kept in the game: deposit, one save, close" >:: test_keep_in_game;
+           "kept in the game: a marked Pokémon stays in HOME"
+           >:: test_keep_in_game_marked;
+           "kept in the game: resume after every deposit, no save"
+           >:: test_keep_in_game_resume;
+           "kept in the game: resume after some deposits"
+           >:: test_keep_in_game_resume_some;
+           "kept in the game: a pair both empty, HOME open"
+           >:: test_keep_in_game_both_empty;
+           "kept in the game: two ranges refused"
+           >:: test_keep_in_game_one_range;
+           "kept in the game: the option" >:: test_keep_in_game_option;
+           "kept in the game: the option's ranges" >:: test_keep_in_game_ranges;
          ])

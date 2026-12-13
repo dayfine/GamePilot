@@ -3,7 +3,8 @@
 Round-trips a contiguous range of Pokémon HOME boxes (or a list of them, `home_boxes`) into
 Pokémon Scarlet or Pokémon Violet backwards from Box 32, saves HOME, reopens the game, and moves
 those boxes back into their exact original HOME slots so the game registers every transferred
-Pokémon in its Pokédex.
+Pokémon in its Pokédex. With `keep_in_game=true` it only takes the boxes out: they are moved into
+the game, HOME saves once and closes, and the Pokémon stay in the game.
 
 <!-- generated:backends -->
 Runs on: the Switch.
@@ -39,6 +40,7 @@ Give each as `--options KEY=VALUE`:
 | `home_start` | 1 to 300 | optional | First Pokémon HOME box (1..300) of the contiguous range to sync (241 when not given). |
 | `box_count` | 1 to 32 | optional | Number of consecutive HOME boxes to move into game boxes 32 downwards and return (10 when not given). |
 | `home_boxes` | text | optional | HOME boxes to sync in one HOME session, increasing and comma separated (61,63,65): each run of consecutive boxes is one range; not with home_start or box_count. |
+| `keep_in_game` | true \| false | default `false` | true: leave the Pokémon in game boxes 32 downwards (deposit, one save, HOME closed; no return), one range of consecutive boxes only; false: return them to HOME. |
 <!-- /generated -->
 
 To sync boxes that are not consecutive, such as the living dex's odd boxes, list them in one run
@@ -46,6 +48,23 @@ instead of one run per box: `--options home_boxes=61,63,65,67,69`. Each run of c
 (`61,62,63` is one) is synced as with `home_start` and `box_count`, all in one Pokémon HOME
 session: HOME is opened once, each range is deposited, saved, returned and saved in turn, the
 game's boxes reopened from HOME's main menu between ranges, and HOME is closed only after the last.
+
+To take Pokémon out of HOME and leave them in the game, such as a trained team kept in HOME box 91,
+add `keep_in_game=true`: `--options game=violet --options home_start=91 --options box_count=1
+--options keep_in_game=true`.
+
+The boxes are deposited as on a sync, with the same checks: the first
+HOME box ends in game box 32, the next in 31, and so on downwards, each Pokémon in the slot it had
+in HOME. HOME then saves once and closes; the game is not reopened and nothing returns. A Pokémon
+HOME marks or refuses still stays in its HOME slot.
+
+`keep_in_game=true` takes one range of consecutive boxes (`home_start` and `box_count`, or a
+`home_boxes` list with no gap): a second range would map onto the game boxes the first one filled,
+so the run is refused before anything is pressed.
+
+Move the Pokémon out of game boxes 32 downwards in the game before the next sync: a sync refuses a
+game box that holds Pokémon when its HOME box does too, and takes it for its own stopped deposit
+when its HOME box is empty (it would "return" those Pokémon into that HOME box).
 
 <!-- generated:commands -->
 ```sh
@@ -106,6 +125,10 @@ cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --fro
 - When every pair was skipped, the program does not save or reopen the game first and starts
   returning the boxes at once. A run that stopped after its second save left everything back in
   HOME and needs no resume.
+- With `keep_in_game=true` a stopped run resumes the same way (close Pokémon HOME, run again with
+  the same options): a pair already in the game is skipped as done, the rest are deposited, and
+  HOME saves once. When every pair was skipped, the run closes HOME without saving and succeeds,
+  so running it again after it finished moves nothing.
 - The run folder keeps the log, the wire log, and `failure.png`, the last frame of a failed run.
 
 ## Known limits
@@ -117,14 +140,18 @@ cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --fro
 
 `Sv_dex_sync_series.Dex_sync_runs` runs the single checkpoint in its own daemon and run folder
 with the watch page. `Sv_dex_sync.Dex_sync_game` parses `--options` (`game`, `home_start`,
-`box_count`, `home_boxes`) into ranges and invokes `Pokemon_home.Box_sync_session`, which opens
-HOME once, runs `Pokemon_home.Box_sync.run_ranges` and closes HOME.
+`box_count`, `home_boxes`, `keep_in_game`) into ranges and invokes
+`Pokemon_home.Box_sync_session`, which opens HOME once, runs `Pokemon_home.Box_sync.run_ranges`
+and closes HOME.
 
 `Pokemon_home.Box_sync_session` opens Pokémon HOME on Scarlet or Violet (`Home_launch`). For each
 range, `Pokemon_home.Box_sync` switches to Green Multi-Select mode (`Box_view.multi_select`), moves
 each 6x5 box into game boxes `32` downwards, saves (`Home_bank.save`), reopens the same game from
 HOME's main menu (`Home_launch.open_game_from_menu`), returns every box to its original HOME slot
 and saves again. The session closes Pokémon HOME once, after the last range.
+
+With `keep_in_game` (`Box_sync.Keep_in_game`) the range ends at the first save, on HOME's main
+menu, and the session closes HOME there.
 
 The cursor's columns form a ring: HOME's six, then the game's six, wrapping both ways, so from the
 game's first column one Left reaches HOME's last. After a drop HOME leaves the cursor on the
