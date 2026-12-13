@@ -126,7 +126,7 @@ let log_batch batch_no chunk rest =
 
 let rec run_batches ?cache_dir ~size ~run_batch save entries batch_no = function
   | [] ->
-      say "all moves complete; Boxes 8-12 organized and Boxes 13-14 empty.";
+      say "all moves complete; Boxes 5-12 organized and Boxes 13-14 empty.";
       Ok 0
   | moves ->
       let chunk, rest = take size moves in
