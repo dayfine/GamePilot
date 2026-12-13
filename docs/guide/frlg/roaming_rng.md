@@ -108,14 +108,14 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 | Checkpoint | What its plan does |
 |---|---|
 | 00-celio-west | From below Celio with the Sapphire: to his west, a lead of level 23 to 50, saved for the roaming RNG |
+| 00a-leave-celio | From Celio's west, the Sapphire not handed over: the Seagallop to Vermilion, saved there |
 | 01-roaming-rng | Beside Celio with the Sapphire: hard reset timed for a shiny roaming legendary, ferry and Fly to Celadon City, find it on Route 7, visual shiny check, flee the shiny so the save keeps it roaming |
 | 01a-roamer-chip | From the hunt's save, a Lv 100 Haunter in the party: Fly to Celadon City, Haunter leads, find the shiny roamer with no Repel, one Night Shade and no Mean Look, so it flees: its lost HP is kept in the save |
 | 01b-roamer-sleep | From the chipped save: Fly to Celadon City, Haunter leads, find the shiny roamer, Hypnosis with no Mean Look until it sleeps, then run: its sleep is kept in the save |
 | 02-roamer-catch | From the hunt's save, a Lv 100 Haunter in the party: Fly to Celadon City, Haunter leads, find the shiny roamer again with no Repel, Mean Look, Night Shade, Hypnosis, Luxury Balls |
-| 03-leave-celio | From Celio's west, the Sapphire not handed over: the Seagallop to Vermilion, saved there |
 | 04-back-to-celio | From anywhere outdoors in Kanto: Fly to Vermilion, the Seagallop to One Island, below Celio |
 
-<!-- plans: 0de0d0a4b86c -->
+<!-- plans: ee7c37ee3c14 -->
 <!-- /generated -->
 
 1. **Target search:** finds the earliest shiny advance between 3300 and 8000 for your TID and SID

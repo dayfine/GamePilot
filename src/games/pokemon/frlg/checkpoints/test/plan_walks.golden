@@ -1235,7 +1235,7 @@ to_pc: ok, on ViridianCity_PokemonCenter_1F (11, 2) north
 out_of_center: not walked: no start pose: haunter_lv100 (candy_level) declares no single-tile end
 == roaming_rng/plans/00-celio-west.plan.json
 west_of_celio: ok, on OneIsland_PokemonCenter_1F (14, 6) east
-== roaming_rng/plans/03-leave-celio.plan.json
+== roaming_rng/plans/00a-leave-celio.plan.json
 to_one_island_sailor: ok, on OneIsland_Harbor (8, 5) south
 == roaming_rng/plans/04-back-to-celio.plan.json
 to_vermilion_sailor: ok, on VermilionCity (24, 32) south
