@@ -1,0 +1,106 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Charmander route: after S.S. Anne (06.01), walk north from Vermilion Center via Route 6, Underground Path 5-6, Route 5, and Cerulean's burgled house (no Cut needed before Cascade Badge) to Cerulean Center before 05.02b Misty."
+  },
+  "checkpoint": {
+    "id": "06.01b-vermilion-to-cerulean",
+    "title": "Vermilion to Cerulean: north via Route 6 and Underground Path for Misty",
+    "start": {
+      "map": "VermilionCity_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "below_center",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [22, 10]
+            ]
+          }
+        },
+        "why": "out of Vermilion Center to (22, 10)"
+      },
+      {
+        "id": "route6_south_path",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "Route6",
+            "tiles": [
+              [11, 34]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "north out of Vermilion onto Route 6 below Jeff's row"
+      },
+      {
+        "id": "round_isabelle_and_elijah",
+        "kind": "legs",
+        "action": "walk",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            },
+            {
+              "direction": "east",
+              "tiles": 9
+            },
+            {
+              "direction": "north",
+              "tiles": 19
+            }
+          ]
+        },
+        "why": "not_using_planner_route: Route 6 wall-guided legs around Isabelle and Elijah to (16, 12) (same as 07.01)"
+      },
+      {
+        "id": "cerulean_nurse",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "CeruleanCity_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "north through Underground Path 5-6, Route 5, and Cerulean's burgled house to Cerulean Center"
+      },
+      {
+        "id": "heal_cerulean",
+        "kind": "heal",
+        "why": "full HP and PP before Misty"
+      }
+    ]
+  }
+}

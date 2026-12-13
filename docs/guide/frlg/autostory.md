@@ -18,7 +18,7 @@ game's default name, and GREEN for the rival. 01.02-bedroom-save only closes wha
 the options again (the fork's return from SID Helper).
 
 <!-- generated:needs -->
-- 3 free party slots (joining: rattata in 05.01-cerulean-catch-rattata, oddish in 05.09-route24-catch-oddish, pidgey in 08.03-lavender-to-celadon)
+- 4 free party slots (joining: rattata in 05.01-cerulean-catch-rattata, oddish in 05.09-route24-catch-oddish, pidgey in 08.03-lavender-to-celadon, spearow in 10.01-celadon-store-fly-to-lavender)
 - a member knows cut (cut_tree)
 - a member knows fly (fly)
 - a member knows surf (surf)
@@ -27,7 +27,7 @@ the options again (the fork's return from SID Helper).
 - the thunder badge (fly)
 - the soul badge (surf)
 - the rainbow badge (push_boulder)
-- money at least ¥5900 (all the purchases)
+- money at least ¥27750 (all the purchases)
 - poke-ball at least x5 (capture)
 - rare-candy at least x1 (use_item)
 - nugget at least x4 (mart_sell)
@@ -161,7 +161,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: ccd7a32cde5f -->
+<!-- plans: efa40483d3d1 -->
 <!-- /generated -->
 
 ## When it stops

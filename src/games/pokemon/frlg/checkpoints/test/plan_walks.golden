@@ -30,6 +30,8 @@ ready_for_brock: ok, on PewterCity_PokemonCenter_1F (7, 4) north
 before_brock: ok, on PewterCity_Gym (6, 6) north
 == autostory/plans/03.03-running-shoes.plan.json
 before_aide_trigger: ok, on PewterCity (45, 21) east
+pewter_mart_clerk: ok, on PewterCity_Mart (4, 3) west
+below_pewter_center_bulbasaur: ok, on PewterCity (17, 26) south
 below_pewter_center: ok, on PewterCity (17, 26) south
 == autostory/plans/04.01-route3-trainers.plan.json
 pewter_nurse: ok, on PewterCity_PokemonCenter_1F (7, 4) north
@@ -56,7 +58,7 @@ below_helix_fossil: ok, on MtMoon_B2F (14, 8) north
 route4_east: not walked: no start pose: helix_gap (scene) declares no single-tile end
 == autostory/plans/04.06-mega-kick-to-cerulean.plan.json
 mega_kick_tutor: ok, on Route4 (50, 4) north
-above_ledge: not walked: no start pose: teach_mega_kick (teach) declares no single-tile end
+above_ledge: ok, on Route4 (93, 8) south
 cerulean_entry: ok, on CeruleanCity (9, 20) east
 above_city_ledge: ok, on CeruleanCity (25, 17) west
 cerulean_nurse: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
@@ -73,14 +75,22 @@ cerulean_east_wall: ok, on CeruleanCity (26, 21) east
 cerulean_nurse_pre: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
 == autostory/plans/05.02b-cerulean-gym-misty.plan.json
 gym_below_luis: ok, on CeruleanCity_Gym (9, 13) north
+gym_west_walkway [then]: ok, on CeruleanCity_Gym (4, 13) west
 gym_west_walkway: ok, on CeruleanCity_Gym (4, 13) west
 below_misty_platform: ok, on CeruleanCity_Gym (12, 7) west
 below_misty_taps: ok, on CeruleanCity_Gym (9, 7) west
+beside_misty [then]: ok, on CeruleanCity_Gym (9, 6) west
 beside_misty: ok, on CeruleanCity_Gym (9, 6) west
 gym_way_out: ok, on CeruleanCity_Gym (9, 13) east
 cerulean_nurse_2: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
-below_rival: not walked: no start pose: teach_water_pulse (teach) declares no single-tile end
+below_rival: ok, on CeruleanCity (23, 7) north
 == autostory/plans/05.02c-cerulean-rival.plan.json
+route4_razor_leaf_patch: ok, on Route4 (86, 16) west
+cerulean_road: not walked: no start pose: learn_razor_leaf (grind) declares no single-tile end
+cerulean_east_wall: ok, on CeruleanCity (26, 21) east
+cerulean_nurse_pre: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
+cerulean_mart_clerk: ok, on CeruleanCity_Mart (4, 3) west
+back_below_rival: ok, on CeruleanCity (23, 7) north
 below_cerulean_ledge: ok, on CeruleanCity (25, 21) south
 cerulean_sign_anchor: ok, on CeruleanCity (26, 21) east
 cerulean_nurse: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
@@ -149,7 +159,7 @@ pier_north_edge: ok, on VermilionCity (23, 28) north
 center_flower_anchor: ok, on VermilionCity (13, 7) west
 vermilion_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 == autostory/plans/06.02-vermilion-gym-puzzle.plan.json
-vermilion_center_out: not walked: no start pose: teach_dig (teach) declares no single-tile end
+vermilion_center_out: ok, on VermilionCity (15, 8) east
 vermilion_east_lane: ok, on VermilionCity (26, 18) south
 above_gym_tree: ok, on VermilionCity (19, 23) south
 gym_door: ok, on VermilionCity_Gym (5, 19) north
@@ -204,11 +214,16 @@ rock_tunnel_1f: ok, on RockTunnel_1F (17, 2) north
 above_ashton_line: ok, on RockTunnel_1F (24, 9) west
 b1f_south_ladder: ok, on RockTunnel_B1F (38, 28) north
 winston_line_end: ok, on RockTunnel_B1F (32, 37) west
+winston_repel_wear: ok, on RockTunnel_B1F (21, 37) west
+below_martha_line_bulbasaur: ok, on RockTunnel_B1F (16, 35) east
 below_martha_line: ok, on RockTunnel_B1F (16, 35) east
 below_allen_line: ok, on RockTunnel_B1F (38, 12) north
 west_of_b1f_ladder: ok, on RockTunnel_B1F (32, 2) north
 1f_west_ladder: ok, on RockTunnel_1F (4, 2) north
 above_lenny_line: ok, on RockTunnel_1F (6, 9) south
+lenny_repel_wear: ok, on RockTunnel_1F (11, 24) south
+west_of_lucas_line_bulbasaur: ok, on RockTunnel_1F (20, 16) east
+b1f_middle_ladder_bulbasaur: ok, on RockTunnel_B1F (27, 12) north
 west_of_lucas_line: ok, on RockTunnel_1F (20, 16) east
 b1f_middle_ladder: ok, on RockTunnel_B1F (27, 12) north
 east_of_sofia_line: ok, on RockTunnel_B1F (13, 16) west
@@ -288,9 +303,11 @@ below_5f_lift: ok, on CeladonCity_DepartmentStore_5F (6, 2) north
 out_of_store: ok, on CeladonCity (11, 15) south
 route16_snorlax_anchor: ok, on Route16 (32, 13) west
 route16_below_cut_tree: ok, on Route16 (41, 12) north
+route16_spearow_grass: ok, on Route16 (41, 7) west
+back_to_cut_tile: not walked: no start pose: catch_spearow (capture) declares no single-tile end
 east_of_north_gate: not walked: no start pose: ride_bike (ride_bike) declares no single-tile end
 below_fly_woman: ok, on Route16_House (4, 4) north
-outside_fly_house: not walked: no start pose: teach_fly (teach) declares no single-tile end
+outside_fly_house: ok, on Route16 (10, 6) south
 lavender_nurse: ok, on LavenderTown_PokemonCenter_1F (7, 4) north
 == autostory/plans/10.02-pokemon-tower-to-rival.plan.json
 tower_2f_east_of_rival: ok, on PokemonTower_2F (18, 6) west
@@ -342,8 +359,8 @@ below_secret_house_attendant: ok, on SafariZone_SecretHouse (6, 6) north
 out_of_secret_house: ok, on SafariZone_West (12, 8) south
 == autostory/plans/12.01-fuchsia-gym-to-koga.plan.json
 face_center_door: not walked: no start pose: count_healing_items (count_items) declares no single-tile end
-center_northwest_corner: not walked: no start pose: teach_surf (teach) declares no single-tile end
-west_of_east_ledge: not walked: no start pose: center_northwest_corner (legs) was not walked
+center_northwest_corner: ok, on FuchsiaCity_PokemonCenter_1F (0, 2) north
+west_of_east_ledge: ok, on FuchsiaCity (27, 32) east
 below_mart_tree: ok, on FuchsiaCity (24, 23) north
 fuchsia_mart_wall: ok, on FuchsiaCity_Mart (4, 2) north
 fuchsia_mart_clerk: ok, on FuchsiaCity_Mart (4, 3) west
@@ -445,6 +462,8 @@ column_1_down_to_wall: not walked: no start pose: row_5_to_wall (legs) was not w
 onto_column_2: not walked: no start pose: column_1_down_to_wall (legs) was not walked
 column_2_to_wall: not walked: no start pose: onto_column_2 (legs) was not walked
 out_of_gym: not walked: no start pose: column_2_to_wall (legs) was not walked
+below_yard_tree: ok, on CeladonCity (40, 36) north
+celadon_below_center [then]: ok, on CeladonCity (48, 12) north
 celadon_below_center: ok, on CeladonCity (48, 12) north
 == autostory/plans/15.01-celadon-to-saffron.plan.json
 to_gate_wall: ok, on Route7 (15, 11) north
@@ -457,7 +476,7 @@ silph_3f_by_pad: ok, on SilphCo_3F (5, 6) west
 to_corridor: ok, on SilphCo_5F (12, 20) east
 to_card_key_ball: ok, on SilphCo_5F (21, 21) east
 == autostory/plans/16.03-silph-co-rival.plan.json
-north_of_5f_rocket: not walked: no start pose: teach_blizzard (teach) declares no single-tile end
+north_of_5f_rocket: ok, on SilphCo_5F (12, 20) west
 to_3f_trainer: ok (no trainer on the sim), on SilphCo_3F (22, 9) south
 east_of_3f_door: ok, on SilphCo_3F (22, 13) west
 to_3f_door: FAILED: bad legs: no step west from (22, 13)
@@ -536,7 +555,7 @@ volcano_guard_approach: ok, on Route23 (12, 62) north
 earth_guard_approach: ok, on Route23 (5, 36) north
 victory_road_mouth: ok, on Route23 (5, 29) north
 == autostory/plans/19.06-victory-road-strength.plan.json
-cave_mouth: not walked: no start pose: teach_strength (teach) declares no single-tile end
+cave_mouth: ok, on VictoryRoad_1F (11, 20) north
 == autostory/plans/19.07a-victory-road-1f.plan.json
 behind_boulder_1: ok, on VictoryRoad_1F (7, 17) east
 by_boulder_2_corner: ok, on VictoryRoad_1F (6, 18) west
@@ -1369,4 +1388,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1146 route events: 983 ok, 30 failed, 133 not walked
+== 1165 route events: 1008 ok, 30 failed, 127 not walked

@@ -38,23 +38,51 @@
         "why": "out of the Center to the Mart's clerk"
       },
       {
-        "id": "buy_supplies",
-        "kind": "game_action",
-        "action": "mart",
-        "args": {
-          "map": "CeruleanCity_Mart",
-          "items": [
-            {
-              "item": "poke-ball",
-              "quantity": 5
+        "id": "buy_supplies_branch",
+        "kind": "branch",
+        "when": "option:starter=bulbasaur",
+        "then": [
+          {
+            "id": "buy_supplies_bulbasaur",
+            "kind": "game_action",
+            "action": "mart",
+            "args": {
+              "map": "CeruleanCity_Mart",
+              "items": [
+                {
+                  "item": "poke-ball",
+                  "quantity": 5
+                },
+                {
+                  "item": "potion",
+                  "quantity": 2
+                }
+              ]
             },
-            {
-              "item": "potion",
-              "quantity": 5
-            }
-          ]
-        },
-        "why": "5 Poke Balls to catch Rattata (Cut user) and 5 Potions"
+            "why": "5 Poke Balls to catch Rattata (Cut user) and 5 Potions"
+          }
+        ],
+        "else": [
+          {
+            "id": "buy_supplies",
+            "kind": "game_action",
+            "action": "mart",
+            "args": {
+              "map": "CeruleanCity_Mart",
+              "items": [
+                {
+                  "item": "poke-ball",
+                  "quantity": 5
+                },
+                {
+                  "item": "potion",
+                  "quantity": 5
+                }
+              ]
+            },
+            "why": "5 Poke Balls to catch Rattata (Cut user) and 5 Potions"
+          }
+        ]
       },
       {
         "id": "capture_patch",

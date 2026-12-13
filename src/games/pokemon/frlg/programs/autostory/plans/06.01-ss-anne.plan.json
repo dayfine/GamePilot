@@ -62,14 +62,33 @@
         "why": "out of Vermilion Center to Vermilion Mart clerk"
       },
       {
-        "id": "sell_nuggets",
-        "kind": "game_action",
-        "action": "mart_sell",
-        "args": {
-          "item": "nugget",
-          "quantity": 2
-        },
-        "why": "sell 2 Nuggets for Super Potions and Awakenings"
+        "id": "sell_nuggets_branch",
+        "kind": "branch",
+        "when": "option:starter=bulbasaur",
+        "then": [
+          {
+            "id": "sell_nuggets_bulbasaur",
+            "kind": "game_action",
+            "action": "mart_sell",
+            "args": {
+              "item": "nugget",
+              "quantity": 3
+            },
+            "why": "sell 2 Nuggets for Super Potions and Awakenings"
+          }
+        ],
+        "else": [
+          {
+            "id": "sell_nuggets",
+            "kind": "game_action",
+            "action": "mart_sell",
+            "args": {
+              "item": "nugget",
+              "quantity": 2
+            },
+            "why": "sell 2 Nuggets for Super Potions and Awakenings"
+          }
+        ]
       },
       {
         "id": "buy_ss_anne_supplies",

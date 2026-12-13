@@ -150,11 +150,11 @@ postconditions:
 position PewterCity_Gym (6, 6) north
 no repeat
 == autostory/plans/03.03-running-shoes.plan.json
-frlg 03.03-running-shoes from PewterCity_Gym (6, 6) north: 2 route, 1 step, 1 scene
+frlg 03.03-running-shoes from PewterCity_Gym (6, 6) north: 1 route, 1 step, 1 scene, 1 branch
 before_aide_trigger: [walk] route to PewterCity (45, 21) east
 aide_trigger: step east
 shoes_from_aide: scene => PewterCity (46, 21) north
-below_pewter_center: [walk] route to PewterCity (17, 26) south
+pewter_mart_branch: branch when option:starter=bulbasaur { then: [pewter_mart_clerk: [run] route to PewterCity_Mart (4, 3) west; restock_potions: [mart] game_action {"map":"PewterCity_Mart","items":[{"item":"potion","quantity":5},{"item":"repel","quantity":3}]}; below_pewter_center_bulbasaur: [run] route to PewterCity (17, 26) south]; else: [below_pewter_center: [walk] route to PewterCity (17, 26) south] }
 retries 0
 postconditions:
 position PewterCity (17, 26) south
@@ -203,15 +203,18 @@ postconditions:
 none
 no repeat
 == autostory/plans/04.05-mt-moon-fossil.plan.json
-frlg 04.05-mt-moon-fossil from Route4_PokemonCenter_1F (11, 2) north: 5 route, 1 heal, 4 legs, 1 talk, 1 scene, 3 step, 2 battle, 1 ready, 1 game_action
+frlg 04.05-mt-moon-fossil from Route4_PokemonCenter_1F (11, 2) north: 5 route, 1 heal, 3 branch, 4 legs, 1 talk, 1 scene, 3 step, 2 battle, 1 ready, 1 game_action
 route4_nurse: [run] route to Route4_PokemonCenter_1F (7, 4) north
 heal_route4: heal
 mt_moon_entrance: [run] route to MtMoon_1F (18, 37) north
+repel_before_mt_moon_1f_branch: branch when option:starter=bulbasaur { then: [repel_before_mt_moon_1f: [use_item] game_action {"item":"repel","if_held":true}]; else: [] }
 mt_moon_1f: [run] legs north 12, east 8, north 12, east 3, south 1, east 9, north 1, east 2, north 4, west 24, east 2, south 12, west 7, north 18, west 9, east 1
 below_moon_stone: [run] route to MtMoon_1F (3, 3) north
 moon_stone_ball: talk
 found_moon_stone: scene => MtMoon_1F (3, 3) north
+repel_before_b2f_ladder_foot_branch: branch when option:starter=bulbasaur { then: [repel_before_b2f_ladder_foot: [use_item] game_action {"item":"repel","if_held":true}]; else: [] }
 b2f_ladder_foot: [run] route to MtMoon_B2F (26, 21) east
+repel_before_b2f_south_branch: branch when option:starter=bulbasaur { then: [repel_before_b2f_south: [use_item] game_action {"item":"repel","if_held":true}]; else: [] }
 b2f_south: [run] legs north 4, east 8, west 2, south 5, east 8, north 3, west 1, north 5, east 7, south 14, west 9, south 10, west 29, east 3, north 17
 grunt_line: step east
 rocket_grunt: battle => MtMoon_B2F (12, 21) east
@@ -243,9 +246,9 @@ postconditions:
 none
 no repeat
 == autostory/plans/05.01-cerulean-catch-rattata.plan.json
-frlg 05.01-cerulean-catch-rattata from CeruleanCity_PokemonCenter_1F (7, 4) north: 5 route, 2 game_action, 1 heal
+frlg 05.01-cerulean-catch-rattata from CeruleanCity_PokemonCenter_1F (7, 4) north: 5 route, 1 branch, 1 game_action, 1 heal
 mart_clerk: [run] route to CeruleanCity_Mart (4, 3) west
-buy_supplies: [mart] game_action {"map":"CeruleanCity_Mart","items":[{"item":"poke-ball","quantity":5},{"item":"potion","quantity":5}]}
+buy_supplies_branch: branch when option:starter=bulbasaur { then: [buy_supplies_bulbasaur: [mart] game_action {"map":"CeruleanCity_Mart","items":[{"item":"poke-ball","quantity":5},{"item":"potion","quantity":2}]}]; else: [buy_supplies: [mart] game_action {"map":"CeruleanCity_Mart","items":[{"item":"poke-ball","quantity":5},{"item":"potion","quantity":5}]}] }
 capture_patch: [run] route to Route4 (86, 16) west
 catch_rattata: [capture] game_action {"species":"rattata","balls":5,"encounters":30,"pace":"west"} time_limit_s 1800
 cerulean_road: [run] route to Route4 (94, 11) east
@@ -269,25 +272,27 @@ postconditions:
 none
 no repeat
 == autostory/plans/05.02b-cerulean-gym-misty.plan.json
-frlg 05.02b-cerulean-gym-misty from CeruleanCity_PokemonCenter_1F (7, 4) north: 7 route, 1 legs, 1 talk, 1 battle, 1 heal, 1 game_action
+frlg 05.02b-cerulean-gym-misty from CeruleanCity_PokemonCenter_1F (7, 4) north: 6 route, 3 branch, 1 legs, 1 talk, 1 battle, 1 heal
 gym_below_luis: [walk] route to CeruleanCity_Gym (9, 13)
+swimmer_luis_branch: branch when option:starter=bulbasaur { then: [luis_line: step north; swimmer_luis: battle => CeruleanCity_Gym (9, 12) north]; else: [] }
 gym_west_walkway: [run] route to CeruleanCity_Gym (4, 13) west
 below_misty_platform: [run] route to CeruleanCity_Gym (12, 7) west
 below_misty_taps: [taps] legs west 3
+picnicker_diana_branch: branch when option:starter=bulbasaur { then: [diana_line: step west; picnicker_diana: battle => CeruleanCity_Gym (8, 7) west]; else: [] }
 beside_misty: [run] route to CeruleanCity_Gym (9, 6) west
 challenge_misty: talk
 misty: battle => CeruleanCity_Gym (9, 6) west
 gym_way_out: [run] route to CeruleanCity_Gym (9, 13) east
 cerulean_nurse_2: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
 heal_cerulean_2: heal
-teach_water_pulse: [teach] game_action {"item":"tm03","move":"water-pulse","slot":1,"keep":["withdraw","water-gun","bubble","bite","mega-kick","dig","surf"]} skip_if option:starter=bulbasaur
-below_rival: [run] route to CeruleanCity (23, 7) north
+after_misty_branch: branch when option:starter=charmander { then: []; else: [teach_water_pulse: [teach] game_action {"item":"tm03","move":"water-pulse","slot":1,"keep":["withdraw","water-gun","bubble","bite","mega-kick","dig","surf"]} skip_if option:starter=bulbasaur; below_rival: [run] route to CeruleanCity (23, 7) north] }
 retries 0
 postconditions:
 none
 no repeat
 == autostory/plans/05.02c-cerulean-rival.plan.json
-frlg 05.02c-cerulean-rival from CeruleanCity (23, 7) north: 1 step, 1 battle, 1 scene, 3 route, 1 heal
+frlg 05.02c-cerulean-rival from CeruleanCity (23, 7) north: 1 branch, 1 step, 1 battle, 1 scene, 3 route, 1 heal
+bulbasaur_razor_leaf_prep_branch: branch when option:starter=bulbasaur { then: [route4_razor_leaf_patch: [run] route to Route4 (86, 16) west; learn_razor_leaf: [grind] game_action {"slot":1,"level":22,"encounters":10,"pace":"west","heal_every":99,"round":true} time_limit_s 1200; cerulean_road: [run] route to Route4 (94, 11) east; cerulean_east_wall: [run] route to CeruleanCity (26, 21) east; cerulean_nurse_pre: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north; heal_cerulean_pre: heal; cerulean_mart_clerk: [run] route to CeruleanCity_Mart (4, 3) west; buy_super_potions: [mart] game_action {"map":"CeruleanCity_Mart","items":[{"item":"super-potion","quantity":4}]}; back_below_rival: [run] route to CeruleanCity (23, 7) north]; else: [] }
 rival_trigger: step north
 rival_cerulean: battle => CeruleanCity (23, 6) south
 fame_checker: scene => CeruleanCity (23, 6) south
@@ -434,10 +439,10 @@ postconditions:
 position VermilionCity_PokemonCenter_1F (7, 4) north
 no repeat
 == autostory/plans/06.01-ss-anne.plan.json
-frlg 06.01-ss-anne from VermilionCity_PokemonCenter_1F (7, 4) north: 12 route, 2 game_action, 3 step, 4 scene, 2 legs, 1 battle, 1 talk, 1 heal
+frlg 06.01-ss-anne from VermilionCity_PokemonCenter_1F (7, 4) north: 12 route, 1 branch, 1 game_action, 3 step, 4 scene, 2 legs, 1 battle, 1 talk, 1 heal
 mart_sign_anchor: [walk] route to VermilionCity (33, 18) east
 vermilion_mart_clerk: [walk] route to VermilionCity_Mart (4, 3) west
-sell_nuggets: [mart_sell] game_action {"item":"nugget","quantity":2}
+sell_nuggets_branch: branch when option:starter=bulbasaur { then: [sell_nuggets_bulbasaur: [mart_sell] game_action {"item":"nugget","quantity":3}]; else: [sell_nuggets: [mart_sell] game_action {"item":"nugget","quantity":2}] }
 buy_ss_anne_supplies: [mart] game_action {"map":"VermilionCity_Mart","items":[{"item":"super-potion","quantity":15},{"item":"awakening","quantity":10}]}
 harbor_west_edge: [walk] route to VermilionCity (22, 30) west
 above_ticket_check: [walk] route to VermilionCity (23, 32) south
@@ -581,7 +586,7 @@ postconditions:
 none
 no repeat
 == autostory/plans/08.01-rock-tunnel.plan.json
-frlg 08.01-rock-tunnel from Route10_PokemonCenter_1F (7, 4) north: 7 route, 5 game_action, 10 step, 13 legs, 8 battle
+frlg 08.01-rock-tunnel from Route10_PokemonCenter_1F (7, 4) north: 6 route, 3 game_action, 9 step, 11 legs, 7 battle, 3 branch
 below_route10_tree: [walk] route to Route10 (10, 21) north
 cut_route10_tree: [cut_tree] game_action {"direction":"north"} => Route10 (10, 20) north
 west_of_tree: step west => Route10 (9, 20) west
@@ -595,10 +600,7 @@ b1f_south_ladder: [walk] route to RockTunnel_B1F (38, 28) north
 winston_line_end: [walk] legs west 5, south 10, north 1, west 1
 winston_line: [trainer_line] step west
 pokemaniac_winston: battle => RockTunnel_B1F (29, 37) west
-below_martha_line: [walk] legs west 16, north 2, west 2, east 5
-martha_line: [trainer_line] step north
-picnicker_martha: battle => RockTunnel_B1F (16, 33) north
-use_repel_martha: [use_item] game_action {"item":"repel"}
+martha_repel_branch: branch when option:starter=bulbasaur { then: [winston_repel_wear: [walk] legs west 8; use_repel_martha_bulbasaur: [use_item] game_action {"item":"repel"}; below_martha_line_bulbasaur: [walk] legs west 8, north 2, west 2, east 5; martha_line_bulbasaur: [trainer_line] step north; picnicker_martha_bulbasaur: battle => RockTunnel_B1F (16, 33) north]; else: [below_martha_line: [walk] legs west 16, north 2, west 2, east 5; martha_line: [trainer_line] step north; picnicker_martha: battle => RockTunnel_B1F (16, 33) north; use_repel_martha: [use_item] game_action {"item":"repel"}] }
 below_allen_line: [walk] legs east 1, north 5, east 12, north 9, east 11, north 2, west 2, north 5
 allen_line: [trainer_line] step west
 hiker_allen: battle => RockTunnel_B1F (36, 12) west
@@ -607,9 +609,7 @@ west_of_b1f_ladder: [walk] legs west 4, north 10
 above_lenny_line: [walk] legs east 2, south 7
 lenny_line: [trainer_line] step east
 hiker_lenny: battle => RockTunnel_1F (7, 9) east
-west_of_lucas_line: [walk] legs east 4, south 15, east 7, west 4, north 8, east 6
-b1f_middle_ladder: [walk] route to RockTunnel_B1F (27, 12) north
-use_repel_middle_ladder: [use_item] game_action {"item":"repel"}
+lucas_repel_branch: branch when option:starter=bulbasaur { then: [lenny_repel_wear: [walk] legs east 4, south 15; use_repel_middle_ladder_bulbasaur: [use_item] game_action {"item":"repel"}; west_of_lucas_line_bulbasaur: [walk] legs east 7, west 4, north 8, east 6; b1f_middle_ladder_bulbasaur: [walk] route to RockTunnel_B1F (27, 12) north]; else: [west_of_lucas_line: [walk] legs east 4, south 15, east 7, west 4, north 8, east 6; b1f_middle_ladder: [walk] route to RockTunnel_B1F (27, 12) north; use_repel_middle_ladder: [use_item] game_action {"item":"repel"}] }
 east_of_sofia_line: [walk] legs south 3, west 12, south 1, west 2
 sofia_line: [trainer_line] step west
 picnicker_sofia: battle => RockTunnel_B1F (11, 16) west
@@ -618,6 +618,7 @@ dudley_line: [trainer_line] step west
 hiker_dudley: battle => RockTunnel_B1F (5, 15) west
 past_cooper: [walk] legs west 4, north 13, south 1
 1f_east_ladder: [walk] route to RockTunnel_1F (45, 21) north
+repel_before_dana_branch: branch when option:starter=bulbasaur { then: [repel_before_dana: [use_item] game_action {"item":"repel","if_held":true}]; else: [] }
 above_dana_line: [walk] legs west 6, south 5, east 6, west 1, south 4, west 5, south 5, west 2, north 3, west 6, north 3, west 3, south 2
 dana_line: [trainer_line] step west
 picnicker_dana: battle => RockTunnel_1F (26, 31) west
@@ -754,7 +755,7 @@ postconditions:
 none
 no repeat
 == autostory/plans/10.01-celadon-store-fly-to-lavender.plan.json
-frlg 10.01-celadon-store-fly-to-lavender from CeladonCity_Condominiums_RoofRoom (7, 4) north: 10 route, 8 game_action, 1 talk, 1 heal
+frlg 10.01-celadon-store-fly-to-lavender from CeladonCity_Condominiums_RoofRoom (7, 4) north: 10 route, 7 game_action, 2 branch, 1 talk, 1 heal
 below_store_lift: [walk] route to CeladonCity_DepartmentStore_1F (6, 2) north
 lift_to_5f: [lift_floor] game_action {"from":"1F","to":"5F"} => CeladonCity_DepartmentStore_5F (6, 2) south
 x_items_clerk: [walk] route to CeladonCity_DepartmentStore_5F (3, 7) west
@@ -766,11 +767,12 @@ out_of_store: [walk] route to CeladonCity (11, 15) south
 route16_snorlax_anchor: [run] route to Route16 (32, 13) west
 route16_below_cut_tree: [run] route to Route16 (41, 12) north
 cut_route16_tree: [cut_tree] game_action {"direction":"north"} => Route16 (41, 11) north
+route16_spearow_branch: branch when option:starter=bulbasaur { then: [route16_spearow_grass: [run] route to Route16 (41, 7) west; catch_spearow: [capture] game_action {"species":"spearow","catches":1,"encounters":30,"balls":3,"pace":"west"} time_limit_s 1200; back_to_cut_tile: [run] route to Route16 (41, 10) north]; else: [] } => Route16 (41, 11) north
 ride_bike: [ride_bike] game_action {}
 east_of_north_gate: [bike] route to Route16 (28, 6) west
 below_fly_woman: [bike] route to Route16_House (4, 4) north
 hm02_fly: [wanderer] talk
-teach_fly: [teach] game_action {"item":"hm02","move":"fly","species":"pidgey","forget":"whirlwind","or_forget":["sand-attack"]}
+teach_fly_branch: branch when option:starter=bulbasaur { then: [teach_fly_bulbasaur: [teach] game_action {"item":"hm02","move":"fly","species":"spearow","forget":"leer","or_forget":["growl","peck","fury-attack","pursuit"]}]; else: [teach_fly: [teach] game_action {"item":"hm02","move":"fly","species":"pidgey","forget":"whirlwind","or_forget":["sand-attack"]}] }
 outside_fly_house: [walk] route to Route16 (10, 6) south
 fly_lavender: [fly] game_action {"town":"LavenderTown","slot":4} => LavenderTown (6, 6) south
 lavender_nurse: [walk] route to LavenderTown_PokemonCenter_1F (7, 4) north
@@ -1196,14 +1198,14 @@ postconditions:
 none
 no repeat
 == autostory/plans/14.04b-celadon-gym-out-heal.plan.json
-frlg 14.04b-celadon-gym-out-heal from CeladonCity_Gym (6, 5) north: 5 legs, 2 route, 2 game_action, 1 heal
+frlg 14.04b-celadon-gym-out-heal from CeladonCity_Gym (6, 5) north: 5 legs, 2 route, 1 branch, 1 game_action, 1 heal
 below_lori: [taps] legs west 1
 row_5_to_wall: [taps] legs west 4 => CeladonCity_Gym (1, 5) west
 column_1_down_to_wall: [run] legs south 5
 onto_column_2: [taps] legs east 1
 column_2_to_wall: [run] legs south 8
 out_of_gym: [run] route to CeladonCity (11, 31) south
-fly_celadon: [fly] game_action {"town":"CeladonCity","slot":4} => CeladonCity (48, 12) south
+leave_celadon_gym_yard_branch: branch when option:starter=charmander { then: [below_yard_tree: [run] route to CeladonCity (40, 36) north; cut_yard_tree: [cut_tree] game_action {"direction":"north"} => CeladonCity (40, 35) north]; else: [fly_celadon: [fly] game_action {"town":"CeladonCity","slot":4} => CeladonCity (48, 12) south] }
 celadon_below_center: [run] route to CeladonCity (48, 12) north
 celadon_nurse: [center_enter] game_action {} => CeladonCity_PokemonCenter_1F (7, 4) north
 heal_celadon: heal
