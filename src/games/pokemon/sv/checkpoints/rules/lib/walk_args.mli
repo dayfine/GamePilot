@@ -152,6 +152,17 @@ type until =
           icon plus [aim_offset_px] (1080p minimap px, x right, y down) until
           the door's fade. Reads only Glaseado's Ice badge today
           ({!Sv_readers.Minimap_gym_icon}). GamePilot's own. *)
+  | Titan_battle
+      (** A plan's ["end": "titan_battle"]: the path's legs ride at a Titan and
+          go through its talk to its battle's menu (no ball button); the walk
+          fails unless the path ends there. GamePilot's own. *)
+  | Objective_marker_shown
+      (** A plan's ["end": "objective_marker_shown"]: after the path, an
+          objective's marker reads on the minimap or the walk fails, so a ride
+          that missed a Titan's ground never saves. GamePilot's own. *)
+  | Objective_marker_near
+      (** A plan's ["end": "objective_marker_near"]: after the path, a ride at
+          the objective's marker until it reads close by. GamePilot's own. *)
 
 (** What a walk does with a wild battle that interrupts it. *)
 type wild =

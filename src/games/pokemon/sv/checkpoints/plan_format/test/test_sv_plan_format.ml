@@ -74,6 +74,9 @@ type until = Sv_rules.Walk_args.until =
   | Battle
   | Orthworm_in_sight
   | Gym_icon_door of { aim_offset_px : float * float }
+  | Titan_battle
+  | Objective_marker_shown
+  | Objective_marker_near
 [@@deriving show]
 
 type wild = Sv_rules.Walk_args.wild = Fight of int option | Flee | Abort
@@ -783,6 +786,44 @@ let decode_cases =
     >:: refused "walk"
           {|{"legs": [], "end": "orthworm_in_sight", "stick": [0, 1]}|}
           "mode and stick do not belong with \"end\": \"orthworm_in_sight\".";
+    "a ride at a Titan through its talk to its battle"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "legs": [[90.0, 1000]], "end": "titan_battle"}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               wild = Fight None;
+               path = Legs [ { angle_deg = 90.; walk_ms = 1000 } ];
+               until = Some Titan_battle;
+             });
+    "a ride that ends where the Titan's marker shows"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "legs": [[90.0, 1000]], "end": "objective_marker_shown"}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               wild = Fight None;
+               path = Legs [ { angle_deg = 90.; walk_ms = 1000 } ];
+               until = Some Objective_marker_shown;
+             });
+    "a ride on to the Titan's marker"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "legs": [[90.0, 1000]], "end": "objective_marker_near"}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               wild = Fight None;
+               path = Legs [ { angle_deg = 90.; walk_ms = 1000 } ];
+               until = Some Objective_marker_near;
+             });
+    "a objective marker's end takes no mode"
+    >:: refused "walk"
+          {|{"legs": [], "end": "objective_marker_near", "mode": "directional"}|}
+          "mode and stick do not belong with \"end\": \
+           \"objective_marker_near\".";
     "a walk on foot into the Gym's doors by its icon"
     >:: decodes_to "walk" {|{"legs": [[287.0, 300]], "end": "gym_icon_door"}|}
           (Walk
@@ -933,7 +974,8 @@ let decode_cases =
     >:: refused "walk" {|{"legs": [[0, 0]], "end": "fade_white"}|}
           "end must be \"dialog\", \"dialog_race\", \"dialog_if_any\", \
            \"enter_door\", \"talk_probe\", \"battle\", \"orthworm_in_sight\", \
-           or \"gym_icon_door\".";
+           \"titan_battle\", \"objective_marker_shown\", \
+           \"objective_marker_near\", or \"gym_icon_door\".";
     "dialog_race with default stick"
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
           (Walk
