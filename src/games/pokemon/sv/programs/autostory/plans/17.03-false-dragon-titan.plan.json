@@ -19,18 +19,36 @@
         "args": {}
       },
       {
-        "id": "walk_at_titan",
+        "id": "get_off_ride",
+        "kind": "dismount",
+        "why": "17.02's save can leave the player on Koraidon or Miraidon (Violet, 2026-12-13: the walk rode past the Tatsugiri into the lake); the walk's timings are on foot"
+      },
+      {
+        "id": "walk_to_tatsugiri",
         "kind": "walk",
         "time_limit_s": 200,
-        "why": "on foot (a ride does not end in a talk), the hand walk's route with places read off its frames' minimaps (sv_minimap_route.py): 207 deg from the save until the bush at the south tip stops it (80 px, about 7 px/s with the strait waded), a step west past the bush, on south beside the Tatsugiri (91 px at 208 deg from the save), then pushes pressing A facing it at 112 deg as the hand walk did",
+        "why": "on foot (a ride does not end in a talk), the hand walk's route with places read off its frames' minimaps (sv_minimap_route.py): 207 deg from the save until the bush at the south tip stops it (80 px, about 7 px/s with the strait waded), a step west past the bush, on south beside the Tatsugiri (91 px at 208 deg from the save), then pushes pressing A facing it at 112 deg as the hand walk did Violet's save (2026-12-13) stands about 5 px further back, so the bush stops the first leg 20 px short: a short west step (longer goes into the lake and swims) and 2 s more at 207 deg reach the spot.",
         "args": {
           "wild_move": 0,
           "legs": [
             [207, 12000],
+            [280, 500],
+            [207, 2000],
             [112, 100]
-          ],
-          "end": "talk_probe"
+          ]
         }
+      },
+      {
+        "id": "talk_to_tatsugiri",
+        "kind": "walk",
+        "args": {
+          "wild_move": 0,
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        },
+        "why": "push on with A until the talk or the battle shows: A clears the Tatsugiri's short talk and Dondozo's battle starts at once (Violet, 2026-12-13, testing-4), which talk_probe took for a wild battle"
       },
       {
         "id": "battle_dondozo",

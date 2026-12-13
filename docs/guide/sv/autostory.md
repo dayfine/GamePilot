@@ -245,12 +245,13 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 18.01-caph-base-call-grunt | Caph base: the call and the gate grunt |
 | 18.02-caph-base-barrage-eri | Caph base: Star Barrage and Eri |
 | 99.71-dondozo-look-around | Probe: look round from the rock by Casseroya Watchtower No. 3 |
+| 99.92-fly-ruchbah-to-glaseado-center | Detour: fly from Ruchbah base to the Glaseado Gym Pokecenter |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: e8569c803338 -->
+<!-- plans: 1c664543351e -->
 <!-- /generated -->
 
 ## When it stops

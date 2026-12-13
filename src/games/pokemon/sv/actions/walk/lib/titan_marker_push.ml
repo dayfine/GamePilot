@@ -117,11 +117,29 @@ let until_near steps =
 let not_started steps message =
   Error (steps.failed "battle_not_started" message)
 
-let at_battle steps =
+(* Iron Treads (Violet, console A, 2026-12-13) shows its intro scene for
+   several seconds after the talk before its battle's menu; Great Tusk's came
+   at once. *)
+let battle_wait_ms = 20_000
+let battle_poll_ms = 1_000
+
+let rec await_battle_slot steps ~deadline =
   match steps.read_battle_slot () with
+  | Some slot -> Some slot
+  | None when steps.marker.now () >= deadline -> None
+  | None ->
+      ignore (steps.marker.push ~stick:(0., 0.) ~hold_ms:battle_poll_ms);
+      await_battle_slot steps ~deadline
+
+let at_battle steps =
+  let deadline = steps.marker.now () +. float_of_int battle_wait_ms in
+  match await_battle_slot steps ~deadline with
   | None ->
       not_started steps
-        "the path ended with no battle menu: the Titan was not met."
+        (Printf.sprintf
+           "the path ended with no battle menu within %d s: the Titan was not \
+            met."
+           (battle_wait_ms / ms_per_s))
   | Some _ when steps.read_wild_battle () ->
       not_started steps
         "the battle menu shows a ball button: a wild battle, not the Titan's."
