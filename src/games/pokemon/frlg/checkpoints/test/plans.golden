@@ -3510,7 +3510,8 @@ coins gained 20
 money spent 4100
 no repeat
 == mail_glitch/plans/02-trade-farfetchd.plan.json
-frlg 02-trade-farfetchd from CeladonCity (39, 21) south: 7 route, 6 game_action, 1 scene
+frlg 02-trade-farfetchd from CeladonCity (39, 21) south: 8 route, 6 game_action, 1 scene
+to_route16_wall: [run] route to Route16 (33, 14) west
 to_route16_cut_tree: [run] route to Route16 (41, 12) north
 cut_route16_tree: [cut_tree] game_action {"direction":"north"} => Route16 (41, 11) north
 to_route16_grass: [run] route to Route16 (35, 6) east
@@ -3591,13 +3592,13 @@ mr-mime knows recycle
 mr-mime at least Lv 33
 no repeat
 == mail_glitch/plans/07-glitch-prep.plan.json
-frlg 07-glitch-prep from LavenderTown (18, 7) south: 9 route, 12 game_action, 1 scene
+frlg 07-glitch-prep from LavenderTown (18, 7) south: 10 route, 12 game_action, 1 scene
 lavender_mart_clerk: [run] route to LavenderTown_Mart (4, 3) west
 buy_blastoise_medicine: [mart] game_action {"map":"LavenderTown_Mart","items":[{"item":"antidote","quantity":2},{"item":"super-potion","quantity":3}]}
 out_of_lavender_mart: [run] route to LavenderTown (20, 16) south
 return_to_tower_door: [run] route to LavenderTown (18, 7) south
 to_route8_cut_tree: [run] route to Route8 (48, 12) west
-cut_route8_tree: [cut_tree] game_action {"direction":"west","species":"rattata"} => Route8 (47, 12) west
+cut_route8_tree: [cut_tree] game_action {"direction":"west"} => Route8 (47, 12) west
 to_route8_grass: [run] route to Route8 (45, 12) west
 face_route8_leppa_berry: [run] route to Route8 (42, 14) south
 pick_up_leppa_berry: [pick_up_item] game_action {"item":"leppa-berry"} skip_if bag_has_item:leppa-berry:1
@@ -3606,8 +3607,9 @@ return_to_route8_grass: [run] route to Route8 (45, 12) west
 lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 use_up_blizzard_pp: [prepare_berry_pp] game_action {"species":"blastoise","move":"blizzard","backup_move":"surf","pace":"west"} => Route8 (45, 12) west
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
+to_route16_wall: [run] route to Route16 (33, 14) west
 to_route16_cut_tree: [run] route to Route16 (41, 12) north
-cut_route16_tree: [cut_tree] game_action {"direction":"north","species":"rattata"} => Route16 (41, 11) north
+cut_route16_tree: [cut_tree] game_action {"direction":"north"} => Route16 (41, 11) north
 to_lea_and_jed: [run] route to Route16 (30, 7) north
 arrange_slot1_chding: [party_swap] game_action {"species":"farfetchd","target_slot":1}
 arrange_slot2_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":2}
