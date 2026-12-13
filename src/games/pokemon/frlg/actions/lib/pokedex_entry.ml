@@ -11,7 +11,7 @@ type game_steps = {
   open_list : unit -> unit;
   look : unit -> shown option;
   tap : Wire.button -> unit;
-  hold_right : unit -> unit;
+  hold_right : ms:int -> unit;
   entry_on : row:int -> name:string -> entry option;
   close_list : unit -> unit;
   log : string -> unit;
@@ -24,10 +24,26 @@ let kanto_count = 151
 let page = 9
 let max_taps = 60
 
-(* RIGHT held 4 s pages 17 or 18 times on console B (2026-12-12, from No001:
-   No154, No154, No163, No163); a long way off, one hold first, and the taps
-   finish from the number read. *)
-let hold_min_pages = 19
+(* RIGHT held on console B from No001 (2026-12-12): 3 s paged 12 times; 4 s
+   17, 17, 18 and 18; 4.5 s 20 and 21. A line through them: the first pages
+   take about 0.9 s, then 5.67 a second. *)
+let hold_pages_per_s = 5.67
+let hold_lead_pages = 5.0
+let ms_per_s = 1000.0
+
+(* A hold aims two pages short, so a page more or fewer still leaves the taps
+   going forward; under 12 pages, below the holds measured, only taps. *)
+let hold_short_pages = 2
+let min_hold_pages = 12
+
+let hold_ms ~pages =
+  int_of_float
+    ((float_of_int pages +. hold_lead_pages) /. hold_pages_per_s *. ms_per_s)
+
+let hold_for ~gap =
+  let pages = (gap / page) - hold_short_pages in
+  if pages >= min_hold_pages then Some (hold_ms ~pages) else None
+
 let max_still = 2
 
 let number_of species slug =
@@ -53,17 +69,21 @@ let rec seek steps ~number ~taps ~still last =
   match steps.look () with
   | None -> Error "the list's arrow and number did not read"
   | Some shown when shown.number = number -> Ok (Some shown.row)
-  | Some shown ->
+  | Some shown -> (
       let still = if last = Some shown.number then still + 1 else 0 in
       if shown.number < number && still >= max_still then Ok None
       else if taps >= max_taps then
         Error (Printf.sprintf "No%03d not reached in %d taps" number max_taps)
-      else if taps = 0 && number - shown.number >= hold_min_pages * page then (
-        steps.hold_right ();
-        seek steps ~number ~taps:1 ~still:0 (Some shown.number))
-      else (
-        steps.tap (direction ~from:shown.number ~target:number);
-        seek steps ~number ~taps:(taps + 1) ~still (Some shown.number))
+      else
+        match (taps, hold_for ~gap:(number - shown.number)) with
+        | 0, Some ms ->
+            steps.hold_right ~ms;
+            seek steps ~number ~taps:1 ~still:0 (Some shown.number)
+        | _ -> tap_toward steps ~number ~taps ~still shown)
+
+and tap_toward steps ~number ~taps ~still (shown : shown) =
+  steps.tap (direction ~from:shown.number ~target:number);
+  seek steps ~number ~taps:(taps + 1) ~still (Some shown.number)
 
 let unread_row number name =
   Printf.sprintf "No%03d's row shows neither %s nor dashes" number name

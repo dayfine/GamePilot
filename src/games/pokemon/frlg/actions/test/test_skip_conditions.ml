@@ -281,3 +281,57 @@ let () =
         (parse_result "party_slot_holds_mail:9")
         "error: skip_if party_slot_holds_mail:9: 9 is not a party slot (1..6)";
     ]
+
+(* Skip_conditions.check on Pokédex condition names, and its answer to an
+   entry read. *)
+let pokedex_species = [ ("bulbasaur", "BULBASAUR"); ("ivysaur", "IVYSAUR") ]
+
+let check_result condition () =
+  match Frlg_actions.Skip_conditions.check pokedex_species condition with
+  | Ok () -> "ok"
+  | Error e -> e
+
+let answer_result want entry () =
+  let what, holds = Frlg_actions.Skip_conditions.answer ~want entry in
+  Printf.sprintf "%s, %b" what holds
+
+let () =
+  let open Frlg_actions in
+  Table_test.run "skip_conditions pokedex"
+    [
+      case "check pokedex_seen:ivysaur"
+        (check_result "pokedex_seen:ivysaur")
+        "ok";
+      case "check pokedex_seen:mew"
+        (check_result "pokedex_seen:mew")
+        "skip_if pokedex_seen:mew: mew is no Kanto Pokedex species";
+      case "check pokedex_not_seen:bulbasaur"
+        (check_result "pokedex_not_seen:bulbasaur")
+        "ok";
+      case "check pokedex_not_seen:mew"
+        (check_result "pokedex_not_seen:mew")
+        "skip_if pokedex_not_seen:mew: mew is no Kanto Pokedex species";
+      case "check surge_winnable" (check_result "surge_winnable") "ok";
+      case "answer pokedex_seen, seen"
+        (answer_result Skip_conditions.Seen (Ok Pokedex_entry.Seen))
+        "seen, true";
+      case "answer pokedex_seen, caught"
+        (answer_result Skip_conditions.Seen (Ok Pokedex_entry.Caught))
+        "caught, true";
+      case "answer pokedex_seen, not seen"
+        (answer_result Skip_conditions.Seen (Ok Pokedex_entry.Not_seen))
+        "not seen, false";
+      case "answer pokedex_not_seen, seen"
+        (answer_result Skip_conditions.Not_seen (Ok Pokedex_entry.Seen))
+        "seen, false";
+      case "answer pokedex_not_seen, caught"
+        (answer_result Skip_conditions.Not_seen (Ok Pokedex_entry.Caught))
+        "caught, false";
+      case "answer pokedex_not_seen, not seen"
+        (answer_result Skip_conditions.Not_seen (Ok Pokedex_entry.Not_seen))
+        "not seen, true";
+      case "answer pokedex_not_seen, not read: the event runs"
+        (answer_result Skip_conditions.Not_seen
+           (Error (Pokemon_engine.Failure.cause "pokedex_unread" "no list")))
+        "not read (pokedex_unread: no list), so not skipped, false";
+    ]

@@ -88,11 +88,9 @@ let close_list ~log () =
   M.close "the Start menu" Start_menu.start_menu_open;
   M.settle_back ~label:"pokedex" ~log
 
-let hold_right_ms = 4000
-let hold_right () =
+let hold_right ~ms =
   ignore
-    (Effects.submit
-       [ M.hold ~hold_ms:hold_right_ms ~cooldown_ms:settle_ms Wire.Right ])
+    (Effects.submit [ M.hold ~hold_ms:ms ~cooldown_ms:settle_ms Wire.Right ])
 
 let make ?(national = false) ~log () : Pokedex_entry.game_steps =
   {
