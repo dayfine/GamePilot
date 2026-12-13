@@ -1418,8 +1418,10 @@ enter_indigo_center: slow fade-in after every warp: 1 variants, 0 fail
 enter_indigo_center: warp no-op once: 1 variants, 0 fail
 enter_indigo_center: warp no-op: 1 variants, 0 fail
 enter_indigo_center: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on IndigoPlateau_PokemonCenter_1F (5, 4) north, not the target
+indigo_mart_clerk [then]: dropped turn tap: 2 variants, 0 fail
 indigo_mart_clerk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on IndigoPlateau_PokemonCenter_1F (2, 6) west, reckoned on IndigoPlateau_PokemonCenter_1F (2, 7) west
 == autostory/plans/20.02-league-lorelei.plan.json
+below_league_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on IndigoPlateau_PokemonCenter_1F (3, 2) north, reckoned on IndigoPlateau_PokemonCenter_1F (4, 2) north
 below_loreleis_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on PokemonLeague_LoreleisRoom (6, 3) west, not the target
 == autostory/plans/20.03-league-bruno.plan.json
 below_brunos_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on PokemonLeague_BrunosRoom (6, 3) west, not the target
@@ -3659,6 +3661,6 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == slow fade-in after every warp: 410 variants, 0 fail, on 0 route events
 == warp no-op once: 572 variants, 41 fail, on 32 route events
 == warp no-op: 572 variants, 0 fail, on 0 route events
-== dropped turn tap: 2123 variants, 985 fail, on 633 route events
+== dropped turn tap: 2127 variants, 987 fail, on 634 route events
 == wild battle, flash seen late: 1021 variants, 140 fail, on 52 route events
 == wild battle seen after a hold to a wall: 318 variants, 66 fail, on 44 route events

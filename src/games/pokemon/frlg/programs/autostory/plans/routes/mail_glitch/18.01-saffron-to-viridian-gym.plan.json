@@ -1,0 +1,117 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Mail Glitch route: starts at Cinnabar's nurse (where 14.02b ends after Blaine), walks outside, Flies to Viridian City, and enters Viridian Gym."
+  },
+  "checkpoint": {
+    "id": "18.01-saffron-to-viridian-gym",
+    "title": "Cinnabar to Viridian Gym: Fly, Warren",
+    "start": {
+      "map": "CinnabarIsland_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "cinnabar_outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CinnabarIsland",
+            "tiles": [
+              [14, 12]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "out of Cinnabar's Center onto the street below its door: Fly works outdoors only"
+      },
+      {
+        "id": "fly_viridian",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "ViridianCity",
+          "slot": 4
+        },
+        "declared_after": {
+          "map": "ViridianCity",
+          "tiles": [
+            [26, 27]
+          ],
+          "facing": "south"
+        },
+        "why": "Fly to Viridian City (the badge-8 gym is the last before the Elite Four); lands below the Center's door (26, 26)"
+      },
+      {
+        "id": "into_gym",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "ViridianCity_Gym",
+            "tiles": [
+              [17, 22]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "east along Viridian City and through the Gym's door (36, 10) onto the mat (17, 22) inside"
+      },
+      {
+        "id": "below_warren_line",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "ViridianCity_Gym",
+            "tiles": [
+              [15, 8]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "north and west through the gym's open floor (no arrow tile on this way) to (15, 8), below Warren's line (14..16, 7)"
+      },
+      {
+        "id": "lead_lv47_for_the_gym",
+        "kind": "game_action",
+        "action": "level",
+        "args": {
+          "slot": 1,
+          "min": 47
+        },
+        "why": "the lead at least Lv47 before the gym's fights (Giovanni's Rhyhorn is Lv50), checked before the first trainer's line; below it the run stops"
+      },
+      {
+        "id": "warren_line",
+        "kind": "step",
+        "action": "trainer_line",
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (15, 7), the end of Warren's line (sight 3, facing east): he walks over"
+      },
+      {
+        "id": "warren",
+        "kind": "battle",
+        "declared_after": {
+          "map": "ViridianCity_Gym",
+          "tiles": [
+            [15, 7]
+          ],
+          "facing": "north"
+        },
+        "why": "Warren (TRAINER_COOLTRAINER_WARREN): Marowak Lv37, Marowak Lv37, Rhyhorn Lv38, Nidorina Lv39, Nidoqueen Lv39; he walked up from (13, 7) to (14, 7) when he saw the player on (15, 7) (pokefirered TrainerApproachPlayer: approach distance 2, one tile short) and stands there from now on (trainer_at), west of the player on row 7"
+      }
+    ]
+  }
+}

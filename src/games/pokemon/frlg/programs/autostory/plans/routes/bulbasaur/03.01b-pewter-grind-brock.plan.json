@@ -1,0 +1,110 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Bulbasaur route (repeating): grind wild battles on Route 2 north grass, return to Pewter Center, heal and save until Bulbasaur reaches Lv10 and learns Vine Whip for Camper Liam and Brock.",
+    "retries": 2,
+    "repeat": {
+      "until": {
+        "levels": [
+          {
+            "species": "bulbasaur",
+            "min": 10
+          }
+        ]
+      },
+      "max_rounds": 5
+    },
+    "postconditions": {
+      "position": {
+        "map": "PewterCity_PokemonCenter_1F",
+        "tiles": [
+          [7, 4]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "03.01b-pewter-grind-brock",
+    "title": "Pewter: Grind Bulbasaur to Lv10 (Vine Whip) on Route 2, heal before Brock",
+    "start": {
+      "map": "PewterCity_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "route2_grass",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "Route2",
+            "tiles": [
+              [8, 2]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "south out of Pewter City to Route 2 north tall grass east edge (8, 2)"
+      },
+      {
+        "id": "grind_to_lv10",
+        "kind": "game_action",
+        "action": "grind",
+        "time_limit_s": 900,
+        "args": {
+          "slot": 1,
+          "level": 10,
+          "encounters": 8,
+          "pace": "west",
+          "heal_every": 99,
+          "round": true
+        },
+        "why": "one round of up to 8 wild battles toward Lv10 Bulbasaur (Vine Whip); returns to Pewter Center to heal and save between rounds"
+      },
+      {
+        "id": "pewter_wall",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "PewterCity",
+            "tiles": [
+              [21, 29]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "step onto Route 2 road (x=9 -> Pewter x=21) and hold north to the wall at (21, 28), absorbing the Route2->PewterCity border pause"
+      },
+      {
+        "id": "return_pewter_nurse",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "PewterCity_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "north and west back to Pewter Center nurse"
+      },
+      {
+        "id": "heal_pewter_after_grind",
+        "kind": "heal",
+        "why": "full HP and PP before Pewter Gym"
+      }
+    ]
+  }
+}

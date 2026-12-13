@@ -1,0 +1,390 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Bulbasaur route: sells 3 Nuggets (instead of 2, leaving 8 Nuggets) so Vermilion Mart has $16,956 for the $13,000 Super Potion + Awakening buy.",
+    "postconditions": {
+      "position": {
+        "map": "VermilionCity_PokemonCenter_1F",
+        "tiles": [
+          [7, 4]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "06.01-ss-anne",
+    "title": "The S.S. Anne: the rival, HM01 Cut from the Captain, back to Vermilion's Pokemon Center",
+    "start": {
+      "map": "VermilionCity_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "mart_sign_anchor",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [33, 18]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "anchor east against the Vermilion Mart sign at (34, 18)"
+      },
+      {
+        "id": "vermilion_mart_clerk",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity_Mart",
+            "tiles": [
+              [4, 3]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "out of Vermilion Center to Vermilion Mart clerk"
+      },
+      {
+        "id": "sell_nuggets",
+        "kind": "game_action",
+        "action": "mart_sell",
+        "args": {
+          "item": "nugget",
+          "quantity": 3
+        },
+        "why": "sell 2 Nuggets for Super Potions and Awakenings"
+      },
+      {
+        "id": "buy_ss_anne_supplies",
+        "kind": "game_action",
+        "action": "mart",
+        "args": {
+          "map": "VermilionCity_Mart",
+          "items": [
+            {
+              "item": "super-potion",
+              "quantity": 15
+            },
+            {
+              "item": "awakening",
+              "quantity": 10
+            }
+          ]
+        },
+        "why": "Super Potions and Awakenings for S.S. Anne Rival Ivysaur"
+      },
+      {
+        "id": "harbor_west_edge",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [22, 30]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "anchor west against the harbor pier's water edge at (20, 30)"
+      },
+      {
+        "id": "above_ticket_check",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [23, 32]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "out of the Center down to the harbor, above the ticket check (23, 33)"
+      },
+      {
+        "id": "ticket_check",
+        "kind": "step",
+        "args": {
+          "direction": "south"
+        },
+        "why": "onto (23, 33): \"Do you have a ticket?\""
+      },
+      {
+        "id": "show_ss_ticket",
+        "kind": "scene",
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [23, 33]
+          ],
+          "facing": "east"
+        },
+        "why": "the S.S. TICKET; the player turns to the sailor"
+      },
+      {
+        "id": "aboard",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "SSAnne_1F_Corridor",
+            "tiles": [
+              [19, 2]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "onto the pier, along the gangway and in by 1F's door, a step below it"
+      },
+      {
+        "id": "past_the_cabins",
+        "kind": "legs",
+        "action": "walk",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 1
+            },
+            {
+              "direction": "south",
+              "tiles": 8
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "west",
+              "tiles": 7
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "why": "to the wall (19, 10), up a step, west to the worker (12, 9), up a step to (13, 8): off the cabins' mats on row 10"
+      },
+      {
+        "id": "below_rival_trigger",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "SSAnne_2F_Corridor",
+            "tiles": [
+              [30, 7]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "west along 1F, up the stairs (3, 8) and along 2F below the Captain's door"
+      },
+      {
+        "id": "rival_trigger",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (30, 6): the rival comes out of the Captain's door"
+      },
+      {
+        "id": "rival_ss_anne",
+        "kind": "battle",
+        "declared_after": {
+          "map": "SSAnne_2F_Corridor",
+          "tiles": [
+            [30, 6]
+          ],
+          "facing": "north"
+        },
+        "why": "Pidgeotto, Raticate, Kadabra and Ivysaur"
+      },
+      {
+        "id": "behind_captain",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SSAnne_CaptainsOffice",
+            "tiles": [
+              [5, 5]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "into the Captain's office, behind the Captain (5, 4)"
+      },
+      {
+        "id": "captain",
+        "kind": "talk",
+        "why": "\"Ooargh... I feel hideous... Urrp! Seasick...\""
+      },
+      {
+        "id": "hm01_cut",
+        "kind": "scene",
+        "declared_after": {
+          "map": "SSAnne_CaptainsOffice",
+          "tiles": [
+            [5, 5]
+          ],
+          "facing": "north"
+        },
+        "why": "the player rubs his back; HM01, and what Cut does"
+      },
+      {
+        "id": "off_2f",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "SSAnne_1F_Corridor",
+            "tiles": [
+              [13, 8]
+            ]
+          }
+        },
+        "why": "back along 2F, down the stairs and east along 1F's row 8"
+      },
+      {
+        "id": "round_the_sailor",
+        "kind": "legs",
+        "action": "walk",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 4
+            },
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "to the sailor (18, 8), down a step, east to (19, 9): off the cabins' mats on row 10"
+      },
+      {
+        "id": "below_ship_door",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "SSAnne_1F_Corridor",
+            "tiles": [
+              [19, 2]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "up below the door to the gangway"
+      },
+      {
+        "id": "off_the_ship",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "out onto the gangway"
+      },
+      {
+        "id": "ss_anne_sails",
+        "kind": "scene",
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [23, 32]
+          ],
+          "facing": "north"
+        },
+        "why": "the ship sails; the player is walked off the pier to (23, 32)"
+      },
+      {
+        "id": "ss_anne_sails_finish",
+        "kind": "scene",
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [23, 32]
+          ],
+          "facing": "north"
+        },
+        "why": "wait out the rest of the ship-sailing cutscene"
+      },
+      {
+        "id": "pier_north_edge",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [23, 28]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "anchor north against the pier's north water edge at (23, 28)"
+      },
+      {
+        "id": "center_flower_anchor",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [13, 7]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "anchor west against the flower box at (12, 7) left of Vermilion Center"
+      },
+      {
+        "id": "vermilion_nurse",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "back to the Pokemon Center"
+      },
+      {
+        "id": "heal_vermilion",
+        "kind": "heal",
+        "why": "full HP"
+      }
+    ]
+  }
+}

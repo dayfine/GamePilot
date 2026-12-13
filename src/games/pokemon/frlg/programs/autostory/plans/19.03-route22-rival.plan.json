@@ -45,35 +45,56 @@
         "why": "onto (33, 5): Route22_EventScript_LateRivalTriggerMid (VAR_MAP_SCENE_ROUTE22 is 3 once Giovanni is beaten, 17.04) puts the rival at (25, 5) and walks him seven tiles east to face the player"
       },
       {
-        "id": "rival_route22",
-        "kind": "game_action",
-        "action": "setup_battle",
-        "time_limit_s": 1800,
-        "args": {
-          "trainer": "TRAINER_RIVAL_ROUTE22_LATE_BULBASAUR",
-          "foes": ["pidgeot", "rhyhorn", "gyarados", "growlithe", "alakazam", "venusaur"],
-          "policy": "goal-based-setup",
-          "setup_spa": 2,
-          "setup_accuracy": 2,
-          "setup_outspeed": true,
-          "setup_guard_accuracy": true,
-          "foe_threats": [
-            [99, 29, 27, 60, 30, 0, 0],
-            [35, 46, 30, 126, 59, 0, 0],
-            [86, 15, 4, 36, 18, 0, 0],
-            [67, 0, 1, 50, 25, 0, 0],
-            [126, 55, 20, 120, 60, 0, 0],
-            [105, 69, 20, 156, 78, 0, 0]
-          ]
-        },
-        "declared_after": {
-          "map": "Route22",
-          "tiles": [
-            [33, 5]
-          ],
-          "facing": "west"
-        },
-        "why": "the rival (TRAINER_RIVAL_ROUTE22_LATE_BULBASAUR for a player who took Squirtle): Pidgeot Lv47, Rhyhorn Lv45, Gyarados Lv45, Growlithe Lv45, Alakazam Lv47, Venusaur Lv53; fought by pokeguy's policy C2 (goal-based-setup: Sp. Atk +2 and Accuracy +2 by X Specials and X Accuracies, X Speed until faster, the doc's route22-rival row); foe_threats are the rows PokemonSimulation's player-strategy planning_risk() gives for each foe leading against the entry state (153/153, the doc's route22-rival case: the 80th percentile of the foe's move choice, its mean, its worst case, and its worst normal hit), one row per foe: Venusaur's worst case (crit Razor Leaf) is 156 of 153 HP, Rhyhorn's 126. Then he walks off and the player stays facing west"
+        "id": "rival_route22_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "rival_route22_mail_glitch",
+            "kind": "battle",
+            "declared_after": {
+              "map": "Route22",
+              "tiles": [
+                [33, 5]
+              ],
+              "facing": "west"
+            },
+            "why": "Mail Glitch Lv 100 Lapras direct sweep of Route 22 Rival (TRAINER_RIVAL_ROUTE22_LATE_BULBASAUR; foes resolved by starter via Rival_teams): Pidgeot Lv47, Rhyhorn Lv45, Gyarados Lv45, Growlithe Lv45, Alakazam Lv47, Venusaur Lv53. Then he walks off and the player stays facing west."
+          }
+        ],
+        "else": [
+          {
+            "id": "rival_route22",
+            "kind": "game_action",
+            "action": "setup_battle",
+            "time_limit_s": 1800,
+            "args": {
+              "trainer": "TRAINER_RIVAL_ROUTE22_LATE_BULBASAUR",
+              "foes": ["pidgeot", "rhyhorn", "gyarados", "growlithe", "alakazam", "venusaur"],
+              "policy": "goal-based-setup",
+              "setup_spa": 2,
+              "setup_accuracy": 2,
+              "setup_outspeed": true,
+              "setup_guard_accuracy": true,
+              "foe_threats": [
+                [99, 29, 27, 60, 30, 0, 0],
+                [35, 46, 30, 126, 59, 0, 0],
+                [86, 15, 4, 36, 18, 0, 0],
+                [67, 0, 1, 50, 25, 0, 0],
+                [126, 55, 20, 120, 60, 0, 0],
+                [105, 69, 20, 156, 78, 0, 0]
+              ]
+            },
+            "declared_after": {
+              "map": "Route22",
+              "tiles": [
+                [33, 5]
+              ],
+              "facing": "west"
+            },
+            "why": "the rival (TRAINER_RIVAL_ROUTE22_LATE_BULBASAUR for a player who took Squirtle): Pidgeot Lv47, Rhyhorn Lv45, Gyarados Lv45, Growlithe Lv45, Alakazam Lv47, Venusaur Lv53; fought by pokeguy's policy C2 (goal-based-setup: Sp. Atk +2 and Accuracy +2 by X Specials and X Accuracies, X Speed until faster, the doc's route22-rival row); foe_threats are the rows PokemonSimulation's player-strategy planning_risk() gives for each foe leading against the entry state (153/153, the doc's route22-rival case: the 80th percentile of the foe's move choice, its mean, its worst case, and its worst normal hit), one row per foe: Venusaur's worst case (crit Razor Leaf) is 156 of 153 HP, Rhyhorn's 126. Then he walks off and the player stays facing west"
+          }
+        ]
       }
     ]
   }
