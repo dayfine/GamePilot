@@ -216,6 +216,8 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 11.04-grusha | Beat Grusha, the Glaseado Gym Leader |
 | 12.01-ride-towards-alfornada | Fly to Area One Central and ride the valley road south |
 | 12.02-ride-to-alfornada-cavern | Ride down the valley path to Alfornada Cavern's mouth |
+| 12.03-into-alfornada-cavern | Ride into Alfornada Cavern to its u-turn |
+| 12.04-out-of-alfornada-cavern | Out of Alfornada Cavern to its Pokecenter and heal |
 | 12.05-walk-to-alfornada-gym | Walk to Alfornada Gym |
 | 12.06-alfornada-gym-reception | Alfornada Gym reception |
 | 12.07-alfornada-gym-test | Alfornada Gym test: ESP training |
@@ -225,7 +227,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: d48aa117e9b7 -->
+<!-- plans: 6337baea3a98 -->
 <!-- /generated -->
 
 ## When it stops
