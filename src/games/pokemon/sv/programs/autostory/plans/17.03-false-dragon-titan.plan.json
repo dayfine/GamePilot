@@ -1,0 +1,60 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "PA 065-066, PokemonSV_AutoStory_Segment_27.cpp (checkpoints 65 and 66), move_from_casseroya_watchtower3_to_dondozo_titan, markers 2 and 3 and the battle",
+    "notes": "Draft, never run. Starts in the water east of the islets (17.02). The fork rides to a marker about (94, 485) on medali_montenevera, pressing A until a dialog shows (Tatsugiri on its islet), then fights Dondozo. The heading here is that marker's bearing, a placeholder for the look-around reader that finds the Titan in view; a walk cannot yet press A on a ride's legs."
+  },
+  "checkpoint": {
+    "id": "17.03-false-dragon-titan",
+    "title": "The False Dragon Titan (Dondozo and Tatsugiri), phase 1",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is ended before the ride",
+        "args": {}
+      },
+      {
+        "id": "ride_at_titan",
+        "kind": "walk",
+        "time_limit_s": 200,
+        "why": "west at the islet the fork's third marker lies on, into the Titan's talk and its battle's menu; a wild battle (a ball button on its menu) is fought with Play Rough",
+        "args": {
+          "by": "ride",
+          "wild_move": 0,
+          "legs": [
+            [
+              267,
+              8000
+            ]
+          ],
+          "end": "titan_marker"
+        }
+      },
+      {
+        "id": "battle_dondozo",
+        "kind": "titan_battle",
+        "time_limit_s": 600,
+        "why": "Dondozo's first phase: Play Rough (neutral on Water; Liquidation is resisted), then Aqua Jet; never Belly Drum",
+        "args": {
+          "phases": 1,
+          "end": "overworld",
+          "moves": [
+            0,
+            2,
+            1
+          ]
+        }
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld after the Titan swims off"
+      }
+    ]
+  }
+}

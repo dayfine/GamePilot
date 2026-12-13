@@ -1,0 +1,61 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "PA 065-066, PokemonSV_AutoStory_Segment_27.cpp (checkpoints 65 and 66), move_from_casseroya_watchtower3_to_dondozo_titan, its first marker ride and the phone call on it",
+    "notes": "Draft, never run. Starts at the watchtower's flypoint (17.01). The Titan's icon lies at 266 deg from the tower's feather on the map (155 px west, 12 px south at default zoom, console A, 2026-12-12), on the islet in the bay, and a destination set on it shows as a beam there. Rides straight at it: off the cliff, A through the phone call, a timed swim to a point short of the islet. Leg times are guesses (no swim speed measured). A probe that left the cliff as the call began ended on the lake's south shore: check that first."
+  },
+  "checkpoint": {
+    "id": "17.02-swim-to-false-dragon-titan",
+    "title": "Swim from Casseroya Watchtower No. 3 to the water by the False Dragon Titan's islet",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is ended before the ride",
+        "args": {}
+      },
+      {
+        "id": "ride_to_cliff",
+        "kind": "walk",
+        "time_limit_s": 120,
+        "why": "straight at the Titan's icon, 266 deg from the tower by the map, to the cliff over the bay, where the phone rings (a probe met the call at about (459, 386) on medali_montenevera); flees wild battles",
+        "args": {
+          "by": "ride",
+          "wild": "flee",
+          "legs": [
+            [
+              266,
+              2500
+            ]
+          ]
+        }
+      },
+      {
+        "id": "phone_call",
+        "kind": "mash_until_overworld",
+        "why": "A through the call about the Titan, as the fork's mash after its first marker ride stops on a dialog"
+      },
+      {
+        "id": "swim_to_islets",
+        "kind": "walk",
+        "time_limit_s": 200,
+        "why": "one straight timed leg off the cliff and over the water (no minimap road there) at the Titan's icon, to stop some 100 px east of its islet (about (112, 400) on medali_montenevera); ends with the Titan's objective marker on the minimap; flees wild battles",
+        "args": {
+          "by": "ride",
+          "wild": "flee",
+          "legs": [
+            [
+              266,
+              12000
+            ]
+          ],
+          "end": "titan_marker_shown"
+        }
+      }
+    ]
+  }
+}

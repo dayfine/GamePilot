@@ -1,0 +1,162 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "GamePilot's own probe",
+    "notes": "Probe, never saves: from 17.01's save at Casseroya Watchtower No. 3, on foot up the tower's ladder, then the camera to eight headings, for frames of the bay."
+  },
+  "checkpoint": {
+    "id": "99.71-dondozo-look-around",
+    "title": "Probe: look round from the rock by Casseroya Watchtower No. 3",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "probe",
+        "args": {}
+      },
+      {
+        "id": "climb_watchtower",
+        "kind": "walk",
+        "time_limit_s": 120,
+        "why": "probe: on foot west into the tower's ladder (at about 270 deg, a step away, from the flypoint's landing; 265 deg ended on its left rail and did not climb) and up it",
+        "args": {
+          "wild": "flee",
+          "legs": [
+            [
+              276,
+              3000
+            ],
+            [
+              268,
+              24000
+            ]
+          ]
+        }
+      },
+      {
+        "id": "look_000",
+        "kind": "walk",
+        "time_limit_s": 60,
+        "why": "camera to 0 deg",
+        "args": {
+          "wild": "flee",
+          "legs": [
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "id": "look_045",
+        "kind": "walk",
+        "time_limit_s": 60,
+        "why": "camera to 45 deg",
+        "args": {
+          "wild": "flee",
+          "legs": [
+            [
+              45,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "id": "look_090",
+        "kind": "walk",
+        "time_limit_s": 60,
+        "why": "camera to 90 deg",
+        "args": {
+          "wild": "flee",
+          "legs": [
+            [
+              90,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "id": "look_135",
+        "kind": "walk",
+        "time_limit_s": 60,
+        "why": "camera to 135 deg",
+        "args": {
+          "wild": "flee",
+          "legs": [
+            [
+              135,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "id": "look_180",
+        "kind": "walk",
+        "time_limit_s": 60,
+        "why": "camera to 180 deg",
+        "args": {
+          "wild": "flee",
+          "legs": [
+            [
+              180,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "id": "look_225",
+        "kind": "walk",
+        "time_limit_s": 60,
+        "why": "camera to 225 deg",
+        "args": {
+          "wild": "flee",
+          "legs": [
+            [
+              225,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "id": "look_270",
+        "kind": "walk",
+        "time_limit_s": 60,
+        "why": "camera to 270 deg",
+        "args": {
+          "wild": "flee",
+          "legs": [
+            [
+              270,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "id": "look_315",
+        "kind": "walk",
+        "time_limit_s": 60,
+        "why": "camera to 315 deg",
+        "args": {
+          "wild": "flee",
+          "legs": [
+            [
+              315,
+              1
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

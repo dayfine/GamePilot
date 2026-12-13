@@ -1,0 +1,71 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "PA 065-066, PokemonSV_AutoStory_Segment_27.cpp (checkpoints 65 and 66), move_from_dondozo_titan_phase1_to_phase2",
+    "notes": "Draft, never run. Starts where phase 1 ends (17.03). The fork rides three markers (the first about 213 px west and 16 px north of the tower's flypoint on the map at default zoom) until a dialog shows, fights Dondozo beside Arven, A through a talk into a third battle with Tatsugiri, then A through the cave talk that gives the ride its climb. The heading is a placeholder for the look-around reader."
+  },
+  "checkpoint": {
+    "id": "17.04-false-dragon-titan-phase2",
+    "title": "The False Dragon Titan (Dondozo and Tatsugiri), phases 2 and 3",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is ended before the ride",
+        "args": {}
+      },
+      {
+        "id": "ride_at_titan",
+        "kind": "walk",
+        "time_limit_s": 300,
+        "why": "west at where the fork's markers end, into the scene's talk and its battle's menu; a wild battle is fought with Play Rough",
+        "args": {
+          "by": "ride",
+          "wild_move": 0,
+          "legs": [
+            [
+              280,
+              20000
+            ]
+          ],
+          "end": "titan_marker"
+        }
+      },
+      {
+        "id": "battle_dondozo_tatsugiri",
+        "kind": "titan_battle",
+        "time_limit_s": 1200,
+        "why": "Dondozo's second phase beside Arven, then Tatsugiri's after the talk between (doubles): Play Rough, then Aqua Jet; never Belly Drum",
+        "args": {
+          "phases": 2,
+          "double_phases": [
+            1,
+            2
+          ],
+          "unlocks": [
+            "climb"
+          ],
+          "moves": [
+            0,
+            2,
+            1
+          ]
+        }
+      },
+      {
+        "id": "cave_talk",
+        "kind": "mash_until_overworld",
+        "why": "A through the talk and the sandwich scene after the battle, which gives the ride its climb"
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
+      }
+    ]
+  }
+}

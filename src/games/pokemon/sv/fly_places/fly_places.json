@@ -212,6 +212,17 @@
       "region": "paldea",
       "at": [-669, -194],
       "note": "Alfornada Gym, where 12.08 ends (its icon at (867, 890) on the south_province_six map): 60 px east and 389 px south of west_province_area_one_central_pokecenter, by the fly from outside its doors that snapped 16 px east and 43 px south onto that Pokecenter (13.01 testing-3, console A, Scarlet, 2026-12-12). The game refuses a fly from the lobby"
+    },
+    "great_tusk_ground": {
+      "region": "paldea",
+      "at": [-855, 560],
+      "note": "Great Tusk's ground on the Asado Desert's west sand, where 16.03 ends and 17.01's fly starts: on the map zoomed out one step (2.47x default) in a 640-wide frame, porto_marinada_pokecenter's icon was 16 px east and 81 px north of the cursor and cascarrafa_west_pokecenter's 171 px east and 9 px north (console A, Scarlet, 2026-12-12), which put it at (-850, 561) and (-861, 558)"
+    },
+    "casseroya_watchtower_three": {
+      "region": "paldea",
+      "at": [-164, 1204],
+      "flypoint": "fast_travel",
+      "note": "Casseroya Watchtower No. 3's flypoint (a blue feather, no Pokecenter) on the cliff over Casseroya Lake's east bay, registered by riding past it (17.01): on the map zoomed out one step (2.47x default) in a 640-wide frame its icon was 48 px west and 6 px south of glaseado_mountain_pokecenter's (console A, Scarlet, 2026-12-12); the fork's marker from that Pokecenter puts it at (-168, 1205)"
     }
   }
 }
