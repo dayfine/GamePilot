@@ -41,7 +41,7 @@ Give each as `--options KEY=VALUE`:
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
 | `starter` | bulbasaur \| charmander \| squirtle | default `squirtle` | starter picked from Oak's table (squirtle is the default) |
-| `use_mail_glitch` | true \| false | optional | use Mail Glitch + Lv 100 Lapras carry after Safari Zone (default false for squirtle, true for charmander and bulbasaur) |
+| `use_mail_glitch` | true \| false | default `true` | use Mail Glitch + Lv 100 Lapras carry after Safari Zone (default true; false allowed for squirtle) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
 <!-- /generated -->
 

@@ -12,10 +12,10 @@ let use_mail_glitch_option : Run_options.declared =
   {
     key = "use_mail_glitch";
     value = Run_options.One_of [ "true"; "false" ];
-    presence = Run_options.Optional;
+    presence = Run_options.Default "true";
     doc =
-      "use Mail Glitch + Lv 100 Lapras carry after Safari Zone (default false \
-       for squirtle, true for charmander and bulbasaur)";
+      "use Mail Glitch + Lv 100 Lapras carry after Safari Zone (default true; \
+       false allowed for squirtle)";
   }
 
 let program
