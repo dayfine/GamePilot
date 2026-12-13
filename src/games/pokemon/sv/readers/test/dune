@@ -655,3 +655,10 @@
   gamepilot.switch
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_map_shift)
+ (modules test_map_shift)
+ (deps
+  (glob_files fixtures/map_shift/*.pgm))
+ (libraries ounit2 matchers gamepilot.sv_readers))
