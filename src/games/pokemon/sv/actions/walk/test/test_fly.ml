@@ -37,9 +37,9 @@ type stage = Overworld | Map | Menu | Prompt
    press's hold and release.
 
    With [icon] set, a Pokémon Center's offset from the cursor in map px (east,
-   north): each stick pulse moves the map as Fly_route's hold model says, times
-   [speed]; the icon reads at its spot of the 1080p frame (the cursor at its
-   centre) while the map shows, but for the first [missed] reads; A's menu
+   north): each stick pulse moves the map as Fly_route's hold model says for a
+   hold [speed] times as long (in its 10 px steps); the icon reads at its spot
+   of the 1080p frame (the cursor at its centre) while the map shows, but for the first [missed] reads; A's menu
    offers "Fly here" when the cursor is within 6 px of it (half the icon), and
    [menu] is not used. With [fast_travel], the icon is a fast-travel icon,
    which only the fast-travel read sees. An icon reads only inside the
@@ -64,7 +64,8 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
     | Some _ -> if on_icon () then Place_menu.Fly_menu else Destination_menu
   in
   let move_map (sx, sy) hold_ms =
-    let px = speed *. (7. +. (0.27 *. float_of_int hold_ms)) in
+    let hold_ms = Float.to_int (speed *. float_of_int hold_ms) in
+    let px = Sv_rules.Fly_route.moved_px ~hold_ms in
     icon := Option.map (fun (e, n) -> (e -. (sx *. px), n -. (sy *. px))) !icon
   in
   let pressed = ref [] in
