@@ -639,3 +639,19 @@
   gamepilot.switch
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_box_screen)
+ (modules test_box_screen)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))

@@ -231,14 +231,15 @@ let threshold g =
   let hi = values.(n - 1) in
   if hi - lo < number_limits.min_contrast then None else Some ((lo + hi + 1) / 2)
 
+let blob_masks g cut =
+  let ink x y = Char.code g.pixels.[(y * g.width) + x] >= cut in
+  List.map mask_of
+    (components ~w:g.width ~h:g.height ~want:ink ~steps:neighbours8)
+
 (* The digit blobs, left to right, as masks; [None] when one is cut by the
    box's edge or not a digit's height. *)
 let glyphs g cut =
-  let ink x y = Char.code g.pixels.[(y * g.width) + x] >= cut in
-  let blobs =
-    List.map mask_of
-      (components ~w:g.width ~h:g.height ~want:ink ~steps:neighbours8)
-  in
+  let blobs = blob_masks g cut in
   let tallest = List.fold_left (fun t (_, m) -> max t m.h) 0 blobs in
   let tall =
     List.filter
@@ -274,3 +275,22 @@ let number g =
   | _ -> None
 
 let read m id = Option.bind (gray m id) number
+
+type glyph = { right : int; top : int; bottom : int; digit : int option }
+
+let fits g ((e : extent), m) =
+  e.x0 > 0 && e.x1 < g.width - 1 && m.h <= number_limits.max_height
+
+let glyph g ((e : extent), m) =
+  let digit = if fits g (e, m) then digit m else None in
+  { right = e.x1; top = e.y0; bottom = e.y1; digit }
+
+(* Every blob a digit's least height or taller, right to left; a blob cut by
+   the box's edge or too tall reads no digit. *)
+let blobs_right_to_left g =
+  let tall (_, m) = m.h >= number_limits.min_height in
+  Option.fold ~none:[]
+    ~some:(fun cut ->
+      List.map (glyph g) (List.filter tall (blob_masks g cut))
+      |> List.sort (fun a b -> compare b.right a.right))
+    (threshold g)

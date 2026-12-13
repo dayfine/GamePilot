@@ -37,3 +37,12 @@ val number : gray -> int option
 
 val read : Effects.measurements -> string -> int option
 (** {!number} of the probe's pixels. *)
+
+type glyph = { right : int; top : int; bottom : int; digit : int option }
+(** A blob of ink: its right column, top and bottom rows, and the digit it reads
+    as, if any. *)
+
+val blobs_right_to_left : gray -> glyph list
+(** Every blob at least a digit's least height tall (16 px), rightmost first;
+    one cut by the box's edge or taller than a digit reads no digit. Empty when
+    the box holds no ink. For a number ending a line of text ({!Box_screen}). *)
