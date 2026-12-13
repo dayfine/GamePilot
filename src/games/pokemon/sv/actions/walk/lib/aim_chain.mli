@@ -1,10 +1,10 @@
-(** A run of aim points ridden in one hold ({!Steered_route}): the camera faces
-    the first leg once, and each leg after it is the left stick at that leg's
+(** A run of aim points ridden in one hold ({!Steered_route}). The caller faces
+    the camera along the first leg; each leg here is the left stick at its
     heading off the camera's, so the ride never stops between points. SV's
-    camera stays put while the ride goes sideways to it (seen in Alfornada
-    Cavern). The stick is queued in short chunks, one ahead, as {!Steer_ride}
-    queues its own, so a battle that starts mid-hold gets at most one chunk.
-    GamePilot's own; the fork's walks stop at every point. *)
+    camera stays put while the ride goes sideways to it. The stick is queued in
+    short chunks, one ahead, as {!Steer_ride} queues its own, so a battle that
+    starts mid-hold gets at most one chunk. GamePilot's own; the fork's walks
+    stop at every point. *)
 
 type leg = {
   stick_deg : float;  (** The stick's angle, degrees clockwise of the camera. *)
