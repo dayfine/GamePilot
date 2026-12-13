@@ -1,7 +1,8 @@
 (** A walk's route path as a plan writes it ({!Walk_decode}): a [map], an
-    optional [start] (with [start_unread]), a ride's [dash_from_px], and the
-    [route]'s waypoints ({!Engine_plan_format.Waypoint_route_decode}), each with
-    SV's own optional ["confirm": true], ["steady": true] and ["aim": true]. *)
+    optional [start] (with [start_unread]), a ride's [dash_from_px] and
+    [ride_speed], and the [route]'s waypoints
+    ({!Engine_plan_format.Waypoint_route_decode}), each with SV's own optional
+    ["confirm": true], ["steady": true] and ["aim": true]. *)
 
 val route_path :
   where:string -> Json_field.obj -> (Sv_rules.Walk_args.path, string) result
