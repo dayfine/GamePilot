@@ -1,0 +1,242 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own route, from the user's hand drive of 2026-12-11 (padbridge) from West Province (Area One) Central Pokecenter towards Alfornada; its positions read on west_province_one from a replay's minimap",
+    "notes": "From Glaseado Gym's lobby, where 11.04 ends, flies to West Province (Area One) Central Pokecenter, heals and rides the user's drive: 02.21's road south, the valley road south-south-east, then on south_province_six the tan path east of the ledges west of Cortondo. Ends on that path above the ledges, confirmed on the map."
+  },
+  "checkpoint": {
+    "id": "12.01-ride-towards-alfornada",
+    "title": "Fly to Area One Central and ride the valley road south",
+    "events": [
+      {
+        "id": "leave_gym",
+        "kind": "walk",
+        "why": "backward out of Glaseado Gym's lobby, as 11.03 leaves it: 5.2 s down, then 3 s for the load",
+        "args": {
+          "sticks": [
+            [0, -1, 5200],
+            [0, 0, 3000]
+          ]
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "mash_until_overworld",
+        "why": "the overworld outside the Gym's door; B waits out the load and never starts a talk",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "fly_to_area_one_central",
+        "kind": "fly",
+        "why": "to West Province (Area One) Central Pokecenter, where the user's drive to Alfornada starts",
+        "args": {
+          "from": "glaseado_gym_pokecenter",
+          "to": "west_province_area_one_central_pokecenter"
+        }
+      },
+      {
+        "id": "walk_to_counter",
+        "kind": "walk",
+        "why": "north into the nurse's counter, A until her first line, as 09.09: the fly lands facing the counter",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "yes to resting the party, through the heal, so Alfornada Cavern's wild battles and Tulip start at full HP and PP",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "close",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "step_back",
+        "kind": "walk",
+        "why": "back out from under the Pokecenter's roof, where Plus for the ride is refused",
+        "args": {
+          "sticks": [
+            [0, -1, 1500],
+            [0, 0, 300]
+          ]
+        }
+      },
+      {
+        "id": "ride_valley_road",
+        "kind": "walk",
+        "time_limit_s": 600,
+        "why": "02.21's road south of the Pokecenter, then the valley road south-south-east as the user's drive, to valley_road_8, confirmed on the map: the last pin short of y 1347, 61 px from west_province_one's south edge, where its minimap reads stick; ride_to_ledges goes on from there. Its wild battles start on Flamethrower (move slot 1), as 11.01's",
+        "args": {
+          "map": "west_province_one",
+          "by": "ride",
+          "start": [606, 908],
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "road_01",
+              "to": [614, 918],
+              "radius": 8
+            },
+            {
+              "name": "road_02",
+              "to": [615, 930],
+              "radius": 8
+            },
+            {
+              "name": "road_03",
+              "to": [612, 942],
+              "radius": 8
+            },
+            {
+              "name": "road_04",
+              "to": [606, 957],
+              "radius": 8
+            },
+            {
+              "name": "road_05",
+              "to": [601, 968],
+              "radius": 8
+            },
+            {
+              "name": "road_06",
+              "to": [592, 977],
+              "radius": 8
+            },
+            {
+              "name": "road_07",
+              "to": [579, 982],
+              "radius": 8
+            },
+            {
+              "name": "road_08",
+              "to": [564, 987],
+              "radius": 8
+            },
+            {
+              "name": "junction",
+              "to": [531, 997],
+              "radius": 6
+            },
+            {
+              "name": "valley_road_0",
+              "to": [550, 1016],
+              "radius": 6
+            },
+            {
+              "name": "valley_road_1",
+              "to": [557, 1033],
+              "radius": 8
+            },
+            {
+              "name": "valley_road_2",
+              "to": [595, 1080],
+              "radius": 8
+            },
+            {
+              "name": "valley_road_3",
+              "to": [624, 1126],
+              "radius": 8
+            },
+            {
+              "name": "valley_road_4",
+              "to": [664, 1172],
+              "radius": 8
+            },
+            {
+              "name": "valley_road_5",
+              "to": [707, 1217],
+              "radius": 8
+            },
+            {
+              "name": "valley_road_6",
+              "to": [739, 1268],
+              "radius": 8
+            },
+            {
+              "name": "valley_road_7",
+              "to": [757, 1298],
+              "radius": 8
+            },
+            {
+              "name": "valley_road_8",
+              "to": [763, 1323],
+              "radius": 8,
+              "confirm": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "ride_to_ledges",
+        "kind": "walk",
+        "time_limit_s": 420,
+        "why": "on south_province_six (its (0, 0) at (-128.1, 1091.8) on west_province_one, so it starts at valley_road_8), down the tan path east of the ledges west of Cortondo to path_end above them, where the user's drive stopped, confirmed on the map",
+        "args": {
+          "map": "south_province_six",
+          "by": "ride",
+          "start": [891, 231],
+          "wild_move": 1,
+          "route": [
+            {
+              "name": "above_ledges",
+              "to": [902, 271],
+              "radius": 6
+            },
+            {
+              "name": "path_0",
+              "to": [908, 286],
+              "radius": 6
+            },
+            {
+              "name": "path_1",
+              "to": [915, 305],
+              "radius": 6
+            },
+            {
+              "name": "path_2",
+              "to": [922, 325],
+              "radius": 6
+            },
+            {
+              "name": "path_bend",
+              "to": [929, 345],
+              "radius": 6
+            },
+            {
+              "name": "path_3",
+              "to": [924, 364],
+              "radius": 6
+            },
+            {
+              "name": "path_end",
+              "to": [909, 382],
+              "radius": 6,
+              "confirm": true
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
