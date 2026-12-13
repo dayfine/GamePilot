@@ -14,7 +14,8 @@
     "naranja_uva_academy": {
       "region": "paldea",
       "at": [0, 0],
-      "note": "Naranja/Uva Academy's flypoint in Mesagoza: the table's origin"
+      "flypoint": "fast_travel",
+      "note": "Naranja/Uva Academy's flypoint in Mesagoza: the table's origin; a fast-travel icon (blue disc, white wing), not a Pokecenter: with the default the fly snapped to Mesagoza's Pokecenters (19.01, 2026-12-13)"
     },
     "area_zero": {
       "region": "paldea",
@@ -233,6 +234,11 @@
       "region": "paldea",
       "at": [390, 1005],
       "note": "the ridge corner west of Glaseado Mountain Watchtower at (374, 466) on the north_province_one_two map, converted by the two North Province Pokecenters (0.4 per map px); a one-off start for flying back to glaseado_gym_pokecenter"
+    },
+    "mesagoza_south_pokecenter": {
+      "region": "paldea",
+      "at": [10, -216],
+      "note": "Mesagoza (South) Pokecenter's flypoint: the Academy's feather read 4 px west, 90 px north of the cursor on the map zoomed out one step at this Center (640-wide frame, x3 then x2.4/3), 2026-12-13"
     }
   }
 }
