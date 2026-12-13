@@ -39,7 +39,7 @@
     "west_province_area_one_central_pokecenter": {
       "region": "paldea",
       "at": [-729, 195],
-      "note": "West Province (Area One)'s central Pokecenter, where 02.20 ends (west_province_one map (600, 907)): 109 px west and 220 px south of west_province_area_one_north_pokecenter, by the fly between them that overshot 43 px east and 107 px north from this table's earlier (-772, 88) (13.01 testing-3, console A, Scarlet, 2026-12-12); that agrees with the two icons on the map at 2.55 map px per px of this table. The earlier value came from the snap of 12.01's long fly from Glaseado, which now has to find the icon zoomed out"
+      "note": "West Province (Area One)'s central Pokecenter, where 02.20 ends (west_province_one map (600, 907)): 109 px west and 220 px south of west_province_area_one_north_pokecenter, by a fly between them (13.01 testing-3, console A, Scarlet, 2026-12-12); that agrees with the two icons on the map at 2.55 map px per px of this table"
     },
     "west_province_area_one_north_pokecenter": {
       "region": "paldea",
