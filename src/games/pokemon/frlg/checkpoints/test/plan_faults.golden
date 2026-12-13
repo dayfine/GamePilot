@@ -14,10 +14,6 @@ front_door: warp no-op: 2 variants, 0 fail
 front_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == autostory/plans/01.04-oak-to-lab.plan.json
 below_oaks_trigger: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on PalletTown (12, 4) north, reckoned on PalletTown (12, 2) north
-== autostory/plans/01.05-to-squirtle.plan.json
-below_squirtle: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on PalletTown_ProfessorOaksLab (7, 4) north, reckoned on PalletTown_ProfessorOaksLab (9, 5) north
-== autostory/plans/01.06-squirtle-and-rival.plan.json
-above_rival_trigger: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on PalletTown_ProfessorOaksLab (7, 7) west, not the target
 == autostory/plans/02.01-oaks-parcel.plan.json
 below_mart_door: wild battle: 8 variants, 0 fail
 below_mart_door: wild battle, flash missed: 8 variants, 6 fail; first: wild step 1 (Route1 (12, 39)): FAILED: on Route1 (21, 32) north, reckoned on ViridianCity (36, 20) north
@@ -660,6 +656,12 @@ b3f_off_stairs: warp no-op: 1 variants, 0 fail
 b3f_off_stairs: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 below_lift_key: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on RocketHideout_B4F (3, 3) west, not the target
 b4f_east_to_wall: dropped turn tap: 1 variants, 0 fail
+b4f_to_stairs: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on RocketHideout_B4F (11, 13) south, reckoned on RocketHideout_B4F (11, 15) south
+b3f_from_b4f: late warp fade: 1 variants, 0 fail
+b3f_from_b4f: slow fade-in after every warp: 1 variants, 0 fail
+b3f_from_b4f: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+b3f_from_b4f: warp no-op: 1 variants, 0 fail
+b3f_from_b4f: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 b3f_down_to_row_20: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on RocketHideout_B3F (15, 18) south, reckoned on RocketHideout_B3F (15, 20) south
 b3f_row_20_to_wall: dropped turn tap: 1 variants, 0 fail
 == autostory/plans/09.02-hideout-giovanni-silph-scope.plan.json
@@ -694,7 +696,8 @@ out_of_store: slow fade-in after every warp: 1 variants, 0 fail
 out_of_store: warp no-op once: 1 variants, 0 fail
 out_of_store: warp no-op: 1 variants, 0 fail
 out_of_store: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-east_of_north_gate: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Route16 (30, 6) west, reckoned on Route16 (28, 6) west
+route16_snorlax_anchor: dropped turn tap: 2 variants, 0 fail
+route16_below_cut_tree: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on Route16 (39, 12) north, reckoned on Route16 (41, 12) north
 below_fly_woman: late warp fade: 1 variants, 0 fail
 below_fly_woman: slow fade-in after every warp: 1 variants, 0 fail
 below_fly_woman: warp no-op once: 3 variants, 0 fail
@@ -3045,7 +3048,8 @@ exit_prize_room: warp no-op once: 1 variants, 0 fail
 exit_prize_room: warp no-op: 1 variants, 0 fail
 exit_prize_room: dropped turn tap: 1 variants, 0 fail
 == mail_glitch/plans/02-trade-farfetchd.plan.json
-to_route16_cut_tree: dropped turn tap: 3 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity_GameCorner_PrizeRoom (0, 7) north, reckoned on Route16 (41, 12) north
+to_route16_wall: dropped turn tap: 3 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity_GameCorner_PrizeRoom (0, 8) west, reckoned on Route16 (33, 14) west
+to_route16_cut_tree: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on Route16 (39, 12) north, reckoned on Route16 (41, 12) north
 to_route16_grass: wild battle: 2 variants, 1 fail; first: wild step 1 (Route16 (35, 7)): FAILED: on Route16 (35, 7) east, reckoned on Route16 (35, 6) east
 to_route16_grass: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (Route16 (35, 7)): FAILED: on Route16 (35, 7) east, reckoned on Route16 (35, 6) east
 to_route16_grass: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Route16 (37, 6) east, reckoned on Route16 (35, 6) east
@@ -3134,7 +3138,8 @@ return_to_route8_grass: wild battle: 2 variants, 0 fail
 return_to_route8_grass: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (Route8 (44, 14)): FAILED: on Route8 (43, 12) west, reckoned on Route8 (45, 12) west
 return_to_route8_grass: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on Route8 (46, 12) west, reckoned on Route8 (45, 12) west
 return_to_route8_grass: wild battle, flash seen late: 2 variants, 0 fail
-to_route16_cut_tree: dropped turn tap: 3 variants, 0 fail
+to_route16_wall: dropped turn tap: 3 variants, 0 fail
+to_route16_cut_tree: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on Route16 (39, 12) north, reckoned on Route16 (41, 12) north
 to_lea_and_jed: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on Route16 (30, 9) north, reckoned on Route16 (30, 7) north
 == mail_glitch/plans/08-activate-and-verify.plan.json
 to_4f_clerk: late warp fade: 1 variants, 0 fail
@@ -3652,10 +3657,10 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 1670 variants, 137 fail, on 74 route events
 == wild battle, flash missed: 1670 variants, 1163 fail, on 188 route events
-== late warp fade: 409 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 409 variants, 0 fail, on 0 route events
-== warp no-op once: 571 variants, 40 fail, on 31 route events
-== warp no-op: 571 variants, 0 fail, on 0 route events
-== dropped turn tap: 2120 variants, 986 fail, on 632 route events
+== late warp fade: 410 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 410 variants, 0 fail, on 0 route events
+== warp no-op once: 572 variants, 41 fail, on 32 route events
+== warp no-op: 572 variants, 0 fail, on 0 route events
+== dropped turn tap: 2125 variants, 987 fail, on 634 route events
 == wild battle, flash seen late: 1021 variants, 140 fail, on 52 route events
 == wild battle seen after a hold to a wall: 318 variants, 66 fail, on 44 route events

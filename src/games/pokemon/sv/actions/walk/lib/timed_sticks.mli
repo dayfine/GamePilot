@@ -1,11 +1,11 @@
 (** A walk's ["timed_sticks"] ({!Sv_rules.Walk_args.Timed_sticks}) whose walk
-    names a [wild_move]: one batch raced against a wild battle's action menu,
-    never the minimap. The battle is fought, the camera turned back to its
-    heading before the cut (the moves are camera-relative), and the moves left
-    sent. A piece with no [wild_move] goes out blind. The fork
-    (PokemonSV_AutoStory_Segment_30.cpp) stops its sequence when the minimap
-    goes and fails if it never does; resuming after a battle is GamePilot's own.
-*)
+    names a [wild_move] or a [wild]: one batch raced against a wild battle's
+    action menu, never the minimap. The battle is met as the walk's [wild] says,
+    the camera turned back to its heading before the cut (the moves are
+    camera-relative), and the moves left sent. A piece with neither goes out
+    blind. The fork (PokemonSV_AutoStory_Segment_30.cpp) stops its sequence when
+    the minimap goes and fails if it never does; resuming after a battle is
+    GamePilot's own. *)
 
 type cut = {
   at_ms : float;
@@ -22,8 +22,8 @@ type game_steps = {
           shows: [Some] the cut, [None] when the batch ran out. *)
   check_interrupt :
     unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
-      (** The battle on screen fought with the walk's [wild_move], as a route
-          walk checks it ({!Walk_wild_battle.check_interrupt}). *)
+      (** The battle on screen met as the walk's [wild] says, as a route walk
+          checks it ({!Walk_wild_battle.check_interrupt}). *)
   face_heading : float -> (unit, Engine_run.Failure.cause) result;
       (** Turn the camera to a compass heading. *)
   now : unit -> float;  (** The daemon's clock, ms. *)

@@ -3,6 +3,7 @@
   "game": "sv",
   "execution": {},
   "metadata": {
+    "notes": "dex_sync's time_limit_s, 1 h: 8 boxes in 4 ranges took 463 s (2026-12-12-01-dex-sync-testing-2), about 83 s for a range of one box and 15 s for each further box, so 32 boxes in 32 ranges come to about 2750 s.",
     "phase": "testing",
     "source": "round-trip HOME box sync for Scarlet and Violet Pok\u00e9dex registration"
   },
@@ -14,6 +15,7 @@
         "id": "dex_sync",
         "kind": "game_action",
         "action": "dex_sync_in_home",
+        "time_limit_s": 3600,
         "why": "Pok\u00e9mon HOME opened on Scarlet or Violet; HOME boxes moved into game boxes backwards from Box 32, saved, reopened, returned to their original HOME boxes, saved, and closed"
       }
     ]

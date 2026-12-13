@@ -1,0 +1,59 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "04-grind-farfetchd",
+    "title": "Grinding, part 1 (pre-E4): CH'DING Knock Off on Pokemon Tower 5F",
+    "start": {"map": "LavenderTown_PokemonCenter_1F", "tiles": [[7, 4]], "facing": "north"},
+    "events": [
+      {
+        "id": "to_tower_5f_patch",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {"map": "PokemonTower_5F", "tiles": [[8, 9]], "facing": "east"}
+        },
+        "why": "enter Pokemon Tower and climb to 5F (8, 9), 2 tiles west of PurifiedZone (10, 9)"
+      },
+      {
+        "id": "grind_chding_knock_off",
+        "time_limit_s": 1200,
+        "kind": "game_action",
+        "action": "grind",
+        "args": {
+          "species": "farfetchd",
+          "target_level": 21,
+          "learn_move": "knock-off",
+          "learn_slot": 1,
+          "sweeper": "blastoise",
+          "sweeper_moves": [3, 2],
+          "strategy": "pokemon_tower_5f",
+          "max_battles": 60
+        },
+        "declared_after": {"map": "PokemonTower_5F", "tiles": [[8, 9]]},
+        "why": "CH'DING must know Knock Off; switch-grind on Pokemon Tower 5F"
+      },
+      {
+        "id": "to_purified_pad",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {"map": "PokemonTower_5F", "tiles": [[10, 9]], "facing": "east"}
+        },
+        "why": "step onto the PurifiedZone pad (10, 9), 05-grind-mr-mime's repeating-round start and save tile"
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Pre-E4 route: stays on Pokemon Tower 5F (8, 9) so 05-grind-mr-mime can grind MIMIEN there without Indigo Plateau.",
+    "postconditions": {
+      "party_includes": ["blastoise", "mr-mime", "farfetchd"],
+      "money": {"spent": 0},
+      "knows": [
+        {"species": "farfetchd", "moves": ["knock-off"]}
+      ]
+    }
+  }
+}

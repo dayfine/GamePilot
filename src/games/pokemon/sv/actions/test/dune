@@ -191,4 +191,15 @@
   gamepilot.wire
   gamepilot.sv_readers
   gamepilot.sv_actions
+  gamepilot.engine_run
   image_probe_fixtures))
+
+(test
+ (name test_esp_training)
+ (modules test_esp_training)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_readers
+  gamepilot.sv_actions))

@@ -40,7 +40,7 @@ A route sits in an event's args where `legs` would, read by the engine's
 - `route`: one or more waypoints, walked in order. Each has a `name` (in logs and failures), `to`,
   the map point `[x, y]` in the game's map units (whole or decimal), and an optional stop `radius`
   (0 when left out: only the physics' `arrive_within`). A game may read fields of its own (SV:
-  `confirm` and `steady`, below); any other field is an error.
+  `confirm`, `steady` and `aim`, below); any other field is an error.
 - `by`: the move method of the whole route, `walk` (when left out), `run`, `ride`, `ride_dash`,
   `glide` or `fly`. The decoder reads any of them; a game refuses those it has no physics for
   (PLZA walks a route by `walk` alone until its run's speed is measured).
@@ -117,6 +117,11 @@ and destination list, comes with the first program that flies.
   `hold_ms`.
 - **Physics**: SV's walk, run and ride speeds in reference pixels a second, measured between two
   readable points.
+- **Stated start**: an SV route may set `"start": [x, y]`, its checkpoint's save spot. Before it
+  moves, the walk wants two agreeing minimap reads within 30 px of it, else one map check, else it
+  fails `off_start`. Where the position cannot be read at the start (icons over the minimap, a cave
+  roof), `"start_unread": true` beside the start skips that first read: the walk aims its first
+  move from the stated start, and its later reads or a confirm waypoint prove the place.
 - **Confirm waypoints**: an SV waypoint may set `"confirm": true` for a high-risk spot, such as the
   foot of a ramp under a cliff (`Confirm_arrival`). Each hold into it goes at most 2000 ms, then
   reads. The walk never arrives there on an estimate. An arrival on a trusted read stands on two
@@ -132,13 +137,23 @@ and destination list, comes with the first program that flies.
   dash. The game drops the dash when the stick is let go (the fork clicks again after every stop),
   so every dashing hold clicks again, including one after a battle. It needs the Dash ability
   (`Ability_gate`).
+- **Stated ride speed**: a route by `ride` may set `"ride_speed": N` (minimap px per second; left
+  out, a ride's usual speed from **Physics**). Every hold of the route that is sized from a
+  distance then goes at N px/s, and so does its reckoning: the steered runs, the held walks (to a
+  first point with no read, onto a run's last point, after a lost ride) and the aim holds, one
+  point's or a run's. A steady stretch keeps its own speed. It is for ground where the mount is
+  slower or faster than usual and a hold is sized from a distance alone, as an aim point's is. A
+  dash goes at its own speed, so the field is refused by `dash` and beside `dash_from_px`, as it
+  is on foot and on a walk with no route.
 
 - **Steady stretches**: on a ride, an SV waypoint may set `"steady": true` when the leg into it
   runs along a narrow stretch, such as a ridge over the sea, where minimap and map reads jump
   25 to 100 px and a long hold from a bad one rides into the water (`Steady_ride`). A run of
   steady waypoints is not steered: the ride stands and reads until two reads agree, each near the
-  route's line and not in the sea by the map's reference (`Map_ground` decides land or sea); a
-  map check counts as one read and is refused the same way. From that fix it aims a short step
+  route's line, not in the sea by the map's reference (`Map_ground` decides land or sea), and no
+  farther from the last fix than the holds since could carry the ride plus 10 px (a read
+  farther than that is a misread, even on the line); a map check counts as one read and is
+  refused the same way. From that fix it aims a short step
   ahead on the line, never past the next point, and holds the left stick at a reduced tilt,
   pointed at the target relative to the camera's heading, as a player would: the camera stays
   put, and turns toward the target only when the minimap's N does not read. A steady point is
@@ -147,9 +162,28 @@ and destination list, comes with the first program that flies.
   after a few blocked holds in a row. When no two reads agree after a hold, it takes up to three
   short blind steps from the reckoned position, each of at most 10 px, reading after each; only
   then does it fail `steady_no_fix`. The first fix, and the fix after a wild battle, take no
-  blind step: they fail `steady_no_fix` at once. The ride's speed at the reduced tilt is not
-  measured yet; holds are sized at the full ride's speed, so they fall short rather than
-  overshoot.
+  blind step: they fail `steady_no_fix` at once. Holds are sized at the ride's speed at the
+  reduced tilt, the median measured, and cover at most 15 px each.
+
+- **Aim waypoints**: on a ride, an SV waypoint may set `"aim": true` where position reads cannot
+  steer the leg into it, such as a cave, whose minimap shows the ground above. The leg is one
+  straight hold from the last known position (the walk's `start`, or the last confirmed point),
+  sized by the ride's speed, with no read during it and no correction after it. An aim point with
+  `"confirm": true` is checked once the hold ends by a map check, never the minimap, searched
+  from the leg's start to its pin (then 120 px around the start). A read within the point's
+  radius (12 px at least) of the pin arrives, and the next leg aims from it. A read farther off
+  aims at the pin again from the read; one under 4 px from the hold's start is a ride held
+  against a rock, which first backs 20 px toward the point before. After 16 such holds again
+  (wild battles count too) the walk fails `aim_not_reached`. A confirm the map does not read is
+  taken at the hold's reckoned end, except the route's last, which fails `aim_end_unread`.
+  Without a confirm the next leg aims from the pin itself, so a run of aim points drifts until
+  one is confirmed. Two or more aim points in a row, up to the first confirm one, are ridden in
+  one hold: the camera faces the first leg and the stick turns at each pin, with no stop between
+  them, and a hold that is cut resumes at the leg it was cut on. A wild battle that cuts the
+  hold is fought, the map is read along the leg (the minimap is not trusted there), and the ride
+  aims at the same point from that read. A leg's tries are counted afresh from each aim point
+  reached at the end of a hold; a run that is cut keeps counting across the points it passed,
+  until a hold of it ends at a point. Aim is refused off a ride (`check_aim`).
 
 ## The fallback
 

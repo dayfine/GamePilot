@@ -454,6 +454,62 @@ let test_one_misread_at_the_start_is_skipped _ =
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that (List.length !walks) (equal_to 1)
 
+(* A walk north from a stated start; the reads made before its first hold
+   are counted in [reads_before_hold]. *)
+let walk_from_start ?start_unread ~reads_before_hold positions =
+  let lasts = ref [] in
+  let steps, turns, walks = fake_game_steps ~lasts positions in
+  let walk_forward ~hold_ms =
+    if !walks = [] then reads_before_hold := List.length !lasts;
+    steps.walk_forward ~hold_ms
+  in
+  let res =
+    MW.walk_route ~start:(pt 100. 100.) ?start_unread
+      { steps with walk_forward }
+      ~name:"test" ~by:Walk
+      [ wp "north" 100. 70. ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  (res, List.rev !turns, List.rev !walks)
+
+(* A start where nothing reads (icons over the minimap): no read before the
+   first hold, which is aimed and sized from the stated start as a read start's
+   is. *)
+let test_unread_start_is_taken_as_given _ =
+  let read_reads = ref (-1) and unread_reads = ref (-1) in
+  let res, turns, holds =
+    walk_from_start ~reads_before_hold:read_reads
+      [ Some (pt 100. 100.); Some (pt 100. 100.); Some (pt 100. 71.) ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !read_reads (equal_to 2);
+  let res, unread_turns, unread_holds =
+    walk_from_start ~start_unread:true ~reads_before_hold:unread_reads
+      [ Some (pt 100. 71.) ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !unread_reads (equal_to 0);
+  assert_that unread_turns (equal_to turns);
+  assert_that unread_holds (equal_to holds);
+  assert_that (List.length holds) (equal_to 1)
+
+(* Reads that fail a read start [off_start] are never made at an unread one. *)
+let test_unread_start_skips_reads_that_would_fail _ =
+  let far = Some (pt 539. 892.) in
+  let reads = ref (-1) in
+  let res, _, holds =
+    walk_from_start ~start_unread:false ~reads_before_hold:reads [ far; far ]
+  in
+  assert_that res (is_error_and_holds (equal_to "off_start"));
+  assert_that (List.length holds) (equal_to 0);
+  let res, _, holds =
+    walk_from_start ~start_unread:true ~reads_before_hold:reads
+      [ Some (pt 100. 71.); far; far ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !reads (equal_to 0);
+  assert_that (List.length holds) (equal_to 1)
+
 let test_unmeasured_method_fails _ =
   let steps, _, _ = fake_game_steps [] in
   let res = MW.walk_route steps ~name:"test" ~by:Glide [ wp "goal" 100. 70. ] in
@@ -540,6 +596,46 @@ let map_reads answer =
     answer
   in
   (calls, read_on_map)
+
+(* 12.02 (south_province_six): the minimap's Pokémon icons made reads agree
+   35-66 px off the plan's start while the player stood on it; one map check
+   near the start settles it. *)
+let start_reads_off = [ Some (pt 140. 100.); Some (pt 140. 100.) ]
+
+let walk_from_start ~read_on_map reads =
+  let steps, _, walks = fake_game_steps ~read_on_map reads in
+  let res =
+    MW.walk_route ~start:(pt 100. 100.) steps ~name:"test" ~by:Walk
+      [ wp "north" 100. 70. ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  (res, walks)
+
+let test_map_check_confirms_the_start _ =
+  let calls, read_on_map = map_reads (Ok (pt 101. 100.)) in
+  let res, walks =
+    walk_from_start ~read_on_map (start_reads_off @ [ Some (pt 100. 71.) ])
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !walks) (equal_to 1);
+  assert_that !calls (equal_to [ (pt 100. 100., 60.) ])
+
+let test_map_check_elsewhere_fails_off_start _ =
+  let calls, read_on_map = map_reads (Ok (pt 140. 100.)) in
+  let res, walks = walk_from_start ~read_on_map start_reads_off in
+  assert_that res (is_error_and_holds (equal_to "off_start"));
+  assert_that (List.length !walks) (equal_to 0);
+  assert_that (List.length !calls) (equal_to 1)
+
+let test_failed_map_check_fails_off_start _ =
+  let calls, read_on_map =
+    map_reads
+      (Error (Engine_run.Failure.cause "map_position_not_read" "no pin"))
+  in
+  let res, walks = walk_from_start ~read_on_map start_reads_off in
+  assert_that res (is_error_and_holds (equal_to "off_start"));
+  assert_that (List.length !walks) (equal_to 0);
+  assert_that (List.length !calls) (equal_to 1)
 
 let bridge_start = pt 662. 791.
 let bridge_end = wp "bridge_end" 830. 795.
@@ -1157,6 +1253,7 @@ let confirm_walk n =
       stop_radius = 0.;
       confirm = true;
       steady = false;
+      aim = false;
     }
   in
   let res =
@@ -1168,7 +1265,7 @@ let test_map_checks_within_the_budget_pass _ =
   let res, calls, last = confirm_walk Sv_walk.Map_check_budget.per_walk in
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that calls (equal_to Sv_walk.Map_check_budget.per_walk);
-  assert_that last (equal_to "SV test: map checks: 20 of 20.")
+  assert_that last (equal_to "SV test: map checks: 40 of 40.")
 
 let test_map_check_past_the_budget_fails _ =
   let res, calls, last = confirm_walk (Sv_walk.Map_check_budget.per_walk + 5) in
@@ -1178,7 +1275,7 @@ let test_map_check_past_the_budget_fails _ =
           (fun (c : Engine_run.Failure.cause) -> Some (c.code, c.repeats))
           (equal_to ("map_check_budget", true))));
   assert_that calls (equal_to Sv_walk.Map_check_budget.per_walk);
-  assert_that last (equal_to "SV test: map checks: 20 of 20.")
+  assert_that last (equal_to "SV test: map checks: 40 of 40.")
 
 (* Sv_walk.Steered_route and Steer_ride on a fake console: a player that
    rides along the camera's heading while the left stick is held (dashing at
@@ -1268,21 +1365,21 @@ module Steered = struct
   let rad deg = deg *. Float.pi /. 180.
   let step_ms = 10.
 
-  (* A move into the wall leaves the player where it was. *)
-  let move c ~speed ms =
+  (* A move into the wall leaves the player where it was. [stick] is the left
+     stick's angle off the camera's heading, radians. *)
+  let move ?(stick = 0.) c ~speed ms =
     let d = speed *. ms /. 1000. in
+    let a = rad c.heading +. stick in
     let next : Leg.point =
-      {
-        x = c.at.x +. (d *. Float.sin (rad c.heading));
-        y = c.at.y -. (d *. Float.cos (rad c.heading));
-      }
+      { x = c.at.x +. (d *. Float.sin a); y = c.at.y -. (d *. Float.cos a) }
     in
     if not (c.wall next) then c.at <- next
 
   (* One 10 ms step of a held press. *)
   let press_step c (cmd : Wire.command) =
     match cmd with
-    | Press { left_stick = Some _; right_stick; buttons; _ } ->
+    | Press { left_stick = Some left; right_stick; buttons; _ } ->
+        let lx, ly = (left :> float * float) in
         let rx =
           match right_stick with
           | Some s -> fst (s :> float * float)
@@ -1294,7 +1391,7 @@ module Steered = struct
           if List.mem Wire.LStick buttons then Sv_walk.Map_walk.dash_physics
           else Sv_walk.Map_walk.ride_physics
         in
-        move c ~speed:physics.speed step_ms
+        move c ~stick:(Float.atan2 lx ly) ~speed:physics.speed step_ms
     | _ -> ()
 
   let duration (cmd : Wire.command) =
@@ -1431,6 +1528,24 @@ module Steered = struct
   let distance (a : Leg.point) (b : Leg.point) =
     Float.hypot (a.x -. b.x) (a.y -. b.y)
 
+  (* A ride from a stated [start]: the walk's own reads made before the ride
+     moves (the rider's steering reads are not counted), and its result. *)
+  let ride_from_start ?start_unread c waypoints =
+    let reads_at_rest = ref 0 in
+    let map = map_steps c in
+    let start = c.at in
+    let read_position ~last =
+      if c.at = start then incr reads_at_rest;
+      map.read_position ~last
+    in
+    let res =
+      Sv_walk.Steered_route.walk_route ~start ?start_unread
+        { map with read_position }
+        { steps = ride_steps c; dash_from_px = None }
+        ~name:"test" ~by:Ride waypoints
+    in
+    (res, !reads_at_rest)
+
   let last_pin points =
     (List.nth points (List.length points - 1) : Leg.waypoint).pin
 
@@ -1444,6 +1559,74 @@ module Steered = struct
     assert_that c.faces (equal_to 0);
     assert_that c.holds (equal_to 0);
     near_end c road
+
+  let test_start_is_read_before_a_ride _ =
+    let c = console { x = 0.; y = 0. } in
+    let res, reads_at_rest = ride_from_start c road in
+    assert_that res (is_ok_and_holds (equal_to ()));
+    assert_that reads_at_rest (equal_to 2);
+    near_end c road
+
+  let test_unread_start_is_not_read_before_a_ride _ =
+    let c = console { x = 0.; y = 0. } in
+    let res, reads_at_rest = ride_from_start ~start_unread:true c road in
+    assert_that res (is_ok_and_holds (equal_to ()));
+    assert_that reads_at_rest (equal_to 0);
+    assert_that c.releases (equal_to 1);
+    near_end c road
+
+  let slow_px_per_s = 10.
+
+  (* The map walk's steps on a mount whose holds cover [slow_px_per_s], slower
+     than a ride's usual speed, and the holds asked of it, latest first. *)
+  let slow_mount_steps c =
+    let steps = map_steps c in
+    let asked = ref [] in
+    let walk_forward ~hold_ms =
+      asked := hold_ms :: !asked;
+      let usual = Sv_walk.Map_walk.ride_physics.speed in
+      let moved_ms = float_of_int hold_ms *. slow_px_per_s /. usual in
+      ignore (steps.walk_forward ~hold_ms:(int_of_float moved_ms) : int);
+      hold_ms
+    in
+    ({ steps with walk_forward }, asked)
+
+  let walk_at_slow_speed ?aim c steps route =
+    Sv_walk.Steered_route.walk_route ~ride_speed:slow_px_per_s ?aim steps
+      { steps = ride_steps c; dash_from_px = None }
+      ~name:"test" ~by:Ride route
+
+  let holds_text holds = String.concat "," (List.map string_of_int holds)
+  let slow_route = [ { (waypoint 0 (100., 0.)) with name = "ridge" } ]
+
+  (* With the slow mount's 10 px/s stated as the route's ride_speed, an aim
+     point 100 px away is one 10 s hold, which ends at its pin. *)
+  let test_ride_speed_sizes_an_aim_hold _ =
+    let c = console { x = 0.; y = 0. } in
+    let steps, asked = slow_mount_steps c in
+    assert_that
+      (walk_at_slow_speed ~aim:[ "ridge" ] c steps slow_route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that (List.rev !asked) (equal_to ~printer:holds_text [ 10_000 ]);
+    near_end c slow_route
+
+  (* The same route with no first read, so the walk to its point is a held
+     one (Map_walk), not steered: that hold too is sized at the stated speed,
+     one 10 s hold for the 100 px, where the usual speed's 7.5 s would stop
+     25 px short. *)
+  let test_ride_speed_sizes_a_held_walk _ =
+    let c = console { x = 0.; y = 0. } in
+    let steps, asked = slow_mount_steps c in
+    let reads = ref 0 in
+    let read_position ~last =
+      incr reads;
+      if !reads = 1 then Ok None else steps.read_position ~last
+    in
+    assert_that
+      (walk_at_slow_speed c { steps with read_position } slow_route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that (List.rev !asked) (equal_to ~printer:holds_text [ 10_000 ]);
+    near_end c slow_route
 
   let test_stick_held_between_chunks _ =
     let c = console { x = 0.; y = 0. } in
@@ -1802,6 +1985,253 @@ module Steered = struct
       (is_ok_and_holds (is_some_and (le (module Int_order) (5 * SR.chunk_ms))));
     assert_that c.at.x (le (module Float_order) 100.)
 
+  (* Aim points on a ride that holds a quarter too long: the confirm reads the
+     first hold 15 px past its pin, more than an aim's arrival (12 px), so the
+     pin is aimed at again; the read within it is where the next leg aims
+     from. *)
+  let test_aim_confirm_read_off_its_pin_aims_again _ =
+    let c = console { x = 0.; y = 0. } in
+    let xs = ref [] in
+    let steps = map_steps c in
+    let steps =
+      {
+        steps with
+        walk_forward =
+          (fun ~hold_ms ->
+            ignore (steps.walk_forward ~hold_ms:(hold_ms * 5 / 4));
+            xs := c.at.x :: !xs;
+            hold_ms);
+      }
+    in
+    let route =
+      [
+        { (waypoint 0 (60., 0.)) with name = "ridge" };
+        { (waypoint 1 (120., 0.)) with name = "neck" };
+      ]
+    in
+    assert_that
+      (Sv_walk.Steered_route.walk_route steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~confirm:[ "ridge" ] ~aim:[ "ridge"; "neck" ] ~name:"test" ~by:Ride
+         route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.holds (equal_to 3);
+    assert_that (List.rev !xs)
+      (matching
+         (function
+           | [ _; again; _ ] -> Some (Float.abs (again -. 60.)) | _ -> None)
+         (le (module Float_order) 12.));
+    assert_that c.at.x (gt (module Float_order) 120.)
+
+  (* A wild battle that starts as an aim's full hold ends (a crowded cave):
+     it is fought before the confirm opens the map, which no battle allows. *)
+  let test_aim_fights_a_battle_before_its_confirm _ =
+    let c = console { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let held = ref 0 in
+    let steps =
+      {
+        steps with
+        walk_forward =
+          (fun ~hold_ms ->
+            let ms = steps.walk_forward ~hold_ms in
+            incr held;
+            if !held = 1 then c.in_battle <- true;
+            ms);
+        read_on_map =
+          (fun ~around ->
+            if c.in_battle then
+              Error (Engine_run.Failure.cause "map_failed" "in a battle")
+            else steps.read_on_map ~around);
+      }
+    in
+    let route = [ { (waypoint 0 (60., 0.)) with name = "ridge" } ] in
+    assert_that
+      (Sv_walk.Steered_route.walk_route steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~confirm:[ "ridge" ] ~aim:[ "ridge" ] ~name:"test" ~by:Ride route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.in_battle (equal_to false)
+
+  (* An aim's check is the map alone: when the map does not read, the next
+     leg aims from the hold's end, never from the minimap (which a cave
+     misreads, a standing read 80 px off), and reaches the next pin. *)
+  let test_aim_takes_no_minimap_read _ =
+    let c = console { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let steps =
+      {
+        steps with
+        read_on_map =
+          (fun ~around:_ ->
+            Error (Engine_run.Failure.cause "map_position_not_read" "no read"));
+        read_position =
+          (fun ~last ->
+            if c.holds = 0 then steps.read_position ~last
+            else Ok (Some { Leg.x = 60.; y = 80. }));
+      }
+    in
+    let route =
+      [
+        { (waypoint 0 (60., 0.)) with name = "ridge" };
+        { (waypoint 1 (120., 0.)) with name = "neck" };
+      ]
+    in
+    assert_that
+      (Sv_walk.Steered_route.walk_route steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~confirm:[ "ridge" ] ~aim:[ "ridge"; "neck" ] ~name:"test" ~by:Ride
+         route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that
+      (distance c.at { x = 120.; y = 0. })
+      (le (module Float_order) 8.)
+
+  (* An aim hold a rock stops 60 px short of its pin (12.02, Violet): the
+     confirm searches the map from the leg's start to the pin, reads the ride
+     where it stopped, and the next leg aims from there. A window round the
+     pin alone would miss it, and the next leg would aim from the pin. *)
+  let test_aim_stopped_short_reads_where_it_stopped _ =
+    let c = console { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let steps =
+      {
+        steps with
+        walk_forward =
+          (fun ~hold_ms ->
+            let ms = if c.holds = 0 then hold_ms / 2 else hold_ms in
+            ignore (steps.walk_forward ~hold_ms:ms);
+            hold_ms);
+        read_on_map =
+          (fun ~around:(hint, radius) ->
+            if distance c.at hint <= radius then Ok c.at
+            else Error (Engine_run.Failure.cause "map_position_not_read" "none"));
+      }
+    in
+    let route =
+      [
+        { (waypoint 0 (120., 0.)) with name = "ridge" };
+        { (waypoint 1 (120., 60.)) with name = "neck" };
+      ]
+    in
+    assert_that
+      (Sv_walk.Steered_route.walk_route steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~confirm:[ "ridge" ] ~aim:[ "ridge"; "neck" ] ~name:"test" ~by:Ride
+         route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that
+      (distance c.at { x = 120.; y = 60. })
+      (le (module Float_order) 8.)
+
+  (* Three aim points round two corners, none a confirm. *)
+  let aim_corners =
+    [
+      { (waypoint 0 (60., 0.)) with name = "ridge" };
+      { (waypoint 1 (60., 60.)) with name = "neck" };
+      { (waypoint 2 (120., 60.)) with name = "ford" };
+    ]
+
+  let aim_names = [ "ridge"; "neck"; "ford" ]
+
+  (* A run of aim points is one hold: the camera is faced once, the stick
+     turns at each pin, and no held walk is made. *)
+  let test_aim_run_rides_its_points_in_one_hold _ =
+    let c = console { x = 0.; y = 0. } in
+    assert_that
+      (Sv_walk.Steered_route.walk_route (map_steps c)
+         { steps = ride_steps c; dash_from_px = None }
+         ~aim:aim_names ~name:"test" ~by:Ride aim_corners)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (equal_to ~printer:string_of_int 1);
+    assert_that c.holds (equal_to ~printer:string_of_int 0);
+    assert_that c.releases (equal_to ~printer:string_of_int 1);
+    near_end c aim_corners
+
+  (* A run's legs too are sized at a route's ride_speed: the three 60 px
+     legs are 18 s of stick held at 10 px/s, not the usual speed's 13.5 s. *)
+  let test_ride_speed_sizes_an_aim_run _ =
+    let c = console { x = 0.; y = 0. } in
+    let ride = ride_steps c in
+    let held_ms = ref 0 in
+    let count (cmd : Wire.command) =
+      match cmd with
+      | Press { left_stick = Some _; hold_ms; _ } ->
+          held_ms := !held_ms + hold_ms
+      | _ -> ()
+    in
+    let queue cs =
+      List.iter count cs;
+      ride.queue cs
+    in
+    ignore
+      (Sv_walk.Steered_route.walk_route ~ride_speed:slow_px_per_s (map_steps c)
+         { steps = { ride with queue }; dash_from_px = None }
+         ~aim:aim_names ~name:"test" ~by:Ride aim_corners
+        : (unit, Engine_run.Failure.cause) result);
+    assert_that !held_ms (equal_to ~printer:string_of_int 18_000)
+
+  (* A run ends at its first confirm point. A wall stops the run's hold 30 px
+     short of it: the confirm reads the ride there and the pin is aimed at
+     again, one held walk. *)
+  let test_aim_run_confirm_read_off_its_pin_aims_again _ =
+    let blocked = ref true in
+    let c = console ~wall:(fun p -> !blocked && p.y > 30.) { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let steps =
+      {
+        steps with
+        read_on_map =
+          (fun ~around ->
+            blocked := false;
+            steps.read_on_map ~around);
+      }
+    in
+    let route = [ List.nth aim_corners 0; List.nth aim_corners 1 ] in
+    assert_that
+      (Sv_walk.Steered_route.walk_route steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~confirm:[ "neck" ] ~aim:aim_names ~name:"test" ~by:Ride route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.holds (equal_to ~printer:string_of_int 1);
+    near_end c route
+
+  (* A wild battle halfway down a run's second leg: the run resumes from
+     where the battle left the ride, at the leg it was cut on, and never goes
+     back toward the first pin. *)
+  let test_aim_run_cut_by_a_battle_resumes_at_its_leg _ =
+    let c = console { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let leg_ms = 60. /. Sv_walk.Map_walk.ride_physics.speed *. 1000. in
+    let steps =
+      {
+        steps with
+        face =
+          (fun ~heading_deg ->
+            let faced = steps.face ~heading_deg in
+            if c.faces = 1 then c.battle_at <- Some (c.clock +. (leg_ms *. 1.5));
+            faced);
+      }
+    in
+    assert_that
+      (Sv_walk.Steered_route.walk_route steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~aim:aim_names ~name:"test" ~by:Ride aim_corners)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (equal_to ~printer:string_of_int 2);
+    assert_that c.holds (equal_to ~printer:string_of_int 0);
+    let after_battle =
+      List.filteri
+        (fun i _ -> i < List.length c.trail - c.trail_at_battle)
+        c.trail
+    in
+    assert_that
+      (List.fold_left
+         (fun y (p : Leg.point) -> Float.min y p.y)
+         60. after_battle)
+      (ge (module Float_order) 20.);
+    near_end c aim_corners
+
   (* A route east then south: a point beside the corner's second segment
      lies its distance from that segment, not from the first. *)
   let test_off_route_px _ =
@@ -1894,9 +2324,10 @@ module Steered = struct
     ignore (walk_ridge c : (unit, Engine_run.Failure.cause) result);
     assert_that (max_off_ridge c) (gt (module Float_order) 30.)
 
-  (* The ride's speed at the steady tilt in the fake: half the full ride's,
-     a guess (Steady_ride.tilt is not yet calibrated). *)
-  let steady_speed = Sv_walk.Map_walk.ride_physics.speed /. 2.
+  (* The ride's speed at the steady tilt in the fake: as measured on console
+     A (12.02 on Violet, 105 steady holds of 400 ms or more: median 5.3 px/s,
+     5.4 for holds of 1 s or more). *)
+  let steady_speed = 5.3
 
   (* The stick at [stick_deg] off the camera moves the player that way; the
      camera stays where it is. The N reads unless [no_north]. *)
@@ -2063,7 +2494,8 @@ module Steered = struct
     near_end c icon_stretch
 
   (* A long stretch of pulled reads: at most three blind steps, then
-     [steady_no_fix], the ride not far past where the reads went. *)
+     [steady_no_fix], the ride not far past where the reads went: at most a
+     hold and three blind steps of 10 px. *)
   let test_steady_blind_steps_are_bounded _ =
     let c = console { x = 0.; y = 0. } in
     assert_that
@@ -2072,10 +2504,69 @@ module Steered = struct
          (field
             (fun (f : Engine_run.Failure.cause) -> f.code)
             (equal_to "steady_no_fix")));
-    assert_that c.at.x (le (module Float_order) 75.)
+    assert_that c.at.x
+      (le (module Float_order) (40. +. Sv_walk.Steady_ride.step_px +. 30.))
+
+  (* Holds sized at the steady tilt's speed cover about what they aim at, a
+     step each: a 120 px straight stretch takes few more holds than it has
+     steps. *)
+  let test_steady_holds_cover_their_step _ =
+    let c = console { x = 0.; y = 0. } in
+    assert_that
+      (walk_past_icons ~x0:infinity ~x1:infinity c)
+      (is_ok_and_holds (equal_to ()));
+    near_end c icon_stretch;
+    assert_that c.holds
+      (le
+         (module Int_order)
+         (int_of_float (Float.ceil (120. /. Sv_walk.Steady_ride.step_px)) + 2))
+
+  let contains part line =
+    let n = String.length part in
+    let rec at i =
+      i + n <= String.length line && (String.sub line i n = part || at (i + 1))
+    in
+    at 0
+
+  (* 12.02 on the ridge (Violet testing-51): past the bend, two minimap reads
+     agree on a spot by the route's start, 60 px and more behind the ride but
+     on the line. The ride refuses them, as no hold covers that much, and
+     goes on along the ridge. *)
+  let test_steady_refuses_a_jump_back _ =
+    let c = console { x = 0.; y = 0. } in
+    let lines = ref [] in
+    let jumps = ref 0 in
+    let read_jumping ~last:_ =
+      if c.at.x >= 140. && !jumps < 2 then (
+        incr jumps;
+        Ok (Some ({ x = 62.; y = 0. } : Leg.point)))
+      else Ok (Some c.at)
+    in
+    let walk_steps =
+      {
+        (ridge_map_steps c) with
+        read_position = read_jumping;
+        read_on_map = (fun ~around:_ -> Ok c.at);
+        log = (fun l -> lines := l :: !lines);
+      }
+    in
+    assert_that
+      (Sv_walk.Steered_route.walk_route ~steady:(ridge_steady c) walk_steps
+         { steps = ride_steps c; dash_from_px = None }
+         ~name:"test" ~by:Ride ridge)
+      (is_ok_and_holds (equal_to ()));
+    assert_that !jumps (equal_to 2);
+    assert_that (max_off_ridge c) (le (module Float_order) ridge_half_px);
+    assert_that
+      (List.exists (contains "px from the last fix: not a position") !lines)
+      (equal_to true);
+    near_end c ridge
 
   let tests =
     [
+      "steady holds cover their step" >:: test_steady_holds_cover_their_step;
+      "a steady ride refuses a read that jumps back along the route"
+      >:: test_steady_refuses_a_jump_back;
       "a steady ride takes short blind steps past a stretch of misreads"
       >:: test_steady_blind_steps_past_icons;
       "a steady ride's blind steps are bounded"
@@ -2092,8 +2583,31 @@ module Steered = struct
       >:: test_steady_ride_blocked_fails_soon;
       "a point beside the route lies its distance from the line"
       >:: test_off_route_px;
+      "an aim confirm read off its pin is aimed at again"
+      >:: test_aim_confirm_read_off_its_pin_aims_again;
+      "an aim fights a battle before its confirm"
+      >:: test_aim_fights_a_battle_before_its_confirm;
+      "an aim takes no minimap read" >:: test_aim_takes_no_minimap_read;
+      "an aim stopped short reads where it stopped"
+      >:: test_aim_stopped_short_reads_where_it_stopped;
+      "an aim run rides its points in one hold"
+      >:: test_aim_run_rides_its_points_in_one_hold;
+      "a route's ride_speed sizes a run of aim points"
+      >:: test_ride_speed_sizes_an_aim_run;
+      "an aim run's confirm read off its pin is aimed at again"
+      >:: test_aim_run_confirm_read_off_its_pin_aims_again;
+      "an aim run cut by a battle resumes at its leg"
+      >:: test_aim_run_cut_by_a_battle_resumes_at_its_leg;
       "a 10-point route rides in one hold, released at the end"
       >:: test_ten_points_one_release;
+      "a ride's stated start is read before it moves"
+      >:: test_start_is_read_before_a_ride;
+      "a ride's unread start is taken as given, with no read before it moves"
+      >:: test_unread_start_is_not_read_before_a_ride;
+      "a route's ride_speed sizes an aim point's hold"
+      >:: test_ride_speed_sizes_an_aim_hold;
+      "a route's ride_speed sizes a held walk"
+      >:: test_ride_speed_sizes_a_held_walk;
       "the stick stays held between chunks" >:: test_stick_held_between_chunks;
       "a 600 px dash takes at most 1.5 times the ideal" >:: test_long_dash_pace;
       "a camera 20 deg off turns while riding"
@@ -2206,8 +2720,18 @@ let () =
            "reads that agree far from the plan's start fail"
            >:: test_far_first_read_fails_at_the_plan_start;
            "no read at the plan's start fails" >:: test_unread_start_fails;
+           "an unread start is taken as given, with no read before the hold"
+           >:: test_unread_start_is_taken_as_given;
+           "an unread start makes none of the reads that would fail it"
+           >:: test_unread_start_skips_reads_that_would_fail;
            "one misread at the plan's start is read past"
            >:: test_one_misread_at_the_start_is_skipped;
+           "a map check near the start confirms it"
+           >:: test_map_check_confirms_the_start;
+           "a map check that reads off the start fails off_start"
+           >:: test_map_check_elsewhere_fails_off_start;
+           "a failed map check at the start fails off_start"
+           >:: test_failed_map_check_fails_off_start;
            "unmeasured move method fails with bad_args"
            >:: test_unmeasured_method_fails;
            "a read off the hold's end is checked on the map"

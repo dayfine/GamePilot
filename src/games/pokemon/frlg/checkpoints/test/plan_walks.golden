@@ -6,10 +6,8 @@ back_to_pc: ok, on Route4_PokemonCenter_1F (11, 2) north
 front_door: ok, on PalletTown (6, 8) south
 == autostory/plans/01.04-oak-to-lab.plan.json
 below_oaks_trigger: ok, on PalletTown (12, 2) north
-== autostory/plans/01.05-to-squirtle.plan.json
-below_squirtle: ok, on PalletTown_ProfessorOaksLab (9, 5) north
 == autostory/plans/01.06-squirtle-and-rival.plan.json
-above_rival_trigger: ok, on PalletTown_ProfessorOaksLab (7, 7) south
+above_rival_trigger: not walked: no start pose: choose_starter (choose_starter) declares no single-tile end
 == autostory/plans/02.01-oaks-parcel.plan.json
 below_mart_door: ok, on ViridianCity (36, 20) north
 == autostory/plans/02.02-parcel-to-pokedex.plan.json
@@ -41,7 +39,7 @@ past_ben: ok, on Route3 (24, 5) east
 above_james_line: ok, on Route3 (36, 5) east
 save_spot: ok, on Route3 (36, 8) south
 == autostory/plans/04.02-to-magikarp-salesman.plan.json
-route4_nurse: ok, on Route4_PokemonCenter_1F (7, 4) north
+route4_nurse: ok (no trainer on the sim), on Route4_PokemonCenter_1F (7, 4) north
 before_salesman: ok, on Route4_PokemonCenter_1F (2, 3) west
 == autostory/plans/04.04-magikarp-to-box.plan.json
 pc_front: ok, on Route4_PokemonCenter_1F (11, 2) north
@@ -255,8 +253,8 @@ hideout_b4f_west: not walked: no start pose: b3f_arrow_maze (legs) was not walke
 beside_lift_key: ok, on RocketHideout_B4F (3, 3) west
 below_lift_key: ok, on RocketHideout_B4F (3, 3) north
 b4f_east_to_wall: ok, on RocketHideout_B4F (6, 3) east
-b4f_to_stairs: FAILED: on RocketHideout_B4F (11, 14) south, not its declared end RocketHideout_B4F (11, 15) south
-b3f_from_b4f: not walked: no start pose: b4f_to_stairs (legs) was not walked
+b4f_to_stairs: ok, on RocketHideout_B4F (11, 15) south
+b3f_from_b4f: ok, on RocketHideout_B3F (15, 18) east
 b3f_down_to_row_20: ok, on RocketHideout_B3F (15, 20) south
 b3f_row_20_to_wall: ok, on RocketHideout_B3F (10, 20) west
 b3f_back_to_candy_row: FAILED: bad legs: no step north from (10, 15)
@@ -288,8 +286,9 @@ below_store_lift: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
 x_items_clerk: ok, on CeladonCity_DepartmentStore_5F (3, 7) west
 below_5f_lift: ok, on CeladonCity_DepartmentStore_5F (6, 2) north
 out_of_store: ok, on CeladonCity (11, 15) south
-route16_below_cut_tree: not walked: no start pose: ride_bike (ride_bike) declares no single-tile end
-east_of_north_gate: ok, on Route16 (28, 6) west
+route16_snorlax_anchor: ok, on Route16 (32, 13) west
+route16_below_cut_tree: ok, on Route16 (41, 12) north
+east_of_north_gate: not walked: no start pose: ride_bike (ride_bike) declares no single-tile end
 below_fly_woman: ok, on Route16_House (4, 4) north
 outside_fly_house: not walked: no start pose: teach_fly (teach) declares no single-tile end
 lavender_nurse: ok, on LavenderTown_PokemonCenter_1F (7, 4) north
@@ -1179,6 +1178,7 @@ to_coins_clerk.walk: ok, on CeladonCity_GameCorner (6, 4) north
 to_prize_clerk: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
 exit_prize_room: ok, on CeladonCity (39, 21) south
 == mail_glitch/plans/02-trade-farfetchd.plan.json
+to_route16_wall: ok, on Route16 (33, 14) west
 to_route16_cut_tree: ok, on Route16 (41, 12) north
 to_route16_grass: ok, on Route16 (35, 6) east
 to_route6_pond_wall: ok, on Route6 (10, 38) north
@@ -1206,6 +1206,7 @@ to_route8_cut_tree: ok, on Route8 (48, 12) west
 to_route8_grass: ok, on Route8 (45, 12) west
 face_route8_leppa_berry: ok, on Route8 (42, 14) south
 return_to_route8_grass: ok, on Route8 (45, 12) west
+to_route16_wall: ok, on Route16 (33, 14) west
 to_route16_cut_tree: ok, on Route16 (41, 12) north
 to_lea_and_jed: ok, on Route16 (30, 7) north
 == mail_glitch/plans/08-activate-and-verify.plan.json
@@ -1369,4 +1370,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1144 route events: 976 ok, 31 failed, 137 not walked
+== 1146 route events: 979 ok, 30 failed, 137 not walked

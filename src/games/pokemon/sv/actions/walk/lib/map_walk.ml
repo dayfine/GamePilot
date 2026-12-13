@@ -271,22 +271,22 @@ let fold_waypoints steps ~name physics ~confirm ~first ~prev waypoints =
 
 (* [Some p]: the walk starts from [p] (a plan start's read, or the start); [None]:
    the first waypoint's walk reads where it starts. *)
-let first_position steps ~name = function
+let first_position ?unread steps ~name = function
   | None -> Ok None
-  | Some s -> Result.map Option.some (Walk_reads.start_at (reads steps ~name) s)
+  | Some s ->
+      Result.map Option.some (Walk_reads.start_at ?unread (reads steps ~name) s)
 
 let checked_physics by =
   Result.map_error
     (Engine_run.Failure.cause ~repeats:true "bad_args")
     (physics_of by)
 
-let walk_waypoints ?(confirm = []) steps ~name ~by ~from ~prev waypoints =
-  let* physics = checked_physics by in
+let walk_waypoints ?(confirm = []) steps ~name physics ~from ~prev waypoints =
   fold_waypoints steps ~name physics ~confirm ~first:(Some from) ~prev waypoints
 
-let walk_route ?start ?(confirm = []) steps ~name ~by waypoints =
+let walk_route ?start ?start_unread ?(confirm = []) steps ~name ~by waypoints =
   let* physics = checked_physics by in
-  let* first = first_position steps ~name start in
+  let* first = first_position ?unread:start_unread steps ~name start in
   let* walked =
     fold_waypoints steps ~name physics ~confirm ~first ~prev:None waypoints
   in

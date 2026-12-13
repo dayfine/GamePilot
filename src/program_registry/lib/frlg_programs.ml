@@ -81,6 +81,14 @@ let mail_glitch_options : Run_options.declared list =
       doc =
         "sweeper move whose PP is drained on Route 8 so the Leppa Berry fires";
     };
+    {
+      key = "route";
+      value = One_of [ "pre_e4" ];
+      presence = Optional;
+      doc =
+        "plan route manifest under plans/routes/ (omit for the post-E4 Victory \
+         Road route)";
+    };
     fly_slot_option;
   ]
 

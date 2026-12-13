@@ -45,7 +45,7 @@
         "id": "cut_route8_tree",
         "kind": "game_action",
         "action": "cut_tree",
-        "args": {"direction": "west", "species": "rattata"},
+        "args": {"direction": "west"},
         "declared_after": {"map": "Route8", "tiles": [[47, 12]], "facing": "west"},
         "why": "cut Route 8 fence tree (47, 12) to enter the grass patch"
       },
@@ -109,17 +109,24 @@
         "why": "Fly to Celadon City with Blastoise's PP still depleted."
       },
       {
+        "id": "to_route16_wall",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "Route16", "tiles": [[33, 14]], "facing": "west"}},
+        "why": "Cross Celadon -> Route 16 map seam onto the wall at (32, 14) so seam frames never shorten an open leg."
+      },
+      {
         "id": "to_route16_cut_tree",
         "kind": "route",
         "action": "run",
         "args": {"target": {"map": "Route16", "tiles": [[41, 12]], "facing": "north"}},
-        "why": "Walk west out of Celadon to the north-side Cut tree."
+        "why": "Walk east from the (32, 14) wall to below the north-side Cut tree."
       },
       {
         "id": "cut_route16_tree",
         "kind": "game_action",
         "action": "cut_tree",
-        "args": {"direction": "north", "species": "rattata"},
+        "args": {"direction": "north"},
         "declared_after": {"map": "Route16", "tiles": [[41, 11]], "facing": "north"},
         "why": "Open the northern path toward Lea & Jed."
       },

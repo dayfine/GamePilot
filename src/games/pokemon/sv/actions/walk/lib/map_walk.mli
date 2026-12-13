@@ -81,16 +81,17 @@ val max_resumes : int
 
 val walk_route :
   ?start:Stick_walk.Map_leg.point ->
+  ?start_unread:bool ->
   ?confirm:string list ->
   game_steps ->
   name:string ->
   by:Stick_walk.Move_method.t ->
   Stick_walk.Map_leg.waypoint list ->
   (unit, Engine_run.Failure.cause) result
-(** Walk [waypoints] in order by [by], from [start] once two reads agree by it.
-    Stops early on [Talk_started] or [Battle_started], resumes after
-    [Battle_over]; arrivals stand as {!Arrival_check} says, at the [confirm]
-    waypoints (by name) as {!Confirm_arrival} does. *)
+(** Walk [waypoints] in order by [by], from [start] once two reads agree by it
+    (as given, unread, when [start_unread]). Stops early on [Talk_started] or
+    [Battle_started], resumes after [Battle_over]; arrivals stand as
+    {!Arrival_check} says, [confirm] ones as {!Confirm_arrival} does. *)
 
 val checked_physics :
   Stick_walk.Move_method.t ->
@@ -101,13 +102,13 @@ val walk_waypoints :
   ?confirm:string list ->
   game_steps ->
   name:string ->
-  by:Stick_walk.Move_method.t ->
+  Stick_walk.Move_physics.t ->
   from:Stick_walk.Map_leg.point option ->
   prev:Stick_walk.Map_leg.point option ->
   Stick_walk.Map_leg.waypoint list ->
   ( Stick_walk.Map_leg.point option option * bool * int,
     Engine_run.Failure.cause )
   result
-(** {!walk_route}'s walk from [from] ([None]: read first), its line from [prev],
-    without the end check: the last position, whether a talk or battle stopped
-    the walk, and the estimates in a row behind it. *)
+(** {!walk_route}'s walk at the given physics from [from] ([None]: read first),
+    its line from [prev], without the end check: the last position, whether a
+    talk or battle stopped the walk, and the estimates in a row behind it. *)

@@ -47,9 +47,9 @@ intro gets no ball.
 
 On the Switch, `--options max_rare_candies=N` lets a missed catch whose Summary matches several
 RNG states use up to N Rare Candies on it, reading its stats again after each, to tell the states
-apart before calibrating. The pre-flight then wants N Rare Candies in the bag; the soft reset gives
-them back. Without it (0), every state the miss matches counts toward the calibration, and later
-misses settle which one.
+apart before calibrating; it stops early when no level within the rest can tell them apart. The
+pre-flight then wants N Rare Candies in the bag; the soft reset gives them back. Without it (0),
+every state the miss matches counts toward the calibration, and later misses settle which one.
 
 Give your trainer ID (TID) and secret ID (SID) as for [Static RNG](static_rng.md), and the Fly
 user's party slot with `--options fly_slot=N`.

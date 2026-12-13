@@ -1,9 +1,12 @@
 (* Rng_miss_calibration's misses feed the offset scores: a Summary read
    without stats matches many states, all of which join the scores and the
    console's history (candidates included); a later exact read agrees with one
-   of them. Then the Rare Candy refinement on fake game steps: a candy's Lv 51
+   of them. Then the Rare Candy refinement (the fork's
+   refine_calibration_with_rare_candy) on fake game steps: a candy's Lv 51
    reading decides the miss at once; a failed candy, an unread Summary or the
-   last candy force the decision. *)
+   last candy force the decision; console B's gate11 attempt 2 (a Raikou whose
+   8 states show the same stats through Lv 60) stops after one candy, not
+   ten. *)
 
 open Frlg_actions
 module R = Frlg_rng
@@ -213,8 +216,65 @@ let test_determined_uses_none () =
   check_eq ~show:string_of_int "candies used" 0 !used;
   check_eq ~show:string_of_bool "committed" true (est <> None)
 
+(* Console B, gate11 attempt 2: Gentle Raikou at Lv 50 and after each candy.
+   Lv 51 leaves 8 states that show the same stats through Lv 60. *)
+let gentle_stats =
+  [|
+    (161, 93, 72, 120, 115, 120); (164, 94, 72, 122, 117, 122);
+    (167, 96, 74, 124, 119, 124); (170, 98, 75, 126, 122, 126);
+    (173, 100, 77, 129, 124, 129); (176, 101, 78, 131, 126, 131);
+    (179, 103, 80, 133, 128, 133); (182, 105, 81, 136, 130, 136);
+    (185, 107, 82, 138, 133, 138); (188, 108, 83, 140, 135, 140);
+    (191, 110, 85, 143, 137, 143);
+  |]
+[@@ocamlformat "disable"]
+
+let gentle level : R.Rng_miss_search.observation =
+  let hp, atk, def, spa, spd, spe = gentle_stats.(level - 50) in
+  {
+    nature = R.Base_stats.nature_of_name "Gentle";
+    gender = Genderless;
+    level;
+    stats = Some { hp; atk; def; spa; spd; spe };
+  }
+
+let test_no_separating_level_stops () =
+  let used = ref 0 in
+  let steps = fake_game_steps ~used (fun n -> Some (gentle (50 + n))) in
+  let steps =
+    {
+      steps with
+      read_miss =
+        (fun ~slot ->
+          Option.map
+            (fun (m : Rng_miss_calibration.summary_miss) ->
+              { m with species = Some "raikou" })
+            (steps.read_miss ~slot));
+    }
+  in
+  let cal, est =
+    Rng_candy_refinement.calibrate ~log:ignore ~label:"Static RNG"
+      ~species:"raikou" ~encounter:Roamer
+      ~target:
+        {
+          seeds = plan.seeds;
+          seed_shift = 0;
+          seed = 0x5FD4;
+          delay_ms = 30603;
+          advance = 3602;
+        }
+      ~candies:{ max_rare_candies = 10; steps; slot = 2 }
+      (Rng_miss_calibration.rolling ~calibrator:RC.empty ~used_boot_offset_ms:0
+         ~used_ingame_offset:0 ~used_csf_offset:0.0)
+      (gentle 50)
+  in
+  check_eq ~show:string_of_int "one candy, not ten" 1 !used;
+  check_eq ~show:string_of_bool "decided" true (est <> None);
+  check_eq ~show:string_of_int "scored" 1 (scored cal)
+
 let () =
   test_ambiguous_then_exact ();
+  test_no_separating_level_stops ();
   test_candy_decides ();
   test_last_candy_forces ();
   test_failed_candy_forces ();

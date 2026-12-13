@@ -31,12 +31,13 @@ let panel = Game_pixels.box { x = 206.; y = 40.; w = 30.; h = 90. }
 
 (* NUMERICAL MODE: KANTO's row of the table of contents: its arrow at x 13 to
    17, y 34 to 42. *)
-let contents_arrow = Game_pixels.box { x = 12.; y = 33.; w = 8.; h = 11. }
+let kanto_arrow_top = 33.
+let contents_arrow_box y = Game_pixels.box { x = 12.; y; w = 8.; h = 11. }
+let contents_arrow = contents_arrow_box kanto_arrow_top
 
 (* NUMERICAL MODE: NATIONAL's row, one row pitch (14) below: where the arrow
-   stays after the national list closes (a Switch run's frame, 2026-12-12). *)
-let contents_arrow_national =
-  Game_pixels.box { x = 12.; y = 33. +. row_pitch; w = 8.; h = 11. }
+   stays after the national list closes. *)
+let contents_arrow_national = contents_arrow_box (kanto_arrow_top +. row_pitch)
 
 (* The list's arrow at x 21 to 26, left of the No symbol at x 28. *)
 let arrow_box row =

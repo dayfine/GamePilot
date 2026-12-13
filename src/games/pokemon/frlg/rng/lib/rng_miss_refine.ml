@@ -62,3 +62,20 @@ let same_state (a : MS.hit) (b : MS.hit) =
 let all_equal = function
   | [] | [ _ ] -> true
   | first :: rest -> List.for_all (same_state first) rest
+
+(* GamePilot's own: the stats each shown Pokémon would have at [level]. *)
+let stats_at ~(base_stats : Base_stats.entry) level s =
+  Base_stats.compute_stats ~base:base_stats.base ~nature:s.pokemon.nature
+    ~ivs:s.pokemon.ivs ~level
+
+let separates ~base_stats shown level =
+  match List.map (stats_at ~base_stats level) shown with
+  | [] | [ _ ] -> false
+  | first :: rest -> List.exists (fun s -> s <> first) rest
+
+let first_separating_level generator ~base_stats ~max_level obs hits =
+  let shown = List.filter_map (shown generator ~base_stats obs) hits in
+  let levels =
+    List.init (max 0 (max_level - obs.level)) (fun i -> obs.level + 1 + i)
+  in
+  List.find_opt (separates ~base_stats shown) levels

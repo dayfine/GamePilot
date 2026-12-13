@@ -6,8 +6,8 @@
 
 type t = {
   planned : int;
-      (** The confirm waypoints' checks, {!Confirm_arrival.tries} each: the ones
-          the plan asks for. *)
+      (** The confirm waypoints' checks, the ones the plan asks for:
+          {!Confirm_arrival.tries} each, one for an aim point's. *)
   clean : int;  (** The most with no restart. *)
   per_restart : int;  (** The most one restart adds. *)
   restarts : int;
@@ -22,13 +22,13 @@ val checks_per_hold : int
 val route :
   Stick_walk.Move_physics.t ->
   ?start:Stick_walk.Map_leg.point ->
+  ?aim:string list ->
   confirm:string list ->
   Stick_walk.Map_leg.waypoint list ->
   t
-(** [route physics ?start ~confirm waypoints]: the bound of
-    {!Map_walk.walk_route} on the same arguments. A confirm waypoint's distance
-    runs from the waypoint before it, or [start]; a first one with no [start]
-    has none. *)
+(** The bound of {!Map_walk.walk_route} on the same arguments ([aim]: the aim
+    points' names). A confirm waypoint's distance runs from the waypoint before
+    it, or [start]; a first one with no [start] has none. *)
 
 val of_plan_route :
   by:Sv_rules.Walk_args.travel -> Sv_rules.Walk_args.route -> (t, string) result

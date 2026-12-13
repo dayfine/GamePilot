@@ -63,8 +63,8 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 01.02-bedroom-save | after SID Helper: close the Trainer Card, save in the bedroom |
 | 01.03-bedroom-to-pallet | bedroom to Pallet Town |
 | 01.04-oak-to-lab | Oak stops the player and walks them to the lab |
-| 01.05-to-squirtle | to Squirtle's ball, south of the table |
-| 01.06-squirtle-and-rival | Squirtle, then the rival's battle |
+| 01.05-to-squirtle | to the starter's ball, south of the table |
+| 01.06-squirtle-and-rival | starter, then the rival's battle |
 | 02.01-oaks-parcel | Route 1 to Viridian Mart: Oak's Parcel |
 | 02.02-parcel-to-pokedex | Oak's Parcel to the Pokedex |
 | 02.03-viridian-shopping-to-forest | Viridian shopping, then into Viridian Forest |
@@ -160,7 +160,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: c864c41fea14 -->
+<!-- plans: 6ab4f4d81500 -->
 <!-- /generated -->
 
 ## When it stops

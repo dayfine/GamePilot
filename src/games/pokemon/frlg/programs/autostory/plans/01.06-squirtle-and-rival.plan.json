@@ -6,7 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Ported from the fork's AutoStory plan (PokemonSimulation data/story/frlg-authored/frlg-00.04b.plan.json; the fork's StoryData). Its sections: starter (Squirtle from the table): squirtle_ball, choose_squirtle, no_nickname, rival_takes_bulbasaur; rival_lab (The rival's first battle): above_rival_trigger, rival_trigger, rival_battle.",
+    "notes": "Ported from the fork's AutoStory plan (PokemonSimulation data/story/frlg-authored/frlg-00.04b.plan.json; the fork's StoryData). choose_starter takes the chosen starter's ball, declines nickname, watches the rival pick his ball, and steps south off row 5 to clear the rival before walking to (7, 7).",
     "postconditions": {
       "position": {
         "map": "PalletTown_ProfessorOaksLab",
@@ -19,39 +19,25 @@
   },
   "checkpoint": {
     "id": "01.06-squirtle-and-rival",
-    "title": "Squirtle, then the rival's battle",
+    "title": "starter, then the rival's battle",
     "start": {
       "map": "PalletTown_ProfessorOaksLab",
       "tiles": [
-        [9, 5]
+        [8, 5],
+        [9, 5],
+        [10, 5]
       ],
       "facing": "north"
     },
     "events": [
       {
-        "id": "choose_squirtle",
-        "kind": "answer",
-        "why": "\"So, you want the WATER POKEMON SQUIRTLE?\" take Squirtle"
-      },
-      {
-        "id": "no_nickname",
-        "kind": "answer",
+        "id": "choose_starter",
+        "kind": "game_action",
+        "action": "choose_starter",
         "args": {
-          "yes": false
+          "step": "pick"
         },
-        "why": "\"give a nickname?\" NO"
-      },
-      {
-        "id": "rival_takes_bulbasaur",
-        "kind": "scene",
-        "declared_after": {
-          "map": "PalletTown_ProfessorOaksLab",
-          "tiles": [
-            [9, 5]
-          ],
-          "facing": "north"
-        },
-        "why": "the rival picks his ball; the player still faces the table (console B, 2026-11-01)"
+        "why": "take the starter from Oak's table, decline nickname, watch the rival pick his ball, and step south off row 5 past the rival"
       },
       {
         "id": "above_rival_trigger",

@@ -5,7 +5,8 @@
     from [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp],
     and of the narrowing the fork gets from [update_filters] (IV ranges kept
     across levels): here the earlier hits are kept that also show the new
-    reading. *)
+    reading. {!first_separating_level} is GamePilot's own: the fork levels up to
+    its candy limit even when no level can tell the states apart. *)
 
 (** How the Pokémon was generated. *)
 type generator =
@@ -33,3 +34,15 @@ val indistinguishable :
 
 val all_equal : Rng_miss_search.hit list -> bool
 (** Every hit the same seed and advance (fewer than two hits: [true]). *)
+
+val first_separating_level :
+  generator ->
+  base_stats:Base_stats.entry ->
+  max_level:int ->
+  Rng_miss_search.observation ->
+  Rng_miss_search.hit list ->
+  int option
+(** The lowest level above the observation's, at most [max_level], at which the
+    hits' Pokémon (those showing the observation) have different stats: the
+    level a Rare Candy reading must reach to tell them apart. [None] when no
+    such level is in reach. *)

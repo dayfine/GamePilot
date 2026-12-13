@@ -1,16 +1,9 @@
-(** The parity a press sequence's misses keep landing on, on one console.
-
-    On the Switch the in-game wait runs at two advances per frame
-    ({!Rng_timings.switch}'s [ingame_advances_per_frame]), so a sequence's
-    landings can keep one parity whatever the in-game or CSF offset, and a
-    target of the other parity is never reached. Once {!min_misses} misses
-    landed an odd number of advances off their aim, all on one parity, the
-    target search keeps to that parity ({!locked}); one miss on the other parity
-    proves both reachable and drops the record.
-
-    GamePilot's own: the fork's [PokemonFRLG_RngCalibration.cpp] and
-    [PokemonFRLG_WildRng.cpp] aim at the user's advance whatever its parity and
-    have no parity filter. *)
+(** The parity a press sequence's misses keep landing on, on one console: on the
+    Switch two advances pass per in-game frame, so a sequence can land on one
+    parity only and never reach a target of the other. Once {!min_misses} misses
+    agree, the target search keeps to that parity ({!locked}); one miss on the
+    other parity drops the record. GamePilot's own: the fork aims at the user's
+    advance whatever its parity. *)
 
 (** The parity of an RNG advance. *)
 type parity = Even  (** Divisible by 2. *) | Odd  (** Not divisible by 2. *)

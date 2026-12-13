@@ -70,9 +70,8 @@ let entry_on ~row ~name : Pokedex_entry.entry option =
       | _ -> Some Seen)
   | Ok (No_match _) | Error _ -> None
 
-(* A B pressed as the list comes back from an entry is dropped (console B,
-   2026-12-12-02-roamer-catch-testing-4: the list stayed after it), so B
-   again until the contents show. *)
+(* A B pressed as the list comes back from an entry can be dropped (the list
+   stays after it), so B again until the contents show. *)
 let close_presses = 3
 let close_cooldown_ms = 1000
 

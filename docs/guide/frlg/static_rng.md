@@ -53,9 +53,9 @@ Give your trainer ID (TID) and secret ID (SID) via `--options tid=N --options si
 
 On the Switch, `--options max_rare_candies=N` lets a missed catch whose Summary matches several
 RNG states use up to N Rare Candies on it, reading its stats again after each, to tell the states
-apart before calibrating. The pre-flight then wants N Rare Candies in the bag; the soft reset gives
-them back. Without it (0), every state the miss matches counts toward the calibration, and later
-misses settle which one.
+apart before calibrating; it stops early when no level within the rest can tell them apart. The
+pre-flight then wants N Rare Candies in the bag; the soft reset gives them back. Without it (0),
+every state the miss matches counts toward the calibration, and later misses settle which one.
 
 <!-- generated:needs -->
 - 1 free party slot (joining: zapdos in 01-static-rng)

@@ -3,9 +3,9 @@
     new stats rule some states out. The soft reset gives the candies back. Port
     of [refine_calibration_with_rare_candy] (PokemonFRLG_RngLoopRoutines.cpp),
     the candy [use_rare_candy] (PokemonFRLG_RngNavigation.cpp) via
-    {!Rare_candy}. Differs: stats are read from the Summary, not the level-up
-    window; a failed candy decides once on the hits so far, where the C++ also
-    decides again on a repeat search of the same reading. *)
+    {!Rare_candy}. Differs: stats are read from the Summary; a failed candy
+    decides once on the hits so far; no candy is spent when no reachable level
+    tells the states apart ({!Rng_miss_searcher.separating_level}). *)
 
 type game_steps = {
   use_rare_candy : slot:int -> bool;
@@ -48,6 +48,6 @@ val calibrate :
   Frlg_rng.Rng_miss_search.observation ->
   Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate option
 (** {!Rng_miss_calibration.report_and_calibrate}, except that [candies] refine a
-    miss whose hits are not yet one state or one Pokémon
-    ({!Rng_miss_searcher.determined}); the last candy, a failed one or an unread
-    Summary forces the decision. Without [candies], none is used. *)
+    miss not yet one state or Pokémon ({!Rng_miss_searcher.determined}) while a
+    reachable level can split it; the last or a failed candy, an unread Summary
+    or no such level decides. Without [candies], none is used. *)

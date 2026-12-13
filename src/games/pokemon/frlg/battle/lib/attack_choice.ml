@@ -18,12 +18,29 @@ type member = { slot : int; moves : string list }
 type attacker = { slot : int; move_slots : int list }
 type plan = { lead : int list; backups : attacker list }
 
-(* (power, move slot) of each damaging move. *)
+let two_turn_moves =
+  [
+    "dig";
+    "fly";
+    "dive";
+    "bounce";
+    "solar-beam";
+    "sky-attack";
+    "razor-wind";
+    "skull-bash";
+  ]
+
+let is_two_turn slug = List.mem slug two_turn_moves
+
+let effective_power slug (m : Move_powers.move) =
+  if is_two_turn slug then m.power / 2 else m.power
+
+(* (effective power, move slot) of each damaging move. *)
 let damaging_moves table moves =
   List.filter_map
     (fun (i, slug) ->
       match Move_powers.find table slug with
-      | Some m when damaging m -> Some (m.power, i)
+      | Some m when damaging m -> Some (effective_power slug m, i)
       | Some _ | None -> None)
     (List.mapi (fun i slug -> (i, slug)) moves)
 

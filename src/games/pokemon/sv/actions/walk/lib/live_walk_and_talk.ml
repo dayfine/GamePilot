@@ -29,9 +29,13 @@ let probes ~picture (t : Live_overworld.templates) =
 
 let holding_probes ~picture t f = Effects.with_probes (probes ~picture t) f
 
-type memory = Live_minimap_position.memory
+type memory = {
+  position : Live_minimap_position.memory;
+  mutable last_flee_ms : float option;
+}
 
-let memory = Live_minimap_position.memory
+let memory () =
+  { position = Live_minimap_position.memory (); last_flee_ms = None }
 
 (* One reader on a fresh frame, its probes held only for that read. *)
 let fresh_read probes read =
@@ -81,8 +85,8 @@ let read_talk_menu_live ~picture () =
       Some (Talk_menu.on_top_row m))
   |> Option.value ~default:false
 
-(* The battle menu's probes only while timed sticks with a [wild_move] race
-   it: walks' recorded wire logs hold none. *)
+(* The battle menu's probes only while timed sticks with a [wild_move] or a
+   [wild] race it: walks' recorded wire logs hold none. *)
 let race_battle_live ~picture cs ~stop =
   let frame (m : Effects.measurements) : Walk_and_talk_steps.raced_frame =
     { screen = screen_of m; t_ms = m.t_ms; battle_slot = Battle_menu.read m }
@@ -108,7 +112,8 @@ let run ?(memory = memory ()) ~picture ~log t play =
     {
       read_screen;
       read_position =
-        read_position_live ~log ~picture ~memory cache last_map last_pos;
+        read_position_live ~log ~picture ~memory:memory.position cache last_map
+          last_pos;
       read_map_position = read_map_position_live ~log ~picture cache;
       read_north_by_map =
         read_north_by_map_live ~picture cache last_map last_pos;
@@ -124,6 +129,8 @@ let run ?(memory = memory ()) ~picture ~log t play =
       read_talk_menu = read_talk_menu_live ~picture;
       move_to_lead_card = Lead_auto_heal.live_move_to_lead_card;
       read_lead_fainted = Lead_auto_heal.live_read_lead_fainted;
+      last_flee = (fun () -> memory.last_flee_ms);
+      record_flee = (fun ms -> memory.last_flee_ms <- Some ms);
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
       queue = Effects.queue;
       wait_until;

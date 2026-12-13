@@ -20,6 +20,7 @@ type waypoint = Sv_rules.Walk_args.waypoint = {
   stop_radius : float;
   confirm : bool;
   steady : bool;
+  aim : bool;
 }
 [@@deriving show]
 
@@ -39,6 +40,8 @@ type route = Sv_rules.Walk_args.route = {
   start : point option;
   waypoints : waypoint list;
   dash_from_px : float option;
+  start_unread : bool;
+  ride_speed : float option;
 }
 [@@deriving show]
 
@@ -73,12 +76,15 @@ type until = Sv_rules.Walk_args.until =
   | Gym_icon_door of { aim_offset_px : float * float }
 [@@deriving show]
 
+type wild = Sv_rules.Walk_args.wild = Fight of int option | Flee
+[@@deriving show]
+
 type walk = Sv_rules.Walk_args.t = {
   by : travel;
   recenter : bool;
   path : path;
   until : until option;
-  wild_move : int option;
+  wild : wild;
 }
 [@@deriving test_matcher, show]
 
@@ -237,6 +243,7 @@ type action = Sv_rules.Action.t =
       moves : int list;
     }
   | Olive_roll
+  | Esp_training
   | Star_barrage of {
       steps : barrage_step list;
       lets_go_wait_ms : int;
@@ -288,6 +295,30 @@ let refused kind args message _ =
   assert_that (decode kind args)
     (is_error_and_holds (equal_to ~printer:Fun.id (where ^ message)))
 
+(* A route walk's start and whether the plan calls it unread. *)
+let start_decodes args ~start ~start_unread _ =
+  let stated = function
+    | Ok (Walk { path = Route r; _ }) ->
+        Ok (Option.map (fun (p : point) -> (p.x, p.y)) r.start, r.start_unread)
+    | Ok _ -> Error "not a route walk"
+    | Error e -> Error e
+  in
+  assert_that
+    (stated (decode "walk" args))
+    (equal_to ~printer:[%show: ((float * float) option * bool, string) result]
+       (Ok (start, start_unread)))
+
+(* A route walk's stated ride speed. *)
+let ride_speed_decodes args ~ride_speed _ =
+  let stated = function
+    | Ok (Walk { path = Route r; _ }) -> Ok r.ride_speed
+    | Ok _ -> Error "not a route walk"
+    | Error e -> Error e
+  in
+  assert_that
+    (stated (decode "walk" args))
+    (equal_to ~printer:[%show: (float option, string) result] (Ok ride_speed))
+
 (* A fly's route: its map and the cursor's move in px, which the pulses
    follow (Sv_rules.Fly_route). *)
 let fly_measured args ~switch_to ~east_px ~north_px _ =
@@ -330,7 +361,7 @@ let nemona_walk _ =
              ~until:
                (is_some_and
                   (equal_to ~printer:show_until (Dialog Directional_spam_a)))
-             ~wild_move:is_none)))
+             ~wild:(equal_to ~printer:show_wild (Fight None)))))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
@@ -342,7 +373,7 @@ let test_dash_element =
        {
          by = Ride;
          recenter = false;
-         wild_move = None;
+         wild = Fight None;
          path =
            Timed_sticks
              [
@@ -375,7 +406,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 90.; walk_ms = 500 } ];
                until = None;
              });
@@ -385,7 +416,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 242.54; walk_ms = 7000 } ];
                until = Some (Dialog Directional);
              });
@@ -396,7 +427,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 0.; walk_ms = 0 } ];
                until = Some (Dialog Directional);
              });
@@ -412,13 +443,15 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "poco_path";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -427,6 +460,7 @@ let decode_cases =
                            stop_radius = 0.;
                            confirm = false;
                            steady = false;
+                           aim = false;
                          };
                          {
                            name = "cliff";
@@ -434,6 +468,7 @@ let decode_cases =
                            stop_radius = 8.;
                            confirm = false;
                            steady = false;
+                           aim = false;
                          };
                        ];
                    };
@@ -454,13 +489,15 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "glaseado";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -469,6 +506,7 @@ let decode_cases =
                            stop_radius = 0.;
                            confirm = true;
                            steady = false;
+                           aim = false;
                          };
                        ];
                    };
@@ -482,13 +520,15 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "south_province_six";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -497,6 +537,39 @@ let decode_cases =
                            stop_radius = 0.;
                            confirm = false;
                            steady = true;
+                           aim = false;
+                         };
+                       ];
+                   };
+               until = None;
+             });
+    "an aim waypoint decodes"
+    >:: decodes_to "walk"
+          {|{"map": "alfornada", "by": "ride",
+             "route": [{"name": "ridge_mid", "to": [551, 491], "aim": true,
+                        "confirm": true}]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               wild = Fight None;
+               path =
+                 Route
+                   {
+                     map = "alfornada";
+                     start = None;
+                     start_unread = false;
+                     ride_speed = None;
+                     dash_from_px = None;
+                     waypoints =
+                       [
+                         {
+                           name = "ridge_mid";
+                           pin = { x = 551.; y = 491. };
+                           stop_radius = 0.;
+                           confirm = true;
+                           steady = false;
+                           aim = true;
                          };
                        ];
                    };
@@ -511,17 +584,21 @@ let decode_cases =
           {|{"map": "m", "by": "dash",
              "route": [{"name": "a", "to": [1, 2], "steady": true}]}|}
           "\"steady\" waypoints belong with by \"ride\".";
+    "an aim waypoint on foot refused"
+    >:: refused "walk"
+          {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "aim": true}]}|}
+          "\"aim\" waypoints belong with by \"ride\".";
     "a repeated name in a route with a confirm waypoint refused"
     >:: refused "walk"
           {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "confirm": true},
                                    {"name": "a", "to": [3, 4]}]}|}
-          "route names a twice; a route with a confirm waypoint names each \
-           waypoint once.";
+          "route names a twice; a route with a confirm or aim waypoint names \
+           each waypoint once.";
     "a waypoint's unknown field refused"
     >:: refused "walk"
           {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "stop": 1}]}|}
           "route[0].stop is not a waypoint field (name, to, radius, confirm, \
-           steady).";
+           steady, aim).";
     "route without map refused"
     >:: refused "walk" {|{"route": [{"name": "a", "to": [1, 2]}]}|}
           "map is missing.";
@@ -533,13 +610,15 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "mesagoza_cortondo";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -548,6 +627,7 @@ let decode_cases =
                            stop_radius = 0.;
                            confirm = false;
                            steady = false;
+                           aim = false;
                          };
                        ];
                    };
@@ -561,13 +641,15 @@ let decode_cases =
              {
                by = Ride_dash;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "poco_path";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -576,6 +658,7 @@ let decode_cases =
                            stop_radius = 0.;
                            confirm = false;
                            steady = false;
+                           aim = false;
                          };
                        ];
                    };
@@ -595,6 +678,8 @@ let decode_cases =
                      map = "poco_path";
                      start = None;
                      dash_from_px = Some 80.;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -603,11 +688,12 @@ let decode_cases =
                            stop_radius = 0.;
                            confirm = false;
                            steady = false;
+                           aim = false;
                          };
                        ];
                    };
                until = None;
-               wild_move = None;
+               wild = Fight None;
              });
     "dash_from_px by dash refused"
     >:: refused "walk"
@@ -634,7 +720,7 @@ let decode_cases =
              {
                by = Ride_dash;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 90.; walk_ms = 3000 } ];
                until = None;
              });
@@ -668,7 +754,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 0.; walk_ms = 3000 } ];
                until = Some Enter_door;
              });
@@ -678,7 +764,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 225.; walk_ms = 300 } ];
                until = Some Talk_probe;
              });
@@ -689,7 +775,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 10.; walk_ms = 100 } ];
                until = Some Orthworm_in_sight;
              });
@@ -703,7 +789,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 287.; walk_ms = 300 } ];
                until = Some (Gym_icon_door { aim_offset_px = (0., 0.) });
              });
@@ -714,7 +800,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [];
                until = Some (Gym_icon_door { aim_offset_px = (-9., -7.5) });
              });
@@ -740,7 +826,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Sticks
                    [
@@ -762,7 +848,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = true;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
                until = None;
              });
@@ -776,7 +862,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = Some 1;
+               wild = Fight (Some 1);
                path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
                until = None;
              });
@@ -786,13 +872,36 @@ let decode_cases =
     "a wild_move that is not a slot number refused"
     >:: refused "walk" {|{"wild_move": "flamethrower", "legs": [[0, 500]]}|}
           "wild_move must be a move slot, 0 to 3.";
+    "a walk that runs from its wild battles"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "wild": "flee", "legs": [[48.0, 2700]]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               wild = Flee;
+               path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
+               until = None;
+             });
+    "a wild other than flee refused"
+    >:: refused "walk" {|{"wild": "fight", "legs": [[0, 500]]}|}
+          "wild must be \"flee\".";
+    "a wild give_up refused, as any unknown word"
+    >:: refused "walk" {|{"wild": "give_up", "legs": [[0, 500]]}|}
+          "wild must be \"flee\".";
+    "a wild that is not a string refused"
+    >:: refused "walk" {|{"wild": true, "legs": [[0, 500]]}|}
+          "wild must be \"flee\".";
+    "a wild and a wild_move together refused"
+    >:: refused "walk" {|{"wild": "flee", "wild_move": 1, "legs": [[0, 500]]}|}
+          "wild takes no wild_move beside it.";
     "on_foot named"
     >:: decodes_to "walk" {|{"by": "on_foot", "legs": [[0, 500]]}|}
           (Walk
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [ { angle_deg = 0.; walk_ms = 500 } ];
                until = None;
              });
@@ -817,7 +926,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [];
                until =
                  Some (Dialog_race { mode = Directional; stick = (0., 1.) });
@@ -829,7 +938,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path = Legs [];
                until =
                  Some (Dialog_race { mode = Directional; stick = (0., -1.) });
@@ -855,7 +964,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Timed_sticks
                    [
@@ -885,7 +994,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Timed_sticks
                    [
@@ -923,7 +1032,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Sticks
                    [
@@ -954,7 +1063,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Sticks
                    [
@@ -1010,7 +1119,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Sticks
                    [
@@ -1033,7 +1142,7 @@ let decode_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Sticks
                    (List.map
@@ -1110,6 +1219,7 @@ let decode_cases =
     "ensure_overworld" >:: decodes_to "ensure_overworld" {|{}|} Ensure_overworld;
     "dismount" >:: decodes_to "dismount" {|{}|} Dismount;
     "olive_roll" >:: decodes_to "olive_roll" {|{}|} Olive_roll;
+    "esp_training" >:: decodes_to "esp_training" {|{}|} Esp_training;
     "trainer_battle default heal_max_uses and terastallize"
     >:: decodes_to "trainer_battle" {|{}|}
           (Trainer_battle
@@ -1500,7 +1610,7 @@ let catch_tutorial_plan _ =
                  {
                    by = On_foot;
                    recenter = false;
-                   wild_move = None;
+                   wild = Fight None;
                    path =
                      Legs
                        [
@@ -1525,7 +1635,7 @@ let enter_door_case =
            {
              by = On_foot;
              recenter = false;
-             wild_move = None;
+             wild = Fight None;
              path = Legs [ { angle_deg = 195.0; walk_ms = 0 } ];
              until = Some Enter_door;
            })
@@ -1538,7 +1648,7 @@ let gym_icon_door_text_case =
        {
          by = On_foot;
          recenter = false;
-         wild_move = None;
+         wild = Fight None;
          path = Legs [];
          until = Some (Gym_icon_door { aim_offset_px = (-9., -5.5) });
        })
@@ -1554,13 +1664,15 @@ let battle_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "west_province_one";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -1569,6 +1681,7 @@ let battle_cases =
                            stop_radius = 0.;
                            confirm = false;
                            steady = false;
+                           aim = false;
                          };
                        ];
                    };
@@ -1582,13 +1695,15 @@ let battle_cases =
              {
                by = Ride;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "west_province_one";
                      start = Some { x = 606.; y = 908. };
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -1597,6 +1712,7 @@ let battle_cases =
                            stop_radius = 0.;
                            confirm = false;
                            steady = false;
+                           aim = false;
                          };
                        ];
                    };
@@ -1606,6 +1722,71 @@ let battle_cases =
     >:: refused "walk"
           {|{"map": "m", "start": [1], "route": [{"name": "a", "to": [1, 2]}]}|}
           "start must be [x, y] numbers.";
+    "a start with no start_unread is read"
+    >:: start_decodes
+          {|{"map": "m", "start": [3, 4], "route": [{"name": "a", "to": [1, 2]}]}|}
+          ~start:(Some (3., 4.))
+          ~start_unread:false;
+    "an unread start decodes"
+    >:: start_decodes
+          {|{"map": "m", "start": [3, 4], "start_unread": true,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          ~start:(Some (3., 4.))
+          ~start_unread:true;
+    "start_unread false decodes as a read start"
+    >:: start_decodes
+          {|{"map": "m", "start": [3, 4], "start_unread": false,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          ~start:(Some (3., 4.))
+          ~start_unread:false;
+    "start_unread with no start refused"
+    >:: refused "walk"
+          {|{"map": "m", "start_unread": true,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "start_unread needs a start.";
+    "a start_unread that is not a boolean refused"
+    >:: refused "walk"
+          {|{"map": "m", "start": [3, 4], "start_unread": "yes",
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "start_unread must be true or false.";
+    "a ride's ride_speed decodes"
+    >:: ride_speed_decodes
+          {|{"map": "m", "by": "ride", "ride_speed": 10.5,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          ~ride_speed:(Some 10.5);
+    "ride_speed by dash refused"
+    >:: refused "walk"
+          {|{"map": "m", "by": "dash", "ride_speed": 18,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "\"ride_speed\" belongs with by \"ride\".";
+    "ride_speed beside dash_from_px refused"
+    >:: refused "walk"
+          {|{"map": "m", "by": "ride", "ride_speed": 10, "dash_from_px": 80,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "give only one of \"ride_speed\" and \"dash_from_px\".";
+    "a ride with no ride_speed has none"
+    >:: ride_speed_decodes
+          {|{"map": "m", "by": "ride", "route": [{"name": "a", "to": [1, 2]}]}|}
+          ~ride_speed:None;
+    "ride_speed on foot refused"
+    >:: refused "walk"
+          {|{"map": "m", "ride_speed": 10,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "\"ride_speed\" belongs with by \"ride\".";
+    "ride_speed on legs refused"
+    >:: refused "walk"
+          {|{"by": "ride", "ride_speed": 10, "legs": [[90, 3000]]}|}
+          "\"ride_speed\" needs a \"route\".";
+    "a ride_speed of 0 refused"
+    >:: refused "walk"
+          {|{"map": "m", "by": "ride", "ride_speed": 0,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "ride_speed must be a positive number.";
+    "a ride_speed that is not a number refused"
+    >:: refused "walk"
+          {|{"map": "m", "by": "ride", "ride_speed": "slow",
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "ride_speed must be a positive number.";
     "legs into a battle refused"
     >:: refused "walk" {|{"legs": [[0, 500]], "end": "battle"}|}
           "\"end\": \"battle\" needs a \"route\".";
@@ -1919,13 +2100,15 @@ let dialog_if_any_cases =
              {
                by = On_foot;
                recenter = false;
-               wild_move = None;
+               wild = Fight None;
                path =
                  Route
                    {
                      map = "m";
                      start = None;
                      dash_from_px = None;
+                     start_unread = false;
+                     ride_speed = None;
                      waypoints =
                        [
                          {
@@ -1934,6 +2117,7 @@ let dialog_if_any_cases =
                            stop_radius = 0.;
                            confirm = true;
                            steady = false;
+                           aim = false;
                          };
                        ];
                    };

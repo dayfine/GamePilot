@@ -195,11 +195,25 @@ let check_dash_from ~where args ~by path =
       F.error "%s\"dash_from_px\" needs a \"route\"." where
   | Ride -> Ok ()
 
+(* On foot there is no mount whose speed to state, and a dash goes at its
+   own speed, as a [dash_from_px] move does; only a route sizes holds from
+   distances. *)
+let check_ride_speed ~where args ~by path =
+  match by with
+  | _ when not (has_field "ride_speed" args) -> Ok ()
+  | On_foot | Ride_dash ->
+      F.error "%s\"ride_speed\" belongs with by \"ride\"." where
+  | Ride when not (is_route path) ->
+      F.error "%s\"ride_speed\" needs a \"route\"." where
+  | Ride when has_field "dash_from_px" args ->
+      F.error "%sgive only one of \"ride_speed\" and \"dash_from_px\"." where
+  | Ride -> Ok ()
+
 (* Every field a walk may give. *)
 let walk_fields =
   String.split_on_char ' '
-    "legs route sticks timed_sticks by recenter map start dash_from_px end \
-     mode stick aim_offset_px wild_move"
+    "legs route sticks timed_sticks by recenter map start start_unread \
+     dash_from_px ride_speed end mode stick aim_offset_px wild_move wild"
 
 let walk ~where args =
   let* () = known_fields_only ~where walk_fields args in
@@ -207,7 +221,7 @@ let walk ~where args =
   let* recenter = F.bool_or ~where ~default:false "recenter" args in
   let* path = path ~where args in
   let* until = until ~where args in
-  let* wild_move = Move_slots_decode.wild_move ~where args in
+  let* wild = Move_slots_decode.wild ~where args in
   match (by, until) with
   (* A ride into a scene that starts by itself on arrival would want an end
      kind for a trigger scene, not a ride that ends in a dialog. *)
@@ -232,5 +246,7 @@ let walk ~where args =
       F.error "%sby \"dash\" needs \"legs\" or a \"route\"." where
   | _ ->
       let* () = check_dash_from ~where args ~by path in
-      let+ () = Route_path_decode.check_steady ~where ~by path in
-      { by; recenter; path; until; wild_move }
+      let* () = check_ride_speed ~where args ~by path in
+      let* () = Route_path_decode.check_steady ~where ~by path in
+      let+ () = Route_path_decode.check_aim ~where ~by path in
+      { by; recenter; path; until; wild }

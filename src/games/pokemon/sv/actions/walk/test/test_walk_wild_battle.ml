@@ -64,11 +64,10 @@ let overworld = { blank with overworld = true }
 (* The overworld back for good: on every look of the fight's 1 s hold. *)
 let back = List.init 5 (fun _ -> overworld)
 
-let fake_game_steps frames =
+let fake_game_steps ?(clock = ref 0.) ?(fled = ref None) frames =
   let frames = ref frames in
   let pressed = ref [] in
   let lines = ref [] in
-  let clock = ref 0. in
   let current () = List.hd !frames in
   let advance ~a ~b ~down =
     match !frames with
@@ -155,6 +154,8 @@ let fake_game_steps frames =
               Ok ());
           read_lead_fainted = (fun () -> (current ()).lead_fainted);
         };
+      last_flee = (fun () -> !fled);
+      record_flee = (fun ms -> fled := Some ms);
       submit;
       now = (fun () -> !clock);
       failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
@@ -166,7 +167,7 @@ let fake_game_steps frames =
 let check ?(ride = false) ?wild_move frames =
   let steps, pressed, lines = fake_game_steps frames in
   let res =
-    WB.check_interrupt steps ~wild_move ~ride ~expect_talk:false ()
+    WB.check_interrupt steps ~wild:(Fight wild_move) ~ride ~expect_talk:false ()
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
   (res, pressed (), lines ())
@@ -177,6 +178,17 @@ let first n l = List.filteri (fun i _ -> i < n) l
 let after n l = List.filteri (fun i _ -> i >= n) l
 let no_waits = List.filter (fun b -> b <> "wait")
 let logged line lines = assert_that (List.mem line lines) (equal_to true)
+
+(* One wild battle met under the walk's [wild] policy, on the clock given and
+   with the checkpoint run's last flee in [fled] (a later battle of the same
+   run shares both). *)
+let meet ?clock ?fled wild frames =
+  let steps, pressed, lines = fake_game_steps ?clock ?fled frames in
+  let res =
+    WB.check_interrupt steps ~wild ~ride:true ~expect_talk:false ()
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  (res, no_waits (pressed ()), lines ())
 
 let test_wins_in_one_turn _ =
   let res, pressed, lines =
@@ -341,7 +353,7 @@ let late_evolution =
 let test_late_evolution_is_not_the_talk _ =
   let steps, pressed, _ = fake_game_steps late_evolution in
   let look () =
-    WB.check_interrupt steps ~wild_move:None ~ride:false ~expect_talk:true ()
+    WB.check_interrupt steps ~wild:(Fight None) ~ride:false ~expect_talk:true ()
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
   assert_that (look ()) battle_over;
@@ -365,7 +377,7 @@ let test_no_dialog_resumes_after_3_s _ =
     s
   in
   let res =
-    WB.check_interrupt { steps with read_screen } ~wild_move:None ~ride:true
+    WB.check_interrupt { steps with read_screen } ~wild:(Fight None) ~ride:true
       ~expect_talk:false ()
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
@@ -381,7 +393,7 @@ let walk_on steps =
     (List.init 8 (fun _ -> [ Wire.Wait { wait_ms = 400 } ]))
 
 let look_on_ride steps =
-  WB.check_interrupt steps ~wild_move:None ~ride:true ~expect_talk:false ()
+  WB.check_interrupt steps ~wild:(Fight None) ~ride:true ~expect_talk:false ()
   |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
 
 (* 05.11's rides: an evolution's "Oh!?" 3.6-5.6 s after the win, over the
@@ -429,7 +441,7 @@ let intro_then_battle =
 let look_for_talk frames =
   let steps, pressed, _ = fake_game_steps frames in
   let res =
-    WB.check_interrupt steps ~wild_move:None ~ride:false ~expect_talk:true ()
+    WB.check_interrupt steps ~wild:(Fight None) ~ride:false ~expect_talk:true ()
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
   (res, pressed ())
@@ -522,6 +534,75 @@ let test_flees_after_three_turns _ =
   assert_that (first three_turns pressed) (buttons (turns 3));
   assert_that (after three_turns pressed) (buttons [ "Up"; "A" ]);
   logged "wild battle not won in 3 turns; fleeing." lines
+
+(* Up from Fight wraps to Run, then A: a flee's presses. *)
+let run_frames = [ menu 0; menu 3; overworld ]
+let run_presses = [ "Up"; "A" ]
+let ms_after_flee clock ms = clock := !clock +. ms
+
+(* "wild": "flee": Run at once, no move tried, and the walk goes on. *)
+let test_flee_policy_runs_at_once _ =
+  let res, pressed, lines = meet Flee run_frames in
+  assert_that res battle_over;
+  assert_that pressed (buttons run_presses);
+  logged "wild battle interrupted the walk; fleeing." lines
+
+(* The Pokémon run from starts the next battle: within 15 s of the flee it is
+   fought on the cursor's move, not run from again. *)
+let test_battle_soon_after_a_flee_is_fought _ =
+  let clock = ref 0. and fled = ref None in
+  let res, _, _ = meet ~clock ~fled Flee run_frames in
+  assert_that res battle_over;
+  ms_after_flee clock 14_000.;
+  let res, pressed, lines =
+    meet ~clock ~fled Flee ([ menu 0; moves; blank; dialog ] @ back)
+  in
+  assert_that res battle_over;
+  assert_that (first 3 pressed) (buttons turn_presses);
+  logged "wild battle again soon after a flee; fighting it off." lines;
+  logged "won wild battle in 1 turn(s); back in the overworld." lines
+
+(* Past the 15 s the battle is another Pokémon's: run from again. *)
+let test_battle_long_after_a_flee_is_fled _ =
+  let clock = ref 0. and fled = ref None in
+  let res, _, _ = meet ~clock ~fled Flee run_frames in
+  assert_that res battle_over;
+  ms_after_flee clock 15_000.;
+  let res, pressed, lines = meet ~clock ~fled Flee run_frames in
+  assert_that res battle_over;
+  assert_that pressed (buttons run_presses);
+  logged "wild battle interrupted the walk; fleeing." lines
+
+(* The last flee is one checkpoint run's: another run's battle is run from,
+   whatever its clock reads. *)
+let test_another_runs_flee_does_not_count _ =
+  let clock = ref 0. in
+  let res, _, _ = meet ~clock ~fled:(ref None) Flee run_frames in
+  assert_that res battle_over;
+  let res, pressed, lines = meet ~clock ~fled:(ref None) Flee run_frames in
+  assert_that res battle_over;
+  assert_that pressed (buttons run_presses);
+  logged "wild battle interrupted the walk; fleeing." lines
+
+(* A [wild_move] walk fights right after another walk's flee: the 15 s rule
+   is the flee policy's alone. *)
+let test_wild_move_fights_soon_after_a_flee _ =
+  let clock = ref 0. and fled = ref None in
+  let res, _, _ = meet ~clock ~fled Flee run_frames in
+  assert_that res battle_over;
+  let res, pressed, lines =
+    meet ~clock ~fled (Fight (Some 1))
+      [
+        menu 0;
+        { blank with move = Some 0; until_down = true };
+        { blank with move = Some 1 };
+        dialog;
+        overworld;
+      ]
+  in
+  assert_that res battle_over;
+  assert_that (first 4 pressed) (buttons [ "A"; "Down"; "A"; "B" ]);
+  logged "wild battle interrupted the walk; fighting." lines
 
 let test_dialog_on_the_walk_gets_a _ =
   let over_overworld = { overworld with dialog = true } in
@@ -1120,4 +1201,13 @@ let () =
            >:: test_trapped_flee_runs_three_times;
            "a trapped flee fights on with Tackle"
            >:: test_trapped_flee_fights_with_tackle;
+           "wild flee: Run at once" >:: test_flee_policy_runs_at_once;
+           "wild flee: a battle within 15 s of a flee is fought"
+           >:: test_battle_soon_after_a_flee_is_fought;
+           "wild flee: a battle 15 s after a flee is fled"
+           >:: test_battle_long_after_a_flee_is_fled;
+           "wild flee: another checkpoint run's flee does not count"
+           >:: test_another_runs_flee_does_not_count;
+           "a wild_move fights soon after another walk's flee"
+           >:: test_wild_move_fights_soon_after_a_flee;
          ])

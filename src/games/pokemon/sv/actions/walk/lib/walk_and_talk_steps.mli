@@ -90,6 +90,10 @@ type game_steps = {
   read_lead_fainted : unit -> bool option;
       (** {!Sv_readers.Main_menu.party_fainted} of the lead's card on a fresh
           frame, after that Auto Heal. *)
+  last_flee : unit -> float option;
+      (** When a walk of this checkpoint run last ran from a wild battle, on
+          [now]'s clock ({!Wild_battle_policy}); [None] before the first. *)
+  record_flee : float -> unit;  (** Keeps that time for [last_flee]. *)
   submit : Wire.command list -> unit;
   queue : Wire.command list -> unit;
       (** {!Effects.queue}: returns once the daemon took the commands. *)
@@ -102,7 +106,7 @@ type game_steps = {
   race_battle : Wire.command list -> stop:(raced_frame -> bool) -> bool;
       (** [race] with {!Sv_readers.Battle_menu}'s probes held for the batch, so
           [stop] sees each frame's battle menu and time: only timed sticks with
-          a [wild_move] race it ({!Timed_sticks}). *)
+          a [wild_move] or a [wild] race it ({!Timed_sticks}). *)
   on_land : map:string -> Stick_walk.Map_leg.point -> bool option;
       (** Whether [map]'s reference shows land at the point
           ({!Sv_readers.Map_ground}); [None] off the map or with no map. A
@@ -162,15 +166,16 @@ val map_walk_steps :
   dash_from_px:float option ->
   expect_talk:bool ->
   until:Sv_rules.Walk_args.until option ->
-  wild_move:int option ->
+  wild:Sv_rules.Walk_args.wild ->
   Map_walk.game_steps
-(** The steps of a waypoint route on [map] ({!Map_walk}): wild battles fought on
-    the way, none when the walk ends in a battle ({!Battle_start}). *)
+(** The steps of a waypoint route on [map] ({!Map_walk}): wild battles met as
+    [wild] says on the way, none when the walk ends in a battle
+    ({!Battle_start}). *)
 
 val retry_on_wild_battle :
   game_steps ->
   name:string ->
-  wild_move:int option ->
+  wild:Sv_rules.Walk_args.wild ->
   (unit -> (unit, Engine_run.Failure.cause) result) ->
   (unit, Engine_run.Failure.cause) result
 (** {!Walk_wild_battle.retry_over_battle}, over at most 3 wild battles. *)
@@ -180,7 +185,7 @@ val hold_steps :
   name:string ->
   by:Sv_rules.Walk_args.travel ->
   until:Sv_rules.Walk_args.until option ->
-  wild_move:int option ->
+  wild:Sv_rules.Walk_args.wild ->
   face_heading:(unit -> (unit, Engine_run.Failure.cause) result) ->
   Timed_hold.game_steps
 (** The steps of a mounted timed hold ({!Timed_hold.hold}). *)
@@ -190,11 +195,14 @@ val timed_sticks_steps :
   name:string ->
   by:Sv_rules.Walk_args.travel ->
   until:Sv_rules.Walk_args.until option ->
-  wild_move:int option ->
+  wild:Sv_rules.Walk_args.wild ->
   Timed_sticks.game_steps
 (** The steps of timed sticks raced against a wild battle's action menu
-    ({!Timed_sticks.play}): wild battles fought with [wild_move]. *)
+    ({!Timed_sticks.play}): wild battles met as [wild] says. *)
 
 val end_steps :
-  game_steps -> name:string -> wild_move:int option -> Walk_end.game_steps
+  game_steps ->
+  name:string ->
+  wild:Sv_rules.Walk_args.wild ->
+  Walk_end.game_steps
 (** The steps of a walk's end ({!Walk_end.finish}). *)

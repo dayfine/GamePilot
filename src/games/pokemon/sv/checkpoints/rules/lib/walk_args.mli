@@ -42,9 +42,15 @@ type waypoint = {
           on a narrow stretch (a ridge over the sea) and is ridden steadily, in
           short slow holds from reads that agree and lie on the route
           ([Sv_walk.Steady_ride]). *)
+  aim : bool;
+      (** A plan's ["aim": true] on a ride: a straight hold into this waypoint,
+          no minimap correction; aim points in a row, up to a confirm one, share
+          one hold with no camera turn. A confirm reads the map and aims again
+          until the read is within its radius (12 px at least). *)
 }
 (** One waypoint of a route: its label, map point, optional stop radius, whether
-    its arrival must be confirmed, and whether it is ridden steadily. *)
+    its arrival must be confirmed, and whether it is ridden steadily or aimed.
+*)
 
 (** How the player travels on a walk (a plan's [by]): the walk mounts or
     dismounts Koraidon/Miraidon as needed before moving. *)
@@ -76,6 +82,16 @@ type route = {
           [Dash]) when the route left to its next stop (a confirm waypoint or
           the end) is this many minimap px or more, a held move when it is.
           [None]: rides. GamePilot's own; the fork's walks do not dash. *)
+  start_unread : bool;
+      (** A plan's ["start_unread": true]: [start] is where no reader sees the
+          player (icons over the minimap, a cave roof), so the walk takes it as
+          given and makes no first read; a later read or confirm waypoint proves
+          the place. *)
+  ride_speed : float option;
+      (** A plan's ["ride_speed"] on a ride with no [dash_from_px]: the mount's
+          speed here in minimap px per second, at which the route's steered
+          runs, held walks and aim holds are sized and reckoned (a steady
+          stretch keeps its own). [None]: the usual ({!Sv_walk.Map_walk}). *)
 }
 (** A closed-loop waypoint route on a reference map. *)
 
@@ -137,6 +153,19 @@ type until =
           the door's fade. Reads only Glaseado's Ice badge today
           ({!Sv_readers.Minimap_gym_icon}). GamePilot's own. *)
 
+(** What a walk does with a wild battle that interrupts it. *)
+type wild =
+  | Fight of int option
+      (** A plan's ["wild_move"]: the move slot (0..3) the battle fights with
+          first, then the slots after it up to 3 as each is refused, never
+          lower. [None], the default: A on the cursor's move, where SV puts it
+          (slot 0 when a battle starts, else last turn's move). *)
+  | Flee
+      (** A plan's ["wild": "flee"]: Run at once, for a stretch whose wild
+          Pokémon are many and not worth the PP; a battle that starts soon after
+          a flee is fought, as the Pokémon fled from stays beside the player
+          ({!Sv_walk.Wild_battle_policy}). *)
+
 type t = {
   by : travel;  (** How the whole walk travels. *)
   recenter : bool;
@@ -145,12 +174,7 @@ type t = {
           [false]. *)
   path : path;  (** Timed legs, a waypoint route, or stick moves. *)
   until : until option;  (** [None]: the path alone. *)
-  wild_move : int option;
-      (** A plan's ["wild_move"]: the move slot (0..3) a wild battle met on the
-          walk fights with first, then the slots after it up to 3 as each is
-          refused, never lower. [None], the default: A on the cursor's move,
-          where SV puts it (slot 0 when a battle starts, else last turn's move).
-      *)
+  wild : wild;  (** How a wild battle met on the walk ends. *)
 }
 (** A walk event's args. *)
 
@@ -190,4 +214,4 @@ val mode_of_name : string -> mode option
 val to_string : t -> string
 (** Human-readable summary of the walk: ["by ride"] or ["by dash"] when it
     rides, ["recenter"] when it recenters, its legs, route or sticks, then its
-    end and mode, then ["wild_move N"] when it names one. *)
+    end and mode, then ["wild_move N"] or ["wild flee"] when it names one. *)

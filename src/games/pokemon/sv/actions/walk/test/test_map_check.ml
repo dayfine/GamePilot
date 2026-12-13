@@ -1,7 +1,8 @@
 (* Map_check.read: Y opens the map, read at once (no watch for a tutorial page
    that does not show), a tutorial page that reads is turned, a rotating view is clicked fixed, ZR, the
    window read up to three times, stopping at the first read that reaches
-   Map_position.min_score or is a low read near the hint, or at a read that
+   Map_position.min_score or is a low read near the hint (or a fair one
+   inside the searched window), or at a read that
    repeats the one before, then B back to the overworld; the map is closed whatever the read. A map
    that never opens fails as map_failed, one that stays rotating as
    map_failed after closing, and reads all under the threshold as
@@ -88,20 +89,21 @@ let test_reads_and_closes _ =
   let steps, pressed, stage = fake_game ~scores:[ 0.94 ] () in
   assert_that (read steps)
     (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }));
-  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; ZR; B ]);
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; ZR; ZR; B ]);
   assert_bool "back in the overworld" (!stage = Overworld)
 
 let test_rotating_view_clicked_fixed _ =
   let steps, pressed, _ = fake_game ~view:Rotating ~scores:[ 0.94 ] () in
   assert_that (read steps) is_ok;
-  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; RStick; ZR; B ])
+  assert_that (pressed ())
+    (equal_to ~printer:buttons [ Wire.Y; RStick; ZR; ZR; B ])
 
 let test_tutorial_page_turned _ =
   let steps, pressed, _ = fake_game ~view:Tutorial ~scores:[ 0.94 ] () in
   assert_that (read steps) is_ok;
-  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; ZR; B ])
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; ZR; ZR; B ])
 
-(* When ZR is pressed, on the fake clock. *)
+(* When ZR is first pressed, on the fake clock. *)
 let zr_at (steps : MC.game_steps) =
   let at = ref None in
   let has_zr = function
@@ -109,7 +111,8 @@ let zr_at (steps : MC.game_steps) =
     | Wire.Wait _ -> false
   in
   let submit commands =
-    if List.exists has_zr commands then at := Some (steps.menu.now ());
+    if List.exists has_zr commands && Option.is_none !at then
+      at := Some (steps.menu.now ());
     steps.menu.submit commands
   in
   ({ steps with menu = { steps.menu with submit } }, at)
@@ -146,9 +149,34 @@ let test_band_edge_read_near_the_hint_stands _ =
     (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }))
 
 let test_low_read_far_from_the_hint_fails _ =
-  let steps, _, _ = fake_game ~scores:[ 0.6; 0.6; 0.6 ] () in
+  let steps, _, _ = fake_game ~scores:[ 0.42; 0.42; 0.42 ] () in
   assert_that
     (MC.read steps ~around:({ x = 140.; y = 200. }, 150.)
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
+    (is_error_and_holds (equal_to "map_position_not_read"))
+
+(* 12.02 (Violet): an aim's ride a rock stopped short read 0.88 where it
+   stood, 60 px from the middle of its leg; a read of 0.45 or more stands
+   anywhere in the searched window, never outside it. *)
+let test_window_read_far_from_the_hint_stands _ =
+  let steps, _, _ = fake_game ~scores:[ 0.6; 0.6; 0.6 ] () in
+  assert_that
+    (MC.read steps ~around:({ x = 160.; y = 200. }, 80.)
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
+    (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }))
+
+(* A cave's plain map reads the right place under 0.55. *)
+let test_window_read_at_the_least_score_stands _ =
+  let steps, _, _ = fake_game ~scores:[ 0.45; 0.45; 0.45 ] () in
+  assert_that
+    (MC.read steps ~around:({ x = 160.; y = 200. }, 80.)
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
+    (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }))
+
+let test_window_read_outside_the_window_fails _ =
+  let steps, _, _ = fake_game ~scores:[ 0.6; 0.6; 0.6 ] () in
+  assert_that
+    (MC.read steps ~around:({ x = 160.; y = 200. }, 50.)
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
     (is_error_and_holds (equal_to "map_position_not_read"))
 
@@ -219,11 +247,11 @@ let test_battle_after_y_gets_no_second_y _ =
    its menu failed the walk as overworld_failed. *)
 let test_battle_as_the_map_closes_gets_no_more_b _ =
   let steps, pressed, _ =
-    fake_game ~battle_after_presses:3 ~scores:[ 0.94 ] ()
+    fake_game ~battle_after_presses:4 ~scores:[ 0.94 ] ()
   in
   assert_that (read steps)
     (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }));
-  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; ZR; B ])
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; ZR; ZR; B ])
 
 let () =
   run_test_tt_main
@@ -244,6 +272,12 @@ let () =
            >:: test_band_edge_read_near_the_hint_stands;
            "a low read far from the hint fails"
            >:: test_low_read_far_from_the_hint_fails;
+           "a window read far from the hint stands"
+           >:: test_window_read_far_from_the_hint_stands;
+           "a window read at the least score stands"
+           >:: test_window_read_at_the_least_score_stands;
+           "a window read outside the window fails"
+           >:: test_window_read_outside_the_window_fails;
            "a good read ends the reads" >:: test_good_read_ends_the_reads;
            "a low read near the hint ends the reads"
            >:: test_low_read_near_the_hint_ends_the_reads;

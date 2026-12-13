@@ -233,14 +233,14 @@ let game_action ~options stocks ~where action args acc =
 (* Each step of --options evolve uses its item on what the step before made. *)
 let evolve_catch ~options ~where args acc =
   let step (acc, from) (s : A.Evolve_catch.step) =
-    ( evolve ~into:s.into (A.Evolve_catch.item s.by) "evolve_catch" acc from,
+    let use item = evolve ~into:s.into item "evolve_catch" acc from in
+    ( Option.fold ~none:acc ~some:use (A.Evolve_catch.item s.by),
       A.Action_args.Species s.into )
   in
-  let read = A.Action_args.member ?options:None in
   match A.Evolve_catch.of_options options with
   | Error e -> Error (where ^ e)
   | Ok steps ->
-      A.Action_args.decode ~action:"evolve_catch" read args
+      A.Action_args.(decode ~action:"evolve_catch" (member ?options:None) args)
       |> Result.map_error (decode_error ~where)
       |> Result.map (fun m -> fst (List.fold_left step (acc, m) steps))
 

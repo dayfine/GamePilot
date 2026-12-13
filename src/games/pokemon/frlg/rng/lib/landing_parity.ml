@@ -1,4 +1,9 @@
-(* The parity a sequence's misses keep landing on (see the .mli). *)
+(* The parity a sequence's misses keep landing on. The in-game wait runs at
+   two advances per frame ({!Rng_timings.switch}'s ingame_advances_per_frame),
+   so landings can keep one parity whatever the in-game or CSF offset. A miss
+   counts when it landed an odd number of advances off its aim. The fork's
+   PokemonFRLG_RngCalibration.cpp and PokemonFRLG_WildRng.cpp have no parity
+   filter. *)
 
 type parity = Even | Odd
 type t = { parity : parity; misses : int }
