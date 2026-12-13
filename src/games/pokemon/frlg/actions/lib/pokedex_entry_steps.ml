@@ -88,11 +88,18 @@ let close_list ~log () =
   M.close "the Start menu" Start_menu.start_menu_open;
   M.settle_back ~label:"pokedex" ~log
 
+let hold_right_ms = 4000
+let hold_right () =
+  ignore
+    (Effects.submit
+       [ M.hold ~hold_ms:hold_right_ms ~cooldown_ms:settle_ms Wire.Right ])
+
 let make ?(national = false) ~log () : Pokedex_entry.game_steps =
   {
     open_list = open_list ~national;
     look;
     tap = (fun button -> M.taps button 1);
+    hold_right;
     entry_on;
     close_list = close_list ~log;
     log;

@@ -43,6 +43,7 @@ type save = {
   caught : int list;
   lose : int;
   reads : bool;
+  hold_pages : int;
 }
 
 let fake_game_steps save calls : Pokedex_entry.game_steps =
@@ -60,6 +61,12 @@ let fake_game_steps save calls : Pokedex_entry.game_steps =
         incr taps;
         if save.lose = 0 || !taps mod save.lose <> 0 then
           move l ~count:save.highest b);
+    hold_right =
+      (fun () ->
+        call "hold";
+        for _ = 1 to save.hold_pages do
+          move l ~count:save.highest Wire.Right
+        done);
     entry_on =
       (fun ~row ~name ->
         let n = number_at row in
@@ -79,6 +86,7 @@ let save =
     caught = [ 7 ];
     lose = 0;
     reads = true;
+    hold_pages = 17;
   }
 
 let read save ~number ~name =
@@ -107,6 +115,16 @@ let entry_cases =
       "error: No130's row shows neither MAGIKARP nor dashes" );
     ( "No243 on the national list, every third tap lost",
       ( { save with highest = 251; seen = [ (243, "RAIKOU") ]; lose = 3 },
+        243,
+        "RAIKOU" ),
+      "seen" );
+    ( "No243 after a hold that paged 18 times",
+      ( { save with highest = 251; seen = [ (243, "RAIKOU") ]; hold_pages = 18 },
+        243,
+        "RAIKOU" ),
+      "seen" );
+    ( "No243 after a hold that paged 17 times",
+      ( { save with highest = 251; seen = [ (243, "RAIKOU") ]; hold_pages = 17 },
         243,
         "RAIKOU" ),
       "seen" );

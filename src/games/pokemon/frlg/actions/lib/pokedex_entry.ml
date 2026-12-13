@@ -11,6 +11,7 @@ type game_steps = {
   open_list : unit -> unit;
   look : unit -> shown option;
   tap : Wire.button -> unit;
+  hold_right : unit -> unit;
   entry_on : row:int -> name:string -> entry option;
   close_list : unit -> unit;
   log : string -> unit;
@@ -22,6 +23,11 @@ type game_steps = {
 let kanto_count = 151
 let page = 9
 let max_taps = 60
+
+(* RIGHT held 4 s pages 17 or 18 times on console B (2026-12-12, from No001:
+   No154, No154, No163, No163); a long way off, one hold first, and the taps
+   finish from the number read. *)
+let hold_min_pages = 19
 let max_still = 2
 
 let number_of species slug =
@@ -52,6 +58,9 @@ let rec seek steps ~number ~taps ~still last =
       if shown.number < number && still >= max_still then Ok None
       else if taps >= max_taps then
         Error (Printf.sprintf "No%03d not reached in %d taps" number max_taps)
+      else if taps = 0 && number - shown.number >= hold_min_pages * page then (
+        steps.hold_right ();
+        seek steps ~number ~taps:1 ~still:0 (Some shown.number))
       else (
         steps.tap (direction ~from:shown.number ~target:number);
         seek steps ~number ~taps:(taps + 1) ~still (Some shown.number))

@@ -25,6 +25,9 @@ type game_steps = {
   look : unit -> shown option;
       (** The arrow and its number; [None] when they do not read. *)
   tap : Wire.button -> unit;  (** One D-pad tap on the list. *)
+  hold_right : unit -> unit;
+      (** RIGHT held long enough to page 17 or 18 times; the read's first move
+          when the number is 19 pages or more below the arrow. *)
   entry_on : row:int -> name:string -> entry option;
       (** The shown row's entry for the species of this name: its name or the
           dashes, and the caught mark; [None] when the row shows neither. *)
