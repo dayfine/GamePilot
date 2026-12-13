@@ -50,7 +50,7 @@ type until =
   | Orthworm_in_sight
   | Gym_icon_door of { aim_offset_px : float * float }
 
-type wild = Fight of int option | Flee
+type wild = Fight of int option | Flee | Abort
 
 type t = {
   by : travel;
@@ -161,6 +161,7 @@ let wild_words = function
   | Fight None -> []
   | Fight (Some slot) -> [ Printf.sprintf "wild_move %d" slot ]
   | Flee -> [ "wild flee" ]
+  | Abort -> [ "wild abort" ]
 
 let to_string { by; recenter; path; until; wild } =
   String.concat " "

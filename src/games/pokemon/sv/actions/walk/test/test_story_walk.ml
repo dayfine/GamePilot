@@ -992,6 +992,18 @@ let mount_refused _ =
   assert_that (squash !sent)
     (equal_to ~printer:sent_printer (menu_read @ [ mount; B ]))
 
+(* A dialog box left on screen before a ride (a refusal at a counter, "can't
+   ride here"): B closes it and the menu is read again, and the ride goes on
+   instead of taking the dialog for a talk and ending unwalked. *)
+let dialog_before_ride_is_closed _ =
+  let steps, sent = recording_game_steps ~scene:Scene_shown () in
+  assert_that
+    (walk_known steps ~name:"w" ~from:On_foot ~ends_on_foot:false (forward Ride))
+    (is_ok_and_holds (equal_to ~printer:travel_printer Ride));
+  assert_that (squash !sent)
+    (equal_to ~printer:sent_printer
+       ([ X; B ] @ menu_read @ [ mount; Stick { hold_ms = 2000 } ]))
+
 (* A ride row that reads neither: Plus to get off, as tracked. On foot after
    all, where no ride is allowed, the dialog it brings up is closed and the
    walk goes on, on foot. *)
@@ -1345,6 +1357,8 @@ let () =
          @ [
              "a mount the game refuses fails the walk (mount_refused)"
              >:: mount_refused;
+             "a dialog before a ride is closed and the menu read again"
+             >:: dialog_before_ride_is_closed;
              "recenter: L after the mount, before the path" >:: recentered;
              "a ride row that reads neither: Plus, a refusal closed"
              >:: get_off_refused;
