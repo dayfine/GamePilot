@@ -6,11 +6,11 @@
     "phase": "testing",
     "retries": 0,
     "source": "GamePilot's own: no fork checkpoint; the way back to a Team Star base left unbeaten",
-    "notes": "From Alfornada Gym's lobby, where 12.08 ends, walks out of the Gym and flies in two hops (West Province (Area One)'s central Pokecenter, then its North one) to where 02.26 starts, for the Segin Squad's base."
+    "notes": "From Alfornada Gym's lobby, where 12.08 ends, walks out of the Gym and flies in two hops (West Province (Area One)'s central Pokecenter, then its North one), where 14.01's fly north starts and the detour 99.93 begins. Passed on Scarlet and on Violet (2026-12-12)."
   },
   "checkpoint": {
-    "id": "13.01-fly-to-segin-base",
-    "title": "Fly back to the Segin Squad's base",
+    "id": "13.01-fly-north-from-alfornada",
+    "title": "Fly north from Alfornada to West Province (Area One) North",
     "events": [
       {
         "id": "clear_wild_battle",
@@ -21,7 +21,7 @@
       {
         "id": "leave_gym",
         "kind": "walk",
-        "why": "backward out of the Gym building, as 12.07 leaves it: the game refuses a fly from the lobby",
+        "why": "backward out of the Gym building, as 12.07 leaves it: the game refuses a fly from the lobby (testing-2)",
         "args": {
           "sticks": [
             [0, 0, 1000],
@@ -42,7 +42,7 @@
       {
         "id": "fly_to_central",
         "kind": "fly",
-        "why": "a first hop to West Province (Area One)'s central Pokecenter, the nearest one north: one long fly from Alfornada overshoots to Porto Marinada",
+        "why": "a first hop to West Province (Area One)'s central Pokecenter, the nearest one north: one long fly from Alfornada overshot to Porto Marinada (testing-1)",
         "args": {
           "from": "alfornada_gym",
           "to": "west_province_area_one_central_pokecenter"

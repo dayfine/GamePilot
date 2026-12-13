@@ -222,12 +222,14 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 12.06-alfornada-gym-reception | Alfornada Gym reception |
 | 12.07-alfornada-gym-test | Alfornada Gym test: ESP training |
 | 12.08-tulip | Tulip, Alfornada's Gym Leader |
+| 13.01-fly-north-from-alfornada | Fly north from Alfornada to West Province (Area One) North |
+| 99.93-giacomo-after-barrage | Giacomo, with the Star Barrage already cleared |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 6337baea3a98 -->
+<!-- plans: 8fd9085ba4b6 -->
 <!-- /generated -->
 
 ## When it stops
