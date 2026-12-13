@@ -8,9 +8,9 @@ let starter_option : Run_options.declared =
     doc = "starter picked from Oak's table (squirtle is the default)";
   }
 
-let use_ace_option : Run_options.declared =
+let use_mail_glitch_option : Run_options.declared =
   {
-    key = "use_ace";
+    key = "use_mail_glitch";
     value = Run_options.One_of [ "true"; "false" ];
     presence = Run_options.Optional;
     doc =
@@ -32,5 +32,5 @@ let program
   make ~id:"frlg.autostory" ~name:"AutoStory" ~category:Descriptor.Story
     ~description:"Plays the story from a new game to Lavender Town."
     ~dir:"autostory" ~backends:[ Descriptor.Mgba ]
-    ~options:[ starter_option; use_ace_option; fly_slot ]
+    ~options:[ starter_option; use_mail_glitch_option; fly_slot ]
     ()

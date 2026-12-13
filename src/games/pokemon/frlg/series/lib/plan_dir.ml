@@ -16,16 +16,17 @@ let route_for_name ~plan_dir = function
 
 let first_route ~plan_dir names = List.find_map (route_for_name ~plan_dir) names
 
-let starter_route ~starter ~use_ace =
-  match (starter, use_ace) with
-  | (None | Some "squirtle"), Some "true" -> Some "squirtle_ace"
+let starter_route ~starter ~use_mail_glitch =
+  match (starter, use_mail_glitch) with
+  | (None | Some "squirtle"), Some "true" -> Some "squirtle_mail_glitch"
   | _ -> starter
 
 let route_of_lookup ~plan_dir lookup =
   first_route ~plan_dir
     [
       lookup "route";
-      starter_route ~starter:(lookup "starter") ~use_ace:(lookup "use_ace");
+      starter_route ~starter:(lookup "starter")
+        ~use_mail_glitch:(lookup "use_mail_glitch");
       lookup "sweeper";
     ]
 
