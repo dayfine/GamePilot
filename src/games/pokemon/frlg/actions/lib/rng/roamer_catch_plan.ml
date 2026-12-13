@@ -11,11 +11,13 @@ type t = {
   chip_above : float;
   medicines : string list;
   status_cures : string list;
+  lost_battles : int;
 }
 
 type moves = { trap : int; chip : int; status : int }
 
 let default_chip_above_percent = 67
+let default_lost_battles = 30
 let max_level = 100
 let max_percent = 99
 let percent = 100.0
@@ -38,6 +40,13 @@ let catcher_level ~where args =
     J.error "%scatcher_level %d is not 1..%d" where l max_level
   else Ok l
 
+let lost_battles ~where args =
+  let* n =
+    if J.has "lost_battles" args then J.int ~where "lost_battles" args
+    else Ok default_lost_battles
+  in
+  if n < 0 then J.error "%slost_battles %d is below 0" where n else Ok n
+
 let medicines ~where args =
   match J.find "medicines" args with
   | None -> Ok []
@@ -46,6 +55,7 @@ let medicines ~where args =
 let read ~options ~where args =
   let* medicines = medicines ~where args in
   let* status_cures = Catch_medicines.status_cures_of_args ~where args in
+  let* lost_battles = lost_battles ~where args in
   let* chip_above = chip_above ~where args in
   let* status_move = J.string ~where "status_move" args in
   let* chip_move = J.string ~where "chip_move" args in
@@ -65,6 +75,7 @@ let read ~options ~where args =
     chip_above;
     medicines;
     status_cures;
+    lost_battles;
   }
 
 let decode ?(options = Run_options.none) args =

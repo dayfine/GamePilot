@@ -21,11 +21,17 @@ type t = {
   status_cures : string list;
       (** Cures for the catcher's status, by slug ({!Catch_medicines}): Spark's
           paralysis lets the roamer move first, and its Roar ends the battle. *)
+  lost_battles : int;
+      (** Flights before the catch fails for a reload: a roamer that fled is
+          hunted again, its HP and status kept (a Roar always reloads). *)
 }
 (** One roamer catch: what is caught with what, and by whom. *)
 
 type moves = { trap : int; chip : int; status : int }
 (** The three moves' slots (from 1) on the catcher's move list. *)
+
+val default_lost_battles : int
+(** 30: flights hunted again before the catch reloads. *)
 
 val decode :
   ?options:Run_options.t ->
@@ -33,8 +39,8 @@ val decode :
   (t, Pokemon_engine.Failure.cause) result
 (** ["catcher"], ["catcher_level"] (1-100), ["trap_move"], ["chip_move"],
     ["status_move"] (slugs), ["chip_above_percent"] (1-99, default 67), optional
-    ["medicines"] and ["status_cures"] ({!Catch_medicines}), and
-    {!Capture_plan.read}'s fields with [--options] applied. *)
+    ["medicines"], ["status_cures"] ({!Catch_medicines}), ["lost_battles"] (0 or
+    more), and {!Capture_plan.read}'s fields with [--options] applied. *)
 
 val moves : t -> string list -> (moves, string) result
 (** The slots of the plan's moves among the catcher's known moves, in order;

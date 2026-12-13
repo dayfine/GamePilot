@@ -46,6 +46,8 @@ val make :
     string ->
     (Battle_medicine.outcome, Pokemon_engine.Failure.cause) result) ->
   ?catch_end:(balls_thrown:int -> Pokemon_catch.Catch_runner.event) ->
+  ?foe_flight:Foe_flight.t ->
+  (* sees every frame the default battle steps look at *)
   ?log:(string -> unit) ->
   config ->
   Pokemon_catch.Catch_runner.game_steps

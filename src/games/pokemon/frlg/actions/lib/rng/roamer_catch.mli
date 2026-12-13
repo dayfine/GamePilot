@@ -1,10 +1,11 @@
 (** The ["roamer_catch"] action: the shiny roamer a hunt left in the save
     ({!Roamer_hunt}) found again on Route 7 and caught with the plan's ball, its
-    catcher leading ({!Roamer_catch_plan.policy}). A catch that ends any other
-    way (Roar, a faint, out of balls) fails without repeating, so the runner
-    reloads the save and tries again: the roamer is never left fainted in a
-    save. GamePilot's own; the game steps come as {!game_steps}, so the steps'
-    order runs on fakes in tests. *)
+    catcher leading ({!Roamer_catch_plan.policy}). A roamer that fled is hunted
+    again in the session, up to the plan's [lost_battles]: it keeps its HP and
+    status. A catch that ends any other way (Roar, a faint, out of balls) fails
+    without repeating, so the runner reloads the save and tries again.
+    GamePilot's own; the game steps come as {!game_steps}, so the steps' order
+    runs on fakes in tests. *)
 
 (** What the found battle's intro read. *)
 type found =
@@ -27,6 +28,8 @@ type game_steps = {
     Pokemon_catch.Catch_state.policy ->
     Pokemon_catch.Catch_runner.outcome;
       (** The catch loop in the battle, balls thrown from [ball_row]. *)
+  foe_fled : unit -> bool;
+      (** The last catch's battle showed the roamer flee ({!Foe_flight}). *)
   finish_catch : unit -> bool;
       (** Past the nickname question and the Pokédex to the overworld. *)
   shiny_at : int -> bool;  (** The party slot's summary shows the star. *)
@@ -41,7 +44,7 @@ val run :
   Roamer_catch_plan.t ->
   party:int ->
   (unit, Pokemon_engine.Failure.cause) result
-(** The lead and ball checked, the roamer found, caught into slot [party + 1].
-    Fails, repeating, as [party_full], [catcher_wrong], [catcher_level],
-    [catcher_moves], [no_ball], [roamer_not_shiny] or a takeover; for another
-    try, as [catcher_unread], [roamer_not_found] or [roamer_catch_lost]. *)
+(** The lead and ball checked, the roamer found (again after each flight),
+    caught into slot [party + 1]. Fails, repeating, as [party_full],
+    [catcher_wrong], [catcher_level], [catcher_moves], [no_ball],
+    [roamer_not_shiny] or a takeover; else as a cause for another try. *)

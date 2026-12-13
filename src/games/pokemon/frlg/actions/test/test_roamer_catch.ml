@@ -16,7 +16,8 @@ let args =
   {|{"species": "raikou", "species_option": "target", "ball": "luxury-ball",
      "balls": 60, "catcher": "haunter", "catcher_level": 100,
      "trap_move": "mean-look",
-     "chip_move": "night-shade", "status_move": "hypnosis"}|}
+     "chip_move": "night-shade", "status_move": "hypnosis",
+     "lost_battles": 2}|}
 
 let options pairs =
   Result.get_ok
@@ -112,10 +113,21 @@ let policy_tests =
    catch's outcome scripted; the steps taken recorded in order. *)
 type fake = { mutable steps : string list }
 
+(* [outcome] for every catch, or [outcomes] in turn (the last kept); [fled]:
+   whether each battle that ended showed the flight. *)
 let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
     ?(found = Roamer_catch.Shiny_intro) ?(outcome = CR.Caught CR.empty_summary)
-    () =
+    ?(outcomes = []) ?(fled = false) () =
   let f = { steps = [] } in
+  let left = ref outcomes in
+  let next_outcome () =
+    match !left with
+    | [] -> outcome
+    | [ last ] -> last
+    | o :: rest ->
+        left := rest;
+        o
+  in
   let did s = f.steps <- f.steps @ [ s ] in
   let steps : Roamer_catch.game_steps =
     {
@@ -140,7 +152,8 @@ let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
       catch =
         (fun ~ball_row _ ->
           did (Printf.sprintf "catch row %d" ball_row);
-          outcome);
+          next_outcome ());
+      foe_fled = (fun () -> fled);
       finish_catch =
         (fun () ->
           did "finish";
@@ -155,8 +168,10 @@ let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
   in
   (f, steps)
 
-let run ?lead_moves ?lead_level ?row ?found ?outcome () =
-  let f, steps = fake ?lead_moves ?lead_level ?row ?found ?outcome () in
+let run ?lead_moves ?lead_level ?row ?found ?outcome ?outcomes ?fled () =
+  let f, steps =
+    fake ?lead_moves ?lead_level ?row ?found ?outcome ?outcomes ?fled ()
+  in
   (f, Roamer_catch.run steps (plan ()) ~party:4)
 
 let code = function
@@ -201,6 +216,37 @@ let run_tests =
     ( "a plain intro repeats" >:: fun _ ->
       let _, r = run ~found:Plain_intro () in
       assert_that (code r) (equal_to "roamer_not_shiny") );
+    ( "the plan's lost_battles" >:: fun _ ->
+      assert_that (plan ()).lost_battles (equal_to 2) );
+    ( "a flight: hunted again, then caught, no reload" >:: fun _ ->
+      let f, r =
+        run ~fled:true
+          ~outcomes:
+            [ CR.Foe_ended CR.empty_summary; CR.Caught CR.empty_summary ]
+          ()
+      in
+      assert_that (code r) (equal_to "ok");
+      steps_are
+        [
+          "lead";
+          "ball";
+          "find";
+          "catch row 2";
+          "find";
+          "catch row 2";
+          "finish";
+          "star 5";
+        ]
+        f );
+    ( "flights past lost_battles are lost" >:: fun _ ->
+      let f, r = run ~fled:true ~outcome:(CR.Foe_ended CR.empty_summary) () in
+      assert_that (code r) (equal_to "roamer_catch_lost");
+      assert_that
+        (List.length (List.filter (( = ) "find") f.steps))
+        (equal_to 3) );
+    ( "a Roar (no flight read) is not hunted again" >:: fun _ ->
+      let f, _ = run ~outcome:(CR.Foe_ended CR.empty_summary) () in
+      steps_are [ "lead"; "ball"; "find"; "catch row 2" ] f );
     ( "a roared battle is lost" >:: fun _ ->
       let _, r = run ~outcome:(CR.Foe_ended CR.empty_summary) () in
       assert_that (code r) (equal_to "roamer_catch_lost") );
@@ -212,5 +258,53 @@ let run_tests =
       assert_that (code r) (equal_to "roamer_not_found") );
   ]
 
+(* The flight's watch on frames whose first message line scores each
+   candidate as given (a template match's fraction of differing pixels). *)
+let line_frame scores : Effects.measurements =
+  {
+    Wire.seq = 1;
+    t_ms = 0.;
+    probes =
+      List.map
+        (fun (text, score) ->
+          ( "battle_message.0/" ^ text,
+            Wire.Template_match { score; x = 0.; y = 0. } ))
+        scores;
+  }
+
+let fled_frame =
+  line_frame
+    [
+      (Foe_flight.fled_line "RAIKOU", 0.005);
+      (Foe_flight.used_line "RAIKOU", 0.08);
+    ]
+
+let used_frame =
+  line_frame
+    [
+      (Foe_flight.fled_line "RAIKOU", 0.07);
+      (Foe_flight.used_line "RAIKOU", 0.004);
+    ]
+
+let watched frames =
+  let w = Foe_flight.of_probes ~shown_name:"RAIKOU" [] in
+  List.iter (Foe_flight.see w) frames;
+  Foe_flight.fled w
+
+let flight_tests =
+  [
+    ( "the flight's line on two frames: fled" >:: fun _ ->
+      assert_that
+        (watched [ fled_frame; used_frame; fled_frame ])
+        (equal_to true) );
+    ( "one frame is not enough" >:: fun _ ->
+      assert_that (watched [ used_frame; fled_frame ]) (equal_to false) );
+    ( "Wild RAIKOU used (ROAR!): not fled" >:: fun _ ->
+      assert_that (watched [ used_frame; used_frame ]) (equal_to false) );
+    ( "nothing read: not fled" >:: fun _ ->
+      assert_that (watched [ line_frame [] ]) (equal_to false) );
+  ]
+
 let () =
-  run_test_tt_main ("roamer_catch" >::: decode_tests @ policy_tests @ run_tests)
+  run_test_tt_main
+    ("roamer_catch" >::: decode_tests @ policy_tests @ run_tests @ flight_tests)

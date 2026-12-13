@@ -41,24 +41,45 @@ let find_roamer ~log ~fly_slot ~species () : Roamer_catch.found =
     | Some { verdict = Shiny.Not_shiny; _ } -> Plain_intro
     | Some { verdict = Shiny.Unknown; _ } | None -> Unread_intro
 
-let catch ~log ~ball_row policy =
+(* The name as the battle shows it (pret's species_names.h). *)
+let shown_name species =
+  match List.assoc_opt species (Text_data.species_names ()) with
+  | Some name -> name
+  | None -> String.uppercase_ascii species
+
+(* A watch that does not draw leaves the flight unread: the catch reloads. *)
+let flight_watch ~log ~species =
+  match Foe_flight.make ~shown_name:(shown_name species) with
+  | Ok flight -> Some flight
+  | Error why ->
+      log ("Roamer: the flight's line cannot be watched: " ^ why);
+      None
+
+let catch ~log ~species ~fled ~ball_row policy =
   let config =
     {
       (Battle_catch_steps.config_for policy) with
       bag = { Battle_catch_steps.ball_row };
     }
   in
-  Effects.with_probes Frlg_battle.Battle_look.probes (fun () ->
-      Pokemon_catch.Catch_runner.run ~log
-        (Battle_catch_steps.make ~log config)
-        policy)
+  let foe_flight = flight_watch ~log ~species in
+  let outcome =
+    Effects.with_probes Frlg_battle.Battle_look.probes (fun () ->
+        Pokemon_catch.Catch_runner.run ~log
+          (Battle_catch_steps.make ?foe_flight ~log config)
+          policy)
+  in
+  fled := Option.fold ~none:false ~some:Foe_flight.fled foe_flight;
+  outcome
 
 let make ~log ~reset_mode ~fly_slot ~species : Roamer_catch.game_steps =
+  let fled = ref false in
   {
     read_lead = read_lead ~log;
     ball_row = ball_row ~log;
     find_roamer = find_roamer ~log ~fly_slot ~species;
-    catch = catch ~log;
+    catch = catch ~log ~species ~fled;
+    foe_fled = (fun () -> !fled);
     finish_catch = (fun () -> Capture_steps.finish_catch ~log Party);
     shiny_at = Wild_rng_steps.shiny_at ~log ~species;
     hand_over = Rng_reset.hand_over ~log reset_mode;

@@ -7,6 +7,7 @@ type game_steps = {
   ball_row : string -> (int option, Pokemon_engine.Failure.cause) result;
   find_roamer : unit -> found;
   catch : ball_row:int -> Pokemon_catch.Catch_state.policy -> CR.outcome;
+  foe_fled : unit -> bool;
   finish_catch : unit -> bool;
   shiny_at : int -> bool;
   hand_over : string -> unit;
@@ -67,14 +68,27 @@ let caught steps (plan : Roamer_catch_plan.t) ~party =
 let lost = function
   | CR.Caught _ -> "caught"
   | No_balls _ -> "out of balls"
-  | Foe_ended _ -> "the roamer ended the battle (Roar, a flight or a faint)"
+  | Foe_ended _ ->
+      "the roamer ended the battle (Roar, a faint, or a flight past \
+       lost_battles or not read)"
   | Foe_fainted _ -> "the roamer fainted"
   | Paused { reason; _ } -> "paused: " ^ reason
   | Failed { reason; _ } -> "failed: " ^ reason
 
-let catch steps plan ~party ~row moves =
+let fled_line = "Roamer: it fled; hunting again (no reload)"
+
+(* A roamer that fled keeps its HP and status (pokefirered's roamer.c,
+   UpdateRoamerHPStatus): the session goes on and the hunt finds it again, up
+   to the plan's [lost_battles]. A Roar, or an end not read as a flight,
+   reloads: the console needs a reset after a roamer's Roar. *)
+let rec catch steps (plan : Roamer_catch_plan.t) ~party ~row ~fled moves =
   match steps.catch ~ball_row:row (Roamer_catch_plan.policy plan moves) with
   | CR.Caught _ -> caught steps plan ~party
+  | CR.Foe_ended _ when steps.foe_fled () && fled < plan.lost_battles ->
+      steps.log
+        (Printf.sprintf "%s (%d of %d)." fled_line (fled + 1) plan.lost_battles);
+      let* () = found steps (steps.find_roamer ()) in
+      catch steps plan ~party ~row ~fled:(fled + 1) moves
   | outcome ->
       fail "roamer_catch_lost" "%s: reload the save and try again"
         (lost outcome)
@@ -87,4 +101,4 @@ let run steps (plan : Roamer_catch_plan.t) ~party =
     let* moves = catcher_moves plan lead in
     let* row = ball_row steps plan in
     let* () = found steps (steps.find_roamer ()) in
-    catch steps plan ~party ~row moves
+    catch steps plan ~party ~row ~fled:0 moves
