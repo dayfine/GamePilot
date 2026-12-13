@@ -9,6 +9,7 @@
 
 val walk_route :
   ?start:Stick_walk.Map_leg.point ->
+  ?start_unread:bool ->
   ?confirm:string list ->
   ?aim:string list ->
   ?steady:Steady_ride.points ->

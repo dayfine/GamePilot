@@ -454,6 +454,62 @@ let test_one_misread_at_the_start_is_skipped _ =
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that (List.length !walks) (equal_to 1)
 
+(* A walk north from a stated start; the reads made before its first hold
+   are counted in [reads_before_hold]. *)
+let walk_from_start ?start_unread ~reads_before_hold positions =
+  let lasts = ref [] in
+  let steps, turns, walks = fake_game_steps ~lasts positions in
+  let walk_forward ~hold_ms =
+    if !walks = [] then reads_before_hold := List.length !lasts;
+    steps.walk_forward ~hold_ms
+  in
+  let res =
+    MW.walk_route ~start:(pt 100. 100.) ?start_unread
+      { steps with walk_forward }
+      ~name:"test" ~by:Walk
+      [ wp "north" 100. 70. ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  (res, List.rev !turns, List.rev !walks)
+
+(* A start where nothing reads (icons over the minimap): no read before the
+   first hold, which is aimed and sized from the stated start as a read start's
+   is. *)
+let test_unread_start_is_taken_as_given _ =
+  let read_reads = ref (-1) and unread_reads = ref (-1) in
+  let res, turns, holds =
+    walk_from_start ~reads_before_hold:read_reads
+      [ Some (pt 100. 100.); Some (pt 100. 100.); Some (pt 100. 71.) ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !read_reads (equal_to 2);
+  let res, unread_turns, unread_holds =
+    walk_from_start ~start_unread:true ~reads_before_hold:unread_reads
+      [ Some (pt 100. 71.) ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !unread_reads (equal_to 0);
+  assert_that unread_turns (equal_to turns);
+  assert_that unread_holds (equal_to holds);
+  assert_that (List.length holds) (equal_to 1)
+
+(* Reads that fail a read start [off_start] are never made at an unread one. *)
+let test_unread_start_skips_reads_that_would_fail _ =
+  let far = Some (pt 539. 892.) in
+  let reads = ref (-1) in
+  let res, _, holds =
+    walk_from_start ~start_unread:false ~reads_before_hold:reads [ far; far ]
+  in
+  assert_that res (is_error_and_holds (equal_to "off_start"));
+  assert_that (List.length holds) (equal_to 0);
+  let res, _, holds =
+    walk_from_start ~start_unread:true ~reads_before_hold:reads
+      [ Some (pt 100. 71.); far; far ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !reads (equal_to 0);
+  assert_that (List.length holds) (equal_to 1)
+
 let test_unmeasured_method_fails _ =
   let steps, _, _ = fake_game_steps [] in
   let res = MW.walk_route steps ~name:"test" ~by:Glide [ wp "goal" 100. 70. ] in
@@ -1472,6 +1528,24 @@ module Steered = struct
   let distance (a : Leg.point) (b : Leg.point) =
     Float.hypot (a.x -. b.x) (a.y -. b.y)
 
+  (* A ride from a stated [start]: the walk's own reads made before the ride
+     moves (the rider's steering reads are not counted), and its result. *)
+  let ride_from_start ?start_unread c waypoints =
+    let reads_at_rest = ref 0 in
+    let map = map_steps c in
+    let start = c.at in
+    let read_position ~last =
+      if c.at = start then incr reads_at_rest;
+      map.read_position ~last
+    in
+    let res =
+      Sv_walk.Steered_route.walk_route ~start ?start_unread
+        { map with read_position }
+        { steps = ride_steps c; dash_from_px = None }
+        ~name:"test" ~by:Ride waypoints
+    in
+    (res, !reads_at_rest)
+
   let last_pin points =
     (List.nth points (List.length points - 1) : Leg.waypoint).pin
 
@@ -1484,6 +1558,21 @@ module Steered = struct
     assert_that c.releases (equal_to 1);
     assert_that c.faces (equal_to 0);
     assert_that c.holds (equal_to 0);
+    near_end c road
+
+  let test_start_is_read_before_a_ride _ =
+    let c = console { x = 0.; y = 0. } in
+    let res, reads_at_rest = ride_from_start c road in
+    assert_that res (is_ok_and_holds (equal_to ()));
+    assert_that reads_at_rest (equal_to 2);
+    near_end c road
+
+  let test_unread_start_is_not_read_before_a_ride _ =
+    let c = console { x = 0.; y = 0. } in
+    let res, reads_at_rest = ride_from_start ~start_unread:true c road in
+    assert_that res (is_ok_and_holds (equal_to ()));
+    assert_that reads_at_rest (equal_to 0);
+    assert_that c.releases (equal_to 1);
     near_end c road
 
   let test_stick_held_between_chunks _ =
@@ -2342,6 +2431,10 @@ module Steered = struct
       >:: test_aim_stopped_short_reads_where_it_stopped;
       "a 10-point route rides in one hold, released at the end"
       >:: test_ten_points_one_release;
+      "a ride's stated start is read before it moves"
+      >:: test_start_is_read_before_a_ride;
+      "a ride's unread start is taken as given, with no read before it moves"
+      >:: test_unread_start_is_not_read_before_a_ride;
       "the stick stays held between chunks" >:: test_stick_held_between_chunks;
       "a 600 px dash takes at most 1.5 times the ideal" >:: test_long_dash_pace;
       "a camera 20 deg off turns while riding"
@@ -2454,6 +2547,10 @@ let () =
            "reads that agree far from the plan's start fail"
            >:: test_far_first_read_fails_at_the_plan_start;
            "no read at the plan's start fails" >:: test_unread_start_fails;
+           "an unread start is taken as given, with no read before the hold"
+           >:: test_unread_start_is_taken_as_given;
+           "an unread start makes none of the reads that would fail it"
+           >:: test_unread_start_skips_reads_that_would_fail;
            "one misread at the plan's start is read past"
            >:: test_one_misread_at_the_start_is_skipped;
            "a map check near the start confirms it"

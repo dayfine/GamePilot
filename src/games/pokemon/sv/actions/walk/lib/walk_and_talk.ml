@@ -90,9 +90,9 @@ let steady_steps steps ~map : Steady_ride.game_steps =
 
 let play_path steps ~name ~by ~until ~wild = function
   | Walk.Legs legs -> play_legs steps ~name ~by ~until ~wild legs
-  | Walk.Route { map; start; waypoints; dash_from_px } ->
+  | Walk.Route { map; start; waypoints; dash_from_px; start_unread } ->
       let expect_talk = Option.is_some until || not (Walk.mounted by) in
-      Plan_route.walk ?start
+      Plan_route.walk ?start ~start_unread
         ?rider:(rider steps ~map ~by ~dash_from_px)
         ~steady:(steady_steps steps ~map)
         (map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until
