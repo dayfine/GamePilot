@@ -136,7 +136,16 @@
 # and riding into a wall, one more of the look, one of the chase over the
 # field, and sunlit sand after it, 1080p scaled to 640 wide) probed with
 # Orthworm_in_sight's box (write_probe_spec.exe orthworm), shifted as the
-# radar's. And fixtures/main-menu.probes.jsonl and its .shifted.probes.jsonl:
+# radar's. And fixtures/titan.probes.jsonl and its .shifted.probes.jsonl:
+# images/titan (console A's Scarlet, 640-wide frames of the rides at Great
+# Tusk of 2026-12-12 and of a look-around on foot: Great Tusk on a ridge at
+# noon (a 1080p shot scaled to 640 wide), far off by rocks, far off beside a
+# wild Donphan, near at the right edge, at dusk at the left, and inside its
+# own dust; and with no Titan a boulder under a cliff, the ride turned
+# sideways with its crest in the box, cliffs at dusk, rocks at noon and a
+# wild Pokémon on the sand after a fled battle) probed with Titan_in_view's
+# box (write_probe_spec.exe titan), shifted as the radar's.
+# And fixtures/main-menu.probes.jsonl and its .shifted.probes.jsonl:
 # images/main-menu (Violet's main menu on console A: the cursor on the party
 # column's third card, the 1080p failure frame of 05.19 testing-10 and a
 # 640-wide frame of 05.18 testing-5, 2026-12-09; on the lead's card, 02.17
@@ -608,6 +617,19 @@ cp "$here"/images/orthworm/*.jpg "$ow"
   "$ow/shifted" $(ls *.jpg))
 (cd "$ow/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/orthworm.shifted.probes.jsonl"
+
+tv="$work/titan"
+mkdir -p "$tv/shifted"
+for dir in "$tv" "$tv/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" titan > "$dir/spec.json"
+done
+cp "$here"/images/titan/*.jpg "$tv"
+(cd "$tv" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/titan.probes.jsonl"
+(cd "$here/images/titan" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$tv/shifted" $(ls *.jpg))
+(cd "$tv/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/titan.shifted.probes.jsonl"
 
 mm="$work/main-menu"
 mkdir -p "$mm/shifted"

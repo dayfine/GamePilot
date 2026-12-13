@@ -489,6 +489,20 @@
   image_probe_fixtures))
 
 (test
+ (name test_titan_in_view)
+ (modules test_titan_in_view)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_main_menu)
  (modules test_main_menu)
  (deps

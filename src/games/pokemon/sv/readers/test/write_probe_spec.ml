@@ -44,7 +44,8 @@
    battle's Bag ({!Sv_readers.Battle_bag}); given [battle-bag-icons], the
    Bag with its rows' icons ({!Sv_readers.Battle_bag_icons}); given
    [orthworm], Orthworm's body above the player
-   ({!Sv_readers.Orthworm_in_sight}); given [main-menu], the main menu's
+   ({!Sv_readers.Orthworm_in_sight}); given [titan], a Titan's colours over
+   the top of the screen ({!Sv_readers.Titan_in_view}); given [main-menu], the main menu's
    cursor on either side ({!Sv_readers.Main_menu}, {!Sv_readers.Menu_highlight},
    {!Sv_readers.Menu_rows}); given [wild-ball], the X under a wild
    battle's ball button ({!Sv_readers.Wild_ball_button}); given [mart],
@@ -222,6 +223,7 @@ let () =
         @ Sv_readers.Battle_bag_icons.probes ~picture:native)
   | [| _; "orthworm" |] ->
       print (Sv_readers.Orthworm_in_sight.probes ~picture:native)
+  | [| _; "titan" |] -> print (Sv_readers.Titan_in_view.probes ~picture:native)
   | [| _; "main-menu" |] -> print (main_menu_probes ())
   | [| _; "wild-ball" |] ->
       print
@@ -251,6 +253,6 @@ let () =
          fast-travel-icons | ride | battle-menu | dex-rewards | dex-counts | \
          remember-moves | evolution | white-triangle | battle-status | \
          battle-hp | battle-hp-double | battle-bag | battle-bag-party | \
-         orthworm | main-menu | wild-ball | battle-bag-icons | mart | \
+         orthworm | titan | main-menu | wild-ball | battle-bag-icons | mart | \
          talk-menu | next-pokemon-prompt | dialog-box | blackout | gym-icon | \
          esp-training"
