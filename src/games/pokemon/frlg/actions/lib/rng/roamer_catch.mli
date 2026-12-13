@@ -30,6 +30,9 @@ type game_steps = {
       (** The catch loop in the battle, balls thrown from [ball_row]. *)
   foe_fled : unit -> bool;
       (** The last catch's battle showed the roamer flee ({!Foe_flight}). *)
+  status_move_out : unit -> bool;
+      (** The last catch stopped on its status move out of PP
+          ({!stopping_at_status_out}). *)
   finish_catch : unit -> bool;
       (** Past the nickname question and the Pokédex to the overworld. *)
   shiny_at : int -> bool;  (** The party slot's summary shows the star. *)
@@ -39,12 +42,21 @@ type game_steps = {
 }
 (** What the catch reads and does in the game. *)
 
+val stopping_at_status_out :
+  status_slot:int ->
+  out:bool ref ->
+  Pokemon_catch.Catch_runner.game_steps ->
+  Pokemon_catch.Catch_runner.game_steps
+(** The catch's steps, failing the battle (and setting [out]) once the game
+    refuses the move in [status_slot] for no PP: balls at an awake roamer hardly
+    catch it. No PP item is used: none is read in the party menu. *)
+
 val run :
   game_steps ->
   Roamer_catch_plan.t ->
   party:int ->
   (unit, Pokemon_engine.Failure.cause) result
 (** The lead and ball checked, the roamer found (again after each flight),
-    caught into slot [party + 1]. Fails, repeating, as [party_full],
-    [catcher_wrong], [catcher_level], [catcher_moves], [no_ball],
-    [roamer_not_shiny] or a takeover; else as a cause for another try. *)
+    caught into slot [party + 1]. Fails, repeating, on a party, lead, ball or
+    roamer the catch cannot use; else for another try ([roamer_catch_lost],
+    [status_move_out]). *)

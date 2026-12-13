@@ -8,6 +8,7 @@ type game_steps = {
   find_roamer : unit -> found;
   catch : ball_row:int -> Pokemon_catch.Catch_state.policy -> CR.outcome;
   foe_fled : unit -> bool;
+  status_move_out : unit -> bool;
   finish_catch : unit -> bool;
   shiny_at : int -> bool;
   hand_over : string -> unit;
@@ -75,6 +76,20 @@ let lost = function
   | Paused { reason; _ } -> "paused: " ^ reason
   | Failed { reason; _ } -> "failed: " ^ reason
 
+(* The status move refused for no PP: the battle stops there rather than
+   throw balls at an awake roamer (the FRLG bag's PP items need the party
+   menu's move list, which no reader reads yet). *)
+let stopping_at_status_out ~status_slot ~out (steps : CR.game_steps) =
+  let execute cmd =
+    match (steps.execute cmd, cmd) with
+    | Ok CR.Move_refused, Pokemon_catch.Catch_state.Use_move m
+      when m = status_slot ->
+        out := true;
+        Error "the status move has no PP left"
+    | result, _ -> result
+  in
+  { steps with execute }
+
 let fled_line = "Roamer: it fled; hunting again (no reload)"
 
 (* A roamer that fled keeps its HP and status (pokefirered's roamer.c,
@@ -84,6 +99,9 @@ let fled_line = "Roamer: it fled; hunting again (no reload)"
 let rec catch steps (plan : Roamer_catch_plan.t) ~party ~row ~fled moves =
   match steps.catch ~ball_row:row (Roamer_catch_plan.policy plan moves) with
   | CR.Caught _ -> caught steps plan ~party
+  | _ when steps.status_move_out () ->
+      fail "status_move_out" "the %s has no PP left for %s: reload the save"
+        plan.catcher plan.status_move
   | CR.Foe_ended _ when steps.foe_fled () && fled < plan.lost_battles ->
       steps.log
         (Printf.sprintf "%s (%d of %d)." fled_line (fled + 1) plan.lost_battles);

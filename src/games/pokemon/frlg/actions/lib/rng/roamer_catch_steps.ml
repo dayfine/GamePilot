@@ -55,7 +55,16 @@ let flight_watch ~log ~species =
       log ("Roamer: the flight's line cannot be watched: " ^ why);
       None
 
-let catch ~log ~species ~fled ~ball_row policy =
+let status_slot (policy : Pokemon_catch.Catch_state.policy) =
+  Option.fold ~none:0
+    ~some:(fun (s : Pokemon_catch.Catch_state.role_config) -> s.move_slot)
+    policy.status_setter
+
+let catch_steps ~log ~foe_flight ~out policy config =
+  Roamer_catch.stopping_at_status_out ~status_slot:(status_slot policy) ~out
+    (Battle_catch_steps.make ?foe_flight ~log config)
+
+let catch ~log ~species ~fled ~out ~ball_row policy =
   let config =
     {
       (Battle_catch_steps.config_for policy) with
@@ -63,23 +72,23 @@ let catch ~log ~species ~fled ~ball_row policy =
     }
   in
   let foe_flight = flight_watch ~log ~species in
+  let steps = catch_steps ~log ~foe_flight ~out policy config in
   let outcome =
     Effects.with_probes Frlg_battle.Battle_look.probes (fun () ->
-        Pokemon_catch.Catch_runner.run ~log
-          (Battle_catch_steps.make ?foe_flight ~log config)
-          policy)
+        Pokemon_catch.Catch_runner.run ~log steps policy)
   in
   fled := Option.fold ~none:false ~some:Foe_flight.fled foe_flight;
   outcome
 
 let make ~log ~reset_mode ~fly_slot ~species : Roamer_catch.game_steps =
-  let fled = ref false in
+  let fled = ref false and out = ref false in
   {
     read_lead = read_lead ~log;
     ball_row = ball_row ~log;
     find_roamer = find_roamer ~log ~fly_slot ~species;
-    catch = catch ~log ~species ~fled;
+    catch = catch ~log ~species ~fled ~out;
     foe_fled = (fun () -> !fled);
+    status_move_out = (fun () -> !out);
     finish_catch = (fun () -> Capture_steps.finish_catch ~log Party);
     shiny_at = Wild_rng_steps.shiny_at ~log ~species;
     hand_over = Rng_reset.hand_over ~log reset_mode;

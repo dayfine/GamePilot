@@ -117,7 +117,7 @@ type fake = { mutable steps : string list }
    whether each battle that ended showed the flight. *)
 let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
     ?(found = Roamer_catch.Shiny_intro) ?(outcome = CR.Caught CR.empty_summary)
-    ?(outcomes = []) ?(fled = false) () =
+    ?(outcomes = []) ?(fled = false) ?(status_out = false) () =
   let f = { steps = [] } in
   let left = ref outcomes in
   let next_outcome () =
@@ -154,6 +154,7 @@ let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
           did (Printf.sprintf "catch row %d" ball_row);
           next_outcome ());
       foe_fled = (fun () -> fled);
+      status_move_out = (fun () -> status_out);
       finish_catch =
         (fun () ->
           did "finish";
@@ -168,9 +169,11 @@ let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
   in
   (f, steps)
 
-let run ?lead_moves ?lead_level ?row ?found ?outcome ?outcomes ?fled () =
+let run ?lead_moves ?lead_level ?row ?found ?outcome ?outcomes ?fled ?status_out
+    () =
   let f, steps =
-    fake ?lead_moves ?lead_level ?row ?found ?outcome ?outcomes ?fled ()
+    fake ?lead_moves ?lead_level ?row ?found ?outcome ?outcomes ?fled
+      ?status_out ()
   in
   (f, Roamer_catch.run steps (plan ()) ~party:4)
 
@@ -247,6 +250,15 @@ let run_tests =
     ( "a Roar (no flight read) is not hunted again" >:: fun _ ->
       let f, _ = run ~outcome:(CR.Foe_ended CR.empty_summary) () in
       steps_are [ "lead"; "ball"; "find"; "catch row 2" ] f );
+    ( "the status move out of PP: reloaded as status_move_out" >:: fun _ ->
+      let f, r =
+        run ~status_out:true
+          ~outcome:(CR.Failed { reason = "no PP"; summary = CR.empty_summary })
+          ()
+      in
+      assert_that (code r) (equal_to "status_move_out");
+      assert_that (repeats r) (equal_to false);
+      steps_are [ "lead"; "ball"; "find"; "catch row 2" ] f );
     ( "a roared battle is lost" >:: fun _ ->
       let _, r = run ~outcome:(CR.Foe_ended CR.empty_summary) () in
       assert_that (code r) (equal_to "roamer_catch_lost") );
@@ -305,6 +317,43 @@ let flight_tests =
       assert_that (watched [ line_frame [] ]) (equal_to false) );
   ]
 
+(* The battle's steps with the game's answer to each command scripted. *)
+let battle_steps answer : CR.game_steps =
+  {
+    next_event = (fun () -> Ok CR.Foe_ended);
+    execute = (fun cmd -> Ok (answer cmd));
+    send_in = (fun _ -> Ok ());
+  }
+
+let executed_with ~answer cmd =
+  let out = ref false in
+  let steps =
+    Roamer_catch.stopping_at_status_out ~status_slot:1 ~out
+      (battle_steps answer)
+  in
+  let result = steps.execute cmd in
+  (result, !out)
+
+let refused _ = CR.Move_refused
+
+let status_out_tests =
+  [
+    ( "Hypnosis refused for no PP: the battle stops" >:: fun _ ->
+      assert_that
+        (executed_with ~answer:refused (CS.Use_move 1))
+        (equal_to (Error "the status move has no PP left", true)) );
+    ( "another move refused: the policy chooses again" >:: fun _ ->
+      assert_that
+        (executed_with ~answer:refused (CS.Use_move 2))
+        (equal_to (Ok CR.Move_refused, false)) );
+    ( "Hypnosis used: as the game answered" >:: fun _ ->
+      assert_that
+        (executed_with ~answer:(fun _ -> CR.Done) (CS.Use_move 1))
+        (equal_to (Ok CR.Done, false)) );
+  ]
+
 let () =
   run_test_tt_main
-    ("roamer_catch" >::: decode_tests @ policy_tests @ run_tests @ flight_tests)
+    ("roamer_catch"
+    >::: decode_tests @ policy_tests @ run_tests @ flight_tests
+         @ status_out_tests)
