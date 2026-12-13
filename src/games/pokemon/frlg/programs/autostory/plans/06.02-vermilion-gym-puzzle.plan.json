@@ -29,7 +29,7 @@
         "args": {
           "item": "hm01",
           "move": "cut",
-          "species": "oddish"
+          "slot": 2
         },
         "why": "HM01 Cut to the Oddish, second in the party, unless it knows it"
       },
