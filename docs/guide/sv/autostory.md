@@ -240,13 +240,14 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 17.02-swim-to-false-dragon-titan | Swim from Casseroya Watchtower No. 3 to the water by the False Dragon Titan's islet |
 | 17.03-false-dragon-titan | The False Dragon Titan (Dondozo and Tatsugiri), phase 1 |
 | 17.04-false-dragon-titan-phase2 | The False Dragon Titan (Dondozo and Tatsugiri), phases 2 and 3 |
+| 18.02-caph-base-barrage-eri | Caph base: Star Barrage and Eri |
 | 99.71-dondozo-look-around | Probe: look round from the rock by Casseroya Watchtower No. 3 |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 8f37bce09411 -->
+<!-- plans: 41198bf740c0 -->
 <!-- /generated -->
 
 ## When it stops

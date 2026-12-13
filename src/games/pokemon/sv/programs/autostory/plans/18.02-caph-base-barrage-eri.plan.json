@@ -1,0 +1,220 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's checkpoint 80 (beat_team_star_fighting2, PokemonSV_AutoStory_Segment_31.cpp): the bell, its Let's Go script under the no-minimap watcher, Eri; the bell's walk and the lead are GamePilot's own",
+    "notes": "Draft, not run. Starts in front of the Caph Squad's gate after the grunt's battle (18.01's end). Leads with Azumarill, talks at the bell, takes the Star Barrage on the fork's Let's Go script, then beats Eri."
+  },
+  "checkpoint": {
+    "id": "18.02-caph-base-barrage-eri",
+    "title": "Caph base: Star Barrage and Eri",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "the meadow's Pokemon start battles at once: one that began as the save loaded is fought before the menu",
+        "args": {}
+      },
+      {
+        "id": "lead_azumarill",
+        "kind": "lead_with",
+        "why": "Azumarill leads Eri's battle: Play Rough (Fairy) hits her Fighting team, Annihilape included, super-effectively",
+        "args": {
+          "moves": ["fairy", "water", "water", "normal"]
+        }
+      },
+      {
+        "id": "clear_wild_battle_2",
+        "kind": "ensure_overworld",
+        "why": "a battle that began as the menu closed is fought before the walk",
+        "args": {}
+      },
+      {
+        "id": "talk_at_bell",
+        "kind": "walk",
+        "why": "the fork turns to its marker's heading and walks forward pressing A until the bell's talk; heading to be measured from the gate (TODO before the first run)",
+        "args": {
+          "legs": [
+            [0, 200]
+          ],
+          "end": "talk_probe"
+        }
+      },
+      {
+        "id": "start_barrage",
+        "kind": "mash_button",
+        "why": "A through the bell's question and its yes, on through the star transition into the gate's cutscene, as 05.21",
+        "args": {
+          "button": "A",
+          "duration_ms": 12000,
+          "wait_ms": 0
+        }
+      },
+      {
+        "id": "barrage_tutorial",
+        "kind": "mash_until_overworld",
+        "why": "A through the cutscene's talk to the barrage's overworld",
+        "args": {}
+      },
+      {
+        "id": "barrage",
+        "kind": "star_barrage",
+        "time_limit_s": 700,
+        "why": "the fork's Let's Go script (checkpoint 80) under its no-minimap watcher, 30 Pokemon to beat; headings are the fork's radians as 360 - degrees (checked on 05.21), 3 s after each Let's Go as the fork; steps stop once the minimap is gone",
+        "args": {
+          "steps": [
+            ["face", 140.1],
+            ["hold", 3200],
+            ["lets_go"],
+            ["wait", 3000],
+            ["hold", 800],
+            ["lets_go"],
+            ["wait", 3000],
+            ["hold", 1600],
+            ["face", 149.0],
+            ["hold", 2400],
+            ["lets_go"],
+            ["wait", 3000],
+            ["hold", 3200],
+            ["lets_go"],
+            ["wait", 3000],
+            ["face", 155.0],
+            ["hold", 4000],
+            ["lets_go"],
+            ["wait", 3000],
+            ["hold", 3200],
+            ["lets_go"],
+            ["wait", 3000],
+            ["face", 119.1],
+            ["hold", 1600],
+            ["lets_go"],
+            ["wait", 3000],
+            ["hold", 1600],
+            ["face", 145.8],
+            ["hold", 1600],
+            ["lets_go"],
+            ["wait", 3000],
+            ["face", 167.0],
+            ["hold", 1600],
+            ["lets_go"],
+            ["wait", 3000],
+            ["face", 161.0],
+            ["hold", 5600],
+            ["lets_go"],
+            ["wait", 3000],
+            ["face", 175.9],
+            ["hold", 3200],
+            ["lets_go"],
+            ["wait", 3000],
+            ["face", 143.0],
+            ["hold", 4000],
+            ["lets_go"],
+            ["wait", 3000],
+            ["face", 131.0],
+            ["hold", 4000],
+            ["lets_go"],
+            ["wait", 3000],
+            ["hold", 2400],
+            ["lets_go"],
+            ["wait", 3000],
+            ["hold", 1600],
+            ["lets_go"],
+            ["wait", 3000],
+            ["face", 62.1],
+            ["hold", 3200],
+            ["lets_go"],
+            ["wait", 3000],
+            ["face", 22.9],
+            ["hold", 2400],
+            ["lets_go"],
+            ["wait", 3000],
+            ["hold", 3200],
+            ["lets_go"],
+            ["wait", 3000],
+            ["face", 11.1],
+            ["hold", 1600],
+            ["lets_go"],
+            ["wait", 3000],
+            ["hold", 2400],
+            ["lets_go"],
+            ["wait", 3000],
+            ["face", 338.8],
+            ["hold", 1600],
+            ["lets_go"],
+            ["wait", 3000],
+            ["face", 44.0],
+            ["hold", 1600],
+            ["lets_go"],
+            ["wait", 3000],
+            ["hold", 3200],
+            ["lets_go"],
+            ["wait", 3000],
+            ["face", 76.9],
+            ["hold", 800],
+            ["lets_go"],
+            ["wait", 3000],
+            ["face", 8.2],
+            ["hold", 800],
+            ["lets_go"],
+            ["wait", 3000],
+            ["face", 68.0],
+            ["hold", 2400],
+            ["face", 62.0],
+            ["hold", 9600],
+            ["lets_go"],
+            ["wait", 3000],
+            ["face", 0.0],
+            ["lets_go"],
+            ["wait", 3000]
+          ],
+          "lets_go_wait_ms": 0,
+          "end_wait_ms": 20000
+        }
+      },
+      {
+        "id": "boss_title_card",
+        "kind": "mash_button",
+        "why": "B through the grunt's line on a black screen and Ortega's title card, as 05.21",
+        "args": {
+          "button": "B",
+          "duration_ms": 30000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "boss_battle",
+        "kind": "trainer_battle",
+        "time_limit_s": 900,
+        "why": "Eri and her Starmobile. Moves: slot 0 (Play Rough), then 2 (Liquidation), then 1 (Aqua Jet); never slot 3 (Belly Drum). HP items under 35%",
+        "args": {
+          "confirm_intro": true,
+          "moves": [0, 2, 1],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ],
+          "event_timeout_s": 600
+        }
+      },
+      {
+        "id": "after_boss",
+        "kind": "mash_until_overworld",
+        "time_limit_s": 900,
+        "why": "the talk after the boss (the badge, Cassiopeia's call, the scenes) to the overworld",
+        "args": {}
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control outside the base; a wild battle that began there is fought"
+      }
+    ]
+  }
+}
