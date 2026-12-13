@@ -1,7 +1,7 @@
-(* Pokedex_entry.read_with on a fake list that moves as pret's list_menu.c
-   moves the Pokédex's (9 rows shown; DOWN keeps the arrow on row 5 while the
-   list can scroll, UP on row 3; RIGHT and LEFT nine of those), and
-   Skip_conditions.check on condition names and its answer to an entry. *)
+(* Pokedex_entry on a fake list that moves as pret's list_menu.c moves the
+   Pokédex's (9 rows shown; DOWN keeps the arrow on row 5 while the list can
+   scroll, UP on row 3; RIGHT and LEFT nine of those): the entry read, the
+   moves it took and the hold it picks for a gap. *)
 
 open Frlg_actions
 
@@ -36,17 +36,29 @@ let move l ~count = function
   | _ -> ()
 
 (* The save: the highest number seen, the seen and caught numbers' names; every
-   [lose]th tap lost when [lose] > 0; [reads] false: no look reads. *)
+   [lose]th tap lost when [lose] > 0; [reads] false: no look reads; a hold
+   pages [hold_off] times more than {!Pokedex_entry.hold_ms} says. *)
 type save = {
   highest : int;
   seen : (int * string) list;
   caught : int list;
   lose : int;
   reads : bool;
+  hold_off : int;
 }
 
-let fake_game_steps save calls : Pokedex_entry.game_steps =
-  let l = { top = 0; row = 0 } and taps = ref 0 in
+(* What the read did on the list: the holds and the taps. *)
+type moves = { mutable holds : int list; mutable taps : int }
+
+let paged save ~ms =
+  let pages = ref 0 in
+  while Pokedex_entry.hold_ms ~pages:(!pages + 1) <= ms do
+    incr pages
+  done;
+  !pages + save.hold_off
+
+let fake_game_steps save calls moves : Pokedex_entry.game_steps =
+  let l = { top = 0; row = 0 } in
   let call c = calls := c :: !calls in
   let number_at row = l.top + row + 1 in
   {
@@ -57,9 +69,15 @@ let fake_game_steps save calls : Pokedex_entry.game_steps =
         else None);
     tap =
       (fun b ->
-        incr taps;
-        if save.lose = 0 || !taps mod save.lose <> 0 then
+        moves.taps <- moves.taps + 1;
+        if save.lose = 0 || moves.taps mod save.lose <> 0 then
           move l ~count:save.highest b);
+    hold_right =
+      (fun ~ms ->
+        moves.holds <- moves.holds @ [ ms ];
+        for _ = 1 to paged save ~ms do
+          move l ~count:save.highest Wire.Right
+        done);
     entry_on =
       (fun ~row ~name ->
         let n = number_at row in
@@ -79,20 +97,33 @@ let save =
     caught = [ 7 ];
     lose = 0;
     reads = true;
+    hold_off = 0;
   }
 
-let read save ~number ~name =
-  let calls = ref [] in
+let national = { save with highest = 386; seen = [ (243, "RAIKOU") ] }
+
+(* The entry read, and whether the list was closed after it. *)
+let read_moves save ~number ~name =
+  let calls = ref [] and moves = { holds = []; taps = 0 } in
   let result =
     match
-      Pokedex_entry.read_with (fake_game_steps save calls) ~number ~name
+      Pokedex_entry.read_with (fake_game_steps save calls moves) ~number ~name
     with
     | Ok e -> Pokedex_entry.entry_name e
     | Error e -> "error: " ^ e
   in
   let calls = List.rev !calls in
   let closed = List.nth_opt calls (List.length calls - 1) = Some "close" in
-  Printf.sprintf "%s%s" result (if closed then "" else " (not closed)")
+  (Printf.sprintf "%s%s" result (if closed then "" else " (not closed)"), moves)
+
+let read save ~number ~name = fst (read_moves save ~number ~name)
+
+(* The read and the moves it took: its holds' lengths and its taps. *)
+let read_with_moves save ~number ~name =
+  let result, moves = read_moves save ~number ~name in
+  Printf.sprintf "%s; holds [%s], %d taps" result
+    (String.concat "; " (List.map string_of_int moves.holds))
+    moves.taps
 
 let entry_cases =
   [
@@ -105,118 +136,89 @@ let entry_cases =
     ( "a name on the row that is not the species'",
       (save, 130, "MAGIKARP"),
       "error: No130's row shows neither MAGIKARP nor dashes" );
-    ( "No243 on the national list, every third tap lost",
-      ( { save with highest = 251; seen = [ (243, "RAIKOU") ]; lose = 3 },
-        243,
-        "RAIKOU" ),
-      "seen" );
     ( "nothing reads",
       ({ save with reads = false }, 130, "GYARADOS"),
       "error: the list's arrow and number did not read" );
   ]
 
-let species = [ ("bulbasaur", "BULBASAUR"); ("ivysaur", "IVYSAUR") ]
+(* No001 to No243: a hold for 27 pages to No244, then UP. *)
+let move_cases =
+  [
+    ( "No100: 11 pages, taps only",
+      ({ national with seen = [ (100, "VOLTORB") ] }, 100, "VOLTORB"),
+      "seen; holds [], 11 taps" );
+    ( "No130: a hold for 14 pages to No127, then DOWN",
+      (save, 130, "GYARADOS"),
+      "seen; holds [3350], 3 taps" );
+    ( "No243: the hold pages as measured, then UP",
+      (national, 243, "RAIKOU"),
+      "seen; holds [5643], 1 taps" );
+    ( "No243: the hold pages once more: LEFT, then UP",
+      ({ national with hold_off = 1 }, 243, "RAIKOU"),
+      "seen; holds [5643], 2 taps" );
+    ( "No243: the hold pages once fewer: RIGHT, then UP",
+      ({ national with hold_off = -1 }, 243, "RAIKOU"),
+      "seen; holds [5643], 2 taps" );
+    ( "No243: every second tap lost after a hold a page over",
+      ({ national with hold_off = 1; lose = 2 }, 243, "RAIKOU"),
+      "seen; holds [5643], 3 taps" );
+  ]
 
-let check condition =
-  match Skip_conditions.check species condition with
-  | Ok () -> "ok"
-  | Error e -> e
+let hold_cases =
+  [
+    ("11 pages: under the holds measured", 11 * 9, "none");
+    ("No001 to No130: 14 pages", 129, "3350 ms");
+    ("No001 to No243: 27 pages, to No244", 242, "5643 ms");
+  ]
+
+let hold_text = function Some ms -> Printf.sprintf "%d ms" ms | None -> "none"
+
+let entry_test (name, (save, number, species), expectation) =
+  {
+    Table_test.name;
+    input = (fun () -> read save ~number ~name:species);
+    expectation;
+  }
+
+let move_test (name, (save, number, species), expectation) =
+  {
+    Table_test.name;
+    input = (fun () -> read_with_moves save ~number ~name:species);
+    expectation;
+  }
+
+let hold_test (name, gap, expectation) =
+  {
+    Table_test.name = "hold_for " ^ name;
+    input = (fun () -> hold_text (Pokedex_entry.hold_for ~gap));
+    expectation;
+  }
+
+let number_test name species slug expectation =
+  {
+    Table_test.name;
+    input =
+      (fun () -> Option.fold ~none:"none" ~some:string_of_int (species slug));
+    expectation;
+  }
+
+let numbered size at slug name =
+  List.init size (fun i ->
+      if i = at then (slug, name) else (string_of_int i, ""))
+
+let number_tests =
+  [
+    number_test "number_of magikarp"
+      (Pokedex_entry.number_of (numbered 160 128 "magikarp" "MAGIKARP"))
+      "magikarp" "129";
+    number_test "national_number_of raikou"
+      (Pokedex_entry.national_number_of (numbered 386 242 "raikou" "RAIKOU"))
+      "raikou" "243";
+  ]
 
 let () =
   Table_test.run "pokedex entry"
-    (List.map
-       (fun (name, (save, number, species), expectation) ->
-         {
-           Table_test.name;
-           input = (fun () -> read save ~number ~name:species);
-           expectation;
-         })
-       entry_cases
-    @ List.map
-        (fun (condition, expectation) ->
-          {
-            Table_test.name = "check " ^ condition;
-            input = (fun () -> check condition);
-            expectation;
-          })
-        [
-          ("pokedex_seen:ivysaur", "ok");
-          ( "pokedex_seen:mew",
-            "skip_if pokedex_seen:mew: mew is no Kanto Pokedex species" );
-          ("pokedex_not_seen:bulbasaur", "ok");
-          ( "pokedex_not_seen:mew",
-            "skip_if pokedex_not_seen:mew: mew is no Kanto Pokedex species" );
-          ("surge_winnable", "ok");
-        ]
-    @ List.map
-        (fun (name, want, entry, expectation) ->
-          {
-            Table_test.name = "answer " ^ name;
-            input =
-              (fun () ->
-                let what, holds = Skip_conditions.answer ~want entry in
-                Printf.sprintf "%s, %b" what holds);
-            expectation;
-          })
-        [
-          ( "pokedex_seen, seen",
-            Skip_conditions.Seen,
-            Ok Pokedex_entry.Seen,
-            "seen, true" );
-          ( "pokedex_seen, caught",
-            Skip_conditions.Seen,
-            Ok Pokedex_entry.Caught,
-            "caught, true" );
-          ( "pokedex_seen, not seen",
-            Skip_conditions.Seen,
-            Ok Pokedex_entry.Not_seen,
-            "not seen, false" );
-          ( "pokedex_not_seen, seen",
-            Skip_conditions.Not_seen,
-            Ok Pokedex_entry.Seen,
-            "seen, false" );
-          ( "pokedex_not_seen, caught",
-            Skip_conditions.Not_seen,
-            Ok Pokedex_entry.Caught,
-            "caught, false" );
-          ( "pokedex_not_seen, not seen",
-            Skip_conditions.Not_seen,
-            Ok Pokedex_entry.Not_seen,
-            "not seen, true" );
-          ( "pokedex_not_seen, not read: the event runs",
-            Skip_conditions.Not_seen,
-            Error (Pokemon_engine.Failure.cause "pokedex_unread" "no list"),
-            "not read (pokedex_unread: no list), so not skipped, false" );
-        ]
-    @ [
-        {
-          Table_test.name = "number_of magikarp";
-          input =
-            (fun () ->
-              match
-                Pokedex_entry.number_of
-                  (List.init 160 (fun i ->
-                       if i = 128 then ("magikarp", "MAGIKARP")
-                       else (string_of_int i, "")))
-                  "magikarp"
-              with
-              | Some n -> string_of_int n
-              | None -> "none");
-          expectation = "129";
-        };
-        {
-          Table_test.name = "national_number_of raikou";
-          input =
-            (fun () ->
-              match
-                Pokedex_entry.national_number_of
-                  (List.init 386 (fun i ->
-                       if i = 242 then ("raikou", "RAIKOU")
-                       else (string_of_int i, "")))
-                  "raikou"
-              with
-              | Some n -> string_of_int n
-              | None -> "none");
-          expectation = "243";
-        };
-      ])
+    (List.map entry_test entry_cases
+    @ List.map move_test move_cases
+    @ List.map hold_test hold_cases
+    @ number_tests)

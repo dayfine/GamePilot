@@ -25,6 +25,8 @@ type game_steps = {
   look : unit -> shown option;
       (** The arrow and its number; [None] when they do not read. *)
   tap : Wire.button -> unit;  (** One D-pad tap on the list. *)
+  hold_right : ms:int -> unit;
+      (** RIGHT held [ms]: the read's first move when {!hold_for} gives one. *)
   entry_on : row:int -> name:string -> entry option;
       (** The shown row's entry for the species of this name: its name or the
           dashes, and the caught mark; [None] when the row shows neither. *)
@@ -35,6 +37,14 @@ type game_steps = {
 
 val kanto_count : int
 (** 151. *)
+
+val hold_ms : pages:int -> int
+(** How long RIGHT is held to page [pages] times, from holds measured from
+    No001: about 0.9 s for the first pages, then 5.67 a second. *)
+
+val hold_for : gap:int -> int option
+(** The hold for a number [gap] rows below the arrow: {!hold_ms} of the pages
+    that land nearest it; [None] under 12 pages, below the holds measured. *)
 
 val max_taps : int
 (** Taps at most before the read gives up: 60 (No001 to No243 takes 33). *)
