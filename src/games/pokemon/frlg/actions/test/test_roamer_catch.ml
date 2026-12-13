@@ -159,6 +159,18 @@ let accuracy_tests =
              "use x-accuracy";
              describe (Throw_ball "luxury-ball");
            ]) );
+    ( "from a banked save, asleep: the trap, then the X Accuracies" >:: fun _ ->
+      let asleep = state ~foe:0.42 Asleep
+      and trapped = state ~setup:1 ~foe:0.42 Asleep in
+      assert_that
+        (decides (accuracy_plan ()) [ asleep; trapped; trapped; trapped ])
+        (equal_to
+           [
+             describe (Use_move 3);
+             "use x-accuracy";
+             "use x-accuracy";
+             describe (Throw_ball "luxury-ball");
+           ]) );
     ( "each battle starts its X Accuracies again" >:: fun _ ->
       let asleep = state ~setup:1 ~foe:0.35 Asleep in
       let p = accuracy_plan () in
@@ -178,30 +190,25 @@ let bank_tests =
                  (String.sub args 0 (String.length args - 1)
                  ^ {|, "mode": "keep"}|}))))
         (equal_to true) );
-    ( "bank, turn 1: the trap" >:: fun _ ->
+    ( "bank, turn 1 above 67%: the chip, no trap" >:: fun _ ->
       assert_that
         (bank (state ~foe:1.0 Healthy))
-        (equal_to (describe (Use_move 3))) );
-    ( "bank, trapped above 67%: the chip" >:: fun _ ->
-      assert_that
-        (bank (state ~setup:1 ~foe:1.0 Healthy))
         (equal_to (describe (Use_move 2))) );
     ( "bank, asleep above 67%: the chip first" >:: fun _ ->
       assert_that
-        (bank (state ~setup:1 ~foe:0.9 Asleep))
+        (bank (state ~foe:0.9 Asleep))
         (equal_to (describe (Use_move 2))) );
-    ( "bank, chipped and awake: the status move" >:: fun _ ->
+    ( "bank, chipped and awake: the status move, no trap" >:: fun _ ->
       assert_that
-        (bank (state ~setup:1 ~foe:0.42 Healthy))
+        (bank (state ~foe:0.42 Healthy))
         (equal_to (describe (Use_move 1))) );
     ( "bank, a status miss: the status move again" >:: fun _ ->
       assert_that
-        (bank (state ~setup:1 ~misses:1 ~foe:0.42 Healthy))
+        (bank (state ~misses:1 ~foe:0.42 Healthy))
         (equal_to (describe (Use_move 1))) );
     ( "bank, asleep at 42%: run" >:: fun _ ->
-      assert_that
-        (bank (state ~setup:1 ~foe:0.42 Asleep))
-        (equal_to (describe Run_away)) );
+      assert_that (bank (state ~foe:0.42 Asleep)) (equal_to (describe Run_away))
+    );
     ( "bank, from a banked save: run on turn 1" >:: fun _ ->
       assert_that (bank (state ~foe:0.42 Asleep)) (equal_to (describe Run_away))
     );
@@ -253,12 +260,11 @@ let ran_asleep_at hp = function
 
 let bank_loop_tests =
   [
-    ( "bank: Mean Look, Night Shade, Hypnosis until asleep, then RUN"
+    ( "bank: Night Shade, Hypnosis until asleep, then RUN; no Mean Look"
     >:: fun _ ->
       let given, outcome =
         banked_battle
           [
-            menu ~foe:1.0 Healthy;
             menu ~foe:1.0 Healthy;
             menu ~foe:0.42 Healthy;
             menu ~foe:0.42 Healthy;
@@ -269,7 +275,6 @@ let bank_loop_tests =
         (elements_are
            (List.map equal_to
               [
-                describe (Use_move 3);
                 describe (Use_move 2);
                 describe (Use_move 1);
                 describe (Use_move 1);
@@ -501,12 +506,24 @@ let bank_run_tests =
     ( "a bank that ran with the HP unread is lost" >:: fun _ ->
       let _, r = bank_run ~outcome:(got_away ~hp:None Asleep) () in
       assert_that (code r) (equal_to "roamer_catch_lost") );
-    ( "a flight in a bank is lost, not hunted again" >:: fun _ ->
+    ( "a flight in a bank: hunted again, then banked, no reload" >:: fun _ ->
+      let f, r =
+        run ~fled:true ~extra:{|"mode": "bank"|}
+          ~outcomes:[ CR.Foe_ended CR.empty_summary; got_away Asleep ]
+          ()
+      in
+      assert_that (code r) (equal_to "ok");
+      steps_are
+        [ "lead"; "find"; "catch row 0"; "find"; "catch row 0"; "settle" ]
+        f );
+    ( "flights in a bank past lost_battles are lost" >:: fun _ ->
       let f, r =
         bank_run ~fled:true ~outcome:(CR.Foe_ended CR.empty_summary) ()
       in
       assert_that (code r) (equal_to "roamer_catch_lost");
-      steps_are [ "lead"; "find"; "catch row 0" ] f );
+      assert_that
+        (List.length (List.filter (( = ) "find") f.steps))
+        (equal_to 3) );
     ( "a getaway in catch mode is lost" >:: fun _ ->
       let _, r = run ~outcome:(got_away Asleep) () in
       assert_that (code r) (equal_to "roamer_catch_lost") );

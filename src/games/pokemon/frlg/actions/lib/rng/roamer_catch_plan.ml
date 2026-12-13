@@ -144,8 +144,11 @@ let status_setter t m : CS.role_config option =
   if t.mode = Chip then None
   else Some { slot = catcher_slot; move_slot = m.status; hp_floor = 0.0 }
 
+(* Only a catch traps. Untrapped, the roamer runs on its first awake turn
+   (AI_Roaming) and never Roars: a chip or bank that misses is hunted again,
+   with no reload. *)
 let trap t m : CS.setup_config option =
-  if t.mode = Chip then None
+  if t.mode <> Catch then None
   else
     Some
       {

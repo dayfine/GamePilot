@@ -115,7 +115,7 @@ let banked steps hp =
 let lost_catch outcome =
   fail "roamer_catch_lost" "%s: reload the save and try again" (lost outcome)
 
-let bank steps (plan : Roamer_catch_plan.t) moves =
+let rec bank steps (plan : Roamer_catch_plan.t) ~fled moves =
   let policy = Roamer_catch_plan.policy plan moves in
   match
     steps.catch ~ball_row:0
@@ -132,6 +132,11 @@ let bank steps (plan : Roamer_catch_plan.t) moves =
   | _ when steps.status_move_out () ->
       fail "status_move_out" "the %s has no PP left for %s: reload the save"
         plan.catcher plan.status_move
+  | CR.Foe_ended _ when steps.foe_fled () && fled < plan.lost_battles ->
+      steps.log
+        (Printf.sprintf "%s (%d of %d)." fled_line (fled + 1) plan.lost_battles);
+      let* () = found steps (steps.find_roamer ~from_fly_spot:false) in
+      bank steps plan ~fled:(fled + 1) moves
   | outcome -> lost_catch outcome
 
 (* Chipped: the roamer ran after the chip (or we ran, its HP already low); the
@@ -179,7 +184,7 @@ let catching steps (plan : Roamer_catch_plan.t) ~party moves =
 (* A bank throws no ball and keeps no catch: no ball row, no party slot. *)
 let banking steps (plan : Roamer_catch_plan.t) moves =
   let* () = found steps (steps.find_roamer ~from_fly_spot:plan.from_fly_spot) in
-  bank steps plan moves
+  bank steps plan ~fled:0 moves
 
 let chipping steps (plan : Roamer_catch_plan.t) moves =
   let* () = found steps (steps.find_roamer ~from_fly_spot:plan.from_fly_spot) in

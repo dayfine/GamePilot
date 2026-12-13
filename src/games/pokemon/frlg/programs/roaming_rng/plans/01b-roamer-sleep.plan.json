@@ -1,0 +1,62 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "01b-roamer-sleep",
+    "title": "From the chipped save: Fly to Celadon City, Haunter leads, find the shiny roamer, Hypnosis with no Mean Look until it sleeps, then run: its sleep is kept in the save",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "CeladonCity"
+        },
+        "why": "From the hunt's save on Route 7, or wherever frlg.roamer_catcher saved, by the Fly user (--options fly_slot=N): the search starts from Celadon City too."
+      },
+      {
+        "id": "haunter_lead",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "haunter",
+          "target_slot": 1
+        },
+        "why": "The Lv 100 Haunter leads: it outspeeds the Lv 50 roamer, so its Night Shade lands before the roamer flees on its first turn."
+      },
+      {
+        "id": "sleep_roamer",
+        "time_limit_s": 3600,
+        "kind": "game_action",
+        "action": "roamer_catch",
+        "args": {
+          "species": "raikou",
+          "species_option": "target",
+          "ball": "luxury-ball",
+          "balls": 60,
+          "catcher": "haunter",
+          "catcher_level": 100,
+          "trap_move": "mean-look",
+          "chip_move": "night-shade",
+          "status_move": "hypnosis",
+          "chip_above_percent": 67,
+          "medicines": ["full-restore", "max-potion", "hyper-potion"],
+          "from_fly_spot": true,
+          "mode": "bank"
+        },
+        "why": "Haunter's level and moves read first; then, from the fly spot fly_celadon landed on, Route 7's east gate with no Repel, Route 7's wild ones fled. Hypnosis with no Mean Look: Haunter moves first, and an untrapped roamer that wakes or dodges runs (AI_Roaming), never Roars, and is hunted again. Asleep, it cannot run: we run. A roamer keeps its HP and status, the sleep's turns left included, after the battle (pret battle_main.c, UpdateRoamerHPStatus), so each of 02's tries starts with it asleep: Mean Look and the X Accuracies on turns it sleeps through."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full",
+    "retries": 30
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Run once after 01a-roamer-chip and before 02-roamer-catch: the shiny roamer asleep at ~42% HP, kept in the save, so each catch try traps and sets up while it sleeps. Needs 02's Haunter and Fly user, no balls. A lost bank reloads, up to 30 times (--retries N)."
+  }
+}
