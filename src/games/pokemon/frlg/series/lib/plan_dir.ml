@@ -14,8 +14,7 @@ let route_for_name ~plan_dir = function
       if Sys.file_exists manifest then Some s else None
   | _ -> None
 
-let first_route ~plan_dir names =
-  List.find_map (route_for_name ~plan_dir) names
+let first_route ~plan_dir names = List.find_map (route_for_name ~plan_dir) names
 
 let route_of_options ~plan_dir options =
   first_route ~plan_dir

@@ -7,6 +7,7 @@ let ( let* ) = Result.bind
 type config = {
   game : Sv_actions.Game_choice.t;
   ranges : Pokemon_home.Box_sync.config list;
+  after_deposit : Pokemon_home.Box_sync.after_deposit;
 }
 
 let action = "dex_sync_in_home"
@@ -17,7 +18,8 @@ let config_of_options options =
   let* ranges =
     Pokemon_home.Box_sync_options.of_options ~game_boxes:sv_game_boxes options
   in
-  Ok { game; ranges }
+  let after_deposit = Pokemon_home.Box_sync_options.after_deposit options in
+  Ok { game; ranges; after_deposit }
 
 let check_event (event : Plan.event) =
   match (event.kind, event.way) with
@@ -46,7 +48,12 @@ let range_text (r : Pokemon_home.Box_sync.config) =
     (r.game_boxes - r.box_count + 1)
 
 let sync_summary cfg =
-  Printf.sprintf "Syncing with Pokémon %s in one HOME session: %s."
+  let what : _ format =
+    match cfg.after_deposit with
+    | Return_to_home -> "Syncing with Pokémon %s in one HOME session: %s."
+    | Keep_in_game -> "Moving into Pokémon %s to stay there (no return): %s."
+  in
+  Printf.sprintf what
     (Sv_actions.Game_choice.name cfg.game)
     (String.concat "; " (List.map range_text cfg.ranges))
 
@@ -55,7 +62,8 @@ let sync_action ~log ~picture ~templates cfg (event : Plan.event) = function
       log (sync_summary cfg);
       Result.map_error
         (Failure.cause "home_dex_sync_failed")
-        (Pokemon_home.Box_sync_session.run ~log ~picture templates cfg.ranges)
+        (Pokemon_home.Box_sync_session.run ~log ~picture
+           ~after_deposit:cfg.after_deposit templates cfg.ranges)
   | (key, _) :: _ -> bad_args event (key ^ " is not an arg of " ^ action)
 
 let no_handler what () =
