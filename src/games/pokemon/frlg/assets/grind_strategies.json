@@ -18,6 +18,15 @@
       "heal": {"pad": {"map": "PokemonTower_5F", "tile": [10, 9], "facing": "east"}},
       "heal_every": 1,
       "why": "fallback: 17,100 EXP/h with the switch trick, healing on the PurifiedZone pad 2 tiles east whenever Blastoise is below full (every battle, with no HP reader). The sim's faster Tower row has MIMIEN fight alone when it outspeeds and surely one-hits, which needs a foe species reader and the grinder's level"
+    },
+    {
+      "name": "pokemon_tower_5f_round",
+      "spot": {"map": "PokemonTower_5F", "tile": [8, 9], "facing": "east"},
+      "pace": "east",
+      "lead": "switch",
+      "heal": {"pad": {"map": "PokemonTower_5F", "tile": [10, 9], "facing": "east"}},
+      "heal_every": 5,
+      "why": "pre-E4 repeating-round grind on Pokemon Tower 5F: heals on the PurifiedZone pad every 5 battles (safely under 6x Night Shade / 116 HP) so each round saves on the pad"
     }
   ]
 }

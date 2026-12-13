@@ -59,6 +59,7 @@ let entry : C.entry =
     boot_offset_ms = 354;
     ingame_offsets = [ (Static_poke_flute, -99) ];
     miss_history = [ (Static_poke_flute, history) ];
+    landing_parities = [];
     updated_at = "2026-12-11T00:00:00Z";
   }
 

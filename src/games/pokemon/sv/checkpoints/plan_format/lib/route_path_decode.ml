@@ -83,8 +83,18 @@ let dash_from_px ~where args =
       | Some px when Float.is_finite px && px > 0. -> Ok (Some px)
       | _ -> F.error "%sdash_from_px must be a positive number." where)
 
+(* A ride's [ride_speed]: a positive number of minimap px per second. *)
+let ride_speed ~where args =
+  match List.assoc_opt "ride_speed" args with
+  | None -> Ok None
+  | Some json -> (
+      match num_of_json json with
+      | Some px when Float.is_finite px && px > 0. -> Ok (Some px)
+      | _ -> F.error "%sride_speed must be a positive number." where)
+
 (* The walk's own fields beside the route's, not the shared route decoder's. *)
-let walk_fields = [ "start"; "start_unread"; "by"; "dash_from_px" ]
+let walk_fields =
+  [ "start"; "start_unread"; "by"; "dash_from_px"; "ride_speed" ]
 
 let route_path ~where args =
   let* map = F.string ~where "map" args in
@@ -94,6 +104,7 @@ let route_path ~where args =
     let* start = start_opt ~where args in
     let* dash_from_px = dash_from_px ~where args in
     let* start_unread = start_unread ~where ~start args in
+    let* ride_speed = ride_speed ~where args in
     let* { waypoints; _ } =
       Route_decode.route
         ~game_fields:[ confirm_field; steady_field; aim_field ]
@@ -104,7 +115,7 @@ let route_path ~where args =
     let+ waypoints =
       unique_names ~where (List.map2 to_walk_waypoint waypoints flags)
     in
-    Route { map; start; waypoints; dash_from_px; start_unread }
+    Route { map; start; waypoints; dash_from_px; start_unread; ride_speed }
 
 (* A steady waypoint slows a ride (Sv_walk.Steady_ride): on foot is slow
    already, and a dash is the opposite of steady. *)

@@ -231,12 +231,11 @@ let apply_timing_delta ~boot_delta_ms ~ingame_delta t =
   { t with boot_offset_ms; ingame_offset }
 
 let apply_calibration (e : R.Switch_rng_calibration.entry) t =
-  let module C = R.Switch_rng_calibration in
   let sequence =
     Frlg_rng.Press_sequence.wild ~super_rod:(t.encounter_method = Super_rod)
   in
   apply_timing_delta ~boot_delta_ms:e.boot_offset_ms
-    ~ingame_delta:(C.ingame_offset e sequence)
+    ~ingame_delta:(R.Switch_rng_calibration.ingame_offset e sequence)
     { t with seed_shift = (t.seed_shift + e.seed_shift) land seed_mask }
 
 let decode ?(options = Run_options.none) ?(fallback = no_trainer_ids)
@@ -278,7 +277,7 @@ let calibrated_model ~boot_offset_ms ~ingame_offset ?csf_offset
       ingame_offset = float_of_int ingame_offset -. csf;
     } )
 
-let target ?(exclude_targets = []) ?csf_offset t =
+let target ?(exclude_targets = []) ?advance_parity ?csf_offset t =
   let* delays, seeds = seed_column_of ~seeds:t.seeds ~seed_shift:t.seed_shift in
   let* slots = slots t in
   let* raw =
@@ -294,6 +293,7 @@ let target ?(exclude_targets = []) ?csf_offset t =
       t.min_advance t.max_advance
   in
   R.Wild_target.find ~calibrations ~exclude_targets ~min_delay_ms:t.min_seed_ms
+    ?advance_parity
     ~super_rod:(t.encounter_method = Super_rod)
     m ~delays ~seeds slots ~species:t.species ~tid_xor_sid:(t.tid lxor t.sid)
     ~min_advance:t.min_advance ~max_advance:t.max_advance

@@ -266,10 +266,12 @@ val slots : t -> (Frlg_rng.Wild_encounter.slot array, string) result
 
 val target :
   ?exclude_targets:(int * int) list ->
+  ?advance_parity:Frlg_rng.Landing_parity.parity ->
   ?csf_offset:float ->
   t ->
   (Frlg_rng.Wild_target.t, string) result
 (** Reads the seed table and the slots, and searches them: the soonest shiny
     [species] in the advance range, timed for the frame model with
-    {!calibrated_model} ([csf_offset] passed on). Any [(seed, advance)] pair in
-    [exclude_targets] (default [[]]) is skipped. *)
+    {!calibrated_model} ([csf_offset] passed on), off [exclude_targets]'s
+    [(seed, advance)] pairs and on [advance_parity] ({!Frlg_rng.Wild_target}).
+*)

@@ -37,7 +37,7 @@ val kanto_count : int
 (** 151. *)
 
 val max_taps : int
-(** Taps at most before the read gives up: 40 (No001 to No151 takes 24). *)
+(** Taps at most before the read gives up: 60 (No001 to No243 takes 33). *)
 
 val max_still : int
 (** Taps in a row that move nothing, with the target below, before the list is
@@ -46,6 +46,13 @@ val max_still : int
 val number_of : Frlg_text.Species_names.t -> string -> int option
 (** The species' Kanto number, by its slug (["magikarp"] is 129); [None] for an
     unknown slug or one past Mew. *)
+
+val national_number_of : Frlg_text.Species_names.t -> string -> int option
+(** The species' National Pokédex number, by its slug (["raikou"] is 243). *)
+
+val seek_number : game_steps -> number:int -> (int option, string) result
+(** On the list, the arrow moved to [number]: [Ok (Some row)] once on it,
+    [Ok None] when the list ends above it. *)
 
 val read_with :
   game_steps -> number:int -> name:string -> (entry, string) result

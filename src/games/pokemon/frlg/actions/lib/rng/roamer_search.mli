@@ -11,6 +11,10 @@ type config = {
   repels : string list;
       (** The Repels to use, in order of preference ({!Roamer_repel.choices}):
           the first the bag holds; none for a search with no Repel. *)
+  roamer_route : (unit -> int option) option;
+      (** The roamer's route read off the Pokédex ({!Roamer_area}), after each
+          pass through the gate: Route 7's grass only while it is there. None:
+          the grass every round, as before. *)
 }
 (** What a run gives the search: who flies and which Repels. *)
 
