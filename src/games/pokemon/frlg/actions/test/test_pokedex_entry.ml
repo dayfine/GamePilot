@@ -100,7 +100,7 @@ let save =
     hold_off = 0;
   }
 
-let national = { save with highest = 251; seen = [ (243, "RAIKOU") ] }
+let national = { save with highest = 386; seen = [ (243, "RAIKOU") ] }
 
 (* The entry read, and whether the list was closed after it. *)
 let read_moves save ~number ~name =
@@ -141,35 +141,34 @@ let entry_cases =
       "error: the list's arrow and number did not read" );
   ]
 
-(* No001 to No243 is 26 pages and 8 rows: a hold for 24 pages, then 2 page
-   taps and 8 rows. *)
+(* No001 to No243: a hold for 27 pages to No244, then UP. *)
 let move_cases =
   [
     ( "No100: 11 pages, taps only",
       ({ national with seen = [ (100, "VOLTORB") ] }, 100, "VOLTORB"),
       "seen; holds [], 11 taps" );
-    ( "No130: 14 pages, a hold for 12, then taps",
+    ( "No130: a hold for 14 pages to No127, then DOWN",
       (save, 130, "GYARADOS"),
-      "seen; holds [2998], 5 taps" );
-    ( "No243: the hold pages as measured",
+      "seen; holds [3350], 3 taps" );
+    ( "No243: the hold pages as measured, then UP",
       (national, 243, "RAIKOU"),
-      "seen; holds [5114], 10 taps" );
-    ( "No243: the hold pages once more",
+      "seen; holds [5643], 1 taps" );
+    ( "No243: the hold pages once more: LEFT, then UP",
       ({ national with hold_off = 1 }, 243, "RAIKOU"),
-      "seen; holds [5114], 9 taps" );
-    ( "No243: the hold pages once fewer",
+      "seen; holds [5643], 2 taps" );
+    ( "No243: the hold pages once fewer: RIGHT, then UP",
       ({ national with hold_off = -1 }, 243, "RAIKOU"),
-      "seen; holds [5114], 11 taps" );
-    ( "No243: every third tap lost after the hold",
-      ({ national with lose = 3 }, 243, "RAIKOU"),
-      "seen; holds [5114], 14 taps" );
+      "seen; holds [5643], 2 taps" );
+    ( "No243: every second tap lost after a hold a page over",
+      ({ national with hold_off = 1; lose = 2 }, 243, "RAIKOU"),
+      "seen; holds [5643], 3 taps" );
   ]
 
 let hold_cases =
   [
-    ("13 pages: under the holds measured", 13 * 9, "none");
-    ("14 pages: 12 held", 14 * 9, "2998 ms");
-    ("No001 to No243", 242, "5114 ms");
+    ("11 pages: under the holds measured", 11 * 9, "none");
+    ("No001 to No130: 14 pages", 129, "3350 ms");
+    ("No001 to No243: 27 pages, to No244", 242, "5643 ms");
   ]
 
 let hold_text = function Some ms -> Printf.sprintf "%d ms" ms | None -> "none"
