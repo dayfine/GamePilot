@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "retries": 1,
-    "source": "GamePilot's own route, from the user's hand drive of 2026-12-11 (padbridge) from West Province (Area One) Central Pokecenter towards Alfornada; its positions read on west_province_one from a replay's minimap",
+    "source": "GamePilot's own route, from the user's hand drive from West Province (Area One) Central Pokecenter towards Alfornada",
     "notes": "From Glaseado Gym's lobby, where 11.04 ends, flies to West Province (Area One) Central Pokecenter, heals and rides the user's drive: 02.21's road south, the valley road south-south-east, then on south_province_six the tan path east of the ledges west of Cortondo. Ends on that path above the ledges, confirmed on the map."
   },
   "checkpoint": {
