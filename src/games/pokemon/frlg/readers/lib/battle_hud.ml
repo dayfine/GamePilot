@@ -38,6 +38,7 @@ let player_bar : Hp_bar.layout =
 let status_probe_id = "battle.hud.foe_status"
 let status_box = Game_pixels.box { x = 16.; y = 31.; w = 20.; h = 8. }
 let player_status_probe_id = "battle.hud.player_status"
+
 (* Our badge sits under the HP label, rows 96..103: a Switch frame with Haunter
    paralysed reads (221, 222, 104) there, a healthy one cream (255, 255, 215);
    rows 88..96 read cream with either. *)
