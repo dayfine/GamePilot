@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "PA 065-066, PokemonSV_AutoStory_Segment_27.cpp (checkpoints 65 and 66), move_from_casseroya_watchtower3_to_dondozo_titan, markers 2 and 3 and the battle",
-    "notes": "Draft, never run. Starts in the water east of the islets (17.02). The fork rides to a marker about (94, 485) on medali_montenevera, pressing A until a dialog shows (Tatsugiri on its islet), then fights Dondozo. The heading here is that marker's bearing, a placeholder for the look-around reader that finds the Titan in view; a walk cannot yet press A on a ride's legs."
+    "notes": "Draft, never run. Starts in the water at the islet's east shore (17.02), where the Titan's marker lies about 70 map px ahead at 264 deg on the minimap; neither Dondozo nor Tatsugiri showed in the 640 px frames of that swim, so where the Titan is seen from there is still open. The fork rides at a marker pressing A until a dialog shows (Tatsugiri on its islet), then fights. The heading is a placeholder; a walk cannot yet press A on a ride's legs."
   },
   "checkpoint": {
     "id": "17.03-false-dragon-titan",
