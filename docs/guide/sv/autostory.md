@@ -229,12 +229,15 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 14.01-ride-to-area-three-center | Ride to the North Province (Area Three) Pokecenter |
 | 14.02-ruchbah-base-clive-grunt | Ruchbah base: Clive and the gate grunt |
 | 14.03-ruchbah-base-barrage-ortega | Ruchbah base: Star Barrage and Ortega |
+| 15.01-fly-to-glaseado-gym-center | Fly to the Pokecenter by Glaseado Gym |
+| 15.02-ride-to-area-one-center | Ride to the North Province (Area One) Pokecenter |
+| 15.03-ride-to-area-two-center | Ride to the North Province (Area Two) Pokecenter |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 46238dc2ee92 -->
+<!-- plans: 2199448d7615 -->
 <!-- /generated -->
 
 ## When it stops

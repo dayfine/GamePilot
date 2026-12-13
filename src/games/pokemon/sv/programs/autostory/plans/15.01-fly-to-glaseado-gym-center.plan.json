@@ -1,0 +1,62 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own: no fork checkpoint (the fork comes to this Pokecenter from Glaseado Gym, checkpoint 77)",
+    "notes": "Draft: on Scarlet (2026-12-12) the fly and the heal passed inside an earlier form of this plan that also held a ride (testing-2); that ride never left the plaza and the run's end save, at this counter, is this plan's end. Not run in this form. From outside the Ruchbah Squad's base flies to the Pokecenter by Glaseado Gym, where the fork's way to the Caph Squad's base starts, and heals. Ends at the counter."
+  },
+  "checkpoint": {
+    "id": "15.01-fly-to-glaseado-gym-center",
+    "title": "Fly to the Pokecenter by Glaseado Gym",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought or fled before the map opens",
+        "args": {}
+      },
+      {
+        "id": "fly_to_glaseado_gym",
+        "kind": "fly",
+        "why": "to the Pokecenter by Glaseado Gym, the registered flypoint the fork's way to the Caph Squad's base starts from",
+        "args": {
+          "from": "ruchbah_base_gate",
+          "to": "glaseado_gym_pokecenter"
+        }
+      },
+      {
+        "id": "to_nurse",
+        "kind": "walk",
+        "why": "north (camera-forward) from the landing into the counter, pressing A until the nurse talks, as 05.19",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "A through the nurse's talk, yes to resting the party, and the heal",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "after_heal",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines to the overworld (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
