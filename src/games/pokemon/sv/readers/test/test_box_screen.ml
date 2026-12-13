@@ -2,7 +2,8 @@
    regen_fixture.sh): Violet in English and Scarlet in Traditional Chinese,
    the box screen with its cursor on party cards and box slots, carrying a
    Pokémon (Y), a Pokémon's action menu open, a name's tooltip over the row
-   above the cursor, boxes 1 and 32, and six screens that are not it (the
+   above the cursor, boxes 1 and 32, a team scattered over Scarlet's box 1
+   (the hand move in HOME of 2026-12-13) withdrawn card by card, and six screens that are not it (the
    main menu, the close-software dialog, Pokémon HOME's menu and boxes,
    Scarlet's title). Each read is checked: shown, the cursor, holding, the
    menu, the box number and each slot's fill where nothing lies over it ('?'
@@ -49,6 +50,8 @@ let expected =
     ("scarlet-box32-cell00", at ~number:32 "cell 0,0", "#.....", "?##.../....../....../....../......");
     ("scarlet-cell10", at "cell 1,0", "##....", "??..../?...../....../.##.../.#....");
     ("scarlet-holding-party1", at ~holding:true "party 1", "#?....", "....../#...../....../.##.../.#....");
+    ("scarlet-holding-party2", at ~holding:true "party 2", "##?...", "....../....../....../.##.../.#....");
+    ("scarlet-holding-party4", at ~holding:true "party 4", "####?.", "....../....../....../....../.#....");
     ("scarlet-menu-cell41", at ~menu:true "cell 4,1", "#####.", unread_grid);
     ("violet-box1-cell00", at "cell 0,0", "######", "?#..../.#..../....../....../......");
     ("violet-holding-cell01", at ~holding:true "cell 0,1", ".#####", ".?..../.#..../....../....../......");

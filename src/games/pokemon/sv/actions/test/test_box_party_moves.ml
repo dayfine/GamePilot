@@ -2,14 +2,17 @@
    rows by 6 slots, a cursor that carries what Y picks up and drops it with A,
    the party closing up when a member leaves, and A on a Pokémon not carried
    opening its action menu (B shuts it). The header's number does not read
-   with the cursor on the top row, where a name's tooltip covers it. Today's
-   move: Violet's team into box 1 from box 32, and back out into the party;
+   with the cursor on the top row, where a name's tooltip covers it, and the
+   cursor's own slot does not read. Today's move: Violet's team into the
+   transfer zone (box 1's top row) from box 32, and back out into the party;
    a Y the game drops; a menu that opens; and the checks that stop a run
-   before it moves anything. *)
+   before it moves anything, among them the scattered box a hand move in
+   HOME left on 2026-12-13. *)
 
 open OUnit2
 open Matchers
 module M = Sv_actions.Box_party_moves
+module Z = Sv_actions.Transfer_zone
 
 type place = M.place
 
@@ -111,7 +114,7 @@ let view s : M.view =
     holding = s.carried <> None;
     menu_open = s.menu;
     box = (if tooltip then None else Some s.box);
-    occupied = (fun p -> Some (p = s.at || content s p <> None));
+    occupied = (fun p -> if p = s.at then None else Some (content s p <> None));
   }
   [@@ocamlformat "disable"]
 
@@ -123,6 +126,7 @@ let game_steps s : M.game_steps =
     log = ignore;
   }
 
+let zone ?(box = 1) ?(row = 0) count = Result.get_ok (Z.make ~box ~row ~count)
 let team = [ "Azumarill"; "Skeledirge"; "Sylveon"; "Iron Hands"; "Gholdengo" ]
 let row0 b mons = (b, List.mapi (fun c m -> (0, c, m)) mons)
 let row_of s b = Array.to_list (Array.sub (Hashtbl.find s.boxes b) 0 6)
@@ -130,7 +134,7 @@ let names = [%show: string option list]
 
 let deposit_team _ =
   let s = screen ~box:32 ("Talonflame" :: team) [ (32, [ (0, 0, "Gardevoir") ]) ] in
-  assert_that (M.deposit (game_steps s) ~box:1 ~row:0) (equal_to (Ok 5));
+  assert_that (M.deposit (game_steps s) (zone 5)) (equal_to (Ok ()));
   assert_that s.party (equal_to ~printer:[%show: string list] [ "Talonflame" ]);
   assert_that (row_of s 1) (equal_to ~printer:names (List.map Option.some team @ [ None ]));
   assert_bool "no action menu" (not s.menu_opened);
@@ -139,7 +143,7 @@ let deposit_team _ =
 
 let withdraw_team _ =
   let s = screen ~box:1 ~at:(Party 0) [ "Annihilape" ] [ row0 1 team ] in
-  assert_that (M.withdraw (game_steps s) ~box:1 ~row:0 ~count:5) (equal_to (Ok ()));
+  assert_that (M.withdraw (game_steps s) (zone 5)) (equal_to (Ok ()));
   assert_that s.party (equal_to ~printer:[%show: string list] ("Annihilape" :: team));
   assert_that (row_of s 1) (equal_to ~printer:names (List.init 6 (fun _ -> None)));
   assert_bool "no action menu" (not s.menu_opened)
@@ -148,7 +152,7 @@ let withdraw_team _ =
 let dropped_y _ =
   let s = screen [ "Talonflame"; "Azumarill" ] [] in
   s.drop_next_y <- true;
-  assert_that (M.deposit (game_steps s) ~box:1 ~row:2) (equal_to (Ok 1));
+  assert_that (M.deposit (game_steps s) (zone ~row:2 1)) (equal_to (Ok ()));
   assert_that (List.length (List.filter (( = ) Wire.Y) s.presses)) (equal_to ~printer:string_of_int 2)
   [@@ocamlformat "disable"]
 
@@ -156,7 +160,7 @@ let dropped_y _ =
 let y_ignored _ =
   let s = screen [ "Talonflame"; "Azumarill" ] [] in
   let steps = { (game_steps s) with press = (fun b -> if b <> Wire.Y then press s b) } in
-  assert_that (M.deposit steps ~box:1 ~row:0)
+  assert_that (M.deposit steps (zone 1))
     (equal_to (Error "Y at party 1 did not take after 3 presses."));
   assert_bool "A never pressed" (not (List.mem Wire.A s.presses))
   [@@ocamlformat "disable"]
@@ -165,7 +169,7 @@ let y_ignored _ =
 let menu_opens _ =
   let s = screen [ "Talonflame"; "Azumarill" ] [] in
   let steps = { (game_steps s) with press = (fun b -> if b = Wire.Y then (s.menu <- true; s.presses <- b :: s.presses) else press s b) } in
-  assert_that (M.deposit steps ~box:1 ~row:0)
+  assert_that (M.deposit steps (zone 1))
     (equal_to (Error "a Pokémon's action menu opened at party 1; closed with B."));
   assert_bool "menu shut" (not s.menu)
   [@@ocamlformat "disable"]
@@ -174,22 +178,51 @@ let refuses name run want = name >:: fun _ -> assert_that (run ()) want
 
 let row_taken () =
   let s = screen ("Talonflame" :: team) [ (1, [ (0, 3, "Gardevoir") ]) ] in
-  let r = M.deposit (game_steps s) ~box:1 ~row:0 in
+  let r = M.deposit (game_steps s) (zone 5) in
   assert_bool "nothing picked up" (not (List.mem Wire.Y s.presses));
   r
 
-let lead_alone () =
-  M.deposit (game_steps (screen [ "Talonflame" ] [])) ~box:1 ~row:0
+let lead_alone () = M.deposit (game_steps (screen [ "Talonflame" ] [])) (zone 1)
+
+let short_party () =
+  M.deposit (game_steps (screen [ "Talonflame"; "Azumarill" ] [])) (zone 5)
 
 let no_room () =
   M.withdraw
     (game_steps (screen [ "Talonflame"; "Gardevoir" ] [ row0 1 team ]))
-    ~box:1 ~row:0 ~count:5
+    (zone 5)
 
 let empty_slot () =
   M.withdraw
     (game_steps (screen [ "Talonflame" ] [ row0 1 [ "Azumarill" ] ]))
-    ~box:1 ~row:0 ~count:2
+    (zone 2)
+
+(* Box 1 as a hand move in HOME left it on 2026-12-13: the team scattered
+   over rows 0, 1, 3 and 4, the zone holding one. Nothing is picked up. *)
+let scattered () =
+  let s = screen ~at:(Party 0) [ "Annihilape" ]
+    [ (1, [ (0, 0, "Azumarill"); (1, 0, "Skeledirge"); (3, 1, "Sylveon"); (3, 2, "Iron Hands"); (4, 1, "Gholdengo") ]) ] in
+  let r = M.withdraw (game_steps s) (zone 5) in
+  assert_bool "nothing picked up" (not (List.mem Wire.Y s.presses));
+  r
+  [@@ocamlformat "disable"]
+
+let zone_reads name check reads want =
+  name >:: fun _ ->
+  assert_that
+    (check (zone 3) ~slot:(fun col -> List.nth reads col))
+    (equal_to ~printer:[%show: (unit, string) result] want)
+
+let default_zone _ =
+  assert_that (Result.map Z.to_string (Z.default ~count:5))
+    (equal_to ~printer:[%show: (string, string) result] (Ok "transfer zone box 31 row 0"))
+  [@@ocamlformat "disable"]
+
+let zone_made name ~box ~row ~count want =
+  name >:: fun _ ->
+  assert_that
+    (Result.map Z.to_string (Z.make ~box ~row ~count))
+    (equal_to ~printer:[%show: (string, string) result] want)
 
 let box_press name ~current ~target want =
   name >:: fun _ ->
@@ -209,13 +242,27 @@ let () =
            "Y that never takes: A never pressed" >:: y_ignored;
            "a menu that opens is shut with B" >:: menu_opens;
            refuses "a taken slot in the row" row_taken
-             (equal_to (Error "box slots cell 0,0, cell 0,1, cell 0,2, cell 0,3, cell 0,4 are not all empty."));
+             (equal_to (Error "transfer zone box 1 row 0 slot 3 not empty."));
            refuses "the lead alone" lead_alone
-             (equal_to (Error "the party holds the lead alone."));
+             (equal_to (Error "the party of 1 has no 1 to deposit after the lead."));
+           refuses "fewer than the zone after the lead" short_party
+             (equal_to (Error "the party of 2 has no 5 to deposit after the lead."));
            refuses "no room in the party" no_room
              (equal_to (Error "the party of 2 has no room for 5."));
            refuses "an empty slot to withdraw" empty_slot
-             (equal_to (Error "box slots cell 0,0, cell 0,1 are not all filled."));
+             (equal_to (Error "transfer zone box 1 row 0 slot 1 not filled."));
+           refuses "a scattered box" scattered
+             (equal_to (Error "transfer zone box 1 row 0 slot 1 not filled."));
+           zone_reads "an empty zone" Z.check_empty [ Some false; Some false; Some false ] (Ok ());
+           zone_reads "a filled slot" Z.check_empty [ Some false; Some true; Some false ]
+             (Error "transfer zone box 1 row 0 slot 1 not empty.");
+           zone_reads "a slot not read" Z.check_filled [ Some true; Some true; None ]
+             (Error "transfer zone box 1 row 0 slot 2 not read.");
+           zone_made "box 1, row 0" ~box:1 ~row:0 ~count:5 (Ok "transfer zone box 1 row 0");
+           "the default zone is box 31's top row" >:: default_zone;
+           zone_made "box 33" ~box:33 ~row:0 ~count:5 (Error "transfer zone: box 33 is not 1 to 32.");
+           zone_made "row 5" ~box:1 ~row:5 ~count:5 (Error "transfer zone: row 5 is not 0 to 4.");
+           zone_made "7 slots" ~box:1 ~row:0 ~count:7 (Error "transfer zone: 7 slots is not 1 to 6.");
            box_press "32 to 1 is R" ~current:32 ~target:1 (Some R);
            box_press "1 to 32 is L" ~current:1 ~target:32 (Some L);
            box_press "there" ~current:5 ~target:5 None;

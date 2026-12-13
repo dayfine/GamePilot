@@ -1,11 +1,10 @@
-(** Moving Pokémon between the party and a box row on SV's in-game box screen
-    (main menu X, then Boxes), one at a time: Y picks the Pokémon up, A drops
-    it. A is pressed only after a read shows the cursor carrying one, so a
-    Pokémon's action menu, whose fifth row is Release, is never opened; if it
-    shows anyway, B closes it and the move fails. Each run reads the party and
-    the row first and again at the end, from the lead's card where no tooltip
-    covers the grid. Not a port: the fork has no party-to-box routine of this
-    shape (its [load_one_column_to_party] moves whole columns). *)
+(** Moving Pokémon between the party and the transfer zone ({!Transfer_zone}) on
+    SV's in-game box screen (main menu X, then Boxes), one at a time: Y picks
+    one up, A drops it. A is pressed only while a read shows the cursor carrying
+    one, so a Pokémon's action menu (fifth row Release) never opens; if it shows
+    anyway, B closes it and the move fails. The party and the zone are read
+    first and at the end, from the lead's card. Not a port: the fork has no such
+    routine (its [load_one_column_to_party] moves whole columns). *)
 
 type place = Sv_readers.Box_screen.place
 (** A party card or a box slot. *)
@@ -35,14 +34,14 @@ val boxes : int
 val box_press : current:int -> target:int -> Wire.button option
 (** R or L, whichever reaches [target] in fewer presses; [None] there. *)
 
-val deposit : game_steps -> box:int -> row:int -> (int, string) result
-(** Every party member but the lead moved into box [box]'s row [row], left to
-    right in party order: the number moved. [Error] when the party holds the
-    lead alone, the row's slots are not empty, or a move or the final check
-    fails. *)
+val deposit : game_steps -> Transfer_zone.t -> (unit, string) result
+(** The first [count] party members after the lead moved into the transfer
+    zone's slots, left to right in party order. [Error] when the party has not
+    that many after the lead, a zone slot does not read empty first, or a move
+    or the final check (the party smaller by [count], the zone filled) fails. *)
 
-val withdraw :
-  game_steps -> box:int -> row:int -> count:int -> (unit, string) result
-(** The first [count] slots of box [box]'s row [row] moved onto the end of the
-    party, left to right. [Error] when a slot is empty, the party has no room,
-    or a move or the final check fails. *)
+val withdraw : game_steps -> Transfer_zone.t -> (unit, string) result
+(** The transfer zone's slots moved onto the end of the party, left to right.
+    [Error] when the party has no room, a zone slot does not read filled first,
+    or a move or the final check (the party larger by [count], the zone empty)
+    fails. *)

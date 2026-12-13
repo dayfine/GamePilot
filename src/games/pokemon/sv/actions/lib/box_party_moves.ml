@@ -16,7 +16,7 @@ type game_steps = {
 }
 
 let ( let* ) = Result.bind
-let boxes = 32
+let boxes = Transfer_zone.boxes
 let half_ring = boxes / 2
 let lead : place = Party 0
 let party_slots = Sv_readers.Box_screen.party_slots
@@ -121,16 +121,12 @@ let party_size v =
   if List.mem None after_lead then Error "a party card is not read."
   else size_of_filled (List.map (Option.value ~default:false) after_lead)
 
-let row_cells ~row n =
-  List.init n (fun col -> (Sv_readers.Box_screen.Cell { row; col } : place))
+let zone_slot v (z : Transfer_zone.t) col =
+  v.occupied (Sv_readers.Box_screen.Cell { row = z.row; col })
 
-let expect_cells v cells ~full =
-  if List.for_all (fun c -> v.occupied c = Some full) cells then Ok ()
-  else
-    Error
-      (Printf.sprintf "box slots %s are not all %s."
-         (String.concat ", " (List.map name cells))
-         (if full then "filled" else "empty"))
+let zone_cells (z : Transfer_zone.t) =
+  List.init z.count (fun col ->
+      (Sv_readers.Box_screen.Cell { row = z.row; col } : place))
 
 let expect_party v n =
   let* size = party_size v in
@@ -143,44 +139,49 @@ let rec each = function
       let* () = f () in
       each rest
 
-let start steps ~box =
+let start steps (z : Transfer_zone.t) =
   let* v = lead_view steps in
   let* size = party_size v in
-  let* () = goto_box steps box ~presses:0 in
+  let* () = goto_box steps z.box ~presses:0 in
   steps.settle ();
   let* v = read steps in
   Ok (size, v)
 
-let finish steps ~party ~cells ~full =
+let finish steps z ~party ~check =
   let* v = lead_view steps in
   let* () = expect_party v party in
-  expect_cells v cells ~full
+  check z ~slot:(zone_slot v z)
 
-let deposit steps ~box ~row =
-  let* size, v = start steps ~box in
-  let n = size - 1 in
-  let cells = row_cells ~row n in
-  let* () = if n < 1 then Error "the party holds the lead alone." else Ok () in
-  let* () = expect_cells v cells ~full:false in
+let deposit steps (z : Transfer_zone.t) =
+  let* size, v = start steps z in
   let* () =
-    each (List.map (fun onto () -> carry steps ~from:(Party 1) ~onto) cells)
-  in
-  let* () = finish steps ~party:1 ~cells ~full:true in
-  Ok n
-
-let withdraw steps ~box ~row ~count =
-  let* size, v = start steps ~box in
-  let cells = row_cells ~row count in
-  let* () =
-    if size + count > party_slots then
-      Error (Printf.sprintf "the party of %d has no room for %d." size count)
+    if size - 1 < z.count then
+      Error
+        (Printf.sprintf "the party of %d has no %d to deposit after the lead."
+           size z.count)
     else Ok ()
   in
-  let* () = expect_cells v cells ~full:true in
+  let* () = Transfer_zone.check_empty z ~slot:(zone_slot v z) in
+  let* () =
+    each
+      (List.map
+         (fun onto () -> carry steps ~from:(Party 1) ~onto)
+         (zone_cells z))
+  in
+  finish steps z ~party:(size - z.count) ~check:Transfer_zone.check_filled
+
+let withdraw steps (z : Transfer_zone.t) =
+  let* size, v = start steps z in
+  let* () =
+    if size + z.count > party_slots then
+      Error (Printf.sprintf "the party of %d has no room for %d." size z.count)
+    else Ok ()
+  in
+  let* () = Transfer_zone.check_filled z ~slot:(zone_slot v z) in
   let* () =
     each
       (List.mapi
          (fun i from () -> carry steps ~from ~onto:(Party (size + i)))
-         cells)
+         (zone_cells z))
   in
-  finish steps ~party:(size + count) ~cells ~full:false
+  finish steps z ~party:(size + z.count) ~check:Transfer_zone.check_empty

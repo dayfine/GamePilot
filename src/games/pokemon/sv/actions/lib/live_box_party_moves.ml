@@ -40,10 +40,10 @@ let box_game_steps ~log : Box_party_moves.game_steps =
 
 let with_probes ~picture f = Effects.with_probes (B.probes ~picture) f
 
-let deposit ~log ~picture ~box ~row =
+let deposit ~log ~picture zone =
   with_probes ~picture (fun () ->
-      Box_party_moves.deposit (box_game_steps ~log) ~box ~row)
+      Box_party_moves.deposit (box_game_steps ~log) zone)
 
-let withdraw ~log ~picture ~box ~row ~count =
+let withdraw ~log ~picture zone =
   with_probes ~picture (fun () ->
-      Box_party_moves.withdraw (box_game_steps ~log) ~box ~row ~count)
+      Box_party_moves.withdraw (box_game_steps ~log) zone)
