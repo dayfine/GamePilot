@@ -1754,11 +1754,16 @@ let battle_cases =
           {|{"map": "m", "by": "ride", "ride_speed": 10.5,
              "route": [{"name": "a", "to": [1, 2]}]}|}
           ~ride_speed:(Some 10.5);
-    "a dash's ride_speed decodes"
-    >:: ride_speed_decodes
+    "ride_speed by dash refused"
+    >:: refused "walk"
           {|{"map": "m", "by": "dash", "ride_speed": 18,
              "route": [{"name": "a", "to": [1, 2]}]}|}
-          ~ride_speed:(Some 18.);
+          "\"ride_speed\" belongs with by \"ride\".";
+    "ride_speed beside dash_from_px refused"
+    >:: refused "walk"
+          {|{"map": "m", "by": "ride", "ride_speed": 10, "dash_from_px": 80,
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "give only one of \"ride_speed\" and \"dash_from_px\".";
     "a ride with no ride_speed has none"
     >:: ride_speed_decodes
           {|{"map": "m", "by": "ride", "route": [{"name": "a", "to": [1, 2]}]}|}
@@ -1767,7 +1772,7 @@ let battle_cases =
     >:: refused "walk"
           {|{"map": "m", "ride_speed": 10,
              "route": [{"name": "a", "to": [1, 2]}]}|}
-          "\"ride_speed\" belongs with by \"ride\" or \"dash\".";
+          "\"ride_speed\" belongs with by \"ride\".";
     "ride_speed on legs refused"
     >:: refused "walk"
           {|{"by": "ride", "ride_speed": 10, "legs": [[90, 3000]]}|}

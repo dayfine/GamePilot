@@ -34,4 +34,4 @@ val walk :
 (** {!Map_walk.walk_route} on a plan walk's route (steered by [rider],
     {!Steered_route}, when given, its steady waypoints ridden by [steady]), at
     most {!Map_check_budget.per_walk} map checks, their count logged.
-    [start_unread]: the start as given; [ride_speed]: the rider's own speed. *)
+    [start_unread]: the start as given; [ride_speed]: its stated speed. *)

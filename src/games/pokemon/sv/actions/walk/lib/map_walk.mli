@@ -102,13 +102,13 @@ val walk_waypoints :
   ?confirm:string list ->
   game_steps ->
   name:string ->
-  by:Stick_walk.Move_method.t ->
+  Stick_walk.Move_physics.t ->
   from:Stick_walk.Map_leg.point option ->
   prev:Stick_walk.Map_leg.point option ->
   Stick_walk.Map_leg.waypoint list ->
   ( Stick_walk.Map_leg.point option option * bool * int,
     Engine_run.Failure.cause )
   result
-(** {!walk_route}'s walk from [from] ([None]: read first), its line from [prev],
-    without the end check: the last position, whether a talk or battle stopped
-    the walk, and the estimates in a row behind it. *)
+(** {!walk_route}'s walk at the given physics from [from] ([None]: read first),
+    its line from [prev], without the end check: the last position, whether a
+    talk or battle stopped the walk, and the estimates in a row behind it. *)

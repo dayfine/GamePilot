@@ -88,10 +88,10 @@ type route = {
           given and makes no first read; a later read or confirm waypoint proves
           the place. *)
   ride_speed : float option;
-      (** A plan's ["ride_speed"] on a ride or dash: the mount's speed on this
-          route in minimap px per second, where the ground makes it slower or
-          faster than usual, so a hold sized from a distance (an aim point's)
-          covers it. [None]: the travel's usual speed ({!Sv_walk.Map_walk}). *)
+      (** A plan's ["ride_speed"] on a ride with no [dash_from_px]: the mount's
+          speed here in minimap px per second, at which the route's steered
+          runs, held walks and aim holds are sized and reckoned (a steady
+          stretch keeps its own). [None]: the usual ({!Sv_walk.Map_walk}). *)
 }
 (** A closed-loop waypoint route on a reference map. *)
 

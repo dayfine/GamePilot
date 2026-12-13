@@ -115,7 +115,7 @@ let held w ~from ~prev points =
   | [] -> Ok (from, false, 0)
   | (p : Leg.waypoint) :: _ ->
       let* pos, stopped, reckoned =
-        Map_walk.walk_waypoints ~confirm:w.confirm w.map ~name:w.name ~by:w.by
+        Map_walk.walk_waypoints ~confirm:w.confirm w.map ~name:w.name w.physics
           ~from ~prev:(Some prev) [ p ]
       in
       Ok (Option.join pos, stopped, reckoned)

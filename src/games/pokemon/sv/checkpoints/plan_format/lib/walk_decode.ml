@@ -195,16 +195,19 @@ let check_dash_from ~where args ~by path =
       F.error "%s\"dash_from_px\" needs a \"route\"." where
   | Ride -> Ok ()
 
-(* On foot there is no mount whose speed to state; only a route sizes holds
-   from distances. *)
+(* On foot there is no mount whose speed to state, and a dash goes at its
+   own speed, as a [dash_from_px] move does; only a route sizes holds from
+   distances. *)
 let check_ride_speed ~where args ~by path =
   match by with
   | _ when not (has_field "ride_speed" args) -> Ok ()
-  | On_foot ->
-      F.error "%s\"ride_speed\" belongs with by \"ride\" or \"dash\"." where
-  | (Ride | Ride_dash) when not (is_route path) ->
+  | On_foot | Ride_dash ->
+      F.error "%s\"ride_speed\" belongs with by \"ride\"." where
+  | Ride when not (is_route path) ->
       F.error "%s\"ride_speed\" needs a \"route\"." where
-  | Ride | Ride_dash -> Ok ()
+  | Ride when has_field "dash_from_px" args ->
+      F.error "%sgive only one of \"ride_speed\" and \"dash_from_px\"." where
+  | Ride -> Ok ()
 
 (* Every field a walk may give. *)
 let walk_fields =

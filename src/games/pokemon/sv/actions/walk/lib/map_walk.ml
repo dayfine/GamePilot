@@ -281,8 +281,7 @@ let checked_physics by =
     (Engine_run.Failure.cause ~repeats:true "bad_args")
     (physics_of by)
 
-let walk_waypoints ?(confirm = []) steps ~name ~by ~from ~prev waypoints =
-  let* physics = checked_physics by in
+let walk_waypoints ?(confirm = []) steps ~name physics ~from ~prev waypoints =
   fold_waypoints steps ~name physics ~confirm ~first:(Some from) ~prev waypoints
 
 let walk_route ?start ?start_unread ?(confirm = []) steps ~name ~by waypoints =
