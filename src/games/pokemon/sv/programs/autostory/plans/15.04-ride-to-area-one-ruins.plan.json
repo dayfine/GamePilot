@@ -1,0 +1,70 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own: a hand drive recorded through padbridge on console A (Scarlet, 2026-12-12), its places read off its minimaps on north_province_one_two",
+    "notes": "From North Province (Area One)'s Pokecenter pad rides east-north-east along the hand drive's path to the ruins at the foot of the rock face, at (1426, 278) on north_province_one_two, where the drive climbed. Not run yet."
+  },
+  "checkpoint": {
+    "id": "15.04-ride-to-area-one-ruins",
+    "title": "Ride to the ruins under the rock face",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a battle that began as the save loaded is fought first",
+        "args": {}
+      },
+      {
+        "id": "ride_to_ruins",
+        "kind": "walk",
+        "why": "the drive's path, read off its minimaps (scores 0.7-0.96)",
+        "args": {
+          "map": "north_province_one_two",
+          "by": "ride",
+          "wild": "flee",
+          "route": [
+            {
+              "name": "grass_east",
+              "to": [1012, 328],
+              "radius": 10
+            },
+            {
+              "name": "rise",
+              "to": [1090, 262],
+              "radius": 10
+            },
+            {
+              "name": "ridge_west",
+              "to": [1170, 248],
+              "radius": 10
+            },
+            {
+              "name": "ridge_mid",
+              "to": [1250, 210],
+              "radius": 10
+            },
+            {
+              "name": "ridge_east",
+              "to": [1328, 180],
+              "radius": 10
+            },
+            {
+              "name": "ruins_north",
+              "to": [1372, 172],
+              "radius": 8
+            },
+            {
+              "name": "cliff_foot",
+              "to": [1426, 278],
+              "radius": 5
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

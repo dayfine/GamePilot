@@ -1,0 +1,73 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own: a hand drive recorded through padbridge on console A (Scarlet, 2026-12-12), its places read off its minimaps on north_province_one_two",
+    "notes": "From Glaseado Mountain Watchtower's feather, where 15.02 ends, jumps and glides east down to North Province (Area One)'s Pokecenter as the hand drive did, rides onto its pad by the minimap and flies onto it to register it. Not run yet."
+  },
+  "checkpoint": {
+    "id": "15.03-glide-to-area-one-center",
+    "title": "Glide from the watchtower to North Province (Area One)'s Pokecenter",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a battle that began as the save loaded is fought first",
+        "args": {}
+      },
+      {
+        "id": "face_pokecenter",
+        "kind": "walk",
+        "why": "toward where the drive's glide came down, (948, 330), from the tower at (766, 324)",
+        "args": {
+          "by": "ride",
+          "wild": "flee",
+          "legs": [
+            [92.0, 0]
+          ]
+        }
+      },
+      {
+        "id": "jump_glide",
+        "kind": "walk",
+        "why": "jump, open the glider, and glide forward (the drive glided 21 s from the tower)",
+        "args": {
+          "by": "ride",
+          "wild": "flee",
+          "timed_sticks": [
+            [0, 1, 150, "jump"],
+            [0, 1, 500],
+            [0, 1, 150, "jump"],
+            [0, 1, 16000]
+          ]
+        }
+      },
+      {
+        "id": "ride_to_pad",
+        "kind": "walk",
+        "why": "onto the Pokecenter's pad at (984, 342) by the minimap",
+        "args": {
+          "map": "north_province_one_two",
+          "by": "ride",
+          "wild": "flee",
+          "route": [
+            {
+              "name": "pad",
+              "to": [984, 342],
+              "radius": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "register_flypoint",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "registers the Pokecenter's flypoint and checks the player is at it",
+        "args": {}
+      }
+    ]
+  }
+}

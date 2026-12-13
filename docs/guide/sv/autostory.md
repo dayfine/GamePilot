@@ -231,8 +231,10 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 14.02-ruchbah-base-clive-grunt | Ruchbah base: Clive and the gate grunt |
 | 14.03-ruchbah-base-barrage-ortega | Ruchbah base: Star Barrage and Ortega |
 | 15.01-fly-to-glaseado-gym-center | Fly to the Pokecenter by Glaseado Gym |
-| 15.02-ride-to-area-one-center | Ride to the North Province (Area One) Pokecenter |
-| 15.03-ride-to-area-two-center | Ride to the North Province (Area Two) Pokecenter |
+| 15.02-ride-to-glaseado-watchtower | Ride and glide to Glaseado Mountain Watchtower |
+| 15.03-glide-to-area-one-center | Glide from the watchtower to North Province (Area One)'s Pokecenter |
+| 15.04-ride-to-area-one-ruins | Ride to the ruins under the rock face |
+| 15.05-climb-glide-to-area-two-center | Climb the rock face and glide to North Province (Area Two)'s Pokecenter |
 | 16.01-ride-to-quaking-earth-titan | Fly to Porto Marinada and ride to Great Tusk's ground in the Asado Desert |
 | 16.02-quaking-earth-titan | The Quaking Earth Titan (Great Tusk), phase 1 |
 | 16.03-quaking-earth-titan-phase2 | The Quaking Earth Titan (Great Tusk), phase 2 |
@@ -240,6 +242,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 17.02-swim-to-false-dragon-titan | Swim from Casseroya Watchtower No. 3 to the water by the False Dragon Titan's islet |
 | 17.03-false-dragon-titan | The False Dragon Titan (Dondozo and Tatsugiri), phase 1 |
 | 17.04-false-dragon-titan-phase2 | The False Dragon Titan (Dondozo and Tatsugiri), phases 2 and 3 |
+| 18.01-caph-base-call-grunt | Caph base: the call and the gate grunt |
 | 18.02-caph-base-barrage-eri | Caph base: Star Barrage and Eri |
 | 99.71-dondozo-look-around | Probe: look round from the rock by Casseroya Watchtower No. 3 |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
@@ -247,7 +250,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 41198bf740c0 -->
+<!-- plans: cb6c0f5b0e29 -->
 <!-- /generated -->
 
 ## When it stops

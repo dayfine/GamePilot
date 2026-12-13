@@ -106,6 +106,26 @@ let rec read_window steps ~around ~left ~previous =
       Input.wait steps.menu.submit Input.poll_ms;
       read_window steps ~around ~left:(left - 1) ~previous:m
 
+(* When nothing stands near the hint, the player may be far from where the
+   walk believes (stopped against a snow bank by the start, 15.02
+   testing-16: 150 px from the hint, outside every window). One read over
+   [wide_px] around the hint stands only over the reader's own bar. *)
+let wide_px = 400.0
+
+let wide_read steps ~around:((hint : Position.point), _) =
+  let m = steps.read_position ~around:(hint, wide_px) in
+  log steps ("wide read " ^ score_text m ^ ".");
+  match m with
+  | Some { point; score } when score >= Sv_readers.Map_position.min_score ->
+      log steps "taking the wide read: the player is far from the hint.";
+      Some point
+  | _ -> None
+
+let read_near_or_wide steps ~around =
+  match read_window steps ~around ~left:reads ~previous:None with
+  | Some p -> Some p
+  | None -> wide_read steps ~around
+
 let not_read steps =
   steps.menu.failed "map_position_not_read"
     (Printf.sprintf "SV map check: the map did not read in %d tries." reads)
@@ -118,7 +138,7 @@ let on_map steps ~around =
   Input.press_with zoom steps.menu.submit Wire.ZR;
   Input.press_with zoom steps.menu.submit Wire.ZR;
   Option.to_result ~none:(not_read steps)
-    (read_window steps ~around ~left:reads ~previous:None)
+    (read_near_or_wide steps ~around)
 
 (* B closes the map; the overworld is waited for, with B again if not. *)
 let close steps =

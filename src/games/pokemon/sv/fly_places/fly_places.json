@@ -219,6 +219,11 @@
       "flypoint": "fast_travel",
       "note": "Casseroya Watchtower No. 3's flypoint (a blue feather, no Pokecenter) on the cliff over Casseroya Lake's east bay, registered by riding past it (17.01): on the map zoomed out one step (2.47x default) in a 640-wide frame its icon was 48 px west and 6 px south of glaseado_mountain_pokecenter's (console A, Scarlet, 2026-12-12); the fork's marker from that Pokecenter puts it at (-168, 1205)"
     },
+    "casseroya_islet": {
+      "region": "paldea",
+      "at": [-472, 1196],
+      "note": "the shallow shelf on Casseroya Lake's west island where 17.04 ends (after Dondozo): on the map zoomed out one step (2.47x default) in a 640-wide frame casseroya_watchtower_three's feather was 125 px east and 3 px north of the cursor (console A, Scarlet, 2026-12-12); 15.01 flies from it"
+    },
     "casseroya_lake_south_shore": {
       "region": "paldea",
       "at": [-562, 984],

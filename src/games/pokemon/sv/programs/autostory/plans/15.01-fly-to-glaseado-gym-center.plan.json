@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "GamePilot's own: no fork checkpoint (the fork comes to this Pokecenter from Glaseado Gym, checkpoint 77)",
-    "notes": "Draft: on Scarlet (2026-12-12) the fly and the heal passed inside an earlier form of this plan that also held a ride (testing-2); that ride never left the plaza and the run's end save, at this counter, is this plan's end. Not run in this form. From outside the Ruchbah Squad's base flies to the Pokecenter by Glaseado Gym, where the fork's way to the Caph Squad's base starts, and heals. Ends at the counter."
+    "notes": "From the Casseroya islet where 17.04 ends, flies to the Pokecenter by Glaseado Gym and heals; ends at the counter, where the hand drive that 15.02 replays began. The fly and heal passed on Scarlet (2026-12-12) from the Ruchbah gate; not run from the islet."
   },
   "checkpoint": {
     "id": "15.01-fly-to-glaseado-gym-center",
@@ -23,7 +23,7 @@
         "kind": "fly",
         "why": "to the Pokecenter by Glaseado Gym, the registered flypoint the fork's way to the Caph Squad's base starts from",
         "args": {
-          "from": "ruchbah_base_gate",
+          "from": "casseroya_islet",
           "to": "glaseado_gym_pokecenter"
         }
       },

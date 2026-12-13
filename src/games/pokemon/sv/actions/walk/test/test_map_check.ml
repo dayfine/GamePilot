@@ -3,7 +3,7 @@
    window read up to three times, stopping at the first read that reaches
    Map_position.min_score or is a low read near the hint (or a fair one
    inside the searched window), or at a read that
-   repeats the one before, then B back to the overworld; the map is closed whatever the read. A map
+   repeats the one before (then one wide read that stands only over the bar), then B back to the overworld; the map is closed whatever the read. A map
    that never opens fails as map_failed, one that stays rotating as
    map_failed after closing, and reads all under the threshold as
    map_position_not_read. *)
@@ -130,9 +130,17 @@ let test_weak_reads_read_again _ =
   assert_that (read steps) is_ok
 
 let test_no_read_fails_after_closing _ =
-  let steps, _, stage = fake_game ~scores:[ 0.3; 0.35; 0.38; 0.9 ] () in
+  let steps, _, stage = fake_game ~scores:[ 0.3; 0.35; 0.38; 0.6; 0.9 ] () in
   assert_that (read steps)
     (is_error_and_holds (equal_to "map_position_not_read"));
+  assert_bool "back in the overworld" (!stage = Overworld)
+
+(* 15.02 testing-16: the player stopped 150 px from the hint; the near reads
+   fail and one wide read over the reader's bar stands. *)
+let test_wide_read_over_the_bar_stands _ =
+  let steps, _, stage = fake_game ~scores:[ 0.3; 0.35; 0.38; 0.9 ] () in
+  assert_that (read steps)
+    (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }));
   assert_bool "back in the overworld" (!stage = Overworld)
 
 (* 09.09 runs 3 and 4: the right place at 0.50 near the dead-reckoned end. *)
@@ -202,13 +210,14 @@ let test_low_read_near_the_hint_ends_the_reads _ =
     (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }));
   assert_that !n (equal_to 1)
 
-(* 09.09 runs 6 to 8: a weak read came back the same three times. *)
+(* 09.09 runs 6 to 8: a weak read came back the same three times. The
+   near reads stop at two; the one wide read under the bar adds a third. *)
 let test_repeated_weak_read_stops_at_two _ =
-  let steps, _, _ = fake_game ~scores:[ 0.3; 0.3; 0.9 ] () in
+  let steps, _, _ = fake_game ~scores:[ 0.3; 0.3; 0.6; 0.9 ] () in
   let steps, n = counted steps in
   assert_that (read steps)
     (is_error_and_holds (equal_to "map_position_not_read"));
-  assert_that !n (equal_to 2)
+  assert_that !n (equal_to 3)
 
 let test_stuck_rotating_fails_after_closing _ =
   let steps, _, stage =
@@ -266,6 +275,8 @@ let () =
            >:: test_no_tutorial_watch_on_a_plain_map;
            "weak reads read again" >:: test_weak_reads_read_again;
            "no read fails after closing" >:: test_no_read_fails_after_closing;
+           "wide read over the bar stands"
+           >:: test_wide_read_over_the_bar_stands;
            "a low read near the hint stands"
            >:: test_low_read_near_the_hint_stands;
            "a read at the band edge near the hint stands"
