@@ -49,12 +49,12 @@
         "id": "ride_at_titan",
         "kind": "walk",
         "time_limit_s": 200,
-        "why": "from the pin's shore at the orange Tatsugiri on the shallow shelf: a run's frames on a 113 deg line from that shore saw it 27 and then 39 deg to the right a second apart, which puts it near 129 deg; coming within a few metres of it starts the scene with Arven (by hand, twice), then its talk into the battle's menu",
+        "why": "from the pin's shore at the orange Tatsugiri on the shallow shelf: a run's frames on a 113 deg line from that shore saw it 27 and then 39 deg to the right a second apart, which puts it near 129 deg; coming within a few metres of it starts the scene with Arven (by hand, twice), then its talk into the battle's menu. The hold is 14 s: the scene came 6 to 7 s into it on the runs that passed, and an 8 s hold ended just short on one that failed; the cliff beyond stops a ride that passes",
         "args": {
           "by": "ride",
           "wild_move": 0,
           "legs": [
-            [129, 8000]
+            [129, 14000]
           ],
           "end": "titan_marker"
         }
