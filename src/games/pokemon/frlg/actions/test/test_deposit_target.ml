@@ -64,9 +64,11 @@ let slots =
     lands "ekans" D.Living_dex "Box 8 pos 22";
     lands "dragonite" D.Living_dex "Box 12 pos 28";
     lands "mew" D.Living_dex
-      "no_living_dex_slot: mew has no living-dex slot (dex #1-#150)";
+      "no_living_dex_slot: mew has no living-dex slot (dex #1-#150, or an FRLG \
+       species past #151)";
     lands "chikorita" D.Living_dex
-      "no_living_dex_slot: chikorita has no living-dex slot (dex #1-#150)";
+      "no_living_dex_slot: chikorita has no living-dex slot (dex #1-#150, or \
+       an FRLG species past #151)";
     lands "mew" (D.Slot { box = 4; pos = 7 }) "Box 4 pos 7";
   ]
 

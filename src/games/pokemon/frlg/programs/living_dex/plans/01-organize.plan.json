@@ -12,7 +12,7 @@
         "args": {
           "moves": []
         },
-        "why": "Run each planned batch of empty-slot PC moves and leave the PC on an intake box (Boxes 4-7)."
+        "why": "Run each planned batch of empty-slot PC moves and leave the PC on the intake box (Box 4)."
       }
     ]
   },
