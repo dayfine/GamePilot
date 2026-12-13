@@ -8,18 +8,20 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
 
   let nothing_yet = { ran = []; skipped = [] }
 
-  let doing (event : Plan.event) : doing =
+  let rec doings (event : Plan.event) : doing list =
     match event.kind with
-    | Talk -> Builtin Talk
-    | Answer yes -> Builtin (Answer yes)
-    | Scene -> Builtin Scene
-    | Save -> Builtin Save
-    | Named_action _ -> Named (Option.value event.way ~default:"")
-    | Game action -> Game action
+    | Talk -> [ Builtin Talk ]
+    | Answer yes -> [ Builtin (Answer yes) ]
+    | Scene -> [ Builtin Scene ]
+    | Save -> [ Builtin Save ]
+    | Named_action _ -> [ Named (Option.value event.way ~default:"") ]
+    | Game action -> [ Game action ]
+    | Branch { then_; else_; _ } ->
+        List.concat_map doings then_ @ List.concat_map doings else_
 
   let after event progress = function
-    | `Skipped -> { progress with skipped = doing event :: progress.skipped }
-    | `Ran -> { progress with ran = doing event :: progress.ran }
+    | `Skipped -> { progress with skipped = doings event @ progress.skipped }
+    | `Ran -> { progress with ran = doings event @ progress.ran }
 
   let settle progress (r : Engine_postcondition.Postcondition.result) =
     let any = List.exists (fun d -> T.can_change d r) in

@@ -16,8 +16,17 @@ end
 
 (** The plan's types over the game's rules. *)
 module Make (T : Engine_rules.GAME_RULES) (Raw : RAW) : sig
+  type branch = {
+    when_ : string;
+        (** Flag (named by the game) that selects [then_] when true, [else_]
+            when false. *)
+    then_ : event list;
+    else_ : event list;
+  }
+  (** A mutually exclusive two-way branch inside a checkpoint. *)
+
   (** What an event does, with its args. *)
-  type kind =
+  and kind =
     | Talk
     | Answer of bool  (** Answer a yes/no prompt: [true] for yes. *)
     | Scene  (** Clear dialog and cutscenes back to free control. *)
@@ -26,8 +35,11 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : RAW) : sig
         (** A game action named by the event's {!way} (the plan's [action]),
             with its args. *)
     | Game of T.Action.t  (** One of the game's actions, with its args. *)
+    | Branch of branch
+        (** A mutually exclusive branch ([then_] when [when_] holds, else
+            [else_]). *)
 
-  type event = {
+  and event = {
     id : string;  (** Unique within the checkpoint. *)
     kind : kind;
     way : string option;
@@ -49,6 +61,18 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : RAW) : sig
             default. At least 1. *)
   }
   (** One step of the story. *)
+
+  val flatten_events : event list -> event list
+  (** Every event in [events], recursively including both arms of any {!Branch}.
+  *)
+
+  val all_flags : event list -> string list
+  (** Every [when_] and [skip_if] flag across [events] and nested branches. *)
+
+  val resolve_branches :
+    flag_holds:(string -> bool option) -> event list -> event list
+  (** Flattens [events] by selecting the active arm of each {!Branch} when
+      [flag_holds] decides it, or keeping both arms when [None]. *)
 
   type checkpoint = {
     checkpoint_id : string;

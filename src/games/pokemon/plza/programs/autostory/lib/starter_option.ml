@@ -12,7 +12,7 @@ let of_run_options options =
 let to_starter (event : Plan.event) =
   match event.kind with
   | Game (Walk args) -> args.to_starter
-  | Talk | Answer _ | Scene | Save | Named_action _ -> false
+  | Talk | Answer _ | Scene | Save | Named_action _ | Branch _ -> false
 
 let refused =
   "--options starter is the starter 01.04-starter-and-andi walks to, and this \
