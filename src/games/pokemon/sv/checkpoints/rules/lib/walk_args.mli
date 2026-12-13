@@ -178,6 +178,10 @@ type wild =
           Pokémon are many and not worth the PP; a battle that starts soon after
           a flee is fought, as the Pokémon fled from stays beside the player
           ({!Sv_walk.Wild_battle_policy}). *)
+  | Abort
+      (** A plan's ["wild": "abort"]: Run, then fail the walk, for a replayed
+          stretch a battle displaces (a take-off for a glide): the checkpoint
+          reloads instead of replaying on from the wrong spot. *)
 
 type t = {
   by : travel;  (** How the whole walk travels. *)

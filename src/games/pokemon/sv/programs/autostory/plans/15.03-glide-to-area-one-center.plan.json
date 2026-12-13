@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "GamePilot's own: a hand drive recorded through padbridge on console A (Scarlet, 2026-12-12), its places read off its minimaps on north_province_one_two",
-    "notes": "From Glaseado Mountain Watchtower's feather, where 15.02 ends, jumps and glides east down to North Province (Area One)'s Pokecenter as the hand drive did, rides onto its pad by the minimap and flies onto it to register it. Not run yet."
+    "notes": "From Glaseado Mountain Watchtower's flypoint (its base): mount, ride past the tower to the slope's edge, glide east down into the valley, ride onto North Province (Area One)'s Pokecenter pad by the minimap and register it."
   },
   "checkpoint": {
     "id": "15.03-glide-to-area-one-center",
@@ -19,29 +19,42 @@
         "args": {}
       },
       {
-        "id": "face_pokecenter",
+        "id": "step_off_tower",
         "kind": "walk",
-        "why": "toward where the drive's glide came down, (948, 330), from the tower at (766, 324)",
+        "why": "the flypoint stands against the tower, where the game refuses Koraidon on some reloads: a short step away first (camera-forward is away from the tower after the reload)",
         "args": {
-          "by": "ride",
-          "wild": "flee",
-          "legs": [
-            [92.0, 0]
+          "by": "on_foot",
+          "sticks": [
+            [0, 1, 400]
           ]
         }
       },
       {
-        "id": "jump_glide",
+        "id": "mount",
+        "kind": "press_button",
+        "why": "Koraidon at the tower's base (the flypoint lands there); the top refuses a ride, so the glide starts from the slope east of the tower",
+        "args": {
+          "button": "Plus",
+          "count": 1,
+          "wait_ms": 2000
+        }
+      },
+      {
+        "id": "ride_past_tower_glide",
         "kind": "walk",
-        "why": "jump, open the glider, and glide forward (the drive glided 21 s from the tower)",
+        "why": "probed by hand from the reload pose (2026-12-13): camera right 1.55 s, ride 8.5 s past the tower to the slope's edge, B B, glide 10 s down into the valley",
         "args": {
           "by": "ride",
-          "wild": "flee",
+          "wild": "abort",
           "timed_sticks": [
+            [0, 0, 1, 0, 1550],
+            [0, 0, 700],
+            [0.2, 1, 2500],
+            [0, 1, 6000],
             [0, 1, 150, "jump"],
-            [0, 1, 500],
+            [0, 0, 450],
             [0, 1, 150, "jump"],
-            [0, 1, 16000]
+            [0, 1, 10000]
           ]
         }
       },

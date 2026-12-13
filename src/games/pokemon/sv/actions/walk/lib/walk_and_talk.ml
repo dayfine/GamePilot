@@ -34,7 +34,7 @@ let play_timed_sticks steps ~name ~by ~until ~wild moves =
       | [] -> ()
       | presses -> steps.submit presses);
       Ok ()
-  | Fight (Some _) | Flee ->
+  | Fight (Some _) | Flee | Abort ->
       Timed_sticks.play (timed_sticks_steps steps ~name ~by ~until ~wild) moves
 
 (* Only a mounted hold races: on foot, doors and ladders hide the map. *)

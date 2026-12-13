@@ -228,6 +228,11 @@
       "region": "paldea",
       "at": [-562, 984],
       "note": "the grass on Casseroya Lake's south shore where the game sets the player down for Arven's call about the False Dragon Titan (17.02: the call starts as the player drops off the watchtower's cliff into the lake, and the scene moves them here): on the map zoomed out one step (2.47x default) in a 640-wide frame casseroya_watchtower_three's feather was 179 px east and 98 px north of the cursor, which put it at (-605, 963); the fly planned from there overshot the feather by 43 px east and 21 px north before its snap (console A, Scarlet, 2026-12-12), so this point is moved by that"
+    },
+    "glaseado_ridge_corner": {
+      "region": "paldea",
+      "at": [390, 1005],
+      "note": "the ridge corner west of Glaseado Mountain Watchtower at (374, 466) on the north_province_one_two map, converted by the two North Province Pokecenters (0.4 per map px); a one-off start for flying back to glaseado_gym_pokecenter"
     }
   }
 }

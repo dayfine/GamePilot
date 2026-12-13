@@ -231,7 +231,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 14.02-ruchbah-base-clive-grunt | Ruchbah base: Clive and the gate grunt |
 | 14.03-ruchbah-base-barrage-ortega | Ruchbah base: Star Barrage and Ortega |
 | 15.01-fly-to-glaseado-gym-center | Fly to the Pokecenter by Glaseado Gym |
-| 15.02-ride-to-glaseado-watchtower | Ride and glide to Glaseado Mountain Watchtower |
+| 15.02-ride-glide-to-glaseado-watchtower | Ride and glide from the Glaseado Pokecenter to the watchtower |
 | 15.03-glide-to-area-one-center | Glide from the watchtower to North Province (Area One)'s Pokecenter |
 | 15.04-ride-to-area-one-ruins | Ride to the ruins under the rock face |
 | 15.05-climb-glide-to-area-two-center | Climb the rock face and glide to North Province (Area Two)'s Pokecenter |
@@ -250,7 +250,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: cb6c0f5b0e29 -->
+<!-- plans: e2c6a6aa9881 -->
 <!-- /generated -->
 
 ## When it stops
