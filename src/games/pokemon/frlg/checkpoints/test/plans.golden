@@ -755,7 +755,7 @@ postconditions:
 none
 no repeat
 == autostory/plans/10.01-celadon-store-fly-to-lavender.plan.json
-frlg 10.01-celadon-store-fly-to-lavender from CeladonCity_Condominiums_RoofRoom (7, 4) north: 10 route, 7 game_action, 2 branch, 1 talk, 1 heal
+frlg 10.01-celadon-store-fly-to-lavender from CeladonCity_Condominiums_RoofRoom (7, 4) north: 10 route, 8 game_action, 1 talk, 1 heal
 below_store_lift: [walk] route to CeladonCity_DepartmentStore_1F (6, 2) north
 lift_to_5f: [lift_floor] game_action {"from":"1F","to":"5F"} => CeladonCity_DepartmentStore_5F (6, 2) south
 x_items_clerk: [walk] route to CeladonCity_DepartmentStore_5F (3, 7) west
@@ -767,12 +767,11 @@ out_of_store: [walk] route to CeladonCity (11, 15) south
 route16_snorlax_anchor: [run] route to Route16 (32, 13) west
 route16_below_cut_tree: [run] route to Route16 (41, 12) north
 cut_route16_tree: [cut_tree] game_action {"direction":"north"} => Route16 (41, 11) north
-route16_spearow_branch: branch when option:starter=bulbasaur { then: [route16_spearow_grass: [run] route to Route16 (41, 7) west; catch_spearow: [capture] game_action {"species":"spearow","catches":1,"encounters":30,"balls":3,"pace":"west"} time_limit_s 1200; back_to_cut_tile: [run] route to Route16 (41, 10) north]; else: [] } => Route16 (41, 11) north
 ride_bike: [ride_bike] game_action {}
 east_of_north_gate: [bike] route to Route16 (28, 6) west
 below_fly_woman: [bike] route to Route16_House (4, 4) north
 hm02_fly: [wanderer] talk
-teach_fly_branch: branch when option:starter=bulbasaur { then: [teach_fly_bulbasaur: [teach] game_action {"item":"hm02","move":"fly","species":"spearow","forget":"leer","or_forget":["growl","peck","fury-attack","pursuit"]}]; else: [teach_fly: [teach] game_action {"item":"hm02","move":"fly","species":"pidgey","forget":"whirlwind","or_forget":["sand-attack"]}] }
+teach_fly: [teach] game_action {"item":"hm02","move":"fly","species":"pidgey","forget":"whirlwind","or_forget":["sand-attack"]}
 outside_fly_house: [walk] route to Route16 (10, 6) south
 fly_lavender: [fly] game_action {"town":"LavenderTown","slot":4} => LavenderTown (6, 6) south
 lavender_nurse: [walk] route to LavenderTown_PokemonCenter_1F (7, 4) north

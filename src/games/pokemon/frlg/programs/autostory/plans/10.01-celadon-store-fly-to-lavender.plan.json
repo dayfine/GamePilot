@@ -200,65 +200,6 @@
         "why": "the Oddish (HM01, 06.02) cuts the tree; a step onto its tile"
       },
       {
-        "id": "route16_spearow_branch",
-        "kind": "branch",
-        "when": "option:starter=bulbasaur",
-        "declared_after": {
-          "map": "Route16",
-          "tiles": [
-            [41, 11]
-          ],
-          "facing": "north"
-        },
-        "then": [
-          {
-            "id": "route16_spearow_grass",
-            "kind": "route",
-            "action": "run",
-            "args": {
-              "target": {
-                "map": "Route16",
-                "tiles": [
-                  [41, 7]
-                ],
-                "facing": "west"
-              }
-            },
-            "why": "step north onto Route 16 grass (41, 7) to catch a Spearow flier"
-          },
-          {
-            "id": "catch_spearow",
-            "kind": "game_action",
-            "action": "capture",
-            "time_limit_s": 1200,
-            "args": {
-              "species": "spearow",
-              "catches": 1,
-              "encounters": 30,
-              "balls": 3,
-              "pace": "west"
-            },
-            "why": "catch Spearow on Route 16 (no Whirlwind) to carry HM02 Fly"
-          },
-          {
-            "id": "back_to_cut_tile",
-            "kind": "route",
-            "action": "run",
-            "args": {
-              "target": {
-                "map": "Route16",
-                "tiles": [
-                  [41, 10]
-                ],
-                "facing": "north"
-              }
-            },
-            "why": "return to (41, 10) before mounting Bike for east_of_north_gate"
-          }
-        ],
-        "why": "Bulbasaur catches Route 16 Spearow (no Whirlwind) as its HM02 Fly user"
-      },
-      {
         "id": "ride_bike",
         "kind": "game_action",
         "action": "ride_bike",
@@ -301,39 +242,17 @@
         "why": "the woman wanders (3..5, 2..3); once she steps onto (4, 3) she gives HM02 FLY (Route16_House_EventScript_Woman, FLAG_GOT_HM02)"
       },
       {
-        "id": "teach_fly_branch",
-        "kind": "branch",
-        "when": "option:starter=bulbasaur",
-        "then": [
-          {
-            "id": "teach_fly_bulbasaur",
-            "kind": "game_action",
-            "action": "teach",
-            "args": {
-              "item": "hm02",
-              "move": "fly",
-              "species": "spearow",
-              "forget": "leer",
-              "or_forget": ["growl", "peck", "fury-attack", "pursuit"]
-            },
-            "why": "HM02 Fly to the Pidgey (08.03), found by its summary's species (the Eevee, 09.04, stays in the party), in place of Whirlwind, which the step reads among its moves first: a Route 7 Pidgey (Lv19..22) knows Sand-Attack, Gust, Quick Attack and Whirlwind; without Whirlwind, Sand-Attack goes, leaving pokeguy's Fly, Gust, Quick Attack and Steel Wing"
-          }
-        ],
-        "else": [
-          {
-            "id": "teach_fly",
-            "kind": "game_action",
-            "action": "teach",
-            "args": {
-              "item": "hm02",
-              "move": "fly",
-              "species": "pidgey",
-              "forget": "whirlwind",
-              "or_forget": ["sand-attack"]
-            },
-            "why": "HM02 Fly to the Pidgey (08.03), found by its summary's species (the Eevee, 09.04, stays in the party), in place of Whirlwind, which the step reads among its moves first: a Route 7 Pidgey (Lv19..22) knows Sand-Attack, Gust, Quick Attack and Whirlwind; without Whirlwind, Sand-Attack goes, leaving pokeguy's Fly, Gust, Quick Attack and Steel Wing"
-          }
-        ]
+        "id": "teach_fly",
+        "kind": "game_action",
+        "action": "teach",
+        "args": {
+          "item": "hm02",
+          "move": "fly",
+          "species": "pidgey",
+          "forget": "whirlwind",
+          "or_forget": ["sand-attack"]
+        },
+        "why": "HM02 Fly to the Pidgey (08.03), found by its summary's species (the Eevee, 09.04, stays in the party), in place of Whirlwind, which the step reads among its moves first: a Route 7 Pidgey (Lv19..22) knows Sand-Attack, Gust, Quick Attack and Whirlwind; without Whirlwind, Sand-Attack goes, leaving pokeguy's Fly, Gust, Quick Attack and Steel Wing"
       },
       {
         "id": "outside_fly_house",

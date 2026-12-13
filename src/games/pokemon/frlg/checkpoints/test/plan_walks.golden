@@ -303,8 +303,6 @@ below_5f_lift: ok, on CeladonCity_DepartmentStore_5F (6, 2) north
 out_of_store: ok, on CeladonCity (11, 15) south
 route16_snorlax_anchor: ok, on Route16 (32, 13) west
 route16_below_cut_tree: ok, on Route16 (41, 12) north
-route16_spearow_grass: ok, on Route16 (41, 7) west
-back_to_cut_tile: not walked: no start pose: catch_spearow (capture) declares no single-tile end
 east_of_north_gate: not walked: no start pose: ride_bike (ride_bike) declares no single-tile end
 below_fly_woman: ok, on Route16_House (4, 4) north
 outside_fly_house: ok, on Route16 (10, 6) south
@@ -1388,4 +1386,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1165 route events: 1008 ok, 30 failed, 127 not walked
+== 1163 route events: 1007 ok, 30 failed, 126 not walked

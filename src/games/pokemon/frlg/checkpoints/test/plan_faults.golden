@@ -767,10 +767,6 @@ out_of_store: warp no-op: 1 variants, 0 fail
 out_of_store: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 route16_snorlax_anchor: dropped turn tap: 2 variants, 0 fail
 route16_below_cut_tree: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on Route16 (39, 12) north, reckoned on Route16 (41, 12) north
-route16_spearow_grass: wild battle: 1 variants, 0 fail
-route16_spearow_grass: wild battle, flash missed: 1 variants, 0 fail
-route16_spearow_grass: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on Route16 (41, 7) north, not the target
-route16_spearow_grass: wild battle, flash seen late: 1 variants, 0 fail
 below_fly_woman: late warp fade: 1 variants, 0 fail
 below_fly_woman: slow fade-in after every warp: 1 variants, 0 fail
 below_fly_woman: warp no-op once: 3 variants, 0 fail
@@ -3747,12 +3743,12 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
-== wild battle: 1701 variants, 139 fail, on 76 route events
-== wild battle, flash missed: 1701 variants, 1182 fail, on 193 route events
+== wild battle: 1700 variants, 139 fail, on 76 route events
+== wild battle, flash missed: 1700 variants, 1182 fail, on 193 route events
 == late warp fade: 421 variants, 0 fail, on 0 route events
 == slow fade-in after every warp: 421 variants, 0 fail, on 0 route events
 == warp no-op once: 584 variants, 41 fail, on 32 route events
 == warp no-op: 584 variants, 0 fail, on 0 route events
-== dropped turn tap: 2177 variants, 1015 fail, on 651 route events
-== wild battle, flash seen late: 1041 variants, 140 fail, on 52 route events
+== dropped turn tap: 2176 variants, 1014 fail, on 650 route events
+== wild battle, flash seen late: 1040 variants, 140 fail, on 52 route events
 == wild battle seen after a hold to a wall: 325 variants, 68 fail, on 46 route events
