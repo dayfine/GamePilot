@@ -46,7 +46,7 @@
           "medicines": ["full-restore", "max-potion", "hyper-potion"],
           "from_fly_spot": true
         },
-        "why": "Haunter's level and moves and the ball's row read first; then, from the fly spot fly_celadon landed on (no second Fly), Route 7's east gate with no Repel (a Lv 100 lead's Repel keeps the Lv 50 roamer off too), Route 7's wild ones fled. Mean Look; Night Shade only above 67% HP, which the roamer survives; Hypnosis until asleep, again when it wakes; then Luxury Balls. A roamer that fled is hunted again (its HP kept); a Roar, or Hypnosis out of PP, fails and the retry reloads the save. It may start from 02a-roamer-bank's save: the roamer already asleep at ~42%, its first turn's Mean Look costs no sleep turn."
+        "why": "Haunter's level and moves and the ball's row read first; then, from the fly spot fly_celadon landed on (no second Fly), Route 7's east gate with no Repel (a Lv 100 lead's Repel keeps the Lv 50 roamer off too), Route 7's wild ones fled. Mean Look; Night Shade only above 67% HP, which the roamer survives; Hypnosis until asleep, again when it wakes; then Luxury Balls. A roamer that fled is hunted again (its HP kept); a Roar, or Hypnosis out of PP, fails and the retry reloads the save. It may start from 01a-roamer-bank's save: the roamer already asleep at ~42%, its first turn's Mean Look costs no sleep turn."
       }
     ]
   },
@@ -56,6 +56,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "From the hunt's save, its shiny still roaming (PID, IVs and HP kept). Needs a Lv 100 Haunter knowing Mean Look, Night Shade and Hypnosis (frlg.roamer_catcher trains one), 60 Luxury Balls (--options balls=N), a free party slot and a Fly user (--options fly_slot=N). Each lost catch reloads the save, up to 30 times (--retries N). Run 02a-roamer-bank first to start every try from a banked save (the roamer asleep, low HP)."
+    "notes": "From the hunt's save, its shiny still roaming (PID, IVs and HP kept). Needs a Lv 100 Haunter knowing Mean Look, Night Shade and Hypnosis (frlg.roamer_catcher trains one), 60 Luxury Balls (--options balls=N), a free party slot and a Fly user (--options fly_slot=N). Each lost catch reloads the save, up to 30 times (--retries N). Run 01a-roamer-bank first to start every try from a banked save (the roamer asleep, low HP)."
   }
 }

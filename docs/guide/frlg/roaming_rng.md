@@ -109,12 +109,12 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 |---|---|
 | 00-celio-west | From below Celio with the Sapphire: to his west, a lead of level 23 to 50, saved for the roaming RNG |
 | 01-roaming-rng | Beside Celio with the Sapphire: hard reset timed for a shiny roaming legendary, ferry and Fly to Celadon City, find it on Route 7, visual shiny check, flee the shiny so the save keeps it roaming |
+| 01a-roamer-bank | From the hunt's save, a Lv 100 Haunter in the party: Fly to Celadon City, Haunter leads, find the shiny roamer with no Repel, Mean Look, Night Shade, Hypnosis until asleep, then run: its low HP and sleep are banked in the save |
 | 02-roamer-catch | From the hunt's save, a Lv 100 Haunter in the party: Fly to Celadon City, Haunter leads, find the shiny roamer again with no Repel, Mean Look, Night Shade, Hypnosis, Luxury Balls |
-| 02a-roamer-bank | From the hunt's save, a Lv 100 Haunter in the party: Fly to Celadon City, Haunter leads, find the shiny roamer with no Repel, Mean Look, Night Shade, Hypnosis until asleep, then run: its low HP and sleep are banked in the save |
 | 03-leave-celio | From Celio's west, the Sapphire not handed over: the Seagallop to Vermilion, saved there |
 | 04-back-to-celio | From anywhere outdoors in Kanto: Fly to Vermilion, the Seagallop to One Island, below Celio |
 
-<!-- plans: e9d275467af6 -->
+<!-- plans: de15d00e553a -->
 <!-- /generated -->
 
 1. **Target search:** finds the earliest shiny advance between 3300 and 8000 for your TID and SID
@@ -140,7 +140,7 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
    Then Hypnosis until it sleeps, again whenever it wakes, and Luxury Balls (about 2% each). If the
    battle ends any other way (Roar, Haunter fainting, out of balls), the checkpoint fails and is
    retried from the save there, up to 30 times (`--retries N`).
-7. **The bank (02a-roamer-bank, before the catch):** the same search and battle with no ball: once
+7. **The bank (01a-roamer-bank, before the catch):** the same search and battle with no ball: once
    Night Shade has landed and Hypnosis put the roamer to sleep, Haunter runs. A roamer we ran from
    keeps its HP and sleep in the save, so each of the catch's tries starts with it asleep at about
    42%: Mean Look, then balls. A flight, a Roar or a faint reloads the save and tries again.

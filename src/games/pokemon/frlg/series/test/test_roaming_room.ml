@@ -43,7 +43,9 @@ let tests =
     ( "the catch alone: one" >:: fun _ ->
       assert_that (Pr.free_needed (room "02-roamer-catch")) (int 1) );
     ( "the bank alone: none, it catches nothing" >:: fun _ ->
-      assert_that (Pr.free_needed (room "02a-roamer-bank")) (int 0) );
+      assert_that
+        (Pr.free_needed (room ~to_id:"01a-roamer-bank" "01a-roamer-bank"))
+        (int 0) );
     ( "from the first checkpoint, the catch's catcher is checked" >:: fun _ ->
       match
         Result.bind
