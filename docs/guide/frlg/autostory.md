@@ -41,6 +41,7 @@ Give each as `--options KEY=VALUE`:
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
 | `starter` | bulbasaur \| charmander \| squirtle | default `squirtle` | starter picked from Oak's table (squirtle is the default) |
+| `use_ace` | true \| false | optional | use Mail Glitch + Lv 100 Lapras carry after Safari Zone (default false for squirtle, true for charmander and bulbasaur) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
 <!-- /generated -->
 
@@ -160,7 +161,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: 6ab4f4d81500 -->
+<!-- plans: 1498ac7790e5 -->
 <!-- /generated -->
 
 ## When it stops
@@ -199,7 +200,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 05.09-route24-catch-oddish | money at least ¥1400 (mart); at the start, CeruleanCity_PokemonCenter_1F |
 | 05.10-cerulean-to-vermilion | at the start, CeruleanCity_PokemonCenter_1F |
 | 06.01-ss-anne | money at least ¥13000 (mart); nugget at least x1 (mart_sell); at the start, VermilionCity_PokemonCenter_1F |
-| 06.02-vermilion-gym-puzzle | a member knows cut (cut_tree); the cascade badge (cut_tree); at the start, VermilionCity_PokemonCenter_1F |
+| 06.02-vermilion-gym-puzzle | oddish in the party (teach); a member knows cut (cut_tree); the cascade badge (cut_tree); at the start, VermilionCity_PokemonCenter_1F |
 | 06.03-route6-grind-to-surge | a member knows cut (cut_tree); the cascade badge (cut_tree); at the start, VermilionCity_PokemonCenter_1F |
 | 06.04-vermilion-gym-surge | a member knows cut (cut_tree); the cascade badge (cut_tree); at the start, VermilionCity_Gym |
 | 07.01-bike-voucher-and-bicycle | a member knows cut (cut_tree); the cascade badge (cut_tree); money at least ¥2850 (mart); at the start, VermilionCity_PokemonCenter_1F |

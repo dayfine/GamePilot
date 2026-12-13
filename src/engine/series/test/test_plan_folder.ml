@@ -203,4 +203,43 @@ let () =
     (match F.checkpoint_ids_for ~route:(Some "missing") route_dir with
     | Error _ -> Ok ()
     | Ok _ -> Error "expected Error for missing route manifest");
+  (* Object route manifest with shared overlay fallback: route > overlay > base. *)
+  let shared_ov = Filename.concat routes_sub "shared" in
+  Unix.mkdir shared_ov 0o755;
+  Out_channel.with_open_bin
+    (Filename.concat shared_ov "02-mid.plan.json")
+    ignore;
+  Out_channel.with_open_bin
+    (Filename.concat shared_ov "03-end.plan.json")
+    ignore;
+  let derived_ov = Filename.concat routes_sub "derived" in
+  Unix.mkdir derived_ov 0o755;
+  Out_channel.with_open_bin
+    (Filename.concat derived_ov "02-mid.plan.json")
+    ignore;
+  Out_channel.with_open_bin (Filename.concat routes_sub "derived.json")
+    (fun oc ->
+      output_string oc
+        {|{"overlays": ["shared"], "checkpoints": ["01-start", "02-mid", "03-end"]}|});
+  Table_test.report "object manifest reads checkpoints and resolves overlays"
+    (let ids_ok =
+       F.checkpoint_ids_for ~route:(Some "derived") route_dir
+       = Ok [ "01-start"; "02-mid"; "03-end" ]
+     in
+     let p1 =
+       F.plan_file_for ~route:(Some "derived") ~plan_dir:route_dir "01-start"
+     in
+     let p2 =
+       F.plan_file_for ~route:(Some "derived") ~plan_dir:route_dir "02-mid"
+     in
+     let p3 =
+       F.plan_file_for ~route:(Some "derived") ~plan_dir:route_dir "03-end"
+     in
+     if
+       ids_ok
+       && p1 = Filename.concat route_dir "01-start.plan.json"
+       && p2 = Filename.concat derived_ov "02-mid.plan.json"
+       && p3 = Filename.concat shared_ov "03-end.plan.json"
+     then Ok ()
+     else Error (Printf.sprintf "got p1=%s p2=%s p3=%s" p1 p2 p3));
   Table_test.finish ()

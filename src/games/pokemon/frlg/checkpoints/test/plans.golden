@@ -229,8 +229,8 @@ none
 no repeat
 == autostory/plans/04.06-mega-kick-to-cerulean.plan.json
 frlg 04.06-mega-kick-to-cerulean from Route4 (32, 6) south: 4 route, 1 game_action, 2 step, 1 legs, 1 heal
-mega_kick_tutor: [run] route to Route4 (50, 4) north
-teach_mega_kick: [teach] game_action {"item":"tutor","move":"mega-kick","slot":1,"keep":["tackle","tail-whip","water-gun","bubble","bite","water-pulse","dig","surf","scratch","ember","metal-claw","flamethrower"]}
+mega_kick_tutor: [run] route to Route4 (50, 4) north skip_if option:starter=bulbasaur
+teach_mega_kick: [teach] game_action {"item":"tutor","move":"mega-kick","slot":1,"keep":["tackle","tail-whip","water-gun","bubble","bite","water-pulse","dig","surf","scratch","ember","metal-claw","flamethrower"]} skip_if option:starter=bulbasaur
 above_ledge: [run] route to Route4 (93, 8) south
 ledge_hop: step south => Route4 (93, 10) south
 cerulean_entry: [run] route to CeruleanCity (9, 20) east
@@ -280,7 +280,7 @@ misty: battle => CeruleanCity_Gym (9, 6) west
 gym_way_out: [run] route to CeruleanCity_Gym (9, 13) east
 cerulean_nurse_2: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
 heal_cerulean_2: heal
-teach_water_pulse: [teach] game_action {"item":"tm03","move":"water-pulse","slot":1,"keep":["withdraw","water-gun","bubble","bite","mega-kick","dig","surf"]}
+teach_water_pulse: [teach] game_action {"item":"tm03","move":"water-pulse","slot":1,"keep":["withdraw","water-gun","bubble","bite","mega-kick","dig","surf"]} skip_if option:starter=bulbasaur
 below_rival: [run] route to CeruleanCity (23, 7) north
 retries 0
 postconditions:
@@ -467,8 +467,8 @@ position VermilionCity_PokemonCenter_1F (7, 4) north
 no repeat
 == autostory/plans/06.02-vermilion-gym-puzzle.plan.json
 frlg 06.02-vermilion-gym-puzzle from VermilionCity_PokemonCenter_1F (7, 4) north: 7 game_action, 6 route, 5 legs, 3 battle, 1 step, 1 heal
-teach_cut: [teach] game_action {"item":"hm01","move":"cut","slot":2}
-teach_dig: [teach] game_action {"item":"tm28","move":"dig","slot":1,"keep":["tackle","bubble","bite","water-pulse","mega-kick","surf","ember","metal-claw","brick-break","flamethrower","wing-attack"]}
+teach_cut: [teach] game_action {"item":"hm01","move":"cut","species":"oddish"}
+teach_dig: [teach] game_action {"item":"tm28","move":"dig","slot":1,"keep":["tackle","bubble","bite","water-pulse","mega-kick","surf","ember","metal-claw","brick-break","flamethrower","wing-attack"]} skip_if option:starter=bulbasaur
 vermilion_center_out: [walk] route to VermilionCity (15, 8) east
 vermilion_east_lane: [walk] legs east 12, south 6, west 1, south 4 => VermilionCity (26, 18) south
 above_gym_tree: [walk] route to VermilionCity (19, 23) south
@@ -1506,7 +1506,7 @@ none
 no repeat
 == autostory/plans/19.06-victory-road-strength.plan.json
 frlg 19.06-victory-road-strength from Route23 (5, 29) north: 2 game_action, 1 route
-teach_strength: [teach] game_action {"item":"hm04","move":"strength","slot":1,"keep":["surf","bite","blizzard","flamethrower","earthquake","brick-break","dragon-claw"]}
+teach_strength: [teach] game_action {"item":"hm04","move":"strength","slot":1,"keep":["surf","bite","blizzard","flamethrower","earthquake","brick-break","dragon-claw","ice-beam","thunderbolt"]}
 repel_victory_road: [use_item] game_action {"item":"super-repel","if_held":true}
 cave_mouth: [walk] route to VictoryRoad_1F (11, 20) north
 retries 0

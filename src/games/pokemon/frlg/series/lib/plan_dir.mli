@@ -7,8 +7,9 @@ end
 
 val route_of_options : plan_dir:string -> Run_options.t -> string option
 (** Optional route manifest name from [options] ([route=pre_e4],
-    [starter=charmander], or [sweeper=...]): returns [Some name] when
-    [routes/<name>.json] exists in [plan_dir], [None] for the default order. *)
+    [starter=charmander], [starter=squirtle,use_ace=true] -> [squirtle_ace], or
+    [sweeper=...]): returns [Some name] when [routes/<name>.json] exists in
+    [plan_dir], [None] for the default order. *)
 
 val route_of_pairs : plan_dir:string -> (string * string) list -> string option
 (** Same as {!route_of_options} for raw CLI [(key, value)] option pairs. *)

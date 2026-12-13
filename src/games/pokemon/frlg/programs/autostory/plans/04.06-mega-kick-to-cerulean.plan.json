@@ -26,6 +26,7 @@
         "id": "mega_kick_tutor",
         "kind": "route",
         "action": "run",
+        "skip_if": ["option:starter=bulbasaur"],
         "args": {
           "target": {
             "map": "Route4",
@@ -41,6 +42,7 @@
         "id": "teach_mega_kick",
         "kind": "game_action",
         "action": "teach",
+        "skip_if": ["option:starter=bulbasaur"],
         "args": {
           "item": "tutor",
           "move": "mega-kick",

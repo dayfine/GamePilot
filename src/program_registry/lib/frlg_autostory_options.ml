@@ -8,6 +8,16 @@ let starter_option : Run_options.declared =
     doc = "starter picked from Oak's table (squirtle is the default)";
   }
 
+let use_ace_option : Run_options.declared =
+  {
+    key = "use_ace";
+    value = Run_options.One_of [ "true"; "false" ];
+    presence = Run_options.Optional;
+    doc =
+      "use Mail Glitch + Lv 100 Lapras carry after Safari Zone (default false \
+       for squirtle, true for charmander and bulbasaur)";
+  }
+
 let program
     (make :
       id:string ->
@@ -22,5 +32,5 @@ let program
   make ~id:"frlg.autostory" ~name:"AutoStory" ~category:Descriptor.Story
     ~description:"Plays the story from a new game to Lavender Town."
     ~dir:"autostory" ~backends:[ Descriptor.Mgba ]
-    ~options:[ starter_option; fly_slot ]
+    ~options:[ starter_option; use_ace_option; fly_slot ]
     ()
