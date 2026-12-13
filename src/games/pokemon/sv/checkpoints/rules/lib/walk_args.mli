@@ -87,6 +87,11 @@ type route = {
           player (icons over the minimap, a cave roof), so the walk takes it as
           given and makes no first read; a later read or confirm waypoint proves
           the place. *)
+  ride_speed : float option;
+      (** A plan's ["ride_speed"] on a ride with no [dash_from_px]: the mount's
+          speed here in minimap px per second, at which the route's steered
+          runs, held walks and aim holds are sized and reckoned (a steady
+          stretch keeps its own). [None]: the usual ({!Sv_walk.Map_walk}). *)
 }
 (** A closed-loop waypoint route on a reference map. *)
 

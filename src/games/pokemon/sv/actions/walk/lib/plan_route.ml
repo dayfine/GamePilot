@@ -29,7 +29,7 @@ let aim_names waypoints =
       if w.aim then Some w.name else None)
     waypoints
 
-let walk ?start ?(start_unread = false) ?rider ?steady
+let walk ?start ?(start_unread = false) ?ride_speed ?rider ?steady
     (steps : Map_walk.game_steps) ~name ~by waypoints =
   let budget = Map_check_budget.create () in
   let read_on_map = Map_check_budget.counted budget ~name steps.read_on_map in
@@ -48,8 +48,8 @@ let walk ?start ?(start_unread = false) ?rider ?steady
   let walked =
     match rider with
     | Some rider ->
-        Steered_route.walk_route ?start ~start_unread ~confirm ~aim ?steady
-          steps rider ~name ~by waypoints
+        Steered_route.walk_route ?start ~start_unread ?ride_speed ~confirm ~aim
+          ?steady steps rider ~name ~by waypoints
     | None ->
         Map_walk.walk_route ?start ~start_unread ~confirm steps ~name ~by
           waypoints

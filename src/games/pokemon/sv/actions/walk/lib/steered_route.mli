@@ -10,6 +10,7 @@
 val walk_route :
   ?start:Stick_walk.Map_leg.point ->
   ?start_unread:bool ->
+  ?ride_speed:float ->
   ?confirm:string list ->
   ?aim:string list ->
   ?steady:Steady_ride.points ->
@@ -19,4 +20,7 @@ val walk_route :
   by:Stick_walk.Move_method.t ->
   Stick_walk.Map_leg.waypoint list ->
   (unit, Engine_run.Failure.cause) result
-(** {!Map_walk.walk_route}'s walk, steered by the rider. *)
+(** {!Map_walk.walk_route}'s walk, steered by the rider; [ride_speed] (minimap
+    px per second), when given, is the speed of its steered runs, held walks and
+    aim holds, in place of the travel's usual one. A run that dashes keeps
+    {!Map_walk.dash_physics}. *)

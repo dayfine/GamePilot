@@ -29,6 +29,9 @@ type entry = {
       (** The misses the rolling calibration last averaged over, per sequence
           that has any, in {!Press_sequence.all} order: a run starts its window
           from them ({!miss_history}). *)
+  landing_parities : (press_sequence * Landing_parity.t) list;
+      (** The parity each sequence's misses keep landing on, per sequence that
+          has a record ({!Landing_parity}), in {!Press_sequence.all} order. *)
   updated_at : string;
       (** ISO-8601 UTC timestamp of the last calibration update (empty string
           when uncalibrated). *)
@@ -75,6 +78,23 @@ val miss_history : now_s:float -> entry -> press_sequence -> Rng_miss_history.t
 val with_miss_history : entry -> press_sequence -> Rng_miss_history.t -> entry
 (** [entry] with [sequence]'s misses set (removed when empty), the others kept.
 *)
+
+val landing_parity : entry -> press_sequence -> Landing_parity.t option
+(** [sequence]'s own landing record, never the one of the sequence it starts
+    from (as {!miss_history}). *)
+
+val locked_parity : entry -> press_sequence -> Landing_parity.parity option
+(** The parity [sequence]'s targets keep to ({!Landing_parity.locked}). *)
+
+val with_landing_parity :
+  entry -> press_sequence -> Landing_parity.t option -> entry
+(** [entry] with [sequence]'s landing record set ([None] removes it), the others
+    kept. *)
+
+val observe_landing :
+  entry -> press_sequence -> aimed:int -> landed:int -> entry
+(** [entry] with a miss aimed at advance [aimed] that landed on [landed] added
+    to [sequence]'s landing record ({!Landing_parity.observe}). *)
 
 val refine_offset :
   ?updated_at:string -> press_sequence -> entry -> miss_observation -> entry
