@@ -140,11 +140,11 @@ and destination list, comes with the first program that flies.
 - **Stated ride speed**: a route by `ride` may set `"ride_speed": N` (minimap px per second; left
   out, a ride's usual speed from **Physics**). Every hold of the route that is sized from a
   distance then goes at N px/s, and so does its reckoning: the steered runs, the held walks (to a
-  first point with no read, onto a run's last point, after a lost ride) and the aim holds, one point's or a
-  run's. A steady stretch keeps its own speed. It is for ground where the mount is slower or faster than usual and
-  a hold is sized from a distance alone, as an aim point's is. A dash goes at its own speed, so the
-  field is refused by `dash` and beside `dash_from_px`, as it is on foot and on a walk with no
-  route.
+  first point with no read, onto a run's last point, after a lost ride) and the aim holds, one
+  point's or a run's. A steady stretch keeps its own speed. It is for ground where the mount is
+  slower or faster than usual and a hold is sized from a distance alone, as an aim point's is. A
+  dash goes at its own speed, so the field is refused by `dash` and beside `dash_from_px`, as it
+  is on foot and on a walk with no route.
 
 - **Steady stretches**: on a ride, an SV waypoint may set `"steady": true` when the leg into it
   runs along a narrow stretch, such as a ridge over the sea, where minimap and map reads jump
