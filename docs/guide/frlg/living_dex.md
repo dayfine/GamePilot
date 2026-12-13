@@ -1,6 +1,6 @@
 # Living Dex
 
-Organizes boxed shiny Pokémon into a national dex #1–#150 layout across Boxes 8–12, gathers duplicates and non-shinies into holding Boxes 1–2, leaves the PC on an open intake box (Boxes 4–7), and keeps Boxes 13–14 clear for ACE.
+Organizes boxed shiny Pokémon into a national dex #1–#150 layout across Boxes 8–12 and the 65 FRLG species past #151 across Boxes 5–7, gathers duplicates and non-shinies into holding Boxes 1–2, leaves the PC on the intake box (Box 4), and keeps Boxes 13–14 clear for ACE.
 
 <!-- generated:backends -->
 Runs on: mGBA, the Switch (in its GBA app).
@@ -42,7 +42,8 @@ sh run/run_checkpoints_on_switch.sh frlg.living_dex --from 01-organize --to 01-o
 2. Plans empty-slot moves (`MOVE` then `PLACE`, never `SHIFT`):
    - **Boxes 8–12:** national dex #1–#150 shinies (Box `8 + (n - 1) / 30`, position `(n - 1) mod 30`; Mew #151 excluded).
    - **Boxes 1–2:** duplicates and non-shinies (up to 60 slots; fails as `no_room` if full).
-   - **Boxes 4–7:** intake box and cycle-breaking scratch slots.
+   - **Boxes 5–7:** the 65 species past #151 a FireRed or LeafGreen save can hold, in national order (Sentret first, Deoxys last); a species the save can't have yet keeps its slot empty, and the last 25 slots of Box 7 stay spare.
+   - **Box 4:** intake; Box 4 and spare Box 3 give cycle-breaking scratch slots.
    - **Boxes 13–14:** reserved for ACE, never used as move targets.
    - **Frozen (never moved):** party members, unread slots (0x0351, Bad Eggs), Box 3 slot 1, and non-shiny Mr. Mime (MIMIEN).
 3. Runs moves in batches of `batch` (default 10) at the PC, saving in-game after each batch and updating the kept census.
@@ -52,7 +53,7 @@ sh run/run_checkpoints_on_switch.sh frlg.living_dex --from 01-organize --to 01-o
 |---|---|
 | 01-organize | Organize shiny living dex boxes (8-12) and holding boxes (1-2) facing a PC |
 
-<!-- plans: c857f9db813f -->
+<!-- plans: 495eaaaa964d -->
 <!-- /generated -->
 
 ## When it stops

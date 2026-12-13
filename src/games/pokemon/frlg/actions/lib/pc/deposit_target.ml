@@ -32,13 +32,13 @@ let decode ~where ~members args =
 
 let no_slot species =
   Pokemon_engine.Failure.cause ~repeats:true "no_living_dex_slot"
-    (species ^ " has no living-dex slot (dex #1-#150)")
+    (species
+   ^ " has no living-dex slot (dex #1-#150, or an FRLG species past #151)")
 
 let slot names species = function
   | Slot s -> Ok s
   | Living_dex ->
-      Option.to_result ~none:(no_slot species)
-        (Option.map P.dex_slot (P.species_dex names species))
+      Option.to_result ~none:(no_slot species) (P.living_dex_slot names species)
 
 let suffix = function
   | None -> ""
