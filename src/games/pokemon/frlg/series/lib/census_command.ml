@@ -11,13 +11,12 @@ let say line = print_endline ("[Census] " ^ line)
 let census_option = L.census_option
 let skip_field s = [ ("skip_if", `List [ `String s ]) ]
 let after_field p = [ ("declared_after", `Assoc [ ("place", `String p) ]) ]
-let limit_field s = [ ("time_limit_s", `Int s) ]
 
 let event ?skip_if ?declared_after ?time_limit_s id kind action args why =
   let opt f = Option.fold ~none:[] ~some:f in
   `Assoc
     ([ ("id", `String id); ("kind", `String kind); ("action", `String action) ]
-    @ opt limit_field time_limit_s
+    @ opt (fun s -> [ ("time_limit_s", `Int s) ]) time_limit_s
     @ [ ("args", `Assoc args) ]
     @ opt skip_field skip_if
     @ opt after_field declared_after
@@ -35,8 +34,7 @@ let to_pc =
   let target = `Assoc [ ("place", `String "celadon_center_pc") ] in
   event "to_pc" "route" "run" [ ("target", target) ] "To Celadon's PC."
 
-(* A full census opens every boxed Pokémon's summary: about 20 minutes on the
-   Switch for 14 boxes, so 40 minutes, past the engine's default. *)
+(* Every summary opened: about 20 min on the Switch, so twice that. *)
 let census_time_limit_s = 2400
 
 let census_event ~shiny_check_all lines catch_species =
@@ -128,16 +126,12 @@ let census_of_run record =
   | [] -> Error "the box census logged no Pokémon"
   | entries -> Ok entries
 
-(* What the save has, kept beside the census (Dex_have); a given census folder
-   (a test's) keeps it under that folder. *)
+(* What the save has and its living dex, kept beside the census; a given
+   census folder (a test's) keeps them under that folder. *)
 let store_have ?cache_dir save record entries =
-  let dir = Option.map (fun d -> Filename.concat d "dex") cache_dir in
   let from = Run_record.path record L.file_name in
-  let have =
-    Dex_have.of_entries ~save ~read_at:(Dex_have.utc_now ()) ~from entries
-  in
-  let* () = Dex_have.store ?dir save have in
-  say ("kept what the save has: " ^ Dex_have.path ?dir save);
+  let* () = Census_after_pass.keep_dex_files ?cache_dir save ~from entries in
+  say ("kept what the save has and its living dex, from " ^ from);
   Ok ()
 
 let run_census ?cache_dir ~shiny_check_all ~at_pc ~run_series save lines
