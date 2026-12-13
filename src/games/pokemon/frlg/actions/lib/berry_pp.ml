@@ -84,6 +84,17 @@ let rec battles game_steps plan script n =
          n)
   else battles game_steps plan script (n + 1)
 
+let backup_slot_of known species ~depleted ~preferred =
+  match List.find_index (String.equal preferred) known with
+  | Some i -> i
+  | None -> (
+      let fallback m =
+        m <> depleted && not (Frlg_battle.Attack_choice.is_two_turn m)
+      in
+      match List.find_index fallback known with
+      | Some i -> i
+      | None -> slot_of known species preferred)
+
 let run game_steps plan =
   (match game_steps.lead () with
   | Some s when s = plan.species -> ()
@@ -94,5 +105,8 @@ let run game_steps plan =
            plan.species));
   let known = game_steps.known_moves ~slot:lead_slot in
   let move_slot = slot_of known plan.species plan.move in
-  let backup_slot = slot_of known plan.species plan.backup_move in
+  let backup_slot =
+    backup_slot_of known plan.species ~depleted:plan.move
+      ~preferred:plan.backup_move
+  in
   battles game_steps plan (script ~move_slot ~backup_slot) 1

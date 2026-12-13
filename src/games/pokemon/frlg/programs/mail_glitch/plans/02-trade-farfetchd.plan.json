@@ -7,13 +7,22 @@
     "start": {"map": "CeladonCity", "tiles": [[39, 21]], "facing": "south"},
     "events": [
       {
+        "id": "to_route16_wall",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {"map": "Route16", "tiles": [[33, 14]], "facing": "west"}
+        },
+        "why": "cross Celadon -> Route 16 map seam onto the wall at (32, 14) so seam frames never shorten an open leg"
+      },
+      {
         "id": "to_route16_cut_tree",
         "kind": "route",
         "action": "run",
         "args": {
           "target": {"map": "Route16", "tiles": [[41, 12]], "facing": "north"}
         },
-        "why": "walk west out of Celadon City to below Route 16 Cut tree (41, 11)"
+        "why": "walk east from the (32, 14) wall to below Route 16 Cut tree (41, 11)"
       },
       {
         "id": "cut_route16_tree",

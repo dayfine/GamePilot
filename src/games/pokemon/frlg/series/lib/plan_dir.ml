@@ -18,11 +18,19 @@ let first_route ~plan_dir names = List.find_map (route_for_name ~plan_dir) names
 
 let route_of_options ~plan_dir options =
   first_route ~plan_dir
-    [ Run_options.find options "starter"; Run_options.find options "sweeper" ]
+    [
+      Run_options.find options "route";
+      Run_options.find options "starter";
+      Run_options.find options "sweeper";
+    ]
 
 let route_of_pairs ~plan_dir pairs =
   first_route ~plan_dir
-    [ List.assoc_opt "starter" pairs; List.assoc_opt "sweeper" pairs ]
+    [
+      List.assoc_opt "route" pairs;
+      List.assoc_opt "starter" pairs;
+      List.assoc_opt "sweeper" pairs;
+    ]
 
 let load_plan ?route ~plan_dir id =
   let* plan =
