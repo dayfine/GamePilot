@@ -53,7 +53,7 @@ let () =
     | [| _; "card" |] -> Trainer_card_front.probes
     | [| _; "ace" |] ->
         Easy_chat_screen.probes @ Pc_box_screen.probes @ Pc_screen.probes
-    | [| _; "dex" |] -> Pokedex_list.probes
+    | [| _; "dex" |] -> Pokedex_list.probes @ Pokedex_area.probes
     | [| _; "naming" |] -> Naming_screen.probes @ Pc_box_screen.probes
     | [| _; "trigger" |] ->
         Pc_box_screen.probes @ Item_pc_screen.probes @ Pc_screen.probes
