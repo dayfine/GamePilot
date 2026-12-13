@@ -65,7 +65,7 @@ let catch_steps ~log ~foe_flight ~out policy config =
   Roamer_catch.stopping_at_status_out ~status_slot:(status_slot policy) ~out
     (Battle_catch_steps.make ?foe_flight ~log config)
 
-let catch ~log ~species ~fled ~out ~ball_row policy =
+let catch ~log ~species ~fled ~out ~ball_row ~decide policy =
   let config =
     {
       (Battle_catch_steps.config_for policy) with
@@ -76,7 +76,7 @@ let catch ~log ~species ~fled ~out ~ball_row policy =
   let steps = catch_steps ~log ~foe_flight ~out policy config in
   let outcome =
     Effects.with_probes Frlg_battle.Battle_look.probes (fun () ->
-        Pokemon_catch.Catch_runner.run ~log steps policy)
+        Pokemon_catch.Catch_runner.run ~log ~decide steps policy)
   in
   fled := Option.fold ~none:false ~some:Foe_flight.fled foe_flight;
   outcome
@@ -91,6 +91,8 @@ let make ~log ~reset_mode ~fly_slot ~species : Roamer_catch.game_steps =
     foe_fled = (fun () -> !fled);
     status_move_out = (fun () -> !out);
     finish_catch = (fun () -> Capture_steps.finish_catch ~log Party);
+    finish_run =
+      (fun () -> Menu_step.result (fun () -> M.settle_closed ~label:"run" ~log));
     shiny_at = Wild_rng_steps.shiny_at ~log ~species;
     hand_over = Rng_reset.hand_over ~log reset_mode;
     log;

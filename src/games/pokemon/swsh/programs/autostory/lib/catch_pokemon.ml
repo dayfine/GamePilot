@@ -163,7 +163,7 @@ let outcome_result state = function
       Error
         (Failure.cause "out_of_balls"
            "Reached max_balls while catching the wild Pokemon")
-  | Foe_ended _ | Foe_fainted _ ->
+  | Foe_ended _ | Foe_fainted _ | Got_away _ ->
       Error
         (Failure.cause "catch_failed"
            "Wild battle ended before the Pokemon was caught")

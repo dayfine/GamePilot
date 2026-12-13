@@ -1,8 +1,9 @@
 (** Game-agnostic state, policy, and command types for automated Pokémon
     catching.
 
-    The command type intentionally omits a [Run] constructor so a catch policy
-    can never flee from a target encounter. *)
+    {!Catch_policy.decide} never chooses {!Run_away}: a catch policy never flees
+    from a target encounter. Only a caller's own decision runs, as a roamer's
+    bank does once the foe is asleep ({!Catch_runner.run}'s [decide]). *)
 
 (** Observed major status condition on the wild foe. *)
 type foe_status =
@@ -263,7 +264,7 @@ type policy = {
 }
 (** Complete catching strategy for a target encounter. *)
 
-(** Action chosen at a battle action menu. Intentionally has no [Run] case. *)
+(** Action chosen at a battle action menu. *)
 type command =
   | Use_move of int  (** Use the 1-based move slot of the active member. *)
   | Switch_to of int  (** Switch to the 1-based party slot. *)
@@ -274,6 +275,10 @@ type command =
   | Revive of { item : string; slot : int }
       (** Use the named revive from the Bag on the fainted party [slot]: one
           turn, the member stays off the field. *)
+  | Run_away
+      (** RUN from the battle: never chosen by {!Catch_policy.decide}, only by a
+          caller's own [decide] ({!Catch_runner.run}). The battle's end that
+          follows is {!Catch_runner.Got_away}. *)
   | Pause_for_user of string
       (** Stop automation safely and hand control back to the player: only at
           [max_turns] or [max_balls]. *)

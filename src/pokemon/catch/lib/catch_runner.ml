@@ -6,6 +6,7 @@ type event =
   | Foe_ended
   | Foe_fainted
   | Battle_lost
+  | Got_away
   | Unexpected of string
 
 type executed = Done | Move_refused | Move_blocked | Switch_refused | Not_held
@@ -25,6 +26,11 @@ type outcome =
   | Foe_fainted of summary
   | Paused of { reason : string; summary : summary }
   | Failed of { reason : string; summary : summary }
+  | Got_away of {
+      summary : summary;
+      foe_hp_ratio : float option;
+      foe_status : Catch_state.foe_status option;
+    }
 
 let empty_summary = { turns = 0; balls_thrown = 0; switches = 0; heals = 0 }
 
@@ -43,6 +49,8 @@ type counters = {
   status_blocks : int;
   hits : Member_hits.seen;
   ko_risk_spent : float;
+  (* The foe's HP and status where RUN was chosen. *)
+  ran_from : float option * Catch_state.foe_status option;
 }
 
 let empty_counters =
@@ -61,6 +69,7 @@ let empty_counters =
     status_blocks = 0;
     hits = Member_hits.nothing_seen;
     ko_risk_spent = 0.0;
+    ran_from = (None, None);
   }
 
 let bump_turn s = { s with turns = s.turns + 1 }
@@ -109,6 +118,9 @@ let record_command policy state c = function
       in
       { c with summary }
   | Use_move m -> record_move policy state c m
+  | Run_away ->
+      let foe = Catch_state.(state.foe_hp_ratio, state.foe_status) in
+      { c with summary = bump_turn c.summary; ran_from = foe }
   | Pause_for_user _ -> { c with summary = bump_turn c.summary }
 
 let merge_fainted state_fainted tracked =
@@ -156,7 +168,7 @@ let after_heal policy (state : Catch_state.t) c = function
   | Use_move m when Role_moves.wall_heal policy state m ->
       { c with hits = Member_hits.healed c.hits ~slot:state.active_slot }
   | Revive { slot; _ } -> { c with hits = Member_hits.healed c.hits ~slot }
-  | Use_move _ | Switch_to _ | Throw_ball _ | Pause_for_user _ -> c
+  | Use_move _ | Switch_to _ | Throw_ball _ | Run_away | Pause_for_user _ -> c
 
 (* What the last status move did ({!Status_turn.score}). *)
 let score_status_turn ~log c (state : Catch_state.t) =
@@ -230,11 +242,11 @@ let execute_command ~log steps policy state fainted c cmd =
       Either.Right (Failed { reason; summary = c.summary })
   | Error reason, _ -> Either.Right (Failed { reason; summary = c.summary })
 
-let handle_action_menu ~log steps policy fainted c state =
+let handle_action_menu ~log ~decide steps policy fainted c state =
   let c = observe_hp (score_status_turn ~log c state) state in
   let state = sync_state state fainted c in
   let c = note_status_gone ~log policy state c in
-  match Catch_policy.decide policy state with
+  match decide state with
   | Catch_state.Pause_for_user reason ->
       log ("Pausing: " ^ reason);
       Either.Right (Paused { reason; summary = c.summary })
@@ -266,7 +278,7 @@ let handle_forced_switch ~log steps policy fainted c fainted_slot =
           Either.Left (fainted, { c with summary })
       | Error reason -> Either.Right (Failed { reason; summary = c.summary }))
 
-let step ~log steps policy fainted c (ev : (event, string) result) =
+let step ~log ~decide steps policy fainted c (ev : (event, string) result) =
   match ev with
   | Error reason -> Either.Right (Failed { reason; summary = c.summary })
   | Ok Caught ->
@@ -283,17 +295,22 @@ let step ~log steps policy fainted c (ev : (event, string) result) =
       Either.Right (Foe_fainted c.summary)
   | Ok Battle_lost ->
       Either.Right (Failed { reason = "battle lost"; summary = c.summary })
+  | Ok Got_away ->
+      log "Got away safely";
+      let foe_hp_ratio, foe_status = c.ran_from in
+      Either.Right (Got_away { summary = c.summary; foe_hp_ratio; foe_status })
   | Ok (Unexpected reason) ->
       log ("Pausing on unexpected event: " ^ reason);
       Either.Right (Paused { reason; summary = c.summary })
   | Ok (Action_menu state) ->
-      handle_action_menu ~log steps policy fainted c state
+      handle_action_menu ~log ~decide steps policy fainted c state
   | Ok (Forced_switch { fainted_slot }) ->
       handle_forced_switch ~log steps policy fainted c fainted_slot
 
-let run ?(log = ignore) ?(fainted = []) steps policy =
+let run ?(log = ignore) ?(fainted = []) ?decide steps policy =
+  let decide = Option.value ~default:(Catch_policy.decide policy) decide in
   let rec loop fainted c =
-    match step ~log steps policy fainted c (steps.next_event ()) with
+    match step ~log ~decide steps policy fainted c (steps.next_event ()) with
     | Either.Left (fainted, c) -> loop fainted c
     | Either.Right outcome -> outcome
   in

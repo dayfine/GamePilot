@@ -16,6 +16,7 @@ type command = Catch_state.command =
   | Heal_active
   | Use_medicine of string
   | Revive of { item : string; slot : int }
+  | Run_away
   | Pause_for_user of string
 [@@deriving show]
 
@@ -155,7 +156,7 @@ let execute m cmd =
   | Throw_ball _ ->
       m.pending <- [ Catch_runner.Caught ];
       Ok Catch_runner.Done
-  | Use_move _ | Heal_active | Use_medicine _ | Pause_for_user _ ->
+  | Use_move _ | Heal_active | Use_medicine _ | Run_away | Pause_for_user _ ->
       Ok Catch_runner.Done
 
 let next_event m () =

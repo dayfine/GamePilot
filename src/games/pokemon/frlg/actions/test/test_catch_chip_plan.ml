@@ -18,6 +18,7 @@ type command = CS.command =
   | Heal_active
   | Use_medicine of string
   | Revive of { item : string; slot : int }
+  | Run_away
   | Pause_for_user of string
 [@@deriving show]
 

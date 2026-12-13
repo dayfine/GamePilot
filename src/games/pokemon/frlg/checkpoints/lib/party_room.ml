@@ -96,9 +96,13 @@ let of_rng args plan =
 let decode_error ~where (cause : Pokemon_engine.Failure.cause) =
   where ^ cause.detail
 
-(* A roamer catch's catcher stays: it leads the catch. *)
+(* A roamer catch's catcher stays: it leads the catch. A bank catches
+   nothing: no one joins. *)
 let of_roamer_catch (p : A.Roamer_catch_plan.t) =
-  { (of_capture ~single:true p.capture) with eff_used = [ p.catcher ] }
+  match p.mode with
+  | Bank -> { no_effect with eff_used = [ p.catcher ] }
+  | Catch ->
+      { (of_capture ~single:true p.capture) with eff_used = [ p.catcher ] }
 
 let action_effect ~where action args =
   let map f r = Result.map f (Result.map_error (decode_error ~where) r) in

@@ -73,12 +73,14 @@ let state ?(setup = 0) ?(balls = 0) ?(misses = 0) ~foe status : CS.t =
     status_misses = misses;
   }
 
-let decide s =
+(* Through the plan's own [decide]: catch mode is the shared policy. *)
+let decide_in p s =
   CS.describe_command
-    (Pokemon_catch.Catch_policy.decide
-       (Roamer_catch_plan.policy (plan ()) (moves ()))
-       s)
+    (Roamer_catch_plan.decide p (Roamer_catch_plan.policy p (moves ())) s)
 
+let decide = decide_in (plan ())
+let bank_plan () = plan ~extra:{|"mode": "bank"|} ()
+let bank = decide_in (bank_plan ())
 let describe = CS.describe_command
 
 let policy_tests =
@@ -111,6 +113,146 @@ let policy_tests =
       assert_that
         (decide (state ~setup:1 ~balls:5 ~foe:0.35 Healthy))
         (equal_to (describe (Use_move 1))) );
+    ( "catch mode is the default" >:: fun _ ->
+      assert_that ((plan ()).mode = Catch) (equal_to true) );
+    ( "catch mode asleep at 35% is the shared policy's ball" >:: fun _ ->
+      let s = state ~setup:1 ~foe:0.35 Asleep in
+      assert_that (decide s)
+        (equal_to
+           (describe
+              (Pokemon_catch.Catch_policy.decide
+                 (Roamer_catch_plan.policy (plan ()) (moves ()))
+                 s))) );
+  ]
+
+let bank_tests =
+  [
+    ( "mode bank decodes" >:: fun _ ->
+      assert_that ((bank_plan ()).mode = Bank) (equal_to true) );
+    ( "another mode fails" >:: fun _ ->
+      assert_that
+        (Result.is_error
+           (Roamer_catch_plan.decode
+              (obj
+                 (String.sub args 0 (String.length args - 1)
+                 ^ {|, "mode": "keep"}|}))))
+        (equal_to true) );
+    ( "bank, turn 1: the trap" >:: fun _ ->
+      assert_that
+        (bank (state ~foe:1.0 Healthy))
+        (equal_to (describe (Use_move 3))) );
+    ( "bank, trapped above 67%: the chip" >:: fun _ ->
+      assert_that
+        (bank (state ~setup:1 ~foe:1.0 Healthy))
+        (equal_to (describe (Use_move 2))) );
+    ( "bank, asleep above 67%: the chip first" >:: fun _ ->
+      assert_that
+        (bank (state ~setup:1 ~foe:0.9 Asleep))
+        (equal_to (describe (Use_move 2))) );
+    ( "bank, chipped and awake: the status move" >:: fun _ ->
+      assert_that
+        (bank (state ~setup:1 ~foe:0.42 Healthy))
+        (equal_to (describe (Use_move 1))) );
+    ( "bank, a status miss: the status move again" >:: fun _ ->
+      assert_that
+        (bank (state ~setup:1 ~misses:1 ~foe:0.42 Healthy))
+        (equal_to (describe (Use_move 1))) );
+    ( "bank, asleep at 42%: run" >:: fun _ ->
+      assert_that
+        (bank (state ~setup:1 ~foe:0.42 Asleep))
+        (equal_to (describe Run_away)) );
+    ( "bank, from a banked save: run on turn 1" >:: fun _ ->
+      assert_that (bank (state ~foe:0.42 Asleep)) (equal_to (describe Run_away))
+    );
+    ( "bank, asleep with HP unread: no ball, a pause" >:: fun _ ->
+      let s = { (state ~setup:1 ~foe:0.42 Asleep) with foe_hp_ratio = None } in
+      assert_that (String.starts_with ~prefix:"pause" (bank s)) (equal_to true)
+    );
+    ( "bank, paralyzed: no ball, a pause" >:: fun _ ->
+      assert_that
+        (String.starts_with ~prefix:"pause"
+           (bank (state ~setup:1 ~foe:0.42 Paralyzed)))
+        (equal_to true) );
+  ]
+
+(* A bank's battle through the shared catch loop: the foe as each action menu
+   reads it, the commands the loop gave. *)
+let banked_battle menus =
+  let queue = Queue.of_seq (List.to_seq menus) in
+  let given = ref [] in
+  let steps : CR.game_steps =
+    {
+      next_event =
+        (fun () ->
+          match Queue.take_opt queue with
+          | Some s -> Ok (CR.Action_menu s)
+          | None -> Ok CR.Got_away);
+      execute =
+        (fun cmd ->
+          given := describe cmd :: !given;
+          Ok CR.Done);
+      send_in = (fun _ -> Ok ());
+    }
+  in
+  let p = bank_plan () in
+  let policy = Roamer_catch_plan.policy p (moves ()) in
+  let outcome =
+    CR.run ~decide:(Roamer_catch_plan.decide p policy) steps policy
+  in
+  (List.rev !given, outcome)
+
+let menu ~foe status =
+  CS.observed ~turn:0 ~active_slot:1 ~active_hp_ratio:(Some 1.0)
+    ~foe_hp_ratio:(Some foe) ~foe_status:(Some status) ~balls_thrown:0
+
+let ran_asleep_at hp = function
+  | CR.Got_away { foe_status = Some CS.Asleep; foe_hp_ratio = Some h; _ } ->
+      h = hp
+  | _ -> false
+
+let bank_loop_tests =
+  [
+    ( "bank: Mean Look, Night Shade, Hypnosis until asleep, then RUN"
+    >:: fun _ ->
+      let given, outcome =
+        banked_battle
+          [
+            menu ~foe:1.0 Healthy;
+            menu ~foe:1.0 Healthy;
+            menu ~foe:0.42 Healthy;
+            menu ~foe:0.42 Healthy;
+            menu ~foe:0.42 Asleep;
+          ]
+      in
+      assert_that given
+        (elements_are
+           (List.map equal_to
+              [
+                describe (Use_move 3);
+                describe (Use_move 2);
+                describe (Use_move 1);
+                describe (Use_move 1);
+                describe Run_away;
+              ]));
+      assert_that (ran_asleep_at 0.42 outcome) (equal_to true) );
+    ( "bank from a banked save: RUN at once" >:: fun _ ->
+      let given, outcome = banked_battle [ menu ~foe:0.42 Asleep ] in
+      assert_that given (elements_are [ equal_to (describe Run_away) ]);
+      assert_that (ran_asleep_at 0.42 outcome) (equal_to true) );
+    ( "bank never throws a ball" >:: fun _ ->
+      let given, _ =
+        banked_battle
+          [
+            menu ~foe:1.0 Healthy;
+            menu ~foe:1.0 Healthy;
+            menu ~foe:0.42 Paralyzed;
+            menu ~foe:0.42 Healthy;
+            menu ~foe:0.42 Asleep;
+          ]
+      in
+      assert_that
+        (List.exists (String.starts_with ~prefix:"throw") given)
+        (equal_to false) );
   ]
 
 (* The fake game: the lead read, the ball's row, the search's find and the
@@ -154,7 +296,7 @@ let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
           did (if from_fly_spot then "find from the fly spot" else "find");
           found);
       catch =
-        (fun ~ball_row _ ->
+        (fun ~ball_row ~decide:_ _ ->
           did (Printf.sprintf "catch row %d" ball_row);
           next_outcome ());
       foe_fled = (fun () -> fled);
@@ -163,6 +305,10 @@ let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
         (fun () ->
           did "finish";
           true);
+      finish_run =
+        (fun () ->
+          did "settle";
+          Ok ());
       shiny_at =
         (fun slot ->
           did (Printf.sprintf "star %d" slot);
@@ -296,6 +442,35 @@ let run_tests =
       assert_that (code r) (equal_to "roamer_not_found") );
   ]
 
+let got_away ?(hp = Some 0.42) status =
+  CR.Got_away
+    { summary = CR.empty_summary; foe_hp_ratio = hp; foe_status = Some status }
+
+let bank_run ?fled ?outcome () = run ?fled ?outcome ~extra:{|"mode": "bank"|} ()
+
+let bank_run_tests =
+  [
+    ( "a bank: no ball row, run from asleep, settled, passes" >:: fun _ ->
+      let f, r = bank_run ~outcome:(got_away Asleep) () in
+      assert_that (code r) (equal_to "ok");
+      steps_are [ "lead"; "find"; "catch row 0"; "settle" ] f );
+    ( "a bank that ran from an awake roamer is lost" >:: fun _ ->
+      let _, r = bank_run ~outcome:(got_away Healthy) () in
+      assert_that (code r) (equal_to "roamer_catch_lost") );
+    ( "a bank that ran with the HP unread is lost" >:: fun _ ->
+      let _, r = bank_run ~outcome:(got_away ~hp:None Asleep) () in
+      assert_that (code r) (equal_to "roamer_catch_lost") );
+    ( "a flight in a bank is lost, not hunted again" >:: fun _ ->
+      let f, r =
+        bank_run ~fled:true ~outcome:(CR.Foe_ended CR.empty_summary) ()
+      in
+      assert_that (code r) (equal_to "roamer_catch_lost");
+      steps_are [ "lead"; "find"; "catch row 0" ] f );
+    ( "a getaway in catch mode is lost" >:: fun _ ->
+      let _, r = run ~outcome:(got_away Asleep) () in
+      assert_that (code r) (equal_to "roamer_catch_lost") );
+  ]
+
 (* The flight's watch on frames whose first message line scores each
    candidate as given (a template match's fraction of differing pixels). *)
 let line_frame scores : Effects.measurements =
@@ -381,5 +556,5 @@ let status_out_tests =
 let () =
   run_test_tt_main
     ("roamer_catch"
-    >::: decode_tests @ policy_tests @ run_tests @ flight_tests
-         @ status_out_tests)
+    >::: decode_tests @ policy_tests @ bank_tests @ bank_loop_tests @ run_tests
+         @ bank_run_tests @ flight_tests @ status_out_tests)

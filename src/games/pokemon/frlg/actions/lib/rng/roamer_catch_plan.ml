@@ -1,6 +1,8 @@
 module J = Json_field
 module CS = Pokemon_catch.Catch_state
 
+type mode = Catch | Bank
+
 type t = {
   capture : Capture_plan.t;
   catcher : string;
@@ -13,6 +15,7 @@ type t = {
   status_cures : string list;
   from_fly_spot : bool;
   lost_battles : int;
+  mode : mode;
 }
 
 type moves = { trap : int; chip : int; status : int }
@@ -48,12 +51,20 @@ let lost_battles ~where args =
   in
   if n < 0 then J.error "%slost_battles %d is below 0" where n else Ok n
 
+let mode ~where args =
+  let* m = J.string_opt ~where "mode" args in
+  match m with
+  | None | Some "catch" -> Ok Catch
+  | Some "bank" -> Ok Bank
+  | Some other -> J.error "%smode %S is not catch or bank" where other
+
 let medicines ~where args =
   match J.find "medicines" args with
   | None -> Ok []
   | Some v -> J.strings (where ^ "medicines") v
 
 let read ~options ~where args =
+  let* mode = mode ~where args in
   let* medicines = medicines ~where args in
   let* status_cures = Catch_medicines.status_cures_of_args ~where args in
   let* lost_battles = lost_battles ~where args in
@@ -79,7 +90,11 @@ let read ~options ~where args =
     status_cures;
     lost_battles;
     from_fly_spot;
+    mode;
   }
+
+let banks args =
+  match J.find "mode" args with Some (`String "bank") -> true | _ -> false
 
 let decode ?(options = Run_options.none) args =
   Action_args.decode ~action:"roamer_catch" (read ~options) args
@@ -154,3 +169,24 @@ let policy t m : CS.policy =
     status_cures = t.status_cures;
     chip_plan = None;
   }
+
+let banked t (s : CS.t) =
+  s.foe_status = Some CS.Asleep
+  && Option.fold ~none:false ~some:(fun hp -> hp <= t.chip_above) s.foe_hp_ratio
+
+(* A bank throws no ball: where the policy would, the foe is not asleep (a
+   status the status move cannot cover) or its HP did not read. *)
+let bank_decide t policy (s : CS.t) =
+  if banked t s then CS.Run_away
+  else
+    match Pokemon_catch.Catch_policy.decide policy s with
+    | CS.Throw_ball _ ->
+        CS.Pause_for_user
+          "bank: the roamer is not asleep with its HP read low, and no move is \
+           left for it"
+    | cmd -> cmd
+
+let decide t policy s =
+  match t.mode with
+  | Catch -> Pokemon_catch.Catch_policy.decide policy s
+  | Bank -> bank_decide t policy s

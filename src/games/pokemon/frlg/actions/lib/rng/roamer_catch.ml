@@ -6,10 +6,15 @@ type game_steps = {
   read_lead : unit -> (Room_policy.member, Pokemon_engine.Failure.cause) result;
   ball_row : string -> (int option, Pokemon_engine.Failure.cause) result;
   find_roamer : from_fly_spot:bool -> found;
-  catch : ball_row:int -> Pokemon_catch.Catch_state.policy -> CR.outcome;
+  catch :
+    ball_row:int ->
+    decide:(Pokemon_catch.Catch_state.t -> Pokemon_catch.Catch_state.command) ->
+    Pokemon_catch.Catch_state.policy ->
+    CR.outcome;
   foe_fled : unit -> bool;
   status_move_out : unit -> bool;
   finish_catch : unit -> bool;
+  finish_run : unit -> (unit, Pokemon_engine.Failure.cause) result;
   shiny_at : int -> bool;
   hand_over : string -> unit;
   log : string -> unit;
@@ -75,6 +80,7 @@ let lost = function
   | Foe_fainted _ -> "the roamer fainted"
   | Paused { reason; _ } -> "paused: " ^ reason
   | Failed { reason; _ } -> "failed: " ^ reason
+  | Got_away _ -> "we ran (not asleep, or its HP unread)"
 
 (* The status move refused for no PP: the battle stops there rather than
    throw balls at an awake roamer (the FRLG bag's PP items need the party
@@ -96,8 +102,45 @@ let fled_line = "Roamer: it fled; hunting again (no reload)"
    UpdateRoamerHPStatus): the session goes on and the hunt finds it again, up
    to the plan's [lost_battles]. A Roar, or an end not read as a flight,
    reloads: the console needs a reset after a roamer's Roar. *)
+let percent = 100.0
+
+(* Ran from it asleep, HP read: the series runner's save after the event keeps
+   both for the catch's tries. *)
+let banked steps hp =
+  let* () = steps.finish_run () in
+  steps.log
+    (Printf.sprintf "Roamer: banked: HP %.0f%%, asleep; ran." (hp *. percent));
+  Ok ()
+
+let lost_catch outcome =
+  fail "roamer_catch_lost" "%s: reload the save and try again" (lost outcome)
+
+let bank steps (plan : Roamer_catch_plan.t) moves =
+  let policy = Roamer_catch_plan.policy plan moves in
+  match
+    steps.catch ~ball_row:0
+      ~decide:(Roamer_catch_plan.decide plan policy)
+      policy
+  with
+  | CR.Got_away
+      {
+        foe_status = Some Pokemon_catch.Catch_state.Asleep;
+        foe_hp_ratio = Some hp;
+        _;
+      } ->
+      banked steps hp
+  | _ when steps.status_move_out () ->
+      fail "status_move_out" "the %s has no PP left for %s: reload the save"
+        plan.catcher plan.status_move
+  | outcome -> lost_catch outcome
+
 let rec catch steps (plan : Roamer_catch_plan.t) ~party ~row ~fled moves =
-  match steps.catch ~ball_row:row (Roamer_catch_plan.policy plan moves) with
+  let policy = Roamer_catch_plan.policy plan moves in
+  match
+    steps.catch ~ball_row:row
+      ~decide:(Roamer_catch_plan.decide plan policy)
+      policy
+  with
   | CR.Caught _ -> caught steps plan ~party
   | _ when steps.status_move_out () ->
       fail "status_move_out" "the %s has no PP left for %s: reload the save"
@@ -107,18 +150,27 @@ let rec catch steps (plan : Roamer_catch_plan.t) ~party ~row ~fled moves =
         (Printf.sprintf "%s (%d of %d)." fled_line (fled + 1) plan.lost_battles);
       let* () = found steps (steps.find_roamer ~from_fly_spot:false) in
       catch steps plan ~party ~row ~fled:(fled + 1) moves
-  | outcome ->
-      fail "roamer_catch_lost" "%s: reload the save and try again"
-        (lost outcome)
+  | outcome -> lost_catch outcome
+
+let catching steps (plan : Roamer_catch_plan.t) ~party moves =
+  let* row = ball_row steps plan in
+  let* () = found steps (steps.find_roamer ~from_fly_spot:plan.from_fly_spot) in
+  catch steps plan ~party ~row ~fled:0 moves
+
+(* A bank throws no ball and keeps no catch: no ball row, no party slot. *)
+let banking steps (plan : Roamer_catch_plan.t) moves =
+  let* () = found steps (steps.find_roamer ~from_fly_spot:plan.from_fly_spot) in
+  bank steps plan moves
 
 let run steps (plan : Roamer_catch_plan.t) ~party =
-  if party >= Capture.party_size then
-    fail ~repeats:true "party_full" "the caught roamer needs a party slot"
-  else
-    let* lead = steps.read_lead () in
-    let* moves = catcher_moves plan lead in
-    let* row = ball_row steps plan in
-    let* () =
-      found steps (steps.find_roamer ~from_fly_spot:plan.from_fly_spot)
-    in
-    catch steps plan ~party ~row ~fled:0 moves
+  match plan.mode with
+  | Bank ->
+      let* lead = steps.read_lead () in
+      let* moves = catcher_moves plan lead in
+      banking steps plan moves
+  | Catch when party >= Capture.party_size ->
+      fail ~repeats:true "party_full" "the caught roamer needs a party slot"
+  | Catch ->
+      let* lead = steps.read_lead () in
+      let* moves = catcher_moves plan lead in
+      catching steps plan ~party moves

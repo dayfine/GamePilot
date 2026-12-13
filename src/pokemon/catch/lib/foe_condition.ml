@@ -51,6 +51,6 @@ let allows_move policy state t m =
 
 let allows policy state t = function
   | Pause_for_user _ | Throw_ball _ | Heal_active | Use_medicine _ | Revive _
-  | Switch_to _ ->
+  | Switch_to _ | Run_away ->
       true
   | Use_move m -> allows_move policy state t m

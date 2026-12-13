@@ -26,6 +26,9 @@ type event =
           battle ended with no catch. Reported only from the battle's end seen,
           never because a ball was thrown; FRLG reports {!Foe_ended}. *)
   | Battle_lost  (** The player's party was defeated. *)
+  | Got_away
+      (** The battle ended after a {!Catch_state.Run_away}: "Got away safely!".
+      *)
   | Unexpected of string
       (** Unrecognized screen or prompt; triggers a safe {!Paused} stop. *)
 
@@ -88,6 +91,14 @@ type outcome =
           reached, unexpected screen, or no healthy send-in left). *)
   | Failed of { reason : string; summary : summary }
       (** Battle lost or a game step returned an error. *)
+  | Got_away of {
+      summary : summary;
+      foe_hp_ratio : float option;
+      foe_status : Catch_state.foe_status option;
+    }
+      (** We ran and got away; the foe's HP and status as read at the action
+          menu the last {!Catch_state.Run_away} was chosen at ([None]: unread,
+          or none was chosen). *)
 
 val empty_summary : summary
 (** Zeroed {!summary} at the start of a catch attempt. *)
@@ -95,9 +106,11 @@ val empty_summary : summary
 val run :
   ?log:(string -> unit) ->
   ?fainted:int list ->
+  ?decide:(Catch_state.t -> Catch_state.command) ->
   game_steps ->
   Catch_state.policy ->
   outcome
-(** Run the catch loop until a terminal {!outcome} is reached. [fainted] (none
-    by default) lists party slots already fainted when the loop starts, as on a
-    catcher restarted mid-battle. *)
+(** Run the catch loop until a terminal {!outcome}. [fainted] (none by default):
+    party slots fainted already, as on a restarted catcher. [decide] (default
+    {!Catch_policy.decide} [policy]) chooses at each action menu, e.g. to run
+    from a roamer once asleep; [policy] still picks the send-ins. *)

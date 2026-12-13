@@ -20,6 +20,13 @@ type summary = Catch_runner.summary = {
 }
 [@@deriving test_matcher, show]
 
+type foe_status = Catch_state.foe_status =
+  | Healthy
+  | Asleep
+  | Paralyzed
+  | Other_status
+[@@deriving show]
+
 (* In a module of its own, so its constructors do not shadow
    [Catch_runner.event]'s. *)
 module Outcome = struct
@@ -30,6 +37,11 @@ module Outcome = struct
     | Foe_fainted of summary
     | Paused of { reason : string; summary : summary }
     | Failed of { reason : string; summary : summary }
+    | Got_away of {
+        summary : summary;
+        foe_hp_ratio : float option;
+        foe_status : foe_status option;
+      }
   [@@deriving show]
 end
 
@@ -40,6 +52,7 @@ type command = Catch_state.command =
   | Heal_active
   | Use_medicine of string
   | Revive of { item : string; slot : int }
+  | Run_away
   | Pause_for_user of string
 [@@deriving show]
 
