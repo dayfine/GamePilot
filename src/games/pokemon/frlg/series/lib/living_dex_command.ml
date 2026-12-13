@@ -30,8 +30,8 @@ let move_event ~intake_box moves =
       ("args", `Assoc args);
       ( "why",
         `String
-          "Move batch of Pokemon into living-dex Boxes 8-12 and holding Boxes \
-           1-2." );
+          "Move batch of Pokemon into living-dex Boxes 8-12 and 5-7 and \
+           holding Boxes 1-2." );
     ]
 
 let plan ~intake_box moves =

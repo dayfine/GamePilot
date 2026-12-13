@@ -21,13 +21,16 @@ let dex_box_count = 5
 let holding_first_box = 1
 let holding_box_count = 2
 let intake_first_box = 4
-let intake_box_count = 4
+let intake_box_count = 1
+let spare_box = 3
 let reserved_first_box = dex_first_box + dex_box_count
 let reserved_box_count = 2
 let box_range ~first ~count = List.init count (fun i -> first + i)
 let dex_boxes = box_range ~first:dex_first_box ~count:dex_box_count
 let holding_boxes = box_range ~first:holding_first_box ~count:holding_box_count
 let intake_boxes = box_range ~first:intake_first_box ~count:intake_box_count
+let later_boxes = Living_dex_later.boxes
+let scratch_boxes = intake_boxes @ [ spare_box ]
 
 let reserved_boxes =
   box_range ~first:reserved_first_box ~count:reserved_box_count
@@ -48,6 +51,14 @@ let species_dex (order : Frlg_text.Species_names.t) slug =
     | _ :: rest -> find (i + 1) rest
   in
   find 1 order
+
+let living_dex_slot order species =
+  match species_dex order species with
+  | Some n -> Some (dex_slot n)
+  | None ->
+      Option.map
+        (fun (box, pos) -> { box; pos })
+        (Living_dex_later.slot species)
 
 let box_slots_of boxes =
   List.concat_map
@@ -82,10 +93,9 @@ let add_dex_pick (goals, claimed) target = function
 
 let assign_one_dex ~frozen_slots ~sorted ~species_order (goals, claimed) (sp, _)
     =
-  match species_dex species_order sp with
+  match living_dex_slot species_order sp with
   | None -> (goals, claimed)
-  | Some n ->
-      let target = dex_slot n in
+  | Some target ->
       if Slot_map.mem target frozen_slots then (goals, claimed)
       else
         add_dex_pick (goals, claimed) target
@@ -161,9 +171,8 @@ let break_cycle occupied board =
   match stuck_item board with
   | None -> Ok None
   | Some (cur, it) -> (
-      match first_free occupied intake_boxes with
-      | None ->
-          Error ("no_room", "Boxes 4-7 have no free slot to break a move cycle")
+      match first_free occupied scratch_boxes with
+      | None -> Error ("no_room", "Boxes 3-4: no free slot for a cycle")
       | Some scratch -> Ok (Some (step_board board cur it scratch)))
 
 let rec emit_loop ~frozen_slots acc board =

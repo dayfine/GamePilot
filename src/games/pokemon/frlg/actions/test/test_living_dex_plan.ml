@@ -1,5 +1,5 @@
 (* Living_dex_plan: dex slot mapping, empty-target move planning, cycle
-   breaking through Boxes 4-7, frozen 0x0351 / MIMIEN / party, holding-box
+   breaking through Boxes 4 and 3, Boxes 5-7 past #151, frozen 0x0351 / MIMIEN / party, holding-box
    capacity, and Console B's real census layout. *)
 
 open OUnit2
@@ -89,6 +89,70 @@ let cases =
              { P.box = 9; pos = 0 };
              { P.box = 12; pos = 29 };
            ]) );
+    ( "past #151: Sentret first in Box 5, Raikou Box 6, Deoxys last in Box 7"
+    >:: fun _ ->
+      let slot sp = Option.get (P.living_dex_slot species_order sp) in
+      assert_that
+        [ slot "sentret"; slot "steelix"; slot "raikou"; slot "deoxys" ]
+        (equal_to ~printer:show_slots
+           [
+             { P.box = 5; pos = 0 };
+             { P.box = 6; pos = 0 };
+             { P.box = 6; pos = 24 };
+             { P.box = 7; pos = 4 };
+           ]) );
+    ( "no living-dex slot for Mew or a species no FRLG save holds" >:: fun _ ->
+      assert_that
+        (List.map (P.living_dex_slot species_order) [ "mew"; "chikorita" ])
+        (equal_to
+           ~printer:(fun l -> show_slots (List.filter_map Fun.id l))
+           [ None; None ]) );
+    ( "boxed shinies past #151 go to Boxes 5-7, a non-shiny stays held"
+    >:: fun _ ->
+      let boxed =
+        [
+          entry 1 0 (Some "raikou");
+          entry 1 1 (Some "gloom");
+          entry 2 0 (Some "venonat");
+          entry 4 0 (Some "hoppip");
+          entry ~shiny:(Some false) 1 2 (Some "sentret");
+        ]
+      in
+      assert_that
+        (P.plan ~species_order boxed)
+        (equal_to ~printer:show_moves_res
+           (Ok
+              [
+                {
+                  from = { box = 1; pos = 0 };
+                  to_ = { box = 6; pos = 24 };
+                  species = "raikou";
+                };
+                {
+                  from = { box = 1; pos = 1 };
+                  to_ = { box = 9; pos = 13 };
+                  species = "gloom";
+                };
+                {
+                  from = { box = 2; pos = 0 };
+                  to_ = { box = 9; pos = 17 };
+                  species = "venonat";
+                };
+                {
+                  from = { box = 4; pos = 0 };
+                  to_ = { box = 5; pos = 18 };
+                  species = "hoppip";
+                };
+              ])) );
+    ( "the intake box is Box 4 only" >:: fun _ ->
+      let full4 =
+        List.init 30 (fun i -> entry ~shiny:(Some false) 4 i (Some "rattata"))
+      in
+      assert_that
+        [ P.intake_box []; P.intake_box full4 ]
+        (equal_to
+           ~printer:(fun l -> String.concat "," (List.map show_int_opt l))
+           [ Some 4; None ]) );
     ( "Mew (#151) has no dex slot" >:: fun _ ->
       assert_that
         (P.species_dex species_order "mew")
