@@ -48,12 +48,12 @@
       {
         "id": "walk_to_clive",
         "kind": "walk",
-        "why": "on foot north toward the grass until Clive's talk: it began between (615, 495) and (606, 465) (probe testing-6, where a ride took it for a call)",
+        "why": "on foot north toward the grass until Clive's talk: it began between (615, 495) and (606, 465) (probe testing-6, where a ride took it for a call) Clive comes at a save's third base: on a save that met him at another base (Violet, at the Segin Squad's) no talk comes and the walk ends at its last point",
         "args": {
           "map": "north_province_three",
           "by": "on_foot",
           "wild": "flee",
-          "end": "dialog",
+          "end": "dialog_if_any",
           "route": [
             {
               "name": "snow_foot",
@@ -63,7 +63,8 @@
             {
               "name": "grass_edge",
               "to": [590, 440],
-              "radius": 7
+              "radius": 7,
+              "confirm": true
             }
           ]
         }
