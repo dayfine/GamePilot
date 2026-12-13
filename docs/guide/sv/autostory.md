@@ -215,12 +215,16 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 11.03-glaseado-gym-test | Run Glaseado Gym's test: the Snow Slope Run |
 | 11.04-grusha | Beat Grusha, the Glaseado Gym Leader |
 | 12.01-ride-towards-alfornada | Fly to Area One Central and ride the valley road south |
+| 12.05-walk-to-alfornada-gym | Walk to Alfornada Gym |
+| 12.06-alfornada-gym-reception | Alfornada Gym reception |
+| 12.07-alfornada-gym-test | Alfornada Gym test: ESP training |
+| 12.08-tulip | Tulip, Alfornada's Gym Leader |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 3fa22e9809d7 -->
+<!-- plans: 330ef76ac85b -->
 <!-- /generated -->
 
 ## When it stops
