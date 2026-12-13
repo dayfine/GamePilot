@@ -35,3 +35,10 @@ val see : t -> Effects.measurements -> unit
 
 val fled : t -> bool
 (** The flight's line read on {!reads_needed} frames or more. *)
+
+val fled_asleep : t -> float option
+(** The foe's HP ratio when it {!fled} with the HUD showing it asleep on a
+    flight frame: a roamer picks its run before the turn's moves, so a faster
+    Hypnosis can land and the roamer still flee, asleep (pokefirered's
+    battle_main.c runs a chosen escape whatever the status). [None] otherwise.
+*)

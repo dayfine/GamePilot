@@ -309,7 +309,7 @@ type fake = { mutable steps : string list }
    whether each battle that ended showed the flight. *)
 let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
     ?(found = Roamer_catch.Shiny_intro) ?(outcome = CR.Caught CR.empty_summary)
-    ?(outcomes = []) ?(fled = false) ?(status_out = false) () =
+    ?(outcomes = []) ?(fled = false) ?fled_asleep ?(status_out = false) () =
   let f = { steps = [] } in
   let left = ref outcomes in
   let next_outcome () =
@@ -346,6 +346,7 @@ let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
           did (Printf.sprintf "catch row %d" ball_row);
           next_outcome ());
       foe_fled = (fun () -> fled);
+      foe_fled_asleep = (fun () -> fled_asleep);
       status_move_out = (fun () -> status_out);
       finish_catch =
         (fun () ->
@@ -365,11 +366,11 @@ let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
   in
   (f, steps)
 
-let run ?lead_moves ?lead_level ?row ?found ?outcome ?outcomes ?fled ?status_out
-    ?extra () =
+let run ?lead_moves ?lead_level ?row ?found ?outcome ?outcomes ?fled
+    ?fled_asleep ?status_out ?extra () =
   let f, steps =
     fake ?lead_moves ?lead_level ?row ?found ?outcome ?outcomes ?fled
-      ?status_out ()
+      ?fled_asleep ?status_out ()
   in
   (f, Roamer_catch.run steps (plan ?extra ()) ~party:4)
 
@@ -516,6 +517,13 @@ let bank_run_tests =
       steps_are
         [ "lead"; "find"; "catch row 0"; "find"; "catch row 0"; "settle" ]
         f );
+    ( "Hypnosis lands, then it flees asleep: banked, no second hunt" >:: fun _ ->
+      let f, r =
+        run ~fled:true ~fled_asleep:0.42 ~extra:{|"mode": "bank"|}
+          ~outcome:(CR.Foe_ended CR.empty_summary) ()
+      in
+      assert_that (code r) (equal_to "ok");
+      steps_are [ "lead"; "find"; "catch row 0" ] f );
     ( "flights in a bank past lost_battles are lost" >:: fun _ ->
       let f, r =
         bank_run ~fled:true ~outcome:(CR.Foe_ended CR.empty_summary) ()
@@ -572,6 +580,10 @@ let flight_tests =
       assert_that (watched [ used_frame; fled_frame ]) (equal_to false) );
     ( "Wild RAIKOU used (ROAR!): not fled" >:: fun _ ->
       assert_that (watched [ used_frame; used_frame ]) (equal_to false) );
+    ( "a flight read on line frames alone: no asleep HP" >:: fun _ ->
+      let w = Foe_flight.of_probes ~shown_name:"RAIKOU" [] in
+      List.iter (Foe_flight.see w) [ fled_frame; fled_frame ];
+      assert_that (Foe_flight.fled_asleep w) (equal_to None) );
     ( "nothing read: not fled" >:: fun _ ->
       assert_that (watched [ line_frame [] ]) (equal_to false) );
   ]

@@ -31,6 +31,8 @@ type game_steps = {
           command chosen by [decide] ({!Roamer_catch_plan.decide}). *)
   foe_fled : unit -> bool;
       (** The last catch's battle showed the roamer flee ({!Foe_flight}). *)
+  foe_fled_asleep : unit -> float option;
+      (** Its HP ratio when it fled asleep ({!Foe_flight.fled_asleep}). *)
   status_move_out : unit -> bool;
       (** The last catch stopped on its status move out of PP
           ({!stopping_at_status_out}). *)

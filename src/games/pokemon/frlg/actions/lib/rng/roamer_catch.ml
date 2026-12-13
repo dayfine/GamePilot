@@ -12,6 +12,7 @@ type game_steps = {
     Pokemon_catch.Catch_state.policy ->
     CR.outcome;
   foe_fled : unit -> bool;
+  foe_fled_asleep : unit -> float option;
   status_move_out : unit -> bool;
   finish_catch : unit -> bool;
   finish_run : unit -> (unit, Pokemon_engine.Failure.cause) result;
@@ -129,6 +130,12 @@ let rec bank steps (plan : Roamer_catch_plan.t) ~fled moves =
         _;
       } ->
       banked steps hp
+  | CR.Foe_ended _ when Option.is_some (steps.foe_fled_asleep ()) ->
+      let hp = Option.value ~default:0.0 (steps.foe_fled_asleep ()) in
+      steps.log
+        (Printf.sprintf "Roamer: banked: HP %.0f%%, asleep; it fled."
+           (hp *. percent));
+      Ok ()
   | _ when steps.status_move_out () ->
       fail "status_move_out" "the %s has no PP left for %s: reload the save"
         plan.catcher plan.status_move

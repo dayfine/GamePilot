@@ -65,7 +65,7 @@ let catch_steps ~log ~foe_flight ~out policy config =
   Roamer_catch.stopping_at_status_out ~status_slot:(status_slot policy) ~out
     (Battle_catch_steps.make ?foe_flight ~log config)
 
-let catch ~log ~species ~fled ~out ~ball_row ~decide policy =
+let catch ~log ~species ~fled ~fled_asleep ~out ~ball_row ~decide policy =
   let config =
     {
       (Battle_catch_steps.config_for policy) with
@@ -79,16 +79,18 @@ let catch ~log ~species ~fled ~out ~ball_row ~decide policy =
         Pokemon_catch.Catch_runner.run ~log ~decide steps policy)
   in
   fled := Option.fold ~none:false ~some:Foe_flight.fled foe_flight;
+  fled_asleep := Option.bind foe_flight Foe_flight.fled_asleep;
   outcome
 
 let make ~log ~reset_mode ~fly_slot ~species : Roamer_catch.game_steps =
-  let fled = ref false and out = ref false in
+  let fled = ref false and fled_asleep = ref None and out = ref false in
   {
     read_lead = read_lead ~log;
     ball_row = ball_row ~log;
     find_roamer = find_roamer ~log ~fly_slot ~species;
-    catch = catch ~log ~species ~fled ~out;
+    catch = catch ~log ~species ~fled ~fled_asleep ~out;
     foe_fled = (fun () -> !fled);
+    foe_fled_asleep = (fun () -> !fled_asleep);
     status_move_out = (fun () -> !out);
     finish_catch = (fun () -> Capture_steps.finish_catch ~log Party);
     finish_run =
