@@ -161,3 +161,13 @@
   gamepilot.engine_run)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_aim_chain)
+ (modules test_aim_chain)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_walk
+  gamepilot.engine_run))
