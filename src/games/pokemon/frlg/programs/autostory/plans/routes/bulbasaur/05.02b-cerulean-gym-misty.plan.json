@@ -1,0 +1,207 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Bulbasaur route: fight Swimmer Luis and Picnicker Diana (all Water types, +1067 EXP) on the way to Misty so Ivysaur hits Lv21-22 (Razor Leaf) for Cerulean Rival without any Route 4 wild grinding; skips TM03 Water Pulse."
+  },
+  "checkpoint": {
+    "id": "05.02b-cerulean-gym-misty",
+    "title": "Cerulean Gym: Beat Misty, return to Center, teach Water Pulse",
+    "start": {
+      "map": "CeruleanCity_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "gym_below_luis",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "CeruleanCity_Gym",
+            "tiles": [
+              [9, 13]
+            ]
+          }
+        },
+        "why": "into the Gym, up column 9 to row 13, short of Luis"
+      },
+      {
+        "id": "luis_line",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (9, 12), in Swimmer Luis sight (10, 12 facing west)"
+      },
+      {
+        "id": "swimmer_luis",
+        "kind": "battle",
+        "declared_after": {
+          "map": "CeruleanCity_Gym",
+          "tiles": [
+            [9, 12]
+          ],
+          "facing": "north"
+        },
+        "why": "Swimmer Luis: Horsea Lv16 and Shellder Lv16 (+616 EXP, Water types swept by Vine Whip)"
+      },
+      {
+        "id": "gym_west_walkway",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCity_Gym",
+            "tiles": [
+              [4, 13]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "west to the wall (4, 13)"
+      },
+      {
+        "id": "below_misty_platform",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCity_Gym",
+            "tiles": [
+              [12, 7]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "north to the wall at (12, 7) on Misty's row"
+      },
+      {
+        "id": "below_misty_taps",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "west",
+              "tiles": 3
+            }
+          ]
+        },
+        "why": "not_using_planner_route: tap west 3 to (9, 7) below Misty's platform so beside_misty starts from a known tile"
+      },
+      {
+        "id": "diana_line",
+        "kind": "step",
+        "args": {
+          "direction": "west"
+        },
+        "why": "onto (8, 7), in Picnicker Diana sight (4, 7 facing east, sight 4)"
+      },
+      {
+        "id": "picnicker_diana",
+        "kind": "battle",
+        "declared_after": {
+          "map": "CeruleanCity_Gym",
+          "tiles": [
+            [8, 7]
+          ],
+          "facing": "west"
+        },
+        "why": "Picnicker Diana: Goldeen Lv19 (+451 EXP, Water type swept by Vine Whip)"
+      },
+      {
+        "id": "beside_misty",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCity_Gym",
+            "tiles": [
+              [9, 6]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "up onto (9, 6), facing Misty (8, 6)"
+      },
+      {
+        "id": "challenge_misty",
+        "kind": "talk",
+        "why": "Misty's speech"
+      },
+      {
+        "id": "misty",
+        "kind": "battle",
+        "declared_after": {
+          "map": "CeruleanCity_Gym",
+          "tiles": [
+            [9, 6]
+          ],
+          "facing": "west"
+        },
+        "why": "Staryu and Starmie, with Bite; CASCADE BADGE and TM03"
+      },
+      {
+        "id": "gym_way_out",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCity_Gym",
+            "tiles": [
+              [9, 13]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "back round the pool to (9, 13)"
+      },
+      {
+        "id": "cerulean_nurse_2",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCity_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "out of the Gym, to the Center"
+      },
+      {
+        "id": "heal_cerulean_2",
+        "kind": "heal",
+        "why": "full HP"
+      },
+      {
+        "id": "below_rival",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCity",
+            "tiles": [
+              [23, 7]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "north to below the Cerulean rival trigger"
+      }
+    ]
+  }
+}

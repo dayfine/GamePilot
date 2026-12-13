@@ -1,0 +1,405 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Bulbasaur route: uses Pewter Mart Repels in Mt. Moon (Lv16 Ivysaur repels all wild Mt. Moon Pokemon) to eliminate wild-battle drift on b2f_south."
+  },
+  "checkpoint": {
+    "id": "04.05-mt-moon-fossil",
+    "title": "Mt. Moon: a Moon Stone, a Rocket, Miguel and the Helix Fossil",
+    "start": {
+      "map": "Route4_PokemonCenter_1F",
+      "tiles": [
+        [11, 2]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "route4_nurse",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route4_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "the nurse, below the counter"
+      },
+      {
+        "id": "heal_route4",
+        "kind": "heal",
+        "why": "full HP"
+      },
+      {
+        "id": "mt_moon_entrance",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtMoon_1F",
+            "tiles": [
+              [18, 37]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "out of the Center, west into Mt. Moon"
+      },
+      {
+        "id": "repel_before_mt_moon_1f",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "repel",
+          "if_held": true
+        },
+        "why": "repel wild encounters in Mt. Moon before mt_moon_1f"
+      },
+      {
+        "id": "mt_moon_1f",
+        "kind": "legs",
+        "action": "run",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 12
+            },
+            {
+              "direction": "east",
+              "tiles": 8
+            },
+            {
+              "direction": "north",
+              "tiles": 12
+            },
+            {
+              "direction": "east",
+              "tiles": 3
+            },
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 9
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 4
+            },
+            {
+              "direction": "west",
+              "tiles": 24
+            },
+            {
+              "direction": "east",
+              "tiles": 2
+            },
+            {
+              "direction": "south",
+              "tiles": 12
+            },
+            {
+              "direction": "west",
+              "tiles": 7
+            },
+            {
+              "direction": "north",
+              "tiles": 18
+            },
+            {
+              "direction": "west",
+              "tiles": 9
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            }
+          ]
+        },
+        "why": "not_using_planner_route: pre-2026-11-15 Mt. Moon wall-guided trainer-dodging legs; up the middle, east of Miriam, west along row 9, down column 18 past Josh, up column 11 past Marcos, to (3, 3)"
+      },
+      {
+        "id": "below_moon_stone",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtMoon_1F",
+            "tiles": [
+              [3, 3]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "facing the Moon Stone (3, 2)"
+      },
+      {
+        "id": "moon_stone_ball",
+        "kind": "talk",
+        "why": "A on the item ball"
+      },
+      {
+        "id": "found_moon_stone",
+        "kind": "scene",
+        "declared_after": {
+          "map": "MtMoon_1F",
+          "tiles": [
+            [3, 3]
+          ],
+          "facing": "north"
+        },
+        "why": "\"<player> found a MOON STONE!\", then the pocket line; the ball is gone"
+      },
+      {
+        "id": "repel_before_b2f_ladder_foot",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "repel",
+          "if_held": true
+        },
+        "why": "repel wild encounters in Mt. Moon before b2f_ladder_foot"
+      },
+      {
+        "id": "b2f_ladder_foot",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtMoon_B2F",
+            "tiles": [
+              [26, 21]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "1F's ladder (5, 6), down B1F's west side to its ladder (22, 18), onto B2F"
+      },
+      {
+        "id": "repel_before_b2f_south",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "repel",
+          "if_held": true
+        },
+        "why": "repel wild encounters in Mt. Moon before b2f_south"
+      },
+      {
+        "id": "b2f_south",
+        "kind": "legs",
+        "action": "run",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 4
+            },
+            {
+              "direction": "east",
+              "tiles": 8
+            },
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "south",
+              "tiles": 5
+            },
+            {
+              "direction": "east",
+              "tiles": 8
+            },
+            {
+              "direction": "north",
+              "tiles": 3
+            },
+            {
+              "direction": "west",
+              "tiles": 1
+            },
+            {
+              "direction": "north",
+              "tiles": 5
+            },
+            {
+              "direction": "east",
+              "tiles": 7
+            },
+            {
+              "direction": "south",
+              "tiles": 14
+            },
+            {
+              "direction": "west",
+              "tiles": 9
+            },
+            {
+              "direction": "south",
+              "tiles": 10
+            },
+            {
+              "direction": "west",
+              "tiles": 29
+            },
+            {
+              "direction": "east",
+              "tiles": 3
+            },
+            {
+              "direction": "north",
+              "tiles": 17
+            }
+          ]
+        },
+        "why": "not_using_planner_route: pre-2026-11-15 Mt. Moon wall-guided trainer-dodging legs; through the Grunt's room at (37, 21), round the south edge, up column 11 to (11, 21)"
+      },
+      {
+        "id": "grunt_line",
+        "kind": "step",
+        "args": {
+          "direction": "east"
+        },
+        "why": "onto (12, 21), below the Grunt at (12, 20)"
+      },
+      {
+        "id": "rocket_grunt",
+        "kind": "battle",
+        "declared_after": {
+          "map": "MtMoon_B2F",
+          "tiles": [
+            [12, 21]
+          ],
+          "facing": "east"
+        },
+        "why": "Rattata and Zubat, Lv13"
+      },
+      {
+        "id": "ready_for_miguel",
+        "kind": "ready",
+        "args": {
+          "target": {
+            "map": "Route4_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "items for a status or low HP; the nurse, back through the cave, only if they can't"
+      },
+      {
+        "id": "below_miguel_trigger",
+        "kind": "legs",
+        "action": "run",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 1
+            },
+            {
+              "direction": "north",
+              "tiles": 9
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            }
+          ]
+        },
+        "why": "not_using_planner_route: pre-2026-11-15 Mt. Moon wall-guided trainer-dodging legs; to (14, 12), below Miguel's trigger (14, 11)"
+      },
+      {
+        "id": "miguel_trigger",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (14, 11), beside Miguel"
+      },
+      {
+        "id": "super_nerd_miguel",
+        "kind": "battle",
+        "declared_after": {
+          "map": "MtMoon_B2F",
+          "tiles": [
+            [14, 11]
+          ],
+          "facing": "north"
+        },
+        "why": "Grimer, Voltorb and Koffing, Lv12; \"We'll each take one!\""
+      },
+      {
+        "id": "below_helix_fossil",
+        "kind": "legs",
+        "action": "run",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 3
+            }
+          ]
+        },
+        "why": "not_using_planner_route: pre-2026-11-15 Mt. Moon wall-guided trainer-dodging legs; up column 14 to the HELIX FOSSIL (14, 7)"
+      },
+      {
+        "id": "helix_fossil",
+        "kind": "game_action",
+        "action": "fossil",
+        "args": {
+          "fossil": "helix"
+        },
+        "why": "the HELIX FOSSIL; Miguel takes the DOME FOSSIL"
+      },
+      {
+        "id": "helix_gap",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (14, 7), where the HELIX FOSSIL lay"
+      },
+      {
+        "id": "route4_east",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route4",
+            "tiles": [
+              [32, 6]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "west to B2F's ladder (5, 10), up to B1F, east to its exit onto Route 4"
+      }
+    ]
+  }
+}

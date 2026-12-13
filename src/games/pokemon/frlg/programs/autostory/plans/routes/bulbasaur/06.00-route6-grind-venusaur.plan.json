@@ -1,0 +1,204 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Bulbasaur route (repeating): move the Route 6 grind before S.S. Anne so Ivysaur evolves into Lv32 Venusaur before S.S. Anne Rival (Kadabra + Charmeleon) and Lt. Surge; 06.03 then skips grinding.",
+    "retries": 2,
+    "repeat": {
+      "until": {
+        "levels": [
+          {
+            "species": "venusaur",
+            "min": 32
+          }
+        ]
+      },
+      "max_rounds": 10
+    },
+    "postconditions": {
+      "position": {
+        "map": "VermilionCity_PokemonCenter_1F",
+        "tiles": [
+          [7, 4]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "06.00-route6-grind-venusaur",
+    "title": "Route 6: Grind Ivysaur to Lv32 Venusaur before S.S. Anne and Surge",
+    "start": {
+      "map": "VermilionCity_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "route6_south_path",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route6",
+            "tiles": [
+              [11, 34]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "out of the Center, north out of the city onto Route 6's path, below Jeff's row"
+      },
+      {
+        "id": "round_isabelle_line",
+        "kind": "legs",
+        "action": "run",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            },
+            {
+              "direction": "east",
+              "tiles": 5
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            }
+          ]
+        },
+        "why": "not_using_planner_route: pre-2026-11-15 Route 6 wall-guided trainer-dodging legs; onto Jeff's row (11, 33), west to the wall (7, 33), up to (7, 31), east along row 31 to (12, 31) and a step onto the grass, (13, 31): out of Isabelle's line"
+      },
+      {
+        "id": "grind_to_venusaur",
+        "kind": "game_action",
+        "action": "grind",
+        "time_limit_s": 1800,
+        "args": {
+          "slot": 1,
+          "level": 32,
+          "encounters": 12,
+          "pace": "east",
+          "heal_every": 99,
+          "round": true
+        },
+        "why": "one round of up to 12 wild battles toward Lv32 Venusaur; returns to Vermilion Center to heal and save between rounds"
+      },
+      {
+        "id": "west_on_row_31",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route6",
+            "tiles": [
+              [7, 31]
+            ]
+          }
+        },
+        "why": "west along row 31, out of the grass, to the wall (7, 31)"
+      },
+      {
+        "id": "down_to_jeff_row",
+        "kind": "legs",
+        "action": "walk",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 2
+            },
+            {
+              "direction": "east",
+              "tiles": 4
+            }
+          ]
+        },
+        "why": "not_using_planner_route: pre-2026-11-15 Route 6 wall-guided trainer-dodging legs; down to the wall (7, 33), east along Jeff's row to (11, 33): out of Isabelle's line"
+      },
+      {
+        "id": "vermilion_gate_anchor",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [22, 5]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "south into Vermilion City and anchor west against the Route 6 gate wall (21, 5)"
+      },
+      {
+        "id": "vermilion_house_wall_anchor",
+        "kind": "legs",
+        "action": "walk",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 3
+            },
+            {
+              "direction": "west",
+              "tiles": 1
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [21, 7]
+          ],
+          "facing": "north"
+        },
+        "why": "not_using_planner_route: anchor north against the house wall (21, 6) so both X and Y are exact at (21, 7) before walking west to the Center"
+      },
+      {
+        "id": "vermilion_nurse",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "west 6 along row 7 and north into the Pokemon Center to the nurse"
+      },
+      {
+        "id": "heal_vermilion",
+        "kind": "heal",
+        "why": "full HP"
+      }
+    ]
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Bulbasaur route: get Running Shoes from Oak's aide and restock 5 Potions at Pewter Mart before Route 3 and Mt. Moon.",
+    "postconditions": {
+      "position": {
+        "map": "PewterCity",
+        "tiles": [
+          [17, 26]
+        ],
+        "facing": "south"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "03.03-running-shoes",
+    "title": "Pewter: Running Shoes and restock Potions at Pewter Mart",
+    "start": {
+      "map": "PewterCity_Gym",
+      "tiles": [
+        [6, 6]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "before_aide_trigger",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "PewterCity",
+            "tiles": [
+              [45, 21]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "out of the Gym, east along row 21, short of the top trigger"
+      },
+      {
+        "id": "aide_trigger",
+        "kind": "step",
+        "args": {
+          "direction": "east"
+        },
+        "why": "onto (46, 21), below the aide"
+      },
+      {
+        "id": "shoes_from_aide",
+        "kind": "scene",
+        "declared_after": {
+          "map": "PewterCity",
+          "tiles": [
+            [46, 21]
+          ],
+          "facing": "north"
+        },
+        "why": "receive Running Shoes from Oak's aide"
+      },
+      {
+        "id": "pewter_mart_clerk",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "PewterCity_Mart",
+            "tiles": [
+              [4, 3]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "stop at Pewter Mart on the way back to restock Potions for Route 3 and Mt. Moon"
+      },
+      {
+        "id": "restock_potions",
+        "kind": "game_action",
+        "action": "mart",
+        "args": {
+          "map": "PewterCity_Mart",
+          "items": [
+            {
+              "item": "potion",
+              "quantity": 5
+            },
+            {
+              "item": "repel",
+              "quantity": 3
+            }
+          ]
+        },
+        "why": "buy 5 Potions so Ivysaur heals in Mt. Moon instead of walking back to Route 4 Center"
+      },
+      {
+        "id": "below_pewter_center",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "PewterCity",
+            "tiles": [
+              [17, 26]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "out of Pewter Mart to below the Pokemon Center's door (17, 25)"
+      }
+    ]
+  }
+}
