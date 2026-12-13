@@ -125,6 +125,47 @@ let policy_tests =
                  s))) );
   ]
 
+(* One battle's decide, asked at each state in turn. *)
+let decides p states =
+  let d = Roamer_catch_plan.decide p (Roamer_catch_plan.policy p (moves ())) in
+  List.map (fun s -> describe (d s)) states
+
+let accuracy_plan () = plan ~extra:{|"x_accuracy": 2|} ()
+
+let accuracy_tests =
+  [
+    ( "x_accuracy is 0 by default" >:: fun _ ->
+      assert_that (plan ()).x_accuracy (equal_to 0) );
+    ( "x_accuracy decodes" >:: fun _ ->
+      assert_that (accuracy_plan ()).x_accuracy (equal_to 2) );
+    ( "x_accuracy below 0 is refused" >:: fun _ ->
+      let json = String.sub args 0 (String.length args - 1) in
+      assert_that
+        (Result.is_error
+           (Roamer_catch_plan.decode ~options:(options [])
+              (obj (json ^ {|, "x_accuracy": -1}|}))))
+        (equal_to true) );
+    ( "the X Accuracies go where the first balls would, then balls" >:: fun _ ->
+      let trap = state ~foe:1.0 Healthy
+      and status = state ~setup:1 ~foe:0.35 Healthy
+      and asleep = state ~setup:1 ~foe:0.35 Asleep in
+      assert_that
+        (decides (accuracy_plan ()) [ trap; status; asleep; asleep; asleep ])
+        (equal_to
+           [
+             describe (Use_move 3);
+             describe (Use_move 1);
+             "use x-accuracy";
+             "use x-accuracy";
+             describe (Throw_ball "luxury-ball");
+           ]) );
+    ( "each battle starts its X Accuracies again" >:: fun _ ->
+      let asleep = state ~setup:1 ~foe:0.35 Asleep in
+      let p = accuracy_plan () in
+      ignore (decides p [ asleep; asleep ]);
+      assert_that (decides p [ asleep ]) (equal_to [ "use x-accuracy" ]) );
+  ]
+
 let bank_tests =
   [
     ( "mode bank decodes" >:: fun _ ->
@@ -556,5 +597,6 @@ let status_out_tests =
 let () =
   run_test_tt_main
     ("roamer_catch"
-    >::: decode_tests @ policy_tests @ bank_tests @ bank_loop_tests @ run_tests
-         @ bank_run_tests @ flight_tests @ status_out_tests)
+    >::: decode_tests @ policy_tests @ accuracy_tests @ bank_tests
+         @ bank_loop_tests @ run_tests @ bank_run_tests @ flight_tests
+         @ status_out_tests)

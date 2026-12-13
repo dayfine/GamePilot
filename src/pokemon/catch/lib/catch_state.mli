@@ -272,6 +272,10 @@ type command =
   | Heal_active  (** Use a healing item on the active party member. *)
   | Use_medicine of string
       (** Use the named medicine from the Bag on the active member. *)
+  | Use_battle_item of string
+      (** Use the named battle item (an X item) from the Bag on the member on
+          the field: one turn, no party list. Never chosen by
+          {!Catch_policy.decide}, only by a caller's own [decide]. *)
   | Revive of { item : string; slot : int }
       (** Use the named revive from the Bag on the fainted party [slot]: one
           turn, the member stays off the field. *)

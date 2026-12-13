@@ -51,6 +51,7 @@ type command = Catch_state.command =
   | Throw_ball of string
   | Heal_active
   | Use_medicine of string
+  | Use_battle_item of string
   | Revive of { item : string; slot : int }
   | Run_away
   | Pause_for_user of string

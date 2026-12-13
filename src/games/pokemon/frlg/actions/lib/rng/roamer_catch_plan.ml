@@ -16,6 +16,7 @@ type t = {
   from_fly_spot : bool;
   lost_battles : int;
   mode : mode;
+  x_accuracy : int;
 }
 
 type moves = { trap : int; chip : int; status : int }
@@ -59,6 +60,12 @@ let mode ~where args =
   | Some "chip" -> Ok Chip
   | Some other -> J.error "%smode %S is not catch, bank or chip" where other
 
+let x_accuracy ~where args =
+  let* n =
+    if J.has "x_accuracy" args then J.int ~where "x_accuracy" args else Ok 0
+  in
+  if n < 0 then J.error "%sx_accuracy %d is below 0" where n else Ok n
+
 let medicines ~where args =
   match J.find "medicines" args with
   | None -> Ok []
@@ -66,6 +73,7 @@ let medicines ~where args =
 
 let read ~options ~where args =
   let* mode = mode ~where args in
+  let* x_accuracy = x_accuracy ~where args in
   let* medicines = medicines ~where args in
   let* status_cures = Catch_medicines.status_cures_of_args ~where args in
   let* lost_battles = lost_battles ~where args in
@@ -92,6 +100,7 @@ let read ~options ~where args =
     lost_battles;
     from_fly_spot;
     mode;
+    x_accuracy;
   }
 
 let banks args =
@@ -131,24 +140,27 @@ let catcher_slot = 1
 
 (* A chip only chips: no trap, so the untrapped roamer runs on its first turn
    (AI_Roaming) and cannot Roar, and no status. *)
+let status_setter t m : CS.role_config option =
+  if t.mode = Chip then None
+  else Some { slot = catcher_slot; move_slot = m.status; hp_floor = 0.0 }
+
+let trap t m : CS.setup_config option =
+  if t.mode = Chip then None
+  else
+    Some
+      {
+        slot = catcher_slot;
+        move_slot = m.trap;
+        uses = 1;
+        require_status = false;
+      }
+
 let policy t m : CS.policy =
-  let chips = t.mode = Chip in
   {
-    status_setter =
-      (if chips then None
-       else Some { slot = catcher_slot; move_slot = m.status; hp_floor = 0.0 });
+    status_setter = status_setter t m;
     fallback_status_setter = None;
     status_tries = None;
-    setup =
-      (if chips then None
-       else
-         Some
-           {
-             slot = catcher_slot;
-             move_slot = m.trap;
-             uses = 1;
-             require_status = false;
-           });
+    setup = trap t m;
     heavy_chipper =
       Some
         {
@@ -202,8 +214,24 @@ let chip_decide policy (s : CS.t) =
   | CS.Throw_ball _ -> CS.Run_away
   | cmd -> cmd
 
-let decide t policy s =
-  match t.mode with
-  | Catch -> Pokemon_catch.Catch_policy.decide policy s
-  | Bank -> bank_decide t policy s
-  | Chip -> chip_decide policy s
+(* Each X Accuracy raises the catcher's accuracy a stage (pokefirered's
+   sAccuracyStageRatios: two stages take a 60% move to 99%), so a status move
+   that would miss, leaving the roamer awake to Roar, lands. They go where the
+   first balls would: the roamer trapped and asleep, with no awake turn
+   spent. *)
+let x_accuracy_item = "x-accuracy"
+
+let catch_decide boosts policy s =
+  match Pokemon_catch.Catch_policy.decide policy s with
+  | CS.Throw_ball _ when !boosts > 0 ->
+      decr boosts;
+      CS.Use_battle_item x_accuracy_item
+  | cmd -> cmd
+
+let decide t policy =
+  let boosts = ref t.x_accuracy in
+  fun s ->
+    match t.mode with
+    | Catch -> catch_decide boosts policy s
+    | Bank -> bank_decide t policy s
+    | Chip -> chip_decide policy s

@@ -118,6 +118,7 @@ let record_command policy state c = function
       in
       { c with summary }
   | Use_move m -> record_move policy state c m
+  | Use_battle_item _ -> { c with summary = bump_turn c.summary }
   | Run_away ->
       let foe = Catch_state.(state.foe_hp_ratio, state.foe_status) in
       { c with summary = bump_turn c.summary; ran_from = foe }
@@ -168,7 +169,9 @@ let after_heal policy (state : Catch_state.t) c = function
   | Use_move m when Role_moves.wall_heal policy state m ->
       { c with hits = Member_hits.healed c.hits ~slot:state.active_slot }
   | Revive { slot; _ } -> { c with hits = Member_hits.healed c.hits ~slot }
-  | Use_move _ | Switch_to _ | Throw_ball _ | Run_away | Pause_for_user _ -> c
+  | Use_move _ | Switch_to _ | Throw_ball _ | Use_battle_item _ | Run_away
+  | Pause_for_user _ ->
+      c
 
 (* What the last status move did ({!Status_turn.score}). *)
 let score_status_turn ~log c (state : Catch_state.t) =
@@ -234,7 +237,8 @@ let execute_command ~log steps policy state fainted c cmd =
   | Ok Move_refused, Use_move m -> kept (refuse_move ~log state c m)
   | Ok Move_blocked, Use_move m -> kept (block_move ~log policy state c m)
   | Ok Switch_refused, Switch_to slot -> kept (refuse_switch ~log c slot)
-  | Ok Not_held, (Use_medicine item | Revive { item; _ }) ->
+  | Ok Not_held, (Use_medicine item | Use_battle_item item | Revive { item; _ })
+    ->
       log ("None of " ^ item ^ " left: not chosen again");
       kept c
   | Ok (Move_refused | Move_blocked | Switch_refused | Not_held), _ ->

@@ -42,6 +42,9 @@ type t = {
       (** Flights before the catch fails for a reload: a roamer that fled is
           hunted again, its HP and status kept (a Roar always reloads). *)
   mode : mode;  (** ["mode"]: ["catch"], ["bank"] or ["chip"]. *)
+  x_accuracy : int;
+      (** ["x_accuracy"], default 0: X Accuracies a catch uses in each battle
+          before its first ball. *)
 }
 (** One roamer catch: what is caught with what, and by whom. *)
 
@@ -82,6 +85,7 @@ val decide :
   Pokemon_catch.Catch_state.policy ->
   Pokemon_catch.Catch_state.t ->
   Pokemon_catch.Catch_state.command
-(** The command at an action menu: the policy's, but a bank runs once {!banked}
-    (on turn 1 from a banked save) and pauses where the policy would throw a
-    ball. *)
+(** The command at an action menu, for one battle: the policy's, but a catch
+    uses its [x_accuracy] X Accuracies where its first balls would go, a bank
+    runs once {!banked} (on turn 1 from a banked save) and pauses where the
+    policy would throw a ball. *)

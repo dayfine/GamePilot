@@ -123,6 +123,7 @@ type command =
   | Throw_ball of string
   | Heal_active
   | Use_medicine of string
+  | Use_battle_item of string
   | Revive of { item : string; slot : int }
   | Run_away
   | Pause_for_user of string
@@ -132,7 +133,7 @@ let describe_command = function
   | Switch_to slot -> Printf.sprintf "switch to slot %d" slot
   | Throw_ball name -> Printf.sprintf "throw %s" name
   | Heal_active -> "heal active"
-  | Use_medicine name -> "use " ^ name
+  | Use_medicine name | Use_battle_item name -> "use " ^ name
   | Revive { item; slot } -> Printf.sprintf "use %s on slot %d" item slot
   | Run_away -> "run away"
   | Pause_for_user reason -> Printf.sprintf "pause: %s" reason
@@ -141,5 +142,5 @@ let standing_after cmd fainted =
   match cmd with
   | Revive { slot; _ } -> List.filter (( <> ) slot) fainted
   | Use_move _ | Switch_to _ | Throw_ball _ | Heal_active | Use_medicine _
-  | Run_away | Pause_for_user _ ->
+  | Use_battle_item _ | Run_away | Pause_for_user _ ->
       fainted

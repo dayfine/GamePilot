@@ -229,6 +229,20 @@ let execute_medicine ~log use_medicine tr name =
   tr.last_action_was_throw <- false;
   medicine_outcome ~log tr name (use_medicine name)
 
+(* An X item from the battle's Items pocket goes on the member on the field
+   with no party list (Checkpoint_battles.use_bag_item, as setup battles use
+   them); none held leaves the action menu with no turn used. *)
+let execute_battle_item ~log tr name =
+  log ("FRLG catch: Bag -> " ^ name);
+  tr.last_action_was_throw <- false;
+  match Checkpoint_battles.use_bag_item ~log ~needs_party:false [ name ] with
+  | Some _ ->
+      tr.turns <- tr.turns + 1;
+      Ok CR.Done
+  | None ->
+      log ("FRLG catch: no " ^ name ^ " in the Items pocket");
+      Ok CR.Not_held
+
 (* A revive on the fainted member's row of the battle's party list, which is
    in battle order; the member stays off the field. *)
 let execute_revive ~log use_revive tr ~item ~slot =
@@ -260,6 +274,7 @@ let execute_command ~log battle (use_medicine, use_revive) cfg tr = function
   | CS.Throw_ball name -> done_ (execute_throw ~log battle cfg tr name)
   | CS.Use_medicine name -> execute_medicine ~log use_medicine tr name
   | CS.Revive { item; slot } -> execute_revive ~log use_revive tr ~item ~slot
+  | CS.Use_battle_item name -> execute_battle_item ~log tr name
   | CS.Heal_active -> Error "FRLG heals by name (medicines): nothing pressed"
   | CS.Run_away -> execute_run ~log battle tr
   | CS.Pause_for_user _ -> Ok CR.Done

@@ -1,0 +1,72 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "78-deposit-mewtwo",
+    "title": "From anywhere outdoors: Mewtwo stored in the PC at Route 10's Center, back outdoors",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_route10",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "Route10"
+        },
+        "declared_after": {
+          "map": "Route10",
+          "tiles": [
+            [
+              13,
+              21
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "Fly to Route 10's Pokemon Center."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "route10_center_pc"
+          }
+        },
+        "why": "Below the Center's PC."
+      },
+      {
+        "id": "deposit_mewtwo",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "mewtwo"
+          ]
+        },
+        "why": "The roamer catch needs a free party slot."
+      },
+      {
+        "id": "out_of_center",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "route10_center_outside"
+          }
+        },
+        "why": "Outdoors, where the roamer catch starts."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: not for the repo."
+  }
+}
