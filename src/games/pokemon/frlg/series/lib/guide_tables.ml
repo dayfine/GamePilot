@@ -113,11 +113,28 @@ let chain_lines stocks ~before (loaded : Pokemon_engine.Plan.t list) =
   in
   Ok (room_line room @ List.map line needs)
 
+(* A chain whose first checkpoint starts a new game needs no existing save:
+   every later checkpoint's items, badges and party members come from the run
+   itself. *)
+let is_new_game (e : Pokemon_engine.Plan.event) =
+  match e.kind with
+  | Pokemon_engine.Plan.Game Pokemon_engine.Pokemon_action.New_game -> true
+  | _ -> false
+
+let starts_new_game = function
+  | [] -> false
+  | (first : Pokemon_engine.Plan.t) :: _ ->
+      List.exists is_new_game
+        (Pokemon_engine.Plan.flatten_events first.checkpoint.events)
+
 let needs ~plan_dir chain =
   let* loaded = load ~plan_dir chain in
-  let* before = Plan_dir.promised_before ~plan_dir (List.hd chain) in
-  let* stocks = Frlg_actions.Mart_plan.load () in
-  Result.map (String.concat "\n") (chain_lines stocks ~before loaded)
+  if starts_new_game loaded then
+    Ok "- no existing save (starts a new game from the title screen)"
+  else
+    let* before = Plan_dir.promised_before ~plan_dir (List.hd chain) in
+    let* stocks = Frlg_actions.Mart_plan.load () in
+    Result.map (String.concat "\n") (chain_lines stocks ~before loaded)
 
 (* The needs any save meets left out (review rule R2). *)
 let needs_text needs =

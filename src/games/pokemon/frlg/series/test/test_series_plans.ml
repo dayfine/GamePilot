@@ -79,6 +79,24 @@ let () =
              assert_that
                (Guide_tables.rows ~plan_dir:dir ids)
                (is_ok_and_holds (size_is (List.length ids))) );
+           ( "Guide_tables.needs: new_game chain needs no existing save"
+           >:: fun _ ->
+             let dir = plan_dir "autostory" in
+             let ids = Result.get_ok (Plan_dir.checkpoint_ids dir) in
+             assert_that
+               (Guide_tables.needs ~plan_dir:dir ids)
+               (is_ok_and_holds
+                  (text
+                     "- no existing save (starts a new game from the title \
+                      screen)")) );
+           ( "Guide_tables.needs: sub-chain after new_game still lists save \
+              needs"
+           >:: fun _ ->
+             let dir = plan_dir "autostory" in
+             assert_that
+               (Guide_tables.needs ~plan_dir:dir
+                  [ "06.02-vermilion-gym-puzzle" ])
+               (is_ok_and_holds (contains_substring "a member knows cut")) );
            ( "Chain_needs.needs: every FRLG program's chain reads" >:: fun _ ->
              let unreadable (program, dir) =
                Result.fold
