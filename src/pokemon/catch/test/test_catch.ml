@@ -121,6 +121,7 @@ let menu ?(fainted = []) ~active_slot ~active_hp ~foe_hp ~foe_status () =
       active_slot;
       active_hp_ratio = active_hp;
       foe_hp_ratio = foe_hp;
+      active_status = None;
       foe_status;
       balls_thrown = 0;
       fainted;
@@ -526,6 +527,7 @@ let test_regression_fainted_swiper_and_status_pp _ =
       active_slot = 1;
       active_hp_ratio = Some 0.9;
       foe_hp_ratio = Some 0.10;
+      active_status = None;
       foe_status = Some Catch_state.Healthy;
       balls_thrown = 5;
       fainted = [];
@@ -607,6 +609,7 @@ let test_paralysis_counts_as_status _ =
       active_slot = 1;
       active_hp_ratio = Some 1.0;
       foe_hp_ratio = Some 1.0;
+      active_status = None;
       foe_status = Some Catch_state.Other_status;
       balls_thrown = 0;
       fainted = [];
@@ -769,6 +772,7 @@ let hurt_state ~active_slot ~foe_hp ~fainted ~medicines : Catch_state.t =
     active_slot;
     active_hp_ratio = Some 0.30;
     foe_hp_ratio = Some foe_hp;
+    active_status = None;
     foe_status = Some Catch_state.Asleep;
     balls_thrown = 3;
     fainted;
