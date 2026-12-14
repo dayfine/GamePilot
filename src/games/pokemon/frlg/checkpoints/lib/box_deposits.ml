@@ -78,19 +78,6 @@ let of_named ~options (e : P.event) args = function
   | Some action -> Changes_box (e.id ^ ": " ^ action ^ " may fill a box slot")
   | None -> Changes_box (e.id ^ ": a game action with no name")
 
-(* What the event does to the boxes, by an allow-list: only kinds known to put
-   no Pokémon in a box keep them (walks, travel, field moves, battles that
-   catch nothing, shops, heals, saves, menus). A talk, an answer or a scene may
-   hand over a gift or a trade; an in-game trade, a withdraw, a deposit with no
-   single "to" or an action not on the list may change any slot. *)
-let box_step ~options (e : P.event) =
-  match e.kind with
-  | Named_action args -> of_named ~options e args e.way
-  | Game action -> of_pokemon_action e action
-  | Save -> Keeps_boxes
-  | Talk | Answer _ | Scene ->
-      Changes_box (e.id ^ ": a talk or scene may give a Pokémon")
-
 (* A change the party cache cannot follow, or one that may turn a member into
    another species (an item used on it, an evolution): the census's party rows
    cannot stand for the party after it. *)
@@ -101,11 +88,29 @@ let party_unknown ~options (e : P.event) =
       | From_slot _ | From_species _ | Unknown -> true)
     (Party_effects.of_event ~options e)
 
-let step_of ~options (e : P.event) =
-  match box_step ~options e with
-  | Keeps_boxes when party_unknown ~options e ->
+(* What the event does to the boxes, by an allow-list: only kinds known to put
+   no Pokémon in a box keep them (walks, travel, field moves, battles that
+   catch nothing, shops, heals, saves, menus). A talk, an answer or a scene may
+   hand over a gift or a trade; an in-game trade, a withdraw, a deposit with no
+   single "to" or an action not on the list may change any slot. *)
+let rec box_step ~options (e : P.event) =
+  match e.kind with
+  | Branch { then_; else_; _ } ->
+      if List.for_all (fun e -> step_of ~options e = Keeps_boxes) (then_ @ else_)
+      then Keeps_boxes
+      else Changes_box (e.id ^ ": a branch that may change the boxes")
+  | Named_action args -> of_named ~options e args e.way
+  | Game action -> of_pokemon_action e action
+  | Save -> Keeps_boxes
+  | Talk | Answer _ | Scene ->
+      Changes_box (e.id ^ ": a talk or scene may give a Pokémon")
+
+and step_of ~options (e : P.event) =
+  match (box_step ~options e, e.kind) with
+  | Keeps_boxes, Branch _ -> Keeps_boxes
+  | Keeps_boxes, _ when party_unknown ~options e ->
       Changes_box (e.id ^ ": may change the party")
-  | step -> step
+  | step, _ -> step
 
 type walk = { pending : bool list; deposits : deposit list }
 

@@ -150,8 +150,8 @@ let deposit_to ctx targets to_ =
   in
   match (stored, to_) with
   | Ok t, _ -> ctx.party := after_deposit !(ctx.party) [ t ]
-  | Error { code = "deposit_slot_occupied" | "no_living_dex_slot"; detail; _ },
-    Deposit_target.Living_dex_if_free ->
+  | ( Error { code = "deposit_slot_occupied" | "no_living_dex_slot"; detail; _ },
+      Deposit_target.Living_dex_if_free ) ->
       ctx.log ("living-dex slot not free (" ^ detail ^ "): the PC's deposit.");
       Pc_deposit.deposit_targets ~log:ctx.log targets;
       ctx.party := after_deposit !(ctx.party) targets

@@ -96,8 +96,27 @@ let suite =
            assert_that
              (deposits [ action "w" "pc_withdraw" {|{"species": "ekans"}|} ])
              unknown );
+         ( "a branch with a capture in an arm leaves the boxes unknown"
+         >:: fun _ ->
+           let branch arm =
+             Printf.sprintf
+               {|{"id": "b", "kind": "branch", "when": "f", "then": [%s]}|} arm
+           in
+           assert_that
+             (deposits [ save; branch (capture ^ ", " ^ deposit "ekans") ])
+             (is_error_and_holds
+                (contains_substring "a branch that may change the boxes")) );
+         ( "a branch of walks keeps the boxes" >:: fun _ ->
+           let branch arm =
+             Printf.sprintf
+               {|{"id": "b", "kind": "branch", "when": "f", "then": [%s]}|} arm
+           in
+           assert_that (deposits [ save; branch fly ]) (holds []) );
          ( "a talk leaves the boxes unknown: it may give a Pokémon" >:: fun _ ->
-           assert_that (deposits [ fly; talk; save ]) unknown );
+           assert_that
+             (deposits [ save; talk; fly ])
+             (is_error_and_holds
+                (contains_substring "a talk or scene may give a Pokémon")) );
          ( "an action not known to keep the boxes leaves them unknown"
          >:: fun _ ->
            assert_that (deposits [ action "x" "box_census" {|{}|} ]) unknown );
