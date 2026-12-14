@@ -11,19 +11,13 @@ let new_game_action ~options ~new_game _event args =
 
 let ignoring_args play _event _args = play ()
 
+(* Every game action but the opening movie presses in the overworld or its
+   menus, as a talk does. *)
 let is_walk_or_talk (event : Sv_engine.Plan.event) =
   match event.kind with
-  | Game
-      ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
-      | Open_menu | Ensure_overworld | Dismount | Trainer_battle _
-      | Titan_battle _ | Olive_roll | Esp_training | Star_barrage _ | Fly _
-      | Fly_to_overlapping_flypoint | Remember_moves _ | Lead_with _
-      | Party_check _ | Mash_until_white_triangle _ | Mash_until_prompt _
-      | Talk_refusing_choice _ | Mart _ | Box_deposit _ | Box_withdraw _ ) ->
-      true
-  | Talk -> true
-  | Save | Answer _ | Scene | Named_action _ | Branch _ | Game Opening_movie ->
+  | Game Opening_movie | Save | Answer _ | Scene | Named_action _ | Branch _ ->
       false
+  | Game _ | Talk -> true
 
 let walks_and_talks (c : Sv_engine.Plan.checkpoint) =
   List.exists is_walk_or_talk c.events
@@ -169,6 +163,8 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
   | Mash_until_white_triangle { button; limit_ms } ->
       mash_until_white_triangle ~backend ~button ~limit_ms
   | Mart order -> walk_and_talk (mart ~name ~picture:backend.viewport order)
+  | Pick_place { place; max_presses } ->
+      Pick_place_event.run ~backend ~place ~max_presses
   | Opening_movie | Walk _ | Press_button _ | Mash_button _
   | Mash_until_overworld _ | Mash_until_prompt _ | Talk_refusing_choice _
   | Open_menu | Ensure_overworld | Dismount | Box_deposit _ | Box_withdraw _ ->

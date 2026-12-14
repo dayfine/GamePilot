@@ -132,6 +132,28 @@ let talk_refusing_choice ~where args =
       (T.Action.Talk_refusing_choice
          { wait_for_talk; pass_on_no_talk; limit_ms })
 
+(* A plan's [pick_place]: [place] (only ["schoolyard"], the one place with a
+   description template) and optional positive [max_presses] (15 by default:
+   the list's 10th row with room for a cursor that overshoots). *)
+let default_pick_place_presses = 15
+
+let academy_place ~where args =
+  let* name = F.string ~where "place" args in
+  match T.Action.academy_place_of_name name with
+  | Some place -> Ok place
+  | None ->
+      F.error "%sunknown place %S (only \"schoolyard\" can be picked)." where
+        name
+
+let pick_place ~where args =
+  let* () = known_fields_only ~where [ "place"; "max_presses" ] args in
+  let* place = academy_place ~where args in
+  let* max_presses =
+    int_or ~where ~default:default_pick_place_presses "max_presses" args
+  in
+  if max_presses < 1 then F.error "%smax_presses must be positive." where
+  else Ok (T.Action.Pick_place { place; max_presses })
+
 let zoom_of_name ~where = function
   | "keep" -> Ok T.Action.Keep_zoom
   | "in" -> Ok T.Action.Zoom_in
@@ -233,6 +255,7 @@ let action_of_plan ~game:_ = function
   | "mash_until_prompt" -> Some mash_until_prompt
   | "talk_refusing_choice" -> Some talk_refusing_choice
   | "mart" -> Some mart
+  | "pick_place" -> Some pick_place
   | "box_deposit" -> Some (box_event (fun z -> T.Action.Box_deposit z))
   | "box_withdraw" -> Some (box_event (fun z -> T.Action.Box_withdraw z))
   | kind -> Remember_moves_decode.action_of_plan kind

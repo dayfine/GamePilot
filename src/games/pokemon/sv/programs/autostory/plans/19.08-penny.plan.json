@@ -1,0 +1,77 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's checkpoint 91 (PokemonSV_AutoStory_Segment_34.cpp), up to Penny's battle",
+    "notes": "From the dorm bed after Nemona: out the dorm door, pick the schoolyard on the door's place list, battle Penny, A back to the dorm. The Director's office walk is the next checkpoint."
+  },
+  "checkpoint": {
+    "id": "19.08-penny",
+    "title": "Penny in the schoolyard",
+    "events": [
+      {
+        "id": "to_dorm_door",
+        "kind": "walk",
+        "why": "Fork: down 800 ms, right 1600 ms to the dorm door; then 3 s still while the door's place list opens (Up came too early on 12-14).",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [0, -1, 800],
+            [1, 0, 1600],
+            [0, 0, 5000]
+          ]
+        }
+      },
+      {
+        "id": "door_menu_schoolyard",
+        "kind": "pick_place",
+        "why": "The door's place list opens on \u5165\u53e3\u5927\u5ef3 (top); \u64cd\u5834 (schoolyard) is the 10th row. Blind Downs drifted 1-2 rows past it (12-14): Down until the panel describes \u64cd\u5834, then A.",
+        "args": {
+          "place": "schoolyard",
+          "max_presses": 15
+        }
+      },
+      {
+        "id": "penny_talk",
+        "kind": "mash_button",
+        "why": "pick_place's A goes to the schoolyard; then A through Penny's talk to the battle (fork clear_dialog STOP_BATTLE).",
+        "args": {
+          "button": "A",
+          "duration_ms": 30000,
+          "wait_ms": 500
+        }
+      },
+      {
+        "id": "penny_battle",
+        "kind": "trainer_battle",
+        "why": "Penny (Eeveelutions, Lv62-66); Azumarill leads: Play Rough, then Liquidation.",
+        "args": {
+          "confirm_intro": true,
+          "moves": [0, 2],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ],
+          "event_timeout_s": 900
+        },
+        "time_limit_s": 900
+      },
+      {
+        "id": "after_penny",
+        "kind": "mash_until_overworld",
+        "why": "A until back in the dorm room (fork).",
+        "args": {
+          "b_after_a": true,
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
