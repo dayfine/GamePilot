@@ -25,8 +25,17 @@ let default_config : config =
     event_timeout_ms = default_event_timeout_ms;
   }
 
+(* Each name once, where it is first listed: Full Restore may heal HP and
+   cure a status both. *)
+let first_of_each names =
+  List.rev
+    (List.fold_left
+       (fun kept name -> if List.mem name kept then kept else name :: kept)
+       [] names)
+
 let config_for (policy : CS.policy) =
-  { default_config with medicines = policy.medicines @ policy.revives }
+  let items = policy.medicines @ policy.status_cures @ policy.revives in
+  { default_config with medicines = first_of_each items }
 
 type tracker = {
   mutable subscribed : bool;
@@ -76,24 +85,30 @@ let state_of_frame tr m : CS.t =
       ~foe_status:(Option.map map_foe_status (Option.bind m Hud.foe_status))
       ~balls_thrown:tr.balls_thrown
   in
-  { s with medicines_left = medicines_left tr }
+  {
+    s with
+    medicines_left = medicines_left tr;
+    active_status = Option.map map_foe_status (Option.bind m Hud.player_status);
+  }
 
 (* What the HUD read at the action menu, for the log: the policy statuses,
    chips and throws by it. *)
+let status_name = function
+  | None -> "unread"
+  | Some CS.Healthy -> "healthy"
+  | Some CS.Asleep -> "asleep"
+  | Some CS.Paralyzed -> "paralyzed"
+  | Some CS.Other_status -> "other status"
+
 let describe_read (s : CS.t) =
   let hp =
     Option.fold ~none:"unread"
       ~some:(fun r -> Printf.sprintf "%.0f%%" (r *. 100.0))
       s.foe_hp_ratio
-  and status =
-    match s.foe_status with
-    | None -> "unread"
-    | Some CS.Healthy -> "healthy"
-    | Some CS.Asleep -> "asleep"
-    | Some CS.Paralyzed -> "paralyzed"
-    | Some CS.Other_status -> "other status"
   in
-  Printf.sprintf "FRLG catch: foe read HP %s, status %s" hp status
+  Printf.sprintf "FRLG catch: foe read HP %s, status %s; our status %s" hp
+    (status_name s.foe_status)
+    (status_name s.active_status)
 
 let rec next_live_event ~log (battle : _ B.game_steps) cfg tr =
   ensure_probes tr;
