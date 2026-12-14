@@ -1,4 +1,9 @@
 (test
+ (name test_plan_outcome)
+ (modules test_plan_outcome)
+ (libraries ounit2 gamepilot.frlg_series gamepilot.effects gamepilot.session))
+
+(test
  (name test_dex_targets)
  (modules test_dex_targets)
  (libraries

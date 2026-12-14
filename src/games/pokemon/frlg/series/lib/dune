@@ -6,6 +6,7 @@
  (libraries
   gamepilot.wire
   gamepilot.effects
+  gamepilot.session
   gamepilot.switch
   gamepilot.json_field
   gamepilot.guide_page

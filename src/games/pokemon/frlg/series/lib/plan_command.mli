@@ -22,6 +22,15 @@ val options : flags -> Frlg_checkpoints.Checkpoint_run.options
 (** The checkpoint runner's options from the flags, logging to stdout and, with
     --log, to the file. *)
 
+val outcome :
+  ((unit -> (unit, Pokemon_engine.Failure.t) result) ->
+  (unit, Pokemon_engine.Failure.t) result) ->
+  (unit -> (unit, Pokemon_engine.Failure.t) result) ->
+  string * int
+(** [outcome handle run] runs [run] under session handler [handle], formatting
+    its result or session/daemon/protocol exception as an outcome line and exit
+    code. *)
+
 val live :
   program_fields:(string -> (string * string) list) ->
   string ->

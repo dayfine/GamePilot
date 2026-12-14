@@ -110,6 +110,9 @@ let outcome handle run =
   | exception Effects.Disconnected e -> ("checkpoint: DISCONNECTED " ^ e, 1)
   | exception Effects.Stop_requested reason ->
       ("checkpoint: STOPPED " ^ reason, 1)
+  | exception Effects.Rpc_error { code; message; _ } ->
+      (Printf.sprintf "checkpoint: DAEMON ERROR %d %s" code message, 1)
+  | exception Session.Protocol_error e -> ("checkpoint: PROTOCOL ERROR " ^ e, 1)
   | exception Unix.Unix_error (e, f, _) ->
       ( Printf.sprintf "checkpoint: CONNECT FAILED %s: %s" f
           (Unix.error_message e),
