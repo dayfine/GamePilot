@@ -228,3 +228,15 @@
   gamepilot.sv_actions
   gamepilot.sv_walk
   gamepilot.engine_run))
+
+(test
+ (name test_place_marker)
+ (modules test_place_marker)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_readers
+  gamepilot.sv_walk
+  gamepilot.engine_run))

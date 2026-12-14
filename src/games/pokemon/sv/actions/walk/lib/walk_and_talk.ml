@@ -282,3 +282,6 @@ let ensure_overworld steps ~name =
       Overworld_menu.ensure_overworld (menu_steps ~no_dialog:true steps ~name))
 
 let open_menu steps ~name = Overworld_menu.open_menu (menu_steps steps ~name)
+
+let place_marker spot steps ~name =
+  Place_marker.run (menu_steps steps ~name) spot

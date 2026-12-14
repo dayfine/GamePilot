@@ -17,9 +17,10 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
       ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
       | Open_menu | Ensure_overworld | Dismount | Trainer_battle _
       | Titan_battle _ | Olive_roll | Esp_training | Star_barrage _ | Fly _
-      | Fly_to_overlapping_flypoint | Remember_moves _ | Lead_with _
-      | Party_check _ | Mash_until_white_triangle _ | Mash_until_prompt _
-      | Talk_refusing_choice _ | Mart _ | Box_deposit _ | Box_withdraw _ ) ->
+      | Fly_to_overlapping_flypoint | Place_marker _ | Remember_moves _
+      | Lead_with _ | Party_check _ | Mash_until_white_triangle _
+      | Mash_until_prompt _ | Talk_refusing_choice _ | Mart _ | Box_deposit _
+      | Box_withdraw _ ) ->
       true
   | Talk -> true
   | Save | Answer _ | Scene | Named_action _ | Branch _ | Game Opening_movie ->
@@ -158,6 +159,7 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
   | Fly_to_overlapping_flypoint ->
       tracked_fly ~backend ~walk_and_talk ~travel ~name
         Overworld_menu.fly_to_overlapping_flypoint
+  | Place_marker spot -> walk_and_talk (Walk_and_talk.place_marker ~name spot)
   | Remember_moves { member; moves } ->
       remember_moves ~backend ~log ~member ~moves
   | Lead_with { moves } ->

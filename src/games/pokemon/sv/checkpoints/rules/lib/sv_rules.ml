@@ -48,6 +48,19 @@ module Action = struct
     | Zoom_in -> "in"
     | Zoom_out -> "out"
 
+  type marker_spot = {
+    flypoint : Fly_route.flypoint;
+    zoom : map_zoom;
+    nudge_stick : float * float;
+    nudge_ms : int;
+    at : float * float;
+  }
+
+  let marker_spot_text { flypoint; zoom; nudge_stick = nx, ny; nudge_ms; at } =
+    Printf.sprintf "place_marker (%s at %g, %g, zoom %s, nudge %g %g %dms)"
+      (Fly_route.flypoint_name flypoint)
+      (fst at) (snd at) (zoom_name zoom) nx ny nudge_ms
+
   type titan_end = Closing_dialog | Overworld
 
   let titan_end_name = function
@@ -148,6 +161,7 @@ module Action = struct
         route : Fly_route.t;
       }
     | Fly_to_overlapping_flypoint
+    | Place_marker of marker_spot
     | Remember_moves of { member : int; moves : Remember_move.t list }
     | Lead_with of { moves : Move_type.t list }
     | Party_check of { slots : party_slot list }
@@ -161,6 +175,14 @@ module Action = struct
     | Mart of Mart_order.t
     | Box_deposit of Transfer_zone.t
     | Box_withdraw of Transfer_zone.t
+
+  (* The events on the map: flies and markers. *)
+  let map_text = function
+    | Fly { from; to_; zoom; route } ->
+        Printf.sprintf "fly %s -> %s (zoom %s, %s)" from to_ (zoom_name zoom)
+          (Fly_route.to_string route)
+    | Place_marker spot -> marker_spot_text spot
+    | _ -> "fly_to_overlapping_flypoint"
 
   let list_text label words =
     match words with
@@ -225,10 +247,7 @@ module Action = struct
     | Esp_training -> "esp_training"
     | Star_barrage { steps; lets_go_wait_ms; end_wait_ms } ->
         star_barrage_text ~steps ~lets_go_wait_ms ~end_wait_ms
-    | Fly { from; to_; zoom; route } ->
-        Printf.sprintf "fly %s -> %s (zoom %s, %s)" from to_ (zoom_name zoom)
-          (Fly_route.to_string route)
-    | Fly_to_overlapping_flypoint -> "fly_to_overlapping_flypoint"
+    | (Fly _ | Fly_to_overlapping_flypoint | Place_marker _) as a -> map_text a
     | Remember_moves { member; moves } ->
         Printf.sprintf "remember_moves (member %d: %s)" member
           (String.concat ", " (List.map Remember_move.to_string moves))

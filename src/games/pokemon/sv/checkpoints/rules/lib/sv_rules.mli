@@ -59,6 +59,22 @@ module Action : sig
     | Zoom_in  (** Press ZR once to zoom in. *)
     | Zoom_out  (** Press ZL once to zoom out. *)
 
+  type marker_spot = {
+    flypoint : Fly_route.flypoint;
+        (** The kind of icon the map is moved by: a Center's or a fast-travel
+            one. *)
+    zoom : map_zoom;  (** The zoom change after the map opens. *)
+    nudge_stick : float * float;
+        (** The left stick's tilt that moves the cursor near the icon first. *)
+    nudge_ms : int;  (** How long it is held; 0, no move. *)
+    at : float * float;
+        (** Where the nearest icon's top left ends up, fractions of the frame (x
+            right, y down): the marker goes at the frame's centre. *)
+  }
+  (** Where a [place_marker] puts the map's marker, as the fork's
+      [place_marker_offset_from_flypoint] gives it
+      (PokemonSV_WorldNavigation.cpp). *)
+
   (** Where a Titan battle's last phase ends. *)
   type titan_end =
     | Closing_dialog
@@ -184,6 +200,10 @@ module Action : sig
     | Fly_to_overlapping_flypoint
         (** A plan's [fly_to_overlapping_flypoint]: open the map, zoom out once,
             and fly to the flypoint under the player; fails if none is there. *)
+    | Place_marker of marker_spot
+        (** A plan's [place_marker]: open the map, move it until the nearest
+            icon of the spot's kind sits at [at], and place the marker at the
+            cursor (A, A), back in the overworld. *)
     | Remember_moves of { member : int; moves : Remember_move.t list }
         (** A plan's [remember_moves]: have party slot [member] (1 to 6)
             remember [moves] in order through the summary menu, checking each

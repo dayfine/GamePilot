@@ -95,6 +95,13 @@ val open_menu :
 (** {!Overworld_menu.open_menu}: X, and X again whenever the overworld shows,
     until the main menu. *)
 
+val place_marker :
+  Sv_rules.Action.marker_spot ->
+  game_steps ->
+  name:string ->
+  (unit, Engine_run.Failure.cause) result
+(** A plan's [place_marker] ({!Place_marker.run}). *)
+
 val menu_steps :
   ?no_dialog:bool -> game_steps -> name:string -> Overworld_menu.game_steps
 (** {!Walk_and_talk_steps.menu_steps}. *)

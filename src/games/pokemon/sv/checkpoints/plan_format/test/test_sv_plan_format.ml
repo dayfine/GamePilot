@@ -135,6 +135,15 @@ type fly_route = Sv_rules.Fly_route.t = {
 }
 [@@deriving show]
 
+type marker_spot = Sv_rules.Action.marker_spot = {
+  flypoint : flypoint;
+  zoom : map_zoom;
+  nudge_stick : float * float;
+  nudge_ms : int;
+  at : float * float;
+}
+[@@deriving show]
+
 type titan_end = Sv_rules.Action.titan_end = Closing_dialog | Overworld
 [@@deriving show]
 
@@ -266,6 +275,7 @@ type action = Sv_rules.Action.t =
     }
   | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
   | Fly_to_overlapping_flypoint
+  | Place_marker of marker_spot
   | Remember_moves of { member : int; moves : remember_move list }
   | Lead_with of { moves : move_type list }
   | Party_check of { slots : party_slot list }
@@ -1628,6 +1638,40 @@ let decode_cases =
     "fly_to_overlapping_flypoint takes no args"
     >:: refused "fly_to_overlapping_flypoint" {|{"to": "area_zero"}|}
           "to is not a known field.";
+    "place_marker: the fork's spot, the rest defaults"
+    >:: decodes_to "place_marker" {|{"at": [0.580729, 0.286111]}|}
+          (Place_marker
+             {
+               flypoint = Pokecenter;
+               zoom = Keep_zoom;
+               nudge_stick = (0., 0.);
+               nudge_ms = 0;
+               at = (0.580729, 0.286111);
+             });
+    "place_marker: flypoint, zoom and nudge"
+    >:: decodes_to "place_marker"
+          {|{"flypoint": "fast_travel", "zoom": "out", "nudge": [-1, -1, 240],
+             "at": [0.479687, 0.250926]}|}
+          (Place_marker
+             {
+               flypoint = Fast_travel;
+               zoom = Zoom_out;
+               nudge_stick = (-1., -1.);
+               nudge_ms = 240;
+               at = (0.479687, 0.250926);
+             });
+    "place_marker without at refused"
+    >:: refused "place_marker" {|{"zoom": "keep"}|}
+          "at must be [x, y] fractions of the frame.";
+    "place_marker off the frame refused"
+    >:: refused "place_marker" {|{"at": [1.2, 0.3]}|}
+          "at must be [x, y] fractions of the frame.";
+    "place_marker with a nudge past full tilt refused"
+    >:: refused "place_marker" {|{"at": [0.5, 0.3], "nudge": [2, 0, 100]}|}
+          "nudge must be [x, y, ms], x and y in [-1, 1].";
+    "place_marker with an unknown flypoint refused"
+    >:: refused "place_marker" {|{"at": [0.5, 0.3], "flypoint": "gym"}|}
+          "flypoint must be \"pokecenter\" or \"fast_travel\".";
   ]
 
 (* What an event of a decoded plan does, for comparing a plan's events whole. *)

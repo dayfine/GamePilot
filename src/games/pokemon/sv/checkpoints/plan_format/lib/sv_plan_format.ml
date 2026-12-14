@@ -229,6 +229,7 @@ let action_of_plan ~game:_ = function
      that end at a Pokémon Center prove their end. *)
   | "fly_to_overlapping_flypoint" ->
       Some (no_args_action T.Action.Fly_to_overlapping_flypoint)
+  | "place_marker" -> Some Place_marker_decode.place_marker
   | "mash_until_white_triangle" -> Some mash_until_white_triangle
   | "mash_until_prompt" -> Some mash_until_prompt
   | "talk_refusing_choice" -> Some talk_refusing_choice
