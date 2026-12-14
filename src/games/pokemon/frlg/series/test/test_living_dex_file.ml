@@ -170,6 +170,27 @@ let if_free species =
          if e.species = Some species then Some (e.box, e.position) else None))
     (Census_after_pass.apply_deposits order [ d ] census)
 
+(* A census kept and its living dex written, then rounds of plan [p] passed:
+   whether the census is still fresh and the living dex not stale. *)
+let after_rounds p =
+  with_dir (fun dir ->
+      ignore (Census_cache.store ~dir save (L.to_census_json census));
+      ignore
+        (Living_dex_file.store
+           ~dir:(Filename.concat dir "dex")
+           save ~from:"f" census);
+      Census_after_pass.after_rounds ~cache_dir:dir save ~partial:false
+        ~options:Run_options.none p;
+      ( Option.is_some (Census_cache.fresh ~dir save),
+        Result.map (field "stale_since") (living_dex_json dir) ))
+
+let save_and_grind =
+  plan
+    [
+      {|{"id": "s", "kind": "game_action", "action": "save_game", "args": {}}|};
+      {|{"id": "g", "kind": "game_action", "action": "grind", "args": {}}|};
+    ]
+
 let suite =
   "living_dex_file"
   >::: [
@@ -302,6 +323,27 @@ let suite =
                           | _ -> None)))
                     (living_dex_json dir))
                  (is_ok_and_holds (equal_to true))) );
+         ( "rounds of a plan that changes no box keep both" >:: fun _ ->
+           let fresh, stale = after_rounds save_and_grind in
+           assert_that fresh (equal_to true);
+           assert_that stale (is_ok_and_holds (equal_to (Some `Null))) );
+         ( "rounds that deposit mark both stale" >:: fun _ ->
+           let fresh, stale = after_rounds (catch_and_store "ekans") in
+           assert_that fresh (equal_to false);
+           assert_that
+             (Result.map (fun s -> s <> Some `Null) stale)
+             (is_ok_and_holds (equal_to true)) );
+         ( "rounds of a plan whose box changes are not known mark both stale"
+         >:: fun _ ->
+           let fresh, _ =
+             after_rounds
+               (plan
+                  [
+                    {|{"id": "w", "kind": "game_action", "action": "pc_withdraw",
+                       "args": {"species": "ekans"}}|};
+                  ])
+           in
+           assert_that fresh (equal_to false) );
        ]
 
 let () = run_test_tt_main suite

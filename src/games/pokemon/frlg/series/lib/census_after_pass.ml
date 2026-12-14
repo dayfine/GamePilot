@@ -99,8 +99,30 @@ let console_save (setup : Live_checkpoint.setup) =
   | Daemon_process.Switch _, Some id -> Some (Census_cache.Console id)
   | _ -> None
 
-let mark_console_stale setup =
-  Option.iter (fun save -> mark_stale save) (console_save setup)
+(* A repeating checkpoint's rounds: each pass of the plan keeps every box only
+   when its plan is known to change none. *)
+let rounds_keep_boxes ~partial ~options plan =
+  let* () =
+    if partial then Error "the run covered part of its events" else Ok ()
+  in
+  let* deposits = D.of_plan ~options plan in
+  if deposits = [] then Ok ()
+  else Error ("each round deposits " ^ names_of deposits)
+
+let after_rounds ?cache_dir save ~partial ~options plan =
+  match rounds_keep_boxes ~partial ~options plan with
+  | Ok () -> say "the rounds changed no box: the kept census stays"
+  | Error why ->
+      say ("census out of date: " ^ why);
+      mark_stale ?cache_dir save
+
+let of_rounds setup (cp : Live_checkpoint.checkpoint) =
+  Option.iter
+    (fun save ->
+      after_rounds save
+        ~partial:(Live_checkpoint.partial_range cp <> None)
+        ~options:cp.options cp.plan)
+    (console_save setup)
 
 let of_pass setup (cp : Live_checkpoint.checkpoint) =
   Option.iter
