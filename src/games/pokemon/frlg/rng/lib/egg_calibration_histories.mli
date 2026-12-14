@@ -51,12 +51,9 @@ val select :
   previously_hit_held_frame:bool ->
   times_not_held:int ->
   t
-(** [select_calibrations_for_frame]: the frame's history's calibrations (CSF
-    first on the held frame), the wild history's seed offset when it holds more
-    hits, the seed bump on the pickup frame, and, on the held frame until it was
-    hit, {!advances_bump} split into the CSF (modulo 2) and in-game offsets, on
-    the last uncertain attempt's or the initial calibrations while the held
-    history is empty. *)
+(** [select_calibrations_for_frame]: the next reset's calibrations from the
+    frame's history and the wild one's seed offset, with the pickup's seed bump
+    or, until the held frame was hit, the held one's {!advances_bump}. *)
 
 val confirm_held_frame_hit :
   H.t ->

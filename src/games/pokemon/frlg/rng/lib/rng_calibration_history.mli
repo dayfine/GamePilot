@@ -1,14 +1,11 @@
 (** The fork's in-memory calibration history: the states recent attempts hit,
-    each with the calibrations it was timed with, and the calibrations the next
-    attempt takes from them.
+    each with its calibrations, and the next attempt's calibrations from them.
 
     Port of [have_hit_target], [apply_seed_bump], [get_advances_radius],
     [get_seed_calibration_frames], [get_advances_calibration],
     [get_calibrations], [update_history] and [all_equal] from
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp], with
-    the C++ arithmetic kept (its [fmod], [round] and truncating casts). Differs:
-    the histories are values (each function returns the new one), and the log
-    lines are passed to [log]. *)
+    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp], C++
+    arithmetic kept. Differs: the histories are returned values. *)
 
 type calibrations = Rng_timings.calibrations
 (** The fork's [RngCalibrations]: seed, continue-screen and in-game offsets, in
@@ -83,9 +80,6 @@ val update :
   force_finish:bool ->
   state list ->
   update
-(** [update_history]: no hits finishes with nothing kept; too many distinct
-    hits, unless [force_finish], is not finished. Otherwise the attempt joins
-    the uncertain ones, the advance they agree on most (uncalibrated, within
-    [advance_radius]) is picked (a tie finishes with nothing decided), and each
-    uncertain attempt's hit nearest it joins the history, keeping the newest
-    [max_length]; the uncertain attempts are then cleared. *)
+(** [update_history]: unless too many distinct hits wait for a candy, the
+    advance the uncertain attempts agree on most (a tie decides nothing) picks
+    each attempt's nearest hit into the history (newest [max_length] kept). *)
