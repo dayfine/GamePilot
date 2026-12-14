@@ -269,25 +269,27 @@ postconditions:
 none
 no repeat
 == autostory/plans/05.02b-cerulean-gym-misty.plan.json
-frlg 05.02b-cerulean-gym-misty from CeruleanCity_PokemonCenter_1F (7, 4) north: 7 route, 1 legs, 1 talk, 1 battle, 1 heal, 1 game_action
+frlg 05.02b-cerulean-gym-misty from CeruleanCity_PokemonCenter_1F (7, 4) north: 6 route, 3 branch, 1 legs, 1 talk, 1 battle, 1 heal
 gym_below_luis: [walk] route to CeruleanCity_Gym (9, 13)
+swimmer_luis_branch: branch when option:starter=bulbasaur { then: [luis_line: step north; swimmer_luis: battle => CeruleanCity_Gym (9, 12) north]; else: [] }
 gym_west_walkway: [run] route to CeruleanCity_Gym (4, 13) west
 below_misty_platform: [run] route to CeruleanCity_Gym (12, 7) west
 below_misty_taps: [taps] legs west 3
+picnicker_diana_branch: branch when option:starter=bulbasaur { then: [diana_line: step west; picnicker_diana: battle => CeruleanCity_Gym (8, 7) west]; else: [] }
 beside_misty: [run] route to CeruleanCity_Gym (9, 6) west
 challenge_misty: talk
 misty: battle => CeruleanCity_Gym (9, 6) west
 gym_way_out: [run] route to CeruleanCity_Gym (9, 13) east
 cerulean_nurse_2: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
 heal_cerulean_2: heal
-teach_water_pulse: [teach] game_action {"item":"tm03","move":"water-pulse","slot":1,"keep":["withdraw","water-gun","bubble","bite","mega-kick","dig","surf"]} skip_if option:starter=bulbasaur
-below_rival: [run] route to CeruleanCity (23, 7) north
+after_misty_branch: branch when option:starter=charmander { then: []; else: [teach_water_pulse: [teach] game_action {"item":"tm03","move":"water-pulse","slot":1,"keep":["withdraw","water-gun","bubble","bite","mega-kick","dig","surf"]} skip_if option:starter=bulbasaur; below_rival: [run] route to CeruleanCity (23, 7) north] }
 retries 0
 postconditions:
 none
 no repeat
 == autostory/plans/05.02c-cerulean-rival.plan.json
-frlg 05.02c-cerulean-rival from CeruleanCity (23, 7) north: 1 step, 1 battle, 1 scene, 3 route, 1 heal
+frlg 05.02c-cerulean-rival from CeruleanCity (23, 7) north: 1 branch, 1 step, 1 battle, 1 scene, 3 route, 1 heal
+bulbasaur_razor_leaf_prep_branch: branch when option:starter=bulbasaur { then: [route4_razor_leaf_patch: [run] route to Route4 (86, 16) west; learn_razor_leaf: [grind] game_action {"slot":1,"level":22,"encounters":10,"pace":"west","heal_every":99,"round":true} time_limit_s 1200; cerulean_road: [run] route to Route4 (94, 11) east; cerulean_east_wall: [run] route to CeruleanCity (26, 21) east; cerulean_nurse_pre: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north; heal_cerulean_pre: heal; cerulean_mart_clerk: [run] route to CeruleanCity_Mart (4, 3) west; buy_super_potions: [mart] game_action {"map":"CeruleanCity_Mart","items":[{"item":"super-potion","quantity":4}]}; back_below_rival: [run] route to CeruleanCity (23, 7) north]; else: [] }
 rival_trigger: step north
 rival_cerulean: battle => CeruleanCity (23, 6) south
 fame_checker: scene => CeruleanCity (23, 6) south
@@ -437,7 +439,7 @@ no repeat
 frlg 06.01-ss-anne from VermilionCity_PokemonCenter_1F (7, 4) north: 12 route, 2 game_action, 3 step, 4 scene, 2 legs, 1 battle, 1 talk, 1 heal
 mart_sign_anchor: [walk] route to VermilionCity (33, 18) east
 vermilion_mart_clerk: [walk] route to VermilionCity_Mart (4, 3) west
-sell_nuggets: [mart_sell] game_action {"item":"nugget","quantity":2}
+sell_nuggets: [mart_sell] game_action {"item":"nugget","quantity":3}
 buy_ss_anne_supplies: [mart] game_action {"map":"VermilionCity_Mart","items":[{"item":"super-potion","quantity":15},{"item":"awakening","quantity":10}]}
 harbor_west_edge: [walk] route to VermilionCity (22, 30) west
 above_ticket_check: [walk] route to VermilionCity (23, 32) south
@@ -1163,7 +1165,7 @@ postconditions:
 none
 no repeat
 == autostory/plans/14.03-celadon-gym-to-erika.plan.json
-frlg 14.03-celadon-gym-to-erika from CinnabarIsland_PokemonCenter_1F (7, 4) north: 5 route, 4 game_action, 5 legs, 2 step, 2 battle
+frlg 14.03-celadon-gym-to-erika from CinnabarIsland_PokemonCenter_1F (7, 4) north: 5 route, 3 game_action, 5 legs, 2 step, 2 battle, 1 branch
 cinnabar_outside: [run] route to CinnabarIsland (14, 12) south
 fly_celadon: [fly] game_action {"town":"CeladonCity","slot":4} => CeladonCity (48, 12) south
 above_gym_tree: [run] route to CeladonCity (40, 34) south
@@ -1173,7 +1175,7 @@ below_gym_gap: [taps] legs east 7
 below_tamia_line: [run] route to CeladonCity_Gym (2, 11) north
 tamia_line: [trainer_line] step north
 tamia: battle => CeladonCity_Gym (2, 10) north
-rare_candies_lead: [use_item] game_action {"item":"rare-candy","count":2}
+rare_candies_lead_branch: branch when option:use_mail_glitch=true { then: []; else: [rare_candies_lead: [use_item] game_action {"item":"rare-candy","count":2}] }
 column_1_west: [taps] legs west 1
 column_1_to_wall: [run] legs north 5
 beside_inner_tree: [taps] legs east 1

@@ -44,6 +44,7 @@ type game_steps = {
   level_up : Pokemon_battle.Level_up.game_steps;
   read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
   read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
+  read_map_window : unit -> Sv_readers.Gray_pgm.t option;
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
   read_orthworm : unit -> bool;
   read_gym_icon : unit -> Sv_readers.Minimap_gym_icon.icon option;
@@ -83,6 +84,7 @@ let menu_steps ?(no_dialog = false) steps ~name : Overworld_menu.game_steps =
     read_screen = (fun () -> menu_screen ~no_dialog (steps.read_screen ()));
     read_pokecenter_icons = steps.read_pokecenter_icons;
     read_fast_travel_icons = steps.read_fast_travel_icons;
+    read_map_window = steps.read_map_window;
     submit = steps.submit;
     now = steps.now;
     failed = failed ~name;

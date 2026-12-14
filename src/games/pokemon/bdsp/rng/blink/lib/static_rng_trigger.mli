@@ -5,7 +5,8 @@
     reachable advance under [Reset] or [Continuous] {!Static_trigger_model.t},
     waits while renewing the input lease, opens the cry dialog if needed, and
     schedules the final confirm press via {!Effects.submit_at}. Not a port of
-    fork code; implements [docs/design/BDSP-Static-Legendary-RNG.md] (§1.4). *)
+    fork code; implements [docs/design/bdsp/BDSP-Static-Legendary-RNG.md]
+    (§1.4). *)
 
 type search_config = {
   tsv : int;  (** Trainer Shiny Value (0 suffices for shiny/stat prediction). *)

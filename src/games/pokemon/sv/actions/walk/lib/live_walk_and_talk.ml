@@ -62,6 +62,11 @@ let read_pokecenter_icons_live ~picture (t : Live_overworld.templates) () =
   Effects.with_probes probes (fun () -> Switch.Fresh_frame.read ())
   |> Option.fold ~none:[] ~some:Map_pokecenter_icons.read
 
+(* The map window's probe only while a fly measures its move: walks' recorded
+   wire logs hold none. *)
+let read_map_window_live ~picture () =
+  fresh_read (Map_shift.probes ~picture) Map_shift.read
+
 (* The ride row's probe only while a travel change reads it: walks' recorded
    wire logs hold none. *)
 let read_ride_live ~picture () =
@@ -137,6 +142,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
       level_up = Sv_actions.Live_battle_level_up.game_steps ~picture ~log;
       read_pokecenter_icons = read_pokecenter_icons_live ~picture t;
       read_fast_travel_icons = Live_overworld.read_fast_travel_icons ~picture t;
+      read_map_window = read_map_window_live ~picture;
       read_ride = read_ride_live ~picture;
       read_orthworm = read_orthworm_live ~picture;
       read_gym_icon = read_gym_icon_live ~picture t;

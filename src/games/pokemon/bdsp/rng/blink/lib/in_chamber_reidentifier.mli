@@ -1,21 +1,9 @@
 (** In-chamber [1PK] (1 player + 1 spawned 3D Pokemon model) state
     re-identification from player eye blinks.
 
-    Given a boot {!Bdsp_rng.Xorshift128.state} (such as the seed recovered from
-    player blinks at a Ramanas Park pedestal) and a player eye ROI/template,
-    subscribes to {!Bdsp_readers.Eye_blink_reader.probes} with
-    [delivery = Every], drains {!Effects.take_gaps} on every poll (marking
-    dropped ticks in [unknown_ticks] and uncertain single/double blinks as
-    [blink_type = None]), renews the input lease silently via
-    {!Effects.renew_lease} every ~30 s, and calls
-    {!Bdsp_rng.State_reidentifier.reidentify_with_pokemon_models} until a unique
-    advance anchor is locked.
-
-    Implements the [1PK] in-chamber workflow from
-    [docs/design/BDSP-Static-Legendary-RNG.md] (§1.3,
-    https://github.com/dayfine/Arduino-Source/pull/782), extending
-    [SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateReidentifier.{h,cpp}]
-    (https://github.com/PokemonAutomation/Arduino-Source). *)
+    Implements [docs/design/bdsp/BDSP-Static-Legendary-RNG.md] (§1.3,
+    dayfine/Arduino-Source#782), extending upstream
+    [PokemonBDSP_StateReidentifier.{h,cpp}]. *)
 
 type search_bounds = {
   search_min : int;  (** Lowest candidate advance for the first blink. *)

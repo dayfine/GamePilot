@@ -8,7 +8,7 @@ Superseded in part (2026-12-12) by [HOME-Living-Index-Sync.md](HOME-Living-Index
 
 ## Problem
 
-The dex-sync layout ([home-swsh-sv-dex-boxes.md](../roadmap/home-swsh-sv-dex-boxes.md)) gives
+The dex-sync layout ([home-swsh-sv-dex-boxes.md](../../roadmap/home-swsh-sv-dex-boxes.md)) gives
 every species one slot in HOME boxes 261–289. New spares land in HOME boxes 296–300 (296–299
 for SV, 300 for SwSh and others), and they have to be moved into their empty slots before
 `pokemon_home.dex-sync-sv` runs. On 2026-12-08 this was done in a working session, by hand plus

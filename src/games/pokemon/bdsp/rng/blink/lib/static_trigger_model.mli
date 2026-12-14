@@ -1,24 +1,9 @@
-(** Which timeline a static trigger counts the final confirm on, and the
-    continuous model's confirm search.
-
-    - [Reset]: the cry-dialog open restarts the timeline: the Pokemon model
-      draws a fresh blink interval at the open and the player's ticks restart
-      ({!Bdsp_rng.Static_press_schedule}, the slate-insertion model reused for
-      the dialog). The encounter is generated
-      [Static_targets.advances_after_accept] advances after the advance at the
-      confirm.
-    - [Continuous]: the open changes nothing; the chamber timeline locked by the
-      [1PK] anchor ({!Bdsp_rng.Static_timeline.simulate_from_phase}) keeps
-      running through the dialog, and the encounter is generated
-      [Static_targets.advances_after_chamber_confirm] advances after the advance
-      at the confirm on that timeline.
+(** Which timeline a static trigger counts the final confirm on ([Reset] vs
+    [Continuous]), and the continuous model's confirm search.
 
     Not a port of fork code: the fork has no static trigger. The continuous
-    model follows Project_Xs, whose [1PK] re-identification starts the timeline
-    at once from the re-identified state with no countdown and counts the final
-    A on it ([docs/design/BDSP-Static-Legendary-RNG.md], section 3.3). Console
-    attempts fit it with one constant delay per target where the reset model
-    needs the delay to wander. *)
+    model follows Project_Xs ([docs/design/bdsp/BDSP-Static-Legendary-RNG.md],
+    section 3.3). *)
 
 (** Which timeline the final confirm is counted on. *)
 type t =

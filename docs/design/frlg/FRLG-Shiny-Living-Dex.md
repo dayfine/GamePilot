@@ -112,7 +112,7 @@ first of Boxes 4-7 with room, never a dex or holding box; the next batch files t
 
 FRLG shows a box's name, never its number, and the PC opens on the box last viewed
 (`gPokemonStoragePtr->currentBox`), so today's census numbers boxes from wherever the walk starts.
-B's names are `frlg.ace_setup`'s ARM code (`ace_presets.json`, `docs/design/FRLG-ACE-Execution.md`):
+B's names are `frlg.ace_setup`'s ARM code (`ace_presets.json`, `docs/design/frlg/FRLG-ACE-Execution.md`):
 Box 1 `xFUnDRRn` ... Box 11 `xn`, Boxes 12-14 `A`, with Boxes 5-8 depending on the last item made.
 ACE stays (user, 2026-11-30), so the boxes are not renamed.
 
@@ -481,8 +481,10 @@ censuses only through moves the series runner knows:
   `.have.json` and in this file, and the census stays fresh (`Census_after_pass`,
   `Box_deposits`). A deposit of a catch made by an RNG catch action is recorded as shiny.
 - `Box_deposits` is an allow-list: every other event must be of a kind known to put no Pokémon
-  in a box (walks, travel, field moves, battles that catch nothing, shops, heals, saves, menus).
-  Anything else (a talk, answer or scene, which may hand over a gift; an in-game trade; a
+  in a box (walks, travel, field moves, battles that catch nothing, shops, heals, saves, menus,
+  talks and scenes). A Pokémon comes into the save only through an action that obtains it (a
+  catch, `gift_rng`, `revive_fossil`, a prize), and the plan files it with its deposit.
+  Anything else (an in-game trade; a
   deposit with no `"to"`; a withdraw; an action not on the list; a catch the plan does not
   deposit; an event that may change a party member's species; a partial run) marks the census
   out of date and sets the file's `stale_since`. The next census rewrites it.

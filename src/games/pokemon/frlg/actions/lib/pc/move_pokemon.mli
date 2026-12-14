@@ -1,10 +1,10 @@
 (** Moves Pokémon between PC boxes in MOVE POKéMON
-    (docs/design/FRLG-Shiny-Living-Dex.md, section 4): Box 1 found by the Stars
-    wallpaper, the box title scrolled the shorter way around the 14 boxes, PKMN
-    DATA's species checked before [MOVE] and after [PLACE], any occupied target
-    refused ([SHIFT]), and the hand moved the shortest way ({!Box_hand}), never
-    over Box 3 position 0 (0x0351). Labels and species are matched in English.
-    New: the fork has no PC living-dex mover. *)
+    (docs/design/frlg/FRLG-Shiny-Living-Dex.md, section 4): Box 1 found by the
+    Stars wallpaper, the box title scrolled the shorter way around the 14 boxes,
+    PKMN DATA's species checked before [MOVE] and after [PLACE], any occupied
+    target refused ([SHIFT]), and the hand moved the shortest way ({!Box_hand}),
+    never over Box 3 position 0 (0x0351). Labels and species are matched in
+    English. New: the fork has no PC living-dex mover. *)
 
 type game_steps = {
   open_move_pokemon : unit -> unit;

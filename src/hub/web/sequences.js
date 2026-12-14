@@ -109,13 +109,26 @@ function renderSequenceForm() {
   updateSequenceSummary();
 }
 
+function sequenceGameName(spec) {
+  if (spec.game_name) return spec.game_name;
+  if (Array.isArray(spec.steps) && typeof programs !== 'undefined') {
+    for (const stepProg of spec.steps) {
+      const p = programs.find((x) => x.id === stepProg);
+      if (p && (p.game_name || p.game_id)) return p.game_name || p.game_id;
+    }
+  }
+  return spec.game_id || 'Other';
+}
+
 function renderSequenceCatalog() {
   const sel = document.getElementById('seqSelect');
   if (!sel) return;
   const prev = sel.value || selectedSeqFile;
-  const nextHtml = sequenceCatalog
-    .map((s) => `<option value="${esc(s.file)}">${esc(s.title)} (${esc(s.id)})</option>`)
-    .join('');
+  const nextHtml = groupedOptionsHtml(sequenceCatalog, {
+    groupOf: sequenceGameName,
+    valueOf: (s) => s.file,
+    labelOf: (s) => `${s.title} (${s.id})`,
+  });
   if (sel.innerHTML !== nextHtml) {
     sel.innerHTML = nextHtml;
     if (prev && sequenceCatalog.some((s) => s.file === prev)) sel.value = prev;

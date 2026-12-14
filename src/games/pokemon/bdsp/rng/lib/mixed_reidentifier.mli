@@ -1,21 +1,10 @@
-(** Mixed [1PK] (1 player + 1 3D Pokemon model) state re-identification.
+(** Mixed [1PK] (1 player + 1 3D Pokemon model) state re-identification: from a
+    known {!Xorshift128.state} and observed player blinks, finds the first and
+    last blink advances and bounds the Pokemon model's next blink time.
 
-    Given a known {!Xorshift128.state} (for instance one recovered from player
-    blinks at a Ramanas Park pedestal) and a short sequence of observed player
-    blinks inside a chamber with one spawned 3D Pokemon model, finds the exact
-    advance of the first and last observed player blinks and bounds the Pokemon
-    model's next blink time.
-
-    Implements the [1PK] re-identification design in
-    [docs/design/BDSP-Static-Legendary-RNG.md] (§1.3, carried over from
-    [https://github.com/dayfine/Arduino-Source/pull/782]), extending
-    {!State_reidentifier} (ported from upstream
-    [https://github.com/PokemonAutomation/Arduino-Source]
-    [SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateReidentifier.{h,cpp}]).
-    Handles player tick period drift (fitting the period from the blinks when
-    omitted), arbitrary initial Pokemon blink phases, order-swap branching when
-    a player tick and Pokemon blink may swap, and frame-drop uncertainty
-    (optional blink types and unknown player ticks). *)
+    Implements [docs/design/bdsp/BDSP-Static-Legendary-RNG.md] (§1.3,
+    dayfine/Arduino-Source#782), extending {!State_reidentifier} (upstream
+    [PokemonBDSP_StateReidentifier.{h,cpp}]). *)
 
 type player_blink = {
   seconds : float;  (** Seconds elapsed (first blink is the origin). *)

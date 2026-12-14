@@ -83,7 +83,12 @@ let until_sale (plan : Pokemon_engine.Plan.t) =
     | (e : Pokemon_engine.Plan.event) :: rest ->
         if e.way = Some "mart_sell" then [ e ] else e :: take rest
   in
-  let events = take plan.checkpoint.events in
+  let resolved =
+    Pokemon_engine.Plan.resolve_branches
+      ~flag_holds:(Frlg_actions.Skip_conditions.option_holds Run_options.none)
+      plan.checkpoint.events
+  in
+  let events = take resolved in
   { plan with checkpoint = { plan.checkpoint with events } }
 
 let is_money = function

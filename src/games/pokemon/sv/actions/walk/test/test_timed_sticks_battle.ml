@@ -191,6 +191,7 @@ let fake_console ~start_deg ~battle_after_ms =
           ~log;
       read_pokecenter_icons = (fun () -> []);
       read_fast_travel_icons = (fun () -> []);
+      read_map_window = (fun () -> None);
       read_ride = (fun () -> None);
       read_orthworm = unexpected "Orthworm read";
       read_gym_icon = unexpected "Gym icon read";

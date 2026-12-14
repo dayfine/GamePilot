@@ -1,8 +1,8 @@
 (** Absolute PC box numbering for the box census ({!Box_census}): finds the
     unique walked box whose title wallpaper is Stars (Box 1,
-    docs/design/FRLG-Shiny-Living-Dex.md), numbers all 14 boxes from it, and
-    cross-checks every uniquely identifiable box title against the numbering.
-    Pure; new, not in the fork. *)
+    docs/design/frlg/FRLG-Shiny-Living-Dex.md), numbers all 14 boxes from it,
+    and cross-checks every uniquely identifiable box title against the
+    numbering. Pure; new, not in the fork. *)
 
 type box_obs = {
   walked : int;  (** Walk order (0..13). *)

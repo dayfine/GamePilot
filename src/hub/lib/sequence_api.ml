@@ -94,16 +94,29 @@ and visit_entry ~rel_prefix dir name =
   else if has_suffix name seq_suffix then [ (rel, full) ]
   else []
 
+let game_of_steps (steps : F.step_spec list) =
+  List.find_map
+    (fun (s : F.step_spec) ->
+      Option.map
+        (fun (p : Program_registry.t) -> (p.game.game_id, p.game.game_name))
+        (Program_registry.find s.program))
+    steps
+
 let catalog_entry_result (rel, full) =
   let* seq = F.load full in
   let* decls = E.declared_options seq in
   let steps = List.map (fun (s : F.step_spec) -> `String s.program) seq.steps in
+  let game_id, game_name =
+    Option.value (game_of_steps seq.steps) ~default:("", "")
+  in
   Ok
     (`Assoc
        [
          ("id", `String seq.id);
          ("title", `String seq.title);
          ("file", `String rel);
+         ("game_id", `String game_id);
+         ("game_name", `String game_name);
          ("steps", `List steps);
          ("options", `List (List.map Ui_api.option_json decls));
        ])

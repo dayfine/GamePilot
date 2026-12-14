@@ -143,6 +143,7 @@ let fake_game_steps ?(clock = ref 0.) ?(fled = ref None) frames =
                   });
               read_pokecenter_icons = (fun () -> []);
               read_fast_travel_icons = (fun () -> []);
+              read_map_window = (fun () -> None);
               submit;
               now = (fun () -> !clock);
               failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
