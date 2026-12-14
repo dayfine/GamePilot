@@ -43,7 +43,8 @@ let execute_command ~log steps policy state fainted c cmd =
   | Ok Move_refused, Use_move m -> kept (refuse_move ~log state c m)
   | Ok Move_blocked, Use_move m -> kept (block_move ~log policy state c m)
   | Ok Switch_refused, Switch_to slot -> kept (refuse_switch ~log c slot)
-  | Ok Not_held, (Use_medicine item | Revive { item; _ }) ->
+  | Ok Not_held, (Use_medicine item | Use_battle_item item | Revive { item; _ })
+    ->
       log ("None of " ^ item ^ " left: not chosen again");
       kept c
   | Ok (Move_refused | Move_blocked | Switch_refused | Not_held), _ ->
@@ -51,11 +52,11 @@ let execute_command ~log steps policy state fainted c cmd =
       Either.Right (Failed { reason; summary = c.summary })
   | Error reason, _ -> Either.Right (Failed { reason; summary = c.summary })
 
-let handle_action_menu ~log steps policy fainted c state =
+let handle_action_menu ~log ~decide steps policy fainted c state =
   let c = observe_hp (score_status_turn ~log c state) state in
   let state = sync_state state fainted c in
   let c = note_status_gone ~log policy state c in
-  match Catch_policy.decide policy state with
+  match decide state with
   | Catch_state.Pause_for_user reason ->
       log ("Pausing: " ^ reason);
       Either.Right (Paused { reason; summary = c.summary })
@@ -87,7 +88,7 @@ let handle_forced_switch ~log steps policy fainted c fainted_slot =
           Either.Left (fainted, { c with summary })
       | Error reason -> Either.Right (Failed { reason; summary = c.summary }))
 
-let step ~log steps policy fainted c (ev : (event, string) result) =
+let step ~log ~decide steps policy fainted c (ev : (event, string) result) =
   match ev with
   | Error reason -> Either.Right (Failed { reason; summary = c.summary })
   | Ok Caught ->
@@ -108,13 +109,14 @@ let step ~log steps policy fainted c (ev : (event, string) result) =
       log ("Pausing on unexpected event: " ^ reason);
       Either.Right (Paused { reason; summary = c.summary })
   | Ok (Action_menu state) ->
-      handle_action_menu ~log steps policy fainted c state
+      handle_action_menu ~log ~decide steps policy fainted c state
   | Ok (Forced_switch { fainted_slot }) ->
       handle_forced_switch ~log steps policy fainted c fainted_slot
 
-let run ?(log = ignore) ?(fainted = []) steps policy =
+let run ?(log = ignore) ?(fainted = []) ?decide steps policy =
+  let decide = Option.value ~default:(Catch_policy.decide policy) decide in
   let rec loop fainted c =
-    match step ~log steps policy fainted c (steps.next_event ()) with
+    match step ~log ~decide steps policy fainted c (steps.next_event ()) with
     | Either.Left (fainted, c) -> loop fainted c
     | Either.Right outcome -> outcome
   in

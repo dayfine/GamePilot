@@ -86,7 +86,8 @@ let record_command policy state c = function
       in
       { c with summary }
   | Use_move m -> record_move policy state c m
-  | Pause_for_user _ -> { c with summary = bump_turn c.summary }
+  | Use_battle_item _ | Run_away | Pause_for_user _ ->
+      { c with summary = bump_turn c.summary }
 
 let merge_fainted state_fainted tracked =
   List.fold_left
@@ -133,7 +134,9 @@ let after_heal policy (state : Catch_state.t) c = function
   | Use_move m when Role_moves.wall_heal policy state m ->
       { c with hits = Member_hits.healed c.hits ~slot:state.active_slot }
   | Revive { slot; _ } -> { c with hits = Member_hits.healed c.hits ~slot }
-  | Use_move _ | Switch_to _ | Throw_ball _ | Pause_for_user _ -> c
+  | Use_move _ | Switch_to _ | Throw_ball _ | Use_battle_item _ | Run_away
+  | Pause_for_user _ ->
+      c
 
 (* What the last status move did ({!Status_turn.score}). *)
 let score_status_turn ~log c (state : Catch_state.t) =

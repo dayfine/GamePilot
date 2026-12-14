@@ -229,6 +229,8 @@ let execute_command ~log battle (use_medicine, use_revive) cfg tr = function
   | CS.Use_medicine name -> execute_medicine ~log use_medicine tr name
   | CS.Revive { item; slot } -> execute_revive ~log use_revive tr ~item ~slot
   | CS.Heal_active -> Error "FRLG heals by name (medicines): nothing pressed"
+  | CS.Use_battle_item _ | CS.Run_away ->
+      Error "FRLG's catch does not run or use battle items yet: nothing pressed"
   | CS.Pause_for_user _ -> Ok CR.Done
 
 let send_in ~log (battle : _ B.game_steps) tr slot =
