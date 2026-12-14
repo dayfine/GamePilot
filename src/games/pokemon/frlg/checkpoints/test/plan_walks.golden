@@ -453,8 +453,6 @@ column_1_down_to_wall: not walked: no start pose: row_5_to_wall (legs) was not w
 onto_column_2: not walked: no start pose: column_1_down_to_wall (legs) was not walked
 column_2_to_wall: not walked: no start pose: onto_column_2 (legs) was not walked
 out_of_gym: not walked: no start pose: column_2_to_wall (legs) was not walked
-below_yard_tree: ok, on CeladonCity (40, 36) north
-celadon_below_center [then]: ok, on CeladonCity (48, 12) north
 celadon_below_center: ok, on CeladonCity (48, 12) north
 == autostory/plans/15.01-celadon-to-saffron.plan.json
 to_gate_wall: ok, on Route7 (15, 11) north
@@ -1379,4 +1377,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1156 route events: 1000 ok, 30 failed, 126 not walked
+== 1154 route events: 998 ok, 30 failed, 126 not walked

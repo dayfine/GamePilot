@@ -1088,8 +1088,6 @@ beside_inner_tree: dropped turn tap: 1 variants, 0 fail
 below_erika: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity_Gym (6, 5) east, not the target
 == autostory/plans/14.04b-celadon-gym-out-heal.plan.json
 below_lori: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity_Gym (6, 5) west, reckoned on CeladonCity_Gym (5, 5) west
-below_yard_tree: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity (38, 36) north, reckoned on CeladonCity (40, 36) north
-celadon_below_center [then]: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on CeladonCity (50, 30) north, reckoned on CeladonCity (48, 12) north
 celadon_below_center: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity (48, 12) south, not the target
 == autostory/plans/15.01-celadon-to-saffron.plan.json
 to_gate_wall: late warp fade: 1 variants, 0 fail
@@ -3713,6 +3711,6 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == slow fade-in after every warp: 418 variants, 0 fail, on 0 route events
 == warp no-op once: 581 variants, 41 fail, on 32 route events
 == warp no-op: 581 variants, 0 fail, on 0 route events
-== dropped turn tap: 2165 variants, 1009 fail, on 647 route events
+== dropped turn tap: 2160 variants, 1006 fail, on 645 route events
 == wild battle, flash seen late: 1022 variants, 140 fail, on 52 route events
 == wild battle seen after a hold to a wall: 318 variants, 66 fail, on 44 route events

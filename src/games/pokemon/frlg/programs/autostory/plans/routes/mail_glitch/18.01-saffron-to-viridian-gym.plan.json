@@ -6,13 +6,13 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Mail Glitch route: starts at Cinnabar's nurse (where 14.02b ends after Blaine), walks outside, Flies to Viridian City, and enters Viridian Gym."
+    "notes": "Mail Glitch route: starts at Celadon's nurse (where 14.04b ends after Erika), walks outside, Flies to Viridian City, and enters Viridian Gym."
   },
   "checkpoint": {
     "id": "18.01-saffron-to-viridian-gym",
-    "title": "Cinnabar to Viridian Gym: Fly, Warren",
+    "title": "Celadon to Viridian Gym: Fly, Warren",
     "start": {
-      "map": "CinnabarIsland_PokemonCenter_1F",
+      "map": "CeladonCity_PokemonCenter_1F",
       "tiles": [
         [7, 4]
       ],
@@ -20,19 +20,15 @@
     },
     "events": [
       {
-        "id": "cinnabar_outside",
+        "id": "celadon_outside",
         "kind": "route",
         "action": "run",
         "args": {
           "target": {
-            "map": "CinnabarIsland",
-            "tiles": [
-              [14, 12]
-            ],
-            "facing": "south"
+            "place": "celadon_center_outside"
           }
         },
-        "why": "out of Cinnabar's Center onto the street below its door: Fly works outdoors only"
+        "why": "out of Celadon's Center onto the street below its door: Fly works outdoors only"
       },
       {
         "id": "fly_viridian",

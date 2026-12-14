@@ -112,62 +112,21 @@
         "why": "east along row 18 and out of the gym's door onto Celadon City below it (11, 31): Fly works outdoors only"
       },
       {
-        "id": "leave_celadon_gym_yard_branch",
-        "kind": "branch",
-        "when": "option:starter=charmander",
-        "then": [
-          {
-            "id": "below_yard_tree",
-            "kind": "route",
-            "action": "run",
-            "args": {
-              "target": {
-                "map": "CeladonCity",
-                "tiles": [
-                  [40, 36]
-                ],
-                "facing": "north"
-              }
-            },
-            "why": "south over the yard ledge and east to below the regrown yard tree (40, 35)"
-          },
-          {
-            "id": "cut_yard_tree",
-            "kind": "game_action",
-            "action": "cut_tree",
-            "args": {
-              "direction": "north"
-            },
-            "declared_after": {
-              "map": "CeladonCity",
-              "tiles": [
-                [40, 35]
-              ],
-              "facing": "north"
-            },
-            "why": "Oddish cuts the regrown yard tree; step north onto its tile"
-          }
-        ],
-        "else": [
-          {
-            "id": "fly_celadon",
-            "kind": "game_action",
-            "action": "fly",
-            "args": {
-              "town": "CeladonCity",
-              "slot": 4
-            },
-            "declared_after": {
-              "map": "CeladonCity",
-              "tiles": [
-                [48, 12]
-              ],
-              "facing": "south"
-            },
-            "why": "the Pidgey flies to Celadon City, landing below the Pokemon Center's door (48, 11) on its heal spot (pokefirered heal_locations.json, HEAL_LOCATION_CELADON_CITY), as 14.03; the yard's tree (40, 35), grown back, is left standing"
-          }
-        ],
-        "why": "Charmander fights Erika before getting HM02 Fly, so it cuts the gym yard tree to reach Celadon Center"
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "CeladonCity",
+          "slot": 4
+        },
+        "declared_after": {
+          "map": "CeladonCity",
+          "tiles": [
+            [48, 12]
+          ],
+          "facing": "south"
+        },
+        "why": "the Pidgey flies to Celadon City, landing below the Pokemon Center's door (48, 11) on its heal spot (pokefirered heal_locations.json, HEAL_LOCATION_CELADON_CITY), as 14.03; the yard's tree (40, 35), grown back, is left standing"
       },
       {
         "id": "celadon_below_center",

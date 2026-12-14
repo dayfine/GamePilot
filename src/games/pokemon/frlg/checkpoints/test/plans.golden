@@ -1165,7 +1165,7 @@ postconditions:
 none
 no repeat
 == autostory/plans/14.03-celadon-gym-to-erika.plan.json
-frlg 14.03-celadon-gym-to-erika from CinnabarIsland_PokemonCenter_1F (7, 4) north: 5 route, 4 game_action, 5 legs, 2 step, 2 battle
+frlg 14.03-celadon-gym-to-erika from CinnabarIsland_PokemonCenter_1F (7, 4) north: 5 route, 3 game_action, 5 legs, 2 step, 2 battle, 1 branch
 cinnabar_outside: [run] route to CinnabarIsland (14, 12) south
 fly_celadon: [fly] game_action {"town":"CeladonCity","slot":4} => CeladonCity (48, 12) south
 above_gym_tree: [run] route to CeladonCity (40, 34) south
@@ -1175,7 +1175,7 @@ below_gym_gap: [taps] legs east 7
 below_tamia_line: [run] route to CeladonCity_Gym (2, 11) north
 tamia_line: [trainer_line] step north
 tamia: battle => CeladonCity_Gym (2, 10) north
-rare_candies_lead: [use_item] game_action {"item":"rare-candy","count":2}
+rare_candies_lead_branch: branch when option:use_mail_glitch=true { then: []; else: [rare_candies_lead: [use_item] game_action {"item":"rare-candy","count":2}] }
 column_1_west: [taps] legs west 1
 column_1_to_wall: [run] legs north 5
 beside_inner_tree: [taps] legs east 1
@@ -1198,14 +1198,14 @@ postconditions:
 none
 no repeat
 == autostory/plans/14.04b-celadon-gym-out-heal.plan.json
-frlg 14.04b-celadon-gym-out-heal from CeladonCity_Gym (6, 5) north: 5 legs, 2 route, 1 branch, 1 game_action, 1 heal
+frlg 14.04b-celadon-gym-out-heal from CeladonCity_Gym (6, 5) north: 5 legs, 2 route, 2 game_action, 1 heal
 below_lori: [taps] legs west 1
 row_5_to_wall: [taps] legs west 4 => CeladonCity_Gym (1, 5) west
 column_1_down_to_wall: [run] legs south 5
 onto_column_2: [taps] legs east 1
 column_2_to_wall: [run] legs south 8
 out_of_gym: [run] route to CeladonCity (11, 31) south
-leave_celadon_gym_yard_branch: branch when option:starter=charmander { then: [below_yard_tree: [run] route to CeladonCity (40, 36) north; cut_yard_tree: [cut_tree] game_action {"direction":"north"} => CeladonCity (40, 35) north]; else: [fly_celadon: [fly] game_action {"town":"CeladonCity","slot":4} => CeladonCity (48, 12) south] }
+fly_celadon: [fly] game_action {"town":"CeladonCity","slot":4} => CeladonCity (48, 12) south
 celadon_below_center: [run] route to CeladonCity (48, 12) north
 celadon_nurse: [center_enter] game_action {} => CeladonCity_PokemonCenter_1F (7, 4) north
 heal_celadon: heal

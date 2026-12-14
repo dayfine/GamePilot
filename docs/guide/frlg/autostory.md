@@ -163,7 +163,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: e4345d7b9ac9 -->
+<!-- plans: aba013b3ab5a -->
 <!-- /generated -->
 
 ## When it stops
