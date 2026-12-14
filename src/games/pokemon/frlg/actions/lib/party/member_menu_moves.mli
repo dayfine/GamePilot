@@ -5,7 +5,8 @@
     ([PartyMemberMenu], [read_party_member_menu()]). Unlike the fork, the rows
     are counted ({!Frlg_readers.Member_menu.rows}), not told by their blue, and
     each name is matched in the game's font ({!Frlg_text.Member_menu_lines}),
-    not OCR'd; English only, as the fork. *)
+    not OCR'd; English only, as the fork. A lone member's menu has no SWITCH
+    row; {!read} tells by reading that row's name. *)
 
 type t = {
   field_moves : string option list;
@@ -24,9 +25,11 @@ val row_of : t -> string -> int option
 val all_read : t -> bool
 (** Every field move's name was read. *)
 
-val of_rows : rows:int -> name:(int -> string option) -> t
+val of_rows : switch:bool -> rows:int -> name:(int -> string option) -> t
 (** The menu of [rows] rows, each field move's row (counted up from CANCEL's 0,
-    as {!Frlg_text.Member_menu_lines.row}) named by [name]. *)
+    as {!Frlg_text.Member_menu_lines.row}) named by [name]. [switch]: the menu
+    has a SWITCH row; a lone member's has none (pokefirered
+    [SetPartyMonFieldSelectionActions]). *)
 
 val read : unit -> t option
 (** The member's menu on the latest frame, its field moves' names read; [None]
