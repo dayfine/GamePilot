@@ -1,3 +1,5 @@
+(* Tests Mining_grid probe layout, crack-meter decoding, and tool-state classification. *)
+
 open Bdsp_readers
 open Bdsp_underground
 

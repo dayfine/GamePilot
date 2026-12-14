@@ -1,3 +1,5 @@
+(* Tests Mining_solver grid excavation heuristics, tool choice, and bail-out logic. *)
+
 open Bdsp_underground
 
 let fail msg =
