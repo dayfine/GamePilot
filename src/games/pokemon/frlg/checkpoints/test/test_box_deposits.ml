@@ -34,7 +34,10 @@ let deposit_any species =
 type slot = Frlg_actions.Living_dex_plan.slot = { box : int; pos : int }
 [@@deriving show]
 
-type target = Frlg_actions.Deposit_target.t = Slot of slot | Living_dex
+type target = Frlg_actions.Deposit_target.t =
+  | Slot of slot
+  | Living_dex
+  | Living_dex_if_free
 [@@deriving show]
 
 type deposit = Box_deposits.deposit = {
