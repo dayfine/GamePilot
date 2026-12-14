@@ -27,6 +27,9 @@ type counters = {
   status_blocks : int;  (** Status moves blocked so far. *)
   hits : Member_hits.seen;  (** HP seen and the largest hits taken. *)
   ko_risk_spent : float;  (** {!Chip_choice.spend}'s running total. *)
+  ran_from : float option * Catch_state.foe_status option;
+      (** The foe's HP and status where the last {!Catch_state.Run_away} was
+          chosen. *)
 }
 (** The tally of one battle. *)
 

@@ -20,6 +20,13 @@ type summary = Catch_runner.summary = {
 }
 [@@deriving test_matcher, show]
 
+type foe_status = Catch_state.foe_status =
+  | Healthy
+  | Asleep
+  | Paralyzed
+  | Other_status
+[@@deriving show]
+
 (* In a module of its own, so its constructors do not shadow
    [Catch_runner.event]'s. *)
 module Outcome = struct
@@ -30,6 +37,11 @@ module Outcome = struct
     | Foe_fainted of summary
     | Paused of { reason : string; summary : summary }
     | Failed of { reason : string; summary : summary }
+    | Got_away of {
+        summary : summary;
+        foe_hp_ratio : float option;
+        foe_status : foe_status option;
+      }
   [@@deriving show]
 end
 
@@ -385,6 +397,25 @@ let test_caller_decide _ =
   assert_that (recorded ())
     (are_actions ~msg:"item then run"
        [ Cmd (Use_battle_item "x-accuracy"); Cmd Run_away ])
+
+(* RUN, then "Got away safely!": the outcome keeps the foe's HP and status
+   read where RUN was chosen. *)
+let test_got_away _ =
+  let asleep =
+    menu ~active_slot:1 ~active_hp:(Some 0.9) ~foe_hp:(Some 0.4)
+      ~foe_status:(Some Catch_state.Asleep) ()
+  in
+  let steps, recorded = fake_game_steps [ asleep; Catch_runner.Got_away ] in
+  assert_that
+    (Catch_runner.run ~decide:(fun _ -> Catch_state.Run_away) steps dex_policy)
+    (is_outcome ~msg:"got away, the foe as read"
+       (Catch_runner.Got_away
+          {
+            summary = { turns = 1; balls_thrown = 0; switches = 0; heals = 0 };
+            foe_hp_ratio = Some 0.4;
+            foe_status = Some Catch_state.Asleep;
+          }));
+  assert_that (recorded ()) (are_actions ~msg:"run" [ Cmd Run_away ])
 
 let test_limits_and_unexpected _ =
   let m =
@@ -984,6 +1015,7 @@ let () =
            >:: test_terminal_no_balls_and_foe_ended;
            "limits_and_unexpected" >:: test_limits_and_unexpected;
            "caller decide: X item, then RUN" >:: test_caller_decide;
+           "RUN then got away: the foe as read" >:: test_got_away;
            "lead_tank_chip_then_false_swipe_and_balls"
            >:: test_lead_tank_chip_then_false_swipe_and_balls;
            "regression_fainted_swiper_and_status_pp"

@@ -2,9 +2,9 @@
     {!Pokemon_battle.Battle.game_steps} and {!Frlg_readers.Battle_hud}.
     GamePilot's own module (not in the fork).
 
-    It never runs from a battle, answers YES to "Use next POKéMON?" so it never
-    flees after a faint, and pauses on a level-up, move to learn, evolution or
-    timeout. A ball counts as a catch only on the nickname question
+    It runs only when told ({!Pokemon_catch.Catch_state.Run_away}), answers YES
+    to "Use next POKéMON?", and pauses on a level-up, move to learn, evolution
+    or timeout. A ball counts as a catch only on the nickname question
     ({!Battle_catch_end}). Its policies are {!Catch_policies}. *)
 
 type bag_layout = {

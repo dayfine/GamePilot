@@ -45,6 +45,8 @@ type tracker = {
   mutable turns : int;
   mutable balls_thrown : int;
   mutable last_action_was_throw : bool;
+  (* RUN chosen and no action menu since: the battle's end is a getaway. *)
+  mutable ran : bool;
   mutable pending_event : CR.event option;
   (* Each medicine's count as last read; [None] until the bag reads it. *)
   mutable medicine_counts : (string * int option) list;
@@ -80,6 +82,7 @@ let rec next_live_event ~log (battle : _ B.game_steps) cfg tr =
   match battle.next_event ~timeout_ms:cfg.event_timeout_ms with
   | B.Action_menu ->
       tr.last_action_was_throw <- false;
+      tr.ran <- false;
       let state = state_of_frame tr (Effects.read ()) in
       log (Battle_catch_state.describe state);
       Ok (CR.Action_menu state)
@@ -91,6 +94,7 @@ let rec next_live_event ~log (battle : _ B.game_steps) cfg tr =
   (* A catch only on the nickname question held (Battle_catch_end). *)
   | (B.Battle_over | B.Move_learn) when tr.last_action_was_throw ->
       Ok (tr.catch_end ~balls_thrown:tr.balls_thrown)
+  | B.Battle_over when tr.ran -> Ok CR.Got_away
   | B.Battle_over -> Ok CR.Foe_ended
   | (B.Timed_out | B.Stalled _) as ev ->
       Ok (CR.Unexpected (B.event_name ev ^ " waiting for FRLG battle event"))
@@ -188,6 +192,20 @@ let execute_medicine ~log use_medicine tr name =
   tr.last_action_was_throw <- false;
   medicine_outcome ~log tr name (use_medicine name)
 
+(* An X item from the battle's Items pocket goes on the member on the field
+   with no party list (Checkpoint_battles.use_bag_item, as setup battles use
+   them); none held leaves the action menu with no turn used. *)
+let execute_battle_item ~log tr name =
+  log ("FRLG catch: Bag -> " ^ name);
+  tr.last_action_was_throw <- false;
+  match Checkpoint_battles.use_bag_item ~log ~needs_party:false [ name ] with
+  | Some _ ->
+      tr.turns <- tr.turns + 1;
+      Ok CR.Done
+  | None ->
+      log ("FRLG catch: no " ^ name ^ " in the Items pocket");
+      Ok CR.Not_held
+
 (* A revive on the fainted member's row of the battle's party list, which is
    in battle order; the member stays off the field. *)
 let execute_revive ~log use_revive tr ~item ~slot =
@@ -200,6 +218,17 @@ let execute_revive ~log use_revive tr ~item ~slot =
       tr.last_action_was_throw <- false;
       medicine_outcome ~log tr item (use_revive ~row:(idx + 1) item)
 
+(* RUN ({!Frlg_battle.Battle_steps}' [run], as the roamer search flees wild
+   ones): "Got away safely!" ends the battle; a refusal brings the action
+   menu back. *)
+let execute_run ~log (battle : _ B.game_steps) tr =
+  log "FRLG catch: RUN";
+  tr.last_action_was_throw <- false;
+  battle.run ();
+  tr.ran <- true;
+  tr.turns <- tr.turns + 1;
+  Ok CR.Done
+
 let done_ = Result.map (fun () -> CR.Done)
 
 let execute_command ~log battle (use_medicine, use_revive) cfg tr = function
@@ -208,9 +237,9 @@ let execute_command ~log battle (use_medicine, use_revive) cfg tr = function
   | CS.Throw_ball name -> done_ (execute_throw ~log battle cfg tr name)
   | CS.Use_medicine name -> execute_medicine ~log use_medicine tr name
   | CS.Revive { item; slot } -> execute_revive ~log use_revive tr ~item ~slot
+  | CS.Use_battle_item name -> execute_battle_item ~log tr name
   | CS.Heal_active -> Error "FRLG heals by name (medicines): nothing pressed"
-  | CS.Use_battle_item _ | CS.Run_away ->
-      Error "FRLG's catch does not run or use battle items yet: nothing pressed"
+  | CS.Run_away -> execute_run ~log battle tr
   | CS.Pause_for_user _ -> Ok CR.Done
 
 let send_in ~log (battle : _ B.game_steps) tr slot =
@@ -241,6 +270,7 @@ let make ?battle ?use_medicine ?use_revive ?catch_end ?(log = ignore) cfg :
       turns = 0;
       balls_thrown = 0;
       last_action_was_throw = false;
+      ran = false;
       pending_event = None;
       medicine_counts = List.map (fun name -> (name, None)) cfg.medicines;
       catch_end;

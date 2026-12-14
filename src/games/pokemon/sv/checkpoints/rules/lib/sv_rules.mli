@@ -24,6 +24,9 @@ module Mart_order = Mart_order
 module Glide = Glide
 (** {!Glide}: one glide's turn, jump, glider press and forward hold. *)
 
+module Transfer_zone = Transfer_zone
+(** {!Transfer_zone}: the box slots a team crosses through to and from HOME. *)
+
 (** Where the player stands: a zone ({!Engine_rules.Zone_pose}). *)
 module Pose :
   Engine_rules.POSE

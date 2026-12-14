@@ -3586,6 +3586,30 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/97-switch-dunsparce.plan.json
+frlg 97-switch-dunsparce from anywhere outdoors: 9 game_action, 8 route, 1 heal
+dunsparce.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+dunsparce.off_aide_row: [run] route to VermilionCity (15, 8) south
+dunsparce.east_on_row_8: [run] route to VermilionCity (24, 8) east
+dunsparce.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+dunsparce.sail_out: [ferry] game_action {"to":"ThreeIsland"} => ThreeIsland_Harbor (8, 5) south
+dunsparce.to_spot: [run] route to ThreeIsland_Port (34, 7) east fighting trainers
+dunsparce.save_before: [save_game] game_action {}
+dunsparce.catch: [wild_rng] game_action {"method":"grass","species":"dunsparce","location":"three_isle_port"} time_limit_s 3600
+dunsparce.save_catch: [save_game] game_action {}
+dunsparce.fly_island: [fly] game_action {"town":"ThreeIsland"} => ThreeIsland (14, 28) south
+dunsparce.to_harbor: [run] route to ThreeIsland_Harbor (8, 5) south
+dunsparce.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+dunsparce.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+dunsparce.evolve: [evolve_catch] game_action {"species":"dunsparce"} time_limit_s 1200
+dunsparce.deposit: [pc_deposit] game_action {"species":["dunsparce"],"evolved":true,"to":"living_dex_if_free"}
+dunsparce.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+dunsparce.heal: heal
+dunsparce.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_collection/plans/98-switch-murkrow.plan.json
 frlg 98-switch-murkrow from anywhere outdoors: 12 game_action, 9 route, 1 heal
 murkrow.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity

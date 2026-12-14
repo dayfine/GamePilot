@@ -6,6 +6,7 @@ type event =
   | Foe_ended
   | Foe_fainted
   | Battle_lost
+  | Got_away
   | Unexpected of string
 
 type executed = Done | Move_refused | Move_blocked | Switch_refused | Not_held
@@ -30,6 +31,11 @@ type outcome =
   | Foe_fainted of summary
   | Paused of { reason : string; summary : summary }
   | Failed of { reason : string; summary : summary }
+  | Got_away of {
+      summary : summary;
+      foe_hp_ratio : float option;
+      foe_status : Catch_state.foe_status option;
+    }
 
 let empty_summary = Catch_counters.empty_summary
 
@@ -105,6 +111,10 @@ let step ~log ~decide steps policy fainted c (ev : (event, string) result) =
       Either.Right (Foe_fainted c.summary)
   | Ok Battle_lost ->
       Either.Right (Failed { reason = "battle lost"; summary = c.summary })
+  | Ok Got_away ->
+      log "Got away safely";
+      let foe_hp_ratio, foe_status = c.ran_from in
+      Either.Right (Got_away { summary = c.summary; foe_hp_ratio; foe_status })
   | Ok (Unexpected reason) ->
       log ("Pausing on unexpected event: " ^ reason);
       Either.Right (Paused { reason; summary = c.summary })
