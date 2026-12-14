@@ -159,6 +159,8 @@ module Action = struct
         limit_ms : int;
       }
     | Mart of Mart_order.t
+    | Box_deposit of Transfer_zone.t
+    | Box_withdraw of Transfer_zone.t
 
   let list_text label words =
     match words with
@@ -184,6 +186,12 @@ module Action = struct
     Printf.sprintf "star_barrage (%s; wait %dms, end %dms)"
       (String.concat ", " (List.map Barrage_step.to_string steps))
       lets_go_wait_ms end_wait_ms
+
+  let box_text action (zone : Transfer_zone.t) =
+    Printf.sprintf "%s (%s, %d slots)"
+      (match action with Box_deposit _ -> "box_deposit" | _ -> "box_withdraw")
+      (Transfer_zone.to_string zone)
+      zone.count
 
   let to_string = function
     | Opening_movie -> "opening_movie"
@@ -234,6 +242,7 @@ module Action = struct
         Printf.sprintf "mash_until_white_triangle %s (limit %dms)"
           (button_name button) limit_ms
     | Mart order -> Mart_order.to_string order
+    | (Box_deposit zone | Box_withdraw zone) as a -> box_text a zone
 end
 
 module Postconditions = struct

@@ -1,0 +1,27 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "no AutoStory checkpoint: the game side of the HOME team transfer (Sv_actions.Box_party_moves)",
+    "notes": "Starts on the in-game box screen (X, then Boxes), any box, the cursor anywhere. Moves the team through the transfer zone, box 31's top row, the slots HOME takes from or drops into. Edit count, box or row for another zone. Run with --no-save-after-pass; save after leaving the box screen."
+  },
+  "checkpoint": {
+    "id": "99.91-box-withdraw",
+    "title": "Box withdraw: the team through the transfer zone (box 31, row 0)",
+    "events": [
+      {
+        "id": "box_withdraw",
+        "kind": "box_withdraw",
+        "why": "box 31 row 0 slots 0-4 onto the end of the party; the zone must read filled first and empty after",
+        "args": {
+          "count": 5,
+          "box": 31,
+          "row": 0
+        }
+      }
+    ]
+  }
+}
