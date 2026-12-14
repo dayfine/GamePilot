@@ -1,8 +1,10 @@
 (** Game-agnostic state, policy, and command types for automated Pokémon
     catching.
 
-    The command type intentionally omits a [Run] constructor so a catch policy
-    can never flee from a target encounter. *)
+    {!Catch_policy.decide} never chooses {!Run_away} or {!Use_battle_item}: a
+    catch policy never flees from a target encounter. Only a caller's own
+    decision does ({!Catch_runner.run}'s [decide]), as a roamer's bank runs once
+    the foe is asleep. *)
 
 (** Observed major status condition on the wild foe. *)
 type foe_status =
@@ -254,7 +256,7 @@ val default_policy : policy
     roles, chip plan or items, ["poke-ball"], 60 balls, 80 turns, foe HP target
     0.15 re-chipped above 0.35, no status reapplied, no send-in order. *)
 
-(** Action chosen at a battle action menu. Intentionally has no [Run] case. *)
+(** Action chosen at a battle action menu. *)
 type command =
   | Use_move of int  (** Use the 1-based move slot of the active member. *)
   | Switch_to of int  (** Switch to the 1-based party slot. *)
@@ -265,6 +267,13 @@ type command =
   | Revive of { item : string; slot : int }
       (** Use the named revive from the Bag on the fainted party [slot]: one
           turn, the member stays off the field. *)
+  | Use_battle_item of string
+      (** Use the named battle item (an X item) from the Bag on the member on
+          the field: one turn, no party list. Never chosen by
+          {!Catch_policy.decide}, only by a caller's own [decide]. *)
+  | Run_away
+      (** RUN from the battle: never chosen by {!Catch_policy.decide}, only by a
+          caller's own [decide] ({!Catch_runner.run}). *)
   | Pause_for_user of string
       (** Stop automation safely and hand control back to the player: only at
           [max_turns] or [max_balls]. *)

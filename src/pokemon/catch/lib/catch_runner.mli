@@ -95,9 +95,11 @@ val empty_summary : summary
 val run :
   ?log:(string -> unit) ->
   ?fainted:int list ->
+  ?decide:(Catch_state.t -> Catch_state.command) ->
   game_steps ->
   Catch_state.policy ->
   outcome
-(** Run the catch loop until a terminal {!outcome} is reached. [fainted] (none
-    by default) lists party slots already fainted when the loop starts, as on a
-    catcher restarted mid-battle. *)
+(** Run the catch loop until a terminal {!outcome}. [fainted] (none by default):
+    party slots fainted already, as on a restarted catcher. [decide] (default
+    {!Catch_policy.decide} [policy]) chooses at each action menu, e.g. to run
+    from a roamer once asleep; [policy] still picks the send-ins. *)
