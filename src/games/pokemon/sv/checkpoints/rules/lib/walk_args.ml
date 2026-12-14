@@ -45,6 +45,7 @@ type until =
   | Dialog_race of { mode : mode; stick : float * float }
   | Dialog_if_any
   | Enter_door
+  | Area_change
   | Talk_probe
   | Battle
   | Orthworm_in_sight
@@ -62,6 +63,15 @@ type t = {
   until : until option;
   wild : wild;
 }
+
+let default =
+  {
+    by = On_foot;
+    recenter = false;
+    path = Legs [];
+    until = None;
+    wild = Fight None;
+  }
 
 let travel_name = function
   | On_foot -> "on_foot"
@@ -115,6 +125,7 @@ let until_words = function
       [ Printf.sprintf "until dialog_race(%.1f,%.1f)" x y; mode_name mode ]
   | Some Dialog_if_any -> [ "until dialog_if_any" ]
   | Some Enter_door -> [ "until enter_door" ]
+  | Some Area_change -> [ "until area_change" ]
   | Some Talk_probe -> [ "until talk_probe" ]
   | Some Battle -> [ "until battle" ]
   | Some Orthworm_in_sight -> [ "until orthworm_in_sight" ]

@@ -22,9 +22,9 @@ let build_policy ~ball_name ~max_balls ~max_turns ~foe_hp_rechip ~heavy_chipper
     (s : party_slots) : CS.policy =
   let f = default_hp_floor in
   {
+    CS.default_policy with
     status_setter =
       Some { slot = s.status_setter; move_slot = s.status_move; hp_floor = f };
-    setup = None;
     heavy_chipper;
     false_swiper =
       Some
@@ -37,21 +37,15 @@ let build_policy ~ball_name ~max_balls ~max_turns ~foe_hp_rechip ~heavy_chipper
     wall =
       Some { slot = s.wall; heal_move_slot = s.wall_heal_move; hp_floor = f };
     ball_name;
-    fallback_ball = None;
     max_balls;
     foe_hp_target = default_foe_target;
     foe_hp_rechip;
     reapply_status = true;
     max_turns;
     send_in_order = s.send_in_order;
-    fallback_status_setter = None;
     status_tries = Some CS.default_status_tries;
     heal_item = true;
-    medicines = [];
     heal_reserve = Some CS.default_heal_reserve;
-    lasting_status_move = None;
-    revives = [];
-    chip_plan = None;
   }
 
 let kyogre_policy ?(ball_name = default_ball_name)

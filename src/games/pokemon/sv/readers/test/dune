@@ -662,3 +662,16 @@
  (deps
   (glob_files fixtures/map_shift/*.pgm))
  (libraries ounit2 matchers gamepilot.sv_readers))
+
+(test
+ (name test_minimap_corridor)
+ (modules test_minimap_corridor)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))

@@ -29,6 +29,16 @@ val send_forward :
 (** The stick held forward for [hold_ms] by [by] (default on foot; a dash
     dashes), then released; nothing for a hold of 0 or less. *)
 
+val cut_after :
+  race:(Wire.command list -> stop:(Story_walk.screen -> bool) -> bool) ->
+  now:(unit -> float) ->
+  send:((Wire.command list -> unit) -> hold_ms:int -> unit) ->
+  hold_ms:int ->
+  int option
+(** [send]'s hold for [hold_ms] through [race], stopped (the stick let go) the
+    moment the overworld, once seen, goes: [Some] ms it ran before the stop,
+    [None] when it ran whole. *)
+
 val hold_measured :
   by:Sv_rules.Walk_args.travel ->
   race:(Wire.command list -> stop:(Story_walk.screen -> bool) -> bool) ->

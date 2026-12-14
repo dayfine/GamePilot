@@ -80,12 +80,53 @@ let from_first_to_pos (steps : M.game_steps) (to_ : P.slot) =
   M.hand_to steps ~box:to_.box ~from:(Box_hand.Slot 0)
     ~to_:(Box_hand.Slot to_.pos)
 
+(* Holding the member, the party shown, the hand on [slot]: A on each slot
+   until the menu offers PLACE. PKMN DATA shows the held member, not the slot
+   (pret TrySetDisplayMonData), so only the menu tells an empty slot. *)
+let rec to_free_party_slot (steps : M.game_steps) slot =
+  steps.press Wire.A;
+  let where = Printf.sprintf "party slot %d" slot in
+  match M.expect_place_menu steps ~where with
+  | Ok () -> Ok slot
+  | Error { code = "move_slot_occupied"; _ } when slot < party_slots ->
+      steps.press Wire.Down;
+      to_free_party_slot steps (slot + 1)
+  | Error { code = "move_slot_occupied"; _ } ->
+      fail "party_return_failed" "no party slot offered PLACE"
+  | Error _ as e -> e
+
+(* SHIFT refused on [to_], the slot PKMN DATA read as empty: the member goes
+   back to the party and the PC closes, so the caller can store it another
+   way. pret's HidePartyMenu compacted the party when it hid, so the first
+   empty slot is after the last member: the member is the party's last. *)
+let return_to_party ~log (steps : M.game_steps) species (to_ : P.slot)
+    (refused : Pokemon_engine.Failure.cause) =
+  let* () = M.from_pos_to_title steps ~box:to_.box to_.pos in
+  steps.press Wire.Up;
+  steps.press Wire.A;
+  let* slot = to_free_party_slot steps 1 in
+  steps.press Wire.A;
+  let where = Printf.sprintf "party slot %d" slot in
+  let* () =
+    M.expect_species steps ~cause:"move_place_unconfirmed" ~where species
+  in
+  steps.press Wire.B;
+  steps.press Wire.Up;
+  steps.close ();
+  log (Printf.sprintf "PC move: %s back to %s." species where);
+  Error { refused with detail = refused.detail ^ "; back in " ^ where }
+
 let place ~log (steps : M.game_steps) species (to_ : P.slot) =
   let where = slot_str to_ in
   steps.press Wire.B;
   let* () = from_first_to_pos steps to_ in
   steps.press Wire.A;
-  let* () = M.expect_place_menu steps ~where in
+  let* () =
+    match M.expect_place_menu steps ~where with
+    | Error ({ code = "move_slot_occupied"; _ } as refused) ->
+        return_to_party ~log steps species to_ refused
+    | placeable -> placeable
+  in
   steps.press Wire.A;
   let* () =
     M.expect_species steps ~cause:"move_place_unconfirmed" ~where species

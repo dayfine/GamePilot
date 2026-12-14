@@ -47,11 +47,15 @@ let member_to_string = function
 let member_keys =
   [ "species"; "sweeper"; "knock_off_species"; "recycle_species" ]
 
+(* One slug, or a list of them (a Day Care's two parents). *)
+let slugs ~where key args =
+  match J.find key args with
+  | Some (`List _ as l) -> J.strings (where ^ key) l
+  | _ -> Result.map Option.to_list (J.string_opt ~where key args)
+
 let named_species ~where args =
-  let+ named =
-    J.map_list (fun key -> J.string_opt ~where key args) member_keys
-  in
-  List.filter_map Fun.id named
+  let+ named = J.map_list (fun key -> slugs ~where key args) member_keys in
+  List.concat named
 
 let field_move_users =
   [

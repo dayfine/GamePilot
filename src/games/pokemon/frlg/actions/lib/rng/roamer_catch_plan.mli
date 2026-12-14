@@ -18,6 +18,9 @@ type t = {
       (** The foe's HP ratio above which the chip is used: 0.67 keeps a fixed
           100 damage off a Lv 50 roamer's last 150 HP. *)
   medicines : string list;  (** HP medicines for the catcher, by slug. *)
+  status_cures : string list;
+      (** Cures for the catcher's status, by slug ({!Catch_medicines}): Spark's
+          paralysis lets the roamer move first, and its Roar ends the battle. *)
 }
 (** One roamer catch: what is caught with what, and by whom. *)
 
@@ -30,8 +33,8 @@ val decode :
   (t, Pokemon_engine.Failure.cause) result
 (** ["catcher"], ["catcher_level"] (1-100), ["trap_move"], ["chip_move"],
     ["status_move"] (slugs), ["chip_above_percent"] (1-99, default 67), optional
-    ["medicines"], and {!Capture_plan.read}'s fields with [--options] applied.
-*)
+    ["medicines"] and ["status_cures"] ({!Catch_medicines}), and
+    {!Capture_plan.read}'s fields with [--options] applied. *)
 
 val moves : t -> string list -> (moves, string) result
 (** The slots of the plan's moves among the catcher's known moves, in order;

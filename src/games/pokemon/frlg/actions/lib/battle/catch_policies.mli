@@ -45,16 +45,29 @@ val default_phase2_slots : phase2_slots
 (** Default Phase 2 layout: Slot 1 Parasect with Spore (move 1) and False Swipe
     (move 2), send-in order [[1; 2; 3; 4]]. *)
 
+type bag = {
+  medicines : string list;  (** HP medicines by slug, in the order tried. *)
+  status_cures : string list;
+      (** Cures for our member's status by slug, in the order tried. *)
+  revives : string list;  (** Revives by slug, in the order tried. *)
+}
+(** What a Phase 1 catch may use from the battle's Bag
+    ({!Pokemon_catch.Catch_state.policy}'s [medicines], [status_cures] and
+    [revives]). *)
+
+val no_bag : bag
+(** No medicine, no status cure, no revive. *)
+
 val phase1_policy :
   ?ball_name:string ->
   ?max_balls:int ->
   ?max_turns:int ->
-  ?medicines:string list ->
+  ?bag:bag ->
   phase1_slots ->
   Pokemon_catch.Catch_state.policy
 (** Catch policy for the Phase 1 2-Pokémon catcher pair (Spore first, False
-    Swipe while asleep, optional sleeper wall, re-apply Spore on wake), with the
-    Bag's [medicines] (none by default) in the order tried. *)
+    Swipe while asleep, optional sleeper wall, re-apply Spore on wake), using
+    the [bag] ({!no_bag} by default). *)
 
 val phase2_policy :
   ?ball_name:string ->

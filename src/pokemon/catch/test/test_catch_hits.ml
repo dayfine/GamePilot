@@ -13,6 +13,8 @@ type command = Catch_state.command =
   | Heal_active
   | Use_medicine of string
   | Revive of { item : string; slot : int }
+  | Use_battle_item of string
+  | Run_away
   | Pause_for_user of string
 [@@deriving show]
 
@@ -48,28 +50,15 @@ let fake_game_steps events =
    Spore (move 2), Scyther in slot 2 with False Swipe (move 1). *)
 let pair_policy : Catch_state.policy =
   {
+    Catch_state.default_policy with
     status_setter = Some { slot = 1; move_slot = 1; hp_floor = 0.1 };
-    fallback_status_setter = None;
-    status_tries = None;
-    setup = None;
-    heavy_chipper = None;
     false_swiper =
       Some { slot = 2; move_slot = 1; require_status = true; hp_floor = 0.1 };
-    wall = None;
     ball_name = "Ultra Ball";
-    fallback_ball = None;
-    max_balls = 60;
-    foe_hp_target = 0.15;
     foe_hp_rechip = 0.25;
     reapply_status = true;
-    max_turns = 80;
     send_in_order = [ 1; 2 ];
-    heal_item = false;
-    medicines = [];
-    heal_reserve = None;
     lasting_status_move = Some 2;
-    revives = [];
-    chip_plan = None;
   }
 
 let state ?(hp_seen = []) ?(largest_hit = []) ~active_slot ~active_hp ~foe_hp

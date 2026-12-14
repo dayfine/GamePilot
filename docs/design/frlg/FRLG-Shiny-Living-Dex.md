@@ -489,9 +489,11 @@ censuses only through moves the series runner knows:
   deposit; an event that may change a party member's species; a partial run) marks the census
   out of date and sets the file's `stale_since`. The next census rewrites it.
 
-So a catch plan keeps the file current by depositing its shiny with `"to": "living_dex"`. Today's
-dex catch plans deposit with no `"to"` and so still mark it stale; moving them over is a plan
-change of its own.
+So a catch plan keeps the file current by depositing its shiny with `"to": "living_dex"`. The
+RNG catch fragments (wild and `gift_rng`) deposit with `"to": "living_dex_if_free"`: the
+species' slot when the census shows it empty, else the PC's next free place, which marks the
+census stale like a deposit with no `"to"`. The other dex catch plans still deposit with no
+`"to"`.
 
 ### Eggs need RNG
 

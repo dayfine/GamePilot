@@ -1,10 +1,11 @@
 module J = Json_field
 module P = Living_dex_plan
 
-type t = Slot of P.slot | Living_dex
+type t = Slot of P.slot | Living_dex | Living_dex_if_free
 
 let ( let* ) = Result.bind
 let living_dex = "living_dex"
+let living_dex_if_free = "living_dex_if_free"
 let last_box = List.fold_left min Pc_box_walk.total_boxes P.reserved_boxes - 1
 
 let box_slot ~where o =
@@ -18,10 +19,13 @@ let box_slot ~where o =
 
 let decode_to ~where = function
   | `String s when s = living_dex -> Ok Living_dex
+  | `String s when s = living_dex_if_free -> Ok Living_dex_if_free
   | `Assoc _ as j ->
       let* o = J.as_object where j in
       box_slot ~where o
-  | _ -> J.error "%sto is {\"box\", \"pos\"} or %S." where living_dex
+  | _ ->
+      J.error "%sto is {\"box\", \"pos\"}, %S or %S." where living_dex
+        living_dex_if_free
 
 let decode ~where ~members args =
   match J.find "to" args with
@@ -37,10 +41,25 @@ let no_slot species =
 
 let slot names species = function
   | Slot s -> Ok s
-  | Living_dex ->
+  | Living_dex | Living_dex_if_free ->
       Option.to_result ~none:(no_slot species) (P.living_dex_slot names species)
+
+let by_species (t : Pc_deposit_steps.target) =
+  Pc_deposit_steps.by_species t.species
+
+(* Nothing held (the slot read held, or the species has none): the same
+   members. SHIFT refused: Party_to_box put the member back as the party's
+   last, the one a deposit by species takes. *)
+let fallback to_ targets (cause : Pokemon_engine.Failure.cause) =
+  match (to_, cause.code) with
+  | Living_dex_if_free, ("deposit_slot_occupied" | "no_living_dex_slot") ->
+      Some targets
+  | Living_dex_if_free, "move_slot_occupied" ->
+      Some (List.map by_species targets)
+  | _ -> None
 
 let suffix = function
   | None -> ""
   | Some (Slot s) -> Printf.sprintf ", to Box %d pos %d" s.box (s.pos + 1)
   | Some Living_dex -> ", to its living-dex slot"
+  | Some Living_dex_if_free -> ", to its living-dex slot when free"

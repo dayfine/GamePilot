@@ -1,9 +1,9 @@
 (** How an SV walk ends after its path ({!Sv_rules.Walk_args.until}): forward
     until a dialog box, on foot until a dialog box if one shows (else where the
-    path ends), through a door, toward a Gym's icon into its door, pushing for a
-    talk, into a battle, or with Orthworm in sight. The dialog end follows
-    PokemonSV_WorldNavigation.cpp and the battle end AutoStoryTools.cpp; the
-    others are GamePilot's own. *)
+    path ends), through a door, out of an area change's load, toward a Gym's
+    icon into its door, pushing for a talk, into a battle, or with Orthworm in
+    sight. The dialog end follows PokemonSV_WorldNavigation.cpp and the battle
+    end AutoStoryTools.cpp; the others are GamePilot's own. *)
 
 type game_steps = {
   walk : Story_walk.game_steps;  (** The walk's reads, presses and failures. *)
@@ -20,6 +20,9 @@ type game_steps = {
     (unit -> (unit, Engine_run.Failure.cause) result) ->
     (unit, Engine_run.Failure.cause) result;
       (** A push for a talk, tried again after a wild battle that cut it. *)
+  meet_wild_battle : unit -> (bool, Engine_run.Failure.cause) result;
+      (** A wild battle's menu on screen met as the walk's [wild] says, [true]
+          when there was one: for ["end": "dialog"]. *)
   log : string -> unit;  (** One of the event's log lines. *)
 }
 (** What a walk's end reads and does in the game. *)
@@ -32,6 +35,6 @@ val finish :
   Sv_rules.Walk_args.until option ->
   (unit, Engine_run.Failure.cause) result
 (** The walk's end, [Ok ()] at once for [None] and, after {!talk_watch_ms}'s
-    watch for a talk, for [Dialog_if_any]; a dialog box waited for 20 s at most.
-    Fails as the end's own check does ([walk_failed], [door_failed],
-    [battle_not_started], [walk_no_end]). *)
+    watch, for [Dialog_if_any]; a dialog box waited 20 s at most, the overworld
+    after an [Area_change] 30 s. Fails as the end's own check does
+    ([walk_failed], [door_failed], [overworld_failed], [walk_no_end]). *)

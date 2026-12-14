@@ -25,8 +25,8 @@ val columns : int
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** Every box this reader reads: the bars, the hints, the action menu's dialog,
-    the header's digits ([core.gray_pixels@1]), each place's four corners and
-    each slot's body. *)
+    the header's digits ([core.gray_pixels@1]), each place's four corners, each
+    slot's two sides and each slot's body. *)
 
 val shown : Effects.measurements -> bool
 (** The box screen is up: the tab bar at the top left and the bottom bar both
@@ -34,10 +34,10 @@ val shown : Effects.measurements -> bool
     dialogs read [false]. *)
 
 val cursor : Effects.measurements -> place option
-(** The one place whose highlight is yellow: two of its four corners or more
-    flat yellow (a wide Pokémon or a carried one hides the others). [None] when
-    the screen is not {!shown}, or no place or more than one reads so (the
-    cursor on the header or a button). *)
+(** The one place whose highlight is yellow: two of its four corners, or of a
+    slot's corners and two sides, flat yellow (a wide Pokémon or a carried one
+    hides the others). [None] when the screen is not {!shown}, or no place or
+    more than one reads so (the cursor on the header or a button). *)
 
 val occupied : Effects.measurements -> place -> bool option
 (** Whether the place's slot holds a Pokémon (the fork's empty-slot test), when

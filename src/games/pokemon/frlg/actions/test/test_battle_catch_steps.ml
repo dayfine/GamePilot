@@ -356,6 +356,45 @@ let test_no_balls_and_foe_ended_and_pause () =
          summary = Catch_runner.empty_summary;
        })
 
+(* RUN presses the battle's run, and the battle's end after it is a getaway.
+   An action menu after RUN (the run refused) clears it: a later end is the
+   foe's. *)
+let test_run_then_got_away () =
+  let policy =
+    Catch_policies.phase2_policy Catch_policies.default_phase2_slots
+  in
+  let run ~decide events =
+    let battle, actions = make_fake_battle events in
+    let outcome, _ =
+      run_with_hud [] (fun () ->
+          Catch_runner.run ~decide
+            (Battle_catch_steps.make ~battle ~catch_end:caught_end test_cfg)
+            policy)
+    in
+    (outcome, actions ())
+  in
+  let outcome, actions =
+    run ~decide:(fun _ -> Catch_state.Run_away) [ B.Action_menu; B.Battle_over ]
+  in
+  assert_eq "ran: run pressed" actions [ Run ];
+  assert_eq "ran: got away" outcome
+    (Catch_runner.Got_away
+       {
+         summary = { turns = 1; balls_thrown = 0; switches = 0; heals = 0 };
+         foe_hp_ratio = None;
+         foe_status = None;
+       });
+  let run_once (s : Catch_state.t) =
+    if s.turn = 0 then Catch_state.Run_away else Catch_state.Use_move 1
+  in
+  let outcome, actions =
+    run ~decide:run_once [ B.Action_menu; B.Action_menu; B.Battle_over ]
+  in
+  assert_eq "refused: run, then a move" actions [ Run; Move 0 ];
+  assert_eq "refused: the later end is the foe's" outcome
+    (Catch_runner.Foe_ended
+       { turns = 2; balls_thrown = 0; switches = 0; heals = 0 })
+
 (* The battle's end after a ball goes to the catch's end, whose verdict
    stands: a foe that fainted is no catch. *)
 let test_battle_over_after_throw_asks_the_end () =
@@ -484,6 +523,43 @@ let test_medicine_failure_fails () =
   in
   assert_eq "medicine failure" (Result.is_error result) true
 
+(* A revive goes on the fainted member's row of the battle's party list: slot
+   1 sits at position 5 once slot 5 came in. A Bag that holds none of it says
+   so, no turn used. *)
+let test_revive_on_party_row () =
+  let battle, _ = make_fake_battle [] in
+  let rows = ref [] in
+  let outcomes =
+    ref
+      [
+        Ok (Battle_medicine.Used { held = Some 2 }); Ok Battle_medicine.Not_held;
+      ]
+  in
+  let use_revive ~row item =
+    rows := (row, item) :: !rows;
+    match !outcomes with
+    | o :: rest ->
+        outcomes := rest;
+        o
+    | [] -> Error (Pokemon_engine.Failure.cause "no_bag" "no outcome left")
+  in
+  let steps =
+    Battle_catch_steps.make ~battle ~use_revive ~catch_end:caught_end
+      { test_cfg with medicines = [ "revive" ] }
+  in
+  let revive = Catch_state.Revive { item = "revive"; slot = 1 } in
+  let results, _ =
+    run_with_hud [] (fun () ->
+        let switched = steps.execute (Catch_state.Switch_to 5) in
+        let used = steps.execute revive in
+        let none = steps.execute revive in
+        [ switched; used; none ])
+  in
+  assert_eq "revive: done, then none held" results
+    [ Ok Catch_runner.Done; Ok Catch_runner.Done; Ok Catch_runner.Not_held ];
+  assert_eq "revive: on position 5" (List.rev !rows)
+    [ (5, "revive"); (5, "revive") ]
+
 (* No heal by row: Heal_active fails with nothing pressed. *)
 let test_heal_active_presses_nothing () =
   let battle, get_actions = make_fake_battle [] in
@@ -549,6 +625,8 @@ let () =
   test_use_next_after_a_ball ();
   test_phase1_hurt_sleeper_throws ();
   test_heal_active_presses_nothing ();
+  test_run_then_got_away ();
+  test_revive_on_party_row ();
   test_medicines_in_order ();
   test_unread_count_keeps_medicine ();
   test_medicine_failure_fails ();

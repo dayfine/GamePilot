@@ -39,7 +39,8 @@ async function load() {
   renderRecordingLinks(inputsText, data.frames.length);
   $("frame-count").textContent = data.frames.length ? data.frames.length + " frames" :
     "not recorded (mGBA runs record with --record)";
-  $("frame").hidden = !data.frames.length;
+  $("stage").hidden = !data.frames.length;
+  $("view-modes").hidden = !data.frames.length;
   $("to-failure").hidden = !data.frames.some((f) => f.why === "failure");
   try { $("probe-filter").value = localStorage.getItem("run.probeFilter") || ""; } catch (e) {}
   renderPlan();

@@ -293,6 +293,15 @@ let icon_push_steps steps ~name read_icon : Gym_icon_push.game_steps =
     log = log steps ~name;
   }
 
+(* A wild battle's menu on screen, met as [wild] says (fought or fled). *)
+let meet_wild_battle steps ~name ~wild () =
+  if Option.is_none (steps.read_battle_slot ()) then Ok false
+  else
+    Result.map
+      (fun (_ : Map_walk.interrupt) -> true)
+      (Walk_wild_battle.check_interrupt (battle_steps steps ~name) ~wild
+         ~ride:false ~expect_talk:false ())
+
 let end_steps steps ~name ~wild : Walk_end.game_steps =
   {
     walk = walk_steps steps ~name;
@@ -315,5 +324,6 @@ let end_steps steps ~name ~wild : Walk_end.game_steps =
         log = log steps ~name;
       };
     retry_over_wild_battle = retry_on_wild_battle steps ~name ~wild;
+    meet_wild_battle = meet_wild_battle steps ~name ~wild;
     log = log steps ~name;
   }

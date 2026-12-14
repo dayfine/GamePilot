@@ -29,8 +29,8 @@ let fake_game_steps ~cursor ~found =
           call "search";
           found);
       close_bag = (fun () -> call "close_bag");
-      use_at_cursor = (fun _ -> call "use_at_cursor");
-      use_found = (fun _ -> call "use_found");
+      use_at_cursor = (fun ~row:_ _ -> call "use_at_cursor");
+      use_found = (fun ~row:_ _ -> call "use_found");
     }
   in
   (steps, fun () -> List.rev !calls)

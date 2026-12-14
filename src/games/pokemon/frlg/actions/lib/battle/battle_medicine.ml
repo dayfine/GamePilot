@@ -39,8 +39,8 @@ type game_steps = {
   read_cursor : string -> at_cursor;
   search : string -> int option;
   close_bag : unit -> unit;
-  use_at_cursor : string -> unit;
-  use_found : string -> unit;
+  use_at_cursor : row:int -> string -> unit;
+  use_found : row:int -> string -> unit;
 }
 
 (* The pocket keeps its cursor through the battle (pokefirered's
@@ -69,9 +69,11 @@ let choose_use item =
     ("the party to use " ^ item ^ " on")
     Wire.A ~cooldown_ms:use_press_ms Party_menu.party_menu
 
-(* The prompt gone: the HP message shows, then B until the battle is back. *)
-let on_active item =
-  C.move_to ~code:"no_party" C.party active_row;
+(* The member on [row] chosen, the prompt gone: the HP message shows, then B
+   until the battle is back. A fainted member's row takes a revive
+   (ItemUseCB_Medicine, as for any HP medicine). *)
+let on_row ~row item =
+  C.move_to ~code:"no_party" C.party row;
   M.press Wire.A;
   (match
      Effects.await ~timeout_ms:use_message_ms (fun m ->
@@ -84,39 +86,41 @@ let on_active item =
     ("the battle after " ^ item)
     Wire.B ~cooldown_ms:back_press_ms Battle_screen.battle_shows
 
-let use_at_cursor item =
+let use_at_cursor ~row item =
   choose_use item;
-  on_active item
+  on_row ~row item
 
-let use_found item =
+let use_found ~row item =
   Bag_items.to_top ();
   Bag_items.select item;
-  use_at_cursor item
+  use_at_cursor ~row item
 
 let console_game_steps =
   { open_items; read_cursor; search; close_bag; use_at_cursor; use_found }
 
-let search_and_use steps ~log item =
+let search_and_use steps ~log ~row item =
   match steps.search item with
   | Some 0 ->
       log ("Bag: no " ^ item ^ " in the Items pocket.");
       steps.close_bag ();
       Not_held
   | held ->
-      steps.use_found item;
+      steps.use_found ~row item;
       Used { held }
 
 (* The cursor's row first: the pocket keeps its cursor through the battle, so
    a repeat use finds the item there and goes straight to USE; another row
    (the last one used, the list closed up) searches. *)
-let use steps ~log item =
+let use steps ~log ?(row = active_row) item =
   steps.open_items ();
   match steps.read_cursor item with
   | Under_cursor { held } ->
       log ("Bag: " ^ item ^ " under the cursor.");
-      steps.use_at_cursor item;
+      steps.use_at_cursor ~row item;
       Used { held }
-  | Elsewhere -> search_and_use steps ~log item
+  | Elsewhere -> search_and_use steps ~log ~row item
 
-let use_on_active ~log item =
-  Menu_step.result (fun () -> use console_game_steps ~log item)
+let use_on_row ~log ~row item =
+  Menu_step.result (fun () -> use console_game_steps ~log ~row item)
+
+let use_on_active ~log item = use_on_row ~log ~row:active_row item

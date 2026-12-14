@@ -96,7 +96,22 @@ let ride_speed ~where args =
 let walk_fields =
   [ "start"; "start_unread"; "by"; "dash_from_px"; "ride_speed" ]
 
+(* A [route] written as its shape (Route_offsets_decode): its points in place
+   of the object, read from there on as an inline list is. *)
+let inline_route ~where args =
+  match List.assoc_opt "route" args with
+  | Some (`Assoc route) ->
+      let* waypoints =
+        Route_offsets_decode.waypoints ~where:(where ^ "route.") route
+      in
+      Ok
+        (List.map
+           (fun (k, v) -> if k = "route" then (k, waypoints) else (k, v))
+           args)
+  | _ -> Ok args
+
 let route_path ~where args =
+  let* args = inline_route ~where args in
   let* map = F.string ~where "map" args in
   if String.trim map = "" then F.error "%smap must not be empty." where
   else

@@ -89,3 +89,6 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") { stepFrame(-1); e.preventDefault(); }
   if (e.key === "ArrowRight") { stepFrame(1); e.preventDefault(); }
 });
+// Fit width and fullscreen (watch_view.js): the frame is sized by CSS alone,
+// so nothing to lay out again.
+initViewModes(() => {});

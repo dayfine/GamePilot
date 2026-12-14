@@ -26,8 +26,14 @@ type mode = Sv_rules.Walk_args.mode =
   | Directional_spam_a  (** The stick held while A is mashed. *)
 
 val until_dialog :
-  game_steps -> mode -> limit_ms:int -> (unit, Engine_run.Failure.cause) result
-(** Forward until a dialog box shows; [walk_failed] after [limit_ms]. *)
+  ?meet_battle:(unit -> (bool, Engine_run.Failure.cause) result) ->
+  game_steps ->
+  mode ->
+  limit_ms:int ->
+  (unit, Engine_run.Failure.cause) result
+(** Forward until a dialog box shows; [walk_failed] after [limit_ms] of walking.
+    Between steps [meet_battle] (default: none) meets a wild battle on screen,
+    [Ok true] when it did; its time does not count against [limit_ms]. *)
 
 val race_until_dialog :
   ?stick:float * float ->
@@ -64,6 +70,12 @@ val talk_within : game_steps -> limit_ms:int -> bool
 (** Whether a talk (a dialog box, or no overworld: a scene) shows within
     [limit_ms], read every poll ({!Sv_actions.Story_input}) with nothing
     pressed. *)
+
+val until_overworld :
+  game_steps -> limit_ms:int -> (unit, Engine_run.Failure.cause) result
+(** Nothing pressed until the overworld shows, read every poll
+    ({!Sv_actions.Story_input}): the end of a load; [overworld_failed] after
+    [limit_ms]. *)
 
 val mash_until_overworld :
   ?button:Wire.button ->

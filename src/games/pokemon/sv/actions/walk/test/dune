@@ -203,3 +203,15 @@
   gamepilot.sv_rules
   gamepilot.sv_readers
   gamepilot.sv_walk))
+
+(test
+ (name test_area_change)
+ (modules test_area_change)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_actions
+  gamepilot.sv_walk
+  gamepilot.engine_run))

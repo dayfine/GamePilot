@@ -69,6 +69,7 @@ let lost = function
   | No_balls _ -> "out of balls"
   | Foe_ended _ -> "the roamer ended the battle (Roar, a flight or a faint)"
   | Foe_fainted _ -> "the roamer fainted"
+  | Got_away _ -> "we ran from the roamer"
   | Paused { reason; _ } -> "paused: " ^ reason
   | Failed { reason; _ } -> "failed: " ^ reason
 

@@ -9,6 +9,9 @@ type t =
   | Slot of Living_dex_plan.slot
       (** [{"box": 9, "pos": 13}]: Box 1..12, row-major position 0..29. *)
   | Living_dex  (** ["living_dex"]: the slot of the member's species. *)
+  | Living_dex_if_free
+      (** ["living_dex_if_free"]: that slot when it is empty, else (or when the
+          species has none) the PC's own deposit to the first box with room. *)
 
 val decode :
   where:string -> members:int -> Json_field.obj -> (t option, string) result
@@ -21,6 +24,15 @@ val slot :
   (Living_dex_plan.slot, Pokemon_engine.Failure.cause) result
 (** The slot for a member of this species; [no_living_dex_slot] (repeats) for a
     species past #150, Mew included. *)
+
+val fallback :
+  t ->
+  Pc_deposit_steps.target list ->
+  Pokemon_engine.Failure.cause ->
+  Pc_deposit_steps.target list option
+(** For [living_dex_if_free] whose slot did not take the member
+    ({!Party_to_box.run}'s failure), what the PC's own deposit stores instead;
+    [None] for any other target or failure. *)
 
 val suffix : t option -> string
 (** [""], [", to Box 9 pos 14"] or [", to its living-dex slot"]: for logs. *)
