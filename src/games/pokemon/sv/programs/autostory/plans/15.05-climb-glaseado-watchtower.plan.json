@@ -9,7 +9,7 @@
     "notes": "From the tower's flypoint at its foot: walk to the ladder, grab it with A and climb to the top."
   },
   "checkpoint": {
-    "id": "15.07-climb-glaseado-watchtower",
+    "id": "15.05-climb-glaseado-watchtower",
     "title": "Climb Glaseado Mountain Watchtower",
     "events": [
       {
@@ -21,7 +21,7 @@
       {
         "id": "fly_onto_tower",
         "kind": "fly_to_overlapping_flypoint",
-        "why": "Fly onto the tower's flypoint (registered in 15.06) first: its landing is the walk to the ladder's fixed start, whatever a battle or a retry left (user, 12-14).",
+        "why": "Fly onto the tower's flypoint (registered in 15.04) first: its landing is the walk to the ladder's fixed start, whatever a battle or a retry left (user, 12-14).",
         "args": {}
       },
       {

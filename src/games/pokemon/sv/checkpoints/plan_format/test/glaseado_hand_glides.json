@@ -1,5 +1,5 @@
 {
-  "note": "Each glide of the user's hand drives (15.03-15.08: the fifth drive, console A, Scarlet, 2026-12-13; area_two: the first drive past the ruins, 2026-12-12) from 100 ms before its first B to its landing: the wire log's sticks as a walk's timed_sticks ([x, y, ms] or [x, y, right x, right y, ms], tilts to 0.05), and the camera's compass heading read off the frames' minimaps ([ms, deg], straight between points).",
+  "note": "Each glide of the user's hand drives (15.03-15.06: the fifth drive, console A, Scarlet, 2026-12-13; area_two: the first drive past the ruins, 2026-12-12) from 100 ms before its first B to its landing: the wire log's sticks as a walk's timed_sticks ([x, y, ms] or [x, y, right x, right y, ms], tilts to 0.05), and the camera's compass heading read off the frames' minimaps ([ms, deg], straight between points).",
   "glides": [
     {
       "name": "lamp",
@@ -152,7 +152,7 @@
     },
     {
       "name": "corner",
-      "plan": "15.05-glide-to-glaseado-high-point",
+      "plan": "15.03-glide-to-glaseado-high-point",
       "event": "corner_glide",
       "camera": [
         [0, 69]
@@ -303,7 +303,7 @@
     },
     {
       "name": "high_point",
-      "plan": "15.06-glide-to-watchtower-foot",
+      "plan": "15.04-glide-to-watchtower-foot",
       "event": "high_point_glide",
       "camera": [
         [0, 72]
@@ -399,7 +399,7 @@
     },
     {
       "name": "tower_top",
-      "plan": "15.08-glide-to-area-one-center",
+      "plan": "15.06-glide-to-area-one-center",
       "event": "tower_glide",
       "camera": [
         [0, 88]
@@ -478,7 +478,7 @@
     },
     {
       "name": "area_two",
-      "plan": "15.10-climb-glide-to-area-two-center",
+      "plan": "15.08-climb-glide-to-area-two-center",
       "event": "glide_to_pad",
       "camera": [
         [0, 134.2],
