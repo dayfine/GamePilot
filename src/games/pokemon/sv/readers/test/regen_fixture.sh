@@ -311,6 +311,14 @@
 # with KEEP 'sv\.box_screen' and --pattern-busy
 # 'sv\.box_screen_(party|cell)\d+_body') probed with Box_screen's boxes
 # (write_probe_spec.exe box-screen), shifted as the radar's.
+# And fixtures/corridor.probes.jsonl and its .shifted.probes.jsonl:
+# images/minimap-corridor (console A's Scarlet 19.03 valley rides and walks of
+# 2026-12-13, testing-11 and -12, 640-wide run frames: the player left, right
+# and on the centre line of the valley's green band, and the main menu and a
+# wild battle's start, which hide the minimap; PNG, each redacted to the probed
+# rows by redact_frame.py with KEEP 'sv\.minimap_corridor') probed with
+# Minimap_corridor's rows (write_probe_spec.exe corridor), shifted as the
+# radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -846,3 +854,16 @@ cp "$here"/images/box-screen/*.png "$bx"
   "$bx/shifted" $(ls *.png))
 (cd "$bx/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/box-screen.shifted.probes.jsonl"
+
+co="$work/corridor"
+mkdir -p "$co/shifted"
+for dir in "$co" "$co/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" corridor > "$dir/spec.json"
+done
+cp "$here"/images/minimap-corridor/*.png "$co"
+(cd "$co" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/corridor.probes.jsonl"
+(cd "$here/images/minimap-corridor" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$co/shifted" $(ls *.png))
+(cd "$co/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/corridor.shifted.probes.jsonl"
