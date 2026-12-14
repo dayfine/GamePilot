@@ -14,7 +14,8 @@ type plan = {
   seeds : string;
   boot_offset_ms : int;
   seed_shift : int;
-  ingame_offset : int;
+  held_offsets : R.Egg_calibration.side;
+  pickup_offsets : R.Egg_calibration.side;
   frame_model : string;
   held_advances : int * int;
   pickup_advances : int * int;
@@ -38,6 +39,9 @@ let pickup_min = 2000
 let pickup_max = 6000
 let default_held = (held_min, held_max)
 let default_pickup = (pickup_min, pickup_max)
+
+(* A minute either way: a boot offset past it is a wrong table, not timing. *)
+let max_boot_offset_ms = 60_000
 
 (* Some 40 rolls of the egg: an untimed check rides ten. *)
 let max_prep_steps = 10_000
@@ -81,6 +85,20 @@ let prep_steps ~where ~after_prep args =
   | Ok _ -> Ok steps
   | Error e -> J.error "%ssteps: %s" where e
 
+(* ["<side>_boot_offset_ms"] and ["<side>_ingame_offset"]: the calibration a
+   side's misses taught ({!Frlg_rng.Egg_calibration}), on top of the
+   console's. *)
+let side_offsets ~where ~side args : (R.Egg_calibration.side, _) result =
+  let* boot_offset_ms =
+    W.opt_int ~where ~default:0 ~low:(-max_boot_offset_ms)
+      ~high:max_boot_offset_ms (side ^ "_boot_offset_ms") args
+  in
+  let+ ingame_offset =
+    W.opt_int ~where ~default:0 ~low:(-W.max_ingame_offset)
+      ~high:W.max_ingame_offset (side ^ "_ingame_offset") args
+  in
+  { R.Egg_calibration.boot_offset_ms; ingame_offset }
+
 let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* phase = phase ~where args in
   let* compatibility = compatibility ~where args in
@@ -92,10 +110,8 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   in
   let* model = W.frame_model ~default:default_frame_model ~where args in
   let* attempts = W.resolved_attempts ~where ~options args in
-  let* ingame_offset =
-    W.opt_int ~where ~default:0 ~low:(-W.max_ingame_offset)
-      ~high:W.max_ingame_offset "ingame_offset" args
-  in
+  let* held_offsets = side_offsets ~where ~side:"held" args in
+  let* pickup_offsets = side_offsets ~where ~side:"pickup" args in
   let* seed_shift =
     W.opt_int ~where ~default:0 ~low:0 ~high:W.max_id "seed_shift" args
   in
@@ -119,7 +135,8 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     seeds = Option.value ~default:(W.default_seeds_for_model model) seeds;
     boot_offset_ms = 0;
     seed_shift;
-    ingame_offset;
+    held_offsets;
+    pickup_offsets;
     frame_model = model;
     held_advances;
     pickup_advances;
@@ -173,6 +190,22 @@ let find_egg p ~seeds =
        ~held:(egg_range ~seeds p.held_advances)
        ~pickup:(egg_range ~seeds p.pickup_advances))
 
+let seed_delay p =
+  let+ delays, seeds =
+    W.seed_column_of ~seeds:p.seeds ~seed_shift:p.seed_shift
+  in
+  delay_of ~delays ~seeds
+
+(* One side's waits: the console's boot offset plus the side's own. *)
+let side_timings p ~delays ~seeds model timing (side : R.Egg_calibration.side)
+    st =
+  let model, calibrations =
+    W.calibrated_model
+      ~boot_offset_ms:(p.boot_offset_ms + side.boot_offset_ms)
+      ~ingame_offset:side.ingame_offset model
+  in
+  timed ~delays ~seeds timing model calibrations st
+
 let target p =
   let* delays, seeds =
     W.seed_column_of ~seeds:p.seeds ~seed_shift:p.seed_shift
@@ -182,12 +215,8 @@ let target p =
       ~none:("unknown frame_model " ^ p.frame_model)
       (W.find_frame_model p.frame_model)
   in
-  let model, calibrations =
-    W.calibrated_model ~boot_offset_ms:p.boot_offset_ms
-      ~ingame_offset:p.ingame_offset model
-  in
   let* egg = find_egg p ~seeds in
-  let timed = timed ~delays ~seeds in
-  let* held_timings = timed T.egg_held model calibrations egg.held in
-  let+ pickup_timings = timed T.egg_pickup model calibrations egg.pickup in
+  let side = side_timings p ~delays ~seeds model in
+  let* held_timings = side T.egg_held p.held_offsets egg.held in
+  let+ pickup_timings = side T.egg_pickup p.pickup_offsets egg.pickup in
   { egg; held_timings; pickup_timings }

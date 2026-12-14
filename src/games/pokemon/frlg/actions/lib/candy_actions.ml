@@ -46,6 +46,52 @@ let candy_level_game_steps ~log ~party ~read_moves
     log;
   }
 
+let stats_goal ~slot ~target ~candies : Candy_plan.goal =
+  {
+    use =
+      {
+        member = Action_args.Slot slot;
+        policy = Pokemon_battle.Level_up_policy.decline_all;
+      };
+    target_level = target;
+    species = None;
+    moves = [];
+    max_candies = candies;
+  }
+
+let feed_to ~log ~slot ~species ~target ~candies =
+  let party =
+    ref
+      (Party_roster.of_list
+         (List.init slot (fun i -> if i = slot - 1 then species else "?")))
+  in
+  Effects.with_probes Rare_candy_steps.probes (fun () ->
+      let steps = Rare_candy_steps.make ~log in
+      Candy_level.run
+        (candy_level_game_steps ~log ~party ~read_moves:false steps)
+        (stats_goal ~slot ~target ~candies)
+        ~slot)
+
+let candies_in_bag ~log =
+  Result.map (Option.value ~default:0)
+    (Menu_step.result (fun () -> Bag_items.count ~log "rare-candy"))
+
+let feed_counted ~log ~slot ~species ~level ~max_level candies =
+  let target = min max_level (level + candies) in
+  log
+    (Printf.sprintf "Rare Candy: %d in the bag; slot %d Lv %d -> %d." candies
+       slot level target);
+  if target <= level then Ok None
+  else
+    Result.map
+      (fun (r : Candy_level.report) -> Some r.level)
+      (feed_to ~log ~slot ~species ~target ~candies)
+
+let feed_for_stats ~log ~slot ~species ~level ~max_level =
+  Effects.with_probes M.probes (fun () ->
+      let* candies = candies_in_bag ~log in
+      feed_counted ~log ~slot ~species ~level ~max_level candies)
+
 let renamed ~party ~slot species =
   party := Party_roster.replace !party ~slot species
 

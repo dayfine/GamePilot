@@ -28,7 +28,13 @@ type plan = {
   seeds : string;  (** Seed table under [src/games/pokemon/frlg/assets/]. *)
   boot_offset_ms : int;
   seed_shift : int;
-  ingame_offset : int;
+  held_offsets : Frlg_rng.Egg_calibration.side;
+      (** The held side's own boot and in-game offsets (["held_boot_offset_ms"],
+          ["held_ingame_offset"], default 0), on top of the console's boot
+          offset: what its misses taught ({!Frlg_rng.Egg_calibration}). *)
+  pickup_offsets : Frlg_rng.Egg_calibration.side;
+      (** Likewise for the pickup (["pickup_boot_offset_ms"],
+          ["pickup_ingame_offset"]). *)
   frame_model : string;  (** ["mgba"] or ["switch"]. *)
   held_advances : int * int;  (** The held search's [min, max]. *)
   pickup_advances : int * int;  (** The pickup search's [min, max]. *)
@@ -68,13 +74,17 @@ val decode :
   (plan, Pokemon_engine.Failure.cause) result
 (** Decodes ["phase"], ["compatibility"] (default low), the prep's ["steps"],
     ["repel"] and ["after_prep"], the hatch's ["max_steps"], the two
-    ["*_advances"] ([[min, max]]), ["egg_species"], and the rest as
-    ["gift_rng"]. *)
+    ["*_advances"] ([[min, max]]), the two sides' offsets, ["egg_species"], and
+    the rest as ["gift_rng"]. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** The console's boot offset and seed shift. No learned in-game offset: the
     egg's two walks are their own press sequences, and a static talk's offset of
     hundreds of advances can push the held advance below zero. *)
+
+val seed_delay : plan -> (int -> int option, string) result
+(** The seed table's delay (ms) of a seed's first row, [None] when the table
+    lacks it: what {!Frlg_rng.Egg_calibration.of_hit} reads seed misses with. *)
 
 val target : plan -> (target, string) result
 (** The soonest shiny egg over the seed table's seeds in the two ranges, and its

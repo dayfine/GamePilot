@@ -4,7 +4,6 @@ type game_steps = {
   prepare : unit -> bool;
   make_held : unit -> unit;
   collect_egg : unit -> unit;
-  hatch : unit -> bool;
   egg_slot : unit -> int option;
   hatch_on_lap : int -> bool;
   check_hatched : timed:bool -> int -> bool;
@@ -23,6 +22,10 @@ type end_ =
   | No_egg
 
 type outcome = { end_ : end_; attempts : int }
+
+(* Lv30: stats pin most IVs to one or two values, and the candies stay under a
+   bag's usual stock. *)
+let candy_level = 30
 
 let walk_moves ~log moves =
   match
@@ -48,9 +51,69 @@ let prepare ~log (plan : P.plan) =
         Egg_presses.close_after_repel ());
       walk_moves ~log moves
 
+(* Rare Candies to {!candy_level} (as the bag allows) so the stats pin the
+   IVs, then the summary read again; the Lv5 reading when that fails. The try
+   does not save, so the reset gives the candies back. *)
+let candied_miss ~log (plan : P.plan) ~slot
+    (miss : Rng_miss_calibration.summary_miss) =
+  match
+    Candy_actions.feed_for_stats ~log ~slot ~species:plan.species
+      ~level:miss.observation.level ~max_level:candy_level
+  with
+  | Error cause ->
+      log
+        ("Egg RNG: Rare Candies stopped ("
+        ^ Pokemon_engine.Failure.cause_to_string cause
+        ^ "); the Lv5 reading is searched.");
+      miss
+  | Ok None ->
+      log "Egg RNG: no Rare Candy in the bag; the Lv5 reading is searched.";
+      miss
+  | Ok (Some _) -> (
+      match
+        Summary_shiny_check.check_summary ~log ~species:plan.species ~slot
+          ~read_miss:true
+      with
+      | `Not_shiny (Some candied) -> candied
+      | `Shiny | `Not_shiny None ->
+          log "Egg RNG: the candied summary did not read; Lv5 searched.";
+          miss)
+
+let side_args name (s : Frlg_rng.Egg_calibration.side) =
+  Printf.sprintf "%s_boot_offset_ms=%d %s_ingame_offset=%d" name
+    s.boot_offset_ms name s.ingame_offset
+
+(* The exact args a run used, so the next run's can be set from its log. *)
+let log_args ~log (plan : P.plan) =
+  log
+    (Printf.sprintf
+       "Egg RNG args: tid=%d sid=%d seeds=%s seed_shift=%d console \
+        boot_offset_ms=%d %s %s"
+       plan.tid plan.sid plan.seeds plan.seed_shift plan.boot_offset_ms
+       (side_args "held" plan.held_offsets)
+       (side_args "pickup" plan.pickup_offsets))
+
+let check_hatched ~log (plan : P.plan) target ~timed slot =
+  match
+    Summary_shiny_check.check_summary ~log ~species:plan.species ~slot
+      ~read_miss:true
+  with
+  | `Shiny -> true
+  | `Not_shiny None ->
+      log "Egg RNG: the hatched Pokemon's summary did not read.";
+      false
+  | `Not_shiny (Some miss) ->
+      if timed then (
+        Egg_miss_report.log_hatched ~log miss;
+        let miss = candied_miss ~log plan ~slot miss in
+        Egg_miss_report.log_hatched ~log ~timed:(plan, target) miss)
+      else Egg_miss_report.log_hatched ~log miss;
+      false
+
 let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
     (target : P.target) =
   log ("Egg RNG: " ^ Frlg_rng.Egg_target.describe target.egg ^ ".");
+  log_args ~log plan;
   let make_held () =
     let t = target.held_timings in
     Rng_reset.reset_and_submit ~log reset_mode
@@ -74,44 +137,29 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
       (Party_species.read_all ~log)
     |> Option.map succ
   in
-  let check_hatched ~timed slot =
-    match
-      Summary_shiny_check.check_summary ~log ~species:plan.species ~slot
-        ~read_miss:true
-    with
-    | `Shiny -> true
-    | `Not_shiny None ->
-        log "Egg RNG: the hatched Pokemon's summary did not read.";
-        false
-    | `Not_shiny (Some miss) ->
-        let timed = if timed then Some (plan, target) else None in
-        Egg_miss_report.log_hatched ~log ?timed miss;
-        false
-  in
   {
     prepare;
     make_held;
     collect_egg;
-    hatch = Egg_presses.hatch ~log;
     egg_slot;
     hatch_on_lap = (fun max_steps -> Egg_hatch_ride.ride ~log ~max_steps);
-    check_hatched;
+    check_hatched = check_hatched ~log plan target;
     log;
   }
 
-let pickup_attempt steps ~slot ~attempt ~total =
+let pickup_attempt steps ~max_steps ~attempt ~total =
   steps.log (Printf.sprintf "Egg RNG pickup (attempt %d/%d)" attempt total);
   steps.collect_egg ();
-  if not (steps.hatch ()) then No_hatch
-  else if steps.check_hatched ~timed:true slot then Shiny
-  else Not_shiny
+  match steps.egg_slot () with
+  | None -> No_egg
+  | Some _ when not (steps.hatch_on_lap max_steps) -> No_hatch
+  | Some egg -> if steps.check_hatched ~timed:true egg then Shiny else Not_shiny
 
-let run_pickups steps ~attempts ~party =
-  let slot = party + 1 in
+let run_pickups steps ~max_steps ~attempts =
   let rec loop n =
     if n > attempts then { end_ = Not_shiny; attempts = n - 1 }
     else
-      match pickup_attempt steps ~slot ~attempt:n ~total:attempts with
+      match pickup_attempt steps ~max_steps ~attempt:n ~total:attempts with
       | Not_shiny -> loop (n + 1)
       | end_ -> { end_; attempts = n }
   in
@@ -135,7 +183,9 @@ let run steps (plan : P.plan) ~party =
       { end_ = Held_made; attempts = 1 }
   | P.Pickup when party >= Capture.party_size ->
       { end_ = Party_full; attempts = 0 }
-  | P.Pickup -> run_pickups steps ~attempts:(max 1 plan.attempts) ~party
+  | P.Pickup ->
+      run_pickups steps ~max_steps:plan.hatch_steps
+        ~attempts:(max 1 plan.attempts)
   | P.Hatch -> { end_ = hatch_phase steps plan; attempts = 1 }
 
 let failure_code = function
@@ -159,4 +209,6 @@ let message r =
   | No_hatch -> "Egg RNG: the egg did not hatch in the ride's limit."
   | Party_full -> "Egg RNG: the party is full; the egg needs a slot."
   | Hatched -> "Egg RNG: the egg hatched on the lap."
-  | No_egg -> "Egg RNG: no egg in the party to hatch."
+  | No_egg ->
+      "Egg RNG: no egg in the party (after a pickup: the held step missed and \
+       made none)."

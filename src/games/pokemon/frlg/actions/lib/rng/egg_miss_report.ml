@@ -6,7 +6,8 @@ module S = R.Egg_miss_search
 let seed_rows = 3
 let held_radius = 64
 let pickup_radius = 128
-let hits_logged = 5
+let hits_logged = 3
+let wide_radius = 1024
 
 let first_row seeds seed =
   let rec go i =
@@ -39,6 +40,19 @@ let windows ~seeds (t : R.Egg_target.t) =
   ( window ~seeds ~radius:held_radius t.held,
     window ~seeds ~radius:pickup_radius t.pickup )
 
+(* The once-widened windows: the target seeds alone, {!wide_radius} each side,
+   so the search stays at a few million pairs. *)
+let wide_windows (t : R.Egg_target.t) =
+  let alone (st : R.Rng_state.t) : S.window =
+    {
+      seeds = [ st.seed ];
+      target_seed = st.seed;
+      target_advance = st.advance;
+      radius = wide_radius;
+    }
+  in
+  (alone t.held, alone t.pickup)
+
 let ranges (entry : R.Base_stats.entry option)
     (obs : R.Rng_miss_search.observation) =
   match (entry, obs.nature, obs.stats) with
@@ -59,6 +73,41 @@ let base_stats species =
   | Error _ -> None
   | Ok db -> R.Base_stats.find db species
 
+let run_search (plan : Egg_rng_plan.plan) entry obs (held, pickup) =
+  S.search ~base_stats:entry ~compatibility:plan.compatibility ~tid:plan.tid
+    ~sid:plan.sid ~held ~pickup obs
+
+let widened_note =
+  Printf.sprintf
+    "Egg miss: no pair within held +-%d, pickup +-%d; widened once to +-%d on \
+     the target seeds."
+    held_radius pickup_radius wide_radius
+
+(* The search in the usual windows, widened once when nothing matched. *)
+let hits_widening ~log plan (target : Egg_rng_plan.target) ~seeds entry obs =
+  let usual = run_search plan entry obs (windows ~seeds target.egg) in
+  if usual <> [] then usual
+  else (
+    log widened_note;
+    run_search plan entry obs (wide_windows target.egg))
+
+let log_side ~log name before delta =
+  let after = R.Egg_calibration.add before delta in
+  log ("Egg calibration: " ^ R.Egg_calibration.format_side name ~before ~after)
+
+let calibrate_on ~log (plan : Egg_rng_plan.plan) (target : Egg_rng_plan.target)
+    best =
+  match Egg_rng_plan.seed_delay plan with
+  | Error e -> log ("Egg calibration: no seed table: " ^ e)
+  | Ok delay_of ->
+      let change = R.Egg_calibration.of_hit ~delay_of target.egg best in
+      log_side ~log "held" plan.held_offsets change.held;
+      log_side ~log "pickup" plan.pickup_offsets change.pickup
+
+let calibrate ~log plan target = function
+  | [] -> log "Egg calibration: no pair, offsets kept."
+  | best :: _ -> calibrate_on ~log plan target best
+
 let search ~log (plan : Egg_rng_plan.plan) (target : Egg_rng_plan.target) entry
     obs =
   match
@@ -66,15 +115,12 @@ let search ~log (plan : Egg_rng_plan.plan) (target : Egg_rng_plan.target) entry
   with
   | Error e -> log ("Egg miss: no seed table: " ^ e)
   | Ok (_, seeds) ->
-      let held, pickup = windows ~seeds target.egg in
-      let hits =
-        S.search ~base_stats:entry ~compatibility:plan.compatibility
-          ~tid:plan.tid ~sid:plan.sid ~held ~pickup obs
-      in
+      let hits = hits_widening ~log plan target ~seeds entry obs in
       log (S.report hits);
       List.iteri
         (fun k h -> if k < hits_logged then log ("  " ^ S.format_hit h))
-        hits
+        hits;
+      calibrate ~log plan target hits
 
 let log_hatched ~log ?timed (miss : Rng_miss_calibration.summary_miss) =
   let species = Option.value ~default:"?" miss.species in

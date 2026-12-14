@@ -15,3 +15,15 @@ val handlers :
 (** Plan handlers for ["use_rare_candy"], ["candy_level"], ["evolve_member"] and
     ["evolve_catch"], logging to [log], keeping [party] reckoned, and reading
     the last two's choices from [options]. *)
+
+val feed_for_stats :
+  log:(string -> unit) ->
+  slot:int ->
+  species:string ->
+  level:int ->
+  max_level:int ->
+  (int option, Pokemon_engine.Failure.cause) result
+(** Rare Candies on [slot] (at [level]) up to [max_level] or as the bag allows,
+    moves declined and evolutions cancelled, so its stats pin its IVs (an RNG
+    miss, whose try does not save). [Some] the level reached; [None] without a
+    candy. *)

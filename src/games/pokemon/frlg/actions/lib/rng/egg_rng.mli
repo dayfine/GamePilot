@@ -18,16 +18,15 @@ type game_steps = {
           end), and rides on to the wall ({!Daycare_step_route.after_roll}). *)
   collect_egg : unit -> unit;
       (** Resets, times the talk that takes the egg, ends the man's lines. *)
-  hatch : unit -> bool;  (** Rides until the egg hatches; [false] if not. *)
   egg_slot : unit -> int option;
       (** The first party slot (1-based) whose summary shows an egg
           ({!Party_species.egg}). *)
   hatch_on_lap : int -> bool;
       (** {!Egg_hatch_ride.ride} for at most that many steps. *)
   check_hatched : timed:bool -> int -> bool;
-      (** Party slot (1-based) shows the shiny star; if not, its nature, gender
-          and stats are read and logged ({!Egg_miss_report.log_hatched}), with
-          the miss search when [timed]. *)
+      (** Party slot (1-based) shows the shiny star; if not, its reading is
+          logged ({!Egg_miss_report.log_hatched}); when [timed], again after
+          Rare Candies to {!candy_level}, with the miss search on that one. *)
   log : string -> unit;
 }
 (** What {!run} reads and does in the game. *)
@@ -44,10 +43,15 @@ type end_ =
   | No_hatch  (** An egg did not hatch in the time limit. *)
   | Party_full  (** No party slot for the egg. *)
   | Hatched  (** The hatch phase's egg hatched on the lap, not shiny. *)
-  | No_egg  (** The hatch phase found no egg in the party. *)
+  | No_egg
+      (** No egg in the party: at the hatch phase's start, or right after a
+          pickup's YES (the held step made none). *)
 
 type outcome = { end_ : end_; attempts : int }
 (** How the run ended, after how many attempts. *)
+
+val candy_level : int
+(** 30: the level a timed miss is candied to before its stats are searched. *)
 
 val live_game_steps :
   log:(string -> unit) ->
@@ -60,10 +64,10 @@ val live_game_steps :
     hatch. *)
 
 val run : game_steps -> Egg_rng_plan.plan -> party:int -> outcome
-(** The hatch phase: an egg in the party, then the lap until it hatches, and its
-    summary read (untimed: no miss search). The prep: 254 steps. The held phase:
-    one held step. The pickup phase: up to the plan's attempts of a timed pickup
-    and a hatch, until the egg in slot [party + 1] is shiny. *)
+(** The prep: 254 steps. The held phase: one held step. The hatch phase and each
+    of the pickup's attempts (a timed pickup first): the egg found in the party
+    ({!No_egg} at once without one), the lap's hatch ride, the summary. [party]
+    only refuses a full party. *)
 
 val failure_code : end_ -> string option
 (** [None] for {!Prepared}, {!Held_made}, {!Shiny} and {!Hatched}; a short code

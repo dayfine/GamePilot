@@ -13,6 +13,10 @@ val held_radius : int
 val pickup_radius : int
 (** Pickup advances searched each side of the pickup target (128). *)
 
+val wide_radius : int
+(** Advances each side searched when the usual windows match nothing (1024, the
+    target seeds alone): widened once, and logged. *)
+
 val windows :
   seeds:int array ->
   Frlg_rng.Egg_target.t ->
@@ -34,5 +38,7 @@ val log_hatched :
   ?timed:Egg_rng_plan.plan * Egg_rng_plan.target ->
   Rng_miss_calibration.summary_miss ->
   unit
-(** Logs {!describe}, and for a [timed] pickup the miss search's report and its
-    nearest hits; untimed, says there is no target to search. *)
+(** Logs {!describe}, and for a [timed] pickup the miss search's report (widened
+    once if empty), its three nearest pairs, and each side's offsets moved by
+    the nearest pair ({!Frlg_rng.Egg_calibration}); untimed, says there is no
+    target to search. *)

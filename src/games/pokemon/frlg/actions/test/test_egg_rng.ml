@@ -91,7 +91,6 @@ let fake ?(egg = true) ~hatches ~shiny_on calls =
        (fun () ->
          incr attempt;
          calls := "collect" :: !calls);
-     hatch = (fun () -> hatches);
      egg_slot = (fun () -> if egg then Some 3 else None);
      hatch_on_lap =
        (fun steps ->
@@ -108,7 +107,12 @@ let fake ?(egg = true) ~hatches ~shiny_on calls =
     : Egg_rng.game_steps)
 
 let plan phase attempts =
-  { (Result.get_ok (decode {|{"phase": "held"}|})) with phase; attempts }
+  {
+    (Result.get_ok (decode {|{"phase": "held"}|})) with
+    phase;
+    attempts;
+    hatch_steps = 6000;
+  }
 
 let test_run () =
   let r =
@@ -125,8 +129,18 @@ let test_run () =
     Egg_rng.run (fake ~hatches:true ~shiny_on:2 calls) (plan Pickup 5) ~party:2
   in
   check "shiny on 2" (r.end_ = Egg_rng.Shiny && r.attempts = 2);
-  check "slot 3"
-    (List.rev !calls = [ "collect"; "summary 3"; "collect"; "summary 3" ]);
+  check "egg's slot 3, hatched on the lap"
+    (List.rev !calls
+    = [ "collect"; "lap 6000"; "summary 3"; "collect"; "lap 6000"; "summary 3" ]
+    );
+  let calls = ref [] in
+  let r =
+    Egg_rng.run
+      (fake ~egg:false ~hatches:true ~shiny_on:1 calls)
+      (plan Pickup 3) ~party:2
+  in
+  check "no egg after the YES: stop at once, no ride"
+    (r.end_ = Egg_rng.No_egg && r.attempts = 1 && !calls = [ "collect" ]);
   let r =
     Egg_rng.run
       (fake ~hatches:true ~shiny_on:0 (ref []))
@@ -139,6 +153,15 @@ let test_run () =
       (plan Pickup 3) ~party:2
   in
   check "no hatch" (r.end_ = Egg_rng.No_hatch && r.attempts = 1);
+  (match
+     decode
+       {|{"phase": "pickup", "held_ingame_offset": -40, "pickup_boot_offset_ms": 17}|}
+   with
+  | Ok p ->
+      check "side offsets"
+        (p.held_offsets = { boot_offset_ms = 0; ingame_offset = -40 }
+        && p.pickup_offsets = { boot_offset_ms = 17; ingame_offset = 0 })
+  | Error _ -> check "side offsets decode" false);
   let r =
     Egg_rng.run
       (fake ~hatches:true ~shiny_on:1 (ref []))
