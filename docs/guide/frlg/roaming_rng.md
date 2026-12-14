@@ -108,12 +108,14 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 | Checkpoint | What its plan does |
 |---|---|
 | 00-celio-west | From below Celio with the Sapphire: to his west, a lead of level 23 to 50, saved for the roaming RNG |
+| 00a-leave-celio | From Celio's west, the Sapphire not handed over: the Seagallop to Vermilion, saved there |
 | 01-roaming-rng | Beside Celio with the Sapphire: hard reset timed for a shiny roaming legendary, ferry and Fly to Celadon City, find it on Route 7, visual shiny check, flee the shiny so the save keeps it roaming |
+| 01a-roamer-chip | From the hunt's save, a Lv 100 Haunter in the party: Fly to Celadon City, Haunter leads, find the shiny roamer with no Repel, one Night Shade and no Mean Look, so it flees: its lost HP is kept in the save |
+| 01b-roamer-sleep | From the chipped save: Fly to Celadon City, Haunter leads, find the shiny roamer, Hypnosis with no Mean Look until it sleeps, then run: its sleep is kept in the save |
 | 02-roamer-catch | From the hunt's save, a Lv 100 Haunter in the party: Fly to Celadon City, Haunter leads, find the shiny roamer again with no Repel, Mean Look, Night Shade, Hypnosis, Luxury Balls |
-| 03-leave-celio | From Celio's west, the Sapphire not handed over: the Seagallop to Vermilion, saved there |
 | 04-back-to-celio | From anywhere outdoors in Kanto: Fly to Vermilion, the Seagallop to One Island, below Celio |
 
-<!-- plans: 72306a9fd8dc -->
+<!-- plans: ee7c37ee3c14 -->
 <!-- /generated -->
 
 1. **Target search:** finds the earliest shiny advance between 3300 and 8000 for your TID and SID
@@ -139,6 +141,15 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
    Then Hypnosis until it sleeps, again whenever it wakes, and Luxury Balls (about 2% each). If the
    battle ends any other way (Roar, Haunter fainting, out of balls), the checkpoint fails and is
    retried from the save there, up to 30 times (`--retries N`).
+7. **The chip (01a-roamer-chip, before the catch):** the same search with no ball and no Mean Look:
+   Haunter's Night Shade lands first, and the untrapped roamer runs on its turn, so it never gets a
+   turn to Roar. A roamer that fled keeps its HP in the save, so each of the catch's tries starts
+   with it at about 35-40%: Mean Look, Hypnosis, then balls. A Roar or any other end reloads the
+   save and tries again.
+8. **The sleep (01b-roamer-sleep, after the chip):** the same search again, Hypnosis with no Mean
+   Look until the roamer sleeps, then RUN. A miss lets it run, and it is hunted again. It keeps its
+   sleep in the save, the turns left included, so each catch try traps it and uses two X Accuracies
+   (Hypnosis then lands 99% of the time) while it sleeps, before the first ball.
 
 ## What to expect
 

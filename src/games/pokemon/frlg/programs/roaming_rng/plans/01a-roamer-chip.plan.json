@@ -1,0 +1,62 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "01a-roamer-chip",
+    "title": "From the hunt's save, a Lv 100 Haunter in the party: Fly to Celadon City, Haunter leads, find the shiny roamer with no Repel, one Night Shade and no Mean Look, so it flees: its lost HP is kept in the save",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "CeladonCity"
+        },
+        "why": "From the hunt's save on Route 7, or wherever frlg.roamer_catcher saved, by the Fly user (--options fly_slot=N): the search starts from Celadon City too."
+      },
+      {
+        "id": "haunter_lead",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "haunter",
+          "target_slot": 1
+        },
+        "why": "The Lv 100 Haunter leads: it outspeeds the Lv 50 roamer, so its Night Shade lands before the roamer flees on its first turn."
+      },
+      {
+        "id": "chip_roamer",
+        "time_limit_s": 3600,
+        "kind": "game_action",
+        "action": "roamer_catch",
+        "args": {
+          "species": "raikou",
+          "species_option": "target",
+          "ball": "luxury-ball",
+          "balls": 60,
+          "catcher": "haunter",
+          "catcher_level": 100,
+          "trap_move": "mean-look",
+          "chip_move": "night-shade",
+          "status_move": "hypnosis",
+          "chip_above_percent": 67,
+          "medicines": ["full-restore", "max-potion", "hyper-potion"],
+          "from_fly_spot": true,
+          "mode": "chip"
+        },
+        "why": "Haunter's level and moves read first (no ball is read or thrown); then, from the fly spot fly_celadon landed on, Route 7's east gate with no Repel, Route 7's wild ones fled. Night Shade once (100 damage of the roamer's ~155 HP), no Mean Look: an untrapped roamer always runs on its turn (AI_Roaming), so it never gets the turn to Roar. A roamer keeps its HP after it fled (pret battle_main.c, UpdateRoamerHPStatus), so the save after this event starts each of 02's tries with it at ~35-40%. A Roar or any other end fails and the retry reloads the save."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full",
+    "retries": 30
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Run once before 02-roamer-catch: Night Shade takes the shiny roamer to ~35-40% HP, kept in the save, so every catch try spends no turn chipping. Needs 02's Haunter and Fly user, no balls and no free slot. Each lost chip reloads, up to 30 times (--retries N)."
+  }
+}

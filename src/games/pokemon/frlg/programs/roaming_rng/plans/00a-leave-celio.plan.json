@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "03-leave-celio",
+    "id": "00a-leave-celio",
     "title": "From Celio's west, the Sapphire not handed over: the Seagallop to Vermilion, saved there",
     "start": {
       "map": "OneIsland_PokemonCenter_1F",
