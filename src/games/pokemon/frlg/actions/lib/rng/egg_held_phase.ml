@@ -16,96 +16,26 @@ module EH = Frlg_rng.Egg_calibration_histories
 module EM = Frlg_rng.Egg_miss_search
 module MS = Frlg_rng.Rng_miss_search
 module Refine = Egg_calibration_refine
-
-type hatched =
-  | Hatched_shiny
-  | Hatched of MS.observation
-  | Hatch_unread of string
-
-type game_steps = {
-  reset_and_leave : H.calibrations -> (bool, string) result;
-  egg_waiting : unit -> bool;
-  identify_seed : unit -> (Id.outcome, string) result;
-  return_to_man : unit -> unit;
-  save : unit -> (unit, string) result;
-  take_egg : unit -> float;
-  hatch : on_steps:(int -> unit) -> bool;
-  read_egg : unit -> hatched;
-  candies : Refine.game_steps;
-  egg_search :
-    held:EM.window -> pickup:EM.window -> MS.observation -> EM.hit list;
-  indistinguishable : EM.hit list -> bool;
-  return_to_save : unit -> (unit, string) result;
-  show_counters : Wire.Watch.counter list -> unit;
-  log : string -> unit;
-}
-
-type commit = Save | Log_only
-
-type target = {
-  seed : int;
-  advance : int;
-  seed_values : int list;
-  seed_position : int;
-  model : Frlg_rng.Rng_timings.frame_model;
-  rare_candies : int;
-  commit : commit;
-}
-
-type state = {
-  resets : int;
-  times_not_held : int;
-  failed_searches : int;
-  previously_hit_held_frame : bool;
-  hist : EH.t;
-  last_seed : int option;
-  max_resets : int;
-}
-
-let start ?(max_resets = 0) c =
-  {
-    max_resets;
-    last_seed = None;
-    resets = 0;
-    times_not_held = 0;
-    failed_searches = 0;
-    previously_hit_held_frame = false;
-    hist = EH.make c;
-  }
-
-let max_failed_searches = 5
-let held_check_advances_radius = 8092
-let held_max_history = 10
-let initial_advances_radius = 128
-let hit_advances_radius = 4
-
-(* reset_and_check_seed's wild refine: MAX_HISTORY_LENGTH 2, one advance
-   possibility, advance radius 2. *)
-let wild_max_history = 2
-let wild_advance_radius = 2
-
-type seed_check =
-  | Not_held
-  | Wrong_seed of int
-  | Seed of int
-  | Seed_unknown of string
-  | Pond_shiny
-
-type check = Locked_in | Not_locked | Missed_after_log | Shiny_egg
-
-type end_ =
-  | Committed
-  | Commit_logged
-  | Out_of_resets
-  | Shiny_at_pond
-  | Shiny_hatched
+include Egg_held_phase_types
 
 let ( let* ) = Result.bind
 
 let report ?hatch_steps g t s phase =
   let target : H.state = { seed = t.seed; advance = t.advance } in
   let attempt = (s.resets, s.max_resets) and last_seed = s.last_seed in
-  let p = { Egg_rng_counters.phase; attempt; target; last_seed; hatch_steps } in
+  let last_advance = s.last_advance in
+  let seed_window = (t.seed_values, t.seed_position) in
+  let p =
+    {
+      Egg_rng_counters.phase;
+      attempt;
+      target;
+      last_seed;
+      last_advance;
+      seed_window;
+      hatch_steps;
+    }
+  in
   let hit = s.previously_hit_held_frame in
   g.show_counters
     (Egg_rng_counters.held p ~not_held:s.times_not_held ~hit s.hist)
@@ -122,18 +52,8 @@ let missed_after_save =
   "EggRng(): Missed held frame after saving. Restart the program after \
    repeating the manual in-game setup."
 
-(* The seed ID's hits into the wild history, once, forced to finish: the
-   candies already narrowed them to one seed. *)
-let update_wild ~log (h : EH.t) hits =
-  let r =
-    H.update ~log h.wild_uncertain h.wild ~max_length:wild_max_history
-      h.calibrations ~max_advance_possibilities:1
-      ~advance_radius:wild_advance_radius ~force_finish:true hits
-  in
-  { h with wild_uncertain = r.uncertain; wild = r.history }
-
 let wild_update g state hits =
-  { state with hist = update_wild ~log:g.log state.hist hits }
+  { state with hist = EH.update_wild ~log:g.log state.hist hits }
 
 (* A wrong seed resets only once the held frame was hit: before that, the
    fork goes on to learn from it. *)
@@ -156,7 +76,14 @@ let identify g state ~target_seed =
       let state = { state with failed_searches = state.failed_searches + 1 } in
       Ok (Seed_unknown "no wild RNG match", state)
   | Ok (Id.Seed { seed; hits }) ->
-      let state = { state with failed_searches = 0; last_seed = Some seed } in
+      let state =
+        {
+          state with
+          failed_searches = 0;
+          last_seed = Some seed;
+          last_advance = None;
+        }
+      in
       let state = wild_update g state hits in
       seed_found g state ~target_seed ~seed
 
@@ -260,6 +187,7 @@ let refine_held g t state ~seed ~radius ~elapsed_ms obs =
   in
   g.log "RNG Search finished";
   let failed_searches = if r.hits = [] then state.failed_searches + 1 else 0 in
+  let last_advance = Egg_rng_counters.found_advance r.hits in
   let possibly =
     r.uncertain.attempts <> []
     && List.exists (H.have_hit_target ~seed:t.seed ~advance:t.advance) r.hits
@@ -267,6 +195,7 @@ let refine_held g t state ~seed ~radius ~elapsed_ms obs =
   ( {
       state with
       failed_searches;
+      last_advance;
       hist = { h with egg_uncertain = r.uncertain; held = r.history };
     },
     possibly )
@@ -308,8 +237,11 @@ let after_seed g t state ~seed ~loop =
       report g t state "missed";
       loop state
 
-let run g t calibrations ~max_resets =
+(* Saving the histories is GamePilot's own: the fork keeps them in memory
+   for one run. *)
+let run ?hist ?(save = ignore) g t calibrations ~max_resets =
   let rec loop state =
+    if state.resets > 0 then save state.hist;
     if state.failed_searches >= max_failed_searches then Error no_matches
     else if state.resets >= max_resets then Ok (Out_of_resets, state)
     else
@@ -319,4 +251,7 @@ let run g t calibrations ~max_resets =
       | Ok (Pond_shiny, state) -> Ok (Shiny_at_pond, state)
       | Ok (Seed seed, state) -> after_seed g t state ~seed ~loop
   in
-  loop (start ~max_resets calibrations)
+  loop (start ~max_resets ?hist calibrations)
+  |> Result.map (fun ((_, s) as r) ->
+         save s.hist;
+         r)

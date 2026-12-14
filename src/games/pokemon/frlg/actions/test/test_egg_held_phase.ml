@@ -254,6 +254,32 @@ let test_run () =
   check "never saved when logging" (not (List.mem "save" !calls));
   check "back on the booted save when logging" (List.hd !calls = "reload")
 
+(* A saved held side: the run starts on it (its wild seed kept in the
+   history) and saves the histories after each reset and at the end. *)
+let test_resume_and_save () =
+  let module EH = Frlg_rng.Egg_calibration_histories in
+  let saved_hit =
+    { Frlg_rng.Rng_calibration_history.seed = 0x1111; advance = 3 }
+  in
+  let hist = { (EH.make c0) with wild = { entries = [ (c0, saved_hit) ] } } in
+  let saved = ref [] in
+  let g =
+    fake ~eggs:[ true; true ]
+      ~seeds:[ found target_seed ]
+      ~held_at:[ target_advance ] (ref [])
+  in
+  let save h = saved := h :: !saved in
+  (match P.run ~hist ~save g (target ()) c0 ~max_resets:5 with
+  | Ok (P.Committed, _) -> ()
+  | _ -> check "resumed run commits" false);
+  check "saved after the first reset and at the end" (List.length !saved = 2);
+  check "the saved wild seed carried into the first save"
+    (match List.rev !saved with
+    | first :: _ -> List.exists (fun (_, s) -> s = saved_hit) first.wild.entries
+    | [] -> false);
+  check "the held hit saved"
+    (match !saved with h :: _ -> h.held.entries <> [] | [] -> false)
+
 (* [label]'s value in a counter list. *)
 let value label items =
   List.find_map
@@ -287,6 +313,11 @@ let test_counters () =
       "locked in";
     ];
   let first = List.nth !shown (List.length !shown - 1) in
+  check "off by right after the phase"
+    (match first with
+    | _ :: (c : Wire.Watch.counter) :: _ ->
+        c.label = "held off by" && c.value = "seed ?, adv ?"
+    | _ -> false);
   check "first: reset 1/5"
     (value "phase" first = Some "reset" && value "attempt" first = Some "1/5");
   check "held target" (value "held target" first = Some "seed 5A0E adv 1000");
@@ -302,15 +333,42 @@ let test_counters () =
   check "hatch steps shown"
     (List.exists (fun i -> value "hatch steps" i = Some "38") !shown);
   let last = List.hd !shown in
+  check "last: off by nothing" (value "held off by" last = Some "seed 0, adv 0");
   check "last: locked in, a held hit"
     (value "phase" last = Some "locked in"
     && value "held frame hit" last = Some "yes"
     && value "held hits" last <> Some "0")
 
+(* The "off by" counter: seed rows in the table's window and advances from
+   the target; 0, 0 is a hit. *)
+let test_off_by () =
+  let module C = Egg_rng_counters in
+  let seed_window = ([ 0xEDDE; target_seed; 0x2222 ], 1) in
+  let target =
+    { Frlg_rng.Rng_calibration_history.seed = target_seed; advance = 1000 }
+  in
+  let off last_seed last_advance =
+    C.off_by ~seed_window ~target ~last_seed ~last_advance
+  in
+  check "nothing yet" (off None None = "seed ?, adv ?");
+  check "a hit" (off (Some target_seed) (Some 1000) = "seed 0, adv 0");
+  check "late" (off (Some target_seed) (Some 1003) = "seed 0, adv +3");
+  check "a row early, advance unknown"
+    (off (Some 0xEDDE) None = "seed -1 (EDDE), adv ?");
+  check "a row late, early"
+    (off (Some 0x2222) (Some 998) = "seed +1 (2222), adv -2");
+  check "outside the window" (off (Some 0x1234) None = "seed ? (1234), adv ?");
+  check "one advance found" (C.found_advance [ target; target ] = Some 1000);
+  check "several advances: unknown"
+    (C.found_advance [ target; { target with advance = 1001 } ] = None);
+  check "none: unknown" (C.found_advance [] = None)
+
 let () =
+  test_off_by ();
   test_no_egg ();
   test_counters ();
   test_seed_ids ();
   test_held_check ();
   test_run ();
+  test_resume_and_save ();
   print_endline "egg_held_phase: ok"

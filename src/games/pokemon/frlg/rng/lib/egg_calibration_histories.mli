@@ -55,6 +55,12 @@ val select :
     frame's history and the wild one's seed offset, with the pickup's seed bump
     or, until the held frame was hit, the held one's {!advances_bump}. *)
 
+val update_wild : log:(string -> unit) -> t -> H.state list -> t
+(** A seed ID's hits into the wild history, once, forced to finish (2 long,
+    advance radius 2): [EggRng::reset_and_check_seed]'s wild refine
+    ([PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp]), for either
+    side. *)
+
 val confirm_held_frame_hit :
   H.t ->
   H.uncertain ->

@@ -1,4 +1,5 @@
 module P = Egg_rng_plan
+module Hist = Egg_history_persistence
 
 type game_steps = {
   prepare : unit -> bool;
@@ -80,8 +81,9 @@ let check_hatched ~log (plan : P.plan) slot =
       Egg_miss_report.log_hatched ~log miss;
       false
 
-(* The held phase on the plan's target and held calibrations. *)
-let held ~log ~reset_mode (plan : P.plan) target ~party =
+(* The held phase on the plan's target and held calibrations, from the held
+   side's saved histories when there are any. *)
+let held ~log ~reset_mode ~history (plan : P.plan) target ~party =
   let commit =
     if plan.held_save then Egg_held_phase.Save else Egg_held_phase.Log_only
   in
@@ -91,31 +93,38 @@ let held ~log ~reset_mode (plan : P.plan) target ~party =
       let steps =
         Egg_held_phase_steps.live_game_steps ~log ~reset_mode ~party plan target
       in
-      Egg_held_phase.run steps t calibrations ~max_resets:(max 1 plan.attempts)
+      let hist = Hist.load ~log history Held ~initial:calibrations in
+      let save = Hist.save ~log history Held in
+      Egg_held_phase.run ?hist ~save steps t calibrations
+        ~max_resets:(max 1 plan.attempts)
       |> Result.map fst
 
-let run_pickup_phase steps (plan : P.plan) (t, calibrations) =
-  Egg_pickup_phase.run steps t calibrations ~max_attempts:(max 1 plan.attempts)
+let run_pickup_phase ~log ~history steps (plan : P.plan) (t, calibrations) =
+  let hist = Hist.load ~log history Pickup ~initial:calibrations in
+  let save = Hist.save ~log history Pickup in
+  Egg_pickup_phase.run ?hist ~save steps t calibrations
+    ~max_attempts:(max 1 plan.attempts)
   |> Result.map (fun (end_, (s : Egg_pickup_phase.state)) -> (end_, s.attempts))
 
-(* The pickup phase on the plan's target and pickup calibrations; its end
-   and its attempts. *)
-let pickup ~log ~reset_mode (plan : P.plan) target ~party =
+(* The pickup phase on the plan's target and pickup calibrations, from the
+   pickup side's saved histories when there are any; its end and its
+   attempts. *)
+let pickup ~log ~reset_mode ~history (plan : P.plan) target ~party =
   let steps =
     Egg_pickup_phase_steps.live_game_steps ~log ~reset_mode ~party plan target
   in
   Result.bind
     (Egg_pickup_phase_steps.target_of plan target)
-    (run_pickup_phase steps plan)
+    (run_pickup_phase ~log ~history steps plan)
 
-let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
+let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?history (plan : P.plan)
     (target : P.target) =
   log ("Egg RNG: " ^ Frlg_rng.Egg_target.describe target.egg ^ ".");
   log_args ~log plan;
   {
     prepare = (fun () -> prepare ~log plan);
-    held = held ~log ~reset_mode plan target;
-    pickup = pickup ~log ~reset_mode plan target;
+    held = held ~log ~reset_mode ~history plan target;
+    pickup = pickup ~log ~reset_mode ~history plan target;
     egg_slot = Egg_pickup_phase_steps.egg_slot ~log;
     hatch_on_lap = (fun max_steps -> Egg_hatch_ride.ride ~log ~max_steps ());
     check_hatched = check_hatched ~log plan;

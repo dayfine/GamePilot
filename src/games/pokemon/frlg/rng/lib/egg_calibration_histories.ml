@@ -1,5 +1,6 @@
 (* Port of EggCalibrationHistories, select_calibrations_for_frame,
-   confirm_held_frame_hit and states_from_pairs, PokemonFRLG_RngLoopRoutines. *)
+   confirm_held_frame_hit and states_from_pairs, PokemonFRLG_RngLoopRoutines,
+   and of EggRng::reset_and_check_seed's wild refine (update_wild). *)
 
 module H = Rng_calibration_history
 
@@ -94,6 +95,20 @@ let select ~log t ~seed_values ~seed_position ~advances f
     else c
   in
   { t with calibrations = c }
+
+(* EggRng::reset_and_check_seed's wild refine (PokemonFRLG_EggRng.cpp):
+   MAX_HISTORY_LENGTH 2, one advance possibility, advance radius 2, forced
+   to finish: the candies already narrowed the hits to one seed. *)
+let wild_max_history = 2
+let wild_advance_radius = 2
+
+let update_wild ~log h hits =
+  let r =
+    H.update ~log h.wild_uncertain h.wild ~max_length:wild_max_history
+      h.calibrations ~max_advance_possibilities:1
+      ~advance_radius:wild_advance_radius ~force_finish:true hits
+  in
+  { h with wild_uncertain = r.uncertain; wild = r.history }
 
 let hit ~target_seed ~target_advance (_, s) =
   H.have_hit_target ~seed:target_seed ~advance:target_advance s

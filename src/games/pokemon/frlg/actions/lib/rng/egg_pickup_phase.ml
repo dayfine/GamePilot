@@ -45,15 +45,17 @@ type state = {
   failed_searches : int;
   hist : EH.t;
   last_seed : int option;
+  last_advance : int option;
   max_attempts : int;
 }
 
-let start ?(max_attempts = 0) c =
+let start ?(max_attempts = 0) ?hist c =
   {
     attempts = 0;
     failed_searches = 0;
-    hist = EH.make c;
+    hist = Option.value hist ~default:(EH.make c);
     last_seed = None;
+    last_advance = None;
     max_attempts;
   }
 
@@ -75,7 +77,19 @@ let ( let* ) = Result.bind
 let report ?hatch_steps g t s phase =
   let target : H.state = { seed = t.seed; advance = t.advance } in
   let attempt = (s.attempts, s.max_attempts) and last_seed = s.last_seed in
-  let p = { Egg_rng_counters.phase; attempt; target; last_seed; hatch_steps } in
+  let last_advance = s.last_advance in
+  let seed_window = (t.seed_values, t.seed_position) in
+  let p =
+    {
+      Egg_rng_counters.phase;
+      attempt;
+      target;
+      last_seed;
+      last_advance;
+      seed_window;
+      hatch_steps;
+    }
+  in
   let held : H.state = { seed = t.held_seed; advance = t.held_advance } in
   g.show_counters (Egg_rng_counters.pickup p ~held s.hist)
 
@@ -122,8 +136,9 @@ let refine g t state ~slot obs =
   in
   g.log "RNG Search finished";
   let failed_searches = if r.hits = [] then state.failed_searches + 1 else 0 in
+  let last_advance = Egg_rng_counters.found_advance r.hits in
   let hist = { h with egg_uncertain = r.uncertain; pickup = r.history } in
-  let state = { state with failed_searches; hist } in
+  let state = { state with failed_searches; last_advance; hist } in
   if newest_hit_target t hist.pickup then (
     g.log "Target Hit!";
     report g t state "target hit";
@@ -174,14 +189,23 @@ let attempt g t state =
       g.log "No Wild RNG matches found. Resetting...";
       Ok (Next, { state with failed_searches = state.failed_searches + 1 })
   | Id.Seed { seed; hits } ->
-      let hist = Egg_held_phase.update_wild ~log:g.log state.hist hits in
+      let hist = EH.update_wild ~log:g.log state.hist hits in
       let state =
-        { state with hist; failed_searches = 0; last_seed = Some seed }
+        {
+          state with
+          hist;
+          failed_searches = 0;
+          last_seed = Some seed;
+          last_advance = None;
+        }
       in
       seed_found g t state ~seed
 
-let run g t calibrations ~max_attempts =
+(* Saving the histories is GamePilot's own: the fork keeps them in memory
+   for one run. *)
+let run ?hist ?(save = ignore) g t calibrations ~max_attempts =
   let rec loop state =
+    if state.attempts > 0 then save state.hist;
     if state.failed_searches >= Egg_held_phase.max_failed_searches then
       Error no_matches
     else if state.attempts >= max_attempts then Ok (Out_of_attempts, state)
@@ -195,4 +219,7 @@ let run g t calibrations ~max_attempts =
       | Ok (No_egg, state) -> Ok (Egg_missing, state)
       | Ok (No_hatch, state) -> Ok (Not_hatched, state)
   in
-  loop (start ~max_attempts calibrations)
+  loop (start ~max_attempts ?hist calibrations)
+  |> Result.map (fun ((_, s) as r) ->
+         save s.hist;
+         r)

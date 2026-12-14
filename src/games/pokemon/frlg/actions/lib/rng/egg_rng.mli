@@ -63,12 +63,14 @@ type outcome = { end_ : end_; attempts : int }
 val live_game_steps :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
+  ?history:Egg_history_persistence.t ->
   Egg_rng_plan.plan ->
   Egg_rng_plan.target ->
   game_steps
 (** The live steps: the held and pickup phases' own ({!Egg_held_phase_steps},
-    {!Egg_pickup_phase_steps}), and {!Summary_shiny_check.check_summary} reading
-    the hatch phase's egg. *)
+    {!Egg_pickup_phase_steps}), on [history]'s saved calibration histories when
+    given ({!Egg_history_persistence}), and {!Summary_shiny_check.check_summary}
+    reading the hatch phase's egg. *)
 
 val run : game_steps -> Egg_rng_plan.plan -> party:int -> outcome
 (** The phase the plan names: the prep's steps, the held phase, a pickup (the

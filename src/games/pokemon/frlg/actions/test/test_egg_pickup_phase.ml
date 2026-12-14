@@ -157,6 +157,48 @@ let test_miss_then_hit () =
         (p1.radius = 128 && p2.radius = 64)
   | _ -> check "two searches" false
 
+(* A saved pickup side: its decided hit times the first reset and halves the
+   radius; the held frame searched stays the target's, whatever a held
+   history says; each attempt's histories go to [save]. *)
+let test_resume_and_save () =
+  let calibs = ref [] and windows = ref [] and saved = ref [] in
+  let c_saved = { c0 with seed_offset = 2. } in
+  let hist : Frlg_rng.Egg_calibration_histories.t =
+    {
+      (Frlg_rng.Egg_calibration_histories.make c0) with
+      calibrations = c_saved;
+      pickup =
+        {
+          entries =
+            [ (c_saved, H.{ seed = pickup_seed; advance = pickup_advance }) ];
+        };
+      held = { entries = [ (c_saved, H.{ seed = 0x7777; advance = 5 }) ] };
+    }
+  in
+  let g =
+    fake ~calibs ~windows ~deltas:[ 0 ]
+      ~seeds:[ found 0x1111; found pickup_seed ]
+      (ref [])
+  in
+  let save h = saved := h :: !saved in
+  (match P.run ~hist ~save g target c0 ~max_attempts:5 with
+  | Ok (P.Hit_not_shiny, _) -> ()
+  | _ -> check "resumed run hits" false);
+  check "the first reset timed from the saved hit"
+    (match List.rev !calibs with first :: _ -> first <> c0 | [] -> false);
+  (match !windows with
+  | [ (held, pickup, _) ] ->
+      check "held window: the target's held frame"
+        (held.seeds = [ held_seed ] && held.target_advance = 1000
+       && held.radius = 0);
+      check "the saved hit halves the radius" (pickup.radius = 64)
+  | _ -> check "one search" false);
+  check "saved after each attempt and at the end" (List.length !saved = 2);
+  check "the last save holds both pickup hits"
+    (match !saved with
+    | h :: _ -> List.length h.pickup.entries = 2
+    | [] -> false)
+
 let test_ends () =
   let ok g want =
     match run ~max_attempts:3 g with Ok (e, _) -> e = want | Error _ -> false
@@ -203,6 +245,8 @@ let test_counters () =
     [ "reset"; "seed check"; "to the man"; "hatch"; "egg search"; "target hit" ];
   let last = List.hd !shown in
   check "attempt 2/5" (value "attempt" last = Some "2/5");
+  check "pickup off by nothing at the hit"
+    (value "pickup off by" last = Some "seed 0, adv 0");
   check "pickup target and held frame"
     (value "pickup target" last
      = Some (Printf.sprintf "seed %04X adv %d" pickup_seed pickup_advance)
@@ -218,5 +262,6 @@ let () =
   test_hit ();
   test_counters ();
   test_miss_then_hit ();
+  test_resume_and_save ();
   test_ends ();
   print_endline "test_egg_pickup_phase: ok"

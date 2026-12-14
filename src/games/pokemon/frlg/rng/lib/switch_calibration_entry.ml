@@ -11,6 +11,7 @@ type entry = {
   miss_history : (press_sequence * Rng_miss_history.t) list;
   landing_parities : (press_sequence * Landing_parity.t) list;
   locations : ((press_sequence * string) * Location_calibration.t) list;
+  egg_histories : Egg_calibration_store.t;
   updated_at : string;
 }
 
@@ -32,6 +33,7 @@ let empty_entry =
     miss_history = [];
     landing_parities = [];
     locations = [];
+    egg_histories = [];
     updated_at = "";
   }
 

@@ -23,16 +23,16 @@ val default_path : unit -> string
     [Repo_io.Repo_files.data_dir "GAMEPILOT_FRLG_CONFIG" "frlg"]. *)
 
 val to_json : store -> Yojson.Safe.t
-(** Encodes a calibration {!store} as version 3 JSON: version 2 with each
-    console's ["miss_history"], ["landing_parity"] and ["locations"]
-    ({!Location_calibration.map_to_json}), when it has them. A version 3 reader
-    that predates ["locations"] ignores it. *)
+(** Encodes a {!store} as version 3: version 2 with each console's
+    ["miss_history"], ["landing_parity"], ["locations"] and ["egg_histories"]
+    ({!Egg_calibration_store.to_json}) when it has them; an older version 3
+    reader ignores the last two. *)
 
 val of_json : Yojson.Safe.t -> (store, string) result
 (** Decodes a version 3 calibration {!store} (["miss_history"],
-    ["landing_parity"] and ["locations"] optional), a version 2 one (no miss
-    history), or a version 1 one with each console's ["ingame_offset"] under
-    {!Wild}. *)
+    ["landing_parity"], ["locations"] and ["egg_histories"] optional), a version
+    2 one (no miss history), or a version 1 one with each console's
+    ["ingame_offset"] under {!Wild}. *)
 
 val find : store -> console_id:string -> entry option
 (** Looks up [console_id] in [store] (after trimming whitespace). *)
@@ -108,6 +108,18 @@ val record_excluded_target :
 (** Loads [path], adds [(seed, advance)] to [console_id]'s excluded targets for
     [sequence] at [location] ({!exclude_target}), persists the store and returns
     the updated {!entry}. *)
+
+val record_egg_side :
+  ?path:string ->
+  console_id:string ->
+  Egg_calibration_store.target ->
+  Egg_calibration_histories.frame ->
+  Egg_calibration_histories.t ->
+  (entry, string) result
+(** Loads [path], sets that side of [target] in [console_id]'s
+    {!entry.egg_histories} from the histories ({!Egg_calibration_store}),
+    persists the store and returns the updated {!entry}; the rest of the file is
+    kept as loaded. *)
 
 val record_landing :
   ?path:string ->

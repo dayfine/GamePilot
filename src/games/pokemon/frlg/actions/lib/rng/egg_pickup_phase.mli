@@ -59,13 +59,17 @@ type state = {
   hist : EH.t;  (** The calibration histories and the next calibrations. *)
   last_seed : int option;
       (** The seed the last seed ID found: the watch page's (GamePilot's). *)
+  last_advance : int option;
+      (** The advance the egg search after it found ({!Egg_rng_counters}),
+          [None] before it or when several fit: the watch page's. *)
   max_attempts : int;  (** The run's limit, for the watch page (0: none). *)
 }
 (** The fork's loop variables for the pickup phase. *)
 
-val start : ?max_attempts:int -> H.calibrations -> state
-(** No attempt, no history: the plan's pickup calibrations (the fork sets them
-    when the held phase hands over). *)
+val start : ?max_attempts:int -> ?hist:EH.t -> H.calibrations -> state
+(** No attempt: the plan's pickup calibrations (the fork's at the handover), or
+    [hist], the pickup side an earlier run saved. The held frame searched stays
+    the target's, never a saved held history. *)
 
 val max_history : int
 (** 5: the pickup history's length. *)
@@ -99,11 +103,14 @@ type end_ =
   | Not_hatched  (** An egg did not hatch in the ride's limit. *)
 
 val run :
+  ?hist:EH.t ->
+  ?save:(EH.t -> unit) ->
   game_steps ->
   target ->
   H.calibrations ->
   max_attempts:int ->
   (end_ * state, string) result
-(** Attempts from {!start} until a hit, a shiny or [max_attempts]. An error when
-    an attempt fails, and after {!Egg_held_phase.max_failed_searches} searches
-    in a row match nothing. *)
+(** Attempts from {!start} ([hist] when given; each attempt's histories to
+    [save]) until a hit, a shiny or [max_attempts]. An error when an attempt
+    fails, or {!Egg_held_phase.max_failed_searches} searches in a row match
+    nothing. *)

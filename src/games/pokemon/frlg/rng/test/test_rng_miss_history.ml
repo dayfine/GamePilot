@@ -61,6 +61,7 @@ let entry : C.entry =
     miss_history = [ (Static_poke_flute, history) ];
     landing_parities = [];
     locations = [];
+    egg_histories = [];
     updated_at = "2026-12-11T00:00:00Z";
   }
 
