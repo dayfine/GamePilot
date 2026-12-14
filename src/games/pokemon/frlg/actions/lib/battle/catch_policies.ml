@@ -16,9 +16,13 @@ type phase2_slots = {
   send_in_order : int list;
 }
 
-type bag = { medicines : string list; revives : string list }
+type bag = {
+  medicines : string list;
+  status_cures : string list;
+  revives : string list;
+}
 
-let no_bag = { medicines = []; revives = [] }
+let no_bag = { medicines = []; status_cures = []; revives = [] }
 let default_ball_name = "ultra-ball"
 let default_max_balls = 60
 let default_max_turns = 80
@@ -90,6 +94,7 @@ let phase1_policy ?(ball_name = default_ball_name)
     with
     medicines = bag.medicines;
     revives = bag.revives;
+    status_cures = bag.status_cures;
   }
 
 let phase2_policy ?(ball_name = default_ball_name)

@@ -19,7 +19,7 @@ type config = {
       (** 1-based party slot sent out at the start of the battle. *)
   bag : bag_layout;  (** Bag pocket row offsets. *)
   medicines : string list;
-      (** The policy's medicines and revives by slug, used by name
+      (** The policy's medicines, status cures and revives by slug, used by name
           ({!Battle_medicine}); each counts as held until its first use reads
           the count. *)
   event_timeout_ms : int;
@@ -34,7 +34,8 @@ val default_config : config
 (** Default party slot, bag rows, no medicines, and battle event timeout. *)
 
 val config_for : Pokemon_catch.Catch_state.policy -> config
-(** {!default_config} with the policy's [medicines] and [revives]. *)
+(** {!default_config} with the policy's [medicines], [status_cures] and
+    [revives], each name once. *)
 
 val make :
   ?battle:Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
