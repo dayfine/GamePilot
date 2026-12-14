@@ -47,7 +47,8 @@ val member_keys : string list
 
 val named_species :
   where:string -> Json_field.obj -> (string list, string) result
-(** The species slugs named by {!member_keys} in the args, in key order. *)
+(** The species slugs named by {!member_keys} in the args, in key order; a key
+    may hold one slug or a list of them. *)
 
 val field_move_users : (string * string) list
 (** The actions that use any member knowing a field move, so their args name no
