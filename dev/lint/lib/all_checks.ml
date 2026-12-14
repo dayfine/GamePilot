@@ -3,7 +3,8 @@ let library_code_checks c path src =
   else
     Magic_numbers.check src @ Flat_constants.check c src
     @ Variant_with_suffix.check_implementation src
-    @ if Direct_io.in_scope path then Direct_io.check src else []
+    @ (if Direct_io.in_scope path then Direct_io.check src else [])
+    @ if Bare_subscribe.in_scope path then Bare_subscribe.check src else []
 
 let code_checks_parsed c ~changed path src =
   Function_length.check c src
