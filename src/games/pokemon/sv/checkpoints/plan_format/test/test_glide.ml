@@ -1,6 +1,7 @@
 (* A plan's glide (Glide_decode, Sv_rules.Glide): the moves it builds hold
    exactly two B presses, the jump then the glider at open_ms, and last
-   total_ms; the lamp glide's build does what the hand list did; malformed args
+   total_ms; the lamp glide's build does what the hand list did; turns point
+   the stick from the face's camera and keep the two presses; malformed args
    are errors. No fakes: the args are JSON literals. *)
 
 open OUnit2
@@ -115,6 +116,53 @@ let lamp_as_hand_list _ =
     (within 20 (forward_after_jump built) (forward_after_jump hand_lamp));
   assert_equal ~printer:string_of_int (total hand_lamp) (total built)
 
+(* The stick at [t] ms into the moves. *)
+let stick_at (moves : Walk.stick_move list) t =
+  let rec go start = function
+    | (m : Walk.stick_move) :: rest ->
+        if t < start + m.hold_ms then (m.x, m.y)
+        else go (start + m.hold_ms) rest
+    | [] -> assert_failure (Printf.sprintf "no move at %d ms" t)
+  in
+  go 0 moves
+
+let near (ex, ey) (x, y) =
+  Float.abs (ex -. x) < 1e-9 && Float.abs (ey -. y) < 1e-9
+
+let turned =
+  {|{"face": 90, "open_ms": 780, "total_ms": 5000, "turns": [[500, 180], [800, 45]]}|}
+
+let turns_point_the_stick _ =
+  let moves = Glide.moves (glide_of turned) in
+  let show (x, y) = Printf.sprintf "(%.3f, %.3f)" x y in
+  let check t want =
+    assert_equal ~cmp:near ~printer:show want (stick_at moves t)
+  in
+  check 200 (0., 1.);
+  check 600 (1., 0.);
+  check 850 (-.Float.sqrt 0.5, Float.sqrt 0.5);
+  check 4999 (-.Float.sqrt 0.5, Float.sqrt 0.5)
+
+let turns_keep_the_presses _ =
+  let moves = Glide.moves (glide_of turned) in
+  let merged =
+    List.fold_left
+      (fun acc (t, ms) ->
+        match acc with
+        | (t0, ms0) :: rest when t0 + ms0 = t -> (t0, ms0 + ms) :: rest
+        | _ -> (t, ms) :: acc)
+      [] (presses moves)
+    |> List.rev
+  in
+  assert_equal ~printer:[%show: (int * int) list]
+    [ (Glide.default_pre_ms, Glide.jump_ms); (780, Glide.open_press_ms) ]
+    merged;
+  assert_equal ~printer:string_of_int 5000 (total moves)
+
+let no_turns_five_moves _ =
+  assert_equal ~printer:string_of_int 5
+    (List.length (Glide.moves (glide_of lamp)))
+
 let refused text message _ =
   let printer = function Ok g -> Glide.to_string g | Error e -> e in
   assert_equal ~printer (Error (where ^ message)) (decode text)
@@ -142,6 +190,22 @@ let error_cases =
     >:: refused
           {|{"face": 142, "pre_ms": -1, "open_ms": 780, "total_ms": 12600}|}
           "pre_ms must be non-negative.";
+    "turn out of order"
+    >:: refused
+          {|{"face": 142, "open_ms": 780, "total_ms": 12600, "turns": [[900, 100], [900, 90]]}|}
+          "turns must come in time order, after pre_ms and before total_ms.";
+    "turn at total_ms"
+    >:: refused
+          {|{"face": 142, "open_ms": 780, "total_ms": 12600, "turns": [[12600, 100]]}|}
+          "turns must come in time order, after pre_ms and before total_ms.";
+    "turn heading out of range"
+    >:: refused
+          {|{"face": 142, "open_ms": 780, "total_ms": 12600, "turns": [[900, 360]]}|}
+          "each turn's heading must be a compass heading in [0, 360).";
+    "turn not a pair"
+    >:: refused
+          {|{"face": 142, "open_ms": 780, "total_ms": 12600, "turns": [[900]]}|}
+          "turns[0] must be [at_ms, heading].";
     "unknown field"
     >:: refused
           {|{"face": 142, "open_ms": 780, "total_ms": 12600, "jump_ms": 140}|}
@@ -157,5 +221,8 @@ let () =
            "pre_ms moves the jump, not the glider" >:: pre_ms_kept;
            "turn, then a glide a battle fails" >:: walks_face_then_abort;
            "lamp glide as its hand list" >:: lamp_as_hand_list;
+           "no turns: the five moves" >:: no_turns_five_moves;
+           "turns point the stick from the face" >:: turns_point_the_stick;
+           "turns keep the two presses" >:: turns_keep_the_presses;
          ]
          @ error_cases)

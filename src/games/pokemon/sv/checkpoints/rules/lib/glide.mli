@@ -1,16 +1,22 @@
 (** One glide on Koraidon or Miraidon: face a compass heading, wait, B to jump
     off the ledge, B again in the air to open the glider, then forward until the
-    time is up. GamePilot's own; the fork has no glide.
+    time is up, bending to each of [turns] on the way. GamePilot's own; the fork
+    has no glide. The B presses are built here, so a plan cannot drop the one
+    that opens the glider. Times count from the glide's start, after the turn.
+*)
 
-    The two B presses are built here, never written by hand, so a plan cannot
-    drop the one that opens the glider. Times count from the glide's start,
-    after the turn: as the drive's frames measure them. *)
+type turn = {
+  at_ms : int;  (** When the stick turns, from the glide's start. *)
+  heading_deg : float;  (** The compass heading it points from then on. *)
+}
+(** A change of heading in the air. *)
 
 type t = private {
   face_deg : float;  (** Compass heading the camera turns to first. *)
   pre_ms : int;  (** Stick neutral before the jump. *)
   open_ms : int;  (** When the second B (the glider) starts. *)
   total_ms : int;  (** When the forward hold ends. *)
+  turns : turn list;  (** Headings after the start, in time order. *)
 }
 (** A glide whose presses fit in its time ({!make}). *)
 
@@ -28,18 +34,23 @@ val min_release_ms : int
     presses. *)
 
 val make :
+  ?turns:turn list ->
   face_deg:float ->
   pre_ms:int ->
   open_ms:int ->
   total_ms:int ->
+  unit ->
   (t, string) result
 (** A glide, or why not: [face_deg] a heading from 0 up to 360, [pre_ms]
-    non-negative, [open_ms] at least {!min_release_ms} after the jump's end, and
-    [total_ms] after the glider's press. *)
+    non-negative, [open_ms] at least {!min_release_ms} after the jump's end,
+    [total_ms] after the glider's press, and each of [turns] (none by default) a
+    heading after [pre_ms], before [total_ms] and after the turn before it. *)
 
 val moves : t -> Walk_args.stick_move list
 (** The glide's timed stick moves after the turn: [pre_ms] neutral, the jump,
-    forward, the glider's press at [open_ms], forward to [total_ms]. *)
+    the glider's press at [open_ms], the stick at full tilt toward the face or
+    the last turn's heading (from the camera at [face_deg]) to [total_ms]. A
+    move ends at each press's start and end and at each turn. *)
 
 val walks : t -> Walk_args.t * Walk_args.t
 (** The two walks it plays: the turn (a ride's [[face_deg, 0]] leg), then
@@ -47,4 +58,5 @@ val walks : t -> Walk_args.t * Walk_args.t
     cannot resume in the air. *)
 
 val to_string : t -> string
-(** ["glide face 142 (pre 100ms, open 780ms, total 12600ms)"]. *)
+(** ["glide face 159 (pre 100ms, open 884ms, total 12434ms, turns 141 at 600ms,
+     118 at 2850ms)"]. *)
