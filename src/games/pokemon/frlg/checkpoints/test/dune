@@ -435,3 +435,16 @@
  (alias runtest)
  (action
   (diff walk_cases.golden walk_cases.txt)))
+
+(test
+ (name test_box_deposits)
+ (modules test_box_deposits)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.run_options
+  gamepilot.frlg_actions
+  gamepilot.frlg_checkpoints))

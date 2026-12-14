@@ -116,6 +116,14 @@ let run_one_batch ?cache_dir ~run_batch save entries chunk =
     Ok (Error code))
   else
     let* () = Census_cache.store ?dir:cache_dir save (L.to_census_json after) in
+    let* () =
+      Living_dex_file.keep
+        ?dir:(Dex_folder.of_census_dir cache_dir)
+        save
+        ~from:
+          (Printf.sprintf "living dex batch of %d move(s)" (List.length chunk))
+        after
+    in
     remove_pending pending;
     Ok (Ok after)
 

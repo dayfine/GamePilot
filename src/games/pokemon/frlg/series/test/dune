@@ -95,3 +95,19 @@
   gamepilot.frlg_series
   gamepilot.frlg_checkpoints
   gamepilot.repo_io))
+
+(test
+ (name test_living_dex_file)
+ (modules test_living_dex_file)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries
+  yojson
+  unix
+  ounit2
+  matchers
+  gamepilot.run_options
+  gamepilot.repo_io
+  gamepilot.frlg_series
+  gamepilot.frlg_actions
+  gamepilot.frlg_checkpoints))
