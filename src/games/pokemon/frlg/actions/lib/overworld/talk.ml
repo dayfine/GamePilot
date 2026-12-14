@@ -61,8 +61,18 @@ let never_past_question (_ : Effects.measurements) = false
 
 (* In a scene the speaker's text is up already, and the A turns its page. The
    settle runs through whatever the answer starts, a battle included. *)
+(* A sent while the player still moves (the last step of a bike route) is
+   dropped: no box opens. Then A once more, from a standing player. *)
+let box_opens () =
+  Effects.with_probes Frlg_readers.Dialog.probes (fun () ->
+      Effects.await ~timeout_ms:item_text_ms Frlg_readers.Dialog.dialog_up)
+  <> Effects.Timeout
+
 let answer_yes ~log () =
   ignore (Effects.submit [ press_a () ]);
+  if not (box_opens ()) then (
+    log "Answer: no box after A; A once more.";
+    ignore (Effects.submit [ press_a () ]));
   Menu_input.answer_yes ~code:"no_question" ~taken:never_past_question
     "the Yes/No question";
   Menu_input.raise_error

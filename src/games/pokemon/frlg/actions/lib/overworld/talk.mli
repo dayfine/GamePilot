@@ -33,7 +33,7 @@ val answer :
   yes:bool ->
   unit ->
   (unit, Pokemon_engine.Failure.cause) result
-(** The plan's [answer] event: A to the person faced, the Yes/No question their
-    text comes to answered ({!Menu_input.answer_yes} for YES; NO is the talk
-    itself, whose B answers NO), then the talk settle, as {!talk}. Fails as
-    [no_question]; the plan has no [talk] before it, unlike the fork's. *)
+(** The plan's [answer] event: A to the person faced (once more if no box
+    opens), the Yes/No question answered ({!Menu_input.answer_yes} for YES; NO
+    is the talk, whose B answers NO), then the talk settle. Fails as
+    [no_question]. *)
