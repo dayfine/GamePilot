@@ -3454,6 +3454,85 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/94-switch-sneasel.plan.json
+frlg 94-switch-sneasel from anywhere outdoors: 13 game_action, 10 route, 1 heal
+sneasel.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+sneasel.off_aide_row: [run] route to VermilionCity (15, 8) south
+sneasel.east_on_row_8: [run] route to VermilionCity (24, 8) east
+sneasel.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+sneasel.sail_out: [ferry] game_action {"to":"FourIsland"} => FourIsland_Harbor (8, 5) south
+sneasel.to_east_shore: [run] route to FourIsland (39, 23) north
+sneasel.surf_four_island: [surf] game_action {} => FourIsland (39, 22) north
+sneasel.into_icefall_cave: [run] route to FourIsland_IcefallCave_Entrance (17, 28) north
+sneasel.surf_entrance: [surf] game_action {} => FourIsland_IcefallCave_Entrance (17, 27) north
+to_spot: [run] route to FourIsland_IcefallCave_1F (3, 15) north fighting trainers
+save_before: [save_game] game_action {}
+catch: [wild_rng] game_action {"method":"grass","version":"leafgreen","species":"sneasel","location":"icefall_cave_1f"} time_limit_s 3600
+sneasel.save_in_cave: [save_game] game_action {}
+sneasel.escape_rope: [use_item] game_action {"item":"escape-rope"} => FourIsland (38, 13) south
+sneasel.save_catch: [save_game] game_action {}
+sneasel.fly_island: [fly] game_action {"town":"FourIsland"} => FourIsland (18, 21) south
+sneasel.to_harbor: [run] route to FourIsland_Harbor (8, 5) south
+sneasel.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+sneasel.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+sneasel.evolve: [evolve_catch] game_action {"species":"sneasel"} time_limit_s 1200
+sneasel.deposit: [pc_deposit] game_action {"species":["sneasel"],"evolved":true}
+sneasel.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+sneasel.heal: heal
+sneasel.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/95-switch-marill.plan.json
+frlg 95-switch-marill from anywhere outdoors: 9 game_action, 8 route, 1 heal
+marill.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+marill.off_aide_row: [run] route to VermilionCity (15, 8) south
+marill.east_on_row_8: [run] route to VermilionCity (24, 8) east
+marill.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+marill.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
+to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers
+save_before: [save_game] game_action {}
+catch: [wild_rng] game_action {"method":"grass","version":"leafgreen","species":"marill","location":"ruin_valley"} time_limit_s 3600
+marill.save_catch: [save_game] game_action {}
+marill.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
+marill.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
+marill.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+marill.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+marill.evolve: [evolve_catch] game_action {"species":"marill"} time_limit_s 1200
+marill.deposit: [pc_deposit] game_action {"species":["marill"],"evolved":true}
+marill.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+marill.heal: heal
+marill.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/96-switch-remoraid.plan.json
+frlg 96-switch-remoraid from anywhere outdoors: 10 game_action, 8 route, 1 heal
+remoraid.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+remoraid.off_aide_row: [run] route to VermilionCity (15, 8) south
+remoraid.east_on_row_8: [run] route to VermilionCity (24, 8) east
+remoraid.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+remoraid.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
+to_shore: [run] route to SixIsland_WaterPath (12, 55) east fighting trainers
+register_rod: [register_item] game_action {"item":"super-rod"}
+save_before: [save_game] game_action {}
+catch: [wild_rng] game_action {"method":"super_rod","version":"leafgreen","species":"remoraid","location":"water_path","advances":[1400,4000]} time_limit_s 3600
+remoraid.save_catch: [save_game] game_action {}
+remoraid.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
+remoraid.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
+remoraid.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+remoraid.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+remoraid.evolve: [evolve_catch] game_action {"species":"remoraid"} time_limit_s 1200
+remoraid.deposit: [pc_deposit] game_action {"species":["remoraid"],"evolved":true}
+remoraid.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+remoraid.heal: heal
+remoraid.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolve.plan.json
 frlg 01-evolve from (no start): 1 game_action
 evolve: [evolve_member] game_action {} time_limit_s 1200
