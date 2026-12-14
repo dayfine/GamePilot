@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "GamePilot's own: no fork checkpoint; its shape follows 05.20 (Clive, then the gate grunt). Map points read on north_province_three in probe runs on console A (Scarlet, 2026-12-12)",
-    "notes": "Draft: its parts passed in separate probe runs (Scarlet, 2026-12-12), never in one. From the Area Three Pokecenter's counter rides east round it and walks north off the snow until Clive's talk, which leaves the player on the road by the Ruchbah Squad's base, about (650, 333). Rides to below the gate, walks to it until its talk and beats the grunt. Ends in front of the gate."
+    "notes": "From the Area Three Pokecenter's counter rides east round it and walks north off the snow until Clive's talk, which leaves the player on the road by the Ruchbah Squad's base. Rides to below the gate, walks to it until its talk and beats the grunt; ends in front of the gate. Draft: its parts passed in separate probe runs (Scarlet, 2026-12-12), never in one."
   },
   "checkpoint": {
     "id": "14.02-ruchbah-base-clive-grunt",
@@ -48,7 +48,7 @@
       {
         "id": "walk_to_clive",
         "kind": "walk",
-        "why": "on foot north toward the grass until Clive's talk: it began between (615, 495) and (606, 465) (probe testing-6, where a ride took it for a call) Clive comes at a save's third base: on a save that met him at another base (Violet, at the Segin Squad's) no talk comes and the walk ends at its last point",
+        "why": "on foot north toward the grass until Clive's talk: it began between (615, 495) and (606, 465) (probe testing-6, where a ride took it for a call). Clive comes at a save's third base: on a save that met him at another base (Violet, at the Segin Squad's) no talk comes and the walk ends at its last point",
         "args": {
           "map": "north_province_three",
           "by": "on_foot",

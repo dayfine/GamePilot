@@ -2,7 +2,8 @@
    and, for each plan rewritten from steps to stops, proof that the rewrite
    plays the same barrage. barrages_as_steps/ keeps each plan's barrage args as
    they were. The rewritten plan must expand to the same walks, waits and
-   Let's Gos in the same order, each heading within the plan's stated
+   Let's Gos in the same order (a Let's Go's wait counted with the Wait steps
+   after it), each heading within the plan's stated
    tolerance of the old one (none where headings stay as written), and the
    steps must come to the same Step_effect within that tolerance, each turn
    facing where the camera ends (Camera_wire). *)
@@ -203,8 +204,32 @@ let both id =
   | Ok old, Ok stops -> (old, stops)
   | Error e, _ | _, Error e -> assert_failure e
 
+(* The script with each Let's Go's wait written out as a Wait after it (and
+   waits in a row as one), so a barrage-wide lets_go_wait_ms and a stop's own
+   wait_ms compare the same. *)
+let waits_written_out b =
+  let after_lets_go =
+    List.concat_map
+      (function
+        | Step.Lets_go when b.lets_go_wait_ms > 0 ->
+            [ Step.Lets_go; Step.Wait b.lets_go_wait_ms ]
+        | s -> [ s ])
+      b.steps
+  in
+  let joined =
+    List.fold_left
+      (fun acc s ->
+        match (s, acc) with
+        | Step.Wait later, Step.Wait earlier :: rest ->
+            Step.Wait (earlier + later) :: rest
+        | _ -> s :: acc)
+      [] after_lets_go
+  in
+  { b with steps = List.rev joined; lets_go_wait_ms = 0 }
+
 (* The script with every heading left out, to compare all but the turns. *)
 let shape b =
+  let b = waits_written_out b in
   {
     b with
     steps = List.map (function Step.Face _ -> Step.Face 0. | x -> x) b.steps;
@@ -276,6 +301,11 @@ let rewritten =
     ("02.28-segin-star-barrage", exact);
     ("05.02-fire-base-barrage-mela", exact);
     ("05.21-poison-base-barrage-atticus", rounded);
+    (* Its 4.5 s after each Let's Go moved from a Wait step to the barrage's
+       lets_go_wait_ms: the same waits (waits_written_out), but the runner reads
+       the minimap before each step, so the read between a Let's Go and its wait
+       goes and the next turn's read sees a won barrage. *)
+    ("14.03-ruchbah-base-barrage-ortega", exact);
   ]
 
 let plan_cases =

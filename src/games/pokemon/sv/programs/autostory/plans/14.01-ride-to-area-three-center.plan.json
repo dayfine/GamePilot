@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "GamePilot's own: no fork checkpoint. The ride is a route on north_province_three (stitched from a 5x7 map capture on console A, Scarlet, 2026-12-12: Glaseado Mountain Pokecenter (558, 922) north to the Ruchbah Squad's base; its (0, 0) is (247.2, -573.3) on medali_montenevera), laid on the map's snow tones",
-    "notes": "Draft: its parts passed in separate runs (Scarlet, 2026-12-12), never in one. From West Province (Area One) North's Pokecenter, where 13.01 ends, flies to Glaseado Mountain Pokecenter and rides down the north face to North Province (Area Three)'s Pokecenter. The snow steps down in terraces (lighter tones are higher) with rock on their edges: the ride drops off each edge where no rock stands. Registers the flypoint and heals."
+    "notes": "From West Province (Area One) North's Pokecenter, where 13.01 ends, flies to Glaseado Mountain Pokecenter, rides down the north face to North Province (Area Three)'s Pokecenter, registers its flypoint and heals. The snow steps down in terraces with rock on their edges: the ride drops off each edge where no rock stands. Draft: its parts passed in separate runs (Scarlet, 2026-12-12), never in one."
   },
   "checkpoint": {
     "id": "14.01-ride-to-area-three-center",
