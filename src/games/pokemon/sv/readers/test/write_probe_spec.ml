@@ -58,7 +58,9 @@
    alone ({!Sv_readers.Dialog_box}); given [esp-training], ESP training's
    symbol, bubble and answer boxes ({!Sv_readers.Esp_training_screen});
    given [box-screen], the in-game box screen's boxes
-   ({!Sv_readers.Box_screen}). Each
+   ({!Sv_readers.Box_screen}); given [academy-place-list], a dorm door's
+   list of the Academy's places with 操場's description searched
+   ({!Sv_readers.Academy_place_list}). Each
    template is named by
    its file, which the script copies beside the spec. *)
 
@@ -246,6 +248,10 @@ let () =
       print (Sv_readers.Dialog_box.probes ~picture:native)
   | [| _; "box-screen" |] ->
       print (Sv_readers.Box_screen.probes ~picture:native)
+  | [| _; "academy-place-list" |] ->
+      print
+        (Sv_readers.Academy_place_list.probes ~picture:native
+           ~description:(base Sv_readers.Academy_place_list.schoolyard_template))
   | [| _; "esp-training" |] ->
       print (Sv_readers.Esp_training_screen.probes ~picture:native)
   | [| _; "blackout" |] ->
@@ -266,4 +272,4 @@ let () =
          battle-hp | battle-hp-double | battle-bag | battle-bag-party | \
          orthworm | main-menu | wild-ball | battle-bag-icons | mart | \
          talk-menu | next-pokemon-prompt | dialog-box | blackout | gym-icon | \
-         esp-training | box-screen | corridor"
+         esp-training | box-screen | corridor | academy-place-list"
