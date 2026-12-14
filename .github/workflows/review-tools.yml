@@ -46,7 +46,7 @@ jobs:
       - name: Test the SV map tools (dev/maps/)
         run: |
           python3 -m pip install --quiet numpy opencv-python-headless
-          python3 -m unittest dev/maps/test_sv_route_plan.py dev/maps/test_sv_map_stitch.py
+          python3 -m unittest dev/maps/test_sv_route_plan.py dev/maps/test_sv_map_stitch.py dev/maps/test_sv_route_legs.py
       - name: Report formatting-only changes
         if: github.event_name == 'pull_request'
         run: |

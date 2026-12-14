@@ -136,6 +136,13 @@ round an `--avoid` circle; on a
 crop of the Mesagoza east to Artazon map (`testdata/sv_artazon_road.png`) it rides the pale road
 the console rode to South Province (Area Three)'s Pokecenter.
 
+Then shorten the route to its shape: `sv_route_legs.py PLAN.json EVENT_ID --colour <area>-colour.png
+--write` keeps only the points the road's bends need (Douglas-Peucker, every dropped point within
+2 px of the shorter path, inside the planner's 3 px road margin), checks each remaining leg stays on
+the road pixels, and writes the route as `{"name", "radius", "from": [x, y], "offsets": [[dx, dy],
+...]}`, which the walk reads as the waypoints `name_01`, `name_02`, ... (05.04's 56 points are 20).
+`python3 -m unittest dev/maps/test_sv_route_legs.py` tests it.
+
 ## A small area's plane from run frames
 
 Where the route planner can't see the ground (a pit, a Titan arena, a town corner, a ledge),
