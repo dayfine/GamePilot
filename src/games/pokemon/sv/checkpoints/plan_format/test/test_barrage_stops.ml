@@ -1,10 +1,11 @@
 (* A barrage's Let's Go stops: what each stop expands to, the stops refused,
    and, for each plan rewritten from steps to stops, proof that the rewrite
    plays the same barrage. barrages_as_steps/ keeps each plan's barrage args as
-   they were. The rewritten plan must expand to the same steps and waits, each
-   turn sending the same commands over the wire (Camera_wire: headings rounded
-   to whole degrees must turn the camera exactly as before), and the steps must
-   come to the same Step_effect, each turn facing where the camera ends. *)
+   they were. The rewritten plan must expand to the same walks, waits and
+   Let's Gos in the same order, each heading within the plan's stated
+   tolerance of the old one (none where headings stay as written), and the
+   steps must come to the same Step_effect within that tolerance, each turn
+   facing where the camera ends (Camera_wire). *)
 
 open OUnit2
 open Matchers
@@ -147,22 +148,22 @@ let moves b =
 let start_heading = 180.
 
 (* Each turn of the script as Camera_wire plays it, one after another: the
-   plan's heading, the commands sent and the heading the camera ends at. *)
-let turns b =
-  let _, turns =
+   heading the camera ends at. *)
+let turn_ends b =
+  let _, ends =
     List.fold_left
       (fun (from, acc) -> function
         | Step.Face d ->
-            let sent, ends = Camera_wire.commands ~from d in
-            (ends, (d, sent, ends) :: acc)
+            let _, ends = Camera_wire.commands ~from d in
+            (ends, ends :: acc)
         | Step.Hold _ | Step.Lets_go | Step.Wait _ -> (from, acc))
       (start_heading, []) b.steps
   in
-  List.rev turns
+  List.rev ends
 
 (* The effect, each turn facing where the camera ends. *)
 let barrage_effect b =
-  let ends = ref (List.map (fun (_, _, e) -> e) (turns b)) in
+  let ends = ref (turn_ends b) in
   let ended = function
     | Step_effect.Face _ -> (
         match !ends with
@@ -214,42 +215,75 @@ let turn_text (a, b) = Printf.sprintf "%g -> %g" a b
 let headings b =
   List.filter_map (function Step.Face d -> Some d | _ -> None) b.steps
 
-(* Each new heading turned from where the old script's camera stood before
-   that turn: a turn sending other commands is listed. *)
-let same_steps id _ =
+let full_turn_deg = 360.
+
+let heading_gap a b =
+  let d = Float.rem (Float.abs (a -. b)) full_turn_deg in
+  Float.min d (full_turn_deg -. d)
+
+(* How far a rewrite may stray from its old steps. [aim_deg]: each plan
+   heading from the old one. [facing_deg] and [walk_ms]: the effect's facings
+   (where the camera ends, not the aim) and places. *)
+type tolerance = { aim_deg : float; facing_deg : float; walk_ms : float }
+
+(* Headings as written: the same aims, so the same turns and effect. *)
+let exact = { aim_deg = 0.; facing_deg = 1e-6; walk_ms = 1e-6 }
+
+(* 05.21's Let's Go headings rounded to whole degrees (user's review on #1622):
+   327.2 -> 327 and the sweep's 28.9, 73.9, ... -> 30, 75, ..., each aim within
+   1.1 degrees, so 1.5. Camera_turn stops within 0.6 degrees of its aim, so a
+   reached facing moves by more than the aim: the second sweep's 30 ends at
+   30.29 where 28.9 stayed at 28.66, 1.63 apart; hence 2 degrees. Places:
+   327's turn ends at 327.22, 327.2's at 327.42, and the 5600 ms walk ahead
+   after it (5600 x sin 0.2 degrees) sets every later place about 20 walk-ms
+   from the old, under a third of the fork's 80 ms aim step; hence 25. *)
+let rounded = { aim_deg = 1.5; facing_deg = 2.; walk_ms = 25. }
+
+(* The same steps, waits, Let's Gos and order, each heading within
+   [tol.aim_deg] of the old one: a heading further off is listed. *)
+let same_steps (id, tol) _ =
   let old, stops = both id in
   assert_that (shape stops) (equal_to ~printer:barrage_text (shape old));
-  let old_turns = turns old in
-  let starts = start_heading :: List.map (fun (_, _, ends) -> ends) old_turns in
   let differing =
-    List.filter_map
-      (fun ((from, (a, sent_a, _)), b) ->
-        if fst (Camera_wire.commands ~from b) = sent_a then None else Some (a, b))
-      (List.combine
-         (List.combine
-            (List.filteri (fun i _ -> i < List.length old_turns) starts)
-            old_turns)
-         (headings stops))
+    List.filter
+      (fun (a, b) -> heading_gap a b > tol.aim_deg)
+      (List.combine (headings old) (headings stops))
   in
   assert_that differing
     (equal_to ~printer:(fun l -> String.concat ", " (List.map turn_text l)) [])
 
-let same_effect id _ =
+(* Step_effect.equal checks places (and facings) within its epsilon, the same
+   actions in the same order and the same time; facings are then held to
+   [tol.facing_deg]. *)
+let near_effect tol (a : Step_effect.t) (b : Step_effect.t) =
+  let facings (e : Step_effect.t) =
+    e.facing :: List.map (fun (x : Step_effect.act) -> x.facing) e.acts
+  in
+  Step_effect.equal ~epsilon:(Float.max tol.walk_ms tol.facing_deg) a b
+  && List.for_all2
+       (fun x y -> heading_gap x y <= tol.facing_deg)
+       (facings a) (facings b)
+
+let same_effect (id, tol) _ =
   let old, stops = both id in
   assert_that (barrage_effect stops)
-    (equal_to
-       ~cmp:(Step_effect.equal ~epsilon:1e-6)
-       ~printer:Step_effect.to_string (barrage_effect old))
+    (equal_to ~cmp:(near_effect tol) ~printer:Step_effect.to_string
+       (barrage_effect old))
 
 (* Plans whose barrage was rewritten from steps to stops. *)
-let rewritten = [ "02.28-segin-star-barrage" ]
+let rewritten =
+  [
+    ("02.28-segin-star-barrage", exact);
+    ("05.02-fire-base-barrage-mela", exact);
+    ("05.21-poison-base-barrage-atticus", rounded);
+  ]
 
 let plan_cases =
   List.concat_map
-    (fun id ->
+    (fun ((id, _) as plan) ->
       [
-        id ^ ": the stops send the old steps' commands" >:: same_steps id;
-        id ^ ": the stops have the old steps' effect" >:: same_effect id;
+        id ^ ": the stops play the old steps" >:: same_steps plan;
+        id ^ ": the stops have the old steps' effect" >:: same_effect plan;
       ])
     rewritten
 
