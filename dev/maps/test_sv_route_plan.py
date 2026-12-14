@@ -8,7 +8,8 @@ wider than a road is no field. With swim, an island across a lake is reached
 by swimming, timed at the swim's speed, and by its bridge where it has one.
 On a crop of the Mesagoza east to Artazon map, the ride keeps to the pale road
 the console rode (issue 903). An --avoid circle across a straight road makes
-the ride go round it, and a start inside one is an error.
+the ride go round it, and a start inside one is an error. With --route-name
+the plans name their routes and the routes table holds the points they listed.
 
   python3 -m unittest dev/maps/test_sv_route_plan.py   (needs numpy and cv2)
 """
@@ -167,6 +168,40 @@ class RoutePlanTest(unittest.TestCase):
             self.assertEqual(table["start"][0], 0.0)
             self.assertAlmostEqual(table["start"][1], table["goal"][0], delta=0.2)
             self.assertLess(table["start"][2], table["start"][1])
+
+    def test_cli_names_the_route_in_the_routes_table(self):
+        with tempfile.TemporaryDirectory() as folder:
+            colour = os.path.join(folder, "map.png")
+            cv2.imwrite(colour, synthetic_map())
+            routes = os.path.join(folder, "routes.json")
+            argv = [colour, "--from", "40,260", "--to", "380,260", "--map", "synthetic", "--id-prefix", "02.18"]
+            argv += ["--max-ride-s", "20"]
+            listed, named = (os.path.join(folder, d) for d in ("listed", "named"))
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(sv_route_plan.main(argv + ["--out-dir", listed]), 0)
+                named_argv = argv + ["--out-dir", named, "--route-name", "synthetic_ride", "--routes-table", routes]
+                self.assertEqual(sv_route_plan.main(named_argv), 0)
+            with open(routes) as f:
+                table = json.load(f)
+            self.assertEqual(table["format"], "gamepilot-sv-routes/1")
+            plans = sorted(os.listdir(named))
+            self.assertEqual(sorted(table["routes"]), [f"synthetic_ride_{k + 1}" for k in range(len(plans))])
+            for k, name in enumerate(plans):
+                with open(os.path.join(listed, name)) as f:
+                    (listed_event,) = json.load(f)["checkpoint"]["events"]
+                with open(os.path.join(named, name)) as f:
+                    (named_event,) = json.load(f)["checkpoint"]["events"]
+                route_name = f"synthetic_ride_{k + 1}"
+                self.assertEqual(named_event["args"], {"by": "ride", "route": route_name})
+                entry = table["routes"][route_name]
+                self.assertEqual(entry["map"], "synthetic")
+                rows = [[w["name"], w["to"][0], w["to"][1], w["radius"]] for w in listed_event["args"]["route"]]
+                self.assertEqual(entry["points"], rows)
+                self.assertEqual(entry["to"], rows[-1][1:3])
+            self.assertEqual(table["routes"]["synthetic_ride_1"]["from"], list(START))
+            planner = table["routes"]["synthetic_ride_1"]["planner"]
+            self.assertTrue(planner.startswith("python3 dev/maps/sv_route_plan.py map.png --from 40,260"))
+            self.assertNotIn(folder, planner)
 
 
 # A town: an L of street (Porto Marinada's teal) round a block of roofs, a

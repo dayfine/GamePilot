@@ -1,0 +1,720 @@
+{
+  "05.04-ride-to-levincia#ride_to_levincia": {
+    "map": "levincia_south",
+    "by": "ride",
+    "route": [
+      {
+        "name": "levincia_road_01",
+        "to": [487, 669],
+        "radius": 6
+      },
+      {
+        "name": "levincia_road_02",
+        "to": [493, 658],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_03",
+        "to": [511, 657],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_04",
+        "to": [514, 658],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_05",
+        "to": [536, 661],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_06",
+        "to": [560, 662],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_07",
+        "to": [581, 666],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_08",
+        "to": [598, 669],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_09",
+        "to": [611, 676],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_10",
+        "to": [623, 687],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_11",
+        "to": [632, 695],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_12",
+        "to": [645, 709],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_13",
+        "to": [653, 722],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_14",
+        "to": [657, 730],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_15",
+        "to": [664, 740],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_16",
+        "to": [669, 758],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_17",
+        "to": [675, 776],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_18",
+        "to": [684, 798],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_19",
+        "to": [703, 810],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_20",
+        "to": [719, 818],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_21",
+        "to": [730, 817],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_22",
+        "to": [739, 814],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_23",
+        "to": [756, 802],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_24",
+        "to": [776, 790],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_25",
+        "to": [785, 785],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_26",
+        "to": [804, 778],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_27",
+        "to": [818, 770],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_28",
+        "to": [833, 767],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_29",
+        "to": [846, 759],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_30",
+        "to": [851, 758],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_31",
+        "to": [867, 744],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_32",
+        "to": [884, 729],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_33",
+        "to": [891, 725],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_34",
+        "to": [902, 713],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_35",
+        "to": [916, 700],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_36",
+        "to": [929, 688],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_37",
+        "to": [941, 681],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_38",
+        "to": [949, 675],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_39",
+        "to": [959, 666],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_40",
+        "to": [979, 654],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_41",
+        "to": [986, 647],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_42",
+        "to": [993, 633],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_43",
+        "to": [998, 621],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_44",
+        "to": [996, 609],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_45",
+        "to": [996, 587],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_46",
+        "to": [996, 580],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_47",
+        "to": [995, 567],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_48",
+        "to": [996, 554],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_49",
+        "to": [998, 536],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_50",
+        "to": [999, 520],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_51",
+        "to": [998, 502],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_52",
+        "to": [999, 488],
+        "radius": 6
+      },
+      {
+        "name": "levincia_road_53",
+        "to": [1000, 473],
+        "radius": 6
+      },
+      {
+        "name": "levincia_road_54",
+        "to": [1003, 458],
+        "radius": 6
+      },
+      {
+        "name": "levincia_road_55",
+        "to": [1017, 455],
+        "radius": 8
+      },
+      {
+        "name": "levincia_road_56",
+        "to": [1020, 452],
+        "radius": 8
+      }
+    ]
+  },
+  "05.09-ride-north-of-levincia#ride": {
+    "map": "east_province_three",
+    "by": "ride",
+    "route": [
+      {
+        "name": "levincia_north_road_01",
+        "to": [754, 467],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_02",
+        "to": [740, 464],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_03",
+        "to": [740, 455],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_04",
+        "to": [746, 437],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_05",
+        "to": [755, 419],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_06",
+        "to": [765, 400],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_07",
+        "to": [771, 391],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_08",
+        "to": [781, 376],
+        "radius": 8
+      },
+      {
+        "name": "off_road_09",
+        "to": [781, 370],
+        "radius": 8
+      },
+      {
+        "name": "off_road_10",
+        "to": [782, 369],
+        "radius": 8
+      },
+      {
+        "name": "off_road_11",
+        "to": [795, 356],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_12",
+        "to": [807, 348],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_13",
+        "to": [809, 347],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_14",
+        "to": [820, 338],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_15",
+        "to": [833, 324],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_16",
+        "to": [846, 313],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_17",
+        "to": [862, 296],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_18",
+        "to": [872, 287],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_19",
+        "to": [884, 266],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_20",
+        "to": [886, 251],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_21",
+        "to": [890, 245],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_22",
+        "to": [893, 224],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_23",
+        "to": [893, 207],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_24",
+        "to": [891, 195],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_25",
+        "to": [881, 181],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_26",
+        "to": [862, 168],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_27",
+        "to": [853, 159],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_28",
+        "to": [833, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_29",
+        "to": [833, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_30",
+        "to": [833, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_31",
+        "to": [833, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_32",
+        "to": [832, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_33",
+        "to": [831, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_34",
+        "to": [829, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_35",
+        "to": [829, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_36",
+        "to": [828, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_37",
+        "to": [827, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_38",
+        "to": [826, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_39",
+        "to": [825, 152],
+        "radius": 8
+      },
+      {
+        "name": "off_road_40",
+        "to": [810, 156],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_41",
+        "to": [790, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_42",
+        "to": [767, 156],
+        "radius": 8
+      }
+    ]
+  },
+  "05.11-ride-to-orthworm-road#ride_north": {
+    "map": "east_province_three",
+    "by": "ride",
+    "route": [
+      {
+        "name": "levincia_north_road_01",
+        "to": [754, 467],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_02",
+        "to": [740, 464],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_03",
+        "to": [740, 455],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_04",
+        "to": [746, 437],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_05",
+        "to": [755, 419],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_06",
+        "to": [765, 400],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_07",
+        "to": [771, 391],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_08",
+        "to": [781, 376],
+        "radius": 8
+      },
+      {
+        "name": "off_road_09",
+        "to": [781, 370],
+        "radius": 8
+      },
+      {
+        "name": "off_road_10",
+        "to": [782, 369],
+        "radius": 8
+      },
+      {
+        "name": "off_road_11",
+        "to": [795, 356],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_12",
+        "to": [807, 348],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_13",
+        "to": [809, 347],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_14",
+        "to": [820, 338],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_15",
+        "to": [833, 324],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_16",
+        "to": [846, 313],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_17",
+        "to": [862, 296],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_18",
+        "to": [872, 287],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_19",
+        "to": [884, 266],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_20",
+        "to": [886, 251],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_21",
+        "to": [890, 245],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_22",
+        "to": [893, 224],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_23",
+        "to": [893, 207],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_24",
+        "to": [891, 195],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_25",
+        "to": [881, 181],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_26",
+        "to": [862, 168],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_27",
+        "to": [853, 159],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_28",
+        "to": [833, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_29",
+        "to": [833, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_30",
+        "to": [833, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_31",
+        "to": [833, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_32",
+        "to": [832, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_33",
+        "to": [831, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_34",
+        "to": [829, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_35",
+        "to": [829, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_36",
+        "to": [828, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_37",
+        "to": [827, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_38",
+        "to": [826, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_39",
+        "to": [825, 152],
+        "radius": 8
+      },
+      {
+        "name": "off_road_40",
+        "to": [810, 156],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_41",
+        "to": [790, 152],
+        "radius": 8
+      },
+      {
+        "name": "levincia_north_road_42",
+        "to": [767, 156],
+        "radius": 8
+      }
+    ]
+  }
+}

@@ -2,7 +2,9 @@
     optional [start] (with [start_unread]), a ride's [dash_from_px] and
     [ride_speed], and the [route]'s waypoints
     ({!Engine_plan_format.Waypoint_route_decode}), each with SV's own optional
-    ["confirm": true], ["steady": true] and ["aim": true]. *)
+    ["confirm": true], ["steady": true] and ["aim": true]; or a [route] named in
+    [Sv_routes.Route_table], whose points and map stand for the list and the
+    [map] (which the plan may leave out, or must give as the route's). *)
 
 val route_path :
   where:string -> Json_field.obj -> (Sv_rules.Walk_args.path, string) result

@@ -85,6 +85,9 @@ find src/games \( -name assets -o -name places -o -name fragments \) -type d | s
 done
 # SwSh waypoint maps, read by a plan's walk_route
 copy_tree "src/games/pokemon/swsh/maps"
+# SV's routes table, read by a plan's named route, and the fly places it names
+copy_tree "src/games/pokemon/sv/routes/routes.json"
+copy_tree "src/games/pokemon/sv/fly_places/fly_places.json"
 find "$OUT_DIR/data" -type d -name extract -exec rm -rf {} + 2>/dev/null || true
 find "$OUT_DIR/data" -type f \( -name '*.ml' -o -name '*.mli' -o -name 'dune' \) -delete 2>/dev/null || true
 

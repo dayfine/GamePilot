@@ -2,6 +2,7 @@
  (name test_ability_gate)
  (modules test_ability_gate)
  (deps
+  ../../../../routes/routes.json
   (glob_files ../../plans/*.plan.json))
  (libraries
   ounit2
@@ -15,6 +16,7 @@
  (name test_map_check_bound)
  (modules test_map_check_bound)
  (deps
+  ../../../../routes/routes.json
   (glob_files ../../plans/*.plan.json))
  (libraries
   ounit2

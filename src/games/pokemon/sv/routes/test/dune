@@ -1,0 +1,14 @@
+(test
+ (name test_routes)
+ (deps
+  inline_routes.json
+  ../routes.json
+  ../../fly_places/fly_places.json
+  (glob_files ../../programs/autostory/plans/*.plan.json))
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_routes
+  gamepilot.sv_plan_format))

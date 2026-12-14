@@ -96,7 +96,40 @@ let ride_speed ~where args =
 let walk_fields =
   [ "start"; "start_unread"; "by"; "dash_from_px"; "ride_speed" ]
 
+module Route_table = Sv_routes.Route_table
+
+(* A plan's map beside a named route: left out, or the route's own. *)
+let same_map ~where (route : Route_table.route) args =
+  match F.find "map" args with
+  | None -> Ok ()
+  | Some (`String map) when map = route.map -> Ok ()
+  | Some _ ->
+      F.error "%smap must be left out or %S, the map of route %S." where
+        route.map route.name
+
+(* A [route] by name: the routes table's waypoints and map in place of the
+   name, read from there on as an inline route is. *)
+let named_route ~where name args =
+  let* table = Route_table.load () in
+  let* route =
+    Result.map_error
+      (fun e -> where ^ "route: " ^ e)
+      (Route_table.find table name)
+  in
+  let* () = same_map ~where route args in
+  let rest = List.filter (fun (k, _) -> k <> "map" && k <> "route") args in
+  Ok
+    (("map", `String route.map)
+    :: ("route", Route_table.waypoints_json route)
+    :: rest)
+
+let inline_route ~where args =
+  match List.assoc_opt "route" args with
+  | Some (`String name) -> named_route ~where name args
+  | _ -> Ok args
+
 let route_path ~where args =
+  let* args = inline_route ~where args in
   let* map = F.string ~where "map" args in
   if String.trim map = "" then F.error "%smap must not be empty." where
   else

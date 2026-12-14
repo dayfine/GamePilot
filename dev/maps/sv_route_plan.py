@@ -4,6 +4,7 @@
   python3 dev/maps/sv_route_plan.py COLOUR_PNG --from X,Y --to X,Y --map NAME
       --id-prefix 02.18 [--slug ride] [--max-ride-s 50] [--step 25]
       [--out-dir DIR] [--preview PREVIEW.png] [--swim] [--avoid X,Y,RX[,RY] ...]
+      [--route-name NAME [--routes-table ROUTES.json]]
   python3 dev/maps/sv_route_plan.py COLOUR_PNG --table PLACES.json [--swim]
       [--avoid X,Y,RX[,RY] ...]
 
@@ -59,6 +60,14 @@ line per part: points, px and seconds. --preview draws the route on the map,
 fields tinted red, avoided areas hatched dark grey and, with --swim, open
 water dark blue.
 
+--route-name NAME keeps the points out of the plans: each part's points go
+into SV's routes table (src/games/pokemon/sv/routes/routes.json, or
+--routes-table), as the route NAME (NAME_1, NAME_2, ... for several parts),
+with its map, from and to points, avoided areas and the command that made it,
+and each plan's walk names its route ("route": NAME) instead of listing them.
+An entry of the same name is replaced. Rename from or to to a fly place's
+name by hand where the route starts or ends at one.
+
 --table PLACES.json ({"name": [x, y], ...}) prints the road ride time in
 seconds between every pair of places, to choose which flypoints to unlock in
 what order.
@@ -78,6 +87,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "lint"))
+ROUTES_TABLE = os.path.join(HERE, "..", "..", "src", "games", "pokemon", "sv", "routes", "routes.json")
+ROUTES_FORMAT = "gamepilot-sv-routes/1"
 
 import fmt_json  # noqa: E402
 
@@ -667,6 +678,59 @@ def make_plan(plan_id, map_name, part, start, waypoints, count, seconds, px, ste
     }
 
 
+def part_route_names(route_name, count):
+    """Each part's route name: NAME alone, else NAME_1, NAME_2, ..."""
+    return [route_name] if count == 1 else [f"{route_name}_{k + 1}" for k in range(count)]
+
+
+def json_number(v):
+    return int(v) if float(v).is_integer() else v
+
+
+def name_routes(results, route_name, avoid, planner):
+    """Moves each part's points out of its plan into a routes table entry
+    (src/games/pokemon/sv/routes/routes.json), from the part's start to its
+    last point, and has the plan's walk name it instead: {name: entry}."""
+    names = part_route_names(route_name, len(results))
+    entries = {}
+    for name, (plan, begin, _, _, _) in zip(names, results):
+        (event,) = plan["checkpoint"]["events"]
+        args = event["args"]
+        waypoints = args["route"]
+        entry = {"map": args["map"], "from": [int(begin[0]), int(begin[1])], "to": list(waypoints[-1]["to"])}
+        if avoid:
+            entry["avoid"] = [[json_number(v) for v in area] for area in avoid]
+        entry["planner"] = planner
+        entry["points"] = [[w["name"], w["to"][0], w["to"][1], w["radius"]] for w in waypoints]
+        entries[name] = entry
+        event["args"] = {"by": args["by"], "route": name}
+    return entries
+
+
+def planner_command(args):
+    """The command that made a route, with the colour map by its file name only
+    (no machine's path) and no output flags."""
+    words = ["python3", "dev/maps/sv_route_plan.py", os.path.basename(args.colour)]
+    words += ["--from", f"{args.start[0]},{args.start[1]}", "--to", f"{args.goal[0]},{args.goal[1]}"]
+    words += ["--map", args.map_name, "--max-ride-s", f"{args.max_ride_s:g}", "--step", str(args.step)]
+    words += ["--swim"] if args.swim else []
+    for area in args.avoid:
+        words += ["--avoid", avoid_text(area)]
+    return " ".join(words)
+
+
+def write_routes(path, entries):
+    """Adds the entries ({name: entry}) to the routes table at path, replacing
+    any of the same name, and writes it formatted (dev/lint/fmt_json.py)."""
+    table = {"format": ROUTES_FORMAT, "game": "sv", "routes": {}}
+    if os.path.exists(path):
+        with open(path) as f:
+            table = json.load(f)
+    table["routes"].update(entries)
+    with open(path, "w") as f:
+        f.write(fmt_json.fmt(table) + "\n")
+
+
 def plan_route(terrain, start, goal, map_name, id_prefix, slug="ride", max_ride_s=DEFAULT_MAX_RIDE_S, step=DEFAULT_STEP):
     """The ride's plans and the whole path: ([(plan, start, points, px, seconds)], path), or None if no path."""
     paths = find_paths(terrain, start, [goal])
@@ -779,6 +843,8 @@ def main(argv=None):
     parser.add_argument("--preview")
     parser.add_argument("--table")
     parser.add_argument("--swim", action="store_true", help="water is passable (after Bombirdier, 02.24)")
+    parser.add_argument("--route-name", help="name the route in the routes table instead of listing its points")
+    parser.add_argument("--routes-table", default=ROUTES_TABLE, help="the routes table --route-name writes to")
     parser.add_argument(
         "--avoid",
         type=parse_avoid,
@@ -806,6 +872,8 @@ def main(argv=None):
         print(f"no path from {args.start} to {args.goal}", file=sys.stderr)
         return 1
     results, path = planned
+    if args.route_name:
+        write_routes(args.routes_table, name_routes(results, args.route_name, args.avoid, planner_command(args)))
     for plan, _, part, px, seconds in results:
         text = fmt_json.fmt(plan) + "\n"
         plan_id = plan["checkpoint"]["id"]
