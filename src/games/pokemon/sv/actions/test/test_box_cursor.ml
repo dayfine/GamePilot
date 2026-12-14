@@ -69,20 +69,23 @@ let () =
            press "party up" ~at:(party 3) ~target:(party 1) (Some Up);
            press "party to its row's slot" ~at:(party 2) ~target:(cell 2 4)
              (Some Right);
-           press "party to another row" ~at:(party 5) ~target:(cell 0 0)
-             (Some Up);
+           press "party into the grid at once" ~at:(party 5) ~target:(cell 0 0)
+             (Some Right);
            press "slot to its row's card" ~at:(cell 3 0) ~target:(party 3)
              (Some Left);
            press "last row to card 5 goes left" ~at:(cell 4 2) ~target:(party 5)
              (Some Left);
-           press "rows first" ~at:(cell 0 5) ~target:(cell 3 0) (Some Down);
-           press "then across" ~at:(cell 3 5) ~target:(cell 3 0) (Some Left);
+           press "across first" ~at:(cell 0 5) ~target:(cell 3 0) (Some Left);
+           press "then down" ~at:(cell 0 0) ~target:(cell 3 0) (Some Down);
            moves "slot to the lead" ~from:(cell 3 4) ~target:(party 0)
              [ Up; Up; Up; Left; Left; Left; Left; Left ];
            moves "slot to card 5" ~from:(cell 1 1) ~target:(party 5)
              [ Down; Down; Down; Left; Left; Down ];
-           moves "card to a slot" ~from:(party 1) ~target:(cell 0 4)
-             [ Up; Right; Right; Right; Right; Right ];
+           moves "card to a slot: along the row below, then up" ~from:(party 1)
+             ~target:(cell 0 4)
+             [ Right; Right; Right; Right; Right; Up ];
+           moves "card 1 to slot 0,1 passes not over slot 0,0" ~from:(party 1)
+             ~target:(cell 0 1) [ Right; Right; Up ];
            "a cursor that does not move" >:: stuck;
            "no cursor read" >:: unread;
          ])
