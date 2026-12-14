@@ -28,9 +28,16 @@ let deposited (d : D.deposit) (slot : Frlg_actions.Living_dex_plan.slot) :
 let elsewhere (slot : Frlg_actions.Living_dex_plan.slot) (e : E.entry) =
   not (e.box = slot.box && e.position = slot.pos)
 
+let held_at (slot : Frlg_actions.Living_dex_plan.slot) entries =
+  not (List.for_all (elsewhere slot) entries)
+
 let place names entries (d : D.deposit) =
   match Frlg_actions.Deposit_target.slot names d.species d.target with
   | Error cause -> Error (d.species ^ ": " ^ cause.detail)
+  | Ok slot
+    when d.target = Frlg_actions.Deposit_target.Living_dex_if_free
+         && held_at slot entries ->
+      Error (d.species ^ ": its slot was filled, so the PC chose the box")
   | Ok slot ->
       let others = List.filter (elsewhere slot) entries in
       let others = if d.caught then others else leave_party d.species others in

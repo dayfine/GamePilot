@@ -55,7 +55,10 @@ let decoding =
     reads {|{"species": ["ekans"], "to": {"box": 8, "pos": 30}}|}
       "bad_args: pc_deposit: to's pos is 30, not 0..29.";
     reads {|{"species": ["ekans"], "to": "first_free"}|}
-      "bad_args: pc_deposit: to is {\"box\", \"pos\"} or \"living_dex\".";
+      "bad_args: pc_deposit: to is {\"box\", \"pos\"}, \"living_dex\" or \
+       \"living_dex_if_free\".";
+    reads {|{"species": ["fearow"], "to": "living_dex_if_free"}|}
+      "deposit fearow at the PC, to its living-dex slot when free";
   ]
 
 let slots =
@@ -70,6 +73,7 @@ let slots =
       "no_living_dex_slot: chikorita has no living-dex slot (dex #1-#150, or \
        an FRLG species past #151)";
     lands "mew" (D.Slot { box = 4; pos = 7 }) "Box 4 pos 7";
+    lands "fearow" D.Living_dex_if_free "Box 8 pos 21";
   ]
 
 let () = run_test_tt_main ("deposit target" >::: decoding @ slots)

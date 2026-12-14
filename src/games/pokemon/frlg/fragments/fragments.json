@@ -105,8 +105,8 @@
           "id": "deposit",
           "kind": "game_action",
           "action": "pc_deposit",
-          "args": {"species": ["{species}"], "evolved": true},
-          "why": "Deposit {species}, or the stage it evolved into, so party slot 6 is free again."
+          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_if_free"},
+          "why": "Deposit {species}, or the stage it evolved into, in its living-dex slot when that is empty (else the first box with room), so party slot 6 is free again."
         },
         {
           "id": "to_nurse",
@@ -214,8 +214,8 @@
           "id": "deposit",
           "kind": "game_action",
           "action": "pc_deposit",
-          "args": {"species": ["{species}"], "evolved": true},
-          "why": "Deposit {species}, or the stage it evolved into, so party slot 6 is free again."
+          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_if_free"},
+          "why": "Deposit {species}, or the stage it evolved into, in its living-dex slot when that is empty (else the first box with room), so party slot 6 is free again."
         },
         {
           "id": "to_nurse",
@@ -350,8 +350,8 @@
           "id": "deposit",
           "kind": "game_action",
           "action": "pc_deposit",
-          "args": {"species": ["{species}"], "evolved": true},
-          "why": "Deposit {species}, or the stage it evolved into, so party slot 6 is free again."
+          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_if_free"},
+          "why": "Deposit {species}, or the stage it evolved into, in its living-dex slot when that is empty (else the first box with room), so party slot 6 is free again."
         },
         {
           "id": "to_nurse",
@@ -451,8 +451,8 @@
           "id": "deposit",
           "kind": "game_action",
           "action": "pc_deposit",
-          "args": {"species": ["{species}"], "evolved": true},
-          "why": "Deposit {species}, or the stage it evolved into, so party slot 6 is free again."
+          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_if_free"},
+          "why": "Deposit {species}, or the stage it evolved into, in its living-dex slot when that is empty (else the first box with room), so party slot 6 is free again."
         },
         {
           "id": "to_nurse",
@@ -544,8 +544,8 @@
           "id": "deposit",
           "kind": "game_action",
           "action": "pc_deposit",
-          "args": {"species": ["{species}"], "evolved": true},
-          "why": "Deposit {species}, or the stage it evolved into, so party slot 6 is free again."
+          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_if_free"},
+          "why": "Deposit {species}, or the stage it evolved into, in its living-dex slot when that is empty (else the first box with room), so party slot 6 is free again."
         },
         {
           "id": "outside",
@@ -795,8 +795,8 @@
           "id": "deposit",
           "kind": "game_action",
           "action": "pc_deposit",
-          "args": {"species": ["{species}"], "evolved": true},
-          "why": "Deposit {species}, or the stage it evolved into, so party slot 6 is free again."
+          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_if_free"},
+          "why": "Deposit {species}, or the stage it evolved into, in its living-dex slot when that is empty (else the first box with room), so party slot 6 is free again."
         },
         {
           "id": "to_nurse",

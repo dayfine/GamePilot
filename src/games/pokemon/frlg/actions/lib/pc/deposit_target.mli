@@ -9,6 +9,9 @@ type t =
   | Slot of Living_dex_plan.slot
       (** [{"box": 9, "pos": 13}]: Box 1..12, row-major position 0..29. *)
   | Living_dex  (** ["living_dex"]: the slot of the member's species. *)
+  | Living_dex_if_free
+      (** ["living_dex_if_free"]: that slot when it is empty, else (or when the
+          species has none) the PC's own deposit to the first box with room. *)
 
 val decode :
   where:string -> members:int -> Json_field.obj -> (t option, string) result
