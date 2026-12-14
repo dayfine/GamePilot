@@ -20,6 +20,7 @@
         "args": {
           "phase": "pickup",
           "compatibility": "low",
+          "egg_species": "squirtle",
           "attempts": 10
         },
         "why": "The same egg as 02 (the search is deterministic): reset, Start menu held for the in-game wait, the man's five lines and the timed YES, then the bike back and forth until it hatches (45 min at most) and the star on Summary; a plain egg resets."
