@@ -1628,6 +1628,39 @@ module Steered = struct
     assert_that (List.rev !asked) (equal_to ~printer:holds_text [ 10_000 ]);
     near_end c slow_route
 
+  (* A held walk to the route's last point whose hold no minimap read follows:
+     only read 2 (the held walk's start) reads; the map check answers
+     [on_map]. *)
+  let held_walk_on_an_estimate ~on_map =
+    let c = console { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let reads = ref 0 in
+    let read_position ~last =
+      incr reads;
+      if !reads = 2 then steps.read_position ~last else Ok None
+    in
+    Sv_walk.Steered_route.walk_route
+      { steps with read_position; read_on_map = (fun ~around:_ -> on_map c) }
+      { steps = ride_steps c; dash_from_px = None }
+      ~name:"test" ~by:Ride
+      [ waypoint 0 (100., 0.) ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+
+  (* Console A, 99.82 (2026-12-14): a ride to its one point "trainer" ended on
+     an estimate no read nor the map check confirmed, and passed, ~60 px from
+     the trainer. The route's end keeps the held walk's estimate: it fails. *)
+  let test_last_point_unconfirmed_fails _ =
+    let no_map _ = Error (Engine_run.Failure.cause "map_failed" "no map") in
+    assert_that
+      (held_walk_on_an_estimate ~on_map:no_map)
+      (is_error_and_holds (equal_to "arrival_not_confirmed"))
+
+  (* The same walk with the map check reading the player at the point. *)
+  let test_last_point_confirmed_on_the_map_passes _ =
+    assert_that
+      (held_walk_on_an_estimate ~on_map:(fun c -> Ok c.at))
+      (is_ok_and_holds (equal_to ()))
+
   let test_stick_held_between_chunks _ =
     let c = console { x = 0.; y = 0. } in
     assert_that (walk c road) (is_ok_and_holds (equal_to ()));
@@ -2608,6 +2641,10 @@ module Steered = struct
       >:: test_ride_speed_sizes_an_aim_hold;
       "a route's ride_speed sizes a held walk"
       >:: test_ride_speed_sizes_a_held_walk;
+      "a held walk to the last point on an unconfirmed estimate fails"
+      >:: test_last_point_unconfirmed_fails;
+      "a held walk to the last point read on the map passes"
+      >:: test_last_point_confirmed_on_the_map_passes;
       "the stick stays held between chunks" >:: test_stick_held_between_chunks;
       "a 600 px dash takes at most 1.5 times the ideal" >:: test_long_dash_pace;
       "a camera 20 deg off turns while riding"
