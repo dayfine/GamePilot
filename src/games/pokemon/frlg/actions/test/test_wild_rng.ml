@@ -1208,7 +1208,7 @@ let shiny_frame_cases =
        run/kept-shiny-squirtle-summary-1.png";
   ]
 
-(* A Phase 1 catch's Bag medicines: the policy and the steps get the same. *)
+(* A Phase 1 catch's Bag medicines and revives: the steps count both. *)
 let medicine_decoding =
   let decode extra () =
     let json =
@@ -1219,19 +1219,35 @@ let medicine_decoding =
     match Wild_rng_plan.decode (obj json) with
     | Ok { catch_mode = Catch_policy { policy; config }; _ } ->
         String.concat "+" policy.medicines
-        ^ if config.medicines = policy.medicines then "" else " (steps differ)"
+        ^ " / "
+        ^ String.concat "+" policy.revives
+        ^
+        if config.medicines = policy.medicines @ policy.revives then ""
+        else " (steps differ)"
     | Ok _ -> "not a policy"
     | Error c -> Pokemon_engine.Failure.cause_to_string c
   in
   [
     case "phase1 heals with Full Restore, then Max Potion, by default"
-      (decode "") "full-restore+max-potion";
+      (decode "") "full-restore+max-potion / max-revive+revive";
     case "phase1 medicines as the plan lists them"
       (decode {|, "medicines": ["hyper-potion"]|})
-      "hyper-potion";
+      "hyper-potion / max-revive+revive";
     case "phase1 medicines [] heals not at all"
       (decode {|, "medicines": []|})
-      "";
+      " / max-revive+revive";
+    case "phase1 revives as the plan lists them"
+      (decode {|, "revives": ["revive"]|})
+      "full-restore+max-potion / revive";
+    case "phase1 revives: both slugs are Items-pocket items"
+      (decode {|, "revives": ["revive", "max-revive"]|})
+      "full-restore+max-potion / revive+max-revive";
+    case "phase1 revives [] revives no one"
+      (decode {|, "revives": []|})
+      "full-restore+max-potion / ";
+    case "a revive that is no Items-pocket item"
+      (decode {|, "revives": ["ultra-ball"]|})
+      "bad_args: wild_rng: revives: ultra-ball is no Items-pocket item";
     case "a medicine that is no Items-pocket item"
       (decode {|, "medicines": ["ultra-ball"]|})
       "bad_args: wild_rng: medicines: ultra-ball is no Items-pocket item";

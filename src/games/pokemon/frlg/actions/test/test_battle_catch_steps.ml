@@ -484,6 +484,43 @@ let test_medicine_failure_fails () =
   in
   assert_eq "medicine failure" (Result.is_error result) true
 
+(* A revive goes on the fainted member's row of the battle's party list: slot
+   1 sits at position 5 once slot 5 came in. A Bag that holds none of it says
+   so, no turn used. *)
+let test_revive_on_party_row () =
+  let battle, _ = make_fake_battle [] in
+  let rows = ref [] in
+  let outcomes =
+    ref
+      [
+        Ok (Battle_medicine.Used { held = Some 2 }); Ok Battle_medicine.Not_held;
+      ]
+  in
+  let use_revive ~row item =
+    rows := (row, item) :: !rows;
+    match !outcomes with
+    | o :: rest ->
+        outcomes := rest;
+        o
+    | [] -> Error (Pokemon_engine.Failure.cause "no_bag" "no outcome left")
+  in
+  let steps =
+    Battle_catch_steps.make ~battle ~use_revive ~catch_end:caught_end
+      { test_cfg with medicines = [ "revive" ] }
+  in
+  let revive = Catch_state.Revive { item = "revive"; slot = 1 } in
+  let results, _ =
+    run_with_hud [] (fun () ->
+        let switched = steps.execute (Catch_state.Switch_to 5) in
+        let used = steps.execute revive in
+        let none = steps.execute revive in
+        [ switched; used; none ])
+  in
+  assert_eq "revive: done, then none held" results
+    [ Ok Catch_runner.Done; Ok Catch_runner.Done; Ok Catch_runner.Not_held ];
+  assert_eq "revive: on position 5" (List.rev !rows)
+    [ (5, "revive"); (5, "revive") ]
+
 (* No heal by row: Heal_active fails with nothing pressed. *)
 let test_heal_active_presses_nothing () =
   let battle, get_actions = make_fake_battle [] in
@@ -549,6 +586,7 @@ let () =
   test_use_next_after_a_ball ();
   test_phase1_hurt_sleeper_throws ();
   test_heal_active_presses_nothing ();
+  test_revive_on_party_row ();
   test_medicines_in_order ();
   test_unread_count_keeps_medicine ();
   test_medicine_failure_fails ();
