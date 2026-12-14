@@ -305,7 +305,9 @@
 # Scarlet in Traditional Chinese, 2026-12-13, 1080p: the box screen with its
 # cursor on party cards and box slots, carrying a Pokémon, a Pokémon's action
 # menu open, a name's tooltip, boxes 1 and 32, a team scattered over
-# Scarlet's box 1 carried card by card; and screens that are not it:
+# Scarlet's box 1 carried card by card; box_deposit's failure frame (Scarlet,
+# box 31, Skeledirge carried over Annihilape in cell 0,0); and screens that
+# are not it:
 # the main menu, the close-software dialog, Pokémon HOME's menu and boxes,
 # Scarlet's title; PNG, each redacted to the probed boxes by redact_frame.py
 # with KEEP 'sv\.box_screen' and --pattern-busy
