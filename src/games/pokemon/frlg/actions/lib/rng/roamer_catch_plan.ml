@@ -1,6 +1,8 @@
 module J = Json_field
 module CS = Pokemon_catch.Catch_state
 
+type mode = Catch | Bank | Chip
+
 type t = {
   capture : Capture_plan.t;
   catcher : string;
@@ -11,11 +13,16 @@ type t = {
   chip_above : float;
   medicines : string list;
   status_cures : string list;
+  from_fly_spot : bool;
+  lost_battles : int;
+  mode : mode;
+  x_accuracy : int;
 }
 
 type moves = { trap : int; chip : int; status : int }
 
 let default_chip_above_percent = 67
+let default_lost_battles = 30
 let max_level = 100
 let max_percent = 99
 let percent = 100.0
@@ -38,14 +45,39 @@ let catcher_level ~where args =
     J.error "%scatcher_level %d is not 1..%d" where l max_level
   else Ok l
 
+let lost_battles ~where args =
+  let* n =
+    if J.has "lost_battles" args then J.int ~where "lost_battles" args
+    else Ok default_lost_battles
+  in
+  if n < 0 then J.error "%slost_battles %d is below 0" where n else Ok n
+
+let mode ~where args =
+  let* m = J.string_opt ~where "mode" args in
+  match m with
+  | None | Some "catch" -> Ok Catch
+  | Some "bank" -> Ok Bank
+  | Some "chip" -> Ok Chip
+  | Some other -> J.error "%smode %S is not catch, bank or chip" where other
+
+let x_accuracy ~where args =
+  let* n =
+    if J.has "x_accuracy" args then J.int ~where "x_accuracy" args else Ok 0
+  in
+  if n < 0 then J.error "%sx_accuracy %d is below 0" where n else Ok n
+
 let medicines ~where args =
   match J.find "medicines" args with
   | None -> Ok []
   | Some v -> J.strings (where ^ "medicines") v
 
 let read ~options ~where args =
+  let* mode = mode ~where args in
+  let* x_accuracy = x_accuracy ~where args in
   let* medicines = medicines ~where args in
   let* status_cures = Catch_medicines.status_cures_of_args ~where args in
+  let* lost_battles = lost_battles ~where args in
+  let* from_fly_spot = J.bool_or ~where ~default:false "from_fly_spot" args in
   let* chip_above = chip_above ~where args in
   let* status_move = J.string ~where "status_move" args in
   let* chip_move = J.string ~where "chip_move" args in
@@ -65,7 +97,16 @@ let read ~options ~where args =
     chip_above;
     medicines;
     status_cures;
+    lost_battles;
+    from_fly_spot;
+    mode;
+    x_accuracy;
   }
+
+let banks args =
+  match J.find "mode" args with
+  | Some (`String ("bank" | "chip")) -> true
+  | _ -> false
 
 let decode ?(options = Run_options.none) args =
   Action_args.decode ~action:"roamer_catch" (read ~options) args
@@ -97,9 +138,25 @@ let turns_per_ball = 4
 let spare_turns = 10
 let catcher_slot = 1
 
-(* The trap move, used once. *)
-let trap m : CS.setup_config =
-  { slot = catcher_slot; move_slot = m.trap; uses = 1; require_status = false }
+(* A chip only chips: no trap, so the untrapped roamer runs on its first turn
+   (AI_Roaming) and cannot Roar, and no status. *)
+let status_setter t m : CS.role_config option =
+  if t.mode = Chip then None
+  else Some { slot = catcher_slot; move_slot = m.status; hp_floor = 0.0 }
+
+(* The trap move, used once, and only by a catch. Untrapped, the roamer runs
+   on its first awake turn (AI_Roaming) and never Roars: a chip or bank that
+   misses is hunted again, with no reload. *)
+let trap t m : CS.setup_config option =
+  if t.mode <> Catch then None
+  else
+    Some
+      {
+        slot = catcher_slot;
+        move_slot = m.trap;
+        uses = 1;
+        require_status = false;
+      }
 
 (* The chip, only while the foe's HP is above [chip_above]. *)
 let chip t m : CS.heavy_chipper_config =
@@ -114,9 +171,8 @@ let chip t m : CS.heavy_chipper_config =
 let policy t m : CS.policy =
   {
     CS.default_policy with
-    status_setter =
-      Some { slot = catcher_slot; move_slot = m.status; hp_floor = 0.0 };
-    setup = Some (trap m);
+    status_setter = status_setter t m;
+    setup = trap t m;
     heavy_chipper = Some (chip t m);
     ball_name = t.capture.ball;
     max_balls = t.capture.max_balls;
@@ -129,3 +185,60 @@ let policy t m : CS.policy =
     medicines = t.medicines;
     status_cures = t.status_cures;
   }
+
+let banked t (s : CS.t) =
+  s.foe_status = Some CS.Asleep
+  && Option.fold ~none:false ~some:(fun hp -> hp <= t.chip_above) s.foe_hp_ratio
+
+(* A bank throws no ball: where the policy would, the foe is not asleep (a
+   status the status move cannot cover) or its HP did not read. *)
+let bank_decide t policy (s : CS.t) =
+  if banked t s then CS.Run_away
+  else
+    match Pokemon_catch.Catch_policy.decide policy s with
+    | CS.Throw_ball _ ->
+        CS.Pause_for_user
+          "bank: the roamer is not asleep with its HP read low, and no move is \
+           left for it"
+    | cmd -> cmd
+
+(* A chip throws no ball either: where the policy would, the HP already reads
+   at or below [chip_above], and we run. *)
+let chip_decide policy (s : CS.t) =
+  match Pokemon_catch.Catch_policy.decide policy s with
+  | CS.Throw_ball _ -> CS.Run_away
+  | cmd -> cmd
+
+(* Each X Accuracy raises the catcher's accuracy a stage (pokefirered's
+   sAccuracyStageRatios: two stages take a 60% move to 99%), so a status move
+   that would miss, leaving the roamer awake to Roar, lands. They go where the
+   first balls would: the roamer trapped and asleep, with no awake turn
+   spent. *)
+let x_accuracy_item = "x-accuracy"
+
+(* Awake and trapped, each turn is the roamer's chance to Roar: Hypnosis comes
+   before a cure or a heal, which then wait for its sleep, unless our HP is
+   below [critical_hp]. *)
+let critical_hp = 0.25
+
+let sleep_first (policy : CS.policy) (s : CS.t) cmd =
+  match (cmd, policy.status_setter, s.foe_status, s.active_hp_ratio) with
+  | CS.Use_medicine _, Some setter, Some CS.Healthy, Some hp
+    when hp > critical_hp ->
+      CS.Use_move setter.move_slot
+  | _ -> cmd
+
+let catch_decide boosts policy s =
+  match Pokemon_catch.Catch_policy.decide policy s with
+  | CS.Throw_ball _ when !boosts > 0 ->
+      decr boosts;
+      CS.Use_battle_item x_accuracy_item
+  | cmd -> sleep_first policy s cmd
+
+let decide t policy =
+  let boosts = ref t.x_accuracy in
+  fun s ->
+    match t.mode with
+    | Catch -> catch_decide boosts policy s
+    | Bank -> bank_decide t policy s
+    | Chip -> chip_decide policy s

@@ -164,6 +164,8 @@ let event ~options stocks acc (e : P.event) =
   match (e.kind, e.way) with
   | Named_action args, Some "evolve_catch" ->
       evolve_catch ~options ~where:(e.id ^ ": ") args acc
+  | Named_action a, Some "roamer_catch" when A.Roamer_catch_plan.banks a ->
+      Ok acc
   | Named_action args, Some action ->
       let action = Capture_needs.counted_as action in
       let shiny = A.Non_shiny_rng.is_shiny options in
