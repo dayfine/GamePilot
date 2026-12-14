@@ -1,0 +1,99 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own: a hand drive recorded through padbridge on console A (Scarlet, 2026-12-12), its places read off its minimaps on north_province_one_two",
+    "notes": "From North Province (Area One)'s Pokecenter: ride up to the rock face below the ruins, climb it and B off its lip onto the ruins' shelf, then ride to the foot of the next rock face (1426, 278), where the drive climbed toward Area Two."
+  },
+  "checkpoint": {
+    "id": "15.04-ride-to-area-one-ruins",
+    "title": "Ride to the ruins under the rock face",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a battle that began as the save loaded is fought first",
+        "args": {}
+      },
+      {
+        "id": "ride_to_wall_foot",
+        "kind": "walk",
+        "why": "the drive's line from the Pokecenter up the rise to the foot of the rock face below the ruins (1344, 174)",
+        "args": {
+          "map": "north_province_one_two",
+          "by": "ride",
+          "wild": "flee",
+          "route": [
+            {
+              "name": "grass_east",
+              "to": [1012, 328],
+              "radius": 10
+            },
+            {
+              "name": "rise",
+              "to": [1090, 262],
+              "radius": 10
+            },
+            {
+              "name": "wall_foot",
+              "to": [1344, 174],
+              "radius": 5
+            }
+          ],
+          "start": [984, 342]
+        }
+      },
+      {
+        "id": "face_86",
+        "kind": "walk",
+        "why": "face the rock face toward the ruins",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [86, 0]
+          ]
+        }
+      },
+      {
+        "id": "climb_and_jump_off",
+        "kind": "walk",
+        "why": "climb the rock face toward the ruins and B off its lip (the drive's B at 785.3 s): held into the face it hangs at the lip",
+        "args": {
+          "by": "ride",
+          "wild": "abort",
+          "timed_sticks": [
+            [0, 1, 2500],
+            [0, 1, 150, "jump"],
+            [0, 1, 1500]
+          ]
+        }
+      },
+      {
+        "id": "ride_to_cliff_foot",
+        "kind": "walk",
+        "why": "from the top of the climb (the drive was at (1364, 170)-(1372, 170) after it; off by more than 30 px fails): to the ruins, then the foot of the next rock face where the drive climbed",
+        "args": {
+          "map": "north_province_one_two",
+          "by": "ride",
+          "wild": "flee",
+          "route": [
+            {
+              "name": "ruins_north",
+              "to": [1372, 172],
+              "radius": 8
+            },
+            {
+              "name": "cliff_foot",
+              "to": [1426, 278],
+              "radius": 5
+            }
+          ],
+          "start": [1366, 172]
+        }
+      }
+    ]
+  }
+}

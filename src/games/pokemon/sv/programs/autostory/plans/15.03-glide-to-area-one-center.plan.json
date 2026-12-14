@@ -1,0 +1,100 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own: a hand drive recorded through padbridge on console A (Scarlet, 2026-12-12), its places read off its minimaps on north_province_one_two",
+    "notes": "From Glaseado Mountain Watchtower's flypoint (its base): mount, ride past the tower to the slope's edge, glide east down into the valley, ride onto North Province (Area One)'s Pokecenter pad by the minimap and register it."
+  },
+  "checkpoint": {
+    "id": "15.03-glide-to-area-one-center",
+    "title": "Glide from the watchtower to North Province (Area One)'s Pokecenter",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a battle that began as the save loaded is fought first",
+        "args": {}
+      },
+      {
+        "id": "step_off_tower",
+        "kind": "walk",
+        "why": "the flypoint stands against the tower, where the game refuses Koraidon on some reloads: a short step away first (camera-forward is away from the tower after the reload)",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [0, 1, 400]
+          ]
+        }
+      },
+      {
+        "id": "mount",
+        "kind": "press_button",
+        "why": "Koraidon at the tower's base (the flypoint lands there); the top refuses a ride, so the glide starts from the slope east of the tower",
+        "args": {
+          "button": "Plus",
+          "count": 1,
+          "wait_ms": 2000
+        }
+      },
+      {
+        "id": "ride_past_tower",
+        "kind": "walk",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [44, 8500]
+          ],
+          "wild_move": 0
+        },
+        "why": "the ground part of the hand probe's ride past the tower to the slope's edge, as a heading leg (44 deg, the compass of the passing run testing-2): a leg resumes its hold after a battle, where the replay could not (Violet at night, 2026-12-13: Pok\u00e9mon on the slope interrupted all six replays); wild battles are fought (a Weavile on the slope comes back after a flee)"
+      },
+      {
+        "id": "clear_before_glide",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the ride leg ended (Weavile, Violet at night, 2026-12-13) is ended before the jump, so the glide starts in the overworld",
+        "args": {}
+      },
+      {
+        "id": "glide_to_area_one",
+        "kind": "walk",
+        "why": "from the slope's edge: B to jump, B to open the glider, 10 s forward; a battle in the air still fails the checkpoint (the glide cannot resume)",
+        "args": {
+          "by": "ride",
+          "wild": "abort",
+          "timed_sticks": [
+            [0, 1, 150, "jump"],
+            [0, 0, 450],
+            [0, 1, 150, "jump"],
+            [0, 1, 10000]
+          ]
+        }
+      },
+      {
+        "id": "ride_to_pad",
+        "kind": "walk",
+        "why": "onto the Pokecenter's pad at (984, 342) by the minimap",
+        "args": {
+          "map": "north_province_one_two",
+          "by": "ride",
+          "wild": "flee",
+          "route": [
+            {
+              "name": "pad",
+              "to": [984, 342],
+              "radius": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "register_flypoint",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "registers the Pokecenter's flypoint and checks the player is at it",
+        "args": {}
+      }
+    ]
+  }
+}
