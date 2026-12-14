@@ -14,7 +14,8 @@
     "naranja_uva_academy": {
       "region": "paldea",
       "at": [0, 0],
-      "note": "Naranja/Uva Academy's flypoint in Mesagoza: the table's origin"
+      "flypoint": "fast_travel",
+      "note": "Naranja/Uva Academy's flypoint in Mesagoza: the table's origin; a fast-travel icon (blue disc, white wing), not a Pokecenter: with the default the fly snapped to Mesagoza's Pokecenters (19.01, 2026-12-13)"
     },
     "area_zero": {
       "region": "paldea",
@@ -228,6 +229,11 @@
       "region": "paldea",
       "at": [-32, 1381],
       "note": "North Province (Area Three)'s Pokecenter at the foot of Glaseado's north face, south of the Ruchbah Squad's base: its icon at (589, 512) on the north_province_three map, 31 px east and 410 px north of glaseado_mountain_pokecenter's icon (558, 922) there, at 2.55 map px per px of this table; no fly measured to it yet"
+    },
+    "pokemon_league_pokecenter": {
+      "region": "paldea",
+      "at": [-181, 123],
+      "note": "Pok\u00e9mon League Pokecenter's flypoint, by the League doors: read off the map one zoom out (scale 1.3 from the Academy feather and the West Gate), 2026-12-14."
     }
   }
 }
