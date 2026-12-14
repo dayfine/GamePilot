@@ -35,11 +35,9 @@ val nearest : at:float * float -> (float * float) list -> (float * float) option
 
 val push_toward :
   at:float * float -> attempt:int -> float * float -> cursor_push option
-(** The fork's push for an icon corner read on attempt [attempt] (from 0): half
-    tilt toward the icon over its distance, a quarter of that and a shorter hold
-    within 31.6 px, half again within 2.2 px, held 8 ms per tick
-    ([distance * 0.29] or [* 0.1] ticks, 3 at least), 500 ms more when over 10
-    px after attempt 4; [None] once within 1.01 px. *)
+(** The fork's stick push toward an icon corner read on attempt [attempt] (from
+    0), gentler and shorter as the icon gets close; [None] once within 1.01 px.
+*)
 
 val cursor_attempts : int
 (** 20: the fork's pushes at most; the marker is placed after them anyway. *)

@@ -85,6 +85,10 @@ let bounce_ms ~dist2 ~attempt =
     fork.bounce_wait_ms
   else 0
 
+(* Half tilt toward the icon over its distance, a quarter of that and a shorter
+   hold within 31.6 px, half again within 2.2 px, held 8 ms per tick
+   ([distance * 0.29] or [* 0.1] ticks, 3 at least), 500 ms more when over 10
+   px after attempt 4. *)
 let push_toward ~at ~attempt corner =
   let dist2 = distance2 ~at corner in
   if Float.sqrt dist2 < fork.on_spot_px then None
