@@ -78,10 +78,36 @@ let party_menu =
     ]
 
 let info_page = 1
+let skills_page = 2
+
+let gender_name = function
+  | Frlg_text.Summary_stats.Male -> "male"
+  | Female -> "female"
+  | Genderless -> "genderless"
+
+let nature_name n = List.nth_opt Frlg_text.Summary_stats.nature_candidates n
+
+(* Page 1's level, nature and gender, as the RNG miss search reads them. *)
+let info_fields () =
+  let glyphs = A.Text_data.glyphs () in
+  let module S = Frlg_text.Summary_stats in
+  [
+    ("level", opt string_of_int (S.read_level glyphs));
+    ("nature", opt Fun.id (Option.bind (S.read_nature glyphs) nature_name));
+    ("gender", opt gender_name (S.read_gender ()));
+  ]
+
+let stats_text (s : Frlg_text.Summary_stats.stats) =
+  Printf.sprintf "%d/%d/%d/%d/%d/%d" s.hp s.atk s.def s.spa s.spd s.spe
+
+let skills_fields () =
+  let stats = Frlg_text.Summary_stats.read_stats (A.Text_data.glyphs ()) in
+  [ ("stats", opt stats_text stats) ]
 
 let summary_text = function
   | Some p when p = info_page ->
-      [ ("species", opt Fun.id (A.Party_species.read_shown ())) ]
+      ("species", opt Fun.id (A.Party_species.read_shown ())) :: info_fields ()
+  | Some p when p = skills_page -> skills_fields ()
   | Some p when p = A.Summary_moves.moves_page ->
       [ ("moves", names (List.init 4 A.Summary_moves.read_row)) ]
   | _ -> []
@@ -154,7 +180,9 @@ let all =
     };
     {
       name = "summary";
-      doc = "page; species on the info page, moves on the moves page";
+      doc =
+        "page; species, level, nature and gender on the info page, stats on \
+         the skills page, moves on the moves page";
       read = on_any_picture summary;
     };
     {

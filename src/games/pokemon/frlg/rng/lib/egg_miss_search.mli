@@ -1,14 +1,7 @@
 (** A Day Care egg's miss search: the held and pickup advances near a timed
-    run's targets whose egg hatches into the Pokémon the Summary shows.
-
-    The held step's roll ({!Egg_search.egg_held}) and the PID's low half
-    ({!Egg_search.held_pid_low}) come from the held advance; the high half, the
-    IVs and the inherited stats from the pickup advance ([daycare.c]:
-    [_TriggerPendingDaycareEgg], [SetInitialEggData], [InheritIVs]). An egg
-    hatches at level 5 with those IVs, so its nature, gender and Lv5 stats
-    ({!Stat_iv_ranges}) tell the pair. An inherited stat is checked against its
-    parent's IV when the parents' IVs are given, else left free. GamePilot's
-    own: the fork's egg miss is found by Rare Candy refinement after a pond
+    run's targets whose egg hatches into what the Summary shows (nature, gender,
+    Lv5 stats; inherited stats free unless the parents' IVs are given).
+    GamePilot's own: the fork finds an egg miss by Rare Candies after a pond
     catch, not ported. *)
 
 type window = {

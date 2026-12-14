@@ -1,4 +1,8 @@
-(* GamePilot's own egg miss search over Egg_search's held and pickup draws. *)
+(* GamePilot's own egg miss search over Egg_search's held and pickup draws.
+   The held step's roll and the PID's low half come from the held advance; the
+   high half, the IVs and the inherited stats from the pickup advance
+   (pokefirered daycare.c: _TriggerPendingDaycareEgg, SetInitialEggData,
+   InheritIVs). *)
 
 module G = Pokemon_generation
 module E = Egg_search

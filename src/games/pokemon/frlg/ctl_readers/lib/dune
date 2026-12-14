@@ -5,4 +5,5 @@
   gamepilot.effects
   gamepilot.ctl_script
   gamepilot.frlg_readers
+  gamepilot.frlg_text
   gamepilot.frlg_actions))
