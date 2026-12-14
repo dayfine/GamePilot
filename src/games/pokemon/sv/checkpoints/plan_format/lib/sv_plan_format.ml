@@ -98,8 +98,7 @@ let mash_until_white_triangle ~where args =
 let default_prompt_settle_ms = 2_000
 let default_prompt_limit_ms = 60_000
 
-let mash_until_prompt ~where args =
-  let* () = known_fields_only ~where [ "settle_ms"; "limit_ms" ] args in
+let prompt_waits ~where args =
   let* settle_ms =
     int_or ~where ~default:default_prompt_settle_ms "settle_ms" args
   in
@@ -108,7 +107,33 @@ let mash_until_prompt ~where args =
   in
   if settle_ms < 1 then F.error "%ssettle_ms must be positive." where
   else if limit_ms < 1 then F.error "%slimit_ms must be positive." where
-  else Ok (T.Action.Mash_until_prompt { settle_ms; limit_ms })
+  else Ok (settle_ms, limit_ms)
+
+let mash_until_prompt ~where args =
+  let* () = known_fields_only ~where [ "settle_ms"; "limit_ms" ] args in
+  let* settle_ms, limit_ms = prompt_waits ~where args in
+  Ok (T.Action.Mash_until_prompt { settle_ms; limit_ms })
+
+(* A plan's [answer_prompts]: [answers], a non-empty list of cursor moves
+   from each choice box's default row (positive Down, negative Up), and
+   optional [settle_ms] and [limit_ms] as [mash_until_prompt]'s. *)
+let answers ~where args =
+  match List.assoc_opt "answers" args with
+  | Some (`List (_ :: _ as items)) ->
+      F.map_list
+        (function
+          | `Int n -> Ok n
+          | _ -> F.error "%sanswers must hold integers only." where)
+        items
+  | _ -> F.error "%sanswers must be a non-empty list of integers." where
+
+let answer_prompts ~where args =
+  let* () =
+    known_fields_only ~where [ "answers"; "settle_ms"; "limit_ms" ] args
+  in
+  let* answers = answers ~where args in
+  let* settle_ms, limit_ms = prompt_waits ~where args in
+  Ok (T.Action.Answer_prompts { answers; settle_ms; limit_ms })
 
 (* A plan's [talk_refusing_choice]: optional [wait_for_talk] and
    [pass_on_no_talk] (false by default) and positive [limit_ms] (60 s by
@@ -231,6 +256,7 @@ let action_of_plan ~game:_ = function
       Some (no_args_action T.Action.Fly_to_overlapping_flypoint)
   | "mash_until_white_triangle" -> Some mash_until_white_triangle
   | "mash_until_prompt" -> Some mash_until_prompt
+  | "answer_prompts" -> Some answer_prompts
   | "talk_refusing_choice" -> Some talk_refusing_choice
   | "mart" -> Some mart
   | "box_deposit" -> Some (box_event (fun z -> T.Action.Box_deposit z))

@@ -36,3 +36,17 @@
   gamepilot.sv_walk
   gamepilot.sv_engine
   gamepilot.sv_autostory))
+
+(test
+ (name test_choice_prompt_event)
+ (modules test_choice_prompt_event)
+ (deps
+  ../plans/19.04-league-reception.plan.json
+  interview_as_events/19.04-league-reception.events.json)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_plan_format
+  gamepilot.sv_autostory))

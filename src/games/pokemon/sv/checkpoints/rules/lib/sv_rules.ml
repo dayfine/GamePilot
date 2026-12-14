@@ -161,6 +161,7 @@ module Action = struct
     | Mart of Mart_order.t
     | Box_deposit of Transfer_zone.t
     | Box_withdraw of Transfer_zone.t
+    | Answer_prompts of { answers : int list; settle_ms : int; limit_ms : int }
 
   let list_text label words =
     match words with
@@ -193,6 +194,16 @@ module Action = struct
       (Transfer_zone.to_string zone)
       zone.count
 
+  let talk_refusing_choice_text ~wait_for_talk ~pass_on_no_talk ~limit_ms =
+    Printf.sprintf
+      "talk_refusing_choice (wait_for_talk %b, pass_on_no_talk %b, limit %dms)"
+      wait_for_talk pass_on_no_talk limit_ms
+
+  let answer_prompts_text ~answers ~settle_ms ~limit_ms =
+    Printf.sprintf "answer_prompts [%s] (settle %dms, limit %dms)"
+      (String.concat ", " (List.map string_of_int answers))
+      settle_ms limit_ms
+
   let to_string = function
     | Opening_movie -> "opening_movie"
     | Walk walk -> Walk_args.to_string walk
@@ -208,10 +219,7 @@ module Action = struct
         Printf.sprintf "mash_until_prompt (settle %dms, limit %dms)" settle_ms
           limit_ms
     | Talk_refusing_choice { wait_for_talk; pass_on_no_talk; limit_ms } ->
-        Printf.sprintf
-          "talk_refusing_choice (wait_for_talk %b, pass_on_no_talk %b, limit \
-           %dms)"
-          wait_for_talk pass_on_no_talk limit_ms
+        talk_refusing_choice_text ~wait_for_talk ~pass_on_no_talk ~limit_ms
     | Open_menu -> "open_menu"
     | Ensure_overworld -> "ensure_overworld"
     | Dismount -> "dismount"
@@ -243,6 +251,8 @@ module Action = struct
           (button_name button) limit_ms
     | Mart order -> Mart_order.to_string order
     | (Box_deposit zone | Box_withdraw zone) as a -> box_text a zone
+    | Answer_prompts { answers; settle_ms; limit_ms } ->
+        answer_prompts_text ~answers ~settle_ms ~limit_ms
 end
 
 module Postconditions = struct

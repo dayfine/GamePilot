@@ -1,0 +1,87 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's checkpoint 87 (PokemonSV_AutoStory_Segment_33.cpp): door man, sit at Rika's desk, answer her interview",
+    "notes": "Rika's eight interview questions are one answer_prompts event: each answer waits for the choice box, moves the cursor that many rows (Up when negative) and mashes A. Answers are the fork's for Scarlet with Fuecoco."
+  },
+  "checkpoint": {
+    "id": "19.04-league-reception",
+    "title": "League reception: Rika interview",
+    "events": [
+      {
+        "id": "face_door_man",
+        "kind": "walk",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [312, 0]
+          ]
+        },
+        "why": "From the save at 19.03's end the door man stands at about 312 degrees (turn-around 12-14): face him, camera behind."
+      },
+      {
+        "id": "to_door_man",
+        "kind": "walk",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        },
+        "why": "fork cp87: walk to the door man (suit, right of the glass doors after Geeta's scene) spamming A until he talks"
+      },
+      {
+        "id": "door_man",
+        "kind": "mash_until_overworld",
+        "args": {
+          "button": "A",
+          "stop_on_overworld": true
+        },
+        "why": "fork cp87: talk to the door man until the overworld is back"
+      },
+      {
+        "id": "sit_down",
+        "kind": "walk",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [-1, 0, 800]
+          ]
+        },
+        "why": "fork: move left 800 ms to sit at Rika's desk"
+      },
+      {
+        "id": "interview",
+        "kind": "answer_prompts",
+        "args": {
+          "answers": [0, 1, 1, 0, -1, -1, -2, 1]
+        },
+        "why": "fork cp87, Rika 1-8: walked here, Scarlet, Champion, stronger, Alfornada, Tulip, Psychic, Fuecoco's Fire (Violet: 2nd answer 2; Sprigatito 0 or Quaxly 2 for the last)"
+      },
+      {
+        "id": "after_interview",
+        "kind": "mash_until_overworld",
+        "args": {
+          "button": "A",
+          "stop_on_overworld": true
+        },
+        "why": "Rika's lines after the last answer run past 10 s (12-14): A until the overworld."
+      },
+      {
+        "id": "stand_up",
+        "kind": "walk",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [0, 1, 800]
+          ]
+        },
+        "why": "fork: stand up"
+      }
+    ]
+  }
+}

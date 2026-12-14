@@ -279,6 +279,7 @@ type action = Sv_rules.Action.t =
   | Mart of mart_order
   | Box_deposit of transfer_zone
   | Box_withdraw of transfer_zone
+  | Answer_prompts of { answers : int list; settle_ms : int; limit_ms : int }
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -2108,6 +2109,27 @@ let prompt_cases =
     "a button refused: A is the only one pressed"
     >:: refused "mash_until_prompt" {|{"button": "B"}|}
           "button is not a known field.";
+    "answers with the prompt's default waits"
+    >:: decodes_to "answer_prompts" {|{"answers": [0, 1, -2]}|}
+          (Answer_prompts
+             { answers = [ 0; 1; -2 ]; settle_ms = 2_000; limit_ms = 60_000 });
+    "answers with waits of their own"
+    >:: decodes_to "answer_prompts"
+          {|{"answers": [1], "settle_ms": 1500, "limit_ms": 30000}|}
+          (Answer_prompts
+             { answers = [ 1 ]; settle_ms = 1_500; limit_ms = 30_000 });
+    "no answers refused"
+    >:: refused "answer_prompts" {|{"answers": []}|}
+          "answers must be a non-empty list of integers.";
+    "answers left out refused"
+    >:: refused "answer_prompts" {|{}|}
+          "answers must be a non-empty list of integers.";
+    "an answer that is not an integer refused"
+    >:: refused "answer_prompts" {|{"answers": [0, "Up"]}|}
+          "answers must hold integers only.";
+    "a zero settle refused for answers too"
+    >:: refused "answer_prompts" {|{"answers": [0], "settle_ms": 0}|}
+          "settle_ms must be positive.";
   ]
 
 let refusing_choice_cases =

@@ -19,7 +19,8 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
       | Titan_battle _ | Olive_roll | Esp_training | Star_barrage _ | Fly _
       | Fly_to_overlapping_flypoint | Remember_moves _ | Lead_with _
       | Party_check _ | Mash_until_white_triangle _ | Mash_until_prompt _
-      | Talk_refusing_choice _ | Mart _ | Box_deposit _ | Box_withdraw _ ) ->
+      | Talk_refusing_choice _ | Mart _ | Box_deposit _ | Box_withdraw _
+      | Answer_prompts _ ) ->
       true
   | Talk -> true
   | Save | Answer _ | Scene | Named_action _ | Branch _ | Game Opening_movie ->
@@ -171,31 +172,11 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
   | Mart order -> walk_and_talk (mart ~name ~picture:backend.viewport order)
   | Opening_movie | Walk _ | Press_button _ | Mash_button _
   | Mash_until_overworld _ | Mash_until_prompt _ | Talk_refusing_choice _
-  | Open_menu | Ensure_overworld | Dismount | Box_deposit _ | Box_withdraw _ ->
+  | Open_menu | Ensure_overworld | Dismount | Box_deposit _ | Box_withdraw _
+  | Answer_prompts _ ->
       Error
         (Engine_run.Failure.cause ~repeats:false "dispatch"
            "a walk or talk action reached the battle and travel dispatch")
-
-let prompt_steps (steps : Walk_and_talk.game_steps) ~name :
-    Sv_walk.Mash_until_prompt.game_steps =
-  let module Input = Sv_actions.Story_input in
-  {
-    read_dialog = (fun () -> (steps.read_screen ()).dialog);
-    press_a = (fun () -> Input.press steps.submit Wire.A);
-    wait = Input.wait steps.submit;
-    now = steps.now;
-    failed =
-      (fun kind message ->
-        Engine_run.Failure.cause kind ("SV " ^ name ^ ": " ^ message));
-  }
-
-let mash_until_prompt ~name ~settle_ms ~limit_ms steps =
-  Result.map
-    (fun () ->
-      steps.Sv_walk.Walk_and_talk_steps.log
-        ("SV " ^ name ^ ": a choice prompt shows."))
-    (Sv_walk.Mash_until_prompt.run (prompt_steps steps ~name) ~settle_ms
-       ~limit_ms)
 
 (* Off the ride; on foot after. *)
 let dismount ~walk_and_talk ~travel ~name =
@@ -224,7 +205,11 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
         (Walk_and_talk.mash_until_overworld ~name ~button ~b_after_a
            ~stop_on_overworld)
   | Mash_until_prompt { settle_ms; limit_ms } ->
-      walk_and_talk (mash_until_prompt ~name ~settle_ms ~limit_ms)
+      walk_and_talk
+        (Choice_prompt_event.mash_until_prompt ~name ~settle_ms ~limit_ms)
+  | Answer_prompts { answers; settle_ms; limit_ms } ->
+      walk_and_talk
+        (Choice_prompt_event.answer_prompts ~name ~answers ~settle_ms ~limit_ms)
   | Talk_refusing_choice { wait_for_talk; pass_on_no_talk; limit_ms } ->
       walk_and_talk
         (Walk_and_talk.talk_refusing_choice ~name ~wait_for_talk

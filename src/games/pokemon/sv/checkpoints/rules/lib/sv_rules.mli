@@ -228,6 +228,10 @@ module Action : sig
         (** A plan's [box_withdraw]: on the box screen, the zone's slots moved
             onto the end of the party, the zone empty after
             ({!Sv_actions.Box_party_moves.withdraw}). *)
+    | Answer_prompts of { answers : int list; settle_ms : int; limit_ms : int }
+        (** A plan's [answer_prompts]: per answer, a [mash_until_prompt], the
+            cursor moved [answer] rows (Down when positive, Up when negative)
+            and A mashed ([Sv_autostory.Choice_prompt_event]). *)
 
   include Engine_rules.ACTION with type t := t
 end
