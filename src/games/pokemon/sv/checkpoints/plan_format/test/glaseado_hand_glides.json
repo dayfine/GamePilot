@@ -3,7 +3,7 @@
   "glides": [
     {
       "name": "lamp",
-      "plan": "15.02-glide-to-glaseado-trainer",
+      "plan": "15.02-to-glaseado-ridge-corner",
       "event": "lamp_glide",
       "camera": [
         [0, 159],

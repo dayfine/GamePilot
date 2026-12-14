@@ -6,11 +6,11 @@
     "phase": "testing",
     "retries": 1,
     "source": "GamePilot's own: the user's fifth hand drive of the route through padbridge on console A (Scarlet, 2026-12-13); headings off its minimaps, times off its wire log",
-    "notes": "From the counter where 15.01 heals: step back, mount, ride to the lamp post at the plaza's edge, glide down to the snow, then a short ride to stand behind the trainer."
+    "notes": "From the counter where 15.01 heals: step back, mount, ride to the lamp post, glide down to the snow behind the trainer, then walk on foot to the ridge corner, where the glide to the high point starts. A run saves at the corner."
   },
   "checkpoint": {
-    "id": "15.02-glide-to-glaseado-trainer",
-    "title": "Ride from the Glaseado Gym Pokecenter's counter to the lamp post and glide down to the trainer",
+    "id": "15.02-to-glaseado-ridge-corner",
+    "title": "From the Glaseado Gym Pokecenter's counter by ride and glide to the ridge corner",
     "events": [
       {
         "id": "clear_wild_battle",
@@ -88,6 +88,30 @@
           "legs": [
             [83, 400]
           ]
+        }
+      },
+      {
+        "id": "clear_before_corner",
+        "kind": "ensure_overworld",
+        "why": "a wild battle met behind the trainer is ended before the walk to the corner",
+        "args": {}
+      },
+      {
+        "id": "to_corner",
+        "kind": "walk",
+        "why": "Walk to your corner (hand drive 12-14) on foot by the minimap, 4 px short of its edge: Koraidon mounts at (374, 465) and (375, 465) but is refused at (377, 465), where the slope starts (12-14). Starts at 15.02's landing (284-293, 477-480 read on 12-14), so a first read that fails cannot reuse the last run's corner and skip the walk.",
+        "args": {
+          "map": "north_province_one_two",
+          "by": "on_foot",
+          "wild": "flee",
+          "route": [
+            {
+              "name": "corner",
+              "to": [371, 465],
+              "radius": 4
+            }
+          ],
+          "start": [290, 478]
         }
       }
     ]

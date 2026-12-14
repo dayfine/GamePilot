@@ -235,8 +235,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 14.02-ruchbah-base-clive-grunt | Ruchbah base: Clive and the gate grunt |
 | 14.03-ruchbah-base-barrage-ortega | Ruchbah base: Star Barrage and Ortega |
 | 15.01-fly-to-glaseado-gym-center | Fly to the Pokecenter by Glaseado Gym |
-| 15.02-glide-to-glaseado-trainer | Ride from the Glaseado Gym Pokecenter's counter to the lamp post and glide down to the trainer |
-| 15.04-ride-to-glaseado-ridge-corner | Ride from the trainer to the ridge corner |
+| 15.02-to-glaseado-ridge-corner | From the Glaseado Gym Pokecenter's counter by ride and glide to the ridge corner |
 | 15.05-glide-to-glaseado-high-point | Glide from the ridge corner to the high point |
 | 15.06-glide-to-watchtower-foot | Glide from the high point to the foot of Glaseado Mountain Watchtower |
 | 15.07-climb-glaseado-watchtower | Climb Glaseado Mountain Watchtower |
@@ -263,7 +262,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 6704ec780d1b -->
+<!-- plans: 8ff71f803d9e -->
 <!-- /generated -->
 
 ## When it stops
