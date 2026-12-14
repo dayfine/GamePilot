@@ -1,22 +1,11 @@
-(** The egg RNG's seed ID at the Four Island pond: which seed the save booted
-    on, from a wild Pokémon caught there. Port of the seed half of
-    [EggRng::reset_and_check_seed] (its steps 2 and 3) in
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp], with
-    [catch_wild_for_seed_id] and [refine_calibration_with_rare_candy]
-    ([PokemonFRLG_RngLoopRoutines.cpp]), and [get_wild_search_results] and
-    [same_seeds] ([PokemonFRLG_RngCalibration.cpp]): the walk and Surf
-    ({!Egg_pond_walk}), a short wait, Sweet Scent, the catch, its Summary, the
-    wild search near the advances the clock says, and Rare Candies until the
-    hits agree on one seed.
-
-    Where it differs: the wait before Sweet Scent cycles the fork's 21 random
-    waits, one per attempt ({!Wild_rng_steps.fishing_rng_wait_ms}); the catch is
-    GamePilot's ({!Wild_calibration_catch}: Spore, then balls); a shiny shows by
-    the battle intro or the Summary star, not by sound; after a Rare Candy the
-    hits are narrowed by the new reading ({!Rng_miss_searcher.refine}) rather
-    than searched afresh; no calibration history is kept yet; and the in-game
-    advances per frame come from the frame model (2 on the Switch, as the fork).
-*)
+(** The egg RNG's seed ID: which seed the save booted on, from a wild catch at
+    the Four Island pond. Port of [EggRng::reset_and_check_seed]'s steps 2-3
+    ([PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp]),
+    [catch_wild_for_seed_id], [refine_calibration_with_rare_candy]
+    ([PokemonFRLG_RngLoopRoutines.cpp]) and [get_wild_search_results]
+    ([PokemonFRLG_RngCalibration.cpp]). Differs: GamePilot's Spore catch, a
+    cycled wait in place of a random one, candied hits narrowed not searched
+    afresh, and no calibration history yet (details in the .ml). *)
 
 module MS := Frlg_rng.Rng_miss_search
 

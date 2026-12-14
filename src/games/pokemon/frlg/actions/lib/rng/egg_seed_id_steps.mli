@@ -27,9 +27,7 @@ val make :
   party:int ->
   started_at:(unit -> float) ->
   Egg_seed_id.game_steps
-(** The steps: [walk] then Surf ({!Egg_pond_walk.walk_and_surf}), the cycled
-    wait, Sweet Scent by the member [from_last] from the end
-    ({!Sweet_scent_use}), the battle ({!Wild_rng_steps.battle_shows}), its intro
-    checked for a shiny (a shiny is handed over, {!Rng_reset.hand_over}), the
-    catch ({!Wild_calibration_catch}), and the Summary of slot [party + 1].
-    [started_at] is the daemon clock when the blind presses ended. *)
+(** [walk] and Surf, the cycled wait, Sweet Scent by the member [from_last] from
+    the end, the battle (a shiny intro handed over), the catch, and slot
+    [party + 1]'s Summary. [started_at]: the clock as the blind presses ended.
+*)

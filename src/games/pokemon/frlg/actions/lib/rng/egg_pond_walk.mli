@@ -1,13 +1,9 @@
-(** The walks between the Four Island Day Care and its pond, and the start of
-    Surf there, for the egg RNG's seed ID ({!Egg_seed_id}).
-
-    Ported from [walk_from_daycare_to_pond], [walk_from_daycare_man_to_pond] and
-    [walk_from_pond_to_daycare_man] in
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp], with
-    the fork's holds and 300 ms releases. Where it differs: the fork tilts the
-    left stick; this holds the D-pad, which walks the same. The fork's Surf
-    start holds the stick down while mashing A; here Down and A are pressed
-    together, then Down alone, 50 ms each, for the same 10 s. *)
+(** The walks between the Four Island Day Care and its pond, and Surf's start
+    there. Port of [walk_from_daycare_to_pond], [walk_from_daycare_man_to_pond]
+    and [walk_from_pond_to_daycare_man]
+    ([PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp]).
+    Differs: the D-pad, not the stick; Surf's question is sought by Down+A and
+    Down presses, 50 ms each, for the fork's 10 s of stick and mashed A. *)
 
 type leg = { button : Wire.button; hold_ms : int }
 (** One timed hold, released for {!release_ms} after. *)

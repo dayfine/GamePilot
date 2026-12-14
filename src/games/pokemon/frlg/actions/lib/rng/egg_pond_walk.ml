@@ -1,5 +1,9 @@
 (* Port of the Day Care pond walks of PokemonFRLG_RngNavigation.cpp. *)
 
+(* The fork tilts the left stick; the D-pad held as long walks the same. Its
+   Surf start holds the stick down while mashing A; Down with A, then Down
+   alone, stand in for it. *)
+
 module M = Menu_input
 
 type leg = { button : Wire.button; hold_ms : int }
