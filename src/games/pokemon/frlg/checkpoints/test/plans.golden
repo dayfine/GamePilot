@@ -597,7 +597,7 @@ west_of_b1f_ladder: [walk] legs west 4, north 10
 above_lenny_line: [walk] legs east 2, south 7
 lenny_line: [trainer_line] step east
 hiker_lenny: battle => RockTunnel_1F (7, 9) east
-lucas_repel_branch: branch when option:use_mail_glitch=true { then: [lenny_repel_wear: [walk] route to RockTunnel_1F (11, 24); use_repel_middle_ladder_default: [use_item] game_action {"item":"repel"}]; else: [] }
+lucas_repel_branch: branch when option:use_mail_glitch=true { then: [lenny_repel_wear: [walk] route to RockTunnel_1F (18, 24); use_repel_middle_ladder_default: [use_item] game_action {"item":"repel"}]; else: [] }
 b1f_middle_ladder: [walk] route to RockTunnel_B1F (27, 12) north
 use_repel_middle_ladder: [use_item] game_action {"item":"repel"} skip_if option:use_mail_glitch=true
 east_of_sofia_line: [walk] legs south 3, west 12, south 1, west 2

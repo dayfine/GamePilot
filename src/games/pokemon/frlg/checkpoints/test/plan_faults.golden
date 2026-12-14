@@ -615,20 +615,20 @@ above_lenny_line: wild battle, flash missed: 4 variants, 3 fail; first: wild ste
 above_lenny_line: dropped turn tap: 2 variants, 0 fail
 above_lenny_line: wild battle, flash seen late: 3 variants, 0 fail
 above_lenny_line: wild battle seen after a hold to a wall: 2 variants, 1 fail; first: wild step 8 (RockTunnel_1F (6, 8)): FAILED: on RockTunnel_1F (6, 8) south, reckoned on RockTunnel_1F (6, 9) south
-lenny_repel_wear: wild battle: 7 variants, 0 fail
-lenny_repel_wear: wild battle, flash missed: 7 variants, 5 fail; first: wild step 1 (RockTunnel_1F (8, 9)): FAILED: on RockTunnel_1F (8, 9) south, reckoned on RockTunnel_1F (11, 24) south
-lenny_repel_wear: dropped turn tap: 1 variants, 0 fail
-lenny_repel_wear: wild battle, flash seen late: 4 variants, 0 fail
-lenny_repel_wear: wild battle seen after a hold to a wall: 2 variants, 1 fail; first: wild step 18 (RockTunnel_1F (11, 23)): FAILED: on RockTunnel_1F (11, 23) south, reckoned on RockTunnel_1F (11, 24) south
-b1f_middle_ladder [then]: wild battle: 7 variants, 1 fail; first: wild step 7 (RockTunnel_1F (11, 17)): FAILED: no_warp_fade: no fade after the hold onto the warp
-b1f_middle_ladder [then]: wild battle, flash missed: 7 variants, 7 fail; first: wild step 1 (RockTunnel_1F (11, 23)): FAILED: no_warp_fade: no fade after the hold onto the warp
+lenny_repel_wear: wild battle: 10 variants, 0 fail
+lenny_repel_wear: wild battle, flash missed: 10 variants, 7 fail; first: wild step 1 (RockTunnel_1F (8, 9)): FAILED: on RockTunnel_1F (11, 9) east, reckoned on RockTunnel_1F (18, 24) east
+lenny_repel_wear: dropped turn tap: 2 variants, 0 fail
+lenny_repel_wear: wild battle, flash seen late: 6 variants, 0 fail
+lenny_repel_wear: wild battle seen after a hold to a wall: 3 variants, 1 fail; first: wild step 18 (RockTunnel_1F (11, 23)): FAILED: on RockTunnel_1F (20, 23) east, reckoned on RockTunnel_1F (18, 24) east
+b1f_middle_ladder [then]: wild battle: 7 variants, 0 fail
+b1f_middle_ladder [then]: wild battle, flash missed: 7 variants, 5 fail; first: wild step 4 (RockTunnel_1F (15, 23)): FAILED: no_warp_fade: no fade after the hold onto the warp
 b1f_middle_ladder [then]: late warp fade: 1 variants, 0 fail
 b1f_middle_ladder [then]: slow fade-in after every warp: 1 variants, 0 fail
 b1f_middle_ladder [then]: warp no-op once: 1 variants, 0 fail
 b1f_middle_ladder [then]: warp no-op: 1 variants, 0 fail
-b1f_middle_ladder [then]: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-b1f_middle_ladder [then]: wild battle, flash seen late: 4 variants, 2 fail; first: wild step 1 (RockTunnel_1F (11, 23)): FAILED: no_warp_fade: no fade after the hold onto the warp
-b1f_middle_ladder [then]: wild battle seen after a hold to a wall: 1 variants, 0 fail
+b1f_middle_ladder [then]: dropped turn tap: 2 variants, 0 fail
+b1f_middle_ladder [then]: wild battle, flash seen late: 4 variants, 0 fail
+b1f_middle_ladder [then]: wild battle seen after a hold to a wall: 2 variants, 1 fail; first: wild step 10 (RockTunnel_1F (15, 17)): FAILED: no_warp_fade: no fade after the hold onto the warp
 b1f_middle_ladder: wild battle: 8 variants, 1 fail; first: wild step 10 (RockTunnel_1F (11, 15)): FAILED: no_warp_fade: no fade after the hold onto the warp
 b1f_middle_ladder: wild battle, flash missed: 8 variants, 7 fail; first: wild step 1 (RockTunnel_1F (8, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
 b1f_middle_ladder: late warp fade: 1 variants, 0 fail
@@ -4104,15 +4104,15 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
-== wild battle: 1827 variants, 145 fail, on 82 route events
-== wild battle, flash missed: 1827 variants, 1277 fail, on 200 route events
+== wild battle: 1830 variants, 144 fail, on 81 route events
+== wild battle, flash missed: 1830 variants, 1277 fail, on 200 route events
 == late warp fade: 457 variants, 0 fail, on 0 route events
 == slow fade-in after every warp: 457 variants, 0 fail, on 0 route events
 == warp no-op once: 622 variants, 41 fail, on 32 route events
 == warp no-op: 622 variants, 0 fail, on 0 route events
-== dropped turn tap: 2326 variants, 1074 fail, on 683 route events
-== wild battle, flash seen late: 1110 variants, 145 fail, on 57 route events
-== wild battle seen after a hold to a wall: 340 variants, 73 fail, on 48 route events
+== dropped turn tap: 2327 variants, 1073 fail, on 682 route events
+== wild battle, flash seen late: 1112 variants, 143 fail, on 56 route events
+== wild battle seen after a hold to a wall: 342 variants, 74 fail, on 49 route events
 == map-seam optical-flow drop: 60 variants, 45 fail, on 43 route events
 == walk_into door-turn overshoot: 37 variants, 22 fail, on 22 route events
 == unwatched trainer sightline: 962 variants, 31 fail, on 31 route events

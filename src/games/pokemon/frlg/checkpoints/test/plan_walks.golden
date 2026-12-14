@@ -214,7 +214,7 @@ below_allen_line: ok, on RockTunnel_B1F (38, 12) north
 west_of_b1f_ladder: ok, on RockTunnel_B1F (32, 2) north
 1f_west_ladder: ok, on RockTunnel_1F (4, 2) north
 above_lenny_line: ok, on RockTunnel_1F (6, 9) south
-lenny_repel_wear: ok, on RockTunnel_1F (11, 24) south
+lenny_repel_wear: ok, on RockTunnel_1F (18, 24) east
 b1f_middle_ladder [then]: ok, on RockTunnel_B1F (27, 12) north
 b1f_middle_ladder: ok, on RockTunnel_B1F (27, 12) north
 east_of_sofia_line: ok, on RockTunnel_B1F (13, 16) west

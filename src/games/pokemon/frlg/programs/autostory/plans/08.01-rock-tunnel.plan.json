@@ -443,11 +443,11 @@
               "target": {
                 "map": "RockTunnel_1F",
                 "tiles": [
-                  [11, 24]
+                  [18, 24]
                 ]
               }
             },
-            "why": "south along column 11 to (11, 24) where the Martha Repel wears off"
+            "why": "south along column 11 to (11, 24) and east to the wall (18, 24) so the Martha Repel wears off before refreshing"
           },
           {
             "id": "use_repel_middle_ladder_default",
