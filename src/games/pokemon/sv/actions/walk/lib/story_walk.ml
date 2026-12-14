@@ -48,14 +48,30 @@ let repeat_until steps ~limit_ms ~done_ ~act ~kind ~message =
   in
   go ()
 
-let until_dialog steps mode ~limit_ms =
-  repeat_until steps ~limit_ms
-    ~done_:(fun s -> s.dialog)
-    ~act:(fun () -> step steps mode)
-    ~kind:"walk_failed"
-    ~message:
-      (Printf.sprintf "no dialog box within %d s of walking forward."
-         (seconds limit_ms))
+let no_dialog_message limit_ms =
+  Printf.sprintf "no dialog box within %d s of walking forward."
+    (seconds limit_ms)
+
+(* A battle met on the way pushes the deadline back by its own time: only
+   walking counts against [limit_ms]. *)
+let rec dialog_over_battles steps mode ~meet_battle ~limit_ms ~deadline =
+  if (steps.read_screen ()).dialog then Ok ()
+  else
+    let started = steps.now () in
+    match meet_battle () with
+    | Error _ as e -> e
+    | Ok true ->
+        let deadline = deadline +. (steps.now () -. started) in
+        dialog_over_battles steps mode ~meet_battle ~limit_ms ~deadline
+    | Ok false when steps.now () >= deadline ->
+        Error (steps.failed "walk_failed" (no_dialog_message limit_ms))
+    | Ok false ->
+        step steps mode;
+        dialog_over_battles steps mode ~meet_battle ~limit_ms ~deadline
+
+let until_dialog ?(meet_battle = fun () -> Ok false) steps mode ~limit_ms =
+  dialog_over_battles steps mode ~meet_battle ~limit_ms
+    ~deadline:(steps.now () +. float_of_int limit_ms)
 
 let continuous_spam_a (s : Wire.stick) ~limit_ms =
   let tap buttons =

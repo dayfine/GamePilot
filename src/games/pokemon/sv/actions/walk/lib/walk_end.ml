@@ -10,6 +10,7 @@ type game_steps = {
   retry_over_wild_battle :
     (unit -> (unit, Engine_run.Failure.cause) result) ->
     (unit, Engine_run.Failure.cause) result;
+  meet_wild_battle : unit -> (bool, Engine_run.Failure.cause) result;
   log : string -> unit;
 }
 
@@ -41,7 +42,8 @@ let finish steps = function
   | None -> Ok ()
   | Some (Walk.Dialog mode) ->
       then_log steps "a dialog box: the talk starts."
-        (Story_walk.until_dialog steps.walk mode ~limit_ms:door_limit_ms)
+        (Story_walk.until_dialog ~meet_battle:steps.meet_wild_battle steps.walk
+           mode ~limit_ms:door_limit_ms)
   | Some (Walk.Dialog_race { mode; stick }) ->
       push_to_talk steps (race_to_dialog ~mode ~stick)
   | Some Walk.Dialog_if_any -> dialog_if_any steps
