@@ -17,9 +17,9 @@ val live_game_steps :
   Egg_rng_plan.plan ->
   Egg_rng_plan.target ->
   Egg_pickup_phase.game_steps
-(** The live steps for the pickup side, [party] strong before the egg: the
-    timed talk, the seed ID from the man with the catch into slot [party + 2],
-    and the egg found by its summary. *)
+(** The live steps for the pickup side, [party] strong before the egg: the timed
+    talk, the seed ID from the man with the catch into slot [party + 2], and the
+    egg found by its summary. *)
 
 val egg_slot : log:(string -> unit) -> unit -> int option
 (** The first party slot (1-based) whose summary shows an egg
