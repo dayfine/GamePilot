@@ -77,7 +77,7 @@ type ride_report = { steps_before : int; leg : leg; tiles_in : int }
 type game_steps = {
   walk : leg -> unit;
   leave_house : unit -> bool;
-  mount_bike : unit -> unit;
+  mount_bike : unit -> bool;
   ride : leg -> int option;
   log : string -> unit;
 }
@@ -100,14 +100,15 @@ let no_door_fade =
   "no door fade after the walk onto the mat: the house's taps were off, so the \
    count is wrong"
 
+let no_bike =
+  "SELECT showed a box, not the bike: register the Bicycle on SELECT"
+
 let do_move g ~steps_before = function
   | Walk leg ->
       g.walk leg;
       Ok None
   | Leave_house -> if g.leave_house () then Ok None else Error no_door_fade
-  | Mount_bike ->
-      g.mount_bike ();
-      Ok None
+  | Mount_bike -> if g.mount_bike () then Ok None else Error no_bike
   | Ride leg -> Ok (Option.bind (g.ride leg) (report_box g ~steps_before leg))
 
 let move_name = function
@@ -200,11 +201,23 @@ let leave_house () =
 let bike_select_hold_ms = 200
 let bike_mount_ms = 1000
 
+(* A box after SELECT (OAK's "This isn't the time to use that!") means
+   another item is registered: the legs would be walked, at the bike's
+   timings. *)
+let bike_box_ms = 500
+
 let mount_bike () =
-  submit
-    [
-      M.hold ~hold_ms:bike_select_hold_ms ~cooldown_ms:bike_mount_ms Wire.Select;
-    ]
+  Effects.with_probes Frlg_readers.Dialog.probes (fun () ->
+      submit
+        [
+          M.hold ~hold_ms:bike_select_hold_ms ~cooldown_ms:bike_mount_ms
+            Wire.Select;
+        ];
+      match
+        Effects.await ~timeout_ms:bike_box_ms Frlg_readers.Dialog.dialog_up
+      with
+      | Holds _ -> false
+      | Timeout -> true)
 
 let ride_hold leg = [ wall_hold ~tile_ms:bike_tile_ms leg ]
 let after_roll = ride_hold roll_leg

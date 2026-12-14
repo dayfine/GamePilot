@@ -6,6 +6,12 @@
     "title": "Across the Four Island Day Care lady's counter just after the second parent is dropped off: 254 steps on the wall-stopped step route, saved at (28, 23) one step short of the egg roll",
     "events": [
       {
+        "id": "register_bike",
+        "kind": "game_action",
+        "action": "register_bike",
+        "why": "The Bicycle on SELECT for the step route: on console B SELECT held another item (OAK: this isn't the time). Menus take no step."
+      },
+      {
         "id": "egg_prep",
         "time_limit_s": 600,
         "kind": "game_action",
@@ -29,6 +35,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Start across the counter from the Day Care lady (2, 4), right after leaving the second parent (a shiny Ditto and one of ours), no step since. Bicycle on Select, two free party slots, sound Mono, button mode Help. Ends on the bike at (28, 23) facing south; the runner saves."
+    "notes": "Start across the counter from the Day Care lady (2, 4), right after leaving the second parent (a shiny Ditto and one of ours), no step since. Bicycle in the bag (registered on SELECT first), two free party slots, sound Mono, button mode Help. Ends on the bike at (28, 23) facing south; the runner saves."
   }
 }

@@ -86,7 +86,10 @@ let fake ?(door = true) ~box_at calls =
        (fun () ->
          calls := "leave" :: !calls;
          door);
-     mount_bike = (fun () -> calls := "bike" :: !calls);
+     mount_bike =
+       (fun () ->
+         calls := "bike" :: !calls;
+         true);
      ride =
        (fun leg ->
          calls := "ride" :: !calls;

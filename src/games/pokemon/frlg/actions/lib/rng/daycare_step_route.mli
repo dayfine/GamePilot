@@ -82,7 +82,7 @@ type game_steps = {
   leave_house : unit -> bool;
       (** [false] when the door's fade never starts: the player is not on the
           mat. *)
-  mount_bike : unit -> unit;
+  mount_bike : unit -> bool;  (** [false] when SELECT shows a box. *)
   ride : leg -> int option;
       (** [Some tiles] when a box showed during it, cleared, and the leg held to
           its wall again; [tiles] guesses how far in it showed. *)
@@ -92,9 +92,9 @@ type game_steps = {
 
 val walk_route : game_steps -> move list -> (ride_report option, string) result
 (** Each move in order, each logged with the steps before it; the first ride on
-    which a box showed, if any. Stops with an error when the house is not left:
-    the only leg not ended by a wall (east 2 onto the mat) was off, so the count
-    would be wrong. *)
+    which a box showed, if any. Stops with an error, as the count would be
+    wrong, when the house is not left (the only leg not ended by a wall, east 2
+    onto the mat, was off) or SELECT does not mount the bike. *)
 
 val live_game_steps : log:(string -> unit) -> watch_box:bool -> game_steps
 (** The D-pad held for each leg (a wall leg past its last tile, a leg not to a
