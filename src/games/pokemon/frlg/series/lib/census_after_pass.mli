@@ -10,7 +10,9 @@ val apply_deposits :
   Frlg_checkpoints.Box_deposits.deposit list ->
   Frlg_actions.Box_census_steps.entry list ->
   (Frlg_actions.Box_census_steps.entry list, string) result
-(** The entries with each deposit in its slot, replacing what the slot held. *)
+(** The entries with each deposit in its slot, replacing what the slot held; an
+    [Error] for a [living_dex_if_free] deposit whose slot was held, since the PC
+    then chose the box. *)
 
 val mark_stale : ?cache_dir:string -> Census_cache.save -> unit
 (** Marks the kept census out of date and the living dex stale; logs a failure.
