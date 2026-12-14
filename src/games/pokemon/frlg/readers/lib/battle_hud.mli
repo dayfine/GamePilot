@@ -59,3 +59,7 @@ val foe_asleep : Effects.measurements -> bool option
 val player_status : Effects.measurements -> foe_status option
 (** Classified major status on the active player's HP box, or [None] when
     {!Battle_screen.player_box} is absent or the probe is missing. *)
+
+val player_par_margins : Effects.measurements -> par_margins option
+(** {!par_margins} of our status probe (the badge under the HP label), gated
+    like {!player_status}. *)

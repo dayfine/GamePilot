@@ -38,7 +38,10 @@ let player_bar : Hp_bar.layout =
 let status_probe_id = "battle.hud.foe_status"
 let status_box = Game_pixels.box { x = 16.; y = 31.; w = 20.; h = 8. }
 let player_status_probe_id = "battle.hud.player_status"
-let player_status_box = Game_pixels.box { x = 140.; y = 88.; w = 20.; h = 8. }
+
+(* Our badge sits under the HP label, rows 96..103; the rows above it are
+   cream with or without a badge. *)
+let player_status_box = Game_pixels.box { x = 140.; y = 96.; w = 20.; h = 7. }
 
 (* The 20x8 status probe (x 16..36, y 31..39) holds the badge and the box's
    cream border. *)
@@ -117,12 +120,18 @@ let foe_status m =
   if not (Battle_screen.foe_box m) then None
   else Option.map classify_status_stats (Solid_color.read m status_probe_id)
 
-let par_margins m =
-  if not (Battle_screen.foe_box m) then None
+let margins_at ~box_shows probe_id m =
+  if not box_shows then None
   else
-    Option.bind (Solid_color.read m status_probe_id) (fun s ->
+    Option.bind (Solid_color.read m probe_id) (fun s ->
         let avg_sum = Solid_color.sum s.mean in
         if avg_sum > 0. then Some (par_margins_of s.mean ~avg_sum) else None)
+
+let par_margins m =
+  margins_at ~box_shows:(Battle_screen.foe_box m) status_probe_id m
+
+let player_par_margins m =
+  margins_at ~box_shows:(Battle_screen.player_box m) player_status_probe_id m
 
 let foe_asleep m = Option.map (fun st -> st = Asleep) (foe_status m)
 
