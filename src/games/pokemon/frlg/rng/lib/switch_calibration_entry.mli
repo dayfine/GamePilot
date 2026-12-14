@@ -156,6 +156,20 @@ val refine_timing :
     and other sequences are kept. With [miss], first adds it to that history at
     the offsets used ({!Rng_miss_history.add}, at [now_s], the run's clock). *)
 
+val excluded_targets :
+  now_s:float -> entry -> press_sequence -> location:string -> (int * int) list
+(** The [(seed, advance)] targets [sequence]'s misses at [location] said to
+    avoid, fresh at [now_s] ({!Excluded_targets.fresh}), newest first. *)
+
+val exclude_target :
+  now_s:float ->
+  entry ->
+  press_sequence ->
+  location:string ->
+  int * int ->
+  entry
+(** [entry] with [(seed, advance)] added to those targets at [now_s]. *)
+
 val to_calibrations :
   ?location:string -> press_sequence -> entry -> Rng_timings.calibrations
 (** Converts [boot_offset_ms] (rounded to {!Rng_timings.switch} frames) and

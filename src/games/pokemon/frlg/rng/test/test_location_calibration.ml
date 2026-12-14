@@ -165,4 +165,53 @@ let file_tests =
             (is_ok_and_holds (is_some_and (equal_to after_vr_miss)))) );
   ]
 
-let () = run_test_tt_main ("location_calibration" >::: lookup_tests @ file_tests)
+module X = Excluded_targets
+
+let day_s = 86_400.0
+
+let exclusion_tests =
+  [
+    ( "an excluded target is kept at its location only" >:: fun _ ->
+      let e = C.exclude_target ~now_s outdoor Wild ~location:vr (0x1234, 500) in
+      assert_that
+        ( C.excluded_targets ~now_s e Wild ~location:vr,
+          C.excluded_targets ~now_s e Wild ~location:route )
+        (equal_to ([ (0x1234, 500) ], [])) );
+    ( "newest first, a repeat moved to the front, not doubled" >:: fun _ ->
+      let t =
+        X.add ~now_s (1, 10) [] |> X.add ~now_s (2, 20) |> X.add ~now_s (1, 10)
+      in
+      assert_that (X.pairs t) (equal_to [ (1, 10); (2, 20) ]) );
+    ( "aged out after the misses' 14 days" >:: fun _ ->
+      let old = X.add ~now_s:(now_s -. (15.0 *. day_s)) (1, 10) [] in
+      let recent = X.add ~now_s:(now_s -. day_s) (2, 20) old in
+      assert_that (X.pairs (X.fresh ~now_s recent)) (equal_to [ (2, 20) ]) );
+    ( "at most max_targets kept" >:: fun _ ->
+      let t =
+        List.fold_left
+          (fun t i -> X.add ~now_s (i, i) t)
+          [] (List.init 15 Fun.id)
+      in
+      assert_that (List.length t) (equal_to ~printer:show_int X.max_targets) );
+    ( "excluded targets round-trip through the file" >:: fun _ ->
+      let e = C.exclude_target ~now_s outdoor Wild ~location:vr (0x1234, 500) in
+      let store = [ ("console-b", e) ] in
+      assert_that
+        (C.of_json (C.to_json store))
+        (is_ok_and_holds (equal_to store)) );
+    ( "record_excluded_target saves it for the next run" >:: fun _ ->
+      with_temp_path (fun path ->
+          ignore
+            (C.record_excluded_target ~path ~console_id:"console-b" ~now_s Wild
+               ~location:vr (0x1234, 500));
+          match C.load_console ~path ~console_id:"console-b" () with
+          | Ok (Some e) ->
+              assert_that
+                (C.excluded_targets ~now_s e Wild ~location:vr)
+                (equal_to [ (0x1234, 500) ])
+          | _ -> assert_failure "not saved") );
+  ]
+
+let () =
+  run_test_tt_main
+    ("location_calibration" >::: lookup_tests @ file_tests @ exclusion_tests)

@@ -80,6 +80,12 @@ let carried_calibrator persistence ~used_boot_offset_ms ~used_ingame_offset =
            ~origin_ingame_offset:used_ingame_offset
   | _ -> R.Rolling_calibrator.empty
 
+let saved_exclusions = function
+  | Some ({ saved_entry = Some e; location = Some location; _ } as p) ->
+      R.Switch_rng_calibration.excluded_targets ~now_s:p.now_s e
+        p.press_sequence ~location
+  | _ -> []
+
 type correction = {
   calibrator : R.Rolling_calibrator.t;
   used_boot_offset_ms : int;
@@ -96,6 +102,16 @@ let persist_miss ~log ~label p ~boot_delta_ms ~ingame_delta miss =
     ~console_id:p.console_id ~miss ?location:p.location ~now_s:p.now_s
     p.press_sequence ~boot_delta_ms ~ingame_delta ()
   |> warn ~log ~label
+
+let persist_exclusion ~log ~label persistence target =
+  match persistence with
+  | Some
+      { path; console_id; press_sequence; location = Some location; now_s; _ }
+    ->
+      R.Switch_rng_calibration.record_excluded_target ?path ~console_id ~now_s
+        press_sequence ~location target
+      |> warn ~log ~label
+  | _ -> ()
 
 let persist_csf ~log ~label persistence csf =
   Option.iter

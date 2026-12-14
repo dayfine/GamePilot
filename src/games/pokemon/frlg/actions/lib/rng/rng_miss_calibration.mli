@@ -80,6 +80,20 @@ val carried_calibrator :
     run's first offsets ([used_boot_offset_ms], [used_ingame_offset]); empty
     without persistence. *)
 
+val saved_exclusions : persistence option -> (int * int) list
+(** The [(seed, advance)] targets the console's misses at the run's location
+    said to avoid ({!Frlg_rng.Switch_rng_calibration.excluded_targets}); [[]]
+    without persistence, a saved entry or a location. *)
+
+val persist_exclusion :
+  log:(string -> unit) ->
+  label:string ->
+  persistence option ->
+  int * int ->
+  unit
+(** Saves a target to avoid at the run's location, so the next run picks
+    another; nothing without persistence or a location. *)
+
 val locked_parity : persistence option -> Frlg_rng.Landing_parity.parity option
 (** The parity the sequence's targets keep to on this console, read from the
     saved file so this run's misses count; [None] without persistence or a

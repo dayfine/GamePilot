@@ -97,6 +97,18 @@ val record_csf :
     keeps the half-frame bump of the rolling calibration (only the whole in-game
     total was kept before). *)
 
+val record_excluded_target :
+  ?path:string ->
+  console_id:string ->
+  now_s:float ->
+  press_sequence ->
+  location:string ->
+  int * int ->
+  (entry, string) result
+(** Loads [path], adds [(seed, advance)] to [console_id]'s excluded targets for
+    [sequence] at [location] ({!exclude_target}), persists the store and returns
+    the updated {!entry}. *)
+
 val record_landing :
   ?path:string ->
   console_id:string ->

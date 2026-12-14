@@ -1,7 +1,5 @@
-(** What one press sequence has learned at one location on one console: its
-    in-game offset, CSF offset, misses and landing record, apart from the
-    sequence's console-wide values. GamePilot's own: the fork keeps one set of
-    offsets per program.
+(** What one press sequence has learned at one location on one console, apart
+    from its console-wide values. GamePilot's own (the fork keeps one set).
 
     Sweet Scent's in-game wait lands tens of advances apart from one map to
     another (outdoor routes near -11, Victory Road 2F near -22), so the ["wild"]
@@ -19,6 +17,9 @@ type t = {
       (** The misses the rolling calibration last averaged over here. *)
   landing_parity : Landing_parity.t option;
       (** The parity misses here keep landing on ({!Landing_parity}). *)
+  excluded_targets : Excluded_targets.t;
+      (** The targets misses here said to avoid, so the next run picks another.
+      *)
 }
 (** One location's calibration for one sequence. *)
 
@@ -30,8 +31,8 @@ val is_empty : t -> bool
 
 val to_json : t -> Yojson.Safe.t
 (** An object of the optional fields ["ingame_offset"], ["csf_offset"],
-    ["miss_history"] ({!Rng_miss_history.to_json}) and ["landing_parity"]
-    ({!Landing_parity.to_json}), each written when it has a value. *)
+    ["miss_history"], ["landing_parity"] and ["excluded_targets"] (each its
+    module's [to_json]), each written when it has a value. *)
 
 val of_json : ctx:string -> Yojson.Safe.t -> (t, string) result
 (** Decodes {!to_json}'s object; [ctx] names it in errors. *)

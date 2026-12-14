@@ -5,6 +5,7 @@ type t = {
   csf_offset : float option;
   miss_history : Rng_miss_history.t;
   landing_parity : Landing_parity.t option;
+  excluded_targets : Excluded_targets.t;
 }
 
 let ( let* ) = Result.bind
@@ -15,6 +16,7 @@ let empty =
     csf_offset = None;
     miss_history = [];
     landing_parity = None;
+    excluded_targets = [];
   }
 
 let is_empty t = t = empty
@@ -26,7 +28,10 @@ let to_json t =
     @ opt "csf_offset" (fun c -> `Float c) t.csf_offset
     @ (if t.miss_history = [] then []
        else [ ("miss_history", Rng_miss_history.to_json t.miss_history) ])
-    @ opt "landing_parity" Landing_parity.to_json t.landing_parity)
+    @ opt "landing_parity" Landing_parity.to_json t.landing_parity
+    @
+    if t.excluded_targets = [] then []
+    else [ ("excluded_targets", Excluded_targets.to_json t.excluded_targets) ])
 
 let ingame ~ctx = function
   | None -> Ok None
@@ -49,14 +54,28 @@ let parity ~ctx = function
       Landing_parity.of_json ~ctx:(ctx ^ ".landing_parity") j
       |> Result.map Option.some
 
+let excluded ~ctx = function
+  | None -> Ok []
+  | Some j -> Excluded_targets.of_json ~ctx:(ctx ^ ".excluded_targets") j
+
+let of_fields ~ctx fields =
+  let field name = List.assoc_opt name fields in
+  let* ingame_offset = ingame ~ctx (field "ingame_offset") in
+  let* csf_offset = csf ~ctx (field "csf_offset") in
+  let* miss_history = history ~ctx (field "miss_history") in
+  let* landing_parity = parity ~ctx (field "landing_parity") in
+  let* excluded_targets = excluded ~ctx (field "excluded_targets") in
+  Ok
+    {
+      ingame_offset;
+      csf_offset;
+      miss_history;
+      landing_parity;
+      excluded_targets;
+    }
+
 let of_json ~ctx = function
-  | `Assoc fields ->
-      let field name = List.assoc_opt name fields in
-      let* ingame_offset = ingame ~ctx (field "ingame_offset") in
-      let* csf_offset = csf ~ctx (field "csf_offset") in
-      let* miss_history = history ~ctx (field "miss_history") in
-      let* landing_parity = parity ~ctx (field "landing_parity") in
-      Ok { ingame_offset; csf_offset; miss_history; landing_parity }
+  | `Assoc fields -> of_fields ~ctx fields
   | _ -> Error (ctx ^ ": expected a JSON object")
 
 type map = ((Press_sequence.t * string) * t) list

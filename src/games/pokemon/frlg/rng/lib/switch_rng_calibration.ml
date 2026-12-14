@@ -269,6 +269,10 @@ let record_csf ?path ~console_id ?updated_at ?location sequence csf =
       let updated_at = Option.value updated_at ~default:e.updated_at in
       with_csf_offset ?location { e with updated_at } sequence csf)
 
+let record_excluded_target ?path ~console_id ~now_s sequence ~location target =
+  update_entry ?path ~console_id (fun e ->
+      exclude_target ~now_s e sequence ~location target)
+
 let record_landing ?path ~console_id ?location sequence ~aimed ~landed =
   update_entry ?path ~console_id (fun e ->
       observe_landing ?location e sequence ~aimed ~landed)

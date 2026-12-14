@@ -145,6 +145,7 @@ type live_state = {
   target : rng_target ref;
   calibrator : RC.t ref;
   excluded : (int * int) list ref;
+  on_exclude : int * int -> unit;
   attempt : int ref;
   label : unit -> string;
 }
@@ -170,10 +171,10 @@ let prepare_target ~log st () =
 let skip_parity_locked ~log st (tgt : rng_target) next_cal =
   log
     (Printf.sprintf
-       "%s: parity lock detected on seed %04X advance %d — skipping target and \
-        resetting advance history."
+       "%s: parity lock on %04X / %d: skipping it, resetting the history."
        (st.label ()) tgt.seed tgt.advance);
   st.excluded := (tgt.seed, tgt.advance) :: !(st.excluded);
+  st.on_exclude (tgt.seed, tgt.advance);
   st.calibrator := RC.reset next_cal
 
 let apply_rolling_update ~log st tgt (next_cal, (est : RC.estimate)) =
@@ -184,18 +185,18 @@ let apply_rolling_update ~log st tgt (next_cal, (est : RC.estimate)) =
     skip_parity_locked ~log st tgt next_cal
   else st.calibrator := next_cal
 
-(* An aim a miss left unchanged tends to land on the same state again: time
-   another target ({!RC.exclusions_after_miss}). *)
+(* An unchanged aim lands on the same state again: time another target. *)
 let keep_aim_moving ~log st (tgt : rng_target) est =
   let before = !(st.excluded) in
   st.excluded :=
     RC.exclusions_after_miss ~excluded:before ~target:(tgt.seed, tgt.advance)
       ~used_boot_offset_ms:!(st.boot_offset_ms)
       ~used_ingame_offset:!(st.ingame_offset) est;
-  if List.length !(st.excluded) > List.length before then
+  if List.length !(st.excluded) > List.length before then (
+    st.on_exclude (tgt.seed, tgt.advance);
     log
       (Printf.sprintf "%s: aim unchanged; next, a target other than %04X / %d."
-         (st.label ()) tgt.seed tgt.advance)
+         (st.label ()) tgt.seed tgt.advance))
 
 let calibrated_shiny_at ~log st slot =
   let species = Capture_plan.target_name st.spec.capture.target in
@@ -215,9 +216,8 @@ let calibrated_shiny_at ~log st slot =
         | None -> st.calibrator := next_cal );
       false
 
-(* A catch on a visual Not_shiny miss with the spec's calibration catch (its
-   balls cal_ball_row in the Poké Balls pocket, named so in the log), then the
-   Summary read to calibrate the next try; the spec may leave it uncaught. *)
+(* A visual Not_shiny miss caught with the spec's calibration balls (row
+   cal_ball_row), then its Summary read; the spec may leave it uncaught. *)
 let calibration_catch ~log st ~shiny_at ~party policy =
   log (st.label () ^ ": visual miss — catching it for calibration.");
   let config, policy =
@@ -247,8 +247,7 @@ let calibrated_catch ~log ~show_counters ~find_encounter ~prepare capture ~party
         ~find_encounter:(find_encounter tgt.timings)
         capture ~party
 
-(* The CSF a run starts from: the saved one, else the in-game offset's odd
-   parity as one frame on the Switch (2 advances a frame). *)
+(* The saved CSF, else the in-game offset's odd parity as a Switch frame. *)
 let initial_csf_offset ?saved spec =
   match saved with
   | Some csf -> csf
@@ -256,8 +255,8 @@ let initial_csf_offset ?saved spec =
   | None -> 0.0
 
 let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
-    ?(calibrator = RC.empty) ?shiny_ball_row (spec : spec) : Wild_rng.game_steps
-    =
+    ?(calibrator = RC.empty) ?shiny_ball_row ?(excluded = [])
+    ?(on_exclude = ignore) (spec : spec) : Wild_rng.game_steps =
   let attempt = ref 0 and total = max 1 spec.total_attempts in
   let st =
     {
@@ -267,7 +266,8 @@ let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
       csf_offset = ref (initial_csf_offset ?saved spec);
       target = ref spec.initial_target;
       calibrator = ref calibrator;
-      excluded = ref [];
+      excluded = ref excluded;
+      on_exclude;
       attempt;
       label =
         (fun () ->

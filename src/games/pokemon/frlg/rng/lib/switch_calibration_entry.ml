@@ -225,6 +225,18 @@ let refine_timing ?updated_at ?miss ?location ~now_s sequence entry
     }
     sequence ingame_delta
 
+let excluded_targets ~now_s entry sequence ~location =
+  (located entry sequence location).excluded_targets
+  |> Excluded_targets.fresh ~now_s
+  |> Excluded_targets.pairs
+
+let exclude_target ~now_s entry sequence ~location target =
+  update_located entry sequence location (fun c ->
+      {
+        c with
+        excluded_targets = Excluded_targets.add ~now_s target c.excluded_targets;
+      })
+
 let to_calibrations ?location sequence entry =
   let seed_offset =
     if entry.boot_offset_ms = 0 then 0.0

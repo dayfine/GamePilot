@@ -164,6 +164,44 @@ let test_located_miss () =
     (persisted.ingame_offsets = []);
   Sys.remove cal_path
 
+(* A target a miss said to avoid is saved at the run's location; the next run,
+   loading the file, starts by avoiding it; a run with no location saves none. *)
+let test_persisted_exclusion () =
+  let cal_path = Filename.temp_file "gp_scores_excl_" ".json" in
+  Sys.remove cal_path;
+  let persistence ?location saved_entry : Rng_miss_calibration.persistence =
+    {
+      path = Some cal_path;
+      console_id = "console-b";
+      press_sequence = Wild;
+      location;
+      saved_entry;
+      now_s = 1_765_400_000.0;
+    }
+  in
+  let location = "victory_road_2f" in
+  let log _ = () in
+  Rng_miss_calibration.persist_exclusion ~log ~label:"Wild RNG"
+    (Some (persistence ~location None))
+    (0x1234, 500);
+  Rng_miss_calibration.persist_exclusion ~log ~label:"Wild RNG"
+    (Some (persistence None))
+    (0x5678, 900);
+  let saved =
+    Result.get_ok
+      (R.Switch_rng_calibration.load_console ~path:cal_path
+         ~console_id:"console-b" ())
+  in
+  check_eq ~show:string_of_int "the next run avoids it" 1
+    (List.length
+       (Rng_miss_calibration.saved_exclusions
+          (Some (persistence ~location saved))));
+  check_eq ~show:string_of_int "another location does not" 0
+    (List.length
+       (Rng_miss_calibration.saved_exclusions
+          (Some (persistence ~location:"route_10" saved))));
+  Sys.remove cal_path
+
 (* Fake candies: [used] counts them; [ok] says whether one works; the reading
    after the n-th is [reading n]. *)
 let fake_game_steps ?(ok = true) ~used reading : Rng_candy_refinement.game_steps
@@ -304,6 +342,7 @@ let test_no_separating_level_stops () =
 let () =
   test_ambiguous_then_exact ();
   test_located_miss ();
+  test_persisted_exclusion ();
   test_no_separating_level_stops ();
   test_candy_decides ();
   test_last_candy_forces ();
