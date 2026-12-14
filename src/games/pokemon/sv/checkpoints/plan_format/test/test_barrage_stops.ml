@@ -242,7 +242,12 @@ let same_effect id _ =
        ~printer:Step_effect.to_string (barrage_effect old))
 
 (* Plans whose barrage was rewritten from steps to stops. *)
-let rewritten = [ "02.28-segin-star-barrage" ]
+let rewritten =
+  [
+    "02.28-segin-star-barrage";
+    "05.02-fire-base-barrage-mela";
+    "05.21-poison-base-barrage-atticus";
+  ]
 
 let plan_cases =
   List.concat_map

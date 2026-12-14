@@ -63,58 +63,67 @@
       {
         "id": "barrage",
         "kind": "star_barrage",
-        "why": "the fork's Let's Go script under its no-minimap watcher (30 Pok\u00e9mon to beat)",
+        "why": "the fork's Let's Go script under its no-minimap watcher (30 Pok\u00e9mon to beat), one stop per paragraph of the fork's script: a walk ahead (ahead_ms), turns and walks (walk: [heading, ms]), then a Let's Go and the 8 s wait; the fork's paragraphs that only walk are stops with lets_go false",
         "args": {
-          "steps": [
-            ["face", 216.8],
-            ["hold", 2400],
-            ["lets_go"],
-            ["face", 157.2],
-            ["hold", 2400],
-            ["lets_go"],
-            ["face", 259.2],
-            ["hold", 2400],
-            ["lets_go"],
-            ["hold", 3200],
-            ["face", 247.1],
-            ["hold", 2400],
-            ["lets_go"],
-            ["face", 211.0],
-            ["hold", 3200],
-            ["lets_go"],
-            ["face", 349.1],
-            ["hold", 3200],
-            ["face", 313.0],
-            ["hold", 3200],
-            ["lets_go"],
-            ["face", 238.0],
-            ["hold", 3200],
-            ["lets_go"],
-            ["face", 247.1],
-            ["hold", 4000],
-            ["lets_go"],
-            ["face", 187.0],
-            ["hold", 3200],
-            ["face", 138.3],
-            ["hold", 1600],
-            ["lets_go"],
-            ["face", 98.7],
-            ["hold", 2400],
-            ["lets_go"],
-            ["face", 74.7],
-            ["hold", 3200],
-            ["face", 63.2],
-            ["hold", 2400],
-            ["lets_go"],
-            ["face", 35.7],
-            ["hold", 3200],
-            ["lets_go"],
-            ["face", 59.8],
-            ["hold", 4800],
-            ["lets_go"],
-            ["face", 47.7],
-            ["hold", 3200],
-            ["lets_go"]
+          "lets_go_stops": [
+            {
+              "walk": [216.8, 2400]
+            },
+            {
+              "walk": [157.2, 2400]
+            },
+            {
+              "walk": [259.2, 2400]
+            },
+            {
+              "ahead_ms": 3200,
+              "lets_go": false
+            },
+            {
+              "walk": [247.1, 2400]
+            },
+            {
+              "walk": [211, 3200]
+            },
+            {
+              "walk": [349.1, 3200],
+              "lets_go": false
+            },
+            {
+              "walk": [313, 3200]
+            },
+            {
+              "walk": [238, 3200]
+            },
+            {
+              "walk": [247.1, 4000]
+            },
+            {
+              "walk": [187, 3200],
+              "lets_go": false
+            },
+            {
+              "walk": [138.3, 1600]
+            },
+            {
+              "walk": [98.7, 2400]
+            },
+            {
+              "walk": [74.7, 3200],
+              "lets_go": false
+            },
+            {
+              "walk": [63.2, 2400]
+            },
+            {
+              "walk": [35.7, 3200]
+            },
+            {
+              "walk": [59.8, 4800]
+            },
+            {
+              "walk": [47.7, 3200]
+            }
           ],
           "lets_go_wait_ms": 8000,
           "end_wait_ms": 20000
