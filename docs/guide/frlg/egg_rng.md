@@ -25,8 +25,12 @@ and **Help** button mode. On the Switch, pass `--console ID` so the console's ca
 `01-egg-prep` walks 254 steps inside the house, each leg ended by a wall so no Max Repel is
 needed, and saves one step above the door mat. `02-egg-held` resets, times the step onto the mat
 (the 255th, which rolls the egg), walks out and looks for the Day Care man by the grass: no man, no
-egg, and it resets. `03-egg-pickup` resets, takes the egg on the timed YES, rides until it hatches
-and checks the Summary star; a plain one resets.
+egg, and it resets.
+
+`03-egg-pickup` resets, takes the egg on the timed YES, catches a pond Pokémon to learn the seed
+(another seed resets), rides until the egg hatches and checks the Summary star. A plain one's stats
+are searched for the pickup advance it hit, and the next reset is timed from those hits; the run
+stops on a shiny, or as a failure when the hit is the target yet not shiny.
 
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:

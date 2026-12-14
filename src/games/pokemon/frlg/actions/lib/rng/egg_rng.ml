@@ -3,13 +3,10 @@ module P = Egg_rng_plan
 type game_steps = {
   prepare : unit -> bool;
   held : party:int -> (Egg_held_phase.end_, string) result;
-  collect_egg : unit -> unit;
-  pickup_seed : party:int -> (Egg_seed_id.outcome, string) result;
-  pickup_target_seed : int;
-  return_to_man : unit -> unit;
+  pickup : party:int -> (Egg_pickup_phase.end_ * int, string) result;
   egg_slot : unit -> int option;
   hatch_on_lap : int -> bool;
-  check_hatched : timed:bool -> int -> bool;
+  check_hatched : int -> bool;
   log : string -> unit;
 }
 
@@ -26,17 +23,10 @@ type end_ =
   | Hatched
   | No_egg
   | Pond_shiny
-  | Seed_id_failed
+  | Target_not_shiny
+  | Pickup_failed
 
 type outcome = { end_ : end_; attempts : int }
-
-(* What one pickup attempt says: try again, try again after an empty search,
-   or stop. *)
-type attempt_end = Next | No_match | Done of end_
-
-(* Lv30: stats pin most IVs to one or two values, and the candies stay under a
-   bag's usual stock. *)
-let candy_level = 30
 
 let walk_moves ~log moves =
   match
@@ -62,34 +52,6 @@ let prepare ~log (plan : P.plan) =
         Egg_presses.close_after_repel ());
       walk_moves ~log moves
 
-(* Rare Candies to {!candy_level} (as the bag allows) so the stats pin the
-   IVs, then the summary read again; the Lv5 reading when that fails. The try
-   does not save, so the reset gives the candies back. *)
-let candied_miss ~log (plan : P.plan) ~slot
-    (miss : Rng_miss_calibration.summary_miss) =
-  match
-    Candy_actions.feed_for_stats ~log ~slot ~species:plan.species
-      ~level:miss.observation.level ~max_level:candy_level
-  with
-  | Error cause ->
-      log
-        ("Egg RNG: Rare Candies stopped ("
-        ^ Pokemon_engine.Failure.cause_to_string cause
-        ^ "); the Lv5 reading is searched.");
-      miss
-  | Ok None ->
-      log "Egg RNG: no Rare Candy in the bag; the Lv5 reading is searched.";
-      miss
-  | Ok (Some _) -> (
-      match
-        Summary_shiny_check.check_summary ~log ~species:plan.species ~slot
-          ~read_miss:true
-      with
-      | `Not_shiny (Some candied) -> candied
-      | `Shiny | `Not_shiny None ->
-          log "Egg RNG: the candied summary did not read; Lv5 searched.";
-          miss)
-
 let side_args name (s : Frlg_rng.Egg_calibration.side) =
   Printf.sprintf "%s_boot_offset_ms=%d %s_ingame_offset=%d" name
     s.boot_offset_ms name s.ingame_offset
@@ -104,7 +66,8 @@ let log_args ~log (plan : P.plan) =
        (side_args "held" plan.held_offsets)
        (side_args "pickup" plan.pickup_offsets))
 
-let check_hatched ~log (plan : P.plan) target ~timed slot =
+(* The hatch phase's egg: no target, so a plain reading is only logged. *)
+let check_hatched ~log (plan : P.plan) slot =
   match
     Summary_shiny_check.check_summary ~log ~species:plan.species ~slot
       ~read_miss:true
@@ -114,19 +77,8 @@ let check_hatched ~log (plan : P.plan) target ~timed slot =
       log "Egg RNG: the hatched Pokemon's summary did not read.";
       false
   | `Not_shiny (Some miss) ->
-      if timed then (
-        Egg_miss_report.log_hatched ~log miss;
-        let miss = candied_miss ~log plan ~slot miss in
-        Egg_miss_report.log_hatched ~log ~timed:(plan, target) miss)
-      else Egg_miss_report.log_hatched ~log miss;
+      Egg_miss_report.log_hatched ~log miss;
       false
-
-(* The fork's pickup Sweet Scent: the third member from the end, past the
-   egg and the held commit's pond catch. *)
-let pickup_scent_from_last = 2
-
-(* The egg and the pond catch. *)
-let pickup_slots = 2
 
 (* The held phase on the plan's target and held calibrations. *)
 let held ~log ~reset_mode (plan : P.plan) target ~party =
@@ -142,94 +94,58 @@ let held ~log ~reset_mode (plan : P.plan) target ~party =
       Egg_held_phase.run steps t calibrations ~max_resets:(max 1 plan.attempts)
       |> Result.map fst
 
+let run_pickup_phase steps (plan : P.plan) (t, calibrations) =
+  Egg_pickup_phase.run steps t calibrations ~max_attempts:(max 1 plan.attempts)
+  |> Result.map (fun (end_, (s : Egg_pickup_phase.state)) -> (end_, s.attempts))
+
+(* The pickup phase on the plan's target and pickup calibrations; its end
+   and its attempts. *)
+let pickup ~log ~reset_mode (plan : P.plan) target ~party =
+  let steps =
+    Egg_pickup_phase_steps.live_game_steps ~log ~reset_mode ~party plan target
+  in
+  Result.bind
+    (Egg_pickup_phase_steps.target_of plan target)
+    (run_pickup_phase steps plan)
+
 let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
     (target : P.target) =
   log ("Egg RNG: " ^ Frlg_rng.Egg_target.describe target.egg ^ ".");
   log_args ~log plan;
-  let held = held ~log ~reset_mode plan target in
-  let started = ref 0. in
-  let collect_egg () =
-    let t = target.pickup_timings in
-    Rng_reset.reset_and_submit ~log reset_mode
-      (Wild_rng_steps.title_presses t @ Egg_presses.pickup_presses t);
-    started := Effects.now ();
-    Menu_input.mash Wire.B Egg_presses.pickup_mash_ms;
-    Menu_input.settle_back ~label:"egg rng pickup" ~log
-  in
-  let prepare () = prepare ~log plan in
-  let egg_slot () =
-    List.find_index
-      (( = ) (Some Party_species.egg))
-      (Party_species.read_all ~log)
-    |> Option.map succ
-  in
   {
-    prepare;
-    held;
-    collect_egg;
-    pickup_seed =
-      (fun ~party ->
-        Egg_seed_id_steps.identify ~log ~reset_mode
-          ~walk:Egg_pond_walk.daycare_man_to_pond
-          ~from_last:pickup_scent_from_last ~party
-          ~started_at:(fun () -> !started)
-          plan ~seed:target.egg.pickup.seed ~advances:target.egg.pickup.advance
-          ());
-    pickup_target_seed = target.egg.pickup.seed;
-    return_to_man = Egg_pond_walk.return_to_man ~log;
-    egg_slot;
+    prepare = (fun () -> prepare ~log plan);
+    held = held ~log ~reset_mode plan target;
+    pickup = pickup ~log ~reset_mode plan target;
+    egg_slot = Egg_pickup_phase_steps.egg_slot ~log;
     hatch_on_lap = (fun max_steps -> Egg_hatch_ride.ride ~log ~max_steps);
-    check_hatched = check_hatched ~log plan target;
+    check_hatched = check_hatched ~log plan;
     log;
   }
 
-(* After the pickup's seed ID, as the fork's pickup_frame_check: back to the
-   man, then the hatch on the lap. *)
-let hatch_after_seed steps ~max_steps =
-  steps.return_to_man ();
-  match steps.egg_slot () with
-  | None -> Done No_egg
-  | Some _ when not (steps.hatch_on_lap max_steps) -> Done No_hatch
-  | Some egg -> if steps.check_hatched ~timed:true egg then Done Shiny else Next
+(* The egg and the pond catch. *)
+let pickup_slots = 2
 
-(* reset_and_check_seed's pickup branch: any seed but the target resets. *)
-let pickup_attempt steps (plan : P.plan) ~party ~attempt ~total =
-  steps.log (Printf.sprintf "Egg RNG pickup (attempt %d/%d)" attempt total);
-  steps.collect_egg ();
-  match steps.pickup_seed ~party with
+let pickup_end : Egg_pickup_phase.end_ -> end_ = function
+  | Hatched_shiny -> Shiny
+  | Hit_not_shiny -> Target_not_shiny
+  | Out_of_attempts -> Not_shiny
+  | Shiny_at_pond -> Pond_shiny
+  | Egg_missing -> No_egg
+  | Not_hatched -> No_hatch
+
+let run_pickups steps ~party =
+  match steps.pickup ~party with
+  | Ok (end_, attempts) -> { end_ = pickup_end end_; attempts }
   | Error e ->
-      steps.log ("Egg RNG pickup seed ID: " ^ e);
-      Done Seed_id_failed
-  | Ok Egg_seed_id.Shiny -> Done Pond_shiny
-  | Ok (Retry _) -> Next
-  | Ok No_match -> No_match
-  | Ok (Seed { seed; _ }) when seed <> steps.pickup_target_seed ->
-      steps.log "Wrong seed hit.";
-      Next
-  | Ok (Seed _) ->
-      steps.log "Hit target seed.";
-      hatch_after_seed steps ~max_steps:plan.hatch_steps
-
-let run_pickups steps plan ~party ~attempts =
-  let rec loop n ~failed =
-    if failed >= Egg_held_phase.max_failed_searches then
-      { end_ = Seed_id_failed; attempts = n - 1 }
-    else if n > attempts then { end_ = Not_shiny; attempts = n - 1 }
-    else
-      match pickup_attempt steps plan ~party ~attempt:n ~total:attempts with
-      | Next -> loop (n + 1) ~failed:0
-      | No_match -> loop (n + 1) ~failed:(failed + 1)
-      | Done end_ -> { end_; attempts = n }
-  in
-  loop 1 ~failed:0
+      steps.log ("Egg RNG pickup phase: " ^ e);
+      { end_ = Pickup_failed; attempts = 1 }
 
 (* Untimed: the egg's summary is read, with no target to search. *)
 let hatch_phase steps (plan : P.plan) =
   match steps.egg_slot () with
   | None -> No_egg
   | Some _ when not (steps.hatch_on_lap plan.hatch_steps) -> No_hatch
-  | Some slot ->
-      if steps.check_hatched ~timed:false slot then Shiny else Hatched
+  | Some slot -> if steps.check_hatched slot then Shiny else Hatched
 
 let run steps (plan : P.plan) ~party =
   match plan.phase with
@@ -248,7 +164,7 @@ let run steps (plan : P.plan) ~party =
           { end_ = Held_failed; attempts = 1 })
   | P.Pickup when party + pickup_slots > Capture.party_size ->
       { end_ = Party_full; attempts = 0 }
-  | P.Pickup -> run_pickups steps plan ~party ~attempts:(max 1 plan.attempts)
+  | P.Pickup -> run_pickups steps ~party
   | P.Hatch -> { end_ = hatch_phase steps plan; attempts = 1 }
 
 let failure_code = function
@@ -260,7 +176,8 @@ let failure_code = function
   | Party_full -> Some "egg_rng_party_full"
   | No_egg -> Some "egg_rng_no_egg"
   | Pond_shiny -> Some "egg_rng_pond_shiny"
-  | Seed_id_failed -> Some "egg_rng_seed_id_failed"
+  | Target_not_shiny -> Some "egg_rng_target_not_shiny"
+  | Pickup_failed -> Some "egg_rng_pickup_failed"
 
 let message r =
   match r.end_ with
@@ -287,5 +204,7 @@ let message r =
        made none)."
   | Pond_shiny ->
       "Egg RNG: a shiny at the Day Care pond, left to a person; nothing saved."
-  | Seed_id_failed ->
-      "Egg RNG: the pickup's pond seed ID stopped (see the log)."
+  | Target_not_shiny ->
+      "Egg RNG: the pickup hit the target frame but the egg is not shiny: \
+       check the TID/SID and the target."
+  | Pickup_failed -> "Egg RNG: the pickup phase stopped (see the log)."

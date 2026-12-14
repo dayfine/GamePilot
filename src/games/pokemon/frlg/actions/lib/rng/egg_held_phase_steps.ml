@@ -95,6 +95,10 @@ let hatch ~log (plan : Egg_rng_plan.plan) () =
   ignore (Effects.submit bike_on : Wire.batch_done);
   Egg_hatch_ride.ride ~log ~max_steps:plan.hatch_steps
 
+let base_stats (plan : Egg_rng_plan.plan) =
+  Result.to_option (Frlg_rng.Base_stats.load ())
+  |> Fun.flip Option.bind (fun db -> Frlg_rng.Base_stats.find db plan.species)
+
 let reset_and_leave ~log ~reset_mode ~started plan target calibrations =
   let* t =
     Egg_rng_plan.timings plan target Frlg_rng.Egg_calibration_histories.Held
@@ -109,10 +113,7 @@ let live_game_steps ~log ~reset_mode ~party (plan : Egg_rng_plan.plan)
     (target : Egg_rng_plan.target) =
   let started = ref 0. in
   let egg_slot = party + 2 in
-  let entry =
-    Result.to_option (Frlg_rng.Base_stats.load ())
-    |> Fun.flip Option.bind (fun db -> Frlg_rng.Base_stats.find db plan.species)
-  in
+  let entry = base_stats plan in
   {
     P.reset_and_leave = reset_and_leave ~log ~reset_mode ~started plan target;
     egg_waiting;

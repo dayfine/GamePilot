@@ -102,41 +102,28 @@ let test_presses () =
       ()
   | _ -> check "pickup lead" false
 
-(* [seeds] says, attempt by attempt, what the pickup's seed ID gives (the
-   target 0xBEF4 when the list runs out). *)
-let pickup_seed = 0xBEF4
-
-let fake ?(egg = true) ?(seeds = []) ~hatches ~shiny_on calls =
-  let attempt = ref 0 in
+(* [pickup]: what the pickup phase returns. *)
+let fake ?(egg = true) ?(pickup = Ok (Egg_pickup_phase.Hatched_shiny, 2))
+    ~hatches ~shiny calls =
   ({
      prepare = (fun () -> true);
      held =
        (fun ~party:_ ->
          calls := "held" :: !calls;
          Error "held-frame check not ported yet");
-     collect_egg =
-       (fun () ->
-         incr attempt;
-         calls := "collect" :: !calls);
-     pickup_seed =
+     pickup =
        (fun ~party ->
-         calls := Printf.sprintf "pond %d" party :: !calls;
-         Option.value
-           (List.nth_opt seeds (!attempt - 1))
-           ~default:(Ok (Egg_seed_id.Seed { seed = pickup_seed; hits = [] })));
-     pickup_target_seed = pickup_seed;
-     return_to_man = (fun () -> calls := "man" :: !calls);
+         calls := Printf.sprintf "pickup %d" party :: !calls;
+         pickup);
      egg_slot = (fun () -> if egg then Some 3 else None);
      hatch_on_lap =
        (fun steps ->
          calls := Printf.sprintf "lap %d" steps :: !calls;
          hatches);
      check_hatched =
-       (fun ~timed slot ->
-         calls :=
-           Printf.sprintf "summary %d%s" slot (if timed then "" else " untimed")
-           :: !calls;
-         !attempt = shiny_on);
+       (fun slot ->
+         calls := Printf.sprintf "summary %d" slot :: !calls;
+         shiny);
      log = ignore;
    }
     : Egg_rng.game_steps)
@@ -149,92 +136,53 @@ let plan phase attempts =
     hatch_steps = 6000;
   }
 
+let pickup_ends () =
+  let ends =
+    Egg_pickup_phase.
+      [
+        (Hatched_shiny, Egg_rng.Shiny);
+        (Hit_not_shiny, Egg_rng.Target_not_shiny);
+        (Out_of_attempts, Egg_rng.Not_shiny);
+        (Shiny_at_pond, Egg_rng.Pond_shiny);
+        (Egg_missing, Egg_rng.No_egg);
+        (Not_hatched, Egg_rng.No_hatch);
+      ]
+  in
+  List.iter
+    (fun (e, want) ->
+      let r =
+        Egg_rng.run
+          (fake ~pickup:(Ok (e, 4)) ~hatches:true ~shiny:false (ref []))
+          (plan Pickup 5) ~party:2
+      in
+      check "pickup end mapped" (r.end_ = want && r.attempts = 4))
+    ends;
+  let r =
+    Egg_rng.run
+      (fake ~pickup:(Error "no battle") ~hatches:true ~shiny:false (ref []))
+      (plan Pickup 5) ~party:2
+  in
+  check "a pickup error stops" (r.end_ = Egg_rng.Pickup_failed)
+
 let test_run () =
   let r =
-    Egg_rng.run (fake ~hatches:true ~shiny_on:0 (ref [])) (plan Prep 1) ~party:2
+    Egg_rng.run
+      (fake ~hatches:true ~shiny:false (ref []))
+      (plan Prep 1) ~party:2
   in
   check "prepared" (r.end_ = Egg_rng.Prepared);
   let calls = ref [] in
   let r =
-    Egg_rng.run (fake ~hatches:true ~shiny_on:0 calls) (plan Held 5) ~party:2
+    Egg_rng.run (fake ~hatches:true ~shiny:false calls) (plan Held 5) ~party:2
   in
   check "held stub fails" (r.end_ = Egg_rng.Held_failed && !calls = [ "held" ]);
   let calls = ref [] in
   let r =
-    Egg_rng.run (fake ~hatches:true ~shiny_on:2 calls) (plan Pickup 5) ~party:2
+    Egg_rng.run (fake ~hatches:true ~shiny:false calls) (plan Pickup 5) ~party:2
   in
-  check "shiny on 2" (r.end_ = Egg_rng.Shiny && r.attempts = 2);
-  check "egg's slot 3, hatched on the lap"
-    (List.rev !calls
-    = [
-        "collect";
-        "pond 2";
-        "man";
-        "lap 6000";
-        "summary 3";
-        "collect";
-        "pond 2";
-        "man";
-        "lap 6000";
-        "summary 3";
-      ]);
-  let calls = ref [] in
-  let r =
-    Egg_rng.run
-      (fake ~egg:false ~hatches:true ~shiny_on:1 calls)
-      (plan Pickup 3) ~party:2
-  in
-  check "no egg after the YES: stop at once, no ride"
-    (r.end_ = Egg_rng.No_egg && r.attempts = 1
-    && List.rev !calls = [ "collect"; "pond 2"; "man" ]);
-  let calls = ref [] in
-  let seeds =
-    [
-      Ok (Egg_seed_id.Seed { seed = 0x1234; hits = [] });
-      Ok (Egg_seed_id.Retry "x");
-    ]
-  in
-  let r =
-    Egg_rng.run
-      (fake ~seeds ~hatches:true ~shiny_on:3 calls)
-      (plan Pickup 5) ~party:2
-  in
-  check "wrong seed and failed catch reset, the third hatches"
-    (r.end_ = Egg_rng.Shiny && r.attempts = 3
-    && List.length (List.filter (( = ) "man") !calls) = 1);
-  let seeds = List.init 5 (fun _ -> Ok Egg_seed_id.No_match) in
-  let r =
-    Egg_rng.run
-      (fake ~seeds ~hatches:true ~shiny_on:9 (ref []))
-      (plan Pickup 9) ~party:2
-  in
-  check "five empty searches stop"
-    (r.end_ = Egg_rng.Seed_id_failed && r.attempts = 5);
-  let seeds = [ Ok Egg_seed_id.Shiny ] in
-  let r =
-    Egg_rng.run
-      (fake ~seeds ~hatches:true ~shiny_on:9 (ref []))
-      (plan Pickup 9) ~party:2
-  in
-  check "a pond shiny stops" (r.end_ = Egg_rng.Pond_shiny);
-  let r =
-    Egg_rng.run
-      (fake ~seeds:[ Error "no battle" ] ~hatches:true ~shiny_on:9 (ref []))
-      (plan Pickup 9) ~party:2
-  in
-  check "a seed-ID error stops" (r.end_ = Egg_rng.Seed_id_failed);
-  let r =
-    Egg_rng.run
-      (fake ~hatches:true ~shiny_on:0 (ref []))
-      (plan Pickup 3) ~party:2
-  in
-  check "not shiny" (r.end_ = Egg_rng.Not_shiny && r.attempts = 3);
-  let r =
-    Egg_rng.run
-      (fake ~hatches:false ~shiny_on:1 (ref []))
-      (plan Pickup 3) ~party:2
-  in
-  check "no hatch" (r.end_ = Egg_rng.No_hatch && r.attempts = 1);
+  check "pickup phase: shiny on 2"
+    (r.end_ = Egg_rng.Shiny && r.attempts = 2 && !calls = [ "pickup 2" ]);
+  pickup_ends ();
   (match
      decode
        {|{"phase": "pickup", "held_ingame_offset": -40, "pickup_boot_offset_ms": 17}|}
@@ -244,27 +192,26 @@ let test_run () =
         (p.held_offsets = { boot_offset_ms = 0; ingame_offset = -40 }
         && p.pickup_offsets = { boot_offset_ms = 17; ingame_offset = 0 })
   | Error _ -> check "side offsets decode" false);
-  let r =
-    Egg_rng.run
-      (fake ~hatches:true ~shiny_on:1 (ref []))
-      (plan Pickup 3) ~party:5
-  in
-  check "no room for the egg and the catch" (r.end_ = Egg_rng.Party_full);
-  let hatch = { (plan Egg_rng_plan.Hatch 1) with hatch_steps = 7000 } in
   let calls = ref [] in
   let r =
-    Egg_rng.run (fake ~hatches:true ~shiny_on:(-1) calls) hatch ~party:2
+    Egg_rng.run (fake ~hatches:true ~shiny:true calls) (plan Pickup 3) ~party:5
   in
-  check "hatched, read untimed"
-    (r.end_ = Egg_rng.Hatched
-    && List.rev !calls = [ "lap 7000"; "summary 3 untimed" ]);
+  check "no room for the egg and the catch"
+    (r.end_ = Egg_rng.Party_full && !calls = []);
+  let hatch = { (plan Egg_rng_plan.Hatch 1) with hatch_steps = 7000 } in
+  let calls = ref [] in
+  let r = Egg_rng.run (fake ~hatches:true ~shiny:false calls) hatch ~party:2 in
+  check "hatched, read"
+    (r.end_ = Egg_rng.Hatched && List.rev !calls = [ "lap 7000"; "summary 3" ]);
   let r =
-    Egg_rng.run (fake ~hatches:false ~shiny_on:0 (ref [])) hatch ~party:2
+    Egg_rng.run (fake ~hatches:false ~shiny:false (ref [])) hatch ~party:2
   in
   check "no hatch on the lap" (r.end_ = Egg_rng.No_hatch);
   let calls = ref [] in
   let r =
-    Egg_rng.run (fake ~egg:false ~hatches:true ~shiny_on:0 calls) hatch ~party:2
+    Egg_rng.run
+      (fake ~egg:false ~hatches:true ~shiny:false calls)
+      hatch ~party:2
   in
   check "no egg, no ride" (r.end_ = Egg_rng.No_egg && !calls = [])
 

@@ -52,6 +52,7 @@
   test_egg_rng
   test_daycare_step_route
   test_egg_held_phase
+  test_egg_pickup_phase
   test_egg_seed_id
   test_egg_calibration_refine
   test_static_rng
@@ -109,6 +110,7 @@
   test_egg_rng
   test_daycare_step_route
   test_egg_held_phase
+  test_egg_pickup_phase
   test_egg_seed_id
   test_egg_calibration_refine
   test_static_rng

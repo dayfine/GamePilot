@@ -3,9 +3,8 @@
     steps (on our own wall-stopped route, {!Daycare_step_route}), the held phase
     ({!Egg_held_phase}), and the man's egg at the pickup advance, hatched and
     checked on Summary. The held phase identifies its seed at the pond
-    ({!Egg_seed_id}), and so does each pickup before its hatch. Not ported yet:
-    the pickup's calibration history (a pickup miss only resets). No Rock Smash.
-*)
+    ({!Egg_seed_id}), and so does each pickup before its hatch
+    ({!Egg_pickup_phase}). No Rock Smash. *)
 
 type game_steps = {
   prepare : unit -> bool;
@@ -15,23 +14,18 @@ type game_steps = {
   held : party:int -> (Egg_held_phase.end_, string) result;
       (** {!Egg_held_phase.run} on the held side's target and calibrations, a
           [party] that many strong before the pond catch and the egg. *)
-  collect_egg : unit -> unit;
-      (** Resets, times the talk that takes the egg, ends the man's lines. *)
-  pickup_seed : party:int -> (Egg_seed_id.outcome, string) result;
-      (** From the man to the pond, the seed ID there
-          ({!Egg_seed_id_steps.identify}), the catch after [party] and the egg.
-      *)
-  pickup_target_seed : int;  (** The pickup seed the seed ID must show. *)
-  return_to_man : unit -> unit;  (** {!Egg_pond_walk.return_to_man}. *)
+  pickup : party:int -> (Egg_pickup_phase.end_ * int, string) result;
+      (** {!Egg_pickup_phase.run} on the pickup side's target and calibrations,
+          a [party] that many strong before the egg and the pond catch; its end
+          and its attempts. *)
   egg_slot : unit -> int option;
       (** The first party slot (1-based) whose summary shows an egg
           ({!Party_species.egg}). *)
   hatch_on_lap : int -> bool;
       (** {!Egg_hatch_ride.ride} for at most that many steps. *)
-  check_hatched : timed:bool -> int -> bool;
-      (** Party slot (1-based) shows the shiny star; if not, its reading is
-          logged ({!Egg_miss_report.log_hatched}); when [timed], again after
-          Rare Candies to {!candy_level}, with the miss search on that one. *)
+  check_hatched : int -> bool;
+      (** The hatch phase's egg: party slot (1-based) shows the shiny star; if
+          not, its reading is logged ({!Egg_miss_report.log_hatched}). *)
   log : string -> unit;
 }
 (** What {!run} reads and does in the game. *)
@@ -56,15 +50,15 @@ type end_ =
       (** No egg in the party: at the hatch phase's start, or right after a
           pickup's YES (the held step made none). *)
   | Pond_shiny  (** A pond Pokémon was shiny: left to a person. *)
-  | Seed_id_failed
-      (** A pickup's seed ID stopped (no battle, Sweet Scent failed), or five in
-          a row matched nothing. *)
+  | Target_not_shiny
+      (** The pickup's newest hit is the target frame, yet the egg is not shiny:
+          the fork's non-shiny target hit, here a wrong target. *)
+  | Pickup_failed
+      (** The pickup phase stopped: the waits, a seed ID, or the egg's Summary
+          failed, or five searches in a row matched nothing. *)
 
 type outcome = { end_ : end_; attempts : int }
 (** How the run ended, after how many attempts. *)
-
-val candy_level : int
-(** 30: the level a timed miss is candied to before its stats are searched. *)
 
 val live_game_steps :
   log:(string -> unit) ->
@@ -72,9 +66,9 @@ val live_game_steps :
   Egg_rng_plan.plan ->
   Egg_rng_plan.target ->
   game_steps
-(** The live steps: {!Rng_reset.reset_and_submit} with the title presses and
-    {!Egg_presses}, and {!Summary_shiny_check.check_summary} reading a plain
-    hatch. *)
+(** The live steps: the held and pickup phases' own ({!Egg_held_phase_steps},
+    {!Egg_pickup_phase_steps}), and {!Summary_shiny_check.check_summary} reading
+    the hatch phase's egg. *)
 
 val run : game_steps -> Egg_rng_plan.plan -> party:int -> outcome
 (** The phase the plan names: the prep's steps, the held phase, a pickup (the

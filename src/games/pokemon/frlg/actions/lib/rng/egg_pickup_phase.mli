@@ -1,0 +1,104 @@
+(** The egg RNG's pickup phase: [EggRng::reset_and_check_seed] (pickup branch)
+    and [EggRng::pickup_frame_check]
+    ([PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp]) with the
+    fork's calibration histories ({!Frlg_rng.Egg_calibration_histories}): each
+    reset timed from them, the egg taken at the man, the seed found at the pond,
+    the egg hatched, read and searched into the pickup history, until its newest
+    hit is the target pickup frame. Differs: no Rock Smash, the hatch on
+    {!Egg_hatch_ride}'s lap, no parents' IVs (details in the .ml). *)
+
+module H := Frlg_rng.Rng_calibration_history
+module EH := Frlg_rng.Egg_calibration_histories
+module EM := Frlg_rng.Egg_miss_search
+module MS := Frlg_rng.Rng_miss_search
+
+type game_steps = {
+  collect_egg : H.calibrations -> (unit, string) result;
+      (** The waits for these calibrations, the timed reset and the talk that
+          takes the egg, the man's lines ended; an error when the waits cannot
+          be made. *)
+  identify_seed : unit -> (Egg_seed_id.outcome, string) result;
+      (** From the man to the pond, the seed from a pond catch
+          ({!Egg_seed_id_steps.identify}). *)
+  return_to_man : unit -> unit;  (** {!Egg_pond_walk.return_to_man}. *)
+  egg_slot : unit -> int option;
+      (** The first party slot (1-based) whose summary shows an egg. *)
+  hatch : unit -> bool;
+      (** On the bike and round the lap until it hatches; [false] when it did
+          not. *)
+  read_egg : int -> Egg_held_phase.hatched;
+      (** The hatched Pokémon's Summary in that slot. *)
+  candies : int -> Egg_calibration_refine.game_steps;
+      (** Rare Candies on the hatched Pokémon in that slot. *)
+  egg_search :
+    held:EM.window -> pickup:EM.window -> MS.observation -> EM.hit list;
+      (** The fork's [get_egg_search_results]. *)
+  indistinguishable : EM.hit list -> bool;
+      (** {!Egg_calibration_refine.indistinguishable}. *)
+  log : string -> unit;
+}
+(** What {!run} reads and does in the game. *)
+
+type target = {
+  held_seed : int;  (** [TARGET_HELD_SEED]: the held frame the save holds. *)
+  held_advance : int;  (** [HELD_ADVANCES]. *)
+  seed : int;  (** [TARGET_PICKUP_SEED]. *)
+  advance : int;  (** [PICKUP_ADVANCES]. *)
+  seed_values : int list;
+      (** The table's seeds around [seed] ({!Egg_rng_plan.seed_window}). *)
+  seed_position : int;  (** [seed]'s index in [seed_values]. *)
+  rare_candies : int;  (** Rare Candies one egg reading may use. *)
+}
+(** The pickup frame aimed at, on the saved held frame. *)
+
+type state = {
+  attempts : int;  (** Resets so far. *)
+  failed_searches : int;  (** Searches in a row that matched nothing. *)
+  hist : EH.t;  (** The calibration histories and the next calibrations. *)
+}
+(** The fork's loop variables for the pickup phase. *)
+
+val start : H.calibrations -> state
+(** No attempt, no history: the plan's pickup calibrations (the fork sets them
+    when the held phase hands over). *)
+
+val max_history : int
+(** 5: the pickup history's length. *)
+
+val initial_advances_radius : int
+(** 128: the pickup advances searched with no decided hit. *)
+
+(** What one attempt found. *)
+type attempt =
+  | Next  (** Reset and try again. *)
+  | Target_hit
+      (** The newest pickup hit is the target, and the egg is not shiny. *)
+  | Shiny  (** The hatched egg shows the shiny star. *)
+  | Pond_shiny  (** A shiny at the pond: the fork's [shiny_found]. *)
+  | No_egg  (** No egg in the party after the pond. *)
+  | No_hatch  (** The egg did not hatch in the ride's limit. *)
+
+val attempt : game_steps -> target -> state -> (attempt * state, string) result
+(** One reset on calibrations chosen from the histories (the pickup's seed
+    bump), the seed ID (its hits into the wild history), and on the target seed
+    the hatch and the pickup check. An error when the waits, the seed ID or the
+    egg's Summary fail. *)
+
+(** How {!run} ended. *)
+type end_ =
+  | Hatched_shiny  (** The egg hatched shiny. *)
+  | Hit_not_shiny  (** The target pickup frame was hit and its egg not shiny. *)
+  | Out_of_attempts  (** The fork's [MAX_RESETS]. *)
+  | Shiny_at_pond  (** A pond Pokémon was shiny: left to a person. *)
+  | Egg_missing  (** No egg in the party: the save's held step made none. *)
+  | Not_hatched  (** An egg did not hatch in the ride's limit. *)
+
+val run :
+  game_steps ->
+  target ->
+  H.calibrations ->
+  max_attempts:int ->
+  (end_ * state, string) result
+(** Attempts from {!start} until a hit, a shiny or [max_attempts]. An error when
+    an attempt fails, and after {!Egg_held_phase.max_failed_searches} searches
+    in a row match nothing. *)

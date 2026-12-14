@@ -11,6 +11,45 @@ val target_of :
     each side, the side's frame model, {!Egg_seed_id_steps.pond_rare_candies}
     candies, and the plan's held calibrations. *)
 
+val read_egg :
+  log:(string -> unit) ->
+  species:string ->
+  slot:int ->
+  unit ->
+  Egg_held_phase.hatched
+(** The hatched Pokémon's Summary in [slot]: the star, its reading, or unread.
+*)
+
+val candies :
+  log:(string -> unit) ->
+  species:string ->
+  slot:int ->
+  Egg_calibration_refine.game_steps
+(** Rare Candies on [slot] and its Summary read again ({!Rng_candy_refinement}).
+*)
+
+val base_stats : Egg_rng_plan.plan -> Frlg_rng.Base_stats.entry option
+(** The egg species' base stats, [None] when the table lacks them. *)
+
+val egg_search :
+  log:(string -> unit) ->
+  Egg_rng_plan.plan ->
+  Frlg_rng.Base_stats.entry option ->
+  held:Frlg_rng.Egg_miss_search.window ->
+  pickup:Frlg_rng.Egg_miss_search.window ->
+  Frlg_rng.Rng_miss_search.observation ->
+  Frlg_rng.Egg_miss_search.hit list
+(** The fork's [get_egg_search_results] on our egg searcher: no parents' IVs, so
+    inherited stats are free; no hits without base stats. *)
+
+val indistinguishable :
+  Frlg_rng.Base_stats.entry option -> Frlg_rng.Egg_miss_search.hit list -> bool
+(** {!Egg_calibration_refine.indistinguishable}; [true] without base stats. *)
+
+val hatch : log:(string -> unit) -> Egg_rng_plan.plan -> unit -> bool
+(** The fork's MINUS press onto the bike, then {!Egg_hatch_ride.ride} for the
+    plan's steps. *)
+
 val live_game_steps :
   log:(string -> unit) ->
   reset_mode:Rng_reset.mode ->

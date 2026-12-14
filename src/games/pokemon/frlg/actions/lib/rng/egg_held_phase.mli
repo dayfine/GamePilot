@@ -108,6 +108,10 @@ type seed_check =
       (** The catch failed or nothing matched: the fork resets. *)
   | Pond_shiny  (** A shiny at the pond: the fork's [shiny_found]. *)
 
+val update_wild : log:(string -> unit) -> EH.t -> H.state list -> EH.t
+(** A seed ID's hits into the wild history, once, forced to finish (2 long,
+    advance radius 2): [reset_and_check_seed]'s wild refine, for either side. *)
+
 val reset_and_check_seed :
   game_steps -> target -> state -> (seed_check * state, string) result
 (** One reset on calibrations chosen from the histories; a seed found feeds the

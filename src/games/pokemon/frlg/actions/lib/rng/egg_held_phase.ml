@@ -106,17 +106,16 @@ let missed_after_save =
 
 (* The seed ID's hits into the wild history, once, forced to finish: the
    candies already narrowed them to one seed. *)
-let wild_update g state hits =
-  let h = state.hist in
+let update_wild ~log (h : EH.t) hits =
   let r =
-    H.update ~log:g.log h.wild_uncertain h.wild ~max_length:wild_max_history
+    H.update ~log h.wild_uncertain h.wild ~max_length:wild_max_history
       h.calibrations ~max_advance_possibilities:1
       ~advance_radius:wild_advance_radius ~force_finish:true hits
   in
-  {
-    state with
-    hist = { h with wild_uncertain = r.uncertain; wild = r.history };
-  }
+  { h with wild_uncertain = r.uncertain; wild = r.history }
+
+let wild_update g state hits =
+  { state with hist = update_wild ~log:g.log state.hist hits }
 
 (* A wrong seed resets only once the held frame was hit: before that, the
    fork goes on to learn from it. *)
