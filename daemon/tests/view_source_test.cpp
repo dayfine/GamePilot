@@ -407,6 +407,46 @@ void check_log_tail() {
   pa::Filesystem::remove(path);
 }
 
+// FrameSource::stop() wakes a capture thread blocked in read() so
+// ~ViewBackend() never hangs on shutdown.
+void check_shutdown_unblocks_blocked_source() {
+  class BlockingSource : public FrameSource {
+   public:
+    bool read(cv::Mat& frame) override {
+      if (!sent_first_) {
+        sent_first_ = true;
+        frame = cv::Mat(16, 16, CV_8UC3, cv::Scalar(0, 0, 0));
+        return true;
+      }
+      std::unique_lock<std::mutex> lock(mu_);
+      cv_.wait(lock, [this] { return stopped_; });
+      return false;
+    }
+    void stop() override {
+      {
+        std::lock_guard<std::mutex> lock(mu_);
+        stopped_ = true;
+      }
+      cv_.notify_all();
+    }
+    double frame_rate() const override { return 60.0; }
+
+   private:
+    bool sent_first_ = false;
+    std::mutex mu_;
+    std::condition_variable cv_;
+    bool stopped_ = false;
+  };
+
+  Clock clock;
+  auto source = std::make_unique<BlockingSource>();
+  {
+    ViewBackend backend(std::move(source), clock, ViewOptions{});
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+  }
+  CHECK(true);  // reached only if ~ViewBackend() called source->stop()
+}
+
 }  // namespace
 
 int main() {
@@ -419,5 +459,6 @@ int main() {
   check_change_area();
   check_visibility();
   check_log_tail();
+  check_shutdown_unblocks_blocked_source();
   return TEST_RESULT();
 }

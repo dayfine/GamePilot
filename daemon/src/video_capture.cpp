@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <charconv>
 #include <chrono>
+#include <condition_variable>
+#include <mutex>
 #include <thread>
 #include <utility>
 
@@ -105,10 +107,22 @@ class VideoReplay : public FrameSource {
         start_ms_ + static_cast<double>(frames_) * 1000.0 / frame_rate_;
     frames_++;
     if (due > now) {
-      std::this_thread::sleep_for(
-          std::chrono::duration<double, std::milli>(due - now));
+      std::unique_lock<std::mutex> lock(stop_mutex_);
+      if (stop_cv_.wait_for(
+              lock, std::chrono::duration<double, std::milli>(due - now),
+              [this] { return stopped_; })) {
+        return false;
+      }
     }
     return true;
+  }
+
+  void stop() override {
+    {
+      std::lock_guard<std::mutex> lock(stop_mutex_);
+      stopped_ = true;
+    }
+    stop_cv_.notify_all();
   }
 
   double frame_rate() const override { return frame_rate_; }
@@ -119,6 +133,9 @@ class VideoReplay : public FrameSource {
   double frame_rate_ = 0;
   double start_ms_ = 0;
   long long frames_ = 0;
+  std::mutex stop_mutex_;
+  std::condition_variable stop_cv_;
+  bool stopped_ = false;
 };
 
 }  // namespace

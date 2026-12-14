@@ -33,6 +33,7 @@ SwitchBackend::SwitchBackend(std::unique_ptr<FrameSource> source,
 
 SwitchBackend::~SwitchBackend() {
   stop_.store(true);
+  source_->stop();
   capture_thread_.join();
 }
 
