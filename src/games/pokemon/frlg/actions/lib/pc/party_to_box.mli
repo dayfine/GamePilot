@@ -14,4 +14,5 @@ val run :
   (int, Pokemon_engine.Failure.cause) result
 (** From the overworld facing the PC back to it, with the member in the slot:
     its party slot (from 1). Fails as [deposit_slot_occupied] (nothing held),
-    [no_member], or as {!Move_pokemon.run}'s menu and species checks fail. *)
+    [move_slot_occupied] (SHIFT: the member back as the party's last, PC
+    closed), [no_member], [party_return_failed], or {!Move_pokemon.run}'s. *)

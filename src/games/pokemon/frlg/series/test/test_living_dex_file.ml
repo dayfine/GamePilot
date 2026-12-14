@@ -154,9 +154,35 @@ let field name = function
   | `Assoc fields -> List.assoc_opt name fields
   | _ -> None
 
+(* Census_after_pass.apply_deposits of one RNG catch stored with
+   living_dex_if_free: where it lands, or why the census cannot know. *)
+let if_free species =
+  let d : Frlg_checkpoints.Box_deposits.deposit =
+    {
+      species;
+      target = Frlg_actions.Deposit_target.Living_dex_if_free;
+      shiny = Some true;
+      caught = true;
+    }
+  in
+  Result.map
+    (List.filter_map (fun (e : E.entry) ->
+         if e.species = Some species then Some (e.box, e.position) else None))
+    (Census_after_pass.apply_deposits order [ d ] census)
+
 let suite =
   "living_dex_file"
   >::: [
+         ( "living_dex_if_free into an empty slot: the census places it"
+         >:: fun _ ->
+           assert_that (if_free "ekans")
+             (is_ok_and_holds (equal_to [ (8, 22) ])) );
+         ( "living_dex_if_free whose slot was held: the census cannot know"
+         >:: fun _ ->
+           assert_that (if_free "pidgey")
+             (is_error_and_holds
+                (equal_to ~printer:Fun.id
+                   "pidgey: its slot was filled, so the PC chose the box")) );
          ( "one row per living-dex slot, Boxes 5-12" >:: fun _ ->
            assert_that
              (Living_dex_file.summary (file census))
