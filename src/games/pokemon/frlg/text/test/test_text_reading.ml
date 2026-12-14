@@ -29,6 +29,7 @@ let screens =
     "pokedex_numbers";
     "pc_message";
     "dialog";
+    "hatch_message";
     "player_pc_menu";
     "naming_entry";
     "box_title";

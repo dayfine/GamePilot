@@ -2386,3 +2386,14 @@ switch_lab/mart-20261210/bminus12/retro-mail-20261124-000292.jpg|mart_quantity.1
 switch_lab/egg-summary-000607.jpg|summary_species|EGG
 switch_lab/egg-summary-000604.jpg|summary_species|PIDGEOTTO|-|a 640x360 run frame: PIDGEOTTO scores 0.042, over the 0.024 the full-resolution capture reads it under (the run read it)
 switch_lab/egg-summary-000600.jpg|summary_species|-
+# The Day Care egg hatching on Four Island (00k run): the overworld box's "Huh?" that starts it, then the hatch scene's blue box (hatch_message, light ink on the overworld box's lines), its blank fade and the nickname question.
+switch_lab/egg-hatch/001870.jpg|dialog.0|Huh?
+switch_lab/egg-hatch/001870.jpg|dialog.1|-
+switch_lab/egg-hatch/001869.jpg|dialog.0|-
+switch_lab/egg-hatch/001869.jpg|dialog.1|-
+switch_lab/egg-hatch/001882.jpg|dialog.0|Would you like to nickname the newly
+switch_lab/egg-hatch/001882.jpg|dialog.1|hatched SQUIRTLE?
+switch_lab/egg-hatch/001879.jpg|dialog.0|SQUIRTLE hatched from the EGG!
+switch_lab/egg-hatch/001879.jpg|dialog.1|-
+switch_lab/egg-hatch/001876.jpg|dialog.0|-
+switch_lab/egg-hatch/001876.jpg|dialog.1|-

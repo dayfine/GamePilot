@@ -11,7 +11,11 @@ let legs ~max_steps =
   let laps = (max_steps - man_to_lap.tiles + lap_steps - 1) / lap_steps in
   man_to_lap :: List.concat (List.init (max 0 laps) (fun _ -> R.lap))
 
-let oh = "Oh?"
+(* FireRed's hatch starts with "Huh?" in the overworld box; the scene's own
+   blue box then asks the nickname question (egg_hatch.c), read in light ink on
+   the overworld box's first line. *)
+let huh = "Huh?"
+let nickname = "Would you like to nickname the newly"
 
 (* Live timings, in ms: the box's line printed, a box left up after a hold,
    a sign's box cleared, and the hatch scene and nickname question mashed
@@ -23,13 +27,26 @@ let mash_ms = 15000
 
 type leg_end = Hatch | Rode
 
-let says_oh glyphs m =
-  match Frlg_text.Dialog_lines.pick glyphs 0 [ oh ] m with
+let says_huh glyphs m =
+  match Frlg_text.Dialog_lines.pick glyphs 0 [ huh ] m with
   | Read _ -> true
   | No_match _ -> false
 
+let asks_nickname glyphs m =
+  match Frlg_text.Dialog_lines.pick glyphs 0 [ nickname ] m with
+  | Read _ -> true
+  | No_match _ -> false
+
+(* The hatch's own boxes, or any white box (a sign's, or "Huh?" still
+   printing). *)
+let box_or_hatch glyphs m =
+  Frlg_readers.Dialog.dialog_up m || asks_nickname glyphs m
+
 let hatch_box glyphs =
-  match Effects.await ~timeout_ms:text_ms (says_oh glyphs) with
+  match
+    Effects.await ~timeout_ms:text_ms (fun m ->
+        says_huh glyphs m || asks_nickname glyphs m)
+  with
   | Holds _ -> true
   | Timeout -> false
 
@@ -37,19 +54,18 @@ let submit commands = ignore (Effects.submit commands : Wire.batch_done)
 
 (* A box left up after the hold: the hatch's, or a sign's, cleared. *)
 let after_hold glyphs =
-  match
-    Effects.await ~timeout_ms:box_check_ms Frlg_readers.Dialog.dialog_up
-  with
+  match Effects.await ~timeout_ms:box_check_ms (box_or_hatch glyphs) with
   | Timeout -> Rode
   | Holds _ when hatch_box glyphs -> Hatch
   | Holds _ ->
       M.mash Wire.B clear_ms;
       Rode
 
-(* The leg raced against a box: the hatch's "Oh?" ends the ride; another (a
-   sign bumped) is cleared and the leg held to its wall again. *)
+(* The leg raced against a box: the hatch's "Huh?" or nickname question ends
+   the ride; another (a sign bumped) is cleared and the leg held to its wall
+   again. *)
 let ride_leg glyphs leg =
-  match Effects.race (R.ride_hold leg) ~stop:Frlg_readers.Dialog.dialog_up with
+  match Effects.race (R.ride_hold leg) ~stop:(box_or_hatch glyphs) with
   | Effects.Finished _ -> after_hold glyphs
   | Stopped _ when hatch_box glyphs -> Hatch
   | Stopped _ ->
@@ -65,7 +81,7 @@ let log_lap ~log ~steps k =
       (Printf.sprintf "Egg hatch: lap %d, %d steps ridden." (k / lap_legs) steps)
 
 let log_hatch ~log steps =
-  log (Printf.sprintf "Egg hatch: \"Oh?\" within %d steps ridden." steps)
+  log (Printf.sprintf "Egg hatch: \"Huh?\" within %d steps ridden." steps)
 
 let log_none ~log steps =
   log (Printf.sprintf "Egg hatch: no hatch in %d steps." steps)
@@ -83,10 +99,21 @@ let rec ride_from ~log glyphs k steps = function
       else ride_from ~log glyphs (k + 1) steps rest
 
 let ride_legs ~log glyphs legs = ride_from ~log glyphs 0 0 legs
+let ( let* ) = Result.bind
+let ( let+ ) x f = Result.map f x
+
+let hatch_probes glyphs =
+  let* white = Frlg_text.Dialog_lines.probes glyphs [ huh ] in
+  let* line = Frlg_text.Dialog_lines.line glyphs 0 nickname in
+  let+ blue =
+    Frlg_text.Line_reading.probes ~ink:Frlg_text.Line_reading.light_ink glyphs
+      line [ nickname ]
+  in
+  white @ blue
 
 let ride ~log ~max_steps =
   let glyphs = Text_data.glyphs () in
-  match Frlg_text.Dialog_lines.probes glyphs [ oh ] with
+  match hatch_probes glyphs with
   | Error e ->
       log ("Egg hatch: " ^ e);
       false
