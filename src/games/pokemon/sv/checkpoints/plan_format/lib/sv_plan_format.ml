@@ -238,6 +238,7 @@ let box_event action ~where args = Result.map action (box_zone ~where args)
 let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action T.Action.Opening_movie)
   | "walk" -> Some walk
+  | "glide" -> Some Glide_decode.glide
   | "press_button" -> Some press_button
   | "mash_button" -> Some mash_button
   | "mash_until_overworld" -> Some mash_until_overworld

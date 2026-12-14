@@ -5,6 +5,7 @@ module Barrage_step = Barrage_step
 module Move_type = Move_type
 module Remember_move = Remember_move
 module Mart_order = Mart_order
+module Glide = Glide
 module Transfer_zone = Transfer_zone
 
 module Action = struct
@@ -117,6 +118,7 @@ module Action = struct
   type t =
     | Opening_movie
     | Walk of Walk_args.t
+    | Glide of Glide.t
     | Press_button of { button : button; count : int; wait_ms : int }
     | Mash_button of { button : button; duration_ms : int; wait_ms : int }
     | Mash_until_overworld of {
@@ -205,7 +207,7 @@ module Action = struct
       (Transfer_zone.to_string zone)
       zone.count
 
-  let refusing_choice_text ~wait_for_talk ~pass_on_no_talk ~limit_ms =
+  let talk_refusing_choice_text ~wait_for_talk ~pass_on_no_talk ~limit_ms =
     Printf.sprintf
       "talk_refusing_choice (wait_for_talk %b, pass_on_no_talk %b, limit %dms)"
       wait_for_talk pass_on_no_talk limit_ms
@@ -217,6 +219,7 @@ module Action = struct
   let to_string = function
     | Opening_movie -> "opening_movie"
     | Walk walk -> Walk_args.to_string walk
+    | Glide glide -> Glide.to_string glide
     | Press_button { button; count; wait_ms } ->
         Printf.sprintf "press_button %s x%d (wait %dms)" (button_name button)
           count wait_ms
@@ -229,7 +232,7 @@ module Action = struct
         Printf.sprintf "mash_until_prompt (settle %dms, limit %dms)" settle_ms
           limit_ms
     | Talk_refusing_choice { wait_for_talk; pass_on_no_talk; limit_ms } ->
-        refusing_choice_text ~wait_for_talk ~pass_on_no_talk ~limit_ms
+        talk_refusing_choice_text ~wait_for_talk ~pass_on_no_talk ~limit_ms
     | Open_menu -> "open_menu"
     | Ensure_overworld -> "ensure_overworld"
     | Dismount -> "dismount"

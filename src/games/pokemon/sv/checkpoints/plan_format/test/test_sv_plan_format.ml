@@ -234,6 +234,10 @@ type academy_place = Sv_rules.Action.academy_place =
 type action = Sv_rules.Action.t =
   | Opening_movie
   | Walk of walk
+  | Glide of
+      (Sv_rules.Glide.t
+      [@printer
+        fun fmt g -> Format.pp_print_string fmt (Sv_rules.Glide.to_string g)])
   | Press_button of { button : button; count : int; wait_ms : int }
   | Mash_button of { button : button; duration_ms : int; wait_ms : int }
   | Mash_until_overworld of {

@@ -11,13 +11,11 @@ let new_game_action ~options ~new_game _event args =
 
 let ignoring_args play _event _args = play ()
 
-(* Every game action but the opening movie presses in the overworld or its
-   menus, as a talk does. *)
 let is_walk_or_talk (event : Sv_engine.Plan.event) =
   match event.kind with
-  | Game Opening_movie | Save | Answer _ | Scene | Named_action _ | Branch _ ->
-      false
+  | Game Opening_movie -> false
   | Game _ | Talk -> true
+  | _ -> false
 
 let walks_and_talks (c : Sv_engine.Plan.checkpoint) =
   List.exists is_walk_or_talk c.events
@@ -113,7 +111,7 @@ let esp_training ~(backend : Wire.backend) (steps : Walk_and_talk.game_steps) =
    walk reads the main menu's ride row first. *)
 let after_other_event ~travel (event : Sv_engine.Plan.event) =
   match event.kind with
-  | Game (Walk _) -> ()
+  | Game (Walk _ | Glide _) -> ()
   | _ -> travel := Travel_change.after_other_event !travel
 
 let mart ~name ~picture order steps =
@@ -165,7 +163,7 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
   | Mart order -> walk_and_talk (mart ~name ~picture:backend.viewport order)
   | Pick_place { place; max_presses } ->
       Pick_place_event.run ~backend ~place ~max_presses
-  | Opening_movie | Walk _ | Press_button _ | Mash_button _
+  | Opening_movie | Walk _ | Glide _ | Press_button _ | Mash_button _
   | Mash_until_overworld _ | Mash_until_prompt _ | Talk_refusing_choice _
   | Open_menu | Ensure_overworld | Dismount | Box_deposit _ | Box_withdraw _ ->
       Error
@@ -211,6 +209,10 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
         (Engine_run.Failure.cause ~repeats:true "opening_movie")
         (Opening_movie.run ~backend ~l_stick_png)
   | Walk walk -> tracked_walk ~walk_and_talk ~travel ~last ~name walk
+  | Glide glide ->
+      let walk = tracked_walk ~walk_and_talk ~travel ~last ~name in
+      let face, fly = Sv_rules.Glide.walks glide in
+      Result.bind (walk face) (fun () -> walk fly)
   | Press_button { button; count; wait_ms } ->
       walk_and_talk (Walk_and_talk.press_button ~button ~count ~wait_ms)
   | Mash_button { button; duration_ms; wait_ms } ->
