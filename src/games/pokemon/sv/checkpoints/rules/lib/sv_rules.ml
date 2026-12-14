@@ -195,6 +195,11 @@ module Action = struct
       (Transfer_zone.to_string zone)
       zone.count
 
+  let talk_refusing_choice_text ~wait_for_talk ~pass_on_no_talk ~limit_ms =
+    Printf.sprintf
+      "talk_refusing_choice (wait_for_talk %b, pass_on_no_talk %b, limit %dms)"
+      wait_for_talk pass_on_no_talk limit_ms
+
   let to_string = function
     | Opening_movie -> "opening_movie"
     | Walk walk -> Walk_args.to_string walk
@@ -211,10 +216,7 @@ module Action = struct
         Printf.sprintf "mash_until_prompt (settle %dms, limit %dms)" settle_ms
           limit_ms
     | Talk_refusing_choice { wait_for_talk; pass_on_no_talk; limit_ms } ->
-        Printf.sprintf
-          "talk_refusing_choice (wait_for_talk %b, pass_on_no_talk %b, limit \
-           %dms)"
-          wait_for_talk pass_on_no_talk limit_ms
+        talk_refusing_choice_text ~wait_for_talk ~pass_on_no_talk ~limit_ms
     | Open_menu -> "open_menu"
     | Ensure_overworld -> "ensure_overworld"
     | Dismount -> "dismount"
