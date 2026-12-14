@@ -39,50 +39,72 @@
       {
         "id": "barrage",
         "kind": "star_barrage",
-        "why": "the fork's Let's Go script under its no-minimap watcher",
+        "why": "the fork's Let's Go script under its no-minimap watcher, one stop per paragraph of its 13 (change_direction, walk, R, wait); the 1st, 4th and 6th paragraphs walk before they turn, so each is two stops, a walk-only one first",
         "args": {
-          "steps": [
-            ["hold", 2000],
-            ["face", 188.1],
-            ["hold", 80],
-            ["lets_go"],
-            ["face", 125.1],
-            ["hold", 6000],
-            ["lets_go"],
-            ["face", 71.2],
-            ["hold", 2000],
-            ["lets_go"],
-            ["hold", 4000],
-            ["face", 51.2],
-            ["hold", 80],
-            ["lets_go"],
-            ["face", 69.2],
-            ["hold", 4000],
-            ["lets_go"],
-            ["hold", 2000],
-            ["face", 85.0],
-            ["hold", 2000],
-            ["lets_go"],
-            ["hold", 4000],
-            ["lets_go"],
-            ["face", 55.2],
-            ["hold", 2000],
-            ["lets_go"],
-            ["face", 7.1],
-            ["hold", 2000],
-            ["lets_go"],
-            ["face", 329.0],
-            ["hold", 4000],
-            ["lets_go"],
-            ["face", 279.2],
-            ["hold", 2800],
-            ["lets_go"],
-            ["face", 225.9],
-            ["hold", 2000],
-            ["lets_go"],
-            ["face", 270.8],
-            ["hold", 4000],
-            ["lets_go"]
+          "stops": [
+            {
+              "walk_ms": 2000,
+              "lets_go_at": []
+            },
+            {
+              "face": 188.1,
+              "walk_ms": 80
+            },
+            {
+              "face": 125.1,
+              "walk_ms": 6000
+            },
+            {
+              "face": 71.2,
+              "walk_ms": 2000
+            },
+            {
+              "walk_ms": 4000,
+              "lets_go_at": []
+            },
+            {
+              "face": 51.2,
+              "walk_ms": 80
+            },
+            {
+              "face": 69.2,
+              "walk_ms": 4000
+            },
+            {
+              "walk_ms": 2000,
+              "lets_go_at": []
+            },
+            {
+              "face": 85.0,
+              "walk_ms": 2000
+            },
+            {
+              "walk_ms": 4000
+            },
+            {
+              "face": 55.2,
+              "walk_ms": 2000
+            },
+            {
+              "face": 7.1,
+              "walk_ms": 2000
+            },
+            {
+              "face": 329.0,
+              "walk_ms": 4000
+            },
+            {
+              "face": 279.2,
+              "walk_ms": 2800
+            },
+            {
+              "face": 225.9,
+              "walk_ms": 2000
+            },
+            {
+              "face": 270.8,
+              "walk_ms": 4000
+            }
           ]
         }
       },
