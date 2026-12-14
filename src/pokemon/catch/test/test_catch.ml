@@ -40,6 +40,8 @@ type command = Catch_state.command =
   | Heal_active
   | Use_medicine of string
   | Revive of { item : string; slot : int }
+  | Use_battle_item of string
+  | Run_away
   | Pause_for_user of string
 [@@deriving show]
 
@@ -361,6 +363,27 @@ let test_terminal_no_balls_and_foe_ended _ =
     (is_outcome ~msg:"foe fainted after a ball: not caught"
        (Catch_runner.Foe_fainted
           { turns = 1; balls_thrown = 1; switches = 0; heals = 0 }))
+
+(* A caller's own [decide]: an X item, then RUN; each a turn. *)
+let test_caller_decide _ =
+  let blind =
+    menu ~active_slot:1 ~active_hp:None ~foe_hp:None ~foe_status:None ()
+  in
+  let steps, recorded =
+    fake_game_steps [ blind; blind; Catch_runner.Foe_ended ]
+  in
+  let decide (state : Catch_state.t) =
+    if state.turn = 0 then Catch_state.Use_battle_item "x-accuracy"
+    else Catch_state.Run_away
+  in
+  assert_that
+    (Catch_runner.run ~decide steps dex_policy)
+    (is_outcome ~msg:"the caller's commands"
+       (Catch_runner.Foe_ended
+          { turns = 2; balls_thrown = 0; switches = 0; heals = 0 }));
+  assert_that (recorded ())
+    (are_actions ~msg:"item then run"
+       [ Cmd (Use_battle_item "x-accuracy"); Cmd Run_away ])
 
 let test_limits_and_unexpected _ =
   let m =
@@ -956,6 +979,7 @@ let () =
            "terminal_no_balls_and_foe_ended"
            >:: test_terminal_no_balls_and_foe_ended;
            "limits_and_unexpected" >:: test_limits_and_unexpected;
+           "caller decide: X item, then RUN" >:: test_caller_decide;
            "lead_tank_chip_then_false_swipe_and_balls"
            >:: test_lead_tank_chip_then_false_swipe_and_balls;
            "regression_fainted_swiper_and_status_pp"

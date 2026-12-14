@@ -1195,6 +1195,35 @@ slugma.to_harbor: ok, on OneIsland_Harbor (8, 5) south
 slugma.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
 slugma.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 slugma.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/94-switch-sneasel.plan.json
+sneasel.off_aide_row: ok, on VermilionCity (15, 8) south
+sneasel.east_on_row_8: ok, on VermilionCity (24, 8) east
+sneasel.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+sneasel.to_east_shore: ok, on FourIsland (39, 23) north
+sneasel.into_icefall_cave: ok, on FourIsland_IcefallCave_Entrance (17, 28) north
+to_spot: ok (no trainer on the sim), on FourIsland_IcefallCave_1F (3, 15) north
+sneasel.to_harbor: ok, on FourIsland_Harbor (8, 5) south
+sneasel.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+sneasel.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+sneasel.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/95-switch-marill.plan.json
+marill.off_aide_row: ok, on VermilionCity (15, 8) south
+marill.east_on_row_8: ok, on VermilionCity (24, 8) east
+marill.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+to_spot: ok (no trainer on the sim), on SixIsland_RuinValley (42, 11) west
+marill.to_harbor: ok, on SixIsland_Harbor (8, 5) south
+marill.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+marill.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+marill.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/96-switch-remoraid.plan.json
+remoraid.off_aide_row: ok, on VermilionCity (15, 8) south
+remoraid.east_on_row_8: ok, on VermilionCity (24, 8) east
+remoraid.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+to_shore: ok (no trainer on the sim), on SixIsland_WaterPath (12, 55) east
+remoraid.to_harbor: ok, on SixIsland_Harbor (8, 5) south
+remoraid.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+remoraid.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+remoraid.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/98-switch-murkrow.plan.json
 murkrow.off_aide_row: ok, on VermilionCity (15, 8) south
 murkrow.east_on_row_8: ok, on VermilionCity (24, 8) east
@@ -1416,4 +1445,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1189 route events: 1033 ok, 30 failed, 126 not walked
+== 1215 route events: 1059 ok, 30 failed, 126 not walked
