@@ -31,26 +31,38 @@ let deposit ?skip ?(to_ = {|"living_dex"|}) species =
 let deposit_any species =
   action "deposit" "pc_deposit" (Printf.sprintf {|{"species": ["%s"]}|} species)
 
-let describe (d : Box_deposits.deposit) =
-  Printf.sprintf "%s%s%s%s" d.species
-    (match d.target with
-    | Living_dex -> " to its slot"
-    | Living_dex_if_free -> " to its slot if free"
-    | Slot s -> Printf.sprintf " to %d/%d" s.box s.pos)
-    (match d.shiny with Some true -> " shiny" | _ -> "")
-    (if d.caught then " caught" else "")
+type slot = Frlg_actions.Living_dex_plan.slot = { box : int; pos : int }
+[@@deriving show]
+
+type target = Frlg_actions.Deposit_target.t =
+  | Slot of slot
+  | Living_dex
+  | Living_dex_if_free
+[@@deriving show]
+
+type deposit = Box_deposits.deposit = {
+  species : string;
+  target : target;
+  shiny : bool option;
+  caught : bool;
+}
+[@@deriving test_matcher, show]
 
 let deposits events =
   match plan events with
   | Error e -> Error e
-  | Ok p ->
-      Result.map (List.map describe)
-        (Box_deposits.of_plan ~options:Run_options.none p)
+  | Ok p -> Box_deposits.of_plan ~options:Run_options.none p
 
-let holds expected =
-  is_ok_and_holds (equal_to ~printer:(String.concat "; ") expected)
+let stored ?(shiny = None) ~caught species target =
+  match_deposit
+    ~species:(equal_to ~printer:Fun.id species)
+    ~target:(equal_to ~printer:show_target target)
+    ~shiny:(equal_to ~printer:[%show: bool option] shiny)
+    ~caught:(equal_to ~printer:Bool.to_string caught)
 
+let holds expected = is_ok_and_holds (elements_are expected)
 let unknown = is_error
+let talk = {|{"id": "talk", "kind": "talk"}|}
 
 let suite =
   "box_deposits"
@@ -60,16 +72,19 @@ let suite =
          ( "an RNG catch stored in its slot is a shiny there" >:: fun _ ->
            assert_that
              (deposits [ fly; save; catch; deposit "ekans" ])
-             (holds [ "ekans to its slot shiny caught" ]) );
+             (holds
+                [ stored ~shiny:(Some true) ~caught:true "ekans" Living_dex ])
+         );
          ( "a plain catch stored in a named slot is not known shiny" >:: fun _ ->
            assert_that
              (deposits
                 [ capture; deposit ~to_:{|{"box": 9, "pos": 13}|} "gloom" ])
-             (holds [ "gloom to 9/13 caught" ]) );
+             (holds
+                [ stored ~caught:true "gloom" (Slot { box = 9; pos = 13 }) ]) );
          ( "a party member stored is not a catch" >:: fun _ ->
            assert_that
              (deposits [ deposit "raikou" ])
-             (holds [ "raikou to its slot" ]) );
+             (holds [ stored ~caught:false "raikou" Living_dex ]) );
          ( "a deposit with no \"to\" leaves the boxes unknown" >:: fun _ ->
            assert_that (deposits [ catch; deposit_any "ekans" ]) unknown );
          ( "a catch kept in the party leaves the boxes unknown" >:: fun _ ->
@@ -80,6 +95,19 @@ let suite =
          ( "a withdraw leaves the boxes unknown" >:: fun _ ->
            assert_that
              (deposits [ action "w" "pc_withdraw" {|{"species": "ekans"}|} ])
+             unknown );
+         ( "a talk leaves the boxes unknown: it may give a Pokémon" >:: fun _ ->
+           assert_that (deposits [ fly; talk; save ]) unknown );
+         ( "an action not known to keep the boxes leaves them unknown"
+         >:: fun _ ->
+           assert_that (deposits [ action "x" "box_census" {|{}|} ]) unknown );
+         ( "an in-game trade leaves the boxes unknown" >:: fun _ ->
+           assert_that
+             (deposits
+                [
+                  action "t" "ingame_trade"
+                    {|{"species": "spearow", "receive": "farfetchd"}|};
+                ])
              unknown );
        ]
 

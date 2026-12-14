@@ -89,5 +89,14 @@ val store :
 (** Writes the save's file from a census's entries, now, with the save's
     borrowed entries ({!Living_dex_borrowed}) settled by the census first. *)
 
+val keep :
+  ?dir:string ->
+  Census_cache.save ->
+  from:string ->
+  Frlg_actions.Box_census_steps.entry list ->
+  (unit, string) result
+(** Writes the save's dex files from a census's entries: what it has
+    ({!Dex_have}) and its living dex ({!store}). *)
+
 val mark_stale : ?dir:string -> Census_cache.save -> (unit, string) result
 (** Sets the save's file's [stale_since] to now, when it has a file. *)

@@ -480,10 +480,12 @@ censuses only through moves the series runner knows:
   `living_dex`: the species' own slot) puts each deposit in its slot in the kept census, in
   `.have.json` and in this file, and the census stays fresh (`Census_after_pass`,
   `Box_deposits`). A deposit of a catch made by an RNG catch action is recorded as shiny.
-- Any other box change (a deposit with no `"to"`, a withdraw, a move outside the living-dex
-  program, a catch the plan does not deposit, an event that may change a party member's species,
-  a partial run) marks the census out of date and sets the file's `stale_since`. The next census
-  rewrites it.
+- `Box_deposits` is an allow-list: every other event must be of a kind known to put no Pokémon
+  in a box (walks, travel, field moves, battles that catch nothing, shops, heals, saves, menus).
+  Anything else (a talk, answer or scene, which may hand over a gift; an in-game trade; a
+  deposit with no `"to"`; a withdraw; an action not on the list; a catch the plan does not
+  deposit; an event that may change a party member's species; a partial run) marks the census
+  out of date and sets the file's `stale_since`. The next census rewrites it.
 
 So a catch plan keeps the file current by depositing its shiny with `"to": "living_dex"`. Today's
 dex catch plans deposit with no `"to"` and so still mark it stale; moving them over is a plan

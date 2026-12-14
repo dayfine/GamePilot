@@ -50,19 +50,11 @@ let apply_deposits names deposits entries =
       place names entries d)
     (Ok entries) deposits
 
-let dex_dir cache_dir = Option.map (fun d -> Filename.concat d "dex") cache_dir
-
-let keep_dex_files ?cache_dir save ~from entries =
-  let dir = dex_dir cache_dir in
-  let read_at = Dex_have.utc_now () in
-  let* () =
-    Dex_have.store ?dir save (Dex_have.of_entries ~save ~read_at ~from entries)
-  in
-  Living_dex_file.store ?dir save ~from entries
-
 let keep ?cache_dir save ~from entries =
   let* () = Census_cache.store ?dir:cache_dir save (L.to_census_json entries) in
-  keep_dex_files ?cache_dir save ~from entries
+  Living_dex_file.keep
+    ?dir:(Dex_folder.of_census_dir cache_dir)
+    save ~from entries
 
 let names_of deposits =
   String.concat ", " (List.map (fun (d : D.deposit) -> d.species) deposits)
@@ -93,7 +85,7 @@ let report what = Result.iter_error (fun e -> say (what ^ ": " ^ e))
 let mark_stale ?cache_dir save =
   report "census not marked stale" (Census_cache.mark_pass ?dir:cache_dir save);
   report "living dex not marked stale"
-    (Living_dex_file.mark_stale ?dir:(dex_dir cache_dir) save)
+    (Living_dex_file.mark_stale ?dir:(Dex_folder.of_census_dir cache_dir) save)
 
 let after_pass ?cache_dir save ~id ~partial ~options plan =
   match update ?cache_dir save ~id ~partial ~options plan with
@@ -107,7 +99,7 @@ let console_save (setup : Live_checkpoint.setup) =
   | Daemon_process.Switch _, Some id -> Some (Census_cache.Console id)
   | _ -> None
 
-let of_setup_stale setup =
+let mark_console_stale setup =
   Option.iter (fun save -> mark_stale save) (console_save setup)
 
 let of_pass setup (cp : Live_checkpoint.checkpoint) =

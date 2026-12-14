@@ -1,10 +1,10 @@
 (** What a passed FireRed checkpoint did to the PC boxes, as far as its plan
-    says: the deposits it made to named slots ([pc_deposit] with ["to"],
+    says: its deposits to named slots ([pc_deposit] with ["to"],
     {!Frlg_actions.Deposit_target}), so a box census read before it can stand
-    for the boxes after it. Any other box change, an event that may change a
-    party member's species (an item used on it), a catch the plan does not
-    deposit again (a full party sends a catch to a box), or an event that may
-    not have run ([skip_if]) leaves the boxes unknown. GamePilot's own. *)
+    for the boxes after it. An allow-list: an event of a kind not known to put
+    no Pokémon in a box (a talk or scene may hand over a gift), a catch the plan
+    does not deposit again, or an event that may not have run ([skip_if]) leaves
+    the boxes unknown. GamePilot's own. *)
 
 type deposit = {
   species : string;

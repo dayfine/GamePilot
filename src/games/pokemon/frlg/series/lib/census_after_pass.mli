@@ -12,16 +12,6 @@ val apply_deposits :
   (Frlg_actions.Box_census_steps.entry list, string) result
 (** The entries with each deposit in its slot, replacing what the slot held. *)
 
-val keep_dex_files :
-  ?cache_dir:string ->
-  Census_cache.save ->
-  from:string ->
-  Frlg_actions.Box_census_steps.entry list ->
-  (unit, string) result
-(** Writes what the save has ({!Dex_have}) and its living dex
-    ({!Living_dex_file}) from a census's entries, under [cache_dir]'s [dex]
-    folder when given. *)
-
 val mark_stale : ?cache_dir:string -> Census_cache.save -> unit
 (** Marks the kept census out of date and the living dex stale; logs a failure.
 *)
@@ -53,6 +43,6 @@ val of_pass : Live_checkpoint.setup -> Live_checkpoint.checkpoint -> unit
 (** {!after_pass} for a checkpoint that passed on the console (on mGBA the start
     state written after it says the census is out of date): nothing on mGBA. *)
 
-val of_setup_stale : Live_checkpoint.setup -> unit
+val mark_console_stale : Live_checkpoint.setup -> unit
 (** {!mark_stale} for the console's save (repeated rounds, whose passes the plan
     does not count); nothing on mGBA. *)

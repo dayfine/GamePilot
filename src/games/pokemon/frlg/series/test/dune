@@ -99,6 +99,8 @@
 (test
  (name test_living_dex_file)
  (modules test_living_dex_file)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
  (libraries
   yojson
   unix

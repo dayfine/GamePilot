@@ -160,14 +160,7 @@ let to_json t =
       ("slots", `List (List.map row_json t.rows));
     ]
 
-let default_dir () =
-  Filename.concat
-    (Repo_io.Repo_files.data_dir Census_cache.config_env "frlg")
-    "dex"
-
-let path ?dir save =
-  let dir = Option.value dir ~default:(default_dir ()) in
-  Filename.concat dir (Census_cache.key save ^ ".living-dex.json")
+let path ?dir save = Dex_folder.path ?dir save ~suffix:".living-dex.json"
 
 (* The borrowed entries a census settles: back in their slot, or seen in the
    party. *)
@@ -191,6 +184,13 @@ let store ?dir save ~from entries =
   let file = path ?dir save in
   let* () = Census_cache.ensure_dir (Filename.dirname file) in
   Repo_io.Json_file.write file (to_json (build borrowed))
+
+let keep ?dir save ~from entries =
+  let read_at = Dex_have.utc_now () in
+  let* () =
+    Dex_have.store ?dir save (Dex_have.of_entries ~save ~read_at ~from entries)
+  in
+  store ?dir save ~from entries
 
 let mark_stale ?dir save =
   let file = path ?dir save in

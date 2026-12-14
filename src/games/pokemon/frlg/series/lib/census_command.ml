@@ -130,7 +130,11 @@ let census_of_run record =
    census folder (a test's) keeps them under that folder. *)
 let store_have ?cache_dir save record entries =
   let from = Run_record.path record L.file_name in
-  let* () = Census_after_pass.keep_dex_files ?cache_dir save ~from entries in
+  let* () =
+    Living_dex_file.keep
+      ?dir:(Dex_folder.of_census_dir cache_dir)
+      save ~from entries
+  in
   say ("kept what the save has and its living dex, from " ^ from);
   Ok ()
 
