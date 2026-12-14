@@ -85,7 +85,9 @@ module Action : sig
       names none. *)
 
   (** A place on the list of the Academy's places a dorm room's door opens. *)
-  type academy_place = Schoolyard  (** 操場, a plan's ["schoolyard"]. *)
+  type academy_place =
+    | Schoolyard  (** 操場, a plan's ["schoolyard"]. *)
+    | Principal_office  (** 校長室, a plan's ["principal_office"]. *)
 
   val academy_place_name : academy_place -> string
   (** The place as a plan writes it. *)

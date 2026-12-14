@@ -132,9 +132,10 @@ let talk_refusing_choice ~where args =
       (T.Action.Talk_refusing_choice
          { wait_for_talk; pass_on_no_talk; limit_ms })
 
-(* A plan's [pick_place]: [place] (only ["schoolyard"], the one place with a
-   description template) and optional positive [max_presses] (15 by default:
-   the list's 10th row with room for a cursor that overshoots). *)
+(* A plan's [pick_place]: [place] (["schoolyard"] or ["principal_office"], the
+   places with a description template) and optional positive [max_presses]
+   (15 by default: the list's 10th row with room for a cursor that
+   overshoots). *)
 let default_pick_place_presses = 15
 
 let academy_place ~where args =
@@ -142,8 +143,10 @@ let academy_place ~where args =
   match T.Action.academy_place_of_name name with
   | Some place -> Ok place
   | None ->
-      F.error "%sunknown place %S (only \"schoolyard\" can be picked)." where
-        name
+      F.error
+        "%sunknown place %S (only \"schoolyard\" and \"principal_office\" can \
+         be picked)."
+        where name
 
 let pick_place ~where args =
   let* () = known_fields_only ~where [ "place"; "max_presses" ] args in

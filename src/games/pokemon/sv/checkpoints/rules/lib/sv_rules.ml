@@ -97,12 +97,16 @@ module Action = struct
     | [] -> "trainer_battle"
     | notes -> Printf.sprintf "trainer_battle (%s)" (String.concat ", " notes)
 
-  type academy_place = Schoolyard
+  type academy_place = Schoolyard | Principal_office
 
-  let academy_place_name = function Schoolyard -> "schoolyard"
+  let academy_place_name = function
+    | Schoolyard -> "schoolyard"
+    | Principal_office -> "principal_office"
 
   let academy_place_of_name name =
-    List.find_opt (fun p -> academy_place_name p = name) [ Schoolyard ]
+    List.find_opt
+      (fun p -> academy_place_name p = name)
+      [ Schoolyard; Principal_office ]
 
   type party_slot = { slot : int; moves : Move_type.t list }
 

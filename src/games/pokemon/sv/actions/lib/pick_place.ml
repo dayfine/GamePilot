@@ -2,6 +2,7 @@ module List_reader = Sv_readers.Academy_place_list
 
 let template : Sv_rules.Action.academy_place -> string = function
   | Schoolyard -> List_reader.schoolyard_template
+  | Principal_office -> List_reader.principal_office_template
 
 let shown_timeout_ms = 8_000
 let confirm_gap_ms = 500

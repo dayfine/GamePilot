@@ -226,7 +226,9 @@ type party_slot = Sv_rules.Action.party_slot = {
 }
 [@@deriving show]
 
-type academy_place = Sv_rules.Action.academy_place = Schoolyard
+type academy_place = Sv_rules.Action.academy_place =
+  | Schoolyard
+  | Principal_office
 [@@deriving show]
 
 type action = Sv_rules.Action.t =
@@ -2119,9 +2121,14 @@ let pick_place_cases =
     "the schoolyard, at most 15 Downs"
     >:: decodes_to "pick_place" {|{"place": "schoolyard", "max_presses": 15}|}
           (Pick_place { place = Schoolyard; max_presses = 15 });
+    "the principal's office, 10 Downs at most"
+    >:: decodes_to "pick_place"
+          {|{"place": "principal_office", "max_presses": 10}|}
+          (Pick_place { place = Principal_office; max_presses = 10 });
     "an unknown place refused"
     >:: refused "pick_place" {|{"place": "art_room"}|}
-          "unknown place \"art_room\" (only \"schoolyard\" can be picked).";
+          "unknown place \"art_room\" (only \"schoolyard\" and \
+           \"principal_office\" can be picked).";
     "a zero max_presses refused"
     >:: refused "pick_place" {|{"place": "schoolyard", "max_presses": 0}|}
           "max_presses must be positive.";

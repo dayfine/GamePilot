@@ -7,7 +7,8 @@
 
 val template : Sv_rules.Action.academy_place -> string
 (** The place's description template, from the repo root
-    ({!Sv_readers.Academy_place_list.schoolyard_template}). *)
+    ({!Sv_readers.Academy_place_list.schoolyard_template},
+    {!Sv_readers.Academy_place_list.principal_office_template}). *)
 
 val shown_timeout_ms : int
 (** How long the list has to show: 8000 ms. *)
