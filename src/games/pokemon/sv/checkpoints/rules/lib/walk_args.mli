@@ -134,6 +134,11 @@ type until =
       (** A plan's ["end": "enter_door"]: push straight forward until the
           overworld minimap disappears, sweeping alternately left and right on
           retry if blocked by a door frame. *)
+  | Area_change
+      (** A plan's ["end": "area_change"] (after ["legs"]): the legs stop at the
+          fade into a load (a tunnel, stairs) and hold nothing after it;
+          [no_area_change] when they run out with no fade
+          ({!Sv_walk.Area_change_hold}). *)
   | Talk_probe
       (** A plan's ["end": "talk_probe"]: push forward pressing A until a dialog
           box shows, sweeping alternately left and right between pushes, as

@@ -70,6 +70,7 @@ type until = Sv_rules.Walk_args.until =
   | Dialog_race of { mode : mode; stick : float * float }
   | Dialog_if_any
   | Enter_door
+  | Area_change
   | Talk_probe
   | Battle
   | Orthworm_in_sight
@@ -580,7 +581,7 @@ let decode_cases =
              });
     "a steady waypoint on foot refused"
     >:: refused "walk"
-          {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "steady": true}]}|}
+          {|{"map": "poco_path", "route": [{"name": "a", "to": [1, 2], "steady": true}]}|}
           "\"steady\" waypoints belong with by \"ride\".";
     "a steady waypoint on a dash refused"
     >:: refused "walk"
@@ -589,17 +590,17 @@ let decode_cases =
           "\"steady\" waypoints belong with by \"ride\".";
     "an aim waypoint on foot refused"
     >:: refused "walk"
-          {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "aim": true}]}|}
+          {|{"map": "poco_path", "route": [{"name": "a", "to": [1, 2], "aim": true}]}|}
           "\"aim\" waypoints belong with by \"ride\".";
     "a repeated name in a route with a confirm waypoint refused"
     >:: refused "walk"
-          {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "confirm": true},
+          {|{"map": "poco_path", "route": [{"name": "a", "to": [1, 2], "confirm": true},
                                    {"name": "a", "to": [3, 4]}]}|}
           "route names a twice; a route with a confirm or aim waypoint names \
            each waypoint once.";
     "a waypoint's unknown field refused"
     >:: refused "walk"
-          {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "stop": 1}]}|}
+          {|{"map": "poco_path", "route": [{"name": "a", "to": [1, 2], "stop": 1}]}|}
           "route[0].stop is not a waypoint field (name, to, radius, confirm, \
            steady, aim).";
     "route without map refused"
@@ -761,6 +762,21 @@ let decode_cases =
                path = Legs [ { angle_deg = 0.; walk_ms = 3000 } ];
                until = Some Enter_door;
              });
+    "a ride's legs, then an area change"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "legs": [[0.0, 7500]], "end": "area_change"}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               wild = Fight None;
+               path = Legs [ { angle_deg = 0.; walk_ms = 7500 } ];
+               until = Some Area_change;
+             });
+    "an area change after a route refused"
+    >:: refused "walk"
+          {|{"map": "poco_path", "route": [{"name": "a", "to": [1, 2]}], "end": "area_change"}|}
+          "\"end\": \"area_change\" needs \"legs\".";
     "legs on foot, then a talk probe"
     >:: decodes_to "walk" {|{"legs": [[225.0, 300]], "end": "talk_probe"}|}
           (Walk
@@ -973,9 +989,10 @@ let decode_cases =
     "an end other than a dialog"
     >:: refused "walk" {|{"legs": [[0, 0]], "end": "fade_white"}|}
           "end must be \"dialog\", \"dialog_race\", \"dialog_if_any\", \
-           \"enter_door\", \"talk_probe\", \"battle\", \"orthworm_in_sight\", \
-           \"titan_battle\", \"objective_marker_shown\", \
-           \"objective_marker_near\", or \"gym_icon_door\".";
+           \"enter_door\", \"area_change\", \"talk_probe\", \"battle\", \
+           \"orthworm_in_sight\", \"titan_battle\", \
+           \"objective_marker_shown\", \"objective_marker_near\", or \
+           \"gym_icon_door\".";
     "dialog_race with default stick"
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
           (Walk
@@ -1851,7 +1868,7 @@ let battle_cases =
           "\"end\": \"battle\" needs a \"route\".";
     "a mode with a battle refused"
     >:: refused "walk"
-          {|{"map": "m", "route": [{"name": "a", "to": [1, 2]}],
+          {|{"map": "poco_path", "route": [{"name": "a", "to": [1, 2]}],
              "end": "battle", "mode": "directional"}|}
           "mode and stick do not belong with \"end\": \"battle\".";
   ]
