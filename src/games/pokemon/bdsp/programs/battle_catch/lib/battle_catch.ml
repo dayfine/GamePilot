@@ -28,6 +28,10 @@ let format_outcome target = function
         Printf.sprintf "bdsp.battle_catch: foe ended on %s (turns=%d)" target
           s.turns )
   | CR.Foe_fainted s -> (false, fainted_line target s)
+  | CR.Got_away { summary; _ } ->
+      ( false,
+        Printf.sprintf "bdsp.battle_catch: ran from %s (turns=%d)" target
+          summary.turns )
   | CR.Failed { reason; summary } ->
       ( false,
         Printf.sprintf "bdsp.battle_catch: failed on %s (%s; turns=%d)" target
