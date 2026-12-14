@@ -99,12 +99,12 @@ let check_species_conditions conditions =
     check_each (A.Skip_conditions.check species) conditions
 
 let check_skip_conditions (checkpoint : PE.Plan.checkpoint) =
-  let conditions =
-    List.concat_map (fun (e : PE.Plan.event) -> e.skip_if) checkpoint.events
-  in
+  let conditions = PE.Plan.all_flags checkpoint.events in
   let* () = check_each A.Skip_conditions.check_syntax conditions in
-  let fly_maps = Frlg_places.Place_table.fly_maps in
-  let* () = A.Skip_conditions.check_on_map ~fly_maps conditions in
+  let* () =
+    A.Skip_conditions.check_on_map ~fly_maps:Frlg_places.Place_table.fly_maps
+      conditions
+  in
   check_species_conditions conditions
 
 let check_plan (plan : PE.Plan.t) =

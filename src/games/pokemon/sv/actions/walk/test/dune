@@ -185,6 +185,16 @@
   gamepilot.engine_run))
 
 (test
+ (name test_objective_marker_push)
+ (modules test_objective_marker_push)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_readers
+  gamepilot.sv_walk
+  gamepilot.engine_run))
+
+(test
  (name test_map_pan)
  (modules test_map_pan)
  (libraries

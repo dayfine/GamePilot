@@ -30,14 +30,34 @@
         "why": "the precondition for Lance: the lead at least Lv54, pokeguy's Blastoise here (docs/battles/pokeguy-conditions.md lance)"
       },
       {
-        "id": "top_up_before_lance",
-        "kind": "game_action",
-        "action": "league_top_up",
-        "args": {
-          "fight": "lance",
-          "max_hp": 168
-        },
-        "why": "after the reload, before the walk: reads the lead's HP and the Items pocket, then the plan's top-up before the fight (planned_between(): a Super Potion for up to 50 missing HP, two for up to 100 if two are spare, else a Full Restore; the Elixir only before the Champion), then checks the fight's entry contract (contract.entry: the items it starts with); a broken contract fails the row's start"
+        "id": "top_up_before_lance_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "elixir_before_lance",
+            "kind": "game_action",
+            "action": "use_item",
+            "args": {
+              "item": "elixir",
+              "target_slot": 1,
+              "if_held": true
+            },
+            "why": "restore 10 PP to all moves on Lv 100 Lapras using the Elixir from 13.03 before Lance (keeps Ice Beam, Surf, and Thunderbolt stocked for Lance and Champion Blue)."
+          }
+        ],
+        "else": [
+          {
+            "id": "top_up_before_lance",
+            "kind": "game_action",
+            "action": "league_top_up",
+            "args": {
+              "fight": "lance",
+              "max_hp": 168
+            },
+            "why": "after the reload, before the walk: reads the lead's HP and the Items pocket, then the plan's top-up before the fight (planned_between(): a Super Potion for up to 50 missing HP, two for up to 100 if two are spare, else a Full Restore; the Elixir only before the Champion), then checks the fight's entry contract (contract.entry: the items it starts with); a broken contract fails the row's start"
+          }
+        ]
       },
       {
         "id": "before_lance",
@@ -60,43 +80,64 @@
         "why": "Lance (6, 8): the intro, then the battle (trainerbattle_no_intro)"
       },
       {
-        "id": "lance",
-        "kind": "game_action",
-        "action": "setup_battle",
-        "time_limit_s": 1800,
-        "args": {
-          "trainer": "TRAINER_ELITE_FOUR_LANCE",
-          "foes": ["gyarados", "dragonair", "dragonair", "aerodactyl", "dragonite"],
-          "policy": "budgeted-setup",
-          "setup_spa": 2,
-          "setup_accuracy": 1,
-          "setup_outspeed": false,
-          "setup_guard_accuracy": false,
-          "max_full_restores": 2,
-          "max_elixirs": 0,
-          "foe_threats": [
-            [112, 40, 31, 40, 80, 0, 0],
-            [96, 40, 16, 78, 53, 0, 0],
-            [96, 0, 0, 0, 53, 0, 0],
-            [173, 41, 41, 84, 67, 0, 0],
-            [107, 56, 19, 126, 98, 0, 0]
-          ],
-          "foe_stats": [
-            [110, 119, 189],
-            [91, 96, 146],
-            [91, 96, 146],
-            [106, 109, 178],
-            [137, 157, 197]
-          ]
-        },
-        "declared_after": {
-          "map": "PokemonLeague_LancesRoom",
-          "tiles": [
-            [6, 9]
-          ],
-          "facing": "north"
-        },
-        "why": "Lance (TRAINER_ELITE_FOUR_LANCE): Gyarados Lv56, Dragonair Lv54, Dragonair Lv54, Aerodactyl Lv58, Dragonite Lv60, two Full Restores; fought by budgeted C2 (budgeted-setup, the League plan's per-fight item budget; before that goal-based-setup: Sp. Atk +3 and Accuracy +2 by X Specials and X Accuracies, X Speed until faster, Guard Spec first against an accuracy drop; the doc's lance row, 99.2% at 168/168); foe_threats are the rows PokemonSimulation's player-strategy planning_risk() gives for each foe leading against console B's Lv54 Blastoise (171 HP, Def 135, Sp. Def 150) at full HP: Dragonite's worst case is 126 and its worst normal hit (Hyper Beam) 98. foe_stats are each foe's Defense, Sp. Def and HP from the doc's table, for the damage each attack would do and whether the best one KOs (no X item then). Then the Champion's door north (6, 5) opens"
+        "id": "lance_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "lance_mail_glitch",
+            "kind": "battle",
+            "declared_after": {
+              "map": "PokemonLeague_LancesRoom",
+              "tiles": [
+                [6, 9]
+              ],
+              "facing": "north"
+            },
+            "why": "Mail Glitch Lv 100 Lapras direct sweep of Lance (TRAINER_ELITE_FOUR_LANCE): Gyarados Lv56, Dragonair Lv54, Dragonair Lv54, Aerodactyl Lv58, Dragonite Lv60; then the Champion's door north (6, 5) opens."
+          }
+        ],
+        "else": [
+          {
+            "id": "lance",
+            "kind": "game_action",
+            "action": "setup_battle",
+            "time_limit_s": 1800,
+            "args": {
+              "trainer": "TRAINER_ELITE_FOUR_LANCE",
+              "foes": ["gyarados", "dragonair", "dragonair", "aerodactyl", "dragonite"],
+              "policy": "budgeted-setup",
+              "setup_spa": 2,
+              "setup_accuracy": 1,
+              "setup_outspeed": false,
+              "setup_guard_accuracy": false,
+              "max_full_restores": 2,
+              "max_elixirs": 0,
+              "foe_threats": [
+                [112, 40, 31, 40, 80, 0, 0],
+                [96, 40, 16, 78, 53, 0, 0],
+                [96, 0, 0, 0, 53, 0, 0],
+                [173, 41, 41, 84, 67, 0, 0],
+                [107, 56, 19, 126, 98, 0, 0]
+              ],
+              "foe_stats": [
+                [110, 119, 189],
+                [91, 96, 146],
+                [91, 96, 146],
+                [106, 109, 178],
+                [137, 157, 197]
+              ]
+            },
+            "declared_after": {
+              "map": "PokemonLeague_LancesRoom",
+              "tiles": [
+                [6, 9]
+              ],
+              "facing": "north"
+            },
+            "why": "Lance (TRAINER_ELITE_FOUR_LANCE): Gyarados Lv56, Dragonair Lv54, Dragonair Lv54, Aerodactyl Lv58, Dragonite Lv60, two Full Restores; fought by budgeted C2 (budgeted-setup, the League plan's per-fight item budget; before that goal-based-setup: Sp. Atk +3 and Accuracy +2 by X Specials and X Accuracies, X Speed until faster, Guard Spec first against an accuracy drop; the doc's lance row, 99.2% at 168/168); foe_threats are the rows PokemonSimulation's player-strategy planning_risk() gives for each foe leading against console B's Lv54 Blastoise (171 HP, Def 135, Sp. Def 150) at full HP: Dragonite's worst case is 126 and its worst normal hit (Hyper Beam) 98. foe_stats are each foe's Defense, Sp. Def and HP from the doc's table, for the damage each attack would do and whether the best one KOs (no X item then). Then the Champion's door north (6, 5) opens"
+          }
+        ]
       },
       {
         "id": "below_champions_door",

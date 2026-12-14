@@ -951,11 +951,11 @@ postconditions:
 none
 no repeat
 == autostory/plans/12.02-fuchsia-gym-koga.plan.json
-frlg 12.02-fuchsia-gym-koga from FuchsiaCity_Gym (6, 13) east: 3 game_action, 1 talk
+frlg 12.02-fuchsia-gym-koga from FuchsiaCity_Gym (6, 13) east: 2 game_action, 1 talk, 1 branch
 lead_lv39_for_koga: [level] game_action {"slot":1,"min":39}
 count_bag_for_koga: [count_items] game_action {"items":["super-potion","antidote","full-heal"]}
 challenge_koga: talk
-koga: [setup_battle] game_action {"trainer":"TRAINER_LEADER_KOGA","foes":["koffing","muk","koffing","weezing"],"policy":"goal-based-setup","setup_spa":1,"setup_accuracy":0,"setup_outspeed":true,"setup_guard_accuracy":false,"foe_threats":[[30,21,18,168,84,1,1],[48,0,4,66,33,0,0],[30,21,18,168,84,1,1],[56,38,37,78,39,1,0]]} => FuchsiaCity_Gym (6, 13) east time_limit_s 1800
+koga_branch: branch when option:use_mail_glitch=true { then: [koga_mail_glitch: battle => FuchsiaCity_Gym (6, 13) east]; else: [koga: [setup_battle] game_action {"trainer":"TRAINER_LEADER_KOGA","foes":["koffing","muk","koffing","weezing"],"policy":"goal-based-setup","setup_spa":1,"setup_accuracy":0,"setup_outspeed":true,"setup_guard_accuracy":false,"foe_threats":[[30,21,18,168,84,1,1],[48,0,4,66,33,0,0],[30,21,18,168,84,1,1],[56,38,37,78,39,1,0]]} => FuchsiaCity_Gym (6, 13) east time_limit_s 1800] }
 retries 0
 postconditions:
 none
@@ -1117,10 +1117,10 @@ postconditions:
 none
 no repeat
 == autostory/plans/14.02-cinnabar-gym-blaine.plan.json
-frlg 14.02-cinnabar-gym-blaine from CinnabarIsland_Gym (5, 5) north: 2 game_action, 1 talk
+frlg 14.02-cinnabar-gym-blaine from CinnabarIsland_Gym (5, 5) north: 1 game_action, 1 talk, 1 branch
 lead_lv40_for_blaine: [level] game_action {"slot":1,"min":40}
 challenge_blaine: talk
-blaine: [setup_battle] game_action {"trainer":"TRAINER_LEADER_BLAINE","foes":["growlithe","ponyta","rapidash","arcanine"],"policy":"solo-recovery","foe_threats":[[60,21,14,44,23,0,0],[69,23,17,50,26,0,0],[93,25,19,54,28,0,0],[84,39,27,84,43,0,0]]} => CinnabarIsland_Gym (5, 5) north time_limit_s 1800
+blaine_branch: branch when option:use_mail_glitch=true { then: [blaine_mail_glitch: battle => CinnabarIsland_Gym (5, 5) north]; else: [blaine: [setup_battle] game_action {"trainer":"TRAINER_LEADER_BLAINE","foes":["growlithe","ponyta","rapidash","arcanine"],"policy":"solo-recovery","foe_threats":[[60,21,14,44,23,0,0],[69,23,17,50,26,0,0],[93,25,19,54,28,0,0],[84,39,27,84,43,0,0]]} => CinnabarIsland_Gym (5, 5) north time_limit_s 1800] }
 retries 0
 postconditions:
 none
@@ -1187,10 +1187,10 @@ postconditions:
 none
 no repeat
 == autostory/plans/14.04-celadon-gym-erika.plan.json
-frlg 14.04-celadon-gym-erika from CeladonCity_Gym (6, 5) north: 2 game_action, 1 talk
-lead_lv44_for_erika: [level] game_action {"slot":1,"min":44}
+frlg 14.04-celadon-gym-erika from CeladonCity_Gym (6, 5) north: 2 branch, 1 talk
+lead_lv44_for_erika_branch: branch when option:use_mail_glitch=true { then: []; else: [lead_lv44_for_erika: [level] game_action {"slot":1,"min":44}] }
 challenge_erika: talk
-erika: [setup_battle] game_action {"trainer":"TRAINER_LEADER_ERIKA","foes":["victreebel","tangela","vileplume"],"policy":"goal-based-setup","setup_spa":1,"setup_accuracy":2,"setup_outspeed":true,"setup_guard_accuracy":true,"foe_threats":[[45,0,1,60,30,0,0],[33,18,8,42,20,0,0],[34,0,2,60,30,0,0]]} => CeladonCity_Gym (6, 5) north time_limit_s 1800
+erika_branch: branch when option:use_mail_glitch=true { then: [erika_mail_glitch: battle => CeladonCity_Gym (6, 5) north]; else: [erika: [setup_battle] game_action {"trainer":"TRAINER_LEADER_ERIKA","foes":["victreebel","tangela","vileplume"],"policy":"goal-based-setup","setup_spa":1,"setup_accuracy":2,"setup_outspeed":true,"setup_guard_accuracy":true,"foe_threats":[[45,0,1,60,30,0,0],[33,18,8,42,20,0,0],[34,0,2,60,30,0,0]]} => CeladonCity_Gym (6, 5) north time_limit_s 1800] }
 retries 0
 postconditions:
 none
@@ -1248,7 +1248,7 @@ postconditions:
 none
 no repeat
 == autostory/plans/16.03-silph-co-rival.plan.json
-frlg 16.03-silph-co-rival from SilphCo_5F (21, 21) east: 2 game_action, 5 route, 1 talk, 1 legs, 1 step
+frlg 16.03-silph-co-rival from SilphCo_5F (21, 21) east: 1 game_action, 5 route, 1 talk, 1 legs, 1 step, 1 branch
 teach_blizzard: [teach] game_action {"item":"tm14","move":"blizzard","slot":1,"keep":["tackle","withdraw","tail-whip","water-gun","bubble","bite","water-pulse","surf"]} skip_if option:starter!=squirtle
 north_of_5f_rocket: [walk] route to SilphCo_5F (12, 20) west
 to_3f_trainer: [walk] route to SilphCo_3F (22, 9) south fighting trainers
@@ -1258,7 +1258,7 @@ to_3f_door: [taps] legs west 4 => SilphCo_3F (18, 13) west
 to_3f_pad_row: [walk] route to SilphCo_3F (18, 14) south
 to_rival_trigger: [walk] route to SilphCo_7F (3, 4) west
 rival_trigger: step west => SilphCo_7F (2, 4) south
-rival: [setup_battle] game_action {"trainer":"TRAINER_RIVAL_SILPH_BULBASAUR","foes":["pidgeot","gyarados","growlithe","alakazam","venusaur"],"policy":"goal-based-setup","setup_spa":2,"setup_accuracy":2,"setup_outspeed":true,"setup_guard_accuracy":true,"foe_threats":[[76,18,17,39,19,0,0],[78,40,15,40,40,0,0],[51,14,5,32,16,0,0],[93,0,4,44,22,0,0],[76,46,26,96,48,0,0]]} => SilphCo_7F (2, 4) south time_limit_s 1800
+rival_branch: branch when option:use_mail_glitch=true { then: [rival_mail_glitch: battle => SilphCo_7F (2, 4) south]; else: [rival: [setup_battle] game_action {"trainer":"TRAINER_RIVAL_SILPH_BULBASAUR","foes":["pidgeot","gyarados","growlithe","alakazam","venusaur"],"policy":"goal-based-setup","setup_spa":2,"setup_accuracy":2,"setup_outspeed":true,"setup_guard_accuracy":true,"foe_threats":[[76,18,17,39,19,0,0],[78,40,15,40,40,0,0],[51,14,5,32,16,0,0],[93,0,4,44,22,0,0],[76,46,26,96,48,0,0]]} => SilphCo_7F (2, 4) south time_limit_s 1800] }
 retries 0
 postconditions:
 none
@@ -1271,14 +1271,14 @@ postconditions:
 none
 no repeat
 == autostory/plans/16.04-lapras-gift-save.plan.json
-frlg 16.04-lapras-gift-save from SilphCo_7F (1, 7) west: 1 game_action
-leave_gift_summary: [leave_gift_summary] game_action {} => SilphCo_7F (1, 7) west
+frlg 16.04-lapras-gift-save from SilphCo_7F (1, 7) west: 1 branch
+leave_gift_summary_branch: branch when option:use_mail_glitch=true { then: [receive_lapras: talk; candy_lapras_lv100: [candy_level] game_action {"species":"lapras","target_level":100,"evolve":false,"keep_moves":["body-slam"],"learn":[{"move":"ice-beam","replacing":"mist"},{"move":"ice-beam","replacing":"perish-song"}],"expect_moves":["body-slam","ice-beam"]} time_limit_s 1800; teach_lapras_surf: [teach] game_action {"item":"hm03","move":"surf","species":"lapras","keep":["body-slam","ice-beam","perish-song"]}; teach_lapras_thunderbolt: [teach] game_action {"item":"tm24","move":"thunderbolt","species":"lapras","keep":["body-slam","ice-beam","surf"]}; lead_lapras: [party_swap] game_action {"species":"lapras","target_slot":1}]; else: [leave_gift_summary: [leave_gift_summary] game_action {} => SilphCo_7F (1, 7) west] }
 retries 0
 postconditions:
 none
 no repeat
 == autostory/plans/16.05-silph-co-giovanni.plan.json
-frlg 16.05-silph-co-giovanni from SilphCo_7F (1, 7) west: 4 game_action, 5 route, 1 heal, 2 legs, 1 talk, 1 step
+frlg 16.05-silph-co-giovanni from SilphCo_7F (1, 7) west: 3 game_action, 5 route, 1 heal, 2 legs, 1 talk, 1 step, 1 branch
 escape_rope_heal: [use_item] game_action {"item":"escape-rope"} => SaffronCity (33, 31) south
 fly_saffron: [fly] game_action {"town":"SaffronCity","slot":4} => SaffronCity (24, 39) south
 below_center_door: [run] route to SaffronCity (24, 39) north
@@ -1292,7 +1292,7 @@ before_giovanni_door: [walk] route to SilphCo_11F (5, 18) north
 unlock_giovanni_door: talk
 through_giovanni_door: [taps] legs north 2 => SilphCo_11F (5, 16) north
 giovanni_trigger: step north => SilphCo_11F (5, 15) north
-giovanni: [setup_battle] game_action {"trainer":"TRAINER_BOSS_GIOVANNI_2","foes":["nidorino","kangaskhan","rhyhorn","nidoqueen"],"policy":"goal-based-setup","setup_spa":1,"setup_accuracy":0,"setup_outspeed":true,"setup_guard_accuracy":true,"foe_threats":[[64,15,11,45,21,0,0],[70,26,12,63,31,0,0],[34,18,13,112,55,0,0],[79,19,12,52,26,0,0]],"flags_after":["silph_cleared"]} => SilphCo_11F (5, 15) east time_limit_s 1800
+giovanni_branch: branch when option:use_mail_glitch=true { then: [giovanni_mail_glitch: battle => SilphCo_11F (5, 15) east]; else: [giovanni: [setup_battle] game_action {"trainer":"TRAINER_BOSS_GIOVANNI_2","foes":["nidorino","kangaskhan","rhyhorn","nidoqueen"],"policy":"goal-based-setup","setup_spa":1,"setup_accuracy":0,"setup_outspeed":true,"setup_guard_accuracy":true,"foe_threats":[[64,15,11,45,21,0,0],[70,26,12,63,31,0,0],[34,18,13,112,55,0,0],[79,19,12,52,26,0,0]],"flags_after":["silph_cleared"]} => SilphCo_11F (5, 15) east time_limit_s 1800] }
 retries 0
 postconditions:
 none
@@ -1347,10 +1347,10 @@ postconditions:
 none
 no repeat
 == autostory/plans/17.02-saffron-gym-sabrina.plan.json
-frlg 17.02-saffron-gym-sabrina from SaffronCity_Gym (14, 12) north: 2 game_action, 1 talk
+frlg 17.02-saffron-gym-sabrina from SaffronCity_Gym (14, 12) north: 1 game_action, 1 talk, 1 branch
 lead_lv46_for_sabrina: [level] game_action {"slot":1,"min":46}
 challenge_sabrina: talk
-sabrina: [setup_battle] game_action {"trainer":"TRAINER_LEADER_SABRINA","foes":["kadabra","mr-mime","venomoth","alakazam"],"policy":"goal-based-setup","setup_spa":0,"setup_accuracy":0,"setup_outspeed":true,"setup_guard_accuracy":true,"foe_threats":[[84,0,5,57,28,0,0],[71,0,3,45,22,0,0],[73,12,12,26,13,0,0],[108,47,47,96,48,0,0]]} => SaffronCity_Gym (14, 12) north time_limit_s 1800
+sabrina_branch: branch when option:use_mail_glitch=true { then: [sabrina_mail_glitch: battle => SaffronCity_Gym (14, 12) north]; else: [sabrina: [setup_battle] game_action {"trainer":"TRAINER_LEADER_SABRINA","foes":["kadabra","mr-mime","venomoth","alakazam"],"policy":"goal-based-setup","setup_spa":0,"setup_accuracy":0,"setup_outspeed":true,"setup_guard_accuracy":true,"foe_threats":[[84,0,5,57,28,0,0],[71,0,3,45,22,0,0],[73,12,12,26,13,0,0],[108,47,47,96,48,0,0]]} => SaffronCity_Gym (14, 12) north time_limit_s 1800] }
 retries 0
 postconditions:
 none
@@ -1409,10 +1409,10 @@ postconditions:
 none
 no repeat
 == autostory/plans/18.03-viridian-gym-giovanni.plan.json
-frlg 18.03-viridian-gym-giovanni from ViridianCity_Gym (2, 3) north: 2 game_action, 1 talk
+frlg 18.03-viridian-gym-giovanni from ViridianCity_Gym (2, 3) north: 1 game_action, 1 talk, 1 branch
 lead_lv50_for_giovanni: [level] game_action {"slot":1,"min":50}
 challenge_giovanni: talk
-giovanni: [setup_battle] game_action {"trainer":"TRAINER_LEADER_GIOVANNI","foes":["rhyhorn","dugtrio","nidoqueen","nidoking","rhydon"],"policy":"solo-recovery","foe_threats":[[27,45,36,126,59,0,0],[105,36,36,75,37,1,0],[71,41,41,84,42,0,0],[81,48,45,99,49,0,0],[27,52,41,140,69,0,0]]} => ViridianCity_Gym (2, 3) north time_limit_s 1800
+giovanni_branch: branch when option:use_mail_glitch=true { then: [giovanni_mail_glitch: battle => ViridianCity_Gym (2, 3) north]; else: [giovanni: [setup_battle] game_action {"trainer":"TRAINER_LEADER_GIOVANNI","foes":["rhyhorn","dugtrio","nidoqueen","nidoking","rhydon"],"policy":"solo-recovery","foe_threats":[[27,45,36,126,59,0,0],[105,36,36,75,37,1,0],[71,41,41,84,42,0,0],[81,48,45,99,49,0,0],[27,52,41,140,69,0,0]]} => ViridianCity_Gym (2, 3) north time_limit_s 1800] }
 retries 0
 postconditions:
 none
@@ -1450,10 +1450,10 @@ postconditions:
 none
 no repeat
 == autostory/plans/19.03-route22-rival.plan.json
-frlg 19.03-route22-rival from Route22 (34, 5) west: 2 game_action, 1 step
+frlg 19.03-route22-rival from Route22 (34, 5) west: 1 game_action, 1 step, 1 branch
 lead_lv49_for_rival_route22: [level] game_action {"slot":1,"min":49}
 rival_trigger: step west => Route22 (33, 5) west
-rival_route22: [setup_battle] game_action {"trainer":"TRAINER_RIVAL_ROUTE22_LATE_BULBASAUR","foes":["pidgeot","rhyhorn","gyarados","growlithe","alakazam","venusaur"],"policy":"goal-based-setup","setup_spa":2,"setup_accuracy":2,"setup_outspeed":true,"setup_guard_accuracy":true,"foe_threats":[[99,29,27,60,30,0,0],[35,46,30,126,59,0,0],[86,15,4,36,18,0,0],[67,0,1,50,25,0,0],[126,55,20,120,60,0,0],[105,69,20,156,78,0,0]]} => Route22 (33, 5) west time_limit_s 1800
+rival_route22_branch: branch when option:use_mail_glitch=true { then: [rival_route22_mail_glitch: battle => Route22 (33, 5) west]; else: [rival_route22: [setup_battle] game_action {"trainer":"TRAINER_RIVAL_ROUTE22_LATE_BULBASAUR","foes":["pidgeot","rhyhorn","gyarados","growlithe","alakazam","venusaur"],"policy":"goal-based-setup","setup_spa":2,"setup_accuracy":2,"setup_outspeed":true,"setup_guard_accuracy":true,"foe_threats":[[99,29,27,60,30,0,0],[35,46,30,126,59,0,0],[86,15,4,36,18,0,0],[67,0,1,50,25,0,0],[126,55,20,120,60,0,0],[105,69,20,156,78,0,0]]} => Route22 (33, 5) west time_limit_s 1800] }
 retries 0
 postconditions:
 none
@@ -1620,37 +1620,26 @@ postconditions:
 none
 no repeat
 == autostory/plans/20.01-indigo-prep-shop.plan.json
-frlg 20.01-indigo-prep-shop from IndigoPlateau_PokemonCenter_1F (13, 12) north: 7 route, 9 game_action
-indigo_outside: [walk] route to IndigoPlateau_Exterior (11, 7) south
-fly_celadon: [fly] game_action {"town":"CeladonCity","slot":4} => CeladonCity (48, 12) south
-below_store_lift: [walk] route to CeladonCity_DepartmentStore_1F (6, 2) north
-lift_to_5f: [lift_floor] game_action {"from":"1F","to":"5F"} => CeladonCity_DepartmentStore_5F (6, 2) south
-x_items_clerk: [run] route to CeladonCity_DepartmentStore_5F (3, 7) west
-top_up_league_x_items_sell: [mart_sell] game_action {"item":"nugget","quantity":2}
-top_up_league_x_items: [mart] game_action {"map":"CeladonCity_DepartmentStore_5F","items":[{"item":"x-special","quantity":15},{"item":"x-speed","quantity":5},{"item":"x-accuracy","quantity":3},{"item":"guard-spec","quantity":2}],"if_affordable":true}
-below_5f_lift: [run] route to CeladonCity_DepartmentStore_5F (6, 2) north
-lift_to_1f: [lift_floor] game_action {"from":"5F","to":"1F"} => CeladonCity_DepartmentStore_1F (6, 2) south
-out_of_store: [run] route to CeladonCity (11, 15) south
-fly_indigo: [fly] game_action {"town":"IndigoPlateau","slot":4} => IndigoPlateau_Exterior (11, 7) south
-enter_indigo_center: [walk] route to IndigoPlateau_PokemonCenter_1F (5, 4) west
+frlg 20.01-indigo-prep-shop from IndigoPlateau_PokemonCenter_1F (13, 12) north: 3 branch, 1 route, 1 game_action
+indigo_outside_branch: branch when option:use_mail_glitch=true { then: []; else: [indigo_outside: [walk] route to IndigoPlateau_Exterior (11, 7) south; fly_celadon: [fly] game_action {"town":"CeladonCity","slot":4} => CeladonCity (48, 12) south; below_store_lift: [walk] route to CeladonCity_DepartmentStore_1F (6, 2) north; lift_to_5f: [lift_floor] game_action {"from":"1F","to":"5F"} => CeladonCity_DepartmentStore_5F (6, 2) south; x_items_clerk: [run] route to CeladonCity_DepartmentStore_5F (3, 7) west; top_up_league_x_items_sell: [mart_sell] game_action {"item":"nugget","quantity":2}; top_up_league_x_items: [mart] game_action {"map":"CeladonCity_DepartmentStore_5F","items":[{"item":"x-special","quantity":15},{"item":"x-speed","quantity":5},{"item":"x-accuracy","quantity":3},{"item":"guard-spec","quantity":2}],"if_affordable":true}; below_5f_lift: [run] route to CeladonCity_DepartmentStore_5F (6, 2) north; lift_to_1f: [lift_floor] game_action {"from":"5F","to":"1F"} => CeladonCity_DepartmentStore_1F (6, 2) south; out_of_store: [run] route to CeladonCity (11, 15) south; fly_indigo: [fly] game_action {"town":"IndigoPlateau","slot":4} => IndigoPlateau_Exterior (11, 7) south; enter_indigo_center: [walk] route to IndigoPlateau_PokemonCenter_1F (5, 4) west] }
 indigo_mart_clerk: [walk] route to IndigoPlateau_PokemonCenter_1F (2, 7) west
-buy_full_restores_sell: [mart_sell] game_action {"item":"nugget","quantity":4}
+buy_full_restores_sell_branch: branch when option:use_mail_glitch=true { then: []; else: [buy_full_restores_sell: [mart_sell] game_action {"item":"nugget","quantity":4}] }
 buy_full_restores: [mart] game_action {"map":"IndigoPlateau_PokemonCenter_1F","items":[{"item":"full-restore","quantity":13}],"if_affordable":true}
-buy_full_heals: [mart] game_action {"map":"IndigoPlateau_PokemonCenter_1F","items":[{"item":"full-heal","quantity":4}],"if_affordable":true}
+buy_full_heals_branch: branch when option:use_mail_glitch=true { then: []; else: [buy_full_heals: [mart] game_action {"map":"IndigoPlateau_PokemonCenter_1F","items":[{"item":"full-heal","quantity":4}],"if_affordable":true}] }
 retries 0
 postconditions:
 none
 no repeat
 == autostory/plans/20.02-league-lorelei.plan.json
-frlg 20.02-league-lorelei from IndigoPlateau_PokemonCenter_1F (2, 7) west: 3 game_action, 3 route, 2 step, 2 scene, 1 talk
+frlg 20.02-league-lorelei from IndigoPlateau_PokemonCenter_1F (2, 7) west: 1 game_action, 2 branch, 3 route, 2 step, 2 scene, 1 talk
 lead_lv51_for_lorelei: [level] game_action {"slot":1,"min":51}
-top_up_before_lorelei: [league_top_up] game_action {"fight":"lorelei","max_hp":165,"full_if_unknown":true}
+top_up_before_lorelei_branch: branch when option:use_mail_glitch=true { then: []; else: [top_up_before_lorelei: [league_top_up] game_action {"fight":"lorelei","max_hp":165,"full_if_unknown":true}] }
 below_league_door: [run] route to IndigoPlateau_PokemonCenter_1F (4, 2) north
 league_door: step north
 enter_loreleis_room: scene => PokemonLeague_LoreleisRoom (6, 7) north
 before_lorelei: [run] route to PokemonLeague_LoreleisRoom (6, 6) north
 challenge_lorelei: talk
-lorelei: [setup_battle] game_action {"trainer":"TRAINER_ELITE_FOUR_LORELEI","foes":["dewgong","cloyster","slowbro","jynx","lapras"],"policy":"budgeted-setup","setup_spa":6,"setup_accuracy":0,"setup_outspeed":false,"setup_guard_accuracy":false,"max_full_restores":1,"max_elixirs":0,"reserve_moves":["blizzard"],"foe_threats":[[93,17,10,37,30,0,0],[91,0,0,0,12,0,0,0,1],[45,21,7,49,24,0,0],[110,22,10,48,24,0,0],[94,28,12,62,31,0,0]],"foe_stats":[[103,119,171],[203,72,127],[135,103,176],[59,135,150],[107,123,220]]} => PokemonLeague_LoreleisRoom (6, 6) north time_limit_s 1800
+lorelei_branch: branch when option:use_mail_glitch=true { then: [lorelei_mail_glitch: battle => PokemonLeague_LoreleisRoom (6, 6) north]; else: [lorelei: [setup_battle] game_action {"trainer":"TRAINER_ELITE_FOUR_LORELEI","foes":["dewgong","cloyster","slowbro","jynx","lapras"],"policy":"budgeted-setup","setup_spa":6,"setup_accuracy":0,"setup_outspeed":false,"setup_guard_accuracy":false,"max_full_restores":1,"max_elixirs":0,"reserve_moves":["blizzard"],"foe_threats":[[93,17,10,37,30,0,0],[91,0,0,0,12,0,0,0,1],[45,21,7,49,24,0,0],[110,22,10,48,24,0,0],[94,28,12,62,31,0,0]],"foe_stats":[[103,119,171],[203,72,127],[135,103,176],[59,135,150],[107,123,220]]} => PokemonLeague_LoreleisRoom (6, 6) north time_limit_s 1800] }
 below_loreleis_door: [run] route to PokemonLeague_LoreleisRoom (6, 3) north
 loreleis_door: step north
 enter_brunos_room: scene => PokemonLeague_BrunosRoom (6, 7) north
@@ -1659,12 +1648,12 @@ postconditions:
 none
 no repeat
 == autostory/plans/20.03-league-bruno.plan.json
-frlg 20.03-league-bruno from PokemonLeague_BrunosRoom (6, 7) north: 3 game_action, 2 route, 1 talk, 1 step, 1 scene
+frlg 20.03-league-bruno from PokemonLeague_BrunosRoom (6, 7) north: 1 game_action, 2 branch, 2 route, 1 talk, 1 step, 1 scene
 lead_lv52_for_bruno: [level] game_action {"slot":1,"min":52}
-top_up_before_bruno: [league_top_up] game_action {"fight":"bruno","max_hp":165}
+top_up_before_bruno_branch: branch when option:use_mail_glitch=true { then: []; else: [top_up_before_bruno: [league_top_up] game_action {"fight":"bruno","max_hp":165}] }
 before_bruno: [run] route to PokemonLeague_BrunosRoom (6, 6) north
 challenge_bruno: talk
-bruno: [setup_battle] game_action {"trainer":"TRAINER_ELITE_FOUR_BRUNO","foes":["onix","hitmonchan","hitmonlee","onix","machamp"],"policy":"budgeted-setup","setup_spa":2,"setup_accuracy":0,"setup_outspeed":true,"setup_guard_accuracy":false,"max_full_restores":2,"max_elixirs":0,"reserve_moves":["blizzard"],"setup_target_torrent":false,"foe_threats":[[81,26,16,63,31,0,0,0],[101,43,24,108,54,0,0],[113,54,44,114,57,0,0],[96,33,33,69,34,0,0],[83,0,4,150,75,0,0]],"foe_stats":[[183,72,112],[104,137,131],[77,137,131],[194,75,118],[111,117,183]]} => PokemonLeague_BrunosRoom (6, 6) north time_limit_s 1800
+bruno_branch: branch when option:use_mail_glitch=true { then: [bruno_mail_glitch: battle => PokemonLeague_BrunosRoom (6, 6) north]; else: [bruno: [setup_battle] game_action {"trainer":"TRAINER_ELITE_FOUR_BRUNO","foes":["onix","hitmonchan","hitmonlee","onix","machamp"],"policy":"budgeted-setup","setup_spa":2,"setup_accuracy":0,"setup_outspeed":true,"setup_guard_accuracy":false,"max_full_restores":2,"max_elixirs":0,"reserve_moves":["blizzard"],"setup_target_torrent":false,"foe_threats":[[81,26,16,63,31,0,0,0],[101,43,24,108,54,0,0],[113,54,44,114,57,0,0],[96,33,33,69,34,0,0],[83,0,4,150,75,0,0]],"foe_stats":[[183,72,112],[104,137,131],[77,137,131],[194,75,118],[111,117,183]]} => PokemonLeague_BrunosRoom (6, 6) north time_limit_s 1800] }
 below_brunos_door: [run] route to PokemonLeague_BrunosRoom (6, 3) north
 brunos_door: step north
 enter_agathas_room: scene => PokemonLeague_AgathasRoom (6, 7) north
@@ -1673,12 +1662,12 @@ postconditions:
 none
 no repeat
 == autostory/plans/20.04-league-agatha.plan.json
-frlg 20.04-league-agatha from PokemonLeague_AgathasRoom (6, 7) north: 3 game_action, 2 route, 1 talk, 1 step, 1 scene
+frlg 20.04-league-agatha from PokemonLeague_AgathasRoom (6, 7) north: 1 game_action, 2 branch, 2 route, 1 talk, 1 step, 1 scene
 lead_lv53_for_agatha: [level] game_action {"slot":1,"min":53}
-top_up_before_agatha: [league_top_up] game_action {"fight":"agatha","max_hp":165}
+top_up_before_agatha_branch: branch when option:use_mail_glitch=true { then: []; else: [top_up_before_agatha: [league_top_up] game_action {"fight":"agatha","max_hp":165}] }
 before_agatha: [run] route to PokemonLeague_AgathasRoom (6, 6) north
 challenge_agatha: talk
-agatha: [setup_battle] game_action {"trainer":"TRAINER_ELITE_FOUR_AGATHA","foes":["gengar","golbat","haunter","arbok","gengar"],"policy":"budgeted-setup","setup_spa":3,"setup_accuracy":0,"setup_outspeed":true,"setup_guard_accuracy":false,"max_full_restores":1,"max_elixirs":0,"reserve_moves":["blizzard"],"setup_torrent_power":false,"foe_threats":[[126,0,3,60,30,0,0],[129,28,17,60,30,0,0],[108,0,0,0,41,0,0],[111,51,31,108,54,0,0],[150,40,24,84,42,0,0]],"foe_stats":[[86,102,145],[96,91,161],[68,86,126],[108,110,150],[92,109,155]]} => PokemonLeague_AgathasRoom (6, 6) north time_limit_s 1800
+agatha_branch: branch when option:use_mail_glitch=true { then: [agatha_mail_glitch: battle => PokemonLeague_AgathasRoom (6, 6) north]; else: [agatha: [setup_battle] game_action {"trainer":"TRAINER_ELITE_FOUR_AGATHA","foes":["gengar","golbat","haunter","arbok","gengar"],"policy":"budgeted-setup","setup_spa":3,"setup_accuracy":0,"setup_outspeed":true,"setup_guard_accuracy":false,"max_full_restores":1,"max_elixirs":0,"reserve_moves":["blizzard"],"setup_torrent_power":false,"foe_threats":[[126,0,3,60,30,0,0],[129,28,17,60,30,0,0],[108,0,0,0,41,0,0],[111,51,31,108,54,0,0],[150,40,24,84,42,0,0]],"foe_stats":[[86,102,145],[96,91,161],[68,86,126],[108,110,150],[92,109,155]]} => PokemonLeague_AgathasRoom (6, 6) north time_limit_s 1800] }
 below_agathas_door: [run] route to PokemonLeague_AgathasRoom (6, 3) north
 agathas_door: step north
 lances_corridor: scene => PokemonLeague_LancesRoom (6, 10) north
@@ -1687,23 +1676,23 @@ postconditions:
 none
 no repeat
 == autostory/plans/20.05-league-lance.plan.json
-frlg 20.05-league-lance from PokemonLeague_LancesRoom (6, 10) north: 3 game_action, 2 route, 1 talk
+frlg 20.05-league-lance from PokemonLeague_LancesRoom (6, 10) north: 1 game_action, 2 branch, 2 route, 1 talk
 lead_lv54_for_lance: [level] game_action {"slot":1,"min":54}
-top_up_before_lance: [league_top_up] game_action {"fight":"lance","max_hp":168}
+top_up_before_lance_branch: branch when option:use_mail_glitch=true { then: [elixir_before_lance: [use_item] game_action {"item":"elixir","target_slot":1,"if_held":true}]; else: [top_up_before_lance: [league_top_up] game_action {"fight":"lance","max_hp":168}] }
 before_lance: [run] route to PokemonLeague_LancesRoom (6, 9) north
 challenge_lance: talk
-lance: [setup_battle] game_action {"trainer":"TRAINER_ELITE_FOUR_LANCE","foes":["gyarados","dragonair","dragonair","aerodactyl","dragonite"],"policy":"budgeted-setup","setup_spa":2,"setup_accuracy":1,"setup_outspeed":false,"setup_guard_accuracy":false,"max_full_restores":2,"max_elixirs":0,"foe_threats":[[112,40,31,40,80,0,0],[96,40,16,78,53,0,0],[96,0,0,0,53,0,0],[173,41,41,84,67,0,0],[107,56,19,126,98,0,0]],"foe_stats":[[110,119,189],[91,96,146],[91,96,146],[106,109,178],[137,157,197]]} => PokemonLeague_LancesRoom (6, 9) north time_limit_s 1800
+lance_branch: branch when option:use_mail_glitch=true { then: [lance_mail_glitch: battle => PokemonLeague_LancesRoom (6, 9) north]; else: [lance: [setup_battle] game_action {"trainer":"TRAINER_ELITE_FOUR_LANCE","foes":["gyarados","dragonair","dragonair","aerodactyl","dragonite"],"policy":"budgeted-setup","setup_spa":2,"setup_accuracy":1,"setup_outspeed":false,"setup_guard_accuracy":false,"max_full_restores":2,"max_elixirs":0,"foe_threats":[[112,40,31,40,80,0,0],[96,40,16,78,53,0,0],[96,0,0,0,53,0,0],[173,41,41,84,67,0,0],[107,56,19,126,98,0,0]],"foe_stats":[[110,119,189],[91,96,146],[91,96,146],[106,109,178],[137,157,197]]} => PokemonLeague_LancesRoom (6, 9) north time_limit_s 1800] }
 below_champions_door: [run] route to PokemonLeague_LancesRoom (6, 6) north
 retries 0
 postconditions:
 none
 no repeat
 == autostory/plans/20.06-league-champion-hof.plan.json
-frlg 20.06-league-champion-hof from PokemonLeague_LancesRoom (6, 6) north: 4 game_action, 1 step
+frlg 20.06-league-champion-hof from PokemonLeague_LancesRoom (6, 6) north: 2 game_action, 2 branch, 1 step
 lead_lv55_for_champion: [level] game_action {"slot":1,"min":55}
-top_up_before_champion: [league_top_up] game_action {"fight":"champion","max_hp":171}
+top_up_before_champion_branch: branch when option:use_mail_glitch=true { then: []; else: [top_up_before_champion: [league_top_up] game_action {"fight":"champion","max_hp":171}] }
 champions_door: step north
-champion: [setup_battle] game_action {"trainer":"TRAINER_CHAMPION_FIRST_BULBASAUR","foes":["pidgeot","alakazam","rhydon","gyarados","arcanine","venusaur"],"policy":"budgeted-setup","setup_spa":2,"setup_accuracy":2,"setup_outspeed":true,"setup_guard_accuracy":true,"max_full_restores":4,"max_x_speeds":1,"max_guard_specs":1,"foe_threats":[[130,35,24,75,37,1,0,0],[159,70,64,144,72,0,0],[70,0,8,183,91,0,0],[118,44,43,96,48,0,0],[139,45,45,92,46,0,0,1],[125,194,182,396,198,0,0,0,0]],"foe_stats":[[111,105,185],[73,130,147],[147,76,211],[127,141,199],[121,108,199],[129,135,193]]} => PokemonLeague_ChampionsRoom (6, 9) north time_limit_s 1800
+champion_branch: branch when option:use_mail_glitch=true { then: [champion_mail_glitch: battle => PokemonLeague_ChampionsRoom (6, 9) north]; else: [champion: [setup_battle] game_action {"trainer":"TRAINER_CHAMPION_FIRST_BULBASAUR","foes":["pidgeot","alakazam","rhydon","gyarados","arcanine","venusaur"],"policy":"budgeted-setup","setup_spa":2,"setup_accuracy":2,"setup_outspeed":true,"setup_guard_accuracy":true,"max_full_restores":4,"max_x_speeds":1,"max_guard_specs":1,"foe_threats":[[130,35,24,75,37,1,0,0],[159,70,64,144,72,0,0],[70,0,8,183,91,0,0],[118,44,43,96,48,0,0],[139,45,45,92,46,0,0,1],[125,194,182,396,198,0,0,0,0]],"foe_stats":[[111,105,185],[73,130,147],[147,76,211],[127,141,199],[121,108,199],[129,135,193]]} => PokemonLeague_ChampionsRoom (6, 9) north time_limit_s 1800] }
 hall_of_fame: [hall_of_fame] game_action {} => PokemonLeague_HallOfFame (5, 4) north
 retries 0
 postconditions:

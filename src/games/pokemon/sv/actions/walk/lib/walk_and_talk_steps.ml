@@ -48,6 +48,8 @@ type game_steps = {
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
   read_orthworm : unit -> bool;
   read_gym_icon : unit -> Sv_readers.Minimap_gym_icon.icon option;
+  read_objective_marker : unit -> Sv_readers.Minimap_gym_icon.icon option;
+  read_wild_ball : unit -> bool;
   read_talk_menu : unit -> bool;
   move_to_lead_card : unit -> (unit, string) result;
   read_lead_fainted : unit -> bool option;
@@ -157,10 +159,21 @@ let battle_start_steps steps ~name =
   Battle_start.story_game_steps (battle_steps steps ~name)
     ~race:(race_story steps)
 
+(* On the way to a Titan: through its talk to its battle's menu, which ends
+   the path; a menu with a ball button is a wild battle, met as [wild] says. *)
+let titan_interrupt steps ~name ~by ~wild () =
+  match Battle_start.check_interrupt (battle_start_steps steps ~name) () with
+  | Ok Map_walk.Battle_started when steps.read_wild_ball () ->
+      Walk_wild_battle.check_interrupt (battle_steps steps ~name) ~wild
+        ~ride:(Walk.mounted by) ~expect_talk:false ()
+  | r -> r
+
 (* A walk that ends in a battle fights no wild one (Battle_start). *)
 let path_interrupt steps ~name ~by ~until ~wild ~expect_talk =
   if until = Some Walk.Battle then
     Battle_start.check_interrupt (battle_start_steps steps ~name)
+  else if until = Some Walk.Titan_battle then
+    titan_interrupt steps ~name ~by ~wild
   else
     Walk_wild_battle.check_interrupt (battle_steps steps ~name) ~wild
       ~ride:(Walk.mounted by) ~expect_talk
@@ -270,6 +283,16 @@ let push_toward steps ~stick:(x, y) ~hold_ms =
         [ Wire.press ~left_stick:s ~hold_ms ~cooldown_ms:0 [] ]
         ~stop:(fun (s : Story_walk.screen) -> not s.overworld)
 
+(* An end that pushes toward a minimap icon [read_icon] reads. *)
+let icon_push_steps steps ~name read_icon : Gym_icon_push.game_steps =
+  {
+    read_icon;
+    push = push_toward steps;
+    now = steps.now;
+    failed = failed ~name;
+    log = log steps ~name;
+  }
+
 let end_steps steps ~name ~wild : Walk_end.game_steps =
   {
     walk = walk_steps steps ~name;
@@ -282,11 +305,12 @@ let end_steps steps ~name ~wild : Walk_end.game_steps =
         failed = failed ~name;
         log = log steps ~name;
       };
-    gym_icon =
+    gym_icon = icon_push_steps steps ~name steps.read_gym_icon;
+    objective_marker =
       {
-        read_icon = steps.read_gym_icon;
-        push = push_toward steps;
-        now = steps.now;
+        marker = icon_push_steps steps ~name steps.read_objective_marker;
+        read_battle_slot = steps.read_battle_slot;
+        read_wild_battle = steps.read_wild_ball;
         failed = failed ~name;
         log = log steps ~name;
       };

@@ -35,29 +35,50 @@
         "why": "Blaine (5, 4)"
       },
       {
-        "id": "blaine",
-        "kind": "game_action",
-        "action": "setup_battle",
-        "time_limit_s": 1800,
-        "args": {
-          "trainer": "TRAINER_LEADER_BLAINE",
-          "foes": ["growlithe", "ponyta", "rapidash", "arcanine"],
-          "policy": "solo-recovery",
-          "foe_threats": [
-            [60, 21, 14, 44, 23, 0, 0],
-            [69, 23, 17, 50, 26, 0, 0],
-            [93, 25, 19, 54, 28, 0, 0],
-            [84, 39, 27, 84, 43, 0, 0]
-          ]
-        },
-        "declared_after": {
-          "map": "CinnabarIsland_Gym",
-          "tiles": [
-            [5, 5]
-          ],
-          "facing": "north"
-        },
-        "why": "Blaine (TRAINER_LEADER_BLAINE), fought by pokeguy's policy B (solo-recovery: cure and heal by safety, no setup; the doc's blaine row, foe_threats from its stats): Growlithe Lv42, Ponyta Lv40, Rapidash Lv42, Arcanine Lv47 (pokeguy: one Surf each, 1:21:44 to 1:23:09); then the VOLCANOBADGE and TM38 Fire Blast, read to the overworld with the battle's text"
+        "id": "blaine_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "blaine_mail_glitch",
+            "kind": "battle",
+            "declared_after": {
+              "map": "CinnabarIsland_Gym",
+              "tiles": [
+                [5, 5]
+              ],
+              "facing": "north"
+            },
+            "why": "Mail Glitch Lv 100 Lapras direct sweep of Blaine (TRAINER_LEADER_BLAINE): Growlithe Lv42, Ponyta Lv40, Rapidash Lv42, Arcanine Lv47; then the VOLCANOBADGE and TM38 Fire Blast."
+          }
+        ],
+        "else": [
+          {
+            "id": "blaine",
+            "kind": "game_action",
+            "action": "setup_battle",
+            "time_limit_s": 1800,
+            "args": {
+              "trainer": "TRAINER_LEADER_BLAINE",
+              "foes": ["growlithe", "ponyta", "rapidash", "arcanine"],
+              "policy": "solo-recovery",
+              "foe_threats": [
+                [60, 21, 14, 44, 23, 0, 0],
+                [69, 23, 17, 50, 26, 0, 0],
+                [93, 25, 19, 54, 28, 0, 0],
+                [84, 39, 27, 84, 43, 0, 0]
+              ]
+            },
+            "declared_after": {
+              "map": "CinnabarIsland_Gym",
+              "tiles": [
+                [5, 5]
+              ],
+              "facing": "north"
+            },
+            "why": "Blaine (TRAINER_LEADER_BLAINE), fought by pokeguy's policy B (solo-recovery: cure and heal by safety, no setup; the doc's blaine row, foe_threats from its stats): Growlithe Lv42, Ponyta Lv40, Rapidash Lv42, Arcanine Lv47 (pokeguy: one Surf each, 1:21:44 to 1:23:09); then the VOLCANOBADGE and TM38 Fire Blast, read to the overworld with the battle's text"
+          }
+        ]
       }
     ]
   }

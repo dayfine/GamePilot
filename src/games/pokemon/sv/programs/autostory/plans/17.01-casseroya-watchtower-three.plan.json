@@ -1,0 +1,92 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "PA 065, PokemonSV_AutoStory_Segment_27.cpp (checkpoint 65), move_from_glaseado_mountain_to_casseroya_watchtower3",
+    "notes": "Passed twice whole from its save (Scarlet, 2026-12-12, testing-4 unsaved and testing-5). From Great Tusk's ground flies to Glaseado Mountain Pokecenter and rides west down to Casseroya Watchtower No. 3, on the cliff over the bay the False Dragon Titan's icon lies in. The flypoint registers at the tower's foot only. Ends with the map's Fly here on it, which lands on the grass by the ladder (a Pokecenter's counter there would mean the wrong flypoint)."
+  },
+  "checkpoint": {
+    "id": "17.01-casseroya-watchtower-three",
+    "title": "Fly to Glaseado Mountain Pokecenter and ride to Casseroya Watchtower No. 3, registering its flypoint",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought or fled before the map opens",
+        "args": {}
+      },
+      {
+        "id": "fly_to_glaseado_mountain",
+        "kind": "fly",
+        "why": "to Glaseado Mountain Pokecenter, east of Casseroya Lake, where the fork's way to the Titan starts",
+        "args": {
+          "from": "great_tusk_ground",
+          "to": "glaseado_mountain_pokecenter"
+        }
+      },
+      {
+        "id": "ride_to_watchtower",
+        "kind": "walk",
+        "time_limit_s": 300,
+        "why": "west over the Pokecenter's snow, off its edge onto the grass under the cliff, and on west to the watchtower's foot, as the fork's two marker rides; the flypoint registers at the tower's foot, not on the grass round it; flees wild battles",
+        "args": {
+          "map": "medali_montenevera",
+          "by": "ride",
+          "start": [
+            805,
+            350
+          ],
+          "wild": "flee",
+          "route": [
+            {
+              "name": "snow_west",
+              "to": [
+                720,
+                362
+              ],
+              "radius": 12
+            },
+            {
+              "name": "under_cliff",
+              "to": [
+                645,
+                372
+              ],
+              "radius": 20
+            },
+            {
+              "name": "grass_west",
+              "to": [
+                585,
+                380
+              ],
+              "radius": 15
+            },
+            {
+              "name": "watchtower",
+              "to": [
+                506,
+                395
+              ],
+              "radius": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "clear_wild_battle_at_tower",
+        "kind": "ensure_overworld",
+        "why": "a wild battle met at the tower (they are frequent on this grass) is ended before the map opens",
+        "args": {}
+      },
+      {
+        "id": "fly_to_watchtower",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "the map's Fly here on the flypoint under the player, as the fork ends this ride: the proof that the tower is registered (the player's own icon hides its feather, so the fly's icon snap cannot see it; the nearest other flypoint, the Pokecenter, is 117 px east at default zoom)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "PA 065-066, PokemonSV_AutoStory_Segment_27.cpp (checkpoints 65 and 66), move_from_casseroya_watchtower3_to_dondozo_titan, its first marker ride and the phone call on it",
+    "notes": "Draft: not yet passed whole (console A, Scarlet, 2026-12-12: 4 tries, then the capture card fell to 640x480 and stopped the work). The first drop off the tower's cliff starts Arven's call, whose scene moves the player to the lake's south shore; so it flies back and swims one straight 30 s leg at 264 deg, which ended at the islet's east shore with the Titan's marker on the minimap. Swim: about 7 map px/s (one 5 s sample)."
+  },
+  "checkpoint": {
+    "id": "17.02-swim-to-false-dragon-titan",
+    "title": "Swim from Casseroya Watchtower No. 3 to the water by the False Dragon Titan's islet",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is ended before the ride",
+        "args": {}
+      },
+      {
+        "id": "ride_off_cliff",
+        "kind": "walk",
+        "time_limit_s": 120,
+        "why": "past the tower's north side and straight off the cliff into the lake: Arven's call about the Titan starts as the player comes down to the water, and its scene sets the player on the lake's south shore; the hold outlasts the scene's black screen; flees wild battles",
+        "args": {
+          "by": "ride",
+          "wild": "flee",
+          "legs": [
+            [280, 2000],
+            [264, 16000]
+          ]
+        }
+      },
+      {
+        "id": "phone_call",
+        "kind": "mash_until_overworld",
+        "why": "A through Arven's call, as the fork's mash after its first marker ride stops on a dialog"
+      },
+      {
+        "id": "fly_to_watchtower",
+        "kind": "fly",
+        "why": "back to the tower from the south shore the call's scene left the player on: the certain start of the one straight swim",
+        "args": {
+          "from": "casseroya_lake_south_shore",
+          "to": "casseroya_watchtower_three"
+        }
+      },
+      {
+        "id": "ride_to_cliff",
+        "kind": "walk",
+        "time_limit_s": 120,
+        "why": "past the tower's north side and straight at the Titan's icon to the cliff's top, two unread legs; flees the grass's wild battles (a second battle right after a won one stopped a run)",
+        "args": {
+          "by": "ride",
+          "wild": "flee",
+          "legs": [
+            [280, 2000],
+            [264, 2500]
+          ]
+        }
+      },
+      {
+        "id": "swim_to_titan",
+        "kind": "walk",
+        "time_limit_s": 420,
+        "why": "one straight unread leg at the Titan's icon (264 deg): off the cliff, down to the water and on over it to stop about 100 map px east of the Titan's islet; ends with the Titan's objective marker on the minimap; wild battles (Chewtle crowd the water under the cliff and come back after a flee) are fought with Play Rough",
+        "args": {
+          "by": "ride",
+          "wild_move": 0,
+          "legs": [
+            [264, 30000]
+          ],
+          "end": "objective_marker_shown"
+        }
+      },
+      {
+        "id": "close_on_pin",
+        "kind": "walk",
+        "time_limit_s": 180,
+        "why": "on at the Titan's marker, read off the minimap as it rides, to stop at the marker on the islet where the checkpoint saves: a timed leg overshot the islet when the swim before it met no battle; wild battles are fought with Play Rough",
+        "args": {
+          "by": "ride",
+          "wild_move": 0,
+          "legs": [
+            [280, 500]
+          ],
+          "end": "objective_marker_near"
+        }
+      }
+    ]
+  }
+}

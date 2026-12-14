@@ -33,7 +33,9 @@ let no_overworld_text =
   Printf.sprintf "no overworld after %d presses of B." b_presses
 
 let back_to_overworld ?(battle_shown = fun () -> false) steps ~gap_ms =
-  let back s = s.overworld || battle_shown () in
+  (* The menu fades over the overworld: B is done only once it is gone, or
+     a press right after (Plus) lands on the menu. *)
+  let back s = (s.overworld && not s.menu_open) || battle_shown () in
   let rec go pressed =
     match wait_for steps ~timeout_ms:gap_ms back with
     | Some _ -> Ok ()

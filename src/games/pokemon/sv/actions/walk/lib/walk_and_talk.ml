@@ -34,7 +34,7 @@ let play_timed_sticks steps ~name ~by ~until ~wild moves =
       | [] -> ()
       | presses -> steps.submit presses);
       Ok ()
-  | Fight (Some _) | Flee ->
+  | Fight (Some _) | Flee | Abort ->
       Timed_sticks.play (timed_sticks_steps steps ~name ~by ~until ~wild) moves
 
 (* Only a mounted hold races: on foot, doors and ladders hide the map. *)
@@ -115,7 +115,16 @@ let walk_on steps ~name ~travel ~ends_on_foot
   let after : Walk.travel =
     match until with Some (Enter_door | Gym_icon_door _) -> On_foot | _ -> by
   in
-  let off = ends_on_foot && until <> Some Battle in
+  let off =
+    ends_on_foot
+    &&
+    match until with
+    | Some
+        (Battle | Titan_battle | Objective_marker_shown | Objective_marker_near)
+      ->
+        false
+    | _ -> true
+  in
   let last : Walk.travel = if off then On_foot else after in
   Travel_change.after_walk travel ~walked:after ~into:last
 

@@ -19,6 +19,8 @@
    ({!Sv_readers.Map_pokecenter_icons}); given [destination-marker], the
    minimap's destination marker ({!Sv_readers.Minimap_destination_marker});
    given [gym-icon], the minimap's Gym icon ({!Sv_readers.Minimap_gym_icon});
+   given [objective-marker], the minimap's objective marker
+   ({!Sv_readers.Minimap_objective_marker});
    given [fast-travel-icons], the map's
    fast-travel icons ({!Sv_readers.Map_fast_travel_icons}) with the Centers';
    given [ride], the main menu's ride row ({!Sv_readers.Ride_indicator}) and the dialog box
@@ -170,6 +172,10 @@ let () =
       print
         (Sv_readers.Minimap_gym_icon.probes ~picture:native
            ~template:(base Sv_readers.Minimap_gym_icon.template))
+  | [| _; "objective-marker" |] ->
+      print
+        (Sv_readers.Minimap_objective_marker.probes ~picture:native
+           ~template:(base Sv_readers.Minimap_objective_marker.template))
   | [| _; "fast-travel-icons" |] ->
       print
         (Sv_readers.Map_fast_travel_icons.probes ~picture:native

@@ -1,8 +1,5 @@
-module Walk_and_talk = Sv_walk.Walk_and_talk
-module Live_walk_and_talk = Sv_walk.Live_walk_and_talk
-module Overworld_menu = Sv_walk.Overworld_menu
+open Sv_walk
 module Star_barrage = Sv_actions.Star_barrage
-module Travel_change = Sv_walk.Travel_change
 
 let unsupported what =
   Error (Engine_run.Failure.cause ~repeats:true "unsupported" what)
@@ -25,10 +22,11 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
       | Talk_refusing_choice _ | Mart _ ) ->
       true
   | Talk -> true
-  | Save | Answer _ | Scene | Named_action _ | Game Opening_movie -> false
+  | Save | Answer _ | Scene | Named_action _ | Branch _ | Game Opening_movie ->
+      false
 
-let walks_and_talks (checkpoint : Sv_engine.Plan.checkpoint) =
-  List.exists is_walk_or_talk checkpoint.events
+let walks_and_talks (c : Sv_engine.Plan.checkpoint) =
+  List.exists is_walk_or_talk c.events
 
 (* The id of the checkpoint's last walk, which ends on foot. *)
 let last_walk (checkpoint : Sv_engine.Plan.checkpoint) =
@@ -242,7 +240,8 @@ let run_builtin ~save ~walk_and_talk ~travel (event : Sv_engine.Plan.event) =
   match event.kind with
   | Save -> save ()
   | Talk -> walk_and_talk (Walk_and_talk.talk ~name:event.id)
-  | Answer _ | Scene | Named_action _ | Game _ -> unsupported event.id
+  | Answer _ | Scene | Named_action _ | Branch _ | Game _ ->
+      unsupported event.id
 
 let game_actions ~options ~new_game ~change_settings ~map_tutorial ~pick_starter
     ~rescue_legendary =

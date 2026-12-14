@@ -1,4 +1,5 @@
-(* Overworld_menu.fly: the cursor moved in the route's pulses (no map window
+(* Overworld_menu.back_to_overworld waits out the main menu's fade.
+   Overworld_menu.fly: the cursor moved in the route's pulses (no map window
    reads here, so open loop; Map_pan's tests close the loop); the map's "Switching between Maps" tutorial page is
    closed with A before the region switch, as a press while it shows is
    dropped, and a page that never closes fails as map_failed; R is pressed
@@ -167,6 +168,44 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
     }
   in
   (steps, fun () -> List.rev !pressed)
+
+(* The main menu fades over the overworld after B: both read for a while.
+   back_to_overworld is done only once the menu is gone, so a Plus right after
+   does not land on it. [fading] is how many reads still show the menu. *)
+let test_back_waits_for_the_menu_to_fade _ =
+  let fading = ref 3 and reads = ref 0 in
+  let read_screen () : OM.screen =
+    incr reads;
+    let menu_open = !fading > 0 in
+    if menu_open then decr fading;
+    {
+      overworld = true;
+      menu_open;
+      map = Not_shown;
+      map_region = None;
+      place_menu = No_menu;
+      dialog = No_dialog;
+    }
+  in
+  let clock = ref 0. in
+  let steps : OM.game_steps =
+    {
+      read_screen;
+      read_pokecenter_icons = (fun () -> []);
+      read_fast_travel_icons = (fun () -> []);
+      read_map_window = (fun () -> None);
+      submit =
+        List.iter (function
+          | Wire.Wait { wait_ms } -> clock := !clock +. float_of_int wait_ms
+          | Wire.Press { hold_ms; cooldown_ms; _ } ->
+              clock := !clock +. float_of_int (hold_ms + cooldown_ms));
+      now = (fun () -> !clock);
+      failed = (fun code detail -> Engine_run.Failure.cause code detail);
+      log = ignore;
+    }
+  in
+  assert_that (OM.back_to_overworld steps ~gap_ms:800) is_ok;
+  assert_that !reads (equal_to ~printer:string_of_int 4)
 
 let south_pulse : Sv_rules.Fly_route.pulse =
   { stick = (0., -1.); hold_ms = 140 }
@@ -490,4 +529,6 @@ let () =
            >:: test_overlapping_after_tutorial;
            "no flypoint under the player fails"
            >:: test_no_overlapping_flypoint_fails;
+           "B back waits for the main menu to fade"
+           >:: test_back_waits_for_the_menu_to_fade;
          ])

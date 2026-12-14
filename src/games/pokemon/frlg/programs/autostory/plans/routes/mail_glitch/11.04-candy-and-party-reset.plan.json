@@ -1,0 +1,238 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Mail Glitch route: starts outside Celadon Dept. Store after Mail Glitch + supplies (52 Retro Mail, 3 Rare Candies, 8 Nuggets). Buys 50 more Retro Mail on 4F (~102 total), dupes 16 Nuggets and sells 18 (+$90k) to fund 4,000 Game Corner coins for TM24 Thunderbolt, dupes 75 Rare Candies (reserved exclusively for Silph Co. 7F Lapras Lv 25->100; starter stays uncandied), redeems TM24 Thunderbolt at the Prize Room TM clerk, deposits MIMIEN at Celadon PC to free slot 6 for Lapras, puts the Fly user in slot 4, and heals at Celadon Center's nurse (7, 4) north to match 15.01's start."
+  },
+  "checkpoint": {
+    "id": "11.04-candy-and-party-reset",
+    "title": "Dup Nuggets & 75 Rare Candies (for Lapras), buy TM24 Thunderbolt, deposit MIMIEN",
+    "start": {
+      "map": "CeladonCity",
+      "tiles": [
+        [11, 15]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "to_4f_clerk",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_dept_store_4f_clerk"
+          }
+        },
+        "why": "into Celadon Dept. Store and up to the 4F clerk"
+      },
+      {
+        "id": "sell_nuggets_for_mail",
+        "kind": "game_action",
+        "action": "mart_sell",
+        "args": {
+          "item": "nugget",
+          "quantity": 2
+        },
+        "why": "sell up to 2 Nuggets (+$10,000) to guarantee cash for 100 Retro Mail ($5,000)"
+      },
+      {
+        "id": "buy_retro_mail",
+        "kind": "game_action",
+        "action": "mart",
+        "args": {
+          "map": "CeladonCity_DepartmentStore_4F",
+          "items": [
+            {
+              "item": "retro-mail",
+              "quantity": 50
+            }
+          ]
+        },
+        "why": "buy 50 more Retro Mail (~102 total) to cover 16 Nugget dups + 75 Rare Candy dups for Lapras"
+      },
+      {
+        "id": "give_nugget",
+        "kind": "game_action",
+        "action": "give_bag_item",
+        "args": {
+          "item": "nugget",
+          "target_slot": 1
+        },
+        "why": "give MIMIEN (slot 1, glitched mail record holder) a Nugget to duplicate"
+      },
+      {
+        "id": "retro_mail_to_top_1",
+        "kind": "game_action",
+        "action": "move_item_to_top",
+        "args": {
+          "item": "retro-mail"
+        },
+        "why": "put Retro Mail on the Items pocket's top row for duplicate_item"
+      },
+      {
+        "id": "duplicate_nuggets",
+        "time_limit_s": 1200,
+        "kind": "game_action",
+        "action": "duplicate_item",
+        "args": {
+          "target_slot": 1,
+          "item": "nugget",
+          "count": 16,
+          "word": "ABRA"
+        },
+        "why": "duplicate 16 Nuggets (+$80,000) to fund 4,000 Game Corner coins for TM24 Thunderbolt"
+      },
+      {
+        "id": "sell_nuggets_for_coins",
+        "kind": "game_action",
+        "action": "mart_sell",
+        "args": {
+          "item": "nugget",
+          "quantity": 18,
+          "keep": 2
+        },
+        "why": "sell 18 Nuggets (+$90,000) right at the 4F clerk for 4,000 Game Corner coins ($80,000)"
+      },
+      {
+        "id": "give_rare_candy",
+        "kind": "game_action",
+        "action": "give_bag_item",
+        "args": {
+          "item": "rare-candy",
+          "target_slot": 1
+        },
+        "why": "swap MIMIEN's held Nugget for a seed Rare Candy to duplicate"
+      },
+      {
+        "id": "retro_mail_to_top_2",
+        "kind": "game_action",
+        "action": "move_item_to_top",
+        "args": {
+          "item": "retro-mail"
+        },
+        "why": "put Retro Mail on the Items pocket's top row for Rare Candy duplication"
+      },
+      {
+        "id": "duplicate_rare_candy",
+        "time_limit_s": 1800,
+        "kind": "game_action",
+        "action": "duplicate_item",
+        "args": {
+          "target_slot": 1,
+          "item": "rare-candy",
+          "count": 75,
+          "word": "ABRA"
+        },
+        "why": "duplicate 75 Rare Candies kept in bag for Silph 7F Lapras Lv 25->100 (starter stays uncandied)"
+      },
+      {
+        "id": "lead_starter",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "slot_a": 1,
+          "slot_b": 2
+        },
+        "why": "swap slot 2 (starter) into slot 1, moving MIMIEN to slot 2 so PC Deposit frees a party slot cleanly"
+      },
+      {
+        "id": "to_coins_clerk",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_game_corner_coins_clerk"
+          }
+        },
+        "why": "out of Celadon Dept. Store and east into the Game Corner to face the coins clerk"
+      },
+      {
+        "id": "buy_coins_for_thunderbolt",
+        "kind": "game_action",
+        "action": "buy_coins",
+        "args": {
+          "up_to": 4000
+        },
+        "skip_if": ["coins_at_least:4000"],
+        "why": "buy up to 4,000 coins ($80,000) for TM24 Thunderbolt (Lapras learns Ice Beam naturally at Lv 31)"
+      },
+      {
+        "id": "to_prize_tm_clerk",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeladonCity_GameCorner_PrizeRoom",
+            "tiles": [
+              [6, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "into the Game Corner Prize Room to face the TM clerk (6, 2) across the counter"
+      },
+      {
+        "id": "redeem_thunderbolt",
+        "kind": "game_action",
+        "action": "redeem_prize_mon",
+        "args": {
+          "slot": 2
+        },
+        "why": "redeem row 2 (TM24 Thunderbolt, 4,000 coins) from the Prize Room TM clerk"
+      },
+      {
+        "id": "to_celadon_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_center_pc"
+          }
+        },
+        "why": "from the Prize Room north to Celadon Center and up to the PC"
+      },
+      {
+        "id": "deposit_mimien",
+        "kind": "game_action",
+        "action": "pc",
+        "args": {
+          "do": "deposit",
+          "slot": 2,
+          "box": 1
+        },
+        "why": "deposit MIMIEN (slot 2, holds Rare Candy, no Mail) to open a free slot for Silph Co.'s Lapras"
+      },
+      {
+        "id": "flyer_slot4",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "knows": ["fly"],
+          "target_slot": 4
+        },
+        "why": "keep the Fly user in slot 4 for AutoStory's fly actions"
+      },
+      {
+        "id": "to_celadon_nurse",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_center_nurse"
+          }
+        },
+        "why": "walk from Celadon Center PC to the nurse (7, 4) north, 15.01-celadon-to-saffron's start"
+      },
+      {
+        "id": "heal_celadon",
+        "kind": "heal",
+        "why": "full HP and PP before heading to Saffron City and Silph Co."
+      }
+    ]
+  }
+}

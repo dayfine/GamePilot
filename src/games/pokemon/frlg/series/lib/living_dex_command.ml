@@ -30,8 +30,8 @@ let move_event ~intake_box moves =
       ("args", `Assoc args);
       ( "why",
         `String
-          "Move batch of Pokemon into living-dex Boxes 8-12 and holding Boxes \
-           1-2." );
+          "Move batch of Pokemon into living-dex Boxes 8-12 and 5-7 and \
+           holding Boxes 1-2." );
     ]
 
 let plan ~intake_box moves =
@@ -116,6 +116,14 @@ let run_one_batch ?cache_dir ~run_batch save entries chunk =
     Ok (Error code))
   else
     let* () = Census_cache.store ?dir:cache_dir save (L.to_census_json after) in
+    let* () =
+      Living_dex_file.keep
+        ?dir:(Dex_folder.of_census_dir cache_dir)
+        save
+        ~from:
+          (Printf.sprintf "living dex batch of %d move(s)" (List.length chunk))
+        after
+    in
     remove_pending pending;
     Ok (Ok after)
 
@@ -126,7 +134,7 @@ let log_batch batch_no chunk rest =
 
 let rec run_batches ?cache_dir ~size ~run_batch save entries batch_no = function
   | [] ->
-      say "all moves complete; Boxes 8-12 organized and Boxes 13-14 empty.";
+      say "all moves complete; Boxes 5-12 organized and Boxes 13-14 empty.";
       Ok 0
   | moves ->
       let chunk, rest = take size moves in

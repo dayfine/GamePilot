@@ -1,0 +1,82 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "PA 039, PokemonSV_AutoStory_Segment_18.cpp (checkpoint 39), sections 3 to 6",
+    "notes": "Passed once whole from its save (Scarlet, 2026-12-12, testing-7). Starts in Great Tusk's ground on the Asado Desert's west sand, the quest's marker on the minimap, where 16.01 ends. Rides south-west, a heading picked by hand from run frames, onto the track the Titan rolls round until it runs into the ride, then fights phase 1 with Azumarill. Where it differs: the fork rides laps of map markers; no reader finds the Titan in view yet."
+  },
+  "checkpoint": {
+    "id": "16.02-quaking-earth-titan",
+    "title": "The Quaking Earth Titan (Great Tusk), phase 1",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is ended before the ride",
+        "args": {}
+      },
+      {
+        "id": "ride_at_titan",
+        "kind": "walk",
+        "why": "south-west 10 s onto the track Great Tusk rolls round (it passed there on the ride's right, testing-6), then short legs back and forth across the track until it runs into the ride, as the fork waits for it on its lap; a wild battle (a ball button on its menu) is fought with Liquidation; the Titan's talk and its battle's menu end the legs",
+        "time_limit_s": 400,
+        "args": {
+          "by": "ride",
+          "wild_move": 1,
+          "legs": [
+            [226, 10000],
+            [316, 1200],
+            [136, 700],
+            [316, 700],
+            [136, 700],
+            [316, 700],
+            [136, 700],
+            [316, 700],
+            [136, 700],
+            [316, 700],
+            [136, 700],
+            [316, 700],
+            [136, 700],
+            [316, 700],
+            [136, 700],
+            [316, 700],
+            [136, 700],
+            [316, 700],
+            [136, 700],
+            [316, 700],
+            [136, 700],
+            [316, 700],
+            [136, 700],
+            [316, 700],
+            [136, 700],
+            [316, 700],
+            [136, 700],
+            [316, 700],
+            [136, 700],
+            [316, 700]
+          ],
+          "end": "titan_battle"
+        }
+      },
+      {
+        "id": "battle_great_tusk",
+        "kind": "titan_battle",
+        "why": "Great Tusk's first phase: Liquidation, then Aqua Jet, then Play Rough; never Belly Drum",
+        "time_limit_s": 600,
+        "args": {
+          "phases": 1,
+          "end": "overworld",
+          "moves": [1, 2, 0]
+        }
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld after the Titan runs off"
+      }
+    ]
+  }
+}
