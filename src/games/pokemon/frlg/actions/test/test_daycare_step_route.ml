@@ -71,7 +71,7 @@ let test_route () =
         | Error _ -> false)
 
 (* A fake: rides counted, and a box on the ride where step [box_at] falls. *)
-let fake ~box_at calls =
+let fake ?(door = true) ~box_at calls =
   let counted = ref 0 in
   let leg_steps (leg : R.leg) =
     counted := !counted + leg.tiles;
@@ -82,7 +82,10 @@ let fake ~box_at calls =
        (fun leg ->
          calls := "walk" :: !calls;
          ignore (leg_steps leg));
-     leave_house = (fun () -> calls := "leave" :: !calls);
+     leave_house =
+       (fun () ->
+         calls := "leave" :: !calls;
+         door);
      mount_bike = (fun () -> calls := "bike" :: !calls);
      ride =
        (fun leg ->
@@ -101,11 +104,15 @@ let test_walk () =
   let box = R.walk_route (fake ~box_at:250 calls) moves in
   check "every move" (List.length !calls = List.length moves);
   (match box with
-  | Some { steps_before; leg; tiles_in } ->
+  | Ok (Some { steps_before; leg; tiles_in }) ->
       check "box before its leg" (steps_before + tiles_in = 250);
       check "box on the last lap's south leg" (leg.direction = South)
-  | None -> check "box seen" false);
-  check "no box" (R.walk_route (fake ~box_at:0 (ref [])) moves = None)
+  | _ -> check "box seen" false);
+  check "no box" (R.walk_route (fake ~box_at:0 (ref [])) moves = Ok None);
+  let calls = ref [] in
+  check "no door fade fails"
+    (Result.is_error (R.walk_route (fake ~door:false ~box_at:0 calls) moves));
+  check "nothing after the door" (List.hd !calls = "leave")
 
 let () =
   test_legs ();

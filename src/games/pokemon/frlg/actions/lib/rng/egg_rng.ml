@@ -26,15 +26,18 @@ let prepare ~log (plan : P.plan) =
   | Error e ->
       log ("Egg RNG prep: " ^ e);
       false
-  | Ok moves ->
+  | Ok moves -> (
       if plan.prep_repel then (
         ignore (Roamer_repel.use ~log [ "max-repel" ] : string);
         Egg_presses.close_after_repel ());
       let steps =
         Daycare_step_route.live_game_steps ~log ~watch_box:plan.prep_repel
       in
-      let box = Daycare_step_route.walk_route steps moves in
-      (not plan.prep_repel) || Option.is_some box
+      match Daycare_step_route.walk_route steps moves with
+      | Error e ->
+          log ("Egg RNG prep: " ^ e);
+          false
+      | Ok box -> (not plan.prep_repel) || Option.is_some box)
 
 let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
     (target : P.target) =
@@ -102,7 +105,9 @@ let failure_code = function
 let message r =
   match r.end_ with
   | Prepared -> "Egg RNG: the step route walked since the drop-off; save next."
-  | Prep_failed -> "Egg RNG: the Max Repel's end never showed."
+  | Prep_failed ->
+      "Egg RNG: the step route went wrong, or the Max Repel's end never showed \
+       (see the log)."
   | Held_made -> "Egg RNG: held step taken (not verified); save next."
   | Shiny ->
       Printf.sprintf "Egg RNG: the egg hatched shiny (attempt %d)." r.attempts

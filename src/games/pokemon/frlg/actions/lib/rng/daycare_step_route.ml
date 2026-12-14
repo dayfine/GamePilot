@@ -76,7 +76,7 @@ type ride_report = { steps_before : int; leg : leg; tiles_in : int }
 
 type game_steps = {
   walk : leg -> unit;
-  leave_house : unit -> unit;
+  leave_house : unit -> bool;
   mount_bike : unit -> unit;
   ride : leg -> int option;
   log : string -> unit;
@@ -96,17 +96,19 @@ let report_box g ~steps_before leg tiles_in =
        (describe leg) tiles_in steps_before);
   Some { steps_before; leg; tiles_in }
 
+let no_door_fade =
+  "no door fade after the walk onto the mat: the house's taps were off, so the \
+   count is wrong"
+
 let do_move g ~steps_before = function
   | Walk leg ->
       g.walk leg;
-      None
-  | Leave_house ->
-      g.leave_house ();
-      None
+      Ok None
+  | Leave_house -> if g.leave_house () then Ok None else Error no_door_fade
   | Mount_bike ->
       g.mount_bike ();
-      None
-  | Ride leg -> Option.bind (g.ride leg) (report_box g ~steps_before leg)
+      Ok None
+  | Ride leg -> Ok (Option.bind (g.ride leg) (report_box g ~steps_before leg))
 
 let move_name = function
   | Walk leg -> "walk " ^ describe leg
@@ -114,18 +116,19 @@ let move_name = function
   | Leave_house -> "out of the house"
   | Mount_bike -> "on the bike"
 
+let rec walk_moves g ~n ~seen = function
+  | [] -> Ok seen
+  | m :: rest -> (
+      g.log (Printf.sprintf "Step route: %s, %d steps before." (move_name m) n);
+      match do_move g ~steps_before:n m with
+      | Error _ as e -> e
+      | Ok box ->
+          let seen = if seen = None then box else seen in
+          walk_moves g ~n:(n + move_steps m) ~seen rest)
+
 let walk_route g moves =
   g.log (Printf.sprintf "Step route: %d steps." (steps moves));
-  let _, first =
-    List.fold_left
-      (fun (n, seen) m ->
-        g.log
-          (Printf.sprintf "Step route: %s, %d steps before." (move_name m) n);
-        let box = do_move g ~steps_before:n m in
-        (n + move_steps m, if seen = None then box else seen))
-      (0, None) moves
-  in
-  first
+  walk_moves g ~n:0 ~seen:None moves
 
 (* Live timings, in ms. A wall leg is held [wall_extra_tiles] past its last
    tile, plus a turn; the bike's tile time is stretched by half, as its speed
@@ -133,6 +136,10 @@ let walk_route g moves =
 let wall_extra_tiles = 2
 let turn_ms = 300
 let leg_release_ms = 300
+
+(* On foot, a wall leg's last bump still runs this long after the release: a
+   turn tap sent sooner (300 ms) walked a tile on the console. *)
+let foot_settle_ms = 1000
 let box_clear_ms = 1500
 let walk_tile_ms = Grid_maps.Move_mechanics.frlg.walk.tile.across_ms
 
@@ -141,10 +148,10 @@ let bike_tile_ms =
   | Some bike -> bike.tile.across_ms * 3 / 2
   | None -> walk_tile_ms
 
-let wall_hold ~tile_ms leg =
+let wall_hold ?(cooldown_ms = leg_release_ms) ~tile_ms leg =
   M.hold
     ~hold_ms:((tile_ms * (leg.tiles + wall_extra_tiles)) + turn_ms)
-    ~cooldown_ms:leg_release_ms (M.dpad leg.direction)
+    ~cooldown_ms (M.dpad leg.direction)
 
 let foot_tap direction =
   let tap = Grid_maps.Move_mechanics.frlg.walk.tap in
@@ -159,8 +166,36 @@ let submit commands = ignore (Effects.submit commands : Wire.batch_done)
 
 let live_walk leg =
   submit
-    (if leg.to_wall then [ wall_hold ~tile_ms:walk_tile_ms leg ]
+    (if leg.to_wall then
+       [ wall_hold ~cooldown_ms:foot_settle_ms ~tile_ms:walk_tile_ms leg ]
      else tapped_leg leg)
+
+(* Down off the mat: the door's fade must start within [leave_hold_ms] and
+   [fade_late_ms] after; then the fade-in and the door's step out, as
+   {!Egg_presses.leave_day_care}. *)
+let leave_hold_ms = 1000
+let fade_late_ms = 500
+let leave_settle_ms = 3000
+
+let fade_seen () =
+  match
+    Effects.race
+      [ M.hold ~hold_ms:leave_hold_ms ~cooldown_ms:0 Wire.Down ]
+      ~stop:Frlg_overworld.Warp_wait.faded
+  with
+  | Effects.Stopped _ -> true
+  | Finished _ -> (
+      match
+        Effects.await ~timeout_ms:fade_late_ms Frlg_overworld.Warp_wait.faded
+      with
+      | Holds _ -> true
+      | Timeout -> false)
+
+let leave_house () =
+  let faded = Effects.with_probes Frlg_readers.Screen_facts.probes fade_seen in
+  if faded then
+    ignore (Effects.await ~timeout_ms:leave_settle_ms (fun _ -> false));
+  faded
 
 let bike_select_hold_ms = 200
 let bike_mount_ms = 1000
@@ -194,7 +229,7 @@ let watched_ride leg =
 let live_game_steps ~log ~watch_box =
   {
     walk = live_walk;
-    leave_house = (fun () -> submit Egg_presses.leave_day_care);
+    leave_house;
     mount_bike;
     ride =
       (if watch_box then watched_ride

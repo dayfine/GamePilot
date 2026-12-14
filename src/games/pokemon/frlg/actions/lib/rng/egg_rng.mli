@@ -26,7 +26,9 @@ type game_steps = {
 (** How {!run} ended. *)
 type end_ =
   | Prepared  (** 254 steps since the drop-off; the plan saves next. *)
-  | Prep_failed  (** The Max Repel's end never showed. *)
+  | Prep_failed
+      (** The step route went wrong (no door fade), or the Max Repel's end never
+          showed. *)
   | Held_made  (** The held step was taken; the plan saves next. *)
   | Shiny  (** The hatched egg shows the shiny star. *)
   | Not_shiny  (** Every pickup attempt hatched a plain Pokémon. *)
