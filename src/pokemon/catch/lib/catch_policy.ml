@@ -54,11 +54,7 @@ let survival_for_wall policy state =
    PokemonFRLG_AutoStoryBattlePolicy.cpp at half HP or less (its third item,
    a Hyper Potion, is left out). *)
 let medicine_hp_ratio = 0.5
-
-let held state name =
-  Option.value ~default:0 (List.assoc_opt name state.medicines_left) > 0
-
-let next_medicine policy state = List.find_opt (held state) policy.medicines
+let next_medicine policy state = List.find_opt (holds state) policy.medicines
 
 let medicine_command policy state =
   match (state.active_hp_ratio, next_medicine policy state) with
@@ -250,7 +246,7 @@ let revive_target policy state =
   List.find_map (fun f -> f policy state) [ chipper_to_revive; wall_to_revive ]
 
 let revive_command policy state =
-  match List.find_opt (held state) policy.revives with
+  match List.find_opt (holds state) policy.revives with
   | None -> None
   | Some item ->
       Option.map
@@ -268,11 +264,14 @@ let limit_command policy state =
          (Printf.sprintf "ball limit reached (%d)" policy.max_balls))
   else None
 
-(* Safety first; a member below its floor with no heal goes on below. *)
+(* Safety first; a member below its floor with no heal goes on below. A cure
+   for our member's status comes next, even with the foe asleep: a paralysed
+   member moves after the foe, and loses the turn its status move is due. *)
 let steps =
   [
     limit_command;
     survival_command;
+    Status_cure.command;
     revive_command;
     setup_command;
     heavy_chip_command;

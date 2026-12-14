@@ -13,6 +13,7 @@ type t = {
   active_hp_ratio : float option;
   foe_hp_ratio : float option;
   foe_status : foe_status option;
+  active_status : foe_status option;
   balls_thrown : int;
   fainted : int list;
   setup_uses_done : int;
@@ -38,6 +39,7 @@ let observed ~turn ~active_slot ~active_hp_ratio ~foe_hp_ratio ~foe_status
     active_hp_ratio;
     foe_hp_ratio;
     foe_status;
+    active_status = None;
     balls_thrown;
     fainted = [];
     setup_uses_done = 0;
@@ -54,6 +56,9 @@ let observed ~turn ~active_slot ~active_hp_ratio ~foe_hp_ratio ~foe_status
     largest_hit = [];
     ko_risk_spent = 0.0;
   }
+
+let holds state name =
+  Option.value ~default:0 (List.assoc_opt name state.medicines_left) > 0
 
 let is_fainted state slot = List.mem slot state.fainted
 let move_out state slot move_slot = List.mem (slot, move_slot) state.moves_out
@@ -105,6 +110,7 @@ type policy = {
   send_in_order : int list;
   heal_item : bool;
   medicines : string list;
+  status_cures : string list;
   revives : string list;
   heal_reserve : int option;
   lasting_status_move : int option;
@@ -130,6 +136,7 @@ let default_policy =
     send_in_order = [];
     heal_item = false;
     medicines = [];
+    status_cures = [];
     revives = [];
     heal_reserve = None;
     lasting_status_move = None;
