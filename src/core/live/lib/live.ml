@@ -50,9 +50,12 @@ let drain_lines q buf =
   Buffer.clear buf;
   Buffer.add_string buf (String.sub s consumed (String.length s - consumed))
 
+let rec retry_eintr f =
+  try f () with Unix.Unix_error (Unix.EINTR, _, _) -> retry_eintr f
+
 (* Reads what the socket has; [false] once the daemon closed it. *)
 let receive fd q buf chunk =
-  match Unix.recv fd chunk 0 recv_chunk [] with
+  match retry_eintr (fun () -> Unix.recv fd chunk 0 recv_chunk []) with
   | 0 ->
       push q (Session.Closed "daemon closed the connection");
       false
@@ -63,7 +66,7 @@ let receive fd q buf chunk =
 
 (* Waits for data, reporting [Idle] after [idle_poll_s] without any. *)
 let read_ready fd q buf chunk =
-  match Unix.select [ fd ] [] [] idle_poll_s with
+  match retry_eintr (fun () -> Unix.select [ fd ] [] [] idle_poll_s) with
   | [], _, _ ->
       push_idle q;
       true
@@ -81,8 +84,10 @@ let reader fd q stop =
 
 let rec send_all fd b off len =
   if len > 0 then
-    let n = Unix.send fd b off len [] in
-    send_all fd b (off + n) (len - n)
+    match retry_eintr (fun () -> Unix.send fd b off len []) with
+    | n -> send_all fd b (off + n) (len - n)
+    | exception Unix.Unix_error (e, _, _) ->
+        raise (Effects.Disconnected ("socket send: " ^ Unix.error_message e))
 
 type run_stop = { requested : unit -> bool; request : unit -> unit }
 
