@@ -109,6 +109,14 @@ let side_offsets ~where ~side args : (R.Egg_calibration.side, _) result =
 let default_rare_candies = 5
 let max_rare_candies = 999
 
+let rare_candies ~where args =
+  W.opt_int ~where ~default:default_rare_candies ~low:0 ~high:max_rare_candies
+    "rare_candies" args
+
+let hatch_steps ~where args =
+  W.opt_int ~where ~default:Egg_hatch_ride.default_max_steps ~low:1
+    ~high:max_prep_steps "max_steps" args
+
 (* ["held_save"]: the run's option (yes or no) before the plan's arg. *)
 let held_save ~where ~options args =
   match Run_options.find options "held_save" with
@@ -139,14 +147,8 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* prep_steps = prep_steps ~where ~after_prep args in
   let* prep_repel = J.bool_or ~where ~default:false "repel" args in
   let* held_save = held_save ~where ~options args in
-  let* rare_candies =
-    W.opt_int ~where ~default:default_rare_candies ~low:0 ~high:max_rare_candies
-      "rare_candies" args
-  in
-  let* hatch_steps =
-    W.opt_int ~where ~default:Egg_hatch_ride.default_max_steps ~low:1
-      ~high:max_prep_steps "max_steps" args
-  in
+  let* rare_candies = rare_candies ~where args in
+  let* hatch_steps = hatch_steps ~where args in
   let* sid = W.resolved_id ~where ~options ~fallback:fallback.sid "sid" args in
   let+ tid = W.resolved_id ~where ~options ~fallback:fallback.tid "tid" args in
   {
