@@ -71,4 +71,5 @@ val deposited_species :
 val picks_member : action:string -> Json_field.obj -> bool
 (** The action finds a member by its species in the party: its args name one
     ({!member_keys}) and it uses no field move ({!field_move_users}), or it is a
-    capture (which counts the party) or a PC deposit. *)
+    capture (which counts the party), a PC deposit, or an egg RNG (whose hatched
+    egg is the slot after the party's last). *)

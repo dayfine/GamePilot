@@ -14,7 +14,8 @@ val held_presses : Frlg_rng.Rng_timings.t -> Wire.command list
 
 val leave_day_care : Wire.command list
 (** Down held out of the Day Care house ([leave_pokecenter], without its fade
-    watch). *)
+    watch), then a wait for the fade-in and the door's step out, which the
+    fork's pond walk does not need to wait for. *)
 
 val close_after_repel : unit -> unit
 (** After the Max Repel is picked in the bag: A through its message, then B back

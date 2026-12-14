@@ -39,9 +39,14 @@ let held_presses (t : T.t) =
   ]
 
 (* leave_pokecenter holds down until the fade; this lets go after 1 s, before
-   the fade-in, so the door's own step out leaves the player below it. *)
+   the fade-in, so the door's own step out leaves the player below it. Then
+   2.5 s for the fade-in and that step: a walk sent sooner is dropped, and its
+   last turn north takes the player back in. *)
 let leave_hold_ms = 1000
-let leave_day_care = [ M.hold ~hold_ms:leave_hold_ms ~cooldown_ms:0 Wire.Down ]
+let leave_settle_ms = 2500
+
+let leave_day_care =
+  [ M.hold ~hold_ms:leave_hold_ms ~cooldown_ms:leave_settle_ms Wire.Down ]
 
 (* use_max_repel's mashes after the Max Repel is picked: A through "used the
    MAX REPEL", then B out of the bag and the start menu to the overworld. *)
