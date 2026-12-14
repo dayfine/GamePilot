@@ -27,20 +27,16 @@ type setup = {
       (** --full-party-read: read every member, the kept party unused. *)
 }
 
-exception Not_back of string
-(** The save could not be reloaded (raised by {!reload}). *)
-
 val reload :
   setup ->
   picture:Wire.box ->
   expectation:Switch.Initial_screen.expectation ->
   string ->
   (string -> unit) ->
-  unit
+  (unit, string) result
 (** Back to what the save holds for checkpoint [id]: its start state on mGBA; on
     the Switch, {!Switch.Initial_screen.check} against [expectation] over
-    [picture] followed by the soft reset. In the effect context; raises
-    {!Not_back}. *)
+    [picture] followed by the soft reset. In the effect context. *)
 
 val chain_plans :
   plan_dir:string ->
