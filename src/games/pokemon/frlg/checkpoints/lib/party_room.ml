@@ -209,6 +209,11 @@ let promised (p : Postconditions.t) =
 let plan acc (p : P.t) =
   let id = p.checkpoint.checkpoint_id in
   let step acc e = Result.bind acc (fun acc -> event id acc e) in
+  let events =
+    P.resolve_branches
+      ~flag_holds:(A.Skip_conditions.option_holds Run_options.none)
+      p.checkpoint.events
+  in
   Result.map
     (fun acc ->
       {
@@ -216,7 +221,7 @@ let plan acc (p : P.t) =
         scan_used =
           acc.scan_used @ promised (Postconditions.stated p.postconditions);
       })
-    (List.fold_left step (Ok acc) p.checkpoint.events)
+    (List.fold_left step (Ok acc) events)
 
 let chain_need plans =
   let step acc p = Result.bind acc (fun acc -> plan acc p) in

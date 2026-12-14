@@ -165,6 +165,7 @@ below_helix_fossil: wild battle, flash seen late: 2 variants, 0 fail
 below_helix_fossil: wild battle seen after a hold to a wall: 1 variants, 0 fail
 == autostory/plans/04.06-mega-kick-to-cerulean.plan.json
 mega_kick_tutor: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Route4 (48, 6) north, reckoned on Route4 (50, 4) north
+above_ledge: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on Route4 (62, 10) south, reckoned on Route4 (93, 8) south
 cerulean_entry: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on CeruleanCity (7, 20) east, reckoned on CeruleanCity (9, 20) east
 above_city_ledge: dropped turn tap: 3 variants, 0 fail
 cerulean_nurse: late warp fade: 1 variants, 0 fail
@@ -213,8 +214,10 @@ gym_below_luis: slow fade-in after every warp: 1 variants, 0 fail
 gym_below_luis: warp no-op once: 2 variants, 0 fail
 gym_below_luis: warp no-op: 2 variants, 0 fail
 gym_below_luis: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on CeruleanCity_Gym (8, 16) north, reckoned on CeruleanCity_Gym (9, 13) north
+gym_west_walkway [then]: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeruleanCity_Gym (4, 13) south, not the target
 gym_west_walkway: dropped turn tap: 1 variants, 0 fail
 below_misty_platform: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on CeruleanCity_Gym (12, 7) north, not the target
+beside_misty [then]: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on CeruleanCity_Gym (9, 6) north, not the target
 beside_misty: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on CeruleanCity_Gym (9, 6) north, not the target
 gym_way_out: dropped turn tap: 3 variants, 1 fail; first: turn tap 1: FAILED: on CeruleanCity_Gym (9, 8) east, reckoned on CeruleanCity_Gym (9, 13) east
 cerulean_nurse_2: late warp fade: 1 variants, 0 fail
@@ -222,7 +225,32 @@ cerulean_nurse_2: slow fade-in after every warp: 1 variants, 0 fail
 cerulean_nurse_2: warp no-op once: 2 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 cerulean_nurse_2: warp no-op: 2 variants, 0 fail
 cerulean_nurse_2: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+below_rival: late warp fade: 1 variants, 0 fail
+below_rival: slow fade-in after every warp: 1 variants, 0 fail
+below_rival: warp no-op once: 1 variants, 0 fail
+below_rival: warp no-op: 1 variants, 0 fail
+below_rival: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on CeruleanCity (21, 12) north, reckoned on CeruleanCity (23, 7) north
 == autostory/plans/05.02c-cerulean-rival.plan.json
+route4_razor_leaf_patch: wild battle: 1 variants, 0 fail
+route4_razor_leaf_patch: wild battle, flash missed: 1 variants, 0 fail
+route4_razor_leaf_patch: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: on CeruleanCity (7, 28) west, reckoned on Route4 (86, 16) west
+route4_razor_leaf_patch: wild battle, flash seen late: 1 variants, 0 fail
+cerulean_east_wall: dropped turn tap: 2 variants, 0 fail
+cerulean_nurse_pre: late warp fade: 1 variants, 0 fail
+cerulean_nurse_pre: slow fade-in after every warp: 1 variants, 0 fail
+cerulean_nurse_pre: warp no-op once: 1 variants, 0 fail
+cerulean_nurse_pre: warp no-op: 1 variants, 0 fail
+cerulean_nurse_pre: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+cerulean_mart_clerk: late warp fade: 1 variants, 0 fail
+cerulean_mart_clerk: slow fade-in after every warp: 1 variants, 0 fail
+cerulean_mart_clerk: warp no-op once: 2 variants, 0 fail
+cerulean_mart_clerk: warp no-op: 2 variants, 0 fail
+cerulean_mart_clerk: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+back_below_rival: late warp fade: 1 variants, 0 fail
+back_below_rival: slow fade-in after every warp: 1 variants, 0 fail
+back_below_rival: warp no-op once: 1 variants, 0 fail
+back_below_rival: warp no-op: 1 variants, 0 fail
+back_below_rival: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: leg_blocked: north: a message at every hold; no sign on the maps is ahead: off the route
 below_cerulean_ledge: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on CeruleanCity (23, 15) south, reckoned on CeruleanCity (25, 21) south
 cerulean_sign_anchor: dropped turn tap: 1 variants, 0 fail
 cerulean_nurse: late warp fade: 1 variants, 0 fail
@@ -374,6 +402,11 @@ vermilion_nurse: warp no-op once: 1 variants, 0 fail
 vermilion_nurse: warp no-op: 1 variants, 0 fail
 vermilion_nurse: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == autostory/plans/06.02-vermilion-gym-puzzle.plan.json
+vermilion_center_out: late warp fade: 1 variants, 0 fail
+vermilion_center_out: slow fade-in after every warp: 1 variants, 0 fail
+vermilion_center_out: warp no-op once: 1 variants, 0 fail
+vermilion_center_out: warp no-op: 1 variants, 0 fail
+vermilion_center_out: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on VermilionCity (15, 8) south, not the target
 vermilion_east_lane: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on VermilionCity (26, 16) south, reckoned on VermilionCity (26, 18) south
 above_gym_tree: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (21, 22) south, reckoned on VermilionCity (19, 23) south
 gym_door: late warp fade: 1 variants, 0 fail
@@ -703,6 +736,11 @@ below_fly_woman: slow fade-in after every warp: 1 variants, 0 fail
 below_fly_woman: warp no-op once: 3 variants, 0 fail
 below_fly_woman: warp no-op: 3 variants, 0 fail
 below_fly_woman: dropped turn tap: 1 variants, 0 fail
+outside_fly_house: late warp fade: 1 variants, 0 fail
+outside_fly_house: slow fade-in after every warp: 1 variants, 0 fail
+outside_fly_house: warp no-op once: 1 variants, 0 fail
+outside_fly_house: warp no-op: 1 variants, 0 fail
+outside_fly_house: dropped turn tap: 1 variants, 0 fail
 lavender_nurse: late warp fade: 1 variants, 0 fail
 lavender_nurse: slow fade-in after every warp: 1 variants, 0 fail
 lavender_nurse: warp no-op once: 1 variants, 0 fail
@@ -834,6 +872,12 @@ out_of_secret_house: warp no-op once: 1 variants, 0 fail
 out_of_secret_house: warp no-op: 1 variants, 0 fail
 out_of_secret_house: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == autostory/plans/12.01-fuchsia-gym-to-koga.plan.json
+center_northwest_corner: dropped turn tap: 2 variants, 0 fail
+west_of_east_ledge: late warp fade: 1 variants, 0 fail
+west_of_east_ledge: slow fade-in after every warp: 1 variants, 0 fail
+west_of_east_ledge: warp no-op once: 1 variants, 0 fail
+west_of_east_ledge: warp no-op: 1 variants, 0 fail
+west_of_east_ledge: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FuchsiaCity (25, 32) east, reckoned on FuchsiaCity (27, 32) east
 below_mart_tree: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FuchsiaCity (24, 25) north, reckoned on FuchsiaCity (24, 23) north
 fuchsia_mart_wall: late warp fade: 1 variants, 0 fail
 fuchsia_mart_wall: slow fade-in after every warp: 1 variants, 0 fail
@@ -1071,6 +1115,7 @@ to_corridor: warp no-op: 2 variants, 0 fail
 to_corridor: dropped turn tap: 3 variants, 0 fail
 to_card_key_ball: dropped turn tap: 1 variants, 0 fail
 == autostory/plans/16.03-silph-co-rival.plan.json
+north_of_5f_rocket: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SilphCo_5F (14, 20) west, reckoned on SilphCo_5F (12, 20) west
 to_3f_trainer: late warp fade: 1 variants, 0 fail
 to_3f_trainer: slow fade-in after every warp: 1 variants, 0 fail
 to_3f_trainer: warp no-op once: 3 variants, 0 fail
@@ -1202,6 +1247,11 @@ volcano_guard_approach: wild battle, flash missed: 2 variants, 2 fail; first: wi
 volcano_guard_approach: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Route23 (14, 62) north, reckoned on Route23 (12, 62) north
 volcano_guard_approach: wild battle, flash seen late: 2 variants, 2 fail; first: wild step 1 (Route23 (17, 67)): FAILED: on Route23 (12, 63) north, reckoned on Route23 (12, 62) north
 earth_guard_approach: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route23 (5, 38) north, reckoned on Route23 (5, 36) north
+== autostory/plans/19.06-victory-road-strength.plan.json
+cave_mouth: late warp fade: 1 variants, 0 fail
+cave_mouth: slow fade-in after every warp: 1 variants, 0 fail
+cave_mouth: warp no-op once: 1 variants, 0 fail
+cave_mouth: warp no-op: 1 variants, 0 fail
 == autostory/plans/19.07a-victory-road-1f.plan.json
 behind_boulder_1: wild battle: 4 variants, 0 fail
 behind_boulder_1: wild battle, flash missed: 4 variants, 2 fail; first: wild step 1 (VictoryRoad_1F (10, 20)): FAILED: on VictoryRoad_1F (12, 18) east, reckoned on VictoryRoad_1F (7, 17) east
@@ -3655,12 +3705,12 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
-== wild battle: 1670 variants, 137 fail, on 74 route events
-== wild battle, flash missed: 1670 variants, 1163 fail, on 188 route events
-== late warp fade: 410 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 410 variants, 0 fail, on 0 route events
-== warp no-op once: 572 variants, 41 fail, on 32 route events
-== warp no-op: 572 variants, 0 fail, on 0 route events
-== dropped turn tap: 2127 variants, 987 fail, on 634 route events
-== wild battle, flash seen late: 1021 variants, 140 fail, on 52 route events
+== wild battle: 1671 variants, 137 fail, on 74 route events
+== wild battle, flash missed: 1671 variants, 1163 fail, on 188 route events
+== late warp fade: 418 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 418 variants, 0 fail, on 0 route events
+== warp no-op once: 581 variants, 41 fail, on 32 route events
+== warp no-op: 581 variants, 0 fail, on 0 route events
+== dropped turn tap: 2160 variants, 1006 fail, on 645 route events
+== wild battle, flash seen late: 1022 variants, 140 fail, on 52 route events
 == wild battle seen after a hold to a wall: 318 variants, 66 fail, on 44 route events

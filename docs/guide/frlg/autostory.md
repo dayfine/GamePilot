@@ -1,11 +1,12 @@
 # AutoStory
 
-Plays FireRed's story from a new game to Lavender Town's Pokemon Center: Oak's Lab and Squirtle,
-the Boulder Badge, Mt. Moon, the Cascade Badge, Bill, the S.S. Anne, the Thunder Badge and Rock
-Tunnel. Its checkpoints are the fork's FRLG AutoStory plans, ported one at a time.
+Plays FireRed's story from a new game through the Champion and the Hall of Fame. Its checkpoints
+are ported from the fork's FRLG AutoStory plans.
 
-So far only the checkpoints listed under "What happens" are here; the ones between them need
-actions GamePilot does not have yet (see "Known limits"), so a run cannot yet go end to end.
+The default route picks Squirtle; Charmander and Bulbasaur are supported via `--options starter=...`.
+With `--options use_mail_glitch=true` (the default), the run uses the Celadon Mail Glitch and a
+Lv 100 Lapras after the Safari Zone (pass `use_mail_glitch=false` with Squirtle for the glitchless
+Blastoise route).
 
 <!-- generated:backends -->
 Runs on: mGBA.
@@ -149,7 +150,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: ccd7a32cde5f -->
+<!-- plans: aba013b3ab5a -->
 <!-- /generated -->
 
 ## When it stops
@@ -261,9 +262,6 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 
 ## Known limits
 
-- Only part of the story is ported: the checkpoints between the listed ones need the Viridian shop,
-  teaching moves, the Mt. Moon fossil, the Nugget Bridge 10x farm (`05.04`), the Vermilion Gym's
-  trash cans, the fork's mart, grind and capture arguments, and the PC deposit of the gift.
 - A step into a trainer's line takes one tile and does not watch for the trainer: the fork steps
   up to three tiles until the trainer sees the player (`trainer_line`), or waits for a trainer who
   looks around (`trainer_wait`).

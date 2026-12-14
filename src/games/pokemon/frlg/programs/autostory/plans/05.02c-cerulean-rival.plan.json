@@ -24,6 +24,139 @@
     },
     "events": [
       {
+        "id": "bulbasaur_razor_leaf_prep_branch",
+        "kind": "branch",
+        "when": "option:starter=bulbasaur",
+        "then": [
+          {
+            "id": "route4_razor_leaf_patch",
+            "kind": "route",
+            "action": "run",
+            "args": {
+              "target": {
+                "map": "Route4",
+                "tiles": [
+                  [86, 16]
+                ],
+                "facing": "west"
+              }
+            },
+            "why": "west to Route 4 grass to finish Lv21->Lv22 for Razor Leaf"
+          },
+          {
+            "id": "learn_razor_leaf",
+            "kind": "game_action",
+            "action": "grind",
+            "time_limit_s": 1200,
+            "args": {
+              "slot": 1,
+              "level": 22,
+              "encounters": 10,
+              "pace": "west",
+              "heal_every": 99,
+              "round": true
+            },
+            "why": "finish Lv21->Lv22 so Ivysaur learns Razor Leaf (replaces Growl) before Cerulean Rival"
+          },
+          {
+            "id": "cerulean_road",
+            "kind": "route",
+            "action": "run",
+            "args": {
+              "target": {
+                "map": "Route4",
+                "tiles": [
+                  [94, 11]
+                ],
+                "facing": "east"
+              }
+            },
+            "why": "align on Route 4 row 11 before crossing into Cerulean City"
+          },
+          {
+            "id": "cerulean_east_wall",
+            "kind": "route",
+            "action": "run",
+            "args": {
+              "target": {
+                "map": "CeruleanCity",
+                "tiles": [
+                  [26, 21]
+                ],
+                "facing": "east"
+              }
+            },
+            "why": "run east to the Pokecenter sign wall (26, 21)"
+          },
+          {
+            "id": "cerulean_nurse_pre",
+            "kind": "route",
+            "action": "run",
+            "args": {
+              "target": {
+                "map": "CeruleanCity_PokemonCenter_1F",
+                "tiles": [
+                  [7, 4]
+                ],
+                "facing": "north"
+              }
+            },
+            "why": "into Cerulean Center to heal"
+          },
+          {
+            "id": "heal_cerulean_pre",
+            "kind": "heal",
+            "why": "full HP and PP before Cerulean Rival"
+          },
+          {
+            "id": "cerulean_mart_clerk",
+            "kind": "route",
+            "action": "run",
+            "args": {
+              "target": {
+                "map": "CeruleanCity_Mart",
+                "tiles": [
+                  [4, 3]
+                ],
+                "facing": "west"
+              }
+            },
+            "why": "south to Cerulean Mart to buy Super Potions AFTER Route 4 so none are spent on wilds"
+          },
+          {
+            "id": "buy_super_potions",
+            "kind": "game_action",
+            "action": "mart",
+            "args": {
+              "map": "CeruleanCity_Mart",
+              "items": [
+                {
+                  "item": "super-potion",
+                  "quantity": 4
+                }
+              ]
+            },
+            "why": "buy 4 Super Potions ($2800) for Cerulean Rival and Nugget Bridge"
+          },
+          {
+            "id": "back_below_rival",
+            "kind": "route",
+            "action": "run",
+            "args": {
+              "target": {
+                "map": "CeruleanCity",
+                "tiles": [
+                  [23, 7]
+                ],
+                "facing": "north"
+              }
+            },
+            "why": "north to (23, 7) below Cerulean Rival trigger"
+          }
+        ],
+        "why": "Bulbasaur finishes Lv 22 Razor Leaf on Route 4 and buys Super Potions before Cerulean Rival"
+      },
+      {
         "id": "rival_trigger",
         "kind": "step",
         "args": {

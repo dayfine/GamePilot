@@ -37,6 +37,33 @@
         "why": "into the Gym, up column 9 to row 13, short of Luis"
       },
       {
+        "id": "swimmer_luis_branch",
+        "kind": "branch",
+        "when": "option:starter=bulbasaur",
+        "then": [
+          {
+            "id": "luis_line",
+            "kind": "step",
+            "args": {
+              "direction": "north"
+            },
+            "why": "onto (9, 12), in Swimmer Luis sight (10, 12 facing west)"
+          },
+          {
+            "id": "swimmer_luis",
+            "kind": "battle",
+            "declared_after": {
+              "map": "CeruleanCity_Gym",
+              "tiles": [
+                [9, 12]
+              ],
+              "facing": "north"
+            },
+            "why": "Swimmer Luis: Horsea Lv16 and Shellder Lv16 (+616 EXP, Water types swept by Vine Whip)"
+          }
+        ]
+      },
+      {
         "id": "gym_west_walkway",
         "kind": "route",
         "action": "run",
@@ -79,6 +106,33 @@
           ]
         },
         "why": "not_using_planner_route: tap west 3 to (9, 7) below Misty's platform so beside_misty starts from a known tile"
+      },
+      {
+        "id": "picnicker_diana_branch",
+        "kind": "branch",
+        "when": "option:starter=bulbasaur",
+        "then": [
+          {
+            "id": "diana_line",
+            "kind": "step",
+            "args": {
+              "direction": "west"
+            },
+            "why": "onto (8, 7), in Picnicker Diana sight (4, 7 facing east, sight 4)"
+          },
+          {
+            "id": "picnicker_diana",
+            "kind": "battle",
+            "declared_after": {
+              "map": "CeruleanCity_Gym",
+              "tiles": [
+                [8, 7]
+              ],
+              "facing": "west"
+            },
+            "why": "Picnicker Diana: Goldeen Lv19 (+451 EXP, Water type swept by Vine Whip)"
+          }
+        ]
       },
       {
         "id": "beside_misty",
@@ -148,32 +202,41 @@
         "why": "full HP"
       },
       {
-        "id": "teach_water_pulse",
-        "kind": "game_action",
-        "action": "teach",
-        "skip_if": ["option:starter=bulbasaur"],
-        "args": {
-          "item": "tm03",
-          "move": "water-pulse",
-          "slot": 1,
-          "keep": ["withdraw", "water-gun", "bubble", "bite", "mega-kick", "dig", "surf"]
-        },
-        "why": "TM03 Water Pulse in place of Tackle"
-      },
-      {
-        "id": "below_rival",
-        "kind": "route",
-        "action": "run",
-        "args": {
-          "target": {
-            "map": "CeruleanCity",
-            "tiles": [
-              [23, 7]
-            ],
-            "facing": "north"
+        "id": "after_misty_branch",
+        "kind": "branch",
+        "when": "option:starter=charmander",
+        "then": [],
+        "else": [
+          {
+            "id": "teach_water_pulse",
+            "kind": "game_action",
+            "action": "teach",
+            "skip_if": ["option:starter=bulbasaur"],
+            "args": {
+              "item": "tm03",
+              "move": "water-pulse",
+              "slot": 1,
+              "keep": ["withdraw", "water-gun", "bubble", "bite", "mega-kick", "dig", "surf"]
+            },
+            "why": "TM03 Water Pulse in place of Tackle"
+          },
+          {
+            "id": "below_rival",
+            "kind": "route",
+            "action": "run",
+            "args": {
+              "target": {
+                "map": "CeruleanCity",
+                "tiles": [
+                  [23, 7]
+                ],
+                "facing": "north"
+              }
+            },
+            "why": "north to below the Cerulean rival trigger"
           }
-        },
-        "why": "north to below the Cerulean rival trigger"
+        ],
+        "why": "Charmander already cleared Cerulean Rival before Misty and cannot learn Water Pulse; ends at Cerulean Center's nurse for 06.01c"
       }
     ]
   }

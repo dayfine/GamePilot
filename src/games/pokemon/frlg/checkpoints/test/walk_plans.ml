@@ -57,6 +57,7 @@ let menu_actions =
     "evolve_catch";
     "level";
     "league_top_up";
+    "teach";
   ]
 
 (* An item used from the bag: all but an Escape Rope leave the player where
