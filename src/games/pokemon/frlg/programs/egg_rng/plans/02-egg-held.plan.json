@@ -7,14 +7,14 @@
     "events": [
       {
         "id": "egg_held",
-        "time_limit_s": 600,
+        "time_limit_s": 7200,
         "kind": "game_action",
         "action": "egg_rng",
         "args": {
           "phase": "held",
           "compatibility": "low"
         },
-        "why": "The fork's held calibration (Egg_held_phase): searches the seed table for the soonest shiny egg, resets, times the Down from 01's end (4, 6) onto the mat (the 255th step) and out of the door, and reads the Day Care man for an egg; no egg resets. The pond seed ID and the egg check that let it commit are not ported yet, so the phase stops there.",
+        "why": "The fork's held calibration (Egg_held_phase): each reset timed on the calibrations its histories pick, Down from 01's end (4, 6) onto the mat (the 255th step) and out, the man read for an egg (none resets), the pond seed ID, then back to the man, a save on the fork's commit rule (or only a log line with --options held_save=no), the egg taken, hatched on the lap and searched. Ends when the egg confirms the held frame after the commit.",
         "declared_after": {
           "map": "FourIsland",
           "tiles": [

@@ -3468,7 +3468,7 @@ none
 no repeat
 == egg_rng/plans/02-egg-held.plan.json
 frlg 02-egg-held from (no start): 1 game_action, 1 route
-egg_held: [egg_rng] game_action {"phase":"held","compatibility":"low"} => FourIsland (12, 14) south time_limit_s 600
+egg_held: [egg_rng] game_action {"phase":"held","compatibility":"low"} => FourIsland (12, 14) south time_limit_s 7200
 to_daycare_man: [run] route to FourIsland (16, 14) north
 retries 0
 postconditions:
