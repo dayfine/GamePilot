@@ -3,7 +3,7 @@ module R = Frlg_rng
 module T = Frlg_rng.Rng_timings
 module W = Wild_rng_plan
 
-type phase = Prep | Held | Pickup
+type phase = Prep | Held | Pickup | Hatch
 
 type plan = {
   phase : phase;
@@ -22,6 +22,7 @@ type plan = {
   prep_steps : int;
   prep_repel : bool;
   after_prep : bool;
+  hatch_steps : int;
 }
 
 type target = { egg : R.Egg_target.t; held_timings : T.t; pickup_timings : T.t }
@@ -54,7 +55,9 @@ let phase ~where args =
   | "prep" -> Ok Prep
   | "held" -> Ok Held
   | "pickup" -> Ok Pickup
-  | other -> J.error "%sphase is %s, not prep, held or pickup" where other
+  | "hatch" -> Ok Hatch
+  | other ->
+      J.error "%sphase is %s, not prep, held, pickup or hatch" where other
 
 let compatibility ~where args =
   let* name = J.string_opt ~where "compatibility" args in
@@ -101,6 +104,10 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* after_prep = J.bool_or ~where ~default:false "after_prep" args in
   let* prep_steps = prep_steps ~where ~after_prep args in
   let* prep_repel = J.bool_or ~where ~default:false "repel" args in
+  let* hatch_steps =
+    W.opt_int ~where ~default:Egg_hatch_ride.default_max_steps ~low:1
+      ~high:max_prep_steps "max_steps" args
+  in
   let* sid = W.resolved_id ~where ~options ~fallback:fallback.sid "sid" args in
   let+ tid = W.resolved_id ~where ~options ~fallback:fallback.tid "tid" args in
   {
@@ -120,6 +127,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     prep_steps;
     prep_repel;
     after_prep;
+    hatch_steps;
   }
 
 let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)

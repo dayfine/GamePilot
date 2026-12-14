@@ -5,6 +5,8 @@ type game_steps = {
   make_held : unit -> unit;
   collect_egg : unit -> unit;
   hatch : unit -> bool;
+  has_egg : unit -> bool;
+  hatch_on_lap : int -> bool;
   shiny_at : int -> bool;
   log : string -> unit;
 }
@@ -17,6 +19,8 @@ type end_ =
   | Not_shiny
   | No_hatch
   | Party_full
+  | Hatched
+  | No_egg
 
 type outcome = { end_ : end_; attempts : int }
 
@@ -64,11 +68,16 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
     Menu_input.settle_back ~label:"egg rng pickup" ~log
   in
   let prepare () = prepare ~log plan in
+  let has_egg () =
+    List.mem (Some Party_species.egg) (Party_species.read_all ~log)
+  in
   {
     prepare;
     make_held;
     collect_egg;
     hatch = Egg_presses.hatch ~log;
+    has_egg;
+    hatch_on_lap = (fun max_steps -> Egg_hatch_ride.ride ~log ~max_steps);
     shiny_at = Wild_rng_steps.shiny_at ~log ~species:plan.species;
     log;
   }
@@ -102,13 +111,21 @@ let run steps (plan : P.plan) ~party =
   | P.Pickup when party >= Capture.party_size ->
       { end_ = Party_full; attempts = 0 }
   | P.Pickup -> run_pickups steps ~attempts:(max 1 plan.attempts) ~party
+  | P.Hatch ->
+      let end_ =
+        if not (steps.has_egg ()) then No_egg
+        else if steps.hatch_on_lap plan.hatch_steps then Hatched
+        else No_hatch
+      in
+      { end_; attempts = 1 }
 
 let failure_code = function
-  | Prepared | Held_made | Shiny -> None
+  | Prepared | Held_made | Shiny | Hatched -> None
   | Prep_failed -> Some "egg_rng_prep_failed"
   | Not_shiny -> Some "egg_rng_not_shiny"
   | No_hatch -> Some "egg_rng_no_hatch"
   | Party_full -> Some "egg_rng_party_full"
+  | No_egg -> Some "egg_rng_no_egg"
 
 let message r =
   match r.end_ with
@@ -120,5 +137,7 @@ let message r =
       Printf.sprintf "Egg RNG: the egg hatched shiny (attempt %d)." r.attempts
   | Not_shiny ->
       Printf.sprintf "Egg RNG: no shiny egg after %d attempt(s)." r.attempts
-  | No_hatch -> "Egg RNG: the egg did not hatch in 45 minutes."
+  | No_hatch -> "Egg RNG: the egg did not hatch in the ride's limit."
   | Party_full -> "Egg RNG: the party is full; the egg needs a slot."
+  | Hatched -> "Egg RNG: the egg hatched on the lap."
+  | No_egg -> "Egg RNG: no egg in the party to hatch."

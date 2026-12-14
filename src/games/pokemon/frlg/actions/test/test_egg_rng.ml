@@ -27,7 +27,11 @@ let test_decode () =
       check "switch seeds" (p.seeds = "rng_seeds_switch_fr_eng.json");
       check "egg species default" (p.species = "egg")
   | Error _ -> check "decode" false);
-  check "bad phase" (Result.is_error (decode {|{"phase": "hatch"}|}));
+  check "bad phase" (Result.is_error (decode {|{"phase": "boil"}|}));
+  (match decode {|{"phase": "hatch", "max_steps": 300}|} with
+  | Ok p ->
+      check "hatch steps" (p.phase = Egg_rng_plan.Hatch && p.hatch_steps = 300)
+  | Error _ -> check "hatch decodes" false);
   check "bad compatibility"
     (Result.is_error (decode {|{"phase": "held", "compatibility": "great"}|}));
   check "bad range"
@@ -78,7 +82,7 @@ let test_presses () =
       ()
   | _ -> check "pickup lead" false
 
-let fake ~hatches ~shiny_on calls =
+let fake ?(egg = true) ~hatches ~shiny_on calls =
   let attempt = ref 0 in
   ({
      prepare = (fun () -> true);
@@ -88,6 +92,11 @@ let fake ~hatches ~shiny_on calls =
          incr attempt;
          calls := "collect" :: !calls);
      hatch = (fun () -> hatches);
+     has_egg = (fun () -> egg);
+     hatch_on_lap =
+       (fun steps ->
+         calls := Printf.sprintf "lap %d" steps :: !calls;
+         hatches);
      shiny_at =
        (fun slot ->
          calls := Printf.sprintf "summary %d" slot :: !calls;
@@ -133,11 +142,38 @@ let test_run () =
       (fake ~hatches:true ~shiny_on:1 (ref []))
       (plan Pickup 3) ~party:6
   in
-  check "party full" (r.end_ = Egg_rng.Party_full)
+  check "party full" (r.end_ = Egg_rng.Party_full);
+  let hatch = { (plan Egg_rng_plan.Hatch 1) with hatch_steps = 7000 } in
+  let calls = ref [] in
+  let r = Egg_rng.run (fake ~hatches:true ~shiny_on:0 calls) hatch ~party:2 in
+  check "hatched" (r.end_ = Egg_rng.Hatched && !calls = [ "lap 7000" ]);
+  let r =
+    Egg_rng.run (fake ~hatches:false ~shiny_on:0 (ref [])) hatch ~party:2
+  in
+  check "no hatch on the lap" (r.end_ = Egg_rng.No_hatch);
+  let calls = ref [] in
+  let r =
+    Egg_rng.run (fake ~egg:false ~hatches:true ~shiny_on:0 calls) hatch ~party:2
+  in
+  check "no egg, no ride" (r.end_ = Egg_rng.No_egg && !calls = [])
+
+(* The hatch ride: east 2 from the man, then whole laps, ending back at the
+   lap's start. *)
+let test_hatch_legs () =
+  let legs = Egg_hatch_ride.legs ~max_steps:7000 in
+  let steps =
+    List.fold_left (fun n (l : Daycare_step_route.leg) -> n + l.tiles) 0 legs
+  in
+  check "hatch steps" (steps = 2 + (60 * 117));
+  check "back at the lap's start"
+    (Daycare_step_route.ends_at (16, 14) legs = (18, 14));
+  check "every leg to a wall"
+    (List.for_all (fun (l : Daycare_step_route.leg) -> l.to_wall) legs)
 
 let () =
   test_decode ();
   test_target ();
   test_presses ();
   test_run ();
+  test_hatch_legs ();
   print_endline "test_egg_rng: ok"

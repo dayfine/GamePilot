@@ -1,0 +1,101 @@
+(* GamePilot's own: the Day Care egg hatched on the step route's lap. *)
+
+module R = Daycare_step_route
+module M = Menu_input
+
+let man_to_lap = { R.direction = East; tiles = 2; to_wall = true }
+let lap_steps = List.fold_left (fun n (l : R.leg) -> n + l.tiles) 0 R.lap
+let default_max_steps = 7000
+
+let legs ~max_steps =
+  let laps = (max_steps - man_to_lap.tiles + lap_steps - 1) / lap_steps in
+  man_to_lap :: List.concat (List.init (max 0 laps) (fun _ -> R.lap))
+
+let oh = "Oh?"
+
+(* Live timings, in ms: the box's line printed, a box left up after a hold,
+   a sign's box cleared, and the hatch scene and nickname question mashed
+   through (the fork's hatch_daycare_egg mashes B 15 s). *)
+let text_ms = 1500
+let box_check_ms = 300
+let clear_ms = 1500
+let mash_ms = 15000
+
+type leg_end = Hatch | Rode
+
+let says_oh glyphs m =
+  match Frlg_text.Dialog_lines.pick glyphs 0 [ oh ] m with
+  | Read _ -> true
+  | No_match _ -> false
+
+let hatch_box glyphs =
+  match Effects.await ~timeout_ms:text_ms (says_oh glyphs) with
+  | Holds _ -> true
+  | Timeout -> false
+
+let submit commands = ignore (Effects.submit commands : Wire.batch_done)
+
+(* A box left up after the hold: the hatch's, or a sign's, cleared. *)
+let after_hold glyphs =
+  match
+    Effects.await ~timeout_ms:box_check_ms Frlg_readers.Dialog.dialog_up
+  with
+  | Timeout -> Rode
+  | Holds _ when hatch_box glyphs -> Hatch
+  | Holds _ ->
+      M.mash Wire.B clear_ms;
+      Rode
+
+(* The leg raced against a box: the hatch's "Oh?" ends the ride; another (a
+   sign bumped) is cleared and the leg held to its wall again. *)
+let ride_leg glyphs leg =
+  match Effects.race (R.ride_hold leg) ~stop:Frlg_readers.Dialog.dialog_up with
+  | Effects.Finished _ -> after_hold glyphs
+  | Stopped _ when hatch_box glyphs -> Hatch
+  | Stopped _ ->
+      M.mash Wire.B clear_ms;
+      submit (R.ride_hold leg);
+      after_hold glyphs
+
+let lap_legs = List.length R.lap
+
+let log_lap ~log ~steps k =
+  if k mod lap_legs = 1 then
+    log
+      (Printf.sprintf "Egg hatch: lap %d, %d steps ridden." (k / lap_legs) steps)
+
+let log_hatch ~log steps =
+  log (Printf.sprintf "Egg hatch: \"Oh?\" within %d steps ridden." steps)
+
+let log_none ~log steps =
+  log (Printf.sprintf "Egg hatch: no hatch in %d steps." steps)
+
+let rec ride_from ~log glyphs k steps = function
+  | [] ->
+      log_none ~log steps;
+      false
+  | (leg : R.leg) :: rest ->
+      log_lap ~log ~steps k;
+      let steps = steps + leg.tiles in
+      if ride_leg glyphs leg = Hatch then (
+        log_hatch ~log steps;
+        true)
+      else ride_from ~log glyphs (k + 1) steps rest
+
+let ride_legs ~log glyphs legs = ride_from ~log glyphs 0 0 legs
+
+let ride ~log ~max_steps =
+  let glyphs = Text_data.glyphs () in
+  match Frlg_text.Dialog_lines.probes glyphs [ oh ] with
+  | Error e ->
+      log ("Egg hatch: " ^ e);
+      false
+  | Ok text_probes ->
+      let hatched =
+        Effects.with_probes (Frlg_readers.Dialog.probes @ text_probes)
+          (fun () -> ride_legs ~log glyphs (legs ~max_steps))
+      in
+      if hatched then (
+        M.mash Wire.B mash_ms;
+        M.settle_back ~label:"egg hatch" ~log);
+      hatched

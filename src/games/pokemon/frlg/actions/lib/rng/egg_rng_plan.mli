@@ -13,6 +13,10 @@ type phase =
       (** That save, one step short of the egg roll: the timed step right from
           (28, 23) makes the egg; the plan rides to the man and saves. *)
   | Pickup  (** The save holds that egg: the timed talk takes it, then hatch. *)
+  | Hatch
+      (** The party holds an egg, at the man (16, 14) on the bike: ride the step
+          route's lap until it hatches ({!Egg_hatch_ride}). GamePilot's own,
+          untimed. *)
 
 type plan = {
   phase : phase;
@@ -38,6 +42,9 @@ type plan = {
   after_prep : bool;
       (** The prep starts at its own end (an earlier prep's save): it rides on,
           {!Daycare_step_route.route_on}. *)
+  hatch_steps : int;
+      (** The hatch phase's step limit ({!Egg_hatch_ride.default_max_steps}
+          unless the plan says). *)
 }
 (** Decoded arguments for one ["egg_rng"] action. *)
 
@@ -59,10 +66,10 @@ val decode :
   ?default_frame_model:string ->
   Json_field.obj ->
   (plan, Pokemon_engine.Failure.cause) result
-(** Decodes ["phase"] (["prep"], ["held"], ["pickup"]), ["compatibility"]
-    (default low), ["steps"], ["repel"] and ["after_prep"] (the prep's),
-    ["held_advances"] and ["pickup_advances"] ([[min, max]]), ["egg_species"],
-    and IDs, seeds, offsets and attempts as ["gift_rng"]. *)
+(** Decodes ["phase"], ["compatibility"] (default low), the prep's ["steps"],
+    ["repel"] and ["after_prep"], the hatch's ["max_steps"], the two
+    ["*_advances"] ([[min, max]]), ["egg_species"], and the rest as
+    ["gift_rng"]. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** The console's boot offset and seed shift. No learned in-game offset: the

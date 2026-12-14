@@ -19,6 +19,10 @@ type game_steps = {
   collect_egg : unit -> unit;
       (** Resets, times the talk that takes the egg, ends the man's lines. *)
   hatch : unit -> bool;  (** Rides until the egg hatches; [false] if not. *)
+  has_egg : unit -> bool;
+      (** The party's summaries show an egg ({!Party_species.egg}). *)
+  hatch_on_lap : int -> bool;
+      (** {!Egg_hatch_ride.ride} for at most that many steps. *)
   shiny_at : int -> bool;  (** Party slot (1-based) shows the shiny star. *)
   log : string -> unit;
 }
@@ -35,6 +39,8 @@ type end_ =
   | Not_shiny  (** Every pickup attempt hatched a plain Pokémon. *)
   | No_hatch  (** An egg did not hatch in the time limit. *)
   | Party_full  (** No party slot for the egg. *)
+  | Hatched  (** The hatch phase's egg hatched on the lap. *)
+  | No_egg  (** The hatch phase found no egg in the party. *)
 
 type outcome = { end_ : end_; attempts : int }
 (** How the run ended, after how many attempts. *)
@@ -49,13 +55,14 @@ val live_game_steps :
     {!Egg_presses}, and {!Wild_rng_steps.shiny_at}. *)
 
 val run : game_steps -> Egg_rng_plan.plan -> party:int -> outcome
-(** The prep: 254 steps. The held phase: one held step. The pickup phase: up to
-    the plan's attempts of a timed pickup and a hatch, until the egg in slot
+(** The hatch phase: an egg in the party, then the lap until it hatches. The
+    prep: 254 steps. The held phase: one held step. The pickup phase: up to the
+    plan's attempts of a timed pickup and a hatch, until the egg in slot
     [party + 1] is shiny. *)
 
 val failure_code : end_ -> string option
-(** [None] for {!Prepared}, {!Held_made} and {!Shiny}; a short code otherwise.
-*)
+(** [None] for {!Prepared}, {!Held_made}, {!Shiny} and {!Hatched}; a short code
+    otherwise. *)
 
 val message : outcome -> string
 (** One line for the log. *)

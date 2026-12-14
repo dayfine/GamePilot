@@ -71,6 +71,9 @@ val roll_leg : leg
 (** East 2 from the route's end (28, 23) to the mailbox (31, 23): its first step
     is the 255th, the egg roll. *)
 
+val ride_hold : leg -> Wire.command list
+(** The leg held on the bike past its last tile, to its wall. *)
+
 val after_roll : Wire.command list
 (** {!roll_leg} held to its wall on the bike: after the timed step, it leaves
     the player at (30, 23) facing east however far that step went. *)
