@@ -220,9 +220,9 @@ void reject_shadowed_bind(const std::string& address, std::uint16_t port) {
              reinterpret_cast<const char*>(&one), sizeof(one));
   if (::bind(probe, reinterpret_cast<const sockaddr*>(&probe_addr),
              sizeof(probe_addr)) != 0) {
-    throw std::runtime_error("cannot bind " + address + ":" +
-                             std::to_string(port) + " (" + other + ":" +
-                             std::to_string(port) + " already in use)");
+    throw AddressInUseError("cannot bind " + address + ":" +
+                            std::to_string(port) + " (" + other + ":" +
+                            std::to_string(port) + " already in use)");
   }
 }
 #endif
@@ -256,6 +256,14 @@ Socket listen_tcp(const std::string& address, std::uint16_t port) {
   const std::string where = address + ":" + std::to_string(port);
   if (::bind(socket, reinterpret_cast<const sockaddr*>(&bound),
              sizeof(bound)) != 0) {
+#ifdef _WIN32
+    const bool in_use = WSAGetLastError() == WSAEADDRINUSE;
+#else
+    const bool in_use = errno == EADDRINUSE;
+#endif
+    if (in_use) {
+      throw AddressInUseError("cannot bind " + where);
+    }
     throw std::runtime_error("cannot bind " + where);
   }
   if (::listen(socket, 8) != 0) {

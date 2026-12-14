@@ -381,6 +381,31 @@ void check_listen_no_shadow() {
   }
 }
 
+void check_listen_error_types() {
+  const Socket first = listen_tcp("127.0.0.1", 0);
+  const std::uint16_t port = local_port(first);
+  bool got_in_use = false;
+  try {
+    const Socket second = listen_tcp("127.0.0.1", port);
+    (void)second;
+  } catch (const AddressInUseError&) {
+    got_in_use = true;
+  }
+  CHECK(got_in_use);
+
+  bool got_bad_addr = false;
+  bool was_in_use = false;
+  try {
+    const Socket bad = listen_tcp("not-an-ip", 0);
+    (void)bad;
+  } catch (const AddressInUseError&) {
+    was_in_use = true;
+  } catch (const std::runtime_error&) {
+    got_bad_addr = true;
+  }
+  CHECK(got_bad_addr && !was_in_use);
+}
+
 }  // namespace
 
 int main() {
@@ -395,5 +420,6 @@ int main() {
   check_frame_stream();
   check_saved_frame_marks();
   check_listen_no_shadow();
+  check_listen_error_types();
   return TEST_RESULT();
 }
