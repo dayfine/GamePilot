@@ -203,13 +203,17 @@ type t = {
   wild : wild;  (** How a wild battle met on the walk ends. *)
   stay_centred : stay_centred option;
       (** Legs' holds checked against a corridor's centre; [None]: unchecked. *)
+  steer : bool;
+      (** A plan's ["steer": true] on legs: the camera's heading read once and
+          each leg's heading played with the stick from it, back to back, with
+          no camera turn. Default [false]: the camera turns to each leg. *)
 }
 (** A walk event's args. *)
 
 val default : t
 (** Each field neutral: on foot, no recenter, no legs, no end, a wild battle
-    fought with the cursor's move, no centre check. A walk is written as
-    [{ Walk_args.default with <the fields it sets> }]. *)
+    fought with the cursor's move, no centre check, no steer. A walk is written
+    as [{ Walk_args.default with <the fields it sets> }]. *)
 
 val travel_name : travel -> string
 (** ["on_foot"], ["ride"] or ["dash"], as a plan writes it. *)
