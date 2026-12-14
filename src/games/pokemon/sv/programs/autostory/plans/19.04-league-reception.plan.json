@@ -64,12 +64,13 @@
       },
       {
         "id": "after_interview",
-        "kind": "mash_until_overworld",
+        "kind": "mash_button",
         "args": {
           "button": "A",
-          "stop_on_overworld": true
+          "duration_ms": 25000,
+          "wait_ms": 500
         },
-        "why": "Rika's lines after the last answer run past 10 s (12-14): A until the overworld."
+        "why": "Rika's last lines run past 10 s; afterwards the player sits with no HUD (no overworld read until standing up), 12-14."
       },
       {
         "id": "stand_up",
@@ -81,6 +82,11 @@
           ]
         },
         "why": "fork: stand up"
+      },
+      {
+        "id": "overworld_after_standing",
+        "kind": "ensure_overworld",
+        "args": {}
       }
     ]
   }
