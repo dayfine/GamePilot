@@ -90,8 +90,8 @@ let party_unknown ~options (e : P.event) =
 
 (* What the event does to the boxes, by an allow-list: only kinds known to put
    no Pokémon in a box keep them (walks, travel, field moves, battles that
-   catch nothing, shops, heals, saves, menus). A talk, an answer or a scene may
-   hand over a gift or a trade; an in-game trade, a withdraw, a deposit with no
+   catch nothing, shops, heals, saves, menus, talks and scenes: a gift comes
+   through its own action, never a bare talk). An in-game trade, a withdraw, a deposit with no
    single "to" or an action not on the list may change any slot. *)
 let rec box_step ~options (e : P.event) =
   match e.kind with
@@ -101,9 +101,7 @@ let rec box_step ~options (e : P.event) =
       else Changes_box (e.id ^ ": a branch that may change the boxes")
   | Named_action args -> of_named ~options e args e.way
   | Game action -> of_pokemon_action e action
-  | Save -> Keeps_boxes
-  | Talk | Answer _ | Scene ->
-      Changes_box (e.id ^ ": a talk or scene may give a Pokémon")
+  | Save | Talk | Answer _ | Scene -> Keeps_boxes
 
 and step_of ~options (e : P.event) =
   match (box_step ~options e, e.kind) with
