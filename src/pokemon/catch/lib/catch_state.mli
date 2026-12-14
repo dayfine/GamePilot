@@ -4,15 +4,16 @@
     The command type intentionally omits a [Run] constructor so a catch policy
     can never flee from a target encounter. *)
 
-(** Observed major status condition on the wild foe. *)
+(** Observed major status condition of a Pokémon on the field: the wild foe's
+    ([foe_status]) or, in the same classes, our member's ([active_status]). *)
 type foe_status =
-  | Healthy  (** No major status condition is visible on the foe HUD. *)
-  | Asleep  (** Wild foe is currently asleep. *)
-  | Paralyzed  (** Wild foe is currently paralyzed. *)
+  | Healthy  (** No major status condition is visible on its HUD. *)
+  | Asleep  (** It is asleep. *)
+  | Paralyzed  (** It is paralyzed. *)
   | Other_status
-      (** Wild foe has another major status (Burn, Poison, Freeze), which FRLG's
-          reader cannot tell apart; poison and burn hurt it each turn, so the
-          policy does not chip it ({!Pokemon_catch.Foe_condition}). *)
+      (** Another major status (Burn, Poison, Freeze), which FRLG's reader
+          cannot tell apart. On the foe, poison and burn hurt it each turn, so
+          the policy does not chip it ({!Pokemon_catch.Foe_condition}). *)
 
 val is_statused : foe_status -> bool
 (** [true] when the wild foe has any non-{!Healthy} major status condition: a
@@ -239,7 +240,8 @@ type policy = {
       (** Status cures by name in the order preferred (e.g. Parlyz Heal, then
           Full Heal): while our member on the field has a major status, the
           first one held that cures it ({!Status_cure.cures}) is used on it,
-          after the survival heals and before anything else. [[]] cures nothing.
+          right after the turn and ball limits and the survival step (heal or
+          switch to the wall), before revives and the rest. [[]] cures nothing.
       *)
   revives : string list;
       (** Revives by name in the order preferred (Max Revive, then Revive): the
