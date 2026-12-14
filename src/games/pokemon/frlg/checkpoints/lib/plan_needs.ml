@@ -233,8 +233,15 @@ let evolve_catch ~options ~where args acc =
       |> Result.map_error (decode_error ~where)
       |> Result.map (fun m -> fst (List.fold_left step (acc, m) steps))
 
+(* The member the Day Care gives back comes into the party. *)
+let daycare_take ~where args acc =
+  Json_field.string ~where "species" args
+  |> Result.map (fun s -> bring [ s ] acc)
+
 let event ~options stocks acc (e : P.event) =
   match (e.kind, e.way) with
+  | Named_action args, Some "daycare_take" ->
+      daycare_take ~where:(e.id ^ ": ") args acc
   | Named_action args, Some "evolve_catch" ->
       evolve_catch ~options ~where:(e.id ^ ": ") args acc
   | Named_action a, Some "roamer_catch" when A.Roamer_catch_plan.banks a ->
