@@ -19,26 +19,21 @@
         "args": {}
       },
       {
-        "id": "off_the_slope",
+        "id": "at_corner",
         "kind": "walk",
-        "why": "The glide lands on a slope where the game refuses the ride (\"can't ride Koraidon here\", 12-14): 1.5 s on foot along the leg first.",
+        "why": "Walk to your corner (hand drive 12-14) on foot by the minimap, 4 px short of its edge: Koraidon mounts at (374, 465) and (375, 465) but is refused at (377, 465), where the slope starts (12-14). Starts at 15.02's landing (284-293, 477-480 read on 12-14), so a first read that fails cannot reuse the last run's corner and skip the walk.",
         "args": {
+          "map": "north_province_one_two",
           "by": "on_foot",
-          "legs": [
-            [79, 1500]
-          ]
-        }
-      },
-      {
-        "id": "ride_to_corner",
-        "kind": "walk",
-        "why": "the drive's ride (208.9-216.4 s): camera 79, stick straight on for 7.5 s; then two pushes at 130 deg (camera 95, stick 35 right) into the corner (220.8-222.1 s)",
-        "args": {
-          "by": "ride",
-          "legs": [
-            [79, 6800],
-            [130, 520]
-          ]
+          "wild": "flee",
+          "route": [
+            {
+              "name": "corner",
+              "to": [371, 465],
+              "radius": 4
+            }
+          ],
+          "start": [290, 478]
         }
       }
     ]

@@ -3,7 +3,7 @@
   "glides": [
     {
       "name": "lamp",
-      "plan": "15.03-glide-to-glaseado-trainer",
+      "plan": "15.02-glide-to-glaseado-trainer",
       "event": "lamp_glide",
       "camera": [
         [0, 159],
@@ -297,7 +297,9 @@
         [-0.05, 1.0, 62],
         [-0.1, 1.0, 66],
         [-0.05, 0.9, 14]
-      ]
+      ],
+      "console_turn_deg": 6,
+      "console_turn_why": "the plan's face 67 against the hand's 61: on console face 61 tracked 54 deg, 72 tracked 74, the corner-to-high-point line is 66 (12-14)"
     },
     {
       "name": "high_point",

@@ -12,7 +12,9 @@
    lamp glide with camera taps, the event with the stick alone; the hand's
    stick wavered by up to 40 deg around its line, the event holds it straight;
    the hand pressed a third B in the corner glide, the event two; the hand's B
-   presses ran 97 to 193 ms, the event's are 140 and 100. *)
+   presses ran 97 to 193 ms, the event's are 140 and 100. A glide whose face
+   was turned after console runs ([console_turn_deg], the corner's 6 deg) is
+   checked against the hand's track turned as much. *)
 
 open OUnit2
 module Glide = Sv_rules.Glide
@@ -144,6 +146,9 @@ type case = {
   sticks : Yojson.Safe.t;
 }
 
+(* The hand's camera turned by the case's console correction. *)
+let turned_camera ~deg camera = List.map (fun (t, h) -> (t, h +. deg)) camera
+
 let cases () =
   let open Yojson.Safe.Util in
   let point p =
@@ -158,7 +163,13 @@ let cases () =
            name = member "name" g |> to_string;
            plan = member "plan" g |> to_string;
            event = member "event" g |> to_string;
-           camera = member "camera" g |> to_list |> List.map point;
+           camera =
+             member "camera" g |> to_list |> List.map point
+             |> turned_camera
+                  ~deg:
+                    (match member "console_turn_deg" g with
+                    | `Null -> 0.
+                    | d -> to_number d);
            sticks = member "timed_sticks" g;
          })
 

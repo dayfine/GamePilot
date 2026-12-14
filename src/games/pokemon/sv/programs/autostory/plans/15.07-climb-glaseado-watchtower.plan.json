@@ -19,6 +19,12 @@
         "args": {}
       },
       {
+        "id": "fly_onto_tower",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "Fly onto the tower's flypoint (registered in 15.06) first: its landing is the walk to the ladder's fixed start, whatever a battle or a retry left (user, 12-14).",
+        "args": {}
+      },
+      {
         "id": "walk_to_ladder",
         "kind": "walk",
         "why": "the drive's walk from the fly's landing (591.6-592.6 s): camera 60, stick 12 deg right, 1.05 s",
@@ -30,22 +36,21 @@
         }
       },
       {
-        "id": "grab_ladder",
-        "kind": "press_button",
-        "why": "A at the ladder's foot grabs it (593.3 s)",
-        "args": {
-          "button": "A",
-          "count": 1,
-          "wait_ms": 300
-        }
-      },
-      {
-        "id": "climb",
+        "id": "find_ladder_and_climb",
         "kind": "walk",
-        "why": "up the ladder (593.7-605.1 s) onto the top",
+        "why": "The ladder takes the player only when walked into straight, within about half a step; A does nothing (12-14: the walk ended half a step right, A and the hold pushed the wall). Forward, then sideways half steps (150 ms) to offsets +1, -1, +2, -2, forward after each, then the drive's climb (593.7-605.1 s) onto the top.",
         "args": {
           "by": "on_foot",
           "sticks": [
+            [0, 1, 1200],
+            [1, 0, 150],
+            [0, 1, 1200],
+            [-1, 0, 300],
+            [0, 1, 1200],
+            [1, 0, 450],
+            [0, 1, 1200],
+            [-1, 0, 600],
+            [0, 1, 1200],
             [0, 1, 11400]
           ]
         }

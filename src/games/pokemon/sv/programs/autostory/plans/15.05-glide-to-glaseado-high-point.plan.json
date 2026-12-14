@@ -21,9 +21,9 @@
       {
         "id": "corner_glide",
         "kind": "glide",
-        "why": "the drive's glide (378.6-397.3 s): camera 69, stick 8 deg left on average, 18.7 s; its third B (1.4 s in) did nothing and is left out",
+        "why": "Corner (375, 465) to high point (570, 376) is a 66 deg track: face 61 tracked 54 deg (landed (560, 330)), face 72 tracked 74 deg (landed (590, 404), 12-14), so face 67.",
         "args": {
-          "face": 61,
+          "face": 67,
           "open_ms": 739,
           "total_ms": 18755
         }
@@ -35,13 +35,19 @@
         "args": {}
       },
       {
-        "id": "step_onto_high_point",
+        "id": "at_high_point",
         "kind": "walk",
-        "why": "the drive's nudges after landing (398.0-399.6 s), summed: 330 deg for 0.4 s, back from the edge",
+        "why": "Your landing by the raid den (hand drive 12-14) at (570, 376) by the minimap: fails here rather than gliding on from the wrong spot; radius 12, as the minimap reads jitter about 5 px (12-14: 574, 379 failed at 5).",
         "args": {
-          "by": "ride",
-          "legs": [
-            [330, 420]
+          "map": "north_province_one_two",
+          "by": "on_foot",
+          "wild": "flee",
+          "route": [
+            {
+              "name": "high_point",
+              "to": [570, 376],
+              "radius": 12
+            }
           ]
         }
       }
