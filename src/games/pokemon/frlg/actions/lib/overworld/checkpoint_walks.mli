@@ -27,6 +27,10 @@ val ensure_party_moves : Checkpoint_state.t -> unit
 (** Reads and caches the party's moves if not yet read (skipped on early Pallet
     Town maps where the party may be empty). *)
 
+val ensure_party_moves_if_overworld : Checkpoint_state.t -> unit
+(** Calls {!ensure_party_moves} when [party_moves] is empty and the screen shows
+    a quiet overworld (no fade, battle or dialog). *)
+
 val step :
   Checkpoint_state.t ->
   Pokemon_engine.Plan.event ->

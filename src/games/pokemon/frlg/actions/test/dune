@@ -573,3 +573,25 @@
   gamepilot.frlg_actions)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_league_party_moves)
+ (modules test_league_party_moves)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.pokemon_battle
+  gamepilot.pokemon_engine
+  gamepilot.run_options
+  gamepilot.frlg_readers
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_deriving.show)))
