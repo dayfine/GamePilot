@@ -20,18 +20,17 @@ let wait_black_over ~timeout_ms =
       | None -> Error "timed out waiting for overworld after black screen"
       | Some () -> Ok ())
 
-let openedgame_to_ingame ~log ~picture ?(post_wait_ms = default_post_wait_ms) ()
-    =
-  ignore (Effects.subscribe (B.probes ~picture) : string list);
+let wait_title_screen () =
+  match
+    H.wait_for ~timeout_ms:load_game_timeout_ms
+      (H.held clear_hold_ms is_not_black)
+  with
+  | Some () -> Ok ()
+  | None -> Error "timed out waiting for BDSP title screen"
+
+let enter_from_title ~log ~post_wait_ms () =
   log "Waiting for BDSP title screen...";
-  let* () =
-    match
-      H.wait_for ~timeout_ms:load_game_timeout_ms
-        (H.held clear_hold_ms is_not_black)
-    with
-    | Some () -> Ok ()
-    | None -> Error "timed out waiting for BDSP title screen"
-  in
+  let* () = wait_title_screen () in
   log "Mashing A to enter game...";
   P.mash Wire.A enter_game_mash_ms;
   log "Waiting for load fade into overworld...";
@@ -39,3 +38,7 @@ let openedgame_to_ingame ~log ~picture ?(post_wait_ms = default_post_wait_ms) ()
   log "Entered game! Waiting out grace period.";
   if post_wait_ms > 0 then P.wait post_wait_ms;
   Ok ()
+
+let openedgame_to_ingame ~log ~picture ?(post_wait_ms = default_post_wait_ms) ()
+    =
+  Effects.with_probes (B.probes ~picture) (enter_from_title ~log ~post_wait_ms)
