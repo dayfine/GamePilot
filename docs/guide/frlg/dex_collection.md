@@ -480,7 +480,7 @@ short (`[Census] 87 of 112 lines short of their wanted count`).
   never its number.
 - `--options census=reuse` trusts the kept census while it is fresh. A pass whose box changes
   are all deposits with a `"to"` into named slots updates the kept census and the living-dex
-  file; any other pass (a talk, a scene, a trade, a catch it does not deposit) marks them stale
+  file; any other pass (a trade, a withdraw, a catch it does not deposit) marks them stale
   ([living dex](living_dex.md)).
 - Reuse cannot see hand play, `gamepilot ctl` presses or a new save in between; it is opt-in,
   and after any of those run the census again (the default).

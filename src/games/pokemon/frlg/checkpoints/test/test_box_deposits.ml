@@ -109,11 +109,8 @@ let suite =
                {|{"id": "b", "kind": "branch", "when": "f", "then": [%s]}|} arm
            in
            assert_that (deposits [ save; branch fly ]) (holds []) );
-         ( "a talk leaves the boxes unknown: it may give a Pokémon" >:: fun _ ->
-           assert_that
-             (deposits [ save; talk; fly ])
-             (is_error_and_holds
-                (contains_substring "a talk or scene may give a Pokémon")) );
+         ( "a talk keeps the boxes: a gift comes through its own action"
+         >:: fun _ -> assert_that (deposits [ save; talk; fly ]) (holds []) );
          ( "an action not known to keep the boxes leaves them unknown"
          >:: fun _ ->
            assert_that (deposits [ action "x" "box_census" {|{}|} ]) unknown );
