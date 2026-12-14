@@ -1,0 +1,146 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own: no fork checkpoint; its shape follows 05.20 (Clive, then the gate grunt). Map points read on north_province_three in probe runs on console A (Scarlet, 2026-12-12)",
+    "notes": "From the Area Three Pokecenter's counter rides east round it and walks north off the snow until Clive's talk, which leaves the player on the road by the Ruchbah Squad's base. Rides to below the gate, walks to it until its talk and beats the grunt; ends in front of the gate. Draft: its parts passed in separate probe runs (Scarlet, 2026-12-12), never in one."
+  },
+  "checkpoint": {
+    "id": "14.02-ruchbah-base-clive-grunt",
+    "title": "Ruchbah base: Clive and the gate grunt",
+    "events": [
+      {
+        "id": "step_back",
+        "kind": "walk",
+        "why": "back out from under the Pokecenter's roof, where Plus is refused (12.01)",
+        "args": {
+          "sticks": [
+            [0, -1, 1500],
+            [0, 0, 300]
+          ]
+        }
+      },
+      {
+        "id": "ride_round_center",
+        "kind": "walk",
+        "why": "east round the Pokecenter's stand (a ride north-east from the landing pressed into it, probe testing-6) to its north-east corner, short of Clive's talk; flees wild battles",
+        "args": {
+          "map": "north_province_three",
+          "by": "ride",
+          "wild": "flee",
+          "route": [
+            {
+              "name": "center_south_east",
+              "to": [606, 524],
+              "radius": 6
+            },
+            {
+              "name": "center_east",
+              "to": [618, 494],
+              "radius": 7
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_to_clive",
+        "kind": "walk",
+        "why": "on foot north toward the grass until Clive's talk: it began between (615, 495) and (606, 465) (probe testing-6, where a ride took it for a call). Clive comes at a save's third base: on a save that met him at another base (Violet, at the Segin Squad's) no talk comes and the walk ends at its last point",
+        "args": {
+          "map": "north_province_three",
+          "by": "on_foot",
+          "wild": "flee",
+          "end": "dialog_if_any",
+          "route": [
+            {
+              "name": "snow_foot",
+              "to": [606, 465],
+              "radius": 7
+            },
+            {
+              "name": "grass_edge",
+              "to": [590, 440],
+              "radius": 7,
+              "confirm": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "after_clive",
+        "kind": "mash_until_overworld",
+        "why": "A through Clive's talk and its question to the overworld; it leaves the player on the road east of the gate, about (650, 333)",
+        "args": {}
+      },
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "the meadow's Pokemon start battles at once: one that began after the talk is fought before the ride",
+        "args": {}
+      },
+      {
+        "id": "ride_to_gate",
+        "kind": "walk",
+        "why": "west off the road to the meadow below the gate; flees wild battles",
+        "args": {
+          "map": "north_province_three",
+          "by": "ride",
+          "wild": "flee",
+          "route": [
+            {
+              "name": "below_gate",
+              "to": [615, 345],
+              "radius": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "clear_wild_battle_2",
+        "kind": "ensure_overworld",
+        "why": "a battle that began on the dismount is fought before the walk (a walk that starts in one fails, probe testing-7)",
+        "args": {}
+      },
+      {
+        "id": "walk_to_gate",
+        "kind": "walk",
+        "why": "on foot north-east to the gate until its talk (Ortega's butler and the grunt by the bell): it began on the leg from (602, 333) toward (625, 308)",
+        "args": {
+          "map": "north_province_three",
+          "by": "on_foot",
+          "wild": "flee",
+          "end": "dialog",
+          "route": [
+            {
+              "name": "gate",
+              "to": [625, 308],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "grunt_battle",
+        "kind": "trainer_battle",
+        "why": "A through the gate's talk and its question, then the grunt's battle",
+        "args": {
+          "confirm_intro": true
+        }
+      },
+      {
+        "id": "after_grunt",
+        "kind": "mash_until_overworld",
+        "why": "the grunt's talk after the battle",
+        "args": {}
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in front of the gate; a wild battle that began there is fought"
+      }
+    ]
+  }
+}

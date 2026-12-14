@@ -1,0 +1,136 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own: no fork checkpoint. The ride is a route on north_province_three (stitched from a 5x7 map capture on console A, Scarlet, 2026-12-12: Glaseado Mountain Pokecenter (558, 922) north to the Ruchbah Squad's base; its (0, 0) is (247.2, -573.3) on medali_montenevera), laid on the map's snow tones",
+    "notes": "From West Province (Area One) North's Pokecenter, where 13.01 ends, flies to Glaseado Mountain Pokecenter, rides down the north face to North Province (Area Three)'s Pokecenter, registers its flypoint and heals. The snow steps down in terraces with rock on their edges: the ride drops off each edge where no rock stands. Draft: its parts passed in separate runs (Scarlet, 2026-12-12), never in one."
+  },
+  "checkpoint": {
+    "id": "14.01-ride-to-area-three-center",
+    "title": "Ride to the North Province (Area Three) Pokecenter",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought or fled before the map opens",
+        "args": {}
+      },
+      {
+        "id": "fly_to_glaseado_mountain",
+        "kind": "fly",
+        "why": "to Glaseado Mountain Pokecenter, the registered flypoint nearest the Ruchbah Squad's base, straight up the mountain's north face from it",
+        "args": {
+          "from": "west_province_area_one_north_pokecenter",
+          "to": "glaseado_mountain_pokecenter"
+        }
+      },
+      {
+        "id": "ride_down_north_face",
+        "kind": "walk",
+        "time_limit_s": 420,
+        "why": "north-east over the Pokecenter's terrace (east of a fir at about (680, 778)), off its edge east of the big rock, west along the bench below, off the bench's corner and the shelf under it where no rock stands, then to the Pokecenter from the south-west; flees wild battles, frequent on the snow",
+        "args": {
+          "map": "north_province_three",
+          "by": "ride",
+          "start": [560, 918],
+          "wild": "flee",
+          "route": [
+            {
+              "name": "terrace_south",
+              "to": [690, 800],
+              "radius": 8
+            },
+            {
+              "name": "terrace_edge",
+              "to": [708, 725],
+              "radius": 10
+            },
+            {
+              "name": "below_edge",
+              "to": [690, 715],
+              "radius": 10
+            },
+            {
+              "name": "bench_west",
+              "to": [633, 670],
+              "radius": 8
+            },
+            {
+              "name": "bench_drop",
+              "to": [607, 643],
+              "radius": 6
+            },
+            {
+              "name": "below_bench",
+              "to": [596, 618],
+              "radius": 8
+            },
+            {
+              "name": "shelf_mid",
+              "to": [560, 600],
+              "radius": 7
+            },
+            {
+              "name": "shelf_west",
+              "to": [535, 585],
+              "radius": 7
+            },
+            {
+              "name": "center_level",
+              "to": [535, 562],
+              "radius": 8
+            },
+            {
+              "name": "center_west",
+              "to": [560, 535],
+              "radius": 7
+            },
+            {
+              "name": "center",
+              "to": [588, 516],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "register_flypoint",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "fly to the flypoint the player stands on: it registers the Area Three Pokecenter, proves the place and lands facing the counter"
+      },
+      {
+        "id": "to_nurse",
+        "kind": "walk",
+        "why": "north (camera-forward) from the flypoint into the counter, pressing A until the nurse talks, as 05.19",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "A through the nurse's talk, yes to resting the party, and the heal, before the base",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "after_heal",
+        "kind": "mash_until_overworld",
+        "why": "B through her last lines to the overworld (A would talk to her again)",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

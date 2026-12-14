@@ -45,6 +45,18 @@ val of_pass : Live_checkpoint.setup -> Live_checkpoint.checkpoint -> unit
 (** {!after_pass} for a checkpoint that passed on the console (on mGBA the start
     state written after it says the census is out of date): nothing on mGBA. *)
 
-val mark_console_stale : Live_checkpoint.setup -> unit
-(** {!mark_stale} for the console's save (repeated rounds, whose passes the plan
-    does not count); nothing on mGBA. *)
+val after_rounds :
+  ?cache_dir:string ->
+  Census_cache.save ->
+  partial:bool ->
+  options:Run_options.t ->
+  Pokemon_engine.Plan.t ->
+  unit
+(** After the passed rounds of a repeating checkpoint, whose number the plan
+    does not count: the kept census and living dex stay when the plan is known
+    to change no box ({!Frlg_checkpoints.Box_deposits.of_plan} has no deposit);
+    else both are marked stale ({!mark_stale}). Logs which. *)
+
+val of_rounds : Live_checkpoint.setup -> Live_checkpoint.checkpoint -> unit
+(** {!after_rounds} for a repeating checkpoint that passed on the console;
+    nothing on mGBA. *)

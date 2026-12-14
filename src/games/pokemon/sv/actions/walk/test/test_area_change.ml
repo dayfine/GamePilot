@@ -137,6 +137,8 @@ let fake_console ?fade_at_ms ?flicker_at_ms ~load_ms () =
       race = (fun cs ~stop -> play ~stop cs);
       race_battle = (fun cs ~stop:_ -> play ~stop:(fun _ -> false) cs);
       on_land = (fun ~map:_ _ -> None);
+      race_corridor =
+        (fun _ ~stop:_ -> assert_failure "unexpected race_corridor");
       now = (fun () -> !clock);
       log = ignore;
     }

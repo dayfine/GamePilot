@@ -67,19 +67,78 @@
         "why": "\"Oh, PLAYER!\" ... the Running Shoes; ends facing north. RunningShoesAideTriggerTop: the aide talks from (46, 20), no YES/NO; the player only turns up. He walks off and is removed; FLAG_SYS_B_DASH is set (console B, 2026-11-02: about 20 B presses to the overworld)."
       },
       {
-        "id": "below_pewter_center",
-        "kind": "route",
-        "action": "walk",
-        "args": {
-          "target": {
-            "map": "PewterCity",
-            "tiles": [
-              [17, 26]
-            ],
-            "facing": "south"
+        "id": "pewter_mart_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "pewter_mart_clerk",
+            "kind": "route",
+            "action": "run",
+            "args": {
+              "target": {
+                "map": "PewterCity_Mart",
+                "tiles": [
+                  [4, 3]
+                ],
+                "facing": "west"
+              }
+            },
+            "why": "stop at Pewter Mart on the way back to buy Repels for Mt. Moon"
+          },
+          {
+            "id": "buy_mt_moon_repels",
+            "kind": "game_action",
+            "action": "mart",
+            "args": {
+              "map": "PewterCity_Mart",
+              "items": [
+                {
+                  "item": "potion",
+                  "quantity": 5
+                },
+                {
+                  "item": "repel",
+                  "quantity": 3
+                }
+              ]
+            },
+            "why": "buy 5 Potions and 3 Repels for Route 3 and Mt. Moon in default mode (skipped in glitchless speedrun mode)"
+          },
+          {
+            "id": "below_pewter_center_after_mart",
+            "kind": "route",
+            "action": "run",
+            "args": {
+              "target": {
+                "map": "PewterCity",
+                "tiles": [
+                  [17, 26]
+                ],
+                "facing": "south"
+              }
+            },
+            "why": "out of Pewter Mart to below the Pokemon Center's door (17, 25)"
           }
-        },
-        "why": "west along row 21 and down to below the Pokemon Center's door (17, 25) Where the by-hand walk stopped to start 00.11 (console B, 2026-11-02)."
+        ],
+        "else": [
+          {
+            "id": "below_pewter_center",
+            "kind": "route",
+            "action": "walk",
+            "args": {
+              "target": {
+                "map": "PewterCity",
+                "tiles": [
+                  [17, 26]
+                ],
+                "facing": "south"
+              }
+            },
+            "why": "west along row 21 and down to below the Pokemon Center's door (17, 25) Where the by-hand walk stopped to start 00.11 (console B, 2026-11-02)."
+          }
+        ],
+        "why": "default mode buys 3 Repels at Pewter Mart for Mt. Moon; glitchless speedrun mode skips the mart"
       }
     ]
   }
