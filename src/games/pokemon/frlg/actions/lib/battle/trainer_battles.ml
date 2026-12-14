@@ -45,6 +45,10 @@ let starter_level_up : B.Level_up_policy.policy =
         { learn = "wing-attack"; replacing = Named "metal-claw" };
         { learn = "wing-attack"; replacing = Named "scratch" };
         { learn = "wing-attack"; replacing = Named "growl" };
+        { learn = "vine-whip"; replacing = Named "growl" };
+        { learn = "razor-leaf"; replacing = Named "growl" };
+        { learn = "razor-leaf"; replacing = Named "leech-seed" };
+        { learn = "razor-leaf"; replacing = Named "tackle" };
       ];
     evolve = true;
     keep =
@@ -63,6 +67,9 @@ let starter_level_up : B.Level_up_policy.policy =
         "brick-break";
         "earthquake";
         "dragon-claw";
+        "vine-whip";
+        "razor-leaf";
+        "secret-power";
       ];
   }
 
@@ -77,6 +84,9 @@ let story_level_up : B.Level_up_policy.t =
         ("charmander", starter_level_up);
         ("charmeleon", starter_level_up);
         ("charizard", starter_level_up);
+        ("bulbasaur", starter_level_up);
+        ("ivysaur", starter_level_up);
+        ("venusaur", starter_level_up);
       ];
     default = { B.Level_up_policy.decline_all with evolve = true };
   }

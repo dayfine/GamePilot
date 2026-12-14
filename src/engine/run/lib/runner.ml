@@ -6,6 +6,7 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
   module Failure = Failure.Make (T)
   module Log_line = Log_line.Make (T)
   module Changes = Change_promises.Make (T) (Raw)
+  module Branch = Branch_run.Make (T) (Raw)
   module Save = End_save.Make (T) (Raw)
   module Start = Start_place.Make (T) (Raw)
 
@@ -19,21 +20,22 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
     }
 
   (* The name of the game action the event needs and the game lacks. *)
-  let missing_action (game : Game.t) (event : Plan.event) =
+  let rec missing_action (game : Game.t) (event : Plan.event) =
     match (event.kind, event.way) with
     | Named_action _, Some name when not (List.mem_assoc name game.game_actions)
       ->
         Some name
+    | Branch { then_; else_; _ }, _ ->
+        List.find_map (missing_action game) (then_ @ else_)
     | _ -> None
 
-  let missing_at game checkpoint index event =
-    Option.map
-      (fun name -> failure_at checkpoint index event (No_handler name))
-      (missing_action game event)
-
   let missing_handler game (checkpoint : Plan.checkpoint) =
-    List.find_map Fun.id
-      (List.mapi (missing_at game checkpoint) checkpoint.events)
+    let at i e =
+      Option.map
+        (fun n -> failure_at checkpoint i e (No_handler n))
+        (missing_action game e)
+    in
+    List.find_map Fun.id (List.mapi at checkpoint.events)
 
   let dispatch (game : Game.t) (event : Plan.event) =
     match (event.kind, event.way) with
@@ -52,8 +54,8 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
 
   let text words : Log_line.t = [ Text words ]
 
-  let run_event ~say ~time_limit (game : Game.t) notify line
-      (event : Plan.event) =
+  let run_leaf ~say ~time_limit (game : Game.t) notify line (event : Plan.event)
+      progress =
     say
       (line
          (text
@@ -70,37 +72,36 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
         notify (Event_progress.Failed reason);
         raise error
     | Error cause -> Error (Failure.Handler cause)
-    | Ok () -> check_declared game event
-
-  let log_end ~say notify line = function
     | Ok () ->
-        say (line (text "done"));
-        notify Event_progress.Passed
-    | Error reason ->
-        let reason : Log_line.t = [ Reason reason ] in
-        say (line (Text "failed: " :: reason));
-        notify (Event_progress.Failed reason)
+        Result.map
+          (fun () -> Changes.after event progress `Ran)
+          (check_declared game event)
+
+  let rec run_event ~say ~time_limit (game : Game.t) checkpoint index notify
+      line (event : Plan.event) progress =
+    match event.kind with
+    | Branch b ->
+        Branch.run ~say ~notify ~line ~checkpoint ~index
+          ~run_event:(run_event ~say ~time_limit game checkpoint index)
+          ~check_declared game event b progress
+    | _ -> run_leaf ~say ~time_limit game notify line event progress
 
   let step ~say ~on_event ~time_limit (game : Game.t)
-      (checkpoint : Plan.checkpoint) index (event : Plan.event) =
+      (checkpoint : Plan.checkpoint) index progress (event : Plan.event) =
     let notify = on_event index in
-    let line rest : Log_line.t =
-      Text
-        (Printf.sprintf "[Run] %s #%d %s: " checkpoint.checkpoint_id (index + 1)
-           event.id)
-      :: rest
-    in
+    let line = Branch.event_line checkpoint index event in
     match List.find_opt game.flag_holds event.skip_if with
     | Some flag ->
         say (line (text ("skipped (" ^ flag ^ ")")));
         notify (Event_progress.Skipped flag);
-        Ok `Skipped
+        Ok (Changes.after event progress `Skipped)
     | None ->
-        let result = run_event ~say ~time_limit game notify line event in
-        log_end ~say notify line result;
-        Result.map
-          (fun () -> `Ran)
-          (Result.map_error (failure_at checkpoint index event) result)
+        let result =
+          run_event ~say ~time_limit game checkpoint index notify line event
+            progress
+        in
+        Branch.log_end ~say notify line (Result.map ignore result);
+        Result.map_error (failure_at checkpoint index event) result
 
   (* The end check's verdict: [Ok] or the failure reason. *)
   let end_verdict (game : Game.t) declared =
@@ -196,10 +197,9 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
       checkpoint ~ends index = function
     | [] -> finish_run ~say ~progress game checkpoint index ends
     | (i, event) :: rest -> (
-        match step game checkpoint i event with
+        match step game checkpoint i progress event with
         | Error _ as failed -> failed
-        | Ok done_ ->
-            let progress = Changes.after event progress done_ in
+        | Ok progress ->
             run_from ~say ~step ~progress game checkpoint ~ends (i + 1) rest)
 
   let event_ids (checkpoint : Plan.checkpoint) =
@@ -218,10 +218,7 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
   let not_started id failure : Log_line.t =
     [ Text ("[Run] " ^ id ^ ": not started: "); Failure failure ]
 
-  (* Before the first event, as Repeat_until checks its goal before a round:
-     the promises of where the checkpoint ends ([T.end_place]) all pass
-     already. Only on a run from its first event, and never a promise of a
-     change, which cannot hold before anything ran. *)
+  (* Before event 1: end_place promises all pass already (not change promises). *)
   let already_at_end ~end_state (range : Event_range.t) =
     match (range.first, end_state) with
     | 0, Some (promised, observe) ->

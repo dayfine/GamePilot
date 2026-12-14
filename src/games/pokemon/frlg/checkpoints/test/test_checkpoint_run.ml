@@ -226,9 +226,10 @@ let () =
         "frlg; from CeladonCity (39, 21) south; missing: none";
       case "02-trade-farfetchd's walks plan on the maps"
         (walks "02-trade-farfetchd.plan.json")
-        "to_route16_cut_tree 7; to_route16_grass 4; to_route6_pond_wall 2; \
-         to_route6_sitrus_berry 9; to_vermilion_mart_wall 3; \
-         to_vermilion_elyssa 5; exit_vermilion_house2 1";
+        "to_route16_wall 6; to_route16_cut_tree 2; to_route16_grass 4; \
+         to_route6_pond_wall 2; to_route6_sitrus_berry 9; \
+         to_vermilion_mart_wall 3; to_vermilion_elyssa 5; \
+         exit_vermilion_house2 1";
       case "03-trade-mr-mime"
         (summary "03-trade-mr-mime.plan.json")
         "frlg; from VermilionCity (19, 18) south; missing: none";
@@ -252,7 +253,8 @@ let () =
         (walks "07-glitch-prep.plan.json")
         "lavender_mart_clerk 6; out_of_lavender_mart 1; return_to_tower_door \
          4; to_route8_cut_tree 9; to_route8_grass 1; face_route8_leppa_berry \
-         2; return_to_route8_grass 3; to_route16_cut_tree 6; to_lea_and_jed 3";
+         2; return_to_route8_grass 3; to_route16_wall 5; to_route16_cut_tree \
+         2; to_lea_and_jed 3";
       case "04-grind-farfetchd"
         (summary "04-grind-farfetchd.plan.json")
         "frlg; from LavenderTown_PokemonCenter_1F (7, 4) north; missing: none";

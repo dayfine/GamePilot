@@ -151,6 +151,7 @@
         "id": "teach_water_pulse",
         "kind": "game_action",
         "action": "teach",
+        "skip_if": ["option:starter=bulbasaur"],
         "args": {
           "item": "tm03",
           "move": "water-pulse",

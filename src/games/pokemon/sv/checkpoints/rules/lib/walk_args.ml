@@ -49,8 +49,11 @@ type until =
   | Battle
   | Orthworm_in_sight
   | Gym_icon_door of { aim_offset_px : float * float }
+  | Titan_battle
+  | Objective_marker_shown
+  | Objective_marker_near
 
-type wild = Fight of int option | Flee
+type wild = Fight of int option | Flee | Abort
 
 type t = {
   by : travel;
@@ -115,6 +118,9 @@ let until_words = function
   | Some Talk_probe -> [ "until talk_probe" ]
   | Some Battle -> [ "until battle" ]
   | Some Orthworm_in_sight -> [ "until orthworm_in_sight" ]
+  | Some Titan_battle -> [ "until titan_battle" ]
+  | Some Objective_marker_shown -> [ "until objective_marker_shown" ]
+  | Some Objective_marker_near -> [ "until objective_marker_near" ]
   | Some (Gym_icon_door { aim_offset_px = 0., 0. }) -> [ "until gym_icon_door" ]
   | Some (Gym_icon_door { aim_offset_px = x, y }) ->
       [ Printf.sprintf "until gym_icon_door(%g,%g)" x y ]
@@ -161,6 +167,7 @@ let wild_words = function
   | Fight None -> []
   | Fight (Some slot) -> [ Printf.sprintf "wild_move %d" slot ]
   | Flee -> [ "wild flee" ]
+  | Abort -> [ "wild abort" ]
 
 let to_string { by; recenter; path; until; wild } =
   String.concat " "

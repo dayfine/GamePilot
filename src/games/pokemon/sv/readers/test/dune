@@ -590,6 +590,20 @@
   image_probe_fixtures))
 
 (test
+ (name test_minimap_objective_marker)
+ (modules test_minimap_objective_marker)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_map_ground)
  (modules test_map_ground)
  (deps
@@ -625,3 +639,26 @@
   gamepilot.switch
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_box_screen)
+ (modules test_box_screen)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
+ (name test_map_shift)
+ (modules test_map_shift)
+ (deps
+  (glob_files fixtures/map_shift/*.pgm))
+ (libraries ounit2 matchers gamepilot.sv_readers))

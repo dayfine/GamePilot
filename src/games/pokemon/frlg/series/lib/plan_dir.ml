@@ -16,21 +16,25 @@ let route_for_name ~plan_dir = function
 
 let first_route ~plan_dir names = List.find_map (route_for_name ~plan_dir) names
 
-let route_of_options ~plan_dir options =
+let starter_route ~starter ~use_mail_glitch =
+  match (starter, use_mail_glitch) with
+  | (None | Some "squirtle"), Some "true" -> Some "squirtle_mail_glitch"
+  | _ -> starter
+
+let route_of_lookup ~plan_dir lookup =
   first_route ~plan_dir
     [
-      Run_options.find options "route";
-      Run_options.find options "starter";
-      Run_options.find options "sweeper";
+      lookup "route";
+      starter_route ~starter:(lookup "starter")
+        ~use_mail_glitch:(lookup "use_mail_glitch");
+      lookup "sweeper";
     ]
 
+let route_of_options ~plan_dir options =
+  route_of_lookup ~plan_dir (Run_options.find options)
+
 let route_of_pairs ~plan_dir pairs =
-  first_route ~plan_dir
-    [
-      List.assoc_opt "route" pairs;
-      List.assoc_opt "starter" pairs;
-      List.assoc_opt "sweeper" pairs;
-    ]
+  route_of_lookup ~plan_dir (fun k -> List.assoc_opt k pairs)
 
 let load_plan ?route ~plan_dir id =
   let* plan =

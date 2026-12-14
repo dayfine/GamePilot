@@ -190,13 +190,17 @@ let apply_effect id ~skip acc eff =
     skipped_joins = pending;
   }
 
-let event id acc (e : P.event) =
+let rec event id acc (e : P.event) =
   match (e.kind, e.way) with
   | Named_action args, Some action ->
       let where = id ^ " " ^ e.id ^ ": " in
       Result.map
         (apply_effect id ~skip:e.skip_if acc)
         (action_effect ~where action args)
+  | Branch { then_; else_; _ }, _ ->
+      List.fold_left
+        (fun acc sub -> Result.bind acc (fun acc -> event id acc sub))
+        (Ok acc) (then_ @ else_)
   | _ -> Ok acc
 
 let promised (p : Postconditions.t) =

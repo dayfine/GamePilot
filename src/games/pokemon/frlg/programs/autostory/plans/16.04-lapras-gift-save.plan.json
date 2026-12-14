@@ -23,17 +23,89 @@
     },
     "events": [
       {
-        "id": "leave_gift_summary",
-        "kind": "game_action",
-        "action": "leave_gift_summary",
-        "declared_after": {
-          "map": "SilphCo_7F",
-          "tiles": [
-            [1, 7]
-          ],
-          "facing": "west"
-        },
-        "why": "the Lapras's summary Gift RNG left open, or HOME"
+        "id": "leave_gift_summary_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "receive_lapras",
+            "kind": "talk",
+            "why": "talk to the Silph Co. 7F employee (2, 8) to receive Lapras (Lv 25) into slot 6 and decline the nickname"
+          },
+          {
+            "id": "candy_lapras_lv100",
+            "kind": "game_action",
+            "action": "candy_level",
+            "time_limit_s": 1800,
+            "args": {
+              "species": "lapras",
+              "target_level": 100,
+              "evolve": false,
+              "keep_moves": ["body-slam"],
+              "learn": [
+                {
+                  "move": "ice-beam",
+                  "replacing": "mist"
+                },
+                {
+                  "move": "ice-beam",
+                  "replacing": "perish-song"
+                }
+              ],
+              "expect_moves": ["body-slam", "ice-beam"]
+            },
+            "why": "candy Lapras from Lv 25 to Lv 100 using the 75 Rare Candies duped in 11.04, learning Ice Beam naturally at Lv 31 over Mist"
+          },
+          {
+            "id": "teach_lapras_surf",
+            "kind": "game_action",
+            "action": "teach",
+            "args": {
+              "item": "hm03",
+              "move": "surf",
+              "species": "lapras",
+              "keep": ["body-slam", "ice-beam", "perish-song"]
+            },
+            "why": "teach HM03 Surf to Lapras in place of Confuse Ray"
+          },
+          {
+            "id": "teach_lapras_thunderbolt",
+            "kind": "game_action",
+            "action": "teach",
+            "args": {
+              "item": "tm24",
+              "move": "thunderbolt",
+              "species": "lapras",
+              "keep": ["body-slam", "ice-beam", "surf"]
+            },
+            "why": "teach TM24 Thunderbolt (from Celadon Game Corner in 11.04) to Lapras in place of Perish Song"
+          },
+          {
+            "id": "lead_lapras",
+            "kind": "game_action",
+            "action": "party_swap",
+            "args": {
+              "species": "lapras",
+              "target_slot": 1
+            },
+            "why": "put Lv 100 Lapras in slot 1 to carry Silph Giovanni, Sabrina, Cinnabar, Viridian, Victory Road, and the Elite Four"
+          }
+        ],
+        "else": [
+          {
+            "id": "leave_gift_summary",
+            "kind": "game_action",
+            "action": "leave_gift_summary",
+            "declared_after": {
+              "map": "SilphCo_7F",
+              "tiles": [
+                [1, 7]
+              ],
+              "facing": "west"
+            },
+            "why": "the Lapras's summary Gift RNG left open, or HOME"
+          }
+        ]
       }
     ]
   }

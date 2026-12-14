@@ -547,6 +547,15 @@ let test_flee_policy_runs_at_once _ =
   assert_that pressed (buttons run_presses);
   logged "wild battle interrupted the walk; fleeing." lines
 
+(* "wild": "abort": Run at once, then the walk fails with wild_displaced, so
+   a replayed stretch is not walked on from where the battle left the player. *)
+let test_abort_policy_runs_then_fails _ =
+  let res, pressed, lines = meet Abort run_frames in
+  assert_that res (is_error_and_holds (equal_to "wild_displaced"));
+  assert_that pressed (buttons run_presses);
+  logged "wild battle interrupted a replayed stretch: fleeing, then failing."
+    lines
+
 (* The Pokémon run from starts the next battle: within 15 s of the flee it is
    fought on the cursor's move, not run from again. *)
 let test_battle_soon_after_a_flee_is_fought _ =
@@ -1036,9 +1045,21 @@ let test_call_is_gone_through_with_b _ =
   in
   assert_that res battle_over;
   assert_that
-    (List.for_all (fun b -> b = "B" || b = "wait") pressed)
+    (List.for_all (fun b -> b = "B" || b = "A" || b = "wait") pressed)
     (equal_to true);
-  logged "a call interrupted the walk; going through it with B." lines
+  logged
+    "a call interrupted the walk; going through it with B (A every third \
+     press, for a forced choice)."
+    lines
+
+(* A talk's forced choice that B cannot close (Clive's question on the ride to
+   the Ruchbah base's gate): an A in the call's presses takes its top row. *)
+let test_call_choice_is_answered_with_a _ =
+  let choice = { dialog with until_a = true } in
+  let res, _, _ =
+    check ~ride:true (List.init 40 (fun _ -> dialog) @ [ choice; overworld ])
+  in
+  assert_that res battle_over
 
 (* After 3 turns not won, every Run says "Can't escape!" and brings the menu
    back; the third return fights on with Tackle (move 2). *)
@@ -1195,6 +1216,8 @@ let () =
            "a screen that never shows a menu fails" >:: test_no_menu_ever_fails;
            "a call on a ride is gone through with B"
            >:: test_call_is_gone_through_with_b;
+           "a talk's forced choice in a call is answered with A"
+           >:: test_call_choice_is_answered_with_a;
            "a trapped flee ends the battle"
            >:: test_trapped_flee_ends_the_battle;
            "a trapped flee runs three times"
@@ -1202,6 +1225,7 @@ let () =
            "a trapped flee fights on with Tackle"
            >:: test_trapped_flee_fights_with_tackle;
            "wild flee: Run at once" >:: test_flee_policy_runs_at_once;
+           "wild abort: Run, then fail" >:: test_abort_policy_runs_then_fails;
            "wild flee: a battle within 15 s of a flee is fought"
            >:: test_battle_soon_after_a_flee_is_fought;
            "wild flee: a battle 15 s after a flee is fled"

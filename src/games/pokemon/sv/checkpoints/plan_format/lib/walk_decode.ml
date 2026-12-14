@@ -32,6 +32,18 @@ let stick_opt ~where args =
       let+ pair = decode_stick ~where v in
       Some pair
 
+(* The ends by an objective's marker (and a Titan's battle): no mode or
+   stick. *)
+let marker_until ~where word mode stick =
+  match (word, mode, stick) with
+  | Some "titan_battle", None, None -> Ok (Some Titan_battle)
+  | Some "objective_marker_shown", None, None ->
+      Ok (Some Objective_marker_shown)
+  | Some "objective_marker_near", None, None -> Ok (Some Objective_marker_near)
+  | _ ->
+      F.error "%smode and stick do not belong with \"end\": \"%s\"." where
+        (Option.value ~default:"" word)
+
 let build_until ~where word mode stick =
   match (word, mode, stick) with
   | Some "dialog", mode, None ->
@@ -62,6 +74,10 @@ let build_until ~where word mode stick =
       F.error
         "%smode and stick do not belong with \"end\": \"orthworm_in_sight\"."
         where
+  | ( Some ("titan_battle" | "objective_marker_shown" | "objective_marker_near"),
+      _,
+      _ ) ->
+      marker_until ~where word mode stick
   | Some "gym_icon_door", None, None ->
       Ok (Some (Gym_icon_door { aim_offset_px = (0., 0.) }))
   | Some "gym_icon_door", _, _ ->
@@ -70,8 +86,9 @@ let build_until ~where word mode stick =
   | Some _, _, _ ->
       F.error
         "%send must be \"dialog\", \"dialog_race\", \"dialog_if_any\", \
-         \"enter_door\", \"talk_probe\", \"battle\", \"orthworm_in_sight\", or \
-         \"gym_icon_door\"."
+         \"enter_door\", \"talk_probe\", \"battle\", \"orthworm_in_sight\", \
+         \"titan_battle\", \"objective_marker_shown\", \
+         \"objective_marker_near\", or \"gym_icon_door\"."
         where
   | None, Some _, _ -> F.error "%smode needs an \"end\"." where
   | None, None, Some _ ->

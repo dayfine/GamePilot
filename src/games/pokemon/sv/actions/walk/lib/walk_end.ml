@@ -6,6 +6,7 @@ type game_steps = {
   battle_start : Battle_start.game_steps;
   orthworm : Orthworm_sight.game_steps;
   gym_icon : Gym_icon_push.game_steps;
+  objective_marker : Objective_marker_push.game_steps;
   retry_over_wild_battle :
     (unit -> (unit, Engine_run.Failure.cause) result) ->
     (unit, Engine_run.Failure.cause) result;
@@ -46,6 +47,12 @@ let finish steps = function
   | Some Walk.Talk_probe -> push_to_talk steps Story_walk.talk_probe
   | Some Walk.Battle -> Battle_start.until_battle steps.battle_start
   | Some Walk.Orthworm_in_sight -> Orthworm_sight.until_in_sight steps.orthworm
+  | Some Walk.Objective_marker_shown ->
+      Objective_marker_push.until_shown steps.objective_marker
+  | Some Walk.Objective_marker_near ->
+      Objective_marker_push.until_near steps.objective_marker
+  | Some Walk.Titan_battle ->
+      Objective_marker_push.at_battle steps.objective_marker
   | Some (Walk.Gym_icon_door { aim_offset_px }) ->
       then_log steps "entered the Gym's door (minimap gone)."
         (Gym_icon_push.until_door ~aim_offset_px steps.gym_icon)

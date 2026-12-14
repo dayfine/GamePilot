@@ -1,0 +1,56 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Mail Glitch route (Lv 100 Lapras): skips Celadon X-Accuracy shopping and Flies straight from Saffron Center to Fuchsia City (25, 32) south for 12.01-fuchsia-gym-to-koga."
+  },
+  "checkpoint": {
+    "id": "17.03-celadon-x-accuracies",
+    "title": "Saffron to Fuchsia: Fly to Fuchsia City for Koga (no X-items needed for Lv 100 Lapras)",
+    "start": {
+      "map": "SaffronCity_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "out_saffron_center",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SaffronCity",
+            "tiles": [
+              [24, 39]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "out of Saffron Center onto (24, 39) south so Fly works"
+      },
+      {
+        "id": "fly_fuchsia",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "FuchsiaCity",
+          "slot": 4
+        },
+        "declared_after": {
+          "map": "FuchsiaCity",
+          "tiles": [
+            [25, 32]
+          ],
+          "facing": "south"
+        },
+        "why": "Fly to Fuchsia City (25, 32) south, 12.01-fuchsia-gym-to-koga's start"
+      }
+    ]
+  }
+}

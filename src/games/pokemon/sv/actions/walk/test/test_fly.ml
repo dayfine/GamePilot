@@ -1,4 +1,5 @@
-(* Overworld_menu.fly: the cursor moved in the route's pulses; the map's "Switching between Maps" tutorial page is
+(* Overworld_menu.back_to_overworld waits out the main menu's fade.
+   Overworld_menu.fly: the cursor moved in the route's pulses; the map's "Switching between Maps" tutorial page is
    closed with A before the region switch, as a press while it shows is
    dropped, and a page that never closes fails as map_failed; R is pressed
    until Map_region reads the route's region, at most twice (R cycles the
@@ -36,9 +37,9 @@ type stage = Overworld | Map | Menu | Prompt
    press's hold and release.
 
    With [icon] set, a Pokémon Center's offset from the cursor in map px (east,
-   north): each stick pulse moves the map as Fly_route's hold model says, times
-   [speed]; the icon reads at its spot of the 1080p frame (the cursor at its
-   centre) while the map shows, but for the first [missed] reads; A's menu
+   north): each stick pulse moves the map as Fly_route's hold model says for a
+   hold [speed] times as long (in its 10 px steps); the icon reads at its spot
+   of the 1080p frame (the cursor at its centre) while the map shows, but for the first [missed] reads; A's menu
    offers "Fly here" when the cursor is within 6 px of it (half the icon), and
    [menu] is not used. With [fast_travel], the icon is a fast-travel icon,
    which only the fast-travel read sees. An icon reads only inside the
@@ -63,7 +64,8 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
     | Some _ -> if on_icon () then Place_menu.Fly_menu else Destination_menu
   in
   let move_map (sx, sy) hold_ms =
-    let px = speed *. (7. +. (0.27 *. float_of_int hold_ms)) in
+    let hold_ms = Float.to_int (speed *. float_of_int hold_ms) in
+    let px = Sv_rules.Fly_route.moved_px ~hold_ms in
     icon := Option.map (fun (e, n) -> (e -. (sx *. px), n -. (sy *. px))) !icon
   in
   let pressed = ref [] in
@@ -164,6 +166,43 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
     }
   in
   (steps, fun () -> List.rev !pressed)
+
+(* The main menu fades over the overworld after B: both read for a while.
+   back_to_overworld is done only once the menu is gone, so a Plus right after
+   does not land on it. [fading] is how many reads still show the menu. *)
+let test_back_waits_for_the_menu_to_fade _ =
+  let fading = ref 3 and reads = ref 0 in
+  let read_screen () : OM.screen =
+    incr reads;
+    let menu_open = !fading > 0 in
+    if menu_open then decr fading;
+    {
+      overworld = true;
+      menu_open;
+      map = Not_shown;
+      map_region = None;
+      place_menu = No_menu;
+      dialog = No_dialog;
+    }
+  in
+  let clock = ref 0. in
+  let steps : OM.game_steps =
+    {
+      read_screen;
+      read_pokecenter_icons = (fun () -> []);
+      read_fast_travel_icons = (fun () -> []);
+      submit =
+        List.iter (function
+          | Wire.Wait { wait_ms } -> clock := !clock +. float_of_int wait_ms
+          | Wire.Press { hold_ms; cooldown_ms; _ } ->
+              clock := !clock +. float_of_int (hold_ms + cooldown_ms));
+      now = (fun () -> !clock);
+      failed = (fun code detail -> Engine_run.Failure.cause code detail);
+      log = ignore;
+    }
+  in
+  assert_that (OM.back_to_overworld steps ~gap_ms:800) is_ok;
+  assert_that !reads (equal_to ~printer:string_of_int 4)
 
 let south_pulse : Sv_rules.Fly_route.pulse =
   { stick = (0., -1.); hold_ms = 140 }
@@ -487,4 +526,6 @@ let () =
            >:: test_overlapping_after_tutorial;
            "no flypoint under the player fails"
            >:: test_no_overlapping_flypoint_fails;
+           "B back waits for the main menu to fade"
+           >:: test_back_waits_for_the_menu_to_fade;
          ])

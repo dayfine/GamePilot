@@ -19,6 +19,8 @@
    ({!Sv_readers.Map_pokecenter_icons}); given [destination-marker], the
    minimap's destination marker ({!Sv_readers.Minimap_destination_marker});
    given [gym-icon], the minimap's Gym icon ({!Sv_readers.Minimap_gym_icon});
+   given [objective-marker], the minimap's objective marker
+   ({!Sv_readers.Minimap_objective_marker});
    given [fast-travel-icons], the map's
    fast-travel icons ({!Sv_readers.Map_fast_travel_icons}) with the Centers';
    given [ride], the main menu's ride row ({!Sv_readers.Ride_indicator}) and the dialog box
@@ -53,7 +55,9 @@
    given [next-pokemon-prompt], a battle's two-row next-Pokémon prompt
    ({!Sv_readers.Next_pokemon_prompt}); given [dialog-box], the dialog box
    alone ({!Sv_readers.Dialog_box}); given [esp-training], ESP training's
-   symbol, bubble and answer boxes ({!Sv_readers.Esp_training_screen}). Each
+   symbol, bubble and answer boxes ({!Sv_readers.Esp_training_screen});
+   given [box-screen], the in-game box screen's boxes
+   ({!Sv_readers.Box_screen}). Each
    template is named by
    its file, which the script copies beside the spec. *)
 
@@ -168,6 +172,10 @@ let () =
       print
         (Sv_readers.Minimap_gym_icon.probes ~picture:native
            ~template:(base Sv_readers.Minimap_gym_icon.template))
+  | [| _; "objective-marker" |] ->
+      print
+        (Sv_readers.Minimap_objective_marker.probes ~picture:native
+           ~template:(base Sv_readers.Minimap_objective_marker.template))
   | [| _; "fast-travel-icons" |] ->
       print
         (Sv_readers.Map_fast_travel_icons.probes ~picture:native
@@ -233,6 +241,8 @@ let () =
       print (Sv_readers.Next_pokemon_prompt.probes ~picture:native)
   | [| _; "dialog-box" |] ->
       print (Sv_readers.Dialog_box.probes ~picture:native)
+  | [| _; "box-screen" |] ->
+      print (Sv_readers.Box_screen.probes ~picture:native)
   | [| _; "esp-training" |] ->
       print (Sv_readers.Esp_training_screen.probes ~picture:native)
   | [| _; "blackout" |] ->
@@ -253,4 +263,4 @@ let () =
          battle-hp | battle-hp-double | battle-bag | battle-bag-party | \
          orthworm | main-menu | wild-ball | battle-bag-icons | mart | \
          talk-menu | next-pokemon-prompt | dialog-box | blackout | gym-icon | \
-         esp-training"
+         esp-training | box-screen"

@@ -1,0 +1,307 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Mail Glitch route (Lv 100 Lapras): skips Fuchsia Mart detour (Silph Co. already cleared) and anchors at Route21_South (5, 3) before landing on the middle sand bar via column 6."
+  },
+  "checkpoint": {
+    "id": "12.03-fuchsia-to-cinnabar",
+    "title": "Fuchsia to Cinnabar: Fly to Pallet Town, Surf down Route 21, ashore to the Mansion door",
+    "start": {
+      "map": "FuchsiaCity_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "out_fuchsia_center",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FuchsiaCity",
+            "tiles": [
+              [25, 32]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "out of Fuchsia Center onto (25, 32) south so Fly works (no Fuchsia Mart detour needed since Silph Co. is already done)"
+      },
+      {
+        "id": "super_repel_fuchsia",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel",
+          "if_held": true
+        },
+        "why": "pokeguy's Super Repel before his Fly to Pallet (1:18:40, Super Repels 5 to 4; user's approval 2026-11-13): its 200 steps last over Route 21's water (wild Tentacool and Tentacruel on every tile) and up the Mansion to 3F's statue, where 13.01 uses the next. After the Fuchsia Mart, before the Fly: the walk to the Mart and back (about 70 steps) doesn't spend it. 08.03 bought 7, 10.04 and 11.03 used one each; a Repel renewed in battle may have taken more, so with none left the step is skipped (if_any) and the Repel at Pallet's shore still covers the Surf"
+      },
+      {
+        "id": "fly_pallet",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "PalletTown",
+          "slot": 4
+        },
+        "declared_after": {
+          "map": "PalletTown",
+          "tiles": [
+            [6, 8]
+          ],
+          "facing": "south"
+        },
+        "why": "the Pidgey (Fly, 10.01), found in the party by its summary's species, flies to Pallet Town, landing below the player's house door (6, 7) (pokeguy 1:18:59, from Fuchsia)"
+      },
+      {
+        "id": "pallet_shore",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "PalletTown",
+            "tiles": [
+              [10, 16]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "south through the town to the shore (7..10, 17..19), a tile above its east column, facing it: the hold south ends at the water there, and column 10 is the one way down Route21_North clear of its rocks to the sand bar (pokeguy bikes to Pallet's water edge, 1:19:00)"
+      },
+      {
+        "id": "repel_pallet",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "repel"
+        },
+        "why": "a Repel at the shore before the Surf: Route 21's water has wild Tentacool and Tentacruel on every tile (pokeguy uses one at Pallet Town before surfing to Cinnabar, user's check of the video 2026-11-12); one of 07.01's 5 Repels, which nothing else uses. After super_repel_fuchsia it only lingers (the step passes, no Repel used); it covers the Surf if that step found no Super Repel"
+      },
+      {
+        "id": "surf_off_pallet",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {
+          "direction": "south"
+        },
+        "declared_after": {
+          "map": "PalletTown",
+          "tiles": [
+            [10, 17]
+          ],
+          "facing": "south"
+        },
+        "why": "the lead's Surf (taught in 12.01): A at the water, YES, onto (10, 17)"
+      },
+      {
+        "id": "land_north_sand_bar",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route21_North",
+            "tiles": [
+              [7, 32]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "south down column 10 until the player lands on Route21_North's sand bar (4..10, 27..32) at (10, 28), and on to its south bank (10, 31), where the water stops a player on foot, then over the sand to its bottom row's west end (7, 32), above the water west of Swimmer Spencer's line: one hold that lands and ends at a wall, so it finds the player again (user's design 2026-11-13: surf until landed, walk to the bank, Surf again; console B 06:55 and 07:02, an open leg on the water stopped by a message couldn't be placed). Columns 7 to 9 meet rocks: on 08:51 the hold down column 8 stopped at the rock at (8, 16), which the map had as water (PokemonSimulation #96)"
+      },
+      {
+        "id": "surf_off_north_sand_bar",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {
+          "direction": "south"
+        },
+        "declared_after": {
+          "map": "Route21_North",
+          "tiles": [
+            [7, 33]
+          ],
+          "facing": "south"
+        },
+        "why": "Surf from the bank onto (7, 33)"
+      },
+      {
+        "id": "down_to_west_rock",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route21_North",
+            "tiles": [
+              [7, 38]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "south down column 7 to the rock at (7, 39). Column 10, the old way south, crosses Swimmer Spencer's line: he goes round (8..16, 42..46) and looks a tile ahead (pokefirered walk sequence from (12, 44), range 4 by 2), and on console B 2026-11-13 10:07 he stopped the player after a wild Tentacool"
+      },
+      {
+        "id": "past_spencer_east",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route21_South",
+            "tiles": [
+              [20, 3]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "east along row 38 to the wall at (20, 38), above Spencer's line (rows 41 to 47), then south down column 20, east of it (he sees up to column 17), over the connection to Route21_South's rock at (20, 4)"
+      },
+      {
+        "id": "west_to_col5_wall",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route21_South",
+            "tiles": [
+              [5, 3]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "west along row 3 to the rock wall at (5, 3) so land_middle_sand_bar goes down column 6 instead of column 12 into Swimmer Roland"
+      },
+      {
+        "id": "land_middle_sand_bar",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "fight_trainers": true,
+          "target": {
+            "map": "Route21_South",
+            "tiles": [
+              [7, 25]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "west along row 3 to the wall at (5, 3), a tile back east onto column 6, which has no wall of its own up there (a tile can't stop part-way, so it needs none: 12.03 run 7, console B 2026-11-13 13:31, went south 5, west 1, north 3 and east 2 round the rocks to a wall on column 6 instead), then down column 6 until the player lands on the middle sand bar (5..11, 21..25) at (6, 21), and over it to its south bank (7, 25): column 6 and the bank are out of Swimmer Roland's sight (he wanders (8..12, 27..31) and sees 4 tiles each way) and Swimmer Jack's ((15, 24) looks 3 tiles along row 24); the small sand bar (7..11, 7..10) is passed, since column 10 down to it crosses Swimmer Spencer's line"
+      },
+      {
+        "id": "surf_off_middle_sand_bar",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {
+          "direction": "south"
+        },
+        "declared_after": {
+          "map": "Route21_South",
+          "tiles": [
+            [7, 26]
+          ],
+          "facing": "south"
+        },
+        "why": "Surf from the bank onto (7, 26)"
+      },
+      {
+        "id": "land_south_sand_bar",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "fight_trainers": true,
+          "target": {
+            "map": "Route21_South",
+            "tiles": [
+              [8, 39]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "south down column 7 to the rock at (7, 33), a tile east, then on to the south sand bar (6..11, 36..39) and its south bank (8, 39). Swimmer Roland wanders (8..12, 27..31) and sees 4 tiles each way, across every way from the middle sand bar south: he is fought on this leg, and the leg is planned again from where the battle leaves the player and ends on the bar, so the hold after it lands"
+      },
+      {
+        "id": "surf_off_south_sand_bar",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {
+          "direction": "south"
+        },
+        "declared_after": {
+          "map": "Route21_South",
+          "tiles": [
+            [8, 40]
+          ],
+          "facing": "south"
+        },
+        "why": "Surf from the bank onto (8, 40)"
+      },
+      {
+        "id": "land_beach",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "fight_trainers": true,
+          "target": {
+            "map": "Route21_South",
+            "tiles": [
+              [8, 49]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "south down column 8 until the player lands on the beach (5..13, 48..49) at (8, 48), and on to (8, 49), where Cinnabar Island's wall below stops the player; column 8 keeps off Swimmer Jerome's line ((15, 38) looks 3 tiles west)"
+      },
+      {
+        "id": "cinnabar_north_wall",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CinnabarIsland",
+            "tiles": [
+              [16, 2]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "east along the beach to its east end (13, 49), where the water stops the player, then a short way south onto the island and east to the wall at (16, 2): a tile long or short, the hold east ends on column 16 all the same (row 3's wall is there too). The way it replaces went south 6 to (13, 5) and east along row 5, a tile above the woman who wanders (13..15, 6) (pokefirered CinnabarIsland map.json, object event 0, WANDER_LEFT_AND_RIGHT range 1): on console B 2026-11-13 11:06 the hold south went a tile long to (13, 6), she stood on (14, 6), and the hold east moved nothing"
+      },
+      {
+        "id": "down_column_16",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CinnabarIsland",
+            "tiles": [
+              [16, 7]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "down column 16 to the Center's wall at (16, 7), east of the woman's walk (13..15, 6): a hold to a wall, where an open hold south 3 to row 5 could end on row 4 or 6 and send the hold east after it along the wrong row. The roof's eave hides the player's legs there (turn_to() takes the turn as turned)"
+      },
+      {
+        "id": "mansion_door",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "CinnabarIsland",
+            "tiles": [
+              [8, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "from the Center's wall, north 3 and west 8 along row 4 to below the Mansion door (8, 3), clear of (20, 5), the locked Gym door's trigger: the end 13.01 starts from, a place to know the save by. No wall ends a leg on (8, 4): the door between the walls (7, 3) and (9, 3) is the only one, and a hold north there goes in. So the legs from (16, 7), the last tile both of whose row and column a wall fixed, are open, 3 and 8 tiles on dry land with no wild step; a tile off on row 4, 13.01's first press north meets a wall instead of the door"
+      }
+    ]
+  }
+}
