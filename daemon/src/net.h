@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -71,6 +72,12 @@ Socket connect_local(std::uint16_t port);
 // Returns one flag per socket; an invalid socket is never readable.
 std::vector<bool> poll_readable(const std::vector<const Socket*>& sockets,
                                 int timeout_ms);
+
+// Thrown by listen_tcp/listen_local when the port is already bound.
+class AddressInUseError : public std::runtime_error {
+ public:
+  using std::runtime_error::runtime_error;
+};
 
 // What to wait for on one socket, and what poll found.
 struct PollWant {
