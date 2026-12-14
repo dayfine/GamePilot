@@ -248,6 +248,7 @@ route4_razor_leaf_patch: wild battle, flash missed: 1 variants, 0 fail
 route4_razor_leaf_patch: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: on CeruleanCity (7, 28) west, reckoned on Route4 (86, 16) west
 route4_razor_leaf_patch: wild battle, flash seen late: 1 variants, 0 fail
 cerulean_east_wall: dropped turn tap: 2 variants, 0 fail
+cerulean_east_wall: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (Route4 -> CeruleanCity): FAILED: on CeruleanCity (21, 20) east, reckoned on CeruleanCity (26, 21) east
 cerulean_nurse_pre: late warp fade: 1 variants, 0 fail
 cerulean_nurse_pre: slow fade-in after every warp: 1 variants, 0 fail
 cerulean_nurse_pre: warp no-op once: 1 variants, 0 fail
@@ -1174,6 +1175,7 @@ to_corridor: unwatched trainer sightline: 1 variants, 1 fail; first: step 4 (Sil
 to_card_key_ball: dropped turn tap: 1 variants, 0 fail
 == autostory/plans/16.03-silph-co-rival.plan.json
 north_of_5f_rocket: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SilphCo_5F (14, 20) west, reckoned on SilphCo_5F (12, 20) west
+north_of_5f_rocket: unwatched trainer sightline: 1 variants, 1 fail; first: step 9 (SilphCo_5F (12, 21)): FAILED: seen by rocket_m at SilphCo_5F (9, 21)
 to_3f_trainer: late warp fade: 1 variants, 0 fail
 to_3f_trainer: slow fade-in after every warp: 1 variants, 0 fail
 to_3f_trainer: warp no-op once: 3 variants, 0 fail
@@ -3851,7 +3853,7 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == dropped turn tap: 2160 variants, 1006 fail, on 645 route events
 == wild battle, flash seen late: 1022 variants, 140 fail, on 52 route events
 == wild battle seen after a hold to a wall: 318 variants, 66 fail, on 44 route events
-== map-seam optical-flow drop: 58 variants, 44 fail, on 42 route events
+== map-seam optical-flow drop: 59 variants, 45 fail, on 43 route events
 == walk_into door-turn overshoot: 37 variants, 22 fail, on 22 route events
-== unwatched trainer sightline: 921 variants, 40 fail, on 40 route events
-== repel budget: 158 variants, 8 fail, on 8 route events
+== unwatched trainer sightline: 936 variants, 41 fail, on 41 route events
+== repel budget: 159 variants, 8 fail, on 8 route events
