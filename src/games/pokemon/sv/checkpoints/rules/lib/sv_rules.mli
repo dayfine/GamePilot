@@ -21,6 +21,9 @@ module Remember_move = Remember_move
 module Mart_order = Mart_order
 (** {!Mart_order}: what a Pokémon Center's shop counter is to sell. *)
 
+module Glide = Glide
+(** {!Glide}: one glide's turn, jump, glider press and forward hold. *)
+
 module Transfer_zone = Transfer_zone
 (** {!Transfer_zone}: the box slots a team crosses through to and from HOME. *)
 
@@ -116,6 +119,9 @@ module Action : sig
     | Walk of Walk_args.t
         (** A plan's [walk]: camera turns and timed walks, waypoint route, or
             indoor stick moves, then optionally until a dialog box. *)
+    | Glide of Glide.t
+        (** A plan's [glide]: turn to a heading, jump off a ledge on the ride
+            and open the glider ({!Glide.walks}); a wild battle fails it. *)
     | Press_button of { button : button; count : int; wait_ms : int }
         (** A plan's [press_button]: press [button] [count] times with [wait_ms]
             cooldown after each press. *)
