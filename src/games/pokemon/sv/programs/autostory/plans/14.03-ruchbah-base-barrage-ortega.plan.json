@@ -1,0 +1,192 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "GamePilot's own: no fork checkpoint; its shape follows 05.21 and 05.02 (the bell, the Star Barrage, the boss), the Let's Go script is GamePilot's own sweep",
+    "notes": "Starts in front of the Ruchbah Squad's gate after the grunt's battle (14.02's end). Leads with Azumarill, talks at the bell, takes the Star Barrage on GamePilot's own Let's Go stops, then beats Ortega. Passed once on Scarlet (2026-12-12), the 30th Pokemon with 1:40 left."
+  },
+  "checkpoint": {
+    "id": "14.03-ruchbah-base-barrage-ortega",
+    "title": "Ruchbah base: Star Barrage and Ortega",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "the meadow's Pokemon start battles at once: one that began as the save loaded is fought before the menu",
+        "args": {}
+      },
+      {
+        "id": "lead_azumarill",
+        "kind": "lead_with",
+        "why": "Azumarill leads Ortega's battle (read on its moves page, 2026-12-12: Play Rough, Aqua Jet, Liquidation, Belly Drum): Ortega's Dachsbun takes no Fire move and his Wigglytuff no Ghost move, so the Fire lead and Gholdengo stall there",
+        "args": {
+          "moves": ["fairy", "water", "water", "normal"]
+        }
+      },
+      {
+        "id": "clear_wild_battle_2",
+        "kind": "ensure_overworld",
+        "why": "a battle that began as the menu closed is fought before the walk",
+        "args": {}
+      },
+      {
+        "id": "walk_to_bell",
+        "kind": "walk",
+        "why": "on foot to just south of the gate's bell, which stands between the gate's two red tents at about (625, 306), east of the star wall's west part (from (618, 317) it showed 6 px east, and a push north there met the wall, testing-1)",
+        "args": {
+          "map": "north_province_three",
+          "by": "on_foot",
+          "wild": "flee",
+          "route": [
+            {
+              "name": "below_bell",
+              "to": [625, 315],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "clear_at_gate",
+        "kind": "ensure_overworld",
+        "why": "a battle that began as the walk ended is ended before the talk",
+        "args": {}
+      },
+      {
+        "id": "talk_at_bell",
+        "kind": "walk",
+        "why": "face the gate square on (north) and push into it pressing A, side-stepping along it between pushes, until the bell's talk, as 05.02",
+        "args": {
+          "legs": [
+            [0, 200]
+          ],
+          "end": "talk_probe"
+        }
+      },
+      {
+        "id": "start_barrage",
+        "kind": "mash_button",
+        "why": "A through the bell's question and its yes, on through the star transition into the gate's cutscene, as 05.21",
+        "args": {
+          "button": "A",
+          "duration_ms": 12000,
+          "wait_ms": 0
+        }
+      },
+      {
+        "id": "barrage_tutorial",
+        "kind": "mash_until_overworld",
+        "why": "A through the cutscene's talk to the barrage's overworld",
+        "args": {}
+      },
+      {
+        "id": "barrage",
+        "kind": "star_barrage",
+        "time_limit_s": 700,
+        "why": "GamePilot's own script (the fork has none for this base), 30 Pokemon to beat: 13 stops, each a walk, then Let's Gos at three or four headings, the walk's first and then to the sides and back, 4.5 s each. The first seven zigzag north into the base, the last six go back south, then north, west and east. Steps stop once the minimap is gone.",
+        "args": {
+          "lets_go_stops": [
+            {
+              "walk": [350, 1600],
+              "lets_go_at": [350, 300, 40]
+            },
+            {
+              "walk": [350, 3200],
+              "lets_go_at": [350, 270, 80]
+            },
+            {
+              "walk": [320, 3200],
+              "lets_go_at": [320, 250, 30, 180]
+            },
+            {
+              "walk": [20, 3200],
+              "lets_go_at": [20, 90, 300, 180]
+            },
+            {
+              "walk": [330, 3200],
+              "lets_go_at": [330, 260, 60, 180]
+            },
+            {
+              "walk": [30, 3200],
+              "lets_go_at": [30, 100, 320, 200]
+            },
+            {
+              "walk": [300, 3200],
+              "lets_go_at": [300, 220, 20, 120]
+            },
+            {
+              "walk": [180, 3200],
+              "lets_go_at": [180, 90, 270, 0]
+            },
+            {
+              "walk": [200, 3200],
+              "lets_go_at": [200, 120, 290, 20]
+            },
+            {
+              "walk": [150, 3200],
+              "lets_go_at": [150, 60, 240, 330]
+            },
+            {
+              "walk": [0, 4800],
+              "lets_go_at": [0, 90, 180, 270]
+            },
+            {
+              "walk": [270, 3200],
+              "lets_go_at": [270, 0, 180, 90]
+            },
+            {
+              "walk": [90, 6400],
+              "lets_go_at": [90, 0, 180, 270]
+            }
+          ],
+          "lets_go_wait_ms": 4500,
+          "end_wait_ms": 20000
+        }
+      },
+      {
+        "id": "boss_title_card",
+        "kind": "mash_button",
+        "why": "B through the grunt's line on a black screen and Ortega's title card, as 05.21",
+        "args": {
+          "button": "B",
+          "duration_ms": 30000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "boss_battle",
+        "kind": "trainer_battle",
+        "time_limit_s": 900,
+        "why": "Ortega and his Starmobile. Moves: slot 0 (Play Rough), then 2 (Liquidation), then 1 (Aqua Jet); never slot 3 (Belly Drum). HP items under 35%",
+        "args": {
+          "confirm_intro": true,
+          "moves": [0, 2, 1],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ],
+          "event_timeout_s": 600
+        }
+      },
+      {
+        "id": "after_boss",
+        "kind": "mash_until_overworld",
+        "time_limit_s": 900,
+        "why": "the talk after the boss (the badge, Cassiopeia's call, the scenes) to the overworld",
+        "args": {}
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control outside the base; a wild battle that began there is fought"
+      }
+    ]
+  }
+}

@@ -203,6 +203,11 @@
       "region": "paldea",
       "at": [-669, -194],
       "note": "Alfornada Gym, where 12.08 ends (its icon at (867, 890) on the south_province_six map): 60 px east and 389 px south of west_province_area_one_central_pokecenter, by the fly from outside its doors that snapped 16 px east and 43 px south onto that Pokecenter (13.01 testing-3, console A, Scarlet, 2026-12-12). The game refuses a fly from the lobby"
+    },
+    "north_province_area_three_pokecenter": {
+      "region": "paldea",
+      "at": [-32, 1381],
+      "note": "North Province (Area Three)'s Pokecenter at the foot of Glaseado's north face, south of the Ruchbah Squad's base: its icon at (589, 512) on the north_province_three map, 31 px east and 410 px north of glaseado_mountain_pokecenter's icon (558, 922) there, at 2.55 map px per px of this table; no fly measured to it yet"
     }
   }
 }
