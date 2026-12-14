@@ -716,5 +716,887 @@
         "radius": 8
       }
     ]
+  },
+  "05.03-ride-to-area-two#ride_to_area_two": {
+    "map": "artazon_east_province",
+    "by": "ride",
+    "route": [
+      {
+        "name": "area_two_road_01",
+        "to": [343, 314],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_02",
+        "to": [347, 303],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_03",
+        "to": [352, 304],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_04",
+        "to": [370, 303],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_05",
+        "to": [379, 294],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_06",
+        "to": [382, 290],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_07",
+        "to": [394, 274],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_08",
+        "to": [385, 269],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_09",
+        "to": [379, 267],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_10",
+        "to": [369, 259],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_11",
+        "to": [359, 251],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_12",
+        "to": [356, 250],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_13",
+        "to": [349, 243],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_14",
+        "to": [342, 235],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_15",
+        "to": [327, 217],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_16",
+        "to": [314, 203],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_17",
+        "to": [300, 189],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_18",
+        "to": [288, 176],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_19",
+        "to": [271, 167],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_20",
+        "to": [259, 162],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_21",
+        "to": [241, 153],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_22",
+        "to": [228, 149],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_23",
+        "to": [211, 142],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_24",
+        "to": [201, 141],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_25",
+        "to": [190, 134],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_26",
+        "to": [180, 127],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_27",
+        "to": [167, 112],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_28",
+        "to": [156, 101],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_29",
+        "to": [148, 82],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_30",
+        "to": [144, 63],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_31",
+        "to": [149, 50],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_32",
+        "to": [160, 40],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_33",
+        "to": [169, 35],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_34",
+        "to": [187, 28],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_35",
+        "to": [200, 23],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_36",
+        "to": [212, 20],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_37",
+        "to": [222, 19],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_38",
+        "to": [226, 28],
+        "radius": 8
+      },
+      {
+        "name": "area_two_road_39",
+        "to": [225, 37],
+        "radius": 8
+      },
+      {
+        "name": "area_two_pokecenter",
+        "to": [234, 40],
+        "radius": 3
+      }
+    ]
+  },
+  "02.29-cascarrafa-north#ride_to_cascarrafa": {
+    "map": "cascarrafa_south",
+    "by": "ride",
+    "start": [437, 787],
+    "route": [
+      {
+        "name": "slope_01",
+        "to": [436, 772],
+        "radius": 6
+      },
+      {
+        "name": "slope_02",
+        "to": [448, 760],
+        "radius": 6
+      },
+      {
+        "name": "slope_03",
+        "to": [460, 748],
+        "radius": 6
+      },
+      {
+        "name": "slope_04",
+        "to": [472, 736],
+        "radius": 6
+      },
+      {
+        "name": "slope_05",
+        "to": [476, 726],
+        "radius": 6
+      },
+      {
+        "name": "slope_06",
+        "to": [474, 710],
+        "radius": 6
+      },
+      {
+        "name": "slope_07",
+        "to": [466, 702],
+        "radius": 6
+      },
+      {
+        "name": "slope_08",
+        "to": [466, 688],
+        "radius": 6
+      },
+      {
+        "name": "desert_edge",
+        "to": [462, 652],
+        "radius": 8
+      },
+      {
+        "name": "desert_12",
+        "to": [490, 642],
+        "radius": 6
+      },
+      {
+        "name": "desert_13",
+        "to": [504, 628],
+        "radius": 6
+      },
+      {
+        "name": "desert_14",
+        "to": [517, 615],
+        "radius": 6
+      },
+      {
+        "name": "desert_15",
+        "to": [531, 601],
+        "radius": 6
+      },
+      {
+        "name": "desert_16",
+        "to": [545, 587],
+        "radius": 6
+      },
+      {
+        "name": "desert_17",
+        "to": [559, 573],
+        "radius": 6
+      },
+      {
+        "name": "desert_18",
+        "to": [573, 559],
+        "radius": 6
+      },
+      {
+        "name": "desert_19",
+        "to": [586, 546],
+        "radius": 6
+      },
+      {
+        "name": "desert_20",
+        "to": [600, 532],
+        "radius": 6
+      },
+      {
+        "name": "desert_21",
+        "to": [614, 518],
+        "radius": 6
+      },
+      {
+        "name": "desert_22",
+        "to": [618, 504],
+        "radius": 6
+      },
+      {
+        "name": "desert_23",
+        "to": [631, 490],
+        "radius": 6
+      },
+      {
+        "name": "desert_24",
+        "to": [644, 477],
+        "radius": 6
+      },
+      {
+        "name": "desert_25",
+        "to": [658, 464],
+        "radius": 6
+      },
+      {
+        "name": "desert_26",
+        "to": [671, 450],
+        "radius": 6
+      },
+      {
+        "name": "desert_27",
+        "to": [684, 436],
+        "radius": 6
+      },
+      {
+        "name": "desert_28",
+        "to": [698, 423],
+        "radius": 6
+      },
+      {
+        "name": "desert_29",
+        "to": [711, 410],
+        "radius": 6
+      },
+      {
+        "name": "desert_30",
+        "to": [724, 396],
+        "radius": 6
+      },
+      {
+        "name": "town_31",
+        "to": [738, 390],
+        "radius": 6
+      },
+      {
+        "name": "town_32",
+        "to": [752, 384],
+        "radius": 6
+      },
+      {
+        "name": "town_33",
+        "to": [764, 384],
+        "radius": 6
+      },
+      {
+        "name": "town_34",
+        "to": [774, 375],
+        "radius": 6
+      },
+      {
+        "name": "town_35",
+        "to": [784, 365],
+        "radius": 6
+      },
+      {
+        "name": "town_36",
+        "to": [794, 356],
+        "radius": 6
+      },
+      {
+        "name": "town_37",
+        "to": [794, 338],
+        "radius": 6
+      },
+      {
+        "name": "pc_west_door",
+        "to": [790, 334],
+        "radius": 4
+      }
+    ]
+  },
+  "09.02-ride-medali-north#ride_to_bend": {
+    "map": "medali_montenevera",
+    "by": "ride",
+    "wild_move": 1,
+    "route": [
+      {
+        "name": "street_a",
+        "to": [422, 1451],
+        "radius": 8
+      },
+      {
+        "name": "road_04",
+        "to": [428, 1443],
+        "radius": 8
+      },
+      {
+        "name": "road_05",
+        "to": [438, 1432],
+        "radius": 8
+      },
+      {
+        "name": "road_07",
+        "to": [446, 1427],
+        "radius": 8
+      },
+      {
+        "name": "road_09",
+        "to": [456, 1422],
+        "radius": 8
+      },
+      {
+        "name": "road_10",
+        "to": [465, 1416],
+        "radius": 8
+      },
+      {
+        "name": "road_11",
+        "to": [470, 1411],
+        "radius": 8
+      },
+      {
+        "name": "road_12",
+        "to": [483, 1401],
+        "radius": 8
+      },
+      {
+        "name": "road_13",
+        "to": [498, 1389],
+        "radius": 8
+      },
+      {
+        "name": "road_14",
+        "to": [516, 1376],
+        "radius": 8
+      },
+      {
+        "name": "road_15",
+        "to": [529, 1365],
+        "radius": 8
+      },
+      {
+        "name": "road_17",
+        "to": [540, 1358],
+        "radius": 8
+      },
+      {
+        "name": "road_18",
+        "to": [549, 1350],
+        "radius": 8
+      },
+      {
+        "name": "road_19",
+        "to": [565, 1338],
+        "radius": 8
+      },
+      {
+        "name": "road_20",
+        "to": [572, 1335],
+        "radius": 8
+      },
+      {
+        "name": "road_21",
+        "to": [580, 1332],
+        "radius": 8
+      },
+      {
+        "name": "road_22",
+        "to": [594, 1319],
+        "radius": 8
+      },
+      {
+        "name": "road_23",
+        "to": [603, 1311],
+        "radius": 8
+      },
+      {
+        "name": "road_24",
+        "to": [609, 1308],
+        "radius": 8
+      },
+      {
+        "name": "road_25",
+        "to": [625, 1295],
+        "radius": 8
+      },
+      {
+        "name": "road_26",
+        "to": [644, 1279],
+        "radius": 8
+      },
+      {
+        "name": "road_27",
+        "to": [660, 1265],
+        "radius": 8
+      },
+      {
+        "name": "road_28",
+        "to": [670, 1257],
+        "radius": 8
+      },
+      {
+        "name": "road_29",
+        "to": [681, 1249],
+        "radius": 8
+      },
+      {
+        "name": "road_30",
+        "to": [692, 1237],
+        "radius": 8
+      },
+      {
+        "name": "road_31",
+        "to": [706, 1223],
+        "radius": 8
+      },
+      {
+        "name": "road_32",
+        "to": [715, 1212],
+        "radius": 8
+      },
+      {
+        "name": "road_33",
+        "to": [725, 1195],
+        "radius": 8
+      },
+      {
+        "name": "road_34",
+        "to": [734, 1178],
+        "radius": 8
+      },
+      {
+        "name": "road_35",
+        "to": [742, 1158],
+        "radius": 8
+      },
+      {
+        "name": "road_36",
+        "to": [742, 1137],
+        "radius": 8
+      },
+      {
+        "name": "road_37",
+        "to": [741, 1118],
+        "radius": 8
+      }
+    ]
+  },
+  "04.01-ride-to-artazon#ride_to_artazon": {
+    "map": "mesagoza_artazon",
+    "by": "ride",
+    "route": [
+      {
+        "name": "southeast_slope_1",
+        "to": [1538, 532],
+        "radius": 8
+      },
+      {
+        "name": "southeast_slope_2",
+        "to": [1552, 539],
+        "radius": 8
+      },
+      {
+        "name": "southeast_slope_3",
+        "to": [1563, 548],
+        "radius": 8
+      },
+      {
+        "name": "southeast_slope_4",
+        "to": [1577, 558],
+        "radius": 8
+      },
+      {
+        "name": "southeast_slope_5",
+        "to": [1591, 571],
+        "radius": 8
+      },
+      {
+        "name": "southeast_slope_6",
+        "to": [1593, 571],
+        "radius": 8
+      },
+      {
+        "name": "east_valley_1",
+        "to": [1606, 580],
+        "radius": 8
+      },
+      {
+        "name": "east_valley_2",
+        "to": [1619, 589],
+        "radius": 8
+      },
+      {
+        "name": "east_valley_3",
+        "to": [1632, 596],
+        "radius": 8
+      },
+      {
+        "name": "east_valley_4",
+        "to": [1645, 600],
+        "radius": 8
+      },
+      {
+        "name": "east_valley_5",
+        "to": [1659, 604],
+        "radius": 8
+      },
+      {
+        "name": "east_valley_6",
+        "to": [1678, 605],
+        "radius": 8
+      },
+      {
+        "name": "east_valley_7",
+        "to": [1690, 607],
+        "radius": 8
+      },
+      {
+        "name": "east_valley_8",
+        "to": [1707, 602],
+        "radius": 8
+      },
+      {
+        "name": "east_valley_9",
+        "to": [1730, 602],
+        "radius": 8
+      },
+      {
+        "name": "north_bend_1",
+        "to": [1743, 586],
+        "radius": 8
+      },
+      {
+        "name": "north_bend_2",
+        "to": [1754, 577],
+        "radius": 8
+      },
+      {
+        "name": "north_bend_3",
+        "to": [1775, 573],
+        "radius": 8
+      },
+      {
+        "name": "south_descent_1",
+        "to": [1792, 575],
+        "radius": 8
+      },
+      {
+        "name": "south_descent_2",
+        "to": [1801, 582],
+        "radius": 8
+      },
+      {
+        "name": "south_descent_3",
+        "to": [1805, 591],
+        "radius": 8
+      },
+      {
+        "name": "south_descent_4",
+        "to": [1809, 601],
+        "radius": 8
+      },
+      {
+        "name": "south_descent_5",
+        "to": [1815, 615],
+        "radius": 8
+      },
+      {
+        "name": "south_descent_6",
+        "to": [1822, 631],
+        "radius": 8
+      },
+      {
+        "name": "south_descent_7",
+        "to": [1833, 642],
+        "radius": 8
+      },
+      {
+        "name": "south_descent_8",
+        "to": [1837, 644],
+        "radius": 8
+      },
+      {
+        "name": "town_edge_1",
+        "to": [1858, 646],
+        "radius": 8
+      },
+      {
+        "name": "town_edge_2",
+        "to": [1862, 650],
+        "radius": 8
+      },
+      {
+        "name": "bridge",
+        "to": [1868, 661],
+        "radius": 6
+      },
+      {
+        "name": "pokecenter_steps",
+        "to": [1867, 670],
+        "radius": 8
+      },
+      {
+        "name": "pokecenter",
+        "to": [1858, 672],
+        "radius": 3
+      }
+    ]
+  },
+  "02.18-cortondo-west-switchback#ride_switchback": {
+    "map": "west_province_one",
+    "by": "ride",
+    "route": [
+      {
+        "name": "pc_road",
+        "to": [1223, 1246],
+        "radius": 8
+      },
+      {
+        "name": "pc_road_1",
+        "to": [1210, 1231],
+        "radius": 8
+      },
+      {
+        "name": "pc_road_2",
+        "to": [1202, 1209],
+        "radius": 8
+      },
+      {
+        "name": "road_north_a",
+        "to": [1199, 1190],
+        "radius": 8
+      },
+      {
+        "name": "road_north_a_1",
+        "to": [1193, 1170],
+        "radius": 8
+      },
+      {
+        "name": "road_north_a_2",
+        "to": [1185, 1151],
+        "radius": 8
+      },
+      {
+        "name": "road_north_b",
+        "to": [1175, 1131],
+        "radius": 8
+      },
+      {
+        "name": "road_north_b_1",
+        "to": [1168, 1114],
+        "radius": 8
+      },
+      {
+        "name": "road_north_c",
+        "to": [1164, 1097],
+        "radius": 8
+      },
+      {
+        "name": "road_north_c_1",
+        "to": [1161, 1078],
+        "radius": 8
+      },
+      {
+        "name": "road_north_d",
+        "to": [1161, 1060],
+        "radius": 8
+      },
+      {
+        "name": "road_north_d_1",
+        "to": [1163, 1043],
+        "radius": 8
+      },
+      {
+        "name": "road_north_e",
+        "to": [1167, 1026],
+        "radius": 8
+      },
+      {
+        "name": "road_north_e_1",
+        "to": [1170, 1005],
+        "radius": 8
+      },
+      {
+        "name": "road_north_e_2",
+        "to": [1167, 984],
+        "radius": 8
+      },
+      {
+        "name": "loop_east",
+        "to": [1160, 964],
+        "radius": 8
+      },
+      {
+        "name": "loop_top",
+        "to": [1146, 947],
+        "radius": 8
+      },
+      {
+        "name": "loop_top_west",
+        "to": [1131, 949],
+        "radius": 8
+      },
+      {
+        "name": "loop_west",
+        "to": [1120, 961],
+        "radius": 8
+      },
+      {
+        "name": "loop_west_1",
+        "to": [1116, 976],
+        "radius": 8
+      },
+      {
+        "name": "road_down_a",
+        "to": [1115, 990],
+        "radius": 8
+      },
+      {
+        "name": "road_down_a_1",
+        "to": [1111, 1009],
+        "radius": 8
+      },
+      {
+        "name": "road_down_b",
+        "to": [1104, 1028],
+        "radius": 8
+      },
+      {
+        "name": "road_down_b_1",
+        "to": [1096, 1052],
+        "radius": 8
+      },
+      {
+        "name": "road_down_b_2",
+        "to": [1093, 1077],
+        "radius": 8
+      },
+      {
+        "name": "road_down_c",
+        "to": [1091, 1100],
+        "radius": 8
+      },
+      {
+        "name": "road_down_c_1",
+        "to": [1087, 1119],
+        "radius": 8
+      },
+      {
+        "name": "road_down_c_2",
+        "to": [1083, 1138],
+        "radius": 8
+      },
+      {
+        "name": "road_down_d",
+        "to": [1076, 1157],
+        "radius": 8
+      },
+      {
+        "name": "road_foot",
+        "to": [1062, 1175],
+        "radius": 8
+      },
+      {
+        "name": "road_bottom",
+        "to": [1048, 1184],
+        "radius": 8
+      }
+    ]
   }
 }
