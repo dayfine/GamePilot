@@ -49,6 +49,10 @@ type plan = {
   after_prep : bool;
       (** The prep starts at its own end (an earlier prep's save): it rides on,
           {!Daycare_step_route.route_on}. *)
+  held_save : bool;
+      (** The held phase saves on the commit rule (["held_save"], option or arg,
+          default yes); with no, the commit is only logged: a first console test
+          that keeps the save. *)
   hatch_steps : int;
       (** The hatch phase's step limit ({!Egg_hatch_ride.default_max_steps}
           unless the plan says). *)
@@ -74,10 +78,10 @@ val decode :
   ?default_frame_model:string ->
   Json_field.obj ->
   (plan, Pokemon_engine.Failure.cause) result
-(** Decodes ["phase"], ["compatibility"] (default low), the prep's ["steps"],
-    ["repel"] and ["after_prep"], the hatch's ["max_steps"], the two
-    ["*_advances"] ([[min, max]]), the two sides' offsets, ["egg_species"], and
-    the rest as ["gift_rng"]. *)
+(** Decodes ["phase"], ["compatibility"] (default low), ["held_save"], the
+    prep's ["steps"], ["repel"] and ["after_prep"], the hatch's ["max_steps"],
+    the two ["*_advances"] ([[min, max]]), the two sides' offsets,
+    ["egg_species"], and the rest as ["gift_rng"]. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** The console's boot offset and seed shift. No learned in-game offset: the
@@ -87,6 +91,32 @@ val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 val seed_delay : plan -> (int -> int option, string) result
 (** The seed table's delay (ms) of a seed's first row, [None] when the table
     lacks it: what {!Frlg_rng.Egg_calibration.of_hit} reads seed misses with. *)
+
+val seed_window :
+  plan -> seed:int -> radius:int -> (int list * int, string) result
+(** The table's seeds [radius] rows each side of [seed]'s first row, and
+    [seed]'s index among them: the fork's [SeedMatch] [seed_values] and
+    [seed_position] ([SeedsDatabase::find_seed]). *)
+
+val side_model :
+  plan ->
+  Frlg_rng.Egg_calibration_histories.frame ->
+  ( Frlg_rng.Rng_timings.frame_model * Frlg_rng.Rng_timings.calibrations,
+    string )
+  result
+(** The frame model with the console's and the side's boot offsets, and the
+    side's own calibrations: the fork's [HELD_CALIBRATION] or
+    [PICKUP_CALIBRATION] from the UI. *)
+
+val timings :
+  plan ->
+  target ->
+  Frlg_rng.Egg_calibration_histories.frame ->
+  Frlg_rng.Rng_timings.calibrations ->
+  (Frlg_rng.Rng_timings.t, string) result
+(** The side's waits with [calibrations] for its own: the fork's
+    [prepare_timings] before each reset, on what
+    {!Frlg_rng.Egg_calibration_histories.select} chose. *)
 
 val target : plan -> (target, string) result
 (** The soonest shiny egg over the seed table's seeds in the two ranges, and its

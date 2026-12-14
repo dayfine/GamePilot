@@ -37,7 +37,7 @@ let test_decode () =
   check "bad range"
     (Result.is_error (decode {|{"phase": "held", "held_advances": [9, 1]}|}))
 
-let test_target () =
+let rec test_target () =
   let plan = Result.get_ok (decode {|{"phase": "held"}|}) in
   match Egg_rng_plan.target plan with
   | Error e ->
@@ -56,7 +56,27 @@ let test_target () =
         (t.pickup_timings.ingame_delay_ms
        >= Frlg_rng.Rng_timings.egg_pickup_fixed_duration_ms);
       let again = Result.get_ok (Egg_rng_plan.target plan) in
-      check "deterministic" (again.egg = t.egg)
+      check "deterministic" (again.egg = t.egg);
+      test_side_timings plan t
+
+(* The plan's own calibrations give the target's waits back; a later seed
+   offset moves only the title screen's wait. *)
+and test_side_timings plan (t : Egg_rng_plan.target) =
+  let module EH = Frlg_rng.Egg_calibration_histories in
+  let _, own = Result.get_ok (Egg_rng_plan.side_model plan EH.Held) in
+  check "own calibrations, own waits"
+    (Egg_rng_plan.timings plan t EH.Held own = Ok t.held_timings);
+  (match Egg_rng_plan.timings plan t EH.Held { own with seed_offset = 3. } with
+  | Ok later ->
+      check "seed offset: title wait only"
+        (later.seed_delay_ms > t.held_timings.seed_delay_ms
+        && later.ingame_delay_ms = t.held_timings.ingame_delay_ms)
+  | Error e -> check ("seed offset timings: " ^ e) false);
+  match Egg_rng_plan.seed_window plan ~seed:t.egg.held.seed ~radius:5 with
+  | Ok (values, position) ->
+      check "window holds the seed at its position"
+        (List.nth values position = t.egg.held.seed && List.length values <= 11)
+  | Error e -> check ("seed window: " ^ e) false
 
 let timings : Frlg_rng.Rng_timings.t =
   {

@@ -23,6 +23,7 @@ type plan = {
   prep_steps : int;
   prep_repel : bool;
   after_prep : bool;
+  held_save : bool;
   hatch_steps : int;
 }
 
@@ -101,6 +102,14 @@ let side_offsets ~where ~side args : (R.Egg_calibration.side, _) result =
   in
   { R.Egg_calibration.boot_offset_ms; ingame_offset }
 
+(* ["held_save"]: the run's option (yes or no) before the plan's arg. *)
+let held_save ~where ~options args =
+  match Run_options.find options "held_save" with
+  | Some "yes" -> Ok true
+  | Some "no" -> Ok false
+  | Some other -> J.error "%sheld_save is %s, not yes or no" where other
+  | None -> J.bool_or ~where ~default:true "held_save" args
+
 let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* phase = phase ~where args in
   let* compatibility = compatibility ~where args in
@@ -122,6 +131,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* after_prep = J.bool_or ~where ~default:false "after_prep" args in
   let* prep_steps = prep_steps ~where ~after_prep args in
   let* prep_repel = J.bool_or ~where ~default:false "repel" args in
+  let* held_save = held_save ~where ~options args in
   let* hatch_steps =
     W.opt_int ~where ~default:Egg_hatch_ride.default_max_steps ~low:1
       ~high:max_prep_steps "max_steps" args
@@ -146,6 +156,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     prep_steps;
     prep_repel;
     after_prep;
+    held_save;
     hatch_steps;
   }
 
@@ -198,13 +209,51 @@ let seed_delay p =
   in
   delay_of ~delays ~seeds
 
+let side_calibrated p model (side : R.Egg_calibration.side) =
+  W.calibrated_model
+    ~boot_offset_ms:(p.boot_offset_ms + side.boot_offset_ms)
+    ~ingame_offset:side.ingame_offset model
+
 (* One side's waits: the console's boot offset plus the side's own. *)
-let side_timings p ~delays ~seeds model timing (side : R.Egg_calibration.side)
-    st =
-  let model, calibrations =
-    W.calibrated_model
-      ~boot_offset_ms:(p.boot_offset_ms + side.boot_offset_ms)
-      ~ingame_offset:side.ingame_offset model
+let side_timings p ~delays ~seeds model timing side st =
+  let model, calibrations = side_calibrated p model side in
+  timed ~delays ~seeds timing model calibrations st
+
+let seed_window p ~seed ~radius =
+  let* _, seeds = W.seed_column_of ~seeds:p.seeds ~seed_shift:p.seed_shift in
+  let rec row i =
+    if i >= Array.length seeds then None
+    else if seeds.(i) = seed then Some i
+    else row (i + 1)
+  in
+  match row 0 with
+  | None -> Error (Printf.sprintf "seed %04X is not in %s" seed p.seeds)
+  | Some i ->
+      let first = max 0 (i - radius) in
+      let last = min (Array.length seeds - 1) (i + radius) in
+      Ok (List.init (last - first + 1) (fun k -> seeds.(first + k)), i - first)
+
+let frame_model p =
+  Option.to_result
+    ~none:("unknown frame_model " ^ p.frame_model)
+    (W.find_frame_model p.frame_model)
+
+let side_of p : R.Egg_calibration_histories.frame -> _ = function
+  | Held -> (p.held_offsets, T.egg_held)
+  | Pickup -> (p.pickup_offsets, T.egg_pickup)
+
+let side_model p frame =
+  let+ model = frame_model p in
+  side_calibrated p model (fst (side_of p frame))
+
+let timings p t frame calibrations =
+  let* delays, seeds =
+    W.seed_column_of ~seeds:p.seeds ~seed_shift:p.seed_shift
+  in
+  let* model, _ = side_model p frame in
+  let _, timing = side_of p frame in
+  let st : R.Rng_state.t =
+    match frame with Held -> t.egg.held | Pickup -> t.egg.pickup
   in
   timed ~delays ~seeds timing model calibrations st
 
@@ -212,11 +261,7 @@ let target p =
   let* delays, seeds =
     W.seed_column_of ~seeds:p.seeds ~seed_shift:p.seed_shift
   in
-  let* model =
-    Option.to_result
-      ~none:("unknown frame_model " ^ p.frame_model)
-      (W.find_frame_model p.frame_model)
-  in
+  let* model = frame_model p in
   let* egg = find_egg p ~seeds in
   let side = side_timings p ~delays ~seeds model in
   let* held_timings = side T.egg_held p.held_offsets egg.held in
