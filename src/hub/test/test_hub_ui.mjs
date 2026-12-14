@@ -387,7 +387,7 @@ const sampleFixtures = () => ({
   },
 });
 
-test('Hub HTML offers default/verification modes and Newest Live Run link', () => {
+test('Hub HTML offers default/verification modes, Newest Live Run link, and no inline view stream', () => {
   const { html } = loadWebAssets();
   assert.match(html, /<option value="default" selected>default<\/option>/);
   assert.match(html, /<option value="verification">verification<\/option>/);
@@ -395,6 +395,205 @@ test('Hub HTML offers default/verification modes and Newest Live Run link', () =
   assert.match(html, /Newest Live Run/);
   assert.match(html, /<link rel="stylesheet" href="\/style\.css">/);
   assert.match(html, /<script src="\/app\.js"><\/script>/);
+  assert.doesNotMatch(html, /id="viewStream"/);
+});
+
+test('Program selector groups programs by game in sorted optgroups', async () => {
+  const routes = sampleFixtures();
+  routes['GET /api/programs'] = {
+    json: {
+      programs: [
+        {
+          id: 'plza.intro',
+          name: 'Intro',
+          game_id: 'plza',
+          game_name: 'Pokémon Legends: Z-A',
+          description: 'PLZA intro.',
+          backends: ['switch'],
+          checkpoints: ['01-intro'],
+          options: [],
+        },
+        {
+          id: 'frlg.supplies',
+          name: 'Supplies',
+          game_id: 'frlg',
+          game_name: 'Pokémon FireRed/LeafGreen',
+          description: 'Stock supplies.',
+          backends: ['mgba', 'switch'],
+          checkpoints: ['01-mail'],
+          options: [],
+        },
+        {
+          id: 'frlg.badges',
+          name: 'Badges',
+          game_id: 'frlg',
+          game_name: 'Pokémon FireRed/LeafGreen',
+          description: 'Earn badges.',
+          backends: ['mgba'],
+          checkpoints: ['01-brock'],
+          options: [],
+        },
+        {
+          id: 'bdsp.underground',
+          name: 'Underground',
+          game_id: 'bdsp',
+          game_name: 'Pokémon Brilliant Diamond / Shining Pearl',
+          description: 'Dig underground.',
+          backends: ['switch'],
+          checkpoints: [],
+          options: [],
+        },
+      ],
+    },
+  };
+  const { sandbox, els } = createHubSandbox(routes);
+  await sandbox.loadPrograms();
+  const html = els.progSelect.innerHTML;
+  assert.equal(
+    html,
+    '<optgroup label="Pokémon Brilliant Diamond / Shining Pearl">' +
+      '<option value="bdsp.underground">Underground (bdsp.underground)</option>' +
+      '</optgroup>' +
+      '<optgroup label="Pokémon FireRed/LeafGreen">' +
+      '<option value="frlg.badges">Badges (frlg.badges)</option>' +
+      '<option value="frlg.supplies">Supplies (frlg.supplies)</option>' +
+      '</optgroup>' +
+      '<optgroup label="Pokémon Legends: Z-A">' +
+      '<option value="plza.intro">Intro (plza.intro)</option>' +
+      '</optgroup>'
+  );
+});
+
+test('Sequence selector groups sequences by game in sorted optgroups', async () => {
+  const routes = sampleFixtures();
+  routes['GET /api/sequences'] = {
+    json: {
+      catalog: [
+        {
+          id: 'plza.language_sweep',
+          title: 'Language Sweep',
+          file: 'src/games/pokemon/plza/sequences/language-sweep.sequence.json',
+          game_id: 'plza',
+          game_name: 'Pokémon Legends: Z-A',
+          steps: ['plza.intro'],
+          options: [],
+        },
+        {
+          id: 'bdsp.story_loop',
+          title: 'Story Loop',
+          file: 'src/games/pokemon/bdsp/sequences/story-loop.sequence.json',
+          game_id: 'bdsp',
+          game_name: 'Pokémon Brilliant Diamond / Shining Pearl',
+          steps: ['bdsp.underground'],
+          options: [],
+        },
+      ],
+      sequences: [],
+    },
+  };
+  const { sandbox, els } = createHubSandbox(routes);
+  for (const id of ['seqSelect', 'seqCount', 'seqDesc', 'seqOptsGrid', 'seqSummary', 'seqLaunchErr', 'seqRunsList']) {
+    els[id] = makeFakeElement(id);
+  }
+  const seqScript = fs.readFileSync(path.join(webDir, 'sequences.js'), 'utf8');
+  vm.runInContext(seqScript, sandbox);
+  await sandbox.loadSequences();
+  assert.equal(
+    els.seqSelect.innerHTML,
+    '<optgroup label="Pokémon Brilliant Diamond / Shining Pearl">' +
+      '<option value="src/games/pokemon/bdsp/sequences/story-loop.sequence.json">Story Loop (bdsp.story_loop)</option>' +
+      '</optgroup>' +
+      '<optgroup label="Pokémon Legends: Z-A">' +
+      '<option value="src/games/pokemon/plza/sequences/language-sweep.sequence.json">Language Sweep (plza.language_sweep)</option>' +
+      '</optgroup>'
+  );
+});
+
+test('View opens a watch page tab for hub-started view, includes ?ui= on non-default port, and stops on tab close', async () => {
+  const fetchLog = [];
+  let readyAttempts = 0;
+  const routes = {
+    ...sampleFixtures(),
+    'POST /api/consoles/console-b/view/start': {
+      json: {
+        console: 'console-b',
+        source: 'capture',
+        watch_port: 54321,
+        ours: true,
+        text: 'capture card 1, no controller board',
+      },
+    },
+    'POST /api/consoles/console-b/view/stop': {
+      json: { console: 'console-b', stopped: true },
+    },
+  };
+  const { script } = loadWebAssets();
+  const viewScript = fs.readFileSync(path.join(webDir, 'view.js'), 'utf8');
+  const els = {};
+  const getEl = (id) => (els[id] ||= makeFakeElement(id));
+  const tabs = [];
+  const sandbox = {
+    document: {
+      getElementById: getEl,
+      createElement: (tag) => makeFakeElement('', tag),
+      createTextNode: (text) => ({ nodeType: 3, textContent: String(text), parentNode: null }),
+      querySelectorAll: () => [],
+    },
+    window: {
+      location: { hostname: 'Mac-mini.local', port: '48000', pathname: '/', search: '' },
+      history: { replaceState() {} },
+      getSelection: () => ({ isCollapsed: true, rangeCount: 0 }),
+      addEventListener() {},
+      open() {
+        const tab = { location: { href: '' }, closed: false, close() { this.closed = true; } };
+        tabs.push(tab);
+        return tab;
+      },
+    },
+    async fetch(url, init = {}) {
+      const method = (init.method || 'GET').toUpperCase();
+      fetchLog.push({ method, url });
+      if (url.startsWith('http://Mac-mini.local:54321/')) {
+        readyAttempts += 1;
+        if (readyAttempts < 2) throw new TypeError('connection refused');
+        return { ok: true, status: 200, async json() { return {}; } };
+      }
+      const res = routes[`${method} ${url}`];
+      assert.ok(res, `unmocked fetch: ${method} ${url}`);
+      return {
+        ok: (res.status || 200) >= 200 && (res.status || 200) < 300,
+        status: res.status || 200,
+        async json() { return res.json; },
+      };
+    },
+    URLSearchParams,
+    setInterval: () => 0,
+    clearInterval: () => {},
+    setTimeout: (fn) => fn(),
+    encodeURIComponent,
+    parseInt,
+    console,
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(script, sandbox);
+  vm.runInContext(viewScript, sandbox);
+
+  await sandbox.viewStart('console-b');
+  assert.equal(readyAttempts, 2, 'should poll until view daemon accepts connections');
+  assert.equal(tabs.length, 1);
+  assert.equal(tabs[0].location.href, 'http://Mac-mini.local:54321/?ui=48000');
+  assert.equal(tabs[0].closed, false);
+  assert.equal(getEl('viewWatchLink').href, 'http://Mac-mini.local:54321/?ui=48000');
+
+  // Closing the watch tab triggers viewStop on viewCheckTab.
+  tabs[0].closed = true;
+  sandbox.viewCheckTab();
+  await new Promise((r) => setImmediate(r));
+  assert.ok(
+    fetchLog.some((x) => x.method === 'POST' && x.url === '/api/consoles/console-b/view/stop'),
+    'expected POST /api/consoles/console-b/view/stop when watch tab closes'
+  );
+  assert.equal(getEl('viewSection').classList.contains('hidden'), true);
 });
 
 test('Initial load renders consoles, Newest Live Run link, and full 9-column Run History', async () => {
@@ -867,7 +1066,7 @@ function loadPageAgainst(base, opts = {}) {
       addEventListener() {},
       ...(opts.open ? { open: opts.open } : {}),
     },
-    fetch: (url, init) => fetch(base + url, init),
+    fetch: (url, init) => fetch(/^https?:\/\//.test(url) ? url : base + url, init),
     URLSearchParams,
     setInterval: () => 0,
     clearInterval: () => {},
@@ -1158,20 +1357,60 @@ test('Manual control: with the hub gone, a tap is logged as unreachable and the 
   }
 });
 
-test('View shows the picture of the daemon already on a console and sends it nothing',
+test('View opens a dedicated watch page for the daemon on a console and sends it nothing',
   { skip: skipE2E }, async () => {
   const hub = await startManualHub([], 47999);
   try {
-    const page = loadPageAgainst(hub.base);
+    const tabs = [];
+    const open = () => {
+      const tab = { location: { href: '' }, closed: false, close() { this.closed = true; } };
+      tabs.push(tab);
+      return tab;
+    };
+    const page = loadPageAgainst(hub.base, { open });
     await page.sandbox.refreshAll();
     await page.sandbox.viewStart('b');
+    assert.equal(tabs.length, 1);
+    assert.equal(tabs[0].location.href, 'http://127.0.0.1:47999/');
+    assert.equal(tabs[0].closed, false);
     assert.equal(page.els('viewSection').classList.contains('hidden'), false);
-    assert.equal(page.els('viewStream').src, 'http://127.0.0.1:47999/stream?w=960');
+    assert.equal(page.els('viewWatchLink').href, 'http://127.0.0.1:47999/');
     assert.match(page.els('viewState').textContent, /b: the GamePilot daemon's page \(port 47999\)/);
     assert.match(page.els('consolesGrid').innerHTML, /viewStop\(\)">Stop View/);
     await page.sandbox.viewStop();
+    assert.equal(tabs[0].closed, true);
     assert.equal(page.els('viewSection').classList.contains('hidden'), true);
     assert.equal(hub.daemon.received.length, 0);
+  } finally {
+    await hub.stop();
+  }
+});
+
+test('View cleans up when its watch tab is closed, and closes the tab when refused',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub([], 47999);
+  try {
+    const tabs = [];
+    const open = () => {
+      const tab = { location: { href: '' }, closed: false, close() { this.closed = true; } };
+      tabs.push(tab);
+      return tab;
+    };
+    const page = loadPageAgainst(hub.base, { open });
+    await page.sandbox.refreshAll();
+    await page.sandbox.viewStart('b');
+    assert.equal(tabs.length, 1);
+    assert.equal(tabs[0].location.href, 'http://127.0.0.1:47999/');
+    // Closing the watch tab stops the view on the next renewal tick.
+    tabs[0].closed = true;
+    await page.sandbox.viewRenew();
+    assert.equal(page.els('viewSection').classList.contains('hidden'), true);
+    // A refused view closes the tab it opened and shows the error.
+    await page.sandbox.viewStart('no-such-console');
+    assert.equal(tabs.length, 2);
+    assert.equal(tabs[1].closed, true);
+    assert.notEqual(page.els('viewErr').textContent, '');
+    assert.equal(page.els('viewSection').classList.contains('hidden'), false);
   } finally {
     await hub.stop();
   }
