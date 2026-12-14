@@ -74,26 +74,33 @@
         "args": {}
       },
       {
+        "id": "clear_after_tower_fly",
+        "kind": "ensure_overworld",
+        "why": "a wild battle by the flypoint (a Marill on the console, 12-14) is fought before the ladder walk; it starts where the player stands, so the walk's start holds"
+      },
+      {
         "id": "walk_to_ladder",
         "kind": "walk",
-        "why": "From the fly's landing (camera 90 each time on the console, 12-14), bisected by hand: 23 deg left of the camera for 1.4 s ends at the wall in front of the ladder (19 ends right of it, 28 left), then straight in grabs it; plain sticks, fired at once",
+        "why": "From the fly's landing (camera 90 each time on the console, 12-14), bisected by hand: 23 deg left of the camera for 1.4 s ends at the wall in front of the ladder (19 ends right of it, 28 left), then straight in grabs it; plain sticks, fired at once; a wild battle on the way is fought with move 0 and the pushes resume",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
             [-0.39, 0.92, 1400],
             [0, 1, 1200]
-          ]
+          ],
+          "wild_move": 0
         }
       },
       {
         "id": "climb",
         "kind": "walk",
-        "why": "up the ladder (593.7-605.1 s) onto the top",
+        "why": "up the ladder (593.7-605.1 s) onto the top; the top's Revavroom and Varoom (Steel/Poison) are fought with Liquidation, slot 2, as Play Rough barely hurts them",
         "args": {
           "by": "on_foot",
           "sticks": [
             [0, 1, 11400]
-          ]
+          ],
+          "wild_move": 2
         }
       }
     ]
