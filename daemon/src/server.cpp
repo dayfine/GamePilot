@@ -327,12 +327,16 @@ void Server::send_probe_results(std::int64_t seq, double t_ms) {
     return;
   }
   const cv::Mat frame = backend_.frame();
+  const Viewport& viewport = backend_.info().viewport;
   for (auto& client : clients_) {
     if (client->probes.empty() || !client->socket.valid()) {
       continue;
     }
     std::vector<std::pair<std::string, ProbeResult>> results;
     for (FrameProbe& probe : client->probes) {
+      if (!ensure_probe_mapped(probe, client->templates, viewport, frame)) {
+        continue;
+      }
       if (std::optional<ProbeResult> result =
               evaluate_probe(probe, frame, t_ms)) {
         results.emplace_back(probe.spec.id, std::move(*result));
