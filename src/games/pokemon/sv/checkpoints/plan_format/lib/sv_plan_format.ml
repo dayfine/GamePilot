@@ -196,6 +196,20 @@ let mart ~where args =
   | Ok order -> Ok (T.Action.Mart order)
   | Error e -> F.error "%s%s" where e
 
+(* [box_deposit] and [box_withdraw]: [count] (1 to 6) and optional [box] and
+   [row], the transfer zone's default (box 31, row 0) where left out. *)
+let box_zone ~where args =
+  let module Z = T.Transfer_zone in
+  let in_plan = Result.map_error (fun e -> where ^ e) in
+  let* () = known_fields_only ~where [ "count"; "box"; "row" ] args in
+  let* count = F.int ~where "count" args in
+  let* d = in_plan (Z.default ~count) in
+  let* box = int_or ~where ~default:d.box "box" args in
+  let* row = int_or ~where ~default:d.row "row" args in
+  in_plan (Z.make ~box ~row ~count)
+
+let box_event action ~where args = Result.map action (box_zone ~where args)
+
 let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action T.Action.Opening_movie)
   | "walk" -> Some walk
@@ -220,6 +234,8 @@ let action_of_plan ~game:_ = function
   | "mash_until_prompt" -> Some mash_until_prompt
   | "talk_refusing_choice" -> Some talk_refusing_choice
   | "mart" -> Some mart
+  | "box_deposit" -> Some (box_event (fun z -> T.Action.Box_deposit z))
+  | "box_withdraw" -> Some (box_event (fun z -> T.Action.Box_withdraw z))
   | kind -> Remember_moves_decode.action_of_plan kind
 
 let postconditions_of_plan ~where obj = known_fields_only ~where [] obj

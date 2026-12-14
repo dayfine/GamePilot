@@ -19,7 +19,8 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
       | Trainer_battle _ | Titan_battle _ | Olive_roll | Esp_training
       | Star_barrage _ | Fly _ | Fly_to_overlapping_flypoint | Remember_moves _
       | Lead_with _ | Party_check _ | Mash_until_white_triangle _
-      | Mash_until_prompt _ | Talk_refusing_choice _ | Mart _ ) ->
+      | Mash_until_prompt _ | Talk_refusing_choice _ | Mart _ | Box_deposit _
+      | Box_withdraw _ ) ->
       true
   | Talk -> true
   | Save | Answer _ | Scene | Named_action _ | Branch _ | Game Opening_movie ->
@@ -171,7 +172,7 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
   | Mart order -> walk_and_talk (mart ~name ~picture:backend.viewport order)
   | Opening_movie | Walk _ | Glide _ | Press_button _ | Mash_button _
   | Mash_until_overworld _ | Mash_until_prompt _ | Talk_refusing_choice _
-  | Open_menu | Ensure_overworld | Dismount ->
+  | Open_menu | Ensure_overworld | Dismount | Box_deposit _ | Box_withdraw _ ->
       Error
         (Engine_run.Failure.cause ~repeats:false "dispatch"
            "a walk or talk action reached the battle and travel dispatch")
@@ -236,6 +237,7 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
   | Open_menu -> walk_and_talk (Walk_and_talk.open_menu ~name)
   | Ensure_overworld -> walk_and_talk (Walk_and_talk.ensure_overworld ~name)
   | Dismount -> dismount ~walk_and_talk ~travel ~name
+  | (Box_deposit _ | Box_withdraw _) as a -> Box_move_event.run ~log ~backend a
   | other ->
       run_battle_or_travel ~log ~backend ~walk_and_talk ~travel ~name other
 

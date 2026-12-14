@@ -235,12 +235,15 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 17.03-false-dragon-titan | The False Dragon Titan (Dondozo and Tatsugiri), phase 1 |
 | 17.04-false-dragon-titan-phase2 | The False Dragon Titan (Dondozo and Tatsugiri), phases 2 and 3 |
 | 99.71-dondozo-look-around | Probe: look round from the rock by Casseroya Watchtower No. 3 |
+| 99.90-box-deposit | Box deposit: the team through the transfer zone (box 31, row 0) |
+| 99.91-box-withdraw | Box withdraw: the team through the transfer zone (box 31, row 0) |
+| 99.92-box-withdraw-one | Box withdraw one: the transfer zone's first slot back into the party (box 31, row 0) |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 61d068804ca7 -->
+<!-- plans: ed6c77472bfa -->
 <!-- /generated -->
 
 ## When it stops

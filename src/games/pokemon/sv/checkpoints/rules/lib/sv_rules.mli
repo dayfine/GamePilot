@@ -226,6 +226,14 @@ module Action : sig
             {!Mart_order.t}'s lines from its shop, as the fork's Mass Purchase
             (Programs/General/PokemonSV_MassPurchase.cpp) buys them, then leave
             the shop. *)
+    | Box_deposit of Transfer_zone.t
+        (** A plan's [box_deposit]: on the box screen, the first [count] party
+            members after the lead moved into the zone, which must read empty
+            first ({!Sv_actions.Box_party_moves.deposit}). *)
+    | Box_withdraw of Transfer_zone.t
+        (** A plan's [box_withdraw]: on the box screen, the zone's slots moved
+            onto the end of the party, the zone empty after
+            ({!Sv_actions.Box_party_moves.withdraw}). *)
 
   include Engine_rules.ACTION with type t := t
 end
