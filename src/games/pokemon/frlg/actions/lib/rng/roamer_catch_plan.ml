@@ -133,5 +133,6 @@ let policy t m : CS.policy =
     medicines = t.medicines;
     heal_reserve = None;
     lasting_status_move = None;
+    revives = [];
     chip_plan = None;
   }

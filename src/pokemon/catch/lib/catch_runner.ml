@@ -8,7 +8,7 @@ type event =
   | Battle_lost
   | Unexpected of string
 
-type executed = Done | Move_refused | Move_blocked | Switch_refused
+type executed = Done | Move_refused | Move_blocked | Switch_refused | Not_held
 
 type game_steps = {
   next_event : unit -> (event, string) result;
@@ -103,7 +103,7 @@ let record_command policy state c = function
         { (bump_turn c.summary) with switches = c.summary.switches + 1 }
       in
       { c with summary; moves_blocked = [] }
-  | Heal_active | Use_medicine _ ->
+  | Heal_active | Use_medicine _ | Revive _ ->
       let summary =
         { (bump_turn c.summary) with heals = c.summary.heals + 1 }
       in
@@ -155,6 +155,7 @@ let after_heal policy (state : Catch_state.t) c = function
       { c with hits = Member_hits.healed c.hits ~slot:state.active_slot }
   | Use_move m when Role_moves.wall_heal policy state m ->
       { c with hits = Member_hits.healed c.hits ~slot:state.active_slot }
+  | Revive { slot; _ } -> { c with hits = Member_hits.healed c.hits ~slot }
   | Use_move _ | Switch_to _ | Throw_ball _ | Pause_for_user _ -> c
 
 (* What the last status move did ({!Status_turn.score}). *)
@@ -206,24 +207,26 @@ let block_move ~log policy (state : Catch_state.t) c m =
     status_blocks;
   }
 
-let execute_command ~log steps policy state c cmd =
+let done_command ~log policy state fainted c cmd =
+  let c = after_heal policy state (record_command policy state c cmd) cmd in
+  let ko_risk_spent = Chip_choice.spend ~log policy state cmd c.ko_risk_spent in
+  let standing = Catch_state.standing_after cmd in
+  ( standing fainted,
+    { c with ko_risk_spent; refused_slots = standing c.refused_slots } )
+
+let execute_command ~log steps policy state fainted c cmd =
   log ("Action: " ^ Catch_state.describe_command cmd);
+  let kept c = Either.Left (fainted, c) in
   match (steps.execute cmd, cmd) with
-  | Ok Done, _ ->
-      let c = after_heal policy state (record_command policy state c cmd) cmd in
-      let ko_risk_spent =
-        Chip_choice.spend ~log policy state cmd c.ko_risk_spent
-      in
-      Either.Left { c with ko_risk_spent }
-  | Ok Move_refused, Use_move m -> Either.Left (refuse_move ~log state c m)
-  | Ok Move_blocked, Use_move m ->
-      Either.Left (block_move ~log policy state c m)
-  | Ok Switch_refused, Switch_to slot -> Either.Left (refuse_switch ~log c slot)
-  | Ok (Move_refused | Move_blocked), _ ->
-      let reason = "game steps refused a command that is not a move" in
-      Either.Right (Failed { reason; summary = c.summary })
-  | Ok Switch_refused, _ ->
-      let reason = "game steps refused a command that is not a switch" in
+  | Ok Done, _ -> Either.Left (done_command ~log policy state fainted c cmd)
+  | Ok Move_refused, Use_move m -> kept (refuse_move ~log state c m)
+  | Ok Move_blocked, Use_move m -> kept (block_move ~log policy state c m)
+  | Ok Switch_refused, Switch_to slot -> kept (refuse_switch ~log c slot)
+  | Ok Not_held, (Use_medicine item | Revive { item; _ }) ->
+      log ("None of " ^ item ^ " left: not chosen again");
+      kept c
+  | Ok (Move_refused | Move_blocked | Switch_refused | Not_held), _ ->
+      let reason = "game steps refused a command with an answer not its own" in
       Either.Right (Failed { reason; summary = c.summary })
   | Error reason, _ -> Either.Right (Failed { reason; summary = c.summary })
 
@@ -235,7 +238,7 @@ let handle_action_menu ~log steps policy fainted c state =
   | Catch_state.Pause_for_user reason ->
       log ("Pausing: " ^ reason);
       Either.Right (Paused { reason; summary = c.summary })
-  | cmd -> execute_command ~log steps policy state c cmd
+  | cmd -> execute_command ~log steps policy state fainted c cmd
 
 let handle_forced_switch ~log steps policy fainted c fainted_slot =
   let fainted =
@@ -283,10 +286,8 @@ let step ~log steps policy fainted c (ev : (event, string) result) =
   | Ok (Unexpected reason) ->
       log ("Pausing on unexpected event: " ^ reason);
       Either.Right (Paused { reason; summary = c.summary })
-  | Ok (Action_menu state) -> (
-      match handle_action_menu ~log steps policy fainted c state with
-      | Either.Left c -> Either.Left (fainted, c)
-      | Either.Right outcome -> Either.Right outcome)
+  | Ok (Action_menu state) ->
+      handle_action_menu ~log steps policy fainted c state
   | Ok (Forced_switch { fainted_slot }) ->
       handle_forced_switch ~log steps policy fainted c fainted_slot
 

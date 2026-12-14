@@ -55,11 +55,10 @@ let survival_for_wall policy state =
    a Hyper Potion, is left out). *)
 let medicine_hp_ratio = 0.5
 
-let next_medicine policy state =
-  List.find_opt
-    (fun name ->
-      Option.value ~default:0 (List.assoc_opt name state.medicines_left) > 0)
-    policy.medicines
+let held state name =
+  Option.value ~default:0 (List.assoc_opt name state.medicines_left) > 0
+
+let next_medicine policy state = List.find_opt (held state) policy.medicines
 
 let medicine_command policy state =
   match (state.active_hp_ratio, next_medicine policy state) with
@@ -216,6 +215,48 @@ let ball_command policy state =
   | Some w when wall_for_balls policy state w -> Switch_to w.slot
   | Some _ | None -> Throw_ball (chosen_ball policy state)
 
+(* A fainted member the catch wants back: the chipper whose move would be the
+   chip were it standing, else the wall meant for the balls. *)
+let standing state slot =
+  { state with fainted = List.filter (( <> ) slot) state.fainted }
+
+let would_chip policy state plan ratio slot =
+  match Chip_choice.pick policy (standing state slot) plan ratio with
+  | Some (m : Chip_plan.move) -> m.slot = slot
+  | None -> false
+
+let chip_wanted policy state ratio =
+  ratio > Foe_condition.hp_threshold policy state
+  && (not (hurt_each_turn policy state))
+  && planned_chip policy state ratio = None
+
+let chipper_to_revive policy state =
+  match (policy.chip_plan, state.foe_hp_ratio) with
+  | Some plan, Some ratio when chip_wanted policy state ratio ->
+      List.find_opt
+        (would_chip policy state plan ratio)
+        (List.sort_uniq compare state.fainted)
+  | _ -> None
+
+let wall_to_revive policy state =
+  match policy.wall with
+  | Some w
+    when is_fainted state w.slot
+         && wall_for_balls policy (standing state w.slot) w ->
+      Some w.slot
+  | Some _ | None -> None
+
+let revive_target policy state =
+  List.find_map (fun f -> f policy state) [ chipper_to_revive; wall_to_revive ]
+
+let revive_command policy state =
+  match List.find_opt (held state) policy.revives with
+  | None -> None
+  | Some item ->
+      Option.map
+        (fun slot -> Revive { item; slot })
+        (revive_target policy state)
+
 let limit_command policy state =
   if state.turn >= policy.max_turns then
     Some
@@ -232,6 +273,7 @@ let steps =
   [
     limit_command;
     survival_command;
+    revive_command;
     setup_command;
     heavy_chip_command;
     chip_command;

@@ -262,6 +262,7 @@ let execute_command ~log cfg tr ~fallback_ball_steps = function
   | CS.Throw_ball name -> throw_ball ~log cfg tr ~fallback_ball_steps name
   | CS.Heal_active -> heal_from_row ~log cfg tr cfg.bag.heal_row
   | CS.Use_medicine name -> use_medicine ~log cfg tr name
+  | CS.Revive _ -> Error "BDSP's catch revives no one: nothing pressed"
   | CS.Pause_for_user _ -> Ok CR.Done
 
 let send_in ~log cfg tr slot =
