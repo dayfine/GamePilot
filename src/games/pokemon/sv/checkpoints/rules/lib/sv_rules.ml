@@ -5,6 +5,7 @@ module Barrage_step = Barrage_step
 module Move_type = Move_type
 module Remember_move = Remember_move
 module Mart_order = Mart_order
+module Glide = Glide
 
 module Action = struct
   type button =
@@ -105,6 +106,7 @@ module Action = struct
   type t =
     | Opening_movie
     | Walk of Walk_args.t
+    | Glide of Glide.t
     | Press_button of { button : button; count : int; wait_ms : int }
     | Mash_button of { button : button; duration_ms : int; wait_ms : int }
     | Mash_until_overworld of {
@@ -187,6 +189,7 @@ module Action = struct
   let to_string = function
     | Opening_movie -> "opening_movie"
     | Walk walk -> Walk_args.to_string walk
+    | Glide glide -> Glide.to_string glide
     | Press_button { button; count; wait_ms } ->
         Printf.sprintf "press_button %s x%d (wait %dms)" (button_name button)
           count wait_ms

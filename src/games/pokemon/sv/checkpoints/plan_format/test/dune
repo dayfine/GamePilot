@@ -33,3 +33,10 @@
   yojson
   gamepilot.sv_rules
   gamepilot.sv_plan_format))
+
+(test
+ (name test_glide)
+ (modules test_glide)
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries ounit2 yojson gamepilot.sv_rules gamepilot.sv_plan_format))
