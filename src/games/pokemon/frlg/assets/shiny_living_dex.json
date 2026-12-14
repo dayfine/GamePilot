@@ -1319,7 +1319,7 @@
       "species": "murkrow",
       "wanted": 1,
       "why": "Five Island Lost Cave grass: rooms 11-14 20% Lv15-22, rooms 1-10 5% Lv22 (encounter_slots_firered.json's lost_cave is the rooms 1-10 table)",
-      "checkpoint": null,
+      "checkpoint": "98-switch-murkrow",
       "later": [
         {
           "keep": "murkrow",
@@ -1333,7 +1333,7 @@
       "species": "misdreavus",
       "wanted": 1,
       "why": "Five Island Lost Cave grass 20% Lv15-22 (14 maps)",
-      "checkpoint": null,
+      "checkpoint": "99-switch-misdreavus",
       "later": [
         {
           "keep": "misdreavus",
@@ -1347,7 +1347,7 @@
       "species": "unown",
       "wanted": 1,
       "why": "Seven Island Tanoby Ruins' seven chambers grass 100% Lv25, once the Tanoby Key puzzle (Sevault Canyon) is solved; not in encounter_slots_firered.json, and an Unown's PID must match its chamber's letters",
-      "checkpoint": null
+      "checkpoint": "100-switch-unown"
     },
     {
       "species": "wobbuffet",
@@ -1456,7 +1456,7 @@
       "species": "mantine",
       "wanted": 1,
       "why": "Seven Island Tanoby Ruins surf 5% Lv35-40; Seven Island Trainer Tower surf 5% Lv35-40",
-      "checkpoint": null,
+      "checkpoint": "101-switch-mantine",
       "only_in": "leafgreen"
     },
     {
