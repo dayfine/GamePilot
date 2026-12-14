@@ -20,6 +20,7 @@ type counters = {
   status_blocks : int;
   hits : Member_hits.seen;
   ko_risk_spent : float;
+  ran_from : float option * Catch_state.foe_status option;
 }
 
 let empty_counters =
@@ -38,6 +39,7 @@ let empty_counters =
     status_blocks = 0;
     hits = Member_hits.nothing_seen;
     ko_risk_spent = 0.0;
+    ran_from = (None, None);
   }
 
 let bump_turn s = { s with turns = s.turns + 1 }
@@ -86,7 +88,10 @@ let record_command policy state c = function
       in
       { c with summary }
   | Use_move m -> record_move policy state c m
-  | Use_battle_item _ | Run_away | Pause_for_user _ ->
+  | Run_away ->
+      let foe = Catch_state.(state.foe_hp_ratio, state.foe_status) in
+      { c with summary = bump_turn c.summary; ran_from = foe }
+  | Use_battle_item _ | Pause_for_user _ ->
       { c with summary = bump_turn c.summary }
 
 let merge_fainted state_fainted tracked =

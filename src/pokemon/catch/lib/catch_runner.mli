@@ -19,13 +19,16 @@ type event =
   | Foe_ended
       (** The wild foe ended the battle (fled, Teleported, Selfdestructed,
           Roared, or fainted to Struggle). FRLG's steps report every battle end
-          that does not follow a ball this way, a foe fainting to our attack
-          included. *)
+          that follows neither a ball nor a RUN ({!Got_away}) this way, a foe
+          fainting to our attack included. *)
   | Foe_fainted
       (** The wild foe fainted (Memento, Explosion, recoil or our attack): the
           battle ended with no catch. Reported only from the battle's end seen,
           never because a ball was thrown; FRLG reports {!Foe_ended}. *)
   | Battle_lost  (** The player's party was defeated. *)
+  | Got_away
+      (** The battle ended after a {!Catch_state.Run_away}: "Got away safely!".
+      *)
   | Unexpected of string
       (** Unrecognized screen or prompt; triggers a safe {!Paused} stop. *)
 
@@ -88,6 +91,14 @@ type outcome =
           reached, unexpected screen, or no healthy send-in left). *)
   | Failed of { reason : string; summary : summary }
       (** Battle lost or a game step returned an error. *)
+  | Got_away of {
+      summary : summary;
+      foe_hp_ratio : float option;
+      foe_status : Catch_state.foe_status option;
+    }
+      (** We ran and got away; the foe's HP and status as read at the action
+          menu the last {!Catch_state.Run_away} was chosen at ([None]: unread,
+          or none was chosen). *)
 
 val empty_summary : summary
 (** Zeroed {!summary} at the start of a catch attempt. *)
