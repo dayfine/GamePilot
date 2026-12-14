@@ -14,7 +14,8 @@
     "naranja_uva_academy": {
       "region": "paldea",
       "at": [0, 0],
-      "note": "Naranja/Uva Academy's flypoint in Mesagoza: the table's origin"
+      "flypoint": "fast_travel",
+      "note": "Naranja/Uva Academy's flypoint in Mesagoza: the table's origin; a fast-travel icon (blue disc, white wing), not a Pokecenter: with the default the fly snapped to Mesagoza's Pokecenters (19.01, 2026-12-13)"
     },
     "area_zero": {
       "region": "paldea",
@@ -188,6 +189,11 @@
       "region": "paldea",
       "at": [301, 1025],
       "note": "the Pokecenter by Glaseado Gym, where 09.09 ends: set from the map opened at its counter, where this table's pulses to montenevera_pokecenter for [267, 1059] (its plaza by 09.09's legs on the medali_montenevera map) stopped on Montenevera Gym's icon and 34 px more west and north put the cursor on the Pokecenter (console A, Scarlet, 2026-12-10); 10.01 flies from it to montenevera_pokecenter"
+    },
+    "north_province_area_two_pokecenter": {
+      "region": "paldea",
+      "at": [871, 1034],
+      "note": "North Province (Area Two)'s Pokecenter, just west of the Caph Squad's base: its icon at (1576, 395) on the north_province_one_two map, 1425 px east and 23 px north of glaseado_gym_pokecenter's icon there, at 2.5 map px per px of this table; no fly measured to it yet"
     },
     "montenevera_gym": {
       "region": "paldea",

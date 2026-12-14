@@ -264,6 +264,13 @@ let exact = { aim_deg = 0.; facing_deg = 1e-6; walk_ms = 1e-6 }
    from the old, under a third of the fork's 80 ms aim step; hence 25. *)
 let rounded = { aim_deg = 1.5; facing_deg = 2.; walk_ms = 25. }
 
+(* 18.02's fork headings (140.1, 145.8, 338.8, ...) rounded to whole degrees,
+   each aim within 0.2, so 0.5; reached facings within 0.84, so 1. Each rounded
+   heading shifts the walks after it, and over the script's 28 stops (about
+   47 000 walk-ms) places drift up to 71 walk-ms, under the fork's 80 ms aim
+   step; hence 75. *)
+let rounded_long = { aim_deg = 0.5; facing_deg = 1.; walk_ms = 75. }
+
 (* The same steps, waits, Let's Gos and order, each heading within
    [tol.aim_deg] of the old one: a heading further off is listed. *)
 let same_steps (id, tol) _ =
@@ -306,6 +313,8 @@ let rewritten =
        the minimap before each step, so the read between a Let's Go and its wait
        goes and the next turn's read sees a won barrage. *)
     ("14.03-ruchbah-base-barrage-ortega", exact);
+    (* Its 3 s after each Let's Go is the barrage's lets_go_wait_ms. *)
+    ("18.02-caph-base-barrage-eri", rounded_long);
   ]
 
 let plan_cases =
