@@ -96,6 +96,11 @@ bool Socket::send_all(const std::string& data) {
 #else
     const auto n = ::send(native(handle_), data.data() + sent, chunk, 0);
 #endif
+#ifndef _WIN32
+    if (n < 0 && errno == EINTR) {
+      continue;
+    }
+#endif
     if (n <= 0) {
       return false;
     }
@@ -106,38 +111,51 @@ bool Socket::send_all(const std::string& data) {
 
 std::optional<std::size_t> Socket::send_some(const char* data,
                                              std::size_t size) {
+  while (true) {
 #ifdef _WIN32
-  const int n = ::send(native(handle_), data,
-                       static_cast<int>(size > 1u << 30 ? 1u << 30 : size), 0);
-  const bool would_block = n < 0 && WSAGetLastError() == WSAEWOULDBLOCK;
+    const int n = ::send(native(handle_), data,
+                         static_cast<int>(size > 1u << 30 ? 1u << 30 : size), 0);
+    const bool would_block = n < 0 && WSAGetLastError() == WSAEWOULDBLOCK;
 #elif defined(MSG_NOSIGNAL)
-  const auto n = ::send(native(handle_), data, size, MSG_NOSIGNAL);
-  const bool would_block = n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK);
+    const auto n = ::send(native(handle_), data, size, MSG_NOSIGNAL);
+    if (n < 0 && errno == EINTR) {
+      continue;
+    }
+    const bool would_block = n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK);
 #else
-  const auto n = ::send(native(handle_), data, size, 0);
-  const bool would_block = n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK);
+    const auto n = ::send(native(handle_), data, size, 0);
+    if (n < 0 && errno == EINTR) {
+      continue;
+    }
+    const bool would_block = n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK);
 #endif
-  if (would_block) {
-    return 0;
+    if (would_block) {
+      return 0;
+    }
+    if (n <= 0) {
+      return std::nullopt;
+    }
+    return static_cast<std::size_t>(n);
   }
-  if (n <= 0) {
-    return std::nullopt;
-  }
-  return static_cast<std::size_t>(n);
 }
 
 std::optional<std::string> Socket::receive_some() {
   char buffer[4096];
+  while (true) {
 #ifdef _WIN32
-  const int n =
-      ::recv(native(handle_), buffer, static_cast<int>(sizeof(buffer)), 0);
+    const int n =
+        ::recv(native(handle_), buffer, static_cast<int>(sizeof(buffer)), 0);
 #else
-  const auto n = ::recv(native(handle_), buffer, sizeof(buffer), 0);
+    const auto n = ::recv(native(handle_), buffer, sizeof(buffer), 0);
+    if (n < 0 && errno == EINTR) {
+      continue;
+    }
 #endif
-  if (n <= 0) {
-    return std::nullopt;
+    if (n <= 0) {
+      return std::nullopt;
+    }
+    return std::string(buffer, static_cast<std::size_t>(n));
   }
-  return std::string(buffer, static_cast<std::size_t>(n));
 }
 
 std::optional<std::size_t> Socket::receive_some(char* data,
