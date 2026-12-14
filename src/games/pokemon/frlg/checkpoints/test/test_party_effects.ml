@@ -101,6 +101,14 @@ let suite =
            check
              [ action "d" "pc_deposit" {|{"species": ["scyther"]}|} ]
              [ "1:parasect"; "2:blastoise" ] );
+         ( "leaving a held species at the Day Care drops it and every later \
+            member"
+         >:: fun _ ->
+           check
+             [ action "l" "daycare_leave" {|{"species": ["scyther"]}|} ]
+             [ "1:parasect"; "2:blastoise" ] );
+         ( "taking one back from the Day Care keeps every member" >:: fun _ ->
+           check [ action "t" "daycare_take" {|{"species": "ditto"}|} ] all );
          ( "depositing by slot moves the later members up" >:: fun _ ->
            check
              [ action "d" "pc_deposit" {|{"members": [{"target_slot": 2}]}|} ]

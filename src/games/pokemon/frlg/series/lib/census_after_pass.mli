@@ -2,8 +2,9 @@
     when every box change the plan made is a deposit to a named slot
     ({!Frlg_checkpoints.Box_deposits}), those deposits are applied to the kept
     census, what the save has ({!Dex_have}) and its living dex
-    ({!Living_dex_file}), and the census stays fresh; otherwise the census is
-    marked out of date and the living dex file stale. GamePilot's own. *)
+    ({!Living_dex_file}), then its Day Care moves ({!apply_daycare}), and the
+    census stays fresh; otherwise the census is marked out of date and the
+    living dex file stale. GamePilot's own. *)
 
 val apply_deposits :
   Frlg_text.Species_names.t ->
@@ -13,6 +14,17 @@ val apply_deposits :
 (** The entries with each deposit in its slot, replacing what the slot held; an
     [Error] for a [living_dex_if_free] deposit whose slot was held, since the PC
     then chose the box. *)
+
+val apply_daycare :
+  Frlg_checkpoints.Box_deposits.daycare list ->
+  Frlg_actions.Box_census_steps.entry list * Living_dex_borrowed.t ->
+  ( Frlg_actions.Box_census_steps.entry list * Living_dex_borrowed.t,
+    string )
+  result
+(** The census's party rows and the borrowed shinies ({!Living_dex_borrowed})
+    after the Day Care moves: a shiny left is borrowed there, one taken back is
+    borrowed in the party. An [Error] when a member left is not in the census's
+    party, so whether it is shiny is not known. *)
 
 val mark_stale : ?cache_dir:string -> Census_cache.save -> unit
 (** Marks the kept census out of date and the living dex stale; logs a failure.
