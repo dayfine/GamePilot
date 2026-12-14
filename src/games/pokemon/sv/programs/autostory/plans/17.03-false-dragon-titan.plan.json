@@ -1,0 +1,71 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "PA 065-066, PokemonSV_AutoStory_Segment_27.cpp (checkpoints 65 and 66), move_from_casseroya_watchtower3_to_dondozo_titan, markers 2 and 3 and the battle",
+    "notes": "Draft. Starts on the islet at the Titan's marker (17.02's save). The Tatsugiri that calls the Titan lies at the islet's south tip, on the minimap's star icon, beside a bush: 159 px from the save at 206 deg on the map at its closest zoom, about 78 minimap px (hand walk, console A, Scarlet, 2026-12-12; A facing it at 110 deg started its talk). A leg at 190 deg left the tail's east shore into the lake."
+  },
+  "checkpoint": {
+    "id": "17.03-false-dragon-titan",
+    "title": "The False Dragon Titan (Dondozo and Tatsugiri), phase 1",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is ended before the ride",
+        "args": {}
+      },
+      {
+        "id": "get_off_ride",
+        "kind": "dismount",
+        "why": "17.02's save can leave the player on Koraidon or Miraidon (Violet, 2026-12-13: the walk rode past the Tatsugiri into the lake); the walk's timings are on foot"
+      },
+      {
+        "id": "walk_to_tatsugiri",
+        "kind": "walk",
+        "time_limit_s": 200,
+        "why": "on foot (a ride does not end in a talk), the hand walk's route with places read off its frames' minimaps (sv_minimap_route.py): 207 deg from the save until the bush at the south tip stops it (80 px, about 7 px/s with the strait waded), a step west past the bush, on south beside the Tatsugiri (91 px at 208 deg from the save), then pushes pressing A facing it at 112 deg as the hand walk did Violet's save (2026-12-13) stands about 5 px further back, so the bush stops the first leg 20 px short: a short west step (longer goes into the lake and swims) and 2 s more at 207 deg reach the spot.",
+        "args": {
+          "wild_move": 0,
+          "legs": [
+            [207, 12000],
+            [280, 500],
+            [207, 2000],
+            [112, 100]
+          ]
+        }
+      },
+      {
+        "id": "talk_to_tatsugiri",
+        "kind": "walk",
+        "args": {
+          "wild_move": 0,
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        },
+        "why": "push on with A until the talk or the battle shows: A clears the Tatsugiri's short talk and Dondozo's battle starts at once (Violet, 2026-12-13, testing-4), which talk_probe took for a wild battle"
+      },
+      {
+        "id": "battle_dondozo",
+        "kind": "titan_battle",
+        "time_limit_s": 600,
+        "why": "Dondozo's first phase: Play Rough (neutral on Water; Liquidation is resisted), then Aqua Jet; never Belly Drum",
+        "args": {
+          "phases": 1,
+          "end": "overworld",
+          "moves": [0, 2, 1]
+        }
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld after the Titan swims off"
+      }
+    ]
+  }
+}

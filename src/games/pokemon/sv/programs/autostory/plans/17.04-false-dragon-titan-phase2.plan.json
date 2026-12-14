@@ -1,0 +1,86 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "PA 065-066, PokemonSV_AutoStory_Segment_27.cpp (checkpoints 65 and 66), move_from_dondozo_titan_phase1_to_phase2",
+    "notes": "Draft. Starts at the islet's south tip where phase 1 ends (17.03). By hand (console A, Scarlet, 2026-12-12): the scene with Arven starts on a shallow rock shelf by the west island's north shore, east of the quest pin, where the orange Tatsugiri waits; the pin's shore itself starts nothing, and a line 113 deg from that shore passes north of the shelf into the cliff."
+  },
+  "checkpoint": {
+    "id": "17.04-false-dragon-titan-phase2",
+    "title": "The False Dragon Titan (Dondozo and Tatsugiri), phases 2 and 3",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is ended before the ride",
+        "args": {}
+      },
+      {
+        "id": "step_off_bush",
+        "kind": "walk",
+        "time_limit_s": 60,
+        "why": "on foot from beside the Tatsugiri's bush to the islet's shore, facing the west island: the ride is refused in the bush (hand walk)",
+        "args": {
+          "wild_move": 0,
+          "legs": [
+            [288, 1200]
+          ]
+        }
+      },
+      {
+        "id": "swim_at_island",
+        "kind": "walk",
+        "time_limit_s": 300,
+        "why": "the hand ride's legs: across the lake to the west island's east cliff, north past the cliff, then west along the north shore until the shore at the quest pin stops the ride, a spot a run reaches again (the pin's read is not used: at the minimap's rim the destination flag reads as the marker, and within 75 px the pin turns yellow)",
+        "args": {
+          "by": "ride",
+          "wild_move": 0,
+          "legs": [
+            [295, 14000],
+            [355, 5000],
+            [280, 18000]
+          ]
+        }
+      },
+      {
+        "id": "ride_at_titan",
+        "kind": "walk",
+        "time_limit_s": 200,
+        "why": "from the pin's shore at the orange Tatsugiri on the shallow shelf: a run's frames on a 113 deg line from that shore saw it 27 and then 39 deg to the right a second apart, which puts it near 129 deg; coming within a few metres of it starts the scene with Arven (by hand, twice), then its talk into the battle's menu. The hold is 14 s: the scene came 6 to 7 s into it on the runs that passed, and an 8 s hold ended just short on one that failed; the cliff beyond stops a ride that passes",
+        "args": {
+          "by": "ride",
+          "wild_move": 0,
+          "legs": [
+            [129, 14000]
+          ],
+          "end": "titan_battle"
+        }
+      },
+      {
+        "id": "battle_dondozo_tatsugiri",
+        "kind": "titan_battle",
+        "time_limit_s": 1200,
+        "why": "Dondozo's second phase beside Arven, then Tatsugiri's after the talk between (doubles): Play Rough, then Aqua Jet; never Belly Drum",
+        "args": {
+          "phases": 2,
+          "double_phases": [1, 2],
+          "unlocks": ["climb"],
+          "moves": [0, 2, 1]
+        }
+      },
+      {
+        "id": "cave_talk",
+        "kind": "mash_until_overworld",
+        "why": "A through the talk and the sandwich scene after the battle, which gives the ride its climb"
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
+      }
+    ]
+  }
+}

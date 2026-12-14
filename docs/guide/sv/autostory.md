@@ -48,6 +48,8 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 16.01 to 16.03 beat the Quaking Earth Titan (Great Tusk on Scarlet) in the Asado Desert. 16.01 flies from the Pokécenter by Glaseado Gym to Porto Marinada, rides the road east and round the tip of the cliff under the plateau, then one timed leg south-west over the open sand; it ends with the Titan quest's marker on the minimap, a fixed spot in the ground the Titan rolls round, not the Titan itself. 16.02 rides south-west onto the Titan's track until it runs into the ride, and fights the first phase with Azumarill's Water moves; a wild battle on the way (its menu shows a ball button) is fought and the ride goes on. 16.03 rides at the Titan where it waits under the south-west cliff, fights the second phase beside Arven and clears the talk that gives the ride its glide. Both headings were picked by hand from run frames: no reader finds the Titan in view yet. 16.02 and 16.03 passed once on Scarlet; 16.01 passed in two parts.
 
+17.01 to 17.04 beat the False Dragon Titan (Dondozo and Tatsugiri) on Casseroya Lake. 17.01 flies from Great Tusk's ground to Glaseado Mountain's Pokécenter and rides west down to Casseroya Watchtower No. 3, whose flypoint registers only at the tower's foot. The first drop off the tower's cliff starts Arven's call, whose scene moves the player to the lake's south shore, so 17.02 flies back to the tower and swims one straight leg to the Titan's islet until its marker shows on the minimap. 17.03 walks round a bush to the Tatsugiri at the islet's south tip and fights the first phase; 17.04 rides to the rock shelf by the west island where Arven's scene starts and fights the rest. 99.71 is a probe that never saves: it climbs the tower's ladder and turns the camera for frames of the bay. 17.01 passed twice on Scarlet; 17.02 to 17.04 are drafts.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -228,12 +230,17 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 16.01-ride-to-quaking-earth-titan | Fly to Porto Marinada and ride to Great Tusk's ground in the Asado Desert |
 | 16.02-quaking-earth-titan | The Quaking Earth Titan (Great Tusk), phase 1 |
 | 16.03-quaking-earth-titan-phase2 | The Quaking Earth Titan (Great Tusk), phase 2 |
+| 17.01-casseroya-watchtower-three | Fly to Glaseado Mountain Pokecenter and ride to Casseroya Watchtower No. 3, registering its flypoint |
+| 17.02-swim-to-false-dragon-titan | Swim from Casseroya Watchtower No. 3 to the water by the False Dragon Titan's islet |
+| 17.03-false-dragon-titan | The False Dragon Titan (Dondozo and Tatsugiri), phase 1 |
+| 17.04-false-dragon-titan-phase2 | The False Dragon Titan (Dondozo and Tatsugiri), phases 2 and 3 |
+| 99.71-dondozo-look-around | Probe: look round from the rock by Casseroya Watchtower No. 3 |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: b8ba9b62d5c6 -->
+<!-- plans: 1221493d5242 -->
 <!-- /generated -->
 
 ## When it stops
