@@ -196,40 +196,6 @@
   #screen { display: block; }
   #stage.pixel #screen { image-rendering: pixelated; }
   #overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #stage-controls {
-    position: absolute; right: 8px; bottom: 8px; z-index: 2;
-    display: inline-flex; gap: 4px; padding: 3px; border-radius: 6px;
-    background: rgba(0, 0, 0, 0.58); opacity: 0; transition: opacity 0.15s;
-    pointer-events: none;
-  }
-  #stage:hover #stage-controls,
-  #stage:focus-within #stage-controls { opacity: 1; pointer-events: auto; }
-  #stage.is-fullscreen #stage-controls,
-  #stage:fullscreen #stage-controls,
-  #stage:-webkit-full-screen #stage-controls { opacity: 0.45; pointer-events: auto; }
-  #stage.is-fullscreen #stage-controls:hover,
-  #stage.is-fullscreen #stage-controls:focus-within,
-  #stage:fullscreen #stage-controls:hover,
-  #stage:fullscreen #stage-controls:focus-within,
-  #stage:-webkit-full-screen #stage-controls:hover,
-  #stage:-webkit-full-screen #stage-controls:focus-within { opacity: 1; }
-  #stage.is-fullscreen #stage-controls [data-view-action="wide"],
-  #stage:fullscreen #stage-controls [data-view-action="wide"],
-  #stage:-webkit-full-screen #stage-controls [data-view-action="wide"] { display: none; }
-  .stage-btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 30px; height: 28px; padding: 0; border: 0; border-radius: 4px;
-    background: transparent; color: #fff; cursor: pointer;
-  }
-  .stage-btn:hover, .stage-btn:focus-visible { background: rgba(255, 255, 255, 0.18); }
-  .stage-btn[aria-pressed="true"] { background: rgba(255, 255, 255, 0.24); }
-  .stage-btn[hidden] { display: none; }
-  #stage.is-fullscreen,
-  #stage:fullscreen,
-  #stage:-webkit-full-screen {
-    display: flex; align-items: center; justify-content: center;
-    width: 100%; height: 100%; background: #000; border-radius: 0;
-  }
   body.view-wide main { padding-top: 0; }
   body.view-wide #frame-panel {
     margin-left: -16px; margin-right: -16px;
@@ -268,21 +234,6 @@
                   padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
   .modes button + button { border-left: 1px solid var(--line); }
   .modes button[aria-pressed="true"] { background: var(--cur); color: #fff; }
-  .view-modes { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; }
-  .view-btn {
-    display: inline-flex; align-items: center; gap: 5px;
-    background: var(--panel); color: var(--text); border: 1px solid var(--line);
-    border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer;
-  }
-  .view-btn:hover { border-color: var(--cur); }
-  .view-btn[aria-pressed="true"] { background: var(--cur); color: #fff; border-color: var(--cur); }
-  .view-btn[hidden] { display: none; }
-  .icon-wide-enter, .icon-fs-enter { display: block; }
-  .icon-wide-exit, .icon-fs-exit { display: none; }
-  button[aria-pressed="true"] .icon-wide-enter,
-  button[aria-pressed="true"] .icon-fs-enter { display: none; }
-  button[aria-pressed="true"] .icon-wide-exit,
-  button[aria-pressed="true"] .icon-fs-exit { display: block; }
   #probe-side { flex: 0 1 300px; min-width: 220px; }
   #probe-filter { width: 100%; font: inherit; font-size: 13px; padding: 4px 6px;
                   border: 1px solid var(--line); border-radius: 6px;
