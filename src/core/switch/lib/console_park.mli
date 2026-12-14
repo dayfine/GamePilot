@@ -8,6 +8,7 @@
     bars ({!No_signal}) {!park} and {!resume} press nothing and fail with
     {!No_signal.message}. *)
 
+(** How {!resume} or {!resume_on_cursor} returned to the game. *)
 type resumed =
   | Already_in_game  (** HOME was not on screen: nothing pressed *)
   | Resumed  (** A on HOME showed the game *)
@@ -51,3 +52,4 @@ val resume_on_cursor :
     colour. *)
 
 val resumed_to_string : resumed -> string
+(** Short log label for a {!resumed} outcome. *)

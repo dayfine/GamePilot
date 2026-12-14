@@ -13,7 +13,9 @@ type reading = {
   page : bool;  (** a page of text waits for the talk button *)
   past_choice : bool;  (** the screen the default answer leads to *)
 }
+(** One look at the screen during a talk toward a choice box. *)
 
+(** Next action to take for a {!reading}. *)
 type move =
   | Pick  (** answer the choice deliberately: cursor read, then confirm *)
   | Next_page  (** press the talk button *)

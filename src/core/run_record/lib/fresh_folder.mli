@@ -2,7 +2,10 @@
     the name is taken, so two processes that race for one name never both get
     it. The one place the run record catches [Unix_error]. *)
 
-type made = Made | Taken  (** Taken: something already has that name. *)
+(** Outcome of {!make}. *)
+type made =
+  | Made  (** The folder was created. *)
+  | Taken  (** Something already has that name. *)
 
 val make : string -> (made, string) result
 (** The folder, made now unless the name is taken; [Error] for any other failure
