@@ -50,147 +50,97 @@
       {
         "id": "barrage",
         "kind": "star_barrage",
-        "why": "the fork's Let's Go script under its no-minimap watcher (30 Pokemon to beat); every wait written out, as the fork waits after only some Let's Gos; then GamePilot's own sweep (Let's Go at eight headings 45 degrees apart, 6 s each) for a Pokemon the script missed, up to three rounds, each later one after 2.4 s walked south-south-west (heading 200) toward the tent, where trainers the script misses stand. Steps stop once the minimap is gone.",
+        "why": "the fork's Let's Go script under its no-minimap watcher (30 Pokemon to beat); one stop per paragraph of the fork's script (its 8 s wait as wait_ms, none after the Let's Gos it does not wait after, its 30 s wait and its paragraphs that only walk stops with lets_go false; the two paragraphs that send Let's Go from two places are two stops each); then GamePilot's own sweep, a stop each (Let's Go at eight headings 45 degrees apart, 6 s each) for a Pokemon the script missed, up to three rounds, each later one after 2.4 s walked south-south-west (heading 200) toward the tent, where trainers the script misses stand. Steps stop once the minimap is gone.",
         "args": {
-          "steps": [
-            ["face", 209.9],
-            ["hold", 800],
-            ["lets_go"],
-            ["wait", 8000],
-            ["hold", 1600],
-            ["lets_go"],
-            ["face", 172.9],
-            ["hold", 2400],
-            ["lets_go"],
-            ["wait", 8000],
-            ["face", 221.9],
-            ["hold", 3200],
-            ["lets_go"],
-            ["wait", 8000],
-            ["hold", 2400],
-            ["face", 197.9],
-            ["hold", 1600],
-            ["lets_go"],
-            ["wait", 8000],
-            ["face", 227.9],
-            ["hold", 4000],
-            ["lets_go"],
-            ["wait", 8000],
-            ["face", 213.0],
-            ["hold", 2400],
-            ["lets_go"],
-            ["wait", 8000],
-            ["face", 186.0],
-            ["hold", 3200],
-            ["face", 158.0],
-            ["hold", 1600],
-            ["lets_go"],
-            ["wait", 8000],
-            ["face", 127.8],
-            ["hold", 5600],
-            ["lets_go"],
-            ["wait", 8000],
-            ["face", 97.9],
-            ["hold", 4000],
-            ["lets_go"],
-            ["wait", 8000],
-            ["wait", 30000],
-            ["face", 284.9],
-            ["hold", 6400],
-            ["lets_go"],
-            ["wait", 8000],
-            ["face", 327.2],
-            ["lets_go"],
-            ["hold", 5600],
-            ["lets_go"],
-            ["wait", 8000],
-            ["face", 14.2],
-            ["hold", 1600],
-            ["lets_go"],
-            ["wait", 8000],
-            ["face", 28.9],
-            ["hold", 3200],
-            ["lets_go"],
-            ["wait", 8000],
-            ["hold", 4800],
-            ["lets_go"],
-            ["wait", 8000],
-            ["face", 28.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 73.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 118.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 163.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 208.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 253.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 298.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 343.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 200.0],
-            ["hold", 2400],
-            ["face", 28.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 73.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 118.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 163.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 208.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 253.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 298.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 343.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 200.0],
-            ["hold", 2400],
-            ["face", 28.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 73.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 118.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 163.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 208.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 253.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 298.9],
-            ["lets_go"],
-            ["wait", 6000],
-            ["face", 343.9],
-            ["lets_go"],
-            ["wait", 6000]
+          "lets_go_stops": [
+            {
+              "walk": [209.9, 800],
+              "wait_ms": 8000
+            },
+            {
+              "ahead_ms": 1600
+            },
+            {
+              "walk": [172.9, 2400],
+              "wait_ms": 8000
+            },
+            {
+              "walk": [221.9, 3200],
+              "wait_ms": 8000
+            },
+            {
+              "ahead_ms": 2400,
+              "lets_go": false
+            },
+            {
+              "walk": [197.9, 1600],
+              "wait_ms": 8000
+            },
+            {
+              "walk": [227.9, 4000],
+              "wait_ms": 8000
+            },
+            {
+              "walk": [213, 2400],
+              "wait_ms": 8000
+            },
+            {
+              "walk": [186, 3200],
+              "lets_go": false
+            },
+            {
+              "walk": [158, 1600],
+              "wait_ms": 8000
+            },
+            {
+              "walk": [127.8, 5600],
+              "wait_ms": 8000
+            },
+            {
+              "walk": [97.9, 4000],
+              "wait_ms": 8000
+            },
+            {
+              "lets_go": false,
+              "wait_ms": 30000
+            },
+            {
+              "walk": [284.9, 6400],
+              "wait_ms": 8000
+            },
+            {
+              "lets_go_at": [327]
+            },
+            {
+              "ahead_ms": 5600,
+              "wait_ms": 8000
+            },
+            {
+              "walk": [14.2, 1600],
+              "wait_ms": 8000
+            },
+            {
+              "walk": [28.9, 3200],
+              "wait_ms": 8000
+            },
+            {
+              "ahead_ms": 4800,
+              "wait_ms": 8000
+            },
+            {
+              "lets_go_at": [30, 75, 120, 165, 210, 255, 300, 345],
+              "wait_ms": 6000
+            },
+            {
+              "walk": [200, 2400],
+              "lets_go_at": [30, 75, 120, 165, 210, 255, 300, 345],
+              "wait_ms": 6000
+            },
+            {
+              "walk": [200, 2400],
+              "lets_go_at": [30, 75, 120, 165, 210, 255, 300, 345],
+              "wait_ms": 6000
+            }
           ],
           "lets_go_wait_ms": 0,
           "end_wait_ms": 20000

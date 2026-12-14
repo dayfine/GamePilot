@@ -13,6 +13,7 @@ type t = {
   active_hp_ratio : float option;
   foe_hp_ratio : float option;
   foe_status : foe_status option;
+  active_status : foe_status option;
   balls_thrown : int;
   fainted : int list;
   setup_uses_done : int;
@@ -38,6 +39,7 @@ let observed ~turn ~active_slot ~active_hp_ratio ~foe_hp_ratio ~foe_status
     active_hp_ratio;
     foe_hp_ratio;
     foe_status;
+    active_status = None;
     balls_thrown;
     fainted = [];
     setup_uses_done = 0;
@@ -54,6 +56,9 @@ let observed ~turn ~active_slot ~active_hp_ratio ~foe_hp_ratio ~foe_status
     largest_hit = [];
     ko_risk_spent = 0.0;
   }
+
+let holds state name =
+  Option.value ~default:0 (List.assoc_opt name state.medicines_left) > 0
 
 let is_fainted state slot = List.mem slot state.fainted
 let move_out state slot move_slot = List.mem (slot, move_slot) state.moves_out
@@ -105,6 +110,7 @@ type policy = {
   send_in_order : int list;
   heal_item : bool;
   medicines : string list;
+  status_cures : string list;
   revives : string list;
   heal_reserve : int option;
   lasting_status_move : int option;
@@ -130,6 +136,7 @@ let default_policy =
     send_in_order = [];
     heal_item = false;
     medicines = [];
+    status_cures = [];
     revives = [];
     heal_reserve = None;
     lasting_status_move = None;
@@ -143,6 +150,8 @@ type command =
   | Heal_active
   | Use_medicine of string
   | Revive of { item : string; slot : int }
+  | Use_battle_item of string
+  | Run_away
   | Pause_for_user of string
 
 let describe_command = function
@@ -150,13 +159,14 @@ let describe_command = function
   | Switch_to slot -> Printf.sprintf "switch to slot %d" slot
   | Throw_ball name -> Printf.sprintf "throw %s" name
   | Heal_active -> "heal active"
-  | Use_medicine name -> "use " ^ name
+  | Use_medicine name | Use_battle_item name -> "use " ^ name
   | Revive { item; slot } -> Printf.sprintf "use %s on slot %d" item slot
+  | Run_away -> "run away"
   | Pause_for_user reason -> Printf.sprintf "pause: %s" reason
 
 let standing_after cmd fainted =
   match cmd with
   | Revive { slot; _ } -> List.filter (( <> ) slot) fainted
   | Use_move _ | Switch_to _ | Throw_ball _ | Heal_active | Use_medicine _
-  | Pause_for_user _ ->
+  | Use_battle_item _ | Run_away | Pause_for_user _ ->
       fainted

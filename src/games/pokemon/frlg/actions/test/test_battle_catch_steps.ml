@@ -356,6 +356,45 @@ let test_no_balls_and_foe_ended_and_pause () =
          summary = Catch_runner.empty_summary;
        })
 
+(* RUN presses the battle's run, and the battle's end after it is a getaway.
+   An action menu after RUN (the run refused) clears it: a later end is the
+   foe's. *)
+let test_run_then_got_away () =
+  let policy =
+    Catch_policies.phase2_policy Catch_policies.default_phase2_slots
+  in
+  let run ~decide events =
+    let battle, actions = make_fake_battle events in
+    let outcome, _ =
+      run_with_hud [] (fun () ->
+          Catch_runner.run ~decide
+            (Battle_catch_steps.make ~battle ~catch_end:caught_end test_cfg)
+            policy)
+    in
+    (outcome, actions ())
+  in
+  let outcome, actions =
+    run ~decide:(fun _ -> Catch_state.Run_away) [ B.Action_menu; B.Battle_over ]
+  in
+  assert_eq "ran: run pressed" actions [ Run ];
+  assert_eq "ran: got away" outcome
+    (Catch_runner.Got_away
+       {
+         summary = { turns = 1; balls_thrown = 0; switches = 0; heals = 0 };
+         foe_hp_ratio = None;
+         foe_status = None;
+       });
+  let run_once (s : Catch_state.t) =
+    if s.turn = 0 then Catch_state.Run_away else Catch_state.Use_move 1
+  in
+  let outcome, actions =
+    run ~decide:run_once [ B.Action_menu; B.Action_menu; B.Battle_over ]
+  in
+  assert_eq "refused: run, then a move" actions [ Run; Move 0 ];
+  assert_eq "refused: the later end is the foe's" outcome
+    (Catch_runner.Foe_ended
+       { turns = 2; balls_thrown = 0; switches = 0; heals = 0 })
+
 (* The battle's end after a ball goes to the catch's end, whose verdict
    stands: a foe that fainted is no catch. *)
 let test_battle_over_after_throw_asks_the_end () =
@@ -586,6 +625,7 @@ let () =
   test_use_next_after_a_ball ();
   test_phase1_hurt_sleeper_throws ();
   test_heal_active_presses_nothing ();
+  test_run_then_got_away ();
   test_revive_on_party_row ();
   test_medicines_in_order ();
   test_unread_count_keeps_medicine ();

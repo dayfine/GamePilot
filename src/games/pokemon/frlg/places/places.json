@@ -236,6 +236,18 @@
       "stand": [7, 4],
       "facing": "north"
     },
+    "lost_cave_mouth_outside": {
+      "map": "FiveIsland_ResortGorgeous",
+      "object": {"warp": "warp_0", "to_map": "FiveIsland_LostCave_Entrance"},
+      "stand": [64, 14],
+      "facing": "south"
+    },
+    "lost_cave_room1_floor": {
+      "map": "FiveIsland_LostCave_Room1",
+      "object": {"not_in_maps": "Lost Cave Room 1's south-east encounter floor (7, 6) with (8, 6) also encounter floor, outside Hiker Lawson's wander (4..6, 3..5) and 1-tile sight"},
+      "stand": [7, 6],
+      "facing": "east"
+    },
     "mt_moon_1f_floor": {
       "map": "MtMoon_1F",
       "object": {"not_in_maps": "the first encounter floor tile north of Mt. Moon 1F's Route 4 entrance warp (18, 37)"},
@@ -608,17 +620,53 @@
       "stand": [8, 5],
       "facing": "south"
     },
+    "tanoby_monean_chamber_floor": {
+      "map": "SevenIsland_TanobyRuins_MoneanChamber",
+      "object": {"not_in_maps": "Monean Chamber's encounter floor one tile north of the entrance warp (11, 15), with (12, 14) also encounter floor; no trainer in the chamber"},
+      "stand": [11, 14],
+      "facing": "north"
+    },
+    "tanoby_monean_chamber_mouth": {
+      "map": "SevenIsland_TanobyRuins",
+      "object": {"warp": "warp_0", "to_map": "SevenIsland_TanobyRuins_MoneanChamber"},
+      "stand": [120, 11],
+      "facing": "south"
+    },
+    "trainer_tower_south_shore": {
+      "map": "SevenIsland_TrainerTower",
+      "object": {"not_in_maps": "Trainer Tower's south beach (x 47 to 58, y 26) at (50, 26), facing north into water (50, 25) with (51, 25) also water; clear of Dario (56, 26) and Rodette (56, 29)"},
+      "stand": [50, 26],
+      "facing": "north"
+    },
     "two_island_game_corner_outside": {
       "map": "TwoIsland",
       "object": {"warp": "warp_0", "to_map": "TwoIsland_JoyfulGameCorner"},
       "stand": [39, 10],
       "facing": "east"
     },
+    "three_island_center_outside": {
+      "map": "ThreeIsland",
+      "object": {"warp": "warp_1", "to_map": "ThreeIsland_PokemonCenter_1F"},
+      "stand": [14, 28],
+      "facing": "south"
+    },
+    "three_island_harbor_sailor": {
+      "map": "ThreeIsland_Harbor",
+      "object": {"npc": "ThreeIsland_Harbor_EventScript_Sailor"},
+      "stand": [8, 5],
+      "facing": "south"
+    },
     "three_island_nurse": {
       "map": "ThreeIsland_PokemonCenter_1F",
       "object": {"npc": "ThreeIsland_PokemonCenter_1F_EventScript_Nurse"},
       "stand": [7, 4],
       "facing": "north"
+    },
+    "three_isle_port_grass": {
+      "map": "ThreeIsland_Port",
+      "object": {"not_in_maps": "Three Isle Port's east grass patch (x 31 to 36, y 6 to 7) reached through Dunsparce Tunnel after the National Dex, with grass at [34, 7] and [35, 7] for the default east pace"},
+      "stand": [34, 7],
+      "facing": "east"
     },
     "two_island_harbor_sailor": {
       "map": "TwoIsland_Harbor",

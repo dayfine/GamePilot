@@ -82,6 +82,7 @@ let lost_reason = function
   | CR.No_balls _ -> Some "out of the plan's balls"
   | CR.Foe_ended _ -> Some "the battle ended without a catch"
   | CR.Foe_fainted _ -> Some "the battle ended with no nickname question"
+  | CR.Got_away _ -> Some "we ran from the battle"
   | CR.Caught _ -> None
 
 let hand_over (pc : policy_catch_steps) reason =
@@ -112,6 +113,8 @@ let policy_catch_end game_steps pc plan ~attempt ~total ~party ~intro = function
       { end_ = Capture_ended (Failed "foe ended battle"); capture = None }
   | CR.Foe_fainted _ ->
       { end_ = Capture_ended (Failed "foe fainted"); capture = None }
+  | CR.Got_away _ ->
+      { end_ = Capture_ended (Failed "ran from the battle"); capture = None }
   | CR.Failed { reason; _ } ->
       { end_ = Capture_ended (Failed reason); capture = None }
 

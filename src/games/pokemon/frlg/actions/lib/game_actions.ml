@@ -134,6 +134,17 @@ let after_deposit party (targets : Pc_deposit_steps.target list) =
     (Party_roster.of_list kept)
     targets
 
+(* The PC's own deposit, when [living_dex_if_free]'s slot did not take the
+   member ({!Deposit_target.fallback}); else the failure. *)
+let plain_deposit ctx fallback (cause : Pokemon_engine.Failure.cause) =
+  match fallback cause with
+  | Some plain ->
+      ctx.log
+        ("living-dex slot not free (" ^ cause.detail ^ "): the PC's deposit.");
+      Pc_deposit.deposit_targets ~log:ctx.log plain;
+      ctx.party := after_deposit !(ctx.party) plain
+  | None -> raise (Menu_input.Action_failed cause)
+
 (* One member, placed in its slot by MOVE POKéMON ({!Party_to_box}). *)
 let deposit_to ctx targets to_ =
   let stored =
@@ -150,7 +161,7 @@ let deposit_to ctx targets to_ =
   in
   match stored with
   | Ok t -> ctx.party := after_deposit !(ctx.party) [ t ]
-  | Error cause -> raise (Menu_input.Action_failed cause)
+  | Error cause -> plain_deposit ctx (Deposit_target.fallback to_ targets) cause
 
 let facing ctx =
   Option.value (ctx.facing ()) ~default:Grid_geometry.Direction.North
@@ -220,5 +231,7 @@ let handlers ctx =
   @ Overworld_return.handlers ~log:ctx.log
   @ Talk_check.handlers ~log:ctx.log
   @ Story_pc.handlers ~log:ctx.log ~party:ctx.party
+  @ Daycare_leave.handlers ~log:ctx.log ~party:ctx.party
+  @ Daycare_take.handlers ~log:ctx.log ~party:ctx.party
   @ Teach_move.handlers ~log:ctx.log
   @ [ ("fossil", fun _ _ -> Talk.answer ~log:ctx.log ~yes:true ()) ]

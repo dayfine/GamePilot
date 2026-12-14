@@ -203,3 +203,26 @@
   gamepilot.wire
   gamepilot.sv_readers
   gamepilot.sv_actions))
+
+(test
+ (name test_box_cursor)
+ (modules test_box_cursor)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_readers
+  gamepilot.sv_actions))
+
+(test
+ (name test_box_party_moves)
+ (modules test_box_party_moves)
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_readers
+  gamepilot.sv_rules
+  gamepilot.sv_actions))

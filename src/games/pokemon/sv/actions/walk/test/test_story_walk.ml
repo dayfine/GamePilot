@@ -70,6 +70,59 @@ let test_spam_a_and_timeout _ =
   | Error (c : Engine_run.Failure.cause) ->
       assert_that c.code (equal_to "walk_failed")
 
+(* Walking forward for a talk 20 s at most: 5 s in a wild battle shows, met
+   in 30 s; 5 s more, another, met in 30 s; then 5 s more to the dialog. The
+   65 s in battles do not count. Each step is 500 ms. *)
+let test_until_dialog_over_two_battles _ =
+  let clock = ref 0. and walked = ref 0. and met = ref 0 in
+  let battle_at = [ 5_000.; 10_000. ] and dialog_at = 15_000. in
+  let in_battle () =
+    List.length (List.filter (fun t -> !walked >= t) battle_at) > !met
+  in
+  let steps : SW.game_steps =
+    {
+      read_screen =
+        (fun () ->
+          let dialog = (not (in_battle ())) && !walked >= dialog_at in
+          { dialog; overworld = not (in_battle () || dialog) });
+      submit =
+        (fun _ ->
+          assert_bool "no step in a battle" (not (in_battle ()));
+          clock := !clock +. 500.;
+          walked := !walked +. 500.);
+      now = (fun () -> !clock);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let meet_battle () =
+    if in_battle () then (
+      incr met;
+      clock := !clock +. 30_000.;
+      Ok true)
+    else Ok false
+  in
+  assert_that
+    (SW.until_dialog ~meet_battle steps Directional ~limit_ms:20_000)
+    (equal_to (Ok ()));
+  assert_that !met (equal_to ~printer:string_of_int 2)
+
+let test_until_dialog_battle_failure_ends_it _ =
+  let steps : SW.game_steps =
+    {
+      read_screen = (fun () -> { dialog = false; overworld = false });
+      submit = (fun _ -> assert_failure "no step in a battle");
+      now = (fun () -> 0.);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let meet_battle () =
+    Error (Engine_run.Failure.cause "blacked_out" "the party blacked out")
+  in
+  match SW.until_dialog ~meet_battle steps Directional ~limit_ms:20_000 with
+  | Ok () -> assert_failure "expected blacked_out"
+  | Error (c : Engine_run.Failure.cause) ->
+      assert_that c.code (equal_to "blacked_out")
+
 let test_enter_door_first_push _ =
   let submits = ref 0 in
   let steps : SW.game_steps =
@@ -561,9 +614,8 @@ let rec squash = function
 
 let forward ?until (by : Sv_rules.Walk_args.travel) : Sv_rules.Walk_args.t =
   {
+    Sv_rules.Walk_args.default with
     by;
-    recenter = false;
-    wild = Fight None;
     path =
       Sticks
         [
@@ -603,9 +655,8 @@ let test_jump_holds_b _ =
   let steps, sent = recording_game_steps ~riding:true () in
   let walk : Sv_rules.Walk_args.t =
     {
+      Sv_rules.Walk_args.default with
       by = Ride;
-      recenter = false;
-      wild = Fight None;
       path =
         Sticks
           [
@@ -618,7 +669,6 @@ let test_jump_holds_b _ =
               dash = false;
             };
           ];
-      until = None;
     }
   in
   ignore (walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false walk);
@@ -641,9 +691,7 @@ let test_timed_sticks_back_to_back _ =
   in
   let walk : Sv_rules.Walk_args.t =
     {
-      by = On_foot;
-      recenter = false;
-      wild = Fight None;
+      Sv_rules.Walk_args.default with
       path =
         Timed_sticks
           [
@@ -672,7 +720,6 @@ let test_timed_sticks_back_to_back _ =
               dash = false;
             };
           ];
-      until = None;
     }
   in
   ignore
@@ -703,9 +750,7 @@ let test_timed_sticks_send_both_sticks_in_one_batch _ =
   in
   let walk : Sv_rules.Walk_args.t =
     {
-      by = On_foot;
-      recenter = false;
-      wild = Fight None;
+      Sv_rules.Walk_args.default with
       path =
         Timed_sticks
           [
@@ -713,7 +758,6 @@ let test_timed_sticks_send_both_sticks_in_one_batch _ =
             move 0. 0. (0., 0.) 0;
             move 1. 0. (0., 0.) 300;
           ];
-      until = None;
     }
   in
   ignore
@@ -737,11 +781,9 @@ let test_timed_sticks_dash_clicks_the_left_stick _ =
   in
   let walk : Sv_rules.Walk_args.t =
     {
+      Sv_rules.Walk_args.default with
       by = Ride;
-      recenter = false;
-      wild = Fight None;
       path = Timed_sticks [ move false 400; move true 1200 ];
-      until = None;
     }
   in
   ignore (walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false walk);
@@ -792,11 +834,9 @@ let dash_south ?(ends_on_foot = false) ~from ~walk_ms ~sends ~after _ =
   in
   let walk : Sv_rules.Walk_args.t =
     {
+      Sv_rules.Walk_args.default with
       by = Ride_dash;
-      recenter = false;
-      wild = Fight None;
       path = Legs [ { angle_deg = 180.; walk_ms } ];
-      until = None;
     }
   in
   assert_that
@@ -820,16 +860,14 @@ let test_dash_two_legs_one_charge _ =
   in
   let walk : Sv_rules.Walk_args.t =
     {
+      Sv_rules.Walk_args.default with
       by = Ride_dash;
-      recenter = false;
-      wild = Fight None;
       path =
         Legs
           [
             { angle_deg = 180.; walk_ms = 2000 };
             { angle_deg = 270.; walk_ms = 1000 };
           ];
-      until = None;
     }
   in
   assert_that
@@ -1140,11 +1178,9 @@ let leg_game_steps g ~cut_ms ~after_cut : WT.game_steps =
 
 let ride_leg_south : Sv_rules.Walk_args.t =
   {
+    Sv_rules.Walk_args.default with
     by = Ride;
-    recenter = false;
-    wild = Fight None;
     path = Legs [ { angle_deg = 180.; walk_ms = 10_000 } ];
-    until = None;
   }
 
 let leg_game ~cuts =
@@ -1395,6 +1431,10 @@ let () =
              >:: test_directional_stops_on_dialog;
              "spam_a sends continuous taps and returns walk_failed on timeout"
              >:: test_spam_a_and_timeout;
+             "until_dialog meets two wild battles, their time not counted"
+             >:: test_until_dialog_over_two_battles;
+             "until_dialog stops at a battle's failure"
+             >:: test_until_dialog_battle_failure_ends_it;
              "enter_door succeeds on first push without side-stepping"
              >:: test_enter_door_first_push;
              "enter_door side-steps on retry and returns door_failed when \

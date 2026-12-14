@@ -1,8 +1,8 @@
 (* Not the fork's arrow search (PokemonSV_BoxDetection.cpp): colours only,
    its slot bodies and empty test kept. Cards and 120 px slots both from y
    200, 126 px apart; slots from x 450. The cursor's place is yellow; a
-   Pokémon on it or carried above hides some corners, so two of four light
-   it. The bars are the drifting background (teal, blue, purple) darkened. *)
+   Pokémon on it or carried above hides some corners, so two of its corners
+   and a slot's two sides light it. The bars are the drifting background (teal, blue, purple) darkened. *)
 
 type place = Party of int | Cell of { row : int; col : int }
 
@@ -27,6 +27,11 @@ type layout = {
   cell_corner_right : int;
   party_corner_left : int;  (** a card's 8 px in from its left *)
   party_corner_right : int;  (** and 10 from its right *)
+  cell_side_left : int;  (** a slot's sides 6 px in from its left *)
+  cell_side_right : int;  (** and 106 *)
+  side_top : int;  (** 40 px down: under a carried Pokémon, beside one *)
+  side_w : int;
+  side_h : int;
   body_party_left : int;
   body_cell_left : int;
   body_top : int;
@@ -51,6 +56,11 @@ let layout =
     cell_corner_right = 93;
     party_corner_left = 8;
     party_corner_right = 330;
+    cell_side_left = 6;
+    cell_side_right = 106;
+    side_top = 40;
+    side_w = 8;
+    side_h = 30;
     body_party_left = 273;
     body_cell_left = 465;
     body_top = 217;
@@ -81,6 +91,7 @@ let place_id = function
   | Cell { row; col } -> Printf.sprintf "sv.box_screen_cell%d%d" row col
 
 let corner_id place i = Printf.sprintf "%s_corner%d" (place_id place) i
+let side_id place i = Printf.sprintf "%s_side%d" (place_id place) i
 let body_id place = place_id place ^ "_body"
 
 let all_places =
@@ -114,6 +125,23 @@ let corners place =
       (right, layout.corner_bottom);
     ]
 
+(* A slot's two sides at mid-height: a Pokémon carried over a filled slot
+   hides its top corners and the one in it its bottom ones. *)
+let side_box (x, y) dx : Switch.Native_box.t =
+  { x = x + dx; y = y + layout.side_top; w = layout.side_w; h = layout.side_h }
+
+let sides place =
+  match place with
+  | Party _ -> []
+  | Cell _ ->
+      let at = top_left place in
+      [
+        (side_id place 0, side_box at layout.cell_side_left);
+        (side_id place 1, side_box at layout.cell_side_right);
+      ]
+
+let highlight place = corners place @ sides place
+
 let body place : Switch.Native_box.t =
   let w = layout.body_w and h = layout.body_h in
   match place with
@@ -144,7 +172,7 @@ let probes ~picture =
   @ Digit_shapes.probe ~picture ~id:number_id number
   @ List.concat_map
       (fun place ->
-        List.concat_map colour ((body_id place, body place) :: corners place))
+        List.concat_map colour ((body_id place, body place) :: highlight place))
       all_places
 
 let spread (s : Switch.Solid_color.stats) = Switch.Solid_color.sum s.stddev
@@ -184,7 +212,8 @@ let corner_lit (s : Switch.Solid_color.stats) =
 
 let place_lit m place =
   let lit (id, _) = Switch.Solid_color.holds m id corner_lit in
-  List.length (List.filter lit (corners place)) >= place_limits.min_lit_corners
+  List.length (List.filter lit (highlight place))
+  >= place_limits.min_lit_corners
 
 let cursor m =
   if not (shown m) then None

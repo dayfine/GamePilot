@@ -303,7 +303,10 @@ void check_hub_past_run() {
   const auto get = [&](const std::string& path, const std::string& want) {
     return hub_request(hub, idle, "GET " + path + " HTTP/1.1\r\n\r\n", want);
   };
-  CHECK(get(base, "</html>").find("GamePilot Run") != std::string::npos);
+  const std::string page = get(base, "</html>");
+  CHECK(page.find("GamePilot Run") != std::string::npos);
+  CHECK(page.find("data-view-action=\"wide\"") != std::string::npos);
+  CHECK(page.find("data-view-action=\"fullscreen\"") != std::string::npos);
   check_assets(get, base, run_page());
   CHECK(get(base + "record.json", "}").find("\"checkpoint\":\"mg-06\"") !=
         std::string::npos);

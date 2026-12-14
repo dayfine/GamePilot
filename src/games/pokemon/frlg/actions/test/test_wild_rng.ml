@@ -67,6 +67,7 @@ let options_of pairs =
         presence = Optional;
         doc = "";
       };
+      Census_ledger.game_declared;
     ]
   in
   Result.get_ok (Run_options.check decl pairs)
@@ -1208,7 +1209,13 @@ let shiny_frame_cases =
        run/kept-shiny-squirtle-summary-1.png";
   ]
 
-(* A Phase 1 catch's Bag medicines and revives: the steps count both. *)
+(* A Phase 1 catch's Bag medicines, status cures and revives: the steps count
+   each name once. *)
+let first_of_each names =
+  List.fold_left
+    (fun kept n -> if List.mem n kept then kept else kept @ [ n ])
+    [] names
+
 let medicine_decoding =
   let decode extra () =
     let json =
@@ -1220,31 +1227,57 @@ let medicine_decoding =
     | Ok { catch_mode = Catch_policy { policy; config }; _ } ->
         String.concat "+" policy.medicines
         ^ " / "
+        ^ String.concat "+" policy.status_cures
+        ^ " / "
         ^ String.concat "+" policy.revives
         ^
-        if config.medicines = policy.medicines @ policy.revives then ""
+        if
+          config.medicines
+          = first_of_each
+              (policy.medicines @ policy.status_cures @ policy.revives)
+        then ""
         else " (steps differ)"
     | Ok _ -> "not a policy"
     | Error c -> Pokemon_engine.Failure.cause_to_string c
   in
   [
     case "phase1 heals with Full Restore, then Max Potion, by default"
-      (decode "") "full-restore+max-potion / max-revive+revive";
+      (decode "")
+      "full-restore+max-potion / parlyz-heal+awakening+full-heal+full-restore \
+       / max-revive+revive";
     case "phase1 medicines as the plan lists them"
       (decode {|, "medicines": ["hyper-potion"]|})
-      "hyper-potion / max-revive+revive";
+      "hyper-potion / parlyz-heal+awakening+full-heal+full-restore / \
+       max-revive+revive";
     case "phase1 medicines [] heals not at all"
       (decode {|, "medicines": []|})
-      " / max-revive+revive";
+      " / parlyz-heal+awakening+full-heal+full-restore / max-revive+revive";
     case "phase1 revives as the plan lists them"
       (decode {|, "revives": ["revive"]|})
-      "full-restore+max-potion / revive";
+      "full-restore+max-potion / parlyz-heal+awakening+full-heal+full-restore \
+       / revive";
     case "phase1 revives: both slugs are Items-pocket items"
       (decode {|, "revives": ["revive", "max-revive"]|})
-      "full-restore+max-potion / revive+max-revive";
+      "full-restore+max-potion / parlyz-heal+awakening+full-heal+full-restore \
+       / revive+max-revive";
     case "phase1 revives [] revives no one"
       (decode {|, "revives": []|})
-      "full-restore+max-potion / ";
+      "full-restore+max-potion / parlyz-heal+awakening+full-heal+full-restore \
+       / ";
+    case "phase1 status cures as the plan lists them"
+      (decode {|, "status_cures": ["full-heal"]|})
+      "full-restore+max-potion / full-heal / max-revive+revive";
+    case "phase1 status cures: the default's slugs are Items-pocket items"
+      (decode
+         {|, "status_cures": ["parlyz-heal", "awakening", "full-heal", "full-restore"]|})
+      "full-restore+max-potion / parlyz-heal+awakening+full-heal+full-restore \
+       / max-revive+revive";
+    case "phase1 status_cures [] cures nothing"
+      (decode {|, "status_cures": []|})
+      "full-restore+max-potion /  / max-revive+revive";
+    case "a status cure that is no Items-pocket item"
+      (decode {|, "status_cures": ["ultra-ball"]|})
+      "bad_args: wild_rng: status_cures: ultra-ball is no Items-pocket item";
     case "a revive that is no Items-pocket item"
       (decode {|, "revives": ["ultra-ball"]|})
       "bad_args: wild_rng: revives: ultra-ball is no Items-pocket item";
@@ -1253,8 +1286,61 @@ let medicine_decoding =
       "bad_args: wild_rng: medicines: ultra-ball is no Items-pocket item";
   ]
 
+let version_slots_cases =
+  let has_species ?options ~meth ~location ~species extra () =
+    let json =
+      Printf.sprintf
+        {|{"method": %S, "species": %S, "location": %S, "tid": 1, "sid": 2,
+           "seeds": "x.json"%s}|}
+        meth species location extra
+    in
+    match Wild_rng_plan.decode ?options (obj json) with
+    | Error c -> Pokemon_engine.Failure.cause_to_string c
+    | Ok plan -> (
+        match Wild_rng_plan.slots plan with
+        | Error e -> "slots error: " ^ e
+        | Ok slots ->
+            let found =
+              Array.exists
+                (fun (s : Frlg_rng.Wild_encounter.slot) -> s.species = species)
+                slots
+            in
+            Printf.sprintf "%s:%b" plan.version found)
+  in
+  [
+    case "LeafGreen plan loads sneasel in icefall_cave_1f"
+      (has_species ~meth:"grass" ~location:"icefall_cave_1f" ~species:"sneasel"
+         {|, "version": "leafgreen"|})
+      "leafgreen:true";
+    case "FireRed default has no sneasel in icefall_cave_1f"
+      (has_species ~meth:"grass" ~location:"icefall_cave_1f" ~species:"sneasel"
+         "")
+      "firered:false";
+    case "LeafGreen plan loads marill in ruin_valley"
+      (has_species ~meth:"grass" ~location:"ruin_valley" ~species:"marill"
+         {|, "version": "leafgreen"|})
+      "leafgreen:true";
+    case "LeafGreen plan loads remoraid on water_path super_rod"
+      (has_species ~meth:"super_rod" ~location:"water_path" ~species:"remoraid"
+         {|, "version": "leafgreen"|})
+      "leafgreen:true";
+    case "--options game=leafgreen selects LeafGreen when plan omits version"
+      (has_species
+         ~options:(options_of [ ("game", "leafgreen") ])
+         ~meth:"grass" ~location:"icefall_cave_1f" ~species:"sneasel" "")
+      "leafgreen:true";
+    case "plan version=leafgreen wins over default --options game=firered"
+      (has_species ~options:(options_of []) ~meth:"grass"
+         ~location:"ruin_valley" ~species:"marill" {|, "version": "leafgreen"|})
+      "leafgreen:true";
+    case "invalid version is rejected"
+      (has_species ~meth:"grass" ~location:"ruin_valley" ~species:"marill"
+         {|, "version": "emerald"|})
+      "bad_args: wild_rng: version is emerald, not firered or leafgreen";
+  ]
+
 let () =
   Table_test.run "wild_rng"
-    (decoding @ policy_decoding @ medicine_decoding @ method_decoding @ presses
-   @ decisions @ policy_decisions @ watch_counters_cases
-   @ calibration_catch_cases @ shiny_frame_cases)
+    (decoding @ policy_decoding @ medicine_decoding @ method_decoding
+   @ version_slots_cases @ presses @ decisions @ policy_decisions
+   @ watch_counters_cases @ calibration_catch_cases @ shiny_frame_cases)

@@ -47,13 +47,16 @@ val default_phase2_slots : phase2_slots
 
 type bag = {
   medicines : string list;  (** HP medicines by slug, in the order tried. *)
+  status_cures : string list;
+      (** Cures for our member's status by slug, in the order tried. *)
   revives : string list;  (** Revives by slug, in the order tried. *)
 }
 (** What a Phase 1 catch may use from the battle's Bag
-    ({!Pokemon_catch.Catch_state.policy}'s [medicines] and [revives]). *)
+    ({!Pokemon_catch.Catch_state.policy}'s [medicines], [status_cures] and
+    [revives]). *)
 
 val no_bag : bag
-(** No medicine, no revive. *)
+(** No medicine, no status cure, no revive. *)
 
 val phase1_policy :
   ?ball_name:string ->

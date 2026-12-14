@@ -20,8 +20,6 @@ const lastLabel = new Map();   // probe id -> its last label
 let hovered = null;            // probe id under the pointer or row
 let pinned = null;             // probe id tapped
 let scale = 1;                 // displayed pixels per frame pixel
-let viewWide = false;
-try { viewWide = localStorage.getItem("watch.view") === "wide"; } catch (e) {}
 
 const recent = (id) => performance.now() - (changedAt.get(id) || -1e9) < CHANGED_MS;
 const filterText = () => $("probe-filter").value.trim();
@@ -91,80 +89,6 @@ function boxRect(p, W, H) {
   const vp = (info && info.backend && info.backend.viewport) || {x: 0, y: 0, w: 1, h: 1};
   return {x: (vp.x + p.box.x * vp.w) * W * scale, y: (vp.y + p.box.y * vp.h) * H * scale,
           w: p.box.w * vp.w * W * scale, h: p.box.h * vp.h * H * scale};
-}
-
-function fullscreenElement() {
-  return document.fullscreenElement || document.webkitFullscreenElement || null;
-}
-
-function isFullscreen() {
-  return fullscreenElement() === $("stage");
-}
-
-function fullscreenSupported() {
-  const stage = $("stage");
-  if (!stage) return false;
-  const enabled = document.fullscreenEnabled !== undefined
-    ? document.fullscreenEnabled
-    : document.webkitFullscreenEnabled !== undefined
-      ? document.webkitFullscreenEnabled
-      : true;
-  return !!enabled && !!(stage.requestFullscreen || stage.webkitRequestFullscreen);
-}
-
-function syncViewButtons() {
-  const fs = isFullscreen();
-  const fsSupported = fullscreenSupported();
-  const wideTip = viewWide ? "Default view" : "Fit to window width";
-  for (const b of document.querySelectorAll('[data-view-action="wide"]')) {
-    b.setAttribute("aria-pressed", String(viewWide));
-    b.title = wideTip;
-    if (b.classList.contains("stage-btn")) b.setAttribute("aria-label", wideTip);
-  }
-  const fsTip = fs ? "Exit fullscreen (Esc)" : "Fullscreen";
-  for (const b of document.querySelectorAll('[data-view-action="fullscreen"]')) {
-    b.hidden = !fsSupported;
-    b.setAttribute("aria-pressed", String(fs));
-    b.title = fsTip;
-    if (b.classList.contains("stage-btn")) b.setAttribute("aria-label", fsTip);
-  }
-}
-
-function setViewWide(wide, keep) {
-  viewWide = !!wide;
-  document.body.classList.toggle("view-wide", viewWide);
-  if (keep) {
-    try { localStorage.setItem("watch.view", viewWide ? "wide" : "default"); } catch (e) {}
-  }
-  syncViewButtons();
-  if (typeof initialSide === "function") initialSide();
-  layoutFrame();
-}
-
-function toggleFullscreen() {
-  const stage = $("stage");
-  if (!stage || !fullscreenSupported()) return;
-  if (isFullscreen()) {
-    const exit = document.exitFullscreen || document.webkitExitFullscreen;
-    if (exit) {
-      const res = exit.call(document);
-      if (res && typeof res.catch === "function") res.catch(() => {});
-    }
-  } else {
-    const req = stage.requestFullscreen || stage.webkitRequestFullscreen;
-    if (req) {
-      const res = req.call(stage);
-      if (res && typeof res.catch === "function") res.catch(() => {});
-    }
-  }
-}
-
-function onFullscreenChange() {
-  const fs = isFullscreen();
-  $("stage").classList.toggle("is-fullscreen", fs);
-  syncViewButtons();
-  layoutFrame();
-  if (typeof requestAnimationFrame === "function") requestAnimationFrame(layoutFrame);
 }
 
 // The whole multiple of the frame that fits the panel's width and 70% of the
@@ -265,18 +189,9 @@ overlay.addEventListener("click", (e) => {
 for (const b of document.querySelectorAll(".modes button")) {
   b.addEventListener("click", () => setMode(b.dataset.mode));
 }
-for (const b of document.querySelectorAll('[data-view-action="wide"]')) {
-  b.addEventListener("click", () => setViewWide(!viewWide, true));
-}
-for (const b of document.querySelectorAll('[data-view-action="fullscreen"]')) {
-  b.addEventListener("click", toggleFullscreen);
-}
-document.addEventListener("fullscreenchange", onFullscreenChange);
-document.addEventListener("webkitfullscreenchange", onFullscreenChange);
 $("probe-filter").addEventListener("input", () => { renderProbeTable(); drawOverlay(); });
 window.addEventListener("resize", layoutFrame);
-document.body.classList.toggle("view-wide", viewWide);
-syncViewButtons();
+initViewModes(layoutFrame);   // watch_view.js
 setMode(mode);
 
 // The frame's source: "stream" (MJPEG on the <img>), "poll" (/frame after

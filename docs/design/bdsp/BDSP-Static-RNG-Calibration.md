@@ -80,7 +80,7 @@ Sign: a battle on a later advance than aimed gives a positive miss. The next run
 ## 4. The Summary stats reader
 
 **Nothing to build it from yet.** No BDSP Summary frame exists: not in the run directories
-(battle-catch runs save 640×360 battle frames), not in `~/BDSPLab` and not in the repo. The fork's
+(battle-catch runs save 640×360 battle frames) and not in the repo. The fork's
 `PokemonBDSP_SummaryReader.cpp` reads starter stats (5-40) with the PA OCR library's
 `read_number_waterfill`. There is no OCR here. Its boxes give the layout only: the stats are a
 hexagon on the Skills page.
