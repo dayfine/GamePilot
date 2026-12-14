@@ -46,9 +46,13 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 09.01 to 09.09 go from Larry's Gym north to Glaseado Mountain, east to Montenevera and on to the Pokécenter by Glaseado Gym. 09.01 walks out of the Gym, flies to Medali (West)'s Pokécenter as 08.06 does, heals and buys 5 Hyper Potions (on five badges the shop's list has grown to 19 rows). 09.02 to 09.04 ride the road north out of Medali, over a creek's ford (the ride swims a few steps) and up to the road's fork below the snow, waypoints on the road's centreline on a stitched map of the stretch (medali_montenevera). 09.05 rides straight legs over the snow and up a ridge to Glaseado Mountain's Pokécenter: a snow wall the map does not show stands under the Pokécenter's plateau, so the ride goes round its east end and comes at the Pokécenter from the north-east, then registers the flypoint and heals. The rides' wild battles start on the lead's second move, Flamethrower, keeping Torch Song's PP for bosses. 09.01 to 09.05 passed on Scarlet. The lakes east of Glaseado Mountain are open water and a waterfall blocks the way along them, so 09.06 to 09.09 ride the way the user drove by hand instead of the fork's markers, straight legs split at the drive's turns. 09.06 flies to Glaseado Mountain's flypoint and rides north-east up an unmarked way north of the lakes to the top above Montenevera. 09.07 rides round the top's east end and down Montenevera's north arm to its Pokécenter, registers the flypoint and heals. 09.08 rides south out of Montenevera over its bridge and down the valley west of the lake, and 09.09 rides up from the valley's bottom toward the Pokécenter by Glaseado Gym, to register its flypoint and heal. Wild battles on the snow are frequent. 09.06 to 09.08 passed once on Scarlet. 09.09 is a draft: past the ridge east of the valley the minimap misreads and the map check scores too low to take, so the ride loses its way short of the Pokécenter.
 
+15.01 to 15.10 cross Glaseado Mountain's north side by ride, glide and climb, from the user's hand drives on console A rather than the fork's markers. 15.01 flies from the Casseroya islet where 17.04 ends to the Pokécenter by Glaseado Gym and heals. 15.02 to 15.06 ride to a lamp post at the plaza's edge, glide down to a trainer on the snow, ride east to a ridge corner and glide on to a high point, then to the foot of Glaseado Mountain Watchtower, whose flypoint they register and fly onto so the climb always starts from the same spot. 15.07 climbs the tower and 15.08 glides east from its top to North Province (Area One)'s Pokécenter and registers it. 15.09 climbs to the ruins under the next rock face, and 15.10 climbs that face and glides to North Province (Area Two)'s Pokécenter, registering the flypoint where 18.01 starts. Each glide is one event in its plan; a wild battle met on landing is ended first. All are still in testing, and 15.10 has not run yet.
+
 16.01 to 16.03 beat the Quaking Earth Titan (Great Tusk on Scarlet) in the Asado Desert. 16.01 flies from the Pokécenter by Glaseado Gym to Porto Marinada, rides the road east and round the tip of the cliff under the plateau, then one timed leg south-west over the open sand; it ends with the Titan quest's marker on the minimap, a fixed spot in the ground the Titan rolls round, not the Titan itself. 16.02 rides south-west onto the Titan's track until it runs into the ride, and fights the first phase with Azumarill's Water moves; a wild battle on the way (its menu shows a ball button) is fought and the ride goes on. 16.03 rides at the Titan where it waits under the south-west cliff, fights the second phase beside Arven and clears the talk that gives the ride its glide. Both headings were picked by hand from run frames: no reader finds the Titan in view yet. 16.02 and 16.03 passed once on Scarlet; 16.01 passed in two parts.
 
 17.01 to 17.04 beat the False Dragon Titan (Dondozo and Tatsugiri) on Casseroya Lake. 17.01 flies from Great Tusk's ground to Glaseado Mountain's Pokécenter and rides west down to Casseroya Watchtower No. 3, whose flypoint registers only at the tower's foot. The first drop off the tower's cliff starts Arven's call, whose scene moves the player to the lake's south shore, so 17.02 flies back to the tower and swims one straight leg to the Titan's islet until its marker shows on the minimap. 17.03 walks round a bush to the Tatsugiri at the islet's south tip and fights the first phase; 17.04 rides to the rock shelf by the west island where Arven's scene starts and fights the rest. 99.71 is a probe that never saves: it climbs the tower's ladder and turns the camera for frames of the bay. 17.01 passed twice on Scarlet; 17.02 to 17.04 are drafts.
+
+19.01 to 19.07 finish the main story, after the fork's checkpoints 85 to 90. 19.01 flies to the Academy after all five Star bases and beats Clavell at its door. 19.05 goes round Rika's desk and beats the Elite Four (Rika, Poppy, Larry, Hassel), 19.06 beats Top Champion Geeta, and 19.07 registers the League Pokécenter, flies to the Academy and beats Nemona in the plaza. The Lv100 Azumarill leads every League battle: the rooms have no minimap, so the lead is set once before Rika. All four are still in testing.
 
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
@@ -249,6 +253,10 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 17.04-false-dragon-titan-phase2 | The False Dragon Titan (Dondozo and Tatsugiri), phases 2 and 3 |
 | 18.01-caph-base-call-grunt | Caph base: the call and the gate grunt |
 | 18.02-caph-base-barrage-eri | Caph base: Star Barrage and Eri |
+| 19.01-academy-clavell | Academy: Clavell's battle |
+| 19.05-elite-four | Elite Four: Rika, Poppy, Larry, Hassel |
+| 19.06-geeta | Top Champion Geeta |
+| 19.07-nemona | Champion Nemona at the Academy |
 | 99.71-dondozo-look-around | Probe: look round from the rock by Casseroya Watchtower No. 3 |
 | 99.93-fly-ruchbah-to-glaseado-center | Detour: fly from Ruchbah base to the Glaseado Gym Pokecenter |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
@@ -256,7 +264,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 50ef06b3945f -->
+<!-- plans: 8394059a1006 -->
 <!-- /generated -->
 
 ## When it stops
