@@ -1,10 +1,9 @@
 (** Readers: the windows the party menu opens over itself while an item is used
-    on a member: a Rare Candy's level-up stats window
-    ([sLevelUpStatsWindowTemplate]), and the YES/NO box of a move to learn
-    ([sPartyMenuYesNoWindowTemplate]; it reads the box, not the question).
-    Ported from the fork's Inference/Dialogs/PokemonFRLG_PartyDialogs.cpp
-    (English only); the boxes are theirs. Not yet checked on page 1 of the stats
-    window, nor on any mGBA frame of either window. *)
+    on a member: a Rare Candy's level-up stats window, and the YES/NO box of a
+    move to learn (it reads the box, not the question). Ported from the fork's
+    Inference/Dialogs/PokemonFRLG_PartyDialogs.cpp (English only); the boxes are
+    theirs. Not yet checked on page 1 of the stats window, nor on any mGBA frame
+    of either window. *)
 
 val probes : Wire.probe_spec list
 
