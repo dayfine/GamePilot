@@ -3329,6 +3329,33 @@ remoraid.outside: slow fade-in after every warp: 1 variants, 0 fail
 remoraid.outside: warp no-op once: 1 variants, 0 fail
 remoraid.outside: warp no-op: 1 variants, 0 fail
 remoraid.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/97-switch-dunsparce.plan.json
+dunsparce.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+dunsparce.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+dunsparce.to_spot: wild battle: 2 variants, 0 fail
+dunsparce.to_spot: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (ThreeIsland_Port (36, 7)): FAILED: on ThreeIsland_Port (36, 7) east, reckoned on ThreeIsland_Port (34, 7) east
+dunsparce.to_spot: late warp fade: 1 variants, 0 fail
+dunsparce.to_spot: slow fade-in after every warp: 1 variants, 0 fail
+dunsparce.to_spot: warp no-op once: 3 variants, 0 fail
+dunsparce.to_spot: warp no-op: 3 variants, 0 fail
+dunsparce.to_spot: dropped turn tap: 5 variants, 3 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+dunsparce.to_spot: wild battle, flash seen late: 2 variants, 0 fail
+dunsparce.to_harbor: late warp fade: 1 variants, 0 fail
+dunsparce.to_harbor: slow fade-in after every warp: 1 variants, 0 fail
+dunsparce.to_harbor: warp no-op once: 1 variants, 0 fail
+dunsparce.to_harbor: warp no-op: 1 variants, 0 fail
+dunsparce.to_harbor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+dunsparce.to_pc: late warp fade: 1 variants, 0 fail
+dunsparce.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+dunsparce.to_pc: warp no-op once: 1 variants, 0 fail
+dunsparce.to_pc: warp no-op: 1 variants, 0 fail
+dunsparce.to_pc: dropped turn tap: 4 variants, 0 fail
+dunsparce.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
+dunsparce.outside: late warp fade: 1 variants, 0 fail
+dunsparce.outside: slow fade-in after every warp: 1 variants, 0 fail
+dunsparce.outside: warp no-op once: 1 variants, 0 fail
+dunsparce.outside: warp no-op: 1 variants, 0 fail
+dunsparce.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/98-switch-murkrow.plan.json
 murkrow.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
 murkrow.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
@@ -4055,16 +4082,16 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
-== wild battle: 1809 variants, 141 fail, on 78 route events
-== wild battle, flash missed: 1809 variants, 1261 fail, on 195 route events
-== late warp fade: 451 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 451 variants, 0 fail, on 0 route events
-== warp no-op once: 616 variants, 41 fail, on 32 route events
-== warp no-op: 616 variants, 0 fail, on 0 route events
-== dropped turn tap: 2303 variants, 1061 fail, on 675 route events
-== wild battle, flash seen late: 1097 variants, 142 fail, on 54 route events
+== wild battle: 1811 variants, 141 fail, on 78 route events
+== wild battle, flash missed: 1811 variants, 1262 fail, on 196 route events
+== late warp fade: 455 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 455 variants, 0 fail, on 0 route events
+== warp no-op once: 622 variants, 41 fail, on 32 route events
+== warp no-op: 622 variants, 0 fail, on 0 route events
+== dropped turn tap: 2321 variants, 1070 fail, on 680 route events
+== wild battle, flash seen late: 1099 variants, 142 fail, on 54 route events
 == wild battle seen after a hold to a wall: 341 variants, 73 fail, on 47 route events
 == map-seam optical-flow drop: 61 variants, 46 fail, on 44 route events
 == walk_into door-turn overshoot: 37 variants, 22 fail, on 22 route events
-== unwatched trainer sightline: 954 variants, 33 fail, on 33 route events
+== unwatched trainer sightline: 961 variants, 33 fail, on 33 route events
 == repel budget: 159 variants, 8 fail, on 8 route events

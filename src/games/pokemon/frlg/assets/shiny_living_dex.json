@@ -1359,7 +1359,7 @@
       "species": "dunsparce",
       "wanted": 1,
       "why": "Three Island Port grass 100% Lv5-35",
-      "checkpoint": null,
+      "checkpoint": "97-switch-dunsparce",
       "later": [
         {
           "keep": "dunsparce",
