@@ -19,8 +19,9 @@ type config = {
       (** 1-based party slot sent out at the start of the battle. *)
   bag : bag_layout;  (** Bag pocket row offsets. *)
   medicines : string list;
-      (** The policy's medicines by slug, used by name ({!Battle_medicine});
-          each counts as held until its first use reads the count. *)
+      (** The policy's medicines and revives by slug, used by name
+          ({!Battle_medicine}); each counts as held until its first use reads
+          the count. *)
   event_timeout_ms : int;
       (** Maximum time in ms to wait for the next FRLG battle event. *)
 }
@@ -33,17 +34,21 @@ val default_config : config
 (** Default party slot, bag rows, no medicines, and battle event timeout. *)
 
 val config_for : Pokemon_catch.Catch_state.policy -> config
-(** {!default_config} with the policy's [medicines]. *)
+(** {!default_config} with the policy's [medicines] and [revives]. *)
 
 val make :
   ?battle:Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
   ?use_medicine:
     (string -> (Battle_medicine.outcome, Pokemon_engine.Failure.cause) result) ->
+  ?use_revive:
+    (row:int ->
+    string ->
+    (Battle_medicine.outcome, Pokemon_engine.Failure.cause) result) ->
   ?catch_end:(balls_thrown:int -> Pokemon_catch.Catch_runner.event) ->
   ?log:(string -> unit) ->
   config ->
   Pokemon_catch.Catch_runner.game_steps
 (** Build FRLG {!Pokemon_catch.Catch_runner.game_steps}, by default on
-    {!Frlg_battle.Battle_steps} and {!Battle_medicine}. After a ball, the
-    battle's end or a Yes/No goes to [catch_end] (default
-    {!Battle_catch_end.on_console}): never the battle's end alone. *)
+    {!Frlg_battle.Battle_steps} and {!Battle_medicine} ([use_revive] takes the
+    fainted member's party-list row). After a ball, the battle's end or a Yes/No
+    goes to [catch_end]: never the battle's end alone. *)

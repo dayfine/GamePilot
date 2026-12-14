@@ -16,6 +16,9 @@ type phase2_slots = {
   send_in_order : int list;
 }
 
+type bag = { medicines : string list; revives : string list }
+
+let no_bag = { medicines = []; revives = [] }
 let default_ball_name = "ultra-ball"
 let default_max_balls = 60
 let default_max_turns = 80
@@ -83,7 +86,7 @@ let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
 
 let phase1_policy ?(ball_name = default_ball_name)
     ?(max_balls = default_max_balls) ?(max_turns = default_max_turns)
-    ?(medicines = []) (s : phase1_slots) : CS.policy =
+    ?(bag = no_bag) (s : phase1_slots) : CS.policy =
   let wall =
     Option.map
       (fun slot : CS.wall_config ->
@@ -95,7 +98,8 @@ let phase1_policy ?(ball_name = default_ball_name)
        ~spore_move:s.spore_move ~swiper_slot:s.swiper_slot
        ~false_swipe_move:s.false_swipe_move ~wall ~send_in_order:s.send_in_order)
     with
-    medicines;
+    medicines = bag.medicines;
+    revives = bag.revives;
   }
 
 let phase2_policy ?(ball_name = default_ball_name)
