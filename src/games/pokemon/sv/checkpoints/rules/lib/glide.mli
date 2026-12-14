@@ -1,6 +1,6 @@
-(** One glide on Koraidon or Miraidon: face a compass heading, wait, B to
-    jump off the ledge, B again in the air to open the glider, then forward
-    until the time is up. GamePilot's own; the fork has no glide.
+(** One glide on Koraidon or Miraidon: face a compass heading, wait, B to jump
+    off the ledge, B again in the air to open the glider, then forward until the
+    time is up. GamePilot's own; the fork has no glide.
 
     The two B presses are built here, never written by hand, so a plan cannot
     drop the one that opens the glider. Times count from the glide's start,
