@@ -92,11 +92,11 @@ let enter_with_nudge ~log ~dir ~hold_ms =
 
 let bounce_doorway ~log ~picture ~(anchor : Corridor_nav.doorway_anchor)
     ?(hold_ms = door.default_hold_ms) () =
-  ignore (Effects.subscribe (B.probes ~picture) : string list);
-  log "Entering Hideaway doorway...";
-  let* () = enter_with_nudge ~log ~dir:anchor.enter_dir ~hold_ms in
-  log "Exiting Hideaway doorway to refresh dig spots...";
-  cross_door ~dir:anchor.exit_dir ~hold_ms
+  Effects.with_probes (B.probes ~picture) (fun () ->
+      log "Entering Hideaway doorway...";
+      let* () = enter_with_nudge ~log ~dir:anchor.enter_dir ~hold_ms in
+      log "Exiting Hideaway doorway to refresh dig spots...";
+      cross_door ~dir:anchor.exit_dir ~hold_ms)
 
 let menu_is_open m =
   if Bdsp_readers.Menu_detector.shown m then Some () else None
@@ -105,14 +105,15 @@ let menu_is_closed m =
   if not (Bdsp_readers.Menu_detector.shown m) then Some () else None
 
 let open_menu ~log ~picture () =
-  ignore
-    (Effects.subscribe (Bdsp_readers.Menu_detector.probes ~picture ())
-      : string list);
-  P.press ~hold_ms:menu.press_hold_ms ~cooldown_ms:menu.press_cooldown_ms Wire.X;
-  match
-    H.wait_for ~timeout_ms:menu.wait_timeout_ms
-      (H.held door.clear_hold_ms menu_is_open)
-  with
+  let probes = Bdsp_readers.Menu_detector.probes ~picture () in
+  let opened =
+    Effects.with_probes probes (fun () ->
+        P.press ~hold_ms:menu.press_hold_ms ~cooldown_ms:menu.press_cooldown_ms
+          Wire.X;
+        H.wait_for ~timeout_ms:menu.wait_timeout_ms
+          (H.held door.clear_hold_ms menu_is_open))
+  in
+  match opened with
   | None -> Error "Menu not detected after 10 seconds."
   | Some () ->
       log "Detected menu.";
@@ -120,14 +121,15 @@ let open_menu ~log ~picture () =
       Ok ()
 
 let close_menu ~log ~picture () =
-  ignore
-    (Effects.subscribe (Bdsp_readers.Menu_detector.probes ~picture ())
-      : string list);
-  P.press ~hold_ms:menu.press_hold_ms ~cooldown_ms:menu.press_cooldown_ms Wire.B;
-  match
-    H.wait_for ~timeout_ms:menu.wait_timeout_ms
-      (H.held door.clear_hold_ms menu_is_closed)
-  with
+  let probes = Bdsp_readers.Menu_detector.probes ~picture () in
+  let closed =
+    Effects.with_probes probes (fun () ->
+        P.press ~hold_ms:menu.press_hold_ms ~cooldown_ms:menu.press_cooldown_ms
+          Wire.B;
+        H.wait_for ~timeout_ms:menu.wait_timeout_ms
+          (H.held door.clear_hold_ms menu_is_closed))
+  in
+  match closed with
   | None -> Error "Menu did not close after 10 seconds."
   | Some () ->
       log "Menu closed.";
@@ -159,10 +161,8 @@ let rec clear_dialog_loop ~btn ~label ~log ~max_presses n =
 
 let clear_dialog_with ~btn ~label ~log ~picture ?(max_presses = dlg.max_presses)
     () =
-  ignore
-    (Effects.subscribe (Bdsp_readers.Dialog_detector.probes ~picture)
-      : string list);
-  clear_dialog_loop ~btn ~label ~log ~max_presses 0
+  Effects.with_probes (Bdsp_readers.Dialog_detector.probes ~picture) (fun () ->
+      clear_dialog_loop ~btn ~label ~log ~max_presses 0)
 
 let dismiss_dialog ~log ~picture ?max_presses () =
   clear_dialog_with ~btn:Wire.B ~label:"dismiss_dialog" ~log ~picture
@@ -178,25 +178,25 @@ let repeat_menu_dir btn n =
   done
 
 let menu_select ~log ~picture ~dx ~dy () =
-  ignore
-    (Effects.subscribe (Bdsp_readers.Menu_detector.probes ~picture ())
-      : string list);
-  if dx > 0 then repeat_menu_dir Wire.Right dx
-  else if dx < 0 then repeat_menu_dir Wire.Left dx;
-  if dy > 0 then repeat_menu_dir Wire.Down dy
-  else if dy < 0 then repeat_menu_dir Wire.Up dy;
-  P.press ~hold_ms:menu.press_hold_ms ~cooldown_ms:menu.press_cooldown_ms Wire.A;
-  match
-    H.wait_for ~timeout_ms:menu.wait_timeout_ms
-      (H.held door.clear_hold_ms menu_is_closed)
-  with
+  let probes = Bdsp_readers.Menu_detector.probes ~picture () in
+  let closed =
+    Effects.with_probes probes (fun () ->
+        if dx > 0 then repeat_menu_dir Wire.Right dx
+        else if dx < 0 then repeat_menu_dir Wire.Left dx;
+        if dy > 0 then repeat_menu_dir Wire.Down dy
+        else if dy < 0 then repeat_menu_dir Wire.Up dy;
+        P.press ~hold_ms:menu.press_hold_ms ~cooldown_ms:menu.press_cooldown_ms
+          Wire.A;
+        H.wait_for ~timeout_ms:menu.wait_timeout_ms
+          (H.held door.clear_hold_ms menu_is_closed))
+  in
+  match closed with
   | None -> Error "menu_select: X menu did not close after pressing A"
   | Some () ->
       log "Opened selected menu item.";
       Ok ()
 
-let wait_dive_fade ~picture =
-  ignore (Effects.subscribe (B.probes ~picture) : string list);
+let wait_dive_fade_inner () =
   match
     H.wait_for ~timeout_ms:dlg.dive_timeout_ms
       (H.held door.black_hold_ms is_black)
@@ -205,6 +205,9 @@ let wait_dive_fade ~picture =
   | Some () ->
       wait_black_clear ~timeout_ms:dlg.dive_timeout_ms
         ~err:"use_explorer_kit_offline: timed out waiting for Grand Underground"
+
+let wait_dive_fade ~picture =
+  Effects.with_probes (B.probes ~picture) wait_dive_fade_inner
 
 let use_explorer_kit_offline ~log ~picture ~explorer_kit_row () =
   let* () = open_menu ~log ~picture () in
@@ -230,15 +233,16 @@ let battle_menu_is_open m =
   if Bdsp_readers.Battle_detector.shown m then Some () else None
 
 let run_from_battle ~log ~picture () =
-  ignore
-    (Effects.subscribe
-       (B.probes ~picture @ Bdsp_readers.Battle_detector.probes ~picture)
-      : string list);
-  log "Wild battle detected; waiting for battle menu...";
-  match
-    H.wait_for ~timeout_ms:dlg.battle_timeout_ms
-      (H.held door.clear_hold_ms battle_menu_is_open)
-  with
+  let probes =
+    B.probes ~picture @ Bdsp_readers.Battle_detector.probes ~picture
+  in
+  let opened =
+    Effects.with_probes probes (fun () ->
+        log "Wild battle detected; waiting for battle menu...";
+        H.wait_for ~timeout_ms:dlg.battle_timeout_ms
+          (H.held door.clear_hold_ms battle_menu_is_open))
+  in
+  match opened with
   | None -> Error "run_from_battle: battle menu did not appear"
   | Some () ->
       log "Battle menu open; selecting Run (Up + A)...";
