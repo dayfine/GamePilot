@@ -173,6 +173,48 @@ std::optional<std::int64_t> line_conn(std::string_view text) {
   return conn;
 }
 
+// Top-level "t_ms" of a wire-log JSON line (depth 1, outside nested msg
+// objects so inner game-clock params.t_ms is never picked instead).
+std::optional<double> outer_t_ms(std::string_view text) {
+  constexpr std::string_view kKey = "\"t_ms\":";
+  int depth = 0;
+  bool in_string = false;
+  bool escaped = false;
+  for (std::size_t i = 0; i < text.size(); i++) {
+    const char c = text[i];
+    if (in_string) {
+      if (escaped) {
+        escaped = false;
+      } else if (c == '\\') {
+        escaped = true;
+      } else if (c == '"') {
+        in_string = false;
+      }
+      continue;
+    }
+    if (depth == 1 && text.substr(i).starts_with(kKey)) {
+      std::size_t pos = i + kKey.size();
+      while (pos < text.size() && (text[pos] == ' ' || text[pos] == '\t')) {
+        pos++;
+      }
+      double t = 0;
+      if (std::from_chars(text.data() + pos, text.data() + text.size(), t).ec ==
+          std::errc()) {
+        return t;
+      }
+      return std::nullopt;
+    }
+    if (c == '"') {
+      in_string = true;
+    } else if (c == '{' || c == '[') {
+      depth++;
+    } else if (c == '}' || c == ']') {
+      depth--;
+    }
+  }
+  return std::nullopt;
+}
+
 class TimelineBuilder {
  public:
   explicit TimelineBuilder(double bucket_ms) : bucket_ms_(bucket_ms) {}
@@ -184,15 +226,9 @@ class TimelineBuilder {
       program_seen_ = true;
       program_conn_ = line_conn(text);
     }
-    const std::size_t t_at = text.rfind("\"t_ms\":");
-    if (t_at != std::string_view::npos) {
-      double t = 0;
-      const char* begin = text.data() + t_at + 7;
-      if (std::from_chars(begin, text.data() + text.size(), t).ec ==
-          std::errc()) {
-        t0_ = std::min(t0_, t);
-        t1_ = std::max(t1_, t);
-      }
+    if (const std::optional<double> t = outer_t_ms(text)) {
+      t0_ = std::min(t0_, *t);
+      t1_ = std::max(t1_, *t);
     }
     // Only frames with results; most lines are frames with none.
     if (text.find("\"method\":\"frame\"") == std::string_view::npos ||
@@ -489,28 +525,30 @@ double wire_log_end_ms(const std::string& path) {
   }
   std::string tail(static_cast<std::size_t>(size - from), '\0');
   tail.resize(file.read(tail.data(), tail.size()));
-  const std::size_t at = tail.rfind("\"t_ms\":");
-  double t = 0;
-  if (at == std::string::npos ||
-      std::from_chars(tail.data() + at + 7, tail.data() + tail.size(), t).ec !=
-          std::errc()) {
-    return 0;
+  std::string_view view(tail);
+  while (!view.empty()) {
+    while (!view.empty() && (view.back() == '\n' || view.back() == '\r')) {
+      view.remove_suffix(1);
+    }
+    const std::size_t nl = view.rfind('\n');
+    const std::string_view line =
+        nl == std::string_view::npos ? view : view.substr(nl + 1);
+    if (const std::optional<double> t = outer_t_ms(line)) {
+      return *t;
+    }
+    if (nl == std::string_view::npos) {
+      break;
+    }
+    view = view.substr(0, nl);
   }
-  return t;
+  return 0;
 }
 
 double wire_log_start_ms(const std::string& path) {
   const std::string head = head_of(path, kHeadBytes);
   const std::size_t line_end = head.find('\n');
   const std::string_view line = std::string_view(head).substr(0, line_end);
-  const std::size_t at = line.rfind("\"t_ms\":");
-  double t = 0;
-  if (at == std::string_view::npos ||
-      std::from_chars(line.data() + at + 7, line.data() + line.size(), t).ec !=
-          std::errc()) {
-    return 0;
-  }
-  return t;
+  return outer_t_ms(line).value_or(0);
 }
 
 std::int64_t mtime_ms(const std::string& path) {
