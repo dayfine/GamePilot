@@ -83,12 +83,16 @@ type until = Sv_rules.Walk_args.until =
 type wild = Sv_rules.Walk_args.wild = Fight of int option | Flee | Abort
 [@@deriving show]
 
+type stay_centred = Sv_rules.Walk_args.stay_centred = { max_ratio : float }
+[@@deriving show]
+
 type walk = Sv_rules.Walk_args.t = {
   by : travel;
   recenter : bool;
   path : path;
   until : until option;
   wild : wild;
+  stay_centred : stay_centred option;
 }
 [@@deriving test_matcher, show]
 
@@ -365,7 +369,8 @@ let nemona_walk _ =
              ~until:
                (is_some_and
                   (equal_to ~printer:show_until (Dialog Directional_spam_a)))
-             ~wild:(equal_to ~printer:show_wild (Fight None)))))
+             ~wild:(equal_to ~printer:show_wild (Fight None))
+             ~stay_centred:is_none)))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
@@ -398,6 +403,33 @@ let test_dash_element =
                };
              ];
        })
+
+let stay_centred_cases =
+  [
+    "legs that stay centred"
+    >:: decodes_to "walk"
+          {|{"legs": [[90, 500]], "stay_centred": {"max_ratio": 0.6}}|}
+          (Walk
+             {
+               Sv_rules.Walk_args.default with
+               path = Legs [ { angle_deg = 90.; walk_ms = 500 } ];
+               stay_centred = Some { max_ratio = 0.6 };
+             });
+    "stay_centred needs legs"
+    >:: refused "walk"
+          {|{"route": [{"name": "a", "to": [1, 2]}], "map": "poco_path",
+             "stay_centred": {"max_ratio": 0.6}}|}
+          "\"stay_centred\" needs \"legs\".";
+    "stay_centred is not for an area change"
+    >:: refused "walk"
+          {|{"legs": [[90, 500]], "end": "area_change",
+             "stay_centred": {"max_ratio": 0.6}}|}
+          "\"stay_centred\" does not belong with \"end\": \"area_change\".";
+    "stay_centred's max_ratio above 0"
+    >:: refused "walk"
+          {|{"legs": [[90, 500]], "stay_centred": {"max_ratio": 0}}|}
+          "stay_centred.max_ratio must be a number above 0.";
+  ]
 
 let decode_cases =
   [
@@ -2147,9 +2179,9 @@ let dialog_if_any_cases =
 let () =
   run_test_tt_main
     ("SV plan format"
-    >::: decode_cases @ dialog_if_any_cases @ battle_cases @ titan_cases
-         @ barrage_cases @ remember_cases @ white_triangle_cases @ prompt_cases
-         @ refusing_choice_cases
+    >::: decode_cases @ stay_centred_cases @ dialog_if_any_cases @ battle_cases
+         @ titan_cases @ barrage_cases @ remember_cases @ white_triangle_cases
+         @ prompt_cases @ refusing_choice_cases
          @ [
              enter_door_case;
              gym_icon_door_text_case;

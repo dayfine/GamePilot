@@ -215,3 +215,16 @@
   gamepilot.sv_actions
   gamepilot.sv_walk
   gamepilot.engine_run))
+
+(test
+ (name test_stay_centred)
+ (modules test_stay_centred)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_readers
+  gamepilot.sv_actions
+  gamepilot.sv_walk
+  gamepilot.engine_run))
