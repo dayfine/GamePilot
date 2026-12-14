@@ -63,22 +63,19 @@ let needs ~options ~plan_dir ~to_id from_id =
   let* room = Frlg_checkpoints.Party_room.chain_need plans in
   Ok (needs @ catchers, room)
 
-exception Not_back of string
-
 (* Back to what the save holds. *)
 let reload setup ~picture ~expectation id log =
   match Daemon_process.target_backend setup.target with
   | Daemon_process.Mgba _ ->
       let path = Filename.concat setup.states (id ^ ".start.ss") in
-      if Sys.file_exists path then ignore (Effects.load_state path)
-      else raise (Not_back ("no start state " ^ path))
-  | Switch _ -> (
-      match Switch.Initial_screen.check ~log ~picture expectation with
-      | Error e -> raise (Not_back e)
-      | Ok () -> (
-          match Frlg_actions.Soft_reset.return_to_save ~log () with
-          | Ok () -> ()
-          | Error c -> raise (Not_back (Failure.cause_to_string c))))
+      if not (Sys.file_exists path) then Error ("no start state " ^ path)
+      else (
+        ignore (Effects.load_state path);
+        Ok ())
+  | Switch _ ->
+      let* () = Switch.Initial_screen.check ~log ~picture expectation in
+      Result.map_error Failure.cause_to_string
+        (Frlg_actions.Soft_reset.return_to_save ~log ())
 
 let load_kept log path =
   match C.load_frame path with
@@ -138,8 +135,8 @@ let soft_reset setup ~picture record id reads log () =
     reload setup ~picture ~expectation:Switch.Initial_screen.In_game_read_only
       id log
   with
-  | () -> Ok ()
-  | exception Not_back e ->
+  | Ok () -> Ok ()
+  | Error e ->
       save_failure record log;
       reads.verdict <- Stopped ("could not return to the save: " ^ e);
       Error (Failure.cause ~repeats:true "not_back" e)
