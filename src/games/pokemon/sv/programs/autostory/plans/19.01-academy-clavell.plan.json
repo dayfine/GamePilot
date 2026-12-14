@@ -1,0 +1,84 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's checkpoint 85 (PokemonSV_AutoStory_Segment_33.cpp): fly to the Academy, walk north to the marker until a dialog, Clavell's battle",
+    "notes": "Draft. After all five Star bases. Flies Area Two \u2192 Glaseado Gym \u2192 Mesagoza (South) \u2192 the Academy's flypoint (a long pan from Glaseado lands ~190 px off and snaps to the West Gate), walks north into the door, where Clavell's scene starts, and beats him."
+  },
+  "checkpoint": {
+    "id": "19.01-academy-clavell",
+    "title": "Academy: Clavell's battle",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "args": {}
+      },
+      {
+        "id": "fly_to_glaseado",
+        "kind": "fly",
+        "args": {
+          "from": "north_province_area_two_pokecenter",
+          "to": "glaseado_gym_pokecenter"
+        }
+      },
+      {
+        "id": "fly_to_mesagoza_south",
+        "kind": "fly",
+        "args": {
+          "from": "glaseado_gym_pokecenter",
+          "to": "mesagoza_south_pokecenter"
+        }
+      },
+      {
+        "id": "fly_to_academy",
+        "kind": "fly",
+        "args": {
+          "from": "mesagoza_south_pokecenter",
+          "to": "naranja_uva_academy"
+        }
+      },
+      {
+        "id": "walk_to_academy_door",
+        "kind": "walk",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [0, 15000]
+          ],
+          "end": "dialog"
+        }
+      },
+      {
+        "id": "battle_clavell",
+        "kind": "trainer_battle",
+        "args": {
+          "confirm_intro": true,
+          "moves": [0, 2, 1],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ],
+          "event_timeout_s": 900
+        }
+      },
+      {
+        "id": "after_battle",
+        "kind": "mash_until_overworld",
+        "args": {}
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "args": {}
+      }
+    ]
+  }
+}
