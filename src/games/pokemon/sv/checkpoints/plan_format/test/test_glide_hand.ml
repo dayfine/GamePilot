@@ -1,4 +1,4 @@
-(* Each glide of 15.03-15.08 against the hand drive it was read from
+(* Each glide of 15.03-15.10 against the hand drive it was read from
    (glaseado_hand_glides.json): the hand's raw timed_sticks, decoded as the walk
    the plans used to replay, and the plan's glide event are reduced to the same
    timeline, the B presses' starts, the length, and the track the glide flies.
