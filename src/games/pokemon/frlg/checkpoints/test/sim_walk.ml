@@ -29,6 +29,8 @@ type planned = {
   legs : Grid_maps.Connected_maps.place Grid_planning.Leg.t list;
   target : Pose.grid;
   declared : Pose.t option;  (** The event's declared_after. *)
+  fight_trainers : bool;
+  fight_wild : bool;
 }
 
 let plan ?declared world (route : Pokemon_engine.Pokemon_action.route)
@@ -52,6 +54,8 @@ let plan ?declared world (route : Pokemon_engine.Pokemon_action.route)
               legs;
               target = route.target;
               declared;
+              fight_trainers = route.fight_trainers;
+              fight_wild = route.fight_wild;
             })
 
 (* A plan's [legs] (Fixed_legs) from a pose, ending where the legs do; else
@@ -69,8 +73,17 @@ let plan_legs ?declared world legs (from : Pose.observed) =
           let target : Pose.grid =
             { map = finish.at_map; tiles = [ finish.at_tile ]; facing = None }
           in
-          Ok { world; place; faces = from.faces; legs = walk; target; declared }
-      )
+          Ok
+            {
+              world;
+              place;
+              faces = from.faces;
+              legs = walk;
+              target;
+              declared;
+              fight_trainers = false;
+              fight_wild = false;
+            })
 
 let walker sim world : Route_walk.t =
   {
