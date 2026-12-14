@@ -19,8 +19,8 @@ type event =
   | Foe_ended
       (** The wild foe ended the battle (fled, Teleported, Selfdestructed,
           Roared, or fainted to Struggle). FRLG's steps report every battle end
-          that does not follow a ball this way, a foe fainting to our attack
-          included. *)
+          that follows neither a ball nor a RUN ({!Got_away}) this way, a foe
+          fainting to our attack included. *)
   | Foe_fainted
       (** The wild foe fainted (Memento, Explosion, recoil or our attack): the
           battle ended with no catch. Reported only from the battle's end seen,
