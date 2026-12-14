@@ -21,7 +21,7 @@ let target_of (plan : Egg_rng_plan.plan) (target : Egg_rng_plan.target) =
         advance = pickup.advance;
         seed_values;
         seed_position;
-        rare_candies = Egg_seed_id_steps.pond_rare_candies;
+        rare_candies = plan.rare_candies;
       },
       calibrations )
 

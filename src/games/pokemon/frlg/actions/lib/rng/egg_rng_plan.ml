@@ -25,6 +25,7 @@ type plan = {
   after_prep : bool;
   held_save : bool;
   hatch_steps : int;
+  rare_candies : int;
 }
 
 type target = { egg : R.Egg_target.t; held_timings : T.t; pickup_timings : T.t }
@@ -102,6 +103,12 @@ let side_offsets ~where ~side args : (R.Egg_calibration.side, _) result =
   in
   { R.Egg_calibration.boot_offset_ms; ingame_offset }
 
+(* ["rare_candies"]: how many a seed ID or egg search may feed (the fork's
+   MAX_RARE_CANDIES, the bag's count; a reset gives them back). 5 when unset;
+   a bag stack holds 999 at most. *)
+let default_rare_candies = 5
+let max_rare_candies = 999
+
 (* ["held_save"]: the run's option (yes or no) before the plan's arg. *)
 let held_save ~where ~options args =
   match Run_options.find options "held_save" with
@@ -132,6 +139,10 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* prep_steps = prep_steps ~where ~after_prep args in
   let* prep_repel = J.bool_or ~where ~default:false "repel" args in
   let* held_save = held_save ~where ~options args in
+  let* rare_candies =
+    W.opt_int ~where ~default:default_rare_candies ~low:0 ~high:max_rare_candies
+      "rare_candies" args
+  in
   let* hatch_steps =
     W.opt_int ~where ~default:Egg_hatch_ride.default_max_steps ~low:1
       ~high:max_prep_steps "max_steps" args
@@ -158,6 +169,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     after_prep;
     held_save;
     hatch_steps;
+    rare_candies;
   }
 
 let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)

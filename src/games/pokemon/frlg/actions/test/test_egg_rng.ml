@@ -134,6 +134,7 @@ let plan phase attempts =
     phase;
     attempts;
     hatch_steps = 6000;
+    rare_candies = 5;
   }
 
 let pickup_ends () =

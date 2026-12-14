@@ -56,6 +56,9 @@ type plan = {
   hatch_steps : int;
       (** The hatch phase's step limit ({!Egg_hatch_ride.default_max_steps}
           unless the plan says). *)
+  rare_candies : int;
+      (** Rare Candies a seed ID or egg search may feed (["rare_candies"],
+          default 5): the fork's MAX_RARE_CANDIES. *)
 }
 (** Decoded arguments for one ["egg_rng"] action. *)
 
