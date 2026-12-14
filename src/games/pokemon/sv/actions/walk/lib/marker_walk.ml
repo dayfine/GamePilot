@@ -1,3 +1,10 @@
+(* The fork's [STOP_MARKER] and [DIRECTIONAL_ONLY]: forward in [hold_ms]
+   pieces, realigned after each (map opened and closed, then L), 40 s in all.
+   The fork reads an arrival icon we have no reader for, so arrival is the
+   marker gone from the minimap for [gone_ms]; its stand-still recovery
+   ([handle_when_stationary_in_overworld]) is not ported, so such a walk
+   fails at its time limit. *)
+
 type frame = {
   overworld : bool;
   dialog : bool;

@@ -1,18 +1,9 @@
 (** A walk's ["end": "marker_reached"]: forward at the map's marker until it is
     reached, ported from Programs/AutoStory/PokemonSV_AutoStoryTools.cpp's
-    [overworld_navigation] as the fork's markers call it (checkpoint 93,
-    PokemonSV_AutoStory_Segment_35.cpp: [STOP_MARKER], [DIRECTIONAL_ONLY], the
-    stick forward, 40 s, a realign every 20 s). The stick holds forward in
-    {!hold_ms} pieces, the player realigned (the map opened and closed, which
-    turns the player to the marker, then L) after each; a dialog box fails it, a
-    wild battle is met, then the player realigned and the marker looked for.
-    Where it differs: the fork reads an arrival icon at the top of the frame;
-    this takes the marker gone from the minimap
-    ({!Sv_readers.Minimap_destination_marker}) for {!gone_ms} on the overworld
-    as reached, the game removing a marker the player reaches. And the fork's
-    recovery when the player stands still
-    ([handle_when_stationary_in_overworld]) is not ported: such a walk fails at
-    its time limit. *)
+    [overworld_navigation] as the fork's checkpoint 93 calls it
+    (PokemonSV_AutoStory_Segment_35.cpp). It differs from the fork in how it
+    sees arrival (the marker gone from the minimap, not an arrival icon) and has
+    no stand-still recovery; the .ml says how. *)
 
 type frame = {
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)
