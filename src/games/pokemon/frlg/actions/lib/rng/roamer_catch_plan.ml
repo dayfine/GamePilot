@@ -94,33 +94,28 @@ let turns_per_ball = 4
 let spare_turns = 10
 let catcher_slot = 1
 
+(* The trap move, used once. *)
+let trap m : CS.setup_config =
+  { slot = catcher_slot; move_slot = m.trap; uses = 1; require_status = false }
+
+(* The chip, only while the foe's HP is above [chip_above]. *)
+let chip t m : CS.heavy_chipper_config =
+  {
+    slot = catcher_slot;
+    move_slot = m.chip;
+    hp_floor = 0.0;
+    foe_hp_floor = t.chip_above;
+    require_status = false;
+  }
+
 let policy t m : CS.policy =
   {
+    CS.default_policy with
     status_setter =
       Some { slot = catcher_slot; move_slot = m.status; hp_floor = 0.0 };
-    fallback_status_setter = None;
-    status_tries = None;
-    setup =
-      Some
-        {
-          slot = catcher_slot;
-          move_slot = m.trap;
-          uses = 1;
-          require_status = false;
-        };
-    heavy_chipper =
-      Some
-        {
-          slot = catcher_slot;
-          move_slot = m.chip;
-          hp_floor = 0.0;
-          foe_hp_floor = t.chip_above;
-          require_status = false;
-        };
-    false_swiper = None;
-    wall = None;
+    setup = Some (trap m);
+    heavy_chipper = Some (chip t m);
     ball_name = t.capture.ball;
-    fallback_ball = None;
     max_balls = t.capture.max_balls;
     (* No HP threshold of its own: the chip's floor is the only one, so a
        missed status move is tried again at any HP. *)
@@ -128,11 +123,5 @@ let policy t m : CS.policy =
     foe_hp_rechip = 0.0;
     reapply_status = true;
     max_turns = (turns_per_ball * t.capture.max_balls) + spare_turns;
-    send_in_order = [];
-    heal_item = false;
     medicines = t.medicines;
-    heal_reserve = None;
-    lasting_status_move = None;
-    revives = [];
-    chip_plan = None;
   }

@@ -249,6 +249,11 @@ type policy = {
 }
 (** Complete catching strategy for a target encounter. *)
 
+val default_policy : policy
+(** Each field at its neutral value, for [{ default_policy with ... }]: no
+    roles, chip plan or items, ["poke-ball"], 60 balls, 80 turns, foe HP target
+    0.15 re-chipped above 0.35, no status reapplied, no send-in order. *)
+
 (** Action chosen at a battle action menu. Intentionally has no [Run] case. *)
 type command =
   | Use_move of int  (** Use the 1-based move slot of the active member. *)
