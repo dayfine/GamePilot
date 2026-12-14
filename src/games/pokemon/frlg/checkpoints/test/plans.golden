@@ -3461,6 +3461,28 @@ retries 0
 postconditions:
 none
 no repeat
+== egg_rng/plans/01-egg-prep.plan.json
+frlg 01-egg-prep from (no start): 1 game_action
+egg_prep: [egg_rng] game_action {"phase":"prep"} time_limit_s 600
+retries 0
+postconditions:
+none
+no repeat
+== egg_rng/plans/02-egg-held.plan.json
+frlg 02-egg-held from (no start): 1 game_action, 1 route
+egg_held: [egg_rng] game_action {"phase":"held","compatibility":"low"} => FourIsland (12, 14) south time_limit_s 600
+to_daycare_man: [run] route to FourIsland (16, 14) north
+retries 0
+postconditions:
+none
+no repeat
+== egg_rng/plans/03-egg-pickup.plan.json
+frlg 03-egg-pickup from FourIsland (16, 14) north: 1 game_action
+egg_pickup: [egg_rng] game_action {"phase":"pickup","compatibility":"low","attempts":10} time_limit_s 30000
+retries 0
+postconditions:
+none
+no repeat
 == gift_rng/plans/01-gift-rng.plan.json
 frlg 01-gift-rng from (no start): 3 game_action
 revive_fossil: [revive_fossil] game_action {"species":"hitmonchan","species_option":"target"} skip_if target_not_fossil

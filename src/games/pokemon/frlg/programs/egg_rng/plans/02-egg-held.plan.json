@@ -1,0 +1,46 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "02-egg-held",
+    "title": "From the 254-step save: hard reset timed so the next step rolls the egg's PID low half at the held advance, out of the house to the Day Care man, saved",
+    "events": [
+      {
+        "id": "egg_held",
+        "time_limit_s": 600,
+        "kind": "game_action",
+        "action": "egg_rng",
+        "args": {
+          "phase": "held",
+          "compatibility": "low"
+        },
+        "why": "Searches the seed table for the soonest shiny egg (held and pickup advances), resets, times the step left for the held advance, and holds Down 1 s out of the house, below its door (12, 13). Not verified: the fork's pond catch and egg read that confirm the held hit are not ported.",
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [12, 14]
+          ],
+          "facing": "south"
+        }
+      },
+      {
+        "id": "to_daycare_man",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "four_island_daycare_man"
+          }
+        },
+        "why": "Below the Day Care man (16, 13), facing him: the pickup's save spot. Steps after the roll do not change the egg."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Boots 01-egg-prep's save. compatibility is the man's words: low for a Ditto and our own Pokemon (same trainer), medium if the Ditto came from another trainer. 03 aims at the same egg; the runner saves after the walk to the man."
+  }
+}

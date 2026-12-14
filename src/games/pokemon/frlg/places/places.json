@@ -140,6 +140,12 @@
       "stand": [18, 21],
       "facing": "south"
     },
+    "four_island_daycare_man": {
+      "map": "FourIsland",
+      "object": {"npc": "FourIsland_EventScript_DaycareMan"},
+      "stand": [16, 14],
+      "facing": "north"
+    },
     "four_island_harbor_sailor": {
       "map": "FourIsland_Harbor",
       "object": {"npc": "FourIsland_Harbor_EventScript_Sailor"},
