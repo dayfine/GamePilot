@@ -213,6 +213,11 @@
     display: flex; justify-content: center; width: 100%; border-radius: 0;
   }
   body.view-wide #probe-side { flex: 0 0 auto; width: 100%; max-width: none; }
+  /* Fit width stacks the probe list under the frame; its Probes button
+     collapses the list so the page goes on under the frame. */
+  #view-probes { display: none; }
+  body.view-wide #view-probes { display: inline-flex; }
+  body.view-wide.probes-hidden #probe-side { display: none; }
   #frame-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
                 color: var(--muted); font-size: 12px; margin-top: 4px; }
   .countdown-pill {
