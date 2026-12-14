@@ -4,7 +4,10 @@
     ball limits and the survival step (heal or switch to the wall), before every
     other step ({!Catch_policy}). GamePilot's own: the fork's catch uses no
     item; its FRLG AutoStory battle cures our side's status
-    (PokemonFRLG_AutoStoryBattlePolicy.cpp). *)
+    (PokemonFRLG_AutoStoryBattlePolicy.cpp). A cure is a
+    {!Catch_state.Use_medicine}, so the runner counts it as a heal and drops the
+    HP baseline it measures the next hit from: a Full Restore cures and heals at
+    once. *)
 
 val cures : string -> Catch_state.foe_status -> bool
 (** Whether the named item cures the status: Full Heal and Full Restore any;
