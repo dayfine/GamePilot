@@ -91,9 +91,17 @@ let bike_on =
       Wire.Select;
   ]
 
-let hatch ~log (plan : Egg_rng_plan.plan) () =
+let hatch ~log (plan : Egg_rng_plan.plan) ~on_steps =
   ignore (Effects.submit bike_on : Wire.batch_done);
-  Egg_hatch_ride.ride ~log ~max_steps:plan.hatch_steps
+  Egg_hatch_ride.ride ~log ~on_steps ~max_steps:plan.hatch_steps ()
+
+let show_counters (plan : Egg_rng_plan.plan)
+    (side : Frlg_rng.Egg_calibration.side) items =
+  Watch_report.counters
+    (items
+    @ [
+        Egg_rng_counters.boot_offset (plan.boot_offset_ms + side.boot_offset_ms);
+      ])
 
 let base_stats (plan : Egg_rng_plan.plan) =
   Result.to_option (Frlg_rng.Base_stats.load ())
@@ -137,5 +145,6 @@ let live_game_steps ~log ~reset_mode ~party (plan : Egg_rng_plan.plan)
       (fun () ->
         Result.map_error Pokemon_engine.Failure.cause_to_string
           (Soft_reset.return_to_save ~log ()));
+    show_counters = show_counters plan plan.held_offsets;
     log;
   }

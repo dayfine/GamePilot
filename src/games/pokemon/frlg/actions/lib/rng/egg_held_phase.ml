@@ -7,7 +7,8 @@
    none); Log_only makes the commit a log line, for a first console test; a
    lock-in ends back on the last save (the fork's pickup phase starts with
    that reset), so the checkpoint runner's save after the pass keeps the
-   commit's state, not the test egg's hatch. *)
+   commit's state, not the test egg's hatch. The watch page's counters
+   (Egg_rng_counters) are GamePilot's own. *)
 
 module Id = Egg_seed_id
 module H = Frlg_rng.Rng_calibration_history
@@ -28,13 +29,14 @@ type game_steps = {
   return_to_man : unit -> unit;
   save : unit -> (unit, string) result;
   take_egg : unit -> float;
-  hatch : unit -> bool;
+  hatch : on_steps:(int -> unit) -> bool;
   read_egg : unit -> hatched;
   candies : Refine.game_steps;
   egg_search :
     held:EM.window -> pickup:EM.window -> MS.observation -> EM.hit list;
   indistinguishable : EM.hit list -> bool;
   return_to_save : unit -> (unit, string) result;
+  show_counters : Wire.Watch.counter list -> unit;
   log : string -> unit;
 }
 
@@ -56,10 +58,14 @@ type state = {
   failed_searches : int;
   previously_hit_held_frame : bool;
   hist : EH.t;
+  last_seed : int option;
+  max_resets : int;
 }
 
-let start c =
+let start ?(max_resets = 0) c =
   {
+    max_resets;
+    last_seed = None;
     resets = 0;
     times_not_held = 0;
     failed_searches = 0;
@@ -95,6 +101,14 @@ type end_ =
   | Shiny_hatched
 
 let ( let* ) = Result.bind
+
+let report ?hatch_steps g t s phase =
+  let target : H.state = { seed = t.seed; advance = t.advance } in
+  let attempt = (s.resets, s.max_resets) and last_seed = s.last_seed in
+  let p = { Egg_rng_counters.phase; attempt; target; last_seed; hatch_steps } in
+  let hit = s.previously_hit_held_frame in
+  g.show_counters
+    (Egg_rng_counters.held p ~not_held:s.times_not_held ~hit s.hist)
 
 let no_black =
   "Down never took the player out of the Day Care: not at the prep's end, so \
@@ -142,7 +156,8 @@ let identify g state ~target_seed =
       let state = { state with failed_searches = state.failed_searches + 1 } in
       Ok (Seed_unknown "no wild RNG match", state)
   | Ok (Id.Seed { seed; hits }) ->
-      let state = wild_update g { state with failed_searches = 0 } hits in
+      let state = { state with failed_searches = 0; last_seed = Some seed } in
+      let state = wild_update g state hits in
       seed_found g state ~target_seed ~seed
 
 let select g t state =
@@ -156,6 +171,7 @@ let reset_and_check_seed g t state =
     { state with hist = select g t state; resets = state.resets + 1 }
   in
   g.log "Resetting Game...";
+  report g t state "reset";
   let* left = g.reset_and_leave state.hist.calibrations in
   if not left then Error no_black
   else if not (g.egg_waiting ()) then (
@@ -163,6 +179,7 @@ let reset_and_check_seed g t state =
     Ok (Not_held, { state with times_not_held = state.times_not_held + 1 }))
   else (
     g.log "Egg ready. Checking seed...";
+    report g t state "seed check";
     identify g { state with times_not_held = 0 } ~target_seed:t.seed)
 
 let commits state ~target_seed ~seed =
@@ -255,6 +272,7 @@ let refine_held g t state ~seed ~radius ~elapsed_ms obs =
     possibly )
 
 let after_hatch g t state ~seed ~radius ~locked_in ~elapsed_ms =
+  report g t state "egg search";
   match g.read_egg () with
   | Hatched_shiny -> Ok (Shiny_egg, state)
   | Hatch_unread why -> Error ("the hatched egg's Summary: " ^ why)
@@ -267,10 +285,14 @@ let after_hatch g t state ~seed ~radius ~locked_in ~elapsed_ms =
 
 let held_frame_check g t state ~seed =
   let radius = advances_radius state in
+  report g t state "to the man";
   g.return_to_man ();
   let* locked_in = commit g t state ~seed in
+  report g t state "egg pickup";
   let elapsed_ms = g.take_egg () in
-  if not (g.hatch ()) then Error "the held check's egg did not hatch"
+  report g t state "hatch";
+  let on_steps n = report ~hatch_steps:n g t state "hatch" in
+  if not (g.hatch ~on_steps) then Error "the held check's egg did not hatch"
   else after_hatch g t state ~seed ~radius ~locked_in ~elapsed_ms
 
 let after_seed g t state ~seed ~loop =
@@ -279,9 +301,12 @@ let after_seed g t state ~seed ~loop =
   | Ok (Shiny_egg, state) -> Ok (Shiny_hatched, state)
   | Ok (Locked_in, state) ->
       g.log "Hit held frame after saving. Back to the save for the pickup...";
+      report g t state "locked in";
       let* () = g.return_to_save () in
       Ok ((if t.commit = Save then Committed else Commit_logged), state)
-  | Ok ((Not_locked | Missed_after_log), state) -> loop state
+  | Ok ((Not_locked | Missed_after_log), state) ->
+      report g t state "missed";
+      loop state
 
 let run g t calibrations ~max_resets =
   let rec loop state =
@@ -294,4 +319,4 @@ let run g t calibrations ~max_resets =
       | Ok (Pond_shiny, state) -> Ok (Shiny_at_pond, state)
       | Ok (Seed seed, state) -> after_seed g t state ~seed ~loop
   in
-  loop (start calibrations)
+  loop (start ~max_resets calibrations)

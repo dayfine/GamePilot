@@ -46,9 +46,18 @@ val indistinguishable :
   Frlg_rng.Base_stats.entry option -> Frlg_rng.Egg_miss_search.hit list -> bool
 (** {!Egg_calibration_refine.indistinguishable}; [true] without base stats. *)
 
-val hatch : log:(string -> unit) -> Egg_rng_plan.plan -> unit -> bool
+val hatch :
+  log:(string -> unit) -> Egg_rng_plan.plan -> on_steps:(int -> unit) -> bool
 (** The fork's MINUS press onto the bike, then {!Egg_hatch_ride.ride} for the
     plan's steps. *)
+
+val show_counters :
+  Egg_rng_plan.plan ->
+  Frlg_rng.Egg_calibration.side ->
+  Wire.Watch.counter list ->
+  unit
+(** {!Watch_report.counters}, with the side's boot offset (the console's plus
+    the side's) last. *)
 
 val live_game_steps :
   log:(string -> unit) ->

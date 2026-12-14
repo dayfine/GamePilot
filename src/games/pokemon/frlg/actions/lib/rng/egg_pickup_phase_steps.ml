@@ -64,5 +64,6 @@ let live_game_steps ~log ~reset_mode ~party (plan : Egg_rng_plan.plan)
     candies = (fun slot -> Steps.candies ~log ~species ~slot);
     egg_search = Steps.egg_search ~log plan entry;
     indistinguishable = Steps.indistinguishable entry;
+    show_counters = Steps.show_counters plan plan.pickup_offsets;
     log;
   }

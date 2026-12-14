@@ -5,7 +5,8 @@
    ridden in place; the wild history takes the seed ID's last hits once, not
    after each candy; the egg search has no parents' IVs (the plan takes
    none); the attempt count is the plan's, not MAX_RESETS; a pickup that
-   finds no egg in the party stops (the save's held step made none). *)
+   finds no egg in the party stops (the save's held step made none). The
+   watch page's counters (Egg_rng_counters) are GamePilot's own. *)
 
 module Id = Egg_seed_id
 module H = Frlg_rng.Rng_calibration_history
@@ -19,12 +20,13 @@ type game_steps = {
   identify_seed : unit -> (Id.outcome, string) result;
   return_to_man : unit -> unit;
   egg_slot : unit -> int option;
-  hatch : unit -> bool;
+  hatch : on_steps:(int -> unit) -> bool;
   read_egg : int -> Egg_held_phase.hatched;
   candies : int -> Refine.game_steps;
   egg_search :
     held:EM.window -> pickup:EM.window -> MS.observation -> EM.hit list;
   indistinguishable : EM.hit list -> bool;
+  show_counters : Wire.Watch.counter list -> unit;
   log : string -> unit;
 }
 
@@ -38,9 +40,23 @@ type target = {
   rare_candies : int;
 }
 
-type state = { attempts : int; failed_searches : int; hist : EH.t }
+type state = {
+  attempts : int;
+  failed_searches : int;
+  hist : EH.t;
+  last_seed : int option;
+  max_attempts : int;
+}
 
-let start c = { attempts = 0; failed_searches = 0; hist = EH.make c }
+let start ?(max_attempts = 0) c =
+  {
+    attempts = 0;
+    failed_searches = 0;
+    hist = EH.make c;
+    last_seed = None;
+    max_attempts;
+  }
+
 let max_history = 5
 let initial_advances_radius = 128
 
@@ -55,6 +71,13 @@ type end_ =
   | Not_hatched
 
 let ( let* ) = Result.bind
+
+let report ?hatch_steps g t s phase =
+  let target : H.state = { seed = t.seed; advance = t.advance } in
+  let attempt = (s.attempts, s.max_attempts) and last_seed = s.last_seed in
+  let p = { Egg_rng_counters.phase; attempt; target; last_seed; hatch_steps } in
+  let held : H.state = { seed = t.held_seed; advance = t.held_advance } in
+  g.show_counters (Egg_rng_counters.pickup p ~held s.hist)
 
 let no_matches =
   "Failed to find any matches 5 times in a row. Check your seed and advances \
@@ -103,18 +126,23 @@ let refine g t state ~slot obs =
   let state = { state with failed_searches; hist } in
   if newest_hit_target t hist.pickup then (
     g.log "Target Hit!";
+    report g t state "target hit";
     (Target_hit, state))
   else (
     if hist.pickup.entries <> [] then g.log "Missed target.";
+    report g t state "missed";
     (Next, state))
 
 (* pickup_frame_check: back to the man, the hatch, the read, the refine. *)
 let frame_check g t state =
+  report g t state "to the man";
   g.return_to_man ();
+  let on_steps n = report ~hatch_steps:n g t state "hatch" in
   match g.egg_slot () with
   | None -> Ok (No_egg, state)
-  | Some _ when not (g.hatch ()) -> Ok (No_hatch, state)
+  | Some _ when not (g.hatch ~on_steps) -> Ok (No_hatch, state)
   | Some slot -> (
+      report g t state "egg search";
       match g.read_egg slot with
       | Egg_held_phase.Hatched_shiny -> Ok (Shiny, state)
       | Hatch_unread why -> Error ("the hatched egg's Summary: " ^ why)
@@ -133,7 +161,9 @@ let attempt g t state =
     { state with hist = select g t state; attempts = state.attempts + 1 }
   in
   g.log "Resetting Game...";
+  report g t state "reset";
   let* () = g.collect_egg state.hist.calibrations in
+  report g t state "seed check";
   let* found = g.identify_seed () in
   match found with
   | Id.Shiny -> Ok (Pond_shiny, state)
@@ -145,7 +175,10 @@ let attempt g t state =
       Ok (Next, { state with failed_searches = state.failed_searches + 1 })
   | Id.Seed { seed; hits } ->
       let hist = Egg_held_phase.update_wild ~log:g.log state.hist hits in
-      seed_found g t { state with hist; failed_searches = 0 } ~seed
+      let state =
+        { state with hist; failed_searches = 0; last_seed = Some seed }
+      in
+      seed_found g t state ~seed
 
 let run g t calibrations ~max_attempts =
   let rec loop state =
@@ -162,4 +195,4 @@ let run g t calibrations ~max_attempts =
       | Ok (No_egg, state) -> Ok (Egg_missing, state)
       | Ok (No_hatch, state) -> Ok (Not_hatched, state)
   in
-  loop (start calibrations)
+  loop (start ~max_attempts calibrations)

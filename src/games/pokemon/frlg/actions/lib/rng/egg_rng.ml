@@ -117,7 +117,7 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
     held = held ~log ~reset_mode plan target;
     pickup = pickup ~log ~reset_mode plan target;
     egg_slot = Egg_pickup_phase_steps.egg_slot ~log;
-    hatch_on_lap = (fun max_steps -> Egg_hatch_ride.ride ~log ~max_steps);
+    hatch_on_lap = (fun max_steps -> Egg_hatch_ride.ride ~log ~max_steps ());
     check_hatched = check_hatched ~log plan;
     log;
   }

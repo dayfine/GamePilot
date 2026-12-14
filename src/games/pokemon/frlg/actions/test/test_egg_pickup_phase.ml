@@ -59,7 +59,7 @@ let obs : MS.observation =
    each search's windows. *)
 let fake ?(egg = Some 3) ?(hatches = true)
     ?(hatched = Egg_held_phase.Hatched obs) ?(deltas = []) ?(calibs = ref [])
-    ?(windows = ref []) ~seeds calls =
+    ?(windows = ref []) ?(shown = ref []) ~seeds calls =
   let seed_ids = ref 0 and searches = ref 0 in
   let nth l i = List.nth l (min i (List.length l - 1)) in
   ({
@@ -76,8 +76,9 @@ let fake ?(egg = Some 3) ?(hatches = true)
      return_to_man = (fun () -> calls := "back" :: !calls);
      egg_slot = (fun () -> egg);
      hatch =
-       (fun () ->
+       (fun ~on_steps ->
          calls := "hatch" :: !calls;
+         on_steps 76;
          hatches);
      read_egg =
        (fun slot ->
@@ -98,6 +99,7 @@ let fake ?(egg = Some 3) ?(hatches = true)
          | [] -> []
          | l -> [ pair held pickup (nth l (!searches - 1)) ]);
      indistinguishable = (fun _ -> true);
+     show_counters = (fun items -> shown := items :: !shown);
      log = ignore;
    }
     : P.game_steps)
@@ -183,8 +185,38 @@ let test_ends () =
   check "empty egg searches run out of attempts"
     (ok (fake ~seeds (ref [])) P.Out_of_attempts)
 
+let value label items =
+  List.find_map
+    (fun (c : Wire.Watch.counter) ->
+      if c.label = label then Some c.value else None)
+    items
+
+(* The watch counters: the phases, the attempt out of the limit, the pickup
+   target and the held frame, the seed found and the hatch's steps. *)
+let test_counters () =
+  let shown = ref [] in
+  let seeds = [ found 0x1111; found pickup_seed ] in
+  ignore (run (fake ~shown ~deltas:[ 0 ] ~seeds (ref [])));
+  let all = List.rev_map (value "phase") !shown |> List.filter_map Fun.id in
+  List.iter
+    (fun p -> check ("phase " ^ p) (List.mem p all))
+    [ "reset"; "seed check"; "to the man"; "hatch"; "egg search"; "target hit" ];
+  let last = List.hd !shown in
+  check "attempt 2/5" (value "attempt" last = Some "2/5");
+  check "pickup target and held frame"
+    (value "pickup target" last
+     = Some (Printf.sprintf "seed %04X adv %d" pickup_seed pickup_advance)
+    && value "held frame" last
+       = Some (Printf.sprintf "seed %04X adv 1000" held_seed));
+  check "target seed, one pickup hit"
+    (value "last seed" last = Some (Printf.sprintf "target %04X" pickup_seed)
+    && value "pickup hits" last = Some "1");
+  check "hatch steps"
+    (List.exists (fun i -> value "hatch steps" i = Some "76") !shown)
+
 let () =
   test_hit ();
+  test_counters ();
   test_miss_then_hit ();
   test_ends ();
   print_endline "test_egg_pickup_phase: ok"

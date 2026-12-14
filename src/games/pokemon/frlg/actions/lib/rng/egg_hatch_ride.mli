@@ -20,7 +20,13 @@ val default_max_steps : int
 val legs : max_steps:int -> Daycare_step_route.leg list
 (** {!man_to_lap}, then whole {!lap}s until [max_steps] or more. *)
 
-val ride : log:(string -> unit) -> max_steps:int -> bool
+val ride :
+  log:(string -> unit) ->
+  ?on_steps:(int -> unit) ->
+  max_steps:int ->
+  unit ->
+  bool
 (** From the man on the bike: {!legs} until the hatch's "Huh?" or nickname
     question shows, then the hatch mashed through, back on the overworld.
-    [false] when no hatch came. *)
+    [false] when no hatch came. [on_steps]: the steps ridden, once a lap and at
+    the hatch. *)

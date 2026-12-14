@@ -57,7 +57,7 @@ let obs : MS.observation =
    search finds (the last repeats); [calibs] collects each reset's
    calibrations. *)
 let fake ?(black = true) ?(hatched = P.Hatched obs) ?(held_at = [])
-    ?(calibs = ref []) ~eggs ~seeds calls =
+    ?(calibs = ref []) ?(shown = ref []) ~eggs ~seeds calls =
   let resets = ref 0 and seed_ids = ref 0 and searches = ref 0 in
   let nth l i = List.nth l (min i (List.length l - 1)) in
   ({
@@ -86,8 +86,9 @@ let fake ?(black = true) ?(hatched = P.Hatched obs) ?(held_at = [])
          calls := "egg" :: !calls;
          60_000.);
      hatch =
-       (fun () ->
+       (fun ~on_steps ->
          calls := "hatch" :: !calls;
+         on_steps 38;
          true);
      read_egg =
        (fun () ->
@@ -110,6 +111,7 @@ let fake ?(black = true) ?(hatched = P.Hatched obs) ?(held_at = [])
        (fun () ->
          calls := "reload" :: !calls;
          Ok ());
+     show_counters = (fun items -> shown := items :: !shown);
      log = ignore;
    }
     : P.game_steps)
@@ -252,8 +254,62 @@ let test_run () =
   check "never saved when logging" (not (List.mem "save" !calls));
   check "back on the booted save when logging" (List.hd !calls = "reload")
 
+(* [label]'s value in a counter list. *)
+let value label items =
+  List.find_map
+    (fun (c : Wire.Watch.counter) ->
+      if c.label = label then Some c.value else None)
+    items
+
+let phases shown = List.rev_map (value "phase") shown |> List.filter_map Fun.id
+
+(* The watch counters: each step's phase, the attempt out of the limit, the
+   target, the seed found, the calibrations and the hatch's steps. *)
+let test_counters () =
+  let shown = ref [] in
+  let g =
+    fake ~shown ~eggs:[ true; true; true ]
+      ~seeds:[ found 0x1111; found target_seed ]
+      ~held_at:[ target_advance ] (ref [])
+  in
+  ignore (P.run g (target ()) c0 ~max_resets:5);
+  let all = phases !shown in
+  List.iter
+    (fun p -> check ("phase " ^ p) (List.mem p all))
+    [
+      "reset";
+      "seed check";
+      "to the man";
+      "egg pickup";
+      "hatch";
+      "egg search";
+      "missed";
+      "locked in";
+    ];
+  let first = List.nth !shown (List.length !shown - 1) in
+  check "first: reset 1/5"
+    (value "phase" first = Some "reset" && value "attempt" first = Some "1/5");
+  check "held target" (value "held target" first = Some "seed 5A0E adv 1000");
+  check "no seed before the first ID" (value "last seed" first = None);
+  check "calibrations shown"
+    (value "seed offset" first = Some "+0.0 frames"
+    && value "csf offset" first <> None
+    && value "in-game offset" first <> None);
+  check "a wrong seed shown"
+    (List.exists (fun i -> value "last seed" i = Some "wrong 1111") !shown);
+  check "the target seed shown"
+    (List.exists (fun i -> value "last seed" i = Some "target 5A0E") !shown);
+  check "hatch steps shown"
+    (List.exists (fun i -> value "hatch steps" i = Some "38") !shown);
+  let last = List.hd !shown in
+  check "last: locked in, a held hit"
+    (value "phase" last = Some "locked in"
+    && value "held frame hit" last = Some "yes"
+    && value "held hits" last <> Some "0")
+
 let () =
   test_no_egg ();
+  test_counters ();
   test_seed_ids ();
   test_held_check ();
   test_run ();

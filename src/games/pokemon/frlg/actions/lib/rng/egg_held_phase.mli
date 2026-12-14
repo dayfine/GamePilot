@@ -35,9 +35,9 @@ type game_steps = {
   take_egg : unit -> float;
       (** The fork's [egg_pickup], untimed: the man's lines and YES. Returns the
           ms since the blind presses ended (the fork's [elapsed]). *)
-  hatch : unit -> bool;
-      (** On the bike and round the lap until it hatches; [false] when it did
-          not. *)
+  hatch : on_steps:(int -> unit) -> bool;
+      (** On the bike and round the lap until it hatches, the steps ridden to
+          [on_steps] once a lap; [false] when it did not. *)
   read_egg : unit -> hatched;
   candies : Egg_calibration_refine.game_steps;
       (** Rare Candies on the hatched egg, and its Summary read again. *)
@@ -49,6 +49,8 @@ type game_steps = {
   return_to_save : unit -> (unit, string) result;
       (** Back to the last save, to the overworld: the fork's next reset, as its
           pickup phase starts. *)
+  show_counters : Wire.Watch.counter list -> unit;
+      (** The watch page's counters ({!Egg_rng_counters}), at each step. *)
   log : string -> unit;
 }
 (** What {!run} reads and does in the game. *)
@@ -81,10 +83,13 @@ type state = {
   failed_searches : int;  (** Searches in a row that matched nothing. *)
   previously_hit_held_frame : bool;
   hist : EH.t;  (** The calibration histories and the next calibrations. *)
+  last_seed : int option;
+      (** The seed the last seed ID found: the watch page's (GamePilot's). *)
+  max_resets : int;  (** The run's limit, for the watch page (0: none given). *)
 }
 (** The fork's loop variables for the held phase. *)
 
-val start : H.calibrations -> state
+val start : ?max_resets:int -> H.calibrations -> state
 (** No resets, nothing hit, no history: the plan's held calibrations. *)
 
 val max_failed_searches : int

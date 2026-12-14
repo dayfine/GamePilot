@@ -23,9 +23,9 @@ type game_steps = {
   return_to_man : unit -> unit;  (** {!Egg_pond_walk.return_to_man}. *)
   egg_slot : unit -> int option;
       (** The first party slot (1-based) whose summary shows an egg. *)
-  hatch : unit -> bool;
-      (** On the bike and round the lap until it hatches; [false] when it did
-          not. *)
+  hatch : on_steps:(int -> unit) -> bool;
+      (** On the bike and round the lap until it hatches, the steps ridden to
+          [on_steps] once a lap; [false] when it did not. *)
   read_egg : int -> Egg_held_phase.hatched;
       (** The hatched Pokémon's Summary in that slot. *)
   candies : int -> Egg_calibration_refine.game_steps;
@@ -35,6 +35,8 @@ type game_steps = {
       (** The fork's [get_egg_search_results]. *)
   indistinguishable : EM.hit list -> bool;
       (** {!Egg_calibration_refine.indistinguishable}. *)
+  show_counters : Wire.Watch.counter list -> unit;
+      (** The watch page's counters ({!Egg_rng_counters}), at each step. *)
   log : string -> unit;
 }
 (** What {!run} reads and does in the game. *)
@@ -55,10 +57,13 @@ type state = {
   attempts : int;  (** Resets so far. *)
   failed_searches : int;  (** Searches in a row that matched nothing. *)
   hist : EH.t;  (** The calibration histories and the next calibrations. *)
+  last_seed : int option;
+      (** The seed the last seed ID found: the watch page's (GamePilot's). *)
+  max_attempts : int;  (** The run's limit, for the watch page (0: none). *)
 }
 (** The fork's loop variables for the pickup phase. *)
 
-val start : H.calibrations -> state
+val start : ?max_attempts:int -> H.calibrations -> state
 (** No attempt, no history: the plan's pickup calibrations (the fork sets them
     when the held phase hands over). *)
 
