@@ -71,7 +71,7 @@
   ../../../programs/autostory/plans/15.08-glide-to-area-one-center.plan.json
   ../../../programs/autostory/plans/15.10-climb-glide-to-area-two-center.plan.json)
  (libraries ounit2 yojson gamepilot.sv_rules gamepilot.sv_plan_format))
- 
+
 (test
  (name test_hand_drives)
  (modules test_hand_drives)
