@@ -58,23 +58,6 @@
         "why": "out of the Center, west into Mt. Moon"
       },
       {
-        "id": "repel_before_mt_moon_1f_branch",
-        "kind": "branch",
-        "when": "option:starter=bulbasaur",
-        "then": [
-          {
-            "id": "repel_before_mt_moon_1f",
-            "kind": "game_action",
-            "action": "use_item",
-            "args": {
-              "item": "repel",
-              "if_held": true
-            },
-            "why": "repel wild encounters in Mt. Moon before mt_moon_1f"
-          }
-        ]
-      },
-      {
         "id": "mt_moon_1f",
         "kind": "legs",
         "action": "run",
@@ -181,23 +164,6 @@
         "why": "\"<player> found a MOON STONE!\", then the pocket line; the ball is gone"
       },
       {
-        "id": "repel_before_b2f_ladder_foot_branch",
-        "kind": "branch",
-        "when": "option:starter=bulbasaur",
-        "then": [
-          {
-            "id": "repel_before_b2f_ladder_foot",
-            "kind": "game_action",
-            "action": "use_item",
-            "args": {
-              "item": "repel",
-              "if_held": true
-            },
-            "why": "repel wild encounters in Mt. Moon before b2f_ladder_foot"
-          }
-        ]
-      },
-      {
         "id": "b2f_ladder_foot",
         "kind": "route",
         "action": "run",
@@ -211,23 +177,6 @@
           }
         },
         "why": "1F's ladder (5, 6), down B1F's west side to its ladder (22, 18), onto B2F"
-      },
-      {
-        "id": "repel_before_b2f_south_branch",
-        "kind": "branch",
-        "when": "option:starter=bulbasaur",
-        "then": [
-          {
-            "id": "repel_before_b2f_south",
-            "kind": "game_action",
-            "action": "use_item",
-            "args": {
-              "item": "repel",
-              "if_held": true
-            },
-            "why": "repel wild encounters in Mt. Moon before b2f_south"
-          }
-        ]
       },
       {
         "id": "b2f_south",

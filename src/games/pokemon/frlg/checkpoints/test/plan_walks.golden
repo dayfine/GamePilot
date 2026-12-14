@@ -30,8 +30,6 @@ ready_for_brock: ok, on PewterCity_PokemonCenter_1F (7, 4) north
 before_brock: ok, on PewterCity_Gym (6, 6) north
 == autostory/plans/03.03-running-shoes.plan.json
 before_aide_trigger: ok, on PewterCity (45, 21) east
-pewter_mart_clerk: ok, on PewterCity_Mart (4, 3) west
-below_pewter_center_bulbasaur: ok, on PewterCity (17, 26) south
 below_pewter_center: ok, on PewterCity (17, 26) south
 == autostory/plans/04.01-route3-trainers.plan.json
 pewter_nurse: ok, on PewterCity_PokemonCenter_1F (7, 4) north
@@ -214,16 +212,11 @@ rock_tunnel_1f: ok, on RockTunnel_1F (17, 2) north
 above_ashton_line: ok, on RockTunnel_1F (24, 9) west
 b1f_south_ladder: ok, on RockTunnel_B1F (38, 28) north
 winston_line_end: ok, on RockTunnel_B1F (32, 37) west
-winston_repel_wear: ok, on RockTunnel_B1F (21, 37) west
-below_martha_line_bulbasaur: ok, on RockTunnel_B1F (16, 35) east
 below_martha_line: ok, on RockTunnel_B1F (16, 35) east
 below_allen_line: ok, on RockTunnel_B1F (38, 12) north
 west_of_b1f_ladder: ok, on RockTunnel_B1F (32, 2) north
 1f_west_ladder: ok, on RockTunnel_1F (4, 2) north
 above_lenny_line: ok, on RockTunnel_1F (6, 9) south
-lenny_repel_wear: ok, on RockTunnel_1F (11, 24) south
-west_of_lucas_line_bulbasaur: ok, on RockTunnel_1F (20, 16) east
-b1f_middle_ladder_bulbasaur: ok, on RockTunnel_B1F (27, 12) north
 west_of_lucas_line: ok, on RockTunnel_1F (20, 16) east
 b1f_middle_ladder: ok, on RockTunnel_B1F (27, 12) north
 east_of_sofia_line: ok, on RockTunnel_B1F (13, 16) west
@@ -1386,4 +1379,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1163 route events: 1007 ok, 30 failed, 126 not walked
+== 1156 route events: 1000 ok, 30 failed, 126 not walked
