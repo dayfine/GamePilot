@@ -47,6 +47,22 @@ let unit_tests =
       let m = [ cell 2 30; cell (-4) 700 ] in
       let t = OS.add (OS.add OS.empty m) (List.rev m) in
       assert_that (OS.misses t) (size_is 1) );
+    ( "the same single candidate again counts each time" >:: fun _ ->
+      let m = [ cell 0 (-11) ] in
+      let t = OS.add (OS.add (OS.add OS.empty m) m) m in
+      assert_that (OS.misses t) (size_is 3) );
+    ( "repeated single-state misses outscore an earlier pair" >:: fun _ ->
+      let t =
+        List.fold_left OS.add OS.empty
+          [
+            [ cell 0 (-22) ];
+            [ cell 0 (-22) ];
+            [ cell 0 (-11) ];
+            [ cell 0 (-11) ];
+            [ cell 0 (-11) ];
+          ]
+      in
+      assert_that (OS.best t) (is_cell (cell 0 (-11))) );
     ( "one miss with one state: that state" >:: fun _ ->
       let t = OS.add OS.empty [ cell 4 (-250) ] in
       assert_that (OS.best t) (is_cell (cell 4 (-250))) );

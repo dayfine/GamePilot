@@ -27,12 +27,17 @@ type t = cell list list
 
 let empty = []
 
-(* A miss whose candidates repeat an earlier miss's (the same reading at the
-   same aim) tells nothing new and counts once. *)
+(* A miss of several candidates that repeats an earlier miss's (the same
+   reading at the same aim, as Raikou's multi-state misses) tells nothing new
+   and counts once. A miss of one candidate is a state the console really
+   landed on: each repeat is fresh evidence for that offset and counts. *)
 let add t candidates =
   let key = List.sort_uniq compare candidates in
-  if key = [] || List.exists (fun m -> List.sort_uniq compare m = key) t then t
-  else candidates :: t
+  match key with
+  | [] -> t
+  | [ _ ] -> candidates :: t
+  | _ when List.exists (fun m -> List.sort_uniq compare m = key) t -> t
+  | _ -> candidates :: t
 
 let misses t = List.rev t
 

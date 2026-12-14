@@ -40,9 +40,10 @@ val empty : t
 (** No miss. *)
 
 val add : t -> cell list -> t
-(** [t] with one more miss, whose candidates are the given offsets; an empty
-    list (the search matched nothing), or the same candidates as an earlier miss
-    (the same reading at the same aim), leaves [t] unchanged. *)
+(** [t] with one more miss, whose candidates are the given offsets. An empty
+    list (nothing matched), or several candidates equal to an earlier miss's
+    (the same reading at the same aim), leaves [t] unchanged; a lone candidate
+    counts every time: the console landed on that offset again. *)
 
 val misses : t -> cell list list
 (** Each miss's candidates, oldest miss first. *)

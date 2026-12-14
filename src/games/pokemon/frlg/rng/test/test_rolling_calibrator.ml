@@ -29,8 +29,7 @@ let record1 cal ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset
 let test_jitter_spike_ignored () =
   (* 3 steady samples at boot_offset_ms = -100 (seed_delta_frames = 0),
      followed by a single +2 frame cold-boot jitter spike (~33.33 ms): the
-     repeats score once, the tie goes to the start (the prior), so the offset
-     stays. *)
+     three steady misses outscore the one spike, so the offset stays. *)
   let feed cal ~boot ~seed_delta =
     record1 cal ~used_boot_offset_ms:boot ~used_ingame_offset:0
       ~used_csf_offset:0.0 ~seed_delta_frames:seed_delta ~advance_delta:0
@@ -49,9 +48,8 @@ let test_jitter_spike_ignored () =
 
 let test_window_cap_at_10 () =
   (* 10 samples implying boot = -100, then samples implying boot = 0 (6
-     frames later): the window stays capped at 10; the same miss at the same
-     aim counts once in the scores, so the two offsets tie and the prior keeps
-     the start. *)
+     frames later): the window stays capped at 10; each single-state miss
+     counts in the scores, so ten of each tie and the prior keeps the start. *)
   let feed_n cal n ~boot ~seed_delta =
     let rec loop c last k =
       if k = 0 then (c, last)
@@ -91,7 +89,7 @@ let test_window_cap_at_10 () =
     (Rolling_calibrator.count cal);
   check_eq ~show:string_of_int "a tie keeps the start" (-100)
     est20.boot_offset_ms;
-  check_eq ~show:string_of_int "each repeated miss scored once" 2
+  check_eq ~show:string_of_int "each repeated single-state miss scored" 20
     (List.length (Rng_offset_scores.misses (Rolling_calibrator.scores cal)))
 
 let test_advance_convergence () =
