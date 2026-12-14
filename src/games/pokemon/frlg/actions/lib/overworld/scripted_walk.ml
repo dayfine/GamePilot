@@ -11,7 +11,10 @@ type game_steps = {
 }
 
 let ( let* ) = J.( let* )
-let warp_settle_ms = 1500
+
+(* A door's fade out, the load, the fade in and, out of a building, the door's
+   own step: 1.5 s was short, and a walk sent then lost its first tile. *)
+let warp_settle_ms = 2500
 
 let decode_step ~where args : (step, string) result =
   let* direction = Grid_maps.Grid_field.direction ~where "direction" args in
