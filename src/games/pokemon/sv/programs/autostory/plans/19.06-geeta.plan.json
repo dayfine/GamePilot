@@ -1,0 +1,54 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's checkpoint 89 (PokemonSV_AutoStory_Segment_33.cpp): battle Geeta",
+    "notes": "Top Champion Geeta after the Elite Four, as the fork's checkpoint 89: walk ahead to her, battle, A to the overworld. Azumarill still leads."
+  },
+  "checkpoint": {
+    "id": "19.06-geeta",
+    "title": "Top Champion Geeta",
+    "events": [
+      {
+        "id": "to_geeta",
+        "kind": "walk",
+        "why": "Walk ahead to Geeta (fork: walk_forward_until_dialog, directional only).",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "geeta_battle",
+        "kind": "trainer_battle",
+        "why": "Geeta (Lv61-66); Azumarill leads: Play Rough, then Liquidation; a potion under 35% HP.",
+        "args": {
+          "confirm_intro": true,
+          "moves": [0, 2],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ],
+          "event_timeout_s": 900
+        }
+      },
+      {
+        "id": "after_geeta",
+        "kind": "mash_until_overworld",
+        "args": {
+          "b_after_a": true,
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
