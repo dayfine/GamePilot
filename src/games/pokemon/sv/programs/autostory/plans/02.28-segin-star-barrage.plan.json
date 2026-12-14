@@ -39,74 +39,68 @@
       {
         "id": "barrage",
         "kind": "star_barrage",
-        "why": "the fork's Let's Go script under its no-minimap watcher, one stop per paragraph of its 13: the path's moves are its change_direction (null: none) and walk, then R and the wait; the fork's 80 ms steps after a turn (1st and 4th) only turn the body to the camera before R",
+        "why": "the fork's Let's Go script under its no-minimap watcher, one stop per paragraph of its 13: a walk ahead (ahead_ms), turns and walks (walk: [heading, ms]) or a turn to aim (aim, the fork's turn and 80 ms step), then a Let's Go and the 6 s wait",
         "args": {
           "stops": [
             {
-              "path": [
-                [null, 2000],
-                [188.1, 80]
-              ]
+              "ahead_ms": 2000,
+              "aim": 188.1
             },
             {
-              "path": [
+              "walk": [
                 [125.1, 6000]
               ]
             },
             {
-              "path": [
+              "walk": [
                 [71.2, 2000]
               ]
             },
             {
-              "path": [
-                [null, 4000],
-                [51.2, 80]
-              ]
+              "ahead_ms": 4000,
+              "aim": 51.2
             },
             {
-              "path": [
+              "walk": [
                 [69.2, 4000]
               ]
             },
             {
-              "path": [
-                [null, 2000],
+              "ahead_ms": 2000,
+              "walk": [
                 [85.0, 2000]
               ]
             },
             {
-              "path": [
-                [null, 4000]
-              ]
+              "ahead_ms": 4000
             },
             {
-              "path": [
+              "walk": [
                 [55.2, 2000]
               ]
             },
             {
-              "path": [
+              "walk": [
                 [7.1, 2000]
               ]
             },
             {
-              "path": [
+              "walk": [
                 [329.0, 4000]
               ]
             },
             {
-              "path": [
+              "walk": [
                 [279.2, 2800]
               ]
             },
             {
-              "path": [
+              "walk": [
                 [225.9, 2000]
               ]
             },
             {
-              "path": [
+              "walk": [
                 [270.8, 4000]
               ]
             }

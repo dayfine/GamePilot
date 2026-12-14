@@ -46,20 +46,20 @@ let fork_waits steps = { steps; lets_go_wait_ms = 6000; end_wait_ms = 20000 }
 let expand_cases =
   [
     "a stop: turn, walk, one Let's Go ahead"
-    >:: expands_to {|{"stops": [{"path": [[125.1, 6000]]}]}|}
+    >:: expands_to {|{"stops": [{"walk": [[125.1, 6000]]}]}|}
           (fork_waits [ Face 125.1; Hold 6000; Lets_go ]);
-    "a path: walk ahead, then turn and step"
-    >:: expands_to {|{"stops": [{"path": [[null, 2000], [188, 80]]}]}|}
-          (fork_waits [ Hold 2000; Face 188.; Hold 80; Lets_go ]);
-    "a path move of 0 ms only turns"
-    >:: expands_to {|{"stops": [{"path": [[90, 0]]}]}|}
-          (fork_waits [ Face 90.; Lets_go ]);
+    "a walk ahead, then a turn and a walk"
+    >:: expands_to {|{"stops": [{"ahead_ms": 2000, "walk": [[85, 2000]]}]}|}
+          (fork_waits [ Hold 2000; Face 85.; Hold 2000; Lets_go ]);
+    "an aim: a turn and the fork's 80 ms step"
+    >:: expands_to {|{"stops": [{"ahead_ms": 2000, "aim": 188.1}]}|}
+          (fork_waits [ Hold 2000; Face 188.1; Hold 80; Lets_go ]);
     "a stop turning to each Let's Go"
     >:: expands_to {|{"stops": [{"lets_go_at": [28.9, 73]}]}|}
           (fork_waits [ Face 28.9; Lets_go; Face 73.; Lets_go ]);
     "a stop's longer wait after each Let's Go"
     >:: expands_to
-          {|{"stops": [{"path": [[null, 800]], "lets_go_at": [10, 20],
+          {|{"stops": [{"ahead_ms": 800, "lets_go_at": [10, 20],
                         "wait_ms": 8000}]}|}
           (fork_waits
              [
@@ -77,7 +77,7 @@ let expand_cases =
              "lets_go_wait_ms": 0}|}
           { steps = [ Wait 30000 ]; lets_go_wait_ms = 0; end_wait_ms = 20000 };
     "a stop's wait equal to the barrage's"
-    >:: expands_to {|{"stops": [{"path": [[null, 400]], "wait_ms": 6000}]}|}
+    >:: expands_to {|{"stops": [{"ahead_ms": 400, "wait_ms": 6000}]}|}
           (fork_waits [ Hold 400; Lets_go ]);
   ]
 
@@ -90,12 +90,18 @@ let refused_cases =
     >:: refused {|{}|} "a barrage needs steps or stops.";
     "no stops"
     >:: refused {|{"stops": []}|} "stops must be a list of at least one stop.";
-    "an empty path"
-    >:: refused {|{"stops": [{"path": []}]}|}
-          "stops[0].path must be a list of at least one move.";
-    "a move that neither turns nor walks"
-    >:: refused {|{"stops": [{"path": [[null, 0]]}]}|}
-          "stops[0].path moves must be [degrees or null, ms].";
+    "an empty walk"
+    >:: refused {|{"stops": [{"walk": []}]}|}
+          "stops[0].walk must be a list of at least one move.";
+    "a walk move of no time"
+    >:: refused {|{"stops": [{"walk": [[90, 0]]}]}|}
+          "stops[0].walk moves must be [heading, ms].";
+    "a walk ahead of no time"
+    >:: refused {|{"stops": [{"ahead_ms": 0}]}|}
+          "stops[0].ahead_ms must be a positive integer.";
+    "an aim with lets_go_at"
+    >:: refused {|{"stops": [{"aim": 10, "lets_go_at": [20]}]}|}
+          "stops[0].aim does not go with lets_go_at or lets_go.";
     "an empty lets_go_at"
     >:: refused {|{"stops": [{"lets_go_at": []}]}|}
           "stops[0].lets_go_at must be a list of at least one heading.";

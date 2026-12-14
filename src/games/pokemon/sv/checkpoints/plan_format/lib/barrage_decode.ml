@@ -1,10 +1,10 @@
-(* A stop is one paragraph of the fork's script: its path (each move a
-   change_direction to a heading, or none, then a pbf_move_left_joystick hold;
-   0 ms only turns), then R (one Let's Go ahead, or one per heading of
-   lets_go_at turned to first; lets_go false: none) and its pbf_wait (wait_ms,
-   at least lets_go_wait_ms, which Lets_go already waits: the difference is a
-   Wait after it; with no Let's Go, a Wait). Stops expand into the steps a
-   plan would spell out. *)
+(* A stop is one paragraph of the fork's script, in its order: ahead_ms (a
+   walk before any turn), walk ([heading, ms]: change_direction, then
+   pbf_move_left_joystick), aim (change_direction and the fork's 80 ms step
+   that turns the body), then R (one Let's Go; lets_go_at: one per heading,
+   the camera turned first; lets_go false: none) and pbf_wait (wait_ms, at
+   least lets_go_wait_ms, which Lets_go already waits: the difference is a
+   Wait after it; with no Let's Go, a Wait). *)
 open Engine_plan_format.Plan_fields
 module F = Json_field
 module Step = Sv_rules.Barrage_step
@@ -97,31 +97,54 @@ let action_steps ~where ~lets_go_wait_ms ~wait_ms = function
       let+ after = after_lets_go ~where ~lets_go_wait_ms wait_ms in
       List.concat_map (shot ~after) shots
 
-let move_steps ~where = function
-  | `List [ `Null; `Int ms ] when ms > 0 -> Ok [ Step.Hold ms ]
-  | `List [ d; `Int ms ] when ms >= 0 -> (
-      match degrees d with
-      | Some d -> Ok (Step.Face d :: (if ms > 0 then [ Step.Hold ms ] else []))
-      | None -> F.error "%spath moves must be [degrees or null, ms]." where)
-  | _ -> F.error "%spath moves must be [degrees or null, ms]." where
+(* The fork's step after a turn, which turns the body to the camera before R
+   (PokemonSV_AutoStory_Segment_15.cpp). *)
+let aim_step_ms = 80
 
-let path_steps ~where stop =
-  match List.assoc_opt "path" stop with
+let move_steps ~where = function
+  | `List [ d; `Int ms ] when ms > 0 -> (
+      match degrees d with
+      | Some d -> Ok [ Step.Face d; Step.Hold ms ]
+      | None -> F.error "%swalk moves must be [heading, ms]." where)
+  | _ -> F.error "%swalk moves must be [heading, ms]." where
+
+let walk_steps ~where stop =
+  match List.assoc_opt "walk" stop with
   | None -> Ok []
   | Some (`List (_ :: _ as moves)) ->
       let+ per_move = F.map_list (move_steps ~where) moves in
       List.concat per_move
-  | Some _ -> F.error "%spath must be a list of at least one move." where
+  | Some _ -> F.error "%swalk must be a list of at least one move." where
 
-let stop_fields = [ "path"; "lets_go_at"; "lets_go"; "wait_ms" ]
+let ahead_steps ~where stop =
+  match List.assoc_opt "ahead_ms" stop with
+  | None -> Ok []
+  | Some (`Int ms) when ms > 0 -> Ok [ Step.Hold ms ]
+  | Some _ -> F.error "%sahead_ms must be a positive integer." where
+
+let aim_steps ~where stop =
+  let aims_otherwise = F.has "lets_go_at" stop || F.has "lets_go" stop in
+  match List.assoc_opt "aim" stop with
+  | None -> Ok []
+  | Some _ when aims_otherwise ->
+      F.error "%saim does not go with lets_go_at or lets_go." where
+  | Some v -> (
+      match degrees v with
+      | Some d -> Ok [ Step.Face d; Step.Hold aim_step_ms ]
+      | None -> F.error "%saim must be a heading in degrees." where)
+
+let stop_fields =
+  [ "ahead_ms"; "walk"; "aim"; "lets_go_at"; "lets_go"; "wait_ms" ]
 
 let stop_steps ~lets_go_wait_ms ~where stop =
   let* () = known_fields_only ~where stop_fields stop in
-  let* path = path_steps ~where stop in
+  let* ahead = ahead_steps ~where stop in
+  let* walk = walk_steps ~where stop in
+  let* aim = aim_steps ~where stop in
   let* shots = shots ~where stop in
   let* wait_ms = non_negative ~where "wait_ms" stop in
   let* action = action_steps ~where ~lets_go_wait_ms ~wait_ms shots in
-  match path @ action with
+  match List.concat [ ahead; walk; aim; action ] with
   | [] -> F.error "%sa stop must walk, Let's Go or wait." where
   | steps -> Ok steps
 
