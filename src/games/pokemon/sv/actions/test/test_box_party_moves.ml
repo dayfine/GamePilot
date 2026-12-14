@@ -156,6 +156,20 @@ let dropped_y _ =
   assert_that (List.length (List.filter (( = ) Wire.Y) s.presses)) (equal_to ~printer:string_of_int 2)
   [@@ocamlformat "disable"]
 
+(* Right after a pick-up the carried Pokémon slides over the highlight: the
+   cursor reads nothing once, and is read again after the screen settles. *)
+let cursor_hidden_after_y _ =
+  let s = screen [ "Talonflame"; "Azumarill"; "Sylveon" ] [] in
+  let hidden = ref 0 in
+  let steps =
+    { (game_steps s) with
+      press = (fun b -> press s b; if b = Wire.Y then hidden := 2);
+      read_view = (fun () -> let v = view s in if !hidden > 0 then (decr hidden; Some { v with cursor = None }) else Some v) }
+  in
+  assert_that (M.deposit steps (zone 2)) (equal_to (Ok ()));
+  assert_that (row_of s 1) (equal_to ~printer:names [ Some "Azumarill"; Some "Sylveon"; None; None; None; None ])
+  [@@ocamlformat "disable"]
+
 (* A game where Y does nothing: A is never pressed, nothing opens. *)
 let y_ignored _ =
   let s = screen [ "Talonflame"; "Azumarill" ] [] in
@@ -239,6 +253,7 @@ let () =
            "today's team into box 1 from box 32" >:: deposit_team;
            "the team back into the party" >:: withdraw_team;
            "a Y the game drops is pressed again" >:: dropped_y;
+           "a cursor hidden after Y is read again" >:: cursor_hidden_after_y;
            "Y that never takes: A never pressed" >:: y_ignored;
            "a menu that opens is shut with B" >:: menu_opens;
            refuses "a taken slot in the row" row_taken
