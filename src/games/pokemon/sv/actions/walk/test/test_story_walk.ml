@@ -614,9 +614,8 @@ let rec squash = function
 
 let forward ?until (by : Sv_rules.Walk_args.travel) : Sv_rules.Walk_args.t =
   {
+    Sv_rules.Walk_args.default with
     by;
-    recenter = false;
-    wild = Fight None;
     path =
       Sticks
         [
@@ -656,9 +655,8 @@ let test_jump_holds_b _ =
   let steps, sent = recording_game_steps ~riding:true () in
   let walk : Sv_rules.Walk_args.t =
     {
+      Sv_rules.Walk_args.default with
       by = Ride;
-      recenter = false;
-      wild = Fight None;
       path =
         Sticks
           [
@@ -671,7 +669,6 @@ let test_jump_holds_b _ =
               dash = false;
             };
           ];
-      until = None;
     }
   in
   ignore (walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false walk);
@@ -694,9 +691,7 @@ let test_timed_sticks_back_to_back _ =
   in
   let walk : Sv_rules.Walk_args.t =
     {
-      by = On_foot;
-      recenter = false;
-      wild = Fight None;
+      Sv_rules.Walk_args.default with
       path =
         Timed_sticks
           [
@@ -725,7 +720,6 @@ let test_timed_sticks_back_to_back _ =
               dash = false;
             };
           ];
-      until = None;
     }
   in
   ignore
@@ -756,9 +750,7 @@ let test_timed_sticks_send_both_sticks_in_one_batch _ =
   in
   let walk : Sv_rules.Walk_args.t =
     {
-      by = On_foot;
-      recenter = false;
-      wild = Fight None;
+      Sv_rules.Walk_args.default with
       path =
         Timed_sticks
           [
@@ -766,7 +758,6 @@ let test_timed_sticks_send_both_sticks_in_one_batch _ =
             move 0. 0. (0., 0.) 0;
             move 1. 0. (0., 0.) 300;
           ];
-      until = None;
     }
   in
   ignore
@@ -790,11 +781,9 @@ let test_timed_sticks_dash_clicks_the_left_stick _ =
   in
   let walk : Sv_rules.Walk_args.t =
     {
+      Sv_rules.Walk_args.default with
       by = Ride;
-      recenter = false;
-      wild = Fight None;
       path = Timed_sticks [ move false 400; move true 1200 ];
-      until = None;
     }
   in
   ignore (walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false walk);
@@ -845,11 +834,9 @@ let dash_south ?(ends_on_foot = false) ~from ~walk_ms ~sends ~after _ =
   in
   let walk : Sv_rules.Walk_args.t =
     {
+      Sv_rules.Walk_args.default with
       by = Ride_dash;
-      recenter = false;
-      wild = Fight None;
       path = Legs [ { angle_deg = 180.; walk_ms } ];
-      until = None;
     }
   in
   assert_that
@@ -873,16 +860,14 @@ let test_dash_two_legs_one_charge _ =
   in
   let walk : Sv_rules.Walk_args.t =
     {
+      Sv_rules.Walk_args.default with
       by = Ride_dash;
-      recenter = false;
-      wild = Fight None;
       path =
         Legs
           [
             { angle_deg = 180.; walk_ms = 2000 };
             { angle_deg = 270.; walk_ms = 1000 };
           ];
-      until = None;
     }
   in
   assert_that
@@ -1193,11 +1178,9 @@ let leg_game_steps g ~cut_ms ~after_cut : WT.game_steps =
 
 let ride_leg_south : Sv_rules.Walk_args.t =
   {
+    Sv_rules.Walk_args.default with
     by = Ride;
-    recenter = false;
-    wild = Fight None;
     path = Legs [ { angle_deg = 180.; walk_ms = 10_000 } ];
-    until = None;
   }
 
 let leg_game ~cuts =

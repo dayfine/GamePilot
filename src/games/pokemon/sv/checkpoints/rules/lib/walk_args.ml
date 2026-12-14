@@ -64,6 +64,15 @@ type t = {
   wild : wild;
 }
 
+let default =
+  {
+    by = On_foot;
+    recenter = false;
+    path = Legs [];
+    until = None;
+    wild = Fight None;
+  }
+
 let travel_name = function
   | On_foot -> "on_foot"
   | Ride -> "ride"
