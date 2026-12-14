@@ -32,30 +32,34 @@ val house_exit : move list
 val house_steps : int
 (** 5: the steps {!house_exit} counts. *)
 
-val door_legs : leg list
-(** From below the door (12, 14) round to the loop's corner (9, 14): east 6, the
-    loop's last six legs: 53 steps. *)
+val door_leg : leg
+(** East 6 from below the door (12, 14) to the lap's start (18, 14). *)
 
 val lap : leg list
-(** The loop from (9, 14) back to it: east 9, south 2, east 10, south 7, north
-    8, west 19, north 1: 56 steps. *)
+(** From (18, 14) back to it: south 2, east 10, south 7, east 2, north 1, west
+    21, north 8, east 9: 60 steps. *)
+
+val filler : leg list
+(** East 22 and west 22 from (9, 22), after a lap's west 21: 44 steps that pad a
+    count no lap's leg ends on. *)
 
 val prep_steps : int
 (** 254: one short of the egg roll at the second parent's 255th step. *)
 
 val ride_legs : int -> (leg list, string) result
-(** The legs from below the door that take exactly that many steps:
-    {!door_legs}, then {!lap} round and round, ending at a leg's end. An error
-    when no leg ends there. *)
+(** The legs from below the door that take exactly that many steps: {!door_leg},
+    then {!lap} round and round, with the fewest {!filler}s after the last west
+    21. An error when none fits. *)
 
 val route : steps:int -> (move list, string) result
 (** From across the counter: {!house_exit}, the bike, and {!ride_legs} for the
-    rest of [steps]. 254 ends at (28, 23) facing south. *)
+    rest of [steps]. 254: the door leg, 2 laps, a lap with a filler, then south
+    2, east 10, south 7 to (28, 23) facing south. *)
 
-val route_on : from:int -> steps:int -> (move list, string) result
-(** On the bike where {!route} for [from] steps ends: the rides on to [steps] in
-    all. From 254 to 2578: north 8 (the 255th step), the lap's end and 41 laps,
-    ten rolls, back at (9, 14). *)
+val route_on : steps:int -> (move list, string) result
+(** On the bike at the end of {!route} for {!prep_steps}: the rides on to
+    [steps] in all. 2575: east 2 (the 255th step), the lap's rest and 38 laps,
+    ten rolls, at (18, 14). *)
 
 val steps : move list -> int
 (** The steps the moves count (the game's, as the Day Care counts them). *)
@@ -64,12 +68,12 @@ val ends_at : int * int -> leg list -> int * int
 (** Where the legs, from a tile, leave the player. *)
 
 val roll_leg : leg
-(** North 8 from the route's end (28, 23) to the wall at row 14: its first step
+(** East 2 from the route's end (28, 23) to the mailbox (31, 23): its first step
     is the 255th, the egg roll. *)
 
 val after_roll : Wire.command list
 (** {!roll_leg} held to its wall on the bike: after the timed step, it leaves
-    the player at (28, 15) facing north however far that step went. *)
+    the player at (30, 23) facing east however far that step went. *)
 
 type ride_report = {
   steps_before : int;  (** Steps counted before the leg. *)

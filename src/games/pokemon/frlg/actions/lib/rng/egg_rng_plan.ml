@@ -66,8 +66,7 @@ let compatibility ~where args =
       J.error "%scompatibility is %s, not low, medium or high" where other
 
 let prep_route ~after_prep ~steps =
-  if after_prep then
-    Daycare_step_route.route_on ~from:Daycare_step_route.prep_steps ~steps
+  if after_prep then Daycare_step_route.route_on ~steps
   else Daycare_step_route.route ~steps
 
 let prep_steps ~where ~after_prep args =

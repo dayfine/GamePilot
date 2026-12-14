@@ -14,13 +14,13 @@
           "phase": "held",
           "compatibility": "low"
         },
-        "why": "Searches the seed table for the soonest shiny egg (held and pickup advances), resets, times the step up from 01's end (28, 23) for the held advance, and rides on to the wall at row 14: (28, 15). Not verified: the fork's pond catch and egg read that confirm the held hit are not ported.",
+        "why": "Searches the seed table for the soonest shiny egg (held and pickup advances), resets, times the step right from 01's end (28, 23) for the held advance, and rides on to the mailbox's tile (30, 23). Not verified: the fork's pond catch and egg read that confirm the held hit are not ported.",
         "declared_after": {
           "map": "FourIsland",
           "tiles": [
-            [28, 15]
+            [30, 23]
           ],
-          "facing": "north"
+          "facing": "east"
         }
       },
       {

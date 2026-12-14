@@ -10,7 +10,7 @@ let check name ok =
     exit 1)
 
 let door = (12, 14)
-let corner = (9, 14)
+let lap_start = (18, 14)
 let total legs = List.fold_left (fun n (l : R.leg) -> n + l.tiles) 0 legs
 
 (* Each leg's end, as the user's route draws it. *)
@@ -25,18 +25,50 @@ let ends start legs =
 
 let test_legs () =
   check "house" (R.house_steps = 5);
-  check "door legs" (total R.door_legs = 53);
-  check "lap" (total R.lap = 56);
-  check "door legs end at the corner" (R.ends_at door R.door_legs = corner);
-  check "lap comes back" (R.ends_at corner R.lap = corner);
+  check "door leg" (R.ends_at door [ R.door_leg ] = lap_start);
+  check "lap" (total R.lap = 60);
+  check "filler" (total R.filler = 44);
+  check "lap comes back" (R.ends_at lap_start R.lap = lap_start);
   check "lap corners"
-    (ends corner R.lap
-    = [ (18, 14); (18, 16); (28, 16); (28, 23); (28, 15); (9, 15); (9, 14) ]);
+    (ends lap_start R.lap
+    = [
+        (18, 16);
+        (28, 16);
+        (28, 23);
+        (30, 23);
+        (30, 22);
+        (9, 22);
+        (9, 14);
+        (18, 14);
+      ]);
+  check "filler comes back" (R.ends_at (9, 22) R.filler = (9, 22));
   check "all outside legs to a wall"
-    (List.for_all (fun (l : R.leg) -> l.to_wall) (R.door_legs @ R.lap))
+    (List.for_all (fun (l : R.leg) -> l.to_wall) (R.lap @ R.filler))
 
 let ride_legs moves =
   List.filter_map (function R.Ride l -> Some l | _ -> None) moves
+
+let leg d n : R.leg = { direction = d; tiles = n; to_wall = true }
+
+(* The user's 01 route after the house, leg by leg. *)
+let user_prep =
+  let open Grid_geometry.Direction in
+  let lap_to_w21 =
+    [
+      leg South 2;
+      leg East 10;
+      leg South 7;
+      leg East 2;
+      leg North 1;
+      leg West 21;
+    ]
+  in
+  let lap_end = [ leg North 8; leg East 9 ] in
+  [ leg East 6 ]
+  @ lap_to_w21 @ lap_end @ lap_to_w21 @ lap_end @ lap_to_w21
+  @ [ leg East 22; leg West 22 ]
+  @ lap_end
+  @ [ leg South 2; leg East 10; leg South 7 ]
 
 let test_route () =
   match R.route ~steps:R.prep_steps with
@@ -44,29 +76,26 @@ let test_route () =
   | Ok moves ->
       check "254" (R.steps moves = 254);
       let rides = ride_legs moves in
+      check "the user's legs" (rides = user_prep);
       check "ends at (28, 23)" (R.ends_at door rides = (28, 23));
-      check "roll leg up to row 15"
-        (R.ends_at (28, 23) [ R.roll_leg ] = (28, 15));
-      check "last leg south"
-        ((List.nth rides (List.length rides - 1)).direction = South);
+      check "roll leg right to the mailbox"
+        (R.ends_at (28, 23) [ R.roll_leg ] = (30, 23));
       check "house first, then the bike"
         (match moves with
         | R.Walk _ :: R.Walk _ :: R.Leave_house :: R.Mount_bike :: _ -> true
         | _ -> false);
-      check "mid-leg count refused" (Result.is_error (R.route ~steps:256));
+      check "a count no leg ends on refused"
+        (Result.is_error (R.route ~steps:12));
       check "below the house refused" (Result.is_error (R.route ~steps:3));
-      let laps = R.route ~steps:(5 + 53 + (45 * 56)) in
-      (match R.route_on ~from:R.prep_steps ~steps:2578 with
+      (match R.route_on ~steps:2575 with
       | Ok on ->
-          check "ride on: 2324" (R.steps on = 2578 - 254);
-          check "ride on from (28, 23) to the corner"
-            (R.ends_at (28, 23) (ride_legs on) = corner);
-          check "first leg north" ((List.hd (ride_legs on)).direction = North)
+          check "ride on: 2321" (R.steps on = 2575 - 254);
+          check "ride on from (28, 23) to the lap's start"
+            (R.ends_at (28, 23) (ride_legs on) = lap_start);
+          check "first leg east" ((List.hd (ride_legs on)).direction = East)
       | Error e -> check e false);
-      check "45 laps back at the corner"
-        (match laps with
-        | Ok m -> R.ends_at door (ride_legs m) = corner
-        | Error _ -> false)
+      check "not past the prep refused"
+        (Result.is_error (R.route_on ~steps:254))
 
 (* A fake: rides counted, and a box on the ride where step [box_at] falls. *)
 let fake ?(door = true) ~box_at calls =

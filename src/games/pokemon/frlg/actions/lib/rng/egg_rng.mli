@@ -14,8 +14,8 @@ type game_steps = {
           the plan says (the log names the leg its end showed on); [false] when
           the route went wrong. *)
   make_held : unit -> unit;
-      (** Resets, times the held step (up, on the bike at the step route's end),
-          and rides on to the wall ({!Daycare_step_route.after_roll}). *)
+      (** Resets, times the held step (right, on the bike at the step route's
+          end), and rides on to the wall ({!Daycare_step_route.after_roll}). *)
   collect_egg : unit -> unit;
       (** Resets, times the talk that takes the egg, ends the man's lines. *)
   hatch : unit -> bool;  (** Rides until the egg hatches; [false] if not. *)

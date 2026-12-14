@@ -12,7 +12,7 @@ val held_presses :
   step:Wire.button -> Frlg_rng.Rng_timings.t -> Wire.command list
 (** The remaining in-game wait, then the step whose step count rolls the egg at
     the held advance: [step] held as the fork holds Left (our route's roll leg
-    goes up). *)
+    goes right). *)
 
 val leave_day_care : Wire.command list
 (** Down held out of the Day Care house ([leave_pokecenter], without its fade
