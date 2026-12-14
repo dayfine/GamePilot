@@ -59,7 +59,7 @@ Every kept census also writes the save's living dex, slot by slot, to `<config>/
 
 Anything else in a slot (another species, or one not shiny or not read) is `other`. The summary counts each status, and `owned` is filled plus borrowed.
 
-The file follows the boxes between censuses. Each batch of moves updates it. So does a checkpoint pass whose only box changes are `pc_deposit` events with a `"to"` (a box slot or `living_dex`): the deposit goes in its slot, and the kept census stays fresh. Every other event must be of a kind known to put no Pokémon in a box (walks, Fly and other travel, battles that catch nothing, shops, heals, saves). Anything else, such as a talk or a scene (either may hand over a gift), an in-game trade, a deposit with no `"to"`, a withdraw, or a catch the plan does not deposit, marks the census out of date and sets the file's `stale_since`; the next census rewrites it.
+The file follows the boxes between censuses. Each batch of moves updates it. So does a checkpoint pass whose only box changes are `pc_deposit` events with a `"to"` (a box slot or `living_dex`): the deposit goes in its slot, and the kept census stays fresh. Every other event must be of a kind known to put no Pokémon in a box (walks, Fly and other travel, battles that catch nothing, shops, heals, saves, talks and scenes). A Pokémon comes into the save only through an action that obtains it (a catch, `gift_rng`, `revive_fossil`, a prize), and the plan files it with its deposit. Anything else, such as an in-game trade, a deposit with no `"to"`, a withdraw, or a catch the plan does not deposit, marks the census out of date and sets the file's `stale_since`; the next census rewrites it.
 
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
