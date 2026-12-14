@@ -34,12 +34,19 @@ let box_press ~current ~target =
 let read steps =
   Option.to_result ~none:"the box screen is not shown." (steps.read_view ())
 
+let read_cursor steps () = Option.bind (steps.read_view ()) (fun v -> v.cursor)
+
+(* A cursor not read is read once more after the screen settles: a Pokémon
+   just picked up still slides over the highlight. *)
+let read_settled_cursor steps () =
+  match read_cursor steps () with
+  | Some place -> Some place
+  | None ->
+      steps.settle ();
+      read_cursor steps ()
+
 let cursor_steps steps : Box_cursor.game_steps =
-  {
-    read_cursor =
-      (fun () -> Option.bind (steps.read_view ()) (fun v -> v.cursor));
-    press = steps.press;
-  }
+  { read_cursor = read_settled_cursor steps; press = steps.press }
 
 let move_cursor steps place = Box_cursor.move (cursor_steps steps) place
 

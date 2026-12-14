@@ -9,7 +9,7 @@ type step = {
   warp_settle_ms : int;
       (** How long the fade wait lasts after a [warp] step: 1500 ms unless the
           plan says otherwise. The Four Island Day Care's door needs 2500 ms: a
-          walk sent sooner lost its first tile on console B. *)
+          walk sent sooner loses its first tile. *)
 }
 (** One directional leg of counted single-tile walk taps, optionally followed by
     a room-transition fade wait. *)
