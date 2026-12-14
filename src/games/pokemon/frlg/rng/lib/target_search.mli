@@ -51,8 +51,8 @@ val search_static :
   min_advance:int ->
   max_advance:int ->
   Rng_state.t list
-(** [AdvRngSearcher::search]: advances from [min_advance] to [max_advance]
-    inclusive, for each seed and each method the filter allows. *)
+(** Searches static encounters from [min_advance] to [max_advance] inclusive,
+    for each seed and each method the filter allows. *)
 
 val search_wild :
   filters ->
@@ -63,4 +63,5 @@ val search_wild :
   min_advance:int ->
   max_advance:int ->
   Rng_state.t list
-(** [AdvRngWildSearcher::search] over one location's slots. *)
+(** Searches wild encounters over one location's slots across the requested
+    seeds and advances. *)
