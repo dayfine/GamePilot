@@ -69,7 +69,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Resumes the roamer hunt after 03-leave-celio: Vermilion's ferry to One Island and into the Center, below Celio (15, 6) with the Sapphire not handed over. Then 00-celio-west saves on his west for 01-roaming-rng.",
+    "notes": "Resumes the roamer hunt after 00a-leave-celio: Vermilion's ferry to One Island and into the Center, below Celio (15, 6) with the Sapphire not handed over. Then 00-celio-west saves on his west for 01-roaming-rng.",
     "postconditions": {
       "position": {
         "map": "OneIsland_PokemonCenter_1F",
