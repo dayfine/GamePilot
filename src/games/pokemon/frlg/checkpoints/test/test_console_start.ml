@@ -821,6 +821,19 @@ let test_rng_party_room_and_needs () =
     (withdraw_room.joins = [ ("ekans", "withdraw") ]);
   check "pc_withdraw of a species requires no start member"
     (Result.get_ok (Plan_needs.needs stocks ~before:None withdraw_plan) = []);
+  let daycare_plan =
+    decode "daycare"
+      {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
+         "checkpoint": {"id": "daycare", "title": "Blastoise back and left again",
+           "events": [
+             {"id": "t", "kind": "game_action", "action": "daycare_take",
+              "args": {"species": "blastoise"}},
+             {"id": "l", "kind": "game_action", "action": "daycare_leave",
+              "args": {"species": "blastoise"}}]},
+         "execution": {"menu": "full"}}|}
+  in
+  check "daycare_take of a species requires no start member"
+    (Result.get_ok (Plan_needs.needs stocks ~before:None daycare_plan) = []);
   let batch_plan =
     decode "withdraw_two"
       {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
