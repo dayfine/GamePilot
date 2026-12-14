@@ -57,6 +57,9 @@ val default_advances_radius : int
 val max_advances_radius : int
 (** Maximum advance search radius when doubling after zero hits ([1024]). *)
 
+val seed_index : delays:int array -> seeds:int array -> int -> int option
+(** The first row index in [(delays, seeds)] with [seeds.(i) = seed]. *)
+
 val find_seed_index :
   delays:int array ->
   seeds:int array ->

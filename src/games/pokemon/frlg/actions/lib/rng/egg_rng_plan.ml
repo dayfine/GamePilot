@@ -111,16 +111,11 @@ let apply_calibration (entry : R.Switch_rng_calibration.entry) p =
   }
 
 (* The first row's delay for [seed]. *)
-let delay_of ~delays ~seeds seed =
-  let rec go i =
-    if i >= Array.length seeds then None
-    else if seeds.(i) = seed then Some delays.(i)
-    else go (i + 1)
-  in
-  go 0
-
 let timed ~delays ~seeds timing model calibrations (st : R.Rng_state.t) =
-  match delay_of ~delays ~seeds st.seed with
+  match
+    R.Rng_miss_search.seed_index ~delays ~seeds st.seed
+    |> Option.map (Array.get delays)
+  with
   | None -> Error (Printf.sprintf "seed %04X is not in the table" st.seed)
   | Some seed_delay_ms ->
       timing model ~seed_delay_ms ~advances:st.advance ~use_teachy_tv:false

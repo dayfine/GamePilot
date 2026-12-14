@@ -35,6 +35,13 @@ let default_advances_radius = 256
 let max_advances_radius = 1024
 let seed_distance_weight = 5
 
+let seed_index ~delays ~seeds seed =
+  let n = min (Array.length delays) (Array.length seeds) in
+  let rec by_seed i =
+    if i >= n then None else if seeds.(i) = seed then Some i else by_seed (i + 1)
+  in
+  by_seed 0
+
 let find_seed_index ~delays ~seeds ~seed ~table_delay_ms =
   let n = min (Array.length delays) (Array.length seeds) in
   let rec exact i =
@@ -42,10 +49,9 @@ let find_seed_index ~delays ~seeds ~seed ~table_delay_ms =
     else if seeds.(i) = seed && delays.(i) = table_delay_ms then Some i
     else exact (i + 1)
   in
-  let rec by_seed i =
-    if i >= n then None else if seeds.(i) = seed then Some i else by_seed (i + 1)
-  in
-  match exact 0 with Some _ as hit -> hit | None -> by_seed 0
+  match exact 0 with
+  | Some _ as hit -> hit
+  | None -> seed_index ~delays ~seeds seed
 
 let gender_matches ~(obs : gender) (actual : Base_stats.gender) =
   match (obs, actual) with
