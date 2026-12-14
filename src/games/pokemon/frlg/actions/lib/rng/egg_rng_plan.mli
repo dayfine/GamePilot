@@ -52,7 +52,7 @@ val decode :
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** The console's boot offset and seed shift. No learned in-game offset: the
     egg's two walks are their own press sequences, and a static talk's offset
-    (console B's is -535 advances) pushed the held advance below zero. *)
+    of hundreds of advances can push the held advance below zero. *)
 
 val target : plan -> (target, string) result
 (** The soonest shiny egg over the seed table's seeds in the two ranges, and its

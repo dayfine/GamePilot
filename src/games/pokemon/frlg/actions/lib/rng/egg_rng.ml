@@ -38,6 +38,7 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
   in
   let prepare () =
     ignore (Roamer_repel.use ~log [ "max-repel" ] : string);
+    Egg_presses.close_after_repel ();
     Egg_presses.daycare_steps ~log ()
   in
   {

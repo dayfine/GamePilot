@@ -16,6 +16,10 @@ val leave_day_care : Wire.command list
 (** Down held out of the Day Care house ([leave_pokecenter], without its fade
     watch). *)
 
+val close_after_repel : unit -> unit
+(** After the Max Repel is picked in the bag: A through its message, then B back
+    to the overworld ([use_max_repel]'s mashes). *)
+
 val daycare_steps : log:(string -> unit) -> unit -> bool
 (** In the Day Care house with a Max Repel just used: 254 steps, counted by the
     Repel's end and four more ([daycare_steps]). [false] when its box never
