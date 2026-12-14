@@ -79,3 +79,10 @@
   ../../assets/rng_seeds_switch_fr_eng.json
   ../../assets/base_stats.json)
  (libraries ounit2 matchers yojson gamepilot.frlg_rng))
+
+(test
+ (name test_rng_calibration_history)
+ (modules test_rng_calibration_history)
+ (libraries ounit2 matchers gamepilot.frlg_rng)
+ (preprocess
+  (pps ppx_test_matcher)))
