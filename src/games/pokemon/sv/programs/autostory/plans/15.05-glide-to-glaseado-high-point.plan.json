@@ -19,6 +19,23 @@
         "args": {}
       },
       {
+        "id": "check_corner",
+        "kind": "walk",
+        "why": "Read the minimap at the corner (371, 465) before the glide: on the spot it reads once and stays; a few steps off (a flee or a battle, 14 px on the console) it walks back, fighting any wild battle on the way.",
+        "args": {
+          "map": "north_province_one_two",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "corner",
+              "to": [371, 465],
+              "radius": 4
+            }
+          ],
+          "wild_move": 0
+        }
+      },
+      {
         "id": "corner_glide",
         "kind": "glide",
         "why": "Corner (375, 465) to high point (570, 376) is a 66 deg track: face 61 tracked 54 deg (landed (560, 330)), face 72 tracked 74 deg (landed (590, 404), 12-14), so face 67.",
