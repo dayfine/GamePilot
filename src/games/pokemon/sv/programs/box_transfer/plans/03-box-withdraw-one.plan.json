@@ -1,0 +1,27 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the game side of the HOME team transfer (Sv_actions.Box_party_moves)",
+    "notes": "Starts on the in-game box screen (X, then Boxes), any box, the cursor anywhere. Takes the transfer zone's first slot (box 31, row 0, slot 0) back onto the end of the party: the clean start after a deposit that stopped after one move. Run with --no-save-after-pass; save after leaving the box screen."
+  },
+  "checkpoint": {
+    "id": "03-box-withdraw-one",
+    "title": "Box withdraw one: the transfer zone's first slot back into the party (box 31, row 0)",
+    "events": [
+      {
+        "id": "box_withdraw",
+        "kind": "box_withdraw",
+        "why": "box 31 row 0 slot 0 onto the end of the party, so a deposit stopped after its first move starts again on an empty zone",
+        "args": {
+          "count": 1,
+          "box": 31,
+          "row": 0
+        }
+      }
+    ]
+  }
+}

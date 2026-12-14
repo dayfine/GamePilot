@@ -9,7 +9,16 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "checkpoint: From below the Safari Zone's door (11.02), pokeguy's Safari Zone (1:12:54 to 1:14:37): 500 for the game, the eastern path on foot, a Super Repel and the Bicycle, the FULL RESTORE, the GOLD TEETH, HM03 SURF from the Secret House, and Fly back to Fuchsia. No Safari Pokemon is caught, and the other item balls are left (pokefirered SafariZone_* map.json). In the Safari Zone the START menu is RETIRE, POKEDEX, POKEMON, BAG, PLAYER, OPTION, EXIT (pokefirered SetUpStartMenu_SafariZone): the Super Repel and the Fly open it with the `safari` arg. There is no SAVE there, so the checkpoint ends after the Fly, saved in Fuchsia City. Not measured on the console: the entrance's trigger and script timings, the Safari START menu's rows, and Fly from the Safari Zone (pokeguy flies; Overworld_ResetStateAfterFly clears Safari mode). Ported from the fork's AutoStory plan (StoryData/frlg-11.03.plan.json)."
+    "notes": "checkpoint: From below the Safari Zone's door (11.02), pokeguy's Safari Zone (1:12:54 to 1:14:37): 500 for the game, the eastern path on foot, a Super Repel and the Bicycle, the FULL RESTORE, the GOLD TEETH, HM03 SURF from the Secret House, and Fly back to Fuchsia. No Safari Pokemon is caught, and the other item balls are left (pokefirered SafariZone_* map.json). In the Safari Zone the START menu is RETIRE, POKEDEX, POKEMON, BAG, PLAYER, OPTION, EXIT (pokefirered SetUpStartMenu_SafariZone): the Super Repel and the Fly open it with the `safari` arg. There is no SAVE there, so the checkpoint ends after the Fly, saved in Fuchsia City. Not measured on the console: the entrance's trigger and script timings, the Safari START menu's rows, and Fly from the Safari Zone (pokeguy flies; Overworld_ResetStateAfterFly clears Safari mode). Ported from the fork's AutoStory plan (StoryData/frlg-11.03.plan.json).",
+    "postconditions": {
+      "position": {
+        "map": "FuchsiaCity",
+        "tiles": [
+          [25, 32]
+        ],
+        "facing": "south"
+      }
+    }
   },
   "checkpoint": {
     "id": "11.03-safari-zone-surf-and-teeth",
@@ -94,35 +103,19 @@
         "why": "pokeguy's eastern path: on foot through the center to its east exit (43, 15..17), on ground with no grass, into the east area (Area 1) at (8, 27)"
       },
       {
-        "id": "ride_bike",
-        "kind": "game_action",
-        "action": "ride_bike",
-        "why": "on the BICYCLE with SELECT (registered in 08.03): the Safari Zone's areas allow it, and their edge warps keep a rider on it (allow_cycling)"
-      },
-      {
         "id": "before_east_grass",
-        "kind": "legs",
-        "action": "bike",
+        "kind": "route",
+        "action": "run",
         "args": {
-          "legs": [
-            {
-              "direction": "south",
-              "tiles": 1
-            },
-            {
-              "direction": "east",
-              "tiles": 18
-            }
-          ]
+          "target": {
+            "map": "SafariZone_East",
+            "tiles": [
+              [28, 28]
+            ],
+            "facing": "east"
+          }
         },
-        "declared_after": {
-          "map": "SafariZone_East",
-          "tiles": [
-            [28, 28]
-          ],
-          "facing": "east"
-        },
-        "why": "not_using_planner_route: along the east area's bottom row to (28, 28), the tile before its first grass (29, 28): the Super Repel's 200 steps start here, so they last to the north area's last grass (SafariZone_Tests' step count)"
+        "why": "along the east area's bottom row to (28, 28), the tile before its first grass (29, 28): the Super Repel's 200 steps start here"
       },
       {
         "id": "super_repel",
@@ -134,63 +127,9 @@
         "why": "pokeguy's one Super Repel in the Safari Zone (1:13:24..47, at 548 of 600 steps; Super Repels 6 to 5): the lead (Lv38) is above every Safari Zone wild Pokemon (Lv33 at most on land, pokefirered wild_encounters.json), so none shows for 200 steps; from the Safari menu (RETIRE, POKEDEX, POKEMON, BAG, ...)"
       },
       {
-        "id": "to_full_restore",
-        "kind": "legs",
-        "action": "bike",
-        "args": {
-          "legs": [
-            {
-              "direction": "east",
-              "tiles": 8
-            },
-            {
-              "direction": "north",
-              "tiles": 4
-            },
-            {
-              "direction": "west",
-              "tiles": 6
-            },
-            {
-              "direction": "south",
-              "tiles": 2
-            },
-            {
-              "direction": "west",
-              "tiles": 6
-            },
-            {
-              "direction": "north",
-              "tiles": 15
-            },
-            {
-              "direction": "east",
-              "tiles": 8
-            },
-            {
-              "direction": "south",
-              "tiles": 3
-            },
-            {
-              "direction": "east",
-              "tiles": 6
-            },
-            {
-              "direction": "south",
-              "tiles": 2
-            },
-            {
-              "direction": "west",
-              "tiles": 1
-            }
-          ]
-        },
-        "why": "not_using_planner_route: the shortest way round the east area's ledges and levels (pokefirered SafariZone_East map.json elevations) to below the FULL RESTORE's ball (37, 15), on the Bicycle. An approach to an A press ends on its tile: held east along row 14 to the wall (39, 14) at (38, 14), south to (38, 16) above the level 4 ground (38, 17), and a tile west; held, \"east 4\" was open at (37, 14)"
-      },
-      {
         "id": "below_full_restore",
         "kind": "route",
-        "action": "walk",
+        "action": "run",
         "args": {
           "target": {
             "map": "SafariZone_East",
@@ -200,7 +139,7 @@
             "facing": "north"
           }
         },
-        "why": "turned to the ball; the LEAF STONE (36, 17), TM11 (31, 18) and MAX POTION (13, 12) are left, as pokeguy leaves them"
+        "why": "around the east area's ledges and levels to below the FULL RESTORE's ball (37, 15), facing north"
       },
       {
         "id": "full_restore",
@@ -208,155 +147,24 @@
         "why": "pick up the FULL RESTORE (SafariZone_East_EventScript_ItemFullRestore; pokeguy 1:13:45..47)"
       },
       {
-        "id": "to_north_area",
-        "kind": "legs",
-        "action": "bike",
-        "args": {
-          "legs": [
-            {
-              "direction": "west",
-              "tiles": 1
-            },
-            {
-              "direction": "north",
-              "tiles": 2
-            },
-            {
-              "direction": "west",
-              "tiles": 1
-            },
-            {
-              "direction": "north",
-              "tiles": 6
-            },
-            {
-              "direction": "west",
-              "tiles": 14
-            },
-            {
-              "direction": "south",
-              "tiles": 1
-            },
-            {
-              "direction": "west",
-              "tiles": 12
-            }
-          ]
-        },
-        "why": "not_using_planner_route: fixed Safari Zone Bicycle step-budget legs; west along the east area's top to (9, 9), beside its exit (8, 9)"
-      },
-      {
         "id": "into_north_area",
         "kind": "route",
-        "action": "bike",
+        "action": "run",
         "args": {
           "target": {
             "map": "SafariZone_North",
             "tiles": [
               [48, 31]
             ],
-            "facing": "west"
+            "facing": "north"
           }
         },
-        "why": "through the exit into the north area (Area 2), arriving at (48, 31)"
-      },
-      {
-        "id": "to_west_area",
-        "kind": "legs",
-        "action": "bike",
-        "args": {
-          "legs": [
-            {
-              "direction": "west",
-              "tiles": 1
-            },
-            {
-              "direction": "north",
-              "tiles": 2
-            },
-            {
-              "direction": "west",
-              "tiles": 16
-            },
-            {
-              "direction": "north",
-              "tiles": 6
-            },
-            {
-              "direction": "west",
-              "tiles": 6
-            },
-            {
-              "direction": "south",
-              "tiles": 5
-            },
-            {
-              "direction": "west",
-              "tiles": 3
-            },
-            {
-              "direction": "north",
-              "tiles": 8
-            },
-            {
-              "direction": "east",
-              "tiles": 2
-            },
-            {
-              "direction": "north",
-              "tiles": 8
-            },
-            {
-              "direction": "east",
-              "tiles": 10
-            },
-            {
-              "direction": "north",
-              "tiles": 5
-            },
-            {
-              "direction": "west",
-              "tiles": 16
-            },
-            {
-              "direction": "south",
-              "tiles": 3
-            },
-            {
-              "direction": "west",
-              "tiles": 2
-            },
-            {
-              "direction": "south",
-              "tiles": 6
-            },
-            {
-              "direction": "west",
-              "tiles": 7
-            },
-            {
-              "direction": "east",
-              "tiles": 2
-            },
-            {
-              "direction": "south",
-              "tiles": 17
-            }
-          ]
-        },
-        "declared_after": {
-          "map": "SafariZone_North",
-          "tiles": [
-            [11, 33]
-          ],
-          "facing": "south"
-        },
-        "why": "not_using_planner_route: the shortest way through the north area's levels with the least grass, its last grass (13..14, 9..10) the Super Repel's 193rd step, down column 11 to (11, 33), above its exit (11, 34); the PROTEIN, TM47 and QUICK CLAW are left"
+        "why": "west along the east area's top and through the exit into the north area (Area 2), arriving at (48, 31)"
       },
       {
         "id": "into_west_area",
         "kind": "route",
-        "action": "bike",
+        "action": "run",
         "args": {
           "target": {
             "map": "SafariZone_West",
@@ -366,72 +174,32 @@
             "facing": "south"
           }
         },
-        "why": "through the exit into the west area (Area 3), arriving at (31, 5)"
+        "why": "through the north area and its south exit into the west area (Area 3), arriving at (31, 5)"
       },
       {
         "id": "below_gold_teeth",
-        "kind": "legs",
-        "action": "bike",
+        "kind": "route",
+        "action": "run",
         "args": {
-          "legs": [
-            {
-              "direction": "south",
-              "tiles": 11
-            },
-            {
-              "direction": "west",
-              "tiles": 4
-            },
-            {
-              "direction": "east",
-              "tiles": 1
-            },
-            {
-              "direction": "north",
-              "tiles": 1
-            }
-          ]
+          "target": {
+            "map": "SafariZone_West",
+            "tiles": [
+              [28, 15]
+            ],
+            "facing": "north"
+          }
         },
-        "why": "not_using_planner_route: down to below the GOLD TEETH's ball (28, 14) (pokeguy 1:14:07..09), the TM32, MAX POTION and MAX REVIVE left: west along row 16 to the wall (26, 16), a tile east, and up into the ball. An approach to an A press ends on its tile: held, \"south 10\" and \"west 3\" were open at (31, 16) and (27, 15)"
+        "why": "south to below the GOLD TEETH's ball (28, 14), facing north"
       },
       {
         "id": "gold_teeth",
         "kind": "talk",
-        "why": "pick up the GOLD TEETH (SafariZone_West_EventScript_ItemGoldTeeth), a key item for the Warden (14.01): its message confirms it, as the Items pocket has no row for it"
-      },
-      {
-        "id": "below_secret_house_door",
-        "kind": "legs",
-        "action": "bike",
-        "args": {
-          "legs": [
-            {
-              "direction": "west",
-              "tiles": 1
-            },
-            {
-              "direction": "north",
-              "tiles": 5
-            },
-            {
-              "direction": "west",
-              "tiles": 16
-            }
-          ]
-        },
-        "declared_after": {
-          "map": "SafariZone_West",
-          "tiles": [
-            [12, 10]
-          ],
-          "facing": "west"
-        },
-        "why": "west to column 12 below the Secret House's door (12, 7)"
+        "why": "pick up the GOLD TEETH (SafariZone_West_EventScript_ItemGoldTeeth), a key item for the Warden (12.02b)"
       },
       {
         "id": "into_secret_house",
         "kind": "route",
-        "action": "bike",
+        "action": "run",
         "args": {
           "target": {
             "map": "SafariZone_SecretHouse",
@@ -441,7 +209,7 @@
             "facing": "north"
           }
         },
-        "why": "north into the Secret House's door (12, 7), off the Bicycle indoors, arriving at (4, 9)"
+        "why": "west to the Secret House's door (12, 7) and inside, arriving at (4, 9)"
       },
       {
         "id": "below_secret_house_attendant",

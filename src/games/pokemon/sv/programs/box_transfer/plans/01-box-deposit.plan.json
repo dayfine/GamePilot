@@ -1,0 +1,27 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the game side of the HOME team transfer (Sv_actions.Box_party_moves)",
+    "notes": "Starts on the in-game box screen (X, then Boxes), any box, the cursor anywhere. Moves the team through the transfer zone, box 31's top row, the slots HOME takes from or drops into. Edit count, box or row for another zone. Run with --no-save-after-pass; save after leaving the box screen."
+  },
+  "checkpoint": {
+    "id": "01-box-deposit",
+    "title": "Box deposit: the team through the transfer zone (box 31, row 0)",
+    "events": [
+      {
+        "id": "box_deposit",
+        "kind": "box_deposit",
+        "why": "the five party members after the lead, in party order, into box 31 row 0 slots 0-4, which must read empty first",
+        "args": {
+          "count": 5,
+          "box": 31,
+          "row": 0
+        }
+      }
+    ]
+  }
+}

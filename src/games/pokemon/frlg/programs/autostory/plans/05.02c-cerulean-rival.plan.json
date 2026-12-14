@@ -109,6 +109,29 @@
             "why": "full HP and PP before Cerulean Rival"
           },
           {
+            "id": "back_below_rival_bulbasaur",
+            "kind": "route",
+            "action": "run",
+            "args": {
+              "target": {
+                "map": "CeruleanCity",
+                "tiles": [
+                  [23, 7]
+                ],
+                "facing": "north"
+              }
+            },
+            "why": "north to (23, 7) below Cerulean Rival trigger"
+          }
+        ],
+        "why": "Bulbasaur finishes Lv 22 Razor Leaf on Route 4 before Cerulean Rival"
+      },
+      {
+        "id": "cerulean_super_potions_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
             "id": "cerulean_mart_clerk",
             "kind": "route",
             "action": "run",
@@ -121,7 +144,7 @@
                 "facing": "west"
               }
             },
-            "why": "south to Cerulean Mart to buy Super Potions AFTER Route 4 so none are spent on wilds"
+            "why": "south to Cerulean Mart to buy Super Potions for Cerulean Rival and Nugget Bridge"
           },
           {
             "id": "buy_super_potions",
@@ -132,11 +155,11 @@
               "items": [
                 {
                   "item": "super-potion",
-                  "quantity": 4
+                  "quantity": 3
                 }
               ]
             },
-            "why": "buy 4 Super Potions ($2800) for Cerulean Rival and Nugget Bridge"
+            "why": "buy 3 Super Potions ($2100, funded by Misty's prize money) for Cerulean Rival and Nugget Bridge"
           },
           {
             "id": "back_below_rival",
@@ -154,7 +177,7 @@
             "why": "north to (23, 7) below Cerulean Rival trigger"
           }
         ],
-        "why": "Bulbasaur finishes Lv 22 Razor Leaf on Route 4 and buys Super Potions before Cerulean Rival"
+        "why": "default mode buys 3 Super Potions at Cerulean Mart after Misty before Cerulean Rival"
       },
       {
         "id": "rival_trigger",

@@ -27,5 +27,5 @@ let of_plans plans =
     (fun acc e ->
       let* acc = acc in
       let* needs = of_event e in
-      Ok (acc @ needs))
+      Ok (acc @ List.filter (fun n -> not (List.mem n acc)) needs))
     (Ok []) events

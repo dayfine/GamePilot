@@ -20,8 +20,7 @@ type config = {
 
 let search_route = 7
 
-(* Route 7's grass, FireRed's and LeafGreen's (pokefirered
-   wild_encounters.json). *)
+(* Route 7's grass in both games (pokefirered wild_encounters.json). *)
 let route_species =
   [ "bellsprout"; "growlithe"; "meowth"; "oddish"; "pidgey"; "vulpix" ]
 
@@ -142,9 +141,10 @@ let rec fly_in ~log config repel tries =
   if box_up () then fly_in ~log config (renew ~log config) (tries + 1)
   else Round.spend repel Roamer_walk.fly_steps
 
-(* The search's first Fly, with a Repel used on landing. *)
-let start ~log config =
-  Roamer_travel.fly_to_celadon ~log ~fly_slot:config.fly_slot;
+(* The first Fly (none from the fly spot), then a Repel used on landing. *)
+let start ~log ~from_fly_spot config =
+  if from_fly_spot then log "Roamer: already on Celadon City's fly spot."
+  else Roamer_travel.fly_to_celadon ~log ~fly_slot:config.fly_slot;
   let repel = Round.used (Roamer_travel.use_repel ~log config.repels) in
   Roamer_walk.walk_from_fly_spot ();
   if box_up () then fly_in ~log config (renew ~log config) 0
@@ -246,13 +246,13 @@ and recover ~log config ~reading r repel why =
   let repel = fly_in ~log config repel 0 in
   rounds ~log config ~reading { n = r.n + 1; repel; here = false }
 
-let searched ~log config ~reading ~from_celio () =
+let searched ?(from_fly_spot = false) ~log config ~reading ~from_celio () =
   reading := None;
   let found = ref false in
   let body () =
     Effects.with_probes Screen_facts.probes (fun () ->
         if from_celio then Roamer_travel.travel_from_celio_to_kanto ~log;
-        let repel = start ~log config in
+        let repel = start ~log ~from_fly_spot config in
         found := rounds ~log config ~reading { n = 0; repel; here = false })
   in
   match M.run body with
@@ -264,8 +264,8 @@ let searched ~log config ~reading ~from_celio () =
 let encounter ~log config ~reading () =
   searched ~log config ~reading ~from_celio:true ()
 
-let search ~log config ~reading () =
-  searched ~log config ~reading ~from_celio:false ()
+let search ?from_fly_spot ~log config ~reading () =
+  searched ?from_fly_spot ~log config ~reading ~from_celio:false ()
 
 let stashed_detect ~log ~species ~reading () =
   Rng_calibrated_steps.keep_if_shiny ~log ~species

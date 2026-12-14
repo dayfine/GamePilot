@@ -212,6 +212,8 @@ let fake_console ~start_deg ~battle_after_ms =
           play cs ~stop:(fun screen ->
               stop { screen; t_ms = !clock; battle_slot = (frame ()).slot }));
       on_land = (fun ~map:_ _ -> None);
+      race_corridor =
+        (fun _ ~stop:_ -> assert_failure "unexpected race_corridor");
       now = (fun () -> !clock);
       log;
     }

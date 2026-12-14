@@ -227,6 +227,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 12.07-alfornada-gym-test | Alfornada Gym test: ESP training |
 | 12.08-tulip | Tulip, Alfornada's Gym Leader |
 | 13.01-fly-north-from-alfornada | Fly north from Alfornada to West Province (Area One) North |
+| 14.01-ride-to-area-three-center | Ride to the North Province (Area Three) Pokecenter |
+| 14.02-ruchbah-base-clive-grunt | Ruchbah base: Clive and the gate grunt |
+| 14.03-ruchbah-base-barrage-ortega | Ruchbah base: Star Barrage and Ortega |
 | 16.01-ride-to-quaking-earth-titan | Fly to Porto Marinada and ride to Great Tusk's ground in the Asado Desert |
 | 16.02-quaking-earth-titan | The Quaking Earth Titan (Great Tusk), phase 1 |
 | 16.03-quaking-earth-titan-phase2 | The Quaking Earth Titan (Great Tusk), phase 2 |
@@ -241,7 +244,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 12b8695ba10d -->
+<!-- plans: 004cc98f9e4f -->
 <!-- /generated -->
 
 ## When it stops

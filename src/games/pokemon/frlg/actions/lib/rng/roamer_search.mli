@@ -38,13 +38,15 @@ val flee : log:(string -> unit) -> unit
     settled. Fails as [roamer_not_fled]. Needs the screen facts' probes. *)
 
 val search :
+  ?from_fly_spot:bool ->
   log:(string -> unit) ->
   config ->
   reading:Frlg_readers.Shiny_encounter_reader.reading option ref ->
   unit ->
   bool
 (** {!encounter} from anywhere outdoors in Kanto: no ferry, the Fly to Celadon
-    City first. *)
+    City first, unless [from_fly_spot] (default false): the player stands on its
+    fly spot already. *)
 
 val with_stashed_reading :
   log:(string -> unit) ->

@@ -83,12 +83,16 @@ type until = Sv_rules.Walk_args.until =
 type wild = Sv_rules.Walk_args.wild = Fight of int option | Flee | Abort
 [@@deriving show]
 
+type stay_centred = Sv_rules.Walk_args.stay_centred = { max_ratio : float }
+[@@deriving show]
+
 type walk = Sv_rules.Walk_args.t = {
   by : travel;
   recenter : bool;
   path : path;
   until : until option;
   wild : wild;
+  stay_centred : stay_centred option;
 }
 [@@deriving test_matcher, show]
 
@@ -194,6 +198,13 @@ type heal_rule = Heal_policy.Heal_rule.t = {
 }
 [@@deriving show]
 
+type transfer_zone = Sv_rules.Transfer_zone.t = private {
+  box : int;
+  row : int;
+  count : int;
+}
+[@@deriving show]
+
 type mart_buy = Sv_rules.Mart_order.buy = {
   row : int;
   item : string;
@@ -266,6 +277,8 @@ type action = Sv_rules.Action.t =
       limit_ms : int;
     }
   | Mart of mart_order
+  | Box_deposit of transfer_zone
+  | Box_withdraw of transfer_zone
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -365,7 +378,8 @@ let nemona_walk _ =
              ~until:
                (is_some_and
                   (equal_to ~printer:show_until (Dialog Directional_spam_a)))
-             ~wild:(equal_to ~printer:show_wild (Fight None)))))
+             ~wild:(equal_to ~printer:show_wild (Fight None))
+             ~stay_centred:is_none)))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
@@ -398,6 +412,33 @@ let test_dash_element =
                };
              ];
        })
+
+let stay_centred_cases =
+  [
+    "legs that stay centred"
+    >:: decodes_to "walk"
+          {|{"legs": [[90, 500]], "stay_centred": {"max_ratio": 0.6}}|}
+          (Walk
+             {
+               Sv_rules.Walk_args.default with
+               path = Legs [ { angle_deg = 90.; walk_ms = 500 } ];
+               stay_centred = Some { max_ratio = 0.6 };
+             });
+    "stay_centred needs legs"
+    >:: refused "walk"
+          {|{"route": [{"name": "a", "to": [1, 2]}], "map": "poco_path",
+             "stay_centred": {"max_ratio": 0.6}}|}
+          "\"stay_centred\" needs \"legs\".";
+    "stay_centred is not for an area change"
+    >:: refused "walk"
+          {|{"legs": [[90, 500]], "end": "area_change",
+             "stay_centred": {"max_ratio": 0.6}}|}
+          "\"stay_centred\" does not belong with \"end\": \"area_change\".";
+    "stay_centred's max_ratio above 0"
+    >:: refused "walk"
+          {|{"legs": [[90, 500]], "stay_centred": {"max_ratio": 0}}|}
+          "stay_centred.max_ratio must be a number above 0.";
+  ]
 
 let decode_cases =
   [
@@ -1917,6 +1958,9 @@ let barrage_cases =
           "end_wait_ms must be a non-negative integer.";
   ]
 
+let box_zone ~box ~row count =
+  Result.get_ok (Sv_rules.Transfer_zone.make ~box ~row ~count)
+
 let remember_cases =
   [
     "lead with the member whose moves show these types"
@@ -1947,6 +1991,20 @@ let remember_cases =
     "party_check: a slot past the party refused"
     >:: refused "party_check" {|{"slots": [{"slot": 7, "moves": ["fire"]}]}|}
           "slots[0].slot must be a party slot from 1 to 6.";
+    "box_deposit: the default zone, box 31's top row"
+    >:: decodes_to "box_deposit" {|{"count": 5}|}
+          (Box_deposit (box_zone ~box:31 ~row:0 5));
+    "box_withdraw: a zone of the plan's own"
+    >:: decodes_to "box_withdraw" {|{"count": 3, "box": 2, "row": 4}|}
+          (Box_withdraw (box_zone ~box:2 ~row:4 3));
+    "box_deposit: a count past the row refused"
+    >:: refused "box_deposit" {|{"count": 7}|}
+          "transfer zone: 7 slots is not 1 to 6.";
+    "box_withdraw: box 33 refused"
+    >:: refused "box_withdraw" {|{"count": 5, "box": 33}|}
+          "transfer zone: box 33 is not 1 to 32.";
+    "box_withdraw: no count refused"
+    >:: refused "box_withdraw" {|{"box": 31}|} "count is missing.";
     "party_check: a slot listed twice refused"
     >:: refused "party_check"
           {|{"slots": [{"slot": 1, "moves": ["fire"]},
@@ -2147,9 +2205,9 @@ let dialog_if_any_cases =
 let () =
   run_test_tt_main
     ("SV plan format"
-    >::: decode_cases @ dialog_if_any_cases @ battle_cases @ titan_cases
-         @ barrage_cases @ remember_cases @ white_triangle_cases @ prompt_cases
-         @ refusing_choice_cases
+    >::: decode_cases @ stay_centred_cases @ dialog_if_any_cases @ battle_cases
+         @ titan_cases @ barrage_cases @ remember_cases @ white_triangle_cases
+         @ prompt_cases @ refusing_choice_cases
          @ [
              enter_door_case;
              gym_icon_door_text_case;

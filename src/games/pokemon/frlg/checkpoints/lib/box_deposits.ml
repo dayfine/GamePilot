@@ -48,6 +48,17 @@ let box_neutral_actions =
     "grind_check";
   ]
 
+(* Actions that move a member between the party and a Day Care: no box sees
+   it, and {!daycare_moves} says who. *)
+let daycare_actions =
+  [ Frlg_actions.Daycare_leave.name; Frlg_actions.Daycare_take.name ]
+
+let rec moves_daycare (e : P.event) =
+  match (e.kind, e.way) with
+  | Branch { then_; else_; _ }, _ -> List.exists moves_daycare (then_ @ else_)
+  | Named_action _, Some action -> List.mem action daycare_actions
+  | _ -> false
+
 let of_request (e : P.event) : R.t -> step = function
   | Pc_deposit (Members [ species ], Some target) -> Deposits (species, target)
   | Pc_deposit _ -> Changes_box (e.id ^ ": a pc_deposit with no single \"to\"")
@@ -74,7 +85,10 @@ let of_named ~options (e : P.event) args = function
       match R.decode ~options Frlg_actions.Mart_plan.empty action args with
       | Ok request -> of_request e request
       | Error cause -> Changes_box (e.id ^ ": " ^ cause.code))
-  | Some action when List.mem action box_neutral_actions -> Keeps_boxes
+  | Some action
+    when List.mem action box_neutral_actions || List.mem action daycare_actions
+    ->
+      Keeps_boxes
   | Some action -> Changes_box (e.id ^ ": " ^ action ^ " may fill a box slot")
   | None -> Changes_box (e.id ^ ": a game action with no name")
 
@@ -106,6 +120,8 @@ let rec box_step ~options (e : P.event) =
 and step_of ~options (e : P.event) =
   match (box_step ~options e, e.kind) with
   | Keeps_boxes, Branch _ -> Keeps_boxes
+  (* Its party change is {!daycare_moves}'s, which the census follows. *)
+  | Keeps_boxes, Named_action _ when moves_daycare e -> Keeps_boxes
   | Keeps_boxes, _ when party_unknown ~options e ->
       Changes_box (e.id ^ ": may change the party")
   | step, _ -> step
@@ -129,6 +145,35 @@ let next (w : walk) (e : P.event) step =
       in
       Ok
         { pending; deposits = { species; target; shiny; caught } :: w.deposits }
+
+type daycare = Leaves of string list | Takes of string
+
+let daycare_of_args args = function
+  | Some action when action = Frlg_actions.Daycare_leave.name ->
+      Result.map
+        (fun s -> [ Leaves s ])
+        (Frlg_actions.Daycare_leave.decode args)
+  | Some action when action = Frlg_actions.Daycare_take.name ->
+      Result.map (fun s -> [ Takes s ]) (Frlg_actions.Daycare_take.decode args)
+  | _ -> Ok []
+
+let daycare_of_event (e : P.event) =
+  match e.kind with
+  | _ when not (moves_daycare e) -> Ok []
+  | Branch _ -> Error (e.id ^ ": a Day Care move in a branch")
+  | _ when e.skip_if <> [] ->
+      Error (e.id ^ ": a Day Care move that may be skipped (skip_if)")
+  | Named_action args ->
+      Result.map_error (fun m -> e.id ^ ": " ^ m) (daycare_of_args args e.way)
+  | _ -> Ok []
+
+let daycare_moves (plan : P.t) =
+  List.fold_left
+    (fun acc e ->
+      let* acc = acc in
+      let* moves = daycare_of_event e in
+      Ok (acc @ moves))
+    (Ok []) plan.checkpoint.events
 
 let of_plan ~options (plan : P.t) =
   let* w =
