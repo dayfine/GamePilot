@@ -15,6 +15,10 @@ type game_steps = {
 
 let door_limit_ms = 20_000
 let talk_watch_ms = 3_000
+
+(* A load seen on console (SV 19.02's tunnel) lasts 12 s; the legs' check of
+   the fade may give up before its end. *)
+let area_load_limit_ms = 30_000
 let then_log steps line result = Result.map (fun () -> steps.log line) result
 
 let push_to_talk steps push =
@@ -44,6 +48,9 @@ let finish steps = function
   | Some Walk.Enter_door ->
       then_log steps "entered door (minimap gone)."
         (Story_walk.enter_door ~race:steps.race steps.walk)
+  | Some Walk.Area_change ->
+      then_log steps "the area changed: the overworld is back."
+        (Story_walk.until_overworld steps.walk ~limit_ms:area_load_limit_ms)
   | Some Walk.Talk_probe -> push_to_talk steps Story_walk.talk_probe
   | Some Walk.Battle -> Battle_start.until_battle steps.battle_start
   | Some Walk.Orthworm_in_sight -> Orthworm_sight.until_in_sight steps.orthworm

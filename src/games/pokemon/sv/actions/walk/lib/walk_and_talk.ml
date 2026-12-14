@@ -37,12 +37,13 @@ let play_timed_sticks steps ~name ~by ~until ~wild moves =
   | Fight (Some _) | Flee | Abort ->
       Timed_sticks.play (timed_sticks_steps steps ~name ~by ~until ~wild) moves
 
+let leg_face steps ~name ~wild (first : Walk.leg) () =
+  retry_on_wild_battle steps ~name ~wild (fun () ->
+      face_heading steps ~name ~heading_deg:first.angle_deg)
+
 (* Only a mounted hold races: on foot, doors and ladders hide the map. *)
 let hold_legs steps ~name ~by ~until ~wild (first : Walk.leg) legs ~send =
-  let face () =
-    retry_on_wild_battle steps ~name ~wild (fun () ->
-        face_heading steps ~name ~heading_deg:first.angle_deg)
-  in
+  let face = leg_face steps ~name ~wild first in
   let* () = face () in
   let hold_ms = List.fold_left (fun a (l : Walk.leg) -> a + l.walk_ms) 0 legs in
   if Walk.mounted by then
@@ -67,12 +68,44 @@ let play_each_leg steps ~name ~by ~until ~wild legs =
     legs
 
 (* Dash legs are one charge, as the user charged Orthworm by hand. *)
-let play_legs steps ~name ~by ~until ~wild legs =
+let dash_charge ~by legs =
   match legs with
   | first :: _ :: _ when by = Walk.Ride_dash ->
-      hold_legs steps ~name ~by ~until ~wild first legs
-        ~send:(Input.dash_steered ~legs ~release_ms:Timed_hold.walk_release_ms)
-  | _ -> play_each_leg steps ~name ~by ~until ~wild legs
+      Some
+        (first, Input.dash_steered ~legs ~release_ms:Timed_hold.walk_release_ms)
+  | _ -> None
+
+(* A leg toward an area change: on foot too the hold races, since the fade
+   is what ends it ({!Area_change_hold}). *)
+let area_change_leg steps ~name ~by ~until ~wild ((first : Walk.leg), legs, send)
+    =
+  let face = leg_face steps ~name ~wild first in
+  let* () = face () in
+  let hold_ms = List.fold_left (fun a (l : Walk.leg) -> a + l.walk_ms) 0 legs in
+  Area_change_hold.hold
+    {
+      hold = hold_steps steps ~name ~by ~until ~wild ~face_heading:face;
+      read_overworld = (fun () -> (steps.read_screen ()).overworld);
+    }
+    ~send ~hold_ms
+
+let play_area_change_legs steps ~name ~by ~until ~wild legs =
+  let pieces =
+    match dash_charge ~by legs with
+    | Some (first, send) -> [ (first, legs, send) ]
+    | None -> List.map (fun l -> (l, [ l ], Timed_hold.send_forward ~by)) legs
+  in
+  Area_change_hold.until_faded ~failed:(walk_steps steps ~name).failed
+    (area_change_leg steps ~name ~by ~until ~wild)
+    pieces
+
+let play_legs steps ~name ~by ~until ~wild legs =
+  match (until, dash_charge ~by legs) with
+  | Some Walk.Area_change, _ ->
+      play_area_change_legs steps ~name ~by ~until ~wild legs
+  | _, Some (first, send) ->
+      hold_legs steps ~name ~by ~until ~wild first legs ~send
+  | _, None -> play_each_leg steps ~name ~by ~until ~wild legs
 
 (* A ride's steady stretch on [map] ({!Steady_ride}): the stick forward at
    {!Steady_ride.tilt}, raced as a ride's hold, and [map]'s land. *)
@@ -126,7 +159,11 @@ let walk_on steps ~name ~travel ~ends_on_foot
     | _ -> true
   in
   let last : Walk.travel = if off then On_foot else after in
-  Travel_change.after_walk travel ~walked:after ~into:last
+  let tracked = Travel_change.after_walk travel ~walked:after ~into:last in
+  (* A load may end the ride, as any event but a walk may. *)
+  if until = Some Area_change then
+    Result.map Travel_change.after_other_event tracked
+  else tracked
 
 let walk steps ~name ~from ~ends_on_foot (w : Walk.t) =
   let travel =

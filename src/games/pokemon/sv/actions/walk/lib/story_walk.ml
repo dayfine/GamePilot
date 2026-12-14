@@ -175,6 +175,15 @@ let rec watch_for_talk steps ~deadline =
 let talk_within steps ~limit_ms =
   watch_for_talk steps ~deadline:(steps.now () +. float_of_int limit_ms)
 
+let until_overworld steps ~limit_ms =
+  repeat_until steps ~limit_ms
+    ~done_:(fun s -> s.overworld)
+    ~act:(fun () -> Input.wait steps.submit Input.poll_ms)
+    ~kind:"overworld_failed"
+    ~message:
+      (Printf.sprintf "no overworld within %d s of the screen fading."
+         (seconds limit_ms))
+
 let mash_chunk_ms = 2000
 let race_mash_chunk_ms = 5000
 let is_overworld s = s.overworld && not s.dialog

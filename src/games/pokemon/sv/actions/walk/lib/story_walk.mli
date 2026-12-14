@@ -65,6 +65,12 @@ val talk_within : game_steps -> limit_ms:int -> bool
     [limit_ms], read every poll ({!Sv_actions.Story_input}) with nothing
     pressed. *)
 
+val until_overworld :
+  game_steps -> limit_ms:int -> (unit, Engine_run.Failure.cause) result
+(** Nothing pressed until the overworld shows, read every poll
+    ({!Sv_actions.Story_input}): the end of a load; [overworld_failed] after
+    [limit_ms]. *)
+
 val mash_until_overworld :
   ?button:Wire.button ->
   ?b_after_a:bool ->
