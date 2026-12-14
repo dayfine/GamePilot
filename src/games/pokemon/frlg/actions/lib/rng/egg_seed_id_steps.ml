@@ -111,8 +111,7 @@ let make ~log ~reset_mode ~walk ~from_last ~party ~started_at =
   in
   let candy ~species = Rng_candy_refinement.live_game_steps ~log ~species in
   {
-    Id.walk_to_pond =
-      (fun () -> ignore (Egg_pond_walk.walk_and_surf ~log walk () : bool));
+    Id.walk_to_pond = Egg_pond_walk.walk_and_surf ~log walk;
     rng_wait;
     sweet_scent = Sweet_scent_use.use ~log ~from_last;
     elapsed_ms = (fun () -> Effects.now () -. started_at ());

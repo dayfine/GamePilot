@@ -7,7 +7,9 @@
    balls); a shiny shows by the battle intro or the Summary star; candied
    hits are narrowed (Rng_miss_searcher.refine), not searched afresh; the
    wild history is the caller's, fed once from the last hits; advances per
-   frame come from the frame model (2 on the Switch, as the fork). *)
+   frame come from the frame model (2 on the Switch, as the fork). A missed
+   Surf question or a Sweet Scent with no battle resets and tries again, where
+   the fork goes on to fail its battle and stops the program. *)
 
 module MS = Frlg_rng.Rng_miss_search
 module T = Frlg_rng.Rng_timings
@@ -21,7 +23,7 @@ type catch_end =
   | Not_caught of string
 
 type game_steps = {
-  walk_to_pond : unit -> unit;
+  walk_to_pond : unit -> bool;
   rng_wait : unit -> unit;
   sweet_scent : unit -> bool;
   elapsed_ms : unit -> float;
@@ -104,7 +106,7 @@ let after_scent g s model ~advances ~max_rare_candies =
   in
   g.log (Printf.sprintf "Wild advances estimate: %d" estimate);
   match g.catch () with
-  | No_battle -> Error "catch_wild_for_seed_id(): Failed to trigger battle"
+  | No_battle -> Ok (Retry "catch_wild_for_seed_id(): Failed to trigger battle")
   | Shiny_wild -> Ok Shiny
   | Not_caught why ->
       g.log ("Failed catch: " ^ why);
@@ -112,8 +114,11 @@ let after_scent g s model ~advances ~max_rare_candies =
   | Caught { slot; reading } ->
       Ok (identify g s ~estimate ~max_rare_candies ~slot reading)
 
-let run g s model ~advances ~max_rare_candies =
-  g.walk_to_pond ();
+let from_pond g s model ~advances ~max_rare_candies =
   g.rng_wait ();
   if not (g.sweet_scent ()) then Error "Sweet Scent failed"
   else after_scent g s model ~advances ~max_rare_candies
+
+let run g s model ~advances ~max_rare_candies =
+  if not (g.walk_to_pond ()) then Ok (Retry "Failed to detect surf dialog")
+  else from_pond g s model ~advances ~max_rare_candies

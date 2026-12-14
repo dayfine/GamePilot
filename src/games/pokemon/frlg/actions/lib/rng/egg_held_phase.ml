@@ -135,7 +135,9 @@ let identify g state ~target_seed =
   match g.identify_seed () with
   | Error _ as e -> e
   | Ok Id.Shiny -> Ok (Pond_shiny, state)
-  | Ok (Id.Retry why) -> Ok (Seed_unknown why, state)
+  | Ok (Id.Retry why) ->
+      g.log ("Egg RNG held seed ID: " ^ why ^ "; resetting.");
+      Ok (Seed_unknown why, state)
   | Ok Id.No_match ->
       let state = { state with failed_searches = state.failed_searches + 1 } in
       Ok (Seed_unknown "no wild RNG match", state)

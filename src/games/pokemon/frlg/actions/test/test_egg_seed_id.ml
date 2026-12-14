@@ -31,11 +31,15 @@ let caught =
     { slot = 5; reading = { species = Some "wooper"; observation = obs 20 } }
 
 (* [candy_ok] says, candy by candy, whether it worked. *)
-let fake ?(catch = caught) ?(scent = true) ?(candy_ok = fun _ -> true) calls =
+let fake ?(catch = caught) ?(surfed = true) ?(scent = true)
+    ?(candy_ok = fun _ -> true) calls =
   let candies = ref 0 in
   let note c = calls := c :: !calls in
   ({
-     walk_to_pond = (fun () -> note "walk");
+     walk_to_pond =
+       (fun () ->
+         note "walk";
+         surfed);
      rng_wait = (fun () -> note "wait");
      sweet_scent =
        (fun () ->
@@ -126,14 +130,19 @@ let test_candies () =
   | _ -> check "failed candy decides" false
 
 let test_ends () =
-  let run ?catch ?scent first =
+  let run ?catch ?surfed ?scent first =
     Id.run
-      (fake ?catch ?scent (ref []))
+      (fake ?catch ?surfed ?scent (ref []))
       (search first (ref []))
       switch ~advances:500 ~max_rare_candies:5
   in
   check "no hits: no match" (run [] = Ok Id.No_match);
-  check "no battle: error" (Result.is_error (run ~catch:Id.No_battle []));
+  (match run ~catch:Id.No_battle [] with
+  | Ok (Id.Retry _) -> ()
+  | _ -> check "no battle: retry" false);
+  (match run ~surfed:false [] with
+  | Ok (Id.Retry "Failed to detect surf dialog") -> ()
+  | _ -> check "no surf: retry" false);
   check "no scent: error" (Result.is_error (run ~scent:false []));
   check "a shiny stops" (run ~catch:Id.Shiny_wild [] = Ok Id.Shiny);
   check "not caught: retry"

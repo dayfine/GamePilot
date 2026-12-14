@@ -4,7 +4,8 @@
     [catch_wild_for_seed_id], [refine_calibration_with_rare_candy]
     ([PokemonFRLG_RngLoopRoutines.cpp]) and [get_wild_search_results]
     ([PokemonFRLG_RngCalibration.cpp]). Differs: GamePilot's catch, a cycled
-    wait, candied hits narrowed, the wild history the caller's (see the .ml). *)
+    wait, candied hits narrowed, the wild history the caller's, and a missed
+    Surf or no battle resets where the fork stops (see the .ml). *)
 
 module MS := Frlg_rng.Rng_miss_search
 
@@ -16,13 +17,14 @@ type catch_end =
   | Caught of { slot : int; reading : reading }
       (** In the party at [slot] (from 1), its Summary read. *)
   | Shiny_wild  (** The pond's Pokémon is shiny: the fork's [shiny] outcome. *)
-  | No_battle  (** Sweet Scent started no battle within its time. *)
+  | No_battle
+      (** Sweet Scent started no battle within its time: the attempt resets. *)
   | Not_caught of string  (** The fork's [failed]: the attempt resets. *)
 
 type game_steps = {
-  walk_to_pond : unit -> unit;
-      (** To the shore and onto the water; a missed Surf question is logged and
-          the fork goes on. *)
+  walk_to_pond : unit -> bool;
+      (** To the shore and onto the water; [false] when no Surf question showed.
+      *)
   rng_wait : unit -> unit;  (** The wait before Sweet Scent. *)
   sweet_scent : unit -> bool;
       (** {!Sweet_scent_use.use}; [false] after its retries. *)
@@ -51,7 +53,8 @@ type outcome =
       (** The nearest hit's seed, and every hit left after the candies (the
           fork's [search_hits], for the wild calibration history). *)
   | Shiny  (** A shiny at the pond: the run stops for it. *)
-  | Retry of string  (** The catch failed: reset and try again. *)
+  | Retry of string
+      (** No Surf, no battle, or the catch failed: reset and try again. *)
   | No_match
       (** No state shows the catch: reset; the fork's [failed_searches]. *)
 
@@ -79,5 +82,5 @@ val run :
   max_rare_candies:int ->
   (outcome, string) result
 (** One seed ID from the Day Care's door ([advances] the target's, the fork's
-    [HELD_ADVANCES]). An error when Sweet Scent failed or no battle came, as the
-    fork stops there. *)
+    [HELD_ADVANCES]). An error when Sweet Scent itself failed; a missed Surf or
+    no battle is a {!Retry}. *)
