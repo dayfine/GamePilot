@@ -24,12 +24,15 @@ val default_path : unit -> string
 
 val to_json : store -> Yojson.Safe.t
 (** Encodes a calibration {!store} as version 3 JSON: version 2 with each
-    console's ["miss_history"] and ["landing_parity"], when it has them. *)
+    console's ["miss_history"], ["landing_parity"] and ["locations"]
+    ({!Location_calibration.map_to_json}), when it has them. A version 3 reader
+    that predates ["locations"] ignores it. *)
 
 val of_json : Yojson.Safe.t -> (store, string) result
-(** Decodes a version 3 calibration {!store} (["miss_history"] and
-    ["landing_parity"] optional), a version 2 one (no miss history), or a
-    version 1 one with each console's ["ingame_offset"] under {!Wild}. *)
+(** Decodes a version 3 calibration {!store} (["miss_history"],
+    ["landing_parity"] and ["locations"] optional), a version 2 one (no miss
+    history), or a version 1 one with each console's ["ingame_offset"] under
+    {!Wild}. *)
 
 val find : store -> console_id:string -> entry option
 (** Looks up [console_id] in [store] (after trimming whitespace). *)
@@ -70,6 +73,7 @@ val record_timing_miss :
   console_id:string ->
   ?updated_at:string ->
   ?miss:Rng_miss_history.miss ->
+  ?location:string ->
   now_s:float ->
   press_sequence ->
   boot_delta_ms:int ->
@@ -77,28 +81,30 @@ val record_timing_miss :
   unit ->
   (entry, string) result
 (** Loads [path], refines [console_id]'s entry with {!refine_timing} for
-    [sequence] (adding [miss] to its history), persists the updated store, and
-    returns the refined {!entry}. *)
+    [sequence] (at [location] when given; adding [miss] to its history),
+    persists the updated store, and returns the refined {!entry}. *)
 
 val record_csf :
   ?path:string ->
   console_id:string ->
   ?updated_at:string ->
+  ?location:string ->
   press_sequence ->
   float ->
   (entry, string) result
-(** Loads [path], sets [console_id]'s CSF offset for [sequence], persists the
-    store and returns the updated {!entry}: a restart keeps the half-frame bump
-    of the rolling calibration (only the whole in-game total was kept before).
-*)
+(** Loads [path], sets [console_id]'s CSF offset for [sequence] (at [location]
+    when given), persists the store and returns the updated {!entry}: a restart
+    keeps the half-frame bump of the rolling calibration (only the whole in-game
+    total was kept before). *)
 
 val record_landing :
   ?path:string ->
   console_id:string ->
+  ?location:string ->
   press_sequence ->
   aimed:int ->
   landed:int ->
   (entry, string) result
 (** Loads [path], adds a miss aimed at advance [aimed] that landed on [landed]
-    to [console_id]'s landing record for [sequence] ({!observe_landing}),
-    persists the store and returns the updated {!entry}. *)
+    to [console_id]'s landing record for [sequence] (at [location] when given;
+    {!observe_landing}), persists the store and returns the updated {!entry}. *)

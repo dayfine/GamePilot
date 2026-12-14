@@ -86,3 +86,8 @@
  (libraries ounit2 matchers gamepilot.frlg_rng)
  (preprocess
   (pps ppx_test_matcher)))
+
+(test
+ (name test_location_calibration)
+ (modules test_location_calibration)
+ (libraries ounit2 matchers yojson gamepilot.frlg_rng))

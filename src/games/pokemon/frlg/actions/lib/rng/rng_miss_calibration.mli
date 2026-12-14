@@ -48,6 +48,11 @@ type persistence = {
   press_sequence : Frlg_rng.Switch_rng_calibration.press_sequence;
       (** The presses the attempt timed, whose in-game offset the corrections
           update; the console's boot offset is shared. *)
+  location : string option;
+      (** Where the presses were timed, when their wait depends on the map (a
+          wild run's encounter table): its calibration is the location's own
+          ({!Frlg_rng.Location_calibration}), offsets falling back to the
+          sequence's until it learns some; [None]: the sequence's. *)
   saved_entry : Frlg_rng.Switch_rng_calibration.entry option;
       (** The console's calibration as the run loaded it; [None] when it has
           none. The run starts from its CSF offset ({!saved_csf}) and its misses

@@ -10,6 +10,7 @@ type entry = {
   csf_offsets : (press_sequence * float) list;
   miss_history : (press_sequence * Rng_miss_history.t) list;
   landing_parities : (press_sequence * Landing_parity.t) list;
+  locations : ((press_sequence * string) * Location_calibration.t) list;
   updated_at : string;
 }
 
@@ -30,8 +31,41 @@ let empty_entry =
     csf_offsets = [];
     miss_history = [];
     landing_parities = [];
+    locations = [];
     updated_at = "";
   }
+
+(* [sequence]'s calibration at [location] ([empty] when it has none). *)
+let located entry sequence location =
+  List.assoc_opt (sequence, location) entry.locations
+  |> Option.value ~default:Location_calibration.empty
+
+let sequence_rank s =
+  let rec go i = function
+    | [] -> i
+    | x :: rest -> if x = s then i else go (i + 1) rest
+  in
+  go 0 Press_sequence.all
+
+let compare_location ((s, l), _) ((s', l'), _) =
+  match compare (sequence_rank s) (sequence_rank s') with
+  | 0 -> String.compare l l'
+  | c -> c
+
+(* [entry] with [sequence]'s calibration at [location] changed by [f], removed
+   when empty, in {!Press_sequence.all} then location order. *)
+let update_located entry sequence location f =
+  let key = (sequence, location) in
+  let changed = f (located entry sequence location) in
+  let others = List.remove_assoc key entry.locations in
+  let kept =
+    if Location_calibration.is_empty changed then others
+    else (key, changed) :: others
+  in
+  { entry with locations = List.sort compare_location kept }
+
+let with_location entry sequence location c =
+  update_located entry sequence location (fun _ -> c)
 
 (* [sequence]'s value in [values], else the one it starts from's. *)
 let learned values sequence =
@@ -41,8 +75,16 @@ let learned values sequence =
           List.assoc_opt s values)
   | v -> v
 
-let ingame_offset entry sequence =
+let sequence_ingame_offset entry sequence =
   Option.value (learned entry.ingame_offsets sequence) ~default:0
+
+(* The location's own value, else the sequence's console-wide one. *)
+let ingame_offset ?location entry sequence =
+  let own =
+    Option.bind location (fun l ->
+        (located entry sequence l).Location_calibration.ingame_offset)
+  in
+  match own with Some n -> n | None -> sequence_ingame_offset entry sequence
 
 (* [offsets] with [sequence]'s set to [value], in {!Press_sequence.all} order. *)
 let with_offset offsets sequence value =
@@ -53,25 +95,48 @@ let with_offset offsets sequence value =
     (fun s -> Option.map (fun o -> (s, o)) (offset_of s))
     Press_sequence.all
 
-let with_ingame_offset entry sequence offset =
-  {
-    entry with
-    ingame_offsets = with_offset entry.ingame_offsets sequence offset;
-  }
+let with_ingame_offset ?location entry sequence offset =
+  match location with
+  | Some l ->
+      update_located entry sequence l (fun c ->
+          { c with ingame_offset = Some offset })
+  | None ->
+      {
+        entry with
+        ingame_offsets = with_offset entry.ingame_offsets sequence offset;
+      }
 
-let csf_offset entry sequence = learned entry.csf_offsets sequence
+(* A location that learned its own in-game offset keeps its own CSF offset
+   (none: the offset's parity); one that learned nothing takes the sequence's
+   pair. *)
+let csf_offset ?location entry sequence =
+  match Option.map (located entry sequence) location with
+  | Some { csf_offset = Some c; _ } -> Some c
+  | Some { ingame_offset = Some _; _ } -> None
+  | _ -> learned entry.csf_offsets sequence
 
-let with_csf_offset entry sequence csf =
-  { entry with csf_offsets = with_offset entry.csf_offsets sequence csf }
+let with_csf_offset ?location entry sequence csf =
+  match location with
+  | Some l ->
+      update_located entry sequence l (fun c ->
+          { c with csf_offset = Some csf })
+  | None ->
+      { entry with csf_offsets = with_offset entry.csf_offsets sequence csf }
 
 (* Exactly [sequence]'s: a sequence that starts from another learns its own
    offset at its first miss, so the other's misses do not describe it. *)
-let miss_history ~now_s entry sequence =
-  match List.assoc_opt sequence entry.miss_history with
-  | None -> []
-  | Some history -> Rng_miss_history.fresh ~now_s history
+let sequence_miss_history entry sequence =
+  Option.value (List.assoc_opt sequence entry.miss_history) ~default:[]
 
-let with_miss_history entry sequence history =
+(* A location's own misses only, as a sequence's: the console-wide misses were
+   timed against another offset. *)
+let miss_history ?location ~now_s entry sequence =
+  (match location with
+  | Some l -> (located entry sequence l).miss_history
+  | None -> sequence_miss_history entry sequence)
+  |> Rng_miss_history.fresh ~now_s
+
+let with_sequence_miss_history entry sequence history =
   let others = List.filter (fun (s, _) -> s <> sequence) entry.miss_history in
   let kept = if history = [] then others else (sequence, history) :: others in
   {
@@ -82,13 +147,22 @@ let with_miss_history entry sequence history =
         Press_sequence.all;
   }
 
-let landing_parity entry sequence =
-  List.assoc_opt sequence entry.landing_parities
+let with_miss_history ?location entry sequence history =
+  match location with
+  | Some l ->
+      update_located entry sequence l (fun c ->
+          { c with miss_history = history })
+  | None -> with_sequence_miss_history entry sequence history
 
-let locked_parity entry sequence =
-  Landing_parity.locked (landing_parity entry sequence)
+let landing_parity ?location entry sequence =
+  match location with
+  | Some l -> (located entry sequence l).landing_parity
+  | None -> List.assoc_opt sequence entry.landing_parities
 
-let with_landing_parity entry sequence record =
+let locked_parity ?location entry sequence =
+  Landing_parity.locked (landing_parity ?location entry sequence)
+
+let with_sequence_landing_parity entry sequence record =
   let others = List.remove_assoc sequence entry.landing_parities in
   let kept =
     Option.fold ~none:others ~some:(fun r -> (sequence, r) :: others) record
@@ -101,12 +175,22 @@ let with_landing_parity entry sequence record =
         Press_sequence.all;
   }
 
-let observe_landing entry sequence ~aimed ~landed =
-  Landing_parity.observe (landing_parity entry sequence) ~aimed ~landed
-  |> with_landing_parity entry sequence
+let with_landing_parity ?location entry sequence record =
+  match location with
+  | Some l ->
+      update_located entry sequence l (fun c ->
+          { c with landing_parity = record })
+  | None -> with_sequence_landing_parity entry sequence record
 
-let shift_ingame_offset entry sequence delta =
-  with_ingame_offset entry sequence (ingame_offset entry sequence + delta)
+let observe_landing ?location entry sequence ~aimed ~landed =
+  Landing_parity.observe
+    (landing_parity ?location entry sequence)
+    ~aimed ~landed
+  |> with_landing_parity ?location entry sequence
+
+let shift_ingame_offset ?location entry sequence delta =
+  with_ingame_offset ?location entry sequence
+    (ingame_offset ?location entry sequence + delta)
 
 let refine_offset ?updated_at sequence entry obs =
   let seed_delta = obs.observed_seed - obs.target_seed in
@@ -120,20 +204,20 @@ let refine_offset ?updated_at sequence entry obs =
 
 (* [miss] joins [sequence]'s history at the offsets the attempt used, before
    the deltas move them. *)
-let add_miss ~now_s sequence entry = function
+let add_miss ?location ~now_s sequence entry = function
   | None -> entry
   | Some (miss : Rng_miss_history.miss) ->
       Rng_miss_history.add ~now_s ~boot_offset_ms:entry.boot_offset_ms
-        ~ingame_offset:(ingame_offset entry sequence)
+        ~ingame_offset:(ingame_offset ?location entry sequence)
         miss
-        (miss_history ~now_s entry sequence)
-      |> with_miss_history entry sequence
+        (miss_history ?location ~now_s entry sequence)
+      |> with_miss_history ?location entry sequence
 
-let refine_timing ?updated_at ?miss ~now_s sequence entry ~boot_delta_ms
-    ~ingame_delta =
+let refine_timing ?updated_at ?miss ?location ~now_s sequence entry
+    ~boot_delta_ms ~ingame_delta =
   let updated_at = Option.value updated_at ~default:entry.updated_at in
-  let entry = add_miss ~now_s sequence entry miss in
-  shift_ingame_offset
+  let entry = add_miss ?location ~now_s sequence entry miss in
+  shift_ingame_offset ?location
     {
       entry with
       boot_offset_ms = entry.boot_offset_ms + boot_delta_ms;
@@ -141,7 +225,7 @@ let refine_timing ?updated_at ?miss ~now_s sequence entry ~boot_delta_ms
     }
     sequence ingame_delta
 
-let to_calibrations sequence entry =
+let to_calibrations ?location sequence entry =
   let seed_offset =
     if entry.boot_offset_ms = 0 then 0.0
     else
@@ -152,5 +236,5 @@ let to_calibrations sequence entry =
   {
     Rng_timings.no_calibrations with
     seed_offset;
-    ingame_offset = float_of_int (ingame_offset entry sequence);
+    ingame_offset = float_of_int (ingame_offset ?location entry sequence);
   }

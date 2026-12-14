@@ -44,13 +44,14 @@ let no_console =
 
 (* The plan with the console's calibration applied, and where a miss's
    correction is saved: the console's entry, under the plan's press sequence. *)
-let console_calibration ~apply ~press_sequence plan console_id =
+let console_calibration ~apply ~press_sequence ?location plan console_id =
   let now_s = Frlg_rng.Switch_rng_calibration.wall_clock_s () in
   let persistence saved_entry =
     {
       Rng_miss_calibration.path = None;
       console_id;
       press_sequence;
+      location;
       saved_entry;
       now_s;
     }
@@ -65,12 +66,13 @@ let console_calibration ~apply ~press_sequence plan console_id =
 
 (* On the "switch" frame model, the run's console's calibration; the run must
    know its console. *)
-let apply_switch_calibration t ~frame_model ~apply ~press_sequence plan =
+let apply_switch_calibration t ~frame_model ~apply ~press_sequence ?location
+    plan =
   match (frame_model, t.config.console_id) with
   | "switch", None ->
       Error (Failure.cause ~repeats:true "no_console" no_console)
   | "switch", Some console_id ->
-      console_calibration ~apply ~press_sequence plan console_id
+      console_calibration ~apply ~press_sequence ?location plan console_id
   | _ -> Ok (plan, None)
 
 let load_wild_rng_fallback options =
@@ -94,7 +96,7 @@ let shiny_wild_rng t options args =
       ~press_sequence:
         (Frlg_rng.Press_sequence.wild
            ~super_rod:(plan.encounter_method = Super_rod))
-      plan
+      ~location:plan.location plan
   in
   Menu_input.run (run_wild_rng t ?persistence plan)
 

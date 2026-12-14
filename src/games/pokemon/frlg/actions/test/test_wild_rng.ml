@@ -360,6 +360,7 @@ let policy_decoding =
             csf_offsets = [];
             miss_history = [];
             landing_parities = [];
+            locations = [];
             updated_at = "2026-11-27T00:00:00Z";
           }
         in

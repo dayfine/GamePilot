@@ -54,25 +54,27 @@ type persistence = {
   path : string option;
   console_id : string;
   press_sequence : R.Switch_rng_calibration.press_sequence;
+  location : string option;
   saved_entry : R.Switch_rng_calibration.entry option;
   now_s : float;
 }
 
-let saved_csf p =
-  Option.bind p (fun p ->
-      Option.bind p.saved_entry (fun e ->
-          R.Switch_rng_calibration.csf_offset e p.press_sequence))
+let saved_csf = function
+  | Some ({ saved_entry = Some e; location; _ } as p) ->
+      R.Switch_rng_calibration.csf_offset ?location e p.press_sequence
+  | _ -> None
 
 (* The saved misses as this run's window: the run's offsets are the plan's base
    ones plus the saved entry's, and the history is in the entry's terms. *)
 let carried_calibrator persistence ~used_boot_offset_ms ~used_ingame_offset =
   let module C = R.Switch_rng_calibration in
   match persistence with
-  | Some { saved_entry = Some e; press_sequence; now_s; _ } ->
-      C.miss_history ~now_s e press_sequence
+  | Some { saved_entry = Some e; press_sequence; location; now_s; _ } ->
+      let saved_ingame = C.ingame_offset ?location e press_sequence in
+      C.miss_history ?location ~now_s e press_sequence
       |> R.Rng_miss_history.window
            ~boot_base_ms:(used_boot_offset_ms - e.boot_offset_ms)
-           ~ingame_base:(used_ingame_offset - C.ingame_offset e press_sequence)
+           ~ingame_base:(used_ingame_offset - saved_ingame)
       |> R.Rolling_calibrator.carry R.Rolling_calibrator.empty
            ~origin_boot_offset_ms:used_boot_offset_ms
            ~origin_ingame_offset:used_ingame_offset
@@ -91,14 +93,15 @@ let warn ~log ~label = function
 
 let persist_miss ~log ~label p ~boot_delta_ms ~ingame_delta miss =
   R.Switch_rng_calibration.record_timing_miss ?path:p.path
-    ~console_id:p.console_id ~miss ~now_s:p.now_s p.press_sequence
-    ~boot_delta_ms ~ingame_delta ()
+    ~console_id:p.console_id ~miss ?location:p.location ~now_s:p.now_s
+    p.press_sequence ~boot_delta_ms ~ingame_delta ()
   |> warn ~log ~label
 
 let persist_csf ~log ~label persistence csf =
   Option.iter
-    (fun { path; console_id; press_sequence; _ } ->
-      R.Switch_rng_calibration.record_csf ?path ~console_id press_sequence csf
+    (fun { path; console_id; press_sequence; location; _ } ->
+      R.Switch_rng_calibration.record_csf ?path ~console_id ?location
+        press_sequence csf
       |> warn ~log ~label)
     persistence
 
@@ -174,22 +177,27 @@ let persist_landing ~log ~label persistence hits =
   match (persistence, landing hits) with
   | Some p, Some (aimed, landed) ->
       R.Switch_rng_calibration.record_landing ?path:p.path
-        ~console_id:p.console_id p.press_sequence ~aimed ~landed
+        ~console_id:p.console_id ?location:p.location p.press_sequence ~aimed
+        ~landed
       |> warn ~log ~label
   | _ -> ()
 
 (* The console's saved file, not the run's start: a miss this run may have
    locked or freed the parity. *)
+let current_entry p =
+  match
+    R.Switch_rng_calibration.load_console ?path:p.path ~console_id:p.console_id
+      ()
+  with
+  | Ok e -> e
+  | Error _ -> p.saved_entry
+
+let parity_of p e =
+  R.Switch_rng_calibration.locked_parity ?location:p.location e p.press_sequence
+
 let locked_parity = function
   | None -> None
-  | Some p ->
-      let module C = R.Switch_rng_calibration in
-      let entry =
-        match C.load_console ?path:p.path ~console_id:p.console_id () with
-        | Ok e -> e
-        | Error _ -> p.saved_entry
-      in
-      Option.bind entry (fun e -> C.locked_parity e p.press_sequence)
+  | Some p -> Option.bind (current_entry p) (parity_of p)
 
 (* Every hit joins the offset scores; the next offsets are their best. The
    landing joins the console's parity record (GamePilot's own, see

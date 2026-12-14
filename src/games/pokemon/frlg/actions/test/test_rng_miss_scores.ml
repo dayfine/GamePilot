@@ -71,7 +71,7 @@ let miss_obs ?(level = 50) ~with_stats () =
     stats = (if with_stats then Some stats else None);
   }
 
-let calibrate ~logs ~cal_path calibrator obs =
+let calibrate ?location ~logs ~cal_path calibrator obs =
   Rng_miss_calibration.report_and_calibrate
     ~log:(fun s -> logs := s :: !logs)
     ~label:"Static RNG" ~species:"zapdos" ~encounter:Method1 ~target
@@ -80,6 +80,7 @@ let calibrate ~logs ~cal_path calibrator obs =
         path = Some cal_path;
         console_id = "console-b";
         press_sequence = Static_talk;
+        location;
         saved_entry = None;
         now_s = 0.0;
       }
@@ -133,6 +134,34 @@ let test_ambiguous_then_exact () =
     (first.ingame_offset - 15)
     (R.Switch_rng_calibration.ingame_offset persisted Static_talk);
   ignore cal;
+  Sys.remove cal_path
+
+(* A run timed at a location saves the miss and the offset there, and leaves
+   the sequence's console-wide ones alone. *)
+let test_located_miss () =
+  let cal_path = Filename.temp_file "gp_scores_loc_" ".json" in
+  Sys.remove cal_path;
+  let logs = ref [] in
+  let location = "victory_road_2f" in
+  let _cal, est =
+    calibrate ~location ~logs ~cal_path RC.empty (miss_obs ~with_stats:true ())
+  in
+  let est = Option.get est in
+  let persisted =
+    Option.get
+      (Result.get_ok
+         (R.Switch_rng_calibration.load_console ~path:cal_path
+            ~console_id:"console-b" ()))
+  in
+  let module C = R.Switch_rng_calibration in
+  check_eq ~show:string_of_int "one miss at the location" 1
+    (List.length (C.miss_history ~location ~now_s:0.0 persisted Static_talk));
+  check_eq ~show:string_of_int "none console-wide" 0
+    (List.length (C.miss_history ~now_s:0.0 persisted Static_talk));
+  check_eq ~show:string_of_int "the location's in-game offset" est.ingame_offset
+    (C.ingame_offset ~location persisted Static_talk);
+  check_eq ~show:string_of_bool "no console-wide in-game offset" true
+    (persisted.ingame_offsets = []);
   Sys.remove cal_path
 
 (* Fake candies: [used] counts them; [ok] says whether one works; the reading
@@ -274,6 +303,7 @@ let test_no_separating_level_stops () =
 
 let () =
   test_ambiguous_then_exact ();
+  test_located_miss ();
   test_no_separating_level_stops ();
   test_candy_decides ();
   test_last_candy_forces ();

@@ -55,6 +55,7 @@ let test_decode () =
           csf_offsets = [];
           miss_history = [];
           landing_parities = [];
+          locations = [];
           updated_at = "2026-11-27T00:00:00Z";
         }
       in
@@ -432,6 +433,7 @@ let test_miss_calibration () =
           path = Some cal_path;
           console_id = "console-b";
           press_sequence = Gift;
+          location = None;
           saved_entry = None;
           now_s = 0.0;
         }

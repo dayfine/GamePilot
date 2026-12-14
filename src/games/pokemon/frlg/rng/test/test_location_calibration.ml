@@ -1,0 +1,168 @@
+(* Per-location calibration (Location_calibration in Switch_calibration_entry
+   and the version 3 file's "locations"): Sweet Scent at Victory Road 2F lands
+   near -22 on console B, outdoor routes near -11, so the "wild" sequence keeps
+   each location's in-game offset, CSF offset, misses and landing record apart;
+   a location that learned nothing falls back to the plain "wild" entry, as an
+   old file's. *)
+
+open OUnit2
+open Matchers
+open Frlg_rng
+module C = Switch_rng_calibration
+module H = Rng_miss_history
+
+let now_s = 1_765_400_000.0
+let vr = "victory_road_2f"
+let route = "route_10"
+
+(* An old file's console: one plain "wild" offset learned outdoors. *)
+let outdoor : C.entry =
+  {
+    C.empty_entry with
+    boot_offset_ms = 754;
+    ingame_offsets = [ (Wild, -11) ];
+    csf_offsets = [ (Wild, 1.0) ];
+    miss_history =
+      [
+        ( Wild,
+          [
+            {
+              H.boot_offset_ms = 754.0;
+              ingame_offset = -11;
+              recorded_at_s = now_s;
+              candidates = [];
+            };
+          ] );
+      ];
+  }
+
+let miss ingame_shift : H.miss =
+  {
+    boot_shift_ms = 0.0;
+    ingame_shift;
+    candidate_shifts = [ (0.0, ingame_shift) ];
+    window_size = 1;
+  }
+
+(* Victory Road's first miss: aimed with the plain -11, landed 11 late. *)
+let after_vr_miss =
+  C.refine_timing ~miss:(miss (-11)) ~location:vr ~now_s Wild outdoor
+    ~boot_delta_ms:0 ~ingame_delta:(-11)
+
+let show_int = string_of_int
+
+let lookup_tests =
+  [
+    ( "a location with nothing learned reads the plain wild offset" >:: fun _ ->
+      assert_that
+        (C.ingame_offset ~location:vr outdoor Wild)
+        (equal_to ~printer:show_int (-11)) );
+    ( "and the plain wild CSF offset with it" >:: fun _ ->
+      assert_that
+        (C.csf_offset ~location:vr outdoor Wild)
+        (is_some_and (float_equal 1.0)) );
+    ( "but never the plain wild misses" >:: fun _ ->
+      assert_that (C.miss_history ~location:vr ~now_s outdoor Wild) is_empty );
+    ( "the first miss there sets the location's own offset" >:: fun _ ->
+      assert_that
+        (C.ingame_offset ~location:vr after_vr_miss Wild)
+        (equal_to ~printer:show_int (-22)) );
+    ( "and leaves the plain wild offset and misses alone" >:: fun _ ->
+      assert_that
+        ( C.ingame_offset after_vr_miss Wild,
+          C.miss_history ~now_s after_vr_miss Wild )
+        (equal_to (-11, C.miss_history ~now_s outdoor Wild)) );
+    ( "the miss joins the location's history at the offset it used" >:: fun _ ->
+      assert_that
+        (C.miss_history ~location:vr ~now_s after_vr_miss Wild
+        |> List.map (fun (s : H.sample) -> s.ingame_offset))
+        (equal_to [ -22 ]) );
+    ( "another location still reads the plain wild offset" >:: fun _ ->
+      assert_that
+        (C.ingame_offset ~location:route after_vr_miss Wild)
+        (equal_to ~printer:show_int (-11)) );
+    ( "a location with its own offset and no CSF starts from its parity"
+    >:: fun _ ->
+      assert_that (C.csf_offset ~location:vr after_vr_miss Wild) is_none );
+    ( "its CSF offset is its own once saved" >:: fun _ ->
+      let e = C.with_csf_offset ~location:vr after_vr_miss Wild 0.5 in
+      assert_that
+        (C.csf_offset ~location:vr e Wild, C.csf_offset e Wild)
+        (equal_to (Some 0.5, Some 1.0)) );
+    ( "landing records are per location" >:: fun _ ->
+      let e =
+        C.observe_landing ~location:vr after_vr_miss Wild ~aimed:101 ~landed:100
+      in
+      assert_that
+        ( Option.is_some (C.landing_parity ~location:vr e Wild),
+          C.landing_parity e Wild )
+        (equal_to (true, None)) );
+    ( "to_calibrations reads the location's offset" >:: fun _ ->
+      assert_that
+        (C.to_calibrations ~location:vr Wild after_vr_miss).ingame_offset
+        (float_equal (-22.0)) );
+  ]
+
+let with_temp_path f =
+  let dir = Filename.temp_file "gp_location_cal_" "" in
+  Sys.remove dir;
+  Sys.mkdir dir 0o755;
+  let path = Filename.concat dir "cal.json" in
+  Fun.protect
+    ~finally:(fun () ->
+      if Sys.file_exists path then Sys.remove path;
+      Sys.rmdir dir)
+    (fun () -> f path)
+
+let file_tests =
+  [
+    ( "locations round-trip through the version 3 file" >:: fun _ ->
+      let store = C.upsert [] ~console_id:"console-b" after_vr_miss in
+      assert_that
+        (C.of_json (C.to_json store))
+        (is_ok_and_holds (equal_to store)) );
+    ( "an entry with no locations writes no locations field" >:: fun _ ->
+      match C.to_json [ ("console-b", outdoor) ] with
+      | `Assoc [ _; ("consoles", `Assoc [ (_, `Assoc fields) ]) ] ->
+          assert_that (List.mem_assoc "locations" fields) (equal_to false)
+      | _ -> assert_failure "unexpected shape" );
+    ( "a file's location entry is read under its sequence" >:: fun _ ->
+      let j =
+        Yojson.Safe.from_string
+          {|{"version": 3, "consoles": {"console-b": {"boot_offset_ms": 754,
+            "seed_shift": 0, "ingame_offsets": {"wild": -11},
+            "locations": {"wild": {"victory_road_2f": {"ingame_offset": -22}}},
+            "updated_at": ""}}}|}
+      in
+      match C.of_json j with
+      | Ok [ (_, e) ] ->
+          assert_that
+            (C.ingame_offset ~location:vr e Wild, C.ingame_offset e Wild)
+            (equal_to (-22, -11))
+      | _ -> assert_failure "did not decode" );
+    ( "a bad location value is an error naming it" >:: fun _ ->
+      let j =
+        Yojson.Safe.from_string
+          {|{"version": 3, "consoles": {"b": {"boot_offset_ms": 0,
+            "seed_shift": 0, "ingame_offsets": {},
+            "locations": {"wild": {"victory_road_2f": {"ingame_offset": "x"}}},
+            "updated_at": ""}}}|}
+      in
+      assert_that (C.of_json j)
+        (is_error_and_holds
+           (equal_to
+              "consoles.b.locations.wild.victory_road_2f.ingame_offset must be \
+               an integer")) );
+    ( "record_timing_miss at a location saves the location's entry" >:: fun _ ->
+      with_temp_path (fun path ->
+          ignore (C.save ~path [ ("console-b", outdoor) ]);
+          ignore
+            (C.record_timing_miss ~path ~console_id:"console-b"
+               ~miss:(miss (-11)) ~location:vr ~now_s Wild ~boot_delta_ms:0
+               ~ingame_delta:(-11) ());
+          assert_that
+            (C.load_console ~path ~console_id:"console-b" ())
+            (is_ok_and_holds (is_some_and (equal_to after_vr_miss)))) );
+  ]
+
+let () = run_test_tt_main ("location_calibration" >::: lookup_tests @ file_tests)
