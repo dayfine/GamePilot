@@ -13,18 +13,9 @@ let ignoring_args play _event _args = play ()
 
 let is_walk_or_talk (event : Sv_engine.Plan.event) =
   match event.kind with
-  | Game
-      ( Walk _ | Glide _ | Press_button _ | Mash_button _
-      | Mash_until_overworld _ | Open_menu | Ensure_overworld | Dismount
-      | Trainer_battle _ | Titan_battle _ | Olive_roll | Esp_training
-      | Star_barrage _ | Fly _ | Fly_to_overlapping_flypoint | Remember_moves _
-      | Lead_with _ | Party_check _ | Mash_until_white_triangle _
-      | Mash_until_prompt _ | Talk_refusing_choice _ | Mart _ | Box_deposit _
-      | Box_withdraw _ ) ->
-      true
-  | Talk -> true
-  | Save | Answer _ | Scene | Named_action _ | Branch _ | Game Opening_movie ->
-      false
+  | Game Opening_movie -> false
+  | Game _ | Talk -> true
+  | _ -> false
 
 let walks_and_talks (c : Sv_engine.Plan.checkpoint) =
   List.exists is_walk_or_talk c.events
