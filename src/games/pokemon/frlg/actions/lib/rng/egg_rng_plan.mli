@@ -10,8 +10,8 @@ type phase =
       (** Across the Day Care lady's counter just after the drop-off: 254 steps
           on {!Daycare_step_route}, and the plan saves. *)
   | Held
-      (** That save, one step short of the egg roll: the timed step left from
-          (28, 23) makes the egg; the plan rides to the man and saves. *)
+      (** That save, one step short of the egg roll: the timed step up from (28,
+          23) makes the egg; the plan rides to the man and saves. *)
   | Pickup  (** The save holds that egg: the timed talk takes it, then hatch. *)
 
 type plan = {

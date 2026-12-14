@@ -31,16 +31,7 @@ let test_legs () =
   check "lap comes back" (R.ends_at corner R.lap = corner);
   check "lap corners"
     (ends corner R.lap
-    = [
-        (18, 14);
-        (18, 16);
-        (28, 16);
-        (28, 23);
-        (17, 23);
-        (17, 21);
-        (9, 21);
-        (9, 14);
-      ]);
+    = [ (18, 14); (18, 16); (28, 16); (28, 23); (28, 15); (9, 15); (9, 14) ]);
   check "all outside legs to a wall"
     (List.for_all (fun (l : R.leg) -> l.to_wall) (R.door_legs @ R.lap))
 
@@ -54,8 +45,8 @@ let test_route () =
       check "254" (R.steps moves = 254);
       let rides = ride_legs moves in
       check "ends at (28, 23)" (R.ends_at door rides = (28, 23));
-      check "roll leg to the Center's wall"
-        (R.ends_at (28, 23) [ R.roll_leg ] = (17, 23));
+      check "roll leg up to row 15"
+        (R.ends_at (28, 23) [ R.roll_leg ] = (28, 15));
       check "last leg south"
         ((List.nth rides (List.length rides - 1)).direction = South);
       check "house first, then the bike"
@@ -70,7 +61,7 @@ let test_route () =
           check "ride on: 2324" (R.steps on = 2578 - 254);
           check "ride on from (28, 23) to the corner"
             (R.ends_at (28, 23) (ride_legs on) = corner);
-          check "first leg west" ((List.hd (ride_legs on)).direction = West)
+          check "first leg north" ((List.hd (ride_legs on)).direction = North)
       | Error e -> check e false);
       check "45 laps back at the corner"
         (match laps with

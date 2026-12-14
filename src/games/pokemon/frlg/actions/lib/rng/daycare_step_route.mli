@@ -34,11 +34,11 @@ val house_steps : int
 
 val door_legs : leg list
 (** From below the door (12, 14) round to the loop's corner (9, 14): east 6, the
-    loop's last seven legs: 53 steps. *)
+    loop's last six legs: 53 steps. *)
 
 val lap : leg list
-(** The loop from (9, 14) back to it: east 9, south 2, east 10, south 7, west
-    11, north 2, west 8, north 7: 56 steps. *)
+(** The loop from (9, 14) back to it: east 9, south 2, east 10, south 7, north
+    8, west 19, north 1: 56 steps. *)
 
 val prep_steps : int
 (** 254: one short of the egg roll at the second parent's 255th step. *)
@@ -54,7 +54,7 @@ val route : steps:int -> (move list, string) result
 
 val route_on : from:int -> steps:int -> (move list, string) result
 (** On the bike where {!route} for [from] steps ends: the rides on to [steps] in
-    all. From 254 to 2578: west 11 (the 255th step), the lap's end and 41 laps,
+    all. From 254 to 2578: north 8 (the 255th step), the lap's end and 41 laps,
     ten rolls, back at (9, 14). *)
 
 val steps : move list -> int
@@ -64,12 +64,12 @@ val ends_at : int * int -> leg list -> int * int
 (** Where the legs, from a tile, leave the player. *)
 
 val roll_leg : leg
-(** West 11 from the route's end (28, 23) to the Pokemon Center's wall (17, 23):
-    its first step is the 255th, the egg roll. *)
+(** North 8 from the route's end (28, 23) to the wall at row 14: its first step
+    is the 255th, the egg roll. *)
 
 val after_roll : Wire.command list
 (** {!roll_leg} held to its wall on the bike: after the timed step, it leaves
-    the player at (17, 23) facing west however far that step went. *)
+    the player at (28, 15) facing north however far that step went. *)
 
 type ride_report = {
   steps_before : int;  (** Steps counted before the leg. *)
@@ -92,10 +92,9 @@ type game_steps = {
 (** What {!walk_route} reads and does in the game. *)
 
 val walk_route : game_steps -> move list -> (ride_report list, string) result
-(** Each move in order, logged; the rides a box showed on (the Pokemon Center's
-    sign after each north 2, a Max Repel's end). An error, the count being
-    wrong, when no door fade follows the taps onto the mat or SELECT does not
-    mount the bike. *)
+(** Each move in order, logged; the rides a box showed on (a Max Repel's end, a
+    sign bumped). An error, the count being wrong, when no door fade follows the
+    taps onto the mat or SELECT does not mount the bike. *)
 
 val live_game_steps : log:(string -> unit) -> game_steps
 (** The D-pad held for each leg (a wall leg past its last tile, a leg not to a

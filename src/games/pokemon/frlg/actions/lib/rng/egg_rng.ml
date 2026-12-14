@@ -51,7 +51,10 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
     let t = target.held_timings in
     Rng_reset.reset_and_submit ~log reset_mode
       (Wild_rng_steps.title_presses t
-      @ Egg_presses.held_presses t @ Daycare_step_route.after_roll)
+      @ Egg_presses.held_presses
+          ~step:(Menu_input.dpad Daycare_step_route.roll_leg.direction)
+          t
+      @ Daycare_step_route.after_roll)
   in
   let collect_egg () =
     let t = target.pickup_timings in

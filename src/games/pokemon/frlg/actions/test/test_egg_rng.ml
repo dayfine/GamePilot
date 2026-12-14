@@ -64,7 +64,7 @@ let timings : Frlg_rng.Rng_timings.t =
   }
 
 let test_presses () =
-  (match Egg_presses.held_presses timings with
+  (match Egg_presses.held_presses ~step:Wire.Left timings with
   | [ Wire.Wait { wait_ms = 16000 }; Wire.Press { buttons = [ Wire.Left ]; _ } ]
     ->
       ()

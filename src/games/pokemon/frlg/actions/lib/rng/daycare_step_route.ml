@@ -16,10 +16,12 @@ let house_exit =
   ]
 
 (* The loop's legs after its first, from (18, 14): to the walls at row 17,
-   x 29, row 24, the Pokemon Center at x 16, row 20, x 8 and row 13. *)
+   x 29, row 24, row 14, x 8 and row 13; clear of the Pokemon Center's front
+   and its sign. *)
 let row_16_east = 10
-let row_23_west = 11
-let roll_leg = wall West row_23_west
+let col_28_north = 8
+let row_15_west = 19
+let roll_leg = wall North col_28_north
 
 let loop_rest =
   [
@@ -27,9 +29,8 @@ let loop_rest =
     wall East row_16_east;
     wall South 7;
     roll_leg;
-    wall North 2;
-    wall West 8;
-    wall North 7;
+    wall West row_15_west;
+    wall North 1;
   ]
 
 let door_legs = wall East 6 :: loop_rest
@@ -183,23 +184,24 @@ let live_walk leg =
        [ wall_hold ~cooldown_ms:foot_settle_ms ~tile_ms:walk_tile_ms leg ]
      else tapped_leg leg)
 
-(* Down off the mat: the door's fade must start within [leave_hold_ms] and
-   [fade_late_ms] after; then the fade-in and the door's step out, as
+(* Down off the mat: the door's fade must start within [leave.hold_ms] and
+   [leave.fade_late_ms] after; then the fade-in and the door's step out, as
    {!Egg_presses.leave_day_care}. *)
-let leave_hold_ms = 1000
-let fade_late_ms = 500
-let leave_settle_ms = 3000
+type leave_waits = { hold_ms : int; fade_late_ms : int; settle_ms : int }
+
+let leave = { hold_ms = 1000; fade_late_ms = 500; settle_ms = 3000 }
 
 let fade_seen () =
   match
     Effects.race
-      [ M.hold ~hold_ms:leave_hold_ms ~cooldown_ms:0 Wire.Down ]
+      [ M.hold ~hold_ms:leave.hold_ms ~cooldown_ms:0 Wire.Down ]
       ~stop:Frlg_overworld.Warp_wait.faded
   with
   | Effects.Stopped _ -> true
   | Finished _ -> (
       match
-        Effects.await ~timeout_ms:fade_late_ms Frlg_overworld.Warp_wait.faded
+        Effects.await ~timeout_ms:leave.fade_late_ms
+          Frlg_overworld.Warp_wait.faded
       with
       | Holds _ -> true
       | Timeout -> false)
@@ -207,31 +209,28 @@ let fade_seen () =
 let leave_house () =
   let faded = Effects.with_probes Frlg_readers.Screen_facts.probes fade_seen in
   if faded then
-    ignore (Effects.await ~timeout_ms:leave_settle_ms (fun _ -> false));
+    ignore (Effects.await ~timeout_ms:leave.settle_ms (fun _ -> false));
   faded
 
-let bike_select_hold_ms = 200
-let bike_mount_ms = 1000
+type select_waits = { hold_ms : int; mount_ms : int; box_ms : int }
 
 (* A box after SELECT (OAK's "This isn't the time to use that!") means
    another item is registered: the legs would be walked, at the bike's
    timings. *)
-let bike_box_ms = 500
+let select = { hold_ms = 200; mount_ms = 1000; box_ms = 500 }
 
 let select_mounts () =
   submit
-    [
-      M.hold ~hold_ms:bike_select_hold_ms ~cooldown_ms:bike_mount_ms Wire.Select;
-    ];
-  Effects.await ~timeout_ms:bike_box_ms Frlg_readers.Dialog.dialog_up
+    [ M.hold ~hold_ms:select.hold_ms ~cooldown_ms:select.mount_ms Wire.Select ];
+  Effects.await ~timeout_ms:select.box_ms Frlg_readers.Dialog.dialog_up
   = Effects.Timeout
 
 let mount_bike () = Effects.with_probes Frlg_readers.Dialog.probes select_mounts
 let ride_hold leg = [ wall_hold ~tile_ms:bike_tile_ms leg ]
 let after_roll = ride_hold roll_leg
 
-(* A box left up after a hold (the Pokemon Center's sign, read on a bump into
-   its wall) is cleared, or the next leg's hold would not move the player. *)
+(* A box left up after a hold (a sign read on a bump into its wall, as the
+   Pokemon Center's on an earlier loop) is cleared, or the next leg's hold would not move the player. *)
 let box_check_ms = 300
 
 let clear_late_box () =

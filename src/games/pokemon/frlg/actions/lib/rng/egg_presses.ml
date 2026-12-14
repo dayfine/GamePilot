@@ -31,11 +31,11 @@ let w =
 let man_lines = 5
 let pickup_mash_ms = 2500
 
-let held_presses (t : T.t) =
+let held_presses ~step (t : T.t) =
   [
     Wire.Wait
       { wait_ms = max 0 (t.ingame_delay_ms - T.egg_held_fixed_duration_ms) };
-    M.hold ~hold_ms:w.hold ~cooldown_ms:w.step_release Wire.Left;
+    M.hold ~hold_ms:w.hold ~cooldown_ms:w.step_release step;
   ]
 
 (* leave_pokecenter holds down until the fade; this lets go after 1 s, before
