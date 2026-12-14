@@ -2,12 +2,17 @@
     (1080p), an orange list with a yellow highlighted row at the left and a dark
     panel describing the highlighted place at the right: whether the list is
     open, and whether the highlighted place is the one a description template
-    shows ({!schoolyard_template}, 操場 in Traditional Chinese), on whichever row
-    the scrolled list puts it. GamePilot's own. *)
+    shows ({!schoolyard_template}, 操場 in Traditional Chinese, or
+    {!principal_office_template}, 校長室), on whichever row the scrolled list puts
+    it. GamePilot's own. *)
 
 val schoolyard_template : string
 (** ["src/games/pokemon/sv/assets/templates/academy_place_schoolyard.png"] from
     the repo root. *)
+
+val principal_office_template : string
+(** ["src/games/pokemon/sv/assets/templates/academy_place_principal_office.png"]:
+    校長室's description, cut from a 640-wide run frame scaled to 1080p. *)
 
 val probes :
   picture:Wire.box -> description:Effects.template_hash -> Wire.probe_spec list

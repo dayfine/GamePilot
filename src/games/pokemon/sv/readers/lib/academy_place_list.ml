@@ -1,6 +1,9 @@
 let schoolyard_template =
   "src/games/pokemon/sv/assets/templates/academy_place_schoolyard.png"
 
+let principal_office_template =
+  "src/games/pokemon/sv/assets/templates/academy_place_principal_office.png"
+
 let orange_id = "sv.academy_place_list.orange"
 let sky_id = "sv.academy_place_list.sky"
 let panel_id = "sv.academy_place_list.panel"

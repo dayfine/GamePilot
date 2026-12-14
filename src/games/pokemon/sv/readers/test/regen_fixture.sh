@@ -332,7 +332,8 @@
 # 'sv\.academy_place_list'), with images/talk-menu's, images/dialog-box's,
 # images/main-menu's and images/box-screen's frames as screens that are not
 # the list, probed with Academy_place_list (write_probe_spec.exe
-# academy-place-list), the template beside the spec, shifted as the radar's.
+# academy-place-list: 操場's search and 校長室's under its own id), the
+# templates beside the spec, shifted as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -885,7 +886,8 @@ cp "$here"/images/minimap-corridor/*.png "$co"
 pl="$work/academy-place-list"
 mkdir -p "$pl/frames" "$pl/shifted"
 for dir in "$pl" "$pl/shifted"; do
-  cp games/pokemon/sv/assets/templates/academy_place_schoolyard.png "$dir"
+  cp games/pokemon/sv/assets/templates/academy_place_schoolyard.png \
+    games/pokemon/sv/assets/templates/academy_place_principal_office.png "$dir"
   "_build/default/$here/write_probe_spec.exe" academy-place-list > "$dir/spec.json"
 done
 cp "$here"/images/academy-place-list/*.png "$pl/frames"
