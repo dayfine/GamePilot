@@ -28,7 +28,7 @@ let run_wild_rng t ?persistence (plan : Wild_rng_plan.t) () =
     (fun code -> Menu_input.fail ~repeats code (Wild_rng.message r))
     (Wild_rng.failure_code r.end_)
 
-let actions = [ "wild_rng"; "gift_rng"; "static_rng" ]
+let actions = [ "wild_rng"; "gift_rng"; "static_rng"; "egg_rng" ]
 
 let runs_rng (plan : Pokemon_engine.Plan.t) =
   List.exists
@@ -228,3 +228,34 @@ let roamer_catch t (_ : Pokemon_engine.Plan.event) args =
       Menu_input.raise_error
         (Roamer_catch.run steps plan ~party:(Party_roster.size !(t.party)));
       t.party := Party_roster.add !(t.party) species)
+
+let run_egg_rng t (plan : Egg_rng_plan.plan) () =
+  let log = t.config.log in
+  let target =
+    match Egg_rng_plan.target plan with
+    | Ok target -> target
+    | Error e -> Menu_input.fail "egg_rng_no_target" e
+  in
+  let steps =
+    Egg_rng.live_game_steps ~log ~reset_mode:t.config.rng_reset_mode plan target
+  in
+  let r = Egg_rng.run steps plan ~party:(Party_roster.size !(t.party)) in
+  if r.end_ = Egg_rng.Shiny then
+    t.party := Party_roster.add !(t.party) plan.species;
+  log (Egg_rng.message r);
+  Option.iter
+    (fun code -> Menu_input.fail code (Egg_rng.message r))
+    (Egg_rng.failure_code r.end_)
+
+let egg_rng t (_ : Pokemon_engine.Plan.event) args =
+  let options = t.config.program_options in
+  let default_frame_model = t.config.default_frame_model in
+  let* fallback = load_wild_rng_fallback options in
+  let* plan =
+    Egg_rng_plan.decode ~options ~fallback ~default_frame_model args
+  in
+  let* plan, _ =
+    apply_switch_calibration t ~frame_model:plan.frame_model
+      ~apply:Egg_rng_plan.apply_calibration ~press_sequence:Static_talk plan
+  in
+  Menu_input.run (run_egg_rng t plan)

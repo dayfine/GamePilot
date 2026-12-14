@@ -38,6 +38,7 @@ let keeping_actions =
     "static_rng";
     "roamer_catch";
     "gift_rng";
+    "egg_rng";
     "revive_fossil";
   ]
 

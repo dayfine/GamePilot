@@ -119,6 +119,13 @@ let picking =
       (fun () -> pickers "08-activate-and-verify")
       "activate_mail_glitch_battle, verify_mail_glitch, arrange_slot1_mimien, \
        read_glitched_mail, give_dup_item, duplicate_item";
+    case
+      "egg_rng: the party read first, its hatched egg the slot after the last"
+      (fun () ->
+        string_of_bool
+          (Action_args.picks_member ~action:"egg_rng"
+             [ ("phase", `String "pickup") ]))
+      "true";
   ]
 
 let () = Table_test.run "party members" (slots @ picking)
