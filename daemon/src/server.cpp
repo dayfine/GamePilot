@@ -512,7 +512,10 @@ void Server::read_client(ClientConnection& client) {
     drop_client(client, "closed");
     return;
   }
-  client.lines.append(*data);
+  if (!client.lines.append(*data)) {
+    drop_client(client, "line too long");
+    return;
+  }
   while (client.socket.valid()) {
     auto line = client.lines.next_line();
     if (!line) {

@@ -406,6 +406,17 @@ void check_listen_error_types() {
   CHECK(got_bad_addr && !was_in_use);
 }
 
+void check_line_buffer_cap() {
+  LineBuffer buf;
+  CHECK(buf.append("hello", 8));
+  CHECK(!buf.append("world!", 8));
+  CHECK(buf.pending_bytes() == 5);
+  CHECK(buf.append("\n", 8));
+  CHECK(buf.next_line() == std::optional<std::string>("hello"));
+  CHECK(buf.append("ok\n", 8));
+  CHECK(buf.next_line() == std::optional<std::string>("ok"));
+}
+
 }  // namespace
 
 int main() {
@@ -421,5 +432,6 @@ int main() {
   check_saved_frame_marks();
   check_listen_no_shadow();
   check_listen_error_types();
+  check_line_buffer_cap();
   return TEST_RESULT();
 }

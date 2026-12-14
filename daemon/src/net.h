@@ -93,11 +93,22 @@ struct PollReady {
 std::vector<PollReady> poll_sockets(const std::vector<PollWant>& wants,
                                     int timeout_ms);
 
+// Default cap on buffered bytes in LineBuffer (16 MiB: ample for base64 PNG
+// template uploads while bounding memory on unterminated input).
+constexpr std::size_t kMaxLineBufferBytes = 16 * 1024 * 1024;
+
 // Splits a byte stream into LF-terminated lines (a CR before the LF is
 // dropped).
 class LineBuffer {
  public:
-  void append(const std::string& data) { buffer_ += data; }
+  bool append(const std::string& data,
+              std::size_t max_bytes = kMaxLineBufferBytes) {
+    if (data.size() > max_bytes || buffer_.size() > max_bytes - data.size()) {
+      return false;
+    }
+    buffer_ += data;
+    return true;
+  }
   std::optional<std::string> next_line();
   std::size_t pending_bytes() const { return buffer_.size(); }
 
