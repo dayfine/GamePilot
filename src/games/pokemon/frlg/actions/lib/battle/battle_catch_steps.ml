@@ -51,6 +51,7 @@ type tracker = {
   (* Each medicine's count as last read; [None] until the bag reads it. *)
   mutable medicine_counts : (string * int option) list;
   catch_end : balls_thrown:int -> CR.event;
+  foe_flight : Foe_flight.t option;
 }
 
 let find_battle_index tr logical_slot =
@@ -63,7 +64,8 @@ let swap_into_lead tr idx =
 
 let ensure_probes tr =
   if not tr.subscribed then (
-    ignore (Effects.subscribe (BL.probes @ Hud.probes) : string list);
+    let flight = Option.fold ~none:[] ~some:Foe_flight.probes tr.foe_flight in
+    ignore (Effects.subscribe (BL.probes @ Hud.probes @ flight) : string list);
     tr.subscribed <- true)
 
 (* A count not read yet is taken as one held: the bag says at its use. *)
@@ -251,9 +253,15 @@ let send_in ~log (battle : _ B.game_steps) tr slot =
   | Ok false -> Error (Printf.sprintf "could not send in party slot %d" slot)
   | Error _ as e -> e
 
-let make ?battle ?use_medicine ?use_revive ?catch_end ?(log = ignore) cfg :
-    CR.game_steps =
-  let battle = Option.value ~default:(BS.make ~log ()) battle in
+let make ?battle ?use_medicine ?use_revive ?catch_end ?foe_flight
+    ?(log = ignore) cfg : CR.game_steps =
+  let battle =
+    match battle with
+    | Some b -> b
+    | None ->
+        let on_frame = Option.map Foe_flight.see foe_flight in
+        BS.make ?on_frame ~log ()
+  in
   let use_medicine =
     Option.value ~default:(Battle_medicine.use_on_active ~log) use_medicine
   and use_revive =
@@ -274,6 +282,7 @@ let make ?battle ?use_medicine ?use_revive ?catch_end ?(log = ignore) cfg :
       pending_event = None;
       medicine_counts = List.map (fun name -> (name, None)) cfg.medicines;
       catch_end;
+      foe_flight;
     }
   in
   Option.iter

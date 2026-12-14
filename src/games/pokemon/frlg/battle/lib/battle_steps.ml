@@ -193,12 +193,13 @@ let carry_out : Event_rule.step -> Pokemon_battle.Battle.event option = function
       Switch.Switch_presses.wait look_every_ms;
       None
 
-let look_once state =
+let look_once on_frame state =
   match Effects.read () with
   | None ->
       Switch.Switch_presses.wait look_every_ms;
       (state, None)
   | Some m ->
+      on_frame m;
       let facts = Battle_look.of_measurements m in
       let state, step = Event_rule.next state facts ~at_ms:m.t_ms in
       (state, carry_out step)
@@ -209,12 +210,12 @@ let told_apart is_switch_offer :
   | Move_learn when is_switch_offer () -> Switch_offer
   | event -> event
 
-let next_event is_switch_offer seen_battle leveled_up ~timeout_ms =
+let next_event on_frame is_switch_offer seen_battle leveled_up ~timeout_ms =
   let deadline = Effects.now () +. float_of_int timeout_ms in
   let rec loop state =
     if Effects.now () > deadline then Pokemon_battle.Battle.Timed_out
     else
-      match look_once state with
+      match look_once on_frame state with
       | state, Some event ->
           seen_battle := Event_rule.seen_battle state;
           leveled_up := Event_rule.leveled_up state;
@@ -233,15 +234,17 @@ let run () =
   ignore (shows (fun m -> not (Battle_screen.battle_menu m)) : bool)
 
 let never () = false
+let no_watch (_ : Effects.measurements) = ()
 let no_slots () = None
 
 let make ?read_move_name ?read_forget_list ?(is_switch_offer = never)
     ?(active_hp_low = never) ?(choose_slots = no_slots) ?(use_item = use_item)
-    ?log () : Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps =
+    ?(on_frame = no_watch) ?log () :
+    Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps =
   let seen_battle = ref false in
   let leveled_up = ref false in
   {
-    next_event = next_event is_switch_offer seen_battle leveled_up;
+    next_event = next_event on_frame is_switch_offer seen_battle leveled_up;
     use_move = use_move read_move_name;
     switch_to;
     send_in;
