@@ -4,7 +4,10 @@
 (* Differs: no Rock Smash; the egg hatches on Egg_hatch_ride's lap, not
    ridden in place; the wild history takes the seed ID's last hits once, not
    after each candy; the egg search has no parents' IVs (the plan takes
-   none); Log_only makes the commit a log line, for a first console test. *)
+   none); Log_only makes the commit a log line, for a first console test; a
+   lock-in ends back on the last save (the fork's pickup phase starts with
+   that reset), so the checkpoint runner's save after the pass keeps the
+   commit's state, not the test egg's hatch. *)
 
 module Id = Egg_seed_id
 module H = Frlg_rng.Rng_calibration_history
@@ -31,6 +34,7 @@ type game_steps = {
   egg_search :
     held:EM.window -> pickup:EM.window -> MS.observation -> EM.hit list;
   indistinguishable : EM.hit list -> bool;
+  return_to_save : unit -> (unit, string) result;
   log : string -> unit;
 }
 
@@ -272,7 +276,8 @@ let after_seed g t state ~seed ~loop =
   | Error _ as e -> e
   | Ok (Shiny_egg, state) -> Ok (Shiny_hatched, state)
   | Ok (Locked_in, state) ->
-      g.log "Hit held frame after saving.";
+      g.log "Hit held frame after saving. Back to the save for the pickup...";
+      let* () = g.return_to_save () in
       Ok ((if t.commit = Save then Committed else Commit_logged), state)
   | Ok ((Not_locked | Missed_after_log), state) -> loop state
 

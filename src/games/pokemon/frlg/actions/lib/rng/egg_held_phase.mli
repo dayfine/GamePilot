@@ -46,6 +46,9 @@ type game_steps = {
       (** The fork's [get_egg_search_results]. *)
   indistinguishable : EM.hit list -> bool;
       (** {!Egg_calibration_refine.indistinguishable}. *)
+  return_to_save : unit -> (unit, string) result;
+      (** Back to the last save, to the overworld: the fork's next reset, as its
+          pickup phase starts. *)
   log : string -> unit;
 }
 (** What {!run} reads and does in the game. *)
@@ -139,8 +142,12 @@ val held_frame_check :
 
 (** How {!run} ended. *)
 type end_ =
-  | Committed  (** Saved on the commit rule, and the egg confirmed the hit. *)
-  | Commit_logged  (** As {!Committed}, under {!Log_only}: nothing saved. *)
+  | Committed
+      (** Saved on the commit rule, the egg confirmed the hit, and the game back
+          on that save: at the man, the egg waiting. *)
+  | Commit_logged
+      (** As {!Committed}, under {!Log_only}: nothing saved, the game back on
+          the save it booted. *)
   | Out_of_resets  (** The fork's [MAX_RESETS]. *)
   | Shiny_at_pond  (** The pond's Pokémon was shiny; it is left to a person. *)
   | Shiny_hatched  (** A held check's egg hatched shiny. *)
@@ -151,6 +158,7 @@ val run :
   H.calibrations ->
   max_resets:int ->
   (end_ * state, string) result
-(** Resets from {!start} until a lock-in or [max_resets]. An error when a reset
-    or check fails, and after {!max_failed_searches} searches in a row match
-    nothing. *)
+(** Resets from {!start} until a lock-in or [max_resets]; after a lock-in, back
+    to the last save, so the test egg's hatch is never what a later save keeps.
+    An error when a reset, check or the return fails, and after
+    {!max_failed_searches} searches in a row match nothing. *)

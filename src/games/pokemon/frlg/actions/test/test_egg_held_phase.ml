@@ -1,7 +1,8 @@
 (* The egg RNG's held phase over fake game steps: the no-egg reset and its
    advance bump, the pond seed ID's retry and shiny, the wild history, the
    held check's egg search into the held history, and the fork's commit
-   rule with a save or only a log line. *)
+   rule with a save or only a log line, and the return to the save after a
+   lock-in. *)
 
 open Frlg_actions
 module P = Egg_held_phase
@@ -105,6 +106,10 @@ let fake ?(black = true) ?(hatched = P.Hatched obs) ?(held_at = [])
          | [] -> []
          | l -> [ pair ~seed:held.target_seed (nth l (!searches - 1)) ]);
      indistinguishable = (fun _ -> true);
+     return_to_save =
+       (fun () ->
+         calls := "reload" :: !calls;
+         Ok ());
      log = ignore;
    }
     : P.game_steps)
@@ -231,6 +236,10 @@ let test_run () =
   | Ok (P.Committed, state) -> check "two resets" (state.resets = 2)
   | _ -> check "committed on the second reset" false);
   check "one save" (List.filter (( = ) "save") !calls = [ "save" ]);
+  check "back on the save after the check's hatch"
+    (match !calls with
+    | "reload" :: "read" :: "hatch" :: _ -> true
+    | _ -> false);
   let calls = ref [] in
   let g =
     fake ~eggs:[ true; true ]
@@ -240,7 +249,8 @@ let test_run () =
   (match P.run g (target ~commit:Log_only ()) c0 ~max_resets:5 with
   | Ok (P.Commit_logged, _) -> ()
   | _ -> check "commit logged" false);
-  check "never saved when logging" (not (List.mem "save" !calls))
+  check "never saved when logging" (not (List.mem "save" !calls));
+  check "back on the booted save when logging" (List.hd !calls = "reload")
 
 let () =
   test_no_egg ();

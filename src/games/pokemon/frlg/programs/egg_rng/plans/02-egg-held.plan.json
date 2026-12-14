@@ -14,25 +14,14 @@
           "phase": "held",
           "compatibility": "low"
         },
-        "why": "The fork's held calibration (Egg_held_phase): each reset timed on the calibrations its histories pick, Down from 01's end (4, 6) onto the mat (the 255th step) and out, the man read for an egg (none resets), the pond seed ID, then back to the man, a save on the fork's commit rule (or only a log line with --options held_save=no), the egg taken, hatched on the lap and searched. Ends when the egg confirms the held frame after the commit.",
+        "why": "The fork's held calibration (Egg_held_phase): each reset timed on the calibrations its histories pick, Down from 01's end (4, 6) onto the mat (the 255th step) and out, the man read for an egg (none resets), the pond seed ID, then back to the man, a save on the fork's commit rule (or only a log line with --options held_save=no), the egg taken, hatched on the lap and searched. Ends when the egg confirms the held frame after the commit, then soft resets to the commit's save: below the man (16, 14) facing him, the egg waiting, so the runner's save after the pass keeps that and not the test egg's hatch.",
         "declared_after": {
           "map": "FourIsland",
           "tiles": [
-            [12, 14]
+            [16, 14]
           ],
-          "facing": "south"
+          "facing": "north"
         }
-      },
-      {
-        "id": "to_daycare_man",
-        "kind": "route",
-        "action": "run",
-        "args": {
-          "target": {
-            "place": "four_island_daycare_man"
-          }
-        },
-        "why": "Below the Day Care man (16, 13), facing him: the pickup's save spot. Steps after the roll do not change the egg."
       }
     ]
   },
@@ -41,6 +30,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Boots 01-egg-prep's save. compatibility is the man's words: low for a Ditto and our own Pokemon (same trainer), medium if the Ditto came from another trainer. 03 aims at the same egg; the runner saves after the walk to the man."
+    "notes": "Boots 01-egg-prep's save. compatibility is the man's words: low for a Ditto and our own Pokemon (same trainer), medium if the Ditto came from another trainer. 03 aims at the same egg and starts from the commit's save; with held_save=no the end is 01's save, so run it with --no-save-after-pass."
   }
 }

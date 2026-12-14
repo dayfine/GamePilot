@@ -133,5 +133,9 @@ let live_game_steps ~log ~reset_mode ~party (plan : Egg_rng_plan.plan)
     candies = candies ~log ~species:plan.species ~slot:egg_slot;
     egg_search = egg_search ~log plan entry;
     indistinguishable = indistinguishable entry;
+    return_to_save =
+      (fun () ->
+        Result.map_error Pokemon_engine.Failure.cause_to_string
+          (Soft_reset.return_to_save ~log ()));
     log;
   }

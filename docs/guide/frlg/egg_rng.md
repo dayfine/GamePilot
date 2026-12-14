@@ -25,7 +25,8 @@ and **Help** button mode. On the Switch, pass `--console ID` so the console's ca
 `01-egg-prep` walks 254 steps inside the house, each leg ended by a wall so no Max Repel is
 needed, and saves one step above the door mat. `02-egg-held` resets, times the step onto the mat
 (the 255th, which rolls the egg), walks out and looks for the Day Care man by the grass: no man, no
-egg, and it resets.
+egg, and it resets. With an egg it learns the seed from a pond catch, hatches test eggs, and saves
+by the man once one has shown the held frame hit on the target seed.
 
 `03-egg-pickup` resets, takes the egg on the timed YES, catches a pond Pokémon to learn the seed
 (another seed resets), rides until the egg hatches and checks the Summary star. A plain one's stats
@@ -63,7 +64,7 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 03-egg-
 | 02-egg-held | From the 254-step save: hard reset timed so the Down onto the mat rolls the egg's PID low half at the held advance, the man checked for an egg, saved on the fork's commit rule |
 | 03-egg-pickup | Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check |
 
-<!-- plans: db3bf22d63fb -->
+<!-- plans: 4c571f6d392c -->
 <!-- /generated -->
 
 ## When it stops
@@ -78,9 +79,9 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 03-egg-
 
 ## Known limits
 
-- `02-egg-held` cannot save yet. The fork catches a pond Pokémon to learn the seed it hit and
-  reads a test egg's stats before it commits to the held frame; GamePilot does not yet, so `02`
-  stops after it finds an egg.
+- `02-egg-held` hatches a test egg after its commit save, then soft resets to that save, so the
+  save after the pass keeps the commit. With `held_save=no` it ends on `01`'s save instead: run
+  it with `--no-save-after-pass`.
 - Each pickup attempt hatches its egg, which takes minutes on the bike.
 - Not run on a console or mGBA yet; the house walk's timings are measured walking speeds.
 
