@@ -186,6 +186,12 @@ type wild =
           stretch a battle displaces (a take-off for a glide): the checkpoint
           reloads instead of replaying on from the wrong spot. *)
 
+type stay_centred = { max_ratio : float }
+(** A plan's ["stay_centred": {"max_ratio": r}] on legs: the walk fails
+    [off_centre] when two minimap reads in a row put the player further than [r]
+    half widths from a corridor's centre line ({!Sv_readers.Minimap_corridor}).
+*)
+
 type t = {
   by : travel;  (** How the whole walk travels. *)
   recenter : bool;
@@ -195,12 +201,14 @@ type t = {
   path : path;  (** Timed legs, a waypoint route, or stick moves. *)
   until : until option;  (** [None]: the path alone. *)
   wild : wild;  (** How a wild battle met on the walk ends. *)
+  stay_centred : stay_centred option;
+      (** Legs' holds checked against a corridor's centre; [None]: unchecked. *)
 }
 (** A walk event's args. *)
 
 val default : t
 (** Each field neutral: on foot, no recenter, no legs, no end, a wild battle
-    fought with the cursor's move. A walk is written as
+    fought with the cursor's move, no centre check. A walk is written as
     [{ Walk_args.default with <the fields it sets> }]. *)
 
 val travel_name : travel -> string
@@ -239,4 +247,5 @@ val mode_of_name : string -> mode option
 val to_string : t -> string
 (** Human-readable summary of the walk: ["by ride"] or ["by dash"] when it
     rides, ["recenter"] when it recenters, its legs, route or sticks, then its
-    end and mode, then ["wild_move N"] or ["wild flee"] when it names one. *)
+    end and mode, then ["wild_move N"] or ["wild flee"] when it names one, then
+    ["stay_centred R"] when it checks. *)

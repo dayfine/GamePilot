@@ -115,6 +115,17 @@ let race_battle_live ~picture cs ~stop =
       | Effects.Stopped _ -> true
       | Effects.Finished _ -> false)
 
+(* The corridor's probes only while a ["stay_centred"] walk's leg holds:
+   other walks' recorded wire logs hold none. *)
+let race_corridor_live ~picture cs ~stop =
+  let stop_at (m : Effects.measurements) =
+    stop (screen_of m) (Minimap_corridor.read m)
+  in
+  Effects.with_probes (Minimap_corridor.probes ~picture) (fun () ->
+      match Effects.race cs ~stop:stop_at with
+      | Effects.Stopped _ -> true
+      | Effects.Finished _ -> false)
+
 (* The frames up to daemon time [t]: a frame at or past it, or [t] passed. *)
 let wait_until t =
   let ms = int_of_float (t -. Effects.now ()) in
@@ -162,6 +173,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
           | Effects.Stopped _ -> true
           | Effects.Finished _ -> false);
       race_battle = race_battle_live ~picture;
+      race_corridor = race_corridor_live ~picture;
       on_land = on_land_live cache;
       now = Effects.now;
       log;

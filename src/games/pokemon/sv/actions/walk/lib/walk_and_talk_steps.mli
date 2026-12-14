@@ -116,6 +116,13 @@ type game_steps = {
       (** [race] with {!Sv_readers.Battle_menu}'s probes held for the batch, so
           [stop] sees each frame's battle menu and time: only timed sticks with
           a [wild_move] or a [wild] race it ({!Timed_sticks}). *)
+  race_corridor :
+    Wire.command list ->
+    stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->
+    bool;
+      (** [race] with {!Sv_readers.Minimap_corridor}'s probes held for the
+          batch, so [stop] sees each frame's corridor read: only the legs of a
+          walk with a ["stay_centred"] race it ({!Centre_watch}). *)
   on_land : map:string -> Stick_walk.Map_leg.point -> bool option;
       (** Whether [map]'s reference shows land at the point
           ({!Sv_readers.Map_ground}); [None] off the map or with no map. A

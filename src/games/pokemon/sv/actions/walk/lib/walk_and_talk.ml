@@ -41,22 +41,76 @@ let leg_face steps ~name ~wild (first : Walk.leg) () =
   retry_on_wild_battle steps ~name ~wild (fun () ->
       face_heading steps ~name ~heading_deg:first.angle_deg)
 
+(* A walk with a ["stay_centred"]: its holds race the corridor's reads too,
+   on foot as well, and stop once {!Centre_watch} has seen the player off the
+   centre line. *)
+let watching watch ~stop (s : screen) corridor =
+  Centre_watch.observe watch ~overworld:s.overworld corridor;
+  Option.is_some (Centre_watch.off_centre watch) || stop s
+
+let watched_steps steps watch =
+  {
+    steps with
+    race = (fun cs ~stop -> steps.race_corridor cs ~stop:(watching watch ~stop));
+  }
+
+let off_centre steps ~name watch =
+  match Centre_watch.off_centre watch with
+  | Some c ->
+      Error
+        ((walk_steps steps ~name).failed "off_centre"
+           (Centre_watch.message watch c))
+  | None -> Ok ()
+
+(* A watched ride's hold: a stop for the watch is no interrupt to resume. *)
+let watched_hold_steps steps ~name ~by ~until ~wild ~face watch =
+  let h =
+    hold_steps
+      (watched_steps steps watch)
+      ~name ~by ~until ~wild ~face_heading:face
+  in
+  {
+    h with
+    Timed_hold.check_interrupt =
+      (fun () ->
+        let* () = off_centre steps ~name watch in
+        h.check_interrupt ());
+  }
+
+let watched_hold steps ~name ~by ~until ~wild ~face watch ~send ~hold_ms =
+  let* () =
+    if Walk.mounted by then
+      Timed_hold.hold
+        (watched_hold_steps steps ~name ~by ~until ~wild ~face watch)
+        ~send ~hold_ms
+    else
+      let race cs =
+        ignore ((watched_steps steps watch).race cs ~stop:(fun _ -> false))
+      in
+      Ok (send race ~hold_ms)
+  in
+  off_centre steps ~name watch
+
 (* Only a mounted hold races: on foot, doors and ladders hide the map. *)
-let hold_legs steps ~name ~by ~until ~wild (first : Walk.leg) legs ~send =
+let hold_legs ?watch steps ~name ~by ~until ~wild (first : Walk.leg) legs ~send
+    =
   let face = leg_face steps ~name ~wild first in
   let* () = face () in
   let hold_ms = List.fold_left (fun a (l : Walk.leg) -> a + l.walk_ms) 0 legs in
-  if Walk.mounted by then
-    Timed_hold.hold
-      (hold_steps steps ~name ~by ~until ~wild ~face_heading:face)
-      ~send ~hold_ms
-  else Ok (send steps.submit ~hold_ms)
+  match watch with
+  | Some watch ->
+      watched_hold steps ~name ~by ~until ~wild ~face watch ~send ~hold_ms
+  | None when Walk.mounted by ->
+      Timed_hold.hold
+        (hold_steps steps ~name ~by ~until ~wild ~face_heading:face)
+        ~send ~hold_ms
+  | None -> Ok (send steps.submit ~hold_ms)
 
-let play_leg steps ~name ~by ~until ~wild leg =
-  hold_legs steps ~name ~by ~until ~wild leg [ leg ]
+let play_leg ?watch steps ~name ~by ~until ~wild leg =
+  hold_legs ?watch steps ~name ~by ~until ~wild leg [ leg ]
     ~send:(Timed_hold.send_forward ~by)
 
-let play_each_leg steps ~name ~by ~until ~wild legs =
+let play_each_leg ?watch steps ~name ~by ~until ~wild legs =
   Move_sequence.play
     ~stop:(fun () ->
       (* The talk came early: a dialog, or a cutscene (no minimap). *)
@@ -64,7 +118,7 @@ let play_each_leg steps ~name ~by ~until ~wild legs =
       s.dialog <> No_dialog || not s.overworld)
     ~on_stop:(fun () ->
       log steps ~name "reached the talk; the legs left are skipped.")
-    (play_leg steps ~name ~by ~until ~wild)
+    (play_leg ?watch steps ~name ~by ~until ~wild)
     legs
 
 (* Dash legs are one charge, as the user charged Orthworm by hand. *)
@@ -99,13 +153,18 @@ let play_area_change_legs steps ~name ~by ~until ~wild legs =
     (area_change_leg steps ~name ~by ~until ~wild)
     pieces
 
-let play_legs steps ~name ~by ~until ~wild legs =
+let play_legs steps ~name ~by ~until ~wild ~stay_centred legs =
+  let watch =
+    Option.map
+      (fun ({ max_ratio } : Walk.stay_centred) -> Centre_watch.make ~max_ratio)
+      stay_centred
+  in
   match (until, dash_charge ~by legs) with
   | Some Walk.Area_change, _ ->
       play_area_change_legs steps ~name ~by ~until ~wild legs
   | _, Some (first, send) ->
-      hold_legs steps ~name ~by ~until ~wild first legs ~send
-  | _, None -> play_each_leg steps ~name ~by ~until ~wild legs
+      hold_legs ?watch steps ~name ~by ~until ~wild first legs ~send
+  | _, None -> play_each_leg ?watch steps ~name ~by ~until ~wild legs
 
 (* A ride's steady stretch on [map] ({!Steady_ride}): the stick forward at
    {!Steady_ride.tilt}, raced as a ride's hold, and [map]'s land. *)
@@ -121,8 +180,8 @@ let steady_steps steps ~map : Steady_ride.game_steps =
           (steps.read_screen ()).north);
   }
 
-let play_path steps ~name ~by ~until ~wild = function
-  | Walk.Legs legs -> play_legs steps ~name ~by ~until ~wild legs
+let play_path steps ~name ~by ~until ~wild ~stay_centred = function
+  | Walk.Legs legs -> play_legs steps ~name ~by ~until ~wild ~stay_centred legs
   | Walk.Route { map; start; waypoints; dash_from_px; start_unread; ride_speed }
     ->
       let expect_talk = Option.is_some until || not (Walk.mounted by) in
@@ -140,9 +199,9 @@ let then_log steps ~name line result =
   Result.map (fun () -> log steps ~name line) result
 
 let walk_on steps ~name ~travel ~ends_on_foot
-    ({ by; recenter; path; until; wild } : Walk.t) =
+    ({ by; recenter; path; until; wild; stay_centred } : Walk.t) =
   if recenter then Camera_turn.recenter (turn_steps steps ~name);
-  let* () = play_path steps ~name ~by ~until ~wild path in
+  let* () = play_path steps ~name ~by ~until ~wild ~stay_centred path in
   let* () = Walk_end.finish (end_steps steps ~name ~wild) until in
   (* No ride indoors (a door puts the player on foot), nor Plus in a battle. *)
   let after : Walk.travel =

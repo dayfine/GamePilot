@@ -238,7 +238,8 @@ let check_ride_speed ~where args ~by path =
 let walk_fields =
   String.split_on_char ' '
     "legs route sticks timed_sticks by recenter map start start_unread \
-     dash_from_px ride_speed end mode stick aim_offset_px wild_move wild"
+     dash_from_px ride_speed end mode stick aim_offset_px wild_move wild \
+     stay_centred"
 
 let walk ~where args =
   let* () = known_fields_only ~where walk_fields args in
@@ -277,5 +278,8 @@ let walk ~where args =
       let* () = check_dash_from ~where args ~by path in
       let* () = check_ride_speed ~where args ~by path in
       let* () = Route_path_decode.check_steady ~where ~by path in
-      let+ () = Route_path_decode.check_aim ~where ~by path in
-      { by; recenter; path; until; wild }
+      let* () = Route_path_decode.check_aim ~where ~by path in
+      let+ stay_centred =
+        Stay_centred_decode.stay_centred ~where args ~path ~until
+      in
+      { by; recenter; path; until; wild; stay_centred }
