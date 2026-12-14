@@ -51,6 +51,7 @@
   test_gift_rng
   test_egg_rng
   test_daycare_step_route
+  test_egg_held_phase
   test_static_rng
   test_rng_miss_scores
   test_pokedex_entry
@@ -105,6 +106,7 @@
   test_gift_rng
   test_egg_rng
   test_daycare_step_route
+  test_egg_held_phase
   test_static_rng
   test_rng_miss_scores
   test_pokedex_entry

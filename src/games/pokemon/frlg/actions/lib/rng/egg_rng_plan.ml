@@ -74,6 +74,8 @@ let compatibility ~where args =
 
 let prep_route ~after_prep ~steps =
   if after_prep then Daycare_step_route.route_on ~steps
+  else if steps = Daycare_step_route.prep_steps then
+    Ok Daycare_step_route.house_route
   else Daycare_step_route.route ~steps
 
 let prep_steps ~where ~after_prep args =

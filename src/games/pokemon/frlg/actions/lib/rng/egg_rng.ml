@@ -2,7 +2,7 @@ module P = Egg_rng_plan
 
 type game_steps = {
   prepare : unit -> bool;
-  make_held : unit -> unit;
+  held : unit -> (Egg_held_phase.end_, string) result;
   collect_egg : unit -> unit;
   egg_slot : unit -> int option;
   hatch_on_lap : int -> bool;
@@ -14,6 +14,7 @@ type end_ =
   | Prepared
   | Prep_failed
   | Held_made
+  | Held_failed
   | Shiny
   | Not_shiny
   | No_hatch
@@ -30,7 +31,7 @@ let candy_level = 30
 let walk_moves ~log moves =
   match
     Daycare_step_route.walk_route
-      (Daycare_step_route.live_game_steps ~log)
+      (Daycare_route_presses.live_game_steps ~log)
       moves
   with
   | Ok _ -> true
@@ -114,14 +115,13 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
     (target : P.target) =
   log ("Egg RNG: " ^ Frlg_rng.Egg_target.describe target.egg ^ ".");
   log_args ~log plan;
-  let make_held () =
-    let t = target.held_timings in
-    Rng_reset.reset_and_submit ~log reset_mode
-      (Wild_rng_steps.title_presses t
-      @ Egg_presses.held_presses
-          ~step:(Menu_input.dpad Daycare_step_route.roll_leg.direction)
-          t
-      @ Daycare_step_route.after_roll)
+  let held () =
+    let steps =
+      Egg_held_phase.live_game_steps ~log ~reset_mode target.held_timings
+    in
+    Egg_held_phase.run steps ~target_seed:target.egg.held.seed
+      ~max_resets:(max 1 plan.attempts)
+    |> Result.map fst
   in
   let collect_egg () =
     let t = target.pickup_timings in
@@ -139,7 +139,7 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
   in
   {
     prepare;
-    make_held;
+    held;
     collect_egg;
     egg_slot;
     hatch_on_lap = (fun max_steps -> Egg_hatch_ride.ride ~log ~max_steps);
@@ -178,9 +178,13 @@ let run steps (plan : P.plan) ~party =
   | P.Prep ->
       let end_ = if steps.prepare () then Prepared else Prep_failed in
       { end_; attempts = 1 }
-  | P.Held ->
-      steps.make_held ();
-      { end_ = Held_made; attempts = 1 }
+  | P.Held -> (
+      match steps.held () with
+      | Ok Egg_held_phase.Committed -> { end_ = Held_made; attempts = 1 }
+      | Ok Out_of_resets -> { end_ = Held_failed; attempts = plan.attempts }
+      | Error e ->
+          steps.log ("Egg RNG held phase: " ^ e);
+          { end_ = Held_failed; attempts = 1 })
   | P.Pickup when party >= Capture.party_size ->
       { end_ = Party_full; attempts = 0 }
   | P.Pickup ->
@@ -191,6 +195,7 @@ let run steps (plan : P.plan) ~party =
 let failure_code = function
   | Prepared | Held_made | Shiny | Hatched -> None
   | Prep_failed -> Some "egg_rng_prep_failed"
+  | Held_failed -> Some "egg_rng_held_failed"
   | Not_shiny -> Some "egg_rng_not_shiny"
   | No_hatch -> Some "egg_rng_no_hatch"
   | Party_full -> Some "egg_rng_party_full"
@@ -201,7 +206,9 @@ let message r =
   | Prepared -> "Egg RNG: the step route walked since the drop-off; save next."
   | Prep_failed ->
       "Egg RNG: the step route went wrong (see the log); the count is off."
-  | Held_made -> "Egg RNG: held step taken (not verified); save next."
+  | Held_made -> "Egg RNG: held frame hit on the target seed; saved."
+  | Held_failed ->
+      "Egg RNG: the held phase stopped without a commit (see the log)."
   | Shiny ->
       Printf.sprintf "Egg RNG: the egg hatched shiny (attempt %d)." r.attempts
   | Not_shiny ->

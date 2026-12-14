@@ -65,12 +65,16 @@ let after_hold glyphs =
    the ride; another (a sign bumped) is cleared and the leg held to its wall
    again. *)
 let ride_leg glyphs leg =
-  match Effects.race (R.ride_hold leg) ~stop:(box_or_hatch glyphs) with
+  match
+    Effects.race
+      (Daycare_route_presses.ride_hold leg)
+      ~stop:(box_or_hatch glyphs)
+  with
   | Effects.Finished _ -> after_hold glyphs
   | Stopped _ when hatch_box glyphs -> Hatch
   | Stopped _ ->
       M.mash Wire.B clear_ms;
-      submit (R.ride_hold leg);
+      submit (Daycare_route_presses.ride_hold leg);
       after_hold glyphs
 
 let lap_legs = List.length R.lap

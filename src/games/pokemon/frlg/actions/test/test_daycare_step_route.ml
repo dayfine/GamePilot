@@ -98,21 +98,34 @@ let test_route () =
         (Result.is_error (R.route_on ~steps:254))
 
 (* A fake: rides counted, and a box on the ride where step [box_at] falls. *)
-let fake ?(door = true) ~box_at calls =
+let fake ?(door = true) ?(back_in = true) ~box_at calls =
   let counted = ref 0 in
   let leg_steps (leg : R.leg) =
     counted := !counted + leg.tiles;
     !counted
   in
+  let to_wall leg =
+    let before = !counted in
+    let after = leg_steps leg in
+    if box_at > before && box_at <= after then Some (box_at - before) else None
+  in
   ({
      walk =
        (fun leg ->
          calls := "walk" :: !calls;
+         to_wall leg);
+     tap_ahead =
+       (fun leg ->
+         calls := "tap" :: !calls;
          ignore (leg_steps leg));
      leave_house =
        (fun () ->
          calls := "leave" :: !calls;
          door);
+     reenter_house =
+       (fun () ->
+         calls := "back in" :: !calls;
+         back_in);
      mount_bike =
        (fun () ->
          calls := "bike" :: !calls;
@@ -120,10 +133,7 @@ let fake ?(door = true) ~box_at calls =
      ride =
        (fun leg ->
          calls := "ride" :: !calls;
-         let before = !counted in
-         let after = leg_steps leg in
-         if box_at > before && box_at <= after then Some (box_at - before)
-         else None);
+         to_wall leg);
      log = ignore;
    }
     : R.game_steps)
@@ -144,7 +154,86 @@ let test_walk () =
     (Result.is_error (R.walk_route (fake ~door:false ~box_at:0 calls) moves));
   check "nothing after the door" (List.hd !calls = "leave")
 
+let walk d n : R.leg = { direction = d; tiles = n; to_wall = false }
+
+(* The user's route in the house: each move, the count after it, and where it
+   leaves the player. *)
+let house_moves =
+  let open Grid_geometry.Direction in
+  let crossings =
+    List.concat
+      (List.init 12 (fun i ->
+           [
+             (R.Walk (leg East 10), 4 + (20 * i) + 10, (11, 7));
+             (R.Walk (leg West 10), 4 + (20 * i) + 20, (1, 7));
+           ]))
+  in
+  [ (R.Walk (leg South 3), 3, (2, 7)); (R.Walk (leg West 1), 4, (1, 7)) ]
+  @ crossings
+  @ [
+      (R.Walk (leg North 3), 247, (1, 4));
+      (R.Walk (leg South 3), 250, (1, 7));
+      (R.Walk (walk East 3), 253, (4, 7));
+      (R.Leave_house, 253, (12, 14));
+      (R.Reenter_house, 253, (4, 7));
+      (R.Tap_ahead (walk North 1), 254, (4, 6));
+    ]
+
+let move_leg = function
+  | R.Walk l | R.Tap_ahead l | R.Ride l -> Some l
+  | R.Leave_house | R.Reenter_house | R.Mount_bike -> None
+
+(* Where a move leaves the player: the door warps out to (12, 14) and back
+   onto the mat (4, 7). *)
+let after_move at = function
+  | R.Leave_house -> (12, 14)
+  | R.Reenter_house -> (4, 7)
+  | m -> Option.fold ~none:at ~some:(fun l -> R.ends_at at [ l ]) (move_leg m)
+
+let test_house_route () =
+  check "house loops" (R.house_loops = 12);
+  check "house legs" (R.house_route = List.map (fun (m, _, _) -> m) house_moves);
+  check "254 in the house" (R.steps R.house_route = R.prep_steps);
+  ignore
+    (List.fold_left
+       (fun (n, at, done_) (m, count, pos) ->
+         let n = n + R.steps [ m ] and at = after_move at m in
+         let name = Printf.sprintf "house move %d" (List.length done_ + 1) in
+         check (name ^ " count") (n = count);
+         check (name ^ " tile") (at = pos);
+         (n, at, m :: done_))
+       (0, (2, 4), [])
+       house_moves
+      : int * (int * int) * R.move list);
+  check "one walk not to a wall: the taps onto the mat"
+    (List.filter
+       (function R.Walk l -> not l.to_wall | _ -> false)
+       R.house_route
+    = [ R.Walk (walk East 3) ])
+
+let test_house_walk () =
+  let calls = ref [] in
+  (match R.walk_route (fake ~box_at:100 calls) R.house_route with
+  | Ok [ { steps_before; leg; tiles_in } ] ->
+      check "house box at 100" (steps_before + tiles_in = 100);
+      check "house box on a crossing" (leg.tiles = 10)
+  | _ -> check "house box seen" false);
+  check "every house move" (List.length !calls = List.length R.house_route);
+  check "taps last" (List.hd !calls = "tap");
+  let calls = ref [] in
+  check "no fade out fails"
+    (Result.is_error
+       (R.walk_route (fake ~door:false ~box_at:0 calls) R.house_route));
+  check "stops at the door" (List.hd !calls = "leave");
+  let calls = ref [] in
+  check "no fade back in fails"
+    (Result.is_error
+       (R.walk_route (fake ~back_in:false ~box_at:0 calls) R.house_route));
+  check "stops back at the door" (List.hd !calls = "back in")
+
 let () =
+  test_house_route ();
+  test_house_walk ();
   test_legs ();
   test_route ();
   test_walk ();

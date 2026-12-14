@@ -1,14 +1,10 @@
 (** How a Day Care egg's miss moves the next try's timing, separately for the
-    held step and the pickup: each side has its own boot and in-game offsets,
-    since the two press sequences land apart.
-
+    held step and the pickup, since the two press sequences land apart.
     GamePilot's own: the fork's [PokemonFRLG_EggRng.cpp] has no egg miss
     calibration. The rule is {!Switch_calibration_entry.refine_offset}'s, per
-    side, from the nearest pair of {!Egg_miss_search}: a pair on the aimed seed
-    moves the in-game offset by the advances it landed off (late shortens the
-    wait); a pair on another seed moves the boot offset by the two seeds' table
-    delays and leaves the advance alone, since its advance says nothing about
-    the aimed seed's. *)
+    side, from the nearest pair of {!Egg_miss_search}: on the aimed seed the
+    in-game offset moves by the advances it landed off; on another seed the boot
+    offset moves by the two seeds' table delays. *)
 
 type side = {
   boot_offset_ms : int;  (** Added to the console's boot offset. *)

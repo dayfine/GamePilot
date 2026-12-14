@@ -68,8 +68,8 @@ let timings : Frlg_rng.Rng_timings.t =
   }
 
 let test_presses () =
-  (match Egg_presses.held_presses ~step:Wire.Left timings with
-  | [ Wire.Wait { wait_ms = 16000 }; Wire.Press { buttons = [ Wire.Left ]; _ } ]
+  (match Egg_presses.held_presses timings with
+  | [ Wire.Wait { wait_ms = 16000 }; Wire.Press { buttons = [ Wire.Down ]; _ } ]
     ->
       ()
   | _ -> check "held presses" false);
@@ -86,7 +86,10 @@ let fake ?(egg = true) ~hatches ~shiny_on calls =
   let attempt = ref 0 in
   ({
      prepare = (fun () -> true);
-     make_held = (fun () -> calls := "held" :: !calls);
+     held =
+       (fun () ->
+         calls := "held" :: !calls;
+         Error "pond seed-ID not ported yet");
      collect_egg =
        (fun () ->
          incr attempt;
@@ -123,7 +126,7 @@ let test_run () =
   let r =
     Egg_rng.run (fake ~hatches:true ~shiny_on:0 calls) (plan Held 5) ~party:2
   in
-  check "held made" (r.end_ = Egg_rng.Held_made && !calls = [ "held" ]);
+  check "held stub fails" (r.end_ = Egg_rng.Held_failed && !calls = [ "held" ]);
   let calls = ref [] in
   let r =
     Egg_rng.run (fake ~hatches:true ~shiny_on:2 calls) (plan Pickup 5) ~party:2

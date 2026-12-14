@@ -14,19 +14,19 @@ Runs on: mGBA, the Switch (in its GBA app).
 
 Leave both parents at the Day Care lady on Four Island (a shiny Ditto and one of your Pokémon
 make an egg of the other's species) and save right there, facing her, without taking a step.
-Have a Max Repel on the Items pocket's second row, the Bicycle registered on Select, two free
-party slots, and your options on **Mono** sound and **Help** button mode. On the Switch, pass
-`--console ID` so the console's calibration applies.
+Have the Bicycle registered on Select, two free party slots, and your options on **Mono** sound
+and **Help** button mode. On the Switch, pass `--console ID` so the console's calibration applies.
 
 <!-- generated:needs -->
 <!-- /generated -->
 
 ## Running it
 
-`01-egg-prep` uses the Max Repel and paces the house until it wears off, plus four steps: 254
-steps since the drop-off, saved. `02-egg-held` resets and times the 255th step, walks out to the
-Day Care man, and saves with the egg held. `03-egg-pickup` resets, takes the egg on the timed
-YES, rides until it hatches and checks the Summary star; a plain one resets.
+`01-egg-prep` walks 254 steps inside the house, each leg ended by a wall so no Max Repel is
+needed, and saves one step above the door mat. `02-egg-held` resets, times the step onto the mat
+(the 255th, which rolls the egg), walks out and looks for the Day Care man by the grass: no man, no
+egg, and it resets. `03-egg-pickup` resets, takes the egg on the timed YES, rides until it hatches
+and checks the Summary star; a plain one resets.
 
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
@@ -54,11 +54,11 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 03-egg-
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
-| 01-egg-prep | In the Four Island Day Care house just after the second parent is dropped off: a Max Repel, 254 steps counted by its end, saved one step short of the egg roll |
-| 02-egg-held | From the 254-step save: hard reset timed so the next step rolls the egg's PID low half at the held advance, out of the house to the Day Care man, saved |
+| 01-egg-prep | Across the Four Island Day Care lady's counter just after the second parent is dropped off: 254 wall-stopped steps inside the house, saved at (4, 6) one Down short of the egg roll |
+| 02-egg-held | From the 254-step save: hard reset timed so the Down onto the mat rolls the egg's PID low half at the held advance, the man checked for an egg, saved on the fork's commit rule |
 | 03-egg-pickup | Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check |
 
-<!-- plans: 129378f58498 -->
+<!-- plans: 89d55f625bb8 -->
 <!-- /generated -->
 
 ## When it stops
@@ -73,10 +73,9 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 03-egg-
 
 ## Known limits
 
-- The held step is not checked. The fork catches a pond Pokémon to learn the seed it hit and
-  reads the hatched egg's stats before it saves the held frame; GamePilot does not yet, so if
-  `03-egg-pickup` finds no shiny after many attempts, `02` probably missed: drop the parents off
-  again and start over from `01`.
+- `02-egg-held` cannot save yet. The fork catches a pond Pokémon to learn the seed it hit and
+  reads a test egg's stats before it commits to the held frame; GamePilot does not yet, so `02`
+  stops after it finds an egg.
 - Each pickup attempt hatches its egg, which takes minutes on the bike.
-- Not run on a console or mGBA yet; the house walks are the fork's blind timings.
+- Not run on a console or mGBA yet; the house walk's timings are measured walking speeds.
 

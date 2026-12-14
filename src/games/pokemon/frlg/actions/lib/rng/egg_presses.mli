@@ -5,14 +5,18 @@
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_BlindNavigation.cpp] and
     [hatch_daycare_egg] in [PokemonFRLG_RngNavigation.cpp]. Where it differs:
     the fork tilts the left stick; this holds the D-pad, which walks the same.
-    No fade watch on leaving the house, and no pond: the plan walks to the man.
-    The fork's [daycare_steps] pacing is {!Daycare_step_route} here. *)
+    {!leave_day_care} has no fade watch, and there is no pond yet. The fork's
+    [daycare_steps] pacing is {!Daycare_step_route} here. *)
 
-val held_presses :
-  step:Wire.button -> Frlg_rng.Rng_timings.t -> Wire.command list
-(** The remaining in-game wait, then the step whose step count rolls the egg at
-    the held advance: [step] held as the fork holds Left (our route's roll leg
-    goes right). *)
+val held_presses : Frlg_rng.Rng_timings.t -> Wire.command list
+(** The remaining in-game wait, then Down pressed as the fork presses Left: from
+    the prep's end (4, 6) facing north, the turn and the step onto the mat whose
+    count rolls the egg at the held advance. *)
+
+val leave_pokecenter : log:(string -> unit) -> unit -> bool
+(** The fork's [leave_pokecenter] (PokemonFRLG_Navigation.cpp): Down held until
+    the screen goes black, B and again on a miss, up to six tries, then 2.5 s.
+    [false] when it never went black. *)
 
 val leave_day_care : Wire.command list
 (** Down held out of the Day Care house ([leave_pokecenter], without its fade

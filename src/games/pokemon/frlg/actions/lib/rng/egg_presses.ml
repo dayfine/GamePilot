@@ -31,12 +31,49 @@ let w =
 let man_lines = 5
 let pickup_mash_ms = 2500
 
-let held_presses ~step (t : T.t) =
+(* The fork's step left is a step down here, from (4, 6) facing north: the
+   turn first, then the step onto the mat. No release: {!leave_pokecenter}
+   holds Down on at once. *)
+let held_presses (t : T.t) =
   [
     Wire.Wait
       { wait_ms = max 0 (t.ingame_delay_ms - T.egg_held_fixed_duration_ms) };
-    M.hold ~hold_ms:w.hold ~cooldown_ms:w.step_release step;
+    M.hold ~hold_ms:w.hold ~cooldown_ms:0 Wire.Down;
   ]
+
+(* enter_leave_pokecenter: Down held up to 10 s until black, B for 1 s and
+   again on a miss, up to six tries; then 2.5 s. *)
+type leave_waits = {
+  down_ms : int;
+  retry_mash_ms : int;
+  tries : int;
+  after_ms : int;
+}
+
+let leave =
+  { down_ms = 10000; retry_mash_ms = 1000; tries = 6; after_ms = 2500 }
+
+let down_until_black () =
+  Effects.race
+    [ M.hold ~hold_ms:leave.down_ms ~cooldown_ms:0 Wire.Down ]
+    ~stop:Frlg_overworld.Warp_wait.faded
+
+let rec leave_tries ~log n =
+  if n >= leave.tries then false
+  else
+    match down_until_black () with
+    | Effects.Stopped _ ->
+        ignore (Effects.await ~timeout_ms:leave.after_ms (fun _ -> false));
+        log "Exited the Day Care.";
+        true
+    | Finished _ ->
+        log "Failed to exit the Day Care.";
+        M.mash Wire.B leave.retry_mash_ms;
+        leave_tries ~log (n + 1)
+
+let leave_pokecenter ~log () =
+  Effects.with_probes Frlg_readers.Screen_facts.probes (fun () ->
+      leave_tries ~log 0)
 
 (* leave_pokecenter holds down until the fade; this lets go after 1 s, before
    the fade-in, so the door's own step out leaves the player below it. Then

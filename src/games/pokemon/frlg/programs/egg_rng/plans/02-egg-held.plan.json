@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "02-egg-held",
-    "title": "From the 254-step save: hard reset timed so the next step rolls the egg's PID low half at the held advance, out of the house to the Day Care man, saved",
+    "title": "From the 254-step save: hard reset timed so the Down onto the mat rolls the egg's PID low half at the held advance, the man checked for an egg, saved on the fork's commit rule",
     "events": [
       {
         "id": "egg_held",
@@ -14,13 +14,13 @@
           "phase": "held",
           "compatibility": "low"
         },
-        "why": "Searches the seed table for the soonest shiny egg (held and pickup advances), resets, times the step right from 01's end (28, 23) for the held advance, and rides on to the mailbox's tile (30, 23). Not verified: the fork's pond catch and egg read that confirm the held hit are not ported.",
+        "why": "The fork's held calibration (Egg_held_phase): searches the seed table for the soonest shiny egg, resets, times the Down from 01's end (4, 6) onto the mat (the 255th step) and out of the door, and reads the Day Care man for an egg; no egg resets. The pond seed ID and the egg check that let it commit are not ported yet, so the phase stops there.",
         "declared_after": {
           "map": "FourIsland",
           "tiles": [
-            [30, 23]
+            [12, 14]
           ],
-          "facing": "east"
+          "facing": "south"
         }
       },
       {

@@ -8,10 +8,11 @@
 type phase =
   | Prep
       (** Across the Day Care lady's counter just after the drop-off: 254 steps
-          on {!Daycare_step_route}, and the plan saves. *)
+          in the house ({!Daycare_step_route.house_route}), and the plan saves
+          at (4, 6) facing north. *)
   | Held
-      (** That save, one step short of the egg roll: the timed step right from
-          (28, 23) makes the egg; the plan rides to the man and saves. *)
+      (** That save, one step short of the egg roll: the timed Down onto the mat
+          makes the egg ({!Egg_held_phase}). *)
   | Pickup  (** The save holds that egg: the timed talk takes it, then hatch. *)
   | Hatch
       (** The party holds an egg, at the man (16, 14) on the bike: ride the step
@@ -38,7 +39,7 @@ type plan = {
   frame_model : string;  (** ["mgba"] or ["switch"]. *)
   held_advances : int * int;  (** The held search's [min, max]. *)
   pickup_advances : int * int;  (** The pickup search's [min, max]. *)
-  attempts : int;  (** Pickup attempts (the held phase makes one). *)
+  attempts : int;  (** Pickup attempts; the held phase's resets. *)
   prep_steps : int;
       (** The prep's steps ({!Daycare_step_route.prep_steps} unless the plan
           says; more checks that an egg comes at all, untimed). *)
@@ -63,8 +64,9 @@ type target = {
 
 val prep_route :
   after_prep:bool -> steps:int -> (Daycare_step_route.move list, string) result
-(** The prep's moves: {!Daycare_step_route.route}, or [route_on] after a prep.
-*)
+(** The prep's moves: {!Daycare_step_route.house_route} for
+    {!Daycare_step_route.prep_steps}, [route] for another count, or [route_on]
+    after an outdoor prep. *)
 
 val decode :
   ?options:Run_options.t ->

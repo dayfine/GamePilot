@@ -1,10 +1,10 @@
-(** The Day Care egg's step count on Four Island: from across the Day Care
-    lady's counter out of the house, then on the bike round a loop below it,
-    every leg but one ended by a wall, so the count needs no Max Repel. Tiles
-    are pokefirered's ([FourIsland_PokemonDayCare], [FourIsland]). GamePilot's
-    own: the fork's [daycare_steps] (PokemonFRLG_BlindNavigation.cpp) paces in
-    the house and counts by a Max Repel's end; one used before this route shows
-    where its 250 steps end ({!ride_report}). *)
+(** The Day Care egg's step count on Four Island, every leg but the taps ended
+    by a wall, so the count needs no Max Repel: the prep's 254 steps inside the
+    house ({!house_route}), and other counts on the bike round a loop below it
+    ({!route}). Tiles are pokefirered's ([FourIsland_PokemonDayCare],
+    [FourIsland]). GamePilot's own: the fork's [daycare_steps]
+    (PokemonFRLG_RngNavigation.cpp) paces in the house and counts by a Max
+    Repel's end; one used before {!route} shows where its 250 steps end. *)
 
 open Grid_geometry
 
@@ -18,10 +18,14 @@ type leg = {
 
 (** One part of the route. *)
 type move =
-  | Walk of leg  (** On foot, in the house. *)
+  | Walk of leg  (** On foot, in the house: a turn first. *)
+  | Tap_ahead of leg  (** On foot, already facing the leg's way: no turn. *)
   | Leave_house
       (** Down off the mat (4, 7): the warp and the door's own step out to (12,
           14) count no step. *)
+  | Reenter_house
+      (** Up held below the door (12, 14): the turn, and the door takes the
+          player back onto the mat (4, 7) facing north. No step. *)
   | Mount_bike  (** SELECT, the Bicycle registered. *)
   | Ride of leg  (** On the bike. *)
 
@@ -45,6 +49,14 @@ val filler : leg list
 
 val prep_steps : int
 (** 254: one short of the egg roll at the second parent's 255th step. *)
+
+val house_loops : int
+(** 12: the east 10, west 10 crossings of the house's row 7. *)
+
+val house_route : move list
+(** The user's prep in the house from across the counter (2, 4), wall legs and
+    {!house_loops} crossings, out of the door and back in, a tap north: 254
+    steps, at (4, 6) facing north, one Down from the egg roll. *)
 
 val ride_legs : int -> (leg list, string) result
 (** The legs from below the door that take exactly that many steps: {!door_leg},
@@ -71,13 +83,6 @@ val roll_leg : leg
 (** East 2 from the route's end (28, 23) to the mailbox (31, 23): its first step
     is the 255th, the egg roll. *)
 
-val ride_hold : leg -> Wire.command list
-(** The leg held on the bike past its last tile, to its wall. *)
-
-val after_roll : Wire.command list
-(** {!roll_leg} held to its wall on the bike: after the timed step, it leaves
-    the player at (30, 23) facing east however far that step went. *)
-
 type ride_report = {
   steps_before : int;  (** Steps counted before the leg. *)
   leg : leg;
@@ -86,10 +91,14 @@ type ride_report = {
 (** Where a watched box (a Max Repel's end) showed. *)
 
 type game_steps = {
-  walk : leg -> unit;
+  walk : leg -> int option;
+      (** As [ride], on foot; a leg not to a wall is tapped, unraced. *)
+  tap_ahead : leg -> unit;
   leave_house : unit -> bool;
       (** [false] when the door's fade never starts: the player is not on the
           mat. *)
+  reenter_house : unit -> bool;
+      (** [false] when the door's fade never starts: not below the door. *)
   mount_bike : unit -> bool;  (** [false] when SELECT shows a box. *)
   ride : leg -> int option;
       (** [Some tiles] when a box showed during it, cleared, and the leg held to
@@ -99,11 +108,6 @@ type game_steps = {
 (** What {!walk_route} reads and does in the game. *)
 
 val walk_route : game_steps -> move list -> (ride_report list, string) result
-(** Each move in order, logged; the rides a box showed on (a Max Repel's end, a
-    sign bumped). An error, the count being wrong, when no door fade follows the
-    taps onto the mat or SELECT does not mount the bike. *)
-
-val live_game_steps : log:(string -> unit) -> game_steps
-(** The D-pad held for each leg (a wall leg past its last tile, a leg not to a
-    wall a tap a tile), Down off the mat with the door's fade watched, SELECT;
-    each ride raced against a box, which B clears. *)
+(** Each move in order, logged; the wall legs a box showed on (a Max Repel's
+    end, a sign bumped). An error, the count being wrong, when no door fade
+    comes out of or back into the house, or SELECT does not mount the bike. *)
