@@ -1,0 +1,56 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own: the user's fifth hand drive of the route through padbridge on console A (Scarlet, 2026-12-13); headings off its minimaps, times off its wire log",
+    "notes": "From the lamp post: jump off the plaza's edge and glide down, bending from south-east to east, then a short ride to stand behind the trainer on the snow below."
+  },
+  "checkpoint": {
+    "id": "15.03-glide-to-glaseado-trainer",
+    "title": "Glide from the lamp post down to the trainer on the snow",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a battle that began as the save loaded is fought first",
+        "args": {}
+      },
+      {
+        "id": "lamp_glide",
+        "kind": "glide",
+        "why": "the drive's glide (46.2-58.5 s): camera 159 and stick 20 deg left, then three left camera taps (159, 126, 101, 80) while it steered; camera plus stick, it flew 141, 118, 97 then 80 deg",
+        "args": {
+          "face": 159,
+          "open_ms": 884,
+          "total_ms": 12434,
+          "turns": [
+            [600, 141],
+            [2850, 118],
+            [5600, 97],
+            [8600, 80]
+          ]
+        }
+      },
+      {
+        "id": "clear_after_landing",
+        "kind": "ensure_overworld",
+        "why": "a wild battle met as the glide lands is ended before the ride",
+        "args": {}
+      },
+      {
+        "id": "ride_behind_trainer",
+        "kind": "walk",
+        "why": "the drive's four nudges after landing (58.5-60.8 s), summed: 83 deg for 0.4 s, to stand behind the trainer",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [83, 400]
+          ]
+        }
+      }
+    ]
+  }
+}
