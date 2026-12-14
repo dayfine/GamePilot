@@ -202,7 +202,7 @@ let rounds_ended ~last_at (setup : Run.setup) (cp : Run.checkpoint) chain ~next
   Party_upkeep.forget setup;
   if passed then (
     last_at := Run.carried_position setup cp runs;
-    Census_after_pass.mark_console_stale setup);
+    Census_after_pass.of_rounds setup cp);
   if passed && setup.policy.keeps_end then
     keep_uncapped_end setup cp.id ~next runs;
   passed
