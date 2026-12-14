@@ -16,6 +16,9 @@ type game_steps = {
   identify_seed : unit -> (Egg_seed_id.outcome, string) result;
       (** The seed the save booted on, from a pond catch ({!Egg_seed_id.run}).
       *)
+  return_to_man : unit -> unit;
+      (** B out of the catch's Summary, then off the pond to the Day Care man
+          ({!Egg_pond_walk.return_to_man}). *)
   save : unit -> (unit, string) result;
   log : string -> unit;
 }
@@ -26,12 +29,16 @@ type state = {
   times_not_held : int;
       (** Resets in a row with no egg at the man: the fork's input to
           [select_calibrations_for_frame], not ported yet. *)
+  failed_searches : int;  (** Seed IDs in a row whose search matched nothing. *)
   previously_hit_held_frame : bool;
 }
 (** The fork's loop variables for the held phase. *)
 
 val start : state
 (** No resets, nothing hit. *)
+
+val max_failed_searches : int
+(** 5: the fork stops after this many searches in a row match nothing. *)
 
 (** What one reset found. *)
 type seed_check =
@@ -51,7 +58,8 @@ val commits : state -> target_seed:int -> seed:int -> bool
 
 val held_frame_check :
   game_steps -> state -> target_seed:int -> seed:int -> (bool, string) result
-(** Saves when {!commits}; [true] when it saved (the fork's [locked_in]). *)
+(** Back to the man, then saves when {!commits}; [true] when it saved (the
+    fork's [locked_in]). *)
 
 (** How {!run} ended. *)
 type end_ =
@@ -64,8 +72,9 @@ val run :
   target_seed:int ->
   max_resets:int ->
   (end_ * state, string) result
-(** Resets until a commit or [max_resets]. An error when a reset fails, and when
-    a seed is found without a commit: the check after it is not ported. *)
+(** Resets until a commit or [max_resets]. An error when a reset fails, after
+    {!max_failed_searches} searches in a row match nothing, and when a seed is
+    found without a commit: the check after it is not ported. *)
 
 val pond_rare_candies : int
 (** 5: the Rare Candies one pond seed ID may use (the fork's [MAX_RARE_CANDIES]

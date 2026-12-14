@@ -128,7 +128,7 @@ let test_ends () =
       (search first (ref []))
       switch ~advances:500 ~max_rare_candies:5
   in
-  check "no hits: retry" (run [] = Ok (Id.Retry "no wild RNG match"));
+  check "no hits: no match" (run [] = Ok Id.No_match);
   check "no battle: error" (Result.is_error (run ~catch:Id.No_battle []));
   check "no scent: error" (Result.is_error (run ~scent:false []));
   check "a shiny stops" (run ~catch:Id.Shiny_wild [] = Ok Id.Shiny);

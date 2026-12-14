@@ -88,3 +88,12 @@ let walk_and_surf ~log legs () =
   log "Walking to the daycare pond...";
   ignore (Effects.submit (presses legs) : Wire.batch_done);
   start_surfing ~log ()
+
+(* held_frame_check and pickup_frame_check: B mashed 5 s back to the
+   overworld, then walk_from_pond_to_daycare_man. *)
+let summary_exit_mash_ms = 5000
+
+let return_to_man ~log () =
+  M.mash Wire.B summary_exit_mash_ms;
+  log "Walking to the daycare man...";
+  ignore (Effects.submit (presses pond_to_daycare_man) : Wire.batch_done)

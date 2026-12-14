@@ -29,7 +29,7 @@ type search = {
   narrow : species:string -> MS.observation -> MS.hit list -> MS.hit list;
 }
 
-type outcome = Seed of int | Shiny | Retry of string
+type outcome = Seed of int | Shiny | Retry of string | No_match
 
 let wild_advances_radius = 4096
 
@@ -67,7 +67,7 @@ let rec refine g s ~species ~slot ~candies hits =
 let decide g = function
   | [] ->
       g.log "No Wild RNG matches found. Resetting...";
-      Retry "no wild RNG match"
+      No_match
   | (h : MS.hit) :: _ ->
       g.log "Wild RNG search finished.";
       Seed h.seed

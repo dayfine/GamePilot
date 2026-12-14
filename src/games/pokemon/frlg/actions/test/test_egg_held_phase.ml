@@ -31,6 +31,7 @@ let fake ?(black = true) ~eggs ~seed calls =
        (fun () ->
          calls := "seed" :: !calls;
          seed);
+     return_to_man = (fun () -> calls := "back" :: !calls);
      save =
        (fun () ->
          calls := "save" :: !calls;
@@ -74,6 +75,19 @@ let test_egg_and_stub () =
   (match H.run g ~target_seed ~max_resets:3 with
   | Ok (H.Shiny_at_pond, state) -> check "stops at once" (state.resets = 1)
   | _ -> check "a pond shiny stops the phase" false);
+  let g =
+    fake
+      ~eggs:[ true; true; true; true; true; true ]
+      ~seed:(Ok Egg_seed_id.No_match) (ref [])
+  in
+  (match H.run g ~target_seed ~max_resets:9 with
+  | Error _ -> ()
+  | Ok _ -> check "five searches with no match stop the phase" false);
+  let g = fake ~eggs:[ true ] ~seed:(Ok Egg_seed_id.No_match) (ref []) in
+  (match H.reset_and_check_seed g H.start ~target_seed with
+  | Ok (H.Seed_unknown _, state) ->
+      check "a no-match counted" (state.failed_searches = 1)
+  | _ -> check "no match resets" false);
   let g = fake ~eggs:[ true ] ~seed:(Error "Sweet Scent failed") (ref []) in
   check "a seed-ID error stops the phase"
     (H.run g ~target_seed ~max_resets:3 = Error "Sweet Scent failed")
@@ -91,12 +105,12 @@ let test_commit_rule () =
   let g = fake ~eggs:[] ~seed:stub calls in
   check "saves on the rule"
     (H.held_frame_check g hit ~target_seed ~seed:target_seed = Ok true
-    && !calls = [ "save" ]);
+    && !calls = [ "save"; "back" ]);
   let calls = ref [] in
   let g = fake ~eggs:[] ~seed:stub calls in
   check "no save off the rule"
     (H.held_frame_check g H.start ~target_seed ~seed:target_seed = Ok false
-    && !calls = []);
+    && !calls = [ "back" ]);
   (* Before a hit a wrong seed goes on to the check; after one it resets. *)
   let g = fake ~eggs:[ true ] ~seed:(found 0x1234) (ref []) in
   (match H.reset_and_check_seed g H.start ~target_seed with

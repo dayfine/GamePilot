@@ -45,3 +45,10 @@ val start_surfing : log:(string -> unit) -> unit -> bool
 
 val walk_and_surf : log:(string -> unit) -> leg list -> unit -> bool
 (** The legs, then {!start_surfing}. *)
+
+val summary_exit_mash_ms : int
+(** 5000: B mashed back to the overworld before the walk back. *)
+
+val return_to_man : log:(string -> unit) -> unit -> unit
+(** The fork's [held_frame_check] and [pickup_frame_check] start: B for
+    {!summary_exit_mash_ms}, then {!pond_to_daycare_man}. *)

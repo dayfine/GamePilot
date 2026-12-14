@@ -61,7 +61,9 @@ type search = {
 type outcome =
   | Seed of int  (** The nearest hit's seed. *)
   | Shiny  (** A shiny at the pond: the run stops for it. *)
-  | Retry of string  (** Catch failed or no match: reset and try again. *)
+  | Retry of string  (** The catch failed: reset and try again. *)
+  | No_match
+      (** No state shows the catch: reset; the fork's [failed_searches]. *)
 
 val wild_advances_radius : int
 (** 4096: the fork's [WILD_ADVANCES_RADIUS]. *)

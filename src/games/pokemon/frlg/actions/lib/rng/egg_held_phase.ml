@@ -7,6 +7,7 @@ type game_steps = {
   reset_and_leave : unit -> bool;
   egg_waiting : unit -> bool;
   identify_seed : unit -> (Id.outcome, string) result;
+  return_to_man : unit -> unit;
   save : unit -> (unit, string) result;
   log : string -> unit;
 }
@@ -14,11 +15,19 @@ type game_steps = {
 type state = {
   resets : int;
   times_not_held : int;
+  failed_searches : int;
   previously_hit_held_frame : bool;
 }
 
 let start =
-  { resets = 0; times_not_held = 0; previously_hit_held_frame = false }
+  {
+    resets = 0;
+    times_not_held = 0;
+    failed_searches = 0;
+    previously_hit_held_frame = false;
+  }
+
+let max_failed_searches = 5
 
 type seed_check =
   | Not_held
@@ -33,6 +42,10 @@ let no_black =
   "Down never took the player out of the Day Care: not at the prep's end, so \
    the step count is unsure"
 
+let no_matches =
+  "Failed to find any matches 5 times in a row. Check your seed and advances \
+   settings."
+
 let check_not_ported =
   "held-frame check not ported yet: the pickup, hatch and egg search that \
    confirm a held hit before the commit"
@@ -44,10 +57,14 @@ let identify g state ~target_seed =
   | Error _ as e -> e
   | Ok Id.Shiny -> Ok (Pond_shiny, state)
   | Ok (Id.Retry why) -> Ok (Seed_unknown why, state)
+  | Ok Id.No_match ->
+      let state = { state with failed_searches = state.failed_searches + 1 } in
+      Ok (Seed_unknown "no wild RNG match", state)
   | Ok (Id.Seed seed) when seed = target_seed ->
       g.log "Hit target seed.";
-      Ok (Seed seed, state)
+      Ok (Seed seed, { state with failed_searches = 0 })
   | Ok (Id.Seed seed) ->
+      let state = { state with failed_searches = 0 } in
       g.log (Printf.sprintf "Wrong seed hit (%04X)." seed);
       if state.previously_hit_held_frame then Ok (Wrong_seed seed, state)
       else Ok (Seed seed, state)
@@ -66,7 +83,9 @@ let reset_and_check_seed g state ~target_seed =
 let commits state ~target_seed ~seed =
   state.previously_hit_held_frame && seed = target_seed
 
+(* B out of the Summary, back to the man, then the commit rule. *)
 let held_frame_check g state ~target_seed ~seed =
+  g.return_to_man ();
   if commits state ~target_seed ~seed then (
     g.log "Committing to this Held Frame and saving the game...";
     Result.map (fun () -> true) (g.save ()))
@@ -80,7 +99,8 @@ let after_seed g state ~target_seed ~seed =
 
 let run g ~target_seed ~max_resets =
   let rec loop state =
-    if state.resets >= max_resets then Ok (Out_of_resets, state)
+    if state.failed_searches >= max_failed_searches then Error no_matches
+    else if state.resets >= max_resets then Ok (Out_of_resets, state)
     else
       match reset_and_check_seed g state ~target_seed with
       | Error _ as e -> e
@@ -140,6 +160,7 @@ let live_game_steps ~log ~reset_mode ~party (plan : Egg_rng_plan.plan)
       identify ~log ~reset_mode ~party
         ~started_at:(fun () -> !started)
         plan target;
+    return_to_man = Egg_pond_walk.return_to_man ~log;
     save = save ~log;
     log;
   }
