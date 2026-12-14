@@ -39,71 +39,76 @@
       {
         "id": "barrage",
         "kind": "star_barrage",
-        "why": "the fork's Let's Go script under its no-minimap watcher, one stop per paragraph of its 13 (change_direction, walk, R, wait); the 1st, 4th and 6th paragraphs walk before they turn, so each is two stops, a walk-only one first",
+        "why": "the fork's Let's Go script under its no-minimap watcher, one stop per paragraph of its 13: the path's moves are its change_direction (null: none) and walk, then R and the wait; the fork's 80 ms steps after a turn (1st and 4th) only turn the body to the camera before R",
         "args": {
           "stops": [
             {
-              "walk_ms": 2000,
-              "lets_go_at": []
+              "path": [
+                [null, 2000],
+                [188.1, 80]
+              ]
             },
             {
-              "face": 188.1,
-              "walk_ms": 80
+              "path": [
+                [125.1, 6000]
+              ]
             },
             {
-              "face": 125.1,
-              "walk_ms": 6000
+              "path": [
+                [71.2, 2000]
+              ]
             },
             {
-              "face": 71.2,
-              "walk_ms": 2000
+              "path": [
+                [null, 4000],
+                [51.2, 80]
+              ]
             },
             {
-              "walk_ms": 4000,
-              "lets_go_at": []
+              "path": [
+                [69.2, 4000]
+              ]
             },
             {
-              "face": 51.2,
-              "walk_ms": 80
+              "path": [
+                [null, 2000],
+                [85.0, 2000]
+              ]
             },
             {
-              "face": 69.2,
-              "walk_ms": 4000
+              "path": [
+                [null, 4000]
+              ]
             },
             {
-              "walk_ms": 2000,
-              "lets_go_at": []
+              "path": [
+                [55.2, 2000]
+              ]
             },
             {
-              "face": 85.0,
-              "walk_ms": 2000
+              "path": [
+                [7.1, 2000]
+              ]
             },
             {
-              "walk_ms": 4000
+              "path": [
+                [329.0, 4000]
+              ]
             },
             {
-              "face": 55.2,
-              "walk_ms": 2000
+              "path": [
+                [279.2, 2800]
+              ]
             },
             {
-              "face": 7.1,
-              "walk_ms": 2000
+              "path": [
+                [225.9, 2000]
+              ]
             },
             {
-              "face": 329.0,
-              "walk_ms": 4000
-            },
-            {
-              "face": 279.2,
-              "walk_ms": 2800
-            },
-            {
-              "face": 225.9,
-              "walk_ms": 2000
-            },
-            {
-              "face": 270.8,
-              "walk_ms": 4000
+              "path": [
+                [270.8, 4000]
+              ]
             }
           ]
         }

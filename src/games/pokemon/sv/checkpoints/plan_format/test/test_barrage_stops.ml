@@ -45,20 +45,21 @@ let fork_waits steps = { steps; lets_go_wait_ms = 6000; end_wait_ms = 20000 }
 
 let expand_cases =
   [
-    "a stop: face, walk, one Let's Go ahead"
-    >:: expands_to {|{"stops": [{"face": 125.1, "walk_ms": 6000}]}|}
+    "a stop: turn, walk, one Let's Go ahead"
+    >:: expands_to {|{"stops": [{"path": [[125.1, 6000]]}]}|}
           (fork_waits [ Face 125.1; Hold 6000; Lets_go ]);
-    "a walk-only stop then a turn"
-    >:: expands_to
-          {|{"stops": [{"walk_ms": 2000, "lets_go_at": []},
-                       {"face": 188, "walk_ms": 80}]}|}
+    "a path: walk ahead, then turn and step"
+    >:: expands_to {|{"stops": [{"path": [[null, 2000], [188, 80]]}]}|}
           (fork_waits [ Hold 2000; Face 188.; Hold 80; Lets_go ]);
+    "a path move of 0 ms only turns"
+    >:: expands_to {|{"stops": [{"path": [[90, 0]]}]}|}
+          (fork_waits [ Face 90.; Lets_go ]);
     "a stop turning to each Let's Go"
-    >:: expands_to {|{"stops": [{"walk_ms": 0, "lets_go_at": [28.9, 73]}]}|}
+    >:: expands_to {|{"stops": [{"lets_go_at": [28.9, 73]}]}|}
           (fork_waits [ Face 28.9; Lets_go; Face 73.; Lets_go ]);
     "a stop's longer wait after each Let's Go"
     >:: expands_to
-          {|{"stops": [{"walk_ms": 800, "lets_go_at": [10, 20],
+          {|{"stops": [{"path": [[null, 800]], "lets_go_at": [10, 20],
                         "wait_ms": 8000}]}|}
           (fork_waits
              [
@@ -70,39 +71,49 @@ let expand_cases =
                Lets_go;
                Wait 2000;
              ]);
-    "a stop's wait with no Let's Go"
+    "a stop with no Let's Go waits"
     >:: expands_to
-          {|{"stops": [{"walk_ms": 0, "lets_go_at": [], "wait_ms": 30000}],
+          {|{"stops": [{"lets_go": false, "wait_ms": 30000}],
              "lets_go_wait_ms": 0}|}
           { steps = [ Wait 30000 ]; lets_go_wait_ms = 0; end_wait_ms = 20000 };
     "a stop's wait equal to the barrage's"
-    >:: expands_to {|{"stops": [{"walk_ms": 400, "wait_ms": 6000}]}|}
+    >:: expands_to {|{"stops": [{"path": [[null, 400]], "wait_ms": 6000}]}|}
           (fork_waits [ Hold 400; Lets_go ]);
   ]
 
 let refused_cases =
   [
     "steps and stops together"
-    >:: refused {|{"steps": [["lets_go"]], "stops": [{"walk_ms": 0}]}|}
+    >:: refused {|{"steps": [["lets_go"]], "stops": [{}]}|}
           "steps and stops do not go together.";
     "neither steps nor stops"
     >:: refused {|{}|} "a barrage needs steps or stops.";
     "no stops"
     >:: refused {|{"stops": []}|} "stops must be a list of at least one stop.";
-    "a stop with no walk_ms"
-    >:: refused {|{"stops": [{"face": 10}]}|} "stops[0].walk_ms is missing.";
+    "an empty path"
+    >:: refused {|{"stops": [{"path": []}]}|}
+          "stops[0].path must be a list of at least one move.";
+    "a move that neither turns nor walks"
+    >:: refused {|{"stops": [{"path": [[null, 0]]}]}|}
+          "stops[0].path moves must be [degrees or null, ms].";
+    "an empty lets_go_at"
+    >:: refused {|{"stops": [{"lets_go_at": []}]}|}
+          "stops[0].lets_go_at must be a list of at least one heading.";
+    "lets_go_at with lets_go"
+    >:: refused {|{"stops": [{"lets_go_at": [1], "lets_go": false}]}|}
+          "stops[0].lets_go_at and lets_go do not go together.";
     "a stop that does nothing"
-    >:: refused {|{"stops": [{"walk_ms": 0, "lets_go_at": []}]}|}
-          "stops[0].a stop must face, walk, Let's Go or wait.";
+    >:: refused {|{"stops": [{"lets_go": false}]}|}
+          "stops[0].a stop must walk, Let's Go or wait.";
     "a stop's wait shorter than the barrage's"
-    >:: refused {|{"stops": [{"walk_ms": 0, "wait_ms": 100}]}|}
+    >:: refused {|{"stops": [{"wait_ms": 100}]}|}
           "stops[0].wait_ms must be at least the barrage's lets_go_wait_ms \
            (6000).";
     "a bad heading"
-    >:: refused {|{"stops": [{"walk_ms": 0, "lets_go_at": ["n"]}]}|}
+    >:: refused {|{"stops": [{"lets_go_at": ["n"]}]}|}
           "stops[0].lets_go_at must be a list of headings.";
     "an unknown stop field"
-    >:: refused {|{"stops": [{"walk_ms": 0, "run": true}]}|}
+    >:: refused {|{"stops": [{"run": true}]}|}
           "stops[0].run is not a known field.";
   ]
 
