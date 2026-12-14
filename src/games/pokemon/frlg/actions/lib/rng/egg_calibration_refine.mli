@@ -3,12 +3,9 @@
     [refine_egg_calibration]
     ([PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngLoopRoutines.cpp]):
     the egg search's (held, pickup) pairs, one side kept, and
-    {!Frlg_rng.Rng_calibration_history.update} after each search. Differs: each
-    candied reading narrows the pairs found so far (the fork searches again with
-    its filters' IV ranges, kept across levels: the same pairs); a candy that
-    fails, or a reading that fails after it, keeps the pairs, as the fork's
-    search on unchanged filters does; the egg's slot is the steps' (the fork's
-    [from_last]). *)
+    {!Frlg_rng.Rng_calibration_history.update} after each search. Differs: a
+    candied reading narrows the pairs found so far, and a failed candy keeps
+    them (details in the .ml). *)
 
 module H := Frlg_rng.Rng_calibration_history
 module EM := Frlg_rng.Egg_miss_search

@@ -1,8 +1,12 @@
-(* The egg RNG's held phase over fake game steps: the no-egg reset, the pond
-   seed ID's retry and shiny, and the fork's commit rule. *)
+(* The egg RNG's held phase over fake game steps: the no-egg reset and its
+   advance bump, the pond seed ID's retry and shiny, the wild history, the
+   held check's egg search into the held history, and the fork's commit
+   rule with a save or only a log line. *)
 
 open Frlg_actions
-module H = Egg_held_phase
+module P = Egg_held_phase
+module MS = Frlg_rng.Rng_miss_search
+module T = Frlg_rng.Rng_timings
 
 let check name ok =
   if not ok then (
@@ -10,19 +14,58 @@ let check name ok =
     exit 1)
 
 let target_seed = 0x5A0E
-let stub = Ok (Egg_seed_id.Retry "no wild RNG match")
-let found seed = Ok (Egg_seed_id.Seed { seed; hits = [] })
+let target_advance = 1000
 
-(* [eggs] says, reset by reset, whether the man shows an egg; [seed] is what
-   the seed ID gives. *)
-let fake ?(black = true) ~eggs ~seed calls =
-  let resets = ref 0 in
+let target ?(commit = P.Save) () : P.target =
+  {
+    seed = target_seed;
+    advance = target_advance;
+    seed_values = [ 0x1111; target_seed; 0x2222 ];
+    seed_position = 1;
+    model = T.switch;
+    rare_candies = 0;
+    commit;
+  }
+
+let c0 = T.no_calibrations
+let stub = Ok (Egg_seed_id.Retry "no wild RNG match")
+
+let found ?(advance = 700) seed =
+  Ok
+    (Egg_seed_id.Seed
+       { seed; hits = [ { Frlg_rng.Rng_calibration_history.seed; advance } ] })
+
+let st seed advance = Frlg_rng.Rng_state.of_seed ~seed ~advance Any
+
+let pair ~seed held : Frlg_rng.Egg_miss_search.hit =
+  let held = st seed held and pickup = st seed (held + 3000) in
+  {
+    held;
+    pickup;
+    egg = Frlg_rng.Egg_search.generate ~held ~pickup;
+    held_delta = 0;
+    pickup_delta = 0;
+    shiny = Normal;
+  }
+
+let obs : MS.observation =
+  { nature = None; gender = Unknown; level = 5; stats = None }
+
+(* [eggs]: reset by reset, whether the man shows an egg; [seeds]: what each
+   seed ID gives (the last repeats); [held_at]: the held advance each egg
+   search finds (the last repeats); [calibs] collects each reset's
+   calibrations. *)
+let fake ?(black = true) ?(hatched = P.Hatched obs) ?(held_at = [])
+    ?(calibs = ref []) ~eggs ~seeds calls =
+  let resets = ref 0 and seed_ids = ref 0 and searches = ref 0 in
+  let nth l i = List.nth l (min i (List.length l - 1)) in
   ({
      reset_and_leave =
-       (fun () ->
+       (fun c ->
          incr resets;
+         calibs := c :: !calibs;
          calls := "reset" :: !calls;
-         black);
+         Ok black);
      egg_waiting =
        (fun () ->
          calls := "man" :: !calls;
@@ -30,110 +73,178 @@ let fake ?(black = true) ~eggs ~seed calls =
      identify_seed =
        (fun () ->
          calls := "seed" :: !calls;
-         seed);
+         incr seed_ids;
+         nth seeds (!seed_ids - 1));
      return_to_man = (fun () -> calls := "back" :: !calls);
      save =
        (fun () ->
          calls := "save" :: !calls;
          Ok ());
+     take_egg =
+       (fun () ->
+         calls := "egg" :: !calls;
+         60_000.);
+     hatch =
+       (fun () ->
+         calls := "hatch" :: !calls;
+         true);
+     read_egg =
+       (fun () ->
+         calls := "read" :: !calls;
+         hatched);
+     candies =
+       {
+         use_rare_candy = (fun () -> false);
+         read_again = (fun () -> None);
+         log = ignore;
+       };
+     egg_search =
+       (fun ~held ~pickup:_ _ ->
+         incr searches;
+         match held_at with
+         | [] -> []
+         | l -> [ pair ~seed:held.target_seed (nth l (!searches - 1)) ]);
+     indistinguishable = (fun _ -> true);
      log = ignore;
    }
-    : H.game_steps)
+    : P.game_steps)
 
 let test_no_egg () =
   let calls = ref [] in
-  let g = fake ~eggs:[ false ] ~seed:stub calls in
-  (match H.reset_and_check_seed g H.start ~target_seed with
-  | Ok (H.Not_held, state) ->
+  let g = fake ~eggs:[ false ] ~seeds:[ stub ] calls in
+  (match P.reset_and_check_seed g (target ()) (P.start c0) with
+  | Ok (P.Not_held, state) ->
       check "not held counted" (state.times_not_held = 1 && state.resets = 1)
   | _ -> check "egg not ready" false);
   check "no seed ID without an egg" (!calls = [ "man"; "reset" ]);
-  let calls = ref [] in
-  let g = fake ~eggs:[ false; false; false ] ~seed:stub calls in
-  (match H.run g ~target_seed ~max_resets:3 with
-  | Ok (H.Out_of_resets, state) ->
-      check "three resets, none held"
-        (state.resets = 3 && state.times_not_held = 3)
+  let calls = ref [] and calibs = ref [] in
+  let g = fake ~calibs ~eggs:[] ~seeds:[ stub ] calls in
+  (match P.run g (target ()) c0 ~max_resets:5 with
+  | Ok (P.Out_of_resets, state) ->
+      check "five resets, none held"
+        (state.resets = 5 && state.times_not_held = 5)
   | _ -> check "out of resets" false);
+  (match List.rev !calibs with
+  | first :: _ :: _ :: _ :: fifth :: _ ->
+      check "the first four on the plan's calibrations"
+        (first.ingame_offset = c0.ingame_offset);
+      check "four not-held resets bump the advances"
+        (fifth.ingame_offset +. fifth.csf_offset
+        <> first.ingame_offset +. first.csf_offset)
+  | _ -> check "five calibrations" false);
   check "never saved" (not (List.mem "save" !calls));
+  let g = fake ~black:false ~eggs:[ true ] ~seeds:[ stub ] (ref []) in
   check "no black is an error"
-    (Result.is_error
-       (H.reset_and_check_seed
-          (fake ~black:false ~eggs:[ true ] ~seed:stub (ref []))
-          H.start ~target_seed))
+    (Result.is_error (P.reset_and_check_seed g (target ()) (P.start c0)))
 
-let test_egg_and_stub () =
-  let calls = ref [] in
-  let g = fake ~eggs:[ false; true; true ] ~seed:stub calls in
-  (match H.run g ~target_seed ~max_resets:3 with
-  | Ok (H.Out_of_resets, state) -> check "three resets" (state.resets = 3)
-  | _ -> check "a seed-ID retry resets" false);
-  check "no egg, reset, egg, seed ID, reset"
-    (List.rev !calls
-    = [ "reset"; "man"; "reset"; "man"; "seed"; "reset"; "man"; "seed" ]);
-  let g = fake ~eggs:[ true ] ~seed:(Ok Egg_seed_id.Shiny) (ref []) in
-  (match H.run g ~target_seed ~max_resets:3 with
-  | Ok (H.Shiny_at_pond, state) -> check "stops at once" (state.resets = 1)
+let test_seed_ids () =
+  let g = fake ~eggs:[ true ] ~seeds:[ Ok Egg_seed_id.Shiny ] (ref []) in
+  (match P.run g (target ()) c0 ~max_resets:3 with
+  | Ok (P.Shiny_at_pond, state) -> check "stops at once" (state.resets = 1)
   | _ -> check "a pond shiny stops the phase" false);
   let g =
     fake
-      ~eggs:[ true; true; true; true; true; true ]
-      ~seed:(Ok Egg_seed_id.No_match) (ref [])
+      ~eggs:(List.init 6 (fun _ -> true))
+      ~seeds:[ Ok Egg_seed_id.No_match ]
+      (ref [])
   in
-  (match H.run g ~target_seed ~max_resets:9 with
-  | Error _ -> ()
-  | Ok _ -> check "five searches with no match stop the phase" false);
-  let g = fake ~eggs:[ true ] ~seed:(Ok Egg_seed_id.No_match) (ref []) in
-  (match H.reset_and_check_seed g H.start ~target_seed with
-  | Ok (H.Seed_unknown _, state) ->
-      check "a no-match counted" (state.failed_searches = 1)
-  | _ -> check "no match resets" false);
-  let g = fake ~eggs:[ true ] ~seed:(Error "Sweet Scent failed") (ref []) in
+  check "five searches with no match stop the phase"
+    (Result.is_error (P.run g (target ()) c0 ~max_resets:9));
+  let g = fake ~eggs:[ true ] ~seeds:[ Error "Sweet Scent failed" ] (ref []) in
   check "a seed-ID error stops the phase"
-    (H.run g ~target_seed ~max_resets:3 = Error "Sweet Scent failed")
+    (P.run g (target ()) c0 ~max_resets:3 = Error "Sweet Scent failed");
+  let g = fake ~eggs:[ true ] ~seeds:[ found target_seed ] (ref []) in
+  match P.reset_and_check_seed g (target ()) (P.start c0) with
+  | Ok (P.Seed s, state) ->
+      check "target seed" (s = target_seed);
+      check "the seed's hits fed the wild history"
+        (List.length state.hist.wild.entries = 1)
+  | _ -> check "a seed goes on to the check" false
 
-let hit = { H.start with previously_hit_held_frame = true }
+let hit_before = { (P.start c0) with previously_hit_held_frame = true }
 
-let test_commit_rule () =
-  check "commit: hit before, target seed"
-    (H.commits hit ~target_seed ~seed:target_seed);
-  check "no commit: another seed"
-    (not (H.commits hit ~target_seed ~seed:0x1234));
-  check "no commit: no hit before"
-    (not (H.commits H.start ~target_seed ~seed:target_seed));
+let test_held_check () =
+  check "commit rule"
+    (P.commits hit_before ~target_seed ~seed:target_seed
+    && (not (P.commits hit_before ~target_seed ~seed:0x1234))
+    && not (P.commits (P.start c0) ~target_seed ~seed:target_seed));
+  (* No hit before: no save, the egg taken, hatched, read and searched; a hit
+     on the target confirms the held frame. *)
   let calls = ref [] in
-  let g = fake ~eggs:[] ~seed:stub calls in
-  check "saves on the rule"
-    (H.held_frame_check g hit ~target_seed ~seed:target_seed = Ok true
-    && !calls = [ "save"; "back" ]);
+  let g = fake ~eggs:[] ~seeds:[ stub ] ~held_at:[ target_advance ] calls in
+  (match P.held_frame_check g (target ()) (P.start c0) ~seed:target_seed with
+  | Ok (P.Not_locked, state) ->
+      check "confirmed hit before a save"
+        (state.previously_hit_held_frame
+        && List.length state.hist.held.entries = 1)
+  | _ -> check "no lock-in without a save" false);
+  check "back, egg, hatch, read: no save"
+    (List.rev !calls = [ "back"; "egg"; "hatch"; "read" ]);
+  (* A held hit before, on the target seed: saved, then the hit confirmed. *)
   let calls = ref [] in
-  let g = fake ~eggs:[] ~seed:stub calls in
-  check "no save off the rule"
-    (H.held_frame_check g H.start ~target_seed ~seed:target_seed = Ok false
-    && !calls = [ "back" ]);
-  (* Before a hit a wrong seed goes on to the check; after one it resets. *)
-  let g = fake ~eggs:[ true ] ~seed:(found 0x1234) (ref []) in
-  (match H.reset_and_check_seed g H.start ~target_seed with
-  | Ok (H.Seed 0x1234, _) -> ()
-  | _ -> check "wrong seed checked before a hit" false);
-  let g = fake ~eggs:[ true ] ~seed:(found 0x1234) (ref []) in
-  (match H.reset_and_check_seed g hit ~target_seed with
-  | Ok (H.Wrong_seed 0x1234, state) ->
-      check "egg resets the not-held count" (state.times_not_held = 0)
-  | _ -> check "wrong seed resets after a hit" false);
-  let g = fake ~eggs:[ true ] ~seed:(found target_seed) (ref []) in
-  match H.reset_and_check_seed g H.start ~target_seed with
-  | Ok (H.Seed s, state) ->
-      check "a seed with no hit before: no commit, the check is not ported"
-        (H.held_frame_check g state ~target_seed ~seed:s = Ok false
-        && Result.is_error
-             (H.run
-                (fake ~eggs:[ true ] ~seed:(found target_seed) (ref []))
-                ~target_seed ~max_resets:1))
-  | _ -> check "target seed" false
+  let g = fake ~eggs:[] ~seeds:[ stub ] ~held_at:[ target_advance ] calls in
+  check "locked in after the save"
+    (match P.held_frame_check g (target ()) hit_before ~seed:target_seed with
+    | Ok (P.Locked_in, _) -> true
+    | _ -> false);
+  check "saved before the egg"
+    (List.rev !calls = [ "back"; "save"; "egg"; "hatch"; "read" ]);
+  (* Missed after a save is an error; after a logged commit, a reset. *)
+  let g =
+    fake ~eggs:[] ~seeds:[ stub ] ~held_at:[ target_advance + 9 ] (ref [])
+  in
+  check "missed after a save stops"
+    (Result.is_error
+       (P.held_frame_check g (target ()) hit_before ~seed:target_seed));
+  let calls = ref [] in
+  let g = fake ~eggs:[] ~seeds:[ stub ] ~held_at:[ target_advance + 9 ] calls in
+  (match
+     P.held_frame_check g
+       (target ~commit:Log_only ())
+       hit_before ~seed:target_seed
+   with
+  | Ok (P.Missed_after_log, state) ->
+      check "the miss clears the held hit" (not state.previously_hit_held_frame)
+  | _ -> check "a logged commit's miss resets" false);
+  check "no save when logging" (not (List.mem "save" !calls));
+  let g = fake ~hatched:P.Hatched_shiny ~eggs:[] ~seeds:[ stub ] (ref []) in
+  check "a shiny egg"
+    (match P.held_frame_check g (target ()) (P.start c0) ~seed:target_seed with
+    | Ok (P.Shiny_egg, _) -> true
+    | _ -> false);
+  let g = fake ~eggs:[] ~seeds:[ stub ] (ref []) in
+  match P.held_frame_check g (target ()) (P.start c0) ~seed:target_seed with
+  | Ok (P.Not_locked, state) ->
+      check "an empty search counted" (state.failed_searches = 1)
+  | _ -> check "empty search resets" false
+
+(* The fork's loop: the first seed's egg confirms the held frame, the second
+   reset commits. *)
+let test_run () =
+  let calls = ref [] in
+  let g =
+    fake ~eggs:[ true; true ]
+      ~seeds:[ found target_seed ]
+      ~held_at:[ target_advance ] calls
+  in
+  (match P.run g (target ()) c0 ~max_resets:5 with
+  | Ok (P.Committed, state) -> check "two resets" (state.resets = 2)
+  | _ -> check "committed on the second reset" false);
+  check "one save" (List.filter (( = ) "save") !calls = [ "save" ]);
+  let calls = ref [] in
+  let g =
+    fake ~eggs:[ true; true ]
+      ~seeds:[ found target_seed ]
+      ~held_at:[ target_advance ] calls
+  in
+  (match P.run g (target ~commit:Log_only ()) c0 ~max_resets:5 with
+  | Ok (P.Commit_logged, _) -> ()
+  | _ -> check "commit logged" false);
+  check "never saved when logging" (not (List.mem "save" !calls))
 
 let () =
   test_no_egg ();
-  test_egg_and_stub ();
-  test_commit_rule ();
+  test_seed_ids ();
+  test_held_check ();
+  test_run ();
   print_endline "egg_held_phase: ok"

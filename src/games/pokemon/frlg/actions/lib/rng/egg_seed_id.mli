@@ -3,10 +3,8 @@
     ([PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp]),
     [catch_wild_for_seed_id], [refine_calibration_with_rare_candy]
     ([PokemonFRLG_RngLoopRoutines.cpp]) and [get_wild_search_results]
-    ([PokemonFRLG_RngCalibration.cpp]). Differs: GamePilot's Spore catch, a
-    cycled wait in place of a random one, candied hits narrowed not searched
-    afresh, and the wild history is kept by the caller from {!Seed}'s hits
-    (details in the .ml). *)
+    ([PokemonFRLG_RngCalibration.cpp]). Differs: GamePilot's catch, a cycled
+    wait, candied hits narrowed, the wild history the caller's (see the .ml). *)
 
 module MS := Frlg_rng.Rng_miss_search
 

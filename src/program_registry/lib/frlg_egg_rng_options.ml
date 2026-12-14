@@ -10,6 +10,16 @@ let attempts : Run_options.declared =
        the plan's)";
   }
 
+let held_save : Run_options.declared =
+  {
+    key = "held_save";
+    value = One_of [ "yes"; "no" ];
+    presence = Optional;
+    doc =
+      "the held phase saves on the commit rule (yes, the default) or only logs \
+       it (no: a first console test that keeps the save)";
+  }
+
 let program
     (program :
       id:string ->
@@ -25,5 +35,6 @@ let program
     ~description:
       "Hatches a shiny Day Care egg on Four Island by timing the game's random \
        numbers."
-    ~dir:"egg_rng" ~backends:[ Mgba; Switch ] ~options:(attempts :: trainer_ids)
+    ~dir:"egg_rng" ~backends:[ Mgba; Switch ]
+    ~options:(attempts :: held_save :: trainer_ids)
     ()

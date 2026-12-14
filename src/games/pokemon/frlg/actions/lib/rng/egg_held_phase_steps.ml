@@ -1,0 +1,136 @@
+(* The live held phase of EggRng (PokemonFRLG_EggRng.cpp): its steps on the
+   console, and its target from the plan. *)
+
+module P = Egg_held_phase
+module MS = Frlg_rng.Rng_miss_search
+module EM = Frlg_rng.Egg_miss_search
+module Refine = Egg_calibration_refine
+
+let ( let* ) = Result.bind
+
+let target_of (plan : Egg_rng_plan.plan) (target : Egg_rng_plan.target) ~commit
+    =
+  let held = target.egg.held in
+  let* seed_values, seed_position =
+    Egg_rng_plan.seed_window plan ~seed:held.seed
+      ~radius:Egg_seed_id.seed_radius
+  in
+  let* model, calibrations =
+    Egg_rng_plan.side_model plan Frlg_rng.Egg_calibration_histories.Held
+  in
+  Ok
+    ( {
+        P.seed = held.seed;
+        advance = held.advance;
+        seed_values;
+        seed_position;
+        model;
+        rare_candies = Egg_seed_id_steps.pond_rare_candies;
+        commit;
+      },
+      calibrations )
+
+(* The fork's DaycareManWatcher, after leave_pokecenter's 2.5 s. *)
+let man_timeout_ms = 5000
+
+let egg_waiting () =
+  Effects.with_probes Frlg_readers.Daycare_man.probes (fun () ->
+      Effects.await ~timeout_ms:man_timeout_ms
+        Frlg_readers.Daycare_man.egg_waiting
+      <> Effects.Timeout)
+
+let save ~log () =
+  Result.map_error Pokemon_engine.Failure.cause_to_string
+    (Game_save.save_game ~log ())
+
+let read_egg ~log ~species ~slot () =
+  match
+    Summary_shiny_check.check_summary ~log ~species ~slot ~read_miss:true
+  with
+  | `Shiny -> P.Hatched_shiny
+  | `Not_shiny None -> P.Hatch_unread "it did not read"
+  | `Not_shiny (Some (m : Rng_miss_calibration.summary_miss)) ->
+      P.Hatched m.observation
+
+let candies ~log ~species ~slot : Refine.game_steps =
+  let c = Rng_candy_refinement.live_game_steps ~log ~species in
+  {
+    use_rare_candy = (fun () -> c.use_rare_candy ~slot);
+    read_again =
+      (fun () ->
+        Option.map
+          (fun (m : Rng_miss_calibration.summary_miss) -> m.observation)
+          (c.read_miss ~slot));
+    log;
+  }
+
+(* The fork's search, on our egg searcher: no parents' IVs (the plan takes
+   none), so inherited stats are free. *)
+let egg_search ~log (plan : Egg_rng_plan.plan) entry ~held ~pickup obs =
+  match entry with
+  | None ->
+      log ("Egg RNG: no base stats for " ^ plan.species ^ "; no egg search.");
+      []
+  | Some base_stats ->
+      EM.search ~base_stats ~compatibility:plan.compatibility ~tid:plan.tid
+        ~sid:plan.sid ~held ~pickup obs
+
+let indistinguishable entry hits =
+  match entry with
+  | None -> true
+  | Some (e : Frlg_rng.Base_stats.entry) ->
+      Refine.indistinguishable ~gender_threshold:e.gender_threshold hits
+
+(* The fork's MINUS press, 200 ms then 800 ms: on the bike for the hatch. *)
+let bike_hold_ms = 200
+let bike_release_ms = 800
+
+let bike_on =
+  [
+    Menu_input.hold ~hold_ms:bike_hold_ms ~cooldown_ms:bike_release_ms
+      Wire.Select;
+  ]
+
+let hatch ~log (plan : Egg_rng_plan.plan) () =
+  ignore (Effects.submit bike_on : Wire.batch_done);
+  Egg_hatch_ride.ride ~log ~max_steps:plan.hatch_steps
+
+let reset_and_leave ~log ~reset_mode ~started plan target calibrations =
+  let* t =
+    Egg_rng_plan.timings plan target Frlg_rng.Egg_calibration_histories.Held
+      calibrations
+  in
+  Rng_reset.reset_and_submit ~log reset_mode
+    (Wild_rng_steps.title_presses t @ Egg_presses.held_presses t);
+  started := Effects.now ();
+  Ok (Egg_presses.leave_pokecenter ~log ())
+
+let live_game_steps ~log ~reset_mode ~party (plan : Egg_rng_plan.plan)
+    (target : Egg_rng_plan.target) =
+  let started = ref 0. in
+  let egg_slot = party + 2 in
+  let entry =
+    Result.to_option (Frlg_rng.Base_stats.load ())
+    |> Fun.flip Option.bind (fun db -> Frlg_rng.Base_stats.find db plan.species)
+  in
+  {
+    P.reset_and_leave = reset_and_leave ~log ~reset_mode ~started plan target;
+    egg_waiting;
+    identify_seed =
+      Egg_seed_id_steps.identify ~log ~reset_mode
+        ~walk:Egg_pond_walk.daycare_to_pond ~from_last:0 ~party
+        ~started_at:(fun () -> !started)
+        plan ~seed:target.egg.held.seed ~advances:target.egg.held.advance;
+    return_to_man = Egg_pond_walk.return_to_man ~log;
+    save = save ~log;
+    take_egg =
+      (fun () ->
+        Egg_presses.untimed_pickup ~log ();
+        Effects.now () -. !started);
+    hatch = hatch ~log plan;
+    read_egg = read_egg ~log ~species:plan.species ~slot:egg_slot;
+    candies = candies ~log ~species:plan.species ~slot:egg_slot;
+    egg_search = egg_search ~log plan entry;
+    indistinguishable = indistinguishable entry;
+    log;
+  }

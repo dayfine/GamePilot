@@ -169,3 +169,18 @@ let hatch ~log () =
   if hatched then M.mash Wire.B ride.mash
   else log "Day Care egg: no hatch within 45 minutes.";
   hatched
+
+(* egg_pickup: B for the save's box (the fork's 5 s, until it is gone), then
+   the talk and YES as the timed pickup's, and B through the man's lines. *)
+let clear_box_mash_ms = 2000
+
+let untimed_pickup ~log () =
+  log "Picking up egg...";
+  M.mash Wire.B clear_box_mash_ms;
+  ignore
+    (Effects.submit
+       (line_presses
+       @ [ M.hold ~hold_ms:w.hold ~cooldown_ms:w.yes_release Wire.A ])
+      : Wire.batch_done);
+  M.mash Wire.B pickup_mash_ms;
+  M.settle_back ~label:"egg rng untimed pickup" ~log

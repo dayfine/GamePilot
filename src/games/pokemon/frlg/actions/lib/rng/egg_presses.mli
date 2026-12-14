@@ -31,6 +31,12 @@ val pickup_presses : Frlg_rng.Rng_timings.t -> Wire.command list
 (** The Start menu held open for the remaining in-game wait, closed, the Day
     Care man's five lines and the timed YES that takes the egg. *)
 
+val untimed_pickup : log:(string -> unit) -> unit -> unit
+(** The fork's [egg_pickup] (PokemonFRLG_RngNavigation.cpp), untimed, facing the
+    man: B to clear a save's box, the man's five lines and the YES, then B
+    through his last lines back to the overworld. Differs: fixed presses, not
+    raced against the fork's dialog watchers. *)
+
 val pickup_mash_ms : int
 (** 2500: B mashed after the YES to end the man's lines. *)
 

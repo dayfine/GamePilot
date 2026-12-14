@@ -17,6 +17,7 @@ type end_ =
   | Prepared
   | Prep_failed
   | Held_made
+  | Held_logged
   | Held_failed
   | Shiny
   | Not_shiny
@@ -127,18 +128,25 @@ let pickup_scent_from_last = 2
 (* The egg and the pond catch. *)
 let pickup_slots = 2
 
+(* The held phase on the plan's target and held calibrations. *)
+let held ~log ~reset_mode (plan : P.plan) target ~party =
+  let commit =
+    if plan.held_save then Egg_held_phase.Save else Egg_held_phase.Log_only
+  in
+  match Egg_held_phase_steps.target_of plan target ~commit with
+  | Error _ as e -> e
+  | Ok (t, calibrations) ->
+      let steps =
+        Egg_held_phase_steps.live_game_steps ~log ~reset_mode ~party plan target
+      in
+      Egg_held_phase.run steps t calibrations ~max_resets:(max 1 plan.attempts)
+      |> Result.map fst
+
 let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
     (target : P.target) =
   log ("Egg RNG: " ^ Frlg_rng.Egg_target.describe target.egg ^ ".");
   log_args ~log plan;
-  let held ~party =
-    let steps =
-      Egg_held_phase.live_game_steps ~log ~reset_mode ~party plan target
-    in
-    Egg_held_phase.run steps ~target_seed:target.egg.held.seed
-      ~max_resets:(max 1 plan.attempts)
-    |> Result.map fst
-  in
+  let held = held ~log ~reset_mode plan target in
   let started = ref 0. in
   let collect_egg () =
     let t = target.pickup_timings in
@@ -231,6 +239,8 @@ let run steps (plan : P.plan) ~party =
   | P.Held -> (
       match steps.held ~party with
       | Ok Egg_held_phase.Committed -> { end_ = Held_made; attempts = 1 }
+      | Ok Commit_logged -> { end_ = Held_logged; attempts = 1 }
+      | Ok Shiny_hatched -> { end_ = Shiny; attempts = 1 }
       | Ok Shiny_at_pond -> { end_ = Pond_shiny; attempts = 1 }
       | Ok Out_of_resets -> { end_ = Held_failed; attempts = plan.attempts }
       | Error e ->
@@ -242,7 +252,7 @@ let run steps (plan : P.plan) ~party =
   | P.Hatch -> { end_ = hatch_phase steps plan; attempts = 1 }
 
 let failure_code = function
-  | Prepared | Held_made | Shiny | Hatched -> None
+  | Prepared | Held_made | Held_logged | Shiny | Hatched -> None
   | Prep_failed -> Some "egg_rng_prep_failed"
   | Held_failed -> Some "egg_rng_held_failed"
   | Not_shiny -> Some "egg_rng_not_shiny"
@@ -258,6 +268,9 @@ let message r =
   | Prep_failed ->
       "Egg RNG: the step route went wrong (see the log); the count is off."
   | Held_made -> "Egg RNG: held frame hit on the target seed; saved."
+  | Held_logged ->
+      "Egg RNG: held frame hit on the target seed; the commit was only logged \
+       (held_save no), nothing saved."
   | Held_failed ->
       "Egg RNG: the held phase stopped without a commit (see the log)."
   | Shiny ->

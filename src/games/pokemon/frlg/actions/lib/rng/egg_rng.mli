@@ -4,8 +4,8 @@
     ({!Egg_held_phase}), and the man's egg at the pickup advance, hatched and
     checked on Summary. The held phase identifies its seed at the pond
     ({!Egg_seed_id}), and so does each pickup before its hatch. Not ported yet:
-    the egg-stat refinement that confirms a held hit, so the held phase cannot
-    commit yet, and a pickup miss only resets. No Rock Smash. *)
+    the pickup's calibration history (a pickup miss only resets). No Rock Smash.
+*)
 
 type game_steps = {
   prepare : unit -> bool;
@@ -13,8 +13,8 @@ type game_steps = {
           the plan says (the log names the leg its end showed on); [false] when
           the route went wrong. *)
   held : party:int -> (Egg_held_phase.end_, string) result;
-      (** {!Egg_held_phase.run} on the held side's timings and seed, a [party]
-          that many strong before the pond catch. *)
+      (** {!Egg_held_phase.run} on the held side's target and calibrations, a
+          [party] that many strong before the pond catch and the egg. *)
   collect_egg : unit -> unit;
       (** Resets, times the talk that takes the egg, ends the man's lines. *)
   pickup_seed : party:int -> (Egg_seed_id.outcome, string) result;
@@ -43,9 +43,11 @@ type end_ =
       (** The step route went wrong (no door fade), or the Max Repel's end never
           showed. *)
   | Held_made  (** The held phase committed and saved. *)
+  | Held_logged
+      (** As {!Held_made} with ["held_save"] no: the commit only logged. *)
   | Held_failed
       (** The held phase stopped: an error (logged) or out of resets. *)
-  | Shiny  (** The hatched egg shows the shiny star. *)
+  | Shiny  (** The hatched egg shows the shiny star (a held check's egg too). *)
   | Not_shiny  (** Every pickup attempt hatched a plain Pokémon. *)
   | No_hatch  (** An egg did not hatch in the time limit. *)
   | Party_full  (** No party slot for the egg. *)
@@ -80,8 +82,8 @@ val run : game_steps -> Egg_rng_plan.plan -> party:int -> outcome
     before the egg, refuses a pickup with no room for the egg and a catch. *)
 
 val failure_code : end_ -> string option
-(** [None] for {!Prepared}, {!Held_made}, {!Shiny} and {!Hatched}; a short code
-    otherwise. *)
+(** [None] for {!Prepared}, {!Held_made}, {!Held_logged}, {!Shiny} and
+    {!Hatched}; a short code otherwise. *)
 
 val message : outcome -> string
 (** One line for the log. *)

@@ -1,5 +1,11 @@
 (* Port of refine_egg_calibration, PokemonFRLG_RngLoopRoutines.cpp. *)
 
+(* Differs: each candied reading narrows the pairs found so far (the fork
+   searches again with its filters' IV ranges, kept across levels: the same
+   pairs); a candy that fails, or a reading that fails after it, keeps the
+   pairs, as the fork's search on unchanged filters does; the egg's slot is
+   the steps' (the fork's [from_last]). *)
+
 module H = Frlg_rng.Rng_calibration_history
 module EH = Frlg_rng.Egg_calibration_histories
 module EM = Frlg_rng.Egg_miss_search

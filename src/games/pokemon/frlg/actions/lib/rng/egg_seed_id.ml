@@ -2,15 +2,12 @@
    catch_wild_for_seed_id and refine_calibration_with_rare_candy
    (PokemonFRLG_RngLoopRoutines.cpp). *)
 
-(* Where it differs from the fork: the wait before Sweet Scent cycles the
-   fork's 21 random waits, one per attempt (Wild_rng_steps.fishing_rng_wait_ms);
-   the catch is GamePilot's (Wild_calibration_catch: Spore, then balls); a
-   shiny shows by the battle intro or the Summary star, not by sound; after a
-   Rare Candy the hits are narrowed by the new reading (Rng_miss_searcher.refine)
-   rather than searched afresh; the wild calibration history is the caller's,
-   fed once from the last hits (Egg_held_phase), not after each candy; and the
-   in-game advances per frame come from the frame model (2 on the Switch, as
-   the fork). *)
+(* Differs: the wait before Sweet Scent cycles the fork's 21 random waits
+   (Wild_rng_steps.fishing_rng_wait_ms); GamePilot's catch (Spore, then
+   balls); a shiny shows by the battle intro or the Summary star; candied
+   hits are narrowed (Rng_miss_searcher.refine), not searched afresh; the
+   wild history is the caller's, fed once from the last hits; advances per
+   frame come from the frame model (2 on the Switch, as the fork). *)
 
 module MS = Frlg_rng.Rng_miss_search
 module T = Frlg_rng.Rng_timings
