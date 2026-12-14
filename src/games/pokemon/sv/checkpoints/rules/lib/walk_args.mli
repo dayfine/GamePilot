@@ -198,6 +198,11 @@ type t = {
 }
 (** A walk event's args. *)
 
+val default : t
+(** Each field neutral: on foot, no recenter, no legs, no end, a wild battle
+    fought with the cursor's move. A walk is written as
+    [{ Walk_args.default with <the fields it sets> }]. *)
+
 val travel_name : travel -> string
 (** ["on_foot"], ["ride"] or ["dash"], as a plan writes it. *)
 

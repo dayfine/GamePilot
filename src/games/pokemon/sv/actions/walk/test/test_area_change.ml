@@ -149,7 +149,7 @@ let fake_console ?fade_at_ms ?flicker_at_ms ~load_ms () =
 
 let ride_up ?until ~legs console =
   let walk : Sv_rules.Walk_args.t =
-    { by = Ride; recenter = false; wild = Fight None; path = Legs legs; until }
+    { Sv_rules.Walk_args.default with by = Ride; path = Legs legs; until }
   in
   WT.walk console.steps ~name:"w" ~from:(Sv_walk.Travel_change.Known Ride)
     ~ends_on_foot:false walk

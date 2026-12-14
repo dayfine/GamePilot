@@ -238,13 +238,7 @@ let heading_before_cut = 90. -. (0.25 /. 0.117 /. 64. *. 1000.)
 
 let walk_piece ?(wild = Sv_rules.Walk_args.Fight (Some 0)) console =
   let walk : Sv_rules.Walk_args.t =
-    {
-      by = On_foot;
-      recenter = false;
-      wild;
-      path = Timed_sticks piece;
-      until = None;
-    }
+    { Sv_rules.Walk_args.default with wild; path = Timed_sticks piece }
   in
   WT.walk console.steps ~name:"w" ~from:(Sv_walk.Travel_change.Known On_foot)
     ~ends_on_foot:false walk
