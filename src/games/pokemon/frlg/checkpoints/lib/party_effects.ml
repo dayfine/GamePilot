@@ -33,12 +33,17 @@ let keeping_actions =
     "move_item_to_top";
     "close_trainer_card";
     "talk_check";
+    "register_bike";
+    "ride_bike";
+    "center_enter";
+    "center_exit";
     "capture";
     "wild_rng";
     "static_rng";
     "roamer_catch";
     "gift_rng";
     "revive_fossil";
+    A.Daycare_take.name;
   ]
 
 (* Named actions that use the member in --options slot. *)
@@ -95,6 +100,10 @@ let of_named ~options action args =
   else if List.mem action option_slot_actions then
     [ From_slot (option_slot options) ]
   else if List.mem action battle_actions then [ Battles ]
+  else if action = A.Daycare_leave.name then
+    match A.Daycare_leave.decode args with
+    | Ok species -> List.map (fun s -> From_species s) species
+    | Error _ -> [ Unknown ]
   else if List.mem action R.names then
     match R.decode A.Mart_plan.empty action args with
     | Ok request -> of_request request

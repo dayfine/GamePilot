@@ -61,4 +61,30 @@ let dex_rewards =
     console_states = in_game_states;
   }
 
-let all = [ autostory; dex_rewards ]
+let box_transfer =
+  {
+    id = "sv.box_transfer";
+    game;
+    name = "Box Transfer";
+    category = Storage;
+    description =
+      "Moves the team between the party and the HOME transfer zone (box 31's \
+       top row) on the in-game box screen.";
+    doc = "docs/guide/sv/box_transfer.md";
+    checkpoints = Some "src/games/pokemon/sv/programs/box_transfer/plans";
+    backends = [ Switch ];
+    viewport = Native;
+    rules = Sv_story;
+    options =
+      [
+        {
+          Sv_actions.Game_choice.decl with
+          doc =
+            "Scarlet or Violet: the game on the console, checked on each \
+             checkpoint's first attempt (scarlet when not given)";
+        };
+      ];
+    console_states = in_game_states;
+  }
+
+let all = [ autostory; dex_rewards; box_transfer ]
