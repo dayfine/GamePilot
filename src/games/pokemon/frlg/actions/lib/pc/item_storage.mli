@@ -1,10 +1,11 @@
 (** The PC's item storage: from the overworld facing a Pokémon Center's PC,
     PLAYER'S PC, ITEM STORAGE, WITHDRAW ITEM ({!Pc_box.open_menu}); its list
     read to CANCEL, and an item withdrawn by a count set in the quantity box
-    ({!Quantity_box}). For frlg.ace (docs/design/FRLG-ACE-Execution.md), whose
-    code writes its item into slot 30 of this storage. From pret pokefirered
-    item_pc.c ([ce6406d]); labels and item names are matched in English
-    ({!Frlg_text.Item_pc_lines}). New, not in the fork, which never opens it. *)
+    ({!Quantity_box}). For frlg.ace (docs/design/frlg/FRLG-ACE-Execution.md),
+    whose code writes its item into slot 30 of this storage. From pret
+    pokefirered item_pc.c ([ce6406d]); labels and item names are matched in
+    English ({!Frlg_text.Item_pc_lines}). New, not in the fork, which never
+    opens it. *)
 
 (** What one list row shows. *)
 type row =

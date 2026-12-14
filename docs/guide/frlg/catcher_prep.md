@@ -82,7 +82,7 @@ sh run/run_checkpoints_on_switch.sh frlg.catcher_prep --from 01-catch-paras --to
 
 ## How it works
 
-Implements Phase 1 catcher preparation from `docs/design/FRLG-Dex-Collection.md`:
+Implements Phase 1 catcher preparation from `docs/design/frlg/FRLG-Dex-Collection.md`:
 
 - **Mt. Moon B1F (100% Paras)**: Every wild encounter slot on Mt. Moon B1F in FireRed is Paras
   (Lv 5 to 10), so `01-catch-paras` walks straight down the east ladder from Mt. Moon 1F, catches a

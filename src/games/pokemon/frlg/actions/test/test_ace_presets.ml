@@ -2,7 +2,7 @@
    item's 14 box names, encoded with pret pokefirered's charmap.txt and laid
    out as the naming screen leaves them (9 bytes a box, 0xFF after the end
    mark), run as ARM words from the first box name's first byte
-   (docs/design/FRLG-ACE-Execution.md, "How the code runs"). Only the words
+   (docs/design/frlg/FRLG-ACE-Execution.md, "How the code runs"). Only the words
    whose condition is AL change anything there: the LT and NV fillers are
    skipped (the 999 variant's mvnlt relies on it), and the carry is clear on
    entry, as on mGBA. The code must store 999 at +0xC6, the item's id at +0xC4,

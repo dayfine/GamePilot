@@ -1,7 +1,8 @@
-(** frlg.ace's 01-enter-code (docs/design/FRLG-ACE-Execution.md, "The program"):
-    the boxes checked, then all 14 box names set to the code of the item the
-    run's [item] option names ({!Ace_presets}), from the overworld facing a
-    Pokémon Center's PC and back there. New, not in the fork, which has no ACE.
+(** frlg.ace's 01-enter-code (docs/design/frlg/FRLG-ACE-Execution.md, "The
+    program"): the boxes checked, then all 14 box names set to the code of the
+    item the run's [item] option names ({!Ace_presets}), from the overworld
+    facing a Pokémon Center's PC and back there. New, not in the fork, which has
+    no ACE.
 
     Each box is found by its title ({!Frlg_text.Box_title}) and told by its new
     game's wallpaper, which no name changes: Boxes 12 to 14 are all named [A]. A

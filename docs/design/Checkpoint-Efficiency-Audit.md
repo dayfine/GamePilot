@@ -17,7 +17,7 @@ plan files is deferred.
 
 It extends `.agents/skills/checkpoint-dev-loop/` and `dev/lib/run_diag.py` (one failed run's
 bundle). Movement is [Waypoint-Movement.md](Waypoint-Movement.md),
-[SwSh-Movement.md](SwSh-Movement.md) and [Motion-Flow-Probe.md](Motion-Flow-Probe.md); this note
+[SwSh-Movement.md](swsh/SwSh-Movement.md) and [Motion-Flow-Probe.md](Motion-Flow-Probe.md); this note
 does not redesign it.
 
 ## 1. The problem, from the records

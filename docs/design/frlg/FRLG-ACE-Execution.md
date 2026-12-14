@@ -1,6 +1,6 @@
 # FRLG ACE execution (`frlg.ace`), design (draft, 2026-11-25)
 
-Steps 3 and 4 of [A3](../roadmap/frlg-ace-balls.md): the program that types a payload as PC box
+Steps 3 and 4 of [A3](../../roadmap/frlg-ace-balls.md): the program that types a payload as PC box
 names and triggers it through species 0x0351, which `frlg.ace_setup` leaves in Box 3 slot 1. This
 note settles the payload for the first preset, "bag prep", says what of it is proven on mGBA, and
 lays out the program: presets as data, checkpoints, guardrails, the trigger and the readers still

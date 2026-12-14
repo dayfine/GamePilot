@@ -1,8 +1,8 @@
 (** Pure move planner for the FRLG shiny living dex
-    (docs/design/FRLG-Shiny-Living-Dex.md): plans empty-slot moves ([MOVE] then
-    [PLACE], never [SHIFT]) to place national dex #1-#150 shinies into Boxes
-    8-12 and the 65 FRLG species past #151 into Boxes 5-7 (design section 8),
-    gather duplicates and non-shinies into holding Boxes 1-2, and keep Boxes
+    (docs/design/frlg/FRLG-Shiny-Living-Dex.md): plans empty-slot moves ([MOVE]
+    then [PLACE], never [SHIFT]) to place national dex #1-#150 shinies into
+    Boxes 8-12 and the 65 FRLG species past #151 into Boxes 5-7 (design section
+    8), gather duplicates and non-shinies into holding Boxes 1-2, and keep Boxes
     13-14 clear for ACE. Party members, unread slots (0x0351, Bad Eggs), Box 3
     position 0, and the ACE partner (non-shiny Mr. Mime) are frozen. *)
 

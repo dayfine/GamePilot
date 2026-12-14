@@ -3,7 +3,7 @@
 Status: **design; the method below is not yet tested on the console** (2026-11-29). This page says
 how GamePilot gets a chosen (usually shiny) static legendary in BDSP from player eye blinks, and
 holds the per-target facts: where to save, the timeline settings and the final-A delay. The
-[roadmap](../roadmap/bdsp-legendary-rng.md) tracks the work for
+[roadmap](../../roadmap/bdsp-legendary-rng.md) tracks the work for
 [issue #18](https://github.com/dayfine/GamePilot/issues/18).
 [Issue #406](https://github.com/dayfine/GamePilot/issues/406) tracks making the code match this
 page; [section 7](#7-how-the-code-differs-today) lists the gaps.

@@ -12,7 +12,7 @@ caught, and stop on a shiny. They gate the shiny parts of A4 and A6.
   calibration, blind navigation, hard reset and the program base with its prechecks (free party
   slot, black border). About 8k lines of C++ in that folder.
 - **Decisions already made** in GamePilot: RNG math is rewritten in OCaml with the C++ as test
-  oracle (stack design D6), and FRLG RNG is needed in S4 (R12). `docs/design/BDSP-RNG.md` (PR #1,
+  oracle (stack design D6), and FRLG RNG is needed in S4 (R12). `docs/design/bdsp/BDSP-RNG.md` (PR #1,
   section 8 item 7) leaves FRLG RNG on the Switch out of its scope: presses are timed from a known
   boot at about 60 fps (16.7 ms frames), not from blinks, so it needs its own timing gate.
 - **Plan for the shared wild loop**: fork PR #776 section 4.4 splits the reset, calibrate, catch and

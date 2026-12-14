@@ -70,7 +70,7 @@ On mGBA the start state is `01-enter-code.start.ss` in `GAMEPILOT_STATES`: the s
 | 01-enter-code | The item's code typed as the 14 box names, then saved: the code save |
 | 02-trigger | The code run by the double swap: the item x999 in the PC, the asked count in the bag, saved |
 
-<!-- plans: 4d519e6af9cf -->
+<!-- plans: 49baa5ac7c53 -->
 <!-- /generated -->
 
 In plain words:
@@ -102,7 +102,7 @@ nothing the game runs until 02, so 01 retries.
 
 - Only the `item` values listed in the `Options` table under [Running it](#running-it) are
   supported; another item joins `ace_presets.json` (and the program's `item` choices) once its code
-  is checked on mGBA (see docs/design/FRLG-ACE-Execution.md).
+  is checked on mGBA (see docs/design/frlg/FRLG-ACE-Execution.md).
 - The bag's pocket is not checked for a free slot: the Poké Balls pocket holds every kind of ball.
 - mGBA only. The Switch release's ROM differs, and the code's exit has not been tried there.
 - A second run for an item already in the item storage adds a second stack of it.
@@ -111,7 +111,7 @@ nothing the game runs until 02, so 01 retries.
 
 The box names are read as ARM code when 0x0351's name, too long for its buffer, overwrites the
 box screen's swap callback with an address in Box 13: the CPU slides through empty Box 13 and 14
-slots into the names. The design note, docs/design/FRLG-ACE-Execution.md, has the mechanism, the
+slots into the names. The design note, docs/design/frlg/FRLG-ACE-Execution.md, has the mechanism, the
 code box by box and what was verified on mGBA.
 
 The names are data
