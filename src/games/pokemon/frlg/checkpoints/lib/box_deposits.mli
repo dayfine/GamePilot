@@ -3,7 +3,7 @@
     {!Frlg_actions.Deposit_target}), so a box census read before it can stand
     for the boxes after it. A Pokémon comes into the save only through an action
     that obtains one (a catch, a gift, a revived fossil, a prize), which the
-    plan then deposits; a Day Care move keeps the boxes ({!daycare_moves}). An
+    plan then deposits; a party move keeps the boxes ({!party_moves}). An
     allow-list: any other event may leave the boxes unknown. GamePilot's own. *)
 
 type deposit = {
@@ -17,20 +17,35 @@ type deposit = {
 }
 (** One member stored in a named slot. *)
 
-(** A member moved between the party and a Day Care, which no box sees. *)
-type daycare =
+(** A party change no box sees. *)
+type party_move =
   | Leaves of string list
       (** [daycare_leave]: the first party member of each species, in order. *)
   | Takes of string
       (** [daycare_take]: this species back, at the end of the party. *)
+  | Swaps of int * int  (** [party_swap] of two slots (from 1). *)
+  | Swaps_to of string * int
+      (** [party_swap]: the first member of the species with the slot's. *)
 
-val daycare_moves : Pokemon_engine.Plan.t -> (daycare list, string) result
-(** The plan's Day Care moves, in order, or why they are not known: one in a
-    branch, or one that may be skipped ([skip_if]). *)
-
-val of_plan :
+val party_moves :
   options:Run_options.t ->
   Pokemon_engine.Plan.t ->
-  (deposit list, string) result
-(** The plan's deposits to named slots, in order ([[]] when it changes no box),
-    or why its box changes are not known. *)
+  (party_move list, string) result
+(** The plan's party moves, in order, or why they are not known: one in a
+    branch, one that may be skipped, or a PC move after a swap. *)
+
+type changes = {
+  withdrawals : string list;
+      (** [pc_withdraw]s of one named species each, in order, all before the
+          first deposit. *)
+  deposits : deposit list;  (** In order. *)
+}
+(** What a plan did to the boxes. *)
+
+val none : changes
+(** No box changed. *)
+
+val of_plan :
+  options:Run_options.t -> Pokemon_engine.Plan.t -> (changes, string) result
+(** The plan's withdrawals and its deposits to named slots ({!none} when it
+    changes no box), or why its box changes are not known. *)
