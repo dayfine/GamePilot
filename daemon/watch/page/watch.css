@@ -218,6 +218,19 @@
   #view-probes { display: none; }
   body.view-wide #view-probes { display: inline-flex; }
   body.view-wide.probes-hidden #probe-side { display: none; }
+  /* With the list hidden the plan comes straight under the frame, before the run. */
+  @media (min-width: 801px) {
+    body.view-wide.probes-hidden main {
+      grid-template-areas: "frame frame" "plan log" "run log" "health log"; }
+    body.view-wide.probes-hidden main.has-counters {
+      grid-template-areas: "frame frame" "plan log" "run log" "counters log" "health log"; }
+  }
+  @media (max-width: 800px) {
+    body.view-wide.probes-hidden main {
+      grid-template-areas: "frame" "plan" "run" "health" "log"; }
+    body.view-wide.probes-hidden main.has-counters {
+      grid-template-areas: "frame" "plan" "run" "counters" "health" "log"; }
+  }
   #frame-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
                 color: var(--muted); font-size: 12px; margin-top: 4px; }
   .countdown-pill {

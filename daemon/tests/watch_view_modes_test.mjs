@@ -314,6 +314,13 @@ test("Probes button collapses the probe list in fit width and keeps the choice",
   const css = fs.readFileSync(path.join(pageDir, "watch.css"), "utf8");
   assert.match(css, /body\.view-wide\.probes-hidden #probe-side \{ display: none; \}/);
   assert.match(css, /body\.view-wide #view-probes \{ display: inline-flex; \}/);
+  // With the list hidden the plan follows the frame, before the run, on every width.
+  const reordered = [...css.matchAll(/body\.view-wide\.probes-hidden main(\.has-counters)? \{\s*grid-template-areas: ([^;]+);/g)];
+  assert.equal(reordered.length, 4);
+  for (const [, , areas] of reordered) {
+    const rows = [...areas.matchAll(/"([^"]+)"/g)].map((m) => m[1].split(/\s+/)[0]);
+    assert.deepEqual(rows.slice(0, 3), ["frame", "plan", "run"]);
+  }
 
   const env = createWatchEnv();
   assert.equal(env.doc.body.classList.contains("probes-hidden"), false);
