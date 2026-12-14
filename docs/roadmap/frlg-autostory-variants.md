@@ -12,7 +12,7 @@ Because all Mail Glitch routes share the exact same plans from `11.04-candy-and-
 | FireRed | Squirtle | Mail Glitch (`starter=squirtle,use_mail_glitch=true`) | Verified (2026-12-13) | Inherited from shared Mail Glitch tail | Wired `routes/squirtle_mail_glitch.json` + default-mode Repels (`03.03`, `04.05`, `08.01`), `04.06` poison cure, `05.01`/`05.02c` Cerulean Mart split, and on-foot `11.03` (3/3). |
 | FireRed | Charmander | Mail Glitch (`starter=charmander,use_mail_glitch=true`) | Verified (2026-12-13) | Verified (2026-12-13) | Spot-check `08.03` -> `09.01` without early Erika (moved post-Blaine in `#1592`) and unified `14.03`–`14.04b` -> `18.01`. |
 | FireRed | Bulbasaur | Mail Glitch (`starter=bulbasaur,use_mail_glitch=true`) | Verified (2026-12-13, pre-cleanup) | Inherited from shared Mail Glitch tail | Re-verify `03.03`–`05.01`, `08.01`, and `10.01` (Route 7 Pidgey Fly) after `#1592` removed Mt. Moon/Rock Tunnel Repel branches and redundant Spearow. |
-| LeafGreen | Squirtle / Charmander / Bulbasaur | Mail Glitch / Glitchless | Not started | Not started | Blocked on Cut-user plan update (replace FireRed-only `05.09-route24-catch-oddish` with Bellsprout/Rattata). |
+| LeafGreen | Squirtle / Charmander / Bulbasaur | Mail Glitch / Glitchless | Not started | Not started | Ready to test on LeafGreen mGBA (`05.09-route24-catch-oddish` removed; all routes use version-agnostic Rattata from `05.01` for Cut + `flyer_slot4` in `10.01`). |
 
 ## Shared Mail Glitch tail (`11.04`–`20.06`) status
 
@@ -38,4 +38,5 @@ Two post-run changes need a single shared spot-check on mGBA (applies to all Mai
    - [x] Add `routes/squirtle_mail_glitch.json` and shared Repel default vs glitchless speedrun mode.
    - [x] Run `01.01` -> `11.03` on mGBA and confirm clean handoff into `11.04` (verified 2026-12-13, `11.03` 3/3).
 5. **LeafGreen:**
-   - [ ] Replace `05.09-route24-catch-oddish` with version-agnostic Cut user, then run `01.01` -> `11.03` on LeafGreen mGBA.
+   - [x] Drop FireRed-only `05.09-route24-catch-oddish` (use version-agnostic Rattata from `05.01` for Cut + `flyer_slot4` in `10.01`).
+   - [ ] Run `01.01` -> `11.03` on LeafGreen mGBA.

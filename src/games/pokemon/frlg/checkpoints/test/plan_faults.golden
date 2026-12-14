@@ -350,31 +350,6 @@ cerulean_nurse: slow fade-in after every warp: 1 variants, 0 fail
 cerulean_nurse: warp no-op once: 1 variants, 0 fail
 cerulean_nurse: warp no-op: 1 variants, 0 fail
 cerulean_nurse: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== autostory/plans/05.09-route24-catch-oddish.plan.json
-mart_clerk: late warp fade: 1 variants, 0 fail
-mart_clerk: slow fade-in after every warp: 1 variants, 0 fail
-mart_clerk: warp no-op once: 2 variants, 0 fail
-mart_clerk: warp no-op: 2 variants, 0 fail
-mart_clerk: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
-above_oddish_patch: late warp fade: 1 variants, 0 fail
-above_oddish_patch: slow fade-in after every warp: 1 variants, 0 fail
-above_oddish_patch: warp no-op once: 1 variants, 0 fail
-above_oddish_patch: warp no-op: 1 variants, 0 fail
-above_oddish_patch: dropped turn tap: 4 variants, 2 fail; first: turn tap 4: FAILED: leg_blocked: north: a message at every hold; no sign on the maps is ahead: off the route
-above_oddish_patch: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (CeruleanCity -> Route24): FAILED: on Route24 (3, 15) west, reckoned on Route24 (3, 13) west
-above_oddish_patch: unwatched trainer sightline: 1 variants, 1 fail; first: step 80 (Route24 (11, 31)): FAILED: seen by bug_catcher at Route24 (12, 31)
-oddish_patch: wild battle: 1 variants, 0 fail
-oddish_patch: wild battle, flash missed: 1 variants, 0 fail
-oddish_patch: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on Route24 (3, 17) south, reckoned on Route24 (3, 19) south
-oddish_patch: wild battle, flash seen late: 1 variants, 0 fail
-above_center_ledge: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeruleanCity (25, 15) south, reckoned on CeruleanCity (25, 17) south
-above_center_ledge: unwatched trainer sightline: 1 variants, 1 fail; first: step 5 (Route24 (11, 19)): FAILED: seen by camper at Route24 (12, 19)
-cerulean_sign_anchor: dropped turn tap: 1 variants, 0 fail
-cerulean_nurse: late warp fade: 1 variants, 0 fail
-cerulean_nurse: slow fade-in after every warp: 1 variants, 0 fail
-cerulean_nurse: warp no-op once: 1 variants, 0 fail
-cerulean_nurse: warp no-op: 1 variants, 0 fail
-cerulean_nurse: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == autostory/plans/05.10-cerulean-to-vermilion.plan.json
 west_of_rocket: late warp fade: 1 variants, 0 fail
 west_of_rocket: slow fade-in after every warp: 1 variants, 0 fail
@@ -607,17 +582,15 @@ winston_repel_wear: wild battle: 4 variants, 1 fail; first: wild step 7 (RockTun
 winston_repel_wear: wild battle, flash missed: 4 variants, 3 fail; first: wild step 1 (RockTunnel_B1F (28, 37)): FAILED: on RockTunnel_B1F (28, 37) west, reckoned on RockTunnel_B1F (21, 37) west
 winston_repel_wear: wild battle, flash seen late: 3 variants, 0 fail
 winston_repel_wear: repel budget: 1 unrepelled wild steps (first: RockTunnel_B1F (21, 37))
-below_martha_line_default: wild battle: 7 variants, 1 fail; first: wild step 16 (RockTunnel_B1F (15, 35)): FAILED: on RockTunnel_B1F (15, 35) east, reckoned on RockTunnel_B1F (16, 35) east
-below_martha_line_default: wild battle, flash missed: 7 variants, 4 fail; first: wild step 1 (RockTunnel_B1F (20, 37)): FAILED: on RockTunnel_B1F (21, 36) east, reckoned on RockTunnel_B1F (16, 35) east
-below_martha_line_default: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on RockTunnel_B1F (14, 35) east, reckoned on RockTunnel_B1F (16, 35) east
-below_martha_line_default: wild battle, flash seen late: 4 variants, 0 fail
-below_martha_line_default: wild battle seen after a hold to a wall: 2 variants, 0 fail
-below_martha_line: wild battle: 9 variants, 0 fail
-below_martha_line: wild battle, flash missed: 9 variants, 7 fail; first: wild step 1 (RockTunnel_B1F (28, 37)): FAILED: on RockTunnel_B1F (29, 36) east, reckoned on RockTunnel_B1F (16, 35) east
-below_martha_line: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on RockTunnel_B1F (14, 35) east, reckoned on RockTunnel_B1F (16, 35) east
-below_martha_line: wild battle, flash seen late: 5 variants, 0 fail
-below_martha_line: wild battle seen after a hold to a wall: 2 variants, 0 fail
-below_martha_line: repel budget: 18 unrepelled wild steps (first: RockTunnel_B1F (21, 37))
+below_martha_line [then]: wild battle: 3 variants, 1 fail; first: wild step 4 (RockTunnel_B1F (17, 37)): FAILED: on RockTunnel_B1F (17, 35) north, reckoned on RockTunnel_B1F (16, 35) north
+below_martha_line [then]: wild battle, flash missed: 3 variants, 2 fail; first: wild step 1 (RockTunnel_B1F (20, 37)): FAILED: on RockTunnel_B1F (20, 36) north, reckoned on RockTunnel_B1F (16, 35) north
+below_martha_line [then]: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on RockTunnel_B1F (16, 37) north, reckoned on RockTunnel_B1F (16, 35) north
+below_martha_line [then]: wild battle, flash seen late: 2 variants, 0 fail
+below_martha_line: wild battle: 6 variants, 0 fail
+below_martha_line: wild battle, flash missed: 6 variants, 4 fail; first: wild step 1 (RockTunnel_B1F (28, 37)): FAILED: on RockTunnel_B1F (28, 36) north, reckoned on RockTunnel_B1F (16, 35) north
+below_martha_line: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on RockTunnel_B1F (16, 37) north, reckoned on RockTunnel_B1F (16, 35) north
+below_martha_line: wild battle, flash seen late: 4 variants, 2 fail; first: wild step 1 (RockTunnel_B1F (28, 37)): FAILED: on RockTunnel_B1F (17, 35) north, reckoned on RockTunnel_B1F (16, 35) north
+below_martha_line: repel budget: 8 unrepelled wild steps (first: RockTunnel_B1F (21, 37))
 below_allen_line: wild battle: 17 variants, 0 fail
 below_allen_line: wild battle, flash missed: 17 variants, 11 fail; first: wild step 7 (RockTunnel_B1F (18, 28)): FAILED: on RockTunnel_B1F (25, 19) north, reckoned on RockTunnel_B1F (38, 12) north
 below_allen_line: dropped turn tap: 4 variants, 0 fail
@@ -647,35 +620,24 @@ lenny_repel_wear: wild battle, flash missed: 7 variants, 5 fail; first: wild ste
 lenny_repel_wear: dropped turn tap: 1 variants, 0 fail
 lenny_repel_wear: wild battle, flash seen late: 4 variants, 0 fail
 lenny_repel_wear: wild battle seen after a hold to a wall: 2 variants, 1 fail; first: wild step 18 (RockTunnel_1F (11, 23)): FAILED: on RockTunnel_1F (11, 23) south, reckoned on RockTunnel_1F (11, 24) south
-lenny_repel_wear: repel budget: 10 unrepelled wild steps (first: RockTunnel_1F (11, 15))
-west_of_lucas_line_default: wild battle: 9 variants, 0 fail
-west_of_lucas_line_default: wild battle, flash missed: 9 variants, 5 fail; first: wild step 1 (RockTunnel_1F (12, 24)): FAILED: on RockTunnel_1F (16, 21) east, reckoned on RockTunnel_1F (20, 16) east
-west_of_lucas_line_default: dropped turn tap: 2 variants, 0 fail
-west_of_lucas_line_default: wild battle, flash seen late: 5 variants, 0 fail
-west_of_lucas_line_default: wild battle seen after a hold to a wall: 3 variants, 1 fail; first: wild step 18 (RockTunnel_1F (14, 17)): FAILED: on RockTunnel_1F (19, 17) east, reckoned on RockTunnel_1F (20, 16) east
-b1f_middle_ladder_default: wild battle: 2 variants, 0 fail
-b1f_middle_ladder_default: wild battle, flash missed: 2 variants, 2 fail; first: wild step 1 (RockTunnel_1F (20, 15)): FAILED: a violation on the way: the D-pad held north into a battle.
-b1f_middle_ladder_default: late warp fade: 1 variants, 0 fail
-b1f_middle_ladder_default: slow fade-in after every warp: 1 variants, 0 fail
-b1f_middle_ladder_default: warp no-op once: 1 variants, 0 fail
-b1f_middle_ladder_default: warp no-op: 1 variants, 0 fail
-b1f_middle_ladder_default: dropped turn tap: 1 variants, 0 fail
-b1f_middle_ladder_default: wild battle, flash seen late: 2 variants, 0 fail
-west_of_lucas_line: wild battle: 16 variants, 0 fail
-west_of_lucas_line: wild battle, flash missed: 16 variants, 12 fail; first: wild step 1 (RockTunnel_1F (8, 9)): FAILED: on RockTunnel_1F (11, 6) east, reckoned on RockTunnel_1F (20, 16) east
-west_of_lucas_line: dropped turn tap: 3 variants, 0 fail
-west_of_lucas_line: wild battle, flash seen late: 9 variants, 0 fail
-west_of_lucas_line: wild battle seen after a hold to a wall: 5 variants, 2 fail; first: wild step 18 (RockTunnel_1F (11, 23)): FAILED: on RockTunnel_B1F (27, 12) east, reckoned on RockTunnel_1F (20, 16) east
-west_of_lucas_line: repel budget: 35 unrepelled wild steps (first: RockTunnel_1F (11, 15))
-b1f_middle_ladder: wild battle: 2 variants, 0 fail
-b1f_middle_ladder: wild battle, flash missed: 2 variants, 2 fail; first: wild step 1 (RockTunnel_1F (20, 15)): FAILED: a violation on the way: the D-pad held north into a battle.
+b1f_middle_ladder [then]: wild battle: 7 variants, 1 fail; first: wild step 7 (RockTunnel_1F (11, 17)): FAILED: no_warp_fade: no fade after the hold onto the warp
+b1f_middle_ladder [then]: wild battle, flash missed: 7 variants, 7 fail; first: wild step 1 (RockTunnel_1F (11, 23)): FAILED: no_warp_fade: no fade after the hold onto the warp
+b1f_middle_ladder [then]: late warp fade: 1 variants, 0 fail
+b1f_middle_ladder [then]: slow fade-in after every warp: 1 variants, 0 fail
+b1f_middle_ladder [then]: warp no-op once: 1 variants, 0 fail
+b1f_middle_ladder [then]: warp no-op: 1 variants, 0 fail
+b1f_middle_ladder [then]: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+b1f_middle_ladder [then]: wild battle, flash seen late: 4 variants, 2 fail; first: wild step 1 (RockTunnel_1F (11, 23)): FAILED: no_warp_fade: no fade after the hold onto the warp
+b1f_middle_ladder [then]: wild battle seen after a hold to a wall: 1 variants, 0 fail
+b1f_middle_ladder: wild battle: 8 variants, 1 fail; first: wild step 10 (RockTunnel_1F (11, 15)): FAILED: no_warp_fade: no fade after the hold onto the warp
+b1f_middle_ladder: wild battle, flash missed: 8 variants, 7 fail; first: wild step 1 (RockTunnel_1F (8, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
 b1f_middle_ladder: late warp fade: 1 variants, 0 fail
 b1f_middle_ladder: slow fade-in after every warp: 1 variants, 0 fail
 b1f_middle_ladder: warp no-op once: 1 variants, 0 fail
 b1f_middle_ladder: warp no-op: 1 variants, 0 fail
-b1f_middle_ladder: dropped turn tap: 1 variants, 0 fail
-b1f_middle_ladder: wild battle, flash seen late: 2 variants, 0 fail
-b1f_middle_ladder: repel budget: 2 unrepelled wild steps (first: RockTunnel_1F (20, 15))
+b1f_middle_ladder: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+b1f_middle_ladder: wild battle, flash seen late: 5 variants, 1 fail; first: wild step 7 (RockTunnel_1F (11, 12)): FAILED: no_warp_fade: no fade after the hold onto the warp
+b1f_middle_ladder: wild battle seen after a hold to a wall: 2 variants, 0 fail
 east_of_sofia_line: wild battle: 7 variants, 0 fail
 east_of_sofia_line: wild battle, flash missed: 7 variants, 5 fail; first: wild step 1 (RockTunnel_B1F (27, 13)): FAILED: on RockTunnel_B1F (15, 14) west, reckoned on RockTunnel_B1F (13, 16) west
 east_of_sofia_line: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on RockTunnel_B1F (15, 16) west, reckoned on RockTunnel_B1F (13, 16) west
@@ -702,11 +664,9 @@ above_dana_line: wild battle, flash missed: 18 variants, 4 fail; first: wild ste
 above_dana_line: dropped turn tap: 5 variants, 1 fail; first: turn tap 4: FAILED: on RockTunnel_1F (39, 25) south, reckoned on RockTunnel_1F (28, 31) south
 above_dana_line: wild battle, flash seen late: 10 variants, 0 fail
 above_dana_line: wild battle seen after a hold to a wall: 9 variants, 0 fail
-above_dana_line: repel budget: 20 unrepelled wild steps (first: RockTunnel_1F (39, 35))
 to_dana_repel_wear: wild battle: 3 variants, 1 fail; first: wild step 4 (RockTunnel_1F (22, 31)): FAILED: on RockTunnel_1F (22, 31) west, reckoned on RockTunnel_1F (21, 31) west
 to_dana_repel_wear: wild battle, flash missed: 3 variants, 2 fail; first: wild step 1 (RockTunnel_1F (25, 31)): FAILED: on RockTunnel_1F (25, 31) west, reckoned on RockTunnel_1F (21, 31) west
 to_dana_repel_wear: wild battle, flash seen late: 2 variants, 0 fail
-to_dana_repel_wear: repel budget: 5 unrepelled wild steps (first: RockTunnel_1F (25, 31))
 above_south_mouth: wild battle: 9 variants, 0 fail
 above_south_mouth: wild battle, flash missed: 9 variants, 6 fail; first: wild step 1 (RockTunnel_1F (20, 31)): FAILED: on RockTunnel_1F (17, 34) west, reckoned on RockTunnel_1F (18, 36) west
 above_south_mouth: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on RockTunnel_1F (20, 30) west, reckoned on RockTunnel_1F (18, 36) west
@@ -4144,16 +4104,16 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
-== wild battle: 1849 variants, 143 fail, on 80 route events
-== wild battle, flash missed: 1849 variants, 1289 fail, on 202 route events
-== late warp fade: 460 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 460 variants, 0 fail, on 0 route events
-== warp no-op once: 626 variants, 41 fail, on 32 route events
-== warp no-op: 626 variants, 0 fail, on 0 route events
-== dropped turn tap: 2344 variants, 1079 fail, on 686 route events
-== wild battle, flash seen late: 1123 variants, 140 fail, on 54 route events
-== wild battle seen after a hold to a wall: 349 variants, 76 fail, on 50 route events
-== map-seam optical-flow drop: 61 variants, 46 fail, on 44 route events
+== wild battle: 1827 variants, 145 fail, on 82 route events
+== wild battle, flash missed: 1827 variants, 1277 fail, on 200 route events
+== late warp fade: 457 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 457 variants, 0 fail, on 0 route events
+== warp no-op once: 622 variants, 41 fail, on 32 route events
+== warp no-op: 622 variants, 0 fail, on 0 route events
+== dropped turn tap: 2326 variants, 1074 fail, on 683 route events
+== wild battle, flash seen late: 1110 variants, 145 fail, on 57 route events
+== wild battle seen after a hold to a wall: 340 variants, 73 fail, on 48 route events
+== map-seam optical-flow drop: 60 variants, 45 fail, on 43 route events
 == walk_into door-turn overshoot: 37 variants, 22 fail, on 22 route events
-== unwatched trainer sightline: 970 variants, 33 fail, on 33 route events
-== repel budget: 170 variants, 18 fail, on 18 route events
+== unwatched trainer sightline: 962 variants, 31 fail, on 31 route events
+== repel budget: 168 variants, 13 fail, on 13 route events

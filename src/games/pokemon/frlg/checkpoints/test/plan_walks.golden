@@ -129,14 +129,6 @@ above_cerulean_ledge: ok, on CeruleanCity (27, 0) south
 below_cerulean_ledge: ok, on CeruleanCity (25, 21) south
 cerulean_sign_anchor: ok, on CeruleanCity (26, 21) east
 cerulean_nurse: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
-== autostory/plans/05.09-route24-catch-oddish.plan.json
-mart_clerk: ok, on CeruleanCity_Mart (4, 3) west
-above_oddish_patch: ok, on Route24 (3, 13) west
-oddish_patch: ok, on Route24 (3, 19) south
-back_to_bridge_hedge: not walked: no start pose: catch_oddish (capture) declares no single-tile end
-above_center_ledge: ok, on CeruleanCity (25, 17) south
-cerulean_sign_anchor: ok, on CeruleanCity (26, 21) east
-cerulean_nurse: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
 == autostory/plans/05.10-cerulean-to-vermilion.plan.json
 west_of_rocket: ok, on CeruleanCity (32, 7) east
 route5_fence: ok, on Route5 (29, 33) south
@@ -216,16 +208,14 @@ above_ashton_line: ok, on RockTunnel_1F (24, 9) west
 b1f_south_ladder: ok, on RockTunnel_B1F (38, 28) north
 winston_line_end: ok, on RockTunnel_B1F (32, 37) west
 winston_repel_wear: ok, on RockTunnel_B1F (21, 37) west
-below_martha_line_default: ok, on RockTunnel_B1F (16, 35) east
-below_martha_line: ok, on RockTunnel_B1F (16, 35) east
+below_martha_line [then]: ok, on RockTunnel_B1F (16, 35) north
+below_martha_line: ok, on RockTunnel_B1F (16, 35) north
 below_allen_line: ok, on RockTunnel_B1F (38, 12) north
 west_of_b1f_ladder: ok, on RockTunnel_B1F (32, 2) north
 1f_west_ladder: ok, on RockTunnel_1F (4, 2) north
 above_lenny_line: ok, on RockTunnel_1F (6, 9) south
 lenny_repel_wear: ok, on RockTunnel_1F (11, 24) south
-west_of_lucas_line_default: ok, on RockTunnel_1F (20, 16) east
-b1f_middle_ladder_default: ok, on RockTunnel_B1F (27, 12) north
-west_of_lucas_line: ok, on RockTunnel_1F (20, 16) east
+b1f_middle_ladder [then]: ok, on RockTunnel_B1F (27, 12) north
 b1f_middle_ladder: ok, on RockTunnel_B1F (27, 12) north
 east_of_sofia_line: ok, on RockTunnel_B1F (13, 16) west
 east_of_dudley_line: ok, on RockTunnel_B1F (8, 15) north
@@ -1458,4 +1448,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1227 route events: 1076 ok, 29 failed, 122 not walked
+== 1218 route events: 1068 ok, 29 failed, 121 not walked

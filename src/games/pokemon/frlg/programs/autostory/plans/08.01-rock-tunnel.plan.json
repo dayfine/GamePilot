@@ -227,17 +227,17 @@
         "then": [
           {
             "id": "winston_repel_wear",
-            "kind": "legs",
+            "kind": "route",
             "action": "walk",
             "args": {
-              "legs": [
-                {
-                  "direction": "west",
-                  "tiles": 8
-                }
-              ]
+              "target": {
+                "map": "RockTunnel_B1F",
+                "tiles": [
+                  [21, 37]
+                ]
+              }
             },
-            "why": "not_using_planner_route: walk 8 tiles west from (29, 37) to (21, 37) where the entrance Repel wears off at step 7"
+            "why": "west from (29, 37) to (21, 37) where the entrance Repel wears off at step 7"
           },
           {
             "id": "use_repel_martha_default",
@@ -247,113 +247,53 @@
               "item": "repel"
             },
             "why": "refresh Repel immediately after entrance Repel wears off so below_martha_line has zero unrepelled steps"
-          },
-          {
-            "id": "below_martha_line_default",
-            "kind": "legs",
-            "action": "walk",
-            "args": {
-              "legs": [
-                {
-                  "direction": "west",
-                  "tiles": 8
-                },
-                {
-                  "direction": "north",
-                  "tiles": 2
-                },
-                {
-                  "direction": "west",
-                  "tiles": 2
-                },
-                {
-                  "direction": "east",
-                  "tiles": 5
-                }
-              ]
-            },
-            "why": "not_using_planner_route: pre-2026-11-15 Rock Tunnel dark-cave wall-anchored legs; west along row 37 to (13, 37), up to the wall (13, 35), west to the corner (11, 35), east to (16, 35)"
-          },
-          {
-            "id": "martha_line_default",
-            "kind": "step",
-            "args": {
-              "direction": "north"
-            },
-            "why": "up column 16 onto (16, 33), beside Martha; from (17, 35), a tile short, up column 17 onto (17, 33), the end of her line",
-            "action": "trainer_line"
-          },
-          {
-            "id": "picnicker_martha_default",
-            "kind": "battle",
-            "declared_after": {
-              "map": "RockTunnel_B1F",
-              "tiles": [
-                [16, 33]
-              ],
-              "facing": "north"
-            },
-            "why": "Oddish and Bulbasaur"
-          }
-        ],
-        "else": [
-          {
-            "id": "below_martha_line",
-            "kind": "legs",
-            "action": "walk",
-            "args": {
-              "legs": [
-                {
-                  "direction": "west",
-                  "tiles": 16
-                },
-                {
-                  "direction": "north",
-                  "tiles": 2
-                },
-                {
-                  "direction": "west",
-                  "tiles": 2
-                },
-                {
-                  "direction": "east",
-                  "tiles": 5
-                }
-              ]
-            },
-            "why": "not_using_planner_route: pre-2026-11-15 Rock Tunnel dark-cave wall-anchored legs; west along row 37 to (13, 37), up to the wall (13, 35), west to the corner (11, 35), east to (16, 35)"
-          },
-          {
-            "id": "martha_line",
-            "kind": "step",
-            "args": {
-              "direction": "north"
-            },
-            "why": "up column 16 onto (16, 33), beside Martha; from (17, 35), a tile short, up column 17 onto (17, 33), the end of her line",
-            "action": "trainer_line"
-          },
-          {
-            "id": "picnicker_martha",
-            "kind": "battle",
-            "declared_after": {
-              "map": "RockTunnel_B1F",
-              "tiles": [
-                [16, 33]
-              ],
-              "facing": "north"
-            },
-            "why": "Oddish and Bulbasaur"
-          },
-          {
-            "id": "use_repel_martha",
-            "kind": "game_action",
-            "action": "use_item",
-            "args": {
-              "item": "repel"
-            },
-            "why": "refresh Repel in dark Rock Tunnel"
           }
         ]
+      },
+      {
+        "id": "below_martha_line",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "RockTunnel_B1F",
+            "tiles": [
+              [16, 35]
+            ]
+          }
+        },
+        "why": "to (16, 35) below Picnicker Martha's line"
+      },
+      {
+        "id": "martha_line",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "up column 16 onto (16, 33), beside Martha; from (17, 35), a tile short, up column 17 onto (17, 33), the end of her line",
+        "action": "trainer_line"
+      },
+      {
+        "id": "picnicker_martha",
+        "kind": "battle",
+        "declared_after": {
+          "map": "RockTunnel_B1F",
+          "tiles": [
+            [16, 33]
+          ],
+          "facing": "north"
+        },
+        "why": "Oddish and Bulbasaur"
+      },
+      {
+        "id": "use_repel_martha",
+        "kind": "game_action",
+        "action": "use_item",
+        "skip_if": ["option:use_mail_glitch=true"],
+        "args": {
+          "item": "repel"
+        },
+        "why": "refresh Repel in dark Rock Tunnel (glitchless route)"
       },
       {
         "id": "below_allen_line",
@@ -497,21 +437,17 @@
         "then": [
           {
             "id": "lenny_repel_wear",
-            "kind": "legs",
+            "kind": "route",
             "action": "walk",
             "args": {
-              "legs": [
-                {
-                  "direction": "east",
-                  "tiles": 4
-                },
-                {
-                  "direction": "south",
-                  "tiles": 15
-                }
-              ]
+              "target": {
+                "map": "RockTunnel_1F",
+                "tiles": [
+                  [11, 24]
+                ]
+              }
             },
-            "why": "not_using_planner_route: east to (11, 9), down column 11 to the wall (11, 24) where the Martha Repel wears off"
+            "why": "south along column 11 to (11, 24) where the Martha Repel wears off"
           },
           {
             "id": "use_repel_middle_ladder_default",
@@ -520,110 +456,34 @@
             "args": {
               "item": "repel"
             },
-            "why": "refresh Repel immediately at (11, 24) so the rest of west_of_lucas_line has zero unrepelled steps"
-          },
-          {
-            "id": "west_of_lucas_line_default",
-            "kind": "legs",
-            "action": "walk",
-            "args": {
-              "legs": [
-                {
-                  "direction": "east",
-                  "tiles": 7
-                },
-                {
-                  "direction": "west",
-                  "tiles": 4
-                },
-                {
-                  "direction": "north",
-                  "tiles": 8
-                },
-                {
-                  "direction": "east",
-                  "tiles": 6
-                }
-              ]
-            },
-            "why": "not_using_planner_route: pre-2026-11-15 Rock Tunnel dark-cave wall-anchored legs; east to the wall (18, 24), west to (14, 24), up column 14 to the wall (14, 16), east to the wall (20, 16)"
-          },
-          {
-            "id": "b1f_middle_ladder_default",
-            "kind": "route",
-            "action": "walk",
-            "args": {
-              "target": {
-                "map": "RockTunnel_B1F",
-                "tiles": [
-                  [27, 12]
-                ],
-                "facing": "north"
-              }
-            },
-            "why": "up column 20 onto the ladder (20, 13), down to B1F"
-          }
-        ],
-        "else": [
-          {
-            "id": "west_of_lucas_line",
-            "kind": "legs",
-            "action": "walk",
-            "args": {
-              "legs": [
-                {
-                  "direction": "east",
-                  "tiles": 4
-                },
-                {
-                  "direction": "south",
-                  "tiles": 15
-                },
-                {
-                  "direction": "east",
-                  "tiles": 7
-                },
-                {
-                  "direction": "west",
-                  "tiles": 4
-                },
-                {
-                  "direction": "north",
-                  "tiles": 8
-                },
-                {
-                  "direction": "east",
-                  "tiles": 6
-                }
-              ]
-            },
-            "why": "not_using_planner_route: pre-2026-11-15 Rock Tunnel dark-cave wall-anchored legs; east to the wall (11, 9), down column 11 to the wall (11, 24), east to the wall (18, 24), west to (14, 24), up column 14 to the wall (14, 16), east to the wall (20, 16)"
-          },
-          {
-            "id": "b1f_middle_ladder",
-            "kind": "route",
-            "action": "walk",
-            "args": {
-              "target": {
-                "map": "RockTunnel_B1F",
-                "tiles": [
-                  [27, 12]
-                ],
-                "facing": "north"
-              }
-            },
-            "why": "up column 20 onto the ladder (20, 13), down to B1F"
-          },
-          {
-            "id": "use_repel_middle_ladder",
-            "kind": "game_action",
-            "action": "use_item",
-            "args": {
-              "item": "repel"
-            },
-            "why": "refresh Repel after the B1F middle ladder (Martha repel wore off during west_of_lucas_line)"
+            "why": "refresh Repel immediately at (11, 24) so the walk to the B1F middle ladder has zero unrepelled steps"
           }
         ]
+      },
+      {
+        "id": "b1f_middle_ladder",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "RockTunnel_B1F",
+            "tiles": [
+              [27, 12]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "past Lucas's line and up column 20 onto the ladder (20, 13), down to B1F"
+      },
+      {
+        "id": "use_repel_middle_ladder",
+        "kind": "game_action",
+        "action": "use_item",
+        "skip_if": ["option:use_mail_glitch=true"],
+        "args": {
+          "item": "repel"
+        },
+        "why": "refresh Repel after the B1F middle ladder (glitchless route)"
       },
       {
         "id": "east_of_sofia_line",

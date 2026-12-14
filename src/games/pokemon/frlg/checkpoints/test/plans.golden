@@ -405,24 +405,6 @@ retries 0
 postconditions:
 position CeruleanCity_PokemonCenter_1F (7, 4) north
 no repeat
-== autostory/plans/05.09-route24-catch-oddish.plan.json
-frlg 05.09-route24-catch-oddish from CeruleanCity_PokemonCenter_1F (7, 4) north: 7 route, 2 game_action, 2 step, 1 heal
-mart_clerk: [walk] route to CeruleanCity_Mart (4, 3) west
-buy_poke_balls: [mart] game_action {"map":"CeruleanCity_Mart","items":[{"item":"poke-ball","quantity":7}]}
-above_oddish_patch: [walk] route to Route24 (3, 13)
-oddish_patch: [run] route to Route24 (3, 19)
-catch_oddish: [capture] game_action {"species":"oddish","catches":1,"encounters":30,"balls":7,"pace":"east"} time_limit_s 1800
-back_to_bridge_hedge: [walk] route to Route24 (12, 14) east
-back_to_bridge_mid: step west => Route24 (11, 14) west
-above_center_ledge: [walk] route to CeruleanCity (25, 17) south
-center_ledge_hop: step south => CeruleanCity (25, 19) south
-cerulean_sign_anchor: [walk] route to CeruleanCity (26, 21) east
-cerulean_nurse: [walk] route to CeruleanCity_PokemonCenter_1F (7, 4) north
-heal_cerulean: heal
-retries 0
-postconditions:
-none
-no repeat
 == autostory/plans/05.10-cerulean-to-vermilion.plan.json
 frlg 05.10-cerulean-to-vermilion from CeruleanCity_PokemonCenter_1F (7, 4) north: 5 route, 2 step, 2 battle, 1 legs, 1 heal
 west_of_rocket: [walk] route to CeruleanCity (32, 7) east
@@ -588,7 +570,7 @@ postconditions:
 none
 no repeat
 == autostory/plans/08.01-rock-tunnel.plan.json
-frlg 08.01-rock-tunnel from Route10_PokemonCenter_1F (7, 4) north: 6 route, 3 game_action, 9 step, 11 legs, 7 battle, 3 branch
+frlg 08.01-rock-tunnel from Route10_PokemonCenter_1F (7, 4) north: 8 route, 5 game_action, 10 step, 11 legs, 8 battle, 3 branch
 below_route10_tree: [walk] route to Route10 (10, 21) north
 cut_route10_tree: [cut_tree] game_action {"direction":"north"} => Route10 (10, 20) north
 west_of_tree: step west => Route10 (9, 20) west
@@ -602,7 +584,11 @@ b1f_south_ladder: [walk] route to RockTunnel_B1F (38, 28) north
 winston_line_end: [walk] legs west 5, south 10, north 1, west 1
 winston_line: [trainer_line] step west
 pokemaniac_winston: battle => RockTunnel_B1F (29, 37) west
-martha_repel_branch: branch when option:use_mail_glitch=true { then: [winston_repel_wear: [walk] legs west 8; use_repel_martha_default: [use_item] game_action {"item":"repel"}; below_martha_line_default: [walk] legs west 8, north 2, west 2, east 5; martha_line_default: [trainer_line] step north; picnicker_martha_default: battle => RockTunnel_B1F (16, 33) north]; else: [below_martha_line: [walk] legs west 16, north 2, west 2, east 5; martha_line: [trainer_line] step north; picnicker_martha: battle => RockTunnel_B1F (16, 33) north; use_repel_martha: [use_item] game_action {"item":"repel"}] }
+martha_repel_branch: branch when option:use_mail_glitch=true { then: [winston_repel_wear: [walk] route to RockTunnel_B1F (21, 37); use_repel_martha_default: [use_item] game_action {"item":"repel"}]; else: [] }
+below_martha_line: [walk] route to RockTunnel_B1F (16, 35)
+martha_line: [trainer_line] step north
+picnicker_martha: battle => RockTunnel_B1F (16, 33) north
+use_repel_martha: [use_item] game_action {"item":"repel"} skip_if option:use_mail_glitch=true
 below_allen_line: [walk] legs east 1, north 5, east 12, north 9, east 11, north 2, west 2, north 5
 allen_line: [trainer_line] step west
 hiker_allen: battle => RockTunnel_B1F (36, 12) west
@@ -611,7 +597,9 @@ west_of_b1f_ladder: [walk] legs west 4, north 10
 above_lenny_line: [walk] legs east 2, south 7
 lenny_line: [trainer_line] step east
 hiker_lenny: battle => RockTunnel_1F (7, 9) east
-lucas_repel_branch: branch when option:use_mail_glitch=true { then: [lenny_repel_wear: [walk] legs east 4, south 15; use_repel_middle_ladder_default: [use_item] game_action {"item":"repel"}; west_of_lucas_line_default: [walk] legs east 7, west 4, north 8, east 6; b1f_middle_ladder_default: [walk] route to RockTunnel_B1F (27, 12) north]; else: [west_of_lucas_line: [walk] legs east 4, south 15, east 7, west 4, north 8, east 6; b1f_middle_ladder: [walk] route to RockTunnel_B1F (27, 12) north; use_repel_middle_ladder: [use_item] game_action {"item":"repel"}] }
+lucas_repel_branch: branch when option:use_mail_glitch=true { then: [lenny_repel_wear: [walk] route to RockTunnel_1F (11, 24); use_repel_middle_ladder_default: [use_item] game_action {"item":"repel"}]; else: [] }
+b1f_middle_ladder: [walk] route to RockTunnel_B1F (27, 12) north
+use_repel_middle_ladder: [use_item] game_action {"item":"repel"} skip_if option:use_mail_glitch=true
 east_of_sofia_line: [walk] legs south 3, west 12, south 1, west 2
 sofia_line: [trainer_line] step west
 picnicker_sofia: battle => RockTunnel_B1F (11, 16) west
@@ -757,7 +745,7 @@ postconditions:
 none
 no repeat
 == autostory/plans/10.01-celadon-store-fly-to-lavender.plan.json
-frlg 10.01-celadon-store-fly-to-lavender from CeladonCity_Condominiums_RoofRoom (7, 4) north: 10 route, 8 game_action, 1 talk, 1 heal
+frlg 10.01-celadon-store-fly-to-lavender from CeladonCity_Condominiums_RoofRoom (7, 4) north: 10 route, 9 game_action, 1 talk, 1 heal
 below_store_lift: [walk] route to CeladonCity_DepartmentStore_1F (6, 2) north
 lift_to_5f: [lift_floor] game_action {"from":"1F","to":"5F"} => CeladonCity_DepartmentStore_5F (6, 2) south
 x_items_clerk: [walk] route to CeladonCity_DepartmentStore_5F (3, 7) west
@@ -774,6 +762,7 @@ east_of_north_gate: [bike] route to Route16 (28, 6) west
 below_fly_woman: [bike] route to Route16_House (4, 4) north
 hm02_fly: [wanderer] talk
 teach_fly: [teach] game_action {"item":"hm02","move":"fly","species":"pidgey","forget":"whirlwind","or_forget":["sand-attack"]}
+flyer_slot4: [party_swap] game_action {"knows":["fly"],"target_slot":4}
 outside_fly_house: [walk] route to Route16 (10, 6) south
 fly_lavender: [fly] game_action {"town":"LavenderTown","slot":4} => LavenderTown (6, 6) south
 lavender_nurse: [walk] route to LavenderTown_PokemonCenter_1F (7, 4) north
