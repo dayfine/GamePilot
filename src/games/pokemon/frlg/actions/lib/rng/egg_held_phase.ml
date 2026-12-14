@@ -3,8 +3,8 @@
 
 (* Differs: no Rock Smash; the egg hatches on Egg_hatch_ride's lap, not
    ridden in place; the wild history takes the seed ID's last hits once, not
-   after each candy; the egg search has no parents' IVs (the plan takes
-   none); Log_only makes the commit a log line, for a first console test; a
+   after each candy; a plan without the parents' IVs (Egg_parent_ivs)
+   leaves inherited stats free, where the fork's rows default to 31; Log_only makes the commit a log line, for a first console test; a
    lock-in ends back on the last save (the fork's pickup phase starts with
    that reset), so the checkpoint runner's save after the pass keeps the
    commit's state, not the test egg's hatch. The watch page's counters

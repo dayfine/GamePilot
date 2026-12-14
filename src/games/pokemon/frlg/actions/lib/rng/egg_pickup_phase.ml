@@ -3,8 +3,8 @@
 
 (* Differs: no Rock Smash; the egg hatches on Egg_hatch_ride's lap, not
    ridden in place; the wild history takes the seed ID's last hits once, not
-   after each candy; the egg search has no parents' IVs (the plan takes
-   none); the attempt count is the plan's, not MAX_RESETS; a pickup that
+   after each candy; a plan without the parents' IVs (Egg_parent_ivs)
+   leaves inherited stats free, where the fork's rows default to 31; the attempt count is the plan's, not MAX_RESETS; a pickup that
    finds no egg in the party stops (the save's held step made none). The
    watch page's counters (Egg_rng_counters) are GamePilot's own. *)
 

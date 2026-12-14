@@ -26,6 +26,7 @@ type plan = {
   held_save : bool;
   hatch_steps : int;
   rare_candies : int;
+  parents : R.Egg_search.parents option;
 }
 
 type target = { egg : R.Egg_target.t; held_timings : T.t; pickup_timings : T.t }
@@ -149,6 +150,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* held_save = held_save ~where ~options args in
   let* rare_candies = rare_candies ~where args in
   let* hatch_steps = hatch_steps ~where args in
+  let* parents = Egg_parent_ivs.decode ~where args in
   let* sid = W.resolved_id ~where ~options ~fallback:fallback.sid "sid" args in
   let+ tid = W.resolved_id ~where ~options ~fallback:fallback.tid "tid" args in
   {
@@ -172,6 +174,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     held_save;
     hatch_steps;
     rare_candies;
+    parents;
   }
 
 let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)

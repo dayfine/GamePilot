@@ -64,22 +64,23 @@ let candies ~log ~species ~slot : Refine.game_steps =
     log;
   }
 
-(* The fork's search, on our egg searcher: no parents' IVs (the plan takes
-   none), so inherited stats are free. *)
+(* The fork's search, on our egg searcher, with the plan's parents' IVs
+   (inherited stats free when it gives none). *)
 let egg_search ~log (plan : Egg_rng_plan.plan) entry ~held ~pickup obs =
   match entry with
   | None ->
       log ("Egg RNG: no base stats for " ^ plan.species ^ "; no egg search.");
       []
   | Some base_stats ->
-      EM.search ~base_stats ~compatibility:plan.compatibility ~tid:plan.tid
-        ~sid:plan.sid ~held ~pickup obs
+      EM.search ~base_stats ~compatibility:plan.compatibility
+        ?parents:plan.parents ~tid:plan.tid ~sid:plan.sid ~held ~pickup obs
 
-let indistinguishable entry hits =
+let indistinguishable (plan : Egg_rng_plan.plan) entry hits =
   match entry with
   | None -> true
   | Some (e : Frlg_rng.Base_stats.entry) ->
-      Refine.indistinguishable ~gender_threshold:e.gender_threshold hits
+      Refine.indistinguishable ~gender_threshold:e.gender_threshold
+        ?parents:plan.parents hits
 
 (* The fork's MINUS press, 200 ms then 800 ms: on the bike for the hatch. *)
 let bike_hold_ms = 200
@@ -140,7 +141,7 @@ let live_game_steps ~log ~reset_mode ~party (plan : Egg_rng_plan.plan)
     read_egg = read_egg ~log ~species:plan.species ~slot:egg_slot;
     candies = candies ~log ~species:plan.species ~slot:egg_slot;
     egg_search = egg_search ~log plan entry;
-    indistinguishable = indistinguishable entry;
+    indistinguishable = indistinguishable plan entry;
     return_to_save =
       (fun () ->
         Result.map_error Pokemon_engine.Failure.cause_to_string

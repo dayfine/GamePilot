@@ -1,8 +1,9 @@
 (** The ["egg_rng"] game action's plan: the options of
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp] as plan args,
     except that the held and pickup seeds and advances are searched for in two
-    advance ranges ({!Frlg_rng.Egg_target}) and the parents' IVs are not taken
-    (a shiny egg needs only its PID). Sound Mono, button mode Help. *)
+    advance ranges ({!Frlg_rng.Egg_target}; a shiny egg needs only its PID). The
+    parents' IVs ({!Egg_parent_ivs}) serve the held and pickup checks' egg
+    search, as the fork's. Sound Mono, button mode Help. *)
 
 (** Where the run starts: the fork's [STARTING_POINT]. *)
 type phase =
@@ -59,6 +60,9 @@ type plan = {
   rare_candies : int;
       (** Rare Candies a seed ID or egg search may feed (["rare_candies"],
           default 5): the fork's MAX_RARE_CANDIES. *)
+  parents : Frlg_rng.Egg_search.parents option;
+      (** The Day Care parents' IVs (["parent_a_ivs"], ["parent_b_ivs"]): the
+          fork's [PARENT_A] and [PARENT_B]. [None]: inherited stats free. *)
 }
 (** Decoded arguments for one ["egg_rng"] action. *)
 
@@ -83,8 +87,8 @@ val decode :
   (plan, Pokemon_engine.Failure.cause) result
 (** Decodes ["phase"], ["compatibility"] (default low), ["held_save"], the
     prep's ["steps"], ["repel"] and ["after_prep"], the hatch's ["max_steps"],
-    the two ["*_advances"] ([[min, max]]), the two sides' offsets,
-    ["egg_species"], and the rest as ["gift_rng"]. *)
+    the parents' IVs, the two ["*_advances"] ([[min, max]]), the two sides'
+    offsets, ["egg_species"], and the rest as ["gift_rng"]. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** The console's boot offset and seed shift. No learned in-game offset: the

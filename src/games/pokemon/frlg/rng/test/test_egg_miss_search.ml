@@ -106,7 +106,37 @@ let test_wrong_gender () =
        (fun (h : Egg_miss_search.hit) -> h.held_delta = 0 && h.pickup_delta = 0)
        hits)
 
+(* The pickup searched 64 advances each side: without the parents, a
+   second advance (957, inheriting HP, Atk and SpD) shows the same egg;
+   with them, only the egg's own advance is left (its Methods 1, 2 and 4
+   share it). *)
+let test_parents_narrow () =
+  let wide radius : Egg_miss_search.window =
+    { seeds = [ 0x5678 ]; target_seed = 0x5678; target_advance = 1000; radius }
+  in
+  let advances ?parents () =
+    search ?parents
+      {
+        (wide 0) with
+        seeds = [ 0x1234 ];
+        target_seed = 0x1234;
+        target_advance = 301;
+      }
+      (wide 64) observation
+    |> List.map (fun (h : Egg_miss_search.hit) ->
+           (h.held.advance, h.pickup.advance))
+    |> List.sort_uniq compare
+  in
+  let show l =
+    String.concat " " (List.map (fun (a, b) -> Printf.sprintf "%d/%d" a b) l)
+  in
+  check_eq ~show "two advances without the parents"
+    [ (301, 957); (301, 1000) ]
+    (advances ());
+  check_eq ~show "one with them" [ (301, 1000) ] (advances ~parents ())
+
 let () =
+  test_parents_narrow ();
   test_on_target ();
   test_off_target ();
   test_unknown_parents ();

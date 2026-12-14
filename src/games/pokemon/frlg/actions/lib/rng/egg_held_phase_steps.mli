@@ -39,12 +39,17 @@ val egg_search :
   pickup:Frlg_rng.Egg_miss_search.window ->
   Frlg_rng.Rng_miss_search.observation ->
   Frlg_rng.Egg_miss_search.hit list
-(** The fork's [get_egg_search_results] on our egg searcher: no parents' IVs, so
-    inherited stats are free; no hits without base stats. *)
+(** The fork's [get_egg_search_results] on our egg searcher, with the plan's
+    parents' IVs (inherited stats free without them); no hits without base
+    stats. *)
 
 val indistinguishable :
-  Frlg_rng.Base_stats.entry option -> Frlg_rng.Egg_miss_search.hit list -> bool
-(** {!Egg_calibration_refine.indistinguishable}; [true] without base stats. *)
+  Egg_rng_plan.plan ->
+  Frlg_rng.Base_stats.entry option ->
+  Frlg_rng.Egg_miss_search.hit list ->
+  bool
+(** {!Egg_calibration_refine.indistinguishable} with the plan's parents' IVs;
+    [true] without base stats. *)
 
 val hatch :
   log:(string -> unit) -> Egg_rng_plan.plan -> on_steps:(int -> unit) -> bool

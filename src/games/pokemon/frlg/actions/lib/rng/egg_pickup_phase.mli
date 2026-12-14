@@ -5,7 +5,7 @@
     reset timed from them, the egg taken at the man, the seed found at the pond,
     the egg hatched, read and searched into the pickup history, until its newest
     hit is the target pickup frame. Differs: no Rock Smash, the hatch on
-    {!Egg_hatch_ride}'s lap, no parents' IVs (details in the .ml). *)
+    {!Egg_hatch_ride}'s lap (details in the .ml). *)
 
 module H := Frlg_rng.Rng_calibration_history
 module EH := Frlg_rng.Egg_calibration_histories

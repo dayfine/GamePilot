@@ -5,7 +5,7 @@
     reset timed from them, the seed found at the pond, a commit on the fork's
     rule, then the egg taken, hatched and searched to learn whether the held
     frame was hit. Differs: no Rock Smash, the hatch on {!Egg_hatch_ride}'s lap,
-    no parents' IVs, and {!Log_only} (details in the .ml). *)
+    and {!Log_only} (details in the .ml). *)
 
 module H := Frlg_rng.Rng_calibration_history
 module EH := Frlg_rng.Egg_calibration_histories
