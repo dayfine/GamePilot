@@ -42,7 +42,7 @@ All under `src/games/pokemon/plza/`.
 | Concern | Module | How |
 |---|---|---|
 | A walk as a plan writes it | `checkpoints/rules/lib/walk_args.mli`, `checkpoints/plan_format/lib/walk_decode.ml` | `legs: [[angle_deg, walk_ms]]`, a `style` (`face_then_walk` or `steer`), `end` (`fade_white`, `fade_black`, `dialog`, `prompt`, `scene`, `talk`, `talk_after_legs`), `earliest_end_ms`, `wait_before_ms`, `heading` |
-| A route of map points as a plan writes it | `src/engine/plan_format/lib/waypoint_route_decode.mli`; PLZA's `catch_in_zone` args (`programs/autostory/lib/catch_in_zone_args.mli`) | `route: [{name, to: [x, y], radius}]` and `by` (a move method, `walk` by default) beside it, as `legs` are timed legs ([Waypoint-Movement.md](Waypoint-Movement.md), "How a plan writes a route") |
+| A route of map points as a plan writes it | `src/engine/plan_format/lib/waypoint_route_decode.mli`; PLZA's `catch_in_zone` args (`programs/autostory/lib/catch_in_zone_args.mli`) | `route: [{name, to: [x, y], radius}]` and `by` (a move method, `walk` by default) beside it, as `legs` are timed legs ([Waypoint-Movement.md](../Waypoint-Movement.md), "How a plan writes a route") |
 | Playing it | `actions/walk/lib/walk.ml`, `leg_play.ml`, `last_leg_end.ml`, `free_control_wait.ml` | wait for free control; play all legs but the last; hold the last in slices of up to 250 ms with a screen read after each, until the end shows; the leg's time is the budget (`walk_no_end`, `walk_no_scene`). A walk after which the screen stayed still is played once more |
 | Inputs | `actions/walk/lib/walk_inputs.ml` over `core/switch` `Stick_tilt` | angle to a stick tilt; a run is B held, for the walk time over 1.65 |
 | Camera | `walk.ml` (`Face_then_walk`) | L recentres the camera behind the player; a short tilt between two L presses turns the player, then the stick is held straight on |
@@ -197,7 +197,7 @@ src/games/pokemon/swsh/          rules (Zone_pose; Story | Stick_walk | Pokemon 
 `Map_leg` (a point, a bearing, the next move after a read) is nav over physics and named no game
 but for its 7 px/s. It has moved to the engine as `Stick_walk.Map_leg`, its speed and thresholds
 from a `Stick_walk.Move_physics` record, for SV's map reader: see
-[Waypoint-Movement.md](Waypoint-Movement.md) for waypoints and move methods.
+[Waypoint-Movement.md](../Waypoint-Movement.md) for waypoints and move methods.
 
 ## 7. The free-control cue
 
@@ -309,7 +309,7 @@ In, in this order:
 6. The Meetup Spot checkpoint, the Slowpoke and the attendant's menu.
 
 Waits: any position or heading reader and a coordinate pose for SwSh (`Map_leg` is in the engine,
-[Waypoint-Movement.md](Waypoint-Movement.md)); the blackout
+[Waypoint-Movement.md](../Waypoint-Movement.md)); the blackout
 crossing to Motostoke; the bike; landmark template matching; everything else in the Wild Area.
 
 ## 11. Open questions

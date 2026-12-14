@@ -198,7 +198,7 @@ Psychic) works identically on both versions. The practical differences for GameP
   - The Mail Glitch (`0x0351` creation via `? Mail`) works identically on English FireRed and
     LeafGreen (both 1.0 and 1.1).
   - Sleipnir17's "Get any item" box-name payload works across all non-Japanese FRLG versions, but
-    `frlg.ace`'s Switch-adjusted `BX LR` exit (`0x08000398`, `docs/design/FRLG-ACE-Execution.md`)
+    `frlg.ace`'s Switch-adjusted `BX LR` exit (`0x08000398`, `docs/design/frlg/FRLG-ACE-Execution.md`)
     is verified only against English **FireRed 1.1** (`BPRE` rev 1) and must be checked against
     LeafGreen 1.1 (`BPGE` rev 1) before running `frlg.ace` on LeafGreen.
 - **Living dex upside for LeafGreen:** `frlg.dex_collection` already models LeafGreen exclusives
@@ -265,7 +265,7 @@ and the starter variable after `01.06`.
 
 ## Shortcut: edit the starter variable
 
-`frlg.ace` (arbitrary code execution, `docs/design/FRLG-ACE-Execution.md`) could rewrite the
+`frlg.ace` (arbitrary code execution, `docs/design/frlg/FRLG-ACE-Execution.md`) could rewrite the
 starter-choice variable on a copy of an existing save before the Sapphire goes to Celio. That
 gives Entei or Suicune without a new playthrough, at the cost of an edited save. It is the user's
 call whether that is acceptable for the dex.

@@ -34,6 +34,6 @@
   "metadata": {
     "phase": "testing",
     "retries": 2,
-    "notes": "Run with --options item=<slug> withdraw=<n>. Starts below the Route 4 Pokémon Center's PC, as frlg.ace_setup's 02-write-ace-mail ends, and ends there saved. Typing a box name changes nothing until the trigger runs, so a failed attempt is retried from the start. The code is Sleipnir17's Get any item with the Switch-adjusted exit (docs/design/FRLG-ACE-Execution.md)."
+    "notes": "Run with --options item=<slug> withdraw=<n>. Starts below the Route 4 Pokémon Center's PC, as frlg.ace_setup's 02-write-ace-mail ends, and ends there saved. Typing a box name changes nothing until the trigger runs, so a failed attempt is retried from the start. The code is Sleipnir17's Get any item with the Switch-adjusted exit (docs/design/frlg/FRLG-ACE-Execution.md)."
   }
 }

@@ -1,9 +1,10 @@
 (** frlg.ace's 02-trigger around the trigger itself
-    (docs/design/FRLG-ACE-Execution.md, "The program"): room for the item before
-    the code runs, the item x999 in the PC's item storage after, and the run's
-    [withdraw] count moved to the bag. The item and the count are the run's
-    options ([item], [withdraw]); each action starts and ends in the overworld
-    facing a Pokémon Center's PC. New, not in the fork, which has no ACE. *)
+    (docs/design/frlg/FRLG-ACE-Execution.md, "The program"): room for the item
+    before the code runs, the item x999 in the PC's item storage after, and the
+    run's [withdraw] count moved to the bag. The item and the count are the
+    run's options ([item], [withdraw]); each action starts and ends in the
+    overworld facing a Pokémon Center's PC. New, not in the fork, which has no
+    ACE. *)
 
 type game_steps = {
   storage : Item_storage.game_steps;  (** The PC's item storage. *)

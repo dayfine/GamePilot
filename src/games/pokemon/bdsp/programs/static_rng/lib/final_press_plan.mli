@@ -1,13 +1,10 @@
-(** The plan the final press uses, from the anchor the final [1PK] re-anchor
-    locked: on [trigger_model=continuous], refined by the blinks after the lock
-    ({!Bdsp_blink_rng.In_chamber_refinement}), with the reset model's plan as
-    the fallback when no continuous plan is found.
+(** The plan the final press uses from the locked [1PK] anchor: on
+    [trigger_model=continuous], refined by post-lock blinks
+    ({!Bdsp_blink_rng.In_chamber_refinement}), falling back to the reset model
+    when no continuous plan is found.
 
-    GamePilot's own code, after the timing study
-    ([docs/design/BDSP-Static-Legendary-RNG.md] §10.6,
-    https://github.com/dayfine/GamePilot/pull/498): late refinement takes P(hit)
-    from about 0.22 to 0.66 in its simulation, and dropping the reset fallback
-    would take #490's from 0.22 to 0.07. *)
+    GamePilot's own code ([docs/design/bdsp/BDSP-Static-Legendary-RNG.md] §10.6,
+    #498). *)
 
 type t = {
   config : Bdsp_blink_rng.Static_rng_trigger.config;

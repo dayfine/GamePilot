@@ -112,7 +112,7 @@ first of Boxes 4-7 with room, never a dex or holding box; the next batch files t
 
 FRLG shows a box's name, never its number, and the PC opens on the box last viewed
 (`gPokemonStoragePtr->currentBox`), so today's census numbers boxes from wherever the walk starts.
-B's names are `frlg.ace_setup`'s ARM code (`ace_presets.json`, `docs/design/FRLG-ACE-Execution.md`):
+B's names are `frlg.ace_setup`'s ARM code (`ace_presets.json`, `docs/design/frlg/FRLG-ACE-Execution.md`):
 Box 1 `xFUnDRRn` ... Box 11 `xn`, Boxes 12-14 `A`, with Boxes 5-8 depending on the last item made.
 ACE stays (user, 2026-11-30), so the boxes are not renamed.
 

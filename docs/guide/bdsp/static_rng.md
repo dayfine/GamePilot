@@ -10,7 +10,7 @@ in-chamber `1PK` re-identification, timed encounter triggers, and visual shiny d
   2500-advance cap; the program resets those after the roughly 6-minute seed read.
 - A seed with a shiny waits for it (half an hour at most) and hits it about two times in three.
 - On average that is about 4 seeds and 51 minutes per shiny (the timing study in
-  `docs/design/BDSP-Static-Legendary-RNG.md`, section 10), but runs of 8 or more empty seeds,
+  `docs/design/bdsp/BDSP-Static-Legendary-RNG.md`, section 10), but runs of 8 or more empty seeds,
   an hour and more with no shot, are not rare.
 - These are simulated from console A's measured times, not yet a tally of finished hunts. We
   found no published average for the blink method to compare with; community guides only call
@@ -182,5 +182,5 @@ finds where the large box blinks, `Bdsp_readers.Eye_template_cut` cuts there (da
 
 The program orchestrates `Bdsp_static_rng.Pedestal_seed_finder`, `Bdsp_blink_rng.In_chamber_reidentifier`,
 `Bdsp_blink_rng.Static_rng_trigger`, and `Bdsp_readers.Shiny_encounter_detector` through
-`Bdsp_static_rng.Static_rng_workflow`. See `docs/design/BDSP-Static-Legendary-RNG.md` for the
+`Bdsp_static_rng.Static_rng_workflow`. See `docs/design/bdsp/BDSP-Static-Legendary-RNG.md` for the
 `0PK -> 1PK` timeline math and calibration procedure.
