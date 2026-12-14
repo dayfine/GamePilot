@@ -222,9 +222,20 @@ let test_hatch_legs () =
   let steps =
     List.fold_left (fun n (l : Daycare_step_route.leg) -> n + l.tiles) 0 legs
   in
-  check "hatch steps" (steps = 2 + (60 * 117));
+  check "hatch steps" (steps = 15 + (16 * 437));
   check "back at the lap's start"
-    (Daycare_step_route.ends_at (16, 14) legs = (18, 14));
+    (Daycare_step_route.ends_at (16, 14) legs = (28, 15));
+  check "lap's far end"
+    (Daycare_step_route.ends_at (28, 15) [ List.hd Egg_hatch_ride.lap ]
+    = (28, 23));
+  let ends =
+    List.fold_left
+      (fun ends l -> Daycare_step_route.ends_at (List.hd ends) [ l ] :: ends)
+      [ (16, 14) ]
+      legs
+  in
+  check "off row 14 after the first leg"
+    (List.for_all (fun (_, y) -> y <> 14) (List.tl (List.rev ends) |> List.tl));
   check "every leg to a wall"
     (List.for_all (fun (l : Daycare_step_route.leg) -> l.to_wall) legs)
 

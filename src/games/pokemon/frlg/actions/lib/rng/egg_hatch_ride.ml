@@ -1,15 +1,29 @@
-(* GamePilot's own: the Day Care egg hatched on the step route's lap. *)
+(* GamePilot's own: the Day Care egg hatched on a lap below the house. *)
 
 module R = Daycare_step_route
 module M = Menu_input
 
-let man_to_lap = { R.direction = East; tiles = 2; to_wall = true }
-let lap_steps = List.fold_left (fun n (l : R.leg) -> n + l.tiles) 0 R.lap
+let wall direction tiles = { R.direction; tiles; to_wall = true }
+
+(* Off row 14 at once: while the parents make another egg, the Day Care man
+   steps down from (16, 13) to (16, 14) and stops a leg along row 14 short
+   ({!R.lap}'s east 9 stopped 3 tiles short, so its laps drifted). Row 16 is
+   ridden east to the lap's column instead. *)
+let row_16_east = 10
+
+let man_to_lap =
+  [ wall East 2; wall South 2; wall East row_16_east; wall North 1 ]
+
+(* South to the purple house's wall (28, 24), north to row 14's (28, 14). *)
+let lap_depth = 8
+let lap = [ wall South lap_depth; wall North lap_depth ]
+let leg_steps = List.fold_left (fun n (l : R.leg) -> n + l.tiles) 0
+let lap_steps = leg_steps lap
 let default_max_steps = 7000
 
 let legs ~max_steps =
-  let laps = (max_steps - man_to_lap.tiles + lap_steps - 1) / lap_steps in
-  man_to_lap :: List.concat (List.init (max 0 laps) (fun _ -> R.lap))
+  let laps = (max_steps - leg_steps man_to_lap + lap_steps - 1) / lap_steps in
+  man_to_lap @ List.concat (List.init (max 0 laps) (fun _ -> lap))
 
 (* FireRed's hatch starts with "Huh?" in the overworld box; the scene's own
    blue box then asks the nickname question (egg_hatch.c), read in light ink on
@@ -77,7 +91,7 @@ let ride_leg glyphs leg =
       submit (Daycare_route_presses.ride_hold leg);
       after_hold glyphs
 
-let lap_legs = List.length R.lap
+let lap_legs = List.length lap
 
 let log_lap ~log ~steps k =
   if k mod lap_legs = 1 then
