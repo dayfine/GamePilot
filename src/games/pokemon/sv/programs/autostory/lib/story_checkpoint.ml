@@ -13,18 +13,9 @@ let ignoring_args play _event _args = play ()
 
 let is_walk_or_talk (event : Sv_engine.Plan.event) =
   match event.kind with
-  | Game
-      ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
-      | Open_menu | Ensure_overworld | Dismount | Trainer_battle _
-      | Titan_battle _ | Olive_roll | Esp_training | Star_barrage _ | Fly _
-      | Fly_to_overlapping_flypoint | Remember_moves _ | Lead_with _
-      | Party_check _ | Mash_until_white_triangle _ | Mash_until_prompt _
-      | Talk_refusing_choice _ | Mart _ | Box_deposit _ | Box_withdraw _
-      | Answer_prompts _ ) ->
-      true
-  | Talk -> true
-  | Save | Answer _ | Scene | Named_action _ | Branch _ | Game Opening_movie ->
-      false
+  | Game Opening_movie -> false
+  | Game _ | Talk -> true
+  | _ -> false
 
 let walks_and_talks (c : Sv_engine.Plan.checkpoint) =
   List.exists is_walk_or_talk c.events
@@ -120,7 +111,7 @@ let esp_training ~(backend : Wire.backend) (steps : Walk_and_talk.game_steps) =
    walk reads the main menu's ride row first. *)
 let after_other_event ~travel (event : Sv_engine.Plan.event) =
   match event.kind with
-  | Game (Walk _) -> ()
+  | Game (Walk _ | Glide _) -> ()
   | _ -> travel := Travel_change.after_other_event !travel
 
 let mart ~name ~picture order steps =
@@ -170,7 +161,7 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
   | Mash_until_white_triangle { button; limit_ms } ->
       mash_until_white_triangle ~backend ~button ~limit_ms
   | Mart order -> walk_and_talk (mart ~name ~picture:backend.viewport order)
-  | Opening_movie | Walk _ | Press_button _ | Mash_button _
+  | Opening_movie | Walk _ | Glide _ | Press_button _ | Mash_button _
   | Mash_until_overworld _ | Mash_until_prompt _ | Talk_refusing_choice _
   | Open_menu | Ensure_overworld | Dismount | Box_deposit _ | Box_withdraw _
   | Answer_prompts _ ->
@@ -196,6 +187,10 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
         (Engine_run.Failure.cause ~repeats:true "opening_movie")
         (Opening_movie.run ~backend ~l_stick_png)
   | Walk walk -> tracked_walk ~walk_and_talk ~travel ~last ~name walk
+  | Glide glide ->
+      let walk = tracked_walk ~walk_and_talk ~travel ~last ~name in
+      let face, fly = Sv_rules.Glide.walks glide in
+      Result.bind (walk face) (fun () -> walk fly)
   | Press_button { button; count; wait_ms } ->
       walk_and_talk (Walk_and_talk.press_button ~button ~count ~wait_ms)
   | Mash_button { button; duration_ms; wait_ms } ->

@@ -1,0 +1,50 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own: the user's fifth hand drive of the route through padbridge on console A (Scarlet, 2026-12-13); headings off its minimaps, times off its wire log",
+    "notes": "From the ridge corner: one straight glide east-north-east onto the high point, then a short step back from its edge, where the glide to the watchtower starts."
+  },
+  "checkpoint": {
+    "id": "15.05-glide-to-glaseado-high-point",
+    "title": "Glide from the ridge corner to the high point",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a battle that began as the save loaded is fought first",
+        "args": {}
+      },
+      {
+        "id": "corner_glide",
+        "kind": "glide",
+        "why": "the drive's glide (378.6-397.3 s): camera 69, stick 8 deg left on average, 18.7 s; its third B (1.4 s in) did nothing and is left out",
+        "args": {
+          "face": 61,
+          "open_ms": 739,
+          "total_ms": 18755
+        }
+      },
+      {
+        "id": "clear_after_landing",
+        "kind": "ensure_overworld",
+        "why": "a wild battle met as the glide lands is ended before the step",
+        "args": {}
+      },
+      {
+        "id": "step_onto_high_point",
+        "kind": "walk",
+        "why": "the drive's nudges after landing (398.0-399.6 s), summed: 330 deg for 0.4 s, back from the edge",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [330, 420]
+          ]
+        }
+      }
+    ]
+  }
+}

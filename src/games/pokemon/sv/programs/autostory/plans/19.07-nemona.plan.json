@@ -1,0 +1,89 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's checkpoint 90 (PokemonSV_AutoStory_Segment_34.cpp): fly to the Academy, walk to Nemona, battle",
+    "notes": "After Geeta: register the League Pokecenter, fly to the Academy, walk south off the flypoint to Nemona and battle her (the fork's checkpoint 89 end and 90)."
+  },
+  "checkpoint": {
+    "id": "19.07-nemona",
+    "title": "Champion Nemona at the Academy",
+    "events": [
+      {
+        "id": "to_league_pc",
+        "kind": "walk",
+        "why": "Turn-around after Geeta: the League Pokecenter at about 60 degrees, close (fork checkpoint 89's walk to the Center).",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [62, 3000]
+          ]
+        }
+      },
+      {
+        "id": "register_league_pc",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "register the League Pokecenter's flypoint, as the fork's checkpoint 89",
+        "args": {}
+      },
+      {
+        "id": "fly_to_academy",
+        "kind": "fly",
+        "args": {
+          "from": "pokemon_league_pokecenter",
+          "to": "naranja_uva_academy"
+        }
+      },
+      {
+        "id": "to_nemona",
+        "kind": "walk",
+        "why": "South off the Academy flypoint, down the stairs into the plaza: Nemona's scene starts about 10 s into the walk (12-14); its caption is not a dialog box, so no talk end.",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [180, 20000]
+          ]
+        }
+      },
+      {
+        "id": "nemona_scene",
+        "kind": "mash_button",
+        "why": "Nemona's challenge is a cinematic with captions, not dialog boxes: the battle step presses nothing there (stalled 30 s, 12-14). A through it; A on a battle menu only picks Fight and the first move.",
+        "args": {
+          "button": "A",
+          "duration_ms": 40000,
+          "wait_ms": 500
+        }
+      },
+      {
+        "id": "nemona_battle",
+        "kind": "trainer_battle",
+        "why": "Nemona (Lv65-68); Azumarill leads: Play Rough, then Liquidation; a potion under 35% HP.",
+        "args": {
+          "confirm_intro": true,
+          "moves": [0, 2],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ],
+          "event_timeout_s": 900
+        }
+      },
+      {
+        "id": "after_nemona",
+        "kind": "mash_until_overworld",
+        "args": {
+          "b_after_a": true,
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
