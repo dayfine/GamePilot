@@ -3,9 +3,9 @@
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp]: a timed reset
     at the prep's end, Down out of the Day Care (the 255th step rolls the egg),
     the man checked for an egg, the seed identified, and a save only on the
-    fork's commit rule. Not ported yet: the pond catch that identifies the seed
-    (a stub that fails), and the pickup, hatch and egg search after it that set
-    [previously_hit_held_frame]. *)
+    fork's commit rule. The seed is identified at the pond ({!Egg_seed_id}). Not
+    ported yet: the pickup, hatch and egg search after it that decide whether
+    the held frame was hit. *)
 
 type game_steps = {
   reset_and_leave : unit -> bool;
@@ -13,8 +13,9 @@ type game_steps = {
           [false] when it never went black. *)
   egg_waiting : unit -> bool;
       (** {!Frlg_readers.Daycare_man.egg_waiting} within 5 s. *)
-  identify_seed : unit -> (int, string) result;
-      (** The seed the save booted on: the fork's [catch_wild_for_seed_id]. *)
+  identify_seed : unit -> (Egg_seed_id.outcome, string) result;
+      (** The seed the save booted on, from a pond catch ({!Egg_seed_id.run}).
+      *)
   save : unit -> (unit, string) result;
   log : string -> unit;
 }
@@ -37,6 +38,9 @@ type seed_check =
   | Not_held  (** No egg at the man: "Egg not ready", reset. *)
   | Wrong_seed of int  (** Another seed, after a held hit: reset. *)
   | Seed of int  (** Go on to {!held_frame_check}. *)
+  | Seed_unknown of string
+      (** The catch failed or nothing matched: the fork resets. *)
+  | Pond_shiny  (** A shiny at the pond: the fork's [shiny_found]. *)
 
 val reset_and_check_seed :
   game_steps -> state -> target_seed:int -> (seed_check * state, string) result
@@ -53,6 +57,7 @@ val held_frame_check :
 type end_ =
   | Committed  (** Saved on the commit rule. *)
   | Out_of_resets  (** The fork's [MAX_RESETS]. *)
+  | Shiny_at_pond  (** The pond's Pokémon was shiny; it is left to a person. *)
 
 val run :
   game_steps ->
@@ -62,10 +67,17 @@ val run :
 (** Resets until a commit or [max_resets]. An error when a reset fails, and when
     a seed is found without a commit: the check after it is not ported. *)
 
+val pond_rare_candies : int
+(** 5: the Rare Candies one pond seed ID may use (the fork's [MAX_RARE_CANDIES]
+    option, 0 by default there). *)
+
 val live_game_steps :
   log:(string -> unit) ->
   reset_mode:Rng_reset.mode ->
-  Frlg_rng.Rng_timings.t ->
+  party:int ->
+  Egg_rng_plan.plan ->
+  Egg_rng_plan.target ->
   game_steps
-(** The live steps for the held side's timings; the seed ID a stub that fails
-    ("pond seed-ID not ported yet"). *)
+(** The live steps for the held side: the clock read when the blind presses end,
+    and the seed ID from the door ({!Egg_pond_walk.daycare_to_pond}), Sweet
+    Scent by the last member, the catch into slot [party + 1]. *)

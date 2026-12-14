@@ -87,9 +87,9 @@ let fake ?(egg = true) ~hatches ~shiny_on calls =
   ({
      prepare = (fun () -> true);
      held =
-       (fun () ->
+       (fun ~party:_ ->
          calls := "held" :: !calls;
-         Error "pond seed-ID not ported yet");
+         Error "held-frame check not ported yet");
      collect_egg =
        (fun () ->
          incr attempt;

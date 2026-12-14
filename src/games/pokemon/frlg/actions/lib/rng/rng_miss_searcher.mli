@@ -36,12 +36,15 @@ val observed :
     [levels_gained], as the fork reads it; others' as read. *)
 
 val search :
+  ?seed_radius:int ->
+  ?max_advances_radius:int ->
   t ->
   advances_radius:int ->
   Frlg_rng.Rng_miss_search.observation ->
   Frlg_rng.Rng_miss_search.hit list
 (** The matching states within [advances_radius] (widened while none match),
-    nearest first. *)
+    nearest first. [seed_radius] and [max_advances_radius] (defaults
+    {!Frlg_rng.Rng_miss_search}'s) apply to a [Wild] encounter only. *)
 
 val refine :
   t ->

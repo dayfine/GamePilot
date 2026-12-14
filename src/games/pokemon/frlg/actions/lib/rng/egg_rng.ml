@@ -2,7 +2,7 @@ module P = Egg_rng_plan
 
 type game_steps = {
   prepare : unit -> bool;
-  held : unit -> (Egg_held_phase.end_, string) result;
+  held : party:int -> (Egg_held_phase.end_, string) result;
   collect_egg : unit -> unit;
   egg_slot : unit -> int option;
   hatch_on_lap : int -> bool;
@@ -21,6 +21,7 @@ type end_ =
   | Party_full
   | Hatched
   | No_egg
+  | Pond_shiny
 
 type outcome = { end_ : end_; attempts : int }
 
@@ -115,9 +116,9 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
     (target : P.target) =
   log ("Egg RNG: " ^ Frlg_rng.Egg_target.describe target.egg ^ ".");
   log_args ~log plan;
-  let held () =
+  let held ~party =
     let steps =
-      Egg_held_phase.live_game_steps ~log ~reset_mode target.held_timings
+      Egg_held_phase.live_game_steps ~log ~reset_mode ~party plan target
     in
     Egg_held_phase.run steps ~target_seed:target.egg.held.seed
       ~max_resets:(max 1 plan.attempts)
@@ -179,8 +180,9 @@ let run steps (plan : P.plan) ~party =
       let end_ = if steps.prepare () then Prepared else Prep_failed in
       { end_; attempts = 1 }
   | P.Held -> (
-      match steps.held () with
+      match steps.held ~party with
       | Ok Egg_held_phase.Committed -> { end_ = Held_made; attempts = 1 }
+      | Ok Shiny_at_pond -> { end_ = Pond_shiny; attempts = 1 }
       | Ok Out_of_resets -> { end_ = Held_failed; attempts = plan.attempts }
       | Error e ->
           steps.log ("Egg RNG held phase: " ^ e);
@@ -200,6 +202,7 @@ let failure_code = function
   | No_hatch -> Some "egg_rng_no_hatch"
   | Party_full -> Some "egg_rng_party_full"
   | No_egg -> Some "egg_rng_no_egg"
+  | Pond_shiny -> Some "egg_rng_pond_shiny"
 
 let message r =
   match r.end_ with
@@ -219,3 +222,5 @@ let message r =
   | No_egg ->
       "Egg RNG: no egg in the party (after a pickup: the held step missed and \
        made none)."
+  | Pond_shiny ->
+      "Egg RNG: a shiny at the Day Care pond, left to a person; nothing saved."

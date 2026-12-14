@@ -205,7 +205,37 @@ let test_search_wild () =
     (List.exists
        (fun (x : Rng_miss_search.hit) ->
          x.seed = seeds.(1) && x.advance = m4_adv)
-       m4_hits)
+       m4_hits);
+  (* 3000 advances past the target: past the default cap, inside the egg
+     seed ID's 4096 (PokemonFRLG_EggRng.cpp's WILD_ADVANCES_RADIUS). *)
+  let far_adv = target_advance + 3000 in
+  let far_enc =
+    Wild_encounter.pokemon_of_state
+      (Rng_state.of_seed ~seed:seeds.(2) ~advance:far_adv Method1)
+      slots ~super_rod:false
+  in
+  let far_base = Option.get (Base_stats.find db far_enc.species) in
+  let far_obs : Rng_miss_search.observation =
+    {
+      nature = Some far_enc.pokemon.nature;
+      gender = Unknown;
+      level = far_enc.level;
+      stats =
+        Some
+          (Base_stats.compute_stats ~base:far_base.base
+             ~nature:far_enc.pokemon.nature ~ivs:far_enc.pokemon.ivs
+             ~level:far_enc.level);
+    }
+  in
+  let found ?max_advances_radius () =
+    Rng_miss_search.search_wild ~slots ~super_rod:false ~species:far_enc.species
+      ~base_stats:far_base ~delays ~seeds ~target_seed_index ~target_advance
+      ?max_advances_radius far_obs
+    |> List.exists (fun (x : Rng_miss_search.hit) -> x.advance = far_adv)
+  in
+  check_eq ~show:string_of_bool "default cap misses 3000 away" false (found ());
+  check_eq ~show:string_of_bool "a 4096 cap finds it" true
+    (found ~max_advances_radius:4096 ())
 
 (* A roaming Raikou (Lv50): only HP and 3 bits of Attack IVs, the rest 0, as
    the game's roamers keep one byte of IVs. The roaming search finds it;

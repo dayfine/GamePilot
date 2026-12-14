@@ -1,10 +1,12 @@
 (* Port of EggRng::reset_and_check_seed (its held branch) and the commit of
    EggRng::held_frame_check, PokemonFRLG_EggRng.cpp. *)
 
+module Id = Egg_seed_id
+
 type game_steps = {
   reset_and_leave : unit -> bool;
   egg_waiting : unit -> bool;
-  identify_seed : unit -> (int, string) result;
+  identify_seed : unit -> (Id.outcome, string) result;
   save : unit -> (unit, string) result;
   log : string -> unit;
 }
@@ -18,14 +20,18 @@ type state = {
 let start =
   { resets = 0; times_not_held = 0; previously_hit_held_frame = false }
 
-type seed_check = Not_held | Wrong_seed of int | Seed of int
-type end_ = Committed | Out_of_resets
+type seed_check =
+  | Not_held
+  | Wrong_seed of int
+  | Seed of int
+  | Seed_unknown of string
+  | Pond_shiny
+
+type end_ = Committed | Out_of_resets | Shiny_at_pond
 
 let no_black =
   "Down never took the player out of the Day Care: not at the prep's end, so \
    the step count is unsure"
-
-let seed_id_not_ported = "pond seed-ID not ported yet"
 
 let check_not_ported =
   "held-frame check not ported yet: the pickup, hatch and egg search that \
@@ -36,10 +42,12 @@ let check_not_ported =
 let identify g state ~target_seed =
   match g.identify_seed () with
   | Error _ as e -> e
-  | Ok seed when seed = target_seed ->
+  | Ok Id.Shiny -> Ok (Pond_shiny, state)
+  | Ok (Id.Retry why) -> Ok (Seed_unknown why, state)
+  | Ok (Id.Seed seed) when seed = target_seed ->
       g.log "Hit target seed.";
       Ok (Seed seed, state)
-  | Ok seed ->
+  | Ok (Id.Seed seed) ->
       g.log (Printf.sprintf "Wrong seed hit (%04X)." seed);
       if state.previously_hit_held_frame then Ok (Wrong_seed seed, state)
       else Ok (Seed seed, state)
@@ -76,7 +84,8 @@ let run g ~target_seed ~max_resets =
     else
       match reset_and_check_seed g state ~target_seed with
       | Error _ as e -> e
-      | Ok ((Not_held | Wrong_seed _), state) -> loop state
+      | Ok ((Not_held | Wrong_seed _ | Seed_unknown _), state) -> loop state
+      | Ok (Pond_shiny, state) -> Ok (Shiny_at_pond, state)
       | Ok (Seed seed, state) -> after_seed g state ~target_seed ~seed
   in
   loop start
@@ -94,16 +103,43 @@ let save ~log () =
   Result.map_error Pokemon_engine.Failure.cause_to_string
     (Game_save.save_game ~log ())
 
-let live_game_steps ~log ~reset_mode (t : Frlg_rng.Rng_timings.t) =
+(* The fork's MAX_RARE_CANDIES is an option, 0 by default; the pond's
+   seed ID here may use this many. *)
+let pond_rare_candies = 5
+
+let identify ~log ~reset_mode ~party ~started_at (plan : Egg_rng_plan.plan)
+    (target : Egg_rng_plan.target) () =
+  match
+    ( Egg_seed_id_steps.search ~log plan ~target_seed:target.egg.held.seed,
+      Wild_rng_plan.find_frame_model plan.frame_model )
+  with
+  | Error e, _ -> Error e
+  | Ok _, None -> Error ("unknown frame_model " ^ plan.frame_model)
+  | Ok search, Some model ->
+      let steps =
+        Egg_seed_id_steps.make ~log ~reset_mode
+          ~walk:Egg_pond_walk.daycare_to_pond ~from_last:0 ~party ~started_at
+      in
+      Id.run steps search model ~advances:target.egg.held.advance
+        ~max_rare_candies:pond_rare_candies
+
+let live_game_steps ~log ~reset_mode ~party (plan : Egg_rng_plan.plan)
+    (target : Egg_rng_plan.target) =
+  let t = target.held_timings in
+  let started = ref 0. in
   let reset_and_leave () =
     Rng_reset.reset_and_submit ~log reset_mode
       (Wild_rng_steps.title_presses t @ Egg_presses.held_presses t);
+    started := Effects.now ();
     Egg_presses.leave_pokecenter ~log ()
   in
   {
     reset_and_leave;
     egg_waiting;
-    identify_seed = (fun () -> Error seed_id_not_ported);
+    identify_seed =
+      identify ~log ~reset_mode ~party
+        ~started_at:(fun () -> !started)
+        plan target;
     save = save ~log;
     log;
   }

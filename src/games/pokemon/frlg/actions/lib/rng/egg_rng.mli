@@ -2,17 +2,19 @@
     phases of [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp]: 254
     steps (on our own wall-stopped route, {!Daycare_step_route}), the held phase
     ({!Egg_held_phase}), and the man's egg at the pickup advance, hatched and
-    checked on Summary. Not ported yet: the pond seed ID and the egg-stat
-    refinement that confirm a held hit, so the held phase cannot commit yet, and
-    a pickup miss only resets. No Rock Smash. *)
+    checked on Summary. The held phase identifies its seed at the pond
+    ({!Egg_seed_id}). Not ported yet: the egg-stat refinement that confirms a
+    held hit, so the held phase cannot commit yet, and a pickup miss only
+    resets. No Rock Smash. *)
 
 type game_steps = {
   prepare : unit -> bool;
       (** The plan's steps on {!Daycare_step_route}, a Max Repel used first if
           the plan says (the log names the leg its end showed on); [false] when
           the route went wrong. *)
-  held : unit -> (Egg_held_phase.end_, string) result;
-      (** {!Egg_held_phase.run} on the held side's timings and seed. *)
+  held : party:int -> (Egg_held_phase.end_, string) result;
+      (** {!Egg_held_phase.run} on the held side's timings and seed, a [party]
+          that many strong before the pond catch. *)
   collect_egg : unit -> unit;
       (** Resets, times the talk that takes the egg, ends the man's lines. *)
   egg_slot : unit -> int option;
@@ -45,6 +47,8 @@ type end_ =
   | No_egg
       (** No egg in the party: at the hatch phase's start, or right after a
           pickup's YES (the held step made none). *)
+  | Pond_shiny
+      (** The held phase's pond Pokémon was shiny: left to a person. *)
 
 type outcome = { end_ : end_; attempts : int }
 (** How the run ended, after how many attempts. *)
