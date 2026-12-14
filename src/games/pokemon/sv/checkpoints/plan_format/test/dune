@@ -52,3 +52,26 @@
   gamepilot.wire
   gamepilot.sv_plan_format
   gamepilot.sv_engine))
+
+(test
+ (name test_glide)
+ (modules test_glide)
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries ounit2 yojson gamepilot.sv_rules gamepilot.sv_plan_format))
+
+(test
+ (name test_hand_drives)
+ (modules test_hand_drives)
+ (deps
+  ../../../programs/autostory/plans/18.01-caph-base-call-grunt.plan.json
+  (glob_files hand_drives_as_recorded/*.json)
+  ../../../fly_places/fly_places.json
+  ../../../mart_stock/pokecenter_stock.json)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_plan_format
+  gamepilot.sv_engine))
