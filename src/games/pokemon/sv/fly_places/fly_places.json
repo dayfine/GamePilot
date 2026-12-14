@@ -14,7 +14,8 @@
     "naranja_uva_academy": {
       "region": "paldea",
       "at": [0, 0],
-      "note": "Naranja/Uva Academy's flypoint in Mesagoza: the table's origin"
+      "flypoint": "fast_travel",
+      "note": "Naranja/Uva Academy's flypoint in Mesagoza: the table's origin; a fast-travel icon (blue disc, white wing), not a Pokecenter: with the default the fly snapped to Mesagoza's Pokecenters (19.01, 2026-12-13)"
     },
     "area_zero": {
       "region": "paldea",
@@ -174,6 +175,11 @@
       "flypoint": "fast_travel",
       "note": "Casseroya Watchtower No. 3's flypoint (a blue feather, no Pokecenter) on the cliff over Casseroya Lake's east bay, registered by riding past it (17.01): on the map zoomed out one step (2.47x default) in a 640-wide frame its icon was 48 px west and 6 px south of glaseado_mountain_pokecenter's (console A, Scarlet, 2026-12-12); the fork's marker from that Pokecenter puts it at (-168, 1205)"
     },
+    "casseroya_islet": {
+      "region": "paldea",
+      "at": [-472, 1196],
+      "note": "the shallow shelf on Casseroya Lake's west island where 17.04 ends (after Dondozo): on the map zoomed out one step (2.47x default) in a 640-wide frame casseroya_watchtower_three's feather was 125 px east and 3 px north of the cursor (console A, Scarlet, 2026-12-12); 15.01 flies from it"
+    },
     "casseroya_lake_south_shore": {
       "region": "paldea",
       "at": [-562, 984],
@@ -189,6 +195,11 @@
       "at": [301, 1025],
       "note": "the Pokecenter by Glaseado Gym, where 09.09 ends: set from the map opened at its counter, where this table's pulses to montenevera_pokecenter for [267, 1059] (its plaza by 09.09's legs on the medali_montenevera map) stopped on Montenevera Gym's icon and 34 px more west and north put the cursor on the Pokecenter (console A, Scarlet, 2026-12-10); 10.01 flies from it to montenevera_pokecenter"
     },
+    "north_province_area_two_pokecenter": {
+      "region": "paldea",
+      "at": [871, 1034],
+      "note": "North Province (Area Two)'s Pokecenter, just west of the Caph Squad's base: its icon at (1576, 395) on the north_province_one_two map, 1425 px east and 23 px north of glaseado_gym_pokecenter's icon there, at 2.5 map px per px of this table; no fly measured to it yet"
+    },
     "montenevera_gym": {
       "region": "paldea",
       "at": [221, 1180],
@@ -199,6 +210,16 @@
       "at": [-741, -194],
       "note": "Alfornada's Pokecenter, where 12.04 ends (south_province_six map (687, 888)): 72 px west of alfornada_gym (180 map px; on the map zoomed out one step the two icons stand 28 px apart, at 2.47 px of this table each); no fly measured from it yet"
     },
+    "ruchbah_base_gate": {
+      "region": "paldea",
+      "at": [-10, 1449],
+      "note": "outside the Ruchbah Squad's base gate, where 14.03 ends, as the start of 99.93's fly to glaseado_gym_pokecenter: north_province_area_three_pokecenter's icon was 22 px west and 68 px south of the cursor on the map opened there at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-12)"
+    },
+    "north_province_area_one_pokecenter": {
+      "region": "paldea",
+      "at": [634, 1055],
+      "note": "North Province (Area One)'s Pokecenter, which 15.08 registers: its icon at (984, 342) on the north_province_one_two map, 833 px east and 76 px north of glaseado_gym_pokecenter's icon (151, 418) there, at 2.5 map px per px of this table; no fly measured to it yet"
+    },
     "alfornada_gym": {
       "region": "paldea",
       "at": [-669, -194],
@@ -208,6 +229,11 @@
       "region": "paldea",
       "at": [-32, 1381],
       "note": "North Province (Area Three)'s Pokecenter at the foot of Glaseado's north face, south of the Ruchbah Squad's base: its icon at (589, 512) on the north_province_three map, 31 px east and 410 px north of glaseado_mountain_pokecenter's icon (558, 922) there, at 2.55 map px per px of this table; no fly measured to it yet"
+    },
+    "pokemon_league_pokecenter": {
+      "region": "paldea",
+      "at": [-181, 123],
+      "note": "Pok\u00e9mon League Pokecenter's flypoint, by the League doors: read off the map one zoom out (scale 1.3 from the Academy feather and the West Gate), 2026-12-14."
     },
     "south_province_area_one_lighthouse": {
       "region": "paldea",
