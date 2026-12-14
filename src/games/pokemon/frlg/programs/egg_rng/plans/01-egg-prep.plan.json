@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "01-egg-prep",
-    "title": "In the Four Island Day Care house just after the second parent is dropped off: a Max Repel, 254 steps counted by its end, saved one step short of the egg roll",
+    "title": "Across the Four Island Day Care lady's counter just after the second parent is dropped off: 254 steps on the wall-stopped step route, saved at (28, 23) one step short of the egg roll",
     "events": [
       {
         "id": "egg_prep",
@@ -13,7 +13,14 @@
         "args": {
           "phase": "prep"
         },
-        "why": "The fork's held_prep: the Day Care rolls for an egg when the second parent's step count reaches 255, so 254 steps here leave the roll to the held phase's timed step."
+        "why": "The fork's held_prep: the Day Care rolls for an egg when the second parent's step count reaches 255, so 254 steps leave the roll to the held phase's timed step. The step route (Daycare_step_route) ends every leg on a wall, so the count needs no Max Repel.",
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [28, 23]
+          ],
+          "facing": "south"
+        }
       }
     ]
   },
@@ -22,6 +29,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Start in the Day Care house facing the lady, right after leaving the second parent (a shiny Ditto and one of ours), no step since. Max Repel on the Items pocket's second row, Bicycle on Select, two free party slots, sound Mono, button mode Help. The runner saves after the 254 steps."
+    "notes": "Start across the counter from the Day Care lady (2, 4), right after leaving the second parent (a shiny Ditto and one of ours), no step since. Bicycle on Select, two free party slots, sound Mono, button mode Help. Ends on the bike at (28, 23) facing south; the runner saves."
   }
 }

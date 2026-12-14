@@ -20,6 +20,22 @@ type end_ =
 
 type outcome = { end_ : end_; attempts : int }
 
+(* The route's steps; with a Max Repel first, its end must show on the way. *)
+let prepare ~log (plan : P.plan) =
+  match Daycare_step_route.route ~steps:plan.prep_steps with
+  | Error e ->
+      log ("Egg RNG prep: " ^ e);
+      false
+  | Ok moves ->
+      if plan.prep_repel then (
+        ignore (Roamer_repel.use ~log [ "max-repel" ] : string);
+        Egg_presses.close_after_repel ());
+      let steps =
+        Daycare_step_route.live_game_steps ~log ~watch_box:plan.prep_repel
+      in
+      let box = Daycare_step_route.walk_route steps moves in
+      (not plan.prep_repel) || Option.is_some box
+
 let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
     (target : P.target) =
   log ("Egg RNG: " ^ Frlg_rng.Egg_target.describe target.egg ^ ".");
@@ -27,7 +43,7 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
     let t = target.held_timings in
     Rng_reset.reset_and_submit ~log reset_mode
       (Wild_rng_steps.title_presses t
-      @ Egg_presses.held_presses t @ Egg_presses.leave_day_care)
+      @ Egg_presses.held_presses t @ Daycare_step_route.after_roll)
   in
   let collect_egg () =
     let t = target.pickup_timings in
@@ -36,11 +52,7 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
     Menu_input.mash Wire.B Egg_presses.pickup_mash_ms;
     Menu_input.settle_back ~label:"egg rng pickup" ~log
   in
-  let prepare () =
-    ignore (Roamer_repel.use ~log [ "max-repel" ] : string);
-    Egg_presses.close_after_repel ();
-    Egg_presses.daycare_steps ~log ()
-  in
+  let prepare () = prepare ~log plan in
   {
     prepare;
     make_held;
@@ -89,7 +101,7 @@ let failure_code = function
 
 let message r =
   match r.end_ with
-  | Prepared -> "Egg RNG: 254 steps taken since the drop-off; save next."
+  | Prepared -> "Egg RNG: the step route walked since the drop-off; save next."
   | Prep_failed -> "Egg RNG: the Max Repel's end never showed."
   | Held_made -> "Egg RNG: held step taken (not verified); save next."
   | Shiny ->

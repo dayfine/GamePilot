@@ -6,7 +6,7 @@
     [hatch_daycare_egg] in [PokemonFRLG_RngNavigation.cpp]. Where it differs:
     the fork tilts the left stick; this holds the D-pad, which walks the same.
     No fade watch on leaving the house, and no pond: the plan walks to the man.
-*)
+    The fork's [daycare_steps] pacing is {!Daycare_step_route} here. *)
 
 val held_presses : Frlg_rng.Rng_timings.t -> Wire.command list
 (** The remaining in-game wait, then the step left whose step count rolls the
@@ -20,11 +20,6 @@ val leave_day_care : Wire.command list
 val close_after_repel : unit -> unit
 (** After the Max Repel is picked in the bag: A through its message, then B back
     to the overworld ([use_max_repel]'s mashes). *)
-
-val daycare_steps : log:(string -> unit) -> unit -> bool
-(** In the Day Care house with a Max Repel just used: 254 steps, counted by the
-    Repel's end and four more ([daycare_steps]). [false] when its box never
-    shows. *)
 
 val pickup_presses : Frlg_rng.Rng_timings.t -> Wire.command list
 (** The Start menu held open for the remaining in-game wait, closed, the Day

@@ -57,53 +57,6 @@ let close_after_repel () =
   M.mash Wire.A repel_use_mash_ms;
   M.mash Wire.B repel_close_mash_ms
 
-(* daycare_steps: down to the south wall, to the southeast corner, then back
-   and forth until the Max Repel's "wore off" box, and four steps left. *)
-type pace = { down : int; right : int; each_way : int; rounds : int }
-
-let pace = { down = 930; right = 2500; each_way = 2700; rounds = 20 }
-let corner_release = 570
-let pace_release = 300
-let first_step_hold = 200
-let tap_step_hold = 30
-let step_wait = 720
-let dismiss_ms = 1000
-
-let to_corner =
-  [
-    M.hold ~hold_ms:pace.down ~cooldown_ms:corner_release Wire.Down;
-    M.hold ~hold_ms:pace.right ~cooldown_ms:pace_release Wire.Right;
-  ]
-
-let pacing =
-  let way = M.hold ~hold_ms:pace.each_way ~cooldown_ms:pace_release in
-  M.hold ~hold_ms:w.hold ~cooldown_ms:dismiss_ms Wire.A
-  :: List.concat
-       (List.init pace.rounds (fun _ -> [ way Wire.Left; way Wire.Right ]))
-
-let last_steps =
-  M.hold ~hold_ms:first_step_hold ~cooldown_ms:step_wait Wire.Left
-  :: List.init 3 (fun _ ->
-         M.hold ~hold_ms:tap_step_hold ~cooldown_ms:step_wait Wire.Left)
-
-let daycare_steps ~log () =
-  log "Taking 250 steps...";
-  ignore (Effects.submit to_corner : Wire.batch_done);
-  let raced =
-    Effects.with_probes Frlg_readers.Dialog.probes (fun () ->
-        Effects.race pacing ~stop:Frlg_readers.Dialog.dialog_up)
-  in
-  match raced with
-  | Effects.Finished _ ->
-      log "daycare_steps: no Max Repel dialogue box detected.";
-      false
-  | Stopped _ ->
-      log "Max Repel wore off. Taking 4 more steps...";
-      M.mash Wire.B dismiss_ms;
-      ignore (Effects.submit last_steps : Wire.batch_done);
-      log "254 steps taken.";
-      true
-
 (* Four lines at 1300 ms, the fifth at 800 ms. *)
 let line_presses =
   List.init man_lines (fun i ->

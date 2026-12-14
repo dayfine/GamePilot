@@ -7,11 +7,11 @@
 (** Where the run starts: the fork's [STARTING_POINT]. *)
 type phase =
   | Prep
-      (** In the Day Care house just after the drop-off, a Max Repel second in
-          the Items pocket: 254 steps, and the plan saves. *)
+      (** Across the Day Care lady's counter just after the drop-off: 254 steps
+          on {!Daycare_step_route}, and the plan saves. *)
   | Held
-      (** That save, one step short of the egg roll: the timed step makes the
-          egg, out of the house; the plan walks to the man and saves. *)
+      (** That save, one step short of the egg roll: the timed step left from
+          (28, 23) makes the egg; the plan rides to the man and saves. *)
   | Pickup  (** The save holds that egg: the timed talk takes it, then hatch. *)
 
 type plan = {
@@ -29,6 +29,12 @@ type plan = {
   held_advances : int * int;  (** The held search's [min, max]. *)
   pickup_advances : int * int;  (** The pickup search's [min, max]. *)
   attempts : int;  (** Pickup attempts (the held phase makes one). *)
+  prep_steps : int;
+      (** The prep's steps ({!Daycare_step_route.prep_steps} unless the plan
+          says; more checks that an egg comes at all, untimed). *)
+  prep_repel : bool;
+      (** A Max Repel used before the prep's route, its end watched for: it
+          measures the route's count. *)
 }
 (** Decoded arguments for one ["egg_rng"] action. *)
 
@@ -46,8 +52,9 @@ val decode :
   Json_field.obj ->
   (plan, Pokemon_engine.Failure.cause) result
 (** Decodes ["phase"] (["prep"], ["held"], ["pickup"]), ["compatibility"]
-    (default low), ["held_advances"] and ["pickup_advances"] ([[min, max]]),
-    ["egg_species"], and IDs, seeds, offsets and attempts as ["gift_rng"]. *)
+    (default low), ["steps"] and ["repel"] (the prep's), ["held_advances"] and
+    ["pickup_advances"] ([[min, max]]), ["egg_species"], and IDs, seeds, offsets
+    and attempts as ["gift_rng"]. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** The console's boot offset and seed shift. No learned in-game offset: the

@@ -1,0 +1,205 @@
+(* GamePilot's own step route for the Day Care egg on Four Island. *)
+
+open Grid_geometry
+module M = Menu_input
+
+type leg = { direction : Direction.t; tiles : int; to_wall : bool }
+type move = Walk of leg | Leave_house | Mount_bike | Ride of leg
+
+let wall direction tiles = { direction; tiles; to_wall = true }
+
+let house_exit =
+  [
+    Walk (wall South 3);
+    Walk { direction = East; tiles = 2; to_wall = false };
+    Leave_house;
+  ]
+
+(* The loop's legs after its first, from (18, 14): to the walls at row 17,
+   x 29, row 24, the Pokemon Center at x 16, row 20, x 8 and row 13. *)
+let row_16_east = 10
+let row_23_west = 11
+let roll_leg = wall West row_23_west
+
+let loop_rest =
+  [
+    wall South 2;
+    wall East row_16_east;
+    wall South 7;
+    roll_leg;
+    wall North 2;
+    wall West 8;
+    wall North 7;
+  ]
+
+let door_legs = wall East 6 :: loop_rest
+let lap = wall East 9 :: loop_rest
+let prep_steps = 254
+
+let move_steps = function
+  | Walk leg | Ride leg -> leg.tiles
+  | Leave_house | Mount_bike -> 0
+
+let steps moves = List.fold_left (fun n m -> n + move_steps m) 0 moves
+let house_steps = steps house_exit
+
+(* Door legs, then laps, until [left] is used up at a leg's end. [lap] is not
+   empty and every leg takes a step or more, so this ends. *)
+let ride_legs n =
+  let rec go acc left = function
+    | _ when left = 0 -> Ok (List.rev acc)
+    | [] -> go acc left lap
+    | leg :: _ when leg.tiles > left ->
+        Error
+          (Printf.sprintf "no leg of the loop ends %d steps from the door" n)
+    | leg :: rest -> go (leg :: acc) (left - leg.tiles) rest
+  in
+  if n < 0 then Error (Printf.sprintf "%d steps from the door" n)
+  else go [] n door_legs
+
+let route ~steps =
+  ride_legs (steps - house_steps)
+  |> Result.map (fun legs ->
+         house_exit @ (Mount_bike :: List.map (fun l -> Ride l) legs))
+
+let ends_at start legs =
+  List.fold_left
+    (fun (x, y) leg ->
+      match leg.direction with
+      | North -> (x, y - leg.tiles)
+      | South -> (x, y + leg.tiles)
+      | East -> (x + leg.tiles, y)
+      | West -> (x - leg.tiles, y))
+    start legs
+
+type ride_report = { steps_before : int; leg : leg; tiles_in : int }
+
+type game_steps = {
+  walk : leg -> unit;
+  leave_house : unit -> unit;
+  mount_bike : unit -> unit;
+  ride : leg -> int option;
+  log : string -> unit;
+}
+
+let describe leg =
+  Printf.sprintf "%s %d%s"
+    (Direction.name leg.direction)
+    leg.tiles
+    (if leg.to_wall then " (to wall)" else "")
+
+let report_box g ~steps_before leg tiles_in =
+  g.log
+    (Printf.sprintf
+       "Step route: a box showed on %s, about %d tiles in, %d steps counted \
+        before the leg."
+       (describe leg) tiles_in steps_before);
+  Some { steps_before; leg; tiles_in }
+
+let do_move g ~steps_before = function
+  | Walk leg ->
+      g.walk leg;
+      None
+  | Leave_house ->
+      g.leave_house ();
+      None
+  | Mount_bike ->
+      g.mount_bike ();
+      None
+  | Ride leg -> Option.bind (g.ride leg) (report_box g ~steps_before leg)
+
+let move_name = function
+  | Walk leg -> "walk " ^ describe leg
+  | Ride leg -> "ride " ^ describe leg
+  | Leave_house -> "out of the house"
+  | Mount_bike -> "on the bike"
+
+let walk_route g moves =
+  g.log (Printf.sprintf "Step route: %d steps." (steps moves));
+  let _, first =
+    List.fold_left
+      (fun (n, seen) m ->
+        g.log
+          (Printf.sprintf "Step route: %s, %d steps before." (move_name m) n);
+        let box = do_move g ~steps_before:n m in
+        (n + move_steps m, if seen = None then box else seen))
+      (0, None) moves
+  in
+  first
+
+(* Live timings, in ms. A wall leg is held [wall_extra_tiles] past its last
+   tile, plus a turn; the bike's tile time is stretched by half, as its speed
+   on the console is not measured. *)
+let wall_extra_tiles = 2
+let turn_ms = 300
+let leg_release_ms = 300
+let box_clear_ms = 1500
+let walk_tile_ms = Grid_maps.Move_mechanics.frlg.walk.tile.across_ms
+
+let bike_tile_ms =
+  match Grid_maps.Move_mechanics.frlg.bike with
+  | Some bike -> bike.tile.across_ms * 3 / 2
+  | None -> walk_tile_ms
+
+let wall_hold ~tile_ms leg =
+  M.hold
+    ~hold_ms:((tile_ms * (leg.tiles + wall_extra_tiles)) + turn_ms)
+    ~cooldown_ms:leg_release_ms (M.dpad leg.direction)
+
+let foot_tap direction =
+  let tap = Grid_maps.Move_mechanics.frlg.walk.tap in
+  M.hold ~hold_ms:tap.hold_ms ~cooldown_ms:tap.release_ms (M.dpad direction)
+
+(* A leg not to a wall: a turn, then a tap a tile. *)
+let tapped_leg leg =
+  Frlg_overworld.Route_legs.turn_tap leg.direction
+  @ List.init leg.tiles (fun _ -> foot_tap leg.direction)
+
+let submit commands = ignore (Effects.submit commands : Wire.batch_done)
+
+let live_walk leg =
+  submit
+    (if leg.to_wall then [ wall_hold ~tile_ms:walk_tile_ms leg ]
+     else tapped_leg leg)
+
+let bike_select_hold_ms = 200
+let bike_mount_ms = 1000
+
+let mount_bike () =
+  submit
+    [
+      M.hold ~hold_ms:bike_select_hold_ms ~cooldown_ms:bike_mount_ms Wire.Select;
+    ]
+
+let ride_hold leg = [ wall_hold ~tile_ms:bike_tile_ms leg ]
+let after_roll = ride_hold roll_leg
+
+(* The leg raced against a box: once one shows, B clears it and the leg is held
+   to its wall again. *)
+let watched_ride leg =
+  let start = Effects.now () in
+  let raced =
+    Effects.with_probes Frlg_readers.Dialog.probes (fun () ->
+        Effects.race (ride_hold leg) ~stop:Frlg_readers.Dialog.dialog_up)
+  in
+  match raced with
+  | Effects.Finished _ -> None
+  | Stopped _ ->
+      let elapsed = Effects.now () -. start in
+      let tiles_in = int_of_float elapsed / bike_tile_ms in
+      M.mash Wire.B box_clear_ms;
+      submit (ride_hold leg);
+      Some (min leg.tiles tiles_in)
+
+let live_game_steps ~log ~watch_box =
+  {
+    walk = live_walk;
+    leave_house = (fun () -> submit Egg_presses.leave_day_care);
+    mount_bike;
+    ride =
+      (if watch_box then watched_ride
+       else fun leg ->
+         submit (ride_hold leg);
+         None);
+    log;
+  }

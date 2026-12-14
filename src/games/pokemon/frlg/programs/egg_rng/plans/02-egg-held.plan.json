@@ -14,13 +14,13 @@
           "phase": "held",
           "compatibility": "low"
         },
-        "why": "Searches the seed table for the soonest shiny egg (held and pickup advances), resets, times the step left for the held advance, and holds Down 1 s out of the house, below its door (12, 13). Not verified: the fork's pond catch and egg read that confirm the held hit are not ported.",
+        "why": "Searches the seed table for the soonest shiny egg (held and pickup advances), resets, times the step left for the held advance, and rides on west to the Pokemon Center's wall (17, 23). Not verified: the fork's pond catch and egg read that confirm the held hit are not ported.",
         "declared_after": {
           "map": "FourIsland",
           "tiles": [
-            [12, 14]
+            [17, 23]
           ],
-          "facing": "south"
+          "facing": "west"
         }
       },
       {

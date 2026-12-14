@@ -1,7 +1,8 @@
 (** The ["egg_rng"] game action: a shiny Day Care egg on Four Island in the
     phases of [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp]: 254
-    steps, the timed held step that rolls the PID's low half, and the man's egg
-    at the pickup advance, hatched and checked on Summary.
+    steps (on our own wall-stopped route, {!Daycare_step_route}), the timed held
+    step that rolls the PID's low half, and the man's egg at the pickup advance,
+    hatched and checked on Summary.
 
     Where it differs: the fork's pond catch and egg-stat refinement (Rare
     Candies) that verify the held hit before saving are not ported, so the held
@@ -9,9 +10,11 @@
 
 type game_steps = {
   prepare : unit -> bool;
-      (** A Max Repel used, then {!Egg_presses.daycare_steps}. *)
+      (** The plan's steps on {!Daycare_step_route}, a Max Repel used first if
+          the plan says; [false] when that Repel's end never showed. *)
   make_held : unit -> unit;
-      (** Resets, times the held step, and walks out of the house. *)
+      (** Resets, times the held step (left, on the bike at the step route's
+          end), and rides on to the wall ({!Daycare_step_route.after_roll}). *)
   collect_egg : unit -> unit;
       (** Resets, times the talk that takes the egg, ends the man's lines. *)
   hatch : unit -> bool;  (** Rides until the egg hatches; [false] if not. *)

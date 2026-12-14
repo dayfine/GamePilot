@@ -19,6 +19,8 @@ type plan = {
   held_advances : int * int;
   pickup_advances : int * int;
   attempts : int;
+  prep_steps : int;
+  prep_repel : bool;
 }
 
 type target = { egg : R.Egg_target.t; held_timings : T.t; pickup_timings : T.t }
@@ -34,6 +36,9 @@ let pickup_min = 2000
 let pickup_max = 6000
 let default_held = (held_min, held_max)
 let default_pickup = (pickup_min, pickup_max)
+
+(* Some 40 rolls of the egg: an untimed check rides ten. *)
+let max_prep_steps = 10_000
 
 let range ~where ~default key args =
   let* v = J.list_opt ~where key args in
@@ -59,6 +64,15 @@ let compatibility ~where args =
   | other ->
       J.error "%scompatibility is %s, not low, medium or high" where other
 
+let prep_steps ~where args =
+  let* steps =
+    W.opt_int ~where ~default:Daycare_step_route.prep_steps ~low:0
+      ~high:max_prep_steps "steps" args
+  in
+  match Daycare_step_route.route ~steps with
+  | Ok _ -> Ok steps
+  | Error e -> J.error "%ssteps: %s" where e
+
 let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* phase = phase ~where args in
   let* compatibility = compatibility ~where args in
@@ -79,6 +93,8 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   in
   let* seeds = J.string_opt ~where "seeds" args in
   let* species = J.string_opt ~where "egg_species" args in
+  let* prep_steps = prep_steps ~where args in
+  let* prep_repel = J.bool_or ~where ~default:false "repel" args in
   let* sid = W.resolved_id ~where ~options ~fallback:fallback.sid "sid" args in
   let+ tid = W.resolved_id ~where ~options ~fallback:fallback.tid "tid" args in
   {
@@ -95,6 +111,8 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     held_advances;
     pickup_advances;
     attempts;
+    prep_steps;
+    prep_repel;
   }
 
 let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)
