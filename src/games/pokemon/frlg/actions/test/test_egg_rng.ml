@@ -215,19 +215,19 @@ let test_run () =
   in
   check "no egg, no ride" (r.end_ = Egg_rng.No_egg && !calls = [])
 
-(* The hatch ride: east 2 from the man, then whole laps, ending back at the
-   lap's start. *)
+(* The hatch ride: south and east from the man to row 16's east wall, then
+   whole laps along row 16, ending back at the lap's start. *)
 let test_hatch_legs () =
   let legs = Egg_hatch_ride.legs ~max_steps:7000 in
   let steps =
     List.fold_left (fun n (l : Daycare_step_route.leg) -> n + l.tiles) 0 legs
   in
-  check "hatch steps" (steps = 15 + (16 * 437));
+  check "hatch steps" (steps = 14 + (38 * 184));
   check "back at the lap's start"
-    (Daycare_step_route.ends_at (16, 14) legs = (28, 15));
+    (Daycare_step_route.ends_at (16, 14) legs = (28, 16));
   check "lap's far end"
-    (Daycare_step_route.ends_at (28, 15) [ List.hd Egg_hatch_ride.lap ]
-    = (28, 23));
+    (Daycare_step_route.ends_at (28, 16) [ List.hd Egg_hatch_ride.lap ]
+    = (9, 16));
   let ends =
     List.fold_left
       (fun ends l -> Daycare_step_route.ends_at (List.hd ends) [ l ] :: ends)

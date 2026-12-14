@@ -7,16 +7,16 @@ let wall direction tiles = { R.direction; tiles; to_wall = true }
 
 (* Off row 14 at once: while the parents make another egg, the Day Care man
    steps down from (16, 13) to (16, 14) and stops a leg along row 14 short
-   ({!R.lap}'s east 9 stopped 3 tiles short, so its laps drifted). Row 16 is
-   ridden east to the lap's column instead. *)
-let row_16_east = 10
+   ({!R.lap}'s east 9 stopped 3 tiles short, so its laps drifted). South to
+   row 17's wall (16, 17), then east along row 16 to its wall (29, 16). *)
+let row_16_east = 12
+let man_to_lap = [ wall South 2; wall East row_16_east ]
 
-let man_to_lap =
-  [ wall East 2; wall South 2; wall East row_16_east; wall North 1 ]
-
-(* South to the purple house's wall (28, 24), north to row 14's (28, 14). *)
-let lap_depth = 8
-let lap = [ wall South lap_depth; wall North lap_depth ]
+(* Row 16 back and forth, wall to wall: (9, 16) by the wall at x 8, (28, 16)
+   by the wall at x 29. A long leg spends less of the lap on each leg's
+   overshoot into its wall than a short one (the column 28 lap's 8 tiles). *)
+let lap_width = 19
+let lap = [ wall West lap_width; wall East lap_width ]
 let leg_steps = List.fold_left (fun n (l : R.leg) -> n + l.tiles) 0
 let lap_steps = leg_steps lap
 let default_max_steps = 7000
