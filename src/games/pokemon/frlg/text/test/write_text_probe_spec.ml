@@ -115,6 +115,11 @@ let screens =
       List.filteri (fun k _ -> k >= 50) tm_moves,
       dark );
     ("summary_moves", glyphs, rows 4 Text_lines.summary_move, moves, dark);
+    ( "summary_species",
+      glyphs,
+      [ Text_lines.summary_species ],
+      species @ [ "EGG" ],
+      dark );
     ( "battle_opening",
       glyphs,
       [ Text_lines.battle_message 0 ],

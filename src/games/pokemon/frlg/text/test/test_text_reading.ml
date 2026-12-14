@@ -15,6 +15,7 @@ let screens =
     "tm_case";
     "hm_case";
     "summary_moves";
+    "summary_species";
     "member_menu";
     "battle_opening";
     "battle_prompt";
@@ -60,6 +61,7 @@ let line_of_id id =
   | [ "tm_case"; i ] -> normal (Text_lines.tm_case_row (int_of_string i))
   | [ "hm_case"; i ] -> normal (Tm_case_lines.hm_row (int_of_string i))
   | [ "summary_move"; i ] -> normal (Text_lines.summary_move (int_of_string i))
+  | [ "summary_species" ] -> normal Text_lines.summary_species
   | [ "battle_message"; i ] ->
       normal (Text_lines.battle_message (int_of_string i))
   | [ "bag_count"; row; k ] ->

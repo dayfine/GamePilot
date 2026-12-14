@@ -1,7 +1,11 @@
 module Text = Frlg_text
 
+(* An egg's info page prints EGG where a member's species goes
+   (pokefirered pokemon_summary_screen.c, the egg's name). *)
+let egg = "egg"
+
 let read_shown () =
-  let species = Text_data.species_names () in
+  let species = Text_data.species_names () @ [ (egg, "EGG") ] in
   match
     Text.Line_reading.read (Text_data.glyphs ()) Text.Text_lines.summary_species
       (List.map snd species)

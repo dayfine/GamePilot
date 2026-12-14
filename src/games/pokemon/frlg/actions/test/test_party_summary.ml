@@ -121,4 +121,9 @@ let () =
         (species_of ~latencies:console_b (six ~late:600 ()))
         "ok: blastoise, eevee, pidgey, oddish, lapras, magikarp; START x1; \
          ends on overworld";
+      case "an egg: its info page's EGG reads as egg"
+        (species_of ~latencies:console_b
+           (List.filteri (fun i _ -> i < 5) (six ()) @ [ Party.member "EGG" 0 ]))
+        "ok: blastoise, eevee, pidgey, oddish, lapras, egg; START x1; ends on \
+         overworld";
     ]

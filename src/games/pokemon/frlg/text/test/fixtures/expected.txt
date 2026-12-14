@@ -2382,3 +2382,7 @@ switch_lab/mart-20261210/rplus12/retro-mail-20261124-000292.jpg|mart_quantity.0|
 switch_lab/mart-20261210/rplus12/retro-mail-20261124-000292.jpg|mart_quantity.1|6
 switch_lab/mart-20261210/bminus12/retro-mail-20261124-000292.jpg|mart_quantity.0|3
 switch_lab/mart-20261210/bminus12/retro-mail-20261124-000292.jpg|mart_quantity.1|6
+# The species line right of NAME on the summary's info page (Party_species): an egg's page prints EGG there. 640x360 run frames: <image>|summary_species|<species>.
+switch_lab/egg-summary-000607.jpg|summary_species|EGG
+switch_lab/egg-summary-000604.jpg|summary_species|PIDGEOTTO|-|a 640x360 run frame: PIDGEOTTO scores 0.042, over the 0.024 the full-resolution capture reads it under (the run read it)
+switch_lab/egg-summary-000600.jpg|summary_species|-
