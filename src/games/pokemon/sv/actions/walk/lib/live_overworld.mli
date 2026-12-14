@@ -16,6 +16,12 @@ type templates = {
           ({!Sv_readers.Minimap_objective_marker}). *)
   wild_ball : string;
       (** A wild battle's ball button ({!Sv_readers.Wild_ball_button}). *)
+  destination_marker : string;
+      (** The map's marker on the minimap
+          ({!Sv_readers.Minimap_destination_marker.template}). *)
+  destination_marker_yellow : string;
+      (** It under the radar's beam
+          ({!Sv_readers.Minimap_destination_marker.yellow_template}). *)
 }
 (** The template PNGs. *)
 

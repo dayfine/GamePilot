@@ -168,6 +168,11 @@ type until =
   | Objective_marker_near
       (** A plan's ["end": "objective_marker_near"]: after the path, a ride at
           the objective's marker until it reads close by. GamePilot's own. *)
+  | Marker_reached
+      (** A plan's ["end": "marker_reached"]: forward at the map's marker (a
+          [place_marker]'s) until it is reached; a dialog box fails it, as the
+          fork's [overworld_navigation] with [STOP_MARKER]
+          (PokemonSV_AutoStoryTools.cpp; {!Sv_walk.Marker_walk}). *)
 
 (** What a walk does with a wild battle that interrupts it. *)
 type wild =

@@ -40,6 +40,7 @@ let marker_until ~where word mode stick =
   | Some "objective_marker_shown", None, None ->
       Ok (Some Objective_marker_shown)
   | Some "objective_marker_near", None, None -> Ok (Some Objective_marker_near)
+  | Some "marker_reached", None, None -> Ok (Some Marker_reached)
   | _ ->
       F.error "%smode and stick do not belong with \"end\": \"%s\"." where
         (Option.value ~default:"" word)
@@ -81,7 +82,9 @@ let build_until ~where word mode stick =
       F.error
         "%smode and stick do not belong with \"end\": \"orthworm_in_sight\"."
         where
-  | ( Some ("titan_battle" | "objective_marker_shown" | "objective_marker_near"),
+  | ( Some
+        ( "titan_battle" | "objective_marker_shown" | "objective_marker_near"
+        | "marker_reached" ),
       _,
       _ ) ->
       marker_until ~where word mode stick
@@ -95,7 +98,7 @@ let build_until ~where word mode stick =
         "%send must be \"dialog\", \"dialog_race\", \"dialog_if_any\", \
          \"enter_door\", \"area_change\", \"talk_probe\", \"battle\", \
          \"orthworm_in_sight\", \"titan_battle\", \"objective_marker_shown\", \
-         \"objective_marker_near\", or \"gym_icon_door\"."
+         \"objective_marker_near\", \"marker_reached\", or \"gym_icon_door\"."
         where
   | None, Some _, _ -> F.error "%smode needs an \"end\"." where
   | None, None, Some _ ->

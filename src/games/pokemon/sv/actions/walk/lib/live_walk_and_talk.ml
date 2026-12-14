@@ -115,6 +115,32 @@ let race_battle_live ~picture cs ~stop =
       | Effects.Stopped _ -> true
       | Effects.Finished _ -> false)
 
+(* The marker's and the battle menu's probes only while a walk's
+   ["end": "marker_reached"] races them: other walks' recorded wire logs hold
+   none. *)
+let race_marker_live ~picture (t : Live_overworld.templates) cs ~stop =
+  let upload = Effects.upload_template in
+  let frame (m : Effects.measurements) : Marker_walk.frame =
+    let s = screen_of m in
+    {
+      overworld = s.overworld;
+      dialog = s.dialog <> Dialog_box.No_dialog;
+      battle = Option.is_some (Battle_menu.read m);
+      marker_shown = Minimap_destination_marker.present m;
+      t_ms = m.t_ms;
+    }
+  in
+  let probes =
+    Battle_menu.probes ~picture
+    @ Minimap_destination_marker.probes ~picture
+        ~template:(upload t.destination_marker)
+        ~yellow_template:(upload t.destination_marker_yellow)
+  in
+  Effects.with_probes probes (fun () ->
+      match Effects.race cs ~stop:(fun m -> stop (frame m)) with
+      | Effects.Stopped m -> Some (frame m)
+      | Effects.Finished _ -> None)
+
 (* The corridor's probes only while a ["stay_centred"] walk's leg holds:
    other walks' recorded wire logs hold none. *)
 let race_corridor_live ~picture cs ~stop =
@@ -173,6 +199,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
           | Effects.Stopped _ -> true
           | Effects.Finished _ -> false);
       race_battle = race_battle_live ~picture;
+      race_marker = race_marker_live ~picture t;
       race_corridor = race_corridor_live ~picture;
       on_land = on_land_live cache;
       now = Effects.now;

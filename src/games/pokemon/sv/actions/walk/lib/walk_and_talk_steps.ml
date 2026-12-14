@@ -60,6 +60,10 @@ type game_steps = {
   wait_until : float -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
   race_battle : Wire.command list -> stop:(raced_frame -> bool) -> bool;
+  race_marker :
+    Wire.command list ->
+    stop:(Marker_walk.frame -> bool) ->
+    Marker_walk.frame option;
   race_corridor :
     Wire.command list ->
     stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->
@@ -324,6 +328,14 @@ let end_steps steps ~name ~wild : Walk_end.game_steps =
         marker = icon_push_steps steps ~name steps.read_objective_marker;
         read_battle_slot = steps.read_battle_slot;
         read_wild_battle = steps.read_wild_ball;
+        failed = failed ~name;
+        log = log steps ~name;
+      };
+    marker_walk =
+      {
+        race = steps.race_marker;
+        menu = menu_steps steps ~name;
+        meet_wild_battle = meet_wild_battle steps ~name ~wild;
         failed = failed ~name;
         log = log steps ~name;
       };

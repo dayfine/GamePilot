@@ -78,6 +78,7 @@ type until = Sv_rules.Walk_args.until =
   | Titan_battle
   | Objective_marker_shown
   | Objective_marker_near
+  | Marker_reached
 [@@deriving show]
 
 type wild = Sv_rules.Walk_args.wild = Fight of int option | Flee | Abort
@@ -843,6 +844,18 @@ let decode_cases =
                path = Legs [ { angle_deg = 90.; walk_ms = 1000 } ];
                until = Some Objective_marker_near;
              });
+    "on to the placed marker"
+    >:: decodes_to "walk" {|{"legs": [], "end": "marker_reached"}|}
+          (Walk
+             {
+               Sv_rules.Walk_args.default with
+               path = Legs [];
+               until = Some Marker_reached;
+             });
+    "a placed marker's end takes no stick"
+    >:: refused "walk"
+          {|{"legs": [], "end": "marker_reached", "stick": [0, 1]}|}
+          "mode and stick do not belong with \"end\": \"marker_reached\".";
     "a objective marker's end takes no mode"
     >:: refused "walk"
           {|{"legs": [], "end": "objective_marker_near", "mode": "directional"}|}
@@ -986,8 +999,8 @@ let decode_cases =
           "end must be \"dialog\", \"dialog_race\", \"dialog_if_any\", \
            \"enter_door\", \"area_change\", \"talk_probe\", \"battle\", \
            \"orthworm_in_sight\", \"titan_battle\", \
-           \"objective_marker_shown\", \"objective_marker_near\", or \
-           \"gym_icon_door\".";
+           \"objective_marker_shown\", \"objective_marker_near\", \
+           \"marker_reached\", or \"gym_icon_door\".";
     "dialog_race with default stick"
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
           (Walk

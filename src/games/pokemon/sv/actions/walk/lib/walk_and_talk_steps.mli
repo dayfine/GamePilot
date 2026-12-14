@@ -116,6 +116,14 @@ type game_steps = {
       (** [race] with {!Sv_readers.Battle_menu}'s probes held for the batch, so
           [stop] sees each frame's battle menu and time: only timed sticks with
           a [wild_move] or a [wild] race it ({!Timed_sticks}). *)
+  race_marker :
+    Wire.command list ->
+    stop:(Marker_walk.frame -> bool) ->
+    Marker_walk.frame option;
+      (** [race] with {!Sv_readers.Minimap_destination_marker}'s and
+          {!Sv_readers.Battle_menu}'s probes held for the batch, the frame it
+          stopped on: only a walk's ["end": "marker_reached"] races it
+          ({!Marker_walk}). *)
   race_corridor :
     Wire.command list ->
     stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->

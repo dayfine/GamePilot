@@ -11,6 +11,8 @@ type templates = {
   gym_ice : string;
   objective_marker : string;
   wild_ball : string;
+  destination_marker : string;
+  destination_marker_yellow : string;
 }
 
 let read = Repo_io.Repo_files.read_bytes
@@ -24,6 +26,10 @@ let read_templates ~language =
   let* gym_ice = read Minimap_gym_icon.template in
   let* objective_marker = read Minimap_objective_marker.template in
   let* wild_ball = read Wild_ball_button.template in
+  let* destination_marker = read Minimap_destination_marker.template in
+  let* destination_marker_yellow =
+    read Minimap_destination_marker.yellow_template
+  in
   Ok
     {
       north;
@@ -34,6 +40,8 @@ let read_templates ~language =
       gym_ice;
       objective_marker;
       wild_ball;
+      destination_marker;
+      destination_marker_yellow;
     }
 
 let read_fast_travel_icons ~picture t () =

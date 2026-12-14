@@ -53,6 +53,7 @@ type until =
   | Titan_battle
   | Objective_marker_shown
   | Objective_marker_near
+  | Marker_reached
 
 type wild = Fight of int option | Flee | Abort
 type stay_centred = { max_ratio : float }
@@ -135,6 +136,7 @@ let until_words = function
   | Some Titan_battle -> [ "until titan_battle" ]
   | Some Objective_marker_shown -> [ "until objective_marker_shown" ]
   | Some Objective_marker_near -> [ "until objective_marker_near" ]
+  | Some Marker_reached -> [ "until marker_reached" ]
   | Some (Gym_icon_door { aim_offset_px = 0., 0. }) -> [ "until gym_icon_door" ]
   | Some (Gym_icon_door { aim_offset_px = x, y }) ->
       [ Printf.sprintf "until gym_icon_door(%g,%g)" x y ]

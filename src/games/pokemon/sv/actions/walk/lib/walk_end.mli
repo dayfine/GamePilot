@@ -16,6 +16,7 @@ type game_steps = {
   objective_marker : Objective_marker_push.game_steps;
       (** For ["end": "objective_marker_shown"], ["objective_marker_near"] and
           ["titan_battle"]. *)
+  marker_walk : Marker_walk.game_steps;  (** For ["end": "marker_reached"]. *)
   retry_over_wild_battle :
     (unit -> (unit, Engine_run.Failure.cause) result) ->
     (unit, Engine_run.Failure.cause) result;

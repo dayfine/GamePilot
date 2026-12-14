@@ -445,6 +445,7 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     wait_until = (fun _ -> assert_failure "unexpected wait");
     race = (fun _ ~stop:_ -> assert_failure "unexpected race");
     race_battle = (fun _ ~stop:_ -> assert_failure "unexpected race_battle");
+    race_marker = (fun _ ~stop:_ -> assert_failure "unexpected race_marker");
     race_corridor = (fun _ ~stop:_ -> assert_failure "unexpected race_corridor");
     now = (fun () -> !clock);
     log = ignore;
@@ -598,6 +599,7 @@ let recording_game_steps ?(riding = false) ?(refuse = false) ?ride
           record cs;
           stop WT.nothing);
       race_battle = (fun _ ~stop:_ -> assert_failure "unexpected race_battle");
+      race_marker = (fun _ ~stop:_ -> assert_failure "unexpected race_marker");
       race_corridor =
         (fun _ ~stop:_ -> assert_failure "unexpected race_corridor");
       now = (fun () -> !clock);

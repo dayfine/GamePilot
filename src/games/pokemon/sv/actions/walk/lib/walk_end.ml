@@ -7,6 +7,7 @@ type game_steps = {
   orthworm : Orthworm_sight.game_steps;
   gym_icon : Gym_icon_push.game_steps;
   objective_marker : Objective_marker_push.game_steps;
+  marker_walk : Marker_walk.game_steps;
   retry_over_wild_battle :
     (unit -> (unit, Engine_run.Failure.cause) result) ->
     (unit, Engine_run.Failure.cause) result;
@@ -60,6 +61,7 @@ let finish steps = function
       Objective_marker_push.until_shown steps.objective_marker
   | Some Walk.Objective_marker_near ->
       Objective_marker_push.until_near steps.objective_marker
+  | Some Walk.Marker_reached -> Marker_walk.until_reached steps.marker_walk
   | Some Walk.Titan_battle ->
       Objective_marker_push.at_battle steps.objective_marker
   | Some (Walk.Gym_icon_door { aim_offset_px }) ->
