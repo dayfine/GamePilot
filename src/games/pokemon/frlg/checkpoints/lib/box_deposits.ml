@@ -10,9 +10,9 @@ type deposit = {
   caught : bool;
 }
 
-(* Catch actions that hunt a shiny by the RNG. *)
-let rng_catches =
-  [ "wild_rng"; "static_rng"; "roamer_catch"; "gift_rng"; "egg_rng" ]
+(* Catch actions that hunt a shiny by the RNG. Not egg_rng: its egg joins the
+   party and leaves the boxes alone (its deposits are pc_deposit events). *)
+let rng_catches = [ "wild_rng"; "static_rng"; "roamer_catch"; "gift_rng" ]
 
 (* Actions that add a member to the party, or to a box when it is full. *)
 let joins = [ "capture"; "revive_fossil" ] @ rng_catches
@@ -46,6 +46,7 @@ let box_neutral_actions =
     "talk_check";
     "grind";
     "grind_check";
+    "egg_rng";
   ]
 
 let of_request (e : P.event) : R.t -> step = function

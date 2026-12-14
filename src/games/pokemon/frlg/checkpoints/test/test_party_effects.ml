@@ -89,6 +89,9 @@ let suite =
                  {|{"method": "grass", "species": "weedle", "location": "viridian_forest"}|};
              ]
              all );
+         ( "an egg RNG run's egg joins at the end: every member kept"
+         >:: fun _ -> check [ action "e" "egg_rng" {|{"phase": "pickup"}|} ] all
+         );
          ( "a battle keeps the members before the first below Lv 100"
          >:: fun _ ->
            check

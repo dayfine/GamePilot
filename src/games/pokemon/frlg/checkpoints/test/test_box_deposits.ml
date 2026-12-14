@@ -85,6 +85,18 @@ let suite =
            assert_that
              (deposits [ deposit "raikou" ])
              (holds [ stored ~caught:false "raikou" Living_dex ]) );
+         ( "an egg RNG run leaves the boxes alone: no deposit owed" >:: fun _ ->
+           assert_that
+             (deposits [ action "egg" "egg_rng" {|{"phase": "pickup"}|}; fly ])
+             (holds []) );
+         ( "a hatched egg deposited is a party member, not a catch" >:: fun _ ->
+           assert_that
+             (deposits
+                [
+                  action "egg" "egg_rng" {|{"phase": "pickup"}|};
+                  deposit "squirtle";
+                ])
+             (holds [ stored ~caught:false "squirtle" Living_dex ]) );
          ( "a deposit with no \"to\" leaves the boxes unknown" >:: fun _ ->
            assert_that (deposits [ catch; deposit_any "ekans" ]) unknown );
          ( "a catch kept in the party leaves the boxes unknown" >:: fun _ ->
