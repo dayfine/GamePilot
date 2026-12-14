@@ -204,11 +204,6 @@
       "at": [-669, -194],
       "note": "Alfornada Gym, where 12.08 ends (its icon at (867, 890) on the south_province_six map): 60 px east and 389 px south of west_province_area_one_central_pokecenter, by the fly from outside its doors that snapped 16 px east and 43 px south onto that Pokecenter (13.01 testing-3, console A, Scarlet, 2026-12-12). The game refuses a fly from the lobby"
     },
-    "segin_base_gate": {
-      "region": "paldea",
-      "at": [-457, 545],
-      "note": "outside the Segin Squad's base gate, where 13.02 ends (west_province_one map (1232, 293)), as the start of 14.01's long fly to glaseado_mountain_pokecenter. The gate itself is about (-481, 433): 358 map px east and 49 north of west_province_area_one_north_pokecenter at 2.55 map px per px of this table. From that point the fly's pulses overshot 27 px east and 93 px north, onto North Province (Area Three)'s unregistered Pokecenter (14.01 testing-1, console A, Scarlet, 2026-12-12), so this point is set 24 px east and 112 px north of the gate: the fly then stops about 40 px south of its target's icon"
-    },
     "north_province_area_three_pokecenter": {
       "region": "paldea",
       "at": [-32, 1381],
