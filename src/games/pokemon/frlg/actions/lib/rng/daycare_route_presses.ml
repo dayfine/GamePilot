@@ -94,6 +94,15 @@ let select_mounts () =
 let mount_bike () = Effects.with_probes Frlg_readers.Dialog.probes select_mounts
 let ride_hold leg = [ bike_wall_hold leg ]
 
+(* Back to back with the next leg: a lap's legs reverse at a wall, where the
+   bike already stands still, so the next direction is pressed at once. *)
+let ride_hold_back_to_back leg =
+  [
+    M.hold
+      ~hold_ms:((bike_tile_ms * leg.tiles) + bike_overshoot_ms)
+      ~cooldown_ms:0 (M.dpad leg.direction);
+  ]
+
 (* A box left up after a hold (a sign read on a bump into its wall, as the
    Pokemon Center's on an earlier loop) is cleared, or the next leg's hold
    would not move the player. On foot this wait also lets the last bump end. *)

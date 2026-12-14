@@ -31,11 +31,13 @@ let legs ~max_steps =
 let huh = "Huh?"
 let nickname = "Would you like to nickname the newly"
 
-(* Live timings, in ms: the box's line printed, a box left up after a hold,
-   a sign's box cleared, and the hatch scene and nickname question mashed
-   through (the fork's hatch_daycare_egg mashes B 15 s). *)
+(* Live timings, in ms: the box's line printed, a box left up after a hold
+   (only the frame at hand: the next leg's race stops on a box that comes
+   later, so no wait is spent per leg), a sign's box cleared, and the hatch
+   scene and nickname question mashed through (the fork's hatch_daycare_egg
+   mashes B 15 s). *)
 let text_ms = 1500
-let box_check_ms = 300
+let box_check_ms = 0
 let clear_ms = 1500
 let mash_ms = 15000
 
@@ -81,14 +83,14 @@ let after_hold glyphs =
 let ride_leg glyphs leg =
   match
     Effects.race
-      (Daycare_route_presses.ride_hold leg)
+      (Daycare_route_presses.ride_hold_back_to_back leg)
       ~stop:(box_or_hatch glyphs)
   with
   | Effects.Finished _ -> after_hold glyphs
   | Stopped _ when hatch_box glyphs -> Hatch
   | Stopped _ ->
       M.mash Wire.B clear_ms;
-      submit (Daycare_route_presses.ride_hold leg);
+      submit (Daycare_route_presses.ride_hold_back_to_back leg);
       after_hold glyphs
 
 let lap_legs = List.length lap

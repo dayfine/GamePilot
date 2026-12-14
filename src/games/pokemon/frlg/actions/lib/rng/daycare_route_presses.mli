@@ -7,5 +7,9 @@
 val ride_hold : Daycare_step_route.leg -> Wire.command list
 (** The leg held on the bike past its last tile, to its wall. *)
 
+val ride_hold_back_to_back : Daycare_step_route.leg -> Wire.command list
+(** {!ride_hold} without the release after it: the next leg's direction is
+    pressed at once (the hatch lap, whose legs reverse at walls). *)
+
 val live_game_steps : log:(string -> unit) -> Daycare_step_route.game_steps
 (** The live steps. *)
