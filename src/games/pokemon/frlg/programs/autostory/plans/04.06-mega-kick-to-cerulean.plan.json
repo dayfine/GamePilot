@@ -23,6 +23,18 @@
     },
     "events": [
       {
+        "id": "cure_before_cerulean",
+        "kind": "game_action",
+        "action": "heal_party",
+        "args": {
+          "slots": [1],
+          "status_item": "antidote",
+          "hp_item": "potion",
+          "hp_threshold": 0.5
+        },
+        "why": "cure poison from Miguel's Koffing (or low HP) before walking Route 4 to Cerulean Center"
+      },
+      {
         "id": "mega_kick_tutor",
         "kind": "route",
         "action": "run",
