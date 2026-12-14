@@ -5,11 +5,11 @@ let case name input expectation = { Table_test.name; input; expectation }
 
 let decoded json () =
   match Frlg_actions.Daycare_take.decode (Yojson.Safe.Util.to_assoc json) with
-  | Ok { species; row } -> Printf.sprintf "%s row %d" species row
+  | Ok species -> species
   | Error e -> "error: " ^ e
 
 (* Fake steps: the party reads [reads] in turn; each step is logged. *)
-let taken ~reads species row () =
+let taken ~reads species () =
   let calls = ref [] and reads = ref reads in
   let call s = calls := s :: !calls in
   let steps : Frlg_actions.Daycare_take.game_steps =
@@ -22,11 +22,11 @@ let taken ~reads species row () =
               reads := rest;
               r
           | [] -> []);
-      take_back = (fun ~row -> call (Printf.sprintf "take row %d" row));
+      take_back = (fun () -> call "take");
     }
   in
   let result =
-    match Frlg_actions.Daycare_take.take steps { species; row } with
+    match Frlg_actions.Daycare_take.take steps species with
     | Ok party -> "ok " ^ String.concat "," party
     | Error c -> Pokemon_engine.Failure.cause_to_string c
   in
@@ -37,21 +37,24 @@ let six = [ "a"; "b"; "c"; "d"; "e"; "f" ]
 let cases =
   [
     case "take: read, take back, read again"
-      (taken ~reads:[ [ "pidgeotto" ]; [ "pidgeotto"; "ditto" ] ] "ditto" 1)
-      "read; take row 1; read -> ok pidgeotto,ditto";
+      (taken
+         ~reads:
+           [ [ "pidgeotto"; "ditto" ]; [ "pidgeotto"; "ditto"; "blastoise" ] ]
+         "blastoise")
+      "read; take; read -> ok pidgeotto,ditto,blastoise";
     case "not back after: fails"
-      (taken ~reads:[ [ "pidgeotto" ]; [ "pidgeotto"; "blastoise" ] ] "ditto" 1)
-      "read; take row 1; read -> daycare_not_taken: the party reads pidgeotto, \
-       blastoise after the Day Care, not pidgeotto, ditto";
+      (taken ~reads:[ [ "pidgeotto" ]; [ "pidgeotto"; "ditto" ] ] "blastoise")
+      "read; take; read -> daycare_not_taken: the party reads pidgeotto, ditto \
+       after the Day Care, not pidgeotto, blastoise";
     case "a full party: nothing pressed"
-      (taken ~reads:[ six ] "ditto" 1)
+      (taken ~reads:[ six ] "ditto")
       "read -> daycare_party_full: no party room for the member";
     case "args"
-      (decoded (`Assoc [ ("species", `String "Ditto"); ("row", `Int 1) ]))
-      "ditto row 1";
-    case "args: row 2"
-      (decoded (`Assoc [ ("species", `String "ditto"); ("row", `Int 2) ]))
-      "error: daycare_take.row 2, not 0 or 1";
+      (decoded (`Assoc [ ("species", `String "Blastoise") ]))
+      "blastoise";
+    case "args: none"
+      (decoded (`Assoc []))
+      "error: daycare_take.species is missing.";
   ]
 
 let () = Table_test.run "daycare_take" cases

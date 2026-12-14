@@ -1,30 +1,27 @@
 (** The [daycare_take] game action: facing a Day Care lady (Four Island's,
-    across her counter) who raises two, takes one back and pays her fee, then
-    reads the party: a member that did not come back fails the action as
-    [daycare_not_taken]. Args: [{"species": "ditto", "row": 1}], the member and
-    its row on her list (0 the first left). New: the fork has no Day Care
-    action. *)
+    across her counter), takes back the member on her list's first row (the one
+    left first) and pays her fee, then reads the party: when that member did not
+    come back the action fails as [daycare_not_taken]. Args:
+    [{"species": "blastoise"}], the member expected. New: the fork has no Day
+    Care action. *)
 
 val name : string
 (** ["daycare_take"]. *)
 
-type args = { species : string; row : int }
-(** The member taken back and its row on her list, from 0. *)
-
-val decode : Json_field.obj -> (args, string) result
-(** The args' ["species"] (a slug) and ["row"] (0 or 1). *)
+val decode : Json_field.obj -> (string, string) result
+(** The args' ["species"]: a slug. *)
 
 type game_steps = {
   read_party : unit -> string list;
       (** From the overworld to the overworld: the party's species by slot. *)
-  take_back : row:int -> unit;
-      (** Facing her: YES to return one, the row on her list, YES to her fee,
+  take_back : unit -> unit;
+      (** Facing her: YES to return one, her list's first row, YES to her fee,
           and her lines settled back to the overworld. *)
 }
 (** Game reads and actions {!take} uses. *)
 
 val take :
-  game_steps -> args -> (string list, Pokemon_engine.Failure.cause) result
+  game_steps -> string -> (string list, Pokemon_engine.Failure.cause) result
 (** Reads the party, takes the member back and reads the party again: [Ok] the
     party now, or [daycare_party_full] (six members, no room) or
     [daycare_not_taken] (the party after is not the one before plus the
