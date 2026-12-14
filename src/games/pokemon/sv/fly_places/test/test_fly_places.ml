@@ -31,8 +31,9 @@ let route ?switch_to ?(snap_to = Route.Pokecenter) east_px north_px pulses :
     Route.t =
   { switch_to; east_px; north_px; pulses; snap_to }
 
+(* The Academy's flypoint is a fast-travel icon, not a Pokecenter (19.01). *)
 let to_area_zero_academy =
-  route ~switch_to:Paldea (-52.) (-321.)
+  route ~switch_to:Paldea ~snap_to:Fast_travel (-52.) (-321.)
     [ pulse (-1., 0.) 167; pulse (0., -1.) 1067 ]
 
 let pulses_of ~from ~to_ ~anchor =
@@ -162,7 +163,8 @@ let () =
            "each region's anchor is a place" >:: anchors_are_places;
            "Cortondo Gym to the Academy, as 02.10 measured it"
            >:: route_is ~from:"cortondo_gym" ~to_:"naranja_uva_academy"
-                 (route 477. 97. [ pulse (1., 0.) 1600; pulse (0., 1.) 333 ]);
+                 (route ~snap_to:Fast_travel 477. 97.
+                    [ pulse (1., 0.) 1600; pulse (0., 1.) 333 ]);
            "Mossui Town to the Academy: Paldea's map from Area Zero, as 02.13 \
             measured it"
            >:: route_is ~from:"mossui_town" ~to_:"naranja_uva_academy"
