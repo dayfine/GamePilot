@@ -41,68 +41,48 @@
         "kind": "star_barrage",
         "why": "the fork's Let's Go script under its no-minimap watcher, one stop per paragraph of its 13: a walk ahead (ahead_ms), turns and walks (walk: [heading, ms]) or a turn to aim (aim, the fork's turn and 80 ms step), then a Let's Go and the 6 s wait",
         "args": {
-          "stops": [
+          "lets_go_stops": [
             {
               "ahead_ms": 2000,
               "aim": 188.1
             },
             {
-              "walk": [
-                [125.1, 6000]
-              ]
+              "walk": [125.1, 6000]
             },
             {
-              "walk": [
-                [71.2, 2000]
-              ]
+              "walk": [71.2, 2000]
             },
             {
               "ahead_ms": 4000,
               "aim": 51.2
             },
             {
-              "walk": [
-                [69.2, 4000]
-              ]
+              "walk": [69.2, 4000]
             },
             {
               "ahead_ms": 2000,
-              "walk": [
-                [85.0, 2000]
-              ]
+              "walk": [85, 2000]
             },
             {
               "ahead_ms": 4000
             },
             {
-              "walk": [
-                [55.2, 2000]
-              ]
+              "walk": [55.2, 2000]
             },
             {
-              "walk": [
-                [7.1, 2000]
-              ]
+              "walk": [7.1, 2000]
             },
             {
-              "walk": [
-                [329.0, 4000]
-              ]
+              "walk": [329, 4000]
             },
             {
-              "walk": [
-                [279.2, 2800]
-              ]
+              "walk": [279.2, 2800]
             },
             {
-              "walk": [
-                [225.9, 2000]
-              ]
+              "walk": [225.9, 2000]
             },
             {
-              "walk": [
-                [270.8, 4000]
-              ]
+              "walk": [270.8, 4000]
             }
           ]
         }

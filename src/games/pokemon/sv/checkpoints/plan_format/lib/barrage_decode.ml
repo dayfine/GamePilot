@@ -1,10 +1,10 @@
-(* A stop is one paragraph of the fork's script, in its order: ahead_ms (a
-   walk before any turn), walk ([heading, ms]: change_direction, then
-   pbf_move_left_joystick), aim (change_direction and the fork's 80 ms step
-   that turns the body), then R (one Let's Go; lets_go_at: one per heading,
-   the camera turned first; lets_go false: none) and pbf_wait (wait_ms, at
-   least lets_go_wait_ms, which Lets_go already waits: the difference is a
-   Wait after it; with no Let's Go, a Wait). *)
+(* A Let's Go stop is one paragraph of the fork's script, in its order:
+   ahead_ms (a walk before any turn), walk ([heading, ms]: change_direction,
+   then pbf_move_left_joystick), aim (change_direction and the fork's 80 ms
+   step that turns the body), then R (one Let's Go; lets_go_at: one per
+   heading, the camera turned first; lets_go false: a paragraph with no R) and
+   pbf_wait (wait_ms, at least lets_go_wait_ms, which Lets_go already waits:
+   the difference is a Wait after it; with no Let's Go, a Wait). *)
 open Engine_plan_format.Plan_fields
 module F = Json_field
 module Step = Sv_rules.Barrage_step
@@ -101,20 +101,14 @@ let action_steps ~where ~lets_go_wait_ms ~wait_ms = function
    (PokemonSV_AutoStory_Segment_15.cpp). *)
 let aim_step_ms = 80
 
-let move_steps ~where = function
-  | `List [ d; `Int ms ] when ms > 0 -> (
-      match degrees d with
-      | Some d -> Ok [ Step.Face d; Step.Hold ms ]
-      | None -> F.error "%swalk moves must be [heading, ms]." where)
-  | _ -> F.error "%swalk moves must be [heading, ms]." where
-
 let walk_steps ~where stop =
   match List.assoc_opt "walk" stop with
   | None -> Ok []
-  | Some (`List (_ :: _ as moves)) ->
-      let+ per_move = F.map_list (move_steps ~where) moves in
-      List.concat per_move
-  | Some _ -> F.error "%swalk must be a list of at least one move." where
+  | Some (`List [ d; `Int ms ]) when ms > 0 -> (
+      match degrees d with
+      | Some d -> Ok [ Step.Face d; Step.Hold ms ]
+      | None -> F.error "%swalk must be [heading, ms]." where)
+  | Some _ -> F.error "%swalk must be [heading, ms]." where
 
 let ahead_steps ~where stop =
   match List.assoc_opt "ahead_ms" stop with
@@ -149,22 +143,24 @@ let stop_steps ~lets_go_wait_ms ~where stop =
   | steps -> Ok steps
 
 let stops ~where ~lets_go_wait_ms args =
-  let* per_stop = F.records ~where "stops" args (stop_steps ~lets_go_wait_ms) in
+  let* per_stop =
+    F.records ~where "lets_go_stops" args (stop_steps ~lets_go_wait_ms)
+  in
   match per_stop with
-  | [] -> F.error "%sstops must be a list of at least one stop." where
+  | [] -> F.error "%slets_go_stops must be a list of at least one stop." where
   | _ -> Ok (List.concat per_stop)
 
 let script ~where ~lets_go_wait_ms args =
-  match (F.has "steps" args, F.has "stops" args) with
+  match (F.has "steps" args, F.has "lets_go_stops" args) with
   | true, false -> steps ~where args
   | false, true -> stops ~where ~lets_go_wait_ms args
-  | true, true -> F.error "%ssteps and stops do not go together." where
-  | false, false -> F.error "%sa barrage needs steps or stops." where
+  | true, true -> F.error "%ssteps and lets_go_stops do not go together." where
+  | false, false -> F.error "%sa barrage needs steps or lets_go_stops." where
 
 let star_barrage ~where args =
   let* () =
     known_fields_only ~where
-      [ "steps"; "stops"; "lets_go_wait_ms"; "end_wait_ms" ]
+      [ "steps"; "lets_go_stops"; "lets_go_wait_ms"; "end_wait_ms" ]
       args
   in
   let* lets_go_wait_ms =

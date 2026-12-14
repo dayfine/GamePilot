@@ -36,7 +36,7 @@
 
 (test
  (name test_barrage_stops)
- (modules test_barrage_stops)
+ (modules test_barrage_stops camera_wire)
  (deps
   (glob_files ../../../programs/autostory/plans/*barrage*.plan.json)
   (glob_files barrages_as_steps/*.json)
@@ -48,5 +48,7 @@
   yojson
   gamepilot.step_effect
   gamepilot.sv_rules
+  gamepilot.sv_walk
+  gamepilot.wire
   gamepilot.sv_plan_format
   gamepilot.sv_engine))
