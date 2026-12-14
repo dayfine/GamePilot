@@ -6,18 +6,12 @@
     "phase": "testing",
     "retries": 0,
     "source": "the fork's checkpoint 80 (beat_team_star_fighting2, PokemonSV_AutoStory_Segment_31.cpp): the bell, its Let's Go script under the no-minimap watcher, Eri; the bell's walk and the lead are GamePilot's own",
-    "notes": "Draft, not run. Starts in front of the Caph Squad's gate after the grunt's battle (18.01's end). Leads with Azumarill, talks at the bell, takes the Star Barrage on the fork's Let's Go script, then beats Eri."
+    "notes": "Starts in front of the Caph Squad's gate after the grunt's battle (18.01's end). Leads with Azumarill, talks at the bell, takes the Star Barrage on the fork's Let's Go script, then beats Eri. Passed on Scarlet on the lane's monolith; Violet's walk to the bell is by compass."
   },
   "checkpoint": {
     "id": "18.02-caph-base-barrage-eri",
     "title": "Caph base: Star Barrage and Eri",
     "events": [
-      {
-        "id": "clear_wild_battle",
-        "kind": "ensure_overworld",
-        "why": "the meadow's Pokemon start battles at once: one that began as the save loaded is fought before the menu",
-        "args": {}
-      },
       {
         "id": "lead_azumarill",
         "kind": "lead_with",
@@ -27,7 +21,7 @@
         }
       },
       {
-        "id": "clear_wild_battle_2",
+        "id": "clear_wild_battle",
         "kind": "ensure_overworld",
         "why": "a battle that began as the menu closed is fought before the walk",
         "args": {}
@@ -99,114 +93,98 @@
         "id": "barrage",
         "kind": "star_barrage",
         "time_limit_s": 700,
-        "why": "the fork's Let's Go script (checkpoint 80) under its no-minimap watcher, 30 Pokemon to beat; headings are the fork's radians as 360 - degrees (checked on 05.21), 3 s after each Let's Go as the fork; steps stop once the minimap is gone",
+        "why": "the fork's Let's Go script (checkpoint 80) under its no-minimap watcher, 30 Pokemon to beat: one stop per paragraph of the script, headings the fork's radians as 360 - degrees rounded to whole degrees, 3 s after each Let's Go as the fork. Its one paragraph that walks two ways is two stops, the first with no Let's Go. Steps stop once the minimap is gone.",
         "args": {
-          "steps": [
-            ["face", 140.1],
-            ["hold", 3200],
-            ["lets_go"],
-            ["wait", 3000],
-            ["hold", 800],
-            ["lets_go"],
-            ["wait", 3000],
-            ["hold", 1600],
-            ["face", 149.0],
-            ["hold", 2400],
-            ["lets_go"],
-            ["wait", 3000],
-            ["hold", 3200],
-            ["lets_go"],
-            ["wait", 3000],
-            ["face", 155.0],
-            ["hold", 4000],
-            ["lets_go"],
-            ["wait", 3000],
-            ["hold", 3200],
-            ["lets_go"],
-            ["wait", 3000],
-            ["face", 119.1],
-            ["hold", 1600],
-            ["lets_go"],
-            ["wait", 3000],
-            ["hold", 1600],
-            ["face", 145.8],
-            ["hold", 1600],
-            ["lets_go"],
-            ["wait", 3000],
-            ["face", 167.0],
-            ["hold", 1600],
-            ["lets_go"],
-            ["wait", 3000],
-            ["face", 161.0],
-            ["hold", 5600],
-            ["lets_go"],
-            ["wait", 3000],
-            ["face", 175.9],
-            ["hold", 3200],
-            ["lets_go"],
-            ["wait", 3000],
-            ["face", 143.0],
-            ["hold", 4000],
-            ["lets_go"],
-            ["wait", 3000],
-            ["face", 131.0],
-            ["hold", 4000],
-            ["lets_go"],
-            ["wait", 3000],
-            ["hold", 2400],
-            ["lets_go"],
-            ["wait", 3000],
-            ["hold", 1600],
-            ["lets_go"],
-            ["wait", 3000],
-            ["face", 62.1],
-            ["hold", 3200],
-            ["lets_go"],
-            ["wait", 3000],
-            ["face", 22.9],
-            ["hold", 2400],
-            ["lets_go"],
-            ["wait", 3000],
-            ["hold", 3200],
-            ["lets_go"],
-            ["wait", 3000],
-            ["face", 11.1],
-            ["hold", 1600],
-            ["lets_go"],
-            ["wait", 3000],
-            ["hold", 2400],
-            ["lets_go"],
-            ["wait", 3000],
-            ["face", 338.8],
-            ["hold", 1600],
-            ["lets_go"],
-            ["wait", 3000],
-            ["face", 44.0],
-            ["hold", 1600],
-            ["lets_go"],
-            ["wait", 3000],
-            ["hold", 3200],
-            ["lets_go"],
-            ["wait", 3000],
-            ["face", 76.9],
-            ["hold", 800],
-            ["lets_go"],
-            ["wait", 3000],
-            ["face", 8.2],
-            ["hold", 800],
-            ["lets_go"],
-            ["wait", 3000],
-            ["face", 68.0],
-            ["hold", 2400],
-            ["face", 62.0],
-            ["hold", 9600],
-            ["lets_go"],
-            ["wait", 3000],
-            ["face", 0.0],
-            ["lets_go"],
-            ["wait", 3000]
+          "lets_go_stops": [
+            {
+              "walk": [140, 3200]
+            },
+            {
+              "ahead_ms": 800
+            },
+            {
+              "ahead_ms": 1600,
+              "walk": [149, 2400]
+            },
+            {
+              "ahead_ms": 3200
+            },
+            {
+              "walk": [155, 4000]
+            },
+            {
+              "ahead_ms": 3200
+            },
+            {
+              "walk": [119, 1600]
+            },
+            {
+              "ahead_ms": 1600,
+              "walk": [146, 1600]
+            },
+            {
+              "walk": [167, 1600]
+            },
+            {
+              "walk": [161, 5600]
+            },
+            {
+              "walk": [176, 3200]
+            },
+            {
+              "walk": [143, 4000]
+            },
+            {
+              "walk": [131, 4000]
+            },
+            {
+              "ahead_ms": 2400
+            },
+            {
+              "ahead_ms": 1600
+            },
+            {
+              "walk": [62, 3200]
+            },
+            {
+              "walk": [23, 2400]
+            },
+            {
+              "ahead_ms": 3200
+            },
+            {
+              "walk": [11, 1600]
+            },
+            {
+              "ahead_ms": 2400
+            },
+            {
+              "walk": [339, 1600]
+            },
+            {
+              "walk": [44, 1600]
+            },
+            {
+              "ahead_ms": 3200
+            },
+            {
+              "walk": [77, 800]
+            },
+            {
+              "walk": [8, 800]
+            },
+            {
+              "walk": [68, 2400],
+              "lets_go": false
+            },
+            {
+              "walk": [62, 9600]
+            },
+            {
+              "lets_go_at": [0]
+            }
           ],
-          "lets_go_wait_ms": 0,
+          "lets_go_wait_ms": 3000,
           "end_wait_ms": 20000
         }
       },
