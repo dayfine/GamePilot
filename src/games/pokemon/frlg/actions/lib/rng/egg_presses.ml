@@ -1,5 +1,5 @@
 (* Port of the Day Care egg presses of PokemonFRLG_BlindNavigation.cpp and
-   hatch_daycare_egg of PokemonFRLG_RngNavigation.cpp. *)
+   the egg's hatch ride of PokemonFRLG_RngNavigation.cpp. *)
 
 module M = Menu_input
 module T = Frlg_rng.Rng_timings
@@ -38,7 +38,7 @@ let held_presses (t : T.t) =
     M.hold ~hold_ms:w.hold ~cooldown_ms:w.step_release Wire.Left;
   ]
 
-(* leave_pokecenter holds down until the fade; this lets go after 1 s, before
+(* The fork's walk out of a building holds down until the fade; this lets go after 1 s, before
    the fade-in, so the door's own step out leaves the player below it. Then
    2.5 s for the fade-in and that step: a walk sent sooner is dropped, and its
    last turn north takes the player back in. *)
@@ -48,7 +48,7 @@ let leave_settle_ms = 2500
 let leave_day_care =
   [ M.hold ~hold_ms:leave_hold_ms ~cooldown_ms:leave_settle_ms Wire.Down ]
 
-(* use_max_repel's mashes after the Max Repel is picked: A through "used the
+(* The fork's mashes after the Max Repel is picked: A through "used the
    MAX REPEL", then B out of the bag and the start menu to the overworld. *)
 let repel_use_mash_ms = 3000
 let repel_close_mash_ms = 5000
@@ -57,7 +57,7 @@ let close_after_repel () =
   M.mash Wire.A repel_use_mash_ms;
   M.mash Wire.B repel_close_mash_ms
 
-(* daycare_steps: down to the south wall, to the southeast corner, then back
+(* The Day Care step walk: down to the south wall, to the southeast corner, then back
    and forth until the Max Repel's "wore off" box, and four steps left. *)
 type pace = { down : int; right : int; each_way : int; rounds : int }
 
@@ -123,7 +123,7 @@ let pickup_presses (t : T.t) =
   @ line_presses
   @ [ M.hold ~hold_ms:w.hold ~cooldown_ms:w.yes_release Wire.A ]
 
-(* hatch_daycare_egg's rides, in ms: left 1000 then 500 still, then 1700 each
+(* The hatch ride, in ms: left 1000 then 500 still, then 1700 each
    way with 30 between, 45 minutes at most, and 15 s of B after. *)
 type ride = {
   lead : int;

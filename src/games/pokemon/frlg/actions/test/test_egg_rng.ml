@@ -1,15 +1,12 @@
 (* Egg RNG: plan decoding, the target's two timings, the blind presses, and the
    held and pickup phases over fake game steps. *)
 
+open OUnit2
+open Matchers
 open Frlg_actions
 
 let obj json =
   Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))
-
-let check name ok =
-  if not ok then (
-    Printf.eprintf "FAIL %s\n%!" name;
-    exit 1)
 
 let fallback : Wild_rng_plan.trainer_ids =
   { tid = Some 12345; sid = Some 54321 }
@@ -17,42 +14,58 @@ let fallback : Wild_rng_plan.trainer_ids =
 let decode json =
   Egg_rng_plan.decode ~fallback ~default_frame_model:"switch" (obj json)
 
-let test_decode () =
-  (match decode {|{"phase": "pickup", "compatibility": "medium"}|} with
-  | Ok p ->
-      check "phase" (p.phase = Egg_rng_plan.Pickup);
-      check "compatibility" (p.compatibility = Frlg_rng.Egg_search.Medium);
-      check "held default" (p.held_advances = (600, 4000));
-      check "pickup default" (p.pickup_advances = (2000, 6000));
-      check "switch seeds" (p.seeds = "rng_seeds_switch_fr_eng.json");
-      check "egg species default" (p.species = "egg")
-  | Error _ -> check "decode" false);
-  check "bad phase" (Result.is_error (decode {|{"phase": "hatch"}|}));
-  check "bad compatibility"
-    (Result.is_error (decode {|{"phase": "held", "compatibility": "great"}|}));
-  check "bad range"
-    (Result.is_error (decode {|{"phase": "held", "held_advances": [9, 1]}|}))
+let int_pair = equal_to ~printer:(fun (a, b) -> Printf.sprintf "(%d, %d)" a b)
 
-let test_target () =
-  let plan = Result.get_ok (decode {|{"phase": "held"}|}) in
-  match Egg_rng_plan.target plan with
-  | Error e ->
-      Printf.eprintf "FAIL target: %s\n%!" e;
-      exit 1
-  | Ok t ->
-      check "shiny" (t.egg.shiny <> Frlg_rng.Pokemon_generation.Normal);
-      check "held in range"
-        (t.egg.held.advance >= 600 && t.egg.held.advance <= 4000);
-      check "pickup in range"
-        (t.egg.pickup.advance >= 2000 && t.egg.pickup.advance <= 6000);
-      check "held wait covers the load"
-        (t.held_timings.ingame_delay_ms
-       >= Frlg_rng.Rng_timings.egg_held_fixed_duration_ms);
-      check "pickup wait covers the talk"
-        (t.pickup_timings.ingame_delay_ms
-       >= Frlg_rng.Rng_timings.egg_pickup_fixed_duration_ms);
-      let again = Result.get_ok (Egg_rng_plan.target plan) in
-      check "deterministic" (again.egg = t.egg)
+let test_decode_defaults _ =
+  assert_that
+    (decode {|{"phase": "pickup", "compatibility": "medium"}|})
+    (is_ok_and_holds
+       (all_of
+          [
+            field
+              (fun (p : Egg_rng_plan.plan) -> p.phase)
+              (equal_to Egg_rng_plan.Pickup);
+            field
+              (fun (p : Egg_rng_plan.plan) -> p.compatibility)
+              (equal_to Frlg_rng.Egg_search.Medium);
+            field
+              (fun (p : Egg_rng_plan.plan) -> p.held_advances)
+              (int_pair (600, 4000));
+            field
+              (fun (p : Egg_rng_plan.plan) -> p.pickup_advances)
+              (int_pair (2000, 6000));
+            field
+              (fun (p : Egg_rng_plan.plan) -> p.seeds)
+              (equal_to ~printer:Fun.id "rng_seeds_switch_fr_eng.json");
+            field
+              (fun (p : Egg_rng_plan.plan) -> p.species)
+              (equal_to ~printer:Fun.id "egg");
+          ]))
+
+let test_decode_errors _ =
+  assert_that (decode {|{"phase": "hatch"}|}) is_error;
+  assert_that (decode {|{"phase": "held", "compatibility": "great"}|}) is_error;
+  assert_that (decode {|{"phase": "held", "held_advances": [9, 1]}|}) is_error
+
+let held_plan () = Result.get_ok (decode {|{"phase": "held"}|})
+
+let test_target _ =
+  let plan = held_plan () in
+  let t = Result.get_ok (Egg_rng_plan.target plan) in
+  assert_that t.egg.shiny (not_ (equal_to Frlg_rng.Pokemon_generation.Normal));
+  assert_that t.egg.held.advance
+    (is_between (module Int_ord) ~low:600 ~high:4000);
+  assert_that t.egg.pickup.advance
+    (is_between (module Int_ord) ~low:2000 ~high:6000);
+  assert_that t.held_timings.ingame_delay_ms
+    (ge (module Int_ord) Frlg_rng.Rng_timings.egg_held_fixed_duration_ms);
+  assert_that t.pickup_timings.ingame_delay_ms
+    (ge (module Int_ord) Frlg_rng.Rng_timings.egg_pickup_fixed_duration_ms);
+  assert_that
+    (Result.map
+       (fun (again : Egg_rng_plan.target) -> again.egg)
+       (Egg_rng_plan.target plan))
+    (is_ok_and_holds (equal_to t.egg))
 
 let timings : Frlg_rng.Rng_timings.t =
   {
@@ -63,20 +76,28 @@ let timings : Frlg_rng.Rng_timings.t =
     ingame_delay_ms = 20000;
   }
 
-let test_presses () =
-  (match Egg_presses.held_presses timings with
-  | [ Wire.Wait { wait_ms = 16000 }; Wire.Press { buttons = [ Wire.Left ]; _ } ]
-    ->
-      ()
-  | _ -> check "held presses" false);
+let held_wait = function
+  | [ Wire.Wait { wait_ms }; Wire.Press { buttons = [ Wire.Left ]; _ } ] ->
+      Some wait_ms
+  | _ -> None
+
+let pickup_lead = function
+  | Wire.Press { buttons = [ Wire.Start ]; _ } :: Wire.Wait { wait_ms } :: _ ->
+      Some wait_ms
+  | _ -> None
+
+let test_held_presses _ =
+  assert_that
+    (Egg_presses.held_presses timings)
+    (matching ~msg:"a wait, then one step left" held_wait
+       (equal_to ~printer:string_of_int 16000))
+
+let test_pickup_presses _ =
   let pickup = Egg_presses.pickup_presses timings in
-  check "pickup: start, wait, B, five lines, YES" (List.length pickup = 9);
-  match pickup with
-  | Wire.Press { buttons = [ Wire.Start ]; _ }
-    :: Wire.Wait { wait_ms = 8000 }
-    :: _ ->
-      ()
-  | _ -> check "pickup lead" false
+  assert_that pickup (size_is 9);
+  assert_that pickup
+    (matching ~msg:"Start, then the wait" pickup_lead
+       (equal_to ~printer:string_of_int 8000))
 
 let fake ~hatches ~shiny_on calls =
   let attempt = ref 0 in
@@ -96,48 +117,55 @@ let fake ~hatches ~shiny_on calls =
    }
     : Egg_rng.game_steps)
 
-let plan phase attempts =
-  { (Result.get_ok (decode {|{"phase": "held"}|})) with phase; attempts }
+let plan phase attempts = { (held_plan ()) with phase; attempts }
+let outcome end_ attempts : Egg_rng.outcome = { end_; attempts }
+let calls_are = equal_to ~printer:(String.concat "; ")
 
-let test_run () =
-  let r =
-    Egg_rng.run (fake ~hatches:true ~shiny_on:0 (ref [])) (plan Prep 1) ~party:2
-  in
-  check "prepared" (r.end_ = Egg_rng.Prepared);
+let run ?(hatches = true) ?(shiny_on = 0) ?(calls = ref []) ~party phase
+    attempts =
+  Egg_rng.run (fake ~hatches ~shiny_on calls) (plan phase attempts) ~party
+
+let test_prep _ =
+  assert_that (run ~party:2 Prep 1).end_ (equal_to Egg_rng.Prepared)
+
+let test_held _ =
   let calls = ref [] in
-  let r =
-    Egg_rng.run (fake ~hatches:true ~shiny_on:0 calls) (plan Held 5) ~party:2
-  in
-  check "held made" (r.end_ = Egg_rng.Held_made && !calls = [ "held" ]);
+  assert_that (run ~calls ~party:2 Held 5).end_ (equal_to Egg_rng.Held_made);
+  assert_that !calls (calls_are [ "held" ])
+
+let test_shiny_on_second _ =
   let calls = ref [] in
-  let r =
-    Egg_rng.run (fake ~hatches:true ~shiny_on:2 calls) (plan Pickup 5) ~party:2
-  in
-  check "shiny on 2" (r.end_ = Egg_rng.Shiny && r.attempts = 2);
-  check "slot 3"
-    (List.rev !calls = [ "collect"; "summary 3"; "collect"; "summary 3" ]);
-  let r =
-    Egg_rng.run
-      (fake ~hatches:true ~shiny_on:0 (ref []))
-      (plan Pickup 3) ~party:2
-  in
-  check "not shiny" (r.end_ = Egg_rng.Not_shiny && r.attempts = 3);
-  let r =
-    Egg_rng.run
-      (fake ~hatches:false ~shiny_on:1 (ref []))
-      (plan Pickup 3) ~party:2
-  in
-  check "no hatch" (r.end_ = Egg_rng.No_hatch && r.attempts = 1);
-  let r =
-    Egg_rng.run
-      (fake ~hatches:true ~shiny_on:1 (ref []))
-      (plan Pickup 3) ~party:6
-  in
-  check "party full" (r.end_ = Egg_rng.Party_full)
+  assert_that
+    (run ~shiny_on:2 ~calls ~party:2 Pickup 5)
+    (equal_to (outcome Egg_rng.Shiny 2));
+  assert_that (List.rev !calls)
+    (calls_are [ "collect"; "summary 3"; "collect"; "summary 3" ])
+
+let test_not_shiny _ =
+  assert_that (run ~party:2 Pickup 3) (equal_to (outcome Egg_rng.Not_shiny 3))
+
+let test_no_hatch _ =
+  assert_that
+    (run ~hatches:false ~shiny_on:1 ~party:2 Pickup 3)
+    (equal_to (outcome Egg_rng.No_hatch 1))
+
+let test_party_full _ =
+  assert_that (run ~shiny_on:1 ~party:6 Pickup 3).end_
+    (equal_to Egg_rng.Party_full)
 
 let () =
-  test_decode ();
-  test_target ();
-  test_presses ();
-  test_run ();
-  print_endline "test_egg_rng: ok"
+  run_test_tt_main
+    ("egg_rng"
+    >::: [
+           "decode: defaults" >:: test_decode_defaults;
+           "decode: bad phase, compatibility or range" >:: test_decode_errors;
+           "target: a shiny egg in both ranges, deterministic" >:: test_target;
+           "held presses: the wait, then one step left" >:: test_held_presses;
+           "pickup presses: Start held through the wait" >:: test_pickup_presses;
+           "prep: prepared" >:: test_prep;
+           "held: one held step" >:: test_held;
+           "pickup: shiny on the second egg, slot 3" >:: test_shiny_on_second;
+           "pickup: every egg plain" >:: test_not_shiny;
+           "pickup: no hatch stops" >:: test_no_hatch;
+           "pickup: party full" >:: test_party_full;
+         ])

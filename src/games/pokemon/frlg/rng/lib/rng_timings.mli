@@ -98,11 +98,12 @@ val roamer_fixed_duration_ms : int
 
 val egg_held_fixed_duration_ms : int
 (** 4000: the Day Care held step's own share of the in-game wait, in ms: the
-    save load and recap only ([EGG_HELD_FIXED_DURATION]). *)
+    save load and recap only (the fork's fixed duration for the held step). *)
 
 val egg_pickup_fixed_duration_ms : int
-(** 12000: the Day Care egg pickup's own share of the in-game wait, in ms
-    ([EGG_PICKUP_FIXED_DURATION]: load, Start menu, five lines, the YES). *)
+(** 12000: the Day Care egg pickup's own share of the in-game wait, in ms (the
+    fork's fixed duration for the pickup: load, Start menu, five lines, the
+    YES). *)
 
 val super_rod_max_rng_wait_ms : int
 (** 1000: the longest wait before the cast (50 ms times 0 to 20), taken out of
@@ -266,9 +267,10 @@ val egg_held :
   use_teachy_tv:bool ->
   calibrations ->
   (t, string) result
-(** The waits for the step that makes a Day Care egg at the held advance
-    ([eggheld] in [PokemonFRLG_BlindNavigation.cpp]): [egg_held_advances_offset]
-    and {!egg_held_fixed_duration_ms}, no extra minimum wait. *)
+(** The waits for the step that makes a Day Care egg at the held advance (the
+    held step's timing in [PokemonFRLG_BlindNavigation.cpp]):
+    [egg_held_advances_offset] and {!egg_held_fixed_duration_ms}, no extra
+    minimum wait. *)
 
 val egg_pickup :
   frame_model ->
@@ -277,5 +279,6 @@ val egg_pickup :
   use_teachy_tv:bool ->
   calibrations ->
   (t, string) result
-(** The waits for the Day Care man's egg at the pickup advance ([eggpickup]):
-    [egg_pickup_advances_offset] and {!egg_pickup_fixed_duration_ms}. *)
+(** The waits for the Day Care man's egg at the pickup advance (the pickup's
+    timing in the same file): [egg_pickup_advances_offset] and
+    {!egg_pickup_fixed_duration_ms}. *)
