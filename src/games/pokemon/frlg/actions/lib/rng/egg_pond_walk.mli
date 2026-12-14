@@ -2,8 +2,9 @@
     there. Port of [walk_from_daycare_to_pond], [walk_from_daycare_man_to_pond]
     and [walk_from_pond_to_daycare_man]
     ([PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp]).
-    Differs: the D-pad, not the stick; Surf's question is sought by Down+A and
-    Down presses, 50 ms each, for the fork's 10 s of stick and mashed A. *)
+    Differs: the D-pad, not the stick; Surf's question is sought by Down and A
+    taps, A only once the player stands still, for the fork's 10 s of held stick
+    and mashed A (see the .ml). *)
 
 type leg = { button : Wire.button; hold_ms : int }
 (** One timed hold, released for {!release_ms} after. *)
@@ -28,8 +29,12 @@ val presses : leg list -> Wire.command list
 val surf_try_ms : int
 (** 10000: how long Down and A are pressed for the Surf question. *)
 
+val surf_cycle_ms : int
+(** 1100: a Down tap, 600 ms for its bump into the water to end, an A tap, 300
+    ms. *)
+
 val surf_presses : Wire.command list
-(** Down with A, then Down alone, 50 ms each, for {!surf_try_ms}. *)
+(** {!surf_cycle_ms} cycles for {!surf_try_ms}: nine Down and nine A taps. *)
 
 val after_surf_mash_ms : int
 (** 2000: A mashed once the question shows, onto the water. *)
@@ -37,7 +42,7 @@ val after_surf_mash_ms : int
 val start_surfing : log:(string -> unit) -> unit -> bool
 (** {!surf_presses} until a dialog box shows ({!Frlg_readers.Dialog.dialog_up}),
     then A for {!after_surf_mash_ms}. [false] when no box showed: the fork logs
-    "Failed to detect surf dialog" and goes on. *)
+    "Failed to detect surf dialog". *)
 
 val walk_and_surf : log:(string -> unit) -> leg list -> unit -> bool
 (** The legs, then {!start_surfing}. *)

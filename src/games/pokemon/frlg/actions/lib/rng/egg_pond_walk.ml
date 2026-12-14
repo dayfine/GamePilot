@@ -1,8 +1,11 @@
 (* Port of the Day Care pond walks of PokemonFRLG_RngNavigation.cpp. *)
 
 (* The fork tilts the left stick; the D-pad held as long walks the same. Its
-   Surf start holds the stick down while mashing A; Down with A, then Down
-   alone, stand in for it. *)
+   Surf start holds the stick down while mashing A. Differs: the game reads A
+   only while the player stands still or on a step's centre frame
+   (field_control_avatar.c), and Down held into the water bumps without end, so
+   A rarely lands: 10 s may bring no Surf question. Here Down is tapped,
+   released until the bump ends, then A is tapped alone. *)
 
 module M = Menu_input
 
@@ -62,17 +65,22 @@ let presses legs =
     legs
 
 let surf_try_ms = 10000
-let mash_tap_ms = 50
+let tap_ms = 100
 let after_surf_mash_ms = 2000
 
+(* A bump into the water is the 32-frame walk in place (533 ms). *)
+let after_face_ms = 600
+let after_a_ms = 300
+let surf_cycle_ms = tap_ms + after_face_ms + tap_ms + after_a_ms
+
 let surf_presses =
-  let pair =
+  let cycle =
     [
-      Wire.press ~hold_ms:mash_tap_ms ~cooldown_ms:0 [ Wire.Down; Wire.A ];
-      Wire.press ~hold_ms:mash_tap_ms ~cooldown_ms:0 [ Wire.Down ];
+      Wire.press ~hold_ms:tap_ms ~cooldown_ms:after_face_ms [ Wire.Down ];
+      Wire.press ~hold_ms:tap_ms ~cooldown_ms:after_a_ms [ Wire.A ];
     ]
   in
-  List.concat (List.init (surf_try_ms / (2 * mash_tap_ms)) (fun _ -> pair))
+  List.concat (List.init (surf_try_ms / surf_cycle_ms) (fun _ -> cycle))
 
 let start_surfing ~log () =
   let raced =

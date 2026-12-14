@@ -154,8 +154,8 @@ let test_walks () =
   check "pond to man" (total Egg_pond_walk.pond_to_daycare_man = 2680);
   check "a press per leg"
     (List.length (Egg_pond_walk.presses Egg_pond_walk.daycare_to_pond) = 3);
-  check "surf mash: 10 s of 50 ms presses"
-    (List.length Egg_pond_walk.surf_presses = 200);
+  check "surf: nine Down and A taps in 10 s"
+    (List.length Egg_pond_walk.surf_presses = 18);
   check "last member" (Sweet_scent_use.up_presses ~from_last:0 = 2);
   check "third from last" (Sweet_scent_use.up_presses ~from_last:2 = 4)
 
