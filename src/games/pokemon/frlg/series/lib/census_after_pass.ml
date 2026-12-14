@@ -1,4 +1,5 @@
 module D = Frlg_checkpoints.Box_deposits
+module B = Living_dex_borrowed
 module E = Frlg_actions.Box_census_steps
 module L = Frlg_actions.Census_ledger
 
@@ -50,6 +51,66 @@ let apply_deposits names deposits entries =
       place names entries d)
     (Ok entries) deposits
 
+let in_party species (e : E.entry) = e.box < 0 && e.species = Some species
+
+(* The party rows numbered again from 0, in order. *)
+let renumber entries =
+  let party = List.filter (fun (e : E.entry) -> e.box < 0) entries in
+  let boxes = List.filter (fun (e : E.entry) -> e.box >= 0) entries in
+  boxes
+  @ List.mapi (fun i (e : E.entry) -> { e with slot = i; position = i }) party
+
+let party_row species shiny : E.entry =
+  {
+    box = -1;
+    walked = -1;
+    slot = 0;
+    position = 0;
+    species = Some species;
+    shiny;
+  }
+
+(* The first party member of the species goes to the Day Care: a shiny one is
+   borrowed there. *)
+let leave (entries, borrowed) species =
+  match List.find_opt (in_party species) entries with
+  | None -> Error (species ^ ": not in the kept census's party")
+  | Some e ->
+      let borrowed =
+        if e.shiny = Some true then B.borrow species B.Daycare borrowed
+        else borrowed
+      in
+      Ok (renumber (leave_party species entries), borrowed)
+
+(* The member comes back to the end of the party: a shiny borrowed at the Day
+   Care is borrowed in the party now, still out of its slot. *)
+let take (entries, borrowed) species =
+  let shiny = List.assoc_opt species borrowed = Some B.Daycare in
+  let borrowed =
+    if shiny then B.borrow species B.Party borrowed else borrowed
+  in
+  let row = party_row species (if shiny then Some true else None) in
+  (renumber (entries @ [ row ]), borrowed)
+
+let leave_all acc species =
+  List.fold_left
+    (fun acc s ->
+      let* acc = acc in
+      leave acc s)
+    (Ok acc) species
+
+let apply_move acc = function
+  | D.Leaves species -> leave_all acc species
+  | D.Takes species -> Ok (take acc species)
+
+let apply_daycare moves (entries, borrowed) =
+  List.fold_left
+    (fun acc move ->
+      let* acc = acc in
+      apply_move acc move)
+    (Ok (entries, borrowed))
+    moves
+
 let keep ?cache_dir save ~from entries =
   let* () = Census_cache.store ?dir:cache_dir save (L.to_census_json entries) in
   Living_dex_file.keep
@@ -59,26 +120,33 @@ let keep ?cache_dir save ~from entries =
 let names_of deposits =
   String.concat ", " (List.map (fun (d : D.deposit) -> d.species) deposits)
 
-let store_deposits ?cache_dir save ~id file deposits =
+let store_changes ?cache_dir save ~id file deposits moves =
   let* entries = Census_cache.load file in
   let names = Frlg_actions.Text_data.species_names () in
   let* entries = apply_deposits names deposits entries in
+  let dir = Dex_folder.of_census_dir cache_dir in
+  let* borrowed = B.load ?dir save in
+  let* entries, after = apply_daycare moves (entries, borrowed) in
+  let* () = if after = borrowed then Ok () else B.store ?dir save after in
   let* () = keep ?cache_dir save ~from:("pass of " ^ id) entries in
   Ok
-    (Printf.sprintf "kept census updated with %d deposit(s): %s"
-       (List.length deposits) (names_of deposits))
+    (Printf.sprintf
+       "kept census updated with %d deposit(s) and %d Day Care move(s)%s"
+       (List.length deposits) (List.length moves)
+       (if deposits = [] then "" else ": " ^ names_of deposits))
 
 let update ?cache_dir save ~id ~partial ~options plan =
   let* () =
     if partial then Error "the run covered part of its events" else Ok ()
   in
   let* deposits = D.of_plan ~options plan in
+  let* moves = D.daycare_moves plan in
   let* file =
     Option.to_result ~none:"no kept census since the save's last pass"
       (Census_cache.fresh ?dir:cache_dir save)
   in
-  if deposits = [] then Ok "no box changed: the kept census stays"
-  else store_deposits ?cache_dir save ~id file deposits
+  if deposits = [] && moves = [] then Ok "no box changed: the kept census stays"
+  else store_changes ?cache_dir save ~id file deposits moves
 
 let report what = Result.iter_error (fun e -> say (what ^ ": " ^ e))
 

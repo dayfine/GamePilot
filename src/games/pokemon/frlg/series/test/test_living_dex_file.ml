@@ -7,6 +7,7 @@ open Matchers
 open Frlg_series
 module E = Frlg_actions.Box_census_steps
 module L = Frlg_actions.Census_ledger
+module D = Frlg_checkpoints.Box_deposits
 
 let mon ?shiny box position species : E.entry =
   {
@@ -191,6 +192,22 @@ let save_and_grind =
       {|{"id": "g", "kind": "game_action", "action": "grind", "args": {}}|};
     ]
 
+(* Census_after_pass.apply_daycare on [census] with a shiny Ditto and a plain
+   Pidgeot in the party. *)
+let with_party =
+  census @ [ mon ~shiny:false (-1) 0 "pidgeot"; mon ~shiny:true (-1) 1 "ditto" ]
+
+let party_species entries =
+  List.filter_map
+    (fun (e : E.entry) -> if e.box < 0 then e.species else None)
+    entries
+
+let party species =
+  Matchers.field party_species (equal_to ~printer:[%show: string list] species)
+
+let after_daycare moves borrowed =
+  Census_after_pass.apply_daycare moves (with_party, borrowed)
+
 let suite =
   "living_dex_file"
   >::: [
@@ -218,6 +235,47 @@ let suite =
              (Living_dex_file.summary t)
              (counts ~filled:2 ~waiting:1 ~borrowed:1 ~empty:210 ~other:1
                 ~slots:215) );
+         ( "a shiny left at the Day Care is borrowed there, out of the party"
+         >:: fun _ ->
+           assert_that
+             (after_daycare [ D.Leaves [ "ditto" ] ] [])
+             (is_ok_and_holds
+                (pair (party [ "pidgeot" ]) (entries [ ("ditto", Daycare) ])))
+         );
+         ( "a plain one left is not borrowed" >:: fun _ ->
+           assert_that
+             (Result.map snd (after_daycare [ D.Leaves [ "pidgeot" ] ] []))
+             (is_ok_and_holds (entries [])) );
+         ( "a shiny taken back is borrowed in the party, at its end" >:: fun _ ->
+           assert_that
+             (after_daycare [ D.Leaves [ "ditto" ]; D.Takes "ditto" ] [])
+             (is_ok_and_holds
+                (pair
+                   (party [ "pidgeot"; "ditto" ])
+                   (entries [ ("ditto", Party) ]))) );
+         ( "a member left that the census's party lacks is not known"
+         >:: fun _ ->
+           assert_that (after_daycare [ D.Leaves [ "blastoise" ] ] []) is_error
+         );
+         ( "a pass leaving a shiny at the Day Care keeps its slot owned"
+         >:: fun _ ->
+           with_dir (fun dir ->
+               ignore
+                 (Census_cache.store ~dir save (L.to_census_json with_party));
+               let p =
+                 plan
+                   [
+                     {|{"id": "l", "kind": "game_action", "action": "daycare_leave",
+                        "args": {"species": ["ditto"]}}|};
+                   ]
+               in
+               assert_that (update dir p) is_ok;
+               let dex = Filename.concat dir "dex" in
+               assert_that (B.load ~dir:dex save)
+                 (is_ok_and_holds (entries [ ("ditto", Daycare) ]));
+               assert_that
+                 (Result.map (field "stale_since") (living_dex_json dir))
+                 (is_ok_and_holds (equal_to (Some `Null)))) );
          ( "borrow and give back" >:: fun _ ->
            let t =
              B.borrow "ditto" B.Daycare (B.borrow "blastoise" B.Daycare [])

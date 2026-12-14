@@ -61,6 +61,25 @@ let stored ?(shiny = None) ~caught species target =
     ~caught:(equal_to ~printer:Bool.to_string caught)
 
 let holds expected = is_ok_and_holds (elements_are expected)
+
+type daycare = Box_deposits.daycare = Leaves of string list | Takes of string
+[@@deriving show]
+
+let leave ?skip species =
+  action ?skip "leave" "daycare_leave"
+    (Printf.sprintf {|{"species": ["%s"]}|} species)
+
+let take species =
+  action "take" "daycare_take" (Printf.sprintf {|{"species": "%s"}|} species)
+
+let moves events =
+  match plan events with
+  | Error e -> Error e
+  | Ok p -> Box_deposits.daycare_moves p
+
+let moved expected =
+  is_ok_and_holds (equal_to ~printer:[%show: daycare list] expected)
+
 let unknown = is_error
 let talk = {|{"id": "talk", "kind": "talk"}|}
 
@@ -117,6 +136,16 @@ let suite =
          ( "an action not known to keep the boxes leaves them unknown"
          >:: fun _ ->
            assert_that (deposits [ action "x" "box_census" {|{}|} ]) unknown );
+         ( "the Day Care keeps the boxes and lists its moves in order"
+         >:: fun _ ->
+           let events = [ leave "ditto"; fly; take "ditto" ] in
+           assert_that (deposits events) (holds []);
+           assert_that (moves events)
+             (moved [ Leaves [ "ditto" ]; Takes "ditto" ]) );
+         ( "a plan with no Day Care event moves no one" >:: fun _ ->
+           assert_that (moves [ save; fly ]) (moved []) );
+         ( "a Day Care move that may be skipped is not known" >:: fun _ ->
+           assert_that (moves [ leave ~skip:"x" "ditto" ]) unknown );
          ( "an in-game trade leaves the boxes unknown" >:: fun _ ->
            assert_that
              (deposits
