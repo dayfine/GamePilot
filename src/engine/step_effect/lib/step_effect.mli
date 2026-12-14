@@ -1,15 +1,10 @@
-(** What a scripted list of moves does, as one value: where it leaves the
-    player, which way it leaves them facing, each action with the place and the
-    facing it happens at, and how long it all takes. Two scripts with the same
-    effect do the same thing however their steps are written, so a test can show
-    that a reshaped script (a plan's barrage as stops, a route as legs, a stick
-    move split in two) still does what the old one did. Not in the fork:
-    GamePilot's own, for tests.
-
-    Distances are in walk-ms, the ground covered by holding the stick that many
-    milliseconds at one nominal speed: a script's real speed is the same for
-    both sides of a comparison, so it cancels out. Headings are compass degrees,
-    clockwise from north. *)
+(** What a script of moves does: where it leaves the player and facing which
+    way, each action with its place and facing, and the time taken. A test shows
+    a reshaped script (a barrage as stops, a route as legs) still does what the
+    old one did by comparing effects. GamePilot's own, not in the fork.
+    Distances are in walk-ms (the stick held that long at one nominal speed,
+    which cancels out of a comparison); headings are compass degrees, clockwise
+    from north. *)
 
 (** One move of a script. *)
 type move =
