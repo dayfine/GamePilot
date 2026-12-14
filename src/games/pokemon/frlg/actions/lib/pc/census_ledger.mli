@@ -30,6 +30,14 @@ val census_declared : Run_options.declared
 (** The {!census_option} as Dex Collection declares it: [run] (the default) or
     [reuse] ({!Frlg_series.Census_command}). *)
 
+val census_pc_option : string
+(** ["census_pc"]. *)
+
+val census_pc_declared : Run_options.declared
+(** The {!census_pc_option} as Dex Collection declares it: the PC the census
+    runs at, [celadon] (the default) or [four-island] (a save on the Sevii
+    Islands: their Fly map has no Kanto town). *)
+
 val game_option : string
 (** ["game"]. *)
 

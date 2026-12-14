@@ -24,15 +24,57 @@ let event ?skip_if ?declared_after ?time_limit_s id kind action args why =
 
 let strings l = `List (List.map (fun s -> `String s) l)
 
-let fly =
+(* The PC the census runs at ({!L.census_pc_declared}). *)
+type pc = Celadon | Four_island
+
+let pc_of_options options =
+  match Run_options.find options L.census_pc_option with
+  | Some "four-island" -> Four_island
+  | _ -> Celadon
+
+let fly_celadon =
   event ~skip_if:"on_map:CeladonCity" ~declared_after:"celadon_center_outside"
     "fly_celadon" "game_action" "fly"
     [ ("town", `String "CeladonCity") ]
     "Fly to Celadon City."
 
-let to_pc =
+let to_celadon_pc =
   let target = `Assoc [ ("place", `String "celadon_center_pc") ] in
   event "to_pc" "route" "run" [ ("target", target) ] "To Celadon's PC."
+
+let fly_four_island =
+  event ~skip_if:"on_map:FourIsland"
+    ~declared_after:"four_island_center_outside" "fly_four_island" "game_action"
+    "fly"
+    [ ("town", `String "FourIsland") ]
+    "Fly to Four Island: from the Sevii Islands Fly cannot reach Kanto."
+
+let to_four_island_center =
+  let target = `Assoc [ ("place", `String "four_island_center_outside") ] in
+  event "to_center" "route" "run"
+    [ ("target", target) ]
+    "To Four Island's Pokémon Center."
+
+let into_four_island_center =
+  event "center" "game_action" "center_enter" [] "Into the Center."
+
+(* The Center's PC from its door mat, as the dex plans walk it: no place
+   names Four Island's PC. *)
+let to_four_island_pc =
+  let leg d n = `Assoc [ ("direction", `String d); ("tiles", `Int n) ] in
+  event "to_pc" "legs" "taps"
+    [ ("legs", `List [ leg "east" 4; leg "north" 2 ]) ]
+    "Up to the PC."
+
+let to_pc_events = function
+  | Celadon -> [ fly_celadon; to_celadon_pc ]
+  | Four_island ->
+      [
+        fly_four_island;
+        to_four_island_center;
+        into_four_island_center;
+        to_four_island_pc;
+      ]
 
 (* Every summary opened: about 20 min on the Switch, so twice that. *)
 let census_time_limit_s = 2400
@@ -46,27 +88,27 @@ let census_event ~shiny_check_all lines catch_species =
     "Every box and party member, the ledger's species by their summary's star."
 
 let title =
-  "From anywhere outdoors: every box and the party read at Celadon's PC, the \
-   save unchanged"
+  "From anywhere outdoors: every box and the party read at a Pokémon Center's \
+   PC, the save unchanged"
 
-let checkpoint ~shiny_check_all ~at_pc lines catch_species =
+let checkpoint ?(pc = Celadon) ~shiny_check_all ~at_pc lines catch_species =
   let c = census_event ~shiny_check_all lines catch_species in
   let start =
     if at_pc then []
     else [ ("start", `Assoc [ ("anywhere", `String "outdoors") ]) ]
   in
-  let events = if at_pc then [ c ] else [ fly; to_pc; c ] in
+  let events = if at_pc then [ c ] else to_pc_events pc @ [ c ] in
   `Assoc
     ([ ("id", `String id); ("title", `String title) ]
     @ start
     @ [ ("events", `List events) ])
 
-let plan_with ~shiny_check_all ~at_pc lines catch_species =
+let plan_with ?pc ~shiny_check_all ~at_pc lines catch_species =
   `Assoc
     [
       ("format", `String "gamepilot-checkpoint/1");
       ("game", `String "frlg");
-      ("checkpoint", checkpoint ~shiny_check_all ~at_pc lines catch_species);
+      ("checkpoint", checkpoint ?pc ~shiny_check_all ~at_pc lines catch_species);
       ("execution", `Assoc [ ("menu", `String "full") ]);
     ]
 
@@ -88,9 +130,9 @@ let remove_temp_plan ~say (dir, file) =
 
 (* A plan folder of the census's own: two consoles' census runs at once cannot
    cross. *)
-let write_plan ~shiny_check_all ~at_pc lines catch_species =
+let write_plan ~pc ~shiny_check_all ~at_pc lines catch_species =
   write_temp_plan ~prefix:"gamepilot-census-" ~id
-    (plan_with ~shiny_check_all ~at_pc lines catch_species)
+    (plan_with ~pc ~shiny_check_all ~at_pc lines catch_species)
 
 let remove_plan = remove_temp_plan ~say
 
@@ -138,9 +180,9 @@ let store_have ?cache_dir save record entries =
   say ("kept what the save has and its living dex, from " ^ from);
   Ok ()
 
-let run_census ?cache_dir ~shiny_check_all ~at_pc ~run_series save lines
+let run_census ?cache_dir ~pc ~shiny_check_all ~at_pc ~run_series save lines
     catch_species =
-  let* plan = write_plan ~shiny_check_all ~at_pc lines catch_species in
+  let* plan = write_plan ~pc ~shiny_check_all ~at_pc lines catch_species in
   let record =
     let* () = start_state save in
     Option.to_result ~none:"the box census did not pass"
@@ -158,8 +200,8 @@ let run_census ?cache_dir ~shiny_check_all ~at_pc ~run_series save lines
 let census ?cache_dir ?(shiny_check_all = false) ?(at_pc = false) ~options
     ~run_series save lines catch_species =
   let run () =
-    run_census ?cache_dir ~shiny_check_all ~at_pc ~run_series save lines
-      catch_species
+    run_census ?cache_dir ~pc:(pc_of_options options) ~shiny_check_all ~at_pc
+      ~run_series save lines catch_species
   in
   match
     ( Run_options.find options census_option,

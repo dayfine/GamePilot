@@ -15,9 +15,21 @@ let census_declared : Run_options.declared =
     value = One_of [ "run"; "reuse" ];
     presence = Default "run";
     doc =
-      "run: walk every box at Celadon's PC before the chain to count what the \
-       save holds (target=everything and missing-on-dex); reuse: the save's \
-       last census, if nothing passed since";
+      "run: walk every box at a PC (census_pc) before the chain to count what \
+       the save holds (target=everything and missing-on-dex); reuse: the \
+       save's last census, if nothing passed since";
+  }
+
+let census_pc_option = "census_pc"
+
+let census_pc_declared : Run_options.declared =
+  {
+    key = census_pc_option;
+    value = One_of [ "celadon"; "four-island" ];
+    presence = Default "celadon";
+    doc =
+      "the PC the census flies to: celadon (Kanto), or four-island for a save \
+       on the Sevii Islands, whose Fly map cannot reach Kanto";
   }
 
 let game_option = "game"

@@ -159,7 +159,8 @@ Give each as `--options KEY=VALUE`:
 | `sell-rare-candy` | 0 to 99 | optional | most Rare Candies 20-sell-rare-candies sells (plan: 47; 0 skips it) |
 | `keep-rare-candy` | 0 to 999 | optional | Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20) |
 | `coins` | 1 to 9999 | optional | coins 21-game-corner-coins fills the Coin Case to (plan: 5600, two Dratini; 2800 for one) |
-| `census` | run \| reuse | default `run` | run: walk every box at Celadon's PC before the chain to count what the save holds (target=everything and missing-on-dex); reuse: the save's last census, if nothing passed since |
+| `census` | run \| reuse | default `run` | run: walk every box at a PC (census_pc) before the chain to count what the save holds (target=everything and missing-on-dex); reuse: the save's last census, if nothing passed since |
+| `census_pc` | celadon \| four-island | default `celadon` | the PC the census flies to: celadon (Kanto), or four-island for a save on the Sevii Islands, whose Fly map cannot reach Kanto |
 | `game` | firered \| leafgreen | default `firered` | the save's game: the dex wants that game's version exclusives, not the other's |
 | `evolve` | text | optional | evolve each catch before its deposit, <into>:<level or stone>,... (e.g. metapod:7,butterfree:10); set per copy from the census |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
@@ -442,7 +443,9 @@ Voltorb still needed.
 `--options target=everything` (the default), `missing-on-dex` and `version-exclusive-uncaught`
 first run the box census: the generated checkpoint `00-box-census` flies to Celadon City, reads
 every party member's and every box Pokémon's species at its Center's PC, and the summary's shiny
-star for the ledger's species and the chain's catches, then saves nothing.
+star for the ledger's species and the chain's catches, then saves nothing. A save on the Sevii
+Islands passes `--options census_pc=four-island`: their Fly map has no Kanto town, so the census
+flies to Four Island and reads the boxes at its Center's PC instead.
 
 `version-exclusive` and `version-exclusive-uncaught` keep only the save's own version exclusives:
 the lines the requirement marks `only_in` the `game` option's game (FireRed by default), with their
