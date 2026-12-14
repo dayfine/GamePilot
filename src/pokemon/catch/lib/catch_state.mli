@@ -238,11 +238,9 @@ type policy = {
           wall's heal move. [[]] keeps the move and {!Heal_active}. *)
   status_cures : string list;
       (** Status cures by name in the order preferred (e.g. Parlyz Heal, then
-          Full Heal): while our member on the field has a major status, the
-          first one held that cures it ({!Status_cure.cures}) is used on it,
-          right after the turn and ball limits and the survival step (heal or
-          switch to the wall), before revives and the rest. [[]] cures nothing.
-      *)
+          Full Heal): the first held that cures our member's status
+          ({!Status_cure.cures}) is used, after the limits and the survival step
+          ({!Status_cure}). [[]] cures nothing. *)
   revives : string list;
       (** Revives by name in the order preferred (Max Revive, then Revive): the
           first one held brings back a fainted [wall] meant for the balls, or a

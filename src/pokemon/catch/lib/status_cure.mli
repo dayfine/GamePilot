@@ -1,13 +1,10 @@
-(** A status cure for our member on the field: paralysis makes it move after the
-    foe (a quarter of its Speed in Gen 3) and lose a turn in four, and sleep
-    stops it moving, so a foe's status move (a wild Pokémon's Stun Spore, say)
-    can stall the catch. The first of the policy's [status_cures] held that
-    cures the read status is used, after the turn and ball limits and the
-    survival step (heal or switch to the wall), before every other step
-    ({!Catch_policy}). GamePilot's own: the fork's catch uses no item; its FRLG
-    AutoStory battle cures our side's status
-    (PokemonFRLG_AutoStoryBattlePolicy.cpp), as
-    [Frlg_actions.Checkpoint_battles] does. *)
+(** A status cure for our member on the field: paralysis and sleep cost it
+    turns, so a foe's status move can stall the catch. The first of the policy's
+    [status_cures] held that cures the read status is used, after the turn and
+    ball limits and the survival step (heal or switch to the wall), before every
+    other step ({!Catch_policy}). GamePilot's own: the fork's catch uses no
+    item; its FRLG AutoStory battle cures our side's status
+    (PokemonFRLG_AutoStoryBattlePolicy.cpp). *)
 
 val cures : string -> Catch_state.foe_status -> bool
 (** Whether the named item cures the status: Full Heal and Full Restore any;
