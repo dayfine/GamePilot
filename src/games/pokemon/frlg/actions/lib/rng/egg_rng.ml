@@ -4,6 +4,9 @@ type game_steps = {
   prepare : unit -> bool;
   held : party:int -> (Egg_held_phase.end_, string) result;
   collect_egg : unit -> unit;
+  pickup_seed : party:int -> (Egg_seed_id.outcome, string) result;
+  pickup_target_seed : int;
+  return_to_man : unit -> unit;
   egg_slot : unit -> int option;
   hatch_on_lap : int -> bool;
   check_hatched : timed:bool -> int -> bool;
@@ -22,8 +25,13 @@ type end_ =
   | Hatched
   | No_egg
   | Pond_shiny
+  | Seed_id_failed
 
 type outcome = { end_ : end_; attempts : int }
+
+(* What one pickup attempt says: try again, try again after an empty search,
+   or stop. *)
+type attempt_end = Next | No_match | Done of end_
 
 (* Lv30: stats pin most IVs to one or two values, and the candies stay under a
    bag's usual stock. *)
@@ -112,6 +120,13 @@ let check_hatched ~log (plan : P.plan) target ~timed slot =
       else Egg_miss_report.log_hatched ~log miss;
       false
 
+(* The fork's pickup Sweet Scent: the third member from the end, past the
+   egg and the held commit's pond catch. *)
+let pickup_scent_from_last = 2
+
+(* The egg and the pond catch. *)
+let pickup_slots = 2
+
 let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
     (target : P.target) =
   log ("Egg RNG: " ^ Frlg_rng.Egg_target.describe target.egg ^ ".");
@@ -124,10 +139,12 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
       ~max_resets:(max 1 plan.attempts)
     |> Result.map fst
   in
+  let started = ref 0. in
   let collect_egg () =
     let t = target.pickup_timings in
     Rng_reset.reset_and_submit ~log reset_mode
       (Wild_rng_steps.title_presses t @ Egg_presses.pickup_presses t);
+    started := Effects.now ();
     Menu_input.mash Wire.B Egg_presses.pickup_mash_ms;
     Menu_input.settle_back ~label:"egg rng pickup" ~log
   in
@@ -142,29 +159,61 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
     prepare;
     held;
     collect_egg;
+    pickup_seed =
+      (fun ~party ->
+        Egg_seed_id_steps.identify ~log ~reset_mode
+          ~walk:Egg_pond_walk.daycare_man_to_pond
+          ~from_last:pickup_scent_from_last ~party
+          ~started_at:(fun () -> !started)
+          plan ~seed:target.egg.pickup.seed ~advances:target.egg.pickup.advance
+          ());
+    pickup_target_seed = target.egg.pickup.seed;
+    return_to_man = Egg_pond_walk.return_to_man ~log;
     egg_slot;
     hatch_on_lap = (fun max_steps -> Egg_hatch_ride.ride ~log ~max_steps);
     check_hatched = check_hatched ~log plan target;
     log;
   }
 
-let pickup_attempt steps ~max_steps ~attempt ~total =
+(* After the pickup's seed ID, as the fork's pickup_frame_check: back to the
+   man, then the hatch on the lap. *)
+let hatch_after_seed steps ~max_steps =
+  steps.return_to_man ();
+  match steps.egg_slot () with
+  | None -> Done No_egg
+  | Some _ when not (steps.hatch_on_lap max_steps) -> Done No_hatch
+  | Some egg -> if steps.check_hatched ~timed:true egg then Done Shiny else Next
+
+(* reset_and_check_seed's pickup branch: any seed but the target resets. *)
+let pickup_attempt steps (plan : P.plan) ~party ~attempt ~total =
   steps.log (Printf.sprintf "Egg RNG pickup (attempt %d/%d)" attempt total);
   steps.collect_egg ();
-  match steps.egg_slot () with
-  | None -> No_egg
-  | Some _ when not (steps.hatch_on_lap max_steps) -> No_hatch
-  | Some egg -> if steps.check_hatched ~timed:true egg then Shiny else Not_shiny
+  match steps.pickup_seed ~party with
+  | Error e ->
+      steps.log ("Egg RNG pickup seed ID: " ^ e);
+      Done Seed_id_failed
+  | Ok Egg_seed_id.Shiny -> Done Pond_shiny
+  | Ok (Retry _) -> Next
+  | Ok No_match -> No_match
+  | Ok (Seed s) when s <> steps.pickup_target_seed ->
+      steps.log "Wrong seed hit.";
+      Next
+  | Ok (Seed _) ->
+      steps.log "Hit target seed.";
+      hatch_after_seed steps ~max_steps:plan.hatch_steps
 
-let run_pickups steps ~max_steps ~attempts =
-  let rec loop n =
-    if n > attempts then { end_ = Not_shiny; attempts = n - 1 }
+let run_pickups steps plan ~party ~attempts =
+  let rec loop n ~failed =
+    if failed >= Egg_held_phase.max_failed_searches then
+      { end_ = Seed_id_failed; attempts = n - 1 }
+    else if n > attempts then { end_ = Not_shiny; attempts = n - 1 }
     else
-      match pickup_attempt steps ~max_steps ~attempt:n ~total:attempts with
-      | Not_shiny -> loop (n + 1)
-      | end_ -> { end_; attempts = n }
+      match pickup_attempt steps plan ~party ~attempt:n ~total:attempts with
+      | Next -> loop (n + 1) ~failed:0
+      | No_match -> loop (n + 1) ~failed:(failed + 1)
+      | Done end_ -> { end_; attempts = n }
   in
-  loop 1
+  loop 1 ~failed:0
 
 (* Untimed: the egg's summary is read, with no target to search. *)
 let hatch_phase steps (plan : P.plan) =
@@ -187,11 +236,9 @@ let run steps (plan : P.plan) ~party =
       | Error e ->
           steps.log ("Egg RNG held phase: " ^ e);
           { end_ = Held_failed; attempts = 1 })
-  | P.Pickup when party >= Capture.party_size ->
+  | P.Pickup when party + pickup_slots > Capture.party_size ->
       { end_ = Party_full; attempts = 0 }
-  | P.Pickup ->
-      run_pickups steps ~max_steps:plan.hatch_steps
-        ~attempts:(max 1 plan.attempts)
+  | P.Pickup -> run_pickups steps plan ~party ~attempts:(max 1 plan.attempts)
   | P.Hatch -> { end_ = hatch_phase steps plan; attempts = 1 }
 
 let failure_code = function
@@ -203,6 +250,7 @@ let failure_code = function
   | Party_full -> Some "egg_rng_party_full"
   | No_egg -> Some "egg_rng_no_egg"
   | Pond_shiny -> Some "egg_rng_pond_shiny"
+  | Seed_id_failed -> Some "egg_rng_seed_id_failed"
 
 let message r =
   match r.end_ with
@@ -217,10 +265,14 @@ let message r =
   | Not_shiny ->
       Printf.sprintf "Egg RNG: no shiny egg after %d attempt(s)." r.attempts
   | No_hatch -> "Egg RNG: the egg did not hatch in the ride's limit."
-  | Party_full -> "Egg RNG: the party is full; the egg needs a slot."
+  | Party_full ->
+      "Egg RNG: the party is too full; the egg and the pond catch need two \
+       slots."
   | Hatched -> "Egg RNG: the egg hatched on the lap."
   | No_egg ->
       "Egg RNG: no egg in the party (after a pickup: the held step missed and \
        made none)."
   | Pond_shiny ->
       "Egg RNG: a shiny at the Day Care pond, left to a person; nothing saved."
+  | Seed_id_failed ->
+      "Egg RNG: the pickup's pond seed ID stopped (see the log)."

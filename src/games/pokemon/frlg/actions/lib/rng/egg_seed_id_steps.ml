@@ -126,3 +126,19 @@ let make ~log ~reset_mode ~walk ~from_last ~party ~started_at =
           ((candy ~species).read_miss ~slot));
     log;
   }
+
+(* The fork's MAX_RARE_CANDIES is an option, 0 by default; a pond seed ID here
+   may use this many. *)
+let pond_rare_candies = 5
+
+let identify ~log ~reset_mode ~walk ~from_last ~party ~started_at
+    (plan : P.plan) ~seed ~advances () =
+  match
+    ( search ~log plan ~target_seed:seed,
+      Wild_rng_plan.find_frame_model plan.frame_model )
+  with
+  | Error e, _ -> Error e
+  | Ok _, None -> Error ("unknown frame_model " ^ plan.frame_model)
+  | Ok search, Some model ->
+      let steps = make ~log ~reset_mode ~walk ~from_last ~party ~started_at in
+      Id.run steps search model ~advances ~max_rare_candies:pond_rare_candies

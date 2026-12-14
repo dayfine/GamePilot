@@ -82,7 +82,11 @@ let test_presses () =
       ()
   | _ -> check "pickup lead" false
 
-let fake ?(egg = true) ~hatches ~shiny_on calls =
+(* [seeds] says, attempt by attempt, what the pickup's seed ID gives (the
+   target 0xBEF4 when the list runs out). *)
+let pickup_seed = 0xBEF4
+
+let fake ?(egg = true) ?(seeds = []) ~hatches ~shiny_on calls =
   let attempt = ref 0 in
   ({
      prepare = (fun () -> true);
@@ -94,6 +98,14 @@ let fake ?(egg = true) ~hatches ~shiny_on calls =
        (fun () ->
          incr attempt;
          calls := "collect" :: !calls);
+     pickup_seed =
+       (fun ~party ->
+         calls := Printf.sprintf "pond %d" party :: !calls;
+         Option.value
+           (List.nth_opt seeds (!attempt - 1))
+           ~default:(Ok (Egg_seed_id.Seed pickup_seed)));
+     pickup_target_seed = pickup_seed;
+     return_to_man = (fun () -> calls := "man" :: !calls);
      egg_slot = (fun () -> if egg then Some 3 else None);
      hatch_on_lap =
        (fun steps ->
@@ -134,8 +146,18 @@ let test_run () =
   check "shiny on 2" (r.end_ = Egg_rng.Shiny && r.attempts = 2);
   check "egg's slot 3, hatched on the lap"
     (List.rev !calls
-    = [ "collect"; "lap 6000"; "summary 3"; "collect"; "lap 6000"; "summary 3" ]
-    );
+    = [
+        "collect";
+        "pond 2";
+        "man";
+        "lap 6000";
+        "summary 3";
+        "collect";
+        "pond 2";
+        "man";
+        "lap 6000";
+        "summary 3";
+      ]);
   let calls = ref [] in
   let r =
     Egg_rng.run
@@ -143,7 +165,39 @@ let test_run () =
       (plan Pickup 3) ~party:2
   in
   check "no egg after the YES: stop at once, no ride"
-    (r.end_ = Egg_rng.No_egg && r.attempts = 1 && !calls = [ "collect" ]);
+    (r.end_ = Egg_rng.No_egg && r.attempts = 1
+    && List.rev !calls = [ "collect"; "pond 2"; "man" ]);
+  let calls = ref [] in
+  let seeds = [ Ok (Egg_seed_id.Seed 0x1234); Ok (Egg_seed_id.Retry "x") ] in
+  let r =
+    Egg_rng.run
+      (fake ~seeds ~hatches:true ~shiny_on:3 calls)
+      (plan Pickup 5) ~party:2
+  in
+  check "wrong seed and failed catch reset, the third hatches"
+    (r.end_ = Egg_rng.Shiny && r.attempts = 3
+    && List.length (List.filter (( = ) "man") !calls) = 1);
+  let seeds = List.init 5 (fun _ -> Ok Egg_seed_id.No_match) in
+  let r =
+    Egg_rng.run
+      (fake ~seeds ~hatches:true ~shiny_on:9 (ref []))
+      (plan Pickup 9) ~party:2
+  in
+  check "five empty searches stop"
+    (r.end_ = Egg_rng.Seed_id_failed && r.attempts = 5);
+  let seeds = [ Ok Egg_seed_id.Shiny ] in
+  let r =
+    Egg_rng.run
+      (fake ~seeds ~hatches:true ~shiny_on:9 (ref []))
+      (plan Pickup 9) ~party:2
+  in
+  check "a pond shiny stops" (r.end_ = Egg_rng.Pond_shiny);
+  let r =
+    Egg_rng.run
+      (fake ~seeds:[ Error "no battle" ] ~hatches:true ~shiny_on:9 (ref []))
+      (plan Pickup 9) ~party:2
+  in
+  check "a seed-ID error stops" (r.end_ = Egg_rng.Seed_id_failed);
   let r =
     Egg_rng.run
       (fake ~hatches:true ~shiny_on:0 (ref []))
@@ -168,9 +222,9 @@ let test_run () =
   let r =
     Egg_rng.run
       (fake ~hatches:true ~shiny_on:1 (ref []))
-      (plan Pickup 3) ~party:6
+      (plan Pickup 3) ~party:5
   in
-  check "party full" (r.end_ = Egg_rng.Party_full);
+  check "no room for the egg and the catch" (r.end_ = Egg_rng.Party_full);
   let hatch = { (plan Egg_rng_plan.Hatch 1) with hatch_steps = 7000 } in
   let calls = ref [] in
   let r =

@@ -123,26 +123,6 @@ let save ~log () =
   Result.map_error Pokemon_engine.Failure.cause_to_string
     (Game_save.save_game ~log ())
 
-(* The fork's MAX_RARE_CANDIES is an option, 0 by default; the pond's
-   seed ID here may use this many. *)
-let pond_rare_candies = 5
-
-let identify ~log ~reset_mode ~party ~started_at (plan : Egg_rng_plan.plan)
-    (target : Egg_rng_plan.target) () =
-  match
-    ( Egg_seed_id_steps.search ~log plan ~target_seed:target.egg.held.seed,
-      Wild_rng_plan.find_frame_model plan.frame_model )
-  with
-  | Error e, _ -> Error e
-  | Ok _, None -> Error ("unknown frame_model " ^ plan.frame_model)
-  | Ok search, Some model ->
-      let steps =
-        Egg_seed_id_steps.make ~log ~reset_mode
-          ~walk:Egg_pond_walk.daycare_to_pond ~from_last:0 ~party ~started_at
-      in
-      Id.run steps search model ~advances:target.egg.held.advance
-        ~max_rare_candies:pond_rare_candies
-
 let live_game_steps ~log ~reset_mode ~party (plan : Egg_rng_plan.plan)
     (target : Egg_rng_plan.target) =
   let t = target.held_timings in
@@ -157,9 +137,10 @@ let live_game_steps ~log ~reset_mode ~party (plan : Egg_rng_plan.plan)
     reset_and_leave;
     egg_waiting;
     identify_seed =
-      identify ~log ~reset_mode ~party
+      Egg_seed_id_steps.identify ~log ~reset_mode
+        ~walk:Egg_pond_walk.daycare_to_pond ~from_last:0 ~party
         ~started_at:(fun () -> !started)
-        plan target;
+        plan ~seed:target.egg.held.seed ~advances:target.egg.held.advance;
     return_to_man = Egg_pond_walk.return_to_man ~log;
     save = save ~log;
     log;

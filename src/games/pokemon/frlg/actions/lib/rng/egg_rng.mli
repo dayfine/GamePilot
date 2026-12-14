@@ -3,9 +3,9 @@
     steps (on our own wall-stopped route, {!Daycare_step_route}), the held phase
     ({!Egg_held_phase}), and the man's egg at the pickup advance, hatched and
     checked on Summary. The held phase identifies its seed at the pond
-    ({!Egg_seed_id}). Not ported yet: the egg-stat refinement that confirms a
-    held hit, so the held phase cannot commit yet, and a pickup miss only
-    resets. No Rock Smash. *)
+    ({!Egg_seed_id}), and so does each pickup before its hatch. Not ported yet:
+    the egg-stat refinement that confirms a held hit, so the held phase cannot
+    commit yet, and a pickup miss only resets. No Rock Smash. *)
 
 type game_steps = {
   prepare : unit -> bool;
@@ -17,6 +17,12 @@ type game_steps = {
           that many strong before the pond catch. *)
   collect_egg : unit -> unit;
       (** Resets, times the talk that takes the egg, ends the man's lines. *)
+  pickup_seed : party:int -> (Egg_seed_id.outcome, string) result;
+      (** From the man to the pond, the seed ID there
+          ({!Egg_seed_id_steps.identify}), the catch after [party] and the egg.
+      *)
+  pickup_target_seed : int;  (** The pickup seed the seed ID must show. *)
+  return_to_man : unit -> unit;  (** {!Egg_pond_walk.return_to_man}. *)
   egg_slot : unit -> int option;
       (** The first party slot (1-based) whose summary shows an egg
           ({!Party_species.egg}). *)
@@ -47,8 +53,10 @@ type end_ =
   | No_egg
       (** No egg in the party: at the hatch phase's start, or right after a
           pickup's YES (the held step made none). *)
-  | Pond_shiny
-      (** The held phase's pond Pokémon was shiny: left to a person. *)
+  | Pond_shiny  (** A pond Pokémon was shiny: left to a person. *)
+  | Seed_id_failed
+      (** A pickup's seed ID stopped (no battle, Sweet Scent failed), or five in
+          a row matched nothing. *)
 
 type outcome = { end_ : end_; attempts : int }
 (** How the run ended, after how many attempts. *)
@@ -67,10 +75,9 @@ val live_game_steps :
     hatch. *)
 
 val run : game_steps -> Egg_rng_plan.plan -> party:int -> outcome
-(** The prep's 254 steps; the held phase ({!Egg_held_phase.run}, its resets
-    capped by the plan's attempts); a pickup or hatch: the party's egg
-    ({!No_egg} without one), the lap's hatch ride, the summary. [party] only
-    refuses a full party. *)
+(** The phase the plan names: the prep's steps, the held phase, a pickup (the
+    egg, its pond seed ID, back to the man, the hatch) or a hatch. [party],
+    before the egg, refuses a pickup with no room for the egg and a catch. *)
 
 val failure_code : end_ -> string option
 (** [None] for {!Prepared}, {!Held_made}, {!Shiny} and {!Hatched}; a short code

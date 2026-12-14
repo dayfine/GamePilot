@@ -31,3 +31,22 @@ val make :
     the end, the battle (a shiny intro handed over), the catch, and slot
     [party + 1]'s Summary. [started_at]: the clock as the blind presses ended.
 *)
+
+val pond_rare_candies : int
+(** 5: the Rare Candies one seed ID may use (the fork's [MAX_RARE_CANDIES]
+    option, 0 by default there). *)
+
+val identify :
+  log:(string -> unit) ->
+  reset_mode:Rng_reset.mode ->
+  walk:Egg_pond_walk.leg list ->
+  from_last:int ->
+  party:int ->
+  started_at:(unit -> float) ->
+  Egg_rng_plan.plan ->
+  seed:int ->
+  advances:int ->
+  unit ->
+  (Egg_seed_id.outcome, string) result
+(** {!Egg_seed_id.run} with {!make} and {!search} around [seed], the side's
+    target [advances], and {!pond_rare_candies}. *)

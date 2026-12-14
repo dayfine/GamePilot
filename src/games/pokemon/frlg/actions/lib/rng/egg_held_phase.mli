@@ -76,10 +76,6 @@ val run :
     {!max_failed_searches} searches in a row match nothing, and when a seed is
     found without a commit: the check after it is not ported. *)
 
-val pond_rare_candies : int
-(** 5: the Rare Candies one pond seed ID may use (the fork's [MAX_RARE_CANDIES]
-    option, 0 by default there). *)
-
 val live_game_steps :
   log:(string -> unit) ->
   reset_mode:Rng_reset.mode ->
