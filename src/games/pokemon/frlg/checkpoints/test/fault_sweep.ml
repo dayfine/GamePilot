@@ -65,6 +65,7 @@ type counts = {
           left by a step up to a wall. *)
   warp_steps : int;
   turn_taps : int;
+  extra : Extra_faults.extra_counts;
 }
 
 (* The faults of a walk that keeps its steps in [steps], latest first. *)
@@ -220,6 +221,18 @@ let classes =
     wild_battles ~shows_map:true ~seen_late_ms:video_lag_ms
       ~every:late_sample_every "wild battle, flash seen late" Sim.Wild_battle;
     after_hold_to_wall;
+    {
+      name = Extra_faults.map_seam_class_name;
+      expect = Same;
+      shows_map = true;
+      variants = (fun c -> Extra_faults.map_seam_variants c.extra);
+    };
+    {
+      name = Extra_faults.door_overshoot_class_name;
+      expect = Same;
+      shows_map = false;
+      variants = (fun c -> Extra_faults.door_overshoot_variants c.extra);
+    };
   ]
 
 let passes expect ~clean outcome =
@@ -245,7 +258,9 @@ let clean_walk (planned : Sim_walk.planned) =
       before_wall = wild_before_wall planned.world steps;
       warp_steps = sim.warp_steps;
       turn_taps = sim.turn_taps;
-    } )
+      extra = Extra_faults.collect planned sim;
+    },
+    steps )
 
 let sweep_line ~clean counts planned fault =
   let variants = fault.variants counts in
@@ -269,29 +284,39 @@ let sweep_line ~clean counts planned fault =
     (fault.name, List.length variants, List.length failures) )
 
 (* The clean walk's outcome of a route planned as [planned], the sweep's lines
-   for each class with variants, and per class its variants and failures. *)
+   for each class with variants, per-class tallies, and clean-walk steps. *)
 let sweep planned =
-  let clean, counts = clean_walk planned in
+  let clean, counts, steps = clean_walk planned in
   match clean with
   | Sim_walk.Walked _ ->
       let lines = List.map (sweep_line ~clean counts planned) classes in
-      List.filter_map
-        (fun (line, (_, n, _)) -> if n > 0 then Some line else None)
-        lines
-      |> fun shown -> (clean, shown, List.map snd lines)
-  | _ -> (clean, [], [])
+      let shown =
+        List.filter_map
+          (fun (line, (_, n, _)) -> if n > 0 then Some line else None)
+          lines
+      in
+      let sight_line, sight_tally =
+        Trainer_sight_check.sweep_entry planned steps
+      in
+      let shown = shown @ Option.to_list sight_line in
+      (clean, shown, List.map snd lines @ [ sight_tally ], steps)
+  | _ -> (clean, [], [], steps)
+
+let all_class_names =
+  List.map (fun (c : fault_class) -> c.name) classes
+  @ [ Trainer_sight_check.class_name; Repel_budget.class_name ]
 
 (* Per class over every route swept: variants, failures, routes failing. *)
 let totals tallies =
   List.map
-    (fun (c : fault_class) ->
+    (fun name ->
       let mine =
         List.filter_map
-          (fun (name, n, k) -> if name = c.name then Some (n, k) else None)
+          (fun (n_name, n, k) -> if n_name = name then Some (n, k) else None)
           tallies
       in
       let sum f = List.fold_left (fun acc x -> acc + f x) 0 mine in
-      Printf.sprintf "== %s: %d variants, %d fail, on %d route events" c.name
+      Printf.sprintf "== %s: %d variants, %d fail, on %d route events" name
         (sum fst) (sum snd)
         (List.length (List.filter (fun (_, k) -> k > 0) mine)))
-    classes
+    all_class_names

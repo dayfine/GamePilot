@@ -379,10 +379,23 @@
   gamepilot.frlg_checkpoints
   frlg_overworld_fixtures))
 
+(library
+ (name frlg_walk_sweep)
+ (wrapped false)
+ (modules sim_walk extra_faults repel_budget trainer_sight_check fault_sweep)
+ (libraries
+  gamepilot.grid_geometry
+  gamepilot.grid_maps
+  gamepilot.grid_planning
+  gamepilot.pokemon_engine
+  gamepilot.frlg_overworld
+  frlg_overworld_fixtures))
+
 (executable
  (name walk_plans)
- (modules sim_walk fault_sweep walk_plans)
+ (modules walk_plans)
  (libraries
+  frlg_walk_sweep
   gamepilot.json_field
   gamepilot.frlg_actions
   gamepilot.grid_geometry
@@ -391,6 +404,25 @@
   gamepilot.pokemon_engine
   gamepilot.frlg_overworld
   gamepilot.frlg_checkpoints
+  frlg_overworld_fixtures))
+
+(test
+ (name test_fault_checks)
+ (modules test_fault_checks)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  frlg_walk_sweep
+  gamepilot.grid_geometry
+  gamepilot.grid_maps
+  gamepilot.grid_planning
+  gamepilot.pokemon_engine
+  gamepilot.frlg_overworld
   frlg_overworld_fixtures))
 
 ; walk_plans reads PokemonSimulation's maps, outside this dune project:

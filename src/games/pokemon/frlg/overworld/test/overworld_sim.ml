@@ -51,6 +51,10 @@ type faults = G.faults = {
   late_fade_ms : int;
   fade_in_ms : int;
   battle_seen_late_ms : int;
+  connection_stall_tiles :
+    int -> Connected_maps.place Grid_planning.Leg.step -> int;
+  overshoots_turn_tap : int -> bool;
+  extra_step_on_hold : int -> bool;
 }
 
 let no_faults = G.no_faults
@@ -134,6 +138,8 @@ type ('world, 'screen) sim = ('world, 'screen) G.t = {
   mutable warp_steps : int;
   mutable warps : int;
   mutable turn_taps : int;
+  mutable connection_steps : int;
+  mutable holds : int;
   mutable notes : string list;
   mutable violations : string list;
 }

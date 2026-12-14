@@ -166,6 +166,33 @@ let faults =
           [ press Wire.Down 667; wait 1500; press Wire.Down 400 ]
       in
       assert_that sim.place (at "PalletTown" (6, 8)) );
+    ( "a connection stall leaves the player two tiles short" >:: fun _ ->
+      let clean =
+        after ~facing:North (pallet 12 2) [ press ~b:true Wire.Up 1000 ]
+      in
+      let faults =
+        { Sim.no_faults with connection_stall_tiles = (fun _ _ -> 2) }
+      in
+      let stalled =
+        after ~faults ~facing:North (pallet 12 2) [ press ~b:true Wire.Up 1000 ]
+      in
+      assert_that stalled.steps (count (clean.steps - 2)) );
+    ( "an overshot turn tap steps through a walk_into door" >:: fun _ ->
+      let faults =
+        { Sim.no_faults with overshoots_turn_tap = (fun n -> n = 1) }
+      in
+      let sim = after ~faults ~facing:South (pallet 6 8) [ press Wire.Up 40 ] in
+      assert_that sim.warps (count 1);
+      assert_that sim.place (at "PalletTown_PlayersHouse_1F" (4, 8)) );
+    ( "an extra step on a hold steps through a walk_into door" >:: fun _ ->
+      let faults =
+        { Sim.no_faults with extra_step_on_hold = (fun n -> n = 1) }
+      in
+      let sim =
+        after ~faults ~facing:North (pallet 6 10) [ press Wire.Up 400 ]
+      in
+      assert_that sim.warps (count 1);
+      assert_that sim.place (at "PalletTown_PlayersHouse_1F" (4, 8)) );
   ]
 
 (* Walks the planned legs from [from] facing [facing] to [goal] on the sim. *)
