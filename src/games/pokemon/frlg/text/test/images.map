@@ -457,3 +457,16 @@ mart_quantity switch shift=bright110 src/games/pokemon/frlg/readers/test/images/
 mart_quantity switch shift=grey10 src/games/pokemon/frlg/readers/test/images/switch/mart-20261210/retro-mail-20261124-000292.jpg|switch_lab/mart-20261210/grey10/retro-mail-20261124-000292.jpg
 mart_quantity switch shift=rplus12 src/games/pokemon/frlg/readers/test/images/switch/mart-20261210/retro-mail-20261124-000292.jpg|switch_lab/mart-20261210/rplus12/retro-mail-20261124-000292.jpg
 mart_quantity switch shift=bminus12 src/games/pokemon/frlg/readers/test/images/switch/mart-20261210/retro-mail-20261124-000292.jpg|switch_lab/mart-20261210/bminus12/retro-mail-20261124-000292.jpg
+summary_nature switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-summary-20261213/hatched-squirtle-h06.jpg|switch_lab/hatched-squirtle-h06.jpg
+summary_nature switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-summary-20261213/hatched-squirtle-h07.jpg|switch_lab/hatched-squirtle-h07.jpg
+summary_nature switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-summary-20261213/00i-egg-untimed-testing-3-000604.jpg|switch_lab/egg-summary-000604.jpg
+summary_gender switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-summary-20261213/hatched-squirtle-h06.jpg|switch_lab/hatched-squirtle-h06.jpg
+summary_gender switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-summary-20261213/00i-egg-untimed-testing-3-000604.jpg|switch_lab/egg-summary-000604.jpg
+summary_hp switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-summary-20261213/hatched-squirtle-h07.jpg|switch_lab/hatched-squirtle-h07.jpg
+summary_hp switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-summary-20261213/hatched-squirtle-h06.jpg|switch_lab/hatched-squirtle-h06.jpg
+summary_stat switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-summary-20261213/hatched-squirtle-h07.jpg|switch_lab/hatched-squirtle-h07.jpg
+summary_stat switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-summary-20261213/hatched-squirtle-h06.jpg|switch_lab/hatched-squirtle-h06.jpg
+summary_nature switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-summary-20261213/00i-egg-untimed-testing-3-000607.jpg|switch_lab/egg-summary-000607.jpg
+summary_gender switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-summary-20261213/00i-egg-untimed-testing-3-000607.jpg|switch_lab/egg-summary-000607.jpg
+summary_hp switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-summary-20261213/00i-egg-untimed-testing-3-000607.jpg|switch_lab/egg-summary-000607.jpg
+summary_stat switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-summary-20261213/00i-egg-untimed-testing-3-000607.jpg|switch_lab/egg-summary-000607.jpg

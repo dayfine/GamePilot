@@ -26,6 +26,9 @@ set -eu
 
 CLT=${COMMANDLINETESTS_DIR:-$HOME/Projects/CommandLineTests}
 KEEP_BEST=${KEEP_BEST:-4}
+# Screens whose test runs Summary_stats' own readers, which wait for every
+# candidate's probe: their fixtures keep them all.
+KEEP_ALL="summary_nature summary_hp summary_stat summary_gender"
 HERE=$(cd "$(dirname "$0")" && pwd)
 SRC=$(cd "$HERE/../../../../.." && pwd)
 REPO=$(cd "$SRC/.." && pwd)
@@ -37,7 +40,7 @@ trap 'rm -rf "$WORK"' EXIT
 
 (cd "$SRC" && dune exec games/pokemon/frlg/text/test/write_text_probe_spec.exe -- "$WORK")
 
-# Keeps each line's best candidates (lowest score) on every image.
+# Keeps each line's $1 best candidates (lowest score) on every image.
 keep_best() {
   python3 -c '
 import json, sys
@@ -45,12 +48,15 @@ keep = int(sys.argv[1])
 for text in sys.stdin:
     image = json.loads(text)
     by_line = {}
+    # A probe with no score (a colour count) is kept whole.
+    unscored = {p for p, r in image["probes"].items() if "score" not in r}
     for probe, result in image["probes"].items():
-        by_line.setdefault(probe.split("/", 1)[0], []).append((result["score"], probe))
-    best = {p for scored in by_line.values() for _, p in sorted(scored)[:keep]}
+        if probe not in unscored:
+            by_line.setdefault(probe.split("/", 1)[0], []).append((result["score"], probe))
+    best = unscored | {p for scored in by_line.values() for _, p in sorted(scored)[:keep]}
     image["probes"] = {p: r for p, r in image["probes"].items() if p in best}
     print(json.dumps(image, ensure_ascii=False, separators=(",", ":")))
-' "$KEEP_BEST"
+' "$1"
 }
 
 # Probes one screen's images of one backend, in map order.
@@ -80,10 +86,12 @@ probe() {
     set --
   fi
   # shellcheck disable=SC2086
-  (cd "$WORK/images" && "$PROBE_IMAGES" --spec "$WORK/$screen.json" "$@" $images) | keep_best
+  keep=$KEEP_BEST
+  case " $KEEP_ALL " in *" $screen "*) keep=1000 ;; esac
+  (cd "$WORK/images" && "$PROBE_IMAGES" --spec "$WORK/$screen.json" "$@" $images) | keep_best "$keep"
 }
 
-SCREENS=${*:-bag_items bag_key_items tm_case hm_case summary_moves summary_species member_menu battle_opening battle_prompt bag_counts berry_pouch_numbers summary_level mail_editor start_menu card_numbers pc_message dialog hatch_message player_pc_menu pokedex_list pokedex_numbers naming_entry box_title item_pc item_pc_counts item_pc_quantity mart_money mart_quantity}
+SCREENS=${*:-bag_items bag_key_items tm_case hm_case summary_moves summary_species member_menu battle_opening battle_prompt bag_counts berry_pouch_numbers summary_level mail_editor start_menu card_numbers pc_message dialog hatch_message player_pc_menu pokedex_list pokedex_numbers naming_entry box_title item_pc item_pc_counts item_pc_quantity mart_money mart_quantity summary_nature summary_hp summary_stat summary_gender}
 for screen in $SCREENS; do
   {
     probe "$screen" switch

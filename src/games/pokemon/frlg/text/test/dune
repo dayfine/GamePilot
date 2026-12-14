@@ -32,7 +32,7 @@
  (name test_summary_stats)
  (modules test_summary_stats)
  (deps
-  (glob_files fixtures/summary_*_switch.probes.jsonl)
+  (glob_files fixtures/summary_*.probes.jsonl)
   ../../assets/font_latin_normal.glyphs)
  (libraries
   gamepilot.wire

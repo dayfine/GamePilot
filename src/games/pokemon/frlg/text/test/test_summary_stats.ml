@@ -119,7 +119,67 @@ let test_gender_classification () =
   check_eq ~show:show_gender_opt "genderless" (Some Genderless)
     (Summary_stats.gender_of_measurements (frame ~female:0.0 ~male:0.0))
 
+(* The hatched Squirtle of run 2026-12-13-00k-egg-hatch-testing-1 (h06: info
+   page, IMPISH, male, Lv5; h07: skills page, 20/11/13/9/12/10), a party
+   Pidgeotto's info page (male), and the egg's info page, which shows
+   no nature, gender or stats. Fixtures by regen_fixtures.sh (summary_nature,
+   summary_gender, summary_hp, summary_stat). *)
+let image_probes image =
+  List.concat_map
+    (fun screen ->
+      Image_probe_fixtures.read_image_probes
+        ("fixtures/" ^ screen ^ ".probes.jsonl")
+      |> List.concat_map (fun (i, probes) -> if i = image then probes else []))
+    [ "summary_nature"; "summary_gender"; "summary_hp"; "summary_stat" ]
+
+let show_stats_opt = function
+  | None -> "None"
+  | Some (s : Summary_stats.stats) ->
+      Printf.sprintf "%d/%d/%d/%d/%d/%d" s.hp s.atk s.def s.spa s.spd s.spe
+
+let read_page1 image =
+  with_frame (image_probes image) (fun () ->
+      (Summary_stats.read_nature glyphs, Summary_stats.read_gender ()))
+
+let read_page2 image =
+  with_frame (image_probes image) (fun () -> Summary_stats.read_stats glyphs)
+
+let test_hatched_egg () =
+  let nature, gender = read_page1 "switch_lab/hatched-squirtle-h06.jpg" in
+  check_eq ~show:show_int_opt "h06 nature (Impish=8)" (Some 8) nature;
+  check_eq ~show:show_gender_opt "h06 gender" (Some Male) gender;
+  check_eq ~show:show_stats_opt "h07 stats"
+    (Some
+       {
+         Summary_stats.hp = 20;
+         atk = 11;
+         def = 13;
+         spa = 9;
+         spd = 12;
+         spe = 10;
+       })
+    (read_page2 "switch_lab/hatched-squirtle-h07.jpg");
+  (* A run's 640-wide frame: JOLLY scores 0.0203, just past the 0.02 the
+     live reader allows on full-size frames, so only its gender is checked. *)
+  let _, gender = read_page1 "switch_lab/egg-summary-000604.jpg" in
+  check_eq ~show:show_gender_opt "Pidgeotto gender" (Some Male) gender
+
+(* Wrong pages read nothing: the egg's memo is no nature, and neither the egg
+   nor an info page shows stats. *)
+let test_not_shown () =
+  let nature, gender = read_page1 "switch_lab/egg-summary-000607.jpg" in
+  check_eq ~show:show_int_opt "egg nature" None nature;
+  check_eq ~show:show_gender_opt "egg gender" (Some Genderless) gender;
+  check_eq ~show:show_stats_opt "egg stats" None
+    (read_page2 "switch_lab/egg-summary-000607.jpg");
+  check_eq ~show:show_stats_opt "h06 stats" None
+    (read_page2 "switch_lab/hatched-squirtle-h06.jpg");
+  check_eq ~show:show_int_opt "h07 nature" None
+    (fst (read_page1 "switch_lab/hatched-squirtle-h07.jpg"))
+
 let () =
+  test_hatched_egg ();
+  test_not_shown ();
   test_switch_page1 ();
   test_switch_page2 ();
   test_gender_classification ();

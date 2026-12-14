@@ -1,0 +1,3 @@
+{"image":"switch_lab/hatched-squirtle-h06.jpg","probes":{"summary.gender.female":{"fraction":0.0,"kind":"core.color_count@1","mean":null},"summary.gender.male":{"fraction":0.159083,"kind":"core.color_count@1","mean":[53.84,82.74,216.39]}}}
+{"image":"switch_lab/egg-summary-000604.jpg","probes":{"summary.gender.female":{"fraction":0.0,"kind":"core.color_count@1","mean":null},"summary.gender.male":{"fraction":0.145833,"kind":"core.color_count@1","mean":[69.49,94.98,204.09]}}}
+{"image":"switch_lab/egg-summary-000607.jpg","probes":{"summary.gender.female":{"fraction":0.0,"kind":"core.color_count@1","mean":null},"summary.gender.male":{"fraction":0.0,"kind":"core.color_count@1","mean":null}}}
