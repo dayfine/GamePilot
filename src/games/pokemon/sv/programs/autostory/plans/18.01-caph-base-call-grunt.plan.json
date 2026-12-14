@@ -1,0 +1,163 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own after the fork's checkpoint 80 (beat_team_star_fighting1): recorded by hand through padbridge on console A (Scarlet, 2026-12-12)",
+    "notes": "From North Province (Area Two)'s Pokecenter pad walks toward the Caph Squad's base into Cassiopeia's call and the scene after it, which leaves the player facing the base; walks straight on to the gate pressing A until its talk, then the gate grunt's battle. Not run yet."
+  },
+  "checkpoint": {
+    "id": "18.01-caph-base-call-grunt",
+    "title": "Caph base: the call and the gate grunt",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a battle that began as the save loaded is fought first",
+        "args": {}
+      },
+      {
+        "id": "walk_to_call_1",
+        "kind": "walk",
+        "args": {
+          "by": "on_foot",
+          "wild": "flee",
+          "timed_sticks": [
+            [0.0, 0.0, 568],
+            [0.1, 0.2, 15],
+            [0.1, 0.25, 17],
+            [0.1, 0.3, 16],
+            [0.1, 0.35, 14],
+            [0.15, 0.4, 17],
+            [0.15, 0.4, 0.25, -0.25, 17],
+            [0.15, 0.45, 0.5, -0.6, 16],
+            [0.15, 0.45, 0.7, -0.85, 16],
+            [0.15, 0.5, 0.85, -1.0, 16],
+            [0.2, 0.5, 1.0, -1.0, 16],
+            [0.2, 0.55, 1.0, -1.0, 79],
+            [0.2, 0.55, 0.9, -1.0, 17],
+            [0.2, 0.5, 0.5, -0.7, 16],
+            [0.2, 0.5, 0.2, -0.35, 15],
+            [0.2, 0.5, 17],
+            [0.15, 0.45, 110],
+            [0.15, 0.55, 19],
+            [0.15, 0.65, 15],
+            [0.15, 0.85, 16],
+            [0.15, 1.0, 80],
+            [0.1, 1.0, 16],
+            [0.05, 1.0, 15],
+            [0.0, 1.0, 17],
+            [-0.05, 1.0, 240],
+            [-0.1, 1.0, 31],
+            [-0.15, 1.0, 33],
+            [-0.2, 1.0, 208],
+            [-0.2, 1.0, 160, "dash"],
+            [-0.2, 1.0, 63],
+            [-0.15, 1.0, 81],
+            [-0.2, 1.0, 64],
+            [-0.25, 1.0, 591],
+            [-0.2, 1.0, 81],
+            [-0.15, 1.0, 304],
+            [-0.1, 1.0, 31],
+            [-0.05, 1.0, 17],
+            [0.0, 1.0, 48],
+            [0.05, 1.0, 223],
+            [0.0, 1.0, 96],
+            [-0.05, 1.0, 225],
+            [-0.1, 1.0, 560],
+            [-0.05, 1.0, 48],
+            [0.0, 1.0, 32],
+            [0.05, 1.0, 64],
+            [0.05, 0.5, 16],
+            [0.0, 0.0, 1232],
+            [0.0, 0.0, 144, "jump"],
+            [0.0, 0.0, 112],
+            [0.0, 0.0, 96, "jump"],
+            [0.0, 0.0, 740]
+          ],
+          "end": "dialog"
+        },
+        "why": "the hand drive replayed: on foot from the pad toward the base until Cassiopeia's call starts"
+      },
+      {
+        "id": "call_to_question",
+        "kind": "mash_until_prompt",
+        "why": "A through Cassiopeia's call and Clive's arrival to his question's choices"
+      },
+      {
+        "id": "answer_question",
+        "kind": "press_button",
+        "why": "the top answer to Clive's question",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 1500
+        }
+      },
+      {
+        "id": "scene_to_overworld",
+        "kind": "mash_until_overworld",
+        "why": "B through the rest of the scene: A in the overworld after it opens menus",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "face_gate",
+        "kind": "walk",
+        "why": "the camera the scene leaves facing the gate (126 deg, read off a run's compass): a wild battle on the way turns it, and the walk below is camera-relative",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [126, 0]
+          ]
+        }
+      },
+      {
+        "id": "walk_toward_gate",
+        "kind": "walk",
+        "why": "most of the way to the gate on foot without A: A-spam stops at item sparkles and the party panel and runs out of time",
+        "args": {
+          "by": "on_foot",
+          "wild": "flee",
+          "sticks": [
+            [0, 1, 4000]
+          ]
+        }
+      },
+      {
+        "id": "walk_to_gate",
+        "kind": "walk",
+        "why": "the scene leaves the player facing the base's gate: straight on pressing A until its talk",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "grunt_battle",
+        "kind": "trainer_battle",
+        "why": "A through the gate's talk and its question, then the grunt's battle",
+        "args": {
+          "confirm_intro": true
+        }
+      },
+      {
+        "id": "after_grunt",
+        "kind": "mash_until_overworld",
+        "why": "the grunt's talk after the battle",
+        "args": {}
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in front of the gate; a wild battle that began there is fought"
+      }
+    ]
+  }
+}
