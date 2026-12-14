@@ -33,8 +33,11 @@ type plan = {
       (** The prep's steps ({!Daycare_step_route.prep_steps} unless the plan
           says; more checks that an egg comes at all, untimed). *)
   prep_repel : bool;
-      (** A Max Repel used before the prep's route, its end watched for: it
+      (** A Max Repel used before the prep's route: the leg its end shows on
           measures the route's count. *)
+  after_prep : bool;
+      (** The prep starts at its own end (an earlier prep's save): it rides on,
+          {!Daycare_step_route.route_on}. *)
 }
 (** Decoded arguments for one ["egg_rng"] action. *)
 
@@ -45,6 +48,11 @@ type target = {
 }
 (** The shiny egg aimed at and each phase's waits. *)
 
+val prep_route :
+  after_prep:bool -> steps:int -> (Daycare_step_route.move list, string) result
+(** The prep's moves: {!Daycare_step_route.route}, or [route_on] after a prep.
+*)
+
 val decode :
   ?options:Run_options.t ->
   ?fallback:Wild_rng_plan.trainer_ids ->
@@ -52,9 +60,9 @@ val decode :
   Json_field.obj ->
   (plan, Pokemon_engine.Failure.cause) result
 (** Decodes ["phase"] (["prep"], ["held"], ["pickup"]), ["compatibility"]
-    (default low), ["steps"] and ["repel"] (the prep's), ["held_advances"] and
-    ["pickup_advances"] ([[min, max]]), ["egg_species"], and IDs, seeds, offsets
-    and attempts as ["gift_rng"]. *)
+    (default low), ["steps"], ["repel"] and ["after_prep"] (the prep's),
+    ["held_advances"] and ["pickup_advances"] ([[min, max]]), ["egg_species"],
+    and IDs, seeds, offsets and attempts as ["gift_rng"]. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** The console's boot offset and seed shift. No learned in-game offset: the

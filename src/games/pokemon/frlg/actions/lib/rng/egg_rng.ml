@@ -20,24 +20,29 @@ type end_ =
 
 type outcome = { end_ : end_; attempts : int }
 
-(* The route's steps; with a Max Repel first, its end must show on the way. *)
-let prepare ~log (plan : P.plan) =
-  match Daycare_step_route.route ~steps:plan.prep_steps with
+let walk_moves ~log moves =
+  match
+    Daycare_step_route.walk_route
+      (Daycare_step_route.live_game_steps ~log)
+      moves
+  with
+  | Ok _ -> true
   | Error e ->
       log ("Egg RNG prep: " ^ e);
       false
-  | Ok moves -> (
+
+(* The route's steps; with a Max Repel first, the log names where its end
+   showed. *)
+let prepare ~log (plan : P.plan) =
+  match P.prep_route ~after_prep:plan.after_prep ~steps:plan.prep_steps with
+  | Error e ->
+      log ("Egg RNG prep: " ^ e);
+      false
+  | Ok moves ->
       if plan.prep_repel then (
         ignore (Roamer_repel.use ~log [ "max-repel" ] : string);
         Egg_presses.close_after_repel ());
-      let steps =
-        Daycare_step_route.live_game_steps ~log ~watch_box:plan.prep_repel
-      in
-      match Daycare_step_route.walk_route steps moves with
-      | Error e ->
-          log ("Egg RNG prep: " ^ e);
-          false
-      | Ok box -> (not plan.prep_repel) || Option.is_some box)
+      walk_moves ~log moves
 
 let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
     (target : P.target) =
@@ -106,8 +111,7 @@ let message r =
   match r.end_ with
   | Prepared -> "Egg RNG: the step route walked since the drop-off; save next."
   | Prep_failed ->
-      "Egg RNG: the step route went wrong, or the Max Repel's end never showed \
-       (see the log)."
+      "Egg RNG: the step route went wrong (see the log); the count is off."
   | Held_made -> "Egg RNG: held step taken (not verified); save next."
   | Shiny ->
       Printf.sprintf "Egg RNG: the egg hatched shiny (attempt %d)." r.attempts

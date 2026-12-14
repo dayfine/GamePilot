@@ -1,14 +1,10 @@
-(** The Day Care egg's step count on Four Island, walked as a fixed route whose
-    legs each end against a wall, so the count is exact with no Max Repel to
-    count it: from across the Day Care lady's counter out of the house, then on
-    the bike round a loop below the house. Tiles are pokefirered's
-    ([FourIsland_PokemonDayCare], [FourIsland]).
-
-    GamePilot's own: the fork's [daycare_steps]
-    ([PokemonFRLG/Programs/RngManipulation/PokemonFRLG_BlindNavigation.cpp])
-    paces in the house with timed holds and counts by a Max Repel's end. A Max
-    Repel used before the route still shows where its 250 steps end
-    ({!ride_report}), which measures the house's count. *)
+(** The Day Care egg's step count on Four Island: from across the Day Care
+    lady's counter out of the house, then on the bike round a loop below it,
+    every leg but one ended by a wall, so the count needs no Max Repel. Tiles
+    are pokefirered's ([FourIsland_PokemonDayCare], [FourIsland]). GamePilot's
+    own: the fork's [daycare_steps] (PokemonFRLG_BlindNavigation.cpp) paces in
+    the house and counts by a Max Repel's end; one used before this route shows
+    where its 250 steps end ({!ride_report}). *)
 
 open Grid_geometry
 
@@ -56,6 +52,11 @@ val route : steps:int -> (move list, string) result
 (** From across the counter: {!house_exit}, the bike, and {!ride_legs} for the
     rest of [steps]. 254 ends at (28, 23) facing south. *)
 
+val route_on : from:int -> steps:int -> (move list, string) result
+(** On the bike where {!route} for [from] steps ends: the rides on to [steps] in
+    all. From 254 to 2578: west 11 (the 255th step), the lap's end and 41 laps,
+    ten rolls, back at (9, 14). *)
+
 val steps : move list -> int
 (** The steps the moves count (the game's, as the Day Care counts them). *)
 
@@ -90,13 +91,13 @@ type game_steps = {
 }
 (** What {!walk_route} reads and does in the game. *)
 
-val walk_route : game_steps -> move list -> (ride_report option, string) result
-(** Each move in order, each logged with the steps before it; the first ride on
-    which a box showed, if any. Stops with an error, as the count would be
-    wrong, when the house is not left (the only leg not ended by a wall, east 2
-    onto the mat, was off) or SELECT does not mount the bike. *)
+val walk_route : game_steps -> move list -> (ride_report list, string) result
+(** Each move in order, logged; the rides a box showed on (the Pokemon Center's
+    sign after each north 2, a Max Repel's end). An error, the count being
+    wrong, when no door fade follows the taps onto the mat or SELECT does not
+    mount the bike. *)
 
-val live_game_steps : log:(string -> unit) -> watch_box:bool -> game_steps
+val live_game_steps : log:(string -> unit) -> game_steps
 (** The D-pad held for each leg (a wall leg past its last tile, a leg not to a
     wall a tap a tile), Down off the mat with the door's fade watched, SELECT;
-    with [watch_box], each ride raced against the dialog box. *)
+    each ride raced against a box, which B clears. *)

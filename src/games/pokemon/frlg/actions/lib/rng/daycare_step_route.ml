@@ -62,6 +62,18 @@ let route ~steps =
   |> Result.map (fun legs ->
          house_exit @ (Mount_bike :: List.map (fun l -> Ride l) legs))
 
+let rec drop n = function
+  | _ :: rest when n > 0 -> drop (n - 1) rest
+  | legs -> legs
+
+let route_on ~from ~steps =
+  let ( let* ) = Result.bind in
+  let* before = ride_legs (from - house_steps) in
+  let* all = ride_legs (steps - house_steps) in
+  if steps <= from then
+    Error (Printf.sprintf "%d steps is not past %d" steps from)
+  else Ok (List.map (fun l -> Ride l) (drop (List.length before) all))
+
 let ends_at start legs =
   List.fold_left
     (fun (x, y) leg ->
@@ -118,18 +130,18 @@ let move_name = function
   | Mount_bike -> "on the bike"
 
 let rec walk_moves g ~n ~seen = function
-  | [] -> Ok seen
+  | [] -> Ok (List.rev seen)
   | m :: rest -> (
       g.log (Printf.sprintf "Step route: %s, %d steps before." (move_name m) n);
       match do_move g ~steps_before:n m with
       | Error _ as e -> e
       | Ok box ->
-          let seen = if seen = None then box else seen in
+          let seen = Option.fold ~none:seen ~some:(fun b -> b :: seen) box in
           walk_moves g ~n:(n + move_steps m) ~seen rest)
 
 let walk_route g moves =
   g.log (Printf.sprintf "Step route: %d steps." (steps moves));
-  walk_moves g ~n:0 ~seen:None moves
+  walk_moves g ~n:0 ~seen:[] moves
 
 (* Live timings, in ms. A wall leg is held [wall_extra_tiles] past its last
    tile, plus a turn; the bike's tile time is stretched by half, as its speed
@@ -206,48 +218,47 @@ let bike_mount_ms = 1000
    timings. *)
 let bike_box_ms = 500
 
-let mount_bike () =
-  Effects.with_probes Frlg_readers.Dialog.probes (fun () ->
-      submit
-        [
-          M.hold ~hold_ms:bike_select_hold_ms ~cooldown_ms:bike_mount_ms
-            Wire.Select;
-        ];
-      match
-        Effects.await ~timeout_ms:bike_box_ms Frlg_readers.Dialog.dialog_up
-      with
-      | Holds _ -> false
-      | Timeout -> true)
+let select_mounts () =
+  submit
+    [
+      M.hold ~hold_ms:bike_select_hold_ms ~cooldown_ms:bike_mount_ms Wire.Select;
+    ];
+  Effects.await ~timeout_ms:bike_box_ms Frlg_readers.Dialog.dialog_up
+  = Effects.Timeout
 
+let mount_bike () = Effects.with_probes Frlg_readers.Dialog.probes select_mounts
 let ride_hold leg = [ wall_hold ~tile_ms:bike_tile_ms leg ]
 let after_roll = ride_hold roll_leg
 
+(* A box left up after a hold (the Pokemon Center's sign, read on a bump into
+   its wall) is cleared, or the next leg's hold would not move the player. *)
+let box_check_ms = 300
+
+let clear_late_box () =
+  match
+    Effects.await ~timeout_ms:box_check_ms Frlg_readers.Dialog.dialog_up
+  with
+  | Holds _ -> M.mash Wire.B box_clear_ms
+  | Timeout -> ()
+
 (* The leg raced against a box: once one shows, B clears it and the leg is held
    to its wall again. *)
-let watched_ride leg =
+let race_ride leg =
   let start = Effects.now () in
-  let raced =
-    Effects.with_probes Frlg_readers.Dialog.probes (fun () ->
-        Effects.race (ride_hold leg) ~stop:Frlg_readers.Dialog.dialog_up)
-  in
-  match raced with
-  | Effects.Finished _ -> None
+  match Effects.race (ride_hold leg) ~stop:Frlg_readers.Dialog.dialog_up with
+  | Effects.Finished _ ->
+      clear_late_box ();
+      None
   | Stopped _ ->
       let elapsed = Effects.now () -. start in
       let tiles_in = int_of_float elapsed / bike_tile_ms in
       M.mash Wire.B box_clear_ms;
       submit (ride_hold leg);
+      clear_late_box ();
       Some (min leg.tiles tiles_in)
 
-let live_game_steps ~log ~watch_box =
-  {
-    walk = live_walk;
-    leave_house;
-    mount_bike;
-    ride =
-      (if watch_box then watched_ride
-       else fun leg ->
-         submit (ride_hold leg);
-         None);
-    log;
-  }
+let ride leg =
+  Effects.with_probes Frlg_readers.Dialog.probes (fun () -> race_ride leg)
+
+let live_game_steps ~log =
+  { walk = live_walk; leave_house; mount_bike; ride; log }

@@ -65,6 +65,13 @@ let test_route () =
       check "mid-leg count refused" (Result.is_error (R.route ~steps:256));
       check "below the house refused" (Result.is_error (R.route ~steps:3));
       let laps = R.route ~steps:(5 + 53 + (45 * 56)) in
+      (match R.route_on ~from:R.prep_steps ~steps:2578 with
+      | Ok on ->
+          check "ride on: 2324" (R.steps on = 2578 - 254);
+          check "ride on from (28, 23) to the corner"
+            (R.ends_at (28, 23) (ride_legs on) = corner);
+          check "first leg west" ((List.hd (ride_legs on)).direction = West)
+      | Error e -> check e false);
       check "45 laps back at the corner"
         (match laps with
         | Ok m -> R.ends_at door (ride_legs m) = corner
@@ -107,11 +114,11 @@ let test_walk () =
   let box = R.walk_route (fake ~box_at:250 calls) moves in
   check "every move" (List.length !calls = List.length moves);
   (match box with
-  | Ok (Some { steps_before; leg; tiles_in }) ->
+  | Ok [ { steps_before; leg; tiles_in } ] ->
       check "box before its leg" (steps_before + tiles_in = 250);
       check "box on the last lap's south leg" (leg.direction = South)
   | _ -> check "box seen" false);
-  check "no box" (R.walk_route (fake ~box_at:0 (ref [])) moves = Ok None);
+  check "no box" (R.walk_route (fake ~box_at:0 (ref [])) moves = Ok []);
   let calls = ref [] in
   check "no door fade fails"
     (Result.is_error (R.walk_route (fake ~door:false ~box_at:0 calls) moves));

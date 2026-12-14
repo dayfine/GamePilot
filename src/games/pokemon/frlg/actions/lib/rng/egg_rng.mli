@@ -11,7 +11,8 @@
 type game_steps = {
   prepare : unit -> bool;
       (** The plan's steps on {!Daycare_step_route}, a Max Repel used first if
-          the plan says; [false] when that Repel's end never showed. *)
+          the plan says (the log names the leg its end showed on); [false] when
+          the route went wrong. *)
   make_held : unit -> unit;
       (** Resets, times the held step (left, on the bike at the step route's
           end), and rides on to the wall ({!Daycare_step_route.after_roll}). *)
