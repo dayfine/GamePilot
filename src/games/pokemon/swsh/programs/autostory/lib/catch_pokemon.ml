@@ -31,27 +31,12 @@ let fail state code message =
 
 let ball_only_policy ~max_balls : Catch_state.policy =
   {
-    status_setter = None;
-    fallback_status_setter = None;
-    status_tries = None;
-    setup = None;
-    heavy_chipper = None;
-    false_swiper = None;
-    wall = None;
+    Catch_state.default_policy with
     ball_name = "Poke Ball";
-    fallback_ball = None;
     max_balls;
     foe_hp_target = 1.0;
     foe_hp_rechip = 1.0;
-    reapply_status = false;
     max_turns = max_balls;
-    send_in_order = [];
-    heal_item = false;
-    medicines = [];
-    heal_reserve = None;
-    lasting_status_move = None;
-    revives = [];
-    chip_plan = None;
   }
 
 let observed_action_menu state =

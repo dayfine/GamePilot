@@ -26,11 +26,8 @@ let is_command = equal_to ~printer:show_command
    with False Swipe (move 1); [wall] puts Blastoise in slot 3. *)
 let pair_policy ?wall () : Catch_state.policy =
   {
+    Catch_state.default_policy with
     status_setter = Some { slot = 1; move_slot = 1; hp_floor = 0.35 };
-    fallback_status_setter = None;
-    status_tries = None;
-    setup = None;
-    heavy_chipper = None;
     false_swiper =
       Some { slot = 2; move_slot = 1; require_status = true; hp_floor = 0.35 };
     wall =
@@ -39,19 +36,9 @@ let pair_policy ?wall () : Catch_state.policy =
           { slot; heal_move_slot = None; hp_floor = 0.35 })
         wall;
     ball_name = "Luxury Ball";
-    fallback_ball = None;
-    max_balls = 60;
-    foe_hp_target = 0.15;
     foe_hp_rechip = 0.25;
     reapply_status = true;
-    max_turns = 80;
     send_in_order = [ 1; 2; 3 ];
-    heal_item = false;
-    medicines = [];
-    heal_reserve = None;
-    lasting_status_move = None;
-    revives = [];
-    chip_plan = None;
   }
 
 let state ~active_slot ~foe_hp foe_status : Catch_state.t =

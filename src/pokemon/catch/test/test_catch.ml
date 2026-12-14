@@ -73,79 +73,45 @@ let fake_game_steps events =
 
 let kyogre_policy : Catch_state.policy =
   {
+    Catch_state.default_policy with
     status_setter = Some { slot = 2; move_slot = 1; hp_floor = 0.35 };
-    setup = None;
-    heavy_chipper = None;
     false_swiper =
       Some { slot = 5; move_slot = 2; require_status = true; hp_floor = 0.40 };
     wall = Some { slot = 3; heal_move_slot = Some 4; hp_floor = 0.45 };
     ball_name = "Luxury Ball";
-    fallback_ball = None;
     max_balls = 50;
-    foe_hp_target = 0.15;
-    foe_hp_rechip = 0.35;
     reapply_status = true;
-    fallback_status_setter = None;
     status_tries = Some Catch_state.default_status_tries;
-    max_turns = 80;
     send_in_order = [ 3; 2; 5 ];
     heal_item = true;
-    medicines = [];
-    heal_reserve = None;
-    lasting_status_move = None;
-    revives = [];
-    chip_plan = None;
   }
 
 let groudon_policy : Catch_state.policy =
   {
+    Catch_state.default_policy with
     status_setter = Some { slot = 2; move_slot = 1; hp_floor = 0.35 };
-    setup = None;
-    heavy_chipper = None;
     false_swiper =
       Some { slot = 5; move_slot = 2; require_status = true; hp_floor = 0.40 };
     wall = Some { slot = 6; heal_move_slot = None; hp_floor = 0.40 };
     ball_name = "Luxury Ball";
-    fallback_ball = None;
     max_balls = 3;
-    foe_hp_target = 0.15;
     foe_hp_rechip = 0.40;
     reapply_status = true;
-    fallback_status_setter = None;
     status_tries = Some Catch_state.default_status_tries;
     max_turns = 60;
     send_in_order = [ 6; 2; 5 ];
     heal_item = true;
-    medicines = [];
-    heal_reserve = None;
-    lasting_status_move = None;
-    revives = [];
-    chip_plan = None;
   }
 
 let dex_policy : Catch_state.policy =
   {
-    status_setter = None;
-    setup = None;
-    heavy_chipper = None;
-    false_swiper = None;
-    wall = None;
+    Catch_state.default_policy with
     ball_name = "Ultra Ball";
-    fallback_ball = None;
     max_balls = 20;
-    foe_hp_target = 0.15;
-    foe_hp_rechip = 0.35;
-    reapply_status = false;
-    fallback_status_setter = None;
     status_tries = Some Catch_state.default_status_tries;
     max_turns = 30;
     send_in_order = [ 2; 3 ];
     heal_item = true;
-    medicines = [];
-    heal_reserve = None;
-    lasting_status_move = None;
-    revives = [];
-    chip_plan = None;
   }
 
 let menu ?(fainted = []) ~active_slot ~active_hp ~foe_hp ~foe_status () =
@@ -456,8 +422,8 @@ let test_limits_and_unexpected _ =
 let test_lead_tank_chip_then_false_swipe_and_balls _ =
   let policy : Catch_state.policy =
     {
+      Catch_state.default_policy with
       status_setter = Some { slot = 1; move_slot = 3; hp_floor = 0.35 };
-      setup = None;
       heavy_chipper =
         Some
           {
@@ -471,21 +437,12 @@ let test_lead_tank_chip_then_false_swipe_and_balls _ =
         Some { slot = 1; move_slot = 2; require_status = true; hp_floor = 0.35 };
       wall = Some { slot = 6; heal_move_slot = None; hp_floor = 0.40 };
       ball_name = "Luxury Ball";
-      fallback_ball = None;
       max_balls = 50;
-      foe_hp_target = 0.15;
-      foe_hp_rechip = 0.35;
       reapply_status = true;
-      fallback_status_setter = None;
       status_tries = Some Catch_state.default_status_tries;
       max_turns = 60;
       send_in_order = [ 6; 1; 5 ];
       heal_item = true;
-      medicines = [];
-      heal_reserve = None;
-      lasting_status_move = None;
-      revives = [];
-      chip_plan = None;
     }
   in
   let events =
@@ -537,28 +494,17 @@ let test_regression_fainted_swiper_and_status_pp _ =
         the policy stops clicking move 3 and throws balls directly. *)
   let venusaur_policy : Catch_state.policy =
     {
+      Catch_state.default_policy with
       status_setter = Some { slot = 1; move_slot = 3; hp_floor = 0.55 };
       setup = Some { slot = 1; move_slot = 4; uses = 2; require_status = true };
-      heavy_chipper = None;
       false_swiper =
         Some { slot = 1; move_slot = 2; require_status = true; hp_floor = 0.55 };
       wall = Some { slot = 1; heal_move_slot = Some 1; hp_floor = 0.55 };
       ball_name = "Luxury Ball";
-      fallback_ball = None;
-      max_balls = 60;
-      foe_hp_target = 0.15;
-      foe_hp_rechip = 0.35;
       reapply_status = true;
-      fallback_status_setter = None;
       status_tries = Some Catch_state.default_status_tries;
-      max_turns = 80;
       send_in_order = [ 1; 2; 3 ];
       heal_item = true;
-      medicines = [];
-      heal_reserve = None;
-      lasting_status_move = None;
-      revives = [];
-      chip_plan = None;
     }
   in
   let events_rest_after_faint =
@@ -815,9 +761,6 @@ let reserve_policy reserve =
     send_in_order = [ 3; 2; 5; 1; 4; 6 ];
     medicines = [ "Full Restore" ];
     heal_reserve = reserve;
-    lasting_status_move = None;
-    revives = [];
-    chip_plan = None;
   }
 
 let hurt_state ~active_slot ~foe_hp ~fainted ~medicines : Catch_state.t =
