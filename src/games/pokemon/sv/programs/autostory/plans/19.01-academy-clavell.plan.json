@@ -13,11 +13,6 @@
     "title": "Academy: Clavell's battle",
     "events": [
       {
-        "id": "clear_wild_battle",
-        "kind": "ensure_overworld",
-        "args": {}
-      },
-      {
         "id": "fly_to_academy",
         "kind": "fly",
         "args": {
