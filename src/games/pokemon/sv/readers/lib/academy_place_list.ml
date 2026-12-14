@@ -6,7 +6,9 @@ let sky_id = "sv.academy_place_list.sky"
 let panel_id = "sv.academy_place_list.panel"
 let description_id = "sv.academy_place_list.description"
 
-(* The orange panel right of the scrollbar (about (250, 105, 62)), the
+(* The list is told by three solid colours and a place by a
+   [core.template_ncc@1] search of the panel's description, which follows the
+   highlight. The orange panel right of the scrollbar (about (250, 105, 62)), the
    picture's sky right of the Academy (about (197, 217, 239)), the dark panel
    above its text (about (34, 58, 66)) and the panel's two lines of text. *)
 let orange_box : Switch.Native_box.t = { x = 930; y = 400; w = 20; h = 300 }

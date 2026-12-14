@@ -1,13 +1,9 @@
 (** Reader: the list of the Academy's places that a dorm room's door opens
-    (1080p): an orange list at the left, its highlighted row a yellow bar that
-    the list scrolls under, and at the right a picture of the Academy over a
-    dark panel that describes the highlighted place. The list is told by three
-    solid colours (the orange panel right of the scrollbar, the picture's light
-    blue sky and the dark panel above its text), and a place by its
-    description's white text ({!schoolyard_template}, 操場's two lines in
-    Traditional Chinese, cut at 1080p): a [core.template_ncc@1] search of the
-    panel. The description follows the highlight wherever the list has scrolled.
-    GamePilot's own. *)
+    (1080p), an orange list with a yellow highlighted row at the left and a dark
+    panel describing the highlighted place at the right: whether the list is
+    open, and whether the highlighted place is the one a description template
+    shows ({!schoolyard_template}, 操場 in Traditional Chinese), on whichever row
+    the scrolled list puts it. GamePilot's own. *)
 
 val schoolyard_template : string
 (** ["src/games/pokemon/sv/assets/templates/academy_place_schoolyard.png"] from
