@@ -76,4 +76,34 @@ let slots =
     lands "fearow" D.Living_dex_if_free "Box 8 pos 21";
   ]
 
-let () = run_test_tt_main ("deposit target" >::: decoding @ slots)
+(* What deposit_to's living_dex_if_free deposits by the PC when Party_to_box
+   failed: the targets shown as "species" or "species@slot", or "none". *)
+let falls_back to_ code want =
+  let targets = [ Pc_deposit_steps.in_slot ~slot:2 "fearow" ] in
+  let text (t : Pc_deposit_steps.target) =
+    match t.slot with
+    | Some n -> Printf.sprintf "%s@%d" t.species n
+    | None -> t.species
+  in
+  let got =
+    match
+      D.fallback to_ targets (Pokemon_engine.Failure.cause code "detail")
+    with
+    | Some plain -> String.concat ", " (List.map text plain)
+    | None -> "none"
+  in
+  D.suffix (Some to_) ^ " on " ^ code >:: fun _ ->
+  assert_that got (equal_to ~printer:Fun.id want)
+
+let fallbacks =
+  [
+    falls_back D.Living_dex_if_free "deposit_slot_occupied" "fearow@2";
+    falls_back D.Living_dex_if_free "no_living_dex_slot" "fearow@2";
+    falls_back D.Living_dex_if_free "move_slot_occupied" "fearow";
+    falls_back D.Living_dex_if_free "party_return_failed" "none";
+    falls_back D.Living_dex_if_free "move_menu_unexpected" "none";
+    falls_back D.Living_dex "deposit_slot_occupied" "none";
+    falls_back D.Living_dex "move_slot_occupied" "none";
+  ]
+
+let () = run_test_tt_main ("deposit target" >::: decoding @ slots @ fallbacks)
