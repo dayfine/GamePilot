@@ -50,6 +50,7 @@ let build_policy ~ball_name ~max_balls ~max_turns ~foe_hp_rechip ~heavy_chipper
     medicines = [];
     heal_reserve = Some CS.default_heal_reserve;
     lasting_status_move = None;
+    revives = [];
     chip_plan = None;
   }
 

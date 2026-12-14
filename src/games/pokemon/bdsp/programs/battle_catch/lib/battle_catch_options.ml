@@ -216,6 +216,7 @@ let build_policy ~ball_name ~fallback_ball ~max_balls ~max_turns ~status_tries
     medicines = [];
     heal_reserve = Some heal_reserve;
     lasting_status_move = None;
+    revives = [];
     chip_plan = None;
   }
 

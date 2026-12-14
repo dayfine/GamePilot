@@ -39,6 +39,7 @@ type command = Catch_state.command =
   | Throw_ball of string
   | Heal_active
   | Use_medicine of string
+  | Revive of { item : string; slot : int }
   | Pause_for_user of string
 [@@deriving show]
 
@@ -92,6 +93,7 @@ let kyogre_policy : Catch_state.policy =
     medicines = [];
     heal_reserve = None;
     lasting_status_move = None;
+    revives = [];
     chip_plan = None;
   }
 
@@ -117,6 +119,7 @@ let groudon_policy : Catch_state.policy =
     medicines = [];
     heal_reserve = None;
     lasting_status_move = None;
+    revives = [];
     chip_plan = None;
   }
 
@@ -141,6 +144,7 @@ let dex_policy : Catch_state.policy =
     medicines = [];
     heal_reserve = None;
     lasting_status_move = None;
+    revives = [];
     chip_plan = None;
   }
 
@@ -480,6 +484,7 @@ let test_lead_tank_chip_then_false_swipe_and_balls _ =
       medicines = [];
       heal_reserve = None;
       lasting_status_move = None;
+      revives = [];
       chip_plan = None;
     }
   in
@@ -552,6 +557,7 @@ let test_regression_fainted_swiper_and_status_pp _ =
       medicines = [];
       heal_reserve = None;
       lasting_status_move = None;
+      revives = [];
       chip_plan = None;
     }
   in
@@ -810,6 +816,7 @@ let reserve_policy reserve =
     medicines = [ "Full Restore" ];
     heal_reserve = reserve;
     lasting_status_move = None;
+    revives = [];
     chip_plan = None;
   }
 

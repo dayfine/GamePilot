@@ -2,7 +2,8 @@
     battle events, leaves action-menu choices to {!Catch_policy.decide} and
     forced switch-ins to {!Catch_policy.next_send_in}, and pauses rather than
     risk a flee or stray input. It scores each status turn ({!Status_turn}),
-    logs once when no status user is left, keeps a refused move
+    logs once when no status user is left, lets a revived member
+    ({!Catch_state.Revive}) come in again, keeps a refused move
     ({!Move_refused}) out, a blocked one ({!Move_blocked}) blocked while its
     member stays in, and HP seen and hits taken ({!Member_hits}). *)
 
@@ -46,6 +47,10 @@ type executed =
           come in (fainted before the battle, or no energy left). The steps are
           back on the action menu, no turn used; the runner counts the slot as
           fainted for the rest of the battle. *)
+  | Not_held
+      (** A {!Catch_state.Use_medicine} or {!Catch_state.Revive} whose item the
+          Bag turned out to hold none of: back on the action menu, no turn used;
+          the steps count none left in {!Catch_state.t.medicines_left}. *)
 
 type game_steps = {
   next_event : unit -> (event, string) result;
@@ -63,8 +68,8 @@ type summary = {
   switches : int;  (** Number of voluntary and forced switches executed. *)
   heals : int;
       (** Number of heals executed ({!Catch_state.Heal_active},
-          {!Catch_state.Use_medicine} or the wall's configured
-          [heal_move_slot]). *)
+          {!Catch_state.Use_medicine}, {!Catch_state.Revive} or the wall's
+          configured [heal_move_slot]). *)
 }
 (** Counters recorded over a catch attempt. *)
 

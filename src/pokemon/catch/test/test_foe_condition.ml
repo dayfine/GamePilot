@@ -38,6 +38,7 @@ let latios_policy =
     medicines = [];
     heal_reserve = None;
     lasting_status_move = None;
+    revives = [];
     chip_plan = None;
   }
 
