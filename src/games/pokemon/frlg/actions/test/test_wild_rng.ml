@@ -67,6 +67,7 @@ let options_of pairs =
         presence = Optional;
         doc = "";
       };
+      Census_ledger.game_declared;
     ]
   in
   Result.get_ok (Run_options.check decl pairs)
@@ -1253,8 +1254,61 @@ let medicine_decoding =
       "bad_args: wild_rng: medicines: ultra-ball is no Items-pocket item";
   ]
 
+let version_slots_cases =
+  let has_species ?options ~meth ~location ~species extra () =
+    let json =
+      Printf.sprintf
+        {|{"method": %S, "species": %S, "location": %S, "tid": 1, "sid": 2,
+           "seeds": "x.json"%s}|}
+        meth species location extra
+    in
+    match Wild_rng_plan.decode ?options (obj json) with
+    | Error c -> Pokemon_engine.Failure.cause_to_string c
+    | Ok plan -> (
+        match Wild_rng_plan.slots plan with
+        | Error e -> "slots error: " ^ e
+        | Ok slots ->
+            let found =
+              Array.exists
+                (fun (s : Frlg_rng.Wild_encounter.slot) -> s.species = species)
+                slots
+            in
+            Printf.sprintf "%s:%b" plan.version found)
+  in
+  [
+    case "LeafGreen plan loads sneasel in icefall_cave_1f"
+      (has_species ~meth:"grass" ~location:"icefall_cave_1f" ~species:"sneasel"
+         {|, "version": "leafgreen"|})
+      "leafgreen:true";
+    case "FireRed default has no sneasel in icefall_cave_1f"
+      (has_species ~meth:"grass" ~location:"icefall_cave_1f" ~species:"sneasel"
+         "")
+      "firered:false";
+    case "LeafGreen plan loads marill in ruin_valley"
+      (has_species ~meth:"grass" ~location:"ruin_valley" ~species:"marill"
+         {|, "version": "leafgreen"|})
+      "leafgreen:true";
+    case "LeafGreen plan loads remoraid on water_path super_rod"
+      (has_species ~meth:"super_rod" ~location:"water_path" ~species:"remoraid"
+         {|, "version": "leafgreen"|})
+      "leafgreen:true";
+    case "--options game=leafgreen selects LeafGreen when plan omits version"
+      (has_species
+         ~options:(options_of [ ("game", "leafgreen") ])
+         ~meth:"grass" ~location:"icefall_cave_1f" ~species:"sneasel" "")
+      "leafgreen:true";
+    case "plan version=leafgreen wins over default --options game=firered"
+      (has_species ~options:(options_of []) ~meth:"grass"
+         ~location:"ruin_valley" ~species:"marill" {|, "version": "leafgreen"|})
+      "leafgreen:true";
+    case "invalid version is rejected"
+      (has_species ~meth:"grass" ~location:"ruin_valley" ~species:"marill"
+         {|, "version": "emerald"|})
+      "bad_args: wild_rng: version is emerald, not firered or leafgreen";
+  ]
+
 let () =
   Table_test.run "wild_rng"
-    (decoding @ policy_decoding @ medicine_decoding @ method_decoding @ presses
-   @ decisions @ policy_decisions @ watch_counters_cases
-   @ calibration_catch_cases @ shiny_frame_cases)
+    (decoding @ policy_decoding @ medicine_decoding @ method_decoding
+   @ version_slots_cases @ presses @ decisions @ policy_decisions
+   @ watch_counters_cases @ calibration_catch_cases @ shiny_frame_cases)

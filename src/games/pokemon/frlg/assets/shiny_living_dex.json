@@ -1257,7 +1257,7 @@
       "species": "marill",
       "wanted": 2,
       "why": "Six Island Ruin Valley surf 100% Lv5-25; Four Island surf 70% Lv5-25; Six Island Ruin Valley grass 10% Lv15; +1 more; Azumarill not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "95-switch-marill",
       "also": ["azumarill"],
       "evolve": [
         {
@@ -1385,7 +1385,7 @@
       "species": "sneasel",
       "wanted": 1,
       "why": "Four Island Icefall Cave grass 5% Lv30",
-      "checkpoint": null,
+      "checkpoint": "94-switch-sneasel",
       "later": [
         {
           "keep": "sneasel",
@@ -1434,7 +1434,7 @@
       "species": "remoraid",
       "wanted": 2,
       "why": "Five Island Meadow Super Rod 40% Lv15-25; Five Island Memorial Pillar Super Rod 40% Lv15-25; Five Island Resort Gorgeous Super Rod 40% Lv15-25; +6 more; Octillery not wild: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "96-switch-remoraid",
       "also": ["octillery"],
       "evolve": [
         {
