@@ -217,7 +217,7 @@
     "north_province_area_one_pokecenter": {
       "region": "paldea",
       "at": [634, 1055],
-      "note": "North Province (Area One)'s Pokecenter, which 15.02 is to register (not reached yet): its icon at (984, 342) on the north_province_one_two map, 833 px east and 76 px north of glaseado_gym_pokecenter's icon (151, 418) there, at 2.5 map px per px of this table; no fly measured to it yet"
+      "note": "North Province (Area One)'s Pokecenter, which 15.08 registers: its icon at (984, 342) on the north_province_one_two map, 833 px east and 76 px north of glaseado_gym_pokecenter's icon (151, 418) there, at 2.5 map px per px of this table; no fly measured to it yet"
     },
     "alfornada_gym": {
       "region": "paldea",

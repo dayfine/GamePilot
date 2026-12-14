@@ -6,10 +6,10 @@
     "phase": "testing",
     "retries": 1,
     "source": "GamePilot's own: a hand drive recorded through padbridge on console A (Scarlet, 2026-12-12), its places read off its minimaps on north_province_one_two",
-    "notes": "From the ruins at the rock face's foot, where 15.04 ends, climbs the face and glides east as the hand drive did, rides onto North Province (Area Two)'s Pokecenter pad by the minimap and flies onto it to register it. Not run yet."
+    "notes": "From the ruins at the rock face's foot, where 15.09 ends, climbs the face and glides east as the hand drive did, rides onto North Province (Area Two)'s Pokecenter pad by the minimap and flies onto it to register it. Not run yet."
   },
   "checkpoint": {
-    "id": "15.05-climb-glide-to-area-two-center",
+    "id": "15.10-climb-glide-to-area-two-center",
     "title": "Climb the rock face and glide to North Province (Area Two)'s Pokecenter",
     "events": [
       {

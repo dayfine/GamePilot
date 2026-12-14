@@ -227,9 +227,16 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 12.07-alfornada-gym-test | Alfornada Gym test: ESP training |
 | 12.08-tulip | Tulip, Alfornada's Gym Leader |
 | 13.01-fly-north-from-alfornada | Fly north from Alfornada to West Province (Area One) North |
-| 14.01-ride-to-area-three-center | Ride to the North Province (Area Three) Pokecenter |
-| 14.02-ruchbah-base-clive-grunt | Ruchbah base: Clive and the gate grunt |
-| 14.03-ruchbah-base-barrage-ortega | Ruchbah base: Star Barrage and Ortega |
+| 15.01-fly-to-glaseado-gym-center | Fly to the Pokecenter by Glaseado Gym |
+| 15.02-ride-to-glaseado-lamp | Ride from the Glaseado Gym Pokecenter's counter to the lamp post |
+| 15.03-glide-to-glaseado-trainer | Glide from the lamp post down to the trainer on the snow |
+| 15.04-ride-to-glaseado-ridge-corner | Ride from the trainer to the ridge corner |
+| 15.05-glide-to-glaseado-high-point | Glide from the ridge corner to the high point |
+| 15.06-glide-to-watchtower-foot | Glide from the high point to the foot of Glaseado Mountain Watchtower |
+| 15.07-climb-glaseado-watchtower | Climb Glaseado Mountain Watchtower |
+| 15.08-glide-to-area-one-center | Glide from the watchtower's top to North Province (Area One)'s Pokecenter |
+| 15.09-ride-to-area-one-ruins | Ride to the ruins under the rock face |
+| 15.10-climb-glide-to-area-two-center | Climb the rock face and glide to North Province (Area Two)'s Pokecenter |
 | 16.01-ride-to-quaking-earth-titan | Fly to Porto Marinada and ride to Great Tusk's ground in the Asado Desert |
 | 16.02-quaking-earth-titan | The Quaking Earth Titan (Great Tusk), phase 1 |
 | 16.03-quaking-earth-titan-phase2 | The Quaking Earth Titan (Great Tusk), phase 2 |
@@ -238,15 +245,13 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 17.03-false-dragon-titan | The False Dragon Titan (Dondozo and Tatsugiri), phase 1 |
 | 17.04-false-dragon-titan-phase2 | The False Dragon Titan (Dondozo and Tatsugiri), phases 2 and 3 |
 | 99.71-dondozo-look-around | Probe: look round from the rock by Casseroya Watchtower No. 3 |
-| 99.90-box-deposit | Box deposit: the team through the transfer zone (box 31, row 0) |
-| 99.91-box-withdraw | Box withdraw: the team through the transfer zone (box 31, row 0) |
-| 99.92-box-withdraw-one | Box withdraw one: the transfer zone's first slot back into the party (box 31, row 0) |
+| 99.92-fly-ruchbah-to-glaseado-center | Detour: fly from Ruchbah base to the Glaseado Gym Pokecenter |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: d2bbbd9d2c17 -->
+<!-- plans: a52b4830850b -->
 <!-- /generated -->
 
 ## When it stops

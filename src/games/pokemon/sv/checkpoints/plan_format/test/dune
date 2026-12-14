@@ -59,3 +59,14 @@
  (preprocess
   (pps ppx_deriving.show))
  (libraries ounit2 yojson gamepilot.sv_rules gamepilot.sv_plan_format))
+
+(test
+ (name test_glide_hand)
+ (modules test_glide_hand)
+ (deps
+  glaseado_hand_glides.json
+  ../../../programs/autostory/plans/15.03-glide-to-glaseado-trainer.plan.json
+  ../../../programs/autostory/plans/15.05-glide-to-glaseado-high-point.plan.json
+  ../../../programs/autostory/plans/15.06-glide-to-watchtower-foot.plan.json
+  ../../../programs/autostory/plans/15.08-glide-to-area-one-center.plan.json)
+ (libraries ounit2 yojson gamepilot.sv_rules gamepilot.sv_plan_format))

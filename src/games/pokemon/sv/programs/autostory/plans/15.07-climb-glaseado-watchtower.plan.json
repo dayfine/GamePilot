@@ -1,0 +1,55 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own: the user's fifth hand drive of the route through padbridge on console A (Scarlet, 2026-12-13); headings off its minimaps, times off its wire log",
+    "notes": "From the tower's flypoint at its foot: walk to the ladder, grab it with A and climb to the top."
+  },
+  "checkpoint": {
+    "id": "15.07-climb-glaseado-watchtower",
+    "title": "Climb Glaseado Mountain Watchtower",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a battle that began as the save loaded is fought first",
+        "args": {}
+      },
+      {
+        "id": "walk_to_ladder",
+        "kind": "walk",
+        "why": "the drive's walk from the fly's landing (591.6-592.6 s): camera 60, stick 12 deg right, 1.05 s",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [71, 1050]
+          ]
+        }
+      },
+      {
+        "id": "grab_ladder",
+        "kind": "press_button",
+        "why": "A at the ladder's foot grabs it (593.3 s)",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 300
+        }
+      },
+      {
+        "id": "climb",
+        "kind": "walk",
+        "why": "up the ladder (593.7-605.1 s) onto the top",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [0, 1, 11400]
+          ]
+        }
+      }
+    ]
+  }
+}

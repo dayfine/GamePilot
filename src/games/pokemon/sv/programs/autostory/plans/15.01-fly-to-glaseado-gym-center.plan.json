@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "GamePilot's own: no fork checkpoint (the fork comes to this Pokecenter from Glaseado Gym, checkpoint 77)",
-    "notes": "From the Casseroya islet where 17.04 ends, flies to the Pokecenter by Glaseado Gym and heals; ends at the counter, where the hand drive that 15.02 replays began. The fly and heal passed on Scarlet (2026-12-12) from the Ruchbah gate; not run from the islet."
+    "notes": "From the Casseroya islet where 17.04 ends, flies to the Pokecenter by Glaseado Gym and heals; ends at the counter, where 15.02 starts. The fly and heal passed on Scarlet (2026-12-12) from the Ruchbah gate; not run from the islet."
   },
   "checkpoint": {
     "id": "15.01-fly-to-glaseado-gym-center",
