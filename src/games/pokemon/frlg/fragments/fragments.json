@@ -57,7 +57,7 @@
           "id": "to_spot",
           "kind": "route",
           "action": "run",
-          "args": {"target": {"place": "{spot}"}},
+          "args": {"target": {"place": "{spot}"}, "fight_trainers": true},
           "why": "Walk to {spot} for {species}."
         },
         {
@@ -90,7 +90,7 @@
           "id": "to_pc",
           "kind": "route",
           "action": "run",
-          "args": {"target": {"place": "{town.pc}"}},
+          "args": {"target": {"place": "{town.pc}"}, "fight_trainers": true},
           "why": "Return to {town}'s Pokemon Center PC."
         },
         {

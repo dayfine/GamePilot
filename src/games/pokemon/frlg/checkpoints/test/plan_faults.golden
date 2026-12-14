@@ -2160,7 +2160,6 @@ nidoran_m.to_spot: wild battle: 1 variants, 0 fail
 nidoran_m.to_spot: wild battle, flash missed: 1 variants, 0 fail
 nidoran_m.to_spot: dropped turn tap: 7 variants, 3 fail; first: turn tap 10: FAILED: on Route3 (47, 11) east, reckoned on Route3 (73, 10) east
 nidoran_m.to_spot: wild battle, flash seen late: 1 variants, 0 fail
-nidoran_m.to_spot: unwatched trainer sightline: 1 variants, 1 fail; first: step 56 (Route3 (15, 6)): FAILED: seen by bug_catcher at Route3 (12, 6)
 nidoran_m.to_nurse: dropped turn tap: 2 variants, 0 fail
 nidoran_m.outside: late warp fade: 1 variants, 0 fail
 nidoran_m.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -2172,7 +2171,6 @@ nidoran_f.to_spot: wild battle: 1 variants, 0 fail
 nidoran_f.to_spot: wild battle, flash missed: 1 variants, 0 fail
 nidoran_f.to_spot: dropped turn tap: 7 variants, 3 fail; first: turn tap 10: FAILED: on Route3 (47, 11) east, reckoned on Route3 (73, 10) east
 nidoran_f.to_spot: wild battle, flash seen late: 1 variants, 0 fail
-nidoran_f.to_spot: unwatched trainer sightline: 1 variants, 1 fail; first: step 56 (Route3 (15, 6)): FAILED: seen by bug_catcher at Route3 (12, 6)
 nidoran_f.to_nurse: dropped turn tap: 2 variants, 0 fail
 nidoran_f.outside: late warp fade: 1 variants, 0 fail
 nidoran_f.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -2288,7 +2286,6 @@ haunter.to_spot: warp no-op: 7 variants, 0 fail
 haunter.to_spot: dropped turn tap: 14 variants, 5 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
 haunter.to_spot: wild battle, flash seen late: 21 variants, 0 fail
 haunter.to_spot: wild battle seen after a hold to a wall: 11 variants, 2 fail; first: wild step 14 (PokemonTower_3F (8, 8)): FAILED: walk_blocked: 0 of 2 tiles walked east after 3 holds again: something stands in the way.
-haunter.to_spot: unwatched trainer sightline: 1 variants, 1 fail; first: step 124 (PokemonTower_5F (11, 6)): FAILED: seen by channeler at PokemonTower_5F (11, 4)
 haunter.to_nurse: dropped turn tap: 2 variants, 0 fail
 haunter.outside: late warp fade: 1 variants, 0 fail
 haunter.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -2305,7 +2302,6 @@ cubone.to_spot: warp no-op: 7 variants, 0 fail
 cubone.to_spot: dropped turn tap: 14 variants, 5 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
 cubone.to_spot: wild battle, flash seen late: 21 variants, 0 fail
 cubone.to_spot: wild battle seen after a hold to a wall: 11 variants, 2 fail; first: wild step 14 (PokemonTower_3F (8, 8)): FAILED: walk_blocked: 0 of 2 tiles walked east after 3 holds again: something stands in the way.
-cubone.to_spot: unwatched trainer sightline: 1 variants, 1 fail; first: step 124 (PokemonTower_5F (11, 6)): FAILED: seen by channeler at PokemonTower_5F (11, 4)
 cubone.to_nurse: dropped turn tap: 2 variants, 0 fail
 cubone.outside: late warp fade: 1 variants, 0 fail
 cubone.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -2333,7 +2329,6 @@ venonat.to_spot: warp no-op once: 2 variants, 0 fail
 venonat.to_spot: warp no-op: 2 variants, 0 fail
 venonat.to_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route15 (25, 11) north, reckoned on Route15 (25, 10) north
 venonat.to_spot: wild battle, flash seen late: 2 variants, 0 fail
-venonat.to_spot: unwatched trainer sightline: 1 variants, 1 fail; first: step 57 (Route15 (21, 11)): FAILED: seen by picnicker at Route15 (22, 13)
 venonat.to_nurse: dropped turn tap: 2 variants, 0 fail
 venonat.outside: late warp fade: 1 variants, 0 fail
 venonat.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -2349,7 +2344,6 @@ gloom.to_spot: warp no-op once: 2 variants, 0 fail
 gloom.to_spot: warp no-op: 2 variants, 0 fail
 gloom.to_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route15 (25, 11) north, reckoned on Route15 (25, 10) north
 gloom.to_spot: wild battle, flash seen late: 2 variants, 0 fail
-gloom.to_spot: unwatched trainer sightline: 1 variants, 1 fail; first: step 57 (Route15 (21, 11)): FAILED: seen by picnicker at Route15 (22, 13)
 gloom.to_nurse: dropped turn tap: 2 variants, 0 fail
 gloom.outside: late warp fade: 1 variants, 0 fail
 gloom.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -2365,7 +2359,6 @@ pidgeotto.to_spot: warp no-op once: 2 variants, 0 fail
 pidgeotto.to_spot: warp no-op: 2 variants, 0 fail
 pidgeotto.to_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route15 (25, 11) north, reckoned on Route15 (25, 10) north
 pidgeotto.to_spot: wild battle, flash seen late: 2 variants, 0 fail
-pidgeotto.to_spot: unwatched trainer sightline: 1 variants, 1 fail; first: step 57 (Route15 (21, 11)): FAILED: seen by picnicker at Route15 (22, 13)
 pidgeotto.to_nurse: dropped turn tap: 2 variants, 0 fail
 pidgeotto.outside: late warp fade: 1 variants, 0 fail
 pidgeotto.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -2381,7 +2374,6 @@ ditto.to_spot: warp no-op once: 2 variants, 0 fail
 ditto.to_spot: warp no-op: 2 variants, 0 fail
 ditto.to_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route15 (25, 11) north, reckoned on Route15 (25, 10) north
 ditto.to_spot: wild battle, flash seen late: 2 variants, 0 fail
-ditto.to_spot: unwatched trainer sightline: 1 variants, 1 fail; first: step 57 (Route15 (21, 11)): FAILED: seen by picnicker at Route15 (22, 13)
 ditto.to_nurse: dropped turn tap: 2 variants, 0 fail
 ditto.outside: late warp fade: 1 variants, 0 fail
 ditto.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3855,5 +3847,5 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle seen after a hold to a wall: 318 variants, 66 fail, on 44 route events
 == map-seam optical-flow drop: 59 variants, 45 fail, on 43 route events
 == walk_into door-turn overshoot: 37 variants, 22 fail, on 22 route events
-== unwatched trainer sightline: 936 variants, 41 fail, on 41 route events
+== unwatched trainer sightline: 901 variants, 33 fail, on 33 route events
 == repel budget: 159 variants, 8 fail, on 8 route events
