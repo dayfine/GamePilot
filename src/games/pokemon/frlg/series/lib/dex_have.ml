@@ -12,14 +12,7 @@ type t = {
   unchecked : int;
 }
 
-let default_dir () =
-  Filename.concat
-    (Repo_io.Repo_files.data_dir Census_cache.config_env "frlg")
-    "dex"
-
-let path ?dir save =
-  let dir = Option.value dir ~default:(default_dir ()) in
-  Filename.concat dir (Census_cache.key save ^ ".have.json")
+let path ?dir save = Dex_folder.path ?dir save ~suffix:".have.json"
 
 let of_entries ~save ~read_at ~from entries =
   let unchecked =

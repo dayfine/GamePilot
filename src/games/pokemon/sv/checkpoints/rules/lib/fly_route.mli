@@ -3,8 +3,8 @@
     the places come from SV's fly places table
     ([Sv_fly_places.Fly_place_table]), in px of the map at its default zoom in a
     640-wide frame. A fly within one region starts at its [from] place; after a
-    switch, at the region's anchor. The move is pulses along x then y, each of
-    at most 460 ms, since one long hold speeds the cursor up. *)
+    switch, at the region's anchor. The move is one hold along x then one along
+    y: the cursor keeps one speed however long the stick is held. *)
 
 (** One of SV's three maps; R on the map cycles Blueberry, Paldea, Kitakami. *)
 type region =
@@ -64,9 +64,29 @@ type t = {
 }
 (** The map's region and the cursor's move for one fly. *)
 
+type hold_model = {
+  px_per_ms : float;
+      (** 0.30: map px per ms held at default zoom, the same from 100 ms to 3 s
+          holds (console, 110 holds); zoomed out one step, 2.4 times as many. *)
+  step_px : float;
+      (** 10: the cursor moves in steps of this, one game frame's move. *)
+}
+(** How far a held stick moves the map's cursor. *)
+
+val hold_model : hold_model
+(** The measured model. *)
+
+val moved_px : hold_ms:int -> float
+(** How far a hold of [hold_ms] moves the cursor: [px_per_ms] times it, in whole
+    steps. *)
+
+val hold_ms : px:float -> int
+(** The hold that moves the cursor [px] (either way): whole steps, none under
+    half a step. *)
+
 val pulses : east_px:float -> north_px:float -> pulse list
 (** The pulses that move the cursor [east_px] east and [north_px] north, in map
-    px: east or west, then north or south, as {!plan} cuts a move. *)
+    px: one east or west, then one north or south ({!hold_ms} each). *)
 
 val plan : from:place -> to_:place -> anchor:place option -> (t, string) result
 (** The fly from [from] to [to_]. Within one region the cursor starts on [from];
@@ -76,5 +96,5 @@ val plan : from:place -> to_:place -> anchor:place option -> (t, string) result
     no measured point. *)
 
 val to_string : t -> string
-(** ["map paldea, cursor -52 px east, -321 px north (1 x 167 ms west, 3 x 370 ms
-     south)"], the map left out when it stays. *)
+(** ["map paldea, cursor -52 px east, -321 px north (1 x 167 ms west, 1 x 1067
+     ms south)"], the map left out when it stays. *)

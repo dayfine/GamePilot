@@ -80,6 +80,12 @@ type game_steps = {
   read_gym_icon : unit -> Sv_readers.Minimap_gym_icon.icon option;
       (** {!Sv_readers.Minimap_gym_icon.read} on a fresh frame, for a walk's
           ["end": "gym_icon_door"]. *)
+  read_objective_marker : unit -> Sv_readers.Minimap_gym_icon.icon option;
+      (** {!Sv_readers.Minimap_objective_marker.read} on a fresh frame, for a
+          walk's ["end": "objective_marker_shown"] or ["objective_marker_near"].
+      *)
+  read_wild_ball : unit -> bool;
+      (** {!Sv_readers.Wild_ball_button.shown} on a fresh frame. *)
   read_talk_menu : unit -> bool;
       (** {!Sv_readers.Talk_menu.on_top_row} on a fresh frame: a talk's menu at
           the right with its cursor on the top row, for a

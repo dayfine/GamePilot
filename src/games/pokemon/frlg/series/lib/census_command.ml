@@ -126,16 +126,16 @@ let census_of_run record =
   | [] -> Error "the box census logged no Pokémon"
   | entries -> Ok entries
 
-(* What the save has, kept beside the census (Dex_have); a given census folder
-   (a test's) keeps it under that folder. *)
+(* What the save has and its living dex, kept beside the census; a given
+   census folder (a test's) keeps them under that folder. *)
 let store_have ?cache_dir save record entries =
-  let dir = Option.map (fun d -> Filename.concat d "dex") cache_dir in
   let from = Run_record.path record L.file_name in
-  let have =
-    Dex_have.of_entries ~save ~read_at:(Dex_have.utc_now ()) ~from entries
+  let* () =
+    Living_dex_file.keep
+      ?dir:(Dex_folder.of_census_dir cache_dir)
+      save ~from entries
   in
-  let* () = Dex_have.store ?dir save have in
-  say ("kept what the save has: " ^ Dex_have.path ?dir save);
+  say ("kept what the save has and its living dex, from " ^ from);
   Ok ()
 
 let run_census ?cache_dir ~shiny_check_all ~at_pc ~run_series save lines

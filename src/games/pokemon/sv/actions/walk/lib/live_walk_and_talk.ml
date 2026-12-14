@@ -78,6 +78,20 @@ let read_gym_icon_live ~picture (t : Live_overworld.templates) () =
   let template = Effects.upload_template t.gym_ice in
   fresh_read (Minimap_gym_icon.probes ~picture ~template) Minimap_gym_icon.read
 
+(* The objective marker's probe only while a walk's end steers by it. *)
+let read_objective_marker_live ~picture (t : Live_overworld.templates) () =
+  let template = Effects.upload_template t.objective_marker in
+  fresh_read
+    (Minimap_objective_marker.probes ~picture ~template)
+    Minimap_objective_marker.read
+
+(* The ball button's probe only at a battle menu a walk's end met. *)
+let read_wild_ball_live ~picture (t : Live_overworld.templates) () =
+  let template = Effects.upload_template t.wild_ball in
+  fresh_read (Wild_ball_button.probes ~picture ~template) (fun m ->
+      Some (Wild_ball_button.shown m))
+  |> Option.value ~default:false
+
 (* The menu's probes only while a [talk_refusing_choice] reads it: walks'
    recorded wire logs hold none. *)
 let read_talk_menu_live ~picture () =
@@ -126,6 +140,8 @@ let run ?(memory = memory ()) ~picture ~log t play =
       read_ride = read_ride_live ~picture;
       read_orthworm = read_orthworm_live ~picture;
       read_gym_icon = read_gym_icon_live ~picture t;
+      read_objective_marker = read_objective_marker_live ~picture t;
+      read_wild_ball = read_wild_ball_live ~picture t;
       read_talk_menu = read_talk_menu_live ~picture;
       move_to_lead_card = Lead_auto_heal.live_move_to_lead_card;
       read_lead_fainted = Lead_auto_heal.live_read_lead_fainted;

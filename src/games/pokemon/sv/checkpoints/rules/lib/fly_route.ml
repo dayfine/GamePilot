@@ -64,36 +64,29 @@ let start ~from ~to_ ~anchor =
   | None -> no_anchor to_.region
   | Some anchor -> tagged (Some to_.region) anchor
 
-(* A hold of [ms] moves the map [start_px + px_per_ms * ms] px at the default
-   zoom: holds of 152, 302 and 460 ms moved it 48, 89 and 131 px, so a pulse is
-   held at most the longest measured. *)
-type hold_model = { start_px : float; px_per_ms : float }
+type hold_model = { px_per_ms : float; step_px : float }
 
-let hold_model = { start_px = 7.; px_per_ms = 0.27 }
-let pulse_max_ms = 460
-let pulse_min_ms = 10
-let arrive_px = 3.
+let hold_model = { px_per_ms = 0.30; step_px = 10. }
 
-let pulse_px ms =
-  hold_model.start_px +. (hold_model.px_per_ms *. float_of_int ms)
+let moved_px ~hold_ms =
+  let px = hold_model.px_per_ms *. float_of_int hold_ms in
+  hold_model.step_px *. Float.round (px /. hold_model.step_px)
 
-let pulse_ms px =
-  let ms = (px -. hold_model.start_px) /. hold_model.px_per_ms in
-  max pulse_min_ms (Float.to_int (Float.round ms))
+let hold_ms ~px =
+  let steps = Float.round (Float.abs px /. hold_model.step_px) in
+  Float.to_int
+    (Float.round (steps *. hold_model.step_px /. hold_model.px_per_ms))
 
-(* The cursor speeds up on a long hold, so one long hold misses a far place.
-   The move is cut instead into pulses along x then y, each released before the
-   next, so each starts from rest: [px] along one axis in equal pulses of at
-   most [pulse_max_ms]; an axis under 3 px gets none. *)
+(* The cursor keeps its speed however long the stick is held and stops on
+   release, so each axis is one hold; an axis under half a step holds
+   nothing. *)
 let axis_pulses ~stick px =
-  let length = Float.abs px in
-  if length < arrive_px then []
-  else
-    let count = Float.to_int (Float.ceil (length /. pulse_px pulse_max_ms)) in
-    let hold_ms = pulse_ms (length /. float_of_int count) in
-    let sign = if px < 0. then -1. else 1. in
-    let x, y = stick in
-    List.init count (fun _ -> { stick = (sign *. x, sign *. y); hold_ms })
+  match hold_ms ~px with
+  | 0 -> []
+  | hold_ms ->
+      let sign = if px < 0. then -1. else 1. in
+      let x, y = stick in
+      [ { stick = (sign *. x, sign *. y); hold_ms } ]
 
 let pulses ~east_px ~north_px =
   axis_pulses ~stick:(1., 0.) east_px @ axis_pulses ~stick:(0., 1.) north_px

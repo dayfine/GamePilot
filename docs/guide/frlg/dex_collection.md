@@ -478,9 +478,12 @@ short (`[Census] 87 of 112 lines short of their wanted count`).
   indoors fails it, as it fails any checkpoint that opens with a Fly.
 - Box numbers in the census are relative to the box the PC opens on: FireRed shows a box's name,
   never its number.
-- `--options census=reuse` trusts the kept census while no checkpoint passed on that save since.
-  It cannot see hand play, `gamepilot ctl` presses or a new save in between; reuse is opt-in, and
-  after any of those run the census again (the default).
+- `--options census=reuse` trusts the kept census while it is fresh. A pass whose box changes
+  are all deposits with a `"to"` into named slots updates the kept census and the living-dex
+  file; any other pass (a trade, a withdraw, a catch it does not deposit) marks them stale
+  ([living dex](living_dex.md)).
+- Reuse cannot see hand play, `gamepilot ctl` presses or a new save in between; it is opt-in,
+  and after any of those run the census again (the default).
 - Ball choice (`--options ball=...` and `--options balls=...`) overrides the ball thrown during
   catches; `01-ultra-balls` still buys Ultra Balls at Indigo Plateau (start from `02-shiny-voltorb`
   if you bring your own Poké Balls or Great Balls). When a plan omits `balls`, pre-flight computes

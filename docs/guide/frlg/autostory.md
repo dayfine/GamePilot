@@ -1,8 +1,7 @@
 # AutoStory
 
-Plays FireRed's story from a new game through the Champion and the Hall of Fame
-(`01.01-new-game` to `20.06-league-champion-hof`). Its checkpoints are ported from the fork's
-FRLG AutoStory plans.
+Plays FireRed's story from a new game through the Champion and the Hall of Fame. Its checkpoints
+are ported from the fork's FRLG AutoStory plans.
 
 The default route picks Squirtle; Charmander and Bulbasaur are supported via `--options starter=...`.
 With `--options use_mail_glitch=true` (the default), the run uses the Celadon Mail Glitch and a
@@ -20,19 +19,7 @@ game's default name, and GREEN for the rival. 01.02-bedroom-save only closes wha
 the options again (the fork's return from SID Helper).
 
 <!-- generated:needs -->
-- 3 free party slots (joining: rattata in 05.01-cerulean-catch-rattata, oddish in 05.09-route24-catch-oddish, pidgey in 08.03-lavender-to-celadon)
-- a member knows cut (cut_tree)
-- a member knows fly (fly)
-- a member knows surf (surf)
-- a member knows strength (push_boulder)
-- the cascade badge (cut_tree)
-- the thunder badge (fly)
-- the soul badge (surf)
-- the rainbow badge (push_boulder)
-- money at least ¥5900 (all the purchases)
-- poke-ball at least x5 (capture)
-- rare-candy at least x1 (use_item)
-- nugget at least x4 (mart_sell)
+- no existing save (starts a new game from the title screen)
 <!-- /generated -->
 
 ## Running it
