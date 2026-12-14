@@ -245,11 +245,11 @@ module Action : sig
         (** A plan's [box_withdraw]: on the box screen, the zone's slots moved
             onto the end of the party, the zone empty after
             ({!Sv_actions.Box_party_moves.withdraw}). *)
-    | Pick_place of { place : academy_place; max_presses : int }
-        (** A plan's [pick_place]: on the dorm door's place list, Down until
-            [place] reads highlighted on two reads, then A; fails when the list
-            never shows or after [max_presses] Downs (default 15)
-            ({!Sv_actions.Pick_place}). *)
+    | Pick_place_in_academy of { place : academy_place; max_presses : int }
+        (** A plan's [pick_place_in_academy]: on the dorm door's place list,
+            Down until [place] reads highlighted on two reads, then A; fails
+            when the list never shows or after [max_presses] Downs (default 15)
+            ({!Sv_actions.Pick_place_in_academy}). *)
 
   include Engine_rules.ACTION with type t := t
 end

@@ -27,7 +27,7 @@
       },
       {
         "id": "door_menu_schoolyard",
-        "kind": "pick_place",
+        "kind": "pick_place_in_academy",
         "why": "The door's place list opens on \u5165\u53e3\u5927\u5ef3 (top); \u64cd\u5834 (schoolyard) is the 10th row. Blind Downs drifted 1-2 rows past it (12-14): Down until the panel describes \u64cd\u5834, then A.",
         "args": {
           "place": "schoolyard",
@@ -37,7 +37,7 @@
       {
         "id": "penny_talk",
         "kind": "mash_button",
-        "why": "pick_place's A goes to the schoolyard; then A through Penny's talk to the battle (fork clear_dialog STOP_BATTLE).",
+        "why": "pick_place_in_academy's A goes to the schoolyard; then A through Penny's talk to the battle (fork clear_dialog STOP_BATTLE).",
         "args": {
           "button": "A",
           "duration_ms": 30000,

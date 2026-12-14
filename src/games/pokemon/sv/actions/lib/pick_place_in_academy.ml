@@ -73,4 +73,5 @@ let run ~picture ~template_png ~place ~max_presses =
   let place = Sv_rules.Action.academy_place_name place in
   Effects.with_probes (List_reader.probes ~picture ~description) (fun () ->
       pick (live_game_steps ()) ~place ~max_presses)
-  |> Result.map_error (Engine_run.Failure.cause ~repeats:false "pick_place")
+  |> Result.map_error
+       (Engine_run.Failure.cause ~repeats:false "pick_place_in_academy")

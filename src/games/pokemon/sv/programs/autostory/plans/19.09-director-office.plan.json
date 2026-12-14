@@ -26,7 +26,7 @@
       },
       {
         "id": "door_menu_office",
-        "kind": "pick_place",
+        "kind": "pick_place_in_academy",
         "why": "The principal's office (\u6821\u9577\u5ba4) on the door's place list, read off its description (the fork's Down, Right, Down).",
         "args": {
           "place": "principal_office",

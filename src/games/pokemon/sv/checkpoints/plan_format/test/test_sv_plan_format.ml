@@ -288,7 +288,7 @@ type action = Sv_rules.Action.t =
   | Mart of mart_order
   | Box_deposit of transfer_zone
   | Box_withdraw of transfer_zone
-  | Pick_place of { place : academy_place; max_presses : int }
+  | Pick_place_in_academy of { place : academy_place; max_presses : int }
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -2120,24 +2120,27 @@ let prompt_cases =
           "button is not a known field.";
   ]
 
-let pick_place_cases =
+let pick_place_in_academy_cases =
   [
     "the schoolyard, at most 15 Downs"
-    >:: decodes_to "pick_place" {|{"place": "schoolyard", "max_presses": 15}|}
-          (Pick_place { place = Schoolyard; max_presses = 15 });
+    >:: decodes_to "pick_place_in_academy"
+          {|{"place": "schoolyard", "max_presses": 15}|}
+          (Pick_place_in_academy { place = Schoolyard; max_presses = 15 });
     "the principal's office, 10 Downs at most"
-    >:: decodes_to "pick_place"
+    >:: decodes_to "pick_place_in_academy"
           {|{"place": "principal_office", "max_presses": 10}|}
-          (Pick_place { place = Principal_office; max_presses = 10 });
+          (Pick_place_in_academy { place = Principal_office; max_presses = 10 });
     "an unknown place refused"
-    >:: refused "pick_place" {|{"place": "art_room"}|}
+    >:: refused "pick_place_in_academy" {|{"place": "art_room"}|}
           "unknown place \"art_room\" (only \"schoolyard\" and \
            \"principal_office\" can be picked).";
     "a zero max_presses refused"
-    >:: refused "pick_place" {|{"place": "schoolyard", "max_presses": 0}|}
+    >:: refused "pick_place_in_academy"
+          {|{"place": "schoolyard", "max_presses": 0}|}
           "max_presses must be positive.";
     "a negative max_presses refused"
-    >:: refused "pick_place" {|{"place": "schoolyard", "max_presses": -3}|}
+    >:: refused "pick_place_in_academy"
+          {|{"place": "schoolyard", "max_presses": -3}|}
           "max_presses must be positive.";
   ]
 
@@ -2238,7 +2241,7 @@ let () =
     ("SV plan format"
     >::: decode_cases @ stay_centred_cases @ dialog_if_any_cases @ battle_cases
          @ titan_cases @ barrage_cases @ remember_cases @ white_triangle_cases
-         @ prompt_cases @ refusing_choice_cases @ pick_place_cases
+         @ prompt_cases @ refusing_choice_cases @ pick_place_in_academy_cases
          @ [
              enter_door_case;
              gym_icon_door_text_case;

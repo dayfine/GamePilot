@@ -161,8 +161,8 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
   | Mash_until_white_triangle { button; limit_ms } ->
       mash_until_white_triangle ~backend ~button ~limit_ms
   | Mart order -> walk_and_talk (mart ~name ~picture:backend.viewport order)
-  | Pick_place { place; max_presses } ->
-      Pick_place_event.run ~backend ~place ~max_presses
+  | Pick_place_in_academy { place; max_presses } ->
+      Pick_place_in_academy_event.run ~backend ~place ~max_presses
   | Opening_movie | Walk _ | Glide _ | Press_button _ | Mash_button _
   | Mash_until_overworld _ | Mash_until_prompt _ | Talk_refusing_choice _
   | Open_menu | Ensure_overworld | Dismount | Box_deposit _ | Box_withdraw _ ->

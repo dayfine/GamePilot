@@ -1,4 +1,4 @@
-(* Sv_actions.Pick_place.pick: with the list shown, A once the place reads
+(* Sv_actions.Pick_place_in_academy.pick: with the list shown, A once the place reads
    highlighted on two reads, Down until then; a failure when the list never
    shows or the place is not reached within max_presses Downs.
 
@@ -8,7 +8,7 @@
 
 open OUnit2
 open Matchers
-module P = Sv_actions.Pick_place
+module P = Sv_actions.Pick_place_in_academy
 
 let fake_game_steps ?(shown = true) ?(moves_per_down = 1) ~place_row () =
   let row = ref 0 and presses = ref [] in
@@ -48,7 +48,7 @@ let fails name ?shown ?moves_per_down ~place_row ~max_presses message presses_ =
 
 let () =
   run_test_tt_main
-    ("Pick_place"
+    ("Pick_place_in_academy"
     >::: [
            picks "already on the place: A, no Down" ~place_row:0 [ Wire.A ];
            picks "the place after 3 Downs: 3 Downs, then A" ~place_row:3

@@ -1,9 +1,10 @@
-(** A plan's [pick_place]: a place picked on the list of the Academy's places
-    that a dorm room's door opens ({!Sv_readers.Academy_place_list}). Wait for
-    the list; then, while the place is not highlighted on two reads half a
-    second apart, Down once and read again; once it is, A. GamePilot's own: the
-    fork presses a fixed count of Downs (PokemonSV_AutoStory_Segment_34.cpp),
-    which drifted one or two rows past 操場 on the Switch (12-14). *)
+(** A plan's [pick_place_in_academy]: a place picked on the list of the
+    Academy's places that a dorm room's door opens
+    ({!Sv_readers.Academy_place_list}). Wait for the list; then, while the place
+    is not highlighted on two reads half a second apart, Down once and read
+    again; once it is, A. GamePilot's own: the fork presses a fixed count of
+    Downs (PokemonSV_AutoStory_Segment_34.cpp), which drifted one or two rows
+    past 操場 on the Switch (12-14). *)
 
 val template : Sv_rules.Action.academy_place -> string
 (** The place's description template, from the repo root
@@ -45,4 +46,4 @@ val run :
   (unit, Engine_run.Failure.cause) result
 (** {!pick} on the {!live_game_steps} with the reader's probes subscribed
     ([template_png]: the bytes of {!template}); a failure is the cause
-    ["pick_place"]. *)
+    ["pick_place_in_academy"]. *)
