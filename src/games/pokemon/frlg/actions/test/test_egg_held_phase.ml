@@ -11,7 +11,7 @@ let check name ok =
 
 let target_seed = 0x5A0E
 let stub = Ok (Egg_seed_id.Retry "no wild RNG match")
-let found seed = Ok (Egg_seed_id.Seed seed)
+let found seed = Ok (Egg_seed_id.Seed { seed; hits = [] })
 
 (* [eggs] says, reset by reset, whether the man shows an egg; [seed] is what
    the seed ID gives. *)

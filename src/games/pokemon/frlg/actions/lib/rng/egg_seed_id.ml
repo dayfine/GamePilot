@@ -7,7 +7,8 @@
    the catch is GamePilot's (Wild_calibration_catch: Spore, then balls); a
    shiny shows by the battle intro or the Summary star, not by sound; after a
    Rare Candy the hits are narrowed by the new reading (Rng_miss_searcher.refine)
-   rather than searched afresh; no calibration history is kept yet; and the
+   rather than searched afresh; the wild calibration history is the caller's,
+   fed once from the last hits (Egg_held_phase), not after each candy; and the
    in-game advances per frame come from the frame model (2 on the Switch, as
    the fork). *)
 
@@ -38,7 +39,11 @@ type search = {
   narrow : species:string -> MS.observation -> MS.hit list -> MS.hit list;
 }
 
-type outcome = Seed of int | Shiny | Retry of string | No_match
+type outcome =
+  | Seed of { seed : int; hits : Frlg_rng.Rng_calibration_history.state list }
+  | Shiny
+  | Retry of string
+  | No_match
 
 let wild_advances_radius = 4096
 
@@ -73,13 +78,16 @@ let rec refine g s ~species ~slot ~candies hits =
         refine g s ~species ~slot ~candies:(candies - 1)
           (s.narrow ~species obs hits)
 
+let state_of (h : MS.hit) =
+  { Frlg_rng.Rng_calibration_history.seed = h.seed; advance = h.advance }
+
 let decide g = function
   | [] ->
       g.log "No Wild RNG matches found. Resetting...";
       No_match
-  | (h : MS.hit) :: _ ->
+  | (h : MS.hit) :: _ as hits ->
       g.log "Wild RNG search finished.";
-      Seed h.seed
+      Seed { seed = h.seed; hits = List.map state_of hits }
 
 let search_and_refine g s ~estimate ~max_rare_candies ~slot ~species obs =
   let hits = s.hits ~species ~estimate obs in

@@ -5,7 +5,8 @@
     ([PokemonFRLG_RngLoopRoutines.cpp]) and [get_wild_search_results]
     ([PokemonFRLG_RngCalibration.cpp]). Differs: GamePilot's Spore catch, a
     cycled wait in place of a random one, candied hits narrowed not searched
-    afresh, and no calibration history yet (details in the .ml). *)
+    afresh, and the wild history is kept by the caller from {!Seed}'s hits
+    (details in the .ml). *)
 
 module MS := Frlg_rng.Rng_miss_search
 
@@ -48,7 +49,9 @@ type search = {
 
 (** What the seed ID found. *)
 type outcome =
-  | Seed of int  (** The nearest hit's seed. *)
+  | Seed of { seed : int; hits : Frlg_rng.Rng_calibration_history.state list }
+      (** The nearest hit's seed, and every hit left after the candies (the
+          fork's [search_hits], for the wild calibration history). *)
   | Shiny  (** A shiny at the pond: the run stops for it. *)
   | Retry of string  (** The catch failed: reset and try again. *)
   | No_match

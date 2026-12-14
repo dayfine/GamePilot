@@ -195,7 +195,7 @@ let pickup_attempt steps (plan : P.plan) ~party ~attempt ~total =
   | Ok Egg_seed_id.Shiny -> Done Pond_shiny
   | Ok (Retry _) -> Next
   | Ok No_match -> No_match
-  | Ok (Seed s) when s <> steps.pickup_target_seed ->
+  | Ok (Seed { seed; _ }) when seed <> steps.pickup_target_seed ->
       steps.log "Wrong seed hit.";
       Next
   | Ok (Seed _) ->

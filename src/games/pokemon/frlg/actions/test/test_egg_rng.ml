@@ -103,7 +103,7 @@ let fake ?(egg = true) ?(seeds = []) ~hatches ~shiny_on calls =
          calls := Printf.sprintf "pond %d" party :: !calls;
          Option.value
            (List.nth_opt seeds (!attempt - 1))
-           ~default:(Ok (Egg_seed_id.Seed pickup_seed)));
+           ~default:(Ok (Egg_seed_id.Seed { seed = pickup_seed; hits = [] })));
      pickup_target_seed = pickup_seed;
      return_to_man = (fun () -> calls := "man" :: !calls);
      egg_slot = (fun () -> if egg then Some 3 else None);
@@ -168,7 +168,12 @@ let test_run () =
     (r.end_ = Egg_rng.No_egg && r.attempts = 1
     && List.rev !calls = [ "collect"; "pond 2"; "man" ]);
   let calls = ref [] in
-  let seeds = [ Ok (Egg_seed_id.Seed 0x1234); Ok (Egg_seed_id.Retry "x") ] in
+  let seeds =
+    [
+      Ok (Egg_seed_id.Seed { seed = 0x1234; hits = [] });
+      Ok (Egg_seed_id.Retry "x");
+    ]
+  in
   let r =
     Egg_rng.run
       (fake ~seeds ~hatches:true ~shiny_on:3 calls)

@@ -60,10 +60,10 @@ let identify g state ~target_seed =
   | Ok Id.No_match ->
       let state = { state with failed_searches = state.failed_searches + 1 } in
       Ok (Seed_unknown "no wild RNG match", state)
-  | Ok (Id.Seed seed) when seed = target_seed ->
+  | Ok (Id.Seed { seed; _ }) when seed = target_seed ->
       g.log "Hit target seed.";
       Ok (Seed seed, { state with failed_searches = 0 })
-  | Ok (Id.Seed seed) ->
+  | Ok (Id.Seed { seed; _ }) ->
       let state = { state with failed_searches = 0 } in
       g.log (Printf.sprintf "Wrong seed hit (%04X)." seed);
       if state.previously_hit_held_frame then Ok (Wrong_seed seed, state)

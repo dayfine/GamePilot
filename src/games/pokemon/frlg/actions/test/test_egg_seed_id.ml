@@ -90,7 +90,11 @@ let test_one_seed () =
   let calls = ref [] and estimates = ref [] in
   let s = search [ hit 0x5A0E 600; hit 0x5A0E 700 ] estimates in
   (match Id.run (fake calls) s switch ~advances:500 ~max_rare_candies:5 with
-  | Ok (Id.Seed 0x5A0E) -> ()
+  | Ok (Id.Seed { seed = 0x5A0E; hits }) ->
+      check "both hits kept for the wild history"
+        (hits
+        = [ { seed = 0x5A0E; advance = 600 }; { seed = 0x5A0E; advance = 700 } ]
+        )
   | _ -> check "one seed" false);
   check "the fork's order, no candy"
     (List.rev !calls = [ "walk"; "wait"; "scent"; "clock"; "catch" ]);
@@ -101,14 +105,14 @@ let test_candies () =
   let narrowed level hits = if level >= 22 then [ List.nth hits 1 ] else hits in
   let s = search ~narrowed [ hit 0x1111 600; hit 0x2222 650 ] estimates in
   (match Id.run (fake calls) s switch ~advances:500 ~max_rare_candies:5 with
-  | Ok (Id.Seed 0x2222) -> ()
+  | Ok (Id.Seed { seed = 0x2222; hits = [ _ ] }) -> ()
   | _ -> check "candies narrow to one seed" false);
   check "two candies on the caught slot"
     (List.filter (( = ) "candy wooper 5") !calls |> List.length = 2);
   let calls = ref [] in
   let s = search [ hit 0x1111 600; hit 0x2222 650 ] (ref []) in
   (match Id.run (fake calls) s switch ~advances:500 ~max_rare_candies:0 with
-  | Ok (Id.Seed 0x1111) -> ()
+  | Ok (Id.Seed { seed = 0x1111; _ }) -> ()
   | _ -> check "no candies: the nearest" false);
   let calls = ref [] in
   let candy_ok n = n < 2 in
@@ -116,7 +120,7 @@ let test_candies () =
   match
     Id.run (fake ~candy_ok calls) s switch ~advances:500 ~max_rare_candies:5
   with
-  | Ok (Id.Seed 0x1111) ->
+  | Ok (Id.Seed { seed = 0x1111; _ }) ->
       check "a failed candy stops"
         (List.filter (( = ) "candy wooper 5") !calls |> List.length = 2)
   | _ -> check "failed candy decides" false
