@@ -33,6 +33,10 @@ let keeping_actions =
     "move_item_to_top";
     "close_trainer_card";
     "talk_check";
+    "register_bike";
+    "ride_bike";
+    "center_enter";
+    "center_exit";
     "capture";
     "wild_rng";
     "static_rng";

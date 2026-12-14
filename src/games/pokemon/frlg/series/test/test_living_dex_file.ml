@@ -192,7 +192,7 @@ let save_and_grind =
       {|{"id": "g", "kind": "game_action", "action": "grind", "args": {}}|};
     ]
 
-(* Census_after_pass.apply_daycare on [census] with a shiny Ditto and a plain
+(* Census_after_pass.apply_party_moves on [census] with a shiny Ditto and a plain
    Pidgeot in the party. *)
 let with_party =
   census @ [ mon ~shiny:false (-1) 0 "pidgeot"; mon ~shiny:true (-1) 1 "ditto" ]
@@ -206,7 +206,12 @@ let party species =
   Matchers.field party_species (equal_to ~printer:[%show: string list] species)
 
 let after_daycare moves borrowed =
-  Census_after_pass.apply_daycare moves (with_party, borrowed)
+  Census_after_pass.apply_party_moves moves (with_party, borrowed)
+
+let withdrawn species =
+  Census_after_pass.apply_withdrawals [ species ] (census, [])
+
+let pidgeys = [ mon ~shiny:false 8 15 "pidgey"; mon ~shiny:false 9 3 "pidgey" ]
 
 let suite =
   "living_dex_file"
@@ -253,6 +258,44 @@ let suite =
                 (pair
                    (party [ "pidgeot"; "ditto" ])
                    (entries [ ("ditto", Party) ]))) );
+         ( "a species swapped to slot 1 trades rows with its first member"
+         >:: fun _ ->
+           assert_that
+             (after_daycare [ D.Swaps_to ("ditto", 1) ] [])
+             (is_ok_and_holds
+                (pair (party [ "ditto"; "pidgeot" ]) (entries []))) );
+         ( "two slots swapped trade rows" >:: fun _ ->
+           assert_that
+             (Result.map fst (after_daycare [ D.Swaps (2, 1) ] []))
+             (is_ok_and_holds (party [ "ditto"; "pidgeot" ])) );
+         ( "a swap past the party's end is not known" >:: fun _ ->
+           assert_that (after_daycare [ D.Swaps (1, 4) ] []) is_error );
+         ( "a swap of a species the party lacks is not known" >:: fun _ ->
+           assert_that (after_daycare [ D.Swaps_to ("raikou", 1) ] []) is_error
+         );
+         ( "a pass swapping a species to the lead keeps both files" >:: fun _ ->
+           with_dir (fun dir ->
+               ignore
+                 (Census_cache.store ~dir save (L.to_census_json with_party));
+               let p =
+                 plan
+                   [
+                     {|{"id": "s", "kind": "game_action", "action": "party_swap",
+                        "args": {"species": "ditto", "target_slot": 1}}|};
+                   ]
+               in
+               assert_that (update dir p) is_ok;
+               assert_that
+                 (Result.map
+                    (List.filter_map (fun (e : E.entry) ->
+                         if e.box < 0 then e.species else None))
+                    (kept_census dir))
+                 (is_ok_and_holds
+                    (equal_to ~printer:[%show: string list]
+                       [ "ditto"; "pidgeot" ]));
+               assert_that
+                 (Result.map (field "stale_since") (living_dex_json dir))
+                 (is_ok_and_holds (equal_to (Some `Null)))) );
          ( "a member left that the census's party lacks is not known"
          >:: fun _ ->
            assert_that (after_daycare [ D.Leaves [ "blastoise" ] ] []) is_error
@@ -276,6 +319,40 @@ let suite =
                assert_that
                  (Result.map (field "stale_since") (living_dex_json dir))
                  (is_ok_and_holds (equal_to (Some `Null)))) );
+         ( "a shiny withdrawn from its one slot is borrowed in the party"
+         >:: fun _ ->
+           let raikou (es, _) =
+             List.filter_map
+               (fun (e : E.entry) ->
+                 if e.species = Some "raikou" then Some (e.box, e.shiny)
+                 else None)
+               es
+           in
+           assert_that
+             (Result.map raikou (withdrawn "raikou"))
+             (is_ok_and_holds (equal_to [ (-1, Some true) ]));
+           assert_that
+             (Result.map snd (withdrawn "raikou"))
+             (is_ok_and_holds (entries [ ("raikou", Party) ])) );
+         ( "a plain one withdrawn is not borrowed" >:: fun _ ->
+           assert_that
+             (Result.map snd (withdrawn "pidgey"))
+             (is_ok_and_holds (entries [])) );
+         ( "a species no box slot holds is not known" >:: fun _ ->
+           assert_that (withdrawn "ekans") is_error );
+         ( "a species two box slots hold is not known" >:: fun _ ->
+           assert_that
+             (Census_after_pass.apply_withdrawals [ "pidgey" ]
+                (census @ pidgeys, []))
+             is_error );
+         ( "a box slot not read may hold it" >:: fun _ ->
+           let unread : E.entry =
+             { (mon 9 3 "x") with species = None; shiny = None }
+           in
+           assert_that
+             (Census_after_pass.apply_withdrawals [ "raikou" ]
+                (unread :: census, []))
+             is_error );
          ( "borrow and give back" >:: fun _ ->
            let t =
              B.borrow "ditto" B.Daycare (B.borrow "blastoise" B.Daycare [])
@@ -391,8 +468,7 @@ let suite =
            assert_that
              (Result.map (fun s -> s <> Some `Null) stale)
              (is_ok_and_holds (equal_to true)) );
-         ( "rounds of a plan whose box changes are not known mark both stale"
-         >:: fun _ ->
+         ( "rounds of a plan that withdraws mark both stale" >:: fun _ ->
            let fresh, _ =
              after_rounds
                (plan
