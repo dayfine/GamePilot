@@ -48,6 +48,19 @@ sh run/run_checkpoints_on_switch.sh frlg.living_dex --from 01-organize --to 01-o
    - **Frozen (never moved):** party members, unread slots (0x0351, Bad Eggs), Box 3 slot 1, and non-shiny Mr. Mime (MIMIEN).
 3. Runs moves in batches of `batch` (default 10) at the PC, saving in-game after each batch and updating the kept census.
 
+## The living dex file
+
+Every kept census also writes the save's living dex, slot by slot, to `<config>/dex/<save>.living-dex.json` (the FRLG config folder, `GAMEPILOT_FRLG_CONFIG`; on the console `console-<id>.living-dex.json`). Each row names the slot's box and position, the species it is for, what the census holds there, whether it is shiny, and a `status`:
+
+- `filled`: a shiny of the slot's species.
+- `waiting`: a shiny of the stage before a link-trade evolution (a Machoke in Machamp's slot, `"waits": "link trade"`).
+- `borrowed`: the save owns the shiny but keeps it elsewhere on purpose; `"where"` is `daycare` (an egg RNG parent) or `party`. These are listed in `<save>.borrowed.json` beside it. A census keeps a borrowed slot borrowed until it finds the shiny back in its slot, and switches `where` to `party` when it finds it there.
+- `empty`: nothing there.
+
+Anything else in a slot (another species, or one not shiny or not read) is `other`. The summary counts each status, and `owned` is filled plus borrowed.
+
+The file follows the boxes between censuses. Each batch of moves updates it. So does a checkpoint pass whose only box changes are `pc_deposit` events with a `"to"` (a box slot or `living_dex`): the deposit goes in its slot, and the kept census stays fresh. Every other event must be of a kind known to put no Pokémon in a box (walks, Fly and other travel, battles that catch nothing, shops, heals, saves). Anything else, such as a talk or a scene (either may hand over a gift), an in-game trade, a deposit with no `"to"`, a withdraw, or a catch the plan does not deposit, marks the census out of date and sets the file's `stale_since`; the next census rewrites it.
+
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|

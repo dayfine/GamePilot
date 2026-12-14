@@ -1,8 +1,10 @@
 (** The last box census of each save ({!Frlg_actions.Box_census}), kept in the
     local FRLG config folder
     ([Repo_io.Repo_files.data_dir "GAMEPILOT_FRLG_CONFIG" "frlg"], [census/]): a
-    run may reuse it instead of walking the boxes again, while nothing passed on
-    that save since. GamePilot's own. *)
+    run may reuse it instead of walking the boxes again while it is fresh. A
+    pass whose box changes are all known deposits into named slots updates it
+    and keeps it fresh; any other pass marks it out of date
+    ({!Census_after_pass}). GamePilot's own. *)
 
 val config_env : string
 (** ["GAMEPILOT_FRLG_CONFIG"]: the local FRLG config folder, when set. *)

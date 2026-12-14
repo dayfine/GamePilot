@@ -148,16 +148,6 @@ let keep_uncapped_end (setup : Run.setup) id ~next runs =
         cap
   | None -> keep_end setup id ~next runs
 
-(* A pass changes the save: the console's kept box census is out of date
-   (Census_cache; on mGBA the start state written after it says so). *)
-let census_stale (setup : Run.setup) =
-  match (setup.backend, setup.console_id) with
-  | Daemon_process.Switch _, Some id ->
-      Result.iter_error
-        (fun e -> print_endline ("[Checkpoints] census not marked stale: " ^ e))
-        (Census_cache.mark_pass (Console id))
-  | _ -> ()
-
 (* The records of the passing runs, in order. *)
 let passes runs =
   List.filter_map
@@ -172,7 +162,7 @@ let on_pass ?passed ~last_at (setup : Run.setup) (cp : Run.checkpoint) ~next
   Option.iter (fun f -> Option.iter f (last_pass runs)) passed;
   last_at := Run.carried_position setup cp runs;
   let held = Party_upkeep.held setup in
-  if cp.id <> Census_command.id then census_stale setup;
+  if cp.id <> Census_command.id then Census_after_pass.of_pass setup cp;
   Party_upkeep.after_pass setup cp (passes runs) held;
   if Event_range.keeps_end (Run.partial_range cp) setup.policy then
     keep_uncapped_end setup cp.id ~next:(Option.map fst next) runs
@@ -212,7 +202,7 @@ let rounds_ended ~last_at (setup : Run.setup) (cp : Run.checkpoint) chain ~next
   Party_upkeep.forget setup;
   if passed then (
     last_at := Run.carried_position setup cp runs;
-    census_stale setup);
+    Census_after_pass.mark_console_stale setup);
   if passed && setup.policy.keeps_end then
     keep_uncapped_end setup cp.id ~next runs;
   passed

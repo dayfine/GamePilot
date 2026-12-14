@@ -445,6 +445,52 @@ arrivals never shift the rest. The 25 spare slots stay at the end of Box 7.
 The positions are data: each line past #151 in `shiny_living_dex.json` gets its box and position,
 so the planner reads the layout instead of computing it from the dex number.
 
+### The living dex file (2026-12-13)
+
+The user asked (2026-12-13): "do we have a local file that maps to living index status which we
+can rely on and update every time we deposit into living index?" Each save gets one, local and
+never in the repo: `<GAMEPILOT_FRLG_CONFIG>/dex/<save key>.living-dex.json` (`Living_dex_file`,
+format `gamepilot-living-dex/1`). It has one row per living-dex slot (Boxes 5-12, 215 slots):
+box, position, the species the slot is for, what the census holds there, whether it is shiny,
+and a status:
+
+| Status | Means |
+|---|---|
+| `filled` | a shiny of the slot's species is in it |
+| `waiting` | a shiny of the stage before a link-trade evolution is in it (a Machoke in Machamp's slot, `"waits": "link trade"`), from the requirement's `evolve` steps with `trade` |
+| `borrowed` | the save owns the slot's shiny but keeps it elsewhere on purpose; `"where"` is `daycare` (an egg RNG parent at the Four Island Day Care) or `party` (a program uses it) |
+| `empty` | nothing is in it |
+
+A slot holding anything else (another species, or one not shiny or not read) is `other`. The
+summary counts each, and `owned` is filled plus borrowed.
+
+Borrowed shinies are listed in a second local file beside it, `<save key>.borrowed.json`
+(`Living_dex_borrowed`, format `gamepilot-living-dex-borrowed/1`: species to `daycare` or
+`party`), set and cleared by hand for now (`Living_dex_borrowed.borrow` and `give_back`; a
+`gamepilot` subcommand is a follow-up). A census never downgrades a borrowed slot to empty: it
+keeps the entry until it finds the shiny back in its slot (the entry is cleared) or in the party
+(`where` becomes `party`).
+
+**Contract: deposit to its own slot, update the file.** The file follows the boxes between
+censuses only through moves the series runner knows:
+
+- Each census writes it, after settling the borrowed list.
+- Each living-dex batch writes it from the kept census with that batch's moves applied.
+- A checkpoint pass whose only box changes are `pc_deposit` events with a `"to"` (a box slot, or
+  `living_dex`: the species' own slot) puts each deposit in its slot in the kept census, in
+  `.have.json` and in this file, and the census stays fresh (`Census_after_pass`,
+  `Box_deposits`). A deposit of a catch made by an RNG catch action is recorded as shiny.
+- `Box_deposits` is an allow-list: every other event must be of a kind known to put no Pokémon
+  in a box (walks, travel, field moves, battles that catch nothing, shops, heals, saves, menus).
+  Anything else (a talk, answer or scene, which may hand over a gift; an in-game trade; a
+  deposit with no `"to"`; a withdraw; an action not on the list; a catch the plan does not
+  deposit; an event that may change a party member's species; a partial run) marks the census
+  out of date and sets the file's `stale_since`. The next census rewrites it.
+
+So a catch plan keeps the file current by depositing its shiny with `"to": "living_dex"`. Today's
+dex catch plans deposit with no `"to"` and so still mark it stale; moving them over is a plan
+change of its own.
+
 ### Eggs need RNG
 
 Eggs are the largest bucket left: 9 Kanto slots (Hitmonlee from a Tyrogue; Farfetch'd,
