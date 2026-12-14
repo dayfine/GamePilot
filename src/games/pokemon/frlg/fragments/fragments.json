@@ -601,6 +601,27 @@
         }
       ]
     },
+    "five_island_to_lost_cave": {
+      "notes": "From Five Island's harbor to Five Island's west water, on the way to Resort Gorgeous and Lost Cave: Surf west onto (7, 10), then the walk surfs north through the Water Labyrinth and east over Resort Gorgeous's sea to Lost Cave's island.",
+      "params": {},
+      "events": [
+        {
+          "id": "to_west_shore",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "FiveIsland", "tiles": [[8, 10]], "facing": "west"}},
+          "why": "North out of Five Island's harbor to the west shore facing the water."
+        },
+        {
+          "id": "surf_west",
+          "kind": "game_action",
+          "action": "surf",
+          "args": {},
+          "declared_after": {"map": "FiveIsland", "tiles": [[7, 10]], "facing": "west"},
+          "why": "Surf west onto Five Island's sea; the walk on surfs through the Water Labyrinth to Resort Gorgeous and Lost Cave."
+        }
+      ]
+    },
     "four_island_to_icefall_cave": {
       "notes": "From Four Island's harbor to Icefall Cave Entrance's water, on the way to 1F: the walk crosses no water by itself, so Surf from the shore east of town to the cave mouth (38, 12), and again from the Entrance's south bank. The same legs as sevii_story 12, without its repel.",
       "params": {},
@@ -734,6 +755,45 @@
             "advances": [1400, 4000]
           },
           "why": "Timed Wild RNG Super Rod encounter and shiny catch for {species}."
+        }
+      ]
+    },
+    "sevii_wild_rng_surf_catch": {
+      "notes": "From a Sevii island's harbor (seagallop_to_sevii first, same call id) to its shore, Surf onto water and catch, then sevii_to_vermilion_center (Fly works from water). Needs the Rainbow Pass, Surf and a Sweet Scent user last of five. catch's 1 h time limit as wild_rng_surf_catch's.",
+      "params": {
+        "shore": "place",
+        "location": "string",
+        "species": "string"
+      },
+      "events": [
+        {
+          "id": "to_shore",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "{shore}"}, "fight_trainers": true},
+          "why": "Walk to {shore} to surf for {species}."
+        },
+        {
+          "id": "surf",
+          "kind": "game_action",
+          "action": "surf",
+          "args": {},
+          "why": "Surf onto water at {shore}."
+        },
+        {
+          "id": "save_before",
+          "kind": "game_action",
+          "action": "save_game",
+          "args": {},
+          "why": "Save on water at {shore} so the RNG reset boots here."
+        },
+        {
+          "id": "catch",
+          "time_limit_s": 3600,
+          "kind": "game_action",
+          "action": "wild_rng",
+          "args": {"method": "surf", "species": "{species}", "location": "{location}"},
+          "why": "Timed Wild RNG Surf encounter and shiny catch for {species}."
         }
       ]
     },

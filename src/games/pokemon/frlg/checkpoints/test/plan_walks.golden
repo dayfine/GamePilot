@@ -695,6 +695,25 @@ shellder.outside: ok, on VermilionCity (15, 7) south
 scyther.to_counter: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
 scyther.to_pc: not walked: no start pose: scyther.claim (gift_rng) declares no single-tile end
 scyther.outside: ok, on CeladonCity (39, 21) south
+== dex_collection/plans/100-switch-unown.plan.json
+unown.off_aide_row: ok, on VermilionCity (15, 8) south
+unown.east_on_row_8: ok, on VermilionCity (24, 8) east
+unown.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+unown.to_tanoby_shore: ok (no trainer on the sim), on SevenIsland_TanobyRuins (64, 4) south
+unown.to_spot: ok (no trainer on the sim), on SevenIsland_TanobyRuins_MoneanChamber (11, 14) north
+unown.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
+unown.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+unown.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+unown.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/101-switch-mantine.plan.json
+mantine.off_aide_row: ok, on VermilionCity (15, 8) south
+mantine.east_on_row_8: ok, on VermilionCity (24, 8) east
+mantine.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+mantine.to_shore: ok (no trainer on the sim), on SevenIsland_TrainerTower (50, 26) north
+mantine.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
+mantine.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+mantine.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+mantine.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/11-shiny-paras.plan.json
 to_spot: ok, on MtMoon_B1F (42, 22) east
 heal_route4.walk: not walked: no start pose: catch (wild_rng) declares no single-tile end
@@ -1205,6 +1224,26 @@ remoraid.to_harbor: ok, on SixIsland_Harbor (8, 5) south
 remoraid.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
 remoraid.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 remoraid.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/98-switch-murkrow.plan.json
+murkrow.off_aide_row: ok, on VermilionCity (15, 8) south
+murkrow.east_on_row_8: ok, on VermilionCity (24, 8) east
+murkrow.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+murkrow.to_west_shore: ok, on FiveIsland (8, 10) west
+murkrow.to_spot: ok (no trainer on the sim), on FiveIsland_LostCave_Room1 (7, 6) east
+murkrow.to_harbor: ok, on FiveIsland_Harbor (8, 5) south
+murkrow.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+murkrow.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+murkrow.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/99-switch-misdreavus.plan.json
+misdreavus.off_aide_row: ok, on VermilionCity (15, 8) south
+misdreavus.east_on_row_8: ok, on VermilionCity (24, 8) east
+misdreavus.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+misdreavus.to_west_shore: ok, on FiveIsland (8, 10) west
+misdreavus.to_spot: ok (no trainer on the sim), on FiveIsland_LostCave_Room1 (7, 6) east
+misdreavus.to_harbor: ok, on FiveIsland_Harbor (8, 5) south
+misdreavus.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+misdreavus.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+misdreavus.outside: ok, on VermilionCity (15, 7) south
 == mail_glitch/plans/01-celadon-setup.plan.json
 to_coin_case_man: ok, on CeladonCity_Restaurant (2, 2) west
 to_4f_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
@@ -1406,4 +1445,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1180 route events: 1024 ok, 30 failed, 126 not walked
+== 1215 route events: 1059 ok, 30 failed, 126 not walked

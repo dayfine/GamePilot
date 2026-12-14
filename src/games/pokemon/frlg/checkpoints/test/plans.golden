@@ -1938,6 +1938,59 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/100-switch-unown.plan.json
+frlg 100-switch-unown from anywhere outdoors: 12 game_action, 9 route, 1 heal
+unown.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+unown.off_aide_row: [run] route to VermilionCity (15, 8) south
+unown.east_on_row_8: [run] route to VermilionCity (24, 8) east
+unown.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+unown.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
+unown.to_tanoby_shore: [run] route to SevenIsland_TanobyRuins (64, 4) south fighting trainers
+unown.surf_tanoby: [surf] game_action {} => SevenIsland_TanobyRuins (64, 5) south
+unown.to_spot: [run] route to SevenIsland_TanobyRuins_MoneanChamber (11, 14) north fighting trainers
+unown.save_before: [save_game] game_action {}
+unown.catch: [wild_rng] game_action {"method":"grass","species":"unown","location":"tanoby_ruins_monean_chamber"} time_limit_s 3600
+unown.save_in_cave: [save_game] game_action {}
+unown.escape_rope: [use_item] game_action {"item":"escape-rope"} => SevenIsland_TanobyRuins (120, 11) south
+unown.save_catch: [save_game] game_action {}
+unown.fly_island: [fly] game_action {"town":"SevenIsland"} => SevenIsland (12, 4) south
+unown.to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
+unown.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+unown.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+unown.evolve: [evolve_catch] game_action {"species":"unown"} time_limit_s 1200
+unown.deposit: [pc_deposit] game_action {"species":["unown"],"evolved":true,"to":"living_dex_if_free"}
+unown.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+unown.heal: heal
+unown.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/101-switch-mantine.plan.json
+frlg 101-switch-mantine from anywhere outdoors: 10 game_action, 8 route, 1 heal
+mantine.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+mantine.off_aide_row: [run] route to VermilionCity (15, 8) south
+mantine.east_on_row_8: [run] route to VermilionCity (24, 8) east
+mantine.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+mantine.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
+mantine.to_shore: [run] route to SevenIsland_TrainerTower (50, 26) north fighting trainers
+mantine.surf: [surf] game_action {}
+mantine.save_before: [save_game] game_action {}
+mantine.catch: [wild_rng] game_action {"method":"surf","species":"mantine","location":"trainer_tower"} time_limit_s 3600
+mantine.save_catch: [save_game] game_action {}
+mantine.fly_island: [fly] game_action {"town":"SevenIsland"} => SevenIsland (12, 4) south
+mantine.to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
+mantine.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+mantine.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+mantine.evolve: [evolve_catch] game_action {"species":"mantine"} time_limit_s 1200
+mantine.deposit: [pc_deposit] game_action {"species":["mantine"],"evolved":true,"to":"living_dex_if_free"}
+mantine.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+mantine.heal: heal
+mantine.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_collection/plans/11-shiny-paras.plan.json
 frlg 11-shiny-paras from anywhere outdoors: 5 game_action, 3 route, 1 heal
 fly_route4: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south
@@ -3476,7 +3529,7 @@ sneasel.to_harbor: [run] route to FourIsland_Harbor (8, 5) south
 sneasel.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
 sneasel.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
 sneasel.evolve: [evolve_catch] game_action {"species":"sneasel"} time_limit_s 1200
-sneasel.deposit: [pc_deposit] game_action {"species":["sneasel"],"evolved":true}
+sneasel.deposit: [pc_deposit] game_action {"species":["sneasel"],"evolved":true,"to":"living_dex_if_free"}
 sneasel.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
 sneasel.heal: heal
 sneasel.outside: [run] route to VermilionCity (15, 7) south
@@ -3500,7 +3553,7 @@ marill.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
 marill.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
 marill.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
 marill.evolve: [evolve_catch] game_action {"species":"marill"} time_limit_s 1200
-marill.deposit: [pc_deposit] game_action {"species":["marill"],"evolved":true}
+marill.deposit: [pc_deposit] game_action {"species":["marill"],"evolved":true,"to":"living_dex_if_free"}
 marill.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
 marill.heal: heal
 marill.outside: [run] route to VermilionCity (15, 7) south
@@ -3525,10 +3578,66 @@ remoraid.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
 remoraid.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
 remoraid.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
 remoraid.evolve: [evolve_catch] game_action {"species":"remoraid"} time_limit_s 1200
-remoraid.deposit: [pc_deposit] game_action {"species":["remoraid"],"evolved":true}
+remoraid.deposit: [pc_deposit] game_action {"species":["remoraid"],"evolved":true,"to":"living_dex_if_free"}
 remoraid.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
 remoraid.heal: heal
 remoraid.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/98-switch-murkrow.plan.json
+frlg 98-switch-murkrow from anywhere outdoors: 12 game_action, 9 route, 1 heal
+murkrow.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+murkrow.off_aide_row: [run] route to VermilionCity (15, 8) south
+murkrow.east_on_row_8: [run] route to VermilionCity (24, 8) east
+murkrow.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+murkrow.sail_out: [ferry] game_action {"to":"FiveIsland"} => FiveIsland_Harbor (8, 5) south
+murkrow.to_west_shore: [run] route to FiveIsland (8, 10) west
+murkrow.surf_west: [surf] game_action {} => FiveIsland (7, 10) west
+murkrow.to_spot: [run] route to FiveIsland_LostCave_Room1 (7, 6) east fighting trainers
+murkrow.save_before: [save_game] game_action {}
+murkrow.catch: [wild_rng] game_action {"method":"grass","species":"murkrow","location":"lost_cave"} time_limit_s 3600
+murkrow.save_in_cave: [save_game] game_action {}
+murkrow.escape_rope: [use_item] game_action {"item":"escape-rope"} => FiveIsland_ResortGorgeous (64, 14) south
+murkrow.save_catch: [save_game] game_action {}
+murkrow.fly_island: [fly] game_action {"town":"FiveIsland"} => FiveIsland (18, 7) south
+murkrow.to_harbor: [run] route to FiveIsland_Harbor (8, 5) south
+murkrow.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+murkrow.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+murkrow.evolve: [evolve_catch] game_action {"species":"murkrow"} time_limit_s 1200
+murkrow.deposit: [pc_deposit] game_action {"species":["murkrow"],"evolved":true,"to":"living_dex_if_free"}
+murkrow.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+murkrow.heal: heal
+murkrow.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/99-switch-misdreavus.plan.json
+frlg 99-switch-misdreavus from anywhere outdoors: 12 game_action, 9 route, 1 heal
+misdreavus.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+misdreavus.off_aide_row: [run] route to VermilionCity (15, 8) south
+misdreavus.east_on_row_8: [run] route to VermilionCity (24, 8) east
+misdreavus.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+misdreavus.sail_out: [ferry] game_action {"to":"FiveIsland"} => FiveIsland_Harbor (8, 5) south
+misdreavus.to_west_shore: [run] route to FiveIsland (8, 10) west
+misdreavus.surf_west: [surf] game_action {} => FiveIsland (7, 10) west
+misdreavus.to_spot: [run] route to FiveIsland_LostCave_Room1 (7, 6) east fighting trainers
+misdreavus.save_before: [save_game] game_action {}
+misdreavus.catch: [wild_rng] game_action {"method":"grass","species":"misdreavus","location":"lost_cave"} time_limit_s 3600
+misdreavus.save_in_cave: [save_game] game_action {}
+misdreavus.escape_rope: [use_item] game_action {"item":"escape-rope"} => FiveIsland_ResortGorgeous (64, 14) south
+misdreavus.save_catch: [save_game] game_action {}
+misdreavus.fly_island: [fly] game_action {"town":"FiveIsland"} => FiveIsland (18, 7) south
+misdreavus.to_harbor: [run] route to FiveIsland_Harbor (8, 5) south
+misdreavus.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+misdreavus.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+misdreavus.evolve: [evolve_catch] game_action {"species":"misdreavus"} time_limit_s 1200
+misdreavus.deposit: [pc_deposit] game_action {"species":["misdreavus"],"evolved":true,"to":"living_dex_if_free"}
+misdreavus.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+misdreavus.heal: heal
+misdreavus.outside: [run] route to VermilionCity (15, 7) south
 retries 0
 postconditions:
 none
