@@ -12,7 +12,7 @@ between the battle and the copy.
 - A party set up for more copies: MIMIEN in slot 1, the other five each holding a Retro Mail.
 - Each later copy costs one Retro Mail ($50 at the Celadon Department Store).
 
-**Coming next** (not on `main` yet): Supplies (`frlg.supplies`) and Team Training
+**Next:** [Supplies](supplies.md) (`frlg.supplies`) and [Team Training](team_training.md)
 (`frlg.team_training`) run the same loop many times to duplicate Rare Candies.
 
 <!-- generated:backends -->
