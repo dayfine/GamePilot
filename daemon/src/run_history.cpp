@@ -173,39 +173,40 @@ std::optional<std::int64_t> line_conn(std::string_view text) {
   return conn;
 }
 
+// Index of the closing quote of a JSON string starting at `open`, or `size()`.
+std::size_t skip_json_string(std::string_view text, std::size_t open) {
+  for (std::size_t i = open + 1; i < text.size(); i++) {
+    if (text[i] == '\\') {
+      i++;
+    } else if (text[i] == '"') {
+      return i;
+    }
+  }
+  return text.size();
+}
+
+std::optional<double> parse_number_at(std::string_view text, std::size_t pos) {
+  while (pos < text.size() && (text[pos] == ' ' || text[pos] == '\t')) {
+    pos++;
+  }
+  double value = 0;
+  const auto [ptr, ec] =
+      std::from_chars(text.data() + pos, text.data() + text.size(), value);
+  return ec == std::errc() ? std::optional<double>(value) : std::nullopt;
+}
+
 // Top-level "t_ms" of a wire-log JSON line (depth 1, outside nested msg
 // objects so inner game-clock params.t_ms is never picked instead).
 std::optional<double> outer_t_ms(std::string_view text) {
   constexpr std::string_view kKey = "\"t_ms\":";
   int depth = 0;
-  bool in_string = false;
-  bool escaped = false;
   for (std::size_t i = 0; i < text.size(); i++) {
-    const char c = text[i];
-    if (in_string) {
-      if (escaped) {
-        escaped = false;
-      } else if (c == '\\') {
-        escaped = true;
-      } else if (c == '"') {
-        in_string = false;
-      }
-      continue;
-    }
     if (depth == 1 && text.substr(i).starts_with(kKey)) {
-      std::size_t pos = i + kKey.size();
-      while (pos < text.size() && (text[pos] == ' ' || text[pos] == '\t')) {
-        pos++;
-      }
-      double t = 0;
-      if (std::from_chars(text.data() + pos, text.data() + text.size(), t).ec ==
-          std::errc()) {
-        return t;
-      }
-      return std::nullopt;
+      return parse_number_at(text, i + kKey.size());
     }
+    const char c = text[i];
     if (c == '"') {
-      in_string = true;
+      i = skip_json_string(text, i);
     } else if (c == '{' || c == '[') {
       depth++;
     } else if (c == '}' || c == ']') {
@@ -512,6 +513,22 @@ std::int64_t local_time_ms(std::string_view text) {
              : static_cast<std::int64_t>(time) * 1000;
 }
 
+double last_outer_t_ms(std::string_view text) {
+  while (!text.empty()) {
+    const std::size_t nl = text.rfind('\n');
+    const std::string_view line =
+        nl == std::string_view::npos ? text : text.substr(nl + 1);
+    if (const std::optional<double> t = outer_t_ms(line)) {
+      return *t;
+    }
+    if (nl == std::string_view::npos) {
+      break;
+    }
+    text = text.substr(0, nl);
+  }
+  return 0;
+}
+
 double wire_log_end_ms(const std::string& path) {
   pa::FileIO file;
   if (!file.open(path, pa::FileMode::READ | pa::FileMode::BINARY) ||
@@ -525,23 +542,7 @@ double wire_log_end_ms(const std::string& path) {
   }
   std::string tail(static_cast<std::size_t>(size - from), '\0');
   tail.resize(file.read(tail.data(), tail.size()));
-  std::string_view view(tail);
-  while (!view.empty()) {
-    while (!view.empty() && (view.back() == '\n' || view.back() == '\r')) {
-      view.remove_suffix(1);
-    }
-    const std::size_t nl = view.rfind('\n');
-    const std::string_view line =
-        nl == std::string_view::npos ? view : view.substr(nl + 1);
-    if (const std::optional<double> t = outer_t_ms(line)) {
-      return *t;
-    }
-    if (nl == std::string_view::npos) {
-      break;
-    }
-    view = view.substr(0, nl);
-  }
-  return 0;
+  return last_outer_t_ms(tail);
 }
 
 double wire_log_start_ms(const std::string& path) {
