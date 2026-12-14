@@ -1,0 +1,186 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's checkpoint 88 (PokemonSV_AutoStory_Segment_33.cpp): round Rika's desk, then the four Elite Four battles",
+    "notes": "The four Elite Four battles after Rika's interview, as the fork's checkpoint 88. Each door: walk ahead until the talk, battle, A to the overworld."
+  },
+  "checkpoint": {
+    "id": "19.05-elite-four",
+    "title": "Elite Four: Rika, Poppy, Larry, Hassel",
+    "events": [
+      {
+        "id": "lead_azumarill",
+        "kind": "lead_with",
+        "why": "Azumarill (Lv100: Play Rough, Aqua Jet, Liquidation, Belly Drum) leads all four: the Lv65 Sylveon lead fainted before Hassel (12-14). Set here: the Elite Four rooms have no minimap, so lead_with cannot run between battles.",
+        "args": {
+          "moves": ["fairy", "water", "water", "normal"]
+        }
+      },
+      {
+        "id": "around_desk",
+        "kind": "walk",
+        "why": "Round Rika's desk to the first door (fork checkpoint 88: left 400, up 1600, right 400).",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [-1, 0, 400],
+            [0, 1, 1600],
+            [1, 0, 400]
+          ]
+        }
+      },
+      {
+        "id": "to_e4_1",
+        "kind": "walk",
+        "why": "Walk ahead to Rika (Ground) (fork: walk_forward_until_dialog, directional only).",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "e4_1_battle",
+        "kind": "trainer_battle",
+        "why": "Rika (Ground); Lv100 team, lead's moves in turn, a potion under 35% HP.",
+        "args": {
+          "confirm_intro": true,
+          "moves": [2, 0],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ],
+          "event_timeout_s": 600
+        }
+      },
+      {
+        "id": "after_e4_1",
+        "kind": "mash_until_overworld",
+        "args": {
+          "b_after_a": true,
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "to_e4_2",
+        "kind": "walk",
+        "why": "Walk ahead to Poppy (Steel) (fork: walk_forward_until_dialog, directional only).",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "e4_2_battle",
+        "kind": "trainer_battle",
+        "why": "Poppy (Steel); Lv100 team, lead's moves in turn, a potion under 35% HP.",
+        "args": {
+          "confirm_intro": true,
+          "moves": [2, 0],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ],
+          "event_timeout_s": 600
+        }
+      },
+      {
+        "id": "after_e4_2",
+        "kind": "mash_until_overworld",
+        "args": {
+          "b_after_a": true,
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "to_e4_3",
+        "kind": "walk",
+        "why": "Walk ahead to Larry (Flying) (fork: walk_forward_until_dialog, directional only).",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "e4_3_battle",
+        "kind": "trainer_battle",
+        "why": "Larry (Flying); Lv100 team, lead's moves in turn, a potion under 35% HP.",
+        "args": {
+          "confirm_intro": true,
+          "moves": [2, 0],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ],
+          "event_timeout_s": 600
+        }
+      },
+      {
+        "id": "after_e4_3",
+        "kind": "mash_until_overworld",
+        "args": {
+          "b_after_a": true,
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "to_e4_4",
+        "kind": "walk",
+        "why": "Walk ahead to Hassel (Dragon) (fork: walk_forward_until_dialog, directional only).",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "e4_4_battle",
+        "kind": "trainer_battle",
+        "why": "Hassel (Dragon); Lv100 team, lead's moves in turn, a potion under 35% HP.",
+        "args": {
+          "confirm_intro": true,
+          "moves": [0, 2],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ],
+          "event_timeout_s": 600
+        }
+      },
+      {
+        "id": "after_e4_4",
+        "kind": "mash_until_overworld",
+        "args": {
+          "b_after_a": true,
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
