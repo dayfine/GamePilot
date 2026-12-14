@@ -30,6 +30,8 @@ ready_for_brock: ok, on PewterCity_PokemonCenter_1F (7, 4) north
 before_brock: ok, on PewterCity_Gym (6, 6) north
 == autostory/plans/03.03-running-shoes.plan.json
 before_aide_trigger: ok, on PewterCity (45, 21) east
+pewter_mart_clerk: ok, on PewterCity_Mart (4, 3) west
+below_pewter_center_after_mart: ok, on PewterCity (17, 26) south
 below_pewter_center: ok, on PewterCity (17, 26) south
 == autostory/plans/04.01-route3-trainers.plan.json
 pewter_nurse: ok, on PewterCity_PokemonCenter_1F (7, 4) north
@@ -87,6 +89,7 @@ route4_razor_leaf_patch: ok, on Route4 (86, 16) west
 cerulean_road: not walked: no start pose: learn_razor_leaf (grind) declares no single-tile end
 cerulean_east_wall: ok, on CeruleanCity (26, 21) east
 cerulean_nurse_pre: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
+back_below_rival_bulbasaur: ok, on CeruleanCity (23, 7) north
 cerulean_mart_clerk: ok, on CeruleanCity_Mart (4, 3) west
 back_below_rival: ok, on CeruleanCity (23, 7) north
 below_cerulean_ledge: ok, on CeruleanCity (25, 21) south
@@ -212,11 +215,16 @@ rock_tunnel_1f: ok, on RockTunnel_1F (17, 2) north
 above_ashton_line: ok, on RockTunnel_1F (24, 9) west
 b1f_south_ladder: ok, on RockTunnel_B1F (38, 28) north
 winston_line_end: ok, on RockTunnel_B1F (32, 37) west
+winston_repel_wear: ok, on RockTunnel_B1F (21, 37) west
+below_martha_line_default: ok, on RockTunnel_B1F (16, 35) east
 below_martha_line: ok, on RockTunnel_B1F (16, 35) east
 below_allen_line: ok, on RockTunnel_B1F (38, 12) north
 west_of_b1f_ladder: ok, on RockTunnel_B1F (32, 2) north
 1f_west_ladder: ok, on RockTunnel_1F (4, 2) north
 above_lenny_line: ok, on RockTunnel_1F (6, 9) south
+lenny_repel_wear: ok, on RockTunnel_1F (11, 24) south
+west_of_lucas_line_default: ok, on RockTunnel_1F (20, 16) east
+b1f_middle_ladder_default: ok, on RockTunnel_B1F (27, 12) north
 west_of_lucas_line: ok, on RockTunnel_1F (20, 16) east
 b1f_middle_ladder: ok, on RockTunnel_B1F (27, 12) north
 east_of_sofia_line: ok, on RockTunnel_B1F (13, 16) west
@@ -336,16 +344,12 @@ safari_zone_door: not walked: no start pose: route18_west_wall (legs) was not wa
 == autostory/plans/11.03-safari-zone-surf-and-teeth.plan.json
 below_safari_counter: not walked: no start pose: count_full_restore_before (count_items) declares no single-tile end
 center_to_east: ok, on SafariZone_East (9, 27) east
-before_east_grass: not walked: no start pose: ride_bike (ride_bike) declares no single-tile end
-to_full_restore: not walked: no start pose: before_east_grass (legs) was not walked
-below_full_restore: not walked: no start pose: to_full_restore (legs) was not walked
-to_north_area: ok, on SafariZone_East (9, 9) west
-into_north_area: ok, on SafariZone_North (48, 31) west
-to_west_area: ok, on SafariZone_North (11, 33) south
+before_east_grass: ok, on SafariZone_East (28, 28) east
+below_full_restore: ok, on SafariZone_East (37, 16) north
+into_north_area: ok, on SafariZone_North (48, 31) north
 into_west_area: ok, on SafariZone_West (31, 5) south
 below_gold_teeth: ok, on SafariZone_West (28, 15) north
-below_secret_house_door: FAILED: on SafariZone_West (11, 10) west, not its declared end SafariZone_West (12, 10) west
-into_secret_house: not walked: no start pose: below_secret_house_door (legs) was not walked
+into_secret_house: ok, on SafariZone_SecretHouse (4, 9) north
 below_secret_house_attendant: ok, on SafariZone_SecretHouse (6, 6) north
 out_of_secret_house: ok, on SafariZone_West (12, 8) south
 == autostory/plans/12.01-fuchsia-gym-to-koga.plan.json
@@ -1454,4 +1458,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1223 route events: 1067 ok, 30 failed, 126 not walked
+== 1227 route events: 1076 ok, 29 failed, 122 not walked

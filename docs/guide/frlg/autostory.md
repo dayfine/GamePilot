@@ -150,7 +150,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: 0b880e8332a6 -->
+<!-- plans: f03f64974c97 -->
 <!-- /generated -->
 
 ## When it stops
@@ -175,7 +175,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 04.03-after-magikarp-save | at the start, Route4_PokemonCenter_1F |
 | 04.04-magikarp-to-box | at the start, Route4_PokemonCenter_1F |
 | 04.05-mt-moon-fossil | at the start, Route4_PokemonCenter_1F |
-| 04.06-mega-kick-to-cerulean | at the start, Route4 |
+| 04.06-mega-kick-to-cerulean | antidote at least x1 (heal_party); potion at least x1 (heal_party); at the start, Route4 |
 | 05.01-cerulean-catch-rattata | money at least ¥2500 (mart); at the start, CeruleanCity_PokemonCenter_1F |
 | 05.02-cerulean-grind-bite | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.02b-cerulean-gym-misty | at the start, CeruleanCity_PokemonCenter_1F |
