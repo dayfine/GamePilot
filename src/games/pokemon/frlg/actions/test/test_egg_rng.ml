@@ -92,14 +92,16 @@ let fake ?(egg = true) ~hatches ~shiny_on calls =
          incr attempt;
          calls := "collect" :: !calls);
      hatch = (fun () -> hatches);
-     has_egg = (fun () -> egg);
+     egg_slot = (fun () -> if egg then Some 3 else None);
      hatch_on_lap =
        (fun steps ->
          calls := Printf.sprintf "lap %d" steps :: !calls;
          hatches);
-     shiny_at =
-       (fun slot ->
-         calls := Printf.sprintf "summary %d" slot :: !calls;
+     check_hatched =
+       (fun ~timed slot ->
+         calls :=
+           Printf.sprintf "summary %d%s" slot (if timed then "" else " untimed")
+           :: !calls;
          !attempt = shiny_on);
      log = ignore;
    }
@@ -145,8 +147,12 @@ let test_run () =
   check "party full" (r.end_ = Egg_rng.Party_full);
   let hatch = { (plan Egg_rng_plan.Hatch 1) with hatch_steps = 7000 } in
   let calls = ref [] in
-  let r = Egg_rng.run (fake ~hatches:true ~shiny_on:0 calls) hatch ~party:2 in
-  check "hatched" (r.end_ = Egg_rng.Hatched && !calls = [ "lap 7000" ]);
+  let r =
+    Egg_rng.run (fake ~hatches:true ~shiny_on:(-1) calls) hatch ~party:2
+  in
+  check "hatched, read untimed"
+    (r.end_ = Egg_rng.Hatched
+    && List.rev !calls = [ "lap 7000"; "summary 3 untimed" ]);
   let r =
     Egg_rng.run (fake ~hatches:false ~shiny_on:0 (ref [])) hatch ~party:2
   in
@@ -170,7 +176,56 @@ let test_hatch_legs () =
   check "every leg to a wall"
     (List.for_all (fun (l : Daycare_step_route.leg) -> l.to_wall) legs)
 
+(* The miss search's windows: the target seed first, then its table
+   neighbours (3 rows each side, cut at the table's start). *)
+let test_miss_windows () =
+  let seeds = [| 0x10; 0x20; 0x30; 0x40; 0x50; 0x60; 0x70 |] in
+  let st seed advance = Frlg_rng.Rng_state.of_seed ~seed ~advance Any in
+  let target : Frlg_rng.Egg_target.t =
+    { held = st 0x20 300; pickup = st 0x99 1000; pid = 0; shiny = Star }
+  in
+  let held, pickup = Egg_miss_report.windows ~seeds target in
+  check "held seeds"
+    (held.seeds = [ 0x20; 0x10; 0x30; 0x40; 0x50 ]
+    && held.target_advance = 300 && held.radius = 64);
+  check "pickup seed not in the table: alone"
+    (pickup.seeds = [ 0x99 ] && pickup.radius = 128)
+
+(* The hatched Squirtle of 2026-12-13-00k-egg-hatch-testing-1 (h06, h07). *)
+let test_describe () =
+  let obs : Frlg_rng.Rng_miss_search.observation =
+    {
+      nature = Some 8;
+      gender = Male;
+      level = 5;
+      stats = Some { hp = 20; atk = 11; def = 13; spa = 9; spd = 12; spe = 10 };
+    }
+  in
+  let squirtle : Frlg_rng.Base_stats.entry =
+    {
+      base = { hp = 44; atk = 48; def = 65; spa = 50; spd = 64; spe = 43 };
+      gender_threshold = 30;
+    }
+  in
+  let line = Egg_miss_report.describe (Some squirtle) ~species:"squirtle" obs in
+  let ranges =
+    "IVs HP 12-31, Atk 24-31, Def 10-29, SpA 0-31, SpD 12-31, Spe 14-31"
+  in
+  check ("describe: " ^ line)
+    (String.length line > String.length ranges
+    && String.sub line
+         (String.length line - String.length ranges)
+         (String.length ranges)
+       = ranges);
+  check "no base stats: the reading alone"
+    (not
+       (String.contains
+          (Egg_miss_report.describe None ~species:"squirtle" obs)
+          ';'))
+
 let () =
+  test_miss_windows ();
+  test_describe ();
   test_decode ();
   test_target ();
   test_presses ();

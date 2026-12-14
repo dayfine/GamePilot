@@ -5,9 +5,9 @@ type game_steps = {
   make_held : unit -> unit;
   collect_egg : unit -> unit;
   hatch : unit -> bool;
-  has_egg : unit -> bool;
+  egg_slot : unit -> int option;
   hatch_on_lap : int -> bool;
-  shiny_at : int -> bool;
+  check_hatched : timed:bool -> int -> bool;
   log : string -> unit;
 }
 
@@ -68,17 +68,34 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.plan)
     Menu_input.settle_back ~label:"egg rng pickup" ~log
   in
   let prepare () = prepare ~log plan in
-  let has_egg () =
-    List.mem (Some Party_species.egg) (Party_species.read_all ~log)
+  let egg_slot () =
+    List.find_index
+      (( = ) (Some Party_species.egg))
+      (Party_species.read_all ~log)
+    |> Option.map succ
+  in
+  let check_hatched ~timed slot =
+    match
+      Summary_shiny_check.check_summary ~log ~species:plan.species ~slot
+        ~read_miss:true
+    with
+    | `Shiny -> true
+    | `Not_shiny None ->
+        log "Egg RNG: the hatched Pokemon's summary did not read.";
+        false
+    | `Not_shiny (Some miss) ->
+        let timed = if timed then Some (plan, target) else None in
+        Egg_miss_report.log_hatched ~log ?timed miss;
+        false
   in
   {
     prepare;
     make_held;
     collect_egg;
     hatch = Egg_presses.hatch ~log;
-    has_egg;
+    egg_slot;
     hatch_on_lap = (fun max_steps -> Egg_hatch_ride.ride ~log ~max_steps);
-    shiny_at = Wild_rng_steps.shiny_at ~log ~species:plan.species;
+    check_hatched;
     log;
   }
 
@@ -86,7 +103,7 @@ let pickup_attempt steps ~slot ~attempt ~total =
   steps.log (Printf.sprintf "Egg RNG pickup (attempt %d/%d)" attempt total);
   steps.collect_egg ();
   if not (steps.hatch ()) then No_hatch
-  else if steps.shiny_at slot then Shiny
+  else if steps.check_hatched ~timed:true slot then Shiny
   else Not_shiny
 
 let run_pickups steps ~attempts ~party =
@@ -100,6 +117,14 @@ let run_pickups steps ~attempts ~party =
   in
   loop 1
 
+(* Untimed: the egg's summary is read, with no target to search. *)
+let hatch_phase steps (plan : P.plan) =
+  match steps.egg_slot () with
+  | None -> No_egg
+  | Some _ when not (steps.hatch_on_lap plan.hatch_steps) -> No_hatch
+  | Some slot ->
+      if steps.check_hatched ~timed:false slot then Shiny else Hatched
+
 let run steps (plan : P.plan) ~party =
   match plan.phase with
   | P.Prep ->
@@ -111,13 +136,7 @@ let run steps (plan : P.plan) ~party =
   | P.Pickup when party >= Capture.party_size ->
       { end_ = Party_full; attempts = 0 }
   | P.Pickup -> run_pickups steps ~attempts:(max 1 plan.attempts) ~party
-  | P.Hatch ->
-      let end_ =
-        if not (steps.has_egg ()) then No_egg
-        else if steps.hatch_on_lap plan.hatch_steps then Hatched
-        else No_hatch
-      in
-      { end_; attempts = 1 }
+  | P.Hatch -> { end_ = hatch_phase steps plan; attempts = 1 }
 
 let failure_code = function
   | Prepared | Held_made | Shiny | Hatched -> None
