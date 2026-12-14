@@ -1,0 +1,54 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's checkpoint 91 (PokemonSV_AutoStory_Segment_34.cpp), its end: walk to the marker until the talk, then fly to the Academy",
+    "notes": "From the Academy doors after the Director: walk south (the fork's old marker) until the talk, A through it, then fly to the Academy's flypoint, where the fork's checkpoint 91 ends."
+  },
+  "checkpoint": {
+    "id": "19.10-academy-steps",
+    "title": "Out of the Academy to its flypoint",
+    "events": [
+      {
+        "id": "to_talk",
+        "kind": "walk",
+        "why": "South down the first flight of the Academy steps to its middle landing, where an NPC stands in the way (runs 12-14 stopped there each time).",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [180, 22000]
+          ]
+        }
+      },
+      {
+        "id": "talk_on_landing",
+        "kind": "walk",
+        "why": "Fork: forward with A spammed until the talk; the NPC on the landing starts it.",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "talk",
+        "kind": "mash_until_overworld",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "fly_to_academy",
+        "kind": "fly",
+        "args": {
+          "from": "naranja_uva_academy",
+          "to": "naranja_uva_academy"
+        }
+      }
+    ]
+  }
+}

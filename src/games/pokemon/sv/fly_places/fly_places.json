@@ -208,6 +208,12 @@
       "region": "paldea",
       "at": [-32, 1381],
       "note": "North Province (Area Three)'s Pokecenter at the foot of Glaseado's north face, south of the Ruchbah Squad's base: its icon at (589, 512) on the north_province_three map, 31 px east and 410 px north of glaseado_mountain_pokecenter's icon (558, 922) there, at 2.55 map px per px of this table; no fly measured to it yet"
+    },
+    "south_province_area_one_lighthouse": {
+      "region": "paldea",
+      "at": [123, -374],
+      "note": "The flypoint by the Poco Path lighthouse (South Province Area One), where Arven waits after Penny (the quest marker sits on it): read off the map one zoom out, 105 px east and 320 px south of the player at the Academy (1280-wide shot), scaled by the Mesagoza East Pokecenter entry, 2026-12-14.",
+      "flypoint": "fast_travel"
     }
   }
 }
