@@ -98,6 +98,17 @@ module Action = struct
     | [] -> "trainer_battle"
     | notes -> Printf.sprintf "trainer_battle (%s)" (String.concat ", " notes)
 
+  type academy_place = Schoolyard | Principal_office
+
+  let academy_place_name = function
+    | Schoolyard -> "schoolyard"
+    | Principal_office -> "principal_office"
+
+  let academy_place_of_name name =
+    List.find_opt
+      (fun p -> academy_place_name p = name)
+      [ Schoolyard; Principal_office ]
+
   type party_slot = { slot : int; moves : Move_type.t list }
 
   let party_slot_to_string { slot; moves } =
@@ -167,6 +178,7 @@ module Action = struct
     | Mart of Mart_order.t
     | Box_deposit of Transfer_zone.t
     | Box_withdraw of Transfer_zone.t
+    | Pick_place_in_academy of { place : academy_place; max_presses : int }
 
   let list_text label words =
     match words with
@@ -213,6 +225,10 @@ module Action = struct
         Printf.sprintf "mash_until_prompt [%s] (settle %dms, limit %dms)"
           (String.concat ", " (List.map string_of_int answers))
           settle_ms limit_ms
+
+  let pick_place_in_academy_text place max_presses =
+    Printf.sprintf "pick_place_in_academy %s (at most %d Downs)"
+      (academy_place_name place) max_presses
 
   let to_string = function
     | Opening_movie -> "opening_movie"
@@ -261,6 +277,8 @@ module Action = struct
           (button_name button) limit_ms
     | Mart order -> Mart_order.to_string order
     | (Box_deposit zone | Box_withdraw zone) as a -> box_text a zone
+    | Pick_place_in_academy { place; max_presses } ->
+        pick_place_in_academy_text place max_presses
 end
 
 module Postconditions = struct

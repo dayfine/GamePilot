@@ -181,6 +181,10 @@ type wild =
           Pokémon are many and not worth the PP; a battle that starts soon after
           a flee is fought, as the Pokémon fled from stays beside the player
           ({!Sv_walk.Wild_battle_policy}). *)
+  | Flee_and_go
+      (** A plan's ["wild": "flee_and_go"]: Run from every battle and go on at
+          once, with no camera turn back, where standing still draws the next
+          battle and the N gives no heading (Area Zero). GamePilot's own. *)
   | Abort
       (** A plan's ["wild": "abort"]: Run, then fail the walk, for a replayed
           stretch a battle displaces (a take-off for a glide): the checkpoint

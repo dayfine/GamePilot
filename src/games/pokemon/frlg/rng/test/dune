@@ -91,3 +91,8 @@
  (libraries ounit2 matchers gamepilot.frlg_rng)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_egg_calibration_store)
+ (modules test_egg_calibration_store)
+ (libraries ounit2 yojson gamepilot.frlg_rng))
