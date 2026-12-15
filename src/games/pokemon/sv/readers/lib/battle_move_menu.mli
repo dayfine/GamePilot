@@ -3,16 +3,20 @@
     four [Box_color] probes. The selected row reads about (252, 201, 0), the
     others about (52, 66, 84). A move with no PP left is greyed instead, even
     under the cursor, and its PP pill turns red: four more [Box_color] probes
-    over the pills find it. *)
+    over the pills find it. With two or more such moves the cursor's lime arrow
+    left of its row says which: three narrow [Box_color] probes per row. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** Four [Box_color] probes over the right-hand solid background of move slots 0
-    to 3, and four over their PP pills (["sv.battle_move_menu.pp.<slot>"]). *)
+    to 3, four over their PP pills (["sv.battle_move_menu.pp.<slot>"]) and three
+    per row where the cursor's arrow stands
+    (["sv.battle_move_menu.arrow.<slot>.<part>"]). *)
 
 val read : Effects.measurements -> int option
 (** The cursor's slot ([0..3]): the one yellow row, with slot 0 a row and
     another navy (or dark and even, over sand); else the one red pill's slot (a
-    0-PP move under the cursor). A row under a red pill may be merely dim and
+    0-PP move under the cursor), or of several red pills the one slot with the
+    cursor's arrow beside it. A row under a red pill may be merely dim and
     lightly textured. *)
 
 val pills_with_digits : Effects.measurements -> int list
