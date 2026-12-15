@@ -6,7 +6,8 @@
    after each candy; a plan without the parents' IVs (Egg_parent_ivs)
    leaves inherited stats free, where the fork's rows default to 31; the attempt count is the plan's, not MAX_RESETS; a pickup that
    finds no egg in the party stops (the save's held step made none). The
-   watch page's counters (Egg_rng_counters) are GamePilot's own. *)
+   watch page's counters (Egg_rng_counters) are GamePilot's own, and so is
+   the held window's radius (held_search_radius). *)
 
 module Id = Egg_seed_id
 module H = Frlg_rng.Rng_calibration_history
@@ -105,19 +106,56 @@ let select g t state =
     ~seed_position:t.seed_position ~advances:t.advance EH.Pickup
     ~previously_hit_held_frame:true ~times_not_held:0
 
-(* get_egg_search_results as pickup_frame_check calls it: the held frame
-   exactly (radius 0), the pickup near its target. *)
+(* Not the fork's 0: the held check's Lv5 egg, searched over its wide pickup
+   window, fits nearly every held advance that makes an egg, so the save may
+   hold a held frame a few advances off. On the exact frame such a save's
+   eggs match nothing, and the pickup never calibrates. *)
+let held_search_radius = 8
+
+let log_windows g (held : EM.window) (pickup : EM.window) obs =
+  g.log
+    (Printf.sprintf
+       "Egg RNG pickup search: Lv%d %s; held %04X@%d+-%d, pickup %04X@%d+-%d"
+       obs.MS.level
+       (MS.format_observation obs)
+       held.target_seed held.target_advance held.radius pickup.target_seed
+       pickup.target_advance pickup.radius)
+
+(* No pair on the target held frame: the save holds another, and the target
+   pickup cannot make the target PID. *)
+let held_missed t (best : EM.hit) =
+  Printf.sprintf
+    "Egg RNG pickup: the egg's PID low half fits held %04X@%d, not the target \
+     %04X@%d: the save missed the held frame, so the target pickup cannot \
+     hatch the shiny (redo 02, or retarget the pickup for that held frame)."
+    best.held.seed best.held.advance t.held_seed t.held_advance
+
+let on_target_held t (h : EM.hit) =
+  h.held.seed = t.held_seed && h.held.advance = t.held_advance
+
+let warn_held g t (pairs : EM.hit list) =
+  match pairs with
+  | best :: _ when not (List.exists (on_target_held t) pairs) ->
+      g.log (held_missed t best)
+  | _ -> ()
+
+(* get_egg_search_results as pickup_frame_check calls it: the held frame near
+   the saved target (the fork's exactly, radius 0), the pickup near its
+   target; each search logged. *)
 let search g t ~radius : Refine.search =
   let window seed target_advance radius : EM.window =
     { seeds = [ seed ]; target_seed = seed; target_advance; radius }
   in
-  {
-    pairs =
-      g.egg_search
-        ~held:(window t.held_seed t.held_advance 0)
-        ~pickup:(window t.seed t.advance radius);
-    indistinguishable = g.indistinguishable;
-  }
+  let held = window t.held_seed t.held_advance held_search_radius in
+  let pickup = window t.seed t.advance radius in
+  let pairs obs =
+    log_windows g held pickup obs;
+    let pairs = g.egg_search ~held ~pickup obs in
+    g.log (EM.report pairs);
+    warn_held g t pairs;
+    pairs
+  in
+  { pairs; indistinguishable = g.indistinguishable }
 
 let newest_hit_target t (h : H.t) =
   match List.rev h.entries with

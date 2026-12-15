@@ -70,13 +70,19 @@ type state = {
 val start : ?max_attempts:int -> ?hist:EH.t -> H.calibrations -> state
 (** No attempt: the plan's pickup calibrations (the fork's at the handover), or
     [hist], the pickup side an earlier run saved. The held frame searched stays
-    the target's, never a saved held history. *)
+    near the target's ({!held_search_radius}), never a saved held history. *)
 
 val max_history : int
 (** 5: the pickup history's length. *)
 
 val initial_advances_radius : int
 (** 128: the pickup advances searched with no decided hit. *)
+
+val held_search_radius : int
+(** 8: the held advances searched each side of the saved target (GamePilot's;
+    the fork's 0). The held check cannot tell nearby held advances apart, so the
+    save may hold one a few advances off; a search finding none on the target
+    held frame logs that the target pickup cannot hatch the shiny. *)
 
 (** What one attempt found. *)
 type attempt =

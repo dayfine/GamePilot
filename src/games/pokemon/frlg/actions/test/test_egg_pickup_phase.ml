@@ -36,16 +36,16 @@ let found ?(advance = 900) seed =
 
 let st seed advance = Frlg_rng.Rng_state.of_seed ~seed ~advance Any
 
-let pair (held : Frlg_rng.Egg_miss_search.window)
+let pair ?(held_delta = 0) (held : Frlg_rng.Egg_miss_search.window)
     (pickup : Frlg_rng.Egg_miss_search.window) delta :
     Frlg_rng.Egg_miss_search.hit =
-  let held = st held.target_seed held.target_advance
+  let held = st held.target_seed (held.target_advance + held_delta)
   and pickup = st pickup.target_seed (pickup.target_advance + delta) in
   {
     held;
     pickup;
     egg = Frlg_rng.Egg_search.generate ~held ~pickup;
-    held_delta = 0;
+    held_delta;
     pickup_delta = delta;
     shiny = Normal;
   }
@@ -58,8 +58,9 @@ let obs : MS.observation =
    no match); [calibs] and [windows] collect each reset's calibrations and
    each search's windows. *)
 let fake ?(egg = Some 3) ?(hatches = true)
-    ?(hatched = Egg_held_phase.Hatched obs) ?(deltas = []) ?(calibs = ref [])
-    ?(windows = ref []) ?(shown = ref []) ~seeds calls =
+    ?(hatched = Egg_held_phase.Hatched obs) ?(deltas = []) ?(held_delta = 0)
+    ?(calibs = ref []) ?(windows = ref []) ?(shown = ref []) ?(log = ignore)
+    ~seeds calls =
   let seed_ids = ref 0 and searches = ref 0 in
   let nth l i = List.nth l (min i (List.length l - 1)) in
   ({
@@ -98,10 +99,10 @@ let fake ?(egg = Some 3) ?(hatches = true)
          windows := (held, pickup, o.level) :: !windows;
          match deltas with
          | [] -> []
-         | l -> [ pair held pickup (nth l (!searches - 1)) ]);
+         | l -> [ pair ~held_delta held pickup (nth l (!searches - 1)) ]);
      indistinguishable = (fun _ -> true);
      show_counters = (fun items -> shown := items :: !shown);
-     log = ignore;
+     log;
    }
     : P.game_steps)
 
@@ -126,9 +127,9 @@ let test_hit () =
     = [ "collect"; "seed"; "collect"; "seed"; "back"; "hatch"; "read 3" ]);
   match !windows with
   | [ (held, pickup, level) ] ->
-      check "held window: the saved frame exactly"
+      check "held window: near the saved frame"
         (held.seeds = [ held_seed ] && held.target_advance = 1000
-       && held.radius = 0);
+        && held.radius = P.held_search_radius);
       check "pickup window: the target, radius 128"
         (pickup.seeds = [ pickup_seed ]
         && pickup.target_advance = pickup_advance
@@ -191,7 +192,7 @@ let test_resume_and_save () =
   | [ (held, pickup, _) ] ->
       check "held window: the target's held frame"
         (held.seeds = [ held_seed ] && held.target_advance = 1000
-       && held.radius = 0);
+        && held.radius = P.held_search_radius);
       check "the saved hit halves the radius" (pickup.radius = 64)
   | _ -> check "one search" false);
   check "saved after each attempt and at the end" (List.length !saved = 2);
@@ -199,6 +200,46 @@ let test_resume_and_save () =
     (match !saved with
     | h :: _ -> List.length h.pickup.entries = 2
     | [] -> false)
+
+(* Each search logs the reading and windows; a pair off the target held frame
+   (the save missed it) is logged as such, and the pickup still calibrates. *)
+let test_held_missed_log () =
+  let lines = ref [] in
+  let log l = lines := l :: !lines in
+  let has sub =
+    List.exists
+      (fun l ->
+        let n = String.length sub in
+        let rec at i =
+          i + n <= String.length l && (String.sub l i n = sub || at (i + 1))
+        in
+        at 0)
+      !lines
+  in
+  let g =
+    fake ~log ~held_delta:(-6) ~deltas:[ 25 ]
+      ~seeds:[ found pickup_seed ]
+      (ref [])
+  in
+  (match run ~max_attempts:1 g with
+  | Ok (P.Out_of_attempts, state) ->
+      check "the pickup miss is in the history"
+        (state.hist.egg_uncertain.attempts <> []
+        || state.hist.pickup.entries <> [])
+  | _ -> check "one attempt" false);
+  check "the windows logged"
+    (has
+       (Printf.sprintf "held %04X@1000+-8, pickup %04X@3000+-128" held_seed
+          pickup_seed));
+  check "the held miss logged"
+    (has
+       (Printf.sprintf "fits held %04X@994, not the target %04X@1000" held_seed
+          held_seed));
+  lines := [];
+  ignore
+    (run ~max_attempts:1
+       (fake ~log ~deltas:[ 25 ] ~seeds:[ found pickup_seed ] (ref [])));
+  check "no held warning on the target held frame" (not (has "fits held"))
 
 let test_ends () =
   let ok g want =
@@ -276,5 +317,6 @@ let () =
   test_counters ();
   test_miss_then_hit ();
   test_resume_and_save ();
+  test_held_missed_log ();
   test_ends ();
   print_endline "test_egg_pickup_phase: ok"

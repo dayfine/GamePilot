@@ -135,7 +135,55 @@ let test_parents_narrow () =
     (advances ());
   check_eq ~show "one with them" [ (301, 1000) ] (advances ~parents ())
 
+(* A console pickup egg (TID 15287, SID 51290; parents A
+   31/26/22/28/29/29, B 25/5/4/13/3/25): five resets for held A91A advance
+   600 and pickup 9177 advance 2000 each hatched a male Naive Lv5 Squirtle
+   19/10/11/11/10/9. On the held frame exactly (the fork's radius 0) no
+   pickup within 128 shows it; eight held advances each side find one pair,
+   held 594 (the held phase's other hit) and pickup 2025: the save held 594. *)
+let test_console_pickup_egg () =
+  let parents : Egg_search.parents =
+    {
+      parent_a =
+        {
+          hp = 31;
+          attack = 26;
+          defense = 22;
+          spatk = 28;
+          spdef = 29;
+          speed = 29;
+        };
+      parent_b =
+        { hp = 25; attack = 5; defense = 4; spatk = 13; spdef = 3; speed = 25 };
+    }
+  in
+  let obs : Rng_miss_search.observation =
+    {
+      nature = Base_stats.nature_of_name "Naive";
+      gender = Male;
+      level = 5;
+      stats = Some { hp = 19; atk = 10; def = 11; spa = 11; spd = 10; spe = 9 };
+    }
+  in
+  let w seed target_advance radius : Egg_miss_search.window =
+    { seeds = [ seed ]; target_seed = seed; target_advance; radius }
+  in
+  let pairs held_radius =
+    Egg_miss_search.search ~base_stats:squirtle ~compatibility:Low ~parents
+      ~tid:15287 ~sid:51290 ~held:(w 0xA91A 600 held_radius)
+      ~pickup:(w 0x9177 2000 128) obs
+    |> List.map (fun (h : Egg_miss_search.hit) ->
+           (h.held.advance, h.pickup.advance))
+    |> List.sort_uniq compare
+  in
+  let show l =
+    String.concat " " (List.map (fun (a, b) -> Printf.sprintf "%d/%d" a b) l)
+  in
+  check_eq ~show "none on the held frame exactly" [] (pairs 0);
+  check_eq ~show "held 594, pickup 2025 within 8" [ (594, 2025) ] (pairs 8)
+
 let () =
+  test_console_pickup_egg ();
   test_parents_narrow ();
   test_on_target ();
   test_off_target ();
