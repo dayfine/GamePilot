@@ -1,4 +1,18 @@
 (test
+ (name test_session_error)
+ (modules test_session_error)
+ (flags
+  (:standard -open Live_run))
+ (libraries
+  ounit2
+  gamepilot.live_run
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.session
+  gamepilot.replay
+  unix))
+
+(test
  (name test_series_record)
  (modules test_series_record)
  (flags

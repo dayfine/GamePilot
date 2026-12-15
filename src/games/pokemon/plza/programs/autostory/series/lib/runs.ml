@@ -110,7 +110,7 @@ let story new_game starter : Series.program =
   {
     check_plans = Series_check.check_all ~options:new_game ~starter;
     with_end_place;
-    daemon_flags = Series.keepawake_stick;
+    daemon_flags = [];
     initial_screen;
     wake_screen = true;
     attempt =

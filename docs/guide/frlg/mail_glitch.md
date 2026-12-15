@@ -2,8 +2,8 @@
 
 Turns on the Mail Glitch on a post-game FireRed save, then copies one item with it.
 
-This page covers 01-celadon-setup to 08-activate-and-verify; the item copy that ends 08 has its
-own page, [Item duplication](mail_glitch.item_duplication.md). How the glitch works:
+The item copy that ends activation has its own page,
+[Item duplication](mail_glitch.item_duplication.md). How the glitch works:
 the Pomeg Letterbombers' [Mail Glitch notes](https://pomeg-letterbombers.github.io/pokemon-ace-notes/mail-glitch/).
 
 **What you get:**
@@ -15,7 +15,7 @@ the Pomeg Letterbombers' [Mail Glitch notes](https://pomeg-letterbombers.github.
 - On the way: the Coin Case, CH'DING (a traded Farfetch'd that knows Knock Off), and MIMIEN at
   level 33 or more with Recycle.
 
-**Coming next** (not on `main` yet): Supplies (`frlg.supplies`) and Team Training
+**Next:** [Supplies](supplies.md) (`frlg.supplies`) and [Team Training](team_training.md)
 (`frlg.team_training`) use the glitch to duplicate Rare Candies.
 
 <!-- generated:backends -->

@@ -1,3 +1,5 @@
+(* Tests Mining_counters item tallying, goal progress, and summary formatting. *)
+
 open Bdsp_underground
 
 let fail msg =

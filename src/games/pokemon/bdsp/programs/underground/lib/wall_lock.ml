@@ -57,29 +57,24 @@ let servo =
 let reprobe =
   { max_direct_tiles = 5; step_tiles = 3; back_tiles = 6; east_outer_x = 14 }
 
-let subscribe_screen ~picture =
-  ignore (Effects.subscribe (US.probes ~picture) : string list)
-
 let sample_frame ~picture =
-  subscribe_screen ~picture;
-  match Effects.await ~timeout_ms:radar.probe_timeout_ms (fun _ -> true) with
-  | Effects.Holds m -> Some m
-  | Effects.Timeout -> None
+  Effects.with_probes (US.probes ~picture) (fun () ->
+      match
+        Effects.await ~timeout_ms:radar.probe_timeout_ms (fun _ -> true)
+      with
+      | Effects.Holds m -> Some m
+      | Effects.Timeout -> None)
 
 let handle_step ~picture ~on_prompt ~on_battle cur =
-  match Effects.await ~timeout_ms:radar.probe_timeout_ms (fun _ -> true) with
-  | Effects.Holds m ->
+  match sample_frame ~picture with
+  | None -> Ok (cur, false)
+  | Some m ->
       let scr = US.read m in
-      if scr.battle then (
+      if scr.battle then
         let* next = on_battle cur in
-        subscribe_screen ~picture;
-        Ok (next, false))
-      else if scr.dialog then (
-        let* next, dug = on_prompt cur in
-        subscribe_screen ~picture;
-        Ok (next, dug))
+        Ok (next, false)
+      else if scr.dialog then on_prompt cur
       else Ok (cur, false)
-  | Effects.Timeout -> Ok (cur, false)
 
 let non_south_walls wall_dirs = List.filter (fun d -> d <> D.South) wall_dirs
 

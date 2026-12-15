@@ -34,6 +34,22 @@ function setMode(m) {
   drawOverlay();
 }
 
+// In fit width the probe list sits under the frame; "Probes" collapses it so
+// the panels below follow the frame. Kept in localStorage ("watch.probes").
+let probesShown = true;
+try { probesShown = localStorage.getItem("watch.probes") !== "hidden"; } catch (e) {}
+
+function setProbesShown(shown, keep) {
+  probesShown = !!shown;
+  document.body.classList.toggle("probes-hidden", !probesShown);
+  const b = $("view-probes");
+  b.setAttribute("aria-pressed", String(probesShown));
+  b.title = probesShown ? "Hide the probe list" : "Show the probe list";
+  if (keep) {
+    try { localStorage.setItem("watch.probes", probesShown ? "shown" : "hidden"); } catch (e) {}
+  }
+}
+
 function takeProbes(list) {
   const now = performance.now();
   for (const p of list) {
@@ -190,6 +206,8 @@ for (const b of document.querySelectorAll(".modes button")) {
   b.addEventListener("click", () => setMode(b.dataset.mode));
 }
 $("probe-filter").addEventListener("input", () => { renderProbeTable(); drawOverlay(); });
+$("view-probes").addEventListener("click", () => setProbesShown(!probesShown, true));
+setProbesShown(probesShown, false);
 window.addEventListener("resize", layoutFrame);
 initViewModes(layoutFrame);   // watch_view.js
 setMode(mode);

@@ -209,10 +209,10 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
         (Engine_run.Failure.cause ~repeats:true "opening_movie")
         (Opening_movie.run ~backend ~l_stick_png)
   | Walk walk -> tracked_walk ~walk_and_talk ~travel ~last ~name walk
-  | Glide glide ->
-      let walk = tracked_walk ~walk_and_talk ~travel ~last ~name in
-      let face, fly = Sv_rules.Glide.walks glide in
-      Result.bind (walk face) (fun () -> walk fly)
+  | Glide g ->
+      Glide_event.run
+        ~walk:(tracked_walk ~walk_and_talk ~travel ~last ~name)
+        ~walk_and_talk ~name g
   | Press_button { button; count; wait_ms } ->
       walk_and_talk (Walk_and_talk.press_button ~button ~count ~wait_ms)
   | Mash_button { button; duration_ms; wait_ms } ->

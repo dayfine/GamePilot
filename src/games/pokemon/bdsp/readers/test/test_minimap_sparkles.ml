@@ -1,3 +1,5 @@
+(* Tests Minimap_sparkles full-map sparkle sector detection from synthetic probe shares. *)
+
 open Bdsp_readers
 module MS = Minimap_sparkles
 

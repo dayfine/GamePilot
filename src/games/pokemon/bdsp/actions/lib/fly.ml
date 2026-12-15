@@ -68,15 +68,19 @@ let is_black m = if B.shown m then Some () else None
 let is_not_black m = if not (B.shown m) then Some () else None
 
 let wait_fade_cycle ~picture ~timeout_ms ~label =
-  ignore (Effects.subscribe (B.probes ~picture) : string list);
-  match H.wait_for ~timeout_ms (H.held fade_t.black_hold_ms is_black) with
-  | None -> Error (label ^ ": timed out waiting for fade to black")
-  | Some () -> (
-      match
-        H.wait_for ~timeout_ms (H.held fade_t.clear_hold_ms is_not_black)
-      with
-      | Some () -> Ok ()
-      | None -> Error (label ^ ": timed out waiting for scene after fade"))
+  let wait_black () =
+    H.wait_for ~timeout_ms (H.held fade_t.black_hold_ms is_black)
+  in
+  let wait_clear () =
+    H.wait_for ~timeout_ms (H.held fade_t.clear_hold_ms is_not_black)
+  in
+  Effects.with_probes (B.probes ~picture) (fun () ->
+      match wait_black () with
+      | None -> Error (label ^ ": timed out waiting for fade to black")
+      | Some () -> (
+          match wait_clear () with
+          | Some () -> Ok ()
+          | None -> Error (label ^ ": timed out waiting for scene after fade")))
 
 let tap_repeat btn n =
   for _ = 1 to n do

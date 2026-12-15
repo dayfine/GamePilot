@@ -94,8 +94,8 @@ let soft_reset setup ~picture result log () =
     Switch.Initial_screen.In_game_or_resume setup.Pf.home_tile
   in
   match Pf.reload setup ~picture ~expectation M.id log with
-  | () -> Ok ()
-  | exception Pf.Not_back e ->
+  | Ok () -> Ok ()
+  | Error e ->
       result := Error ("could not return to the save: " ^ e);
       failed "not_back" e
 

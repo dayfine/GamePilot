@@ -1,0 +1,119 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own: the user's fifth hand drive of the route through padbridge on console A (Scarlet, 2026-12-13); headings off its minimaps, times off its wire log",
+    "notes": "From the counter where 15.01 heals: step back, mount, ride to the lamp post, glide down to the snow behind the trainer, then walk on foot to the ridge corner, where the glide to the high point starts. A run saves at the corner."
+  },
+  "checkpoint": {
+    "id": "15.02-to-glaseado-ridge-corner",
+    "title": "From the Glaseado Gym Pokecenter's counter by ride and glide to the ridge corner",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a battle that began as the save loaded is fought first",
+        "args": {}
+      },
+      {
+        "id": "step_back_from_counter",
+        "kind": "walk",
+        "why": "the save stands so close to the counter that the game refuses Koraidon (\"can't ride here\") on most reloads: a short fixed step back first",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [0, -1, 400]
+          ]
+        }
+      },
+      {
+        "id": "mount",
+        "kind": "press_button",
+        "why": "Plus before the walk: the clerk's speech bubble by the counter reads as a refusal dialog when the walk mounts itself",
+        "args": {
+          "button": "Plus",
+          "count": 1,
+          "wait_ms": 1500
+        }
+      },
+      {
+        "id": "ride_to_lamp",
+        "kind": "walk",
+        "why": "the drive weaved for 3 s (32.2-35.2 s; camera 175 then 165, stick -40 to +40) and nudged on the spot; summed, it went 149 deg for 1 s, then 190 deg for 1.9 s",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [149, 1000],
+            [190, 1900]
+          ]
+        }
+      },
+      {
+        "id": "clear_at_lamp",
+        "kind": "ensure_overworld",
+        "why": "a wild battle met on the ride to the lamp is ended before the glide",
+        "args": {}
+      },
+      {
+        "id": "lamp_glide",
+        "kind": "glide",
+        "why": "the drive's glide (46.2-58.5 s): camera 159 and stick 20 deg left, then three left camera taps (159, 126, 101, 80) while it steered; camera plus stick, it flew 141, 118, 97 then 80 deg",
+        "args": {
+          "face": 159,
+          "open_ms": 884,
+          "total_ms": 12434,
+          "turns": [
+            [600, 141],
+            [2850, 118],
+            [5600, 97],
+            [8600, 80]
+          ]
+        }
+      },
+      {
+        "id": "clear_after_landing",
+        "kind": "ensure_overworld",
+        "why": "a wild battle met as the glide lands is ended before the ride",
+        "args": {}
+      },
+      {
+        "id": "ride_behind_trainer",
+        "kind": "walk",
+        "why": "the drive's four nudges after landing (58.5-60.8 s), summed: 83 deg for 0.4 s, to stand behind the trainer",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [83, 400]
+          ]
+        }
+      },
+      {
+        "id": "clear_before_corner",
+        "kind": "ensure_overworld",
+        "why": "a wild battle met behind the trainer is ended before the walk to the corner",
+        "args": {}
+      },
+      {
+        "id": "to_corner",
+        "kind": "walk",
+        "why": "Walk to your corner (hand drive 12-14) on foot by the minimap, 4 px short of its edge: Koraidon mounts at (374, 465) and (375, 465) but is refused at (377, 465), where the slope starts (12-14). Starts at 15.02's landing (284-293, 477-480 read on 12-14), so a first read that fails cannot reuse the last run's corner and skip the walk. A wild battle on the way is fought (move 0) and the walk resumes: fleeing left the player steps off the corner.",
+        "args": {
+          "map": "north_province_one_two",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "corner",
+              "to": [371, 465],
+              "radius": 4
+            }
+          ],
+          "start": [290, 478],
+          "wild_move": 0
+        }
+      }
+    ]
+  }
+}

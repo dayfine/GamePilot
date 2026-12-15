@@ -213,3 +213,19 @@ add_test(NAME probe_images_test
   COMMAND ${CMAKE_COMMAND} -DTOOL=$<TARGET_FILE:probe_images>
           -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/probe_images_test.cmake
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/tests/probe_images)
+
+# Optional TLA+ model checks (tests/tla/*.cfg): registered when
+# GAMEPILOT_TLA2TOOLS is set in the environment or CMake cache.
+set(GAMEPILOT_TLA2TOOLS "$ENV{GAMEPILOT_TLA2TOOLS}" CACHE FILEPATH
+  "Path to tla2tools.jar for optional TLA+ ctest targets")
+if(GAMEPILOT_TLA2TOOLS AND EXISTS "${GAMEPILOT_TLA2TOOLS}")
+  file(GLOB _tla_cfgs "${CMAKE_CURRENT_SOURCE_DIR}/tests/tla/*.cfg")
+  foreach(_cfg IN LISTS _tla_cfgs)
+    get_filename_component(_spec "${_cfg}" NAME_WE)
+    add_test(NAME "tla_${_spec}"
+      COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/../dev/test_tla.sh" "${_cfg}"
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/..")
+    set_tests_properties("tla_${_spec}" PROPERTIES
+      ENVIRONMENT "GAMEPILOT_TLA2TOOLS=${GAMEPILOT_TLA2TOOLS}")
+  endforeach()
+endif()

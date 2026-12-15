@@ -234,19 +234,29 @@ let check_ride_speed ~where args ~by path =
       F.error "%sgive only one of \"ride_speed\" and \"dash_from_px\"." where
   | Ride -> Ok ()
 
+(* Only legs have headings to steer to; an area change ends a held leg. *)
+let check_steer ~where ~steer ~until path =
+  if not steer then Ok ()
+  else if not (is_legs path) then F.error "%s\"steer\" needs \"legs\"." where
+  else if until = Some Area_change then
+    F.error "%s\"steer\" does not go with \"end\": \"area_change\"." where
+  else Ok ()
+
 (* Every field a walk may give. *)
 let walk_fields =
   String.split_on_char ' '
     "legs route sticks timed_sticks by recenter map start start_unread \
      dash_from_px ride_speed end mode stick aim_offset_px wild_move wild \
-     stay_centred"
+     stay_centred steer"
 
 let walk ~where args =
   let* () = known_fields_only ~where walk_fields args in
   let* by = travel ~where args in
   let* recenter = F.bool_or ~where ~default:false "recenter" args in
   let* path = path ~where args in
+  let* steer = F.bool_or ~where ~default:false "steer" args in
   let* until = until ~where args in
+  let* () = check_steer ~where ~steer ~until path in
   let* wild = Move_slots_decode.wild ~where args in
   match (by, until) with
   (* A ride into a scene that starts by itself on arrival would want an end
@@ -282,4 +292,4 @@ let walk ~where args =
       let+ stay_centred =
         Stay_centred_decode.stay_centred ~where args ~path ~until
       in
-      { by; recenter; path; until; wild; stay_centred }
+      { by; recenter; path; until; wild; stay_centred; steer }

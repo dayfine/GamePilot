@@ -6,10 +6,10 @@
     "phase": "testing",
     "retries": 1,
     "source": "GamePilot's own: the user's fifth hand drive of the route through padbridge on console A (Scarlet, 2026-12-13); headings off its minimaps, times off its wire log",
-    "notes": "From the tower's top: step back from the parapet to mount, ride back to it and glide east into the valley, then ride onto the Pokecenter's pad and register it."
+    "notes": "From anywhere on the tower's top: step west off the parapet to mount, ride east against it and glide east into the valley, then ride onto the Pokecenter's pad and register it."
   },
   "checkpoint": {
-    "id": "15.08-glide-to-area-one-center",
+    "id": "15.04-glide-to-area-one-center",
     "title": "Glide from the watchtower's top to North Province (Area One)'s Pokecenter",
     "events": [
       {
@@ -19,25 +19,16 @@
         "args": {}
       },
       {
-        "id": "face_out",
+        "id": "step_back",
         "kind": "walk",
-        "why": "camera to the glide's heading first, so the step back moves away from the parapet",
+        "why": "by the parapet the game refuses Koraidon: a step west, away from the east parapet, from wherever on the top the player stands; steered from one camera read, no turn; the top's Revavroom and Varoom (Steel/Poison) are fought with Liquidation, slot 2, as Play Rough barely hurts them",
         "args": {
           "by": "on_foot",
           "legs": [
-            [95, 0]
-          ]
-        }
-      },
-      {
-        "id": "step_back",
-        "kind": "walk",
-        "why": "by the parapet the game refuses Koraidon; the drive stepped back half a second first (626.6 s)",
-        "args": {
-          "by": "on_foot",
-          "sticks": [
-            [0, -1, 500]
-          ]
+            [275, 500]
+          ],
+          "steer": true,
+          "wild_move": 2
         }
       },
       {
@@ -53,12 +44,14 @@
       {
         "id": "ride_to_parapet",
         "kind": "walk",
-        "why": "back against the parapet, where the drive's jump started",
+        "why": "east against the parapet from anywhere on the top (its width is under 1.5 s of riding), where the drive's jump started; steered, no turn; the top's Revavroom and Varoom (Steel/Poison) are fought with Liquidation, slot 2, as Play Rough barely hurts them",
         "args": {
           "by": "ride",
           "legs": [
-            [95, 500]
-          ]
+            [95, 1500]
+          ],
+          "steer": true,
+          "wild_move": 2
         }
       },
       {

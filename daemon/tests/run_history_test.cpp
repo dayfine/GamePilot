@@ -299,6 +299,38 @@ void check_probe_timeline() {
         std::string::npos);
 }
 
+// Outer daemon t_ms must be read even when it precedes msg.params.t_ms (whose
+// game-clock timestamp runs faster under --speed).
+void check_wire_log_outer_t_ms() {
+  const std::string dir = kDir + "/outer_t_ms";
+  const std::string run = "2026-11-23-mg-01-testing-1";
+  const std::string folder = dir + "/" + run;
+  fs::remove_all(dir);
+  fs::create_directories(folder);
+  write(folder + "/daemon.json",
+        "{\"backend\":\"mgba\",\"clock_zero_unix_ms\":1795500000000}\n");
+  const std::string wire = folder + "/wire.jsonl";
+  write(wire,
+        "{\"dir\":\"out\",\"t_ms\":100.0,\"msg\":{\"jsonrpc\":\"2.0\","
+        "\"method\":\"frame\",\"params\":{\"load\":1,\"probes\":{\"fade\":{"
+        "\"kind\":\"core.color_stats@1\",\"mean\":[30,30,30],\"stddev\":[1,1,1]"
+        "}},\"seq\":1,\"t_ms\":400.0}}}\n"
+        "{\"dir\":\"out\",\"t_ms\":500.0,\"msg\":{\"jsonrpc\":\"2.0\","
+        "\"method\":\"frame\",\"params\":{\"load\":1,\"probes\":{\"fade\":{"
+        "\"kind\":\"core.color_stats@1\",\"mean\":[60,60,60],\"stddev\":[1,1,1]"
+        "}},\"seq\":2,\"t_ms\":2000.0}}}\n");
+  const pa::JsonValue json = pa::parse_json(probe_timeline_json(wire, 1000));
+  const pa::JsonObject* out = json.to_object();
+  CHECK(out != nullptr);
+  if (out != nullptr) {
+    CHECK(out->get_double_default("t0_ms", 0) == 100);
+    CHECK(out->get_double_default("t1_ms", 0) == 500);
+  }
+  const RunRow row = read_run(dir, run, {});
+  CHECK(row.started_ms == 1795500000000);
+  CHECK(row.ended_ms == 1795500000500);
+}
+
 // `text` as a gzip file (RFC 1952 header, raw deflate, CRC-32 and size).
 std::string gzip(const std::string& text) {
   mz_stream stream{};
@@ -508,6 +540,7 @@ int main() {
   check_fallbacks();
   check_shared_facts();
   check_probe_timeline();
+  check_wire_log_outer_t_ms();
   check_packed_timeline_of_the_program();
   check_current_step();
   check_journal();

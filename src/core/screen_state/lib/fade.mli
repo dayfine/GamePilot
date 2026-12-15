@@ -3,8 +3,9 @@
     ones (CommonTools/ScreenEvents in
     https://github.com/dayfine/Arduino-Source), used by every game there. *)
 
+(** Observed screen fade state. *)
 type t =
-  | No_fade
+  | No_fade  (** Normal non-fade frame. *)
   | Black  (** a door's black, or a cave mouth's dim fade *)
   | White  (** a cave exit's white *)
 

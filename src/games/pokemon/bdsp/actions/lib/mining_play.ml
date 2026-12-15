@@ -101,21 +101,23 @@ let console_game_steps ~log =
 
 let dig_wall_smart ?announced_items ~log ~picture ~goal ~tally () =
   let module R = Bdsp_readers in
-  ignore
-    (Effects.subscribe
-       (R.Dialog_detector.probes ~picture
-       @ R.Mining_announce_reader.probes ~picture
-       @ R.Mining_grid.probes ~picture)
-      : string list);
-  let announced_ref = ref announced_items in
-  let* () = wait_wall_visible ~announced_ref () in
-  let announced = Option.value !announced_ref ~default:dig.default_announced in
-  log (Printf.sprintf "Starting smart dig (announced_items=%d)" announced);
-  let* outcome =
-    Mining_loop.run ~max_steps:Mining_minigame.max_moves
-      (console_game_steps ~log)
-      (Mining_minigame.start ~goal ~tally ~announced_items:announced)
+  let probes =
+    R.Dialog_detector.probes ~picture
+    @ R.Mining_announce_reader.probes ~picture
+    @ R.Mining_grid.probes ~picture
   in
-  Ok (outcome.steps, Mining_minigame.bailed outcome.memory)
+  Effects.with_probes probes (fun () ->
+      let announced_ref = ref announced_items in
+      let* () = wait_wall_visible ~announced_ref () in
+      let announced =
+        Option.value !announced_ref ~default:dig.default_announced
+      in
+      log (Printf.sprintf "Starting smart dig (announced_items=%d)" announced);
+      let* outcome =
+        Mining_loop.run ~max_steps:Mining_minigame.max_moves
+          (console_game_steps ~log)
+          (Mining_minigame.start ~goal ~tally ~announced_items:announced)
+      in
+      Ok (outcome.steps, Mining_minigame.bailed outcome.memory))
 
 let collect_dig_yields = Dig_yields.collect

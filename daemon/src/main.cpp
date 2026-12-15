@@ -75,7 +75,7 @@ int usage() {
       "         [--stream-width 1280] for the watch page\n"
       "       either with [--record | --record-on-input | --no-record] "
       "[--record-max-mb N]\n"
-      "         [--keepawake SECONDS] [--keepawake-key B]\n"
+      "         [--keepawake SECONDS] [--keepawake-key KEY]\n"
       "       gamepilot_daemon --backend view (--window-pid PID | "
       "--window-app PATH | --replay VIDEO) [--window-title T]\n"
       "         [--crop x,y,w,h | --crop auto] [--stale-s 10] [--name NAME] "
@@ -268,10 +268,13 @@ int run_hub(const Flags& flags) {
   std::optional<gamepilot::WatchHub> hub;
   try {
     hub.emplace(options);
-  } catch (const std::runtime_error& error) {
+  } catch (const gamepilot::AddressInUseError& error) {
     std::fprintf(stderr, "daemon: hub not started (%s): one already runs\n",
                  error.what());
     return 0;
+  } catch (const std::runtime_error& error) {
+    std::fprintf(stderr, "daemon: hub failed to start: %s\n", error.what());
+    return 1;
   }
   std::fprintf(stderr, "daemon: hub on http://%s:%u/ for %s\n",
                options.listen.c_str(), static_cast<unsigned>(hub->port()),

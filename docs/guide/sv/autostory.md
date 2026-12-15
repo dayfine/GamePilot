@@ -46,9 +46,13 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 09.01 to 09.09 go from Larry's Gym north to Glaseado Mountain, east to Montenevera and on to the Pokécenter by Glaseado Gym. 09.01 walks out of the Gym, flies to Medali (West)'s Pokécenter as 08.06 does, heals and buys 5 Hyper Potions (on five badges the shop's list has grown to 19 rows). 09.02 to 09.04 ride the road north out of Medali, over a creek's ford (the ride swims a few steps) and up to the road's fork below the snow, waypoints on the road's centreline on a stitched map of the stretch (medali_montenevera). 09.05 rides straight legs over the snow and up a ridge to Glaseado Mountain's Pokécenter: a snow wall the map does not show stands under the Pokécenter's plateau, so the ride goes round its east end and comes at the Pokécenter from the north-east, then registers the flypoint and heals. The rides' wild battles start on the lead's second move, Flamethrower, keeping Torch Song's PP for bosses. 09.01 to 09.05 passed on Scarlet. The lakes east of Glaseado Mountain are open water and a waterfall blocks the way along them, so 09.06 to 09.09 ride the way the user drove by hand instead of the fork's markers, straight legs split at the drive's turns. 09.06 flies to Glaseado Mountain's flypoint and rides north-east up an unmarked way north of the lakes to the top above Montenevera. 09.07 rides round the top's east end and down Montenevera's north arm to its Pokécenter, registers the flypoint and heals. 09.08 rides south out of Montenevera over its bridge and down the valley west of the lake, and 09.09 rides up from the valley's bottom toward the Pokécenter by Glaseado Gym, to register its flypoint and heal. Wild battles on the snow are frequent. 09.06 to 09.08 passed once on Scarlet. 09.09 is a draft: past the ridge east of the valley the minimap misreads and the map check scores too low to take, so the ride loses its way short of the Pokécenter.
 
+15.01 to 15.06 cross Glaseado Mountain's north side by ride, glide and climb, from the user's hand drives on console A rather than the fork's markers. 15.01 flies from the Casseroya islet where 17.04 ends to the Pokécenter by Glaseado Gym and heals. 15.02 rides to a lamp post at the plaza's edge, glides down to a trainer on the snow and walks east to a ridge corner, a spot to save at. 15.03 glides from the corner to a high point and on to the foot of Glaseado Mountain Watchtower, registers its flypoint, flies onto it so the climb always starts from the same spot, and climbs the tower. 15.04 glides east from its top to North Province (Area One)'s Pokécenter and registers it. 15.05 climbs to the ruins under the next rock face, and 15.06 climbs that face and glides to North Province (Area Two)'s Pokécenter, registering the flypoint where 18.01 starts. Each glide is one event in its plan; a wild battle met on landing is ended first. All are still in testing, and 15.06 has not run yet.
+
 16.01 to 16.03 beat the Quaking Earth Titan (Great Tusk on Scarlet) in the Asado Desert. 16.01 flies from the Pokécenter by Glaseado Gym to Porto Marinada, rides the road east and round the tip of the cliff under the plateau, then one timed leg south-west over the open sand; it ends with the Titan quest's marker on the minimap, a fixed spot in the ground the Titan rolls round, not the Titan itself. 16.02 rides south-west onto the Titan's track until it runs into the ride, and fights the first phase with Azumarill's Water moves; a wild battle on the way (its menu shows a ball button) is fought and the ride goes on. 16.03 rides at the Titan where it waits under the south-west cliff, fights the second phase beside Arven and clears the talk that gives the ride its glide. Both headings were picked by hand from run frames: no reader finds the Titan in view yet. 16.02 and 16.03 passed once on Scarlet; 16.01 passed in two parts.
 
 17.01 to 17.04 beat the False Dragon Titan (Dondozo and Tatsugiri) on Casseroya Lake. 17.01 flies from Great Tusk's ground to Glaseado Mountain's Pokécenter and rides west down to Casseroya Watchtower No. 3, whose flypoint registers only at the tower's foot. The first drop off the tower's cliff starts Arven's call, whose scene moves the player to the lake's south shore, so 17.02 flies back to the tower and swims one straight leg to the Titan's islet until its marker shows on the minimap. 17.03 walks round a bush to the Tatsugiri at the islet's south tip and fights the first phase; 17.04 rides to the rock shelf by the west island where Arven's scene starts and fights the rest. 99.71 is a probe that never saves: it climbs the tower's ladder and turns the camera for frames of the bay. 17.01 passed twice on Scarlet; 17.02 to 17.04 are drafts.
+
+19.01 to 19.07 finish the main story, after the fork's checkpoints 85 to 90. 19.01 flies to the Academy after all five Star bases and beats Clavell at its door. 19.05 goes round Rika's desk and beats the Elite Four (Rika, Poppy, Larry, Hassel), 19.06 beats Top Champion Geeta, and 19.07 registers the League Pokécenter, flies to the Academy and beats Nemona in the plaza. The Lv100 Azumarill leads every League battle: the rooms have no minimap, so the lead is set once before Rika. All four are still in testing.
 
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
@@ -231,15 +235,11 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 14.02-ruchbah-base-clive-grunt | Ruchbah base: Clive and the gate grunt |
 | 14.03-ruchbah-base-barrage-ortega | Ruchbah base: Star Barrage and Ortega |
 | 15.01-fly-to-glaseado-gym-center | Fly to the Pokecenter by Glaseado Gym |
-| 15.02-ride-to-glaseado-lamp | Ride from the Glaseado Gym Pokecenter's counter to the lamp post |
-| 15.03-glide-to-glaseado-trainer | Glide from the lamp post down to the trainer on the snow |
-| 15.04-ride-to-glaseado-ridge-corner | Ride from the trainer to the ridge corner |
-| 15.05-glide-to-glaseado-high-point | Glide from the ridge corner to the high point |
-| 15.06-glide-to-watchtower-foot | Glide from the high point to the foot of Glaseado Mountain Watchtower |
-| 15.07-climb-glaseado-watchtower | Climb Glaseado Mountain Watchtower |
-| 15.08-glide-to-area-one-center | Glide from the watchtower's top to North Province (Area One)'s Pokecenter |
-| 15.09-ride-to-area-one-ruins | Ride to the ruins under the rock face |
-| 15.10-climb-glide-to-area-two-center | Climb the rock face and glide to North Province (Area Two)'s Pokecenter |
+| 15.02-to-glaseado-ridge-corner | From the Glaseado Gym Pokecenter's counter by ride and glide to the ridge corner |
+| 15.03-to-glaseado-watchtower-top | From the ridge corner by glides to the top of Glaseado Mountain Watchtower |
+| 15.04-glide-to-area-one-center | Glide from the watchtower's top to North Province (Area One)'s Pokecenter |
+| 15.05-ride-to-area-one-ruins | Ride to the ruins under the rock face |
+| 15.06-climb-glide-to-area-two-center | Climb the rock face and glide to North Province (Area Two)'s Pokecenter |
 | 16.01-ride-to-quaking-earth-titan | Fly to Porto Marinada and ride to Great Tusk's ground in the Asado Desert |
 | 16.02-quaking-earth-titan | The Quaking Earth Titan (Great Tusk), phase 1 |
 | 16.03-quaking-earth-titan-phase2 | The Quaking Earth Titan (Great Tusk), phase 2 |
@@ -265,7 +265,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 48f4598699b6 -->
+<!-- plans: 18062d5efece -->
 <!-- /generated -->
 
 ## When it stops

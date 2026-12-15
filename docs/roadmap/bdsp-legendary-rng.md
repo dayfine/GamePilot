@@ -42,7 +42,7 @@ frame at 30 fps and longer stalls.
 Keep the input lease active throughout read-only waits, including blink watching. Add an
 `Effects` lease-renewal op wired through `Session` so the live runner can renew the lease during
 those waits. Verify this with a run that exceeds both the default 60-second lease and the Switch
-daemon's 180-second keep-awake interval. Check the wire log that the daemon's default `B` press
+daemon's 180-second keep-awake interval. Check the wire log that the daemon's default keep-awake press
 stays suppressed.
 
 ## Program integration

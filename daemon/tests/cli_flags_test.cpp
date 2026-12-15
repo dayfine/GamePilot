@@ -250,6 +250,16 @@ void check_watch_record_and_keepawake() {
       parse({"--backend", "switch", "--capture", "0", "--no-record"});
   CHECK(no_rec.has_value() && no_rec->server.record == RecordMode::kOff);
 
+  // A Switch daemon keeps awake by default with the right-stick nudge, never
+  // B (it crouches in Scarlet/Violet); a button only when asked for.
+  if (no_rec) {
+    CHECK(no_rec->server.keepawake.idle_ms == 180000);
+    CHECK(no_rec->server.keepawake.key == kRightStickKey);
+  }
+  const auto button = parse({"--backend", "switch", "--capture", "0",
+                             "--keepawake-key", "B"});
+  CHECK(button.has_value() && button->server.keepawake.key == "B");
+
   // Invalid watch, record, and keepawake values.
   CHECK(!parse({"--backend", "mgba", "--mgba-port", "47810", "--watch-token",
                 "bad token"})

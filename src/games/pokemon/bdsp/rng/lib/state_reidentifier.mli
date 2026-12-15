@@ -11,11 +11,8 @@
     OCaml [int]s (the C++ [uint64_t]). *)
 
 type observation =
-  | Intervals of int list
-      (** Ticks between consecutive blinks of one NPC
-          ([ReidentifyMethod::Intervals]). *)
-  | Types of Blink_model.blink_type list
-      (** Consecutive blinks' types ([ReidentifyMethod::Types]). *)
+  | Intervals of int list  (** Ticks between consecutive blinks of one NPC. *)
+  | Types of Blink_model.blink_type list  (** Consecutive blinks' types. *)
 
 type request = {
   base_state : Xorshift128.state;

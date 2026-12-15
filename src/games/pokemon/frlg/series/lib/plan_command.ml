@@ -104,13 +104,15 @@ let report = function
 
 (* The checkpoint under [handle], its failures from the handler reported. *)
 let outcome handle run =
-  match handle run with
-  | result -> report result
-  | exception Replay.Divergence e -> ("checkpoint: DIVERGED " ^ e, 1)
-  | exception Effects.Disconnected e -> ("checkpoint: DISCONNECTED " ^ e, 1)
-  | exception Effects.Stop_requested reason ->
-      ("checkpoint: STOPPED " ^ reason, 1)
-  | exception Unix.Unix_error (e, f, _) ->
+  match Session_error.catch (fun () -> handle run) with
+  | Ok result -> report result
+  | Error (Divergence e) -> ("checkpoint: DIVERGED " ^ e, 1)
+  | Error (Disconnected e) -> ("checkpoint: DISCONNECTED " ^ e, 1)
+  | Error (Stop_requested reason) -> ("checkpoint: STOPPED " ^ reason, 1)
+  | Error (Rpc_error { code; message; _ }) ->
+      (Printf.sprintf "checkpoint: DAEMON ERROR %d %s" code message, 1)
+  | Error (Protocol_error e) -> ("checkpoint: PROTOCOL ERROR " ^ e, 1)
+  | Error (Connect_failed (e, f)) ->
       ( Printf.sprintf "checkpoint: CONNECT FAILED %s: %s" f
           (Unix.error_message e),
         1 )

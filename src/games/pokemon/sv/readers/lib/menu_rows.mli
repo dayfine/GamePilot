@@ -1,6 +1,6 @@
 (** Reader: where the main menu's cursor is once the story has opened all of it
-    (1080p, any language), as the fork's [MainMenuDetector::detect_location]
-    (PokemonSV/Inference/PokemonSV_MainMenuDetector.cpp) reads it: on a party
+    (1080p, any language), as the fork's
+    [PokemonSV/Inference/PokemonSV_MainMenuDetector.cpp] reads it: on a party
     card at the left, or on one of the six rows at the right, Bag first (Bag,
     Boxes, Picnic, Poké Portal, Options, Save). The menu keeps the place it was
     left on, so a run reads the cursor before it presses. *)

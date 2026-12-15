@@ -29,6 +29,7 @@ type rule = {
           other unsettled screen, until the overworld is quiet after it; no
           [flee_battle], no press. *)
 }
+(** Parameters governing how a settle loop watches and ends. *)
 
 val rule : kind -> rule
 (** The rule of [kind]. *)
@@ -41,6 +42,7 @@ type reading = {
           [facts] unchanged, so a quiet that began early in it counts from then.
           [None]: from [at_ms]. *)
 }
+(** One timestamped observation of {!Facts.t} during settling. *)
 
 type game_steps = {
   read : unit -> reading;  (** the screen now *)

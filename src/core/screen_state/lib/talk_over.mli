@@ -25,6 +25,7 @@ type rule = {
   quiet_ms : int;  (** How long the overworld still and with no box ends it. *)
   still : still_source;
 }
+(** Criteria for when a talk or scene has finished. *)
 
 val quiet_ms : int
 (** 5 s: a scene pauses while someone walks off, a scripted walk-in can run 5 s
@@ -43,10 +44,17 @@ type press =
       (** no box: B, which never starts a talk on the overworld (A would, and
           answers Yes on a prompt) *)
 
-type move = Press of press | Battle  (** a battle started *) | Done
+(** Decision returned by {!observe}. *)
+type move =
+  | Press of press  (** Send [press] and keep watching. *)
+  | Battle  (** a battle started *)
+  | Done  (** The talk or scene is over. *)
+
 type t
+(** Immutable state of a talk-over judge. *)
 
 val create : rule -> t
+(** Creates a fresh judge for [rule]. *)
 
 val observe : t -> Facts.t -> at_ms:float -> t * move
 (** The judge after a look taken at [at_ms] (daemon clock), and what to do. *)

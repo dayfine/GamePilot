@@ -58,6 +58,8 @@ FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
   FrameProbe mapped;
   mapped.spec = probe;
   mapped.viewport = viewport;
+  mapped.frame_width = width;
+  mapped.frame_height = height;
   mapped.pixels =
       box_to_pixels(picture_box_to_frame(viewport, probe.box), width, height);
   if (probe.kind == kFindKind && probe.find) {
@@ -129,6 +131,22 @@ FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
     }
   }
   return mapped;
+}
+
+bool ensure_probe_mapped(FrameProbe& probe, const TemplateStore& templates,
+                         const Viewport& viewport, const cv::Mat& frame) {
+  if (frame.cols <= 0 || frame.rows <= 0) {
+    return false;
+  }
+  if (probe.frame_width == frame.cols && probe.frame_height == frame.rows) {
+    return true;
+  }
+  try {
+    probe = map_probe(probe.spec, templates, viewport, frame.cols, frame.rows);
+    return true;
+  } catch (const RpcError&) {
+    return false;
+  }
 }
 
 void reset_probe_state(FrameProbe& probe) {

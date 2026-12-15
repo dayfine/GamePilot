@@ -425,9 +425,17 @@ void FrameStream::report(double now_ms) {
   report_ms_ = now_ms;
   if (encoded_ > 0) {
     double slowest = 1e9;
+    bool has_rate = false;
     for (const Viewer& viewer : viewers_) {
-      slowest = std::min(slowest, static_cast<double>(viewer.frames) * 1000.0 /
-                                      (now_ms - viewer.since_ms));
+      const double elapsed_ms = now_ms - viewer.since_ms;
+      if (elapsed_ms > 0.0) {
+        slowest = std::min(
+            slowest, static_cast<double>(viewer.frames) * 1000.0 / elapsed_ms);
+        has_rate = true;
+      }
+    }
+    if (!has_rate) {
+      slowest = 0.0;
     }
     std::fprintf(stderr,
                  "daemon: stream: %zu viewer%s, %.1f encodes/s, %.2f ms and "
