@@ -31,8 +31,8 @@ State: **merged**, **draft** (a PR, held), **branch** (on `az-console`, no PR), 
 
 | # | Item | Proof it is done | State |
 |---|---|---|---|
-| E1 | Clip set: 12-16 five-second clips from drive 4, with hand-checked Pokémon labels | `clips.json`, `labels.json`, a second look at a sample | now |
-| E2 | Perception score for the herd reader and the ground grid | one command prints recall by class and distance, false sightings, warning time | now |
+| E1 | Clip set: five-second clips from drive 4, with hand-checked Pokémon labels | `clips.json`, `labels.json`, a second look at a sample | done 2026-12-15: 16 clips, 160 label frames, 402 Pokémon boxes (239 added by eye); 7 clips' labels not yet checked a second time |
+| E2 | Perception score for the herd reader and the ground grid | one command prints recall by class and distance, false sightings, warning time | done 2026-12-15 on the real reader code (below) |
 | E3 | A cause for every battle in the recorded 20.x runs | table of battles by cause, plan and leg | done 2026-12-15 (54 battles, below) |
 | E4 | Run recording: frames at 10 per second from 10 s before contact to 3 s after the menu and 6 s after a flee; every reader reading and the turn chosen on avoidance legs; every stick submit; the plan as run with its args; a contact line on every step; the attacker's name | a battle's cause is decidable from the run's folder alone | todo |
 | E5 | Planner replay: recorded clips through the readers and the real planner | clearance and side chosen per clip, against the user's | todo |
@@ -47,10 +47,10 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | # | Item | Proof | State |
 |---|---|---|---|
 | P1 | `core.find@1`: HSV ranges and each blob's ring share | daemon tests, protocol v1.30 | merged ([#1706](https://github.com/dayfine/GamePilot/pull/1706)); a fix in draft ([#1712](https://github.com/dayfine/GamePilot/pull/1712)) |
-| P2 | Herd reader `Meadow_pokemon` (orange-yellow on grass) | 20 real frames and their colour shifts | draft ([#1707](https://github.com/dayfine/GamePilot/pull/1707)) |
-| P3 | Ground grid `Ground_ahead` (top pitch, grass or not) | real frames as tests; E2's score | branch |
+| P2 | Herd reader `Meadow_pokemon` (orange-yellow on grass) | 20 real frames and their colour shifts; E2's recall | draft ([#1707](https://github.com/dayfine/GamePilot/pull/1707)); E2: 56% of herd-coloured boxes, and near the player most misses are its own exclusion zones (the player box reaches up to row 320 and covers the ground straight ahead): to fix |
+| P3 | Ground grid `Ground_ahead` (top pitch, grass or not) | real frames as tests; E2's score | branch; E2: 47 of 50 Pokémon inside the grid marked, no false cell on grass, but 22% of frames have a Pokémon in view outside the grid |
 | P4 | Alert mark `Alert_mark` (the "!") | every alert event of drive 4 found, none invented; frames from runs as tests | offline prototype: 4 of 4 events on drive 4, 47 marks in run frames, 40 of 40 checked real |
-| P5 | More classes: dark, pale, pink, lilac; shade | E2's recall per class | offline (pink and lilac only) |
+| P5 | More classes: dark, pale, pink, lilac; shade | E2's recall per class | offline (pink and lilac only); E2: 0 of 118 today, and the attacker was not herd-coloured in 10 of 12 labelled windows before a battle |
 | P6 | Tracks: sightings joined across frames, velocity, persistence | track continuity on the clips | offline |
 | P7 | Flyers: dark shape against cliff or sky, or its shadow | recall on the clips with a flyer | todo |
 | P8 | Companions masked out of the near readings | false sightings near the player in E2 | todo |
@@ -133,6 +133,29 @@ contact sheets: `padbridge/2026-12-15-area-zero-eval/battles/` (`report.md`, `ba
 - Girafarig 25, Venomoth 14, Jumpluff 4, Raichu 4, Corviknight 3, Chansey 2, Pawmo 1, Braviary 1.
 - Alert marks: 61 events in 41 runs. 19 of the 54 battles show the mark on the attacker before
   contact, most of them only in the last frame (about 1 s).
+
+## What the readers see (E1 and E2, 2026-12-15)
+
+Scored with the real reader code on probe values from the daemon's own probe tool. Clips, labels
+and the scorer: `padbridge/2026-12-15-area-zero-eval/perception/` (`report.md`, `score.py`).
+
+| Reader | On | Result |
+|---|---|---|
+| `Meadow_pokemon` | 160 label frames of drive 4 | herd-coloured 160 of 284 (56%); under 1 s 15 of 20, 1-3 s 43 of 70, over 3 s 102 of 194; pale, lilac, pink, dark 0 of 118; flying 0 of 64 |
+| `Meadow_pokemon` | false sightings | 22 in 160 frames: 18 on companions, 4 on the subtitle name bar's gold dots |
+| `Meadow_pokemon` | warning time | 25 herd tracks came within 3 s: 2 never seen, median 1.5 s before the closest approach |
+| `Ground_ahead` | 78 top-pitch frames of 20.04 runs | 47 of 50 Pokémon inside the grid marked (ground 25 of 28, flying 22 of 22); 0 of 269 grass cells marked; a bare patch or a companion reads the same as a Pokémon |
+
+- Of the herd reader's 32 misses within 3 s, 22 are its player box, 4 its minimap test, 3 its
+  other zones and only 3 the Pokémon's size. The closest pass of the drive was dropped by the
+  minimap test.
+- Beyond 3 s most misses are blobs under the 100 pixel floor (63 of 92).
+- The ground grid's offline values match the run's logged ones in 92% of 2080 cells.
+- Drive 4 holds four "!" marks (14.5, 109.6, 111.9 and 117.1 s) and five "?" marks; no reader
+  scores them yet (P4).
+- Not measurable from this drive: true distance (the user moved the camera pitch), the grid's
+  warning time (run frames are one per second at 640 wide), shade, Violet, and a view with
+  companions and no Pokémon.
 
 ## Stages
 
