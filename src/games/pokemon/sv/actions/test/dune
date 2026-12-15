@@ -226,3 +226,8 @@
   gamepilot.sv_readers
   gamepilot.sv_rules
   gamepilot.sv_actions))
+
+(test
+ (name test_pick_place_in_academy)
+ (modules test_pick_place_in_academy)
+ (libraries ounit2 matchers gamepilot.wire gamepilot.sv_actions))

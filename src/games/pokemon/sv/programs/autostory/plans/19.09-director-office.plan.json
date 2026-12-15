@@ -1,0 +1,106 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's checkpoint 91 (PokemonSV_AutoStory_Segment_34.cpp), after Penny's battle up to leaving the school lobby",
+    "notes": "From the dorm after Penny: the dorm door to the principal's office, the talk there, its door to the lobby, then out of the lobby through the talk at its doors."
+  },
+  "checkpoint": {
+    "id": "19.09-director-office",
+    "title": "Director's office after Penny",
+    "events": [
+      {
+        "id": "to_dorm_door",
+        "kind": "walk",
+        "why": "Fork: right 1600 ms to the dorm door, then still while its place list opens.",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [1, 0, 1600],
+            [0, 0, 5000]
+          ]
+        }
+      },
+      {
+        "id": "door_menu_office",
+        "kind": "pick_place_in_academy",
+        "why": "The principal's office (\u6821\u9577\u5ba4) on the door's place list, read off its description (the fork's Down, Right, Down).",
+        "args": {
+          "place": "principal_office",
+          "max_presses": 15
+        }
+      },
+      {
+        "id": "into_office",
+        "kind": "walk",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [0, 0, 3000]
+          ]
+        },
+        "why": "3 s still while the office loads (ensure_overworld failed in the office with the HUD up, 12-14)."
+      },
+      {
+        "id": "to_director",
+        "kind": "walk",
+        "why": "Fork: walk forward until the talk (directional only, 30 s).",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "director_talk",
+        "kind": "mash_until_overworld",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "to_office_door",
+        "kind": "walk",
+        "why": "Fork: right 1600 ms to the office door, then A through its prompt to the lobby.",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [1, 0, 1600],
+            [0, 0, 2000]
+          ]
+        }
+      },
+      {
+        "id": "to_lobby",
+        "kind": "mash_until_overworld",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "out_of_lobby",
+        "kind": "walk",
+        "why": "Fork: in the lobby, down 8 s to its doors; a talk starts as the player leaves.",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [0, 0, 1000],
+            [0, -1, 8000],
+            [0, 0, 3000]
+          ]
+        }
+      },
+      {
+        "id": "leaving_talk",
+        "kind": "mash_until_overworld",
+        "args": {
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
