@@ -38,15 +38,6 @@ type t = {
 
 let calm = { last = None; running = None }
 
-let tallest = function
-  | [] -> None
-  | (first : Mark.mark) :: rest ->
-      Some
-        (List.fold_left
-           (fun (best : Mark.mark) (m : Mark.mark) ->
-             if m.h > best.h then m else best)
-           first rest)
-
 let confirmed t ~t_ms at =
   match t.last with
   | Some (seen_ms, seen_at) ->
@@ -78,9 +69,9 @@ let run_from t ~t_ms ~stick:(x, y) ~held ~off_line at =
   | _ -> Some (Past (if off > 0. then 1. else -1.), t_ms)
 
 let noticed t ~t_ms ~stick ~held ~off_line marks =
-  match tallest marks with
-  | None -> { t with last = None }
-  | Some mark ->
+  match marks with
+  | [] -> { t with last = None }
+  | mark :: _ ->
       let at = bearing mark in
       let moving = Float.hypot (fst stick) (snd stick) >= still in
       let running =

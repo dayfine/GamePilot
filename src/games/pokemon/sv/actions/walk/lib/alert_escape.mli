@@ -23,9 +23,10 @@ val noticed :
   off_line:float ->
   Sv_readers.Alert_mark.mark list ->
   t
-(** The state after a frame at [t_ms], the stick turned by [held]. A mark counts
-    once two frames in a row show it. A mark dead ahead is left on the side the
-    line is on ([off_line], to the right when positive). *)
+(** The state after a frame at [t_ms], the stick turned by [held]. The first
+    mark counts (the reader's tallest), once two frames in a row show it. A mark
+    dead ahead is left on the side the line is on ([off_line], right when
+    positive). *)
 
 val turn : t -> t_ms:float -> held:float -> want:float -> float
 (** The turn to hold: away from a mark near the way ahead, else [want], but

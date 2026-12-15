@@ -105,9 +105,10 @@ let the_turn_is_kept_while_the_mark_shows _ =
   assert_that (turn t ~t_ms:66. ~held:fled) (deg fled);
   assert_bool "still fleeing" (Escape.fleeing t ~t_ms:(66. +. Escape.hold_ms))
 
-let the_tallest_mark_counts _ =
+(* The reader gives the tallest mark first. *)
+let the_first_mark_counts _ =
   let near = mark_at ~h:120. 700. and far = mark_at ~h:40. 1000. in
-  let t = after [ (0., [ far; near ]); (16., [ far; near ]) ] in
+  let t = after [ (0., [ near; far ]); (16., [ near; far ]) ] in
   assert_bool "turned right, from the near one" (turn t ~t_ms:16. > 0.)
 
 let standing_still_heads_nowhere _ =
@@ -137,7 +138,7 @@ let suite =
            "held after the mark goes" >:: held_after_the_mark_goes;
            "the turn is kept while the mark shows"
            >:: the_turn_is_kept_while_the_mark_shows;
-           "the tallest mark counts" >:: the_tallest_mark_counts;
+           "the first mark counts" >:: the_first_mark_counts;
            "standing still heads nowhere" >:: standing_still_heads_nowhere;
            "capped" >:: capped;
          ]
