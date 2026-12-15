@@ -333,7 +333,14 @@
 # images/main-menu's and images/box-screen's frames as screens that are not
 # the list, probed with Academy_place_list (write_probe_spec.exe
 # academy-place-list: 操場's search and 校長室's under its own id), the
-# templates beside the spec, shifted as the radar's.
+# templates beside the spec, shifted as the radar's. And
+# fixtures/academy-place-list-violet.probes.jsonl and its
+# .shifted.probes.jsonl: images/academy-place-list-violet (console A's Violet
+# in English at the same door, 2026-12-15, the list purple: Schoolyard
+# highlighted, and the Entrance Hall, the Staff Room, the Director's Office,
+# the Nurse's Office and Classroom 1-A; by hand at 1080p, redacted the same
+# way) with the same four folders of other screens, probed with the two
+# English descriptions (write_probe_spec.exe academy-place-list-violet).
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -902,3 +909,23 @@ done
   "$pl/shifted" $(ls *.png))
 (cd "$pl/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/academy-place-list.shifted.probes.jsonl"
+
+pv="$work/academy-place-list-violet"
+mkdir -p "$pv/frames" "$pv/shifted"
+for dir in "$pv" "$pv/shifted"; do
+  cp games/pokemon/sv/assets/templates/academy_place_schoolyard_en.png \
+    games/pokemon/sv/assets/templates/academy_place_principal_office_en.png "$dir"
+  "_build/default/$here/write_probe_spec.exe" academy-place-list-violet > "$dir/spec.json"
+done
+cp "$here"/images/academy-place-list-violet/*.png "$pv/frames"
+for other in talk-menu dialog-box main-menu box-screen; do
+  for f in "$here"/images/"$other"/*.png; do
+    cp "$f" "$pv/frames/$other-$(basename "$f")"
+  done
+done
+(cd "$pv" && "$tool" --spec spec.json --viewport native $(ls -d frames/*.png)) \
+  > "$here/fixtures/academy-place-list-violet.probes.jsonl"
+(cd "$pv/frames" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$pv/shifted" $(ls *.png))
+(cd "$pv/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/academy-place-list-violet.shifted.probes.jsonl"

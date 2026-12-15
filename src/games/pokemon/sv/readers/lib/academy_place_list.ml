@@ -4,6 +4,12 @@ let schoolyard_template =
 let principal_office_template =
   "src/games/pokemon/sv/assets/templates/academy_place_principal_office.png"
 
+let schoolyard_template_english =
+  "src/games/pokemon/sv/assets/templates/academy_place_schoolyard_en.png"
+
+let principal_office_template_english =
+  "src/games/pokemon/sv/assets/templates/academy_place_principal_office_en.png"
+
 let orange_id = "sv.academy_place_list.orange"
 let sky_id = "sv.academy_place_list.sky"
 let panel_id = "sv.academy_place_list.panel"
@@ -21,18 +27,33 @@ let panel_box : Switch.Native_box.t = { x = 1400; y = 845; w = 400; h = 25 }
 let description_area : Switch.Native_box.t =
   { x = 990; y = 850; w = 520; h = 130 }
 
-let description_probe ~picture description =
+(* A place's description in another of the game's languages is searched under
+   its own id: the first under {!description_id}, the others numbered from 1. *)
+let max_descriptions = 4
+
+let description_id_of index =
+  if index = 0 then description_id
+  else Printf.sprintf "%s.%d" description_id index
+
+let description_probe ~picture index description =
   Option.map
     (fun box ->
-      Wire.template_ncc_probe ~id:description_id ~box ~delivery:Every
+      Wire.template_ncc_probe ~id:(description_id_of index) ~box ~delivery:Every
         ~template:description ())
     (Switch.Native_box.probe_box ~picture description_area)
 
-let probes ~picture ~description =
-  Option.to_list (description_probe ~picture description)
+let probes_of ~picture ~descriptions =
+  List.concat
+    (List.mapi
+       (fun index description ->
+         Option.to_list (description_probe ~picture index description))
+       (List.filteri (fun index _ -> index < max_descriptions) descriptions))
   @ List.concat_map
       (fun (id, box) -> Switch.Box_color.probe ~picture ~id box)
       [ (orange_id, orange_box); (sky_id, sky_box); (panel_id, panel_box) ]
+
+let probes ~picture ~description =
+  probes_of ~picture ~descriptions:[ description ]
 
 (* The list's frames, colours shifted included, sit 9 or more inside every
    bound below (the tests print each colour's range). *)
@@ -51,6 +72,16 @@ let orange_bounds =
     g = { lo = 60.; hi = 150. };
     b = { lo = 0.; hi = 110. };
     blue_over_red = -255.;
+  }
+
+(* Uva Academy's list (Violet) is purple where Naranja's is orange: about (124,
+   86, 157). *)
+let purple_bounds =
+  {
+    r = { lo = 85.; hi = 165. };
+    g = { lo = 45.; hi = 130. };
+    b = { lo = 115.; hi = 205. };
+    blue_over_red = 5.;
   }
 
 let sky_bounds =
@@ -79,7 +110,7 @@ let within bounds (s : Switch.Solid_color.stats) =
 let holds m id test = Switch.Solid_color.holds m id test
 
 let shown m =
-  holds m orange_id (within orange_bounds)
+  holds m orange_id (fun s -> within orange_bounds s || within purple_bounds s)
   && holds m sky_id (within sky_bounds)
   && holds m panel_id (within panel_bounds)
 
@@ -87,9 +118,11 @@ let shown m =
    places' descriptions 0.49 at most, colours shifted included. *)
 let min_description_score = 0.6
 
-let described m =
-  shown m
-  &&
-  match Effects.probe m description_id with
+let description_found m index =
+  match Effects.probe m (description_id_of index) with
   | Some (Wire.Template_ncc { score; _ }) -> score >= min_description_score
   | _ -> false
+
+let described m =
+  shown m
+  && List.exists (description_found m) (List.init max_descriptions Fun.id)
