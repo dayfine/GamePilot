@@ -143,12 +143,11 @@ let refine_timing ?updated_at ?miss ~now_s sequence entry ~boot_delta_ms
 
 let to_calibrations sequence entry =
   let seed_offset =
-    if entry.boot_offset_ms = 0 then 0
+    if entry.boot_offset_ms = 0 then 0.0
     else
-      int_of_float
-        (Float.round
-           (float_of_int entry.boot_offset_ms
-           /. Rng_timings.switch.frame_duration_ms))
+      Float.round
+        (float_of_int entry.boot_offset_ms
+        /. Rng_timings.switch.frame_duration_ms)
   in
   {
     Rng_timings.no_calibrations with
