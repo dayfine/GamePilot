@@ -1,0 +1,106 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the game's objective after Arven (Zero Gate, the fork's checkpoint 93 start); route measured on console A (Scarlet, 2026-12-14): the trail's centreline traced on a closest-zoom map shot laid on porto_marinada_medali (0.46 map px per 1080p px, NCC 0.97), the cave entrance and the gate read off the open map",
+    "notes": "From 19.11's end (the lighthouse): fly to Medali (East) Pokecenter, ride round the restaurant and down the tan trail south of Medali to the cave entrance, then on foot toward the Zero Gate until the scene with Nemona, Arven and Penny. Ends in the gate's hall. Unlike the fork's marker walk from Medali (West), it stays out of the town."
+  },
+  "checkpoint": {
+    "id": "19.12-zero-gate",
+    "title": "Ride to the Zero Gate",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought or fled before the map opens",
+        "args": {}
+      },
+      {
+        "id": "fly_to_medali_east",
+        "kind": "fly",
+        "why": "to Medali (East) Pokecenter, outside the town on the side of the trail to the gate",
+        "args": {
+          "from": "south_province_area_one_lighthouse",
+          "to": "medali_east_pokecenter"
+        }
+      },
+      {
+        "id": "ride_to_zero_gate",
+        "kind": "walk",
+        "why": "round the restaurant's east side (the street west of it is too narrow to ride), then down the tan trail south of Medali along its centreline to the cave entrance at its end",
+        "args": {
+          "map": "porto_marinada_medali",
+          "by": "ride",
+          "route": {
+            "name": "zero_gate_trail",
+            "radius": 6,
+            "from": [2290, 575, 8],
+            "offsets": [
+              [-5, 65, 8],
+              [-65, 10],
+              [8, 11],
+              [6, 12],
+              [1, 14],
+              [-6, 12],
+              [-10, 10],
+              [-10, 10],
+              [-11, 9],
+              [-11, 8],
+              [-12, 7],
+              [-11, 9],
+              [-11, 9],
+              [-11, 8],
+              [-12, 6],
+              [-12, 7],
+              [-8, 12],
+              [3, 13],
+              [9, 8],
+              [13, -1],
+              [12, -5],
+              [12, -6],
+              [11, -9],
+              [12, -5],
+              [12, -7],
+              [11, -8],
+              [10, -10],
+              [11, -10],
+              [12, -7],
+              [13, -3],
+              [14, -1],
+              [17, 13]
+            ]
+          }
+        }
+      },
+      {
+        "id": "walk_into_gate",
+        "kind": "walk",
+        "why": "on foot from the cave entrance straight (140 deg) toward the gate; the scene starts about 15 px on (the ride's track ended at (2294, 768) as it began, 12-14)",
+        "args": {
+          "map": "porto_marinada_medali",
+          "by": "on_foot",
+          "end": "dialog",
+          "route": [
+            {
+              "name": "zero_gate",
+              "to": [2351, 840],
+              "radius": 6
+            }
+          ]
+        }
+      },
+      {
+        "id": "gate_scene",
+        "kind": "mash_until_overworld",
+        "why": "A through the scene with Nemona, Arven and Penny's voice to the overworld in the gate's hall; B after each batch closes Arven's repeat line, which a late A starts once the scene is over (12-14)",
+        "args": {
+          "stop_on_overworld": true,
+          "b_after_a": true
+        }
+      }
+    ]
+  }
+}

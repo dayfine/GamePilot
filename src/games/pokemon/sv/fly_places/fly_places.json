@@ -159,6 +159,11 @@
       "at": [-197, 777],
       "note": "Medali (West) Pokecenter's flypoint, where 08.04 ends: its icon at (2069, 615), read on the porto_marinada_medali map (the closest-zoom map at minimap scale): this table's px are that map's px over 2.51 east and 2.30 north, the scale that puts Porto Marinada Pokecenter's icon (530, 652) and Cascarrafa (North) Pokecenter's icon (1490, 875) at their rows here"
     },
+    "medali_east_pokecenter": {
+      "region": "paldea",
+      "at": [-120, 804],
+      "note": "Medali (East) Pokecenter's flypoint, where 19.12 flies to start its ride to the Zero Gate: its icon at (2261, 553) on the porto_marinada_medali map, converted at that map's 2.51 east and 2.30 north px per px of this table from medali_west_pokecenter's icon (2069, 615)"
+    },
     "medali_gym": {
       "region": "paldea",
       "at": [-160, 808],
