@@ -7,7 +7,7 @@ type game_steps = {
   race_until_battle : Wire.command list -> cut option;
   check_interrupt :
     unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
-  face_heading : float -> (unit, Engine_run.Failure.cause) result;
+  face_heading : (float -> (unit, Engine_run.Failure.cause) result) option;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
   log : string -> unit;
@@ -38,11 +38,13 @@ let unaimed steps =
     "no camera heading read before the wild battle; the timed sticks left are \
      camera-relative."
 
-let turn_back steps = function
-  | None -> Error (unaimed steps)
-  | Some deg ->
+let turn_back steps heading_deg =
+  match (steps.face_heading, heading_deg) with
+  | None, _ -> Ok ()
+  | Some _, None -> Error (unaimed steps)
+  | Some face, Some deg ->
       steps.log (Printf.sprintf "turning the camera back to %.1f deg." deg);
-      steps.face_heading deg
+      face deg
 
 let rec play_from steps moves ~hold_ms ~resumes =
   match

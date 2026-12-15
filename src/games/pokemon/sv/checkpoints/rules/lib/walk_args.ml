@@ -54,7 +54,7 @@ type until =
   | Objective_marker_shown
   | Objective_marker_near
 
-type wild = Fight of int option | Flee | Abort
+type wild = Fight of int option | Flee | Flee_and_go | Abort
 type stay_centred = { max_ratio : float }
 
 type t = {
@@ -183,6 +183,7 @@ let wild_words = function
   | Fight None -> []
   | Fight (Some slot) -> [ Printf.sprintf "wild_move %d" slot ]
   | Flee -> [ "wild flee" ]
+  | Flee_and_go -> [ "wild flee_and_go" ]
   | Abort -> [ "wild abort" ]
 
 let stay_centred_words = function
