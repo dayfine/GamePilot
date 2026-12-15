@@ -13,6 +13,29 @@
     "title": "Top Champion Geeta",
     "events": [
       {
+        "id": "camera_behind",
+        "kind": "press_button",
+        "why": "L puts the camera behind the player, who faces Larry after Hassel's battle: the same view after a reload of the save and in a run that goes on from 19.05",
+        "args": {
+          "button": "L",
+          "count": 1,
+          "wait_ms": 800
+        }
+      },
+      {
+        "id": "camera_to_door",
+        "kind": "walk",
+        "why": "camera right 800 ms from that view centres the far door Geeta waits behind (700 ms leaves it right of centre, 900 ms left), then up to its top limit: seen level, Hassel's dark coat beside the player fills the dialog box's place and reads as a dialog",
+        "args": {
+          "timed_sticks": [
+            [0, 0, 1, 0, 800],
+            [0, 0, 0, 0, 300],
+            [0, 0, 0, -1, 1500],
+            [0, 0, 0, 0, 400]
+          ]
+        }
+      },
+      {
         "id": "to_geeta",
         "kind": "walk",
         "why": "Walk ahead to Geeta (fork: walk_forward_until_dialog, directional only).",
