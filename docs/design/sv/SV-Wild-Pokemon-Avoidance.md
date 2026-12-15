@@ -1,0 +1,194 @@
+# SV: walking past wild Pokémon without a battle (draft, 2026-12-15)
+
+Status: **design, partly built**. Written after two days of Area Zero runs (plans 20.03-20.06) on
+the user's direction: detect the wild Pokémon and steer around them, stay moving, treat the "!" as
+the sign that one is coming for us, and evaluate the whole thing "as a self-driving car". The work
+tracks and their state are in [the roadmap page](../../roadmap/sv-wild-pokemon-avoidance.md); this
+page is the design they follow.
+
+## 1. Problem
+
+Area Zero's crater floor is open grass with herds on it, the minimap is a frozen picture and its N
+does not turn, so a walk there has neither a position nor a heading from the HUD. A leg is a
+recorded stick sequence or a heading pinned on a landmark. A wild battle breaks both: after it the
+camera faces a new way, the player has been pushed, and the rest of the leg plays from the wrong
+place.
+
+Measured so far:
+
+- A plain replay of a hand drive through the meadow met a battle in about 7 of 8 console runs.
+- `"wild": "flee_and_go"` gets out of a battle in about 8.6 s and resumes the sticks in the same
+  second, but the heading is lost: on plan 20.04's ledge legs 3 of 12 runs ended with a drop from
+  the wrong spot after a battle.
+- The user drives the same route by hand in 137 s with no battle (drive 4), by passing the herd
+  wide before reaching it, nudging away from single Pokémon and turning away on a "!".
+
+So the goal is the user's behaviour: **see them, pass wide, react to a "!", never stop**, and
+when a battle still happens, come out of it knowing where to go.
+
+Not goals: a trained object detector (the fork uses one here; the user ruled it out, readers are
+written by hand), riding (the story takes the ride away in Area Zero), and catching or fighting
+for experience.
+
+## 2. What the game does
+
+Known from frames and probes on console A:
+
+- **Alert mark.** A wild Pokémon that has noticed the player shows a pink-red "!" above its head
+  for about 0.7 s (plain, or inside a white burst), then runs at the player. It is a HUD glyph: the
+  same colour in sun, shade and against rock (OpenCV HSV hue 168-178, S about 136, V about 221,
+  white outline), 14x65 to 26x110 pixels at 1080p. Drive 4 holds 4 of them, all Girafarig.
+- **Who attacks.** Girafarig herds are the main cause on the meadow and are aggressive once they
+  see the player; sight seems to depend on their facing (not measured). Corviknight and Braviary
+  dive from the air. Standing still draws battles: both attacks on the ledge during a standing
+  camera step came within seconds.
+- **Camera.** The right stick up for 1.5 s stops at a fixed top pitch, a map-like view of about
+  4 s of running ahead. 300 ms down from there is the walking pitch (player's feet at row 444 of
+  540), 400 ms the far view with the horizon. The whole range is about 0.8 s of stick.
+- **Sticks.** The left stick is camera-relative and a sideways stick turns the player and the
+  camera together, so there is no strafe: every sidestep is a turn, a run and a turn back.
+- **Battles.** The battle menu has no timer and shows the overworld behind it, so a look-around is
+  free there. After a flee the camera heading is new.
+- **Companions.** Three story characters walk with the player and read as Pokémon-sized things
+  within about 1 s of running around the player.
+- **Falls.** Falling off the map warps the player to where the group stands, with a dialog.
+
+Not known, to be fitted from clips (section 5): each species' sight range and cone, the delay from
+sight to "!", chase speed and how far it chases, and whether a flyer shows any sign before it dives.
+
+## 3. Decisions
+
+1. **Hand-written readers, several sources.** No single test finds every Pokémon. Colour blobs
+   find the herd far away, a ground grid finds anything standing on grass nearby whatever its
+   colour, the alert mark says which one is coming, and tracking over frames separates a Pokémon
+   (moves against the ground) from a rock and drops one-frame false hits.
+2. **Two ranges.** Within about 4 s of running a thing is placed on the ground (the camera fit is
+   solid there). Beyond that only its bearing is used: distance from the screen row is off by up to
+   2x past 5 s.
+3. **Plan 3 s, decide again every tick.** Probes run in the daemon on every frame (60 per second);
+   the walk re-decides its turn about every 100 ms. Far Pokémon only pick the side to pass on.
+4. **Never stop to look.** Camera changes happen inside a running leg, and a read waits out the
+   plan's own camera swings. A leg has no standing step after its first seconds.
+5. **A leg seeks a goal, it does not replay time.** A detour is self-cancelling only if the leg
+   knows where it is going: a landmark's bearing (`follow`), a pinned heading, or a line whose
+   clock advances with progress along it. A timed replay can dodge and come back over a second or
+   two; it cannot pass a herd wide.
+6. **"!" means run away from it.** The mark's screen position is the bearing to leave; this
+   reaction overrides the lane until the mark's owner is out of view or behind.
+7. **A battle is survivable.** Run at once (`flee_and_go`), choose the heading while the battle
+   menu is still up, and go. Every checkpoint keeps a verifiable end and, where the map offers
+   one, a reset (the fall's warp).
+8. **One planner, three places.** The planner is a pure OCaml function from observations to a
+   turn. The console walk, the replay of recorded clips and the simulator all call that same
+   function. (Today the simulator has its own Python planner and the best rule in it was never
+   ported; that gap is what this decision closes.)
+
+## 4. The loop
+
+```
+frame -> probes (daemon) -> readers (sightings) -> tracks -> world model
+      -> planner (turn, camera) -> sticks -> next frame
+```
+
+| Stage | What it is | Where it lives | State |
+|---|---|---|---|
+| Probes | `core.find@1` with HSV ranges and each blob's ring share of a second colour | `daemon/` | merged (#1706) |
+| Herd reader | orange-yellow blobs ringed by grass, feet on grass | `Sv_readers.Meadow_pokemon` | draft (#1707) |
+| Ground grid | top pitch, cells of grass or not grass ahead | `Sv_readers.Ground_ahead` | on `az-console` |
+| Alert mark | pink-red bar and dot with a white ring | `Sv_readers.Alert_mark` | offline prototype |
+| Other colour classes | dark, pale, pink, lilac; shade | the herd reader, extended | offline only |
+| Flyers | dark shape against cliff or sky, or its shadow | new | not started |
+| Tracks | sightings joined across frames, with velocity | new, pure OCaml | offline only |
+| World model | player-centred, units of running seconds; companions masked | new, pure OCaml | camera fit offline |
+| Planner | lane, dodge, alert reaction, back to the line | `Wide_berth`, `Ground_lanes` today | partly built |
+| Sticks | turns in steps, leg clock by progress, no stop | `Berth_sticks` | WIP (#1708) |
+
+### Sensing
+
+- **Near, any colour:** the ground grid at the top pitch. It does not know a Pokémon from a rock,
+  and does not need to.
+- **Far, by class:** colour blobs with the ring test. Today one class (the herd); pale and
+  low-saturation Pokémon cannot be told from rock, water or sky by colour alone, so they are left
+  to the near grid and to tracking.
+- **Alert mark:** searched over the whole frame except the player's own place (the red backpack
+  is the one false hit seen, with a weak white ring). A mark counts on two frames in a row.
+- **Camera policy.** The top pitch shows the near ground and hides the herd; the far view shows
+  the herd and hides the ground. Proposed: run at a middle pitch (about 200 ms down from the top)
+  that keeps both in frame, and take the top pitch only where a leg hugs a rim. To be measured,
+  not assumed.
+- **Motion.** The daemon's `core.motion_flow@1` is a coarse grid and meadow grass has little
+  texture; an offline try was too weak. Motion enters through tracks (a blob's own movement), not
+  through pixel flow.
+
+### World model and prediction
+
+- Screen row to seconds of running ahead, per camera pitch (fitted offline: at the walking pitch
+  row 300 is 1.3 s, 250 is 2.3 s, 220 is 3.1 s, 200 is 4.0 s, of 540).
+- A sighting is remembered for about 3 s in the leg line's frame, so a Pokémon that leaves the
+  view while we pass it still shapes the lane.
+- Each track carries a state: unaware, alerted (mark seen), chasing, left behind. Prediction is a
+  position 1 s and 2 s ahead: where it stands if unaware, a straight run at the player at the
+  species' chase speed if alerted.
+
+### Planning
+
+In priority order, each a term of one planner:
+
+1. **Hazard.** Never turn toward a declared rim or drop (`rim`).
+2. **Alert.** A mark in view: head away from its bearing, keep running.
+3. **Near dodge.** The way ahead is not grass within about 2 s: the smallest turn whose way is
+   clear, on the side already held.
+4. **Lane.** Sightings ahead: choose a side offset that passes them wide, from first sight.
+5. **Goal.** Otherwise turn back toward the goal or the line.
+
+In the simulator (Pokémon numbers guessed) a plain replay met a battle in 81-99% of runs, late
+dodges alone in 42-76%, the lane rule on a timed line in 23-45%, and lane choice with a goal and
+velocity estimates in 4-20%. Only the last is good enough, which is why decision 5 stands.
+
+### Recovery
+
+`flee_and_go` exists. To build: while the battle menu is up, level the camera, find the leg's
+goal landmark (Station 1's huts are read by their stripe colour today), set the heading from it,
+then Run and hold the stick from the first overworld frame.
+
+## 5. How it is evaluated
+
+The unit is a **5 s clip**: frames at 10 per second, the controller inputs, and labels. A clip is
+small enough to label by eye, to replay in CI and to hand to the simulator as a starting scene.
+
+| Layer | Question | Measures |
+|---|---|---|
+| Perception | Do we see every Pokémon? | recall by class and by distance band (under 1 s, 1-3 s, over 3 s), false sightings per frame, seconds of warning before the closest approach, alert marks found per event |
+| Prediction | Where will each be in 1-2 s? | position error against later frames, alerts called or missed, fitted sight range, cone and chase speed per species |
+| Planning | Is the route good? | minimum clearance to each predicted path, detour cost, agreement with the side the user took in the same clip |
+| Control | Was the route driven? | commanded against achieved offset, back on the line at the leg's end, delay from decision to stick |
+| Reaction | Fast enough on a surprise? | first frame visible to stick change, with Pokémon injected from the blind side in the simulator |
+| Outcome | Did the leg work? | battle rate, time against the hand drive (target 1.5x), end pose, falls, with avoidance on and off |
+
+Three ways to run it, cheapest first: **replay** of recorded clips through the readers and the
+planner (also a CI test for a few clips), the **simulator** with agents fitted from clips, and a
+**console A/B** of N runs with the feature on and off on one leg.
+
+Every battle in a console run gets one **cause**: never in view; in view with no avoidance on; in
+view but not reported; reported but not turned from; turned from too late or chased down; attacked
+while standing; cannot tell. The cause names the layer to fix.
+
+Proposed targets (to confirm once a baseline exists): a ground Pokémon within 3 s reported in 95%
+of labelled frames; every alert event found, none invented over a full drive; a battle in at most
+2 of 10 runs of a leg; three passes in a row from a fresh save on each game; time within 1.5x of
+the hand drive.
+
+What the recordings lack today: runs save about one frame per second and the alert mark lasts
+0.7 s, so most alerts in runs were never recorded. A run needs to keep the last few seconds at
+10 frames per second, with the reader values, and write them out on a battle, an alert or a fall.
+
+## 6. Open questions
+
+- The fitted numbers per species (sight, cone, chase speed): the simulator's results rank planners
+  but do not predict console rates until these come from clips.
+- The middle camera pitch: whether one pitch serves both ranges, or the walk must glance.
+- Flyers: whether anything on screen announces a dive in time to act.
+- Whether the near grid and the colour reader can share one camera pitch without the companions
+  filling the near cells.
+- How much of this carries to other open SV areas (the isolated shiny hunts and the Snacksworth
+  routes ride, which changes speed and camera).
