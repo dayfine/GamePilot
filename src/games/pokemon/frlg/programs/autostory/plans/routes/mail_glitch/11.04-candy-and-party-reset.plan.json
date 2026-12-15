@@ -223,7 +223,7 @@
         "action": "run",
         "args": {
           "target": {
-            "place": "celadon_center_nurse"
+            "place": "celadon_nurse"
           }
         },
         "why": "walk from Celadon Center PC to the nurse (7, 4) north, 15.01-celadon-to-saffron's start"

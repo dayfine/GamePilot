@@ -16,8 +16,8 @@ type command = Catch_state.command =
   | Throw_ball of string
   | Heal_active
   | Use_medicine of string
-  | Use_battle_item of string
   | Revive of { item : string; slot : int }
+  | Use_battle_item of string
   | Run_away
   | Pause_for_user of string
 [@@deriving show]
@@ -30,29 +30,15 @@ let is_count = equal_to ~printer:string_of_int
    no [status_tries], as FRLG's {!Catch_policies.phase1_policy} sets. *)
 let lugia_policy : Catch_state.policy =
   {
+    Catch_state.default_policy with
     status_setter = Some { slot = 1; move_slot = 2; hp_floor = 0.35 };
-    fallback_status_setter = None;
-    status_tries = None;
-    setup = None;
-    heavy_chipper = None;
     false_swiper =
       Some { slot = 2; move_slot = 1; require_status = true; hp_floor = 0.35 };
     wall = Some { slot = 4; heal_move_slot = None; hp_floor = 0.35 };
     ball_name = "Luxury Ball";
-    fallback_ball = None;
-    max_balls = 60;
-    foe_hp_target = 0.15;
     foe_hp_rechip = 0.25;
     reapply_status = true;
-    max_turns = 80;
     send_in_order = [ 1; 2; 3; 4; 5 ];
-    heal_item = false;
-    medicines = [];
-    heal_reserve = None;
-    lasting_status_move = None;
-    revives = [];
-    status_cures = [];
-    chip_plan = None;
   }
 
 type battle = {

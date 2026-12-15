@@ -1,3 +1,5 @@
+(* Tests Eye_blink_reader blink detection and probe layout against synthetic measurements. *)
+
 open OUnit2
 open Matchers
 open Bdsp_readers

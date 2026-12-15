@@ -25,5 +25,14 @@ val slot :
 (** The slot for a member of this species; [no_living_dex_slot] (repeats) for a
     species past #150, Mew included. *)
 
+val fallback :
+  t ->
+  Pc_deposit_steps.target list ->
+  Pokemon_engine.Failure.cause ->
+  Pc_deposit_steps.target list option
+(** For [living_dex_if_free] whose slot did not take the member
+    ({!Party_to_box.run}'s failure), what the PC's own deposit stores instead;
+    [None] for any other target or failure. *)
+
 val suffix : t option -> string
 (** [""], [", to Box 9 pos 14"] or [", to its living-dex slot"]: for logs. *)

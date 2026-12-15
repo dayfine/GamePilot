@@ -15,8 +15,8 @@ type command = Catch_state.command =
   | Throw_ball of string
   | Heal_active
   | Use_medicine of string
-  | Use_battle_item of string
   | Revive of { item : string; slot : int }
+  | Use_battle_item of string
   | Run_away
   | Pause_for_user of string
 [@@deriving show]
@@ -40,27 +40,16 @@ let night_shade : Chip_plan.move =
 
 let policy : Catch_state.policy =
   {
+    Catch_state.default_policy with
     status_setter = Some { slot = 1; move_slot = 2; hp_floor = 0.35 };
-    fallback_status_setter = None;
-    status_tries = None;
-    setup = None;
-    heavy_chipper = None;
-    false_swiper = None;
     wall = Some { slot = 5; heal_move_slot = None; hp_floor = 0.0 };
     ball_name = "luxury-ball";
-    fallback_ball = None;
-    max_balls = 60;
     foe_hp_target = target;
     foe_hp_rechip = target;
     reapply_status = true;
     max_turns = 180;
     send_in_order = [ 1; 2; 3; 4; 5 ];
-    heal_item = false;
-    medicines = [];
-    heal_reserve = None;
-    lasting_status_move = None;
     revives = [ "max-revive"; "revive" ];
-    status_cures = [];
     chip_plan =
       Some
         {

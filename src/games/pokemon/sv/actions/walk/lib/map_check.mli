@@ -1,6 +1,6 @@
-(** The map check (docs/design/SV-Walk-Compass-And-Map-Check.md): the player's
-    position read from the map screen, for a walk whose minimap read is lost.
-    The map is opened, its view fixed and zoomed as the fork does
+(** The map check (docs/design/sv/SV-Walk-Compass-And-Map-Check.md): the
+    player's position read from the map screen, for a walk whose minimap read is
+    lost. The map is opened, its view fixed and zoomed as the fork does
     (Programs/PokemonSV_MenuNavigation.cpp,
     AutoStory/PokemonSV_AutoStoryTools.cpp), read up to {!reads} times until a
     read stands or repeats, then closed; a tutorial page is turned only if it

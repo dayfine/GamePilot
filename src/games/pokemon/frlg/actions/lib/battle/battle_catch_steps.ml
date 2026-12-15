@@ -68,12 +68,6 @@ let ensure_probes tr =
     ignore (Effects.subscribe (BL.probes @ Hud.probes @ flight) : string list);
     tr.subscribed <- true)
 
-let map_foe_status : Hud.foe_status -> CS.foe_status = function
-  | Hud.Healthy -> CS.Healthy
-  | Hud.Asleep -> CS.Asleep
-  | Hud.Paralyzed -> CS.Paralyzed
-  | Hud.Other_status -> CS.Other_status
-
 (* A count not read yet is taken as one held: the bag says at its use. *)
 let medicines_left tr =
   List.filter_map
@@ -81,38 +75,9 @@ let medicines_left tr =
       match Option.value ~default:1 count with 0 -> None | n -> Some (name, n))
     tr.medicine_counts
 
-let state_of_frame tr m : CS.t =
-  let s =
-    CS.observed ~turn:tr.turns ~active_slot:tr.active_slot
-      ~active_hp_ratio:(Option.bind m Hud.player_hp_ratio)
-      ~foe_hp_ratio:(Option.bind m Hud.foe_hp_ratio)
-      ~foe_status:(Option.map map_foe_status (Option.bind m Hud.foe_status))
-      ~balls_thrown:tr.balls_thrown
-  in
-  {
-    s with
-    medicines_left = medicines_left tr;
-    active_status = Option.map map_foe_status (Option.bind m Hud.player_status);
-  }
-
-(* What the HUD read at the action menu, for the log: the policy statuses,
-   chips and throws by it. *)
-let status_name = function
-  | None -> "unread"
-  | Some CS.Healthy -> "healthy"
-  | Some CS.Asleep -> "asleep"
-  | Some CS.Paralyzed -> "paralyzed"
-  | Some CS.Other_status -> "other status"
-
-let describe_read (s : CS.t) =
-  let hp =
-    Option.fold ~none:"unread"
-      ~some:(fun r -> Printf.sprintf "%.0f%%" (r *. 100.0))
-      s.foe_hp_ratio
-  in
-  Printf.sprintf "FRLG catch: foe read HP %s, status %s; our status %s" hp
-    (status_name s.foe_status)
-    (status_name s.active_status)
+let state_of_frame tr m =
+  Battle_catch_state.of_frame ~turn:tr.turns ~active_slot:tr.active_slot
+    ~balls_thrown:tr.balls_thrown ~medicines_left:(medicines_left tr) m
 
 let rec next_live_event ~log (battle : _ B.game_steps) cfg tr =
   ensure_probes tr;
@@ -121,7 +86,7 @@ let rec next_live_event ~log (battle : _ B.game_steps) cfg tr =
       tr.last_action_was_throw <- false;
       tr.ran <- false;
       let state = state_of_frame tr (Effects.read ()) in
-      log (describe_read state);
+      log (Battle_catch_state.describe state);
       Ok (CR.Action_menu state)
   | B.Use_next ->
       log "FRLG catch: answering YES to 'Use next POKéMON?'";

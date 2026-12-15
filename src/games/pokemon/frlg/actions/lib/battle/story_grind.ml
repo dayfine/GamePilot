@@ -152,8 +152,23 @@ let check t (_ : Pokemon_engine.Plan.event) args =
           let lv = read_level ~log slot in
           log (Printf.sprintf "Grind check: slot %d is Lv%d." slot lv))
 
-let check_level ~log slot min_lv () =
-  let lv = read_level ~log slot in
+let read_level_for_check t ~log slot =
+  let need_moves = t.party_moves = None in
+  let members =
+    Party_summary.read ~log
+      ~read_level:(fun _ -> true)
+      ~read_moves:(fun _ -> need_moves)
+      ()
+  in
+  if need_moves && members <> [] then t.party_moves <- Some members;
+  match
+    List.find_opt (fun (m : Room_policy.member) -> m.slot = slot) members
+  with
+  | Some { level = Some lv; _ } -> lv
+  | _ -> Menu_input.fail "level_unread" "Story grind: could not read lead level"
+
+let check_level t ~log slot min_lv () =
+  let lv = read_level_for_check t ~log slot in
   if lv >= min_lv then
     log (Printf.sprintf "Level: slot %d is Lv%d, at least %d." slot lv min_lv)
   else if lv + level_check_tolerance >= min_lv then
@@ -173,7 +188,7 @@ let level t (_ : Pokemon_engine.Plan.event) args =
   match decode_level args with
   | Error e -> Error (Failure.cause ~repeats:true "bad_args" e)
   | Ok (slot, min_lv) ->
-      Menu_input.run (check_level ~log:t.config.log slot min_lv)
+      Menu_input.run (check_level t ~log:t.config.log slot min_lv)
 
 let run t (_ : Pokemon_engine.Plan.event) args =
   match decode args with

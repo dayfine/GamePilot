@@ -78,21 +78,18 @@ let wait_clear ~timeout_ms f =
   ignore
     (H.wait_for ~timeout_ms (H.held fade_cfg.clear_hold_ms f) : unit option)
 
-let subscribe_screen ~picture =
-  ignore (Effects.subscribe (US.probes ~picture) : string list)
-
 let read_screen ~picture =
-  subscribe_screen ~picture;
-  match Effects.await ~timeout_ms:loop_cfg.probe_ms (fun _ -> true) with
-  | Effects.Holds m -> Some (US.read m)
-  | Effects.Timeout -> None
+  Effects.with_probes (US.probes ~picture) (fun () ->
+      match Effects.await ~timeout_ms:loop_cfg.probe_ms (fun _ -> true) with
+      | Effects.Holds m -> Some (US.read m)
+      | Effects.Timeout -> None)
 
 let handle_dig_result ~report ctx ~bailed ~counters =
   Watch_report.set report step_result Wire.Watch.Current "reading dig yields";
   P.wait loop_cfg.post_dig_ms;
   let items = MP.collect_dig_yields ~log ~picture:ctx.picture () in
-  subscribe_screen ~picture:ctx.picture;
-  wait_clear ~timeout_ms:fade_cfg.timeout_ms is_not_black;
+  Effects.with_probes (US.probes ~picture:ctx.picture) (fun () ->
+      wait_clear ~timeout_ms:fade_cfg.timeout_ms is_not_black);
   P.wait loop_cfg.post_dig_ms;
   let next = Mining_counters.record_dig counters ~bailed items in
   let summary = Mining_counters.format_summary ~goal:ctx.goal next in
@@ -102,17 +99,19 @@ let handle_dig_result ~report ctx ~bailed ~counters =
   Ok next
 
 let read_announced_items ~picture =
-  ignore
-    (Effects.subscribe (Bdsp_readers.Mining_announce_reader.probes ~picture)
-      : string list);
-  match Effects.await ~timeout_ms:loop_cfg.probe_ms (fun _ -> true) with
+  let probes = Bdsp_readers.Mining_announce_reader.probes ~picture in
+  let frame =
+    Effects.with_probes probes (fun () ->
+        Effects.await ~timeout_ms:loop_cfg.probe_ms (fun _ -> true))
+  in
+  match frame with
+  | Effects.Timeout -> None
   | Effects.Holds m ->
       let n = Bdsp_readers.Mining_announce_reader.read m in
       Option.iter
         (fun k -> log (Printf.sprintf "Opening dialog announced %d item(s)" k))
         n;
       n
-  | Effects.Timeout -> None
 
 let run_dig_step ?announced_items ~report ctx ~counters () =
   Watch_report.set report step_dig Wire.Watch.Current "mining wall";

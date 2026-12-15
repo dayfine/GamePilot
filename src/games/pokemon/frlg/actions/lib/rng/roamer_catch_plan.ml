@@ -144,9 +144,9 @@ let status_setter t m : CS.role_config option =
   if t.mode = Chip then None
   else Some { slot = catcher_slot; move_slot = m.status; hp_floor = 0.0 }
 
-(* Only a catch traps. Untrapped, the roamer runs on its first awake turn
-   (AI_Roaming) and never Roars: a chip or bank that misses is hunted again,
-   with no reload. *)
+(* The trap move, used once, and only by a catch. Untrapped, the roamer runs
+   on its first awake turn (AI_Roaming) and never Roars: a chip or bank that
+   misses is hunted again, with no reload. *)
 let trap t m : CS.setup_config option =
   if t.mode <> Catch then None
   else
@@ -158,25 +158,23 @@ let trap t m : CS.setup_config option =
         require_status = false;
       }
 
+(* The chip, only while the foe's HP is above [chip_above]. *)
+let chip t m : CS.heavy_chipper_config =
+  {
+    slot = catcher_slot;
+    move_slot = m.chip;
+    hp_floor = 0.0;
+    foe_hp_floor = t.chip_above;
+    require_status = false;
+  }
+
 let policy t m : CS.policy =
   {
+    CS.default_policy with
     status_setter = status_setter t m;
-    fallback_status_setter = None;
-    status_tries = None;
     setup = trap t m;
-    heavy_chipper =
-      Some
-        {
-          slot = catcher_slot;
-          move_slot = m.chip;
-          hp_floor = 0.0;
-          foe_hp_floor = t.chip_above;
-          require_status = false;
-        };
-    false_swiper = None;
-    wall = None;
+    heavy_chipper = Some (chip t m);
     ball_name = t.capture.ball;
-    fallback_ball = None;
     max_balls = t.capture.max_balls;
     (* No HP threshold of its own: the chip's floor is the only one, so a
        missed status move is tried again at any HP. *)
@@ -184,14 +182,8 @@ let policy t m : CS.policy =
     foe_hp_rechip = 0.0;
     reapply_status = true;
     max_turns = (turns_per_ball * t.capture.max_balls) + spare_turns;
-    send_in_order = [];
-    heal_item = false;
     medicines = t.medicines;
-    heal_reserve = None;
-    lasting_status_move = None;
-    revives = [];
     status_cures = t.status_cures;
-    chip_plan = None;
   }
 
 let banked t (s : CS.t) =

@@ -62,6 +62,11 @@ let read_pokecenter_icons_live ~picture (t : Live_overworld.templates) () =
   Effects.with_probes probes (fun () -> Switch.Fresh_frame.read ())
   |> Option.fold ~none:[] ~some:Map_pokecenter_icons.read
 
+(* The map window's probe only while a fly measures its move: walks' recorded
+   wire logs hold none. *)
+let read_map_window_live ~picture () =
+  fresh_read (Map_shift.probes ~picture) Map_shift.read
+
 (* The ride row's probe only while a travel change reads it: walks' recorded
    wire logs hold none. *)
 let read_ride_live ~picture () =
@@ -110,6 +115,17 @@ let race_battle_live ~picture cs ~stop =
       | Effects.Stopped _ -> true
       | Effects.Finished _ -> false)
 
+(* The corridor's probes only while a ["stay_centred"] walk's leg holds:
+   other walks' recorded wire logs hold none. *)
+let race_corridor_live ~picture cs ~stop =
+  let stop_at (m : Effects.measurements) =
+    stop (screen_of m) (Minimap_corridor.read m)
+  in
+  Effects.with_probes (Minimap_corridor.probes ~picture) (fun () ->
+      match Effects.race cs ~stop:stop_at with
+      | Effects.Stopped _ -> true
+      | Effects.Finished _ -> false)
+
 (* The frames up to daemon time [t]: a frame at or past it, or [t] passed. *)
 let wait_until t =
   let ms = int_of_float (t -. Effects.now ()) in
@@ -137,6 +153,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
       level_up = Sv_actions.Live_battle_level_up.game_steps ~picture ~log;
       read_pokecenter_icons = read_pokecenter_icons_live ~picture t;
       read_fast_travel_icons = Live_overworld.read_fast_travel_icons ~picture t;
+      read_map_window = read_map_window_live ~picture;
       read_ride = read_ride_live ~picture;
       read_orthworm = read_orthworm_live ~picture;
       read_gym_icon = read_gym_icon_live ~picture t;
@@ -156,6 +173,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
           | Effects.Stopped _ -> true
           | Effects.Finished _ -> false);
       race_battle = race_battle_live ~picture;
+      race_corridor = race_corridor_live ~picture;
       on_land = on_land_live cache;
       now = Effects.now;
       log;

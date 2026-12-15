@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// Unit tests for the watch page's Fit width (Theater) and Fullscreen view modes
-// (daemon/watch/page/{watch.html,watch.css,watch_frame.js,watch_sidebar.js})
-// using Node's built-in node:test and vm (zero npm packages).
+// Unit tests for the Fit width (Theater) and Fullscreen view modes
+// (daemon/watch/page/watch_view.js) on the live watch page
+// ({watch.html,watch.css,watch_frame.js,watch_sidebar.js}) and the hub's
+// finished-run page ({run.html,run.css,run_frames.js}), using Node's built-in
+// node:test and vm (zero npm packages).
 //
 // Run: node --test daemon/tests/watch_view_modes_test.mjs
 
@@ -127,6 +129,7 @@ function createWatchEnv(opts = {}) {
   reg("probe-filter");
   reg("probe-prefixes");
   reg("probe-table");
+  const probesBtn = reg("view-probes");
   reg("side-backdrop");
   reg("side-toggle");
   reg("side-hub");
@@ -236,7 +239,7 @@ function createWatchEnv(opts = {}) {
     duration: () => "0s",
   });
 
-  for (const name of ["watch_state.js", "watch_frame.js", "watch_sidebar.js"]) {
+  for (const name of ["watch_state.js", "watch_view.js", "watch_frame.js", "watch_sidebar.js"]) {
     const code = fs.readFileSync(path.join(pageDir, name), "utf8");
     vm.runInContext(code, ctx, { filename: name });
   }
@@ -251,6 +254,7 @@ function createWatchEnv(opts = {}) {
     overlay,
     stage,
     stageWrap,
+    probesBtn,
     wideToolbarBtn,
     wideStageBtn,
     fsToolbarBtn,
@@ -304,6 +308,37 @@ test("fit-width toggle expands game window to full stage-wrap width preserving a
   assert.equal(env.wideToolbarBtn.title, "Fit to window width");
   assert.ok(Math.abs(parseFloat(env.screen.style.width) - 960) < 0.01);
   assert.ok(Math.abs(parseFloat(env.screen.style.height) - 540) < 0.01);
+});
+
+test("Probes button collapses the probe list in fit width and keeps the choice", () => {
+  const css = fs.readFileSync(path.join(pageDir, "watch.css"), "utf8");
+  assert.match(css, /body\.view-wide\.probes-hidden #probe-side \{ display: none; \}/);
+  assert.match(css, /body\.view-wide #view-probes \{ display: inline-flex; \}/);
+  // With the list hidden the plan follows the frame, before the run, on every width.
+  const reordered = [...css.matchAll(/body\.view-wide\.probes-hidden main(\.has-counters)? \{\s*grid-template-areas: ([^;]+);/g)];
+  assert.equal(reordered.length, 4);
+  for (const [, , areas] of reordered) {
+    const rows = [...areas.matchAll(/"([^"]+)"/g)].map((m) => m[1].split(/\s+/)[0]);
+    assert.deepEqual(rows.slice(0, 3), ["frame", "plan", "run"]);
+  }
+
+  const env = createWatchEnv();
+  assert.equal(env.doc.body.classList.contains("probes-hidden"), false);
+  assert.equal(env.probesBtn.getAttribute("aria-pressed"), "true");
+
+  env.probesBtn.dispatchEvent("click");
+  assert.equal(env.doc.body.classList.contains("probes-hidden"), true);
+  assert.equal(env.probesBtn.getAttribute("aria-pressed"), "false");
+  assert.equal(env.probesBtn.title, "Show the probe list");
+  assert.equal(env.storage.get("watch.probes"), "hidden");
+
+  env.probesBtn.dispatchEvent("click");
+  assert.equal(env.doc.body.classList.contains("probes-hidden"), false);
+  assert.equal(env.storage.get("watch.probes"), "shown");
+
+  const kept = createWatchEnv({ storage: { "watch.view": "wide", "watch.probes": "hidden" } });
+  assert.equal(kept.doc.body.classList.contains("probes-hidden"), true);
+  assert.equal(kept.probesBtn.getAttribute("aria-pressed"), "false");
 });
 
 test("fullscreen enters on #stage with letterboxing and syncs button state on Esc", () => {
@@ -361,6 +396,146 @@ test("entering fullscreen while in fit-width returns cleanly to fit-width on exi
 
 test("fullscreen buttons hide when Fullscreen API is unavailable", () => {
   const env = createWatchEnv({ fullscreenSupported: false });
+  assert.equal(env.fsToolbarBtn.hidden, true);
+  assert.equal(env.fsStageBtn.hidden, true);
+  assert.equal(env.wideToolbarBtn.hidden, false);
+});
+
+// The hub's finished-run page: run_record.js ($), watch_view.js, run_frames.js.
+function createRunEnv(opts = {}) {
+  const storage = new Map(Object.entries(opts.storage || {}));
+  const localStorage = {
+    getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+    setItem: (k, v) => storage.set(k, String(v)),
+  };
+  const elements = new Map();
+  const reg = (id, extra) => {
+    const el = makeElement(id, extra);
+    elements.set(id, el);
+    return el;
+  };
+  for (const id of ["frame", "scrub", "scrub-time", "scrub-step", "prev", "next",
+                    "prev-step", "next-step", "to-failure", "view-modes"]) {
+    reg(id);
+  }
+  const stage = reg("stage");
+  const wideToolbarBtn = makeElement("view-wide", { dataset: { viewAction: "wide" } });
+  const wideStageBtn = makeElement("stage-wide", { dataset: { viewAction: "wide" } });
+  wideStageBtn.classList.add("stage-btn");
+  const fsToolbarBtn = makeElement("view-fullscreen", { dataset: { viewAction: "fullscreen" } });
+  const fsStageBtn = makeElement("stage-fs", { dataset: { viewAction: "fullscreen" } });
+  fsStageBtn.classList.add("stage-btn");
+
+  let fsEl = null;
+  let requestFsCalls = 0;
+  const docListeners = new Map();
+  const doc = {
+    body: makeElement("body"),
+    fullscreenEnabled: opts.fullscreenSupported !== false,
+    get fullscreenElement() {
+      return fsEl;
+    },
+    exitFullscreen() {
+      fsEl = null;
+      doc.dispatchEvent("fullscreenchange");
+      return Promise.resolve();
+    },
+    getElementById: (id) => elements.get(id) || null,
+    querySelectorAll: (sel) => {
+      if (sel === '[data-view-action="wide"]') return [wideToolbarBtn, wideStageBtn];
+      if (sel === '[data-view-action="fullscreen"]') return [fsToolbarBtn, fsStageBtn];
+      return [];
+    },
+    createElement: (tag) => makeElement(tag),
+    addEventListener(type, fn) {
+      if (!docListeners.has(type)) docListeners.set(type, []);
+      docListeners.get(type).push(fn);
+    },
+    dispatchEvent(type, ev = {}) {
+      for (const fn of docListeners.get(type) || []) fn(ev);
+    },
+  };
+  if (opts.fullscreenSupported !== false) {
+    stage.requestFullscreen = () => {
+      requestFsCalls += 1;
+      fsEl = stage;
+      doc.dispatchEvent("fullscreenchange");
+      return Promise.resolve();
+    };
+  }
+  const ctx = vm.createContext({
+    window: { addEventListener() {} },
+    document: doc,
+    localStorage,
+    requestAnimationFrame: (fn) => fn(),
+  });
+  for (const name of ["run_record.js", "watch_view.js", "run_frames.js"]) {
+    const code = fs.readFileSync(path.join(pageDir, name), "utf8");
+    vm.runInContext(code, ctx, { filename: name });
+  }
+  return {
+    doc,
+    storage,
+    stage,
+    wideToolbarBtn,
+    wideStageBtn,
+    fsToolbarBtn,
+    fsStageBtn,
+    getRequestFsCalls: () => requestFsCalls,
+    simulateEscapeFullscreen() {
+      fsEl = null;
+      doc.dispatchEvent("fullscreenchange");
+    },
+  };
+}
+
+test("run.html puts #frame and #stage-controls in #stage and loads the shared view code", () => {
+  const html = fs.readFileSync(path.join(pageDir, "run.html"), "utf8");
+  assert.match(html, /<div id="stage">\s*<img id="frame"[\s\S]*?<div id="stage-controls"/);
+  assert.match(html, /<span id="view-modes" class="view-modes"[\s\S]*?data-view-action="wide"[\s\S]*?data-view-action="fullscreen"/);
+  assert.match(html, /<link rel="stylesheet" href="watch_view.css">/);
+  assert.match(html, /<script src="watch_view.js"><\/script>[\s\S]*<script src="run_frames.js"><\/script>/);
+});
+
+test("run page: fit-width toggles body.view-wide from either button and keeps the choice", () => {
+  const env = createRunEnv();
+  assert.equal(env.doc.body.classList.contains("view-wide"), false);
+  assert.equal(env.wideToolbarBtn.getAttribute("aria-pressed"), "false");
+
+  env.wideStageBtn.dispatchEvent("click");
+  assert.equal(env.doc.body.classList.contains("view-wide"), true);
+  assert.equal(env.storage.get("watch.view"), "wide");
+  assert.equal(env.wideToolbarBtn.getAttribute("aria-pressed"), "true");
+  assert.equal(env.wideStageBtn.getAttribute("aria-label"), "Default view");
+
+  env.wideToolbarBtn.dispatchEvent("click");
+  assert.equal(env.doc.body.classList.contains("view-wide"), false);
+  assert.equal(env.storage.get("watch.view"), "default");
+  assert.equal(env.wideStageBtn.getAttribute("aria-pressed"), "false");
+});
+
+test("run page: opens in fit width when the watch page left it so", () => {
+  const env = createRunEnv({ storage: { "watch.view": "wide" } });
+  assert.equal(env.doc.body.classList.contains("view-wide"), true);
+  assert.equal(env.wideToolbarBtn.getAttribute("aria-pressed"), "true");
+});
+
+test("run page: fullscreen goes on #stage and Esc syncs the buttons back", () => {
+  const env = createRunEnv();
+  env.fsToolbarBtn.dispatchEvent("click");
+  assert.equal(env.getRequestFsCalls(), 1);
+  assert.equal(env.stage.classList.contains("is-fullscreen"), true);
+  assert.equal(env.fsStageBtn.getAttribute("aria-pressed"), "true");
+  assert.equal(env.fsStageBtn.title, "Exit fullscreen (Esc)");
+
+  env.simulateEscapeFullscreen();
+  assert.equal(env.stage.classList.contains("is-fullscreen"), false);
+  assert.equal(env.fsToolbarBtn.getAttribute("aria-pressed"), "false");
+  assert.equal(env.fsToolbarBtn.title, "Fullscreen");
+});
+
+test("run page: fullscreen buttons hide when Fullscreen API is unavailable", () => {
+  const env = createRunEnv({ fullscreenSupported: false });
   assert.equal(env.fsToolbarBtn.hidden, true);
   assert.equal(env.fsStageBtn.hidden, true);
   assert.equal(env.wideToolbarBtn.hidden, false);

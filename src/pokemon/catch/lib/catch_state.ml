@@ -117,14 +117,40 @@ type policy = {
   chip_plan : Chip_plan.t option;
 }
 
+let default_policy =
+  {
+    status_setter = None;
+    fallback_status_setter = None;
+    status_tries = None;
+    setup = None;
+    heavy_chipper = None;
+    false_swiper = None;
+    wall = None;
+    ball_name = "poke-ball";
+    fallback_ball = None;
+    max_balls = 60;
+    foe_hp_target = 0.15;
+    foe_hp_rechip = 0.35;
+    reapply_status = false;
+    max_turns = 80;
+    send_in_order = [];
+    heal_item = false;
+    medicines = [];
+    status_cures = [];
+    revives = [];
+    heal_reserve = None;
+    lasting_status_move = None;
+    chip_plan = None;
+  }
+
 type command =
   | Use_move of int
   | Switch_to of int
   | Throw_ball of string
   | Heal_active
   | Use_medicine of string
-  | Use_battle_item of string
   | Revive of { item : string; slot : int }
+  | Use_battle_item of string
   | Run_away
   | Pause_for_user of string
 

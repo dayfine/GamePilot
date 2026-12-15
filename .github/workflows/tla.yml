@@ -1,0 +1,44 @@
+name: tla
+
+on:
+  pull_request:
+    paths:
+      - "**/*.tla"
+      - "**/*.cfg"
+      - "dev/test_tla.sh"
+      - ".github/workflows/tla.yml"
+  push:
+    branches: [main]
+    paths:
+      - "**/*.tla"
+      - "**/*.cfg"
+      - "dev/test_tla.sh"
+      - ".github/workflows/tla.yml"
+
+jobs:
+  tlc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Cache tla2tools.jar
+        id: cache-tla
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/tla2tools
+          key: tla2tools-v1.7.4
+      - name: Download tla2tools.jar
+        if: steps.cache-tla.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.cache/tla2tools
+          curl -sSL -o ~/.cache/tla2tools/tla2tools.jar \
+            https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+      - name: Verify tla2tools.jar checksum
+        run: |
+          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $HOME/.cache/tla2tools/tla2tools.jar" | sha256sum -c -
+      - name: Run TLA+ models
+        run: |
+          GAMEPILOT_TLA2TOOLS="$HOME/.cache/tla2tools/tla2tools.jar" sh dev/test_tla.sh

@@ -18,6 +18,8 @@ namespace gamepilot {
 struct FrameProbe {
   ProbeSpec spec;
   Viewport viewport;
+  int frame_width = 0;   // frame dimensions this probe was mapped against
+  int frame_height = 0;
   cv::Rect pixels;  // the box in frame pixels
   // core.template_match@1 (BGR, or with ink its mask) and core.template_ncc@1
   // (8-bit grayscale): the template scaled to frame pixels, and for
@@ -44,6 +46,13 @@ struct FrameProbe {
 // than 16x16 pixels.
 FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
                      const Viewport& viewport, int width, int height);
+
+// Remaps `probe` when `frame` dimensions differ from what it was mapped for
+// (e.g. ViewBackend --crop auto or window resize). Returns false if remapping
+// fails at the new size (so the caller skips evaluating this frame rather than
+// slicing out of bounds).
+bool ensure_probe_mapped(FrameProbe& probe, const TemplateStore& templates,
+                         const Viewport& viewport, const cv::Mat& frame);
 
 // Clears any temporal state on `probe` (called on load_state / reset).
 void reset_probe_state(FrameProbe& probe);

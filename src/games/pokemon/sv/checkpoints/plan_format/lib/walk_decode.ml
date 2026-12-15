@@ -44,6 +44,15 @@ let marker_until ~where word mode stick =
       F.error "%smode and stick do not belong with \"end\": \"%s\"." where
         (Option.value ~default:"" word)
 
+(* The ends through a transition, a door or a load: no mode or stick. *)
+let transition_until ~where word mode stick =
+  match (word, mode, stick) with
+  | Some "enter_door", None, None -> Ok (Some Enter_door)
+  | Some "area_change", None, None -> Ok (Some Area_change)
+  | _ ->
+      F.error "%smode and stick do not belong with \"end\": \"%s\"." where
+        (Option.value ~default:"" word)
+
 let build_until ~where word mode stick =
   match (word, mode, stick) with
   | Some "dialog", mode, None ->
@@ -58,10 +67,8 @@ let build_until ~where word mode stick =
   | Some "dialog_if_any", _, _ ->
       F.error "%smode and stick do not belong with \"end\": \"dialog_if_any\"."
         where
-  | Some "enter_door", None, None -> Ok (Some Enter_door)
-  | Some "enter_door", _, _ ->
-      F.error "%smode and stick do not belong with \"end\": \"enter_door\"."
-        where
+  | Some ("enter_door" | "area_change"), _, _ ->
+      transition_until ~where word mode stick
   | Some "talk_probe", None, None -> Ok (Some Talk_probe)
   | Some "talk_probe", _, _ ->
       F.error "%smode and stick do not belong with \"end\": \"talk_probe\"."
@@ -86,8 +93,8 @@ let build_until ~where word mode stick =
   | Some _, _, _ ->
       F.error
         "%send must be \"dialog\", \"dialog_race\", \"dialog_if_any\", \
-         \"enter_door\", \"talk_probe\", \"battle\", \"orthworm_in_sight\", \
-         \"titan_battle\", \"objective_marker_shown\", \
+         \"enter_door\", \"area_change\", \"talk_probe\", \"battle\", \
+         \"orthworm_in_sight\", \"titan_battle\", \"objective_marker_shown\", \
          \"objective_marker_near\", or \"gym_icon_door\"."
         where
   | None, Some _, _ -> F.error "%smode needs an \"end\"." where
@@ -115,7 +122,7 @@ let with_aim ~where aim until =
   | None, until -> Ok until
 
 (* [end]: ["dialog"], ["dialog_race"], ["dialog_if_any"], ["enter_door"],
-   ["talk_probe"],
+   ["area_change"] after [legs] alone, ["talk_probe"],
    ["orthworm_in_sight"], ["gym_icon_door"] (with an optional
    [aim_offset_px]), ["battle"] after a
    [route] alone, or left out for the path alone (a ride or a dash ends in no
@@ -193,6 +200,7 @@ let path ~where args =
         where
 
 let is_route = function Route _ -> true | _ -> false
+let is_legs = function Legs _ -> true | _ -> false
 let is_sticks = function Sticks _ | Timed_sticks _ -> true | _ -> false
 
 (* A walk that may pass with no talk stands on its arrival alone: its route's
@@ -226,18 +234,29 @@ let check_ride_speed ~where args ~by path =
       F.error "%sgive only one of \"ride_speed\" and \"dash_from_px\"." where
   | Ride -> Ok ()
 
+(* Only legs have headings to steer to; an area change ends a held leg. *)
+let check_steer ~where ~steer ~until path =
+  if not steer then Ok ()
+  else if not (is_legs path) then F.error "%s\"steer\" needs \"legs\"." where
+  else if until = Some Area_change then
+    F.error "%s\"steer\" does not go with \"end\": \"area_change\"." where
+  else Ok ()
+
 (* Every field a walk may give. *)
 let walk_fields =
   String.split_on_char ' '
     "legs route sticks timed_sticks by recenter map start start_unread \
-     dash_from_px ride_speed end mode stick aim_offset_px wild_move wild"
+     dash_from_px ride_speed end mode stick aim_offset_px wild_move wild \
+     stay_centred steer"
 
 let walk ~where args =
   let* () = known_fields_only ~where walk_fields args in
   let* by = travel ~where args in
   let* recenter = F.bool_or ~where ~default:false "recenter" args in
   let* path = path ~where args in
+  let* steer = F.bool_or ~where ~default:false "steer" args in
   let* until = until ~where args in
+  let* () = check_steer ~where ~steer ~until path in
   let* wild = Move_slots_decode.wild ~where args in
   match (by, until) with
   (* A ride into a scene that starts by itself on arrival would want an end
@@ -252,6 +271,10 @@ let walk ~where args =
      it (Walk_args.Battle). *)
   | _, Some Battle when not (is_route path) ->
       F.error "%s\"end\": \"battle\" needs a \"route\"." where
+  (* Only timed legs know when they ran out with no fade: a route's and
+     sticks' holds are their own (Walk_args.Area_change). *)
+  | _, Some Area_change when not (is_legs path) ->
+      F.error "%s\"end\": \"area_change\" needs \"legs\"." where
   | _, Some Dialog_if_any when not (ends_confirmed path) ->
       F.error
         "%s\"end\": \"dialog_if_any\" needs a \"route\" whose last waypoint \
@@ -265,5 +288,8 @@ let walk ~where args =
       let* () = check_dash_from ~where args ~by path in
       let* () = check_ride_speed ~where args ~by path in
       let* () = Route_path_decode.check_steady ~where ~by path in
-      let+ () = Route_path_decode.check_aim ~where ~by path in
-      { by; recenter; path; until; wild }
+      let* () = Route_path_decode.check_aim ~where ~by path in
+      let+ stay_centred =
+        Stay_centred_decode.stay_centred ~where args ~path ~until
+      in
+      { by; recenter; path; until; wild; stay_centred; steer }

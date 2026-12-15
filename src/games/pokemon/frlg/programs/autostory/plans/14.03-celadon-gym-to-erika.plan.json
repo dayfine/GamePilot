@@ -148,14 +148,22 @@
         "why": "Beauty Tamia (TRAINER_BEAUTY_TAMIA): two Bellsprout Lv24 (pokeguy: one Bite each)"
       },
       {
-        "id": "rare_candies_lead",
-        "kind": "game_action",
-        "action": "use_item",
-        "args": {
-          "item": "rare-candy",
-          "count": 2
-        },
-        "why": "two Rare Candies on the lead after Tamia (pokeguy 1:25:00, PokemonSimulation docs/progression/pokeguy-route.md section 12), from 09.01's and 10.05's pickups: as many as the bag has, a new move declined so the lead keeps Bite, Water Pulse, Surf and Blizzard; 14.04's Lv44 check decides if it is enough"
+        "id": "rare_candies_lead_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [],
+        "else": [
+          {
+            "id": "rare_candies_lead",
+            "kind": "game_action",
+            "action": "use_item",
+            "args": {
+              "item": "rare-candy",
+              "count": 2
+            },
+            "why": "two Rare Candies on the lead after Tamia (pokeguy 1:25:00, PokemonSimulation docs/progression/pokeguy-route.md section 12), from 09.01's and 10.05's pickups: as many as the bag has, a new move declined so the lead keeps Bite, Water Pulse, Surf and Blizzard; 14.04's Lv44 check decides if it is enough"
+          }
+        ]
       },
       {
         "id": "column_1_west",

@@ -57,6 +57,7 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 |---|---|---|---|
 | [AutoStory](sv/autostory.md) | `sv.autostory` | the Switch | Plays the Scarlet and Violet story checkpoint by checkpoint on the same save. |
 | [Pokédex Rewards and Exp. Candies](sv/dex_rewards.md) | `sv.dex_rewards` | the Switch | Claims every Pokédex book's rewards, then uses every Exp. Candy on one party member, from the overworld on foot. |
+| [Box Transfer](sv/box_transfer.md) | `sv.box_transfer` | the Switch | Moves the team between the party and the HOME transfer zone (box 31's top row) on the in-game box screen. |
 
 ### [Pokémon Sword and Shield](swsh/README.md)
 

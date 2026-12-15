@@ -66,3 +66,57 @@ type ('world, 'screen) game = {
   new_screen : unit -> 'screen Screen_timeline.t;
       (** A fresh timeline at the game's frame rate. *)
 }
+
+(* What a step does beyond moving the player: [Wild_battle_flash_missed] is a
+   battle whose flash the walker does not see, only its screen seconds later,
+   as the fork's SimEncounter's seen_late: the flash shows too faint for the
+   flash reader ([faint_flash]); [Wild_battle_after_hold ms] one whose flash
+   shows only [ms] after the hold that walked onto it ended. *)
+type step_fault =
+  | Walks
+  | Wild_battle
+  | Wild_battle_flash_missed
+  | Wild_battle_after_hold of int
+
+(* What a step onto a warp does: [Dead_warp] leaves the player where they
+   were, with no fade, as a wall would. *)
+type warp_fault = Warps | Dead_warp
+
+type faults = {
+  step : int -> Connected_maps.place Grid_planning.Leg.step -> step_fault;
+      (** Each step taken, numbered from 1: where it landed, whether it may meet
+          a wild battle. *)
+  warp : int -> warp_fault;  (** Each step onto a warp, numbered from 1. *)
+  drops_turn_tap : int -> bool;
+      (** Each tap that turns the player, numbered from 1: [true] if the game
+          misses it, the player still facing the old way. *)
+  late_fade_ms : int;  (** Every warp's fade ends this much later. *)
+  fade_in_ms : int;
+      (** After every warp's fade the new map shows but takes no input for this
+          long, as the fork's SimTiming fade_in. *)
+  battle_seen_late_ms : int;
+      (** Every wild battle's flash and screen show this much later: the
+          Switch's video lag (about 200 ms), against which the walker's flash
+          delay, measured on mGBA, places the battle a tile too far on a running
+          leg. *)
+  connection_stall_tiles :
+    int -> Connected_maps.place Grid_planning.Leg.step -> int;
+      (** Extra tiles stalled on the k-th connection step (1-based). *)
+  overshoots_turn_tap : int -> bool;
+      (** On the k-th turn tap (1-based), turn and take one step forward. *)
+  extra_step_on_hold : int -> bool;
+      (** On the k-th hold (1-based), take one extra step after [until]. *)
+}
+
+let no_faults =
+  {
+    step = (fun _ _ -> Walks);
+    warp = (fun _ -> Warps);
+    drops_turn_tap = (fun _ -> false);
+    late_fade_ms = 0;
+    fade_in_ms = 0;
+    battle_seen_late_ms = 0;
+    connection_stall_tiles = (fun _ _ -> 0);
+    overshoots_turn_tap = (fun _ -> false);
+    extra_step_on_hold = (fun _ -> false);
+  }

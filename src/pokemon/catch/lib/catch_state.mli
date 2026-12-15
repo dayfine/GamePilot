@@ -1,19 +1,21 @@
 (** Game-agnostic state, policy, and command types for automated Pokémon
     catching.
 
-    {!Catch_policy.decide} never chooses {!Run_away}: a catch policy never flees
-    from a target encounter. Only a caller's own decision runs, as a roamer's
-    bank does once the foe is asleep ({!Catch_runner.run}'s [decide]). *)
+    {!Catch_policy.decide} never chooses {!Run_away} or {!Use_battle_item}: a
+    catch policy never flees from a target encounter. Only a caller's own
+    decision does ({!Catch_runner.run}'s [decide]), as a roamer's bank runs once
+    the foe is asleep. *)
 
-(** Observed major status condition on the wild foe. *)
+(** Observed major status condition of a Pokémon on the field: the wild foe's
+    ([foe_status]) or, in the same classes, our member's ([active_status]). *)
 type foe_status =
-  | Healthy  (** No major status condition is visible on the foe HUD. *)
-  | Asleep  (** Wild foe is currently asleep. *)
-  | Paralyzed  (** Wild foe is currently paralyzed. *)
+  | Healthy  (** No major status condition is visible on its HUD. *)
+  | Asleep  (** It is asleep. *)
+  | Paralyzed  (** It is paralyzed. *)
   | Other_status
-      (** Wild foe has another major status (Burn, Poison, Freeze), which FRLG's
-          reader cannot tell apart; poison and burn hurt it each turn, so the
-          policy does not chip it ({!Pokemon_catch.Foe_condition}). *)
+      (** Another major status (Burn, Poison, Freeze), which FRLG's reader
+          cannot tell apart. On the foe, poison and burn hurt it each turn, so
+          the policy does not chip it ({!Pokemon_catch.Foe_condition}). *)
 
 val is_statused : foe_status -> bool
 (** [true] when the wild foe has any non-{!Healthy} major status condition: a
@@ -238,10 +240,9 @@ type policy = {
           wall's heal move. [[]] keeps the move and {!Heal_active}. *)
   status_cures : string list;
       (** Status cures by name in the order preferred (e.g. Parlyz Heal, then
-          Full Heal): while our member on the field has a major status, the
-          first one held that cures it ({!Status_cure.cures}) is used on it,
-          after the survival heals and before anything else. [[]] cures nothing.
-      *)
+          Full Heal): the first held that cures our member's status
+          ({!Status_cure.cures}) is used, after the limits and the survival step
+          ({!Status_cure}). [[]] cures nothing. *)
   revives : string list;
       (** Revives by name in the order preferred (Max Revive, then Revive): the
           first one held brings back a fainted [wall] meant for the balls, or a
@@ -264,6 +265,11 @@ type policy = {
 }
 (** Complete catching strategy for a target encounter. *)
 
+val default_policy : policy
+(** Each field at its neutral value, for [{ default_policy with ... }]: no
+    roles, chip plan or items, ["poke-ball"], 60 balls, 80 turns, foe HP target
+    0.15 re-chipped above 0.35, no status reapplied, no send-in order. *)
+
 (** Action chosen at a battle action menu. *)
 type command =
   | Use_move of int  (** Use the 1-based move slot of the active member. *)
@@ -272,17 +278,16 @@ type command =
   | Heal_active  (** Use a healing item on the active party member. *)
   | Use_medicine of string
       (** Use the named medicine from the Bag on the active member. *)
+  | Revive of { item : string; slot : int }
+      (** Use the named revive from the Bag on the fainted party [slot]: one
+          turn, the member stays off the field. *)
   | Use_battle_item of string
       (** Use the named battle item (an X item) from the Bag on the member on
           the field: one turn, no party list. Never chosen by
           {!Catch_policy.decide}, only by a caller's own [decide]. *)
-  | Revive of { item : string; slot : int }
-      (** Use the named revive from the Bag on the fainted party [slot]: one
-          turn, the member stays off the field. *)
   | Run_away
       (** RUN from the battle: never chosen by {!Catch_policy.decide}, only by a
-          caller's own [decide] ({!Catch_runner.run}). The battle's end that
-          follows is {!Catch_runner.Got_away}. *)
+          caller's own [decide] ({!Catch_runner.run}). *)
   | Pause_for_user of string
       (** Stop automation safely and hand control back to the player: only at
           [max_turns] or [max_balls]. *)

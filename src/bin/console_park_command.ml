@@ -101,11 +101,12 @@ let exit_code = function Ok () -> 0 | Error _ -> 1
 (* The step on the daemon at [port] for the game's tile. *)
 let on_tile ~port ~owner:o which tile =
   match
-    Live.run_with_backend ~port ~client ~lease:(o, None) (act ~tile which)
+    Live_run.Session_error.catch (fun () ->
+        Live.run_with_backend ~port ~client ~lease:(o, None) (act ~tile which))
   with
-  | result -> result
-  | exception Unix.Unix_error (e, _, _) ->
-      let e = "no daemon: " ^ Unix.error_message e in
+  | Ok result -> result
+  | Error err ->
+      let e = Live_run.Session_error.describe err in
       log e;
       Error e
 
@@ -241,8 +242,11 @@ let run_step ~port ~owner ~name step =
   let act (backend : Wire.backend) =
     entry_step name (step ~log:watched_log ~picture:backend.viewport)
   in
-  match Live.run_with_backend ~port ~client ~lease:(owner, None) act with
-  | result -> exit_code result
-  | exception Unix.Unix_error (e, _, _) ->
-      log ("no daemon: " ^ Unix.error_message e);
+  match
+    Live_run.Session_error.catch (fun () ->
+        Live.run_with_backend ~port ~client ~lease:(owner, None) act)
+  with
+  | Ok result -> exit_code result
+  | Error err ->
+      log (Live_run.Session_error.describe err);
       1

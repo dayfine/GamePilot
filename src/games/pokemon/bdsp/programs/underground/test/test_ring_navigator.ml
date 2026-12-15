@@ -1,3 +1,5 @@
+(* Tests Ring_navigator corridor routing and wall-sparkle lock-on using synthetic frames. *)
+
 open Bdsp_underground
 module RN = Bdsp_underground_program.Ring_navigator
 module WS = Bdsp_readers.Wall_sparkle

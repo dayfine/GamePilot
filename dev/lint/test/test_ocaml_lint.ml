@@ -1019,4 +1019,27 @@ let () =
          parse_at "src/b/lib/b.ml" different_fn;
        ])
 
+let () =
+  let bad =
+    parse_at "src/games/pokemon/bdsp/actions/lib/a.ml"
+      "let f p = ignore (Effects.subscribe p : string list)\n"
+  in
+  let ok =
+    parse_at "src/games/pokemon/bdsp/actions/lib/b.ml"
+      "let f p = Effects.with_probes p (fun () -> ())\n"
+  in
+  case "bare_subscribe: flags Effects.subscribe" ~expect:[ "bare_subscribe" ]
+    (Bare_subscribe.check bad |> List.map (fun (f : Finding.t) -> f.check));
+  case "bare_subscribe: allows Effects.with_probes" ~expect:[]
+    (Bare_subscribe.check ok |> List.map (fun (f : Finding.t) -> f.check));
+  case "bare_subscribe: in_scope excludes src/core/" ~expect:[ "false" ]
+    [
+      string_of_bool (Bare_subscribe.in_scope "src/core/effects/lib/effects.ml");
+    ];
+  case "bare_subscribe: in_scope includes src/games/" ~expect:[ "true" ]
+    [
+      string_of_bool
+        (Bare_subscribe.in_scope "src/games/pokemon/bdsp/actions/lib/a.ml");
+    ]
+
 let () = if !failures > 0 then exit 1

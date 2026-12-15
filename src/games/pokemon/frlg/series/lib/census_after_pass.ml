@@ -1,4 +1,5 @@
 module D = Frlg_checkpoints.Box_deposits
+module B = Living_dex_borrowed
 module E = Frlg_actions.Box_census_steps
 module L = Frlg_actions.Census_ledger
 
@@ -50,6 +51,126 @@ let apply_deposits names deposits entries =
       place names entries d)
     (Ok entries) deposits
 
+let in_party species (e : E.entry) = e.box < 0 && e.species = Some species
+
+(* The party rows numbered again from 0, in order. *)
+let renumber entries =
+  let party = List.filter (fun (e : E.entry) -> e.box < 0) entries in
+  let boxes = List.filter (fun (e : E.entry) -> e.box >= 0) entries in
+  boxes
+  @ List.mapi (fun i (e : E.entry) -> { e with slot = i; position = i }) party
+
+let party_row species shiny : E.entry =
+  {
+    box = -1;
+    walked = -1;
+    slot = 0;
+    position = 0;
+    species = Some species;
+    shiny;
+  }
+
+(* The first party member of the species goes to the Day Care: a shiny one is
+   borrowed there. *)
+let leave (entries, borrowed) species =
+  match List.find_opt (in_party species) entries with
+  | None -> Error (species ^ ": not in the kept census's party")
+  | Some e ->
+      let borrowed =
+        if e.shiny = Some true then B.borrow species B.Daycare borrowed
+        else borrowed
+      in
+      Ok (renumber (leave_party species entries), borrowed)
+
+(* The member comes back to the end of the party: a shiny borrowed at the Day
+   Care is borrowed in the party now, still out of its slot. *)
+let take (entries, borrowed) species =
+  let shiny = List.assoc_opt species borrowed = Some B.Daycare in
+  let borrowed =
+    if shiny then B.borrow species B.Party borrowed else borrowed
+  in
+  let row = party_row species (if shiny then Some true else None) in
+  (renumber (entries @ [ row ]), borrowed)
+
+(* The one box slot of the census holding the species goes to the end of the
+   party: a shiny one is borrowed there. *)
+let withdraw (entries, borrowed) species =
+  let in_box (e : E.entry) = e.box >= 0 in
+  let held =
+    List.filter (fun e -> in_box e && e.species = Some species) entries
+  in
+  let unread = List.exists (fun e -> in_box e && e.species = None) entries in
+  match held with
+  | [ e ] when not unread ->
+      let borrowed =
+        if e.shiny = Some true then B.borrow species B.Party borrowed
+        else borrowed
+      in
+      let others = List.filter (fun o -> o != e) entries in
+      Ok (renumber (others @ [ party_row species e.shiny ]), borrowed)
+  | [ _ ] -> Error (species ^ ": a box slot's species was not read")
+  | [] -> Error (species ^ ": no box slot of the kept census holds one")
+  | _ -> Error (species ^ ": more than one box slot holds one")
+
+let apply_withdrawals species acc =
+  List.fold_left
+    (fun acc s ->
+      let* acc = acc in
+      withdraw acc s)
+    (Ok acc) species
+
+let leave_all acc species =
+  List.fold_left
+    (fun acc s ->
+      let* acc = acc in
+      leave acc s)
+    (Ok acc) species
+
+(* The party rows' indexes [a] and [b] (from 0) traded. *)
+let swap_rows entries a b =
+  let party = List.filter (fun (e : E.entry) -> e.box < 0) entries in
+  let boxes = List.filter (fun (e : E.entry) -> e.box >= 0) entries in
+  let n = List.length party in
+  if a < 0 || b < 0 || a >= n || b >= n then
+    Error
+      (Printf.sprintf "a swap of slots %d and %d in a party of %d" (a + 1)
+         (b + 1) n)
+  else
+    let at i = List.nth party i in
+    let pick i _ = if i = a then at b else if i = b then at a else at i in
+    Ok (renumber (boxes @ List.mapi pick party))
+
+let index_of species entries =
+  let party = List.filter (fun (e : E.entry) -> e.box < 0) entries in
+  let rec go i = function
+    | [] -> Error (species ^ ": not in the kept census's party")
+    | (e : E.entry) :: _ when e.species = Some species -> Ok i
+    | _ :: rest -> go (i + 1) rest
+  in
+  go 0 party
+
+let swap (entries, borrowed) = function
+  | `Slots (a, b) ->
+      Result.map (fun es -> (es, borrowed)) (swap_rows entries (a - 1) (b - 1))
+  | `Species (species, slot) ->
+      let* i = index_of species entries in
+      let* es = swap_rows entries i (slot - 1) in
+      Ok (es, borrowed)
+
+let apply_move acc = function
+  | D.Leaves species -> leave_all acc species
+  | D.Takes species -> Ok (take acc species)
+  | D.Swaps (a, b) -> swap acc (`Slots (a, b))
+  | D.Swaps_to (species, slot) -> swap acc (`Species (species, slot))
+
+let apply_party_moves moves (entries, borrowed) =
+  List.fold_left
+    (fun acc move ->
+      let* acc = acc in
+      apply_move acc move)
+    (Ok (entries, borrowed))
+    moves
+
 let keep ?cache_dir save ~from entries =
   let* () = Census_cache.store ?dir:cache_dir save (L.to_census_json entries) in
   Living_dex_file.keep
@@ -59,26 +180,40 @@ let keep ?cache_dir save ~from entries =
 let names_of deposits =
   String.concat ", " (List.map (fun (d : D.deposit) -> d.species) deposits)
 
-let store_deposits ?cache_dir save ~id file deposits =
+let store_changes ?cache_dir save ~id file (changes : D.changes) moves =
   let* entries = Census_cache.load file in
   let names = Frlg_actions.Text_data.species_names () in
-  let* entries = apply_deposits names deposits entries in
+  let dir = Dex_folder.of_census_dir cache_dir in
+  let* borrowed = B.load ?dir save in
+  let* entries, after =
+    apply_withdrawals changes.withdrawals (entries, borrowed)
+  in
+  let* entries = apply_deposits names changes.deposits entries in
+  let* entries, after = apply_party_moves moves (entries, after) in
+  let* () = if after = borrowed then Ok () else B.store ?dir save after in
   let* () = keep ?cache_dir save ~from:("pass of " ^ id) entries in
   Ok
-    (Printf.sprintf "kept census updated with %d deposit(s): %s"
-       (List.length deposits) (names_of deposits))
+    (Printf.sprintf
+       "kept census updated with %d withdrawal(s), %d deposit(s) and %d party \
+        move(s)%s"
+       (List.length changes.withdrawals)
+       (List.length changes.deposits)
+       (List.length moves)
+       (if changes.deposits = [] then "" else ": " ^ names_of changes.deposits))
 
 let update ?cache_dir save ~id ~partial ~options plan =
   let* () =
     if partial then Error "the run covered part of its events" else Ok ()
   in
-  let* deposits = D.of_plan ~options plan in
+  let* changes = D.of_plan ~options plan in
+  let* moves = D.party_moves ~options plan in
   let* file =
     Option.to_result ~none:"no kept census since the save's last pass"
       (Census_cache.fresh ?dir:cache_dir save)
   in
-  if deposits = [] then Ok "no box changed: the kept census stays"
-  else store_deposits ?cache_dir save ~id file deposits
+  if changes = D.none && moves = [] then
+    Ok "no box changed: the kept census stays"
+  else store_changes ?cache_dir save ~id file changes moves
 
 let report what = Result.iter_error (fun e -> say (what ^ ": " ^ e))
 
@@ -99,8 +234,32 @@ let console_save (setup : Live_checkpoint.setup) =
   | Daemon_process.Switch _, Some id -> Some (Census_cache.Console id)
   | _ -> None
 
-let mark_console_stale setup =
-  Option.iter (fun save -> mark_stale save) (console_save setup)
+(* A repeating checkpoint's rounds: each pass of the plan keeps every box only
+   when its plan is known to change none. *)
+let rounds_keep_boxes ~partial ~options plan =
+  let* () =
+    if partial then Error "the run covered part of its events" else Ok ()
+  in
+  let* changes = D.of_plan ~options plan in
+  if changes = D.none then Ok ()
+  else
+    Error
+      "each round changes the boxes, a number of times the plan does not count"
+
+let after_rounds ?cache_dir save ~partial ~options plan =
+  match rounds_keep_boxes ~partial ~options plan with
+  | Ok () -> say "the rounds changed no box: the kept census stays"
+  | Error why ->
+      say ("census out of date: " ^ why);
+      mark_stale ?cache_dir save
+
+let of_rounds setup (cp : Live_checkpoint.checkpoint) =
+  Option.iter
+    (fun save ->
+      after_rounds save
+        ~partial:(Live_checkpoint.partial_range cp <> None)
+        ~options:cp.options cp.plan)
+    (console_save setup)
 
 let of_pass setup (cp : Live_checkpoint.checkpoint) =
   Option.iter

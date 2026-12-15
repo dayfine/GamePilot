@@ -11,6 +11,10 @@ on:
     branches: [main]
     paths:
       - "dev/review/**"
+      - "dev/lint/lint_plan_json.py"
+      - "dev/lint/test_lint_plan_json.py"
+      - "dev/lint/plan_json_lint_exceptions.conf"
+      - "src/**/*.plan.json"
       - "dev/lib/run_diag.py"
       - "dev/lib/test_run_diag.py"
       - "dev/lib/probe_frame.py"
@@ -37,6 +41,9 @@ jobs:
           sh dev/review/test_rule_recipes.sh
           python3 -m unittest dev/lib/test_run_diag.py
           python3 -m unittest dev/lib/test_probe_frame.py
+          python3 -m unittest dev/lint/test_lint_plan_json.py
+      - name: Lint plan JSON list lengths
+        run: python3 dev/lint/lint_plan_json.py
       - name: Test the route pace eval (dev/eval/)
         run: python3 -m unittest dev/eval/test_route_pace.py
       - name: Test the HOME dex catch plan (dev/home_dex/)
@@ -46,7 +53,7 @@ jobs:
       - name: Test the SV map tools (dev/maps/)
         run: |
           python3 -m pip install --quiet numpy opencv-python-headless
-          python3 -m unittest dev/maps/test_sv_route_plan.py dev/maps/test_sv_map_stitch.py
+          python3 -m unittest dev/maps/test_sv_route_plan.py dev/maps/test_sv_map_stitch.py dev/maps/test_sv_route_legs.py
       - name: Report formatting-only changes
         if: github.event_name == 'pull_request'
         run: |

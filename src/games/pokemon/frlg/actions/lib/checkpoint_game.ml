@@ -77,7 +77,6 @@ let builtin t (event : Pokemon_engine.Plan.event) =
   match event.kind with
   | Game (Ready pose) -> ready t ~log pose
   | Talk ->
-      ensure_party_moves t;
       if event.way = Some "wanderer" then Talk.talk_wanderer ~log ()
       else Talk.talk ~log ()
   | Answer yes -> Talk.answer ~log ~yes ()
@@ -90,12 +89,7 @@ let builtin t (event : Pokemon_engine.Plan.event) =
       not_implemented
         ("event " ^ event.id ^ " of a kind FireRed does not run yet")
 
-(* The party's moves read for a walk's trainer battles hold over a walk (its
-   battles learn no move and send no member to the PC: Trainer_battles), a
-   heal or a save; any other event may change them, so they are read again. *)
-let keeps_party_moves (event : Pokemon_engine.Plan.event) =
-  match event.kind with Game (Ready _) | Game Heal | Save -> true | _ -> false
-
+(* Ready/Heal/Save keep moves; Talk/Answer ensure them before a battle. *)
 let run_builtin t (event : Pokemon_engine.Plan.event) =
   let run () =
     regrowing t (fun () ->
@@ -103,7 +97,14 @@ let run_builtin t (event : Pokemon_engine.Plan.event) =
         if Result.is_ok outcome then adopt_declared t event;
         outcome)
   in
-  if keeps_party_moves event then run () else changing_party t run
+  match event.kind with
+  | Game (Ready _) | Game Heal | Save -> run ()
+  | Talk | Answer _ ->
+      ensure_party_moves t;
+      let res = run () in
+      t.kept_party <- [];
+      res
+  | _ -> changing_party t run
 
 (* Between loop rounds: to the configured Center's nurse, then the nurse. *)
 let heal t () =
@@ -236,13 +237,8 @@ let where_now here map =
   | Some m -> "on " ^ m
   | None -> "position unknown"
 
-let faces_route12_snorlax (at : Pokemon_engine.Pose.observed option) =
-  match at with
-  | Some
-      { at_map = "Route12"; at_tile = { x = 14; y = 69 }; faces = Some South }
-    ->
-      true
-  | _ -> false
+let route12_snorlax : Pokemon_engine.Pose.observed =
+  { at_map = "Route12"; at_tile = { x = 14; y = 69 }; faces = Some South }
 
 let target_not_fossil t =
   let fossil = Fossil_revival.is_fossil_target t.config.program_options in
@@ -263,7 +259,7 @@ let flag_holds t flag =
       here = Some map
   | None, None when flag = Fossil_revival.skip_condition -> target_not_fossil t
   | None, None when flag = Skip_conditions.route12_snorlax_gone ->
-      faces_route12_snorlax t.at && t.config.flags flag
+      t.at = Some route12_snorlax && t.config.flags flag
   | None, None -> t.config.flags flag
 
 let pose_matches (t : t) = Route_target.pose_matches t.world

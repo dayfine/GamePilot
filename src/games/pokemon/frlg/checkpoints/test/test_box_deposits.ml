@@ -48,10 +48,18 @@ type deposit = Box_deposits.deposit = {
 }
 [@@deriving test_matcher, show]
 
-let deposits events =
+let changes events =
   match plan events with
   | Error e -> Error e
   | Ok p -> Box_deposits.of_plan ~options:Run_options.none p
+
+let deposits events =
+  Result.map (fun (c : Box_deposits.changes) -> c.deposits) (changes events)
+
+let withdrawals events =
+  Result.map (fun (c : Box_deposits.changes) -> c.withdrawals) (changes events)
+
+let withdraw args = action "w" "pc_withdraw" args
 
 let stored ?(shiny = None) ~caught species target =
   match_deposit
@@ -61,6 +69,36 @@ let stored ?(shiny = None) ~caught species target =
     ~caught:(equal_to ~printer:Bool.to_string caught)
 
 let holds expected = is_ok_and_holds (elements_are expected)
+
+type party_move = Box_deposits.party_move =
+  | Leaves of string list
+  | Takes of string
+  | Swaps of int * int
+  | Swaps_to of string * int
+[@@deriving show]
+
+let leave ?skip species =
+  action ?skip "leave" "daycare_leave"
+    (Printf.sprintf {|{"species": ["%s"]}|} species)
+
+let take species =
+  action "take" "daycare_take" (Printf.sprintf {|{"species": "%s"}|} species)
+
+let swap_to species slot =
+  action "s" "party_swap"
+    (Printf.sprintf {|{"species": "%s", "target_slot": %d}|} species slot)
+
+let swap_slots a b =
+  action "t" "party_swap" (Printf.sprintf {|{"slot_a": %d, "slot_b": %d}|} a b)
+
+let moves events =
+  match plan events with
+  | Error e -> Error e
+  | Ok p -> Box_deposits.party_moves ~options:Run_options.none p
+
+let moved expected =
+  is_ok_and_holds (equal_to ~printer:[%show: party_move list] expected)
+
 let unknown = is_error
 let talk = {|{"id": "talk", "kind": "talk"}|}
 
@@ -104,9 +142,20 @@ let suite =
          ( "a deposit that may be skipped leaves the boxes unknown" >:: fun _ ->
            assert_that (deposits [ catch; deposit ~skip:"x" "ekans" ]) unknown
          );
-         ( "a withdraw leaves the boxes unknown" >:: fun _ ->
+         ( "a withdraw of one named species is listed before the deposits"
+         >:: fun _ ->
+           let events =
+             [ withdraw {|{"species": "ekans"}|}; deposit "ekans" ]
+           in
+           assert_that (withdrawals events)
+             (is_ok_and_holds (equal_to [ "ekans" ]));
+           assert_that (deposits events)
+             (holds [ stored ~caught:false "ekans" Living_dex ]) );
+         ( "a withdraw of any species leaves the boxes unknown" >:: fun _ ->
+           assert_that (changes [ withdraw {|{}|} ]) unknown );
+         ( "a withdraw after a deposit leaves the boxes unknown" >:: fun _ ->
            assert_that
-             (deposits [ action "w" "pc_withdraw" {|{"species": "ekans"}|} ])
+             (changes [ deposit "raikou"; withdraw {|{"species": "ekans"}|} ])
              unknown );
          ( "a branch with a capture in an arm leaves the boxes unknown"
          >:: fun _ ->
@@ -129,6 +178,44 @@ let suite =
          ( "an action not known to keep the boxes leaves them unknown"
          >:: fun _ ->
            assert_that (deposits [ action "x" "box_census" {|{}|} ]) unknown );
+         ( "the Day Care keeps the boxes and lists its moves in order"
+         >:: fun _ ->
+           let events = [ leave "ditto"; fly; take "ditto" ] in
+           assert_that (deposits events) (holds []);
+           assert_that (moves events)
+             (moved [ Leaves [ "ditto" ]; Takes "ditto" ]) );
+         ( "a species swapped to a slot keeps the boxes, listed in order"
+         >:: fun _ ->
+           let events = [ swap_to "parasect" 1; fly; swap_slots 2 3 ] in
+           assert_that (deposits events) (holds []);
+           assert_that (moves events)
+             (moved [ Swaps_to ("parasect", 1); Swaps (2, 3) ]) );
+         ( "a swap by a known move is not followed" >:: fun _ ->
+           assert_that
+             (deposits
+                [
+                  action "s" "party_swap"
+                    {|{"knows": "spore", "target_slot": 1}|};
+                ])
+             unknown );
+         ( "a PC move after a swap is not followed" >:: fun _ ->
+           assert_that
+             (moves [ swap_to "parasect" 1; deposit "raikou" ])
+             unknown );
+         ( "a plan with no Day Care event moves no one" >:: fun _ ->
+           assert_that (moves [ save; fly ]) (moved []) );
+         ( "a Day Care move that may be skipped is not known" >:: fun _ ->
+           assert_that (moves [ leave ~skip:"x" "ditto" ]) unknown );
+         ( "entering a Pokémon Center and the bike keep the boxes" >:: fun _ ->
+           assert_that
+             (deposits
+                [
+                  action "e" "center_enter" {|{}|};
+                  action "r" "register_bike" {|{}|};
+                  action "b" "ride_bike" {|{}|};
+                  action "x" "center_exit" {|{}|};
+                ])
+             (holds []) );
          ( "an in-game trade leaves the boxes unknown" >:: fun _ ->
            assert_that
              (deposits

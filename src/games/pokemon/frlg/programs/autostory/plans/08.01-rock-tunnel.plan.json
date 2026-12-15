@@ -9,7 +9,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "checkpoint: From Route 10's Pokemon Center through Rock Tunnel (pokefirered RockTunnel_1F, RockTunnel_B1F map.json and scripts.inc) to Route 10 south of it. The save is on Route 10 by the tunnel's south mouth: the save card's places don't include Rock Tunnel. The tunnel's north mouth (8, 19) is reached from the Center through the tree (10, 20), cut from below; Heidi (9, 27) sees rows 28..29 below the trees and is left. Two single steps west then put the player below the mouth on (8, 20). Every floor tile of the tunnel has wild encounters, which are run from (the table has no step that uses a Repel), so the legs end on walls, ladders or someone standing still, which the walker holds again after a battle. An open leg (two tiles or more, not to a wall) is followed only by legs a tile of error in it can't send astray. Nine trainers stand where the way can't go round them. The others (1F Lucas, Oliver, Ariana, Leah; B1F Eric, Steve) are walked round. 1F Ashton (27, 10) looks west over (24..26, 10), the only way south from the mouth's room: stepped into from (24, 9). B1F Winston (29, 35) looks south over the south passage (29, 36..38): stepped into from (32, 37), after the leg down column 33 to the wall and a tile back. B1F Martha (15, 33) looks east over (16..17, 33), the corridor north: stepped into from (17, 34), the wall east of row 34. B1F Allen (36, 11) looks south over (36, 12..14), the way west to the ladder (33, 3): stepped into from (38, 12), below the wall. 1F Lenny (7, 5) looks south over (7, 6..9), the way east from the ladder (4, 2): stepped into from (6, 9), the end of column 6. The way on to the ladder (20, 13) keeps west of Lucas's line (16..19, 17): down column 11, up column 14 to row 16. B1F Sofia (11, 15) looks south over (11, 16..19), the way west: stepped into along row 16 from (12..14, 16). B1F Dudley (5, 11) looks south over (5, 12..15): stepped into from (8, 15) along row 15. B1F Cooper (2, 6) looks around (sight 2) by the ladder (2, 3): the leg up column 1 to the wall (1, 2) passes him on (1, 6); if he looks west, story_interrupts() fights him and the leg is held on to its wall, as Mt. Moon's Grunt in 04.05. 1F Dana (26, 28) looks south over (26, 29..31), the only way west to the south mouth: stepped into along row 31 from (27..29, 31). Unverified on the console: Rock Tunnel is dark without Flash, and the overworld, fade, dialog and battle detectors haven't been measured under its darkness (~/FRLGLab/notes/2026-11-09-0028-dark-measure.md). Every step from rock_tunnel_1f to route10_south depends on them. The corner (11, 35), wall north and rock west, finds the player from any of (11..14, 35) after a battle; east to the wall (19, 35) did not (console B, 2026-11-09 13:35: found 5 tiles off). Ported from the fork's AutoStory plan (StoryData/frlg-08.01.plan.json)."
+    "notes": "checkpoint: From Route 10's Pokemon Center through Rock Tunnel (pokefirered RockTunnel_1F, RockTunnel_B1F map.json and scripts.inc) to Route 10 south of it. The save is on Route 10 by the tunnel's south mouth: the save card's places don't include Rock Tunnel. The tunnel's north mouth (8, 19) is reached from the Center through the tree (10, 20), cut from below; Heidi (9, 27) sees rows 28..29 below the trees and is left. Two single steps west then put the player below the mouth on (8, 20). Every floor tile of the tunnel has wild encounters, which are run from (the table has no step that uses a Repel), so the legs end on walls, ladders or someone standing still, which the walker holds again after a battle. An open leg (two tiles or more, not to a wall) is followed only by legs a tile of error in it can't send astray. Nine trainers stand where the way can't go round them. The others (1F Lucas, Oliver, Ariana, Leah; B1F Eric, Steve) are walked round. 1F Ashton (27, 10) looks west over (24..26, 10), the only way south from the mouth's room: stepped into from (24, 9). B1F Winston (29, 35) looks south over the south passage (29, 36..38): stepped into from (32, 37), after the leg down column 33 to the wall and a tile back. B1F Martha (15, 33) looks east over (16..17, 33), the corridor north: stepped into from (17, 34), the wall east of row 34. B1F Allen (36, 11) looks south over (36, 12..14), the way west to the ladder (33, 3): stepped into from (38, 12), below the wall. 1F Lenny (7, 5) looks south over (7, 6..9), the way east from the ladder (4, 2): stepped into from (6, 9), the end of column 6. The way on to the ladder (20, 13) keeps west of Lucas's line (16..19, 17): down column 11, up column 14 to row 16. B1F Sofia (11, 15) looks south over (11, 16..19), the way west: stepped into along row 16 from (12..14, 16). B1F Dudley (5, 11) looks south over (5, 12..15): stepped into from (8, 15) along row 15. B1F Cooper (2, 6) looks around (sight 2) by the ladder (2, 3): the leg up column 1 to the wall (1, 2) passes him on (1, 6); if he looks west, story_interrupts() fights him and the leg is held on to its wall, as Mt. Moon's Grunt in 04.05. 1F Dana (26, 28) looks south over (26, 29..31), the only way west to the south mouth: stepped into along row 31 from (27..29, 31). Unverified on the console: Rock Tunnel is dark without Flash, and the overworld, fade, dialog and battle detectors haven't been measured under its darkness. Every step from rock_tunnel_1f to route10_south depends on them. The corner (11, 35), wall north and rock west, finds the player from any of (11..14, 35) after a battle; east to the wall (19, 35) did not (console B, 2026-11-09 13:35: found 5 tiles off). Ported from the fork's AutoStory plan (StoryData/frlg-08.01.plan.json)."
   },
   "checkpoint": {
     "id": "08.01-rock-tunnel",
@@ -221,30 +221,48 @@
         "why": "Slowpoke and Slowpoke"
       },
       {
+        "id": "martha_repel_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "winston_repel_wear",
+            "kind": "route",
+            "action": "walk",
+            "args": {
+              "target": {
+                "map": "RockTunnel_B1F",
+                "tiles": [
+                  [21, 37]
+                ]
+              }
+            },
+            "why": "west from (29, 37) to (21, 37) where the entrance Repel wears off at step 7"
+          },
+          {
+            "id": "use_repel_martha_default",
+            "kind": "game_action",
+            "action": "use_item",
+            "args": {
+              "item": "repel"
+            },
+            "why": "refresh Repel immediately after entrance Repel wears off so below_martha_line has zero unrepelled steps"
+          }
+        ]
+      },
+      {
         "id": "below_martha_line",
-        "kind": "legs",
+        "kind": "route",
         "action": "walk",
         "args": {
-          "legs": [
-            {
-              "direction": "west",
-              "tiles": 16
-            },
-            {
-              "direction": "north",
-              "tiles": 2
-            },
-            {
-              "direction": "west",
-              "tiles": 2
-            },
-            {
-              "direction": "east",
-              "tiles": 5
-            }
-          ]
+          "target": {
+            "map": "RockTunnel_B1F",
+            "tiles": [
+              [16, 35]
+            ]
+          }
         },
-        "why": "not_using_planner_route: pre-2026-11-15 Rock Tunnel dark-cave wall-anchored legs; west along row 37 to (13, 37), up to the wall (13, 35), west to the corner (11, 35), east to (16, 35)"
+        "why": "to (16, 35) below Picnicker Martha's line"
       },
       {
         "id": "martha_line",
@@ -271,10 +289,11 @@
         "id": "use_repel_martha",
         "kind": "game_action",
         "action": "use_item",
+        "skip_if": ["option:use_mail_glitch=true"],
         "args": {
           "item": "repel"
         },
-        "why": "refresh Repel in dark Rock Tunnel"
+        "why": "refresh Repel in dark Rock Tunnel (glitchless route)"
       },
       {
         "id": "below_allen_line",
@@ -412,38 +431,34 @@
         "why": "Machop and Onix"
       },
       {
-        "id": "west_of_lucas_line",
-        "kind": "legs",
-        "action": "walk",
-        "args": {
-          "legs": [
-            {
-              "direction": "east",
-              "tiles": 4
+        "id": "lucas_repel_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "lenny_repel_wear",
+            "kind": "route",
+            "action": "walk",
+            "args": {
+              "target": {
+                "map": "RockTunnel_1F",
+                "tiles": [
+                  [18, 24]
+                ]
+              }
             },
-            {
-              "direction": "south",
-              "tiles": 15
+            "why": "south along column 11 to (11, 24) and east to the wall (18, 24) so the Martha Repel wears off before refreshing"
+          },
+          {
+            "id": "use_repel_middle_ladder_default",
+            "kind": "game_action",
+            "action": "use_item",
+            "args": {
+              "item": "repel"
             },
-            {
-              "direction": "east",
-              "tiles": 7
-            },
-            {
-              "direction": "west",
-              "tiles": 4
-            },
-            {
-              "direction": "north",
-              "tiles": 8
-            },
-            {
-              "direction": "east",
-              "tiles": 6
-            }
-          ]
-        },
-        "why": "not_using_planner_route: pre-2026-11-15 Rock Tunnel dark-cave wall-anchored legs; east to the wall (11, 9), down column 11 to the wall (11, 24), east to the wall (18, 24), west to (14, 24), up column 14 to the wall (14, 16), east to the wall (20, 16)"
+            "why": "refresh Repel immediately at (11, 24) so the walk to the B1F middle ladder has zero unrepelled steps"
+          }
+        ]
       },
       {
         "id": "b1f_middle_ladder",
@@ -458,16 +473,17 @@
             "facing": "north"
           }
         },
-        "why": "up column 20 onto the ladder (20, 13), down to B1F"
+        "why": "past Lucas's line and up column 20 onto the ladder (20, 13), down to B1F"
       },
       {
         "id": "use_repel_middle_ladder",
         "kind": "game_action",
         "action": "use_item",
+        "skip_if": ["option:use_mail_glitch=true"],
         "args": {
           "item": "repel"
         },
-        "why": "refresh Repel after the B1F middle ladder (Martha repel wore off during west_of_lucas_line)"
+        "why": "refresh Repel after the B1F middle ladder (glitchless route)"
       },
       {
         "id": "east_of_sofia_line",
@@ -591,6 +607,23 @@
           }
         },
         "why": "east onto the ladder (2, 3), up to 1F"
+      },
+      {
+        "id": "repel_before_dana_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "repel_before_dana",
+            "kind": "game_action",
+            "action": "use_item",
+            "args": {
+              "item": "repel",
+              "if_held": true
+            },
+            "why": "refresh Repel before the final 1F corridor to Dana"
+          }
+        ]
       },
       {
         "id": "above_dana_line",

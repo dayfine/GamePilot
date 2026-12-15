@@ -1,3 +1,5 @@
+(* Tests Wall_sparkle blob filtering and diff-based sparkle offset calculation. *)
+
 open Bdsp_readers
 module WS = Wall_sparkle
 module BF = Wire.Blob_find
@@ -20,6 +22,7 @@ let mk_blob ~cx ~cy ~w ~h : BF.blob =
     stray = None;
     score = None;
     overlap = None;
+    ground = None;
   }
 
 let frame_of ?(left = []) right : Wire.frame =

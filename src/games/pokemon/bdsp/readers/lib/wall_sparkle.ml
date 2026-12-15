@@ -80,6 +80,8 @@ let find_params =
         margin = None;
         shape = None;
         masked = false;
+        hsv = false;
+        ground = None;
       }
 
 let make_probe ~picture id box =

@@ -1,26 +1,10 @@
-(** Late refinement of the final [1PK] anchor: after the final re-anchor locks,
-    keep watching the player's blinks, re-identify on the latest ones after each
-    new blink, and re-plan the confirm on the continuous chamber timeline,
-    keeping the latest plan for the target whose cry-dialog open is still far
-    enough ahead to act on.
+(** Late refinement of the final [1PK] anchor: keeps watching player blinks
+    after the re-anchor locks and re-plans the confirm on the continuous chamber
+    timeline using the latest [window_blinks] blinks.
 
-    Strategy d / e1 of the timing study
-    ([docs/design/BDSP-Static-Legendary-RNG.md] §10.4,
-    https://github.com/dayfine/GamePilot/pull/498): the anchor the re-anchor
-    locks sits minutes before the press, and the player's tick wanders by
-    milliseconds within a minute, so an anchor seconds before the press puts the
-    confirm on the target far more often (P(hit) about 0.22 to 0.66 in the
-    study's simulation). The re-identification is {!In_chamber_window.evaluate}
-    on the latest [window_blinks] blinks, in a window from the locked anchor's
-    first blink to the target; the plan is {!Static_rng_trigger.plan} on
-    [Continuous].
-
-    A continuous plan checks only the two ends of the Pokémon's blink-phase
-    window; a phase between them can put the confirm on another advance (§10.3).
-    The study found a whole-window check as a gate costs more hits than it saves
-    (§10.4, strategies f and g), so none is made here.
-
-    Not a port of fork code: the fork has no static trigger. *)
+    Implements strategy d / e1 of
+    [docs/design/bdsp/BDSP-Static-Legendary-RNG.md] (§10.4, #498). Not a port of
+    fork code: the fork has no static trigger. *)
 
 type settings = {
   window_blinks : int;

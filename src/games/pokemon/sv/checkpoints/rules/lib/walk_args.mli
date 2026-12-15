@@ -134,6 +134,11 @@ type until =
       (** A plan's ["end": "enter_door"]: push straight forward until the
           overworld minimap disappears, sweeping alternately left and right on
           retry if blocked by a door frame. *)
+  | Area_change
+      (** A plan's ["end": "area_change"] (after ["legs"]): the legs stop at the
+          fade into a load (a tunnel, stairs) and hold nothing after it;
+          [no_area_change] when they run out with no fade
+          ({!Sv_walk.Area_change_hold}). *)
   | Talk_probe
       (** A plan's ["end": "talk_probe"]: push forward pressing A until a dialog
           box shows, sweeping alternately left and right between pushes, as
@@ -181,6 +186,12 @@ type wild =
           stretch a battle displaces (a take-off for a glide): the checkpoint
           reloads instead of replaying on from the wrong spot. *)
 
+type stay_centred = { max_ratio : float }
+(** A plan's ["stay_centred": {"max_ratio": r}] on legs: the walk fails
+    [off_centre] when two minimap reads in a row put the player further than [r]
+    half widths from a corridor's centre line ({!Sv_readers.Minimap_corridor}).
+*)
+
 type t = {
   by : travel;  (** How the whole walk travels. *)
   recenter : bool;
@@ -190,8 +201,19 @@ type t = {
   path : path;  (** Timed legs, a waypoint route, or stick moves. *)
   until : until option;  (** [None]: the path alone. *)
   wild : wild;  (** How a wild battle met on the walk ends. *)
+  stay_centred : stay_centred option;
+      (** Legs' holds checked against a corridor's centre; [None]: unchecked. *)
+  steer : bool;
+      (** A plan's ["steer": true] on legs: the camera's heading read once and
+          each leg's heading played with the stick from it, back to back, with
+          no camera turn. Default [false]: the camera turns to each leg. *)
 }
 (** A walk event's args. *)
+
+val default : t
+(** Each field neutral: on foot, no recenter, no legs, no end, a wild battle
+    fought with the cursor's move, no centre check, no steer. A walk is written
+    as [{ Walk_args.default with <the fields it sets> }]. *)
 
 val travel_name : travel -> string
 (** ["on_foot"], ["ride"] or ["dash"], as a plan writes it. *)
@@ -229,4 +251,5 @@ val mode_of_name : string -> mode option
 val to_string : t -> string
 (** Human-readable summary of the walk: ["by ride"] or ["by dash"] when it
     rides, ["recenter"] when it recenters, its legs, route or sticks, then its
-    end and mode, then ["wild_move N"] or ["wild flee"] when it names one. *)
+    end and mode, then ["wild_move N"] or ["wild flee"] when it names one, then
+    ["stay_centred R"] when it checks. *)

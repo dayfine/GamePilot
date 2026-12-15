@@ -10,6 +10,7 @@
 type tile_color = { min : int * int * int; max : int * int * int }
 (** The colour range most of a game's tile art is in. *)
 
+(** Which Switch system screen is currently visible. *)
 type t =
   | Home of { cursor : int option; game_tile : int option }
       (** The HOME menu: the tile the cursor is on and the first tile showing
@@ -42,3 +43,4 @@ val black : Effects.measurements -> bool
     card's black during a game's fade between screens. *)
 
 val to_string : t -> string
+(** Short human-readable summary of a {!t} reading for logs. *)

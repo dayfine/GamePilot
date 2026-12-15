@@ -1,8 +1,8 @@
 (** frlg.ace's vetted table: the box-name codes and the items each makes, read
     from [src/games/pokemon/frlg/assets/ace_presets.json]
-    (docs/design/FRLG-ACE-Execution.md, "Codes and the vetted table, as data").
-    The names are the literal text typed on the naming screen, so what is typed
-    is what was reviewed. New, not in the fork, which has no ACE. *)
+    (docs/design/frlg/FRLG-ACE-Execution.md, "Codes and the vetted table, as
+    data"). The names are the literal text typed on the naming screen, so what
+    is typed is what was reviewed. New, not in the fork, which has no ACE. *)
 
 type item = {
   slug : string;  (** ["master-ball"]: the run option's value. *)

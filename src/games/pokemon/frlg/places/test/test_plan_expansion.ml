@@ -172,7 +172,11 @@ let () =
            Some "evolve_catch" );
          ( "ekans.deposit",
            `Action
-             [ ("species", `List [ `String "ekans" ]); ("evolved", `Bool true) ],
+             [
+               ("species", `List [ `String "ekans" ]);
+               ("evolved", `Bool true);
+               ("to", `String "living_dex_if_free");
+             ],
            Some "pc_deposit" );
          ( "ekans.to_nurse",
            `Route

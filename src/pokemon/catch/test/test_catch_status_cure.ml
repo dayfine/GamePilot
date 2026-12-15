@@ -14,8 +14,8 @@ type command = Catch_state.command =
   | Throw_ball of string
   | Heal_active
   | Use_medicine of string
-  | Use_battle_item of string
   | Revive of { item : string; slot : int }
+  | Use_battle_item of string
   | Run_away
   | Pause_for_user of string
 [@@deriving show]
@@ -25,9 +25,8 @@ let cures = [ "parlyz-heal"; "awakening"; "full-heal"; "full-restore" ]
 
 let policy : Catch_state.policy =
   {
+    Catch_state.default_policy with
     status_setter = Some { slot = 1; move_slot = 3; hp_floor = 0.0 };
-    fallback_status_setter = None;
-    status_tries = None;
     setup = Some { slot = 1; move_slot = 1; uses = 1; require_status = false };
     heavy_chipper =
       Some
@@ -38,23 +37,14 @@ let policy : Catch_state.policy =
           foe_hp_floor = 0.67;
           require_status = false;
         };
-    false_swiper = None;
-    wall = None;
     ball_name = "luxury-ball";
-    fallback_ball = None;
     max_balls = 30;
     foe_hp_target = 0.0;
     foe_hp_rechip = 0.0;
     reapply_status = true;
     max_turns = 130;
-    send_in_order = [];
-    heal_item = false;
     medicines = [ "max-potion" ];
-    heal_reserve = None;
-    lasting_status_move = None;
-    revives = [];
     status_cures = cures;
-    chip_plan = None;
   }
 
 (* Mean Look used, Raikou asleep at 60%: the catch throws balls. *)

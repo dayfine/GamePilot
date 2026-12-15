@@ -1,13 +1,12 @@
 (** The main menu's cursor moved to a place, ported from the fork's
-    [MainMenuDetector::move_cursor]
-    (PokemonSV/Inference/PokemonSV_MainMenuDetector.cpp): read where the cursor
+    [PokemonSV/Inference/PokemonSV_MainMenuDetector.cpp]: read where the cursor
     is; on the wrong side, Right from the party column or Left from the list; on
     the right side, Up when the target is fewer than 4 rows above (rows wrap: 7
     on the left with the ride, 6 on the right), else Down; at the target, wait a
-    second and read again before returning. At most 20 moves. The fork's [fast]
-    presses are not ported. *)
+    second and read again before returning. At most 20 moves. Fast presses are
+    not ported. *)
 
-(** The menu's two sides, as the fork's [MenuSide]. *)
+(** The menu's two sides. *)
 type side = Left  (** the party column *) | Right  (** the list *)
 
 type place = { side : side; row : int }

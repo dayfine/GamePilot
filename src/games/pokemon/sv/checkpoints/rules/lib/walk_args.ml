@@ -45,6 +45,7 @@ type until =
   | Dialog_race of { mode : mode; stick : float * float }
   | Dialog_if_any
   | Enter_door
+  | Area_change
   | Talk_probe
   | Battle
   | Orthworm_in_sight
@@ -54,6 +55,7 @@ type until =
   | Objective_marker_near
 
 type wild = Fight of int option | Flee | Abort
+type stay_centred = { max_ratio : float }
 
 type t = {
   by : travel;
@@ -61,7 +63,20 @@ type t = {
   path : path;
   until : until option;
   wild : wild;
+  stay_centred : stay_centred option;
+  steer : bool;
 }
+
+let default =
+  {
+    by = On_foot;
+    recenter = false;
+    path = Legs [];
+    until = None;
+    wild = Fight None;
+    stay_centred = None;
+    steer = false;
+  }
 
 let travel_name = function
   | On_foot -> "on_foot"
@@ -115,6 +130,7 @@ let until_words = function
       [ Printf.sprintf "until dialog_race(%.1f,%.1f)" x y; mode_name mode ]
   | Some Dialog_if_any -> [ "until dialog_if_any" ]
   | Some Enter_door -> [ "until enter_door" ]
+  | Some Area_change -> [ "until area_change" ]
   | Some Talk_probe -> [ "until talk_probe" ]
   | Some Battle -> [ "until battle" ]
   | Some Orthworm_in_sight -> [ "until orthworm_in_sight" ]
@@ -169,8 +185,14 @@ let wild_words = function
   | Flee -> [ "wild flee" ]
   | Abort -> [ "wild abort" ]
 
-let to_string { by; recenter; path; until; wild } =
+let stay_centred_words = function
+  | Some { max_ratio } -> [ Printf.sprintf "stay_centred %g" max_ratio ]
+  | None -> []
+
+let to_string { by; recenter; path; until; wild; stay_centred; steer } =
   String.concat " "
     (("walk" :: travel_words by)
     @ recenter_words recenter @ path_words path @ until_words until
-    @ wild_words wild)
+    @ wild_words wild
+    @ stay_centred_words stay_centred
+    @ if steer then [ "steer" ] else [])

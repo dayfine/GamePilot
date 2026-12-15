@@ -13,9 +13,10 @@ type template_hash = string
     ([Wire.template_match_probe]); it is valid for the rest of the connection.
 *)
 
+(** Outcome of {!await}. *)
 type awaited =
   | Holds of measurements  (** the first frame on which the predicate held *)
-  | Timeout
+  | Timeout  (** the timeout expired before the predicate held *)
 
 (** How a {!race} ended. *)
 type raced =
@@ -41,11 +42,14 @@ exception Stop_requested of string
 
 type _ Effect.t +=
   | Submit : Wire.command list -> Wire.batch_done Effect.t
+        (** {!submit}: queues one batch and waits for its [batch_done]. *)
   | Submit_at : float * Wire.command list -> Wire.batch_done Effect.t
         (** {!submit_at}: queues one batch starting no earlier than the given
             [start_at_t_ms] on the daemon clock (protocol v1.21). *)
   | Await : (measurements -> bool) * int -> awaited Effect.t
+        (** {!await}: waits for a frame matching a predicate up to a timeout. *)
   | Race : Wire.command list * (measurements -> bool) -> raced Effect.t
+        (** {!race}: runs a batch while watching a stop predicate. *)
   | Race_held : Wire.command list * (measurements -> bool) -> raced Effect.t
         (** {!race_then}'s first half: as [Race], but a stopped batch runs on
             until the [Replace] that follows. Programs call {!race_then}. *)
@@ -54,8 +58,10 @@ type _ Effect.t +=
             dropped with no release and these run in their place; with none
             held, a plain [Submit]. Programs call {!race_then}. *)
   | Queue : Wire.command list -> unit Effect.t
-  | Now : float Effect.t
+        (** {!queue}: queues commands without waiting for completion. *)
+  | Now : float Effect.t  (** {!now}: reads the current clock in ms. *)
   | Read : measurements option Effect.t
+        (** {!read}: reads the latest frame's probe results, if any. *)
   | Take_gaps : Wire.gap list Effect.t
         (** {!take_gaps}: drains and returns any [gap] notifications received
             under [delivery: "every"] since the previous call. *)
@@ -64,16 +70,26 @@ type _ Effect.t +=
             controller input, suppressing keep-awake during long read-only
             waits. *)
   | Load_state : string -> int Effect.t
-  | Reset : int Effect.t
+        (** {!load_state}: loads a save state file and returns its seq. *)
+  | Reset : int Effect.t  (** {!reset}: resets the emulator and returns seq. *)
   | Save_state : string -> int Effect.t
+        (** {!save_state}: writes a save state file and returns its seq. *)
   | Save_frame : string -> int Effect.t
+        (** {!save_frame}: writes the current frame PNG and returns its seq. *)
   | Upload_template : string -> template_hash Effect.t
+        (** {!upload_template}: uploads a PNG template and returns its hash. *)
   | Subscribe : Wire.probe_spec list -> string list Effect.t
+        (** {!subscribe}: subscribes probes and returns their ids. *)
   | Unsubscribe : string list -> string list Effect.t
+        (** {!unsubscribe}: unsubscribes probe ids and returns removed ids. *)
   | Show_plan : Wire.Watch.plan -> unit Effect.t
+        (** {!show_plan}: publishes the watch page's plan summary. *)
   | Show_log : string -> unit Effect.t
+        (** {!show_log}: appends one line to the watch page's log. *)
   | Show_run : Wire.Watch_run.t -> unit Effect.t
+        (** {!show_run}: publishes the checkpoint chain and trial state. *)
   | Show_counters : Wire.Watch.counter list -> unit Effect.t
+        (** {!show_counters}: updates the watch page's live counters card. *)
 
 (** {1 Ops} *)
 
@@ -215,3 +231,4 @@ val show_counters : Wire.Watch.counter list -> unit
 (** {1 Helpers for readers} *)
 
 val probe : measurements -> string -> Wire.probe_result option
+(** Looks up one probe's latest result by id in [measurements]. *)

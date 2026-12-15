@@ -113,13 +113,25 @@ let rival_encounter_of_why why =
   else if has "TRAINER_CHAMPION_FIRST" then Some Champion
   else None
 
+let foes_from_why why =
+  let after_colon =
+    match String.index_opt why ':' with
+    | Some i ->
+        Frlg_battle.Move_matchup.foes_from_text
+          (String.sub why (i + 1) (String.length why - i - 1))
+    | None -> []
+  in
+  match after_colon with
+  | _ :: _ -> after_colon
+  | [] -> Frlg_battle.Move_matchup.foes_from_text why
+
 let foes_for_event t (event : Pokemon_engine.Plan.event) =
   match rival_encounter_of_why event.why with
-  | None -> Frlg_battle.Move_matchup.foes_from_text event.why
+  | None -> foes_from_why event.why
   | Some encounter -> (
       match Choose_starter.starter_from_options t.config.program_options with
       | Ok starter -> Frlg_battle.Rival_teams.foes ~starter ~encounter
-      | Error _ -> Frlg_battle.Move_matchup.foes_from_text event.why)
+      | Error _ -> foes_from_why event.why)
 
 let story_script t (event : Pokemon_engine.Plan.event) =
   match t.party_moves with
@@ -145,6 +157,7 @@ let foe_chooser ~log t foes =
   | _ -> fun () -> None
 
 let story_battle t event may_lose =
+  ensure_party_moves_if_overworld t;
   let script = story_script t event in
   let foes = foes_for_event t event in
   let choose_slots = foe_chooser ~log:t.config.log t foes in

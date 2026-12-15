@@ -17,8 +17,8 @@ type command = CS.command =
   | Throw_ball of string
   | Heal_active
   | Use_medicine of string
-  | Use_battle_item of string
   | Revive of { item : string; slot : int }
+  | Use_battle_item of string
   | Run_away
   | Pause_for_user of string
 [@@deriving show]

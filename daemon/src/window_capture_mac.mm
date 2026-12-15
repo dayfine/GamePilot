@@ -268,6 +268,14 @@ class WindowCapture : public FrameSource {
     return true;
   }
 
+  void stop() override {
+    {
+      std::lock_guard<std::mutex> hold(slot_.lock);
+      slot_.failed = true;
+    }
+    slot_.ready.notify_all();
+  }
+
   double frame_rate() const override { return frame_rate_; }
 
   std::optional<SourceStatus> visibility() override {

@@ -12,17 +12,20 @@ type t = {
   claim : Console_claim.Claim.held option;
       (** the console's claim it runs under; none for a dry run *)
 }
+(** A running daemon process and the ports it bound. *)
 
 (** Where the Switch's frames come from: the capture card, or a recorded video
     (a dry run). *)
-type frames = Capture of string | Replay of string
+type frames =
+  | Capture of string  (** Live capture card device name or index. *)
+  | Replay of string  (** Recorded video file path (dry run). *)
 
 (** What the daemon drives: mGBA through its bridge, or the Switch through the
     controller board's serial port and the capture card (names as
     [gamepilot switch-devices] prints them). With no serial port the daemon
     sends the presses to its fake board: a dry run. *)
 type backend =
-  | Mgba of { port : int }
+  | Mgba of { port : int }  (** mGBA bridge on TCP [port]. *)
   | Switch of { serial : string option; frames : frames }
 
 type target
@@ -58,6 +61,7 @@ type watch = {
   token : string;  (** Stop's (Watch_urls.new_token), the same for a series. *)
   registry : string;  (** The watch registry folder ($GAMEPILOT_RUNS/.watch). *)
 }
+(** Watch-page server configuration passed to the daemon. *)
 
 val frames_args : frames -> string list
 (** [--capture DEVICE] or [--replay VIDEO]. *)

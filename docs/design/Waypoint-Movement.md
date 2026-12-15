@@ -2,7 +2,7 @@
 
 How a program moves the player from one map point to the next through waypoints, by any of a game's
 move methods, instead of writing each leg as a heading and a time. It extends
-[SwSh-Movement.md](SwSh-Movement.md), whose three layers it keeps: nav is the route, control is what
+[SwSh-Movement.md](swsh/SwSh-Movement.md), whose three layers it keeps: nav is the route, control is what
 is sent, physics is how the game answers.
 
 ## What there is today

@@ -31,6 +31,9 @@ type t = {
   encounter_method : encounter_method;
       (** How the encounter is triggered and which encounter table is searched
           (default {!Grass}). *)
+  version : string;
+      (** Game version (["firered"] or ["leafgreen"], default ["firered"]) that
+          selects which encounter-slots table {!slots} loads. *)
   species : string;  (** The species to catch shiny: ["ekans"]. *)
   location : string;  (** The encounter table's key: ["route_10"]. *)
   tid : int;
@@ -255,14 +258,16 @@ val decode :
     [true] on ["switch"]. *)
 
 val encounter_slots : string
-(** The file the encounter slots are read from, FireRed's:
-    [src/games/pokemon/frlg/assets/encounter_slots_firered.json], which
-    [src/games/pokemon/frlg/assets/extract/extract_frlg_encounter_slots.py]
-    writes from Packages' [EncounterSlotsFR.json] (LeafGreen's beside it). *)
+(** FireRed's encounter-slots file:
+    [src/games/pokemon/frlg/assets/encounter_slots_firered.json]. *)
+
+val encounter_slots_for : string -> string
+(** Returns the encounter-slots asset path for ["leafgreen"]
+    ([encounter_slots_leafgreen.json]) or FireRed ({!encounter_slots}). *)
 
 val slots : t -> (Frlg_rng.Wild_encounter.slot array, string) result
 (** Loads the encounter slots for [t.location] and [t.encounter_method] from
-    {!encounter_slots}. *)
+    {!encounter_slots_for} [t.version]. *)
 
 val target :
   ?exclude_targets:(int * int) list ->

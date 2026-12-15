@@ -44,6 +44,7 @@ type game_steps = {
   level_up : Pokemon_battle.Level_up.game_steps;
   read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
   read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
+  read_map_window : unit -> Sv_readers.Gray_pgm.t option;
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
   read_orthworm : unit -> bool;
   read_gym_icon : unit -> Sv_readers.Minimap_gym_icon.icon option;
@@ -59,6 +60,10 @@ type game_steps = {
   wait_until : float -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
   race_battle : Wire.command list -> stop:(raced_frame -> bool) -> bool;
+  race_corridor :
+    Wire.command list ->
+    stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->
+    bool;
   on_land : map:string -> Stick_walk.Map_leg.point -> bool option;
   now : unit -> float;
   log : string -> unit;
@@ -83,6 +88,7 @@ let menu_steps ?(no_dialog = false) steps ~name : Overworld_menu.game_steps =
     read_screen = (fun () -> menu_screen ~no_dialog (steps.read_screen ()));
     read_pokecenter_icons = steps.read_pokecenter_icons;
     read_fast_travel_icons = steps.read_fast_travel_icons;
+    read_map_window = steps.read_map_window;
     submit = steps.submit;
     now = steps.now;
     failed = failed ~name;
@@ -291,6 +297,15 @@ let icon_push_steps steps ~name read_icon : Gym_icon_push.game_steps =
     log = log steps ~name;
   }
 
+(* A wild battle's menu on screen, met as [wild] says (fought or fled). *)
+let meet_wild_battle steps ~name ~wild () =
+  if Option.is_none (steps.read_battle_slot ()) then Ok false
+  else
+    Result.map
+      (fun (_ : Map_walk.interrupt) -> true)
+      (Walk_wild_battle.check_interrupt (battle_steps steps ~name) ~wild
+         ~ride:false ~expect_talk:false ())
+
 let end_steps steps ~name ~wild : Walk_end.game_steps =
   {
     walk = walk_steps steps ~name;
@@ -313,5 +328,6 @@ let end_steps steps ~name ~wild : Walk_end.game_steps =
         log = log steps ~name;
       };
     retry_over_wild_battle = retry_on_wild_battle steps ~name ~wild;
+    meet_wild_battle = meet_wild_battle steps ~name ~wild;
     log = log steps ~name;
   }

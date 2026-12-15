@@ -7,50 +7,6 @@ open Grid_maps
 open Grid_geometry
 include Overworld_game
 
-(* What a step does beyond moving the player: [Wild_battle_flash_missed] is a
-   battle whose flash the walker does not see, only its screen seconds later,
-   as the fork's SimEncounter's seen_late: the flash shows too faint for the
-   flash reader ([faint_flash]); [Wild_battle_after_hold ms] one whose flash
-   shows only [ms] after the hold that walked onto it ended. *)
-type step_fault =
-  | Walks
-  | Wild_battle
-  | Wild_battle_flash_missed
-  | Wild_battle_after_hold of int
-
-(* What a step onto a warp does: [Dead_warp] leaves the player where they
-   were, with no fade, as a wall would. *)
-type warp_fault = Warps | Dead_warp
-
-type faults = {
-  step : int -> Connected_maps.place Grid_planning.Leg.step -> step_fault;
-      (** Each step taken, numbered from 1: where it landed, whether it may meet
-          a wild battle. *)
-  warp : int -> warp_fault;  (** Each step onto a warp, numbered from 1. *)
-  drops_turn_tap : int -> bool;
-      (** Each tap that turns the player, numbered from 1: [true] if the game
-          misses it, the player still facing the old way. *)
-  late_fade_ms : int;  (** Every warp's fade ends this much later. *)
-  fade_in_ms : int;
-      (** After every warp's fade the new map shows but takes no input for this
-          long, as the fork's SimTiming fade_in. *)
-  battle_seen_late_ms : int;
-      (** Every wild battle's flash and screen show this much later: the
-          Switch's video lag (about 200 ms), against which the walker's flash
-          delay, measured on mGBA, places the battle a tile too far on a running
-          leg. *)
-}
-
-let no_faults =
-  {
-    step = (fun _ _ -> Walks);
-    warp = (fun _ -> Warps);
-    drops_turn_tap = (fun _ -> false);
-    late_fade_ms = 0;
-    fade_in_ms = 0;
-    battle_seen_late_ms = 0;
-  }
-
 type ('world, 'screen) t = {
   game : ('world, 'screen) game;
   world : 'world;
@@ -71,6 +27,8 @@ type ('world, 'screen) t = {
   mutable warp_steps : int;
   mutable warps : int;
   mutable turn_taps : int;
+  mutable connection_steps : int;
+  mutable holds : int;
   mutable notes : string list;  (** Newest first. *)
   mutable violations : string list;
       (** What the walker did that the game would not let pass, newest first:
@@ -162,7 +120,15 @@ let rec take_steps t d ~running ~at ~until =
         (* A step onto a connected map waits a tile while the game loads it. *)
         let stall = t.game.steps.tile_ms t.world ~running t.place d in
         let at =
-          if step.connection && t.game.steps.edge_stalls t.world then at + stall
+          if step.connection then (
+            t.connection_steps <- t.connection_steps + 1;
+            let extra =
+              t.faults.connection_stall_tiles t.connection_steps step
+            in
+            let base_stall =
+              if t.game.steps.edge_stalls t.world then 1 else 0
+            in
+            at + ((base_stall + extra) * stall))
           else at
         in
         if at < until then walk_step t d step ~running ~at ~until
@@ -186,15 +152,28 @@ and walk_step t d step ~running ~at ~until =
 
 (* A hold that starts facing another way loses a walking tile to the turn. *)
 let walk_hold t d ~running ~at ~until =
+  t.holds <- t.holds + 1;
   let at = if t.facing <> d then at + t.game.steps.walk_tile_ms d else at in
   t.facing <- d;
-  take_steps t d ~running ~at ~until
+  take_steps t d ~running ~at ~until;
+  if t.faults.extra_step_on_hold t.holds && (not t.battle) && t.free_at <= until
+  then
+    match t.game.steps.press t.world t.place d with
+    | Some ({ special_step = None; _ } as step) when not (dead_warp t step) ->
+        walk_step t d step ~running ~at:until ~until
+    | _ -> ()
 
-let turn t d =
+let turn t d ~at =
   t.turn_taps <- t.turn_taps + 1;
   if t.faults.drops_turn_tap t.turn_taps then
     note t "the turn tap %s is dropped." (Direction.name d)
-  else t.facing <- d
+  else (
+    t.facing <- d;
+    if t.faults.overshoots_turn_tap t.turn_taps then
+      match t.game.steps.press t.world t.place d with
+      | Some ({ special_step = None; _ } as step) when not (dead_warp t step) ->
+          walk_step t d step ~running:false ~at ~until:at
+      | _ -> ())
 
 let step_tap t d ~running ~at ~until =
   match t.last_step_tap with
@@ -225,7 +204,7 @@ let dpad t d ~running ~at ~hold_ms =
   let on_screen = Screen_timeline.screen_at t.screen at in
   if on_screen <> (screens t).overworld || at < t.free_at then stuck t d
   else if tap && at < t.taps_from then stuck t d
-  else if tap && t.facing <> d then turn t d
+  else if tap && t.facing <> d then turn t d ~at
   else if tap then step_tap t d ~running ~at ~until
   else walk_hold t d ~running ~at ~until
 
@@ -260,6 +239,8 @@ let create ?(faults = no_faults) ~game world place facing =
       warp_steps = 0;
       warps = 0;
       turn_taps = 0;
+      connection_steps = 0;
+      holds = 0;
       notes = [];
       violations = [];
     }

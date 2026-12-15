@@ -57,6 +57,7 @@ let menu_actions =
     "evolve_catch";
     "level";
     "league_top_up";
+    "teach";
   ]
 
 (* An item used from the bag: all but an Escape Rope leave the player where
@@ -108,12 +109,12 @@ let after_event pose (event : Plan.event) =
       after_ferry pose event args
   | _ -> after_declared pose event
 
-(* A route planned and walked clean, with its fault sweep's lines and
-   tallies. *)
+(* A route planned and walked clean, with its fault sweep's lines,
+   tallies, and clean-walk steps. *)
 let walk_route ?declared world (route : Pokemon_engine.Pokemon_action.route)
     from =
   match Sim_walk.plan ?declared world route from with
-  | Error e -> (Not_walked e, [], [])
+  | Error e -> (Not_walked e, [], [], [])
   | Ok planned -> Fault_sweep.sweep planned
 
 (* A walk with no faults comes to the same from the same start, past the
@@ -133,11 +134,11 @@ let walk_once ?declared (world : Frlg_steps.world) route from =
 let route_outcome ?declared world pose
     (route : Pokemon_engine.Pokemon_action.route) =
   match pose with
-  | Unknown why -> (Not_walked ("no start pose: " ^ why), [], [])
+  | Unknown why -> (Not_walked ("no start pose: " ^ why), [], [], [])
   | Known from -> (
       match walk_once ?declared world route from with
-      | Walked at, lines, tallies when route.fight_trainers ->
-          (Walked_past_trainers at, lines, tallies)
+      | Walked at, lines, tallies, steps when route.fight_trainers ->
+          (Walked_past_trainers at, lines, tallies, steps)
       | walk -> walk)
 
 (* After a Strength push from a known pose: the player [tiles] that way,
@@ -185,10 +186,10 @@ let after_step world pose (event : Plan.event) direction =
 (* A plan's [legs], walked clean and swept as a route is. *)
 let legs_outcome ?declared world pose legs =
   match pose with
-  | Unknown why -> (Not_walked ("no start pose: " ^ why), [], [])
+  | Unknown why -> (Not_walked ("no start pose: " ^ why), [], [], [])
   | Known from -> (
       match Sim_walk.plan_legs ?declared world legs from with
-      | Error outcome -> (outcome, [], [])
+      | Error outcome -> (outcome, [], [], [])
       | Ok planned -> Fault_sweep.sweep planned)
 
 let after_legs id = function
@@ -210,19 +211,46 @@ let same_known_map p1 p2 =
   | Known (a : Pokemon_engine.Pose.observed), Known b -> a.at_map = b.at_map
   | _ -> false
 
+let apply_repel ~world ~fight_wild repel (outcome, lines, tallies, steps) =
+  match outcome with
+  | Walked _ | Walked_past_trainers _ ->
+      let was_active = repel <> Repel_budget.Inactive in
+      let report = Repel_budget.advance repel ~world ~fight_wild steps in
+      let lines = lines @ Option.to_list (Repel_budget.format_line report) in
+      let tallies = tallies @ Repel_budget.tally ~was_active report in
+      (report.state, (outcome, lines, tallies))
+  | Failed _ | Not_walked _ -> (repel, (outcome, lines, tallies))
+
+let repel_after_use_item repel args =
+  match Json_field.string_opt ~where:"" "item" args with
+  | Ok (Some item) -> (
+      match Repel_budget.steps_of_item item with
+      | Some steps -> Repel_budget.Active steps
+      | None -> repel)
+  | _ -> repel
+
+let push_tiles args =
+  match Frlg_actions.Strength_push.args_of args with
+  | Ok a -> a.tiles
+  | Error _ -> 0
+
 (* Each route, ready and legs event's id, outcome, sweep lines and sweep
    tallies. Both arms of a [Branch] are walked from the pre-branch pose and
    checked to converge before the next event. *)
 let walk_plan (plan : Plan.t) =
-  let rec go world pose walks = function
-    | [] -> (world, pose, walks)
+  let rec go world pose repel walks = function
+    | [] -> (world, pose, repel, walks)
     | (event : Plan.event) :: rest -> (
         let walked route =
-          let ((outcome, _, _) as walk) =
+          let raw =
             route_outcome ?declared:event.declared_after world pose route
+          in
+          let repel, ((outcome, _, _) as walk) =
+            apply_repel ~world ~fight_wild:route.fight_wild repel raw
           in
           go world
             (after_route event.id route outcome)
+            repel
             ((event.id, walk) :: walks)
             rest
         in
@@ -230,38 +258,58 @@ let walk_plan (plan : Plan.t) =
         | Game (Route route) -> walked route
         | Game (Ready target) -> walked (ready_route target)
         | Game (Legs { legs; _ }) ->
-            let ((outcome, _, _) as walk) =
+            let raw =
               legs_outcome ?declared:event.declared_after world pose legs
+            in
+            let repel, ((outcome, _, _) as walk) =
+              apply_repel ~world ~fight_wild:false repel raw
             in
             go world
               (after_legs event.id outcome)
+              repel
               ((event.id, walk) :: walks)
               rest
         | Game (Step direction) ->
-            go world (after_step world pose event direction) walks rest
+            go world
+              (after_step world pose event direction)
+              (Repel_budget.decrement repel 1)
+              walks rest
         | Named_action args when event.way = Some "push_boulder" ->
             let world, pose = after_push world pose event args in
-            go world pose walks rest
+            let repel = Repel_budget.decrement repel (push_tiles args) in
+            go world pose repel walks rest
+        | Named_action args when event.way = Some "use_item" ->
+            let repel = repel_after_use_item repel args in
+            go world (after_event pose event) repel walks rest
         | Branch { then_; else_; _ } ->
-            walk_branch world pose walks event then_ else_ rest
-        | _ -> go world (after_event pose event) walks rest)
-  and walk_branch world pose walks event then_ else_ rest =
-    let world_t, pose_t, walks = go world pose walks then_ in
-    let _world_e, pose_e, walks = go world pose walks else_ in
+            walk_branch world pose repel walks event then_ else_ rest
+        | _ -> go world (after_event pose event) repel walks rest)
+  and walk_branch world pose repel walks event then_ else_ rest =
+    let world_t, pose_t, repel_t, walks = go world pose repel walks then_ in
+    let _world_e, pose_e, repel_e, walks = go world pose repel walks else_ in
+    let merged_repel = Repel_budget.merge repel_t repel_e in
     if event.declared_after <> None then
-      go world_t (after_event pose_t event) walks rest
-    else if pose_t = pose_e then go world_t pose_t walks rest
+      go world_t (after_event pose_t event) merged_repel walks rest
+    else if pose_t = pose_e then go world_t pose_t merged_repel walks rest
     else
       match rest with
-      | [] -> (world_t, pose_t, walks)
+      | [] -> (world_t, pose_t, merged_repel, walks)
       | next :: after_next when same_known_map pose_t pose_e -> (
           match route_of_event next with
           | Some route ->
-              let ((o_t, _, _) as w_t) =
+              let raw_t =
                 route_outcome ?declared:next.declared_after world_t pose_t route
               in
-              let ((o_e, _, _) as w_e) =
+              let raw_e =
                 route_outcome ?declared:next.declared_after world_t pose_e route
+              in
+              let repel_t', ((o_t, _, _) as w_t) =
+                apply_repel ~world:world_t ~fight_wild:route.fight_wild repel_t
+                  raw_t
+              in
+              let repel_e', ((o_e, _, _) as w_e) =
+                apply_repel ~world:world_t ~fight_wild:route.fight_wild repel_e
+                  raw_e
               in
               let walks =
                 (next.id, w_e) :: (next.id ^ " [then]", w_t) :: walks
@@ -272,17 +320,21 @@ let walk_plan (plan : Plan.t) =
                     after_route next.id route o_e
                 | _ -> Unknown (next.id ^ " [then] was not walked")
               in
-              go world_t end_pose walks after_next
-          | None -> diverge world_t walks event rest)
-      | _ -> diverge world_t walks event rest
-  and diverge world walks event rest =
+              go world_t end_pose
+                (Repel_budget.merge repel_t' repel_e')
+                walks after_next
+          | None -> diverge world_t merged_repel walks event rest)
+      | _ -> diverge world_t merged_repel walks event rest
+  and diverge world repel walks event rest =
     let fail =
       (event.id, (Failed "branch arms end at different poses", [], []))
     in
-    go world (Unknown (event.id ^ " arms diverge")) (fail :: walks) rest
+    go world (Unknown (event.id ^ " arms diverge")) repel (fail :: walks) rest
   in
-  let _, _, walks =
-    go loaded_world (start_pose plan.checkpoint) [] plan.checkpoint.events
+  let _, _, _, walks =
+    go loaded_world
+      (start_pose plan.checkpoint)
+      Repel_budget.Inactive [] plan.checkpoint.events
   in
   List.rev walks
 

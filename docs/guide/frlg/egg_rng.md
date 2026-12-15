@@ -18,6 +18,10 @@ Have the Bicycle registered on Select, two free party slots, and your options on
 and **Help** button mode. On the Switch, pass `--console ID` so the console's calibration applies.
 
 <!-- generated:needs -->
+- squirtle in the party (pc_deposit)
+- wooper in the party (pc_deposit)
+- squirtle holds no Mail (pc_deposit)
+- wooper holds no Mail (pc_deposit)
 <!-- /generated -->
 
 ## Running it
@@ -47,11 +51,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.egg_rng --from 01-egg-prep --to 03-egg-pickup --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.egg_rng --from 01-egg-prep --to 04-egg-deposit --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 03-egg-pickup --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 03-egg-pickup
+sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 04-egg-deposit --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 04-egg-deposit
 ```
 <!-- /generated -->
 
@@ -63,8 +67,9 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 03-egg-
 | 01-egg-prep | Across the Four Island Day Care lady's counter just after the second parent is dropped off: 254 wall-stopped steps inside the house, saved at (4, 6) one Down short of the egg roll |
 | 02-egg-held | From the 254-step save: hard reset timed so the Down onto the mat rolls the egg's PID low half at the held advance, the man checked for an egg, saved on the fork's commit rule |
 | 03-egg-pickup | Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check |
+| 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny to its living-dex slot, the pond catches to box 4, back outdoors |
 
-<!-- plans: 7fcc0d0aaf35 -->
+<!-- plans: 61c37c9e4182 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
@@ -87,6 +92,7 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 | 01-egg-prep |  |
 | 02-egg-held |  |
 | 03-egg-pickup | at the start, FourIsland |
+| 04-egg-deposit | squirtle in the party (pc_deposit); wooper in the party (pc_deposit); squirtle holds no Mail (pc_deposit); wooper holds no Mail (pc_deposit); at the start, FourIsland |
 <!-- /generated -->
 
 ## Known limits

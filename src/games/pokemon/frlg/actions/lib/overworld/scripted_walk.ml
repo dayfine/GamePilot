@@ -2,26 +2,34 @@ open Frlg_overworld
 module J = Json_field
 module M = Menu_input
 
-type step = { direction : Grid_geometry.Direction.t; tiles : int; warp : bool }
+type step = {
+  direction : Grid_geometry.Direction.t;
+  tiles : int;
+  warp : bool;
+  warp_settle_ms : int;
+}
 
 type game_steps = {
   turn : Grid_geometry.Direction.t -> unit;
   walk_tile : Grid_geometry.Direction.t -> unit;
-  wait_warp : unit -> unit;
+  wait_warp : int -> unit;
 }
 
 let ( let* ) = J.( let* )
-
-(* A door's fade out, the load, the fade in and, out of a building, the door's
-   own step: 1.5 s was short, and a walk sent then lost its first tile. *)
-let warp_settle_ms = 2500
+let default_warp_settle_ms = 1500
 
 let decode_step ~where args : (step, string) result =
   let* direction = Grid_maps.Grid_field.direction ~where "direction" args in
   let* tiles = J.int ~where "tiles" args in
   let* warp = J.bool_or ~where ~default:false "warp" args in
+  let* warp_settle_ms =
+    if J.has "warp_settle_ms" args then J.int ~where "warp_settle_ms" args
+    else Ok default_warp_settle_ms
+  in
   if tiles < 1 then J.error "%stiles is %d, not 1 or more." where tiles
-  else Ok { direction; tiles; warp }
+  else if warp_settle_ms < 0 then
+    J.error "%swarp_settle_ms is %d, not 0 or more." where warp_settle_ms
+  else Ok { direction; tiles; warp; warp_settle_ms }
 
 let decode_steps ~where args =
   let* steps = J.records ~where "steps" args decode_step in
@@ -48,7 +56,7 @@ let rec walk ~log (g : game_steps) ~facing = function
       log ("Walk: " ^ describe s);
       if facing <> Some s.direction then g.turn s.direction;
       repeat_walk g.walk_tile s.direction s.tiles;
-      if s.warp then g.wait_warp ();
+      if s.warp then g.wait_warp s.warp_settle_ms;
       walk ~log g ~facing:(Some s.direction) rest
 
 let walk_tile direction =
@@ -60,8 +68,8 @@ let walk_tile direction =
            (M.dpad direction);
        ])
 
-let wait_warp () =
-  ignore (Effects.await ~timeout_ms:warp_settle_ms (fun _ -> false))
+let wait_warp settle_ms =
+  ignore (Effects.await ~timeout_ms:settle_ms (fun _ -> false))
 
 let checkpoint_game_steps : game_steps =
   {

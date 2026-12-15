@@ -47,11 +47,10 @@ val make :
     (Battle_medicine.outcome, Pokemon_engine.Failure.cause) result) ->
   ?catch_end:(balls_thrown:int -> Pokemon_catch.Catch_runner.event) ->
   ?foe_flight:Foe_flight.t ->
-  (* sees every frame the default battle steps look at *)
   ?log:(string -> unit) ->
   config ->
   Pokemon_catch.Catch_runner.game_steps
 (** Build FRLG {!Pokemon_catch.Catch_runner.game_steps}, by default on
-    {!Frlg_battle.Battle_steps} and {!Battle_medicine} ([use_revive] takes the
-    fainted member's party-list row). After a ball, the battle's end or a Yes/No
-    goes to [catch_end]: never the battle's end alone. *)
+    {!Frlg_battle.Battle_steps} (each frame to [foe_flight]) and
+    {!Battle_medicine} ([use_revive]: by party-list row). After a ball, the
+    battle's end or a Yes/No goes to [catch_end], never the end alone. *)

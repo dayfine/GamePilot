@@ -18,7 +18,8 @@ let first_route ~plan_dir names = List.find_map (route_for_name ~plan_dir) names
 
 let starter_route ~starter ~use_mail_glitch =
   match (starter, use_mail_glitch) with
-  | (None | Some "squirtle"), Some "true" -> Some "squirtle_mail_glitch"
+  | (None | Some "squirtle"), (None | Some "true") ->
+      Some "squirtle_mail_glitch"
   | _ -> starter
 
 let route_of_lookup ~plan_dir lookup =

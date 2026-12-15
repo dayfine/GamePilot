@@ -1,6 +1,6 @@
 {
   "format": "gamepilot-ace-presets/1",
-  "notes": "Box names as typed on the naming screen, no trailing spaces (docs/design/FRLG-ACE-Execution.md). The game's right single quote is written ' as the keyboard and the font write it; the left one is ‘.",
+  "notes": "Box names as typed on the naming screen, no trailing spaces (docs/design/frlg/FRLG-ACE-Execution.md). The game's right single quote is written ' as the keyboard and the font write it; the left one is ‘.",
   "codes": {
     "get_item_999": {
       "source": "https://pastebin.com/VAgKwjwJ (Sleipnir17, Get any item), exit: pomeg-letterbombers' FRLG FAQ (Switch-adjusted)",

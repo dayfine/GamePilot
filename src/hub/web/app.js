@@ -253,14 +253,42 @@ function updateSelectedLabel() {
   if (typeof renderManualState === 'function') renderManualState();
 }
 
+function groupedOptionsHtml(items, { groupOf, valueOf, labelOf }) {
+  const groups = new Map();
+  for (const item of items) {
+    const g = groupOf(item) || 'Other';
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(item);
+  }
+  const sortedGroups = Array.from(groups.keys()).sort((a, b) => a.localeCompare(b));
+  return sortedGroups
+    .map((g) => {
+      const opts = groups
+        .get(g)
+        .slice()
+        .sort(
+          (a, b) =>
+            labelOf(a).localeCompare(labelOf(b)) || valueOf(a).localeCompare(valueOf(b))
+        )
+        .map((item) => `<option value="${esc(valueOf(item))}">${esc(labelOf(item))}</option>`)
+        .join('');
+      return `<optgroup label="${esc(g)}">${opts}</optgroup>`;
+    })
+    .join('');
+}
+
 async function loadPrograms() {
   const r = await fetch('/api/programs');
   const j = await r.json();
   programs = j.programs || [];
   const sel = document.getElementById('progSelect');
-  sel.innerHTML = programs
-    .map((p) => `<option value="${esc(p.id)}">${esc(p.game_name)} — ${esc(p.name)} (${esc(p.id)})</option>`)
-    .join('');
+  const prev = sel.value;
+  sel.innerHTML = groupedOptionsHtml(programs, {
+    groupOf: (p) => p.game_name || p.game_id || 'Other',
+    valueOf: (p) => p.id,
+    labelOf: (p) => `${p.name} (${p.id})`,
+  });
+  if (prev && programs.some((p) => p.id === prev)) sel.value = prev;
   renderProgram();
 }
 

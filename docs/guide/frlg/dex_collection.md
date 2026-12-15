@@ -107,18 +107,22 @@ Runs on: mGBA, the Switch (in its GBA app).
   ([Sevii Story](sevii_story.md) `10`): the walk visits Seven Island, so Fly back finds it.
 - `90-switch-hoppip` sails to Five Island and walks east into the Meadow's west grass. Run it
   three times (Hoppip, then copies for Skiploom and Jumpluff) and `91` twice (Piloswine).
-- `91-switch-swinub` and `92-switch-delibird` (FireRed only) sail to Four Island, surf to Icefall
-  Cave and over its Entrance to 1F's south-west floor. Bring Surf and an Escape Rope: the rope
-  takes the player out to Four Island, where Fly works.
+- `91-switch-swinub`, `92-switch-delibird` (FireRed only) and `94-switch-sneasel` (LeafGreen only)
+  sail to Four Island, surf to Icefall Cave and over its Entrance to 1F's south-west floor. Bring
+  Surf and an Escape Rope: the rope takes the player out to Four Island, where Fly works.
 - `93-switch-slugma` sails to One Island and takes Kindle Road (Surf, a Super Repel) to the Ruby
   Path, down to B2F's west floor with no boulder pushed; it needs Sevii Story `07`-`08` and an
   Escape Rope. Run it twice: the census names the second copy for Magcargo
   (`evolve=magcargo:38`).
+- `95-switch-marill` (LeafGreen only) mirrors `80-switch-wooper` in Six Island's Ruin Valley east
+  grass; `96-switch-remoraid` (LeafGreen only) mirrors `85-switch-qwilfish` with the Super Rod on
+  the Water Path's south shore. Both load LeafGreen's encounter table.
 
 <!-- generated:needs -->
-- 4 free party slots (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea, articuno in 32-articuno, pidgey in 33-switch-pidgey, rattata in 34-switch-rattata, caterpie in 35-switch-caterpie, metapod in 36-switch-metapod, weedle in 37-switch-weedle, kakuna in 38-switch-kakuna, nidoran-m in 39-switch-nidoran-m, nidoran-f in 40-switch-nidoran-f, mankey in 41-switch-mankey, zubat in 42-switch-zubat, geodude in 43-switch-geodude, spearow in 44-switch-spearow, abra in 45-switch-abra, electabuzz in 46-switch-electabuzz, gastly in 47-switch-gastly, haunter in 48-switch-haunter, cubone in 49-switch-cubone, doduo in 50-switch-doduo, venonat in 51-switch-venonat, gloom in 52-switch-gloom, pidgeotto in 53-switch-pidgeotto, ditto in 54-switch-ditto, porygon in 55-switch-porygon, fearow in 56-switch-fearow, raticate in 57-switch-raticate, arbok in 58-switch-arbok, golbat in 59-switch-golbat, machop in 60-switch-machop, machoke in 61-switch-machoke, onix in 62-switch-onix, marowak in 63-switch-marowak, primeape in 64-switch-primeape, magikarp in 65-switch-magikarp, poliwag in 66-switch-poliwag, poliwhirl in 67-switch-poliwhirl, gyarados in 68-switch-gyarados, seadra in 69-switch-seadra, krabby in 71-switch-krabby, moltres in 74-moltres, mewtwo in 76-mewtwo, natu in 78-switch-natu, yanma in 79-switch-yanma, wooper in 80-switch-wooper, wobbuffet in 81-switch-wobbuffet, spinarak in 82-switch-spinarak, ledyba in 83-switch-ledyba, heracross in 84-switch-heracross, qwilfish in 85-switch-qwilfish, sentret in 86-switch-sentret, phanpy in 87-switch-phanpy, skarmory in 88-switch-skarmory, larvitar in 89-switch-larvitar, hoppip in 90-switch-hoppip, swinub in 91-switch-swinub, delibird in 92-switch-delibird, slugma in 93-switch-slugma)
-- blastoise in the party (party_swap)
-- parasect in the party (party_swap)
+- 5 free party slots (joining: parasect in 00-dex-party-restore, scyther in 00-dex-party-restore, lapras in 00-egg-party-lapras, parasect in 00-egg-party-restore, scyther in 00-egg-party-restore, oddish in 00-egg-party-restore, golbat in 00-golbat-resume, ditto in 00b-egg-ditto, voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, unown in 100-switch-unown, mantine in 101-switch-mantine, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea, articuno in 32-articuno, pidgey in 33-switch-pidgey, rattata in 34-switch-rattata, caterpie in 35-switch-caterpie, metapod in 36-switch-metapod, weedle in 37-switch-weedle, kakuna in 38-switch-kakuna, nidoran-m in 39-switch-nidoran-m, nidoran-f in 40-switch-nidoran-f, mankey in 41-switch-mankey, zubat in 42-switch-zubat, geodude in 43-switch-geodude, spearow in 44-switch-spearow, abra in 45-switch-abra, electabuzz in 46-switch-electabuzz, gastly in 47-switch-gastly, haunter in 48-switch-haunter, cubone in 49-switch-cubone, doduo in 50-switch-doduo, venonat in 51-switch-venonat, gloom in 52-switch-gloom, pidgeotto in 53-switch-pidgeotto, ditto in 54-switch-ditto, porygon in 55-switch-porygon, fearow in 56-switch-fearow, raticate in 57-switch-raticate, arbok in 58-switch-arbok, golbat in 59-switch-golbat, machop in 60-switch-machop, machoke in 61-switch-machoke, onix in 62-switch-onix, marowak in 63-switch-marowak, primeape in 64-switch-primeape, magikarp in 65-switch-magikarp, poliwag in 66-switch-poliwag, poliwhirl in 67-switch-poliwhirl, gyarados in 68-switch-gyarados, seadra in 69-switch-seadra, krabby in 71-switch-krabby, moltres in 74-moltres, mewtwo in 76-mewtwo, natu in 78-switch-natu, yanma in 79-switch-yanma, wooper in 80-switch-wooper, wobbuffet in 81-switch-wobbuffet, spinarak in 82-switch-spinarak, ledyba in 83-switch-ledyba, heracross in 84-switch-heracross, qwilfish in 85-switch-qwilfish, sentret in 86-switch-sentret, phanpy in 87-switch-phanpy, skarmory in 88-switch-skarmory, larvitar in 89-switch-larvitar, hoppip in 90-switch-hoppip, swinub in 91-switch-swinub, delibird in 92-switch-delibird, slugma in 93-switch-slugma, sneasel in 94-switch-sneasel, marill in 95-switch-marill, remoraid in 96-switch-remoraid, dunsparce in 97-switch-dunsparce, murkrow in 98-switch-murkrow, misdreavus in 99-switch-misdreavus)
+- squirtle in the party (pc_deposit)
+- pidgeotto holds no Mail (pc_deposit)
+- squirtle holds no Mail (pc_deposit)
 - a member holds no Mail (pc_deposit)
 - a member knows fly (fly)
 - a member knows surf (surf)
@@ -127,13 +131,13 @@ Runs on: mGBA, the Switch (in its GBA app).
 - the thunder badge (fly)
 - the soul badge (surf)
 - the rainbow badge (push_boulder)
-- money at least ¥24000 (all the purchases)
+- money at least ¥45300 (all the purchases)
 - rare-candy at least x1 (mart_sell)
 - full-heal at least x6 (heal_party)
 - hyper-potion at least x6 (heal_party)
 - luxury-ball at least x528 (wild_rng)
-- poke-ball at least x1966 (wild_rng)
-- escape-rope at least x5 (use_item)
+- poke-ball at least x2399 (wild_rng)
+- escape-rope at least x10 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -174,11 +178,11 @@ catch the target species (or claim a Game Corner prize) directly.
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 93-switch-slugma --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 00-dex-party-restore --to 99-switch-misdreavus --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 93-switch-slugma --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 93-switch-slugma
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 00-dex-party-restore --to 99-switch-misdreavus --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 00-dex-party-restore --to 99-switch-misdreavus
 ```
 <!-- /generated -->
 
@@ -187,6 +191,27 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
+| 00-dex-party-restore | Four Island Center: the dex catchers back after egg RNG |
+| 00-egg-party-lapras | From the Four Island harbor sailor: Pidgeotto and Scyther to Box 2, Lapras out of the PC, party Parasect, Lapras, Oddish; 9 Ultra Balls at the Mart; then the Blastoise taken back and left again at the Day Care lady, facing her |
+| 00-egg-party-lapras-candies | From 01-egg-prep's save in the Four Island Day Care: 200 Rare Candies out of the Center PC's item storage, back to the lady, the Ditto taken back and left again, facing her |
+| 00-egg-party-lapras-releave | Re-leave Ditto after the hand candy trip |
+| 00-egg-party-restore | Take Parasect, Scyther and Oddish back into the party at the Four Island PC |
+| 00-golbat-resume | Scratch: Golbat Wild RNG from the save at Victory Road 2F (45,10) |
+| 00-parasect-lead | Scratch: Parasect (Spore) to party slot 1 for wild RNG catches, then save |
+| 00-sevii-to-vermilion | Scratch: from Four Island back to Kanto by the Seagallop to Vermilion, so mainland Fly works |
+| 00-teach-surf-lapras | At 01-egg-prep's end in the Four Island Day Care house: HM03 Surf taught to Lapras, no step taken |
+| 00-vr-to-four-island | Scratch: Victory Road 2F save to Four Island harbor |
+| 00a-egg-to-four-island | From anywhere outdoors in Kanto: by ferry to Four Island and in its Pokemon Center, in front of the nurse |
+| 00b-egg-ditto | From the Four Island Center's nurse: the Ditto from the PC, out of the Center |
+| 00c-egg-daycare | From outside the Four Island Center: Max Repels at the Mart, then Blastoise and Ditto left at the Day Care lady, facing her |
+| 00d-egg-party-trim | From the Four Island Day Care mat: Parasect, Scyther and Oddish to Box 2 at the Center's PC, then the Ditto left with the lady again, facing her |
+| 00e-egg-leave-ditto | From below the Four Island Day Care man: into the house to the lady, the Ditto left with her (the Blastoise already there), facing her |
+| 00f-egg-squirtle-deposit | After the shiny Squirtle hatched on Four Island: to the Center's PC, the Squirtle to its living-dex slot |
+| 00g-egg-redrop-ditto | From below the Four Island Day Care man: to the lady, the Blastoise taken back and left again, facing her |
+| 00h-egg-restock | From across the Day Care lady's counter: 12 Max Repels at the Four Island Mart, back to her, the Ditto taken back and left again, facing her |
+| 00i-egg-untimed | From 01-egg-prep's save at (28, 23): 38 more laps (10 egg rolls), then the Day Care man's egg |
+| 00j-egg-repel-count | Across the Day Care lady's counter after the drop-off: a Max Repel, then the 254-step route, its end watched |
+| 00k-egg-hatch | From 01-egg-prep's save at (28, 23): 00i's laps and the man's egg, then the lap on until it hatches |
 | 01-ultra-balls | From anywhere outdoors: Ultra Balls at Indigo Plateau, healed, outdoors |
 | 02-shiny-voltorb | From anywhere outdoors: a shiny Voltorb in Route 10's grass by the wild RNG, stored in the PC, back to the nurse |
 | 03-shiny-drowzee | From anywhere outdoors: a shiny Drowzee in Route 11's grass by the wild RNG, stored in the PC, back to the nurse |
@@ -197,6 +222,8 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 08-wake-snorlax | From anywhere outdoors: Route 12 open south, with its sleeping Snorlax woken and knocked out if present, saved |
 | 09-shiny-shellder | From anywhere outdoors: shiny Shellder with Super Rod on Vermilion City shore, deposited and healed |
 | 10-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
+| 100-switch-unown | From anywhere outdoors in Kanto: Unown in Seven Island's Tanoby Ruins Monean Chamber (100% cave, Lv 25) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
+| 101-switch-mantine | From anywhere outdoors in Kanto: Mantine off Seven Island's Trainer Tower (5% Surf, Lv 35-40, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 11-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
 | 12-super-rod | From anywhere outdoors: the Super Rod from the Fishing Guru's brother in Route 12's Fishing House, outside it |
 | 13-shiny-meowth | From anywhere outdoors: shiny Meowth in Route 7 grass, deposited and healed |
@@ -280,8 +307,14 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 91-switch-swinub | From anywhere outdoors in Kanto: Swinub in Four Island's Icefall Cave 1F (50% cave, Lv 23-31) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 92-switch-delibird | From anywhere outdoors in Kanto: Delibird in Four Island's Icefall Cave 1F (5% cave, Lv 30, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 93-switch-slugma | From anywhere outdoors in Kanto: Slugma in One Island's Mt. Ember Ruby Path B2F (60% cave, Lv 22-32) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
+| 94-switch-sneasel | From anywhere outdoors in Kanto: Sneasel in Four Island's Icefall Cave 1F (5% cave, Lv 30, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
+| 95-switch-marill | From anywhere outdoors in Kanto: Marill in Six Island's Ruin Valley (10% grass, Lv 15, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
+| 96-switch-remoraid | From anywhere outdoors in Kanto: Remoraid on Six Island's Water Path (40% Super Rod, Lv 15-25, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
+| 97-switch-dunsparce | From anywhere outdoors in Kanto: Dunsparce in Three Isle Port's east grass (100% grass, Lv 5-35) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
+| 98-switch-murkrow | From anywhere outdoors in Kanto: Murkrow in Five Island's Lost Cave Room 1 (5% cave, Lv 22, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
+| 99-switch-misdreavus | From anywhere outdoors in Kanto: Misdreavus in Five Island's Lost Cave Room 1 (5% cave, Lv 22, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 
-<!-- plans: 531f619a9101 -->
+<!-- plans: bf67bcc12ea9 -->
 <!-- /generated -->
 
 
@@ -290,7 +323,28 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 <!-- generated:preflight -->
 | Resume from | The pre-flight checks |
 |---|---|
-| 01-ultra-balls | a member knows fly (fly); the thunder badge (fly); money at least ¥24000 (mart); at the start, anywhere outdoors where Fly works |
+| 00-dex-party-restore | pidgeotto in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 00-egg-party-lapras | pidgeotto in the party (pc_deposit); scyther in the party (pc_deposit); parasect in the party (party_swap); pidgeotto holds no Mail (pc_deposit); scyther holds no Mail (pc_deposit); money at least ¥10800 (mart); at the start, FourIsland_Harbor |
+| 00-egg-party-lapras-candies | at the start, FourIsland_PokemonDayCare |
+| 00-egg-party-lapras-releave | at the start, FourIsland_PokemonDayCare |
+| 00-egg-party-restore | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 00-golbat-resume | the lead's move 1 is spore (wild_rng); poke-ball at least x37 (wild_rng); at the start, VictoryRoad_2F |
+| 00-parasect-lead | parasect in the party (party_swap); at the start, FourIsland_PokemonCenter_1F |
+| 00-sevii-to-vermilion | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 00-teach-surf-lapras | lapras in the party (teach); at the start, FourIsland_PokemonDayCare |
+| 00-vr-to-four-island | a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, VictoryRoad_2F |
+| 00a-egg-to-four-island | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 00b-egg-ditto | at the start, FourIsland_PokemonCenter_1F |
+| 00c-egg-daycare | blastoise in the party (daycare_leave); ditto in the party (daycare_leave); money at least ¥2100 (mart); at the start, FourIsland |
+| 00d-egg-party-trim | parasect in the party (pc_deposit); scyther in the party (pc_deposit); oddish in the party (pc_deposit); ditto in the party (daycare_leave); parasect holds no Mail (pc_deposit); scyther holds no Mail (pc_deposit); oddish holds no Mail (pc_deposit); at the start, FourIsland_PokemonDayCare |
+| 00e-egg-leave-ditto | ditto in the party (daycare_leave); at the start, FourIsland |
+| 00f-egg-squirtle-deposit | squirtle in the party (pc_deposit); squirtle holds no Mail (pc_deposit); at the start, FourIsland |
+| 00g-egg-redrop-ditto | at the start, FourIsland |
+| 00h-egg-restock | money at least ¥8400 (mart) |
+| 00i-egg-untimed |  |
+| 00j-egg-repel-count | party includes egg |
+| 00k-egg-hatch |  |
+| 01-ultra-balls | party includes squirtle; a member knows fly (fly); the thunder badge (fly); money at least ¥24000 (mart); at the start, anywhere outdoors where Fly works |
 | 02-shiny-voltorb | a member holds no Mail (pc_deposit); a member knows fly (fly); the thunder badge (fly); ultra-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 03-shiny-drowzee | a member knows fly (fly); the thunder badge (fly); ultra-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 04-shiny-ekans | a member knows fly (fly); the thunder badge (fly); ultra-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
@@ -300,6 +354,8 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 08-wake-snorlax | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 09-shiny-shellder | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 10-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 100-switch-unown | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x14 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 101-switch-mantine | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x99 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 11-shiny-paras | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x30 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 12-super-rod | party includes paras; blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 13-shiny-meowth | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); super-rod at least x1 (promised before); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
@@ -383,6 +439,12 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 91-switch-swinub | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x14 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 | 92-switch-delibird | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x76 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 | 93-switch-slugma | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 94-switch-sneasel | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x57 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 95-switch-marill | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 96-switch-remoraid | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 97-switch-dunsparce | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 98-switch-murkrow | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x99 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 99-switch-misdreavus | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x76 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## How many of each

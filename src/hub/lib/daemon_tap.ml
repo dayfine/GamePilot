@@ -92,17 +92,15 @@ let finish link why =
 (* The link's thread: one connection under the lease, taken over, until the
    link closes or the daemon goes. *)
 let run link =
+  let session () =
+    Live.run ~port:link.port ~client
+      ~lease:(link.owner, Some link.ttl_ms)
+      ~take_over:true (serve link)
+  in
   let why =
-    match
-      Live.run ~port:link.port ~client
-        ~lease:(link.owner, Some link.ttl_ms)
-        ~take_over:true (serve link)
-    with
-    | () -> "left"
-    | exception Effects.Rpc_error e -> Wire.Lease.describe_error e
-    | exception Effects.Disconnected why -> "disconnected: " ^ why
-    | exception Unix.Unix_error (e, _, _) ->
-        "no daemon: " ^ Unix.error_message e
+    match Live_run.Session_error.catch session with
+    | Ok () -> "left"
+    | Error e -> Live_run.Session_error.describe e
   in
   finish link why
 

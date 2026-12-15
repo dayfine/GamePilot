@@ -193,7 +193,7 @@ non-starter, and the starter variable after `01.06`.
 
 ## Shortcut: edit the starter variable
 
-`frlg.ace` (arbitrary code execution, `docs/design/FRLG-ACE-Execution.md`) could rewrite the
+`frlg.ace` (arbitrary code execution, `docs/design/frlg/FRLG-ACE-Execution.md`) could rewrite the
 starter-choice variable on a copy of an existing save before the Sapphire goes to Celio. That
 gives Suicune or Entei without a new playthrough, at the cost of an edited save. It is the user's
 call whether that is acceptable for the dex.

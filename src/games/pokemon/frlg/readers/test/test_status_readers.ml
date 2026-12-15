@@ -20,8 +20,20 @@
    told apart (the reader tells them by brightness alone), so the shifted
    tests check paralysis only.
 
+   Our own status (Battle_hud.player_status, the badge under our HP label) is
+   read on Switch run frames (status.switch.map, player-status-20261213/):
+   five with our member paralysed (Parasect and Haunter, four runs, at the
+   action menu, in battle text, and beside a sleeping foe) and four healthy,
+   one of them beside a foe with the SLP badge. Two more (tagged
+   "unread", one paralysed, one healthy) catch our HP box mid-bob at the
+   action menu: Battle_screen.player_box does not show there, so the status
+   reads None, as the catch logs "our status unread". The shifted Switch
+   fixture holds them with the same colour shifts; the player headroom tests
+   hold the worst PAR margins of our badge against the same thresholds.
+
    TODO(test): a console capture of a paralysed foe (Switch, console B's
-   Stun Spore Parasect) and of a real mGBA one, beside the drawn badges. *)
+   Stun Spore Parasect) and of a real mGBA one, beside the drawn badges; our
+   member asleep or poisoned on the Switch. *)
 
 open OUnit2
 open Matchers
@@ -41,6 +53,13 @@ let real =
 let shifted =
   Image_probe_fixtures.read_image_probes
     "fixtures/status.mgba.shifted.probes.jsonl"
+
+let switch_real =
+  Image_probe_fixtures.read_image_probes "fixtures/status.switch.probes.jsonl"
+
+let switch_shifted =
+  Image_probe_fixtures.read_image_probes
+    "fixtures/status.switch.shifted.probes.jsonl"
 
 let measurements probes : Effects.measurements = { seq = 0; t_ms = 0.; probes }
 
@@ -128,6 +147,60 @@ let test_par_red_green_gap _ =
     (worst Float.max 0. (fun p -> p.Battle_hud.red_green_gap))
     (le (module Float_ord) Battle_hud.par_max_red_green_gap)
 
+(* One test per Switch frame: our status as the run read it. *)
+let player_real_tests =
+  List.map
+    (fun (image, probes) ->
+      let reading = Battle_hud.player_status (measurements probes) in
+      "switch, our status: " ^ image >:: fun _ ->
+      if tag image = "unread" then assert_that reading is_none
+      else assert_that reading (is_some_and (is_status (expected_status image))))
+    switch_real
+
+(* One test per shifted Switch frame: Paralyzed on a PAR frame, never on
+   another, whenever our box shows. *)
+let player_shifted_tests =
+  List.map
+    (fun (image, probes) ->
+      let reading = Battle_hud.player_status (measurements probes) in
+      "switch shifted, our paralysis: " ^ image >:: fun _ ->
+      match reading with
+      | None -> ()
+      | Some _ when tag image = "unread" -> ()
+      | Some _ when is_par image ->
+          assert_that reading (is_some_and (is_status Paralyzed))
+      | Some _ -> assert_that reading (is_some_and (not_ (is_status Paralyzed))))
+    switch_shifted
+
+(* Our PAR margins on every Switch PAR frame whose player box shows. *)
+let player_par_margins () =
+  List.filter (fun (image, _) -> is_par image) (switch_real @ switch_shifted)
+  |> List.filter_map (fun (_, probes) ->
+         Battle_hud.player_par_margins (measurements probes))
+
+let player_worst f start pick =
+  List.fold_left (fun m p -> f m (pick p)) start (player_par_margins ())
+
+let test_player_par_frames _ =
+  (* The 5 readable PAR frames show our box; most of their shifts do too. *)
+  assert_bool "at least the 5 real PAR frames"
+    (List.length (player_par_margins ()) >= 5)
+
+let test_player_par_headroom _ =
+  let chroma =
+    player_worst Float.min Float.infinity (fun p -> p.Battle_hud.chroma)
+  in
+  let blue = player_worst Float.max 0. (fun p -> p.Battle_hud.blue_share) in
+  let gap = player_worst Float.max 0. (fun p -> p.Battle_hud.red_green_gap) in
+  Printf.printf
+    "our PAR headroom: chroma %.1f (min %.1f), blue share %.3f (max %.3f), \
+     red-green gap %.3f (max %.3f)\n"
+    chroma Battle_hud.par_min_chroma blue Battle_hud.par_max_blue_share gap
+    Battle_hud.par_max_red_green_gap;
+  assert_that chroma (ge (module Float_ord) Battle_hud.par_min_chroma);
+  assert_that blue (le (module Float_ord) Battle_hud.par_max_blue_share);
+  assert_that gap (le (module Float_ord) Battle_hud.par_max_red_green_gap)
+
 let () =
   run_test_tt_main
     ("status readers"
@@ -136,5 +209,8 @@ let () =
            "PAR headroom: chroma" >:: test_par_chroma;
            "PAR headroom: blue share" >:: test_par_blue_share;
            "PAR headroom: red-green gap" >:: test_par_red_green_gap;
+           "our PAR frames with our box" >:: test_player_par_frames;
+           "our PAR headroom" >:: test_player_par_headroom;
          ]
-         @ real_tests @ shifted_box_tests @ shifted_par_tests)
+         @ real_tests @ shifted_box_tests @ shifted_par_tests
+         @ player_real_tests @ player_shifted_tests)

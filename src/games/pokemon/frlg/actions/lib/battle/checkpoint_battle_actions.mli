@@ -26,6 +26,18 @@ val train :
   (unit, Pokemon_engine.Failure.cause) result
 (** That many trainer battles in a row, then the event's declared pose. *)
 
+val foes_for_event :
+  Checkpoint_state.t -> Pokemon_engine.Plan.event -> string list
+(** Species slugs of the foes described by a battle event's [why] (or the
+    starter-matched rival team when [why] names a rival encounter). *)
+
+val story_script :
+  Checkpoint_state.t ->
+  Pokemon_engine.Plan.event ->
+  Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t option
+(** Damage script ranked for the event's foes from [t.party_moves], or [None]
+    when [party_moves] has not been read or no member has a damaging move. *)
+
 val story_battle :
   Checkpoint_state.t ->
   Pokemon_engine.Plan.event ->

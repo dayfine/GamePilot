@@ -2,9 +2,13 @@
    regen_fixture.sh): Violet in English and Scarlet in Traditional Chinese,
    the box screen with its cursor on party cards and box slots, carrying a
    Pokémon (Y), a Pokémon's action menu open, a name's tooltip over the row
-   above the cursor, boxes 1 and 32, and six screens that are not it (the
+   above the cursor, boxes 1 and 32, a team scattered over Scarlet's box 1
+   (the hand move in HOME of 2026-12-13) withdrawn card by card, and six screens that are not it (the
    main menu, the close-software dialog, Pokémon HOME's menu and boxes,
-   Scarlet's title). Each read is checked: shown, the cursor, holding, the
+   Scarlet's title), and box_deposit's failure of 2026-12-13 (Skeledirge
+   carried over Annihilape in box 31's cell 0,0: the carried Pokémon hides the
+   slot's top corners, the one in it the bottom ones; only the sides show).
+   Each read is checked: shown, the cursor, holding, the
    menu, the box number and each slot's fill where nothing lies over it ('?'
    where something does). Each frame again with its colours shifted 9 ways
    (fixtures/box-screen.shifted.probes.jsonl) reads the same.
@@ -49,6 +53,9 @@ let expected =
     ("scarlet-box32-cell00", at ~number:32 "cell 0,0", "#.....", "?##.../....../....../....../......");
     ("scarlet-cell10", at "cell 1,0", "##....", "??..../?...../....../.##.../.#....");
     ("scarlet-holding-party1", at ~holding:true "party 1", "#?....", "....../#...../....../.##.../.#....");
+    ("scarlet-holding-party2", at ~holding:true "party 2", "##?...", "....../....../....../.##.../.#....");
+    ("scarlet-holding-party4", at ~holding:true "party 4", "####?.", "....../....../....../....../.#....");
+    ("scarlet-holding-over-cell00", at ~holding:true ~number:31 "cell 0,0", "#.###.", "?...../....../....../....../......");
     ("scarlet-menu-cell41", at ~menu:true "cell 4,1", "#####.", unread_grid);
     ("violet-box1-cell00", at "cell 0,0", "######", "?#..../.#..../....../....../......");
     ("violet-holding-cell01", at ~holding:true "cell 0,1", ".#####", ".?..../.#..../....../....../......");
@@ -198,19 +205,20 @@ let flat_dark name id ~holds ~limit =
     (least (List.map brightest no))
     (least (List.map spread no))
 
+(* A place's corners and, for a slot, its sides. *)
 let lit_corners probes place =
   List.length
     (List.filter
-       (fun i ->
+       (fun part ->
          Option.fold ~none:false
            ~some:(fun s -> Menu_colors.yellow s && spread s <= 25.)
            (stats probes
-              (Printf.sprintf "sv.box_screen_%s_corner%d"
+              (Printf.sprintf "sv.box_screen_%s_%s"
                  (match place with
                  | Box_screen.Party k -> Printf.sprintf "party%d" k
                  | Cell { row; col } -> Printf.sprintf "cell%d%d" row col)
-                 i)))
-       [ 0; 1; 2; 3 ])
+                 part)))
+       [ "corner0"; "corner1"; "corner2"; "corner3"; "side0"; "side1" ])
 
 let corners () =
   let on, off =

@@ -100,3 +100,6 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then sccache --show-stats; else ccache --show-stats; fi
       - name: Test
         run: ctest --test-dir daemon/build -C Release --output-on-failure
+      - name: Watch page JS tests (Node)
+        if: runner.os == 'Linux'
+        run: node --test daemon/tests/watch_view_modes_test.mjs

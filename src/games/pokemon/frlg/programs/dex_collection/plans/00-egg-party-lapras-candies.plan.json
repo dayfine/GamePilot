@@ -17,7 +17,7 @@
         "args": {
           "steps": [
             {"direction": "south", "tiles": 1},
-            {"direction": "south", "tiles": 1, "warp": true}
+            {"direction": "south", "tiles": 1, "warp": true, "warp_settle_ms": 2500}
           ]
         },
         "declared_after": {
@@ -88,7 +88,7 @@
         "id": "out_of_center",
         "kind": "game_action",
         "action": "scripted_walk",
-        "args": {"steps": [{"direction": "south", "tiles": 1, "warp": true}]},
+        "args": {"steps": [{"direction": "south", "tiles": 1, "warp": true, "warp_settle_ms": 2500}]},
         "declared_after": {"place": "four_island_center_outside"},
         "why": "Out of the Center."
       },
@@ -103,7 +103,7 @@
         "id": "into_daycare",
         "kind": "game_action",
         "action": "scripted_walk",
-        "args": {"steps": [{"direction": "north", "tiles": 1, "warp": true}]},
+        "args": {"steps": [{"direction": "north", "tiles": 1, "warp": true, "warp_settle_ms": 2500}]},
         "declared_after": {
           "map": "FourIsland_PokemonDayCare",
           "tiles": [[4, 7]],

@@ -34,6 +34,10 @@ class FrameSource {
   // Whether what it captures can be seen, for a source that can tell (a
   // window: covered, hidden); nothing for the others.
   virtual std::optional<SourceStatus> visibility() { return std::nullopt; }
+
+  // Wakes a blocked read() so the capture thread can exit promptly on shutdown.
+  // Must be safe to call from another thread while read() is running.
+  virtual void stop() {}
 };
 
 struct CaptureCardConfig {

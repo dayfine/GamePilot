@@ -136,6 +136,13 @@ round an `--avoid` circle; on a
 crop of the Mesagoza east to Artazon map (`testdata/sv_artazon_road.png`) it rides the pale road
 the console rode to South Province (Area Three)'s Pokecenter.
 
+Then shorten the route to its shape: `sv_route_legs.py PLAN.json EVENT_ID --colour <area>-colour.png
+--write` keeps only the points the road's bends need (Douglas-Peucker, every dropped point within
+2 px of the shorter path, inside the planner's 3 px road margin), checks each remaining leg stays on
+the road pixels, and writes the route as `{"name", "radius", "from": [x, y], "offsets": [[dx, dy],
+...]}`, which the walk reads as the waypoints `name_01`, `name_02`, ... (05.04's 56 points are 20).
+`python3 -m unittest dev/maps/test_sv_route_legs.py` tests it.
+
 ## A small area's plane from run frames
 
 Where the route planner can't see the ground (a pit, a Titan arena, a town corner, a ledge),
@@ -154,3 +161,20 @@ be checked against what the camera saw before they run. It needs numpy and OpenC
 
 The script's docstring has the full flags. 05.13 to 05.15's Orthworm legs were drawn this way
 on `east_province_three`.
+
+## A route from minimaps alone
+
+Where no reference map covers the ground (open water, sand, a stretch never stitched),
+`sv_minimap_route.py` places frames against each other by their minimaps: each minimap is turned
+north-up by its N arc and its land is matched on an earlier frame's. It needs numpy and OpenCV,
+and reuses `sv_area_plane.py`'s N arc.
+
+- `offset FRAME_A FRAME_B` prints where B's player stands from A's, as a compass heading and
+  distance in 1080p minimap px: a target seen in a hand drive becomes a leg this way.
+- `track FRAMES...` places each frame from the first.
+- `legs RUN_DIR` pairs the run's stick holds (`wire.jsonl`, or its `.gz`) with the track, each
+  with its heading, distance and speed, and marks a hold that moved nothing as blocked.
+- `explain RUN_DIR --target X,Y` says, for a run that missed a target, when the track came
+  closest and whether the heading or the duration was off.
+
+The script's docstring has the full flags.

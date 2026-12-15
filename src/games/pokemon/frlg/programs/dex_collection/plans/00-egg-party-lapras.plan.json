@@ -154,7 +154,8 @@
             {
               "direction": "south",
               "tiles": 1,
-              "warp": true
+              "warp": true,
+              "warp_settle_ms": 2500
             }
           ]
         },
@@ -190,7 +191,8 @@
             {
               "direction": "north",
               "tiles": 1,
-              "warp": true
+              "warp": true,
+              "warp_settle_ms": 2500
             }
           ]
         },
@@ -262,7 +264,8 @@
             {
               "direction": "south",
               "tiles": 1,
-              "warp": true
+              "warp": true,
+              "warp_settle_ms": 2500
             }
           ]
         },
@@ -305,7 +308,8 @@
             {
               "direction": "north",
               "tiles": 1,
-              "warp": true
+              "warp": true,
+              "warp_settle_ms": 2500
             }
           ]
         },

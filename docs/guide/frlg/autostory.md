@@ -1,11 +1,12 @@
 # AutoStory
 
-Plays FireRed's story from a new game to Lavender Town's Pokemon Center: Oak's Lab and Squirtle,
-the Boulder Badge, Mt. Moon, the Cascade Badge, Bill, the S.S. Anne, the Thunder Badge and Rock
-Tunnel. Its checkpoints are the fork's FRLG AutoStory plans, ported one at a time.
+Plays FireRed's story from a new game through the Champion and the Hall of Fame. Its checkpoints
+are ported from the fork's FRLG AutoStory plans.
 
-So far only the checkpoints listed under "What happens" are here; the ones between them need
-actions GamePilot does not have yet (see "Known limits"), so a run cannot yet go end to end.
+The default route picks Squirtle; Charmander and Bulbasaur are supported via `--options starter=...`.
+With `--options use_mail_glitch=true` (the default), the run uses the Celadon Mail Glitch and a
+Lv 100 Lapras after the Safari Zone (pass `use_mail_glitch=false` with Squirtle for the glitchless
+Blastoise route).
 
 <!-- generated:backends -->
 Runs on: mGBA.
@@ -18,19 +19,7 @@ game's default name, and GREEN for the rival. 01.02-bedroom-save only closes wha
 the options again (the fork's return from SID Helper).
 
 <!-- generated:needs -->
-- 3 free party slots (joining: rattata in 05.01-cerulean-catch-rattata, oddish in 05.09-route24-catch-oddish, pidgey in 08.03-lavender-to-celadon)
-- a member knows cut (cut_tree)
-- a member knows fly (fly)
-- a member knows surf (surf)
-- a member knows strength (push_boulder)
-- the cascade badge (cut_tree)
-- the thunder badge (fly)
-- the soul badge (surf)
-- the rainbow badge (push_boulder)
-- money at least ¥5900 (all the purchases)
-- poke-ball at least x5 (capture)
-- rare-candy at least x1 (use_item)
-- nugget at least x4 (mart_sell)
+- no existing save (starts a new game from the title screen)
 <!-- /generated -->
 
 ## Running it
@@ -88,7 +77,6 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 05.06-route24-25-to-bill | Route 24 and 25 to Bill's Sea Cottage: Franklin, Kelsey, Nob and Haley |
 | 05.07-bills-cottage | Bill's Sea Cottage: the Cell Separator and the S.S. Ticket |
 | 05.08-route25-to-cerulean | Route 25's south path back to Cerulean's Pokemon Center |
-| 05.09-route24-catch-oddish | Route 24's grass: an Oddish for Cut, then the Center |
 | 05.10-cerulean-to-vermilion | The Cerulean Rocket, Route 5, the Underground Path and Route 6 to Vermilion's Pokemon Center: Jeff |
 | 06.01-ss-anne | The S.S. Anne: the rival, HM01 Cut from the Captain, back to Vermilion's Pokemon Center |
 | 06.02-vermilion-gym-puzzle | Vermilion Gym: Cut and Dig, the tree, Dwayne, Baily and Tucker, the trash cans |
@@ -161,7 +149,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: ccd7a32cde5f -->
+<!-- plans: 4f914a9d2658 -->
 <!-- /generated -->
 
 ## When it stops
@@ -186,7 +174,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 04.03-after-magikarp-save | at the start, Route4_PokemonCenter_1F |
 | 04.04-magikarp-to-box | at the start, Route4_PokemonCenter_1F |
 | 04.05-mt-moon-fossil | at the start, Route4_PokemonCenter_1F |
-| 04.06-mega-kick-to-cerulean | at the start, Route4 |
+| 04.06-mega-kick-to-cerulean | antidote at least x1 (heal_party); potion at least x1 (heal_party); at the start, Route4 |
 | 05.01-cerulean-catch-rattata | money at least ¥2500 (mart); at the start, CeruleanCity_PokemonCenter_1F |
 | 05.02-cerulean-grind-bite | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.02b-cerulean-gym-misty | at the start, CeruleanCity_PokemonCenter_1F |
@@ -197,7 +185,6 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 05.06-route24-25-to-bill | at the start, Route24 |
 | 05.07-bills-cottage | at the start, Route25_SeaCottage |
 | 05.08-route25-to-cerulean | at the start, Route25 |
-| 05.09-route24-catch-oddish | money at least ¥1400 (mart); at the start, CeruleanCity_PokemonCenter_1F |
 | 05.10-cerulean-to-vermilion | at the start, CeruleanCity_PokemonCenter_1F |
 | 06.01-ss-anne | money at least ¥13000 (mart); nugget at least x1 (mart_sell); at the start, VermilionCity_PokemonCenter_1F |
 | 06.02-vermilion-gym-puzzle | a member knows cut (cut_tree); the cascade badge (cut_tree); at the start, VermilionCity_PokemonCenter_1F |
@@ -212,7 +199,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 09.02-hideout-giovanni-silph-scope | escape-rope at least x1 (use_item); at the start, RocketHideout_B3F |
 | 09.03-celadon-mansion-tea-and-eevee | at the start, CeladonCity |
 | 09.04-eevee-gift-save | at the start, CeladonCity_Condominiums_RoofRoom |
-| 10.01-celadon-store-fly-to-lavender | pidgey in the party (teach); a member knows cut (cut_tree); a member knows fly (fly); the cascade badge (cut_tree); the thunder badge (fly); money at least ¥15600 (mart); nugget at least x1 (mart_sell); at the start, CeladonCity_Condominiums_RoofRoom |
+| 10.01-celadon-store-fly-to-lavender | pidgey in the party (teach); a member knows cut (cut_tree); a member knows fly (party_swap); the cascade badge (cut_tree); the thunder badge (fly); money at least ¥15600 (mart); nugget at least x1 (mart_sell); at the start, CeladonCity_Condominiums_RoofRoom |
 | 10.02-pokemon-tower-to-rival | at the start, LavenderTown_PokemonCenter_1F |
 | 10.03-pokemon-tower-rival | at the start, PokemonTower_2F |
 | 10.04-pokemon-tower-3f-to-5f | super-repel at least x1 (use_item); at the start, PokemonTower_2F |
@@ -273,9 +260,6 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 
 ## Known limits
 
-- Only part of the story is ported: the checkpoints between the listed ones need the Viridian shop,
-  teaching moves, the Mt. Moon fossil, the Nugget Bridge 10x farm (`05.04`), the Vermilion Gym's
-  trash cans, the fork's mart, grind and capture arguments, and the PC deposit of the gift.
 - A step into a trainer's line takes one tile and does not watch for the trainer: the fork steps
   up to three tiles until the trainer sees the player (`trainer_line`), or waits for a trainer who
   looks around (`trainer_wait`).

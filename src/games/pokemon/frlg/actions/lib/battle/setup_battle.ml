@@ -246,6 +246,7 @@ let run t event args =
   log
     (Printf.sprintf "Setup battle: goals spa=%d speed=%b acc=%d guard=%b." g.spa
        g.outspeed g.accuracy g.guard_accuracy);
+  Checkpoint_walks.ensure_party_moves_if_overworld t;
   let* script = script_for ~policy ~foes ~reserve t.party_moves in
   let fight = run_battle t policy ~budget ~foes ~reserve in
   let res =

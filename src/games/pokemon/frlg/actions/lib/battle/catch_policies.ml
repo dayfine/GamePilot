@@ -57,10 +57,9 @@ let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
   let hp_floor = default_hp_floor in
   let max_turns = max max_turns (turns_per_ball * max_balls) in
   {
+    CS.default_policy with
     status_setter =
       Some { slot = sleeper_slot; move_slot = spore_move; hp_floor };
-    setup = None;
-    heavy_chipper = None;
     false_swiper =
       Some
         {
@@ -71,22 +70,12 @@ let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
         };
     wall;
     ball_name;
-    fallback_ball = None;
     max_balls;
     foe_hp_target = default_foe_hp_target;
     foe_hp_rechip = default_foe_hp_rechip;
     reapply_status = true;
-    fallback_status_setter = None;
-    status_tries = None;
     max_turns;
     send_in_order;
-    heal_item = false;
-    medicines = [];
-    heal_reserve = None;
-    lasting_status_move = None;
-    revives = [];
-    status_cures = [];
-    chip_plan = None;
   }
 
 let phase1_policy ?(ball_name = default_ball_name)

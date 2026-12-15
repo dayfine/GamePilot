@@ -28,6 +28,8 @@ type game_steps = {
       (** {!Sv_readers.Map_fast_travel_icons.read} on a fresh frame of the map,
           less those by a Center's icon
           ({!Sv_readers.Map_fast_travel_icons.away_from_centres}). *)
+  read_map_window : unit -> Sv_readers.Gray_pgm.t option;
+      (** {!Sv_readers.Map_shift.read} on a fresh frame of the map. *)
   submit : Wire.command list -> unit;
   now : unit -> float;  (** The daemon's clock, ms. *)
   failed : string -> string -> Engine_run.Failure.cause;
@@ -97,8 +99,8 @@ val fly :
   (unit, Engine_run.Failure.cause) result
 (** Fast travel via the map (PokemonSV_AutoStoryTools.cpp,
     PokemonSV_WorldNavigation.cpp): map, tutorials, region, zoom, the route's
-    pulses, a snap onto the nearest icon of the route's flypoint kind
-    ({!Pokecenter_snap.run}, as the fork's fly picks), then the fly. *)
+    move ({!Map_pan.move}), a snap onto the nearest icon of the route's flypoint
+    kind ({!Pokecenter_snap.run}, as the fork's fly picks), then the fly. *)
 
 val fly_here : game_steps -> (unit, Engine_run.Failure.cause) result
 (** On the map, flies to the flypoint under the cursor ({!Fly_from_map.fly}): a

@@ -191,6 +191,7 @@ let fake_console ~start_deg ~battle_after_ms =
           ~log;
       read_pokecenter_icons = (fun () -> []);
       read_fast_travel_icons = (fun () -> []);
+      read_map_window = (fun () -> None);
       read_ride = (fun () -> None);
       read_orthworm = unexpected "Orthworm read";
       read_gym_icon = unexpected "Gym icon read";
@@ -211,6 +212,8 @@ let fake_console ~start_deg ~battle_after_ms =
           play cs ~stop:(fun screen ->
               stop { screen; t_ms = !clock; battle_slot = (frame ()).slot }));
       on_land = (fun ~map:_ _ -> None);
+      race_corridor =
+        (fun _ ~stop:_ -> assert_failure "unexpected race_corridor");
       now = (fun () -> !clock);
       log;
     }
@@ -237,13 +240,7 @@ let heading_before_cut = 90. -. (0.25 /. 0.117 /. 64. *. 1000.)
 
 let walk_piece ?(wild = Sv_rules.Walk_args.Fight (Some 0)) console =
   let walk : Sv_rules.Walk_args.t =
-    {
-      by = On_foot;
-      recenter = false;
-      wild;
-      path = Timed_sticks piece;
-      until = None;
-    }
+    { Sv_rules.Walk_args.default with wild; path = Timed_sticks piece }
   in
   WT.walk console.steps ~name:"w" ~from:(Sv_walk.Travel_change.Known On_foot)
     ~ends_on_foot:false walk

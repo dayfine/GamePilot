@@ -71,6 +71,9 @@ type game_steps = {
       (** The fast-travel icons away from the Centers on a fresh frame
           ({!Sv_readers.Map_fast_travel_icons}), while a fly to a fast-travel
           place puts the map's cursor on one. *)
+  read_map_window : unit -> Sv_readers.Gray_pgm.t option;
+      (** {!Sv_readers.Map_shift.read} on a fresh frame, while a fly moves the
+          map's cursor ({!Map_pan}). *)
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
       (** {!Sv_readers.Ride_indicator.read} on a fresh frame, while a travel
           change has the main menu open ({!Travel_change}). *)
@@ -113,6 +116,13 @@ type game_steps = {
       (** [race] with {!Sv_readers.Battle_menu}'s probes held for the batch, so
           [stop] sees each frame's battle menu and time: only timed sticks with
           a [wild_move] or a [wild] race it ({!Timed_sticks}). *)
+  race_corridor :
+    Wire.command list ->
+    stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->
+    bool;
+      (** [race] with {!Sv_readers.Minimap_corridor}'s probes held for the
+          batch, so [stop] sees each frame's corridor read: only the legs of a
+          walk with a ["stay_centred"] race it ({!Centre_watch}). *)
   on_land : map:string -> Stick_walk.Map_leg.point -> bool option;
       (** Whether [map]'s reference shows land at the point
           ({!Sv_readers.Map_ground}); [None] off the map or with no map. A

@@ -70,6 +70,7 @@ type until = Sv_rules.Walk_args.until =
   | Dialog_race of { mode : mode; stick : float * float }
   | Dialog_if_any
   | Enter_door
+  | Area_change
   | Talk_probe
   | Battle
   | Orthworm_in_sight
@@ -82,12 +83,17 @@ type until = Sv_rules.Walk_args.until =
 type wild = Sv_rules.Walk_args.wild = Fight of int option | Flee | Abort
 [@@deriving show]
 
+type stay_centred = Sv_rules.Walk_args.stay_centred = { max_ratio : float }
+[@@deriving show]
+
 type walk = Sv_rules.Walk_args.t = {
   by : travel;
   recenter : bool;
   path : path;
   until : until option;
   wild : wild;
+  stay_centred : stay_centred option;
+  steer : bool;
 }
 [@@deriving test_matcher, show]
 
@@ -193,6 +199,13 @@ type heal_rule = Heal_policy.Heal_rule.t = {
 }
 [@@deriving show]
 
+type transfer_zone = Sv_rules.Transfer_zone.t = private {
+  box : int;
+  row : int;
+  count : int;
+}
+[@@deriving show]
+
 type mart_buy = Sv_rules.Mart_order.buy = {
   row : int;
   item : string;
@@ -217,6 +230,10 @@ type party_slot = Sv_rules.Action.party_slot = {
 type action = Sv_rules.Action.t =
   | Opening_movie
   | Walk of walk
+  | Glide of
+      (Sv_rules.Glide.t
+      [@printer
+        fun fmt g -> Format.pp_print_string fmt (Sv_rules.Glide.to_string g)])
   | Press_button of { button : button; count : int; wait_ms : int }
   | Mash_button of { button : button; duration_ms : int; wait_ms : int }
   | Mash_until_overworld of {
@@ -265,6 +282,8 @@ type action = Sv_rules.Action.t =
       limit_ms : int;
     }
   | Mart of mart_order
+  | Box_deposit of transfer_zone
+  | Box_withdraw of transfer_zone
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -364,7 +383,9 @@ let nemona_walk _ =
              ~until:
                (is_some_and
                   (equal_to ~printer:show_until (Dialog Directional_spam_a)))
-             ~wild:(equal_to ~printer:show_wild (Fight None)))))
+             ~wild:(equal_to ~printer:show_wild (Fight None))
+             ~stay_centred:is_none
+             ~steer:(equal_to ~printer:string_of_bool false))))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
@@ -374,9 +395,8 @@ let test_dash_element =
                                        [0, 1, 0, 0, 300]]}|}
     (Walk
        {
+         Sv_rules.Walk_args.default with
          by = Ride;
-         recenter = false;
-         wild = Fight None;
          path =
            Timed_sticks
              [
@@ -397,8 +417,34 @@ let test_dash_element =
                  dash = false;
                };
              ];
-         until = None;
        })
+
+let stay_centred_cases =
+  [
+    "legs that stay centred"
+    >:: decodes_to "walk"
+          {|{"legs": [[90, 500]], "stay_centred": {"max_ratio": 0.6}}|}
+          (Walk
+             {
+               Sv_rules.Walk_args.default with
+               path = Legs [ { angle_deg = 90.; walk_ms = 500 } ];
+               stay_centred = Some { max_ratio = 0.6 };
+             });
+    "stay_centred needs legs"
+    >:: refused "walk"
+          {|{"route": [{"name": "a", "to": [1, 2]}], "map": "poco_path",
+             "stay_centred": {"max_ratio": 0.6}}|}
+          "\"stay_centred\" needs \"legs\".";
+    "stay_centred is not for an area change"
+    >:: refused "walk"
+          {|{"legs": [[90, 500]], "end": "area_change",
+             "stay_centred": {"max_ratio": 0.6}}|}
+          "\"stay_centred\" does not belong with \"end\": \"area_change\".";
+    "stay_centred's max_ratio above 0"
+    >:: refused "walk"
+          {|{"legs": [[90, 500]], "stay_centred": {"max_ratio": 0}}|}
+          "stay_centred.max_ratio must be a number above 0.";
+  ]
 
 let decode_cases =
   [
@@ -407,19 +453,14 @@ let decode_cases =
     >:: decodes_to "walk" {|{"legs": [[90, 500]]}|}
           (Walk
              {
-               by = On_foot;
-               recenter = false;
-               wild = Fight None;
+               Sv_rules.Walk_args.default with
                path = Legs [ { angle_deg = 90.; walk_ms = 500 } ];
-               until = None;
              });
     "the end with no mode: the stick only"
     >:: decodes_to "walk" {|{"legs": [[242.54, 7000]], "end": "dialog"}|}
           (Walk
              {
-               by = On_foot;
-               recenter = false;
-               wild = Fight None;
+               Sv_rules.Walk_args.default with
                path = Legs [ { angle_deg = 242.54; walk_ms = 7000 } ];
                until = Some (Dialog Directional);
              });
@@ -428,9 +469,7 @@ let decode_cases =
           {|{"legs": [[0, 0]], "end": "dialog", "mode": "directional"}|}
           (Walk
              {
-               by = On_foot;
-               recenter = false;
-               wild = Fight None;
+               Sv_rules.Walk_args.default with
                path = Legs [ { angle_deg = 0.; walk_ms = 0 } ];
                until = Some (Dialog Directional);
              });
@@ -444,9 +483,7 @@ let decode_cases =
              "end": "dialog"}|}
           (Walk
              {
-               by = On_foot;
-               recenter = false;
-               wild = Fight None;
+               Sv_rules.Walk_args.default with
                path =
                  Route
                    {
@@ -490,9 +527,8 @@ let decode_cases =
                         "confirm": true}]}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
-               wild = Fight None;
                path =
                  Route
                    {
@@ -513,7 +549,6 @@ let decode_cases =
                          };
                        ];
                    };
-               until = None;
              });
     "a steady waypoint on a ride decodes"
     >:: decodes_to "walk"
@@ -521,9 +556,8 @@ let decode_cases =
              "route": [{"name": "neck", "to": [530, 505], "steady": true}]}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
-               wild = Fight None;
                path =
                  Route
                    {
@@ -544,7 +578,6 @@ let decode_cases =
                          };
                        ];
                    };
-               until = None;
              });
     "an aim waypoint decodes"
     >:: decodes_to "walk"
@@ -553,9 +586,8 @@ let decode_cases =
                         "confirm": true}]}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
-               wild = Fight None;
                path =
                  Route
                    {
@@ -576,11 +608,10 @@ let decode_cases =
                          };
                        ];
                    };
-               until = None;
              });
     "a steady waypoint on foot refused"
     >:: refused "walk"
-          {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "steady": true}]}|}
+          {|{"map": "poco_path", "route": [{"name": "a", "to": [1, 2], "steady": true}]}|}
           "\"steady\" waypoints belong with by \"ride\".";
     "a steady waypoint on a dash refused"
     >:: refused "walk"
@@ -589,17 +620,17 @@ let decode_cases =
           "\"steady\" waypoints belong with by \"ride\".";
     "an aim waypoint on foot refused"
     >:: refused "walk"
-          {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "aim": true}]}|}
+          {|{"map": "poco_path", "route": [{"name": "a", "to": [1, 2], "aim": true}]}|}
           "\"aim\" waypoints belong with by \"ride\".";
     "a repeated name in a route with a confirm waypoint refused"
     >:: refused "walk"
-          {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "confirm": true},
+          {|{"map": "poco_path", "route": [{"name": "a", "to": [1, 2], "confirm": true},
                                    {"name": "a", "to": [3, 4]}]}|}
           "route names a twice; a route with a confirm or aim waypoint names \
            each waypoint once.";
     "a waypoint's unknown field refused"
     >:: refused "walk"
-          {|{"map": "m", "route": [{"name": "a", "to": [1, 2], "stop": 1}]}|}
+          {|{"map": "poco_path", "route": [{"name": "a", "to": [1, 2], "stop": 1}]}|}
           "route[0].stop is not a waypoint field (name, to, radius, confirm, \
            steady, aim).";
     "route without map refused"
@@ -611,9 +642,8 @@ let decode_cases =
              "route": [{"name": "west_gate", "to": [1228, 175]}]}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
-               wild = Fight None;
                path =
                  Route
                    {
@@ -634,7 +664,6 @@ let decode_cases =
                          };
                        ];
                    };
-               until = None;
              });
     "a route by dash decodes"
     >:: decodes_to "walk"
@@ -642,9 +671,8 @@ let decode_cases =
              "route": [{"name": "a", "to": [1, 2]}]}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride_dash;
-               recenter = false;
-               wild = Fight None;
                path =
                  Route
                    {
@@ -665,7 +693,6 @@ let decode_cases =
                          };
                        ];
                    };
-               until = None;
              });
     "a ride's dash_from_px decodes"
     >:: decodes_to "walk"
@@ -673,8 +700,8 @@ let decode_cases =
              "route": [{"name": "a", "to": [1, 2]}]}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
                path =
                  Route
                    {
@@ -695,8 +722,6 @@ let decode_cases =
                          };
                        ];
                    };
-               until = None;
-               wild = Fight None;
              });
     "dash_from_px by dash refused"
     >:: refused "walk"
@@ -721,11 +746,9 @@ let decode_cases =
     >:: decodes_to "walk" {|{"by": "dash", "legs": [[90, 3000]]}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride_dash;
-               recenter = false;
-               wild = Fight None;
                path = Legs [ { angle_deg = 90.; walk_ms = 3000 } ];
-               until = None;
              });
     "sticks by dash refused"
     >:: refused "walk" {|{"by": "dash", "sticks": [["forward", 500]]}|}
@@ -755,19 +778,30 @@ let decode_cases =
           {|{"by": "ride", "legs": [[0.0, 3000]], "end": "enter_door"}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
-               wild = Fight None;
                path = Legs [ { angle_deg = 0.; walk_ms = 3000 } ];
                until = Some Enter_door;
              });
+    "a ride's legs, then an area change"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "legs": [[0.0, 7500]], "end": "area_change"}|}
+          (Walk
+             {
+               Sv_rules.Walk_args.default with
+               by = Ride;
+               path = Legs [ { angle_deg = 0.; walk_ms = 7500 } ];
+               until = Some Area_change;
+             });
+    "an area change after a route refused"
+    >:: refused "walk"
+          {|{"map": "poco_path", "route": [{"name": "a", "to": [1, 2]}], "end": "area_change"}|}
+          "\"end\": \"area_change\" needs \"legs\".";
     "legs on foot, then a talk probe"
     >:: decodes_to "walk" {|{"legs": [[225.0, 300]], "end": "talk_probe"}|}
           (Walk
              {
-               by = On_foot;
-               recenter = false;
-               wild = Fight None;
+               Sv_rules.Walk_args.default with
                path = Legs [ { angle_deg = 225.; walk_ms = 300 } ];
                until = Some Talk_probe;
              });
@@ -776,9 +810,8 @@ let decode_cases =
           {|{"by": "ride", "legs": [[10.0, 100]], "end": "orthworm_in_sight"}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
-               wild = Fight None;
                path = Legs [ { angle_deg = 10.; walk_ms = 100 } ];
                until = Some Orthworm_in_sight;
              });
@@ -791,9 +824,8 @@ let decode_cases =
           {|{"by": "ride", "legs": [[90.0, 1000]], "end": "titan_battle"}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
-               wild = Fight None;
                path = Legs [ { angle_deg = 90.; walk_ms = 1000 } ];
                until = Some Titan_battle;
              });
@@ -802,9 +834,8 @@ let decode_cases =
           {|{"by": "ride", "legs": [[90.0, 1000]], "end": "objective_marker_shown"}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
-               wild = Fight None;
                path = Legs [ { angle_deg = 90.; walk_ms = 1000 } ];
                until = Some Objective_marker_shown;
              });
@@ -813,9 +844,8 @@ let decode_cases =
           {|{"by": "ride", "legs": [[90.0, 1000]], "end": "objective_marker_near"}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
-               wild = Fight None;
                path = Legs [ { angle_deg = 90.; walk_ms = 1000 } ];
                until = Some Objective_marker_near;
              });
@@ -828,9 +858,7 @@ let decode_cases =
     >:: decodes_to "walk" {|{"legs": [[287.0, 300]], "end": "gym_icon_door"}|}
           (Walk
              {
-               by = On_foot;
-               recenter = false;
-               wild = Fight None;
+               Sv_rules.Walk_args.default with
                path = Legs [ { angle_deg = 287.; walk_ms = 300 } ];
                until = Some (Gym_icon_door { aim_offset_px = (0., 0.) });
              });
@@ -839,9 +867,7 @@ let decode_cases =
           {|{"legs": [], "end": "gym_icon_door", "aim_offset_px": [-9, -7.5]}|}
           (Walk
              {
-               by = On_foot;
-               recenter = false;
-               wild = Fight None;
+               Sv_rules.Walk_args.default with
                path = Legs [];
                until = Some (Gym_icon_door { aim_offset_px = (-9., -7.5) });
              });
@@ -865,9 +891,8 @@ let decode_cases =
     >:: decodes_to "walk" {|{"by": "ride", "sticks": [["forward", 500]]}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
-               wild = Fight None;
                path =
                  Sticks
                    [
@@ -880,18 +905,16 @@ let decode_cases =
                        dash = false;
                      };
                    ];
-               until = None;
              });
     "by ride, recentered with L first"
     >:: decodes_to "walk"
           {|{"by": "ride", "recenter": true, "legs": [[48.0, 2700]]}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
                recenter = true;
-               wild = Fight None;
                path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
-               until = None;
              });
     "a recenter that is not a bool refused"
     >:: refused "walk" {|{"recenter": "yes", "legs": [[0, 500]]}|}
@@ -901,11 +924,10 @@ let decode_cases =
           {|{"by": "ride", "wild_move": 1, "legs": [[48.0, 2700]]}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
                wild = Fight (Some 1);
                path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
-               until = None;
              });
     "a wild_move past the 4 move slots refused"
     >:: refused "walk" {|{"wild_move": 4, "legs": [[0, 500]]}|}
@@ -918,22 +940,20 @@ let decode_cases =
           {|{"by": "ride", "wild": "flee", "legs": [[48.0, 2700]]}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
                wild = Flee;
                path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
-               until = None;
              });
     "a walk that fails on a wild battle after running"
     >:: decodes_to "walk"
           {|{"by": "ride", "wild": "abort", "legs": [[48.0, 2700]]}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
                wild = Abort;
                path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
-               until = None;
              });
     "a wild abort and a wild_move together refused"
     >:: refused "walk" {|{"wild": "abort", "wild_move": 1, "legs": [[0, 500]]}|}
@@ -954,11 +974,8 @@ let decode_cases =
     >:: decodes_to "walk" {|{"by": "on_foot", "legs": [[0, 500]]}|}
           (Walk
              {
-               by = On_foot;
-               recenter = false;
-               wild = Fight None;
+               Sv_rules.Walk_args.default with
                path = Legs [ { angle_deg = 0.; walk_ms = 500 } ];
-               until = None;
              });
     "a ride to a dialog refused"
     >:: refused "walk" {|{"by": "ride", "legs": [[0, 500]], "end": "dialog"}|}
@@ -973,16 +990,15 @@ let decode_cases =
     "an end other than a dialog"
     >:: refused "walk" {|{"legs": [[0, 0]], "end": "fade_white"}|}
           "end must be \"dialog\", \"dialog_race\", \"dialog_if_any\", \
-           \"enter_door\", \"talk_probe\", \"battle\", \"orthworm_in_sight\", \
-           \"titan_battle\", \"objective_marker_shown\", \
-           \"objective_marker_near\", or \"gym_icon_door\".";
+           \"enter_door\", \"area_change\", \"talk_probe\", \"battle\", \
+           \"orthworm_in_sight\", \"titan_battle\", \
+           \"objective_marker_shown\", \"objective_marker_near\", or \
+           \"gym_icon_door\".";
     "dialog_race with default stick"
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
           (Walk
              {
-               by = On_foot;
-               recenter = false;
-               wild = Fight None;
+               Sv_rules.Walk_args.default with
                path = Legs [];
                until =
                  Some (Dialog_race { mode = Directional; stick = (0., 1.) });
@@ -992,9 +1008,7 @@ let decode_cases =
           {|{"legs": [], "end": "dialog_race", "stick": [0, -1]}|}
           (Walk
              {
-               by = On_foot;
-               recenter = false;
-               wild = Fight None;
+               Sv_rules.Walk_args.default with
                path = Legs [];
                until =
                  Some (Dialog_race { mode = Directional; stick = (0., -1.) });
@@ -1018,9 +1032,7 @@ let decode_cases =
     >:: decodes_to "walk" {|{"timed_sticks": [[0, 1, 2412], [0, 0, 3612]]}|}
           (Walk
              {
-               by = On_foot;
-               recenter = false;
-               wild = Fight None;
+               Sv_rules.Walk_args.default with
                path =
                  Timed_sticks
                    [
@@ -1041,16 +1053,13 @@ let decode_cases =
                        dash = false;
                      };
                    ];
-               until = None;
              });
     "timed sticks with the right stick: [lx, ly, rx, ry, ms]"
     >:: decodes_to "walk"
           {|{"timed_sticks": [[0, 1, -0.5, 0.25, 120], [1, 0, 300]]}|}
           (Walk
              {
-               by = On_foot;
-               recenter = false;
-               wild = Fight None;
+               Sv_rules.Walk_args.default with
                path =
                  Timed_sticks
                    [
@@ -1071,7 +1080,6 @@ let decode_cases =
                        dash = false;
                      };
                    ];
-               until = None;
              });
     "a right stick tilt past 1 refused"
     >:: refused "walk" {|{"timed_sticks": [[0, 1, 0, 1.5, 120]]}|}
@@ -1086,9 +1094,7 @@ let decode_cases =
     >:: decodes_to "walk" {|{"sticks": [[-1, 0, 3200], [0, -1, 2400]]}|}
           (Walk
              {
-               by = On_foot;
-               recenter = false;
-               wild = Fight None;
+               Sv_rules.Walk_args.default with
                path =
                  Sticks
                    [
@@ -1109,7 +1115,6 @@ let decode_cases =
                        dash = false;
                      };
                    ];
-               until = None;
              });
     "sticks by named direction, beside a diagonal"
     >:: decodes_to "walk"
@@ -1117,9 +1122,7 @@ let decode_cases =
                         ["right", 400], [0.5, 0.5, 600]]}|}
           (Walk
              {
-               by = On_foot;
-               recenter = false;
-               wild = Fight None;
+               Sv_rules.Walk_args.default with
                path =
                  Sticks
                    [
@@ -1164,7 +1167,6 @@ let decode_cases =
                        dash = false;
                      };
                    ];
-               until = None;
              });
     "a timed stick move's 6th element \"dash\" clicks the left stick"
     >:: test_dash_element;
@@ -1173,9 +1175,8 @@ let decode_cases =
           {|{"by": "ride", "sticks": [["forward", 1600, "jump"]]}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
-               wild = Fight None;
                path =
                  Sticks
                    [
@@ -1188,7 +1189,6 @@ let decode_cases =
                        dash = false;
                      };
                    ];
-               until = None;
              });
     "sticks by camera-relative degrees, the shared stick leg"
     >:: decodes_to "walk"
@@ -1196,9 +1196,7 @@ let decode_cases =
                         [60, 4000], [0, 1600, "jump"]]}|}
           (Walk
              {
-               by = On_foot;
-               recenter = false;
-               wild = Fight None;
+               Sv_rules.Walk_args.default with
                path =
                  Sticks
                    (List.map
@@ -1220,7 +1218,6 @@ let decode_cases =
                         (60., 4000, false);
                         (0., 1600, true);
                       ]);
-               until = None;
              });
     ( "degree sticks tilt as named directions and 60 degrees" >:: fun _ ->
       assert_that
@@ -1664,9 +1661,7 @@ let catch_tutorial_plan _ =
             Own
               (Walk
                  {
-                   by = On_foot;
-                   recenter = false;
-                   wild = Fight None;
+                   Sv_rules.Walk_args.default with
                    path =
                      Legs
                        [
@@ -1689,9 +1684,7 @@ let enter_door_case =
   >:: decodes_to "walk" {|{"legs": [[195.0, 0]], "end": "enter_door"}|}
         (Walk
            {
-             by = On_foot;
-             recenter = false;
-             wild = Fight None;
+             Sv_rules.Walk_args.default with
              path = Legs [ { angle_deg = 195.0; walk_ms = 0 } ];
              until = Some Enter_door;
            })
@@ -1702,9 +1695,7 @@ let gym_icon_door_text_case =
   assert_that
     (Sv_rules.Walk_args.to_string
        {
-         by = On_foot;
-         recenter = false;
-         wild = Fight None;
+         Sv_rules.Walk_args.default with
          path = Legs [];
          until = Some (Gym_icon_door { aim_offset_px = (-9., -5.5) });
        })
@@ -1718,9 +1709,8 @@ let battle_cases =
              "route": [{"name": "summit", "to": [10, 20]}]}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
-               wild = Fight None;
                path =
                  Route
                    {
@@ -1749,9 +1739,8 @@ let battle_cases =
              "route": [{"name": "road", "to": [622, 914]}]}|}
           (Walk
              {
+               Sv_rules.Walk_args.default with
                by = Ride;
-               recenter = false;
-               wild = Fight None;
                path =
                  Route
                    {
@@ -1772,7 +1761,6 @@ let battle_cases =
                          };
                        ];
                    };
-               until = None;
              });
     "a start that is not a point refused"
     >:: refused "walk"
@@ -1851,7 +1839,7 @@ let battle_cases =
           "\"end\": \"battle\" needs a \"route\".";
     "a mode with a battle refused"
     >:: refused "walk"
-          {|{"map": "m", "route": [{"name": "a", "to": [1, 2]}],
+          {|{"map": "poco_path", "route": [{"name": "a", "to": [1, 2]}],
              "end": "battle", "mode": "directional"}|}
           "mode and stick do not belong with \"end\": \"battle\".";
   ]
@@ -1976,6 +1964,9 @@ let barrage_cases =
           "end_wait_ms must be a non-negative integer.";
   ]
 
+let box_zone ~box ~row count =
+  Result.get_ok (Sv_rules.Transfer_zone.make ~box ~row ~count)
+
 let remember_cases =
   [
     "lead with the member whose moves show these types"
@@ -2006,6 +1997,20 @@ let remember_cases =
     "party_check: a slot past the party refused"
     >:: refused "party_check" {|{"slots": [{"slot": 7, "moves": ["fire"]}]}|}
           "slots[0].slot must be a party slot from 1 to 6.";
+    "box_deposit: the default zone, box 31's top row"
+    >:: decodes_to "box_deposit" {|{"count": 5}|}
+          (Box_deposit (box_zone ~box:31 ~row:0 5));
+    "box_withdraw: a zone of the plan's own"
+    >:: decodes_to "box_withdraw" {|{"count": 3, "box": 2, "row": 4}|}
+          (Box_withdraw (box_zone ~box:2 ~row:4 3));
+    "box_deposit: a count past the row refused"
+    >:: refused "box_deposit" {|{"count": 7}|}
+          "transfer zone: 7 slots is not 1 to 6.";
+    "box_withdraw: box 33 refused"
+    >:: refused "box_withdraw" {|{"count": 5, "box": 33}|}
+          "transfer zone: box 33 is not 1 to 32.";
+    "box_withdraw: no count refused"
+    >:: refused "box_withdraw" {|{"box": 31}|} "count is missing.";
     "party_check: a slot listed twice refused"
     >:: refused "party_check"
           {|{"slots": [{"slot": 1, "moves": ["fire"]},
@@ -2154,9 +2159,7 @@ let dialog_if_any_cases =
              "route": [{"name": "a", "to": [1, 2], "confirm": true}]}|}
           (Walk
              {
-               by = On_foot;
-               recenter = false;
-               wild = Fight None;
+               Sv_rules.Walk_args.default with
                path =
                  Route
                    {
@@ -2208,9 +2211,9 @@ let dialog_if_any_cases =
 let () =
   run_test_tt_main
     ("SV plan format"
-    >::: decode_cases @ dialog_if_any_cases @ battle_cases @ titan_cases
-         @ barrage_cases @ remember_cases @ white_triangle_cases @ prompt_cases
-         @ refusing_choice_cases
+    >::: decode_cases @ stay_centred_cases @ dialog_if_any_cases @ battle_cases
+         @ titan_cases @ barrage_cases @ remember_cases @ white_triangle_cases
+         @ prompt_cases @ refusing_choice_cases
          @ [
              enter_door_case;
              gym_icon_door_text_case;

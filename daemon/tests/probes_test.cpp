@@ -688,6 +688,45 @@ void check_motion_flow() {
       R"({"jsonrpc":"2.0","id":1,"method":"subscribe","params":{"probes":[{"id":"bad","kind":"core.color_stats@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"latest","scale":0.25}]}})");
 }
 
+// Dynamic resize/crop (ViewBackend): ensure_probe_mapped remaps probes when
+// frame dimensions shrink (preventing cv::Exception) or grow (keeping coords
+// aligned).
+void check_remap_on_resize() {
+  ProbeSpec spec;
+  spec.id = "br";
+  spec.kind = "core.color_stats@1";
+  spec.box = Box{0.5, 0.5, 0.5, 0.5};
+  TemplateStore templates;
+  Viewport vp{Box{0, 0, 1, 1}, 1920, 1080};
+  FrameProbe probe = map_probe(spec, templates, vp, 1920, 1080);
+
+  // Shrink to 960x540 with green bottom-right quadrant (BGR = 0, 200, 0).
+  cv::Mat small(540, 960, CV_8UC3, cv::Scalar(0, 0, 0));
+  small(cv::Rect(480, 270, 480, 270)).setTo(cv::Scalar(0, 200, 0));
+  Viewport small_vp{Box{0, 0, 1, 1}, 960, 540};
+  CHECK(ensure_probe_mapped(probe, templates, small_vp, small));
+  CHECK(probe.pixels == cv::Rect(480, 270, 480, 270));
+  const auto r1 = evaluate_probe(probe, small);
+  CHECK(r1.has_value());
+  if (r1) {
+    const auto* stats = std::get_if<ColorStats>(&*r1);
+    CHECK(stats != nullptr && stats->mean[1] > 199.0 && stats->mean[0] < 1.0);
+  }
+
+  // Grow to 1280x720 with red bottom-right quadrant (BGR = 0, 0, 220).
+  cv::Mat grown(720, 1280, CV_8UC3, cv::Scalar(0, 0, 0));
+  grown(cv::Rect(640, 360, 640, 360)).setTo(cv::Scalar(0, 0, 220));
+  Viewport grown_vp{Box{0, 0, 1, 1}, 1280, 720};
+  CHECK(ensure_probe_mapped(probe, templates, grown_vp, grown));
+  CHECK(probe.pixels == cv::Rect(640, 360, 640, 360));
+  const auto r2 = evaluate_probe(probe, grown);
+  CHECK(r2.has_value());
+  if (r2) {
+    const auto* stats = std::get_if<ColorStats>(&*r2);
+    CHECK(stats != nullptr && stats->mean[0] > 219.0 && stats->mean[1] < 1.0);
+  }
+}
+
 }  // namespace
 
 int main() {
@@ -703,6 +742,7 @@ int main() {
   check_base64();
   check_gray_pixels();
   check_motion_flow();
+  check_remap_on_resize();
   check_schedule();
   return TEST_RESULT();
 }

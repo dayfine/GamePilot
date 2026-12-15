@@ -1,11 +1,11 @@
-(** The ACE trigger (frlg.ace's 02-trigger, docs/design/FRLG-ACE-Execution.md):
-    from the overworld facing a Pokémon Center's PC, MOVE POKéMON, a partner
-    (any Pokémon) put in Box 3 slot 2 if that slot is empty, then the two swaps
-    that run the box names' code, and a check that the game still answers. The
-    presses follow pret pokefirered ([ce6406d]). New, not in the fork, which has
-    no ACE. Box 3 is told by its title ({!Frlg_text.Box_title}), the code's name
-    for it; the partner's species is never read: the swap needs a Pokémon there,
-    not a given one. *)
+(** The ACE trigger (frlg.ace's 02-trigger,
+    docs/design/frlg/FRLG-ACE-Execution.md): from the overworld facing a Pokémon
+    Center's PC, MOVE POKéMON, a partner (any Pokémon) put in Box 3 slot 2 if
+    that slot is empty, then the two swaps that run the box names' code, and a
+    check that the game still answers. The presses follow pret pokefirered
+    ([ce6406d]). New, not in the fork, which has no ACE. Box 3 is told by its
+    title ({!Frlg_text.Box_title}), the code's name for it; the partner's
+    species is never read: the swap needs a Pokémon there, not a given one. *)
 
 type trigger = {
   box3_title : string;  (** Box 3's name: 0x0351 in slot 1. *)

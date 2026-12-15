@@ -1,0 +1,98 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own: the user's fifth hand drive of the route through padbridge on console A (Scarlet, 2026-12-13); headings off its minimaps, times off its wire log",
+    "notes": "From anywhere on the tower's top: step west off the parapet to mount, ride east against it and glide east into the valley, then ride onto the Pokecenter's pad and register it."
+  },
+  "checkpoint": {
+    "id": "15.04-glide-to-area-one-center",
+    "title": "Glide from the watchtower's top to North Province (Area One)'s Pokecenter",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a battle that began as the save loaded is fought first",
+        "args": {}
+      },
+      {
+        "id": "step_back",
+        "kind": "walk",
+        "why": "by the parapet the game refuses Koraidon: a step west, away from the east parapet, from wherever on the top the player stands; steered from one camera read, no turn; the top's Revavroom and Varoom (Steel/Poison) are fought with Liquidation, slot 2, as Play Rough barely hurts them",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [275, 500]
+          ],
+          "steer": true,
+          "wild_move": 2
+        }
+      },
+      {
+        "id": "mount",
+        "kind": "press_button",
+        "why": "Koraidon away from the parapet",
+        "args": {
+          "button": "Plus",
+          "count": 1,
+          "wait_ms": 1500
+        }
+      },
+      {
+        "id": "ride_to_parapet",
+        "kind": "walk",
+        "why": "east against the parapet from anywhere on the top (its width is under 1.5 s of riding), where the drive's jump started; steered, no turn; the top's Revavroom and Varoom (Steel/Poison) are fought with Liquidation, slot 2, as Play Rough barely hurts them",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [95, 1500]
+          ],
+          "steer": true,
+          "wild_move": 2
+        }
+      },
+      {
+        "id": "tower_glide",
+        "kind": "glide",
+        "why": "the drive's glide (691.9-706.2 s): camera 88, stick 7 deg right, 14.3 s; the glider opens late (1.06 s) to clear the parapet",
+        "args": {
+          "face": 95,
+          "open_ms": 1156,
+          "total_ms": 14372
+        }
+      },
+      {
+        "id": "clear_after_landing",
+        "kind": "ensure_overworld",
+        "why": "a wild battle met as the glide lands is ended before the ride",
+        "args": {}
+      },
+      {
+        "id": "ride_to_pad",
+        "kind": "walk",
+        "why": "onto the Pokecenter's pad at (984, 342) by the minimap",
+        "args": {
+          "map": "north_province_one_two",
+          "by": "ride",
+          "wild": "flee",
+          "route": [
+            {
+              "name": "pad",
+              "to": [984, 342],
+              "radius": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "register_flypoint",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "registers the Pokecenter's flypoint and checks the player is at it",
+        "args": {}
+      }
+    ]
+  }
+}

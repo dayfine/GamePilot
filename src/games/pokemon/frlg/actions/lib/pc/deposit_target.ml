@@ -44,6 +44,20 @@ let slot names species = function
   | Living_dex | Living_dex_if_free ->
       Option.to_result ~none:(no_slot species) (P.living_dex_slot names species)
 
+let by_species (t : Pc_deposit_steps.target) =
+  Pc_deposit_steps.by_species t.species
+
+(* Nothing held (the slot read held, or the species has none): the same
+   members. SHIFT refused: Party_to_box put the member back as the party's
+   last, the one a deposit by species takes. *)
+let fallback to_ targets (cause : Pokemon_engine.Failure.cause) =
+  match (to_, cause.code) with
+  | Living_dex_if_free, ("deposit_slot_occupied" | "no_living_dex_slot") ->
+      Some targets
+  | Living_dex_if_free, "move_slot_occupied" ->
+      Some (List.map by_species targets)
+  | _ -> None
+
 let suffix = function
   | None -> ""
   | Some (Slot s) -> Printf.sprintf ", to Box %d pos %d" s.box (s.pos + 1)

@@ -14,7 +14,9 @@ let decodes_valid_steps _ =
   let args =
     obj_of
       {|{"steps": [{"direction": "north", "tiles": 1, "warp": true},
-                   {"direction": "east", "tiles": 2}]}|}
+                   {"direction": "east", "tiles": 2},
+                   {"direction": "south", "tiles": 1, "warp": true,
+                    "warp_settle_ms": 2500}]}|}
   in
   match Scripted_walk.steps_of_args args with
   | Error (c : Pokemon_engine.Failure.cause) -> assert_failure c.detail
@@ -22,8 +24,24 @@ let decodes_valid_steps _ =
       assert_that steps
         (equal_to
            [
-             { Scripted_walk.direction = North; tiles = 1; warp = true };
-             { direction = East; tiles = 2; warp = false };
+             {
+               Scripted_walk.direction = North;
+               tiles = 1;
+               warp = true;
+               warp_settle_ms = 1500;
+             };
+             {
+               direction = East;
+               tiles = 2;
+               warp = false;
+               warp_settle_ms = 1500;
+             };
+             {
+               direction = South;
+               tiles = 1;
+               warp = true;
+               warp_settle_ms = 2500;
+             };
            ])
 
 let rejects_empty_steps _ =
@@ -39,17 +57,17 @@ let walks_turns_taps_and_warps _ =
     {
       turn = (fun d -> add ("turn " ^ Grid_geometry.Direction.name d));
       walk_tile = (fun d -> add ("tile " ^ Grid_geometry.Direction.name d));
-      wait_warp = (fun () -> add "wait_warp");
+      wait_warp = (fun ms -> add (Printf.sprintf "wait_warp %d" ms));
     }
   in
   Scripted_walk.walk ~log:ignore fake_game_steps ~facing:(Some North)
     [
-      { direction = North; tiles = 1; warp = true };
-      { direction = East; tiles = 2; warp = false };
+      { direction = North; tiles = 1; warp = true; warp_settle_ms = 2500 };
+      { direction = East; tiles = 2; warp = false; warp_settle_ms = 1500 };
     ];
   assert_that (List.rev !events)
     (equal_to
-       [ "tile north"; "wait_warp"; "turn east"; "tile east"; "tile east" ])
+       [ "tile north"; "wait_warp 2500"; "turn east"; "tile east"; "tile east" ])
 
 let () =
   run_test_tt_main

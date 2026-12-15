@@ -1,0 +1,108 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "GamePilot's own: the user's fifth hand drive of the route through padbridge on console A (Scarlet, 2026-12-13); headings off its minimaps, times off its wire log",
+    "notes": "From the ridge corner where 15.02 saves: glide to the high point, glide on to the watchtower's foot, register its flypoint and fly onto it to fix the start of the climb, then walk to the ladder and climb to the top."
+  },
+  "checkpoint": {
+    "id": "15.03-to-glaseado-watchtower-top",
+    "title": "From the ridge corner by glides to the top of Glaseado Mountain Watchtower",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a battle that began as the save loaded is fought first",
+        "args": {}
+      },
+      {
+        "id": "check_corner",
+        "kind": "walk",
+        "why": "Read the minimap at the corner (371, 465) before the glide: on the spot it reads once and stays; a few steps off (a flee or a battle, 14 px on the console) it walks back, fighting any wild battle on the way.",
+        "args": {
+          "map": "north_province_one_two",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "corner",
+              "to": [371, 465],
+              "radius": 4
+            }
+          ],
+          "wild_move": 0
+        }
+      },
+      {
+        "id": "corner_glide",
+        "kind": "glide",
+        "why": "Corner (375, 465) to high point (570, 376) is a 66 deg track: face 61 tracked 54 deg (landed (560, 330)), face 72 tracked 74 deg (landed (590, 404), 12-14), so face 67.",
+        "args": {
+          "face": 67,
+          "open_ms": 739,
+          "total_ms": 18755
+        }
+      },
+      {
+        "id": "clear_after_corner_glide",
+        "kind": "ensure_overworld",
+        "why": "a wild battle met as the glide lands is ended before the step",
+        "args": {}
+      },
+      {
+        "id": "high_point_glide",
+        "kind": "glide",
+        "why": "the drive's glide (486.3-503.5 s): camera 72, stick straight on, 17.2 s",
+        "args": {
+          "face": 72,
+          "open_ms": 740,
+          "total_ms": 17284
+        }
+      },
+      {
+        "id": "clear_after_tower_glide",
+        "kind": "ensure_overworld",
+        "why": "a wild battle at the tower's foot (an Azumarill in the drive, fled) is ended before the fly",
+        "args": {}
+      },
+      {
+        "id": "register_tower",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "registers the tower's feather flypoint and flies onto it: the landing is the climb's fixed start, wherever the glide or a battle left the player",
+        "args": {}
+      },
+      {
+        "id": "clear_after_tower_fly",
+        "kind": "ensure_overworld",
+        "why": "a wild battle by the flypoint (a Marill on the console, 12-14) is fought before the ladder walk; it starts where the player stands, so the walk's start holds"
+      },
+      {
+        "id": "walk_to_ladder",
+        "kind": "walk",
+        "why": "From the fly's landing (camera 90 each time on the console, 12-14), bisected by hand: 23 deg left of the camera for 1.4 s ends at the wall in front of the ladder (19 ends right of it, 28 left), then straight in grabs it; plain sticks, fired at once; a wild battle on the way is fought with move 0 and the pushes resume",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [-0.39, 0.92, 1400],
+            [0, 1, 1200]
+          ],
+          "wild_move": 0
+        }
+      },
+      {
+        "id": "climb",
+        "kind": "walk",
+        "why": "up the ladder (593.7-605.1 s) onto the top; the top's Revavroom and Varoom (Steel/Poison) are fought with Liquidation, slot 2, as Play Rough barely hurts them",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [0, 1, 11400]
+          ],
+          "wild_move": 2
+        }
+      }
+    ]
+  }
+}

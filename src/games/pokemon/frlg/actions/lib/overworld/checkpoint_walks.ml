@@ -169,9 +169,25 @@ let early_pallet_map = function
       true
   | _ -> false
 
+let log_move_read_error t (cause : Failure.cause) =
+  t.config.log
+    (Printf.sprintf
+       "Party: could not read moves (%s: %s); falling back to slot order."
+       cause.code cause.detail)
+
 let ensure_party_moves t =
   if t.party_moves = None && not (early_pallet_map (map_now t)) then
-    ignore (party_for ~needs_moves:true t)
+    Result.iter_error (log_move_read_error t) (party_for ~needs_moves:true t)
+
+let in_quiet_overworld () =
+  match Effects.read () with
+  | None -> false
+  | Some m ->
+      let f = Frlg_readers.Screen_facts.of_measurements m in
+      f.fade = Screen_state.Fade.No_fade && (not f.battle) && not f.dialog
+
+let ensure_party_moves_if_overworld t =
+  if t.party_moves = None && in_quiet_overworld () then ensure_party_moves t
 
 let trainer_line_max_tiles = 4
 let trainer_line_watch_ms = 2500

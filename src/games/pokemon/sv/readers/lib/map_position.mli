@@ -1,6 +1,6 @@
 (** Reader: the player's position on a north-up reference map, read from the map
     app (Y) in its fixed view at closest zoom (one ZR), where the cursor opens
-    on the player (docs/design/SV-Walk-Compass-And-Map-Check.md).
+    on the player (docs/design/sv/SV-Walk-Compass-And-Map-Check.md).
 
     Not in the fork: Programs/AutoStory/PokemonSV_AutoStoryTools.cpp only checks
     whether the cursor sits on a Pokémon Center. *)

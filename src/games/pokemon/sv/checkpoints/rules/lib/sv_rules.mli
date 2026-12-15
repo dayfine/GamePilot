@@ -21,6 +21,12 @@ module Remember_move = Remember_move
 module Mart_order = Mart_order
 (** {!Mart_order}: what a Pokémon Center's shop counter is to sell. *)
 
+module Glide = Glide
+(** {!Glide}: one glide's turn, jump, glider press and forward hold. *)
+
+module Transfer_zone = Transfer_zone
+(** {!Transfer_zone}: the box slots a team crosses through to and from HOME. *)
+
 (** Where the player stands: a zone ({!Engine_rules.Zone_pose}). *)
 module Pose :
   Engine_rules.POSE
@@ -97,6 +103,9 @@ module Action : sig
     | Walk of Walk_args.t
         (** A plan's [walk]: camera turns and timed walks, waypoint route, or
             indoor stick moves, then optionally until a dialog box. *)
+    | Glide of Glide.t
+        (** A plan's [glide]: turn to a heading, jump off a ledge on the ride
+            and open the glider ({!Glide.walks}); a wild battle fails it. *)
     | Press_button of { button : button; count : int; wait_ms : int }
         (** A plan's [press_button]: press [button] [count] times with [wait_ms]
             cooldown after each press. *)
@@ -217,6 +226,14 @@ module Action : sig
             {!Mart_order.t}'s lines from its shop, as the fork's Mass Purchase
             (Programs/General/PokemonSV_MassPurchase.cpp) buys them, then leave
             the shop. *)
+    | Box_deposit of Transfer_zone.t
+        (** A plan's [box_deposit]: on the box screen, the first [count] party
+            members after the lead moved into the zone, which must read empty
+            first ({!Sv_actions.Box_party_moves.deposit}). *)
+    | Box_withdraw of Transfer_zone.t
+        (** A plan's [box_withdraw]: on the box screen, the zone's slots moved
+            onto the end of the party, the zone empty after
+            ({!Sv_actions.Box_party_moves.withdraw}). *)
 
   include Engine_rules.ACTION with type t := t
 end

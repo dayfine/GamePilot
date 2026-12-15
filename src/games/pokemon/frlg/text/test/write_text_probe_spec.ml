@@ -294,7 +294,7 @@ let dialog_probes ?(ink = dark) ?(candidates = dialog_lines) dir screen =
 let box_title_candidates =
   List.init 14 (fun i -> Printf.sprintf "BOX%d" (i + 1))
   @ [ "Az!…'.,9"; "”‘' A a." ]
-  (* The bag-prep code's names (docs/design/FRLG-ACE-Execution.md), each
+  (* The bag-prep code's names (docs/design/frlg/FRLG-ACE-Execution.md), each
      item's Boxes 5-8 among them: a name must read as itself, not as a near
      one. *)
   @ [

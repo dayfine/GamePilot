@@ -1,0 +1,124 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Charmander route: after beating Misty (05.02b), return south from Cerulean Center to Vermilion Center via Route 5, Underground Path 5-6, and Route 6 (Rocket and Camper Jeff are already beaten) before 06.02-vermilion-gym-puzzle."
+  },
+  "checkpoint": {
+    "id": "06.01c-cerulean-to-vermilion-return",
+    "title": "Cerulean to Vermilion (return): south via Route 5 and Underground Path for Surge",
+    "start": {
+      "map": "CeruleanCity_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "route5_fence",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "Route5",
+            "tiles": [
+              [29, 33]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "through the burgled house, east side of Cerulean, and south over Route 5's ledges to (29, 33)"
+      },
+      {
+        "id": "route6_column15",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "Route6",
+            "tiles": [
+              [15, 14]
+            ]
+          }
+        },
+        "why": "south through Underground Path 5-6 onto Route 6, west to column 15"
+      },
+      {
+        "id": "round_keigo_and_elijah",
+        "kind": "legs",
+        "action": "run",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 19
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "west",
+              "tiles": 8
+            },
+            {
+              "direction": "south",
+              "tiles": 2
+            },
+            {
+              "direction": "east",
+              "tiles": 3
+            }
+          ]
+        },
+        "why": "not_using_planner_route: down column 15 around Keigo and Elijah, west to (7, 31), down to (7, 33), east to (10, 33) (Jeff already beaten)"
+      },
+      {
+        "id": "vermilion_south_of_house",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [22, 10]
+            ]
+          }
+        },
+        "why": "south into Vermilion City to (22, 10)"
+      },
+      {
+        "id": "vermilion_nurse",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "to Vermilion Pokemon Center"
+      },
+      {
+        "id": "heal_vermilion",
+        "kind": "heal",
+        "why": "full HP and PP before 06.02-vermilion-gym-puzzle"
+      }
+    ]
+  }
+}

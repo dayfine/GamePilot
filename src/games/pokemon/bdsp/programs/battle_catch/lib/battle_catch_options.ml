@@ -194,8 +194,8 @@ let build_policy ~ball_name ~fallback_ball ~max_balls ~max_turns ~status_tries
       @ all_slots)
   in
   {
-    CS.status_setter =
-      make_status_setter ~slot:s.status_slot ~move:s.status_move;
+    CS.default_policy with
+    status_setter = make_status_setter ~slot:s.status_slot ~move:s.status_move;
     fallback_status_setter =
       make_status_setter ~slot:s.fallback_status_slot
         ~move:s.fallback_status_move;
@@ -213,12 +213,7 @@ let build_policy ~ball_name ~fallback_ball ~max_balls ~max_turns ~status_tries
     max_turns;
     send_in_order;
     heal_item = true;
-    medicines = [];
     heal_reserve = Some heal_reserve;
-    lasting_status_move = None;
-    revives = [];
-    status_cures = [];
-    chip_plan = None;
   }
 
 let of_run_options opts =

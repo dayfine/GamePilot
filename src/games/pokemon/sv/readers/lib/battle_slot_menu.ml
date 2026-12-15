@@ -84,8 +84,38 @@ let is_dark_even (s : Switch.Solid_color.stats) =
   && hi -. lo <= dark.spread_max
   && Switch.Solid_color.sum s.stddev <= dark.stddev_max
 
+(* Over a bright green meadow (Area Zero's crater floor) the translucent rows
+   take the grass's green and read about (55, 96, 90): green up to 7 over
+   blue, where {!is_lit_navy} wants blue over green, and green just past
+   {!is_navy}'s 95. What stays is red far under both (green 39 or more over
+   it, blue 34 or more) with green and blue close. Bare grass ((90, 175, 60))
+   has blue under red. *)
+type meadow_limits = {
+  r_max : float;
+  channel_max : float;
+  g_over_r : float;
+  b_over_r : float;
+  g_over_b_max : float;
+}
+
+let meadow =
+  {
+    r_max = 90.;
+    channel_max = 135.;
+    g_over_r = 18.;
+    b_over_r = 14.;
+    g_over_b_max = 25.;
+  }
+
+let is_meadow_navy (c : Wire.rgb) =
+  c.r <= meadow.r_max && c.g <= meadow.channel_max && c.b <= meadow.channel_max
+  && c.g -. c.r >= meadow.g_over_r
+  && c.b -. c.r >= meadow.b_over_r
+  && c.g -. c.b <= meadow.g_over_b_max
+  && c.b -. c.g <= lit_b_over_g
+
 let is_navy_row layout (s : Switch.Solid_color.stats) =
-  (is_navy s.mean || is_lit_navy s.mean)
+  (is_navy s.mean || is_lit_navy s.mean || is_meadow_navy s.mean)
   && Switch.Solid_color.sum s.stddev <= layout.navy_stddev_max
 
 let is_unselected layout s =
