@@ -36,10 +36,14 @@ type t = { off_line : float }
 
 let on_line = { off_line = 0. }
 let off_line t = t.off_line
-let berth = 1.5
+let berth = 2.0
 
 (* Pokémon farther than this are passed by choosing the line, not by a turn. *)
-let reach = 6.
+let reach = 7.
+
+(* Nearer than this is the player's own party walking beside them, or a
+   Pokémon too close to turn from. *)
+let too_near = 1.0
 let turn_step_deg = 10.
 let max_turn_steps = 6
 let back_turn_deg = 20.
@@ -89,7 +93,7 @@ let turn_back t =
   else back_turn_deg
 
 let turn t pokemon =
-  let in_view = List.filter (fun p -> p.ahead > 0.) pokemon in
+  let in_view = List.filter (fun p -> p.ahead > too_near) pokemon in
   if clear in_view 0. then
     let back = turn_back t in
     if clear in_view back then back else 0.
