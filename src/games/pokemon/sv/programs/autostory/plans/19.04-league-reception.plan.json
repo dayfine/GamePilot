@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "the fork's checkpoint 87 (PokemonSV_AutoStory_Segment_33.cpp): door man, sit at Rika's desk, answer her interview",
-    "notes": "Rika's eight interview questions are one mash_until_prompt event with answers: each answer waits for the choice box, moves the cursor that many rows (Up when negative) and mashes A. Answers are the fork's for Scarlet with Fuecoco."
+    "notes": "Rika's eight interview questions run via the league_interview game action, choosing Q2 from --options game (Scarlet/Violet) and Q8 from --options starter (Sprigatito/Fuecoco/Quaxly) and answering each prompt via mash_until_prompt."
   },
   "checkpoint": {
     "id": "19.04-league-reception",
@@ -56,11 +56,9 @@
       },
       {
         "id": "interview",
-        "kind": "mash_until_prompt",
-        "args": {
-          "answers": [0, 1, 1, 0, -1, -1, -2, 1]
-        },
-        "why": "fork cp87, Rika 1-8: walked here, Scarlet, Champion, stronger, Alfornada, Tulip, Psychic, Fuecoco's Fire (Violet: 2nd answer 2; Sprigatito 0 or Quaxly 2 for the last)"
+        "kind": "game_action",
+        "action": "league_interview",
+        "why": "fork cp87, Rika 1-8: walked here, academy (Scarlet/Violet from --options game), Champion, stronger, Alfornada, Tulip, Psychic, starter type (from --options starter)"
       },
       {
         "id": "after_interview",

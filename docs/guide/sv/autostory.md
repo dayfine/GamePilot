@@ -250,6 +250,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 18.01-caph-base-call-grunt | Caph base: the call and the gate grunt |
 | 18.02-caph-base-barrage-eri | Caph base: Star Barrage and Eri |
 | 19.01-academy-clavell | Academy: Clavell's battle |
+| 19.04-league-reception | League reception: Rika interview |
 | 19.05-elite-four | Elite Four: Rika, Poppy, Larry, Hassel |
 | 19.06-geeta | Top Champion Geeta |
 | 19.07-nemona | Champion Nemona at the Academy |
@@ -266,7 +267,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: ca2c3c48aaff -->
+<!-- plans: 21ae3ee21513 -->
 <!-- /generated -->
 
 ## When it stops

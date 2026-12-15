@@ -15,6 +15,7 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
   match event.kind with
   | Game Opening_movie -> false
   | Game _ | Talk -> true
+  | Named_action _ when event.way = Some "league_interview" -> true
   | _ -> false
 
 let walks_and_talks (c : Sv_engine.Plan.checkpoint) =
@@ -200,9 +201,9 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
       walk_and_talk
         (Walk_and_talk.mash_until_overworld ~name ~button ~b_after_a
            ~stop_on_overworld)
-  | Mash_until_prompt { answers; settle_ms; limit_ms } ->
+  | Mash_until_prompt { settle_ms; limit_ms } ->
       walk_and_talk
-        (Walk_and_talk.mash_until_prompt ~name ~answers ~settle_ms ~limit_ms)
+        (Walk_and_talk.mash_until_prompt ~name ~answers:[] ~settle_ms ~limit_ms)
   | Talk_refusing_choice { wait_for_talk; pass_on_no_talk; limit_ms } ->
       walk_and_talk
         (Walk_and_talk.talk_refusing_choice ~name ~wait_for_talk
@@ -222,14 +223,19 @@ let run_builtin ~save ~walk_and_talk ~travel (event : Sv_engine.Plan.event) =
   | Answer _ | Scene | Named_action _ | Branch _ | Game _ ->
       unsupported event.id
 
+let league_interview_action ~options ~walk_and_talk
+    (event : Sv_engine.Plan.event) _args =
+  walk_and_talk (League_interview.run ~options ~name:event.id)
+
 let game_actions ~options ~new_game ~change_settings ~map_tutorial ~pick_starter
-    ~rescue_legendary =
+    ~rescue_legendary ~walk_and_talk =
   [
     ("new_game", new_game_action ~options ~new_game);
     ("change_settings", ignoring_args change_settings);
     ("map_tutorial", ignoring_args map_tutorial);
     ("pick_starter", ignoring_args pick_starter);
     ("rescue_legendary", ignoring_args rescue_legendary);
+    ("league_interview", league_interview_action ~options ~walk_and_talk);
   ]
 
 (* The end save, which the fork does not make (its next checkpoint saves
@@ -265,7 +271,7 @@ let run ?on_event ?save_end ~log ~backend ~l_stick_png ~options ~new_game
       run_builtin = run_builtin ~save ~walk_and_talk ~travel;
       game_actions =
         game_actions ~options ~new_game ~change_settings ~map_tutorial
-          ~pick_starter ~rescue_legendary;
+          ~pick_starter ~rescue_legendary ~walk_and_talk;
       flag_holds = flag_holds ~walk_and_talk;
       position = (fun () -> None);
       pose_matches = None;
