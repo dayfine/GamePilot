@@ -14,10 +14,12 @@ type hatched =
   | Hatch_unread of string  (** The Summary did not read. *)
 
 type game_steps = {
-  reset_and_leave : H.calibrations -> (bool, string) result;
-      (** The waits for these calibrations, the timed reset, then Down until
-          black ({!Egg_presses.leave_pokecenter}); [Ok false] when it never went
-          black, an error when the waits cannot be made. *)
+  reset : H.calibrations -> (unit, string) result;
+      (** The waits for these calibrations and the timed reset, to the step that
+          makes the egg; an error when the waits cannot be made. *)
+  leave_house : unit -> bool;
+      (** Down until black ({!Egg_presses.leave_pokecenter}); [false] when it
+          never went black. *)
   egg_waiting : unit -> bool;
       (** {!Frlg_readers.Daycare_man.egg_waiting} within 5 s. *)
   identify_seed : unit -> (Egg_seed_id.outcome, string) result;

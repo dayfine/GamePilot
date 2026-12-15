@@ -63,11 +63,12 @@ let fake ?(egg = Some 3) ?(hatches = true)
   let seed_ids = ref 0 and searches = ref 0 in
   let nth l i = List.nth l (min i (List.length l - 1)) in
   ({
-     collect_egg =
+     reset_and_pickup =
        (fun c ->
          calibs := c :: !calibs;
          calls := "collect" :: !calls;
          Ok ());
+     end_man_lines = ignore;
      identify_seed =
        (fun () ->
          calls := "seed" :: !calls;
@@ -242,7 +243,14 @@ let test_counters () =
   let all = List.rev_map (value "phase") !shown |> List.filter_map Fun.id in
   List.iter
     (fun p -> check ("phase " ^ p) (List.mem p all))
-    [ "reset"; "seed check"; "to the man"; "hatch"; "egg search"; "target hit" ];
+    [
+      "3.1/7 reset";
+      "3.2/7 timed pickup";
+      "3.3/7 pond seed check";
+      "3.4/7 hatch ride";
+      "3.5/7 star check";
+      "3.7/7 egg search";
+    ];
   let last = List.hd !shown in
   check "attempt 2/5" (value "attempt" last = Some "2/5");
   check "pickup off by nothing at the hit"
@@ -256,7 +264,12 @@ let test_counters () =
     (value "last seed" last = Some (Printf.sprintf "target %04X" pickup_seed)
     && value "pickup hits" last = Some "1");
   check "hatch steps"
-    (List.exists (fun i -> value "hatch steps" i = Some "76") !shown)
+    (List.exists (fun i -> value "hatch steps" i = Some "76") !shown);
+  let shown = ref [] in
+  let seeds = [ found pickup_seed ] in
+  ignore (run (fake ~shown ~hatched:Hatched_shiny ~seeds (ref [])));
+  check "a shiny ends on its save"
+    (value "phase" (List.hd !shown) = Some "3.6/7 save (shiny)")
 
 let () =
   test_hit ();

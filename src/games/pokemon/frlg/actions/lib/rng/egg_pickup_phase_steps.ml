@@ -29,14 +29,16 @@ let target_of (plan : Egg_rng_plan.plan) (target : Egg_rng_plan.target) =
    egg and the pond catch. *)
 let scent_from_last = 2
 
-let collect_egg ~log ~reset_mode ~started plan target calibrations =
+let reset_and_pickup ~log ~reset_mode ~started plan target calibrations =
   let* t = Egg_rng_plan.timings plan target EH.Pickup calibrations in
   Rng_reset.reset_and_submit ~log reset_mode
     (Wild_rng_steps.title_presses t @ Egg_presses.pickup_presses t);
   started := Effects.now ();
-  Menu_input.mash Wire.B Egg_presses.pickup_mash_ms;
-  Menu_input.settle_back ~label:"egg rng pickup" ~log;
   Ok ()
+
+let end_man_lines ~log () =
+  Menu_input.mash Wire.B Egg_presses.pickup_mash_ms;
+  Menu_input.settle_back ~label:"egg rng pickup" ~log
 
 let egg_slot ~log () =
   List.find_index (( = ) (Some Party_species.egg)) (Party_species.read_all ~log)
@@ -48,8 +50,9 @@ let live_game_steps ~log ~reset_mode ~party (plan : Egg_rng_plan.plan)
   let entry = Steps.base_stats plan in
   let species = plan.species in
   {
-    Egg_pickup_phase.collect_egg =
-      collect_egg ~log ~reset_mode ~started plan target;
+    Egg_pickup_phase.reset_and_pickup =
+      reset_and_pickup ~log ~reset_mode ~started plan target;
+    end_man_lines = end_man_lines ~log;
     identify_seed =
       (* The egg is slot party + 1, so the catch reads party + 2. *)
       Egg_seed_id_steps.identify ~log ~reset_mode

@@ -13,10 +13,11 @@ module EM := Frlg_rng.Egg_miss_search
 module MS := Frlg_rng.Rng_miss_search
 
 type game_steps = {
-  collect_egg : H.calibrations -> (unit, string) result;
+  reset_and_pickup : H.calibrations -> (unit, string) result;
       (** The waits for these calibrations, the timed reset and the talk that
-          takes the egg, the man's lines ended; an error when the waits cannot
-          be made. *)
+          takes the egg, to its timed YES; an error when the waits cannot be
+          made. *)
+  end_man_lines : unit -> unit;  (** B through the man's last lines. *)
   identify_seed : unit -> (Egg_seed_id.outcome, string) result;
       (** From the man to the pond, the seed from a pond catch
           ({!Egg_seed_id_steps.identify}). *)

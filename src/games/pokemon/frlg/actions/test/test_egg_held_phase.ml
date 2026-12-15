@@ -62,12 +62,13 @@ let fake ?(black = true) ?(hatched = P.Hatched obs) ?(held_at = [])
   let resets = ref 0 and seed_ids = ref 0 and searches = ref 0 in
   let nth l i = List.nth l (min i (List.length l - 1)) in
   ({
-     reset_and_leave =
+     reset =
        (fun c ->
          incr resets;
          calibs := c :: !calibs;
          calls := "reset" :: !calls;
-         Ok black);
+         Ok ());
+     leave_house = (fun () -> black);
      egg_waiting =
        (fun () ->
          calls := "man" :: !calls;
@@ -325,16 +326,7 @@ let test_counters () =
   let all = phases !shown in
   List.iter
     (fun p -> check ("phase " ^ p) (List.mem p all))
-    [
-      "reset";
-      "seed check";
-      "to the man";
-      "egg pickup";
-      "hatch";
-      "egg search";
-      "missed";
-      "locked in";
-    ];
+    (List.map Egg_rng_counters.step_label Egg_rng_counters.held_steps);
   let first = List.nth !shown (List.length !shown - 1) in
   check "off by right after the phase"
     (match first with
@@ -342,7 +334,8 @@ let test_counters () =
         c.label = "held off by" && c.value = "seed ?, adv ?"
     | _ -> false);
   check "first: reset 1/5"
-    (value "phase" first = Some "reset" && value "attempt" first = Some "1/5");
+    (value "phase" first = Some "2.1/8 reset"
+    && value "attempt" first = Some "1/5");
   check "held target" (value "held target" first = Some "seed 5A0E adv 1000");
   check "no seed before the first ID" (value "last seed" first = None);
   check "calibrations shown"
@@ -357,10 +350,36 @@ let test_counters () =
     (List.exists (fun i -> value "hatch steps" i = Some "38") !shown);
   let last = List.hd !shown in
   check "last: off by nothing" (value "held off by" last = Some "seed 0, adv 0");
-  check "last: locked in, a held hit"
-    (value "phase" last = Some "locked in"
+  check "last: the egg search, a held hit"
+    (value "phase" last = Some "2.8/8 egg search"
     && value "held frame hit" last = Some "yes"
     && value "held hits" last <> Some "0")
+
+(* [l] without its runs of one value: one entry per step entered. *)
+let rec entered = function
+  | a :: (b :: _ as rest) when a = b -> entered rest
+  | a :: rest -> a :: entered rest
+  | [] -> []
+
+(* The steps come in their order, each reset from 2.1: the first reset, with
+   no hit before, skips the save (2.5); the second commits and saves. *)
+let test_steps_in_order () =
+  let shown = ref [] in
+  let g =
+    fake ~shown ~eggs:[ true; true ]
+      ~seeds:[ found target_seed ]
+      ~held_at:[ target_advance ] (ref [])
+  in
+  ignore (P.run g (target ()) c0 ~max_resets:5);
+  let label = Egg_rng_counters.step_label in
+  let all = List.map label Egg_rng_counters.held_steps in
+  let first_reset = List.filter (( <> ) (label Held_save)) all in
+  check "held steps: 2.1-2.4, 2.6-2.8, then 2.1-2.8"
+    (entered (phases !shown) = first_reset @ all);
+  check "step labels"
+    (label Held_hatch = "2.7/8 hatch ride"
+    && label Pickup_reset = "3.1/7 reset"
+    && label Pickup_egg_search = "3.7/7 egg search")
 
 (* The "off by" counter: seed rows in the table's window and advances from
    the target; 0, 0 is a hit. *)
@@ -390,6 +409,7 @@ let () =
   test_off_by ();
   test_no_egg ();
   test_counters ();
+  test_steps_in_order ();
   test_seed_ids ();
   test_held_check ();
   test_run ();

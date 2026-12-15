@@ -15,7 +15,8 @@ type hatched =
   | Hatch_unread of string
 
 type game_steps = {
-  reset_and_leave : H.calibrations -> (bool, string) result;
+  reset : H.calibrations -> (unit, string) result;
+  leave_house : unit -> bool;
   egg_waiting : unit -> bool;
   identify_seed : unit -> (Id.outcome, string) result;
   return_to_man : unit -> unit;

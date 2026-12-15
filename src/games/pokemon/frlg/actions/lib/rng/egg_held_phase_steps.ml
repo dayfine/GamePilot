@@ -117,7 +117,7 @@ let show_counters (plan : Egg_rng_plan.plan)
         Egg_rng_counters.boot_offset (plan.boot_offset_ms + side.boot_offset_ms);
       ])
 
-let reset_and_leave ~log ~reset_mode ~started plan target calibrations =
+let reset ~log ~reset_mode ~started plan target calibrations =
   let* t =
     Egg_rng_plan.timings plan target Frlg_rng.Egg_calibration_histories.Held
       calibrations
@@ -125,7 +125,7 @@ let reset_and_leave ~log ~reset_mode ~started plan target calibrations =
   Rng_reset.reset_and_submit ~log reset_mode
     (Wild_rng_steps.title_presses t @ Egg_presses.held_presses t);
   started := Effects.now ();
-  Ok (Egg_presses.leave_pokecenter ~log ())
+  Ok ()
 
 let live_game_steps ~log ~reset_mode ~party (plan : Egg_rng_plan.plan)
     (target : Egg_rng_plan.target) =
@@ -133,7 +133,8 @@ let live_game_steps ~log ~reset_mode ~party (plan : Egg_rng_plan.plan)
   let egg_slot = party + 2 in
   let entry = base_stats plan in
   {
-    P.reset_and_leave = reset_and_leave ~log ~reset_mode ~started plan target;
+    P.reset = reset ~log ~reset_mode ~started plan target;
+    leave_house = Egg_presses.leave_pokecenter ~log;
     egg_waiting;
     identify_seed =
       Egg_seed_id_steps.identify ~log ~reset_mode

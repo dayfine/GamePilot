@@ -20,14 +20,14 @@ include Egg_held_phase_types
 
 let ( let* ) = Result.bind
 
-let report ?hatch_steps g t s phase =
+let report ?hatch_steps g t s step =
   let target : H.state = { seed = t.seed; advance = t.advance } in
   let attempt = (s.resets, s.max_resets) and last_seed = s.last_seed in
   let last_advance = s.last_advance in
   let seed_window = (t.seed_values, t.seed_position) in
   let p =
     {
-      Egg_rng_counters.phase;
+      Egg_rng_counters.step;
       attempt;
       target;
       last_seed;
@@ -93,21 +93,25 @@ let select g t state =
     ~previously_hit_held_frame:state.previously_hit_held_frame
     ~times_not_held:state.times_not_held
 
+let egg_check g t state =
+  report g t state Held_egg_check;
+  if not (g.egg_waiting ()) then (
+    g.log "Egg not ready. Resetting...";
+    Ok (Not_held, { state with times_not_held = state.times_not_held + 1 }))
+  else (
+    g.log "Egg ready. Checking seed...";
+    report g t state Held_seed_check;
+    identify g { state with times_not_held = 0 } ~target_seed:t.seed)
+
 let reset_and_check_seed g t state =
   let state =
     { state with hist = select g t state; resets = state.resets + 1 }
   in
   g.log "Resetting Game...";
-  report g t state "reset";
-  let* left = g.reset_and_leave state.hist.calibrations in
-  if not left then Error no_black
-  else if not (g.egg_waiting ()) then (
-    g.log "Egg not ready. Resetting...";
-    Ok (Not_held, { state with times_not_held = state.times_not_held + 1 }))
-  else (
-    g.log "Egg ready. Checking seed...";
-    report g t state "seed check";
-    identify g { state with times_not_held = 0 } ~target_seed:t.seed)
+  report g t state Held_reset;
+  let* () = g.reset state.hist.calibrations in
+  report g t state Held_step_out;
+  if not (g.leave_house ()) then Error no_black else egg_check g t state
 
 let commits state ~target_seed ~seed =
   state.previously_hit_held_frame && seed = target_seed
@@ -124,7 +128,9 @@ let save_or_log g = function
 
 (* The fork's save, or under Log_only a log line; [true]: locked in. *)
 let commit g t state ~seed =
-  if commits state ~target_seed:t.seed ~seed then save_or_log g t.commit
+  if commits state ~target_seed:t.seed ~seed then (
+    report g t state Held_save;
+    save_or_log g t.commit)
   else Ok false
 
 let advances_radius state =
@@ -212,7 +218,7 @@ let read_ivs g t ~seed ~radius ~elapsed_ms obs r =
   ignore (Egg_iv_read.run g.candies r obs : _ option)
 
 let after_hatch g t state ~seed ~radius ~locked_in ~elapsed_ms =
-  report g t state "egg search";
+  report g t state Held_egg_search;
   match g.read_egg () with
   | Hatched_shiny -> Ok (Shiny_egg, state)
   | Hatch_unread why -> Error ("the hatched egg's Summary: " ^ why)
@@ -228,13 +234,12 @@ let after_hatch g t state ~seed ~radius ~locked_in ~elapsed_ms =
 
 let held_frame_check g t state ~seed =
   let radius = advances_radius state in
-  report g t state "to the man";
   g.return_to_man ();
   let* locked_in = commit g t state ~seed in
-  report g t state "egg pickup";
+  report g t state Held_test_pickup;
   let elapsed_ms = g.take_egg () in
-  report g t state "hatch";
-  let on_steps n = report ~hatch_steps:n g t state "hatch" in
+  report g t state Held_hatch;
+  let on_steps n = report ~hatch_steps:n g t state Held_hatch in
   if not (g.hatch ~on_steps) then Error "the held check's egg did not hatch"
   else after_hatch g t state ~seed ~radius ~locked_in ~elapsed_ms
 
@@ -245,11 +250,11 @@ let after_seed g t state ~seed ~loop =
   | Ok (Ivs_read, state) -> Ok (Ivs_logged, state)
   | Ok (Locked_in, state) ->
       g.log "Hit held frame after saving. Back to the save for the pickup...";
-      report g t state "locked in";
+      report g t state Held_egg_search;
       let* () = g.return_to_save () in
       Ok ((if t.commit = Save then Committed else Commit_logged), state)
   | Ok ((Not_locked | Missed_after_log), state) ->
-      report g t state "missed";
+      report g t state Held_egg_search;
       loop state
 
 (* GamePilot's own, with the saved histories: when the held history holds the

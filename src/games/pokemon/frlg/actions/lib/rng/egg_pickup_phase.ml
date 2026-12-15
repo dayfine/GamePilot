@@ -16,7 +16,8 @@ module MS = Frlg_rng.Rng_miss_search
 module Refine = Egg_calibration_refine
 
 type game_steps = {
-  collect_egg : H.calibrations -> (unit, string) result;
+  reset_and_pickup : H.calibrations -> (unit, string) result;
+  end_man_lines : unit -> unit;
   identify_seed : unit -> (Id.outcome, string) result;
   return_to_man : unit -> unit;
   egg_slot : unit -> int option;
@@ -74,14 +75,14 @@ type end_ =
 
 let ( let* ) = Result.bind
 
-let report ?hatch_steps g t s phase =
+let report ?hatch_steps g t s step =
   let target : H.state = { seed = t.seed; advance = t.advance } in
   let attempt = (s.attempts, s.max_attempts) and last_seed = s.last_seed in
   let last_advance = s.last_advance in
   let seed_window = (t.seed_values, t.seed_position) in
   let p =
     {
-      Egg_rng_counters.phase;
+      Egg_rng_counters.step;
       attempt;
       target;
       last_seed;
@@ -141,27 +142,34 @@ let refine g t state ~slot obs =
   let state = { state with failed_searches; last_advance; hist } in
   if newest_hit_target t hist.pickup then (
     g.log "Target Hit!";
-    report g t state "target hit";
+    report g t state Pickup_egg_search;
     (Target_hit, state))
   else (
     if hist.pickup.entries <> [] then g.log "Missed target.";
-    report g t state "missed";
+    report g t state Pickup_egg_search;
     (Next, state))
 
 (* pickup_frame_check: back to the man, the hatch, the read, the refine. *)
+let star_check g t state ~slot =
+  report g t state Pickup_star_check;
+  match g.read_egg slot with
+  | Egg_held_phase.Hatched_shiny ->
+      report g t state Pickup_save;
+      Ok (Shiny, state)
+  | Hatch_unread why -> Error ("the hatched egg's Summary: " ^ why)
+  | Hatched obs ->
+      report g t state Pickup_egg_search;
+      Ok (refine g t state ~slot obs)
+
 let frame_check g t state =
-  report g t state "to the man";
   g.return_to_man ();
-  let on_steps n = report ~hatch_steps:n g t state "hatch" in
+  let on_steps n = report ~hatch_steps:n g t state Pickup_hatch in
   match g.egg_slot () with
   | None -> Ok (No_egg, state)
-  | Some _ when not (g.hatch ~on_steps) -> Ok (No_hatch, state)
-  | Some slot -> (
-      report g t state "egg search";
-      match g.read_egg slot with
-      | Egg_held_phase.Hatched_shiny -> Ok (Shiny, state)
-      | Hatch_unread why -> Error ("the hatched egg's Summary: " ^ why)
-      | Hatched obs -> Ok (refine g t state ~slot obs))
+  | Some slot ->
+      report g t state Pickup_hatch;
+      if g.hatch ~on_steps then star_check g t state ~slot
+      else Ok (No_hatch, state)
 
 let seed_found g t state ~seed =
   if seed <> t.seed then (
@@ -176,9 +184,11 @@ let attempt g t state =
     { state with hist = select g t state; attempts = state.attempts + 1 }
   in
   g.log "Resetting Game...";
-  report g t state "reset";
-  let* () = g.collect_egg state.hist.calibrations in
-  report g t state "seed check";
+  report g t state Pickup_reset;
+  let* () = g.reset_and_pickup state.hist.calibrations in
+  report g t state Pickup_timed_pickup;
+  g.end_man_lines ();
+  report g t state Pickup_seed_check;
   let* found = g.identify_seed () in
   match found with
   | Id.Shiny -> Ok (Pond_shiny, state)
