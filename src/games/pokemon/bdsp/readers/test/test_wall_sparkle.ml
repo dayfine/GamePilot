@@ -1,3 +1,5 @@
+(* Tests Wall_sparkle blob filtering and diff-based sparkle offset calculation. *)
+
 open Bdsp_readers
 module WS = Wall_sparkle
 module BF = Wire.Blob_find

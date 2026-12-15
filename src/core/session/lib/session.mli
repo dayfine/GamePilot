@@ -7,6 +7,7 @@
     wire log. Both see the same scheduler, so a replay takes the same decisions
     the live run took. *)
 
+(** One event delivered by {!transport.recv}. *)
 type event = Client_connection.event =
   | Message of Wire.message
   | Idle  (** nothing arrived for a while; lets [await] check the wall clock *)
@@ -18,6 +19,7 @@ type transport = Client_connection.transport = {
   wall_ms : unit -> float;
       (** local clock; only used when frames stop arriving *)
 }
+(** Low-level message transport (TCP socket or replay log) backing a session. *)
 
 exception Protocol_error of string
 (** The other side broke the protocol (e.g. sent a request to the client, or an

@@ -108,3 +108,11 @@ val face_heading :
   heading_deg:float ->
   (unit, Engine_run.Failure.cause) result
 (** {!Walk_and_talk_steps.face_heading}. *)
+
+val camera_heading :
+  game_steps ->
+  name:string ->
+  fallback_deg:float ->
+  (float, Engine_run.Failure.cause) result
+(** The camera's compass heading, read once from the minimap's N with no turn;
+    an N that does not read turns the camera to [fallback_deg] and gives it. *)

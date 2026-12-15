@@ -1,3 +1,5 @@
+(* Tests Ring_grid geometry, corridor bounds, and waypoint path construction. *)
+
 open Bdsp_underground
 module D = Grid_geometry.Direction
 module L = Grid_planning.Leg

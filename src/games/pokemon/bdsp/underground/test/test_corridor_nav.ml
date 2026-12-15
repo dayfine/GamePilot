@@ -1,3 +1,5 @@
+(* Tests Corridor_nav ring-corridor step planning and doorway anchor calculations. *)
+
 open Bdsp_underground
 
 let fail msg =

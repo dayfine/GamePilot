@@ -1,5 +1,6 @@
 // Keeps an idle console awake: after `idle_ms` with no input, the daemon
-// presses a harmless key (B by default) as a batch of its own. It never
+// presses a harmless key (the right-stick nudge by default) as a batch of its
+// own. It never
 // presses while a client's batch is queued or running, while a client holds
 // the input lease (input_lease.h), nor within `idle_ms` of a client's submit,
 // so it cannot land inside a program's or a person's input.
@@ -18,15 +19,20 @@
 
 namespace gamepilot {
 
-// The keep-awake input: a button, or kRightStickKey, a brief vertical right-
-// stick nudge (up then down, Switch only) that prevents screen dimming without
-// pressing menu/dialogue buttons or rotating the horizontal camera angle.
+// A brief vertical right-stick nudge (up then down, Switch only) that prevents
+// screen dimming without pressing menu/dialogue buttons or rotating the
+// horizontal camera angle. A backend with no right stick (mGBA) presses
+// nothing for it.
+constexpr std::string_view kRightStickKey = "RStickNudge";
+
+// The keep-awake input: a button, or kRightStickKey. The nudge is the
+// default: B crouches on foot in Scarlet/Violet and backs out of PLZA's
+// menus, so a button is pressed only when asked for (--keepawake-key,
+// keepawake.set).
 struct KeepAwakeOptions {
   double idle_ms = 0;  // 0 = off
-  std::string key = "B";
+  std::string key = std::string(kRightStickKey);
 };
-
-constexpr std::string_view kRightStickKey = "RStickNudge";
 
 // The longest idle time keep-awake takes, from the command line or
 // keepawake.set.

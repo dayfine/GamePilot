@@ -393,8 +393,8 @@ or `--record` tool is needed:
 
 ## Keep-awake
 
-A Switch daemon presses B after 180 s with no input (`--keepawake SECONDS`, 0 = off; mGBA:
-off; `--keepawake-key`), only while no client batch is queued or running, no client holds the input
+A Switch daemon nudges the right stick up then down (`RStickNudge`) after 180 s with no input
+(`--keepawake SECONDS`, 0 = off; mGBA: off; `--keepawake-key` for a button instead), only while no client batch is queued or running, no client holds the input
 lease and no client submitted in that window, as a batch of its own whose `batch_done` goes to no client
 (`daemon/src/keep_awake.*`). Each press is a `daemon` line in the wire log
 (`protocol/v1/34-keepawake.line.json`), which replay skips. The console's holder changes the

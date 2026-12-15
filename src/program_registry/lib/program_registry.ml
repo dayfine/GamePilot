@@ -65,7 +65,9 @@ let find id =
       | _ -> None)
 
 let segments path =
-  String.split_on_char '/' path |> List.filter (fun s -> s <> "" && s <> ".")
+  String.map (function '\\' -> '/' | c -> c) path
+  |> String.split_on_char '/'
+  |> List.filter (fun s -> s <> "" && s <> ".")
 
 let rec ends_with ~suffix list =
   list = suffix

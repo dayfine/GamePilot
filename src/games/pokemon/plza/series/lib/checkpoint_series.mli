@@ -52,12 +52,6 @@ val woken : attempt -> attempt
     wakes it after {!Switch.Initial_screen.check} and before the attempt reads
     anything, so no program wakes the screen itself. *)
 
-val keepawake_stick : string list
-(** [--keepawake-key RStickNudge]: the daemon keeps PLZA's console awake with
-    the right stick, as its default B backs out of PLZA's new-game menus. A
-    [--keepawake-key] given on the command line comes after, and the daemon
-    takes the last. *)
-
 val each_plan :
   (Plza_engine.Plan.t -> (unit, string) result) ->
   Plza_engine.Plan.t list ->

@@ -1,3 +1,5 @@
+(* End-to-end scripted catch-policy tests for bdsp.battle_catch over Fake_battle. *)
+
 open Fake_battle
 
 let luxury = Throw "Luxury Ball"

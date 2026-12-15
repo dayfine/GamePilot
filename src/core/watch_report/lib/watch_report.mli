@@ -8,6 +8,7 @@
     daemons. *)
 
 type t
+(** Mutable watch-page reporter for one run's plan, log, and trial state. *)
 
 val create :
   ?watch_run:(bool option -> Wire.Watch_run.t) ->

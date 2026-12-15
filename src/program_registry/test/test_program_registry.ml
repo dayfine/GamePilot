@@ -230,6 +230,12 @@ let () =
             (R.of_plan_dir
                "/x/GamePilot/./src/games/pokemon/frlg/programs/mail_glitch/plans"))
         "frlg.mail_glitch";
+      case "plan dir: Windows backslash separators"
+        (fun () ->
+          id_of
+            (R.of_plan_dir
+               {|C:\GamePilot\src\games\pokemon\frlg\programs\mail_glitch\plans\|}))
+        "frlg.mail_glitch";
       case "plan dir: a scratch copy is no program"
         (fun () -> id_of (R.of_plan_dir "/tmp/mail_glitch/plans"))
         "none";

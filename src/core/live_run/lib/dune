@@ -4,6 +4,8 @@
  (libraries
   gamepilot.wire
   gamepilot.effects
+  gamepilot.session
+  gamepilot.replay
   gamepilot.live
   gamepilot.switch
   gamepilot.repo_io

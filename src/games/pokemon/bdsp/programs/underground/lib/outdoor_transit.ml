@@ -62,16 +62,16 @@ let tap_repeat btn n =
   done
 
 let wait_underground_state ~picture ~wanted ~timeout_ms ~label =
-  ignore (Effects.subscribe (US.probes ~picture) : string list);
   let ready m =
     let scr = US.read m in
     if scr.fade = Screen_state.Fade.No_fade && scr.in_underground = wanted then
       Some ()
     else None
   in
-  match H.wait_for ~timeout_ms (H.held timing.clear_hold_ms ready) with
-  | Some () -> Ok ()
-  | None -> Error (label ^ ": timed out waiting for target overworld")
+  Effects.with_probes (US.probes ~picture) (fun () ->
+      match H.wait_for ~timeout_ms (H.held timing.clear_hold_ms ready) with
+      | Some () -> Ok ()
+      | None -> Error (label ^ ": timed out waiting for target overworld"))
 
 let dive_via_wheel ~log ~picture () =
   log "Using Explorer Kit on + wheel (Play Alone)...";
@@ -94,17 +94,22 @@ let dive_via_wheel ~log ~picture () =
   Ok ()
 
 let ensure_in_underground ~log ~picture () =
-  ignore (Effects.subscribe (US.probes ~picture) : string list);
-  match Effects.await ~timeout_ms:timing.probe_timeout_ms (fun _ -> true) with
-  | Effects.Holds m ->
-      let scr = US.read m in
-      if scr.in_underground || scr.mining_wall then (
-        log "Already in Grand Underground.";
-        Ok ())
-      else
-        let* () = Fly.fly_to ~log ~picture Fly.oreburgh_city () in
-        dive_via_wheel ~log ~picture ()
-  | Effects.Timeout -> Error "ensure_in_underground: timed out reading screen"
+  let initial =
+    Effects.with_probes (US.probes ~picture) (fun () ->
+        match
+          Effects.await ~timeout_ms:timing.probe_timeout_ms (fun _ -> true)
+        with
+        | Effects.Holds m -> Some (US.read m)
+        | Effects.Timeout -> None)
+  in
+  match initial with
+  | Some scr when scr.in_underground || scr.mining_wall ->
+      log "Already in Grand Underground.";
+      Ok ()
+  | Some _ ->
+      let* () = Fly.fly_to ~log ~picture Fly.oreburgh_city () in
+      dive_via_wheel ~log ~picture ()
+  | None -> Error "ensure_in_underground: timed out reading screen"
 
 let home_to_south_door ~log =
   log "Homing to South Hideaway doorway (N -> E -> S -> W)...";
@@ -145,11 +150,13 @@ let read_full_map_sparkles ~picture =
   P.press ~hold_ms:timing.btn_hold_ms ~cooldown_ms:timing.btn_wait_ms Wire.Y;
   P.press ~hold_ms:timing.btn_hold_ms ~cooldown_ms:dive.wheel_prompt_wait_ms
     Wire.A;
-  ignore (Effects.subscribe (MS.full_map_probes ~picture) : string list);
   let sp =
-    match Effects.await ~timeout_ms:timing.probe_timeout_ms (fun _ -> true) with
-    | Effects.Holds m -> MS.read_full_map m
-    | Effects.Timeout -> MS.none
+    Effects.with_probes (MS.full_map_probes ~picture) (fun () ->
+        match
+          Effects.await ~timeout_ms:timing.probe_timeout_ms (fun _ -> true)
+        with
+        | Effects.Holds m -> MS.read_full_map m
+        | Effects.Timeout -> MS.none)
   in
   P.press ~hold_ms:timing.btn_hold_ms ~cooldown_ms:timing.btn_wait_ms Wire.B;
   P.press ~hold_ms:timing.btn_hold_ms ~cooldown_ms:timing.btn_wait_ms Wire.B;

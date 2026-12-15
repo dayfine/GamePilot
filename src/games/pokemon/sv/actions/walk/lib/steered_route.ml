@@ -131,9 +131,9 @@ let rec go w ~prev ~pos ~resumes points =
       ride_steady w steady ~prev ~pos ~resumes points
   | (p : Leg.waypoint) :: rest, None, _ -> (
       let* pos, stopped, reckoned = held w ~from:None ~prev points in
-      match stopped with
-      | true -> Ok (Some pos, true, reckoned)
-      | false -> go w ~prev:p.pin ~pos ~resumes rest)
+      match (stopped, rest) with
+      | true, _ | _, [] -> Ok (Some pos, stopped, reckoned)
+      | false, _ -> go w ~prev:p.pin ~pos ~resumes rest)
   | _, Some from, _ ->
       let run, rest = split_run w points in
       let dash =
@@ -167,11 +167,13 @@ and after_ride w ~prev ~physics ~resumes run rest = function
       | p :: _ when is_steady w p -> go w ~prev ~pos ~resumes points
       | _ -> held_on w ~prev ~pos ~resumes points)
 
-(* The held walk to the next point, then the route goes on. *)
+(* The held walk to the next point, then the route goes on. A held walk to
+   the last point ends the route with its estimates kept, so an arrival no
+   read confirms fails at the walk's end ({!Arrival_check.at_walk_end}). *)
 and held_on w ~prev ~pos ~resumes points =
   let* pos, stopped, reckoned = held w ~from:pos ~prev points in
   match (stopped, points) with
-  | true, _ | _, [] -> Ok (Some pos, stopped, reckoned)
+  | true, _ | _, ([] | [ _ ]) -> Ok (Some pos, stopped, reckoned)
   | false, (p : Leg.waypoint) :: rest -> go w ~prev:p.pin ~pos ~resumes rest
 
 (* A steady stretch ({!Steady_ride}), its last point settled held when it is

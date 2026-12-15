@@ -20,9 +20,7 @@ let black_hold_ms = 80.
 let clear_hold_ms = 200.
 let post_open_wait_ms = 400
 let max_open_dialog_presses = 6
-
-let subscribe_screen ~picture =
-  ignore (Effects.subscribe (US.probes ~picture) : string list)
+let with_screen ~picture f = Effects.with_probes (US.probes ~picture) f
 
 let is_black m =
   if (US.read m).fade = Screen_state.Fade.Black then Some () else None
@@ -43,9 +41,12 @@ let door_of_string = function
 let read_full_map_with_debug ~log ~picture =
   P.press ~hold_ms:map_press_hold_ms ~cooldown_ms:map_restore_wait_ms Wire.Y;
   P.press ~hold_ms:map_press_hold_ms ~cooldown_ms:map_view_wait_ms Wire.A;
-  ignore (Effects.subscribe (MS.full_map_probes ~picture) : string list);
+  let frame =
+    Effects.with_probes (MS.full_map_probes ~picture) (fun () ->
+        Effects.await ~timeout_ms:probe_timeout_ms (fun _ -> true))
+  in
   let sp =
-    match Effects.await ~timeout_ms:probe_timeout_ms (fun _ -> true) with
+    match frame with
     | Effects.Holds m ->
         log ("Full map raw shares: " ^ MS.debug_full_map m);
         MS.read_full_map m
@@ -75,8 +76,11 @@ let step_read_map ~log ~picture =
   Ok ("sparkles: " ^ desc)
 
 let check_prompt_only ~log ~picture _found =
-  subscribe_screen ~picture;
-  match H.wait_for ~timeout_ms:choice_wait_timeout_ms is_choice_box with
+  let saw_choice =
+    with_screen ~picture (fun () ->
+        H.wait_for ~timeout_ms:choice_wait_timeout_ms is_choice_box)
+  in
+  match saw_choice with
   | Some () ->
       log "Reached dig Yes/No choice box (► 是 / 否)! Stopping here.";
       Ok (true, true)
@@ -105,33 +109,45 @@ let step_route_one ~log ~picture ~door =
     if reached then Ok "reached dig choice box (► 是 / 否)"
     else Error "did not reach dig choice box at first stop"
 
-let enter_from_choice ~log ~picture =
-  log "On dig choice box; confirming ► 是...";
-  OW.interact ();
+let wait_mining_wall_fade () =
   match
     H.wait_for ~timeout_ms:fade_timeout_ms (H.held black_hold_ms is_black)
   with
-  | None -> Error "timed out waiting for fade into mining wall"
+  | None -> false
   | Some () ->
       wait_clear ~timeout_ms:fade_timeout_ms is_not_black;
       wait_clear ~timeout_ms:open_dlg_timeout_ms is_dialog;
-      let* () =
-        OW.advance_dialog ~log ~picture ~max_presses:max_open_dialog_presses ()
-      in
-      P.wait post_open_wait_ms;
-      Ok ()
+      true
+
+let enter_from_choice ~log ~picture =
+  log "On dig choice box; confirming ► 是...";
+  OW.interact ();
+  if not (with_screen ~picture wait_mining_wall_fade) then
+    Error "timed out waiting for fade into mining wall"
+  else
+    let* () =
+      OW.advance_dialog ~log ~picture ~max_presses:max_open_dialog_presses ()
+    in
+    P.wait post_open_wait_ms;
+    Ok ()
 
 let try_open_prompt ~log ~picture =
   log "On overworld; pressing A once to open dig prompt...";
   OW.interact ();
-  subscribe_screen ~picture;
-  match H.wait_for ~timeout_ms:choice_wait_timeout_ms is_choice_box with
+  let saw_choice =
+    with_screen ~picture (fun () ->
+        H.wait_for ~timeout_ms:choice_wait_timeout_ms is_choice_box)
+  in
+  match saw_choice with
   | Some () -> enter_from_choice ~log ~picture
   | None -> Error "no dig choice box after pressing A"
 
 let ensure_on_mining_wall ~log ~picture =
-  subscribe_screen ~picture;
-  match Effects.await ~timeout_ms:probe_timeout_ms (fun _ -> true) with
+  let frame =
+    with_screen ~picture (fun () ->
+        Effects.await ~timeout_ms:probe_timeout_ms (fun _ -> true))
+  in
+  match frame with
   | Effects.Timeout -> Error "timed out reading initial screen"
   | Effects.Holds m ->
       let scr = US.read m in
@@ -146,8 +162,8 @@ let step_dig_one ~log ~picture ~goal =
   log (Printf.sprintf "Smart dig done: moves=%d bailed=%b" moves bailed);
   P.wait post_wait_ms;
   let items = MP.collect_dig_yields ~log ~picture () in
-  subscribe_screen ~picture;
-  wait_clear ~timeout_ms:fade_timeout_ms is_not_black;
+  with_screen ~picture (fun () ->
+      wait_clear ~timeout_ms:fade_timeout_ms is_not_black);
   let counters =
     Mining_counters.record_dig Mining_counters.empty ~bailed items
   in

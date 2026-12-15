@@ -56,7 +56,7 @@ let run_series ~program ~options ~viewport plan_dir flags =
     {
       check_plans = Series.each_plan Plza_claim_gifts.Claim_gifts.check_plan;
       with_end_place = Series.no_end_place;
-      daemon_flags = Series.keepawake_stick;
+      daemon_flags = [];
       initial_screen = (fun _ -> In_game_read_only);
       wake_screen = true;
       attempt = attempt inputs;

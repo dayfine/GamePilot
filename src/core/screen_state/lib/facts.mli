@@ -14,6 +14,7 @@ type t = {
   screen_still : bool;  (** the screen barely changed since the last frame *)
   player_still : bool;  (** the box around the player barely changed *)
 }
+(** Game-agnostic screen facts observed on a single frame. *)
 
 val none : t
 (** Nothing seen: no fade, every flag false. *)
