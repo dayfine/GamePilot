@@ -30,6 +30,12 @@ type frame_model = {
       (** Advances a Super Rod encounter lands relative to the target's formula:
           the fork's default offset, which its fishing target uses too (160 on
           the Switch; 0 on mGBA, as for the other default-offset targets). *)
+  egg_held_advances_offset : int;
+      (** The Day Care held step's: the fork's 135 on the Switch, 0 on mGBA (not
+          measured there). *)
+  egg_pickup_advances_offset : int;
+      (** The Day Care egg pickup's: the fork's -246 on the Switch, 0 on mGBA
+          (not measured there). *)
 }
 (** How a machine runs the game: how long a frame lasts and how the RNG advances
     with it. *)
@@ -89,6 +95,14 @@ val roamer_fixed_duration_ms : int
 (** 26700: Celio's lines from the Sapphire to the timed A and its hold, in ms,
     in the English game (the Japanese and Spanish ones have extra lines, left
     out). *)
+
+val egg_held_fixed_duration_ms : int
+(** 4000: the Day Care held step's own share of the in-game wait, in ms: the
+    save load and recap only ([EGG_HELD_FIXED_DURATION]). *)
+
+val egg_pickup_fixed_duration_ms : int
+(** 12000: the Day Care egg pickup's own share of the in-game wait, in ms
+    ([EGG_PICKUP_FIXED_DURATION]: load, Start menu, five lines, the YES). *)
 
 val super_rod_max_rng_wait_ms : int
 (** 1000: the longest wait before the cast (50 ms times 0 to 20), taken out of
@@ -245,3 +259,24 @@ val roamer :
 (** The waits for the roaming legendary Celio releases when he is given the
     Sapphire: {!static}'s advances offset, and an in-game wait of at least
     {!roamer_fixed_duration_ms} plus a 300 ms press gap. *)
+
+val egg_held :
+  frame_model ->
+  seed_delay_ms:int ->
+  advances:int ->
+  use_teachy_tv:bool ->
+  calibrations ->
+  (t, string) result
+(** The waits for the step that makes a Day Care egg at the held advance
+    ([eggheld] in [PokemonFRLG_BlindNavigation.cpp]): [egg_held_advances_offset]
+    and {!egg_held_fixed_duration_ms}, no extra minimum wait. *)
+
+val egg_pickup :
+  frame_model ->
+  seed_delay_ms:int ->
+  advances:int ->
+  use_teachy_tv:bool ->
+  calibrations ->
+  (t, string) result
+(** The waits for the Day Care man's egg at the pickup advance ([eggpickup]):
+    [egg_pickup_advances_offset] and {!egg_pickup_fixed_duration_ms}. *)
