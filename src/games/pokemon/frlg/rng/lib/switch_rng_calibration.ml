@@ -37,13 +37,17 @@ let entry_to_json e =
           offsets_json Landing_parity.to_json e.landing_parities );
       ]
   in
+  let eggs =
+    if e.egg_histories = [] then []
+    else [ ("egg_histories", Egg_calibration_store.to_json e.egg_histories) ]
+  in
   `Assoc
     ([
        ("boot_offset_ms", `Int e.boot_offset_ms);
        ("seed_shift", `Int e.seed_shift);
        ("ingame_offsets", offsets_json (fun n -> `Int n) e.ingame_offsets);
      ]
-    @ csf @ history @ parities
+    @ csf @ history @ parities @ eggs
     @ [ ("updated_at", `String e.updated_at) ])
 
 (* Version 3: {"version": 3, "consoles": {"console-b": {"boot_offset_ms": 754,
@@ -51,8 +55,8 @@ let entry_to_json e =
    "csf_offsets": {"super_rod": 0.5}, "miss_history": {"static_poke_flute":
    [{"boot_offset_ms": 751.7, "ingame_offset": 2, "recorded_at_s": 1.7e9}]},
    "landing_parity": {"wild": {"parity": "even", "misses": 13}},
-   "updated_at": ""}}}; version 2 is the same without "miss_history" and
-   "landing_parity", both optional. *)
+   "egg_histories": [...], "updated_at": ""}}}; version 2 has none of
+   "miss_history", "landing_parity" and "egg_histories", all optional. *)
 let to_json store =
   let sorted = List.sort (fun (a, _) (b, _) -> String.compare a b) store in
   `Assoc
@@ -155,6 +159,21 @@ let ingame_offsets_v1 ~ctx fields entry =
   let* offset = int_field ~ctx fields "ingame_offset" in
   Ok (with_ingame_offset entry Wild offset)
 
+(* Optional in version 3: the egg RNG's histories (Egg_calibration_store). *)
+let egg_histories ~ctx fields entry =
+  Option.fold ~none:(Ok entry)
+    ~some:(fun j ->
+      Egg_calibration_store.of_json ~where:(ctx ^ ".egg_histories") j
+      |> Result.map (fun egg_histories -> { entry with egg_histories }))
+    (List.assoc_opt "egg_histories" fields)
+
+let entry_fields_v2 ~ctx fields entry =
+  let* entry = ingame_offsets_v2 ~ctx fields entry in
+  let* entry = csf_offsets ~ctx fields entry in
+  let* entry = miss_histories ~ctx fields entry in
+  let* entry = landing_parities ~ctx fields entry in
+  egg_histories ~ctx fields entry
+
 let entry_of_json ~version ~ctx = function
   | `Assoc fields ->
       let* boot_offset_ms = int_field ~ctx fields "boot_offset_ms" in
@@ -163,11 +182,7 @@ let entry_of_json ~version ~ctx = function
       let* updated_at = string_field ~ctx fields "updated_at" in
       let entry = { empty_entry with boot_offset_ms; seed_shift; updated_at } in
       if version = legacy_version then ingame_offsets_v1 ~ctx fields entry
-      else
-        let* entry = ingame_offsets_v2 ~ctx fields entry in
-        let* entry = csf_offsets ~ctx fields entry in
-        let* entry = miss_histories ~ctx fields entry in
-        landing_parities ~ctx fields entry
+      else entry_fields_v2 ~ctx fields entry
   | _ -> Error (ctx ^ ": expected a JSON object")
 
 let find store ~console_id = List.assoc_opt (normalize_id console_id) store
@@ -251,6 +266,14 @@ let record_csf ?path ~console_id ?updated_at sequence csf =
   update_entry ?path ~console_id (fun e ->
       let updated_at = Option.value updated_at ~default:e.updated_at in
       with_csf_offset { e with updated_at } sequence csf)
+
+let record_egg_side ?path ~console_id target frame histories =
+  update_entry ?path ~console_id (fun e ->
+      let side = Egg_calibration_store.side_of histories frame in
+      let egg_histories =
+        Egg_calibration_store.with_side e.egg_histories target frame side
+      in
+      { e with egg_histories })
 
 let record_landing ?path ~console_id sequence ~aimed ~landed =
   update_entry ?path ~console_id (fun e ->
