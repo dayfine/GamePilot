@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "the fork's checkpoint 87 (PokemonSV_AutoStory_Segment_33.cpp): door man, sit at Rika's desk, answer her interview",
-    "notes": "Rika's eight interview questions are one answer_prompts event: each answer waits for the choice box, moves the cursor that many rows (Up when negative) and mashes A. Answers are the fork's for Scarlet with Fuecoco."
+    "notes": "Rika's eight interview questions are one mash_until_prompt event with answers: each answer waits for the choice box, moves the cursor that many rows (Up when negative) and mashes A. Answers are the fork's for Scarlet with Fuecoco."
   },
   "checkpoint": {
     "id": "19.04-league-reception",
@@ -56,7 +56,7 @@
       },
       {
         "id": "interview",
-        "kind": "answer_prompts",
+        "kind": "mash_until_prompt",
         "args": {
           "answers": [0, 1, 1, 0, -1, -1, -2, 1]
         },

@@ -208,10 +208,15 @@ module Action : sig
             until the Levincia gym's hide-and-seek triangle shows at the top
             right; fails after [limit_ms] (default 200000 for A, 100000 for B,
             the fork's checkpoint 52). *)
-    | Mash_until_prompt of { settle_ms : int; limit_ms : int }
+    | Mash_until_prompt of {
+        answers : int list;
+        settle_ms : int;
+        limit_ms : int;
+      }
         (** A plan's [mash_until_prompt]: A on each finished dialog line until a
-            box has stayed without its advance arrow for [settle_ms] (a choice
-            prompt); fails after [limit_ms] (defaults 2000 and 60000). *)
+            choice prompt settles for [settle_ms] (limit [limit_ms]). When
+            [answers] is non-empty, answers each prompt in turn by moving the
+            cursor that many rows (Down positive, Up negative) and mashing A. *)
     | Talk_refusing_choice of {
         wait_for_talk : bool;
         pass_on_no_talk : bool;
@@ -234,10 +239,6 @@ module Action : sig
         (** A plan's [box_withdraw]: on the box screen, the zone's slots moved
             onto the end of the party, the zone empty after
             ({!Sv_actions.Box_party_moves.withdraw}). *)
-    | Answer_prompts of { answers : int list; settle_ms : int; limit_ms : int }
-        (** A plan's [answer_prompts]: per answer, a [mash_until_prompt], the
-            cursor moved [answer] rows (Down when positive, Up when negative)
-            and A mashed ([Sv_autostory.Choice_prompt_event]). *)
 
   include Engine_rules.ACTION with type t := t
 end

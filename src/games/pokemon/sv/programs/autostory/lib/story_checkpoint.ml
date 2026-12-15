@@ -163,8 +163,7 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
   | Mart order -> walk_and_talk (mart ~name ~picture:backend.viewport order)
   | Opening_movie | Walk _ | Glide _ | Press_button _ | Mash_button _
   | Mash_until_overworld _ | Mash_until_prompt _ | Talk_refusing_choice _
-  | Open_menu | Ensure_overworld | Dismount | Box_deposit _ | Box_withdraw _
-  | Answer_prompts _ ->
+  | Open_menu | Ensure_overworld | Dismount | Box_deposit _ | Box_withdraw _ ->
       Error
         (Engine_run.Failure.cause ~repeats:false "dispatch"
            "a walk or talk action reached the battle and travel dispatch")
@@ -199,12 +198,9 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
       walk_and_talk
         (Walk_and_talk.mash_until_overworld ~name ~button ~b_after_a
            ~stop_on_overworld)
-  | Mash_until_prompt { settle_ms; limit_ms } ->
+  | Mash_until_prompt { answers; settle_ms; limit_ms } ->
       walk_and_talk
-        (Choice_prompt_event.mash_until_prompt ~name ~settle_ms ~limit_ms)
-  | Answer_prompts { answers; settle_ms; limit_ms } ->
-      walk_and_talk
-        (Choice_prompt_event.answer_prompts ~name ~answers ~settle_ms ~limit_ms)
+        (Walk_and_talk.mash_until_prompt ~name ~answers ~settle_ms ~limit_ms)
   | Talk_refusing_choice { wait_for_talk; pass_on_no_talk; limit_ms } ->
       walk_and_talk
         (Walk_and_talk.talk_refusing_choice ~name ~wait_for_talk
