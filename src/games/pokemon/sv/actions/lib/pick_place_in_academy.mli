@@ -11,6 +11,10 @@ val template : Sv_rules.Action.academy_place -> string
     ({!Sv_readers.Academy_place_list.schoolyard_template},
     {!Sv_readers.Academy_place_list.principal_office_template}). *)
 
+val templates : Sv_rules.Action.academy_place -> string list
+(** The place's description templates, one per language the game may be in:
+    {!template} first, then English. *)
+
 val shown_timeout_ms : int
 (** How long the list has to show: 8000 ms. *)
 
@@ -40,10 +44,10 @@ val live_game_steps : unit -> game_steps
 
 val run :
   picture:Wire.box ->
-  template_png:string ->
+  template_pngs:string list ->
   place:Sv_rules.Action.academy_place ->
   max_presses:int ->
   (unit, Engine_run.Failure.cause) result
 (** {!pick} on the {!live_game_steps} with the reader's probes subscribed
-    ([template_png]: the bytes of {!template}); a failure is the cause
+    ([template_pngs]: the bytes of {!templates}); a failure is the cause
     ["pick_place_in_academy"]. *)

@@ -14,6 +14,19 @@ val principal_office_template : string
 (** ["src/games/pokemon/sv/assets/templates/academy_place_principal_office.png"]:
     校長室's description, cut from a 640-wide run frame scaled to 1080p. *)
 
+val schoolyard_template_english : string
+(** The schoolyard's description in English (Violet's save), cut at 1080p. *)
+
+val principal_office_template_english : string
+(** The Director's office's description in English, cut at 1080p. *)
+
+val probes_of :
+  picture:Wire.box ->
+  descriptions:Effects.template_hash list ->
+  Wire.probe_spec list
+(** {!probes} with one search per template: a place's description in each
+    language the game may be in (four at most). *)
+
 val probes :
   picture:Wire.box -> description:Effects.template_hash -> Wire.probe_spec list
 (** The three colours and the description's search, with its template uploaded.

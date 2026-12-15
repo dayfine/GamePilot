@@ -117,7 +117,7 @@
         "why": "Penny (Eeveelutions, Lv62-66); Azumarill leads: Play Rough, then Liquidation.",
         "args": {
           "confirm_intro": true,
-          "moves": [0, 2],
+          "moves": [0, 2, 1, 3],
           "heal": [
             {
               "use": "hp",
