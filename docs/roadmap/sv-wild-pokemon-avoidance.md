@@ -47,7 +47,7 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | # | Item | Proof | State |
 |---|---|---|---|
 | P1 | `core.find@1`: HSV ranges and each blob's ring share | daemon tests, protocol v1.30 | merged ([#1706](https://github.com/dayfine/GamePilot/pull/1706)); a fix in draft ([#1712](https://github.com/dayfine/GamePilot/pull/1712)) |
-| P2 | Herd reader `Meadow_pokemon` (orange-yellow on grass) | 20 real frames and their colour shifts; E2's recall | draft ([#1707](https://github.com/dayfine/GamePilot/pull/1707)); E2: 56% of herd-coloured boxes, and near the player most misses are its own exclusion zones (the player box reaches up to row 320 and covers the ground straight ahead): to fix |
+| P2 | Herd reader `Meadow_pokemon` (orange-yellow on grass) | 20 real frames and their colour shifts; E2's recall | draft ([#1707](https://github.com/dayfine/GamePilot/pull/1707)); E2: 56% of herd-coloured boxes at first, most near misses its own exclusion zones; zones fixed 2026-12-15, now 73% (60 of 70 at 1-3 s) |
 | P3 | Ground grid `Ground_ahead` (top pitch, grass or not) | real frames as tests; E2's score | branch; E2: 47 of 50 Pokémon inside the grid marked, no false cell on grass, but 22% of frames have a Pokémon in view outside the grid |
 | P4 | Alert mark `Alert_mark` (the "!") | every alert event of drive 4 found, none invented; frames from runs as tests | draft ([#1725](https://github.com/dayfine/GamePilot/pull/1725)): one HSV blob probe, a solid bar ringed by white; all 27 mark frames of drive 4 and no other; 72 marks in 5,871 run frames, each checked by eye, none false; 28 test frames and their colour shifts |
 | P5 | More classes: dark, pale, pink, lilac; shade | E2's recall per class | offline (pink and lilac only); E2: 0 of 118 today, and the attacker was not herd-coloured in 10 of 12 labelled windows before a battle |
@@ -146,9 +146,13 @@ and the scorer: `padbridge/2026-12-15-area-zero-eval/perception/` (`report.md`, 
 | `Meadow_pokemon` | warning time | 25 herd tracks came within 3 s: 2 never seen, median 1.5 s before the closest approach |
 | `Ground_ahead` | 78 top-pitch frames of 20.04 runs | 47 of 50 Pokémon inside the grid marked (ground 25 of 28, flying 22 of 22); 0 of 269 grass cells marked; a bare patch or a companion reads the same as a Pokémon |
 
-- Of the herd reader's 32 misses within 3 s, 22 are its player box, 4 its minimap test, 3 its
+- Of the herd reader's 32 misses within 3 s, 22 were its player box, 4 its minimap test, 3 its
   other zones and only 3 the Pokémon's size. The closest pass of the drive was dropped by the
   minimap test.
+- After the zone fix (the player's own box, a blob that starts inside the minimap's corner, a
+  subtitle's name bar's dots), the same score: herd-coloured 207 of 284 (73%); under 1 s 16 of
+  20, 1-3 s 60 of 70, over 3 s 131 of 194; 18 false sightings, all on companions; of the 25 herd
+  tracks 2 never seen, median warning 2.5 s. The table above is the first score.
 - Beyond 3 s most misses are blobs under the 100 pixel floor (63 of 92).
 - The ground grid's offline values match the run's logged ones in 92% of 2080 cells.
 - Drive 4 holds four "!" marks (14.5, 109.6, 111.9 and 117.1 s) and five "?" marks; `Alert_mark`
