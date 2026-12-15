@@ -80,7 +80,11 @@ type until = Sv_rules.Walk_args.until =
   | Objective_marker_near
 [@@deriving show]
 
-type wild = Sv_rules.Walk_args.wild = Fight of int option | Flee | Abort
+type wild = Sv_rules.Walk_args.wild =
+  | Fight of int option
+  | Flee
+  | Flee_and_go
+  | Abort
 [@@deriving show]
 
 type stay_centred = Sv_rules.Walk_args.stay_centred = { max_ratio : float }
@@ -945,6 +949,14 @@ let decode_cases =
                wild = Flee;
                path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
              });
+    "a walk that runs from every wild battle and goes on at once"
+    >:: decodes_to "walk" {|{"wild": "flee_and_go", "legs": [[48.0, 2700]]}|}
+          (Walk
+             {
+               Sv_rules.Walk_args.default with
+               wild = Flee_and_go;
+               path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
+             });
     "a walk that fails on a wild battle after running"
     >:: decodes_to "walk"
           {|{"by": "ride", "wild": "abort", "legs": [[48.0, 2700]]}|}
@@ -960,13 +972,13 @@ let decode_cases =
           "wild takes no wild_move beside it.";
     "a wild other than flee refused"
     >:: refused "walk" {|{"wild": "fight", "legs": [[0, 500]]}|}
-          "wild must be \"flee\" or \"abort\".";
+          "wild must be \"flee\", \"flee_and_go\" or \"abort\".";
     "a wild give_up refused, as any unknown word"
     >:: refused "walk" {|{"wild": "give_up", "legs": [[0, 500]]}|}
-          "wild must be \"flee\" or \"abort\".";
+          "wild must be \"flee\", \"flee_and_go\" or \"abort\".";
     "a wild that is not a string refused"
     >:: refused "walk" {|{"wild": true, "legs": [[0, 500]]}|}
-          "wild must be \"flee\" or \"abort\".";
+          "wild must be \"flee\", \"flee_and_go\" or \"abort\".";
     "a wild and a wild_move together refused"
     >:: refused "walk" {|{"wild": "flee", "wild_move": 1, "legs": [[0, 500]]}|}
           "wild takes no wild_move beside it.";
