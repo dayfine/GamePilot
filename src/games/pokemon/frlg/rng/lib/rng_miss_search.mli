@@ -93,11 +93,13 @@ val search_wild :
   target_advance:int ->
   ?seed_radius:int ->
   ?advances_radius:int ->
+  ?max_advances_radius:int ->
   observation ->
   hit list
 (** {!search_method1} for wild encounters ({!Wild_encounter.pokemon_of_state}
     over Methods 1, 2 and 4), matching species, level, nature, gender and stats;
-    at most one hit per [(seed_index, advance)]. *)
+    at most one hit per [(seed_index, advance)]. The advances double up to
+    [max_advances_radius] (default {!max_advances_radius}). *)
 
 val matches_observation :
   base_stats:Base_stats.entry ->
