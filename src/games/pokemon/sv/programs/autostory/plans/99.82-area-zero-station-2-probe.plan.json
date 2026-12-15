@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
-    "notes": "Probe (2026-12-15), not part of the story order: out of Station 1 as 20.06, the lone tree up the slope aimed a little right of the screen's middle (the fork's first landmark toward Station 2, kept on the right), 2.5 s forward, then a look around by hand camera for the next legs."
+    "notes": "Probe (2026-12-15), not part of the story order: out of Station 1 as 20.06, the lone tree up the slope aimed a little right of the screen's middle (the fork's first landmark toward Station 2, kept on the right), round the friends on the right and 4 s up the slope, then a look around by hand camera for the next legs."
   },
   "checkpoint": {
     "id": "99.82-area-zero-station-2-probe",
@@ -67,11 +67,14 @@
       {
         "id": "toward_tree",
         "kind": "walk",
-        "why": "Forward 2.5 s up the slope.",
+        "why": "The friends stand in the straight line: camera right 45 degrees and 2 s forward past them, then camera left 45 degrees on the run and 4 s up the slope, the tree kept on the right.",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
-            [0.0, 1.0, 0.0, 0.0, 2500]
+            [0.0, 0.0, 1.0, 0.0, 523],
+            [0.0, 1.0, 0.0, 0.0, 2000],
+            [0.0, 1.0, -1.0, 0.0, 523],
+            [0.0, 1.0, 0.0, 0.0, 4000]
           ],
           "wild": "flee_and_go"
         }
