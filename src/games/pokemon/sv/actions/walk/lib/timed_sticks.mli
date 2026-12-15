@@ -24,8 +24,9 @@ type game_steps = {
     unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
       (** The battle on screen met as the walk's [wild] says, as a route walk
           checks it ({!Walk_wild_battle.check_interrupt}). *)
-  face_heading : float -> (unit, Engine_run.Failure.cause) result;
-      (** Turn the camera to a compass heading. *)
+  face_heading : (float -> (unit, Engine_run.Failure.cause) result) option;
+      (** Turn the camera to a compass heading; [None] when the walk goes on
+          with no turn back ([Flee_and_go]). *)
   now : unit -> float;  (** The daemon's clock, ms. *)
   failed : string -> string -> Engine_run.Failure.cause;
       (** A failure of that kind with that text, as the walk words it. *)
