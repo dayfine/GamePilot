@@ -95,8 +95,9 @@ val super_rod_max_rng_wait_ms : int
     the in-game wait. *)
 
 type calibrations = {
-  seed_offset : int;
-      (** Frames added to the title screen's wait, to hit the target seed. *)
+  seed_offset : float;
+      (** Frames added to the title screen's wait, to hit the target seed: a
+          [double] in the C++, as a calibration history averages it. *)
   csf_offset : float;
       (** Frames added to {!recap_delay_ms} (the 1-advance/frame Continue ->
           Recap window between Continue [A] and Recap-skip [B]), in halves as
