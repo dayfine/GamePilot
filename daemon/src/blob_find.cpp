@@ -64,9 +64,37 @@ double stray_share(const cv::Mat& mask, const cv::Rect& box, int area,
   return static_cast<double>(in_window - area) / area;
 }
 
-void add_blobs(const cv::Mat& area_bgr, const cv::Mat& mask, int filter,
-               const FrameFind& find, const cv::Point& offset,
-               std::vector<Blob>& blobs) {
+// The share of the ring around `box` (grown by `margin`, clipped to the mask,
+// less the box) that is ground; 0 when clipping leaves no ring.
+double ground_share(const cv::Mat& ground, const cv::Rect& box, int margin) {
+  const cv::Rect grown(box.x - margin, box.y - margin, box.width + 2 * margin,
+                       box.height + 2 * margin);
+  const cv::Rect window = grown & cv::Rect(0, 0, ground.cols, ground.rows);
+  const int ring = window.area() - box.area();
+  if (ring <= 0) {
+    return 0;
+  }
+  const int in_ring =
+      cv::countNonZero(ground(window)) - cv::countNonZero(ground(box));
+  return static_cast<double>(in_ring) / ring;
+}
+
+// The pixels of `image` (BGR, or HSV with its channels in h, s, v order) in
+// `range`, whose channels are r, g, b or h, s, v.
+cv::Mat range_mask(const cv::Mat& image, const ColorRange& range, bool hsv) {
+  cv::Mat mask;
+  if (hsv) {
+    cv::inRange(image, cv::Scalar(range.min[0], range.min[1], range.min[2]),
+                cv::Scalar(range.max[0], range.max[1], range.max[2]), mask);
+  } else {
+    cv::inRange(image, bgr_of(range.min), bgr_of(range.max), mask);
+  }
+  return mask;
+}
+
+void add_blobs(const cv::Mat& area_bgr, const cv::Mat& mask,
+               const cv::Mat& ground, int filter, const FrameFind& find,
+               const cv::Point& offset, std::vector<Blob>& blobs) {
   cv::Mat labels;
   cv::Mat stats;
   cv::Mat centroids;
@@ -101,6 +129,9 @@ void add_blobs(const cv::Mat& area_bgr, const cv::Mat& mask, int filter,
         blob.score = template_rmsd(area_bgr(box), find.template_bgra);
       }
     }
+    if (!ground.empty()) {
+      blob.ground = ground_share(ground, box, find.ground_margin);
+    }
     if (!find.shape.empty()) {
       cv::Mat own;
       cv::compare(labels(box), label, own, cv::CMP_EQ);
@@ -130,6 +161,9 @@ FrameFind map_find(const FindSpec& spec, double x_scale, double y_scale,
   find.y_scale = y_scale;
   find.template_bgra = template_bgra;
   find.masked = spec.masked;
+  find.hsv = spec.hsv;
+  find.ground = spec.ground;
+  find.ground_margin = static_cast<int>(spec.ground_margin * y_scale + 0.5);
   if (!shape_bgra.empty()) {
     find.shape = opaque_mask(shape_bgra);
   }
@@ -142,11 +176,23 @@ FindResult find_blobs(const cv::Mat& bgr, const cv::Rect& pixels,
   FindResult result;
   result.x_scale = find.x_scale;
   result.y_scale = find.y_scale;
+  cv::Mat ranged = area;
+  if (find.hsv) {
+    cv::cvtColor(area, ranged, cv::COLOR_BGR2HSV);
+  }
+  cv::Mat ground;
+  for (const ColorRange& range : find.ground) {
+    const cv::Mat one = range_mask(ranged, range, find.hsv);
+    if (ground.empty()) {
+      ground = one;
+    } else {
+      cv::bitwise_or(ground, one, ground);
+    }
+  }
   for (std::size_t i = 0; i < find.filters.size(); i++) {
-    cv::Mat mask;
-    cv::inRange(area, bgr_of(find.filters[i].min), bgr_of(find.filters[i].max),
-                mask);
-    add_blobs(area, mask, static_cast<int>(i), find, pixels.tl(), result.blobs);
+    const cv::Mat mask = range_mask(ranged, find.filters[i], find.hsv);
+    add_blobs(area, mask, ground, static_cast<int>(i), find, pixels.tl(),
+              result.blobs);
   }
   return result;
 }

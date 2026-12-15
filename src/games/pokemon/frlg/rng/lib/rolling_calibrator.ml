@@ -1,6 +1,8 @@
 (* Started as a port of the rolling calibration history from
-   PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp; the
-   offsets come from the score grid (Rng_offset_scores), GamePilot's own. *)
+   PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp: a miss
+   of several in-game offsets waits in the uncertain history until one offset
+   repeats across attempts (update_history's mode and tie). The offsets come
+   from the score grid (Rng_offset_scores), GamePilot's own. *)
 
 module OS = Rng_offset_scores
 
@@ -25,6 +27,14 @@ type estimate = {
 
 type origin = { boot_ms : int; ingame : int }
 
+(* One state of an uncertain miss: its implied [(boot_offset_ms,
+   ingame_offset)], and its [(seed_delta_frames, advance_delta)] when this run
+   recorded it ([None]: carried from the console's history). *)
+type held_state = { offsets : float * int; hit : (int * int) option }
+
+(* An uncertain miss, the fork's RngUncertainHistory entry. *)
+type held = { states : held_state list; used_ingame : int }
+
 type t = {
   max_history : int;
   frame_duration_ms : float;
@@ -32,7 +42,13 @@ type t = {
   advance_obs : advance_obs list;
   origin : origin option;
   scores : OS.t;
+  uncertain : held list; (* Oldest first. *)
 }
+
+type recorded =
+  | Nothing_matched
+  | Tied of t
+  | Updated of { state : t; estimate : estimate; attempts : int }
 
 let max_history_length = 10
 let min_parity_lock_samples = 3
@@ -48,15 +64,24 @@ let create ?(max_history = max_history_length)
     advance_obs = [];
     origin = None;
     scores = OS.empty;
+    uncertain = [];
   }
 
 let empty = create ()
 let count t = List.length t.samples
 let samples t = t.samples
 let scores t = t.scores
+let uncertain_count t = List.length t.uncertain
 
 let reset t =
-  { t with samples = []; advance_obs = []; origin = None; scores = OS.empty }
+  {
+    t with
+    samples = [];
+    advance_obs = [];
+    origin = None;
+    scores = OS.empty;
+    uncertain = [];
+  }
 
 let rec take n = function
   | [] -> []
@@ -101,15 +126,36 @@ let sample_offsets s =
   | [] -> [ (s.implied_boot_offset_ms, s.implied_ingame_offset) ]
   | cs -> cs
 
+(* The fork's uncal_advances: the distinct in-game offsets a miss implies. *)
+let distinct_ingame offsets = List.sort_uniq compare (List.map snd offsets)
+let several_ingame offsets = List.length (distinct_ingame offsets) > 1
+
+let carried_held s =
+  {
+    states = List.map (fun offsets -> { offsets; hit = None }) s.candidates;
+    used_ingame = s.implied_ingame_offset;
+  }
+
+(* A saved miss of several in-game offsets (kept before the fork's rule) waits
+   in the uncertain history, as this run's would; the rest are the window. *)
 let carry t ~origin_boot_offset_ms ~origin_ingame_offset samples =
   let o = { boot_ms = origin_boot_offset_ms; ingame = origin_ingame_offset } in
   let samples = take t.max_history samples in
+  let ambiguous, settled =
+    List.partition (fun s -> several_ingame (sample_offsets s)) samples
+  in
   let scores =
     List.fold_left
       (fun acc s -> OS.add acc (List.map (cell t o) (sample_offsets s)))
-      OS.empty (List.rev samples)
+      OS.empty (List.rev settled)
   in
-  { (reset t) with samples; origin = Some o; scores }
+  {
+    (reset t) with
+    samples = settled;
+    origin = Some o;
+    scores;
+    uncertain = List.rev_map carried_held ambiguous;
+  }
 
 (* The fork's calibration: a miss by one advance bumps the CSF half a frame
    toward it (mod 2 frames) to flip the parity; any other keeps it. *)
@@ -122,48 +168,67 @@ let next_csf ~used_csf_offset ~advance_delta =
     let bump = if advance_delta > 0 then -.csf_half_frame else csf_half_frame in
     Float.rem (used_csf_offset +. bump) csf_cycle_frames
 
-(* The C++'s distance between two states: advances plus 5 per frame. *)
-let seed_distance_weight = 5
-
-let distance (a : OS.cell) (b : OS.cell) =
-  abs (a.advances - b.advances)
-  + (seed_distance_weight * abs (a.frames - b.frames))
-
-(* The hit whose implied offset is nearest [best], the first on a tie. *)
-let closer best (h, c) (h', c') =
-  if distance c' best < distance c best then (h', c') else (h, c)
-
-let nearest best = function
-  | [] -> None
-  | first :: rest -> Some (List.fold_left (closer best) first rest)
-
 type used = { boot : int; ingame_used : int; csf : float }
 
 let implied_offsets t u (sd, ad) =
   ( float_of_int u.boot -. (float_of_int sd *. t.frame_duration_ms),
     u.ingame_used - ad )
 
-(* The miss in the window: the chosen hit, every hit's offsets beside it. *)
-let with_sample t u ~offsets (sd, ad) =
-  let boot_ms, ingame = implied_offsets t u (sd, ad) in
+(* The fork's advance_radius: how near an attempt's state supports an offset. *)
+let mode_advance_radius = 2
+
+let supports ingame (h : held) =
+  List.exists
+    (fun s -> abs (snd s.offsets - ingame) <= mode_advance_radius)
+    h.states
+
+(* update_history's vote: each in-game offset of the newest miss, counted once
+   per uncertain attempt near it; the most counted wins, a tie none. *)
+let mode uncertain (newest : held) =
+  match distinct_ingame (List.map (fun s -> s.offsets) newest.states) with
+  | [] -> None
+  | [ only ] -> Some only
+  | offsets -> (
+      let count i = List.length (List.filter (supports i) uncertain) in
+      let counted = List.map (fun i -> (i, count i)) offsets in
+      let most = List.fold_left (fun m (_, c) -> max m c) 0 counted in
+      match List.filter (fun (_, c) -> c = most) counted with
+      | [ (i, _) ] -> Some i
+      | _ -> None)
+
+(* The attempt's state nearest the mode, the first on a tie (as the fork). *)
+let nearest_mode ingame (h : held) =
+  let dist s = abs (snd s.offsets - ingame) in
+  match h.states with
+  | [] -> None
+  | first :: rest ->
+      Some
+        ( List.fold_left (fun a s -> if dist s < dist a then s else a) first rest,
+          h.used_ingame )
+
+let observed ~used_ingame (sd, ad) =
+  {
+    used_ingame_offset = used_ingame;
+    seed_delta_frames = sd;
+    advance_delta = ad;
+  }
+
+(* One decided attempt: its state joins the scores and the window. *)
+let commit t o state (s, used_ingame) =
+  let boot_ms, ingame = s.offsets in
   let sample =
     {
       implied_boot_offset_ms = boot_ms;
       implied_ingame_offset = ingame;
-      candidates = offsets;
+      candidates = [ s.offsets ];
     }
   in
-  let obs =
-    {
-      used_ingame_offset = u.ingame_used;
-      seed_delta_frames = sd;
-      advance_delta = ad;
-    }
-  in
+  let obs = Option.map (observed ~used_ingame) s.hit |> Option.to_list in
   {
-    t with
-    samples = take t.max_history (sample :: t.samples);
-    advance_obs = take t.max_history (obs :: t.advance_obs);
+    state with
+    samples = take t.max_history (sample :: state.samples);
+    advance_obs = take t.max_history (obs @ state.advance_obs);
+    scores = OS.add state.scores [ cell t o s.offsets ];
   }
 
 let estimate t o u (best : OS.cell) ~advance_delta state =
@@ -174,6 +239,29 @@ let estimate t o u (best : OS.cell) ~advance_delta state =
     csf_offset = next_csf ~used_csf_offset:u.csf ~advance_delta;
     sample_count = count state;
   }
+
+let newest_advance_delta chosen =
+  match List.rev chosen with
+  | ({ hit = Some (_, ad); _ }, _) :: _ -> ad
+  | _ -> 0
+
+(* Every uncertain attempt, the newest included, commits its state nearest the
+   mode, and the uncertain history clears. *)
+let decide_on t o u uncertain ingame =
+  let chosen = List.filter_map (nearest_mode ingame) uncertain in
+  let state =
+    List.fold_left (commit t o)
+      { t with uncertain = []; origin = Some o }
+      chosen
+  in
+  let best = OS.best state.scores in
+  let advance_delta = newest_advance_delta chosen in
+  Updated
+    {
+      state;
+      estimate = estimate t o u best ~advance_delta state;
+      attempts = List.length chosen;
+    }
 
 let record t ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset ~hits =
   let o =
@@ -187,17 +275,16 @@ let record t ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset ~hits =
       csf = used_csf_offset;
     }
   in
-  let offsets = List.map (implied_offsets t u) hits in
-  let scores = OS.add t.scores (List.map (cell t o) offsets) in
-  let best = OS.best scores in
-  let chosen = nearest best (List.combine hits (List.map (cell t o) offsets)) in
-  Option.map
-    (fun ((sd, ad), _) ->
-      let state =
-        { (with_sample t u ~offsets (sd, ad)) with origin = Some o; scores }
-      in
-      (state, estimate t o u best ~advance_delta:ad state))
-    chosen
+  let held_of_hit h = { offsets = implied_offsets t u h; hit = Some h } in
+  let newest =
+    { states = List.map held_of_hit hits; used_ingame = used_ingame_offset }
+  in
+  let uncertain = t.uncertain @ [ newest ] in
+  if hits = [] then Nothing_matched
+  else
+    match mode uncertain newest with
+    | Some ingame -> decide_on t o u uncertain ingame
+    | None -> Tied { t with uncertain; origin = Some o }
 
 (* GamePilot's own: the same aim at the same target tends to land on the same
    state again, which adds nothing; another target gives other candidates. *)

@@ -13,7 +13,18 @@ open Sv_readers
 let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 
 let blob ?(fill = 0.80) ~x ~y ~w ~h () : Wire.Blob_find.blob =
-  { filter = 0; x; y; w; h; fill; stray = None; score = None; overlap = None }
+  {
+    filter = 0;
+    x;
+    y;
+    w;
+    h;
+    fill;
+    stray = None;
+    score = None;
+    overlap = None;
+    ground = None;
+  }
 
 let m_of probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
 

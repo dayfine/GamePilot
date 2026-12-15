@@ -210,6 +210,7 @@ let blob ~cx ~cy ~side ~fill : Wire.Blob_find.blob =
     stray = None;
     score = None;
     overlap = None;
+    ground = None;
   }
 
 let dot = blob ~cx:centre_x ~cy:centre_y ~side:23. ~fill:0.75
