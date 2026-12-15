@@ -34,173 +34,45 @@
         "args": {
           "map": "porto_marinada_medali",
           "by": "ride",
-          "route": [
-            {
-              "name": "restaurant_east",
-              "to": [2290, 575],
-              "radius": 8
-            },
-            {
-              "name": "field_south",
-              "to": [2285, 640],
-              "radius": 8
-            },
-            {
-              "name": "trail_01",
-              "to": [2220, 650],
-              "radius": 6
-            },
-            {
-              "name": "trail_02",
-              "to": [2228, 661],
-              "radius": 6
-            },
-            {
-              "name": "trail_03",
-              "to": [2234, 673],
-              "radius": 6
-            },
-            {
-              "name": "trail_04",
-              "to": [2235, 687],
-              "radius": 6
-            },
-            {
-              "name": "trail_05",
-              "to": [2229, 699],
-              "radius": 6
-            },
-            {
-              "name": "trail_06",
-              "to": [2219, 709],
-              "radius": 6
-            },
-            {
-              "name": "trail_07",
-              "to": [2209, 719],
-              "radius": 6
-            },
-            {
-              "name": "trail_08",
-              "to": [2198, 728],
-              "radius": 6
-            },
-            {
-              "name": "trail_09",
-              "to": [2187, 736],
-              "radius": 6
-            },
-            {
-              "name": "trail_10",
-              "to": [2175, 743],
-              "radius": 6
-            },
-            {
-              "name": "trail_11",
-              "to": [2164, 752],
-              "radius": 6
-            },
-            {
-              "name": "trail_12",
-              "to": [2153, 761],
-              "radius": 6
-            },
-            {
-              "name": "trail_13",
-              "to": [2142, 769],
-              "radius": 6
-            },
-            {
-              "name": "trail_14",
-              "to": [2130, 775],
-              "radius": 6
-            },
-            {
-              "name": "trail_15",
-              "to": [2118, 782],
-              "radius": 6
-            },
-            {
-              "name": "trail_16",
-              "to": [2110, 794],
-              "radius": 6
-            },
-            {
-              "name": "trail_17",
-              "to": [2113, 807],
-              "radius": 6
-            },
-            {
-              "name": "trail_18",
-              "to": [2122, 815],
-              "radius": 6
-            },
-            {
-              "name": "trail_19",
-              "to": [2135, 814],
-              "radius": 6
-            },
-            {
-              "name": "trail_20",
-              "to": [2147, 809],
-              "radius": 6
-            },
-            {
-              "name": "trail_21",
-              "to": [2159, 803],
-              "radius": 6
-            },
-            {
-              "name": "trail_22",
-              "to": [2170, 794],
-              "radius": 6
-            },
-            {
-              "name": "trail_23",
-              "to": [2182, 789],
-              "radius": 6
-            },
-            {
-              "name": "trail_24",
-              "to": [2194, 782],
-              "radius": 6
-            },
-            {
-              "name": "trail_25",
-              "to": [2205, 774],
-              "radius": 6
-            },
-            {
-              "name": "trail_26",
-              "to": [2215, 764],
-              "radius": 6
-            },
-            {
-              "name": "trail_27",
-              "to": [2226, 754],
-              "radius": 6
-            },
-            {
-              "name": "trail_28",
-              "to": [2238, 747],
-              "radius": 6
-            },
-            {
-              "name": "trail_29",
-              "to": [2251, 744],
-              "radius": 6
-            },
-            {
-              "name": "trail_30",
-              "to": [2265, 743],
-              "radius": 6
-            },
-            {
-              "name": "cave_entrance",
-              "to": [2282, 756],
-              "radius": 6
-            }
-          ]
+          "route": {
+            "name": "zero_gate_trail",
+            "radius": 6,
+            "from": [2290, 575, 8],
+            "offsets": [
+              [-5, 65, 8],
+              [-65, 10],
+              [8, 11],
+              [6, 12],
+              [1, 14],
+              [-6, 12],
+              [-10, 10],
+              [-10, 10],
+              [-11, 9],
+              [-11, 8],
+              [-12, 7],
+              [-11, 9],
+              [-11, 9],
+              [-11, 8],
+              [-12, 6],
+              [-12, 7],
+              [-8, 12],
+              [3, 13],
+              [9, 8],
+              [13, -1],
+              [12, -5],
+              [12, -6],
+              [11, -9],
+              [12, -5],
+              [12, -7],
+              [11, -8],
+              [10, -10],
+              [11, -10],
+              [12, -7],
+              [13, -3],
+              [14, -1],
+              [17, 13]
+            ]
+          }
         }
       },
       {
