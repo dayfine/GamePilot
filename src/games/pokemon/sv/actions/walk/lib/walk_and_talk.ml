@@ -180,8 +180,8 @@ let play_steered steps ~name ~by ~until ~wild legs =
       Timed_sticks_walk.play steps ~name ~by ~until ~wild ~wide_berth:false
         (Steered_legs.moves legs ~camera_deg)
 
-let play_path steps ~name ~by ~until ~wild ~stay_centred ~steer ~wide_berth =
-  function
+let play_path steps ~name ~by ~until ~wild ~stay_centred ~steer ~wide_berth
+    ~follow ~lanes ~rim = function
   | Walk.Legs legs when steer -> play_steered steps ~name ~by ~until ~wild legs
   | Walk.Legs legs -> play_legs steps ~name ~by ~until ~wild ~stay_centred legs
   | Walk.Route { map; start; waypoints; dash_from_px; start_unread; ride_speed }
@@ -195,17 +195,19 @@ let play_path steps ~name ~by ~until ~wild ~stay_centred ~steer ~wide_berth =
         ~name ~by waypoints
   | Walk.Sticks moves -> play_sticks steps ~name moves
   | Walk.Timed_sticks moves ->
-      Timed_sticks_walk.play steps ~name ~by ~until ~wild ~wide_berth moves
+      Timed_sticks_walk.play steps ~name ~by ~until ~wild ~wide_berth ~lanes
+        ~rim ?follow moves
 
 let then_log steps ~name line result =
   Result.map (fun () -> log steps ~name line) result
 
 let walk_on steps ~name ~travel ~ends_on_foot
-    ({ by; recenter; path; until; wild; stay_centred; steer; wide_berth } :
+    ({ by; recenter; path; until; wild; stay_centred; steer; wide_berth; follow; lanes; rim } :
       Walk.t) =
   if recenter then Camera_turn.recenter (turn_steps steps ~name);
   let* () =
-    play_path steps ~name ~by ~until ~wild ~stay_centred ~steer ~wide_berth path
+    play_path steps ~name ~by ~until ~wild ~stay_centred ~steer ~wide_berth
+      ~follow ~lanes ~rim path
   in
   let* () = Walk_end.finish (end_steps steps ~name ~wild) until in
   (* No ride indoors (a door puts the player on foot), nor Plus in a battle. *)

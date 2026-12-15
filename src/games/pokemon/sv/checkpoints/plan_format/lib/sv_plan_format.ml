@@ -214,10 +214,13 @@ let box_event action ~where args = Result.map action (box_zone ~where args)
    ({!Engine_plan_format.Landmark_decode}). *)
 let align_camera ~where args =
   let module L = Engine_plan_format.Landmark_decode in
-  let* () = known_fields_only ~where L.fields args in
-  let* landmark = L.landmark ~where args in
+  let* () = known_fields_only ~where ("absent" :: L.fields) args in
+  let* absent = F.bool_or ~where ~default:false "absent" args in
+  let* landmark =
+    L.landmark ~where (List.filter (fun (k, _) -> k <> "absent") args)
+  in
   match Camera_aim.check_tolerance T.camera_tap_rate landmark with
-  | Ok () -> Ok (T.Action.Align_camera { landmark })
+  | Ok () -> Ok (T.Action.Align_camera { landmark; absent })
   | Error detail -> F.error "%s%s" where detail
 
 let action_of_plan ~game:_ = function

@@ -1,0 +1,228 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "user's padbridge drive 2026-12-14 (area-zero-drive3, 64.9-176.1 s): reload pose to the Station 1 scene in one go, no battle",
+    "notes": "From 20.02's end: the user's fast one-shot drive replayed as recorded (sticks to 0.05, every change), then forward until the station's dialog and A through the scene. A wild battle aborts the walk: the replay cannot go on from another spot. Moving without a stop is the point: nothing catches the player."
+  },
+  "checkpoint": {
+    "id": "20.04-area-zero-station-1",
+    "title": "Area Zero: river rocks to Research Station 1",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld at the river rocks.",
+        "args": {}
+      },
+      {
+        "id": "at_river_rocks",
+        "kind": "align_camera",
+        "why": "The start pin: after the warp the same boulders sit at the same place on screen.",
+        "args": {
+          "template": "area-zero-river-rocks.png",
+          "area": {
+            "x": 560,
+            "y": 250,
+            "w": 840,
+            "h": 340
+          },
+          "target_x": 720,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.8
+        }
+      },
+      {
+        "id": "turn_to_cliff",
+        "kind": "walk",
+        "why": "Camera only: left about 40 degrees toward the far cliff's edge. The pitch stays the warp pose's.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, -1.0, 0.0, 470],
+            [0.0, 0.0, 0.0, 0.0, 300]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "aim_cliff_edge",
+        "kind": "align_camera",
+        "why": "Pin the heading on the far cliff's right edge before the run; the group stands here.",
+        "args": {
+          "template": "area-zero-cliff-edge.png",
+          "area": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 580
+          },
+          "target_x": 640,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.6
+        }
+      },
+      {
+        "id": "look_down",
+        "kind": "walk",
+        "why": "Camera to its top pitch: the map-like view the legs steer by.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, -1.0, 1500],
+            [0.0, 0.0, 0.0, 0.0, 300]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "to_the_lip",
+        "kind": "walk",
+        "why": "Forward to just short of the lip as recorded, turned to where the ground ahead is grass and back onto the line.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, 0.0, 0.0, 32],
+            [-0.1, 1.0, 0.0, 0.0, 32],
+            [-0.2, 1.0, 0.0, 0.0, 160],
+            [-0.1, 1.0, 0.0, 0.0, 784],
+            [0.0, 1.0, 0.0, 0.0, 97],
+            [0.0, 1.0, -0.1, 0.0, 45],
+            [0.0, 1.0, 0.0, 0.0, 3186],
+            [-0.1, 1.0, 0.0, 0.0, 47],
+            [-0.2, 1.0, 0.0, 0.0, 18],
+            [-0.3, 1.0, 0.0, 0.0, 15],
+            [-0.4, 1.0, 0.0, 0.0, 16],
+            [-0.6, 1.0, 0.0, 0.0, 15],
+            [-0.7, 1.0, 0.0, 0.0, 18],
+            [-0.8, 1.0, 0.0, 0.0, 15],
+            [-0.9, 1.0, 0.0, 0.0, 32],
+            [-1.0, 1.0, 0.0, 0.0, 208],
+            [-0.9, 1.0, 0.0, 0.0, 32],
+            [-0.8, 1.0, 0.0, 0.0, 48],
+            [-0.7, 1.0, 0.0, 0.0, 832],
+            [-0.6, 1.0, 0.0, 0.0, 30],
+            [-0.5, 1.0, 0.0, 0.0, 19],
+            [-0.4, 1.0, 0.0, 0.0, 31],
+            [-0.3, 1.0, 0.0, 0.0, 63],
+            [-0.2, 1.0, 0.0, 0.0, 49],
+            [-0.1, 1.0, 0.0, 0.0, 48],
+            [0.0, 1.0, 0.0, 0.0, 33],
+            [0.1, 1.0, 0.0, 0.0, 95],
+            [0.2, 1.0, 0.0, 0.0, 609],
+            [0.1, 1.0, 0.0, 0.0, 1312],
+            [0.2, 1.0, 0.0, 0.0, 624],
+            [0.1, 1.0, 0.0, 0.0, 9945]
+          ],
+          "wild": "flee_and_go",
+          "lanes": true
+        }
+      },
+      {
+        "id": "along_ledge",
+        "kind": "walk",
+        "why": "No stop: left 64 degrees as recorded and along the ledge's top, the rim kept on the right by the ground ahead, to just short of the boulder at the fence end.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, -1.0, 0.0, 740],
+            [0.1, 0.4, 0.0, 0.0, 15],
+            [0.2, 0.8, 0.0, 0.0, 17],
+            [0.3, 1.0, 0.0, 0.0, 13],
+            [0.4, 1.0, 0.0, 0.0, 19],
+            [0.5, 1.0, 0.0, 0.0, 63],
+            [0.6, 1.0, 0.0, 0.0, 273],
+            [0.5, 1.0, 0.0, 0.0, 143],
+            [0.4, 1.0, 0.0, 0.0, 144],
+            [0.3, 1.0, 0.0, 0.0, 128],
+            [0.2, 1.0, 0.0, 0.0, 80],
+            [0.1, 1.0, 0.0, 0.0, 800],
+            [0.2, 1.0, 0.0, 0.0, 1888],
+            [0.1, 1.0, 0.0, 0.0, 1295],
+            [0.2, 1.0, 0.0, 0.0, 17],
+            [0.3, 1.0, 0.0, 0.0, 16],
+            [0.4, 1.0, 0.0, 0.0, 17],
+            [0.5, 1.0, 0.0, 0.0, 15],
+            [0.4, 1.0, 0.0, 0.0, 15],
+            [0.3, 1.0, 0.0, 0.0, 16],
+            [0.0, 0.0, 0.0, 0.0, 322],
+            [0.0, 0.0, 0.5, 0.0, 15],
+            [0.0, 0.0, 0.8, 0.0, 15],
+            [0.0, 0.0, 1.0, 0.0, 127],
+            [0.0, 0.0, 0.5, 0.0, 19],
+            [0.0, 0.0, 0.0, 0.0, 17],
+            [0.0, 1.0, 0.0, 0.0, 2500],
+            [0.0, 1.0, 1.0, 0.0, 384],
+            [0.0, 1.0, 0.0, 0.0, 1400]
+          ],
+          "wild": "flee_and_go",
+          "lanes": true,
+          "rim": "right"
+        }
+      },
+      {
+        "id": "station_scene",
+        "kind": "walk",
+        "why": "No stop: the camera swung right and down to Station 1's huts and kept on them while running over the brow and down the slope, until the station's scene starts.",
+        "args": {
+          "timed_sticks": [
+            [0.0, 1.0, 1.0, 1.0, 250],
+            [0.0, 1.0, 1.0, 0.0, 270],
+            [0.0, 1.0, 0.0, 0.0, 9000]
+          ],
+          "wild": "flee_and_go",
+          "follow": {
+            "template": "area-zero-station-huts.png",
+            "area": {
+              "x": 0,
+              "y": 0,
+              "w": 1920,
+              "h": 565
+            },
+            "target_x": 743,
+            "tolerance_px": 40,
+            "match": "ncc",
+            "min_score": 0.65,
+            "scales": [0.85, 1.1, 1.45, 1.9]
+          },
+          "by": "on_foot",
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0.0, 1.0]
+        }
+      },
+      {
+        "id": "scene_over",
+        "kind": "mash_until_overworld",
+        "why": "The scene's dialog to its end.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "not_back_at_river_rocks",
+        "kind": "align_camera",
+        "why": "End check: a fall warps the player back to the river rocks; the checkpoint passes only away from them.",
+        "args": {
+          "template": "area-zero-river-rocks.png",
+          "area": {
+            "x": 560,
+            "y": 250,
+            "w": 840,
+            "h": 340
+          },
+          "target_x": 720,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.8,
+          "absent": true
+        }
+      }
+    ]
+  }
+}

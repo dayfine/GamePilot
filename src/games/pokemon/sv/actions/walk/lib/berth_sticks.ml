@@ -3,10 +3,16 @@ module Input = Sv_actions.Story_input
 
 type stop = Battle of Timed_sticks.cut | Turn of float
 
+type seen = {
+  pokemon : Sv_readers.Meadow_pokemon.sighting list;
+  landmark : Camera_aim.sighting list;
+  ground : Sv_readers.Ground_ahead.t option;
+}
+
 type game_steps = {
   race :
     Wire.command list ->
-    turn:(t_ms:float -> Sv_readers.Meadow_pokemon.sighting list -> bool) ->
+    turn:(t_ms:float -> seen -> bool) ->
     stop option;
   check_interrupt :
     unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
@@ -25,7 +31,75 @@ let min_turn_ms = 300.
 (* A stick this small is a pause in the recording: nothing is run at. *)
 let still = 0.2
 
-type state = { berth : Wide_berth.t; deg : float; battles : int }
+(* The most a walk runs past its recording to finish its detours. *)
+let max_tail_ms = 2500
+
+(* A tail shorter than this is not worth a batch. *)
+let min_tail_ms = 150
+
+(* A camera tap toward a followed landmark: the right stick's side and how
+   long it is held. *)
+type tap = { side : float; up : float; ms : int }
+
+(* The camera held up to its top pitch, where the ground ahead is read. *)
+let top_pitch_ms = 1500
+let to_top_pitch = { side = 0.; up = -1.; ms = top_pitch_ms }
+
+(* From the level camera a battle leaves, the top pitch is nearer. *)
+let after_battle_pitch_ms = 900
+
+(* The camera keeps swinging after a tap, and the frames lag: no tap is
+   judged before this long after the last one ended. *)
+let tap_settle_ms = 350.
+
+type follow = { landmark : Camera_aim.landmark; rate : Camera_aim.tap_rate }
+
+type state = {
+  berth : Wide_berth.t;
+  deg : float;
+  battles : int;
+  tail_left : int;
+  tap : tap option;
+  tap_ready_at : float;
+  blind_until : float;
+}
+
+type setup = {
+  avoid : bool;
+  lanes : bool;
+  rim : float;
+  follow : follow option;
+}
+
+(* The tap that brings the landmark to its target, when it is seen and off. *)
+let tap_for (f : follow) sightings =
+  let l = f.landmark in
+  match Camera_aim.best l.matcher sightings with
+  | Some s when Camera_aim.is_landmark l.matcher s.score ->
+      let off = Camera_aim.aim_x s - l.target_x in
+      if abs off <= l.tolerance_px then None
+      else
+        let right = if f.rate.right_moves_scene_left then off > 0 else off < 0 in
+        Some
+          {
+            side = (if right then 1. else -1.);
+            up = 0.;
+            ms = Camera_aim.tap_ms f.rate (abs off);
+          }
+  | _ -> None
+
+(* The moves with the right stick held to [tap.side] for their first
+   [tap.ms]. *)
+let rec with_tap (tap : tap) = function
+  | [] -> []
+  | moves when tap.ms <= 0 -> moves
+  | (m : Walk.stick_move) :: rest when m.hold_ms <= tap.ms ->
+      { m with right_stick = (tap.side, tap.up) }
+      :: with_tap { tap with ms = tap.ms - m.hold_ms } rest
+  | m :: rest ->
+      { m with right_stick = (tap.side, tap.up); hold_ms = tap.ms }
+      :: { m with hold_ms = m.hold_ms - tap.ms }
+      :: rest
 
 let turned_move deg (m : Walk.stick_move) =
   let x, y = Wide_berth.turned deg (m.x, m.y) in
@@ -54,23 +128,57 @@ type watch = {
   mutable berth : Wide_berth.t;
   mutable seen_at : float;
   mutable want : float;
+  mutable tap : tap option;
+  mutable ground : Sv_readers.Ground_ahead.t option;
 }
 
 (* A frame of a batch sent at [start] and turned by [deg]: whether to stop it
    for another turn. *)
-let on_frame w ~start ~deg rest ~t_ms sightings =
+let on_frame setup w ~start ~(state : state) rest ~t_ms (seen : seen) =
+  let deg = state.deg in
   w.berth <- Wide_berth.moved w.berth ~dt_ms:(t_ms -. w.seen_at) ~deg;
   w.seen_at <- t_ms;
   let stick = stick_at ~ms:(int_of_float (t_ms -. start)) rest in
-  w.want <- Wide_berth.turn w.berth (pokemon_along stick sightings);
-  w.want <> deg && t_ms -. start >= min_turn_ms
+  (match seen.ground with
+  | Some _ when setup.lanes && t_ms < state.blind_until -> ()
+  | Some g when setup.lanes ->
+      w.ground <- Some g;
+      w.want <- Ground_lanes.turn w.berth ~rim:setup.rim ~held:state.deg g
+  | _ ->
+      if setup.avoid then
+        w.want <- Wide_berth.turn w.berth (pokemon_along stick seen.pokemon));
+  (match setup.follow with
+  | Some f when t_ms >= state.tap_ready_at -> w.tap <- tap_for f seen.landmark
+  | _ -> ());
+  (w.want <> deg && t_ms -. start >= min_turn_ms) || Option.is_some w.tap
 
-let log_turn steps w ~left =
-  steps.log
-    (Printf.sprintf
-       "wide berth: turning %.0f deg (%.1f s off the line), %d ms left." w.want
-       (Wide_berth.off_line w.berth)
-       left)
+let shares row =
+  String.concat " "
+    (List.map (Printf.sprintf "%.2f") (Array.to_list row))
+
+let ground_text = function
+  | Some (g : Sv_readers.Ground_ahead.t) ->
+      Printf.sprintf " Not grass near [%s], far [%s]." (shares g.near)
+        (shares g.far)
+  | None -> ""
+
+let log_turn steps (state : state) w ~left =
+  if w.want <> state.deg then
+    steps.log
+      (Printf.sprintf
+         "wide berth: turning %.0f deg (%.1f s off the line), %d ms left.%s"
+         w.want
+         (Wide_berth.off_line w.berth)
+         left (ground_text w.ground));
+  Option.iter
+    (fun (t : tap) ->
+      steps.log
+        (Printf.sprintf "follow: camera %s %d ms, %d ms left."
+           (if t.up <> 0. then "to the top pitch"
+            else if t.side > 0. then "right"
+            else "left")
+           t.ms left))
+    w.tap
 
 let too_many_battles steps =
   steps.failed "leg_interrupted"
@@ -79,31 +187,108 @@ let too_many_battles steps =
         being passed."
        max_battles)
 
-let rec play_from steps moves ~hold_ms (state : state) =
-  let rest = Timed_sticks.last ~hold_ms moves in
+let last_moving moves =
+  List.fold_left
+    (fun best (m : Walk.stick_move) ->
+      if Float.hypot m.x m.y >= still then Some m else best)
+    None moves
+
+let tapped (state : state) rest =
+  match state.tap with Some t -> with_tap t rest | None -> rest
+
+let tap_end ~at (tap : tap option) =
+  match tap with
+  | Some t -> at +. float_of_int t.ms +. tap_settle_ms
+  | None -> at
+
+(* A battle leaves the camera level, and the player perhaps at a ledge's rim:
+   the camera goes back to its top pitch with the player standing, so no step
+   is run before the ground is read again. *)
+let look_down steps =
+  let still : Walk.stick_move =
+    {
+      x = 0.;
+      y = 0.;
+      right_stick = (to_top_pitch.side, to_top_pitch.up);
+      hold_ms = after_battle_pitch_ms;
+      jump = false;
+      dash = false;
+    }
+  in
+  steps.log "wide berth: camera back to the top pitch, standing.";
+  ignore (steps.race (presses 0. [ still ]) ~turn:(fun ~t_ms:_ _ -> false))
+
+let rec play_from setup steps moves ~hold_ms (state : state) =
+  let rest = tapped state (Timed_sticks.last ~hold_ms moves) in
   match presses state.deg rest with
   | [] -> Ok ()
   | batch ->
       let start = steps.now () in
-      let w = { berth = state.berth; seen_at = start; want = state.deg } in
-      let turn = on_frame w ~start ~deg:state.deg rest in
-      let left at_ms =
-        hold_ms - max 0 (min hold_ms (int_of_float (at_ms -. start)))
+      let w =
+        {
+          berth = state.berth;
+          seen_at = start;
+          want = state.deg;
+          tap = None;
+          ground = None;
+        }
       in
-      after_stop steps moves ~left state w (steps.race batch ~turn)
+      let state =
+        {
+          state with
+          tap_ready_at = max state.tap_ready_at (tap_end ~at:start state.tap);
+          blind_until =
+            (match state.tap with
+            | Some t when t.up <> 0. -> tap_end ~at:start state.tap
+            | _ -> state.blind_until);
+        }
+      in
+      let turn = on_frame setup w ~start ~state rest in
+      let left at_ms =
+        let gone = Wide_berth.progress ~deg:state.deg ~ms:(at_ms -. start) in
+        hold_ms - max 0 (min hold_ms (int_of_float gone))
+      in
+      after_stop setup steps moves ~hold_ms ~left state w
+        (steps.race batch ~turn)
 
-and after_stop steps moves ~left state w = function
-  | None -> Ok ()
+(* The recording ran out on a detour: its last stick held on until the walk is
+   back on the line and as far along it as the recording went. *)
+and finish setup steps moves ~hold_ms (state : state) w =
+  let hold = float_of_int hold_ms in
+  let lost = hold -. Wide_berth.progress ~deg:state.deg ~ms:hold in
+  let need = int_of_float (lost +. Wide_berth.back_ms w.berth) in
+  match last_moving moves with
+  | Some m when need >= min_tail_ms && state.tail_left > 0 && setup.rim = 0. ->
+      let ms = min need state.tail_left in
+      steps.log
+        (Printf.sprintf
+           "wide berth: %d ms more to finish the detour (%.1f s off the line)."
+           ms
+           (Wide_berth.off_line w.berth));
+      play_from setup steps
+        [ { m with hold_ms = ms; right_stick = (0., 0.) } ]
+        ~hold_ms:ms
+        {
+          state with
+          berth = w.berth;
+          deg = w.want;
+          tap = None;
+          tail_left = 0;
+        }
+  | _ -> Ok ()
+
+and after_stop setup steps moves ~hold_ms ~left state w = function
+  | None -> finish setup steps moves ~hold_ms state w
   | Some (Turn at_ms) ->
-      log_turn steps w ~left:(left at_ms);
-      play_from steps moves ~hold_ms:(left at_ms)
-        { state with berth = w.berth; deg = w.want }
+      log_turn steps state w ~left:(left at_ms);
+      play_from setup steps moves ~hold_ms:(left at_ms)
+        { state with berth = w.berth; deg = w.want; tap = w.tap }
   | Some (Battle cut) ->
       let* intr = steps.check_interrupt () in
-      after_battle steps moves ~left:(left cut.at_ms) state intr
+      after_battle setup steps moves ~left:(left cut.at_ms) state intr
 
 (* A battle leaves the player somewhere near: the line starts again there. *)
-and after_battle steps moves ~left state (intr : Map_walk.interrupt) =
+and after_battle setup steps moves ~left state (intr : Map_walk.interrupt) =
   match intr with
   | Talk_started | Battle_started -> Ok ()
   | (Continue | Battle_over) when left <= 0 -> Ok ()
@@ -113,10 +298,32 @@ and after_battle steps moves ~left state (intr : Map_walk.interrupt) =
       steps.log
         (Printf.sprintf "wide berth: going on after a wild battle, %d ms left."
            left);
-      play_from steps moves ~hold_ms:left
-        { berth = Wide_berth.on_line; deg = 0.; battles = state.battles + 1 }
+      if setup.lanes then look_down steps;
+      play_from setup steps moves ~hold_ms:left
+        {
+          state with
+          berth = Wide_berth.on_line;
+          deg = 0.;
+          tap = None;
+          battles = state.battles + 1;
+        }
 
-let play steps moves =
-  play_from steps moves
+let play steps ?(berth = true) ?(lanes = false) ?(rim = 0.) ?follow moves =
+  let follow =
+    Option.map
+      (fun landmark -> { landmark; rate = Sv_rules.camera_tap_rate })
+      follow
+  in
+  play_from
+    { avoid = berth; lanes; rim; follow }
+    steps moves
     ~hold_ms:(Timed_sticks.total_ms moves)
-    { berth = Wide_berth.on_line; deg = 0.; battles = 0 }
+    {
+      berth = Wide_berth.on_line;
+      deg = 0.;
+      battles = 0;
+      tail_left = max_tail_ms;
+      tap = None;
+      tap_ready_at = 0.;
+      blind_until = 0.;
+    }

@@ -2,6 +2,25 @@
     ["timed_sticks"] alone and with ["wild": "flee_and_go"], since the sticks
     left go on at once after a battle. *)
 
+val lanes :
+  where:string ->
+  Json_field.obj ->
+  wild:Sv_rules.Walk_args.wild ->
+  Sv_rules.Walk_args.path ->
+  (bool, string) result
+(** Whether the walk gives ["lanes": true]. *)
+
+val rim : where:string -> Json_field.obj -> lanes:bool -> (float, string) result
+(** A walk's ["rim"]: [1.] for ["right"], [-1.] for ["left"], [0.] without. *)
+
+val follow :
+  where:string ->
+  Json_field.obj ->
+  wild:Sv_rules.Walk_args.wild ->
+  Sv_rules.Walk_args.path ->
+  (Camera_aim.landmark option, string) result
+(** The landmark a walk's ["follow"] names, [None] when it gives none. *)
+
 val wide_berth :
   where:string ->
   Json_field.obj ->

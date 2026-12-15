@@ -153,7 +153,7 @@ module Action = struct
     | Remember_moves of { member : int; moves : Remember_move.t list }
     | Lead_with of { moves : Move_type.t list }
     | Party_check of { slots : party_slot list }
-    | Align_camera of { landmark : Camera_aim.landmark }
+    | Align_camera of { landmark : Camera_aim.landmark; absent : bool }
     | Mash_until_white_triangle of { button : button; limit_ms : int }
     | Mash_until_prompt of { settle_ms : int; limit_ms : int }
     | Talk_refusing_choice of {
@@ -248,7 +248,8 @@ module Action = struct
     | Party_check { slots } ->
         Printf.sprintf "party_check (%s)"
           (String.concat "; " (List.map party_slot_to_string slots))
-    | Align_camera { landmark } -> align_camera_text landmark
+    | Align_camera { landmark; absent } ->
+        (if absent then "no " else "") ^ align_camera_text landmark
     | Mash_until_white_triangle { button; limit_ms } ->
         Printf.sprintf "mash_until_white_triangle %s (limit %dms)"
           (button_name button) limit_ms

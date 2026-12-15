@@ -66,6 +66,9 @@ type t = {
   stay_centred : stay_centred option;
   steer : bool;
   wide_berth : bool;
+  follow : Camera_aim.landmark option;
+  lanes : bool;
+  rim : float;
 }
 
 let default =
@@ -78,6 +81,9 @@ let default =
     stay_centred = None;
     steer = false;
     wide_berth = false;
+    follow = None;
+    lanes = false;
+    rim = 0.;
   }
 
 let travel_name = function
@@ -193,7 +199,7 @@ let stay_centred_words = function
   | None -> []
 
 let to_string
-    { by; recenter; path; until; wild; stay_centred; steer; wide_berth = _ } =
+    { by; recenter; path; until; wild; stay_centred; steer; wide_berth = _; follow = _; lanes = _; rim = _ } =
   String.concat " "
     (("walk" :: travel_words by)
     @ recenter_words recenter @ path_words path @ until_words until

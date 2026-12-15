@@ -9,10 +9,20 @@ type stop =
   | Battle of Timed_sticks.cut  (** The battle's action menu showed. *)
   | Turn of float  (** [turn] asked for another turn, at this daemon time. *)
 
+type seen = {
+  pokemon : Sv_readers.Meadow_pokemon.sighting list;
+      (** The wild Pokémon in the walking camera's view. *)
+  landmark : Camera_aim.sighting list;
+      (** A followed landmark's placements; none when none is followed. *)
+  ground : Sv_readers.Ground_ahead.t option;
+      (** The ground ahead in the map-like view, when the walk reads it. *)
+}
+(** What a frame of the race shows. *)
+
 type game_steps = {
   race :
     Wire.command list ->
-    turn:(t_ms:float -> Sv_readers.Meadow_pokemon.sighting list -> bool) ->
+    turn:(t_ms:float -> seen -> bool) ->
     stop option;
       (** Send the batch, calling [turn] with each overworld frame's sightings:
           [Some] when the battle menu showed or [turn] said to stop, [None] when
@@ -28,6 +38,10 @@ type game_steps = {
 
 val play :
   game_steps ->
+  ?berth:bool ->
+  ?lanes:bool ->
+  ?rim:float ->
+  ?follow:Camera_aim.landmark ->
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
 (** The moves, each stick turned by the berth's turn of the moment; after a wild

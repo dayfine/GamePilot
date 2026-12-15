@@ -8,3 +8,10 @@ val align :
   Camera_aim.landmark ->
   (unit, Engine_run.Failure.cause) result
 (** Aim the camera at the plan's landmark. *)
+
+val absent :
+  picture:Wire.box ->
+  log:(string -> unit) ->
+  Camera_aim.landmark ->
+  (unit, Engine_run.Failure.cause) result
+(** Pass only when the plan's landmark is not seen. *)

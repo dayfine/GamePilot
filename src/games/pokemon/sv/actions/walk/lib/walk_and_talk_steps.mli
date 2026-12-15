@@ -117,8 +117,10 @@ type game_steps = {
           [stop] sees each frame's battle menu and time: only timed sticks with
           a [wild_move] or a [wild] race it ({!Timed_sticks}). *)
   race_meadow :
+    ?follow:Camera_aim.landmark ->
+    ground:bool ->
     Wire.command list ->
-    stop:(raced_frame -> Sv_readers.Meadow_pokemon.sighting list -> bool) ->
+    stop:(raced_frame -> Berth_sticks.seen -> bool) ->
     bool;
       (** [race_battle] with {!Sv_readers.Meadow_pokemon}'s probe held too, so
           [stop] also sees each frame's wild Pokémon: only timed sticks with a
@@ -215,10 +217,13 @@ val hold_steps :
 
 val berth_sticks_steps :
   game_steps ->
+  ?follow:Camera_aim.landmark ->
+  ?ground:bool ->
   name:string ->
   by:Sv_rules.Walk_args.travel ->
   until:Sv_rules.Walk_args.until option ->
   wild:Sv_rules.Walk_args.wild ->
+  unit ->
   Berth_sticks.game_steps
 (** A wide-berth piece's steps: the battle menu and the meadow's Pokémon raced
     together, a battle met as the walk's [wild] says. *)

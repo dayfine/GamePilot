@@ -203,11 +203,14 @@ module Action : sig
             main menu and fail, naming every slot that differs with what it
             expected and read, unless each shows exactly its [moves]. Changes
             nothing in the game. *)
-    | Align_camera of { landmark : Camera_aim.landmark }
+    | Align_camera of { landmark : Camera_aim.landmark; absent : bool }
         (** A plan's [align_camera]: tap the camera until a far landmark's
             template sits at its target, so the next leg starts on a known
             heading. Fails when the landmark is not in its area: the player is
-            not where the plan expects. *)
+            not where the plan expects. With ["absent": true] it is the other
+            way round, and nothing is aimed: the event passes only when the
+            landmark is not seen, so a place the player must have left (a
+            fall's return spot) fails the checkpoint. *)
     | Mash_until_white_triangle of { button : button; limit_ms : int }
         (** A plan's [mash_until_white_triangle]: mash [button] (["A"] or ["B"])
             until the Levincia gym's hide-and-seek triangle shows at the top

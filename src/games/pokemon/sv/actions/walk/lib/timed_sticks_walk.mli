@@ -9,6 +9,9 @@ val play :
   until:Sv_rules.Walk_args.until option ->
   wild:Sv_rules.Walk_args.wild ->
   wide_berth:bool ->
+  ?lanes:bool ->
+  ?rim:float ->
+  ?follow:Camera_aim.landmark ->
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
 (** The moves back to back as recorded, with no rest and no read between (the

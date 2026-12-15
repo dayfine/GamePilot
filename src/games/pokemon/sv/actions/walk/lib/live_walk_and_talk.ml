@@ -117,10 +117,39 @@ let race_battle_live ~picture cs ~stop =
 
 (* The battle menu's and the meadow Pokémon's probes only while timed sticks
    with a [wide_berth] race them. *)
-let race_meadow_live ~picture cs ~stop =
-  let stop m = stop (raced_frame m) (Meadow_pokemon.sightings m) in
+let landmark_assets = "src/games/pokemon/sv/assets/landmarks/"
+
+(* A followed landmark's probes and reader; none when its template does not
+   load, so the walk goes on unfollowed. *)
+let landmark_watch ~picture (landmark : Camera_aim.landmark) =
+  match Repo_io.Repo_files.read_bytes (landmark_assets ^ landmark.template) with
+  | Error _ -> None
+  | Ok template_png ->
+      Result.to_option
+        (Switch.Landmark_aim.watch ~picture ~template_png landmark)
+
+let race_meadow_live ~picture ?follow ~ground cs ~stop =
+  let watch = Option.bind follow (landmark_watch ~picture) in
+  let seen m =
+    match watch with
+    | Some (w : Switch.Landmark_aim.watch) -> w.read m
+    | None -> []
+  in
+  let stop m =
+    stop (raced_frame m)
+      {
+        Berth_sticks.pokemon = Meadow_pokemon.sightings m;
+        landmark = seen m;
+        ground = (if ground then Some (Sv_readers.Ground_ahead.read m) else None);
+      }
+  in
+  let lanes = if ground then Sv_readers.Ground_ahead.probes ~picture else [] in
+  let followed =
+    match watch with Some w -> w.probes | None -> []
+  in
   Effects.with_probes
-    (Battle_menu.probes ~picture @ Meadow_pokemon.probes ~picture)
+    (Battle_menu.probes ~picture @ Meadow_pokemon.probes ~picture @ followed
+   @ lanes)
     (fun () -> stopped (Effects.race cs ~stop))
 
 (* The corridor's probes only while a ["stay_centred"] walk's leg holds:

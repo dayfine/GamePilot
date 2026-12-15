@@ -99,6 +99,11 @@ let turn t pokemon =
     if clear in_view back then back else 0.
   else turn_away in_view
 
+let back_ms t =
+  Float.abs t.off_line /. sin (radians back_turn_deg) *. ms_per_s
+
+let progress ~deg ~ms = ms *. cos (radians deg)
+
 let moved t ~dt_ms ~deg =
   { off_line = t.off_line +. (sin (radians deg) *. dt_ms /. ms_per_s) }
 

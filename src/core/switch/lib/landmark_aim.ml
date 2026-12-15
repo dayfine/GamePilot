@@ -67,6 +67,29 @@ let probe (landmark : Camera_aim.landmark) ~box ~template scale =
   | Grey_ncc _ ->
       Wire.template_ncc_probe ~scale ~id ~box ~delivery:Latest ~template ()
 
+type watch = {
+  probes : Wire.probe_spec list;
+  read : Effects.measurements -> Camera_aim.sighting list;
+}
+
+let watch ~picture ~template_png (landmark : Camera_aim.landmark) =
+  match
+    ( Native_box.probe_box ~picture (area landmark),
+      Png_encoding.width template_png )
+  with
+  | None, _ -> Error Off_picture
+  | _, None -> Error Not_png
+  | Some box, Some template_w ->
+      let template = Effects.upload_template template_png in
+      Ok
+        {
+          probes =
+            List.map
+              (probe landmark ~box ~template)
+              (Camera_aim.scales landmark.matcher);
+          read = sightings landmark ~template_w;
+        }
+
 let align ~picture ~log ~template_png rate (landmark : Camera_aim.landmark) =
   match
     ( Native_box.probe_box ~picture (area landmark),

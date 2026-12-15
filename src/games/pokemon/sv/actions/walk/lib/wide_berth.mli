@@ -30,6 +30,13 @@ val turn : t -> pokemon list -> float
     smallest turn that clears every one, away from the nearest. With none: back
     toward the line, and 0 once on it. *)
 
+val back_ms : t -> float
+(** How long the walk back onto the line takes, in ms. *)
+
+val progress : deg:float -> ms:float -> float
+(** How far along the line [ms] of running turned by [deg] goes, in ms of
+    running straight. *)
+
 val moved : t -> dt_ms:float -> deg:float -> t
 (** The walk after running [dt_ms] turned by [deg]. *)
 
