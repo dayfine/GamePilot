@@ -1,0 +1,55 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "hand probe on console A (Scarlet, 2026-12-14) from 19.12's end; the stick shapes match the fork's checkpoint 93 tail",
+    "notes": "From 19.12's end in the Zero Gate hall: on foot up, then up-right along the yellow floor arrows into the elevator, which rides down by itself; forward to the door until the Professor's check, then A through the scene on the platform and the glide down. Ends on the crater floor by the first research station."
+  },
+  "checkpoint": {
+    "id": "19.13-zero-gate-descent",
+    "title": "Down from the Zero Gate into Area Zero",
+    "events": [
+      {
+        "id": "to_elevator",
+        "kind": "walk",
+        "why": "The hall's camera is fixed and 19.12 always ends in the same spot: up 0.8 s, then up-right along the yellow arrows into the open elevator (head-on it is blocked by the threshold); stepping in starts the ride",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [0, 1, 800],
+            [1, 0.453, 3600],
+            [0, 0, 6000]
+          ]
+        }
+      },
+      {
+        "id": "after_elevator",
+        "kind": "ensure_overworld",
+        "why": "the ride's black screen is over before walking on",
+        "args": {}
+      },
+      {
+        "id": "to_door",
+        "kind": "walk",
+        "why": "forward to the round door until the Professor's identity check",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "door_platform_glide",
+        "kind": "mash_until_overworld",
+        "why": "A through the Professor's identity check; the door opens and the scene runs on by itself to the platform's edge, Arven's call and the glide down, to the overworld on the crater floor (one mash, 98 s on 12-14)",
+        "args": {
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
