@@ -1,0 +1,104 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "user's padbridge drive 2026-12-14 (area-zero-drive3, 64.9-176.1 s): reload pose to the Station 1 scene in one go, no battle",
+    "notes": "From 20.02's end: the user's fast one-shot drive replayed as recorded (sticks to 0.05, every change), then forward until the station's dialog and A through the scene. A wild battle aborts the walk: the replay cannot go on from another spot. Moving without a stop is the point: nothing catches the player."
+  },
+  "checkpoint": {
+    "id": "20.05-area-zero-station-1-lock",
+    "title": "Area Zero: Research Station 1, its lock",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld before Research Station 1.",
+        "args": {}
+      },
+      {
+        "id": "at_station_1",
+        "kind": "align_camera",
+        "why": "The start pin: the station's wall and door as the scene leaves them.",
+        "args": {
+          "template": "area-zero-station-1-wall.png",
+          "area": {
+            "x": 130,
+            "y": 0,
+            "w": 980,
+            "h": 620
+          },
+          "target_x": 330,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.8
+        }
+      },
+      {
+        "id": "door_centred",
+        "kind": "align_camera",
+        "why": "The camera turned a little left, so the door on the building's side stands at the screen's middle (the wall's template 130 px right of its start place).",
+        "args": {
+          "template": "area-zero-station-1-wall.png",
+          "area": {
+            "x": 130,
+            "y": 0,
+            "w": 1200,
+            "h": 620
+          },
+          "target_x": 460,
+          "tolerance_px": 35,
+          "match": "ncc",
+          "min_score": 0.7
+        }
+      },
+      {
+        "id": "into_station",
+        "kind": "walk",
+        "why": "Forward at the door until the talk on entering starts.",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "entering_talk",
+        "kind": "mash_until_overworld",
+        "why": "The talk on entering, to the overworld inside the station.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "to_the_lock",
+        "kind": "walk",
+        "why": "Forward with A to the lock's panel until its talk starts.",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "lock_off",
+        "kind": "mash_until_overworld",
+        "why": "The panel's prompt and talk: Station 1's lock is off.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "end",
+        "kind": "ensure_overworld",
+        "why": "Free control inside Research Station 1.",
+        "args": {}
+      }
+    ],
+    "notes": "Starts before Research Station 1's wall and door where 20.04-area-zero-station-1 ends (the same frame every time). The fork's direction (AutoStory segment 35, checkpoint 94's last steps): the door centred, forward into the station until its talk, then forward with A to the lock's panel and through its talk. Not run yet (2026-12-15)."
+  }
+}

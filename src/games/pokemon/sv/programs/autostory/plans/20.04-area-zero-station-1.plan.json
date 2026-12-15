@@ -236,30 +236,41 @@
         }
       },
       {
+        "id": "station_battle",
+        "kind": "trainer_battle",
+        "time_limit_s": 600,
+        "why": "The scene's talk to its battle and the battle: a Glimmora (Rock/Poison) fought beside an ally, as the fork's clear_dialog to the battle and run_trainer_double_battle_press_A; ends at the talk after. Azumarill: Liquidation, then Aqua Jet, then Play Rough.",
+        "args": {
+          "double": true,
+          "confirm_intro": true,
+          "end_on_dialog": true,
+          "moves": [2, 1, 0]
+        }
+      },
+      {
         "id": "scene_over",
         "kind": "mash_until_overworld",
-        "why": "The scene's dialog to its end.",
+        "why": "The talk after the battle to its end.",
         "args": {
           "stop_on_overworld": true
         }
       },
       {
-        "id": "not_back_at_river_rocks",
+        "id": "at_station_1",
         "kind": "align_camera",
-        "why": "End check: a fall warps the player back to the river rocks; the checkpoint passes only away from them.",
+        "why": "End check: the scene leaves the player before Research Station 1's wall and door, the same frame every time. A fall's warp ends at the river rocks instead and fails here.",
         "args": {
-          "template": "area-zero-river-rocks.png",
+          "template": "area-zero-station-1-wall.png",
           "area": {
-            "x": 560,
-            "y": 250,
-            "w": 840,
-            "h": 340
+            "x": 130,
+            "y": 0,
+            "w": 980,
+            "h": 620
           },
-          "target_x": 720,
+          "target_x": 330,
           "tolerance_px": 40,
           "match": "ncc",
-          "min_score": 0.8,
-          "absent": true
+          "min_score": 0.8
         }
       }
     ]
