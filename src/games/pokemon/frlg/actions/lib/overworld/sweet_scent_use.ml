@@ -1,4 +1,4 @@
-(* Port of use_sweet_scent_from_overworld, PokemonFRLG_Navigation.cpp. *)
+(* Port of the overworld Sweet Scent of PokemonFRLG_Navigation.cpp. *)
 
 module M = Menu_input
 

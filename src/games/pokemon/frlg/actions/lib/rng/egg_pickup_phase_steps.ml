@@ -55,11 +55,10 @@ let live_game_steps ~log ~reset_mode ~party (plan : Egg_rng_plan.plan)
     end_man_lines = end_man_lines ~log;
     identify_seed =
       (* The egg is slot party + 1, so the catch reads party + 2. *)
-      Egg_seed_id_steps.identify ~log ~reset_mode
+      Steps.pond_seed_id ~log ~reset_mode
         ~walk:Egg_pond_walk.daycare_man_to_pond ~from_last:scent_from_last
-        ~party:(party + 1)
-        ~started_at:(fun () -> !started)
-        plan ~seed:target.egg.pickup.seed ~advances:target.egg.pickup.advance;
+        ~party:(party + 1) ~started plan ~seed:target.egg.pickup.seed
+        ~advance:target.egg.pickup.advance;
     return_to_man = Egg_pond_walk.return_to_man ~log;
     egg_slot = egg_slot ~log;
     hatch = Steps.hatch ~log plan;

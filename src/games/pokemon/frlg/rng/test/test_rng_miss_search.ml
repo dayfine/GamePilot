@@ -207,7 +207,7 @@ let test_search_wild () =
          x.seed = seeds.(1) && x.advance = m4_adv)
        m4_hits);
   (* 3000 advances past the target: past the default cap, inside the egg
-     seed ID's 4096 (PokemonFRLG_EggRng.cpp's WILD_ADVANCES_RADIUS). *)
+     seed ID's 4096 (PokemonFRLG_EggRng.cpp). *)
   let far_adv = target_advance + 3000 in
   let far_enc =
     Wild_encounter.pokemon_of_state

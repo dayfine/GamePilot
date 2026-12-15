@@ -101,8 +101,8 @@ let walk_and_surf ~log legs () =
   ignore (Effects.submit (presses legs) : Wire.batch_done);
   start_surfing ~log ()
 
-(* held_frame_check and pickup_frame_check: B mashed 5 s back to the
-   overworld, then walk_from_pond_to_daycare_man. *)
+(* The held and pickup checks' start: B mashed 5 s back to the overworld,
+   then the walk from the pond to the man. *)
 let summary_exit_mash_ms = 5000
 
 let return_to_man ~log () =

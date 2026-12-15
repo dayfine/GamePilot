@@ -1,6 +1,5 @@
-(* The live seed ID of EggRng::reset_and_check_seed (PokemonFRLG_EggRng.cpp). *)
+(* The live seed check of the egg RNG's reset (PokemonFRLG_EggRng.cpp). *)
 
-module P = Egg_rng_plan
 module S = Rng_miss_searcher
 module Id = Egg_seed_id
 module CR = Pokemon_catch.Catch_runner
@@ -16,47 +15,22 @@ let pond_slots () =
   Frlg_rng.Encounters_database.slots db ~kind:"surfing" ~location:pond_location
   |> Option.to_result ~none:("no surfing slots for " ^ pond_location)
 
-let load ~log (plan : P.plan) ~slots ~seed ~delay_ms ~species ~estimate =
-  let target : S.target =
-    {
-      seeds = plan.seeds;
-      seed_shift = plan.seed_shift;
-      seed;
-      delay_ms;
-      advance = estimate;
-    }
-  in
-  match
-    S.load ~species ~encounter:(Wild { slots; super_rod = false }) target
-  with
-  | Ok t -> Some t
+let searched t obs =
+  S.search ~seed_radius:Id.seed_radius
+    ~max_advances_radius:Id.max_advances_radius t
+    ~advances_radius:Id.wild_advances_radius obs
+
+(* The pond's search near [estimate]: the target with its advance. *)
+let search_near ~log (target : S.target) slots ~species ~estimate obs =
+  let encounter = S.Wild { slots; super_rod = false } in
+  match S.load ~species ~encounter { target with advance = estimate } with
   | Error e ->
       log ("Egg RNG seed ID: " ^ e);
       None
+  | Ok t -> Some (t, searched t obs)
 
-let search ~log (plan : P.plan) ~target_seed =
-  let* slots = pond_slots () in
-  let* delay_of = P.seed_delay plan in
-  let* delay_ms =
-    Option.to_result
-      ~none:(Printf.sprintf "seed %04X not in %s" target_seed plan.seeds)
-      (delay_of target_seed)
-  in
-  let load = load ~log plan ~slots ~seed:target_seed ~delay_ms in
-  let hits ~species ~estimate obs =
-    match load ~species ~estimate with
-    | None -> []
-    | Some t ->
-        S.search ~seed_radius:Id.seed_radius
-          ~max_advances_radius:Id.max_advances_radius t
-          ~advances_radius:Id.wild_advances_radius obs
-  in
-  let narrow ~species obs hits =
-    match load ~species ~estimate:0 with
-    | None -> []
-    | Some t -> S.refine t obs hits
-  in
-  Ok { Id.hits; narrow }
+let search ~log target : (Id.search, string) result =
+  Result.map (search_near ~log target) (pond_slots ())
 
 let reading_of ~log ~slot =
   match
@@ -109,35 +83,23 @@ let make ~log ~reset_mode ~walk ~from_last ~party ~started_at =
     if wait_ms > 0 then
       ignore (Effects.submit [ Wire.Wait { wait_ms } ] : Wire.batch_done)
   in
-  let candy ~species = Rng_candy_refinement.live_game_steps ~log ~species in
   {
     Id.walk_to_pond = Egg_pond_walk.walk_and_surf ~log walk;
     rng_wait;
     sweet_scent = Sweet_scent_use.use ~log ~from_last;
     elapsed_ms = (fun () -> Effects.now () -. started_at ());
     catch = catch ~log ~reset_mode ~party;
-    use_rare_candy =
-      (fun ~species ~slot -> (candy ~species).use_rare_candy ~slot);
-    read_again =
-      (fun ~species ~slot ->
-        Option.map
-          (fun (m : Rng_miss_calibration.summary_miss) -> m.observation)
-          ((candy ~species).read_miss ~slot));
+    candy_steps = Rng_candy_refinement.live_game_steps ~log;
     log;
   }
 
-(* The fork's MAX_RARE_CANDIES is an option, 0 by default; a pond seed ID here
-   may use this many. *)
+(* The fork's Rare Candy option is 0 by default; a pond seed ID here may use
+   this many. *)
 let pond_rare_candies = 5
 
-let identify ~log ~reset_mode ~walk ~from_last ~party ~started_at
-    (plan : P.plan) ~seed ~advances () =
-  match
-    ( search ~log plan ~target_seed:seed,
-      Wild_rng_plan.find_frame_model plan.frame_model )
-  with
-  | Error e, _ -> Error e
-  | Ok _, None -> Error ("unknown frame_model " ^ plan.frame_model)
-  | Ok search, Some model ->
-      let steps = make ~log ~reset_mode ~walk ~from_last ~party ~started_at in
-      Id.run steps search model ~advances ~max_rare_candies:pond_rare_candies
+let identify ~log ~reset_mode ~walk ~from_last ~party ~started_at model target
+    () =
+  let* search = search ~log target in
+  let steps = make ~log ~reset_mode ~walk ~from_last ~party ~started_at in
+  Id.run steps search model ~advances:target.S.advance
+    ~max_rare_candies:pond_rare_candies

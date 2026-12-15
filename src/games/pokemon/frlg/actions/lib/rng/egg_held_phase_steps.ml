@@ -8,6 +8,36 @@ module Refine = Egg_calibration_refine
 
 let ( let* ) = Result.bind
 
+(* The pond seed ID's frame model and search target. *)
+let pond_search (p : Egg_rng_plan.plan) ~seed ~advance =
+  let* delay_of = Egg_rng_plan.seed_delay p in
+  let* delay_ms =
+    Option.to_result
+      ~none:(Printf.sprintf "seed %04X not in %s" seed p.seeds)
+      (delay_of seed)
+  in
+  let* model =
+    Option.to_result
+      ~none:("unknown frame_model " ^ p.frame_model)
+      (Wild_rng_plan.find_frame_model p.frame_model)
+  in
+  Ok
+    ( model,
+      {
+        Rng_miss_searcher.seeds = p.seeds;
+        seed_shift = p.seed_shift;
+        seed;
+        delay_ms;
+        advance;
+      } )
+
+let pond_seed_id ~log ~reset_mode ~walk ~from_last ~party ~started plan ~seed
+    ~advance () =
+  let* model, pond = pond_search plan ~seed ~advance in
+  Egg_seed_id_steps.identify ~log ~reset_mode ~walk ~from_last ~party
+    ~started_at:(fun () -> !started)
+    model pond ()
+
 let base_stats (plan : Egg_rng_plan.plan) =
   Result.to_option (Frlg_rng.Base_stats.load ())
   |> Fun.flip Option.bind (fun db -> Frlg_rng.Base_stats.find db plan.species)
@@ -137,10 +167,9 @@ let live_game_steps ~log ~reset_mode ~party (plan : Egg_rng_plan.plan)
     leave_house = Egg_presses.leave_pokecenter ~log;
     egg_waiting;
     identify_seed =
-      Egg_seed_id_steps.identify ~log ~reset_mode
-        ~walk:Egg_pond_walk.daycare_to_pond ~from_last:0 ~party
-        ~started_at:(fun () -> !started)
-        plan ~seed:target.egg.held.seed ~advances:target.egg.held.advance;
+      pond_seed_id ~log ~reset_mode ~walk:Egg_pond_walk.daycare_to_pond
+        ~from_last:0 ~party ~started plan ~seed:target.egg.held.seed
+        ~advance:target.egg.held.advance;
     return_to_man = Egg_pond_walk.return_to_man ~log;
     save = save ~log;
     take_egg =

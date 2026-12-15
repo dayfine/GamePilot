@@ -64,6 +64,30 @@ val show_counters :
 (** {!Watch_report.counters}, with the side's boot offset (the console's plus
     the side's) last. *)
 
+val pond_search :
+  Egg_rng_plan.plan ->
+  seed:int ->
+  advance:int ->
+  (Frlg_rng.Rng_timings.frame_model * Rng_miss_searcher.target, string) result
+(** The pond seed ID's frame model and search target around [seed] (the plan's
+    table, the seed's delay, [advance] the side's); an error when the table
+    lacks the seed or the frame model is unknown. *)
+
+val pond_seed_id :
+  log:(string -> unit) ->
+  reset_mode:Rng_reset.mode ->
+  walk:Egg_pond_walk.leg list ->
+  from_last:int ->
+  party:int ->
+  started:float ref ->
+  Egg_rng_plan.plan ->
+  seed:int ->
+  advance:int ->
+  unit ->
+  (Egg_seed_id.outcome, string) result
+(** {!Egg_seed_id_steps.identify} on {!pond_search}'s inputs; [started]: the
+    clock as the blind presses ended. *)
+
 val live_game_steps :
   log:(string -> unit) ->
   reset_mode:Rng_reset.mode ->

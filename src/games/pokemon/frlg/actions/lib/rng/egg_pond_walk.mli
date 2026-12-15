@@ -1,7 +1,6 @@
 (** The walks between the Four Island Day Care and its pond, and Surf's start
-    there. Port of [walk_from_daycare_to_pond], [walk_from_daycare_man_to_pond]
-    and [walk_from_pond_to_daycare_man]
-    ([PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp]).
+    there. Port of the Day Care pond walks in
+    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp].
     Differs: the D-pad, not the stick; Surf's question is sought by Down and A
     taps, A only once the player stands still, for the fork's 10 s of held stick
     and mashed A (see the .ml). *)
@@ -13,8 +12,8 @@ val release_ms : int
 (** 300: the fork's release after each leg. *)
 
 val daycare_to_pond : leg list
-(** Below the Day Care door, just out of [leave_pokecenter]: Down 190 ms, Right
-    2470 ms, Down 380 ms, to the pond's shore. *)
+(** Below the Day Care door, just out of the house: Down 190 ms, Right 2470 ms,
+    Down 380 ms, to the pond's shore. *)
 
 val daycare_man_to_pond : leg list
 (** From the Day Care man after the pickup: Down 380 ms, Right 1340 ms, Down 300
@@ -41,8 +40,8 @@ val after_surf_mash_ms : int
 
 val start_surfing : log:(string -> unit) -> unit -> bool
 (** {!surf_presses} until a dialog box shows ({!Frlg_readers.Dialog.dialog_up}),
-    then A for {!after_surf_mash_ms}. [false] when no box showed: the fork logs
-    "Failed to detect surf dialog". *)
+    then A for {!after_surf_mash_ms}. [false] when no box showed (logged as the
+    fork does). *)
 
 val walk_and_surf : log:(string -> unit) -> leg list -> unit -> bool
 (** The legs, then {!start_surfing}. *)
@@ -51,5 +50,5 @@ val summary_exit_mash_ms : int
 (** 5000: B mashed back to the overworld before the walk back. *)
 
 val return_to_man : log:(string -> unit) -> unit -> unit
-(** The fork's [held_frame_check] and [pickup_frame_check] start: B for
+(** After the pond's catch, as the fork's held and pickup checks start: B for
     {!summary_exit_mash_ms}, then {!pond_to_daycare_man}. *)
