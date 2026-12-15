@@ -94,7 +94,7 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | R3 | Look around while the battle menu is up, set the heading from the goal landmark, then Run | heading after a flee within tolerance of before | todo |
 | R4 | End checks that fail a lost walk: start pin, absent-landmark after a fall | false passes of 20.03 and 20.04 caught | branch |
 | R5 | Reset by the fall's warp | 20.03 ends at the river rocks pose | branch |
-| R6 | After a flee, run at once and away from the Pokémon beside the player | no second battle within 5 s of a flee (7 in E3; in `lanes` mode the walk stood 0.9 s, then turned back toward it) | todo |
+| R6 | After a flee, run at once and away from the Pokémon beside the player | no second battle within 5 s of a flee (7 in E3; in `lanes` mode the walk stood 0.9 s, then turned back toward it) | branch `az-console`: no standing step after a battle (in `lanes` the camera goes back to its top pitch while the walk runs); in the first half second the turn that clears the nearest Pokémon within 2.5 s of running is taken and held 2 s, as from a "!". Loop tests. Sees only what the herd reader sees (no moths yet, P5). Console: not shown |
 | R7 | Every step watches for a battle, camera steps and the wait before a run included | contact noticed within 2 s (E3: 4.7 s median on walks, 12-58 s on legs with no watch, never on camera steps) | todo |
 | R8 | Run or fight, chosen by cost | E3: a flee costs 10 s, a won fight 25 s median, two unwon fights about 170 s | todo |
 
