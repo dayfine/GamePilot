@@ -5,17 +5,17 @@
   "metadata": {
     "phase": "testing",
     "retries": 0,
-    "source": "hand probe on console A (Scarlet, 2026-12-14) from 19.12's end; the stick shapes match the fork's checkpoint 93 tail",
-    "notes": "From 19.12's end in the Zero Gate hall: on foot up, then up-right along the yellow floor arrows into the elevator, which rides down by itself; forward to the door until the Professor's check, then A through the scene on the platform and the glide down. Ends on the crater floor by the first research station."
+    "source": "hand probe on console A (Scarlet, 2026-12-14) from 20.01's end; the stick shapes match the fork's checkpoint 93 tail",
+    "notes": "From 20.01's end in the Zero Gate hall: on foot up, then up-right along the yellow floor arrows into the elevator, which rides down by itself; forward to the door until the Professor's check, then A through the scene on the platform and the glide down. Ends on the crater floor by the first research station."
   },
   "checkpoint": {
-    "id": "19.13-zero-gate-descent",
+    "id": "20.02-zero-gate-descent",
     "title": "Down from the Zero Gate into Area Zero",
     "events": [
       {
         "id": "to_elevator",
         "kind": "walk",
-        "why": "The hall's camera is fixed and 19.12 always ends in the same spot: up 0.8 s, then up-right along the yellow arrows into the open elevator (head-on it is blocked by the threshold); stepping in starts the ride",
+        "why": "The hall's camera is fixed and 20.01 always ends in the same spot: up 0.8 s, then up-right along the yellow arrows into the open elevator (head-on it is blocked by the threshold); stepping in starts the ride",
         "args": {
           "by": "on_foot",
           "sticks": [
