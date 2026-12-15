@@ -37,7 +37,7 @@ let meet steps (wild : Sv_rules.Walk_args.wild) =
   | Flee when soon_after_flee steps ->
       steps.log "wild battle again soon after a flee; fighting it off.";
       steps.fight ~move:None
-  | Flee ->
+  | Flee | Flee_and_go ->
       steps.log "wild battle interrupted the walk; fleeing.";
       let fled = steps.flee () in
       if Result.is_ok fled then steps.record_flee (steps.now ());
