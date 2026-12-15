@@ -55,7 +55,7 @@ let observed t ~levels_gained (obs : MS.observation) =
       { obs with level = R.Pokemon_generation.roamer_level + levels_gained }
   | Method1 | Wild _ -> obs
 
-let search t ~advances_radius obs =
+let search ?seed_radius ?max_advances_radius t ~advances_radius obs =
   let target_advance = t.target.advance in
   let { base_stats; delays; seeds; target_seed_index; _ } = t in
   match t.encounter with
@@ -67,7 +67,8 @@ let search t ~advances_radius obs =
         ~target_seed_index ~target_advance ~advances_radius obs
   | Wild { slots; super_rod } ->
       MS.search_wild ~slots ~super_rod ~species:t.species ~base_stats ~delays
-        ~seeds ~target_seed_index ~target_advance ~advances_radius obs
+        ~seeds ~target_seed_index ~target_advance ?seed_radius ~advances_radius
+        ?max_advances_radius obs
 
 let generator t : R.Rng_miss_refine.generator =
   match t.encounter with

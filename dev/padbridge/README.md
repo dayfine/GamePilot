@@ -27,8 +27,9 @@ It needs the Xcode command line tools (`xcode-select --install`). No CI job buil
   Hand. `--port N` overrides the port it finds, or replaces the lookup.
 - It prints the console and port it drives, then the controller it found.
 - `--record FILE` writes the recording (below); without it nothing is written.
-- `--frames DIR` saves the console's picture every 500 ms (`--frame-ms N` to change it) as
-  `DIR/<t_ms>.jpg`, 640 px wide (below).
+- `--frames DIR` saves the console's picture every 500 ms (`--frame-ms N` to change it; `--frame-width N`
+  for the saved width, 640 by default, 1920 keeps the capture's) as
+  `DIR/<t_ms>.jpg` (below).
 - Stop it with Ctrl-C: the daemon drops its connection's queue and releases every button.
 
 It speaks the daemon's JSON-RPC protocol (`protocol/v1/README.md`) on one connection: `hello`,

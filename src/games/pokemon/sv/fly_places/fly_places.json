@@ -159,6 +159,11 @@
       "at": [-197, 777],
       "note": "Medali (West) Pokecenter's flypoint, where 08.04 ends: its icon at (2069, 615), read on the porto_marinada_medali map (the closest-zoom map at minimap scale): this table's px are that map's px over 2.51 east and 2.30 north, the scale that puts Porto Marinada Pokecenter's icon (530, 652) and Cascarrafa (North) Pokecenter's icon (1490, 875) at their rows here"
     },
+    "medali_east_pokecenter": {
+      "region": "paldea",
+      "at": [-120, 804],
+      "note": "Medali (East) Pokecenter's flypoint, where 19.12 flies to start its ride to the Zero Gate: its icon at (2261, 553) on the porto_marinada_medali map, converted at that map's 2.51 east and 2.30 north px per px of this table from medali_west_pokecenter's icon (2069, 615)"
+    },
     "medali_gym": {
       "region": "paldea",
       "at": [-160, 808],
@@ -234,6 +239,12 @@
       "region": "paldea",
       "at": [-181, 123],
       "note": "Pok\u00e9mon League Pokecenter's flypoint, by the League doors: read off the map one zoom out (scale 1.3 from the Academy feather and the West Gate), 2026-12-14."
+    },
+    "south_province_area_one_lighthouse": {
+      "region": "paldea",
+      "at": [69, -434],
+      "note": "The flypoint by the Poco Path lighthouse (South Province Area One), where Arven waits after Penny (the quest marker sits on it): first read (123, -374) from Mesagoza's central Pokecenter, where Scarlet's fly to the Academy had snapped on 2026-12-14. From the Academy's own flypoint (Violet, 2026-12-15) the icon is near (84, -430), read off the frame before the last pulse. While Arven waits there his quest's icons sit on it (the marker's tip 4 px east and 5 px north, his portrait 10 px east) and the cursor snaps to the nearest: on the icon, or 6 px west of it, Violet's menu was the quest's, with no Fly here. This point is 15 px west and 4 px south of the icon, where the flypoint (Poco Path Lighthouse) is the nearest.",
+      "flypoint": "fast_travel"
     }
   }
 }
