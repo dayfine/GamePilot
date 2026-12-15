@@ -250,6 +250,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 18.01-caph-base-call-grunt | Caph base: the call and the gate grunt |
 | 18.02-caph-base-barrage-eri | Caph base: Star Barrage and Eri |
 | 19.01-academy-clavell | Academy: Clavell's battle |
+| 19.04-league-reception | League reception: Rika interview |
 | 19.05-elite-four | Elite Four: Rika, Poppy, Larry, Hassel |
 | 19.06-geeta | Top Champion Geeta |
 | 19.07-nemona | Champion Nemona at the Academy |
@@ -259,14 +260,24 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 19.11-arven | Arven at the lighthouse |
 | 20.01-zero-gate | Ride to the Zero Gate |
 | 20.02-zero-gate-descent | Down from the Zero Gate into Area Zero |
+| 20.03-area-zero-warp-reset | Area Zero: past the river, off the cliff, reset by warp |
+| 20.04-area-zero-station-1 | Area Zero: river rocks to Research Station 1 |
+| 20.05-area-zero-station-1-lock | Area Zero: Research Station 1, its lock |
+| 20.06-area-zero-leave-station-1 | Area Zero: out of Research Station 1 |
 | 99.71-dondozo-look-around | Probe: look round from the rock by Casseroya Watchtower No. 3 |
+| 99.80-save-here | Probe: save here |
+| 99.81-area-zero-station-1-scene-resume | Area Zero: Station 1 scene, resumed after a lost capture feed |
+| 99.82-area-zero-station-2-probe | Area Zero: probe toward Station 2 (the lone tree) |
+| 99.83-dorm-door-probe | Probe: to the dorm door, its place list open |
+| 99.92-area-zero-station1-probe | Probe: Area Zero to Station 1 |
+| 99.93-area-zero-stretch1-probe | Probe: Area Zero stretch 1 |
 | 99.93-fly-ruchbah-to-glaseado-center | Detour: fly from Ruchbah base to the Glaseado Gym Pokecenter |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: c9172b0b3b6f -->
+<!-- plans: 1adab3a86389 -->
 <!-- /generated -->
 
 ## When it stops

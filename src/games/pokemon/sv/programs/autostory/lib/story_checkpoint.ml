@@ -117,6 +117,8 @@ let after_other_event ~travel (event : Sv_engine.Plan.event) =
 let mart ~name ~picture order steps =
   Sv_walk.Mart_purchase.run_in_checkpoint steps ~picture ~name order
 
+let olive_roll = Live_walk_and_talk.olive_roll
+
 (* The game's own actions past walking and talking: battles, the Olive roll,
    ESP training, Star barrages, flights and move reminders. *)
 let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
@@ -138,9 +140,7 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
         ~partner_moves
   | Titan_battle { phases; ends; double_phases; moves; _ } ->
       titan_battle ~backend ~log ~phases ~ends ~double_phases ~moves
-  | Olive_roll ->
-      walk_and_talk
-        (Live_walk_and_talk.olive_roll ~picture:backend.viewport ~name)
+  | Olive_roll -> walk_and_talk (olive_roll ~picture:backend.viewport ~name)
   | Esp_training -> walk_and_talk (esp_training ~backend)
   | Star_barrage { steps; lets_go_wait_ms; end_wait_ms } ->
       walk_and_talk (star_barrage ~name ~steps ~lets_go_wait_ms ~end_wait_ms)
