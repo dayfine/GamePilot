@@ -90,6 +90,23 @@ type wild = Sv_rules.Walk_args.wild =
 type stay_centred = Sv_rules.Walk_args.stay_centred = { max_ratio : float }
 [@@deriving show]
 
+type landmark_box = Camera_aim.box = { x : int; y : int; w : int; h : int }
+[@@deriving show]
+
+type landmark_matcher = Camera_aim.matcher =
+  | Colour_mse of { max_score : float }
+  | Grey_ncc of { min_score : float; scales : float list }
+[@@deriving show]
+
+type landmark = Camera_aim.landmark = {
+  template : string;
+  area : landmark_box;
+  target_x : int;
+  tolerance_px : int;
+  matcher : landmark_matcher;
+}
+[@@deriving show]
+
 type walk = Sv_rules.Walk_args.t = {
   by : travel;
   recenter : bool;
@@ -99,6 +116,9 @@ type walk = Sv_rules.Walk_args.t = {
   stay_centred : stay_centred option;
   steer : bool;
   wide_berth : bool;
+  follow : landmark option;
+  lanes : bool;
+  rim : float;
 }
 [@@deriving test_matcher, show]
 
@@ -226,23 +246,6 @@ type mart_order = Sv_rules.Mart_order.t = {
 }
 [@@deriving show]
 
-type landmark_box = Camera_aim.box = { x : int; y : int; w : int; h : int }
-[@@deriving show]
-
-type landmark_matcher = Camera_aim.matcher =
-  | Colour_mse of { max_score : float }
-  | Grey_ncc of { min_score : float; scales : float list }
-[@@deriving show]
-
-type landmark = Camera_aim.landmark = {
-  template : string;
-  area : landmark_box;
-  target_x : int;
-  tolerance_px : int;
-  matcher : landmark_matcher;
-}
-[@@deriving show]
-
 type party_slot = Sv_rules.Action.party_slot = {
   slot : int;
   moves : move_type list;
@@ -301,7 +304,7 @@ type action = Sv_rules.Action.t =
   | Remember_moves of { member : int; moves : remember_move list }
   | Lead_with of { moves : move_type list }
   | Party_check of { slots : party_slot list }
-  | Align_camera of { landmark : landmark }
+  | Align_camera of { landmark : landmark; absent : bool }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
   | Mash_until_prompt of { settle_ms : int; limit_ms : int }
   | Talk_refusing_choice of {
@@ -415,7 +418,10 @@ let nemona_walk _ =
              ~wild:(equal_to ~printer:show_wild (Fight None))
              ~stay_centred:is_none
              ~steer:(equal_to ~printer:string_of_bool false)
-             ~wide_berth:(equal_to ~printer:string_of_bool false))))
+             ~wide_berth:(equal_to ~printer:string_of_bool false)
+             ~follow:is_none
+             ~lanes:(equal_to ~printer:string_of_bool false)
+             ~rim:(equal_to ~printer:string_of_float 0.))))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
@@ -1005,6 +1011,63 @@ let decode_cases =
                      };
                    ];
              });
+    "timed sticks that pick a lane along a ledge's rim, following a landmark"
+    >:: decodes_to "walk"
+          {|{"wild": "flee_and_go", "lanes": true, "rim": "right",
+             "follow": {"template": "lone-tree.png",
+                        "area": {"x": 0, "y": 0, "w": 1920, "h": 500},
+                        "target_x": 900, "tolerance_px": 40,
+                        "match": "ncc", "min_score": 0.6},
+             "timed_sticks": [[0, 1, 2400]]}|}
+          (Walk
+             {
+               Sv_rules.Walk_args.default with
+               wild = Flee_and_go;
+               lanes = true;
+               rim = 1.;
+               follow =
+                 Some
+                   {
+                     template = "lone-tree.png";
+                     area = { x = 0; y = 0; w = 1920; h = 500 };
+                     target_x = 900;
+                     tolerance_px = 40;
+                     matcher = Grey_ncc { min_score = 0.6; scales = [ 1. ] };
+                   };
+               path =
+                 Timed_sticks
+                   [
+                     {
+                       x = 0.;
+                       y = 1.;
+                       right_stick = (0., 0.);
+                       hold_ms = 2400;
+                       jump = false;
+                       dash = false;
+                     };
+                   ];
+             });
+    "lanes on legs refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "lanes": true, "legs": [[0, 500]]}|}
+          "\"lanes\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
+    "a rim without lanes refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "rim": "left",
+             "timed_sticks": [[0, 1, 2400]]}|}
+          "\"rim\" needs \"lanes\": true.";
+    "a rim that is no side refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "lanes": true, "rim": "up",
+             "timed_sticks": [[0, 1, 2400]]}|}
+          "\"rim\" is \"right\" or \"left\".";
+    "follow on a walk that would fight refused"
+    >:: refused "walk"
+          {|{"follow": {"template": "a.png",
+                        "area": {"x": 0, "y": 0, "w": 100, "h": 100},
+                        "target_x": 10, "tolerance_px": 40},
+             "timed_sticks": [[0, 1, 2400]]}|}
+          "\"follow\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
     "a wide berth on legs refused"
     >:: refused "walk"
           {|{"wild": "flee_and_go", "wide_berth": true, "legs": [[0, 500]]}|}
@@ -2074,6 +2137,25 @@ let remember_cases =
                    tolerance_px = 40;
                    matcher = Grey_ncc { min_score = 0.6; scales = [ 1. ] };
                  };
+               absent = false;
+             });
+    "align_camera: a landmark that must not be in view"
+    >:: decodes_to "align_camera"
+          {|{"template": "start-side-fence.png", "absent": true,
+             "area": {"x": 0, "y": 0, "w": 1920, "h": 500},
+             "target_x": 900, "tolerance_px": 40,
+             "match": "ncc", "min_score": 0.6}|}
+          (Align_camera
+             {
+               landmark =
+                 {
+                   template = "start-side-fence.png";
+                   area = { x = 0; y = 0; w = 1920; h = 500 };
+                   target_x = 900;
+                   tolerance_px = 40;
+                   matcher = Grey_ncc { min_score = 0.6; scales = [ 1. ] };
+                 };
+               absent = true;
              });
     "align_camera: a tolerance the shortest tap jumps over refused"
     >:: refused "align_camera"
