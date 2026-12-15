@@ -173,8 +173,86 @@ let test_zero_pp_cursor _ =
        (with_pills [ greyed_row; yellow; navy; navy ] clive_pills))
     (is_some_and (equal_to ~printer:string_of_int 1))
 
+(* The Elite Four (19.05, Violet, 2026-12-15): two moves at 0 PP with the
+   cursor on the first, so no row is yellow and two pills are red. The cursor's
+   arrow stands left of its row; its three boxes as measured on the failure
+   frames of testing-3 (Azumarill before Larry: Play Rough and Liquidation
+   empty) and testing-4 (Skeledirge before Hassel: Torch Song and Heat Wave
+   empty), and the same boxes beside the rows with no arrow. *)
+let mean (r, g, b) : Wire.probe_result = stats (r, g, b) 20.0
+
+let with_arrows (m : Effects.measurements) arrows : Effects.measurements =
+  {
+    m with
+    probes =
+      m.probes
+      @ List.concat
+          (List.mapi
+             (fun slot parts ->
+               List.mapi
+                 (fun part v ->
+                   ( Printf.sprintf "sv.battle_move_menu.arrow.%d.%d" slot part,
+                     v ))
+                 parts)
+             arrows);
+  }
+
+let larry_rows =
+  [
+    stats (78.0, 86.0, 83.0) 0.0;
+    stats (69.0, 92.0, 107.0) 0.0;
+    stats (92.0, 101.0, 93.0) 0.0;
+    stats (68.0, 91.0, 107.0) 0.3;
+  ]
+
+let two_red = [ red_pill; white_pill; red_pill; white_pill ]
+
+let arrow_stroke =
+  [
+    mean (176.0, 204.0, 180.0);
+    mean (200.0, 236.0, 45.0);
+    mean (158.0, 205.0, 139.0);
+  ]
+
+let hassel_stroke =
+  [
+    mean (160.0, 215.0, 190.0);
+    mean (226.0, 254.0, 7.0);
+    mean (128.0, 206.0, 152.0);
+  ]
+
+let pale_court = List.init 3 (fun _ -> mean (190.0, 215.0, 198.0))
+let cyan_wall = List.init 3 (fun _ -> mean (147.0, 229.0, 227.0))
+
+let test_two_zero_pp_cursor_by_arrow _ =
+  let read rows arrows =
+    Battle_move_menu.read (with_arrows (with_pills rows two_red) arrows)
+  in
+  assert_that
+    (read larry_rows [ arrow_stroke; pale_court; pale_court; pale_court ])
+    (is_some_and (equal_to ~printer:string_of_int 0));
+  assert_that
+    (read larry_rows [ cyan_wall; cyan_wall; hassel_stroke; cyan_wall ])
+    (is_some_and (equal_to ~printer:string_of_int 2));
+  (* The arrow beside a row with PP left while no row is yellow: a menu
+     mid-change, not read. *)
+  assert_that
+    (read larry_rows [ pale_court; arrow_stroke; pale_court; pale_court ])
+    is_none;
+  (* Lime beside both empty rows: not an arrow. *)
+  assert_that
+    (read larry_rows [ arrow_stroke; pale_court; arrow_stroke; pale_court ])
+    is_none;
+  (* The other rows must still be rows. *)
+  assert_that
+    (read
+       [ List.nth larry_rows 0; grass; List.nth larry_rows 2; grass ]
+       [ arrow_stroke; pale_court; pale_court; pale_court ])
+    is_none
+
 let test_zero_pp_rejected _ =
-  (* Two moves with 0 PP: the cursor could be on either. *)
+  (* Two moves with 0 PP and no arrow measured: the cursor could be on
+     either. *)
   assert_that
     (Battle_move_menu.read
        (with_pills
@@ -399,6 +477,8 @@ let () =
            "accepts 2-move partial list" >:: test_partial_moveset;
            "rejects non-move combinations" >:: test_non_move_rejected;
            "the cursor on a move with 0 PP" >:: test_zero_pp_cursor;
+           "two moves with 0 PP: the cursor by its arrow"
+           >:: test_two_zero_pp_cursor_by_arrow;
            "red pills that are no 0-PP cursor" >:: test_zero_pp_rejected;
            "the 0-PP cursor over a dirt road (09.04)" >:: test_zero_pp_over_dirt;
            "busy greyed rows (07.04, 09.05)" >:: test_greyed_busy_rows;
