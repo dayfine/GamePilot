@@ -165,6 +165,8 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
   | Align_camera { landmark; absent = true } ->
       Live_camera.absent ~picture:backend.viewport ~log landmark
   | Mart order -> walk_and_talk (mart ~name ~picture:backend.viewport order)
+  | Pick_place_in_academy { place; max_presses } ->
+      Pick_place_in_academy_event.run ~backend ~place ~max_presses
   | Opening_movie | Walk _ | Glide _ | Press_button _ | Mash_button _
   | Mash_until_overworld _ | Mash_until_prompt _ | Talk_refusing_choice _
   | Open_menu | Ensure_overworld | Dismount | Box_deposit _ | Box_withdraw _ ->
