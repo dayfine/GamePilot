@@ -92,6 +92,7 @@ let blob_at deg : Wire.Blob_find.blob =
     stray = None;
     score = Some 20.;
     overlap = None;
+    ground = None;
   }
 
 let quadrant deg =

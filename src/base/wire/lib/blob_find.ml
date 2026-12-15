@@ -12,6 +12,8 @@ type params = {
   margin : float option;
   shape : string option;
   masked : bool;
+  hsv : bool;
+  ground : (filter list * float) option;
 }
 
 type blob = {
@@ -24,6 +26,7 @@ type blob = {
   stray : float option;
   score : float option;
   overlap : float option;
+  ground : float option;
 }
 
 let channel_max = 255
@@ -32,6 +35,9 @@ let in_channels c = c >= 0 && c <= channel_max
 let filter_ok { low = lr, lg, lb; high = hr, hg, hb } =
   List.for_all in_channels [ lr; lg; lb; hr; hg; hb ]
   && lr <= hr && lg <= hg && lb <= hb
+
+let ground_ok (filters, margin) =
+  filters <> [] && List.for_all filter_ok filters && margin >= 1.
 
 let pair_ok = function Some (w, h) -> w >= 0. && h >= 0. | None -> true
 
@@ -49,12 +55,25 @@ let check p =
     Error "core.find@1: sizes must be >= 0"
   else if Option.fold ~none:false ~some:(fun m -> m < 0.) p.margin then
     Error "core.find@1: margin must be >= 0"
+  else if not (Option.fold ~none:true ~some:ground_ok p.ground) then
+    Error "core.find@1: ground needs a filter in range and a margin >= 1"
   else Ok p
 
 let params ?max_area ?min_size ?max_size ?margin ?shape ?(masked = false)
-    ~filters ~min_area () =
+    ?(hsv = false) ?ground ~filters ~min_area () =
   check
-    { filters; min_area; max_area; min_size; max_size; margin; shape; masked }
+    {
+      filters;
+      min_area;
+      max_area;
+      min_size;
+      max_size;
+      margin;
+      shape;
+      masked;
+      hsv;
+      ground;
+    }
 
 let channels_of_json what j =
   let* l = to_list what j in
@@ -81,7 +100,22 @@ let pair_of_json what j =
   let* l = map_list (to_float what) l in
   match l with [ w; h ] -> Ok (w, h) | _ -> error "%s: expected [w, h]" what
 
+let space_of_json what j =
+  let* s = to_string what j in
+  match s with
+  | "hsv" -> Ok true
+  | "rgb" -> Ok false
+  | other -> error "%s: space must be rgb or hsv, got %s" what other
+
+let ground_of_json what j =
+  let* margin = float_field what "margin" j in
+  let* filters = list_field what "filters" j in
+  let+ filters = map_list (filter_of_json (what ^ ".filters")) filters in
+  (filters, margin)
+
 let params_of_json what j =
+  let* ground = optional_field ground_of_json what "ground" j in
+  let* hsv = optional_field space_of_json what "space" j in
   let* masked = optional_field to_bool what "masked" j in
   let* shape = optional_field to_string what "shape" j in
   let* margin = optional_field to_float what "margin" j in
@@ -100,6 +134,8 @@ let params_of_json what j =
     margin;
     shape;
     masked = Option.value ~default:false masked;
+    hsv = Option.value ~default:false hsv;
+    ground;
   }
 
 let json_of_filter { low; high } =
@@ -109,21 +145,31 @@ let json_of_pair (w, h) = `List [ `Float w; `Float h ]
 let some name encode = function Some v -> [ (name, encode v) ] | None -> []
 let float_json v = `Float v
 
+let json_of_ground (filters, margin) =
+  `Assoc
+    [
+      ("filters", `List (List.map json_of_filter filters));
+      ("margin", `Float margin);
+    ]
+
 let params_fields p =
-  [
-    ("filters", `List (List.map json_of_filter p.filters));
-    ("min_area", `Float p.min_area);
-  ]
+  (if p.hsv then [ ("space", `String "hsv") ] else [])
+  @ [
+      ("filters", `List (List.map json_of_filter p.filters));
+      ("min_area", `Float p.min_area);
+    ]
   @ some "max_area" float_json p.max_area
   @ some "min_size" json_of_pair p.min_size
   @ some "max_size" json_of_pair p.max_size
   @ some "margin" float_json p.margin
   @ some "shape" (fun s -> `String s) p.shape
-  @ if p.masked then [ ("masked", `Bool true) ] else []
+  @ (if p.masked then [ ("masked", `Bool true) ] else [])
+  @ some "ground" json_of_ground p.ground
 
 let blob_of_json what j =
   let num name = float_field what name j in
   let num_opt name = optional_field to_float what name j in
+  let* ground = num_opt "ground" in
   let* overlap = num_opt "overlap" in
   let* score = num_opt "score" in
   let* stray = num_opt "stray" in
@@ -133,7 +179,7 @@ let blob_of_json what j =
   let* y = num "y" in
   let* x = num "x" in
   let+ filter = int_field what "filter" j in
-  { filter; x; y; w; h; fill; stray; score; overlap }
+  { filter; x; y; w; h; fill; stray; score; overlap; ground }
 
 let of_json what j =
   let* blobs = list_field what "blobs" j in
@@ -151,7 +197,8 @@ let json_of_blob b =
      ]
     @ some "stray" float_json b.stray
     @ some "score" float_json b.score
-    @ some "overlap" float_json b.overlap)
+    @ some "overlap" float_json b.overlap
+    @ some "ground" float_json b.ground)
 
 let kind = "core.find@1"
 
