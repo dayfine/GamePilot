@@ -1,0 +1,40 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "01-egg-prep",
+    "title": "Across the Four Island Day Care lady's counter just after the second parent is dropped off: 254 wall-stopped steps inside the house, saved at (4, 6) one Down short of the egg roll",
+    "events": [
+      {
+        "id": "register_bike",
+        "kind": "game_action",
+        "action": "register_bike",
+        "why": "The Bicycle on SELECT for the pickup's hatch ride: on console B SELECT held another item (OAK: this isn't the time). Menus take no step."
+      },
+      {
+        "id": "egg_prep",
+        "time_limit_s": 600,
+        "kind": "game_action",
+        "action": "egg_rng",
+        "args": {
+          "phase": "prep"
+        },
+        "why": "The fork's held_prep: the Day Care rolls for an egg when the second parent's step count reaches 255, so 254 steps leave the roll to the held phase's timed step. The house route (Daycare_step_route.house_route) ends every leg but the taps on a wall, so the count needs no Max Repel; it goes out of the door and back in so the save sits one Down from the mat.",
+        "declared_after": {
+          "map": "FourIsland_PokemonDayCare",
+          "tiles": [
+            [4, 6]
+          ],
+          "facing": "north"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Start across the counter from the Day Care lady (2, 4), right after leaving the second parent (a shiny Ditto and one of ours), no step since. Bicycle in the bag (registered on SELECT for later), two free party slots, sound Mono, button mode Help. Ends at (4, 6) facing north, one step above the mat; the runner saves."
+  }
+}
