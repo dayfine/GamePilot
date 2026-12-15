@@ -30,6 +30,8 @@ struct Flags {
   std::int64_t holder_pid = 0;  // 0: none to watch
   std::optional<RecordMode> record;  // default: by backend
   std::optional<std::int64_t> record_max_mb;  // default: 500 for on-input
+  std::optional<long> record_every_ms;  // default: ServerOptions's
+  std::optional<long> record_width;     // default: ServerOptions's
   std::optional<double> keepawake_s;  // default: by backend
   WindowCaptureConfig window;
   ViewOptions view;

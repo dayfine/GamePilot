@@ -95,6 +95,11 @@ let keepawake_flag f seconds =
     daemon_flags = f.daemon_flags @ [ "--keepawake"; string_of_int seconds ];
   }
 
+(* --record-every-ms N, --record-width W: how often and how wide the daemon
+   records the run's frames; the daemon checks the range. *)
+let record_flag f name n =
+  { f with daemon_flags = f.daemon_flags @ [ name; string_of_int n ] }
+
 (* --options KEY=VALUE: one more pair, its syntax checked; the keys are the
    program's to check. *)
 let options_flag f text =
@@ -127,6 +132,8 @@ let valued f name v =
   | "--from-event" -> Some (Ok { f with from_event = Some v })
   | "--to-event" -> Some (Ok { f with to_event = Some v })
   | "--keepawake" -> Some (int_flag name v (keepawake_flag f))
+  | "--record-every-ms" | "--record-width" ->
+      Some (int_flag ~min:1 name v (record_flag f name))
   | "--speed" -> Some (speed_flag f v)
   | "--viewport" -> Some (Ok { f with viewport = Some v })
   | "--options" -> Some (options_flag f v)

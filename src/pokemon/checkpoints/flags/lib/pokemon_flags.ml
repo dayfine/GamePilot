@@ -85,8 +85,8 @@ let usage =
    pass; on by default, mGBA and Switch)\n\
   \      [--close-game]   (Switch: return to HOME and close the game after a \
    pass)\n\
-  \      [--record|--no-record] [--keepawake SECONDS] [--speed S] [--make-room \
-   MAP]\n\
+  \      [--record|--no-record] [--record-every-ms MS] [--record-width W]\n\
+  \      [--keepawake SECONDS] [--speed S] [--make-room MAP]\n\
   \      [--full-party-read]   (read every party member, not the console \
    save's kept party)\n\
   \      [--viewport nso-gba|native|x,y,w,h]   (Switch: where the game picture \
