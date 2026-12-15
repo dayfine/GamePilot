@@ -54,6 +54,7 @@
   test_static_rng
   test_rng_miss_scores
   test_rng_candy_refinement
+  test_egg_seed_id
   test_pokedex_entry
   test_skip_conditions
   test_naming_entry
@@ -110,6 +111,7 @@
   test_static_rng
   test_rng_miss_scores
   test_rng_candy_refinement
+  test_egg_seed_id
   test_pokedex_entry
   test_skip_conditions
   test_naming_entry
