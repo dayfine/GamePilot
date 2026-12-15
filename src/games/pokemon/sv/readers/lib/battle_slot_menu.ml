@@ -257,8 +257,9 @@ let without_cursor layout m ~greyed =
         Switch.Solid_color.stats m (id_of layout slot))
   in
   let row_ok slot s =
-    if slot = greyed then is_greyed_row layout s else is_plain_row layout s
+    if List.mem slot greyed then is_greyed_row layout s
+    else is_plain_row layout s
   in
   Array.length slots > 0
   && Array.for_all Fun.id (Array.mapi row_ok slots)
-  && slot_0_ok layout ~greyed:[ greyed ] slots
+  && slot_0_ok layout ~greyed slots
