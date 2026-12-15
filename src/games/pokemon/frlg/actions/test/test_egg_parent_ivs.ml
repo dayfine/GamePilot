@@ -29,4 +29,14 @@ let () =
   check "five IVs"
     (Result.is_error
        (decode (Printf.sprintf {|{"parent_a_ivs": [1, 2, 3, 4, 5], %s}|} b)));
+  (match
+     Egg_rng_plan.decode ~default_frame_model:"switch"
+       ~fallback:{ tid = Some 1; sid = Some 2 }
+       (Result.get_ok
+          (Json_field.as_object ""
+             (Yojson.Safe.from_string
+                (Printf.sprintf {|{"phase": "held", %s, %s}|} a b))))
+   with
+  | Ok plan -> check "plan carries them" (plan.parents <> None)
+  | Error _ -> check "plan decodes" false);
   print_endline "test_egg_parent_ivs: ok"
