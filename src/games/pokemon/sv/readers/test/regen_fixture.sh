@@ -342,7 +342,13 @@
 # highlighted, and the Entrance Hall, the Staff Room, the Director's Office,
 # the Nurse's Office and Classroom 1-A; by hand at 1080p, redacted the same
 # way) with the same four folders of other screens, probed with the two
-# English descriptions (write_probe_spec.exe academy-place-list-violet).
+# English descriptions (write_probe_spec.exe academy-place-list-violet). And
+# fixtures/alert-mark.probes.jsonl and its .shifted.probes.jsonl:
+# images/alert-mark (console A's Scarlet in Area Zero's meadow: a hand drive
+# of 2026-12-14, padbridge frames at 1080p, JPEG quality 75, and run frames
+# of 2026-12-15, 640 wide as the run saved them: ten with a "!" over a wild
+# Pokémon, eighteen with none) probed with Alert_mark's probe
+# (write_probe_spec.exe alert-mark), shifted as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -931,3 +937,16 @@ done
   "$pv/shifted" $(ls *.png))
 (cd "$pv/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/academy-place-list-violet.shifted.probes.jsonl"
+
+am="$work/alert-mark"
+mkdir -p "$am/shifted"
+for dir in "$am" "$am/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" alert-mark > "$dir/spec.json"
+done
+cp "$here"/images/alert-mark/*.jpg "$am"
+(cd "$am" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/alert-mark.probes.jsonl"
+(cd "$here/images/alert-mark" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$am/shifted" $(ls *.jpg))
+(cd "$am/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/alert-mark.shifted.probes.jsonl"
