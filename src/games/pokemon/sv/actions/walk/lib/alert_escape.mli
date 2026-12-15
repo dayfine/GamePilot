@@ -1,7 +1,7 @@
 (** Running from a wild Pokémon that has noticed the player: the turn a walk
     holds once a "!" shows ({!Sv_readers.Alert_mark}). GamePilot's own, the rule
-    a person follows crossing Area Zero's meadow by hand: a mark near the way
-    ahead is turned from at once, a mark far to the side is run past.
+    a person follows crossing Area Zero's meadow by hand: the walk turns at once
+    until the mark is well off the way ahead, and runs past one that is.
 
     Angles are degrees, positive to the right; a turn is from where the walk's
     stick points, as {!Wide_berth}'s. *)
@@ -33,12 +33,12 @@ val turned : t -> t_ms:float -> deg:float -> t
     Pokémon known to come at the player, as the one a battle was fled from. *)
 
 val turn : t -> t_ms:float -> held:float -> want:float -> float
-(** The turn to hold: away from a mark near the way ahead, else [want], but
-    never nearer a mark at the side than [held] is. [want] again once the mark
-    has been gone for {!hold_ms}. *)
+(** The turn to hold: away from a mark less than 60 degrees off the way ahead,
+    else [want], but never nearer a mark at the side than [held] is. [want]
+    again once the mark has been gone for {!hold_ms}. *)
 
 val fleeing : t -> t_ms:float -> bool
-(** Whether a mark near the way ahead is being run from. *)
+(** Whether a mark is being turned from. *)
 
 val hold_ms : float
 (** How long a mark is run from after its last frame. *)

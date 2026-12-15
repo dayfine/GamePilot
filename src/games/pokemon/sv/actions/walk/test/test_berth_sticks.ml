@@ -179,9 +179,9 @@ let runs_from_a_mark _ =
        (fun l -> List.mem "noticed" (String.split_on_char ' ' l))
        (lines ()))
 
-(* A mark far to the right: the walk runs on, and does not turn right. *)
-let runs_past_a_mark_at_the_side _ =
-  let marks t = if t >= 1000. && t <= 1600. then [ mark_at 1850. ] else [] in
+(* A mark that shows on one frame only is nothing: the walk runs on. *)
+let one_frame_of_a_mark_is_run_through _ =
+  let marks t = if t = 1000. then [ mark_at 1100. ] else [] in
   let steps, sent, _ = fake ~marks ~seen:(fun _ -> []) () in
   assert_bool "played" (Result.is_ok (Berth_sticks.play steps [ forward 4000 ]));
   assert_that (List.length (sent ())) (equal_to ~printer:string_of_int 1)
@@ -226,7 +226,8 @@ let () =
            "a battle: the time left goes on" >:: goes_on_after_a_battle;
            "the rest is replayed after each turn" >:: time_is_kept;
            "a mark near the way ahead is run from" >:: runs_from_a_mark;
-           "a mark at the side is run past" >:: runs_past_a_mark_at_the_side;
+           "one frame of a mark is run through"
+           >:: one_frame_of_a_mark_is_run_through;
            "after a flee: away from the Pokémon fled from"
            >:: runs_from_the_pokemon_fled_from;
            "after a battle in lanes: no standing step"

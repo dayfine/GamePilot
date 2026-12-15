@@ -69,16 +69,39 @@ let dead_ahead_turns_to_the_line's_side _ =
 let judged_from_the_turned_stick _ =
   let frames = [ (0., [ mark_at 960. ]); (16., [ mark_at 960. ]) ] in
   let t = after ~held:30. frames in
-  assert_bool "not fleeing" (not (Escape.fleeing t ~t_ms:16.));
-  assert_that (turn t ~t_ms:16. ~held:30. ~want:0.) (deg 30.);
-  assert_that (turn t ~t_ms:16. ~held:30. ~want:40.) (deg 40.)
+  assert_that (rounded (turn t ~t_ms:16. ~held:30.)) (deg 60.)
 
-let at_the_side_is_run_past _ =
-  let frames = [ (0., [ mark_at 1800. ]); (16., [ mark_at 1800. ]) ] in
-  let t = after frames in
+(* A mark at the frame's right edge is 34 degrees off a walk running straight:
+   turned from, by the 26 that are missing. *)
+let at_the_frame's_edge_is_turned_from_a_little _ =
+  let frames = [ (0., [ mark_at 1912. ]); (16., [ mark_at 1912. ]) ] in
+  assert_that (rounded (turn (after frames) ~t_ms:16.)) (deg (-26.))
+
+(* A walk already turned 40 left of a mark 30 right of the view: the mark is 70
+   off its way, run past, and no turn back toward it. *)
+let well_to_the_side_is_run_past _ =
+  let x = 960. +. (1400. *. tan (30. *. Float.pi /. 180.)) in
+  let frames = [ (0., [ mark_at x ]); (16., [ mark_at x ]) ] in
+  let t = after ~held:(-40.) frames in
   assert_bool "not fleeing" (not (Escape.fleeing t ~t_ms:16.));
-  assert_that (turn t ~t_ms:16. ~want:(-20.)) (deg (-20.));
-  assert_that (turn t ~t_ms:16. ~want:20.) (deg 0.)
+  assert_that (turn t ~t_ms:16. ~held:(-40.) ~want:(-50.)) (deg (-50.));
+  assert_that (turn t ~t_ms:16. ~held:(-40.) ~want:0.) (deg (-40.))
+
+(* A mark long gone leaves nothing behind: a new one is judged afresh. *)
+let an_old_escape_is_forgotten _ =
+  let later = 5000. in
+  let far_x = 960. +. (1400. *. tan (30. *. Float.pi /. 180.)) in
+  let t =
+    after
+      [
+        (0., [ mark_at 1100. ]);
+        (16., [ mark_at 1100. ]);
+        (33., []);
+        (later, [ mark_at far_x ]);
+        (later +. 16., [ mark_at far_x ]);
+      ]
+  in
+  assert_that (rounded (turn t ~t_ms:(later +. 16.))) (deg (-30.))
 
 let held_after_the_mark_goes _ =
   let x = 1100. in
@@ -141,7 +164,10 @@ let suite =
            "dead ahead: to the line's side"
            >:: dead_ahead_turns_to_the_line's_side;
            "judged from the turned stick" >:: judged_from_the_turned_stick;
-           "at the side: run past" >:: at_the_side_is_run_past;
+           "at the frame's edge: turned from a little"
+           >:: at_the_frame's_edge_is_turned_from_a_little;
+           "well to the side: run past" >:: well_to_the_side_is_run_past;
+           "an old escape is forgotten" >:: an_old_escape_is_forgotten;
            "held after the mark goes" >:: held_after_the_mark_goes;
            "the turn is kept while the mark shows"
            >:: the_turn_is_kept_while_the_mark_shows;

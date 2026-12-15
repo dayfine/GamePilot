@@ -10,10 +10,8 @@ let bearing mark =
   let x, _ = Mark.centre mark in
   degrees (atan ((x -. centre_x) /. focal_px))
 
-(* A mark within this of the way ahead is in the Pokémon's charge. *)
-let ahead_deg = 25.
-
-(* The escape leaves the mark this far off the way ahead. *)
+(* A mark is kept at least this far off the way ahead: the hand drive turned
+   from marks 3, 11, 16 and 29 degrees off it, to 45-70 degrees. *)
 let clear_deg = 60.
 let max_turn_deg = 90.
 
@@ -59,12 +57,18 @@ let away ~stick_deg ~held ~off_line at =
   in
   clamp (at -. (mark_side *. clear_deg) -. stick_deg)
 
+(* What is still being run from at [t_ms]. *)
+let current t ~t_ms =
+  match t.running with
+  | Some (running, seen_ms) when t_ms -. seen_ms <= hold_ms -> Some running
+  | _ -> None
+
 let run_from t ~t_ms ~stick:(x, y) ~held ~off_line at =
   let stick_deg = degrees (Float.atan2 x y) in
   let off = at -. (stick_deg +. held) in
-  match t.running with
-  | Some (Away deg, _) when Float.abs off > ahead_deg -> Some (Away deg, t_ms)
-  | _ when Float.abs off <= ahead_deg ->
+  match current t ~t_ms with
+  | Some (Away deg) when Float.abs off >= clear_deg -> Some (Away deg, t_ms)
+  | _ when Float.abs off < clear_deg ->
       Some (Away (away ~stick_deg ~held ~off_line at), t_ms)
   | _ -> Some (Past (if off > 0. then 1. else -1.), t_ms)
 
@@ -84,13 +88,10 @@ let noticed t ~t_ms ~stick ~held ~off_line marks =
 let turned t ~t_ms ~deg = { t with running = Some (Away (clamp deg), t_ms) }
 
 let turn t ~t_ms ~held ~want =
-  match t.running with
-  | Some (_, seen_ms) when t_ms -. seen_ms > hold_ms -> want
-  | Some (Away deg, _) -> deg
-  | Some (Past side, _) when (want -. held) *. side > 0. -> held
-  | Some (Past _, _) | None -> want
+  match current t ~t_ms with
+  | Some (Away deg) -> deg
+  | Some (Past side) when (want -. held) *. side > 0. -> held
+  | Some (Past _) | None -> want
 
 let fleeing t ~t_ms =
-  match t.running with
-  | Some (Away _, seen_ms) -> t_ms -. seen_ms <= hold_ms
-  | _ -> false
+  match current t ~t_ms with Some (Away _) -> true | _ -> false
