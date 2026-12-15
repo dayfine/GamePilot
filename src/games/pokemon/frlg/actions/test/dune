@@ -50,6 +50,7 @@
   test_non_shiny_rng
   test_gift_rng
   test_egg_parent_ivs
+  test_egg_history_persistence
   test_daycare_step_route
   test_egg_calibration_refine
   test_static_rng
@@ -108,6 +109,7 @@
   test_non_shiny_rng
   test_gift_rng
   test_egg_parent_ivs
+  test_egg_history_persistence
   test_daycare_step_route
   test_egg_calibration_refine
   test_static_rng

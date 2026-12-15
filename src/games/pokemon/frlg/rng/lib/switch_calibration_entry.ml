@@ -10,6 +10,7 @@ type entry = {
   csf_offsets : (press_sequence * float) list;
   miss_history : (press_sequence * Rng_miss_history.t) list;
   landing_parities : (press_sequence * Landing_parity.t) list;
+  egg_histories : Egg_calibration_store.t;
   updated_at : string;
 }
 
@@ -30,6 +31,7 @@ let empty_entry =
     csf_offsets = [];
     miss_history = [];
     landing_parities = [];
+    egg_histories = [];
     updated_at = "";
   }
 
