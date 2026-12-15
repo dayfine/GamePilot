@@ -4,6 +4,7 @@
 Default caps:
   - $.checkpoint.events: max 25 items
   - waypoint routes (*.route, *.route.offsets): max 40 items
+  - Team Star barrage stops (*.lets_go_stops): max 30 items
   - any other JSON list: max 20 items
 
 Existing lists above the cap are ratcheted in dev/lint/plan_json_lint_exceptions.conf
@@ -25,6 +26,8 @@ EVENTS_MAX_LEN = 25
 EVENTS_PATH = "$.checkpoint.events"
 ROUTE_MAX_LEN = 40
 ROUTE_SUFFIXES = (".route", ".route.offsets")
+LETS_GO_STOPS_MAX_LEN = 30
+LETS_GO_STOPS_SUFFIX = ".lets_go_stops"
 
 
 def default_cap_for(json_path: str) -> int:
@@ -32,6 +35,8 @@ def default_cap_for(json_path: str) -> int:
         return EVENTS_MAX_LEN
     if json_path.endswith(ROUTE_SUFFIXES):
         return ROUTE_MAX_LEN
+    if json_path.endswith(LETS_GO_STOPS_SUFFIX):
+        return LETS_GO_STOPS_MAX_LEN
     return DEFAULT_MAX_LEN
 
 
