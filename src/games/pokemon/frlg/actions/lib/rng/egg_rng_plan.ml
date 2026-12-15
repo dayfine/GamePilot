@@ -19,6 +19,8 @@ type plan = {
   frame_model : string;
   held_advances : int * int;
   pickup_advances : int * int;
+  held_seed : int option;
+  pickup_seed : int option;
   attempts : int;
   prep_steps : int;
   prep_repel : bool;
@@ -56,6 +58,17 @@ let range ~where ~default key args =
   | None -> Ok default
   | Some [ `Int low; `Int high ] when 0 <= low && low <= high -> Ok (low, high)
   | Some _ -> J.error "%s%s is not [min, max]" where key
+
+(* ["held_seed"], ["pickup_seed"]: a hex seed ("A91A") the search keeps to,
+   when a save already holds the held frame or a seed is calibrated. *)
+let pinned_seed ~where key args =
+  let* text = J.string_opt ~where key args in
+  match text with
+  | None -> Ok None
+  | Some t -> (
+      match int_of_string_opt ("0x" ^ String.trim t) with
+      | Some seed when seed >= 0 && seed <= W.seed_mask -> Ok (Some seed)
+      | _ -> J.error "%s%s is %s, not a 16-bit hex seed" where key t)
 
 let phase ~where args =
   let* name = J.string ~where "phase" args in
@@ -147,6 +160,8 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* pickup_advances =
     range ~where ~default:default_pickup "pickup_advances" args
   in
+  let* held_seed = pinned_seed ~where "held_seed" args in
+  let* pickup_seed = pinned_seed ~where "pickup_seed" args in
   let* model = W.frame_model ~default:default_frame_model ~where args in
   let* attempts = W.resolved_attempts ~where ~options args in
   let* held_offsets = side_offsets ~where ~side:"held" args in
@@ -178,6 +193,8 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     frame_model = model;
     held_advances;
     pickup_advances;
+    held_seed;
+    pickup_seed;
     attempts;
     prep_steps;
     prep_repel;
@@ -218,8 +235,15 @@ let timed ~delays ~seeds timing model calibrations (st : R.Rng_state.t) =
       timing model ~seed_delay_ms ~advances:st.advance ~use_teachy_tv:false
         calibrations
 
-let egg_range ~seeds (min_advance, max_advance) : R.Egg_search.range =
-  { seeds = Array.to_list seeds; min_advance; max_advance }
+(* The pinned seed alone when the table has it, else the whole table. *)
+let egg_range ~seeds pin (min_advance, max_advance) :
+    (R.Egg_search.range, string) result =
+  let all = Array.to_list seeds in
+  match pin with
+  | None -> Ok { seeds = all; min_advance; max_advance }
+  | Some seed when List.mem seed all ->
+      Ok { seeds = [ seed ]; min_advance; max_advance }
+  | Some seed -> Error (Printf.sprintf "seed %04X is not in the table" seed)
 
 let find_egg p ~seeds =
   let none =
@@ -227,10 +251,11 @@ let find_egg p ~seeds =
       (fst p.held_advances) (snd p.held_advances) (fst p.pickup_advances)
       (snd p.pickup_advances)
   in
+  let* held = egg_range ~seeds p.held_seed p.held_advances in
+  let* pickup = egg_range ~seeds p.pickup_seed p.pickup_advances in
   Option.to_result ~none
-    (R.Egg_target.find p.compatibility ~tid_xor_sid:(p.tid lxor p.sid)
-       ~held:(egg_range ~seeds p.held_advances)
-       ~pickup:(egg_range ~seeds p.pickup_advances))
+    (R.Egg_target.find p.compatibility ~tid_xor_sid:(p.tid lxor p.sid) ~held
+       ~pickup)
 
 let seed_delay p =
   let+ delays, seeds =

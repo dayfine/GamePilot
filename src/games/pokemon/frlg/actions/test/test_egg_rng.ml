@@ -37,6 +37,34 @@ let test_decode () =
   check "bad range"
     (Result.is_error (decode {|{"phase": "held", "held_advances": [9, 1]}|}))
 
+(* The console's save held A91A advance 594 (Egg_miss_search's console test):
+   pinned there with the calibrated pickup seed 9177, the soonest shiny pickup
+   for its PID low half BF4E is advance 16916. *)
+let test_pinned_target () =
+  let plan =
+    decode
+      {|{"phase": "pickup", "tid": 15287, "sid": 51290, "held_seed": "A91A",
+         "held_advances": [594, 594], "pickup_seed": "9177",
+         "pickup_advances": [2000, 20000]}|}
+  in
+  (match Result.map Egg_rng_plan.target plan with
+  | Ok (Ok t) ->
+      check
+        ("pinned target: " ^ Frlg_rng.Egg_target.describe t.egg)
+        (Frlg_rng.Egg_target.describe t.egg
+        = "held A91A advance 594, pickup 9177 advance 16916: PID 4CA5BF4E, star"
+        )
+  | Ok (Error e) -> check ("pinned target: " ^ e) false
+  | Error _ -> check "pinned plan decodes" false);
+  check "a seed that is not hex"
+    (Result.is_error (decode {|{"phase": "pickup", "held_seed": "XYZ"}|}));
+  check "a seed past 16 bits"
+    (Result.is_error (decode {|{"phase": "pickup", "pickup_seed": "1FFFF"}|}));
+  match decode {|{"phase": "pickup", "held_seed": "0001"}|} with
+  | Ok p ->
+      check "a seed not in the table" (Result.is_error (Egg_rng_plan.target p))
+  | Error _ -> check "a hex seed decodes" false
+
 let rec test_target () =
   let plan = Result.get_ok (decode {|{"phase": "held"}|}) in
   match Egg_rng_plan.target plan with
@@ -292,6 +320,7 @@ let () =
   test_describe ();
   test_decode ();
   test_target ();
+  test_pinned_target ();
   test_presses ();
   test_run ();
   test_hatch_legs ();

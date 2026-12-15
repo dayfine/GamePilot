@@ -180,7 +180,15 @@ let test_console_pickup_egg () =
     String.concat " " (List.map (fun (a, b) -> Printf.sprintf "%d/%d" a b) l)
   in
   check_eq ~show "none on the held frame exactly" [] (pairs 0);
-  check_eq ~show "held 594, pickup 2025 within 8" [ (594, 2025) ] (pairs 8)
+  check_eq ~show "held 594, pickup 2025 within 8" [ (594, 2025) ] (pairs 8);
+  check_eq ~show "held 594 exactly: pickup 2025"
+    [ (594, 2025) ]
+    (Egg_miss_search.search ~base_stats:squirtle ~compatibility:Low ~parents
+       ~tid:15287 ~sid:51290 ~held:(w 0xA91A 594 0) ~pickup:(w 0x9177 2000 128)
+       obs
+    |> List.map (fun (h : Egg_miss_search.hit) ->
+           (h.held.advance, h.pickup.advance))
+    |> List.sort_uniq compare)
 
 let () =
   test_console_pickup_egg ();

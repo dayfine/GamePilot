@@ -40,6 +40,11 @@ type plan = {
   frame_model : string;  (** ["mgba"] or ["switch"]. *)
   held_advances : int * int;  (** The held search's [min, max]. *)
   pickup_advances : int * int;  (** The pickup search's [min, max]. *)
+  held_seed : int option;
+      (** ["held_seed"] (hex): the held search on this seed alone; with
+          ["held_advances"] [[n, n]], the held frame a save already holds. *)
+  pickup_seed : int option;
+      (** ["pickup_seed"] (hex): the pickup search on this seed alone. *)
   attempts : int;  (** Pickup attempts; the held phase's resets. *)
   prep_steps : int;
       (** The prep's steps ({!Daycare_step_route.prep_steps} unless the plan
@@ -94,8 +99,9 @@ val decode :
   (plan, Pokemon_engine.Failure.cause) result
 (** Decodes ["phase"], ["compatibility"] (default low), ["held_save"], the
     prep's ["steps"], ["repel"] and ["after_prep"], the hatch's ["max_steps"],
-    the parents' IVs, the two ["*_advances"] ([[min, max]]), the two sides'
-    offsets, ["egg_species"], and the rest as ["gift_rng"]. *)
+    the parents' IVs, the two ["*_advances"] ([[min, max]]) and ["*_seed"] pins
+    (hex, in the seed table), the two sides' offsets, ["egg_species"], and the
+    rest as ["gift_rng"]. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** The console's boot offset and seed shift. No learned in-game offset: the
