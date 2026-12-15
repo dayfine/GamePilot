@@ -1,10 +1,10 @@
 (** The in-game box screen's cursor moved to a party card or a box slot, one
     press per read ({!Sv_readers.Box_screen.cursor}), staying on the party
     column and the grid: toward a card rows first, toward a slot across first.
-    Not a port: the fork's [BoxDetector::move_cursor]
-    (PokemonSV/Inference/Boxes/PokemonSV_BoxDetection.cpp) presses several at a
-    time and wraps through the header and the bottom buttons; this never leaves
-    the places it can read. *)
+    Not a port: the fork's box cursor
+    ([PokemonSV/Inference/Boxes/PokemonSV_BoxDetection.cpp]) presses several at
+    a time and wraps through the header and the bottom buttons; this never
+    leaves the places it can read. *)
 
 type place = Sv_readers.Box_screen.place
 (** A party card or a box slot. *)
