@@ -19,7 +19,8 @@ Station 1 in 137 s with no battle).
 Both games are saved inside Research Station 1, reached by program. Plan 20.04 (river rocks to the
 station) steers by a ground grid and passed 7 of 8 runs, then lost 3 of 12 to a battle on the
 ledge. Plan 20.03 (through the herd's meadow) has no avoidance and meets a battle in most runs.
-Nothing reads the "!" on console yet. No console comparison of avoidance on against off exists.
+Nothing reads the "!" on console yet. No planned console comparison of avoidance on against off
+exists; the recorded runs give a first, rough one (below).
 
 ## Work tracks
 
@@ -32,8 +33,8 @@ State: **merged**, **draft** (a PR, held), **branch** (on `az-console`, no PR), 
 |---|---|---|---|
 | E1 | Clip set: 12-16 five-second clips from drive 4, with hand-checked Pokémon labels | `clips.json`, `labels.json`, a second look at a sample | now |
 | E2 | Perception score for the herd reader and the ground grid | one command prints recall by class and distance, false sightings, warning time | now |
-| E3 | A cause for every battle in the recorded 20.x runs | table of battles by cause, plan and leg | now |
-| E4 | Run recording: the last seconds at 10 frames per second with reader values, written on a battle, an alert or a fall | a run's folder holds the window; a battle's cause is decidable from it | todo |
+| E3 | A cause for every battle in the recorded 20.x runs | table of battles by cause, plan and leg | done 2026-12-15 (54 battles, below) |
+| E4 | Run recording: frames at 10 per second from 10 s before contact to 3 s after the menu and 6 s after a flee; every reader reading and the turn chosen on avoidance legs; every stick submit; the plan as run with its args; a contact line on every step; the attacker's name | a battle's cause is decidable from the run's folder alone | todo |
 | E5 | Planner replay: recorded clips through the readers and the real planner | clearance and side chosen per clip, against the user's | todo |
 | E6 | Simulator that calls the real planner, agents fitted from clips | battle rate per planner with fitted numbers | offline (own planner, guessed numbers) |
 | E7 | Console A/B protocol: N runs of one leg with the feature on and off | a table with denominators in the PR that turns a feature on | todo |
@@ -69,8 +70,8 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | # | Item | Proof | State |
 |---|---|---|---|
 | N1 | `wide_berth`: turn around what is in view, then back | simulator 53-85% battles: weak, likely replaced by N4 | draft WIP ([#1708](https://github.com/dayfine/GamePilot/pull/1708)) |
-| N2 | `lanes` and `rim`: near dodge on the ground grid, a rim never turned toward | 20.04 passes; E7 on its ledge legs | branch |
-| N3 | Alert reaction: head away from the mark's bearing, keep running | simulator with alerts; E7 | todo |
+| N2 | `lanes` and `rim`: near dodge on the ground grid, a rim never turned toward | 20.04 passes; E7 on its ledge legs | branch; `rim` reads only the centre and rim-side cells and always turns to the open side, so it turned into 7 Pokémon standing there (E3): to fix |
+| N3 | Alert reaction: head away from a mark within about 25 degrees of the heading; run on past one far to the side | simulator with alerts; E7 | todo (E3: no leg reads the mark; 9 of 13 marks followed by a battle were within 25 degrees, 20 of 30 escapes were further to the side) |
 | N4 | Lane choice: pass the herd wide from first sight | simulator 23-45% on a timed line, 4-20% with a goal | offline |
 | N5 | Goal-seeking legs: a landmark's bearing or a pinned heading instead of a timed replay | 20.03's meadow leg reaches the stream without a replay | branch (`follow`, one landmark) |
 | N6 | One planner module, called by the walk, the replay and the simulator | the same numbers from all three on one clip | todo |
@@ -82,6 +83,7 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | C1 | Turns in steps, leg clock by progress along the line, back on the line at the leg's end | end pose within tolerance after a detour | draft WIP (in #1708) |
 | C2 | Reads wait out the plan's own camera swings; no standing step | no stop in a leg after its first seconds | branch |
 | C3 | Delay from decision to stick, measured | a number per console | todo |
+| C4 | Pinned on a rock or a fence is noticed and left within a second | no battle on a pinned player (4 in E3) | todo |
 
 ### R. Recovery
 
@@ -92,6 +94,9 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | R3 | Look around while the battle menu is up, set the heading from the goal landmark, then Run | heading after a flee within tolerance of before | todo |
 | R4 | End checks that fail a lost walk: start pin, absent-landmark after a fall | false passes of 20.03 and 20.04 caught | branch |
 | R5 | Reset by the fall's warp | 20.03 ends at the river rocks pose | branch |
+| R6 | After a flee, run at once and away from the Pokémon beside the player | no second battle within 5 s of a flee (7 in E3; in `lanes` mode the walk stood 0.9 s, then turned back toward it) | todo |
+| R7 | Every step watches for a battle, camera steps and the wait before a run included | contact noticed within 2 s (E3: 4.7 s median on walks, 12-58 s on legs with no watch, never on camera steps) | todo |
+| R8 | Run or fight, chosen by cost | E3: a flee costs 10 s, a won fight 25 s median, two unwon fights about 170 s | todo |
 
 ### I. Integration
 
@@ -101,6 +106,33 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | I2 | 20.03's meadow leg: goal-seeking, lane, alert reaction | battle in at most 2 of 10 runs | todo |
 | I3 | Research Station 2 and on | a recorded hand drive first | todo |
 | I4 | `az-console` carved into reviewable PRs (readers alone, walk options with tests) | the branch is empty against main | todo |
+
+## What the recorded battles say (E3, 2026-12-15)
+
+92 run folders of plans 20.01-20.06, 58.9 minutes of walking, 54 wild battles in 40 runs, each
+tagged from its frames (about one per second) and its log; 5 of the tags are weak. Data and
+contact sheets: `padbridge/2026-12-15-area-zero-eval/battles/` (`report.md`, `battles.csv`).
+
+| Cause | Battles | Layer to fix |
+|---|---|---|
+| In view, no avoidance on that leg | 21 | plan: turn avoidance on (I2, the handover at the ledge's end) |
+| Player not moving for 2 s or more (camera step, pinned, standing after a battle, idle before a run) | 10 | plan and control (C2, C4, R7) |
+| Reported 1.5 s or more before, walk did not turn away or turned toward | 7 | planner (N2's `rim` rule) |
+| Attacked again within 5 s of a flee by the Pokémon beside the player | 7 | recovery (R6) |
+| Avoidance on, no report until under 1.5 s before | 5 | readers (P7: 3 are Venomoth above the grid) |
+| Turned away, caught anyway | 2 | reaction (N3, W3) |
+| Never in view before contact | 2 | none in reach |
+
+- The attacker was in a frame 3 s or more before contact in 31 of the 35 battles on a moving
+  player (median 4.1 s). This is not a blind-spot problem.
+- `lanes` on the first ledge leg is the one measured gain: 0.23 battles a minute (3 in 13.3
+  minutes) against 1.68 without (4 in 2.4). Small counts, and the leg changed in other ways too.
+- The leg along the rim is the worst at 1.51 a minute, from the `rim` rule and from flyers.
+- A battle nearly always ends the run: in 20.04's later runs 1 of 14 runs with a battle passed,
+  against 9 of 18 without.
+- Girafarig 25, Venomoth 14, Jumpluff 4, Raichu 4, Corviknight 3, Chansey 2, Pawmo 1, Braviary 1.
+- Alert marks: 61 events in 41 runs. 19 of the 54 battles show the mark on the attacker before
+  contact, most of them only in the last frame (about 1 s).
 
 ## Stages
 
