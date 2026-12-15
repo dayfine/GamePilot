@@ -98,10 +98,10 @@ let red_pill_slots m =
     (List.init layout.slot_count Fun.id)
 
 (* A box mostly on the arrow's stroke is bright and lime: green 150 or more and
-   60 or more over blue, red not under blue. The stroke's best box read (200,
-   236, 45) and (226, 254, 7) in the League (19.05 testing-3 and testing-4,
-   Violet, 2026-12-15); the same boxes beside a row with no arrow keep green
-   within 21 of blue there (pale court, cyan wall). *)
+   60 or more over blue, red not under blue. The stroke's best box reads (200,
+   236, 45) to (226, 254, 7) in the Elite Four's rooms; the same boxes beside a
+   row with no arrow keep green within 21 of blue there (pale court, cyan
+   wall). *)
 type arrow_limits = { green_min : float; green_over_blue_min : float }
 
 let arrow = { green_min = 150.; green_over_blue_min = 60. }

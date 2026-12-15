@@ -14,10 +14,9 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 
 val read : Effects.measurements -> int option
 (** The cursor's slot ([0..3]): the one yellow row, with slot 0 a row and
-    another navy (or dark and even, over sand); else the one red pill's slot (a
-    0-PP move under the cursor), or of several red pills the one slot with the
-    cursor's arrow beside it. A row under a red pill may be merely dim and
-    lightly textured. *)
+    another navy (or dark and even, over sand); else the red pill's slot (a 0-PP
+    move under the cursor), of several the one with the cursor's arrow beside
+    it. A row under a red pill may be merely dim and lightly textured. *)
 
 val pills_with_digits : Effects.measurements -> int list
 (** The slots whose PP pill shows digits (["10/10"]), in order. *)
