@@ -29,7 +29,7 @@
         "why": "Geeta (Lv61-66); Azumarill leads: Play Rough, then Liquidation; a potion under 35% HP.",
         "args": {
           "confirm_intro": true,
-          "moves": [0, 2],
+          "moves": [0, 2, 1],
           "heal": [
             {
               "use": "hp",
@@ -39,7 +39,8 @@
             }
           ],
           "event_timeout_s": 900
-        }
+        },
+        "time_limit_s": 900
       },
       {
         "id": "after_geeta",
