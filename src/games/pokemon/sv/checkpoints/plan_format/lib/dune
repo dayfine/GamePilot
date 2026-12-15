@@ -3,6 +3,7 @@
  (public_name gamepilot.sv_plan_format)
  (libraries
   gamepilot.json_field
+  gamepilot.camera_aim
   gamepilot.engine_plan_format
   gamepilot.stick_walk
   gamepilot.switch
